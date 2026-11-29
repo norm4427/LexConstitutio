@@ -1,0 +1,1 @@
+window.FT_CASE=window.FT_CASE||{};Object.assign(window.FT_CASE,{"1789-1850/3us171":[["hjlpps-c6a23b34",1],["nyulr-13725",1]],"1789-1850/3us199":[["nyulr-13960",1]],"scdb/1796-002":[["yljs-5a9be7c2",1]]});

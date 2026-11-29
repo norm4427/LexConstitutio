@@ -1,0 +1,1 @@
+window.FT_ART=window.FT_ART||{};Object.assign(window.FT_ART,{"hlr-15513":{"b":["hlr-15964"]}});

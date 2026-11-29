@@ -1,1 +1,1 @@
-window.FT_CASE=window.FT_CASE||{};Object.assign(window.FT_CASE,{"1789-1850/25us213":[["clrs-44ce4c8a",2]]});
+window.FT_CASE=window.FT_CASE||{};Object.assign(window.FT_CASE,{"scdb/1827-012":[["byulr-10271",1]],"1789-1850/25us213":[["clrs-44ce4c8a",2],["ylj-17273",1],["nyulr-13962",1],["slrs-4bae7337",1]],"scdb/1827-039":[["yljs-1b651d9c",1],["ylj-16753",1],["gljs-7866a087",1],["hclq-12610",1]],"scdb/1827-009":[["ylj-17024",1],["gljs-7866a087",1]],"scdb/1827-040":[["vlr-6020",1]]});

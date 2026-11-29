@@ -1,1 +1,1 @@
-window.FT_CASE=window.FT_CASE||{};Object.assign(window.FT_CASE,{"scdb/1815-033":[["calrs-c51f0ee1",1]]});
+window.FT_CASE=window.FT_CASE||{};Object.assign(window.FT_CASE,{"scdb/1815-006":[["byulr-10183",1]],"scdb/1815-033":[["calrs-c51f0ee1",1]]});
