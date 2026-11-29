@@ -1,19 +1,30 @@
 ﻿# Starts the unattended background jobs that need no Claude usage. Each runs in its own hidden process and keeps going
-# after Claude Code closes or hits its usage limit. Safe to rerun: both jobs resume from their caches.
+# after Claude Code closes or hits its usage limit. Safe to rerun: a job already running is left alone, and every job
+# resumes from its cache.
 #   powershell -File scripts/local_llm_worker.ps1
-# Logs: data/raw/aibriefs/local_llm.log and data/raw/fulltext/fetch.log
+# Logs: data/raw/aibriefs/local_llm.log, data/raw/fulltext/fetch.log, reread.log, llm_cites.log
 $repo = Split-Path $PSScriptRoot -Parent
 $env:PYTHONIOENCODING = 'utf-8'
+$py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
 $ollama = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"
 if (-not (Get-Process ollama -ErrorAction SilentlyContinue)) { Start-Process $ollama serve -WindowStyle Hidden; Start-Sleep 5 }
 New-Item -ItemType Directory -Force "$repo\data\raw\aibriefs", "$repo\data\raw\fulltext" | Out-Null
+$running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+
+function Start-Job2($match, $pyargs, $log) {
+  if ($running -match "(?m)$match") { "already running: $match"; return }
+  Start-Process powershell -WindowStyle Hidden -WorkingDirectory $repo -ArgumentList @('-NoProfile', '-Command',
+    "& '$py' -u $pyargs *>> $log")
+  "started: $match"
+}
 
 # 1. AI case briefs with the local model (to the review store, not the live site)
-Start-Process powershell -WindowStyle Hidden -WorkingDirectory $repo -ArgumentList @('-NoProfile', '-Command',
-  "& '$env:LOCALAPPDATA\Programs\Python\Python312\python.exe' -u scripts/local_llm_briefs.py --generate 5000 *>> data/raw/aibriefs/local_llm.log")
-
-# 2. Full-text download for the "Works cited" citation extraction (regex-based; no model needed)
-Start-Process powershell -WindowStyle Hidden -WorkingDirectory $repo -ArgumentList @('-NoProfile', '-Command',
-  "& '$env:LOCALAPPDATA\Programs\Python\Python312\python.exe' -u scripts/fulltext_cites.py fetch *>> data/raw/fulltext/fetch.log")
-"Started. Logs: data/raw/aibriefs/local_llm.log, data/raw/fulltext/fetch.log"
-
+Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 5000' 'data/raw/aibriefs/local_llm.log'
+# 2. Full-text fetch for "Works cited": direct hosts, then Digital Commons PDFs through the Wayback Machine
+Start-Job2 'fulltext_cites.py fetch\s*$' 'scripts/fulltext_cites.py fetch' 'data/raw/fulltext/fetch.log'
+# 3. Re-read the texts fetched before the OCR-snippet capture existed (ids in data/raw/fulltext/_reread.txt)
+if (Test-Path "$repo\data\raw\fulltext\_reread.txt") {
+  Start-Job2 'ids=' 'scripts/fulltext_cites.py fetch ids=data/raw/fulltext/_reread.txt' 'data/raw/fulltext/reread.log'
+}
+# 4. Local model reads the citation fragments the patterns could not parse
+Start-Job2 'local_llm_cites\.py' 'scripts/local_llm_cites.py' 'data/raw/fulltext/llm_cites.log'

@@ -39,6 +39,8 @@ NOT_TEXT = re.compile(r'(scholarship|repository|scholarlycommons|digitalcommons|
 LR_ANY = re.compile(r"\b(\d{1,4}) ((?:[A-Z][A-Za-z'&]*\.?\s?){1,8}?(?i:L\.\s?Rev|L\.\s?J|L\.\s?Q|Rev|J|L\.\s?F|Q|Rptr|Comment|Probs?)\.?) (\d{1,5})\b")
 US = re.compile(r'\b(\d{1,3}) U\.\s?S\.? (\d{1,4})\b')
 SCT = re.compile(r'\b(\d{1,3}) S\.\s?Ct\. (\d{1,5})\b')
+_N = r"[\dOoIlSsBZ]{1,4}"                                 # a number as OCR may misread it
+LOOSE = re.compile(rf"\b{_N}\s?(?:(?:[A-Z][A-Za-z'&]*\.?\s?){{1,8}}?(?i:L\.?\s?Rev|L\.?\s?J|L\.?\s?Q|Rev)\.?|U\.?\s?S\.?|S\.?\s?Ct\.?)\s?,?\s?{_N}\b")
 _last, _lock = {}, threading.Lock()
 _ctx = []
 
@@ -76,7 +78,23 @@ def source(a):
             if m:                                   # the archived file itself, not the Wayback toolbar page
                 u = f'https://web.archive.org/web/{m.group(1)}id_/{m.group(2)}'
             return u
+    # Digital Commons PDFs (whose own hosts answer scripts with a bot check): the Wayback Machine's capture of the same
+    # file under its older address /cgi/viewcontent.cgi?article=N&context=X (the site owner chose this route, Nov 2026)
+    for k in ('pdf', 'pub', 'oa'):
+        m = re.match(r'https?://([^/]+)/context/([^/]+)/article/(\d+)/viewcontent', a.get(k) or '')
+        if m:
+            return f'wb:{m.group(1)}/cgi/viewcontent.cgi?article={m.group(3)}&context={m.group(2)}'
     return None
+
+
+def wayback_pdf(old):
+    """Latest 200 PDF capture of a URL in the Wayback Machine (CDX API) -> the raw archived file's address."""
+    st, _, b = fetch('https://web.archive.org/cdx/search/cdx?output=json&limit=-8&filter=statuscode:200&url=' + urllib.parse.quote(old, safe=''))
+    try:
+        rows = [r for r in json.loads(b or b'[]')[1:] if 'pdf' in r[3]]
+    except ValueError:
+        rows = []
+    return f'https://web.archive.org/web/{rows[-1][1]}id_/http://{old}' if rows else None
 
 
 def curl(url):
@@ -91,6 +109,7 @@ def curl(url):
 
 def fetch(url, binary=True):
     host = urllib.parse.urlparse(url).netloc
+    gap = 3.0 if host == 'web.archive.org' else 1.0      # gentler on the Wayback Machine
     if host.startswith('lawcat.berkeley.edu'):
         with _lock:
             wait = _last.get(host, 0) + 1.0 - time.time()
@@ -100,8 +119,8 @@ def fetch(url, binary=True):
         return curl(url)
     for t in range(3):
         with _lock:
-            wait = _last.get(host, 0) + 1.0 - time.time()
-            _last[host] = max(time.time(), _last.get(host, 0) + 1.0)
+            wait = _last.get(host, 0) + gap - time.time()
+            _last[host] = max(time.time(), _last.get(host, 0) + gap)
         if wait > 0:
             time.sleep(wait)
         try:
@@ -193,9 +212,18 @@ def citations(text, a, matcher, cases_by_cit):
         c = cases_by_cit.get(f'{int(v)} S. Ct. {int(p)}')
         if c:
             cs[c] += 1
+    # citation-like fragments the patterns above cannot parse (OCR digit errors such as "9o HARV. L. REV. l23", broken
+    # spacing): kept as short snippets for the local model to read (scripts/local_llm_cites.py), never the full text
+    strict = [m.span() for r in (LR_ANY, US, SCT) for m in r.finditer(t)]
+    odd = []
+    for m in LOOSE.finditer(t):
+        if not any(s <= m.start() < e or s < m.end() <= e for s, e in strict):
+            odd.append(t[max(0, m.start() - 160):m.end() + 20])
+        if len(odd) >= 400:
+            break
     return {'n': max(n_any, sum(raw.values())), 'a': sorted(arts.items(), key=lambda x: -x[1]),
             'c': sorted(cs.items(), key=lambda x: -x[1]), 'raw': [[j, v, p, k] for (j, v, p), k in raw.items()],
-            'chars': len(t)}
+            'chars': len(t), 'odd': odd}
 
 
 def openyls_pdf(url):
@@ -218,6 +246,12 @@ def openyls_pdf(url):
 def one(a, matcher, cases_by_cit, fps):
     url = source(a)
     out = {'src': url}
+    if url.startswith('wb:'):
+        url = wayback_pdf(url[3:])
+        out['via'] = 'wayback'
+        if not url:
+            out['status'] = 'no capture'
+            return out
     if re.search(r'openyls\.law\.yale\.edu/(handle|bitstream)/20\.500', url):
         url = openyls_pdf(url)
     if 'archive.org/details/' in url:
@@ -279,7 +313,8 @@ def fetch_all(n, pilot):
         todo = todo[:n]
     by = collections.defaultdict(list)
     for a in todo:
-        by[urllib.parse.urlparse(source(a)).netloc].append(a)
+        s = source(a)
+        by['web.archive.org' if s.startswith('wb:') else urllib.parse.urlparse(s).netloc].append(a)
     print(f'{len(todo)} articles to read on {len(by)} hosts', flush=True)
     done = [0]
 
