@@ -1,4 +1,4 @@
-"""Works cited, cases cited and cited-by lists for article pages, read from the articles' own footnotes in the free full texts
+﻿"""Works cited, cases cited and cited-by lists for article pages, read from the articles' own footnotes in the free full texts
 the index already links (oa / pdf / pub).
 
 Step 1 (fetch): for each article with a full text a script may download (journal sites' PDFs and HTML pages, Yale's openYLS,
@@ -87,8 +87,76 @@ def source(a):
     return None
 
 
+WB_INDEX = os.path.join(RAW, '_wb_index.json')
+_wb = {}
+
+
+def dc_key(url):
+    """'host|context|article' for a Digital Commons viewcontent.cgi address, whatever its parameter order or scheme."""
+    m = re.match(r'(?:https?://)?(?:www\.)?([^/:]+)(?::\d+)?/cgi/viewcontent\.cgi\?(.*)', url)
+    if not m:
+        return None
+    q = urllib.parse.parse_qs(m.group(2))
+    if 'article' not in q or 'context' not in q:
+        return None
+    return f"{m.group(1).lower()}|{q['context'][0]}|{q['article'][0].lstrip('0')}"
+
+
+def build_wb_index(arts):
+    """Every PDF capture of the Digital Commons repositories' viewcontent.cgi files, a few paged CDX queries per
+    repository (prefix match, filtered to the journals the index needs) instead of one lookup per article.
+    Saved to data/raw/fulltext/_wb_index.json {key: [timestamp, original]}; rebuilt when older than 30 days."""
+    if os.path.exists(WB_INDEX) and time.time() - os.path.getmtime(WB_INDEX) < 30 * 86400:
+        return json.load(open(WB_INDEX, encoding='utf-8'))
+    want = collections.defaultdict(set)
+    for a in arts:
+        s = source(a)
+        if s and s.startswith('wb:'):
+            h, ctx, _ = dc_key(s[3:]).split('|')
+            want[h].add(ctx)
+    idx = {}
+    for h, ctxs in sorted(want.items()):
+        flt = 'original:.*context=(' + '|'.join(sorted(re.escape(c) for c in ctxs)) + ')(&.*)?$'
+        resume, n = None, 0
+        while True:
+            q = {'url': f'{h}/cgi/viewcontent.cgi', 'matchType': 'prefix', 'output': 'json', 'fl': 'original,timestamp,mimetype',
+                 'filter': ['statuscode:200', flt], 'collapse': 'urlkey', 'limit': '20000', 'showResumeKey': 'true'}
+            if resume:
+                q['resumeKey'] = resume
+            st, _, b = fetch('https://web.archive.org/cdx/search/cdx?' + urllib.parse.urlencode(q, doseq=True))
+            try:
+                rows = json.loads(b or b'[]')
+            except ValueError:
+                rows = []
+            resume = None
+            if rows and len(rows[-1]) == 1:                # paged: the last row is the resume key, after an empty row
+                resume = rows[-1][0]
+                rows = rows[:-2] if rows[-2] == [] else rows[:-1]
+            for orig, ts, mt in rows[1:]:
+                k = dc_key(orig)
+                if k and 'pdf' in mt and (k not in idx or ts > idx[k][0]):
+                    idx[k] = [ts, orig]; n += 1
+            if not resume:
+                break
+        print(f'  wayback index {h}: {n} captures (status {st})', flush=True)
+    json.dump(idx, open(WB_INDEX, 'w', encoding='utf-8'))
+    return idx
+
+
+def _wb_hosts():
+    if '_hosts' not in _ctx_hosts:
+        _ctx_hosts['_hosts'] = {k.split('|')[0] for k in _wb}
+    return _ctx_hosts['_hosts']
+
+
+_ctx_hosts = {}
+
+
 def wayback_pdf(old):
-    """Latest 200 PDF capture of a URL in the Wayback Machine (CDX API) -> the raw archived file's address."""
+    """The raw archived file's address for a Digital Commons file, from the bulk capture index (no request)."""
+    if _wb and dc_key(old).split('|')[0] in _wb_hosts():      # repositories whose bulk query failed: look up one by one
+        hit =_wb.get(dc_key(old))
+        return f'https://web.archive.org/web/{hit[0]}id_/{hit[1]}' if hit else None
     st, _, b = fetch('https://web.archive.org/cdx/search/cdx?output=json&limit=-8&filter=statuscode:200&url=' + urllib.parse.quote(old, safe=''))
     try:
         rows = [r for r in json.loads(b or b'[]')[1:] if 'pdf' in r[3]]
@@ -293,8 +361,23 @@ def setup():
 def fetch_all(n, pilot):
     d, arts, matcher, cases_by_cit, fps = setup()
     os.makedirs(RAW, exist_ok=True)
-    todo = [a for a in arts if source(a) and not os.path.exists(os.path.join(RAW, a['id'] + '.json'))]
-    ids = next((x[4:] for x in sys.argv if x.startswith('ids=')), None)
+    if not any(x.startswith('ids=') for x in sys.argv):
+        _wb.update(build_wb_index(arts))
+        print(f'wayback index: {len(_wb)} captures', flush=True)
+
+    def pending(a):
+        p = os.path.join(RAW, a['id'] + '.json')
+        if not os.path.exists(p):
+            return True
+        if _wb and source(a).startswith('wb:'):                  # an earlier one-by-one lookup found nothing
+            try:
+                r = json.load(open(p, encoding='utf-8'))
+            except ValueError:
+                return True
+            return r.get('status') == 'no capture' and dc_key(source(a)[3:]) in _wb
+        return False
+    todo = [a for a in arts if source(a) and pending(a)]
+    ids =next((x[4:] for x in sys.argv if x.startswith('ids=')), None)
     if ids:                                   # re-read only the articles listed in this file (one id a line)
         want = set(open(ids, encoding='utf-8').read().split())
         todo = [a for a in arts if a['id'] in want and source(a)]
@@ -314,7 +397,11 @@ def fetch_all(n, pilot):
     by = collections.defaultdict(list)
     for a in todo:
         s = source(a)
+        if s.startswith('wb:') and _wb and dc_key(s[3:]).split('|')[0] in _wb_hosts() and dc_key(s[3:]) not in _wb:   # no capture: record it without a request
+            json.dump({'src': s, 'via': 'wayback', 'status': 'no capture'}, open(os.path.join(RAW, a['id'] + '.json'), 'w', encoding='utf-8'))
+            continue
         by['web.archive.org' if s.startswith('wb:') else urllib.parse.urlparse(s).netloc].append(a)
+    todo = [a for g in by.values() for a in g]
     print(f'{len(todo)} articles to read on {len(by)} hosts', flush=True)
     done = [0]
 
