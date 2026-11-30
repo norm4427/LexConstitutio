@@ -1967,6 +1967,7 @@
   function renderGuide(G, A) {
     const groups = [...new Set(G.topics.map(t => t.group))];
     app.innerHTML = `<div class="fade-in">
+      <div style="max-width:1100px;margin:0 auto;padding:6px 24px 0">${quizTabs('guide')}</div>
       <section class="hero guide-hero"><div class="hero-inner" style="padding:64px 24px 54px">
         <span class="eyebrow">Beginner's Guide</span>
         <h1 style="max-width:18ch">The essential guide to <em>constitutional law.</em></h1>
@@ -2036,7 +2037,7 @@
           ${x.id === p.id ? `<ul>${x.sections.map(s => `<li><a href="#/doctrine/${x.id}/${s.id}" data-sec="${s.id}">${esc(s.title)}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ol>
       </aside>
       <article class="doc-main">
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/guide">Beginner's Guide</a><span>/</span><a href="#/guide" data-adv>Advanced doctrine</a></div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/quiz">Learning</a><span>/</span><a href="#/guide">Beginner's Guide</a><span>/</span><a href="#/guide" data-adv>Advanced doctrine</a></div>
         <h1>${esc(p.title)}</h1>
         ${p.summary ? `<p class="guide-tagline">${esc(p.summary)}</p>` : ''}
         ${p.sections.map(s => `<section class="doc-sec" id="sec-${s.id}">
@@ -2086,7 +2087,7 @@
     const [main, ...more] = t.videos;
     app.innerHTML = `<div class="fade-in"><div class="article guide-page">
       <div>
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/guide">Beginner's Guide</a><span>/</span><span>${esc(t.group)}</span></div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/quiz">Learning</a><span>/</span><a href="#/guide">Beginner's Guide</a><span>/</span><span>${esc(t.group)}</span></div>
         <div class="guide-title">${guideIcon(t.id)}<h1>${esc(t.title)}</h1></div>
         <p class="guide-tagline">${esc(t.tagline)}</p>
         ${(() => {
@@ -3319,7 +3320,7 @@
     : id === 'basics' ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>`
     : /^ot-/.test(id) ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>` : guideIcon(id);
   function quizTabs(active) {
-    return `<div class="subtabs"><a href="#/quiz" class="${active === 'study' ? 'on' : ''}">Flashcards</a><a href="#/quiz/games" class="${active === 'games' ? 'on' : ''}">Games</a><a href="#/quiz/decks" class="${active === 'decks' ? 'on' : ''}">Decks &amp; settings</a><a href="#/quiz/stats" class="${active === 'stats' ? 'on' : ''}">Stats</a></div>`;
+    return `<div class="subtabs"><a href="#/guide" class="${active === 'guide' ? 'on' : ''}">Guide</a><a href="#/quiz" class="${active === 'study' ? 'on' : ''}">Flashcards</a><a href="#/quiz/games" class="${active === 'games' ? 'on' : ''}">Games</a><a href="#/quiz/decks" class="${active === 'decks' ? 'on' : ''}">Decks &amp; settings</a><a href="#/quiz/stats" class="${active === 'stats' ? 'on' : ''}">Stats</a></div>`;
   }
   function quizHead(active, sub) {
     const p = fcProfiles();
@@ -3815,7 +3816,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', impact: 'search', library: 'corner', doctrine: 'guide', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
