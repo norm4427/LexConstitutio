@@ -204,3 +204,7 @@ later phases proceed.
 - Rebuilt works-cited, Court-cited articles (1,847) and crosslinks with the latest texts (pushed). case_cites_parse, books_harvest finished.
 - **Phase 5:** wrote `scripts/enrich_tags.py` (local model tags + "what it argues" from CORE texts, checked against the text; review store `data/raw/enrich/tags.json`, worker job 15). Not yet tested on output (GPU queue busy) and not on the site: next runner reads ~10 samples (Opus), then adds a Tags line to article pages marked AI-generated.
 - **Waiting on output that does not exist yet:** CORE harvest finishing (free-copy repository URLs need a per-hit re-query; earlier test got 403), verify pass, enrich tags. Phases 4, 7-8 otherwise as logged. Owner: recreate the daily media scheduled task.
+
+### 2026-11-30 (runner 12, Sonnet) — partial prune shipped
+- Pruned 317 books the strict verifier had rejected so far (verify pass ~765 of 2,791 checked; pushed 01dcf92). Rerun `books_verify.py --prune` (stamp, fix_text, commit, push) when its log ends "finished". Restarted `enrich_tags.py` (it had not been running; no tags.json output yet, so the sample review and the article Tags line wait on it). Other jobs running; GPU busy.
+- Waiting on output that does not exist yet: enrich tags.json, full verify pass, CORE harvest finish (free-copy repository URLs). Left uncommitted: another session's library/founding-letters work. Owner: recreate the daily media scheduled task.
