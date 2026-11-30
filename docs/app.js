@@ -2978,7 +2978,7 @@
     ['framing', 'Framing and ratification', 'The Convention’s debates and the public argument over ratification, for and against.',
       ['madison', 'federalist', 'antifederalist', 'lib:brutus', 'lib:antifederalist-letters', 'lib:convention-plans', 'lib:farrand-1-2', 'lib:farrand-3', 'lib:elliot-debates', 'lib:federalist-pamphlets', 'lib:ford-pamphlets', 'lib:ford-essays', 'lib:founding-letters', 'lib:curtis-history']],
     ['practice', 'Early practice and commentary', 'How the first Congresses, the Virginia and Kentucky Resolutions and the early commentators applied and explained the Constitution.',
-      ['statutes', 'lib:state-papers', 'lib:early-republic', 'tucker', 'rawle', 'story', 'kent', 'cooley', 'lib:annals-1', 'lib:wilson-lectures', 'lib:annual-messages', 'lib:marshall-washington', 'lib:tucker-slavery']],
+      ['statutes', 'lib:state-papers', 'lib:early-republic', 'lib:pacificus-helvidius', 'tucker', 'rawle', 'story', 'kent', 'cooley', 'lib:annals-1', 'lib:wilson-lectures', 'lib:annual-messages', 'lib:marshall-washington', 'lib:tucker-slavery']],
   ];
   const LIB_DESC = {
     'spirit-of-laws': 'Montesquieu’s comparative study of laws and governments, the source of the founders’ separation of powers.',
@@ -3019,7 +3019,8 @@
     'convention-plans': 'The call for the Convention and the plans put before it: Randolph’s Virginia Plan, Pinckney’s, Paterson’s New Jersey Plan and Hamilton’s.',
     brutus: 'The sixteen essays of Brutus, the ablest Anti-Federalist critique: the extended republic, taxation, and the judicial power.',
     'antifederalist-letters': 'The Federal Farmer’s thirteen additional letters of 1788, on representation, the judiciary, juries and the militia, with two letters of Cato (V and VII).',
-    'founding-letters': 'Iredell’s answer to George Mason’s objections, and Jefferson’s 1789 letter to Madison on whether one generation can bind the next.',
+    'founding-letters': 'Letters of 1787–1793: Iredell on judicial review and against Mason’s objections, Jefferson and Madison on a bill of rights, and the Justices’ refusal to give Washington advisory opinions.',
+    'pacificus-helvidius': 'Hamilton and Madison’s 1793 debate over the Neutrality Proclamation and the extent of the President’s power in foreign affairs.',
     'early-republic': 'Bank opinions, vetoes, statutes and early cases, 1782–1832: Hamilton and Jefferson on the Bank, the Judiciary Act, the Sedition Act, Jackson’s vetoes and nullification.',
     'religious-liberty': 'Locke’s Letter Concerning Toleration, Madison’s Memorial and Remonstrance and Washington’s letter to the Hebrew Congregation at Newport.',
     'wilson-lectures': 'Justice James Wilson’s Philadelphia lectures of 1790–91, by a framer and signer: natural law, the Constitution, judicial review, juries and crimes.',
@@ -3193,7 +3194,7 @@
     viewNotFound();
   }
   // later-period texts: listed apart from the founding era
-  const LATER_IDS = ['tocqueville', 'union-slavery-war', 'lincoln-speeches', 'twentieth-century', 'webster-speeches', 'lincoln-douglas', 'douglass-writings', 'dred-scott', 'ross-impeachment', 'lynch-reconstruction', 'blaine-congress-2', 'slavery-reconstruction', 'mill-liberty', 'bagehot'];
+  const LATER_IDS = ['tocqueville', 'union-slavery-war', 'lincoln-speeches', 'twentieth-century', 'webster-speeches', 'lincoln-douglas', 'douglass-writings', 'dred-scott', 'ross-impeachment', 'lynch-reconstruction', 'blaine-congress-2', 'slavery-reconstruction', 'mill-liberty', 'bagehot', 'lincoln-constitution', 'reconstruction-congress', 'later-essays'];
   function renderLibraryHome() {
     const idx = window.LIB_INDEX || [], yr = b => +((String(b.year).match(/\d{4}/) || [9999])[0]);
     const card = b => `<a class="jcard" href="#/library/book/${esc(b.id)}"><div class="abbr">${esc(b.author)} · ${esc(b.year)}</div><h3>${esc(b.title)}</h3><div class="foot"><span>${fmt(b.chapters)} part${b.chapters === 1 ? "" : "s"} · ${fmtWords(b.words)}</span><b>Read →</b></div></a>`;

@@ -324,7 +324,7 @@ COLLECTIONS = [
         ('Jefferson, Letter to Spencer Roane (1819)', 'ws', 'Letter To Judge Spencer Roane, Poplar Forest, September 6, 1819', None),
         ("Jackson's Maysville Road Veto (1830)", 'ws', "Debates in the Several State Conventions/Volume 4/Jackson's Turnpike Veto", None),
         ("Jackson's Veto of the Bank Bill (1832)", 'html', 'https://avalon.law.yale.edu/19th_century/ajveto01.asp', None),
-        ('John C. Calhoun, The Fort Hill Address (July 26, 1831)', 'ia', 'worksofjohnccalh06calh', {'start': 'The question of the relation which the States and General Government bear to each other is not one of recent origin', 'end': 'Calhoun. Fort Hill, July'}),
+        ('John C. Calhoun, The Fort Hill Address (July 26, 1831)', 'ia', 'worksofjohnccalh06calh', {'start': 'The question of the relation which the States and General Government bear to each other is not one of recent origin', 'end': 'Calhoun. Fort Hill, July', 'fix': [('July 2&th', 'July 26th')]}),
         ('South Carolina Ordinance of Nullification (1832)', 'html', 'https://avalon.law.yale.edu/19th_century/ordnull.asp', None),
     ]),
     ('founding-letters', 'Letters on the Constitution, 1787–1793', 'Iredell, Jefferson, Madison, Jay and the Justices of the Supreme Court', '1787–1793', '', [
@@ -1215,7 +1215,10 @@ def ia_passage(ident, sel):
     opt.setdefault('head_freq', 3)
     blocks = ocr_blocks(txt[i:j if j > 0 else len(txt)], opt)
     fixed = iter(ocr_fix_all([t for k, t in blocks if k == 'p']))
-    return [[k, next(fixed) if k == 'p' else t] for k, t in blocks]
+    out = [[k, re.sub(r'(?<=\s)[*■•](?=\s)\s*', '', next(fixed) if k == 'p' else t)] for k, t in blocks]      # stray marks
+    for bad, good in sel.get('fix', []):      # misreadings the model left
+        out = [[k, t.replace(bad, good)] for k, t in out]
+    return out
 
 
 OCR_FIX = f'{RAW}/ocr_fixed.json'      # cache: sha1 of the OCR paragraph -> corrected text (or the OCR text when rejected)
@@ -1268,16 +1271,22 @@ def ocr_fix_all(texts):
                            'format': {'type': 'object', 'properties': {'fixes': {'type': 'array', 'items': {
                                'type': 'object', 'properties': {'ocr': {'type': 'string'}, 'fixed': {'type': 'string'}},
                                'required': ['ocr', 'fixed']}}}, 'required': ['fixes']},
-                           'options': {'num_ctx': 8192, 'temperature': 0, 'num_predict': 1200},
+                           'options': {'num_ctx': 8192, 'temperature': 0, 'num_predict': 2500},
                            'messages': [{'role': 'system', 'content': OCR_SYSTEM}, {'role': 'user', 'content': '\n\n'.join(batch)}]}).encode()
         try:
             req = urllib.request.Request(os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434') + '/api/chat', body, {'Content-Type': 'application/json'})
             with urllib.request.urlopen(req, timeout=3600) as r:
                 fixes = json.loads(json.load(r)['message']['content']).get('fixes') or []
         except Exception as e:
-            OCR_STATS['failed'] += len(batch)
-            print(f'  ocr batch failed: {e}', flush=True)
-            continue      # not cached: tried again next run
+            if len(batch) > 1:      # a runaway answer: try the paragraphs one at a time
+                print(f'  ocr batch {bi + 1} failed ({e}); one paragraph at a time', flush=True)
+                OCR_STATS['n'] -= len(batch)
+                for x in batch:
+                    ocr_fix_all([x])
+                continue
+            OCR_STATS['failed'] += 1
+            print(f'  ocr paragraph failed: {e}; the OCR stays', flush=True)
+            fixes = []
         fixes = [((f.get('ocr') or '').strip(), (f.get('fixed') or '').strip()) for f in fixes]
         fixes = [(o, n) for o, n in fixes if o and n and o != n and len(o) <= 30 and len(n) <= 30
                  and difflib.SequenceMatcher(None, o, n).ratio() >= 0.6]
