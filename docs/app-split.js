@@ -102,6 +102,7 @@
   function hook(t) {
     let w;
     try { w = t.frame.contentWindow; void w.document; } catch (e) { return; }
+    if (t.place) { const a = t.place; t.place = null; restorePlace(w, a, y => { t.placedY = y; }); }
     w.addEventListener('click', e => {
       const href = linkTarget(e);
       if (!href || !inText(e) || !sideRule(routeOf(w.location.hash), routeOf(href))) return;
@@ -138,8 +139,72 @@
   const findTab = id => { for (const p of S.panes) { const t = p.tabs.find(x => x.id === id); if (t) return [p, t]; } return [null, null]; };
 
   /* ---------------------------------------------------------------- the workspace */
+  /* Keeping the reader's place. Opening the side-by-side view only hides this page (it is never rendered again), and its copy
+     in the left side opens at the same point; closing the view shows this page again where it was, or, if the reader scrolled
+     the left side meanwhile, at the point they reached there. Sides differ in width, so a place is the element at the top of
+     the window (its path of child positions under #app) and how far into it the window starts, not a pixel offset. */
+  // just below whatever stays pinned at the top: the site header, and the readers' own bars
+  function probeY(win) {
+    const doc = win.document; let b = 0;
+    doc.querySelectorAll('header, .bk-progress, .bk-bar, .pdf-find:not([hidden])').forEach(e => {
+      if (!e.offsetHeight || !/sticky|fixed/.test(win.getComputedStyle(e).position)) return;
+      const r = e.getBoundingClientRect(); if (r.top < 160) b = Math.max(b, r.bottom);
+    });
+    return b + 12;
+  }
+  const pinned = (win, e, root) => { for (; e && e !== root; e = e.parentElement) if (/sticky|fixed/.test(win.getComputedStyle(e).position)) return true; return false; };
+  function placeOf(win) {
+    try {
+      const doc = win.document, root = doc.getElementById('app'); if (!root) return null;
+      const y = probeY(win), r0 = root.getBoundingClientRect();
+      const x = Math.max(r0.left + 24, Math.min(r0.left + r0.width / 2, win.innerWidth / 2));
+      let el = (doc.elementsFromPoint(x, y) || []).find(e => root.contains(e) && e !== root && !pinned(win, e, root));
+      const path = [];
+      if (el) { for (let e = el; e && e !== root; e = e.parentElement) path.unshift([...e.parentElement.children].indexOf(e)); }
+      const r = el ? el.getBoundingClientRect() : null;
+      // the element's tag and opening text too: the same page can differ slightly by width (a box shown or not), which shifts positions
+      return { path, tag: el ? el.tagName : '', txt: el ? el.textContent.trim().slice(0, 80) : '', frac: r && r.height ? (y - r.top) / r.height : 0, y: win.scrollY, h: doc.documentElement.scrollHeight };
+    } catch (e) { return null; }
+  }
+  // scroll a window to a place; true once the element the place names exists (the page may still be loading its data)
+  function goPlace(win, a) {
+    const doc = win.document, root = doc.getElementById('app'); if (!root || !a) return false;
+    let el = root, depth = 0;
+    for (const i of a.path) { const c = el.children[i]; if (!c) break; el = c; depth++; }
+    let full = depth === a.path.length && a.path.length > 0;
+    if (a.txt && a.txt.length > 12 && (!full || el.textContent.trim().slice(0, 80) !== a.txt)) {
+      const m = [...root.getElementsByTagName(a.tag || '*')].find(e => e.textContent.trim().slice(0, 80) === a.txt);
+      if (m) { el = m; full = true; depth = a.path.length; } else full = false;   // not there yet: keep trying
+    }
+    if (!full && depth < 2) { const H = doc.documentElement.scrollHeight; if (a.h && H > win.innerHeight) win.scrollTo(0, a.y / a.h * H); return false; }
+    const r = el.getBoundingClientRect();
+    win.scrollTo(0, Math.max(0, r.top + win.scrollY + (full ? a.frac * r.height : 0) - probeY(win)));
+    return full;
+  }
+  function restorePlace(win, a, done) {
+    if (!a) return;
+    let n = 0;
+    const tick = () => {
+      let ok = false;
+      try { ok = goPlace(win, a); } catch (e) { return; }
+      if (ok || ++n > 60) {
+        // parts of a page arrive late (a case's summary, a reader's text): place it again as they do, unless the reader scrolls
+        let set = win.scrollY;
+        [250, 700, 1500, 2600].forEach((ms, k, all) => setTimeout(() => {
+          try { if (Math.abs(win.scrollY - set) > 4) return; goPlace(win, a); set = win.scrollY; if (k === all.length - 1 && done) done(set); } catch (e) {}
+        }, ms));
+        return;
+      }
+      setTimeout(tick, 100);
+    };
+    tick();
+  }
   function enter(leftRoute, rightRoute) {
-    S.on = true; S.panes = [{ tabs: [makeTab(leftRoute)], active: 0 }, { tabs: [makeTab(rightRoute)], active: 0 }];
+    // this page stays as it is under the view; remember where it was
+    S.home = leftRoute === routeOf(location.hash) ? { route: leftRoute, hash: location.hash, y: scrollY, place: placeOf(window) } : null;
+    const left = makeTab(leftRoute);
+    if (S.home) left.place = S.home.place;
+    S.on = true; S.panes = [{ tabs: [left], active: 0 }, { tabs: [makeTab(rightRoute)], active: 0 }];
     S.focus = 1;
     S.ratio = +(sessionStorage.getItem('cl-ws-ratio') || 0.5);
     build();
@@ -164,6 +229,11 @@
     if (S.ws) S.ws.querySelectorAll('.ws-pane').forEach((el, k) => el.classList.toggle('focus', k === S.focus));
   }
   function exit(route) {
+    // where the reader is in the side that is left, before its frame goes
+    const last = S.panes.flatMap(p => p.tabs).find(t => t.route === route);
+    let place = null, moved = true;
+    try { if (last) { const w = last.frame.contentWindow; place = placeOf(w); moved = last.placedY == null || Math.abs(w.scrollY - last.placedY) > 4; } } catch (e) {}
+    const home = S.home; S.home = null;
     S.on = false;
     S.panes.forEach(p => p.tabs.forEach(t => t.frame.remove()));
     S.panes = [];
@@ -171,8 +241,16 @@
     S.ws = null;
     document.body.classList.remove('ws-on');
     sessionStorage.removeItem('cl-ws');
-    if (route != null && routeOf(location.hash) !== route) location.hash = '#/' + route;
-    window.scrollTo({ top: 0 });
+    if (home && route === home.route && location.hash === home.hash) {
+      // the same page, never rendered again: back where it was, or where the reader got to in the side
+      // still at the element the page was left at (readers nudge their own scroll): exactly where it was
+      const same = place && home.place && place.path.join() === home.place.path.join();
+      if (!moved || same) window.scrollTo(0, home.y);
+      else if (!goPlace(window, place)) window.scrollTo(0, home.y);
+      return;
+    }
+    if (route != null && routeOf(location.hash) !== route) { location.hash = '#/' + route; if (place) setTimeout(() => restorePlace(window, place), 80); }
+    else window.scrollTo({ top: 0 });
   }
   function normalize() {
     S.panes = S.panes.filter(p => p.tabs.length);
