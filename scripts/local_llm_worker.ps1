@@ -39,3 +39,5 @@ Start-Job2 'case_cites\.py pdf' 'scripts/case_cites.py pdf' 'data/raw/casecites/
 Start-Job2 'case_cites_resolve\.py' 'scripts/case_cites_resolve.py' 'data/raw/casecites/resolve.log'
 # 9. CourtListener (about 125 requests a day): citation counts after 2019, then summaries; stops when the quota is gone and is restarted by the next run
 Start-Job2 'courtlistener_daily\.py' 'scripts/courtlistener_daily.py' 'data/raw/courtlistener_daily.log'
+# 10. Local model parses author/title of the Court's unresolved law review citations (rerun after case_cites_resolve.py progresses)
+Start-Job2 'case_cites_parse\.py' 'scripts/case_cites_parse.py' 'data/raw/casecites/parse.log'
