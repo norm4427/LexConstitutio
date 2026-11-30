@@ -128,6 +128,8 @@ a.done .syl-wn { background: var(--accent); border-color: var(--accent); color: 
 .syl-cases a:hover b { color: var(--accent); }
 .syl-cases b { flex: 1; min-width: 0; font: 500 16.5px/1.35 var(--serif); color: var(--ink); transition: color .15s; }
 .syl-cases span { flex: none; color: var(--ink-3); font-size: 13px; white-space: nowrap; }
+.syl-prims li { display: grid; gap: 4px; }
+.syl-prims .syl-pn-note { margin: 0 0 4px 48px; color: var(--ink-3); font-size: 14px; line-height: 1.45; }
 .syl-guides { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
 .syl-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); }
 .syl-pn { display: flex; flex-wrap: wrap; gap: 8px; }

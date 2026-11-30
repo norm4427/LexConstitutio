@@ -97,6 +97,7 @@
 .reader { max-width: 760px; margin: 0 auto; padding: 36px 24px 40px; }
 .reader h1 { font: 400 clamp(30px, 4vw, 42px)/1.1 var(--serif); letter-spacing: -.02em; margin: 8px 0 10px; }
 .reader-body { margin-top: 26px; }
+.reader-body .bk-target, .bk-text .bk-target { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: -10px 0 0 color-mix(in srgb, var(--accent) 12%, transparent), 10px 0 0 color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 3px; }
 .reader-body p { font: 400 18.5px/1.75 var(--serif); margin: 0 0 18px; color: var(--ink); }
 .reader-body p:first-child::first-letter { font-size: 3em; float: left; line-height: .9; padding: 6px 8px 0 0; color: var(--accent); }
 

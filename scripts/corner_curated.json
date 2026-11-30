@@ -78,6 +78,48 @@
       "author": "James Wilson",
       "year": "1790–1791 (pub. 1804)",
       "desc": "The lectures on law that Justice Wilson gave in Philadelphia in 1790–1791: natural law, the Constitution, juries and crimes."
+    },
+    "charters-liberty": {
+      "name": "Charters and Declarations of Liberty (Magna Carta to 1775)",
+      "author": "Various",
+      "year": "1215–1775",
+      "desc": "Magna Carta, the Petition of Right, the Habeas Corpus Act, the colonial covenants and the declarations of the Stamp Act and Continental Congresses."
+    },
+    "state-constitutions": {
+      "name": "The First State Constitutions",
+      "author": "State conventions",
+      "year": "1776–1780",
+      "desc": "The constitutions and declarations of rights written by the new states before the federal Constitution."
+    },
+    "convention-plans": {
+      "name": "Plans for the Federal Convention",
+      "author": "Randolph, Pinckney, Paterson, Hamilton",
+      "year": "1786–1787",
+      "desc": "The Annapolis report, the call for the Convention, and the Virginia, Pinckney, New Jersey and Hamilton plans."
+    },
+    "early-republic": {
+      "name": "Papers of the Early Republic",
+      "author": "Hamilton, Jefferson, Madison, Jackson and others",
+      "year": "1782–1832",
+      "desc": "Bank opinions, vetoes, statutes and early cases that tested the new Constitution."
+    },
+    "religious-liberty": {
+      "name": "Locke, Madison and Washington on Religious Liberty",
+      "author": "Locke, Madison, Washington",
+      "year": "1689–1790",
+      "desc": "Toleration, the Memorial and Remonstrance, and the letter to the Hebrew Congregation at Newport."
+    },
+    "slavery-reconstruction": {
+      "name": "Slavery, Secession and Reconstruction: Documents",
+      "author": "Calhoun, Lincoln, Douglass, Taney, Congress and others",
+      "year": "1793–1873",
+      "desc": "The constitutional argument over slavery, union and civil rights, from the first Fugitive Slave Act to Reconstruction."
+    },
+    "founding-letters": {
+      "name": "Letters on the Constitution and the Bill of Rights",
+      "author": "Iredell, Jefferson",
+      "year": "1788–1789",
+      "desc": "Iredell answers Mason; Jefferson on whether one generation may bind the next."
     }
   },
   "passages": [
@@ -469,6 +511,362 @@
       "part": 21,
       "block": 69,
       "loc": "Part II, ch. 6: The Subject Continued. Of Juries"
+    },
+    {
+      "topic": "judicial-review",
+      "s": "antifederalist",
+      "book": "brutus",
+      "part": 11,
+      "block": 33,
+      "loc": "Brutus No. XI",
+      "auto": 1
+    },
+    {
+      "topic": "judicial-review",
+      "s": "antifederalist",
+      "book": "brutus",
+      "part": 15,
+      "block": 5,
+      "loc": "Brutus No. XV",
+      "auto": 1
+    },
+    {
+      "topic": "judicial-review",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 1,
+      "block": 9,
+      "loc": "Commonwealth v. Caton (Va. 1782), Wythe, J.",
+      "auto": 1,
+      "from": "Nay more, if the whole legislature, an e",
+      "to": " shall you go, but no further."
+    },
+    {
+      "topic": "judicial-review",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 14,
+      "block": 3,
+      "loc": "Jefferson to Spencer Roane, Sept. 6, 1819",
+      "auto": 1,
+      "from": "The constitution, on this hypothesis, is",
+      "to": "different from that you quote."
+    },
+    {
+      "topic": "necessary-proper",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 3,
+      "block": 20,
+      "loc": "Hamilton's Opinion on the Bank (1791)",
+      "auto": 1,
+      "from": "It is certain that neither the grammatic",
+      "to": "d as used in the Constitution."
+    },
+    {
+      "topic": "necessary-proper",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 4,
+      "block": 19,
+      "loc": "Jefferson's Opinion on the Bank (1791)",
+      "auto": 1
+    },
+    {
+      "topic": "necessary-proper",
+      "s": "antifederalist",
+      "book": "brutus",
+      "part": 1,
+      "block": 10,
+      "loc": "Brutus No. I",
+      "auto": 1,
+      "from": "This government is to possess absolute a",
+      "to": " one, and not a confederation."
+    },
+    {
+      "topic": "taxing",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 6,
+      "block": 126,
+      "loc": "Report on Manufactures (1791)",
+      "auto": 1
+    },
+    {
+      "topic": "taxing",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 13,
+      "block": 4,
+      "loc": "Veto of the Bonus Bill (1817)",
+      "auto": 1,
+      "from": "To refer the power in question to the cl",
+      "to": "view of the legislative trust."
+    },
+    {
+      "topic": "taxing",
+      "s": "antifederalist",
+      "book": "brutus",
+      "part": 6,
+      "block": 4,
+      "loc": "Brutus No. VI",
+      "auto": 1
+    },
+    {
+      "topic": "executive",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 16,
+      "block": 23,
+      "loc": "Veto of the Bank Bill (1832)",
+      "auto": 1,
+      "from": "Each public officer who takes an oath to",
+      "to": "sident is independent of both."
+    },
+    {
+      "topic": "treaties",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 9,
+      "block": 1,
+      "loc": "Proclamation of Neutrality (1793)",
+      "auto": 1
+    },
+    {
+      "topic": "habeas",
+      "s": "charters-liberty",
+      "book": "charters-liberty",
+      "part": 3,
+      "block": 3,
+      "loc": "Habeas Corpus Act (1679)",
+      "auto": 1
+    },
+    {
+      "topic": "habeas",
+      "s": "slavery-reconstruction",
+      "book": "slavery-reconstruction",
+      "part": 11,
+      "block": 23,
+      "loc": "Ex parte Merryman (1861)",
+      "auto": 1
+    },
+    {
+      "topic": "search",
+      "s": "charters-liberty",
+      "book": "charters-liberty",
+      "part": 7,
+      "block": 23,
+      "loc": "Entick v. Carrington (1765)",
+      "auto": 1,
+      "from": "The defendants have no right to avail th",
+      "to": "pared to that of stolen goods;"
+    },
+    {
+      "topic": "religion",
+      "s": "religious-liberty",
+      "book": "religious-liberty",
+      "part": 2,
+      "block": 11,
+      "loc": "Memorial and Remonstrance (1785), § 1",
+      "auto": 1,
+      "from": "The religion, then, of every man, must b",
+      "to": "o the claims of civil society."
+    },
+    {
+      "topic": "religion",
+      "s": "religious-liberty",
+      "book": "religious-liberty",
+      "part": 1,
+      "block": 8,
+      "loc": "A Letter Concerning Toleration (1689)",
+      "auto": 1,
+      "from": "First, because the care of souls is not ",
+      "to": "th to the dictates of another."
+    },
+    {
+      "topic": "religion",
+      "s": "religious-liberty",
+      "book": "religious-liberty",
+      "part": 3,
+      "block": 13,
+      "loc": "Letter to the Hebrew Congregation at Newport (1790)",
+      "auto": 1
+    },
+    {
+      "topic": "speech-press",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 11,
+      "block": 1,
+      "loc": "Sedition Act (1798), § 2",
+      "auto": 1,
+      "from": "And be it farther enacted, That if any p",
+      "to": "nment not exceeding two years."
+    },
+    {
+      "topic": "due-process",
+      "s": "charters-liberty",
+      "book": "charters-liberty",
+      "part": 1,
+      "block": 41,
+      "loc": "Magna Carta (1215), ch. 39",
+      "auto": 1
+    },
+    {
+      "topic": "punishment",
+      "s": "charters-liberty",
+      "book": "charters-liberty",
+      "part": 6,
+      "block": 51,
+      "loc": "Massachusetts Body of Liberties (1641), art. 46",
+      "auto": 1
+    },
+    {
+      "topic": "jury",
+      "s": "antifederalist",
+      "book": "antifederalist-letters",
+      "part": 10,
+      "block": 5,
+      "loc": "Federal Farmer, Letter XV",
+      "auto": 1,
+      "from": "The state courts in all other cases poss",
+      "to": "ividuals, between man and man."
+    },
+    {
+      "topic": "arms",
+      "s": "antifederalist",
+      "book": "antifederalist-letters",
+      "part": 13,
+      "block": 3,
+      "loc": "Federal Farmer, Letter XVIII",
+      "auto": 1,
+      "from": "Should the state legislatures never meet",
+      "to": "and for expelling members, &c."
+    },
+    {
+      "topic": "arms",
+      "s": "state-constitutions",
+      "book": "state-constitutions",
+      "part": 6,
+      "block": 33,
+      "loc": "Vermont Constitution (1777), Declaration of Rights",
+      "auto": 1
+    },
+    {
+      "topic": "property",
+      "s": "state-constitutions",
+      "book": "state-constitutions",
+      "part": 6,
+      "block": 20,
+      "loc": "Vermont Constitution (1777), Declaration of Rights",
+      "auto": 1
+    },
+    {
+      "topic": "federalism",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 17,
+      "block": 2,
+      "loc": "Ordinance of Nullification (1832)",
+      "auto": 1,
+      "from": "We, therefore, the people of the State o",
+      "to": "be held utterly null and void."
+    },
+    {
+      "topic": "federalism",
+      "s": "convention-plans",
+      "book": "convention-plans",
+      "part": 5,
+      "block": 1,
+      "loc": "The New Jersey Plan (1787)",
+      "auto": 1
+    },
+    {
+      "topic": "federalism",
+      "s": "slavery-reconstruction",
+      "book": "slavery-reconstruction",
+      "part": 5,
+      "block": 51,
+      "loc": "Calhoun, A Disquisition on Government",
+      "auto": 1
+    },
+    {
+      "topic": "separation",
+      "s": "convention-plans",
+      "book": "convention-plans",
+      "part": 3,
+      "block": 8,
+      "loc": "The Virginia Plan (1787)",
+      "auto": 1
+    },
+    {
+      "topic": "slavery",
+      "s": "slavery-reconstruction",
+      "book": "slavery-reconstruction",
+      "part": 2,
+      "block": 6,
+      "loc": "Calhoun, Speech in the Senate (1837)",
+      "auto": 1,
+      "from": "I hold that in the present state of civi",
+      "to": "is fully borne out by history."
+    },
+    {
+      "topic": "slavery",
+      "s": "slavery-reconstruction",
+      "book": "slavery-reconstruction",
+      "part": 9,
+      "block": 11,
+      "loc": "Douglass, Glasgow speech (1860)",
+      "auto": 1
+    },
+    {
+      "topic": "citizenship",
+      "s": "slavery-reconstruction",
+      "book": "slavery-reconstruction",
+      "part": 12,
+      "block": 3,
+      "loc": "Civil Rights Act of 1866, § 1",
+      "auto": 1
+    },
+    {
+      "topic": "elections",
+      "s": "slavery-reconstruction",
+      "book": "slavery-reconstruction",
+      "part": 13,
+      "block": 2,
+      "loc": "Susan B. Anthony (1873)",
+      "auto": 1
+    },
+    {
+      "topic": "natural-rights",
+      "s": "charters-liberty",
+      "book": "charters-liberty",
+      "part": 10,
+      "block": 7,
+      "loc": "Declaration and Resolves (1774)",
+      "auto": 1
+    },
+    {
+      "topic": "natural-rights",
+      "s": "charters-liberty",
+      "book": "charters-liberty",
+      "part": 4,
+      "block": 1,
+      "loc": "The Mayflower Compact (1620)",
+      "auto": 1,
+      "from": "Do by these Presents, solemnly and mutua",
+      "to": " due Submission and Obedience."
+    },
+    {
+      "topic": "amendment",
+      "s": "founding-letters",
+      "book": "founding-letters",
+      "part": 2,
+      "block": 1,
+      "loc": "Jefferson to Madison, Sept. 6, 1789",
+      "auto": 1,
+      "from": "I set out on this ground which I suppose",
+      "to": "y may give it to his creditor."
     }
   ]
 }

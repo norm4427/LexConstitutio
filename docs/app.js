@@ -2038,7 +2038,7 @@
       }
       const N = course.weeks.length, n = Math.min(Math.max(parseInt(wk, 10) || 0, 0), N), id = esc(course.id);
       const dn = new Set(done[course.id] || []);
-      const cnt = w => [w.c.length && plural(w.c.length, 'case'), w.a.length && plural(w.a.length, 'article'), w.v.length && plural(w.v.length, 'video')].filter(Boolean).join(' · ');
+      const cnt = w => [(w.p || []).length && plural(w.p.length, 'primary source'), w.c.length && plural(w.c.length, 'case'), w.a.length && plural(w.a.length, 'article'), w.v.length && plural(w.v.length, 'video')].filter(Boolean).join(' · ');
       const short = course.title.split(':')[0];
       const nav = `<nav class="syl-nav" aria-label="Course navigation">
         <a class="syl-nav-course" href="#/syllabi/${id}"><span>${esc(short)}</span>${prog(course)}</a>
@@ -2069,6 +2069,7 @@
           ${guides.length ? `<section class="syl-sec"><h2>In the Guide</h2><div class="syl-guides">${guides.map(t => `<a class="guide-card" href="#/guide/${esc(t.id)}">${guideIcon(t.id)}<span class="guide-body"><b>${esc(t.title)}</b><span>${esc(t.tagline)}</span></span></a>`).join('')}</div></section>` : ''}
           ${w.v.length ? `<section class="syl-sec"><h2>Watch</h2><div class="vgrid syl-vgrid">${w.v.map(v => `<button class="vtile" data-video="${esc(v.id)}" data-title="${esc(v.t)}" data-ch="${esc(v.ch || '')}" aria-label="Play ${esc(cleanTitle(v.t))}">${videoThumb({ t: v.t, ch: v.ch || '', len: v.len || '' }, icon)}</button>`).join('')}</div></section>` : ''}
           ${reads.length ? `<section class="syl-sec"><h2>Textbook</h2><ul class="syl-reads">${reads.map(r => `<li><a class="syl-rc" href="#/book/${esc(r.b.id)}" tabindex="-1" aria-hidden="true">${bookCover(r.b, 'sm')}</a><div><span class="syl-rk">Read</span><p class="syl-ch">${esc(r.ch)}</p><a class="syl-rb" href="#/book/${esc(r.b.id)}">${esc(r.b.title)}</a><span class="syl-ra">${esc(r.b.authors.join(', '))}</span></div></li>`).join('')}</ul></section>` : ''}
+          ${(w.p || []).length ? `<section class="syl-sec"><h2>Primary sources</h2><p class="syl-note">Founding-era and historical texts, each opened in the site’s reader at the assigned section.</p><ol class="syl-cases syl-prims">${w.p.map(x => `<li><a href="#/${esc(x.h)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></a>${x.n ? `<p class="syl-pn-note">${esc(x.n)}</p>` : ''}</li>`).join('')}</ol></section>` : ''}
           ${cases.length ? `<section class="syl-sec"><h2>Cases</h2><ol class="syl-cases">${cases.map(c => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b><span>${[c.cit, String(c.y || '').slice(0, 4)].filter(Boolean).map(esc).join(' · ')}</span></a></li>`).join('')}</ol></section>` : ''}
           ${arts.length ? `<section class="syl-sec"><h2>Articles</h2><div class="cards">${arts.map(a => card(a)).join('')}</div></section>` : ''}
           <div class="syl-foot"><button class="btn ${dn.has(n) ? 'btn-ghost syl-isdone' : 'btn-ghost'}" data-done aria-pressed="${dn.has(n)}">${dn.has(n) ? '✓ Week completed' : 'Mark week as complete'}</button>
@@ -2969,15 +2970,15 @@
   // in the library (lib-index.js), shown with a Read link, so more works can be added without crowding the legal sources.
   const SOURCE_SECTIONS = [
     ['philosophy', 'Philosophical foundations', 'The political philosophy the founders read: natural rights and the social contract, mixed government, the separation of powers and the law of nations.',
-      ['locke', 'lib:spirit-of-laws', 'lib:sidney', 'lib:oceana', 'lib:grotius', 'vattel', 'lib:cato', 'lib:hume-political', 'lib:milton-areopagitica', 'lib:paine-rights']],
+      ['locke', 'lib:spirit-of-laws', 'lib:sidney', 'lib:oceana', 'lib:grotius', 'vattel', 'lib:cato', 'lib:hume-political', 'lib:milton-areopagitica', 'lib:paine-rights', 'lib:religious-liberty']],
     ['precedents', 'English law and colonial precedents', 'The common law, charters and declarations of rights the founders inherited, and the first state constitutions built on them.',
-      ['blackstone', 'documents', 'lib:mckechnie-magna-carta', 'lib:hallam-constitutional']],
+      ['blackstone', 'documents', 'lib:charters-liberty', 'lib:state-constitutions', 'lib:mckechnie-magna-carta', 'lib:hallam-constitutional']],
     ['revolution', 'The Revolutionary argument', 'The pamphlets of the imperial crisis and independence, where the colonists worked out their constitutional claims.',
       ['lib:otis', 'lib:farmer-letters', 'lib:summary-view', 'lib:novanglus', 'lib:common-sense', 'lib:thoughts-government', 'lib:notes-virginia', 'lib:burke-america', 'lib:price-civil-liberty', 'lib:paine-crisis']],
     ['framing', 'Framing and ratification', 'The Convention’s debates and the public argument over ratification, for and against.',
-      ['madison', 'federalist', 'antifederalist', 'lib:farrand-1-2', 'lib:farrand-3', 'lib:elliot-debates', 'lib:federalist-pamphlets', 'lib:ford-pamphlets', 'lib:ford-essays', 'lib:curtis-history']],
+      ['madison', 'federalist', 'antifederalist', 'lib:brutus', 'lib:antifederalist-letters', 'lib:convention-plans', 'lib:farrand-1-2', 'lib:farrand-3', 'lib:elliot-debates', 'lib:federalist-pamphlets', 'lib:ford-pamphlets', 'lib:ford-essays', 'lib:founding-letters', 'lib:curtis-history']],
     ['practice', 'Early practice and commentary', 'How the first Congresses, the Virginia and Kentucky Resolutions and the early commentators applied and explained the Constitution.',
-      ['statutes', 'lib:state-papers', 'tucker', 'rawle', 'story', 'kent', 'cooley', 'lib:annals-1', 'lib:wilson-lectures', 'lib:annual-messages', 'lib:marshall-washington', 'lib:tucker-slavery']],
+      ['statutes', 'lib:state-papers', 'lib:early-republic', 'tucker', 'rawle', 'story', 'kent', 'cooley', 'lib:annals-1', 'lib:wilson-lectures', 'lib:annual-messages', 'lib:marshall-washington', 'lib:tucker-slavery']],
   ];
   const LIB_DESC = {
     'spirit-of-laws': 'Montesquieu’s comparative study of laws and governments, the source of the founders’ separation of powers.',
@@ -3013,6 +3014,14 @@
     'farrand-1-2': 'Farrand’s day-by-day record of the Convention, May 14 to September 17, 1787: the Journal with Madison’s, Yates’s, King’s and others’ notes side by side.',
     'elliot-debates': 'The state ratifying conventions of Massachusetts, Connecticut, New Hampshire, New York, Pennsylvania, Maryland, Virginia and the Carolinas, with early congressional debates on constitutional questions.',
     'annals-1': 'The First Congress’s debates, March 1789 to February 1790: Madison’s amendments of June 8 and the House debates of August 1789 that became the Bill of Rights.',
+    'charters-liberty': 'Magna Carta, the Petition of Right and the Habeas Corpus Act, with the colonial covenants and the declarations of the Stamp Act and Continental Congresses.',
+    'state-constitutions': 'Seven of the first state constitutions, written between independence and 1778, with their declarations of rights.',
+    'convention-plans': 'The call for the Convention and the plans put before it: Randolph’s Virginia Plan, Pinckney’s, Paterson’s New Jersey Plan and Hamilton’s.',
+    brutus: 'The sixteen essays of Brutus, the ablest Anti-Federalist critique: the extended republic, taxation, and the judicial power.',
+    'antifederalist-letters': 'The Federal Farmer’s thirteen additional letters of 1788, on representation, the judiciary, juries and the militia, with two letters of Cato (V and VII).',
+    'founding-letters': 'Iredell’s answer to George Mason’s objections, and Jefferson’s 1789 letter to Madison on whether one generation can bind the next.',
+    'early-republic': 'Bank opinions, vetoes, statutes and early cases, 1782–1832: Hamilton and Jefferson on the Bank, the Judiciary Act, the Sedition Act, Jackson’s vetoes and nullification.',
+    'religious-liberty': 'Locke’s Letter Concerning Toleration, Madison’s Memorial and Remonstrance and Washington’s letter to the Hebrew Congregation at Newport.',
     'wilson-lectures': 'Justice James Wilson’s Philadelphia lectures of 1790–91, by a framer and signer: natural law, the Constitution, judicial review, juries and crimes.',
   };
   function libraryLink(sid) {
@@ -3116,6 +3125,7 @@
     let essayJump = null; try { essayJump = sessionStorage.getItem('cl-bk-jump'); sessionStorage.removeItem('cl-bk-jump'); } catch (e) { /* private mode */ }
     const essayEl = essayJump && [...root.querySelectorAll('.bk-text h3')].find(h => h.textContent.startsWith(essayJump + ' '));
     if (essayEl) requestAnimationFrame(() => essayEl.scrollIntoView({ block: 'start' }));
+    else if (paraJump(bkTop)) { /* opened at the paragraph the link names */ }
     else if (ann.hasJump) { /* scrolled to the chosen highlight */ }
     else if (pos && pos.n === n && pos.f > 0.02) requestAnimationFrame(() => window.scrollTo({ top: pos.f * (document.documentElement.scrollHeight - innerHeight) }));
     else window.scrollTo({ top: 0 });
@@ -3183,7 +3193,7 @@
     viewNotFound();
   }
   // later-period texts: listed apart from the founding era
-  const LATER_IDS = ['tocqueville', 'union-slavery-war', 'lincoln-speeches', 'twentieth-century', 'webster-speeches', 'lincoln-douglas', 'douglass-writings', 'dred-scott', 'ross-impeachment', 'lynch-reconstruction', 'blaine-congress-2'];
+  const LATER_IDS = ['tocqueville', 'union-slavery-war', 'lincoln-speeches', 'twentieth-century', 'webster-speeches', 'lincoln-douglas', 'douglass-writings', 'dred-scott', 'ross-impeachment', 'lynch-reconstruction', 'blaine-congress-2', 'slavery-reconstruction', 'mill-liberty', 'bagehot'];
   function renderLibraryHome() {
     const idx = window.LIB_INDEX || [], yr = b => +((String(b.year).match(/\d{4}/) || [9999])[0]);
     const card = b => `<a class="jcard" href="#/library/book/${esc(b.id)}"><div class="abbr">${esc(b.author)} · ${esc(b.year)}</div><h3>${esc(b.title)}</h3><div class="foot"><span>${fmt(b.chapters)} part${b.chapters === 1 ? "" : "s"} · ${fmtWords(b.words)}</span><b>Read →</b></div></a>`;
@@ -3237,6 +3247,16 @@
     document.getElementById('lib-form').addEventListener('submit', e => { e.preventDefault(); location.hash = hashFor('library/' + kind, { q: document.getElementById('lib-q').value.trim() }); });
   }
   const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+  // ?p=N on a reader route opens the text at paragraph N (id bk-N), marked for a moment: course outlines link sources this way
+  function paraJump(topFn) {
+    if (!lastRoute.params.has('p')) return false;
+    const el = document.getElementById('bk-' + (+lastRoute.params.get('p') || 0));
+    if (!el) return false;
+    el.classList.add('bk-target');
+    const go = () => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - (topFn ? topFn() : 0) - 12 });
+    requestAnimationFrame(go); setTimeout(go, 150);
+    return true;
+  }
   function readerPage(crumb, title, meta, paras, nav, extra, annot) {
     app.innerHTML = `<div class="fade-in rd-wrap"><div class="reader">
       <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/corner">Originalist's Corner</a><span>/</span><a href="#/library">Library</a><span>/</span>${crumb}</div>
@@ -3247,6 +3267,7 @@
       ${extra || ''}
       ${nav || ''}
     </div></div>`;
+    paraJump(() => { const h = document.querySelector('header'); return h && getComputedStyle(h).position === 'sticky' ? h.getBoundingClientRect().height : 0; });
     if (!annot || !window.LexAnnot) return;
     const root = app.querySelector('.rd-wrap');
     const hdr = document.querySelector('header');

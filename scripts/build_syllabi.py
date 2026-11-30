@@ -1,7 +1,14 @@
 """Builds docs/data/syllabi.js from scripts/syllabi.txt: each week's cases matched to the site's cases by name (misses are
 printed and dropped), articles chosen by topic tag and citation count (free copy preferred), videos and Guide links from the Guide
 topics, textbooks looked up in the Books section by title, with
-the chapters recommended for each week (R lines).   python scripts/build_syllabi.py"""
+the chapters recommended for each week (R lines), and primary sources (P lines) linked to the library reader at the
+assigned section: P|ref|label (blank: the source's own title)|note, where ref is
+  fed:78                         The Federalist No. 78
+  doc:<id>                       a founding document (library-documents.js), e.g. doc:articles
+  book:<id>:<part title prefix>  a part of a library book (docs/data/lib), matched by the start of its title (blank:
+                                 the first part, or with @words the first part that holds them)
+and may end in @<words>: the first heading or paragraph that starts with (or else contains) those words, so the link
+opens the reader at that paragraph (?p=N). A ref that can't be found is reported as a miss.   python scripts/build_syllabi.py"""
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_crosslinks as bc
@@ -48,6 +55,45 @@ def pick_articles(tags, n=4):
         out.append(a['id']); seen.add(a['j'])
         if len(out) == n: break
     return out
+LIBDIR = 'docs/data/lib'
+def libjs(path):
+    s = open(path, encoding='utf-8').read(); return json.loads(s[s.index(']=') + 2:].rstrip().rstrip(';'))
+FED = bc.load_js('docs/data/library-federalist.js'); DOCS = bc.load_js('docs/data/library-documents.js')
+LIBIX = {b['id']: b for b in bc.load_js('docs/data/lib-index.js')}
+def norm(t): return re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9§ ]+', ' ', (t or '').lower().replace('’', "'"))).strip()
+def locate(blocks, loc):
+    k = norm(loc)
+    for test in (lambda t: t.startswith(k), lambda t: k in t):
+        for i, t in enumerate(blocks):
+            if test(norm(t)): return i
+def short_author(a): return re.split(r',| and |;', a or '')[0].strip()
+def primary(ref):
+    ref, _, loc = ref.partition('@'); kind, _, rest = ref.partition(':')
+    if kind == 'fed':
+        f = next((f for f in FED if str(f['n']) == rest), None)
+        if not f: return None
+        i = locate(f['paras'], loc) if loc else None
+        if loc and i is None: return None
+        return {'h': f'library/federalist/{f["n"]}' + (f'?p={i}' if i is not None else ''), 't': f'The Federalist No. {f["n"]}',
+                's': ' · '.join(x for x in (f.get('author') or '', '1787–88') if x)}
+    if kind == 'doc':
+        d = next((d for d in DOCS if d['id'] == rest), None)
+        if not d: return None
+        i = locate(d['paras'], loc) if loc else None
+        if loc and i is None: return None
+        return {'h': f'library/doc/{d["id"]}' + (f'?p={i}' if i is not None else ''), 't': d['title'], 's': str(d['year'])}
+    if kind == 'book':
+        bid, _, part = rest.partition(':')
+        if bid not in LIBIX or not os.path.exists(f'{LIBDIR}/{bid}.js'): return None
+        B = libjs(f'{LIBDIR}/{bid}.js'); k = norm(part)
+        ns = [n for n, (t, w) in enumerate(B['toc'], 1) if norm(t).startswith(k)] if part else list(range(1, len(B['toc']) + 1)) if loc else [1]
+        for n in ns:
+            C = libjs(f'{LIBDIR}/{bid}-{n}.js')
+            i = locate([x[1] for x in C['b']], loc) if loc else None
+            if loc and i is None: continue
+            t = re.sub(r'\s*\(\d+ of \d+\)$', '', B['toc'][n - 1][0]) if part or loc else B['title']
+            return {'h': f'library/book/{bid}/{n}' + (f'?p={i}' if i is not None else ''), 't': t,
+                    's': ' · '.join(x for x in (B['title'] if part or loc else short_author(B['author']), str(B['year'])) if x)}
 courses = []; miss = []
 for line in open('scripts/syllabi.txt', encoding='utf-8'):
     line = line.rstrip('\n')
@@ -64,6 +110,13 @@ for line in open('scripts/syllabi.txt', encoding='utf-8'):
         b = find_book(p[1])
         if b: courses[-1]['weeks'][-1].setdefault('r', []).append({'b': b, 'ch': p[2]})
         else: miss.append('reading: ' + p[1])
+    elif p[0] == 'P':
+        x = primary(p[1])
+        if x:
+            if len(p) > 2 and p[2]: x['t'] = p[2]
+            if len(p) > 3 and p[3]: x['n'] = p[3]
+            courses[-1]['weeks'][-1].setdefault('p', []).append(x)
+        else: miss.append('primary source: ' + p[1])
     elif p[0] == 'W':
         gids = [g for g in p[2].split(',') if g in G]
         cids = []
@@ -81,5 +134,5 @@ for line in open('scripts/syllabi.txt', encoding='utf-8'):
         courses[-1]['weeks'].append({'t': p[1], 'g': gids, 'c': cids, 'a': pick_articles(p[3].split(',')), 'v': vids})
 for c in courses: c.pop('_used', None)
 open('docs/data/syllabi.js', 'w', encoding='utf-8', newline='').write('window.SYLLABI=' + json.dumps({'courses': courses}, ensure_ascii=False, separators=(',', ':')) + ';')
-print(len(courses), 'courses', sum(len(c['weeks']) for c in courses), 'weeks', sum(len(w['c']) for c in courses for w in c['weeks']), 'case slots;', len(miss), 'misses')
+print(len(courses), 'courses', sum(len(c['weeks']) for c in courses), 'weeks', sum(len(w['c']) for c in courses for w in c['weeks']), 'case slots;', sum(len(w.get('p', [])) for c in courses for w in c['weeks']), 'primary sources;', len(miss), 'misses')
 print('\n'.join(miss))

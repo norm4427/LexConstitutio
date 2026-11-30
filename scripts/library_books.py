@@ -38,6 +38,7 @@ WIKISOURCE = [
     ('thoughts-government', 'Thoughts on Government', 'John Adams', '1776', 'Thoughts on Government', ''),
     ('summary-view', 'A Summary View of the Rights of British America', 'Thomas Jefferson', '1774',
      'A Summary View of the Rights of British America', ''),
+    ('mill-liberty', 'On Liberty', 'John Stuart Mill', '1859', 'On Liberty', ''),
     ('farrand-3', 'The Records of the Federal Convention of 1787, Volume III: Letters, Recollections and Documents',
      'Max Farrand (ed.)', '1787–1837 (pub. 1911)', 'The Records of the Federal Convention of 1787/Volume 3', ''),
 ]
@@ -238,6 +239,125 @@ COLLECTIONS = [
         ('Amendments Proposed by Congress to the States (1789)', 'tcp', 'N17725', {'type': 'amendments'}),
         ('Kentucky Resolutions of 1799', 'ws', 'Kentucky Resolutions of 1799', None),
         ("Madison's Report on the Virginia Resolutions (1800)", 'ws', "Madison's Report on the Virginia Resolutions", None),
+    ]),
+    # early sources assigned in law school syllabi (added Nov 2026): Avalon Project pages ('html', the document between
+    # its title and its source note), Wikisource pages ('ws') and constitution.org pages cached for the Corner ('html')
+    ('charters-liberty', 'Charters and Declarations of Liberty, 1215–1775', 'King John, Parliament, the Pilgrims, Massachusetts, Connecticut, the Continental Congresses', '1215–1775', '', [
+        ('Magna Carta (1215)', 'ws', 'Magna Carta (trans. Davis)', None),
+        ('The Petition of Right (1628)', 'ws', 'Petition of Right', None),
+        ('The Habeas Corpus Act (1679)', 'ws', 'Habeas Corpus Act 1679', None),
+        ('The Mayflower Compact (1620)', 'html', 'https://avalon.law.yale.edu/17th_century/mayflower.asp', None),
+        ('The Fundamental Orders of Connecticut (1639)', 'html', 'https://avalon.law.yale.edu/17th_century/order.asp', None),
+        ('The Massachusetts Body of Liberties (1641)', 'ws', 'Massachusetts Body of Liberties', None),
+        ('Entick v. Carrington (1765)', 'ws', 'Entick v Carrington', None),
+        ('Resolutions of the Stamp Act Congress (1765)', 'html', 'https://avalon.law.yale.edu/18th_century/resolu65.asp', None),
+        ('The Virginia Resolves against the Stamp Act (1765)', 'ws', 'Virginia Resolutions Against the Stamp Act', None),
+        ('Declaration and Resolves of the First Continental Congress (1774)', 'html', 'https://avalon.law.yale.edu/18th_century/resolves.asp', None),
+        ('Declaration of the Causes and Necessity of Taking Up Arms (1775)', 'html', 'https://avalon.law.yale.edu/18th_century/arms.asp', None),
+    ]),
+    ('state-constitutions', 'The First State Constitutions, 1776–1780', 'The constitutional conventions of Virginia, New Hampshire, New Jersey, Delaware, Georgia, Vermont, South Carolina and Massachusetts', '1776–1780', '', [
+        ('Virginia Constitution (1776)', 'ws', 'Constitution of Virginia, 1776', None),
+        ('New Hampshire Constitution (1776)', 'html', 'https://avalon.law.yale.edu/18th_century/nh09.asp', None),
+        ('New Jersey Constitution (1776)', 'html', 'https://avalon.law.yale.edu/18th_century/nj15.asp', None),
+        ('Delaware Constitution (1776)', 'html', 'https://avalon.law.yale.edu/18th_century/de02.asp', None),
+        ('Georgia Constitution (1777)', 'html', 'https://avalon.law.yale.edu/18th_century/ga02.asp', None),
+        ('Vermont Constitution (1777)', 'html', 'https://avalon.law.yale.edu/18th_century/vt01.asp', None),
+        ('South Carolina Constitution (1778)', 'html', 'https://avalon.law.yale.edu/18th_century/sc02.asp', None),
+        ('Massachusetts Constitution (1780)', 'ws', 'Constitution of the Commonwealth of Massachusetts (1780)', None),
+    ]),
+    ('convention-plans', 'Plans for the Federal Convention, 1786–1787', 'The Annapolis commissioners, the Confederation Congress, Randolph, Pinckney, Paterson and Hamilton', '1786–1787', '', [
+        ('Report of the Annapolis Convention (1786)', 'html', 'https://avalon.law.yale.edu/18th_century/annapoli.asp', None),
+        ('Resolution of Congress Calling the Convention (February 21, 1787)', 'html', 'https://avalon.law.yale.edu/18th_century/const04.asp', None),
+        ('The Virginia Plan (Randolph, May 29, 1787)', 'html', 'https://avalon.law.yale.edu/18th_century/vatexta.asp', None),
+        ('The Pinckney Plan (May 29, 1787)', 'html', 'https://avalon.law.yale.edu/18th_century/pinckney.asp', None),
+        ('The New Jersey Plan (Paterson, June 15, 1787)', 'html', 'https://avalon.law.yale.edu/18th_century/patexta.asp', None),
+        ("Hamilton's Plan (June 18, 1787)", 'html', 'https://avalon.law.yale.edu/18th_century/hamtexta.asp', None),
+    ]),
+    ('brutus', 'The Essays of Brutus', 'Brutus (probably Robert Yates)', '1787–1788', 'antifederalist', [
+        ('Brutus No. I', 'html', 'data/raw/corner/antifederalist/brutus01.htm', None),
+        ('Brutus No. II', 'html', 'data/raw/corner/antifederalist/brutus02.htm', None),
+        ('Brutus No. III', 'html', 'data/raw/corner/antifederalist/brutus03.htm', None),
+        ('Brutus No. IV', 'html', 'data/raw/corner/antifederalist/brutus04.htm', None),
+        ('Brutus No. V', 'html', 'data/raw/corner/antifederalist/brutus05.htm', None),
+        ('Brutus No. VI', 'html', 'data/raw/corner/antifederalist/brutus06.htm', None),
+        ('Brutus No. VII', 'html', 'data/raw/corner/antifederalist/brutus07.htm', None),
+        ('Brutus No. VIII', 'html', 'data/raw/corner/antifederalist/brutus08.htm', None),
+        ('Brutus No. IX', 'html', 'data/raw/corner/antifederalist/brutus09.htm', None),
+        ('Brutus No. X', 'html', 'data/raw/corner/antifederalist/brutus10.htm', None),
+        ('Brutus No. XI', 'html', 'data/raw/corner/antifederalist/brutus11.htm', None),
+        ('Brutus No. XII', 'html', 'data/raw/corner/antifederalist/brutus12.htm', None),
+        ('Brutus No. XIII', 'html', 'data/raw/corner/antifederalist/brutus13.htm', None),
+        ('Brutus No. XIV', 'html', 'data/raw/corner/antifederalist/brutus14.htm', None),
+        ('Brutus No. XV', 'html', 'data/raw/corner/antifederalist/brutus15.htm', None),
+        ('Brutus No. XVI', 'html', 'data/raw/corner/antifederalist/brutus16.htm', None),
+    ]),
+    ('antifederalist-letters', "The Federal Farmer's Additional Letters, with Two Letters of Cato", 'The Federal Farmer; Cato (probably George Clinton)', '1787–1788', 'antifederalist', [
+        ('Federal Farmer, Letter VI', 'html', 'data/raw/corner/antifederalist/fedfar06.htm', None),
+        ('Federal Farmer, Letter VII', 'html', 'data/raw/corner/antifederalist/fedfar07.htm', None),
+        ('Federal Farmer, Letter VIII', 'html', 'data/raw/corner/antifederalist/fedfar08.htm', None),
+        ('Federal Farmer, Letter IX', 'html', 'data/raw/corner/antifederalist/fedfar09.htm', None),
+        ('Federal Farmer, Letter X', 'html', 'data/raw/corner/antifederalist/fedfar10.htm', None),
+        ('Federal Farmer, Letter XI', 'html', 'data/raw/corner/antifederalist/fedfar11.htm', None),
+        ('Federal Farmer, Letter XII', 'html', 'data/raw/corner/antifederalist/fedfar12.htm', None),
+        ('Federal Farmer, Letter XIII', 'html', 'data/raw/corner/antifederalist/fedfar13.htm', None),
+        ('Federal Farmer, Letter XIV', 'html', 'data/raw/corner/antifederalist/fedfar14.htm', None),
+        ('Federal Farmer, Letter XV', 'html', 'data/raw/corner/antifederalist/fedfar15.htm', None),
+        ('Federal Farmer, Letter XVI', 'html', 'data/raw/corner/antifederalist/fedfar16.htm', None),
+        ('Federal Farmer, Letter XVII', 'html', 'data/raw/corner/antifederalist/fedfar17.htm', None),
+        ('Federal Farmer, Letter XVIII', 'html', 'data/raw/corner/antifederalist/fedfar18.htm', None),
+        ('Cato No. V', 'html', 'data/raw/corner/antifederalist/cato_05.htm', None),
+        ('Cato No. VII', 'html', 'data/raw/corner/antifederalist/cato_07.htm', None),
+    ]),
+    ('early-republic', 'Papers of the Early Republic, 1782–1832', 'Hamilton, Jefferson, Washington, Madison, Jackson, Congress, the courts and South Carolina', '1782–1832', '', [
+        ("Commonwealth v. Caton (Virginia, 1782)", 'ws', 'Commonwealth of Virginia v. Caton', None),
+        ('The Judiciary Act of 1789', 'ws', 'United States Statutes at Large/Volume 1/1st Congress/1st Session/Chapter 20', None),
+        ("Hamilton's Opinion on the Constitutionality of a National Bank (1791)", 'html', 'https://avalon.law.yale.edu/18th_century/bank-ah.asp', None),
+        ("Jefferson's Opinion on the Constitutionality of a National Bank (1791)", 'html', 'https://avalon.law.yale.edu/18th_century/bank-tj.asp', None),
+        ("Hamilton's Report on Manufactures (1791)", 'ws', 'Report on Manufactures', None),
+        ("Hayburn's Case (1792)", 'ws', "Hayburn's Case", None),
+        ("Washington's Proclamation of Neutrality (1793)", 'html', 'https://avalon.law.yale.edu/18th_century/neutra93.asp', None),
+        ('The Alien Enemies Act (1798)', 'html', 'https://avalon.law.yale.edu/18th_century/alien.asp', None),
+        ('The Sedition Act (1798)', 'html', 'https://avalon.law.yale.edu/18th_century/sedact.asp', None),
+        ("Jefferson's First Inaugural Address (1801)", 'html', 'https://avalon.law.yale.edu/19th_century/jefinau1.asp', None),
+        ("Madison's Veto of the Bonus Bill (1817)", 'ws', "Debates in the Several State Conventions/Volume 4/Madison's Veto Message", None),
+        ('Jefferson, Letter to Spencer Roane (1819)', 'ws', 'Letter To Judge Spencer Roane, Poplar Forest, September 6, 1819', None),
+        ("Jackson's Maysville Road Veto (1830)", 'ws', "Debates in the Several State Conventions/Volume 4/Jackson's Turnpike Veto", None),
+        ("Jackson's Veto of the Bank Bill (1832)", 'html', 'https://avalon.law.yale.edu/19th_century/ajveto01.asp', None),
+        ('South Carolina Ordinance of Nullification (1832)', 'html', 'https://avalon.law.yale.edu/19th_century/ordnull.asp', None),
+    ]),
+    ('founding-letters', 'Letters on the Constitution and the Bill of Rights, 1788–1789', 'James Iredell, Thomas Jefferson', '1788–1789', '', [
+        ('James Iredell ("Marcus"), Answers to Mr. Mason’s Objections to the New Constitution (1788)', 'ws', 'Answer to Mason', None),
+        ('Thomas Jefferson, Letter to James Madison: "The earth belongs to the living" (September 6, 1789)', 'ws', 'Letter to James Madison - September 6, 1789', None),
+    ]),
+    ('bagehot', 'The English Constitution', 'Walter Bagehot', '1867 (2d ed., 1894 printing)', '', [
+        ('Introduction to the Second Edition', 'ws', 'The English Constitution (Bagehot, 1894)/Introduction to the Second Edition', None),
+        ('The Cabinet', 'ws', 'The English Constitution (Bagehot, 1894)/The Cabinet', None),
+        ('The Pre-Requisites of Cabinet Government', 'ws', 'The English Constitution (Bagehot, 1894)/The Pre-Requisites of Cabinet Government', None),
+        ('The Monarchy', 'ws', 'The English Constitution (Bagehot, 1894)/The Monarchy', None),
+        ('The Monarchy (continued)', 'ws', 'The English Constitution (Bagehot, 1894)/The Monarchy (continued)', None),
+        ('The House of Lords', 'ws', 'The English Constitution (Bagehot, 1894)/The House of Lords', None),
+        ('The House of Commons', 'ws', 'The English Constitution (Bagehot, 1894)/The House of Commons', None),
+        ('On Changes of Ministry', 'ws', 'The English Constitution (Bagehot, 1894)/On Changes of Ministry', None),
+        ('Its Supposed Checks and Balances', 'ws', 'The English Constitution (Bagehot, 1894)/Its Supposed Checks and Balances', None),
+        ('Its History, and the Effects of that History: Conclusion', 'ws', 'The English Constitution (Bagehot, 1894)/Its History', None),
+    ]),
+    ('religious-liberty', 'Religious Liberty: Writings of Locke, Madison and Washington', 'John Locke, James Madison, George Washington', '1689–1790', '', [
+        ('Locke, A Letter Concerning Toleration (1689)', 'ws', 'A Letter Concerning Toleration', None),
+        ('Madison, Memorial and Remonstrance against Religious Assessments (1785)', 'ws', 'A Memorial and Remonstrance, on the Religious Rights of Man', None),
+        ('Washington, Letter to the Hebrew Congregation at Newport (1790)', 'ws', 'Letter to Touro Synagogue', None),
+    ]),
+    ('slavery-reconstruction', 'Slavery, Secession and Reconstruction: Documents, 1837–1875', 'Calhoun, Lincoln, Taney, Congress, the Confederacy and others', '1837–1875', '', [
+        ('The Fugitive Slave Act of 1793', 'ws', 'United States Statutes at Large/Volume 1/2nd Congress/2nd Session/Chapter 7', None),
+        ('John C. Calhoun, Slavery a Positive Good (1837)', 'ws', 'Slavery a Positive Good', None),
+        ('Abraham Lincoln, The Perpetuation of Our Political Institutions (Lyceum Address, 1838)', 'ws', 'Life and Works of Abraham Lincoln/Volume 3/The Perpetuation of Our Political Institutions', None),
+        ('The Fugitive Slave Act (1850)', 'html', 'https://avalon.law.yale.edu/19th_century/fugitive.asp', None),
+        ('John C. Calhoun, A Disquisition on Government (1851)', 'ws', 'Works of John C. Calhoun/Disquisition on Government', None),
+        ('The Kansas-Nebraska Act (1854)', 'html', 'https://avalon.law.yale.edu/19th_century/kanneb.asp', None),
+        ('Frederick Douglass, The Constitution of the United States: Is It Pro-Slavery or Anti-Slavery? (Glasgow, 1860)', 'ws', 'The American Constitution and the Slave', None),
+        ('Constitution of the Confederate States (1861)', 'html', 'https://avalon.law.yale.edu/19th_century/csa_csa.asp', None),
+        ('Ex parte Merryman (Taney, C.J., in chambers, 1861)', 'ws', 'Ex parte Merryman', None),
+        ('The Civil Rights Act of 1866, with President Johnson’s Veto Message (abridged)', 'ws', 'Civil Rights Act of 1866', None),
+        ('Susan B. Anthony, Is It a Crime for a Citizen of the United States to Vote? (1873, excerpt)', 'ws', "On Women's Rights to Vote", None),
     ]),
 ]
 
@@ -913,6 +1033,62 @@ def tidy_head(h):
     return h.rstrip(': ')
 
 
+HTML_HOSTS = {'antifederalist': 'constitution.org'}      # cached folders of data/raw/corner and the site they were read from
+
+
+def html_blocks(bid, ref, sel):
+    """Paragraphs of a plain HTML page from another public-domain site (fetched once and cached in data/raw/library/<bid>/,
+    or read from a local cached copy). sel may give 'start' and 'end' regexes: the text kept begins at the first block
+    matching start and stops before the first later block matching end."""
+    if ref.startswith('http'):
+        os.makedirs(f'{RAW}/{bid}', exist_ok=True)
+        p = f"{RAW}/{bid}/{re.sub(r'[^A-Za-z0-9]+', '_', ref.split('//', 1)[1])[-150:]}"
+        if not os.path.exists(p):
+            raw = urllib.request.urlopen(urllib.request.Request(ref, headers=UA), timeout=60).read()
+            open(p, 'wb').write(raw)
+            time.sleep(2)
+        ref = p
+    raw = open(ref, 'rb').read()
+    h = raw.decode('utf-8') if raw[:3] == b'\xef\xbb\xbf' or b'charset=utf-8' in raw[:3000].lower() else raw.decode('cp1252', errors='replace')
+    h = re.sub(r'</?[A-Za-z][A-Za-z0-9]*', lambda m: m.group(0).lower(), h)
+    if '<hr' in h:
+        h = h[:h.rindex('<hr')]      # the site's links after the last rule
+    if '<div class="document-title"' in h:      # the Avalon Project: the document between its title and its source note
+        h = h[h.index('<div class="document-title"'):]
+        h = h[h.index('</div>') + 6:]
+        for end in ('<table class="sourcetable"', '<div class="FooterContainer"'):
+            if end in h:
+                h = h[:h.index(end)]
+        h = re.sub(r'<p\b[^>]*>\s*<a name="[^"]*">\(\d+\)</a>.*?(?=<p\b|<h\d|<div|$)', '', h, flags=re.S)      # editors' notes
+        h = re.sub(r'<sup>\s*<a href="#[^"]*">.*?</a>\s*</sup>|<a href="#b?\d+"[^>]*>.*?</a>', '', h, flags=re.S)  # note markers
+        h = re.sub(r'<(p|h\d|div)\b', r'</p><\1', h)       # paragraphs left open
+    b = text_blocks(h)
+    if sel.get('start'):
+        k = next((i for i, x in enumerate(b) if re.search(sel['start'], x[1])), 0)
+        b = b[k:]
+    if sel.get('end'):
+        k = next((i for i, x in enumerate(b) if i and re.search(sel['end'], x[1])), len(b))
+        b = b[:k]
+    return b
+
+
+def tidy_blocks(b):
+    """Site leftovers out of a collection's document: the Avalon Project's notes (each ends in a "Back" link to its
+    marker, and the markers are gone), constitution.org's links, Wikisource's "Contents" box; a title set one word to a
+    line ("A" / "MEMORIAL" / "AND" ...) becomes one heading; Avalon's "[Quoted from ...]" source line is a paragraph."""
+    out = []
+    for k, t in b:
+        if re.search(r'\bBack\.?$', t) or re.search(r'Liberty Library \| Home', t) or (k == 'h' and t.strip() == 'Contents'):
+            continue
+        if t.startswith('[Quoted from'):
+            k = 'p'
+        if k == 'h' and out and out[-1][0] == 'h' and len(t) <= 15 and not re.search(r'\d', t + out[-1][1]) and len(out[-1][1].split()[-1]) <= 15 and len(out[-1][1]) <= 60:
+            out[-1] = ['h', out[-1][1] + ' ' + t]
+            continue
+        out.append([k, t])
+    return out
+
+
 def build_collection(bid, title, author, year, corner, items):
     parts, srcs = [], []
     for fmt, src, ref, sel in items:
@@ -921,8 +1097,14 @@ def build_collection(bid, title, author, year, corner, items):
                 m = re.search(r'\b(?:NUMBER|LETTER|No\.)\s*([IVXL]+)\b', head, re.I)
                 parts.append((fmt.format(num=m.group(1).upper() if m else '', head=tidy_head(head)), tcp_blocks(d)))
             srcs.append(f"{ {'A': 'EEBO-TCP', 'B': 'EEBO-TCP', 'K': 'ECCO-TCP'}.get(ref[0], 'Evans-TCP')} {ref}")
+        elif src == 'html':      # a page from another public-domain site (or its cached copy): ref is a URL or a local path
+            b = html_blocks(bid, ref, sel or {})
+            if sum(len(x[1].split()) for x in b) >= 150:
+                parts.append((fmt, b))
+                srcs.append(f"{urllib.parse.urlparse(ref).netloc.replace('www.', '') if ref.startswith('http') else HTML_HOSTS.get(ref.split('/')[-2], 'local copy')} ({ref.split('/')[-1]})")
         else:
             h = page_html(bid, ref)
+            h = drop_elements(re.sub(r'<(/?)dd\b', r'<\1p', h), 'div', 'toc|mw-toc')      # indented text; the page's own contents box
             b = text_blocks(h)
             if sum(len(x[1].split()) for x in b) < 150:      # some documents are laid out in a table
                 b = text_blocks(re.sub(r'<(/?)li\b', r'<\1p', re.sub(r'</?(?:table|tbody|thead|tr|td|th)\b[^>]*>', '', h)))
@@ -933,12 +1115,14 @@ def build_collection(bid, title, author, year, corner, items):
             if sum(len(x[1].split()) for x in b) >= 150:
                 parts.append((fmt, b))
                 srcs.append(f'Wikisource ({ref})')
+    parts = [(n, tidy_blocks(b)) for n, b in parts]
     parts = [(n, b) for n, b in parts if sum(len(x[1].split()) for x in b) >= 60]
     parts = split_long(parts)
-    names = ' and '.join(dict.fromkeys([s.split(' ')[0] + ' (CC0)' if '-TCP' in s else 'Wikisource (CC BY-SA 4.0)' for s in srcs]))
+    names = ' and '.join(dict.fromkeys([s.split(' ')[0] + ' (CC0)' if '-TCP' in s else 'Wikisource (CC BY-SA 4.0)' if s.startswith('Wikisource') else s.split(' ')[0] for s in srcs]))
+    host = next((s.split(' ')[0] for s in srcs if '-TCP' not in s and not s.startswith('Wikisource')), '')
     meta = {'id': bid, 'title': title, 'author': author, 'year': year, 'corner': corner,
-            'src': 'https://textcreationpartnership.org/tcp-texts/evans-tcp-evans-early-american-imprints/' if 'TCP' in names else 'https://en.wikisource.org/',
-            'srcName': 'Text Creation Partnership' if 'TCP' in names else 'Wikisource',
+            'src': 'https://textcreationpartnership.org/tcp-texts/evans-tcp-evans-early-american-imprints/' if 'TCP' in names else 'https://en.wikisource.org/' if 'Wikisource' in names else f'https://{host}/',
+            'srcName': 'Text Creation Partnership' if 'TCP' in names else 'Wikisource' if 'Wikisource' in names else host,
             'license': f'Public-domain texts; transcriptions from {names}: ' + '; '.join(dict.fromkeys(srcs)) + '. Letters the transcribers could not read are shown as ◊'}
     entry = write_book(meta, parts)
     return entry
