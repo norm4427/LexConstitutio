@@ -51,6 +51,9 @@ context and answer questions.
   pattern: JSON schema output, checked against the source before it is used). Claude writes and checks the code; the
   local model does the reading. Sub-sessions or subagents (on a cheaper model where it is enough) keep big pieces out
   of the main context, but they draw on the same usage, so use them for context separation, not to save usage.
+- **Every local-model request uses `num_ctx: 8192`** and a timeout of at least 3600 s. Mixed context sizes make Ollama
+  reload the model on every switch between jobs, so requests time out (this stalled the brief writer on Nov 30). A timeout
+  is not a content failure: never record it as a skip; leave the item for a later pass.
 - The GPU runs one model job at a time. The AI brief writer (`local_llm_briefs.py`) may be stopped and restarted (it
   resumes) to give another local-model job the GPU.
 - Python is `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` (no `python` on PATH: prepend that folder to PATH).

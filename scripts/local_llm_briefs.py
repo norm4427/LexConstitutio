@@ -18,7 +18,8 @@ import build_ai_briefs as B
 
 STORE = f'{B.RAW}/local_briefs.json'
 OLLAMA = os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434')
-MAX_CHARS = 48000          # ~12k tokens of opinion; fits a 16k context on a 6 GB GPU (+ CPU offload)
+MAX_CHARS = 22000          # ~5.5k tokens of opinion: fits the 8k context every local-model job uses, so the shared
+                           # GPU never reloads the model between jobs (mixed context sizes made requests time out)
 
 
 def load():
@@ -34,11 +35,11 @@ def save(st):
 def chat(model, user):
     body = json.dumps({
         'model': model, 'stream': False, 'think': False, 'format': B.SCHEMA,
-        'options': {'num_ctx': 16384, 'temperature': 0.2},
+        'options': {'num_ctx': 8192, 'temperature': 0.2},
         'messages': [{'role': 'system', 'content': B.SYSTEM}, {'role': 'user', 'content': user}],
     }).encode()
     req = urllib.request.Request(f'{OLLAMA}/api/chat', body, {'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=1800) as r:
+    with urllib.request.urlopen(req, timeout=3600) as r:   # waits behind the other jobs' requests
         return json.loads(json.load(r)['message']['content'])
 
 
@@ -61,13 +62,13 @@ def generate(n, model):
             text_in = text[:int(MAX_CHARS * .75)] + '\n[...middle omitted...]\n' + text[-int(MAX_CHARS * .25):]
         else:
             text_in = text
-        feedback = ''
+        feedback, model_failed = '', False
         for attempt in range(2):
             try:
                 t0 = time.time()
                 brief = chat(model, f'{B.context_for(c)}\n\n<opinion>\n{text_in}\n</opinion>\n\nWrite the case brief.{feedback}')
             except Exception as e:
-                print('  model error', c['id'], e, flush=True); time.sleep(30); continue
+                print('  model error', c['id'], e, flush=True); model_failed = True; time.sleep(30); continue
             bad = B.check_quotes(brief, text)
             if not bad:
                 brief.update({'model': f'{model} (local)', 'date': date.today().isoformat(), 'src': c.get('pdf')})
@@ -76,6 +77,8 @@ def generate(n, model):
                 break
             feedback = '\n\nThese quotations were not found verbatim in the opinion; quote exactly or paraphrase without quotation marks: ' + ' | '.join(bad[:5])
         else:
+            if model_failed and not feedback:      # the model never answered (timeout): leave it for a later pass
+                print('  no answer, left for later', c['id'], flush=True); continue
             st[c['id']] = {'skip': 'quotes not verified'}; save(st)
             print('  quotes not verified, skipped', c['id'], flush=True)
     print('DONE', done, 'briefs this run', flush=True)
