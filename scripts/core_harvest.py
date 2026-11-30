@@ -30,7 +30,9 @@ def api(q, limit=5):
                 time.sleep(min(120, 15 * (att + 1))); continue
             if e.code in (401, 403) and att > 1:
                 print('auth/forbidden', e.code, flush=True); sys.exit(2)
-            if e.code >= 500: time.sleep(10); continue
+            if e.code >= 500:
+                if att >= 1: return None
+                time.sleep(2); continue
             return None
         except Exception:
             time.sleep(5)
@@ -54,7 +56,7 @@ def main():
     f = open(META, 'a', encoding='utf-8')
     n = hit = ft = 0
     for a in todo[:lim]:
-        t = a['t'].replace('"', ' ').replace(chr(92), ' ')[:200]
+        t = ' '.join(re.sub(r'[^A-Za-z0-9 ]+', ' ', a['t']).split()[:14])
         j = api('title:"%s"' % t)
         rec = {'id': a['id']}
         if j:
