@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"ct-6f79c0e2":{"cb":[["2005/05-18","dissent"]]}});

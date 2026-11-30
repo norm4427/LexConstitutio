@@ -243,6 +243,14 @@ def main():
                         if prev in (None, 'opinion', 'separate') or (prev != 'majority' and kind == 'majority'):
                             court[cid][a['id']] = kind
 
+    # Court-cited articles missing from the index, added by build_court_articles.py (ct- ids)
+    if os.path.exists('data/raw/casecites/court_articles.json'):
+        for aid, cs in json.load(open('data/raw/casecites/court_articles.json', encoding='utf-8')).items():
+            if aid in art_by_id:
+                for cid, kind in cs:
+                    if cid in by_id and court[cid].get(aid) in (None, 'opinion', 'separate'):
+                        court[cid][aid] = kind
+
     # ---- 3. articles citing articles (abstracts and keywords)
     a2a = collections.defaultdict(set)
     for a in arts:

@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"ct-b66eac3e":{"cb":[["1988/87-2050","separate"]]}});

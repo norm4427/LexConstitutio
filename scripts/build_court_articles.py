@@ -1,0 +1,74 @@
+"""Add the law review articles the Supreme Court cites but the index lacks (case_cites_resolve.py + case_cites_parse.py)
+to docs/data/articles.js, and write data/raw/casecites/court_articles.json for build_crosslinks.py (which turns it into
+the Court-cited links on case pages and article pages).
+
+New entries: id ct-<hash>, journal x-<key> (count 0 and ext:1, so journal lists and the "law reviews" count skip it),
+ct:1 (taken from a Court citation), topic 'general', link = DOI or a Google Scholar search. Idempotent: earlier ct- entries
+and x- journals are removed first.   python scripts/build_court_articles.py
+Run build_crosslinks.py afterwards, then stamp.sh and fix_text.py."""
+import hashlib, json, re, sys, urllib.parse
+
+DIR = 'data/raw/casecites'
+ART = 'docs/data/articles.js'
+
+
+def clean(s):
+    s = (s or '').replace('�', "'").strip().strip(',;:').strip()
+    return re.sub(r'\s+', ' ', s)
+
+
+def main():
+    res = json.load(open(f'{DIR}/resolved.json', encoding='utf-8'))
+    par = json.load(open(f'{DIR}/parsed.json', encoding='utf-8'))
+    kinds = {}
+    for line in open(f'{DIR}/cites.jsonl', encoding='utf-8'):
+        r = json.loads(line)
+        k = re.sub(r"[\s.&']", '', r['j']).lower() + f"|{r['vol']}|{r['p']}"
+        kinds.setdefault(k, {})[r['case']] = r['k']
+    s = open(ART, encoding='utf-8').read()
+    data = json.loads(s[s.index('{'):].rstrip().rstrip(';'))
+    arts = [a for a in data['articles'] if not a['id'].startswith('ct-')]
+    jr = [j for j in data['journals'] if not j['id'].startswith('x-')]
+    have = {re.sub(r'[^a-z0-9]', '', a['t'].lower()) for a in arts}
+    new, jnew, links, seen = [], {}, {}, set()
+    for k, v in res.items():
+        jkey, vol, page = k.split('|')
+        cases = v.get('cases') or []
+        if v.get('miss'):
+            p = par.get(k) or {}
+            if not p.get('title'):
+                continue
+            title, authors, doi, url = clean(p['title']), [clean(x) for x in p.get('authors') or []], None, None
+            jname, year = v.get('cj') or jkey, v.get('cy')
+        else:
+            title = clean(v.get('title'))
+            authors = [clean(x) for x in (v.get('authors') or [])]
+            doi, jname, year = v.get('doi'), v.get('journal') or v.get('cj') or jkey, v.get('year') or v.get('cy')
+        try:
+            year = int(year)
+        except (TypeError, ValueError):
+            year = 0
+        norm = re.sub(r'[^a-z0-9]', '', title.lower())
+        if len(title) < 8 or not year or norm in have or norm in seen:
+            continue
+        seen.add(norm)
+        aid = 'ct-' + hashlib.sha1(k.encode()).hexdigest()[:8]
+        u = f'https://doi.org/{doi}' if doi else 'https://scholar.google.com/scholar?q=' + urllib.parse.quote(
+            '"' + title + '" ' + ' '.join(authors[:1]))
+        e = {'a': authors, 'ab': '', 'id': aid, 'j': 'x-' + jkey, 't': title, 'tp': ['general'], 'u': u, 'y': year, 'ct': 1}
+        try:
+            e['v'] = int(vol)
+            e['fp'] = int(str(page).split('-')[0])
+        except ValueError:
+            pass
+        new.append(e)
+        jnew.setdefault('x-' + jkey, {'id': 'x-' + jkey, 'name': clean(jname), 'host': '', 'count': 0, 'specialist': False, 'ext': 1})
+        links[aid] = [[c, kinds.get(k, {}).get(c, 'opinion')] for c in cases]
+    data['articles'] = arts + new
+    data['journals'] = jr + list(jnew.values())
+    open(ART, 'w', encoding='utf-8').write('window.CL_DATA=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';')
+    json.dump(links, open(f'{DIR}/court_articles.json', 'w', encoding='utf-8'))
+    print(len(new), 'articles added;', len(jnew), 'journals;', sum(len(x) for x in links.values()), 'case links')
+
+
+main()

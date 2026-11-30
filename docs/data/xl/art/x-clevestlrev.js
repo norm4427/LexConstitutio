@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"ct-d8e675ac":{"cb":[["1977/76-6997","majority"]]},"ct-5fc9b534":{"cb":[["1978/77-1578","majority"]]},"ct-5e83c4bc":{"cb":[["1979/78-990","dissent"]]}});
