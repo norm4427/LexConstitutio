@@ -37,3 +37,5 @@ Start-Job2 'cap_text_fetch\.py' 'scripts/cap_text_fetch.py' 'data/raw/cap/text_f
 Start-Job2 'case_cites\.py pdf' 'scripts/case_cites.py pdf' 'data/raw/casecites/pdf.log'
 # 8. Resolve the Court's law review citations to real articles (Crossref, OpenAlex); rerun after case_cites.py pdf adds more
 Start-Job2 'case_cites_resolve\.py' 'scripts/case_cites_resolve.py' 'data/raw/casecites/resolve.log'
+# 9. CourtListener (about 125 requests a day): citation counts after 2019, then summaries; stops when the quota is gone and is restarted by the next run
+Start-Job2 'courtlistener_daily\.py' 'scripts/courtlistener_daily.py' 'data/raw/courtlistener_daily.log'
