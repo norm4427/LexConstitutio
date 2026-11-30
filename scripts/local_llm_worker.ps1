@@ -28,3 +28,6 @@ if (Test-Path "$repo\data\raw\fulltext\_reread.txt") {
 }
 # 4. Local model reads the citation fragments the patterns could not parse
 Start-Job2 'local_llm_cites\.py' 'scripts/local_llm_cites.py' 'data/raw/fulltext/llm_cites.log'
+# 5. CORE harvest (key active to ~Dec 29, 2026): 4 shards, resumable. Output in data/raw/core/
+New-Item -ItemType Directory -Force "$repo\data\raw\core" | Out-Null
+foreach ($i in 0..3) { Start-Job2 "core_harvest\.py 100000 $i 4" "scripts/core_harvest.py 100000 $i 4" "data/raw/core/harvest$i.log" }
