@@ -51,6 +51,19 @@ def main():
         norm = re.sub(r'[^a-z0-9]', '', title.lower())
         if len(title) < 8 or not year or norm in have or norm in seen:
             continue
+        # a pinpoint cite ("28 Pepp. L. Rev. 723, 747") read as its own article: same journal, volume and first author
+        # as one already added, with one title inside the other -> keep the first (the lower page wins below)
+        twin = next((x for x in new if x['j'] == 'x-' + jkey and str(x.get('v')) == str(vol)
+                     and (x['a'][:1] == authors[:1]) and (lambda n2: n2 in norm or norm in n2)(re.sub(r'[^a-z0-9]', '', x['t'].lower()))), None)
+        if twin:
+            try:
+                if int(str(page).split('-')[0]) < twin.get('fp', 10 ** 9):
+                    twin['fp'], twin['t'] = int(str(page).split('-')[0]), min(twin['t'], title, key=len)
+            except ValueError:
+                pass
+            links.setdefault(twin['id'], [])
+            links[twin['id']] += [[c, kinds.get(k, {}).get(c, 'opinion')] for c in cases if c not in {x[0] for x in links[twin['id']]}]
+            continue
         seen.add(norm)
         aid = 'ct-' + hashlib.sha1(k.encode()).hexdigest()[:8]
         u = f'https://doi.org/{doi}' if doi else 'https://scholar.google.com/scholar?q=' + urllib.parse.quote(
