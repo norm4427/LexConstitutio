@@ -150,3 +150,7 @@ later phases proceed.
 ### 2026-11-30 (runner 2, Sonnet) — check-in only
 - All 13 background jobs are running and the tree is clean. CORE harvest ~2.2k hits / 978 texts so far (hourly pace ~25/min, hours to go); case_cites_resolve at ~1.2k, case_cites_parse ~300 accepted; books_classify early (3,182 to classify). Nothing in phases 3-8 can proceed without finished job output, and the single GPU is busy, so no new Claude work was started (usage: weekly 3%).
 - Next runner: same order as the handover entry (build_court_articles.py once resolve+parse finish; books_add.py after classify; CORE build after harvest). Owner: still needs to recreate the daily media scheduled task.
+
+### 2026-11-30 (runner 3, Sonnet) — check-in only
+- Found case_cites_resolve, case_cites_parse, books_harvest, cap_text_fetch, case_cites pdf and courtlistener_daily not running (they had finished or exited); restarted via the worker. resolve had finished (2,641 checked, 324 resolved); parse restarted with 1,452 left. CORE harvest still running (~4.5k meta lines, ~2k texts). GPU is busy with briefs, cites, books_classify and parse, so no new Claude work was started (weekly usage 3%).
+- Next runner: build_court_articles.py once parse finishes; books_add.py after classify; CORE build after harvest. Owner: still needs to recreate the daily media scheduled task.
