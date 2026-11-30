@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
 function Log($m) { Add-Content $log ("{0:yyyy-MM-dd HH:mm} {1}" -f (Get-Date), $m) -Encoding utf8 }
 
 Log 'start'
-foreach ($step in 'search', 'guardian', 'nyt', 'newsapi', 'gnews', 'newsdata', 'eventregistry', 'cse', 'chronam') {
+foreach ($step in 'search', 'guardian', 'nyt', 'newsapi', 'gnews', 'newsdata', 'eventregistry', 'cse', 'chronam', 'wayback') {
   $out = python -u scripts/media_fetch.py $step 2>&1 | Out-String
   Add-Content $log $out -Encoding utf8
   Log "media_fetch $step done"

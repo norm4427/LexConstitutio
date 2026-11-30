@@ -537,6 +537,119 @@ def api_news(which):
     print(which, 'searched', n, 'cases today; requests today', used, flush=True)
 
 
+# ---- SCOTUSblog and The Washington Post through the Internet Archive's Wayback Machine (CDX index) -------------------------
+# scotusblog.com sits behind a Cloudflare challenge for scripts and the Programmable Search key is unavailable, so the
+# listing of article URLs comes from the Wayback CDX API: one request per domain-month (scotusblog.com/YYYY/MM/ since 2005;
+# washingtonpost.com/politics/YYYY/MM/ since 2014, filtered to court-like slugs), cached in data/raw/media/wayback/<dom>/<yyyy-mm>.json.
+# A case is matched to slugs of the months from 7 before to 1 after its decision whose words include a distinctive party name; only
+# those few pages are kept only if the slug names the case in full or a distinctive word of each side. Only link (the
+# live article URL), a headline made from the URL slug, date and outlet are stored: no page content is read or kept.
+# wsj.com/articles times out. Politeness: ~1 request per 3 s, stop after WAYBACK_MINUTES (default 60) or 3 failures in a row.
+# Output: data/raw/media/news/<scotusblog|wapo>/<case>.json (the same shape as the other news caches).
+WB = {'scotusblog': ('scotusblog.com/{y}/{m:02d}/', 2005, 'SCOTUSblog', r'scotusblog\.com/(\d{4})/(\d\d)/([a-z0-9][a-z0-9\-]{8,})/?$'),
+      'wapo': ('washingtonpost.com/politics/{y}/{m:02d}/', 2014, 'The Washington Post',
+               r'washingtonpost\.com/politics/(\d{4})/(\d\d)/(\d\d)/([a-z0-9][a-z0-9\-]{8,})/?$')}
+
+
+def wayback():
+    import hashlib
+    deadline = time.time() + float(os.environ.get('WAYBACK_MINUTES', 60)) * 60
+    fails = [0]
+    STATE = f'{RAW}/wayback/state.json'
+    os.makedirs(f'{RAW}/wayback/titles', exist_ok=True)
+
+    def fetch(url):
+        if time.time() > deadline or fails[0] >= 3:
+            return None
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read(61000 if '/web/' in url else 50_000_000)
+            fails[0] = 0
+            time.sleep(3)
+            return r.decode('utf-8', 'ignore')
+        except Exception as e:
+            fails[0] += 1
+            print('  wayback fetch failed', type(e).__name__, str(e)[:60], flush=True)
+            time.sleep(10)
+            return None
+
+    def listing(dom, y, m):
+        dest = f'{RAW}/wayback/{dom}/{y}-{m:02d}.json'
+        if y < WB[dom][1]:
+            return []
+        os.makedirs(f'{RAW}/wayback/{dom}', exist_ok=True)
+        if os.path.exists(dest):
+            return json.load(open(dest, encoding='utf-8'))
+        prefix, _, _, pat = WB[dom]
+        flt = '&filter=original:.*(supreme|court|justice|scotus).*' if dom == 'wapo' else ''
+        txt = fetch('http://web.archive.org/cdx/search/cdx?' + 'url=' + prefix.format(y=y, m=m) + '&matchType=prefix&collapse=urlkey&fl=original,timestamp&filter=statuscode:200'
+                    + flt + '&limit=20000')
+        if txt is None:
+            return None
+        seen, out = {}, []
+        for ln in txt.splitlines():
+            if ' ' not in ln:
+                continue
+            u, ts = ln.rsplit(' ', 1)
+            m_ = re.search(pat, re.sub(r'^https?://(www\.)?', '', u.split('?')[0].split('#')[0]).replace(':80', ''))
+            if not m_:
+                continue
+            slug = m_.group(m_.lastindex)
+            dd = f'{m_.group(1)}-{m_.group(2)}-{m_.group(3)}' if dom == 'wapo' else ''
+            if slug not in seen:
+                seen[slug] = 1
+                out.append({'s': slug, 'ts': ts, 'd': dd, 'u': 'https://www.' + m_.group(0)})
+        json.dump(out, open(dest, 'w', encoding='utf-8'))
+        return out
+
+    def title_of(it, dom):
+        # no page is read: the headline is the article's own URL slug, and the date comes from the listing
+        t = ' '.join(w if w in ('v', 'of', 'to', 'in', 'the', 'and', 'for', 'on', 'a') else w.capitalize() for w in it['s'].split('-'))
+        d = '-'.join(re.search(r'/(\d{4})/(\d\d)/', it['u']).groups()) if dom == 'scotusblog' else it['d']     # year-month from the URL
+        return {'t': t, 'd': d}
+
+    S = [c for c in news_queue() if c['dec'] >= '2005']
+    for dom, (_, y0, outlet, _) in WB.items():
+        os.makedirs(f'{RAW}/news/{dom}', exist_ok=True)
+        n = 0
+        for c in S:
+            if c['dec'] < f'{y0}-01-01':
+                continue
+            dest = f"{RAW}/news/{dom}/{c['id'].replace('/', '_')}.json"
+            if os.path.exists(dest):
+                continue
+            d = date.fromisoformat(c['dec'])
+            months = []
+            for k in range(-7, 2):
+                mm = d.month + k
+                months.append((d.year + (mm - 1) // 12, (mm - 1) % 12 + 1))
+            lists = [listing(dom, y, m) for y, m in months]
+            if any(x is None for x in lists):
+                if time.time() > deadline or fails[0] >= 3:
+                    break
+                continue
+            name = re.sub(r'\s*\(\d\)$', '', c['n'])
+            sides = re.match(r'^\s*(?:The\s+)?(.+?)\s+v\.\s+(?:The\s+)?(.+)$', name)
+            if not sides:
+                continue
+            ws = [([w for w in re.findall(r"[A-Z][A-Za-z'’\-]{3,}", sd) if w.lower() not in GENERIC] or [None])[0] for sd in sides.groups()]
+            dws = [w.lower() for w in ws if w]
+            cands = [it for L in lists for it in L if any(w in it['s'].split('-') for w in dws)][:6]
+            items = []
+            for it in cands:
+                r = title_of(it, dom)
+                if r is None:
+                    continue
+                full = re.compile(re.escape(name).replace(r' v\.', r' v\.?'), re.I)
+                both = len(dws) == 2 and all(w in it['s'].split('-') for w in dws)
+                if full.search(r['t']) or both:
+                    items.append({'u': it['u'], 't': r['t'][:300], 'd': r['d'], 'o': outlet})
+            if time.time() > deadline or fails[0] >= 3:
+                break                                   # a title read may have failed: do not cache an incomplete result
+            json.dump({'q': name, 'items': items}, open(dest, 'w', encoding='utf-8'), ensure_ascii=False)
+            n += 1
+        print('wayback', dom, 'cases finished', n, flush=True)
+
+
 def nyt_archive():
     """New York Times Archive API (/svc/archive/v1/<year>/<month>.json): one request returns the metadata of every article
     of a month, so the month of a decision and the one after cost two requests for all the cases decided then, against
@@ -727,5 +840,5 @@ def epfind():
 
 if __name__ == '__main__':
     for w in sys.argv[1:] or ['pod', 'yt', 'search', 'loc']:
-        {'yt': yt, 'search': search, 'loc': loc, 'pod': pod, 'wiki': wiki, 'epfind': epfind, 'gdelt': gdelt, 'nyt': news_nyt, 'nytarchive': nyt_archive, 'guardian': news_guardian, 'chronam': chronam,
+        {'yt': yt, 'search': search, 'loc': loc, 'pod': pod, 'wiki': wiki, 'epfind': epfind, 'gdelt': gdelt, 'nyt': news_nyt, 'nytarchive': nyt_archive, 'guardian': news_guardian, 'chronam': chronam, 'wayback': wayback,
          **{k: (lambda k=k: api_news(k)) for k in ('newsapi', 'gnews', 'newsdata', 'eventregistry', 'cse')}}[w]()

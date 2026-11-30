@@ -692,7 +692,7 @@ def main():
     n_news = collections.Counter()
     dec_count = collections.Counter(c_['dec'] for c_ in every.values() if c_.get('dec'))     # the same-day exception needs a day with one decision
     key_to_id = {k.replace('/', '_'): k for k in every}
-    NEWER = ('gnews', 'newsdata', 'eventregistry', 'cse')       # free-plan news APIs and Google CSE (wsj / washingtonpost / scotusblog)
+    NEWER = ('gnews', 'newsdata', 'eventregistry', 'cse', 'scotusblog', 'wapo')       # free-plan news APIs and Google CSE (wsj / washingtonpost / scotusblog)
     for src in ('nyt', 'guardian') + NEWER:
         for p_ in glob.glob(f'{RAW}/news/{src}/*.json'):
             cid = key_to_id.get(os.path.basename(p_)[:-5])
@@ -719,7 +719,7 @@ def main():
                 txt = ' '.join([it['t'], it.get('sn', ''), it.get('lead', '')])
                 dw = {w for side in (m_sd.groups() if m_sd else ()) for w in re.findall(r"[A-Z][A-Za-z'’\-]{3,}", side)
                       if w.lower() not in GENERIC and w.lower() not in STATES}
-                dd = abs((date.fromisoformat(it['d']) - date.fromisoformat(every[cid]['dec'])).days) if it.get('d') and every[cid].get('dec') else 99
+                dd = abs((date.fromisoformat(it['d']) - date.fromisoformat(every[cid]['dec'])).days) if len(it.get('d') or '') == 10 and every[cid].get('dec') else 99
                 if src in NEWER:
                     # stricter for the newer sources: the whole case name, or a distinctive word of each side together, in the headline or snippet
                     both = len(ws) == 2 and all(w and w.lower() not in STATES and re.search(re.escape(w), txt) for w in ws)
