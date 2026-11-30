@@ -35,3 +35,5 @@ foreach ($i in 0..3) { Start-Job2 "core_harvest\.py 100000 $i 4" "scripts/core_h
 Start-Job2 'cap_text_fetch\.py' 'scripts/cap_text_fetch.py' 'data/raw/cap/text_fetch.log'
 # 7. Case citations: opinion PDFs for cases CAP does not cover (needs case_cites.py cap to have run first)
 Start-Job2 'case_cites\.py pdf' 'scripts/case_cites.py pdf' 'data/raw/casecites/pdf.log'
+# 8. Resolve the Court's law review citations to real articles (Crossref, OpenAlex); rerun after case_cites.py pdf adds more
+Start-Job2 'case_cites_resolve\.py' 'scripts/case_cites_resolve.py' 'data/raw/casecites/resolve.log'
