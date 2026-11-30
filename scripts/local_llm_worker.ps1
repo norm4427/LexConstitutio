@@ -1,4 +1,4 @@
-﻿# Starts the unattended background jobs that need no Claude usage. Each runs in its own hidden process and keeps going
+# Starts the unattended background jobs that need no Claude usage. Each runs in its own hidden process and keeps going
 # after Claude Code closes or hits its usage limit. Safe to rerun: a job already running is left alone, and every job
 # resumes from its cache.
 #   powershell -File scripts/local_llm_worker.ps1
@@ -25,7 +25,10 @@ function Start-Job2($match, $pyargs, $log, $donePat) {
 }
 
 # 1. AI case briefs with the local model (to the review store, not the live site)
-Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 5000' 'data/raw/aibriefs/local_llm.log'
+# Paused by the owner (Nov 30) so the other local-model jobs get the GPU: delete data/raw/aibriefs/PAUSED to resume.
+if (Test-Path "$repo\data\raw\aibriefs\PAUSED") { 'paused by owner: local_llm_briefs.py' } else {
+  Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 5000' 'data/raw/aibriefs/local_llm.log'
+}
 # 2. Full-text fetch for "Works cited": direct hosts, then Digital Commons PDFs through the Wayback Machine
 Start-Job2 'fulltext_cites.py fetch\s*$' 'scripts/fulltext_cites.py fetch' 'data/raw/fulltext/fetch.log' '(?<!\d)0 articles to read'
 # 3. Re-read the texts fetched before the OCR-snippet capture existed (ids in data/raw/fulltext/_reread.txt)

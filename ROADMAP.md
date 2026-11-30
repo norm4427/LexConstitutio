@@ -56,6 +56,11 @@ context and answer questions.
   is not a content failure: never record it as a skip; leave the item for a later pass.
 - **Never run `media_fetch.py` (search, guardian, nyt) or `media_daily.ps1`.** The daily media task runs them at 8 AM, and the
   YouTube and Guardian daily quotas are shared: an extra run uses them up (this emptied the Nov 30 daily run).
+- **AI briefs are paused by the owner (Nov 30)** so enrichment (`enrich_tags.py`), book sorting and the citation fixes get the
+  GPU. Don't restart `local_llm_briefs.py` while `data/raw/aibriefs/PAUSED` exists. When enrich_tags, books_classify and
+  local_llm_cites have all finished, delete that file and rerun the worker to resume briefs.
+- The daily media scheduled task exists and works (it starts `scripts/media_daily.ps1`). Don't carry "Owner: recreate the
+  daily media scheduled task" into log entries any more.
 - The GPU runs one model job at a time. The AI brief writer (`local_llm_briefs.py`) may be stopped and restarted (it
   resumes) to give another local-model job the GPU.
 - Python is `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` (no `python` on PATH: prepend that folder to PATH).
