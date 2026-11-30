@@ -54,6 +54,8 @@ context and answer questions.
 - **Every local-model request uses `num_ctx: 8192`** and a timeout of at least 3600 s. Mixed context sizes make Ollama
   reload the model on every switch between jobs, so requests time out (this stalled the brief writer on Nov 30). A timeout
   is not a content failure: never record it as a skip; leave the item for a later pass.
+- **Never run `media_fetch.py` (search, guardian, nyt) or `media_daily.ps1`.** The daily media task runs them at 8 AM, and the
+  YouTube and Guardian daily quotas are shared: an extra run uses them up (this emptied the Nov 30 daily run).
 - The GPU runs one model job at a time. The AI brief writer (`local_llm_briefs.py`) may be stopped and restarted (it
   resumes) to give another local-model job the GPU.
 - Python is `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` (no `python` on PATH: prepend that folder to PATH).
