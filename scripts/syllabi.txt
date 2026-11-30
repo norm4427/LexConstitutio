@@ -16,11 +16,17 @@ P|book:brutus:Brutus No. XV||No power above the judges to correct their errors.
 P|book:early-republic:Commonwealth v. Caton||A state court before 1787 considers whether it may refuse to enforce an unconstitutional law.
 P|book:early-republic:Jefferson, Letter to Spencer Roane||Jefferson against judicial supremacy: each branch judges the Constitution for itself.
 P|book:story:Book 3 · Chapter 4@||Story on who is the final judge of the Constitution.
+P|book:founding-letters:James Iredell, Letter to Richard Dobbs Spaight||Iredell defends a North Carolina court's refusal to enforce an unconstitutional act (1787).
+P|book:founding-letters:Thomas Jefferson, Letter to James Madison on a Bill of Rights and the Judiciary||Jefferson on "the legal check which it puts into the hands of the judiciary."
+P|book:lincoln-constitution:Speech at Springfield on the Dred Scott||Lincoln on when a Supreme Court decision settles the meaning of the Constitution.
+P|book:later-essays:James Bradley Thayer||Thayer's rule of clear mistake: courts should void a statute only when its unconstitutionality is beyond rational doubt.
 W|Justiciability: standing and political questions|standing|article3|Lujan v. Defenders of Wildlife;Massachusetts v. Environmental Protection Agency;Baker v. Carr;Nixon v. United States;Raines v. Byrd
 R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: standing and the political question doctrine
 W|Justiciability: ripeness, mootness, advisory opinions|standing|article3|Muskrat v. United States;DeFunis v. Odegaard;Allen v. Wright;Clapper v. Amnesty International USA
 R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: advisory opinions, ripeness and mootness
 P|book:early-republic:Hayburn's Case||The Justices refuse to act as pension commissioners subject to revision by the Secretary of War (1792).
+P|book:founding-letters:Thomas Jefferson, Letter to the Justices||The Secretary of State asks the Court for advice on questions of neutrality (July 18, 1793).
+P|book:founding-letters:The Justices of the Supreme Court, Letter to President Washington||The Justices decline to answer questions outside a case (August 8, 1793).
 W|National power: the Necessary and Proper Clause|federalism,commerce-clause|congress,federalism|McCulloch v. Maryland;Gibbons v. Ogden;United States v. Comstock
 R|Constitutional Law: Principles and Policies|Ch. 3, The Federal Legislative Power: the scope of congressional power and McCulloch v. Maryland
 R|The Federalist Papers|No. 33 and No. 44 (the Necessary and Proper and Supremacy Clauses)
@@ -46,6 +52,7 @@ R|The Federalist Papers|No. 45 and No. 46 (the powers of the states)
 P|doc:kenres||Jefferson: the Constitution as a compact among the states.
 P|book:state-papers:Madison's Report on the Virginia Resolutions||Madison on the states as parties to the compact.
 P|book:antifederalist-letters:Federal Farmer, Letter XVII||Consolidation, and the power of the general government to act on individuals.
+P|book:early-republic:John C. Calhoun, The Fort Hill Address||Calhoun's compact theory and the right of a state to interpose.
 W|Dormant commerce clause and preemption|federalism,commerce-clause|federalism|Philadelphia v. New Jersey;South Dakota v. Wayfair, Inc.;Arizona v. United States;Wyeth v. Levine
 R|Constitutional Law: Principles and Policies|Ch. 5, Limits on State Regulatory and Taxing Power: the dormant Commerce Clause and preemption
 W|Separation of powers: the President and lawmaking|separation-of-powers,executive-power|seppowers,executive|Youngstown Sheet & Tube Co. v. Sawyer;INS v. Chadha;Clinton v. City of New York;Medellin v. Texas
@@ -53,6 +60,8 @@ R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power
 R|The Federalist Papers|No. 47 and No. 51 (the separation of powers)
 P|book:convention-plans:The Virginia Plan||Randolph's resolutions, with a council of revision and a national veto of state laws.
 P|book:early-republic:Jackson's Veto of the Bank Bill@Each public officer||Jackson: each officer swears to support the Constitution "as he understands it, and not as it is understood by others."
+P|book:pacificus-helvidius:Hamilton, Pacificus No. I||Hamilton reads the Vesting Clause of Article II as a grant of executive power.
+P|book:pacificus-helvidius:Madison, Helvidius No. I||Madison answers: the powers of war and treaty are by nature legislative.
 W|Executive power: removal, appointment, and accountability|executive-power,administrative-state|executive,admin|Myers v. United States;Humphrey's Executor v. United States;Morrison v. Olson;Seila Law LLC v. Consumer Financial Protection Bureau;Free Enterprise Fund v. Public Company Accounting Oversight Board
 R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: appointment and removal
 R|The Federalist Papers|No. 70 and No. 76 (a single executive; appointments)
@@ -62,6 +71,9 @@ R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power
 R|The Federalist Papers|No. 69 and No. 74 (the President as commander in chief)
 P|book:early-republic:Washington's Proclamation of Neutrality||The proclamation that began the Pacificus-Helvidius debate over executive power in foreign affairs.
 P|book:slavery-reconstruction:Ex parte Merryman||Taney: only Congress may suspend the writ of habeas corpus.
+P|book:pacificus-helvidius:Hamilton, Pacificus No. I||The executive's power to proclaim neutrality.
+P|book:lincoln-constitution:Message to Congress in Special Session||Lincoln defends his acts after Fort Sumter: "are all the laws, but one, to go unexecuted?"
+P|book:lincoln-constitution:Letter to Erastus Corning||Lincoln on arrests and the suspension of habeas corpus in rebellion.
 W|Delegation and the administrative state|administrative-state,separation-of-powers|admin|J. W. Hampton, Jr., & Co. v. United States;Mistretta v. United States;Whitman v. American Trucking Associations, Inc.;Loper Bright Enterprises v. Raimondo
 R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: the nondelegation doctrine and administrative agencies
 COURSE|conlaw2|Constitutional Law II: Individual Rights|1L/2L|Due process, equal protection, speech and religion: how the Constitution protects individuals against government.|Constitutional Law: Principles and Policies;Constitutional Law for a Changing America
@@ -69,6 +81,9 @@ W|Incorporation and the Fourteenth Amendment|incorporation,due-process|dueproces
 R|Constitutional Law: Principles and Policies|Ch. 6, The Structure of the Constitution's Protection of Civil Rights and Civil Liberties: the application of the Bill of Rights to the states
 P|book:slavery-reconstruction:The Civil Rights Act of 1866||The statute the Fourteenth Amendment was written to secure: equal civil rights for all citizens.
 P|book:charters-liberty:Magna Carta@No free man|Magna Carta, chapter 39|The "law of the land" clause behind due process.
+P|book:reconstruction-congress:John A. Bingham||The author of Section 1 on enforcing the Bill of Rights against the states.
+P|book:reconstruction-congress:Jacob M. Howard||Howard introduces the amendment: the privileges and immunities include "the personal rights guarantied and secured by the first eight amendments."
+P|book:founding-letters:James Madison, Letter to Thomas Jefferson on a Bill of Rights||Madison doubts the value of "parchment barriers" against majorities.
 W|Economic substantive due process and the Takings Clause|due-process,takings|dueprocess,takings|Lochner v. New York;West Coast Hotel Co. v. Parrish;United States v. Carolene Products Co.;Penn Central Transportation Co. v. New York City;Kelo v. City of New London
 R|Constitutional Law: Principles and Policies|Ch. 8, Economic Liberties: substantive due process and the Takings Clause
 P|book:charters-liberty:Magna Carta@No free man|Magna Carta, chapter 39|No free man to be deprived "except by the lawful judgment of his equals or by the law of the land."
@@ -98,6 +113,7 @@ P|book:religious-liberty:Madison, Memorial and Remonstrance||Madison against Vir
 P|doc:vsrf||Jefferson's statute, enacted 1786.
 P|doc:danbury||The "wall of separation between Church & State."
 P|book:state-constitutions:Massachusetts Constitution@As the happiness of a people|Massachusetts Declaration of Rights (1780), Article III|The public support of Protestant teachers of religion, which Massachusetts kept until 1833.
+P|book:religious-liberty:Madison, Detached Memoranda||Madison late in life on congressional chaplains and religious proclamations.
 W|The Free Exercise Clause|religion|religion|Sherbert v. Verner;Employment Division v. Smith;Burwell v. Hobby Lobby Stores, Inc.;Church of the Lukumi Babalu Aye, Inc. v. City of Hialeah;Fulton v. City of Philadelphia
 R|Constitutional Law: Principles and Policies|Ch. 12, First Amendment: Religion: the Free Exercise Clause
 P|book:religious-liberty:Locke, A Letter Concerning Toleration||Locke on the separate ends of civil government and religion.
@@ -111,6 +127,8 @@ P|book:antifederalist-letters:Federal Farmer, Letter XVIII@militia||The Federal 
 W|State action and congressional enforcement of rights|equal-protection,federalism|remedies|Shelley v. Kraemer;Civil Rights Cases;City of Boerne v. Flores;Shelby County v. Holder
 R|Constitutional Law: Principles and Policies|Ch. 6, The Structure of the Constitution's Protection of Civil Rights and Civil Liberties: state action; Ch. 3, The Federal Legislative Power: Congress’s power under the Reconstruction Amendments
 P|book:slavery-reconstruction:The Civil Rights Act of 1866||Congress's first civil rights statute, enacted over President Johnson's veto.
+P|book:reconstruction-congress:The Civil Rights Act of 1875||The public accommodations law struck down in the Civil Rights Cases.
+P|book:reconstruction-congress:The Ku Klux Klan Act||Congress enforces the Fourteenth Amendment against private violence and state inaction.
 COURSE|firstam|The First Amendment|upper|Speech, press, assembly and religion: the doctrine, its history and its theory.|Freedom of Speech;Constitutional Law: Principles and Policies
 W|Foundations: history and theories of free speech|free-speech|speech,history|Schenck v. United States;Abrams v. United States;Whitney v. California;Dennis v. United States
 R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: free-speech theory and the clear-and-present-danger cases
@@ -120,8 +138,10 @@ P|book:cato:No. 15|Cato's Letters, No. 15: Of Freedom of Speech|Trenchard and Go
 P|book:blackstone:Book IV · Chapter Eleventh@The liberty of the press|Blackstone on the liberty of the press|Liberty of the press as freedom from prior restraint.
 P|book:early-republic:The Sedition Act||Seditious libel in the new republic, with truth as a defense.
 P|book:state-papers:Madison's Report on the Virginia Resolutions@In the attempts to vindicate the Sedition Act||Madison's answer to the Sedition Act.
+P|book:charters-liberty:The Trial of John Peter Zenger||Andrew Hamilton asks the jury to judge both law and fact in a seditious libel trial (1735).
 W|Incitement, true threats and dangerous speech|free-speech|speech|Brandenburg v. Ohio;Counterman v. Colorado;Virginia v. Black;Watts v. United States
 R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: incitement and true threats
+P|book:lincoln-constitution:Letter to Erastus Corning||Lincoln defends the arrest of Clement Vallandigham for a speech against the war.
 W|Content-based and content-neutral regulation|free-speech|speech|Police Department of Chicago v. Mosley;Ward v. Rock Against Racism;Reed v. Town of Gilbert;City of Austin v. Reagan National Advertising of Austin, LLC
 R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: content-based and content-neutral laws
 W|Unprotected and less-protected speech|free-speech|speech|Chaplinsky v. New Hampshire;Miller v. California;New York v. Ferber;Brown v. Entertainment Merchants Assn.;United States v. Stevens
@@ -130,6 +150,7 @@ W|Defamation and the press|free-speech|speech|New York Times Co. v. Sullivan;Ger
 R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: defamation and freedom of the press
 P|book:early-republic:The Sedition Act||The background to New York Times v. Sullivan's account of seditious libel.
 P|doc:virres||Virginia protests the Alien and Sedition Acts.
+P|book:charters-liberty:The Trial of John Peter Zenger||Truth as a defense, and the jury's role, in the colonial libel trial.
 W|Public forums, government speech and funding|free-speech|speech|Pleasant Grove City v. Summum;Rust v. Sullivan;Walker v. Texas Division, Sons of Confederate Veterans, Inc.;Lamb's Chapel v. Center Moriches Union Free School Dist.
 R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: public forums, government speech and funding
 W|Compelled speech and association|free-speech|speech|West Virginia State Board of Education v. Barnette;Wooley v. Maynard;Boy Scouts of America v. Dale;303 Creative LLC v. Elenis;Janus v. American Federation of State, County, and Municipal Employees, Council 31
@@ -143,6 +164,7 @@ R|Constitutional Law: Principles and Policies|Ch. 12, First Amendment: Religion:
 P|book:religious-liberty:Madison, Memorial and Remonstrance||The founding-era text the Court has most often read into the Establishment Clause.
 P|doc:vsrf||The Virginia statute that followed the Memorial.
 P|doc:danbury||Jefferson's letter to the Danbury Baptists.
+P|book:religious-liberty:Madison, Detached Memoranda||Madison against chaplains paid from the treasury and religious proclamations.
 W|Free exercise and religious accommodation|religion|religion|Wisconsin v. Yoder;Employment Division v. Smith;Hosanna-Tabor Evangelical Lutheran Church and School v. EEOC;Our Lady of Guadalupe School v. Morrissey-Berru
 R|Constitutional Law: Principles and Policies|Ch. 12, First Amendment: Religion: the Free Exercise Clause
 P|book:religious-liberty:Locke, A Letter Concerning Toleration||Toleration, and the limits of conscience against general laws.
@@ -156,6 +178,7 @@ P|book:charters-liberty:The Petition of Right||Parliament against imprisonment w
 W|The Fourth Amendment: what is a search?|fourth-amendment|crimpro|Katz v. United States;Kyllo v. United States;United States v. Jones;Carpenter v. United States
 P|book:charters-liberty:Entick v. Carrington||Lord Camden condemns a general warrant to search a writer's papers (1765).
 P|doc:vadeclaration@general warrants|Virginia Declaration of Rights, Article X|General warrants are "grievous and oppressive."
+P|book:charters-liberty:James Otis, Argument against the Writs||Otis against general writs: "A man's house is his castle."
 W|Probable cause, warrants and the exclusionary rule|fourth-amendment|crimpro|Illinois v. Gates;Weeks v. United States;United States v. Leon;Utah v. Strieff;Herring v. United States
 P|doc:md1776@That all warrants, without oath|Maryland Declaration of Rights, Article XXIII|Warrants without oath, or without naming the place and person, are illegal.
 P|book:charters-liberty:Entick v. Carrington@The defendants having failed in their defence||Papers as property, and the trespass theory of search.
@@ -183,16 +206,19 @@ P|book:early-republic:The Judiciary Act of 1789@SEC. 25|The Judiciary Act of 178
 W|Standing and the case-or-controversy requirement|standing|article3|Lujan v. Defenders of Wildlife;Spokeo, Inc. v. Robins;TransUnion LLC v. Ramirez;United States v. Texas
 R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: standing
 P|book:early-republic:Hayburn's Case||The first refusal of non-judicial duties by federal judges.
+P|book:founding-letters:The Justices of the Supreme Court, Letter to President Washington||The Court refuses to give advisory opinions (1793).
 W|State sovereign immunity|federalism|federalism,article3|Hans v. Louisiana;Seminole Tribe of Fla. v. Florida;Alden v. Maine;Ex parte Young
 R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: state sovereign immunity
 P|book:brutus:Brutus No. XIII||Brutus warns that the states will be sued by individuals in federal court.
 P|fed:81@It is inherent in the nature of sovereignty||Hamilton: a state is not amenable to suit without its consent.
 W|Erie, federal common law and abstention|federalism|federalism|Erie R. Co. v. Tompkins;Younger v. Harris;Railroad Comm'n of Tex. v. Pullman Co.;Burford v. Sun Oil Co.
 W|Section 1983 and official immunity|equal-protection|remedies|Monroe v. Pape;Monell v. New York City Dept. of Social Services;Harlow v. Fitzgerald;Ashcroft v. Iqbal;Bivens v. Six Unknown Fed. Narcotics Agents
+P|book:reconstruction-congress:The Ku Klux Klan Act||Section 1 is the origin of 42 U.S.C. § 1983.
 W|Habeas corpus and federal review of state judgments|trial-rights|article3,crimpro|Brown v. Allen;Teague v. Lane;Boumediene v. Bush;Shinn v. Ramirez
 P|book:charters-liberty:The Habeas Corpus Act||The English statute behind the Suspension Clause.
 P|book:early-republic:The Judiciary Act of 1789@SEC. 14|The Judiciary Act of 1789, section 14|The federal courts' first habeas power.
 P|book:slavery-reconstruction:Ex parte Merryman||Taney on Lincoln's suspension of the writ (1861).
+P|book:lincoln-constitution:Message to Congress in Special Session||Lincoln on the suspension of the writ.
 COURSE|eqprot|Equal Protection and Civil Rights|upper|Race, sex and other classifications: the Reconstruction Amendments and the modern law of equality.|Constitutional Law for a Changing America;Constitutional Law: Principles and Policies
 W|The Reconstruction Amendments|equal-protection|equality,history|Dred Scott v. Sandford;Slaughter-House Cases;Strauder v. West Virginia;Yick Wo v. Hopkins
 R|Constitutional Law: Principles and Policies|Ch. 6, The Structure of the Constitution's Protection of Civil Rights and Civil Liberties: the Fourteenth Amendment and the Slaughter-House Cases
@@ -200,6 +226,11 @@ P|book:slavery-reconstruction:The Fugitive Slave Act (1850)||The federal statute
 P|book:slavery-reconstruction:Frederick Douglass, The Constitution of the United States||Douglass's anti-slavery reading of the Constitution (1860).
 P|book:slavery-reconstruction:The Civil Rights Act of 1866||Citizenship and equal civil rights, the model for Section 1.
 P|book:douglass-writings:Collected Articles · Reconstruction|Douglass, "Reconstruction" (1866)|Douglass asks Congress for suffrage and equal rights.
+P|book:reconstruction-congress:The Mississippi Black Code||The laws that prompted the Civil Rights Act of 1866.
+P|book:reconstruction-congress:John A. Bingham||
+P|book:reconstruction-congress:Jacob M. Howard||
+P|book:reconstruction-congress:Report of the Joint Committee||The committee's case for the Fourteenth Amendment.
+P|book:lincoln-constitution:Speech at Peoria||Lincoln against the extension of slavery (1854).
 W|Separate but equal and its demise|equal-protection|equality|Plessy v. Ferguson;Sweatt v. Painter;Brown v. Board of Education;Cooper v. Aaron
 R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: race classifications, from Plessy to Brown
 W|Intent, effects and the meaning of discrimination|equal-protection|equality|Washington v. Davis;Village of Arlington Heights v. Metropolitan Housing Development Corp.;McCleskey v. Kemp;Personnel Administrator of Mass. v. Feeney
@@ -217,9 +248,13 @@ R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: wealth an
 W|Congress, civil rights legislation and enforcement|equal-protection,federalism|remedies|South Carolina v. Katzenbach;City of Boerne v. Flores;Shelby County v. Holder;Nevada Dept. of Human Resources v. Hibbs
 R|Constitutional Law: Principles and Policies|Ch. 3, The Federal Legislative Power: Congress’s power under the Reconstruction Amendments
 P|book:slavery-reconstruction:The Civil Rights Act of 1866||The statute and its enforcement provisions.
+P|book:reconstruction-congress:The Ku Klux Klan Act||
+P|book:reconstruction-congress:The Civil Rights Act of 1875||
 COURSE|admin|Administrative Law|upper|Agencies, rulemaking, adjudication and judicial review of administrative action.|Constitutional Law: Principles and Policies
 W|The administrative state and the Constitution|administrative-state,separation-of-powers|admin|Panama Refining Co. v. Ryan;A.L.A. Schechter Poultry Corp. v. United States;Mistretta v. United States;Gundy v. United States
 R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: the nondelegation doctrine and administrative agencies
+P|book:later-essays:Woodrow Wilson, The Study of Administration||Wilson separates administration from politics and calls for a science of administration.
+P|book:later-essays:A. V. Dicey, Law of the Constitution, Chapter IV||Dicey's rule of law, against administrative discretion.
 W|Appointment, removal and the unitary executive|executive-power|admin,executive|Humphrey's Executor v. United States;Morrison v. Olson;Free Enterprise Fund v. Public Company Accounting Oversight Board;Seila Law LLC v. Consumer Financial Protection Bureau;Collins v. Yellen
 R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: appointment and removal
 P|book:annals-1:House of Representatives (First Session) · Tuesday, June 16, 1789@The House resolved itself into a Committee of the whole on the bill establishing|The removal debate in the First Congress (June 16, 1789)|The "Decision of 1789" relied on in Myers and Seila Law.
@@ -245,14 +280,17 @@ W|Presidential elections and the Electoral College|voting,executive-power|democr
 COURSE|comparative|Comparative Constitutional Law|upper|Constitutional design and judicial review in other systems, read next to the American model.|Comparative Constitutional Law;Constitutional Law for a Changing America
 W|Constitutionalism and constitution-making|interpretation|comparative,theory|Marbury v. Madison;McCulloch v. Maryland
 P|book:bagehot:The Cabinet|Bagehot, The English Constitution: The Cabinet|Bagehot's "efficient secret": the fusion of executive and legislative power in the cabinet.
-P|book:founding-letters:Thomas Jefferson||Jefferson asks whether one generation may bind the next, and proposes that constitutions expire every nineteen years.
+P|book:founding-letters:Thomas Jefferson, Letter to James Madison: "The earth||Jefferson asks whether one generation may bind the next, and proposes that constitutions expire every nineteen years.
 P|book:charters-liberty:Magna Carta||The charter of 1215.
 P|book:charters-liberty:The Mayflower Compact||A government by covenant (1620).
 P|book:charters-liberty:The Fundamental Orders of Connecticut||Often called the first written constitution (1639).
+P|book:later-essays:A. V. Dicey, Law of the Constitution, Chapter I||Parliamentary sovereignty: the model the American Constitution rejects.
 W|Models of judicial review|judicial-review|comparative,court|Marbury v. Madison;Cooper v. Aaron
 P|book:early-republic:Commonwealth v. Caton||Early American judicial review in a state court.
 P|book:brutus:Brutus No. XV||Brutus contrasts the English judges, subject to Parliament, with American judges above the legislature.
+P|book:later-essays:James Bradley Thayer||Thayer on the American doctrine and its limits.
 W|Rights and proportionality|due-process|comparative|Lochner v. New York;Griswold v. Connecticut
+P|book:later-essays:A. V. Dicey, Law of the Constitution, Chapter IV||Rights secured by the ordinary courts rather than a written charter.
 W|Federalism and the allocation of power|federalism|comparative,federalism|McCulloch v. Maryland;United States v. Lopez
 P|book:convention-plans:The New Jersey Plan||The small states' plan: amend the Confederation, equal votes for each state.
 P|book:slavery-reconstruction:John C. Calhoun, A Disquisition on Government||Calhoun's theory of the concurrent majority.
@@ -260,6 +298,7 @@ W|Speech, religion and equality across systems|free-speech,religion,equal-protec
 W|Emergency powers and security|war-powers|comparative,security|Korematsu v. United States;Boumediene v. Bush
 P|book:charters-liberty:The Petition of Right||Against martial law in time of peace.
 P|book:slavery-reconstruction:Ex parte Merryman||Suspension of habeas corpus in the Civil War.
+P|book:lincoln-constitution:Message to Congress in Special Session||
 COURSE|history|American Constitutional History|upper|From the framing to the present: ideas, conflicts and decisions that shaped the Constitution.|A Brilliant Solution;The Federalist Papers;Constitutional Law for a Changing America
 W|The Constitution before the Constitution: colonial and revolutionary ideas|interpretation|history|Chisholm v. Georgia
 P|book:charters-liberty:The Mayflower Compact||
@@ -281,9 +320,12 @@ P|book:convention-plans:The New Jersey Plan||
 P|book:convention-plans:Hamilton's Plan||
 P|book:brutus:Brutus No. I||The leading Anti-Federalist case against an extended republic.
 P|book:antifederalist-letters:Cato No. V||Cato on the dangers of the presidency.
-P|book:founding-letters:James Iredell||A Federalist answers George Mason's objections, including the lack of a bill of rights.
+P|book:founding-letters:James Iredell ("Marcus")||A Federalist answers George Mason's objections, including the lack of a bill of rights.
 P|book:farrand-3:Appendix A · CLVIII|Luther Martin, Genuine Information (1788)|A delegate's account of the Convention, against ratification.
 P|book:elliot-debates:Virginia (June 1788) · Wednesday, June 4@Mr. HENRY. Mr. Chairman, the public mind|Patrick Henry in the Virginia convention (June 4, 1788)|"Who authorized them to speak the language of, We, the people, instead of, We, the states?"
+P|book:founding-letters:Thomas Jefferson, Letter to James Madison on the Proposed||Jefferson from Paris: what he likes in the Constitution, and the want of a bill of rights.
+P|book:founding-letters:James Madison, Letter to Thomas Jefferson on a Bill of Rights||
+P|book:ford-essays:The Letters of Cato@Cato, III|Cato No. III (George Clinton)|Cato on the extent of the republic.
 W|The early republic and the Marshall Court|judicial-review,federalism|history,court|Marbury v. Madison;McCulloch v. Maryland;Gibbons v. Ogden;Fletcher v. Peck;Dartmouth College v. Woodward
 R|The Federalist Papers|No. 78 (the judiciary)
 P|book:early-republic:Hamilton's Opinion on the Constitutionality||
@@ -292,6 +334,8 @@ P|book:early-republic:The Sedition Act||
 P|doc:kenres||
 P|book:early-republic:Jefferson's First Inaugural Address||"We are all republicans: we are all federalists."
 P|book:early-republic:Jefferson, Letter to Spencer Roane||Jefferson attacks the Marshall Court after McCulloch.
+P|book:pacificus-helvidius:Hamilton, Pacificus No. I||
+P|book:pacificus-helvidius:Madison, Helvidius No. I||
 W|Slavery, federalism and the road to war|equal-protection,federalism|history|Dred Scott v. Sandford;Prigg v. Pennsylvania;Ableman v. Booth
 R|The Federalist Papers|No. 54 (the three-fifths clause)
 P|book:early-republic:South Carolina Ordinance of Nullification||
@@ -301,10 +345,17 @@ P|book:slavery-reconstruction:The Fugitive Slave Act (1850)||
 P|book:slavery-reconstruction:The Kansas-Nebraska Act||
 P|book:slavery-reconstruction:Frederick Douglass, The Constitution of the United States||
 P|book:slavery-reconstruction:Constitution of the Confederate States||The Confederate constitution, read against the federal one.
+P|book:early-republic:John C. Calhoun, The Fort Hill Address||
+P|book:lincoln-constitution:Speech at Peoria||
+P|book:lincoln-constitution:Speech at Springfield on the Dred Scott||
 W|The Civil War amendments and Reconstruction|equal-protection,incorporation|history,equality|Slaughter-House Cases;Strauder v. West Virginia;Civil Rights Cases;Plessy v. Ferguson
 P|book:slavery-reconstruction:Ex parte Merryman||
 P|book:slavery-reconstruction:The Civil Rights Act of 1866||
 P|book:slavery-reconstruction:Susan B. Anthony||Women's suffrage and the Fourteenth Amendment.
+P|book:lincoln-constitution:Message to Congress in Special Session||
+P|book:reconstruction-congress:The Mississippi Black Code||
+P|book:reconstruction-congress:Report of the Joint Committee||
+P|book:reconstruction-congress:Jacob M. Howard||
 W|The Lochner era and the New Deal crisis|due-process,commerce-clause|history,econreg|Lochner v. New York;Schechter Poultry Corp. v. United States;West Coast Hotel Co. v. Parrish;Wickard v. Filburn
 W|The Warren Court and the rights revolution|equal-protection,incorporation|history,court|Brown v. Board of Education;Mapp v. Ohio;Gideon v. Wainwright;Miranda v. Arizona;Reynolds v. Sims
 W|From Burger to Roberts: continuity and counter-revolution|due-process,federalism|history,court|Roe v. Wade;United States v. Lopez;Bush v. Gore;District of Columbia v. Heller;Dobbs v. Jackson Women's Health Organization

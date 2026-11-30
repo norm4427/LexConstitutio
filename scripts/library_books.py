@@ -248,6 +248,8 @@ COLLECTIONS = [
         ('The Mayflower Compact (1620)', 'html', 'https://avalon.law.yale.edu/17th_century/mayflower.asp', None),
         ('The Fundamental Orders of Connecticut (1639)', 'html', 'https://avalon.law.yale.edu/17th_century/order.asp', None),
         ('The Massachusetts Body of Liberties (1641)', 'ws', 'Massachusetts Body of Liberties', None),
+        ('The Trial of John Peter Zenger: Andrew Hamilton’s Argument for the Defense (1735)', 'ia', 'johnpeterzenger00ruthgoog', {'start': 'The Attorney General opened the case by reading the Information', 'end': 'three Huzzas in the Hall'}),
+        ('James Otis, Argument against the Writs of Assistance (1761), as Noted by John Adams', 'ia', 'worksjohnadams02adamrich', {'start': 'The following abstract of the argument in the cause of writs', 'end': 'That of 6 Anne can prove no more.'}),
         ('Entick v. Carrington (1765)', 'ws', 'Entick v Carrington', None),
         ('Resolutions of the Stamp Act Congress (1765)', 'html', 'https://avalon.law.yale.edu/18th_century/resolu65.asp', None),
         ('The Virginia Resolves against the Stamp Act (1765)', 'ws', 'Virginia Resolutions Against the Stamp Act', None),
@@ -322,11 +324,18 @@ COLLECTIONS = [
         ('Jefferson, Letter to Spencer Roane (1819)', 'ws', 'Letter To Judge Spencer Roane, Poplar Forest, September 6, 1819', None),
         ("Jackson's Maysville Road Veto (1830)", 'ws', "Debates in the Several State Conventions/Volume 4/Jackson's Turnpike Veto", None),
         ("Jackson's Veto of the Bank Bill (1832)", 'html', 'https://avalon.law.yale.edu/19th_century/ajveto01.asp', None),
+        ('John C. Calhoun, The Fort Hill Address (July 26, 1831)', 'ia', 'worksofjohnccalh06calh', {'start': 'The question of the relation which the States and General Government bear to each other is not one of recent origin', 'end': 'Calhoun. Fort Hill, July'}),
         ('South Carolina Ordinance of Nullification (1832)', 'html', 'https://avalon.law.yale.edu/19th_century/ordnull.asp', None),
     ]),
-    ('founding-letters', 'Letters on the Constitution and the Bill of Rights, 1788–1789', 'James Iredell, Thomas Jefferson', '1788–1789', '', [
+    ('founding-letters', 'Letters on the Constitution, 1787–1793', 'Iredell, Jefferson, Madison, Jay and the Justices of the Supreme Court', '1787–1793', '', [
+        ('James Iredell, Letter to Richard Dobbs Spaight on Judicial Review (August 26, 1787)', 'ws', 'James Iredell to Richard Dobbs Spaight', None),
+        ('Thomas Jefferson, Letter to James Madison on the Proposed Constitution and a Bill of Rights (December 20, 1787)', 'ia', 'writingsoft04jeffiala', {'start': 'My last to you was of Oct. 8 by the Count de Moustier', 'until': 'TO EDWARD CARRINGTON'}),
         ('James Iredell ("Marcus"), Answers to Mr. Mason’s Objections to the New Constitution (1788)', 'ws', 'Answer to Mason', None),
+        ('James Madison, Letter to Thomas Jefferson on a Bill of Rights: "Parchment Barriers" (October 17, 1788)', 'ia', 'writingsjames05madirich', {'start': 'I have written a number of letters to you since my return here', 'until': 'TO EDMUND RANDOLPH'}),
+        ('Thomas Jefferson, Letter to James Madison on a Bill of Rights and the Judiciary (March 15, 1789)', 'ia', 'writingsofthomas05jeffiala', {'start': 'I wrote you last on the', 'after': 'PARIS Mar 15', 'until': 'TO DAVID HUMPHREYS'}),
         ('Thomas Jefferson, Letter to James Madison: "The earth belongs to the living" (September 6, 1789)', 'ws', 'Letter to James Madison - September 6, 1789', None),
+        ('Thomas Jefferson, Letter to the Justices of the Supreme Court Asking Their Advice (July 18, 1793)', 'ia', 'cu31924027055676', {'start': 'The war which has taken place among the powers of Europe produces frequent', 'until': 'TO JAMES MADISON'}),
+        ('The Justices of the Supreme Court, Letter to President Washington Declining to Advise (August 8, 1793)', 'ia', 'correspondencepu03jayj', {'start': 'We have considered the previous question stated', 'end': 'dignity of the United States.'}),
     ]),
     ('bagehot', 'The English Constitution', 'Walter Bagehot', '1867 (2d ed., 1894 printing)', '', [
         ('Introduction to the Second Edition', 'ws', 'The English Constitution (Bagehot, 1894)/Introduction to the Second Edition', None),
@@ -347,10 +356,45 @@ COLLECTIONS = [
         ('Chapter 4: Of the Limits to the Authority of Society over the Individual', 'ws', 'On Liberty/Chapter 4', None),
         ('Chapter 5: Applications', 'ws', 'On Liberty/Chapter 5', {'end': r'^THE END'}),
     ]),
+    ('pacificus-helvidius', 'The Letters of Pacificus and Helvidius', 'Alexander Hamilton and James Madison', '1793 (1845 ed.)', '', [
+        ('Hamilton, Pacificus No. I', 'ia', 'lettersofpacific00hami', {'start': 'As attempts are making, very dangerous to the peace', 'until': 'The second and principal objection to the proclamation'}),
+        ('Hamilton, Pacificus No. II', 'ia', 'lettersofpacific00hami', {'start': 'The second and principal objection to the proclamation', 'until': 'France, at the time of issuing the proclamation, was'}),
+        ('Hamilton, Pacificus No. III', 'ia', 'lettersofpacific00hami', {'start': 'France, at the time of issuing the proclamation, was', 'until': 'A THIRD objection to the proclamation is'}),
+        ('Hamilton, Pacificus No. IV', 'ia', 'lettersofpacific00hami', {'start': 'A THIRD objection to the proclamation is', 'until': 'France, the rival, time immemorial, of Great Britain'}),
+        ('Hamilton, Pacificus No. V', 'ia', 'lettersofpacific00hami', {'start': 'France, the rival, time immemorial, of Great Britain', 'until': 'The very men who not long since, with a holy zeal'}),
+        ('Hamilton, Pacificus No. VI', 'ia', 'lettersofpacific00hami', {'start': 'The very men who not long since, with a holy zeal', 'until': 'The remaining objection to the proclamation of neutral'}),
+        ('Hamilton, Pacificus No. VII', 'ia', 'lettersofpacific00hami', {'start': 'The remaining objection to the proclamation of neutral', 'until': 'Several pieces with the signature of Pacificus'}),
+        ('Madison, Helvidius No. I', 'ia', 'lettersofpacific00hami', {'start': 'Several pieces with the signature of Pacificus were lately', 'until': 'The doctrine which has been examined, is pregnant with inferences'}),
+        ('Madison, Helvidius No. II', 'ia', 'lettersofpacific00hami', {'start': 'The doctrine which has been examined, is pregnant with inferences', 'until': 'In order to give colour to a right in the executive to'}),
+        ('Madison, Helvidius No. III', 'ia', 'lettersofpacific00hami', {'start': 'In order to give colour to a right in the executive to', 'until': 'The last papers completed the view proposed to be'}),
+        ('Madison, Helvidius No. IV', 'ia', 'lettersofpacific00hami', {'start': 'The last papers completed the view proposed to be', 'until': 'Having seen that the executive has no constitutional right to interfere'}),
+        ('Madison, Helvidius No. V', 'ia', 'lettersofpacific00hami', {'start': 'Having seen that the executive has no constitutional right to interfere', 'end': 'HELVIDIUS,'}),
+    ]),
+    ('lincoln-constitution', 'Lincoln on the Constitution: Speeches, a Message and a Letter, 1854–1863', 'Abraham Lincoln', '1854–1863', '', [
+        ('Speech at Peoria, Illinois (October 16, 1854)', 'txt', 'https://gutenberg.pglaf.org/2/6/5/2654/2654.txt', {'start': 'SPEECH AT PEORIA, ILLINOIS, IN REPLY TO SENATOR DOUGLAS', 'until': 'REQUEST FOR SENATE SUPPORT'}),
+        ('Speech at Springfield on the Dred Scott Decision (June 26, 1857)', 'txt', 'https://gutenberg.pglaf.org/2/6/5/2654/2654.txt', {'start': 'SPEECH IN SPRINGFIELD, ILLINOIS, JUNE 26, 1857', 'until': 'TO WILLIAM GRIMES'}),
+        ('Message to Congress in Special Session (July 4, 1861)', 'txt', 'https://gutenberg.pglaf.org/2/6/5/2657/2657.txt', {'start': 'MESSAGE TO CONGRESS IN SPECIAL SESSION, JULY 4, 1861', 'end': 'go forward without fear and with manly hearts'}),
+        ('Letter to Erastus Corning and Others (June 12, 1863)', 'txt', 'https://gutenberg.pglaf.org/2/6/5/2658/2658.txt', {'start': 'TO ERASTUS CORNING AND OTHERS', 'end': 'A. LINCOLN'}),
+    ]),
+    ('reconstruction-congress', 'Reconstruction in Congress: Speeches, Reports and Statutes, 1865–1875', 'The Mississippi legislature, John Bingham, Jacob Howard, the Joint Committee on Reconstruction, Congress', '1865–1875', '', [
+        ('The Mississippi Black Code (1865), selected sections', 'ia', 'documentaryhisto01inflem', {'start': 'A Mississippi "Jim Crow" Law', 'until': 'North Carolina "Black Code', 'heads': r'^(?:A\s+)?Mississippi\s+.{0,30}Law$|^(?:An\s+)?Act\s+to\s+.{0,80}$'}),
+        ('John A. Bingham, "One Country, One Constitution, and One People," House of Representatives (February 28, 1866)', 'ia', 'onecountryonecon00bing', {'start': 'Mr. Speaker: I approach the discussion of this subject', 'end': 'imperishable attribute of the God of nations.'}),
+        ('Jacob M. Howard, Speech Introducing the Fourteenth Amendment in the Senate (May 23, 1866)', 'ia', 'congressionalglo7393unit', {'start': 'Mr. HOWARD. Mr. President, I regret that the state of the health of the honorable Senator from Maine', 'until': 'Mr. CLARK. If the Senator will pardon me'}),
+        ('Report of the Joint Committee on Reconstruction (June 8, 1866)', 'ia', 'reportofjointcom00inunit', {'start': 'COMMITTEE ON RECONSTRUCTION. The Joint Committee', 'end': 'the provisions of this article.'}),
+        ('The Ku Klux Klan Act (April 20, 1871)', 'ws', 'Ku Klux Klan Act of 1871', None),
+        ('The Civil Rights Act of 1875', 'ws', 'Civil Rights Act of 1875', None),
+    ]),
+    ('later-essays', 'Sovereignty, Administration and Judicial Review: Dicey, Wilson and Thayer, 1885–1893', 'A. V. Dicey, Woodrow Wilson, James Bradley Thayer', '1885–1893', '', [
+        ('A. V. Dicey, Law of the Constitution, Chapter I: The Nature of Parliamentary Sovereignty (3d ed., 1889)', 'ia', 'introductiontos00dicegoog', {'start': 'THE sovereignty of Parliament is', 'until': 'PARLIAMENT AND NON-SOVEREIGN LAW-MAKING BODIES In my last chapter'}),
+        ('A. V. Dicey, Law of the Constitution, Chapter IV: The Rule of Law, Its Nature and General Applications (3d ed., 1889)', 'ia', 'introductiontos00dicegoog', {'start': 'Two features have at all times since the Norman', 'until': 'THE RIGHT TO PERSONAL FREEDOM THE seventh article'}),
+        ('Woodrow Wilson, The Study of Administration (1887)', 'ia', 'jstor-2139277', {'start': 'The science of administration is the latest fruit', 'end': 'I confidently hope.'}),
+        ('James Bradley Thayer, The Origin and Scope of the American Doctrine of Constitutional Law (1893)', 'ia', 'originandscopea00thaygoog', {'start': 'did our American doctrine, which allows to the judi', 'end': 'matter in its true light'}),
+    ]),
     ('religious-liberty', 'Religious Liberty: Writings of Locke, Madison and Washington', 'John Locke, James Madison, George Washington', '1689–1790', '', [
         ('Locke, A Letter Concerning Toleration (1689)', 'ws', 'A Letter Concerning Toleration', None),
         ('Madison, Memorial and Remonstrance against Religious Assessments (1785)', 'ws', 'A Memorial and Remonstrance, on the Religious Rights of Man', {'start': r'^We,? the subscribers'}),
         ('Washington, Letter to the Hebrew Congregation at Newport (1790)', 'ws', 'Letter to Touro Synagogue', None),
+        ('Madison, Detached Memoranda: Monopolies, Perpetuities and Ecclesiastical Encroachments (c. 1817), excerpt', 'html', 'https://press-pubs.uchicago.edu/founders/documents/amendI_religions64.html', {'start': r'^The danger of silent accumulations', 'end': r"^The Founders' Constitution"}),
     ]),
     ('slavery-reconstruction', 'Slavery, Secession and Reconstruction: Documents, 1837–1875', 'Calhoun, Lincoln, Taney, Congress, the Confederacy and others', '1837–1875', '', [
         ('The Fugitive Slave Act of 1793', 'ws', 'United States Statutes at Large/Volume 1/2nd Congress/2nd Session/Chapter 7', None),
@@ -1057,7 +1101,7 @@ def html_blocks(bid, ref, sel):
     raw = open(ref, 'rb').read()
     h = raw.decode('utf-8') if raw[:3] == b'\xef\xbb\xbf' or b'charset=utf-8' in raw[:3000].lower() else raw.decode('cp1252', errors='replace')
     h = re.sub(r'</?[A-Za-z][A-Za-z0-9]*', lambda m: m.group(0).lower(), h)
-    if '<hr' in h:
+    if '<hr' in h and h.rindex('<hr') > 0.6 * len(h):
         h = h[:h.rindex('<hr')]      # the site's links after the last rule
     if '<div class="document-title"' in h:      # the Avalon Project: the document between its title and its source note
         h = h[h.index('<div class="document-title"'):]
@@ -1068,7 +1112,11 @@ def html_blocks(bid, ref, sel):
         h = re.sub(r'<p\b[^>]*>\s*<a name="[^"]*">\(\d+\)</a>.*?(?=<p\b|<h\d|<div|$)', '', h, flags=re.S)      # editors' notes
         h = re.sub(r'<sup>\s*<a href="#[^"]*">.*?</a>\s*</sup>|<a href="#b?\d+"[^>]*>.*?</a>', '', h, flags=re.S)  # note markers
         h = re.sub(r'<(p|h\d|div)\b', r'</p><\1', h)       # paragraphs left open
+    if h.count('</p>') * 2 < h.count('<p'):      # paragraphs left open
+        h = re.sub(r'<(p|h\d|div|table|hr)\b', r'</p><\1', h)
     b = text_blocks(h)
+    if sum(len(x[1].split()) for x in b) < 150:      # a page laid out in a table
+        b = text_blocks(re.sub(r'</?(?:table|tbody|thead|tr|td|th)\b[^>]*>', '', h))
     if sel.get('start'):
         k = next((i for i, x in enumerate(b) if re.search(sel['start'], x[1])), 0)
         b = b[k:]
@@ -1101,13 +1149,58 @@ def tidy_blocks(b):
     return out
 
 
+def phrase_re(ph):
+    # words may be broken across OCR lines ("Informa- tion") and quotation marks may be misread
+    QUOTES = '"\'“”‘’'
+    word = lambda w: r'(?:[-¬]\s*)?'.join('.' if c in QUOTES else re.escape(c) for c in w)
+    return re.compile(r'\s+'.join(word(w) for w in ph.split()), re.I)
+
+
+def text_end(txt, m, sel, name):
+    """Where a passage that starts at match m ends: after the line holding sel['end'], or before the line holding
+    sel['until']."""
+    if sel.get('until'):
+        z = phrase_re(sel['until']).search(txt, m.end())
+        if not z:
+            raise ValueError(f"{name}: until {sel['until']!r} not found")
+        return txt.rfind('\n', 0, z.start())
+    z = phrase_re(sel['end']).search(txt, m.end())
+    if not z:
+        raise ValueError(f"{name}: end {sel['end']!r} not found")
+    j = txt.find('\n', z.end())
+    return j if j > 0 else len(txt)
+
+
+def txt_passage(url, sel):
+    """A passage of a plain-text e-book (Project Gutenberg; fetched once, cached in data/raw/library/txt/): from the
+    line holding sel['start'] to sel['end'] / before sel['until']; paragraphs are separated by blank lines, and short
+    lines in capitals are headings."""
+    os.makedirs(f'{RAW}/txt', exist_ok=True)
+    path = f"{RAW}/txt/{url.rstrip('/').split('/')[-1]}"
+    if not os.path.exists(path):
+        open(path, 'wb').write(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=900).read())
+    txt = open(path, encoding='utf-8', errors='replace').read().replace('\r', '')
+    m = phrase_re(sel['start']).search(txt)
+    if not m:
+        raise ValueError(f"{url}: start {sel['start']!r} not found")
+    i = txt.rfind('\n', 0, m.start()) + 1
+    out = []
+    for para in re.split(r'\n\s*\n', txt[i:text_end(txt, m, sel, url)]):
+        t = re.sub(r'\s+', ' ', para).strip()
+        if not t:
+            continue
+        letters = [c for c in t if c.isalpha()]
+        out.append(['h' if len(t) <= 100 and letters and sum(c.isupper() for c in letters) > 0.8 * len(letters) else 'p', t])
+    return out
+
+
 def ia_passage(ident, sel):
     """The passage of an Internet Archive item's OCR text (its _djvu.txt) from the line holding sel['start'] to the line
     holding sel['end'] (both kept; sel['after'] skips ahead to a first occurrence of another phrase), split into
     paragraphs by ocr_blocks (running heads, page numbers and footnotes dropped), then each paragraph corrected by the
     local model (ocr_fix). sel['opt'] passes options to ocr_blocks; sel['heads'] is a regex for lines kept as headings."""
     txt = ia_text(ident).replace('\r', '')
-    pat = lambda ph: re.compile(r'\s+'.join(re.escape(w) for w in ph.split()), re.I)
+    pat = phrase_re
     a = 0
     if sel.get('after'):
         a = pat(sel['after']).search(txt).end()
@@ -1115,77 +1208,124 @@ def ia_passage(ident, sel):
     if not m:
         raise ValueError(f"{ident}: start {sel['start']!r} not found")
     i = txt.rfind('\n', 0, m.start()) + 1
-    z = pat(sel['end']).search(txt, m.end())
-    if not z:
-        raise ValueError(f"{ident}: end {sel['end']!r} not found")
-    j = txt.find('\n', z.end())
+    j = text_end(txt, m, sel, ident)
     opt = dict(sel.get('opt', {}))
     if sel.get('heads'):
         opt['sub_re'] = sel['heads']
     opt.setdefault('head_freq', 3)
     blocks = ocr_blocks(txt[i:j if j > 0 else len(txt)], opt)
-    return [[k, ocr_fix(t) if k == 'p' else t] for k, t in blocks]
+    fixed = iter(ocr_fix_all([t for k, t in blocks if k == 'p']))
+    return [[k, next(fixed) if k == 'p' else t] for k, t in blocks]
 
 
 OCR_FIX = f'{RAW}/ocr_fixed.json'      # cache: sha1 of the OCR paragraph -> corrected text (or the OCR text when rejected)
-OCR_SYSTEM = ('You correct OCR errors in a public-domain historical text (18th-19th century English). Fix only what the '
-              'scanner misread: wrong or broken letters, words split or run together, stray marks, misread punctuation. '
-              'Keep the original spelling, capitals, italics-free wording and punctuation; never modernize, paraphrase, '
-              'summarize, add or drop words or sentences. Return JSON {"text": "<the corrected paragraph>"}.')
+OCR_SYSTEM = ('You find OCR errors in a paragraph of a public-domain historical text (18th-19th century English) scanned '
+              'from a printed book. List only words the scanner clearly misread (wrong letters, a word split in two or two '
+              'words run together, stray marks inside a word) with the correct printed word. Do not touch period spelling, '
+              'capitals, punctuation, names or wording that could be what was printed; never modernize or rephrase. '
+              'Return JSON {"fixes": [{"ocr": "<exact text as it appears>", "fixed": "<correct text>"}]}; an empty list if '
+              'there is nothing to fix.')
 
 
-def ocr_fix(t):
-    """One OCR paragraph corrected by the local model (Ollama qwen3:8b), checked against the OCR: the correction is kept
-    only if its words agree with the OCR's (difflib ratio >= 0.92) and its length is within 6%; otherwise the OCR stays.
-    Long paragraphs are corrected in pieces of about 2,500 characters at sentence breaks."""
+def ocr_pieces(t):
+    """A paragraph in pieces of at most about 2,500 characters, cut at sentence breaks."""
+    if len(t) <= 2800:
+        return [t]
+    pieces, cur = [], ''
+    for sen in re.split(r'(?<=[.;?!])\s+', t):
+        if cur and len(cur) + len(sen) > 2500:
+            pieces.append(cur); cur = sen
+        else:
+            cur = (cur + ' ' + sen).strip()
+    return pieces + ([cur] if cur else [])
+
+
+def ocr_fix_all(texts):
+    """OCR paragraphs corrected by the local model (Ollama qwen3:8b, num_ctx 8192). Only paragraphs with a word that no
+    clean library text uses are sent, several at a time (up to about 2,500 characters). The model lists misread words
+    with their corrections; the script applies each only where it occurs and only if it is a small change (difflib ratio
+    >= 0.6, at most 30 characters), and a corrected paragraph must still match its OCR closely (character ratio >= 0.9,
+    length within 6%), or the OCR stays. Results are cached by the OCR text (data/raw/library/ocr_fixed.json)."""
     import difflib, hashlib
-    if len(t) < 40:
-        return t
-    if len(t) > 2800:
-        pieces, cur = [], ''
-        for sen in re.split(r'(?<=[.;?!])\s+', t):
-            if cur and len(cur) + len(sen) > 2500:
-                pieces.append(cur); cur = sen
-            else:
-                cur = (cur + ' ' + sen).strip()
-        if cur:
-            pieces.append(cur)
-        if len(pieces) > 1:
-            return ' '.join(ocr_fix(x) for x in pieces)
     global _ocr_cache
     if '_ocr_cache' not in globals():
         _ocr_cache = json.load(open(OCR_FIX, encoding='utf-8')) if os.path.exists(OCR_FIX) else {}
-    key = hashlib.sha1(t.encode('utf-8')).hexdigest()
-    if key in _ocr_cache:
-        return _ocr_cache[key]
-    body = json.dumps({'model': 'qwen3:8b', 'stream': False, 'think': False,
-                       'format': {'type': 'object', 'properties': {'text': {'type': 'string'}}, 'required': ['text']},
-                       'options': {'num_ctx': 8192, 'temperature': 0},
-                       'messages': [{'role': 'system', 'content': OCR_SYSTEM}, {'role': 'user', 'content': t}]}).encode()
-    out = t
-    try:
-        req = urllib.request.Request(os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434') + '/api/chat', body, {'Content-Type': 'application/json'})
-        with urllib.request.urlopen(req, timeout=3600) as r:
-            fixed = re.sub(r'\s+', ' ', json.loads(json.load(r)['message']['content'])['text']).strip()
-        a, b = t.split(), fixed.split()
-        if difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() >= 0.92 and abs(len(fixed) - len(t)) <= 0.06 * len(t):
-            out = fixed
-        else:
-            OCR_STATS['rejected'] += 1
-    except Exception as e:
-        OCR_STATS['failed'] += 1
-        print(f'  ocr_fix failed: {e}', flush=True)
-        return t      # not cached: tried again next run
-    OCR_STATS['fixed'] += out != t
-    OCR_STATS['n'] += 1
-    _ocr_cache[key] = out
-    tmp = OCR_FIX + '.tmp'
-    json.dump(_ocr_cache, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
-    os.replace(tmp, OCR_FIX)
-    return out
+    key = lambda x: hashlib.sha1(x.encode('utf-8')).hexdigest()
+    split = [ocr_pieces(t) for t in texts]
+    todo = [x for ps in split for x in ps if len(x) >= 40 and key(x) not in _ocr_cache and ocr_suspect(x)]
+    batches, cur = [], []
+    for x in todo:
+        if cur and sum(len(y) for y in cur) + len(x) > 2500:
+            batches.append(cur); cur = []
+        cur.append(x)
+    if cur:
+        batches.append(cur)
+    for bi, batch in enumerate(batches):
+        OCR_STATS['n'] += len(batch)
+        if os.environ.get('OCR_DRY'):
+            continue
+        body = json.dumps({'model': 'qwen3:8b', 'stream': False, 'think': False,
+                           'format': {'type': 'object', 'properties': {'fixes': {'type': 'array', 'items': {
+                               'type': 'object', 'properties': {'ocr': {'type': 'string'}, 'fixed': {'type': 'string'}},
+                               'required': ['ocr', 'fixed']}}}, 'required': ['fixes']},
+                           'options': {'num_ctx': 8192, 'temperature': 0, 'num_predict': 1200},
+                           'messages': [{'role': 'system', 'content': OCR_SYSTEM}, {'role': 'user', 'content': '\n\n'.join(batch)}]}).encode()
+        try:
+            req = urllib.request.Request(os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434') + '/api/chat', body, {'Content-Type': 'application/json'})
+            with urllib.request.urlopen(req, timeout=3600) as r:
+                fixes = json.loads(json.load(r)['message']['content']).get('fixes') or []
+        except Exception as e:
+            OCR_STATS['failed'] += len(batch)
+            print(f'  ocr batch failed: {e}', flush=True)
+            continue      # not cached: tried again next run
+        fixes = [((f.get('ocr') or '').strip(), (f.get('fixed') or '').strip()) for f in fixes]
+        fixes = [(o, n) for o, n in fixes if o and n and o != n and len(o) <= 30 and len(n) <= 30
+                 and difflib.SequenceMatcher(None, o, n).ratio() >= 0.6]
+        for x in batch:
+            out = x
+            for o, n in fixes:
+                if o in out:
+                    out = re.sub(r'(?<![A-Za-z])' + re.escape(o) + r'(?![A-Za-z])', lambda m: n, out)
+            if out != x and not (difflib.SequenceMatcher(None, x, out, autojunk=False).ratio() >= 0.9
+                                 and abs(len(out) - len(x)) <= 0.06 * len(x)):
+                OCR_STATS['rejected'] += 1
+                out = x
+            OCR_STATS['fixed'] += out != x
+            _ocr_cache[key(x)] = out
+        tmp = OCR_FIX + '.tmp'
+        json.dump(_ocr_cache, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
+        os.replace(tmp, OCR_FIX)
+        print(f'  ocr batch {bi + 1}/{len(batches)}: {len(fixes)} fixes', flush=True)
+    return [' '.join(_ocr_cache.get(key(x), x) for x in ps) for ps in split]
 
 
 OCR_STATS = {'n': 0, 'fixed': 0, 'rejected': 0, 'failed': 0}
+_VOCAB = None
+
+
+def ocr_suspect(t):
+    """True when a paragraph has a word that no clean (transcribed, not OCR) library text uses: a likely misreading.
+    The vocabulary is built once from the Wikisource, Gutenberg and Text Creation Partnership books."""
+    global _VOCAB
+    if _VOCAB is None:
+        _VOCAB = set()
+        idx = json.loads((lambda x: x[x.index('=') + 1:].rstrip().rstrip(';'))(open('docs/data/lib-index.js', encoding='utf-8').read()))
+        ocr_books = {c[0] for c in COLLECTIONS if any(it[1] == 'ia' for it in c[5])}      # books with OCR parts are not clean
+        for b in idx:
+            if b['id'] in ocr_books or b.get('srcName') not in ('Wikisource', 'Project Gutenberg', 'Text Creation Partnership', 'avalon.law.yale.edu'):
+                continue
+            for n in range(1, (b.get('chapters') or 0) + 1):
+                f = f'{OUT}/{b["id"]}-{n}.js'
+                if os.path.exists(f):
+                    _VOCAB.update(w.lower() for w in re.findall(r"[A-Za-z]+", open(f, encoding='utf-8').read()))
+    for w in re.findall(r"[A-Za-z]+(?:[^\sA-Za-z,.;:!?'’()\[\]\"“”-]+[A-Za-z]*)?", t):
+        if not w.isalpha():
+            return True      # a mark inside a word: Co?igrcss
+        if len(w) > 2 and w.lower() not in _VOCAB and not (w[0].isupper() and (w[1:].islower() or w.isupper())):
+            return True      # an unknown lower-case word (a capitalized one is more often a name than a misreading)
+        if len(w) > 2 and w[1:] != w[1:].lower() and not w.isupper():
+            return True      # capitals inside a word: opiAion, whicJi
+    return False
 
 
 def build_collection(bid, title, author, year, corner, items):
@@ -1196,6 +1336,11 @@ def build_collection(bid, title, author, year, corner, items):
                 m = re.search(r'\b(?:NUMBER|LETTER|No\.)\s*([IVXL]+)\b', head, re.I)
                 parts.append((fmt.format(num=m.group(1).upper() if m else '', head=tidy_head(head)), tcp_blocks(d)))
             srcs.append(f"{ {'A': 'EEBO-TCP', 'B': 'EEBO-TCP', 'K': 'ECCO-TCP'}.get(ref[0], 'Evans-TCP')} {ref}")
+        elif src == 'txt':       # a passage of a plain-text e-book
+            b = txt_passage(ref, sel)
+            if b:
+                parts.append((fmt, b))
+                srcs.append(f"gutenberg.org ({ref.split('/')[-1]})")
         elif src == 'ia':        # a passage of an Internet Archive scan's OCR text, corrected by the local model
             b = ia_passage(ref, sel)
             if b:
