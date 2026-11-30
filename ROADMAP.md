@@ -6,6 +6,25 @@ through the phases in order, back to back. When a usage limit stops it, an hourl
 soon as usage is available again, and that runner resumes from the Progress log. The owner will look in on the runs, add
 context and answer questions.
 
+## Usage stewardship (owner's instruction, Nov 29: this batch must not use up the week)
+
+- **Budget.** This whole batch may use at most **70% of the weekly limit**, leaving the rest for the owner. Stop new
+  Claude work when the weekly limit passes 70% or the 5-hour limit passes 85%; background jobs and the local model keep
+  going. (This replaces the 95% threshold below.) A run that resumes after a weekly reset gets a fresh 70%.
+- **Models.** The runner runs on Sonnet. Mechanical work (renaming, data-file edits, running and reading scripts,
+  simple fetchers) goes to subagents on **Haiku**. Use Opus only where Sonnet has failed twice at a hard design or
+  debugging problem.
+- **The local model does all bulk content work, however slow:** reading PDFs and opinions, summaries, tags, topics,
+  citation fixes, sorting books into sections, drafting syllabus weeks (themes, readings matched from the site's own
+  data), deciding which Guide sections fit a week. Claude writes the scripts, prompts and checks, then spot-checks a small
+  sample (about 10 items) instead of reading everything. If quality is poor, improve the prompt or the checks; don't
+  switch the bulk work to Claude.
+- **Read little.** Grep and read small line ranges, not whole files (articles.js and scotus.js are megabytes: never
+  print them). Summarize script output to counts. Don't re-read files to verify edits. Keep logs short.
+- **Web research** (syllabi, book lists): a few targeted searches, then let scripts fetch open sources (Open Library,
+  LoC, OpenAlex) and the local model read them, instead of reading many pages in Claude.
+- **Quality bar stays high.** Every model output shown on the site is checked by script against its source (quotes
+  verbatim, citations matched to real records, books found in a catalog), and anything AI-written is labelled.
 ## Ground rules for every run
 
 - **Usage.** No pacing: keep working until a limit is close. Call `get_usage` (ccd_session_mgmt) after each major step;
