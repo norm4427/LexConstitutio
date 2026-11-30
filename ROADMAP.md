@@ -224,3 +224,8 @@ later phases proceed.
 - **Shipped:** `scripts/core_repo_apply.py` (links eScholarship landing URLs from repo_urls.jsonl to articles lacking oa/pdf/pub; title ratio >= 0.95; `--dry-run` first; stamp + fix_text after). Only 1 eScholarship candidate so far (repo_urls ~700 of 11k, mostly bepress with no derivable URL), so nothing linked yet. Enrich rebuilt (60 articles). Worker already skips finished jobs. All jobs running.
 - **Waiting on output that does not exist yet:** more repo_urls.jsonl rows (job 16), verify pass finish (~1.2k of 2.8k, then `books_verify.py --prune`), enrich tags volume. Do not run `books_verify.py` with any flag to test it: it starts a real pass.
 
+
+### 2026-11-30 (runner 16, Sonnet) - rebuild shipped
+- **Shipped (0152740):** CORE harvest finished (all 4 shards logged "finished", ~8.4k texts). Rebuilt works-cited (12.5k indexed articles), Court-cited articles (1,847), crosslinks and enrich (80 articles); pruned 264 more off-topic books (verify pass ~2.1k of 2.8k; rerun `books_verify.py --prune` when its log says "finished"). Stamped, fix_text, pushed.
+- **Phase 4:** `core_repo_apply.py --dry-run`: 4 candidates, 0 linked. repo_urls.jsonl is at 1.65k of 11.1k rows (~8 h at 1 call/3 s); most are bepress repos with no derivable URL.
+- **Waiting on output that does not exist yet:** repo_urls.jsonl rows (job 16), verify pass finish, enrich_tags volume (80 of thousands). Another session's library files are left uncommitted. Owner: recreate the daily media scheduled task.
