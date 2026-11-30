@@ -181,3 +181,7 @@ later phases proceed.
 ### 2026-11-30 (runner 8, Sonnet) — check-in only
 - CORE harvest ~7.7k meta lines / ~3.4k texts. Restarted exited jobs (cap_text_fetch, case_cites pdf, resolve, courtlistener_daily, parse, books_harvest); others running. GPU busy, so no new Claude work (weekly usage 3%).
 - Next runner: rerun build_court_articles.py after resolve/parse add more; books_add.py after classify; CORE build after harvest. Owner: recreate the daily media scheduled task; check a case Citations tab and a `ct-` article page.
+
+### 2026-11-30 (interactive session, Opus) — browser check of the new citation pages
+- Checked in the preview: case Citations tab (McCullen v. Coakley) and a `ct-` article page render with no console errors; the owner's request for the check is done, no need to repeat it.
+- Fixed: pinpoint cites read as separate articles (`build_court_articles.py` now merges same journal + volume + first author with one title inside the other; 2 pairs, now 1,847 added); Scholar-only links no longer get a misleading 'View at <journal>' button. Pushed (ddd0dff).
