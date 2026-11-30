@@ -53,3 +53,5 @@ Start-Job2 'books_harvest\.py' 'scripts/books_harvest.py' 'data/raw/books_cands/
 Start-Job2 'books_classify\.py' 'scripts/books_classify.py' 'data/raw/books_cands/classify.log'
 # 13. Citation extraction from CORE texts (polls for new texts)
 Start-Job2 'core_cites\.py' 'scripts/core_cites.py --loop' 'data/raw/core/cites.log'
+# 14. Strict yes/no check of added books (phase 6); then run books_verify.py --prune
+Start-Job2 'books_verify\.py' 'scripts/books_verify.py' 'data/raw/books_cands/verify.log' 'finished \d+'
