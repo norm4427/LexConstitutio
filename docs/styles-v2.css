@@ -97,7 +97,7 @@
 .modal { position: fixed; inset: 0; z-index: 200; background: rgb(8 9 12 / .78); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 24px; animation: fade .2s ease both; }
 .modal-box { width: min(1100px, 100%); background: var(--bg-elev); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-lg); }
 .modal-video { aspect-ratio: 16/9; background: #000; }
-.modal-video iframe, .embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+.modal-video iframe, div.embed iframe { width: 100%; height: 100%; border: 0; display: block; }
 .modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 18px; }
 .modal-foot b { display: block; font: 500 17px/1.3 var(--serif); }
 .modal-foot span { font-size: 13px; color: var(--ink-3); }
@@ -122,7 +122,7 @@
 .explainer p { font: 400 18.5px/1.65 var(--serif); margin: 0; }
 .explainer-f { font-size: 12.5px; color: var(--ink-3); margin-top: 14px; }
 .explainer-f a { color: var(--accent); }
-.embed { aspect-ratio: 16/9; border-radius: var(--radius); overflow: hidden; background: #000; box-shadow: var(--shadow); }
+div.embed { /* div: html.embed marks a side-by-side frame (app-split.js) */  aspect-ratio: 16/9; border-radius: var(--radius); overflow: hidden; background: #000; box-shadow: var(--shadow); }
 .embed-cap { font-size: 13px; color: var(--ink-3); margin-top: 10px; }
 .embed-cap b { color: var(--ink-2); font-weight: 600; }
 .guide-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 40px; }
