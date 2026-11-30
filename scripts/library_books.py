@@ -1101,6 +1101,93 @@ def tidy_blocks(b):
     return out
 
 
+def ia_passage(ident, sel):
+    """The passage of an Internet Archive item's OCR text (its _djvu.txt) from the line holding sel['start'] to the line
+    holding sel['end'] (both kept; sel['after'] skips ahead to a first occurrence of another phrase), split into
+    paragraphs by ocr_blocks (running heads, page numbers and footnotes dropped), then each paragraph corrected by the
+    local model (ocr_fix). sel['opt'] passes options to ocr_blocks; sel['heads'] is a regex for lines kept as headings."""
+    txt = ia_text(ident).replace('\r', '')
+    pat = lambda ph: re.compile(r'\s+'.join(re.escape(w) for w in ph.split()), re.I)
+    a = 0
+    if sel.get('after'):
+        a = pat(sel['after']).search(txt).end()
+    m = pat(sel['start']).search(txt, a)
+    if not m:
+        raise ValueError(f"{ident}: start {sel['start']!r} not found")
+    i = txt.rfind('\n', 0, m.start()) + 1
+    z = pat(sel['end']).search(txt, m.end())
+    if not z:
+        raise ValueError(f"{ident}: end {sel['end']!r} not found")
+    j = txt.find('\n', z.end())
+    opt = dict(sel.get('opt', {}))
+    if sel.get('heads'):
+        opt['sub_re'] = sel['heads']
+    opt.setdefault('head_freq', 3)
+    blocks = ocr_blocks(txt[i:j if j > 0 else len(txt)], opt)
+    return [[k, ocr_fix(t) if k == 'p' else t] for k, t in blocks]
+
+
+OCR_FIX = f'{RAW}/ocr_fixed.json'      # cache: sha1 of the OCR paragraph -> corrected text (or the OCR text when rejected)
+OCR_SYSTEM = ('You correct OCR errors in a public-domain historical text (18th-19th century English). Fix only what the '
+              'scanner misread: wrong or broken letters, words split or run together, stray marks, misread punctuation. '
+              'Keep the original spelling, capitals, italics-free wording and punctuation; never modernize, paraphrase, '
+              'summarize, add or drop words or sentences. Return JSON {"text": "<the corrected paragraph>"}.')
+
+
+def ocr_fix(t):
+    """One OCR paragraph corrected by the local model (Ollama qwen3:8b), checked against the OCR: the correction is kept
+    only if its words agree with the OCR's (difflib ratio >= 0.92) and its length is within 6%; otherwise the OCR stays.
+    Long paragraphs are corrected in pieces of about 2,500 characters at sentence breaks."""
+    import difflib, hashlib
+    if len(t) < 40:
+        return t
+    if len(t) > 2800:
+        pieces, cur = [], ''
+        for sen in re.split(r'(?<=[.;?!])\s+', t):
+            if cur and len(cur) + len(sen) > 2500:
+                pieces.append(cur); cur = sen
+            else:
+                cur = (cur + ' ' + sen).strip()
+        if cur:
+            pieces.append(cur)
+        if len(pieces) > 1:
+            return ' '.join(ocr_fix(x) for x in pieces)
+    global _ocr_cache
+    if '_ocr_cache' not in globals():
+        _ocr_cache = json.load(open(OCR_FIX, encoding='utf-8')) if os.path.exists(OCR_FIX) else {}
+    key = hashlib.sha1(t.encode('utf-8')).hexdigest()
+    if key in _ocr_cache:
+        return _ocr_cache[key]
+    body = json.dumps({'model': 'qwen3:8b', 'stream': False, 'think': False,
+                       'format': {'type': 'object', 'properties': {'text': {'type': 'string'}}, 'required': ['text']},
+                       'options': {'num_ctx': 8192, 'temperature': 0},
+                       'messages': [{'role': 'system', 'content': OCR_SYSTEM}, {'role': 'user', 'content': t}]}).encode()
+    out = t
+    try:
+        req = urllib.request.Request(os.environ.get('OLLAMA_HOST', 'http://127.0.0.1:11434') + '/api/chat', body, {'Content-Type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=3600) as r:
+            fixed = re.sub(r'\s+', ' ', json.loads(json.load(r)['message']['content'])['text']).strip()
+        a, b = t.split(), fixed.split()
+        if difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() >= 0.92 and abs(len(fixed) - len(t)) <= 0.06 * len(t):
+            out = fixed
+        else:
+            OCR_STATS['rejected'] += 1
+    except Exception as e:
+        OCR_STATS['failed'] += 1
+        print(f'  ocr_fix failed: {e}', flush=True)
+        return t      # not cached: tried again next run
+    OCR_STATS['fixed'] += out != t
+    OCR_STATS['n'] += 1
+    _ocr_cache[key] = out
+    tmp = OCR_FIX + '.tmp'
+    json.dump(_ocr_cache, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False)
+    os.replace(tmp, OCR_FIX)
+    return out
+
+
+OCR_STATS = {'n': 0, 'fixed': 0, 'rejected': 0, 'failed': 0}
+
+
 def build_collection(bid, title, author, year, corner, items):
     parts, srcs = [], []
     for fmt, src, ref, sel in items:
@@ -1109,6 +1196,11 @@ def build_collection(bid, title, author, year, corner, items):
                 m = re.search(r'\b(?:NUMBER|LETTER|No\.)\s*([IVXL]+)\b', head, re.I)
                 parts.append((fmt.format(num=m.group(1).upper() if m else '', head=tidy_head(head)), tcp_blocks(d)))
             srcs.append(f"{ {'A': 'EEBO-TCP', 'B': 'EEBO-TCP', 'K': 'ECCO-TCP'}.get(ref[0], 'Evans-TCP')} {ref}")
+        elif src == 'ia':        # a passage of an Internet Archive scan's OCR text, corrected by the local model
+            b = ia_passage(ref, sel)
+            if b:
+                parts.append((fmt, b))
+                srcs.append(f"archive.org ({ref})")
         elif src == 'html':      # a page from another public-domain site (or its cached copy): ref is a URL or a local path
             b = html_blocks(bid, ref, sel or {})
             if sum(len(x[1].split()) for x in b) >= 150:
@@ -1143,6 +1235,11 @@ def build_collection(bid, title, author, year, corner, items):
             'srcName': 'Text Creation Partnership' if 'TCP' in names else 'Wikisource' if 'Wikisource' in names else host,
             'license': f'Public-domain texts; transcriptions from {names}: ' + '; '.join(dict.fromkeys(srcs)) + '. Letters the transcribers could not read are shown as ◊'}
     entry = write_book(meta, parts)
+    if OCR_STATS['n'] or OCR_STATS['failed']:
+        print(f"  OCR paragraphs sent to the local model: {OCR_STATS['n']}, corrected {OCR_STATS['fixed']}, "
+              f"kept as OCR (drifted) {OCR_STATS['rejected']}, failed {OCR_STATS['failed']}", flush=True)
+        for k in OCR_STATS:
+            OCR_STATS[k] = 0
     return entry
 
 
