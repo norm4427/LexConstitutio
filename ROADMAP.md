@@ -229,3 +229,8 @@ later phases proceed.
 - **Shipped (0152740):** CORE harvest finished (all 4 shards logged "finished", ~8.4k texts). Rebuilt works-cited (12.5k indexed articles), Court-cited articles (1,847), crosslinks and enrich (80 articles); pruned 264 more off-topic books (verify pass ~2.1k of 2.8k; rerun `books_verify.py --prune` when its log says "finished"). Stamped, fix_text, pushed.
 - **Phase 4:** `core_repo_apply.py --dry-run`: 4 candidates, 0 linked. repo_urls.jsonl is at 1.65k of 11.1k rows (~8 h at 1 call/3 s); most are bepress repos with no derivable URL.
 - **Waiting on output that does not exist yet:** repo_urls.jsonl rows (job 16), verify pass finish, enrich_tags volume (80 of thousands). Another session's library files are left uncommitted. Owner: recreate the daily media scheduled task.
+
+### 2026-11-30 (runner 17, Sonnet) - rebuilds shipped, books expansion started
+- **Shipped (0f54a38):** verify pass finished and pruned (42 more off-topic books); works-cited, Court-cited articles, crosslinks and enrich (100 articles) rebuilt; stamped, fix_text, pushed.
+- **Running:** `books_add.py --limit 4500` (log `data/raw/books_cands/add2.log`, ~1 call/s). When it ends "now N books": the tree has a modified `docs/data/books.js`; then `books_verify.py` (starts a real pass on the new books, worker job 14 will do it), later `--prune`, stamp, fix_text, commit, push. Do not commit books.js before the verify pass or the off-topic share goes up.
+- **Waiting on output that does not exist yet:** repo_urls.jsonl (2.5k of 11k; core_repo_apply dry run: 8 candidates, 0 linked), enrich_tags volume, books_add + verify. Another session's library files are left uncommitted. Owner: recreate the daily media scheduled task.
