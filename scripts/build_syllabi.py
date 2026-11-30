@@ -1,6 +1,7 @@
 """Builds docs/data/syllabi.js from scripts/syllabi.txt: each week's cases matched to the site's cases by name (misses are
 printed and dropped), articles chosen by topic tag and citation count (free copy preferred), videos and Guide links from the Guide
-topics, textbooks looked up in the Books section by title.   python scripts/build_syllabi.py"""
+topics, textbooks looked up in the Books section by title, with
+the chapters recommended for each week (R lines).   python scripts/build_syllabi.py"""
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_crosslinks as bc
@@ -59,6 +60,10 @@ for line in open('scripts/syllabi.txt', encoding='utf-8'):
             if b: bks.append(b)
             else: miss.append('book: ' + t)
         courses.append({'id': p[1], 'title': p[2], 'level': p[3], 'blurb': p[4], 'books': bks, 'weeks': []})
+    elif p[0] == 'R':
+        b = find_book(p[1])
+        if b: courses[-1]['weeks'][-1].setdefault('r', []).append({'b': b, 'ch': p[2]})
+        else: miss.append('reading: ' + p[1])
     elif p[0] == 'W':
         gids = [g for g in p[2].split(',') if g in G]
         cids = []

@@ -4,48 +4,95 @@
 # videos and Guide links come from the Guide topics; textbooks are looked up in the site's Books section by title.
 # COURSE|id|title|level|blurb|books (semicolon separated titles to look up)
 # W|week title|guide ids (comma)|article topic tag(s) (comma)|cases (semicolon)
+# R|textbook title|recommended chapters for the week above (chapter numbers follow recent editions; Federalist by paper number)
 COURSE|conlaw1|Constitutional Law I: Structure and Powers|1L|How the Constitution allocates power: judicial review, Congress, the President, and the states. The standard first-year course.|Constitutional Law: Principles and Policies;Constitutional Law for a Changing America;The Federalist Papers
 W|The Constitution and judicial review|judicial-review,interpretation|court,method|Marbury v. Madison;Martin v. Hunter's Lessee;Cooper v. Aaron;Ex parte McCardle
+R|Constitutional Law: Principles and Policies|Ch. 1, Historical Background; Ch. 2, The Federal Judicial Power: the authority for judicial review
+R|The Federalist Papers|No. 78 (the judiciary and judicial review)
 W|Justiciability: standing and political questions|standing|article3|Lujan v. Defenders of Wildlife;Massachusetts v. Environmental Protection Agency;Baker v. Carr;Nixon v. United States;Raines v. Byrd
+R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: standing and the political question doctrine
 W|Justiciability: ripeness, mootness, advisory opinions|standing|article3|Muskrat v. United States;DeFunis v. Odegaard;Allen v. Wright;Clapper v. Amnesty International USA
+R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: advisory opinions, ripeness and mootness
 W|National power: the Necessary and Proper Clause|federalism,commerce-clause|congress,federalism|McCulloch v. Maryland;Gibbons v. Ogden;United States v. Comstock
+R|Constitutional Law: Principles and Policies|Ch. 3, The Federal Legislative Power: the scope of congressional power and McCulloch v. Maryland
+R|The Federalist Papers|No. 33 and No. 44 (the Necessary and Proper and Supremacy Clauses)
 W|The commerce power from Lochner to the New Deal|commerce-clause|econreg,federalism|Champion v. Ames;Hammer v. Dagenhart;Schechter Poultry Corp. v. United States;NLRB v. Jones & Laughlin Steel Corp.;Wickard v. Filburn
+R|Constitutional Law: Principles and Policies|Ch. 3, The Federal Legislative Power: the commerce power before 1937 and the New Deal turn
+R|The Federalist Papers|No. 42 (commerce among the states)
 W|The modern commerce power|commerce-clause|federalism,congress|Heart of Atlanta Motel, Inc. v. United States;Katzenbach v. McClung;United States v. Lopez;United States v. Morrison;Gonzales v. Raich
+R|Constitutional Law: Principles and Policies|Ch. 3, The Federal Legislative Power: the commerce power since 1937
 W|Taxing, spending, and the limits of national power|commerce-clause,federalism|econreg|South Dakota v. Dole;National Federation of Independent Business v. Sebelius;United States v. Butler
+R|Constitutional Law: Principles and Policies|Ch. 3, The Federal Legislative Power: the taxing and spending powers
+R|The Federalist Papers|No. 30 and No. 41 (taxation and the general welfare)
 W|State sovereignty and the anti-commandeering rule|federalism|federalism|New York v. United States;Printz v. United States;Murphy v. National Collegiate Athletic Assn.;Gregory v. Ashcroft;Garcia v. San Antonio Metropolitan Transit Authority
+R|Constitutional Law: Principles and Policies|Ch. 3, The Federal Legislative Power: the Tenth Amendment as a limit on Congress
+R|The Federalist Papers|No. 45 and No. 46 (the powers of the states)
 W|Dormant commerce clause and preemption|federalism,commerce-clause|federalism|Philadelphia v. New Jersey;South Dakota v. Wayfair, Inc.;Arizona v. United States;Wyeth v. Levine
+R|Constitutional Law: Principles and Policies|Ch. 5, Limits on State Regulatory and Taxing Power: the dormant Commerce Clause and preemption
 W|Separation of powers: the President and lawmaking|separation-of-powers,executive-power|seppowers,executive|Youngstown Sheet & Tube Co. v. Sawyer;INS v. Chadha;Clinton v. City of New York;Medellin v. Texas
+R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: the Youngstown framework, the legislative veto and the line-item veto
+R|The Federalist Papers|No. 47 and No. 51 (the separation of powers)
 W|Executive power: removal, appointment, and accountability|executive-power,administrative-state|executive,admin|Myers v. United States;Humphrey's Executor v. United States;Morrison v. Olson;Seila Law LLC v. Consumer Financial Protection Bureau;Free Enterprise Fund v. Public Company Accounting Oversight Board
+R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: appointment and removal
+R|The Federalist Papers|No. 70 and No. 76 (a single executive; appointments)
 W|War powers and executive privilege|war-powers,executive-power|security,executive|United States v. Nixon;Hamdi v. Rumsfeld;Boumediene v. Bush;Trump v. Hawaii;Zivotofsky v. Kerry
+R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: foreign policy, war powers, executive privilege and immunity
+R|The Federalist Papers|No. 69 and No. 74 (the President as commander in chief)
 W|Delegation and the administrative state|administrative-state,separation-of-powers|admin|J. W. Hampton, Jr., & Co. v. United States;Mistretta v. United States;Whitman v. American Trucking Associations, Inc.;Loper Bright Enterprises v. Raimondo
+R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: the nondelegation doctrine and administrative agencies
 COURSE|conlaw2|Constitutional Law II: Individual Rights|1L/2L|Due process, equal protection, speech and religion: how the Constitution protects individuals against government.|Constitutional Law: Principles and Policies;Constitutional Law for a Changing America
 W|Incorporation and the Fourteenth Amendment|incorporation,due-process|dueprocess,history|Barron v. Baltimore;Slaughter-House Cases;Gitlow v. New York;Duncan v. Louisiana;McDonald v. City of Chicago
+R|Constitutional Law: Principles and Policies|Ch. 6, The Structure of the Constitution's Protection of Civil Rights and Civil Liberties: the application of the Bill of Rights to the states
 W|Economic substantive due process and the Takings Clause|due-process,takings|dueprocess,takings|Lochner v. New York;West Coast Hotel Co. v. Parrish;United States v. Carolene Products Co.;Penn Central Transportation Co. v. New York City;Kelo v. City of New London
+R|Constitutional Law: Principles and Policies|Ch. 8, Economic Liberties: substantive due process and the Takings Clause
 W|Unenumerated rights: privacy, family and sex|due-process|dueprocess|Meyer v. Nebraska;Griswold v. Connecticut;Roe v. Wade;Planned Parenthood of Southeastern Pa. v. Casey;Lawrence v. Texas
+R|Constitutional Law: Principles and Policies|Ch. 10, Fundamental Rights Under Due Process and Equal Protection: privacy, family and reproductive autonomy
 W|Substantive due process after Dobbs|due-process|dueprocess|Washington v. Glucksberg;Obergefell v. Hodges;Dobbs v. Jackson Women's Health Organization;Moore v. East Cleveland
+R|Constitutional Law: Principles and Policies|Ch. 10, Fundamental Rights Under Due Process and Equal Protection: how fundamental rights are identified
 W|Equal protection: tiers of scrutiny and race|equal-protection|equality|Plessy v. Ferguson;Brown v. Board of Education;Korematsu v. United States;Loving v. Virginia;Washington v. Davis
+R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: the levels of scrutiny and race classifications
 W|Affirmative action and race-conscious policy|equal-protection|equality|Regents of the University of California v. Bakke;Grutter v. Bollinger;Parents Involved in Community Schools v. Seattle School Dist. No. 1;Students for Fair Admissions, Inc. v. President and Fellows of Harvard College
+R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: race-conscious remedies and affirmative action
 W|Sex, sexual orientation and other classifications|equal-protection|equality|Craig v. Boren;United States v. Virginia;Romer v. Evans;City of Cleburne v. Cleburne Living Center, Inc.;San Antonio Independent School District v. Rodriguez
+R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: gender, sexual orientation and rational basis review
 W|Free speech: content, viewpoint and the clear-and-present-danger line|free-speech|speech|Schenck v. United States;Brandenburg v. Ohio;Texas v. Johnson;R.A.V. v. City of St. Paul;United States v. Alvarez
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: content-based restrictions and incitement
 W|Free speech: commercial speech, campaign finance and public discourse|free-speech|speech,campaign|Central Hudson Gas & Electric Corp. v. Public Service Commission;Citizens United v. Federal Election Commission;Reed v. Town of Gilbert;Snyder v. Phelps
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: commercial speech and campaign finance
 W|The Establishment Clause|religion|religion|Everson v. Board of Education;Lemon v. Kurtzman;Lee v. Weisman;Kennedy v. Bremerton School District;Carson v. Makin
+R|Constitutional Law: Principles and Policies|Ch. 12, First Amendment: Religion: the Establishment Clause
 W|The Free Exercise Clause|religion|religion|Sherbert v. Verner;Employment Division v. Smith;Burwell v. Hobby Lobby Stores, Inc.;Church of the Lukumi Babalu Aye, Inc. v. City of Hialeah;Fulton v. City of Philadelphia
+R|Constitutional Law: Principles and Policies|Ch. 12, First Amendment: Religion: the Free Exercise Clause
 W|The Second Amendment|second-amendment|guns|District of Columbia v. Heller;McDonald v. City of Chicago;New York State Rifle & Pistol Assn., Inc. v. Bruen;United States v. Rahimi
+R|Constitutional Law: Principles and Policies|Ch. 10, Fundamental Rights Under Due Process and Equal Protection: the right to keep and bear arms
 W|State action and congressional enforcement of rights|equal-protection,federalism|remedies|Shelley v. Kraemer;Civil Rights Cases;City of Boerne v. Flores;Shelby County v. Holder
+R|Constitutional Law: Principles and Policies|Ch. 6, The Structure of the Constitution's Protection of Civil Rights and Civil Liberties: state action; Ch. 3, The Federal Legislative Power: Congress’s power under the Reconstruction Amendments
 COURSE|firstam|The First Amendment|upper|Speech, press, assembly and religion: the doctrine, its history and its theory.|Freedom of Speech;Constitutional Law: Principles and Policies
 W|Foundations: history and theories of free speech|free-speech|speech,history|Schenck v. United States;Abrams v. United States;Whitney v. California;Dennis v. United States
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: free-speech theory and the clear-and-present-danger cases
 W|Incitement, true threats and dangerous speech|free-speech|speech|Brandenburg v. Ohio;Counterman v. Colorado;Virginia v. Black;Watts v. United States
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: incitement and true threats
 W|Content-based and content-neutral regulation|free-speech|speech|Police Department of Chicago v. Mosley;Ward v. Rock Against Racism;Reed v. Town of Gilbert;City of Austin v. Reagan National Advertising of Austin, LLC
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: content-based and content-neutral laws
 W|Unprotected and less-protected speech|free-speech|speech|Chaplinsky v. New Hampshire;Miller v. California;New York v. Ferber;Brown v. Entertainment Merchants Assn.;United States v. Stevens
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: unprotected and less-protected categories of speech
 W|Defamation and the press|free-speech|speech|New York Times Co. v. Sullivan;Gertz v. Robert Welch, Inc.;Hustler Magazine, Inc. v. Falwell;Branzburg v. Hayes
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: defamation and freedom of the press
 W|Public forums, government speech and funding|free-speech|speech|Pleasant Grove City v. Summum;Rust v. Sullivan;Walker v. Texas Division, Sons of Confederate Veterans, Inc.;Lamb's Chapel v. Center Moriches Union Free School Dist.
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: public forums, government speech and funding
 W|Compelled speech and association|free-speech|speech|West Virginia State Board of Education v. Barnette;Wooley v. Maynard;Boy Scouts of America v. Dale;303 Creative LLC v. Elenis;Janus v. American Federation of State, County, and Municipal Employees, Council 31
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: compelled speech and freedom of association
 W|Campaign finance, money and politics|free-speech,voting|campaign|Buckley v. Valeo;McConnell v. Federal Election Commission;Citizens United v. Federal Election Commission;McCutcheon v. Federal Election Commission
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: campaign finance
 W|Speech, technology and the internet|free-speech|tech,speech|Reno v. American Civil Liberties Union;Packingham v. North Carolina;Moody v. NetChoice, LLC;TikTok Inc. v. Garland
+R|Constitutional Law: Principles and Policies|Ch. 11, First Amendment: Freedom of Expression: regulating speech by medium
 W|The Establishment Clause|religion|religion|Everson v. Board of Education;Lemon v. Kurtzman;Town of Greece v. Galloway;American Legion v. American Humanist Assn.
+R|Constitutional Law: Principles and Policies|Ch. 12, First Amendment: Religion: the Establishment Clause
 W|Free exercise and religious accommodation|religion|religion|Wisconsin v. Yoder;Employment Division v. Smith;Hosanna-Tabor Evangelical Lutheran Church and School v. EEOC;Our Lady of Guadalupe School v. Morrissey-Berru
+R|Constitutional Law: Principles and Policies|Ch. 12, First Amendment: Religion: the Free Exercise Clause
 COURSE|crimpro|Criminal Procedure|upper|The constitutional rules for police investigation, trial and punishment: the Fourth, Fifth, Sixth and Eighth Amendments.|Constitutional Law: Principles and Policies
 W|Incorporation and the criminal-procedure revolution|incorporation,trial-rights|crimpro|Mapp v. Ohio;Gideon v. Wainwright;Duncan v. Louisiana
+R|Constitutional Law: Principles and Policies|Ch. 6, The Structure of the Constitution's Protection of Civil Rights and Civil Liberties: the incorporation of the criminal-procedure guarantees
 W|The Fourth Amendment: what is a search?|fourth-amendment|crimpro|Katz v. United States;Kyllo v. United States;United States v. Jones;Carpenter v. United States
 W|Probable cause, warrants and the exclusionary rule|fourth-amendment|crimpro|Illinois v. Gates;Weeks v. United States;United States v. Leon;Utah v. Strieff;Herring v. United States
 W|Warrant exceptions: stops, cars, and special needs|fourth-amendment|crimpro|Terry v. Ohio;Carroll v. United States;Arizona v. Gant;Illinois v. Lidster;Riley v. California
@@ -55,30 +102,48 @@ W|Jury trial, plea bargaining and double jeopardy|trial-rights|crimpro|Apprendi 
 W|Punishment and the Eighth Amendment|punishment|crimpro|Furman v. Georgia;Gregg v. Georgia;Atkins v. Virginia;Roper v. Simmons;Graham v. Florida
 COURSE|fedcourts|Federal Courts|upper|The power and limits of the federal judiciary: Article III, jurisdiction, federalism and remedies.|Constitutional Law: Principles and Policies
 W|Article III and the judicial power|judicial-review,standing|article3,court|Marbury v. Madison;Hayburn's Case;Plaut v. Spendthrift Farm, Inc.;Stern v. Marshall
+R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: the authority for judicial review
 W|Congressional control of jurisdiction|judicial-review|article3|Ex parte McCardle;United States v. Klein;Sheldon v. Sill;Patchak v. Zinke
+R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: congressional control of federal court jurisdiction
 W|Standing and the case-or-controversy requirement|standing|article3|Lujan v. Defenders of Wildlife;Spokeo, Inc. v. Robins;TransUnion LLC v. Ramirez;United States v. Texas
+R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: standing
 W|State sovereign immunity|federalism|federalism,article3|Hans v. Louisiana;Seminole Tribe of Fla. v. Florida;Alden v. Maine;Ex parte Young
+R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: state sovereign immunity
 W|Erie, federal common law and abstention|federalism|federalism|Erie R. Co. v. Tompkins;Younger v. Harris;Railroad Comm'n of Tex. v. Pullman Co.;Burford v. Sun Oil Co.
 W|Section 1983 and official immunity|equal-protection|remedies|Monroe v. Pape;Monell v. New York City Dept. of Social Services;Harlow v. Fitzgerald;Ashcroft v. Iqbal;Bivens v. Six Unknown Fed. Narcotics Agents
 W|Habeas corpus and federal review of state judgments|trial-rights|article3,crimpro|Brown v. Allen;Teague v. Lane;Boumediene v. Bush;Shinn v. Ramirez
 COURSE|eqprot|Equal Protection and Civil Rights|upper|Race, sex and other classifications: the Reconstruction Amendments and the modern law of equality.|Constitutional Law for a Changing America;Constitutional Law: Principles and Policies
 W|The Reconstruction Amendments|equal-protection|equality,history|Dred Scott v. Sandford;Slaughter-House Cases;Strauder v. West Virginia;Yick Wo v. Hopkins
+R|Constitutional Law: Principles and Policies|Ch. 6, The Structure of the Constitution's Protection of Civil Rights and Civil Liberties: the Fourteenth Amendment and the Slaughter-House Cases
 W|Separate but equal and its demise|equal-protection|equality|Plessy v. Ferguson;Sweatt v. Painter;Brown v. Board of Education;Cooper v. Aaron
+R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: race classifications, from Plessy to Brown
 W|Intent, effects and the meaning of discrimination|equal-protection|equality|Washington v. Davis;Village of Arlington Heights v. Metropolitan Housing Development Corp.;McCleskey v. Kemp;Personnel Administrator of Mass. v. Feeney
+R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: proving a discriminatory purpose
 W|Desegregation remedies|equal-protection|equality,remedies|Green v. County School Board of New Kent County;Swann v. Charlotte-Mecklenburg Board of Education;Milliken v. Bradley;Missouri v. Jenkins
+R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: remedies for school segregation
 W|Affirmative action|equal-protection|equality|Regents of the University of California v. Bakke;Adarand Constructors, Inc. v. Pena;Fisher v. University of Texas at Austin;Students for Fair Admissions, Inc. v. President and Fellows of Harvard College
+R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: affirmative action
 W|Sex-based classifications|equal-protection|equality|Reed v. Reed;Frontiero v. Richardson;Craig v. Boren;United States v. Virginia;Nguyen v. INS
+R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: gender classifications
 W|Sexual orientation and marriage|equal-protection,due-process|equality,dueprocess|Bowers v. Hardwick;Romer v. Evans;United States v. Windsor;Obergefell v. Hodges;Bostock v. Clayton County
+R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: sexual orientation; Ch. 10, Fundamental Rights Under Due Process and Equal Protection: the right to marry
 W|Wealth, alienage and fundamental interests|equal-protection|equality|San Antonio Independent School District v. Rodriguez;Plyler v. Doe;Harper v. Virginia Board of Elections;Graham v. Richardson
+R|Constitutional Law: Principles and Policies|Ch. 9, Equal Protection: wealth and alienage; Ch. 10, Fundamental Rights Under Due Process and Equal Protection: fundamental rights under equal protection
 W|Congress, civil rights legislation and enforcement|equal-protection,federalism|remedies|South Carolina v. Katzenbach;City of Boerne v. Flores;Shelby County v. Holder;Nevada Dept. of Human Resources v. Hibbs
+R|Constitutional Law: Principles and Policies|Ch. 3, The Federal Legislative Power: Congress’s power under the Reconstruction Amendments
 COURSE|admin|Administrative Law|upper|Agencies, rulemaking, adjudication and judicial review of administrative action.|Constitutional Law: Principles and Policies
 W|The administrative state and the Constitution|administrative-state,separation-of-powers|admin|Panama Refining Co. v. Ryan;A.L.A. Schechter Poultry Corp. v. United States;Mistretta v. United States;Gundy v. United States
+R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: the nondelegation doctrine and administrative agencies
 W|Appointment, removal and the unitary executive|executive-power|admin,executive|Humphrey's Executor v. United States;Morrison v. Olson;Free Enterprise Fund v. Public Company Accounting Oversight Board;Seila Law LLC v. Consumer Financial Protection Bureau;Collins v. Yellen
+R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: appointment and removal
 W|Rulemaking: notice and comment|administrative-state|admin|Vermont Yankee Nuclear Power Corp. v. Natural Resources Defense Council, Inc.;Motor Vehicle Mfrs. Assn. of United States, Inc. v. State Farm Mut. Automobile Ins. Co.;FCC v. Fox Television Stations, Inc.
 W|Adjudication and due process|administrative-state,due-process|admin,dueprocess|Londoner v. Denver;Bi-Metallic Investment Co. v. State Board of Equalization;Goldberg v. Kelly;Mathews v. Eldridge
+R|Constitutional Law: Principles and Policies|Ch. 7, Procedural Due Process: what process is due
 W|Judicial review of agency interpretations of law|administrative-state|admin|Skidmore v. Swift & Co.;Chevron U.S.A. Inc. v. Natural Resources Defense Council, Inc.;United States v. Mead Corp.;Loper Bright Enterprises v. Raimondo
 W|Major questions and the limits of delegated power|administrative-state|admin|West Virginia v. Environmental Protection Agency;Biden v. Nebraska;Food and Drug Administration v. Brown & Williamson Tobacco Corp.;Utility Air Regulatory Group v. EPA
+R|Constitutional Law: Principles and Policies|Ch. 4, The Federal Executive Power: the nondelegation doctrine
 W|Reviewability, standing and the APA|administrative-state,standing|admin,article3|Abbott Laboratories v. Gardner;Citizens to Preserve Overton Park, Inc. v. Volpe;Heckler v. Chaney;Department of Commerce v. New York
+R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: standing
 COURSE|election|Election Law|upper|Voting rights, redistricting, campaign finance and the machinery of democracy.|Constitutional Law for a Changing America
 W|The right to vote and its limits|voting|voting|Harper v. Virginia Board of Elections;Crawford v. Marion County Election Board;Richardson v. Ramirez;Brnovich v. Democratic National Committee
 W|One person, one vote|voting|districting|Baker v. Carr;Reynolds v. Sims;Wesberry v. Sanders;Evenwel v. Abbott
@@ -97,8 +162,12 @@ W|Emergency powers and security|war-powers|comparative,security|Korematsu v. Uni
 COURSE|history|American Constitutional History|upper|From the framing to the present: ideas, conflicts and decisions that shaped the Constitution.|A Brilliant Solution;The Federalist Papers;Constitutional Law for a Changing America
 W|The Constitution before the Constitution: colonial and revolutionary ideas|interpretation|history|Chisholm v. Georgia
 W|The Philadelphia Convention and ratification|judicial-review,federalism|history|Marbury v. Madison
+R|A Brilliant Solution|The whole book: a short narrative history of the Convention
+R|The Federalist Papers|No. 1, No. 10, No. 39 and No. 51
 W|The early republic and the Marshall Court|judicial-review,federalism|history,court|Marbury v. Madison;McCulloch v. Maryland;Gibbons v. Ogden;Fletcher v. Peck;Dartmouth College v. Woodward
+R|The Federalist Papers|No. 78 (the judiciary)
 W|Slavery, federalism and the road to war|equal-protection,federalism|history|Dred Scott v. Sandford;Prigg v. Pennsylvania;Ableman v. Booth
+R|The Federalist Papers|No. 54 (the three-fifths clause)
 W|The Civil War amendments and Reconstruction|equal-protection,incorporation|history,equality|Slaughter-House Cases;Strauder v. West Virginia;Civil Rights Cases;Plessy v. Ferguson
 W|The Lochner era and the New Deal crisis|due-process,commerce-clause|history,econreg|Lochner v. New York;Schechter Poultry Corp. v. United States;West Coast Hotel Co. v. Parrish;Wickard v. Filburn
 W|The Warren Court and the rights revolution|equal-protection,incorporation|history,court|Brown v. Board of Education;Mapp v. Ohio;Gideon v. Wainwright;Miranda v. Arizona;Reynolds v. Sims
