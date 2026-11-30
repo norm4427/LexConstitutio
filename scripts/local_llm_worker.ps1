@@ -33,3 +33,5 @@ New-Item -ItemType Directory -Force "$repo\data\raw\core" | Out-Null
 foreach ($i in 0..3) { Start-Job2 "core_harvest\.py 100000 $i 4" "scripts/core_harvest.py 100000 $i 4" "data/raw/core/harvest$i.log" }
 # 6. Caselaw Access Project opinion texts (U.S. Reports 150-572, S. Ct. 134-140) for the case citations pipeline
 Start-Job2 'cap_text_fetch\.py' 'scripts/cap_text_fetch.py' 'data/raw/cap/text_fetch.log'
+# 7. Case citations: opinion PDFs for cases CAP does not cover (needs case_cites.py cap to have run first)
+Start-Job2 'case_cites\.py pdf' 'scripts/case_cites.py pdf' 'data/raw/casecites/pdf.log'
