@@ -2,7 +2,7 @@
    replacing it (navigation never does: the header, breadcrumbs, tab rows and the reader's toolbars behave as usual;
    right-click a header link and choose "Open side by side" to open a section beside the page on purpose):
    Originalist's Corner and library links from any other section, and justices, law review articles and other cases from
-   a case page, and the readings of a syllabus week. Each side holds tabs, like a browser: links opened while side by side become tabs on the other side; tabs
+   a case page, and the readings of a course-outline week. Each side holds tabs, like a browser: links opened while side by side become tabs on the other side; tabs
    can be dragged between the sides or reordered, and closed; either side can be closed (when one page is left, the
    ordinary single page comes back). Ctrl/Cmd/Shift-click and middle-click keep their usual browser behaviour, and narrow
    screens (under 900px) don't split.
@@ -24,7 +24,7 @@
     const f = routeOf('#' + from).split('?')[0].split('/'), t = routeOf('#' + to).split('?')[0].split('/');
     const fs = f[0] || '', ts = t[0] || '';
     if ((ts === 'corner' || ts === 'library') && fs !== 'corner' && fs !== 'library') return true;
-    // a syllabus week's readings (cases, articles, authors, Guide topics, doctrine, books) open beside the week
+    // a course-outline week's readings (cases, articles, authors, Guide topics, doctrine, books) open beside the week
     if (fs === 'syllabi' && /^(case|article|author|guide|doctrine|book|justice)$/.test(ts)) return true;
     if (fs === 'case' && (ts === 'justice' || ts === 'article' || (ts === 'case' && t.slice(1).join('/') !== f.slice(1).join('/')))) return true;
     return false;

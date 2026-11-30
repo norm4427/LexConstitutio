@@ -302,7 +302,7 @@
           <a class="feature" href="#/corner"><span class="f-icon">❦</span><b>Originalist's Corner</b><span>What the founding generation said about each part of the Constitution: Blackstone, the Convention, <i>The Federalist</i> and the Anti-Federalists, the first Congresses and the early commentators, side by side.</span><em>Read the sources →</em></a>
           <a class="feature" href="#/library"><span class="f-icon">❧</span><b>Library</b><span>${stat('libraryWorks', 29)} full texts to read, highlight and annotate: founding-era treatises and pamphlets, later historical documents, the <i>Constitution Annotated</i> and ${fmt(stat('crsSidebars', 1400))} CRS Legal Sidebars.</span><em>Open the library →</em></a>
           <a class="feature" href="#/books"><span class="f-icon">❐</span><b>Books</b><span>${stat('books', 290)} books on constitutional law, history and the Court, ${stat('essentialBooks', 73)} of them marked essential, with law review book reviews.</span><em>Browse books →</em></a>
-          <a class="feature" href="#/learn"><span class="f-icon">✎</span><b>Learning</b><span>Mock law school syllabi taught week by week, flashcards on ${fmt(stat('flashcards', 1700))} cases and terms with spaced review, quizzes on every guide topic, and games.</span><em>Start studying →</em></a>
+          <a class="feature" href="#/learn"><span class="f-icon">✎</span><b>Learning</b><span>Law school course outlines taught week by week, flashcards on ${fmt(stat('flashcards', 1700))} cases and terms with spaced review, quizzes on every guide topic, and games.</span><em>Start studying →</em></a>
           <a class="feature" href="#/impact"><span class="f-icon">↗</span><b>Most influential articles</b><span>The most-cited constitutional scholarship, by topic, decade and journal.</span><em>See rankings →</em></a>
           <a class="feature" href="#/search"><span class="f-icon">⌕</span><b>Articles</b><span>${fmt(articles.length)} articles from ${journals.length} law reviews, tagged by topic and constitutional clause, with citation counts.</span><em>Search the index →</em></a>
         </div>
@@ -1967,7 +1967,7 @@
     'war-powers': '<path d="M5 21V3.5"/><path d="M5 4.5c4.5-2 7.5 2.5 14 0v8.5c-6.5 2.5-9.5-2-14 0"/><path d="M8.5 7.5l.5 1 1 .2-.75.7.2 1.1-.95-.5-.95.5.2-1.1-.75-.7 1-.2z"/>',
   };
   const guideIcon = id => `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${GUIDE_ICONS[id] || '<circle cx="12" cy="12" r="8"/>'}</svg></span>`;
-  /* ------------------------------------------------------------ Learning (#/learn): a landing page for the Guide, the syllabi and the flashcards */
+  /* ------------------------------------------------------------ Learning (#/learn): a landing page for the Guide, the course outlines and the flashcards */
   const SYL_DONE = 'cl-syl-done', SYL_LAST = 'cl-syl-last';
   const lsJson = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   // generated covers in the style of the video thumbnails: a dark field, an icon, the title, and a hue of its own
@@ -1993,7 +1993,7 @@
   function courseCover(c, big) {
     const L = COURSE_LOOK[c.id] || ['judicial-review', '194 86 47', '64 92 140'];
     const [main, rest] = c.title.split(/:\s*/);
-    return coverArt({ icon: L[0], a: L[1], b: L[2], kicker: 'Syllabus', title: main, sub: rest || `${levelName(c.level)} · ${c.weeks.length} weeks`, big });
+    return coverArt({ icon: L[0], a: L[1], b: L[2], kicker: 'Course outline', title: main, sub: rest || `${levelName(c.level)} · ${c.weeks.length} weeks`, big });
   }
   function viewLearn() {
     withData([['syllabi', 'SYLLABI']], Y => {
@@ -2009,7 +2009,7 @@
       <section class="learn-opts">
         ${opt('#/guide', coverArt({ icon: 'judicial-review', a: '194 86 47', b: '64 92 140', kicker: 'Guide', title: "The beginner's guide", sub: 'Topics and advanced doctrine' }), 'Guide',
           `${stat('guideTopics', 20)} core topics in plain English, each with explainer videos, landmark cases and readings, then ${stat('doctrineSections', 50)} sections of advanced doctrine.`, 'Read at your own pace', 'Open the Guide')}
-        ${opt('#/syllabi', coverArt({ icon: 'syllabi', a: '46 150 125', b: '120 70 150', kicker: 'Syllabi', title: 'Law school courses', sub: `${Y.courses.length} courses · ${weeks} weeks` }), 'Syllabi',
+        ${opt('#/syllabi', coverArt({ icon: 'syllabi', a: '46 150 125', b: '120 70 150', kicker: 'Course outlines', title: 'Law school courses', sub: `${Y.courses.length} courses · ${weeks} weeks` }), 'Course outlines',
           `${Y.courses.length} mock courses laid out week by week: the cases, articles, videos, Guide topics and textbook chapters for each week.`, 'One week at a time', 'Browse courses')}
         ${opt('#/quiz', coverArt({ icon: 'cards', a: '222 158 52', b: '150 60 60', kicker: 'Flashcards', title: 'Flashcards and games', sub: 'Spaced repetition' }), 'Flashcards',
           `Cards on ${fmt(stat('flashcards', 1700))} cases and terms that come back just before you would forget them, with games, decks and settings, and your stats.`, 'Study daily', 'Start studying')}
@@ -2017,11 +2017,11 @@
     });
   }
   function learnTabs(active) {
-    return `<nav class="subtabs" aria-label="Learning">${[['guide', '#/guide', 'Guide'], ['syllabi', '#/syllabi', 'Syllabi'], ['flashcards', '#/quiz', 'Flashcards']]
+    return `<nav class="subtabs" aria-label="Learning">${[['guide', '#/guide', 'Guide'], ['syllabi', '#/syllabi', 'Course outlines'], ['flashcards', '#/quiz', 'Flashcards']]
       .map(([k, h, t]) => `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   }
 
-  /* ------------------------------------------------------------ Mock syllabi (Learning > Syllabi): a course's weeks, one week at a time */
+  /* ------------------------------------------------------------ Course outlines (Learning > Course outlines; route #/syllabi): a course's weeks, one week at a time */
   function viewSyllabi(cid, wk) {
     withData([['syllabi', 'SYLLABI'], ['scotus', 'SCOTUS'], ['guide', 'GUIDE'], ['books', 'BOOKS']], (Y, S, G, B) => {
       if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
@@ -2031,8 +2031,8 @@
       const prog = c => { const d = (done[c.id] || []).length; return d ? `<span class="syl-prog" role="img" aria-label="${d} of ${c.weeks.length} weeks done" title="${d} of ${c.weeks.length} weeks done"><i style="width:${Math.round(100 * d / c.weeks.length)}%"></i></span>` : ''; };
       const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
       if (!course) {
-        app.innerHTML = `<div class="fade-in">${top}<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Syllabi</span></div>
-          <h1>Syllabi</h1><p>Law school courses laid out week by week, the way casebook courses are taught. Each week pairs a theme with the Supreme Court cases to read, law review articles from the index, explainer videos, the matching Guide topics and textbook chapters. The sequences are modelled on published syllabi from several U.S. law schools; the readings are chosen from this site's own collection.</p></div>
+        app.innerHTML = `<div class="fade-in">${top}<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Course outlines</span></div>
+          <h1>Course outlines</h1><p>Law school courses laid out week by week, the way casebook courses are taught. Each week pairs a theme with the Supreme Court cases to read, law review articles from the index, explainer videos, the matching Guide topics and textbook chapters. The sequences are modelled on published syllabi from several U.S. law schools; the readings are chosen from this site's own collection.</p></div>
           <section class="section syl-list"><div class="syl-grid">${Y.courses.map(c => `<a class="syl-card" href="#/syllabi/${esc(c.id)}">${courseCover(c)}<span class="syl-card-body"><b>${esc(c.title)}</b><span class="syl-blurb">${esc(c.blurb)}</span><span class="syl-meta">${c.weeks.length} weeks · ${esc(levelName(c.level))}${prog(c)}</span></span></a>`).join('')}</div></section></div>`;
         return;
       }
@@ -2045,7 +2045,7 @@
         <a href="#/syllabi/${id}" class="syl-ov${n === 0 ? ' on' : ''}"${n === 0 ? ' aria-current="page"' : ''}><span class="syl-wn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="syl-wt">Course overview</span></a>
         <span class="syl-nav-h">Weeks</span>
         <ol>${course.weeks.map((w, i) => `<li><a href="#/syllabi/${id}/${i + 1}" class="${n === i + 1 ? 'on' : ''}${dn.has(i + 1) ? ' done' : ''}"${n === i + 1 ? ' aria-current="page"' : ''} title="Week ${i + 1}: ${esc(w.t)}"><span class="syl-wn">${dn.has(i + 1) ? '✓' : i + 1}</span><span class="syl-wt">${esc(w.t)}</span></a></li>`).join('')}</ol></nav>`;
-      const crumbs = `<div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><a href="#/syllabi">Syllabi</a>${n ? `<span>/</span><a href="#/syllabi/${id}">${esc(short)}</a>` : ''}</div>`;
+      const crumbs = `<div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><a href="#/syllabi">Course outlines</a>${n ? `<span>/</span><a href="#/syllabi/${id}">${esc(short)}</a>` : ''}</div>`;
       let main;
       if (!n) {
         const bks = course.books.map(b => B.books.find(x => x.id === b)).filter(Boolean);
@@ -2055,7 +2055,7 @@
           <span class="eyebrow">${esc(levelName(course.level))} · ${N} weeks</span><h1 class="syl-h1">${esc(course.title)}</h1><p class="syl-lede">${esc(course.blurb)}</p>
           <div class="syl-cta"><a class="btn btn-primary" href="#/syllabi/${id}/${next || 1}">${!dn.size ? 'Start week 1' : next ? `Continue with week ${next}` : 'Review from week 1'} <span aria-hidden="true">→</span></a>${dn.size ? `<span class="syl-cta-p">${dn.size} of ${N} weeks done</span>` : ''}</div>
           <div class="syl-stats"><div><b>${tot('c')}</b><span>cases</span></div><div><b>${tot('a')}</b><span>articles</span></div><div><b>${tot('v')}</b><span>videos</span></div>${bks.length ? `<div><b>${bks.length}</b><span>textbook${bks.length === 1 ? '' : 's'}</span></div>` : ''}</div>
-          <section class="syl-sec"><h2>Syllabus</h2><ol class="syl-weeks">${course.weeks.map((w, i) => `<li><a href="#/syllabi/${id}/${i + 1}"><span class="syl-wk">Week ${i + 1}</span><b>${esc(w.t)}</b><span class="syl-cnt">${cnt(w)}</span>${dn.has(i + 1) ? '<span class="syl-chk">✓ Done</span>' : ''}</a></li>`).join('')}</ol></section>
+          <section class="syl-sec"><h2>Course outline</h2><ol class="syl-weeks">${course.weeks.map((w, i) => `<li><a href="#/syllabi/${id}/${i + 1}"><span class="syl-wk">Week ${i + 1}</span><b>${esc(w.t)}</b><span class="syl-cnt">${cnt(w)}</span>${dn.has(i + 1) ? '<span class="syl-chk">✓ Done</span>' : ''}</a></li>`).join('')}</ol></section>
           ${bks.length ? `<section class="syl-sec"><h2>Textbooks</h2><p class="syl-note">Each week names the chapters to read in ${bks.length === 1 ? 'this book' : 'these books'}.</p><div class="syl-books">${bks.map(b => `<a class="syl-book" href="#/book/${esc(b.id)}">${bookCover(b, 'sm')}<span><b>${esc(b.title)}</b><span>${esc(b.authors.join(', '))}</span></span></a>`).join('')}</div></section>` : ''}
           <p class="attrib">Week sequences are modelled on published law school syllabi; the case, article and video selections are drawn from this site's collection by topic and are suggestions, not any school's actual assignments. Chapter numbers follow recent editions of each textbook.</p>`;
       } else {
@@ -3443,7 +3443,7 @@
   const deckIconHtml = id => id === 'all' ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M7 3h13v15"/></svg></span>`
     : id === 'basics' ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>`
     : /^ot-/.test(id) ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>` : guideIcon(id);
-  // the Guide and Syllabi pass their own key; every Flashcards view (study, games, decks, stats) sits under Flashcards
+  // the Guide and Course outlines pass their own key; every Flashcards view (study, games, decks, stats) sits under Flashcards
   function quizTabs(active) { return learnTabs(active === 'guide' || active === 'syllabi' ? active : 'flashcards'); }
   function fcTabs(active) {
     return `<nav class="fc-tabs" aria-label="Flashcards">${[['study', '#/quiz', 'Study'], ['games', '#/quiz/games', 'Games'], ['decks', '#/quiz/decks', 'Decks &amp; settings'], ['stats', '#/quiz/stats', 'Stats']]
