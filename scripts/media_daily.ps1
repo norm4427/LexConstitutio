@@ -1,0 +1,34 @@
+# Daily media update, run unattended (no Claude session waits on it): YouTube, Guardian and NYT reads, rebuild,
+# stamp, fix_text, then commit only the media files and push. Started each morning by the "daily media searches" task.
+#   powershell -ExecutionPolicy Bypass -File scripts/media_daily.ps1
+# Log: data/raw/media/daily.log. NYT paces at ~13 s a request, so a full run can take over an hour.
+# The APIs' daily quotas are shared: nothing else should run media_fetch.py the same day.
+$ErrorActionPreference = 'Continue'
+$repo = Split-Path $PSScriptRoot -Parent
+Set-Location $repo
+$env:PYTHONIOENCODING = 'utf-8'
+$env:PATH = "$env:LOCALAPPDATA\Programs\Python\Python312;$env:PATH"
+$log = Join-Path $repo 'data\raw\media\daily.log'
+New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
+function Log($m) { Add-Content $log ("{0:yyyy-MM-dd HH:mm} {1}" -f (Get-Date), $m) -Encoding utf8 }
+
+Log 'start'
+foreach ($step in 'search', 'guardian', 'nyt') {
+  $out = python -u scripts/media_fetch.py $step 2>&1 | Out-String
+  Add-Content $log $out -Encoding utf8
+  Log "media_fetch $step done"
+}
+python -u scripts/build_media.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
+& 'C:\Program Files\Git\bin\sh.exe' scripts/stamp.sh 2>&1 | Out-String | Add-Content $log -Encoding utf8
+python scripts/fix_text.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
+
+$paths = @('docs/data/media-index.js', 'docs/data/media', 'docs/index.html')
+git add -- $paths 2>&1 | Out-Null
+git diff --cached --quiet -- $paths
+if ($LASTEXITCODE -ne 0) {
+  git commit -q -m "Media: daily reads ($(Get-Date -Format yyyy-MM-dd))" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" -- $paths 2>&1 | Out-String | Add-Content $log -Encoding utf8
+  git pull -q --rebase --autostash 2>&1 | Out-String | Add-Content $log -Encoding utf8
+  git push -q 2>&1 | Out-String | Add-Content $log -Encoding utf8
+  Log ('pushed ' + (git log --oneline -1))
+} else { Log 'no media changes' }
+Log 'end'
