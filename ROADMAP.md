@@ -134,3 +134,9 @@ later phases proceed.
 ## Progress log
 
 (Each run appends: date, phase, what was finished, what is left, anything the owner must do.)
+
+### 2026-11-30 (runner 1, Sonnet) — phases 1, 2 done; phase 3 in progress
+- **Phase 1:** `scripts/core_harvest.py` runs as 4 background shards (worker job 5; data in `data/raw/core/meta*.jsonl`, texts in `data/raw/core/txt/`). It searches CORE by title, accepts a hit only on title ratio >= 0.93 and year +-1; about 25 requests/min, expected ~12 h for all ~25k articles. Guide/doctrine audio: all 72 sections already have mp3+json (nothing to generate). Media: ran `media_fetch.py search/guardian/nyt` once (build_media.py not yet rerun). **Owner:** the daily media scheduled task is missing and I could not recreate it (creating a scheduled task needs your approval in the app). Please recreate "Lex Constitutio: daily media searches" (8 AM daily; steps in HANDOFF.md).
+- **Phase 2:** article pages have Summary / Citations tabs (PDF links stay above); Guide moved into Learning (top-level link removed, "Guide" is the first Learning sub-tab, crumbs updated). `ft` data rebuilt from 10.3k full texts. NYU L. Rev. vols 71-92 years fixed (274 articles).
+- **Phase 3 so far:** case pages have a Citations tab (precedents, articles cited by the Court, cited in law reviews). `case_cites.py` (all law review cites in CAP opinion texts: 10.5k found; `pdf` mode reads PDFs of the uncovered cases, worker job 7) and `case_cites_resolve.py` (Crossref/OpenAlex resolution of unindexed cites, worker job 8; only ~15% resolve, rest need the local model to parse author/title from the citation text). CourtListener daily job added (worker job 9).
+- **Left in phase 3:** run `build_media.py` + stamp; build `Court-cited articles` additions to articles.js (resolved + parsed unresolved), find free copies; rebuild crosslinks after PDF cites. Phases 4-8 not started.
