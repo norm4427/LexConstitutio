@@ -45,3 +45,5 @@ Start-Job2 'case_cites_parse\.py' 'scripts/case_cites_parse.py' 'data/raw/caseci
 Start-Job2 'books_harvest\.py' 'scripts/books_harvest.py' 'data/raw/books_cands/harvest.log'
 # 12. Local model sorts the book candidates into the Books sections (phase 6)
 Start-Job2 'books_classify\.py' 'scripts/books_classify.py' 'data/raw/books_cands/classify.log'
+# 13. Citation extraction from CORE texts (polls for new texts)
+Start-Job2 'core_cites\.py' 'scripts/core_cites.py --loop' 'data/raw/core/cites.log'

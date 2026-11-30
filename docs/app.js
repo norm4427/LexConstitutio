@@ -574,7 +574,9 @@
       app.querySelectorAll('.art-tabs [data-tab]').forEach(x => x.classList.toggle('on', x === b));
       app.querySelectorAll('.article .tab-pane').forEach(x => { x.hidden = x.dataset.pane !== b.dataset.tab; });
     }));
+    const tok = routeToken;
     Promise.all([articleMentions(a), articleWorksCited(a)]).then(() => {
+      if (tok !== routeToken) return;
       const e1 = document.getElementById('art-mentions'), e2 = document.getElementById('art-ftcites'), em = document.getElementById('cit-empty');
       if (em && e1 && e2 && e1.hidden && e2.hidden) em.hidden = false;
     });
@@ -1974,7 +1976,7 @@
       if (!course) {
         app.innerHTML = `<div class="fade-in">${head}<div class="prose" style="max-width:1100px;margin:0 auto;padding:24px"><span class="eyebrow">Learning</span><h1>Mock syllabi</h1>
           <p class="lede">Law school courses laid out week by week, the way casebook courses are taught. Each week pairs a theme with the Supreme Court cases to read, law review articles from the index, explainer videos and the matching Guide topics. The sequences are modelled on published syllabi from several U.S. law schools; the readings are chosen from this site's own collection.</p>
-          <div class="guide-grid">${Y.courses.map(c => `<a class="guide-card" href="#/syllabi/${c.id}"><b>${esc(c.title)}</b><span>${esc(c.blurb)}</span><em>${c.weeks.length} weeks · ${esc(c.level)}</em></a>`).join('')}</div></div></div>`;
+          <div class="guide-grid">${Y.courses.map(c => `<a class="guide-card" href="#/syllabi/${esc(c.id)}"><b>${esc(c.title)}</b><span>${esc(c.blurb)}</span><em>${c.weeks.length} weeks · ${esc(c.level)}</em></a>`).join('')}</div></div></div>`;
         return;
       }
       const week = (w, i) => `<section class="syl-week" id="week-${i + 1}"><h2><span class="syl-n">Week ${i + 1}</span> ${esc(w.t)}</h2>
@@ -1988,9 +1990,9 @@
         <h1>${esc(course.title)}</h1><p class="lede">${esc(course.blurb)}</p>
         ${course.weeks.map(week).join('')}
         <p class="attrib">Week sequences are modelled on published law school syllabi; the case, article and video selections are drawn from this site's collection by topic and are suggestions, not any school's actual assignments.</p>
-      </div><aside><div class="panel"><h4>Weeks</h4><ul class="mini-list toc">${course.weeks.map((w, i) => `<li><a class="t" href="#/syllabi/${course.id}" data-wk="${i + 1}">${i + 1}. ${esc(w.t)}</a></li>`).join('')}</ul></div>
+      </div><aside><div class="panel"><h4>Weeks</h4><ul class="mini-list toc">${course.weeks.map((w, i) => `<li><a class="t" href="#/syllabi/${esc(course.id)}" data-wk="${i + 1}">${i + 1}. ${esc(w.t)}</a></li>`).join('')}</ul></div>
         ${bks.length ? `<div class="panel"><h4>Textbooks (mix and match)</h4><p class="muted-line" style="font-size:12.5px">Read the chapter on each week's topic in whichever book you use.</p><ul class="mini-list">${bks.map(b => `<li><a class="t" href="#/book/${esc(b.id)}">${esc(b.title)}</a><div class="m">${esc(b.authors.join(', '))} · ${b.year}</div></li>`).join('')}</ul></div>` : ''}
-        <div class="panel"><h4>Other courses</h4><ul class="mini-list">${Y.courses.filter(c => c.id !== course.id).map(c => `<li><a class="t" href="#/syllabi/${c.id}">${esc(c.title)}</a></li>`).join('')}</ul></div></aside></div></div>`;
+        <div class="panel"><h4>Other courses</h4><ul class="mini-list">${Y.courses.filter(c => c.id !== course.id).map(c => `<li><a class="t" href="#/syllabi/${esc(c.id)}">${esc(c.title)}</a></li>`).join('')}</ul></div></aside></div></div>`;
       app.querySelectorAll('[data-wk]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('week-' + a.dataset.wk)?.scrollIntoView({ behavior: 'smooth' }); }));
     });
   }
