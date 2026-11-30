@@ -169,7 +169,7 @@ P|book:antifederalist-letters:Federal Farmer, Letter XV||The Federal Farmer on t
 P|fed:83||Hamilton on the jury in civil cases.
 W|Punishment and the Eighth Amendment|punishment|crimpro|Furman v. Georgia;Gregg v. Georgia;Atkins v. Virginia;Roper v. Simmons;Graham v. Florida
 P|doc:engbill@excessive bail ought not|English Bill of Rights (1689)|The source of the Eighth Amendment's text.
-P|book:charters-liberty:The Massachusetts Body of Liberties@inhumane||Massachusetts in 1641: no "inhumane barbarous or cruel" bodily punishments.
+P|book:charters-liberty:The Massachusetts Body of Liberties@For bodilie punishments||Massachusetts in 1641: no "inhumane barbarous or cruel" bodily punishments.
 COURSE|fedcourts|Federal Courts|upper|The power and limits of the federal judiciary: Article III, jurisdiction, federalism and remedies.|Constitutional Law: Principles and Policies
 W|Article III and the judicial power|judicial-review,standing|article3,court|Marbury v. Madison;Hayburn's Case;Plaut v. Spendthrift Farm, Inc.;Stern v. Marshall
 R|Constitutional Law: Principles and Policies|Ch. 2, The Federal Judicial Power: the authority for judicial review

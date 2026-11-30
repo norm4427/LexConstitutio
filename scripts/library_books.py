@@ -38,7 +38,6 @@ WIKISOURCE = [
     ('thoughts-government', 'Thoughts on Government', 'John Adams', '1776', 'Thoughts on Government', ''),
     ('summary-view', 'A Summary View of the Rights of British America', 'Thomas Jefferson', '1774',
      'A Summary View of the Rights of British America', ''),
-    ('mill-liberty', 'On Liberty', 'John Stuart Mill', '1859', 'On Liberty', ''),
     ('farrand-3', 'The Records of the Federal Convention of 1787, Volume III: Letters, Recollections and Documents',
      'Max Farrand (ed.)', '1787–1837 (pub. 1911)', 'The Records of the Federal Convention of 1787/Volume 3', ''),
 ]
@@ -263,7 +262,7 @@ COLLECTIONS = [
         ('Georgia Constitution (1777)', 'html', 'https://avalon.law.yale.edu/18th_century/ga02.asp', None),
         ('Vermont Constitution (1777)', 'html', 'https://avalon.law.yale.edu/18th_century/vt01.asp', None),
         ('South Carolina Constitution (1778)', 'html', 'https://avalon.law.yale.edu/18th_century/sc02.asp', None),
-        ('Massachusetts Constitution (1780)', 'ws', 'Constitution of the Commonwealth of Massachusetts (1780)', None),
+        ('Massachusetts Constitution (1780)', 'ws', 'Constitution of the Commonwealth of Massachusetts (1780)', {'start': r'^Preamble\.$', 'fix': [('proprotection', 'protection')]}),
     ]),
     ('convention-plans', 'Plans for the Federal Convention, 1786–1787', 'The Annapolis commissioners, the Confederation Congress, Randolph, Pinckney, Paterson and Hamilton', '1786–1787', '', [
         ('Report of the Annapolis Convention (1786)', 'html', 'https://avalon.law.yale.edu/18th_century/annapoli.asp', None),
@@ -313,7 +312,7 @@ COLLECTIONS = [
         ('The Judiciary Act of 1789', 'ws', 'United States Statutes at Large/Volume 1/1st Congress/1st Session/Chapter 20', None),
         ("Hamilton's Opinion on the Constitutionality of a National Bank (1791)", 'html', 'https://avalon.law.yale.edu/18th_century/bank-ah.asp', None),
         ("Jefferson's Opinion on the Constitutionality of a National Bank (1791)", 'html', 'https://avalon.law.yale.edu/18th_century/bank-tj.asp', None),
-        ("Hamilton's Report on Manufactures (1791)", 'ws', 'Report on Manufactures', None),
+        ("Hamilton's Report on Manufactures (1791)", 'ws', 'Report on Manufactures', {'start': r'^The Secretary of the Treasury'}),
         ("Hayburn's Case (1792)", 'ws', "Hayburn's Case", None),
         ("Washington's Proclamation of Neutrality (1793)", 'html', 'https://avalon.law.yale.edu/18th_century/neutra93.asp', None),
         ('The Alien Enemies Act (1798)', 'html', 'https://avalon.law.yale.edu/18th_century/alien.asp', None),
@@ -339,11 +338,18 @@ COLLECTIONS = [
         ('The House of Commons', 'ws', 'The English Constitution (Bagehot, 1894)/The House of Commons', None),
         ('On Changes of Ministry', 'ws', 'The English Constitution (Bagehot, 1894)/On Changes of Ministry', None),
         ('Its Supposed Checks and Balances', 'ws', 'The English Constitution (Bagehot, 1894)/Its Supposed Checks and Balances', None),
-        ('Its History, and the Effects of that History: Conclusion', 'ws', 'The English Constitution (Bagehot, 1894)/Its History', None),
+        ('Its History, and the Effects of that History: Conclusion', 'ws', 'The English Constitution (Bagehot, 1894)/Its History', {'end': r'^THE END'}),
+    ]),
+    ('mill-liberty', 'On Liberty', 'John Stuart Mill', '1859', '', [
+        ('Chapter 1: Introductory', 'ws', 'On Liberty/Chapter 1', None),
+        ('Chapter 2: Of the Liberty of Thought and Discussion', 'ws', 'On Liberty/Chapter 2', None),
+        ('Chapter 3: Of Individuality, as One of the Elements of Well-Being', 'ws', 'On Liberty/Chapter 3', None),
+        ('Chapter 4: Of the Limits to the Authority of Society over the Individual', 'ws', 'On Liberty/Chapter 4', None),
+        ('Chapter 5: Applications', 'ws', 'On Liberty/Chapter 5', {'end': r'^THE END'}),
     ]),
     ('religious-liberty', 'Religious Liberty: Writings of Locke, Madison and Washington', 'John Locke, James Madison, George Washington', '1689–1790', '', [
         ('Locke, A Letter Concerning Toleration (1689)', 'ws', 'A Letter Concerning Toleration', None),
-        ('Madison, Memorial and Remonstrance against Religious Assessments (1785)', 'ws', 'A Memorial and Remonstrance, on the Religious Rights of Man', None),
+        ('Madison, Memorial and Remonstrance against Religious Assessments (1785)', 'ws', 'A Memorial and Remonstrance, on the Religious Rights of Man', {'start': r'^We,? the subscribers'}),
         ('Washington, Letter to the Hebrew Congregation at Newport (1790)', 'ws', 'Letter to Touro Synagogue', None),
     ]),
     ('slavery-reconstruction', 'Slavery, Secession and Reconstruction: Documents, 1837–1875', 'Calhoun, Lincoln, Taney, Congress, the Confederacy and others', '1837–1875', '', [
@@ -356,7 +362,7 @@ COLLECTIONS = [
         ('Frederick Douglass, The Constitution of the United States: Is It Pro-Slavery or Anti-Slavery? (Glasgow, 1860)', 'ws', 'The American Constitution and the Slave', None),
         ('Constitution of the Confederate States (1861)', 'html', 'https://avalon.law.yale.edu/19th_century/csa_csa.asp', None),
         ('Ex parte Merryman (Taney, C.J., in chambers, 1861)', 'ws', 'Ex parte Merryman', None),
-        ('The Civil Rights Act of 1866, with President Johnson’s Veto Message (abridged)', 'ws', 'Civil Rights Act of 1866', None),
+        ('The Civil Rights Act of 1866', 'ws', 'Civil Rights Act of 1866', {'end': r'^(?:Presidential Veto|10 Presidential Veto)'}),
         ('Susan B. Anthony, Is It a Crime for a Citizen of the United States to Vote? (1873, excerpt)', 'ws', "On Women's Rights to Vote", None),
     ]),
 ]
@@ -1082,10 +1088,16 @@ def tidy_blocks(b):
             continue
         if t.startswith('[Quoted from'):
             k = 'p'
+        t = re.sub(r'\[\?\]\(\d+\)|\[\d{1,2}\]', '', t)      # note markers whose notes are gone
+        t = re.sub(r'^[†‡]\s*', '', t).strip()
+        if not t or re.fullmatch(r'(?:Before:|Between:|\s)+', t):
+            continue
         if k == 'h' and out and out[-1][0] == 'h' and len(t) <= 15 and not re.search(r'\d', t + out[-1][1]) and len(out[-1][1].split()[-1]) <= 15 and len(out[-1][1]) <= 60:
             out[-1] = ['h', out[-1][1] + ' ' + t]
             continue
         out.append([k, t])
+    while out and out[-1][0] == 'h':      # headings left with nothing under them
+        out.pop()
     return out
 
 
@@ -1112,6 +1124,12 @@ def build_collection(bid, title, author, year, corner, items):
             k = next((i for i, x in enumerate(b) if x[0] == 'h' and re.fullmatch(r'(?:Notes|References|See also|External links|Sources)', x[1].strip()) and i > len(b) * 0.5), None)
             if k is not None:
                 b = b[:k]
+            if sel and sel.get('start'):
+                b = b[next((i for i, x in enumerate(b) if re.search(sel['start'], x[1])), 0):]
+            for bad, good in (sel or {}).get('fix', []):      # page-break catchwords run into the text
+                b = [[k, t.replace(bad, good)] for k, t in b]
+            if sel and sel.get('end'):
+                b = b[:next((i for i, x in enumerate(b) if i and re.search(sel['end'], x[1])), len(b))]
             if sum(len(x[1].split()) for x in b) >= 150:
                 parts.append((fmt, b))
                 srcs.append(f'Wikisource ({ref})')
