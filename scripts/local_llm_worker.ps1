@@ -39,7 +39,7 @@ if (Test-Path "$repo\data\raw\fulltext\_reread.txt") {
 Start-Job2 'local_llm_cites\.py' 'scripts/local_llm_cites.py' 'data/raw/fulltext/llm_cites.log'
 # 5. CORE harvest (key active to ~Dec 29, 2026): 4 shards, resumable. Output in data/raw/core/
 New-Item -ItemType Directory -Force "$repo\data\raw\core" | Out-Null
-foreach ($i in 0..3) { Start-Job2 "core_harvest\.py 100000 $i 4" "scripts/core_harvest.py 100000 $i 4" "data/raw/core/harvest$i.log" }
+foreach ($i in 0..3) { Start-Job2 "core_harvest\.py 100000 $i 4" "scripts/core_harvest.py 100000 $i 4" "data/raw/core/harvest$i.log" "finished \d+" }
 # 6. Caselaw Access Project opinion texts (U.S. Reports 150-572, S. Ct. 134-140) for the case citations pipeline
 Start-Job2 'cap_text_fetch\.py' 'scripts/cap_text_fetch.py' 'data/raw/cap/text_fetch.log' 'done\s*$'
 # 7. Case citations: opinion PDFs for cases CAP does not cover (needs case_cites.py cap to have run first)

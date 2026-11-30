@@ -239,3 +239,7 @@ later phases proceed.
 - **Shipped (0f54a38):** verify pass finished and pruned (42 more off-topic books); works-cited, Court-cited articles, crosslinks and enrich (100 articles) rebuilt; stamped, fix_text, pushed.
 - **Running:** `books_add.py --limit 4500` (log `data/raw/books_cands/add2.log`, ~1 call/s). When it ends "now N books": the tree has a modified `docs/data/books.js`; then `books_verify.py` (starts a real pass on the new books, worker job 14 will do it), later `--prune`, stamp, fix_text, commit, push. Do not commit books.js before the verify pass or the off-topic share goes up.
 - **Waiting on output that does not exist yet:** repo_urls.jsonl (2.5k of 11k; core_repo_apply dry run: 8 candidates, 0 linked), enrich_tags volume, books_add + verify. Another session's library files are left uncommitted. Owner: recreate the daily media scheduled task.
+
+### 2026-11-30 (runner 18, Sonnet) - worker fix, enrich rebuild
+- The worker had restarted the four finished CORE harvest shards (no completion pattern); fixed in `local_llm_worker.ps1` and stopped them. Enrich rebuilt (140 articles, pushed). `books_add.py --limit 4500` at ~3.2k (add2.log); core_repo_apply dry run still 8 candidates, 0 linked (repo_urls ~3.4k of 11k).
+- Waiting on output that does not exist yet: books_add finish (then books_verify, prune), repo_urls rows, enrich_tags volume. Owner: recreate the daily media scheduled task.
