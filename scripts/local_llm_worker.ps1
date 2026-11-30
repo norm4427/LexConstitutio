@@ -41,3 +41,5 @@ Start-Job2 'case_cites_resolve\.py' 'scripts/case_cites_resolve.py' 'data/raw/ca
 Start-Job2 'courtlistener_daily\.py' 'scripts/courtlistener_daily.py' 'data/raw/courtlistener_daily.log'
 # 10. Local model parses author/title of the Court's unresolved law review citations (rerun after case_cites_resolve.py progresses)
 Start-Job2 'case_cites_parse\.py' 'scripts/case_cites_parse.py' 'data/raw/casecites/parse.log'
+# 11. Book candidates from Open Library subject searches (phase 6)
+Start-Job2 'books_harvest\.py' 'scripts/books_harvest.py' 'data/raw/books_cands/harvest.log'
