@@ -11,8 +11,14 @@ if (-not (Get-Process ollama -ErrorAction SilentlyContinue)) { Start-Process $ol
 New-Item -ItemType Directory -Force "$repo\data\raw\aibriefs", "$repo\data\raw\fulltext" | Out-Null
 $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
 
-function Start-Job2($match, $pyargs, $log) {
+function Start-Job2($match, $pyargs, $log, $donePat) {
   if ($running -match "(?m)$match") { "already running: $match"; return }
+  # a job whose log ends with its completion line stays stopped (delete the log or rerun it by hand to force a pass)
+  if ($donePat -and (Test-Path "$repo\$log")) {
+    $tail = [IO.File]::ReadAllBytes("$repo\$log"); $tail = $tail[([Math]::Max(0, $tail.Length - 600))..($tail.Length - 1)]
+    $txt = ([Text.Encoding]::UTF8.GetString($tail) -replace "`0", '')
+    if ($txt -match $donePat) { "finished, skipped: $match"; return }
+  }
   Start-Process powershell -WindowStyle Hidden -WorkingDirectory $repo -ArgumentList @('-NoProfile', '-Command',
     "& '$py' -u $pyargs *>> $log")
   "started: $match"
@@ -21,7 +27,7 @@ function Start-Job2($match, $pyargs, $log) {
 # 1. AI case briefs with the local model (to the review store, not the live site)
 Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 5000' 'data/raw/aibriefs/local_llm.log'
 # 2. Full-text fetch for "Works cited": direct hosts, then Digital Commons PDFs through the Wayback Machine
-Start-Job2 'fulltext_cites.py fetch\s*$' 'scripts/fulltext_cites.py fetch' 'data/raw/fulltext/fetch.log'
+Start-Job2 'fulltext_cites.py fetch\s*$' 'scripts/fulltext_cites.py fetch' 'data/raw/fulltext/fetch.log' '(?<!\d)0 articles to read'
 # 3. Re-read the texts fetched before the OCR-snippet capture existed (ids in data/raw/fulltext/_reread.txt)
 if (Test-Path "$repo\data\raw\fulltext\_reread.txt") {
   Start-Job2 'ids=' 'scripts/fulltext_cites.py fetch ids=data/raw/fulltext/_reread.txt' 'data/raw/fulltext/reread.log'
@@ -32,17 +38,17 @@ Start-Job2 'local_llm_cites\.py' 'scripts/local_llm_cites.py' 'data/raw/fulltext
 New-Item -ItemType Directory -Force "$repo\data\raw\core" | Out-Null
 foreach ($i in 0..3) { Start-Job2 "core_harvest\.py 100000 $i 4" "scripts/core_harvest.py 100000 $i 4" "data/raw/core/harvest$i.log" }
 # 6. Caselaw Access Project opinion texts (U.S. Reports 150-572, S. Ct. 134-140) for the case citations pipeline
-Start-Job2 'cap_text_fetch\.py' 'scripts/cap_text_fetch.py' 'data/raw/cap/text_fetch.log'
+Start-Job2 'cap_text_fetch\.py' 'scripts/cap_text_fetch.py' 'data/raw/cap/text_fetch.log' 'done\s*$'
 # 7. Case citations: opinion PDFs for cases CAP does not cover (needs case_cites.py cap to have run first)
-Start-Job2 'case_cites\.py pdf' 'scripts/case_cites.py pdf' 'data/raw/casecites/pdf.log'
+Start-Job2 'case_cites\.py pdf' 'scripts/case_cites.py pdf' 'data/raw/casecites/pdf.log' 'pdf cases to read 0\s*$'
 # 8. Resolve the Court's law review citations to real articles (Crossref, OpenAlex); rerun after case_cites.py pdf adds more
-Start-Job2 'case_cites_resolve\.py' 'scripts/case_cites_resolve.py' 'data/raw/casecites/resolve.log'
+Start-Job2 'case_cites_resolve\.py' 'scripts/case_cites_resolve.py' 'data/raw/casecites/resolve.log' 'finished \d+'
 # 9. CourtListener (about 125 requests a day): citation counts after 2019, then summaries; stops when the quota is gone and is restarted by the next run
 Start-Job2 'courtlistener_daily\.py' 'scripts/courtlistener_daily.py' 'data/raw/courtlistener_daily.log'
 # 10. Local model parses author/title of the Court's unresolved law review citations (rerun after case_cites_resolve.py progresses)
-Start-Job2 'case_cites_parse\.py' 'scripts/case_cites_parse.py' 'data/raw/casecites/parse.log'
+Start-Job2 'case_cites_parse\.py' 'scripts/case_cites_parse.py' 'data/raw/casecites/parse.log' '(?<!\d)0 to parse'
 # 11. Book candidates from Open Library subject searches (phase 6)
-Start-Job2 'books_harvest\.py' 'scripts/books_harvest.py' 'data/raw/books_cands/harvest.log'
+Start-Job2 'books_harvest\.py' 'scripts/books_harvest.py' 'data/raw/books_cands/harvest.log' 'finished \d+'
 # 12. Local model sorts the book candidates into the Books sections (phase 6)
 Start-Job2 'books_classify\.py' 'scripts/books_classify.py' 'data/raw/books_cands/classify.log'
 # 13. Citation extraction from CORE texts (polls for new texts)

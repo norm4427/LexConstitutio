@@ -10,6 +10,8 @@ nt = lambda s: re.sub(r'[^a-z0-9]+', '', (s or '').lower())
 JUNK = re.compile(r"practice series|casenote|price index|bar exam|outline|study guide|nutshell|black letter|cliffs|examples? (?:&|and) explanations|constitutions of the world|workbook|^constitution$", re.I)
 GOV = re.compile(r'^(?:united states|great britain|u\.?s\.?|india|canada|australia|philippines|ireland)\.?$|congress|department|commission|committee|^anonymous$', re.I)
 
+STRONG = re.compile(r'constitution|supreme court|civil rights|civil liberties|judicial review|bill of rights|first amendment|freedom of (?:speech|religion|the press)|due process|equal protection|separation of powers|federalism|election|voting|executive power|war powers|right of privacy|church and state|criminal procedure|capital punishment|judicial power|abortion|discrimination', re.I)
+
 def ol_extra(key):
     u = 'https://openlibrary.org/search.json?' + urllib.parse.urlencode({'q': 'key:' + key, 'fields': 'cover_i,isbn,number_of_pages_median'})
     for att in range(3):
@@ -28,8 +30,11 @@ def main():
     for k, v in cl.items():
         if v['cat'] == 'not constitutional law': continue
         c = cands[k]; t = c['title'].strip().rstrip('.')
+        if not STRONG.search(' '.join(c['subjects']) + ' ' + t): continue   # only books whose catalog subjects or title name a constitutional topic
         if nt(t) in have or JUNK.search(t) or any(GOV.search(a.strip()) for a in c['authors']) or c['editions'] < 3 or len(t) < 6: continue
         have.add(nt(t)); add.append((k, v['cat'], c, t))
+    add.sort(key=lambda a: -a[2]['editions'])   # best-known books first
+    if '--limit' in sys.argv: add = add[:int(sys.argv[sys.argv.index('--limit') + 1])]
     print(len(add), 'books to add')
     if '--dry' in sys.argv: return
     for n, (k, cat, c, t) in enumerate(add):
@@ -52,4 +57,4 @@ def main():
     if 'Comparative & International' not in D['categories'] and any(b['cat'] == 'Comparative & International' for b in D['books']): D['categories'].append('Comparative & International')
     open(p, 'w', encoding='utf-8', newline='').write(s[:i] + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + s[j:])
     print('now', len(D['books']), 'books')
-main()
+if __name__ == '__main__': main()
