@@ -1,4 +1,4 @@
-﻿# Roadmap: Dec 2026 work plan (scheduled runs)
+# Roadmap: Dec 2026 work plan (scheduled runs)
 
 The owner asked for all of the work below, run by scheduled Claude sessions after the weekly usage limit reset
 (Nov 30, 2026). **The owner wants constant work, not pacing:** a runner session starts right after the reset and works
@@ -9,11 +9,14 @@ context and answer questions.
 ## Usage stewardship (owner's instruction, Nov 29: this batch must not use up the week)
 
 - **Budget.** This whole batch may use at most **70% of the weekly limit**, leaving the rest for the owner. Stop new
-  Claude work when the weekly limit passes 70% or the 5-hour limit passes 85%; background jobs and the local model keep
-  going. (This replaces the 95% threshold below.) A run that resumes after a weekly reset gets a fresh 70%.
+  Claude work when the weekly limit passes 70%; background jobs and the local model keep going. The 5-hour limit has no
+  cap of its own: work until it runs out, committing at each checkpoint so a cut-off loses little. (This replaces the 95%
+  threshold below.) A run that resumes after a weekly reset gets a fresh 70%.
 - **Models.** The runner runs on Sonnet. Mechanical work (renaming, data-file edits, running and reading scripts,
-  simple fetchers) goes to subagents on **Haiku**. Use Opus only where Sonnet has failed twice at a hard design or
-  debugging problem.
+  simple fetchers) goes to subagents on **Haiku**. **Opus reviews and improves:** use an Opus subagent to review work done by Sonnet,
+  Haiku or the local model (code before it ships, page designs, samples of local-model output, prompts and checks) and to
+  fix what it finds, and for hard design or debugging problems Sonnet can't solve. Give it the specific files or samples,
+  not the whole repo.
 - **The local model does all bulk content work, however slow:** reading PDFs and opinions, summaries, tags, topics,
   citation fixes, sorting books into sections, drafting syllabus weeks (themes, readings matched from the site's own
   data), deciding which Guide sections fit a week. Claude writes the scripts, prompts and checks, then spot-checks a small
