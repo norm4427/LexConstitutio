@@ -69,7 +69,7 @@
 .syl-nav ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .syl-nav-course { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 14px; margin-bottom: 8px; border-bottom: 1px solid var(--line); font: 500 18px/1.2 var(--serif); color: var(--ink); }
 .syl-nav-course:hover { color: var(--accent); }
-.syl-nav-course .syl-prog { max-width: none; width: 100%; }
+.syl-nav-course .syl-prog { flex: none; max-width: none; width: 100%; }
 .syl-nav-h { display: block; margin: 16px 10px 6px; font: 600 11px var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
 .syl-ov, .syl-nav ol a { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--ink-2); font-size: 14px; line-height: 1.35; transition: background .15s, color .15s; }
 .syl-ov:hover, .syl-nav ol a:hover { background: var(--bg-sunk); color: var(--ink); }
@@ -138,7 +138,7 @@ a.done .syl-wn { background: var(--accent); border-color: var(--accent); color: 
   .syl-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 18px; }
   .syl-nav { position: static; max-height: none; overflow: visible; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .syl-nav-course { flex: 1 1 100%; padding: 0 0 10px; margin: 0; }
-  .syl-nav-h { display: none; }
+  .syl-nav-h, .syl-ov { display: none; }
   .syl-nav ol { flex: 1 1 100%; flex-direction: row; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .syl-nav li { flex: none; }
   .syl-ov, .syl-nav ol a { align-items: center; padding: 5px 12px 5px 5px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
@@ -149,6 +149,8 @@ a.done .syl-wn { background: var(--accent); border-color: var(--accent); color: 
 @media (max-width: 640px) {
   .learn-opts { grid-template-columns: 1fr; padding-top: 22px; gap: 16px; }
   .lo-body b { font-size: 24px; }
+  .fc-tabs { display: flex; }
+  .fc-tabs a { flex: 1 1 auto; text-align: center; padding: 7px 8px; font-size: 13px; }
   .syl-grid { grid-template-columns: 1fr; }
   .lcover.big { min-height: 170px; padding: 18px 20px; }
   .syl-weeks a { grid-template-columns: minmax(0, 1fr) auto; padding: 13px 16px; }
