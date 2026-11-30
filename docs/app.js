@@ -4000,6 +4000,7 @@
       case 'guide': seg[1] ? viewGuideTopic(seg[1]) : viewGuide(); break;
       case 'learn': viewLearn(); break;
       case 'syllabi': viewSyllabi(seg[1], seg[2]); break;
+      case 'pdf': viewPdf(params); break;
       case 'doctrine': viewDoctrine(seg[1], seg[2]); break;
       case 'quiz': viewQuiz(seg); break;
       case 'corner': seg[1] === 'constitution' ? viewConstitution(params) : seg[1] ? viewCornerTopic(seg[1], params) : viewCorner(); break;
@@ -4014,6 +4015,222 @@
       restore(); requestAnimationFrame(restore); setTimeout(restore, 120);
     } else window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   }
+
+  /* ------------------------------------------------------------ PDF reader (#/pdf?u=…&t=…): a PDF link opens inside the site, side by
+     side on wide screens, in the text reader's style. Hosts that allow cross-origin reads are drawn by Mozilla PDF.js (vendor/pdfjs,
+     loaded only when a PDF is opened), with a text layer for selecting and searching; hosts that only allow framing are shown in the
+     browser's own PDF viewer inside the pane; every other PDF link opens in a new tab as before. Hosts were checked by hand (a ranged
+     GET with an Origin header): add one to a list only after checking it. */
+  const PDF_CORS = /^(tile\.loc\.gov|harvardlawreview\.org|nyulawreview\.org|journals\.law\.harvard\.edu|virginialawreview\.org|stanfordlawreview\.org|review\.law\.stanford\.edu|texaslawreview\.org|lawcat\.berkeley\.edu)$/;
+  const PDF_FRAME = /^(supremecourt\.gov|columbialawreview\.org|law\.georgetown\.edu|publications\.lawschool\.cornell\.edu)$/;
+  const pdfHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+  function pdfMode(u) {
+    if (!/^https?:\/\//.test(u || '') || !/\.pdf($|[?#])/i.test(u)) return null;
+    const h = pdfHost(u);
+    if (PDF_CORS.test(h)) return 'js';
+    // phones and tablets rarely show a PDF inside a frame: those keep the new tab
+    if (PDF_FRAME.test(h) && !matchMedia('(pointer: coarse)').matches) return 'frame';
+    return null;
+  }
+  let pdfLib = null;
+  const loadPdfJs = () => pdfLib || (pdfLib = import(`./vendor/pdfjs/pdf.min.js?v=${window.LC_VER || ''}`).then(m => {
+    m.GlobalWorkerOptions.workerSrc = `vendor/pdfjs/pdf.worker.min.js?v=${window.LC_VER || ''}`;
+    return m;
+  }).catch(e => { pdfLib = null; throw e; }));
+  const PDF_INV = 'cl-pdf-dark';
+  function viewPdf(params) {
+    const u = params.get('u') || '', t = (params.get('t') || '').trim() || 'PDF', mode = pdfMode(u);
+    if (!u || !/^https?:\/\//.test(u)) return viewNotFound();
+    const host = pdfHost(u), orig = `<a class="btn btn-ghost btn-sm" href="${esc(u)}" target="_blank" rel="noopener" data-pdf-orig>Original <span aria-hidden="true">↗</span></a>`;
+    let invPref = null; try { invPref = localStorage.getItem(PDF_INV); } catch (e) {}
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const inv = invPref == null ? dark : invPref === '1';
+    app.innerHTML = `<div class="pdfv${inv ? ' inv' : ''}" id="pdfv">
+      <div class="bk-progress"><i id="pdf-prog"></i></div>
+      <div class="bk-bar pdf-bar">
+        <div class="bk-home"><h1 class="pdf-t" title="${esc(t)}">${esc(t)}</h1><span>PDF · ${esc(host)}</span></div>
+        <div class="bk-tools pdf-tools">
+          ${mode === 'js' ? `<span class="pdf-grp pdf-pg"><button class="btn btn-ghost btn-sm" data-pg="-1" title="Previous page" aria-label="Previous page">‹</button><input id="pdf-n" type="text" inputmode="numeric" value="1" aria-label="Page number" autocomplete="off"><span id="pdf-of" class="pdf-of">/ …</span><button class="btn btn-ghost btn-sm" data-pg="1" title="Next page" aria-label="Next page">›</button></span>
+          <span class="pdf-grp pdf-zoom"><button class="btn btn-ghost btn-sm" data-z="-1" title="Zoom out" aria-label="Zoom out">−</button><button class="btn btn-ghost btn-sm pdf-zl" id="pdf-fit" title="Fit to width" aria-label="Fit to width">Fit</button><button class="btn btn-ghost btn-sm" data-z="1" title="Zoom in" aria-label="Zoom in">+</button></span>
+          <button class="btn btn-ghost btn-sm" id="pdf-find-btn" aria-expanded="false" aria-controls="pdf-find" title="Search in this PDF" aria-label="Search in this PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+          <button class="btn btn-ghost btn-sm" id="pdf-inv" aria-pressed="${inv}" title="Dark pages" aria-label="Dark pages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>` : ''}
+          ${orig}
+        </div>
+      </div>
+      ${mode === 'js' ? `<form class="pdf-find" id="pdf-find" hidden role="search"><input type="search" id="pdf-q" placeholder="Search this PDF" aria-label="Search this PDF" autocomplete="off"><span id="pdf-hits" class="pdf-hits" aria-live="polite"></span><button type="button" class="btn btn-ghost btn-sm" data-f="-1" aria-label="Previous match">↑</button><button type="button" class="btn btn-ghost btn-sm" data-f="1" aria-label="Next match">↓</button><button type="button" class="btn btn-ghost btn-sm" data-f="0" aria-label="Close search">✕</button></form>
+        <div class="pdf-pages" id="pdf-pages"><div class="loading"><div class="spinner"></div><p>Loading the PDF…</p></div></div>`
+      : mode === 'frame' ? `<p class="pdf-note">${esc(host)} doesn’t let other sites read its PDFs, so this one is shown in your browser’s own PDF viewer. <a href="${esc(u)}" target="_blank" rel="noopener" data-pdf-orig>Open it in a new tab ↗</a></p>
+        <iframe class="pdf-frame" src="${esc(u)}" title="${esc(t)}"></iframe>`
+      : `<div class="pdf-pages"><div class="pdf-fail"><b>This PDF can’t be shown inside the site.</b><p>${esc(host)} doesn’t let other sites display its files.</p>${orig.replace('btn-ghost btn-sm', 'btn-primary')}</div></div>`}
+    </div>`;
+    const root = document.getElementById('pdfv');
+    const hdr = document.querySelector('header');
+    if (hdr && getComputedStyle(hdr).position === 'sticky' && hdr.offsetHeight) root.style.setProperty('--bk-top', hdr.getBoundingClientRect().height + 'px');
+    if (mode === 'frame') {
+      const fr = root.querySelector('.pdf-frame'), fit = () => { fr.style.height = Math.max(420, innerHeight - fr.getBoundingClientRect().top - 8) + 'px'; };
+      fit(); addEventListener('resize', fit);
+      window.addEventListener('hashchange', () => removeEventListener('resize', fit), { once: true });
+    }
+    if (mode !== 'js') return;
+    const tk = routeToken, pagesEl = document.getElementById('pdf-pages'), nIn = document.getElementById('pdf-n');
+    const barH = () => (parseFloat(root.style.getPropertyValue('--bk-top')) || 0) + 3 + root.querySelector('.bk-bar').offsetHeight + (root.querySelector('#pdf-find').hidden ? 0 : root.querySelector('#pdf-find').offsetHeight);
+    let lib, doc, w1 = 612, h1 = 792, scale = 1, fit = true, cur = 1, q = '', texts = null, hitPages = [], io = null;
+    const avail = () => Math.max(240, pagesEl.clientWidth - (innerWidth < 640 ? 16 : 48));
+    const fitScale = () => Math.min(avail() / w1, 1.8);
+    const zl = document.getElementById('pdf-fit');
+    const showZoom = () => { zl.textContent = fit ? 'Fit' : Math.round(scale * 100) + '%'; zl.classList.toggle('on', fit); };
+    const fail = err => {
+      if (tk !== routeToken) return;
+      pagesEl.innerHTML = `<div class="pdf-fail"><b>This PDF couldn’t be opened here.</b><p>${esc((err && err.message) || 'The file did not load.')}</p>${orig.replace('btn-ghost btn-sm', 'btn-primary')}</div>`;
+    };
+    function layout(keep) {
+      const target = keep ? cur : null;
+      pagesEl.querySelectorAll('.pdf-page').forEach(d => {
+        const w = (d._w1 || w1) * scale, h = (d._h1 || h1) * scale;
+        d.style.width = w + 'px'; d.style.height = h + 'px'; d.style.setProperty('--scale-factor', scale);
+        if (d.dataset.r && +d.dataset.r !== scale) { d.dataset.r = ''; d.classList.add('stale'); }
+      });
+      showZoom();
+      if (target) go(target, true);
+      if (io) { io.disconnect(); pagesEl.querySelectorAll('.pdf-page').forEach(d => io.observe(d)); }
+    }
+    async function render(d) {
+      if (d.dataset.r && +d.dataset.r === scale) return;
+      const s = scale; d.dataset.r = String(s);
+      const page = await doc.getPage(+d.dataset.n);
+      if (tk !== routeToken || s !== scale) return;
+      const base = page.getViewport({ scale: 1 }); d._w1 = base.width; d._h1 = base.height;
+      const vp = page.getViewport({ scale: s }), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      d.style.width = vp.width + 'px'; d.style.height = vp.height + 'px'; d.style.setProperty('--scale-factor', s);
+      const c = document.createElement('canvas');
+      c.width = Math.floor(vp.width * dpr); c.height = Math.floor(vp.height * dpr); c.style.width = vp.width + 'px'; c.style.height = vp.height + 'px';
+      const tl = document.createElement('div'); tl.className = 'textLayer';
+      if (d._task) d._task.cancel();
+      d._task = page.render({ canvasContext: c.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
+      try { await d._task.promise; } catch (e) { return; }
+      if (tk !== routeToken || s !== scale) return;
+      d.replaceChildren(c, tl); d.classList.remove('stale');
+      try { await new lib.TextLayer({ textContentSource: page.streamTextContent(), container: tl, viewport: vp }).render(); } catch (e) { return; }
+      mark(d);
+    }
+    function go(n, instant) {
+      n = Math.min(Math.max(1, n | 0), doc.numPages);
+      const d = pagesEl.querySelector(`.pdf-page[data-n="${n}"]`); if (!d) return;
+      window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - barH() - 10, behavior: instant ? 'auto' : 'smooth' });
+      cur = n; nIn.value = n;
+    }
+    function track() {
+      if (tk !== routeToken || !doc) return;
+      const mid = barH() + (innerHeight - barH()) * .35;
+      let best = 1;
+      for (const d of pagesEl.children) { if (!d.dataset.n) continue; if (d.getBoundingClientRect().top <= mid) best = +d.dataset.n; else break; }
+      if (best !== cur) { cur = best; if (document.activeElement !== nIn) nIn.value = cur; }
+      const max = document.documentElement.scrollHeight - innerHeight;
+      document.getElementById('pdf-prog').style.width = (max > 0 ? Math.min(100, 100 * scrollY / max) : 100) + '%';
+    }
+    // search: highlight matches in the text layer, also when a phrase runs across several spans (as scanned pages split it)
+    function mark(d) {
+      // pieces of a line follow each other directly ("H" + "ARV" in small capitals); a line break (br) counts as a space
+      const nodes = [...d.querySelectorAll('.textLayer span:not(.markedContent), .textLayer br')].filter(n => n.tagName === 'BR' || !n.querySelector('span'));
+      const sps = nodes.filter(n => n.tagName !== 'BR');
+      sps.forEach(sp => { if (sp.dataset.o != null) { sp.textContent = sp.dataset.o; delete sp.dataset.o; } });
+      if (!q) return;
+      let full = ''; const map = [];
+      const push = (ch, j, k) => { if (/\s/.test(ch)) { if (!full || full.endsWith(' ')) return; ch = ' '; } full += ch.toLowerCase(); map.push([j, k]); };
+      let j = -1;
+      nodes.forEach(n => { if (n.tagName === 'BR') { push(' ', j, -1); return; } j++; const t = n.textContent; for (let k = 0; k < t.length; k++) push(t[k], j, k); });
+      const ranges = new Map();
+      for (let i = full.indexOf(q); i !== -1; i = full.indexOf(q, i + q.length)) {
+        for (let c = i; c < i + q.length; c++) {
+          const [j, k] = map[c]; if (k < 0) continue;
+          const r = ranges.get(j) || []; const last = r[r.length - 1];
+          if (last && last[1] === k) last[1] = k + 1; else r.push([k, k + 1]);
+          ranges.set(j, r);
+        }
+      }
+      ranges.forEach((r, j) => {
+        const sp = sps[j], txt = sp.textContent; let out = '', at = 0;
+        sp.dataset.o = txt;
+        r.forEach(([a, b]) => { out += esc(txt.slice(at, a)) + '<mark class="pdf-hit">' + esc(txt.slice(a, b)) + '</mark>'; at = b; });
+        sp.innerHTML = out + esc(txt.slice(at));
+      });
+    }
+    async function find(val) {
+      const norm = v => v.trim().toLowerCase().replace(/\s+/g, ' ');
+      q = norm(val);
+      const hits = document.getElementById('pdf-hits');
+      if (!q) { hitPages = []; hits.textContent = ''; pagesEl.querySelectorAll('.pdf-page').forEach(mark); return; }
+      hits.textContent = 'Searching…';
+      if (!texts) {
+        const all = [];
+        for (let i = 1; i <= doc.numPages; i++) { const p = await doc.getPage(i); const tc = await p.getTextContent(); all.push(tc.items.map(x => x.str + (x.hasEOL ? ' ' : '')).join('').toLowerCase().replace(/\s+/g, ' ')); if (tk !== routeToken) return; }
+        texts = all;
+      }
+      if (q !== norm(val)) return;
+      let total = 0; hitPages = [];
+      texts.forEach((s, i) => { let k = s.indexOf(q), c = 0; while (k !== -1) { c++; k = s.indexOf(q, k + q.length); } if (c) { hitPages.push(i + 1); total += c; } });
+      hits.textContent = total ? `${total} match${total === 1 ? '' : 'es'} · ${hitPages.length} page${hitPages.length === 1 ? '' : 's'}` : 'No matches';
+      pagesEl.querySelectorAll('.pdf-page').forEach(mark);
+      if (hitPages.length) go(hitPages.find(p => p >= cur) || hitPages[0]);
+    }
+    function step(dir) {
+      if (!hitPages.length) return;
+      const n = dir > 0 ? (hitPages.find(p => p > cur) || hitPages[0]) : ([...hitPages].reverse().find(p => p < cur) || hitPages[hitPages.length - 1]);
+      go(n);
+    }
+    loadPdfJs().then(m => { lib = m; return m.getDocument({ url: u, disableRange: true, disableStream: true, isEvalSupported: false }).promise; }).then(async d => {
+      if (tk !== routeToken) { d.destroy(); return; }
+      doc = d;
+      const p1 = await doc.getPage(1), v1 = p1.getViewport({ scale: 1 }); w1 = v1.width; h1 = v1.height;
+      if (tk !== routeToken) return;
+      scale = fitScale();
+      document.getElementById('pdf-of').textContent = '/ ' + doc.numPages;
+      pagesEl.innerHTML = Array.from({ length: doc.numPages }, (_, i) => `<div class="pdf-page" data-n="${i + 1}" role="img" aria-label="Page ${i + 1} of ${doc.numPages}"></div>`).join('');
+      io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) render(e.target).catch(() => {}); }), { rootMargin: '900px 0px' });
+      layout(false);
+      const onScroll = () => requestAnimationFrame(track);
+      const onResize = () => { if (fit) { const s = fitScale(); if (Math.abs(s - scale) > .01) { scale = s; layout(true); } } };
+      addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onResize);
+      window.addEventListener('hashchange', () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onResize); if (io) io.disconnect(); doc.destroy(); }, { once: true });
+      track();
+    }).catch(fail);
+    root.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || !doc && !b.closest('.pdf-find') && b.id !== 'pdf-inv') return;
+      if (b.dataset.pg) go(cur + +b.dataset.pg);
+      else if (b.dataset.z) { fit = false; scale = Math.min(4, Math.max(.4, Math.round((scale * (+b.dataset.z > 0 ? 1.2 : 1 / 1.2)) * 100) / 100)); layout(true); }
+      else if (b.id === 'pdf-fit') { fit = true; scale = fitScale(); layout(true); }
+      else if (b.id === 'pdf-inv') { const on = root.classList.toggle('inv'); b.setAttribute('aria-pressed', on); try { localStorage.setItem(PDF_INV, on ? '1' : '0'); } catch (err) {} }
+      else if (b.id === 'pdf-find-btn') { const f = document.getElementById('pdf-find'); f.style.top = ((parseFloat(root.style.getPropertyValue('--bk-top')) || 0) + 3 + root.querySelector('.bk-bar').offsetHeight) + 'px'; f.hidden = !f.hidden; b.setAttribute('aria-expanded', !f.hidden); if (!f.hidden) document.getElementById('pdf-q').focus(); }
+      else if (b.dataset.f) { if (b.dataset.f === '0') { document.getElementById('pdf-find').hidden = true; document.getElementById('pdf-find-btn').setAttribute('aria-expanded', 'false'); document.getElementById('pdf-q').value = ''; find(''); } else step(+b.dataset.f); }
+    });
+    nIn.addEventListener('change', () => { if (doc) go(parseInt(nIn.value, 10) || cur); });
+    nIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nIn.blur(); if (doc) go(parseInt(nIn.value, 10) || cur); } });
+    let ft = 0;
+    const qIn = document.getElementById('pdf-q');
+    qIn.addEventListener('input', () => { clearTimeout(ft); ft = setTimeout(() => doc && find(qIn.value), 300); });
+    document.getElementById('pdf-find').addEventListener('submit', e => { e.preventDefault(); if (!doc) return; if (qIn.value.trim().toLowerCase().replace(/\s+/g, ' ') === q && q) step(1); else find(qIn.value); });
+    qIn.addEventListener('keydown', e => { if (e.key === 'Escape') root.querySelector('[data-f="0"]').click(); });
+  }
+  // a click on a PDF link anywhere (this page or a side-by-side frame) opens the reader: beside the page on wide screens
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.hasAttribute('download') || a.hasAttribute('data-pdf-orig')) return;
+    const u = a.href;
+    if (!pdfMode(u)) return;
+    e.preventDefault(); e.stopPropagation();
+    const cardT = a.closest('.card') && a.closest('.card').querySelector('h3');
+    // the page's title, plus the link's own label when it names the document (a brief, an exhibit), not just "PDF"
+    const sq = v => String(v || '').replace(/\s+/g, ' ').trim();
+    const own = sq((a.querySelector('b, strong') || a).textContent.replace(/↗|\bPDF\b/g, ''));
+    const generic = own.length < 6 || /^(opinion|read|full text|download|free copy|view|open|slip opinion|the pdf)\b/i.test(own);
+    const h1 = sq((document.querySelector('#app h1') || {}).textContent);
+    const t = sq(a.dataset.pdfTitle || (cardT && cardT.textContent) || (h1 ? h1 + (generic ? '' : ' · ' + own.slice(0, 80)) : own) || 'PDF').slice(0, 160);
+    const route = `pdf?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}`;
+    const top = window.top;
+    try { if (top.LexSplit && top.innerWidth >= 900) { top.LexSplit.open(route); return; } } catch (err) {}
+    location.hash = '#/' + route;
+  }, true);
 
   /* ------------------------------------------------------------ global wiring */
   app.addEventListener('click', e => {
