@@ -214,3 +214,8 @@ later phases proceed.
 ### 2026-11-30 (runner 13, Sonnet) - phase 5 site integration shipped
 - Wrote `scripts/build_enrich.py` (tags.json -> `docs/data/enrich.js`) and an AI-labelled "What it argues" + tags block on article pages (Summary tab). Checked in the preview (byulr-10042 renders). 20 articles so far; sample read looked on-topic. Rerun `build_enrich.py`, stamp, fix_text, push as enrich_tags adds more.
 - Jobs all running; verify pass at ~1.2k of 2.8k (rerun `books_verify.py --prune` when done). Still waiting on: verify finish, CORE harvest finish (~18k meta lines), enrich tags volume.
+
+### 2026-11-30 (runner 14, Sonnet) - rebuilds shipped, phase 4 route started
+- **Shipped (ea607d5):** works-cited/crosslinks/Court-cited articles/enrich rebuilt with 12.4k indexed articles' works-cited lists; 226 verifier-rejected books pruned (verify pass still running; rerun `books_verify.py --prune` when it logs "finished"). CORE harvest at ~22k meta lines / ~8k texts.
+- **Phase 4:** the CORE API answers again. Wrote `scripts/core_repo_urls.py` (worker job 16, ~1 call/3 s, 11k hits to query, output `data/raw/core/repo_urls.jsonl`): stores each hit's OAI id and repository; derives a landing URL only where certain (eScholarship ark ids, DOIs). bepress repos (scholarship.law.*) give an OAI id but no derivable URL; a later step can resolve those by a search on the repo site. **Next:** when repo_urls.jsonl has urls, link them as free copies following the HANDOFF free-copy matching rules (not yet wired into the site).
+- Left: enrich_tags sample review, remaining books prune, bepress URL resolution, other free-copy routes. Owner: recreate the daily media scheduled task. Another session's media edits are left uncommitted in the tree.

@@ -57,3 +57,5 @@ Start-Job2 'core_cites\.py' 'scripts/core_cites.py --loop' 'data/raw/core/cites.
 Start-Job2 'books_verify\.py' 'scripts/books_verify.py' 'data/raw/books_cands/verify.log' 'finished \d+'
 # 15. Local-model tags for articles with CORE texts (phase 5; review store data/raw/enrich/tags.json, not live)
 Start-Job2 'enrich_tags\.py' 'scripts/enrich_tags.py' 'data/raw/enrich/tags.log' 'finished \d+'
+# 16. CORE repository identity per hit, for free-copy landing URLs (phase 4); then build free-copy links from repo_urls.jsonl
+Start-Job2 'core_repo_urls\.py' 'scripts/core_repo_urls.py' 'data/raw/core/repo_urls.log' 'finished'
