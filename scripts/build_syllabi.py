@@ -1,0 +1,75 @@
+"""Builds docs/data/syllabi.js from scripts/syllabi.txt: each week's cases matched to the site's cases by name (misses are
+printed and dropped), articles chosen by topic tag and citation count (free copy preferred), videos and Guide links from the Guide
+topics, textbooks looked up in the Books section by title.   python scripts/build_syllabi.py"""
+import json, re, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_crosslinks as bc
+nt = lambda s: re.sub(r'[^a-z0-9]+', '', (s or '').lower().replace('&', 'and'))
+cases = bc.load_js('docs/data/scotus.js', 'cases'); imp = bc.load_js('docs/data/case_impact.js', 'c'); ess = set(bc.load_js('docs/data/essential.js'))
+byname = {}
+for c in cases:
+    if c.get('s') == 1 and not c.get('cit'): continue
+    byname.setdefault(nt(re.sub(r'\s*\(\d\)$', '', c['n'])), []).append(c)
+GEN = set('the of and v vs united states state states city county company co inc corp corporation board dept department commission ex rel in re et al no for to'.split())
+def toks(side):
+    ws = re.findall(r"[a-z0-9]+", side.lower())
+    return [w for w in ws if w not in GEN and len(w) > 1] or [w for w in ws if w != 'the']
+cidx = []
+for c in cases:
+    parts = re.split(r'\s+v\.\s+', re.sub(r'\s*\(\d\)$', '', c['n']), maxsplit=1)
+    if len(parts) == 2: cidx.append((toks(parts[0]), toks(parts[1]), c))
+def find_case(name):
+    parts = re.split(r'\s+v\.\s+', name, maxsplit=1)
+    if len(parts) < 2:
+        k = nt(name); cs = byname.get(k)
+        return max(cs, key=lambda c: (c['id'] in ess, (imp.get(c['id']) or [0, 0, 0])[2]))['id'] if cs else None
+    p1, p2 = toks(parts[0]), toks(parts[1])
+    def ok(a, b):
+        k = min(len(a), len(b), 3)
+        return k > 0 and a[:k] == b[:k] and (len(a) <= 3 or len(a) == len(b) or True)
+    cs = [c for t1, t2, c in cidx if ((ok(p1, t1) and ok(p2, t2)) or (not p1 and ok(p2, t2)))]
+    if len(p1) > 1 and p1[0] in ('new', 'american', 'national'):
+        cs = [c for c in cs if toks(c['n'].split(' v. ')[0])[:2] == p1[:2]] or cs
+    if not cs: return None
+    return max(cs, key=lambda c: (c['id'] in ess, (imp.get(c['id']) or [0, 0, 0])[2]))['id']
+D = bc.load_js('docs/data/articles.js'); arts = D['articles']
+G = {t['id']: t for t in bc.load_js('docs/data/guide.js', 'topics')}
+B = json.loads((lambda s: s[s.index('{'):s.rindex('}') + 1])(open('docs/data/books.js', encoding='utf-8').read()))['books']
+def find_book(t):
+    k = nt(t)
+    for b in B:
+        if nt(b['title']) == k or nt(b['title']).startswith(k): return b['id']
+def pick_articles(tags, n=4):
+    pool = [a for a in arts if not a.get('rv') and set(a['tp']) & set(tags) and (a.get('oa') or a.get('pdf')) and a.get('c')]
+    pool.sort(key=lambda a: -a['c']); out = []; seen = set()
+    for a in pool:
+        if a['j'] in seen and len(out) < n - 1 and len(seen) < 3: continue
+        out.append(a['id']); seen.add(a['j'])
+        if len(out) == n: break
+    return out
+courses = []; miss = []
+for line in open('scripts/syllabi.txt', encoding='utf-8'):
+    line = line.rstrip('\n')
+    if not line or line.startswith('#'): continue
+    p = line.split('|')
+    if p[0] == 'COURSE':
+        bks = []
+        for t in p[5].split(';'):
+            b = find_book(t)
+            if b: bks.append(b)
+            else: miss.append('book: ' + t)
+        courses.append({'id': p[1], 'title': p[2], 'level': p[3], 'blurb': p[4], 'books': bks, 'weeks': []})
+    elif p[0] == 'W':
+        gids = [g for g in p[2].split(',') if g in G]
+        cids = []
+        for n in p[4].split(';'):
+            c = find_case(n)
+            if c and c not in cids: cids.append(c)
+            elif not c: miss.append('case: ' + n)
+        vids = []
+        for g in gids[:2]:
+            for v in (G[g].get('videos') or [])[:1]: vids.append({'id': v['id'], 't': v['t'], 'ch': v.get('ch')})
+        courses[-1]['weeks'].append({'t': p[1], 'g': gids, 'c': cids, 'a': pick_articles(p[3].split(',')), 'v': vids})
+open('docs/data/syllabi.js', 'w', encoding='utf-8', newline='').write('window.SYLLABI=' + json.dumps({'courses': courses}, ensure_ascii=False, separators=(',', ':')) + ';')
+print(len(courses), 'courses', sum(len(c['weeks']) for c in courses), 'weeks', sum(len(w['c']) for c in courses for w in c['weeks']), 'case slots;', len(miss), 'misses')
+print('\n'.join(miss))

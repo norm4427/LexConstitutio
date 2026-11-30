@@ -143,3 +143,7 @@
 .art-tabs button { border: 0; background: none; padding: 9px 16px; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .art-tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
 .tab-pane[hidden] { display: none; }
+.syl-week { margin: 28px 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.syl-week h2 { margin-bottom: 8px; }
+.syl-week h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 14px 0 6px; }
+.syl-n { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-right: 8px; }

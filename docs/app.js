@@ -1965,6 +1965,36 @@
     'war-powers': '<path d="M5 21V3.5"/><path d="M5 4.5c4.5-2 7.5 2.5 14 0v8.5c-6.5 2.5-9.5-2-14 0"/><path d="M8.5 7.5l.5 1 1 .2-.75.7.2 1.1-.95-.5-.95.5.2-1.1-.75-.7 1-.2z"/>',
   };
   const guideIcon = id => `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${GUIDE_ICONS[id] || '<circle cx="12" cy="12" r="8"/>'}</svg></span>`;
+  /* ------------------------------------------------------------ Mock syllabi (Learning > Syllabi): courses as weeks of cases, articles, videos and Guide topics */
+  function viewSyllabi(cid) {
+    withData([['syllabi', 'SYLLABI'], ['scotus', 'SCOTUS'], ['guide', 'GUIDE'], ['books', 'BOOKS']], (Y, S, G, B) => {
+      if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      const course = cid && Y.courses.find(c => c.id === cid);
+      const head = `<div style="max-width:1100px;margin:0 auto;padding:6px 24px 0">${quizTabs('syllabi')}</div>`;
+      if (!course) {
+        app.innerHTML = `<div class="fade-in">${head}<div class="prose" style="max-width:1100px;margin:0 auto;padding:24px"><span class="eyebrow">Learning</span><h1>Mock syllabi</h1>
+          <p class="lede">Law school courses laid out week by week, the way casebook courses are taught. Each week pairs a theme with the Supreme Court cases to read, law review articles from the index, explainer videos and the matching Guide topics. The sequences are modelled on published syllabi from several U.S. law schools; the readings are chosen from this site's own collection.</p>
+          <div class="guide-grid">${Y.courses.map(c => `<a class="guide-card" href="#/syllabi/${c.id}"><b>${esc(c.title)}</b><span>${esc(c.blurb)}</span><em>${c.weeks.length} weeks · ${esc(c.level)}</em></a>`).join('')}</div></div></div>`;
+        return;
+      }
+      const week = (w, i) => `<section class="syl-week" id="week-${i + 1}"><h2><span class="syl-n">Week ${i + 1}</span> ${esc(w.t)}</h2>
+        ${w.c.length ? `<h3>Cases</h3><ul class="mini-list">${w.c.map(id => caseById.get(id)).filter(Boolean).map(c => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${c.cit ? esc(c.cit) + ' · ' : ''}${esc(String(c.y || '').slice(0, 4))}</div></li>`).join('')}</ul>` : ''}
+        ${w.a.length ? `<h3>Articles</h3><div class="cards">${w.a.map(id => byId.get(id)).filter(Boolean).map(a => card(a)).join('')}</div>` : ''}
+        ${w.v.length ? `<h3>Watch</h3><ul class="mini-list">${w.v.map(v => `<li><a class="t" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.t)} ↗</a><div class="m">${esc(v.ch || '')}</div></li>`).join('')}</ul>` : ''}
+        ${w.g.length ? `<h3>In the Guide</h3><div class="tags">${w.g.map(g => (G.topics.find(t => t.id === g) || null)).filter(Boolean).map(t => `<a class="tag" href="#/guide/${esc(t.id)}">${esc(t.title)}</a>`).join('')}</div>` : ''}</section>`;
+      const bks = course.books.map(id => B.books.find(b => b.id === id)).filter(Boolean);
+      app.innerHTML = `<div class="fade-in">${head}<div class="article"><div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/quiz">Learning</a><span>/</span><a href="#/syllabi">Syllabi</a></div>
+        <h1>${esc(course.title)}</h1><p class="lede">${esc(course.blurb)}</p>
+        ${course.weeks.map(week).join('')}
+        <p class="attrib">Week sequences are modelled on published law school syllabi; the case, article and video selections are drawn from this site's collection by topic and are suggestions, not any school's actual assignments.</p>
+      </div><aside><div class="panel"><h4>Weeks</h4><ul class="mini-list toc">${course.weeks.map((w, i) => `<li><a class="t" href="#/syllabi/${course.id}" data-wk="${i + 1}">${i + 1}. ${esc(w.t)}</a></li>`).join('')}</ul></div>
+        ${bks.length ? `<div class="panel"><h4>Textbooks (mix and match)</h4><p class="muted-line" style="font-size:12.5px">Read the chapter on each week's topic in whichever book you use.</p><ul class="mini-list">${bks.map(b => `<li><a class="t" href="#/book/${esc(b.id)}">${esc(b.title)}</a><div class="m">${esc(b.authors.join(', '))} · ${b.year}</div></li>`).join('')}</ul></div>` : ''}
+        <div class="panel"><h4>Other courses</h4><ul class="mini-list">${Y.courses.filter(c => c.id !== course.id).map(c => `<li><a class="t" href="#/syllabi/${c.id}">${esc(c.title)}</a></li>`).join('')}</ul></div></aside></div></div>`;
+      app.querySelectorAll('[data-wk]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('week-' + a.dataset.wk)?.scrollIntoView({ behavior: 'smooth' }); }));
+    });
+  }
+
   function viewGuide() { withData([['guide', 'GUIDE'], ['advanced', 'ADVANCED']], (G, A) => renderGuide(G, A)); }
   function renderGuide(G, A) {
     const groups = [...new Set(G.topics.map(t => t.group))];
@@ -3322,7 +3352,7 @@
     : id === 'basics' ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>`
     : /^ot-/.test(id) ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>` : guideIcon(id);
   function quizTabs(active) {
-    return `<div class="subtabs"><a href="#/guide" class="${active === 'guide' ? 'on' : ''}">Guide</a><a href="#/quiz" class="${active === 'study' ? 'on' : ''}">Flashcards</a><a href="#/quiz/games" class="${active === 'games' ? 'on' : ''}">Games</a><a href="#/quiz/decks" class="${active === 'decks' ? 'on' : ''}">Decks &amp; settings</a><a href="#/quiz/stats" class="${active === 'stats' ? 'on' : ''}">Stats</a></div>`;
+    return `<div class="subtabs"><a href="#/guide" class="${active === 'guide' ? 'on' : ''}">Guide</a><a href="#/syllabi" class="${active === 'syllabi' ? 'on' : ''}">Syllabi</a><a href="#/quiz" class="${active === 'study' ? 'on' : ''}">Flashcards</a><a href="#/quiz/games" class="${active === 'games' ? 'on' : ''}">Games</a><a href="#/quiz/decks" class="${active === 'decks' ? 'on' : ''}">Decks &amp; settings</a><a href="#/quiz/stats" class="${active === 'stats' ? 'on' : ''}">Stats</a></div>`;
   }
   function quizHead(active, sub) {
     const p = fcProfiles();
@@ -3818,7 +3848,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -3844,6 +3874,7 @@
       case 'books': viewBooks(params); break;
       case 'book': viewBook(decodeURIComponent(seg[1] || '')); break;
       case 'guide': seg[1] ? viewGuideTopic(seg[1]) : viewGuide(); break;
+      case 'syllabi': viewSyllabi(seg[1]); break;
       case 'doctrine': viewDoctrine(seg[1], seg[2]); break;
       case 'quiz': viewQuiz(seg); break;
       case 'corner': seg[1] === 'constitution' ? viewConstitution(params) : seg[1] ? viewCornerTopic(seg[1], params) : viewCorner(); break;
