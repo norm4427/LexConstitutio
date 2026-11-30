@@ -66,10 +66,15 @@ for line in open('scripts/syllabi.txt', encoding='utf-8'):
             c = find_case(n)
             if c and c not in cids: cids.append(c)
             elif not c: miss.append('case: ' + n)
-        vids = []
-        for g in gids[:2]:
-            for v in (G[g].get('videos') or [])[:1]: vids.append({'id': v['id'], 't': v['t'], 'ch': v.get('ch')})
+        # up to two videos a week, one per Guide topic (explainers first, then lectures), never one the course already used;
+        # a week whose topics are used up borrows from its other topics or goes without
+        used = courses[-1].setdefault('_used', set()); vids = []
+        for g in gids[:2] + gids[2:]:
+            if len(vids) == 2: break
+            v = next((v for v in (G[g].get('videos') or []) + (G[g].get('lectures') or []) if v['id'] not in used), None)
+            if v: used.add(v['id']); vids.append({'id': v['id'], 't': v['t'], 'ch': v.get('ch'), 'len': v.get('len')})
         courses[-1]['weeks'].append({'t': p[1], 'g': gids, 'c': cids, 'a': pick_articles(p[3].split(',')), 'v': vids})
+for c in courses: c.pop('_used', None)
 open('docs/data/syllabi.js', 'w', encoding='utf-8', newline='').write('window.SYLLABI=' + json.dumps({'courses': courses}, ensure_ascii=False, separators=(',', ':')) + ';')
 print(len(courses), 'courses', sum(len(c['weeks']) for c in courses), 'weeks', sum(len(w['c']) for c in courses for w in c['weeks']), 'case slots;', len(miss), 'misses')
 print('\n'.join(miss))
