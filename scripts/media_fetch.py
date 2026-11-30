@@ -181,7 +181,12 @@ def party_words(name):
     return out
 
 
+STOP = {'loc': False}
+
+
 def loc_one(c):
+    if STOP['loc']:
+        return
     dest = f"{RAW}/loc/{c['id'].replace('/', '_')}.json"
     if os.path.exists(dest):
         return
@@ -201,6 +206,10 @@ def loc_one(c):
             r = json.loads(get(url, timeout=180))
             break
         except Exception as e:
+            if '429' in str(e):
+                STOP['loc'] = True                 # rate limit: stop cleanly, resume next run
+                print('  loc: rate limited at', c['id'], flush=True)
+                return
             if attempt == 2:
                 print('  loc failed', c['id'], e, flush=True)
                 return
@@ -404,6 +413,130 @@ def news(which):
     print('news', which, 'searched', n, 'cases today; requests today', used, flush=True)
 
 
+def chronam():
+    """Chronicling America (Library of Congress, free, no key; public-domain newspaper pages 1770-1963) for every named
+    case through 1963: the `loc` step run with LOC_ALL, resumable (data/raw/media/loc/<case>.json), stopping cleanly at a 429
+    or after CHRONAM_MINUTES (default 120). Terms: loc.gov asks automated clients to stay under its rate limits."""
+    import threading
+    os.environ['LOC_ALL'] = '1'
+    t = threading.Timer(float(os.environ.get('CHRONAM_MINUTES', 120)) * 60, lambda: STOP.__setitem__('loc', True))
+    t.daemon = True
+    t.start()
+    loc()
+    t.cancel()
+    print('chronam: cases cached', len(glob.glob(f'{RAW}/loc/*.json')), '; stopped early' if STOP['loc'] else '; complete', flush=True)
+
+
+# ---- recent news from the free plans of four more news APIs, and Google Programmable Search -----------------------------
+# Terms noted from each vendor's public pricing/terms pages (checked 2026-11-30):
+#  newsapi   NewsAPI.org's free (Developer) plan is for development only, not production or public sites, and reaches back one
+#            month: NOTHING is fetched (set NEWSAPI_PAID=1 only with a paid plan).
+#  gnews     gnews.io free plan: 100 requests a day, non-commercial projects/development only, ~1 month of history, articles delayed.
+#  newsdata  newsdata.io free plan: 200 credits a day, 30 credits per 15 minutes, latest news only (the archive endpoint is paid).
+#            The vendor says the free plan may be used commercially; headlines and links only.
+#  eventregistry  newsapi.ai / Event Registry free plan: 2,000 tokens, searches cover the last 30 days (older ones cost archive tokens
+#            the free plan lacks). Capped here at ER_BUDGET requests a day (default 60) and 1,800 in all.
+#  cse       Google Programmable Search (Custom Search JSON API) over wsj.com, washingtonpost.com, scotusblog.com: 100 free
+#            queries a day. Only title, link and Google's snippet are stored; case pages link to the article.
+# Free plans see only the last month or so, so gnews/newsdata/eventregistry cover cases pending or decided in the last 35 days;
+# cse covers the whole news_queue in order. Only link, headline, date, outlet and the API's snippet are cached, never article
+# text. Cache: data/raw/media/news/<src>/<case>.json; recent-news sources search a case again after RECHECK_DAYS (7).
+CSE_OUTLETS = {'wsj.com': 'The Wall Street Journal', 'washingtonpost.com': 'The Washington Post', 'scotusblog.com': 'SCOTUSblog'}
+
+
+def recent_queue():
+    K = load_js('docs/data/docket.js')['cases']
+    out = [{'id': e['id'], 'n': e['n'], 'dec': None} for e in K if ' v. ' in (e.get('n') or '')]
+    S = load_js('docs/data/scotus.js')['cases']
+    cut = (date.today() - timedelta(days=35)).isoformat()
+    out += [c for c in S if c.get('dec') and c['dec'] >= cut and ' v. ' in c['n']]
+    return out
+
+
+def api_news(which):
+    if which == 'newsapi' and not os.environ.get('NEWSAPI_PAID'):
+        print('newsapi skipped: free plan is development-only (terms forbid public use)')
+        return
+    keyname = {'newsapi': 'NEWSAPI_KEY', 'gnews': 'GNEWS_KEY', 'newsdata': 'NEWSDATA_KEY', 'eventregistry': 'EVENTREGISTRY_KEY', 'cse': 'GOOGLE_CSE_KEY'}[which]
+    key = os.environ.get(keyname)
+    if not key or (which == 'cse' and not os.environ.get('GOOGLE_CSE_ID')):
+        print(which, 'skipped: no key', keyname, flush=True)
+        return
+    os.makedirs(f'{RAW}/news/{which}', exist_ok=True)
+    up = f'{RAW}/news/usage-{which}.json'
+    us = json.load(open(up)) if os.path.exists(up) else {}
+    today = date.today().isoformat()
+    used = us.get(today, 0)
+    budget = {'gnews': 95, 'newsdata': 190, 'eventregistry': int(os.environ.get('ER_BUDGET', 60)), 'cse': 95, 'newsapi': 95}[which]
+    if which == 'eventregistry' and sum(v for v in us.values() if isinstance(v, int)) >= 1800:
+        print('eventregistry: 1,800-request cap reached')
+        return
+    pause = {'gnews': 2.5, 'newsdata': 31, 'eventregistry': 2, 'cse': 1, 'newsapi': 1}[which]
+    queue = news_queue() if which == 'cse' else recent_queue()
+    n = 0
+    for c in queue:
+        dest = f"{RAW}/news/{which}/{c['id'].replace('/', '_')}.json"
+        if os.path.exists(dest):
+            if which == 'cse':
+                continue
+            if (date.today() - date.fromtimestamp(os.path.getmtime(dest))).days < int(os.environ.get('RECHECK_DAYS', 7)):
+                continue
+        if used >= budget:
+            print(which, 'daily budget reached at', c['id'], flush=True)
+            break
+        name = re.sub(r'\s*\(\d\)$', '', c['n'])
+        try:
+            used += 1
+            if which == 'gnews':
+                r = json.loads(get('https://gnews.io/api/v4/search?' + urllib.parse.urlencode({'q': f'"{name}" "Supreme Court"', 'lang': 'en', 'max': 10, 'apikey': key})))
+                items = [{'u': x.get('url'), 't': x.get('title') or '', 'd': (x.get('publishedAt') or '')[:10], 'sn': (x.get('description') or '')[:300],
+                          'o': (x.get('source') or {}).get('name') or 'GNews'} for x in r.get('articles', [])]
+            elif which == 'newsdata':
+                r = json.loads(get('https://newsdata.io/api/1/latest?' + urllib.parse.urlencode({'q': f'"{name}" "Supreme Court"', 'language': 'en', 'apikey': key})))
+                items = [{'u': x.get('link'), 't': x.get('title') or '', 'd': (x.get('pubDate') or '')[:10], 'sn': (x.get('description') or '')[:300],
+                          'o': x.get('source_name') or x.get('source_id') or 'newsdata.io'} for x in r.get('results') or []]
+            elif which == 'eventregistry':
+                body = json.dumps({'action': 'getArticles', 'keyword': f'{name} Supreme Court', 'keywordsLoc': 'title,body', 'keywordOper': 'and', 'lang': 'eng',
+                                   'resultType': 'articles', 'articlesCount': 15, 'articlesSortBy': 'rel', 'includeArticleBody': False, 'apiKey': key}).encode()
+                rq = urllib.request.Request('https://eventregistry.org/api/v1/article/getArticles', body, {**UA, 'Content-Type': 'application/json'})
+                r = json.loads(urllib.request.urlopen(rq, timeout=60).read())
+                items = [{'u': x.get('url'), 't': x.get('title') or '', 'd': x.get('date') or '',
+                          'o': (x.get('source') or {}).get('title') or 'Event Registry'} for x in (r.get('articles') or {}).get('results', [])]
+            else:   # cse
+                prm = {'key': key, 'cx': os.environ['GOOGLE_CSE_ID'], 'q': f'"{name}"', 'num': 10}
+                if c.get('dec'):
+                    d = date.fromisoformat(c['dec'])
+                    prm['sort'] = f"date:r:{(d - timedelta(days=200)).strftime('%Y%m%d')}:{(d + timedelta(days=30)).strftime('%Y%m%d')}"
+                r = json.loads(get('https://www.googleapis.com/customsearch/v1?' + urllib.parse.urlencode(prm)))
+                items = []
+                for x in r.get('items', []):
+                    host = urllib.parse.urlparse(x.get('link') or '').netloc.lower().removeprefix('www.')
+                    meta = ((x.get('pagemap') or {}).get('metatags') or [{}])[0]
+                    dt = (meta.get('article:published_time') or meta.get('og:updated_time') or '')[:10]
+                    items.append({'u': x.get('link'), 't': re.sub(r'\s*[|\-–]\s*(The Wall Street Journal|WSJ|The Washington Post|SCOTUSblog)\s*$', '', x.get('title') or ''),
+                                  'd': dt, 'sn': (x.get('snippet') or '')[:300], 'o': next((v for k, v in CSE_OUTLETS.items() if host.endswith(k)), host)})
+        except urllib.error.HTTPError as e:
+            print('  ', which, 'HTTP', e.code, c['id'], flush=True)
+            if e.code == 429 and which in ('gnews', 'cse', 'newsdata') and 'per second' in e.read().decode('utf8', 'ignore') + ('per second' if which == 'gnews' else ''):
+                time.sleep(4)                           # a per-second limit, not the day's quota: slow down and go on
+                continue
+            if e.code in (401, 402, 403, 429):
+                us['stopped'] = f'{today} HTTP {e.code} at {c["id"]}'
+                json.dump(us, open(up, 'w'))
+                break
+            continue
+        except Exception as e:
+            print('  ', which, 'failed', c['id'], type(e).__name__, flush=True)
+            time.sleep(5)
+            continue
+        json.dump({'q': name, 'items': [i for i in items if i['u'] and i['t']]}, open(dest, 'w', encoding='utf-8'), ensure_ascii=False)
+        n += 1
+        us[today] = used
+        json.dump(us, open(up, 'w'))
+        time.sleep(pause)
+    print(which, 'searched', n, 'cases today; requests today', used, flush=True)
+
+
 def nyt_archive():
     """New York Times Archive API (/svc/archive/v1/<year>/<month>.json): one request returns the metadata of every article
     of a month, so the month of a decision and the one after cost two requests for all the cases decided then, against
@@ -594,4 +727,5 @@ def epfind():
 
 if __name__ == '__main__':
     for w in sys.argv[1:] or ['pod', 'yt', 'search', 'loc']:
-        {'yt': yt, 'search': search, 'loc': loc, 'pod': pod, 'wiki': wiki, 'epfind': epfind, 'gdelt': gdelt, 'nyt': news_nyt, 'nytarchive': nyt_archive, 'guardian': news_guardian}[w]()
+        {'yt': yt, 'search': search, 'loc': loc, 'pod': pod, 'wiki': wiki, 'epfind': epfind, 'gdelt': gdelt, 'nyt': news_nyt, 'nytarchive': nyt_archive, 'guardian': news_guardian, 'chronam': chronam,
+         **{k: (lambda k=k: api_news(k)) for k in ('newsapi', 'gnews', 'newsdata', 'eventregistry', 'cse')}}[w]()

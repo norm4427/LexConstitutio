@@ -1,4 +1,4 @@
-# Daily media update, run unattended (no Claude session waits on it): YouTube, Guardian and NYT reads, rebuild,
+# Daily media update, run unattended (no Claude session waits on it): YouTube, Guardian, NYT, GNews, newsdata, Event Registry, Google CSE and Chronicling America reads, rebuild,
 # stamp, fix_text, then commit only the media files and push. Started each morning by the "daily media searches" task.
 #   powershell -ExecutionPolicy Bypass -File scripts/media_daily.ps1
 # Log: data/raw/media/daily.log. NYT paces at ~13 s a request, so a full run can take over an hour.
@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
 function Log($m) { Add-Content $log ("{0:yyyy-MM-dd HH:mm} {1}" -f (Get-Date), $m) -Encoding utf8 }
 
 Log 'start'
-foreach ($step in 'search', 'guardian', 'nyt') {
+foreach ($step in 'search', 'guardian', 'nyt', 'newsapi', 'gnews', 'newsdata', 'eventregistry', 'cse', 'chronam') {
   $out = python -u scripts/media_fetch.py $step 2>&1 | Out-String
   Add-Content $log $out -Encoding utf8
   Log "media_fetch $step done"

@@ -692,12 +692,15 @@ def main():
     n_news = collections.Counter()
     dec_count = collections.Counter(c_['dec'] for c_ in every.values() if c_.get('dec'))     # the same-day exception needs a day with one decision
     key_to_id = {k.replace('/', '_'): k for k in every}
-    for src in ('nyt', 'guardian'):
+    NEWER = ('gnews', 'newsdata', 'eventregistry', 'cse')       # free-plan news APIs and Google CSE (wsj / washingtonpost / scotusblog)
+    for src in ('nyt', 'guardian') + NEWER:
         for p_ in glob.glob(f'{RAW}/news/{src}/*.json'):
             cid = key_to_id.get(os.path.basename(p_)[:-5])
             if not cid:
                 continue
             nm = re.sub(r'\s*\(\d\)$', '', every[cid]['n'])
+            if ' v. ' not in nm:
+                continue                                  # an empty or one-sided name would match any article
             full = re.compile(re.escape(nm).replace(r' v\.', r' v\.?'), re.I)   # the Guardian writes "v" without the period
             m_sd = re.match(r'^\s*(?:The\s+)?(.+?)\s+v\.\s+(?:The\s+)?(.+)$', nm)
             ws = []
@@ -716,15 +719,21 @@ def main():
                 txt = ' '.join([it['t'], it.get('sn', ''), it.get('lead', '')])
                 dw = {w for side in (m_sd.groups() if m_sd else ()) for w in re.findall(r"[A-Z][A-Za-z'’\-]{3,}", side)
                       if w.lower() not in GENERIC and w.lower() not in STATES}
-                dd = abs((date.fromisoformat(it['d']) - date.fromisoformat(every[cid]['dec'])).days) if it.get('d') else 99
-                ok = got < (3 if src == 'guardian' else 5) and (any(re.search(r'' + re.escape(w) + r'', txt) for w in dw)
+                dd = abs((date.fromisoformat(it['d']) - date.fromisoformat(every[cid]['dec'])).days) if it.get('d') and every[cid].get('dec') else 99
+                if src in NEWER:
+                    # stricter for the newer sources: the whole case name, or a distinctive word of each side together, in the headline or snippet
+                    both = len(ws) == 2 and all(w and w.lower() not in STATES and re.search(re.escape(w), txt) for w in ws)
+                    ok = got < 3 and bool(full.search(txt) or both)
+                else:
+                  ok = got < (3 if src == 'guardian' else 5) and (any(re.search(r'' + re.escape(w) + r'', txt) for w in dw)
                                                                or (dd <= 1 and (dec_count.get(every[cid]['dec'], 0) <= 1 or topic_overlap(every[cid], txt) >= 2) and re.search(r'supreme court|justices|high court', it['t'], re.I)))
                 u0 = it['u'].split('?')[0].rstrip('/')
                 if not ok or u0 in have:
                     continue
                 have.add(u0)
-                rec = {'u': it['u'], 't': it['t'][:300], 'o': it.get('o') or src, 'd': it.get('d', ''), 'pw': 1 if src == 'nyt' else 0}
-                if src == 'guardian' and it.get('sn'):
+                rec = {'u': it['u'], 't': it['t'][:300], 'o': it.get('o') or src, 'd': it.get('d', ''),
+                       'pw': 1 if (src == 'nyt' or (src in NEWER and PAYWALL.search(urlparse(it['u']).netloc.lower()))) else 0}
+                if src != 'nyt' and it.get('sn'):
                     rec['sn'] = it['sn'][:240]
                 media[cid].setdefault('web', []).append(rec)
                 got += 1
