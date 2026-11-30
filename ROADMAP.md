@@ -158,3 +158,7 @@ later phases proceed.
 ### 2026-11-30 (runner 4, Sonnet) — check-in only
 - CORE harvest ~6.5k meta lines / ~2.9k texts. Restarted via the worker the jobs that had exited (cap_text_fetch, case_cites pdf, case_cites_resolve, courtlistener_daily, books_harvest, books_classify). case_cites_parse, core_cites, briefs, cites, fulltext fetch still running. GPU is busy, so no new Claude work (weekly usage 3%).
 - Next runner: build_court_articles.py once parse finishes; books_add.py after classify; CORE build after harvest. Owner: still needs to recreate the daily media scheduled task.
+
+### 2026-11-30 (runner 5, Sonnet) — check-in only
+- CORE harvest ~7.2k meta lines / ~3.3k texts. Restarted exited jobs (cap_text_fetch, case_cites pdf, resolve, courtlistener_daily, parse, books_harvest); briefs, cites, fulltext fetch, books_classify, core_cites and the 4 CORE shards still running. GPU busy, so no new Claude work (weekly usage 3%).
+- Next runner: build_court_articles.py once parse finishes; books_add.py after classify; CORE build after harvest. Owner: still needs to recreate the daily media scheduled task.
