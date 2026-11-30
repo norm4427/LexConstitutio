@@ -22,7 +22,13 @@ context and answer questions.
   data), deciding which Guide sections fit a week. Claude writes the scripts, prompts and checks, then spot-checks a small
   sample (about 10 items) instead of reading everything. If quality is poor, improve the prompt or the checks; don't
   switch the bulk work to Claude.
-- **Read little.** Grep and read small line ranges, not whole files (articles.js and scotus.js are megabytes: never
+- **Don't idle.** Waiting for a background job, or a busy GPU, is not a reason to stop. Write and test the next phases'
+  scripts and pages on the partial data that already exists (phase 4 download routes, phase 5 enrichment prompts and
+  checks, phase 6 book pages, phase 8 rebuild steps), queue local-model jobs behind the running ones, and rebuild with
+  partial results so the site improves as data arrives. Stop only when every remaining item truly needs output that
+  does not exist yet.
+- **Don't restart finished jobs.** A job that exited because it finished (its log ends with a done/summary line) is
+  not restarted. The worker skips it once its work is complete; fix the worker so it does.- **Read little.** Grep and read small line ranges, not whole files (articles.js and scotus.js are megabytes: never
   print them). Summarize script output to counts. Don't re-read files to verify edits. Keep logs short.
 - **Web research** (syllabi, book lists): a few targeted searches, then let scripts fetch open sources (Open Library,
   LoC, OpenAlex) and the local model read them, instead of reading many pages in Claude.
