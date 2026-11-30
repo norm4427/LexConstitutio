@@ -513,8 +513,6 @@
         <h1>${esc(a.t)}</h1>
         <div class="byline">${authorList(a)}</div>
         <div class="publine"><a href="${hashFor('search', { j: a.j })}">${esc(j?.name)}</a>${a.v ? ` · Volume ${a.v}` : ''}${a.i ? `, Issue ${a.i}` : ''}${a.y ? ` · ${a.y}` : ''}</div>
-        <h2>${a.abx ? 'Summary' : 'Abstract'}</h2>
-        ${a.ab ? `<div class="abstract">${esc(a.ab)}</div>${a.abx ? `<p class="attrib" style="color:var(--ink-3);font-size:13px">From the piece's page on ${esc(j?.name || 'the journal')}'s website.</p>` : ''}` : '<p style="color:var(--ink-3)">No abstract is available for this article. Open the full text at the publisher.</p>'}
         <div class="actions">
           ${a.pdf ? `<a class="btn btn-primary" href="${esc(a.pdf)}" target="_blank" rel="noopener">Read the PDF ↗</a>` : ''}
           ${!a.pdf && a.oa ? `<a class="btn btn-primary" href="${esc(a.oa)}" target="_blank" rel="noopener" title="${a.oav === 'publishedVersion' ? 'The published version' : 'An author\'s version (manuscript), which may differ from the published text'}">Free copy at ${esc(a.oa.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}${a.oav && a.oav !== 'publishedVersion' ? ' (author\'s version)' : ''} ↗</a>` : ''}
@@ -524,13 +522,21 @@
           <button class="btn btn-ghost" id="read-article">${readSet.has(a.id) ? '✓ Read' : 'Mark as read'}</button>
           <a class="btn btn-ghost" href="https://scholar.google.com/scholar?q=${encodeURIComponent('"' + a.t + '"')}" target="_blank" rel="noopener">Google Scholar ↗</a>
         </div>
+        <div class="tabs art-tabs" role="tablist"><button class="on" data-tab="sum" role="tab">Summary</button><button data-tab="cit" role="tab">Citations</button></div>
+        <div class="tab-pane" data-pane="sum">
+        <h2>${a.abx ? 'Summary' : 'Abstract'}</h2>
+        ${a.ab ? `<div class="abstract">${esc(a.ab)}</div>${a.abx ? `<p class="attrib" style="color:var(--ink-3);font-size:13px">From the piece's page on ${esc(j?.name || 'the journal')}'s website.</p>` : ''}` : '<p style="color:var(--ink-3)">No abstract is available for this article. Open the full text at the publisher.</p>'}
         ${a.tp.length ? `<h2>Topics</h2><div class="tags">${a.tp.map(t => `<a class="tag" href="${hashFor('search', { topic: t })}">${esc(topicById[t]?.parent ? topicById[topicById[t].parent].name + ' › ' : '')}${esc(topicById[t]?.name)}</a>`).join('')}</div>` : ''}
         ${a.kw.length ? `<h2>Keywords</h2><div class="tags">${a.kw.map(k => `<a class="tag" href="${hashFor('search', { q: '"' + k + '"' })}">${esc(k)}</a>`).join('')}</div>` : ''}
-        <div id="art-ftcites" hidden></div>
         ${rel.length ? `<h2>Related articles</h2><div class="cards">${rel.map(b => card(b)).join('')}</div>` : ''}
+        </div>
+        <div class="tab-pane" data-pane="cit" hidden>
+        <div id="art-ftcites" hidden></div>
+          <div id="art-mentions" hidden><h2>Cases and articles mentioned</h2><div class="art-mentions-body"></div></div>
+          <p class="muted-line" id="cit-empty" hidden>No citation data is available for this article yet.</p>
+        </div>
       </div>
       <aside>
-        <div class="panel" id="art-mentions" hidden><h4>Mentioned in this article</h4><div class="art-mentions-body"></div></div>
         <div class="panel"><h4>Details</h4>
           <dl class="kv">
             <dt>Journal</dt><dd>${esc(j?.name)}</dd>
@@ -564,8 +570,14 @@
     });
     document.getElementById('save-article').addEventListener('click', e => { toggleSave(a.id); e.currentTarget.textContent = saved.has(a.id) ? '★ Saved' : '☆ Save to my list'; });
     document.getElementById('read-article').addEventListener('click', e => { toggleRead(a.id); e.currentTarget.textContent = readSet.has(a.id) ? '✓ Read' : 'Mark as read'; });
-    articleMentions(a);
-    articleWorksCited(a);
+    app.querySelectorAll('.art-tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
+      app.querySelectorAll('.art-tabs [data-tab]').forEach(x => x.classList.toggle('on', x === b));
+      app.querySelectorAll('.article .tab-pane').forEach(x => { x.hidden = x.dataset.pane !== b.dataset.tab; });
+    }));
+    Promise.all([articleMentions(a), articleWorksCited(a)]).then(() => {
+      const e1 = document.getElementById('art-mentions'), e2 = document.getElementById('art-ftcites'), em = document.getElementById('cit-empty');
+      if (em && e1 && e2 && e1.hidden && e2.hidden) em.hidden = false;
+    });
   }
   // Supreme Court cases and indexed articles named in an article's title, abstract and keywords (the full text sits behind
   // the repositories' download protection, so it is not scanned)
@@ -581,7 +593,7 @@
     .then(r => r === null ? null : (window[kind === 'art' ? 'FT_ART' : 'FT_CASE'] || {}));
   function articleWorksCited(a) {
     const token = routeToken;
-    Promise.all([loadFT('art', Math.floor((a.y || 0) / 10) * 10), loadData('scotus', 'SCOTUS')]).then(([F, S]) => {
+    return Promise.all([loadFT('art', Math.floor((a.y || 0) / 10) * 10), loadData('scotus', 'SCOTUS')]).then(([F, S]) => {
       const r = F && F[a.id], el = document.getElementById('art-ftcites');
       if (!r || !el || token !== routeToken) return;
       if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
@@ -605,7 +617,7 @@
   function articleMentions(a) {
     const token = routeToken;
     const text = [a.t, a.ab || '', (a.kw || []).join('; ')].join(' . ');
-    Promise.all([loadData('scotus', 'SCOTUS'), loadData('case_impact', 'CASE_IMPACT'), loadData('essential', 'ESSENTIAL'), loadXL('art', a.j)]).then(([S, I, E, XA]) => {
+    return Promise.all([loadData('scotus', 'SCOTUS'), loadData('case_impact', 'CASE_IMPACT'), loadData('essential', 'ESSENTIAL'), loadXL('art', a.j)]).then(([S, I, E, XA]) => {
       if (token !== routeToken) return;
       if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
       const xl = (XA && XA[a.id]) || {};
