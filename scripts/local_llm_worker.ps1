@@ -43,3 +43,5 @@ Start-Job2 'courtlistener_daily\.py' 'scripts/courtlistener_daily.py' 'data/raw/
 Start-Job2 'case_cites_parse\.py' 'scripts/case_cites_parse.py' 'data/raw/casecites/parse.log'
 # 11. Book candidates from Open Library subject searches (phase 6)
 Start-Job2 'books_harvest\.py' 'scripts/books_harvest.py' 'data/raw/books_cands/harvest.log'
+# 12. Local model sorts the book candidates into the Books sections (phase 6)
+Start-Job2 'books_classify\.py' 'scripts/books_classify.py' 'data/raw/books_cands/classify.log'

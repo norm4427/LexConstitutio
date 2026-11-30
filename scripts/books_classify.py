@@ -18,15 +18,29 @@ SYSTEM = """You help build a library of books on constitutional law for a law-sc
 - Rights & Liberties: speech, religion, privacy, equal protection, due process, criminal procedure, civil rights, gun rights, abortion
 - Democracy & Elections: voting, elections, representation, political parties, electoral college, democracy and the Constitution
 - Comparative & International: constitutional law of other countries, comparative or international constitutionalism
-Answer "not constitutional law" for textbooks of other fields, general history or politics without a constitutional-law focus, fiction, state
+Original writings of the framers (e.g. The Federalist) and texts or studies of the U.S. Constitution belong in History & Founding. Answer "not constitutional law" (when allowed) only for textbooks of other fields, general history or politics without a constitutional-law focus, fiction, state
 or local practice guides, bar-exam outlines of other subjects, and anything you cannot tell is about constitutional law.
 Return one item per book, in order, with i = the book's number."""
 BATCH = 15
 nt = lambda s: re.sub(r'[^a-z0-9]+', '', (s or '').lower())
 
-def ask(model, rows):
+STRONG = re.compile(r'constitution|supreme court|civil rights|civil liberties|judicial review|bill of rights|first amendment|freedom of (?:speech|religion|the press)|due process|equal protection|separation of powers|federalism|legislation|election|voting', re.I)
+
+def schema(strong):
+    sc = json.loads(json.dumps(SCHEMA)); en = sc['properties']['items']['items']['properties']['cat']
+    en['enum'] = CATS if strong else CATS + ['not constitutional law']
+    return sc
+
+def plausible(v):
+    t = v['title']
+    if sum(ord(ch) > 127 for ch in t) > 3: return False
+    if any(a.rstrip().endswith('.') and ' ' not in a.strip().rstrip('.') for a in v['authors']): return False     # "Poland.", "Germany"
+    if re.search(r'\((?:1[5-9]|20)\d\d\)$', t.strip()) or re.search(r'^(?:Treaties|Constituci|Constitu[iy]|Grundgesetz|Kodeks|Legisla)', t): return False
+    return True
+
+def ask(model, rows, strong):
     lines = [f"[{i}] {r['title']} | {', '.join(r['authors'])} | {r['year']} | {r['publisher']} | {'; '.join(r['subjects'][:8])}" for i, r in enumerate(rows)]
-    body = json.dumps({'model': model, 'stream': False, 'think': False, 'format': SCHEMA, 'options': {'num_ctx': 8192, 'temperature': 0},
+    body = json.dumps({'model': model, 'stream': False, 'think': False, 'format': schema(strong), 'options': {'num_ctx': 8192, 'temperature': 0},
                        'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': f'{len(rows)} books.\n' + '\n'.join(lines)}]}).encode()
     req = urllib.request.Request(f'{OLLAMA}/api/chat', body, {'Content-Type': 'application/json'})
     with urllib.request.urlopen(req, timeout=3600) as r:
@@ -38,11 +52,13 @@ def main():
     s = open('docs/data/books.js', encoding='utf-8').read(); have = {nt(b['title']) for b in json.loads(s[s.index('{'):s.rindex('}') + 1])['books']}
     path = f'{OUT}/classified.json'
     cl = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
-    todo = [(k, v) for k, v in cands.items() if k not in cl and nt(v['title']) not in have and (v['editions'] >= 3 or v['ratings'] >= 2)]
+    todo = [(k, v) for k, v in cands.items() if k not in cl and nt(v['title']) not in have and (v['editions'] >= 3 or v['ratings'] >= 2) and plausible(v)]
+    todo.sort(key=lambda kv: not bool(STRONG.search(' '.join(kv[1]['subjects']))))
     print(len(todo), 'to classify', flush=True)
     for b in range(0, len(todo), BATCH):
         chunk = todo[b:b + BATCH]
-        try: items = ask(model, [v for _, v in chunk])
+        strong = all(STRONG.search(' '.join(v['subjects'])) for _, v in chunk)   # the sort puts these first
+        try: items = ask(model, [v for _, v in chunk], strong)
         except Exception as e: print('model error', e, flush=True); time.sleep(30); continue
         got = {it['i']: it['cat'] for it in items if isinstance(it.get('i'), int)}
         for i, (k, v) in enumerate(chunk):
