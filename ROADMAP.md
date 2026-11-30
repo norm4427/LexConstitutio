@@ -1,14 +1,21 @@
-# Roadmap: Dec 2026 work plan (scheduled runs)
+﻿# Roadmap: Dec 2026 work plan (scheduled runs)
 
 The owner asked for all of the work below, run by scheduled Claude sessions after the weekly usage limit reset
-(Nov 30, 2026). The account is on the Pro plan, so the work is split into one phase per day. Each run reads this file
-and HANDOFF.md, does its phase, and writes what it finished and what is left under **Progress log** at the bottom.
+(Nov 30, 2026). **The owner wants constant work, not pacing:** a runner session starts right after the reset and works
+through the phases in order, back to back. When a usage limit stops it, an hourly scheduled check starts a new runner as
+soon as usage is available again, and that runner resumes from the Progress log. The owner will look in on the runs, add
+context and answer questions.
 
 ## Ground rules for every run
 
-- **Usage.** Call `get_usage` (ccd_session_mgmt) at the start and after each major step. Stop starting new work when the
-  weekly limit passes (phase number / 7) x 90% or the 5-hour limit passes 80%. Before stopping, write the log entry and
-  commit. Never end a run with uncommitted half-done edits.
+- **Usage.** No pacing: keep working until a limit is close. Call `get_usage` (ccd_session_mgmt) after each major step;
+  when the 5-hour or weekly limit passes 95%, write the log entry, commit and push, then stop. Never leave uncommitted
+  half-done edits: commit at each working checkpoint so a cut-off run loses little.
+- **One runner at a time.** At the start, read `data/raw/roadmap_heartbeat.txt` (local, not committed): if it was written
+  less than 20 minutes ago, another runner is working, so stop at once without doing anything else. Otherwise write the
+  current time to it, and rewrite it at least every 10 minutes while you work (e.g. with each `get_usage` check).
+- **Questions for the owner.** Ask them in the run's own conversation and note them in the log, then carry on with
+  other work instead of waiting.
 - **Offload.** Anything long-running or repetitive goes into a script that runs unattended in the background
   (`Start-Process` hidden, logging to `data/raw/...`), added to `scripts/local_llm_worker.ps1` so it can be restarted.
   Anything a model must read in bulk (PDFs, opinions, summaries, tags, citation fixes) goes to the **local model**
@@ -72,20 +79,21 @@ and HANDOFF.md, does its phase, and writes what it finished and what is left und
 12. **Delegate** to sub-sessions as needed to keep context small; give the local model everything it can do
     competently. The AI brief writer may be paused and resumed for other model jobs.
 
-## Phases (one scheduled run each; local time = UTC-5)
+## Phases (in order, back to back; a runner resumes at the first unfinished one)
 
-| Day | Phase |
+| # | Phase |
 |---|---|
-| Nov 30 | **1:** CORE harvest script, started in the background (req. 6, feeding req. 3). Media API reads and the daily media task (req. 7). Guide audio check, generation and R2 upload (req. 5). |
-| Dec 1 | **2:** article page tabs (req. 2). Guide into Learning (req. 8). Rebuild `ft` data with what has been read so far. |
-| Dec 2 | **3:** case citations pipeline (local model in the background), case Citations tab, Court-cited articles added with free copies (req. 4). |
-| Dec 3 | **4:** more free-copy and download routes (req. 3). Remaining HANDOFF tasks (req. 1). |
-| Dec 4 | **5:** local-model enrichment scripts (summaries, tags) and their site integration (req. 11). |
-| Dec 5 | **6:** books expansion (req. 10). |
-| Dec 6 | **7:** mock syllabi (req. 9). |
-| Dec 7 | **8:** catch-up: whatever earlier phases logged as unfinished; rebuild all data (citations, CORE, enrichment), stamp, fix_text, push. |
+| 1 | CORE harvest script, started in the background (req. 6, feeding req. 3). Media API reads and the daily media task (req. 7). Guide audio check, generation and R2 upload (req. 5). |
+| 2 | article page tabs (req. 2). Guide into Learning (req. 8). Rebuild `ft` data with what has been read so far. |
+| 3 | case citations pipeline (local model in the background), case Citations tab, Court-cited articles added with free copies (req. 4). |
+| 4 | more free-copy and download routes (req. 3). Remaining HANDOFF tasks (req. 1). |
+| 5 | local-model enrichment scripts (summaries, tags) and their site integration (req. 11). |
+| 6 | books expansion (req. 10). |
+| 7 | mock syllabi (req. 9). |
+| 8 | catch-up: whatever earlier phases logged as unfinished; rebuild all data (citations, CORE, enrichment), stamp, fix_text, push. |
 
-If a run finds its phase already done, it moves on to the oldest unfinished item in the log.
+Phase 1's CORE harvest goes first because of the key's deadline. Background jobs started by one phase keep running while
+later phases proceed.
 
 ## State on Nov 29 (end of the session that wrote this)
 
@@ -95,9 +103,11 @@ If a run finds its phase already done, it moves on to the oldest unfinished item
   `data/raw/fulltext/_wb_index.json`; BYU's bulk query failed, so it uses one-by-one lookups), `local_llm_cites.py`
   (local model reads OCR-garbled citation snippets).
 - Works cited data built from 5,006 full texts and pushed (commit 01b8d3c). Coverage by decade is thin before 2000;
-  most of the gain from Wayback lands in 1960–2019.
-- `.keys.env` on this computer has only `CORE_API_KEY`. The other keys (YT, NYT, Guardian, CourtListener, data.gov,
-  OpenAlex) must be copied over from the old computer by the owner.
+  most of the gain from Wayback lands in 1960â€“2019.
+- `.keys.env` is a template listing every key; the owner is pasting in new keys (the old file is lost). Check which
+  are filled before using a script that needs one; for an empty one, skip that step and log it.
+- rclone's `r2` remote (Cloudflare R2) is already configured on this computer (`%APPDATA%\rclone\rclone.conf`); rclone.exe is in
+  `../rclone-v1.76.0-windows-amd64/rclone-v1.76.0-windows-amd64/`.
 
 ## Progress log
 
