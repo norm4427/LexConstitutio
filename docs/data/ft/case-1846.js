@@ -1,1 +1,1 @@
-window.FT_CASE=window.FT_CASE||{};Object.assign(window.FT_CASE,{"scdb/1846-041":[["dlj-4282",4],["hlrs-308321c1",1]]});
+window.FT_CASE=window.FT_CASE||{};Object.assign(window.FT_CASE,{"scdb/1846-023":[["byulr-9691",1]],"scdb/1846-041":[["dlj-4282",4],["hlrs-308321c1",1]],"scdb/1846-042":[["hclq-12544",1]],"scdb/1847-006":[["wlulr-8937",1]]});
