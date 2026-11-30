@@ -1,0 +1,104 @@
+# Roadmap: Dec 2026 work plan (scheduled runs)
+
+The owner asked for all of the work below, run by scheduled Claude sessions after the weekly usage limit reset
+(Nov 30, 2026). The account is on the Pro plan, so the work is split into one phase per day. Each run reads this file
+and HANDOFF.md, does its phase, and writes what it finished and what is left under **Progress log** at the bottom.
+
+## Ground rules for every run
+
+- **Usage.** Call `get_usage` (ccd_session_mgmt) at the start and after each major step. Stop starting new work when the
+  weekly limit passes (phase number / 7) x 90% or the 5-hour limit passes 80%. Before stopping, write the log entry and
+  commit. Never end a run with uncommitted half-done edits.
+- **Offload.** Anything long-running or repetitive goes into a script that runs unattended in the background
+  (`Start-Process` hidden, logging to `data/raw/...`), added to `scripts/local_llm_worker.ps1` so it can be restarted.
+  Anything a model must read in bulk (PDFs, opinions, summaries, tags, citation fixes) goes to the **local model**
+  (Ollama, `qwen3:8b`, http://127.0.0.1:11434; see `scripts/local_llm_briefs.py` and `scripts/local_llm_cites.py` for the
+  pattern: JSON schema output, checked against the source before it is used). Claude writes and checks the code; the
+  local model does the reading. Sub-sessions or subagents (on a cheaper model where it is enough) keep big pieces out
+  of the main context, but they draw on the same usage, so use them for context separation, not to save usage.
+- The GPU runs one model job at a time. The AI brief writer (`local_llm_briefs.py`) may be stopped and restarted (it
+  resumes) to give another local-model job the GPU.
+- Python is `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` (no `python` on PATH: prepend that folder to PATH).
+  `sh` is `C:\Program Files\Git\bin\sh.exe`. No Node: check `docs/app.js` changes in the browser preview
+  (`scripts/serve.ps1 -Port 8090`).
+- All HANDOFF.md rules apply (never run `open_copies.py`; stamp then `fix_text.py` last; free-copy matching rules;
+  single-line `window.X = {json};` data files; string escapes in app.js written with Python).
+- Commit, then **push right away** after every commit (owner's standing instruction). Keys live in the gitignored
+  `.keys.env` (`scripts/local_keys.py`); never put a key in a committed file or a log.
+- If something needs the owner (a missing key, a login, a decision), note it in the log and carry on with the rest.
+
+## Requirements (the owner's list, Nov 29)
+
+1. **Finish the remaining HANDOFF.md tasks** (CourtListener runner, NYU L. Rev. vol. 73 years, `fulltext_cites.py
+   check` then build, the open ideas where cheap, etc.).
+2. **Citations on article pages as tabs.** Each article page: the PDF / free-copy links stay at the top, above the tabs,
+   visible from every tab. Below them, tabs: **Summary** (abstract, summary, metadata) and **Citations**, which holds
+   all of: articles cited in this article; articles that cite this article; Supreme Court cases that cite this article
+   (when any). Cases the article cites can sit in the same tab. Replaces the sections now stacked below the page.
+3. **Maximize free full texts of articles.** For articles where the free route failed, try several approaches
+   (CORE; other Wayback URL forms; HathiFiles full-view lists; Internet Archive / scholar.archive.org; repositories'
+   OAI-PMH; Unpaywall; authors' and journals' own sites; etc.). Goal: the most free copies linked on the site (HANDOFF
+   free-copy matching rules apply to anything linked) and the most texts read for citations and summaries.
+   Downloading for citation extraction may use any lawful route; Wayback copies of Digital Commons files were
+   approved by the owner (Nov 29).
+4. **Citations for Supreme Court cases, same approach.** Read the Court's opinions (PDFs already linked; texts may be
+   cached in `data/raw/aibriefs/op/`) for citations to cases, law review articles and books, regex first, local model
+   for what the patterns miss, every match verified. Add a **Citations** tab to case pages like the article one.
+   **Add every law review article the Court cites to the site** (`articles.js`) and find a free copy for each.
+5. **Guide audio.** New Guide sections may have been added. Make sure every section has audio; generate audio for any
+   without it (see `audio-r2/`, `audio-samples/` in the parent folder and the existing audio scripts) and upload it to
+   the Cloudflare R2 bucket (rclone is in `../rclone-v1.76.0-windows-amd64/`).
+6. **CORE harvest.** The owner got a CORE API key, active about one month (to ~Dec 29, 2026): `CORE_API_KEY` in
+   `.keys.env`. Harvest as much as possible before it expires: full texts and repository download URLs for every
+   indexed article (and Court-cited articles). HANDOFF noted CORE's terms don't suit a public site, so on the site link
+   the original repository / publisher copy that CORE points to, not core.ac.uk. Use CORE text for citation extraction
+   and summaries. Highest priority because of the deadline: start the harvest as a background job on day 1.
+7. **Keep the NYT, Guardian and YouTube API reads going** to fill out the media section (`media_fetch.py`,
+   `build_media.py`; recreate the daily "Lex Constitutio: daily media searches" scheduled task described in HANDOFF
+   on this computer if it is not there). Needs `YT_API_KEY`, `NYT_API_KEY` and `GUARDIAN_API_KEY` in `.keys.env`;
+   if they are missing, note it in the log for the owner.
+8. **Move the Guide into the Learning section** so it no longer has its own top-level header.
+9. **Mock syllabi** (new Learning subsection). Research real law school course syllabi (Con Law I/II, First
+   Amendment, Criminal Procedure, Federal Courts, Civil Rights, Admin Law, Legislation, Equal Protection, Election Law,
+   Comparative Con Law, Legal History, etc.) for structure and coverage. Build a Coursera-like course navigator: a
+   course list, then each course as weeks, each week with a theme, assigned cases and articles from the site, videos
+   when the site has them, links to relevant Guide sections, and textbook chapters: one or more textbooks per course
+   (mix and match) with chapters assigned per week.
+10. **Books: make "All Books" nearly every book on constitutional law**, sorted into the existing sections, with the
+    information we have. Leave out books so obscure that the basic information is not available.
+11. **Local-model enrichment.** Once texts are downloaded, use the local model for better summaries, tags, topics and
+    other useful fields for articles and cases. Decide what is worth showing and add it to the site (mark
+    AI-generated text as such, as the AI briefs are).
+12. **Delegate** to sub-sessions as needed to keep context small; give the local model everything it can do
+    competently. The AI brief writer may be paused and resumed for other model jobs.
+
+## Phases (one scheduled run each; local time = UTC-5)
+
+| Day | Phase |
+|---|---|
+| Nov 30 | **1:** CORE harvest script, started in the background (req. 6, feeding req. 3). Media API reads and the daily media task (req. 7). Guide audio check, generation and R2 upload (req. 5). |
+| Dec 1 | **2:** article page tabs (req. 2). Guide into Learning (req. 8). Rebuild `ft` data with what has been read so far. |
+| Dec 2 | **3:** case citations pipeline (local model in the background), case Citations tab, Court-cited articles added with free copies (req. 4). |
+| Dec 3 | **4:** more free-copy and download routes (req. 3). Remaining HANDOFF tasks (req. 1). |
+| Dec 4 | **5:** local-model enrichment scripts (summaries, tags) and their site integration (req. 11). |
+| Dec 5 | **6:** books expansion (req. 10). |
+| Dec 6 | **7:** mock syllabi (req. 9). |
+| Dec 7 | **8:** catch-up: whatever earlier phases logged as unfinished; rebuild all data (citations, CORE, enrichment), stamp, fix_text, push. |
+
+If a run finds its phase already done, it moves on to the oldest unfinished item in the log.
+
+## State on Nov 29 (end of the session that wrote this)
+
+- Background jobs (restart with `powershell -File scripts/local_llm_worker.ps1`; it skips jobs already running):
+  `local_llm_briefs.py` (AI briefs to a review store `data/raw/aibriefs/local_briefs.json`, NOT live; the owner reviews
+  and imports with `build_ai_briefs.py --import`), `fulltext_cites.py fetch` (with a bulk Wayback capture index
+  `data/raw/fulltext/_wb_index.json`; BYU's bulk query failed, so it uses one-by-one lookups), `local_llm_cites.py`
+  (local model reads OCR-garbled citation snippets).
+- Works cited data built from 5,006 full texts and pushed (commit 01b8d3c). Coverage by decade is thin before 2000;
+  most of the gain from Wayback lands in 1960–2019.
+- `.keys.env` on this computer has only `CORE_API_KEY`. The other keys (YT, NYT, Guardian, CourtListener, data.gov,
+  OpenAlex) must be copied over from the old computer by the owner.
+
+## Progress log
+
+(Each run appends: date, phase, what was finished, what is left, anything the owner must do.)
