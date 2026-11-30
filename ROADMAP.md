@@ -208,3 +208,7 @@ later phases proceed.
 ### 2026-11-30 (runner 12, Sonnet) — partial prune shipped
 - Pruned 317 books the strict verifier had rejected so far (verify pass ~765 of 2,791 checked; pushed 01dcf92). Rerun `books_verify.py --prune` (stamp, fix_text, commit, push) when its log ends "finished". Restarted `enrich_tags.py` (it had not been running; no tags.json output yet, so the sample review and the article Tags line wait on it). Other jobs running; GPU busy.
 - Waiting on output that does not exist yet: enrich tags.json, full verify pass, CORE harvest finish (free-copy repository URLs). Left uncommitted: another session's library/founding-letters work. Owner: recreate the daily media scheduled task.
+
+### 2026-11-30 (runner 13, Sonnet) - phase 5 site integration shipped
+- Wrote `scripts/build_enrich.py` (tags.json -> `docs/data/enrich.js`) and an AI-labelled "What it argues" + tags block on article pages (Summary tab). Checked in the preview (byulr-10042 renders). 20 articles so far; sample read looked on-topic. Rerun `build_enrich.py`, stamp, fix_text, push as enrich_tags adds more.
+- Jobs all running; verify pass at ~1.2k of 2.8k (rerun `books_verify.py --prune` when done). Still waiting on: verify finish, CORE harvest finish (~18k meta lines), enrich tags volume.

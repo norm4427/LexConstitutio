@@ -528,6 +528,7 @@
         ${a.ab ? `<div class="abstract">${esc(a.ab)}</div>${a.abx ? `<p class="attrib" style="color:var(--ink-3);font-size:13px">From the piece's page on ${esc(j?.name || 'the journal')}'s website.</p>` : ''}` : '<p style="color:var(--ink-3)">No abstract is available for this article. Open the full text at the publisher.</p>'}
         ${a.tp.length ? `<h2>Topics</h2><div class="tags">${a.tp.map(t => `<a class="tag" href="${hashFor('search', { topic: t })}">${esc(topicById[t]?.parent ? topicById[topicById[t].parent].name + ' › ' : '')}${esc(topicById[t]?.name)}</a>`).join('')}</div>` : ''}
         ${a.kw.length ? `<h2>Keywords</h2><div class="tags">${a.kw.map(k => `<a class="tag" href="${hashFor('search', { q: '"' + k + '"' })}">${esc(k)}</a>`).join('')}</div>` : ''}
+        <div id="art-ai" hidden></div>
         ${rel.length ? `<h2>Related articles</h2><div class="cards">${rel.map(b => card(b)).join('')}</div>` : ''}
         </div>
         <div class="tab-pane" data-pane="cit" hidden>
@@ -574,6 +575,12 @@
       app.querySelectorAll('.art-tabs [data-tab]').forEach(x => x.classList.toggle('on', x === b));
       app.querySelectorAll('.article .tab-pane').forEach(x => { x.hidden = x.dataset.pane !== b.dataset.tab; });
     }));
+    loadData('enrich', 'ENRICH').then(E => {
+      const r = E && E[a.id], el = document.getElementById('art-ai');
+      if (!r || !el) return;
+      el.innerHTML = `<section class="ai-brief" aria-label="AI-generated summary"><div class="ai-warn" role="note"><b>AI-generated</b><span>Written by a local AI model from the article's full text and checked against it; it may contain errors. Rely on the article itself.</span></div><h2>What it argues <small>(AI-generated)</small></h2><p>${esc(r[1])}</p><div class="tags">${r[0].map(t => `<a class="tag" href="${hashFor('search', { q: '"' + t + '"' })}">${esc(t)}</a>`).join('')}</div></section>`;
+      el.hidden = false;
+    }).catch(() => {});
     const tok = routeToken;
     Promise.all([articleMentions(a), articleWorksCited(a)]).then(() => {
       if (tok !== routeToken) return;
