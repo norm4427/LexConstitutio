@@ -4024,9 +4024,20 @@
   const PDF_CORS = /^(tile\.loc\.gov|harvardlawreview\.org|nyulawreview\.org|journals\.law\.harvard\.edu|virginialawreview\.org|stanfordlawreview\.org|review\.law\.stanford\.edu|texaslawreview\.org|lawcat\.berkeley\.edu)$/;
   const PDF_FRAME = /^(supremecourt\.gov|columbialawreview\.org|law\.georgetown\.edu|publications\.lawschool\.cornell\.edu)$/;
   const pdfHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+  // supremecourt.gov PDFs copied to the site's bucket (scripts/mirror_pdfs.py; public domain), which PDF.js can read;
+  // the list is fetched when the browser is idle
+  const loadMirror = () => { if (window.PDF_MIRROR || document.getElementById('pdf-mirror-js')) return; const sc = document.createElement('script'); sc.id = 'pdf-mirror-js'; sc.src = `data/pdf_mirror.js?v=${window.LC_VER || ''}`; document.head.appendChild(sc); };
+  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(loadMirror);
+  function mirrorOf(u) {
+    const M = window.PDF_MIRROR, m = /^https?:\/\/(?:www\.)?supremecourt\.gov\/(.+\.pdf)$/i.exec(u || '');
+    if (!M || !m) return null;
+    if (!M._s) M._s = new Set(M.p);
+    return M._s.has(m[1]) ? M.base + m[1] : null;
+  }
   function pdfMode(u) {
     if (!/^https?:\/\//.test(u || '') || !/\.pdf($|[?#])/i.test(u)) return null;
     const h = pdfHost(u);
+    if (mirrorOf(u)) return 'js';
     if (PDF_CORS.test(h)) return 'js';
     // phones and tablets rarely show a PDF inside a frame: those keep the new tab
     if (PDF_FRAME.test(h) && !matchMedia('(pointer: coarse)').matches) return 'frame';
@@ -4039,8 +4050,10 @@
   }).catch(e => { pdfLib = null; throw e; }));
   const PDF_INV = 'cl-pdf-dark';
   function viewPdf(params) {
-    const u = params.get('u') || '', t = (params.get('t') || '').trim() || 'PDF', mode = pdfMode(u);
+    const u = params.get('u') || '';
     if (!u || !/^https?:\/\//.test(u)) return viewNotFound();
+    if (/^supremecourt\.gov$/.test(pdfHost(u)) && !window.PDF_MIRROR) return withData([['pdf_mirror', 'PDF_MIRROR']], () => viewPdf(params));
+    const t = (params.get('t') || '').trim() || 'PDF', mode = pdfMode(u), src = mirrorOf(u) || u;
     const host = pdfHost(u), orig = `<a class="btn btn-ghost btn-sm" href="${esc(u)}" target="_blank" rel="noopener" data-pdf-orig>Original <span aria-hidden="true">↗</span></a>`;
     let invPref = null; try { invPref = localStorage.getItem(PDF_INV); } catch (e) {}
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -4081,6 +4094,12 @@
     const showZoom = () => { zl.textContent = fit ? 'Fit' : Math.round(scale * 100) + '%'; zl.classList.toggle('on', fit); };
     const fail = err => {
       if (tk !== routeToken) return;
+      if (src !== u && !matchMedia('(pointer: coarse)').matches) {
+        root.querySelectorAll('.pdf-grp, #pdf-find-btn, #pdf-inv, #pdf-find').forEach(e => e.remove());
+        pagesEl.outerHTML = `<p class="pdf-note">The site’s copy of this PDF didn’t load, so the Court’s own file is shown in your browser’s PDF viewer. <a href="${esc(u)}" target="_blank" rel="noopener" data-pdf-orig>Open it in a new tab ↗</a></p><iframe class="pdf-frame" src="${esc(u)}" title="${esc(t)}"></iframe>`;
+        const fr = root.querySelector('.pdf-frame'); fr.style.height = Math.max(420, innerHeight - fr.getBoundingClientRect().top - 8) + 'px';
+        return;
+      }
       pagesEl.innerHTML = `<div class="pdf-fail"><b>This PDF couldn’t be opened here.</b><p>${esc((err && err.message) || 'The file did not load.')}</p>${orig.replace('btn-ghost btn-sm', 'btn-primary')}</div>`;
     };
     function layout(keep) {
@@ -4178,7 +4197,7 @@
       const n = dir > 0 ? (hitPages.find(p => p > cur) || hitPages[0]) : ([...hitPages].reverse().find(p => p < cur) || hitPages[hitPages.length - 1]);
       go(n);
     }
-    loadPdfJs().then(m => { lib = m; return m.getDocument({ url: u, disableRange: true, disableStream: true, isEvalSupported: false }).promise; }).then(async d => {
+    loadPdfJs().then(m => { lib = m; return m.getDocument({ url: src, disableRange: true, disableStream: true, isEvalSupported: false }).promise; }).then(async d => {
       if (tk !== routeToken) { d.destroy(); return; }
       doc = d;
       const p1 = await doc.getPage(1), v1 = p1.getViewport({ scale: 1 }); w1 = v1.width; h1 = v1.height;
