@@ -292,3 +292,7 @@ later phases proceed.
 ### 2026-12-01 (runner 27, Sonnet) - enrich rebuild
 - **Shipped:** enrich rebuilt (1,702 articles), stamped, fix_text, pushed. Jobs running: repo_urls, enrich_tags, core_cites (core_repo_apply dry run: 24 candidates, 0 linked).
 - **Waiting on output that does not exist yet:** repo_urls last rows, enrich_tags volume. Phases 1-7 otherwise done; phase 8 final catch-up pending those. Usage 36% weekly at start. No questions for the owner.
+
+### 2026-12-01 (runner 28, Sonnet) - enrich rebuild
+- **Shipped:** enrich rebuilt (2,114 articles), stamped, fix_text, pushed. Jobs running: repo_urls, enrich_tags, core_cites.
+- **Waiting on output that does not exist yet:** repo_urls last rows, enrich_tags volume. Phase 8 final catch-up pending those. Usage 36% weekly at start. No questions for the owner.
