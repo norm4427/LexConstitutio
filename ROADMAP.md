@@ -64,6 +64,13 @@ context and answer questions.
   finish, and before resuming briefs. `enrich_tags.py` now runs most-cited articles first with a short input (abstract + opening).
 - The daily media scheduled task exists and works (it starts `scripts/media_daily.ps1`). Don't carry "Owner: recreate the
   daily media scheduled task" into log entries any more.
+- **Trying `qwen3:4b` for book sorting and verification (owner approved, Nov 30).** The 4B and 8B models can't share the 6 GB GPU:
+  while any 8B request is in flight, a 4B request waits (a first test timed out). So: once the early-sources session's cleanup is
+  done (no `library_books.py` process running), stop `enrich_tags.py`, `books_classify.py` and `books_verify.py` (all resumable),
+  run `python scripts/compare_4b.py` (compares 4B with the stored 8B decisions on 60 books each; it never starts a real pass),
+  and if 4B agrees on keep/reject for at least 90% (verify and classify), add a `--model` flag to `books_verify.py`, run both
+  book jobs on `qwen3:4b` by themselves until they finish (enrich waits), then restart `enrich_tags.py` on 8B. If 4B agrees
+  less, keep 8B and note the numbers. Log the result either way.
 - The GPU runs one model job at a time. The AI brief writer (`local_llm_briefs.py`) may be stopped and restarted (it
   resumes) to give another local-model job the GPU.
 - Python is `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` (no `python` on PATH: prepend that folder to PATH).
