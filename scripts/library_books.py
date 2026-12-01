@@ -248,8 +248,8 @@ COLLECTIONS = [
         ('The Mayflower Compact (1620)', 'html', 'https://avalon.law.yale.edu/17th_century/mayflower.asp', None),
         ('The Fundamental Orders of Connecticut (1639)', 'html', 'https://avalon.law.yale.edu/17th_century/order.asp', None),
         ('The Massachusetts Body of Liberties (1641)', 'ws', 'Massachusetts Body of Liberties', None),
-        ('The Trial of John Peter Zenger: Andrew Hamilton’s Argument for the Defense (1735)', 'ia', 'johnpeterzenger00ruthgoog', {'start': 'The Attorney General opened the case by reading the Information', 'end': 'three Huzzas in the Hall'}),
-        ('James Otis, Argument against the Writs of Assistance (1761), as Noted by John Adams', 'ia', 'worksjohnadams02adamrich', {'start': 'The following abstract of the argument in the cause of writs', 'end': 'That of 6 Anne can prove no more.'}),
+        ('The Trial of John Peter Zenger: Andrew Hamilton’s Argument for the Defense (1735)', 'tcp', 'N03372', {'type': 'day', 'start': r'Mr\. Attorney General opened the Information', 'end': r'three Huzzas in the Hall'}),
+        ('James Otis, Argument against the Writs of Assistance (1761), as Noted by John Adams', 'ia', 'worksjohnadams02adamrich', {'start': 'The following abstract of the argument in the cause of writs', 'end': 'That of 6 Anne can prove no more.', 'fix': [('those Very places', 'those very places'), ('moment In', 'moment. In'), ('subject And', 'subject. And'), ('sufficient This', 'sufficient. This'), ('Parliament In', 'Parliament. In'), ('account Thus', 'account. Thus'), ('writ Let', 'writ. Let'), ('it Not', 'it. Not'), ('subject No', 'subject. No')]}),
         ('Entick v. Carrington (1765)', 'ws', 'Entick v Carrington', None),
         ('Resolutions of the Stamp Act Congress (1765)', 'html', 'https://avalon.law.yale.edu/18th_century/resolu65.asp', None),
         ('The Virginia Resolves against the Stamp Act (1765)', 'ws', 'Virginia Resolutions Against the Stamp Act', None),
@@ -324,18 +324,18 @@ COLLECTIONS = [
         ('Jefferson, Letter to Spencer Roane (1819)', 'ws', 'Letter To Judge Spencer Roane, Poplar Forest, September 6, 1819', None),
         ("Jackson's Maysville Road Veto (1830)", 'ws', "Debates in the Several State Conventions/Volume 4/Jackson's Turnpike Veto", None),
         ("Jackson's Veto of the Bank Bill (1832)", 'html', 'https://avalon.law.yale.edu/19th_century/ajveto01.asp', None),
-        ('John C. Calhoun, The Fort Hill Address (July 26, 1831)', 'ia', 'worksofjohnccalh06calh', {'start': 'The question of the relation which the States and General Government bear to each other is not one of recent origin', 'end': 'Calhoun. Fort Hill, July', 'fix': [('July 2&th', 'July 26th')]}),
+        ('John C. Calhoun, The Fort Hill Address (July 26, 1831)', 'ia', 'worksofjohnccalh06calh', {'start': 'The question of the relation which the States and General Government bear to each other is not one of recent origin', 'end': 'Calhoun. Fort Hill, July', 'opt': {'furniture_re': r'REPORTS AND .UBLIC LETTERS|^VOL\. ?V\S*\.? ?[—-]'}, 'drop_re': r'— ?Editor\.$', 'fix': [('July 2&th', 'July 26th'), ('VOL. VL — t it cannot', 'it cannot'), ('tvithin', 'within'), ('limitfi', 'limits'), ('politicar', 'political'), ('laor', 'nor'), ('7iot', 'not'), ('ivitJiout', 'without'), ('oil others', 'all others'), ('loher^e', 'where'), ('looidd he', 'would be'), ('reHef', 'relief'), ('tlie', 'the'), ('imposed/or', 'imposed for'), ('§12,000,000', '$12,000,000'), ('deeplyimportant', 'deeply-important'), ('"^o interpose', '"to interpose'), ('beheve', 'believe'), ('make ^^ its', 'make its'), ('the laios in', 'the laws in'), ('ou7^s', 'ours'), ('sioay', 'sway'), ('i)0\\vei', 'power'), ('the })arties', 'the parties'), ("Constitution *' to", 'Constitution "to'), (']^erverts a ])Oiuer', 'perverts a power'), ('lohich', 'which'), ('may he extende', 'may be extende'), ('looivers', 'powers'), ('&legal', 'a legal'), ('thHr', 'their'), ('from ?i federal', 'from a federal'), ('exereise, hy', 'exercise, by'), ('overthroio, hut', 'overthrow, but'), ('accumidate', 'accumulate'), ('consistent \\\\dth', 'consistent with'), ('consistent \\dth', 'consistent with'), ('attachments.*', 'attachments.'), ('luould', 'would'), ('provinodisastrous', 'proving disastrous'), ('dispensed wath', 'dispensed with'), ('j)lacc', 'place'), ('aflected', 'affected'), (']DOwer', 'power'), ('ivill', 'will')]}),
         ('South Carolina Ordinance of Nullification (1832)', 'html', 'https://avalon.law.yale.edu/19th_century/ordnull.asp', None),
     ]),
     ('founding-letters', 'Letters on the Constitution, 1787–1793', 'Iredell, Jefferson, Madison, Jay and the Justices of the Supreme Court', '1787–1793', '', [
         ('James Iredell, Letter to Richard Dobbs Spaight on Judicial Review (August 26, 1787)', 'ws', 'James Iredell to Richard Dobbs Spaight', None),
-        ('Thomas Jefferson, Letter to James Madison on the Proposed Constitution and a Bill of Rights (December 20, 1787)', 'ia', 'writingsoft04jeffiala', {'start': 'My last to you was of Oct. 8 by the Count de Moustier', 'until': 'TO EDWARD CARRINGTON'}),
+        ('Thomas Jefferson, Letter to James Madison on the Proposed Constitution and a Bill of Rights (December 20, 1787)', 'ia', 'writingsoft04jeffiala', {'start': 'My last to you was of Oct. 8 by the Count de Moustier', 'until': 'TO EDWARD CARRINGTON', 'fix': [('the clause I of our', 'the clause of our')]}),
         ('James Iredell ("Marcus"), Answers to Mr. Mason’s Objections to the New Constitution (1788)', 'ws', 'Answer to Mason', None),
-        ('James Madison, Letter to Thomas Jefferson on a Bill of Rights: "Parchment Barriers" (October 17, 1788)', 'ia', 'writingsjames05madirich', {'start': 'I have written a number of letters to you since my return here', 'until': 'TO EDMUND RANDOLPH'}),
-        ('Thomas Jefferson, Letter to James Madison on a Bill of Rights and the Judiciary (March 15, 1789)', 'ia', 'writingsofthomas05jeffiala', {'start': 'I wrote you last on the', 'after': 'PARIS Mar 15', 'until': 'TO DAVID HUMPHREYS'}),
+        ('James Madison, Letter to Thomas Jefferson on a Bill of Rights: "Parchment Barriers" (October 17, 1788)', 'ia', 'writingsjames05madirich', {'start': 'I have written a number of letters to you since my return here', 'until': 'TO EDMUND RANDOLPH', 'fix': [('Jt our Governments', 'In our Governments'), ('charter a of popular', 'charter of popular'), ('imply I powers', 'imply powers'), ('light— A be cause', 'light—because'), ('light— A because', 'light—because'), ('enumeration^ At', 'enumeration. At'), ('community./ What', 'community. What'), ('^2} because', '2. because'), ('I The best', 'The best'), ('president. -»', 'president.'), ("/ 'stood", 'stood'), ('Vthe', 'the')]}),
+        ('Thomas Jefferson, Letter to James Madison on a Bill of Rights and the Judiciary (March 15, 1789)', 'ia', 'writingsofthomas05jeffiala', {'start': 'I wrote you last on the', 'after': 'PARIS Mar 15', 'until': 'TO DAVID HUMPHREYS', 'fix': [('Octob 1 7', 'Octob 17')]}),
         ('Thomas Jefferson, Letter to James Madison: "The earth belongs to the living" (September 6, 1789)', 'ws', 'Letter to James Madison - September 6, 1789', None),
-        ('Thomas Jefferson, Letter to the Justices of the Supreme Court Asking Their Advice (July 18, 1793)', 'ia', 'cu31924027055676', {'start': 'The war which has taken place among the powers of Europe produces frequent', 'until': 'TO JAMES MADISON'}),
-        ('The Justices of the Supreme Court, Letter to President Washington Declining to Advise (August 8, 1793)', 'ia', 'correspondencepu03jayj', {'start': 'We have considered the previous question stated', 'end': 'dignity of the United States.'}),
+        ('Thomas Jefferson, Letter to the Justices of the Supreme Court Asking Their Advice (July 18, 1793)', 'ia', 'correspondencepu03jayj', {'start': 'The war which has taken place among the powers of', 'end': 'Thos. Jefferson.', 'sub': [(r'^State, passed prior to the adoption.*their re-$', ''), (r'^covery\. The judges .*for the defendants\.$', '')], 'fix': [('a cognisance of the7n', 'a cognisance of them'), ('a cognisance of then', 'a cognisance of them')]}),
+        ('The Justices of the Supreme Court, Letter to President Washington Declining to Advise (August 8, 1793)', 'ia', 'correspondencepu03jayj', {'after': 'Philadelphia, 8th August, 1793', 'start': 'Sir', 'end': 'most humble servants.'}),
     ]),
     ('bagehot', 'The English Constitution', 'Walter Bagehot', '1867 (2d ed., 1894 printing)', '', [
         ('Introduction to the Second Edition', 'ws', 'The English Constitution (Bagehot, 1894)/Introduction to the Second Edition', None),
@@ -356,19 +356,19 @@ COLLECTIONS = [
         ('Chapter 4: Of the Limits to the Authority of Society over the Individual', 'ws', 'On Liberty/Chapter 4', None),
         ('Chapter 5: Applications', 'ws', 'On Liberty/Chapter 5', {'end': r'^THE END'}),
     ]),
-    ('pacificus-helvidius', 'The Letters of Pacificus and Helvidius', 'Alexander Hamilton and James Madison', '1793 (1845 ed.)', '', [
-        ('Hamilton, Pacificus No. I', 'ia', 'lettersofpacific00hami', {'start': 'As attempts are making, very dangerous to the peace', 'until': 'The second and principal objection to the proclamation'}),
-        ('Hamilton, Pacificus No. II', 'ia', 'lettersofpacific00hami', {'start': 'The second and principal objection to the proclamation', 'until': 'France, at the time of issuing the proclamation, was'}),
-        ('Hamilton, Pacificus No. III', 'ia', 'lettersofpacific00hami', {'start': 'France, at the time of issuing the proclamation, was', 'until': 'A THIRD objection to the proclamation is'}),
-        ('Hamilton, Pacificus No. IV', 'ia', 'lettersofpacific00hami', {'start': 'A THIRD objection to the proclamation is', 'until': 'France, the rival, time immemorial, of Great Britain'}),
-        ('Hamilton, Pacificus No. V', 'ia', 'lettersofpacific00hami', {'start': 'France, the rival, time immemorial, of Great Britain', 'until': 'The very men who not long since, with a holy zeal'}),
-        ('Hamilton, Pacificus No. VI', 'ia', 'lettersofpacific00hami', {'start': 'The very men who not long since, with a holy zeal', 'until': 'The remaining objection to the proclamation of neutral'}),
-        ('Hamilton, Pacificus No. VII', 'ia', 'lettersofpacific00hami', {'start': 'The remaining objection to the proclamation of neutral', 'until': 'Several pieces with the signature of Pacificus'}),
-        ('Madison, Helvidius No. I', 'ia', 'lettersofpacific00hami', {'start': 'Several pieces with the signature of Pacificus were lately', 'until': 'The doctrine which has been examined, is pregnant with inferences'}),
-        ('Madison, Helvidius No. II', 'ia', 'lettersofpacific00hami', {'start': 'The doctrine which has been examined, is pregnant with inferences', 'until': 'In order to give colour to a right in the executive to'}),
-        ('Madison, Helvidius No. III', 'ia', 'lettersofpacific00hami', {'start': 'In order to give colour to a right in the executive to', 'until': 'The last papers completed the view proposed to be'}),
-        ('Madison, Helvidius No. IV', 'ia', 'lettersofpacific00hami', {'start': 'The last papers completed the view proposed to be', 'until': 'Having seen that the executive has no constitutional right to interfere'}),
-        ('Madison, Helvidius No. V', 'ia', 'lettersofpacific00hami', {'start': 'Having seen that the executive has no constitutional right to interfere', 'end': 'HELVIDIUS,'}),
+    ('pacificus-helvidius', 'The Letters of Pacificus and Helvidius', 'Alexander Hamilton and James Madison', '1793 (1796 ed.)', '', [
+        ('Hamilton, Pacificus No. I', 'tcp', 'N23099', {'type': 'letter', 'head': r'^No\. (?:I|1)\.$'}),
+        ('Hamilton, Pacificus No. II', 'tcp', 'N23099', {'type': 'letter', 'head': r'^No\. (?:II|2)\.$'}),
+        ('Hamilton, Pacificus No. III', 'tcp', 'N23099', {'type': 'letter', 'head': r'^No\. (?:III|3)\.$'}),
+        ('Hamilton, Pacificus No. IV', 'tcp', 'N23099', {'type': 'letter', 'head': r'^No\. (?:IV|4)\.$'}),
+        ('Hamilton, Pacificus No. V', 'tcp', 'N23099', {'type': 'letter', 'head': r'^No\. (?:V|5)\.$'}),
+        ('Hamilton, Pacificus No. VI', 'tcp', 'N23099', {'type': 'letter', 'head': r'^No\. (?:VI|6)\.$'}),
+        ('Hamilton, Pacificus No. VII', 'tcp', 'N23099', {'type': 'letter', 'head': r'^No\. (?:VII|7)\.$'}),
+        ('Madison, Helvidius No. I', 'tcp', 'N23248', {'type': 'letter', 'head': r'^No\. I\.$'}),
+        ('Madison, Helvidius No. II', 'tcp', 'N23248', {'type': 'letter', 'head': r'^No\. II\.$'}),
+        ('Madison, Helvidius No. III', 'tcp', 'N23248', {'type': 'letter', 'head': r'^No\. III\.$'}),
+        ('Madison, Helvidius No. IV', 'tcp', 'N23248', {'type': 'letter', 'head': r'^No\. IV\.$'}),
+        ('Madison, Helvidius No. V', 'tcp', 'N23248', {'type': 'letter', 'head': r'^No\. V\.$'}),
     ]),
     ('lincoln-constitution', 'Lincoln on the Constitution: Speeches, a Message and a Letter, 1854–1863', 'Abraham Lincoln', '1854–1863', '', [
         ('Speech at Peoria, Illinois (October 16, 1854)', 'txt', 'https://gutenberg.pglaf.org/2/6/5/2654/2654.txt', {'start': 'SPEECH AT PEORIA, ILLINOIS, IN REPLY TO SENATOR DOUGLAS', 'until': 'REQUEST FOR SENATE SUPPORT'}),
@@ -377,18 +377,18 @@ COLLECTIONS = [
         ('Letter to Erastus Corning and Others (June 12, 1863)', 'txt', 'https://gutenberg.pglaf.org/2/6/5/2658/2658.txt', {'start': 'TO ERASTUS CORNING AND OTHERS', 'end': 'A. LINCOLN'}),
     ]),
     ('reconstruction-congress', 'Reconstruction in Congress: Speeches, Reports and Statutes, 1865–1875', 'The Mississippi legislature, John Bingham, Jacob Howard, the Joint Committee on Reconstruction, Congress', '1865–1875', '', [
-        ('The Mississippi Black Code (1865), selected sections', 'ia', 'documentaryhisto01inflem', {'start': 'A Mississippi "Jim Crow" Law', 'until': 'North Carolina "Black Code', 'heads': r'^(?:A\s+)?Mississippi\s+.{0,30}Law$|^(?:An\s+)?Act\s+to\s+.{0,80}$'}),
-        ('John A. Bingham, "One Country, One Constitution, and One People," House of Representatives (February 28, 1866)', 'ia', 'onecountryonecon00bing', {'start': 'Mr. Speaker: I approach the discussion of this subject', 'end': 'imperishable attribute of the God of nations.'}),
-        ('Jacob M. Howard, Speech Introducing the Fourteenth Amendment in the Senate (May 23, 1866)', 'ia', 'congressionalglo7393unit', {'start': 'Mr. HOWARD. Mr. President, I regret that the state of the health of the honorable Senator from Maine', 'until': 'Mr. CLARK. If the Senator will pardon me'}),
-        ('Report of the Joint Committee on Reconstruction (June 8, 1866)', 'ia', 'reportofjointcom00inunit', {'start': 'COMMITTEE ON RECONSTRUCTION. The Joint Committee', 'end': 'the provisions of this article.'}),
-        ('The Ku Klux Klan Act (April 20, 1871)', 'ws', 'Ku Klux Klan Act of 1871', None),
-        ('The Civil Rights Act of 1875', 'ws', 'Civil Rights Act of 1875', None),
+        ('The Mississippi Black Code (1865), selected sections', 'ia', 'documentaryhisto01inflem', {'after': '(13) North Carolina', 'start': 'A Mississippi "Jim Crow" Law', 'until': 'North Carolina "Black Code', 'heads': r'^(?:A\s+)?Mississippi\s+.{0,30}Law$|^Civil\s+Rights\s+of\s+Freedmen.{0,20}$|^Certain\s+Offenses\s+of\s+Freedmen.{0,20}$|^(?:An\s+)?Act\s+to\s+.{0,80}$'}),
+        ('John A. Bingham, Speech on the Proposed Amendment, with the Debate on the Floor, House of Representatives (February 28, 1866)', 'ia', 'congressionalglo7392unit', {'start': 'Mr. BINGHAM. Mr. Speaker, I approach', 'end': 'attribute of the God of nations.', 'opt': {'furniture_re': r'CONGRESSIONAL GLOBE|^\d{3,4}$'}}),
+        ('Jacob M. Howard, Speech Introducing the Fourteenth Amendment in the Senate (May 23, 1866)', 'ia', 'congressionalglo7393unit', {'start': 'Mr. HOWARD. Mr. President, I regret that the state of the health of the honorable Senator from Maine', 'until': 'Mr. CLARK. If the Senator will pardon me', 'fix': [('privileges and. immunities', 'privileges and immunities')]}),
+        ('Report of the Joint Committee on Reconstruction (June 8, 1866)', 'ia', 'reportofjointcom00inunit', {'start': 'COMMITTEE ON RECONSTRUCTION. The Joint Committee', 'end': 'the provisions of this article.', 'opt': {'furniture_re': r'OF THE COMMITTEE\.? ?O?$|^\d+\. EECONSTEUCTION'}, 'fix': [("direction '■to", 'direction to'), ('not foi* him', 'not for him'), ("country '^had", 'country had'), ('•worthy', 'worthy'), ('ordered ^by', 'ordered by'), ('(^bmraander-in-chief', 'commander-in-chief'), ('beloi^^s', 'belongs'), ('whole, ^hey', 'whole, they'), ("Union;^'", "Union;'"), ('■faithfully', 'faithfully'), ('cease •and', 'cease and'), ('FESSENDEX', 'FESSENDEN'), ('GEORGE II. WILLIAMS', 'GEORGE H. WILLIAMS'), ('HENRY T. BLOW. MOORITY REPORT.', 'HENRY T. BLOW.'), ('HOUSE OF EEPEESENTATIVES', 'HOUSE OF REPRESENTATIVES'), ('VIEWS OF THE MI]>^ORITY.', 'VIEWS OF THE MINORITY.'), ('EEPOET OF THE MINORITY.', 'REPORT OF THE MINORITY.'), ('REVERDT JOHNSON', 'REVERDY JOHNSON'), ('All persons bom or', 'All persons born or')]}),
+        ('The Ku Klux Klan Act (April 20, 1871)', 'ws', 'Ku Klux Klan Act of 1871', {'fix': [('An Actto', 'An Act to')]}),
+        ('The Civil Rights Act of 1875', 'ws', 'Civil Rights Act of 1875', {'end': r'^18 Stat\.'}),
     ]),
     ('later-essays', 'Sovereignty, Administration and Judicial Review: Dicey, Wilson and Thayer, 1885–1893', 'A. V. Dicey, Woodrow Wilson, James Bradley Thayer', '1885–1893', '', [
-        ('A. V. Dicey, Law of the Constitution, Chapter I: The Nature of Parliamentary Sovereignty (3d ed., 1889)', 'ia', 'introductiontos00dicegoog', {'start': 'THE sovereignty of Parliament is', 'until': 'PARLIAMENT AND NON-SOVEREIGN LAW-MAKING BODIES In my last chapter'}),
-        ('A. V. Dicey, Law of the Constitution, Chapter IV: The Rule of Law, Its Nature and General Applications (3d ed., 1889)', 'ia', 'introductiontos00dicegoog', {'start': 'Two features have at all times since the Norman', 'until': 'THE RIGHT TO PERSONAL FREEDOM THE seventh article'}),
-        ('Woodrow Wilson, The Study of Administration (1887)', 'ia', 'jstor-2139277', {'start': 'The science of administration is the latest fruit', 'end': 'I confidently hope.'}),
-        ('James Bradley Thayer, The Origin and Scope of the American Doctrine of Constitutional Law (1893)', 'ia', 'originandscopea00thaygoog', {'start': 'did our American doctrine, which allows to the judi', 'end': 'matter in its true light'}),
+        ('A. V. Dicey, Law of the Constitution, Chapter I: The Nature of Parliamentary Sovereignty (3d ed., 1889)', 'ia', 'introductiontos00dicegoog', {'text': 'dicey-col', 'start': 'THE sovereignty of Parliament is', 'until': 'PARLIAMENT AND NON-SOVEREIGN LAW-MAKING BODIES In my last chapter', 'fix': [(' 1s ', ' is '), ('True itis,', 'True it is,'), ('House of Commons.” !', 'House of Commons.”'), ('«William', 'William'), ('the ~ “', 'the “')], 'opt': {'furniture_re': r'SOVEREIGNTY OF PARLIA|^19A&E|^CHAPTER [IVX]+$|^Part I\.?$|^[A-Z0-9&]{1,6}\.?$'}}),
+        ('A. V. Dicey, Law of the Constitution, Chapter IV: The Rule of Law, Its Nature and General Applications (3d ed., 1889)', 'ia', 'introductiontos00dicegoog', {'text': 'dicey-col', 'start': 'Two features have at all times since the Norman', 'until': 'THE RIGHT TO PERSONAL FREEDOM THE seventh article', 'fix': [(' 1s ', ' is ')], 'opt': {'furniture_re': r'THE RULE OF LAW|^CHAPTER [IVX]+$|^Part II\.?$|^[A-Z0-9&]{1,6}\.?$'}}),
+        ('Woodrow Wilson, The Study of Administration (1887)', 'ia', 'jstor-2139277', {'start': 'The science of administration is the latest fruit', 'end': 'I confidently hope.', 'opt': {'furniture_re': r'POLITICAL SCIENCE QUARTERLY|STUDY OF ADMINISTRATION'}, 'fix': [('^//"-government', 'self-government')]}),
+        ('James Bradley Thayer, The Origin and Scope of the American Doctrine of Constitutional Law (1893)', 'ia', 'originandscopea00thaygoog', {'start': 'did our American doctrine, which allows to the judi', 'end': 'matter in its true light', 'opt': {'furniture_re': r'AMERICAN DOCTRINE OF|^J-$', 'drop_re': r'^\^'}, 'fix': [('I. TO W did', 'I. How did'), ('I. T TOW did', 'I. How did'), ('|>ower', 'power'), ('true light.^', 'true light.'), ('to piit the', 'to put the')]}),
     ]),
     ('religious-liberty', 'Religious Liberty: Writings of Locke, Madison and Washington', 'John Locke, James Madison, George Washington', '1689–1790', '', [
         ('Locke, A Letter Concerning Toleration (1689)', 'ws', 'A Letter Concerning Toleration', None),
@@ -1199,7 +1199,7 @@ def ia_passage(ident, sel):
     holding sel['end'] (both kept; sel['after'] skips ahead to a first occurrence of another phrase), split into
     paragraphs by ocr_blocks (running heads, page numbers and footnotes dropped), then each paragraph corrected by the
     local model (ocr_fix). sel['opt'] passes options to ocr_blocks; sel['heads'] is a regex for lines kept as headings."""
-    txt = ia_text(ident).replace('\r', '')
+    txt = ia_text(sel.get('text', ident)).replace('\r', '')      # sel['text']: a cleaned copy of the item's OCR (margin notes dropped by word position)
     pat = phrase_re
     a = 0
     if sel.get('after'):
@@ -1214,11 +1214,156 @@ def ia_passage(ident, sel):
         opt['sub_re'] = sel['heads']
     opt.setdefault('head_freq', 3)
     blocks = ocr_blocks(txt[i:j if j > 0 else len(txt)], opt)
-    fixed = iter(ocr_fix_all([t for k, t in blocks if k == 'p']))
-    out = [[k, re.sub(r'(?<=\s)[*■•](?=\s)\s*', '', next(fixed) if k == 'p' else t)] for k, t in blocks]      # stray marks
+    src = [t for k, t in blocks if k == 'p']
+    def fixes(t):
+        for bad, good in sel.get('fix', []):      # misreadings the model left (applied before and after the mark clean-up)
+            t = t.replace(bad, good)
+        return t
+    first = [ocr_marks(ocr_guard(o, f)) for o, f in zip(src, ocr_fix_all(src))]
+    fixed = iter([ocr_marks(ocr_guard(o, f)) for o, f in zip(first, ocr_fix_all(first))])      # a second pass for what is still suspect
+    out = [[k, next(fixed) if k == 'p' else t] for k, t in blocks]
+    for pat, rep in sel.get('sub', []):      # regex repairs: a footnote run into the text
+        out = [[k, re.sub(pat, rep, t)] for k, t in out if re.sub(pat, rep, t).strip()]
+    out = ocr_tidy(out, sel)
     for bad, good in sel.get('fix', []):      # misreadings the model left
         out = [[k, t.replace(bad, good)] for k, t in out]
+    for pat, rep in sel.get('resub', []):      # a damaged passage restored, matched by the clean words around it
+        out = [[k, re.sub(pat, lambda m: rep, t)] for k, t in out]
     return out
+
+
+PERIOD_SPELLING = re.compile(r"(?i)^(?:shew\w*|controul\w*|acknoleg\w*|it's|altho\.?|tho'?|thro'?|chear\w*|compleat\w*|connexion\w*|"
+                             r"oeconom\w*|honour\w*|favour\w*|labour\w*|publick\w*|musick|stile\w*|meer\w*|cloathe?\w*|"
+                             r"Octob|Novr|Decr|Septr|Pennsylv\w*|Virga|Philada|[A-Za-z]+[*'’])$")
+
+
+def ocr_guard(ocr, fixed):
+    """The model's corrections of a paragraph, kept only where it repaired a misreading: a change to a word that was already
+    a real word (in the clean books' vocabulary), a period spelling (shew, controul, it's), an abbreviation, an ampersand
+    or a number is undone, so the text stays as printed. Joining a word split in two is kept."""
+    import difflib
+    if ocr == fixed:
+        return fixed
+    ocr_suspect('')      # builds the vocabulary
+    a, b = ocr.split(' '), fixed.split(' ')
+    out = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == 'equal':
+            out += a[i1:i2]
+            continue
+        old, new = a[i1:i2], b[j1:j2]
+        keep = bool(old) and bool(new)
+        if keep:
+            joined = ''.join(old).replace('-', '').replace('¬', '')
+            if len(old) > 1 and re.sub(r'\W', '', joined) == re.sub(r'\W', '', ''.join(new)):
+                pass                                                    # a word split at a line end, joined
+            else:
+                for w in old:
+                    core = re.sub(r'^[\W_]+|[\W_]+$', '', w)
+                    if ('&' in w and not any('&' in x for x in new)) or PERIOD_SPELLING.match(core or w) \
+                            or re.search(r'\d', w) and len(re.findall(r'\d', ' '.join(new))) < len(re.findall(r'\d', ' '.join(old))):
+                        keep = False
+                        break
+                    if core.isalpha() and (core.lower() in _VOCAB or len(core) <= 2) and core[1:] == core[1:].lower():
+                        keep = False                                    # already a real word: not a misreading
+                        break
+        out += new if keep else old
+    return ' '.join(out)
+
+
+def ocr_marks(t):
+    """Marks the scanner picked up and the model left: margin strokes standing alone (/ [ { |), stray bullets, a caret for a
+    comma at a word's end, and words with a mark or a capital inside them that are one clear step from a known word."""
+    import difflib
+    t = re.sub(r'(?<=\s)(?:[/\[\]{}|\\■•]+|\^[\^\'"]*)(?=\s)\s*', '', ' ' + t + ' ').strip()
+    t = re.sub(r'(?<=[.,;:!?"”])\^+|■', '', t)                              # a footnote mark read as a caret; a stray block
+    t = re.sub(r'\s[‘“]{1,2}\*?\s(?=[a-z])', ' ', t)                       # running quotation marks at the head of each line
+    t = re.sub(r'(?<=[a-z])\^(?=[\s"\'”’)]|$)', ',', t)
+    t = re.sub(r'(?<=\s)[*■•^/]+(?=[A-Za-z])', '', t)
+    ocr_suspect('')
+    common = getattr(ocr_marks, 'common', None)
+    if common is None:
+        v = long_s_vocab()
+        common = ocr_marks.common = {}
+        for w, n in v.items():
+            if n >= 20 and len(w) > 2 and w in _VOCAB:
+                common.setdefault(len(w), []).append(w)
+    def fix(m):
+        w = m.group(0)
+        core = re.sub(r'[^A-Za-z]', '', w)
+        if len(core) < 4 or re.match(r"(?:Mc|Mac|De|La|Le|Van|O')[A-Z]", core) or not (re.search(r'[A-Za-z][^A-Za-z\s]+[A-Za-z]', w) or (core[1:] != core[1:].lower() and not core.isupper())):
+            return w
+        low = core.lower()
+        if low in _VOCAB and w.isalpha():
+            return w
+        cands = [c for L in (len(low) - 1, len(low), len(low) + 1) for c in common.get(L, [])]
+        best = difflib.get_close_matches(low, cands, n=2, cutoff=0.8)
+        if not best or (len(best) > 1 and difflib.SequenceMatcher(None, low, best[1]).ratio() > difflib.SequenceMatcher(None, low, best[0]).ratio() - 0.05):
+            return w                                                    # none, or no clear winner
+        r = best[0]
+        return r.capitalize() if core[0].isupper() else r
+    t = re.sub(r"[A-Za-z][A-Za-z0-9^*■•|}{\[\])>/\\]*[A-Za-z]", fix, t)
+    t = re.sub(r"[A-Za-z]{9,}", ocr_split, t)
+    ws, out, i = t.split(' '), [], 0
+    while i < len(ws):      # a word split at a line end whose hyphen was lost: ques tion, improb able
+        a, b = ws[i], ws[i + 1] if i + 1 < len(ws) else ''
+        ca, cb = re.sub(r'^\W+', '', a), re.sub(r'\W+$', '', b)
+        if ca.isalpha() and cb.isalpha() and cb.islower() and len(ca) > 1 and len(cb) > 1 \
+                and (ca + cb).lower() in _VOCAB and (ca.lower() not in _VOCAB or cb not in _VOCAB):
+            out.append(a + b)
+            i += 2
+            continue
+        out.append(a)
+        i += 1
+    return ' '.join(out)
+
+
+
+def ocr_split(m):
+    """Words the scanner ran together (andnottheStates, respectivecovenantsand) split into common words, when the run is not
+    a word itself and divides into at most five common words of two letters or more (a and I alone)."""
+    w = m.group(0)
+    if w.lower() in _VOCAB or (w[0].isupper() and w[1:].islower()):
+        return w      # a word, or a capitalized one (more often a name: Woodbridge)
+    common = getattr(ocr_split, 'common', None)
+    if common is None:
+        v = long_s_vocab()
+        common = ocr_split.common = {x for x, n in v.items() if n >= 50 and x in _VOCAB and (len(x) > 1 or x in ('a', 'i'))}
+    import math
+    freq = long_s_vocab()
+    low = w.lower()
+    best = [None] * (len(low) + 1)
+    best[0] = []
+    for i in range(1, len(low) + 1):
+        for j in range(max(0, i - 16), i):
+            if best[j] is not None and low[j:i] in common:
+                cand = best[j] + [(j, i)]
+                score = lambda c: (len(c), -sum(math.log(freq.get(low[x:y], 1)) for x, y in c))
+                if best[i] is None or score(cand) < score(best[i]):
+                    best[i] = cand
+    if best[-1] is None or len(best[-1]) > 5 or len(best[-1]) < 2:
+        return w
+    return ' '.join(w[j:i] for j, i in best[-1])
+
+
+def ocr_tidy(out, sel):
+    """Page breaks undone: a running head left as a heading (VOL. V.— 18., JAY TO PRESIDENT WASHINGTON.) that interrupts a
+    sentence is dropped, and a paragraph that stops mid-sentence at the foot of a page is joined to the next one."""
+    heads = re.compile(sel['heads']) if sel.get('heads') else None
+    end = re.compile(r'[.?!:;"”’\')\]—]$')
+    res = []
+    for k, t in out:
+        if k == 'h' and not (heads and heads.match(t)):
+            if re.search(r'\bVOL\b', t) or (res and res[-1][0] == 'p' and not end.search(res[-1][1])):
+                continue
+        if k == 'p' and res and res[-1][0] == 'p' and re.search(r'(?:[a-z,&]|[a-z]-)$', res[-1][1]) and len(res[-1][1]) > 40:
+            prev = res[-1][1]
+            res[-1] = ['p', prev[:-1] + t if prev.endswith('-') and t[:1].islower() else prev + ' ' + t]
+            continue
+        if sel.get('drop_re') and re.search(sel['drop_re'], t):
+            continue
+        res.append([k, t])
+    return res
 
 
 OCR_FIX = f'{RAW}/ocr_fixed.json'      # cache: sha1 of the OCR paragraph -> corrected text (or the OCR text when rejected)
@@ -1343,7 +1488,16 @@ def build_collection(bid, title, author, year, corner, items):
         if src == 'tcp':
             for head, d in tcp_divs(ref, sel):
                 m = re.search(r'\b(?:NUMBER|LETTER|No\.)\s*([IVXL]+)\b', head, re.I)
-                parts.append((fmt.format(num=m.group(1).upper() if m else '', head=tidy_head(head)), tcp_blocks(d)))
+                b = tcp_blocks(d)
+                if sel.get('start'):      # a passage of the division: from the block matching start to the one matching end
+                    i = next((i for i, x in enumerate(b) if re.search(sel['start'], x[1])), None)
+                    if i is None:
+                        continue
+                    j = next((j for j in range(i, len(b)) if sel.get('end') and re.search(sel['end'], b[j][1])), len(b) - 1)
+                    b = b[i:j + 1]
+                if b and re.fullmatch(r'THE END\.?', b[-1][1].strip()):
+                    b = b[:-1]
+                parts.append((fmt.format(num=m.group(1).upper() if m else '', head=tidy_head(head)), b))
             srcs.append(f"{ {'A': 'EEBO-TCP', 'B': 'EEBO-TCP', 'K': 'ECCO-TCP'}.get(ref[0], 'Evans-TCP')} {ref}")
         elif src == 'txt':       # a passage of a plain-text e-book
             b = txt_passage(ref, sel)
@@ -1575,7 +1729,7 @@ def ocr_blocks(txt, opt):
             else:
                 t += ' ' + x
         t = t.replace('¬', '')
-        t = re.sub(r'(?<=[a-z,.;:)”"’\]])\d{1,3}(?=[\s,.;:]|$)', '', t)      # a note number set against a word
+        t = re.sub(r'(?<!\d[,.])(?<=[a-z,.;:)”"’\]])\d{1,3}(?=[\s,.;:]|$)', '', t)      # a note number set against a word
         t = re.sub(r'(?<=[.;:)”"’\]*])\s\d{1,2}(?=\s[A-Z(“"]|$)', '', t)       # ... or set after the sentence
         t = re.sub(r'\s+([,.;:])', r'\1', t).strip()
         if not t:
