@@ -284,3 +284,7 @@ later phases proceed.
 - **Shipped:** add3 finished (7,093); verify pass (652 new) done; `--prune` dropped 1,885 off-topic, leaving ~5.2k books; enrich rebuilt (1,005 articles); stamped, fix_text, pushed. (One verify start crashed because classify was rewriting classified.json at the same moment; just rerun.)
 - **Still running:** repo_urls (core_repo_apply almost nothing linkable), enrich_tags, core_cites. Phase 7 (syllabi) was redesigned by another session.
 - **Waiting on output that does not exist yet:** repo_urls rows, enrich_tags volume.
+
+### 2026-12-01 (runner 26, Sonnet) - enrich rebuild
+- **Shipped:** enrich rebuilt (1,297 articles), stamped, fix_text, pushed. Jobs running: repo_urls (10.8k of 11.1k rows; core_repo_apply dry run: 21 candidates, 0 linked), enrich_tags, core_cites.
+- **Waiting on output that does not exist yet:** repo_urls last rows, enrich_tags volume. Phases 1-7 otherwise done; phase 8 final catch-up pending those.
