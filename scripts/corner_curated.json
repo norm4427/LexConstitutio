@@ -120,6 +120,30 @@
       "author": "Iredell, Jefferson",
       "year": "1788–1789",
       "desc": "Iredell answers Mason; Jefferson on whether one generation may bind the next."
+    },
+    "pacificus-helvidius": {
+      "name": "The Letters of Pacificus and Helvidius",
+      "author": "Hamilton, Madison",
+      "year": "1793",
+      "desc": "Hamilton defends the Neutrality Proclamation as an exercise of executive power; Madison answers that war and treaties belong to Congress."
+    },
+    "lincoln-constitution": {
+      "name": "Lincoln on the Constitution",
+      "author": "Abraham Lincoln",
+      "year": "1854–1863",
+      "desc": "Peoria, the Dred Scott speech, the July 4, 1861 message and the Corning letter on habeas corpus."
+    },
+    "reconstruction-congress": {
+      "name": "Reconstruction in Congress",
+      "author": "Bingham, Howard, the Joint Committee, Congress",
+      "year": "1865–1875",
+      "desc": "The Black Codes, the speeches and report behind the Fourteenth Amendment, and the enforcement statutes."
+    },
+    "later-essays": {
+      "name": "Dicey, Wilson and Thayer",
+      "author": "A. V. Dicey, Woodrow Wilson, James Bradley Thayer",
+      "year": "1885–1893",
+      "desc": "Parliamentary sovereignty and the rule of law, the study of administration, and the rule of clear mistake."
     }
   },
   "passages": [
@@ -654,7 +678,7 @@
       "topic": "search",
       "s": "charters-liberty",
       "book": "charters-liberty",
-      "part": 7,
+      "part": 9,
       "block": 22,
       "loc": "Entick v. Carrington (1765)",
       "auto": 1,
@@ -841,7 +865,7 @@
       "topic": "natural-rights",
       "s": "charters-liberty",
       "book": "charters-liberty",
-      "part": 10,
+      "part": 12,
       "block": 7,
       "loc": "Declaration and Resolves (1774)",
       "auto": 1
@@ -867,6 +891,251 @@
       "auto": 1,
       "from": "I set out on this ground which I suppose",
       "to": "y may give it to his creditor."
+    },
+    {
+      "topic": "speech-press",
+      "s": "charters-liberty",
+      "book": "charters-liberty",
+      "part": 7,
+      "block": 118,
+      "loc": "Andrew Hamilton for Zenger (1735)",
+      "auto": 1,
+      "from": "It is the Cause of Liberty, and I make n",
+      "to": "by speaking and writing Truth."
+    },
+    {
+      "topic": "search",
+      "s": "charters-liberty",
+      "book": "charters-liberty",
+      "part": 8,
+      "block": 8,
+      "loc": "Otis on the writs of assistance (1761)",
+      "auto": 1
+    },
+    {
+      "topic": "judicial-review",
+      "s": "founding-letters",
+      "book": "founding-letters",
+      "part": 1,
+      "block": 2,
+      "loc": "Iredell to Spaight, Aug. 26, 1787",
+      "auto": 1,
+      "from": "In regard to the late decision at Newber",
+      "to": "ust, necessarily, be compared."
+    },
+    {
+      "topic": "amendment",
+      "s": "founding-letters",
+      "book": "founding-letters",
+      "part": 4,
+      "block": 4,
+      "loc": "Madison to Jefferson, Oct. 17, 1788",
+      "auto": 1,
+      "from": "One of the objections in New England was",
+      "to": " opposed to a popular current."
+    },
+    {
+      "topic": "separation",
+      "s": "founding-letters",
+      "book": "founding-letters",
+      "part": 8,
+      "block": 1,
+      "loc": "The Justices to Washington, Aug. 8, 1793",
+      "auto": 1
+    },
+    {
+      "topic": "executive",
+      "s": "pacificus-helvidius",
+      "book": "pacificus-helvidius",
+      "part": 1,
+      "block": 32,
+      "loc": "Pacificus No. I (1793)",
+      "auto": 1
+    },
+    {
+      "topic": "war",
+      "s": "pacificus-helvidius",
+      "book": "pacificus-helvidius",
+      "part": 8,
+      "block": 19,
+      "loc": "Helvidius No. I (1793)",
+      "auto": 1
+    },
+    {
+      "topic": "war",
+      "s": "pacificus-helvidius",
+      "book": "pacificus-helvidius",
+      "part": 11,
+      "block": 11,
+      "loc": "Helvidius No. IV (1793)",
+      "auto": 1,
+      "from": "In no part of the constitution is more w",
+      "to": "and which is to dispense them."
+    },
+    {
+      "topic": "federalism",
+      "s": "early-republic",
+      "book": "early-republic",
+      "part": 17,
+      "block": 2,
+      "loc": "Calhoun, Fort Hill Address (1831)",
+      "auto": 1,
+      "from": "The great and leading principle is, that",
+      "to": "of our political institutions."
+    },
+    {
+      "topic": "slavery",
+      "s": "lincoln-constitution",
+      "book": "lincoln-constitution",
+      "part": 1,
+      "block": 24,
+      "loc": "Lincoln at Peoria (1854)",
+      "auto": 1
+    },
+    {
+      "topic": "judicial-review",
+      "s": "lincoln-constitution",
+      "book": "lincoln-constitution",
+      "part": 2,
+      "block": 11,
+      "loc": "Lincoln on Dred Scott (1857)",
+      "auto": 1
+    },
+    {
+      "topic": "habeas",
+      "s": "lincoln-constitution",
+      "book": "lincoln-constitution",
+      "part": 3,
+      "block": 18,
+      "loc": "Lincoln, Message of July 4, 1861",
+      "auto": 1,
+      "from": "To state the question more directly, are",
+      "to": "ved that any law was violated."
+    },
+    {
+      "topic": "habeas",
+      "s": "lincoln-constitution",
+      "book": "lincoln-constitution",
+      "part": 4,
+      "block": 7,
+      "loc": "Lincoln to Erastus Corning (1863)",
+      "auto": 1
+    },
+    {
+      "topic": "slavery",
+      "s": "reconstruction-congress",
+      "book": "reconstruction-congress",
+      "part": 1,
+      "block": 13,
+      "loc": "Mississippi Vagrant Law (1865)",
+      "auto": 1
+    },
+    {
+      "topic": "privileges",
+      "s": "reconstruction-congress",
+      "book": "reconstruction-congress",
+      "part": 2,
+      "block": 9,
+      "loc": "Bingham in the House, Feb. 28, 1866",
+      "auto": 1,
+      "from": "\"Oh, we favor that; we agree with the Pr",
+      "to": "we have heard on this subject."
+    },
+    {
+      "topic": "privileges",
+      "s": "reconstruction-congress",
+      "book": "reconstruction-congress",
+      "part": 3,
+      "block": 12,
+      "loc": "Howard in the Senate, May 23, 1866",
+      "auto": 1
+    },
+    {
+      "topic": "due-process",
+      "s": "reconstruction-congress",
+      "book": "reconstruction-congress",
+      "part": 3,
+      "block": 14,
+      "loc": "Howard in the Senate, May 23, 1866",
+      "auto": 1,
+      "from": "The last two clauses of the first sectio",
+      "to": "Is it not time, Mr."
+    },
+    {
+      "topic": "citizenship",
+      "s": "reconstruction-congress",
+      "book": "reconstruction-congress",
+      "part": 4,
+      "block": 103,
+      "loc": "Joint Committee on Reconstruction, proposed amendment (1866)",
+      "auto": 1
+    },
+    {
+      "topic": "habeas",
+      "s": "reconstruction-congress",
+      "book": "reconstruction-congress",
+      "part": 5,
+      "block": 4,
+      "loc": "Ku Klux Klan Act (1871), § 4",
+      "auto": 1,
+      "from": "That whenever in any State or part of a ",
+      "to": "t regular session of Congress."
+    },
+    {
+      "topic": "citizenship",
+      "s": "reconstruction-congress",
+      "book": "reconstruction-congress",
+      "part": 6,
+      "block": 4,
+      "loc": "Civil Rights Act of 1875, § 1",
+      "auto": 1
+    },
+    {
+      "topic": "common-law",
+      "s": "later-essays",
+      "book": "later-essays",
+      "part": 2,
+      "block": 40,
+      "loc": "Dicey, the rule of law (1889)",
+      "auto": 1
+    },
+    {
+      "topic": "supremacy",
+      "s": "later-essays",
+      "book": "later-essays",
+      "part": 1,
+      "block": 3,
+      "loc": "Dicey, parliamentary sovereignty (1889)",
+      "auto": 1
+    },
+    {
+      "topic": "separation",
+      "s": "later-essays",
+      "book": "later-essays",
+      "part": 3,
+      "block": 5,
+      "loc": "Wilson, The Study of Administration (1887)",
+      "auto": 1
+    },
+    {
+      "topic": "judicial-review",
+      "s": "later-essays",
+      "book": "later-essays",
+      "part": 4,
+      "block": 39,
+      "loc": "Thayer, the rule of clear mistake (1893)",
+      "auto": 1,
+      "from": "That is precisely the significance of th",
+      "to": "ed with the duty of making it."
+    },
+    {
+      "topic": "religion",
+      "s": "religious-liberty",
+      "book": "religious-liberty",
+      "part": 4,
+      "block": 7,
+      "loc": "Madison, Detached Memoranda (c. 1817)",
+      "auto": 1
     }
   ]
 }

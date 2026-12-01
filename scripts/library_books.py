@@ -1303,6 +1303,7 @@ def ocr_marks(t):
         r = best[0]
         return r.capitalize() if core[0].isupper() else r
     t = re.sub(r"[A-Za-z][A-Za-z0-9^*■•|}{\[\])>/\\]*[A-Za-z]", fix, t)
+    t = re.sub(r"(?<![\w'’])[A-Za-z][A-Za-z0-9|\\/^(){}\[\]-]*[A-Za-z0-9](?![\w'’])", ocr_confuse, t)
     t = re.sub(r"[A-Za-z]{9,}", ocr_split, t)
     ws, out, i = t.split(' '), [], 0
     while i < len(ws):      # a word split at a line end whose hyphen was lost: ques tion, improb able
@@ -1317,6 +1318,47 @@ def ocr_marks(t):
         i += 1
     return ' '.join(out)
 
+
+
+
+# what the scanner reads for what was printed (OCR -> print), tried one or two at a time on a word no clean book uses
+OCR_CONFUSIONS = [('li', 'h'), ('ii', 'u'), ('ii', 'n'), ('rn', 'm'), ('in', 'm'), ('iu', 'm'), ('c', 'e'), ('e', 'c'), ('f', 't'), ('t', 'f'),
+                  ('l', 'i'), ('i', 'l'), ('1', 'l'), ('1', 'i'), ('I', 'l'), ('0', 'o'), ('6', 'o'), ('(5', 'e'), ('5', 's'), ('vv', 'w'),
+                  ('v/', 'w'), ('\\v', 'w'), ('cl', 'd'), ('d', 'cl'), ('h', 'b'), ('b', 'h'), ('u', 'n'), ('n', 'u'), ('lf', 'ff'),
+                  ('fi', 'q'), ('IJ', 'U'), ('AV', 'W'), ('tl', 'd'), ('ri', 'n'), ('o', 'e'), ('a', 'o'), ('j', 'g'), ('y', 'g'), ('|', 'l'),
+                  ('/', 'l'), ('^', ''), ('-', ''), ('}', 'y'), (')', 'j'), ('i)', 'p'), (']', 'j'), ('8', 's'), ('3', 's')]
+
+
+def ocr_confuse(m):
+    """A misread word repaired by the scanner's usual confusions (tlie -> the, riglit -> right, IJnitcd -> United): the
+    word must be unknown to the clean books, and exactly one repair must give a common word (the commonest wins only
+    when it is far commoner than the next)."""
+    w = m.group(0)
+    if len(w) < 4 or w.isupper() or (w.isalpha() and w.lower() in _VOCAB) or PERIOD_SPELLING.match(w):
+        return w
+    if not (re.search(r'[0-9|\/^(){}\[\]]|li|ii|rn|vv|lf|IJ|AV', w) or (w[1:] != w[1:].lower() and not w.isupper())):
+        return w      # no mark of the scanner on it: it may be a rare or foreign word (dross, ley)
+    freq = long_s_vocab()
+    name = w[0].isupper() and w[1:].islower()
+    seen, frontier = {w}, [w]
+    for _ in range(2):
+        nxt = []
+        for x in frontier:
+            for a, b in OCR_CONFUSIONS:
+                i = x.find(a)
+                while i >= 0:
+                    y = x[:i] + b + x[i + len(a):]
+                    if y not in seen:
+                        seen.add(y)
+                        nxt.append(y)
+                    i = x.find(a, i + 1)
+        frontier = nxt
+    cands = sorted(((freq.get(y.lower(), 0), y) for y in seen if y != w and y.isalpha() and y.lower() in _VOCAB), reverse=True)
+    need = 200 if name else 50       # a capitalized unknown is more often a name: only a common word replaces it
+    if not cands or cands[0][0] < need or (len(cands) > 1 and cands[1][0] * 5 > cands[0][0]):
+        return w
+    y = cands[0][1].lower()
+    return y.upper() if w.isupper() else y.capitalize() if w[0].isupper() or w[0] in 'IJ' and len(w) > 1 and w[1].isupper() else y
 
 
 def ocr_split(m):
