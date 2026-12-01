@@ -279,3 +279,8 @@ later phases proceed.
 - **Shipped:** enrich rebuilt (555 articles), stamped, fix_text, pushed. books_classify finished (24,270); started `books_add.py --limit 4500` (log `data/raw/books_cands/add3.log`, ~75 min; plain python path is `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`, `python` on PATH fails). core_repo_apply dry run: 16 candidates, 0 linked (repo_urls 9.0k of 11k).
 - **Next:** when add3.log ends "now N books": `books_verify.py` (real pass via worker job 14), then `--prune`, stamp, fix_text, commit books.js, push. Do not commit books.js before the verify pass.
 - **Waiting on output that does not exist yet:** books_add finish, then verify; repo_urls rows; enrich_tags volume.
+
+### 2026-12-01 (runner 25, Sonnet) - books expansion shipped
+- **Shipped:** add3 finished (7,093); verify pass (652 new) done; `--prune` dropped 1,885 off-topic, leaving ~5.2k books; enrich rebuilt (1,005 articles); stamped, fix_text, pushed. (One verify start crashed because classify was rewriting classified.json at the same moment; just rerun.)
+- **Still running:** repo_urls (core_repo_apply almost nothing linkable), enrich_tags, core_cites. Phase 7 (syllabi) was redesigned by another session.
+- **Waiting on output that does not exist yet:** repo_urls rows, enrich_tags volume.
