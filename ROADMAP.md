@@ -243,3 +243,7 @@ later phases proceed.
 ### 2026-11-30 (runner 18, Sonnet) - worker fix, enrich rebuild
 - The worker had restarted the four finished CORE harvest shards (no completion pattern); fixed in `local_llm_worker.ps1` and stopped them. Enrich rebuilt (140 articles, pushed). `books_add.py --limit 4500` at ~3.2k (add2.log); core_repo_apply dry run still 8 candidates, 0 linked (repo_urls ~3.4k of 11k).
 - Waiting on output that does not exist yet: books_add finish (then books_verify, prune), repo_urls rows, enrich_tags volume. Owner: recreate the daily media scheduled task.
+
+### 2026-11-30 (runner 19, Sonnet) - verify pass queued on new books
+- `books_add.py --limit 4500` finished (6,442 books in the working tree's `docs/data/books.js`, NOT committed). Moved the old verify.log aside and restarted `books_verify.py` via the worker to check the new books. When `data/raw/books_cands/verify.log` ends "finished": `books_verify.py --prune`, stamp, fix_text, commit books.js, push. Enrich rebuilt (160 articles) and pushed. core_repo_apply dry run: 9 candidates, 0 linked (repo_urls 4.4k of 11k).
+- Waiting on output that does not exist yet: verify pass, repo_urls rows, enrich_tags volume. Other session's library files left uncommitted. Owner: recreate the daily media scheduled task.
