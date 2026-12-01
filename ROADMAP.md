@@ -300,3 +300,7 @@ later phases proceed.
 ### 2026-12-01 (runner 29, Sonnet) - enrich rebuild
 - **Shipped:** enrich rebuilt (2,530 articles), stamped, fix_text, pushed. Jobs (repo_urls, enrich_tags, core_cites) still running. 
 - **Waiting on output that does not exist yet:** repo_urls last rows, enrich_tags volume. Phase 8 final catch-up pending those. Usage 36% weekly at start. No questions for the owner.
+
+### 2026-12-01 (runner 30, Sonnet) - enrich rebuild
+- **Shipped:** enrich rebuilt (2,920 articles), stamped, fix_text, pushed. Jobs (enrich_tags, core_cites) running; worker restarted books_classify (log ends "finished 24272", harmless; worker pattern may need a check). repo_urls finished.
+- **Waiting on output that does not exist yet:** enrich_tags volume. Phase 8 final catch-up pending. Usage 36% weekly at start. No questions for the owner.
