@@ -269,3 +269,8 @@ later phases proceed.
 ### 2026-11-30 (runner 22, Sonnet) - enrich rebuild
 - Enrich rebuilt (337 articles), stamped, pushed. Jobs running: books verify pass on the 6,442 books (then `books_verify.py --prune`, stamp, fix_text, commit books.js), repo_urls ~7.2k of 11k (core_repo_apply dry run: 13 candidates, 0 linked), enrich_tags volume.
 - Waiting on output that does not exist yet: verify finish, repo_urls rows, enrich_tags volume. Other session's library files left uncommitted.
+
+### 2026-11-30 (runner 23, Sonnet) - books verify pruned and shipped
+- **Shipped (3110bd8):** verify pass on the 6,442 books finished; `books_verify.py --prune` dropped 1,641 off-topic titles; enrich rebuilt (396 articles); stamped, fix_text, pushed. Other session's library files left uncommitted.
+- **Running:** books_classify (~19k of ~34k; then `books_add.py --limit N`, verify, prune), repo_urls 8.1k of 11k (core_repo_apply dry run: 15 candidates, 0 linked), enrich_tags, core_cites.
+- **Waiting on output that does not exist yet:** classify finish, repo_urls rows, enrich_tags volume.
