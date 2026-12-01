@@ -312,3 +312,7 @@ later phases proceed.
 ### 2026-12-01 (runner 32, Sonnet) - enrich rebuild
 - **Shipped:** enrich rebuilt (3,722 articles), stamped, fix_text, pushed. enrich_tags and core_cites still running.
 - **Waiting on output that does not exist yet:** enrich_tags volume. Phase 8 final catch-up pending. Usage 38% weekly. No questions for the owner.
+
+### 2026-12-01 (runner 33, Sonnet) - enrich rebuild
+- **Shipped:** enrich rebuilt (4,123 articles), stamped, fix_text, pushed (862966b). enrich_tags and core_cites running.
+- **Waiting on output that does not exist yet:** enrich_tags volume. Phase 8 final catch-up pending. Usage 38% weekly. No questions for the owner.
