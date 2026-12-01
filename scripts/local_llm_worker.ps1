@@ -36,7 +36,10 @@ if (Test-Path "$repo\data\raw\fulltext\_reread.txt") {
   Start-Job2 'ids=' 'scripts/fulltext_cites.py fetch ids=data/raw/fulltext/_reread.txt' 'data/raw/fulltext/reread.log'
 }
 # 4. Local model reads the citation fragments the patterns could not parse
-Start-Job2 'local_llm_cites\.py' 'scripts/local_llm_cites.py' 'data/raw/fulltext/llm_cites.log'
+# Paused by the owner (Nov 30): low yield (~1 extra citation per article); delete data/raw/fulltext/PAUSED_CITES to resume.
+if (Test-Path "$repo\data\raw\fulltext\PAUSED_CITES") { 'paused by owner: local_llm_cites.py' } else {
+  Start-Job2 'local_llm_cites\.py' 'scripts/local_llm_cites.py' 'data/raw/fulltext/llm_cites.log'
+}
 # 5. CORE harvest (key active to ~Dec 29, 2026): 4 shards, resumable. Output in data/raw/core/
 New-Item -ItemType Directory -Force "$repo\data\raw\core" | Out-Null
 foreach ($i in 0..3) { Start-Job2 "core_harvest\.py 100000 $i 4" "scripts/core_harvest.py 100000 $i 4" "data/raw/core/harvest$i.log" "finished \d+" }

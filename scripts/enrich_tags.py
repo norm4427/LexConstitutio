@@ -27,12 +27,18 @@ def check(res, text):
 def main():
     lim = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else 10**9
     done = json.load(open(P, encoding='utf-8')) if os.path.exists(P) else {}
-    files = sorted(glob.glob('data/raw/core/txt/*.txt')); n = 0
+    # most-cited articles first (articles.js `c`), so the most-visited pages get tags soonest; input kept short (abstract + the
+    # article's opening, ~3,500 characters) because the shared GPU, not the text, is the bottleneck (owner, Nov 30)
+    s = open('docs/data/articles.js', encoding='utf-8').read()
+    A = {a['id']: a for a in json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['articles']}
+    files = sorted(glob.glob('data/raw/core/txt/*.txt'), key=lambda f: -int(A.get(os.path.basename(f)[:-4], {}).get('c') or 0)); n = 0
     for f in files:
         aid = os.path.basename(f)[:-4]
         if aid in done: continue
-        text = re.sub(r'\s+', ' ', open(f, encoding='utf-8', errors='ignore').read())[:6000]
-        if len(text) < 1500: done[aid] = None; continue
+        body = re.sub(r'\s+', ' ', open(f, encoding='utf-8', errors='ignore').read())
+        if len(body) < 1500: done[aid] = None; continue
+        ab = re.sub(r'\s+', ' ', (A.get(aid, {}).get('ab') or '')).strip()[:1200]
+        text = ((f'Abstract: {ab}\n\n' if ab else '') + body[:3500 - len(ab)])
         try: res = check(ask(text), text)
         except Exception as e: print('model error', e, flush=True); time.sleep(30); continue
         done[aid] = res; n += 1

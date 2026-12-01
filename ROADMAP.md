@@ -59,6 +59,9 @@ context and answer questions.
 - **AI briefs are paused by the owner (Nov 30)** so enrichment (`enrich_tags.py`), book sorting and the citation fixes get the
   GPU. Don't restart `local_llm_briefs.py` while `data/raw/aibriefs/PAUSED` exists. When enrich_tags, books_classify and
   local_llm_cites have all finished, delete that file and rerun the worker to resume briefs.
+- **Citation fixes (`local_llm_cites.py`) are paused by the owner (Nov 30)**: low yield (~1 extra citation per article). Don't
+  restart it while `data/raw/fulltext/PAUSED_CITES` exists. Resume it (delete the file) only after enrich_tags and books_classify
+  finish, and before resuming briefs. `enrich_tags.py` now runs most-cited articles first with a short input (abstract + opening).
 - The daily media scheduled task exists and works (it starts `scripts/media_daily.ps1`). Don't carry "Owner: recreate the
   daily media scheduled task" into log entries any more.
 - The GPU runs one model job at a time. The AI brief writer (`local_llm_briefs.py`) may be stopped and restarted (it
