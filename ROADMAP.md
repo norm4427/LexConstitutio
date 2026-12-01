@@ -254,3 +254,7 @@ later phases proceed.
 ### 2026-11-30 (runner 20, Sonnet) - enrich fix
 - Fixed `build_enrich.py` (crashed on null entries in tags.json); enrich rebuilt with 218 articles, pushed (20af81e). All worker jobs running; verify pass on the 6,442 books still going (then `books_verify.py --prune`, stamp, fix_text, commit books.js); repo_urls ~5.3k of 11k, core_repo_apply still has almost nothing linkable.
 - Waiting on output that does not exist yet: verify pass finish, repo_urls rows, enrich_tags volume. Other session's library files left uncommitted. Owner: recreate the daily media scheduled task is no longer needed.
+
+### 2026-11-30 (runner 21, Sonnet) - enrich rebuild
+- Enrich rebuilt (258 articles). Jobs all running: books verify pass ~1.7k of 6.4k (then `books_verify.py --prune`, stamp, fix_text, commit books.js), repo_urls ~6.2k of 11k (core_repo_apply dry run: 12 candidates, 0 linked), enrich_tags volume.
+- Waiting on output that does not exist yet: verify finish, repo_urls rows, enrich_tags volume. Other session's library files left uncommitted.
