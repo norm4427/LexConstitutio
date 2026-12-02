@@ -1227,6 +1227,21 @@
         ${syl ? `<p class="attrib">The syllabus prepared by the Reporter of Decisions and printed with the opinion${h.cite ? ' at ' + esc(h.cite) : ''} (public domain; it is not part of the Court's opinion), read by OCR from the <a href="${esc(c.pdf || 'https://www.loc.gov/collections/united-states-reports/')}" target="_blank" rel="noopener">Library of Congress scan</a>, so it may contain scanning errors.</p>` : `<p class="attrib">The reporter's headnotes and statement of the case printed with the opinion${h.cite ? ' at ' + esc(h.cite) : ''} (public domain), from the <a href="https://case.law/" target="_blank" rel="noopener">Caselaw Access Project</a> (Harvard Law School Library). The text was read from page scans by OCR and may contain scanning errors.</p>`}</section>`;
     }).catch(() => {});
   }
+  /* The official U.S. Reports syllabus beside an Oyez summary (data/syllabi/<decade>.js, scripts/syllabi_both.py), as a
+     collapsed block under the Oyez text, each labelled with its source. */
+  function syllabusBeside(el, c) {
+    const dec = String(Math.floor((c.y || 0) / 10) * 10), tk = routeToken;
+    loadData('syllabi-index', 'SYLLABI_INDEX').catch(() => []).then(ix => (ix || []).includes(dec) ? loadScriptOnce(`data/syllabi/${dec}.js`).then(() => (window.SYLLABI || {})[c.id]) : null).then(h => {
+      if (!h || tk !== routeToken || !el.isConnected) return;
+      const d = document.createElement('details');
+      d.className = 'headnotes syl-beside';
+      d.innerHTML = `<summary><b>Official syllabus</b> <small>from the United States Reports</small></summary>
+        <div class="prose-sm">${h.h.split('\n').map(p => `<p>${esc(p)}</p>`).join('')}</div>
+        <p class="attrib">The syllabus prepared by the Reporter of Decisions and printed with the opinion${h.cite ? ' at ' + esc(h.cite) : ''} (public domain; it is not part of the Court's opinion), read by OCR from the <a href="${esc(c.pdf || 'https://www.loc.gov/collections/united-states-reports/')}" target="_blank" rel="noopener">Library of Congress scan</a>, so it may contain scanning errors. The summary above is Oyez's.</p>`;
+      const at = el.querySelector(':scope > .attrib');
+      at ? at.before(d) : el.appendChild(d);
+    }).catch(() => {});
+  }
   function aiBrief(el, c) {
     const dec = String(Math.floor((c.y || 0) / 10) * 10);
     const tk = routeToken;
@@ -1806,6 +1821,7 @@
         d.conclusion ? `<h2>Conclusion</h2><div class="prose-sm">${htmlParas(d.conclusion)}</div>` : ''
       ].join('') || '<p class="muted-line">Oyez has no written summary for this case.</p>';
       if (!d.facts_of_the_case && !d.conclusion) { headnotes(live, c); aiBrief(live, c); }
+      if (d.facts_of_the_case || d.conclusion) syllabusBeside(live, c);
       live.insertAdjacentHTML('beforeend', '<p class="attrib">Summary text © Oyez (oyez.org), used under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>.</p>');
       statutify([app.querySelector('.article .abstract'), app.querySelector('.article .callout'), live]);
       // precedents named in Oyez's summary, plus Oyez's own related-case links

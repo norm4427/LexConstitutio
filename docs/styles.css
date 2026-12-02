@@ -631,3 +631,6 @@ body.ws-on .oc-btn { bottom: 14px; right: 14px; }
 .oc-ai { font-size: 12.5px !important; padding: 6px 9px; border-radius: 8px; background: var(--bg-sunk); color: var(--ink-2) !important; }
 .oc-case-link { margin: 14px 0 0; font-size: 14px; }
 .oc-case-link a { color: var(--accent); font-weight: 600; }
+.syl-beside { margin: 14px 0 0; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--bg-elev); }
+.syl-beside > summary { cursor: pointer; color: var(--ink); } .syl-beside > summary small { color: var(--ink-3); font-size: 12.5px; margin-left: 4px; }
+.syl-beside[open] > summary { margin-bottom: 8px; }
