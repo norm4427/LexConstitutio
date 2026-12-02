@@ -1,5 +1,5 @@
 /* Articles sub-tabs, advanced doctrine, Originalist's Corner, library reader */
-.subtabs { display: flex; gap: 6px; margin-top: 18px; border-bottom: 1px solid var(--line); }
+.subtabs { display: flex; gap: 6px; margin-top: 18px; border-bottom: 1px solid var(--line); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .subtabs a { padding: 9px 14px; font-size: 14px; font-weight: 600; color: var(--ink-3); border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .subtabs a:hover { color: var(--ink); }
 .subtabs a.on { color: var(--ink); border-bottom-color: var(--accent); }

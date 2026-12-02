@@ -64,7 +64,7 @@
 
 /* case page tabs and the Authorities & quotes tab */
 .article.article-wide { grid-template-columns: minmax(0, 1fr); max-width: 980px; }
-.case-tabs { margin: 0 0 22px; }
+.case-tabs { margin: 0 0 22px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .case-panel > :first-child { margin-top: 0; }
 .au-intro { font-size: 15px; color: var(--ink-2); margin: 0 0 14px; }
 .au-briefs { margin-bottom: 8px; }

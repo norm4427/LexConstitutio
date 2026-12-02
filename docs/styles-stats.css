@@ -169,6 +169,7 @@
 .st-drillhead { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 14px; margin-bottom: 6px; }
 .st-drillx { margin-left: auto; background: none; border: 0; color: var(--ink-3); font-size: 13px; cursor: pointer; }
 .st-drillbox .st-table { margin: 0; }
+@media (max-width: 680px) { .st-table { display: block; overflow-x: auto; max-width: 100%; } }
 .tr-chart { position: relative; margin: 6px 0 4px; --tr-surface: var(--bg-elev); }
 .tr-chart svg { overflow: visible; }
 .tr-hit { fill: transparent; stroke: none; }
