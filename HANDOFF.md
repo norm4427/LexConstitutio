@@ -1,7 +1,63 @@
-# Handoff notes (Nov 25–27, 2026)
+# Handoff notes (Nov 25–27, 2026; updated Dec 2, 2026)
 
 Context for picking this work up on another computer. README.md covers how the site and build work; this file covers
-what changed in this round of work, what is still running, and what does not travel with the repo.
+what changed in this round of work, what is still running, and what does not travel with the repo. `ROADMAP.md` has
+the Nov 29 requirements list, the usage-stewardship rules and a run-by-run progress log; the
+`.claude/skills/lex-constitutio/SKILL.md` skill in the parent folder holds the owner's standing instructions.
+
+## State on Dec 2, 2026 (end of the session that ran the Nov 29 roadmap)
+
+**Done:** ROADMAP phases 1–7, except as listed below:
+- CORE harvest: 25,103 articles looked up, 8,396 texts.
+- Full texts read for citations: about 17,600, about 13,300 of them from Wayback copies of Digital Commons PDFs.
+- Local-model fixes for OCR-garbled citations: all 3,727 articles. Final build `a4f7dfe` has 390k article→case links.
+- Article and case Citations tabs; 1,847 Court-cited articles added.
+- Tags and "what it argues" for 8,224 of 8,400 CORE texts.
+- Books: about 24k candidates sorted, verified and pruned.
+- Course outlines; Learning redesign; Guide moved into Learning.
+- In-site PDF viewer; side-by-side scroll fix; R2 mirror of 424 opinions.
+- Early primary sources in the Corner and outlines.
+- New news fetchers; daily media and Supreme Court tasks.
+- NYU vol. 73 dates fixed.
+
+**Still running in the background on the owner's PC** (restarted by `scripts/local_llm_worker.ps1`, which skips
+finished jobs and anything paused by a flag file):
+- `local_llm_briefs.py --generate 5000`: AI case briefs on the local model into the review store
+  `data/raw/aibriefs/local_briefs.json`. 649 of 5,000 done at 5:40 PM Dec 2. It ran about 55 an hour in the first
+  hour after resuming, but its last 150 briefs averaged 112 s each (about 32 an hour). **Projected finish: between Dec 6
+  (current pace holds) and Dec 8 (longer modern opinions slow it).** When it finishes, run
+  `local_llm_briefs.py --export <file>`, then `build_ai_briefs.py --import <file>`. The import checks every quotation
+  verbatim; fix or drop any it rejects. Then stamp, fix_text, commit and push. Nothing from the local store is live
+  until it is imported.
+- `courtlistener_daily.py`: 1,339 cases left to look up. The token allows about 125 requests a day, so it hits HTTP 429
+  and the next worker run restarts it from cache. About 11 more days, to mid-December.
+- `core_cites.py --loop`: idle. It polls for new CORE texts and has found none since the harvest finished.
+
+**Scheduled tasks on the owner's PC** (Claude app, `~/.claude/scheduled-tasks/`):
+- `lex-roadmap-runner`: Sonnet, every 4 hours at :10. It checks usage and jobs, restarts dead ones, rebuilds and
+  pushes, and writes "ALL PHASES DONE" in ROADMAP when phase 8 is complete.
+- `lex-daily-media`: Sonnet, 8 AM. It only starts `scripts/media_daily.ps1`, which runs detached.
+- `lex-scotus-refresh`: Haiku, weekdays 10:20 AM and 4:20 PM ET.
+- The daily media task owns the news APIs' daily quotas. Nothing else may run `media_fetch.py` or `media_daily.ps1`.
+- Disable these on this PC before running the same jobs from another computer.
+
+**Not done (pick up from here):**
+- Phase 8 final catch-up once briefs finish: rebuild everything, stamp, fix_text, push, update this file.
+- Phase 4: more free copies, especially for the Court-cited articles. The CORE repository-URL route gave 24
+  candidates and 0 linked, because repositories rarely expose a usable URL.
+- Phase 5 for cases: only articles have local-model tags and summaries so far.
+- Open ideas below. The owner chose not to start them yet on Dec 2.
+- WSJ news coverage. Google's Custom Search JSON API is closed to new customers, WSJ's Wayback listing times out, and
+  SCOTUSblog's API is behind Cloudflare. Only 5 SCOTUSblog links came from Wayback.
+- Bingham's speech among the early sources is the roughest transcription. Jefferson's 29 questions were not found free.
+
+**Local model setup** (owner's PC):
+- Ollama (`%LOCALAPPDATA%\Programs\Ollama`) with `qwen3:8b`; `qwen3:4b` is also pulled. The GPU is a GTX 1660 Ti
+  (6 GB), with 32 GB RAM.
+- Every request uses `num_ctx` 8192 and a 3600 s timeout, and a timeout is never recorded as a skip.
+- One model at a time: jobs share about 130–140 requests an hour.
+- Pause a job with its flag file: `data/raw/aibriefs/PAUSED` or `data/raw/fulltext/PAUSED_CITES`.
+- Python is 3.12 at `%LOCALAPPDATA%\Programs\Python\Python312`; it is not on PATH.
 
 ## Set up on a new computer
 
@@ -10,7 +66,13 @@ what changed in this round of work, what is still running, and what does not tra
    with no quotes. `scripts/local_keys.py` loads it, and every script that needs a key imports that module. Keys in use:
    `YT_API_KEY`, `NYT_API_KEY`, `GUARDIAN_API_KEY`, `COURTLISTENER_TOKEN`, `DATA_GOV_KEY` (GovInfo + Congress.gov) and
    `OPENALEX_KEY`. Optional and still blank: `S2_API_KEY`, `PODCASTINDEX_KEY`/`PODCASTINDEX_SECRET`,
-   `GOOGLE_BOOKS_KEY` and `ANTHROPIC_API_KEY` (AI case briefs). CORE was skipped because its terms don't allow a public site.
+   `GOOGLE_BOOKS_KEY` and `ANTHROPIC_API_KEY` (AI case briefs). Added Nov 29–30:
+   - `CORE_API_KEY`, which expires about Dec 29, 2026. CORE text is used only for extraction; the site links repository
+     copies, never core.ac.uk.
+   - `NEWSAPI_KEY` (dev-only plan, unused), `GNEWS_KEY`, `NEWSDATA_KEY` and `EVENTREGISTRY_KEY`.
+   - `GOOGLE_CSE_ID`. The CSE key doesn't work because the API is closed to new customers.
+
+   The file on the owner's PC has notes for each key.
 3. **`data/raw/` is gitignored** (hundreds of MB of caches), so a new machine starts without them. The scripts refetch
    what they need, but some rebuilds expect caches:
    - `data/raw/cap/scotus_compact.json` (CAP citation graph): needed by `build_case_impact.py`, `build_precedents.py`
@@ -82,7 +144,7 @@ what changed in this round of work, what is still running, and what does not tra
 - Justices: FJC education, career and confirmation facts (`justices_facts.py`).
 - Justice charts: fixed outlined labels and the collapsed hover box (`styles-stats.css`).
 
-## In progress / not committed when this was written
+## In progress / not committed when this was written (Nov 27; both items below were finished or picked up by Dec 2, see the top)
 
 - **"Works cited" lists from article footnotes.** The code is committed: `scripts/fulltext_cites.py` and the
   `docs/app.js` sections. Article pages get "Works cited", "Cases cited" and "Cited by"; case pages get "Cited in law
@@ -104,10 +166,10 @@ what changed in this round of work, what is still running, and what does not tra
 
 ## Machine-local things that don't move with the repo
 
-- **Scheduled task "Lex Constitutio: daily media searches"** (Claude app, 8:00 AM daily). It runs
-  `media_fetch.py search`, `guardian` and `nyt`, then `build_media.py`, stamp and fix_text, and commits only the media
-  files. Recreate it on the new machine, or disable it on the old one so two machines don't run it. It reports
-  "BACKLOG FINISHED" when nothing is left to search.
+- **Scheduled task "Lex Constitutio: daily media searches"** (Claude app, 8:00 AM daily). Since Dec 1 it starts
+  `scripts/media_daily.ps1` detached; the script runs every `media_fetch.py` source, `build_media.py`, stamp and
+  fix_text, commits only the media files and pushes. It logs to `data/raw/media/daily.log`. Run it on only one machine.
+- **Roadmap runner** (`lex-roadmap-runner`) and the local-model jobs: see "State on Dec 2" at the top.
 - **Scheduled task "Lex Constitutio: Supreme Court refresh"** (Claude app, Haiku, weekdays 10:20 AM and 4:20 PM ET,
   after 10 a.m. opinion releases and after the Court posts same-day argument audio). It runs only
   `python scripts/scotus_daily.py`, which refreshes the docket (docket.sh + build_docket.pl), marks a case argued once
@@ -121,5 +183,5 @@ what changed in this round of work, what is still running, and what does not tra
 - Restyle the line charts' year tooltips (they still use the browser's native tooltip).
 - Show the official U.S. Reports syllabus alongside the Oyez summary on the 267 cases that have both.
 - Add the other works printed in Wilson's vol. III (1774 Considerations, the 1787 speech, the 1791 grand-jury charge).
-- An Anthropic key would allow AI briefs for the cases still without a summary.
+- ~~An Anthropic key would allow AI briefs~~: the local model now writes them (see the top).
 - Ask Columbia, Virginia and Stanford to post back-issue PDFs. That is the main remaining route to free copies from 1964–2009.
