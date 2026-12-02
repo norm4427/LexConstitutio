@@ -143,7 +143,7 @@
   }
 
   /* ---------------------------------------------------------------- Statistics tab */
-  function viewStats(params) { A.withData([['stats', 'STATS']], S => renderStats(S, params)); }
+  function viewStats(params) { A.withData([['stats', 'STATS']], S => params.get('view') === 'trends' ? renderTrends(S) : renderStats(S, params)); }
   function renderStats(S, params) {
     const terms = S.terms;
     const t = +params.get('t') || terms[terms.length - 1].t;
@@ -152,6 +152,9 @@
     const jlink = i => R[i] && R[i][2] ? `<a href="#/justice/${esc(R[i][2])}">${esc(R[i][1])}</a>` : esc(nm(i));
     const chiefTerms = terms.filter(x => x.chief === T.chief);
     const cnt = (n, d) => d ? `${fmt(n)} <span class="muted-line">(${(100 * n / d).toFixed(1)}%)</span>` : fmt(n);
+    // dr: a count that stands for a set of cases becomes a button that lists them (see drillSetup)
+    const dr = (k, n, html) => n > 0 ? `<button type="button" class="st-drill" data-drill="${k}" aria-expanded="false" title="Show these cases">${html == null ? fmt(n) : html}</button>` : (html == null ? fmt(n) : html);
+    const sp = k => T.splits[k] || 0;
     // I(A) + I(D)
     const tA = `<table class="st-table st-num"><thead><tr><th>Justice</th><th>Opinions of the Court</th><th>Concurrences</th><th>Dissents</th><th>Total written</th><th>Dissenting votes</th><th>Nonunanimous cases</th><th>Joined the Court's opinion</th><th>With the majority</th></tr></thead><tbody>
       ${T.A.map(a => `<tr><td>${jlink(a[0])}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td><td><b>${a[1] + a[2] + a[3]}</b></td><td>${a[4]}</td><td>${a[6]}</td><td>${cnt(a[7], a[6])}</td><td>${cnt(a[8], a[6])}</td></tr>`).join('')}
@@ -180,7 +183,8 @@
     app().innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Statistics</span></div>
         <h1>Supreme Court statistics</h1><p>Term-by-term tables computed from the ${SCDB} for every Term from 1791 to 2025, with each case classed by ideological direction and by an institutionalism index.</p>
-        ${A.scotusTabs('stats')}</div>
+        ${A.scotusTabs('stats')}
+        <div class="seg st-views" role="group" aria-label="Statistics view"><a class="on" href="${hashFor('stats', { t: T.t })}">By Term</a><a href="${hashFor('stats', { view: 'trends' })}">Trends across Terms</a></div></div>
       <div class="wrap" style="padding-bottom:48px">
         <form class="st-pick" id="st-pick"><label>Term <select id="st-term">${terms.slice().reverse().map(x => `<option value="${x.t}" ${x.t === T.t ? 'selected' : ''}>October Term ${x.t}${x.t >= 1791 ? '' : ''}</option>`).join('')}</select></label>
           <span class="muted-line">${esc(T.chief)} Court · ${fmt(T.n)} cases decided with an opinion after oral argument</span>
@@ -189,10 +193,10 @@
         <div class="st-kpis st-kpis-wide">
           <div><b>${fmt(T.n)}</b><span>cases</span></div>
           <div><b>${pct(100 * T.C[0] / T.n)}</b><span>unanimous</span></div>
-          <div><b>${T.splits['5-4'] || 0}</b><span>5–4 decisions</span></div>
+          <div><b>${dr('s:5-4', sp('5-4'))}</b><span>5–4 decisions</span></div>
           <div><b>${pct(100 * T.dir[0] / Math.max(1, T.dir[0] + T.dir[1]))}</b><span>liberal outcomes</span></div>
-          <div><b>${I.overr}</b><span>overruled precedent</span></div>
-          <div><b>${I.fed + I.state + I.local}</b><span>laws struck down</span></div>
+          <div><b>${dr('alt', I.overr)}</b><span>formally altered precedent</span></div>
+          <div><b>${dr('uncon', I.fed + I.state + I.local)}</b><span>laws struck down</span></div>
         </div>
 
         <h2 class="section-h">I(A) Actions of individual justices · I(D) Nonunanimous cases</h2>${tA}
@@ -204,8 +208,9 @@
 
         <div class="st-two">
           <div><h2 class="section-h">I(C) Unanimity</h2><table class="st-table st-num"><thead><tr><th></th><th>Cases</th></tr></thead><tbody>
-            <tr><td>Unanimous</td><td>${cnt(T.C[0], T.n)}</td></tr><tr><td>Unanimous, with a concurrence in the judgment</td><td>${cnt(T.C[1], T.n)}</td></tr><tr><td>With a dissent</td><td>${cnt(T.C[2], T.n)}</td></tr></tbody></table>
-            <h2 class="section-h">Vote splits</h2><table class="st-table st-num"><thead><tr><th>Split</th><th>Cases</th></tr></thead><tbody>${splitOrder.map(([k, n]) => `<tr><td>${esc(k.replace('-', '–'))}</td><td>${cnt(n, T.n)}</td></tr>`).join('')}</tbody></table></div>
+            <tr><td>Unanimous</td><td>${cnt(T.C[0], T.n)}</td></tr><tr><td>Unanimous, with a concurrence in the judgment</td><td>${cnt(T.C[1], T.n)}</td></tr><tr><td>With a dissent</td><td>${dr('dis', T.C[2], cnt(T.C[2], T.n))}</td></tr>
+            <tr class="tot"><td>Without a dissent (first two rows together)</td><td>${dr('nodis', T.C[0] + T.C[1], cnt(T.C[0] + T.C[1], T.n))}</td></tr></tbody></table>
+            <h2 class="section-h">Vote splits</h2><table class="st-table st-num"><thead><tr><th>Split</th><th>Cases</th></tr></thead><tbody>${splitOrder.map(([k, n]) => `<tr><td>${esc(k.replace('-', '–'))}</td><td>${dr('s:' + k, n, cnt(n, T.n))}</td></tr>`).join('')}</tbody></table></div>
           <div><h2 class="section-h">I(E) 5–4 decisions</h2>${coalRows(T.five4)}
             <h2 class="section-h">Most frequent majorities in divided cases</h2>${coalRows(T.coal)}</div>
         </div>
@@ -216,14 +221,14 @@
 
         <h2 class="section-h">III Subject matter and direction</h2>
         <table class="st-table st-num"><thead><tr><th>Issue area</th><th>Cases</th><th>Liberal</th><th>Conservative</th><th>Unspecifiable</th></tr></thead><tbody>
-          ${subjRows.map(([a, v]) => `<tr><td>${esc(S.areas[a] || 'Not coded')}</td><td>${v[0] + v[1] + v[2]}</td><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td></tr>`).join('')}
-          <tr class="tot"><td>Total</td><td>${T.n}</td><td>${T.dir[0]}</td><td>${T.dir[1]}</td><td>${T.dir[2]}</td></tr></tbody></table>
+          ${subjRows.map(([a, v]) => `<tr><td>${esc(S.areas[a] || 'Not coded')}</td><td>${dr('a:' + a, v[0] + v[1] + v[2])}</td><td>${dr('a:' + a + ':L', v[0])}</td><td>${dr('a:' + a + ':C', v[1])}</td><td>${dr('a:' + a + ':U', v[2])}</td></tr>`).join('')}
+          <tr class="tot"><td>Total</td><td>${dr('all', T.n)}</td><td>${dr('d:L', T.dir[0])}</td><td>${dr('d:C', T.dir[1])}</td><td>${dr('d:U', T.dir[2])}</td></tr></tbody></table>
 
         <h2 class="section-h">Institutionalism of the Term's decisions</h2>
         <div class="st-two"><div>
-          <table class="st-table st-num"><thead><tr><th>Index (0–3)</th><th>Cases</th></tr></thead><tbody>${[3, 2, 1, 0].map(v => `<tr><td>${v}${v === 3 ? ' (no overruling, no law struck down, no dissent)' : v === 0 ? ' (overruled, struck down and divided)' : ''}</td><td>${cnt(I.idx[v], T.n)}</td></tr>`).join('')}</tbody></table></div>
+          <table class="st-table st-num"><thead><tr><th>Index (0–3)</th><th>Cases</th></tr></thead><tbody>${[3, 2, 1, 0].map(v => `<tr><td>${v}${v === 3 ? ' (no overruling, no law struck down, no dissent)' : v === 0 ? ' (overruled, struck down and divided)' : ''}</td><td>${dr('i:' + v, I.idx[v], cnt(I.idx[v], T.n))}</td></tr>`).join('')}</tbody></table></div>
           <div><table class="st-table st-num"><thead><tr><th></th><th>Cases</th></tr></thead><tbody>
-            <tr><td>Formally altered precedent</td><td>${I.overr}</td></tr><tr><td>Declared an act of Congress unconstitutional</td><td>${I.fed}</td></tr><tr><td>Declared a state law unconstitutional</td><td>${I.state}</td></tr><tr><td>Declared a local ordinance unconstitutional</td><td>${I.local}</td></tr></tbody></table></div></div>
+            <tr><td>Formally altered precedent</td><td>${dr('alt', I.overr)}</td></tr><tr><td>Declared an act of Congress unconstitutional</td><td>${dr('fed', I.fed)}</td></tr><tr><td>Declared a state law unconstitutional</td><td>${dr('state', I.state)}</td></tr><tr><td>Declared a local ordinance unconstitutional</td><td>${dr('local', I.local)}</td></tr></tbody></table></div></div>
         <p class="st-note">One point each for not altering precedent (SCDB <code>precedentAlteration</code>), not declaring a law unconstitutional (<code>declarationUncon</code>) and deciding without a dissent.</p>
 
         <h2 class="section-h">Every case this Term</h2>
@@ -233,6 +238,7 @@
 
         <h2 class="section-h">Across the Terms</h2>
         <div class="st-two">
+          <p class="st-note" style="grid-column:1/-1;margin:0">See all of these side by side, with the issue-area mix and precedents altered, on <a href="${hashFor('stats', { view: 'trends' })}">Trends across Terms</a>.</p>
           <div><div class="st-sub">Unanimous decisions (% of cases)</div>${line(series.map(s => [s[0], s[2]]), { yMin: 0, yMax: 100, yTicks: [0, 50, 100], label: 'Unanimity by term', fmtY: v => v + '%', fmtTip: p => pct(p[1]) })}</div>
           <div><div class="st-sub">Liberal outcomes (% of cases with a direction)</div>${line(series.map(s => [s[0], s[4]]), { yMin: 0, yMax: 100, yTicks: [0, 50, 100], ref: 50, label: 'Liberal outcomes by term', fmtY: v => v + '%', fmtTip: p => pct(p[1]) })}</div>
           <div><div class="st-sub">5–4 decisions (count)</div>${line(series.map(s => [s[0], s[3]]), { yMin: 0, label: '5–4 decisions by term', fmtY: v => Math.round(v), fmtTip: p => p[1] + ' decisions' })}</div>
@@ -244,7 +250,9 @@
     const dec = Math.floor(T.t / 10) * 10;
     const st = { dir: '', inst: '' };
     const box = document.getElementById('st-cases');
-    A.loadData(`stcases-${dec}`, `STCASES_${dec}`).then(rows => {
+    const rowsP = A.loadData(`stcases-${dec}`, `STCASES_${dec}`);
+    drillSetup(S, T, rowsP, params);
+    rowsP.then(rows => {
       const mine = rows.filter(r => r[0] === T.t);
       const draw = () => {
         const list = mine.filter(r => (!st.dir || r[7] === st.dir) && (st.inst === '' || r[8] === +st.inst));
@@ -263,6 +271,166 @@
     }).catch(() => { box.innerHTML = '<p class="muted-line">Could not load the case list.</p>'; });
   }
   const app = () => document.getElementById('app');
+
+  /* ---------------------------------------------------------------- drill-down: counts that stand for sets of cases */
+  // key grammar (also used in the #/stats?t=…&drill=… link): alt, fed, state, local, uncon, nodis, dis, all, s:5-4,
+  // a:<area codes, comma-separated>[:L|C|U], d:L|C|U, i:0-3. Case rows (data/stcases-<decade>.js): [term, id, name, cite, date,
+  // majority votes, minority votes, direction, institutionalism index, altered precedent, law struck down 2/3/4, issue area, …]
+  function drillFilter(k) {
+    const p = k.split(':');
+    switch (p[0]) {
+      case 'alt': return r => !!r[9];
+      case 'fed': return r => r[10] === 2;
+      case 'state': return r => r[10] === 3;
+      case 'local': return r => r[10] === 4;
+      case 'uncon': return r => r[10] >= 2;
+      case 'nodis': return r => r[6] === 0;
+      case 'dis': return r => r[6] > 0;
+      case 's': { const [a, b] = p[1].split('-').map(Number); return r => r[5] === a && r[6] === b; }
+      case 'a': { const set = new Set(p[1].split(',').map(Number)); return r => set.has(r[11]) && (!p[2] || r[7] === p[2]); }
+      case 'd': return r => r[7] === p[1];
+      case 'i': return r => r[8] === +p[1];
+      default: return () => true;
+    }
+  }
+  function drillLabel(S, k) {
+    const p = k.split(':');
+    const area = () => p[1].split(',').length > 1 ? 'Other issue areas' : (S.areas[p[1]] || 'Not coded');
+    return ({ alt: 'Cases that formally altered precedent', fed: 'Cases declaring an act of Congress unconstitutional', state: 'Cases declaring a state law unconstitutional',
+      local: 'Cases declaring a local ordinance unconstitutional', uncon: 'Cases that struck down a law', nodis: 'Cases decided without a dissent', dis: 'Cases decided with at least one dissent', all: 'Every case' })[p[0]]
+      || (p[0] === 's' ? p[1].replace('-', '–') + ' decisions' : p[0] === 'a' ? 'Issue area: ' + area() + (p[2] ? ', ' + DIR[p[2]].toLowerCase() + ' outcomes' : '')
+        : p[0] === 'd' ? DIR[p[1]] + ' outcomes' : p[0] === 'i' ? 'Cases with institutionalism index ' + p[1] : k);
+  }
+  function drillSetup(S, T, rowsP, params) {
+    const root = document.getElementById('app');
+    const panel = document.createElement('div'); panel.className = 'st-drillbox'; panel.id = 'st-drillbox';
+    let openKey = null, openBtn = null;
+    const close = () => { panel.remove(); if (openBtn) openBtn.setAttribute('aria-expanded', 'false'); openKey = null; openBtn = null; };
+    const open = (key, btn, scroll) => {
+      if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+      openKey = key; openBtn = btn || null;
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      const host = (btn && (btn.closest('table') || btn.closest('.st-kpis'))) || root.querySelector('.st-kpis');
+      host.after(panel);
+      panel.innerHTML = `<p class="muted-line"><span class="spinner sm"></span> Loading cases…</p>`;
+      rowsP.then(rows => {
+        if (openKey !== key) return;
+        const list = rows.filter(r => r[0] === T.t).filter(drillFilter(key));
+        panel.innerHTML = `<div class="st-drillhead"><b>${esc(drillLabel(S, key))}</b> · October Term ${T.t} · ${fmt(list.length)} case${list.length === 1 ? '' : 's'}<button type="button" class="st-drillx" aria-label="Close list">Close ×</button></div>
+          ${list.length ? `<div class="st-scroll"><table class="st-table st-cases"><thead><tr><th>Case</th><th>Decided</th><th>Vote</th><th>Issue area</th></tr></thead><tbody>${list.map(r => `<tr><td>${r[1] ? `<a href="#/case/${esc(r[1])}">${esc(r[2])}</a>` : esc(r[2])}<div class="m">${esc(r[3])}</div></td><td>${esc(r[4])}</td><td>${r[5] != null ? r[5] + '–' + r[6] : '—'}</td><td>${esc(S.areas[r[11]] || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted-line">No cases.</p>'}`;
+        if (scroll) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }).catch(() => { panel.innerHTML = '<p class="muted-line">Could not load the case list.</p>'; });
+    };
+    root.addEventListener('click', e => {
+      if (e.target.closest('.st-drillx')) { close(); return; }
+      const b = e.target.closest('.st-drill'); if (!b) return;
+      if (openBtn === b) close(); else open(b.dataset.drill, b, true);
+    });
+    const want = params.get('drill');
+    if (want) open(want, root.querySelector(`.st-drill[data-drill="${want.replace(/["\\]/g, '')}"]`), true);
+  }
+
+  /* ---------------------------------------------------------------- Trends across Terms */
+  function renderTrends(S) {
+    const terms = S.terms.filter(x => x.n > 0);
+    const x0 = terms[0].t, x1 = terms[terms.length - 1].t;
+    const W = 720, H = 210, L = 38, R = 8, Tp = 8, B = 22, pw = W - L - R, ph = H - Tp - B, bw = pw / (x1 - x0 + 1);
+    const X = t => L + bw * (t - x0);
+    const link = (t, key) => hashFor('stats', { t, drill: key });
+    // issue areas: the seven largest over all Terms keep a colour each; the rest (and uncoded cases) fold into Other
+    const tot = {}; terms.forEach(T => Object.entries(T.subj).forEach(([a, v]) => { tot[a] = (tot[a] || 0) + v[0] + v[1] + v[2]; }));
+    const top = Object.keys(tot).filter(a => a !== '0').sort((a, b) => tot[b] - tot[a]).slice(0, 7);
+    const otherCodes = Object.keys(S.areas).concat(['0']).filter(a => !top.includes(a));
+    const groups = top.map((a, i) => ({ codes: [a], name: S.areas[a], c: i })).concat([{ codes: otherCodes, name: 'Other issue areas', c: 7 }]);
+    const cntIn = (T, g) => g.codes.reduce((s, a) => { const v = T.subj[a]; return s + (v ? v[0] + v[1] + v[2] : 0); }, 0);
+    const xAxis = () => { let s = ''; for (let v = Math.ceil(x0 / 25) * 25; v <= x1; v += 25) s += `<text class="st-lab" x="${(X(v) + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${v}</text>`; return s; };
+    const yAxis = (ticks, Y, f) => ticks.map(t => `<line class="st-grid" x1="${L}" x2="${W - R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}"/><text class="st-lab" x="${L - 6}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end">${f(t)}</text>`).join('');
+    const col = (id, T, label, marks) => `<g class="tr-col" data-c="${id}" data-t="${T.t}" tabindex="0" role="button" aria-label="${esc(label)}"><rect class="tr-hit" x="${X(T.t).toFixed(1)}" y="${Tp}" width="${bw.toFixed(2)}" height="${ph}"/>${marks}</g>`;
+    const svg = (id, label, inner) => `<div class="tr-chart" id="tr-${id}"><svg viewBox="0 0 ${W} ${H}" class="st-line" role="img" aria-label="${esc(label)}">${inner}</svg><div class="tr-tip" hidden></div></div>`;
+    const tips = {};   // chart id -> term -> html
+    const head = (T, extra) => `<div class="tr-th"><b>October Term ${T.t}</b><span>${esc(extra)}</span></div>`;
+    const foot = T => `<a class="tr-more" href="${hashFor('stats', { t: T.t })}">All statistics for ${T.t} →</a>`;
+
+    // 1. share of cases by issue area (100% columns)
+    tips.area = {}; let s1 = yAxis([0, 50, 100], v => Tp + ph * (1 - v / 100), v => v + '%');
+    terms.forEach(T => {
+      let y = Tp + ph; let marks = ''; const rows = [];
+      groups.forEach(g => { const n = cntIn(T, g); if (!n) return; const h = ph * n / T.n; y -= h;
+        marks += `<rect class="tr-seg c${g.c}" data-s="${g.c}" x="${X(T.t).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw + 0.3).toFixed(2)}" height="${h.toFixed(2)}"/>`;
+        rows.push(`<a class="tr-row" href="${link(T.t, 'a:' + g.codes.join(','))}"><i class="c${g.c}"></i><span>${esc(g.name)}</span><b>${n} · ${(100 * n / T.n).toFixed(1)}%</b></a>`); });
+      tips.area[T.t] = head(T, `${T.n} case${T.n === 1 ? '' : 's'}`) + rows.reverse().join('') + foot(T);
+      s1 += col('area', T, `Term ${T.t}: issue-area shares of ${T.n} cases`, marks);
+    });
+    const chart1 = svg('area', 'Share of cases by issue area for every Term', s1 + xAxis());
+    const legend = `<div class="tr-legend" role="group" aria-label="Issue areas (click to emphasise)">${groups.map(g => `<button type="button" data-s="${g.c}"><i class="c${g.c}"></i>${esc(g.name)}</button>`).join('')}</div>`;
+
+    // 2. precedents formally altered per Term (bars)
+    const maxAlt = Math.max(...terms.map(T => T.inst.overr)), Ya = v => Tp + ph * (1 - v / maxAlt);
+    tips.alt = {}; let s2 = yAxis([0, Math.round(maxAlt / 2), maxAlt], Ya, v => v);
+    terms.forEach(T => { const n = T.inst.overr; const h = ph * n / maxAlt;
+      tips.alt[T.t] = head(T, `${T.n} cases`) + (n ? `<a class="tr-row" href="${link(T.t, 'alt')}"><span>Formally altered precedent</span><b>${n} case${n === 1 ? '' : 's'} →</b></a>` : '<div class="tr-row"><span>No precedent formally altered</span></div>') + foot(T);
+      s2 += col('alt', T, `Term ${T.t}: ${n} cases formally altered precedent`, n ? `<rect class="tr-bar" x="${(X(T.t) + bw * 0.1).toFixed(1)}" y="${(Tp + ph - h).toFixed(1)}" width="${(bw * 0.8).toFixed(2)}" height="${h.toFixed(2)}"/>` : ''); });
+    const chart2 = svg('alt', 'Cases that formally altered precedent, per Term', s2 + xAxis());
+
+    // 3 and 4: lines
+    const lineChart = (id, label, pts, yMin, yMax, ticks, fmtY, tipFor) => {
+      const Y = v => Tp + ph * (1 - (v - yMin) / (yMax - yMin)); tips[id] = {};
+      let s = yAxis(ticks, Y, fmtY);
+      const ok = pts.filter(p => p.v != null);
+      s += `<path class="st-path" d="M${ok.map(p => (X(p.T.t) + bw / 2).toFixed(1) + ',' + Y(p.v).toFixed(1)).join('L')}"/>`;
+      ok.forEach(p => { tips[id][p.T.t] = head(p.T, `${p.T.n} cases`) + tipFor(p) + foot(p.T);
+        s += col(id, p.T, `Term ${p.T.t}: ${fmtY(+p.v.toFixed(1))}`, `<circle class="tr-dot" cx="${(X(p.T.t) + bw / 2).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.5"/>`); });
+      return svg(id, label, s + xAxis());
+    };
+    const chart3 = lineChart('nodis', 'Share of cases decided without a dissent, per Term', terms.map(T => ({ T, v: 100 * (T.C[0] + T.C[1]) / T.n })), 0, 100, [0, 50, 100], v => v + '%',
+      p => { const n = p.T.C[0] + p.T.C[1]; return `<a class="tr-row" href="${link(p.T.t, 'nodis')}"><span>Without a dissent</span><b>${n} of ${p.T.n} · ${p.v.toFixed(1)}% →</b></a>`; });
+    const avgMaj = T => { let a = 0, b = 0; Object.entries(T.splits).forEach(([k, n]) => { const [m, i] = k.split('-').map(Number); a += n * m / (m + i); b += n; }); return b ? 100 * a / b : null; };
+    const chart4 = lineChart('maj', 'Average size of the majority as a share of the justices voting, per Term', terms.map(T => ({ T, v: avgMaj(T) })), 50, 100, [50, 75, 100], v => v + '%',
+      p => `<a class="tr-row" href="${link(p.T.t, 'dis')}"><span>Average majority</span><b>${p.v.toFixed(1)}% · ${p.T.C[2]} divided cases →</b></a>`);
+
+    app().innerHTML = `<div class="fade-in">
+      <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Statistics</span></div>
+        <h1>Supreme Court trends</h1><p>How the Court's docket and decisions have changed from ${x0} to ${x1}, one column for every Term, computed from the ${SCDB}.</p>
+        ${A.scotusTabs('stats')}
+        <div class="seg st-views" role="group" aria-label="Statistics view"><a href="${hashFor('stats', { t: x1 })}">By Term</a><a class="on" href="${hashFor('stats', { view: 'trends' })}">Trends across Terms</a></div></div>
+      <div class="wrap tr-page" style="padding-bottom:48px">
+        <p class="st-lead">Hover, focus or tap any column for that Term's numbers; each number in the pop-up opens the list of cases behind it. The earliest Terms decided only a handful of cases, so their percentages jump around.</p>
+        <h2 class="section-h">Share of cases by issue area</h2>
+        <p class="st-note">Each column is one Term, split by the share of its cases in each issue area. The seven largest areas over all Terms get a colour; the rest are grouped as Other. Click a legend entry to emphasise it.</p>
+        ${legend}${chart1}
+        <h2 class="section-h">Precedents formally altered</h2>
+        <p class="st-note">Cases coded in the database as formally altering precedent (<code>precedentAlteration</code>), counted per Term. These are the same cases listed under “Formally altered precedent” on each Term's page.</p>
+        ${chart2}
+        <div class="st-two">
+          <div><h2 class="section-h">Decided without a dissent</h2><p class="st-note">Share of each Term's cases with no dissenting vote.</p>${chart3}</div>
+          <div><h2 class="section-h">Average size of the majority</h2><p class="st-note">Average share of the voting justices who sided with the majority (9–0 is 100%, 5–4 is 55.6%).</p>${chart4}</div>
+        </div>
+        <p class="attrib">All figures are from the ${SCDB} (Spaeth et al.) and cover cases decided with an opinion after oral argument. The numbers are the same ones shown on each Term's statistics page.</p>
+      </div></div>`;
+    // tooltips: hover (mouse), focus, or click/tap to pin; pinned pop-ups carry links
+    const root = document.querySelector('.tr-page'); let pinned = null;
+    const show = (colEl, pin) => {
+      const ch = colEl.closest('.tr-chart'), tip = ch.querySelector('.tr-tip');
+      tip.innerHTML = tips[colEl.dataset.c][colEl.dataset.t]; tip.hidden = false; tip.classList.toggle('pin', !!pin);
+      const cr = colEl.getBoundingClientRect(), wr = ch.getBoundingClientRect();
+      tip.style.left = Math.max(0, Math.min(wr.width - tip.offsetWidth, cr.left - wr.left + cr.width / 2 - tip.offsetWidth / 2)) + 'px';
+      ch.querySelectorAll('.tr-col.on').forEach(c => c.classList.remove('on')); colEl.classList.add('on');
+    };
+    const hide = ch => { ch.querySelector('.tr-tip').hidden = true; ch.querySelectorAll('.tr-col.on').forEach(c => c.classList.remove('on')); if (pinned === ch) pinned = null; };
+    root.addEventListener('pointerover', e => { const c = e.target.closest('.tr-col'); if (c && e.pointerType === 'mouse' && !c.closest('.tr-chart').querySelector('.tr-tip.pin:not([hidden])')) show(c, false); });
+    root.addEventListener('pointerout', e => { const c = e.target.closest('.tr-col'); if (c && e.pointerType === 'mouse') { const ch = c.closest('.tr-chart'); if (!ch.querySelector('.tr-tip.pin:not([hidden])')) hide(ch); } });
+    root.addEventListener('focusin', e => { const c = e.target.closest('.tr-col'); if (c) show(c, false); });
+    root.addEventListener('keydown', e => { const c = e.target.closest('.tr-col'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(c, true); } if (e.key === 'Escape') root.querySelectorAll('.tr-chart').forEach(hide); });
+    root.addEventListener('click', e => {
+      const c = e.target.closest('.tr-col');
+      if (c) { const ch = c.closest('.tr-chart'), was = c.classList.contains('on') && ch.querySelector('.tr-tip.pin:not([hidden])'); if (was) hide(ch); else show(c, true); return; }
+      if (e.target.closest('.tr-tip')) return;
+      const lb = e.target.closest('.tr-legend button');
+      if (lb) { const on = lb.classList.toggle('on'); lb.parentNode.querySelectorAll('button').forEach(x => x !== lb && x.classList.remove('on'));
+        const ch = document.getElementById('tr-area'); ch.classList.toggle('hl', on); ch.querySelectorAll('.tr-seg').forEach(s => s.classList.toggle('on', on && s.dataset.s === lb.dataset.s)); return; }
+      root.querySelectorAll('.tr-tip.pin:not([hidden])').forEach(t => hide(t.parentNode));
+    });
+  }
 
   /* ---------------------------------------------------------------- pending case: predicted votes and split odds */
   function casePrediction(el, id, M, J) {
