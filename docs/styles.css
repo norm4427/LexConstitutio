@@ -622,3 +622,11 @@ body.ws-on .oc-btn { bottom: 14px; right: 14px; }
   body:has(> .np:not([hidden])) .oc-btn { bottom: calc(55vh + 12px); }
 }
 @media print { .oc-btn, .oc-menu, .oc-panel, .ws-ctx { display: none !important; } }
+/* the Companion's Cases tab (app-companion.js) */
+.oc-cases b { font-size: 14.5px; }
+.oc-case-hw { font-size: 21px; line-height: 1.25; }
+.oc-case-meta { margin: 0 0 6px; font-size: 13px; color: var(--ink-3); }
+.oc-case-meta small, .oc-def h5 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--ink-3); }
+.oc-ai { font-size: 12.5px !important; padding: 6px 9px; border-radius: 8px; background: var(--bg-sunk); color: var(--ink-2) !important; }
+.oc-case-link { margin: 14px 0 0; font-size: 14px; }
+.oc-case-link a { color: var(--accent); font-weight: 600; }

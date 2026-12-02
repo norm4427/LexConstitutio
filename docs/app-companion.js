@@ -1,10 +1,12 @@
-/* The Originalist's Companion: a button in the bottom-right corner of every page that opens a compact Originalist's
-   Corner: the text of the Constitution (searchable; select a word to look it up; each annotated clause links to its
-   annotation) and one searchable dictionary combining the site's dictionaries: Johnson (1755), Bailey (1755), Webster
+/* The Companion: a button in the bottom-right corner of every page that opens a compact reference panel with three
+   tabs: the text of the Constitution (searchable; select a word to look it up; each annotated clause links to its
+   annotation); one searchable dictionary combining the site's dictionaries: Johnson (1755), Bailey (1755), Webster
    (1828) and the law dictionaries of Bouvier (1856), Burrill (1860) and Black (1891) from data/founding-dict.js and
    data/founding-dict-more.js (scripts/build_dictionaries.py), and the legal glossary (Wex and the U.S. Courts) from
-   data/glossary.js. Data loads the first time the panel needs it. Links open beside the page when the side-by-side
-   view is available (app-split.js), otherwise in place. */
+   data/glossary.js; and a Supreme Court case lookup (name or citation, misspellings tolerated) that shows each case's
+   question, summary and ruling from the sources the case page already uses (data/caseindex.js and data/casesum/,
+   scripts/build_case_index.py). Data loads the first time the panel needs it. Links open beside the page when the
+   side-by-side view is available (app-split.js), otherwise in place. */
 (function () {
   'use strict';
   if (window.self !== window.top) return;   // not inside a side-by-side tab
@@ -34,27 +36,28 @@
   btn.type = 'button';
   btn.setAttribute('aria-haspopup', 'menu');
   btn.setAttribute('aria-expanded', 'false');
-  btn.title = "Originalist's Companion: the Constitution and the period dictionaries";
+  btn.title = 'Companion: the Constitution, a legal dictionary and a Supreme Court case lookup';
   btn.innerHTML = '<span aria-hidden="true">§</span><b>Companion</b>';
   const menu = document.createElement('div');
   menu.className = 'oc-menu';
   menu.hidden = true;
   menu.setAttribute('role', 'menu');
-  menu.innerHTML = `<div class="oc-menu-h">Originalist's Companion</div>
+  menu.innerHTML = `<div class="oc-menu-h">Companion</div>
+    <button role="menuitem" data-open="cases"><b>Supreme Court cases</b><span>Look up a case by name or citation: what it was about and how the Court ruled</span></button>
     <button role="menuitem" data-open="con"><b>The Constitution</b><span>The full text, searchable; select a word to look it up</span></button>
     <button role="menuitem" data-open="dict"><b>Dictionary</b><span>Johnson, Bailey, Webster, Bouvier, Burrill and Black (1755–1891) and a legal glossary, searched together</span></button>
-    <a role="menuitem" href="#/corner" class="oc-menu-more">The full Originalist's Corner →</a>`;
+    <a role="menuitem" href="#/scotus" class="oc-menu-more">Browse all Supreme Court cases →</a>`;
   const panel = document.createElement('aside');
   panel.className = 'oc-panel';
   panel.hidden = true;
-  panel.setAttribute('aria-label', "Originalist's Companion");
-  panel.innerHTML = `<div class="oc-head"><div class="oc-tabs" role="tablist"><button role="tab" data-tab="con">Constitution</button><button role="tab" data-tab="dict">Dictionary</button></div>
+  panel.setAttribute('aria-label', 'Companion');
+  panel.innerHTML = `<div class="oc-head"><div class="oc-tabs" role="tablist"><button role="tab" data-tab="cases">Cases</button><button role="tab" data-tab="con">Constitution</button><button role="tab" data-tab="dict">Dictionary</button></div>
       <button class="oc-x" title="Close" aria-label="Close the Companion">×</button></div>
     <div class="oc-search"><input type="search" autocomplete="off" spellcheck="false"></div>
     <div class="oc-body" tabindex="-1"></div>`;
   document.body.append(btn, menu, panel);
   const input = panel.querySelector('input'), body = panel.querySelector('.oc-body');
-  let tab = 'con', current = null;   // current: the dictionary entry shown, if any
+  let tab = 'cases', current = null;   // current: the dictionary entry or case shown, if any
 
   function openMenu(open) {
     menu.hidden = !open;
@@ -72,7 +75,7 @@
   function setTab(which) {
     tab = which;
     panel.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-    input.placeholder = tab === 'con' ? 'Find in the Constitution…' : 'Look up a word or phrase…';
+    input.placeholder = tab === 'con' ? 'Find in the Constitution…' : tab === 'cases' ? 'Case name or citation, e.g. Marbury v. Madison…' : 'Look up a word or phrase…';
     input.setAttribute('aria-label', input.placeholder);
   }
   btn.addEventListener('click', () => { if (!panel.hidden) { panel.hidden = true; return; } openMenu(menu.hidden); });
@@ -89,6 +92,8 @@
     if (w) { openPanel('dict', w.textContent); return; }
     const r = e.target.closest('[data-entry]');
     if (r) { current = r.dataset.entry; render(); body.scrollTop = 0; return; }
+    const qc = e.target.closest('[data-q]');
+    if (qc) { input.value = qc.dataset.q; current = null; render(); return; }
     if (e.target.closest('[data-back]')) { current = null; render(); return; }
     const a = e.target.closest('a[href^="#/"]');
     if (a) { e.preventDefault(); e.stopPropagation(); go(a.getAttribute('href')); }
@@ -100,7 +105,7 @@
 
   function render() {
     body.innerHTML = '<div class="oc-load">Loading…</div>';
-    (tab === 'con' ? renderCon() : renderDict()).catch(err => { body.innerHTML = `<p class="oc-empty">${esc(err.message)}. Try again in a moment.</p>`; });
+    (tab === 'con' ? renderCon() : tab === 'cases' ? renderCases() : renderDict()).catch(err => { body.innerHTML = `<p class="oc-empty">${esc(err.message)}. Try again in a moment.</p>`; });
   }
 
   /* ---------------------------------------------------------------- the Constitution */
@@ -175,7 +180,120 @@
       const list = [...exact, ...starts, ...has].slice(0, 60);
       if (exact.length === 1 && !starts.length) return showEntry(exact[0], D, G);
       body.innerHTML = list.length ? `<ul class="oc-results">${list.map(x => `<li><button data-entry="${esc(x.k)}"><b>${esc(x.hw)}</b><span>${SRC.filter(([s]) => x.src[s]).map(([, , n]) => esc(n)).join(' · ')}</span></button></li>`).join('')}</ul>`
-        : `<p class="oc-empty">No entry for “${esc(input.value.trim())}”. The period dictionaries here cover the words of the Constitution and the legal terms of the glossary and the Originalist's Corner.</p>`;
+        : `<p class="oc-empty">No entry for “${esc(input.value.trim())}”. The period dictionaries here cover the words of the Constitution and the legal terms of the glossary.</p>`;
+    });
+  }
+  /* ---------------------------------------------------------------- Supreme Court cases */
+  // rows: [id, name, cit, year, vote, impact, hasSummary]; texts load per decade (data/casesum/<decade>.js)
+  let cases = null;
+  const stopw = new Set(['v', 'vs', 'the', 'of', 'and', 'in', 're', 'et', 'al', 'a', 'an', 'for', 'to', 'on']);
+  const ctoks = s => norm(s).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+  function prepCases(CI) {
+    return CI.n.map(r => ({ r, t: ctoks(r[1]).filter(w => !stopw.has(w)), c: norm(r[2]).replace(/[^a-z0-9]+/g, '') }));
+  }
+  function lev(a, b, max) {   // edit distance, giving up above max
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let lo = i;
+      for (let j = 1; j <= b.length; j++) {
+        const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        cur.push(v); if (v < lo) lo = v;
+      }
+      if (lo > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // how well one query word matches a case's words: 3 exact, 2 starts with, 1 near miss (a typo), 0 none
+  function wordScore(w, toks, fuzzy) {
+    let best = 0;
+    for (const t of toks) {
+      if (t === w) return 3;
+      if (t.length > w.length && t.startsWith(w)) best = Math.max(best, 2);
+      else if (fuzzy && w.length >= 4) {
+        const m = w.length >= 8 ? 2 : 1;
+        if (lev(w, t, m) <= m || (t.length > w.length && lev(w, t.slice(0, w.length), m) <= m)) best = Math.max(best, 1);
+      }
+    }
+    return best;
+  }
+  function findCases(q) {
+    const qn = norm(q).replace(/[^a-z0-9 ]+/g, ' ');
+    const cite = qn.replace(/\s+/g, '');
+    if (/^\d{1,3}us\d*$/.test(cite)) return cases.filter(x => x.c.startsWith(cite)).sort((a, b) => b.r[5] - a.r[5]).slice(0, 40).map(x => x.r);
+    let words = qn.split(/\s+/).filter(w => w && !stopw.has(w));
+    const yr = words.find(w => /^(1[78]|20)\d\d$/.test(w));
+    if (yr && words.length > 1) words = words.filter(w => w !== yr);
+    else if (yr) return cases.filter(x => String(x.r[3]) === yr).sort((a, b) => b.r[5] - a.r[5]).slice(0, 40).map(x => x.r);
+    if (!words.length) return [];
+    const run = fuzzy => {
+      const out = [];
+      for (const x of cases) {
+        if (yr && String(x.r[3]) !== yr) continue;
+        let s = 0, ok = true;
+        for (const w of words) { const k = wordScore(w, x.t, fuzzy); if (!k) { ok = false; break; } s += k; }
+        if (ok) out.push([s / words.length, x]);
+      }
+      return out;
+    };
+    let hits = run(false);
+    let fuzzy = false;
+    if (!hits.length) { hits = run(true); fuzzy = true; }   // nothing matches as typed: allow misspellings
+    // a better word match first, then the cases cited most (the citation counts don't reach the newest decisions, so
+    // those rank as if cited moderately), then those with a summary
+    const rank = x => x.r[3] >= 2015 ? Math.max(x.r[5], 800) : x.r[5];
+    hits.sort((a, b) => b[0] - a[0] || (rank(b[1]) - rank(a[1])) || (b[1].r[6] - a[1].r[6]));
+    const res = hits.slice(0, 40).map(h => h[1].r);
+    res.fuzzy = fuzzy;
+    return res;
+  }
+  const decOf = y => Math.floor(y / 10) * 10;
+  function loadSums(y) {
+    const d = decOf(y), key = `casesum/${d}`;
+    if (!(cases.decs || []).includes(d)) return Promise.resolve(null);
+    if (!loaded[key]) loaded[key] = new Promise((res, rej) => {   // every decade fills the same window.CASESUM
+      const s = document.createElement('script');
+      s.src = `data/${key}.js?v=${window.LC_VER || ''}`;
+      s.onload = () => res(window.CASESUM);
+      s.onerror = () => { delete loaded[key]; rej(new Error("Couldn't load the case summaries")); };
+      document.body.appendChild(s);
+    });
+    return loaded[key];
+  }
+  function renderCases() {
+    return load('caseindex', 'CASE_INDEX').then(CI => {
+      if (tab !== 'cases') return;
+      if (!cases) { cases = prepCases(CI); cases.decs = CI.decs; }
+      const q = input.value.trim();
+      if (current) {
+        const r = CI.n.find(x => x[0] === current);
+        if (r) return showCase(r);
+      }
+      if (!q) {
+        const picks = ['Marbury v. Madison', 'McCulloch v. Maryland', 'Brown v. Board of Education', 'Miranda v. Arizona', 'Roe v. Wade', 'Citizens United', 'Bruen', 'Dobbs v. Jackson', 'Loper Bright', 'Trump v. United States'];
+        body.innerHTML = `<p class="oc-hint">A dictionary of Supreme Court cases: ${CI.n.length.toLocaleString('en-US')} decisions since 1791. Type a case name (or part of one, or a citation such as 410 U.S. 113) to see what the case was about and how the Court ruled, with the source of each summary. Try:</p>
+          <div class="oc-chips">${picks.map(p => `<button class="chip" data-q="${esc(p)}">${esc(p)}</button>`).join('')}</div>`;
+        return;
+      }
+      const list = findCases(q);
+      body.innerHTML = list.length
+        ? `${list.fuzzy ? `<p class="oc-count">No exact match for “${esc(q)}”; closest spellings:</p>` : ''}<ul class="oc-results oc-cases">${list.map(r => `<li><button data-entry="${esc(r[0])}"><b>${esc(r[1])}</b><span>${esc(r[2] ? r[2] + ' · ' : '')}${esc(r[3])}${r[6] ? '' : ' · no summary'}</span></button></li>`).join('')}</ul>`
+        : `<p class="oc-empty">No case matches “${esc(q)}”. Try a shorter name (one party’s name is enough), or a citation such as 347 U.S. 483.</p>`;
+    });
+  }
+  function showCase(r) {
+    const [id, name, cit, year, vote, , has] = r;
+    return loadSums(year).then(S => {
+      if (tab !== 'cases' || current !== id) return;
+      const blocks = (S && S[id]) || [];
+      const head = `<button class="oc-back" data-back>← Results</button><h3 class="oc-hw oc-case-hw">${esc(name)}</h3>
+        <p class="oc-case-meta">${esc(cit ? cit + ' · ' : '')}${esc(year)}${vote ? ` · Vote ${esc(vote)} <small>(Supreme Court Database)</small>` : ''}</p>`;
+      const parts = blocks.map(([label, src, text]) => `<section class="oc-def"><h5>${esc(label)} <small>· ${esc(src)}</small></h5>
+        ${src.startsWith('AI') ? '<p class="oc-ai"><b>AI-generated</b> from the opinion, not by an editor; may contain errors. Rely on the opinion itself.</p>' : ''}<p>${esc(text)}</p></section>`).join('');
+      const none = `<p class="oc-empty">No summary of this case is on the site yet: it has no Oyez summary, supremecourt.gov holding, U.S. Reports syllabus or labelled AI brief. The case page links to the opinion.</p>`;
+      body.innerHTML = head + (parts || none) + `<p class="oc-case-link"><a href="#/case/${esc(id)}">Open the full case page →</a></p>
+        <p class="oc-src">Each text is quoted from the source named beside it (Oyez under CC BY-NC; the U.S. Reports and supremecourt.gov are public domain), cut at a sentence end. Not legal advice.</p>`;
     });
   }
   function showEntry(e, D, G) {
