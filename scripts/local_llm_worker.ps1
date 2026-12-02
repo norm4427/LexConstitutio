@@ -56,7 +56,7 @@ Start-Job2 'case_cites_parse\.py' 'scripts/case_cites_parse.py' 'data/raw/caseci
 # 11. Book candidates from Open Library subject searches (phase 6)
 Start-Job2 'books_harvest\.py' 'scripts/books_harvest.py' 'data/raw/books_cands/harvest.log' 'finished \d+'
 # 12. Local model sorts the book candidates into the Books sections (phase 6)
-Start-Job2 'books_classify\.py' 'scripts/books_classify.py' 'data/raw/books_cands/classify.log' 'finished d+'
+Start-Job2 'books_classify\.py' 'scripts/books_classify.py' 'data/raw/books_cands/classify.log' 'finished \d+'
 # 13. Citation extraction from CORE texts (polls for new texts)
 Start-Job2 'core_cites\.py' 'scripts/core_cites.py --loop' 'data/raw/core/cites.log'
 # 14. Strict yes/no check of added books (phase 6); then run books_verify.py --prune
