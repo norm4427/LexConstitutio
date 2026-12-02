@@ -349,3 +349,7 @@ later phases proceed.
 ### 2026-12-01 (runner 41, Sonnet) - enrich rebuild, worker fix
 - **Shipped:** enrich rebuilt (8,210 articles; enrich_tags FINISHED, 8,400 processed), stamped, fix_text, pushed. Worker now skips books_classify once its log ends "finished N". core_cites still running; courtlistener_daily restarted.
 - **Waiting on output that does not exist yet:** only core_cites output (CORE text citations). Phase 8 final catch-up (rebuild citations/CORE) pending that. Usage 40% weekly. No questions for the owner.
+
+### 2026-12-02 (runner 42, Sonnet) - citations rebuild, jobs restarted
+- **Shipped:** worker restarted (core_cites, local_llm_cites, courtlistener_daily running; finished jobs skipped). fulltext_cites build rerun with 17,638 texts read (12,469 works-cited lists, 385,138 article->case links), stamped, fix_text, pushed. enrich_tags and books jobs finished earlier.
+- **Waiting on output that does not exist yet:** local_llm_cites (3,655 articles with unparsed snippets, ~72 of 3,727 passes done) and core_cites output. Phase 8 final catch-up pending those; AI briefs stay paused until citation fixes finish. Usage 43% weekly at start. No questions for the owner.
