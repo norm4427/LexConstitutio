@@ -126,6 +126,7 @@ python scripts/briefs_fetch.py && python scripts/build_authorities.py   # merits
 python scripts/osg_briefs_fetch.py & python scripts/osg_briefs_fetch.py --opinions --follow   # SG briefs + U.S. Reports text, OT1982-2017 (~5 h first run; resumable), then build_authorities.py
 python scripts/build_parties.py         # parties, counsel of record, who argued -> data/parties/<term>.js
 python scripts/build_ai_briefs.py --generate 50   # AI briefs for the next 50 cases without an Oyez summary (pip install anthropic; ANTHROPIC_API_KEY)
+python scripts/brief_disposition.py --apply   # holds AI briefs whose outcome (affirmed/reversed) contradicts the Supreme Court Database; then build_ai_briefs.py --publish (--import runs this check too)
 python scripts/cap_headnotes.py 1 350 && python scripts/loc_syllabus.py && python scripts/build_headnotes.py   # headnotes / syllabi for cases without an Oyez summary
 python scripts/syllabi_both.py fetch && python scripts/syllabi_both.py build   # U.S. Reports syllabus beside the Oyez summary (docs/data/syllabi/, loaded by decade)
 python scripts/case_summaries.py oyez && python scripts/case_summaries.py cap && python scripts/case_summaries.py loc && python scripts/case_summaries.py wiki && python scripts/case_summaries.py recite && python scripts/case_summaries.py orders && python scripts/courtlistener.py summaries && python scripts/case_summaries.py build   # fills what build_headnotes.py left (~1.5 h first run; resumable) -> data/summaries/; `case_summaries.py coverage` prints the coverage table

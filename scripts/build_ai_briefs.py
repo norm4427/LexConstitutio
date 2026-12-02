@@ -238,6 +238,8 @@ def generate(n):
 
 
 def import_file(path):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import brief_disposition
     st = load_store()
     new = json.load(open(path, encoding='utf-8'))
     S = {c['id']: c for c in load_js('docs/data/scotus.js')['cases']}
@@ -249,6 +251,10 @@ def import_file(path):
         bad = check_quotes(brief, opinion_text(c))
         if bad:
             print('REJECTED', cid, 'unverified quotations:', bad)
+            continue
+        status, detail = brief_disposition.check(cid, brief)
+        if status == 'contradiction':                 # outcome contradicts the Supreme Court Database (scripts/brief_disposition.py)
+            print('REJECTED', cid, 'disposition contradicts SCDB:', detail)
             continue
         brief.setdefault('date', date.today().isoformat())
         brief.setdefault('src', c['pdf'])
@@ -263,7 +269,7 @@ def publish():
     S = {c['id']: c for c in load_js('docs/data/scotus.js')['cases']}
     by_dec = collections.defaultdict(dict)
     for cid, b in st.items():
-        if b.get('skip') or cid not in S:
+        if b.get('skip') or b.get('hold') or cid not in S:     # hold: failed a later check (brief_disposition.py)
             continue
         y = S[cid].get('y') or 0
         by_dec[str(y // 10 * 10)][cid] = {k: b[k] for k in FIELDS + ['model', 'date', 'src'] if b.get(k)}
