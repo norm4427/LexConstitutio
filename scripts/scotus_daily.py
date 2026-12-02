@@ -1,0 +1,216 @@
+"""Daily Supreme Court refresh: argument audio, new decisions and opinion PDFs for the current and prior Term.
+
+Plain script, no model calls. Steps:
+  1. scripts/docket.sh (Oyez lists for this Term and last, argument calendars, docket pages, transcript list), plus the
+     Court's argument-audio list and slip-opinion lists, then perl scripts/build_docket.pl -> docs/data/docket.js
+  2. docket.js: a case counts as argued (so the case page plays the Court's mp3) only once its audio is on the Court's
+     argument-audio list; a case argued today whose audio is not posted yet waits for the next run
+  3. scotus.js: decided cases from those two Terms that the site does not list yet are added (same fields as
+     build_extras.pl); listed cases from those Terms get a missing decision date, opinion PDF, holding or transcript.
+     Everything else in scotus.js is left exactly as it is.
+  4. If docket.js or scotus.js changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
+     docs/index.html if it had no one else's edits), git pull --rebase, git push.
+The case page reads opinions, dissents and opinion-announcement audio live from Oyez once a case is listed.
+Run from anywhere:  python scripts/scotus_daily.py   (--no-commit to build only)
+"""
+import datetime, hashlib, html, json, os, re, subprocess, sys, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+SH = r'C:\Program Files\Git\bin\sh.exe' if os.name == 'nt' else 'sh'
+UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36'}
+D = 'data/raw/docket'
+DOCKET, SCOTUS, INDEX = 'docs/data/docket.js', 'docs/data/scotus.js', 'docs/index.html'
+today = datetime.date.today()
+TERM = today.year if today.month >= 10 else today.year - 1
+TERMS = (TERM - 1, TERM)
+log = []
+
+
+def say(*a):
+    s = ' '.join(str(x) for x in a)
+    log.append(s)
+    print(s, flush=True)
+
+
+def run(cmd, check=True):
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if check and r.returncode:
+        raise SystemExit(f'FAILED: {" ".join(cmd)}\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}')
+    return r
+
+
+def fetch(url, path):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+            data = r.read()
+        open(path, 'wb').write(data)
+        return data.decode('utf-8', 'replace')
+    except Exception as e:
+        say('  fetch failed', url, type(e).__name__)
+        return open(path, encoding='utf-8', errors='replace').read() if os.path.exists(path) else ''
+
+
+def load_js(path):
+    s = open(path, encoding='utf-8').read()
+    i = s.index('=')
+    return s[:i + 1], json.loads(s[i + 1:].rstrip().rstrip(';'))
+
+
+def save_js(path, head, data):
+    open(path, 'w', encoding='utf-8', newline='').write(head + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';')
+
+
+def digest(path):
+    return hashlib.sha1(open(path, 'rb').read()).hexdigest() if os.path.exists(path) else ''
+
+
+def strip(s):
+    s = re.sub(r'<[^>]+>', ' ', s or '')
+    return re.sub(r'\s+', ' ', html.unescape(s)).strip()
+
+
+# ------------------------------------------------------------------ 1. fetch and build the docket
+before = {p: digest(p) for p in (DOCKET, SCOTUS)}
+index_dirty = bool(run(['git', 'status', '--porcelain', '--', INDEX]).stdout.strip())
+say(f'OT{TERM}: refreshing docket (docket.sh)')
+run([SH, 'scripts/docket.sh'])
+os.makedirs('data/raw/scotus', exist_ok=True)
+audio_html = fetch(f'https://www.supremecourt.gov/oral_arguments/argument_audio/{TERM}', f'{D}/audio-{TERM}.html')
+audio = {m.lower() for m in re.findall(rf'audio/{TERM}/([0-9A-Za-z-]+)', audio_html)}
+slip = {}   # docket -> {pdf, h, dec}
+for t in TERMS:
+    page = fetch(f'https://www.supremecourt.gov/opinions/slipopinion/{t % 100:02d}', f'data/raw/scotus/slip-{t % 100:02d}.html')
+    for row in re.findall(r'<tr>(.*?)</tr>', page, re.S):
+        td = re.findall(r'<td[^>]*>(.*?)</td>', row, re.S)
+        m = re.search(r"href='(/opinions/\d+pdf/[^']+\.pdf)'[^>]*?title=\"([^\"]*)\"", row, re.S)
+        if len(td) < 4 or not m:
+            continue
+        dm = re.match(r'(\d\d)/(\d\d)/(\d\d)', strip(td[1]))
+        slip.setdefault(strip(td[2]).lower(), {'pdf': 'https://www.supremecourt.gov' + m.group(1), 'h': strip(m.group(2)),
+                                               'dec': f'20{dm.group(3)}-{dm.group(1)}-{dm.group(2)}' if dm else None})
+tr = {}
+for m in re.finditer(r"argument_transcripts/(\d{4})/([^'\"\s>]+\.pdf)['\"]?[^>]*>\s*([0-9A-Za-z-]+)\s*<", open(f'{D}/transcripts.html', encoding='utf-8', errors='replace').read()):
+    tr.setdefault(m.group(3).lower(), f'https://www.supremecourt.gov/oral_arguments/argument_transcripts/{m.group(1)}/{m.group(2)}')
+say(f'  audio posted for {len(audio)} OT{TERM} cases; {len(slip)} slip opinions; {len(tr)} transcripts')
+r = run(['perl', 'scripts/build_docket.pl'])
+say('  build_docket:', (r.stdout.strip().splitlines() or [''])[-1])
+
+# ------------------------------------------------------------------ 2. argued = audio posted
+head, dk = load_js(DOCKET)
+iso = today.isoformat()
+for c in dk['cases']:
+    d = (c.get('d') or '').lower()
+    if d in audio and not c.get('argued') and (c.get('sched') or iso) <= iso:
+        c['argued'] = c.get('sched') or iso
+    elif c.get('argued') == iso and d not in audio:
+        del c['argued']   # argued today, recording not posted yet
+argued_week = [c for c in dk['cases'] if c.get('argued') and (today - datetime.date.fromisoformat(c['argued'])).days < 7]
+save_js(DOCKET, head, dk)
+say('  argued in the last 7 days, audio on the case page:', ', '.join(f"{c['d']} ({c['argued']})" for c in argued_week) or 'none')
+
+# ------------------------------------------------------------------ 3. scotus.js: new decisions, missing PDFs
+TAGS = [('speech', r'first amendment|free speech|freedom of speech|freedom of the press|expressive|speech'),
+        ('religion', r'establishment clause|free exercise|religio'), ('guns', r'second amendment|firearm|bear arms|\bguns?\b'),
+        ('equality', r'equal protection|discriminat|race|racial|segregat|affirmative action|sex-based|gender'),
+        ('dueprocess', r'due process|privacy|abortion|marriage|liberty interest|parental'),
+        ('crimpro', r'fourth amendment|fifth amendment|sixth amendment|eighth amendment|search|seizure|miranda|counsel|jury|cruel and unusual|death penalty|self-incrimination|confrontation|double jeopardy'),
+        ('federalism', r'tenth amendment|sovereign immunity|eleventh amendment|commerce clause|preempt|federalism|state sovereignty'),
+        ('seppowers', r'separation of powers|appointments clause|removal|executive power|president|nondelegation|delegat|congress(?:ional)? power'),
+        ('admin', r'agency|administrative|chevron|environmental protection agency|federal communications commission|regulation'),
+        ('article3', r'standing|article iii|jurisdiction|moot|justiciab'),
+        ('voting', r'voting|election|ballot|redistricting|gerrymander|apportion|campaign'),
+        ('takings', r'taking|just compensation|eminent domain'),
+        ('citizenship', r'immigra|citizenship|deport|alien|asylum|tribal|indian'),
+        ('security', r'war powers|military|detain|guantanamo|national security|habeas')]
+
+shead, S = load_js(SCOTUS)
+by_id = {c['id']: c for c in S['cases']}
+added, filled = [], []
+for t in TERMS:
+    p = f'{D}/oyez-{t}.json'
+    try:
+        oy = json.load(open(p, encoding='utf-8'))
+    except Exception:
+        say('  no Oyez list for', t)
+        continue
+    for c in oy:
+        m = re.search(r'/cases/(.+)$', c.get('href') or '')
+        if not m:
+            continue
+        cid, dkt = m.group(1), (c.get('docket_number') or '').lower()
+        ev = {e['event']: e['dates'][-1] for e in c.get('timeline') or [] if e and e.get('dates')}
+        s = slip.get(dkt)
+        dec = datetime.datetime.fromtimestamp(ev['Decided'], datetime.timezone.utc).date().isoformat() if ev.get('Decided') else (s or {}).get('dec')
+        old = by_id.get(cid)
+        if old:   # fill what a later run can now supply; never overwrite
+            ch = [k for k, v in (('dec', dec), ('pdf', s and s['pdf']), ('h', s and s['h']), ('tr', tr.get(dkt))) if v and not old.get(k)]
+            for k in ch:
+                old[k] = {'dec': dec, 'pdf': s and s['pdf'], 'h': s and s['h'], 'tr': tr.get(dkt)}[k]
+            if 'dec' in ch:
+                old['y'] = int(dec[:4])
+            if ch:
+                srt = dict(sorted(old.items()))
+                old.clear()
+                old.update(srt)
+                filled.append(f"{old['n']} (+{','.join(ch)})")
+            continue
+        if not dec:
+            continue   # still pending: it is on the docket page
+        o = {'id': cid, 'n': strip(c.get('name')), 't': c.get('term'), 'd': c.get('docket_number'), 'dec': dec, 'y': int(dec[:4])}
+        if c.get('question'):
+            o['q'] = strip(c['question'])
+        if c.get('description'):
+            o['ds'] = strip(c['description'])
+        if ev.get('Argued'):
+            o['arg'] = 1
+        cit = c.get('citation') or {}
+        if cit.get('volume'):
+            o['cit'] = f"{cit['volume']} U.S. {cit.get('page') or '___'}"
+        if c.get('justia_url'):
+            o['ju'] = c['justia_url']
+        if s:
+            o['pdf'], o['h'] = s['pdf'], s['h']
+        if tr.get(dkt):
+            o['tr'] = tr[dkt]
+        text = ' '.join(x for x in (o['n'], o.get('q'), o.get('ds'), o.get('h')) if x)
+        tg = [k for k, rx in TAGS if re.search(rx, text, re.I)]
+        if tg:
+            o['tg'] = tg
+        if re.search(r'constitution|amendment|clause|bill of rights', text, re.I):
+            o['con'] = 1
+        o = dict(sorted(o.items()))
+        S['cases'].insert(0, o)
+        by_id[cid] = o
+        added.append(f"{o['n']} ({dec})")
+if added or filled:
+    save_js(SCOTUS, shead, S)
+say('  new decisions added:', '; '.join(added) or 'none')
+say('  cases updated:', '; '.join(filled) or 'none')
+
+# ------------------------------------------------------------------ 4. stamp, fix, commit, push
+changed = [p for p in (DOCKET, SCOTUS) if digest(p) != before[p]]
+if not changed:
+    say('RESULT: no changes; nothing committed')
+    sys.exit(0)
+run([SH, 'scripts/stamp.sh'])
+run([sys.executable, 'scripts/fix_text.py'])
+changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
+if not changed:
+    say('RESULT: no changes after fix_text; nothing committed')
+    sys.exit(0)
+if '--no-commit' in sys.argv:
+    say('RESULT: built (not committed):', ', '.join(changed))
+    sys.exit(0)
+files = changed + ([] if index_dirty else [INDEX])
+parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
+        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else [])
+msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+run(['git', 'add', '--'] + files)
+run(['git', 'commit', '-m', msg, '--'] + files)
+pull = run(['git', 'pull', '--rebase'], check=False)
+if pull.returncode:
+    run(['git', 'rebase', '--abort'], check=False)
+    say('  git pull --rebase failed (other sessions may have uncommitted edits):', (pull.stderr or pull.stdout).strip()[-300:])
+push = run(['git', 'push'], check=False)
+say('RESULT: committed', ', '.join(files), '|', 'pushed' if push.returncode == 0 else 'PUSH FAILED: ' + push.stderr.strip()[-300:])

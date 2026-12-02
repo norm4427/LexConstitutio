@@ -108,6 +108,11 @@ what changed in this round of work, what is still running, and what does not tra
   `media_fetch.py search`, `guardian` and `nyt`, then `build_media.py`, stamp and fix_text, and commits only the media
   files. Recreate it on the new machine, or disable it on the old one so two machines don't run it. It reports
   "BACKLOG FINISHED" when nothing is left to search.
+- **Scheduled task "Lex Constitutio: Supreme Court refresh"** (Claude app, Haiku, weekdays 10:20 AM and 4:20 PM ET,
+  after 10 a.m. opinion releases and after the Court posts same-day argument audio). It runs only
+  `python scripts/scotus_daily.py`, which refreshes the docket (docket.sh + build_docket.pl), marks a case argued once
+  its mp3 is on the Court's argument-audio list (the case page plays it), adds newly decided cases and slip-opinion
+  PDFs to `scotus.js` without rebuilding it, then stamps, runs fix_text, and commits and pushes only the files it changed.
 - Claude sub-sessions and their notes (gap audit, model research, free-copy reports) are in the old machine's
   `%APPDATA%\Claude\side-session-notes\`.
 
