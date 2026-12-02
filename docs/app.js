@@ -693,24 +693,51 @@
     }
     const years = items.map(a => a.y).filter(Boolean);
     const jset = [...new Set(items.map(a => a.j))];
-    const topT = Object.entries(tcount).sort((x, y) => y[1] - x[1]).slice(0, 6);
+    const topT = Object.entries(tcount).sort((x, y) => y[1] - x[1]).slice(0, 5);
+    const citeTotal = items.reduce((t, a) => t + (a.rv || a.cx ? 0 : (a.c || 0)), 0);
     app.innerHTML = `<div class="fade-in"><div class="article">
       <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><span>Authors</span></div>
-        <div class="author-head"><div class="avatar">${esc(initials(entry.name))}</div>
-          <div><h1 style="margin:0">${esc(entry.name)}</h1>
-          <div class="publine" style="margin:4px 0 0">${items.length} article${items.length === 1 ? '' : 's'} in the index${years.length ? ` · ${Math.min(...years)}–${Math.max(...years)}` : ''}</div></div></div>
+        <div class="panel author-card">
+          <div class="author-head"><div class="avatar">${esc(initials(entry.name))}</div>
+            <div class="ah-main"><h1 style="margin:0">${esc(entry.name)}</h1>
+            <div class="author-aff" id="author-aff"></div>
+            <div class="publine" style="margin:4px 0 0">${items.length} article${items.length === 1 ? '' : 's'} in the index${years.length ? ` · ${Math.min(...years)}–${Math.max(...years)}` : ''}${citeTotal ? ` · ${fmt(citeTotal)} citation${citeTotal === 1 ? '' : 's'} to these articles` : ''}</div></div></div>
+          ${topT.length ? `<div class="ac-row"><span class="ac-k">Focus areas</span><div class="tags">${topT.map(([t, n]) => `<a class="tag" href="${hashFor('search', { topic: t, q: '"' + entry.name + '"' })}" title="${n} of ${items.length} article${items.length === 1 ? '' : 's'} on the site">${esc(topicById[t]?.name)} · ${n}</a>`).join('')}</div></div>` : ''}
+          <div class="ac-row" id="author-oa-topics" hidden></div>
+        </div>
+        <div id="author-amicus"></div>
         <h2>Articles</h2>
         <div class="cards">${items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(a => card(a)).join('')}</div>
         ${pager(items.length, page, 'author')}
       </div>
       <aside>
-        ${topT.length ? `<div class="panel"><h4>Research areas</h4><div class="tags">${topT.map(([t, n]) => `<a class="tag" href="${hashFor('search', { topic: t, q: '"' + entry.name + '"' })}">${esc(topicById[t]?.name)} · ${n}</a>`).join('')}</div></div>` : ''}
         <div class="panel"><h4>Published in</h4><ul class="mini-list">${jset.map(j => `<li><a class="t" href="${hashFor('search', { j, q: '"' + entry.name + '"' })}">${esc(journalById[j]?.name)}</a><div class="m">${items.filter(a => a.j === j).length} article(s)</div></li>`).join('')}</ul></div>
         ${coauthors.size ? `<div class="panel"><h4>Co-authors</h4><ul class="mini-list">${[...coauthors.entries()].sort((x, y) => y[1] - x[1]).slice(0, 10).map(([k, n]) => `<li><a class="t" href="#/author/${encodeURIComponent(k)}">${esc(authorIndex.get(k)?.name || k)}</a><div class="m">${n} joint article(s)</div></li>`).join('')}</ul></div>` : ''}
       </aside>
     </div></div>`;
     bindPager(n => { location.hash = '#/author/' + key + '?page=' + n; });
+    const token = routeToken;
+    loadData('author-info', 'AUTHOR_INFO').then(AI => {
+      if (token !== routeToken) return;
+      const e = (AI || {})[normName(entry.name)];
+      if (!e) return;
+      const aff = document.getElementById('author-aff');
+      if (aff && e.s) aff.innerHTML = `<span class="aff-name">${esc(e.s)}</span> <span class="aff-src">per <a href="https://openalex.org/${esc(e.o)}" target="_blank" rel="noopener">OpenAlex</a>, ${e.sy}</span>`;
+      const ot = document.getElementById('author-oa-topics');
+      if (ot && e.ot && e.ot.length) { ot.hidden = false; ot.innerHTML = `<span class="ac-k">Topics per OpenAlex</span><div class="tags">${e.ot.map(t => `<span class="tag tag-oa">${esc(t)}</span>`).join('')}</div>`; }
+      const am = document.getElementById('author-amicus');
+      if (am && e.am && e.am.length) {
+        const li = x => `<li><a class="t" href="#/case/${esc(x[0])}">${esc(x[1])}</a><div class="m">OT ${esc(x[2])} · ${x[3] === 'counsel' ? 'counsel of record' : 'named among the amici'}${x[4] ? ' for ' + esc(x[4]) : ''}</div></li>`;
+        am.innerHTML = `<h2>Amicus briefs <span class="muted">(${e.am.length})</span></h2><ul class="mini-list author-amici">${e.am.slice(0, 6).map(li).join('')}</ul>${e.am.length > 6 ? `<details class="amici"><summary>${e.am.length - 6} more</summary><ul class="mini-list author-amici">${e.am.slice(6).map(li).join('')}</ul></details>` : ''}<p class="attrib">From the Parties &amp; advocates data on the case pages (counsel of record on amicus briefs, supremecourt.gov dockets, argued and pending cases since the 2004 Term), matched by name where the filer is a law school, clinic, university or group of professors.</p>`;
+      }
+      if (aff && (e.s || (e.ot && e.ot.length))) {
+        const src = document.getElementById('author-card-src') || document.createElement('p');
+        src.id = 'author-card-src'; src.className = 'attrib';
+        src.innerHTML = 'Affiliation and topics from <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> (CC0), matched to this author through their articles; they may lag behind a move. Focus areas and counts come from the articles on this site.';
+        aff.closest('.author-card').appendChild(src);
+      }
+    }).catch(() => {});
   }
 
   function viewJournals() {
@@ -2718,6 +2745,7 @@
     const b = B.books.find(x => x.id === id);
     if (!b) return viewNotFound();
     const revs = b.reviews.map(r => byId.get(r)).filter(Boolean);
+    const citing = (b.sc || []).map(r => byId.get(r)).filter(Boolean);
     const related = B.books.filter(x => x.cat === b.cat && x.id !== b.id).slice(0, 6);
     const authorLinks = b.authors.map(n => authorIndex.has(normName(n)) ? `<a href="${authorHref(n)}">${esc(n)}</a>` : esc(n)).join(', ');
     const inIndex = b.authors.filter(n => authorIndex.has(normName(n)));
@@ -2743,9 +2771,9 @@
         ${b.note ? `<h2>Why it matters</h2>
         <div class="callout">${esc(b.note)}</div>` : ''}
         ${b.blurb ? `<h2>About the book</h2><p class="book-blurb">${esc(b.blurb)}</p><p class="attrib">Description via Goodreads (truncated). <a href="${esc(b.gr.url)}" target="_blank" rel="noopener" style="color:var(--accent)">Full description ↗</a></p>` : ''}
+        ${citing.length ? `<h2>Cited on Lex Constitutio <span class="muted-line" style="font-weight:400">· ${citing.length} article${citing.length === 1 ? '' : 's'}</span></h2><ul class="mini-list">${citing.slice(0, 25).map(a => `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 3).join(', '))}${a.y ? ' · ' + a.y : ''}</div></li>`).join('')}</ul>${citing.length > 25 ? `<p class="attrib">Showing the 25 most recent of ${citing.length}.</p>` : ''}<p class="attrib">Articles in this index that cite the book, matched through OpenAlex's citation links; articles whose references OpenAlex has not recorded are not included.</p>` : ''}
         <h2>Law review book reviews</h2>
         ${revs.length ? `<div class="cards">${revs.map(a => card(a)).join('')}</div>` : ''}
-    const citing = (b.sc || []).map(r => byId.get(r)).filter(Boolean);
         ${b.oaReviews ? `${revs.length ? '<h3 style="margin-top:18px">More reviews</h3>' : ''}<ul class="mini-list">${b.oaReviews.map(r => `<li><a class="t" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.t)}</a><div class="m">${esc((r.a || []).join(', '))}${r.j ? ' · ' + esc(r.j) : ''}${r.y ? ' ' + r.y : ''}</div></li>`).join('')}</ul><p class="attrib">Reviews outside this index, found through OpenAlex; open a link to confirm it is about this book.</p>` : ''}
         ${!revs.length && !b.oaReviews ? '<p class="muted-line">No reviews of this book are in the index yet. Try the searches below.</p>' : ''}
         <div class="actions" style="margin-top:14px">
@@ -2771,7 +2799,6 @@
   }
 
   /* ------------------------------------------------------------ originalist's corner */
-        ${citing.length ? `<h2>Cited on Lex Constitutio <span class="muted-line" style="font-weight:400">· ${citing.length} article${citing.length === 1 ? '' : 's'}</span></h2><ul class="mini-list">${citing.slice(0, 25).map(a => `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 3).join(', '))}${a.y ? ' · ' + a.y : ''}</div></li>`).join('')}</ul>${citing.length > 25 ? `<p class="attrib">Showing the 25 most recent of ${citing.length}.</p>` : ''}<p class="attrib">Articles in this index that cite the book, matched through OpenAlex's citation links; articles whose references OpenAlex has not recorded are not included.</p>` : ''}
   const SOURCE_ORDER = ['documents', 'madison', 'federalist', 'antifederalist', 'statutes', 'blackstone', 'tucker', 'story', 'rawle', 'kent', 'cooley', 'vattel', 'locke'];
   /* ------------------------------------------------------------ annotated Constitution (Originalist's Corner) */
   const SRC_LABEL = { story: 'Story, Commentaries (1833)', rawle: 'Rawle, View of the Constitution (1829)', tucker: "Tucker's Blackstone (1803)", federalist: 'The Federalist',
