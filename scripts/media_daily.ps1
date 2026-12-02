@@ -1,5 +1,5 @@
 # Daily media update, run unattended (no Claude session waits on it): YouTube, Guardian, NYT, GNews, newsdata, Event Registry, Google CSE and Chronicling America reads, rebuild,
-# stamp, fix_text, then commit only the media files and push. Started each morning by the "daily media searches" task.
+# stamp, fix_text, then commit only the media files (and books.js, from the book citation refresh) and push. Started each morning by the "daily media searches" task.
 #   powershell -ExecutionPolicy Bypass -File scripts/media_daily.ps1
 # Log: data/raw/media/daily.log. NYT paces at ~13 s a request, so a full run can take over an hour.
 # The APIs' daily quotas are shared: nothing else should run media_fetch.py the same day.
@@ -18,11 +18,16 @@ foreach ($step in 'search', 'guardian', 'nyt', 'newsapi', 'gnews', 'newsdata', '
   Add-Content $log $out -Encoding utf8
   Log "media_fetch $step done"
 }
+# Book citation counts: resumable OpenAlex fetch within the daily free budget (about 1000 calls; media steps don't use OpenAlex).
+Log 'books_cites start'
+python -u scripts/books_cites.py --fetch 450 2>&1 | Out-String | Add-Content $log -Encoding utf8
+python -u scripts/books_citers.py --fetch 120 2>&1 | Out-String | Add-Content $log -Encoding utf8
+Log 'books_cites done'
 python -u scripts/build_media.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
 & 'C:\Program Files\Git\bin\sh.exe' scripts/stamp.sh 2>&1 | Out-String | Add-Content $log -Encoding utf8
 python scripts/fix_text.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
 
-$paths = @('docs/data/media-index.js', 'docs/data/media', 'docs/index.html')
+$paths = @('docs/data/media-index.js', 'docs/data/media', 'docs/data/books.js', 'docs/index.html')
 git add -- $paths 2>&1 | Out-Null
 git diff --cached --quiet -- $paths
 if ($LASTEXITCODE -ne 0) {
