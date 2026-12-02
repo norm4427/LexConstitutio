@@ -344,3 +344,7 @@ later phases proceed.
 ### 2026-12-01 (runner 40, Sonnet) - enrich rebuild
 - **Shipped:** enrich rebuilt (6,953 articles), stamped, fix_text, pushed. enrich_tags and core_cites running.
 - **Waiting on output that does not exist yet:** enrich_tags volume. Phase 8 final catch-up pending. Usage 39% weekly. No questions for the owner.
+
+### 2026-12-01 (runner 41, Sonnet) - enrich rebuild, worker fix
+- **Shipped:** enrich rebuilt (8,210 articles; enrich_tags FINISHED, 8,400 processed), stamped, fix_text, pushed. Worker now skips books_classify once its log ends "finished N". core_cites still running; courtlistener_daily restarted.
+- **Waiting on output that does not exist yet:** only core_cites output (CORE text citations). Phase 8 final catch-up (rebuild citations/CORE) pending that. Usage 40% weekly. No questions for the owner.
