@@ -29,7 +29,35 @@
         return `<a class="st-dot ${d.id === hi ? 'hi' : ring.has(d.id) ? 'ring' : ''} ${p > 70 ? 'tip-l' : p < 30 ? 'tip-r' : ''}" style="left:${p.toFixed(2)}%" href="#/justice/${esc(d.id)}" aria-label="${esc(tip)}"><span class="st-tip"><b>${esc(d.name)}</b>${esc(fmtV(d.v))}<em>Open profile →</em></span></a>`; }).join('')}
       </div><div class="st-ends"><span>${esc(leftLabel)}</span><span>${esc(rightLabel)}</span></div></div>`;
   }
-  // One-series line chart over terms, optional band [lo, hi]; points carry hover titles.
+  // Styled year tooltips for line(): hover, keyboard focus, or tap (click toggles; Escape or a tap elsewhere closes). One delegated set of listeners.
+  (function () {
+    const tipOf = r => r.closest('.st-lc').querySelector('.st-ltip');
+    const show = (r, pin) => {
+      const wrap = r.closest('.st-lc'), tip = tipOf(r), svg = wrap.querySelector('svg');
+      tip.textContent = r.dataset.tip; tip.hidden = false; tip.classList.toggle('pin', !!pin);
+      const cr = r.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+      tip.style.left = Math.max(0, Math.min(wr.width - tip.offsetWidth, cr.left - wr.left + cr.width / 2 - tip.offsetWidth / 2)) + 'px';
+      svg.querySelectorAll('.hit.on').forEach(x => x.classList.remove('on')); r.classList.add('on');
+    };
+    const hide = wrap => { wrap.querySelector('.st-ltip').hidden = true; wrap.querySelectorAll('.hit.on').forEach(x => x.classList.remove('on')); };
+    const pinned = wrap => !wrap.querySelector('.st-ltip').hidden && wrap.querySelector('.st-ltip').classList.contains('pin');
+    document.addEventListener('pointerover', e => { const r = e.target.closest && e.target.closest('.st-lc .hit'); if (r && e.pointerType === 'mouse' && !pinned(r.closest('.st-lc'))) show(r, false); });
+    document.addEventListener('pointerout', e => { const r = e.target.closest && e.target.closest('.st-lc .hit'); if (r && e.pointerType === 'mouse' && !pinned(r.closest('.st-lc'))) hide(r.closest('.st-lc')); });
+    document.addEventListener('focusin', e => { const r = e.target.closest && e.target.closest('.st-lc .hit'); if (r) show(r, false); });
+    document.addEventListener('focusout', e => { const r = e.target.closest && e.target.closest('.st-lc .hit'); if (r && !pinned(r.closest('.st-lc'))) hide(r.closest('.st-lc')); });
+    document.addEventListener('keydown', e => {
+      const r = e.target.closest && e.target.closest('.st-lc .hit');
+      if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(r, true); }
+      if (r && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const n = e.key === 'ArrowRight' ? r.nextElementSibling : r.previousElementSibling; if (n && n.classList.contains('hit')) { e.preventDefault(); n.focus(); } }
+      if (e.key === 'Escape') document.querySelectorAll('.st-lc').forEach(hide);
+    });
+    document.addEventListener('click', e => {
+      const r = e.target.closest && e.target.closest('.st-lc .hit');
+      if (r) { const w = r.closest('.st-lc'); if (r.classList.contains('on') && pinned(w)) hide(w); else show(r, true); return; }
+      document.querySelectorAll('.st-lc').forEach(w => { if (!w.contains(e.target)) hide(w); });
+    });
+  })();
+  // One-series line chart over terms, optional band [lo, hi]; each point has a styled hover/focus/tap tooltip (data-tip).
   function line(points, opt) {
     const W = 640, H = opt.h || 150, L = 40, R = 10, T = 10, B = 24;
     const pts = points.filter(p => p[1] != null);
@@ -42,12 +70,12 @@
     const xt = []; const step = Math.max(1, Math.ceil((x1 - x0) / 6 / 5) * 5); for (let v = Math.ceil(x0 / step) * step; v <= x1; v += step) xt.push(v);
     const band = pts[0][2] != null ? `<path class="st-band" d="M${pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[2]).toFixed(1)).join('L')}L${pts.slice().reverse().map(p => X(p[0]).toFixed(1) + ',' + Y(p[3]).toFixed(1)).join('L')}Z"/>` : '';
     const ref = opt.ref != null ? `<line class="st-ref" x1="${L}" x2="${W - R}" y1="${Y(opt.ref)}" y2="${Y(opt.ref)}"/>` : '';
-    return `<svg class="st-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label || '')}">
+    return `<div class="st-lc"><svg class="st-line" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(opt.label || '')}">
       ${ticks.map(t => `<line class="st-grid" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text class="st-lab" x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${esc(opt.fmtY ? opt.fmtY(t) : t)}</text>`).join('')}
       ${xt.map(t => `<text class="st-lab" x="${X(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`).join('')}
       ${ref}${band}<path class="st-path" d="M${pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('L')}"/>
-      ${pts.map(p => `<circle class="st-pt" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.5"/><rect class="hit" x="${(X(p[0]) - (W - L - R) / pts.length / 2).toFixed(1)}" y="${T}" width="${Math.max(3, (W - L - R) / pts.length).toFixed(1)}" height="${H - T - B}"><title>${esc((opt.fmtX ? opt.fmtX(p[0]) : p[0]) + ': ' + (opt.fmtTip ? opt.fmtTip(p) : p[1]))}</title></rect>`).join('')}
-    </svg>`;
+      ${pts.map(p => `<circle class="st-pt" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.5"/><rect class="hit" tabindex="0" role="img" data-tip="${esc((opt.fmtX ? opt.fmtX(p[0]) : p[0]) + ': ' + (opt.fmtTip ? opt.fmtTip(p) : p[1]))}" aria-label="${esc((opt.fmtX ? opt.fmtX(p[0]) : p[0]) + ': ' + (opt.fmtTip ? opt.fmtTip(p) : p[1]))}" x="${(X(p[0]) - (W - L - R) / pts.length / 2).toFixed(1)}" y="${T}" width="${Math.max(3, (W - L - R) / pts.length).toFixed(1)}" height="${H - T - B}"/>`).join('')}
+    </svg><div class="tr-tip st-ltip" role="tooltip" hidden></div></div>`;
   }
   // Horizontal bars with direct labels; rows: [label, value, note, cls, whisker [lo, hi]]
   function bars(rows, max, fmtV) {

@@ -34,6 +34,8 @@
 .st-pt { fill: var(--accent); }
 .st-band { fill: var(--accent); opacity: .14; }
 .st-line .hit:hover { fill: var(--ink); opacity: .05; }
+.st-line .hit:hover, .st-line .hit.on { fill: var(--ink); opacity: .05; } .st-line .hit:focus { outline: none; } .st-line .hit:focus-visible { stroke: var(--accent); stroke-width: 1.5; opacity: .12; }
+.st-lc { position: relative; } .st-lc .st-ltip { min-width: 0; width: max-content; max-width: 92%; white-space: nowrap; top: 0; }
 
 /* horizontal bars */
 .st-bars { display: flex; flex-direction: column; gap: 6px; }
