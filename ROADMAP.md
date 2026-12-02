@@ -59,9 +59,10 @@ context and answer questions.
 - **AI briefs are paused by the owner (Nov 30)** so enrichment (`enrich_tags.py`), book sorting and the citation fixes get the
   GPU. Don't restart `local_llm_briefs.py` while `data/raw/aibriefs/PAUSED` exists. When enrich_tags, books_classify and
   local_llm_cites have all finished, delete that file and rerun the worker to resume briefs.
-- **Citation fixes (`local_llm_cites.py`) are paused by the owner (Nov 30)**: low yield (~1 extra citation per article). Don't
-  restart it while `data/raw/fulltext/PAUSED_CITES` exists. Resume it (delete the file) only after enrich_tags and books_classify
-  finish, and before resuming briefs. `enrich_tags.py` now runs most-cited articles first with a short input (abstract + opening).
+- **Citation fixes (`local_llm_cites.py`) resumed Dec 1, 8:53 PM** after tagging finished (3,727 articles queued, ~160 an
+  hour). When `data/raw/fulltext/llm_cites.log` stops growing and the process has exited, run
+  `python scripts/fulltext_cites.py build`, rebuild, commit, push, then delete `data/raw/aibriefs/PAUSED` and rerun the worker
+  so briefs start. Check this on every run: the GPU must not sit idle. `enrich_tags.py` now runs most-cited articles first with a short input (abstract + opening).
 - The daily media scheduled task exists and works (it starts `scripts/media_daily.ps1`). Don't carry "Owner: recreate the
   daily media scheduled task" into log entries any more.
 - **Trying `qwen3:4b` for book sorting and verification (owner approved, Nov 30).** The 4B and 8B models can't share the 6 GB GPU:
