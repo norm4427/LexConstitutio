@@ -148,3 +148,20 @@
 .syl-week h2 { margin-bottom: 8px; }
 .syl-week h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 14px 0 6px; }
 .syl-n { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-right: 8px; }
+
+/* header: section dropdowns (hover / keyboard focus; phones keep plain tap-to-open links) */
+.topnav .nav-dd-menu { left: 0; right: auto; min-width: 190px; }
+.topnav .nav-dd-menu a { padding: 7px 12px; border-radius: 8px; font-size: 13.5px; white-space: nowrap; }
+.topnav .nav-dd { display: flex; }
+@media (max-width: 860px) { .topnav .nav-dd-menu { display: none !important; } }
+/* footer site map */
+.sitemap { border-top: 1px solid var(--line); margin-top: 60px; }
+.sitemap + .footer { border-top: 0; margin-top: 0; }
+.sitemap-inner { max-width: var(--maxw); margin: 0 auto; padding: 28px 24px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 22px 24px; font-size: 13.5px; }
+.sm-col h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.sm-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.sm-col a { color: var(--ink-2); }
+.sm-col a:hover { color: var(--accent); }
+@media (max-width: 600px) { .sitemap-inner { grid-template-columns: repeat(2, 1fr); gap: 20px 16px; } }
+html.embed .sitemap { display: none !important; }
+body.ws-on .sitemap { display: none !important; }
