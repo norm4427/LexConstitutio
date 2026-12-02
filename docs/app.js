@@ -297,14 +297,11 @@
 
       <section class="section">
         <div class="features">
-          <a class="feature" href="#/scotus"><span class="f-icon">⚖</span><b>Supreme Court</b><span>${about(stat('cases', 29000))} decisions since ${stat('firstYear', 1791)}: summaries, opinions, argument audio with a transcript that follows along, the authorities cited, the parties and advocates, media coverage and predicted outcomes for pending cases.</span><em>Browse decisions →</em></a>
-          <a class="feature" href="#/guide"><span class="f-icon">◎</span><b>Beginner's Guide</b><span>${stat('guideTopics', 20)} core topics with plain-English overviews, videos and lectures, then ${stat('doctrineSections', 50)} sections of advanced doctrine with the tests and excerpts from the opinions.</span><em>Start learning →</em></a>
-          <a class="feature" href="#/corner"><span class="f-icon">❦</span><b>Originalist's Corner</b><span>What the founding generation said about each part of the Constitution: Blackstone, the Convention, <i>The Federalist</i> and the Anti-Federalists, the first Congresses and the early commentators, side by side.</span><em>Read the sources →</em></a>
-          <a class="feature" href="#/library"><span class="f-icon">❧</span><b>Library</b><span>${stat('libraryWorks', 29)} full texts to read, highlight and annotate: founding-era treatises and pamphlets, later historical documents, the <i>Constitution Annotated</i> and ${fmt(stat('crsSidebars', 1400))} CRS Legal Sidebars.</span><em>Open the library →</em></a>
-          <a class="feature" href="#/books"><span class="f-icon">❐</span><b>Books</b><span>${stat('books', 290)} books on constitutional law, history and the Court, ${stat('essentialBooks', 73)} of them marked essential, with law review book reviews.</span><em>Browse books →</em></a>
-          <a class="feature" href="#/learn"><span class="f-icon">✎</span><b>Learning</b><span>Law school course outlines taught week by week, flashcards on ${fmt(stat('flashcards', 1700))} cases and terms with spaced review, quizzes on every guide topic, and games.</span><em>Start studying →</em></a>
-          <a class="feature" href="#/impact"><span class="f-icon">↗</span><b>Most influential articles</b><span>The most-cited constitutional scholarship, by topic, decade and journal.</span><em>See rankings →</em></a>
           <a class="feature" href="#/search"><span class="f-icon">⌕</span><b>Articles</b><span>${fmt(articles.length)} articles from ${journals.length} law reviews, tagged by topic and constitutional clause, with citation counts.</span><em>Search the index →</em></a>
+          <a class="feature" href="#/scotus"><span class="f-icon">⚖</span><b>Supreme Court</b><span>${about(stat('cases', 29000))} decisions since ${stat('firstYear', 1791)}: summaries, opinions, argument audio with a transcript that follows along, the authorities cited, the parties and advocates, media coverage and predicted outcomes for pending cases.</span><em>Browse decisions →</em></a>
+          <a class="feature" href="#/corner"><span class="f-icon">❦</span><b>Originalist's Corner</b><span>What the founding generation said about each part of the Constitution: Blackstone, the Convention, <i>The Federalist</i> and the Anti-Federalists, the first Congresses and the early commentators, side by side.</span><em>Read the sources →</em></a>
+          <a class="feature" href="#/books"><span class="f-icon">❐</span><b>Books</b><span>${stat('books', 290)} books on constitutional law, history and the Court, ${stat('essentialBooks', 73)} of them marked essential, with law review book reviews.</span><em>Browse books →</em></a>
+          <a class="feature" href="#/learn"><span class="f-icon">✎</span><b>Learning</b><span>The beginner's guide: ${stat('guideTopics', 20)} core topics with plain-English overviews, videos and lectures, then ${stat('doctrineSections', 50)} sections of advanced doctrine. Course outlines taught week by week, flashcards on ${fmt(stat('flashcards', 1700))} cases and terms with spaced review, quizzes and games.</span><em>Start studying →</em></a>
         </div>
       </section>
 
@@ -2821,9 +2818,9 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/corner">Originalist's Corner</a><span>/</span><span>The Annotated Constitution</span></div>
         <h1>The Annotated Constitution</h1>
-        <p>${mode === 'dict' ? 'Select any word to see how period dictionaries defined it: Johnson (1755), Bailey (1755), Webster (1828), and the law dictionaries of Bouvier (1856), Burrill (1860) and Black (1891).' : `Select a highlighted clause to read what it means, how its interpretation has changed, the leading cases and scholarship, and what the founding generation wrote about it. ${K.clauses.length} clauses are annotated.`}</p>
+        <p>${mode === 'dict' ? 'Read the Constitution with period dictionaries at hand: tap any word to see what it meant when the text was written, in Johnson (1755), Bailey (1755) and Webster (1828), and in the law dictionaries of Bouvier (1856), Burrill (1860) and Black (1891).' : `Select a highlighted clause to read what it means, how its interpretation has changed, the leading cases and scholarship, and what the founding generation wrote about it. ${K.clauses.length} clauses are annotated.`}</p>
         <div class="ac-tools">
-          <div class="seg" role="group" aria-label="Mode"><button data-mode="clauses" class="${mode === 'clauses' ? 'on' : ''}">Clauses</button><button data-mode="dict" class="${mode === 'dict' ? 'on' : ''}">Period dictionaries</button></div>
+          <div class="seg" role="group" aria-label="Mode"><button data-mode="clauses" class="${mode === 'clauses' ? 'on' : ''}">Clauses</button><button data-mode="dict" class="${mode === 'dict' ? 'on' : ''}">Read with period dictionaries</button></div>
           ${mode === 'clauses' ? `<select id="ac-jump" class="input" aria-label="Jump to a clause"><option value="">Jump to a clause…</option>${K.clauses.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}
         </div></div>
       <div class="ac-layout ${clause ? 'open' : ''}">
@@ -2918,7 +2915,7 @@
         <span class="eyebrow">Originalist's Corner</span>
         <h1 style="max-width:16ch">What the founding generation <em>actually said.</em></h1>
         <p class="lede">Choose a topic and read what Blackstone, the Convention debates, <i>The Federalist</i> and the Anti-Federalists, the acts of the first Congresses, Tucker, Story, Rawle, Kent, Cooley, Vattel and Locke said about it, side by side. The ${fmt(Object.keys(C.passages).length)} passages are drawn from the full texts of ${srcs.length} bodies of founding-era material.</p>
-        <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/corner/constitution">The Annotated Constitution →</a><a class="chip" href="#/corner/constitution?mode=dict">Period dictionaries →</a><a class="chip" href="#/library">Browse the library →</a></div>
+        <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/corner/constitution">The Annotated Constitution →</a><a class="chip" href="#/corner/constitution?mode=dict">Read with period dictionaries →</a><a class="chip" href="#/library">Browse the library →</a></div>
       </div></section>
       <section class="section corner-what-sec"><div class="corner-what">
         <h2>What is the Originalist's Corner?</h2>
@@ -3481,7 +3478,7 @@
   function quizHead(active, sub) {
     const p = fcProfiles();
     return `<div class="learn-top">${learnTabs('flashcards')}</div><div class="page-head fc-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Flashcards</span></div>
-      <div class="qm-head"><h1>Flashcards</h1><a class="qm-profile" href="#/quiz/decks" title="Switch profile"><span>Studying as</span><b>${esc(p.current)}</b></a></div>
+      <div class="qm-head"><h1>Flashcards</h1><a class="qm-profile" href="#/quiz/decks" title="A profile keeps its own flashcard progress and settings on this device. Tap to switch or add one." aria-label="Flashcard profile: ${esc(p.current)}. Switch or add a profile."><span>Profile:</span><b>${esc(p.current)} ▾</b></a></div>
       ${fcTabs(active)}<p>${sub}</p></div>`;
   }
   function viewQuiz(seg) {
