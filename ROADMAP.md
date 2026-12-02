@@ -353,3 +353,7 @@ later phases proceed.
 ### 2026-12-02 (runner 42, Sonnet) - citations rebuild, jobs restarted
 - **Shipped:** worker restarted (core_cites, local_llm_cites, courtlistener_daily running; finished jobs skipped). fulltext_cites build rerun with 17,638 texts read (12,469 works-cited lists, 385,138 article->case links), stamped, fix_text, pushed. enrich_tags and books jobs finished earlier.
 - **Waiting on output that does not exist yet:** local_llm_cites (3,655 articles with unparsed snippets, ~72 of 3,727 passes done) and core_cites output. Phase 8 final catch-up pending those; AI briefs stay paused until citation fixes finish. Usage 43% weekly at start. No questions for the owner.
+
+### 2026-12-02 (runner 43, Sonnet) - citations rebuild
+- **Shipped:** fulltext_cites build rerun (17,638 texts, 386,071 article->case links to 16,991 cases), stamped, fix_text, pushed. local_llm_cites (1,919 of 3,655) and core_cites still running; worker not restarted (nothing dead).
+- **Waiting on output that does not exist yet:** local_llm_cites remaining ~1,700 articles and core_cites output. Phase 8 final catch-up pending those; AI briefs stay paused. Usage 44% weekly at start. No questions for the owner.
