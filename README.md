@@ -79,6 +79,7 @@ bash scripts/wiki.sh                    # guide overviews
 bash scripts/books.sh                   # book metadata and ratings (cached; delete data/raw/books/<id>.* to refresh)
 powershell -ExecutionPolicy Bypass -File scripts/build.ps1     # writes docs/data/articles.js
 bash scripts/enrich.sh                  # bylines for new WordPress articles, then re-run build.ps1
+python scripts/merge_authors.py --apply   # one author page per person: merges variant names ("Cass R. Sunstein" / "Cass Robert Sunstein"), tidies bylines, stores old-URL redirects in DATA.authorAliases; run after build.ps1/enrich.sh (omit --apply for a report in data/raw/authors/)
 perl scripts/build_extras.pl            # writes scotus.js, lectures.js, guide.js, books.js
 python scripts/guide_lectures.py           # adds a "Lectures and debates" shelf to each guide topic (after build_extras.pl)
 bash scripts/corner.sh && bash scripts/wikisource_retry.sh   # founding-era sources (Wikisource rate-limits; the retry script backs off)

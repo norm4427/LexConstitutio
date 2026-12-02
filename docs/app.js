@@ -676,8 +676,13 @@
   }
 
   function viewAuthor(key, params) {
-    const entry = authorIndex.get(decodeURIComponent(key));
-    if (!entry) return viewNotFound();
+    let entry = authorIndex.get(decodeURIComponent(key));
+    if (!entry) {
+      /* an old spelling of an author scripts/merge_authors.py folded into one page: send it to the canonical page */
+      const to = (DATA.authorAliases || {})[decodeURIComponent(key)];
+      if (to && authorIndex.has(to)) { location.replace('#/author/' + encodeURIComponent(to) + location.hash.replace(/^[^?]*/, '')); return; }
+      return viewNotFound();
+    }
     const items = entry.items.slice().sort((x, y) => (y.y || 0) - (x.y || 0));
     const page = Math.max(1, +params.get('page') || 1);
     const coauthors = new Map();
