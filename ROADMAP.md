@@ -365,3 +365,7 @@ later phases proceed.
 ### 2026-12-02 (runner 45, Sonnet) - citations rebuild
 - **Shipped:** fulltext_cites build rerun with partial LLM cite fixes (389,856 article->case links to 17,047 cases), stamped, fix_text, pushed. local_llm_cites ~3,332 of 3,655, core_cites running; nothing dead.
 - **Waiting on output that does not exist yet:** local_llm_cites last ~320 articles and core_cites output. Phase 8 final catch-up pending those; AI briefs stay paused. Usage 44% weekly at start. No questions for the owner.
+
+### 2026-12-02 (runner 46, Sonnet) - citation fixes finished, AI briefs resumed
+- **Shipped:** local_llm_cites FINISHED (0 articles with unparsed snippets); final fulltext_cites build (390,138 article->case links to 17,064 cases), stamped, fix_text, pushed. Citations paused with PAUSED_CITES (finished). Deleted data/raw/aibriefs/PAUSED and restarted worker: local_llm_briefs running; core_cites and courtlistener_daily running.
+- **Waiting on output that does not exist yet:** core_cites output and local briefs (review store; export/import via build_ai_briefs.py later). Phase 8 final catch-up pending those. Usage 44% weekly. No questions for the owner.
