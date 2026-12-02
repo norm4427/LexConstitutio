@@ -81,7 +81,8 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1     # writes docs/dat
 bash scripts/enrich.sh                  # bylines for new WordPress articles, then re-run build.ps1
 python scripts/merge_authors.py --apply   # one author page per person: merges variant names ("Cass R. Sunstein" / "Cass Robert Sunstein"), tidies bylines, stores old-URL redirects in DATA.authorAliases; run after build.ps1/enrich.sh (omit --apply for a report in data/raw/authors/)
 python scripts/author_openalex.py       # author pages: finds each article's OpenAlex work (DOI, else title search) and the OpenAlex author records; resumable, cached in data/raw/authors/, stops at the day's OpenAlex budget (re-run next day; --dois-only/--titles-only/--authors-only/--passes N)
-python scripts/build_authors.py         # author pages: writes docs/data/author-info.js (affiliation "per OpenAlex" with year, OpenAlex topics, amicus briefs from the Parties & advocates data); run after merge_authors.py and build_parties.py
+python scripts/author_photos.py         # author pages: Wikipedia portraits from Wikimedia Commons (free licences only, credited on the page); resumable, cache data/raw/authors/photos.json; run before build_authors.py
+python scripts/build_authors.py         # author pages: writes docs/data/author-info.js (photo, affiliation "per OpenAlex" with year, OpenAlex topics, amicus briefs from the Parties & advocates data); run after merge_authors.py and build_parties.py
 perl scripts/build_extras.pl            # writes scotus.js, lectures.js, guide.js, books.js
 python scripts/guide_lectures.py           # adds a "Lectures and debates" shelf to each guide topic (after build_extras.pl)
 bash scripts/corner.sh && bash scripts/wikisource_retry.sh   # founding-era sources (Wikisource rate-limits; the retry script backs off)

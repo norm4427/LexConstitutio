@@ -19,6 +19,8 @@ Keyed by the site's author key (lower case, no . or ,): { s: institution, sy: ye
    initial, no conflicting middle name) AND the entry is academic: the counsel's firm/office is a university or law school or clinic,
    or the amicus party is a group of professors/scholars/historians. Also "named" when the amicus party text spells out their full
    name (e.g. "Professors Arthur R. Miller, et al.").
+4. Photo: [thumbnail url, licence, artist, Commons file page, Wikipedia title] from author_photos.py (free-licensed Commons images only),
+   for authors with an OpenAlex ID or 4+ articles.
 Run from the repo root (after merge_authors.py --apply and author_openalex.py):  python scripts/build_authors.py
 """
 import collections, glob, json, os, re, sys
@@ -166,13 +168,20 @@ def main():
     for k, d in am.items():
         info.setdefault(k, {})['am'] = sorted(d.values(), key=lambda x: x[2], reverse=True)
 
+    # ---- 4. photos (author_photos.py: Wikipedia lead images on Wikimedia Commons under free licences); only for authors we are surest of
+    photos = load('data/raw/authors/photos.json')
+    npho = 0
+    for k, ph in photos.items():
+        if ph and k in sa and ('o' in info.get(k, {}) or len(sa[k]['arts']) >= 4):
+            info.setdefault(k, {})['p'] = [ph['u'], ph['l'], ph['a'], ph['f'], ph['wp']]
+            npho += 1
     info = {k: v for k, v in info.items() if v}
     open(OUT, 'w', encoding='utf-8').write('window.AUTHOR_INFO=' + json.dumps(info, ensure_ascii=False, separators=(',', ':')) + ';')
     nau = len(sa)
     ids = sum(1 for v in info.values() if 'o' in v)
     print(f'{nau} site authors; OpenAlex ID for {ids}; affiliation for {sum(1 for v in info.values() if "s" in v)}; '
           f'{conflicts} left out because their articles pointed to different IDs; amicus links for {sum(1 for v in info.values() if "am" in v)} authors '
-          f'({sum(len(v["am"]) for v in info.values() if "am" in v)} briefs)')
+          f'({sum(len(v["am"]) for v in info.values() if "am" in v)} briefs); photos for {npho}')
 
 
 if __name__ == '__main__':

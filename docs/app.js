@@ -731,11 +731,14 @@
         const li = x => `<li><a class="t" href="#/case/${esc(x[0])}">${esc(x[1])}</a><div class="m">OT ${esc(x[2])} · ${x[3] === 'counsel' ? 'counsel of record' : 'named among the amici'}${x[4] ? ' for ' + esc(x[4]) : ''}</div></li>`;
         am.innerHTML = `<h2>Amicus briefs <span class="muted">(${e.am.length})</span></h2><ul class="mini-list author-amici">${e.am.slice(0, 6).map(li).join('')}</ul>${e.am.length > 6 ? `<details class="amici"><summary>${e.am.length - 6} more</summary><ul class="mini-list author-amici">${e.am.slice(6).map(li).join('')}</ul></details>` : ''}<p class="attrib">From the Parties &amp; advocates data on the case pages (counsel of record on amicus briefs, supremecourt.gov dockets, argued and pending cases since the 2004 Term), matched by name where the filer is a law school, clinic, university or group of professors.</p>`;
       }
-      if (aff && (e.s || (e.ot && e.ot.length))) {
+      const av = document.querySelector('.author-card .avatar');
+      if (av && e.p) { av.classList.add('has-photo'); av.innerHTML = `<img src="${esc(e.p[0])}" alt="${esc(entry.name)}" loading="lazy" referrerpolicy="no-referrer">`; }
+      if (aff && (e.s || (e.ot && e.ot.length) || e.p)) {
         const src = document.getElementById('author-card-src') || document.createElement('p');
         src.id = 'author-card-src'; src.className = 'attrib';
-        src.innerHTML = 'Affiliation and topics from <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> (CC0), matched to this author through their articles; they may lag behind a move. Focus areas and counts come from the articles on this site.';
-        aff.closest('.author-card').appendChild(src);
+        src.innerHTML = ((e.s || (e.ot && e.ot.length)) ? 'Affiliation and topics from <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> (CC0), matched to this author through their articles; they may lag behind a move. Focus areas and counts come from the articles on this site. ' : '')
+          + (e.p ? `Photo: ${e.p[2] ? esc(e.p[2]) + ', ' : ''}<a href="${esc(e.p[3])}" target="_blank" rel="noopener">${esc(e.p[1])}</a> via Wikimedia Commons (<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(e.p[4].replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikipedia</a>).` : '');
+        (aff || av).closest('.author-card').appendChild(src);
       }
     }).catch(() => {});
   }

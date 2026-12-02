@@ -249,3 +249,5 @@ div.embed { /* div: html.embed marks a side-by-side frame (app-split.js) */  asp
   .ac-row { flex-direction: column; gap: 6px; }
 }
 .ac-row .tags { flex: 1; min-width: 0; }
+.author-card .avatar.has-photo { background: var(--bg-sunk); overflow: hidden; padding: 0; }
+.author-card .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }

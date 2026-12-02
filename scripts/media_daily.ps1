@@ -1,5 +1,5 @@
 # Daily media update, run unattended (no Claude session waits on it): YouTube, Guardian, NYT, GNews, newsdata, Event Registry, Google CSE and Chronicling America reads, rebuild,
-# stamp, fix_text, then commit only the media files (and books.js, from the book citation refresh) and push. Started each morning by the "daily media searches" task.
+# stamp, fix_text, then commit only the media files (and books.js, from the book citation refresh, and author-info.js, from the author-page refresh) and push. Started each morning by the "daily media searches" task.
 #   powershell -ExecutionPolicy Bypass -File scripts/media_daily.ps1
 # Log: data/raw/media/daily.log. NYT paces at ~13 s a request, so a full run can take over an hour.
 # The APIs' daily quotas are shared: nothing else should run media_fetch.py the same day.
@@ -23,11 +23,18 @@ Log 'books_cites start'
 python -u scripts/books_cites.py --fetch 450 2>&1 | Out-String | Add-Content $log -Encoding utf8
 python -u scripts/books_citers.py --fetch 120 2>&1 | Out-String | Add-Content $log -Encoding utf8
 Log 'books_cites done'
+# Author pages: OpenAlex affiliations (resumable within the day's OpenAlex budget, leaving a reserve), Wikipedia portraits, then rebuild author-info.js
+# (affiliations, topics, photos, amicus briefs from the latest Parties & advocates data).
+Log 'authors start'
+python -u scripts/author_openalex.py --passes 2 2>&1 | Out-String | Add-Content $log -Encoding utf8
+python -u scripts/author_photos.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
+python -u scripts/build_authors.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
+Log 'authors done'
 python -u scripts/build_media.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
 & 'C:\Program Files\Git\bin\sh.exe' scripts/stamp.sh 2>&1 | Out-String | Add-Content $log -Encoding utf8
 python scripts/fix_text.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
 
-$paths = @('docs/data/media-index.js', 'docs/data/media', 'docs/data/books.js', 'docs/index.html')
+$paths = @('docs/data/media-index.js', 'docs/data/media', 'docs/data/books.js', 'docs/data/author-info.js', 'docs/index.html')
 git add -- $paths 2>&1 | Out-Null
 git diff --cached --quiet -- $paths
 if ($LASTEXITCODE -ne 0) {
