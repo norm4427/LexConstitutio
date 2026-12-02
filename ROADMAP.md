@@ -361,3 +361,7 @@ later phases proceed.
 ### 2026-12-02 (runner 44, Sonnet) - citations rebuild
 - **Shipped:** fulltext_cites build rerun with partial LLM cite fixes (388,291 article->case links to 17,016 cases), stamped, fix_text, pushed. local_llm_cites 2,273 of 3,655, core_cites, nyt fetch running; nothing dead.
 - **Waiting on output that does not exist yet:** local_llm_cites remaining ~1,380 articles and core_cites output. Phase 8 final catch-up pending those; AI briefs stay paused. Usage 44% weekly. No questions for the owner.
+
+### 2026-12-02 (runner 45, Sonnet) - citations rebuild
+- **Shipped:** fulltext_cites build rerun with partial LLM cite fixes (389,856 article->case links to 17,047 cases), stamped, fix_text, pushed. local_llm_cites ~3,332 of 3,655, core_cites running; nothing dead.
+- **Waiting on output that does not exist yet:** local_llm_cites last ~320 articles and core_cites output. Phase 8 final catch-up pending those; AI briefs stay paused. Usage 44% weekly at start. No questions for the owner.
