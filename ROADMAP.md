@@ -369,3 +369,5 @@ later phases proceed.
 ### 2026-12-02 (runner 46, Sonnet) - citation fixes finished, AI briefs resumed
 - **Shipped:** local_llm_cites FINISHED (0 articles with unparsed snippets); final fulltext_cites build (390,138 article->case links to 17,064 cases), stamped, fix_text, pushed. Citations paused with PAUSED_CITES (finished). Deleted data/raw/aibriefs/PAUSED and restarted worker: local_llm_briefs running; core_cites and courtlistener_daily running.
 - **Waiting on output that does not exist yet:** core_cites output and local briefs (review store; export/import via build_ai_briefs.py later). Phase 8 final catch-up pending those. Usage 44% weekly. No questions for the owner.
+
+- Book citations (Dec 2 2026): `scripts/books_cites.py` then `scripts/books_citers.py` are resumable; 408 of 5208 books queried. OpenAlex free budget is $1/day (~1000 calls, shared). Re-run each day until all books are cached (about 5 days), then run books_citers.py again.
