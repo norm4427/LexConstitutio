@@ -1413,6 +1413,80 @@
       <span class="justice-portrait">${j.img ? `<img src="${esc(j.img)}" alt="${esc(j.name)}" loading="lazy">` : ''}</span>
       <b>${esc(j.name)}</b><span>${j.roles.some(r => r.pos === 'Chief Justice') ? 'Chief Justice · ' : ''}${servedLabel(j)}</span></a>`;
   }
+  /* ------------------------------------------------------------ Overruled precedents (#/overruled; scripts/build_overruled.py → data/overruled.js):
+     every decision the Supreme Court has overruled, in whole or in part, and the decision that did it, from the Constitution
+     Annotated's table and Wikipedia's list, matched to the site's cases and checked against the overruling opinion's text. */
+  function ovIndex(O) {
+    if (O._ix) return O._ix;
+    const ob = new Map(), ov = new Map(), add = (m, k, p) => { if (k) (m.get(k) || m.set(k, []).get(k)).push(p); };
+    for (const p of O.pairs) { add(ob, p.o[0], p); add(ov, p.g[0], p); }
+    return (O._ix = { ob, ov });
+  }
+  // a pair side [id, name, cite, year] as a link to the case page when the site has it
+  function ovCase(x) {
+    const k = x[0] && caseById && caseById.get(x[0]);
+    const nm = k ? `<a href="#/case/${esc(k.id)}">${esc(k.n)}</a>` : esc(x[1]);
+    return nm + (x[3] ? ` (${esc(x[3])})` : '');
+  }
+  const OV_V = ['not checked: the opinion’s text is not cached', 'listed by our sources, but the opinion text does not use overruling wording for this case (it may repudiate it in other words)', 'checked: the overruling opinion names this case and says it is overruled'];
+  const ovMark = p => `<span class="ov-v v${p.v}" title="${esc(OV_V[p.v])}">${['–', '?', '✓'][p.v]}</span>`;
+  function viewOverruled(params) {
+    withData([['overruled', 'OVERRULED'], ['scotus', 'SCOTUS']], (O, S) => {
+      if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      renderOverruled(O, params);
+    });
+  }
+  function renderOverruled(O, params) {
+    const q = (params.get('q') || '').trim().toLowerCase(), court = params.get('court') || '', area = params.get('area') || '', dec = params.get('dec') || '';
+    const part = params.get('part') || '', ver = params.get('ver') === '1', sort = params.get('sort') || 'term';
+    const P = O.pairs, gap = p => (p.g[3] && p.o[3]) ? p.g[3] - p.o[3] : null;
+    const decs = [...new Set(P.map(p => Math.floor(p.y / 10) * 10))].sort((a, b) => b - a);
+    const courts = [...new Set(P.map(p => p.c).filter(Boolean))];
+    const courtOrder = ['Jay', 'Rutledge', 'Ellsworth', 'Marshall', 'Taney', 'Chase', 'Waite', 'Fuller', 'White', 'Taft', 'Hughes', 'Stone', 'Vinson', 'Warren', 'Burger', 'Rehnquist', 'Roberts'];
+    courts.sort((a, b) => courtOrder.indexOf(a) - courtOrder.indexOf(b));
+    const areas = [...new Set(P.map(p => p.a))].sort((a, b) => (O.areas[a] || 'zz').localeCompare(O.areas[b] || 'zz'));
+    const nm = x => String(x[1] || '').replace(/^The /, '');
+    let list = P.filter(p => (!q || (p.o[1] + ' ' + p.g[1] + ' ' + (p.t || '')).toLowerCase().includes(q)) && (!court || p.c === court) && (!area || String(p.a) === area)
+      && (!dec || String(Math.floor(p.y / 10) * 10) === dec) && (!part || (part === 'part') === !!p.p) && (!ver || p.v === 2));
+    const cmp = {
+      term: (a, b) => b.y - a.y || nm(a.g).localeCompare(nm(b.g)), termasc: (a, b) => a.y - b.y || nm(a.g).localeCompare(nm(b.g)),
+      old: (a, b) => (a.o[3] || 0) - (b.o[3] || 0), oldnew: (a, b) => (b.o[3] || 0) - (a.o[3] || 0),
+      gap: (a, b) => (gap(b) ?? -1) - (gap(a) ?? -1), az: (a, b) => nm(a.o).localeCompare(nm(b.o)), azg: (a, b) => nm(a.g).localeCompare(nm(b.g))
+    }[sort] || ((a, b) => b.y - a.y);
+    list = list.slice().sort(cmp);
+    const href = o => hashFor('overruled', { q: q || undefined, court: court || undefined, area: area || undefined, dec: dec || undefined, part: part || undefined, ver: ver ? 1 : undefined, sort: sort === 'term' ? undefined : sort, ...o });
+    const th = (label, a, b) => `<th><a class="ov-sort${sort === a || sort === b ? ' on' : ''}" href="${esc(href({ sort: sort === a ? b : a }))}">${label}${sort === a ? ' ▾' : sort === b ? ' ▴' : ''}</a></th>`;
+    const distinctOld = new Set(P.map(p => p.o[0] || p.o[1])).size, partN = P.filter(p => p.p).length, verN = P.filter(p => p.v === 2).length;
+    const sel = (id, label, opts, cur) => `<label class="ov-f"><span>${label}</span><select class="select" id="${id}">${opts.map(([v, t]) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+    const flagged = O.flag.map(id => caseById.get(id)).filter(Boolean).sort((a, b) => (b.dec || '').localeCompare(a.dec || ''));
+    app.innerHTML = `<div class="fade-in"><div class="page-head">
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Overruled precedents</span></div>
+        <h1>Overruled precedents</h1>
+        <p>${fmt(P.length)} overrulings of ${fmt(distinctOld)} Supreme Court decisions, from the early nineteenth century to the present: the decision the Court overruled, the decision that overruled it, and whether the overruling opinion’s own text says so. ${fmt(partN)} are overrulings “in part”. Every case that was overruled carries an “Overruled by” note on its page, and the overruling case lists what it overruled.</p></div>
+      <section class="section" style="padding-top:18px">
+        <form class="stat-search" data-ov-search><input type="search" name="q" value="${esc(params.get('q') || '')}" placeholder="Find a case, e.g. Plessy or Commerce Clause" aria-label="Find an overruled or overruling case"></form>
+        <div class="ov-filters">
+          ${sel('ov-dec', 'Term of overruling', [['', 'Any decade'], ...decs.map(d => [d, d + 's'])], dec)}
+          ${sel('ov-court', 'Court', [['', 'Any Court'], ...courts.map(c => [c, c + ' Court'])], court)}
+          ${sel('ov-area', 'Issue area', [['', 'Any issue area'], ...areas.map(a => [a, O.areas[a] || 'Not coded'])], area)}
+          ${sel('ov-part', 'Extent', [['', 'Whole or in part'], ['whole', 'Overruled'], ['part', 'Overruled in part']], part)}
+          <label class="ov-f ov-chk"><input type="checkbox" id="ov-ver"${ver ? ' checked' : ''}> <span>Checked in the opinion text only</span></label>
+        </div>
+        <p class="muted-line" id="ov-count">${fmt(list.length)} of ${fmt(P.length)} overrulings shown. ${verN} are checked against the overruling opinion (✓); the rest are listed by our sources.</p>
+        ${list.length ? `<div class="st-scroll"><table class="st-table ov-table"><thead><tr>${th('Overruled decision', 'old', 'oldnew')}${th('Overruled by', 'azg', 'term')}${th('Term', 'term', 'termasc')}<th>Court</th><th>Issue area</th>${th('Years', 'gap', 'gap')}</tr></thead><tbody>
+          ${list.map(p => `<tr><td data-l="Overruled decision">${ovCase(p.o)}${p.p ? ' <span class="ov-part">in part</span>' : ''}</td><td data-l="Overruled by">${ovCase(p.g)} ${ovMark(p)}${p.t ? `<div class="m">${esc(p.t)}</div>` : ''}</td><td data-l="Term">${esc(p.y)}</td><td data-l="Court">${esc(p.c)}</td><td data-l="Issue area">${esc(O.areas[p.a] || '')}</td><td data-l="Years">${gap(p) != null ? gap(p) : ''}</td></tr>`).join('')}
+        </tbody></table></div>` : '<p class="muted-line">No overrulings match.</p>'}
+        <p class="ov-legend"><b>✓</b> checked: the overruling opinion names the case and says it is overruled (U.S. Reports text from the Caselaw Access Project, or the opinion on file). <b>?</b> the opinion’s text was read but does not use overruling wording for that case: <i>Plessy</i> and <i>Brown</i> is the best-known example, as Brown limited itself to public schools. <b>–</b> the opinion text is not cached, so not checked. “Years” counts from the overruled decision to the overruling one.</p>
+        ${flagged.length ? `<details class="ov-flag"><summary>${flagged.length} decisions the Supreme Court Database codes as altering precedent, with no overruled case named in our sources</summary><ul class="mini-list">${flagged.map(c => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${esc(c.cit || '')}${c.dec ? ' · ' + esc(c.dec.slice(0, 4)) : ''}</div></li>`).join('')}</ul></details>` : ''}
+        <div class="ov-src"><h2>Sources</h2>
+          <p>Pairs: the Congress.gov <a href="https://constitution.congress.gov/resources/decisions-overruled/" target="_blank" rel="noopener">Constitution Annotated, Table of Supreme Court Decisions Overruled by Subsequent Decisions</a> (Congressional Research Service, a U.S. government work in the public domain; read from the 2022 GPO edition on <a href="https://www.govinfo.gov/app/collection/conan" target="_blank" rel="noopener">GovInfo</a>, so it runs through June 2022 and covers constitutional decisions only), merged with Wikipedia’s <a href="https://en.wikipedia.org/wiki/List_of_overruled_United_States_Supreme_Court_decisions" target="_blank" rel="noopener">List of overruled United States Supreme Court decisions</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>; names, citations and topic headings only), which adds statutory and recent overrulings.</p>
+          <p>Cross-check: ${fmt(O.cross.both)} of the overruling decisions are coded “precedent altered” in the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener">Supreme Court Database</a>; ${fmt(O.cross.flagged)} coded decisions name no overruled case in our sources, and ${fmt(O.cross.notflag)} overruling decisions are not coded. Opinion text: the Caselaw Access Project (Harvard Law School Library) and the Court’s own opinions. ${O.cross.unmatched} pairs name a decision that is not a case page on this site (summary dispositions and the like); they are listed as text. Built ${esc(O.gen)}.</p></div>
+      </section></div>`;
+    app.querySelector('[data-ov-search]').addEventListener('submit', e => { e.preventDefault(); location.hash = href({ q: e.target.q.value.trim() || undefined }); });
+    const wire = (id, key) => app.querySelector('#' + id).addEventListener('change', e => { location.hash = href({ [key]: e.target.value || undefined }); });
+    wire('ov-dec', 'dec'); wire('ov-court', 'court'); wire('ov-area', 'area'); wire('ov-part', 'part');
+    app.querySelector('#ov-ver').addEventListener('change', e => { location.hash = href({ ver: e.target.checked ? 1 : undefined }); });
+  }
   function viewJustices() { withData([['justices', 'JUSTICES']], J => renderJustices(J)); }
   function renderJustices(J) {
     const sitting = J.justices.filter(isSitting).sort((a, b) => isChiefNow(b) - isChiefNow(a));
@@ -1620,36 +1694,41 @@
     // citing it, related decisions (shared citations), overruled by / overrules; Oyez's "discussed" cases are merged in.
     let precRec = null, precLoaded = false, oyezCited = [];
     const precLine = x => { const k = x && caseById.get(x[0]); return k ? precedentItem(k) : `<li><span class="t">${esc(x[1])}</span>${x[2] ? `<div class="m">${esc(x[2])}</div>` : ''}</li>`; };
+    let OVX = null;   // data/overruled.js (scripts/build_overruled.py)
+    const ovPairs = () => { const ix = OVX ? ovIndex(OVX) : null; return { ob: (ix && ix.ob.get(c.id)) || [], ov: (ix && ix.ov.get(c.id)) || [] }; };
+    function drawOvBanner() {
+      const flag = document.getElementById('case-overruled');
+      if (!flag || token !== routeToken || !OVX) return;
+      const { ob, ov } = ovPairs();
+      const more = ' <a class="ov-all" href="#/overruled">All overruled precedents →</a>';
+      flag.innerHTML = (ob.length ? `<div class="pending-banner overruled"><b>Overruled</b><span>Overruled ${ob.map(p => (p.p ? 'in part by ' : 'by ') + ovCase(p.g) + ovMark(p)).join('; ')}.${more}</span></div>` : '')
+        + (ov.length ? `<div class="pending-banner overrules"><b>Overrules</b><span>This decision overruled ${ov.map(p => ovCase(p.o) + (p.p ? ' (in part)' : '') + ovMark(p)).join('; ')}.${ob.length ? '' : more}</span></div>` : '')
+        + (!ob.length && !ov.length && OVX.flag.includes(c.id) ? `<div class="pending-banner overrules"><b>Precedent</b><span>The Supreme Court Database codes this decision as altering an earlier precedent, but no overruled case is named in our sources.${more}</span></div>` : '');
+    }
     function drawPrecedents() {
       const el = document.getElementById('prec-body');
       if (!el || token !== routeToken || !precLoaded) return;
       const r = precRec || {}, ids = xs => (xs || []).map(i => caseById.get(i)).filter(Boolean);
       const group = (h, items, more) => items.length ? `<div class="prec-group"><div class="prec-h">${h}</div><ul class="mini-list">${items.join('')}</ul>${more ? `<p class="muted-line" style="font-size:12px;margin:4px 0 0">${more}</p>` : ''}</div>` : '';
-      const relied = ids(r.c), seen = new Set([...relied.map(x => x.id), ...(r.ob || []).concat(r.ov || []).map(x => x[0]).filter(Boolean)]);
+      const ovp = ovPairs(), relied = ids(r.c), seen = new Set([...relied.map(x => x.id), ...ovp.ob.map(p => p.g[0]), ...ovp.ov.map(p => p.o[0])].filter(Boolean));
       const discussed = oyezCited.filter(x => !seen.has(x.id));
       const related = r.r ? ids(r.r) : similarCases(S, c).filter(x => !seen.has(x.id));
       el.innerHTML = [
-        group('Overruled by', (r.ob || []).map(precLine)),
-        group('Overrules', (r.ov || []).map(precLine)),
+        group('Overruled by', ovp.ob.map(p => precLine(p.g))),
+        group('Overrules', ovp.ov.map(p => precLine(p.o))),
         group('Precedents relied on', relied.map(precedentItem), r.cn > relied.length ? `${fmt(r.cn)} Supreme Court decisions cited in all; those most closely related to this case shown.` : ''),
         group(relied.length ? 'Also discussed (Oyez)' : 'Discussed in this case', discussed.slice(0, 8).map(precedentItem)),
         group('Later decisions citing it', ids(r.b).map(precedentItem), r.bn > (r.b || []).length ? `${fmt(r.bn)} later Supreme Court decisions in all; those most closely related to this case shown.` : ''),
         group('Related decisions', related.slice(0, 6).map(precedentItem))
       ].join('') || '<p class="muted-line" style="font-size:13px">No related decisions found.</p>';
-      if (r.c || r.b || r.r) el.insertAdjacentHTML('beforeend', '<p class="attrib" style="font-size:11.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library); related decisions share cited precedents or are cited together. Overrulings from Wikipedia’s list of overruled decisions.</p>');
-      const flag = document.getElementById('case-overruled');
-      if (flag) {
-        const name = x => { const k = caseById.get(x[0]); return k ? `<a href="#/case/${esc(k.id)}">${esc(k.n)}</a>${k.y ? ' (' + esc(k.y) + ')' : ''}` : esc(x[1]); };
-        flag.innerHTML = r.ob ? `<div class="pending-banner overruled"><b>Overruled</b><span>Overruled by ${r.ob.map(name).join('; ')}.</span></div>`
-          : r.ov ? `<div class="pending-banner overrules"><b>Overrules</b><span>This decision overruled ${r.ov.map(name).join('; ')}.</span></div>`
-          : r.pa ? '<div class="pending-banner overrules"><b>Precedent</b><span>The Supreme Court Database codes this decision as altering an earlier precedent.</span></div>' : '';
-      }
+      if (r.c || r.b || r.r) el.insertAdjacentHTML('beforeend', '<p class="attrib" style="font-size:11.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library); related decisions share cited precedents or are cited together. Overrulings: see <a href="#/overruled">Overruled precedents</a>.</p>');
     }
     {
       const decade = parseInt(String(c.y || '').slice(0, 4), 10);   // one file per year
       loadData('precedents-index', 'PRECEDENTS_INDEX').catch(() => []).then(ix => (ix || []).includes(String(decade)) ? loadScriptOnce(`data/precedents/${decade}.js`).catch(() => {}) : null)
         .then(() => { precRec = (window.PRECEDENTS || {})[c.id] || null; precLoaded = true; drawPrecedents(); });
     }
+    loadData('overruled', 'OVERRULED').then(O => { OVX = O; drawOvBanner(); drawPrecedents(); }).catch(() => {});
     loadData('votes', 'VOTES').then(V => {
       const ve = document.getElementById('case-vote'); const r = V && V.c[c.id];
       if (token !== routeToken || !ve || !r || ve.dataset.src) return;
@@ -4006,7 +4085,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4024,6 +4103,7 @@
       case 'scotus': viewScotus(params); break;
       case 'docket': viewDocket(params); break;
       case 'justices': viewJustices(); break;
+      case 'overruled': viewOverruled(params); break;
       case 'justice': viewJustice(decodeURIComponent(seg[1] || '')); break;
       case 'statutes': viewStatutes(seg[1], params); break;
       case 'stats': { const tk = routeToken; ext().then(X => { if (tk === routeToken) X.viewStats(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }

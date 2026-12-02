@@ -8,6 +8,13 @@
   const pct = (x, d = 1) => x == null ? '—' : (+x).toFixed(d) + '%';
   const signed = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d);
   const DIR = { L: 'Liberal', C: 'Conservative', U: 'Unspecifiable' };
+  // the overruled case(s) behind an "altered precedent" row (data/overruled.js), as links, when our sources name them
+  const OVK = () => { const O = window.OVERRULED; if (!O) return null; if (!O._by) { O._by = new Map(); for (const p of O.pairs) if (p.g[0]) (O._by.get(p.g[0]) || O._by.set(p.g[0], []).get(p.g[0])).push(p); } return O._by; };
+  const altNote = id => {
+    const ps = (OVK() || new Map()).get(id);
+    if (!ps) return ' · <b>altered precedent</b>';
+    return ' · <b>overruled</b> ' + ps.map(p => (p.o[0] ? `<a href="#/case/${esc(p.o[0])}">${esc(p.o[1])}</a>` : esc(p.o[1])) + (p.o[3] ? ` (${p.o[3]})` : '') + (p.p ? ' in part' : '')).join('; ');
+  };
   const SCDB = '<a href="http://scdb.wustl.edu/" target="_blank" rel="noopener">Supreme Court Database</a>';
 
   /* ---------------------------------------------------------------- small chart helpers */
@@ -250,14 +257,14 @@
     const dec = Math.floor(T.t / 10) * 10;
     const st = { dir: '', inst: '' };
     const box = document.getElementById('st-cases');
-    const rowsP = A.loadData(`stcases-${dec}`, `STCASES_${dec}`);
+    const rowsP = A.loadData(`stcases-${dec}`, `STCASES_${dec}`).then(r => A.loadData('overruled', 'OVERRULED').catch(() => null).then(() => r));
     drillSetup(S, T, rowsP, params);
     rowsP.then(rows => {
       const mine = rows.filter(r => r[0] === T.t);
       const draw = () => {
         const list = mine.filter(r => (!st.dir || r[7] === st.dir) && (st.inst === '' || r[8] === +st.inst));
         box.innerHTML = list.length ? `<div class="st-scroll"><table class="st-table st-cases"><thead><tr><th>Case</th><th>Decided</th><th>Vote</th><th>Area</th><th>Direction</th><th>Index</th></tr></thead><tbody>
-          ${list.map(r => `<tr><td>${r[1] ? `<a href="#/case/${esc(r[1])}">${esc(r[2])}</a>` : esc(r[2])}<div class="m">${esc(r[3])}${r[9] ? ' · <b>altered precedent</b>' : ''}${r[10] ? ' · <b>struck down ' + ['', '', 'federal', 'state', 'local'][r[10]] + ' law</b>' : ''}</div></td><td>${esc(r[4])}</td><td>${r[5] != null ? r[5] + '–' + r[6] : '—'}</td><td>${esc(S.areas[r[11]] || '')}</td><td><span class="st-dir d-${r[7]}">${DIR[r[7]]}</span></td><td>${r[8]}</td></tr>`).join('')}
+          ${list.map(r => `<tr><td>${r[1] ? `<a href="#/case/${esc(r[1])}">${esc(r[2])}</a>` : esc(r[2])}<div class="m">${esc(r[3])}${r[9] ? altNote(r[1]) : ''}${r[10] ? ' · <b>struck down ' + ['', '', 'federal', 'state', 'local'][r[10]] + ' law</b>' : ''}</div></td><td>${esc(r[4])}</td><td>${r[5] != null ? r[5] + '–' + r[6] : '—'}</td><td>${esc(S.areas[r[11]] || '')}</td><td><span class="st-dir d-${r[7]}">${DIR[r[7]]}</span></td><td>${r[8]}</td></tr>`).join('')}
         </tbody></table></div><p class="muted-line">${list.length} of ${mine.length} cases.</p>` : '<p class="muted-line">No cases match.</p>';
       };
       document.getElementById('st-filters').addEventListener('click', e => {
@@ -317,7 +324,7 @@
         if (openKey !== key) return;
         const list = rows.filter(r => r[0] === T.t).filter(drillFilter(key));
         panel.innerHTML = `<div class="st-drillhead"><b>${esc(drillLabel(S, key))}</b> · October Term ${T.t} · ${fmt(list.length)} case${list.length === 1 ? '' : 's'}<button type="button" class="st-drillx" aria-label="Close list">Close ×</button></div>
-          ${list.length ? `<div class="st-scroll"><table class="st-table st-cases"><thead><tr><th>Case</th><th>Decided</th><th>Vote</th><th>Issue area</th></tr></thead><tbody>${list.map(r => `<tr><td>${r[1] ? `<a href="#/case/${esc(r[1])}">${esc(r[2])}</a>` : esc(r[2])}<div class="m">${esc(r[3])}</div></td><td>${esc(r[4])}</td><td>${r[5] != null ? r[5] + '–' + r[6] : '—'}</td><td>${esc(S.areas[r[11]] || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted-line">No cases.</p>'}`;
+          ${list.length ? `<div class="st-scroll"><table class="st-table st-cases"><thead><tr><th>Case</th><th>Decided</th><th>Vote</th><th>Issue area</th></tr></thead><tbody>${list.map(r => `<tr><td>${r[1] ? `<a href="#/case/${esc(r[1])}">${esc(r[2])}</a>` : esc(r[2])}<div class="m">${esc(r[3])}${key === 'alt' && r[9] ? altNote(r[1]) : ''}</div></td><td>${esc(r[4])}</td><td>${r[5] != null ? r[5] + '–' + r[6] : '—'}</td><td>${esc(S.areas[r[11]] || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted-line">No cases.</p>'}`;
         if (scroll) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }).catch(() => { panel.innerHTML = '<p class="muted-line">Could not load the case list.</p>'; });
     };
