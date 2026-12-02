@@ -2745,6 +2745,7 @@
         ${b.blurb ? `<h2>About the book</h2><p class="book-blurb">${esc(b.blurb)}</p><p class="attrib">Description via Goodreads (truncated). <a href="${esc(b.gr.url)}" target="_blank" rel="noopener" style="color:var(--accent)">Full description ↗</a></p>` : ''}
         <h2>Law review book reviews</h2>
         ${revs.length ? `<div class="cards">${revs.map(a => card(a)).join('')}</div>` : ''}
+    const citing = (b.sc || []).map(r => byId.get(r)).filter(Boolean);
         ${b.oaReviews ? `${revs.length ? '<h3 style="margin-top:18px">More reviews</h3>' : ''}<ul class="mini-list">${b.oaReviews.map(r => `<li><a class="t" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.t)}</a><div class="m">${esc((r.a || []).join(', '))}${r.j ? ' · ' + esc(r.j) : ''}${r.y ? ' ' + r.y : ''}</div></li>`).join('')}</ul><p class="attrib">Reviews outside this index, found through OpenAlex; open a link to confirm it is about this book.</p>` : ''}
         ${!revs.length && !b.oaReviews ? '<p class="muted-line">No reviews of this book are in the index yet. Try the searches below.</p>' : ''}
         <div class="actions" style="margin-top:14px">
@@ -2770,6 +2771,7 @@
   }
 
   /* ------------------------------------------------------------ originalist's corner */
+        ${citing.length ? `<h2>Cited on Lex Constitutio <span class="muted-line" style="font-weight:400">· ${citing.length} article${citing.length === 1 ? '' : 's'}</span></h2><ul class="mini-list">${citing.slice(0, 25).map(a => `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 3).join(', '))}${a.y ? ' · ' + a.y : ''}</div></li>`).join('')}</ul>${citing.length > 25 ? `<p class="attrib">Showing the 25 most recent of ${citing.length}.</p>` : ''}<p class="attrib">Articles in this index that cite the book, matched through OpenAlex's citation links; articles whose references OpenAlex has not recorded are not included.</p>` : ''}
   const SOURCE_ORDER = ['documents', 'madison', 'federalist', 'antifederalist', 'statutes', 'blackstone', 'tucker', 'story', 'rawle', 'kent', 'cooley', 'vattel', 'locke'];
   /* ------------------------------------------------------------ annotated Constitution (Originalist's Corner) */
   const SRC_LABEL = { story: 'Story, Commentaries (1833)', rawle: 'Rawle, View of the Constitution (1829)', tucker: "Tucker's Blackstone (1803)", federalist: 'The Federalist',

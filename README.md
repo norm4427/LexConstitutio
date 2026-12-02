@@ -107,6 +107,8 @@ perl scripts/build_flashcards.pl       # writes flashcards.js (run after build_e
 perl scripts/flag_reviews.pl           # confirms book reviews via Open Library so they leave the article rankings
 bash scripts/books_impact.sh && perl scripts/books_impact_merge.pl   # citation counts for books (Books tab only)
 python scripts/books_enrich.py          # fills missing book fields: publisher and cover (Open Library), notes (books_notes.tsv), reviews (index and OpenAlex), citation counts (OpenAlex)
+python scripts/books_cites.py            # book citation counts: one OpenAlex type:book query per book (cached data/raw/books/<id>.oa3.json), strict title+author match, editions summed; resumable, stops when the daily OpenAlex budget ($1 = about 1000 calls) is spent, re-run next day (--fetch N, --report)
+python scripts/books_citers.py           # 'Cited on Lex Constitutio': site articles that cite each book (OpenAlex cites: filter, cached <id>.citers.json, matched to the index by title+year) -> books.js `sc`
 bash scripts/docket.sh && perl scripts/build_docket.pl   # current docket, calendar, briefs (re-run weekly during the Term)
 python scripts/fix_citations.py         # real citations for "584 U.S. ___" placeholders; corrects mistyped S. Ct. volumes; fills missing opinion-PDF and transcript links (checked; caches in data/raw/scotus/)
 python scripts/scdb_codebook.py          # caches SCDB variable labels in data/raw/scdb/codebook/
