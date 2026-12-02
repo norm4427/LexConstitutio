@@ -9,7 +9,7 @@ name (full canonical name, then "First Last" without middle names/suffix; redire
     licence and file page are recorded for the credit line.
 Non-free (fair-use) images live only on English Wikipedia and are never used. Images are hot-linked from upload.wikimedia.org.
 Names are tried once and recorded either way, so each run only looks up new authors; re-run daily (media_daily.ps1 does).
-Run from the repo root:  python scripts/author_photos.py [--retry]   then   python scripts/build_authors.py
+Run from the repo root:  python scripts/author_photos.py [--retry] [--max-minutes N]   then   python scripts/build_authors.py
 """
 import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, html, datetime
 
@@ -59,8 +59,14 @@ def main():
         info = json.loads(t[t.index('{'):t.rindex('}') + 1])
     todo = [k for k in cnt if (cnt[k] >= 2 or 'o' in info.get(k, {})) and (k not in cache or ('--retry' in sys.argv and not cache[k]))
             and len(canon[k].split()) >= 2 and not re.search(r'\b(review|editors?|board|university|school|committee)\b', canon[k], re.I)]
+    todo.sort(key=lambda k: -cnt[k])                       # prolific authors first
+    cap = float(sys.argv[sys.argv.index('--max-minutes') + 1]) * 60 if '--max-minutes' in sys.argv else None
+    t0 = time.time()
     print(f'{len(todo)} authors to look up', flush=True)
     for i in range(0, len(todo), 25):
+        if cap and time.time() - t0 > cap:
+            print('time cap reached; resumes next run', flush=True)
+            break
         batch = todo[i:i + 25]
         titles = {}
         for k in batch:

@@ -27,7 +27,7 @@ Log 'books_cites done'
 # (affiliations, topics, photos, amicus briefs from the latest Parties & advocates data).
 Log 'authors start'
 python -u scripts/author_openalex.py --passes 2 2>&1 | Out-String | Add-Content $log -Encoding utf8
-python -u scripts/author_photos.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
+python -u scripts/author_photos.py --max-minutes 40 2>&1 | Out-String | Add-Content $log -Encoding utf8
 python -u scripts/build_authors.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
 Log 'authors done'
 python -u scripts/build_media.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
