@@ -382,3 +382,6 @@ later phases proceed.
 ### 2026-12-03 (runner 48, Sonnet) - status check, no new output
 - Usage 60% weekly at start. Jobs running: local_llm_briefs, core_cites (nothing dead; PAUSED absent). `fulltext_cites.py build` rerun: no change (390,138 article->case links). `books_cites.py` hit the OpenAlex daily budget (429; 1,408 of 5,208 books cached), so it resumes tomorrow.
 - Waiting on output that does not exist yet: core_cites output, local briefs, OpenAlex daily budget. Phase 8 catch-up pending those. Uncommitted `docs/app.js` and `docs/data/books.js` belong to other sessions; left alone. No questions for the owner.
+
+### 2026-12-03 (runner 49, Sonnet) - status check, no new output
+- Usage 60% weekly at start. Jobs running: local_llm_briefs, core_cites (PAUSED absent, nothing dead). No site changes: books_cites is out of OpenAlex daily budget until tomorrow, core_cites and local briefs have no new output. Uncommitted app.js/books.js belong to other sessions; left alone. No questions for the owner.
