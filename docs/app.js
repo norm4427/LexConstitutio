@@ -2177,6 +2177,26 @@
   }
 
   /* ------------------------------------------------------------ Course outlines (Learning > Course outlines; route #/syllabi): a course's weeks, one week at a time */
+  // The flashcards of one week (inline preview and a Study button) or, for 'review', every week's cards with the games.
+  function sylFlash(host, F, course, which) {
+    const cardHtml = c => `<details class="fc-peek"><summary><i class="fc-kind ${c.g ? 'gd' : 'cs'}">${c.g ? 'Guide' : 'Case'}</i><span>${c.f}</span></summary><div class="fc-peek-b">${c.b}</div></details>`;
+    const counts = arr => { const g = arr.filter(c => c.g).length, k = arr.length - g; return `${k} case card${k === 1 ? '' : 's'} · ${g} Guide card${g === 1 ? '' : 's'}`; };
+    const gameLinks = deck => `<div class="fc-games"><b>Games</b>${[['ruling', 'Choose the Ruling'], ['match', 'Match-up'], ['timeline', 'Timeline'], ['guide', 'Guide Quiz']].map(([g, t]) => `<a class="btn btn-ghost btn-sm" href="#/quiz/games/${g}/${deck}">${t}</a>`).join('')}</div>`;
+    if (which === 'review') {
+      const all = F.dcards['ol-' + course.id];
+      host.innerHTML = `<section class="syl-sec"><h2>Review all</h2><p class="syl-note">${counts(all)} across ${course.weeks.length} weeks.</p>
+        <div class="syl-cta"><a class="btn btn-primary" href="#/quiz/study/ol-${esc(course.id)}">Study all ${all.length} cards <span aria-hidden="true">→</span></a></div></section>
+        <section class="syl-sec"><h2>By week</h2><ol class="syl-weeks">${course.weeks.map((w, i) => { const wk = F.dcards[`ol-${course.id}-${i + 1}`]; return `<li><a href="${wk.length ? `#/quiz/study/ol-${esc(course.id)}-${i + 1}` : `#/syllabi/${esc(course.id)}/${i + 1}`}"><span class="syl-wk">Week ${i + 1}</span><b>${esc(w.t)}</b><span class="syl-cnt">${wk.length ? counts(wk) : 'No flashcards this week'}</span></a></li>`; }).join('')}</ol></section>
+        <section class="syl-sec"><h2>Games</h2><p class="syl-note">The games below use this course’s cases and Guide topics. Choose the Ruling, Match-up and Timeline draw on the case cards; the Guide Quiz draws on the Guide.</p>${gameLinks('ol-' + course.id)}</section>`;
+      return;
+    }
+    const deck = F.dcards[`ol-${course.id}-${which}`] || [];
+    if (!deck.length) { host.innerHTML = `<h2>Flashcards for this week</h2><p class="syl-note">No flashcards cover this week’s cases or Guide topics yet.</p>`; return; }
+    const gs = deck.filter(c => c.g), cs = deck.filter(c => !c.g);
+    host.innerHTML = `<h2>Flashcards for this week</h2><p class="syl-note">${counts(deck)}: the case cards for the cases this week cites, and the Guide cards for its Guide topics. Tap a card to see its answer.</p>
+      <div class="syl-cta"><a class="btn btn-primary" href="#/quiz/study/ol-${esc(course.id)}-${which}">Study these ${deck.length} cards <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#/syllabi/${esc(course.id)}/review">All flashcards for this course</a></div>
+      <details class="fc-peeks"><summary>Preview the cards</summary>${gs.length ? `<h3>Guide cards</h3>${gs.map(cardHtml).join('')}` : ''}${cs.length ? `<h3>Case cards</h3>${cs.map(cardHtml).join('')}` : ''}</details>`;
+  }
   function viewSyllabi(cid, wk) {
     withData([['syllabi', 'SYLLABI'], ['scotus', 'SCOTUS'], ['guide', 'GUIDE'], ['books', 'BOOKS']], (Y, S, G, B) => {
       if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
@@ -2191,24 +2211,29 @@
           <section class="section syl-list"><div class="syl-grid">${Y.courses.map(c => `<a class="syl-card" href="#/syllabi/${esc(c.id)}">${courseCover(c)}<span class="syl-card-body"><b>${esc(c.title)}</b><span class="syl-blurb">${esc(c.blurb)}</span><span class="syl-meta">${c.weeks.length} weeks · ${esc(levelName(c.level))}${prog(c)}</span></span></a>`).join('')}</div></section></div>`;
         return;
       }
-      const N = course.weeks.length, n = Math.min(Math.max(parseInt(wk, 10) || 0, 0), N), id = esc(course.id);
+      const rev = wk === 'review';
+      const N = course.weeks.length, n = rev ? 0 : Math.min(Math.max(parseInt(wk, 10) || 0, 0), N), id = esc(course.id);
       const dn = new Set(done[course.id] || []);
       const cnt = w => [(w.p || []).length && plural(w.p.length, 'primary source'), w.c.length && plural(w.c.length, 'case'), w.a.length && plural(w.a.length, 'article'), w.v.length && plural(w.v.length, 'video')].filter(Boolean).join(' · ');
       const short = course.title.split(':')[0];
       const nav = `<nav class="syl-nav" aria-label="Course navigation">
         <a class="syl-nav-course" href="#/syllabi/${id}"><span>${esc(short)}</span>${prog(course)}</a>
-        <a href="#/syllabi/${id}" class="syl-ov${n === 0 ? ' on' : ''}"${n === 0 ? ' aria-current="page"' : ''}><span class="syl-wn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="syl-wt">Course overview</span></a>
+        <a href="#/syllabi/${id}" class="syl-ov${n === 0 && !rev ? ' on' : ''}"${n === 0 && !rev ? ' aria-current="page"' : ''}><span class="syl-wn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="syl-wt">Course overview</span></a>
+        <a href="#/syllabi/${id}/review" class="syl-ov${rev ? ' on' : ''}"${rev ? ' aria-current="page"' : ''}><span class="syl-wn" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M7 3h13v15"/></svg></span><span class="syl-wt">Flashcard review</span></a>
         <span class="syl-nav-h">Weeks</span>
         <ol>${course.weeks.map((w, i) => `<li><a href="#/syllabi/${id}/${i + 1}" class="${n === i + 1 ? 'on' : ''}${dn.has(i + 1) ? ' done' : ''}"${n === i + 1 ? ' aria-current="page"' : ''} title="Week ${i + 1}: ${esc(w.t)}"><span class="syl-wn">${dn.has(i + 1) ? '✓' : i + 1}</span><span class="syl-wt">${esc(w.t)}</span></a></li>`).join('')}</ol></nav>`;
       const crumbs = `<div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><a href="#/syllabi">Course outlines</a>${n ? `<span>/</span><a href="#/syllabi/${id}">${esc(short)}</a>` : ''}</div>`;
       let main;
-      if (!n) {
+      if (rev) {
+        main = `${crumbs}<span class="eyebrow">${esc(levelName(course.level))} · ${N} weeks</span><h1 class="syl-h1">Flashcard review</h1><p class="syl-lede">Every flashcard from ${esc(course.title)} in one place: the case cards for the cases the weeks cite, and the Guide cards for the Guide topics they cover.</p>
+          <div class="syl-fc" data-fc="review"><p class="syl-note">Loading the cards…</p></div>`;
+      } else if (!n) {
         const bks = course.books.map(b => B.books.find(x => x.id === b)).filter(Boolean);
         const tot = k => course.weeks.reduce((s, w) => s + w[k].length, 0);
         const next = course.weeks.findIndex((_, i) => !dn.has(i + 1)) + 1;
         main = `${crumbs}<div class="syl-banner">${courseCover(course, true)}</div>
           <span class="eyebrow">${esc(levelName(course.level))} · ${N} weeks</span><h1 class="syl-h1">${esc(course.title)}</h1><p class="syl-lede">${esc(course.blurb)}</p>
-          <div class="syl-cta"><a class="btn btn-primary" href="#/syllabi/${id}/${next || 1}">${!dn.size ? 'Start week 1' : next ? `Continue with week ${next}` : 'Review from week 1'} <span aria-hidden="true">→</span></a>${dn.size ? `<span class="syl-cta-p">${dn.size} of ${N} weeks done</span>` : ''}</div>
+          <div class="syl-cta"><a class="btn btn-primary" href="#/syllabi/${id}/${next || 1}">${!dn.size ? 'Start week 1' : next ? `Continue with week ${next}` : 'Review from week 1'} <span aria-hidden="true">→</span></a><a class="btn btn-ghost" href="#/syllabi/${id}/review">Flashcard review</a>${dn.size ? `<span class="syl-cta-p">${dn.size} of ${N} weeks done</span>` : ''}</div>
           <div class="syl-stats"><div><b>${tot('c')}</b><span>cases</span></div><div><b>${tot('a')}</b><span>articles</span></div><div><b>${tot('v')}</b><span>videos</span></div>${bks.length ? `<div><b>${bks.length}</b><span>textbook${bks.length === 1 ? '' : 's'}</span></div>` : ''}</div>
           <section class="syl-sec"><h2>Course outline</h2><ol class="syl-weeks">${course.weeks.map((w, i) => `<li><a href="#/syllabi/${id}/${i + 1}"><span class="syl-wk">Week ${i + 1}</span><b>${esc(w.t)}</b><span class="syl-cnt">${cnt(w)}</span>${dn.has(i + 1) ? '<span class="syl-chk">✓ Done</span>' : ''}</a></li>`).join('')}</ol></section>
           ${bks.length ? `<section class="syl-sec"><h2>Textbooks</h2><p class="syl-note">Each week names the chapters to read in ${bks.length === 1 ? 'this book' : 'these books'}.</p><div class="syl-books">${bks.map(b => `<a class="syl-book" href="#/book/${esc(b.id)}">${bookCover(b, 'sm')}<span><b>${esc(b.title)}</b><span>${esc(b.authors.join(', '))}</span></span></a>`).join('')}</div></section>` : ''}
@@ -2227,10 +2252,13 @@
           ${(w.p || []).length ? `<section class="syl-sec"><h2>Primary sources</h2><p class="syl-note">Founding-era and historical texts, each opened in the site’s reader at the assigned section.</p><ol class="syl-cases syl-prims">${w.p.map(x => `<li><a href="#/${esc(x.h)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></a>${x.n ? `<p class="syl-pn-note">${esc(x.n)}</p>` : ''}</li>`).join('')}</ol></section>` : ''}
           ${cases.length ? `<section class="syl-sec"><h2>Cases</h2><ol class="syl-cases">${cases.map(c => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b><span>${[c.cit, String(c.y || '').slice(0, 4)].filter(Boolean).map(esc).join(' · ')}</span></a></li>`).join('')}</ol></section>` : ''}
           ${arts.length ? `<section class="syl-sec"><h2>Articles</h2><div class="cards">${arts.map(a => card(a)).join('')}</div></section>` : ''}
+          <section class="syl-sec syl-fc" data-fc="${n}"><h2>Flashcards for this week</h2><p class="syl-note">Loading the cards…</p></section>
           <div class="syl-foot"><button class="btn ${dn.has(n) ? 'btn-ghost syl-isdone' : 'btn-ghost'}" data-done aria-pressed="${dn.has(n)}">${dn.has(n) ? '✓ Week completed' : 'Mark week as complete'}</button>
             <div class="syl-pn">${n > 1 ? `<a class="btn btn-ghost" href="#/syllabi/${id}/${n - 1}"><span aria-hidden="true">←</span> Week ${n - 1}</a>` : `<a class="btn btn-ghost" href="#/syllabi/${id}"><span aria-hidden="true">←</span> Overview</a>`}${n < N ? `<a class="btn btn-primary" href="#/syllabi/${id}/${n + 1}">Week ${n + 1} <span aria-hidden="true">→</span></a>` : `<a class="btn btn-primary" href="#/syllabi/${id}">Course overview</a>`}</div></div>`;
       }
       app.innerHTML = `<div class="fade-in">${top}<div class="syl-layout">${nav}<div class="syl-main">${main}</div></div></div>`;
+      const fcHost = app.querySelector('.syl-fc');
+      if (fcHost) Promise.all(FC_SRC.map(([a, b]) => loadData(a, b))).then(([F0, GC, Y2]) => { if (fcHost.isConnected) sylFlash(fcHost, fcAugment(F0, GC, Y2), course, fcHost.dataset.fc); }).catch(() => { fcHost.innerHTML = ''; });
       const ol = app.querySelector('.syl-nav ol'), on = ol && ol.querySelector('a.on');
       if (on && innerWidth < 900) ol.scrollLeft = on.parentNode.offsetLeft - ol.clientWidth / 2 + on.offsetWidth / 2;
       app.querySelector('[data-done]')?.addEventListener('click', () => {
@@ -3583,7 +3611,44 @@
     const d = Math.round(st.ivl);
     return d < 30 ? d + 'd' : d < 365 ? (d / 30).toFixed(1).replace(/\.0$/, '') + 'mo' : (d / 365).toFixed(1).replace(/\.0$/, '') + 'y';
   };
-  function fcDeckCards(F, deck) { return deck === 'all' ? F.cards : F.cards.filter(c => c.d.includes(deck)); }
+  function fcDeckCards(F, deck) {
+    if (F.dcards && F.dcards[deck]) return F.dcards[deck];
+    return deck === 'all' ? F.cards.filter(c => !c.g) : F.cards.filter(c => c.d.includes(deck));
+  }
+  // Guide cards (written from the Guide's own text) and the course-outline decks are layered on the case flashcards at load time.
+  // Returns a new object so the raw FLASHCARDS (used by stats and the case pages) stays case-only.
+  let fcAugCache = null;
+  function fcAugment(F, GC, Y) {
+    if (fcAugCache && fcAugCache.src === F) return fcAugCache.F;
+    const cards = F.cards.concat(GC.cards.map(c => Object.assign({}, c, { c: c.id, g: 1, d: ['guide'] })));
+    const byCase = {}, byTopic = {};
+    for (const c of cards) { if (c.g) (byTopic[c.t] = byTopic[c.t] || []).push(c); else (byCase[c.c] = byCase[c.c] || []).push(c); }
+    const decks = F.decks.slice(), dcards = {}, dtopics = {};
+    const sub = arr => { const g = arr.filter(c => c.g).length, k = arr.length - g, cs = new Set(arr.filter(c => !c.g).map(c => c.c)).size; return `${k} case card${k === 1 ? '' : 's'} (${cs} case${cs === 1 ? '' : 's'}) · ${g} Guide card${g === 1 ? '' : 's'}`; };
+    const guideAll = GC.cards.map(c => cards.find(x => x.id === c.id));
+    dcards.guide = guideAll;
+    decks.push({ id: 'guide', group: 'Guide cards', title: 'Guide cards: all topics', cards: guideAll.length, cases: 0, sub: `${guideAll.length} Guide cards · ${Object.keys(byTopic).length} topics` });
+    for (const c of Y.courses) {
+      const all = [], seen = new Set(), tops = new Set();
+      c.weeks.forEach((w, i) => {
+        const gs = [], cs = [];
+        for (const t of w.g || []) { tops.add(t); (byTopic[t] || []).forEach(x => gs.push(x)); }
+        for (const id of w.c || []) (byCase[id] || []).forEach(x => cs.push(x));
+        const wk = [];   // interleave Guide and case cards so a week's session mixes both
+        for (let k = 0; k < Math.max(gs.length, cs.length); k++) { if (cs[k]) wk.push(cs[k]); if (gs[k]) wk.push(gs[k]); }
+        const id = `ol-${c.id}-${i + 1}`;
+        dcards[id] = wk; dtopics[id] = new Set(w.g || []);
+        decks.push({ id, hide: 1, group: 'Course outlines', title: `${c.title.split(':')[0]}, week ${i + 1}: ${w.t}`, cards: wk.length, cases: 0, sub: sub(wk) });
+        for (const x of wk) if (!seen.has(x.id)) { seen.add(x.id); all.push(x); }
+      });
+      dcards['ol-' + c.id] = all; dtopics['ol-' + c.id] = tops;
+      decks.push({ id: 'ol-' + c.id, group: 'Course outlines', title: `Review all: ${c.title.split(':')[0]}`, cards: all.length, cases: 0, sub: sub(all) });
+    }
+    const out = Object.assign({}, F, { cards, decks, dcards, dtopics, gtopics: GC.topics, aug: 1 });
+    fcAugCache = { src: F, F: out };
+    return out;
+  }
+  const FC_SRC = [['flashcards', 'FLASHCARDS'], ['guide-cards', 'GUIDE_CARDS'], ['syllabi', 'SYLLABI']];
   function fcCounts(F, s, deck, now = Date.now()) {
     const endToday = startOfDay(now) + FC.DAY + 4 * 36e5;
     let nw = 0, learn = 0, due = 0;
@@ -3621,6 +3686,8 @@
   const deckTitle = (F, id) => id === 'all' ? 'All decks' : (F.decks.find(d => d.id === id) || {}).title || id;
   const deckIconHtml = id => id === 'all' ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="13" height="15" rx="2"/><path d="M7 3h13v15"/></svg></span>`
     : id === 'basics' ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>`
+    : id === 'guide' ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 8h8M8 12h6"/></svg></span>`
+    : /^ol-/.test(id) ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v17H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>`
     : /^ot-/.test(id) ? `<span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>` : guideIcon(id);
   // the Guide and Course outlines pass their own key; every Flashcards view (study, games, decks, stats) sits under Flashcards
   function quizTabs(active) { return learnTabs(active === 'guide' || active === 'syllabi' ? active : 'flashcards'); }
@@ -3635,13 +3702,14 @@
       ${fcTabs(active)}<p>${sub}</p></div>`;
   }
   function viewQuiz(seg) {
-    if (seg[1] === 'games') return viewGames(seg[2] || '');
+    if (seg[1] === 'games') return viewGames(seg[2] || '', seg[3] || '');
     if (seg[1] === 'study' && /^ot-/.test(seg[2] || '')) return studyTermDeck(seg[2]);
-    withData([['flashcards', 'FLASHCARDS'], ['fc-terms', 'FC_TERMS']], (F, T) => {
+    withData([...FC_SRC, ['fc-terms', 'FC_TERMS']], (F0, GC, Y, T) => {
+      const F = fcAugment(F0, GC, Y);
       const sub = seg[1] || '';
       if (sub === 'study') return renderStudy(F, seg[2] || 'all');
       if (sub === 'decks') return renderQuizDecks(F);
-      if (sub === 'stats') return renderQuizStats(F);
+      if (sub === 'stats') return renderQuizStats(F0);
       renderQuizHome(F, T);
     });
   }
@@ -3650,24 +3718,25 @@
     const total = fcCounts(F, s, 'all');
     const tile = id => { const c = fcCounts(F, s, id); const d = F.decks.find(x => x.id === id); return `<a class="qm-deck" href="#/quiz/study/${id}">
       ${deckIconHtml(id)}
-      <span class="qm-deck-body"><b>${esc(deckTitle(F, id))}</b><span>${id === 'all' ? `${fmt(F.cards.length)} cards from ${fmt(Object.keys(F.cases).length)} cases` : `${d.cards} cards · ${d.cases} cases`}</span></span>
+      <span class="qm-deck-body"><b>${esc(deckTitle(F, id))}</b><span>${id === 'all' ? `${fmt(fcDeckCards(F, 'all').length)} case cards from ${fmt(Object.keys(F.cases).length)} cases` : d.sub || `${d.cards} case cards · ${d.cases} cases`}</span></span>
       <span class="qm-counts"><i class="c-new" title="New">${c.nw}</i><i class="c-learn" title="Learning">${c.learn}</i><i class="c-due" title="Due">${c.due}</i></span>
     </a>`; };
-    const groups = [...new Set(F.decks.map(d => d.group))];
+    const groups = [...new Set(F.decks.filter(d => !d.hide).map(d => d.group))];
     app.innerHTML = `<div class="fade-in">${quizHead('study', `Flashcards for ${fmt(Object.keys(F.cases).length)} essential Supreme Court cases, scheduled with spaced repetition: rate each card Again, Hard, Good or Easy, and the cards you find hard come back sooner.`)}
       <section class="section" style="padding-top:24px">
         <div class="qm-today"><div><b>${total.nw + total.learn + total.due}</b><span>cards to study today</span></div><div><b>${s.day.revDone + s.day.newDone}</b><span>studied today</span></div><div class="qm-legend"><i class="c-new"></i>New <i class="c-learn"></i>Learning <i class="c-due"></i>Due</div></div>
         <div class="qm-decks">${tile('all')}</div>
-        ${groups.map(g => `<div class="qm-group"><h3>${g === 'The Basics' ? 'Start here: the basics' : esc(g)}</h3><div class="qm-decks">${F.decks.filter(d => d.group === g).map(d => tile(d.id)).join('')}</div></div>`).join('')}
+        ${groups.map(g => `<div class="qm-group"><h3>${g === 'The Basics' ? 'Start here: the basics' : esc(g)}</h3><div class="qm-decks">${F.decks.filter(d => d.group === g && !d.hide).map(d => tile(d.id)).join('')}</div></div>`).join('')}
         ${T ? termDeckHtml(T, s) : ''}
       </section></div>`;
   }
+  const F0topics = (F, t) => 'Guide: ' + ((F.gtopics || {})[t] || t);
   function renderStudy(F, deck) {
     const s = fcLoad();
     const cardById = new Map(F.cards.map(c => [c.id, c]));
     let card = null, shown = false, startedAt = 0;
     const counts = () => fcCounts(F, s, deck);
-    const KIND = { held: 'Holding', which: 'Identify the case', qp: 'Question presented', rule0: 'Rule or principle' };
+    const KIND = { held: 'Case · Holding', which: 'Case · Identify the case', qp: 'Case · Question presented', rule0: 'Case · Rule or principle', ov: 'Guide · Overview', quiz: 'Guide · Question', sec: 'Guide · Reading' };
     const draw = () => {
       card = fcNext(F, s, deck);
       const c = counts();
@@ -3684,19 +3753,21 @@
       app.innerHTML = `<div class="fade-in">${quizHead('study', `Studying <b>${esc(deckTitle(F, deck))}</b>. Press <kbd>Space</kbd> to reveal the answer and <kbd>1</kbd>–<kbd>4</kbd> to grade.`)}
         <div class="qm-study">
           <div class="qm-bar"><a href="#/quiz" class="link-arrow">← Decks</a><span class="qm-counts big"><i class="c-new" title="New">${c.nw}</i><i class="c-learn" title="Learning">${c.learn}</i><i class="c-due" title="Due">${c.due}</i></span></div>
-          <div class="qm-card ${st.q === 'new' ? 'is-new' : ''}">
-            <div class="qm-card-top">${deckIconHtml(deckOfCard)}<span>${esc(deckTitle(F, deckOfCard))} · ${esc(KIND[card.k] || 'Card')}</span>${st.q === 'new' ? '<em>New</em>' : ''}</div>
+          <div class="qm-card ${st.q === 'new' ? 'is-new' : ''}${card.g ? ' is-guide' : ''}">
+            <div class="qm-card-top">${deckIconHtml(deckOfCard)}<span><i class="fc-kind ${card.g ? 'gd' : 'cs'}">${card.g ? 'Guide' : 'Case'}</i>${esc(deckTitle(F, deckOfCard))} · ${esc((KIND[card.k] || 'Card').replace(/^(Guide|Case) · /, ''))}</span>${st.q === 'new' ? '<em>New</em>' : ''}</div>
             <div class="qm-front">${card.f}</div>
             <div class="qm-back" hidden>
               <div class="qm-answer">${card.b}</div>
-              <a class="qm-case" href="#/case/${esc(card.c)}"><b>${esc(info.n || '')}</b><span>${esc(info.cit || '')}${info.y ? ' · ' + info.y : ''} · Open the case page →</span></a>
+              ${card.g ? `<a class="qm-case" href="#/guide/${esc(card.t)}"><b>${esc(F0topics(F, card.t))}</b><span>From the Guide · Open this topic →</span></a>`
+                : `<a class="qm-case" href="#/case/${esc(card.c)}"><b>${esc(info.n || '')}</b><span>${esc(info.cit || '')}${info.y ? ' · ' + info.y : ''} · Open the case page →</span></a>`}
             </div>
           </div>
           <div class="qm-actions">
             <button class="btn btn-primary qm-show">Show answer <kbd>Space</kbd></button>
             <div class="qm-grades" hidden>${[1, 2, 3, 4].map(r => { const nx = fcSchedule(st, r); return `<button class="qm-grade g${r}" data-r="${r}"><b>${['Again', 'Hard', 'Good', 'Easy'][r - 1]}</b><span>${fcIvlLabel(nx)}</span><kbd>${r}</kbd></button>`; }).join('')}</div>
           </div>
-          <p class="attrib" style="text-align:center">Card text is adapted from Oyez (oyez.org, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>), the Court’s official holdings, the <i>Constitution Annotated</i> (public domain), and this site’s doctrine notes.</p>
+          ${card.g ? `<p class="attrib" style="text-align:center">Guide cards use the Guide’s own text: its overviews (adapted from Wikipedia, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), quiz questions and explanations, and the OpenStax <i>American Government</i> readings (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</p>` : ''}
+          ${card.g ? '' : `<p class="attrib" style="text-align:center">Card text is adapted from Oyez (oyez.org, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>), the Court’s official holdings, the <i>Constitution Annotated</i> (public domain), and this site’s doctrine notes.</p>`}
         </div></div>`;
       app.querySelector('.qm-show').addEventListener('click', reveal);
       app.querySelectorAll('.qm-grade').forEach(b => b.addEventListener('click', () => grade(+b.dataset.r)));
@@ -3754,22 +3825,49 @@
     ['docket', 'Current Events', 'Identify a case on the Court’s current docket from clues revealed one at a time. Fewer clues, more points.'],
     ['author', 'Who Wrote It?', 'Name the justice who wrote the opinion of the Court in a landmark case.'],
     ['timeline', 'Timeline', 'Put four landmark cases in the order they were decided.'],
+    ['guide', 'Guide Quiz', 'New: ten questions drawn from the Guide, with its explanation after each answer. Open it from a course outline to quiz only that course’s topics.'],
   ];
+  // Games opened from a course outline are scoped to that outline's cases and Guide topics: #/quiz/games/<game>/<ol-deck>
+  let gScope = null;
+  const gPool = (list, caseOf, min) => {
+    if (!gScope || !gScope.cs) return list;
+    const p = list.filter(x => gScope.cs.has(caseOf(x)));
+    if (p.length >= min) return p;
+    gScope.fell = true; return list;
+  };
+  const gIntro = t => gScope && gScope.id ? `${t} <b>${esc(gScope.label)}</b>${gScope.fell ? ': this outline has too few cases for this game, so it draws on all essential cases.' : '.'}` : t;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const gameBest = (g, v) => { let b = {}; try { b = JSON.parse(localStorage.getItem('cl-games') || '{}'); } catch (e) {} if (v != null && v > (b[g] || 0)) { b[g] = v; localStorage.setItem('cl-games', JSON.stringify(b)); } return b[g] || 0; };
   const plainText = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent.replace(/\s+/g, ' ').trim(); };
   const caseHolding = c => (c && c.ds || '').replace(/^A case in which the Court (held|decided|ruled|found|concluded|considered|addressed|examined|determined|established)/i, 'The Court $1').replace(/^A case (?:that|in which) the Court (?:that\s+)?(?=(?:the|a|an|he|she|both|[A-Z])\b)/, 'The Court held that ').replace(/^A case (?:that|in which) the Court that\s+/i, 'The Court held that ').replace(/^A case (?:that|in which) (?:the Court )?/i, 'The Court ');
-  function viewGames(game) {
-    withData([['flashcards', 'FLASHCARDS'], ['scotus', 'SCOTUS'], ['games', 'GAMES'], ['votes', 'VOTES'], ['docket', 'DOCKET']], (F, S, GM, V, K) => {
+  function viewGames(game, scope) {
+    withData([['flashcards', 'FLASHCARDS'], ['scotus', 'SCOTUS'], ['games', 'GAMES'], ['votes', 'VOTES'], ['docket', 'DOCKET'], ['guide-cards', 'GUIDE_CARDS'], ['syllabi', 'SYLLABI'], ['quizzes', 'QUIZZES']], (F0, S, GM, V, K, GC, Y, Q) => {
       if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      const F = fcAugment(F0, GC, Y);
+      gScope = null;
+      if (scope && F.dcards[scope]) {
+        const d = F.decks.find(x => x.id === scope) || {};
+        gScope = { id: scope, label: (d.title || scope).replace(/^Review all: /, ''), cs: new Set(F.dcards[scope].filter(c => !c.g).map(c => c.c)), topics: F.dtopics[scope] };
+      }
       if (!game) return renderGameHub();
-      const fn = { match: gameMatch, ruling: gameRuling, overruled: gameOverruled, docket: gameDocket, author: gameAuthor, timeline: gameTimeline }[game];
+      const fn = { match: gameMatch, ruling: gameRuling, overruled: gameOverruled, docket: gameDocket, author: gameAuthor, timeline: gameTimeline, guide: gameGuide }[game];
       if (!fn) return viewNotFound();
-      fn(F, GM, V, K);
+      fn(F, GM, V, K, Q);
     });
   }
+  function gameGuide(F, GM, V, K, Q) {
+    const topics = gScope && gScope.topics && gScope.topics.size ? [...gScope.topics] : Object.keys(F.gtopics);
+    const pool = [];
+    for (const t of topics) (Q.guide[t] || []).forEach(q => pool.push({ t, q }));
+    const rounds = shuffle(pool).slice(0, 10).map(({ t, q }) => ({
+      prompt: `<p class="game-case"><span class="fc-kind gd">Guide</span> ${esc(F.gtopics[t])}</p><p class="game-q">${esc(q.q)}</p>`,
+      options: q.o.map((o, i) => ({ html: esc(o), ok: i === q.a })),
+      after: `<p class="muted-line">${esc(q.e)}</p><a class="link-arrow" href="#/guide/${esc(t)}" target="_blank">Read the Guide topic →</a>`,
+    }));
+    mcGame('guide', 'Guide Quiz', rounds, gIntro('Questions drawn from the Guide, with its explanation after each answer. Topics from'));
+  }
   function renderGameHub() {
-    app.innerHTML = `<div class="fade-in">${quizHead('games', 'Games for learning the essential cases. Each draws only on the essential-case decks, not the term-by-term decks.')}
+    app.innerHTML = `<div class="fade-in">${quizHead('games', 'Games for learning the essential cases and the Guide. The case games draw only on the essential-case decks, not the term-by-term decks.')}
       <section class="section" style="padding-top:24px"><div class="game-grid">${GAME_LIST.map(([id, name, desc]) => `<a class="game-card" href="#/quiz/games/${id}"><b>${esc(name)}</b><span>${esc(desc)}</span><em>${gameBest(id) ? `Best: ${gameBest(id)}` : 'Play →'}</em></a>`).join('')}</div></section></div>`;
   }
   // a game of N multiple-choice rounds: round(i) returns {prompt html, options [{html, ok}], after html}
@@ -3804,12 +3902,12 @@
   const caseLabel = id => { const c = caseById.get(id); return c ? `<i>${esc(c.n.replace(/\s*\(\d\)$/, ''))}</i> (${c.y})` : ''; };
   const caseLink = id => `<a class="link-arrow" href="#/case/${esc(id)}" target="_blank">Read about ${caseLabel(id)} →</a>`;
   function gameRuling(F, GM) {
-    const rounds = shuffle(GM.ruling).slice(0, 10).map(r => ({
+    const rounds = shuffle(gPool(GM.ruling, r => r.c, 4)).slice(0, 10).map(r => ({
       prompt: `<p class="game-case">${caseLabel(r.c)}</p><p class="game-q"><b>The question:</b> ${esc(r.q)}</p><p class="muted-line">What did the Court decide?</p>`,
       options: [{ html: esc(r.a), ok: true }, ...r.d.map(d => ({ html: esc(d), ok: false }))],
       after: caseLink(r.c),
     }));
-    mcGame('ruling', 'Choose the Ruling', rounds, 'Read the question the Court faced and choose its actual ruling.');
+    mcGame('ruling', 'Choose the Ruling', rounds, gIntro('Read the question the Court faced and choose its actual ruling. Cases from'));
   }
   function gameOverruled(F, GM) {
     const newer = [...new Set(GM.overruled.map(o => o.new))];
@@ -3840,7 +3938,7 @@
     mcGame('author', 'Who Wrote It?', rounds, 'Choose the justice who wrote the opinion of the Court.');
   }
   function gameMatch(F) {
-    const which = F.cards.filter(c => c.k === 'which');
+    const which = gPool(F.cards.filter(c => c.k === 'which' && !c.g), c => c.c, 5);
     let board = 0, misses = 0, total = 0;
     const draw = () => {
       if (board >= 3) {
@@ -3852,7 +3950,7 @@
       }
       const picks = shuffle(which).filter((c, i, a) => a.findIndex(x => x.c === c.c) === i).slice(0, 5);
       const names = shuffle(picks), descs = shuffle(picks);
-      app.innerHTML = `<div class="fade-in">${quizHead('games', 'Pair each case with what it decided.')}<div class="qm-study wide">
+      app.innerHTML = `<div class="fade-in">${quizHead('games', gIntro('Pair each case with what it decided. Cases from'))}<div class="qm-study wide">
         <div class="qm-bar"><a href="#/quiz/games" class="link-arrow">← Games</a><span class="game-score">Board ${board + 1} of 3 · Misses ${misses}</span></div>
         <div class="match-board"><div class="match-col">${names.map(c => `<button class="match-item" data-c="${esc(c.c)}">${caseLabel(c.c)}</button>`).join('')}</div>
         <div class="match-col">${descs.map(c => `<button class="match-item desc" data-c="${esc(c.c)}">${esc(plainText(c.f).replace(/^Which case\?\s*/, ''))}</button>`).join('')}</div></div></div></div>`;
@@ -3868,7 +3966,7 @@
     draw();
   }
   function gameTimeline(F) {
-    const ids = Object.keys(F.cases).filter(id => caseById.get(id) && caseById.get(id).y);
+    const ids = gPool(Object.keys(F.cases).filter(id => caseById.get(id) && caseById.get(id).y), id => id, 8);
     let round = 0, score = 0;
     const draw = () => {
       if (round >= 5) {
@@ -3878,7 +3976,8 @@
         return;
       }
       let four;
-      do { four = shuffle(ids).slice(0, 4); } while (new Set(four.map(id => caseById.get(id).y)).size < 4);
+      let tries = 0;
+      do { four = shuffle(ids).slice(0, 4); } while (new Set(four.map(id => caseById.get(id).y)).size < 4 && ++tries < 200);
       const order = four.slice().sort((a, b) => caseById.get(a).y - caseById.get(b).y);
       const picked = [];
       app.innerHTML = `<div class="fade-in">${quizHead('games', 'Select the cases from earliest to latest.')}<div class="qm-study">
@@ -3948,7 +4047,7 @@
   function renderQuizDecks(F) {
     const s = fcLoad(), p = fcProfiles();
     const now = Date.now();
-    const rows = ['all', ...F.decks.map(d => d.id)].map(id => {
+    const rows = ['all', ...F.decks.filter(d => !d.hide).map(d => d.id)].map(id => {
       let nw = 0, learn = 0, young = 0, mature = 0;
       for (const c of fcDeckCards(F, id)) { const st = s.cards[c.id]; if (!st || st.q === 'new') nw++; else if (st.q !== 'review') learn++; else if (st.ivl >= 21) mature++; else young++; }
       const c = fcCounts(F, s, id, now);
@@ -4240,7 +4339,6 @@
     }
     if (mode !== 'js') return;
     const tk = routeToken, pagesEl = document.getElementById('pdf-pages'), nIn = document.getElementById('pdf-n');
-      case 'network': if (window.LexNetwork) LexNetwork.view(app, decodeURIComponent(seg.slice(1).join('/'))); else viewNotFound(); break;
     const barH = () => (parseFloat(root.style.getPropertyValue('--bk-top')) || 0) + 3 + root.querySelector('.bk-bar').offsetHeight + (root.querySelector('#pdf-find').hidden ? 0 : root.querySelector('#pdf-find').offsetHeight);
     let lib, doc, w1 = 612, h1 = 792, scale = 1, fit = true, cur = 1, q = '', texts = null, hitPages = [], io = null;
     const avail = () => Math.max(240, pagesEl.clientWidth - (innerWidth < 640 ? 16 : 48));

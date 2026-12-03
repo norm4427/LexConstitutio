@@ -170,3 +170,22 @@
 .match-item.wrong { border-color: #c4453a; background: color-mix(in srgb, #c4453a 14%, var(--bg-elev)); }
 .match-item.matched { border-color: #2f8f5b; background: color-mix(in srgb, #2f8f5b 12%, var(--bg-elev)); opacity: .65; cursor: default; }
 @media (max-width: 700px) { .match-board { grid-template-columns: 1fr; } }
+
+/* Guide cards vs case cards: a coloured tag, a tinted card edge, and the outline previews */
+.fc-kind { display: inline-block; font: 700 10.5px/1 var(--sans, inherit); letter-spacing: .06em; text-transform: uppercase; padding: 3px 7px; border-radius: 99px; margin-right: 8px; vertical-align: 1px; font-style: normal; }
+.fc-kind.gd { background: rgb(46 150 125 / .16); color: rgb(30 120 98); }
+.fc-kind.cs { background: var(--accent-soft); color: var(--accent); }
+:root[data-theme="dark"] .fc-kind.gd { color: rgb(110 210 185); }
+.qm-card.is-guide { border-left: 5px solid rgb(46 150 125); }
+.fc-peeks { margin-top: 18px; }
+.fc-peeks > summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.fc-peeks h3 { font: 600 15px var(--sans, inherit); margin: 16px 0 6px; }
+.fc-peek { border-bottom: 1px solid var(--line); padding: 8px 0; }
+.fc-peek summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; }
+.fc-peek summary > span { min-width: 0; }
+.fc-peek summary p { display: inline; margin: 0; }
+.fc-peek-b { padding: 8px 0 4px 2px; font-size: 14.5px; color: var(--ink-2, var(--ink)); }
+.fc-peek-b p { margin: 0 0 8px; }
+.fc-peek-b .fc-secs { display: grid; gap: 10px; }
+.fc-games { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+.fc-games b { margin-right: 4px; }
