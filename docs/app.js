@@ -1159,7 +1159,7 @@
     withData([['scotus', 'SCOTUS'], ['docket', 'DOCKET'], ['case_impact', 'CASE_IMPACT']], (S, K, I) => {
       // the Authorities index is optional: the case page renders without it
       const tk = routeToken;
-      Promise.all([loadData('auth-index', 'AUTH_INDEX').catch(() => null), loadData('parties-index', 'PARTIES_INDEX').catch(() => null), loadData('media-index', 'MEDIA_INDEX').catch(() => null)])
+      Promise.all([loadData('auth-index', 'AUTH_INDEX').catch(() => null), loadData('parties-index', 'PARTIES_INDEX').catch(() => null), loadData('media-index', 'MEDIA_INDEX').catch(() => null), loadData('op-index', 'OPINION_INDEX').catch(() => null)])
         .then(([AI]) => { if (tk === routeToken) renderCase(S, id, K, I, AI, params); });
     });
   }
@@ -1624,7 +1624,8 @@
     const adk = (AI && (AI[c.id] || (pend && AI[pend.id]))) || null;
     const hasParties = c.s !== 1 || ((window.PARTIES_INDEX || []).includes(String(c.t)));
     const hasMedia = true;   // the case pages row is always there; podcasts, coverage and newspapers when found
-    const TABS = [['', 'Overview'], ['citations', 'Citations'], adk ? ['authorities', 'Authorities'] : null, hasParties ? ['parties', 'Parties & advocates'] : null, hasMedia ? ['media', 'In the media'] : null, pend ? ['prediction', 'Predicted outcome'] : null].filter(Boolean);
+    const hasOp = !!(window.OPINION_INDEX && (window.OPINION_INDEX.ids || []).includes(c.id));   // integrated opinion text (app-opinion.js)
+    const TABS = [['', 'Overview'], hasOp ? ['opinion', 'Opinion'] : null, ['citations', 'Citations'], adk ? ['authorities', 'Authorities'] : null, hasParties ? ['parties', 'Parties & advocates'] : null, hasMedia ? ['media', 'In the media'] : null, pend ? ['prediction', 'Predicted outcome'] : null].filter(Boolean);
     let tab = (params && params.get('tab')) || '';
     if (!TABS.some(t => t[0] === tab)) tab = '';
     const tabHref = k => `#/case/${c.id}${k ? '?tab=' + k : ''}`;
@@ -1640,6 +1641,7 @@
         ${hasMedia ? `<div class="case-panel" data-panel="media"${tab === 'media' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div>` : ''}
         ${hasParties ? `<div class="case-panel" data-panel="parties"${tab === 'parties' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading the parties and advocates…</p></div>` : ''}
         ${pend ? `<div class="case-panel" data-panel="prediction"${tab === 'prediction' ? '' : ' hidden'}><div id="case-prediction"><p class="muted-line"><span class="spinner sm"></span> Loading the prediction…</p></div></div>` : ''}
+        ${hasOp ? `<div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>` : ''}
         <div class="case-panel" data-panel="citations"${tab === 'citations' ? '' : ' hidden'}>
         <div class="panel" id="case-precedents"><h4>Precedents</h4>
           <div id="prec-body"><p class="muted-line" style="font-size:13px"><span class="spinner sm"></span> Loading…</p></div>
@@ -1765,7 +1767,9 @@
       document.getElementById('case-aside').hidden = !!k;
       if (loaded[k]) return;
       loaded[k] = true;
-      if (k === 'authorities') {
+      if (k === 'opinion') {
+        if (window.LC_OPINION) window.LC_OPINION.show(app.querySelector('[data-panel="opinion"]'), c, { hashFor, caseById: id => caseById.get(id), articles, loadScriptOnce, loadData });
+      } else if (k === 'authorities') {
         const el = app.querySelector('[data-panel="authorities"]');
         loadAuth(adk).then(A => { if (token === routeToken) renderAuthorities(el, A, c); })
           .catch(e => { if (token === routeToken) el.innerHTML = `<p class="muted-line">${esc(e.message)}.</p>`; });

@@ -104,6 +104,8 @@ python scripts/build_case_impact.py    # writes case_impact.js: later Supreme Co
 python scripts/build_precedents.py     # writes precedents/<year>.js: cases cited, later citing decisions, related decisions (citation coupling + co-citation), overruled by / overrules
 python scripts/cap_text_fetch.py       # caches Supreme Court opinion texts from CAP's volume zips (data/raw/cap/text/, about 180 MB)
 python scripts/build_crosslinks.py     # writes xl/: articles naming cases, law review articles cited in the opinions (by majority, concurrence, dissent)
+python scripts/build_opinions.py --fetch   # integrated opinion text: caches CAP volume HTML (page labels, footnotes) for the most-cited and essential cases (data/raw/opinions_html/)
+python scripts/build_opinions.py --build   # writes docs/data/op/<id>.js + op-index.js (parsed opinions with star pages, footnotes, linked citations; format in PLANS/opinion-reader.md); --check ID spot-checks
 python scripts/crs_fetch.py           # caches CRS Legal Sidebars (public domain) from EveryCRSReport in data/raw/crs/
 python scripts/flashcards_fetch.py     # caches Oyez case details (facts, conclusion, vote) in data/raw/oyez/cases/
 perl scripts/build_flashcards.pl       # writes flashcards.js (run after build_extras.pl and build_advanced.pl)

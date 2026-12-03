@@ -16,7 +16,7 @@ other cases and articles mentioned within the opinion -> do with other court doc
 
 Of the site's 27,714 cases, 16,871 match a CAP U.S. Reports or S. Ct. text by cite (493 MB raw).
 **Storage decision:** the repo is already large (docs 516 MB, .git 437 MB). Batch 1 = the 600 most-cited cases (by later Supreme Court
-citations, `case_impact.js`) with CAP HTML, as per-case shards in `docs/data/op/`, about 35 MB raw. That stays inside GitHub Pages
+citations, `case_impact.js`) plus every `essential.js` landmark that CAP covers (recent landmarks are cited rarely) with CAP HTML, as per-case shards in `docs/data/op/`, about 35 MB raw. That stays inside GitHub Pages
 limits (no file near 50 MB, a few tens of MB added). The remaining ~16,000 cases would add about 500 MB raw (about 150 MB gzip):
 too much for the repo, so they go to the Cloudflare R2 mirror (`r2:lex-audio/scotus/op/`, public domain only, CORS to be checked)
 in a later batch; the reader loads a shard from `docs/data/op/` if listed in `op-index.js`, else from the R2 base in `op-index.js`.
@@ -78,3 +78,16 @@ not shown in this reader in batch 1. Next steps: briefs are copyrighted; the Cou
 (supremecourt.gov PDFs) would need a fetch and the same parser minus citations. Not started.
 
 ## Log
+
+- Dec 2, 2026, batch 1 built: **763 opinions** (600 most cited + 163 essential landmarks, all U.S. Reports vols 150-572, 1893-2014), 55 MB of
+  shards in `docs/data/op/` (largest 0.45 MB), 36 MB HTML cache in `data/raw/opinions_html/` (not committed). Links found: 29,039 cases
+  (1,478 more cited but not on the site as "x"), 11,082 Constitution clause mentions, 1,421 statutes, 185 law review articles.
+  The reader links Constitution and statute mentions again only after 10 paragraphs (Heller says "Second Amendment" 137 times).
+- Spot-checks (Roe, Miranda, Heller, Gideon, Plessy, Lochner, Korematsu, Brown I, Wickard, Mapp): 79 article links first batch read by hand,
+  all matched journal + volume + first page and the printed title. Fixes made after the checks: "Title VII"-style statute names are no longer
+  linked (ambiguous between Acts); an opinion CAP cut in two at a wrapped author line (Breyer in Heller) is merged.
+- Known gaps: the "x" cites (S. Ct./L. Ed./F.2d not matched to a site case) are plain text; no star pages or footnotes before 1893
+  (vols 1-149 not fetched yet); opinions after 2014 (vols 573+, S. Ct. only in CAP up to 2020, slip opinions after) are not in batch 1;
+  Brown I's companion cases and cases that share one cite are skipped when the names do not match.
+- Next: remaining ~16,000 CAP cases and vols 1-149 to R2 (check CORS first), slip-opinion text for 2020-2025 from `aibriefs/op`,
+  citator reuse of the shards (the `c`/`x` cites with `sentStart`), oral-argument transcripts.
