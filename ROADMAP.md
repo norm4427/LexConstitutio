@@ -385,3 +385,7 @@ later phases proceed.
 
 ### 2026-12-03 (runner 49, Sonnet) - status check, no new output
 - Usage 60% weekly at start. Jobs running: local_llm_briefs, core_cites (PAUSED absent, nothing dead). No site changes: books_cites is out of OpenAlex daily budget until tomorrow, core_cites and local briefs have no new output. Uncommitted app.js/books.js belong to other sessions; left alone. No questions for the owner.
+
+### 2026-12-03 (runner 50, Sonnet) - status check, no new output
+- Usage 63% weekly at start. Jobs running: local_llm_briefs (writing briefs now), core_cites (last new text files Dec 1; no new output), citator job from another session. `data/raw/aibriefs/PAUSED` was re-created at 8:09 AM by another session, yet briefs are still running. No site changes: books_cites is out of OpenAlex daily budget until tomorrow, core_cites has no new texts. Uncommitted files belong to other sessions; left alone.
+- Waiting on output that does not exist yet: core_cites texts, local briefs, OpenAlex daily budget. Phase 8 catch-up pending those. No questions for the owner.
