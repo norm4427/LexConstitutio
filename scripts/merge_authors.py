@@ -15,6 +15,10 @@ The data carries no OpenAlex author IDs, so the rule is name-based and deliberat
   4. STRONG links (same number of given-name tokens, middle initial <-> matching full middle name) merge with no further evidence.
      WEAK links (a middle name present in one and missing in the other, or an initial standing for the first name) merge only with
      evidence: a shared co-author, or a shared journal with publication years within 5 years of each other (only for surnames borne by 12 or fewer indexed authors).
+  5. A BARE SURNAME byline ("Sunstein") is resolved per article, only when exactly one full-name author with that surname has evidence for
+     that article (shared co-author, or same journal within 5 years), or when that surname belongs to exactly one person in the index
+     and they have 10+ articles. Otherwise it stays bare. Tidying also strips footnote markers (* dagger digits), reads "Surname (Given)"
+     and "Surname, Given", and splits "A|B" bylines.
 The canonical form is the most frequent spelling among the variants that spell out the first name (ties: more given-name tokens).
 Also tidies obvious scraping debris ("&"-joined bylines, leading commas, "Jr., Fred Smith").
 data/raw/authors/ holds the report; the map is recomputed from the data each run, so the script is idempotent and survives rebuilds
@@ -49,6 +53,9 @@ def fold(s):
 DEGREES = re.compile(r'[,\s]*(S\.\s?Ed\.|J\.\s?S\.\s?D\.|J\.\s?D\.|Ph\.\s?D\.|LL\.\s?M\.|M\.\s?D\.|Esq\.?)(?=[\s,]|$)', re.I)
 
 
+TITLEWORDS = re.compile(r'professor|associate|assistant|dean|chair|lecturer|fellow|counsel|director|visiting|emerit', re.I)
+
+
 def clean_names(names):
     """Tidy scraping debris; returns a new list of author strings."""
     out = []
@@ -58,6 +65,20 @@ def clean_names(names):
         m = re.match(r'^(Jr|Sr|II|III|IV)\.?,\s*(.+)$', n)
         if m:
             n = m.group(2) + ', ' + m.group(1) + ('.' if m.group(1) in ('Jr', 'Sr') else '')
+        n = re.sub(r'\s*\(Ret\.?\)', '', n)
+        n = re.sub(r'(^|\s)\*+(\s|$)', ' ', n).strip(' ,;')                       # stray footnote asterisk inside a byline
+        n = re.sub(r'[\s*†‡§\\"?!]*(\s\d+)?[\s*†‡§\\"?!]*$', '', n)  # trailing footnote markers
+        m = re.match(r"^([^\s,()]+)\s*\(([^()]+)\)$", n)                       # "Sunstein (Cass)" -> "Cass Sunstein"
+        if m and re.match(r"^[A-Z][\w.'’-]*(\s[A-Z][\w.'’-]*){0,2}$", m.group(2)):
+            n = m.group(2) + ' ' + m.group(1)
+        m = re.match(r"^([A-Z][^\s,()]+),\s*(.+)$", n)                           # "Friedman, Ruth E." -> "Ruth E. Friedman"
+        if (m and m.group(1).lower().rstrip('.') not in SUFFIXES and not TITLEWORDS.search(m.group(2))
+                and re.match(r"^[A-Z][\w.'’-]*(\s[A-Z][\w.'’-]*){0,2}$", m.group(2))
+                and m.group(2).lower().rstrip('.') not in SUFFIXES):
+            n = m.group(2) + ' ' + m.group(1)
+        if '|' in n:
+            out.extend(p.strip() for p in n.split('|') if p.strip())
+            continue
         parts = [p.strip() for p in n.split(' & ')]
         if len(parts) > 1 and all(len(p.split()) >= 2 for p in parts) and not re.search(r'\b(v\.|and)\b', n):
             out.extend(parts)
@@ -242,12 +263,57 @@ def main():
             if r != canon:
                 alias[r] = canon
         cl_report.append({'canonical': canon, 'variants': dict(allraws)})
+    # 5. bare surnames ("Sunstein"): resolve per article, only with independent evidence for exactly one person
+    yr = lambda a: int(re.sub(r'\D', '', str(a.get('y') or '0')) or 0)
+    canon_of = {}
+    for I in ident.values():
+        for r in I['raws']:
+            canon_of[r] = alias.get(r, r)
+    byc = collections.defaultdict(lambda: {'j': collections.defaultdict(list), 'co': set(), 'sur': None})
+    for a in arts:
+        for n in a.get('a') or []:
+            if n in canon_of:
+                k = byc[canon_of[n]]
+                k['sur'] = parse(n)[1]
+                k['j'][a.get('j')].append(yr(a))
+                k['co'] |= {fold(m).lower().replace('.', '').replace(',', '') for m in a['a'] if m != n}
+    bysur = collections.defaultdict(list)
+    for c, k in byc.items():
+        bysur[k['sur']].append(c)
+    bare_map = {}      # article id -> {bare name: canonical}
+    bare_tally = collections.defaultdict(collections.Counter)
+    for a in arts:
+        for n in a.get('a') or []:
+            if len(n.split()) != 1 or len(n) < 4 or ORG.search(n) or re.search(r"[^A-Za-zÀ-ɏ'’-]", n) or n in canon_of:
+                continue
+            sn = re.sub(r"[-'’]", '', fold(n).lower())
+            cands = bysur.get(sn, [])
+            if not cands:
+                continue
+            co = {fold(m).lower().replace('.', '').replace(',', '') for m in a['a'] if m != n}
+            ok = []
+            for c in cands:
+                k = byc[c]
+                ev = bool(co & k['co']) or any(abs(y - yr(a)) <= 5 for y in k['j'].get(a.get('j'), []) if y and yr(a))
+                if ev:
+                    ok.append(c)
+            # rule B: the surname belongs to exactly one person in the whole index and that person is prolific (10+ articles),
+            # so a constitutional-law byline "Sunstein" can only be them
+            if not ok and len(cands) == 1 and sum(len(v) for v in byc[cands[0]]['j'].values()) >= 10:
+                ok = cands
+            if len(ok) == 1 and len(cands) <= 3:
+                bare_map.setdefault(a['id'], {})[n] = ok[0]
+                bare_tally[n][ok[0]] += 1
+            else:
+                bare_tally[n]['(left bare)'] += 1
     os.makedirs(OUT, exist_ok=True)
     rep = {'identities': len(ident), 'candidate_pairs': len(cands), 'merged_pairs': len(merged), 'rejected_pairs': len(rejected),
-           'clusters': cl_report, 'merged': merged, 'rejected': rejected, 'debris_articles_tidied': changed_debris}
+           'clusters': cl_report, 'merged': merged, 'rejected': rejected, 'debris_articles_tidied': changed_debris,
+           'bare_surnames': {k: dict(v) for k, v in bare_tally.items() if any(c != '(left bare)' for c in v)}}
     json.dump(rep, open(f'{OUT}/merge_report.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     authors_before = len({n for a in arts for n in a.get('a', [])})
     print(f'raw author strings: {authors_before}; parsed identities: {len(ident)}; articles with tidied bylines: {changed_debris}')
+    print(f'bare-surname bylines resolved: {sum(len(v) for v in bare_map.values())} in {len(bare_map)} articles (of {sum(sum(v.values()) for v in bare_tally.values())} bare-surname bylines with a matching full-name author)')
     print(f'candidate pairs: {len(cands)}; merged: {len(merged)}; rejected: {len(rejected)}; clusters merged: {len(cl_report)}; variant spellings re-pointed: {len(alias)}')
     if not apply:
         return
@@ -256,12 +322,15 @@ def main():
         if a.get('a'):
             seen, new = set(), []
             for n in a['a']:
-                n = alias.get(n, n)
+                n = bare_map.get(a['id'], {}).get(n) or alias.get(n, n)
                 if n not in seen:
                     seen.add(n); new.append(n)
             a['a'] = new
     nn = lambda s: re.sub(r'\s+', ' ', re.sub(r'[.,]', '', s.lower())).strip()
     redirects = {nn(v): nn(c) for v, c in alias.items() if nn(v) != nn(c)}
+    for n, t in bare_tally.items():          # a bare surname redirects only when every use of it resolved to one person
+        if len(t) == 1 and '(left bare)' not in t:
+            redirects[nn(n)] = nn(next(iter(t)))
     # also old keys of tidied debris names would 404; harmless
     D['authorAliases'] = dict(sorted(redirects.items()))
     if dump(prefix, json.loads(raw[raw.index('{'):raw.rindex('}') + 1])) != raw:
