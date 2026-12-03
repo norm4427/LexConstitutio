@@ -94,6 +94,27 @@ def primary(ref):
             t = re.sub(r'\s*\(\d+ of \d+\)$', '', B['toc'][n - 1][0]) if part or loc else B['title']
             return {'h': f'library/book/{bid}/{n}' + (f'?p={i}' if i is not None else ''), 't': t,
                     's': ' · '.join(x for x in (B['title'] if part or loc else short_author(B['author']), str(B['year'])) if x)}
+CLAUSES = {c['id']: c['name'] for c in bc.load_js('docs/data/constitution.js', 'clauses')}
+# The Founders' Constitution (Kurland and Lerner, eds., University of Chicago Press and Liberty Fund; all rights reserved, so only linked, never
+# copied): the page that lists the founding-era documents for each clause, keyed by the site's clause id. The listing is the basis of the
+# clause tags in scripts/syllabi.txt (P lines, fields 5 and 6).
+FC_BASE = 'https://press-pubs.uchicago.edu/founders/tocs/'
+FC_PAGE = {k: FC_BASE + v + '.html' for k, v in {
+    'preamble': 'preamble', 'legislative-vesting': 'a1_1', 'house-composition': 'a1_2_1', 'apportionment': 'a1_2_3',
+    'senate-composition': 'a1_3_1-2', 'elections-clause': 'a1_4_1', 'speech-debate': 'a1_6_1', 'origination': 'a1_7_1',
+    'presentment': 'a1_7_2-3', 'taxing-spending': 'a1_8_1', 'commerce': 'a1_8_3_commerce', 'war-powers': 'a1_8_11',
+    'militia': 'a1_8_15', 'necessary-proper': 'a1_8_18', 'habeas': 'a1_9_2', 'attainder-ex-post-facto': 'a1_9_3',
+    'contract-clause': 'a1_10_1', 'executive-vesting': 'a2_1_1', 'commander-in-chief': 'a2_2_1', 'pardon': 'a2_2_1',
+    'treaty': 'a2_2_2-3', 'appointments': 'a2_2_2-3', 'take-care': 'a2_3', 'judicial-vesting': 'a3_1',
+    'cases-controversies': 'a3_2_1', 'treason': 'a3_3_1-2', 'guarantee': 'a4_4', 'article-v': 'a5', 'supremacy': 'a6_2',
+    'religious-test': 'a6_3', 'ratification-clause': 'a7', 'establishment': 'amendI_religion', 'free-exercise': 'amendI_religion',
+    'free-speech': 'amendI_speech', 'free-press': 'amendI_speech', 'assembly-petition': 'amendI_assembly',
+    'second-amendment': 'amendII', 'third-amendment': 'amendIII', 'fourth-amendment': 'amendIV',
+    'grand-jury': 'amendV-VI_criminal_process', 'double-jeopardy': 'amendV-VI_criminal_process',
+    'self-incrimination': 'amendV-VI_criminal_process', 'sixth-trial': 'amendV-VI_criminal_process',
+    'confrontation': 'amendV-VI_criminal_process', 'counsel': 'amendV-VI_criminal_process', 'due-process-5': 'amendV_due_process',
+    'seventh-amendment': 'amendVII', 'eighth-amendment': 'amendVIII', 'ninth-amendment': 'amendIX', 'tenth-amendment': 'amendX',
+    'eleventh-amendment': 'amendXI', 'twelfth-amendment': 'amendXII'}.items()}
 courses = []; miss = []
 for line in open('scripts/syllabi.txt', encoding='utf-8'):
     line = line.rstrip('\n')
@@ -115,6 +136,13 @@ for line in open('scripts/syllabi.txt', encoding='utf-8'):
         if x:
             if len(p) > 2 and p[2]: x['t'] = p[2]
             if len(p) > 3 and p[3]: x['n'] = p[3]
+            if len(p) > 4 and p[4]:      # clauses the text informed: [site clause id, name, Founders' Constitution page or ''], with the basis
+                cl = []
+                for cid in p[4].split(','):
+                    if cid not in CLAUSES: miss.append('clause: ' + cid)
+                    else: cl.append([cid, CLAUSES[cid], FC_PAGE.get(cid, '')])
+                if cl: x['cl'] = cl
+                if len(p) > 5 and p[5]: x['bs'] = p[5]
             courses[-1]['weeks'][-1].setdefault('p', []).append(x)
         else: miss.append('primary source: ' + p[1])
     elif p[0] == 'W':

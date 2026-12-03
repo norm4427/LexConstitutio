@@ -85,6 +85,11 @@ GUTENBERG = [
              'David Ramsay ("Civis"), An Address to the Freemen of South Carolina'}}),
     ('hume-political', 'Political Discourses', 'David Hume', '1752 (Scott Library ed.)', [59792], '',
      {'drop_front': True, 'drop_re': r'^NOTES?, ', 'skip_re': r'^alphabetical arrangement'}),
+    ('aristotle-politics', 'A Treatise on Government', 'Aristotle', 'c. 335 BC (translated by William Ellis)', [6762], '',
+     {'book_re': r'^Book [IVX]+$', 'rename': {'A Treatise on Government': 'Book I', 'By Aristotle': 'Title page'}}),
+    ('hobbes-leviathan', 'Leviathan', 'Thomas Hobbes', '1651', [3207], '', {}),
+    ('rousseau-social-contract', 'The Social Contract and Discourses', 'Jean-Jacques Rousseau', '1762 (Cole trans.)', [46333], '', {}),
+    ('machiavelli-discourses', 'Discourses on the First Decade of Titus Livius', 'Niccolò Machiavelli', 'c. 1517 (Thomson trans.)', [10827], '', {}),
     ('lincoln-douglas', 'The Lincoln–Douglas Debates of 1858', 'Abraham Lincoln and Stephen A. Douglas', '1858 (Lapsley ed.)', [2655, 2656], '',
      {'drop_front': True, 'vol_labels': ['', ''],
       'nosplit_re': r"^(?:VOLUME |THE (?:PAPERS|WRITINGS|LINCOLN-DOUGLAS)|Mr\.? (?:LINCOLN|DOUGLAS)|INTERROGATORIES|CAMPBELL)", 'rename': {

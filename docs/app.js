@@ -2135,7 +2135,15 @@
     firstam: ['free-speech', '222 158 52', '150 60 60'], crimpro: ['fourth-amendment', '214 92 150', '50 70 120'],
     fedcourts: ['judicial-review', '96 118 214', '160 120 60'], eqprot: ['equal-protection', '156 96 210', '60 130 150'],
     admin: ['administrative-state', '58 156 196', '110 100 130'], election: ['voting', '226 88 80', '74 116 222'],
-    comparative: ['interpretation', '62 170 116', '70 90 170'], history: ['incorporation', '200 146 72', '120 70 50']
+    comparative: ['interpretation', '62 170 116', '70 90 170'], history: ['incorporation', '200 146 72', '120 70 50'],
+    philosophy: ['executive-power', '196 140 56', '66 84 140']
+  };
+  // the clauses a primary source informed (course outlines that tie readings to the Constitution): site clause links, the
+  // Founders' Constitution page for each clause (linked out, never copied: all rights reserved), and the basis of the tie
+  const sylClauses = x => {
+    if (!x.cl) return '';
+    const fc = []; x.cl.forEach(c => { if (c[2] && !fc.some(f => f[2] === c[2])) fc.push(c); });
+    return `<p class="syl-pn-cl"><span>Informs</span> ${x.cl.map(c => `<a href="#/corner/constitution?c=${esc(c[0])}">${esc(c[1])}</a>`).join(' · ')}${fc.length ? ` <span class="syl-fcl">${fc.map(c => `<a href="${esc(c[2])}" target="_blank" rel="noopener">Founders’ Constitution: ${esc(c[1].replace(/ Clauses?$/, ''))} ↗</a>`).join(' · ')}</span>` : ''}${x.bs ? `<em>Basis: ${esc(x.bs)}</em>` : ''}</p>`;
   };
   function coverArt(o) {
     const icon = LEARN_SVG[o.icon] || GUIDE_ICONS[o.icon] || '<circle cx="12" cy="12" r="8"/>';
@@ -2237,7 +2245,7 @@
           <div class="syl-stats"><div><b>${tot('c')}</b><span>cases</span></div><div><b>${tot('a')}</b><span>articles</span></div><div><b>${tot('v')}</b><span>videos</span></div>${bks.length ? `<div><b>${bks.length}</b><span>textbook${bks.length === 1 ? '' : 's'}</span></div>` : ''}</div>
           <section class="syl-sec"><h2>Course outline</h2><ol class="syl-weeks">${course.weeks.map((w, i) => `<li><a href="#/syllabi/${id}/${i + 1}"><span class="syl-wk">Week ${i + 1}</span><b>${esc(w.t)}</b><span class="syl-cnt">${cnt(w)}</span>${dn.has(i + 1) ? '<span class="syl-chk">✓ Done</span>' : ''}</a></li>`).join('')}</ol></section>
           ${bks.length ? `<section class="syl-sec"><h2>Textbooks</h2><p class="syl-note">Each week names the chapters to read in ${bks.length === 1 ? 'this book' : 'these books'}.</p><div class="syl-books">${bks.map(b => `<a class="syl-book" href="#/book/${esc(b.id)}">${bookCover(b, 'sm')}<span><b>${esc(b.title)}</b><span>${esc(b.authors.join(', '))}</span></span></a>`).join('')}</div></section>` : ''}
-          <p class="attrib">Week sequences are modelled on published law school syllabi; the case, article and video selections are drawn from this site's collection by topic and are suggestions, not any school's actual assignments. Chapter numbers follow recent editions of each textbook.</p>`;
+          <p class="attrib">${course.id === 'philosophy' ? 'The weeks follow the main lines of political thought the framers drew on, in the order the Constitution’s clauses took them up; the case, article and video selections are drawn from this site’s collection by topic. Primary texts are public domain (Project Gutenberg, Wikisource and the Library of Congress); the clause links and their bases are credited on each week.' : `Week sequences are modelled on published law school syllabi; the case, article and video selections are drawn from this site's collection by topic and are suggestions, not any school's actual assignments. Chapter numbers follow recent editions of each textbook.`}</p>`;
       } else {
         const w = course.weeks[n - 1], icon = w.g[0];
         const cases = w.c.map(x => caseById.get(x)).filter(Boolean), arts = w.a.map(x => byId.get(x)).filter(Boolean);
@@ -2249,7 +2257,7 @@
           ${guides.length ? `<section class="syl-sec"><h2>In the Guide</h2><div class="syl-guides">${guides.map(t => `<a class="guide-card" href="#/guide/${esc(t.id)}">${guideIcon(t.id)}<span class="guide-body"><b>${esc(t.title)}</b><span>${esc(t.tagline)}</span></span></a>`).join('')}</div></section>` : ''}
           ${w.v.length ? `<section class="syl-sec"><h2>Watch</h2><div class="vgrid syl-vgrid">${w.v.map(v => `<button class="vtile" data-video="${esc(v.id)}" data-title="${esc(v.t)}" data-ch="${esc(v.ch || '')}" aria-label="Play ${esc(cleanTitle(v.t))}">${videoThumb({ t: v.t, ch: v.ch || '', len: v.len || '' }, icon)}</button>`).join('')}</div></section>` : ''}
           ${reads.length ? `<section class="syl-sec"><h2>Textbook</h2><ul class="syl-reads">${reads.map(r => `<li><a class="syl-rc" href="#/book/${esc(r.b.id)}" tabindex="-1" aria-hidden="true">${bookCover(r.b, 'sm')}</a><div><span class="syl-rk">Read</span><p class="syl-ch">${esc(r.ch)}</p><a class="syl-rb" href="#/book/${esc(r.b.id)}">${esc(r.b.title)}</a><span class="syl-ra">${esc(r.b.authors.join(', '))}</span></div></li>`).join('')}</ul></section>` : ''}
-          ${(w.p || []).length ? `<section class="syl-sec"><h2>Primary sources</h2><p class="syl-note">Founding-era and historical texts, each opened in the site’s reader at the assigned section.</p><ol class="syl-cases syl-prims">${w.p.map(x => `<li><a href="#/${esc(x.h)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></a>${x.n ? `<p class="syl-pn-note">${esc(x.n)}</p>` : ''}</li>`).join('')}</ol></section>` : ''}
+          ${(w.p || []).length ? `<section class="syl-sec"><h2>Primary sources</h2><p class="syl-note">Founding-era and historical texts, each opened in the site’s reader at the assigned section.</p><ol class="syl-cases syl-prims">${w.p.map(x => `<li><a href="#/${esc(x.h)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></a>${x.n ? `<p class="syl-pn-note">${esc(x.n)}</p>` : ''}${sylClauses(x)}</li>`).join('')}</ol>${w.p.some(x => x.cl) ? `<p class="attrib">Clause links: “Informs” names the clauses of the Constitution a text is tied to, each with its basis. The tie is drawn from the document listings in <i>The Founders’ Constitution</i> (Philip B. Kurland and Ralph Lerner, eds., University of Chicago Press and Liberty Fund), which is not free to reuse, so it is linked, not copied, and from the public-domain <i>Constitution Annotated</i> (Congressional Research Service).</p>` : ''}</section>` : ''}
           ${cases.length ? `<section class="syl-sec"><h2>Cases</h2><ol class="syl-cases">${cases.map(c => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b><span>${[c.cit, String(c.y || '').slice(0, 4)].filter(Boolean).map(esc).join(' · ')}</span></a></li>`).join('')}</ol></section>` : ''}
           ${arts.length ? `<section class="syl-sec"><h2>Articles</h2><div class="cards">${arts.map(a => card(a)).join('')}</div></section>` : ''}
           <section class="syl-sec syl-fc" data-fc="${n}"><h2>Flashcards for this week</h2><p class="syl-note">Loading the cards…</p></section>
@@ -3155,7 +3163,7 @@
   // in the library (lib-index.js), shown with a Read link, so more works can be added without crowding the legal sources.
   const SOURCE_SECTIONS = [
     ['philosophy', 'Philosophical foundations', 'The political philosophy the founders read: natural rights and the social contract, mixed government, the separation of powers and the law of nations.',
-      ['locke', 'lib:spirit-of-laws', 'lib:sidney', 'lib:oceana', 'lib:grotius', 'vattel', 'lib:cato', 'lib:hume-political', 'lib:milton-areopagitica', 'lib:paine-rights', 'lib:religious-liberty']],
+      ['locke', 'lib:spirit-of-laws', 'lib:aristotle-politics', 'lib:machiavelli-discourses', 'lib:hobbes-leviathan', 'lib:rousseau-social-contract', 'lib:sidney', 'lib:oceana', 'lib:grotius', 'vattel', 'lib:cato', 'lib:hume-political', 'lib:milton-areopagitica', 'lib:paine-rights', 'lib:religious-liberty']],
     ['precedents', 'English law and colonial precedents', 'The common law, charters and declarations of rights the founders inherited, and the first state constitutions built on them.',
       ['blackstone', 'documents', 'lib:charters-liberty', 'lib:state-constitutions', 'lib:mckechnie-magna-carta', 'lib:hallam-constitutional']],
     ['revolution', 'The Revolutionary argument', 'The pamphlets of the imperial crisis and independence, where the colonists worked out their constitutional claims.',
@@ -3169,6 +3177,10 @@
     'spirit-of-laws': 'Montesquieu’s comparative study of laws and governments, the source of the founders’ separation of powers.',
     sidney: 'The republican classic, written against Filmer and published after Sidney’s execution; widely read in the colonies.',
     oceana: 'Harrington’s model commonwealth: balance of property, rotation in office and an empire of laws, not of men.',
+    'aristotle-politics': 'Aristotle on the best constitution, the rule of law and the mixed government of the middle class, the classical root of the founders’ balanced republic.',
+    'machiavelli-discourses': 'Machiavelli on the Roman republic: conflict between the few and the many as a source of liberty, and the case for a mixed government.',
+    'hobbes-leviathan': 'Hobbes’s social contract and absolute sovereign, the rival to Locke that the founders’ natural-rights theory answered.',
+    'rousseau-social-contract': 'Rousseau’s social compact and the general will, with his discourses on inequality and political economy.',
     grotius: 'The founding treatise of the law of nature and nations, on just war, property, contracts and treaties.',
     cato: 'Trenchard and Gordon’s essays on liberty, free speech and the dangers of power, among the most quoted works in America.',
     otis: 'Otis’s argument that Parliament’s power is limited by natural law and the British constitution.',
