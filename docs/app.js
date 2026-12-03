@@ -1631,7 +1631,7 @@
     const hasParties = c.s !== 1 || ((window.PARTIES_INDEX || []).includes(String(c.t)));
     const hasMedia = true;   // the case pages row is always there; podcasts, coverage and newspapers when found
     const hasOp = !!(window.OPINION_INDEX && (window.OPINION_INDEX.ids || []).includes(c.id));   // integrated opinion text (app-opinion.js)
-    const TABS = [['', 'Overview'], hasOp ? ['opinion', 'Opinion'] : null, ['citations', 'Citations'], adk ? ['authorities', 'Authorities'] : null, hasParties ? ['parties', 'Parties & advocates'] : null, hasMedia ? ['media', 'In the media'] : null, pend ? ['prediction', 'Predicted outcome'] : null].filter(Boolean);
+    const TABS = [['', 'Overview'], hasOp ? ['opinion', 'Opinion'] : null, ['citations', 'Citations'], window.LexNetwork ? ['network', 'Network'] : null, adk ? ['authorities', 'Authorities'] : null, hasParties ? ['parties', 'Parties & advocates'] : null, hasMedia ? ['media', 'In the media'] : null, pend ? ['prediction', 'Predicted outcome'] : null].filter(Boolean);
     let tab = (params && params.get('tab')) || '';
     if (!TABS.some(t => t[0] === tab)) tab = '';
     const tabHref = k => `#/case/${c.id}${k ? '?tab=' + k : ''}`;
@@ -1650,6 +1650,7 @@
         ${hasParties ? `<div class="case-panel" data-panel="parties"${tab === 'parties' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading the parties and advocates…</p></div>` : ''}
         ${pend ? `<div class="case-panel" data-panel="prediction"${tab === 'prediction' ? '' : ' hidden'}><div id="case-prediction"><p class="muted-line"><span class="spinner sm"></span> Loading the prediction…</p></div></div>` : ''}
         ${hasOp ? `<div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>` : ''}
+        ${window.LexNetwork ? `<div class="case-panel" data-panel="network"${tab === 'network' ? '' : ' hidden'}></div>` : ''}
         <div class="case-panel" data-panel="citations"${tab === 'citations' ? '' : ' hidden'}>
         <div class="panel" id="case-citing" hidden></div>
         <div class="panel" id="case-precedents"><h4>Precedents</h4>
@@ -1777,7 +1778,9 @@
       document.getElementById('case-aside').hidden = !!k;
       if (loaded[k]) return;
       loaded[k] = true;
-      if (k === 'opinion') {
+      if (k === 'network') {
+        if (window.LexNetwork) LexNetwork.mountCase(app.querySelector('[data-panel="network"]'), c);
+      } else if (k === 'opinion') {
         if (window.LC_OPINION) window.LC_OPINION.show(app.querySelector('[data-panel="opinion"]'), c, { hashFor, caseById: id => caseById.get(id), articles, loadScriptOnce, loadData });
       } else if (k === 'authorities') {
         const el = app.querySelector('[data-panel="authorities"]');
@@ -4119,7 +4122,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', check: 'scotus', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4237,6 +4240,7 @@
     }
     if (mode !== 'js') return;
     const tk = routeToken, pagesEl = document.getElementById('pdf-pages'), nIn = document.getElementById('pdf-n');
+      case 'network': if (window.LexNetwork) LexNetwork.view(app, decodeURIComponent(seg.slice(1).join('/'))); else viewNotFound(); break;
     const barH = () => (parseFloat(root.style.getPropertyValue('--bk-top')) || 0) + 3 + root.querySelector('.bk-bar').offsetHeight + (root.querySelector('#pdf-find').hidden ? 0 : root.querySelector('#pdf-find').offsetHeight);
     let lib, doc, w1 = 612, h1 = 792, scale = 1, fit = true, cur = 1, q = '', texts = null, hitPages = [], io = null;
     const avail = () => Math.max(240, pagesEl.clientWidth - (innerWidth < 640 ? 16 : 48));
