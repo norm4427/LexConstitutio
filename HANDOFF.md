@@ -43,13 +43,10 @@ finished jobs and anything paused by a flag file):
 
 **Not done (pick up from here):**
 - Phase 8 final catch-up once briefs finish: rebuild everything, stamp, fix_text, push, update this file.
-- Phase 4: more free copies, especially for the Court-cited articles. The CORE repository-URL route gave 24
-  candidates and 0 linked, because repositories rarely expose a usable URL.
+- Phase 4: more free copies, especially for the Court-cited articles.
 - Phase 5 for cases: only articles have local-model tags and summaries so far.
 - Open ideas below. The owner chose not to start them yet on Dec 2.
-- WSJ news coverage. Google's Custom Search JSON API is closed to new customers, WSJ's Wayback listing times out, and
-  SCOTUSblog's API is behind Cloudflare. Only 5 SCOTUSblog links came from Wayback.
-- Bingham's speech among the early sources is the roughest transcription. Jefferson's 29 questions were not found free.
+- Bingham's speech among the early sources is the roughest transcription.
 
 **Local model setup** (owner's PC):
 - Ollama (`%LOCALAPPDATA%\Programs\Ollama`) with `qwen3:8b`; `qwen3:4b` is also pulled. The GPU is a GTX 1660 Ti
@@ -180,8 +177,4 @@ finished jobs and anything paused by a flag file):
 
 ## Open ideas
 
-- Restyle the line charts' year tooltips (they still use the browser's native tooltip).
-- Show the official U.S. Reports syllabus alongside the Oyez summary on the 267 cases that have both.
 - Add the other works printed in Wilson's vol. III (1774 Considerations, the 1787 speech, the 1791 grand-jury charge).
-- ~~An Anthropic key would allow AI briefs~~: the local model now writes them (see the top).
-- Ask Columbia, Virginia and Stanford to post back-issue PDFs. That is the main remaining route to free copies from 1964–2009.
