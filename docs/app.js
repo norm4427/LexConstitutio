@@ -2136,7 +2136,8 @@
     fedcourts: ['judicial-review', '96 118 214', '160 120 60'], eqprot: ['equal-protection', '156 96 210', '60 130 150'],
     admin: ['administrative-state', '58 156 196', '110 100 130'], election: ['voting', '226 88 80', '74 116 222'],
     comparative: ['interpretation', '62 170 116', '70 90 170'], history: ['incorporation', '200 146 72', '120 70 50'],
-    philosophy: ['executive-power', '196 140 56', '66 84 140']
+    philosophy: ['executive-power', '196 140 56', '66 84 140'],
+    compsys: ['federalism', '70 140 170', '170 90 80']
   };
   // the clauses a primary source informed (course outlines that tie readings to the Constitution): site clause links, the
   // Founders' Constitution page for each clause (linked out, never copied: all rights reserved), and the basis of the tie
@@ -3177,6 +3178,7 @@
     'spirit-of-laws': 'Montesquieu’s comparative study of laws and governments, the source of the founders’ separation of powers.',
     sidney: 'The republican classic, written against Filmer and published after Sidney’s execution; widely read in the colonies.',
     oceana: 'Harrington’s model commonwealth: balance of property, rotation in office and an empire of laws, not of men.',
+    'foreign-constitutions': 'The French Constitution of 1791 and Declaration of 1789, the Weimar Constitution, the Irish Free State and Japanese constitutions, and the Universal Declaration of Human Rights, for comparison with the American model.',
     'aristotle-politics': 'Aristotle on the best constitution, the rule of law and the mixed government of the middle class, the classical root of the founders’ balanced republic.',
     'machiavelli-discourses': 'Machiavelli on the Roman republic: conflict between the few and the many as a source of liberty, and the case for a mixed government.',
     'hobbes-leviathan': 'Hobbes’s social contract and absolute sovereign, the rival to Locke that the founders’ natural-rights theory answered.',
@@ -3391,7 +3393,7 @@
     viewNotFound();
   }
   // later-period texts: listed apart from the founding era
-  const LATER_IDS = ['tocqueville', 'union-slavery-war', 'lincoln-speeches', 'twentieth-century', 'webster-speeches', 'lincoln-douglas', 'douglass-writings', 'dred-scott', 'ross-impeachment', 'lynch-reconstruction', 'blaine-congress-2', 'slavery-reconstruction', 'mill-liberty', 'bagehot', 'lincoln-constitution', 'reconstruction-congress', 'later-essays'];
+  const LATER_IDS = ['tocqueville', 'union-slavery-war', 'lincoln-speeches', 'twentieth-century', 'webster-speeches', 'lincoln-douglas', 'douglass-writings', 'dred-scott', 'ross-impeachment', 'lynch-reconstruction', 'blaine-congress-2', 'slavery-reconstruction', 'mill-liberty', 'bagehot', 'lincoln-constitution', 'reconstruction-congress', 'later-essays', 'foreign-constitutions'];
   function renderLibraryHome() {
     const idx = window.LIB_INDEX || [], yr = b => +((String(b.year).match(/\d{4}/) || [9999])[0]);
     const card = b => `<a class="jcard" href="#/library/book/${esc(b.id)}"><div class="abbr">${esc(b.author)} · ${esc(b.year)}</div><h3>${esc(b.title)}</h3><div class="foot"><span>${fmt(b.chapters)} part${b.chapters === 1 ? "" : "s"} · ${fmtWords(b.words)}</span><b>Read →</b></div></a>`;

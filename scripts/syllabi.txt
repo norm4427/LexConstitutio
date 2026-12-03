@@ -447,3 +447,59 @@ P|fed:74||Hamilton on the President as Commander in Chief and the pardon power.|
 P|fed:75||Hamilton on the treaty power and the Senate's part in it.|treaty,appointments|The Founders' Constitution lists Federalist Nos. 64 and 75–77 under the Treaty and Appointments clauses.
 P|book:pacificus-helvidius:Hamilton, Pacificus No. I||Hamilton: the Executive Vesting Clause grants the President foreign-affairs powers not listed.|treaty|The Founders' Constitution lists Pacificus No. 1 under the Treaty and Appointments clauses.
 P|book:pacificus-helvidius:Madison, Helvidius No. I||Madison's reply: the power to declare war and make treaties belongs to Congress and the Senate, not the executive.|treaty|The Founders' Constitution lists Helvidius Nos. 1–4 under the Treaty and Appointments clauses.
+
+COURSE|compsys|America in Comparison: Constitutions Across Systems|upper|The American Constitution read next to the English, French, German, Irish and Japanese ones, and the Universal Declaration: how other systems answered the same questions about sovereignty, rights, courts and emergencies.|Comparative Constitutional Law;The Federalist Papers
+W|Written constitutions and who makes them|interpretation|comparative,theory|Marbury v. Madison;McCulloch v. Maryland
+P|doc:declaration||An act of a people declaring the principles of its government.
+P|book:state-constitutions:Massachusetts Constitution||Adams's 1780 constitution, made by a convention and ratified by the towns.
+P|book:foreign-constitutions:The French Constitution of 1791||France's first written constitution, with the Declaration of 1789 as its preamble.
+P|book:foreign-constitutions:The Constitution of the Irish Free State||A 1922 dominion constitution built on popular sovereignty, a written bill of rights and judicial review.
+P|book:foreign-constitutions:The Constitution of Japan@Article 1. The Emperor||Japan's 1946 constitution, drafted under Allied occupation and adopted by the Diet: sovereignty rests with the people.
+P|book:paine-rights:Part Second, Chapter IV||Paine on constitutions: a constitution is prior to government and a thing, not an ideal.
+P|book:founding-letters:Thomas Jefferson, Letter to James Madison: "The earth||Jefferson asks whether a constitution should bind later generations.
+W|The English model: parliamentary sovereignty and the rule of law|separation-of-powers|comparative,history|Marbury v. Madison
+P|book:charters-liberty:Magna Carta||The charter of 1215, the root of the "law of the land."
+P|doc:engbill||The 1689 Bill of Rights, a statute limiting the Crown, the model for the American bills of rights.
+P|book:hallam-constitutional:Chapter XV: On the Reign of William III (1 of 3)||Hallam on the Revolution settlement of 1688–89.
+P|book:later-essays:A. V. Dicey, Law of the Constitution, Chapter I||Dicey on parliamentary sovereignty: no body can override an Act of Parliament.
+P|book:later-essays:A. V. Dicey, Law of the Constitution, Chapter IV||Dicey on the rule of law: rights secured by the ordinary courts.
+P|book:bagehot:The Cabinet||Bagehot's account of cabinet government as a fusion of powers.
+P|book:bagehot:Its Supposed Checks and Balances||Bagehot on why the English do not check and balance as the Americans do.
+W|The French model: popular sovereignty and the rights of man|incorporation|comparative,history|Chisholm v. Georgia
+P|book:foreign-constitutions:The French Constitution of 1791@1. Men are born and remain free||The Declaration of 1789, article by article.
+P|doc:vadeclaration||The Virginia Declaration of Rights (1776), a model for the French Declaration.
+P|book:paine-rights:Part the First: Observations on the Declaration of Rights||Paine on the French Declaration.
+P|book:foreign-constitutions:The French Constitution of 1791@Title III. Of the Public Powers||Popular sovereignty, a single legislative chamber and a suspensive royal veto.
+P|book:tocqueville:Vol. I · Chapter IV||Tocqueville on the sovereignty of the people in America.
+W|Presidential and parliamentary government|executive-power,separation-of-powers|comparative,executive|Youngstown Sheet & Tube Co. v. Sawyer;Myers v. United States
+P|fed:70@THERE is an idea||Hamilton: a single, energetic executive.
+P|fed:47@No political truth||Madison on the separation of powers.
+P|book:bagehot:The Cabinet||The cabinet as the link between legislature and executive.
+P|book:foreign-constitutions:The Weimar Constitution@If public safety and order||The Weimar Constitution: an elected President and a Chancellor responsible to the Reichstag.
+P|book:foreign-constitutions:The Constitution of the Irish Free State@The Executive Authority||The Irish Free State: executive authority is vested in the King and exercised through an Executive Council responsible to the Dáil.
+P|book:later-essays:Woodrow Wilson, The Study of Administration||Wilson, a political scientist before he was President, on administration and the American executive.
+W|Judicial review across systems|judicial-review|comparative,court|Marbury v. Madison;Martin v. Hunter's Lessee;Cooper v. Aaron
+P|fed:78@Whoever attentively||Hamilton on judicial review.
+P|book:brutus:Brutus No. XV||Brutus on judges above the legislature.
+P|book:later-essays:James Bradley Thayer||Thayer on limits to judicial review.
+P|book:foreign-constitutions:The Constitution of Japan@Article 81. The Supreme Court||Japan: the Supreme Court as the court of last resort on constitutionality.
+P|book:foreign-constitutions:The Constitution of the Irish Free State@The judicial power of the High Court||The Irish Free State: the High Court may decide the validity of any law.
+P|book:later-essays:A. V. Dicey, Law of the Constitution, Chapter I||The English contrast: no court may set aside an Act of Parliament.
+W|Federalism and the union of states|federalism|comparative,federalism|McCulloch v. Maryland;United States v. Lopez
+P|doc:articles||The Articles of Confederation.
+P|fed:39@The first question||Madison: a mixed federal and national government.
+P|book:tocqueville:Vol. I · Chapter VIII: The Federal Constitution—Part I||Tocqueville on the federal constitution.
+P|book:foreign-constitutions:The Weimar Constitution@The German people united||A federal Reich of Länder, with Reich law prevailing over Land law.
+P|book:slavery-reconstruction:John C. Calhoun, A Disquisition on Government||The concurrent majority.
+W|Rights, dignity and equality|equal-protection,due-process|comparative,rights|Brown v. Board of Education;Griswold v. Connecticut
+P|book:foreign-constitutions:The Universal Declaration of Human Rights||The 1948 Universal Declaration, the post-war statement of rights.
+P|book:foreign-constitutions:The Weimar Constitution@All Germans are equal before the law||Weimar's Fundamental Rights and Duties, including social rights.
+P|book:foreign-constitutions:The Constitution of Japan@Article 14. All of the people are equal||Japan on equality, with the people's rights as eternal and inviolate.
+P|book:mill-liberty:Chapter 1||Mill on the limits of society's authority over the individual.
+P|book:douglass-writings:Collected Articles · Reconstruction||Douglass on the Reconstruction amendments and equal citizenship.
+W|Emergencies and war|war-powers|comparative,security|Korematsu v. United States;Boumediene v. Bush;Youngstown Sheet & Tube Co. v. Sawyer
+P|book:foreign-constitutions:The Weimar Constitution@If public safety and order||Weimar Article 48: presidential emergency powers, and what followed.
+P|book:foreign-constitutions:The Constitution of Japan@Article 9. Aspiring||Japan's renunciation of war.
+P|book:charters-liberty:The Petition of Right||Against martial law in time of peace.
+P|book:charters-liberty:The Habeas Corpus Act||The 1679 Act.
+P|book:slavery-reconstruction:Ex parte Merryman||Suspension of habeas corpus in the Civil War.

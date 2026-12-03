@@ -398,6 +398,13 @@ COLLECTIONS = [
         ('Woodrow Wilson, The Study of Administration (1887)', 'ia', 'jstor-2139277', {'start': 'I SUPPOSE that no practical science is ever studied where', 'end': 'I confidently hope.', 'opt': {'furniture_re': r'POLITICAL SCIENCE QUARTERLY|STUDY OF ADMINISTRATION'}, 'fix': [('^//"-government', 'self-government')]}),
         ('James Bradley Thayer, The Origin and Scope of the American Doctrine of Constitutional Law (1893)', 'ia', 'originandscopea00thaygoog', {'text': 'thayer-col', 'start': 'did our American doctrine, which allows to the judi', 'end': 'matter in its true light', 'opt': {'furniture_re': r'AMERICAN DOCTRINE OF|^J-$', 'drop_re': r'^\^'}, 'fix': [('If > c has', 'It has'), ('Trevett z/. Weeden', 'Trevett v. Weeden'), ('onlyas', 'only as'), ('ques- V tion', 'question'), ('i8ii', '1811'), ('i8cx)', '1800'), ('(i)', '(1)'), ('®', ''), ('I. TO W did', 'I. How did'), ('I. T TOW did', 'I. How did'), ('|>ower', 'power'), ('true light.^', 'true light.'), ('to piit the', 'to put the')], 'resub': [("c/ K\\. ' <\\^i,", ''), (':„ 5\\^- >r', '')]}),
     ]),
+    ('foreign-constitutions', 'Constitutions and Charters from Other Countries', 'The French National Assembly, the Weimar National Assembly, the Irish Free State, the Government of Japan and the United Nations', '1791–1948', '', [
+        ('The French Constitution of 1791, with the Declaration of the Rights of Man and of the Citizen (1789)', 'ws', 'French Constitution of 1791', None),
+        ('The Weimar Constitution of the German Reich (1919)', 'ws', 'Weimar constitution', None),
+        ('The Constitution of the Irish Free State (1922), consolidated text', 'ws', 'Constitution of the Irish Free State (consolidated text)', None),
+        ('The Constitution of Japan (1946)', 'ws', 'Constitution of Japan', None),
+        ('The Universal Declaration of Human Rights (1948)', 'ws', 'Universal Declaration of Human Rights', None),
+    ]),
     ('religious-liberty', 'Religious Liberty: Writings of Locke, Madison and Washington', 'John Locke, James Madison, George Washington', '1689–1790', '', [
         ('Locke, A Letter Concerning Toleration (1689)', 'ws', 'A Letter Concerning Toleration', None),
         ('Madison, Memorial and Remonstrance against Religious Assessments (1785)', 'ws', 'A Memorial and Remonstrance, on the Religious Rights of Man', {'start': r'^We,? the subscribers'}),
