@@ -8,8 +8,8 @@ What it computes (nothing is editorial; every flag shows the citing sentence, co
 Sources
   Opinion text: Caselaw Access Project (Harvard Law School Library; public domain), data/raw/cap/text/*.json.gz, written by
   cap_text_fetch.py: U.S. Reports volumes 1-572 (1791-2014; early volumes also matched by their Dallas/Cranch/Wheaton/Peters/Howard/Black/Wallace cites) and S. Ct. 134-140 (to 2020), each opinion typed majority,
-  concurrence or dissent. Citing opinions after 2020 are not in the text cache, so depth and treatment cover
-  1791-2020 (the page says so). Case matching: build_case_impact.match (same as the Precedents panel).
+  concurrence or dissent. Opinions of 2014-2025 come from the Court PDFs (build_opinions_slip.py, data/raw/op_r2) where CAP has none; depth and treatment cover
+  1791-2025 (the page says so). Case matching: build_case_impact.match (same as the Precedents panel).
   Overruled precedents: docs/data/overruled.js (build_overruled.py); only that verified list produces a red flag.
 
 Treatment labels (per mention sentence of a MAJORITY opinion; concurrences and dissents count toward depth only):
@@ -39,6 +39,7 @@ CACHE = 'data/raw/citator/mentions.json.gz'
 OUT = 'docs/data/citator'
 MAXLIST, KEEP_SNIP = 20, 2
 
+SEPARATE = re.compile(r"\bI (?:respectfully |therefore |must |would )?(?:dissent|concur|join|write separately|agree with the Court)\b")
 CITE = re.compile(r'\b(\d{1,3}) U\. ?S\. (\d{1,4})\b(?!\s*\(\d+ [A-Z])')
 ABBR = {'v', 'co', 'inc', 'corp', 'no', 'nos', 'cir', 'ct', 'ed', 'l', 'stat', 'mr', 'mrs', 'ms', 'dr', 'jr', 'sr', 'st', 'cf', 'id',
         'ibid', 'cong', 'sess', 'rev', 'ann', 'dist', 'mass', 'pa', 'cal', 'ill', 'app', 'supp', 'f', 'reg', 'sec', 'art', 'amend',
@@ -212,9 +213,40 @@ def extract(cases, cap):
     PAIRS = {(p['o'][0], p['g'][0]) for p in O['pairs'] if p['o'][0] and p['g'][0]}
     files = sorted(glob.glob(f'{TEXT}/*.json.gz'))
     t0 = time.time()
-    for fi, fn in enumerate(files):
-        for rec in json.load(gzip.open(fn, 'rt', encoding='utf-8')):
-            cid = cap_site.get(rec['id'])
+    def slip_records():
+        # opinions of 2014-2025 read from the Court's own PDFs (build_opinions_slip.py), for cases the CAP text cache lacks
+        have = set(cap_site.values())
+        for fn in sorted(glob.glob('data/raw/op_r2/20*_*.js')):
+            t = open(fn, encoding='utf-8').read()
+            mm = re.search(r'\]=(\{.*\});?\s*$', t, re.S)
+            d = json.loads(mm.group(1))
+            sid = t[t.index('OPINIONS[') + 9:t.index(']=')].strip('"')
+            if not d.get('src', '').startswith('Supreme Court') or sid in have or sid not in byid:
+                continue
+            ops = []
+            for o in d['ops']:
+                paras = [q[0] for q in o['p']]
+                typ = o['k'] if o['k'] in ('majority', 'concurrence', 'dissent') else 'other'
+                if typ == 'majority':
+                    # the PDF parser leaves separate opinions inside the "majority" text without a heading: cut at the paragraph
+                    # holding the first "I dissent / I concur / I join / I write separately" (a majority opinion never says "I")
+                    cut = next((i for i, q in enumerate(paras) if SEPARATE.search(q)), None)
+                    if cut is not None:
+                        ops.append({'type': 'majority', 'text': '\n'.join(paras[:cut])})
+                        ops.append({'type': 'other', 'text': '\n'.join(paras[cut:])})
+                        continue
+                ops.append({'type': typ, 'text': '\n'.join(paras)})
+            yield sid, {'id': sid, 'ops': ops}
+
+    def all_records():
+        for fn in files:
+            for rec in json.load(gzip.open(fn, 'rt', encoding='utf-8')):
+                yield fn, cap_site.get(rec['id']), rec
+        for sid, rec in slip_records():
+            yield 'slip', sid, rec
+
+    for fi, (fn, cid, rec) in enumerate(all_records()):
+        if True:
             if not cid:
                 continue
             cdate = byid[cid].get('dec') or ''
@@ -280,7 +312,7 @@ def extract(cases, cap):
                     if best is None or rank > best[0]:
                         best = (rank, lab, trim(clean(full[s:e]), len(clean(full[s:ms[0][0]]))))
                 res[tid][cid] = [depth, best[1], best[2], dict(labels)]
-        if fi % 40 == 0:
+        if fi % 3000 == 0:
             print(f'  {fn.split(os.sep)[-1]}  {len(res)} targets  {time.time()-t0:.0f}s', flush=True)
     return res
 

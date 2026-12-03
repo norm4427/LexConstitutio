@@ -62,7 +62,7 @@ NEG = re.compile(r'overrul|overturn|abrogat|supersed|disapprov|repudiat|abandon|
 
 
 # A party's argument, a hypothetical, a statute or Congress doing the overruling, a question presented: not the Court's own treatment
-NOT_COURT = re.compile(r"\b(argu\w+|urg\w+|ask\w*|contend\w*|appeal|whether|suggest\w*|propos\w*|amend\w*|Act of|NGPA|statute|Congress|legislat\w*|calling for|concluded|pointed|either|if |should|would|might|could)\b", re.I)
+NOT_COURT = re.compile(r"\b(argu\w+|urg\w+|ask\w*|contend\w*|appeal|whether|suggest\w*|propos\w*|amend\w*|Act of|NGPA|statute|Congress|legislat\w*|in its view|believed|reasoned|thought|Court of Appeals|Circuit|state court|The majority|the majority|calling for|concluded|pointed|either|if |should|would|might|could)\b", re.I)
 
 
 def mech_ok(name, cit, text, words):
@@ -76,6 +76,10 @@ def mech_ok(name, cit, text, words):
         refs += [m.start() for m in re.finditer(r'\b' + re.escape(k) + r'\b', text)]
     if not refs:
         return False
+    # the cited case as the one doing it ("Lynch overruled binding Arizona case law"): not a treatment OF the case
+    if k and re.search(r'\b' + re.escape(k) + r"(?:,? [A-Za-z.']+){0,3} (?:overruled|limited|narrowed|abrogated|disapproved|rejected|questioned)\b(?!\s+by)", text):
+        if not re.search(r'(?:was|been|is|were|are|expressly|since|later|now) (?:\w+ ){0,2}(?:overruled|limited|narrowed|abrogated|disapproved|rejected|questioned)', text):
+            return False
     for n in NEG.finditer(text):
         for r in refs:
             a, b = sorted((n.start(), r))
