@@ -1,0 +1,80 @@
+# Opinion reader: integrated opinion text on case pages
+
+Owner storyboard: "include Supreme Court opinions in integrated format on the site, rather than as embedded pdfs -> use hyperlinks to
+other cases and articles mentioned within the opinion -> do with other court documents, as appropriate". Research plan D2: parse once
+(cites, quotations, footnotes, page breaks); the parse feeds opinion hyperlinks, the citator proxy and the Brief Analyzer.
+
+## 1. Sources and storage (inventory, Dec 2, 2026)
+
+| Source (cached under `data/raw/`) | What it is | Page breaks | Footnotes | Use |
+|---|---|---|---|---|
+| `cap/text/us-150..572`, `s-ct-134..140` (CAP, public domain) | plain opinion text per opinion, 18,940 cases over 3,000 chars, about 520 MB raw | no | no | metadata, cite map, fallback |
+| **CAP volume zips** (`static.case.law/us/<vol>.zip`, `html/` folder) | same cases as HTML with `*116` page labels, `<aside class="footnote">`, `footnotemark`, CAP's own cite links | **yes** | **yes** | **source for the reader** (re-fetched only for needed volumes; the zips are not kept) |
+| `aibriefs/op/*.txt` (1,498 files; slip opinions 2020-2025 and older PDF text) | plain text from PDFs | no | inline | fallback for cases after 2020 (next step) |
+| `opinions/*.txt` (106), `loc_syl`, `slip` | PDFs text, syllabi, slip opinions | no | no | not used in batch 1 |
+| `transcripts/` (oral argument, 50 terms, 184 MB) | Oyez transcripts, CC BY-NC | n/a | n/a | not public domain: NOT mirrored; see section 4 |
+
+Of the site's 27,714 cases, 16,871 match a CAP U.S. Reports or S. Ct. text by cite (493 MB raw).
+**Storage decision:** the repo is already large (docs 516 MB, .git 437 MB). Batch 1 = the 600 most-cited cases (by later Supreme Court
+citations, `case_impact.js`) with CAP HTML, as per-case shards in `docs/data/op/`, about 35 MB raw. That stays inside GitHub Pages
+limits (no file near 50 MB, a few tens of MB added). The remaining ~16,000 cases would add about 500 MB raw (about 150 MB gzip):
+too much for the repo, so they go to the Cloudflare R2 mirror (`r2:lex-audio/scotus/op/`, public domain only, CORS to be checked)
+in a later batch; the reader loads a shard from `docs/data/op/` if listed in `op-index.js`, else from the R2 base in `op-index.js`.
+Cases without text fall back to the PDF as today.
+
+## 2. Parsed format (version 1), reusable by the citator
+
+One shard per case: `docs/data/op/<id with / replaced by _>.js`, single line:
+`window.OPINIONS=window.OPINIONS||{};window.OPINIONS["1972/71-1332"]={...};`
+`docs/data/op-index.js`: `window.OPINION_INDEX={"v":1,"ids":[...]}` (case ids that have a shard).
+
+```
+{ "v":1, "cite":"410 U.S. 113", "first":113, "src":"Caselaw Access Project (Harvard Law School Library), public domain",
+  "ops":[ { "k":"majority|concurrence|dissent|part|percuriam|other", "a":"Mr. Justice Blackmun",
+            "p":[PARA,...], "fn":[ [label,[PARA,...]], ... ] } ] }
+PARA = [text, stars, notes, ital, cites, flag]
+  text   plain text of the paragraph (no markup)
+  stars  [[offset, page]]       a page break "*page" before this character offset
+  notes  [[offset, i]]          footnote mark before offset; i indexes the opinion's "fn" array
+  ital   [[start, end]]         italic spans (case names, id., see)
+  cites  [[start, end, type, target, pin, sentStart]]
+           start/end  offsets in `text` of the citation as printed (the case name before it is not included)
+           type  "c" site case (target = site case id, e.g. "1972/71-1332")
+                 "x" case cited but not on the site (target = normalized reporter cite, e.g. "83 S. Ct. 1028")
+                 "k" Constitution unit (target = unit id in constitution.js: "am14s1", "a1s8c3")
+                 "s" site statute page (target = statute id in statutes.js)
+                 "a" law review article on the site (target = article id; matched on journal + volume + first page)
+           pin    pinpoint page as printed ("120") or ""
+           sentStart  offset where the sentence containing the cite begins (for the citing-sentence "reason for the signal")
+  flag   1 for a block quotation
+```
+A citator reads every shard, takes `type in {"c","x"}`, and uses (case id of the shard, op index, paragraph index, start, sentStart)
+as the location of one citation. Offsets are into the paragraph `text`, which is UTF-16 safe because the browser slices JS strings.
+
+## 3. Parser (`scripts/build_opinions.py`)
+
+- `--fetch`: picks the target cases, downloads each needed CAP volume zip once, keeps only the target cases' HTML in
+  `data/raw/opinions_html/us-<vol>.json.gz` (`{cite: html}`), deletes the zip.
+- `--build`: HTML to the format above. Majority, concurrences and dissents come from CAP's `<article data-type>`; page labels,
+  footnote marks and footnote text are kept; citations are found by regex on the clean text.
+- Linking: U.S. Reports cites to site case pages by `cit`; S. Ct. and L. Ed. cites through the CAP volume cite lists (parallel
+  cites); statutes only by exact "N U.S.C. § N" or the exact statute name; Constitution by amendment/article/section/clause
+  mentions; law review articles only on journal + volume + first page (existing `build_crosslinks.ArticleMatcher`, `ABBR`).
+  Anything uncertain is left unlinked.
+- Spot-check of about 10 opinions across eras for parse quality and false links (results in the log at the end of this file).
+
+## 4. Reader UI (`docs/app.js`, `docs/styles-opinion.css`)
+
+An "Opinion" tab on case pages that have a shard: serif column, a contents row (Opinion of the Court, each concurrence and dissent
+with its author), text-size buttons, `*410` page markers in the margin with copy-pin-cite on tap, footnotes opening in a popover on
+tap, cited cases as links with a hover/tap card (case name, year, cite), cited statutes, Constitution clauses and articles as
+links, and a "Table of authorities" panel (cases, statutes, Constitution, articles with counts). Fallback to the PDF/syllabus
+where there is no text.
+
+## 5. Other court documents
+
+Oral-argument transcripts are cached (Oyez, 184 MB, CC BY-NC) but Oyez text is not public domain, so they are not mirrored and
+not shown in this reader in batch 1. Next steps: briefs are copyrighted; the Court's own public-domain argument transcripts
+(supremecourt.gov PDFs) would need a fetch and the same parser minus citations. Not started.
+
+## Log
