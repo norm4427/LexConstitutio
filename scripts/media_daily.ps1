@@ -26,9 +26,12 @@ Log 'books_cites done'
 # Author pages: OpenAlex affiliations (resumable within the day's OpenAlex budget, leaving a reserve), Wikipedia portraits, then rebuild author-info.js
 # (affiliations, topics, photos, amicus briefs from the latest Parties & advocates data).
 Log 'authors start'
+# author_openalex.py stops when under 15% of the day's OpenAlex budget remains; it is resumable (cache data/raw/authors/). Rebuild only if something new was cached.
+$h0 = (Get-FileHash dataawuthors\oa_works.json -ErrorAction SilentlyContinue).Hash + (Get-FileHash dataawuthors\oa_authors.json -ErrorAction SilentlyContinue).Hash + (Get-FileHash dataawuthors\photos.json -ErrorAction SilentlyContinue).Hash
 python -u scripts/author_openalex.py --passes 2 2>&1 | Out-String | Add-Content $log -Encoding utf8
 python -u scripts/author_photos.py --max-minutes 40 2>&1 | Out-String | Add-Content $log -Encoding utf8
-python -u scripts/build_authors.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
+$h1 = (Get-FileHash dataawuthors\oa_works.json -ErrorAction SilentlyContinue).Hash + (Get-FileHash dataawuthors\oa_authors.json -ErrorAction SilentlyContinue).Hash + (Get-FileHash dataawuthors\photos.json -ErrorAction SilentlyContinue).Hash
+if ($h0 -ne $h1 -or -not (Test-Path docs\datauthor-info.js)) { python -u scripts/build_authors.py 2>&1 | Out-String | Add-Content $log -Encoding utf8 } else { Log 'authors: nothing new' }
 Log 'authors done'
 python -u scripts/build_media.py 2>&1 | Out-String | Add-Content $log -Encoding utf8
 & 'C:\Program Files\Git\bin\sh.exe' scripts/stamp.sh 2>&1 | Out-String | Add-Content $log -Encoding utf8

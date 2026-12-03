@@ -21,7 +21,7 @@ D = 'data/raw/authors'
 WORKS, AUTH = f'{D}/oa_works.json', f'{D}/oa_authors.json'
 KEY = os.environ.get('OPENALEX_KEY', '')
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
-RESERVE = 0.25          # USD left untouched for the other jobs sharing the key
+RESERVE = 0.15          # USD (15% of the day's budget) left untouched for the other jobs sharing the key
 TODAY = datetime.date.today().isoformat()
 
 
