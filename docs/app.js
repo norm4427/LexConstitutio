@@ -348,7 +348,8 @@
       to: +params.get('to') || 0,
       sort: params.get('sort') || '',
       unread: params.get('unread') === '1' ? 1 : 0,
-      page: Math.max(1, +params.get('page') || 1)
+      page: Math.max(1, +params.get('page') || 1),
+      type: params.get('type') === 'articles' ? 'articles' : ''
     };
   }
   function viewSearch(params) {
@@ -4109,7 +4110,7 @@
     switch (seg[0]) {
       case '': case undefined: viewHome(); break;
       case 'topics': viewTopics(); break;
-      case 'search': viewSearch(params); break;
+      case 'search': if (window.LexSmart && LexSmart.wants(params)) LexSmart.view(params); else viewSearch(params); break;
       case 'article': viewArticle(decodeURIComponent(seg.slice(1).join('/'))); break;
       case 'author': viewAuthor(seg.slice(1).join('/'), params); break;
       case 'journals': viewJournals(); break;
@@ -4417,3 +4418,5 @@
   persistRead();
   route();
 })();
+  // helpers for the smart search (app-search.js)
+  window.LexCore = { app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, articles, topicById, runSearch, parseQuery, card, loadData };
