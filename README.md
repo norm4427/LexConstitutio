@@ -137,6 +137,7 @@ python scripts/osg_briefs_fetch.py & python scripts/osg_briefs_fetch.py --opinio
 python scripts/build_parties.py         # parties, counsel of record, who argued -> data/parties/<term>.js
 python scripts/build_ai_briefs.py --generate 50   # AI briefs for the next 50 cases without an Oyez summary (pip install anthropic; ANTHROPIC_API_KEY)
 python scripts/brief_disposition.py --apply   # holds AI briefs whose outcome (affirmed/reversed) contradicts the Supreme Court Database; then build_ai_briefs.py --publish (--import runs this check too)
+python scripts/brief_holding_check.py          # (not in use: local model too unreliable) compares local-model briefs with the official syllabus/headnotes
 python scripts/cap_headnotes.py 1 350 && python scripts/loc_syllabus.py && python scripts/build_headnotes.py   # headnotes / syllabi for cases without an Oyez summary
 python scripts/syllabi_both.py fetch && python scripts/syllabi_both.py build   # U.S. Reports syllabus beside the Oyez summary (docs/data/syllabi/, loaded by decade)
 python scripts/build_syllabi.py   # the course outlines (docs/data/syllabi.js) from scripts/syllabi.txt. P lines: P|ref|label|note|clause ids|basis; the clause ids (site clause ids) become the "Informs" links of the Philosophical Foundations course, each with a link to the clause's page in The Founders' Constitution (University of Chicago Press / Liberty Fund; all rights reserved, so linked out and never copied; the page map is FC_PAGE in the script) and the basis, taken from that listing or the Constitution Annotated
