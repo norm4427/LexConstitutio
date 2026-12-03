@@ -523,7 +523,8 @@
         <div class="tabs art-tabs" role="tablist"><button class="on" data-tab="sum" role="tab">Summary</button><button data-tab="cit" role="tab">Citations</button></div>
         <div class="tab-pane" data-pane="sum">
         <h2>${a.abx ? 'Summary' : 'Abstract'}</h2>
-        ${a.ab ? `<div class="abstract">${esc(a.ab)}</div>${a.abx ? `<p class="attrib" style="color:var(--ink-3);font-size:13px">From the piece's page on ${esc(j?.name || 'the journal')}'s website.</p>` : ''}` : '<p style="color:var(--ink-3)">No abstract is available for this article. Open the full text at the publisher.</p>'}
+        ${a.ab ? `<div class="abstract">${esc(a.ab)}</div>${a.abx ? `<p class="attrib" style="color:var(--ink-3);font-size:13px">From the piece's page on ${esc(j?.name || 'the journal')}'s website.</p>` : ''}` : '<p id="no-abs" style="color:var(--ink-3)">No abstract is available for this article. Open the full text at the publisher.</p>'}
+        <div id="ab-ai" hidden></div>
         ${a.tp.length ? `<h2>Topics</h2><div class="tags">${a.tp.map(t => `<a class="tag" href="${hashFor('search', { topic: t })}">${esc(topicById[t]?.parent ? topicById[topicById[t].parent].name + ' › ' : '')}${esc(topicById[t]?.name)}</a>`).join('')}</div>` : ''}
         ${a.kw.length ? `<h2>Keywords</h2><div class="tags">${a.kw.map(k => `<a class="tag" href="${hashFor('search', { q: '"' + k + '"' })}">${esc(k)}</a>`).join('')}</div>` : ''}
         <div id="art-ai" hidden></div>
@@ -574,6 +575,13 @@
       app.querySelectorAll('.art-tabs [data-tab]').forEach(x => x.classList.toggle('on', x === b));
       app.querySelectorAll('.article .tab-pane').forEach(x => { x.hidden = x.dataset.pane !== b.dataset.tab; });
     }));
+    // articles with no real abstract get a local-model summary (scripts/local_llm_abstracts.py), labelled as such
+    loadData('ab-ai', 'AB_AI').then(M => {
+      const t = M && M[a.id], el = document.getElementById('ab-ai');
+      if (!t || !el) return;
+      el.innerHTML = `<section class="ai-brief" aria-label="AI-generated summary"><div class="ai-warn" role="note"><b>AI-generated summary (local model), not the author's abstract</b><span>Written by a local AI model from the article's own text and checked against it; it may contain errors. Rely on the article itself.</span></div><p>${esc(t)}</p></section>`;
+      el.hidden = false; const n = document.getElementById('no-abs'); if (n) n.hidden = true;
+    }).catch(() => {});
     loadData('enrich', 'ENRICH').then(E => {
       const r = E && E[a.id], el = document.getElementById('art-ai');
       if (!r || !el) return;

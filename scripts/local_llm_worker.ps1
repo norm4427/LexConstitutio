@@ -65,3 +65,10 @@ Start-Job2 'books_verify\.py' 'scripts/books_verify.py' 'data/raw/books_cands/ve
 Start-Job2 'enrich_tags\.py' 'scripts/enrich_tags.py' 'data/raw/enrich/tags.log' 'finished \d+'
 # 16. CORE repository identity per hit, for free-copy landing URLs (phase 4); then build free-copy links from repo_urls.jsonl
 Start-Job2 'core_repo_urls\.py' 'scripts/core_repo_urls.py' 'data/raw/core/repo_urls.log' 'finished'
+# 17. Local-model abstracts for articles with no real abstract (review store data/raw/abstracts/local_abstracts.json, not live;
+# publish with local_llm_abstracts.py --publish). Starts only after the briefs job (1) is no longer running, so it queues behind the
+# AI briefs; data/raw/abstracts/PAUSED stops it at the next article and keeps it from starting.
+if (Test-Path "$repo\data\raw\abstracts\PAUSED") { 'paused by flag: local_llm_abstracts.py' }
+elseif ($running -match 'local_llm_briefs\.py') { 'waiting for the briefs job: local_llm_abstracts.py' }
+else { New-Item -ItemType Directory -Force "$repo\data\raw\abstracts" | Out-Null
+  Start-Job2 'local_llm_abstracts\.py' 'scripts/local_llm_abstracts.py --generate 100000' 'data/raw/abstracts/run.log' 'finished \d+ abstracts this run' }
