@@ -9,7 +9,7 @@ Plain script, no model calls. Steps:
      build_extras.pl); listed cases from those Terms get a missing decision date, opinion PDF, holding or transcript.
      Everything else in scotus.js is left exactly as it is.
   4. If docket.js or scotus.js changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
-     docs/index.html if it had no one else's edits), git pull --rebase, git push.
+     docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt feeds and downloads (build_feeds.py, build_downloads.py), git pull --rebase, git push.
 The case page reads opinions, dissents and opinion-announcement audio live from Oyez once a case is listed.
 Run from anywhere:  python scripts/scotus_daily.py   (--no-commit to build only)
 """
@@ -193,6 +193,12 @@ changed = [p for p in (DOCKET, SCOTUS) if digest(p) != before[p]]
 if not changed:
     say('RESULT: no changes; nothing committed')
     sys.exit(0)
+derived = []
+if digest(SCOTUS) != before[SCOTUS]:   # new decisions: refresh the Atom feeds and open-data downloads that list them (README: build_feeds.py, build_downloads.py)
+    for sc in ('build_feeds.py', 'build_downloads.py'):
+        r = run([sys.executable, 'scripts/' + sc], check=False)
+        say(f'  {sc}:', (r.stdout.strip().splitlines() or [''])[-1])
+    derived = ['docs/feeds', 'docs/downloads', 'docs/data/feeds.js', 'docs/data/downloads.js']
 run([SH, 'scripts/stamp.sh'])
 run([sys.executable, 'scripts/fix_text.py'])
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
@@ -202,7 +208,7 @@ if not changed:
 if '--no-commit' in sys.argv:
     say('RESULT: built (not committed):', ', '.join(changed))
     sys.exit(0)
-files = changed + ([] if index_dirty else [INDEX])
+files = changed + derived + ([] if index_dirty else [INDEX])
 parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
         ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else [])
 msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"

@@ -4,6 +4,8 @@
   decided-cases.xml     the 60 most recently decided Supreme Court cases
   overruled.xml         the 40 most recent overrulings
   topic-<id>.xml        the 30 newest articles for each topic (29 topics + parents; about 10 KB each)
+  author-<slug>.xml     the 30 newest articles by each author with at least 15 articles in the index (about 140 feeds; the other ~15,000
+                        authors would be ~15,000 files, so they are not built; the slug is the site's author-page key, see author_slug)
 
 Entries carry the article's or case's title, authors/citation and a link into the site (https://lexconstitutio.com/#/...).
 No abstracts are copied into feeds (they belong to the journals). Entry ids are stable, so readers show only new items.
@@ -21,6 +23,14 @@ OUT = os.path.join(ROOT, 'docs', 'feeds')
 def load_js(name):
     s = open(os.path.join(ROOT, 'docs', 'data', name), encoding='utf-8').read()
     return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
+
+
+def author_slug(name):
+    k = re.sub(r'\s+', ' ', re.sub(r'[.,]', '', name.lower())).strip()   # same key as normName() in app.js
+    return re.sub(r'[^a-z0-9]+', '-', k).strip('-')
+
+
+AUTHOR_MIN = 15
 
 
 def ts(d):
@@ -75,6 +85,14 @@ def main():
             xs = [a for a in arts if set(a.get('tp') or []) & (kids | {t['id']})]
         if xs:
             add('topic-' + t['id'], f"Lex Constitutio: {t['name']}", f"The newest articles on {t['name']}.", [aentry(a) for a in xs[:30]], gen)
+    bya, names = {}, {}
+    for a in arts:
+        for n in a.get('a') or []:
+            bya.setdefault(author_slug(n), []).append(a)
+            names.setdefault(author_slug(n), n)
+    for k, xs in sorted(bya.items()):
+        if k and len(xs) >= AUTHOR_MIN:
+            add('author-' + k, f'Lex Constitutio: articles by {names[k]}', f'The newest articles by {names[k]} in the index.', [aentry(a) for a in xs[:30]], gen)
     S = load_js('scotus.js')
     cases = sorted((c for c in S['cases'] if c.get('dec')), key=lambda c: c['dec'], reverse=True)[:60]
     add('decided-cases', 'Lex Constitutio: newly decided Supreme Court cases', 'The most recently decided Supreme Court cases.',

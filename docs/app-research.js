@@ -67,9 +67,40 @@
   const PIN_RX = /\b(\d{1,3})\s+U\.\s?S\.\s+at\s+(\d{1,4})\b/g;
   const OTHER_RX = /\b\d{1,3}\s+(?:L\.\s?Ed\.(?:\s?2d)?|F\.(?:\s?(?:2d|3d|4th|Supp\.(?:\s?[23]d)?))?|F\.\s?App'x|A\.(?:2d|3d)?|N\.E\.(?:2d|3d)?|N\.W\.(?:2d)?|P\.(?:2d|3d)?|S\.E\.(?:2d)?|S\.W\.(?:2d|3d)?|So\.\s?(?:2d|3d)?|Cal\.\s?(?:Rptr\.|App\.)?[^\s,]*|Wall\.|Cranch|How\.|Pet\.|Wheat\.|Dall\.)\s+\d{1,4}\b/g;
 
+  // Well-known short names, matched strictly: [short, full-name prefix, decision year, optional context the text must also contain]
+  const NICK = [['Roe', 'Roe v. Wade', 1973], ['Casey', 'Planned Parenthood of Southeastern', 1992, /abortion|Planned Parenthood|undue burden|\bRoe\b/], ['Lochner', 'Lochner v. New York', 1905],
+    ['Plessy', 'Plessy v. Ferguson', 1896], ['Marbury', 'Marbury v. Madison', 1803], ['McCulloch', 'McCulloch v. Maryland', 1819], ['Gibbons', 'Gibbons v. Ogden', 1824, /commerce|Ogden|steamboat/],
+    ['Miranda', 'Miranda v. Arizona', 1966], ['Gideon', 'Gideon v. Wainwright', 1963], ['Mapp', 'Mapp v. Ohio', 1961], ['Katz', 'Katz v. United States', 1967], ['Chevron', 'Chevron U', 1984, /deference|agenc|statut|Loper|\bv\./],
+    ['Loper Bright', 'Loper Bright', 2024], ['Dobbs', 'Dobbs v. Jackson', 2022], ['Lemon', 'Lemon v. Kurtzman', 1971, /Establishment|religio|Kurtzman|test/], ['Kelo', 'Kelo v. New London', 2005], ['Obergefell', 'Obergefell v. Hodges', 2015],
+    ['Griswold', 'Griswold v. Connecticut', 1965], ['Korematsu', 'Korematsu v. United States', 1944], ['Wickard', 'Wickard v. Filburn', 1942], ['Tinker', 'Tinker v. Des Moines', 1969], ['Brandenburg', 'Brandenburg v. Ohio', 1969],
+    ['Schenck', 'Schenck v. United States', 1919], ['Youngstown', 'Youngstown', 1952, /seiz|steel|Sawyer|executive|President/], ['Batson', 'Batson v. Kentucky', 1986], ['Bivens', 'Bivens v. Six Unknown', 1971], ['Furman', 'Furman v. Georgia', 1972],
+    ['Bruen', 'New York State Rifle', 2022], ['Heller', 'District of Columbia v. Heller', 2008, /Second Amendment|firearm|handgun|\bgun/], ['Citizens United', 'Citizens United v.', 2010], ['Grutter', 'Grutter v. Bollinger', 2003],
+    ['Bakke', 'Regents of the University of California v. Bakke', 1978], ['Windsor', 'United States v. Windsor', 2013, /marriage|DOMA|Defense of Marriage|Obergefell/], ['Loving', 'Loving v. Virginia', 1967, /marriage|interracial|racial|miscegenation/],
+    ['Glucksberg', 'Washington v. Glucksberg', 1997], ['Cruzan', 'Cruzan', 1990], ['Humphrey’s Executor', 'Humphrey’s Executor', 1935], ["Humphrey's Executor", "Humphrey's Executor", 1935], ['Mistretta', 'Mistretta v. United States', 1989],
+    ['Schechter', 'A.L.A. Schechter', 1935], ['Plyler', 'Plyler v. Doe', 1982], ['Lujan', 'Lujan v. Defenders', 1992], ['Boumediene', 'Boumediene v. Bush', 2008], ['Hamdi', 'Hamdi v. Rumsfeld', 2004], ['Hamdan', 'Hamdan v. Rumsfeld', 2006],
+    ['Quirin', 'Ex parte Quirin', 1942], ['Milligan', 'Ex parte Milligan', 1866], ['Palko', 'Palko v. Connecticut', 1937], ['Euclid', 'Village of Euclid', 1926, /zoning|land use|police power|Ambler/], ['Nollan', 'Nollan v. California', 1987],
+    ['Dred Scott', 'Dred Scott v. Sandford', 1857], ['Terry', 'Terry v. Ohio', 1968, /stop|frisk|suspicion|Fourth Amendment/], ['Gitlow', 'Gitlow v. New York', 1925], ['Hustler', 'Hustler Magazine', 1988, /Falwell|parody|speech|First Amendment/],
+    ['Zelman', 'Zelman v. Simmons-Harris', 2002], ['Engel', 'Engel v. Vitale', 1962, /prayer|school|Establishment/], ['Schempp', 'School District of Abington', 1963], ['Everson', 'Everson v. Board', 1947], ['Chadha', 'Immigration and Naturalization Service v. Chadha', 1983],
+    ['Bowsher', 'Bowsher v. Synar', 1986], ['Wong Kim Ark', 'United States v. Wong Kim Ark', 1898], ['Yick Wo', 'Yick Wo v. Hopkins', 1886], ['Seminole Tribe', 'Seminole Tribe of Florida v. Florida', 1996], ['Pennhurst', 'Pennhurst State School', 1984],
+    ['Ex parte Young', 'Ex parte Young', 1908], ['Curtiss-Wright', 'United States v. Curtiss-Wright', 1936], ['Yoder', 'Wisconsin v. Yoder', 1972], ['Bostock', 'Bostock v. Clayton', 2020], ['Rucho', 'Rucho v. Common Cause', 2019],
+    ['Carolene Products', 'United States v. Carolene Products', 1938], ['Sullivan', 'New York Times Co. v. Sullivan', 1964, /actual malice|libel|defamation|New York Times/], ['Chaplinsky', 'Chaplinsky v. New Hampshire', 1942],
+    ['Hans', 'Hans v. Louisiana', 1890, /sovereign immunity|Eleventh Amendment/], ['Darby', 'United States v. Darby', 1941, /commerce|Fair Labor|Tenth/], ['Munn', 'Munn v. Illinois', 1877], ['Shelby County', 'Shelby County v. Holder', 2013]];
+  let NICK_RES = null;
+  function nickIndex(I) {   // resolve each short name to an exact case in the index; the ones the index lacks are dropped
+    if (NICK_RES) return NICK_RES;
+    const pool = [...I.byId.values()], m = new Map(), keep = [];
+    for (const [short, prefix, year, ctx] of NICK) {
+      const e = pool.find(x => x[3] === year && x[1].replace(/’/g, "'").startsWith(prefix.replace(/’/g, "'")));
+      if (e) { m.set(short, { e, ctx }); keep.push(short.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); }
+    }
+    return NICK_RES = { m, rx: keep.length ? new RegExp(String.raw`(?<![A-Za-z0-9'’.\-])(?:${keep.sort((a, b) => b.length - a.length).join('|')})(?![A-Za-z0-9\-])(?!\s+(?!Court|Era|Test|Doctrine|Framework|Standard|Decision|Opinion|Warnings?|Rights?|Rule|Line|Deference|Majority|Dissent|Holding|Analysis|Approach|Factors?|Balancing)[A-Z][a-z]+\b)`, 'g') : null };
+  }
+  const LOWER_RX = /\b\d{1,3}\s+(?:F\.\s?Supp\.(?:\s?[23]d)?|F\.\s?App['’]x|F\.\s?(?:2d|3d|4th)|F\.)\s+\d{1,4}\b(?:\s*,\s*\d{1,4}(?:[–-]\d{1,4})?)?(?:\s*\((?:[^)]{0,40}?(?:Cir\.|D\.|Dist\.|Ct\.|Cl\.)[^)]{0,30}?)\))?/g;
+  const LOWER_TAIL = new RegExp('^[\\s,]*' + LOWER_RX.source);
+
   function extract(text, I) {
     const found = new Map();   // case id -> {e, n, how, warn, snippet}
-    const unmatched = [], pins = [];
+    const unmatched = [], pins = [], nameRanges = [], lower = [], lowerSeen = new Set();
     const put = (e, how, warn, snip) => {
       const f = found.get(e[0]) || { e, n: 0, how: new Set(), warn: null, snip };
       f.n++; f.how.add(how); if (warn && !f.warn) f.warn = warn; found.set(e[0], f);
@@ -88,6 +119,9 @@
       if (!p1 || p1.split(/\s+/).length > 9) continue;
       const k = I.first(p1) + '|' + I.first(p2);
       const end = m.index + m[0].length, cite = citeAt(text, end);
+      { const sb = [...m[1].matchAll(/[.!?]\s+(?=[A-Z])/g)].pop(); nameRanges.push([m.index + (sb ? sb.index + sb[0].length : 0), end]); }   // a name run can swallow the end of the previous sentence
+      const lc = !cite && LOWER_TAIL.exec(text.slice(end, end + 120));
+      if (lc) { lower.push({ shown: norm(p1 + ' v. ' + p2), cite: norm(lc[0].replace(/^[\s,]+/, '')) }); lowerSeen.add(norm(lc[0].replace(/^[\s,]+/, '')).split(/\s*,/)[0]); continue; }
       const year = (/^\s*(?:,\s*[\d, a-z.]+)?\s*\((?:[^)]{0,30}?)(\d{4})\)/.exec(text.slice(cite ? cite.end : end, (cite ? cite.end : end) + 60)) || [])[1];
       let cands = I.key.get(k) || [];
       const shown = norm(p1 + ' v. ' + p2);
@@ -119,11 +153,24 @@
       let best = null; for (const [pg, e] of l) { if (pg <= +m[2]) best = [pg, e]; else break; }
       if (best && +m[2] - best[0] < 300) { put(best[1], 'short'); pins.push(m[0]); }
     }
-    const other = [...new Set([...text.matchAll(OTHER_RX)].map(m => norm(m[0])))];
+    // 4) well-known short names ("Roe", "Lochner"), only when not already part of a full name above
+    const NK = nickIndex(I);
+    if (NK.rx) for (const m of text.matchAll(NK.rx)) {
+      if (nameRanges.some(([a, b]) => m.index >= a && m.index < b)) continue;
+      if (/^\s+v\./.test(text.slice(m.index + m[0].length, m.index + m[0].length + 6))) continue;
+      const nk = NK.m.get(m[0]); if (nk.ctx && !nk.ctx.test(text)) continue;
+      put(nk.e, 'nick');
+    }
+    for (const m of text.matchAll(LOWER_RX)) {   // lower-court cites not tied to a name above
+      const c = norm(m[0]), key = c.split(/\s*,/)[0]; if (lowerSeen.has(key)) continue;
+      lowerSeen.add(key); lower.push({ shown: '', cite: c });
+    }
+    const lowerKeys = new Set(lower.map(l => l.cite.split(/\s*,/)[0].replace(/\s*\(.*$/, '')));
+    const other = [...new Set([...text.matchAll(OTHER_RX)].map(m => norm(m[0])))].filter(c => !lowerKeys.has(c));
     // unmatched: merge duplicates
     const um = new Map(); for (const u of unmatched) { const e = um.get(u.shown) || Object.assign({ n: 0 }, u); e.n++; um.set(u.shown, e); }
     const unm = [...um.values()].filter(u => ![...found.values()].some(f => u.shown.startsWith(f.e[1])));
-    return { found: [...found.values()], unmatched: unm, other, pins: pins.length };
+    return { found: [...found.values()], unmatched: unm, other, lower, pins: pins.length };
   }
 
   function statusOf(id, cite, OV, ctr) {
@@ -184,7 +231,7 @@
     function render(R, I, OV, ctr, PI) {
       const rows = R.found.map(f => ({ f, st: statusOf(f.e[0], f.e[2], OV, ctr) })).sort((a, b) => (b.st.over.length > 0) - (a.st.over.length > 0) || b.f.n - a.f.n || (b.f.e[3] - a.f.e[3]));
       const bad = rows.filter(r => r.st.over.length).length, warns = rows.filter(r => r.f.warn).length;
-      const how = f => [...f.how].map(h => h === 'cite' ? 'citation' : h === 'name' ? 'case name' : 'short cite').join(', ');
+      const how = f => [...f.how].map(h => h === 'cite' ? 'citation' : h === 'name' ? 'case name' : h === 'nick' ? 'short name' : 'short cite').join(', ');
       $('rc-note').textContent = `${fmt(text_len())} characters checked in this browser.`;
       function text_len() { return ta.value.length; }
       out.innerHTML = `
@@ -196,6 +243,8 @@
         </tbody></table></div>` : '<p class="muted-line">No Supreme Court cases were recognised. Check that citations include the reporter (for example “410 U.S. 113”) or a full case name with “v.”.</p>'}
         ${R.unmatched.length ? `<h2 class="rc-h">Not matched</h2><p class="muted-line">These look like citations but are not among the ${fmt(I.byId.size)} Supreme Court cases here, or are ambiguous. Lower-court, state and statutory authorities are not checked.</p>
           <ul class="mini-list rc-un">${R.unmatched.map(u => `<li><span class="t">${esc(u.shown)}${u.n > 1 ? ` ×${u.n}` : ''}</span><div class="m">${esc(u.why)}${u.cands.length ? ' Possible: ' + u.cands.map(e => `<a href="${caseHref(e[0])}">${esc(e[1])}${e[2] ? ', ' + esc(e[2]) : ''}</a>`).join('; ') : ''}</div></li>`).join('')}</ul>` : ''}
+        ${R.lower.length ? `<h2 class="rc-h">Lower-court cases (not in our database)</h2><p class="muted-line">Federal court of appeals and district court citations. This site covers Supreme Court cases only, so these are listed for your own cite-check, not verified.</p>
+          <ul class="mini-list rc-un">${R.lower.map(l => `<li><span class="t">${l.shown ? esc(l.shown) + ', ' : ''}${esc(l.cite)}</span></li>`).join('')}</ul>` : ''}
         ${R.other.length ? `<p class="muted-line">Other reporters found, not checked: ${R.other.slice(0, 20).map(esc).join('; ')}${R.other.length > 20 ? '…' : ''}.</p>` : ''}
         <div id="rc-also"></div>
         <p class="ov-legend">Status uses this site’s overruled-precedents data (Constitution Annotated table, checked against opinion text where marked). A case shown as “No overruling on record” may still have been limited, distinguished or abrogated by statute: confirm every authority in a citator before relying on it.${ctr ? ' “Citator” flags are read from the sentences of later majority opinions (1893–2020) and are a lead to check, not a verdict.' : ''}</p>`;
@@ -251,7 +300,7 @@
       if (!/^#\/data/.test(location.hash)) return;
       const abs = p => 'https://lexconstitutio.com/' + p;
       const feeds = (F && F.feeds) || [];
-      const main = feeds.filter(f => !/^topic-/.test(f.id)), topics = feeds.filter(f => /^topic-/.test(f.id));
+      const main = feeds.filter(f => !/^(topic|author)-/.test(f.id)), topics = feeds.filter(f => /^topic-/.test(f.id)), authors = feeds.filter(f => /^author-/.test(f.id));
       const frow = f => `<li><a href="feeds/${esc(f.id)}.xml" target="_blank" rel="noopener">${esc(f.title.replace(/^Lex Constitutio: /, ''))}</a> <span class="muted-line">${f.n} items</span> <button class="btn btn-ghost btn-sm" data-copy="${esc(abs('feeds/' + f.id + '.xml'))}">Copy feed address</button></li>`;
       app().innerHTML = `<div class="fade-in"><div class="prose">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><span>Data &amp; feeds</span></div>
@@ -274,6 +323,7 @@
         <p>Atom feeds, rebuilt whenever the site’s data is refreshed (<code>python scripts/build_feeds.py</code>). Paste an address into any feed reader.</p>
         ${main.length ? `<ul class="rc-feeds">${main.map(frow).join('')}</ul>` : '<p class="muted-line">Feeds are not built yet.</p>'}
         ${topics.length ? `<details><summary>One feed per topic (${topics.length})</summary><ul class="rc-feeds">${topics.map(frow).join('')}</ul></details>` : ''}
+        ${authors.length ? `<details><summary>One feed per frequent author (${authors.length})</summary><p class="muted-line">Authors with 15 or more articles in the index. Other authors’ pages have no feed.</p><ul class="rc-feeds">${authors.map(frow).join('')}</ul></details>` : ''}
       </div></div>`;
       app().querySelectorAll('[data-copy]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copy).then(() => toast('Feed address copied')));
     });
@@ -350,7 +400,7 @@
     if (btns && !$('rc-csv-all')) {
       const mk = (id, label) => { const b = document.createElement('button'); b.className = 'btn btn-ghost btn-sm'; b.id = id; b.textContent = label; btns.insertBefore(b, btns.firstChild); return b; };
       const pick = () => items.filter(a => curFolder === '*' || (F.of[a.id] || '') === curFolder);
-      mk('rc-ris', 'Download RIS').onclick = () => download('conlaw-saved.ris', toRIS(pick()), 'application/x-research-info-systems');
+      mk('rc-ris', 'RIS (Zotero, EndNote)').onclick = () => download('conlaw-saved.ris', toRIS(pick()), 'application/x-research-info-systems');
       mk('rc-csv-all', 'Download CSV').onclick = () => download('conlaw-saved.csv', toCSV(pick()), 'text/csv');
     }
   }
@@ -376,6 +426,46 @@
     };
     trailTimer = setTimeout(attempt, 500);
   }
+  /* Zotero and other reference managers: Highwire `citation_*` meta tags plus a COinS span, set for article, case and book pages and removed on other routes */
+  const BASE_TITLE = document.title;
+  function zoteroMeta() {
+    document.querySelectorAll('[data-zt]').forEach(n => n.remove());
+    const h = location.hash, m = /^#\/(article|case|book)\/([^?]+)/.exec(h);
+    if (!m) { document.title = BASE_TITLE; return; }
+    let tries = 0;
+    const attempt = () => {
+      if (location.hash !== h) return;
+      const id = decodeURIComponent(m[2]), D = window.CL_DATA;
+      const rec = m[1] === 'article' ? D && D.articles.find(x => x.id === id) : m[1] === 'book' ? window.BOOKS && window.BOOKS.books.find(x => x.id === id) : window.SCOTUS && window.SCOTUS.cases.find(x => x.id === id);
+      if (!rec) { if (++tries < 12) setTimeout(attempt, 400); return; }
+      document.querySelectorAll('[data-zt]').forEach(n => n.remove());
+      const meta = [], ctx = ['ctx_ver=Z39.88-2004'];
+      const add = (n, v) => { if (v !== undefined && v !== null && v !== '') meta.push([n, String(v)]); };
+      const kev = (k, v) => { if (v !== undefined && v !== null && v !== '') ctx.push('rft.' + k + '=' + encodeURIComponent(v)); };
+      const url = location.href;
+      if (m[1] === 'article') {
+        const j = D.journals.find(x => x.id === rec.j), doi = ((rec.u || '').match(/doi\.org\/(10\.[^\s?#]+)/) || [])[1];
+        add('citation_title', rec.t); (rec.a || []).forEach(n => add('citation_author', n)); add('citation_journal_title', j && j.name); add('citation_publication_date', rec.y);
+        add('citation_volume', rec.v); add('citation_issue', rec.i); add('citation_firstpage', rec.fp); add('citation_doi', doi ? decodeURIComponent(doi) : ''); add('citation_pdf_url', rec.pdf || rec.oa); add('citation_language', 'en');
+        ctx.push('rft_val_fmt=info:ofi/fmt:kev:mtx:journal', 'rft.genre=article'); kev('atitle', rec.t); kev('jtitle', j && j.name); kev('date', rec.y); kev('volume', rec.v); kev('issue', rec.i); kev('spage', rec.fp); (rec.a || []).forEach(n => kev('au', n)); if (doi) ctx.push('rft_id=' + encodeURIComponent('info:doi/' + decodeURIComponent(doi)));
+        document.title = rec.t + ' · Lex Constitutio';
+      } else if (m[1] === 'book') {
+        add('citation_title', rec.title); (rec.authors || []).forEach(n => add('citation_author', n)); add('citation_publication_date', rec.year); add('citation_publisher', rec.publisher); add('citation_isbn', rec.isbn); add('citation_language', 'en');
+        ctx.push('rft_val_fmt=info:ofi/fmt:kev:mtx:book', 'rft.genre=book'); kev('btitle', rec.title); kev('date', rec.year); kev('pub', rec.publisher); kev('isbn', rec.isbn); (rec.authors || []).forEach(n => kev('au', n));
+        document.title = rec.title + ' · Lex Constitutio';
+      } else {
+        const c = /^(\d+) U\.S\. (\d+)$/.exec(rec.cit || '');   // Zotero has no case type in embedded metadata: a United States Reports citation imports as a reporter article
+        add('citation_title', rec.n); add('citation_journal_title', c ? 'United States Reports' : ''); add('citation_volume', c && c[1]); add('citation_firstpage', c && c[2]); add('citation_publication_date', rec.dec || rec.y);
+        add('citation_publisher', 'Supreme Court of the United States'); add('DC.type', 'Legal Case'); add('DC.identifier', rec.d ? 'No. ' + rec.d : ''); add('citation_pdf_url', rec.pdf); add('citation_language', 'en');
+        ctx.push('rft_val_fmt=info:ofi/fmt:kev:mtx:journal', 'rft.genre=article'); kev('atitle', rec.n); kev('jtitle', c ? 'United States Reports' : ''); kev('date', rec.dec || rec.y); kev('volume', c && c[1]); kev('spage', c && c[2]);
+        document.title = rec.n + ' · Lex Constitutio';
+      }
+      add('citation_abstract_html_url', url);
+      for (const [n, v] of meta) { const el = document.createElement('meta'); el.setAttribute(n.startsWith('DC.') ? 'name' : 'name', n); el.content = v; el.setAttribute('data-zt', ''); document.head.appendChild(el); }
+      const sp = document.createElement('span'); sp.className = 'Z3988'; sp.setAttribute('data-zt', ''); sp.title = ctx.join('&'); sp.hidden = true; document.body.appendChild(sp);
+    };
+    setTimeout(attempt, 150);
+  }
   function viewTrail() {
     const list = store.get(TK, []), off = store.get(TOFF, false);
     const day = ts => { const d = new Date(ts), t = new Date(); const s = x => x.toDateString(); return s(d) === s(t) ? 'Today' : s(d) === s(new Date(t - 864e5)) ? 'Yesterday' : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); };
@@ -396,24 +486,25 @@
   /* ---------------------------------------------------------------- feed links on list pages */
   function decorateFeeds() {
     const h = location.hash.replace(/^#\/?/, ''), seg = h.split('?')[0].split('/')[0];
-    const head = document.querySelector('#app .page-head');
-    if (!head || head.querySelector('.rc-feedlink')) return;
+    const head = document.querySelector('#app .page-head') || (seg === 'author' ? document.querySelector('#app .article h1') : null);   // author pages have no page-head
+    if (!head || document.querySelector('#app .rc-feedlink')) return;
     let f = null, label = '';
     const q = new URLSearchParams(h.split('?')[1] || '');
     if (seg === 'topics') { f = 'new-articles'; label = 'new articles'; }
     else if (seg === 'search') { const t = q.get('topic'); f = t ? 'topic-' + t : 'new-articles'; label = t ? 'this topic' : 'new articles'; }
     else if (seg === 'scotus' && !q.get('q')) { f = 'decided-cases'; label = 'newly decided cases'; }
     else if (seg === 'overruled') { f = 'overruled'; label = 'new overrulings'; }
+    else if (seg === 'author' && h.split('?')[0].split('/')[1]) { f = 'author-' + decodeURIComponent(h.split('?')[0].split('/')[1]).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); label = 'new articles by this author'; }
     if (!f) return;
     loadGlobal('feeds', 'FEEDS').then(F => {
-      if (!F || !F.feeds.some(x => x.id === f) || head.querySelector('.rc-feedlink')) return;
+      if (!F || !F.feeds.some(x => x.id === f) || document.querySelector('#app .rc-feedlink')) return;
       const p = document.createElement('p'); p.className = 'rc-feedlink';
       p.innerHTML = `<a href="feeds/${esc(f)}.xml" target="_blank" rel="noopener" title="Atom feed: add this address to a feed reader">Follow ${esc(label)} by feed</a> · <a href="#/data">Data &amp; feeds</a>`;
-      head.appendChild(p);
+      if (head.tagName === 'H1') head.insertAdjacentElement('afterend', p); else head.appendChild(p);
     }).catch(() => {});
   }
-  window.addEventListener('hashchange', () => { recordTrail(); setTimeout(decorateFeeds, 700); });
-  window.addEventListener('load', () => { recordTrail(); setTimeout(decorateFeeds, 900); const el = $('trail-count'); if (el) el.textContent = store.get(TK, []).length; });
+  window.addEventListener('hashchange', () => { recordTrail(); zoteroMeta(); setTimeout(decorateFeeds, 700); });
+  window.addEventListener('load', () => { recordTrail(); zoteroMeta(); setTimeout(decorateFeeds, 900); const el = $('trail-count'); if (el) el.textContent = store.get(TK, []).length; });
 
   /* ---------------------------------------------------------------- related articles */
   // Scores every other article by: Supreme Court cases both cite (rarer cases count more), shared topics, shared keywords,
