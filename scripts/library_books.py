@@ -212,6 +212,9 @@ COLLECTIONS = [
         ('Tench Coxe, An Examination of the Constitution, No. {num}', 'tcp', 'N16378', {'type': 'part'}),
         ('Alexander Contee Hanson ("Aristides"), Remarks on the Proposed Plan of a Federal Government', 'tcp', 'N16445', {'type': 'text'}),
     ]),
+    ('wilson-considerations', 'Considerations on the Nature and Extent of the Legislative Authority of the British Parliament', 'James Wilson', '1774', '', [
+        ('James Wilson, Considerations on the Nature and Extent of the Legislative Authority of the British Parliament (1774)', 'tcp', 'N10883', {}),
+    ]),
     # later periods (the library lists these apart from the founding era: era 'later')
     ('union-slavery-war', 'Union, Slavery and Civil War: Documents, 1830–1865', 'Webster, Jackson, the Seneca Falls Convention, Douglass, Lincoln and others', '1830–1865', '', [
         ("Daniel Webster, Second Reply to Hayne (1830)", 'ws', 'The Great Speeches and Orations of Daniel Webster/The Reply to Hayne', None),
