@@ -2608,6 +2608,7 @@
         ${cs.length ? `<p class="muted-line" style="margin-top:-6px">Ranked by later citations. ${s.coded ? `${fmt(s.coded)} turned on this statute according to the Supreme Court Database; the rest name it in their summaries.` : 'Cases whose summaries name this statute.'}</p>
           <ul class="stat-cases">${shown.map(c => { const m = I.c[c.id]; return `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a>${c.ds ? `<p>${esc(c.ds.length > 220 ? c.ds.slice(0, 220).replace(/\s+\S*$/, '') + '…' : c.ds)}</p>` : ''}${m ? `<em>${fmt(m[2])} later citations</em>` : ''}</li>`; }).join('')}</ul>
           ${!all && cs.length > 25 ? `<a class="btn btn-ghost" href="${hashFor('statutes/' + s.id, { all: 1 })}">Show all ${fmt(cs.length)} cases</a>` : ''}` : '<p class="muted-line">No cases on the site name this statute yet.</p>'}
+        <div id="stat-opn"></div>
       </div>
       <aside>
         <div class="panel"><h4>Details</h4><dl class="kv">
@@ -2621,6 +2622,15 @@
         </dl></div>
         ${related.length ? `<div class="panel"><h4>Related statutes</h4><ul class="mini-list">${related.map(x => `<li><a class="t" href="#/statutes/${esc(x.id)}">${esc(x.n)}</a><div class="m">${fmt(x.cases.length)} cases</div></li>`).join('')}</ul></div>` : ''}
       </aside></div></div>`;
+    // more notes of decisions: opinions whose text names the statute (statute-notes.js, found by string matching)
+    loadData('statute-notes', 'STATUTE_NOTES').then(N => {
+      const rows = (N.s[s.id] || []).map(([cid, k]) => [caseById.get(cid), k]).filter(r => r[0]);
+      const host = document.getElementById('stat-opn');
+      if (!host || !rows.length) return;
+      host.innerHTML = `<h3>Also naming this statute in the opinion <small>(${fmt(rows.length)} more Supreme Court cases)</small></h3>
+        <p class="muted-line">Found by reading the opinion text: the majority opinion names the statute at least twice. Ranked by how often it does.</p>
+        <ul class="stat-cases">${rows.slice(0, 15).map(([c, k]) => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a><em>names it ${k} times</em></li>`).join('')}</ul>`;
+    }).catch(() => {});
   }
   // hover blurbs: wrap the first mention of each statute in a link to its page with a two-sentence tooltip
   let statRx = null;

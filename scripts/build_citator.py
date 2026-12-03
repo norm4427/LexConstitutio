@@ -7,9 +7,9 @@ What it computes (nothing is editorial; every flag shows the citing sentence, co
 
 Sources
   Opinion text: Caselaw Access Project (Harvard Law School Library; public domain), data/raw/cap/text/*.json.gz, written by
-  cap_text_fetch.py: U.S. Reports volumes 150-572 (1893-2014) and S. Ct. 134-140 (to 2020), each opinion typed majority,
-  concurrence or dissent. Citing opinions before 1893 and after 2020 are not in the text cache, so depth and treatment cover
-  1893-2020 (the page says so). Case matching: build_case_impact.match (same as the Precedents panel).
+  cap_text_fetch.py: U.S. Reports volumes 1-572 (1791-2014; early volumes also matched by their Dallas/Cranch/Wheaton/Peters/Howard/Black/Wallace cites) and S. Ct. 134-140 (to 2020), each opinion typed majority,
+  concurrence or dissent. Citing opinions after 2020 are not in the text cache, so depth and treatment cover
+  1791-2020 (the page says so). Case matching: build_case_impact.match (same as the Precedents panel).
   Overruled precedents: docs/data/overruled.js (build_overruled.py); only that verified list produces a red flag.
 
 Treatment labels (per mention sentence of a MAJORITY opinion; concurrences and dissents count toward depth only):
@@ -110,6 +110,18 @@ def party_key(name):
     return None
 
 
+# Nominative reporters (before 1875 the Court cited itself as "1 Cranch 137"): U.S. volume = reporter volume + offset
+NOM = re.compile(r'\b(\d{1,2}) (Dall\.|Cranch|Wheat\.|Pet\.|How\.|Black|Wall\.) (\d{1,4})\b')
+NOM_OFF = {'Dall.': 0, 'Cranch': 4, 'Wheat.': 13, 'Pet.': 25, 'How.': 41, 'Black': 65, 'Wall.': 67}
+
+
+def cite_hits(full):
+    for mm in CITE.finditer(full):
+        yield mm.start(), mm.end(), norm_cite(mm.group(1), mm.group(2))
+    for mm in NOM.finditer(full):
+        yield mm.start(), mm.end(), norm_cite(int(mm.group(1)) + NOM_OFF[mm.group(2)], mm.group(3))
+
+
 def norm_cite(v, p):
     return f'{int(v)} U.S. {int(p)}'
 
@@ -138,7 +150,7 @@ def classify(sent, pos, n_targets, force=False):
                     continue
                 if kind == 'o' and PROCEDURAL.search(sent[max(0, a - 90):b + 90]):
                     continue
-                if re.search(r"(?:by|in|under|from)\s+[\"“]?$", sent[max(0, pos - 8):pos]) and kind in 'oq' and direction != 'before':
+                if re.search(r"\b(?:by|in|under|from)\s+[\"“]?$", sent[max(0, pos - 8):pos]) and kind in 'oq' and direction != 'before':
                     continue   # the case is the agent ("overruled by X") or the setting ("in X, we overruled Y"), not the object
                 if direction == 'passive':
                     if PASSIVE.search(sent[max(0, a - 30):a]):
@@ -223,19 +235,19 @@ def extract(cases, cap):
                 pos = end + 2
             # 1. full citations to site cases
             hits = collections.defaultdict(list)   # target -> [(start, end)]
-            for mm in CITE.finditer(full):
-                ts = by_cite.get(norm_cite(mm.group(1), mm.group(2)))
+            for ms_, me_, ck in cite_hits(full):
+                ts = by_cite.get(ck)
                 if not ts:
                     continue
                 if len(ts) > 1:
-                    near = full[max(0, mm.start() - 120):mm.start()]
+                    near = full[max(0, ms_ - 120):ms_]
                     ts = {x for x in ts if keyof.get(x) and keyof[x] in near}
                     if len(ts) != 1:
                         continue
                 tid = next(iter(ts))
                 if tid == cid or (byid[tid].get('dec') or '') >= cdate:
                     continue
-                hits[tid].append((mm.start(), mm.end()))
+                hits[tid].append((ms_, me_))
             if not hits:
                 continue
             # 2. short-form name mentions, for keys that name exactly one cited case in this opinion
@@ -297,6 +309,9 @@ def export(cases, res):
     llm = {}
     if os.path.exists('data/raw/citator/llm_verdicts.json'):
         llm = json.load(open('data/raw/citator/llm_verdicts.json', encoding='utf-8'))
+    strict = {}   # second, stricter local-model pass (local_llm_citator.py --strict): a flag needs both
+    if os.path.exists('data/raw/citator/llm_strict.json'):
+        strict = json.load(open('data/raw/citator/llm_strict.json', encoding='utf-8'))
     out = collections.defaultdict(dict)
     stat = collections.Counter()
     for tid, cites in res.items():
@@ -309,7 +324,7 @@ def export(cases, res):
                 lab = 'c'
             key = f'{tid}|{cid}'
             if lab in ('o', 'l', 'q'):   # a negative flag needs the local model's confirmation (unchecked ones stay plain citations)
-                lab = llm[key]['label'] if key in llm and llm[key]['label'] in ('o', 'l', 'q') else 'c'
+                lab = llm[key]['label'] if key in llm and llm[key]['label'] in ('o', 'l', 'q') and strict.get(key, {}).get('ok') else 'c'
             rows.append([cid, int((byid[cid].get('dec') or '0000')[:4]), depth, lab, snip])
         flags = sorted((r for r in rows if r[3] in 'olq'), key=lambda r: ('olq'.index(r[3]), -r[1]))
         pos = [r for r in rows if r[3] == 'f']
