@@ -371,3 +371,8 @@ later phases proceed.
 - **Waiting on output that does not exist yet:** core_cites output and local briefs (review store; export/import via build_ai_briefs.py later). Phase 8 final catch-up pending those. Usage 44% weekly. No questions for the owner.
 
 - Book citations (Dec 2 2026): `scripts/books_cites.py` then `scripts/books_citers.py` are resumable; 408 of 5208 books queried. OpenAlex free budget is $1/day (~1000 calls, shared). Re-run each day until all books are cached (about 5 days), then run books_citers.py again.
+
+### 2026-12-02 (runner 47, Sonnet) - books citations, status check
+- **Shipped:** no site changes this run. Ran `books_cites.py` (resumable, uses today's OpenAlex budget). Another session has uncommitted citator work (build_citator.py, app-citator.js, issues data): left untouched.
+- **Found:** `data/raw/aibriefs/PAUSED` exists again (created 19:37 tonight, not by a runner), so briefs were not restarted and the GPU is idle; core_cites running. Delete PAUSED to resume briefs once the citator session no longer needs the GPU.
+- **Waiting on output that does not exist yet:** core_cites output, daily OpenAlex budget for books_cites, local briefs. Usage 57% weekly. Question for the owner: should briefs resume now (delete PAUSED), or is the citator job about to use the GPU?
