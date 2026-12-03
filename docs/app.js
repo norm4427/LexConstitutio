@@ -1630,7 +1630,7 @@
     const adk = (AI && (AI[c.id] || (pend && AI[pend.id]))) || null;
     const hasParties = c.s !== 1 || ((window.PARTIES_INDEX || []).includes(String(c.t)));
     const hasMedia = true;   // the case pages row is always there; podcasts, coverage and newspapers when found
-    const hasOp = !!(window.OPINION_INDEX && (window.OPINION_INDEX.ids || []).includes(c.id));   // integrated opinion text (app-opinion.js)
+    const hasOp = !!(window.LC_OPINION && window.LC_OPINION.has(c.id));   // integrated opinion text (app-opinion.js)
     const TABS = [['', 'Overview'], hasOp ? ['opinion', 'Opinion'] : null, ['citations', 'Citations'], window.LexNetwork ? ['network', 'Network'] : null, adk ? ['authorities', 'Authorities'] : null, hasParties ? ['parties', 'Parties & advocates'] : null, hasMedia ? ['media', 'In the media'] : null, pend ? ['prediction', 'Predicted outcome'] : null].filter(Boolean);
     let tab = (params && params.get('tab')) || '';
     if (!TABS.some(t => t[0] === tab)) tab = '';

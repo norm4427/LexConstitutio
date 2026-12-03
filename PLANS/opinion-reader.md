@@ -91,3 +91,11 @@ not shown in this reader in batch 1. Next steps: briefs are copyrighted; the Cou
   Brown I's companion cases and cases that share one cite are skipped when the names do not match.
 - Next: remaining ~16,000 CAP cases and vols 1-149 to R2 (check CORS first), slip-opinion text for 2020-2025 from `aibriefs/op`,
   citator reuse of the shards (the `c`/`x` cites with `sentStart`), oral-argument transcripts.
+
+- Dec 3, 2026, batch 2 (`scripts/build_opinions_r2.py`): **12,825 more opinions** on R2 (`r2:lex-audio/scotus/op/`, 262 MB, public base in
+  `op-index.js`), covering U.S. Reports vols 1-572 (1790-2014) and 392 cases from 2013-2020 from S. Ct. vols 134-140 (pin cites there are S. Ct. pages).
+  Total with batch 1: 13,588 opinions. The loader uses `<script>` tags, so CORS is not needed (the bucket already allows
+  https://lexconstitutio.com for fetches). 237 cases had no usable text. Links: 87,287 cases, 13,480 Constitution, 5,619 statutes, 262 articles.
+- Missing: cases CAP lacks or has only as orders (about 14,000 of the 27,700 site cases: memorandum orders and cert denials mostly);
+  2020-2025 slip opinions (text exists only as PDF extractions in `aibriefs/op`, no pages or footnotes: needs its own parser);
+  S. Ct. cases after vol 140; vols 1-149 have page labels but fewer footnotes and older citation forms (nominative reporters are mapped to U.S. cites).

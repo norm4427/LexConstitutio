@@ -216,8 +216,11 @@
   }
 
   window.LC_OPINION = {
+    has(id) { const ix = window.OPINION_INDEX || {}; return (ix.ids || []).includes(id) || (ix.r2 || []).includes(id); },
     show(panel, c, ctx) {
-      const file = `data/op/${c.id.replace('/', '_')}`;
+      const ix = window.OPINION_INDEX || {};
+      // opinions in the repo load from data/op/; the rest from the R2 mirror (a <script> tag, so no CORS involved)
+      const file = ((ix.ids || []).includes(c.id) || !ix.base ? 'data/op/' : ix.base) + c.id.replace('/', '_');
       panel.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
       const need = [ctx.loadScriptOnce(file + '.js')];
       need.push(ctx.loadData('statutes', 'STATUTES').catch(() => null));
