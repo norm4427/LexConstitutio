@@ -8,10 +8,10 @@ context and answer questions.
 
 ## Usage stewardship (owner's instruction, Nov 29: this batch must not use up the week)
 
-- **Budget.** This whole batch may use at most **70% of the weekly limit**, leaving the rest for the owner. Stop new
-  Claude work when the weekly limit passes 70%; background jobs and the local model keep going. The 5-hour limit has no
+- **Budget.** This whole batch may use at most **80% of the weekly limit**, leaving the rest for the owner. Stop new
+  Claude work when the weekly limit passes 80%; background jobs and the local model keep going. The 5-hour limit has no
   cap of its own: work until it runs out, committing at each checkpoint so a cut-off loses little. (This replaces the 95%
-  threshold below.) A run that resumes after a weekly reset gets a fresh 70%.
+  threshold below.) A run that resumes after a weekly reset gets a fresh 80%.
 - **Models.** The runner runs on Sonnet. Mechanical work (renaming, data-file edits, running and reading scripts,
   simple fetchers) goes to subagents on **Haiku**. **Opus reviews and improves:** use an Opus subagent to review work done by Sonnet,
   Haiku or the local model (code before it ships, page designs, samples of local-model output, prompts and checks) and to
