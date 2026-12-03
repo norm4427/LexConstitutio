@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"scdb/1860-061":{"n":1,"l":[["2018/17-1174",2019,1,"c","Wheeler v. Nesbitt , 65 U.S. 544, 24 How. 544, 549-550, 16 L.Ed. 765 (1861) ; see also Restatement of Torts § 653 (1938)."]]},"scdb/1860-044":{"n":0,"s":"r"}});

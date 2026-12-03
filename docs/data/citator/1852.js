@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"scdb/1852-001":{"n":1,"l":[["2018/17-646",2019,1,"c","A third antebellum case, Moore v. Illinois , 14 How. 13, 55 U.S. 13, 14 L.Ed. 306, expanded on this concern for the different interests of separate sovereigns, after tracing it to the text in the manner set forth above."]]},"scdb/1851-026":{"n":0,"s":"r"}});

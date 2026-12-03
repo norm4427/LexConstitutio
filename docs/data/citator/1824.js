@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"1789-1850/22us738":{"n":0,"s":"r"}});

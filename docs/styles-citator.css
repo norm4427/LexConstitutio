@@ -1,0 +1,38 @@
+/* Citator flag, citing list and legal-issue chips on case pages (app-citator.js) */
+.cit-flagwrap { margin: 2px 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cit-flag { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink); cursor: pointer; text-align: left; line-height: 1.3; }
+.cit-flag i { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #8a8f98; }
+.cit-flag .cit-i { font-size: 11px; width: 16px; height: 16px; line-height: 16px; text-align: center; border-radius: 50%; border: 1px solid currentColor; opacity: .55; flex: none; }
+.cit-flag.cit-red { border-color: #b3261e66; background: #b3261e12; } .cit-flag.cit-red i { background: #b3261e; }
+.cit-flag.cit-orange { border-color: #d9730d66; background: #d9730d12; } .cit-flag.cit-orange i { background: #d9730d; }
+.cit-flag.cit-yellow { border-color: #c9a40066; background: #c9a40014; } .cit-flag.cit-yellow i { background: #c9a400; }
+.cit-flag.cit-green { border-color: #2e7d3266; background: #2e7d3212; } .cit-flag.cit-green i { background: #2e7d32; }
+.cit-flag.cit-gray { font-weight: 500; color: var(--ink-2); }
+.cit-flag:hover, .cit-flag:focus-visible { filter: brightness(.97); outline: 2px solid var(--accent); outline-offset: 1px; }
+.cit-depth { font-size: 12.5px; color: var(--ink-2); padding: 3px 9px; border-radius: 6px; background: var(--bg-sunk); }
+.cit-pop { flex-basis: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); padding: 6px 16px 10px; font-size: 13.5px; }
+.cit-pop[hidden] { display: none; }
+.cit-quote { margin: 4px 0 10px; padding: 6px 12px; border-left: 3px solid var(--accent); font-family: 'Newsreader', Georgia, serif; font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--bg-sunk); border-radius: 0 8px 8px 0; }
+.cit-why { margin: 8px 0; } .cit-why-h { margin: 10px 0 2px; font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+.cit-note { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+#case-citing { margin-bottom: 18px; }
+.cit-sort { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 12.5px; color: var(--ink-2); }
+.cit-sort button { font: inherit; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink); cursor: pointer; }
+.cit-sort button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cit-list { list-style: none; margin: 0; padding: 0; }
+.cit-row { padding: 8px 0; border-top: 1px solid var(--line); }
+.cit-row-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.cit-row-h .t { font-weight: 600; }
+.cit-cite { font-size: 12.5px; color: var(--ink-2); }
+.cit-lab { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 5px; background: var(--bg-sunk); color: var(--ink-2); }
+.cit-l-o, .cit-l-l { background: #d9730d1f; color: #a85509; } .cit-l-q { background: #c9a4002b; color: #7d6500; } .cit-l-f { background: #2e7d3220; color: #2e7d32; }
+.cit-dp { font-size: 12px; color: var(--ink-2); margin-left: auto; }
+.cit-det summary { cursor: pointer; font-size: 12.5px; color: var(--accent); margin-top: 3px; }
+.cit-issues-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0 12px; }
+.cit-issues-row:empty { display: none; }
+.cit-issues-h { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); margin-right: 2px; }
+.cit-chip { display: inline-block; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--bg-sunk); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.cit-chip.area { background: var(--ink); color: var(--bg); border-color: var(--ink); } .cit-chip.topic { background: transparent; }
+.cit-chip:hover { border-color: var(--accent); } .cit-chip small { color: var(--ink-2); margin-left: 4px; }
+.cit-subs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+@media (max-width: 640px) { .cit-flag { font-size: 13px; } .cit-dp { margin-left: 0; } .cit-quote { font-size: 14.5px; } }

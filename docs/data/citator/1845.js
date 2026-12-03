@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"scdb/1845-023":{"n":0,"s":"r"}});

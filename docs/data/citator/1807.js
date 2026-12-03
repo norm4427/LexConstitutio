@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"scdb/1807-009":{"n":1,"l":[["2019/19-161",2020,3,"c","INS v. St. Cyr , 533 U.S. 289, 337, 121 S.Ct. 2271, 150 L.Ed.2d 347 (2001) (Scalia, J., dissenting); Ex parte Bollman , 4 Cranch 75, 94, 8 U.S. 75, 2 L.Ed. 554 (1807)."]]}});

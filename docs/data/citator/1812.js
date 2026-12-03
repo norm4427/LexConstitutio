@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"scdb/1812-033":{"n":1,"l":[["2018/18-431",2019,1,"c","United States v. Hudson , 7 Cranch 32, 34, 11 U.S. 32, 3 L.Ed. 259 (1812)."]]}});

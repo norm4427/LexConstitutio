@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"scdb/1820-002":{"n":1,"dp":1,"l":[["2018/17-646",2019,10,"c","See Houston v. Moore , 5 Wheat. 1, 18 U.S. 1, 5 L.Ed. 19 (1820)."]]}});

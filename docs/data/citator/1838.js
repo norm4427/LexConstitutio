@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"scdb/1838-003":{"n":1,"l":[["2018/18-431",2019,1,"c","United States v. Coombs , 12 Pet. 72, 76, 37 U.S. 72, 9 L.Ed. 1004 (1838)."]]}});

@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"1789-1850/5us137":{"n":3,"l":[["2019/19-715",2020,2,"c","Marbury v. Madison , 1 Cranch 137, 176, 5 U.S. 137, 2 L.Ed. 60 (1803)."],["2019/18-1195",2020,1,"c","Marbury v. Madison , 1 Cranch 137, 178, 5 U.S. 137, 2 L.Ed. 60 (1803)."],["2018/17-1705",2019,1,"c",0]]}});

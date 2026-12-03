@@ -1449,6 +1449,12 @@
   }
   const OV_V = ['not checked: the opinion’s text is not cached', 'listed by our sources, but the opinion text does not use overruling wording for this case (it may repudiate it in other words)', 'checked: the overruling opinion names this case and says it is overruled'];
   const ovMark = p => `<span class="ov-v v${p.v}" title="${esc(OV_V[p.v])}">${['–', '?', '✓'][p.v]}</span>`;
+  function viewIssue(key, params) {   // lists of cases by Supreme Court Database issue (chips on case pages; app-citator.js)
+    withData([['issues', 'ISSUES'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (ISS, S, I) => {
+      if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      if (window.LexCitator) LexCitator.renderIssue(app, key, params, S, I, ISS, caseById); else viewNotFound();
+    });
+  }
   function viewOverruled(params) {
     withData([['overruled', 'OVERRULED'], ['scotus', 'SCOTUS']], (O, S) => {
       if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
@@ -1635,6 +1641,8 @@
         <h1>${esc(c.n)}</h1>
         <div class="publine">${c.cit ? esc(c.cit) + ' · ' : ''}${c.dec ? 'Decided ' + esc(fmtDate(c.dec)) : 'October Term ' + esc(c.t)}${c.d ? ' · No. ' + esc(c.d) : ''}${pend && pend.lower ? ' · from the ' + esc(pend.lower) : ''}</div>
         <div id="case-overruled"></div>
+        <div id="case-citator"></div>
+        <div id="case-issues" class="cit-issues-row"></div>
         ${pend ? `<div class="pending-banner status-${docketStatus(pend).k}"><b>Pending</b><span>${esc(docketStatus(pend).label)}</span></div>` : ''}
         ${TABS.length > 1 ? `<div class="subtabs case-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(tabHref(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>` : ''}
         ${adk ? `<div class="case-panel" data-panel="authorities"${tab === 'authorities' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading the authorities…</p></div>` : ''}
@@ -1643,11 +1651,12 @@
         ${pend ? `<div class="case-panel" data-panel="prediction"${tab === 'prediction' ? '' : ' hidden'}><div id="case-prediction"><p class="muted-line"><span class="spinner sm"></span> Loading the prediction…</p></div></div>` : ''}
         ${hasOp ? `<div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>` : ''}
         <div class="case-panel" data-panel="citations"${tab === 'citations' ? '' : ' hidden'}>
+        <div class="panel" id="case-citing" hidden></div>
         <div class="panel" id="case-precedents"><h4>Precedents</h4>
           <div id="prec-body"><p class="muted-line" style="font-size:13px"><span class="spinner sm"></span> Loading…</p></div>
         </div>
         <div id="case-ftcites"></div>
-        <div id="case-articles">${relatedArticles.length ? `<h2>Law review articles discussing this case</h2><div class="cards">${relatedArticles.map(a => card(a)).join('')}</div>` : ''}</div>
+        <div id="case-articles">${relatedArticles.length ? `<h2>Secondary sources: law review articles discussing this case</h2><div class="cards">${relatedArticles.map(a => card(a)).join('')}</div>` : ''}</div>
         </div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
         ${c.ds ? `<div class="abstract plain">${esc(c.ds)}</div>` : ''}
@@ -1703,13 +1712,13 @@
       const cited = (x.ct || []).map(([aid, k]) => [byId.get(aid), k]).filter(([b]) => b);
       const groups = {}; for (const [b, k] of cited) (groups[k] = groups[k] || []).push(b);
       el.innerHTML = (cited.length ? `<h2>Law review articles cited by the Court</h2>${['majority', 'opinion', 'concurrence', 'separate', 'dissent'].filter(k => groups[k]).map(k => `<div class="prec-h" style="margin:10px 0 6px">${OPINION_KIND[k]}</div><div class="cards">${groups[k].map(b => card(b)).join('')}</div>`).join('')}<p class="attrib">Citations in the text of the opinions (Caselaw Access Project, Harvard Law School Library).</p>` : '')
-        + (named.length ? `<h2>Law review articles discussing this case</h2><div class="cards">${named.slice(0, 6).map(b => card(b)).join('')}</div>${named.length > 6 ? `<p class="muted-line" style="font-size:13px">${fmt(named.length)} articles in the index name this case in the title, abstract or keywords; the strongest matches shown. <a href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}" style="color:var(--accent)">Search them all →</a></p>` : ''}` : el.innerHTML);
+        + (named.length ? `<h2>Secondary sources: law review articles discussing this case</h2><div class="cards">${named.slice(0, 6).map(b => card(b)).join('')}</div>${named.length > 6 ? `<p class="muted-line" style="font-size:13px">${fmt(named.length)} articles in the index name this case in the title, abstract or keywords; the strongest matches shown. <a href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}" style="color:var(--accent)">Search them all →</a></p>` : ''}` : el.innerHTML);
     }).catch(() => {});
     loadFT('case', parseInt(String(c.y || '').slice(0, 4), 10)).then(FC => {
       const xs = ((FC && FC[c.id]) || []).map(([aid, n]) => [byId.get(aid), n]).filter(([b]) => b), el = document.getElementById('case-ftcites');
       if (!xs.length || token !== routeToken || !el) return;
       const total = xs.reduce((t, [, n]) => t + n, 0);
-      el.innerHTML = `<h2>Cited in law reviews</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">Cited ${fmt(total)} time${total === 1 ? '' : 's'} in the footnotes of ${fmt(xs.length)} indexed article${xs.length === 1 ? '' : 's'} whose full text could be read; most citations first.</p><div class="cards">${xs.slice(0, 6).map(([b]) => card(b)).join('')}</div>`;
+      el.innerHTML = `<h2>Secondary sources: cited in law reviews</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">Cited ${fmt(total)} time${total === 1 ? '' : 's'} in the footnotes of ${fmt(xs.length)} indexed article${xs.length === 1 ? '' : 's'} whose full text could be read; most citations first.</p><div class="cards">${xs.slice(0, 6).map(([b]) => card(b)).join('')}</div>`;
     }).catch(() => {});
     // Precedents panel (scripts/build_precedents.py, one file per year): what the opinion cites, the later decisions
     // citing it, related decisions (shared citations), overruled by / overrules; Oyez's "discussed" cases are merged in.
@@ -1750,6 +1759,7 @@
         .then(() => { precRec = (window.PRECEDENTS || {})[c.id] || null; precLoaded = true; drawPrecedents(); });
     }
     loadData('overruled', 'OVERRULED').then(O => { OVX = O; drawOvBanner(); drawPrecedents(); }).catch(() => {});
+    if (window.LexCitator) LexCitator.mountCase(c, caseById, () => token === routeToken, topicById);   // treatment flag, citing list, legal-issue chips (app-citator.js)
     loadData('votes', 'VOTES').then(V => {
       const ve = document.getElementById('case-vote'); const r = V && V.c[c.id];
       if (token !== routeToken || !ve || !r || ve.dataset.src) return;
@@ -2554,7 +2564,7 @@
         <div class="prose-sm stat-body">${body}</div>
         <p class="attrib">Text adapted from the Wikipedia article <a href="${esc(s.wiki.url)}" target="_blank" rel="noopener">“${esc(s.wiki.title)}”</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.${s.link ? ` Statute text: ${esc(s.link.label)}.` : ''}</p>
         ${statuteHistory(s)}
-        <h2>Supreme Court cases <small>(${fmt(cs.length)})</small></h2>
+        <h2>Notes of decisions <small>(${fmt(cs.length)} Supreme Court cases)</small></h2>
         ${cs.length ? `<p class="muted-line" style="margin-top:-6px">Ranked by later citations. ${s.coded ? `${fmt(s.coded)} turned on this statute according to the Supreme Court Database; the rest name it in their summaries.` : 'Cases whose summaries name this statute.'}</p>
           <ul class="stat-cases">${shown.map(c => { const m = I.c[c.id]; return `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a>${c.ds ? `<p>${esc(c.ds.length > 220 ? c.ds.slice(0, 220).replace(/\s+\S*$/, '') + '…' : c.ds)}</p>` : ''}${m ? `<em>${fmt(m[2])} later citations</em>` : ''}</li>`; }).join('')}</ul>
           ${!all && cs.length > 25 ? `<a class="btn btn-ghost" href="${hashFor('statutes/' + s.id, { all: 1 })}">Show all ${fmt(cs.length)} cases</a>` : ''}` : '<p class="muted-line">No cases on the site name this statute yet.</p>'}
@@ -4128,6 +4138,7 @@
       case 'docket': viewDocket(params); break;
       case 'justices': viewJustices(); break;
       case 'overruled': viewOverruled(params); break;
+      case 'issue': viewIssue(decodeURIComponent(seg[1] || ''), params); break;
       case 'check': window.LexResearch ? LexResearch.viewCheck() : viewNotFound(); break;
       case 'data': window.LexResearch ? LexResearch.viewData() : viewNotFound(); break;
       case 'justice': viewJustice(decodeURIComponent(seg[1] || '')); break;

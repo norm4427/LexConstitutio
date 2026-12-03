@@ -122,6 +122,9 @@ python scripts/build_votes.py            # again, so the added cases get their v
 python scripts/build_ratings.py          # writes ratings.js (needs data/raw/mq/justices.csv from the Martin-Quinn site)
 python scripts/build_stats.py            # writes stats.js and stcases-<decade>.js (the Statistics tab)
 python scripts/build_overruled.py         # writes overruled.js: every overruled/overruling pair (Constitution Annotated table from GovInfo's 2022 edition + Wikipedia's list), matched to cases, checked against opinion text; needs pdftotext and cap_text_fetch.py's cache; run after build_stats.py
+python scripts/build_issues.py             # writes issues.js: SCDB issue/issueArea codes for the "Legal issues" chips on case pages and the #/issue/<code> lists (needs pandas: use Python310)
+python scripts/build_citator.py [--no-cache]  # writes docs/data/citator/<year>.js + citator-index.js: later-citation depth, treatment labels and flags from the cached CAP opinion text (data/raw/cap/text); caches mentions in data/raw/citator/
+python scripts/local_llm_citator.py        # local model confirms each orange/yellow candidate sentence (resumable, data/raw/citator/llm_verdicts.json); rerun build_citator.py afterwards
 python scripts/build_feeds.py             # writes docs/feeds/*.xml (Atom: new articles, decided cases, overruled, one per topic) and data/feeds.js; rerun after the daily refresh to update alerts (not run automatically)
 python scripts/build_downloads.py         # writes docs/downloads/ (articles, cases, overruled, trends as CSV/JSON) and data/downloads.js for the Data page (#/data)
 python scripts/transcripts_fetch.py && python scripts/build_arguments.py   # argument transcripts OT2004- (supremecourt.gov) -> questioning of each side per justice

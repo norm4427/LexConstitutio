@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"scdb/1805-015":{"n":1,"l":[["2019/18-1323",2020,1,"c","United States v. L. A. Tucker Truck Lines, Inc. , 344 U.S. 33, 38, 73 S.Ct. 67, 97 L.Ed. 54 (1952) (citing United States v. More , 3 Cranch 159, 7 U.S. 159, 2 L.Ed. 397 (1805) (Marshall, C. J., for the Court))."]]}});

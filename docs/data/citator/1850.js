@@ -1,0 +1,1 @@
+window.CITATOR=window.CITATOR||{};Object.assign(window.CITATOR,{"scdb/1850-053":{"n":1,"l":[["2019/18-1334",2020,2,"c","See, e.g., Benner v. Porter , 9 How. 235, 242, 50 U.S. 235, 13 L.Ed. 119 (1850)."]]},"scdb/1850-038":{"n":0,"s":"r"},"scdb/1850-037":{"n":0,"s":"r"},"scdb/1850-036":{"n":0,"s":"r"}});
