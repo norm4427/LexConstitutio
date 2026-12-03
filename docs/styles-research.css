@@ -1,0 +1,45 @@
+/* Research tools: brief checker, Data & feeds, My list folders, research trail, related articles (app-research.js) */
+.rc-lab { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+.rc-text { width: 100%; box-sizing: border-box; min-height: 180px; padding: 12px 14px; font: 15px/1.5 var(--sans); color: var(--ink); background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-sm); resize: vertical; }
+.rc-text:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+.rc-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0 18px; }
+.rc-h { font-size: 22px; margin: 26px 0 10px; }
+.rc-summary { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 4px; }
+.rc-summary > div { flex: 1 1 130px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); }
+.rc-summary b { display: block; font-size: 26px; font-family: var(--serif); line-height: 1.1; }
+.rc-summary span { font-size: 12.5px; color: var(--ink-3); }
+.rc-summary .bad b { color: #b3261e; }
+.rc-summary .warn b { color: #9a6700; }
+.rc-tools { display: flex; gap: 8px; margin: 0 0 8px; flex-wrap: wrap; }
+.rc-badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); white-space: normal; }
+.rc-badge.ok { color: var(--ink-3); background: var(--bg-sunk); }
+.rc-badge.bad { color: #8c1d18; background: #fdeceb; border-color: #f2b8b5; }
+.rc-badge.warn { color: #7a4f00; background: #fff4d6; border-color: #ecd291; }
+.rc-badge.cit { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+[data-theme="dark"] .rc-badge.bad { color: #ffb4ab; background: #3b1a18; border-color: #6b2a26; }
+[data-theme="dark"] .rc-badge.warn { color: #f5d584; background: #3a2e10; border-color: #6b5518; }
+.rc-table tr.rc-bad td:first-child { box-shadow: inset 3px 0 0 #b3261e; }
+.rc-warn { font-size: 12.5px; color: #9a6700; margin-top: 3px; }
+.rc-how { color: var(--ink-3); font-size: 12px; }
+.rc-un .t { font-weight: 600; }
+.rc-feeds { list-style: none; padding: 0; margin: 8px 0; }
+.rc-feeds li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.rc-feedlink { margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+.rc-feedlink a { color: var(--accent); }
+/* My list folders and trail */
+.rc-folders { margin: 0 0 12px; }
+.rc-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.rc-chip { border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink-2); border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
+.rc-chip.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.rc-chip .n { color: var(--ink-3); margin-left: 3px; }
+.rc-new { border-style: dashed; }
+.rc-fold-tools { display: flex; gap: 8px; margin-top: 8px; }
+.rc-sel { margin-top: 10px; max-width: 100%; font-size: 13px; }
+.card[hidden] { display: none; }
+.rc-off { font-size: 13px; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; }
+.rc-trail { list-style: none; padding: 0; margin: 10px 0; }
+.rc-trail li { padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.rc-trail li a { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.rc-trail .m, .rc-why { font-size: 12.5px; color: var(--ink-3); }
+.rc-trail li.rc-day { border: 0; padding: 18px 0 4px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.rc-rel .rc-why { font-style: italic; }

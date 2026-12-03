@@ -120,6 +120,8 @@ python scripts/build_votes.py            # again, so the added cases get their v
 python scripts/build_ratings.py          # writes ratings.js (needs data/raw/mq/justices.csv from the Martin-Quinn site)
 python scripts/build_stats.py            # writes stats.js and stcases-<decade>.js (the Statistics tab)
 python scripts/build_overruled.py         # writes overruled.js: every overruled/overruling pair (Constitution Annotated table from GovInfo's 2022 edition + Wikipedia's list), matched to cases, checked against opinion text; needs pdftotext and cap_text_fetch.py's cache; run after build_stats.py
+python scripts/build_feeds.py             # writes docs/feeds/*.xml (Atom: new articles, decided cases, overruled, one per topic) and data/feeds.js; rerun after the daily refresh to update alerts (not run automatically)
+python scripts/build_downloads.py         # writes docs/downloads/ (articles, cases, overruled, trends as CSV/JSON) and data/downloads.js for the Data page (#/data)
 python scripts/transcripts_fetch.py && python scripts/build_arguments.py   # argument transcripts OT2004- (supremecourt.gov) -> questioning of each side per justice
 python scripts/dockets_fetch.py && python scripts/build_case_facts.py   # docket pages of argued cases OT2004- (+ pending ones from docket.sh) -> amicus briefs per side, US amicus, CVSG
 python scripts/briefs_fetch.py && python scripts/build_authorities.py   # merits briefs + opinions (after docket.sh/dockets_fetch.py) -> data/auth/<docket>.js, auth-index.js (~2 h first run; resumable)

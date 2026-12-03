@@ -527,7 +527,7 @@
         ${a.tp.length ? `<h2>Topics</h2><div class="tags">${a.tp.map(t => `<a class="tag" href="${hashFor('search', { topic: t })}">${esc(topicById[t]?.parent ? topicById[topicById[t].parent].name + ' › ' : '')}${esc(topicById[t]?.name)}</a>`).join('')}</div>` : ''}
         ${a.kw.length ? `<h2>Keywords</h2><div class="tags">${a.kw.map(k => `<a class="tag" href="${hashFor('search', { q: '"' + k + '"' })}">${esc(k)}</a>`).join('')}</div>` : ''}
         <div id="art-ai" hidden></div>
-        ${rel.length ? `<h2>Related articles</h2><div class="cards">${rel.map(b => card(b)).join('')}</div>` : ''}
+        <div id="art-related">${rel.length ? `<h2>Related articles</h2><div class="cards">${rel.map(b => card(b)).join('')}</div>` : ''}</div>
         </div>
         <div class="tab-pane" data-pane="cit" hidden>
         <div id="art-ftcites" hidden></div>
@@ -556,6 +556,7 @@
       </aside>
     </div></div>`;
 
+    if (window.LexResearch) LexResearch.relatedArticles(a, document.getElementById('art-related'));   // shared cases, topics and citers (app-research.js)
     let mode = 'bb';
     app.querySelectorAll('[data-cite]').forEach(b => b.addEventListener('click', () => {
       mode = b.dataset.cite;
@@ -765,8 +766,9 @@
   }
 
   function viewSaved(params) {
+    if (params && params.get('tab') === 'trail' && window.LexResearch) return LexResearch.viewTrail();
     const tab = params && params.get('tab') === 'read' ? 'read' : 'saved';
-    const tabs = `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved" class="${tab === 'saved' ? 'on' : ''}">Saved <span class="n">${saved.size}</span></a><a role="tab" href="#/saved?tab=read" class="${tab === 'read' ? 'on' : ''}">Read <span class="n">${readList.length}</span></a></div>`;
+    const tabs = `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved" class="${tab === 'saved' ? 'on' : ''}">Saved <span class="n">${saved.size}</span></a><a role="tab" href="#/saved?tab=read" class="${tab === 'read' ? 'on' : ''}">Read <span class="n">${readList.length}</span></a><a role="tab" href="#/saved?tab=trail">Trail</a></div>`;
     const head = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>My list</span></div>
         <h1>My list</h1><p>${tab === 'read' ? 'Articles you have marked as read, most recent first.' : 'Articles you have saved.'} Stored in this browser only.</p>${tabs}</div>`;
     if (tab === 'read') {
@@ -807,6 +809,7 @@
       if (!confirm('Remove all saved articles from your list?')) return;
       saved = new Set(); persistSaved(); viewSaved(params);
     });
+    if (window.LexResearch) LexResearch.enhanceSaved();   // folders, CSV and RIS export (app-research.js)
   }
 
   function viewAbout() {
@@ -4102,7 +4105,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', check: 'scotus', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4121,6 +4124,8 @@
       case 'docket': viewDocket(params); break;
       case 'justices': viewJustices(); break;
       case 'overruled': viewOverruled(params); break;
+      case 'check': window.LexResearch ? LexResearch.viewCheck() : viewNotFound(); break;
+      case 'data': window.LexResearch ? LexResearch.viewData() : viewNotFound(); break;
       case 'justice': viewJustice(decodeURIComponent(seg[1] || '')); break;
       case 'statutes': viewStatutes(seg[1], params); break;
       case 'stats': { const tk = routeToken; ext().then(X => { if (tk === routeToken) X.viewStats(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }

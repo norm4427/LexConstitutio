@@ -1,0 +1,1 @@
+window.DOWNLOADS={"articles.csv":{"rows":27789,"bytes":6872039},"cases.csv":{"rows":29115,"bytes":2906631},"overruled.csv":{"rows":313,"bytes":34370},"overruled.json":{"rows":null,"bytes":82370},"trends.csv":{"rows":232,"bytes":6952},"trends.json":{"rows":null,"bytes":7699}};

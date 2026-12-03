@@ -1,0 +1,486 @@
+/* Research tools (loaded with the page, small): paste-a-brief checker (#/check), Data & feeds page (#/data), My list folders and
+   exports (CSV, RIS), the research trail (#/saved?tab=trail) and related articles. Everything runs in the browser; nothing is
+   uploaded. app.js calls LexResearch from its router, My list and article views. */
+(function () {
+  'use strict';
+  const V = window.LC_VER || '';
+  const $ = id => document.getElementById(id);
+  const app = () => $('app');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const toast = m => { const t = $('toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800); };
+  const store = {
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const download = (name, text, type) => {
+    const u = URL.createObjectURL(new Blob([text], { type })), l = document.createElement('a');
+    l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+  };
+
+  /* ---------------------------------------------------------------- lazy data */
+  const pending = {};
+  function loadScript(src) {
+    if (!pending[src]) pending[src] = new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = src + (src.includes('?') ? '&' : '?') + 'v=' + V;
+      s.onload = () => res(); s.onerror = () => { delete pending[src]; rej(new Error("Couldn't load " + src)); };
+      document.body.appendChild(s);
+    });
+    return pending[src];
+  }
+  const loadGlobal = (file, g) => window[g] ? Promise.resolve(window[g]) : loadScript('data/' + file + '.js').then(() => window[g]);
+  const citatorLoaded = () => window.CITATOR || null;
+
+  /* ---------------------------------------------------------------- case matching */
+  let CI = null;
+  function caseIndex(ix) {
+    if (CI) return CI;
+    const byId = new Map(), byCite = new Map(), vol = new Map(), key = new Map();
+    const sig = w => w.replace(/[^a-z0-9]/g, '');
+    const STOP = new Set(['the', 'of', 'in', 're', 'ex', 'rel', 'a', 'an', 'and', 'et', 'al']);
+    const first = party => { for (const w of party.toLowerCase().replace(/’/g, "'").split(/\s+/)) { const s = sig(w.replace(/'s$/, '')); if (s && !STOP.has(s)) return s; } return ''; };
+    for (const e of ix.n) {
+      const [id, name, cit] = e;
+      byId.set(id, e);
+      if (cit) {
+        byCite.set(cit.replace(/\s+/g, ' '), e);
+        const m = /^(\d+) U\.S\. (\d+)$/.exec(cit);
+        if (m) { const v = +m[1]; if (!vol.has(v)) vol.set(v, []); vol.get(v).push([+m[2], e]); }
+      }
+      const parts = name.split(/\s+v\.\s+/);
+      if (parts.length >= 2) {
+        const k = first(parts[0]) + '|' + first(parts[1]);
+        if (k.length > 2) { if (!key.has(k)) key.set(k, []); key.get(k).push(e); }
+      }
+    }
+    for (const l of vol.values()) l.sort((a, b) => a[0] - b[0]);
+    CI = { byId, byCite, vol, key, first };
+    return CI;
+  }
+
+  const SIGNALS = /^(?:(?:See|Cf|Compare|But|Accord|Contra|E\.g|Also|And|In|Under|Per|Citing|Quoting|Following|With|Of|See also|But see|But cf|See generally|See, e\.g|Id|Ibid|The|Thus|Because|Since|Although|While|Whether|Held|Holding|Overruling|Overruled|Applying)[.,]?\s+)+/;
+  const WORD = String.raw`[A-Z][A-Za-z0-9'’.&\-]*`;
+  const CONN = String.raw`(?:of|the|and|for|&|ex|rel\.|de|del|la|on|in|to|at)`;
+  const NAME_RX = new RegExp(String.raw`((?:In re |Ex parte )?${WORD}(?:\s+(?:${WORD}|${CONN}))*?)\s+v\.\s+(${WORD}(?:\s+(?:${WORD}|${CONN})){0,7}?)(?=,|\s*\(|;|\.\s|\s*$|\s+(?:at|and then)\b)`, 'g');
+  const CITE_RX = /\b(\d{1,3})\s+U\.\s?S\.(?:\s*\(\d+\s+[A-Z][a-z]+\.?\))?\s+(\d{1,4})\b/g;
+  const SCT_RX = /\b(\d{1,3})\s+S\.\s?Ct\.\s+(\d{1,4})\b/g;
+  const PIN_RX = /\b(\d{1,3})\s+U\.\s?S\.\s+at\s+(\d{1,4})\b/g;
+  const OTHER_RX = /\b\d{1,3}\s+(?:L\.\s?Ed\.(?:\s?2d)?|F\.(?:\s?(?:2d|3d|4th|Supp\.(?:\s?[23]d)?))?|F\.\s?App'x|A\.(?:2d|3d)?|N\.E\.(?:2d|3d)?|N\.W\.(?:2d)?|P\.(?:2d|3d)?|S\.E\.(?:2d)?|S\.W\.(?:2d|3d)?|So\.\s?(?:2d|3d)?|Cal\.\s?(?:Rptr\.|App\.)?[^\s,]*|Wall\.|Cranch|How\.|Pet\.|Wheat\.|Dall\.)\s+\d{1,4}\b/g;
+
+  function extract(text, I) {
+    const found = new Map();   // case id -> {e, n, how, warn, snippet}
+    const unmatched = [], pins = [];
+    const put = (e, how, warn, snip) => {
+      const f = found.get(e[0]) || { e, n: 0, how: new Set(), warn: null, snip };
+      f.n++; f.how.add(how); if (warn && !f.warn) f.warn = warn; found.set(e[0], f);
+    };
+    const usedCite = new Set();   // reporter cites tied to a case name (so they are not counted twice)
+    const norm = s => s.replace(/\s+/g, ' ').trim();
+    const citeAt = (s, from) => {   // a reporter cite right after a case name: ", 410 U.S. 113" / ", 597 U. S. 215 (2022)"
+      const tail = s.slice(from, from + 60);
+      const m = /^[\s,]*(?:\d{1,3}\s+U\.\s?S\.(?:\s*\(\d+\s+[A-Z][a-z]+\.?\))?\s+\d{1,4}|\d{1,3}\s+S\.\s?Ct\.\s+\d{1,4})/.exec(tail);
+      return m ? { raw: norm(m[0].replace(/^[\s,]+/, '')), end: from + m[0].length } : null;
+    };
+    const citeKey = raw => { const m = /^(\d+)\s+U\.\s?S\.(?:\s*\([^)]*\))?\s+(\d+)$/.exec(raw); if (m) return m[1] + ' U.S. ' + m[2]; const n = /^(\d+)\s+S\.\s?Ct\.\s+(\d+)$/.exec(raw); return n ? n[1] + ' S. Ct. ' + n[2] : null; };
+    // 1) names ("Roe v. Wade"), with the reporter cite that follows them when there is one
+    for (const m of text.matchAll(NAME_RX)) {
+      let p1 = m[1].replace(SIGNALS, '').trim(), p2 = m[2].trim().replace(/[.,]+$/, '');
+      if (!p1 || p1.split(/\s+/).length > 9) continue;
+      const k = I.first(p1) + '|' + I.first(p2);
+      const end = m.index + m[0].length, cite = citeAt(text, end);
+      const year = (/^\s*(?:,\s*[\d, a-z.]+)?\s*\((?:[^)]{0,30}?)(\d{4})\)/.exec(text.slice(cite ? cite.end : end, (cite ? cite.end : end) + 60)) || [])[1];
+      let cands = I.key.get(k) || [];
+      const shown = norm(p1 + ' v. ' + p2);
+      if (cite) {
+        const ck = citeKey(cite.raw), e = ck && I.byCite.get(ck);
+        usedCite.add(cite.raw);
+        if (e) {
+          const name = e[1].toLowerCase();
+          const ok = cands.includes(e) || I.first(e[1].split(/\s+v\.\s+/)[0]) === I.first(p1) || I.first(e[1].split(/\s+v\.\s+/)[1] || '') === I.first(p2);
+          put(e, 'cite', ok ? null : `The text names “${shown}”, but ${cite.raw} is ${e[1]}.`);
+        } else if (cands.length === 1) put(cands[0], 'name', null);   // cited by a reporter page the index lacks (recent cases), but the name is unique
+        else unmatched.push({ shown: shown + ', ' + cite.raw, why: 'Citation not in the Supreme Court cases on this site' + (cands.length ? '' : '.'), cands: cands.slice(0, 3) });
+        continue;
+      }
+      if (year) cands = cands.filter(e => Math.abs(e[3] - +year) <= 1);
+      if (cands.length === 1) put(cands[0], 'name');
+      else if (cands.length > 1) unmatched.push({ shown, why: 'Several cases share this name; add the reporter citation.', cands: cands.slice(0, 4) });
+      else if (!/^(?:In re|Ex parte)\b/.test(p1) || true) unmatched.push({ shown, why: 'Not found among the Supreme Court cases here (it may be a lower-court or state case).', cands: [] });
+    }
+    // 2) bare reporter cites (U.S. and S. Ct.) not tied to a name above
+    for (const rx of [CITE_RX, SCT_RX]) for (const m of text.matchAll(rx)) {
+      const raw = norm(m[0]); if (usedCite.has(raw)) continue;
+      const ck = citeKey(raw), e = ck && I.byCite.get(ck);
+      if (e) put(e, 'cite'); else if (rx === CITE_RX) unmatched.push({ shown: raw, why: 'Citation not in the Supreme Court cases on this site (slip opinion or not indexed).', cands: [] });
+    }
+    // 3) pinpoint short cites ("410 U.S. at 153"): the case starting on or before that page
+    for (const m of text.matchAll(PIN_RX)) {
+      const l = I.vol.get(+m[1]); if (!l) continue;
+      let best = null; for (const [pg, e] of l) { if (pg <= +m[2]) best = [pg, e]; else break; }
+      if (best && +m[2] - best[0] < 300) { put(best[1], 'short'); pins.push(m[0]); }
+    }
+    const other = [...new Set([...text.matchAll(OTHER_RX)].map(m => norm(m[0])))];
+    // unmatched: merge duplicates
+    const um = new Map(); for (const u of unmatched) { const e = um.get(u.shown) || Object.assign({ n: 0 }, u); e.n++; um.set(u.shown, e); }
+    const unm = [...um.values()].filter(u => ![...found.values()].some(f => u.shown.startsWith(f.e[1])));
+    return { found: [...found.values()], unmatched: unm, other, pins: pins.length };
+  }
+
+  function statusOf(id, cite, OV, ctr) {
+    const out = [];
+    for (const p of (OV.byId.get(id) || OV.byCite.get(cite) || [])) out.push({ kind: p.p ? 'part' : 'over', by: p.g, year: p.g[3] || p.y, v: p.v });
+    const c = ctr && (ctr.c ? ctr.c[id] : ctr[id]);
+    return { over: out, citator: c || null };
+  }
+  function ovIndex(O) {
+    const byId = new Map(), byCite = new Map();
+    for (const p of O.pairs) {
+      for (const [m, k] of [[byId, p.o[0]], [byCite, p.o[2]]]) if (k) { if (!m.has(k)) m.set(k, []); m.get(k).push(p); }
+    }
+    return { byId, byCite, flag: new Set(O.flag || []) };
+  }
+  const caseHref = id => '#/case/' + id;
+  const badge = st => {
+    if (!st.over.length) return '<span class="rc-badge ok" title="No overruling of this decision is recorded in this site’s data. Not a substitute for a citator.">No overruling on record</span>';
+    return st.over.map(o => `<span class="rc-badge ${o.kind === 'over' ? 'bad' : 'warn'}" title="${o.v === 2 ? 'Confirmed in the overruling opinion’s text' : 'Listed by the Constitution Annotated table of overruled decisions'}">${o.kind === 'over' ? 'Overruled by' : 'Overruled in part by'} ${esc(o.by[1])} (${esc(o.year)})</span>`).join(' ');
+  };
+  // citator flags (scripts/build_citator.py): s = r red (verified overruled; shown by the status badge above), o limited or abrogated, y questioned, g followed
+  const CIT_LABEL = { o: 'Citator: limited or abrogated', y: 'Citator: questioned', g: 'Citator: followed' };
+  const ctrBadge = c => {
+    if (!c || !CIT_LABEL[c.s]) return '';
+    const f = (c.f || [])[0], tip = f ? `${f[2] || ''}: “${String(f[3] || '').slice(0, 220)}”` : '';
+    return `<span class="rc-badge cit" title="${esc(tip || 'Read from later majority opinions, 1893–2020; see the case page')}">${esc(CIT_LABEL[c.s])}</span>`;
+  };
+  const loadCitator = years => loadGlobal('citator-index', 'CITATOR_INDEX').catch(() => []).then(ix => Promise.all(years.filter(y => (ix || []).includes(String(y))).map(y => loadScript('data/citator/' + y + '.js').catch(() => {})))).then(() => window.CITATOR || null);
+
+  const EXAMPLE = `The Court's modern approach to unenumerated rights rests on Washington v. Glucksberg, 521 U.S. 702, 720-21 (1997), and earlier on Roe v. Wade, 410 U.S. 113 (1973). See also Planned Parenthood v. Casey, 505 U.S. 833, 851 (1992); Dobbs v. Jackson Women's Health Organization, 597 U.S. 215 (2022). On the separation of powers, Humphrey's Executor v. United States, 295 U.S. 602 (1935), remains the starting point, as do Marbury v. Madison, 5 U.S. 137 (1803), and Lemon v. Kurtzman, 403 U.S. 602, 612-13 (1971). Cf. Chevron U.S.A. v. Natural Resources Defense Council, 467 U.S. 837, 843 (1984); 410 U.S. at 153.`;
+
+  function viewCheck() {
+    app().innerHTML = `<div class="fade-in"><div class="page-head">
+      <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Check a brief</span></div>
+      <h1>Check a brief</h1>
+      <p>Paste the text of a brief, memo or paper. The checker finds the Supreme Court cases it cites, lists them in a table of authorities with links, shows which have been overruled, and suggests cases that are often cited together with yours. It runs entirely in your browser: nothing you paste is uploaded or stored.</p></div>
+      <section class="section" style="padding-top:12px">
+        <label for="rc-text" class="rc-lab">Text to check</label>
+        <textarea id="rc-text" class="rc-text" rows="10" spellcheck="false" placeholder="Paste text with citations such as “Marbury v. Madison, 5 U.S. 137 (1803)” or “410 U.S. at 153”…"></textarea>
+        <div class="rc-actions"><button class="btn btn-primary" id="rc-go">Check authorities</button><button class="btn btn-ghost" id="rc-ex">Try an example</button><button class="btn btn-ghost" id="rc-clear">Clear</button><span class="muted-line" id="rc-note"></span></div>
+        <div id="rc-out"></div>
+      </section></div>`;
+    const ta = $('rc-text'), out = $('rc-out');
+    $('rc-ex').onclick = () => { ta.value = EXAMPLE; run(); };
+    $('rc-clear').onclick = () => { ta.value = ''; out.innerHTML = ''; $('rc-note').textContent = ''; ta.focus(); };
+    $('rc-go').onclick = run;
+    ta.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run(); });
+    let busy = 0;
+    function run() {
+      const text = ta.value; if (!text.trim()) { out.innerHTML = '<p class="muted-line">Paste some text first.</p>'; return; }
+      const tok = ++busy; out.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading the case index…</p></div>';
+      Promise.all([loadGlobal('caseindex', 'CASE_INDEX'), loadGlobal('overruled', 'OVERRULED'), loadGlobal('precedents-index', 'PRECEDENTS_INDEX').catch(() => [])]).then(([ix, O, PI]) => {
+        if (tok !== busy || !$('rc-out')) return;
+        const I = caseIndex(ix), OV = ovIndex(O), R = extract(text, I);
+        return loadCitator([...new Set(R.found.map(f => f.e[3]))]).then(ctr => { if (tok === busy && $('rc-out')) render(R, I, OV, ctr, PI || []); });
+      }).catch(e => { out.innerHTML = `<p class="muted-line">${esc(e.message)}. Check your connection and try again.</p>`; });
+    }
+    function render(R, I, OV, ctr, PI) {
+      const rows = R.found.map(f => ({ f, st: statusOf(f.e[0], f.e[2], OV, ctr) })).sort((a, b) => (b.st.over.length > 0) - (a.st.over.length > 0) || b.f.n - a.f.n || (b.f.e[3] - a.f.e[3]));
+      const bad = rows.filter(r => r.st.over.length).length, warns = rows.filter(r => r.f.warn).length;
+      const how = f => [...f.how].map(h => h === 'cite' ? 'citation' : h === 'name' ? 'case name' : 'short cite').join(', ');
+      $('rc-note').textContent = `${fmt(text_len())} characters checked in this browser.`;
+      function text_len() { return ta.value.length; }
+      out.innerHTML = `
+        <div class="rc-summary"><div><b>${rows.length}</b><span>authorities matched</span></div><div class="${bad ? 'bad' : ''}"><b>${bad}</b><span>overruled${bad ? ' (see below)' : ''}</span></div><div><b>${R.unmatched.length}</b><span>not matched</span></div>${warns ? `<div class="warn"><b>${warns}</b><span>to double-check</span></div>` : ''}</div>
+        ${rows.length ? `<h2 class="rc-h">Table of authorities</h2>
+        <div class="rc-tools"><button class="btn btn-ghost btn-sm" id="rc-copy">Copy as text</button><button class="btn btn-ghost btn-sm" id="rc-csv">Download CSV</button></div>
+        <div class="st-scroll"><table class="st-table ov-table rc-table"><thead><tr><th>Authority</th><th>Citation</th><th>Year</th><th>Times</th><th>Status</th></tr></thead><tbody>
+        ${rows.map(({ f, st }) => `<tr class="${st.over.length ? 'rc-bad' : ''}"><td data-l="Authority"><a href="${caseHref(f.e[0])}">${esc(f.e[1])}</a>${f.warn ? `<div class="rc-warn">⚠ ${esc(f.warn)}</div>` : ''}</td><td data-l="Citation">${esc(f.e[2] || '—')}</td><td data-l="Year">${esc(f.e[3])}</td><td data-l="Times">${f.n}<span class="rc-how"> (${esc(how(f))})</span></td><td data-l="Status">${badge(st)} ${ctrBadge(st.citator)}</td></tr>`).join('')}
+        </tbody></table></div>` : '<p class="muted-line">No Supreme Court cases were recognised. Check that citations include the reporter (for example “410 U.S. 113”) or a full case name with “v.”.</p>'}
+        ${R.unmatched.length ? `<h2 class="rc-h">Not matched</h2><p class="muted-line">These look like citations but are not among the ${fmt(I.byId.size)} Supreme Court cases here, or are ambiguous. Lower-court, state and statutory authorities are not checked.</p>
+          <ul class="mini-list rc-un">${R.unmatched.map(u => `<li><span class="t">${esc(u.shown)}${u.n > 1 ? ` ×${u.n}` : ''}</span><div class="m">${esc(u.why)}${u.cands.length ? ' Possible: ' + u.cands.map(e => `<a href="${caseHref(e[0])}">${esc(e[1])}${e[2] ? ', ' + esc(e[2]) : ''}</a>`).join('; ') : ''}</div></li>`).join('')}</ul>` : ''}
+        ${R.other.length ? `<p class="muted-line">Other reporters found, not checked: ${R.other.slice(0, 20).map(esc).join('; ')}${R.other.length > 20 ? '…' : ''}.</p>` : ''}
+        <div id="rc-also"></div>
+        <p class="ov-legend">Status uses this site’s overruled-precedents data (Constitution Annotated table, checked against opinion text where marked). A case shown as “No overruling on record” may still have been limited, distinguished or abrogated by statute: confirm every authority in a citator before relying on it.${ctr ? ' “Citator” flags are read from the sentences of later majority opinions (1893–2020) and are a lead to check, not a verdict.' : ''}</p>`;
+      const plain = () => rows.map(({ f, st }) => `${f.e[1]}, ${f.e[2] || 'n.c.'} (${f.e[3]})${st.over.length ? ' [' + st.over.map(o => (o.kind === 'over' ? 'overruled by ' : 'overruled in part by ') + o.by[1]).join('; ') + ']' : ''}`).join('\n');
+      if ($('rc-copy')) {
+        $('rc-copy').onclick = () => navigator.clipboard.writeText(plain()).then(() => toast('Table of authorities copied'));
+        $('rc-csv').onclick = () => download('table-of-authorities.csv', '﻿authority,citation,year,times,status\n' + rows.map(({ f, st }) => [f.e[1], f.e[2], f.e[3], f.n, st.over.length ? st.over.map(o => (o.kind === 'over' ? 'Overruled by ' : 'Overruled in part by ') + o.by[1]).join('; ') : 'No overruling on record'].map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(',')).join('\n'), 'text/csv');
+      }
+      also(R, I, OV, PI);
+    }
+    // "Also consider": cases the pasted authorities cite, are cited with, or are cited by, ranked by how many of them point to it
+    function also(R, I, OV, PI) {
+      const el = $('rc-also'); if (!el || !R.found.length) return;
+      const have = new Set(R.found.map(f => f.e[0])), years = [...new Set(R.found.map(f => String(f.e[3])))].filter(y => PI.includes(y));
+      el.innerHTML = '<p class="muted-line">Looking for related authorities…</p>';
+      const tok = busy;
+      Promise.all(years.map(y => loadScript('data/precedents/' + y + '.js').catch(() => {}))).then(() => {
+        if (tok !== busy || !$('rc-also')) return;
+        const P = window.PRECEDENTS || {}, score = new Map(), W = { c: 2, r: 1.5, b: 1 }, why = {};
+        for (const f of R.found) {
+          const rec = P[f.e[0]]; if (!rec) continue;
+          for (const k of ['c', 'r', 'b']) for (const id of rec[k] || []) {
+            if (have.has(id) || !I.byId.has(id)) continue;
+            const s = score.get(id) || { n: 0, w: 0, k: { c: 0, r: 0, b: 0 } };
+            s.n++; s.w += W[k]; s.k[k]++; score.set(id, s);
+          }
+        }
+        const minN = R.found.length >= 4 ? 2 : 1;
+        const list = [...score].filter(([, s]) => s.n >= minN).sort((a, b) => b[1].w - a[1].w || (I.byId.get(b[0])[5] - I.byId.get(a[0])[5])).slice(0, 12);
+        if (!list.length) { el.innerHTML = ''; return; }
+        el.innerHTML = `<h2 class="rc-h">Also consider</h2><p class="muted-line">Supreme Court cases that your authorities cite, that are cited together with them, or that cite them. Ranked by how many of your authorities point to each. Suggestions, not recommendations: read each before citing.</p>
+          <ul class="mini-list">${list.map(([id, s]) => { const e = I.byId.get(id), st = statusOf(id, e[2], OV, citatorLoaded());
+            const parts = [s.k.c ? `cited by ${s.k.c} of your authorities` : '', s.k.r ? `closely related to ${s.k.r}` : '', s.k.b ? `cites ${s.k.b} of them` : ''].filter(Boolean);
+            return `<li><a class="t" href="${caseHref(id)}">${esc(e[1])}</a><div class="m">${esc(e[2] || '')}${e[2] ? ' · ' : ''}${esc(e[3])} · ${esc(parts.join('; '))}</div>${st.over.length ? `<div class="m">${badge(st)}</div>` : ''}</li>`; }).join('')}</ul>
+          <p class="attrib" style="font-size:11.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library) and CourtListener, as on each case page’s Precedents panel.</p>`;
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------------- Data & feeds page */
+  const DL = [
+    ['articles.csv', 'Articles (metadata only)', 'Title, authors, journal, volume, issue, year, link, topics and citation count for every indexed article. No abstracts or full text: those belong to the journals.', 'Article metadata gathered from the journals’ public repositories; citation counts from OpenAlex (CC0).'],
+    ['cases.csv', 'Supreme Court cases', 'Every case: name, citation, Term, decision date, docket, issue tags and the case that overruled it, if any.', 'Supreme Court Database (Spaeth et al.), U.S. Reports citations and the site’s overruled-precedents data. Opinions are public domain.'],
+    ['overruled.csv', 'Overruled precedents (CSV)', 'Every overruled and overruling pair, with Term, Court, issue area and whether the overruling opinion’s text confirms it.', 'Congress.gov Constitution Annotated table (CRS, public domain), cross-checked with the Supreme Court Database and opinion text.'],
+    ['overruled.json', 'Overruled precedents (JSON)', 'The same pairs as JSON.', 'As above.'],
+    ['trends.csv', 'Trends across Terms (CSV)', 'Per Term: cases, unanimity %, 5–4 decisions, liberal %, reversal %, precedents altered and state or local laws struck down.', 'Supreme Court Database (Spaeth et al.), Version 2026 Release 01 and Legacy Release 07.'],
+    ['trends.json', 'Trends across Terms (JSON)', 'The same series as JSON, with column names.', 'As above.']
+  ];
+  const kb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1000)) + ' KB';
+  function viewData() {
+    app().innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    Promise.all([loadGlobal('downloads', 'DOWNLOADS').catch(() => ({})), loadGlobal('feeds', 'FEEDS').catch(() => null)]).then(([D, F]) => {
+      if (!/^#\/data/.test(location.hash)) return;
+      const abs = p => 'https://lexconstitutio.com/' + p;
+      const feeds = (F && F.feeds) || [];
+      const main = feeds.filter(f => !/^topic-/.test(f.id)), topics = feeds.filter(f => /^topic-/.test(f.id));
+      const frow = f => `<li><a href="feeds/${esc(f.id)}.xml" target="_blank" rel="noopener">${esc(f.title.replace(/^Lex Constitutio: /, ''))}</a> <span class="muted-line">${f.n} items</span> <button class="btn btn-ghost btn-sm" data-copy="${esc(abs('feeds/' + f.id + '.xml'))}">Copy feed address</button></li>`;
+      app().innerHTML = `<div class="fade-in"><div class="prose">
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><span>Data &amp; feeds</span></div>
+        <h1>Data &amp; feeds</h1>
+        <p>Free downloads of the site’s data, and feeds to follow new articles and decisions in a feed reader (no account or email needed).</p>
+        <h2>Downloads</h2>
+        <div class="st-scroll"><table class="st-table ov-table"><thead><tr><th>File</th><th>What it holds</th><th>Rows</th><th>Size</th><th>Sources</th></tr></thead><tbody>
+        ${DL.map(([f, t, d, s]) => { const info = D[f] || {}; return `<tr><td data-l="File"><a href="downloads/${f}" download>${esc(t)}</a><div class="m">${f}</div></td><td data-l="Holds">${esc(d)}</td><td data-l="Rows">${info.rows != null ? fmt(info.rows) : '—'}</td><td data-l="Size">${info.bytes ? kb(info.bytes) : '—'}</td><td data-l="Sources">${esc(s)}</td></tr>`; }).join('')}
+        </tbody></table></div>
+        <h2>Credits and licence</h2>
+        <ul>
+          <li><b>Supreme Court Database</b> (Harold J. Spaeth et al., Washington University Law): case identifiers, Terms, dates, issue areas, votes and precedent-alteration codes. Cite it if you use the case or trends files.</li>
+          <li><b>Constitution Annotated</b> (Congressional Research Service, Library of Congress): the table of overruled decisions. A U.S. government work, public domain.</li>
+          <li><b>OpenAlex</b>: article citation counts, released under CC0.</li>
+          <li><b>Caselaw Access Project</b> (Harvard Law School Library) and <b>CourtListener</b> (Free Law Project): the citation graph behind case pages. Not redistributed here as a file.</li>
+          <li><b>Oyez</b> text is CC BY-NC and is not included in any download. Article abstracts and full texts are not included either; they remain with their publishers.</li>
+        </ul>
+        <p>The compilation (matching, checking and layout) is Lex Constitutio’s. Use it freely for research and teaching with credit to <em>Lex Constitutio</em> and the sources above; the sources’ own terms apply to their parts.</p>
+        <h2>Feeds</h2>
+        <p>Atom feeds, rebuilt whenever the site’s data is refreshed (<code>python scripts/build_feeds.py</code>). Paste an address into any feed reader.</p>
+        ${main.length ? `<ul class="rc-feeds">${main.map(frow).join('')}</ul>` : '<p class="muted-line">Feeds are not built yet.</p>'}
+        ${topics.length ? `<details><summary>One feed per topic (${topics.length})</summary><ul class="rc-feeds">${topics.map(frow).join('')}</ul></details>` : ''}
+      </div></div>`;
+      app().querySelectorAll('[data-copy]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copy).then(() => toast('Feed address copied')));
+    });
+  }
+
+  /* ---------------------------------------------------------------- articles lookup */
+  let ART = null;
+  const arts = () => ART || (ART = new Map(((window.CL_DATA && window.CL_DATA.articles) || []).map(a => [a.id, a])));
+  const journals = () => new Map(((window.CL_DATA && window.CL_DATA.journals) || []).map(j => [j.id, j.name]));
+  const topicNames = () => new Map(((window.CL_DATA && window.CL_DATA.topics) || []).map(t => [t.id, t.name]));
+  const csvCell = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
+
+  /* ---------------------------------------------------------------- My list: folders and exports */
+  const FK = 'cl-folders';
+  const folders = () => { const f = store.get(FK, null); return f && f.names ? f : { names: [], of: {} }; };
+  let curFolder = '*';   // '*' all, '' unfiled, or a folder name
+  function savedItems() {
+    const A = arts(); return store.get('cl-saved', []).map(id => A.get(id)).filter(Boolean);
+  }
+  function exportRows(items) {
+    const J = journals(), T = topicNames(), F = folders();
+    return items.map(a => ({ a, folder: F.of[a.id] || '', journal: J.get(a.j) || a.j, topics: (a.tp || []).map(t => T.get(t) || t).join('; ') }));
+  }
+  function toCSV(items) {
+    const rows = exportRows(items);
+    return '﻿title,authors,journal,year,volume,issue,url,folder,topics,citations\n' + rows.map(({ a, folder, journal, topics }) =>
+      [a.t, (a.a || []).join('; '), journal, a.y, a.v, a.i, a.u, folder, topics, a.c != null && !a.rv && !a.cx ? a.c : ''].map(csvCell).join(',')).join('\n');
+  }
+  function toRIS(items) {
+    return exportRows(items).map(({ a, folder, journal, topics }) => ['TY  - JOUR', ...(a.a || []).map(n => 'AU  - ' + n), 'TI  - ' + a.t, 'JO  - ' + journal, a.v ? 'VL  - ' + a.v : '', a.i ? 'IS  - ' + a.i : '',
+      a.fp ? 'SP  - ' + a.fp : '', a.y ? 'PY  - ' + a.y : '', a.u ? 'UR  - ' + a.u : '', ...(a.tp || []).map(t => 'KW  - ' + (topicNames().get(t) || t)), folder ? 'N1  - Folder: ' + folder : '', 'ER  - '].filter(Boolean).join('\r\n')).join('\r\n\r\n') + '\r\n';
+  }
+  const trailTabs = tab => `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved">Saved <span class="n">${store.get('cl-saved', []).length}</span></a><a role="tab" href="#/saved?tab=read">Read <span class="n">${store.get('cl-read', []).length}</span></a><a role="tab" href="#/saved?tab=trail" class="${tab === 'trail' ? 'on' : ''}">Trail <span class="n">${store.get(TK, []).length}</span></a></div>`;
+
+  function enhanceSaved() {
+    const root = app(), bar = root.querySelector('.toolbar'), cards = root.querySelector('.cards');
+    if (!bar || !cards) return;
+    const items = savedItems();
+    const F = folders();
+    const save = () => store.set(FK, F);
+    const cardEls = [...cards.querySelectorAll('.card')];
+    const idOf = c => (c.querySelector('.save-btn') || {}).dataset ? c.querySelector('.save-btn').dataset.id : '';
+    let strip = $('rc-folders');
+    if (!strip) { strip = document.createElement('div'); strip.id = 'rc-folders'; strip.className = 'rc-folders'; bar.parentNode.insertBefore(strip, bar); }
+    const countIn = f => cardEls.filter(c => f === '*' ? true : (F.of[idOf(c)] || '') === f).length;
+    function apply() {
+      if (curFolder !== '*' && curFolder !== '' && !F.names.includes(curFolder)) curFolder = '*';
+      for (const c of cardEls) { const f = F.of[idOf(c)] || ''; c.hidden = !(curFolder === '*' || f === curFolder); }
+      const shown = cardEls.filter(c => !c.hidden).length, cnt = bar.querySelector('.count');
+      if (cnt) cnt.innerHTML = `<b>${shown}</b> saved article${shown === 1 ? '' : 's'}${curFolder !== '*' ? ` in ${curFolder === '' ? 'Unfiled' : esc(curFolder)}` : ''}`;
+      const chip = (v, label) => `<button class="rc-chip${curFolder === v ? ' on' : ''}" data-f="${esc(v)}">${esc(label)} <span class="n">${countIn(v)}</span></button>`;
+      strip.innerHTML = `<div class="rc-chips" role="tablist" aria-label="Folders">${chip('*', 'All')}${F.names.map(n => chip(n, n)).join('')}${F.names.length ? chip('', 'Unfiled') : ''}<button class="rc-chip rc-new" data-new>+ New folder</button></div>`
+        + (curFolder && curFolder !== '*' ? `<div class="rc-fold-tools"><button class="btn btn-ghost btn-sm" data-ren>Rename folder</button><button class="btn btn-ghost btn-sm" data-del>Delete folder</button></div>` : '');
+      strip.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { curFolder = b.dataset.f; apply(); });
+      strip.querySelector('[data-new]').onclick = () => { const n = (prompt('Name the new folder') || '').trim(); if (!n) return; if (!F.names.includes(n)) F.names.push(n); save(); curFolder = n; fillSelects(); apply(); };
+      const ren = strip.querySelector('[data-ren]'), del = strip.querySelector('[data-del]');
+      if (ren) ren.onclick = () => { const n = (prompt('Rename folder', curFolder) || '').trim(); if (!n || n === curFolder) return; if (F.names.includes(n)) { toast('A folder with that name exists'); return; } F.names[F.names.indexOf(curFolder)] = n; for (const k of Object.keys(F.of)) if (F.of[k] === curFolder) F.of[k] = n; curFolder = n; save(); fillSelects(); apply(); };
+      if (del) del.onclick = () => { if (!confirm(`Delete the folder “${curFolder}”? Its articles stay in your list, unfiled.`)) return; F.names = F.names.filter(n => n !== curFolder); for (const k of Object.keys(F.of)) if (F.of[k] === curFolder) delete F.of[k]; curFolder = '*'; save(); fillSelects(); apply(); };
+    }
+    function fillSelects() {
+      for (const c of cardEls) {
+        let s = c.querySelector('.rc-sel');
+        if (!s) { s = document.createElement('select'); s.className = 'select rc-sel'; s.setAttribute('aria-label', 'Folder'); c.appendChild(s);
+          s.onchange = () => { const id = idOf(c); let v = s.value;
+            if (v === '\__new__') { v = (prompt('Name the new folder') || '').trim(); if (!v) { s.value = F.of[id] || ''; return; } if (!F.names.includes(v)) F.names.push(v); }
+            if (v) F.of[id] = v; else delete F.of[id]; save(); fillSelects(); apply(); }; }
+        s.innerHTML = `<option value="">Unfiled</option>${F.names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}<option value="\__new__">New folder…</option>`;
+        s.value = F.of[idOf(c)] || '';
+      }
+    }
+    fillSelects(); apply();
+    // exports (respect the folder being viewed)
+    const btns = bar.querySelector('div:last-child');
+    if (btns && !$('rc-csv-all')) {
+      const mk = (id, label) => { const b = document.createElement('button'); b.className = 'btn btn-ghost btn-sm'; b.id = id; b.textContent = label; btns.insertBefore(b, btns.firstChild); return b; };
+      const pick = () => items.filter(a => curFolder === '*' || (F.of[a.id] || '') === curFolder);
+      mk('rc-ris', 'Download RIS').onclick = () => download('conlaw-saved.ris', toRIS(pick()), 'application/x-research-info-systems');
+      mk('rc-csv-all', 'Download CSV').onclick = () => download('conlaw-saved.csv', toCSV(pick()), 'text/csv');
+    }
+  }
+
+  /* ---------------------------------------------------------------- research trail */
+  const TK = 'cl-trail', TOFF = 'cl-trail-off', TMAX = 150;
+  const KINDS = { article: 'Article', case: 'Case', author: 'Author', justice: 'Justice', statutes: 'Statute', book: 'Book', overruled: 'Overruled precedents', stats: 'Statistics', check: 'Brief checker', guide: 'Guide', corner: 'Originalist’s Corner', library: 'Library', syllabi: 'Course outline', search: 'Search', docket: 'Docket', justices: 'Justices', books: 'Books', impact: 'Rankings', topics: 'Topics', journals: 'Journals', scotus: 'Supreme Court', data: 'Data', doctrine: 'Guide' };
+  let trailTimer = 0;
+  function recordTrail() {
+    clearTimeout(trailTimer);
+    const h = location.hash, seg = h.replace(/^#\/?/, '').split('?')[0].split('/')[0];
+    if (!seg || !KINDS[seg] || store.get(TOFF, false)) return;
+    let tries = 0;
+    const attempt = () => {
+      if (location.hash !== h) return;
+      const t = (document.querySelector('#app h1') || {}).textContent;
+      if (!t || /^loading/i.test(t.trim())) { if (++tries < 8) trailTimer = setTimeout(attempt, 400); return; }
+      if (seg === 'search' && !/[?&](q|topic|j)=/.test(h)) return;   // an unfiltered article list is not worth remembering
+      const list = store.get(TK, []).filter(x => x.h !== h);
+      list.unshift({ h, t: t.trim().replace(/\s+/g, ' ').slice(0, 140), k: seg, ts: Date.now() });
+      store.set(TK, list.slice(0, TMAX));
+      const el = $('trail-count'); if (el) el.textContent = Math.min(list.length, TMAX);
+    };
+    trailTimer = setTimeout(attempt, 500);
+  }
+  function viewTrail() {
+    const list = store.get(TK, []), off = store.get(TOFF, false);
+    const day = ts => { const d = new Date(ts), t = new Date(); const s = x => x.toDateString(); return s(d) === s(t) ? 'Today' : s(d) === s(new Date(t - 864e5)) ? 'Yesterday' : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); };
+    let last = '';
+    app().innerHTML = `<div class="fade-in"><div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>My list</span></div>
+      <h1>My list</h1><p>Your research trail: the pages you opened recently, newest first. Stored in this browser only.</p>${trailTabs('trail')}</div>
+      <div class="layout" style="grid-template-columns:1fr"><div>
+        <div class="toolbar"><div class="count"><b>${list.length}</b> page${list.length === 1 ? '' : 's'} in the trail</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="rc-off"><input type="checkbox" id="trail-off"${off ? ' checked' : ''}> Pause recording</label><button class="btn btn-ghost btn-sm" id="trail-clear"${list.length ? '' : ' disabled'}>Clear history</button></div></div>
+        ${list.length ? `<ul class="rc-trail">${list.map(x => { const g = day(x.ts), head = g !== last ? `<li class="rc-day">${esc(g)}</li>` : ''; last = g;
+          return head + `<li><a href="${esc(x.h)}">${esc(x.t)}</a><span class="m">${esc(KINDS[x.k] || '')} · ${new Date(x.ts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span></li>`; }).join('')}</ul>`
+        : `<div class="empty"><h3>Nothing in your trail yet</h3><p>${off ? 'Recording is paused.' : 'Articles, cases, authors and other pages you open will appear here.'}</p></div>`}
+      </div></div></div>`;
+    $('trail-clear').onclick = () => { if (!confirm('Clear your research trail?')) return; store.set(TK, []); viewTrail(); const el = $('trail-count'); if (el) el.textContent = 0; };
+    $('trail-off').onchange = e => { store.set(TOFF, e.target.checked); toast(e.target.checked ? 'Trail recording paused' : 'Trail recording on'); };
+  }
+
+  /* ---------------------------------------------------------------- feed links on list pages */
+  function decorateFeeds() {
+    const h = location.hash.replace(/^#\/?/, ''), seg = h.split('?')[0].split('/')[0];
+    const head = document.querySelector('#app .page-head');
+    if (!head || head.querySelector('.rc-feedlink')) return;
+    let f = null, label = '';
+    const q = new URLSearchParams(h.split('?')[1] || '');
+    if (seg === 'topics') { f = 'new-articles'; label = 'new articles'; }
+    else if (seg === 'search') { const t = q.get('topic'); f = t ? 'topic-' + t : 'new-articles'; label = t ? 'this topic' : 'new articles'; }
+    else if (seg === 'scotus' && !q.get('q')) { f = 'decided-cases'; label = 'newly decided cases'; }
+    else if (seg === 'overruled') { f = 'overruled'; label = 'new overrulings'; }
+    if (!f) return;
+    loadGlobal('feeds', 'FEEDS').then(F => {
+      if (!F || !F.feeds.some(x => x.id === f) || head.querySelector('.rc-feedlink')) return;
+      const p = document.createElement('p'); p.className = 'rc-feedlink';
+      p.innerHTML = `<a href="feeds/${esc(f)}.xml" target="_blank" rel="noopener" title="Atom feed: add this address to a feed reader">Follow ${esc(label)} by feed</a> · <a href="#/data">Data &amp; feeds</a>`;
+      head.appendChild(p);
+    }).catch(() => {});
+  }
+  window.addEventListener('hashchange', () => { recordTrail(); setTimeout(decorateFeeds, 700); });
+  window.addEventListener('load', () => { recordTrail(); setTimeout(decorateFeeds, 900); const el = $('trail-count'); if (el) el.textContent = store.get(TK, []).length; });
+
+  /* ---------------------------------------------------------------- related articles */
+  // Scores every other article by: Supreme Court cases both cite (rarer cases count more), shared topics, shared keywords,
+  // direct citation either way, and later articles that cite both (read from the footnote index). All computed from the
+  // site's own data in the browser; no outside calls.
+  const decadeOf = a => Math.floor((a.y || 0) / 10) * 10;
+  let XLmap = null;
+  function loadXL() {
+    if (XLmap) return Promise.resolve(XLmap);
+    return loadGlobal('xl-index', 'XL_INDEX').then(ix => Promise.all((ix.art || []).map(j => loadScript('data/xl/art/' + j + '.js').catch(() => {})))).then(() => {
+      const caseOf = new Map(), df = new Map();
+      for (const [id, r] of Object.entries(window.XL_ART || {})) {
+        const cs = (r.c || []).map(x => x[0]); caseOf.set(id, new Set(cs));
+        for (const c of cs) df.set(c, (df.get(c) || 0) + 1);
+      }
+      return (XLmap = { caseOf, df });
+    });
+  }
+  const ftDecade = d => loadGlobal('ft-index', 'FT_INDEX').then(ix => (ix.art || []).includes(String(d)) ? loadScript('data/ft/art-' + d + '.js').catch(() => {}) : null).then(() => window.FT_ART || {});
+  function relatedArticles(a, el) {
+    if (!el) return;
+    const A = arts(), J = journals(), T = topicNames();
+    const kw = new Set((a.kw || []).map(k => k.toLowerCase())), tp = new Set(a.tp || []);
+    const cand = new Map();   // id -> {s, why:Set}
+    const bump = (id, s, why) => { if (id === a.id || !A.has(id)) return; const c = cand.get(id) || { s: 0, why: {} }; c.s += s; c.why[why] = (c.why[why] || 0) + 1; cand.set(id, c); };
+    for (const b of A.values()) {
+      if (b === a) continue;
+      let s = 0, n = 0;
+      for (const t of b.tp || []) if (tp.has(t)) { s += 2; n++; }
+      for (const k of b.kw || []) if (kw.has(k.toLowerCase())) { s += 1; n++; }
+      if (s >= 4) bump(b.id, s, 'topic');
+    }
+    const draw = (stage) => {
+      const list = [...cand].map(([id, c]) => [A.get(id), c]).sort((x, y) => y[1].s - x[1].s || (y[0].c || 0) - (x[0].c || 0)).slice(0, 6);
+      if (!list.length) return;
+      const reason = c => [c.why.case ? `cites ${c.why.case} of the same Supreme Court case${c.why.case === 1 ? '' : 's'}` : '', c.why.cites ? 'cites or is cited by this article' : '', c.why.citer ? `${c.why.citer} later article${c.why.citer === 1 ? '' : 's'} cite both` : '', c.why.topic ? 'shared topics' : ''].filter(Boolean).join(' · ');
+      el.innerHTML = `<h2>Related articles</h2><ul class="mini-list rc-rel">${list.map(([b, c]) => `<li><a class="t" href="#/article/${encodeURIComponent(b.id)}">${esc(b.t)}</a><div class="m">${esc((b.a || []).slice(0, 2).join(', ') || 'Author not listed')} · ${esc(J.get(b.j) || '')}${b.y ? ' · ' + b.y : ''}${b.c != null && !b.rv && !b.cx ? ' · ' + fmt(b.c) + ' citations' : ''}</div><div class="m rc-why">${esc(reason(c))}</div></li>`).join('')}</ul>
+        <p class="muted-line" style="font-size:12px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index${stage < 2 ? '…' : '.'}</p>`;
+    };
+    draw(0);
+    const tok = location.hash;
+    loadXL().then(X => {
+      if (location.hash !== tok) return;
+      const mine = X.caseOf.get(a.id);
+      if (mine && mine.size) {
+        const shared = new Map();
+        for (const [id, cs] of X.caseOf) { if (id === a.id) continue; let s = 0, n = 0; for (const c of cs) if (mine.has(c)) { s += 1 / Math.log(2 + (X.df.get(c) || 1)); n++; } if (n) shared.set(id, [s, n]); }
+        for (const [id, [s, n]] of shared) { bump(id, Math.min(8, s * 3), 'case'); cand.get(id).why.case = n; }
+      }
+      draw(1);
+      return ftDecade(decadeOf(a)).then(F => {
+        if (location.hash !== tok) return;
+        const r = F[a.id]; if (!r) return;
+        const mineCited = new Set((r.a || []).map(x => x[0])), mineBy = new Set(r.b || []);
+        for (const id of mineCited) bump(id, 5, 'cites');
+        for (const id of mineBy) bump(id, 5, 'cites');
+        // shared citers: articles whose "cited by" list overlaps this one's (bibliographic coupling on the citing side)
+        const top = [...cand].sort((x, y) => y[1].s - x[1].s).slice(0, 40).map(x => A.get(x[0]));
+        const decs = [...new Set(top.map(decadeOf))].slice(0, 3);
+        return Promise.all(decs.map(ftDecade)).then(() => {
+          if (location.hash !== tok) return;
+          const FT = window.FT_ART || {};
+          if (mineBy.size) for (const b of top) { const rb = FT[b.id]; if (!rb) continue; let n = 0; for (const x of rb.b || []) if (mineBy.has(x)) n++; if (n) { bump(b.id, Math.min(6, n * 2), 'citer'); cand.get(b.id).why.citer = n; } }
+        });
+      });
+    }).catch(() => {}).then(() => draw(2));
+  }
+
+  window.LexResearch = { viewCheck, viewData, viewTrail, enhanceSaved, relatedArticles, trailTabs, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
+})();
