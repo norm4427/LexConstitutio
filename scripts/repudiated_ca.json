@@ -1,0 +1,134 @@
+{
+ "_note": "Decisions the Constitution Annotated (CRS, 2022 GPO edition, public domain) itself describes as repudiated, abandoned, disavowed or no longer good law without listing them as overruled in its table. q is verbatim from data/raw/conan/<g>.txt (checked by build_overruled.py); cites are the decision described.",
+ "items": [
+  {
+   "cite": "412 U.S. 669",
+   "k": "No longer good law",
+   "g": "g10",
+   "q": "suggests that SCRAP is no longer good law",
+   "by": [
+    "568 U.S. 398"
+   ],
+   "part": 0
+  },
+  {
+   "cite": "122 U.S. 543",
+   "k": "Repudiated",
+   "g": "g9",
+   "q": "both of which in effect repudiate Runkle",
+   "by": [
+    "148 U.S. 84",
+    "197 U.S. 334"
+   ],
+   "part": 0
+  },
+  {
+   "cite": "60 U.S. 393",
+   "k": "Superseded by constitutional amendment",
+   "g": "g11",
+   "q": "Dred Scott’s holding was superseded by the first section of the Fourteenth Amendment",
+   "by": [],
+   "part": 0
+  },
+  {
+   "cite": "478 U.S. 328",
+   "k": "Disavowed in part",
+   "g": "g35",
+   "q": "this use of the argument in Posadas was disavowed in 44 Liquormart, Inc. v. Rhode Island, 517 U.S. 484 (1996)",
+   "by": [
+    "517 U.S. 484"
+   ],
+   "part": 1
+  },
+  {
+   "cite": "295 U.S. 495",
+   "k": "Repudiated in part",
+   "g": "g8",
+   "q": "the Court repudiated the Schechter distinction between “direct” and “indirect” effects",
+   "by": [
+    "402 U.S. 146"
+   ],
+   "part": 1
+  },
+  {
+   "cite": "264 U.S. 146",
+   "k": "Superseded in part",
+   "g": "g19",
+   "q": "that limitation has been superseded by subsequent developments in our jurisprudence",
+   "by": [
+    "568 U.S. 23"
+   ],
+   "part": 1
+  },
+  {
+   "cite": "298 U.S. 587",
+   "k": "Overruled (stated in the text, not in the table)",
+   "g": "g28",
+   "q": "(overruling Adkins v. Children’s Hospital, 261 U.S. 525 (1923) and Morehead v. New York ex rel. Tipaldo, 298 U.S. 587 (1936))",
+   "by": [
+    "300 U.S. 379"
+   ],
+   "part": 0
+  },
+  {
+   "cite": "401 U.S. 532",
+   "k": "Disapproved, virtually overruled",
+   "g": "g28",
+   "q": "Labine was strongly disapproved, however, and virtually overruled in Trimble v. Gordon",
+   "by": [
+    "430 U.S. 762"
+   ],
+   "part": 0
+  },
+  {
+   "cite": "193 U.S. 430",
+   "k": "Disavowed",
+   "g": "g25",
+   "q": "was not expressly disavowed until United States v. Raines",
+   "by": [
+    "362 U.S. 17"
+   ],
+   "part": 0
+  },
+  {
+   "cite": "453 U.S. 454",
+   "k": "Disavowed in part",
+   "g": "g18",
+   "q": "the Court disavowed this understanding of Belton",
+   "by": [
+    "556 U.S. 332"
+   ],
+   "part": 1
+  },
+  {
+   "cite": "274 U.S. 531",
+   "k": "Approach “long since discarded”",
+   "g": "g19",
+   "q": "decided during an era characterized by exacting review of economic legislation under an approach that ‘has long since been discarded.’",
+   "by": [
+    "512 U.S. 26"
+   ],
+   "part": 1
+  },
+  {
+   "cite": "275 U.S. 142",
+   "k": "Approach “long since discarded”",
+   "g": "g19",
+   "q": "decided during an era characterized by exacting review of economic legislation under an approach that ‘has long since been discarded.’",
+   "by": [
+    "512 U.S. 26"
+   ],
+   "part": 1
+  },
+  {
+   "cite": "276 U.S. 440",
+   "k": "Approach “long since discarded”",
+   "g": "g19",
+   "q": "decided during an era characterized by exacting review of economic legislation under an approach that ‘has long since been discarded.’",
+   "by": [
+    "512 U.S. 26"
+   ],
+   "part": 1
+  }
+ ]
+}

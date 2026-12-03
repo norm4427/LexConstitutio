@@ -1502,6 +1502,9 @@
           ${list.map(p => `<tr><td data-l="Overruled decision">${ovCase(p.o)}${p.p ? ' <span class="ov-part">in part</span>' : ''}</td><td data-l="Overruled by">${ovCase(p.g)} ${ovMark(p)}${p.t ? `<div class="m">${esc(p.t)}</div>` : ''}</td><td data-l="Term">${esc(p.y)}</td><td data-l="Court">${esc(p.c)}</td><td data-l="Issue area">${esc(O.areas[p.a] || '')}</td><td data-l="Years">${gap(p) != null ? gap(p) : ''}</td></tr>`).join('')}
         </tbody></table></div>` : '<p class="muted-line">No overrulings match.</p>'}
         <p class="ov-legend"><b>✓</b> checked: the overruling opinion names the case and says it is overruled (U.S. Reports text from the Caselaw Access Project, or the opinion on file). <b>?</b> the opinion’s text was read but does not use overruling wording for that case: <i>Plessy</i> and <i>Brown</i> is the best-known example, as Brown limited itself to public schools. <b>–</b> the opinion text is not cached, so not checked. “Years” counts from the overruled decision to the overruling one.</p>
+        ${(O.rep || []).length ? `<div class="ov-rep"><h2>Repudiated or abandoned, not formally overruled</h2>
+          <p class="muted-line">${O.rep.length} decisions that the Constitution Annotated itself describes as repudiated, abandoned, disavowed or no longer good law, without listing them as overruled. Each quotation is from the Constitution Annotated; this is the Court’s treatment as that source describes it, not a ruling on whether the decision can still be cited.</p>
+          <ul class="mini-list">${O.rep.map(r => `<li><span class="ov-rep-k">${esc(r.k)}</span> ${ovCase(r.c)}${r.p ? ' <span class="ov-part">in part</span>' : ''}${r.by.length ? `<div class="m">By ${r.by.map(ovCase).join('; ')}</div>` : ''}<div class="m"><q>${esc(r.q)}</q></div></li>`).join('')}</ul></div>` : ''}
         ${flagged.length ? `<details class="ov-flag"><summary>${flagged.length} decisions the Supreme Court Database codes as altering precedent, with no overruled case named in our sources</summary><ul class="mini-list">${flagged.map(c => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${esc(c.cit || '')}${c.dec ? ' · ' + esc(c.dec.slice(0, 4)) : ''}</div></li>`).join('')}</ul></details>` : ''}
         <div class="ov-src"><h2>Sources</h2>
           <p>Pairs: the Congress.gov <a href="https://constitution.congress.gov/resources/decisions-overruled/" target="_blank" rel="noopener">Constitution Annotated, Table of Supreme Court Decisions Overruled by Subsequent Decisions</a> (Congressional Research Service, a U.S. government work in the public domain; read from the 2022 GPO edition on <a href="https://www.govinfo.gov/app/collection/conan" target="_blank" rel="noopener">GovInfo</a>, so it runs through June 2022 and covers constitutional decisions only), merged with Wikipedia’s <a href="https://en.wikipedia.org/wiki/List_of_overruled_United_States_Supreme_Court_decisions" target="_blank" rel="noopener">List of overruled United States Supreme Court decisions</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>; names, citations and topic headings only), which adds statutory and recent overrulings.</p>
@@ -1734,6 +1737,7 @@
       const more = ' <a class="ov-all" href="#/overruled">All overruled precedents →</a>';
       flag.innerHTML = (ob.length ? `<div class="pending-banner overruled"><b>Overruled</b><span>Overruled ${ob.map(p => (p.p ? 'in part by ' : 'by ') + ovCase(p.g) + ovMark(p)).join('; ')}.${more}</span></div>` : '')
         + (ov.length ? `<div class="pending-banner overrules"><b>Overrules</b><span>This decision overruled ${ov.map(p => ovCase(p.o) + (p.p ? ' (in part)' : '') + ovMark(p)).join('; ')}.${ob.length ? '' : more}</span></div>` : '')
+        + (OVX.rep || []).filter(r => r.c[0] === c.id).map(r => `<div class="pending-banner repud"><b>Repudiated</b><span>Repudiated (per Constitution Annotated): ${esc(r.k.toLowerCase())}${r.by.length ? ' by ' + r.by.map(ovCase).join('; ') : ''}. <q>${esc(r.q)}</q> <a class="ov-all" href="#/overruled">Details →</a></span></div>`).join('')
         + (!ob.length && !ov.length && OVX.flag.includes(c.id) ? `<div class="pending-banner overrules"><b>Precedent</b><span>The Supreme Court Database codes this decision as altering an earlier precedent, but no overruled case is named in our sources.${more}</span></div>` : '');
     }
     function drawPrecedents() {
@@ -4560,10 +4564,10 @@
     const m = String(window.LC_VER || '').match(/^(\d{4})(\d{2})(\d{2})/);
     document.getElementById('footer-updated').textContent = 'Last updated ' + (m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : DATA.generated);
   }
+  // helpers for the smart search (app-search.js)
+  window.LexCore = { app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, articles, topicById, runSearch, parseQuery, card, loadData };
   window.addEventListener('hashchange', route);
   persistSaved();
   persistRead();
   route();
 })();
-  // helpers for the smart search (app-search.js)
-  window.LexCore = { app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, articles, topicById, runSearch, parseQuery, card, loadData };

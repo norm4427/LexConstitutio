@@ -226,3 +226,12 @@ a.tr-row:hover span { text-decoration: underline; }
 }
 .ov-legend { font-size: 13px; color: var(--ink-3); margin: 12px 0; }
 .pending-banner.overruled span, .pending-banner.overrules span { min-width: 0; overflow-wrap: anywhere; }
+
+.pending-banner.repud { border-color: var(--line-2); background: var(--bg-elev); }
+.pending-banner.repud b { background: var(--ink-3); color: var(--bg); }
+.pending-banner.repud span { min-width: 0; overflow-wrap: anywhere; }
+.pending-banner.repud q { font-style: italic; color: var(--ink-2); }
+.ov-rep { margin: 24px 0 8px; }
+.ov-rep h2 { font-size: 18px; margin: 0 0 6px; }
+.ov-rep-k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); margin-right: 6px; }
+.ov-rep q { font-style: italic; }

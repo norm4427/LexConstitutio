@@ -295,7 +295,24 @@ def main():
         outp[-1]['c'] = chief.get(outp[-1]['y']) or chief.get((outp[-1]['y'] or 0) - 1) or ''
     outp.sort(key=lambda x: (-(x['g'][3] or 0), x['g'][1]))
     # case id -> pair indexes, and scdb-flagged ids with no named precedent
-    data = {'pairs': outp, 'flag': flagged_unnamed, 'areas': stt['areas'], 'cross': {'both': len(both), 'flagged': len(flagged_unnamed), 'notflag': len(listed_not_flagged), 'unmatched': sum(1 for p in pairs if not (p['oc'] and p['gc']))}, 'gen': __import__('time').strftime('%Y-%m-%d')}
+    # decisions the Constitution Annotated itself calls repudiated / abandoned / no longer good law (not formally overruled)
+    rep = []
+    overruled_ids = {p['o'][0] for p in outp if p['o'][0]}
+    for it in json.load(open('scripts/repudiated_ca.json', encoding='utf-8'))['items']:
+        txt = re.sub(r'\s+', ' ', open(f"data/raw/conan/{it['g']}.txt", encoding='utf-8', errors='replace').read())
+        assert it['q'] in txt, ('quote not found in the Constitution Annotated text', it['cite'])
+        c = pick(by_cit.get(it['cite'], []))
+        if not c or c['id'] in overruled_ids:
+            print('  repudiated: skipped', it['cite'], bool(c))
+            continue
+        by = []
+        for b in it['by']:
+            bc = pick(by_cit.get(b, []))
+            by.append([bc['id'] if bc else None, bc['n'] if bc else b, b, cyear(bc) if bc else None])
+        rep.append({'c': [c['id'], c['n'], it['cite'], cyear(c)], 'k': it['k'], 'q': it['q'], 'by': by, 'p': it['part'], 'g': it['g']})
+    rep.sort(key=lambda r: r['c'][3] or 0)
+    print(f'repudiated per Constitution Annotated (not in the overruled table): {len(rep)}')
+    data = {'rep': rep, 'pairs': outp, 'flag': flagged_unnamed, 'areas': stt['areas'], 'cross': {'both': len(both), 'flagged': len(flagged_unnamed), 'notflag': len(listed_not_flagged), 'unmatched': sum(1 for p in pairs if not (p['oc'] and p['gc']))}, 'gen': __import__('time').strftime('%Y-%m-%d')}
     open(OUT, 'w', encoding='utf-8').write('window.OVERRULED=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';')
 
     f = lambda pred: sum(1 for p in pairs if pred(p))
