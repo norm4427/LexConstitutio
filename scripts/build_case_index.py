@@ -73,6 +73,7 @@ def main():
     for d in ('headnotes', 'summaries'):
         for p in glob.glob(f'docs/data/{d}/*.js'):
             notes.update(load_assign(p))
+    syl = json.load(open('data/raw/opinions_syl.json', encoding='utf-8')) if os.path.exists('data/raw/opinions_syl.json') else {}
     ai = {}
     for p in glob.glob('docs/data/aibriefs/*.js'):
         ai.update(load_assign(p))
@@ -116,6 +117,11 @@ def main():
                     lab = 'Syllabus' if src in ('loc', 'gpo') or (src == 'cl' and n.get('kind') == 'syllabus') else 'Headnotes'
                     blocks.append([lab, 'U.S. Reports' + (' (via CourtListener)' if src == 'cl' else ''), cut(t)])
                     ruled = True
+        if not ruled and cid in syl:   # syllabus / reporter headnotes from the opinion text (build_opinions.py --syllabi)
+            t = ws(held_part(syl[cid]['t']))
+            if len(t) >= 160:
+                blocks.append([syl[cid]['k'], 'U.S. Reports (via Caselaw Access Project)', cut(t)])
+                ruled = True
         b = ai.get(cid) or {}
         if not ruled and (b.get('holding') or '').strip():
             if not blocks:

@@ -468,8 +468,65 @@ def do_check(ids):
                         shown += 1
 
 
+def do_syllabi():
+    """Official syllabus / reporter headnotes from the cached CAP HTML for cases that have no summary on the site (caseindex.js
+    has_summary = 0): data/raw/opinions_syl.json {id: {k: 'Syllabus'|'Headnotes', t: text}}, read by build_case_index.py.
+    Pages with obvious OCR damage (tbe, tlie, ...) are skipped. Nothing is written by a model."""
+    rows = load_js('docs/data/caseindex.js')['n']
+    no = {r[0] for r in rows if not r[6]}
+    # cases a previous run already gave a syllabus (casesum source label below) stay candidates, so a re-run is stable
+    SRC_LABEL = 'U.S. Reports (via Caselaw Access Project)'
+    words = collections.Counter()
+    for f in glob.glob('docs/data/casesum/*.js'):
+        t = open(f, encoding='utf-8').read()
+        d = json.loads(t[t.index('Object.assign(window.CASESUM,') + 29:].rstrip().rstrip(';').rstrip(')'))
+        for cid, blocks in d.items():
+            for lab, src, txt in blocks:
+                if src == SRC_LABEL:
+                    no.add(cid)
+                else:
+                    words.update(re.findall(r"[a-z]{3,}", txt.lower()))
+    cases = {c['id']: c for c in load_js('docs/data/scotus.js', 'cases') if c['id'] in no}
+    by_cite = {}
+    for f in glob.glob(f'{HTML_DIR}/*.json.gz'):
+        by_cite.update({k: v['html'] for k, v in json.load(gzip.open(f, 'rt', encoding='utf-8')).items()})
+    bad = re.compile(r"\b(?:tbe|tlie|tliat|wbich|tbat|ahd|tbis|whicb)\b")
+    # OCR check: the site's own clean texts (Oyez summaries, holdings, questions) are the vocabulary; a syllabus whose words
+    # fall below 96% known is OCR-damaged (19th-century pages) and is skipped
+    vocab = {w for w, n in words.items() if n >= 3}
+    def clean(t):
+        w = re.findall(r"[a-z]{3,}", t.lower())
+        if re.search(r"\*\d|\b[a-z],[a-z]\b|[a-z]-[a-z]{1,3}\b|\b[a-z]\. [a-z]\b", t):   # stray page marks, split words
+            return False
+        return len(w) >= 20 and sum(x in vocab for x in w) / len(w) >= 0.97 and not re.search(r"[^\x00-\x7f\u2018\u2019\u201c\u201d\u2014\u2013\u00a7]", t)
+    out, skipped = {}, collections.Counter()
+    for cid, c in cases.items():
+        u = us_cite_of(c)
+        h = by_cite.get(f'{u[0]} U.S. {u[1]}') if u else None
+        if not h:
+            continue
+        head = h[:h.find('<article')]
+        for cls, label in (('syllabus', 'Syllabus'), ('headnotes', 'Headnotes')):
+            ps = re.findall(r'<p class="%s"[^>]*>(.*?)</p>' % cls, head, re.S)
+            t = '\n'.join(re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', x))).strip() for x in ps).strip()
+            if len(t) < 160:
+                continue
+            if bad.search(t):
+                skipped['ocr'] += 1
+                continue
+            if not clean(t):
+                skipped['ocr'] += 1
+                continue
+            out[cid] = {'k': label, 't': t}
+            break
+    json.dump(out, open('data/raw/opinions_syl.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    print(len(out), 'syllabi/headnotes for', len(no), 'cases without a summary;', dict(skipped))
+
+
 if __name__ == '__main__':
-    if '--fetch' in sys.argv:
+    if '--syllabi' in sys.argv:
+        do_syllabi()
+    elif '--fetch' in sys.argv:
         do_fetch(arg('--n', 600))
     elif '--build' in sys.argv:
         do_build(arg('--n', 600))
