@@ -378,3 +378,7 @@ later phases proceed.
 - **Waiting on output that does not exist yet:** core_cites output, daily OpenAlex budget for books_cites, local briefs. Usage 57% weekly. Question for the owner: should briefs resume now (delete PAUSED), or is the citator job about to use the GPU?
 
 - **Citator proxy (Dec 2)**: `build_citator.py` + `local_llm_citator.py` (case-page flag, citing list), `build_issues.py` (legal-issue chips, `#/issue/...`). Local-model pass finished; AI briefs resumed Dec 2, 9:55 PM.
+
+### 2026-12-03 (runner 48, Sonnet) - status check, no new output
+- Usage 60% weekly at start. Jobs running: local_llm_briefs, core_cites (nothing dead; PAUSED absent). `fulltext_cites.py build` rerun: no change (390,138 article->case links). `books_cites.py` hit the OpenAlex daily budget (429; 1,408 of 5,208 books cached), so it resumes tomorrow.
+- Waiting on output that does not exist yet: core_cites output, local briefs, OpenAlex daily budget. Phase 8 catch-up pending those. Uncommitted `docs/app.js` and `docs/data/books.js` belong to other sessions; left alone. No questions for the owner.
