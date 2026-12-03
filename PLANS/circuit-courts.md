@@ -1,0 +1,59 @@
+# Plan: Cases section with Circuit courts, and a circuit-splits page
+
+Owner's request: rename "Supreme Court" to "Cases", add a circuit-courts section that mirrors the Supreme Court pages (opinions, oral arguments), plus a page for circuit splits and cases likely headed to the Supreme Court. Planning only; no code written.
+
+## Principles
+- Free-to-reuse sources only. Federal court opinions are public domain (17 U.S.C. 105 covers government works; opinions are not copyrightable). No blocks bypassed: SCOTUSblog (Cloudflare), Justia (captchas) and Digital Commons stay off the list.
+- Quota-aware: the CourtListener key allows about 125 API requests a day, shared with the daily runner. Bulk files and GovInfo cost no CourtListener quota, so they carry the backfill; the API is only for daily top-ups and lookups.
+
+## Data sources (in order of use)
+1. **CourtListener bulk data** (Free Law Project, S3 CSV dumps, CC0 for the data; opinion text is public domain): `opinion-clusters`, `opinions`, `dockets`, `citations`, `citation-map`, updated monthly. This is the backbone: cluster metadata, citation graph (feeds the citator and network already built), judges, dates. Download once per month to `data/raw/cl-bulk/`; the files are tens of GB, so filter streaming to federal appellate courts (`ca1`..`ca11`, `cadc`, `cafc`) and drop everything else on read. Needs only disk and time, not API requests.
+2. **GovInfo USCOURTS** (govinfo.gov, bulk data and API, public domain): opinions from many circuits and districts, but coverage is uneven and mostly 2004 on. Use it as a cross-check and to fill CourtListener gaps (published PDF plus structured metadata). Its API has its own key (api.data.gov, the owner already has a data.gov key).
+3. **The courts' own pages**: each circuit publishes recent opinions (e.g. ca9.uscourts.gov, ca5.uscourts.gov RSS feeds). Use RSS/JSON feeds only, honour robots.txt, back off on any 403. Value: same-day freshness for the daily refresh, and **oral-argument audio** (most circuits post MP3s: 1st, 2nd (partial), 3rd, 4th, 5th, 6th, 7th, 8th, 9th (also video), 10th, 11th, D.C., Federal). CourtListener also mirrors audio (its `audio` endpoint, public domain recordings), so try that first and link out to the court's own page when the file is not mirrored.
+4. **Supreme Court side for "likely to go up"**: supremecourt.gov docket pages (already used by `scotus_daily.py`) give cert petitions with the lower court named. The petition PDFs, where posted, contain the "circuit split" argument. Counts of petitions, amicus filings and "relists" are public signals.
+
+Not usable: SCOTUSblog (blocked), Westlaw/Lexis, PACER (paid; RECAP archive on CourtListener is fine where already uploaded), Justia, Casetext.
+
+## Scope
+- Courts: 13 courts of appeals (1st-11th, D.C., Federal). Not district courts, not state courts. Phase 1 starts with published opinions only; unpublished (non-precedential) are excluded at first because they are 85% of volume and rarely matter.
+- Years: published opinions from **1993 onward** first (CourtListener coverage is solid; about 7-9k published opinions a year across circuits, about 250k total), with **2010 onward** as the minimum viable slice (about 110k). Older (F.2d era back to 1950) is a later phase only if the owner wants it.
+- Constitutional relevance filter so the site stays about constitutional law: keep opinions that cite the Constitution or an amendment, or cite a site-indexed Supreme Court constitutional case (reuse the issue codes and the citator's SC citation matching). That cuts the set to about 15-20% (roughly 40-50k opinions for 1993+).
+
+## Storage
+- Public-domain opinion text goes to Cloudflare R2 (`rclone` remote `r2:`) as one JSON per opinion, `circuit/<court>/<year>/<id>.json`, same pattern as the Supreme Court opinion mirror. Site only ships small index files (`docs/data/circuit-index/<court>-<year>.js`: id, name, citation, date, judges, disposition, SC cases cited, tags), loaded per court-year like the citator files. Estimated R2: 45k opinions x about 40 KB = under 2 GB; well inside the free tier (10 GB).
+- Audio: link to the court's file or CourtListener's mirror; do not re-host unless the licence is clear (public-domain recordings can go to R2 by the same rule as the existing SC audio).
+- The git repo gets only indexes (target under 60 MB), never the opinions.
+
+## Circuit-split detection (all computed, labelled as such)
+Honest framing: there is no free authoritative list of splits (Westlaw and Bloomberg have editorial ones). We can compute **candidates**, with sourced evidence, and say so, as the citator does.
+1. **Explicit split language in opinions** (strongest, cheapest): regex plus local-model confirmation over circuit opinion text for "circuit split", "split among the circuits", "we join the X, Y and Z circuits", "we part ways with", "we disagree with the Fifth Circuit", "the circuits are divided", "other circuits have held". Capture the sentence verbatim plus the circuits named and the issue. Group by the legal question using SCDB issue codes, cited statutes/constitutional clauses and cited SC cases.
+2. **Cert-stage signals**: SC petitions whose text or the Court's own docket entries mention a split; Court's later opinions often write "we granted certiorari to resolve a split among the Courts of Appeals" (extractable from SC opinions already on file: gives a verified historic set of resolved splits, ideal for testing the detector's precision).
+3. **Opposite outcomes on the same cited authority**: for a given SC case or statute section, circuit opinions that cite it and diverge in disposition (needs the local model; later phase).
+4. **Likelihood scoring for "might go to the Supreme Court"**: a transparent score = number of circuits on each side, recent petitions filed on the issue, Solicitor General involvement, a federal statute held unconstitutional (near-automatic cert), en banc dissents, and issue-code base rate; reuse the outcome-model machinery. Show the inputs, never a bare probability.
+Validation: backtest on resolved splits (from method 2) before publishing; list only candidates with a quoted source sentence; err on exclusion.
+
+## UI
+- Header: rename **Supreme Court** to **Cases**. Inside, a segmented switch **Supreme Court | Circuit courts** in the existing style (the Supreme Court page keeps its tabs, no Cases/Justices toggle). Routes: keep `#/scotus` working (redirect/alias), add `#/circuits`, `#/circuit/<court>`, `#/splits`. Update the nav key map, sitemap, footer, search index.
+- Circuit case page mirrors the SC case page: Overview, Opinion (reuse the opinion reader, reading from R2), Citations (reuse the citator/network, circuit-to-SC edges), Oral argument (audio/video link), Judges (panel and author, link to the Federal Judicial Center biography database, public), and "Supreme Court review" (cert history if any).
+- Circuit pages: per-circuit court page (recent opinions, panel stats, reversal rate from SC reviews), a **Splits** page (issue, circuits on each side, quoted source sentences, petition status, likelihood inputs), and a "Watchlist" of cases with pending petitions.
+- Phone first; compact lists; "Computed, not editorial" notice on splits as on citator flags.
+
+## Effort and cost (Claude usage is the scarce resource)
+Mostly local/Python and background jobs; Claude sessions only for design and UI. Rough weekly-limit cost:
+| Phase | Work | Claude usage |
+|---|---|---|
+| 0 | Confirm bulk-file access, court RSS/robots, audio availability per circuit; sample 200 opinions | about 1% |
+| 1 | Bulk filter to constitutional-relevant published opinions 2010+, indexes, R2 upload, circuit case pages (reuse opinion reader), Cases/Circuit switch and rename | about 6-8% (one Opus design pass, rest Sonnet) |
+| 2 | Oral-argument audio links, per-circuit pages, judges, daily refresh via RSS plus 20-30 CourtListener calls/day | about 3% |
+| 3 | Split detector (regex, then local model confirm, backtest on SC-resolved splits), Splits page | about 4-5% plus local-model hours |
+| 4 | Likelihood score, pending-petition watchlist, extend years back to 1993 (and 1950 if wanted) | about 3-4% |
+Local-model work (about 130-140 requests/hour, shared): split confirmation of a few thousand candidate sentences is roughly 20-40 GPU hours; schedule behind briefs and citation fixes. Total about 17-20% of a week spread over several weeks.
+
+## Risks
+- Bulk files are large and monthly: stream-filter, keep only what is needed.
+- Free quota collisions: never run API backfills; the daily runner owns the 125/day.
+- Split detector precision: publish only quoted, verified candidates; label as computed.
+- Scope creep into districts/state courts: out of scope until asked.
+
+## Decision for the owner (one)
+Start with published opinions 2010 onward, constitutional-relevance filtered (recommended), or go back to 1993 from the start (about 2x the storage and local-model time).
