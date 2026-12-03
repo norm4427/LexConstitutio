@@ -4240,6 +4240,7 @@
       case 'docket': viewDocket(params); break;
       case 'justices': viewJustices(); break;
       case 'overruled': viewOverruled(params); break;
+      case 'network': if (window.LexNetwork) LexNetwork.view(app, decodeURIComponent(seg.slice(1).join('/'))); else viewNotFound(); break;
       case 'issue': viewIssue(decodeURIComponent(seg[1] || ''), params); break;
       case 'check': window.LexResearch ? LexResearch.viewCheck() : viewNotFound(); break;
       case 'data': window.LexResearch ? LexResearch.viewData() : viewNotFound(); break;
