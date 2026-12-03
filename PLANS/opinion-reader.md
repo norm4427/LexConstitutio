@@ -99,3 +99,13 @@ not shown in this reader in batch 1. Next steps: briefs are copyrighted; the Cou
 - Missing: cases CAP lacks or has only as orders (about 14,000 of the 27,700 site cases: memorandum orders and cert denials mostly);
   2020-2025 slip opinions (text exists only as PDF extractions in `aibriefs/op`, no pages or footnotes: needs its own parser);
   S. Ct. cases after vol 140; vols 1-149 have page labels but fewer footnotes and older citation forms (nominative reporters are mapped to U.S. cites).
+
+- Dec 3, 2026, batch 3 (`scripts/build_opinions_slip.py`): **360 opinions of 2014-2025** from the Court's own preliminary-print PDFs
+  (CourtListener was not used: its token allows 125 requests a day and the daily runner takes most of them; supremecourt.gov answered
+  scripts normally, requests 1.5 s apart). Cases decided 2020 or later with an opinion in the reader: **411 of 438** (the rest are orders);
+  2014-2019: 354 of 459 (CAP's S. Ct. volumes plus these). Text via `pdftotext -raw` (the PDFs' "Page Proof" watermark garbles a line per page
+  in normal reading order); the PDF font drops the "i"/"l" of fi/fl ligatures ("frearm"), repaired where the result is a word already seen in the
+  opinion text. Page stars (`[*N]` of the U.S. Reports page) and footnote anchors (2,426 of 2,990 footnotes anchored by the glued number;
+  the rest are listed but not anchored) are recovered; italics and block quotes are not, and 2026 slip opinions are unpaginated (no stars).
+  Links: 10,226 case cites, plus Constitution, statute and article links as before. Shards share `data/raw/op_r2/` and the `--upload` step.
+

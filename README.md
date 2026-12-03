@@ -107,6 +107,7 @@ python scripts/build_crosslinks.py     # writes xl/: articles naming cases, law 
 python scripts/build_opinions.py --fetch   # integrated opinion text: caches CAP volume HTML (page labels, footnotes) for the most-cited and essential cases (data/raw/opinions_html/)
 python scripts/build_opinions.py --build   # writes docs/data/op/<id>.js + op-index.js (parsed opinions with star pages, footnotes, linked citations; format in PLANS/opinion-reader.md); --check ID spot-checks
 python scripts/build_opinions_r2.py --all   # the rest of the opinions (U.S. vols 1-572, S. Ct. 134-140): shards in data/raw/op_r2/, uploaded to r2:lex-audio/scotus/op/, index in docs/data/op-index.js (resumable)
+python scripts/build_opinions_slip.py --all   # opinions of 2014-2025 not in CAP: the Court's own preliminary-print PDFs from supremecourt.gov (data/raw/slip_pdf/), parsed to shards in data/raw/op_r2/ and uploaded to R2 (resumable; never replaces a CAP shard)
 python scripts/build_opinions.py --syllabi   # syllabus/headnotes from the cached opinion HTML for cases with no summary (data/raw/opinions_syl.json); then python scripts/build_case_index.py
 python scripts/crs_fetch.py           # caches CRS Legal Sidebars (public domain) from EveryCRSReport in data/raw/crs/
 python scripts/flashcards_fetch.py     # caches Oyez case details (facts, conclusion, vote) in data/raw/oyez/cases/
