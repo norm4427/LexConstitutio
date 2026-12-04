@@ -9,6 +9,8 @@ the recommendation, and what was done in the meantime (if anything). The owner r
 
 ## Dec 4 (overnight run, started Dec 3 ~8:40 PM ET)
 
+- **Local-model tags for cases (queued, not live):** `enrich_case_tags.py` tags Supreme Court cases from a fixed 69-tag doctrine list using only the sourced syllabus/headnotes/holding text; each tag must have a quoted supporting phrase from that text. Hand-checked sample of 25 most-cited cases: about 90% of tags right (27 of 30), 3 wrong, and 6 of 25 cases got no tag (so it misses more than it gets wrong). Queued in the worker after the abstracts job; about 30 local hours alone on the GPU (55 shared) for the 27,172 cases with enough text; results go to `data/raw/enrich/case_tags.json`. Proposal for the site: on each case page a small "Subjects (AI-picked, local model)" chip row under the existing site topics, same notice style as the article tags, each chip hover showing the quoted phrase it came from; chips also filterable on the Supreme Court list. Options: (a) show only tags for cases with 2+ tags, (b) show all, (c) keep it off. Recommendation: (a) after you spot-check about 30 chips; stop the job any time with `data/raw/enrich/CASE_TAGS_PAUSED`.
+
 - **Local-model AI briefs (about 600 live):** still paused at your request. Options: a Sonnet review of all of them
   (about 4-6% of a week), take them offline until reviewed, or leave them live. Recommendation: Sonnet review after the
   weekly reset on Dec 7.
