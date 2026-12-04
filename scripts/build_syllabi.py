@@ -9,7 +9,7 @@ assigned section: P|ref|label (blank: the source's own title)|note, where ref is
                                  the first part, or with @words the first part that holds them)
 and may end in @<words>: the first heading or paragraph that starts with (or else contains) those words, so the link
 opens the reader at that paragraph (?p=N). A ref that can't be found is reported as a miss.   python scripts/build_syllabi.py"""
-import json, re, sys, os
+import json, re, sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_crosslinks as bc
 nt = lambda s: re.sub(r'[^a-z0-9]+', '', (s or '').lower().replace('&', 'and'))
@@ -47,14 +47,73 @@ def find_book(t):
     k = nt(t)
     for b in B:
         if nt(b['title']) == k or nt(b['title']).startswith(k): return b['id']
-def pick_articles(tags, n=4):
-    pool = [a for a in arts if not a.get('rv') and set(a['tp']) & set(tags) and (a.get('oa') or a.get('pdf')) and a.get('c')]
-    pool.sort(key=lambda a: -a['c']); out = []; seen = set()
-    for a in pool:
+ENR = bc.load_js('docs/data/enrich.js') if os.path.exists('docs/data/enrich.js') else {}
+VPOOL = {}
+for t in G.values():
+    for k in ('videos', 'lectures'):
+        for v in t.get(k) or []: VPOOL.setdefault(v['id'], dict(v, g=set()))['g'].add(t['id'])
+for v in bc.load_js('docs/data/lectures.js')['videos']:
+    VPOOL.setdefault(v['id'], dict(v, g=set()))['g'].update(v.get('gt') or [])
+# Week keywords (scripts/syllabi_kw.txt: course id|week title|phrase;phrase;...). Weeks without a line fall back to phrases taken from the
+# week title and the first party of each assigned case.
+KW = {}
+if os.path.exists('scripts/syllabi_kw.txt'):
+    for l in open('scripts/syllabi_kw.txt', encoding='utf-8'):
+        q = l.rstrip('\n').split('|')
+        if len(q) == 3 and not l.startswith('#'): KW[(q[0], q[1])] = [x.strip().lower() for x in q[2].split(';') if x.strip()]
+AMBIG = {'brown', 'roe', 'smith', 'jones', 'wade', 'lee', 'reed', 'scott', 'baker', 'moore', 'allen', 'turner', 'carson', 'murphy', 'harris', 'ex', 'young', 'arizona', 'texas', 'california', 'ohio', 'new', 'virginia', 'florida', 'georgia', 'maryland', 'oregon', 'colorado', 'wisconsin', 'kansas', 'illinois', 'michigan'}
+GENX = {'west', 'virginia', 'national', 'american', 'federal', 'general', 'public', 'social', 'first', 'second', 'international', 'university', 'department', 'service', 'board', 'regents', 'city', 'town', 'people', 'house', 'senate', 'free', 'trump', 'biden', 'obama'}
+STOPW = set('the and for with from that this law legal power powers clause rule rules'.split())
+def case_names(cnames):
+    out = []
+    for n in cnames:
+        for side in re.split(r'\s+v\.\s+', n, maxsplit=1)[:2]:
+            t = toks(side)
+            if t and len(t[0]) >= 4 and t[0] not in GENX and t[0] not in ('united', 'states'): out.append(t[0]); break
+    return out
+def week_terms(cid, title, cnames):
+    ph = KW.get((cid, title))
+    if ph is None: ph = [x.strip().lower() for x in re.split(r'[:,]| and ', title) if len(x.strip()) > 4]
+    return ph, case_names(cnames)
+def has(txt, term):
+    return term in txt and re.search(r'(?<![a-z0-9])' + re.escape(term), txt) is not None
+APOOL = None
+def artxt(a):
+    e = ENR.get(a['id']); return ' '.join([a.get('ab') or '', ' '.join(a.get('kw') or []), (e[1] if e else ''), ' '.join(e[0]) if e else '']).lower()
+def pick_articles(ph, cn, n=4):
+    global APOOL
+    if APOOL is None:
+        APOOL = [(a, a['t'].lower(), artxt(a)) for a in arts if not a.get('rv') and (a.get('oa') or a.get('pdf')) and a.get('c')]
+    scored = []
+    for a, ti, tx in APOOL:
+        sc = 0; hits = 0
+        for t in ph:
+            if t[0] == '-':
+                if has(ti, t[1:]) or has(tx, t[1:]): sc -= 8
+                continue
+            if has(ti, t): sc += 4; hits += 1
+            elif has(tx, t): sc += 2 + min(1, tx.count(t) // 3); hits += 1
+        ch = 0
+        for t in cn:
+            k = t + ' v' if t in AMBIG else t
+            if has(ti, k): sc += 3; ch += 1
+            elif has(tx, k): sc += 2; ch += 1
+        sc += min(ch, 3) * 0
+        if sc >= 6 and hits >= 1 and hits + ch >= 2: scored.append((sc * (1 + math.log(1 + a['c']) / 4), a))
+    scored.sort(key=lambda x: -x[0]); out = []; seen = set()
+    for sc, a in scored:
         if a['j'] in seen and len(out) < n - 1 and len(seen) < 3: continue
         out.append(a['id']); seen.add(a['j'])
         if len(out) == n: break
     return out
+def pick_videos(ph, cn, gids, used, n=2):
+    sc = []
+    for v in VPOOL.values():
+        if v['id'] in used: continue
+        ti = v['t'].lower(); s_ = sum(3 for t in ph if t[0] != '-' and has(ti, t)) + sum(3 for t in cn if has(ti, t + ' v' if t in AMBIG else t))
+        if s_ and set(gids) & v['g']: s_ += 1
+        if s_ >= 3: sc.append((s_, -len(v['t']), v))
+    sc.sort(key=lambda x: (-x[0], x[1])); return [x[2] for x in sc[:n]]
 LIBDIR = 'docs/data/lib'
 def libjs(path):
     s = open(path, encoding='utf-8').read(); return json.loads(s[s.index(']=') + 2:].rstrip().rstrip(';'))
@@ -152,14 +211,15 @@ for line in open('scripts/syllabi.txt', encoding='utf-8'):
             c = find_case(n)
             if c and c not in cids: cids.append(c)
             elif not c: miss.append('case: ' + n)
-        # up to two videos a week, one per Guide topic (explainers first, then lectures), never one the course already used;
-        # a week whose topics are used up borrows from its other topics or goes without
-        used = courses[-1].setdefault('_used', set()); vids = []
-        for g in gids[:2] + gids[2:]:
-            if len(vids) == 2: break
-            v = next((v for v in (G[g].get('videos') or []) + (G[g].get('lectures') or []) if v['id'] not in used), None)
-            if v: used.add(v['id']); vids.append({'id': v['id'], 't': v['t'], 'ch': v.get('ch'), 'len': v.get('len')})
-        courses[-1]['weeks'].append({'t': p[1], 'g': gids, 'c': cids, 'a': pick_articles(p[3].split(',')), 'v': vids})
+        # articles and up to two videos a week are chosen by keyword relevance (titles, abstracts, "what it argues" notes), never a video
+        # the course already used; a week with nothing relevant goes without rather than with a loosely tagged piece
+        used = courses[-1].setdefault('_used', set())
+        cnames = [x for x in p[4].split(';')]
+        ph, cn = week_terms(courses[-1]['id'], p[1], cnames)
+        vids = []
+        for v in pick_videos(ph, cn, gids, used):
+            used.add(v['id']); vids.append({'id': v['id'], 't': v['t'], 'ch': v.get('ch'), 'len': v.get('len')})
+        courses[-1]['weeks'].append({'t': p[1], 'g': gids, 'c': cids, 'a': pick_articles(ph, cn), 'v': vids})
 for c in courses: c.pop('_used', None)
 open('docs/data/syllabi.js', 'w', encoding='utf-8', newline='').write('window.SYLLABI=' + json.dumps({'courses': courses}, ensure_ascii=False, separators=(',', ':')) + ';')
 print(len(courses), 'courses', sum(len(c['weeks']) for c in courses), 'weeks', sum(len(w['c']) for c in courses for w in c['weeks']), 'case slots;', sum(len(w.get('p', [])) for c in courses for w in c['weeks']), 'primary sources;', len(miss), 'misses')

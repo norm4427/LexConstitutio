@@ -1,0 +1,108 @@
+# Keywords for choosing each outline week's articles and videos (build_syllabi.py): course id|week title|phrase;phrase;...
+# An article needs at least two hits (phrases or assigned case names) in its title, abstract or "what it argues" note.
+conlaw1|The Constitution and judicial review|judicial review;judicial supremacy;departmentalism;countermajoritarian;jurisdiction stripping;judicial review of legislation
+conlaw1|Justiciability: standing and political questions|standing;political question;injury in fact;article iii;case or controversy
+conlaw1|Justiciability: ripeness, mootness, advisory opinions|ripeness;mootness;advisory opinion;case or controversy;justiciability
+conlaw1|National power: the Necessary and Proper Clause|necessary and proper;enumerated powers;implied powers;national power;mcculloch
+conlaw1|The commerce power from Lochner to the New Deal|commerce clause;commerce power;new deal;lochner;interstate commerce;-dormant
+conlaw1|The modern commerce power|commerce clause;commerce power;economic activity;interstate commerce;substantial effects;-dormant
+conlaw1|Taxing, spending, and the limits of national power|spending clause;spending power;taxing power;conditional funding;medicaid expansion;coercion
+conlaw1|State sovereignty and the anti-commandeering rule|anti-commandeering;anticommandeering;commandeering;tenth amendment;state sovereignty;dual sovereignty
+conlaw1|Dormant commerce clause and preemption|dormant commerce;negative commerce clause;preemption;supremacy clause;state regulation
+conlaw1|Separation of powers: the President and lawmaking|separation of powers;presidential power;line item veto;legislative veto;youngstown;lawmaking
+conlaw1|Executive power: removal, appointment, and accountability|removal power;appointments clause;unitary executive;independent agenc;for-cause removal;executive power
+conlaw1|War powers and executive privilege|war powers;executive privilege;commander in chief;enemy combatant;emergency powers;national security
+conlaw1|Delegation and the administrative state|nondelegation;delegation;administrative state;chevron;intelligible principle
+conlaw2|Incorporation and the Fourteenth Amendment|incorporation;fourteenth amendment;bill of rights;privileges or immunities;selective incorporation
+conlaw2|Economic substantive due process and the Takings Clause|lochner;economic substantive due process;regulatory takings;takings clause;just compensation;penn central
+conlaw2|Unenumerated rights: privacy, family and sex|right to privacy;substantive due process;unenumerated rights;abortion;contraception;griswold
+conlaw2|Substantive due process after Dobbs|dobbs;glucksberg;same-sex marriage;obergefell;history and tradition;abortion;substantive due process;-foreign law
+conlaw2|Equal protection: tiers of scrutiny and race|equal protection;strict scrutiny;discriminatory intent;segregation;racial classification;tiers of scrutiny
+conlaw2|Affirmative action and race-conscious policy|affirmative action;race-conscious;diversity;colorblind;racial preferences;-foreign law
+conlaw2|Sex, sexual orientation and other classifications|sex discrimination;intermediate scrutiny;sexual orientation;gender classification;sex-based classification;rational basis
+conlaw2|Free speech: content, viewpoint and the clear-and-present-danger line|content-based;content neutrality;viewpoint discrimination;clear and present danger;incitement;free speech
+conlaw2|Free speech: commercial speech, campaign finance and public discourse|commercial speech;campaign finance;public forum;political speech;citizens united
+conlaw2|The Establishment Clause|establishment clause;school prayer;separation of church and state;religious establishment;lemon test
+conlaw2|The Free Exercise Clause|free exercise;religious exemption;religious liberty;neutral and generally applicable;religious freedom restoration
+conlaw2|The Second Amendment|second amendment;gun;firearm;right to bear arms
+conlaw2|State action and congressional enforcement of rights|state action;section 5;enforcement power;congressional enforcement;voting rights act;congruence and proportionality;private discrimination
+firstam|Foundations: history and theories of free speech|free speech theory;marketplace of ideas;sedition act;freedom of speech;search for truth;history of free speech
+firstam|Incitement, true threats and dangerous speech|incitement;true threats;clear and present danger;imminent lawless action;dangerous speech;advocacy of violence
+firstam|Content-based and content-neutral regulation|content-based;content neutrality;content-neutral;viewpoint discrimination;strict scrutiny;time, place, and manner
+firstam|Unprotected and less-protected speech|obscenity;fighting words;unprotected speech;categorical exclusion;child pornography;hate speech
+firstam|Defamation and the press|defamation;actual malice;libel;new york times v. sullivan;press freedom;prior restraint
+firstam|Public forums, government speech and funding|public forum;government speech;unconstitutional conditions;viewpoint discrimination;government funding
+firstam|Compelled speech and association|compelled speech;freedom of association;expressive association;right not to speak
+firstam|Campaign finance, money and politics|campaign finance;citizens united;corruption;political spending;contribution limits
+firstam|Speech, technology and the internet|internet;social media;online speech;platform;section 230;cyberspace;content moderation
+firstam|The Establishment Clause|establishment clause;school prayer;separation of church and state;religious establishment;lemon test;church and state
+firstam|Free exercise and religious accommodation|free exercise;religious exemption;religious accommodation;religious liberty;neutral and generally applicable
+crimpro|Incorporation and the criminal-procedure revolution|incorporation;warren court;selective incorporation;criminal procedure revolution;bill of rights
+crimpro|The Fourth Amendment: what is a search?|fourth amendment;search;reasonable expectation of privacy;katz;third-party doctrine;property
+crimpro|Probable cause, warrants and the exclusionary rule|exclusionary rule;probable cause;warrant;good faith;fruit of the poisonous tree
+crimpro|Warrant exceptions: stops, cars, and special needs|terry stop;stop and frisk;reasonable suspicion;automobile exception;special needs;consent search;warrantless search
+crimpro|Interrogation and confessions|miranda;interrogation;confession;voluntariness;self-incrimination
+crimpro|Right to counsel and fair process|right to counsel;gideon;ineffective assistance;indigent defense;public defender
+crimpro|Jury trial, plea bargaining and double jeopardy|plea bargain;jury trial;double jeopardy;jury;sixth amendment
+crimpro|Punishment and the Eighth Amendment|eighth amendment;cruel and unusual;death penalty;capital punishment;proportionality;excessive
+fedcourts|Article III and the judicial power|article iii;judicial power;legislative courts;non-article iii;adjudication;magistrate
+fedcourts|Congressional control of jurisdiction|jurisdiction stripping;congressional control;exceptions clause;mccardle;court-curbing;jurisdiction
+fedcourts|Standing and the case-or-controversy requirement|standing;injury in fact;case or controversy;article iii;redressability
+fedcourts|State sovereign immunity|sovereign immunity;eleventh amendment;state immunity;seminole tribe
+fedcourts|Erie, federal common law and abstention|erie;federal common law;abstention;younger;diversity jurisdiction
+fedcourts|Section 1983 and official immunity|section 1983;qualified immunity;official immunity;monell;civil rights litigation
+fedcourts|Habeas corpus and federal review of state judgments|habeas corpus;aedpa;federal habeas;collateral review;postconviction
+eqprot|The Reconstruction Amendments|reconstruction amendments;fourteenth amendment;thirteenth amendment;fifteenth amendment;reconstruction;original understanding of equal protection
+eqprot|Separate but equal and its demise|plessy;separate but equal;brown v. board;segregation;school desegregation
+eqprot|Intent, effects and the meaning of discrimination|discriminatory intent;disparate impact;washington v. davis;discriminatory purpose;racial classification
+eqprot|Desegregation remedies|desegregation;busing;school integration;remedies;resegregation;milliken
+eqprot|Affirmative action|affirmative action;race-conscious;bakke;grutter;racial preferences;diversity
+eqprot|Sex-based classifications|sex discrimination;gender discrimination;intermediate scrutiny;sex-based;sex classification
+eqprot|Sexual orientation and marriage|sexual orientation;same-sex marriage;obergefell;lawrence;marriage equality;gay rights
+eqprot|Wealth, alienage and fundamental interests|wealth discrimination;alienage;school finance;fundamental interest;poverty;rodriguez;immigrant
+eqprot|Congress, civil rights legislation and enforcement|section 5;civil rights act;voting rights act;enforcement power;shelby county;congressional enforcement
+admin|The administrative state and the Constitution|administrative state;nondelegation;separation of powers;fourth branch;agency
+admin|Appointment, removal and the unitary executive|removal power;unitary executive;appointments clause;independent agenc;for-cause removal
+admin|Rulemaking: notice and comment|notice and comment;rulemaking;administrative procedure act;informal rulemaking;arbitrary and capricious
+admin|Adjudication and due process|administrative adjudication;mathews v. eldridge;procedural due process;hearing;agency adjudication
+admin|Judicial review of agency interpretations of law|chevron;deference;skidmore;loper bright;auer;agency interpretation
+admin|Major questions and the limits of delegated power|major questions;nondelegation;delegation;west virginia v. epa;clear statement
+admin|Reviewability, standing and the APA|judicial review of agency;reviewability;administrative procedure act;ripeness;agency action;standing
+election|The right to vote and its limits|right to vote;voting rights;felon disenfranchisement;suffrage;poll tax;voter id
+election|One person, one vote|one person, one vote;malapportionment;reapportionment;baker v. carr;reynolds v. sims
+election|Racial gerrymandering and the Voting Rights Act|racial gerrymander;voting rights act;section 2;vote dilution;majority-minority;shaw v. reno
+election|Partisan gerrymandering and political questions|partisan gerrymander;political question;rucho;redistricting
+election|Parties, ballot access and primaries|political parties;ballot access;primary;anderson-burdick;party;fusion
+election|Campaign finance|campaign finance;citizens united;corruption;contribution limits;political spending
+election|Presidential elections and the Electoral College|electoral college;presidential election;bush v. gore;popular vote;faithless elector
+comparative|Constitutionalism and constitution-making|constitution-making;constituent power;constitutional design;constitutionalism;constitutional drafting
+comparative|Models of judicial review|constitutional court;judicial review;kelsen;weak-form;strong-form;constitutional review
+comparative|Rights and proportionality|proportionality;balancing;constitutional rights;human dignity;rights adjudication
+comparative|Federalism and the allocation of power|federalism;comparative federalism;decentralization;subnational;devolution
+comparative|Speech, religion and equality across systems|freedom of expression;religion;equality;hate speech;comparative
+comparative|Emergency powers and security|emergency powers;state of emergency;terrorism;security;emergency constitution
+history|The Constitution before the Constitution: colonial and revolutionary ideas|colonial;revolution;revolutionary;state constitution;declaration of independence;articles of confederation
+history|The Philadelphia Convention and ratification|constitutional convention;ratification;framers;anti-federalist;federalist papers;philadelphia convention
+history|The early republic and the Marshall Court|marshall court;early republic;marbury;john marshall;sedition act;jeffersonian
+history|Slavery, federalism and the road to war|slavery;dred scott;fugitive slave;secession;antebellum;taney
+history|The Civil War amendments and Reconstruction|reconstruction;fourteenth amendment;thirteenth amendment;civil war;freedmen;reconstruction amendments
+history|The Lochner era and the New Deal crisis|lochner;new deal;court-packing;1937;progressive era;liberty of contract
+history|The Warren Court and the rights revolution|warren court;rights revolution;brown v. board;incorporation;civil rights movement
+history|From Burger to Roberts: continuity and counter-revolution|burger court;rehnquist court;roberts court;conservative legal movement;originalism;federalist society
+philosophy|Natural rights, consent and the social contract|natural rights;social contract;consent;locke;state of nature
+philosophy|Republics and mixed government|republicanism;republic;mixed government;civic virtue;classical republican
+philosophy|The separation of powers and checks and balances|separation of powers;checks and balances;montesquieu;balance of powers
+philosophy|Representation, faction and the extended republic|faction;representation;extended republic;madison;federalist no. 10;majority tyranny
+philosophy|The common law, courts and judicial power|common law;judicial power;blackstone;judicial independence;natural law
+philosophy|Conscience, speech and the press|freedom of conscience;freedom of the press;religious liberty;milton;toleration;press freedom
+philosophy|Natural rights and the rights of the accused|rights of the accused;due process;natural rights;habeas corpus;criminal procedure history
+philosophy|Federalism, sovereignty and the bill of rights|sovereignty;bill of rights;federalism;ninth amendment;anti-federalist
+philosophy|Executive power and prerogative|prerogative;executive power;locke;unitary executive;emergency power
+compsys|Written constitutions and who makes them|written constitution;constitution-making;constituent power;amendment;constitutional change
+compsys|The English model: parliamentary sovereignty and the rule of law|parliamentary sovereignty;rule of law;british constitution;unwritten constitution;dicey;westminster
+compsys|The French model: popular sovereignty and the rights of man|french revolution;popular sovereignty;declaration of the rights of man;french constitution;conseil constitutionnel
+compsys|Presidential and parliamentary government|presidentialism;parliamentary system;parliamentary government;presidential system;separation of powers
+compsys|Judicial review across systems|constitutional court;judicial review;comparative;kelsen;constitutional review
+compsys|Federalism and the union of states|federalism;federation;comparative federalism;union;confederation
+compsys|Rights, dignity and equality|human dignity;proportionality;equality;constitutional rights;bill of rights
+compsys|Emergencies and war|emergency powers;state of emergency;war powers;terrorism;emergency constitution
