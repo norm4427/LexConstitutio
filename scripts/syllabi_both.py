@@ -113,7 +113,7 @@ def build():
     for f in glob.glob(f'{OUT}/*.js'):
         os.remove(f)
     for d, rr in by.items():
-        open(f'{OUT}/{d}.js', 'w', encoding='utf-8').write('window.SYLLABI=window.SYLLABI||{};Object.assign(window.SYLLABI,' +
+        open(f'{OUT}/{d}.js', 'w', encoding='utf-8').write('window.SYL_HEADNOTES=window.SYL_HEADNOTES||{};Object.assign(window.SYL_HEADNOTES,' +
                                                             json.dumps(rr, ensure_ascii=False, separators=(',', ':')) + ');')
     open('docs/data/syllabi-index.js', 'w', encoding='utf-8').write('window.SYLLABI_INDEX=' + json.dumps(sorted(by)) + ';')
     print(len(out), 'cases with both an Oyez summary and a syllabus;', {d: len(r) for d, r in sorted(by.items())})

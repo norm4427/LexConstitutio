@@ -165,3 +165,10 @@
 @media (max-width: 600px) { .sitemap-inner { grid-template-columns: repeat(2, 1fr); gap: 20px 16px; } }
 html.embed .sitemap { display: none !important; }
 body.ws-on .sitemap { display: none !important; }
+
+.nav-dd.dd-shut .nav-dd-menu { display: none !important; }
+.back-btn { flex-shrink: 0; width: 34px; height: 34px; margin-right: -8px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line, rgba(128,128,128,.3)); border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; padding: 0; }
+.back-btn[hidden] { display: none; }
+.back-btn svg { width: 18px; height: 18px; }
+.back-btn:hover { background: var(--bg-sunk); color: var(--ink); }
+@media (max-width: 860px) { .back-btn { width: 30px; height: 30px; margin-right: -4px; } }

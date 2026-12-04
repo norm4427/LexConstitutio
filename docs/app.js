@@ -1243,7 +1243,7 @@
      collapsed block under the Oyez text, each labelled with its source. */
   function syllabusBeside(el, c) {
     const dec = String(Math.floor((c.y || 0) / 10) * 10), tk = routeToken;
-    loadData('syllabi-index', 'SYLLABI_INDEX').catch(() => []).then(ix => (ix || []).includes(dec) ? loadScriptOnce(`data/syllabi/${dec}.js`).then(() => (window.SYLLABI || {})[c.id]) : null).then(h => {
+    loadData('syllabi-index', 'SYLLABI_INDEX').catch(() => []).then(ix => (ix || []).includes(dec) ? loadScriptOnce(`data/syllabi/${dec}.js`).then(() => (window.SYL_HEADNOTES || {})[c.id]) : null).then(h => {
       if (!h || tk !== routeToken || !el.isConnected) return;
       const d = document.createElement('details');
       d.className = 'headnotes syl-beside';
@@ -4576,6 +4576,19 @@
   window.LexCore = { app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, articles, topicById, runSearch, parseQuery, card, loadData };
   window.addEventListener('hashchange', route);
   persistSaved();
+  // Back arrow (top left; hidden on the home page) and header menus that close once an item is chosen
+  {
+    const bb = document.getElementById('back-btn');
+    const sync = () => { if (bb) bb.hidden = !/^#\/.+/.test(location.hash); };
+    if (bb) bb.addEventListener('click', () => { if (history.length > 1) history.back(); else location.hash = '#/'; });
+    addEventListener('hashchange', sync); sync();
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('.nav-dd-menu a'); if (!a) return;
+      const dd = a.closest('.nav-dd'); dd.classList.add('dd-shut'); if (document.activeElement) document.activeElement.blur();
+      const open = () => { dd.classList.remove('dd-shut'); dd.removeEventListener('mouseleave', open); };
+      dd.addEventListener('mouseleave', open); setTimeout(open, 4000);
+    });
+  }
   persistRead();
   route();
 })();
