@@ -134,6 +134,7 @@ python scripts/build_statute_notes.py      # docs/data/statute-notes.js: cases w
 python scripts/build_feeds.py             # writes docs/feeds/*.xml (Atom: new articles, decided cases, overruled, one per topic, one per author with 15+ articles) and data/feeds.js; run automatically by scotus_daily.py whenever scotus.js changes, otherwise rerun after refreshing articles.js
 python scripts/build_downloads.py         # writes docs/downloads/ (articles, cases, overruled, trends as CSV/JSON) and data/downloads.js for the Data page (#/data); also run by scotus_daily.py when scotus.js changes
 python scripts/transcripts_fetch.py && python scripts/build_arguments.py   # argument transcripts OT2004- (supremecourt.gov) -> questioning of each side per justice
+python scripts/argument_transcript_links.py   # link-only: official transcript PDF URL (1968-2003 terms) -> case "tr" field; then stamp.sh + fix_text.py
 python scripts/dockets_fetch.py && python scripts/build_case_facts.py   # docket pages of argued cases OT2004- (+ pending ones from docket.sh) -> amicus briefs per side, US amicus, CVSG
 python scripts/briefs_fetch.py && python scripts/build_authorities.py   # merits briefs + opinions (after docket.sh/dockets_fetch.py) -> data/auth/<docket>.js, auth-index.js (~2 h first run; resumable)
 python scripts/osg_briefs_fetch.py & python scripts/osg_briefs_fetch.py --opinions --follow   # SG briefs + U.S. Reports text, OT1982-2017 (~5 h first run; resumable), then build_authorities.py
