@@ -172,6 +172,7 @@ python scripts/lcp_copies.py             # free copies at Duke for Law and Conte
 python scripts/free_copies.py lookup 2000   # free copies for the most-cited JSTOR-only articles: Unpaywall + journal/author repositories, SSRN checked via Crossref (run after open_copies.py; then `python scripts/free_copies.py apply`)
 python scripts/s2_copies.py                # more free copies from Semantic Scholar (batch API; rate limited, rerun later to continue; cached)
 python scripts/oa_title_copies.py 900        # OpenAlex title search for articles still without a free copy (~1,000 requests a day; rerun daily, cached)
+python scripts/court_copies.py lookup   # phase 4: OpenAlex DOI + batched title searches, Supreme-Court-cited articles first (stops at a $0.15 reserve of the daily allowance; rerun after 00:00 UTC), then `match` and `apply`
 python scripts/fix_text.py              # LAST: repairs mojibake, adds ellipses to cut-off abstracts, drops non-abstracts, tidies text
 sh scripts/stamp.sh                     # version stamps so browsers load the new files
 ```
