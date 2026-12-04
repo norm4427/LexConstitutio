@@ -117,14 +117,17 @@
     const size = Math.min(SIZES.length - 1, Math.max(0, +(localStorage.getItem('cl-op-size') || 1)));
     let sz = size;
     const count = authorities().length;
+    // each opinion (majority, concurrences, dissents) is its own view, chosen by ?op=N in the hash so Back works
+    const opHref = i => `#/case/${c.id}?tab=opinion${i ? '&op=' + i : ''}`;
+    let cur = +(new URLSearchParams((location.hash.split('?')[1]) || '').get('op') || 0); if (!(cur >= 0 && cur < d.ops.length)) cur = 0;
     panel.innerHTML = `<div class="op-reader" style="--op-size:${SIZES[sz]}px">
       <div class="op-bar">
-        <div class="op-toc" role="navigation" aria-label="Opinions">${d.ops.map((o, i) => `<a href="#" data-go="op${i}">${esc(KIND[o.k] || 'Opinion')}${i || o.k !== 'majority' ? ` <span>${esc(shortAuthor(o.a))}</span>` : ''}</a>`).join('')}</div>
+        <div class="op-toc" role="navigation" aria-label="Opinions">${d.ops.map((o, i) => `<a href="${opHref(i)}" data-scroll-top class="${i === cur ? 'on' : ''}"${i === cur ? ' aria-current="page"' : ''}>${esc(KIND[o.k] || 'Opinion')}${i || o.k !== 'majority' ? ` <span>${esc(shortAuthor(o.a))}</span>` : ''}</a>`).join('')}</div>
         <div class="op-tools"><button type="button" data-act="toa" aria-expanded="false">Table of authorities (${count})</button>
           <span class="op-size"><button type="button" data-act="dn" aria-label="Smaller text">A−</button><button type="button" data-act="up" aria-label="Larger text">A+</button></span></div>
       </div>
       <div class="op-toa" hidden>${toaHtml() || '<p class="muted-line">No linked authorities.</p>'}</div>
-      <div class="op-text">${d.ops.map((o, oi) => `<section class="op-sec" id="op${oi}">
+      <div class="op-text">${d.ops.map((o, oi) => `<section class="op-sec" id="op${oi}"${oi === cur ? '' : ' hidden'}>
         <h3>${esc(KIND[o.k] || 'Opinion')}${o.a ? `<span>${esc(shortAuthor(o.a))}</span>` : ''}</h3>
         ${o.p.map((p, pi) => lead(o, pi) ? '' : `<p id="op${oi}-p${pi}"${p[5] ? ' class="op-bq"' : ''}>${paraHtml(p, oi, true)}</p>`).join('')}
         ${o.fn.length ? `<details class="op-notes"><summary>Footnotes (${o.fn.length})</summary>${o.fn.map((f, fi) => `<div class="op-note" id="op${oi}-n${fi}"><b>${esc(f[0])}</b> ${f[1].map(q => `<span>${paraHtml(q, oi, false)}</span>`).join(' ')}</div>`).join('')}</details>` : ''}
@@ -197,6 +200,7 @@
       if (at) {
         e.preventDefault();
         const el = document.getElementById(at.dataset.at);
+        if (el && el.closest('.op-sec').hidden) { location.hash = opHref(+at.dataset.at.match(/^op(\d+)/)[1]); return; }
         if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('op-flash'); setTimeout(() => el.classList.remove('op-flash'), 1800); }
         return;
       }

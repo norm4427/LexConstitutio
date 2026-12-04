@@ -579,13 +579,17 @@
     loadData('ab-ai', 'AB_AI').then(M => {
       const t = M && M[a.id], el = document.getElementById('ab-ai');
       if (!t || !el) return;
-      el.innerHTML = `<section class="ai-brief" aria-label="AI-generated summary"><div class="ai-warn" role="note"><b>AI-generated summary (local model), not the author's abstract</b><span>Written by a local AI model from the article's own text and checked against it; it may contain errors. Rely on the article itself.</span></div><p>${esc(t)}</p></section>`;
+      el.innerHTML = `<section class="ai-brief" aria-label="AI-generated summary"><div class="ai-warn" role="note"><b>AI-generated summary</b><span>May contain errors; not the author's abstract. Checked against the article's text. Rely on the article itself.</span></div><p>${esc(t)}</p></section>`;
       el.hidden = false; const n = document.getElementById('no-abs'); if (n) n.hidden = true;
     }).catch(() => {});
     loadData('enrich', 'ENRICH').then(E => {
       const r = E && E[a.id], el = document.getElementById('art-ai');
       if (!r || !el) return;
-      el.innerHTML = `<section class="ai-brief" aria-label="AI-generated summary"><div class="ai-warn" role="note"><b>AI-generated</b><span>Written by a local AI model from the article's full text and checked against it; it may contain errors. Rely on the article itself.</span></div><h2>What it argues <small>(AI-generated)</small></h2><p>${esc(r[1])}</p><div class="tags">${r[0].map(t => `<a class="tag" href="${hashFor('search', { q: '"' + t + '"' })}">${esc(t)}</a>`).join('')}</div></section>`;
+      const real = !!a.ab && !a.abx && a.ab.length > 400;   // the article's own abstract is shown: only the tags are model-picked, so no model-written summary and no summary notice
+      const tags = r[0].map(t => `<a class="tag" href="${hashFor('search', { q: '"' + t + '"' })}">${esc(t)}</a>`).join('');
+      el.innerHTML = real ? (tags ? `<h2>Suggested tags <small>(AI-picked from the article's text)</small></h2><div class="tags">${tags}</div>` : '')
+        : `<section class="ai-brief" aria-label="AI-generated summary"><div class="ai-warn" role="note"><b>AI-generated summary</b><span>May contain errors; not the author's abstract. Checked against the article's text. Rely on the article itself.</span></div><h2>What it argues</h2><p>${esc(r[1])}</p><div class="tags">${tags}</div></section>`;
+      if (real && !tags) return;
       el.hidden = false;
     }).catch(() => {});
     const tok = routeToken;

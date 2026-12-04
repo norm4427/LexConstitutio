@@ -4,6 +4,9 @@
 .op-toc { display: flex; gap: 6px; flex-wrap: wrap; }
 .op-toc a { font: 500 13px/1.2 var(--sans, system-ui); color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 11px; text-decoration: none; }
 .op-toc a:hover { border-color: var(--accent); color: var(--accent); }
+.op-toc a.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.op-toc a.on span { color: inherit; opacity: .85; }
+.op-sec[hidden] { display: none; }
 .op-toc a span { color: var(--ink-3); font-weight: 400; margin-left: 4px; }
 .op-tools { display: flex; gap: 8px; align-items: center; }
 .op-tools button { font: 500 13px/1 var(--sans, system-ui); color: var(--ink-2); background: transparent; border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 10px; cursor: pointer; }

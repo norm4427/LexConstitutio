@@ -499,7 +499,17 @@
     loadGlobal('feeds', 'FEEDS').then(F => {
       if (!F || !F.feeds.some(x => x.id === f) || document.querySelector('#app .rc-feedlink')) return;
       const p = document.createElement('p'); p.className = 'rc-feedlink';
-      p.innerHTML = `<a href="feeds/${esc(f)}.xml" target="_blank" rel="noopener" title="Atom feed: add this address to a feed reader">Follow ${esc(label)} by feed</a> · <a href="#/data">Data &amp; feeds</a>`;
+      const furl = 'https://lexconstitutio.com/feeds/' + f + '.xml', eu = encodeURIComponent(furl);
+      p.innerHTML = `<a href="feeds/${esc(f)}.xml" class="rc-feedtoggle" aria-expanded="false" title="How to follow this feed in a feed reader">Follow ${esc(label)} by feed</a> · <a href="#/data">Data &amp; feeds</a>
+        <span class="rc-feedbox" style="display:none;margin:8px 0;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:8px;font-size:13px;line-height:1.5;max-width:560px">
+          <b>What is a feed?</b> A feed lets a feed reader tell you when something new appears here, with no account or email. Paste this address into your reader:
+          <span style="display:flex;gap:6px;margin:6px 0"><input class="rc-feedurl" readonly value="${esc(furl)}" style="flex:1;min-width:0;font-size:12px;padding:4px 6px"><button type="button" class="btn btn-ghost btn-sm rc-feedcopy">Copy</button></span>
+          Or open it in <a href="https://feedly.com/i/subscription/feed/${eu}" target="_blank" rel="noopener">Feedly</a> · <a href="https://www.inoreader.com/?add_feed=${eu}" target="_blank" rel="noopener">Inoreader</a> · <a href="https://www.newsblur.com/?url=${eu}" target="_blank" rel="noopener">NewsBlur</a>.
+          <span style="display:block;color:var(--ink-3)">The address itself is a plain data file meant for readers (<a href="feeds/${esc(f)}.xml" target="_blank" rel="noopener">view the raw file</a>).</span>
+        </span>`;
+      const tg = p.querySelector('.rc-feedtoggle'), bx = p.querySelector('.rc-feedbox');
+      tg.addEventListener('click', e => { e.preventDefault(); const o = bx.style.display === 'none'; bx.style.display = o ? 'block' : 'none'; tg.setAttribute('aria-expanded', String(o)); });
+      p.querySelector('.rc-feedcopy').addEventListener('click', e => { const u = p.querySelector('.rc-feedurl'); u.select(); (navigator.clipboard ? navigator.clipboard.writeText(furl) : Promise.reject()).then(() => { e.target.textContent = 'Copied'; }, () => document.execCommand('copy')); });
       if (head.tagName === 'H1') head.insertAdjacentElement('afterend', p); else head.appendChild(p);
     }).catch(() => {});
   }
