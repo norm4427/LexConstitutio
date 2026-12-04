@@ -56,11 +56,12 @@ for v in bc.load_js('docs/data/lectures.js')['videos']:
     VPOOL.setdefault(v['id'], dict(v, g=set()))['g'].update(v.get('gt') or [])
 # Week keywords (scripts/syllabi_kw.txt: course id|week title|phrase;phrase;...). Weeks without a line fall back to phrases taken from the
 # week title and the first party of each assigned case.
-KW = {}
+KW = {}; PIN = {}   # PIN: hand-picked classic readings, listed first (course id|week title|pin|article id;article id)
 if os.path.exists('scripts/syllabi_kw.txt'):
     for l in open('scripts/syllabi_kw.txt', encoding='utf-8'):
         q = l.rstrip('\n').split('|')
-        if len(q) == 3 and not l.startswith('#'): KW[(q[0], q[1])] = [x.strip().lower() for x in q[2].split(';') if x.strip()]
+        if len(q) == 4 and q[2] == 'pin' and not l.startswith('#'): PIN[(q[0], q[1])] = [x.strip() for x in q[3].split(';') if x.strip()]
+        elif len(q) == 3 and not l.startswith('#'): KW[(q[0], q[1])] = [x.strip().lower() for x in q[2].split(';') if x.strip()]
 AMBIG = {'brown', 'roe', 'smith', 'jones', 'wade', 'lee', 'reed', 'scott', 'baker', 'moore', 'allen', 'turner', 'carson', 'murphy', 'harris', 'ex', 'young', 'arizona', 'texas', 'california', 'ohio', 'new', 'virginia', 'florida', 'georgia', 'maryland', 'oregon', 'colorado', 'wisconsin', 'kansas', 'illinois', 'michigan'}
 GENX = {'west', 'virginia', 'national', 'american', 'federal', 'general', 'public', 'social', 'first', 'second', 'international', 'university', 'department', 'service', 'board', 'regents', 'city', 'town', 'people', 'house', 'senate', 'free', 'trump', 'biden', 'obama'}
 STOPW = set('the and for with from that this law legal power powers clause rule rules'.split())
@@ -219,7 +220,7 @@ for line in open('scripts/syllabi.txt', encoding='utf-8'):
         vids = []
         for v in pick_videos(ph, cn, gids, used):
             used.add(v['id']); vids.append({'id': v['id'], 't': v['t'], 'ch': v.get('ch'), 'len': v.get('len')})
-        courses[-1]['weeks'].append({'t': p[1], 'g': gids, 'c': cids, 'a': pick_articles(ph, cn), 'v': vids})
+        courses[-1]['weeks'].append({'t': p[1], 'g': gids, 'c': cids, 'a': (lambda pin: pin + [x for x in pick_articles(ph, cn, 4 - min(len(pin), 2)) if x not in pin][:5 - len(pin)])(PIN.get((courses[-1]['id'], p[1]), [])), 'v': vids})
 for c in courses: c.pop('_used', None)
 open('docs/data/syllabi.js', 'w', encoding='utf-8', newline='').write('window.SYLLABI=' + json.dumps({'courses': courses}, ensure_ascii=False, separators=(',', ':')) + ';')
 print(len(courses), 'courses', sum(len(c['weeks']) for c in courses), 'weeks', sum(len(w['c']) for c in courses for w in c['weeks']), 'case slots;', sum(len(w.get('p', [])) for c in courses for w in c['weeks']), 'primary sources;', len(miss), 'misses')

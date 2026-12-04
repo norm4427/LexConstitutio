@@ -34,3 +34,15 @@ the same Delaware corporate-law piece, and a preemption week got Miranda videos.
 - Real-syllabus check (what law-school con law syllabi assign) was not done: it needs public syllabus pages, and the article index is
   mostly 1990s-2020s law-review pieces; a future pass could add a hand-picked "canonical readings" field (Thayer, Bickel, Wechsler,
   Ely, Amar, Sunstein...) where those exist in the index.
+
+## Second pass (Dec 4)
+- Read item by item: firstam, crimpro, fedcourts, eqprot, admin, election, history, compsys (plus conlaw1/2 earlier, comparative/philosophy
+  spot-checked). Added negative keywords where picks were tangential (encryption, "God be dead" forum piece, 1937 "constitutional convention",
+  IP remedies, choice-of-law due process, treaty and commerce-clause pieces in the Philadelphia week, spending-clause in the Roberts week,
+  Eleventh Amendment in the French-model week, computer redistricting models); rewrote the history wk1 and compsys wk1 keywords.
+- Canonical readings: `pin` lines in `scripts/syllabi_kw.txt` list hand-picked classics first in a week (Prakash & Yoo on the origins of
+  judicial review; Barnett on the commerce clause; Skowronek on the unitary executive; Sunstein on Chevron; Ely on Roe; Greenhouse & Siegel
+  on backlash; Siegel on anticlassification and Ackerman on Carolene Products; Sullivan, Two Concepts of Free Speech). They are
+  widely assigned or cited, but I did not verify them against any school's public syllabus (no syllabus pages were read).
+- Still open: weak weeks remain where the index has little on the topic (history wk1 has one piece; compsys wk3 none; philosophy wk1-2), and
+  weeks without videos (owner put new YouTube additions on hold).
