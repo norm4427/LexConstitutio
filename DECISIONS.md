@@ -3,6 +3,10 @@
 Sessions working overnight add questions here instead of stopping to ask. One bullet each: the question, the options,
 the recommendation, and what was done in the meantime (if anything). The owner reviews this file in the morning.
 
+## Owner's answers (Dec 4 morning)
+- AI briefs: leave the local-model briefs unreviewed for now (still paused).
+- Course outlines: YouTube additions for weeks with no video go on the storyboard; nothing done now.
+
 ## Dec 4 (overnight run, started Dec 3 ~8:40 PM ET)
 
 - **Local-model AI briefs (about 600 live):** still paused at your request. Options: a Sonnet review of all of them
