@@ -30,18 +30,32 @@
       </div><div class="st-ends"><span>${esc(leftLabel)}</span><span>${esc(rightLabel)}</span></div></div>`;
   }
   // Styled year tooltips for line(): hover, keyboard focus, or tap (click toggles; Escape or a tap elsewhere closes). One delegated set of listeners.
+  // Shared tooltip placement: the tip sits beside the pointer (right, else left), never over it; on narrow charts where neither side fits it goes
+  // just below the pointer (above if the viewport runs out). Without a pointer (keyboard focus) it uses the target's centre.
+  window.LexPlaceTip = function (tip, wrap, target, ev) {
+    const wr = wrap.getBoundingClientRect(), cr = target.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight, gap = 14;
+    const px = ev && ev.clientX != null ? ev.clientX : cr.left + cr.width / 2, py = ev && ev.clientY != null ? ev.clientY : cr.top + cr.height / 2;
+    let left, top;
+    if (px + gap + tw <= wr.right) left = px + gap - wr.left;
+    else if (px - gap - tw >= wr.left) left = px - gap - tw - wr.left;
+    if (left != null) top = Math.max(0, Math.min(py - wr.top - 16, wr.height - th));
+    else {
+      left = Math.max(0, Math.min(wr.width - tw, px - wr.left - tw / 2));
+      top = py + gap + th > window.innerHeight && py - gap - th > 0 ? py - wr.top - gap - th : py - wr.top + gap;
+    }
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  };
   (function () {
     const tipOf = r => r.closest('.st-lc').querySelector('.st-ltip');
-    const show = (r, pin) => {
+    const show = (r, pin, ev) => {
       const wrap = r.closest('.st-lc'), tip = tipOf(r), svg = wrap.querySelector('svg');
       tip.textContent = r.dataset.tip; tip.hidden = false; tip.classList.toggle('pin', !!pin);
-      const cr = r.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
-      tip.style.left = Math.max(0, Math.min(wr.width - tip.offsetWidth, cr.left - wr.left + cr.width / 2 - tip.offsetWidth / 2)) + 'px';
+      window.LexPlaceTip(tip, wrap, r, ev);
       svg.querySelectorAll('.hit.on').forEach(x => x.classList.remove('on')); r.classList.add('on');
     };
     const hide = wrap => { wrap.querySelector('.st-ltip').hidden = true; wrap.querySelectorAll('.hit.on').forEach(x => x.classList.remove('on')); };
     const pinned = wrap => !wrap.querySelector('.st-ltip').hidden && wrap.querySelector('.st-ltip').classList.contains('pin');
-    document.addEventListener('pointerover', e => { const r = e.target.closest && e.target.closest('.st-lc .hit'); if (r && e.pointerType === 'mouse' && !pinned(r.closest('.st-lc'))) show(r, false); });
+    document.addEventListener('pointerover', e => { const r = e.target.closest && e.target.closest('.st-lc .hit'); if (r && e.pointerType === 'mouse' && !pinned(r.closest('.st-lc'))) show(r, false, e); });
     document.addEventListener('pointerout', e => { const r = e.target.closest && e.target.closest('.st-lc .hit'); if (r && e.pointerType === 'mouse' && !pinned(r.closest('.st-lc'))) hide(r.closest('.st-lc')); });
     document.addEventListener('focusin', e => { const r = e.target.closest && e.target.closest('.st-lc .hit'); if (r) show(r, false); });
     document.addEventListener('focusout', e => { const r = e.target.closest && e.target.closest('.st-lc .hit'); if (r && !pinned(r.closest('.st-lc'))) hide(r.closest('.st-lc')); });
@@ -53,7 +67,7 @@
     });
     document.addEventListener('click', e => {
       const r = e.target.closest && e.target.closest('.st-lc .hit');
-      if (r) { const w = r.closest('.st-lc'); if (r.classList.contains('on') && pinned(w)) hide(w); else show(r, true); return; }
+      if (r) { const w = r.closest('.st-lc'); if (r.classList.contains('on') && pinned(w)) hide(w); else show(r, true, e); return; }
       document.querySelectorAll('.st-lc').forEach(w => { if (!w.contains(e.target)) hide(w); });
     });
   })();
@@ -444,21 +458,20 @@
       </div></div>`;
     // tooltips: hover (mouse), focus, or click/tap to pin; pinned pop-ups carry links
     const root = document.querySelector('.tr-page'); let pinned = null;
-    const show = (colEl, pin) => {
+    const show = (colEl, pin, ev) => {
       const ch = colEl.closest('.tr-chart'), tip = ch.querySelector('.tr-tip');
       tip.innerHTML = tips[colEl.dataset.c][colEl.dataset.t]; tip.hidden = false; tip.classList.toggle('pin', !!pin);
-      const cr = colEl.getBoundingClientRect(), wr = ch.getBoundingClientRect();
-      tip.style.left = Math.max(0, Math.min(wr.width - tip.offsetWidth, cr.left - wr.left + cr.width / 2 - tip.offsetWidth / 2)) + 'px';
+      window.LexPlaceTip(tip, ch, colEl, ev);
       ch.querySelectorAll('.tr-col.on').forEach(c => c.classList.remove('on')); colEl.classList.add('on');
     };
     const hide = ch => { ch.querySelector('.tr-tip').hidden = true; ch.querySelectorAll('.tr-col.on').forEach(c => c.classList.remove('on')); if (pinned === ch) pinned = null; };
-    root.addEventListener('pointerover', e => { const c = e.target.closest('.tr-col'); if (c && e.pointerType === 'mouse' && !c.closest('.tr-chart').querySelector('.tr-tip.pin:not([hidden])')) show(c, false); });
+    root.addEventListener('pointerover', e => { const c = e.target.closest('.tr-col'); if (c && e.pointerType === 'mouse' && !c.closest('.tr-chart').querySelector('.tr-tip.pin:not([hidden])')) show(c, false, e); });
     root.addEventListener('pointerout', e => { const c = e.target.closest('.tr-col'); if (c && e.pointerType === 'mouse') { const ch = c.closest('.tr-chart'); if (!ch.querySelector('.tr-tip.pin:not([hidden])')) hide(ch); } });
     root.addEventListener('focusin', e => { const c = e.target.closest('.tr-col'); if (c) show(c, false); });
     root.addEventListener('keydown', e => { const c = e.target.closest('.tr-col'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(c, true); } if (e.key === 'Escape') root.querySelectorAll('.tr-chart').forEach(hide); });
     root.addEventListener('click', e => {
       const c = e.target.closest('.tr-col');
-      if (c) { const ch = c.closest('.tr-chart'), was = c.classList.contains('on') && ch.querySelector('.tr-tip.pin:not([hidden])'); if (was) hide(ch); else show(c, true); return; }
+      if (c) { const ch = c.closest('.tr-chart'), was = c.classList.contains('on') && ch.querySelector('.tr-tip.pin:not([hidden])'); if (was) hide(ch); else show(c, true, e); return; }
       if (e.target.closest('.tr-tip')) return;
       const lb = e.target.closest('.tr-legend button');
       if (lb) { const on = lb.classList.toggle('on'); lb.parentNode.querySelectorAll('button').forEach(x => x !== lb && x.classList.remove('on'));

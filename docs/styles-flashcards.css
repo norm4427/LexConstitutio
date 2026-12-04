@@ -92,7 +92,7 @@
 .chart { width: 100%; height: auto; display: block; overflow: visible; stroke: none; stroke-width: 0; }
 .chart * { stroke: none; }
 .chart .cg { stroke: var(--line); stroke-width: 1; }
-.chart .ct { fill: var(--ink-3); font: 500 10px var(--sans); }
+.chart .ct { fill: var(--ink-2); font: 500 11px var(--sans); }
 .chart .cb path { fill: var(--accent); opacity: .85; transition: opacity .12s; }
 .chart .cb.hover path { opacity: 1; }
 .chart .cb.hover rect { fill: color-mix(in srgb, var(--ink) 5%, transparent); }

@@ -56,6 +56,8 @@ button, input, select { font: inherit; color: inherit; }
 main { flex: 1; outline: none; }
 .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Chart text must never inherit the icon outline above (it makes labels look bold and smudged) or the icon fill:none. A class (e.g. .nw-lbl halo) overrides these. */
+svg text, svg tspan { stroke: none; fill: currentColor; }
 
 /* ------------------------------------------------------------ top bar */
 .topbar {

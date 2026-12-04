@@ -15,7 +15,7 @@
 .nw-node.sel circle, .nw-node:focus-visible circle { stroke: var(--ink); stroke-width: 2.5; }
 .nw-node.ctr circle { stroke: var(--ink); stroke-width: 2; }
 .nw-lbl { font-size: 11px; fill: var(--ink-2); paint-order: stroke; stroke: var(--bg-elev); stroke-width: 3px; pointer-events: none; }
-.nw-axis line { stroke: var(--line-2); } .nw-axis text { font-size: 10px; fill: var(--ink-3); }
+.nw-axis line { stroke: var(--line-2); } .nw-axis text { font-size: 11px; fill: var(--ink-2); stroke: none; }
 .nw-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; font-size: 12.5px; color: var(--ink-2); align-items: center; }
 .nw-key i, .nw-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
 .nw-note { color: var(--ink-3); flex-basis: 100%; }

@@ -4172,7 +4172,9 @@
     let tip = document.getElementById('chart-tip');
     if (!tip) { tip = document.createElement('div'); tip.id = 'chart-tip'; tip.className = 'chart-tip'; document.body.appendChild(tip); }
     root.querySelectorAll('[data-tip]').forEach(el => {
-      el.addEventListener('mousemove', e => { tip.textContent = el.dataset.tip; tip.style.opacity = 1; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY - 10 + 'px'; el.classList.add('hover'); });
+      el.addEventListener('mousemove', e => { tip.textContent = el.dataset.tip; tip.style.opacity = 1; const tw = tip.offsetWidth, th = tip.offsetHeight;
+        tip.style.left = (e.clientX + 14 + tw > innerWidth - 4 ? Math.max(4, e.clientX - 14 - tw) : e.clientX + 14) + 'px';
+        tip.style.top = (e.clientY - 10 + th > innerHeight - 4 ? Math.max(4, e.clientY - th - 14) : e.clientY - 10) + 'px'; el.classList.add('hover'); });
       el.addEventListener('mouseleave', () => { tip.style.opacity = 0; el.classList.remove('hover'); });
     });
   }
@@ -4574,8 +4576,6 @@
   }
   // helpers for the smart search (app-search.js)
   window.LexCore = { app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, articles, topicById, runSearch, parseQuery, card, loadData };
-  window.addEventListener('hashchange', route);
-  persistSaved();
   // Back arrow (top left; hidden on the home page) and header menus that close once an item is chosen
   {
     const bb = document.getElementById('back-btn');
@@ -4589,6 +4589,8 @@
       dd.addEventListener('mouseleave', open); setTimeout(open, 4000);
     });
   }
+  window.addEventListener('hashchange', route);
+  persistSaved();
   persistRead();
   route();
 })();
