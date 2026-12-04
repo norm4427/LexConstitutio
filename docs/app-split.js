@@ -93,6 +93,7 @@
     t.frame.title = 'Side-by-side page';
     t.frame.src = frameUrl(t.route);
     t.frame.addEventListener('load', () => hook(t));
+    t.back = [];   // the routes this tab came from, for its own back arrow
   }
   function makeTab(route) {
     const t = { id: 't' + (++seq), route, title: '' };
@@ -111,11 +112,25 @@
       openTab(routeOf(href), pi === 0 ? 1 : 0);
     }, true);
     w.addEventListener('pointerdown', () => setFocus(paneIndexOf(t)), true);
-    w.addEventListener('hashchange', () => { t.route = routeOf(w.location.hash); save(); title(t); });
+    w.addEventListener('hashchange', () => {
+      const r = routeOf(w.location.hash), was = t.route;
+      if (r !== was) { if (t.back.length && t.back[t.back.length - 1] === r) t.back.pop(); else t.back.push(was); }
+      t.route = r; save(); title(t); syncBack();
+    });
     w.document.documentElement.dataset.theme = document.documentElement.dataset.theme || '';
     t.route = routeOf(w.location.hash) || t.route;
     title(t);
   }
+  // each side's back arrow works within that side's own tab; greyed out when the tab has nowhere to go back to
+  function syncBack() {
+    if (!S.ws) return;
+    S.panes.forEach(p => { const b = p.el && p.el.querySelector('.ws-back'); if (b) b.disabled = !(p.tabs[p.active] && p.tabs[p.active].back.length); });
+  }
+  function goBack(pi) {
+    const p = S.panes[pi], t = p && p.tabs[p.active]; if (!t || !t.back.length) return;
+    try { t.frame.contentWindow.history.back(); } catch (e) { loadInFocusTab(t, t.back.pop()); }
+  }
+  function loadInFocusTab(t, route) { t.frame.src = frameUrl(route); t.route = route; save(); syncBack(); }
   function title(t) {
     let s = '';
     try {
@@ -220,8 +235,9 @@
   function loadInFocus(route) {
     const p = S.panes[S.focus] || S.panes[0]; if (!p) return;
     const t = p.tabs[p.active];
+    if (t.route !== route) t.back.push(t.route);
     try { t.frame.contentWindow.location.hash = '#/' + route; } catch (e) { t.frame.src = frameUrl(route); }
-    t.route = route; save();
+    t.route = route; save(); syncBack();
   }
   function setFocus(i) {
     if (i < 0 || i === S.focus) return;
@@ -325,7 +341,7 @@
         t.frame.classList.toggle('on', k === p.active);
       });
       const other = S.panes.length > 1 ? (i === 0 ? 'right' : 'left') : 'other';
-      el.querySelector('.ws-bar').innerHTML = p.tabs.map((t, k) => `<div class="ws-tab${k === p.active ? ' on' : ''}" role="tab" aria-selected="${k === p.active}" draggable="true" data-id="${t.id}" title="${esc(t.title || t.route)}"><span>${esc(t.title || 'Loading…')}</span><button class="ws-x" data-close="${t.id}" title="Close this tab" aria-label="Close this tab">×</button></div>`).join('')
+      el.querySelector('.ws-bar').innerHTML = `<button class="ws-back" data-back="${i}" title="Back" aria-label="Back (this side)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` + p.tabs.map((t, k) => `<div class="ws-tab${k === p.active ? ' on' : ''}" role="tab" aria-selected="${k === p.active}" draggable="true" data-id="${t.id}" title="${esc(t.title || t.route)}"><span>${esc(t.title || 'Loading…')}</span><button class="ws-x" data-close="${t.id}" title="Close this tab" aria-label="Close this tab">×</button></div>`).join('')
         + `<div class="ws-sp"></div><button class="ws-btn" data-move="${i}" title="Move this tab to the ${other} side" aria-label="Move this tab to the ${other} side">⇄</button><button class="ws-btn" data-full="${i}" title="Show this page on its own" aria-label="Show this page on its own">⤢</button><button class="ws-btn ws-close" data-closepane="${i}" title="Close this side" aria-label="Close this side">×</button>`;
       p.tabs.forEach(t => { t.el = el.querySelector(`.ws-tab[data-id="${t.id}"]`); });
     });
@@ -335,6 +351,7 @@
       if (div.nextElementSibling !== S.panes[1].el) S.ws.insertBefore(div, S.panes[1].el);
     } else if (div) div.remove();
     S.ws.style.setProperty('--ws-r', S.panes.length > 1 ? S.ratio : 1);
+    syncBack();
     save();
   }
   function layout() {
@@ -349,6 +366,7 @@
     ws.addEventListener('click', e => {
       const b = e.target.closest('button');
       const tab = e.target.closest('.ws-tab');
+      if (b && b.dataset.back != null) return goBack(+b.dataset.back);
       if (b && b.dataset.close) return closeTab(b.dataset.close);
       if (b && b.dataset.closepane != null) return closePane(+b.dataset.closepane);
       if (b && b.dataset.full != null) { const p = S.panes[+b.dataset.full]; return exit(p.tabs[p.active].route); }
@@ -415,5 +433,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restore); else restore();
 
-  window.LexSplit = { open: route => openTab(route, S.on ? (S.focus === 0 ? 1 : 0) : 1), sideRule, state: S };
+  window.LexSplit = { back: () => goBack(S.focus), open: route => openTab(route, S.on ? (S.focus === 0 ? 1 : 0) : 1), sideRule, state: S };
 })();

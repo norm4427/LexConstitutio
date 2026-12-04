@@ -4584,7 +4584,7 @@
   {
     const bb = document.getElementById('back-btn');
     const sync = () => { if (bb) bb.hidden = !/^#\/.+/.test(location.hash); };
-    if (bb) bb.addEventListener('click', () => { if (history.length > 1) history.back(); else location.hash = '#/'; });
+    if (bb) bb.addEventListener('click', () => { if (window.LexSplit && LexSplit.state.on) return LexSplit.back(); if (history.length > 1) history.back(); else location.hash = '#/'; });
     addEventListener('hashchange', sync); sync();
     document.addEventListener('click', e => {
       // any link in a header dropdown (the header itself or a menu item): shut the menu until the pointer leaves it
