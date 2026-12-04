@@ -231,6 +231,9 @@ a.tr-row:hover span { text-decoration: underline; }
 .pending-banner.repud b { background: var(--ink-3); color: var(--bg); }
 .pending-banner.repud span { min-width: 0; overflow-wrap: anywhere; }
 .pending-banner.repud q { font-style: italic; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .pending-banner.overruled, .pending-banner.overrules, .pending-banner.repud { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
 .ov-rep { margin: 24px 0 8px; }
 .ov-rep h2 { font-size: 18px; margin: 0 0 6px; }
 .ov-rep-k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); margin-right: 6px; }

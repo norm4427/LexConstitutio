@@ -30,6 +30,8 @@
   function flagHtml(c, rec, byId, O) {
     const pairs = ((O && O.pairs) || []).filter(p => p.o[0] === c.id);
     let st = rec && rec.s || '', head = '', reasons = '';
+    // a green "followed" flag beside a sourced "Repudiated" banner (e.g. Dred Scott) misleads: drop it
+    if (st === 'g' && ((O && O.rep) || []).some(r => r.c && r.c[0] === c.id)) st = 'rep';
     const first = rec && rec.f && rec.f[0];
     const cite = (id, y) => `${link(byId, id)} (${esc(y)})`;
     if (st === 'r' && pairs.length) {
@@ -45,6 +47,9 @@
       head = `Followed or reaffirmed in ${fmt(rec.p)} later decision${rec.p === 1 ? '' : 's'}`;
       const pos = (rec.l || []).filter(r => r[3] === 'f' && r[4]).sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, 2);
       reasons = pos.map(r => `<p class="cit-why-h">${cite(r[0], r[1])}, majority opinion:</p>${quote(r[4])}`).join('');
+    } else if (st === 'rep') {
+      head = 'Later treatment (see the Repudiated note above)';
+      st = 'n';
     } else if (rec && rec.n) {
       head = 'No treatment signal found';
       st = 'n';
