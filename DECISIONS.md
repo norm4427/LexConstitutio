@@ -8,6 +8,14 @@ the recommendation, and what was done in the meantime (if anything). The owner r
 - **Local-model AI briefs (about 600 live):** still paused at your request. Options: a Sonnet review of all of them
   (about 4-6% of a week), take them offline until reviewed, or leave them live. Recommendation: Sonnet review after the
   weekly reset on Dec 7.
+- **Course outlines, next pass (Dec 3 night):** the selection rule is fixed and all 12 outlines rebuilt; conlaw1 and conlaw2
+  were read item by item, the other 10 only spot-checked (`PLANS/outline-review.md`). Open choices: (a) about 20 weeks now have
+  no video because nothing on the site matches; filling them means new videos through the YouTube API key (uses the daily media
+  job's quota) — recommend yes, a few per day inside that job; (b) add a hand-picked "canonical readings" list per week (Thayer,
+  Bickel, Wechsler, Ely, etc.) where those are in the index, checked against public law-school syllabi — recommend yes, about 1-2%
+  of a week on Sonnet after the weekly reset.
+- **Stopped Claude work at 76% weekly (Dec 3, ~10:20 PM)** to keep a margin under the 80% cap for the overnight check and your
+  morning review; the local model keeps writing abstracts all night.
 - **Three plans** (prediction text features, circuit courts, research assistant) in `PLANS/` wait for your go-ahead.
 - **Skill note blocked (charts) — done by the lead session, no action needed:** my session may not edit `.claude/skills/lex-constitutio/SKILL.md`. Please add under "UI conventions": *Charts: SVG text inherits the global icon rule (`svg { stroke: currentColor; fill: none }`), which made axis labels bold/smudged (citation network, Dec 2026). `svg text { stroke: none; fill: currentColor }` is now global; a halo label sets its own stroke via a class. New charts: explicit fill (ink-2 or darker), at least 11px, draw each label once and clear before redraw, thin/rotate crowded ticks, check light and dark at phone width with a zoomed screenshot. Tooltips use `window.LexPlaceTip` (app-stats.js) or sit beside the pointer, flipping at viewport edges.*
 - **AI notices on article pages (Dec 3).** The notice only appears on text the model wrote: `ab-ai.js` summaries (articles with no real abstract) and the "What it argues" sentence in `enrich.js`. Where an article has its own abstract (about 3,700 of the 8,200 enriched articles), the "What it argues" sentence is no longer shown, only the model-picked tags under "Suggested tags (AI-picked)". The real abstract never carries an AI label. Recommendation: keep it this way; revisit if you want the one-line "argues" shown again. The check lives in `viewArticle` (`real` in docs/app.js); `local_llm_abstracts.py --publish` is unchanged because it only ever publishes model-written text for articles lacking a real abstract.
