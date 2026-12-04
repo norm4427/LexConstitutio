@@ -3,7 +3,7 @@
 Which articles: docs/data/articles.js `ab` is empty, a citation/review header, JSTOR boilerplate or under 150 characters
 (scripts/abstract_quality.py), and the full text is in the CORE text cache data/raw/core/txt/<id>.txt. Most-cited first.
 Review store (not live): data/raw/abstracts/local_abstracts.json {id: {"ab": text, "model", "date"} | {"skip": reason}}.
-Mechanical checks before an abstract is kept: 2-4 sentences, 35-130 words, no first person or "the text/excerpt" talk, every
+Mechanical checks before an abstract is kept: 2-7 sentences, 35-130 words, no first person or "the text/excerpt" talk, every
 "X v. Y" appears in the article text, every number of 3+ digits (years, sums) appears in the text, most of its content words
 occur in the text. Resumable. A flag file data/raw/abstracts/PAUSED stops the job at the next article.
 Requests use num_ctx 8192, think false, a JSON schema and a 3600 s timeout, and queue behind the other jobs on the shared GPU.
@@ -53,7 +53,7 @@ def check(ab, text):
     n = len(ab.split())
     if not 35 <= n <= 130: return f'length {n}'
     sents = [s for s in re.split(r'(?<=[a-z0-9\)\"”]\.)\s+(?=[A-Z])', ab) if s.strip()]
-    if not 2 <= len(sents) <= 5: return f'{len(sents)} sentences'
+    if not 2 <= len(sents) <= 7: return f'{len(sents)} sentences'   # 5 rejected ~10% of good abstracts (Dec 4); 130 words still caps length
     if re.search(r'\b(I|we|my|our)\b', ab) or re.search(r'\b(the (provided )?(text|excerpt|passage)|this (excerpt|passage))\b', ab, re.I): return 'voice'
     nt = norm(text)
     for m in re.finditer(r"([A-Z][\w.'&-]*(?: [A-Z][\w.'&-]*){0,4}) v\. ([A-Z][\w.'&-]*(?: [A-Z][\w.'&-]*){0,4})", ab):
