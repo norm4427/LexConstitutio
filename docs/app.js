@@ -4587,10 +4587,13 @@
     if (bb) bb.addEventListener('click', () => { if (history.length > 1) history.back(); else location.hash = '#/'; });
     addEventListener('hashchange', sync); sync();
     document.addEventListener('click', e => {
-      const a = e.target.closest && e.target.closest('.nav-dd-menu a'); if (!a) return;
+      // any link in a header dropdown (the header itself or a menu item): shut the menu until the pointer leaves it
+      const a = e.target.closest && e.target.closest('.nav-dd a'); if (!a) return;
       const dd = a.closest('.nav-dd'); dd.classList.add('dd-shut'); if (document.activeElement) document.activeElement.blur();
       const open = () => { dd.classList.remove('dd-shut'); dd.removeEventListener('mouseleave', open); };
-      dd.addEventListener('mouseleave', open); setTimeout(open, 4000);
+      dd.addEventListener('mouseleave', open);
+      // touch screens never fire mouseleave: reopen only once the menu is neither hovered nor focused
+      const t = setInterval(() => { if (!dd.matches(':hover') && !dd.matches(':focus-within')) { clearInterval(t); open(); } }, 1000);
     });
   }
   window.addEventListener('hashchange', route);
