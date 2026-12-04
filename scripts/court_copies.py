@@ -10,6 +10,7 @@ is left for the daily media job; the run stops quietly when the allowance is dow
 after the reset at 00:00 UTC). Nothing is sent but titles and a generic User-Agent.
 
     python scripts/court_copies.py lookup [--limit N] [--reserve 0.15]   # N = most important candidates (default: all)
+    python scripts/court_copies.py run [--reserve 0.3]                  # detached: lookup (waits for the daily reset) + match
     python scripts/court_copies.py match                                # writes data/raw/court_copies/found.json
     python scripts/court_copies.py apply                                # sets `oa`/`oav`, merges into data/raw/free_copies.json
 Run after free_copies.py / more_copies.py; apply is idempotent and only touches articles with no oa, pdf or pub.
@@ -68,11 +69,23 @@ def lookup(d):
     cands = cands[:n]
     st = guarded_openalex()
     mm.ALL_TITLES = True
+    done = True
     try:
         mm.lookup_openalex(cands)
     except Stop:
-        pass
+        done = False
     print('openalex calls this run:', st['n'])
+    return done
+
+
+def run(d):
+    """Detached mode: lookups until every candidate is cached (waiting out the daily allowance), then match; writes
+    data/raw/court_copies/RUN_DONE when finished. Resumable: all lookups and fetched pages are cached."""
+    import time
+    while not lookup(d):
+        time.sleep(3600)
+    match(d)
+    open(OUT_DIR + '/RUN_DONE', 'w').write('done')
 
 
 def core_matches(cands):
@@ -140,4 +153,4 @@ if __name__ == '__main__':
         apply()
     else:
         d = mm.load()
-        {'lookup': lookup, 'match': match}[cmd](d)
+        {'lookup': lookup, 'match': match, 'run': run}[cmd](d)
