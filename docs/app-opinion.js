@@ -224,7 +224,8 @@
     show(panel, c, ctx) {
       const ix = window.OPINION_INDEX || {};
       // opinions in the repo load from data/op/; the rest from the R2 mirror (a <script> tag, so no CORS involved)
-      const file = ((ix.ids || []).includes(c.id) || !ix.base ? 'data/op/' : ix.base) + c.id.replace('/', '_');
+      // circuit opinions (app-circuits.js) pass their own R2 path in ctx.file
+      const file = ctx.file || ((ix.ids || []).includes(c.id) || !ix.base ? 'data/op/' : ix.base) + c.id.replace('/', '_');
       panel.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
       const need = [ctx.loadScriptOnce(file + '.js')];
       need.push(ctx.loadData('statutes', 'STATUTES').catch(() => null));
@@ -232,7 +233,7 @@
         const d = (window.OPINIONS || {})[c.id];
         if (!d) throw new Error('The opinion text is not available');
         Reader(panel, c, d, ctx);
-      }).catch(e => { panel.innerHTML = `<p class="muted-line">${esc(e.message)}. The opinion is on the Overview tab as a PDF.</p>`; });
+      }).catch(e => { panel.innerHTML = `<p class="muted-line">${esc(e.message)}. ${esc(ctx.fallback || 'The opinion is on the Overview tab as a PDF.')}</p>`; });
     }
   };
 })();

@@ -1,0 +1,23 @@
+/* Cases > Supreme Court | Circuit courts switch, and the circuit pages (app-circuits.js) */
+.court-switch { display: flex; width: max-content; max-width: 100%; margin: 16px 0 4px; }
+.page-head .court-switch + h1 { margin-top: 10px; }
+.cc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 18px 0 28px; }
+.cc-court { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); color: var(--ink); }
+a.cc-court:hover { border-color: var(--accent); }
+.cc-court b { font-size: 15px; }
+.cc-court span { font-size: 12.5px; color: var(--ink-3); line-height: 1.4; }
+.cc-court em { font-style: normal; font-size: 12.5px; color: var(--ink-2); margin-top: auto; padding-top: 4px; }
+.cc-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 12px; }
+.cc-years { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.cc-years a { white-space: nowrap; }
+.cc-search { flex: 1 1 220px; max-width: 360px; }
+.cc-search .input { width: 100%; }
+.cc-clauses { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.cc-clauses .tag.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.cc-clauses .tag .n { opacity: .7; margin-left: 2px; }
+.cc-meta { margin: 18px 0; }
+.cc-sclist { list-style: none; padding: 0; margin: 10px 0; }
+.cc-sclist li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cc-sclist .muted { color: var(--ink-3); font-size: 13px; }
+.cc-src { margin-top: 18px; font-size: 13px; }
+@media (max-width: 640px) { .cc-grid { grid-template-columns: 1fr 1fr; } .cc-court span { display: none; } .cc-search { max-width: none; } }

@@ -79,3 +79,8 @@ Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.e
 if (Test-Path "$repo\data\raw\enrich\CASE_TAGS_PAUSED") { 'paused by flag: enrich_case_tags.py' }
 elseif ($running -match 'local_llm_abstracts\.py') { 'waiting for the abstracts job: enrich_case_tags.py' }
 else { Start-Job2 'enrich_case_tags\.py' 'scripts/enrich_case_tags.py' 'data/raw/enrich/case_tags.log' 'finished \d+' }
+# 19. Circuit courts (PLANS/circuit-courts.md): CourtListener quarterly bulk dumps (no API quota) downloaded with resume, then filtered
+# to published court of appeals opinions 2010+. No GPU. The filter process waits for each download to complete.
+New-Item -ItemType Directory -Force "$repo\data\raw\circuits" | Out-Null
+Start-Job2 'circuit_bulk\.py download' 'scripts/circuit_bulk.py download' 'data/raw/circuits/download.log' 'finished downloads'
+Start-Job2 'circuit_bulk\.py all' 'scripts/circuit_bulk.py all' 'data/raw/circuits/bulk.log' 'finished all'

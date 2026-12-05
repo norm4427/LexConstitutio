@@ -1,5 +1,33 @@
 # Plan: Cases section with Circuit courts, and a circuit-splits page
 
+## Status (keep current)
+- Approved by the owner Dec 5. **Decision taken** (the plan's one open question): published opinions **2010 onward**,
+  constitutional-relevance filtered, as recommended; 1993+ stays a later phase.
+- **Done (Dec 5):** Phase 0 checks (below). Header "Supreme Court" renamed **Cases**, with a Supreme Court | Circuit courts
+  switch above the Supreme Court sub-tabs; `#/scotus` unchanged; `#/circuits`, `#/circuit/<court>` (year picker, search,
+  clause filter) and `#/circuit/<court>/<year>/<id>` (Overview, Opinion via the SC reader, Supreme Court cases cited) in
+  `docs/app-circuits.js` + `docs/styles-circuits.css`. Pages show a "being built" state until data exists.
+- **Running (detached, restarted by `scripts/local_llm_worker.ps1` item 19):** `circuit_bulk.py download` (logs
+  `data/raw/circuits/download.log`) and `circuit_bulk.py all` (dockets -> clusters -> opinions filter, `bulk.log`).
+- **Next:** `scripts/build_circuits.py` (flag, shards, index, upload; written by a Sonnet subagent, under review), then
+  ship the first court-years; "Cited by the courts of appeals" on SC case pages from `docs/data/circuit-sc-cites.js`;
+  Phase 2 (audio from CourtListener's oral-arguments dump, judges, daily refresh).
+
+## Phase 0 findings (Dec 5)
+- **CourtListener bulk files**: public, no account, at `https://storage.courtlistener.com/bulk-data/<table>-<date>.csv.bz2`
+  (the S3 listing is stale; probe dates). Now **quarterly**; latest 2026-09-30: opinions 55.3 GB, opinion-clusters 2.5 GB,
+  dockets 5.1 GB, citations 0.13 GB, citation-map 0.53 GB, oral-arguments 0.69 GB, people-db small. Postgres CSV with
+  **backslash escapes** (`csv` with `escapechar='\\', doublequote=False`; the default dialect breaks on 96% of rows).
+  Clusters carry no reporter cite: it comes from the `citations` table. Download ran at about 25-40 MB/s.
+- **Disk**: 1.2 TB free on C:. The compressed dumps (~63 GB) are kept until the filter finishes; filtered output is small.
+  Delete `data/raw/cl-bulk/opinions-*.csv.bz2` once `data/raw/circuits/op/DONE` exists if space is needed.
+- **Courts' own sites (robots.txt)**: ca1, ca7, ca8, ca9, ca10, ca11, cadc allow general crawling of opinion pages; ca2, ca3,
+  ca5 have no robots.txt; ca6/cafc redirect. **ca4 disallows Claude-Web and ClaudeBot**: never fetch ca4's site from
+  scripts; the Fourth Circuit comes only from CourtListener. RSS/daily refresh is Phase 2.
+- **Audio**: CourtListener's `oral-arguments` dump (0.69 GB, public-domain recordings mirrored by CourtListener) joins to
+  dockets for per-circuit availability; counts to be computed in Phase 2 rather than probing each court.
+- **Relevance filter sample** (about 200 opinions, precision hand-check): see the build_circuits section once run.
+
 Owner's request: rename "Supreme Court" to "Cases", add a circuit-courts section that mirrors the Supreme Court pages (opinions, oral arguments), plus a page for circuit splits and cases likely headed to the Supreme Court. Planning only; no code written.
 
 ## Principles

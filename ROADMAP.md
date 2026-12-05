@@ -34,6 +34,12 @@ context and answer questions.
   LoC, OpenAlex) and the local model read them, instead of reading many pages in Claude.
 - **Quality bar stays high.** Every model output shown on the site is checked by script against its source (quotes
   verbatim, citations matched to real records, books found in a catalog), and anything AI-written is labelled.
+## Circuit courts background jobs (Dec 5)
+
+`scripts/local_llm_worker.ps1` item 19 runs `circuit_bulk.py download` and `circuit_bulk.py all` (CourtListener bulk dumps,
+no API quota, no GPU). Restart them if dead unless their logs (`data/raw/circuits/download.log`, `bulk.log`, UTF-16) end in
+"finished downloads" / "finished all". Plan and status: `PLANS/circuit-courts.md`.
+
 ## Ground rules for every run
 
 - **Usage.** No pacing: keep working until a limit is close. Call `get_usage` (ccd_session_mgmt) after each major step;
