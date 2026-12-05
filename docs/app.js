@@ -582,10 +582,11 @@
       el.innerHTML = `<section class="ai-brief" aria-label="AI-generated summary"><div class="ai-warn" role="note"><b>AI-generated summary</b><span>May contain errors; not the author's abstract. Checked against the article's text. Rely on the article itself.</span></div><p>${esc(t)}</p></section>`;
       el.hidden = false; const n = document.getElementById('no-abs'); if (n) n.hidden = true;
     }).catch(() => {});
-    loadData('enrich', 'ENRICH').then(E => {
+    Promise.all([loadData('enrich', 'ENRICH'), loadData('ab-ai', 'AB_AI').catch(() => null)]).then(([E, M]) => {
       const r = E && E[a.id], el = document.getElementById('art-ai');
       if (!r || !el) return;
-      const real = !!a.ab && !a.abx && a.ab.length > 400;   // the article's own abstract is shown: only the tags are model-picked, so no model-written summary and no summary notice
+      // the article's own abstract (or an AI summary above) is shown: only the tags remain here, so the summary isn't repeated
+      const real = (!!a.ab && !a.abx && a.ab.length > 400) || !!(M && M[a.id]);
       const tags = r[0].map(t => `<a class="tag" href="${hashFor('search', { q: '"' + t + '"' })}">${esc(t)}</a>`).join('');
       el.innerHTML = real ? (tags ? `<h2>Suggested tags <small>(AI-picked from the article's text)</small></h2><div class="tags">${tags}</div>` : '')
         : `<section class="ai-brief" aria-label="AI-generated summary"><div class="ai-warn" role="note"><b>AI-generated summary</b><span>May contain errors; not the author's abstract. Checked against the article's text. Rely on the article itself.</span></div><h2>What it argues</h2><p>${esc(r[1])}</p><div class="tags">${tags}</div></section>`;
