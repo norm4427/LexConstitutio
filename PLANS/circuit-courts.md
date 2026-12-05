@@ -18,12 +18,13 @@
   opinions are not binding precedent", "NOT PRECEDENTIAL") are excluded even if CourtListener files them as Published.
   SC citations match U.S. and S. Ct. cites (RULES 5). SC case pages show "Cited by the federal courts of appeals" on the
   Citations tab (app-circuits.js mountCited, loaded only when the tab opens).
+  Caption lines at the top of an opinion are joined into one paragraph (compact_caption; takes effect on the next --force).
   Panel and author come from the caption when CourtListener leaves them blank (found for about 77% / 56% of a sample).
 - **Running:** `circuit_bulk.py all` (opinions stage; `data/raw/circuits/bulk.log`). When it writes `op/DONE`, launcher item 20
   runs `build_circuits.py --sample 200 --all --force` (rebuilds every shard so cases whose concurrences/dissents came later in
   the dump are complete, reindexes, uploads). Nothing commits the new index automatically.
 
-### Handoff (Dec 5, weekly usage about 93%)
+### Handoff (Dec 5, weekly usage 92%; live: 11,928 decisions from the partial filter)
 Next session, in order:
 1. If `data/raw/circuits/build.log` (UTF-16) ends with "finished build_circuits" after `op/DONE` appeared: spot-check the new
    `flag_sample.md` (flagged entries with score <= 2 are where errors are), check `#/circuits`, a court page and a case

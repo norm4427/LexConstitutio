@@ -39,6 +39,8 @@ context and answer questions.
 `scripts/local_llm_worker.ps1` item 19 runs `circuit_bulk.py download` and `circuit_bulk.py all` (CourtListener bulk dumps,
 no API quota, no GPU). Restart them if dead unless their logs (`data/raw/circuits/download.log`, `bulk.log`, UTF-16) end in
 "finished downloads" / "finished all". Plan and status: `PLANS/circuit-courts.md`.
+When `data/raw/circuits/build.log` (launcher item 20, the full rebuild after the filter) ends with "finished build_circuits",
+the runner stamps, runs fix_text, commits `docs/data/circuit-index/`, `docs/data/circuits.js`, `docs/data/circuit-sc-cites.js` and pushes.
 
 ## Ground rules for every run
 

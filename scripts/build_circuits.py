@@ -776,6 +776,31 @@ def panel_author(paras):
     return a, j[:160]
 
 
+def compact_caption(paras):
+    """The caption at the top of a circuit opinion arrives as many one-line paragraphs ('United States Court of Appeals',
+    'FILED ...', 'Plaintiff-Appellee,', 'versus' ...). Runs of short paragraphs without annotations among the first 40 are
+    joined into one paragraph with ' · ' so the reader opens on a compact heading. Paragraphs naming the panel or the
+    author stay on their own."""
+    out, run = [], []
+
+    def flush():
+        if len(run) >= 3:
+            out.append([' · '.join(q[0].strip().rstrip(',') for q in run), [], [], [], [], 0])
+        else:
+            out.extend(run)
+        run.clear()
+    for i, q in enumerate(paras):
+        t = q[0].strip()
+        plain = not any(q[1:5]) and len(t) < 80 and not re.search(r'\bBefore\b|Judges?\b', t)
+        if i < 40 and plain and t:
+            run.append(q)
+        else:
+            flush()
+            out.append(q)
+    flush()
+    return out
+
+
 def shard_path(root, key, cid):
     court, year = key.split('-')
     return os.path.join(root, 'shards', court, year, f'{cid}.js')
@@ -811,7 +836,9 @@ def shard_file(args):
         if not parsed or sum(len(r['p']) for _, r in parsed) < 2:
             continue
         cites = c.get('cites') or []
-        d = {'v': 1, 'cite': (cites[0] if cites else '') or c.get('docket_number') or '', 'first': None, 'src': SRC, 'ops': [r for _, r in parsed]}
+        ops = [r for _, r in parsed]
+        ops = [dict(ops[0], p=compact_caption(ops[0]['p']))] + ops[1:]
+        d = {'v': 1, 'cite': (cites[0] if cites else '') or c.get('docket_number') or '', 'first': None, 'src': SRC, 'ops': ops}
         s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS["c/' + cid + '"]=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
         p = shard_path(root, key, cid)
         os.makedirs(os.path.dirname(p), exist_ok=True)
