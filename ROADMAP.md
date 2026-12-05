@@ -398,3 +398,5 @@ later phases proceed.
 
 ### 2026-12-04 - phase 4 free copies (court_copies.py)
 - 336 Supreme-Court-cited articles gained a repository link (OpenAlex locations; spot-check of 20 clean). The ~3,400 other candidates run as a detached process: `python scripts/court_copies.py run --reserve 0.3` (log `data/raw/court_copies/run.log`; waits out the OpenAlex daily allowance, leaves $0.30 for the daily media job, writes `data/raw/court_copies/RUN_DONE` when its match step ends). If the process died (no RUN_DONE, not running), just start it again; it is resumable. Then: spot-check 20 of `data/raw/court_copies/found.json`, `court_copies.py apply`, stamp, fix_text, push. Not applied while weekly usage is 84% or more.
+
+- 2026-12-05 12:20 ET runner: worker run (started courtlistener_daily; abstracts and core_cites already running; enrich_case_tags waits on abstracts). Published 980 AI abstracts and pushed. Weekly usage 87%, so no phase work this run to conserve usage; phases 4-8 work resumes after the Dec 7 reset.
