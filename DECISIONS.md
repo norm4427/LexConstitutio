@@ -3,6 +3,9 @@
 Sessions working overnight add questions here instead of stopping to ask. One bullet each: the question, the options,
 the recommendation, and what was done in the meantime (if anything). The owner reviews this file in the morning.
 
+## Research assistant (Dec 5)
+- **Semantic ("meaning") matching for the research assistant.** Live now: keyword matching with a lay-to-legal word table (45 of 50 test questions get a relevant source in the top five). The plan's embedding layer needs a one-time offline build, and installing the Python pieces for it (`pip install onnxruntime tokenizers numpy`, about 60 MB from PyPI, plus the 34 MB bge-small-en-v1.5 model file) was refused by this session's permission check, so it is not built. Options: (a) allow that install once (run the pip command yourself or approve it), then a session builds about 67,000 passage vectors on the CPU (about 20-40 minutes; the GPU jobs are untouched) and adds a "smarter matching" switch that loads the model in the browser (about 34 MB once, cached; off by default on phones); (b) leave keyword matching only. Recommendation: (a), because it catches questions worded differently from the sources ("can the government listen to my calls" → wiretapping), which keywords miss.
+
 ## Owner's answers (Dec 4 morning)
 - AI briefs: leave the local-model briefs unreviewed for now (still paused).
 - Course outlines: YouTube additions for weeks with no video go on the storyboard; nothing done now.

@@ -45,3 +45,55 @@ Compose an answer from retrieved sentences only (extractive): "The Court held ..
 
 ## Decision for the owner (one)
 Go with Phase 1-2 (free, safe, fast) now and leave generated answers as an optional desktop-only Phase 3 (recommended), or also set up a free hosted-model proxy, which needs the owner to create an account and key and may stop working when quotas change.
+
+## Status (Dec 5, 2026): phases 1 and 2 shipped
+Owner approved Dec 5 ("tackle the research assistant in claude sub sessions"). Live at `#/ask`, reachable from the Supreme Court
+menu, the header search dropdown ("Ask the research assistant"), the search results page (a pointer, stronger when the query
+looks like a question) and the site map.
+
+**What shipped**
+- `scripts/build_research_index.py` → `docs/data/rs/`: 67,475 passages from 55,118 documents. Cases (26,744): the case-page
+  summary blocks with the source each credits (supremecourt.gov holding, Oyez summary/ruling/question, U.S. Reports
+  syllabus/headnotes) plus AI briefs' holding and reasoning (labelled). Constitution Annotated: 483 essays by paragraph plus
+  the clause overviews and clause texts. Articles: 27,050 (book reviews left out) by title + real abstract, else the labelled
+  local-model abstract or "argues" line. The Federalist by paragraph, the Originalist's Corner passages, statute summaries.
+- Format: `meta.js` (documents and passage labels; 1.5 MB, 278 KB gzipped), 256 keyword shards (`x-*.js`, BM25 weights,
+  sharded by a hash of the term; about 20 KB gzipped each) and 1,055 text shards (`t-*.js`, 64 passages each). Case names come
+  from `caseindex.js` and article titles from `articles.js`, both already loaded by the site.
+- `docs/app-assistant.js` + `styles-assistant.css`: query words (with a small lay-to-legal expansion table, e.g. fire →
+  removal) scored against the shards; documents ranked with a lift for widely cited cases, for a case the query names (via the
+  smart search's best match) and, for "is X back / still good law" questions, for recent cases. A case on the overruled list is
+  flagged and the overruling case is pulled in right after it (Chevron → Loper Bright, Korematsu → Trump v. Hawaii).
+- Phase 2, "What the sources say": up to five sentences quoted verbatim from the top passages, each numbered to its result,
+  picked by query-word coverage × source authority (holdings and summaries > Constitution Annotated > syllabus > headnotes),
+  at most two per document, near-duplicates dropped. Never quoted: questions, scholars' abstracts, AI-written text (those are
+  listed with their labels and the AI tag). Below a coverage threshold it says the sources don't answer directly.
+- Segmented filter (All · Cases · Commentary · Articles · Founding · Statutes), numbered results with the source label,
+  highlighted words, "How this works" (sources, privacy: nothing leaves the browser, timing).
+- `scripts/research_eval.py` mirrors the ranking offline; `scripts/research_questions.json` holds the 50-question test set
+  (written by a Sonnet subagent from legal knowledge, not from the search). Result: a relevant source in the top five for
+  45 of 50; precision at 5 is 0.29 (most questions list only 3-8 "good" keys, so this understates quality). Misses: hate
+  speech, anti-commandeering ("force states"), qualified immunity, right to die, "commerce clause, how far" and
+  originalism + Second Amendment (which returns articles rather than Heller/Bruen).
+
+**Choices made where the plan left them open**
+- Keyword (BM25) retrieval instead of embeddings for now: the pip install the embedding build needs was refused by the
+  session's permission check (decision logged in DECISIONS.md). If approved, use bge-small-en-v1.5 (quantised ONNX, 384
+  dimensions; better retrieval than MiniLM for a similar size), vectors built offline with onnxruntime on the CPU and
+  reduced by PCA to 128-192 dimensions int8 (about 8-13 MB, sharded), queries embedded in the browser with transformers.js,
+  fused with the keyword ranking (reciprocal rank); keyword stays the instant default and the phone default.
+- `.js` shards (`window.RSX` / `window.RST`), not binary files, to keep the site's data convention and GitHub Pages gzip.
+- Route `#/ask`, page name "Research assistant", in the Supreme Court menu rather than a new top-level header item.
+
+**Measured (headless Edge, local server)**: first question downloads 26 index files, about 560 KB gzipped (meta 278 KB, the
+query's keyword shards, text for the 20 results shown); later questions only their new shards. Ranking takes 170-300 ms on
+the desktop and the full answer 200-360 ms; expect roughly 3-4× on a mid-range phone. Layout checked at 375 px (in a frame;
+headless Edge won't size below 500 px) and desktop, light and dark. The built-in preview pane could not be opened (it needs
+approval at the computer over Remote Control), so checks used headless Edge against `scripts/serve.ps1`.
+
+**Left for phase 3 (owner's call, plan above)**
+- Semantic layer (DECISIONS.md), then the optional desktop-only WebGPU summary with the verbatim verifier, or a Worker proxy
+  only if the owner creates the account and key.
+- A Companion entry; glossary (Wex) and the rest of the library texts (Story, Blackstone, Farrand) as passages; citator
+  "negative treatment" flags beyond the overruled list; Constitution Annotated text stops at 2022 (newer law comes only from
+  case summaries).

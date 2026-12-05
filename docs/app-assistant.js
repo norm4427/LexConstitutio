@@ -346,7 +346,7 @@
       if (tok0 !== viewTok) return;
       S.ms = Math.round(performance.now() - t0);
       const top = S.res.slice(0, 12);
-      const need = [...new Set(S.res.slice(0, 60).map(r => r.pid).concat(...top.map(r => r.pids)))];
+      const need = [...new Set(S.res.slice(0, 20).map(r => r.pid).concat(...top.map(r => r.pids)))];
       return texts(need).then(T => {
         if (tok0 !== viewTok) return;
         S.msAll = Math.round(performance.now() - t0);
@@ -380,6 +380,11 @@
     for (const r of S.res) { const k = GROUP[r.d.k]; counts[k] = (counts[k] || 0) + 1; }
     const list = g ? S.res.filter(r => GROUP[r.d.k] === g) : S.res;
     const limit = +(st.limit && st.limitG === g ? st.limit : 20);
+    const missing = list.slice(0, limit).map(r => r.pid).filter(p => T[p] == null);
+    if (missing.length && !st.fetching) {   // a filter shows results whose text isn't loaded yet
+      st.fetching = true;
+      texts(missing).then(X => { Object.assign(T, X); st.fetching = false; if (last === st) render(app, st, g); }).catch(() => { st.fetching = false; });
+    }
     const qs = encodeURIComponent(S.q);
     const seg = `<div class="seg ra-seg" role="tablist" aria-label="Kind of source">${GROUPS.filter(([k]) => !k || counts[k]).map(([k, lab]) =>
       `<a role="tab" class="${g === k ? 'on' : ''}" aria-selected="${g === k}" href="#/ask?q=${qs}${k ? '&k=' + k : ''}">${lab} <small>${fmt(counts[k] || 0)}</small></a>`).join('')}</div>`;
