@@ -54,6 +54,13 @@ for t in G.values():
         for v in t.get(k) or []: VPOOL.setdefault(v['id'], dict(v, g=set()))['g'].add(t['id'])
 for v in bc.load_js('docs/data/lectures.js')['videos']:
     VPOOL.setdefault(v['id'], dict(v, g=set()))['g'].update(v.get('gt') or [])
+# Hand-reviewed videos for weeks the site's own videos don't cover (scripts/outline_videos.py finds candidates; scripts/syllabi_videos.txt
+# lists the picks: course id|week title|video id|title|channel|length).
+PINV = {}
+if os.path.exists('scripts/syllabi_videos.txt'):
+    for l in open('scripts/syllabi_videos.txt', encoding='utf-8'):
+        q = l.rstrip(chr(10)).split('|')
+        if len(q) >= 6 and not l.startswith('#'): PINV.setdefault((q[0], q[1]), []).append({'id': q[2], 't': q[3], 'ch': q[4], 'len': q[5]})
 # Week keywords (scripts/syllabi_kw.txt: course id|week title|phrase;phrase;...). Weeks without a line fall back to phrases taken from the
 # week title and the first party of each assigned case.
 KW = {}; PIN = {}   # PIN: hand-picked classic readings, listed first (course id|week title|pin|article id;article id)
@@ -217,8 +224,9 @@ for line in open('scripts/syllabi.txt', encoding='utf-8'):
         used = courses[-1].setdefault('_used', set())
         cnames = [x for x in p[4].split(';')]
         ph, cn = week_terms(courses[-1]['id'], p[1], cnames)
-        vids = []
-        for v in pick_videos(ph, cn, gids, used):
+        vids = [v for v in PINV.get((courses[-1]['id'], p[1]), []) if v['id'] not in used][:2]
+        for v in vids: used.add(v['id'])
+        for v in pick_videos(ph, cn, gids, used, 2 - len(vids)):
             used.add(v['id']); vids.append({'id': v['id'], 't': v['t'], 'ch': v.get('ch'), 'len': v.get('len')})
         courses[-1]['weeks'].append({'t': p[1], 'g': gids, 'c': cids, 'a': (lambda pin: pin + [x for x in pick_articles(ph, cn, 4 - min(len(pin), 2)) if x not in pin][:5 - len(pin)])(PIN.get((courses[-1]['id'], p[1]), [])), 'v': vids})
 for c in courses: c.pop('_used', None)
