@@ -12,6 +12,8 @@ Output (review store, NOT live): data/raw/enrich/case_tags.json {case_id: {"tags
 Most-cited cases first (case_impact.js later Supreme Court citations). Resumable. data/raw/enrich/CASE_TAGS_PAUSED stops
 the job at the next case and keeps it from starting.
   python scripts/enrich_case_tags.py [--limit N] [--show]
+  python scripts/enrich_case_tags.py --publish     writes docs/data/case-tags.js (only cases with 2+ verified tags) for the site;
+                                                   rerun after the job adds cases, then sh scripts/stamp.sh
 
 SAMPLE: about 90% of tags right on 25 hand-checked cases, recall about 75% of cases (see SAMPLE_NOTES at the bottom of this file).
 """
@@ -129,7 +131,15 @@ def check(res, text):
     return {'tags': out[:5]} if out else None
 
 
+def publish():
+    st = json.load(open(P, encoding='utf-8')) if os.path.exists(P) else {}
+    out = {k: v['tags'] for k, v in st.items() if v and len(v.get('tags', [])) >= 2}
+    open('docs/data/case-tags.js', 'w', encoding='utf-8').write('window.CASE_TAGS=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';')
+    print(len(out), 'cases published of', len(st), 'tagged')
+
+
 def main():
+    if '--publish' in sys.argv: return publish()
     lim = int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else 10**9
     done = json.load(open(P, encoding='utf-8')) if os.path.exists(P) else {}
     C = load_js('docs/data/scotus.js')['cases']; I = load_js('docs/data/case_impact.js')['c']

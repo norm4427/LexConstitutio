@@ -189,3 +189,9 @@
 .pending-banner.overruled b { background: #b3261e; color: #fff; }
 .pending-banner.overrules b { background: var(--accent); color: #fff; }
 .pending-banner a { color: var(--accent); }
+
+.subj-note { font-size: 12px; line-height: 1.4; color: var(--ink-3); margin: 10px 0 6px; }
+.subj-note b { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; padding: 2px 6px; border-radius: 5px; background: #b8760a; color: #fff; margin-right: 4px; }
+button.tag.subj { font: inherit; cursor: pointer; border: 1px dashed #c98a1a; background: transparent; color: inherit; }
+button.tag.subj[aria-expanded="true"] { background: color-mix(in srgb, #e0a020 18%, transparent); }
+.subj-why { font-size: 13px; line-height: 1.45; margin: 8px 0 0; color: var(--ink-2); overflow-wrap: anywhere; }

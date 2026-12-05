@@ -982,9 +982,10 @@
     { id: 'early', name: 'Before 1953', from: 0, to: 1953, hide: true }   // kept for older links
   ];
   let caseById = null;
-  function viewScotus(params) { withData([['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (S, I) => renderScotus(S, params, I)); }
-  function renderScotus(S, params, I) {
-    const st = { q: params.get('q') || '', tag: params.get('tag') || '', era: params.get('era') || '', audio: params.get('audio') === '1', con: params.get('con') === '1', sort: params.get('sort') || 'newest', page: Math.max(1, +params.get('page') || 1) };
+  function viewScotus(params) { withData([['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (S, I) => loadData('case-tags', 'CASE_TAGS').catch(() => ({})).then(CT => renderScotus(S, params, I, CT))); }
+  function renderScotus(S, params, I, CT) {
+    CT = CT || {};
+    const st = { q: params.get('q') || '', tag: params.get('tag') || '', sub: params.get('sub') || '', era: params.get('era') || '', audio: params.get('audio') === '1', con: params.get('con') === '1', sort: params.get('sort') || 'newest', page: Math.max(1, +params.get('page') || 1) };
     const pq = parseQuery(st.q);
     const era = ERAS.find(e => e.id === st.era);
     const filt = (skipTag) => S.cases.filter(c => {
@@ -992,6 +993,7 @@
       if (st.audio && !hasArgAudio(c)) return false;
       if (st.con && !c.con) return false;
       if (!skipTag && st.tag && !(c.tg || []).includes(st.tag)) return false;
+      if (!skipTag && st.sub && !(CT[c.id] || []).some(x => x[0] === st.sub)) return false;
       if (pq.terms.length || pq.phrases.length) {
         const hay = (c.n + ' ' + (c.q || '') + ' ' + (c.ds || '') + ' ' + (c.h || '') + ' ' + (c.d || '') + ' ' + (c.cit || '')).toLowerCase();
         if (!pq.terms.every(t => hay.includes(t)) || !pq.phrases.every(p => hay.includes(p))) return false;
@@ -1003,9 +1005,10 @@
     if (st.sort === 'oldest') list.reverse();
     else if (st.sort === 'cited') list.sort((a, b) => ((imp(b.id) || [0, 0, -1])[2] - (imp(a.id) || [0, 0, -1])[2]) || ((imp(b.id) || [0])[0] - (imp(a.id) || [0])[0]));
     const tagCounts = {}; for (const c of filt(true)) for (const t of c.tg || []) tagCounts[t] = (tagCounts[t] || 0) + 1;
+    const subCounts = {}; for (const c of filt(true)) for (const x of CT[c.id] || []) subCounts[x[0]] = (subCounts[x[0]] || 0) + 1;
     const page = Math.min(st.page, Math.max(1, Math.ceil(list.length / PAGE_SIZE)));
     const slice = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-    const go = patch => { const s = Object.assign({}, st, { page: 1 }, patch); location.hash = hashFor('scotus', { q: s.q, tag: s.tag, era: s.era, audio: s.audio ? 1 : '', con: s.con ? 1 : '', sort: s.sort !== 'newest' ? s.sort : '', page: s.page > 1 ? s.page : '', v: s.v }); };
+    const go = patch => { const s = Object.assign({}, st, { page: 1 }, patch); location.hash = hashFor('scotus', { q: s.q, tag: s.tag, sub: s.sub, era: s.era, audio: s.audio ? 1 : '', con: s.con ? 1 : '', sort: s.sort !== 'newest' ? s.sort : '', page: s.page > 1 ? s.page : '', v: s.v }); };
     const tagName = t => topicById[t]?.name || t;
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Supreme Court</span></div>
@@ -1026,6 +1029,10 @@
             <li><a href="#" data-tag="" class="${!st.tag ? 'on' : ''}"><span>All areas</span></a></li>
             ${Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><a href="#" data-tag="${t}" class="${st.tag === t ? 'on' : ''}"><span>${esc(tagName(t))}</span><span class="n">${fmt(n)}</span></a></li>`).join('')}
           </ul></div>
+          ${Object.keys(subCounts).length ? `<div class="side-block"><h4>Subject <small title="Picked by a local AI model from each case's sourced summary; may contain errors. Only cases with two or more verified subjects are listed, so far a small share.">(AI-picked)</small></h4><ul class="tree">
+            <li><a href="#" data-sub="" class="${!st.sub ? 'on' : ''}"><span>All subjects</span></a></li>
+            ${Object.entries(subCounts).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><a href="#" data-sub="${esc(t)}" class="${st.sub === t ? 'on' : ''}"><span>${esc(t)}</span><span class="n">${fmt(n)}</span></a></li>`).join('')}
+          </ul></div>` : ''}
         </aside>
         <div>
           <div class="toolbar"><div class="count"><button class="btn btn-ghost btn-sm filter-toggle" id="filter-toggle">Filters</button> <span id="sc-count"><b>${fmt(list.length)}</b> case${list.length === 1 ? '' : 's'}</span></div>
@@ -1044,6 +1051,7 @@
     document.getElementById('sc-con').addEventListener('change', e => go({ con: e.target.checked }));
     app.querySelectorAll('[data-era]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go({ era: a.dataset.era }); }));
     app.querySelectorAll('[data-tag]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go({ tag: a.dataset.tag }); }));
+    app.querySelectorAll('[data-sub]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go({ sub: a.dataset.sub }); }));
     document.getElementById('filter-toggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
     app.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => go({ sort: b.dataset.sort })));
     bindPager(n => go({ page: n }));
@@ -1715,12 +1723,29 @@
           ${c.dec ? `<dt>Decided</dt><dd>${esc(fmtDate(c.dec))}</dd>` : ''}
           ${(() => { const m = I && I.c[c.id]; return m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''; })()}
           <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
-        </dl><div id="case-vote"></div></div>
+        </dl><div id="case-subj" hidden></div><div id="case-vote"></div></div>
         <div class="panel" id="case-opinions" hidden><h4>Opinions</h4><ul class="mini-list"></ul></div>
         <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case →</a></div>
       </aside>
     </div></div>`;
 
+    loadData('case-tags', 'CASE_TAGS').catch(() => null).then(CT => {
+      const r = CT && CT[c.id], el = document.getElementById('case-subj');
+      if (!r || !el) return;
+      el.innerHTML = `<div class="subj-note" role="note"><b>AI-picked</b> subjects from this case's summary; may contain errors.</div>
+        <div class="tags">${r.map((x, i) => `<button type="button" class="tag subj" data-i="${i}" aria-expanded="false">${esc(x[0])}</button>`).join('')}</div><p class="subj-why" hidden></p>`;
+      el.hidden = false;
+      const why = el.querySelector('.subj-why');
+      el.querySelectorAll('.subj').forEach(b => b.addEventListener('click', () => {
+        const x = r[+b.dataset.i], open = b.getAttribute('aria-expanded') === 'true';
+        el.querySelectorAll('.subj').forEach(o => o.setAttribute('aria-expanded', 'false'));
+        if (open) { why.hidden = true; return; }
+        b.setAttribute('aria-expanded', 'true');
+        why.innerHTML = `Picked because the summary says “${esc(x[1])}”. <a href="${hashFor('scotus', { sub: x[0] })}">More cases tagged ${esc(x[0])} →</a>`;
+        why.hidden = false;
+      }));
+      el.querySelectorAll('.subj').forEach((b, i) => b.title = `The summary says: “${r[i][1]}”`);
+    });
     const token = routeToken;
     loadXL('case', parseInt(String(c.y || '').slice(0, 4), 10)).then(XC => {
       const x = XC && XC[c.id], el = document.getElementById('case-articles');
