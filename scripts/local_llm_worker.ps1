@@ -90,3 +90,12 @@ Start-Job2 'circuit_bulk\.py all' 'scripts/circuit_bulk.py all' 'data/raw/circui
 if (Test-Path "$repo\data\raw\circuits\op\DONE") {
   Start-Job2 'build_circuits\.py' 'scripts/build_circuits.py --sample 200 --all --force --workers 3' 'data/raw/circuits/build.log' 'finished build_circuits'
 }
+# 21. Circuit courts daily refresh from the courts' RSS feeds (scripts/circuit_daily.ps1): at most once a day, after noon, hidden.
+$cdLast = "$repo/data/raw/circuits/daily/LAST_RUN"
+$cdToday = Get-Date -Format yyyy-MM-dd
+$cdRunning = (Get-CimInstance Win32_Process -Filter "name='powershell.exe'").CommandLine -join "`n"
+if ((Get-Date).Hour -lt 12) { 'not yet (after noon): circuit_daily.ps1' }
+elseif ((Test-Path $cdLast) -and ((Get-Content $cdLast -TotalCount 1) -eq $cdToday)) { 'done today: circuit_daily.ps1' }
+elseif ($cdRunning -match 'circuit_daily\.ps1') { 'already running: circuit_daily.ps1' }
+else { Start-Process powershell -WindowStyle Hidden -WorkingDirectory $repo -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
+    "& '$repo/scripts/circuit_daily.ps1' *>> data/raw/circuits/daily/run.log"); 'started: circuit_daily.ps1' }

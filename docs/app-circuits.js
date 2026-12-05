@@ -145,9 +145,9 @@
           <div class="briefs">
             <a class="brief" href="${esc(href('opinion'))}"><b>Read the opinion</b><span>Full text with the cited Supreme Court cases and constitutional provisions linked</span><em>Opinion →</em></a>
             ${e.u ? `<a class="brief" href="${esc(e.u)}" target="_blank" rel="noopener"><b>Court's copy</b><span>The opinion as the court published it</span><em>PDF ↗</em></a>` : ''}
-            <a class="brief" href="${esc(cl)}" target="_blank" rel="noopener"><b>CourtListener</b><span>Docket, citing opinions and related filings</span><em>courtlistener.com ↗</em></a>
+            ${e.src === 'court' ? '' : `<a class="brief" href="${esc(cl)}" target="_blank" rel="noopener"><b>CourtListener</b><span>Docket, citing opinions and related filings</span><em>courtlistener.com ↗</em></a>`}
           </div>
-          <p class="muted-line cc-src">${SRC}</p>
+          <p class="muted-line cc-src">${e.src === 'court' ? 'Added from the court\'s own opinion feed; the text comes from the court\'s PDF (public domain) and is replaced by CourtListener\'s copy at the next quarterly update.' : SRC}</p>
         </div>
         <div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>
         ${sc.length ? `<div class="case-panel" data-panel="sc"${tab === 'sc' ? '' : ' hidden'}><p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></div>` : ''}

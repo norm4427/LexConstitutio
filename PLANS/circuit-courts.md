@@ -24,14 +24,27 @@
   runs `build_circuits.py --sample 200 --all --force` (rebuilds every shard so cases whose concurrences/dissents came later in
   the dump are complete, reindexes, uploads). Nothing commits the new index automatically.
 
-### Handoff (Dec 5, weekly usage 92%; live: 11,928 decisions from the partial filter)
+- **Phase 2 (Dec 5, live):** oral-argument audio for 3,101 constitutional decisions (CourtListener's `oral-arguments` dump;
+  the recording plays from CourtListener's mirror, a public-domain court recording, with links to CourtListener and the
+  court's file); panel and author linked to CourtListener person pages (`docs/data/circuit-judges.js`; FJC URLs are wired
+  behind `FJC_URLS = False` in circuit_people_audio.py because the FJC page pattern could not be confirmed); author/panel ids
+  from CourtListener's author ids and seat-date name matching (`scripts/circuit_people_audio.py`, run by `build_circuits.py --all`).
+  Daily refresh: `scripts/circuit_daily.py` reads RSS feeds of ca1, ca5, ca7, ca8, ca9, ca10, ca11, cadc, cafc (ca2 has a stub
+  feed, ca3 and ca6 none; ca4 never fetched), downloads the PDF, applies the same filter, writes shards and
+  `data/raw/circuits/daily/entries.json`; `do_index` merges them (dropped when the bulk dump has the same docket number).
+  `scripts/circuit_daily.ps1` (launcher item 21, once a day after noon) runs it, reindexes, uploads, commits docs/data/circuit*.
+  No CourtListener API calls (see DECISIONS.md).
+
+### Handoff (Dec 5, weekly usage about 95%; live: about 11,935 decisions from the partial filter plus the feeds)
 Next session, in order:
 1. If `data/raw/circuits/build.log` (UTF-16) ends with "finished build_circuits" after `op/DONE` appeared: spot-check the new
    `flag_sample.md` (flagged entries with score <= 2 are where errors are), check `#/circuits`, a court page and a case
    Opinion tab in the preview at desktop and phone width, then stamp, fix_text, commit `docs/data/circuit-index`,
    `docs/data/circuits.js`, `docs/data/circuit-sc-cites.js` and push. If the job hasn't run, run the launcher.
 2. Delete `data/raw/cl-bulk/opinions-2026-09-30.csv.bz2` (55 GB) once the final build is committed, unless a re-filter is planned.
-3. Next features: Phase 2 (audio from the oral-arguments dump, judges, daily refresh via RSS except ca4); Phase 3 splits.
+3. Check `data/raw/circuits/daily/run.log` after the first unattended daily run (commit and push happen inside it).
+4. Next: confirm the FJC biography URL pattern by hand and set `FJC_URLS = True`; daily feeds for ca2/ca3/ca6 if they
+   appear; footnotes from court PDFs sometimes land mid-paragraph; Phase 3 (circuit splits).
    Known data gaps: author missing for about a quarter of cases; a few CourtListener case names are placeholders
    ("An opinion was released in case ..."): could be replaced from the caption.
 

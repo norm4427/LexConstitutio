@@ -930,10 +930,12 @@ def do_index(root, docs, limit=None):
     meta_all = {}
     for mp in glob.glob(os.path.join(root, 'meta', '*.json')):
         meta_all[os.path.basename(mp)[:-5]] = json.load(open(mp, encoding='utf-8'))
-    for key in sorted(data['files']):
+    # same-week opinions from the courts' RSS feeds (circuit_daily.py); dropped once the bulk dump has the same docket
+    daily = load_json_opt(os.path.join(root, 'daily', 'entries.json'))
+    for key in sorted(set(data['files']) | set(daily)):
         meta = meta_all.get(key, {})
         ent = []
-        for cid, r in data['files'][key]['c'].items():
+        for cid, r in data['files'].get(key, {'c': {}})['c'].items():
             if not r[0] or cid not in meta or cid not in cl:
                 continue
             c, m = cl[cid], meta[cid]
@@ -957,9 +959,16 @@ def do_index(root, docs, limit=None):
             if pi:
                 e['pi'] = [int(i) for i in pi]
                 jused.update(pi)
+        have = {re.sub(r'\D', '', e['no']) for e in ent}
+        for e in daily.get(key, []):
+            if re.sub(r'\D', '', e.get('no') or '') in have:
+                continue
+            e = dict(e, sc=[i for i in e.get('sc', []) if i in valid_sc][:12])
+            e['_sc'] = e['sc']
+            ent.append(e)
         if not ent:
             continue
-        ent.sort(key=lambda e: (e['d'], e['i']), reverse=True)
+        ent.sort(key=lambda e: (e['d'], str(e['i'])), reverse=True)
         court, year = key.split('-')
         counts[court][year] += len(ent)
         total += len(ent)
@@ -974,7 +983,7 @@ def do_index(root, docs, limit=None):
     with open(os.path.join(docs, 'circuits.js'), 'w', encoding='utf-8', newline='') as f:
         f.write('window.CIRCUITS=' + json.dumps({'updated': time.strftime('%Y-%m-%d'), 'src': DUMP, 'courts': courts, 'total': total},
                                                   ensure_ascii=False, separators=(',', ':')) + ';')
-    rm = {i: [[k, cid] for _, k, cid in sorted(v, reverse=True)[:40]] for i, v in sorted(rev.items())}
+    rm = {i: [[k, cid] for _, k, cid in sorted(v, key=lambda t: (t[0], t[1], str(t[2])), reverse=True)[:40]] for i, v in sorted(rev.items())}
     s = 'window.CIRCUIT_SC=' + json.dumps(rm, ensure_ascii=False, separators=(',', ':')) + ';'
     with open(os.path.join(docs, 'circuit-sc-cites.js'), 'w', encoding='utf-8', newline='') as f:
         f.write(s)

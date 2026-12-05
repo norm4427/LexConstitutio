@@ -1,0 +1,33 @@
+# Circuit courts daily refresh (PLANS/circuit-courts.md, Phase 2): new published opinions from the courts' RSS feeds
+# (circuit_daily.py; no CourtListener API calls, never the Fourth Circuit's site), then the site index, the R2 upload of new
+# reader shards, and a commit of docs/data/circuit* only. Started by scripts/local_llm_worker.ps1 (item 21) at most once a day.
+#   powershell -ExecutionPolicy Bypass -File scripts/circuit_daily.ps1
+$repo = Split-Path $PSScriptRoot -Parent
+Set-Location $repo
+$env:PYTHONIOENCODING = 'utf-8'
+$py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
+$sh = 'C:\Program Files\Git\bin\sh.exe'
+$stamp = "$repo\data\raw\circuits\daily\LAST_RUN"
+New-Item -ItemType Directory -Force "$repo\data\raw\circuits\daily" | Out-Null
+"$(Get-Date -Format s) start"
+& $py -u scripts/circuit_daily.py
+if ($LASTEXITCODE -ne 0) { "circuit_daily.py failed ($LASTEXITCODE)"; exit 1 }
+# a full rebuild (launcher item 20) owns the index while it runs
+$busy = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+if ($busy -match 'build_circuits\.py') { 'build_circuits.py is running; index left to it'; Get-Date -Format yyyy-MM-dd | Set-Content $stamp; exit 0 }
+& $py -u scripts/build_circuits.py --index --upload
+if ($LASTEXITCODE -ne 0) { "build_circuits.py failed ($LASTEXITCODE)"; exit 1 }
+git add docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js
+git diff --cached --quiet
+if ($LASTEXITCODE -ne 0) {
+  & $sh scripts/stamp.sh | Out-Null
+  & $py scripts/fix_text.py | Out-Null
+  git add docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js
+  # commit only these paths (other sessions share the checkout and may have their own staged files)
+  git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js
+  git push -q origin main
+  if ($LASTEXITCODE -ne 0) { git pull -q --rebase origin main; git push -q origin main }
+  'committed and pushed'
+} else { 'no index changes' }
+Get-Date -Format yyyy-MM-dd | Set-Content $stamp
+"$(Get-Date -Format s) finished circuit_daily"

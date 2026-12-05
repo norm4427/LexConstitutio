@@ -112,6 +112,8 @@ python scripts/circuit_bulk.py all          # filter them to published courts of
 python scripts/build_circuits.py --all      # constitutional filter, reader shards, docs/data/circuit-index/ + circuits.js, upload to r2:lex-audio/circuit/op/
 python scripts/build_circuits.py --flag --sample 200 --shards   # the same without publishing: flags.json, flag_sample.md (precision check), shards in data/raw/circuits/shards/
 python scripts/circuit_people_audio.py     # oral-argument audio (CourtListener mirror), judges, author/panel ids -> data/raw/circuits/{audio,judges,people_map}.json; then build_circuits.py --index (--all runs it)
+python scripts/circuit_daily.py [--dry-run] [--limit N] [--court ca9]   # same-week circuit opinions from the courts' RSS feeds (not ca4; needs pypdf): shards + data/raw/circuits/daily/entries.json
+powershell -ExecutionPolicy Bypass -File scripts/circuit_daily.ps1   # daily: circuit_daily.py, then index, R2 upload, commit docs/data/circuit* (launcher item 21, once a day after noon)
 python scripts/build_opinions_r2.py --all   # the rest of the opinions (U.S. vols 1-572, S. Ct. 134-140): shards in data/raw/op_r2/, uploaded to r2:lex-audio/scotus/op/, index in docs/data/op-index.js (resumable)
 python scripts/build_opinions_slip.py --all   # opinions of 2014-2025 not in CAP: the Court's own preliminary-print PDFs from supremecourt.gov (data/raw/slip_pdf/), parsed to shards in data/raw/op_r2/ and uploaded to R2 (resumable; never replaces a CAP shard)
 python scripts/build_opinions.py --syllabi   # syllabus/headnotes from the cached opinion HTML for cases with no summary (data/raw/opinions_syl.json); then python scripts/build_case_index.py
