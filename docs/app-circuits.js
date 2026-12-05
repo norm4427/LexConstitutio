@@ -58,7 +58,7 @@
       <div class="card-meta">${showCourt ? `<span class="jn">${esc(courtName(court))}</span>` : ''}${e.c ? `<span${showCourt ? '' : ' class="jn"'}>${esc(e.c)}</span>` : ''}<span>Decided ${esc(fmtDate(e.d))}</span>${e.no ? `<span>No. ${esc(e.no)}</span>` : ''}</div>
       <h3><a href="${caseHref(court, e)}">${esc(e.n)}</a></h3>
       ${e.a || e.x ? `<p class="abs">${e.a ? 'Opinion by ' + esc(e.a) + '. ' : ''}${e.x ? esc(e.x) : ''}</p>` : ''}
-      <div class="tags">${(e.k || []).slice(0, 4).map(k => `<span class="tag">${esc(clause(k))}</span>`).join('')}${(e.op || []).includes('dissent') ? '<span class="tag">Dissent</span>' : ''}${e.sc && e.sc.length ? `<span class="tag" title="Supreme Court decisions this opinion cites">Cites ${e.sc.length} Supreme Court case${e.sc.length === 1 ? '' : 's'}</span>` : ''}</div>
+      <div class="tags">${e.au && e.au.length ? '<span class="tag tag-audio">▶ Argument audio</span>' : ''}${(e.k || []).slice(0, 4).map(k => `<span class="tag">${esc(clause(k))}</span>`).join('')}${(e.op || []).includes('dissent') ? '<span class="tag">Dissent</span>' : ''}${e.sc && e.sc.length ? `<span class="tag" title="Supreme Court decisions this opinion cites">Cites ${e.sc.length} Supreme Court case${e.sc.length === 1 ? '' : 's'}</span>` : ''}</div>
     </article>`;
   }
   function notYet(title) {
@@ -114,10 +114,11 @@
   function viewCase(court, y, id, params) {
     if (!COURTS[court]) return viewNF();
     app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
-    Promise.all([loadYear(court, y), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] }))]).then(([L, S]) => {
+    Promise.all([loadYear(court, y), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({}))]).then(([L, S, JD]) => {
       const e = L.find(x => String(x.i) === String(id));
       if (!e) return viewNF();
       const byId = new Map(S.cases.map(c => [c.id, c]));
+      const judge = i => { const j = JD[i]; if (!j) return ''; const u = j[1] || j[2]; return u ? `<a href="${esc(u)}" target="_blank" rel="noopener" title="${j[1] ? 'Federal Judicial Center biography' : 'CourtListener judge page'}">${esc(j[0])}</a>` : esc(j[0]); };
       const sc = (e.sc || []).map(i => byId.get(i)).filter(Boolean);
       let tab = params.get('tab') || '';
       const TABS = [['', 'Overview'], ['opinion', 'Opinion'], ...(sc.length ? [['sc', 'Supreme Court cases cited']] : [])];
@@ -132,14 +133,15 @@
         <div class="subtabs case-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
           <dl class="kv cc-meta">
-            ${e.j ? `<dt>Panel</dt><dd>${esc(e.j)}</dd>` : ''}
-            ${e.a ? `<dt>Opinion by</dt><dd>${esc(e.a)}</dd>` : ''}
+            ${(e.pi || []).some(i => JD[i]) ? `<dt>Panel</dt><dd>${e.pi.map(judge).filter(Boolean).join(', ')}</dd>` : e.j ? `<dt>Panel</dt><dd>${esc(e.j)}</dd>` : ''}
+            ${e.ai && JD[e.ai] ? `<dt>Opinion by</dt><dd>${judge(e.ai)}</dd>` : e.a ? `<dt>Opinion by</dt><dd>${esc(e.a)}</dd>` : ''}
             ${e.op && e.op.length ? `<dt>Opinions</dt><dd>${e.op.map(o => esc({ majority: 'Opinion of the court', percuriam: 'Per curiam', plurality: 'Plurality', concurrence: 'Concurrence', part: 'Concurring in part, dissenting in part', dissent: 'Dissent' }[o] || 'Other')).join(', ')}</dd>` : ''}
             ${e.x ? `<dt>Disposition</dt><dd>${esc(e.x)}</dd>` : ''}
             ${e.f ? `<dt>Appeal from</dt><dd>${esc(e.f)}</dd>` : ''}
             ${(e.k || []).length ? `<dt>Constitution</dt><dd>${e.k.map(k => `<a class="tag" href="${esc(hashFor('corner/constitution', { c: k }))}">${esc(clause(k))}</a>`).join(' ')}</dd>` : ''}
             ${sc.length ? `<dt>Supreme Court</dt><dd>Cites ${sc.length} Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
           </dl>
+          ${e.au && e.au.length ? `<h2 class="cc-h2">Oral argument</h2>${e.au.map(a => `<div class="cc-audio"><audio controls preload="none" src="${esc(a[2])}" title="${esc(e.n)}: oral argument"></audio><span class="muted">${a[1] ? Math.round(a[1] / 60) + ' min · ' : ''}<a href="${esc(a[3])}" target="_blank" rel="noopener">CourtListener ↗</a>${a[4] ? ` · <a href="${esc(a[4])}" target="_blank" rel="noopener">Court's file ↗</a>` : ''}</span></div>`).join('')}<p class="muted-line" style="font-size:13px">Recording made by the court (a federal government work, public domain), as mirrored by CourtListener.</p>` : ''}
           <div class="briefs">
             <a class="brief" href="${esc(href('opinion'))}"><b>Read the opinion</b><span>Full text with the cited Supreme Court cases and constitutional provisions linked</span><em>Opinion →</em></a>
             ${e.u ? `<a class="brief" href="${esc(e.u)}" target="_blank" rel="noopener"><b>Court's copy</b><span>The opinion as the court published it</span><em>PDF ↗</em></a>` : ''}

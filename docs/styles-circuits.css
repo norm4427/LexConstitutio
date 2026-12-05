@@ -22,3 +22,7 @@ a.cc-court:hover { border-color: var(--accent); }
 .cc-sclist .muted { color: var(--ink-3); font-size: 13px; }
 .cc-src { margin-top: 18px; font-size: 13px; }
 @media (max-width: 640px) { .cc-body { padding: 0 16px 32px; } .cc-grid { grid-template-columns: 1fr 1fr; } .cc-court span { display: none; } .cc-search { max-width: none; } }
+.cc-h2 { font-size: 20px; margin: 22px 0 8px; }
+.cc-audio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }
+.cc-audio audio { width: min(420px, 100%); }
+.cc-audio .muted { color: var(--ink-3); font-size: 13px; }

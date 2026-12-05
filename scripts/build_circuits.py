@@ -903,8 +903,21 @@ def short_author(a):
     return a[:70]
 
 
+def load_json_opt(path):
+    return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+
+
+def last_name(full):
+    """Display name -> surname for the 'a' field ('Edith Brown Jones Jr.' style names keep their last word)."""
+    return re.sub(r'\s+(Jr\.|Sr\.|II|III|IV)$', '', full).split(' ')[-1]
+
+
 def do_index(root, docs, limit=None):
     data = load_flags(root)
+    audio = load_json_opt(os.path.join(root, 'audio.json'))            # written by circuit_people_audio.py
+    pmap = load_json_opt(os.path.join(root, 'people_map.json'))
+    judges = load_json_opt(os.path.join(root, 'judges.json'))
+    jused = set()
     cl = load_clusters(root)
     sc_names = b.load_js('docs/data/scotus.js', 'cases')
     valid_sc = {c['id'] for c in sc_names}
@@ -932,6 +945,18 @@ def do_index(root, docs, limit=None):
                         'a': short_author(m.get('a')), 'x': re.sub(r'\s+', ' ', c.get('disposition') or '').strip()[:80],
                         'k': r[2], 'sc': sc[:12], 'op': m.get('op', []), 'u': m.get('u', ''),
                         'f': re.sub(r'\s+', ' ', c.get('appeal_from') or '').strip()[:60], '_sc': sc})
+            e, pm = ent[-1], pmap.get(cid) or {}
+            if audio.get(cid):
+                e['au'] = [x[:4] for x in audio[cid][:3]]
+            if pm.get('a') in judges:
+                e['ai'] = int(pm['a'])
+                jused.add(pm['a'])
+                if not e['a']:
+                    e['a'] = last_name(judges[pm['a']]['n'])
+            pi = [i for i in pm.get('p', []) if i in judges]
+            if pi:
+                e['pi'] = [int(i) for i in pi]
+                jused.update(pi)
         if not ent:
             continue
         ent.sort(key=lambda e: (e['d'], e['i']), reverse=True)
@@ -953,6 +978,10 @@ def do_index(root, docs, limit=None):
     s = 'window.CIRCUIT_SC=' + json.dumps(rm, ensure_ascii=False, separators=(',', ':')) + ';'
     with open(os.path.join(docs, 'circuit-sc-cites.js'), 'w', encoding='utf-8', newline='') as f:
         f.write(s)
+    jj = {i: [judges[i]['n'], judges[i].get('fjc', ''), judges[i]['cl']] for i in sorted(jused, key=int)}
+    with open(os.path.join(docs, 'circuit-judges.js'), 'w', encoding='utf-8', newline='') as f:
+        f.write('window.CIRCUIT_JUDGES=' + json.dumps(jj, ensure_ascii=False, separators=(',', ':')) + ';')
+    log(f'index: {sum(1 for _ in jj)} judges, {sum(1 for _ in audio)} audio clusters available')
     log(f'index: {total} clusters in {sum(len(y) for y in counts.values())} court-year files, circuit-index {size / 1e6:.1f} MB, '
         f'circuit-sc-cites {len(s) / 1e6:.2f} MB ({len(rm)} SC cases)')
     if size > 40e6:
@@ -997,6 +1026,9 @@ def main():
         do_sample(a.root, a.sample, a.seed)
     if a.shards or a.all:
         do_shards(a.root, a.workers, a.force, a.limit)
+    if a.all:       # argument audio, judges, author/panel ids for the index (circuit_people_audio.py; bulk files only)
+        import circuit_people_audio
+        circuit_people_audio.main()
     if a.index or a.all:
         do_index(a.root, a.docs_data, a.limit)
     if a.upload or a.all:
