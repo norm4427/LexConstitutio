@@ -46,3 +46,9 @@ the same Delaware corporate-law piece, and a preemption week got Miranda videos.
   widely assigned or cited, but I did not verify them against any school's public syllabus (no syllabus pages were read).
 - Still open: weak weeks remain where the index has little on the topic (history wk1 has one piece; compsys wk3 none; philosophy wk1-2), and
   weeks without videos (owner put new YouTube additions on hold).
+
+## Videos for empty weeks (Dec 5)
+- 25 weeks have no on-topic site video. The daily media job used 95 searches (9,500 units) today, so no quota was left; `scripts/outline_videos.py`
+  (one search per week, resumable, stops on quota) is running detached and waits for the reset (~03:10 Eastern, before the 8 AM media job).
+  Log: `data/raw/outline_videos.log`; candidates: `data/raw/media/outline_yt/`. Next: `--report`, hand-pick, write
+  `scripts/syllabi_videos.txt` (course|week title|id|title|channel|length), rebuild, preview, stamp, commit. Not done yet.
