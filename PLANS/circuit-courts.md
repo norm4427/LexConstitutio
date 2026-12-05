@@ -31,9 +31,9 @@ Next session, in order:
    Opinion tab in the preview at desktop and phone width, then stamp, fix_text, commit `docs/data/circuit-index`,
    `docs/data/circuits.js`, `docs/data/circuit-sc-cites.js` and push. If the job hasn't run, run the launcher.
 2. Delete `data/raw/cl-bulk/opinions-2026-09-30.csv.bz2` (55 GB) once the final build is committed, unless a re-filter is planned.
-3. Next features: compact the caption lines at the
-   top of circuit opinions (court name, "FILED", party names show as separate paragraphs); Phase 2 (audio from the
-   oral-arguments dump, judges, daily refresh via RSS except ca4); Phase 3 splits.
+3. Next features: Phase 2 (audio from the oral-arguments dump, judges, daily refresh via RSS except ca4); Phase 3 splits.
+   Known data gaps: author missing for about a quarter of cases; a few CourtListener case names are placeholders
+   ("An opinion was released in case ..."): could be replaced from the caption.
 
 ## Phase 0 findings (Dec 5)
 - **CourtListener bulk files**: public, no account, at `https://storage.courtlistener.com/bulk-data/<table>-<date>.csv.bz2`
