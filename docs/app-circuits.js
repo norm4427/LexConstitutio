@@ -62,7 +62,7 @@
   function notYet(title) {
     app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>Circuit courts</span>', title,
       'The courts of appeals section is being built from CourtListener\'s bulk data: published opinions since 2010 that turn on a constitutional question. Cases appear here as each court and year is processed.')}
-      <div class="cc-grid">${ORDER.map(k => `<div class="cc-court"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span></div>`).join('')}</div></div>`;
+      <div class="wrap cc-body"><div class="cc-grid">${ORDER.map(k => `<div class="cc-court"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span></div>`).join('')}</div></div></div>`;
   }
 
   /* #/circuits: the thirteen courts and the latest decisions across them */
@@ -72,8 +72,8 @@
       const ys = ORDER.map(k => [k, years(CI, k)[0]]).filter(x => x[1]);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>Circuit courts</span>', 'Federal courts of appeals',
         `${fmt(CI.total)} published decisions of the thirteen federal courts of appeals since ${esc(String(Math.min(...ORDER.flatMap(k => years(CI, k).map(Number)))))} that turn on a constitutional question (the opinion relies on a constitutional provision or a Supreme Court constitutional decision). Each has the full opinion, the panel and the Supreme Court cases it cites. ${SRC}`)}
-        <div class="cc-grid">${ORDER.map(k => { const n = (CI.courts[k] || {}).n || 0; return `<a class="cc-court" href="#/circuit/${k}"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span><em>${n ? fmt(n) + ' decisions' : 'Not processed yet'}</em></a>`; }).join('')}</div>
-        <div class="section-head"><div><h2>Latest decisions</h2></div></div><div id="cc-latest"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div>`;
+        <div class="wrap cc-body"><div class="cc-grid">${ORDER.map(k => { const n = (CI.courts[k] || {}).n || 0; return `<a class="cc-court" href="#/circuit/${k}"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span><em>${n ? fmt(n) + ' decisions' : 'Not processed yet'}</em></a>`; }).join('')}</div>
+        <div class="section-head"><div><h2>Latest decisions</h2></div></div><div id="cc-latest"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
       Promise.all(ys.map(([k, y]) => loadYear(k, y).then(L => L.slice(0, 12).map(e => [k, e])).catch(() => []))).then(R => {
         const all = R.flat().sort((a, b) => (b[1].d || '').localeCompare(a[1].d || '')).slice(0, 24);
         const el = document.getElementById('cc-latest');
@@ -92,9 +92,9 @@
       const q = (params.get('q') || '').trim(), kf = params.get('k') || '';
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/scotus">Cases</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span><span>${esc(courtName(court))}</span>`,
         `Court of Appeals for the ${esc(courtName(court))}`, `${esc(COURTS[court][1])}. ${fmt(CI.courts[court].n)} published constitutional decisions since ${esc(ys[ys.length - 1])}. ${SRC}`)}
-        <div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Year" data-keep-scroll>${ys.map(v => `<a href="${hashFor('circuit/' + court, { y: v === ys[0] ? undefined : v, q: q || undefined })}" class="${v === y ? 'on' : ''}">${v}</a>`).join('')}</div>
+        <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Year" data-keep-scroll>${ys.map(v => `<a href="${hashFor('circuit/' + court, { y: v === ys[0] ? undefined : v, q: q || undefined })}" class="${v === y ? 'on' : ''}">${v}</a>`).join('')}</div>
           <form id="cc-form" class="cc-search"><input class="input" id="cc-q" type="search" value="${esc(q)}" placeholder="Case name, judge, docket…" aria-label="Search this year"></form></div>
-        <div id="cc-list"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div>`;
+        <div id="cc-list"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
       document.getElementById('cc-form').addEventListener('submit', ev => { ev.preventDefault(); location.hash = hashFor('circuit/' + court, { y: y === ys[0] ? undefined : y, q: document.getElementById('cc-q').value.trim() || undefined }); });
       loadYear(court, y).then(L => {
         const words = q.toLowerCase().split(/\s+/).filter(Boolean);

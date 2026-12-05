@@ -1,6 +1,7 @@
 /* Cases > Supreme Court | Circuit courts switch, and the circuit pages (app-circuits.js) */
 .court-switch { display: flex; width: max-content; max-width: 100%; margin: 16px 0 4px; }
 .page-head .court-switch + h1 { margin-top: 10px; }
+.cc-body { padding-bottom: 40px; }
 .cc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 18px 0 28px; }
 .cc-court { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); color: var(--ink); }
 a.cc-court:hover { border-color: var(--accent); }
@@ -20,4 +21,4 @@ a.cc-court:hover { border-color: var(--accent); }
 .cc-sclist li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .cc-sclist .muted { color: var(--ink-3); font-size: 13px; }
 .cc-src { margin-top: 18px; font-size: 13px; }
-@media (max-width: 640px) { .cc-grid { grid-template-columns: 1fr 1fr; } .cc-court span { display: none; } .cc-search { max-width: none; } }
+@media (max-width: 640px) { .cc-body { padding: 0 16px 32px; } .cc-grid { grid-template-columns: 1fr 1fr; } .cc-court span { display: none; } .cc-search { max-width: none; } }
