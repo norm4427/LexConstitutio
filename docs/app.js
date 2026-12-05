@@ -4311,6 +4311,7 @@
       case 'network': if (window.LexNetwork) LexNetwork.view(app, decodeURIComponent(seg.slice(1).join('/'))); else viewNotFound(); break;
       case 'issue': viewIssue(decodeURIComponent(seg[1] || ''), params); break;
       case 'check': window.LexResearch ? LexResearch.viewCheck() : viewNotFound(); break;
+      case 'ask': window.LexAsk ? LexAsk.view(params) : viewNotFound(); break;
       case 'data': window.LexResearch ? LexResearch.viewData() : viewNotFound(); break;
       case 'justice': viewJustice(decodeURIComponent(seg[1] || '')); break;
       case 'statutes': viewStatutes(seg[1], params); break;

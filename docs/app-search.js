@@ -416,7 +416,8 @@
         <span class="sx-tx"><b>${hl(c.title, R.ws)}</b><small>${esc(c.meta || '')}</small></span>
         <span class="sx-kind">${TYPES[c.type].label}</span></a>`).join('');
       const note = !CP ? '<div class="sx-note">Loading the case index…</div>' : '';
-      box.innerHTML = rows + note + `<a class="sx-all" id="sx-all" role="option" href="#/search?q=${encodeURIComponent(q)}">All results for “${esc(q)}” <kbd>↵</kbd></a>`;
+      const ask = window.LexAsk && q.trim().split(/\s+/).length >= 2 ? `<a class="sx-ask" href="#/ask?q=${encodeURIComponent(q)}">Ask the research assistant: “${esc(q)}” →</a>` : '';
+      box.innerHTML = rows + note + ask + `<a class="sx-all" id="sx-all" role="option" href="#/search?q=${encodeURIComponent(q)}">All results for “${esc(q)}” <kbd>↵</kbd></a>`;
       box.hidden = false; input.setAttribute('aria-expanded', 'true'); act = -1;
     }
     function update() {
@@ -510,7 +511,7 @@
     }
     const interp = interpretation(R);
     app.innerHTML = `<div class="page-head sx-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Search</span></div>
-      <h1>Results for “${esc(q)}”</h1>${interp && !type ? `<p class="sx-interp">${esc(interp)}${R.info && R.info.fuzzy ? '' : ''}</p>` : ''}
+      <h1>Results for “${esc(q)}”</h1>${interp && !type ? `<p class="sx-interp">${esc(interp)}${R.info && R.info.fuzzy ? '' : ''}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
       <form class="sx-refine" id="sx-refine"><input class="input" id="sx-refine-q" type="search" value="${esc(q)}" aria-label="Search again" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
       ${chips}</div>
       <div class="sx-wrap">${body}</div>`;

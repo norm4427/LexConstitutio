@@ -1,0 +1,68 @@
+/* Research assistant (#/ask, app-assistant.js) */
+.ra-head .ra-sub { color: var(--ink-2); max-width: 760px; margin: 6px 0 14px; font-size: 15px; line-height: 1.5; }
+.ra-form { display: flex; gap: 8px; max-width: 760px; }
+.ra-form .input { flex: 1; min-width: 0; font-size: 16px; }
+.ra-wrap { max-width: var(--maxw); margin: 0 auto; padding: 16px 24px 60px; box-sizing: border-box; }
+.ra-wrap > * { max-width: 860px; }
+.ra-quotes li, .ra-cite, .ra-flag, .ra-best { overflow-wrap: anywhere; }
+.ra-status { color: var(--ink-3); }
+.ra-try { margin: 4px 0 8px; color: var(--ink-3); font-size: 13px; }
+.ra-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.ra-best { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); }
+.ra-best a { color: var(--accent); }
+.ra-best small { color: var(--ink-3); }
+.ra-answer { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--bg-elev); border-radius: var(--radius); padding: 14px 18px 10px; margin: 0 0 22px; box-shadow: var(--shadow-sm); }
+.ra-answer h2, .ra-lh h2 { font-size: 18px; margin: 0 0 8px; font-family: var(--serif); }
+.ra-answer.ra-none p { margin: 0 0 6px; color: var(--ink-2); }
+.ra-quotes { margin: 0; padding-left: 20px; }
+.ra-quotes li { margin: 0 0 10px; line-height: 1.55; font-size: 15px; }
+.ra-quotes q { font-family: var(--serif); font-size: 16px; color: var(--ink); }
+.ra-quotes q::before { content: '“'; }
+.ra-quotes q::after { content: '”'; }
+.ra-cite { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.ra-cite a { color: var(--accent); }
+.ra-fine { font-size: 12px; color: var(--ink-3); margin: 6px 0 0; }
+.ra-flag { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; font-size: 13.5px; color: #8c1d18; background: #fdeceb; border: 1px solid #f2b8b5; }
+.ra-flag.sm { display: inline-block; margin: 2px 0 4px; padding: 2px 8px; font-size: 12.5px; }
+.ra-flag a { color: inherit; text-decoration: underline; }
+[data-theme="dark"] .ra-flag { color: #ffb4ab; background: #3b1a18; border-color: #6b2a26; }
+.ra-over a { color: inherit; }
+.ra-lh { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; }
+.ra-lh h2 { margin: 0; }
+.ra-seg { flex-wrap: wrap; max-width: 100%; }
+.ra-seg a { padding: 5px 10px; font-size: 12.5px; white-space: nowrap; }
+.ra-seg small { color: var(--ink-3); font-size: 11px; margin-left: 2px; }
+.ra-list { list-style: none; margin: 0; padding: 0; }
+.ra-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); transition: background .3s; }
+.ra-item.ra-hit { background: var(--accent-soft); }
+.ra-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--bg-sunk); border: 1px solid var(--line); color: var(--ink-2); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+.ra-body { min-width: 0; flex: 1; }
+.ra-k { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); }
+.ra-kind { font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; color: var(--accent); padding-top: 1px; }
+.ra-item h3 { font-size: 16px; margin: 2px 0 4px; line-height: 1.35; overflow-wrap: anywhere; }
+.ra-item h3 a { color: var(--ink); }
+.ra-item h3 a:hover { color: var(--accent); }
+.ra-snip { margin: 0 0 4px; font-size: 14px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
+.ra-snip mark, .ra-quotes mark { background: color-mix(in srgb, var(--accent) 16%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+.ra-src { font-size: 12px; color: var(--ink-3); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.ra-ai { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; padding: 1px 6px; border-radius: 5px; background: #b8760a; color: #fff; font-weight: 600; }
+.ra-more { margin: 12px 0; }
+.ra-how { margin: 22px 0 10px; font-size: 13.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; }
+.ra-how summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.ra-how p { line-height: 1.55; margin: 8px 0; }
+.ra-banner { margin: 6px 0 10px; font-size: 14px; }
+.ra-banner a { color: var(--accent); font-weight: 500; }
+.ra-banner small { color: var(--ink-3); margin-left: 4px; }
+.ra-banner.strong a { font-weight: 600; }
+.sx-ask { display: block; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--accent); }
+.sx-ask.on, .sx-ask:hover { background: var(--bg-sunk); }
+@media (max-width: 640px) {
+  .ra-head .ra-sub { font-size: 14px; }
+  .ra-wrap { padding: 12px 16px 50px; }
+  .ra-answer { padding: 12px 12px 8px; }
+  .ra-quotes { padding-left: 18px; }
+  .ra-quotes q { font-size: 15px; }
+  .ra-item { gap: 9px; }
+  .ra-n { width: 22px; height: 22px; font-size: 11px; }
+  .ra-lh { align-items: flex-start; }
+}
