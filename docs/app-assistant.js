@@ -579,7 +579,7 @@
         <h3><a href="${esc(I.href)}">${esc(I.title)}</a></h3>
         ${r.d.k === 'c' && M.R.O[r.d.r[0]] ? `<p class="ra-flag sm">⚠ ${overNote(r.d)}</p>` : ''}
         ${t != null ? `<p class="ra-snip">${marker(snippet(t, S.terms), S.terms)}</p>` : ''}
-        <div class="ra-src">${ai ? '<span class="ra-ai" title="Written by an AI model from the source; may contain errors">AI-generated</span>' : ''}${esc(lab.replace(/ · AI-generated.*$/, '').replace(/^Abstract$/, 'Abstract (from the journal)'))}</div>
+        <div class="ra-src">${ai ? `<span class="ra-ai" title="Written by an AI model from the source; may contain errors">${r.d.k === 'a' ? 'AI-generated summary' : 'AI-generated'}</span>` : ''}${esc(r.d.k === 'a' && ai ? '' : lab.replace(/ · AI-generated.*$/, '').replace(/^Abstract$/, 'Abstract (from the journal)'))}</div>
       </div></li>`;
     }).join('');
     const more = list.length > limit ? `<button class="btn btn-ghost btn-sm ra-more" id="ra-more">Show more (${fmt(list.length - limit)} left)</button>` : '';

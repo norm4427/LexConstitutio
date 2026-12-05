@@ -46,6 +46,7 @@
     <button role="menuitem" data-open="cases"><b>Supreme Court cases</b><span>Look up a case by name or citation: what it was about and how the Court ruled</span></button>
     <button role="menuitem" data-open="con"><b>The Constitution</b><span>The full text, searchable; select a word to look it up</span></button>
     <button role="menuitem" data-open="dict"><b>Dictionary</b><span>Johnson, Bailey, Webster, Bouvier, Burrill and Black (1755–1891) and a legal glossary, searched together</span></button>
+    <button role="menuitem" data-ask><b>Research assistant</b><span>Ask a question in plain words: quoted answers from cases, the Constitution Annotated, The Federalist and articles, each with its source</span></button>
     <a role="menuitem" href="#/scotus" class="oc-menu-more">Browse all Supreme Court cases →</a>`;
   const panel = document.createElement('aside');
   panel.className = 'oc-panel';
@@ -82,6 +83,7 @@
   menu.addEventListener('click', e => {
     const b = e.target.closest('[data-open]');
     if (b) { input.value = ''; current = null; openPanel(b.dataset.open); }
+    else if (e.target.closest('[data-ask]')) { openMenu(false); location.hash = '#/ask'; }
     else if (e.target.closest('a')) openMenu(false);
   });
   panel.addEventListener('click', e => {
