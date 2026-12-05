@@ -97,3 +97,31 @@ approval at the computer over Remote Control), so checks used headless Edge agai
 - A Companion entry; glossary (Wex) and the rest of the library texts (Story, Blackstone, Farrand) as passages; citator
   "negative treatment" flags beyond the overruled list; Constitution Annotated text stops at 2022 (newer law comes only from
   case summaries).
+
+## Update (Dec 5, later): matching by meaning shipped
+Owner allowed the install ("Yes, allow it"). `pip install onnxruntime tokenizers numpy`; model bge-small-en-v1.5 (BAAI, MIT),
+quantised ONNX from Xenova at a pinned revision, vendored in `docs/vendor/models/bge-small-en-v1.5/` (34 MB, NOTICE.txt) so the
+offline build and the browser run the identical file.
+- `scripts/build_research_vectors.py --embed` embeds all 67,475 passages (title + text, 256 tokens, CLS pooling) on the CPU with
+  8 threads (about 150-200 passages a second, 7-8 minutes; resumable cache in `data/raw/research/`, restarted automatically when
+  the index changes). `--pack`: PCA to 128 dimensions, int8 with a per-dimension scale, 9 files `rs/v-*.bin` (8.6 MB) and
+  `rs/vec.js` (mean, projection, scales; 470 KB). 128 dimensions scored the same as 192 and 384 on the test set.
+- Browser: "Words / Words + meaning" switch under the question box (meaning on by default at 900 px and wider unless the browser
+  asks to save data, off on phones; the choice is remembered). Words-only results appear at once; with meaning on, the model
+  (Transformers.js 2.17.2 from jsDelivr, model from the site) embeds the question, the 300 closest passages are found by a
+  dot product over the int8 vectors, and documents are re-ranked by keyword score (scaled to the best) + 0.7 × meaning score.
+  The quoted answer stays verbatim: a sentence needs half the question's weighted words, or must be the holding/summary or
+  Constitution Annotated text of a document that is close in meaning. Sentence-level similarity was tried and dropped: the model
+  rated an 1882 headnote ("I propose to give my house…") above Kelo's holding for "take my house".
+- Other fixes from this round: recent cases have no citation-impact score (the data stops about 2020), so Dobbs, Loper Bright and
+  other 2018+ cases now get an above-median default instead of none; the case-name boost needs a distinctive word ("Marbury",
+  not "house"); a well-known case named as a phrase ("Citizens United ruling") counts as the case asked about when the smart
+  search finds none, and other sources are then quoted only where they name it; more lay words (poor → indigent, arrested →
+  custodial interrogation, executed → capital, child/sixteen → juvenile).
+- Test set now 60 questions (10 paraphrased ones added, worded unlike the sources): ordinary questions 45 of 50 with or without
+  meaning; paraphrased 7 of 10 with meaning, 5-6 of 10 without. Precision at 5: 0.29 with meaning, 0.26 without.
+- Measured in headless Edge against the local server: a cold first question with meaning on (browser start, page, index, vectors,
+  model and runtime) finished in about 3 seconds of wall time on this desktop; the meaning step itself adds well under a second
+  once loaded. On a real connection the one-time download (about 50 MB with the runtime) dominates, which is why phones default to
+  words only. Still misses: "Do I have to answer police questions after I'm arrested?" (Miranda), the juvenile death penalty
+  (Roper), "free lawyer" (Gideon).

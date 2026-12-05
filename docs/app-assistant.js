@@ -53,6 +53,8 @@
       return M;
     });
   }
+  // citation-impact share for a case row; the impact data stops about 2020, so a recent case without a score gets 0.7
+  const casePc = c => !c ? 0 : (!c[5] && c[3] >= 2018 ? 0.7 : pctl(c[5] || 0));
   function pctl(v) {   // share of cases with a lower citation-impact score
     const a = M.imps; let lo = 0, hi = a.length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (a[mid] < v) lo = mid + 1; else hi = mid; }
@@ -70,6 +72,65 @@
         out[p] = unent(t);
       }
       return out;
+    });
+  }
+
+  /* ------------------------------------------------------------ meaning: vectors (scripts/build_research_vectors.py) + model */
+  const TJS = 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+  const BETA = 0.7;   // weight of meaning against words in the blend (tuned on scripts/research_questions.json)
+  let VEC = null, EMB = null, vecP = null, embP = null;
+  function vectors() {
+    if (VEC) return Promise.resolve(VEC);
+    if (!vecP) vecP = loadScript('data/rs/vec.js').then(() => {
+      const I = window.RS_VEC, files = [];
+      for (let i = 0; i < I.files; i++) files.push(fetch('data/rs/v-' + i + '.bin?v=' + V).then(r => { if (!r.ok) throw new Error('vectors ' + r.status); return r.arrayBuffer(); }));
+      return Promise.all(files).then(bufs => {
+        const Q = new Int8Array(I.n * I.dim);
+        let o = 0; for (const b of bufs) { Q.set(new Int8Array(b), o); o += b.byteLength; }
+        VEC = { I, Q, P: Float32Array.from(I.P), mean: Float32Array.from(I.mean), scale: Float32Array.from(I.scale) };
+        return VEC;
+      });
+    }).catch(e => { vecP = null; throw e; });
+    return vecP;
+  }
+  function model() {
+    if (EMB) return Promise.resolve(EMB);
+    if (!embP) embP = import(TJS).then(T => {
+      T.env.allowRemoteModels = false;
+      T.env.allowLocalModels = true;
+      T.env.localModelPath = new URL('vendor/models/', location.href).href;
+      T.env.useBrowserCache = false;
+      return T.pipeline('feature-extraction', 'bge-small-en-v1.5', { quantized: true });
+    }).then(p => (EMB = p)).catch(e => { embP = null; throw e; });
+    return embP;
+  }
+  // CLS vector of each text, normalised (bge-small uses the first token)
+  function embedTexts(arr) {
+    if (!arr.length) return Promise.resolve([]);
+    return model().then(p => p(arr, { pooling: 'none', normalize: false })).then(out => {
+      const [n, len, d] = out.dims, res = [];
+      for (let i = 0; i < n; i++) {
+        const v = out.data.slice(i * len * d, i * len * d + d);
+        let z = 0; for (let k = 0; k < d; k++) z += v[k] * v[k];
+        z = Math.sqrt(z) || 1; for (let k = 0; k < d; k++) v[k] /= z;
+        res.push(v);
+      }
+      return res;
+    });
+  }
+  // {docs: Map(doc → [score 0..1, closest passage]), qv: query vector}; mirrors semantic() in scripts/research_eval.py
+  function semantic(q) {
+    return Promise.all([vectors(), embedTexts([(window.RS_VEC ? RS_VEC.qprefix : '') + q])]).then(([X, [qv]]) => {
+      const D = X.I.dim, N = X.I.n, qq = new Float32Array(D);
+      for (let j = 0; j < D; j++) { let a = 0; for (let k = 0; k < 384; k++) a += (qv[k] - X.mean[k]) * X.P[k * D + j]; qq[j] = a; }
+      let z = 0; for (let j = 0; j < D; j++) z += qq[j] * qq[j]; z = Math.sqrt(z) || 1;
+      for (let j = 0; j < D; j++) qq[j] = qq[j] / z * X.scale[j];
+      const sims = new Float32Array(N), Q = X.Q;
+      for (let p = 0, o = 0; p < N; p++, o += D) { let a = 0; for (let j = 0; j < D; j++) a += Q[o + j] * qq[j]; sims[p] = a; }
+      const TOP = 300, idx = Array.from(sims.keys()).sort((a, b) => sims[b] - sims[a]).slice(0, TOP);
+      const hi = sims[idx[0]], lo = sims[idx[idx.length - 1]], docs = new Map();
+      for (const p of idx) { const di = M.p2d[p]; if (!docs.has(di)) docs.set(di, [Math.max(0, (sims[p] - lo) / Math.max(1e-6, hi - lo)), p]); }
+      return { docs, qv };
     });
   }
 
@@ -100,7 +161,10 @@
     corporate: ['corporation'], money: ['campaign', 'contribution'], censorship: ['speech'], flag: ['speech', 'symbolic'], student: ['school'], school: ['education'],
     sue: ['standing', 'suit'], state: [], interstate: ['commerce'], business: ['commerce'], regulate: ['regulation', 'commerce'], nondelegation: ['delegation', 'intelligible'],
     delegate: ['delegation'], impeach: ['impeachment'], pardon: ['clemency'], citizenship: ['citizen', 'naturalization'], slavery: ['slave'], die: ['suicide', 'euthanasia', 'refuse'], dying: ['suicide', 'euthanasia'], force: ['commandeer', 'compel'],
-    hate: ['offensive', 'viewpoint'], sex: ['gender'],
+    hate: ['offensive', 'viewpoint'], poor: ['indigent'], indigent: ['counsel'], arrested: ['custodial', 'interrogation', 'miranda'], arrest: ['custodial'],
+    silent: ['self', 'incrimination'], executed: ['capital'], execute: ['capital'], child: ['juvenile', 'minor'], children: ['juvenile', 'minor'],
+    teen: ['juvenile'], teenager: ['juvenile'], sixteen: ['juvenile'], seventeen: ['juvenile'], kid: ['juvenile', 'minor'], insurance: ['mandate'],
+    sex: ['gender'],
     women: ['gender', 'sex'], woman: ['gender', 'sex'], cruel: ['punishment'] };
   function qterms(q) {
     const own = tok(q.replace(/\bgood law\b/gi, ' ')).filter(t => !QSTOP.has(t)), seen = new Set(), out = [];
@@ -109,6 +173,7 @@
     return out;
   }
   const GENERIC = new Set('united states state america american people city county board commission department co inc company corp corporation ex rel parte re matter of v'.split(' '));
+  const NAME_IDF = 4.5;
   const KIND_W = { c: 1.0, n: 1.15, k: 1.1, f: 0.8, o: 0.75, s: 0.95, a: 0.85 };
   const GROUP = { c: 'cases', n: 'commentary', k: 'commentary', a: 'articles', f: 'founding', o: 'founding', s: 'statutes' };
   const GROUPS = [['', 'All'], ['cases', 'Cases'], ['commentary', 'Commentary'], ['articles', 'Articles'], ['founding', 'Founding'], ['statutes', 'Statutes']];
@@ -116,8 +181,31 @@
   const RECENT_RX = /\b(back|still|today|now|current(ly)?|recent(ly)?|modern|revived?|revival|good law)\b/i;
   const FOUND_RX = /\b(original|originalism|originalist|founders?|framers?|founding|ratifi\w*|federalist|madison|hamilton|1787|1791)\b/i;
 
+  /* a widely cited case whose first party's name appears in the question as a phrase ("Citizens United ruling") */
+  let LANDMARKS = null;
+  function phraseCase(q) {
+    if (!LANDMARKS) {
+      LANDMARKS = [];
+      for (const r of M.cases.values()) {
+        const pc = casePc(r);
+        if (pc < 0.9 && !(r[3] >= 2018 && !r[5])) continue;
+        const p1 = norm(r[1].split(' v. ')[0].replace(/\s*\(\d\)$/, '')).trim();
+        const w = p1.split(' ').filter(x => x && !GENERIC.has(x) && !M.stop.has(x));
+        if (!w.length || p1.length < 4) continue;
+        LANDMARKS.push([' ' + p1 + ' ', p1.split(' ').length, r, pc]);
+      }
+    }
+    const nq = ' ' + norm(q).replace(/\s+/g, ' ').trim() + ' ';
+    let best = null;
+    for (const [ph, nw, r, pc] of LANDMARKS) {
+      if (nw < 2 && !/\bv\b|\bvs\b/.test(nq) && ph.trim().length < 6) continue;   // one short word alone is too weak
+      if (nq.includes(ph) && (!best || nw > best[1] || (nw === best[1] && pc > best[3]))) best = [ph, nw, r, pc];
+    }
+    return best && best[1] >= 2 ? { type: 'case', id: best[2][0], title: best[2][1], meta: [best[2][2], best[2][3]].filter(Boolean).join(' · '), href: '#/case/' + best[2][0], score: 75 } : null;
+  }
+
   /* ------------------------------------------------------------ search */
-  function search(q, bestCase) {
+  function search(q, bestCase, sem) {
     const terms = qterms(q), shards = [...new Set(terms.map(([t]) => fnv(t) % M.R.shards))];
     return Promise.all(shards.map(shard)).then(() => {
       const N = M.R.n, sc = new Float32Array(N), hits = new Float32Array(N), touched = [];
@@ -137,7 +225,8 @@
       }
       nt = Math.max(1, nt);
       const hold = HOLD_RX.test(q), recent = RECENT_RX.test(q), founding = FOUND_RX.test(q);
-      const own = new Set(terms.filter(x => x[1] === 1).map(x => x[0]));
+      // a case-name boost needs a distinctive word ("Marbury", not "house" or "city")
+      const own = new Set(terms.filter(x => x[1] === 1).map(x => x[0])), rare = new Set(found.filter(x => x[1] === 1 && x[2] >= NAME_IDF).map(x => x[0]));
       const byDoc = new Map();
       for (const pid of touched) {
         const s = sc[pid] * (0.4 + 0.6 * hits[pid] / nt), di = M.p2d[pid];
@@ -145,30 +234,46 @@
         if (!e) byDoc.set(di, e = []);
         e.push([s, pid]);
       }
-      const res = [];
+      // keyword score per document; with meaning on, both parts are scaled to their best document and blended
+      const base = new Map();
+      let kmax = 0;
       for (const [di, lst] of byDoc) {
         lst.sort((a, b) => b[0] - a[0]);
+        const v = lst[0][0] + (lst.length > 1 ? 0.25 * lst[1][0] : 0);
+        base.set(di, v); if (v > kmax) kmax = v;
+      }
+      if (sem) {
+        for (const [di, v] of base) base.set(di, v / (kmax || 1));
+        for (const [di, [ss, pid]] of sem) {
+          base.set(di, (base.get(di) || 0) + BETA * ss);
+          if (!byDoc.has(di)) byDoc.set(di, [[0, pid]]);
+          else if (!byDoc.get(di).some(x => x[1] === pid)) byDoc.get(di).push([0, pid]);
+        }
+      }
+      const res = [];
+      for (const [di, lst] of byDoc) {
         const d = M.docs[di];
-        let s = lst[0][0] + (lst.length > 1 ? 0.25 * lst[1][0] : 0);
+        let s = base.get(di);
         s *= KIND_W[d.k];
         if ((d.k === 'f' || d.k === 'o') && founding) s *= 1.35;
         let c = null;
         if (d.k === 'c') {
           c = M.cases.get(d.r[0]);
-          const pc = pctl(c ? c[5] || 0 : 0);
+          const pc = casePc(c);
           s *= 1 + 0.25 * pc;
           if (c) {
             const p1 = tok(c[1].split(' v. ')[0]).filter(w => !GENERIC.has(w));
-            if (p1.length && p1.every(w => own.has(w))) s *= 1 + 2.0 * Math.pow(pc, 4);
+            if (p1.length && p1.every(w => rare.has(w))) s *= 1 + 2.0 * Math.pow(pc, 4);
             const name = new Set(tok(c[1]).filter(w => !GENERIC.has(w)));
-            let k = 0; for (const w of name) if (own.has(w)) k++;
+            let k = 0; for (const w of name) if (rare.has(w)) k++;
             if (k) s *= 1 + 1.2 * Math.min(1, k / Math.max(1, Math.min(name.size, 2))) * pc * pc;
             if (recent) s *= 1 + 0.35 * Math.max(0, c[3] - 1990) / 36;
           }
           if (M.R.O[d.r[0]]) s *= 0.9;
           if (bestCase && d.r[0] === bestCase) s *= 3;
         }
-        // the passage to show: holdings and summaries before the bare question
+        // the passage to show: holdings and summaries before the bare question (by meaning: the closest passage)
+        if (sem && sem.has(di) && !lst[0][0]) lst[0][0] = 1e-6;
         let show = lst[0];
         for (const x of lst) {
           const lab = M.labels[M.L[x[1]]], pref = /^The question/.test(lab) ? (hold ? 0.45 : 0.75) : /^(Holding|Ruling|Summary|Syllabus)/.test(lab) ? (hold ? 1.4 : 1.1) : 1;
@@ -196,7 +301,7 @@
         res.splice(i + 1, 0, r);
         i++;
       }
-      return { q, terms, found, res, hold, recent, founding, n: touched.length, bestCase };
+      return { q, terms, found, res, hold, recent, founding, n: touched.length, bestCase, sem: sem || null };
     });
   }
 
@@ -263,14 +368,19 @@
     if (/^Syllabus/.test(lab)) return 1.1;
     if (/Constitution Annotated/.test(lab)) return 1.15;
     if (/^Text · Constitution/.test(lab)) return 1.0;
-    if (/^Headnotes/.test(lab)) return 0.8;
+    if (/^Headnotes/.test(lab)) return 0.6;
     if (/Federalist|Originalist/.test(lab)) return S.founding ? 0.9 : 0.35;
     if (/^Summary · Wikipedia/.test(lab)) return 0.7;
     return 0.6;
   }
+  const SKIP_SENT = /\b(writing for|delivered the|opinion of the court)\b.{0,60}\b(reversed|affirmed|vacated|remanded)\.?$/i;
+  const okSentence = s => !(s.length < 40 || s.length > 700 || /\?$/.test(s) || SKIP_SENT.test(s));
   function answer(S, top, T) {
     const want = new Map(S.found.map(([t, w, idf]) => [t, w * idf]));
     const totalW = [...want.values()].reduce((a, b) => a + b, 0) || 1;
+    const own = new Set(S.terms.filter(x => x[1] === 1).map(x => x[0]));
+    // when the question names a case, other sources are quoted only where they name it too
+    const bc = S.bestCase && M.cases.get(S.bestCase), phrase = bc ? bc[1].split(' v. ')[0].toLowerCase().replace(/\s*\(\d\)$/, '') : '';
     const cands = [];
     top.forEach((r, rank) => {
       // a sentence about the top document (or the case the query names, or the case that overruled it) need not repeat its name
@@ -279,12 +389,17 @@
         const lab = M.labels[M.L[pid]], au = authority(lab, S);
         if (!au || !T[pid]) continue;
         for (const s of sentences(T[pid])) {
-          if (s.length < 40 || s.length > 700 || /\?$/.test(s) || /\b(writing for|delivered the|opinion of the court)\b.{0,60}\b(reversed|affirmed|vacated|remanded)\.?$/i.test(s)) continue;
+          if (!okSentence(s)) continue;
           const ws = new Set(tok(s));
-          let w = 0; for (const [t, v] of want) if (ws.has(t) || tw.has(t)) w += v;
-          if (!w) continue;
-          const cov = w / totalW;
-          let score = Math.pow(cov, 1.4) * au / (1 + rank * 0.12);
+          let w = 0, ownHit = false;
+          for (const [t, v] of want) if (ws.has(t) || tw.has(t)) { w += v; if (own.has(t)) ownHit = true; }
+          // with meaning on, the holding or summary of a document that is close in meaning may answer in other words
+          const sd = S.sem && S.sem.has(r.di) ? S.sem.get(r.di)[0] : 0;
+          const semOK = sd >= 0.5 && /^(Holding|Summary|Ruling|Syllabus)|Constitution Annotated/.test(lab);
+          if (!ownHit && !semOK) continue;
+          if (phrase && r.d.r[0] !== S.bestCase && !(info(r).title + ' ' + s).toLowerCase().includes(phrase)) continue;
+          const cov = semOK ? Math.max(w / totalW, 0.45 + 0.3 * sd) : w / totalW;
+          let score = Math.pow(cov, 1.4) * au * (1 + 0.5 * sd) / (1 + rank * 0.12);
           if (r.d.k === 'c' && /\b(held|holds|hold that|concluded|ruled|decided)\b/i.test(s)) score *= S.hold ? 1.5 : 1.2;
           if (S.recent && r.c && r.c[3] >= 2015) score *= 1.5;   // "is it back / still good law": the latest word counts most
           if (s.length > 400) score *= 0.85;
@@ -296,7 +411,7 @@
     const pick = [], perDoc = new Map();
     for (const c of cands) {
       if (pick.length >= 5) break;
-      if (c.cov < 0.34 || (pick.length && c.score < pick[0].score * 0.35)) continue;
+      if (c.cov < 0.45 || (pick.length && c.score < pick[0].score * 0.35)) continue;
       if ((perDoc.get(c.r.di) || 0) >= 2) continue;
       if (pick.some(p => { let k = 0; for (const w of c.ws) if (p.ws.has(w)) k++; return k / Math.max(1, Math.min(c.ws.size, p.ws.size)) > 0.7; })) continue;
       perDoc.set(c.r.di, (perDoc.get(c.r.di) || 0) + 1);
@@ -309,15 +424,32 @@
   const EXAMPLES = ['Is the nondelegation doctrine back?', 'What did Marbury hold?', 'originalism and the Second Amendment', 'Can the president fire agency heads?',
     'Can police search my phone without a warrant?', 'Is Chevron still good law?', 'When can the government take private property?'];
   let viewTok = 0, last = null;
+  /* "match by meaning": on by default on wide screens, off on phones and data-saver; the choice is remembered */
+  const MKEY = 'lc-ask-meaning';
+  function meaningOn() {
+    try { const v = localStorage.getItem(MKEY); if (v === '1' || v === '0') return v === '1'; } catch (e) { /* storage blocked */ }
+    const c = navigator.connection;
+    return innerWidth >= 900 && !(c && c.saveData);
+  }
+  function modeSwitch() {
+    const on = meaningOn();
+    return `<div class="ra-mode"><div class="seg" role="group" aria-label="How to match"><button type="button" data-mode="0" class="${on ? '' : 'on'}" aria-pressed="${!on}">Words</button><button type="button" data-mode="1" class="${on ? 'on' : ''}" aria-pressed="${on}">Words + meaning</button></div>
+      <span class="ra-mode-note" id="ra-mode-note">${on ? (EMB ? 'Matching by meaning too' : 'First use downloads the meaning model (about 50 MB, once)') : 'Matching your words'}</span></div>`;
+  }
   function head(q) {
     return `<div class="page-head ra-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Research assistant</span></div>
       <h1>Research assistant</h1>
       <p class="ra-sub">Ask a question about constitutional law. The answer is built only from this site's sources (Supreme Court summaries, the <i>Constitution Annotated</i>, law review abstracts, founding-era texts), quoted and linked. It does not chat or write text of its own. Not legal advice.</p>
-      <form class="ra-form" id="ra-form" role="search"><input class="input" id="ra-q" type="search" value="${esc(q)}" placeholder="e.g. Can the president fire agency heads?" aria-label="Your question" autocomplete="off" enterkeyhint="search"><button class="btn btn-primary" type="submit">Ask</button></form></div>`;
+      <form class="ra-form" id="ra-form" role="search"><input class="input" id="ra-q" type="search" value="${esc(q)}" placeholder="e.g. Can the president fire agency heads?" aria-label="Your question" autocomplete="off" enterkeyhint="search"><button class="btn btn-primary" type="submit">Ask</button></form>${modeSwitch()}</div>`;
   }
   function bind() {
     const f = $('ra-form');
     if (f) f.addEventListener('submit', e => { e.preventDefault(); const v = $('ra-q').value.trim(); if (v) location.hash = '#/ask?q=' + encodeURIComponent(v); });
+    document.querySelectorAll('.ra-mode [data-mode]').forEach(b => b.addEventListener('click', () => {
+      try { localStorage.setItem(MKEY, b.dataset.mode); } catch (e) { /* storage blocked */ }
+      last = null;
+      view(new URLSearchParams((location.hash.split('?')[1]) || ''));
+    }));
   }
   function view(params) {
     const C = core(), app = C ? C.app : $('app');
@@ -328,7 +460,8 @@
       app.innerHTML = head('') + `<div class="ra-wrap"><p class="ra-try">Try:</p><div class="ra-examples">${EXAMPLES.map(e => `<a class="chip" href="#/ask?q=${encodeURIComponent(e)}">${esc(e)}</a>`).join('')}</div>${how(null)}</div>`;
       bind(); ready().catch(() => {}); return;
     }
-    if (last && last.S.q === q) { render(app, last, g); return; }
+    const useSem = meaningOn();
+    if (last && last.S.q === q && last.semWanted === useSem && (last.S.sem || !useSem || last.semFailed)) { render(app, last, g); return; }
     app.innerHTML = head(q) + `<div class="ra-wrap"><p class="ra-status" role="status">Searching the site's sources…</p></div>`;
     bind();
     const t0 = performance.now();
@@ -337,9 +470,9 @@
       try {
         if (window.LexSmart && window.SEARCH_INDEX !== undefined) best = LexSmart.analyze(q, { noArticles: true }).best;
       } catch (e) { best = null; }
-      const smart = window.LexSmart ? LexSmart.ensureIndex().then(() => { try { return LexSmart.analyze(q, { noArticles: true }).best; } catch (e) { return null; } }).catch(() => null) : Promise.resolve(best);
+      const smart = window.LexSmart ? Promise.all([LexSmart.ensureIndex(), LexSmart.ensureCases()]).then(() => { try { return LexSmart.analyze(q, { noArticles: true }).best; } catch (e) { return null; } }).catch(() => null) : Promise.resolve(best);
       return smart.then(b => {
-        best = b && b.score >= 70 ? b : null;
+        best = b && b.score >= 70 ? b : phraseCase(q);
         return search(q, best && best.type === 'case' ? best.id : null).then(S => ({ S, best }));
       });
     }).then(({ S, best }) => {
@@ -350,9 +483,10 @@
       return texts(need).then(T => {
         if (tok0 !== viewTok) return;
         S.msAll = Math.round(performance.now() - t0);
-        last = { S, best, T, ans: answer(S, top, T) };
+        last = { S, best, T, ans: answer(S, top, T), semWanted: useSem, pendingSem: useSem };
         render(app, last, g);
         window.scrollTo(0, 0);
+        if (useSem) return refine(q, best, T, g, tok0);
       });
     }).catch(e => {
       if (tok0 !== viewTok) return;
@@ -360,13 +494,41 @@
       bind();
     });
   }
+  /* second stage: blend in meaning, then redraw (the words-only results stay up meanwhile) */
+  function refine(q, best, T, g, tok0) {
+    const t1 = performance.now();
+    return semantic(q).then(sem => {
+      if (tok0 !== viewTok) return;
+      return search(q, best && best.type === 'case' ? best.id : null, sem.docs).then(S => {
+        S.msSem = Math.round(performance.now() - t1);
+        const top = S.res.slice(0, 12);
+        const need = [...new Set(S.res.slice(0, 20).map(r => r.pid).concat(...top.map(r => r.pids)))].filter(p => T[p] == null);
+        return texts(need).then(X => {
+          Object.assign(T, X);
+          if (tok0 !== viewTok) return;
+          S.msSemAll = Math.round(performance.now() - t1);
+          S.msAll = last ? last.S.msAll : 0; S.ms = last ? last.S.ms : 0;
+          last = { S, best, T, ans: answer(S, top, T), semWanted: true };
+          const y = window.scrollY;
+          render(app0(), last, g);
+          window.scrollTo(0, y);
+        });
+      });
+    }).catch(e => {
+      if (tok0 !== viewTok || !last) return;
+      last.semFailed = true; last.pendingSem = false; last.semError = e.message || String(e);
+      render(app0(), last, g);
+    });
+  }
+  const app0 = () => (core() ? core().app : $('app'));
+
   function how(S) {
     const n = window.RS_META ? fmt(RS_META.n) : 'about 67,000';
     return `<details class="ra-how"><summary>How this works</summary>
-      <p>Your question is matched, word by word, against ${n} passages from the site's own sources. Lay words are also tried as the terms the sources use (for example "fire" as "removal"). Results are ranked by how well they match, with a lift for widely cited cases and, for questions about whether a doctrine is "still" alive, for recent ones.</p>
+      <p>Your question is matched, word by word, against ${n} passages from the site's own sources. Lay words are also tried as the terms the sources use (for example "fire" as "removal"). With <b>Words + meaning</b>, a small language model running in your browser (bge-small-en-v1.5, BAAI, MIT licence; run with Transformers.js) also compares what your question means with what each passage means, so a question worded differently from the sources still finds them; it only ranks and picks, it writes nothing. Results are ranked by how well they match, with a lift for widely cited cases and, for questions about whether a doctrine is "still" alive, for recent ones.</p>
       <p>"What the sources say" quotes sentences word for word from the best results and numbers each one to its source; it never rewrites or adds anything. Questions, scholars' abstracts and AI-written text are listed but never quoted there. Cases later overruled or repudiated are flagged (from the site's <a href="#/overruled">overruled precedents</a> list).</p>
       <p>Sources: case summaries credit supremecourt.gov, Oyez (CC BY-NC) or the U.S. Reports syllabus and headnotes as the case pages do; the <i>Constitution Annotated</i> (Congressional Research Service, public domain); article abstracts from their journals; <i>The Federalist</i> and the Originalist's Corner texts; statute summaries from Wikipedia (CC BY-SA). Passages marked AI-generated were written by a model and may contain errors.</p>
-      <p>Everything runs in your browser: nothing you type is sent anywhere or stored.${S ? ` This search looked at ${fmt(S.n)} matching passages in ${S.ms} ms (${S.msAll} ms with the text).` : ''} Index built ${window.RS_META ? esc(RS_META.built) : ''}.</p></details>`;
+      <p>Everything runs in your browser: nothing you type is sent anywhere or stored.${S ? ` This search looked at ${fmt(S.n)} word-matching passages in ${S.ms} ms (${S.msAll} ms with the text)${S.sem ? `; matching by meaning took ${fmt(S.msSemAll)} ms more` : ''}.` : ''} Index built ${window.RS_META ? esc(RS_META.built) : ''}.</p></details>`;
   }
   function overNote(d) {
     const o = M.R.O[d.r[0]];
@@ -393,6 +555,8 @@
       bestHtml = `<p class="ra-best">Looks like you mean <a href="${esc(best.href)}"><b>${esc(best.title)}</b></a>${best.meta ? ` <small>${esc(best.meta)}</small>` : ''} · <a href="#/search?q=${qs}">all site results</a></p>`;
     }
     let ansHtml = '';
+    const semNote = st.pendingSem ? `<p class="ra-semnote" role="status"><span class="spinner sm"></span>${EMB ? 'Matching by meaning…' : 'Loading the meaning model (about 50 MB, once; then cached)…'} Word matches shown meanwhile.</p>`
+      : st.semFailed ? `<p class="ra-semnote warn">Matching by meaning isn't available here (${esc(st.semError || 'the model did not load')}); showing word matches.</p>` : '';
     if (!g) {
       if (ans.length) {
         const flagged = [...new Set(ans.map(a => a.r.d).filter(d => d.k === 'c' && M.R.O[d.r[0]]))];
@@ -419,7 +583,7 @@
       </div></li>`;
     }).join('');
     const more = list.length > limit ? `<button class="btn btn-ghost btn-sm ra-more" id="ra-more">Show more (${fmt(list.length - limit)} left)</button>` : '';
-    app.innerHTML = head(S.q) + `<div class="ra-wrap">${bestHtml}${ansHtml}
+    app.innerHTML = head(S.q) + `<div class="ra-wrap">${semNote}${bestHtml}${ansHtml}
       <div class="ra-lh"><h2>Sources</h2>${seg}</div>
       ${list.length ? `<ol class="ra-list">${items}</ol>${more}` : `<div class="empty"><h3>Nothing found</h3><p>No passage in the site's sources matches these words. Try fewer or different words, or the <a href="#/search?q=${qs}">site search</a> for names, authors and citations.</p></div>`}
       ${how(S)}</div>`;

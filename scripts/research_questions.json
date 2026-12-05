@@ -554,5 +554,89 @@
    "fundamental-rights/privacy-family#Amdt14.S1.6.4.1"
   ],
   "note": "overruled by Dobbs"
+ },
+ {
+  "q": "Can the government listen to my phone calls without a warrant?",
+  "good": [
+   "1967/35",
+   "1966/615"
+  ],
+  "note": "paraphrase: worded unlike the sources (added Dec 5 to test matching by meaning)",
+  "para": true
+ },
+ {
+  "q": "Do I have to answer police questions after I'm arrested?",
+  "good": [
+   "1965/759"
+  ],
+  "note": "paraphrase: worded unlike the sources (added Dec 5 to test matching by meaning)",
+  "para": true
+ },
+ {
+  "q": "Can a state stop two men from getting married?",
+  "good": [
+   "2014/14-556"
+  ],
+  "note": "paraphrase: worded unlike the sources (added Dec 5 to test matching by meaning)",
+  "para": true
+ },
+ {
+  "q": "Can the government make me pay fees to a union I don't belong to?",
+  "good": [
+   "2017/16-1466",
+   "1976/75-1153"
+  ],
+  "note": "paraphrase: worded unlike the sources (added Dec 5 to test matching by meaning)",
+  "para": true
+ },
+ {
+  "q": "Can someone be executed for a murder committed at sixteen?",
+  "good": [
+   "2004/03-633",
+   "1987/86-6169"
+  ],
+  "note": "paraphrase: worded unlike the sources (added Dec 5 to test matching by meaning)",
+  "para": true
+ },
+ {
+  "q": "Can Congress make people buy health insurance?",
+  "good": [
+   "2011/11-393"
+  ],
+  "note": "paraphrase: worded unlike the sources (added Dec 5 to test matching by meaning)",
+  "para": true
+ },
+ {
+  "q": "Can a city take my house and give it to a private developer?",
+  "good": [
+   "2004/04-108"
+  ],
+  "note": "paraphrase: worded unlike the sources (added Dec 5 to test matching by meaning)",
+  "para": true
+ },
+ {
+  "q": "Does a poor defendant get a free lawyer?",
+  "good": [
+   "1962/155"
+  ],
+  "note": "paraphrase: worded unlike the sources (added Dec 5 to test matching by meaning)",
+  "para": true
+ },
+ {
+  "q": "Can a baker refuse to make a cake for a same-sex wedding?",
+  "good": [
+   "2017/16-111",
+   "2022/21-476"
+  ],
+  "note": "paraphrase: worded unlike the sources (added Dec 5 to test matching by meaning)",
+  "para": true
+ },
+ {
+  "q": "Can a public school punish students for wearing protest armbands?",
+  "good": [
+   "1968/21"
+  ],
+  "note": "paraphrase: worded unlike the sources (added Dec 5 to test matching by meaning)",
+  "para": true
  }
 ]

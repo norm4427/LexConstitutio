@@ -33,7 +33,11 @@ EXPAND = {'fire': ['removal', 'remove'], 'fired': ['removal'], 'firing': ['remov
           'nondelegation': ['delegation', 'intelligible'], 'delegate': ['delegation'], 'impeach': ['impeachment'],
           'pardon': ['clemency'], 'citizenship': ['citizen', 'naturalization'], 'slavery': ['slave'],
           'die': ['suicide', 'euthanasia', 'refuse'], 'dying': ['suicide', 'euthanasia'], 'force': ['commandeer', 'compel'],
-          'hate': ['offensive', 'viewpoint'], 'sex': ['gender'], 'women': ['gender', 'sex'], 'woman': ['gender', 'sex'], 'cruel': ['punishment']}
+          'hate': ['offensive', 'viewpoint'], 'poor': ['indigent'], 'indigent': ['counsel'], 'arrested': ['custodial', 'interrogation', 'miranda'],
+          'arrest': ['custodial'], 'silent': ['self', 'incrimination'], 'executed': ['capital'], 'execute': ['capital'],
+          'child': ['juvenile', 'minor'], 'children': ['juvenile', 'minor'], 'teen': ['juvenile'], 'teenager': ['juvenile'],
+          'sixteen': ['juvenile'], 'seventeen': ['juvenile'], 'kid': ['juvenile', 'minor'], 'insurance': ['mandate'],
+          'sex': ['gender'], 'women': ['gender', 'sex'], 'woman': ['gender', 'sex'], 'cruel': ['punishment']}
 KIND_W = {'c': 1.0, 'n': 1.15, 'k': 1.1, 'f': 0.8, 'o': 0.75, 's': 0.95, 'a': 0.85}
 _meta = None
 
@@ -114,19 +118,22 @@ def title_of(doc):
     return r[1]
 
 
-def search(q, k=10):
+def search(q, k=10, sem=None, beta=0.6):
     m = meta()
     terms = qterms(q)
-    recent = bool(re.search(r'\b(back|still|today|now|current(ly)?|recent(ly)?|modern|revived?|revival)\b', q, re.I))
+    recent = bool(re.search(r'\b(back|still|today|now|current(ly)?|recent(ly)?|modern|revived?|revival|good law)\b', q, re.I))
     sc = collections.defaultdict(float)
     hits = collections.defaultdict(int)
     nt = 0
+    rare = set()
     for t, wt in terms:
         sh = shard(B.fnv(t) % m['shards'])
         arr = sh.get(t)
         if not arr:
             continue
         nt += wt
+        if wt == 1 and arr[0] / 100 >= 4.5:   # NAME_IDF: a case-name boost needs a distinctive word
+            rare.add(t)
         idf = arr[0] / 100 * wt
         pid = 0
         for i in range(1, len(arr), 2):
@@ -140,34 +147,107 @@ def search(q, k=10):
         s *= (0.4 + 0.6 * hits[pid] / nt)
         dsc[m['p2d'][pid]].append((s, pid))
     tset = set(t for t, w in terms if w == 1)
-    res = []
+    base = {}
     for di, lst in dsc.items():
         lst.sort(reverse=True)
-        s = lst[0][0] + (0.25 * lst[1][0] if len(lst) > 1 else 0)
+        base[di] = [lst[0][0] + (0.25 * lst[1][0] if len(lst) > 1 else 0), lst[0][1]]
+    if sem:
+        # blend: keyword score scaled to the best keyword document, plus BETA x meaning score scaled the same way
+        kmax = max([v[0] for v in base.values()] or [1]) or 1
+        for di in base:
+            base[di][0] /= kmax
+        for di, (ss, pid) in sem.items():
+            if di in base:
+                base[di][0] += beta * ss
+            else:
+                base[di] = [beta * ss, pid]
+    res = []
+    for di, (s, pid) in base.items():
         kind, r, p0, np = m['docs'][di]
         s *= KIND_W[kind]
         if kind == 'c':
             c = m['ci'].get(r[0])
-            pc = pctl((c[5] if c else 0) or 0)
+            pc = 0.7 if c and not c[5] and c[3] >= 2018 else pctl((c[5] if c else 0) or 0)   # impact data stops about 2020
             s *= 1 + 0.25 * pc
             name = set(B.tok(c[1])) - GENERIC if c else set()
             p1 = set(B.tok(c[1].split(' v. ')[0])) - GENERIC if c else set()
-            if p1 and p1 <= tset:
+            if p1 and p1 <= rare:
                 s *= 1 + 2.0 * pc ** 4
-            if name & tset:
-                s *= 1 + 1.2 * min(1, len(name & tset) / max(1, min(len(name), 2))) * pc * pc
+            if name & rare:
+                s *= 1 + 1.2 * min(1, len(name & rare) / max(1, min(len(name), 2))) * pc * pc
             if recent and c:
                 s *= 1 + 0.35 * max(0, (c[3] - 1990)) / 36
             if r[0] in m['O']:
                 s *= 0.9
-        res.append((s, di, lst[0][1]))
+        res.append((s, di, pid))
     res.sort(reverse=True)
     return terms, res[:k]
 
 
-def show(q, k=10):
+_V = None
+def vec_index():
+    """the packed vectors as the browser sees them (rs/vec.js + rs/v-*.bin)"""
+    global _V
+    if _V is None:
+        import numpy
+        info = B.load(os.path.join(RS, 'vec.js'))
+        Q = numpy.concatenate([numpy.fromfile(os.path.join(RS, 'v-%d.bin' % i), dtype=numpy.int8) for i in range(info['files'])])
+        Q = Q.reshape(-1, info['dim']).astype(numpy.float32)
+        P = numpy.array(info['P'], dtype=numpy.float32).reshape(384, info['dim'])
+        _V = (info, Q, numpy.array(info['mean'], dtype=numpy.float32), P, numpy.array(info['scale'], dtype=numpy.float32))
+    return _V
+
+
+_embed = None
+def semantic(q, top=300):
+    """{doc: (score 0..1, best passage)} from the meaning vectors; mirrors semantic() in app-assistant.js"""
+    global _embed
+    import numpy
+    import build_research_vectors as BV
+    if _embed is None:
+        _embed = BV.session()
+    info, Q, mean, P, scale = vec_index()
+    v = _embed([info['qprefix'] + q])[0]
+    qq = (v - mean) @ P
+    qq /= numpy.linalg.norm(qq)
+    sims = Q @ (qq * scale)
+    idx = numpy.argpartition(-sims, top)[:top]
+    idx = idx[numpy.argsort(-sims[idx])]
+    hi, lo = float(sims[idx[0]]), float(sims[idx[-1]])
     m = meta()
-    terms, res = search(q, k)
+    out = {}
+    for p in idx:
+        di = m['p2d'][int(p)]
+        if di not in out:
+            out[di] = (max(0.0, (float(sims[p]) - lo) / max(1e-6, hi - lo)), int(p))
+    return out
+
+
+def run_test(use_sem=False, beta=0.6, quiet=False):
+    qs = json.load(open(os.path.join(os.path.dirname(__file__), 'research_questions.json'), encoding='utf-8'))
+    tot = hit = 0
+    for item in qs:
+        sem = semantic(item['q']) if use_sem else None
+        terms, res = search(item['q'], 5, sem, beta)
+        keys = [meta()['docs'][di][1][0] for s, di, pid in res]
+        ok = sum(1 for kk in keys if kk in item['good'])
+        tot += ok / 5
+        hit += 1 if ok else 0
+        if not quiet:
+            print('%.1f  %s%s' % (ok / 5, item['q'], '' if ok else '   <- miss: got ' + ', '.join(keys[:3])))
+    print('%s mean precision at 5: %.2f; at least one good result in the top 5: %d of %d' % (
+        ('hybrid beta=%.2f' % beta) if use_sem else 'keyword only', tot / len(qs), hit, len(qs)))
+
+
+def main_hybrid():
+    run_test(False, quiet=True)
+    for beta in (0.3, 0.5, 0.7, 1.0, 1.5):
+        run_test(True, beta, quiet=True)
+
+
+def show(q, k=10, sem=False):
+    m = meta()
+    terms, res = search(q, k, semantic(q) if sem else None)
     print('\n### %s   terms=%s' % (q, terms))
     for s, di, pid in res:
         doc = m['docs'][di]
@@ -176,16 +256,10 @@ def show(q, k=10):
 
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--test']:
-        qs = json.load(open(os.path.join(os.path.dirname(__file__), 'research_questions.json'), encoding='utf-8'))
-        tot = hit = 0
-        for item in qs:
-            terms, res = search(item['q'], 5)
-            keys = [meta()['docs'][di][1][0] for s, di, pid in res]
-            ok = sum(1 for kk in keys if kk in item['good'])
-            tot += ok / 5
-            hit += 1 if ok else 0
-            print('%.1f  %s%s' % (ok / 5, item['q'], '' if ok else '   <- miss: got ' + ', '.join(keys[:3])))
-        print('mean precision at 5: %.2f; at least one good result in the top 5: %d of %d' % (tot / len(qs), hit, len(qs)))
+        run_test('--sem' in sys.argv)
+    elif sys.argv[1:2] == ['--sem']:
+        for q in sys.argv[2:]:
+            show(q, sem=True)
     else:
         for q in sys.argv[1:]:
             show(q)
