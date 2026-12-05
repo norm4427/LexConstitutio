@@ -173,7 +173,27 @@
     app.innerHTML = `<div class="prose"><h1>Not found</h1><p>That court of appeals page doesn't exist (yet). <a href="#/circuits">All circuit courts →</a></p></div>`;
   }
 
+  /* Supreme Court case page, Citations tab: published constitutional decisions of the courts of appeals that cite the case */
+  function mountCited(el, scId) {
+    if (!el) return;
+    loadData('circuit-sc-cites', 'CIRCUIT_SC').then(M => {
+      const refs = (M && M[scId]) || [];
+      if (!refs.length || !el.isConnected) return;
+      const keys = [...new Set(refs.map(r => r[0]))];
+      return Promise.all(keys.map(k => { const i = k.lastIndexOf('-'); return loadYear(k.slice(0, i), k.slice(i + 1)).catch(() => []); })).then(() => {
+        const rows = refs.map(([k, id]) => { const e = (window.CIRCUIT_IX[k] || []).find(x => String(x.i) === String(id)); return e && [k.slice(0, k.lastIndexOf('-')), e]; }).filter(Boolean);
+        if (!rows.length || !el.isConnected) return;
+        const li = ([court, e]) => `<li><a href="${caseHref(court, e)}"><i>${esc(e.n)}</i></a> <span class="muted">${esc([courtName(court), e.c, (e.d || '').slice(0, 4)].filter(Boolean).join(' · '))}</span></li>`;
+        el.innerHTML = `<div class="panel cc-cited"><h4>Cited by the federal courts of appeals</h4>
+          <p class="muted-line">Published constitutional decisions since 2010 that cite this case${refs.length >= 40 ? ' (the 40 most recent)' : ''}. <a href="#/circuits">Circuit courts →</a></p>
+          <ul class="cc-sclist">${rows.slice(0, 10).map(li).join('')}</ul>
+          ${rows.length > 10 ? `<details><summary>${rows.length - 10} more</summary><ul class="cc-sclist">${rows.slice(10).map(li).join('')}</ul></details>` : ''}</div>`;
+      });
+    }).catch(() => {});
+  }
+
   window.LexCircuits = {
+    mountCited,
     view(seg, params) {
       if (seg[0] === 'circuits' || !seg[1]) return viewHome();
       if (seg[3]) return viewCase(seg[1], seg[2], seg[3], params);

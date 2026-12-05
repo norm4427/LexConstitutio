@@ -16,6 +16,8 @@
 - `build_circuits.py` rule after the sample check (RULES 4): score >= 2.0, or >= 2 site SC constitutional cases cited with
   score >= 1.5, or >= 4 with score >= 1.0; texts marked as non-precedential (Ninth Circuit "MEMORANDUM", "Unpublished
   opinions are not binding precedent", "NOT PRECEDENTIAL") are excluded even if CourtListener files them as Published.
+  SC citations match U.S. and S. Ct. cites (RULES 5). SC case pages show "Cited by the federal courts of appeals" on the
+  Citations tab (app-circuits.js mountCited, loaded only when the tab opens).
   Panel and author come from the caption when CourtListener leaves them blank (found for about 77% / 56% of a sample).
 - **Running:** `circuit_bulk.py all` (opinions stage; `data/raw/circuits/bulk.log`). When it writes `op/DONE`, launcher item 20
   runs `build_circuits.py --sample 200 --all --force` (rebuilds every shard so cases whose concurrences/dissents came later in
@@ -28,7 +30,7 @@ Next session, in order:
    Opinion tab in the preview at desktop and phone width, then stamp, fix_text, commit `docs/data/circuit-index`,
    `docs/data/circuits.js`, `docs/data/circuit-sc-cites.js` and push. If the job hasn't run, run the launcher.
 2. Delete `data/raw/cl-bulk/opinions-2026-09-30.csv.bz2` (55 GB) once the final build is committed, unless a re-filter is planned.
-3. Next features: "Cited by the courts of appeals" on SC case pages from `circuit-sc-cites.js`; compact the caption lines at the
+3. Next features: compact the caption lines at the
    top of circuit opinions (court name, "FILED", party names show as separate paragraphs); Phase 2 (audio from the
    oral-arguments dump, judges, daily refresh via RSS except ca4); Phase 3 splits.
 

@@ -1685,6 +1685,7 @@
           <div id="prec-body"><p class="muted-line" style="font-size:13px"><span class="spinner sm"></span> Loading…</p></div>
         </div>
         <div id="case-ftcites"></div>
+        <div id="case-circuit"></div>
         <div id="case-articles">${relatedArticles.length ? `<h2>Secondary sources: law review articles discussing this case</h2><div class="cards">${relatedArticles.map(a => card(a)).join('')}</div>` : ''}</div>
         </div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
@@ -1824,6 +1825,8 @@
       document.getElementById('case-aside').hidden = !!k;
       if (loaded[k]) return;
       loaded[k] = true;
+      // circuit opinions citing this case (app-circuits.js, data/circuit-sc-cites.js), only when the tab opens
+      if (k === 'citations') loadScriptOnce('app-circuits.js').then(() => { if (token === routeToken) window.LexCircuits.mountCited(document.getElementById('case-circuit'), c.id); }).catch(() => {});
       if (k === 'network') {
         if (window.LexNetwork) LexNetwork.mountCase(app.querySelector('[data-panel="network"]'), c);
       } else if (k === 'opinion') {

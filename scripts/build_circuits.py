@@ -24,7 +24,7 @@ RCLONE = os.path.join(os.path.dirname(PARENT), 'rclone-v1.76.0-windows-amd64', '
 REMOTE = 'r2:lex-audio/circuit/op'
 SRC = 'CourtListener (Free Law Project); opinion text public domain'
 DUMP = 'CourtListener bulk data (Free Law Project), 2026-09-30 dump'
-RULES = 4                      # bump when the filter changes: flags.json is then recomputed
+RULES = 5                      # bump when the filter changes: flags.json is then recomputed
 # non-precedential dispositions that CourtListener files as Published (Ninth Circuit memoranda, Fourth Circuit unpublished per curiams)
 UNPUB = re.compile(r'^\W*MEMORANDUM\b|Unpublished opinions are not binding precedent|NOT FOR PUBLICATION|NOT PRECEDENTIAL|NON-?PRECEDENTIAL', re.I)
 THRESH = 2.0
@@ -95,12 +95,13 @@ def load_sc():
     for c in cases:
         if c.get('cit'):
             cit[b.norm_cite(c['cit'])].append(c['id'])
-    _SC['by_cit'] = {k: v[0] for k, v in cit.items() if len(v) == 1 and not k.startswith('___') and re.match(r'^\d{1,3} U\.S\. \d{1,4}$', k)}
+    _SC['by_cit'] = {k: v[0] for k, v in cit.items() if len(v) == 1 and not k.startswith('___') and re.match(r'^\d{1,3} (?:U\.S\.|S\. Ct\.) \d{1,4}$', k)}
     _SC['con'] = {c['id'] for c in cases if c.get('con')}
     return _SC
 
 
-RX_US = re.compile(r'\b(\d{1,3}) U\. ?S\. (\d{1,4})\b')
+# U.S. Reports, and S. Ct. for recent decisions the site cites that way (Bruen is 142 S. Ct. 2111 on the site)
+RX_US = re.compile(r'\b(\d{1,3}) (U\. ?S\.|S\. ?Ct\.) (\d{1,4})\b')
 
 # ---------------------------------------------------------------- the constitutional filter
 
@@ -267,7 +268,7 @@ def analyze(t, snip=False):
             snips.append((0 if kind == 'S' else 1, m.start(), m.end()))
     cites = collections.Counter()
     for m in RX_US.finditer(t):
-        i = sc['by_cit'].get(f'{m.group(1)} U.S. {m.group(2)}')
+        i = sc['by_cit'].get(f"{m.group(1)} {'U.S.' if m.group(2).startswith('U') else 'S. Ct.'} {m.group(3)}")
         if i:
             cites[i] += 1
     out = {'s': strong, 'w': weak, 'j': n1983, 'k': clauses, 'dp': dp, 'sc': cites, 'len': len(t)}
