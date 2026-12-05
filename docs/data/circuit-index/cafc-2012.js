@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["cafc-2012"]=[{"i":8482205,"n":"Cunningham v. United States","d":"2012-07-05","c":"479 F. App'x 974","no":"No. 2012-5052","j":"Lourie, Newman, Schall","a":"PER CURIAM","x":"","k":["am4"],"sc":["1970/301"],"op":["majority"],"u":"","f":""}];

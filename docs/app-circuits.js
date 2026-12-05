@@ -33,6 +33,8 @@
     if (m) return `${ORD[m[1] - 1] || 'Amendment ' + m[1]} Amendment${m[2] ? ', § ' + m[2] : ''}`;
     m = /^a(\d)s(\d+)(?:c(\d+))?$/.exec(id);
     if (m) return `Art. ${ROM[m[1]]}, § ${m[2]}${m[3] ? ', cl. ' + m[3] : ''}`;
+    m = /^a(\d)c(\d+)$/.exec(id);
+    if (m) return m[1] === '6' && m[2] === '2' ? 'Supremacy Clause' : `Art. ${ROM[m[1]]}, cl. ${m[2]}`;
     return id;
   }
   const SRC = 'Opinions and case data from <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a> (Free Law Project) bulk data; federal court opinions are in the public domain.';

@@ -24,7 +24,9 @@ RCLONE = os.path.join(os.path.dirname(PARENT), 'rclone-v1.76.0-windows-amd64', '
 REMOTE = 'r2:lex-audio/circuit/op'
 SRC = 'CourtListener (Free Law Project); opinion text public domain'
 DUMP = 'CourtListener bulk data (Free Law Project), 2026-09-30 dump'
-RULES = 3                      # bump when the filter changes: flags.json is then recomputed
+RULES = 4                      # bump when the filter changes: flags.json is then recomputed
+# non-precedential dispositions that CourtListener files as Published (Ninth Circuit memoranda, Fourth Circuit unpublished per curiams)
+UNPUB = re.compile(r'^\W*MEMORANDUM\b|Unpublished opinions are not binding precedent|NOT FOR PUBLICATION|NOT PRECEDENTIAL|NON-?PRECEDENTIAL', re.I)
 THRESH = 2.0
 
 
@@ -308,13 +310,14 @@ def finalize(a):
     con = load_sc()['con']
     sc = [i for i, _ in a['sc'].most_common(40)]
     ncon = sum(1 for i in sc if i in con)
-    yes = score >= THRESH or (ncon >= 2 and score >= 1.0)
+    # sample check Dec 5 (RULES 3): two con SC cites at score 1.0 let in statutory cases (Quiet Title Act, jurisdiction)
+    yes = score >= THRESH or (ncon >= 2 and score >= 1.5) or (ncon >= 4 and score >= 1.0)
     return [1 if yes else 0, score, cl, sc, ncon]
 
 
 def flag_file(args):
     key, path, snip, only = args
-    out = {}
+    out, unpub = {}, set()
     for o in read_ops(path):
         cid = str(o.get('cluster'))
         if only is not None and cid not in only:
@@ -322,8 +325,14 @@ def flag_file(args):
         txt = o.get('text') or ''
         if not txt.strip():
             continue
-        out[cid] = merge(out.get(cid), analyze(clean_text(txt), snip))
-    return key, {cid: (finalize(a), a.get('snips', [])) for cid, a in out.items()}
+        t = clean_text(txt)
+        if UNPUB.search(t[:1500]):      # CourtListener labels some non-precedential dispositions "Published"
+            unpub.add(cid)
+        out[cid] = merge(out.get(cid), analyze(t, snip))
+    res = {cid: (finalize(a), a.get('snips', [])) for cid, a in out.items()}
+    for cid in unpub & set(res):
+        res[cid][0][0] = 0
+    return key, res
 
 
 def pool(workers):
@@ -746,6 +755,26 @@ def get_linker():
     return _LK['lk']
 
 
+RX_PANEL = re.compile(r"\bBefore:?\s+(.{5,200}?),?\s+(?:Chief\s+)?(?:Senior\s+)?(?:Circuit|Appellate|District)\s+Judges?\b", re.S)
+RX_AUTH = re.compile(r"^([A-Z][A-Za-z.'’\- ]{1,40}?),\s+(?:Chief\s+|Senior\s+)?(?:Circuit|District)\s+Judge(?:\s*\([^)]*\))?\s*[:.,]?", re.M)
+RX_AUTH2 = re.compile(r"\b([A-Z][A-Za-z.'’\-]+(?: [A-Z][A-Za-z.'’\-]+)?),\s+(?:Chief\s+)?Circuit\s+Judge,?\s+delivered the opinion", re.S)
+
+
+def panel_author(paras):
+    """Panel and author from the caption, for clusters CourtListener left blank: 'Before X, Y, and Z, Circuit Judges.' and
+    'SMITH, Circuit Judge:' (or '... Circuit Judge, delivered the opinion of the court'). Empty strings when not found."""
+    head = '\n'.join(p[0] for p in paras[:80])[:12000]
+    m = RX_PANEL.search(head)
+    j = re.sub(r'\s+', ' ', m.group(1)).strip(' ,.') if m else ''
+    j = re.sub(r"\b[A-Z][A-Z'’\-]+\b", lambda x: x.group(0).title(), j)      # BRENNAN -> Brennan; McKEAGUE stays
+    a = ''
+    m = RX_AUTH.search(head) or RX_AUTH2.search(head)
+    if m and not re.search(r'\b(Before|and|Judges)\b', m.group(1)):
+        a = m.group(1).strip(' .')
+        a = a.title() if a.isupper() else a
+    return a, j[:160]
+
+
 def shard_path(root, key, cid):
     court, year = key.split('-')
     return os.path.join(root, 'shards', court, year, f'{cid}.js')
@@ -788,7 +817,9 @@ def shard_file(args):
         with open(p + '.tmp', 'w', encoding='utf-8', newline='') as f:
             f.write(s)
         os.replace(p + '.tmp', p)
-        meta[cid] = {'op': list(dict.fromkeys(r['k'] for _, r in parsed)), 'a': parsed[0][1]['a'] or '', 'u': next((o.get('url') for o, _ in parsed if o.get('url')), '') or ''}
+        head_a, head_j = panel_author(parsed[0][1]['p'])
+        meta[cid] = {'op': list(dict.fromkeys(r['k'] for _, r in parsed)), 'a': parsed[0][1]['a'] or head_a, 'j': head_j,
+                     'u': next((o.get('url') for o, _ in parsed if o.get('url')), '') or ''}
         n += 1
         nbytes += len(s.encode('utf-8'))
     atomic_json(meta_p, meta)
@@ -869,7 +900,7 @@ def do_index(root, docs, limit=None):
             sc = [i for i in r[3] if i in valid_sc]
             ent.append({'i': int(cid), 'n': short_name(c.get('case_name')), 'd': (c.get('date_filed') or '')[:10],
                         'c': cites[0] if cites else '', 'no': (c.get('docket_number') or '')[:40],
-                        'j': re.sub(r'\s+', ' ', (c.get('panel') or c.get('judges') or '')).strip()[:120],
+                        'j': re.sub(r'\s+', ' ', (c.get('panel') or c.get('judges') or m.get('j') or '')).strip()[:120],
                         'a': short_author(m.get('a')), 'x': re.sub(r'\s+', ' ', c.get('disposition') or '').strip()[:80],
                         'k': r[2], 'sc': sc[:12], 'op': m.get('op', []), 'u': m.get('u', ''),
                         'f': re.sub(r'\s+', ' ', c.get('appeal_from') or '').strip()[:60], '_sc': sc})

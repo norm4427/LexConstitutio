@@ -9,28 +9,28 @@
   `docs/app-circuits.js` + `docs/styles-circuits.css`. Pages show a "being built" state until data exists.
 - **Running (detached, restarted by `scripts/local_llm_worker.ps1` item 19):** `circuit_bulk.py download` (logs
   `data/raw/circuits/download.log`) and `circuit_bulk.py all` (dockets -> clusters -> opinions filter, `bulk.log`).
-- **Written, not yet run on real data:** `scripts/build_circuits.py` (Sonnet subagent; tested only on 118 state-court rows plus 4
-  synthetic opinions). Rule: score >= 2.0 from explicit constitutional terms (ordinal Amendments, U.S. Const. cites, named
-  clauses, Article III standing at 1.0 each; weak terms like "the Constitution", "unconstitutional", bare due process,
-  qualified immunity at 0.5, capped at 1.5; a § 1983 mention adds 0.5 only alongside other terms), or >= 2 site SC
-  constitutional cases cited with score >= 1.0. Thresholds are untuned guesses until the sample is checked.
-- **Queued:** launcher item 20 starts `build_circuits.py --flag --sample 200 --shards` (local only, nothing published) once
-  `data/raw/circuits/op/DONE` exists. Log `data/raw/circuits/build.log`.
+- **Live (Dec 5, second pass):** the first partial build. The bulk opinions filter was part-way through the dump, so
+  every court-year is partial; the cases flagged so far have reader shards on R2 (`r2:lex-audio/circuit/op/`), and
+  `docs/data/circuit-index/` (210 court-year files), `circuits.js` and `circuit-sc-cites.js` are committed. Pages verified
+  end to end in the preview (court list, court page with years and clause filter, case page, Opinion tab loading from R2).
+- `build_circuits.py` rule after the sample check (RULES 4): score >= 2.0, or >= 2 site SC constitutional cases cited with
+  score >= 1.5, or >= 4 with score >= 1.0; texts marked as non-precedential (Ninth Circuit "MEMORANDUM", "Unpublished
+  opinions are not binding precedent", "NOT PRECEDENTIAL") are excluded even if CourtListener files them as Published.
+  Panel and author come from the caption when CourtListener leaves them blank (found for about 77% / 56% of a sample).
+- **Running:** `circuit_bulk.py all` (opinions stage; `data/raw/circuits/bulk.log`). When it writes `op/DONE`, launcher item 20
+  runs `build_circuits.py --sample 200 --all --force` (rebuilds every shard so cases whose concurrences/dissents came later in
+  the dump are complete, reindexes, uploads). Nothing commits the new index automatically.
 
-### Handoff (Dec 5, weekly usage 91%; Claude work stopped here to stay under 97%, background jobs keep running)
+### Handoff (Dec 5, weekly usage about 93%)
 Next session, in order:
-1. Check `download.log` / `bulk.log` / `build.log` (UTF-16; read with `Select-String` or iconv). If `op/DONE` exists but
-   build.log doesn't, run the launcher (`powershell -ExecutionPolicy Bypass -File scripts/local_llm_worker.ps1`).
-2. Precision check: read `data/raw/circuits/flag_sample.md` (200 random clusters with snippets), hand-check each, write
-   precision / estimated recall / share flagged into the "Relevance filter sample" line below; fix the rule (not instances,
-   bump `RULES`), rerun `--flag --sample 200` until precision is about 90%+, then `--shards`.
-3. Look at 3-4 shards in the reader (preview `#/circuit/<court>/<year>/<id>?tab=opinion` needs the index first), especially
-   lawbox/columbia footnotes, which were written from memory of the formats.
-4. `build_circuits.py --index --upload` (R2: public-domain federal opinions only), check `docs/data/circuit-index` size
-   (target under 40 MB; drop fields or years if not), verify `#/circuits`, a court page and a case page at desktop and phone
-   width in light and dark, then stamp, fix_text, commit `docs/data/circuit*` and push.
-5. Then: "Cited by the courts of appeals" on SC case pages from `docs/data/circuit-sc-cites.js`; delete the 55 GB opinions dump
-   once nothing needs a re-filter; Phase 2 (audio from the oral-arguments dump, judges, daily refresh via RSS except ca4).
+1. If `data/raw/circuits/build.log` (UTF-16) ends with "finished build_circuits" after `op/DONE` appeared: spot-check the new
+   `flag_sample.md` (flagged entries with score <= 2 are where errors are), check `#/circuits`, a court page and a case
+   Opinion tab in the preview at desktop and phone width, then stamp, fix_text, commit `docs/data/circuit-index`,
+   `docs/data/circuits.js`, `docs/data/circuit-sc-cites.js` and push. If the job hasn't run, run the launcher.
+2. Delete `data/raw/cl-bulk/opinions-2026-09-30.csv.bz2` (55 GB) once the final build is committed, unless a re-filter is planned.
+3. Next features: "Cited by the courts of appeals" on SC case pages from `circuit-sc-cites.js`; compact the caption lines at the
+   top of circuit opinions (court name, "FILED", party names show as separate paragraphs); Phase 2 (audio from the
+   oral-arguments dump, judges, daily refresh via RSS except ca4); Phase 3 splits.
 
 ## Phase 0 findings (Dec 5)
 - **CourtListener bulk files**: public, no account, at `https://storage.courtlistener.com/bulk-data/<table>-<date>.csv.bz2`
@@ -45,7 +45,12 @@ Next session, in order:
   scripts; the Fourth Circuit comes only from CourtListener. RSS/daily refresh is Phase 2.
 - **Audio**: CourtListener's `oral-arguments` dump (0.69 GB, public-domain recordings mirrored by CourtListener) joins to
   dockets for per-circuit availability; counts to be computed in Phase 2 rather than probing each court.
-- **Relevance filter sample** (about 200 opinions, precision hand-check): see the build_circuits section once run.
+- **Relevance filter sample** (Dec 5, 200 random clusters from the first ~28k filtered, rule RULES 3): 52 flagged (26%); of
+  about 45 flagged read by hand, 3-4 were not really constitutional (Quiet Title Act, FAA with the Commerce Clause as context,
+  jurisdiction) -> precision about 91-93%; of 22 borderline rejected (score 1-1.5) 2-3 were constitutional (a § 1983 Eighth
+  Amendment claim, an alien due process waiver) and the 125 at score 0-0.5 are statutory -> recall about 94%. RULES 4 fixed
+  the SC-cite loophole and the unpublished-memoranda leak; a second sample's low-score flagged cases were all correct
+  (precision estimated about 95%). Share flagged: 24.4% (7,165 of 29,330 at that point).
 
 Owner's request: rename "Supreme Court" to "Cases", add a circuit-courts section that mirrors the Supreme Court pages (opinions, oral arguments), plus a page for circuit splits and cases likely headed to the Supreme Court. Planning only; no code written.
 

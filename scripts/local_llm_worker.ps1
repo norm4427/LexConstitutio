@@ -84,9 +84,9 @@ else { Start-Job2 'enrich_case_tags\.py' 'scripts/enrich_case_tags.py' 'data/raw
 New-Item -ItemType Directory -Force "$repo\data\raw\circuits" | Out-Null
 Start-Job2 'circuit_bulk\.py download' 'scripts/circuit_bulk.py download' 'data/raw/circuits/download.log' 'finished downloads'
 Start-Job2 'circuit_bulk\.py all' 'scripts/circuit_bulk.py all' 'data/raw/circuits/bulk.log' 'finished all'
-# 20. Circuit courts, local build only (no upload, nothing published): once the opinions filter has finished, flag constitutional
-# cases, write the 200-case precision sample (data/raw/circuits/flag_sample.md) and build the reader shards. A Claude session then
-# hand-checks the sample, tunes the rule, runs --index --upload and commits (PLANS/circuit-courts.md, Status).
+# 20. Circuit courts, full rebuild once the opinions filter has finished (--force completes shards built from partial files): flag constitutional
+# cases, 200-case sample (data/raw/circuits/flag_sample.md), reader shards, docs/data/circuit-index + circuits.js, R2 upload. A session then
+# spot-checks the sample, verifies the pages and commits docs/data/circuit* (PLANS/circuit-courts.md, Status).
 if (Test-Path "$repo\data\raw\circuits\op\DONE") {
-  Start-Job2 'build_circuits\.py' 'scripts/build_circuits.py --flag --sample 200 --shards --workers 3' 'data/raw/circuits/build.log' 'finished build_circuits'
+  Start-Job2 'build_circuits\.py' 'scripts/build_circuits.py --sample 200 --all --force --workers 3' 'data/raw/circuits/build.log' 'finished build_circuits'
 }
