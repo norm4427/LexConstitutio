@@ -9,9 +9,28 @@
   `docs/app-circuits.js` + `docs/styles-circuits.css`. Pages show a "being built" state until data exists.
 - **Running (detached, restarted by `scripts/local_llm_worker.ps1` item 19):** `circuit_bulk.py download` (logs
   `data/raw/circuits/download.log`) and `circuit_bulk.py all` (dockets -> clusters -> opinions filter, `bulk.log`).
-- **Next:** `scripts/build_circuits.py` (flag, shards, index, upload; written by a Sonnet subagent, under review), then
-  ship the first court-years; "Cited by the courts of appeals" on SC case pages from `docs/data/circuit-sc-cites.js`;
-  Phase 2 (audio from CourtListener's oral-arguments dump, judges, daily refresh).
+- **Written, not yet run on real data:** `scripts/build_circuits.py` (Sonnet subagent; tested only on 118 state-court rows plus 4
+  synthetic opinions). Rule: score >= 2.0 from explicit constitutional terms (ordinal Amendments, U.S. Const. cites, named
+  clauses, Article III standing at 1.0 each; weak terms like "the Constitution", "unconstitutional", bare due process,
+  qualified immunity at 0.5, capped at 1.5; a § 1983 mention adds 0.5 only alongside other terms), or >= 2 site SC
+  constitutional cases cited with score >= 1.0. Thresholds are untuned guesses until the sample is checked.
+- **Queued:** launcher item 20 starts `build_circuits.py --flag --sample 200 --shards` (local only, nothing published) once
+  `data/raw/circuits/op/DONE` exists. Log `data/raw/circuits/build.log`.
+
+### Handoff (Dec 5, weekly usage 91%; Claude work stopped here to stay under 97%, background jobs keep running)
+Next session, in order:
+1. Check `download.log` / `bulk.log` / `build.log` (UTF-16; read with `Select-String` or iconv). If `op/DONE` exists but
+   build.log doesn't, run the launcher (`powershell -ExecutionPolicy Bypass -File scripts/local_llm_worker.ps1`).
+2. Precision check: read `data/raw/circuits/flag_sample.md` (200 random clusters with snippets), hand-check each, write
+   precision / estimated recall / share flagged into the "Relevance filter sample" line below; fix the rule (not instances,
+   bump `RULES`), rerun `--flag --sample 200` until precision is about 90%+, then `--shards`.
+3. Look at 3-4 shards in the reader (preview `#/circuit/<court>/<year>/<id>?tab=opinion` needs the index first), especially
+   lawbox/columbia footnotes, which were written from memory of the formats.
+4. `build_circuits.py --index --upload` (R2: public-domain federal opinions only), check `docs/data/circuit-index` size
+   (target under 40 MB; drop fields or years if not), verify `#/circuits`, a court page and a case page at desktop and phone
+   width in light and dark, then stamp, fix_text, commit `docs/data/circuit*` and push.
+5. Then: "Cited by the courts of appeals" on SC case pages from `docs/data/circuit-sc-cites.js`; delete the 55 GB opinions dump
+   once nothing needs a re-filter; Phase 2 (audio from the oral-arguments dump, judges, daily refresh via RSS except ca4).
 
 ## Phase 0 findings (Dec 5)
 - **CourtListener bulk files**: public, no account, at `https://storage.courtlistener.com/bulk-data/<table>-<date>.csv.bz2`
