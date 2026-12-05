@@ -74,6 +74,8 @@ else { New-Item -ItemType Directory -Force "$repo\data\raw\abstracts" | Out-Null
   Start-Job2 'local_llm_abstracts\.py' 'scripts/local_llm_abstracts.py --generate 100000' 'data/raw/abstracts/run.log' 'finished \d+ abstracts this run' }
 # 18. Local-model tags for Supreme Court cases (phase 5 for cases; review store data/raw/enrich/case_tags.json, not live). Starts only
 # after the abstracts job (17) is no longer running; data/raw/enrich/CASE_TAGS_PAUSED stops it at the next case and keeps it from starting.
+# re-read the process list: job 17 may have been started a moment ago by this same run
+Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
 if (Test-Path "$repo\data\raw\enrich\CASE_TAGS_PAUSED") { 'paused by flag: enrich_case_tags.py' }
 elseif ($running -match 'local_llm_abstracts\.py') { 'waiting for the abstracts job: enrich_case_tags.py' }
 else { Start-Job2 'enrich_case_tags\.py' 'scripts/enrich_case_tags.py' 'data/raw/enrich/case_tags.log' 'finished \d+' }
