@@ -410,3 +410,4 @@ later phases proceed.
 - 2026-12-05 12:20 ET runner: worker run (started courtlistener_daily; abstracts and core_cites already running; enrich_case_tags waits on abstracts). Published 980 AI abstracts and pushed. Weekly usage 87%, so no phase work this run to conserve usage; phases 4-8 work resumes after the Dec 7 reset.
 - 2026-12-05 8:20 PM ET runner: worker run (courtlistener_daily started earlier; abstracts and core_cites running). Published 1,669 AI abstracts. Weekly usage 95%, so no phase work; resumes after the Dec 7 reset.
 - 2026-12-06 12:20 AM ET runner: worker run (courtlistener_daily started; abstracts and core_cites running). Published 1,937 AI abstracts. Weekly usage 95%, so no phase work; resumes after the Dec 7 reset.
+- 2026-12-06 4:20 AM ET runner: worker run (courtlistener_daily started; abstracts and core_cites running). Published 2,185 AI abstracts. Weekly usage 95%, so no phase work; resumes after the Dec 7 reset.
