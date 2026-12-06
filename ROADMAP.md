@@ -411,3 +411,4 @@ later phases proceed.
 - 2026-12-05 8:20 PM ET runner: worker run (courtlistener_daily started earlier; abstracts and core_cites running). Published 1,669 AI abstracts. Weekly usage 95%, so no phase work; resumes after the Dec 7 reset.
 - 2026-12-06 12:20 AM ET runner: worker run (courtlistener_daily started; abstracts and core_cites running). Published 1,937 AI abstracts. Weekly usage 95%, so no phase work; resumes after the Dec 7 reset.
 - 2026-12-06 4:20 AM ET runner: worker run (courtlistener_daily started; abstracts and core_cites running). Published 2,185 AI abstracts. Weekly usage 95%, so no phase work; resumes after the Dec 7 reset.
+- Dec 6 (runner): worker run; abstracts finished, case-tags job running (466 cases published); weekly usage 96% so no roadmap phase work this run. Next: resume phases after Dec 7 reset.
