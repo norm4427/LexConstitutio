@@ -56,7 +56,9 @@ def reset_time():
 
 def search(budget, wait):
     if wait:
-        while datetime.now(timezone.utc) < reset_time():
+        target = reset_time()          # fixed once: recomputing it each loop pushed the target a day ahead after midnight (Dec 6 bug)
+        print('waiting until', target.isoformat(), flush=True)
+        while datetime.now(timezone.utc) < target:
             time.sleep(60)
     os.makedirs(OUT, exist_ok=True)
     for (c, w), q in Q.items():
