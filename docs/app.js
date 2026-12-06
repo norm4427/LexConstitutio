@@ -825,33 +825,6 @@
     if (window.LexResearch) LexResearch.enhanceSaved();   // folders, CSV and RIS export (app-research.js)
   }
 
-  function viewAbout() {
-    app.innerHTML = `<div class="fade-in"><div class="prose">
-      <div class="crumbs"><a href="#/">Home</a><span>/</span><span>About</span></div>
-      <h1>About Lex Constitutio</h1>
-      <p>Lex Constitutio brings together the materials of American constitutional law. It began as a topic-organized index of constitutional law scholarship, in the spirit of PhilPapers: ${fmt(articles.length)} articles from ${journals.length} law reviews, collected from the publicly available metadata (titles, authors, abstracts and subject keywords) in their repositories. Around it are ${fmt(stat('cases', 29000))} Supreme Court decisions, a beginner's guide and advanced doctrine, the Originalist's Corner and its library of ${stat('libraryWorks', 29)} full texts, ${stat('books', 290)} books, and a learning center with flashcards, quizzes and games. Articles and books remain with their publishers: follow the links to read them.</p>
-      <h2>How articles are collected</h2>
-      <p>Many journals publish through institutional repositories that expose an open <a href="https://www.openarchives.org/pmh/" target="_blank" rel="noopener">OAI-PMH</a> feed. A few others publish through public WordPress APIs. Articles from specialist journals (<em>Constitutional Commentary</em>, <em>Hastings Constitutional Law Quarterly</em>, the <em>William &amp; Mary Bill of Rights Journal</em>) are all included. From general law reviews, an article is included if:</p>
-      <ul><li>the repository tags it with a constitutional law discipline, or</li><li>its title names a constitutional provision, doctrine, or institution, or</li><li>its abstract does so more than once.</li></ul>
-      <h2>How topics are assigned</h2>
-      <p>Each article is matched against the vocabulary of each subtopic. A match in the title counts most, then the subject keywords, then the abstract. An article receives up to four topics. The tagging is automatic, so expect some imperfect matches.</p>
-      <h2>Coverage</h2>
-      <table><thead><tr><th>Journal</th><th>Articles</th></tr></thead><tbody>
-        ${journals.slice().sort((a, b) => b.count - a.count).map(j => `<tr><td>${esc(j.name)}</td><td>${fmt(j.count)}</td></tr>`).join('')}
-      </tbody></table>
-      <p>The <em>Harvard</em>, <em>Yale</em>, <em>Columbia</em>, <em>Virginia</em>, <em>California</em>, <em>Penn</em>, <em>Stanford</em>, and <em>Georgetown</em> law reviews block automated access to their own websites. Their articles are indexed from <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> metadata instead, and link to the article through its DOI (usually JSTOR) or the journal's site. Coverage of Georgetown in OpenAlex is thin. Older volumes may lack abstracts. Index last updated ${esc(DATA.generated)}.</p>
-      <h2>Citations and impact</h2>
-      <p>Citation counts come from OpenAlex and are available for ${fmt(citedCount)} articles. The percentile compares an article with others in the index published in the same decade. OpenAlex sometimes credits a reviewed book's citations to its review. Titles that appear in more than one journal are treated as book reviews and left unranked. Law review citation data is less complete than in the sciences, so treat the counts as a rough guide.</p>
-      <h2>Advanced doctrine</h2>
-      <p>The advanced half of the Beginner's Guide is an original doctrinal treatment written for this site. It is organized after the chapter structure of Erwin Chemerinsky's <em>Constitutional Law: Principles and Policies</em> and covers judicial power, legislative and executive power, federalism, state action, due process, economic liberties, equal protection, fundamental rights, speech and religion. Excerpts from opinions are public-domain text extracted from the official <em>United States Reports</em> (Library of Congress) and supremecourt.gov slip opinions, or from Wikisource transcriptions. The open casebooks at opencasebook.org (H2O, CC BY-NC-SA) are cited as further reading.</p>
-      <p>The in-depth commentary in each section comes from the <em>Constitution of the United States of America: Analysis and Interpretation</em> ("Constitution Annotated"), prepared by the Congressional Research Service of the Library of Congress. The site uses the 2022 GPO edition, a public-domain U.S. government work. Essays appear without their footnotes.</p>
-      <h2>Originalist's Corner and the library</h2>
-      <p>The Originalist's Corner collects what the founding generation and the early commentators said about each part of the Constitution, for anyone who wants to read the Constitution as it was understood when it was adopted, and for its critics. It indexes the full texts of Blackstone's <em>Commentaries</em>, St. George Tucker's annotated Blackstone, Joseph Story's <em>Commentaries on the Constitution</em>, James Kent's <em>Commentaries</em>, Vattel's <em>Law of Nations</em> and Locke's <em>Two Treatises</em> (via the Lonang Institute). It also covers <em>The Federalist</em> (Project Gutenberg), Madison's Notes of the Convention debates and founding documents (the Avalon Project at Yale Law School), and the acts of the first five Congresses (<em>Statutes at Large</em>, vol. 1, via Wikisource). Passages are sorted by topic and should be read in context. The library holds ${stat('libraryWorks', 29)} full texts to read, highlight and take notes on (kept in your browser): <em>The Federalist</em>, the founding documents and the early statutes; the treatises, pamphlets, debates and state papers of the founding era from Wikisource (CC BY-SA), Project Gutenberg (public domain) and the Text Creation Partnership's transcriptions of early American and English imprints (CC0); later historical documents; and the <em>Constitution Annotated</em> and ${fmt(stat('crsSidebars', 1400))} Legal Sidebars of the Congressional Research Service (U.S. government works).</p>
-      <h2>Supreme Court, lectures and guide</h2>
-      <p>Case summaries, oral argument audio and synchronized transcripts come from <a href="https://www.oyez.org" target="_blank" rel="noopener">Oyez</a> (text licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; flashcard and summary text is excerpted or adapted). Oyez is a registered trademark of Oyez, Inc. Vote splits and each justice’s vote come from the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener">Supreme Court Database</a> (Harold J. Spaeth et al., Version 2026 Release 01 and Legacy 07), and for later decisions from the lineup in the Court’s own opinion. The same database supplies the pre-1955 cases that Oyez does not cover, and the justice ratings, Statistics tables and vote models are calculated from it (ideal-point scores from <a href="https://mqscores.quantitative.emory.edu/" target="_blank" rel="noopener">Martin and Quinn</a>). Opinion PDFs link to supremecourt.gov for recent terms and to the Library of Congress's <em>United States Reports</em> collection for older ones. Lecture and explainer videos are embedded from the YouTube channels of the institutions that published them. Guide overviews are drawn from Wikipedia (CC BY-SA 4.0), with links to Cornell LII's Wex.</p>
-    </div></div>`;
-  }
-
   /* ------------------------------------------------------------ lazy data */
   const loading = {};
   function loadData(name, globalName) {
@@ -4336,7 +4309,7 @@
       case 'quiz': viewQuiz(seg); break;
       case 'corner': seg[1] === 'constitution' ? viewConstitution(params) : seg[1] ? viewCornerTopic(seg[1], params) : viewCorner(); break;
       case 'library': viewLibrary(seg, params); break;
-      case 'about': viewAbout(); break;
+      case 'about': location.replace('#/'); return;   // About & sources page removed (owner, Dec 6); credits stay on each page
       default: viewNotFound();
     }
     pendingScroll = keepScroll ? y : null;   // applied again by withData once lazily loaded data has rendered
