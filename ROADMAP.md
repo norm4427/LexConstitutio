@@ -110,7 +110,7 @@ the runner stamps, runs fix_text, commits `docs/data/circuit-index/`, `docs/data
    for what the patterns miss, every match verified. Add a **Citations** tab to case pages like the article one.
    **Add every law review article the Court cites to the site** (`articles.js`) and find a free copy for each.
 5. **Guide audio.** New Guide sections may have been added. Make sure every section has audio; generate audio for any
-   without it (see `audio-r2/`, `audio-samples/` in the parent folder and the existing audio scripts) and upload it to
+   without it (see `audio-r2/` in the parent folder and the existing audio scripts) and upload it to
    the Cloudflare R2 bucket (rclone is in `../rclone-v1.76.0-windows-amd64/`).
 6. **CORE harvest.** The owner got a CORE API key, active about one month (to ~Dec 29, 2026): `CORE_API_KEY` in
    `.keys.env`. Harvest as much as possible before it expires: full texts and repository download URLs for every
