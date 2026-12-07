@@ -1701,7 +1701,7 @@
           ${c.dec ? `<dt>Decided</dt><dd>${esc(fmtDate(c.dec))}</dd>` : ''}
           ${(() => { const m = I && I.c[c.id]; return m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''; })()}
           <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
-        </dl><div id="case-below" hidden></div><div id="case-subj" hidden></div><div id="case-vote"></div></div>
+        </dl><div id="case-below" hidden></div><div id="case-usc" hidden></div><div id="case-subj" hidden></div><div id="case-vote"></div></div>
         <div class="panel" id="case-opinions" hidden><h4>Opinions</h4><ul class="mini-list"></ul></div>
         <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case →</a></div>
       </aside>
@@ -1709,6 +1709,8 @@
 
     // the court of appeals decision the Court reviewed (app-circuits.js, data/sc-lower.js)
     { const tk = routeToken; loadScriptOnce('app-circuits.js').then(() => { if (tk === routeToken) window.LexCircuits.mountBelow(document.getElementById('case-below'), c.id); }).catch(() => {}); }
+    // U.S. Code sections and federal rules the opinion cites (app-code.js, usc/bycase on the R2 mirror)
+    { const tk = routeToken; loadScriptOnce('app-code.js').then(() => { if (tk === routeToken) window.LexCode.mountCase(document.getElementById('case-usc'), 'sc-' + c.id.split('/')[0], c.id); }).catch(() => {}); }
     loadData('case-tags', 'CASE_TAGS').catch(() => null).then(CT => {
       const r = CT && CT[c.id], el = document.getElementById('case-subj');
       if (!r || !el) return;
@@ -2581,7 +2583,7 @@
     app.innerHTML = `<div class="fade-in"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Statutes</span></div>
         <h1>Statutes</h1>
-        <p>${ST.statutes.length} federal statutes the Supreme Court has interpreted or reviewed, each with a summary, a link to its text, and the cases on this site that turned on it or discuss it. Hover over a statute's name in a case summary to see a short description.</p>${scotusTabs('statutes')}</div>
+        <p>${ST.statutes.length} federal statutes the Supreme Court has interpreted or reviewed, each with a summary, a link to its text, and the cases on this site that turned on it or discuss it. Hover over a statute's name in a case summary to see a short description. For every section of federal law, with its history and the decisions that cite it, see <a href="#/code">the U.S. Code</a>.</p>${scotusTabs('statutes')}</div>
       <section class="section" style="padding-top:22px">
         <form class="stat-search" data-stat-search><input type="search" name="q" value="${esc(params.get('q') || '')}" placeholder="Find a statute, e.g. Voting Rights Act" aria-label="Find a statute"></form>
         <div class="suggest" data-keep-scroll style="margin:14px 0 6px"><a class="chip ${!tag ? 'on' : ''}" href="${hashFor('statutes', { sort, q: q || undefined })}">All · ${ST.statutes.length}</a>${tags.map(t => `<a class="chip ${tag === t ? 'on' : ''}" href="${hashFor('statutes', { tag: t, sort, q: q || undefined })}">${esc(statTagName(t))} · ${ST.statutes.filter(s => s.tags.includes(t)).length}</a>`).join('')}</div>
@@ -2623,7 +2625,7 @@
         <h1>${esc(s.n)}</h1>
         <div class="publine">${[s.enacted && `Enacted by the ${s.enacted}`, s.publaw && `Pub. L. ${s.publaw.replace(/^Pub\.?\s*L\.?\s*(No\.)?\s*/i, '')}`, s.stat].filter(Boolean).map(esc).join(' · ') || 'Federal statute'}</div>
         <div class="abstract plain">${esc(s.blurb)}</div>
-        <div class="actions">${s.link ? `<a class="btn btn-primary" href="${esc(s.link.url)}" target="_blank" rel="noopener">Read the statute ↗</a>` : ''}${s.wiki.url ? `<a class="btn btn-ghost" href="${esc(s.wiki.url)}" target="_blank" rel="noopener">Wikipedia ↗</a>` : ''}</div>
+        <div class="actions">${(() => { const m = s.link && /govinfo\.gov\/link\/uscode\/(\w+)\/([\w-]+)/.exec(s.link.url); return m ? `<a class="btn btn-primary" href="#/code/${esc(m[1])}/${esc(m[2])}">Read it in the U.S. Code</a>` : ''; })()}${s.link ? `<a class="btn btn-ghost" href="${esc(s.link.url)}" target="_blank" rel="noopener">Official text ↗</a>` : ''}${s.wiki.url ? `<a class="btn btn-ghost" href="${esc(s.wiki.url)}" target="_blank" rel="noopener">Wikipedia ↗</a>` : ''}</div>
         <h2>About the statute</h2>
         <div class="prose-sm stat-body">${body}</div>
         <p class="attrib">Text adapted from the Wikipedia article <a href="${esc(s.wiki.url)}" target="_blank" rel="noopener">“${esc(s.wiki.title)}”</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.${s.link ? ` Statute text: ${esc(s.link.label)}.` : ''}</p>
@@ -4271,7 +4273,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', statutes: 'code', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4298,6 +4300,7 @@
       case 'data': window.LexResearch ? LexResearch.viewData() : viewNotFound(); break;
       case 'justice': viewJustice(decodeURIComponent(seg[1] || '')); break;
       case 'statutes': viewStatutes(seg[1], params); break;
+      case 'code': { const tk = routeToken; loadScriptOnce('app-code.js').then(() => { if (tk === routeToken) window.LexCode.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'stats': { const tk = routeToken; ext().then(X => { if (tk === routeToken) X.viewStats(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'case': viewCase(decodeURIComponent(seg.slice(1).join('/')), params); break;
       case 'lectures': viewLectures(params); break;

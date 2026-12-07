@@ -1,0 +1,418 @@
+"""Citing references for the U.S. Code (PLANS/statutes.md, phase 2): every Supreme Court and circuit decision on the site that
+cites a Code section or a federal court rule, with mention counts, the subsections cited and the citing sentence.
+
+  python scripts/build_usc_cites.py              scan the opinions and write everything below
+  python scripts/build_usc_cites.py --sample 50  also print 50 random citing references for a hand check
+  python scripts/build_usc_cites.py --upload     rclone data/raw/uscode/{cites,bycase} to r2:lex-audio/usc/
+
+Opinion text: Supreme Court opinions from the opinion mirror shards (data/raw/op_r2, CAP and supremecourt.gov) and the
+Caselaw Access Project text cache for cases not mirrored; circuit opinions from the CourtListener bulk filter
+(data/raw/circuits/op), only decisions in the site's circuit index. All public domain.
+
+What counts as a citation (no guessing at titles):
+  "42 U.S.C. § 1983(a)", "42 U. S. C. §1983", "42 U.S.C.A. § 1983", "42 U.S.C. 1983", "42 U.S.C. §§ 1981, 1983",
+  "section 1983 of title 42"; "Fed. R. Civ. P. 12(b)(6)" (also Crim., Evid., App.).
+  A bare "§ 1983" / "section 1983" / "Rule 12(b)" counts only when the same opinion cites that number in full, and only one
+  title (or rule set) has that number among its full cites. The section must exist in the Code (outline files).
+  Opinions decided before a title was renumbered by its positive-law enactment are skipped for that title (TITLE_FROM),
+  since they cite the old numbering.
+
+Outputs
+  docs/data/usc/cc.js                     window.USC_CC = {"42/1983": [Supreme Court cases, circuit decisions]}
+  data/raw/uscode/cites/<t>/<key>.js      window.USC_C["42/1983"] = {rows, sn, chunks}; rows sorted by mentions then date:
+                                          [court, id, date, name, cite, mentions, [subsections], opinion bits, constitutional]
+                                          opinion bits: 1 majority/lead, 2 concurrence, 4 dissent; sn: the citing sentence for
+                                          the first 400 rows; the rest in <key>.<n>.js chunks (window.USC_CS["42/1983/1"])
+  data/raw/uscode/bycase/<group>.js       window.USC_BC[group] = {case id: [["42/1983", mentions], ...]}; groups:
+                                          "sc-<year folder>" for the Supreme Court, "<court>-<year>" for circuits
+"""
+import collections, glob, gzip, html, json, os, random, re, subprocess, sys
+from multiprocessing import Pool
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+os.chdir(ROOT)
+RAW = 'data/raw/uscode'
+OUTD = 'docs/data/usc'
+CHUNK = 400
+RCLONE = os.path.join(os.path.dirname(ROOT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
+
+# first year whose opinions use a title's current numbering (positive-law enactment or wholesale renumbering)
+TITLE_FROM = {'3': 1949, '4': 1948, '5': 1967, '8': 1953, '9': 1948, '10': 1957, '11': 1979, '13': 1955, '14': 1950, '17': 1978,
+              '18': 1949, '23': 1959, '26': 1955, '28': 1949, '31': 1983, '32': 1957, '35': 1953, '36': 1999, '37': 1963,
+              '38': 1992, '39': 1971, '40': 2003, '41': 2012, '44': 1969, '46': 2007, '49': 1995, '51': 2011, '52': 2015,
+              '54': 2015, '28a': 1938, '18a': 1946}
+RULE_SET = {'Civ': ('28a', 'Civil'), 'Crim': ('18a', 'Crim'), 'Evid': ('28a', 'Evid'), 'App': ('28a', 'App')}
+
+SEC = r'(\d+[a-zA-Z]*(?:[-–‑]\d+[a-zA-Z]*)*)'
+SUBS = r'((?:\s?\([0-9A-Za-z]{1,6}\))*)'
+FULL = re.compile(r'\b(\d{1,2})\s+U\.\s?S\.\s?C\.(?:\s?A\.)?\s*(?:(?:§§?|[Ss]ec(?:tions?|s?\.)?)\s*)?' + SEC + SUBS)
+LIST_MORE = re.compile(r'\s*(?:,|,?\s*and|,?\s*&|,?\s*or)\s*(?:§\s*)?' + SEC + SUBS)
+OF_TITLE = re.compile(r'\b[Ss]ections?\s+' + SEC + SUBS + r'\s+of\s+[Tt]itle\s+(\d{1,2})\b')
+SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)' + SEC + SUBS + r'(?![\w(]|\s*of\s+[Tt]itle)')
+RULE_FULL = re.compile(r'\bFed(?:eral|\.)\s?R(?:ules?|\.)\s?(?:of\s+)?(Civ|Crim|Evid|App)(?:il|inal|ence|ellate)?\.?\s?(?:P(?:roc(?:edure)?)?\.?)?\s*(\d+(?:\.\d+)?)' + SUBS)
+RULE_SHORT = re.compile(r'\bRules?\s+(\d+(?:\.\d+)?)' + SUBS)
+TAGS = re.compile(r'<[^>]+>')
+ABBR = re.compile(r'(?:\b(?:U\.S\.C|U\.\sS\.\sC|v|Inc|Co|Corp|No|Nos|Stat|Cir|Cl|App|Supp|F|Fed|R|Civ|Crim|Evid|P|e\.g|i\.e|cf|Id|id|Jr|Sr|St|Mr|Ms|Dr|Ct|Ed|ed|al|Pub|L|Rev|Gen|Art|art|Const|amend|ch|cl|seq|pp?|n|nn|S|U|C|A|J|Ann|Rptr|Wash|Dist|Cal|Mass|Pa|Ill|Tex|Fla|Mich|Ohio|Va|Md|Ga|N\.Y|N\.J|D\.C)\.)$')
+OP_BIT = {'majority': 1, 'lead': 1, 'combined': 1, 'per_curiam': 1, 'percuriam': 1, 'concurrence': 2, 'concurring': 2,
+          'dissent': 4, 'dissenting': 4}
+
+
+def norm_sec(s):
+    return s.replace('–', '-').replace('‑', '-')
+
+
+def subs_path(s):
+    parts = []
+    for p in re.findall(r'\(([0-9A-Za-z]{1,6})\)', s or ''):
+        if re.fullmatch(r'(?:17|18|19|20)\d\d', p) or p.lower() in ('supp', 'west'):
+            break   # an edition year "(2006)", not a subsection
+        parts.append(p)
+    return '/'.join(parts)
+
+
+def load_js(path):
+    s = open(path, encoding='utf-8').read()
+    i = s.index('=')
+    if s.startswith('window.') and '||{}' in s[:80]:
+        i = s.index(']=') + 1
+    return json.loads(s[i + 1:].rstrip().rstrip(';'))
+
+
+def code_keys():
+    keys = {}
+    def walk(tree, t):
+        for c in tree:
+            if isinstance(c[3], list):
+                walk(c[3], t)
+            else:
+                keys[f'{t}/{c[0]}'] = c[1]
+    for p in glob.glob(f'{OUTD}/t[0-9]*.js'):
+        o = load_js(p)
+        walk(o['tree'], o['t'])
+    return keys
+
+
+def sentence(text, a, b):
+    """The sentence around text[a:b], abbreviation-aware, at most about 420 characters."""
+    lo = max(0, a - 320)
+    start = lo
+    for m in re.finditer(r'[.!?][”"’)]?\s+(?=[“"(A-Z])', text[lo:a]):
+        pre = text[lo:lo + m.start() + 1]
+        if not ABBR.search(pre[-12:]):
+            start = lo + m.end()
+    end = min(len(text), b + 260)
+    for m in re.finditer(r'[.!?][”"’)]?(?=\s+[“"(A-Z]|\s*$)', text[b:end]):
+        pre = text[:b + m.start() + 1]
+        if not ABBR.search(pre[-12:]):
+            end = b + m.end()
+            break
+    s = ' '.join(text[start:end].split())
+    if len(s) > 460:
+        mid = a - start
+        s = ('… ' if mid > 230 else '') + ' '.join(text[max(start, a - 230):min(end, b + 200)].split()) + ' …'
+    return s
+
+
+def scan(text, year, keys):
+    """-> {code key: [mentions, set(subsections), (start, end) of first full cite]}"""
+    hits = {}
+    full_by_num = collections.defaultdict(set)   # section number -> titles cited in full
+    spans = []
+    def add(t, sec, sub, span):
+        sec = norm_sec(sec)
+        k = f'{t}/{sec}'
+        if k not in keys:
+            # "2000e-2" vs "2000e–2" handled; try dropping a trailing hyphen part only if it is a subsection-like tail
+            return False
+        if year and t in TITLE_FROM and year < TITLE_FROM[t]:
+            return False
+        h = hits.setdefault(k, [0, set(), span])
+        h[0] += 1
+        spans.append(span)
+        p = subs_path(sub)
+        if p:
+            h[1].add(p)
+        full_by_num[sec].add(t)
+        return True
+    for m in FULL.finditer(text):
+        t = m.group(1)
+        add(t, m.group(2), m.group(3), (m.start(), m.end()))
+        if '§§' in text[m.start():m.start() + 20]:
+            pos = m.end()
+            while True:
+                n = LIST_MORE.match(text, pos)
+                if not n:
+                    break
+                add(t, n.group(1), n.group(2), (m.start(), n.end()))
+                pos = n.end()
+    for m in OF_TITLE.finditer(text):
+        add(m.group(3), m.group(1), m.group(2), (m.start(), m.end()))
+    rule_full = collections.defaultdict(set)
+    for m in RULE_FULL.finditer(text):
+        t, setn = RULE_SET[m.group(1)]
+        k = f'{t}/{setn}-{m.group(2)}'
+        if k in keys and not (year and year < TITLE_FROM.get(t, 0)):
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            p = subs_path(m.group(3))
+            if p:
+                h[1].add(p)
+            rule_full[m.group(2)].add(k)
+    if full_by_num:
+        for m in SHORT.finditer(text):
+            sec = norm_sec(m.group(1))
+            ts = full_by_num.get(sec)
+            if not ts or len(ts) != 1:
+                continue
+            # skip the full cites themselves ("42 U.S.C. § 1983" already counted)
+            if any(x[0] <= m.start() < x[1] for x in spans):
+                continue
+            if re.search(r'U\.\s?S\.\s?C\.(?:\s?A\.)?\s*$', text[max(0, m.start() - 14):m.start()]):
+                continue
+            k = f'{next(iter(ts))}/{sec}'
+            hits[k][0] += 1
+            p = subs_path(m.group(2))
+            if p:
+                hits[k][1].add(p)
+    if rule_full:
+        for m in RULE_SHORT.finditer(text):
+            ks = rule_full.get(m.group(1))
+            if not ks or len(ks) != 1:
+                continue
+            if re.search(r'P\.\s*$|Evid\.\s*$', text[max(0, m.start() - 8):m.start()]):
+                continue
+            k = next(iter(ks))
+            hits[k][0] += 1
+            p = subs_path(m.group(2))
+            if p:
+                hits[k][1].add(p)
+    return hits
+
+
+def clean_html(t):
+    return html.unescape(TAGS.sub(' ', t or ''))
+
+
+def op_bit(kind):
+    kind = (kind or '').lower()
+    for k, v in OP_BIT.items():
+        if k in kind:
+            return v
+    return 1
+
+
+def process(texts, year, keys):
+    """texts: [(kind, text)] for one decision -> {key: [mentions, subs, bits, snippet]}"""
+    whole = collections.defaultdict(lambda: [0, set(), 0, None])
+    for kind, text in texts:
+        if not text:
+            continue
+        h = scan(text, year, keys)
+        bit = op_bit(kind)
+        for k, (n, subs, span) in h.items():
+            w = whole[k]
+            w[0] += n
+            w[1] |= subs
+            w[2] |= bit
+            if w[3] is None or (bit == 1 and not (w[2] & 1 and w[3][0] == 1)):
+                if w[3] is None or bit == 1:
+                    w[3] = (bit, sentence(text, *span))
+    return {k: [v[0], sorted(v[1])[:24], v[2], v[3][1] if v[3] else ''] for k, v in whole.items()}
+
+
+# ---------------------------------------------------------------- workers
+KEYS = None
+
+
+def init(keys):
+    global KEYS
+    KEYS = keys
+
+
+def work_circuit(args):
+    path, want = args
+    out = {}
+    with open(path, encoding='utf-8') as f:
+        by = collections.defaultdict(list)
+        for line in f:
+            try:
+                r = json.loads(line)
+            except Exception:
+                continue
+            cid = int(r.get('cluster') or 0)
+            if cid in want:
+                by[cid].append((r.get('type') or '', clean_html(r.get('text'))))
+    for cid, texts in by.items():
+        res = process(texts, int(want[cid][:4]), KEYS)
+        if res:
+            out[cid] = res
+    return out
+
+
+def work_sc(args):
+    kind, payload = args
+    out = {}
+    if kind == 'r2':
+        for p in payload:
+            try:
+                s = open(p, encoding='utf-8').read()
+                cid = re.search(r'OPINIONS\["([^"]+)"\]', s).group(1)
+                o = json.loads(s[s.index(']=') + 2:].rstrip().rstrip(';'))
+            except Exception:
+                continue
+            texts = []
+            for op in o.get('ops', []):
+                ps = []
+                for para in op.get('p', []):
+                    ps.append(para if isinstance(para, str) else ' '.join(x for x in para if isinstance(x, str)))
+                texts.append((op.get('k') or '', clean_html('\n'.join(ps))))
+            y = re.match(r'(\d{4})', cid)
+            res = process(texts, int(y.group(1)) if y else 0, KEYS)
+            if res:
+                out[cid] = res
+    else:
+        path, cap_site, skip = payload
+        for rec in json.load(gzip.open(path, 'rt', encoding='utf-8')):
+            cid = cap_site.get(rec['id'])
+            if not cid or cid in skip:
+                continue
+            texts = [(o['type'], o['text']) for o in rec['ops']]
+            res = process(texts, int((rec.get('date') or '0')[:4] or 0), KEYS)
+            if res:
+                out[cid] = res
+    return out
+
+
+def write_js(path, var, key, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(f'window.{var}=window.{var}||{{}};window.{var}[{json.dumps(key)}]=' + json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + ';')
+
+
+def main():
+    if '--upload' in sys.argv:
+        for sub in ('cites', 'bycase'):
+            subprocess.run([RCLONE, 'copy', f'{RAW}/{sub}', f'r2:lex-audio/usc/{sub}/', '--include', '*.js', '--checksum',
+                            '--transfers', '16', '--checkers', '16'], check=True)
+        return
+    keys = code_keys()
+    print(len(keys), 'code keys', flush=True)
+    # circuit index
+    circ = {}
+    for p in glob.glob('docs/data/circuit-index/*.js'):
+        court = os.path.basename(p).split('-')[0]
+        for e in load_js(p):
+            if not str(e['i']).isdigit():
+                continue   # daily RSS entries (no bulk text yet); picked up after the next bulk dump
+            circ[int(e['i'])] = (court, e.get('d') or '', e.get('n') or '', e.get('c') or '', 1 if e.get('cn') else 0)
+    want_by_court = collections.defaultdict(dict)
+    for cid, v in circ.items():
+        want_by_court[v[0]][cid] = v[1] or '0000'
+    jobs = []
+    for p in sorted(glob.glob('data/raw/circuits/op/*.jsonl')):
+        court = os.path.basename(p).split('-')[0]
+        if want_by_court.get(court):
+            jobs.append((p, want_by_court[court]))
+    # Supreme Court
+    sc = load_js('docs/data/scotus.js')['cases']
+    scm = {c['id']: c for c in sc}
+    r2 = sorted(glob.glob('data/raw/op_r2/*.js'))
+    import build_case_impact as bci
+    cap_site = {}
+    for sid, rec in bci.match(sc, bci.load_cap()).items():
+        cap_site.setdefault(rec['id'], sid)
+    r2ids = set()
+    for p in r2:
+        with open(p, encoding='utf-8') as f:
+            m = re.search(r'OPINIONS\["([^"]+)"\]', f.read(300))
+        if m:
+            r2ids.add(m.group(1))
+    sc_jobs = [('r2', r2[i:i + 400]) for i in range(0, len(r2), 400)]
+    sc_jobs += [('cap', (p, cap_site, r2ids)) for p in sorted(glob.glob('data/raw/cap/text/*.json.gz'))]
+    print(len(jobs), 'circuit files,', len(circ), 'circuit decisions;', len(r2), 'mirrored SC opinions +', len(sc_jobs) - (len(r2) + 399) // 400, 'CAP volumes', flush=True)
+    res_c, res_s = {}, {}
+    with Pool(max(2, (os.cpu_count() or 4) - 4), initializer=init, initargs=(keys,)) as pool:
+        for i, r in enumerate(pool.imap_unordered(work_sc, sc_jobs)):
+            res_s.update(r)
+        print('Supreme Court decisions citing the Code:', len(res_s), flush=True)
+        for i, r in enumerate(pool.imap_unordered(work_circuit, jobs)):
+            res_c.update(r)
+            if i % 100 == 0:
+                print(f'  circuit files {i}/{len(jobs)}, decisions so far {len(res_c)}', flush=True)
+    print('circuit decisions citing the Code:', len(res_c), flush=True)
+    # subsections must exist in the section's text: keep the longest real prefix of each cited path ("(e)(l)" -> (e))
+    anchors = collections.defaultdict(set)
+    for p in glob.glob(f'{RAW}/shards/*/*.js'):
+        t = os.path.basename(os.path.dirname(p))
+        for key, sec in load_js(p).items():
+            for b in sec.get('b', []):
+                if b[1]:
+                    anchors[f'{t}/{key}'].add(b[1])
+    def fix_subs(k, subs):
+        A, out = anchors.get(k, set()), []
+        for s in subs:
+            parts = s.split('/')
+            while parts and '/'.join(parts) not in A:
+                parts.pop()
+            if parts and '/'.join(parts) not in out:
+                out.append('/'.join(parts))
+        return sorted(out)[:8]
+    for res in (res_s, res_c):
+        for hits in res.values():
+            for k, v in hits.items():
+                v[1] = fix_subs(k, v[1])
+    # invert to per-section rows
+    per = collections.defaultdict(list)
+    bycase = collections.defaultdict(dict)
+    for cid, hits in res_s.items():
+        c = scm.get(cid)
+        if not c:
+            continue
+        g = 'sc-' + cid.split('/')[0]
+        bycase[g][cid] = sorted([[k, v[0]] for k, v in hits.items()], key=lambda x: -x[1])
+        for k, v in hits.items():
+            per[k].append(['sc', cid, c.get('dec') or '', c.get('n') or '', c.get('cite') or c.get('c') or '', v[0], v[1], v[2], 1 if c.get('con') else 0, v[3]])
+    for cid, hits in res_c.items():
+        court, d, n, cite, cn = circ[cid]
+        g = f'{court}-{d[:4]}'
+        bycase[g][str(cid)] = sorted([[k, v[0]] for k, v in hits.items()], key=lambda x: -x[1])
+        for k, v in hits.items():
+            per[k].append([court, cid, d, n, cite, v[0], v[1], v[2], cn, v[3]])
+    import shutil
+    for sub in ('cites', 'bycase'):
+        if os.path.isdir(f'{RAW}/{sub}'):
+            shutil.rmtree(f'{RAW}/{sub}')
+    cc = {}
+    for k, rows in per.items():
+        rows.sort(key=lambda r: (r[0] != 'sc', -r[5], -int(r[2][:4] or 0)))
+        t, key = k.split('/', 1)
+        sn = [r[-1] for r in rows]
+        rows = [r[:-1] for r in rows]
+        chunks = (len(rows) + CHUNK - 1) // CHUNK
+        write_js(f'{RAW}/cites/{t}/{key}.js', 'USC_C', k, {'rows': rows, 'sn': sn[:CHUNK], 'chunks': chunks})
+        for i in range(1, chunks):
+            write_js(f'{RAW}/cites/{t}/{key}.{i}.js', 'USC_CS', f'{k}/{i}', sn[i * CHUNK:(i + 1) * CHUNK])
+        cc[k] = [sum(1 for r in rows if r[0] == 'sc'), sum(1 for r in rows if r[0] != 'sc')]
+    for g, m in bycase.items():
+        write_js(f'{RAW}/bycase/{g}.js', 'USC_BC', g, m)
+    with open(f'{OUTD}/cc.js', 'w', encoding='utf-8', newline='\n') as f:
+        top = sorted(cc, key=lambda k: -(cc[k][0] * 5 + cc[k][1]))[:60]
+        import time
+        f.write(f'window.USC_CV="{time.strftime("%Y%m%d%H%M")}";window.USC_CC=' + json.dumps(cc, separators=(',', ':')) + ';window.USC_TOP='
+                + json.dumps([[k, keys.get(k, ''), cc[k][0], cc[k][1]] for k in top], ensure_ascii=False, separators=(',', ':')) + ';')
+    tot = sum(len(v) for v in per.values())
+    print(f'{len(per)} sections and rules cited; {tot} citing references; {len(res_s)} Supreme Court and {len(res_c)} circuit decisions')
+    if '--sample' in sys.argv:
+        n = int(sys.argv[sys.argv.index('--sample') + 1])
+        allrows = [(k, r) for k, rows in per.items() for r in rows]
+        random.seed(7)
+        for k, r in random.sample(allrows, min(n, len(allrows))):
+            print(f'--- {k}  [{r[0]} {r[1]} {r[2]}] {r[3][:60]}  m={r[5]} subs={r[6]}')
+            print('    ' + r[9][:400])
+        with open(f'{RAW}/sample.json', 'w', encoding='utf-8') as f:
+            json.dump([[k, r] for k, r in random.sample(allrows, min(n, len(allrows)))], f, ensure_ascii=False, indent=0)
+
+
+if __name__ == '__main__':
+    main()
