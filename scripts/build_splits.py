@@ -175,7 +175,7 @@ def do_scan(a):
                 for h in found:
                     kinds.update(h['k'])
                 f.write(json.dumps({'i': e['i'], 'court': e['court'], 'd': e.get('d', ''), 'n': e.get('n', ''), 'c': e.get('c', ''),
-                                    'k': e.get('k', []), 'sc': e.get('sc', []), 'hits': found}, ensure_ascii=False) + '\n')
+                                    'k': e.get('k', []), 'sc': e.get('sc', []), 'cn': e.get('cn'), 'rv': e.get('rv'), 'hits': found}, ensure_ascii=False) + '\n')
             if (i + 1) % 2000 == 0:
                 log(f'scan: {i + 1}/{len(paths)}, {n_hit} decisions with split language')
     os.replace(os.path.join(a.out, 'hits.jsonl.tmp'), os.path.join(a.out, 'hits.jsonl'))
