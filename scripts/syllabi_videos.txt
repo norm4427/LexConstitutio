@@ -1,0 +1,45 @@
+# Hand-reviewed outline videos (public, embeddable, checked against the week topic, Dec 7 2026) for weeks the site videos did not cover.
+# course id|week title|video id|title|channel|length (found by scripts/outline_videos.py)
+conlaw1|National power: the Necessary and Proper Clause|Et7Hel9nsvQ|McCulloch v. Maryland [SCOTUSbrief]|The Federalist Society|4:30
+conlaw1|National power: the Necessary and Proper Clause|i5qQM7Mc2ho|McCulloch v. Maryland - Foundations of American democracy - US government and civics - Khan Academy|Khan Academy|7:49
+conlaw1|Taxing, spending, and the limits of national power|Ty4apHCyemI|Powers of Congress: Taxing Power, Spending Power, and Commerce Power [LEAP Preview]|Studicata|30:19
+conlaw1|Taxing, spending, and the limits of national power|tQoe3EnwMfk|National Federation of Independent Business v. Sebelius Case Brief Summary - Law Case Explained|Quimbee|5:56
+conlaw1|Dormant commerce clause and preemption|v6loyyK5iTI|Constitutional Law: Dormant Commerce Clause [LEAP Preview]|Studicata|20:45
+conlaw1|Dormant commerce clause and preemption|ZYA6t99zNG0|Constitutional Law: Supremacy Clause & Preemption [LEAP Preview]|Studicata|30:05
+conlaw2|Sex, sexual orientation and other classifications|1myYmCGDiiw|Craig v. Boren Case Brief Summary - Law Case Explained|Quimbee|4:45
+conlaw2|Sex, sexual orientation and other classifications|dpZV5ruMWRo|ConLaw Class 25: Equal Protection IV: Sex Discrimination|Josh Blackman|1:37:36
+firstam|Incitement, true threats and dangerous speech|G0nj8s9uZDI|Constitutional Law: 1st Amendment Free Speech (Pt. 3.1) — Inciting Imminent Lawless Action|Studicata|12:51
+firstam|Incitement, true threats and dangerous speech|HoUP_D-AoQA|First Amendment lecture: Speech That Threatens - quimbee.com|Quimbee|1:33
+firstam|Content-based and content-neutral regulation|Uw6Z5jxxiDE|Constitutional Law: 1st Amendment Free Speech (Pt. 2) — Content-Neutral vs Content-Based Regulations|Studicata|27:37
+firstam|Content-based and content-neutral regulation|XYhJamXNoNs|First Amendment lecture: Distinguishing Content Based v. Content Neutral Restrictions - quimbee.com|Quimbee|1:26
+firstam|Unprotected and less-protected speech|ntnmNhvnjzY|Freedom of Speech Exceptions: Categories of Speech NOT Protected|LawShelf|9:51
+firstam|Unprotected and less-protected speech|OmdyHg8nZWc|Constitutional Law: 1st Amendment Free Speech (Pt. 3.3) — Obscenity under Miller v. California|Studicata|24:17
+firstam|Defamation and the press|ER_VYDyXqJE|Constitutional Law: 1st Amendment Free Speech (Pt. 3.5) — Defamatory Speech (Defamation)|Studicata|26:03
+firstam|Defamation and the press|eGhwIcXCPGk|First Amendment - Class 6 - Does the First Amendment protect tortious speech?|Josh Blackman|53:17
+firstam|Compelled speech and association|tiwYmIr6ADc|First Amendment: Wooley v. Maynard Explained|Merrier Media|5:23
+crimpro|Warrant exceptions: stops, cars, and special needs|RhAB4xmHFqo|Fourth Amendment: Exceptions to the Warrant Requirement (Part I)|LawShelf|7:04
+crimpro|Warrant exceptions: stops, cars, and special needs|7zcjthmH0Ls|Fourth Amendment: Warrant Requirement Exceptions (Part II)|LawShelf|6:52
+fedcourts|State sovereign immunity|ocJ6SswsPHA|How to Analyze State Sovereign Immunity under the 11th Amendment on a Constitutional Law Essay|Studicata|13:35
+fedcourts|State sovereign immunity|qNMMeXU1W00|The Misunderstood Eleventh Amendment|Georgetown Center for the Constitution Channel|16:28
+fedcourts|Erie, federal common law and abstention|NDXma8D6UEA|Erie Railroad Co. v. Tompkins Case Brief Summary - Law Case Explained|Quimbee|6:22
+fedcourts|Erie, federal common law and abstention|_dirN4-q0n8|Civil Procedure: Erie Doctrine (Part 1): Federal Law or State Law? Substance vs. Procedure|Studicata|22:18
+fedcourts|Section 1983 and official immunity|k065AamnXxg|Qualified Immunity: Explained|Institute for Justice|3:03
+fedcourts|Section 1983 and official immunity|wN8_ZcJFnnU|Section 1983 Basics|Chicago-Kent School of Law at Illinois Tech|1:31:43
+fedcourts|Habeas corpus and federal review of state judgments|_MfvH9ClGQ0|Habeas Corpus Explained: The Great Writ, AEDPA, Hurdles to Federal Relief - Criminal Procedure|Law Doodle|3:46
+eqprot|Sex-based classifications|PNUuVOiSJmg|Ruth Bader Ginsburg Arguing before the Supreme Court (1973)|NetLawTV|11:48
+eqprot|Sex-based classifications|KzMtjdzMl-o|The Supreme Court & Sex Discrimination in the 20th Century|OU IACH|13:15
+eqprot|Sexual orientation and marriage|XJKyQn-Cmaw|Obergefell v. Hodges  - Landmark Cases - Episode # 2|Think LegalEase|7:36
+eqprot|Sexual orientation and marriage|0vxeQlhb9I0|Romer v. Evans Case Brief Summary - Law Case Explained|Quimbee|1:10
+admin|Rulemaking: notice and comment|5R9srsr1vf0|Agency Rulemaking - Formal and Informal [No. 86]|The Federalist Society|3:42
+admin|Rulemaking: notice and comment|8N_azvc4Xjk|Agency Rulemaking Under the Administrative Procedure Act|Professor Stevenson|15:56
+admin|Adjudication and due process|9haISi1Fwcg|Mathews v. Eldridge - Due Process & Agency Adjudication|Professor Stevenson|19:55
+admin|Adjudication and due process|XzI7RmN252Y|Mathews v. Eldridge Case Brief Summary - Law Case Explained|Quimbee|1:59
+election|Partisan gerrymandering and political questions|8GuOSHe4KhU|The Synopsis: Rucho v. Common Cause, 2019|University of Richmond School of Law|2:51
+election|Partisan gerrymandering and political questions|mw35XXjj8aM|Rucho v. Common Cause and  Lamone v. Benisek  - Post-Argument SCOTUScast|The Federalist Society|15:30
+election|Campaign finance|iXnpowc6y0c|Buckley v. Valeo [SCOTUSbrief]|The Federalist Society|4:57
+election|Campaign finance|4J5Zx5YotBU|Citizens United v. FEC - BRI's Homework Help Series|Bill of Rights Institute|3:51
+election|Presidential elections and the Electoral College|XUlwVeJc-UA|Bush v. Gore - BRI's Homework Help Series|Bill of Rights Institute|7:03
+election|Presidential elections and the Electoral College|tg6rygk9VDc|How the Supreme Court Decided the 2000 Election - Bush v. Gore|Mr. Beat|6:10
+history|Slavery, federalism and the road to war|9VffLWl8asY|The Dred Scott Decision: Crash Course Black American History #16|CrashCourse|11:36
+history|Slavery, federalism and the road to war|QR-VTrPcMDg|Split in Two: The Dred Scott Decision -- 1857|Minnesota Historical Society|6:10
+compsys|The French model: popular sovereignty and the rights of man|lTTvKwCylFY|The French Revolution: Crash Course World History #29|CrashCourse|11:54

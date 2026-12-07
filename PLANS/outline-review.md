@@ -52,3 +52,14 @@ the same Delaware corporate-law piece, and a preemption week got Miranda videos.
   (one search per week, resumable, stops on quota) is running detached and waits for the reset (~03:10 Eastern, before the 8 AM media job).
   Log: `data/raw/outline_videos.log`; candidates: `data/raw/media/outline_yt/`. Next: `--report`, hand-pick, write
   `scripts/syllabi_videos.txt` (course|week title|id|title|channel|length), rebuild, preview, stamp, commit. Not done yet.
+
+## Videos filled (Dec 7)
+- The search ran at 3:11 AM (25 searches). Picks checked by hand against each week's topic and assigned cases, public and embeddable,
+  no repeats within a course; 43 videos in `scripts/syllabi_videos.txt`, kept on every rebuild.
+- Filled (23 weeks): conlaw1 4, 7, 9; conlaw2 7; firstam 2, 3, 4, 5, 7; crimpro 4; fedcourts 4, 5, 6, 7; eqprot 6, 7; admin 3, 4;
+  election 4, 6, 7; history 4; compsys 3. Channels: Federalist Society, Khan Academy, Bill of Rights Institute, CrashCourse, LawShelf,
+  Studicata, Quimbee, Josh Blackman's classes, Professor Stevenson's admin law, law schools (Chicago-Kent, Richmond, Georgetown Center for
+  the Constitution), Institute for Justice, Minnesota Historical Society, Mr. Beat.
+- Still empty: fedcourts 2 (Congressional control of jurisdiction: the search returned nothing) and eqprot 8 (Wealth, alienage: the
+  only result was an unrelated Kentucky constitution video). firstam 7, fedcourts 7 and compsys 3 have one video (the other results
+  were off-topic or low-quality channels).

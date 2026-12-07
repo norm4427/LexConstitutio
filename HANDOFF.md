@@ -55,7 +55,6 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 | Job | State on Dec 6, 1 PM | ETA |
 |---|---|---|
 | `enrich_case_tags.py` (local model) | 2,058 of about 27,200 cases, about 420/hour | about 1 AM Wed Dec 9 |
-| `outline_videos.py --budget 30 --wait-until-reset` (not in the worker; restarted by hand Dec 6, 9 PM, after it died) | waiting for the YouTube quota reset; searches the 25 outline weeks with no video | starts 2026-12-07 08:10 UTC |
 | `core_cites.py --loop` | idle; polls for new CORE texts | — |
 | `courtlistener_daily.py` | about 1,300 cases left, about 125/day (429s are normal) | mid-December |
 | Daily media backlog (`media_daily.ps1`, 8 AM) | NYT about 8,000 left at 450/day; Chronicling America about 2,200 left; 1,862 OpenAlex author records left | NYT about Dec 22, Chronicling America about Dec 8–9, authors in a few days |
@@ -79,7 +78,6 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 - `lex-scotus-refresh`: weekdays 10:20 AM and 4:20 PM ET.
 
 **One-time**
-- `lex-outline-videos-review`: Dec 7, 4:30 AM. It reviews the candidates and writes picks to `scripts/syllabi_videos.txt`.
 - `lex-circuit-courts-resume`: Dec 7, 8:30 AM. It resumes circuit phase 3 only if weekly usage is 20% or less.
 - These one-time tasks have no saved permission mode, so they may stall at a permission prompt. **The owner should set a mode.**
 
@@ -93,18 +91,14 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 
 ## Next steps, in order
 
-1. **Dec 7, outline videos.**
-   - Check that `outline_videos.py` searched (log: `data/raw/outline_videos.log`; cache: `data/raw/media/outline_yt/`).
-   - Check that the review task ran.
-   - Review the picks by hand with `--report`, add them to `scripts/syllabi_videos.txt`, rebuild the syllabi, stamp, run fix_text and push.
-2. **Circuit courts phase 3:** the circuit-split detector and a Splits page. Phase 4 is a likelihood score, a watchlist and older years. The handoff is in `PLANS/circuit-courts.md`.
+1. **Circuit courts phase 3:** the circuit-split detector and a Splits page. Phase 4 is a likelihood score, a watchlist and older years. The handoff is in `PLANS/circuit-courts.md`.
    - Delete the 55 GB bulk dump only after the final rebuild is confirmed.
-3. **Dec 9, case tags finish.** Run a final `enrich_case_tags.py --publish`, then stamp, fix_text and push.
+2. **Dec 9, case tags finish.** Run a final `enrich_case_tags.py --publish`, then stamp, fix_text and push.
    - The worker should then move to the next queued local job.
    - If none is queued, the owner allowed resuming the briefs only as a last resort.
-4. **Free copies:** done Dec 6 (3 applied, 1 dropped). Never run `open_copies.py`.
-5. **Phase 8 final catch-up:** rebuild everything, stamp, fix_text, push, and update this file.
-6. **On hold until the owner says go:**
+3. **Free copies:** done Dec 6 (3 applied, 1 dropped). Never run `open_copies.py`.
+4. **Phase 8 final catch-up:** rebuild everything, stamp, fix_text, push, and update this file.
+5. **On hold until the owner says go:**
    - research assistant phase 3;
    - prediction-model text features (`PLANS/prediction-text-features.md`);
    - the Sonnet review of the briefs.
