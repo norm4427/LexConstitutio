@@ -28,6 +28,10 @@ RULES = 5                      # bump when the filter changes: flags.json is the
 # non-precedential dispositions that CourtListener files as Published (Ninth Circuit memoranda, Fourth Circuit unpublished per curiams)
 UNPUB = re.compile(r'^\W*MEMORANDUM\b|Unpublished opinions are not binding precedent|NOT FOR PUBLICATION|NOT PRECEDENTIAL|NON-?PRECEDENTIAL', re.I)
 THRESH = 2.0
+# Owner, Dec 7 2026: "as many circuit cases as possible, conlaw or not". Every published decision on file is built and indexed;
+# the constitutional filter now only marks entries ('cn': 1) for the site's "Constitutional only" filter.
+WIDE = True
+REVIEWED = 'data/raw/lowercourts/reviewed.json'   # cluster id -> [site Supreme Court case id, SCDB disposition] (scotus_lower.py)
 
 
 def log(*a):
@@ -861,10 +865,10 @@ def do_shards(root, workers, force, limit=None):
     keys = sorted(files)[:limit] if limit else sorted(files)
     jobs = []
     for k in keys:
-        fl = [c for c, r in data['files'].get(k, {}).get('c', {}).items() if r[0]]
+        fl = [c for c, r in data['files'].get(k, {}).get('c', {}).items() if r[0] or WIDE]
         if fl:
             jobs.append((k, files[k], set(fl), root, force, cl if workers <= 1 else {c: cl[c] for c in fl if c in cl}))
-    log('shards:', len(jobs), 'court-years with constitutional cases;', sum(len(j[2]) for j in jobs), 'clusters')
+    log('shards:', len(jobs), 'court-years;', sum(len(j[2]) for j in jobs), 'clusters')
     tot = tb = 0
     done = 0
 
@@ -918,12 +922,14 @@ def do_index(root, docs, limit=None):
     pmap = load_json_opt(os.path.join(root, 'people_map.json'))
     judges = load_json_opt(os.path.join(root, 'judges.json'))
     jused = set()
+    reviewed = load_json_opt(REVIEWED)
     cl = load_clusters(root)
     sc_names = b.load_js('docs/data/scotus.js', 'cases')
     valid_sc = {c['id'] for c in sc_names}
     out_dir = os.path.join(docs, 'circuit-index')
     os.makedirs(out_dir, exist_ok=True)
     counts = collections.defaultdict(lambda: collections.Counter())
+    ncon, nrev, nold = collections.Counter(), collections.Counter(), collections.Counter()
     rev = collections.defaultdict(list)
     total = 0
     size = 0
@@ -936,7 +942,7 @@ def do_index(root, docs, limit=None):
         meta = meta_all.get(key, {})
         ent = []
         for cid, r in data['files'].get(key, {'c': {}})['c'].items():
-            if not r[0] or cid not in meta or cid not in cl:
+            if not (r[0] or WIDE) or cid not in meta or cid not in cl:
                 continue
             c, m = cl[cid], meta[cid]
             cites = c.get('cites') or []
@@ -948,6 +954,10 @@ def do_index(root, docs, limit=None):
                         'k': r[2], 'sc': sc[:12], 'op': m.get('op', []), 'u': m.get('u', ''),
                         'f': re.sub(r'\s+', ' ', c.get('appeal_from') or '').strip()[:60], '_sc': sc})
             e, pm = ent[-1], pmap.get(cid) or {}
+            if r[0]:
+                e['cn'] = 1
+            if cid in reviewed and reviewed[cid][0] in valid_sc:
+                e['rv'] = reviewed[cid]
             if audio.get(cid):
                 e['au'] = [x[:4] for x in audio[cid][:3]]
             if pm.get('a') in judges:
@@ -972,6 +982,10 @@ def do_index(root, docs, limit=None):
         court, year = key.split('-')
         counts[court][year] += len(ent)
         total += len(ent)
+        ncon[court] += sum(1 for e in ent if e.get('cn'))
+        nrev[court] += sum(1 for e in ent if e.get('rv'))
+        if int(year) < 2010:
+            nold[court] += len(ent)
         for e in ent:
             for i in e.pop('_sc'):
                 rev[i].append((e['d'], key, e['i']))
@@ -979,9 +993,10 @@ def do_index(root, docs, limit=None):
         with open(os.path.join(out_dir, key + '.js'), 'w', encoding='utf-8', newline='') as f:
             f.write(s)
         size += len(s.encode('utf-8'))
-    courts = {c: {'n': sum(y.values()), 'y': dict(sorted(y.items(), reverse=True))} for c, y in sorted(counts.items())}
+    courts = {c: {'n': sum(y.values()), 'nc': ncon[c], 'nr': nrev[c], 'no': nold[c], 'y': dict(sorted(y.items(), reverse=True))} for c, y in sorted(counts.items())}
     with open(os.path.join(docs, 'circuits.js'), 'w', encoding='utf-8', newline='') as f:
-        f.write('window.CIRCUITS=' + json.dumps({'updated': time.strftime('%Y-%m-%d'), 'src': DUMP, 'courts': courts, 'total': total},
+        f.write('window.CIRCUITS=' + json.dumps({'updated': time.strftime('%Y-%m-%d'), 'src': DUMP, 'courts': courts, 'total': total,
+                                                   'con': sum(ncon.values()), 'rev': sum(nrev.values()), 'old': sum(nold.values())},
                                                   ensure_ascii=False, separators=(',', ':')) + ';')
     rm = {i: [[k, cid] for _, k, cid in sorted(v, key=lambda t: (t[0], t[1], str(t[2])), reverse=True)[:40]] for i, v in sorted(rev.items())}
     s = 'window.CIRCUIT_SC=' + json.dumps(rm, ensure_ascii=False, separators=(',', ':')) + ';'

@@ -3,6 +3,10 @@
 Sessions working overnight add questions here instead of stopping to ask. One bullet each: the question, the options,
 the recommendation, and what was done in the meantime (if anything). The owner reviews this file in the morning.
 
+## Owner's answers (Dec 7)
+- Supreme Court cases heard on appeal: link each to the court of appeals decision it reviewed and import the missing ones ("go", both recommendations: older years included, non-constitutional decisions included and labelled). Plan: PLANS/scotus-lower-courts.md.
+- Circuit courts scope: "as many circuit cases as possible, conlaw or not". The constitutional filter now only labels decisions; every published decision since 2010 is built.
+
 ## Circuit courts daily refresh (Dec 5)
 - **CourtListener API top-up for circuit opinions.** The plan allowed 20-30 CourtListener API calls a day for fresh circuit opinions, but the key's ~125/day is shared and the daily CourtListener runner uses all of it, so any call would come out of its budget. Done meanwhile: the daily refresh uses only the courts' own RSS feeds and opinion PDFs (no API calls; the Fourth Circuit, whose robots.txt blocks Claude crawlers, waits for the quarterly bulk dump). Options: (a) keep it that way; (b) reserve 25 calls a day for circuits by capping the runner at 100. Recommendation: (a): the RSS feeds cover 12 of 13 circuits within a day, and the quarterly dump replaces those entries with CourtListener's cleaner text.
 

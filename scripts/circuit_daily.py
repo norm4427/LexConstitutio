@@ -373,7 +373,8 @@ def build_shard(it, paras, rec, cid):
 def make_entry(it, cid, rec, head_j, author):
     sc = [i for i in rec[3] if i in valid_sc()]
     return {'i': cid, 'n': bc.short_name(it['name']), 'd': it['date'], 'c': '', 'no': it['docket'][:40], 'j': head_j[:120],
-            'a': bc.short_author(author), 'x': '', 'k': rec[2], 'sc': sc[:12], 'op': ['majority'], 'u': it['url'], 'f': '', 'src': 'court'}
+            'a': bc.short_author(author), 'x': '', 'k': rec[2], 'sc': sc[:12], 'op': ['majority'], 'u': it['url'], 'f': '', 'src': 'court',
+            **({'cn': 1} if rec[0] else {})}
 
 
 def load_json(p, default):
@@ -488,7 +489,7 @@ def main():
         head = txt[:1500]
         unpub = bool(bc.UNPUB.search(head)) or (it['pub'] is None and (bool(UNPUB2.search(txt[:2500])) or court == 'ca10' and not re.search(r'\bPUBLISH\b', txt[:3000])))
         rec = bc.finalize(bc.analyze(txt))
-        flagged = bool(rec[0]) and not unpub
+        flagged = (bool(rec[0]) or bc.WIDE) and not unpub      # WIDE: every published decision, constitutional or not
         st = {'id': cid, 'court': court, 'date': it['date'], 'name': it['name'][:80], 'docket': it['docket'], 'flag': int(flagged),
               'score': rec[1], 'ncon': rec[4], 'unpub': int(unpub)}
         if flagged:

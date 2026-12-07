@@ -109,9 +109,12 @@ python scripts/build_opinions.py --fetch   # integrated opinion text: caches CAP
 python scripts/build_opinions.py --build   # writes docs/data/op/<id>.js + op-index.js (parsed opinions with star pages, footnotes, linked citations; format in PLANS/opinion-reader.md); --check ID spot-checks
 python scripts/circuit_bulk.py download     # circuit courts: CourtListener quarterly bulk dumps (dockets, clusters, opinions; ~63 GB) to data/raw/cl-bulk/, resumable, no API quota
 python scripts/circuit_bulk.py all          # filter them to published courts of appeals opinions 2010+ (data/raw/circuits/); waits for each download
-python scripts/build_circuits.py --all      # constitutional filter, reader shards, docs/data/circuit-index/ + circuits.js, upload to r2:lex-audio/circuit/op/
+python scripts/build_circuits.py --all      # every published decision (WIDE; the constitutional filter only marks cn), reader shards, docs/data/circuit-index/ + circuits.js, upload to r2:lex-audio/circuit/op/
 python scripts/build_circuits.py --flag --sample 200 --shards   # the same without publishing: flags.json, flag_sample.md (precision check), shards in data/raw/circuits/shards/
 python scripts/circuit_people_audio.py     # oral-argument audio (CourtListener mirror), judges, author/panel ids -> data/raw/circuits/{audio,judges,people_map}.json; then build_circuits.py --index (--all runs it)
+python scripts/scotus_lower.py --candidates --clusters --match   # Supreme Court case -> the court of appeals decision it reviewed (SCDB + the Court's opinion text + CourtListener dumps): data/raw/lowercourts/links.json, sample.md
+python scripts/scotus_lower.py --import     # opinion text of linked decisions not on file (55 GB opinions dump, ~2.5 h, detached), appended to data/raw/circuits/op/ and clusters.jsonl; then build_circuits.py --flag --shards --index --upload
+python scripts/scotus_lower.py --publish    # docs/data/sc-lower.js ("Decision below" on Supreme Court case pages); reviewed.json marks rv entries in the circuit index (run before build_circuits.py --index)
 python scripts/circuit_daily.py [--dry-run] [--limit N] [--court ca9]   # same-week circuit opinions from the courts' RSS feeds (not ca4; needs pypdf): shards + data/raw/circuits/daily/entries.json
 powershell -ExecutionPolicy Bypass -File scripts/circuit_daily.ps1   # daily: circuit_daily.py, then index, R2 upload, commit docs/data/circuit* (launcher item 21, once a day after noon)
 python scripts/build_opinions_r2.py --all   # the rest of the opinions (U.S. vols 1-572, S. Ct. 134-140): shards in data/raw/op_r2/, uploaded to r2:lex-audio/scotus/op/, index in docs/data/op-index.js (resumable)
