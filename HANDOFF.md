@@ -1,4 +1,4 @@
-# Handoff (Dec 6, 2026)
+# Handoff (Dec 7, 2026)
 
 This is where to pick the work up in a new chat. Read it first. Other files to know about:
 
@@ -24,7 +24,7 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 
 **Case topic tags (local model)**
 - Cases get these when the model gives them 2 or more tags.
-- 466 cases were published as of the last runner pass. The runner republishes as the job fills in.
+- 1,732 cases were published by the Dec 7, 8 AM runner pass. The runner republishes every 4 hours as the job fills in.
 
 **Free copies**
 - 336 Court-cited articles gained a free link on Dec 4.
@@ -36,11 +36,19 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 - Phase 3 is on hold by the owner's choice (`PLANS/research-assistant.md`).
 
 **Circuit courts** (phases 1–2 of `PLANS/circuit-courts.md`)
-- 11,928 constitutional decisions from 2010 on. The filter is about 95% precise.
+- All 101,829 published circuit decisions since 2010 (Dec 7), with a "Constitutional only" filter. The constitutional flag is about 95% precise.
 - Opinions are mirrored on R2. Argument audio is on 3,101 decisions.
 - There are per-court pages and linked judges.
 - A daily refresh pulls from 9 circuits' RSS feeds.
 - Supreme Court case pages list the circuit decisions that cite them.
+- Supreme Court case pages show the "Decision below" (the circuit decision the Court reviewed, with the disposition), from `scotus_lower.py` (`PLANS/scotus-lower-courts.md`). 535 were live at 8:40 AM Dec 7; the import of the missing decisions was still running then and adds the rest of the ~5,000 built links when it publishes.
+
+**Course outlines**
+- Dec 7: hand-picked YouTube videos for 23 of the 25 weeks that had none (`scripts/syllabi_videos.txt`). Still empty: fedcourts week 2 (the search found nothing) and eqprot week 8 (nothing fit). See `PLANS/outline-review.md`.
+
+**Circuit splits (phase 3, in progress)**
+- PR 1 (merged Dec 7) added the phrase scan (`build_splits.py`) and the local-model check (`local_llm_splits.py`). Nothing on the site changes yet.
+- The worker reruns the scan whenever the circuit index changes. The model check is queued behind the case tags (about Dec 9) and so far has only been tested with mock answers. The Splits page comes after that check.
 
 **Smaller fixes**
 - The citator labels a "followed" flag on a repudiated case as "Later treatment".
@@ -52,11 +60,12 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 
 `scripts/local_llm_worker.ps1` (re)starts the jobs. It skips finished jobs and anything paused by a flag file. The runner calls it every 4 hours.
 
-| Job | State on Dec 6, 1 PM | ETA |
+| Job | State on Dec 7, 11 AM | ETA |
 |---|---|---|
-| `enrich_case_tags.py` (local model) | 2,058 of about 27,200 cases, about 420/hour | about 1 AM Wed Dec 9 |
+| `enrich_case_tags.py` (local model) | 9,308 of about 27,200 cases, about 400–490/hour | late Tue Dec 8 to early Wed Dec 9 |
+| `local_llm_splits.py` (local model) | queued behind the case tags in the worker | starts after the tags |
 | `core_cites.py --loop` | idle; polls for new CORE texts | — |
-| `courtlistener_daily.py` | about 1,300 cases left, about 125/day (429s are normal) | mid-December |
+| `courtlistener_daily.py` (started by the worker each runner pass; stops at the rate limit) | about 1,300 cases left, about 125/day (429s are normal) | mid-December |
 | Daily media backlog (`media_daily.ps1`, 8 AM) | NYT about 8,000 left at 450/day; Chronicling America about 2,200 left; 1,862 OpenAlex author records left | NYT about Dec 22, Chronicling America about Dec 8–9, authors in a few days |
 | Article abstracts | finished: 4,361 processed, 2,282 passed | done |
 
@@ -78,24 +87,24 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 - `lex-scotus-refresh`: weekdays 10:20 AM and 4:20 PM ET.
 
 **One-time**
-- `lex-circuit-courts-resume`: Dec 7, 8:30 AM. It resumes circuit phase 3 only if weekly usage is 20% or less.
-- These one-time tasks have no saved permission mode, so they may stall at a permission prompt. **The owner should set a mode.**
+- None pending. `lex-outline-videos-review` (Dec 7, 4:30 AM) stopped before finishing, and the course-outline session did the review by hand instead. `lex-circuit-courts-resume` ran at 8:30 AM Dec 7.
+- One-time tasks get no saved permission mode, so they can stall at a permission prompt. Give any new one a mode.
 
 ## Usage
 
-- **Weekly usage:** about 95% at the last check. The owner said to ignore the limit until the reset on Dec 7, 05:00 UTC.
-- **Budget after the reset:** the ROADMAP budget applies again. The standing rule is 80%; the owner allowed 85% for storyboard work.
+- **Weekly usage:** the week reset on Dec 7, 05:00 UTC (2% used at 7:30 AM). The next reset is Dec 14, 05:00 UTC.
+- **Budget:** the standing rule is 80% a week; the owner allowed 85% for storyboard work.
 - **YouTube API:** 10,000 units a day, 100 per search.
   - The daily media job uses about 95 searches a day, so there is very little room for anything else.
   - `outline_videos.py` runs in the gap between the quota reset (3 AM Eastern) and 8 AM.
 
 ## Next steps, in order
 
-1. **Circuit courts phase 3:** the circuit-split detector and a Splits page. Phase 4 is a likelihood score, a watchlist and older years. The handoff is in `PLANS/circuit-courts.md`.
+1. **Circuit courts phase 3:** the split scripts are merged (PR 1); next comes the model check after the tags, then the Splits page. A separate thread owns this. Phase 4 is a likelihood score, a watchlist and older years. The handoff is in `PLANS/circuit-courts.md`.
    - Delete the 55 GB bulk dump only after the final rebuild is confirmed.
    - **Keep the dump for now (Dec 7):** `PLANS/scotus-lower-courts.md` (linking Supreme Court cases to the circuit decisions they reviewed) imports the missing decisions from it.
-2. **Dec 9, case tags finish.** Run a final `enrich_case_tags.py --publish`, then stamp, fix_text and push.
-   - The worker should then move to the next queued local job.
+2. **About Dec 9, case tags finish.** Run a final `enrich_case_tags.py --publish`, then stamp, fix_text and push.
+   - The worker then moves to the next queued local job, the splits check.
    - If none is queued, the owner allowed resuming the briefs only as a last resort.
 3. **Free copies:** done Dec 6 (3 applied, 1 dropped). Never run `open_copies.py`.
 4. **Phase 8 final catch-up:** rebuild everything, stamp, fix_text, push, and update this file.
@@ -108,7 +117,7 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 
 - Which AI abstracts and case tags to review on the site: spot-check as reported in chat. Nothing is blocked on this.
 - Whether to review the AI briefs (the Sonnet option above) or leave them.
-- The go-ahead for circuit phase 3 and later, after the reset. The Dec 7 task assumes yes if usage allows.
+- The go-ahead for circuit phase 4 (likelihood score, watchlist, older years) once phase 3 is live.
 
 ## Workspace folder (parent of the repo)
 
