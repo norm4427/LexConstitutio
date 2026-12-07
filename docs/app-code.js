@@ -108,7 +108,7 @@
     return `<div class="page-head">
       <div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       <h1>${h1}</h1>${intro ? `<p>${intro}</p>` : ''}${extra || ''}
-      <div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$)/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/statutes">Statutes in the Supreme Court</a></div>
+      <div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$)/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major federal statutes</a></div>
     </div>`;
   }
 

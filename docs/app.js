@@ -1046,7 +1046,7 @@
     return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a></div>`;
   }
   function scotusTabs(active) {
-    return courtSwitch('scotus') + `<div class="subtabs"><a href="#/docket" class="${active === 'docket' ? 'on' : ''}">Current docket</a><a href="#/scotus" class="${active === 'decided' ? 'on' : ''}">Decided cases</a><a href="#/justices" class="${active === 'justices' ? 'on' : ''}">Justices</a><a href="#/statutes" class="${active === 'statutes' ? 'on' : ''}">Statutes</a><a href="#/stats" class="${active === 'stats' ? 'on' : ''}">Statistics</a></div>`;
+    return courtSwitch('scotus') + `<div class="subtabs"><a href="#/docket" class="${active === 'docket' ? 'on' : ''}">Current docket</a><a href="#/scotus" class="${active === 'decided' ? 'on' : ''}">Decided cases</a><a href="#/justices" class="${active === 'justices' ? 'on' : ''}">Justices</a><a href="#/stats" class="${active === 'stats' ? 'on' : ''}">Statistics</a></div>`;
   }
   const todayIso = () => new Date().toISOString().slice(0, 10);
   function docketStatus(e) {
@@ -2581,9 +2581,9 @@
     const sort = params.get('sort') || 'cases';
     if (sort === 'cases') list.sort((a, b) => b.cases.length - a.cases.length);
     app.innerHTML = `<div class="fade-in"><div class="page-head">
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Statutes</span></div>
-        <h1>Statutes</h1>
-        <p>${ST.statutes.length} federal statutes the Supreme Court has interpreted or reviewed, each with a summary, a link to its text, and the cases on this site that turned on it or discuss it. Hover over a statute's name in a case summary to see a short description. For every section of federal law, with its history and the decisions that cite it, see <a href="#/code">the U.S. Code</a>.</p>${scotusTabs('statutes')}</div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/code">Statutes</a><span>/</span><span>Major federal statutes</span></div>
+        <h1>Major federal statutes</h1>
+        <p>${ST.statutes.length} federal statutes the Supreme Court has interpreted or reviewed, each with a summary, a link to its text, and the cases on this site that turned on it or discuss it. Hover over a statute's name in a case summary to see a short description. For every section of federal law, with its history and the decisions that cite it, see <a href="#/code">the U.S. Code</a>.</p><div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$)/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major federal statutes</a></div></div>
       <section class="section" style="padding-top:22px">
         <form class="stat-search" data-stat-search><input type="search" name="q" value="${esc(params.get('q') || '')}" placeholder="Find a statute, e.g. Voting Rights Act" aria-label="Find a statute"></form>
         <div class="suggest" data-keep-scroll style="margin:14px 0 6px"><a class="chip ${!tag ? 'on' : ''}" href="${hashFor('statutes', { sort, q: q || undefined })}">All · ${ST.statutes.length}</a>${tags.map(t => `<a class="chip ${tag === t ? 'on' : ''}" href="${hashFor('statutes', { tag: t, sort, q: q || undefined })}">${esc(statTagName(t))} · ${ST.statutes.filter(s => s.tags.includes(t)).length}</a>`).join('')}</div>
@@ -2621,7 +2621,7 @@
     const related = ST.statutes.filter(x => x.id !== s.id && x.tags.some(t => s.tags.includes(t))).sort((a, b) => b.tags.filter(t => s.tags.includes(t)).length - a.tags.filter(t => s.tags.includes(t)).length || b.cases.length - a.cases.length).slice(0, 8);
     app.innerHTML = `<div class="fade-in"><div class="article">
       <div>
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><a href="#/statutes">Statutes</a></div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/code">Statutes</a><span>/</span><a href="#/statutes">Major federal statutes</a></div>
         <h1>${esc(s.n)}</h1>
         <div class="publine">${[s.enacted && `Enacted by the ${s.enacted}`, s.publaw && `Pub. L. ${s.publaw.replace(/^Pub\.?\s*L\.?\s*(No\.)?\s*/i, '')}`, s.stat].filter(Boolean).map(esc).join(' · ') || 'Federal statute'}</div>
         <div class="abstract plain">${esc(s.blurb)}</div>
