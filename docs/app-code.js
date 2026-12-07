@@ -38,6 +38,9 @@
   const titles = () => local('titles', () => window.USC_TITLES).then(T => { RP = (T.rp || '') + '&b=' + (T.built || ''); return T; });
   const outline = t => local('t' + t, () => (window.USC_T || {})[t]);
   const counts = () => local('cc', () => window.USC_CC).catch(() => ({}));
+  const states = () => local('states', () => window.USC_STATES).catch(() => ({}));
+  const jur = t => { const m = /^([a-z]{2})(\w+)$/.exec(t || ''); return m && window.USC_STATES && window.USC_STATES[m[1]] ? Object.assign({ key: m[1], num: m[2].toUpperCase() }, window.USC_STATES[m[1]]) : null; };
+  const tname = t => { const J = jur(t); return J ? `${J.short} Title ${J.num}` : `Title ${t.replace(/a$/, ' App.')}`; };
   const shard = (t, n) => script(`${R2}text/${t}/${n}.js?rp=${RP}`, () => (window.USC_S || {})[`${t}/${n}`]);
   const CV = () => window.USC_CV || '';
   const cites = (t, k) => script(`${R2}cites/${t}/${encodeURIComponent(k)}.js?cv=${CV()}`, () => (window.USC_C || {})[`${t}/${k}`]);
@@ -56,6 +59,8 @@
   function cite(t, k, sub) {
     const r = rule(k), s = sub ? sub.split('/').map(x => `(${x})`).join('') : '';
     if (r) return `${RULES[r[1]][0]} ${r[2]}${s}`;
+    const J = jur(t);
+    if (J) return `${J.cite} ${k}${s}`;
     return `${t.replace(/a$/i, '')} U.S.C. ${/^plan-/.test(k) ? 'App. ' + k : '§ ' + k}${s}`;
   }
   const secHref = (t, k, sub, tab) => hashFor(`code/${t}/${k}` + (sub ? '/' + sub : ''), { tab });
@@ -102,7 +107,7 @@
   }
 
   function viewHome(params) {
-    Promise.all([titles(), counts()]).then(([T]) => {
+    Promise.all([titles(), counts(), states()]).then(([T, , ST]) => {
       const q = (params.get('q') || '').trim();
       const tot = T.titles.reduce((a, x) => a + x.live, 0);
       const top = (window.USC_TOP || []).slice(0, 30);
@@ -111,8 +116,9 @@
         <section class="section code-home">
           <form class="code-search" data-code-search><input type="search" name="q" class="input" value="${esc(q)}" placeholder="A citation (42 USC 1983, FRCP 12) or words from a heading or an act's name" aria-label="Search the U.S. Code"><button class="btn btn-primary">Search</button></form>
           <div id="code-results"></div>
+          ${Object.keys(ST).length ? `<div class="code-states"><h2>State and local codes</h2><div class="code-titles">${Object.entries(ST).map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} titles</em></a>`).join('')}</div><p class="muted-line">More states are added one at a time, from official free sources only.</p></div>` : ''}
           <div class="code-cols">
-            <div><h2>Titles</h2><div class="code-titles">${T.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b>${esc(x.t.replace(/a$/, ' App.'))}</b><span>${esc(tcase(x.h))}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}${x.pos ? ' · <abbr title="Enacted as positive law: the title itself is the law">positive law</abbr>' : ''}</em></a>`).join('')}</div></div>
+            <div><h2>United States Code titles</h2><div class="code-titles">${T.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b>${esc(x.t.replace(/a$/, ' App.'))}</b><span>${esc(tcase(x.h))}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}${x.pos ? ' · <abbr title="Enacted as positive law: the title itself is the law">positive law</abbr>' : ''}</em></a>`).join('')}</div></div>
             ${top.length ? `<aside><h2>Most cited on this site</h2><ol class="code-top">${top.map(([k, h, sc, ca]) => `<li><a href="${refHref(k)}"><b>${esc(refCite(k))}</b> <span>${esc(h)}</span></a><em>${sc ? `${fmt(sc)} Supreme Court · ` : ''}${fmt(ca)} circuit</em></li>`).join('')}</ol></aside>` : ''}
           </div>
           <p class="attrib">${esc(T.src)} Release point ${esc(T.rp)}. Citing decisions: Supreme Court and federal courts of appeals opinions on this site (Caselaw Access Project, supremecourt.gov, CourtListener bulk data; public domain), matched by citation.</p>
@@ -127,6 +133,8 @@
   function parseCite(v) {
     let m = /^(\d{1,2}[aA]?)\s*(?:U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?|USC|usc)\s*(?:§+|sec(?:tion|\.)?)?\s*(\d+[a-zA-Z]*(?:[-–]\d+[a-zA-Z]*)*)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (m) return secHref(m[1].toLowerCase(), m[2].replace('–', '-'), (m[3].match(/\w+/g) || []).join('/'));
+    let d = /^d\.?\s?c\.?\s?(?:official\s)?code(?:\s?ann\.?)?\s*§*\s*(\d{1,2}[a-z]?)-(\d+(?:\.\d+)*[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('dc' + d[1].toLowerCase(), `${d[1].toUpperCase()}-${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
     m = /^(?:fed\.?\s?r\.?\s?|federal rules? of\s+)?(civ|crim|evid|app|frcp|frcrp|fre|frap)\.?(?:\s?p\.?|il procedure|inal procedure|ence|ellate procedure)?\s*(?:rule\s*)?(\d+(?:\.\d+)?)((?:\s?\(\w{1,4}\))*)\s*$/i.exec(v);
     if (m) {
       const s = { civ: 'Civil', frcp: 'Civil', crim: 'Crim', frcrp: 'Crim', evid: 'Evid', fre: 'Evid', app: 'App', frap: 'App' }[m[1].toLowerCase()];
@@ -158,10 +166,24 @@
     }).catch(e => { host.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
   }
 
+  function viewJur(j, params) {
+    Promise.all([titles(), states(), counts()]).then(([T, ST]) => {
+      const J = ST[j];
+      app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><span>${esc(J.short)}</span>`, esc(J.name),
+        `${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections in force${J.through ? `, current through ${esc(fmtDate(J.through))}` : ''}${J.law ? ` (${esc(J.law)})` : ''}. Each section shows its text, its history, the official notes, and the decisions on this site that cite it.`)}
+        <section class="section code-home"><form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (${esc(J.cite)} 22-4504) or words from a heading" aria-label="Search"><button class="btn btn-primary">Search</button></form>
+        <div class="code-titles" style="margin-top:18px">${J.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b>${esc(x.num)}</b><span>${esc(x.h)}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}</em></a>`).join('')}</div>
+        <p class="attrib">${esc(J.src)} <a href="${esc(J.home)}" target="_blank" rel="noopener">Official site ↗</a></p></section></div>`;
+      const f = app.querySelector('[data-code-search]');
+      f.addEventListener('submit', e => { e.preventDefault(); const v = f.q.value.trim(); location.hash = parseCite(v) || hashFor('code', { q: v || undefined }); });
+    }).catch(fail);
+  }
+
   /* ------------------------------------------------------------ #/code/<title> */
   function viewTitle(t, params) {
-    Promise.all([titles(), outline(t), counts()]).then(([T, O, cc]) => {
-      const meta = T.titles.find(x => x.t === t) || { h: O.h, live: 0 };
+    Promise.all([titles(), outline(t), counts(), states()]).then(([T, O, cc]) => {
+      const J = jur(t);
+      const meta = J ? (J.titles.find(x => x.t === t) || { h: O.h, live: 0, n: 0 }) : (T.titles.find(x => x.t === t) || { h: O.h, live: 0 });
       const f = flat(O);
       const nodeHtml = (n, path) => {
         const ks = rangeOf(n), live = ks.length;
@@ -176,12 +198,12 @@
         return (leaves.length ? `<ul class="code-leaves">${leaves.join('')}</ul>` : '') + parts.join('');
       };
       const nodeAt = path => path.split('.').slice(1).reduce((n, i) => n[3][+i], ['', '', '', O.tree]);
-      app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">U.S. Code</a><span>/</span><span>Title ${esc(t.replace(/a$/, ' App.'))}</span>`,
-        `Title ${esc(t.replace(/a$/, ' Appendix'))}: ${esc(tcase(meta.h))}`, `${fmt(meta.live)} sections in force${meta.n > meta.live ? `, plus ${fmt(meta.n - meta.live)} repealed, transferred or omitted` : ''}. ${meta.pos ? 'This title has been enacted as positive law: its text is the law itself.' : 'This title is not positive law: it is prima facie evidence of the law, whose authority is the Statutes at Large.'}`)}
+      app.innerHTML = `<div class="fade-in">${head(J ? `<a href="#/code">Statutes</a><span>/</span><a href="#/code/${esc(J.key)}">${esc(J.short)}</a><span>/</span><span>Title ${esc(J.num)}</span>` : `<a href="#/code">U.S. Code</a><span>/</span><span>Title ${esc(t.replace(/a$/, ' App.'))}</span>`,
+        J ? `${esc(J.short)} Title ${esc(J.num)}: ${esc(meta.h)}` : `Title ${esc(t.replace(/a$/, ' Appendix'))}: ${esc(tcase(meta.h))}`, `${fmt(meta.live)} sections in force${meta.n > meta.live ? `, plus ${fmt(meta.n - meta.live)} repealed, transferred or omitted` : ''}. ${J ? '' : meta.pos ? 'This title has been enacted as positive law: its text is the law itself.' : 'This title is not positive law: it is prima facie evidence of the law, whose authority is the Statutes at Large.'}`)}
         <section class="section code-body">
           <div class="code-tools"><input type="search" class="input" id="code-filter" placeholder="Filter this title by heading or number" aria-label="Filter sections"><button class="btn btn-ghost" id="code-expand">Expand all</button></div>
           <div id="code-tree">${kids(O.tree, '')}</div>
-          <p class="attrib">${esc(T.src)}</p>
+          <p class="attrib">${esc(J ? J.src : T.src)}</p>
         </section></div>`;
       const tree = document.getElementById('code-tree');
       tree.addEventListener('toggle', e => {
@@ -209,10 +231,11 @@
   /* ------------------------------------------------------------ #/code/<title>/<section>[/<sub>] */
   function viewSection(t, k, sub, params) {
     const tab = params.get('tab') || 'text';
-    titles().then(T => Promise.all([T, outline(t), counts(), regs(t)])).then(([T, O, cc, RG]) => {
+    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t))])).then(([T, O, cc, RG]) => {
       const f = flat(O), i = f.at[k];
       if (i === undefined) return notFound(t, k, T);
-      const L = f.leaves[i], meta = T.titles.find(x => x.t === t) || {};
+      const J = jur(t);
+      const L = f.leaves[i], meta = J ? Object.assign({ jur: J }, J.titles.find(x => x.t === t) || {}) : (T.titles.find(x => x.t === t) || {});
       app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
       return shard(t, L.sh).then(S => {
         const s = S[k];
@@ -232,21 +255,22 @@
     const L = f.leaves[i], t = O.t, k = L.k;
     const prev = f.leaves[i - 1], next = f.leaves[i + 1];
     const cr = rule(k);
-    const crumbs = `<a href="#/code">U.S. Code</a><span>/</span><a href="#/code/${esc(t)}">Title ${esc(t.replace(/a$/, ' App.'))}</a>` + L.path.map((n, j) => `<span>/</span><a href="${hashFor('code/' + t, { open: '.' + pathIdx(O, L.path.slice(0, j + 1)) })}">${esc(nodeLabel(n) || tcase(n[2]))}</a>`).join('');
+    const J = meta.jur;
+    const crumbs = (J ? `<a href="#/code">Statutes</a><span>/</span><a href="#/code/${esc(J.key)}">${esc(J.short)}</a><span>/</span><a href="#/code/${esc(t)}">Title ${esc(J.num)}</a>` : `<a href="#/code">U.S. Code</a><span>/</span><a href="#/code/${esc(t)}">Title ${esc(t.replace(/a$/, ' App.'))}</a>`) + L.path.map((n, j) => `<span>/</span><a href="${hashFor('code/' + t, { open: '.' + pathIdx(O, L.path.slice(0, j + 1)) })}">${esc(nodeLabel(n) || tcase(n[2]))}</a>`).join('');
     const hist = s.hist || [];
     const enacted = hist.length ? hist[0] : null, lastAm = hist.length > 1 ? hist[hist.length - 1] : null;
     const ncite = cnt[0] + cnt[1];
     const notesN = (s.notes || []).length, xN = (s.xo || []).length + (s.xn || []).length + (s.xi || []).length;
     const tabs = [['text', 'Text'], ['notes-of-decisions', 'Notes of decisions'], ['citing', `Citing references${ncite ? ` <small>${fmt(ncite)}</small>` : ''}`], ['history', `History & notes${notesN ? ` <small>${notesN}</small>` : ''}`], ['xref', `Cross references${xN ? ` <small>${xN}</small>` : ''}`], ...(s._regs ? [['regs', `Regulations <small>${s._regs.split(/[,;]/).length}</small>`]] : [])];
-    const lii = cr ? `https://www.law.cornell.edu/rules/${RULES[cr[1]][2]}/rule_${cr[2]}` : `https://www.law.cornell.edu/uscode/text/${t}/${k}`;
-    const gov = cr ? '' : `https://www.govinfo.gov/link/uscode/${t}/${k}`;
+    const lii = J ? '' : cr ? `https://www.law.cornell.edu/rules/${RULES[cr[1]][2]}/rule_${cr[2]}` : `https://www.law.cornell.edu/uscode/text/${t}/${k}`;
+    const gov = cr || J ? '' : `https://www.govinfo.gov/link/uscode/${t}/${k}`;
     const statPage = (window.STATUTES ? window.STATUTES.statutes : []).find(x => x.link && x.link.url === gov);
     app.innerHTML = `<div class="fade-in"><div class="article code-sec">
       <div>
         <div class="crumbs">${crumbs}</div>
         <h1><span class="code-cite">${esc(cite(t, k))}</span> ${esc(s.h)}</h1>
         ${s.st ? `<div class="code-status">${esc({ repealed: 'Repealed', transferred: 'Transferred', omitted: 'Omitted', renumbered: 'Renumbered', reserved: 'Reserved', vacant: 'Vacant' }[s.st] || s.st)}${s.st === 'transferred' || s.st === 'renumbered' ? ': see the note below for where it went' : ''}</div>` : ''}
-        <div class="publine">${[cr ? RULES[cr[1]][1] : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${fmtDate(enacted[1])}`, lastAm && lastAm[1] && `last amended ${fmtDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}</div>
+        <div class="publine">${[cr ? RULES[cr[1]][1] : J ? `${J.name}, Title ${J.num}, ${meta.h || ''}` : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${fmtDate(enacted[1])}`, lastAm && lastAm[1] && `last amended ${fmtDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}</div>
         <div class="seg code-tabs" role="tablist">${tabs.map(([id, lab]) => `<a role="tab" class="${tab === id ? 'on' : ''}" href="${secHref(t, k, sub, id === 'text' ? undefined : id)}">${lab}</a>`).join('')}</div>
         <div id="code-pane"></div>
         <div class="code-pn">${prev ? `<a class="btn btn-ghost" href="${secHref(t, prev.k)}">← ${esc(label(t, prev.k))}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${secHref(t, next.k)}">${esc(label(t, next.k))} →</a>` : ''}</div>
@@ -254,21 +278,21 @@
       <aside>
         <div class="panel"><h4>Details</h4><dl class="kv">
           <dt>Citation</dt><dd>${esc(cite(t, k))} <button class="linkish" id="code-copy" title="Copy the citation">copy</button></dd>
-          <dt>Title</dt><dd><a href="#/code/${esc(t)}">${esc(t.replace(/a$/, ' App.'))}, ${esc(tcase(meta.h || ''))}</a></dd>
+          <dt>Title</dt><dd><a href="#/code/${esc(t)}">${J ? esc(J.num) : esc(t.replace(/a$/, ' App.'))}, ${esc(tcase(meta.h || ''))}</a></dd>
           ${L.path.length ? `<dt>Within</dt><dd>${L.path.filter(n => n[2]).map(n => esc((nodeLabel(n) ? nodeLabel(n) + ', ' : '') + tcase(n[2]))).join('<br>')}</dd>` : ''}
           ${s.st ? `<dt>Status</dt><dd>${esc(s.st)}</dd>` : ''}
           ${enacted ? `<dt>Enacted</dt><dd>${enacted[3] ? `<a href="${esc(enacted[3])}" target="_blank" rel="noopener">${esc(enacted[0])}</a>` : esc(enacted[0])}${enacted[1] ? `, ${esc(fmtDate(enacted[1]))}` : ''}</dd>` : ''}
           ${lastAm ? `<dt>Last amended</dt><dd>${lastAm[3] ? `<a href="${esc(lastAm[3])}" target="_blank" rel="noopener">${esc(lastAm[0])}</a>` : esc(lastAm[0])}${lastAm[1] ? `, ${esc(fmtDate(lastAm[1]))}` : ''}</dd>` : ''}
           ${hist.length > 1 ? `<dt>Amendments</dt><dd>${hist.length - 1} <a href="${secHref(t, k, '', 'history')}">history →</a></dd>` : ''}
           <dt>Cited by</dt><dd>${ncite ? `<a href="${secHref(t, k, '', 'citing')}">${cnt[0] ? `${fmt(cnt[0])} Supreme Court` : ''}${cnt[0] && cnt[1] ? ', ' : ''}${cnt[1] ? `${fmt(cnt[1])} circuit` : ''} decision${ncite === 1 ? '' : 's'}</a>` : 'No decision on this site'}</dd>
-          ${meta.pos !== undefined && !cr ? `<dt>Positive law</dt><dd>${meta.pos ? 'Yes' : 'No'}</dd>` : ''}
+          ${meta.pos !== undefined && !cr && !J ? `<dt>Positive law</dt><dd>${meta.pos ? 'Yes' : 'No'}</dd>` : ''}
         </dl></div>
         <div class="panel"><h4>Elsewhere</h4><ul class="mini-list">
           ${statPage ? `<li><a class="t" href="#/statutes/${esc(statPage.id)}">${esc(statPage.n)}: summary and Supreme Court cases</a></li>` : ''}
           ${gov ? `<li><a class="t" href="${esc(gov)}" target="_blank" rel="noopener">Official text at GovInfo ↗</a></li>` : ''}
-          <li><a class="t" href="${esc(lii)}" target="_blank" rel="noopener">Cornell LII ↗</a></li>
+          ${J ? `<li><a class="t" href="${esc(J.home)}/sections/${esc(k)}" target="_blank" rel="noopener">Official text (${esc(J.short)}) ↗</a></li>` : `<li><a class="t" href="${esc(lii)}" target="_blank" rel="noopener">Cornell LII ↗</a></li>`}
           ${s._regs ? `<li><a class="t" href="${secHref(t, k, '', 'regs')}">Regulations issued under it (${s._regs.split(/[,;]/).length} CFR parts)</a></li>` : ''}
-          ${cr ? '' : `<li><a class="t" href="https://www.ecfr.gov/search?search%5Bquery%5D=${encodeURIComponent(t + ' U.S.C. ' + k)}" target="_blank" rel="noopener">Search the eCFR for it ↗</a></li>`}
+          ${cr || J ? '' : `<li><a class="t" href="https://www.ecfr.gov/search?search%5Bquery%5D=${encodeURIComponent(t + ' U.S.C. ' + k)}" target="_blank" rel="noopener">Search the eCFR for it ↗</a></li>`}
         </ul></div>
       </aside></div></div>`;
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
@@ -292,7 +316,7 @@
       + (!b.length && statusNote ? `<div class="usc-text"><p>${statusNote[2].replace(/^<p>|<\/p>$/g, '')}</p></div>` : '')
       + (s.src ? `<p class="usc-src"><b>Source:</b> ${s.src}</p>` : '')
       + `<div id="code-nod-preview"></div>`
-      + `<p class="attrib">Text: United States Code (Office of the Law Revision Counsel), release point ${esc(RP.split('&')[0])}; public domain. Click a subsection's number for a link to it.</p>`;
+      + `<p class="attrib">${jur(t) ? esc(jur(t).src) : `Text: United States Code (Office of the Law Revision Counsel), release point ${esc(RP.split('&')[0])}; public domain.`} Click a subsection's number for a link to it.</p>`;
     pane.querySelectorAll('.usc-b[data-a] .usc-num').forEach(n => {
       n.title = 'Link to this subsection'; n.style.cursor = 'pointer';
       n.addEventListener('click', () => { const a = n.closest('.usc-b').dataset.a; location.hash = secHref(t, k, a); });
@@ -412,6 +436,7 @@
   function view(seg, params) {
     const t = (seg[1] || '').toLowerCase();
     if (!t) return viewHome(params);
+    if (!seg[2] && /^[a-z]{2}$/.test(t)) return states().then(ST => ST[t] ? viewJur(t, params) : viewHome(params));
     if (!seg[2]) return viewTitle(t, params);
     viewSection(t, decodeURIComponent(seg[2]), seg.slice(3).map(decodeURIComponent).join('/'), params);
   }

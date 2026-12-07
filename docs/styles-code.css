@@ -104,3 +104,5 @@ a.code-title:hover { border-color: var(--accent); }
 .code-regs-h { font-size: 15px; margin: 16px 0 6px; }
 .code-regs-h small { color: var(--ink-3); font-weight: 400; }
 .code-regs { display: flex; flex-wrap: wrap; gap: 6px; }
+.code-states { margin: 26px 0 0; }
+.code-states h2 { font-size: 20px; margin: 0 0 12px; }

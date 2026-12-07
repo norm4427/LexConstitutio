@@ -51,6 +51,8 @@ LIST_MORE = re.compile(r'\s*(?:,|,?\s*and|,?\s*&|,?\s*or)\s*(?:§\s*)?' + SEC + 
 OF_TITLE = re.compile(r'\b[Ss]ections?\s+' + SEC + SUBS + r'\s+of\s+[Tt]itle\s+(\d{1,2})\b')
 SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)' + SEC + SUBS + r'(?![\w(]|\s*of\s+[Tt]itle)')
 RULE_FULL = re.compile(r'\bFed(?:eral|\.)\s?R(?:ules?|\.)\s?(?:of\s+)?(Civ|Crim|Evid|App)(?:il|inal|ence|ellate)?\.?\s?(?:P(?:roc(?:edure)?)?\.?)?\s*(\d+(?:\.\d+)?)' + SUBS)
+DC_FULL = re.compile(r'\bD\.\s?C\.\s?(?:Official\s)?Code(?:\s?Ann\.)?(?:\s?\(\d{4}\))?\s*§§?\s*(\d{1,2}[A-Z]?)-(\d+(?:\.\d+)*[a-z]?)' + SUBS)
+DC_SHORT = re.compile(r'§§?\s*(\d{1,2}[A-Z]?)-(\d+(?:\.\d+)*[a-z]?)' + SUBS)
 RULE_SHORT = re.compile(r'\bRules?\s+(\d+(?:\.\d+)?)' + SUBS)
 TAGS = re.compile(r'<[^>]+>')
 ABBR = re.compile(r'(?:\b(?:U\.S\.C|U\.\sS\.\sC|v|Inc|Co|Corp|No|Nos|Stat|Cir|Cl|App|Supp|F|Fed|R|Civ|Crim|Evid|P|e\.g|i\.e|cf|Id|id|Jr|Sr|St|Mr|Ms|Dr|Ct|Ed|ed|al|Pub|L|Rev|Gen|Art|art|Const|amend|ch|cl|seq|pp?|n|nn|S|U|C|A|J|Ann|Rptr|Wash|Dist|Cal|Mass|Pa|Ill|Tex|Fla|Mich|Ohio|Va|Md|Ga|N\.Y|N\.J|D\.C)\.)$')
@@ -87,7 +89,9 @@ def code_keys():
                 walk(c[3], t)
             else:
                 keys[f'{t}/{c[0]}'] = c[1]
-    for p in glob.glob(f'{OUTD}/t[0-9]*.js'):
+    for p in glob.glob(f'{OUTD}/t*.js'):
+        if os.path.basename(p) == 'titles.js':
+            continue
         o = load_js(p)
         walk(o['tree'], o['t'])
     return keys
@@ -148,6 +152,27 @@ def scan(text, year, keys):
                 pos = n.end()
     for m in OF_TITLE.finditer(text):
         add(m.group(3), m.group(1), m.group(2), (m.start(), m.end()))
+    # D.C. Code (build_state_codes.py): only opinions from 2002 on, after the 2001 recodification renumbered the Code
+    if not year or year >= 2002:
+        dc_full = set()
+        for m in DC_FULL.finditer(text):
+            k = f'dc{m.group(1).lower()}/{m.group(1)}-{m.group(2)}'
+            if k in keys:
+                h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+                h[0] += 1
+                spans.append((m.start(), m.end()))
+                p = subs_path(m.group(3))
+                if p:
+                    h[1].add(p)
+                dc_full.add(k)
+        if dc_full:
+            for m in DC_SHORT.finditer(text):
+                k = f'dc{m.group(1).lower()}/{m.group(1)}-{m.group(2)}'
+                if k in dc_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(3))
+                    if p:
+                        hits[k][1].add(p)
     rule_full = collections.defaultdict(set)
     for m in RULE_FULL.finditer(text):
         t, setn = RULE_SET[m.group(1)]

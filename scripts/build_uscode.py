@@ -453,8 +453,9 @@ def main():
                 sec['xh'] = xh   # headings of the cross-referenced sections (a missing one is a former section number)
         by_shard[(t, i)] = sh
     import shutil
-    if os.path.isdir(SHARDS):
-        shutil.rmtree(SHARDS)
+    for d in glob.glob(os.path.join(SHARDS, '*')):   # U.S. Code titles only; state codes (build_state_codes.py) are kept
+        if re.fullmatch(r'\d+a?', os.path.basename(d)):
+            shutil.rmtree(d)
     for (t, i), sh in by_shard.items():
         write_js(os.path.join(SHARDS, t, f'{i}.js'), 'USC_S', sh, f'{t}/{i}')
     titles.sort(key=lambda x: sort_title(x['t']))
@@ -468,6 +469,20 @@ def main():
              'titles': titles})
     for t, o in outline.items():
         write_js(os.path.join(OUT, f't{t}.js'), 'USC_T', o, t)
+    # state codes (build_state_codes.py): their headings and short titles join the search index
+    for fp in glob.glob(os.path.join(RAW, '..', 'statecodes', '*-finds.json')):
+        finds += json.load(open(fp, encoding='utf-8'))
+    stp = os.path.join(OUT, 'states.js')
+    st_titles = [x['t'] for j in (json.loads(open(stp, encoding='utf-8').read().split('=', 1)[1].rstrip(';')).values() if os.path.exists(stp) else []) for x in j['titles']]
+    for op in [os.path.join(OUT, f't{x}.js') for x in st_titles]:
+        o = json.loads(open(op, encoding='utf-8').read().split(']=', 1)[1].rstrip(';'))
+        def walk_s(n):
+            for c in n:
+                if isinstance(c[3], list):
+                    walk_s(c[3])
+                elif not c[2]:
+                    finds.append([c[1], o['t'], c[0], 0])
+        walk_s(o['tree'])
     # popular names also from the site's statute pages (docs/data/statutes.js: names and Wikipedia titles of 137 acts)
     sp = os.path.join(ROOT, 'docs', 'data', 'statutes.js')
     if os.path.exists(sp):

@@ -16,7 +16,13 @@ choices still go to DECISIONS.md.
   circuit) show "Statutes and rules cited". R2: usc/text, usc/cites, usc/bycase (cache keys: titles.js `built`, cc.js `USC_CV`).
 - Rebuild order: build_uscode.py -> build_usc_regs.py -> build_usc_cites.py -> both --upload -> stamp, fix_text, commit
   docs/data/usc. Daily RSS circuit entries (non-numeric ids) are skipped until the next bulk dump.
-- Next: phase 4 state codes (license check per state, recorded here), then phase 5 refresh in the runner.
+- **Phase 4 started Dec 7:** D.C. Code live (`#/code/dc`, title keys `dc<n>`): 24,279 sections from the Council's own
+  codified XML (publication branch 2026-05-23.2026-12-03, current through Nov 9, 2026). License check: statute text is not
+  copyrightable (Georgia v. Public.Resource.Org, 2020); the Council's 2013 counsel letter claims copyright only in the Lexis
+  annotations, which this XML does not contain; the UCC official comments (ALI/ULC copyright) are dropped. D.C. Code
+  citations matched in opinions from 2002 on (after the 2001 recodification): 1,256 citing references to 549 sections.
+- Next states (check each source's terms first): Virginia (law.lis.virginia.gov data, statute text only), California
+  (leginfo public download), Utah, Iowa, Michigan. - Next: phase 4 state codes (license check per state, recorded here), then phase 5 refresh in the runner.
 
 ## Sources (all free to reuse)
 | Source | What | License |
