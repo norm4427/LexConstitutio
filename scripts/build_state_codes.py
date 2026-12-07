@@ -11,6 +11,8 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
        Uniform Commercial Code official comments (copyright ALI/ULC) are left out.
   va   Code of Virginia, the General Assembly's Law Library CSV downloads (law.lis.virginia.gov/law-library/, one file per
        title, saved to data/raw/statecodes/va/). Statute text and history lines only (no annotations).
+  ut   Utah Code and Constitution, the Legislature's code XML service (glen.le.utah.gov, needs UTAH_CODE_TOKEN; fetch
+       with scripts/fetch_utah_code.py into data/raw/statecodes/ut/, at most once a day).
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
@@ -884,7 +886,265 @@ def build_ia():
             'chmap': {ch: t[2:] for ch, t in IA_CH2T.items()}}, []
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia}
+# ---------------------------------------------------------------- Utah
+UT_LAB = re.compile(r'\(([^()]+)\)$')
+
+
+def ut_tkey(n):
+    m = re.match(r'(\d+)(.*)', n)
+    return (int(m.group(1)), m.group(2)) if m else (999, n)
+
+
+def ut_href(ref, depth):
+    """Cross-reference target: depth 0 title, 1 chapter, 2 part, 3 section, 4 subsection."""
+    m = re.match(r'(\d+[A-Z]?)-', ref + '-')
+    if not m:
+        return ''
+    t = 'ut' + m.group(1).lower()
+    if depth >= 3:
+        sm = re.match(r'([^()]+)((?:\([^()]+\))*)', ref)
+        sub = '/'.join(re.findall(r'\(([^()]+)\)', sm.group(2)))
+        return f'#/code/{t}/{sm.group(1)}' + (f'/{sub}' if sub else '')
+    return f'#/code/{t}'
+
+
+def ut_inline(e, const=False):
+    """Inline content of a section or subsection (child subsections left out) -> HTML."""
+    out = [U.esc(e.text or '')]
+    for c in e:
+        t = c.tag
+        if t not in ('subsection', 'histories', 'catchline', 'effdate', 'enddate', 'contingent'):
+            if t == 'xref':
+                inner = ut_inline(c)
+                href = '' if const else ut_href(c.get('refnumber') or '', int(c.get('depth')) if (c.get('depth') or '').isdigit() else 3)
+                out.append(f'<a href="{U.esc(href)}">{inner}</a>' if href else inner)
+            elif t == 'eol':
+                out.append('<br>')
+            elif t == 'tab':
+                out.append(' ')
+            elif t == 'char':
+                out.append('□')
+            elif t == 'right':
+                out.append(' ' + ut_inline(c))
+            elif t == 'bold':
+                out.append('<b>' + ut_inline(c) + '</b>')
+            elif t == 'center':
+                out.append('<b>' + ut_inline(c) + '</b>')
+            elif t == 'tbl':
+                rows = []
+                for r in c.iter('row'):
+                    rows.append('<tr>' + ''.join(f'<td>{ut_inline(x)}</td>' for x in r if x.tag == 'cell') + '</tr>')
+                out.append('<table>' + ''.join(rows) + '</table>')
+            elif t == 'marker':
+                pass
+            else:
+                out.append(ut_inline(c))
+        out.append(U.esc(c.tail or ''))
+    return ''.join(out)
+
+
+def ut_blocks(sec, const=False):
+    blocks = []
+
+    def emit(depth, anchor, h):
+        h = re.sub(r'\s+', ' ', h).strip()
+        h = re.sub(r'^(<br>\s*)+|(\s*<br>)+$', '', h).strip()
+        if h:
+            blocks.append([depth, anchor, h])
+
+    def walk(e, stack):
+        # text before the first child subsection, then each child, then any text after a child (at this level)
+        lead, pending = [U.esc(e.text or '')], None
+        first = True
+        for c in e:
+            if c.tag == 'subsection':
+                if first:
+                    emit_lead(e, stack, ''.join(lead))
+                    first = False
+                elif pending is not None:
+                    emit(len(stack), '/'.join(stack), pending)
+                labs = re.findall(r'\(([^()]+)\)', c.get('number') or '')
+                lab = labs[-1] if labs else ''
+                walk(c, labs if labs else stack + [lab])
+                pending = U.esc(c.tail or '')
+            elif first:
+                lead.append(ut_piece(c, const))
+            else:
+                pending = (pending or '') + ut_piece(c, const)
+        if first:
+            emit_lead(e, stack, ''.join(lead))
+        elif pending is not None:
+            emit(len(stack), '/'.join(stack), pending)
+
+    def emit_lead(e, stack, h):
+        if e.tag == 'subsection' and stack:
+            h = f'<b class="usc-num">({U.esc(stack[-1])})</b> ' + h.strip()
+        emit(len(stack), '/'.join(stack), h)
+
+    walk(sec, [])
+    # "(1)" with no text of its own and a deeper first child: show "(1) (a) As used ..." on one line
+    out = []
+    for b in blocks:
+        if out and re.fullmatch(r'(?:<b class="usc-num">\([^)]*\)</b> ?)+', out[-1][2].strip()) and b[0] > out[-1][0]:
+            b = [b[0], b[1], out[-1][2].strip() + ' ' + b[2]]
+            out.pop()
+        out.append(b)
+    return out
+
+
+def ut_piece(c, const=False):
+    """One non-subsection child plus its tail, as inline HTML."""
+    if c.tag in ('histories', 'catchline', 'effdate', 'enddate', 'contingent'):
+        return U.esc(c.tail or '')
+    w = ET.Element('w')
+    w.append(c)
+    h = ut_inline(w, const)
+    w.remove(c)
+    return h
+
+
+def ut_section(c, const=False):
+    head = re.sub(r'\s+', ' ', ''.join((c.find('catchline').itertext()) if c.find('catchline') is not None else '')).strip().rstrip('.')
+    hist = []
+    for h in c.iter('history'):
+        txt = re.sub(r'\s+', ' ', ''.join(h.itertext())).strip()
+        if txt:
+            sess = h.find('modchap')
+            y = re.search(r'(1[89]\d\d|20\d\d)', (sess.get('sess') if sess is not None else '') or txt)
+            hist.append([txt, y.group(1) if y else '', '', ''])
+    sec = {'h': head}
+    b = ut_blocks(c, const)
+    if b:
+        sec['b'] = b
+    if re.match(r'(Repealed|Renumbered|Reserved)\b', head) and len(b) <= 1:
+        sec['st'] = head.split()[0].lower()
+    if hist:
+        sec['hist'] = hist
+        sec['src'] = '; '.join(U.esc(h[0]) for h in hist)
+    notes = []
+    ed = c.findtext('effdate')
+    en = c.find('enddate')
+    if ed:
+        notes.append(f'This version takes effect {ut_date(ed)}.')
+    if en is not None and (en.text or '').strip():
+        notes.append(f'This version is in effect until {ut_date(en.text)}.')
+    if c.find('contingent') is not None:
+        notes.append('This section’s effect depends on a contingency set out in the enacting bill.')
+    if notes:
+        sec['notes'] = [['Effective dates', 'Effective dates', ''.join(f'<p>{x}</p>' for x in notes)]]
+    return sec
+
+
+def ut_date(d):
+    m = re.match(r'(\d{1,2})/(\d{1,2})/(\d{4})$', (d or '').strip())
+    if not m:
+        return U.esc((d or '').strip())
+    dt = datetime.date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+    return f'{dt.strftime("%B")} {dt.day}, {dt.year}'
+
+
+def build_ut():
+    base = os.path.join(RAW, 'ut')
+    lst = os.path.join(base, 'list.xml')
+    if not os.path.exists(lst):
+        sys.exit('Run scripts/fetch_utah_code.py first (needs UTAH_CODE_TOKEN in .keys.env)')
+    names = {m.group(1): html.unescape(m.group(2)).strip() for m in re.finditer(r'<title number="([^"]+)"[^>]*><catchline>([^<]*)</catchline>', open(lst, encoding='latin-1').read())}
+    titles, newest = [], ''
+    for tn in sorted(names, key=ut_tkey):
+        fp = os.path.join(base, f'code_{tn}.xml')
+        if not os.path.exists(fp):
+            print('missing title', tn)
+            continue
+        root = ET.parse(fp).getroot()
+        key = 'ut' + tn.lower()
+        sections, idx = [], {}
+
+        def walk(node):
+            kids = []
+            for c in node:
+                if c.tag == 'section':
+                    num = (c.get('number') or '').strip()
+                    if not num:
+                        continue
+                    sec = ut_section(c)
+                    sec['n'] = f'§ {num}.'
+                    if num in idx:
+                        # two versions: the one in effect now is shown; the other is noted with its text
+                        old = sections[idx[num]][1]
+                        cur, other = (old, sec) if c.findtext('effdate') else (sec, old)
+                        body = ''.join(f'<p>{x[2]}</p>' for x in other.get('b', []))
+                        lab = 'Version taking effect ' + ut_date(c.findtext('effdate')) if c.findtext('effdate') else 'Earlier version'
+                        cur.setdefault('notes', []).append([lab, lab, body])
+                        sections[idx[num]] = (num, cur)
+                        continue
+                    idx[num] = len(sections)
+                    sections.append((num, sec))
+                    kids.append([num, sec['h'], sec.get('st', ''), 0])
+                elif c.tag in ('chapter', 'part'):
+                    num = (c.get('number') or '').split('-')[-1]
+                    h = re.sub(r'\s+', ' ', ''.join(c.find('catchline').itertext()) if c.find('catchline') is not None else '').strip()
+                    sub = walk(c)
+                    if sub:
+                        kids.append([c.tag, num, h, sub])
+            return kids
+        tree = walk(root)
+        if not sections:
+            continue
+        nsh = write_jur(key, tree, sections)
+        th = names[tn]
+        U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': th, 'pos': True, 'tree': tree}, key)
+        titles.append({'t': key, 'num': tn, 'h': th, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        newest = max(newest, datetime.date.fromtimestamp(os.path.getmtime(fp)).isoformat())
+        print(f'Utah title {tn}: {len(sections)} sections, {nsh} shards', flush=True)
+    # Constitution
+    clist = os.path.join(base, 'constlist.xml')
+    arts = re.findall(r'<article number="([^"]+)"[^>]*><catchline>([^<]*)</catchline>', open(clist, encoding='latin-1').read()) if os.path.exists(clist) else []
+    sections, tree = [], []
+    for an, ah in arts:
+        fp = os.path.join(base, 'const_' + re.sub(r'\W+', '_', an) + '.xml')
+        if not os.path.exists(fp):
+            print('missing article', an)
+            continue
+        root = ET.parse(fp).getroot()
+        rom = an.replace('Article ', '').strip()
+        kids = []
+        for c in root.iter('section'):
+            raw = (c.get('number') or '').strip()
+            m = re.search(r'(?:Sec(?:tion)?\.?\s*)?(\d+[a-z]?)$', raw)
+            if rom == 'Preamble':
+                num = 'Preamble'
+            elif not m:
+                continue
+            else:
+                num = f'{rom}-{m.group(1)}'
+            if any(x[0] == num for x in sections):
+                continue
+            sec = ut_section(c, const=True)
+            sec['n'] = 'Preamble.' if num == 'Preamble' else f'Art. {rom}, § {num.split("-")[1]}.'
+            sections.append((num, sec))
+            kids.append([num, sec['h'], sec.get('st', ''), 0])
+        if rom == 'Preamble' and not kids:
+            sec = ut_section(root, const=True)
+            sec['n'] = 'Preamble.'
+            sec['h'] = sec.get('h') or 'Preamble'
+            sections.append(('Preamble', sec))
+            kids.append(['Preamble', sec['h'], '', 0])
+        if kids:
+            tree.append(['article', rom if rom != 'Preamble' else '', html.unescape(ah).strip(), kids])
+    if sections:
+        nsh = write_jur('utcons', tree, sections)
+        U.write_js(os.path.join(U.OUT, 'tutcons.js'), 'USC_T', {'t': 'utcons', 'h': 'Constitution of Utah', 'pos': True, 'tree': tree}, 'utcons')
+        titles.insert(0, {'t': 'utcons', 'num': 'Const.', 'h': 'Constitution of Utah', 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        print(f'Utah Constitution: {len(sections)} sections, {nsh} shards', flush=True)
+    d = datetime.date.fromisoformat(newest) if newest else datetime.date.today()
+    return {'name': 'Utah Code and Constitution', 'short': 'Utah Code', 'const': 'Utah Const.', 'histLast': 1, 'through': '',
+            'ex': '76-5-203', 'cite': 'Utah Code Ann. §',
+            'law': f'XML from the Utah Legislature’s code service, downloaded {d.strftime("%B")} {d.day}, {d.year}',
+            'src': 'Utah Code and the Constitution of Utah, from the Utah Legislature’s code XML service (le.utah.gov, Office of Legislative Research and General Counsel). Statute text, catchlines and amendment history; current versions with any pending versions noted.',
+            'home': 'https://le.utah.gov/xcode/code.html', 'titles': titles}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut}
 
 
 def main():

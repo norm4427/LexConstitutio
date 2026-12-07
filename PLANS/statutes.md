@@ -45,8 +45,13 @@ choices still go to DECISIONS.md.
   points to these XML files; statute text is not copyrightable. Citations ("Mich. Comp. Laws §", "MCL", "M.C.L.A.",
   "Mich. Const. art. 1, § 11" with Arabic or Roman articles) from 1970 on (the 1970 compilation): 774 sections cited,
   1,394 decision-section pairs; hand check of 30 random rows: 30 correct.
-- **Utah: not added.** The official XML needs a developer token (an account, which the owner would have to create) and
-  the site terms allow personal use and attributed reuse but give no bulk licence. Ask the owner before going further.
+- **Utah live Dec 7** (`#/code/ut`, title keys `ut<title>` such as `ut76`, `ut63g`; constitution `utcons`, keys "I-7"):
+  from the Legislature's code XML service (glen.le.utah.gov/code/<title>/<token>, const/A<n>/<token>), with the
+  developer token the owner created (UTAH_CODE_TOKEN in .keys.env). `scripts/fetch_utah_code.py` keeps each file for a
+  day (the service asks for no more than one check a day). The Office of Legislative Research and General Counsel calls
+  it the official electronic record; statute text is not copyrightable, and the page credits the Office. Text,
+  catchlines, amendment history, cross-reference links; where a section has a version taking effect later, the current
+  one is shown and the other is a note. The Preamble times out on the service and is left out.
 - **Iowa live Dec 7** (`#/code/ia`, title keys `ia<roman>` such as `iaxvi`, chapters as containers): 27,319 sections
   (26,769 in force), 2026 Iowa Code, from the Legislature's per-chapter XML (legis.iowa.gov
   /docs/publications/ICC/2026/attachments/<ch>_slim.xml; chapter lists from the 16 title pages), 1,870 files fetched at

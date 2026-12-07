@@ -86,7 +86,7 @@ MI_FULL = re.compile(r'(?<![\w.])(?:Mich(?:igan|\.)?\s?Comp(?:iled|\.)?\s?Laws(?
                      r',?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)?\s*(\d{1,3})\.(\d{1,4}[a-z]{0,2})(?![\w-]|\.\d)' + SUBS)
 MI_SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)(\d{1,3})\.(\d{1,4}[a-z]{0,2})(?![\w-]|\.\d)' + SUBS)
 MI_CONST = re.compile(r'\bMich(?:igan|\.)?\s?Const(?:itution|\.)?(?:\s?(?:of\s)?1963)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)(?![\w-])' + SUBS)
-_ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX']
+_ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI', 'XXII', 'XXIII', 'XXIV']
 # Iowa Code: "Iowa Code § 614.1(4)", "Iowa Code Ann. § 709.4", "I.C.A. § 232.2"; chapters map to the site's title keys
 # (data/raw/statecodes/ia-chapters.json). Opinions from 1970 on.
 IA_FULL = re.compile(r'(?<![\w.])(?:Iowa\s+Code(?:\s+Ann(?:otated|\.)?)?(?:\s?\(\d{4}\))?|I\.\s?C\.\s?A\.)\s*,?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)\s*(\d{1,3}[A-Z]{0,2})\.(\d{1,4}[A-Z]{0,2})(?![\w-]|\.\d)' + SUBS)
@@ -95,6 +95,11 @@ try:
     IA_CH2T = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'ia-chapters.json'), encoding='utf-8'))
 except OSError:
     IA_CH2T = {}
+# Utah Code: "Utah Code Ann. § 76-5-203(1)", "Utah Code § 78B-2-307", "U.C.A. § 63G-2-201"; title = the part before the
+# first hyphen. Opinions from 1990 on (older cites use titles since split, such as 63 and 78). Constitution of Utah: any year.
+UT_FULL = re.compile(r'(?<![\w.])(?:Utah\s+Code(?:\s+Ann(?:otated|\.)?)?(?:\s?\(\d{4}[^)]{0,20}\))?|U\.\s?C\.\s?A\.(?:\s?\(?1953\)?)?)\s*,?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)\s*(\d{1,2}[A-Z]?)-(\d{1,3}[a-z]?)-(\d{1,4}(?:\.\d{1,2})?)(?![\w-]|\.\d)' + SUBS)
+UT_SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)(\d{1,2}[A-Z]?)-(\d{1,3}[a-z]?)-(\d{1,4}(?:\.\d{1,2})?)(?![\w-]|\.\d)' + SUBS)
+UT_CONST = re.compile(r'\bUtah\s+Const(?:itution|\.)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)(?![\w-])' + SUBS)
 try:
     CA_ADDED = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'ca-added.json'), encoding='utf-8'))
 except OSError:
@@ -312,6 +317,40 @@ def scan(text, year, keys):
                 if k in ia_full and not any(x[0] <= m.start() < x[1] for x in spans):
                     hits[k][0] += 1
                     p = subs_path(m.group(3))
+                    if p:
+                        hits[k][1].add(p)
+    # Utah: a bare "§ 76-5-203" counts only when the opinion cited that section in full
+    for m in UT_CONST.finditer(text):
+        a = m.group(1)
+        a = _ROM[int(a)] if a.isdigit() and int(a) < len(_ROM) else a.upper()
+        k = f'utcons/{a}-{m.group(2)}'
+        if k not in keys:
+            continue
+        h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+        h[0] += 1
+        spans.append((m.start(), m.end()))
+        p = subs_path(m.group(3))
+        if p:
+            h[1].add(p)
+    if not year or year >= 1990:
+        ut_full = set()
+        for m in UT_FULL.finditer(text):
+            k = f'ut{m.group(1).lower()}/{m.group(1)}-{m.group(2)}-{m.group(3)}'
+            if k not in keys:
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group(4))
+            if p:
+                h[1].add(p)
+            ut_full.add(k)
+        if ut_full:
+            for m in UT_SHORT.finditer(text):
+                k = f'ut{m.group(1).lower()}/{m.group(1)}-{m.group(2)}-{m.group(3)}'
+                if k in ut_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(4))
                     if p:
                         hits[k][1].add(p)
     rule_full = collections.defaultdict(set)

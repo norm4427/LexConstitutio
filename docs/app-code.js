@@ -56,7 +56,7 @@
     const r = rule(k);
     if (r) return 'Rule ' + r[2];
     if (/^plan-/.test(k)) return 'Reorganization Plan ' + k.slice(5);
-    if (/^[a-z]{2}cons$/.test(t)) { const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k); if (c) return `Art. ${c[1]}, § ${c[2]}`; }
+    if (/^[a-z]{2}cons$/.test(t)) { if (k === 'Preamble') return 'Preamble'; const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k); if (c) return `Art. ${c[1]}, § ${c[2]}`; }
     return '§ ' + k;
   }
   function cite(t, k, sub) {
@@ -64,6 +64,7 @@
     if (r) return `${RULES[r[1]][0]} ${r[2]}${s}`;
     const J = jur(t);
     if (J && J.codes) { const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k); return t === 'cacons' && c ? `Cal. Const. art. ${c[1]}, § ${c[2]}${s}` : `${jt(J, t).cite || J.cite} § ${k}${s}`; }
+    if (J && J.const && /cons$/.test(t) && k === 'Preamble') return `${J.const} pmbl.`;
     if (J && J.const && /cons$/.test(t)) { const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k); if (c) return `${J.const} art. ${c[1]}, § ${c[2]}${s}`; }
     if (J) return `${J.cite} ${k}${s}`;
     return `${t.replace(/a$/i, '')} U.S.C. ${/^plan-/.test(k) ? 'App. ' + k : '§ ' + k}${s}`;
@@ -147,6 +148,11 @@
     if (d) return secHref('mi' + d[1], `${d[1]}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
     d = /^mich(?:igan|\.)?\s*const(?:itution|\.)?(?:\s*of\s*1963)?,?\s*art(?:icle|\.)?\s*([ivxl]+)\s*,?\s*(?:§+|sec(?:tion|\.)?)?\s*(\d+[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d) return secHref('micons', `${d[1].toUpperCase()}-${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
+    const UT = window.USC_STATES && window.USC_STATES.ut;
+    d = UT && /^(?:utah\s+code(?:\s+ann(?:otated|\.)?)?|u\.\s?c\.\s?a\.)\s*§*\s*(\d{1,2}[a-z]?)-(\d{1,3}[a-z]?)-(\d{1,4}(?:\.\d{1,2})?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('ut' + d[1].toLowerCase(), `${d[1].toUpperCase()}-${d[2].toLowerCase()}-${d[3]}`, (d[4].match(/\w+/g) || []).join('/'));
+    d = UT && /^utah\s+const(?:itution|\.)?,?\s+art(?:icle|\.)?\s+([ivxl]+)\s*,?\s*(?:§|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)\s*$/i.exec(v);
+    if (d) return secHref('utcons', `${d[1].toUpperCase()}-${d[2].toLowerCase()}`);
     const IA = window.USC_STATES && window.USC_STATES.ia;
     d = IA && /^(?:iowa\s+code(?:\s+ann(?:otated|\.)?)?|i\.\s?c\.\s?a\.)\s*§*\s*(\d{1,3}[a-z]{0,2})\.(\d{1,4}[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d && IA.chmap && IA.chmap[d[1].toUpperCase()]) return secHref('ia' + IA.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));
