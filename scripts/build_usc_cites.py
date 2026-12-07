@@ -80,6 +80,13 @@ CA_FULL = re.compile(r'\bCal(?:ifornia|\.)\s?(?:' + '|'.join(f'(?P<{c}>{p})' for
                      r'(?P<num>\d+(?:\.\d+)*[a-z]?)(?![\w-]|\.\d)' + r'(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
 CA_SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)(\d+(?:\.\d+)*[a-z]?)(?![\w-]|\.\d)' + SUBS)
 CA_CONST = re.compile(r'\bCal(?:ifornia|\.)\s?Const(?:itution|\.)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+(?:\s?[A-D])?)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d+(?:\.\d+)?[a-z]?)(?![\w-])' + SUBS)
+# Michigan Compiled Laws: "Mich. Comp. Laws § 750.316", "MCL 750.316", "M.C.L.A. § 600.2912a"; the 1970 compilation
+# numbering, so opinions from 1970 on. Constitution of 1963: "Mich. Const. art. 1, § 11" (Arabic or Roman article).
+MI_FULL = re.compile(r'(?<![\w.])(?:Mich(?:igan|\.)?\s?Comp(?:iled|\.)?\s?Laws(?:\s?Ann(?:otated|\.)?)?(?:\s?\([^)]{0,25}\))?|M\.?\s?C\.?\s?L\.?(?:\s?A\.?)?)'
+                     r',?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)?\s*(\d{1,3})\.(\d{1,4}[a-z]{0,2})(?![\w-]|\.\d)' + SUBS)
+MI_SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)(\d{1,3})\.(\d{1,4}[a-z]{0,2})(?![\w-]|\.\d)' + SUBS)
+MI_CONST = re.compile(r'\bMich(?:igan|\.)?\s?Const(?:itution|\.)?(?:\s?(?:of\s)?1963)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)(?![\w-])' + SUBS)
+_ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX']
 try:
     CA_ADDED = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'ca-added.json'), encoding='utf-8'))
 except OSError:
@@ -238,6 +245,41 @@ def scan(text, year, keys):
                     k = next(iter(ks))
                     hits[k][0] += 1
                     p = subs_path(m.group(2))
+                    if p:
+                        hits[k][1].add(p)
+    # Michigan: a bare "§ 750.316" counts only when the opinion cited that section in full
+    if not year or year >= 1970:
+        mi_full = set()
+        for m in MI_FULL.finditer(text):
+            k = f'mi{m.group(1)}/{m.group(1)}.{m.group(2)}'
+            if k not in keys:
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group(3))
+            if p:
+                h[1].add(p)
+            mi_full.add(k)
+        if not year or year >= 1964:
+            for m in MI_CONST.finditer(text):
+                a = m.group(1)
+                a = _ROM[int(a)] if a.isdigit() and int(a) < len(_ROM) else a.upper()
+                k = f'micons/{a}-{m.group(2)}'
+                if k not in keys:
+                    continue
+                h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+                h[0] += 1
+                spans.append((m.start(), m.end()))
+                p = subs_path(m.group(3))
+                if p:
+                    h[1].add(p)
+        if mi_full:
+            for m in MI_SHORT.finditer(text):
+                k = f'mi{m.group(1)}/{m.group(1)}.{m.group(2)}'
+                if k in mi_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(3))
                     if p:
                         hits[k][1].add(p)
     rule_full = collections.defaultdict(set)

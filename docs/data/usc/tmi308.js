@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["mi308"]={"t":"mi308","h":"Commercial Fishing","pos":true,"tree":[["act","","Act 179 of 1935",[["308.141","Commercial fishing within three miles of Fort Gratiot light; unlawful","",0],["308.142","Person; definition","",0],["308.143","Violation of act; penalty","",0]]]]};

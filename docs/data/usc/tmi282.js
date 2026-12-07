@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["mi282"]={"t":"mi282","h":"Soil Conservation","pos":true,"tree":[["act","","E.R.O. No. 1995-15",[["282.201","Transfer of powers and duties of office of state soil conservation committee to director of department of agriculture by type III transfer","",0]]]]};

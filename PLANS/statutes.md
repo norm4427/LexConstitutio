@@ -38,7 +38,18 @@ choices still go to DECISIONS.md.
   "Cal. Const. art. I, § 13", from 1995 on (after the 1994 Family Code), never before the year a section was added when its
   history says so (`ca-added.json`); a bare "§ 187" counts only when one California code's § 187 was cited in full.
   2,358 sections cited, 6,149 decision-section pairs; hand check of 40 random rows: 40 correct.
-- Next states (check each source's terms first): Utah, Iowa, Michigan. Then phase 5 refresh in the runner.
+- **Michigan live Dec 7** (`#/code/mi`, title keys `mi<chapter>` such as `mi750`, constitution `micons`): 43,767 sections
+  (40,691 in force) in 205 chapters plus the Constitution of 1963, from the Legislature's full-text XML
+  (legislature.mi.gov/documents/mcl/, one UTF-16 file per chapter, saved to data/raw/statecodes/mi/). License check: the
+  Legislature's Automated Data Collection Policy permits automated collection at no more than one request a second and
+  points to these XML files; statute text is not copyrightable. Citations ("Mich. Comp. Laws §", "MCL", "M.C.L.A.",
+  "Mich. Const. art. 1, § 11" with Arabic or Roman articles) from 1970 on (the 1970 compilation): 774 sections cited,
+  1,394 decision-section pairs; hand check of 30 random rows: 30 correct.
+- **Utah: not added.** The official XML needs a developer token (an account, which the owner would have to create) and
+  the site terms allow personal use and attributed reuse but give no bulk licence. Ask the owner before going further.
+- Next states (check each source's terms first): Iowa, then others with official bulk files. Then phase 5 refresh in the
+  runner. The search index (find.js) is now 12 MB with Michigan's catchlines; split it by jurisdiction if more states
+  with headings are added.
 
 ## Sources (all free to reuse)
 | Source | What | License |

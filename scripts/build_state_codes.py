@@ -14,7 +14,7 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
-import collections, glob, html, json, os, re, subprocess, sys
+import collections, datetime, glob, html, json, os, re, subprocess, sys
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -418,7 +418,7 @@ def ca_table(t):
     return f'<table class="usc-table">{"".join(rows)}</table>'
 
 
-def ca_blocks(xml):
+def ca_blocks(xml, scheme='ca'):
     """CAML text -> blocks [depth, anchor, html]; labels (a) > (1) > (A) > (i) > (I) give the anchors (a/1/A)."""
     try:
         root = ET.fromstring(xml)
@@ -448,13 +448,17 @@ def ca_blocks(xml):
                 kind = 'D'
             elif lab.islower():
                 kind = 'L'
-                if CA_ROMAN.fullmatch(lab) and not (len(lab) == 1 and 'L' in prev and len(prev['L']) == 1 and ord(prev['L']) == ord(lab) - 1) and ('U' in ks or 'R' in ks):
+                after_letter = len(lab) == 1 and 'L' in prev and len(prev['L']) == 1 and ord(prev['L']) == ord(lab) - 1
+                if scheme == 'mi':   # Michigan: (1) > (a) > (i) > (A)
+                    if CA_ROMAN.fullmatch(lab) and ('R' in ks or (lab == 'i' and 'L' in ks and not after_letter)):
+                        kind = 'R'
+                elif CA_ROMAN.fullmatch(lab) and not after_letter and ('U' in ks or 'R' in ks):
                     kind = 'R'
             else:
                 kind = 'U'
-                if CA_ROMAN.fullmatch(lab) and 'R' in ks and not ('U' in prev and len(prev['U']) == 1 and len(lab) == 1 and ord(prev['U']) == ord(lab) - 1):
+                if scheme != 'mi' and CA_ROMAN.fullmatch(lab) and 'R' in ks and not ('U' in prev and len(prev['U']) == 1 and len(lab) == 1 and ord(prev['U']) == ord(lab) - 1):
                     kind = 'RU'
-            order = ['L', 'D', 'U', 'R', 'RU']
+            order = ['D', 'L', 'R', 'U', 'RU'] if scheme == 'mi' else ['L', 'D', 'U', 'R', 'RU']
             if kind in ks:
                 stack = stack[:ks.index(kind)]
             else:
@@ -582,7 +586,105 @@ def build_ca():
             'home': 'https://leginfo.legislature.ca.gov/faces/codes.xhtml', 'titles': titles}, []
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca}
+# ---------------------------------------------------------------- Michigan
+def mi_hist(sec):
+    rows = []
+    ht = sec.findtext('HistoryText') or ''
+    for item in re.findall(r'<HistoryData>(.*?)</HistoryData>', ht, re.S):
+        txt = html.unescape(re.sub('<[^>]+>', '', item)).strip().rstrip(';').strip()
+        if not txt:
+            continue
+        d = re.search(r'Eff\.\s*([A-Z][a-z]+\.? \d{1,2}, \d{4})', txt)
+        y = re.search(r'\b(1[89]\d\d|20\d\d)\b', txt)
+        rows.append([txt, iso(d.group(1)) if d else (y.group(1) if y else ''), '', ''])
+    return rows
+
+
+def build_mi():
+    files = glob.glob(os.path.join(RAW, 'mi', 'Chapter_*.xml'))
+    if not files:
+        sys.exit('Download the chapter XML files from https://legislature.mi.gov/documents/mcl/ (at most 1 request a second) '
+                 'into data/raw/statecodes/mi/ as Chapter_<n>.xml')
+    titles, finds, newest = [], [], ''
+    for fp in sorted(files, key=lambda f: int(re.search(r'_(\d+)\.xml$', f).group(1))):
+        root = ET.parse(fp).getroot()
+        cnum = (root.findtext('Name') or '').strip()
+        const = cnum == '1'
+        key = 'micons' if const else 'mi' + cnum
+        sections = []
+
+        def walk(node):
+            kids = []
+            coll = node.find('MCLDocumentInfoCollection')
+            for c in (coll if coll is not None else []):
+                if c.tag == 'MCLSectionInfo':
+                    num = (c.findtext('MCLNumber') or '').strip()
+                    if const:
+                        m = re.match(r'Article\s+([IVXL]+)\W+(\d+\w*)', num)
+                        if not m:
+                            continue
+                        num = f'{m.group(1)}-{m.group(2)}'
+                    if not num or any(x[0] == num for x in sections):
+                        continue
+                    body = c.findtext('BodyText') or ''
+                    body = re.sub(r'<(/?)P\b', r'<\1p', body)
+                    body = re.sub(r'<Paragraph-Number>\s*(.*?)\s*</Paragraph-Number>\s*<p>', lambda q: '<p>' + q.group(1) + ' ', body, flags=re.S)
+                    body = re.sub(r'</?(?:Section-Body|Paragraph)(?=[\s>/])[^>]*>', '', body)
+                    blocks = ca_blocks('<x>' + body + '</x>', 'mi') if body.strip() else []
+                    head = re.sub(r'\s+', ' ', c.findtext('CatchLine') or '').strip().rstrip('.')
+                    sec = {'n': (f'Art. {num.split("-")[0]}, § {num.split("-")[1]}.' if const else f'§ {num}.'), 'h': head}
+                    if (c.findtext('Repealed') or '') == 'true':
+                        sec['st'] = 'repealed'
+                    if blocks:
+                        sec['b'] = blocks
+                    hist = mi_hist(c)
+                    if hist:
+                        sec['hist'] = hist
+                        sec['src'] = '; '.join(U.esc(h[0]) for h in hist)
+                    ed = ' '.join(html.unescape(re.sub('<[^>]+>', ' ', x.findtext('Text') or '')) for x in c.iter('EditorsNoteInfo')).strip()
+                    if ed:
+                        sec['notes'] = [['Editor’s note', 'Editor’s note', f'<p>{U.esc(re.sub(r"\s+", " ", ed))}</p>']]
+                    sections.append((num, sec))
+                    kids.append([num, head, sec.get('st', ''), 0])
+                elif c.tag in ('MCLStatuteInfo', 'MCLDivisionInfo'):
+                    if c.tag == 'MCLStatuteInfo':
+                        kind, num = 'act', ''
+                        h = (c.findtext('ShortTitle') or '').strip() or (c.findtext('Name') or '').strip()
+                        nm = (c.findtext('Name') or '').strip()
+                        if nm and nm not in h and re.match(r'Act \d+ of \d{4}', nm):
+                            h = f'{h} ({nm})' if h else nm
+                        st = re.sub(r'\s+', ' ', c.findtext('ShortTitle') or '').strip()
+                        if st and len(st) > 6:
+                            finds.append([st.rstrip('.'), key, '', 1])
+                    else:
+                        kind = (c.findtext('DivisionType') or 'part').strip().lower()
+                        num = (c.findtext('DivisionNumber') or '').strip()
+                        h = (c.findtext('DivisionTitle') or '').strip()
+                    sub = walk(c)
+                    if sub:
+                        kids.append([kind, num, va_case(h) or h, sub])
+            return kids
+        tree = walk(root)
+        if len(tree) == 1 and isinstance(tree[0][3], list) and const:
+            tree = tree[0][3]
+        if not sections:
+            continue
+        nsh = write_jur(key, tree, sections)
+        th = va_case((root.findtext('Title') or '').strip())
+        U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': th, 'pos': True, 'tree': tree}, key)
+        titles.append({'t': key, 'num': 'Const.' if const else cnum, 'h': th, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        newest = max(newest, datetime.date.fromtimestamp(os.path.getmtime(fp)).isoformat())
+        print(f'Michigan chapter {cnum}: {len(sections)} sections, {nsh} shards', flush=True)
+    titles.sort(key=lambda x: (x['t'] != 'micons', int(x['num']) if x['num'].isdigit() else 0))
+    finds = []   # act short titles need the act's own first section; left for a later pass
+    return {'name': 'Michigan Compiled Laws', 'short': 'MCL', 'tl': 'Chapter', 'const': 'Mich. Const.', 'through': '',
+            'law': f'XML files from the Legislative Service Bureau, downloaded {datetime.date.today().strftime("%B")} {datetime.date.today().day}, {datetime.date.today().year}',
+            'ex': '750.316', 'cite': 'Mich. Comp. Laws §',
+            'src': 'Michigan Compiled Laws and the Michigan Constitution of 1963, from the Michigan Legislature’s full-text XML files (legislature.mi.gov/documents/mcl/, Legislative Service Bureau). Statute text, catchlines and history.',
+            'home': 'https://legislature.mi.gov/Laws/ChapterIndex', 'titles': titles}, finds
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi}
 
 
 def main():
