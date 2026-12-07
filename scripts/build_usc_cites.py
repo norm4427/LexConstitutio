@@ -53,6 +53,13 @@ SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)' + SEC + SUBS + r'(?![\w(]|\s*
 RULE_FULL = re.compile(r'\bFed(?:eral|\.)\s?R(?:ules?|\.)\s?(?:of\s+)?(Civ|Crim|Evid|App)(?:il|inal|ence|ellate)?\.?\s?(?:P(?:roc(?:edure)?)?\.?)?\s*(\d+(?:\.\d+)?)' + SUBS)
 DC_FULL = re.compile(r'\bD\.\s?C\.\s?(?:Official\s)?Code(?:\s?Ann\.)?(?:\s?\(\d{4}\))?\s*§§?\s*(\d{1,2}[A-Z]?)-(\d+(?:\.\d+)*[a-z]?)' + SUBS)
 DC_SHORT = re.compile(r'§§?\s*(\d{1,2}[A-Z]?)-(\d+(?:\.\d+)*[a-z]?)' + SUBS)
+VA_FULL = re.compile(r'(?<!W\.\s)(?<!W\.)(?<!West\s)\b(?:Va\.\s?Code(?:\s?Ann(?:otated)?\.?)?|Virginia\s+Code(?:\s+Annotated)?|Code\s+of\s+Virginia)'
+                     r'(?:,?\s?\((?:Repl\.\s?Vol\.\s?)?\d{4}(?:\s?(?:&|and)\s?(?:Cum\.\s?)?Supp\.(?:\s?\d{4})?)?\))?,?\s*§§?\s*'
+                     r'(\d{1,2}(?:\.\d{1,2}[A-Z]?)?)-(\d+(?:\.\d+)*(?::\d+)?)(?![\w-])' + SUBS)
+VA_SHORT = re.compile(r'§§?\s*(\d{1,2}(?:\.\d{1,2}[A-Z]?)?)-(\d+(?:\.\d+)*(?::\d+)?)(?![\w-])' + SUBS)
+# state codes (build_state_codes.py): (prefix, full cite, short cite, first opinion year). D.C.: from 2002, after the
+# 2001 recodification renumbered the Code. Virginia: from 1950, the Code of 1950 (later titles took new numbers, 18.1 -> 18.2).
+STATE_CITES = [('dc', DC_FULL, DC_SHORT, 2002), ('va', VA_FULL, VA_SHORT, 1950)]
 RULE_SHORT = re.compile(r'\bRules?\s+(\d+(?:\.\d+)?)' + SUBS)
 TAGS = re.compile(r'<[^>]+>')
 ABBR = re.compile(r'(?:\b(?:U\.S\.C|U\.\sS\.\sC|v|Inc|Co|Corp|No|Nos|Stat|Cir|Cl|App|Supp|F|Fed|R|Civ|Crim|Evid|P|e\.g|i\.e|cf|Id|id|Jr|Sr|St|Mr|Ms|Dr|Ct|Ed|ed|al|Pub|L|Rev|Gen|Art|art|Const|amend|ch|cl|seq|pp?|n|nn|S|U|C|A|J|Ann|Rptr|Wash|Dist|Cal|Mass|Pa|Ill|Tex|Fla|Mich|Ohio|Va|Md|Ga|N\.Y|N\.J|D\.C)\.)$')
@@ -152,11 +159,13 @@ def scan(text, year, keys):
                 pos = n.end()
     for m in OF_TITLE.finditer(text):
         add(m.group(3), m.group(1), m.group(2), (m.start(), m.end()))
-    # D.C. Code (build_state_codes.py): only opinions from 2002 on, after the 2001 recodification renumbered the Code
-    if not year or year >= 2002:
-        dc_full = set()
-        for m in DC_FULL.finditer(text):
-            k = f'dc{m.group(1).lower()}/{m.group(1)}-{m.group(2)}'
+    # state codes: a bare "§ 22-4504" counts only when the same opinion cites that section in full
+    for pre, FULLRE, SHORTRE, since in STATE_CITES:
+        if year and year < since:
+            continue
+        st_full = set()
+        for m in FULLRE.finditer(text):
+            k = f'{pre}{m.group(1).lower()}/{m.group(1)}-{m.group(2)}'
             if k in keys:
                 h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
                 h[0] += 1
@@ -164,11 +173,11 @@ def scan(text, year, keys):
                 p = subs_path(m.group(3))
                 if p:
                     h[1].add(p)
-                dc_full.add(k)
-        if dc_full:
-            for m in DC_SHORT.finditer(text):
-                k = f'dc{m.group(1).lower()}/{m.group(1)}-{m.group(2)}'
-                if k in dc_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                st_full.add(k)
+        if st_full:
+            for m in SHORTRE.finditer(text):
+                k = f'{pre}{m.group(1).lower()}/{m.group(1)}-{m.group(2)}'
+                if k in st_full and not any(x[0] <= m.start() < x[1] for x in spans):
                     hits[k][0] += 1
                     p = subs_path(m.group(3))
                     if p:

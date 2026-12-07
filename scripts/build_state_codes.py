@@ -9,6 +9,8 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
   dc   Code of the District of Columbia, the Council's own codified XML (github.com/DCCouncil/law-xml-codified, latest
        publication branch, cloned to data/raw/statecodes/dc). Statute text and the Council's history and notes; the
        Uniform Commercial Code official comments (copyright ALI/ULC) are left out.
+  va   Code of Virginia, the General Assembly's Law Library CSV downloads (law.lis.virginia.gov/law-library/, one file per
+       title, saved to data/raw/statecodes/va/). Statute text and history lines only (no annotations).
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
@@ -186,15 +188,198 @@ def build_dc():
     titles.sort(key=lambda x: (int(re.match(r'\d+', x['num']).group()), x['num']))
     return {'name': 'Code of the District of Columbia', 'short': 'D.C. Code', 'through': through, 'law': lawdoc,
             'src': 'Code of the District of Columbia, published by the Council of the District of Columbia (code.dccouncil.gov; codified XML at github.com/DCCouncil/law-xml-codified). Statute text, history and the Council’s notes; the Uniform Commercial Code official comments are not reproduced.',
-            'home': 'https://code.dccouncil.gov/us/dc/council/code', 'cite': 'D.C. Code §', 'titles': titles}, finds
+            'home': 'https://code.dccouncil.gov/us/dc/council/code', 'cite': 'D.C. Code §', 'ex': '22-4504', 'titles': titles}, finds
 
 
-ADAPTERS = {'dc': build_dc}
+def write_jur(key, tree, sections):
+    """Shard a jurisdiction's title (sections: [(num, sec)]) and write its outline; fills each leaf's shard number."""
+    shard, size, out, shard_of = {}, 0, [], {}
+    for num, sec in sections:
+        s = len(json.dumps(sec, ensure_ascii=False))
+        if size and size + s > U.SHARD_BYTES:
+            out.append(shard); shard, size = {}, 0
+        shard[num] = sec
+        shard_of[num] = len(out)
+        size += s
+    if shard:
+        out.append(shard)
+    d = os.path.join(U.SHARDS, key)
+    os.makedirs(d, exist_ok=True)
+    for f in glob.glob(os.path.join(d, '*.js')):
+        os.remove(f)
+    for i, sh in enumerate(out):
+        U.write_js(os.path.join(d, f'{i}.js'), 'USC_S', sh, f'{key}/{i}')
+
+    def fill(n):
+        for c in n:
+            if isinstance(c[3], list):
+                fill(c[3])
+            else:
+                c[3] = shard_of.get(c[0], 0)
+    fill(tree)
+    return len(out)
+
+
+# ---------------------------------------------------------------- Virginia
+VA_KEEP = {'b', 'i', 'em', 'strong', 'sup', 'sub', 'br', 'table', 'thead', 'tbody', 'tr', 'td', 'th'}
+VA_SEC = re.compile(r'^(?:https?://law\.lis\.virginia\.gov)?/vacode/(?:title[^/]*/chapter[^/]*/section)?([0-9][0-9A-Za-z.]*-[0-9][0-9A-Za-z.:]*)/?$')
+VA_HIST = re.compile(r'^(?=.*(?:\b(?:cc?|pp?)\. \d|Code \d{4}|R\. ?P\.|Acts of \d{4}))(?:\d{4}(?:-\d+)?,|Code \d{4}|R\. ?P\.|Acts \d{4}|Michie |Const\., §|§ [\d.]+-[\d.:]+; \d{4}|Chapter \d+ of the Acts of)')
+VA_LAB = re.compile(r'^([A-Z]{1,2}|\d{1,3}|[a-z]{1,2}|\((?:[ivxl]+|[a-z]|\d+)\))\.?\s')
+
+
+VA_SMALL = set('a an and as at by for from in into of on or the to under with nor but per via'.split())
+
+
+def va_case(h):
+    """Title-case headings printed in capitals ("CRIMES AND OFFENSES GENERALLY")."""
+    h = h.strip().rstrip('.')
+    if not re.search('[A-Z]{3}', h) or re.search('[a-z]', h):
+        return h
+    words = h.lower().split(' ')
+    return ' '.join(w if (i and w in VA_SMALL) else w[:1].upper() + w[1:] for i, w in enumerate(words))
+
+
+def va_title_key(sec):
+    return 'va' + sec.split('-')[0].lower()
+
+
+def va_clean(h):
+    """Sanitize one paragraph of the Law Library's HTML: keep simple formatting and tables, point Code links at the site."""
+    def tag(m):
+        close, name, attrs = m.group(1), m.group(2).lower(), m.group(3) or ''
+        if name == 'a':
+            if close:
+                return '</a>'
+            href = re.search(r'''href=['"]([^'"]*)['"]''', attrs)
+            href = (href.group(1) if href else '').strip()
+            s = VA_SEC.match(href)
+            if s:
+                return f'<a href="#/code/{va_title_key(s.group(1))}/{s.group(1)}">'
+            if re.match(r'https?://(?:legacy)?lis\.virginia\.gov/', href, re.I):
+                return f'<a href="{html.escape(href)}" target="_blank" rel="noopener">'
+            return '<a>'
+        if name in VA_KEEP:
+            if name == 'table' and not close:
+                return '<table class="usc-table">'
+            return f'<{close}{name}>'
+        return ''
+    h = re.sub(r'<(/?)([A-Za-z][A-Za-z0-9]*)([^>]*)>', tag, h)
+    return re.sub(r'<a>(.*?)</a>', r'\1', h, flags=re.S).replace('&nbsp;', ' ').strip()
+
+
+def va_hist(p):
+    """The history paragraph ("Code 1950, § 18.1-1; 1975, cc. 14, 15; 2005, c. 839.") as one row per law."""
+    rows = []
+    for item in re.split(r';\s*(?![^<]*</a>)', p):
+        txt = html.unescape(re.sub('<[^>]+>', '', item)).strip().rstrip('.').strip()
+        if not txt:
+            continue
+        y = re.search(r'\b(1[6-9]\d\d|20\d\d)\b', txt)
+        a = re.search(r'''href=['"](https?://(?:legacy)?lis\.virginia\.gov/[^'"]+)['"]''', item, re.I)
+        rows.append([txt, y.group(1) if y else '', '', a.group(1) if a else ''])
+    return rows
+
+
+def va_section(num, head, body):
+    paras = [x for x in re.findall(r'<p[^>]*>(.*?)</p>', body, re.S)] or [body]
+    paras = [x for x in paras if re.sub(r'<[^>]+>|&nbsp;|\s', '', x)]
+    sec = {'n': f'§ {num}.', 'h': head.strip().rstrip('.')}
+    first = html.unescape(re.sub('<[^>]+>', '', paras[0] if paras else '')).strip()
+    m = re.match(r'(Repealed|Expired|Reserved|Omitted|Transferred)\b', head.strip()) or re.match(r'(Repealed|Expired)\b', first)
+    if m:
+        sec['st'] = m.group(1).lower()
+    hist = []
+    if paras and not m:
+        last = html.unescape(re.sub('<[^>]+>', '', paras[-1])).strip()
+        if VA_HIST.match(last):
+            hist = va_hist(paras.pop())
+    blocks, stack = [], []   # stack: [(kind, label)]
+    for p in paras:
+        h = va_clean(p)
+        txt = html.unescape(re.sub('<[^>]+>', '', h)).strip()
+        lm = VA_LAB.match(txt)
+        if lm:
+            lab = lm.group(1)
+            kind = 'P' if lab.startswith('(') else 'U' if lab.isupper() else 'D' if lab.isdigit() else 'L'
+            ks = [k for k, _ in stack]
+            if kind in ks:
+                stack = stack[:ks.index(kind)]
+            stack.append((kind, lab.strip('()')))
+            anchor = '/'.join(x for _, x in stack)
+            h = re.sub(r'^((?:<[^>]+>)*)\s*' + re.escape(lab) + r'\.?', lambda q: q.group(1) + f'<b class="usc-num">{U.esc(lab)}{"" if lab.startswith("(") else "."}</b>', h, count=1)
+            blocks.append([len(stack), anchor, h])
+        else:
+            blocks.append([len(stack), '/'.join(x for _, x in stack), h])
+    if blocks:
+        sec['b'] = blocks
+    if hist:
+        sec['hist'] = hist
+        sec['src'] = '; '.join(U.esc(x[0]) for x in hist)
+    return sec
+
+
+def va_tkey(n):
+    a, _, b = n.partition('.')
+    d = re.match(r'\d*', b).group()
+    return (int(a), int(d) if d else -1, b)
+
+
+def build_va():
+    import csv
+    csv.field_size_limit(10 ** 9)
+    files = sorted(glob.glob(os.path.join(RAW, 'va', 'CoVTitle_*.csv')))
+    if not files:
+        sys.exit('Download the titles first: https://law.lis.virginia.gov/law-library/ (CSV links) into data/raw/statecodes/va/')
+    posted = max(os.path.getmtime(f) for f in files)
+    titles = []
+    LEVELS = [('SubTitle', 'subtitle'), ('Part', 'part'), ('Chapter', 'chapter'), ('Article', 'article'), ('SubPart', 'subpart')]
+    for fp in files:
+        rows = list(csv.DictReader(open(fp, encoding='utf-8-sig', newline='')))
+        if not rows:
+            continue
+        tnum = rows[0]['TitleNum'].strip()
+        key = 'va' + tnum.lower()
+        th = va_case(rows[0]['TitleName'])
+        tree, nodes, sections, seen = [], {}, [], set()
+        for r in rows:
+            num = r['Section'].strip()
+            if not num or num in seen:
+                continue
+            seen.add(num)
+            kids, path = tree, ()
+            for col, kind in LEVELS:
+                n, nm = (r.get(col + 'Num') or '').strip(), (r.get(col + 'Name') or '').strip()
+                if not n and not nm:
+                    continue
+                path += ((kind, n, nm),)
+                if path not in nodes:
+                    node = [kind, n, va_case(nm), []]
+                    kids.append(node)
+                    nodes[path] = node
+                kids = nodes[path][3]
+            sec = va_section(num, r['Title'] or '', r['Body'] or '')
+            sections.append((num, sec))
+            kids.append([num, sec['h'], sec.get('st', ''), 0])
+        nsh = write_jur(key, tree, sections)
+        U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': th, 'pos': True, 'tree': tree}, key)
+        titles.append({'t': key, 'num': tnum, 'h': th, 'n': len(sections), 'live': sum(1 for _, s in sections if not s.get('st'))})
+        print(f'Virginia title {tnum}: {len(sections)} sections, {nsh} shards', flush=True)
+    titles.sort(key=lambda x: va_tkey(x['num']))
+    import datetime
+    day = datetime.date.fromtimestamp(posted)
+    return {'name': 'Code of Virginia', 'short': 'Va. Code', 'through': '', 'ex': '18.2-308',
+            'law': f'as posted by the Virginia Law Library, {day.strftime("%B")} {day.day}, {day.year}',
+            'src': 'Code of Virginia, from the Virginia General Assembly’s Law Library downloads (law.lis.virginia.gov, Division of Legislative Automated Systems). Statute text and history lines only; the annotated Code’s notes and annotations are not reproduced.',
+            'home': 'https://law.lis.virginia.gov/vacode/', 'cite': 'Va. Code §', 'titles': titles}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va}
 
 
 def main():
     if '--upload' in sys.argv:
-        subprocess.run([U.RCLONE, 'copy', U.SHARDS, U.REMOTE, '--include', 'dc*/*.js', '--checksum', '--transfers', '16'], check=True)
+        inc = sum((['--include', f'{j}*/*.js'] for j in ADAPTERS), [])
+        subprocess.run([U.RCLONE, 'copy', U.SHARDS, U.REMOTE, *inc, '--checksum', '--transfers', '16'], check=True)
         return
     want = [a for a in sys.argv[1:] if a in ADAPTERS] or list(ADAPTERS)
     path = os.path.join(U.OUT, 'states.js')

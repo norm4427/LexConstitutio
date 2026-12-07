@@ -21,8 +21,15 @@ choices still go to DECISIONS.md.
   copyrightable (Georgia v. Public.Resource.Org, 2020); the Council's 2013 counsel letter claims copyright only in the Lexis
   annotations, which this XML does not contain; the UCC official comments (ALI/ULC copyright) are dropped. D.C. Code
   citations matched in opinions from 2002 on (after the 2001 recodification): 1,256 citing references to 549 sections.
-- Next states (check each source's terms first): Virginia (law.lis.virginia.gov data, statute text only), California
-  (leginfo public download), Utah, Iowa, Michigan. - Next: phase 4 state codes (license check per state, recorded here), then phase 5 refresh in the runner.
+- **Virginia live Dec 7** (`#/code/va`, title keys `va<title>` such as `va18.2`): 33,574 sections (31,320 in force) from the
+  General Assembly's Law Library downloads (law.lis.virginia.gov/law-library/, one CSV per title, saved to
+  data/raw/statecodes/va/). License check: the Law Library posts the CSVs for download with no use restriction; the LIS
+  "personal and non-commercial use" terms cover its APIs, which are not used; statute text is not copyrightable, and the
+  online Code excludes the publisher's (Michie) annotations, so only text and history lines are reproduced. Virginia Code
+  citations ("Va. Code Ann. §", "Virginia Code §", "Code of Virginia §"; not "W. Va. Code") matched from 1950 on: 855 citing
+  references to 436 sections; hand check of 30 random rows: 30 correct (an earlier pass caught West Virginia cites, fixed).
+- Next states (check each source's terms first): California (leginfo public download), Utah, Iowa, Michigan. Then phase 5
+  refresh in the runner.
 
 ## Sources (all free to reuse)
 | Source | What | License |

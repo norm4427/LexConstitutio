@@ -39,7 +39,7 @@
   const outline = t => local('t' + t, () => (window.USC_T || {})[t]);
   const counts = () => local('cc', () => window.USC_CC).catch(() => ({}));
   const states = () => local('states', () => window.USC_STATES).catch(() => ({}));
-  const jur = t => { const m = /^([a-z]{2})(\w+)$/.exec(t || ''); return m && window.USC_STATES && window.USC_STATES[m[1]] ? Object.assign({ key: m[1], num: m[2].toUpperCase() }, window.USC_STATES[m[1]]) : null; };
+  const jur = t => { const m = /^([a-z]{2})([\w.]+)$/.exec(t || ''); return m && window.USC_STATES && window.USC_STATES[m[1]] ? Object.assign({ key: m[1], num: m[2].toUpperCase() }, window.USC_STATES[m[1]]) : null; };
   const tname = t => { const J = jur(t); return J ? `${J.short} Title ${J.num}` : `Title ${t.replace(/a$/, ' App.')}`; };
   const shard = (t, n) => script(`${R2}text/${t}/${n}.js?rp=${RP}`, () => (window.USC_S || {})[`${t}/${n}`]);
   const CV = () => window.USC_CV || '';
@@ -63,6 +63,7 @@
     if (J) return `${J.cite} ${k}${s}`;
     return `${t.replace(/a$/i, '')} U.S.C. ${/^plan-/.test(k) ? 'App. ' + k : '§ ' + k}${s}`;
   }
+  const hDate = d => /^\d{4}$/.test(d || '') ? d : fmtDate(d);
   const secHref = (t, k, sub, tab) => hashFor(`code/${t}/${k}` + (sub ? '/' + sub : ''), { tab });
   const refHref = r => { const i = r.indexOf('/'); return secHref(r.slice(0, i), r.slice(i + 1)); };
   const refCite = r => { const i = r.indexOf('/'); return cite(r.slice(0, i), r.slice(i + 1)); };
@@ -135,6 +136,8 @@
     if (m) return secHref(m[1].toLowerCase(), m[2].replace('–', '-'), (m[3].match(/\w+/g) || []).join('/'));
     let d = /^d\.?\s?c\.?\s?(?:official\s)?code(?:\s?ann\.?)?\s*§*\s*(\d{1,2}[a-z]?)-(\d+(?:\.\d+)*[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d) return secHref('dc' + d[1].toLowerCase(), `${d[1].toUpperCase()}-${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
+    d = /^(?:va\.?\s?code(?:\s?ann\.?)?|virginia\s+code|code\s+of\s+virginia)\s*§*\s*(\d{1,2}(?:\.\d{1,2}[a-z]?)?)-(\d+(?:\.\d+)*(?::\d+)?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('va' + d[1].toLowerCase(), `${d[1].toUpperCase()}-${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
     m = /^(?:fed\.?\s?r\.?\s?|federal rules? of\s+)?(civ|crim|evid|app|frcp|frcrp|fre|frap)\.?(?:\s?p\.?|il procedure|inal procedure|ence|ellate procedure)?\s*(?:rule\s*)?(\d+(?:\.\d+)?)((?:\s?\(\w{1,4}\))*)\s*$/i.exec(v);
     if (m) {
       const s = { civ: 'Civil', frcp: 'Civil', crim: 'Crim', frcrp: 'Crim', evid: 'Evid', fre: 'Evid', app: 'App', frap: 'App' }[m[1].toLowerCase()];
@@ -171,7 +174,7 @@
       const J = ST[j];
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><span>${esc(J.short)}</span>`, esc(J.name),
         `${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections in force${J.through ? `, current through ${esc(fmtDate(J.through))}` : ''}${J.law ? ` (${esc(J.law)})` : ''}. Each section shows its text, its history, the official notes, and the decisions on this site that cite it.`)}
-        <section class="section code-home"><form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (${esc(J.cite)} 22-4504) or words from a heading" aria-label="Search"><button class="btn btn-primary">Search</button></form>
+        <section class="section code-home"><form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (${esc(J.cite)} ${esc(J.ex || '')}) or words from a heading" aria-label="Search"><button class="btn btn-primary">Search</button></form>
         <div class="code-titles" style="margin-top:18px">${J.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b>${esc(x.num)}</b><span>${esc(x.h)}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}</em></a>`).join('')}</div>
         <p class="attrib">${esc(J.src)} <a href="${esc(J.home)}" target="_blank" rel="noopener">Official site ↗</a></p></section></div>`;
       const f = app.querySelector('[data-code-search]');
@@ -270,7 +273,7 @@
         <div class="crumbs">${crumbs}</div>
         <h1><span class="code-cite">${esc(cite(t, k))}</span> ${esc(s.h)}</h1>
         ${s.st ? `<div class="code-status">${esc({ repealed: 'Repealed', transferred: 'Transferred', omitted: 'Omitted', renumbered: 'Renumbered', reserved: 'Reserved', vacant: 'Vacant' }[s.st] || s.st)}${s.st === 'transferred' || s.st === 'renumbered' ? ': see the note below for where it went' : ''}</div>` : ''}
-        <div class="publine">${[cr ? RULES[cr[1]][1] : J ? `${J.name}, Title ${J.num}, ${meta.h || ''}` : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${fmtDate(enacted[1])}`, lastAm && lastAm[1] && `last amended ${fmtDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}</div>
+        <div class="publine">${[cr ? RULES[cr[1]][1] : J ? `${J.name}, Title ${J.num}, ${meta.h || ''}` : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${hDate(enacted[1])}`, lastAm && lastAm[1] && `last amended ${hDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}</div>
         <div class="seg code-tabs" role="tablist">${tabs.map(([id, lab]) => `<a role="tab" class="${tab === id ? 'on' : ''}" href="${secHref(t, k, sub, id === 'text' ? undefined : id)}">${lab}</a>`).join('')}</div>
         <div id="code-pane"></div>
         <div class="code-pn">${prev ? `<a class="btn btn-ghost" href="${secHref(t, prev.k)}">← ${esc(label(t, prev.k))}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${secHref(t, next.k)}">${esc(label(t, next.k))} →</a>` : ''}</div>
@@ -281,8 +284,8 @@
           <dt>Title</dt><dd><a href="#/code/${esc(t)}">${J ? esc(J.num) : esc(t.replace(/a$/, ' App.'))}, ${esc(tcase(meta.h || ''))}</a></dd>
           ${L.path.length ? `<dt>Within</dt><dd>${L.path.filter(n => n[2]).map(n => esc((nodeLabel(n) ? nodeLabel(n) + ', ' : '') + tcase(n[2]))).join('<br>')}</dd>` : ''}
           ${s.st ? `<dt>Status</dt><dd>${esc(s.st)}</dd>` : ''}
-          ${enacted ? `<dt>Enacted</dt><dd>${enacted[3] ? `<a href="${esc(enacted[3])}" target="_blank" rel="noopener">${esc(enacted[0])}</a>` : esc(enacted[0])}${enacted[1] ? `, ${esc(fmtDate(enacted[1]))}` : ''}</dd>` : ''}
-          ${lastAm ? `<dt>Last amended</dt><dd>${lastAm[3] ? `<a href="${esc(lastAm[3])}" target="_blank" rel="noopener">${esc(lastAm[0])}</a>` : esc(lastAm[0])}${lastAm[1] ? `, ${esc(fmtDate(lastAm[1]))}` : ''}</dd>` : ''}
+          ${enacted ? `<dt>${meta.jur ? 'Earliest source' : 'Enacted'}</dt><dd>${enacted[3] ? `<a href="${esc(enacted[3])}" target="_blank" rel="noopener">${esc(enacted[0])}</a>` : esc(enacted[0])}${enacted[1] ? `, ${esc(hDate(enacted[1]))}` : ''}</dd>` : ''}
+          ${lastAm ? `<dt>Last amended</dt><dd>${lastAm[3] ? `<a href="${esc(lastAm[3])}" target="_blank" rel="noopener">${esc(lastAm[0])}</a>` : esc(lastAm[0])}${lastAm[1] ? `, ${esc(hDate(lastAm[1]))}` : ''}</dd>` : ''}
           ${hist.length > 1 ? `<dt>Amendments</dt><dd>${hist.length - 1} <a href="${secHref(t, k, '', 'history')}">history →</a></dd>` : ''}
           <dt>Cited by</dt><dd>${ncite ? `<a href="${secHref(t, k, '', 'citing')}">${cnt[0] ? `${fmt(cnt[0])} Supreme Court` : ''}${cnt[0] && cnt[1] ? ', ' : ''}${cnt[1] ? `${fmt(cnt[1])} circuit` : ''} decision${ncite === 1 ? '' : 's'}</a>` : 'No decision on this site'}</dd>
           ${meta.pos !== undefined && !cr && !J ? `<dt>Positive law</dt><dd>${meta.pos ? 'Yes' : 'No'}</dd>` : ''}
@@ -397,10 +400,10 @@
     const hist = s.hist || [];
     const notes = (s.notes || []).slice().sort((a, b) => { const ia = NOTE_ORDER.indexOf(a[0]), ib = NOTE_ORDER.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     pane.innerHTML = `<h2>Enactment and amendments</h2>
-      ${hist.length ? `<table class="usc-hist"><thead><tr><th>Date</th><th>Law</th><th>Statutes at Large</th></tr></thead><tbody>${hist.map((h, j) => `<tr><td>${h[1] ? esc(fmtDate(h[1])) : '—'}</td><td>${h[3] && /plaw/.test(h[3]) ? `<a href="${esc(h[3])}" target="_blank" rel="noopener">${esc(h[0])} ↗</a>` : esc(h[0])}${j === 0 ? ' <span class="tag">enacted</span>' : ''}</td><td>${h[2] ? `<a href="https://www.govinfo.gov/link/statute/${esc(h[2].replace(/\s*Stat\.\s*/, '/'))}" target="_blank" rel="noopener">${esc(h[2])} ↗</a>` : '—'}</td></tr>`).join('')}</tbody></table>` : '<p class="muted-line">No source credit.</p>'}
+      ${hist.length ? `<table class="usc-hist"><thead><tr><th>Date</th><th>Law</th>${jur(t) ? '' : '<th>Statutes at Large</th>'}</tr></thead><tbody>${hist.map((h, j) => `<tr><td>${h[1] ? esc(hDate(h[1])) : '—'}</td><td>${h[3] ? `<a href="${esc(h[3])}" target="_blank" rel="noopener">${esc(h[0])} ↗</a>` : esc(h[0])}${j === 0 ? ` <span class="tag">${jur(t) ? 'earliest' : 'enacted'}</span>` : ''}</td>${jur(t) ? '' : `<td>${h[2] ? `<a href="https://www.govinfo.gov/link/statute/${esc(h[2].replace(/\s*Stat\.\s*/, '/'))}" target="_blank" rel="noopener">${esc(h[2])} ↗</a>` : '—'}</td>`}</tr>`).join('')}</tbody></table>` : '<p class="muted-line">No source credit.</p>'}
       ${s.src ? `<p class="usc-src"><b>Source credit, as printed:</b> ${s.src}</p>` : ''}
-      ${notes.length ? `<h2>Notes</h2><p class="muted-line">The Law Revision Counsel's editorial and statutory notes: amendments, effective dates, short titles, codification and related provisions.</p>${notes.map(n => `<details class="usc-note"${/amendments|shortTitle$|effectiveDate$/.test(n[0]) ? ' open' : ''}><summary>${esc(n[1] || n[0])}</summary><div>${n[2]}</div></details>`).join('')}` : ''}
-      <p class="attrib">Source credits and notes: United States Code (Office of the Law Revision Counsel); public laws and the Statutes at Large on GovInfo (U.S. Government Publishing Office). Public domain.</p>`;
+      ${notes.length ? `<h2>Notes</h2><p class="muted-line">${jur(t) ? 'The official notes published with the code.' : "The Law Revision Counsel's editorial and statutory notes: amendments, effective dates, short titles, codification and related provisions."}</p>${notes.map(n => `<details class="usc-note"${/amendments|shortTitle$|effectiveDate$/.test(n[0]) ? ' open' : ''}><summary>${esc(n[1] || n[0])}</summary><div>${n[2]}</div></details>`).join('')}` : ''}
+      <p class="attrib">${jur(t) ? esc(jur(t).src) : 'Source credits and notes: United States Code (Office of the Law Revision Counsel); public laws and the Statutes at Large on GovInfo (U.S. Government Publishing Office). Public domain.'}</p>`;
   }
 
   function paneXref(pane, t, k, s) {
