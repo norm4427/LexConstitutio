@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca1-2008"]=[{"i":203317,"n":"Marcoux v. Shell Oil Products Co. LLC","d":"2008-06-06","c":"524 F.3d 33","no":"05-2771","j":"","a":"","x":"","k":[],"sc":["1957/57"],"op":["majority"],"u":"http://www.ca1.uscourts.gov/pdf.opinions/05-2771ERR-01A.pdf","f":"","rv":["2009/08-240",7]}];

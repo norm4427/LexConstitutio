@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca3-1960"]=[{"i":250561,"n":"United States v. George E. Shimer","d":"1960-04-08","c":"276 F.2d 792","no":"13067","j":"Biggs, Staley, Hastie","a":"Staley","x":"","k":[],"sc":[],"op":["majority"],"u":"http://bulk.resource.org/courts.gov/c/F2/276/276.F2d.792.13067.html","f":"","rv":["1960/392",4]}];

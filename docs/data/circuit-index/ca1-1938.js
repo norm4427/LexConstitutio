@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca1-1938"]=[{"i":6977330,"n":"Sprague v. Ticonic Nat. Bank","d":"1938-10-29","c":"99 F.2d 583","no":"No. 3347","j":"","a":"PER CURIAM","x":"","k":[],"sc":["scdb/1927-005","scdb/1882-233"],"op":["majority"],"u":"","f":"","rv":["scdb/1938-148",3]}];

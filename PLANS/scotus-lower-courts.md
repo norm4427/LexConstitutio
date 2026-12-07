@@ -1,8 +1,14 @@
 # Plan: link each Supreme Court case to the circuit decision it reviewed
 
 ## Status (keep current)
-- Dec 7, 2026: plan drafted and measured with a read-only prototype. **Waiting for the owner's go-ahead.** Nothing built,
-  nothing imported, no site change.
+- Dec 7, 2026: approved ("go", both recommendations) and **done**. `scripts/scotus_lower.py`: 5,046 verified links
+  (pre-1950 700, 1950-2010 3,824, 2011+ 522), 4,485 decisions imported from the dumps, 5,023 Supreme Court case pages show
+  "Decision below" (the rest wait for a decision with too little text to build). Two hand-check passes of about 50 links
+  each: the first found 4 wrong picks (earlier rounds of the same litigation; a shared "postmaster"), fixed by rule
+  (latest passing decision wins; titles and agency words don't count as a shared party name); the second was clean.
+- The owner also widened the circuit section to every published decision since 2010 ("conlaw or not"): 101,829 live.
+- Not done (Phase C, if wanted): unpublished decisions below and pre-1950 cases through the headnote text (about 3,400).
+- The 55 GB opinions dump is no longer needed for this plan.
 - Keep `data/raw/cl-bulk/opinions-2026-09-30.csv.bz2` (55 GB) until this import is done: the missing decisions come
   from it. (HANDOFF step 1 said to delete it after the circuit rebuild.)
 

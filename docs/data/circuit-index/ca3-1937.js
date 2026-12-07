@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca3-1937"]=[{"i":6972299,"n":"Heiner v. Mellon","d":"1937-03-15","c":"89 F.2d 141","no":"Nos. 6151, 6152","j":"Thompson","a":"Thompson","x":"","k":[],"sc":[],"op":["majority"],"u":"","f":"","rv":["scdb/1937-080",3]}];

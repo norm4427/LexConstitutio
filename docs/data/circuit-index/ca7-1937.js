@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca7-1937"]=[{"i":6973574,"n":"Wright v. Union Cent. Life Ins.","d":"1937-07-03","c":"91 F.2d 894","no":"Nos. 6183, 6184","j":"Major, Schuler, Sparks","a":"Sparks","x":"","k":[],"sc":["scdb/1936-091","scdb/1923-054","1900-1940/290us398"],"op":["majority"],"u":"","f":"","rv":["scdb/1937-069",6]}];

@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["cafc-1989"]=[{"i":521133,"n":"Eli Lilly and Company v. Medtronic, Inc.","d":"1989-07-18","c":"872 F.2d 402","no":"88-1409","j":"Nies, Archer, Cowen","a":"Nies","x":"","k":[],"sc":["1987/86-595"],"op":["majority"],"u":"http://bulk.resource.org/courts.gov/c/F2/872/872.F2d.402.88-1409.html","f":"","rv":["1989/89-243",2]}];

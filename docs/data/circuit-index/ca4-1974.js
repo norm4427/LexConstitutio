@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca4-1974"]=[{"i":8905709,"n":"Eldridge v. Weinberger","d":"1974-04-01","c":"493 F.2d 1230","no":"No. 73-1864","j":"Bryan","a":"PER CURIAM","x":"","k":["am14s1"],"sc":["1969/62"],"op":["percuriam"],"u":"","f":"","rv":["1975/74-204",3]}];

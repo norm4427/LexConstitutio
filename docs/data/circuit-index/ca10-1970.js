@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca10-1970"]=[{"i":8897002,"n":"Affiliated UTE Citizens of Utah v. United States","d":"1970-06-19","c":"431 F.2d 1349","no":"No. 175-68","j":"","a":"PER CURIAM","x":"","k":[],"sc":["scdb/1905-129"],"op":["majority"],"u":"","f":"","rv":["1971/70-78",7]}];

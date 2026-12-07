@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca1-1950"]=[{"i":226120,"n":"United States v. Fortier","d":"1950-12-12","c":"185 F.2d 608","no":"4521_1","j":"Magruder, Woodbury, Fahy","a":"Magruder","x":"","k":[],"sc":[],"op":["majority","concurrence"],"u":"http://bulk.resource.org/courts.gov/c/F2/185/185.F2d.608.4521_1.html","f":"","rv":["scdb/1951-017",2]}];

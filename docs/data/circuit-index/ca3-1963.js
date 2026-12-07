@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca3-1963"]=[{"i":7024197,"n":"United States v. King","d":"1963-09-13","c":"322 F.2d 317","no":"No. 14297","j":"Biggs","a":"Biggs","x":"","k":[],"sc":["scdb/1925-204","scdb/1925-201"],"op":["majority"],"u":"","f":"","rv":["1964/16",2]}];

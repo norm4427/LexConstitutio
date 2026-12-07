@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["cadc-1932"]=[{"i":6953185,"n":"Davis v. Davis","d":"1932-02-23","c":"57 F.2d 414","no":"No. 5262","j":"Martin","a":"Martin","x":"","k":[],"sc":[],"op":["majority"],"u":"","f":"","rv":["scdb/1938-026",2]}];

@@ -1,0 +1,1 @@
+window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca1-2005"]=[{"i":201962,"n":"Marrama v. Citizens Bank","d":"2005-12-13","c":"430 F.3d 474","no":"04-9009","j":"","a":"","x":"","k":[],"sc":[],"op":["majority"],"u":"http://www.ca1.uscourts.gov/pdf.opinions/04-9009ERR2-01A.pdf","f":"","rv":["2006/05-996",2]}];
