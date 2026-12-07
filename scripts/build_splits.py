@@ -57,7 +57,8 @@ STRONG = [
     ('join', r"\bwe (?:now )?join (?:the )?(?:majority of|several|many|most|our sister|those|every other) (?:of )?(?:our sister )?(?:circuits|courts of appeals)\b"),
     ('depart', rf"\b(?:part ways|parting ways|respectfully disagree|we disagree|we decline to follow|we are not persuaded by)\b[^.]{{0,40}}\b(?:{C} Circuit|sister circuits?|other circuits)\b"),
     ('depart', rf"\bcontrary to (?:the )?(?:holdings?|decisions?|views?|rule) (?:of|in) (?:the )?(?:{C} Circuit|other circuits|several circuits)\b"),
-    ('depart', rf"\b(?:create|creating|deepen|deepening|widen|widening) (?:a |the )?(?:circuit )?(?:split|conflict)\b"),
+    # "create a conflict" alone is too loose (conflicts of interest, trial transcripts): it must be a split, or a conflict with circuits
+    ('depart', rf"\b(?:create|creating|deepen|deepening|widen|widening|cement|cementing) (?:a |the |an existing )?(?:circuit split|split\b(?! (?:sentence|verdict|decision of the jury))|conflict (?:among|between|with) (?:the |our )?(?:{C} Circuit|other circuits|sister circuits|circuits|courts of appeals))"),
 ]
 STRONG = [(t, re.compile(r, re.I)) for t, r in STRONG]
 # weaker cues: help name the sides, never make a hit on their own
