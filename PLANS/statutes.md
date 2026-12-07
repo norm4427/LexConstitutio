@@ -1,0 +1,71 @@
+# Plan: a full statutes section (U.S. Code, state codes, citing cases)
+
+Owner's request (Dec 7, via the coordinator): a far more thorough statutes section: the entire U.S. Code, more state codes,
+links from statutes to the cases that cite or construe them (Supreme Court and the circuit index), and Westlaw/Lexis-style
+features devised by Claude. The owner asked for both the design and the build, so this is the go-ahead; costly or risky
+choices still go to DECISIONS.md.
+
+## Status (keep current)
+- Dec 7: plan written; U.S. Code XML downloaded (release point 119-149, current through Pub. L. 119-149, Nov 23, 2026).
+
+## Sources (all free to reuse)
+| Source | What | License |
+|---|---|---|
+| uscode.house.gov (OLRC) `xml_uscAll@<rp>.zip`, USLM 1.0 | every title, section text, source credits, amendment/codification/effective-date/short-title notes, internal cross-reference links | U.S. government work, public domain |
+| CAP text cache (`data/raw/cap/text`) and slip opinions | Supreme Court opinion text, scanned for U.S.C. citations | public domain opinions |
+| CourtListener bulk opinions already filtered (`data/raw/circuits/op/*.jsonl`) | circuit opinion text, scanned for U.S.C. citations | public domain opinions |
+| eCFR / govinfo CFR bulk XML | regulations whose Authority note cites a section ("Related regulations") | public domain |
+| govinfo Statutes at Large / Public Laws links | link-outs for each Pub. L. in a section's history | public domain |
+| State codes: official publishers only, checked state by state (D.C. Council law-xml on GitHub, CC0; Virginia's official LIS data; California's leginfo public download; Utah, Iowa, Michigan official XML) | state statute text | statutes are not copyrightable (Georgia v. Public.Resource.Org, 2020); a state whose site terms forbid bulk reuse, or whose only source is a commercial annotated code, is left out. Annotations are never copied. |
+
+Not used: Westlaw/Lexis headnotes and annotations (proprietary), Justia (captcha), Cornell LII text (we link to it only),
+the CC BY "open-us-law" dataset (built by scraping state sites whose terms vary; prefer official sources).
+
+## Features (Westlaw/Lexis-style, built from public material)
+1. **The whole U.S. Code** (`#/code`): all 54 titles, browsable by title > subtitle > chapter > subchapter > part > section;
+   positive-law titles marked; repealed/omitted/transferred sections shown as such. "Current through Pub. L. 119-149".
+2. **Section page** (`#/code/42/1983`): the text with each subsection anchored and linkable (`#/code/42/1983/a/1`), heading,
+   status, previous/next section, breadcrumbs, "Copy citation".
+3. **History**: the source credit as a timeline (each enacting/amending Pub. L. with date and Statutes at Large page, linked to
+   govinfo), the OLRC amendment notes by year, effective dates, codification notes, short titles.
+4. **Citing references** (KeyCite/Shepard's-style): every Supreme Court and circuit decision on the site that cites the
+   section, with how many times, which subsections, a depth bar, the year and court, the citing sentence quoted from the
+   opinion, and filters (court, years, subsection, constitutional only, "discussed at length").
+5. **Notes of decisions**: decisions that discuss the section at length (several mentions), grouped by the subsection they
+   cite, each with the quoted sentence from the opinion. Mechanical, no paraphrase; an optional later pass with the local
+   model could add topic groups once the GPU is free (not before the case tags and split checks finish).
+6. **Cross references**: sections this section refers to (from the text and notes links) and sections that refer to it
+   ("Referred to in"), computed from the whole Code.
+7. **Related regulations**: CFR parts whose Authority note cites the section, linked to ecfr.gov.
+8. **Popular names**: acts found from the Code's own "Short Title" notes, searchable ("Voting Rights Act" -> the sections).
+9. **Search**: jump by citation ("42 USC 1983", "28 U.S.C. 2254(d)"), search section headings and popular names across the
+   whole Code, filter by title.
+10. **Integration**: the 137 existing statute pages link to their Code sections and their citing references; case pages
+    (Supreme Court and circuit) list the U.S. Code sections they cite with links; the Authorities tab links statutes to the
+    site's own section page.
+11. **State codes**: browse and read sections for each state with an official free source (first: D.C., Virginia,
+    California, Utah, Iowa, then others that pass the license check), with circuit decisions that cite them where the
+    citation form can be matched reliably.
+
+## Data layout
+- `docs/data/usc/titles.js`: titles, chapters, counts (small). `docs/data/usc/t<N>.js`: one title's outline with section
+  headings, status and citing counts (loaded per title). `docs/data/usc/names.js`: popular names and headings index for search.
+- R2 (`r2:lex-audio/usc/`): section text and notes, one shard per chapter (`usc/text/<t>/<chapter>.js`); citing references
+  per title (`usc/cites/<t>/<chapter>.js`). Public-domain material only, as with the opinion mirror.
+- Scripts: `build_uscode.py` (parse XML -> outlines, shards, cross references, popular names), `build_usc_cites.py` (scan
+  opinions -> citing references), `build_usc_regs.py` (eCFR authorities), `build_state_codes.py` (per-state adapters).
+
+## Accuracy rules
+- A citation counts only in the forms "N U.S.C. § X", "N U.S.C. X", "N U.S.C.A. § X", "§§ X, Y of title N", and a bare "§ X"
+  only when that opinion already cited "N U.S.C. § X" in full (the same section number, so no guessing at titles).
+- A cited section must exist in the Code (current or a known repealed/renumbered section); the rest are dropped and counted.
+- Spot-check 50 random citing references by hand before shipping; report precision.
+- Old sections renumbered by later reclassification may be cited by their former number: shown as cited, with the OLRC
+  "formerly classified to" note when the Code gives one; no automatic remapping.
+
+## Phases
+1. U.S. Code browser and section pages (text, history, notes, cross references, popular names, search).
+2. Citing references and notes of decisions from Supreme Court and circuit opinions; links from case pages.
+3. Related regulations (eCFR).
+4. State codes, one adapter at a time, each after a license check recorded here.
+5. Refresh: rerun on each new OLRC release point and after circuit index refreshes (runner, monthly).
