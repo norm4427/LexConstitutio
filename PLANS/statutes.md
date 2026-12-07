@@ -27,9 +27,18 @@ choices still go to DECISIONS.md.
   "personal and non-commercial use" terms cover its APIs, which are not used; statute text is not copyrightable, and the
   online Code excludes the publisher's (Michie) annotations, so only text and history lines are reproduced. Virginia Code
   citations ("Va. Code Ann. §", "Virginia Code §", "Code of Virginia §"; not "W. Va. Code") matched from 1950 on: 855 citing
-  references to 436 sections; hand check of 30 random rows: 30 correct (an earlier pass caught West Virginia cites, fixed).
-- Next states (check each source's terms first): California (leginfo public download), Utah, Iowa, Michigan. Then phase 5
-  refresh in the runner.
+  references to 591 sections (1,126 decision-section pairs); hand check of 30 random rows: 30 correct (an earlier pass
+  caught West Virginia cites, fixed).
+- **California live Dec 7** (`#/code/ca`, title keys `ca<code>` such as `capen`, `caccp`, `cacons`): all 29 codes and the
+  state constitution, 162,095 sections, from the Legislative Counsel's downloadable database (latest `pubinfo_<year>.zip`
+  at downloads.leginfo.legislature.ca.gov; unzip `LAW_*` and `CODES_TBL.dat` into data/raw/statecodes/ca/x/). License: the
+  site states the data is public domain (Gov. Code § 10248). Sections have no official headings, so the first words of the
+  text stand in (marked in the attribution) and these titles stay out of the word search (citations work). History is the
+  latest action only (that is all the data gives). Citations: "Cal. <code> §" in Bluebook and spelled-out forms, and
+  "Cal. Const. art. I, § 13", from 1995 on (after the 1994 Family Code), never before the year a section was added when its
+  history says so (`ca-added.json`); a bare "§ 187" counts only when one California code's § 187 was cited in full.
+  2,358 sections cited, 6,149 decision-section pairs; hand check of 40 random rows: 40 correct.
+- Next states (check each source's terms first): Utah, Iowa, Michigan. Then phase 5 refresh in the runner.
 
 ## Sources (all free to reuse)
 | Source | What | License |

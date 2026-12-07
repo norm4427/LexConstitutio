@@ -60,6 +60,30 @@ VA_SHORT = re.compile(r'§§?\s*(\d{1,2}(?:\.\d{1,2}[A-Z]?)?)-(\d+(?:\.\d+)*(?::
 # state codes (build_state_codes.py): (prefix, full cite, short cite, first opinion year). D.C.: from 2002, after the
 # 2001 recodification renumbered the Code. Virginia: from 1950, the Code of 1950 (later titles took new numbers, 18.1 -> 18.2).
 STATE_CITES = [('dc', DC_FULL, DC_SHORT, 2002), ('va', VA_FULL, VA_SHORT, 1950)]
+# California codes: "Cal. Penal Code § 187", "California Code of Civil Procedure section 425.16", "Cal. Gov't Code § 12940(h)".
+# Only from 1995 on (after the 1994 Family Code moved the old Civil Code family sections), and never before the year a
+# section was added when its history says so (data/raw/statecodes/ca-added.json): renumbered codes reuse numbers.
+_AND = r'\s?(?:&|and)\s?'
+CA_CODES = {
+    'BPC': r'Bus(?:iness|\.)' + _AND + r'Prof(?:essions|\.)\s?Code', 'CCP': r'(?:Civ(?:il|\.)\s?Proc(?:edure|\.)\s?Code|Code\s(?:of\s)?Civ(?:il|\.)\s?Proc(?:edure|\.)?)',
+    'CIV': r'Civ(?:il|\.)\s?Code', 'COM': r'Com(?:mercial|\.)\s?Code', 'CORP': r'Corp(?:orations?|s?\.)\s?Code', 'EDC': r'Educ(?:ation|\.)\s?Code',
+    'ELEC': r'Elec(?:tions?|\.)\s?Code', 'EVID': r'Evid(?:ence|\.)\s?Code', 'FAM': r'Fam(?:ily|\.)\s?Code', 'FIN': r'Fin(?:ancial|\.)\s?Code',
+    'FGC': r'Fish' + _AND + r'Game\s?Code', 'FAC': r'Food' + _AND + r'Agric(?:ultural?|\.)\s?Code', 'GOV': r'Gov(?:ernment|[\'’]t|t\.|\.)\s?Code',
+    'HNC': r'Harb(?:ors|\.)' + _AND + r'Nav(?:igation|\.)\s?Code', 'HSC': r'Health' + _AND + r'Saf(?:ety|\.)\s?Code', 'INS': r'Ins(?:urance|\.)\s?Code',
+    'LAB': r'Lab(?:or|\.)\s?Code', 'MVC': r'Mil(?:itary|\.)' + _AND + r'Vet(?:erans|\.)\s?Code', 'PEN': r'Pen(?:al|\.)\s?Code',
+    'PROB': r'Prob(?:ate|\.)\s?Code', 'PCC': r'Pub(?:lic|\.)\s?Cont(?:ract|\.)\s?Code', 'PRC': r'Pub(?:lic|\.)\s?Res(?:ources|\.)\s?Code',
+    'PUC': r'Pub(?:lic|\.)\s?Util(?:ities|\.)\s?Code', 'RTC': r'Rev(?:enue|\.)' + _AND + r'Tax(?:ation|\.)\s?Code',
+    'SHC': r'S(?:treets|ts\.)' + _AND + r'High(?:ways|\.)\s?Code', 'UIC': r'Unemp(?:loyment|\.)\s?Ins(?:urance|\.)\s?Code',
+    'VEH': r'Veh(?:icle|\.)\s?Code', 'WAT': r'Water\s?Code', 'WIC': r'Welf(?:are|\.)' + _AND + r'Inst(?:itutions|\.)\s?Code'}
+CA_FULL = re.compile(r'\bCal(?:ifornia|\.)\s?(?:' + '|'.join(f'(?P<{c}>{p})' for c, p in CA_CODES.items()) + r')'
+                     r'(?:\s?Ann\.)?(?:\s?\((?:West|Deering)[^)]{0,30}\))?,?\s*(?:§§?|[Ss]ec(?:tions?|s?\.))\s*'
+                     r'(?P<num>\d+(?:\.\d+)*[a-z]?)(?![\w-]|\.\d)' + r'(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+CA_SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)(\d+(?:\.\d+)*[a-z]?)(?![\w-]|\.\d)' + SUBS)
+CA_CONST = re.compile(r'\bCal(?:ifornia|\.)\s?Const(?:itution|\.)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+(?:\s?[A-D])?)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d+(?:\.\d+)?[a-z]?)(?![\w-])' + SUBS)
+try:
+    CA_ADDED = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'ca-added.json'), encoding='utf-8'))
+except OSError:
+    CA_ADDED = {}
 RULE_SHORT = re.compile(r'\bRules?\s+(\d+(?:\.\d+)?)' + SUBS)
 TAGS = re.compile(r'<[^>]+>')
 ABBR = re.compile(r'(?:\b(?:U\.S\.C|U\.\sS\.\sC|v|Inc|Co|Corp|No|Nos|Stat|Cir|Cl|App|Supp|F|Fed|R|Civ|Crim|Evid|P|e\.g|i\.e|cf|Id|id|Jr|Sr|St|Mr|Ms|Dr|Ct|Ed|ed|al|Pub|L|Rev|Gen|Art|art|Const|amend|ch|cl|seq|pp?|n|nn|S|U|C|A|J|Ann|Rptr|Wash|Dist|Cal|Mass|Pa|Ill|Tex|Fla|Mich|Ohio|Va|Md|Ga|N\.Y|N\.J|D\.C)\.)$')
@@ -180,6 +204,40 @@ def scan(text, year, keys):
                 if k in st_full and not any(x[0] <= m.start() < x[1] for x in spans):
                     hits[k][0] += 1
                     p = subs_path(m.group(3))
+                    if p:
+                        hits[k][1].add(p)
+    # California: a bare "§ 187" counts only when the opinion cited exactly one California code's § 187 in full
+    if not year or year >= 1995:
+        ca_full = collections.defaultdict(set)
+        for m in CA_FULL.finditer(text):
+            code = next(c for c in CA_CODES if m.group(c))
+            k = f'ca{code.lower()}/{m.group("num")}'
+            if k not in keys or (year and year < CA_ADDED.get(k, 0)):
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group('subs'))
+            if p:
+                h[1].add(p)
+            ca_full[m.group('num')].add(k)
+        for m in CA_CONST.finditer(text):
+            k = f'cacons/{m.group(1).replace(" ", "")}-{m.group(2)}'
+            if k not in keys or (year and year < CA_ADDED.get(k, 0)):
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group(3))
+            if p:
+                h[1].add(p)
+        if ca_full:
+            for m in CA_SHORT.finditer(text):
+                ks = ca_full.get(m.group(1))
+                if ks and len(ks) == 1 and not any(x[0] <= m.start() < x[1] for x in spans):
+                    k = next(iter(ks))
+                    hits[k][0] += 1
+                    p = subs_path(m.group(2))
                     if p:
                         hits[k][1].add(p)
     rule_full = collections.defaultdict(set)
@@ -382,7 +440,9 @@ def main():
         for key, sec in load_js(p).items():
             for b in sec.get('b', []):
                 if b[1]:
-                    anchors[f'{t}/{key}'].add(b[1])
+                    parts = b[1].split("/")
+                    for i in range(1, len(parts) + 1):
+                        anchors[f"{t}/{key}"].add("/".join(parts[:i]))
     def fix_subs(k, subs):
         A, out = anchors.get(k, set()), []
         for s in subs:

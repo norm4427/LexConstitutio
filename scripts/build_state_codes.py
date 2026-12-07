@@ -14,7 +14,7 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
-import glob, html, json, os, re, subprocess, sys
+import collections, glob, html, json, os, re, subprocess, sys
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -373,7 +373,216 @@ def build_va():
             'home': 'https://law.lis.virginia.gov/vacode/', 'cite': 'Va. Code §', 'titles': titles}, []
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va}
+# ---------------------------------------------------------------- California
+CA_CITE = {'BPC': 'Cal. Bus. & Prof. Code', 'CCP': 'Cal. Civ. Proc. Code', 'CIV': 'Cal. Civ. Code', 'COM': 'Cal. Com. Code',
+           'CORP': 'Cal. Corp. Code', 'EDC': 'Cal. Educ. Code', 'ELEC': 'Cal. Elec. Code', 'EVID': 'Cal. Evid. Code',
+           'FAM': 'Cal. Fam. Code', 'FIN': 'Cal. Fin. Code', 'FGC': 'Cal. Fish & Game Code', 'FAC': 'Cal. Food & Agric. Code',
+           'GOV': 'Cal. Gov’t Code', 'HNC': 'Cal. Harb. & Nav. Code', 'HSC': 'Cal. Health & Safety Code', 'INS': 'Cal. Ins. Code',
+           'LAB': 'Cal. Lab. Code', 'MVC': 'Cal. Mil. & Vet. Code', 'PEN': 'Cal. Penal Code', 'PROB': 'Cal. Prob. Code',
+           'PCC': 'Cal. Pub. Cont. Code', 'PRC': 'Cal. Pub. Res. Code', 'PUC': 'Cal. Pub. Util. Code', 'RTC': 'Cal. Rev. & Tax. Code',
+           'SHC': 'Cal. Sts. & High. Code', 'UIC': 'Cal. Unemp. Ins. Code', 'VEH': 'Cal. Veh. Code', 'WAT': 'Cal. Water Code',
+           'WIC': 'Cal. Welf. & Inst. Code', 'CONS': 'Cal. Const.'}
+CA_KINDS = 'DIVISION|SUBDIVISION|PART|SUBPART|TITLE|CHAPTER|SUBCHAPTER|ARTICLE|SUBARTICLE'
+CA_ROMAN = re.compile(r'[ivxl]+|[IVXL]+')
+
+
+def ca_rows(path):
+    for line in open(path, encoding='utf-8', newline='\n'):
+        yield [None if f == 'NULL' else f.strip('`') for f in line.rstrip('\r\n').split('\t')]
+
+
+def ca_inline(e):
+    out = [U.esc(e.text)]
+    for c in e:
+        t = dtag(c)
+        inner = ca_inline(c)
+        if t == 'span' and 'EnSpace' in (c.get('class') or ''):
+            out.append(' ')
+        elif t in ('i', 'b', 'sup', 'sub', 'em', 'strong'):
+            out.append(f'<{t}>{inner}</{t}>')
+        elif t == 'table':
+            out.append(ca_table(c))
+        elif t == 'br':
+            out.append('<br>')
+        else:
+            out.append(inner)
+        out.append(U.esc(c.tail))
+    return ''.join(out)
+
+
+def ca_table(t):
+    rows = []
+    for tr in t.iter():
+        if dtag(tr) == 'tr':
+            rows.append('<tr>' + ''.join(f'<td>{re.sub(r"\s+", " ", ca_inline(td)).strip()}</td>' for td in tr if dtag(td) in ('td', 'th')) + '</tr>')
+    return f'<table class="usc-table">{"".join(rows)}</table>'
+
+
+def ca_blocks(xml):
+    """CAML text -> blocks [depth, anchor, html]; labels (a) > (1) > (A) > (i) > (I) give the anchors (a/1/A)."""
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        root = ET.fromstring('<x>' + re.sub(r'<\?xml[^>]*\?>', '', xml) + '</x>')
+    blocks, stack = [], []
+
+    def emit(el):
+        nonlocal stack
+        t = dtag(el)
+        if t == 'table':
+            blocks.append([len(stack), '/'.join(x for _, x in stack), ca_table(el)])
+            return
+        h = re.sub(r'\s+', ' ', ca_inline(el)).strip()
+        if not h:
+            return
+        rest = html.unescape(re.sub('<[^>]+>', '', h))
+        for _ in range(3):   # "(b) (1) A cause of action ..." opens (b) and (b)(1) at once
+            m = re.match(r'\((\w{1,6})\)\s', rest)
+            if not m:
+                break
+            rest = rest[m.end():]
+            lab = m.group(1)
+            ks = [k for k, _ in stack]
+            prev = dict(stack)
+            if lab.isdigit():
+                kind = 'D'
+            elif lab.islower():
+                kind = 'L'
+                if CA_ROMAN.fullmatch(lab) and not (len(lab) == 1 and 'L' in prev and len(prev['L']) == 1 and ord(prev['L']) == ord(lab) - 1) and ('U' in ks or 'R' in ks):
+                    kind = 'R'
+            else:
+                kind = 'U'
+                if CA_ROMAN.fullmatch(lab) and 'R' in ks and not ('U' in prev and len(prev['U']) == 1 and len(lab) == 1 and ord(prev['U']) == ord(lab) - 1):
+                    kind = 'RU'
+            order = ['L', 'D', 'U', 'R', 'RU']
+            if kind in ks:
+                stack = stack[:ks.index(kind)]
+            else:
+                stack = [x for x in stack if order.index(x[0]) < order.index(kind)]
+            stack.append((kind, lab))
+            h = re.sub(r'^((?:<b class="usc-num">[^<]*</b> )*)\(' + re.escape(lab) + r'\)\s*', lambda q: q.group(1) + f'<b class="usc-num">({U.esc(lab)})</b> ', h, count=1)
+        blocks.append([len(stack), '/'.join(x for _, x in stack), h])
+    for el in root:
+        if dtag(el) in ('p', 'table'):
+            emit(el)
+        else:
+            for sub in el:
+                if dtag(sub) in ('p', 'table'):
+                    emit(sub)
+    return blocks
+
+
+def ca_hist(h, year):
+    h = re.sub(r'\s+', ' ', h or '').strip()
+    if not h:
+        return []
+    d = re.search(r'(?:Effective|Operative) ([A-Z][a-z]+\.? \d{1,2}, \d{4})', h)
+    date = iso(d.group(1)) if d else (year or '')
+    link = ''
+    b = re.search(r'\((AB|SB|ACA|SCA|AJR|SJR) (\d+)\)', h)
+    y = re.search(r'Stats\. (\d{4})', h)
+    if b and y and int(y.group(1)) >= 1999:
+        s0 = int(y.group(1)) - (0 if int(y.group(1)) % 2 else 1)
+        link = f'https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id={s0}{s0 + 1}0{b.group(1)}{b.group(2)}'
+    return [[h, date, '', link]]
+
+
+def ca_head(text):
+    """California sections have no official headings: show the first words of the text, marked as such."""
+    t = html.unescape(re.sub('<[^>]+>', '', text))
+    t = re.sub(r'^\(\w{1,6}\)\s*', '', t).strip()
+    if len(t) <= 70:
+        return t
+    cut = t[:70].rsplit(' ', 1)[0]
+    return cut.rstrip(',;:') + '…'
+
+
+def build_ca():
+    base = os.path.join(RAW, 'ca', 'x')
+    if not os.path.exists(os.path.join(base, 'LAW_SECTION_TBL.dat')):
+        sys.exit('Download the latest pubinfo_<year>.zip from https://downloads.leginfo.legislature.ca.gov/ and unzip LAW_* and '
+                 'CODES_TBL.dat into data/raw/statecodes/ca/x/')
+    names = {r[0]: re.sub(r'\s*-\s*\w+$', '', r[1]) for r in ca_rows(os.path.join(base, 'CODES_TBL.dat'))}
+    names['CONS'] = 'California Constitution'
+    secs = {r[0]: r for r in ca_rows(os.path.join(base, 'LAW_SECTION_TBL.dat')) if r[15] == 'Y'}
+    toc = collections.defaultdict(list)
+    for r in ca_rows(os.path.join(base, 'LAW_TOC_TBL.dat')):
+        if r[7] == 'Y':
+            toc[r[0]].append(r)
+    tsec = collections.defaultdict(list)
+    for r in ca_rows(os.path.join(base, 'LAW_TOC_SECTIONS_TBL.dat')):
+        tsec[(r[1], r[2])].append(r)
+    added, titles, posted = {}, [], max(r[17] or '' for r in secs.values())[:10]
+    for code in sorted(toc, key=lambda c: (c == 'CONS', names.get(c, c))):
+        key = 'ca' + code.lower()
+        nodes, tree = {}, []
+        for r in sorted(toc[code], key=lambda r: int(r[10])):
+            path = r[13]
+            head = re.sub(r'\s*\[[^\]]*\]\s*$', '', r[6] or '').strip()
+            m = re.match(rf'^({CA_KINDS})\s+([IVXL]+(?: [A-D](?![A-Za-z]))?|[\d.]+[A-Z]?)\.?\s*(.*)$', head)
+            kind, num, h = (m.group(1).lower(), m.group(2).rstrip('.'), m.group(3)) if m else ('', '', head)
+            if code == 'CONS' and h.startswith('PREAMBLE'):
+                h = 'Preamble'
+            node = [kind, num, va_case(h.strip(' .:')) or head, []]
+            nodes[path] = node
+            parent = path.rsplit('.', 1)[0] if '.' in path else None
+            (nodes[parent][3] if parent in nodes else tree).append(node)
+        sections = []
+        for path, node in list(nodes.items()):
+            for r in sorted(tsec.get((code, path), []), key=lambda r: int(r[4])):
+                s = secs.get(r[0])
+                if not s:
+                    continue
+                num = s[2].rstrip('.').strip()
+                if code == 'CONS':
+                    art = (s[12] or '').replace(' ', '')
+                    num = f'{art}-' + re.sub(r'^(?:SEC(?:TION)?\.?|Sec(?:tion)?\.?)\s*', '', num, flags=re.I).rstrip('.')
+                try:
+                    xml = open(os.path.join(base, s[14]), encoding='utf-8').read()
+                except (OSError, TypeError):
+                    xml = ''
+                blocks = ca_blocks(xml) if xml.strip() else []
+                hist = ca_hist(s[13], s[3])
+                prior = next((x for x in sections if x[0] == num), None)
+                if prior:   # a second version (e.g. one operative later): shown below the first
+                    sec = prior[1]
+                    sec.setdefault('b', []).append([0, '', f'<span class="usc-sh">Other version of this section{": " + U.esc(hist[0][0]) if hist else ""}</span>'])
+                    sec['b'] += blocks
+                    sec['hist'] = sec.get('hist', []) + hist
+                    continue
+                sec = {'n': (f'Art. {s[12]}, § {num.split("-", 1)[1]}.' if code == 'CONS' else f'§ {num}.'),
+                       'h': ca_head(blocks[0][2]) if blocks else ''}
+                if blocks:
+                    sec['b'] = blocks
+                if hist:
+                    sec['hist'] = hist
+                    sec['src'] = U.esc(hist[0][0])
+                a = re.search(r'\b(?:Added|Enacted)\b[^.]*?(?:Stats\. )?(\d{4})', s[13] or '')
+                if a and not re.match(r'\s*Amended', s[13] or ''):
+                    added[f'{key}/{num}'] = int(a.group(1))
+                sections.append((num, sec))
+                node[3].append([num, sec['h'], '', 0])
+        # drop empty containers
+        def prune(n):
+            n[:] = [c for c in n if not isinstance(c[3], list) or (prune(c[3]) or c[3])]
+            return None
+        prune(tree)
+        if not sections:
+            continue
+        nsh = write_jur(key, tree, sections)
+        th = names.get(code, code)
+        U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': th, 'pos': True, 'tree': tree}, key)
+        titles.append({'t': key, 'num': code, 'h': th, 'n': len(sections), 'live': len(sections), 'cite': CA_CITE.get(code, 'Cal. ' + th), 'nohead': 1})
+        print(f'California {code}: {len(sections)} sections, {nsh} shards', flush=True)
+    with open(os.path.join(RAW, 'ca-added.json'), 'w', encoding='utf-8') as f:
+        json.dump(added, f)
+    return {'name': 'California Codes and Constitution', 'short': 'California', 'codes': 1, 'histLast': 1, 'through': posted,
+            'law': 'California Legislative Information database', 'cite': 'Cal.', 'ex': 'Penal Code § 187',
+            'src': 'California Codes and Constitution, from the Legislative Counsel’s downloadable California Law database (downloads.leginfo.legislature.ca.gov), which the State of California places in the public domain (Gov. Code § 10248). Sections have no official headings: the first words of each section stand in for one. History shows the latest action on each section.',
+            'home': 'https://leginfo.legislature.ca.gov/faces/codes.xhtml', 'titles': titles}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca}
 
 
 def main():

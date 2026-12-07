@@ -473,7 +473,7 @@ def main():
     for fp in glob.glob(os.path.join(RAW, '..', 'statecodes', '*-finds.json')):
         finds += json.load(open(fp, encoding='utf-8'))
     stp = os.path.join(OUT, 'states.js')
-    st_titles = [x['t'] for j in (json.loads(open(stp, encoding='utf-8').read().split('=', 1)[1].rstrip(';')).values() if os.path.exists(stp) else []) for x in j['titles']]
+    st_titles = [x['t'] for j in (json.loads(open(stp, encoding='utf-8').read().split('=', 1)[1].rstrip(';')).values() if os.path.exists(stp) else []) for x in j['titles'] if not x.get('nohead')]
     for op in [os.path.join(OUT, f't{x}.js') for x in st_titles]:
         o = json.loads(open(op, encoding='utf-8').read().split(']=', 1)[1].rstrip(';'))
         def walk_s(n):
