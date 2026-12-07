@@ -99,3 +99,18 @@ elseif ((Test-Path $cdLast) -and ((Get-Content $cdLast -TotalCount 1) -eq $cdTod
 elseif ($cdRunning -match 'circuit_daily\.ps1') { 'already running: circuit_daily.ps1' }
 else { Start-Process powershell -WindowStyle Hidden -WorkingDirectory $repo -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command',
     "& '$repo/scripts/circuit_daily.ps1' *>> data/raw/circuits/daily/run.log"); 'started: circuit_daily.ps1' }
+# 22. Circuit splits (PLANS/circuit-courts.md phase 3): the local model checks each decision build_splits.py --scan flagged
+# (review store data/raw/splits/llm.json, not live). Queued behind the case tags job (18): starts only once case_tags.log says
+# finished and that job is not running, and only after data/raw/splits/hits.jsonl exists. data/raw/splits/PAUSED stops it.
+Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+$ctLog = "$repo\data\raw\enrich\case_tags.log"
+$ctDone = (Test-Path $ctLog) -and ((([IO.File]::ReadAllText($ctLog)) -replace "`0", '') -match 'finished \d+')
+# The phrase scan (a few minutes, no GPU) reruns whenever the circuit index is newer than its last report; the model job waits for it.
+$spReport = "$repo\data\raw\splits\report.md"; $spIndex = "$repo\docs\data\circuits.js"
+$spStale = -not (Test-Path $spReport) -or ((Get-Item $spIndex).LastWriteTime -gt (Get-Item $spReport).LastWriteTime)
+if (Test-Path "$repo\data\raw\splits\PAUSED") { 'paused by flag: local_llm_splits.py' }
+elseif ($running -match 'build_splits\.py') { 'phrase scan running: local_llm_splits.py waits' }
+elseif ($spStale) { New-Item -ItemType Directory -Force "$repo\data\raw\splits" | Out-Null
+  Start-Job2 'build_splits\.py' 'scripts/build_splits.py --all' 'data/raw/splits/run.log'; 'local_llm_splits.py waits for the scan' }
+elseif ($running -match 'enrich_case_tags\.py' -or -not $ctDone) { 'waiting for the case tags job: local_llm_splits.py' }
+else { Start-Job2 'local_llm_splits\.py' 'scripts/local_llm_splits.py' 'data/raw/splits/llm.log' 'finished \d+' }
