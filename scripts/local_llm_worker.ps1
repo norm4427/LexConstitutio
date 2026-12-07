@@ -104,7 +104,10 @@ else { Start-Process powershell -WindowStyle Hidden -WorkingDirectory $repo -Arg
 # finished and that job is not running, and only after data/raw/splits/hits.jsonl exists. data/raw/splits/PAUSED stops it.
 Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
 $ctLog = "$repo\data\raw\enrich\case_tags.log"
-$ctDone = (Test-Path $ctLog) -and ((([IO.File]::ReadAllText($ctLog)) -replace "`0", '') -match 'finished \d+')
+# Read with shared access: the running job keeps the log open, and a plain ReadAllText then throws.
+$ctText = ''
+if (Test-Path $ctLog) { try { $fs = [IO.File]::Open($ctLog, 'Open', 'Read', 'ReadWrite'); $sr = New-Object IO.StreamReader($fs); $ctText = $sr.ReadToEnd(); $sr.Close() } catch { $ctText = '' } }
+$ctDone = ($ctText -replace "`0", '') -match 'finished \d+'
 # The phrase scan (a few minutes, no GPU) reruns whenever the circuit index is newer than its last report; the model job waits for it.
 $spReport = "$repo\data\raw\splits\report.md"; $spIndex = "$repo\docs\data\circuits.js"
 $spStale = -not (Test-Path $spReport) -or ((Get-Item $spIndex).LastWriteTime -gt (Get-Item $spReport).LastWriteTime)
