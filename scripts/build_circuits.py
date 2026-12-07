@@ -930,6 +930,7 @@ def do_index(root, docs, limit=None):
     os.makedirs(out_dir, exist_ok=True)
     counts = collections.defaultdict(lambda: collections.Counter())
     ncon, nrev, nold = collections.Counter(), collections.Counter(), collections.Counter()
+    ndup = 0
     rev = collections.defaultdict(list)
     total = 0
     size = 0
@@ -969,6 +970,18 @@ def do_index(root, docs, limit=None):
             if pi:
                 e['pi'] = [int(i) for i in pi]
                 jused.update(pi)
+        # CourtListener sometimes holds one decision twice (two scrapes of the same opinion): same docket, date and name.
+        # Keep the copy the Supreme Court link points to, else the one with a reporter cite, else the one with more opinions.
+        best = {}
+        for e in ent:
+            k2 = (re.sub(r'\D', '', e['no']), e['d'], e['n'].lower())
+            if not k2[0]:
+                k2 = k2 + (e['i'],)
+            rank = (bool(e.get('rv')), bool(e['c']), len(e['op']), -e['i'])
+            if k2 not in best or rank > best[k2][0]:
+                best[k2] = (rank, e)
+        ndup += len(ent) - len(best)
+        ent = [v[1] for v in best.values()]
         have = {re.sub(r'\D', '', e['no']) for e in ent}
         for e in daily.get(key, []):
             if re.sub(r'\D', '', e.get('no') or '') in have:
@@ -1006,6 +1019,7 @@ def do_index(root, docs, limit=None):
     with open(os.path.join(docs, 'circuit-judges.js'), 'w', encoding='utf-8', newline='') as f:
         f.write('window.CIRCUIT_JUDGES=' + json.dumps(jj, ensure_ascii=False, separators=(',', ':')) + ';')
     log(f'index: {sum(1 for _ in jj)} judges, {sum(1 for _ in audio)} audio clusters available')
+    log(f'index: {ndup} duplicate CourtListener copies dropped')
     log(f'index: {total} clusters in {sum(len(y) for y in counts.values())} court-year files, circuit-index {size / 1e6:.1f} MB, '
         f'circuit-sc-cites {len(s) / 1e6:.2f} MB ({len(rm)} SC cases)')
     if size > 40e6:

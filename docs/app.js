@@ -1701,12 +1701,14 @@
           ${c.dec ? `<dt>Decided</dt><dd>${esc(fmtDate(c.dec))}</dd>` : ''}
           ${(() => { const m = I && I.c[c.id]; return m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''; })()}
           <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
-        </dl><div id="case-subj" hidden></div><div id="case-vote"></div></div>
+        </dl><div id="case-below" hidden></div><div id="case-subj" hidden></div><div id="case-vote"></div></div>
         <div class="panel" id="case-opinions" hidden><h4>Opinions</h4><ul class="mini-list"></ul></div>
         <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case →</a></div>
       </aside>
     </div></div>`;
 
+    // the court of appeals decision the Court reviewed (app-circuits.js, data/sc-lower.js)
+    { const tk = routeToken; loadScriptOnce('app-circuits.js').then(() => { if (tk === routeToken) window.LexCircuits.mountBelow(document.getElementById('case-below'), c.id); }).catch(() => {}); }
     loadData('case-tags', 'CASE_TAGS').catch(() => null).then(CT => {
       const r = CT && CT[c.id], el = document.getElementById('case-subj');
       if (!r || !el) return;
