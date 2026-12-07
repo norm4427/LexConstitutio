@@ -7,6 +7,16 @@ choices still go to DECISIONS.md.
 
 ## Status (keep current)
 - Dec 7: plan written; U.S. Code XML downloaded (release point 119-149, current through Pub. L. 119-149, Nov 23, 2026).
+- **Live Dec 7 (commit 59de88ba): phases 1-3.** `#/code` (new header menu "Statutes": U.S. Code, Federal court rules, Statutes
+  in the Supreme Court). 55 titles incl. 18a/28a court rules (11a bankruptcy rules and 5a parse to 0 leaves: not yet handled),
+  60,488 leaves, 5,505 popular names (Short Title notes + statutes.js). Section tabs: Text, Notes of decisions, Citing
+  references, History & notes, Cross references, Regulations. 360,636 citing references (6,756 SC + 86,500 circuit decisions;
+  hand check of 60 random rows: 60 correct). Subsections validated against the section's real anchors. Regulations: 15,291
+  sections (Parallel Table, Jan 1, 2025 edition; 1,385 table entries name sections no longer in the Code). Case pages (SC and
+  circuit) show "Statutes and rules cited". R2: usc/text, usc/cites, usc/bycase (cache keys: titles.js `built`, cc.js `USC_CV`).
+- Rebuild order: build_uscode.py -> build_usc_regs.py -> build_usc_cites.py -> both --upload -> stamp, fix_text, commit
+  docs/data/usc. Daily RSS circuit entries (non-numeric ids) are skipped until the next bulk dump.
+- Next: phase 4 state codes (license check per state, recorded here), then phase 5 refresh in the runner.
 
 ## Sources (all free to reuse)
 | Source | What | License |
