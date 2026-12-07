@@ -414,3 +414,4 @@ later phases proceed.
 - Dec 6 (runner): worker run; abstracts finished, case-tags job running (466 cases published); weekly usage 96% so no roadmap phase work this run. Next: resume phases after Dec 7 reset.
 
 - 2026-12-06 (runner, usage-limited): weekly usage 98%, so no roadmap phase work this run. Worker started courtlistener_daily, core_cites and enrich_case_tags (GPU busy); abstracts job finished. Published case tags (732 cases of 2831 tagged). Questions: none.
+- 2026-12-06 9 PM ET (handoff thread): weekly usage 99%. outline_videos.py had died; restarted (waits for 08:10 UTC). Worker run restarted courtlistener_daily; case tags running again after the PC was off about 4-9 PM. Applied 3 OpenAlex free copies (1 dropped). Dec 7 review and circuit phase 3 are left to their scheduled tasks.

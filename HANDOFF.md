@@ -28,7 +28,7 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 
 **Free copies**
 - 336 Court-cited articles gained a free link on Dec 4.
-- 4 more matches from OpenAlex were found but are not applied yet.
+- 3 more OpenAlex matches were applied on Dec 6; a 4th was a different review of the same book and was dropped. The rest have no known free route.
 
 **Research assistant** (`#/ask`)
 - Phases 1–2 are done: grounded search over the site's sources, quoted answers, overruled warnings and matching by meaning.
@@ -55,7 +55,7 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 | Job | State on Dec 6, 1 PM | ETA |
 |---|---|---|
 | `enrich_case_tags.py` (local model) | 2,058 of about 27,200 cases, about 420/hour | about 1 AM Wed Dec 9 |
-| `outline_videos.py --budget 30 --wait-until-reset` | waiting for the YouTube quota reset; searches the 25 outline weeks with no video | starts 2026-12-07 08:10 UTC |
+| `outline_videos.py --budget 30 --wait-until-reset` (not in the worker; restarted by hand Dec 6, 9 PM, after it died) | waiting for the YouTube quota reset; searches the 25 outline weeks with no video | starts 2026-12-07 08:10 UTC |
 | `core_cites.py --loop` | idle; polls for new CORE texts | — |
 | `courtlistener_daily.py` | about 1,300 cases left, about 125/day (429s are normal) | mid-December |
 | Daily media backlog (`media_daily.ps1`, 8 AM) | NYT about 8,000 left at 450/day; Chronicling America about 2,200 left; 1,862 OpenAlex author records left | NYT about Dec 22, Chronicling America about Dec 8–9, authors in a few days |
@@ -102,7 +102,7 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 3. **Dec 9, case tags finish.** Run a final `enrich_case_tags.py --publish`, then stamp, fix_text and push.
    - The worker should then move to the next queued local job.
    - If none is queued, the owner allowed resuming the briefs only as a last resort.
-4. **Free copies:** apply the 4 OpenAlex matches. Never run `open_copies.py`.
+4. **Free copies:** done Dec 6 (3 applied, 1 dropped). Never run `open_copies.py`.
 5. **Phase 8 final catch-up:** rebuild everything, stamp, fix_text, push, and update this file.
 6. **On hold until the owner says go:**
    - research assistant phase 3;
