@@ -47,7 +47,13 @@ choices still go to DECISIONS.md.
   1,394 decision-section pairs; hand check of 30 random rows: 30 correct.
 - **Utah: not added.** The official XML needs a developer token (an account, which the owner would have to create) and
   the site terms allow personal use and attributed reuse but give no bulk licence. Ask the owner before going further.
-- Next states (check each source's terms first): Iowa, then others with official bulk files. Then phase 5 refresh in the
+- **Iowa live Dec 7** (`#/code/ia`, title keys `ia<roman>` such as `iaxvi`, chapters as containers): 27,319 sections
+  (26,769 in force), 2026 Iowa Code, from the Legislature's per-chapter XML (legis.iowa.gov
+  /docs/publications/ICC/2026/attachments/<ch>_slim.xml; chapter lists from the 16 title pages), 1,870 files fetched at
+  about one a second into data/raw/statecodes/ia/. License check: robots.txt allows it, no terms restrict reuse, statute
+  text is not copyrightable. Citations ("Iowa Code §", "Iowa Code Ann. §", "I.C.A. §") from 1970 on, mapped to titles by
+  `ia-chapters.json`: 474 sections cited, 985 decision-section pairs; hand check of 30 random rows: 30 correct.
+- Next states (check each source's terms first): others with official bulk files. Then phase 5 refresh in the
   runner. The search index (find.js) is now 12 MB with Michigan's catchlines; split it by jurisdiction if more states
   with headings are added.
 

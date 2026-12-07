@@ -684,7 +684,207 @@ def build_mi():
             'home': 'https://legislature.mi.gov/Laws/ChapterIndex', 'titles': titles}, finds
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi}
+# ---------------------------------------------------------------- Iowa
+IA_SLIM = '{urn:legix:slim}'
+IA_X = '{http://www.w3.org/1999/xhtml}'
+IA_CH2T = {}
+
+
+def ia_cls(e):
+    return e.get('class') or ''
+
+
+def ia_inline(e):
+    out = [U.esc(e.text)]
+    for c in e:
+        t, cl = dtag(c), ia_cls(c)
+        inner = ia_inline(c)
+        if cl == 'iowaCodeRef':
+            m = re.search(r'§\s*(\d+[A-Z]{0,2})\.(\d+[A-Z]{0,2})', ''.join(c.itertext()))
+            tk = IA_CH2T.get(m.group(1)) if m else None
+            out.append(f'<a href="#/code/{tk}/{m.group(1)}.{m.group(2)}">{inner}</a>' if tk else inner)
+        elif cl in ('i', 'b') or t in ('i', 'b', 'em', 'strong', 'sup', 'sub'):
+            tag = {'em': 'i', 'strong': 'b'}.get(t, cl if cl in ('i', 'b') else t)
+            out.append(f'<{tag}>{inner}</{tag}>')
+        elif cl in ('em-space', 'new-line', 'blank-line'):
+            out.append(' ')
+        elif t == 'table':
+            rows = ''.join('<tr>' + ''.join(f'<td>{ia_inline(td).strip()}</td>' for td in tr if dtag(td) in ('td', 'th')) + '</tr>' for tr in c.iter() if dtag(tr) == 'tr')
+            out.append(f'<table class="usc-table">{rows}</table>')
+        else:
+            out.append(inner)
+        out.append(U.esc(c.tail))
+    return ''.join(out)
+
+
+def ia_section(sec):
+    blocks, hist, notes = [], [], []
+    num = head = ''
+
+    def walk(e, stack, pending):
+        for c in e:
+            t, cl = dtag(c), ia_cls(c)
+            if t == 'div' and cl == 'heading':
+                continue
+            if t == 'div' and cl == 'history':
+                for item in c:
+                    refs = [re.sub(r'\s+', ' ', ''.join(x.itertext())).strip() for x in item.iter() if ia_cls(x) in ('iowaActsRef', 'iowaCodeRef')]
+                    txt = re.sub(r'\s+', ' ', ''.join(item.itertext())).strip()
+                    for part in (re.split(r';\s*', txt) if txt.startswith('[') or not refs else refs):
+                        part = part.strip(' []')
+                        if not part:
+                            continue
+                        y = re.match(r'(\d{2,4}) Acts', part)
+                        yr = ''
+                        if y:
+                            n = int(y.group(1))
+                            yr = str(n if n > 999 else (1900 + n if n > 30 else 2000 + n))
+                        else:
+                            cm = re.match(r'[CS](\d{2,4})\b', part)
+                            if cm:
+                                n = int(cm.group(1))
+                                yr = str(n if n > 999 else 1900 + n)
+                        hist.append([part, yr, '', ''])
+                continue
+            if t == 'div' and cl == 'footnotes':
+                for fn in c:
+                    x = re.sub(r'\s+', ' ', ia_inline(fn)).strip()
+                    if x:
+                        notes.append(x)
+                continue
+            if t == 'p':
+                h = re.sub(r'\s+', ' ', ia_inline(c)).strip()
+                if not h:
+                    continue
+                if pending:
+                    h = ''.join(f'<b class="usc-num">{U.esc(x)}.</b> ' if lv <= 2 else f'<b class="usc-num">({U.esc(x)})</b> ' for x, lv in pending) + h
+                    pending = []
+                blocks.append([len(stack), '/'.join(stack), h])
+                continue
+            if t == 'div':
+                hd = next((x for x in c if dtag(x) == 'div' and ia_cls(x) == 'heading'), None)
+                lab = None
+                if hd is not None:
+                    idn = next((x for x in hd.iter() if ia_cls(x) == 'identifier'), None)
+                    lab = (''.join(idn.itertext()).strip().strip('.') if idn is not None else '') or None
+                if lab:
+                    walk(c, stack + [lab], pending + [(lab, len(stack) + 1)])
+                    pending = []
+                else:
+                    walk(c, stack, pending)
+                    pending = []
+                continue
+            if t == 'table':
+                blocks.append([len(stack), '/'.join(stack), ia_inline(ET.fromstring(f'<x>{ET.tostring(c, encoding="unicode")}</x>'))])
+    hd = next((x for x in sec if dtag(x) == 'div' and ia_cls(x) == 'heading'), None)
+    if hd is not None:
+        for x in hd.iter():
+            if ia_cls(x) == 'identifier':
+                num = ''.join(x.itertext()).strip()
+            elif ia_cls(x) == 'headnote':
+                head = re.sub(r'\s+', ' ', ''.join(x.itertext())).strip().rstrip('.')
+    walk(sec, [], [])
+    if not num:
+        num = (sec.get('id') or '').replace('sec', '')
+    first = html.unescape(re.sub('<[^>]+>', '', blocks[0][2])) if blocks else ''
+    out = {'n': f'§ {num}.', 'h': head or ('Repealed' if first.startswith('Repealed') else '')}
+    if re.match(r'(Repealed|Transferred|Reserved)\b', first) and len(blocks) <= 2 and not head:
+        out['st'] = first.split()[0].lower()
+    if blocks:
+        out['b'] = blocks
+    if hist:
+        out['hist'] = hist
+        out['src'] = '; '.join(U.esc(h[0]) for h in hist)
+    if notes:
+        out['notes'] = [['Note', 'Notes', ''.join(f'<p>{x}</p>' for x in notes)]]
+    return num, out
+
+
+def build_ia():
+    base = os.path.join(RAW, 'ia')
+    code_html = open(os.path.join(base, 'code.html'), encoding='utf-8', errors='replace').read()
+    tnames = {m.group(1): m.group(2).strip() for m in re.finditer(r'Title ([IVX]+) - ([^<]+)<', code_html)}
+    order = 'I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI'.split()
+    chapters = {}
+    for tn in order:
+        fp = os.path.join(base, f'title_{tn}.html')
+        if not os.path.exists(fp):
+            continue
+        for ch in re.findall(r'attachments/([0-9A-Za-z]+)_slim\.xml', open(fp, encoding='utf-8', errors='replace').read()):
+            if ch not in chapters:
+                chapters[ch] = tn
+    IA_CH2T.update({ch: 'ia' + tn.lower() for ch, tn in chapters.items()})
+    with open(os.path.join(RAW, 'ia-chapters.json'), 'w', encoding='utf-8') as f:
+        json.dump(IA_CH2T, f)
+    titles = []
+    def chkey(ch):
+        m = re.match(r'(\d+)(.*)', ch)
+        return (int(m.group(1)), m.group(2))
+    for tn in order:
+        chs = sorted([c for c, t in chapters.items() if t == tn], key=chkey)
+        key = 'ia' + tn.lower()
+        tree, sections = [], []
+        for ch in chs:
+            fp = os.path.join(base, f'{ch}_slim.xml')
+            if not os.path.exists(fp) or os.path.getsize(fp) < 200:
+                continue
+            try:
+                root = ET.parse(fp).getroot()
+            except ET.ParseError:
+                print('unreadable', ch)
+                continue
+            body = root.find(IA_SLIM + 'Body')
+            lvl = body.find(IA_SLIM + 'Level') if body is not None else None
+            if lvl is None:
+                continue
+
+            def walk(node):
+                kids = []
+                for c in node:
+                    t = dtag(c)
+                    if t == 'Section':
+                        num, sec = ia_section(c)
+                        if num and not any(x[0] == num for x in sections):
+                            sections.append((num, sec))
+                            kids.append([num, sec['h'], sec.get('st', ''), 0])
+                    elif t == 'Level':
+                        hd = c.find(IA_SLIM + 'Heading')
+                        idn = hn = ''
+                        if hd is not None:
+                            for x in hd.iter():
+                                if ia_cls(x) == 'identifier':
+                                    idn = ''.join(x.itertext()).strip()
+                                elif ia_cls(x) == 'headnote':
+                                    hn = ''.join(x.itertext()).strip()
+                        kind = {'codeSubchapter': 'subchapter', 'codePart': 'part', 'codeDivision': 'division', 'codeArticle': 'article'}.get(ia_cls(c), 'part')
+                        sub = walk(c)
+                        if sub:
+                            kids.append([kind, idn, va_case(hn) or hn, sub])
+                    elif t == 'div' and ia_cls(c) == 'codeSectionRange':
+                        kids += walk(c)
+                return kids
+            hd = lvl.find(IA_SLIM + 'Heading')
+            hn = ''
+            if hd is not None:
+                hn = ''.join(x for e in hd.iter() if ia_cls(e) == 'headnote' for x in e.itertext()).strip()
+            kids = walk(lvl)
+            if kids:
+                tree.append(['chapter', ch, va_case(hn) or hn, kids])
+        if not sections:
+            continue
+        nsh = write_jur(key, tree, sections)
+        th = va_case(re.sub(r'\s*\(Ch\.[^)]*\)\s*$', '', tnames.get(tn, f'Title {tn}')))
+        U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': th, 'pos': True, 'tree': tree}, key)
+        titles.append({'t': key, 'num': tn, 'h': th, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        print(f'Iowa title {tn}: {len(chs)} chapters, {len(sections)} sections, {nsh} shards', flush=True)
+    return {'name': 'Iowa Code', 'short': 'Iowa Code', 'through': '', 'ex': '614.1', 'cite': 'Iowa Code §',
+            'law': '2026 edition, from the Iowa Legislature’s chapter XML',
+            'src': 'Iowa Code (2026), from the Iowa Legislature’s per-chapter XML files (legis.iowa.gov, Legislative Services Agency). Unofficial electronic edition; statute text, headnotes and history lines.',
+            'home': 'https://www.legis.iowa.gov/law/iowaCode', 'titles': titles,
+            'chmap': {ch: t[2:] for ch, t in IA_CH2T.items()}}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia}
 
 
 def main():

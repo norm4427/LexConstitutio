@@ -87,6 +87,14 @@ MI_FULL = re.compile(r'(?<![\w.])(?:Mich(?:igan|\.)?\s?Comp(?:iled|\.)?\s?Laws(?
 MI_SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)(\d{1,3})\.(\d{1,4}[a-z]{0,2})(?![\w-]|\.\d)' + SUBS)
 MI_CONST = re.compile(r'\bMich(?:igan|\.)?\s?Const(?:itution|\.)?(?:\s?(?:of\s)?1963)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)(?![\w-])' + SUBS)
 _ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX']
+# Iowa Code: "Iowa Code § 614.1(4)", "Iowa Code Ann. § 709.4", "I.C.A. § 232.2"; chapters map to the site's title keys
+# (data/raw/statecodes/ia-chapters.json). Opinions from 1970 on.
+IA_FULL = re.compile(r'(?<![\w.])(?:Iowa\s+Code(?:\s+Ann(?:otated|\.)?)?(?:\s?\(\d{4}\))?|I\.\s?C\.\s?A\.)\s*,?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)\s*(\d{1,3}[A-Z]{0,2})\.(\d{1,4}[A-Z]{0,2})(?![\w-]|\.\d)' + SUBS)
+IA_SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)(\d{1,3}[A-Z]{0,2})\.(\d{1,4}[A-Z]{0,2})(?![\w-]|\.\d)' + SUBS)
+try:
+    IA_CH2T = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'ia-chapters.json'), encoding='utf-8'))
+except OSError:
+    IA_CH2T = {}
 try:
     CA_ADDED = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'ca-added.json'), encoding='utf-8'))
 except OSError:
@@ -278,6 +286,30 @@ def scan(text, year, keys):
             for m in MI_SHORT.finditer(text):
                 k = f'mi{m.group(1)}/{m.group(1)}.{m.group(2)}'
                 if k in mi_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(3))
+                    if p:
+                        hits[k][1].add(p)
+    # Iowa: a bare "§ 614.1" counts only when the opinion cited that section in full
+    if IA_CH2T and (not year or year >= 1970):
+        ia_full = set()
+        for m in IA_FULL.finditer(text):
+            tk = IA_CH2T.get(m.group(1))
+            k = f'{tk}/{m.group(1)}.{m.group(2)}'
+            if not tk or k not in keys:
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group(3))
+            if p:
+                h[1].add(p)
+            ia_full.add(k)
+        if ia_full:
+            for m in IA_SHORT.finditer(text):
+                tk = IA_CH2T.get(m.group(1))
+                k = f'{tk}/{m.group(1)}.{m.group(2)}'
+                if k in ia_full and not any(x[0] <= m.start() < x[1] for x in spans):
                     hits[k][0] += 1
                     p = subs_path(m.group(3))
                     if p:

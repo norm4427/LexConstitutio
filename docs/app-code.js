@@ -147,6 +147,9 @@
     if (d) return secHref('mi' + d[1], `${d[1]}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
     d = /^mich(?:igan|\.)?\s*const(?:itution|\.)?(?:\s*of\s*1963)?,?\s*art(?:icle|\.)?\s*([ivxl]+)\s*,?\s*(?:§+|sec(?:tion|\.)?)?\s*(\d+[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d) return secHref('micons', `${d[1].toUpperCase()}-${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
+    const IA = window.USC_STATES && window.USC_STATES.ia;
+    d = IA && /^(?:iowa\s+code(?:\s+ann(?:otated|\.)?)?|i\.\s?c\.\s?a\.)\s*§*\s*(\d{1,3}[a-z]{0,2})\.(\d{1,4}[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d && IA.chmap && IA.chmap[d[1].toUpperCase()]) return secHref('ia' + IA.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));
     const CA = window.USC_STATES && window.USC_STATES.ca;
     if (CA) {
       d = /^cal(?:ifornia|\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+(?:\s?[a-d])?)\s*,?\s*(?:§+|sec(?:tion|\.)?)?\s*(\d+(?:\.\d+)?[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
