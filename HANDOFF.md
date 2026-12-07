@@ -93,6 +93,7 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 
 1. **Circuit courts phase 3:** the circuit-split detector and a Splits page. Phase 4 is a likelihood score, a watchlist and older years. The handoff is in `PLANS/circuit-courts.md`.
    - Delete the 55 GB bulk dump only after the final rebuild is confirmed.
+   - **Keep the dump for now (Dec 7):** `PLANS/scotus-lower-courts.md` (linking Supreme Court cases to the circuit decisions they reviewed) imports the missing decisions from it.
 2. **Dec 9, case tags finish.** Run a final `enrich_case_tags.py --publish`, then stamp, fix_text and push.
    - The worker should then move to the next queued local job.
    - If none is queued, the owner allowed resuming the briefs only as a last resort.
