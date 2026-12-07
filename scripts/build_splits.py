@@ -93,9 +93,9 @@ def load_index(docs):
         court = key.rsplit('-', 1)[0]
         for e in json.loads(s[s.index(']=', s.index('CIRCUIT_IX[')) + 2:].rstrip().rstrip(';')):
             e['court'] = court
-            ents[e['i']] = e
+            ents[str(e['i'])] = e       # ids are numbers for bulk decisions, text (e.g. "dca1121...") for daily-feed ones
             if e.get('c'):
-                by_cite[norm_cite(e['c'])] = e['i']
+                by_cite[norm_cite(e['c'])] = str(e['i'])
     return ents, by_cite
 
 
@@ -159,7 +159,7 @@ def do_scan(a):
     kinds = collections.Counter()
     with open(os.path.join(a.out, 'hits.jsonl.tmp'), 'w', encoding='utf-8') as f:
         for i, p in enumerate(paths):
-            cid = int(os.path.splitext(os.path.basename(p))[0])
+            cid = os.path.splitext(os.path.basename(p))[0]
             if cid not in ents:          # a shard for a decision no longer in the index (excluded, or a daily duplicate)
                 continue
             try:
@@ -173,7 +173,7 @@ def do_scan(a):
                 n_sent += len(found)
                 for h in found:
                     kinds.update(h['k'])
-                f.write(json.dumps({'i': cid, 'court': e['court'], 'd': e.get('d', ''), 'n': e.get('n', ''), 'c': e.get('c', ''),
+                f.write(json.dumps({'i': e['i'], 'court': e['court'], 'd': e.get('d', ''), 'n': e.get('n', ''), 'c': e.get('c', ''),
                                     'k': e.get('k', []), 'sc': e.get('sc', []), 'hits': found}, ensure_ascii=False) + '\n')
             if (i + 1) % 2000 == 0:
                 log(f'scan: {i + 1}/{len(paths)}, {n_hit} decisions with split language')
@@ -242,14 +242,14 @@ def do_backtest(a):
     with open(os.path.join(a.out, 'hits.jsonl'), encoding='utf-8') as f:
         for line in f:
             r = json.loads(line)
-            hits[r['i']] = r
+            hits[str(r['i'])] = r
     key = json.load(open(os.path.join(a.out, 'sc_key.json'), encoding='utf-8'))
     # a decision on a split also counts as found when another flagged decision cites it in its split paragraph
     cited_by_hit = collections.defaultdict(set)
     for r in hits.values():
         for h in r['hits']:
             for c in h['cc']:
-                cited_by_hit[c].add(r['i'])
+                cited_by_hit[c].add(str(r['i']))
     usable = [k for k in key if k['cited']]
     rows, found_any, dec_tot, dec_hit = [], 0, 0, 0
     for k in usable:
