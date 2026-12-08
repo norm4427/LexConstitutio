@@ -114,3 +114,7 @@ a.code-title:hover { border-color: var(--accent); }
 [data-theme="dark"] .code-flag b { color: #ff8a7a; }
 .code-flagdot { font-style: normal; color: #c0392b; font-size: 12px; }
 [data-theme="dark"] .code-flagdot { color: #ff8a7a; }
+.code-hold { margin: 10px 0 6px; padding: 10px 14px; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--accent-soft); font-size: 14px; }
+.code-hold h4 { margin: 0 0 4px; font-size: 14px; }
+.code-hold h4 small { font-weight: 400; color: var(--ink-3); }
+.code-hold p { margin: 4px 0; }
