@@ -1046,7 +1046,7 @@
     return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a></div>`;
   }
   function scotusTabs(active) {
-    return courtSwitch('scotus') + `<div class="subtabs"><a href="#/docket" class="${active === 'docket' ? 'on' : ''}">Current docket</a><a href="#/scotus" class="${active === 'decided' ? 'on' : ''}">Decided cases</a><a href="#/justices" class="${active === 'justices' ? 'on' : ''}">Justices</a><a href="#/stats" class="${active === 'stats' ? 'on' : ''}">Statistics</a></div>`;
+    return courtSwitch('scotus') + `<div class="subtabs"><a href="#/docket" class="${active === 'docket' ? 'on' : ''}">Current docket</a><a href="#/scotus" class="${active === 'decided' ? 'on' : ''}">Decided cases</a><a href="#/justices" class="${active === 'justices' ? 'on' : ''}">Justices</a><a href="#/stats" class="${active === 'stats' ? 'on' : ''}">Statistics</a><a href="#/library/court" class="${active === 'court' ? 'on' : ''}">Rules &amp; guides</a></div>`;
   }
   const todayIso = () => new Date().toISOString().slice(0, 10);
   function docketStatus(e) {
@@ -3351,7 +3351,7 @@
       location.replace(`#/library/book/${id}/${n}`);
     }).catch(() => viewNotFound());
   }
-  const libCrumbs = B => B.shelf === 'gov' || LATER_IDS.includes(B.id) ? '<a href="#/">Home</a><span>/</span><a href="#/library">Library</a>' : `<a href="#/">Home</a><span>/</span><a href="#/corner">Originalist's Corner</a><span>/</span><a href="#/library">Library</a>`;
+  const libCrumbs = B => B.shelf === 'court' ? '<a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><a href="#/library/court">Rules &amp; guides</a>' : B.shelf === 'gov' || LATER_IDS.includes(B.id) ? '<a href="#/">Home</a><span>/</span><a href="#/library">Library</a>' : `<a href="#/">Home</a><span>/</span><a href="#/corner">Originalist's Corner</a><span>/</span><a href="#/library">Library</a>`;
   const fmtWords = w => w >= 1000 ? Math.round(w / 1000) + 'k words' : w + ' words';
   const readMins = w => Math.max(1, Math.round(w / 230));
   function renderLibCover(B) {
@@ -3396,7 +3396,7 @@
         <div class="bk-chead"><span>Part ${n} of ${N} · ${readMins(words)} min read</span><h1>${esc(C.t)}</h1></div>
         <div class="bk-text">${C.b.map((x, i) => x[0] === 'h' ? `<h3 id="bk-${i}">${esc(x[1])}</h3>` : `<p id="bk-${i}">${esc(x[1])}</p>`).join('')}</div>
         <nav class="bk-nav">${n > 1 ? `<a href="${chHref(n - 1)}"><small>← Previous</small>${esc(B.toc[n - 2][0])}</a>` : '<span></span>'}${n < N ? `<a class="next" href="${chHref(n + 1)}"><small>Next →</small>${esc(B.toc[n][0])}</a>` : `<a class="next" href="#/library/book/${esc(B.id)}"><small>The end</small>Back to the contents</a>`}</nav>
-        <p class="attrib">${esc(B.license)}. Source: <a href="${esc(B.src)}" target="_blank" rel="noopener">${esc(B.srcName)}</a>.</p>
+        <p class="attrib">${esc(B.license)}. Source: ${C.src ? `<a href="${esc(C.src.url)}" target="_blank" rel="noopener">${esc(C.src.name)}</a> (PDF), ` : ''}<a href="${esc(B.src)}" target="_blank" rel="noopener">${esc(B.srcName)}</a>.</p>
       </article>
     </div>`;
     const root = app.querySelector('.bk-read'), drawer = document.getElementById('bk-drawer'), tb = document.getElementById('bk-toc-btn');
@@ -3475,6 +3475,7 @@
   function viewLibrary(seg, params) {
     const kind = seg[1] || '';
     if (!kind) return renderLibraryHome();
+    if (kind === 'court') return renderCourtShelf();
     if (kind === 'federalist') return withData([['library-federalist', 'LIB_FEDERALIST']], F => seg[2] ? renderFederalist(F, +seg[2]) : renderLibraryList('federalist', F, params));
     if (kind === 'documents' || kind === 'doc') return withData([['library-documents', 'LIB_DOCUMENTS']], D => seg[2] ? renderLibDoc(D, seg[2]) : renderLibraryList('documents', D, params));
     if (kind === 'statutes' || kind === 'statute') return withData([['library-statutes', 'LIB_STATUTES']], S => seg[2] ? renderStatute(S, seg[2]) : renderLibraryList('statutes', S, params));
@@ -3492,8 +3493,8 @@
       precedents: '<a class="jcard" href="#/library/documents"><div class="abbr">1215–1802</div><h3>Founding documents & state constitutions</h3><div class="foot"><span>Magna Carta to the Danbury letter</span><b>Read →</b></div></a>',
       practice: '<a class="jcard" href="#/library/statutes"><div class="abbr">1789–1799</div><h3>Acts of the First Congresses</h3><div class="foot"><span><i>Statutes at Large</i>, vol. 1</span><b>Read →</b></div></a>',
     };
-    const gov = idx.filter(b => b.shelf === 'gov'), later = idx.filter(b => LATER_IDS.includes(b.id)).sort((a, b) => yr(a) - yr(b));
-    const placed = new Set([...gov, ...later].map(b => b.id));
+    const gov = idx.filter(b => b.shelf === 'gov'), court = idx.filter(b => b.shelf === 'court').sort((a, b) => COURT_ORDER.indexOf(a.id) - COURT_ORDER.indexOf(b.id)), later = idx.filter(b => LATER_IDS.includes(b.id)).sort((a, b) => yr(a) - yr(b));
+    const placed = new Set([...gov, ...court, ...later].map(b => b.id));
     const groups = SOURCE_SECTIONS.map(([key, name, desc, ids]) => {
       const books = idx.filter(b => !placed.has(b.id) && (ids.includes('lib:' + b.id) || (b.corner && ids.includes(b.corner))));
       books.forEach(b => placed.add(b.id));
@@ -3506,10 +3507,11 @@
       <div class="jgrid${cards.length > 3 ? ' one-row' : ''}">${cards.join('')}</div></div>` : '';
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Library</span></div>
-        <h1>The library</h1><p>Full texts you can read here, highlight and take notes on: the founding era’s philosophy, law, pamphlets, debates and early practice; later documents of American constitutional history; and the Library of Congress&rsquo;s <i>Constitution Annotated</i> and CRS Legal Sidebars. Everything here is in the public domain or freely licensed.</p></div>
+        <h1>The library</h1><p>Full texts you can read here, highlight and take notes on: the founding era’s philosophy, law, pamphlets, debates and early practice; later documents of American constitutional history; the Supreme Court&rsquo;s Rules, practice guides and Year-End Reports; and the Library of Congress&rsquo;s <i>Constitution Annotated</i> and CRS Legal Sidebars. Everything here is in the public domain or freely licensed.</p></div>
       <section class="section" style="padding-top:28px"><div class="section-head"><div><h2>The founding era</h2><p>The sources behind the <a href="#/corner">Originalist's Corner</a> and the works that shaped the founders’ thinking, grouped as on the Corner.</p></div></div>
         ${groups.map(group).join('')}</section>
       ${later.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>Later historical documents</h2><p>Speeches, proclamations, declarations and executive orders from the nineteenth and twentieth centuries, and Tocqueville’s account of American democracy.</p></div></div><div class="jgrid">${later.map(card).join('')}</div></section>` : ''}
+      ${court.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>The Supreme Court at work</h2><p>The Court&rsquo;s own Rules, the Clerk&rsquo;s Office guides to filing and arguing a case, the judicial codes of conduct and the Chief Justice&rsquo;s Year-End Reports. Also under <a href="#/library/court">Supreme Court &rsaquo; Rules &amp; guides</a>.</p></div></div><div class="jgrid">${court.map(card).join('')}</div></section>` : ''}
       ${gov.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>Congress&rsquo;s legal research</h2><p>U.S. government works from the Congressional Research Service at the Library of Congress: the annotated Constitution and the short legal analyses CRS writes for Congress.</p></div></div><div class="jgrid">${gov.map(card).join('')}</div></section>` : ''}
     </div>`;
     app.querySelectorAll('.src-more').forEach(b => b.addEventListener('click', () => {
@@ -3518,6 +3520,31 @@
     }));
     trimMoreButtons();
     if (!window.LIB_INDEX) loadScriptOnce('data/lib-index.js').then(() => { if (lastRoute.path === 'library') renderLibraryHome(); }).catch(() => { window.LIB_INDEX = []; });
+  }
+  // the Supreme Court's own reference documents (scripts/library_court.py), also a tab of the Supreme Court section
+  const COURT_ORDER = ['scotus-rules', 'scotus-guides', 'judicial-conduct', 'year-end-reports'];
+  const COURT_BLURB = {
+    'scotus-rules': 'The rules that govern every filing: certiorari, original actions, briefs, oral argument, stays and costs.',
+    'scotus-guides': 'The Clerk&rsquo;s Office guides for paid and in forma pauperis petitions, amicus briefs, scheduling and arguing a case, and the Court&rsquo;s guide to emergency applications.',
+    'judicial-conduct': 'The code the Justices adopted in 2023, with the Judicial Conference&rsquo;s code for lower federal judges.',
+    'year-end-reports': 'Each December the Chief Justice reports on the federal courts: their history, their budget and their caseload.',
+  };
+  function renderCourtShelf() {
+    const idx = window.LIB_INDEX;
+    if (!idx) {
+      app.innerHTML = '<div class="wrap" style="padding:60px 0"><p>Loading…</p></div>';
+      loadScriptOnce('data/lib-index.js').then(() => { if (lastRoute.path === 'library/court') renderCourtShelf(); }).catch(() => { window.LIB_INDEX = []; renderCourtShelf(); });
+      return;
+    }
+    const books = idx.filter(b => b.shelf === 'court').sort((a, b) => COURT_ORDER.indexOf(a.id) - COURT_ORDER.indexOf(b.id));
+    const card = b => `<a class="jcard" href="#/library/book/${esc(b.id)}"><div class="abbr">${esc(b.author)} · ${esc(b.year)}</div><h3>${esc(b.title)}</h3><p>${COURT_BLURB[b.id] || ''}</p><div class="foot"><span>${fmt(b.chapters)} part${b.chapters === 1 ? '' : 's'} · ${fmtWords(b.words)}</span><b>Read →</b></div></a>`;
+    app.innerHTML = `<div class="fade-in">
+      <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Rules &amp; guides</span></div>
+        <h1>Rules &amp; guides</h1>
+        <p>How the Supreme Court works, in its own words: the Rules of the Court, the Clerk&rsquo;s Office guides that lawyers use to file and argue a case, the codes of conduct for federal judges and the Chief Justice&rsquo;s Year-End Reports on the federal judiciary. Read them here with highlights and notes, as in the <a href="#/library">library</a>. The Federal Rules of Appellate, Civil and Criminal Procedure and Evidence are under <a href="#/code/28a">Statutes</a>.</p>${scotusTabs('court')}</div>
+      <section class="section" style="padding-top:26px">${books.length ? `<div class="jgrid">${books.map(card).join('')}</div>` : '<p>These documents are being added.</p>'}
+        <p class="attrib" style="margin-top:22px">Works of the federal judiciary are U.S. government works, not subject to copyright. Sources: <a href="https://www.supremecourt.gov/FilingAndRules/Rules_Guidance.aspx" target="_blank" rel="noopener">Supreme Court of the United States</a>, <a href="https://www.uscourts.gov/judges-judgeships/code-conduct-united-states-judges" target="_blank" rel="noopener">uscourts.gov</a>.</p></section>
+    </div>`;
   }
   function renderLibraryList(kind, items, params) {
     const q = (params.get('q') || '').toLowerCase();
@@ -4327,7 +4354,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', statutes: 'code', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', statutes: 'code', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
