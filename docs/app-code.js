@@ -119,7 +119,7 @@
       const tot = T.titles.reduce((a, x) => a + x.live, 0);
       const top = (window.USC_TOP || []).slice(0, 30);
       app.innerHTML = `<div class="fade-in">${head('<span>Statutes</span>', 'United States Code',
-        `All ${T.titles.filter(x => !/a$/.test(x.t)).length} titles of federal statutory law, ${fmt(tot)} sections in force, and the Federal Rules of Civil and Criminal Procedure, Appellate Procedure and Evidence, current through Pub. L. ${esc(T.through)}${T.date ? ` (${esc(T.date)})` : ''}. Each section shows its text, its history, the official notes, cross references, and the Supreme Court and circuit decisions on this site that cite it.`)}
+        `All ${T.titles.filter(x => !/a$/.test(x.t)).length} titles of federal statutory law, ${fmt(tot)} sections in force, and the Federal Rules of Civil and Criminal Procedure, Appellate Procedure and Evidence, current through Pub. L. ${esc(T.through)}${T.date ? ` (${esc(T.date)})` : ''}. Each section shows its text, its history, the official notes, cross references, and the Supreme Court and circuit decisions on this site that cite it. The Supreme Court&rsquo;s own Rules and filing guides are under <a href="#/library/court">Supreme Court &rsaquo; Rules &amp; guides</a>.`)}
         <section class="section code-home">
           <form class="code-search" data-code-search><input type="search" name="q" class="input" value="${esc(q)}" placeholder="A citation (42 USC 1983, FRCP 12) or words from a heading or an act's name" aria-label="Search the U.S. Code"><button class="btn btn-primary">Search</button></form>
           <div id="code-results"></div>

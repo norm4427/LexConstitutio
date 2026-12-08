@@ -680,15 +680,15 @@ def drop_apparatus(blocks):
 
 
 def write_book(meta, parts):
-    """parts: [(name, blocks)]; writes the per-part files and the book file, returns the index entry."""
+    """parts: [(name, blocks)] or [(name, blocks, extra chapter fields)]; writes the per-part files and the book file, returns the index entry."""
     bid = meta['id']
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         if re.fullmatch(re.escape(bid) + r'(-\d+)?\.js', f):
             os.remove(os.path.join(OUT, f))
     tocout, words = [], 0
-    for n, (name, b0) in enumerate(parts, 1):
-        b0 = drop_apparatus(b0)
+    for n, part in enumerate(parts, 1):
+        name, b0, extra = part[0], drop_apparatus(part[1]), (part[2] if len(part) > 2 else {})  # extra: e.g. a part's own source
         b = []
         for kind, t in b0:
             t = t.replace('ſ', 's')            # the long s of 18th-century printing
@@ -700,7 +700,7 @@ def write_book(meta, parts):
         w = sum(len(x[1].split()) for x in b)
         words += w
         tocout.append([name, w])
-        open(f'{OUT}/{bid}-{n}.js', 'w', encoding='utf-8').write('window.LIB_CHS=window.LIB_CHS||{};window.LIB_CHS[' + json.dumps(f'{bid}-{n}') + ']=' + json.dumps({'id': bid, 'n': n, 't': name, 'b': b}, ensure_ascii=False, separators=(',', ':')) + ';')
+        open(f'{OUT}/{bid}-{n}.js', 'w', encoding='utf-8').write('window.LIB_CHS=window.LIB_CHS||{};window.LIB_CHS[' + json.dumps(f'{bid}-{n}') + ']=' + json.dumps(dict({'id': bid, 'n': n, 't': name, 'b': b}, **extra), ensure_ascii=False, separators=(',', ':')) + ';')
     meta = dict(meta, toc=tocout)
     open(f'{OUT}/{bid}.js', 'w', encoding='utf-8').write('window.LIB_BOOKS=window.LIB_BOOKS||{};window.LIB_BOOKS[' + json.dumps(bid) + ']=' + json.dumps(meta, ensure_ascii=False, separators=(',', ':')) + ';')
     print(f'{bid}: {len(parts)} parts, {words:,} words', flush=True)
