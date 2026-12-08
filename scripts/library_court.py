@@ -108,6 +108,11 @@ DATE_RE = r'(?i)(January|February|March|April|May|June|July|August|September|Oct
 CHART = re.compile(r'^(((OT|FY) \d{2}\s*)+|Supreme Court|Cases (Filed|Argued)|Regional Courts of( Appeals Filings)?|Appeals Filings|(Total )?Civil Case Filings|Bankruptcy Petition|Filings|Bankruptcy Petition Filings)$')
 
 
+def hkey(t):
+    """A running header's shape: page numbers and part numerals ignored ("14 GUIDE FOR COUNSEL, PART IV")."""
+    return re.sub(r'\b[IVX]+\b', 'R', re.sub(r'\d+', '#', t)).lower()
+
+
 def is_caps(t):
     letters = re.sub(r'[^A-Za-z]', '', t)
     return len(letters) >= 4 and letters.isupper()
@@ -150,13 +155,12 @@ def pdf_blocks(path, notes=True):
         for b in bl:
             t = join_lines(b['lines'])
             if len(t) < 90:
-                seen[re.sub(r'\d+', '#', t.lower())].add(b['page'])
+                seen[hkey(t)].add(b['page'])
     out, prev = [], None   # prev: the block behind out[-1]
     for bl in pages:
         for b in bl:
             t = join_lines(b['lines'])
-            key = re.sub(r'\d+', '#', t.lower())
-            if len(seen[key]) >= 3 or LETTERHEAD.match(t):
+            if len(seen[hkey(t)]) >= 3 or LETTERHEAD.match(t):
                 continue
             if (b['top'] or b['bottom']) and re.fullmatch(r'[-–—\s]*(page )?[ivxlc\d]+( of \d+)?[-–—\s]*', t, re.I):
                 continue
@@ -248,6 +252,8 @@ def finish(b, title, date, url):
     front = re.compile(r'(?i)^(prepared by|visit|business hours|for further information|\S+@\S+$|[A-Z][a-z]+ \d{4}$|october term \d{4}$|updated)')
     body = [x for x in body[:first] if (x[0] == 'h' and re.match(r'^((\d+|[IVX]+)\.|CANON|Canon|Introduction|INTRODUCTION)', x[1]))
             or (x[0] == 'p' and len(x[1].split()) >= 6 and not front.match(x[1]) and not re.search(r'\(\d{3}\)|\d{3}-\d{3}-\d{4}', x[1]))] + body[first:]
+    body = [x for x in body if not re.search(r'\.{8,}', x[1]) and not re.fullmatch(r'[\d,.\s%$–-]+', x[1])]   # contents lines, chart figures
+    body = [['p', t] if k == 'h' and len(t) > 150 else [k, t] for k, t in body]
     body = [x for x in body if not LETTERHEAD.match(x[1]) and not (x[0] == 'h' and (re.fullmatch(DATE_RE, x[1].strip(' .')) or CHART.match(x[1])))]
     # signature lines ("JOHN G. ROBERTS, JR.") are text, not headings
     body = [['p', t] if k == 'h' and re.search(r'\s[A-Z]\.\s|, JR\.', t) and not re.match(r'^([A-Z]|[IVX]+|\d+)\.\s', t) else [k, t] for k, t in body]
