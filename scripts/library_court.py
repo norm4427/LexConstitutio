@@ -91,7 +91,9 @@ def join_lines(lines):
         t = t.strip()
         if not t:
             continue
-        if out.endswith('-') and re.match(r'^[a-z]', t) and re.search(r'[a-z]-$', out):
+        if out.endswith(('\u00ad', '\u2010', '\x02')) and re.match(r'^[a-z]', t):
+            out = out[:-1] + t          # a soft hyphen at a line break
+        elif out.endswith('-') and re.match(r'^[a-z]', t) and re.search(r'[a-z]-$', out):
             out = out[:-1] + t          # a word broken across lines
         else:
             out = (out + ' ' + t) if out else t
@@ -100,6 +102,10 @@ def join_lines(lines):
 
 LETTERHEAD = re.compile(r'^(SUPREME COURT OF THE UNITED STATES|OFFICE OF THE CLERK.*|WASHINGTON,? D\. ?C\.? ?[\d–-]*|SCOTT S\. HARRIS.*|AREA CODE 202|CLERK OF THE COURT( 479.?3011)?|'
                         r'EMBARGOED .*|For further information,? contact (the )?Public Information Office.*|-\s*\d+\s*-|Page \d+( of \d+)?)$', re.I)
+
+
+DATE_RE = r'(?i)(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}'
+CHART = re.compile(r'^(((OT|FY) \d{2}\s*)+|Supreme Court|Cases (Filed|Argued)|Regional Courts of( Appeals Filings)?|Appeals Filings|(Total )?Civil Case Filings|Bankruptcy Petition|Filings|Bankruptcy Petition Filings)$')
 
 
 def is_caps(t):
@@ -156,8 +162,13 @@ def pdf_blocks(path, notes=True):
                 continue
             if re.fullmatch(r'[ivxlc\d]{1,4}', t, re.I):
                 continue
-            if (b['bold'] or b['size'] > body * 1.12 or (is_caps(t) and len(t) < 200)) and len(t) < 200 and not t.endswith((',', ';')) \
-                    and not (t.endswith('.') and len(t) > 120 and not is_caps(t)):
+            if (b['top'] or b['bottom']) and len(t.split()) <= 12 and re.fullmatch(r'(\d{1,3}\s+)?[A-Z][A-Z ,.’\'&—-]+?(\s+\d{1,3})?', t) and re.search(r'^\d|\d$', t):
+                continue          # a running header with its page number ("6 SUPREME COURT RULE 12", "GUIDE FOR COUNSEL, PART III 13")
+            caps_only = is_caps(t) and not b['bold'] and b['size'] <= body * 1.12
+            mid_sentence = out and out[-1][0] == 'p' and re.search(r'[A-Za-z,]$', out[-1][1])
+            if (b['bold'] or b['size'] > body * 1.12 or (is_caps(t) and len(t) < 200)) and len(t) < 200 \
+                    and not (t.endswith((',', ';')) and not is_caps(t)) and not (caps_only and mid_sentence) \
+                    and not (t.endswith('.') and len(t) > 120 and not is_caps(t)) and re.search(r'[A-Za-z]{3}', t) and not re.match(r'^[“"]', t):
                 kind = 'h'
             elif b['size'] < body * 0.88 and notes:
                 kind = 'n'
@@ -169,7 +180,7 @@ def pdf_blocks(path, notes=True):
                 pt = out[-1][1]
                 full = prev['lastx1'] >= right - 0.06 * (right - prev['x0'] if right > prev['x0'] else 400)
                 near = b['page'] != prev['page'] or (b['y0'] - prev['y1']) < 0.9 * prev['lh']
-                lower = re.match(r'^[a-z(]', t) and not re.search(r'[.?!:;”")\]]$', pt)
+                lower = (re.match(r'^[a-z(]', t) and not re.search(r'[.?!:;”")\]]$', pt)) or (kind == 'p' and re.search(r'[a-z,]$', pt))
                 starts_note = kind == 'n' and re.match(r'^(\d{1,3}|\*|†)\s', t)
                 if (full and near and not starts_note) or (lower and not starts_note):
                     out[-1] = (kind, join_lines([pt, t]))
@@ -184,7 +195,7 @@ def pdf_blocks(path, notes=True):
     for k, t in out:
         if merged and k == 'h' and merged[-1][0] == 'h':
             pt = merged[-1][1]
-            if not re.search(r'[.:?!]$', pt) and not re.match(r'^((\d+|[IVX]+|[A-Za-z])\.|Rule \d|PART [IVX]|Canon \d|CANON \d|Q:)', t) and (
+            if not re.search(r'[.:?!]$', pt) and not re.fullmatch(DATE_RE, pt) and not re.match(r'^((\d+|[IVX]+|[A-Za-z])\.|Rule \d|PART [IVX]|Canon \d|CANON \d|Q:)', t) and (
                     (is_caps(pt) and is_caps(t)) or re.match(r'^[a-z]', t) or re.search(r'\b(of|the|to|and|a|an|on|in|for|before|from)$', pt, re.I)
                     or re.fullmatch(r'Rule \d+\.?.*', pt) and not re.match(r'^Rule \d', t)):
                 merged[-1] = ('h', pt.rstrip('.') + '. ' + t if re.fullmatch(r'Rule \d+\.?', pt) else pt + ' ' + t)
@@ -232,9 +243,14 @@ def finish(b, title, date, url):
     """A part's blocks: a source line first, then the text without its title page and contents, notes last."""
     body = [[k, t] for k, t in b if k != 'n']
     notes = [['p', t] for k, t in b if k == 'n']
-    # the title page: everything before the first real paragraph, except numbered section headings
+    # the title page: before the first real paragraph, drop headings (but numbered ones) and contact lines
     first = next((i for i, (k, t) in enumerate(body) if k == 'p' and len(t.split()) >= 25), 0)
-    body = [x for x in body[:first] if x[0] == 'h' and re.match(r'^((\d+|[IVX]+)\.|CANON|Canon|Introduction|INTRODUCTION)', x[1])] + body[first:]
+    front = re.compile(r'(?i)^(prepared by|visit|business hours|for further information|\S+@\S+$|[A-Z][a-z]+ \d{4}$|october term \d{4}$|updated)')
+    body = [x for x in body[:first] if (x[0] == 'h' and re.match(r'^((\d+|[IVX]+)\.|CANON|Canon|Introduction|INTRODUCTION)', x[1]))
+            or (x[0] == 'p' and len(x[1].split()) >= 6 and not front.match(x[1]) and not re.search(r'\(\d{3}\)|\d{3}-\d{3}-\d{4}', x[1]))] + body[first:]
+    body = [x for x in body if not LETTERHEAD.match(x[1]) and not (x[0] == 'h' and (re.fullmatch(DATE_RE, x[1].strip(' .')) or CHART.match(x[1])))]
+    # signature lines ("JOHN G. ROBERTS, JR.") are text, not headings
+    body = [['p', t] if k == 'h' and re.search(r'\s[A-Z]\.\s|, JR\.', t) and not re.match(r'^([A-Z]|[IVX]+|\d+)\.\s', t) else [k, t] for k, t in body]
     # a printed table of contents, and the title repeated as a page heading
     out, skip = [], False
     for k, t in body:
@@ -248,7 +264,7 @@ def finish(b, title, date, url):
         if k == 'h' and (norm(t) == norm(title) or norm(t) in norm(title) and len(t) > 20):
             continue
         # a sentence that a dropped page heading had split
-        if out and k == 'p' and out[-1][0] == 'p' and re.match(r'^[a-z(]', t) and not re.search(r'[.?!:;”")\]]$', out[-1][1]):
+        if out and k == 'p' and out[-1][0] == 'p' and ((re.match(r'^[a-z(]', t) and not re.search(r'[.?!:;”")\]]$', out[-1][1])) or re.search(r'[a-z,]$', out[-1][1])):
             out[-1][1] = join_lines([out[-1][1], t])
             continue
         out.append([k, t])
