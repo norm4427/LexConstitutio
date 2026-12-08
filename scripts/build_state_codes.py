@@ -19,6 +19,9 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
   wa   Revised Code of Washington and the Washington Constitution, the Legislature's own per-chapter combined PDFs and the
        Constitution HTML (lawfilesext.leg.wa.gov, Code Reviser's office; fetch with scripts/fetch_washington_code.py into
        data/raw/statecodes/wa/). Titles are RCW titles ("wa9a"), chapters nest inside them; sections are numbered 9A.36.011.
+  or   Oregon Revised Statutes and the Oregon Constitution, the Legislature's own per-chapter HTML files and the Constitution page
+       (oregonlegislature.gov, Legislative Counsel; fetch with scripts/fetch_oregon_code.py into data/raw/statecodes/or/). Titles are
+       ORS titles ("or16"), chapters nest inside them; sections are numbered 163.115.
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
@@ -1172,7 +1175,7 @@ TX_ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI
 TX_HEAD = re.compile(r'^(TITLE|SUBTITLE|CHAPTER|SUBCHAPTER|ARTICLE)\s+([A-Z0-9][\w.\-/]*?)\.?(?:\s+(.*))?$', re.S)
 TX_LEVEL = {'TITLE': 0, 'SUBTITLE': 1, 'CHAPTER': 2, 'ARTICLE': 2, 'SUBCHAPTER': 3}
 TX_ACRO = {'dna', 'dwi', 'hiv', 'aids', 'ems', 'dps', 'llc', 'llp', 'lp', 'irs', 'dui', 'gps', 'atm', 'hmo', 'ppo', 'tv', 'usa', 'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix', 'ada', 'cpr', 'tdcj', 'tcole', 'ut', 'a&m', 'sb', 'hb', 'ufo', 'mhmr', 'tnrcc', 'tceq', 'tdi', 'txdot'}
-TX_HISTLINE = re.compile(r'(?:Acts|Added|Amended|Reenacted|Re-enacted|Renumbered|Redesignated|Transferred|Repealed|Assigned|Expired|Enacted|Revised|Formerly|Originally|Code of|Subdiv|Text of|For text|Effective|Omitted)|(?:Secs?|Subsecs?|Subdivs?)\. |\((?:[A-Z][a-z]{2,8}\.? \d|Added|Amended|Repealed|Renumbered|Reenacted|TEMPORARY|Redesignated|Transferred|Revised)|\d{4}')
+TX_HISTLINE = re.compile(r'(?:Acts|Added|Amended|Reenacted|Re-enacted|Renumbered|Redesignated|Transferred|Repealed|Assigned|Expired|Enacted|Revised|Formerly|Originally|Code of|Subdiv|Text of|For text|Effective|Omitted)\b|(?:Secs?|Subsecs?|Subdivs?)\. |\((?:[A-Z][a-z]{2,8}\.? \d|Added|Amended|Repealed|Renumbered|Reenacted|TEMPORARY|Redesignated|Transferred|Revised)|\d{4}\b')
 TX_STATUS = re.compile(r'[\[(]?\s*(repealed|expired|renumbered|transferred|redesignated|reserved|omitted|blank)\b', re.I)
 
 
@@ -1551,7 +1554,7 @@ def wa_ltype(lab, stack):
     return L
 
 
-def wa_blocks(paras):
+def wa_blocks(paras, ltype=None):
     """paras: inline-HTML paragraphs -> [[depth, anchor, html]]; (1)(a)(i)(A) labels give the nesting (the PDF has no indentation)."""
     blocks, stack = [], []
     for p in paras:
@@ -1562,7 +1565,7 @@ def wa_blocks(paras):
         if m:
             labs = re.findall(r'\(([^()]+)\)', m.group(1))
             for lab in labs:
-                t = wa_ltype(lab, stack)
+                t = (ltype or wa_ltype)(lab, stack)
                 idx = max((i for i, (tt, _) in enumerate(stack) if tt == t), default=None)
                 if idx is not None:
                     stack = stack[:idx] + [(t, lab)]
@@ -1968,7 +1971,452 @@ def build_wa():
             'home': 'https://app.leg.wa.gov/rcw/', 'sec': 'https://app.leg.wa.gov/rcw/default.aspx?cite={k}', 'titles': titles}, []
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa}
+# ---------------------------------------------------------------- Oregon
+OR_RAW = os.path.join(RAW, 'or')
+OR_NUM = r'\d{1,3}[A-Z]?\.\d{3,4}[A-Z]?'
+OR_START = re.compile(r'^\s*(' + OR_NUM + r')(?:\s+(?:to|and)\s+(' + OR_NUM + r'))?(?=[\s\[]|$)')
+OR_XREF = re.compile(r'\bORS\s+(' + OR_NUM + r')((?:(?:,\s*(?:and\s+|or\s+)?|\s+(?:and|or|to)\s+)' + OR_NUM + r')*)')
+OR_HIST = re.compile(r'\s*\[((?=[^\[\]]*(?:\bc\.\s?\d|Formerly\b|\bs\.s\.))[^\[\]]*)\]\s*$')
+OR_ACRO = {'ors', 'dna', 'dui', 'hiv', 'aids', 'ems', 'llc', 'llp', 'irs', 'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix'}
+OR_CH2T = {}
+
+
+def or_ltype(lab, stack):
+    """ORS nesting is (1), (a), (A), (i), (I): a roman numeral is a roman level unless it continues the letters above it ((h), (i))."""
+    if lab[0].isdigit():
+        return 'n'
+    low = lab.islower()
+    L, R = ('a', 'r') if low else ('A', 'R')
+    if re.fullmatch('[ivx]+' if low else '[IVX]+', lab):
+        if stack and stack[-1][0] == L and len(stack[-1][1]) == 1 and len(lab) == 1 and ord(stack[-1][1]) + 1 == ord(lab):
+            return L
+        return R if stack else L
+    return L
+
+
+def or_inline(frag):
+    """Word-exported HTML fragment -> safe inline HTML (italic, bold, superscript kept)."""
+    out = []
+    for tok in re.split(r'(<[^>]+>)', frag):
+        if not tok:
+            continue
+        if tok.startswith('<'):
+            m = re.match(r'<(/?)(i|em|sup|sub)\b', tok, re.I)
+            if m:
+                t = {'em': 'i'}.get(m.group(2).lower(), m.group(2).lower())
+                out.append(f'<{m.group(1)}{t}>')
+            elif re.match(r'<br\b', tok, re.I):
+                out.append('<br>')
+        else:
+            out.append(U.esc(html.unescape(tok).replace('\xa0', ' ')))
+    s = re.sub(r'\s+', ' ', ''.join(out)).strip()
+    return re.sub(r'<(i|sup|sub)>\s*</\1>', '', s)
+
+
+def or_text(frag):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', frag)).replace('\xa0', ' ')).strip()
+
+
+def or_rows(path):
+    """Chapter file -> [(plain text, inline html, bold prefix text, html after the bold prefix)] per paragraph; tables become one row."""
+    s = open(path, 'rb').read().decode('cp1252', 'replace')
+    s = s[s.find('<body'):]
+    tabs = []
+
+    def tab(m):
+        rows = re.findall(r'<tr\b[^>]*>(.*?)</tr>', m.group(0), re.S | re.I)
+        h = '<table class="usc-table">' + ''.join('<tr>' + ''.join(f'<td>{or_inline(c)}</td>' for c in re.findall(r'<t[dh]\b[^>]*>(.*?)</t[dh]>', r, re.S | re.I)) + '</tr>' for r in rows) + '</table>'
+        tabs.append(h)
+        return f'<p>@@TABLE{len(tabs) - 1}@@</p>'
+    s = re.sub(r'<table\b.*?</table>', tab, s, flags=re.S | re.I)
+    out = []
+    for inner in re.findall(r'<p\b[^>]*>(.*?)</p>', s, re.S | re.I):
+        text = or_text(inner)
+        if not text or re.fullmatch(r'_+', text):
+            continue
+        m = re.fullmatch(r'@@TABLE(\d+)@@', text)
+        if m:
+            out.append((text, tabs[int(m.group(1))], '', '', True))
+            continue
+        b = re.match(r'(?:\s|&nbsp;|&#160;)*((?:<b\b[^>]*>.*?</b>(?:\s|&nbsp;|<span[^>]*>(?:\s|&nbsp;)*</span>)*)+)', inner, re.S | re.I)
+        bold = or_text(b.group(1)) if b else ''
+        out.append((text, or_inline(inner), bold, or_inline(inner[b.end():]) if b else '', False))
+    return out
+
+
+def or_status(txt):
+    t = txt.lower()
+    if 'renumbered' in t:
+        return 'renumbered'
+    if 'reserved' in t:
+        return 'reserved'
+    if 'repealed' in t or 'omitted' in t:
+        return 'repealed'
+    return 'repealed'
+
+
+def or_hist(inner):
+    rows = []
+    for it in re.split(r';\s*', re.sub(r'\s+', ' ', inner).strip().rstrip('.')):
+        it = it.strip()
+        if it:
+            y = re.search(r'(1[89]\d\d|20\d\d)', it)
+            rows.append([it, y.group(1) if y else '', '', ''])
+    return rows
+
+
+def or_chapter(path):
+    """-> (chapter caption, [item]) with item = ('grp', caption) | ('sec', num, section dict)."""
+    rows = or_rows(path)
+    toc, fixed = {}, []
+    for r in rows:     # a few sections print their number and heading without bold: the second plain row for a number in the contents list is that section
+        m = OR_START.match(r[0]) if not r[2] and not r[4] else None
+        if m and m.group(1) not in toc:
+            toc[m.group(1)] = r[0][m.end():].strip()
+        elif m and toc.get(m.group(1)) and r[0].startswith(m.group(1) + ' ' + toc[m.group(1)]) and len(r[0]) > len(m.group(0)) + len(toc[m.group(1)]):
+            pre = r[0][:m.end()] + ' ' + toc[m.group(1)] + '.'
+            esc = U.esc(re.sub(r'\.$', '', pre))
+            after = r[1][len(esc):].lstrip('. ') if r[1].startswith(esc) else r[1]
+            r = (r[0], r[1], pre, after, False)
+            toc[m.group(1)] = None
+        fixed.append(r)
+    rows = fixed
+    cap = ''
+    for r in rows[:6]:      # "Chapter 163 — Offenses Against Persons", "Chapter 1. Courts ...", or "Chapter 5" and the name on the next row
+        m = re.match(r'Chapter\s+\w+\s*(?:[—–-]|\.)\s*(.+)$', r[0])
+        if m:
+            cap = m.group(1).strip()
+            break
+    if not cap:
+        for k, r in enumerate(rows[:6]):
+            if re.match(r'Chapter\s+\w+(?:\s*\(Former Provisions\)|\s*[\u2014\u2013-])?\s*$', r[0]):
+                cap = next((r2[0] for r2 in rows[k + 1:k + 4] if re.search('[a-z]', r2[0]) and not OR_START.match(r2[0]) and not r2[0].startswith('Note')), '')
+                break
+    items, cur, note = [], None, None
+
+    def finish():
+        nonlocal cur, note
+        if cur is None:
+            return
+        num, head, paras, notes, bracket, rng = cur
+        sec = {'h': head}
+        hist = []
+        paras = [x for x in paras if x != '[Reserved for expansion]']
+        if paras:
+            mh = OR_HIST.search(paras[-1])
+            if mh:
+                hist = or_hist(or_text(mh.group(1)))
+                paras[-1] = paras[-1][:mh.start()].strip()
+        paras = [p for p in paras if p and p != '[Reserved for expansion]']
+        if bracket:
+            sec['h'] = bracket[0]
+            sec['st'] = bracket[1]
+            yb = re.search(r'(1[89]\d\d|20\d\d)', bracket[2])
+            hist = [[bracket[2], yb.group(1) if yb else '', '', '']]
+        b = wa_blocks(paras, or_ltype)
+        if b:
+            sec['b'] = b
+        if hist:
+            sec['hist'] = hist
+            sec['src'] = '; '.join(h[0] for h in hist)
+        if notes:
+            sec['notes'] = [[lab, lab, ''.join(f'<p>{x}</p>' if not x.startswith('<table') else x for x in ps)] for lab, ps in notes]
+        sec['n'] = f'§ {num}.' if not rng else f'§§ {num} to {rng}.'
+        items.append(('sec', num, sec))
+        cur, note = None, None
+
+    def is_start(r):
+        return bool(r[2]) and bool(OR_START.match(r[2]))
+    def capish(r):
+        t = r[0]
+        return not r[4] and not r[2] and len(t) < 140 and not OR_START.match(t) and not t.startswith('Note') and (not re.search('[a-z]', t) or bool(re.fullmatch(r'\(.*\)', t)))
+    caps, skip, k = {}, set(), 0
+    while k < len(rows):     # captions (HOMICIDE, (Attorney General)) are runs of such rows right before a section
+        if capish(rows[k]):
+            j = k
+            while j < len(rows) and capish(rows[j]):
+                j += 1
+            if j < len(rows) and is_start(rows[j]):
+                outc = []
+                for q in range(k, j):
+                    t = rows[q][0]
+                    if t.startswith('(') or not outc or outc[-1].startswith('('):
+                        outc.append(t)
+                    else:
+                        outc[-1] += ' ' + t
+                caps[k] = outc
+                skip.update(range(k, j))
+            k = j
+        else:
+            k += 1
+    for i, r in enumerate(rows):
+        text, htm, bold, after, istab = r
+        if i in caps:
+            finish()
+            items.extend(('grp', t) for t in caps[i])
+            continue
+        if i in skip:
+            continue
+        if is_start(r):
+            finish()
+            ms = OR_START.match(bold)
+            num, rng = ms.group(1), ms.group(2) or ''
+            rest = bold[ms.end():].strip()
+            body = after
+            bracket = None
+            if rest.startswith('['):
+                full = (rest + ' ' + or_text(after)).strip()
+                bracket = None
+                mb = re.match(r'\[[^\]]*\]?', full)
+                if mb:
+                    bracket = (or_status(mb.group(0)).capitalize(), or_status(mb.group(0)), mb.group(0).strip('[]'))
+                body = ''
+                head = bracket[0] if bracket else ''
+            elif not rest and or_text(after).startswith('['):
+                mb = re.match(r'\[[^\]]*\]?', or_text(after))
+                if mb:
+                    bracket = (or_status(mb.group(0)).capitalize(), or_status(mb.group(0)), mb.group(0).strip('[]'))
+                    body = ''
+                head = bracket[0] if bracket else ''
+            else:
+                head = rest.rstrip('.').strip()
+            cur = (num, head, [body] if body and not bracket else [], [], bracket, rng)
+            continue
+        if cur is None:
+            continue
+        if cur[4]:      # a repealed/renumbered entry has no text; stray lines are dropped
+            continue
+        if re.match(r'Note:', text):
+            note = [re.sub(r'^Note:\s*', '', htm).strip()]
+            cur[3].append(['Note', note])
+            continue
+        if note is not None:
+            note.append(htm)
+        else:
+            cur[2].append(htm)
+    finish()
+    return cap, items
+
+
+def or_link(h, have):
+    def one(c):
+        tk = have.get(c)
+        return f'<a href="#/code/{tk}/{c}">{c}</a>' if tk else c
+
+    def fix(m):
+        rest = re.sub(OR_NUM, lambda x: one(x.group(0)), m.group(2))
+        return m.group(0)[:m.start(1) - m.start(0)] + one(m.group(1)) + rest
+    return OR_XREF.sub(fix, h)
+
+
+def or_case(h):
+    h = re.sub(r'\s+', ' ', h).strip().rstrip('.')
+    if re.search('[a-z]', h) or not h:
+        return h
+    out, cap = [], True
+    for tok in re.split(r'(\s+|—|–|/|\(|\)|-)', h.lower()):
+        if not tok:
+            continue
+        if re.fullmatch(r'\s+|-|/|\)', tok):
+            out.append(tok)
+        elif tok in '—–(':
+            out.append(tok)
+            cap = True
+        else:
+            out.append(tok if (not cap and tok in VA_SMALL) else tok.upper() if tok in OR_ACRO else tok[:1].upper() + tok[1:])
+            cap = False
+    return ''.join(out)
+
+
+OR_ROM_ART = re.compile(r'ARTICLE\s+([IVXL]+)(?:-([A-Z]))?(?:\((\d)\))?(?:\s+\((Amended|Original)\))?$')
+
+
+def or_const():
+    """Constitution page -> [{'key','h','secs':[{'num','head','paras','notes','hist'}]}]."""
+    fp = os.path.join(OR_RAW, 'OrConst.html')
+    if not os.path.exists(fp):
+        return []
+    s = open(fp, encoding='utf-8', errors='replace').read()
+    s = re.sub('[​﻿�]', '', s)
+    i = s.find('>PREAMBLE<')
+    s = s[i - 200:]
+    arts, cur, sec, cap = [], None, None, False
+    for m in re.finditer(r'<h2\b[^>]*>(.*?)</h2>|<p\b[^>]*>(.*?)</p>', s, re.S):
+        if m.group(1) is not None:
+            t = or_text(m.group(1))
+            if t == 'PREAMBLE':
+                cur = {'key': 'Preamble', 'h': 'Preamble', 'secs': []}
+                arts.append(cur)
+                sec = {'num': 'Preamble', 'head': 'Preamble', 'paras': [], 'notes': [], 'hist': []}
+                cur['secs'].append(sec)
+                continue
+            ma = OR_ROM_ART.match(t)
+            if ma:
+                key = ma.group(1) + (ma.group(2) or '') + (ma.group(3) or '') + ('O' if ma.group(4) == 'Original' else '')
+                cur = {'key': key, 'h': '', 'secs': [], 'lab': t.title().replace('Article', '').strip() if False else t}
+                arts.append(cur)
+                sec, cap = None, True
+                continue
+            break           # the page's footer headings
+        inner = m.group(2)
+        text = or_text(inner)
+        if not text or cur is None:
+            continue
+        if cap and cur and not cur['h'] and not re.match(r'(Sec\.|\d+\.)', text) and 'text-align: center' in m.group(0)[:200]:
+            cur['h'] = text
+            continue
+        ms = re.match(r'(?:\s|&nbsp;|&#160;)*<strong>(.*?)</strong>(.*)$', inner, re.S)
+        if ms:
+            lab = or_text(ms.group(1))
+            mn = re.match(r'Section\s+(\d+[A-Za-z]?)\.\s*(.*?)\.?$', lab)
+            if mn:
+                cap = False
+                sec = {'num': mn.group(1).lower(), 'head': mn.group(2).strip(), 'paras': [], 'notes': [], 'hist': []}
+                cur['secs'].append(sec)
+                body = or_inline(ms.group(2))
+                if body:
+                    sec['paras'].append(body)
+                continue
+            if lab.startswith('Note') and sec is not None:
+                sec['notes'].append(['Note', or_inline(ms.group(2))])
+                continue
+        if sec is None:
+            continue
+        h = or_inline(inner)
+        if text.startswith('[') and text.endswith(']'):
+            sec['hist'].append(text.strip('[]'))
+        elif sec['notes'] and False:
+            pass
+        elif h:
+            sec['paras'].append(h)
+    return arts
+
+
+def or_const_section(sec):
+    paras = list(sec['paras'])
+    hist = []
+    if paras:
+        mh = re.search(r'\s*\[([^\[\]]*(?:adopted|proposed|Amendment|Created|Initiative|initiative)[^\[\]]*)\]\s*$', paras[-1])
+        if mh:
+            sec['hist'].append(re.sub(r'<[^>]+>', '', mh.group(1)))
+            paras[-1] = paras[-1][:mh.start()].strip()
+    for hh in sec['hist']:
+        for part in re.split(r';\s*(?=Amendment|Created|Initiative|Proposed)', hh):
+            part = html.unescape(part).strip().rstrip('.')
+            y = re.search(r'(1[89]\d\d|20\d\d)', part)
+            if part:
+                hist.append([part, y.group(1) if y else '', '', ''])
+    paras = [p for p in paras if p]
+    out = {'h': or_case(sec['head'])}
+    b = wa_blocks(paras, or_ltype)
+    if b:
+        out['b'] = b
+    if re.match(r'(Repealed|Reserved)\b', out['h']) and len(b) <= 1:
+        out['st'] = out['h'].split()[0].lower()
+    if hist:
+        out['hist'] = hist
+        out['src'] = '; '.join(U.esc(h[0]) for h in hist)
+    if sec['notes']:
+        out['notes'] = [[lab, lab, f'<p>{inner}</p>'] for lab, inner in sec['notes']]
+    return out
+
+
+def build_or():
+    base = OR_RAW
+    cj = os.path.join(base, 'chapters.json')
+    if not os.path.exists(cj):
+        sys.exit('Run scripts/fetch_oregon_code.py first')
+    tl = {t[0]: t for t in json.load(open(os.path.join(base, 'titles.json'), encoding='utf-8'))}
+    chaps = json.load(open(cj, encoding='utf-8'))
+    parsed, have, dups = collections.OrderedDict(), {}, 0
+    for tnum, c, fn in chaps:
+        cap, items = or_chapter(os.path.join(base, 'chapters', fn + '.html'))
+        if not any(x[0] == 'sec' for x in items):
+            continue
+        tk = 'or' + tnum.lower()
+        secs = []
+        seen = {}
+        for it in items:
+            if it[0] != 'sec':
+                secs.append(it)
+                continue
+            _, num, sec = it
+            if num in seen:    # a second version of the section (operative later): kept as a note on the first
+                dups += 1
+                old = secs[seen[num]][2]
+                lab = 'Other version'
+                old.setdefault('notes', []).append([lab, lab, ''.join(f'<p>{x[2]}</p>' for x in sec.get('b', []))])
+                continue
+            seen[num] = len(secs)
+            secs.append(it)
+            have[num] = tk
+        parsed.setdefault(tnum, []).append((c, or_case(cap), secs))
+        OR_CH2T[c.upper()] = tk
+    with open(os.path.join(RAW, 'or-chapters.json'), 'w', encoding='utf-8') as f:
+        json.dump(OR_CH2T, f)
+    titles = []
+    for tnum, chs in parsed.items():
+        key = 'or' + tnum.lower()
+        th = or_case(tl[tnum][1])
+        sections, tree = [], []
+        for c, cap, items in chs:
+            kids, grp, grpkids = [], None, None
+            for it in items:
+                if it[0] == 'grp':
+                    grp = ['subchapter', '', or_case(it[1]), []]
+                    kids.append(grp)
+                    continue
+                _, num, sec = it
+                for b in sec.get('b', []):
+                    b[2] = or_link(b[2], have)
+                for n in sec.get('notes', []):
+                    n[2] = or_link(n[2], have)
+                sections.append((num, sec))
+                leaf = [num, sec['h'], sec.get('st', ''), 0]
+                (grp[3] if grp else kids).append(leaf)
+            kids = [k for k in kids if not isinstance(k[3], list) or k[3] or k[0] != 'subchapter']
+            tree.append(['chapter', c, cap, kids])
+        nsh = write_jur(key, tree, sections)
+        U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': th, 'pos': True, 'tree': tree}, key)
+        titles.append({'t': key, 'num': tnum, 'h': th, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        print(f'ORS title {tnum}: {len(sections)} sections, {nsh} shards', flush=True)
+    arts = or_const()
+    sections, tree = [], []
+    for a in arts:
+        kids = []
+        by = {}
+        for s in a['secs']:      # the page prints superseded versions of a section too: the fuller one is the section, the other a note
+            by.setdefault(s['num'], []).append(s)
+        for s in a['secs']:
+            num = 'Preamble' if s['num'] == 'Preamble' else f"{a['key']}-{s['num']}"
+            if any(x[0] == num for x in sections):
+                continue
+            group = sorted(by[s['num']], key=lambda x: -sum(len(p) for p in x['paras']))
+            s = group[0]
+            for o in group[1:]:
+                body = ''.join(f'<p>{p}</p>' for p in o['paras'] + [f'[{h}]' for h in o['hist']])
+                s['notes'].append([f"Earlier or other version: {o['head']}", body])
+            sec = or_const_section(s)
+            sec['n'] = 'Preamble.' if num == 'Preamble' else f"Art. {a['key']}, § {s['num']}."
+            sections.append((num, sec))
+            kids.append([num, sec['h'], sec.get('st', ''), 0])
+        if kids:
+            tree.append(['article', a['key'] if a['key'] != 'Preamble' else '', or_case(a['h']) or a.get('lab', ''), kids])
+    if sections:
+        nsh = write_jur('orcons', tree, sections)
+        U.write_js(os.path.join(U.OUT, 'torcons.js'), 'USC_T', {'t': 'orcons', 'h': 'Constitution of Oregon', 'pos': True, 'tree': tree}, 'orcons')
+        titles.insert(0, {'t': 'orcons', 'num': 'Const.', 'h': 'Constitution of Oregon', 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        print(f'Oregon Constitution: {len(sections)} sections, {nsh} shards', flush=True)
+    d = datetime.date.fromtimestamp(os.path.getmtime(cj))
+    return {'name': 'Oregon Revised Statutes and Constitution', 'short': 'ORS', 'const': 'Or. Const.', 'through': '',
+            'ex': '163.115', 'cite': 'Or. Rev. Stat. §',
+            'law': f'2025 Edition, one HTML file per chapter from the Oregon Legislature’s website, current through the 2025 special session and the 2026 regular session; downloaded {d.strftime("%B")} {d.day}, {d.year}',
+            'src': 'Oregon Revised Statutes (2025 Edition) and the Oregon Constitution, from the Oregon Legislature (Legislative Counsel Committee; oregonlegislature.gov). Statute text, history lines and the Counsel’s notes; the Legislature states its copy is a public service, not the official record.',
+            'home': 'https://www.oregonlegislature.gov/bills_laws/Pages/ORS.aspx',
+            'chmap': {ch: t[2:] for ch, t in OR_CH2T.items()}, 'titles': titles}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or}
 
 
 def main():

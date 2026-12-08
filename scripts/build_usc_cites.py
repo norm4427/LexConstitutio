@@ -109,6 +109,20 @@ WA_FULL = re.compile(r'(?<![\w.])(?:RCWA?|Wash(?:ington|\.)?\s?Rev(?:ised|\.)?\s
 WA_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ection\s+)?' + WA_CITE + r'(?![\w–-]|\.\d)' + SUBS)
 WA_CONST = re.compile(r'\bWash(?:ington|\.)?\s?Const(?:itution|\.)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)(?![\w–-])' + SUBS)
 WA_ROM = _ROM + ['XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX', 'XXXI', 'XXXII']
+# Oregon Revised Statutes: "ORS 163.115(1)(a)", "Or. Rev. Stat. § 163.115", "Or. Rev. Stat. Ann.", "Oregon Revised Statutes 163.115"; chapter = the part
+# before the dot, mapped to the site's title keys (data/raw/statecodes/or-chapters.json). A bare "§ 163.115" counts only when the same
+# opinion cited that section in full. Opinions from 1990 on (the ORS is renumbered at each edition). Oregon Constitution: "Or. Const.,
+# art. I, § 9", "Or. Const. art. XI-A, § 1", "Or. Const. art. VII (Amended), § 1" and "Article I, section 9, of the Oregon Constitution", any year.
+OR_CITE = r'(\d{1,3}[A-Z]?)\.(\d{3,4}[A-Z]?)'
+OR_FULL = re.compile(r'(?<![\w.])(?:ORS|Or(?:egon|e?\.)?\s?Rev(?:ised|\.)?\s?Stat(?:utes|\.)?(?:\s?Ann(?:otated|\.)?)?)\s*,?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)?\s*' + OR_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+OR_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ection\s+)' + OR_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+_ORART = r'(?P<rom>[IVXL]+)(?:-(?P<let>[A-Q])(?:\((?P<dig>\d)\))?)?(?:\s?\((?P<ver>Amended|Original)\))?'
+OR_CONST = re.compile(r'(?<![\w.])Or(?:egon|e?\.)?\s?Const(?:itution|\.)?(?:\s?of\s?1857)?,?\s*[Aa]rt(?:icle|\.)?\s+' + _ORART + r'\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[a-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+OR_CONST2 = re.compile(r'\b[Aa]rt(?:icle|\.)\s+' + _ORART + r'\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[a-z]?)(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*of\s+the\s+Oregon\s+Const(?:itution|\.)')
+try:
+    OR_CH2T = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'or-chapters.json'), encoding='utf-8'))
+except OSError:
+    OR_CH2T = {}
 # Texas codes: "Tex. Penal Code Ann. § 22.01(a)(1)", "Tex. Gov't Code § 311.034", "Tex. Code Crim. Proc. Ann. art. 38.23" (articles),
 # "V.T.C.A., Penal Code § 22.01", "Vernon's Ann. Penal Code § 22.01", and "Tex. Const. art. I, § 9". Only from 1994 on (the Penal
 # Code was recodified in 1993 and most other codes between the 1960s and 2000s), and a cite with an edition year before
@@ -416,6 +430,41 @@ def scan(text, year, keys):
                 if k in wa_full and not any(x[0] <= m.start() < x[1] for x in spans):
                     hits[k][0] += 1
                     p = subs_path(m.group(4))
+                    if p:
+                        hits[k][1].add(p)
+    # Oregon: a bare "§ 163.115" counts only when the opinion cited that section in full
+    for pat in (OR_CONST, OR_CONST2):
+        for m in pat.finditer(text):
+            k = f"orcons/{m.group('rom')}{m.group('let') or ''}{m.group('dig') or ''}{'O' if m.group('ver') == 'Original' else ''}-{m.group('sec').lower()}"
+            if k not in keys or any(x[0] <= m.start() < x[1] for x in spans):
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group('subs'))
+            if p:
+                h[1].add(p)
+    if OR_CH2T and (not year or year >= 1990):
+        or_full = set()
+        for m in OR_FULL.finditer(text):
+            tk = OR_CH2T.get(m.group(1))
+            k = f'{tk}/{m.group(1)}.{m.group(2)}'
+            if not tk or k not in keys:
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group(3))
+            if p:
+                h[1].add(p)
+            or_full.add(k)
+        if or_full:
+            for m in OR_SHORT.finditer(text):
+                tk = OR_CH2T.get(m.group(1))
+                k = f'{tk}/{m.group(1)}.{m.group(2)}'
+                if k in or_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(3))
                     if p:
                         hits[k][1].add(p)
     # Texas: a bare "§ 22.01" counts only when the opinion cited exactly one Texas code's 22.01 in full

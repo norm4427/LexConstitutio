@@ -40,6 +40,20 @@
   const counts = () => local('cc', () => window.USC_CC).catch(() => ({}));
   const states = () => local('states', () => window.USC_STATES).catch(() => ({}));
   const unconst = () => local('unconst', () => window.USC_UNCONST).catch(() => ({}));
+  // constitution key "I-7" -> [, article label, section]; Oregon keys carry suffixes: XIF1-3 is Art. XI-F(1), § 3
+  function CK(t, k) {
+    const c = /^([IVXL]+[A-Z]?\d?)-(.+)$/.exec(k);
+    if (!c || t !== 'orcons') return c;
+    return [c[0], c[1] === 'VII' ? 'VII (Amended)' : ART(c[1]), c[2]];
+  }
+  function ART(a) {
+    let m;
+    if (a === 'VIIO') return 'VII (Original)';
+    if ((m = /^XII(\d)$/.exec(a))) return `XI-I(${m[1]})`;
+    if ((m = /^XI([A-HJ-Q])(\d)?$/.exec(a))) return `XI-${m[1]}${m[2] ? `(${m[2]})` : ''}`;
+    if ((m = /^(X)([AB])$/.exec(a))) return `${m[1]}-${m[2]}`;
+    return a;
+  }
   const UNC = (t, k) => (window.USC_UNCONST || {})[`${t}/${k}`];
   const holdings = () => local('holdings', () => window.USC_HOLD).catch(() => ({}));
   function holdHtml(rows) {
@@ -67,7 +81,7 @@
     const r = rule(k);
     if (r) return 'Rule ' + r[2];
     if (/^plan-/.test(k)) return 'Reorganization Plan ' + k.slice(5);
-    if (/^[a-z]{2}cons$/.test(t)) { if (k === 'Preamble') return 'Preamble'; const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k); if (c) return `Art. ${c[1]}, § ${c[2]}`; }
+    if (/^[a-z]{2}cons$/.test(t)) { if (k === 'Preamble') return 'Preamble'; const c = CK(t, k); if (c) return `Art. ${c[1]}, § ${c[2]}`; }
     { const J = jur(t); if (J && J.codes && jt(J, t).art) return 'Art. ' + k; }
     return '§ ' + k;
   }
@@ -76,12 +90,12 @@
     if (r) return `${RULES[r[1]][0]} ${r[2]}${s}`;
     const J = jur(t);
     if (J && J.codes) {
-      const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k), jc = jt(J, t).cite || J.cite;
+      const c = CK(t, k), jc = jt(J, t).cite || J.cite;
       if (/cons$/.test(t)) return k === 'Preamble' ? `${jc} pmbl.` : c ? `${jc} art. ${c[1]}, § ${c[2]}${s}` : `${jc} § ${k}${s}`;
       return `${jc} ${jt(J, t).art ? 'art.' : '§'} ${k}${s}`;
     }
     if (J && J.const && /cons$/.test(t) && k === 'Preamble') return `${J.const} pmbl.`;
-    if (J && J.const && /cons$/.test(t)) { const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k); if (c) return `${J.const} art. ${c[1]}, § ${c[2]}${s}`; }
+    if (J && J.const && /cons$/.test(t)) { const c = CK(t, k); if (c) return `${J.const} art. ${c[1]}, § ${c[2]}${s}`; }
     if (J) return `${J.cite} ${k}${s}`;
     return `${t.replace(/a$/i, '')} U.S.C. ${/^plan-/.test(k) ? 'App. ' + k : '§ ' + k}${s}`;
   }
@@ -95,7 +109,7 @@
     return s.toLowerCase().replace(/[a-z][a-z'’]*/g, (w, i) => (i && SMALL.has(w) ? w : w[0].toUpperCase() + w.slice(1)))
       .replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii|Usc|Fbi|Nasa|Dc)\b/g, w => w.toUpperCase());
   }
-  const nodeLabel = n => [KIND[n[0]] || '', n[1]].filter(Boolean).join(' ');
+  const nodeLabel = n => n[1] ? [KIND[n[0]] || '', n[0] === 'article' ? ART(n[1]) : n[1]].filter(Boolean).join(' ') : '';
   const caseHref = r => r[0] === 'sc' ? `#/case/${r[1]}` : `#/circuit/${r[0]}/${(r[2] || '').slice(0, 4)}/${r[1]}`;
   const depth = m => m >= 10 ? 4 : m >= 4 ? 3 : m >= 2 ? 2 : 1;
   const bars = m => `<span class="usc-depth d${depth(m)}" title="Cited ${m} time${m === 1 ? '' : 's'} in the opinion">${'<i></i>'.repeat(4)}</span>`;
@@ -174,6 +188,11 @@
     if (d) return secHref('wa' + d[1].toLowerCase(), `${d[1].toUpperCase()}.${d[2].toUpperCase()}.${d[3].toUpperCase()}`, (d[4].match(/\w+/g) || []).join('/'));
     d = WA && /^wash(?:ington|\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d) return secHref('wacons', `${/^\d/.test(d[1]) ? ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX', 'XXXI', 'XXXII'][+d[1]] || d[1] : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+    const OR = window.USC_STATES && window.USC_STATES.or;
+    d = OR && /^(?:ors|or(?:egon|e?\.)?\s*rev(?:ised|\.)?\s*stat(?:utes|\.)?(?:\s*ann(?:otated|\.)?)?)\s*§*\s*(\d{1,3}[a-z]?)\.(\d{3,4}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d && OR.chmap && OR.chmap[d[1].toUpperCase()]) return secHref('or' + OR.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+    d = OR && /^or(?:egon|e?\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+)(?:-([a-q])(?:\((\d)\))?)?\s*(?:\((amended|original)\))?\s*,?\s*(?:§+|sec(?:tion|\.)?)?\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('orcons', `${d[1].toUpperCase()}${(d[2] || '').toUpperCase()}${d[3] || ''}${/^o/i.test(d[4] || '') ? 'O' : ''}-${d[5].toLowerCase()}`, (d[6].match(/\w+/g) || []).join('/'));
     const IA = window.USC_STATES && window.USC_STATES.ia;
     d = IA && /^(?:iowa\s+code(?:\s+ann(?:otated|\.)?)?|i\.\s?c\.\s?a\.)\s*§*\s*(\d{1,3}[a-z]{0,2})\.(\d{1,4}[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d && IA.chmap && IA.chmap[d[1].toUpperCase()]) return secHref('ia' + IA.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));
