@@ -1,0 +1,91 @@
+/* Custom casebooks (app-casebooks.js): #/casebooks, #/casebooks/<id>, the shared view and the case page's "Add to casebook" menu */
+.cb-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cb-from { width: auto; max-width: 280px; padding: 7px 10px; font-size: 13px; }
+.cb-file { cursor: pointer; }
+
+/* index: casebook cards */
+.cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.cb-card { display: flex; gap: 0; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
+.cb-card:hover { border-color: var(--line-2); box-shadow: var(--shadow); }
+.cb-spine { width: 10px; flex: none; background: linear-gradient(180deg, var(--accent), var(--accent-2)); }
+.cb-card-body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; min-width: 0; }
+.cb-card-body b { font: 500 20px/1.2 var(--serif); }
+.cb-desc { color: var(--ink-2); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cb-meta { color: var(--ink-3); font-size: 13px; }
+
+/* one casebook */
+.cb-lede { font: 400 18px/1.45 var(--serif); color: var(--ink-2); margin: 0 0 6px !important; }
+.cb-sub { color: var(--ink-3) !important; font-size: 14px; margin: 0 0 12px !important; }
+.cb-head-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.cb-add { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 14px; }
+.cb-search { position: relative; flex: 1; min-width: 0; }
+.cb-res { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px; background: var(--bg-elev); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--shadow-lg); max-height: 360px; overflow: auto; }
+.cb-res li { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 7px; cursor: pointer; }
+.cb-res li b { font-weight: 600; font-size: 14px; color: var(--ink); }
+.cb-res li span { font-size: 12px; color: var(--ink-3); }
+.cb-res li.on, .cb-res li:hover { background: var(--accent-soft); }
+.cb-res li.cb-wait { cursor: default; color: var(--ink-3); font-size: 13px; background: none; }
+.cb-toggle { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+
+.cb-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.cb-list li { display: flex; align-items: flex-start; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+.cb-list li.cb-drag { opacity: .45; }
+.cb-list li.cb-over { box-shadow: inset 0 2px 0 var(--accent); }
+.cb-grip { color: var(--ink-3); cursor: grab; font-size: 12px; letter-spacing: -2px; padding-top: 4px; user-select: none; }
+.cb-ch { background: var(--bg-sunk); align-items: center !important; padding: 10px 8px !important; margin-top: 10px; border-radius: 8px 8px 0 0; }
+.cb-ch h2 { font: 500 20px/1.25 var(--serif); margin: 0; flex: 1; min-width: 0; }
+.cb-chn { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
+.cb-num { flex: none; width: 28px; text-align: right; color: var(--ink-3); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.cb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cb-main a b { font: 500 17px/1.3 var(--serif); font-style: italic; color: var(--ink); }
+.cb-main a:hover b { color: var(--accent); }
+.cb-cit { font-size: 13px; color: var(--ink-3); }
+.cb-note { margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; font-size: 14px; color: var(--ink); white-space: pre-wrap; }
+.cb-note-ed { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.cb-hold p { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
+.cb-hl { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-right: 4px; }
+.cb-row-btns { display: flex; gap: 2px; flex: none; }
+.cb-ib { width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--ink-3); cursor: pointer; font-size: 14px; }
+.cb-ib:hover:not(:disabled) { border-color: var(--line); background: var(--bg-elev); color: var(--ink); }
+.cb-ib:disabled { opacity: .3; cursor: default; }
+.cb-hold-src { margin-top: 10px; }
+
+/* case page: Add to casebook */
+.cb-case-row { margin: 10px 0 4px; }
+.cb-pick { position: relative; display: inline-block; }
+.cb-pick-btn.on { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.cb-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: min(320px, calc(100vw - 32px)); background: var(--bg-elev); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 10px; }
+.cb-pop-h { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); padding: 2px 6px 6px; }
+.cb-pop ul { list-style: none; margin: 0 0 8px; padding: 0; max-height: 220px; overflow: auto; }
+.cb-pop label { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 7px; cursor: pointer; font-size: 14px; color: var(--ink); }
+.cb-pop label:hover { background: var(--bg-sunk); }
+.cb-pop label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-pop label em { font-style: normal; font-size: 12px; color: var(--ink-3); }
+.cb-pop-empty { margin: 2px 6px 8px; font-size: 14px; color: var(--ink-2); }
+.cb-pop-new { display: flex; gap: 6px; }
+.cb-pop-new .input { padding: 7px 10px; font-size: 13px; }
+.cb-pop-all { display: block; margin: 8px 6px 2px; font-size: 13px; color: var(--accent); }
+
+@media (max-width: 640px) {
+  .cb-add { flex-wrap: wrap; }
+  .cb-from { max-width: 100%; width: 100%; }
+  .cb-list li { gap: 6px; }
+  .cb-grip { display: none; }
+  .cb-num { width: 20px; }
+  .cb-case { flex-wrap: wrap; }
+  .cb-case .cb-row-btns { width: 100%; justify-content: flex-end; }
+  .cb-ch { flex-wrap: wrap; }
+  .cb-ch h2 { flex-basis: 100%; font-size: 18px; }
+  .cb-ch .cb-chn { flex: 1; }
+  .cb-ib { width: 34px; height: 34px; }
+}
+
+/* printing a casebook: only the casebook itself */
+@media print {
+  body:has(.cb-book) .topbar, body:has(.cb-book) header, body:has(.cb-book) .sitemap, body:has(.cb-book) .footer,
+  .cb-tools, .cb-row-btns, .cb-grip, .cb-book .crumbs, .cb-book .mylist-tabs { display: none !important; }
+  .cb-book .page-head { padding-top: 0; }
+  .cb-list li { break-inside: avoid; }
+  .cb-ch { break-after: avoid; background: none; border-bottom: 2px solid #000 !important; }
+  .cb-note { background: none; }
+}
