@@ -169,6 +169,11 @@
     if (d) return secHref('ut' + d[1].toLowerCase(), `${d[1].toUpperCase()}-${d[2].toLowerCase()}-${d[3]}`, (d[4].match(/\w+/g) || []).join('/'));
     d = UT && /^utah\s+const(?:itution|\.)?,?\s+art(?:icle|\.)?\s+([ivxl]+)\s*,?\s*(?:§|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)\s*$/i.exec(v);
     if (d) return secHref('utcons', `${d[1].toUpperCase()}-${d[2].toLowerCase()}`);
+    const WA = window.USC_STATES && window.USC_STATES.wa;
+    d = WA && /^(?:rcwa?|wash(?:ington|\.)?\s*rev(?:ised|\.)?\s*code(?:\s*ann(?:otated|\.)?)?|revised\s+code\s+of\s+washington)\s*§*\s*(\d{1,2}[a-z]?)\.(\d{1,3}[a-z]?)\.(\d{1,4}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('wa' + d[1].toLowerCase(), `${d[1].toUpperCase()}.${d[2].toUpperCase()}.${d[3].toUpperCase()}`, (d[4].match(/\w+/g) || []).join('/'));
+    d = WA && /^wash(?:ington|\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('wacons', `${/^\d/.test(d[1]) ? ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX', 'XXXI', 'XXXII'][+d[1]] || d[1] : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
     const IA = window.USC_STATES && window.USC_STATES.ia;
     d = IA && /^(?:iowa\s+code(?:\s+ann(?:otated|\.)?)?|i\.\s?c\.\s?a\.)\s*§*\s*(\d{1,3}[a-z]{0,2})\.(\d{1,4}[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d && IA.chmap && IA.chmap[d[1].toUpperCase()]) return secHref('ia' + IA.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));
@@ -354,7 +359,7 @@
         <div class="panel"><h4>Elsewhere</h4><ul class="mini-list">
           ${statPage ? `<li><a class="t" href="#/statutes/${esc(statPage.id)}">${esc(statPage.n)}: summary and Supreme Court cases</a></li>` : ''}
           ${gov ? `<li><a class="t" href="${esc(gov)}" target="_blank" rel="noopener">Official text at GovInfo ↗</a></li>` : ''}
-          ${J ? `<li><a class="t" href="${esc(J.home)}/sections/${esc(k)}" target="_blank" rel="noopener">Official text (${esc(J.short)}) ↗</a></li>` : `<li><a class="t" href="${esc(lii)}" target="_blank" rel="noopener">Cornell LII ↗</a></li>`}
+          ${J ? `<li><a class="t" href="${esc(!/cons$/.test(t) && J.sec ? J.sec.replace('{k}', encodeURIComponent(k)) : J.home)}" target="_blank" rel="noopener">Official text (${esc(J.short)}) ↗</a></li>` : `<li><a class="t" href="${esc(lii)}" target="_blank" rel="noopener">Cornell LII ↗</a></li>`}
           ${s._regs ? `<li><a class="t" href="${secHref(t, k, '', 'regs')}">Regulations issued under it (${s._regs.split(/[,;]/).length} CFR parts)</a></li>` : ''}
           ${cr || J ? '' : `<li><a class="t" href="https://www.ecfr.gov/search?search%5Bquery%5D=${encodeURIComponent(t + ' U.S.C. ' + k)}" target="_blank" rel="noopener">Search the eCFR for it ↗</a></li>`}
         </ul></div>

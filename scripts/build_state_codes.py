@@ -16,6 +16,9 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
   tx   Texas Statutes and Constitution, the Texas Legislative Council's per-code HTML zips (statutes.capitol.texas.gov Download
        page; fetch with scripts/fetch_texas_statutes.py into data/raw/statecodes/tx/). Named codes like California; the Code of
        Criminal Procedure and Vernon's Civil Statutes are articles.
+  wa   Revised Code of Washington and the Washington Constitution, the Legislature's own per-chapter combined PDFs and the
+       Constitution HTML (lawfilesext.leg.wa.gov, Code Reviser's office; fetch with scripts/fetch_washington_code.py into
+       data/raw/statecodes/wa/). Titles are RCW titles ("wa9a"), chapters nest inside them; sections are numbered 9A.36.011.
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
@@ -193,7 +196,7 @@ def build_dc():
     titles.sort(key=lambda x: (int(re.match(r'\d+', x['num']).group()), x['num']))
     return {'name': 'Code of the District of Columbia', 'short': 'D.C. Code', 'through': through, 'law': lawdoc,
             'src': 'Code of the District of Columbia, published by the Council of the District of Columbia (code.dccouncil.gov; codified XML at github.com/DCCouncil/law-xml-codified). Statute text, history and the Council’s notes; the Uniform Commercial Code official comments are not reproduced.',
-            'home': 'https://code.dccouncil.gov/us/dc/council/code', 'cite': 'D.C. Code §', 'ex': '22-4504', 'titles': titles}, finds
+            'home': 'https://code.dccouncil.gov/us/dc/council/code', 'sec': 'https://code.dccouncil.gov/us/dc/council/code/sections/{k}', 'cite': 'D.C. Code §', 'ex': '22-4504', 'titles': titles}, finds
 
 
 def write_jur(key, tree, sections):
@@ -375,7 +378,7 @@ def build_va():
     return {'name': 'Code of Virginia', 'short': 'Va. Code', 'through': '', 'ex': '18.2-308',
             'law': f'as posted by the Virginia Law Library, {day.strftime("%B")} {day.day}, {day.year}',
             'src': 'Code of Virginia, from the Virginia General Assembly’s Law Library downloads (law.lis.virginia.gov, Division of Legislative Automated Systems). Statute text and history lines only; the annotated Code’s notes and annotations are not reproduced.',
-            'home': 'https://law.lis.virginia.gov/vacode/', 'cite': 'Va. Code §', 'titles': titles}, []
+            'home': 'https://law.lis.virginia.gov/vacode/', 'sec': 'https://law.lis.virginia.gov/vacode/{k}/', 'cite': 'Va. Code §', 'titles': titles}, []
 
 
 # ---------------------------------------------------------------- California
@@ -1494,7 +1497,478 @@ def build_tx():
             'home': 'https://statutes.capitol.texas.gov/', 'titles': titles}, []
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx}
+# ---------------------------------------------------------------- Washington
+WA_RAW = os.path.join(RAW, 'wa')
+WA_ACRO = {'dna', 'dwi', 'hiv', 'aids', 'ems', 'llc', 'llp', 'irs', 'dui', 'gps', 'atm', 'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix',
+           'u.s.', 'dshs', 'dnr', 'rcw', 'wac', 'ada', 'cpr', 'wsu', 'psychiatric'}
+WA_CITE = r'\d{1,2}[A-Z]?\.\d{1,3}[A-Z]?\.\d{1,4}[A-Z]?'
+WA_SECLINE = re.compile(r'^RCW (' + WA_CITE + r')  ')
+WA_LAB = re.compile(r'\((?:\d{1,3}[a-z]?|[a-z]{1,2}|[ivx]{1,5}|[A-Z]{1,2}|[IVX]{1,5})\)')
+WA_LABCHAIN = re.compile(r'^((?:' + WA_LAB.pattern + r')+)(?:\s+|$)')
+WA_HISTEND = re.compile(r'\[\s*(?:Code |Rem\. Supp\. |Formerly )?(?:1[89]|20)\d\d[^\[\]]*\]\s*$')
+WA_NOTESTART = re.compile(r'^[A-Z][\w ,’\'/&\-]*(?:—[^:]{0,100})?: ')
+WA_FOOT = re.compile(r'^(?:Certified on \d|Combined Chapter \S+ RCW$|Page \d+$)')
+
+
+def wa_case(h):
+    h = re.sub(r'\s+', ' ', h).strip().rstrip('.')
+    if re.search('[a-z]', h) or not h:
+        return h
+    out, cap = [], True
+    for tok in re.split(r'(\s+|—|–|/|\(|\)|-)', h.lower()):
+        if not tok:
+            continue
+        if re.fullmatch(r'\s+|-|/|\)', tok):
+            out.append(tok)
+        elif tok in '—–(':
+            out.append(tok)
+            cap = True
+        else:
+            if not cap and tok in VA_SMALL:
+                out.append(tok)
+            elif tok in WA_ACRO:
+                out.append(tok.upper())
+            else:
+                out.append(tok[:1].upper() + tok[1:])
+            cap = False
+    return ''.join(out)
+
+
+def wa_ltype(lab, stack):
+    if lab[0].isdigit():
+        return 'n'
+    low = lab.islower()
+    L, R = ('a', 'r') if low else ('A', 'R')
+    if re.fullmatch('[ivx]+' if low else '[IVX]+', lab):
+        for t, l in reversed(stack):
+            if t == L:
+                if len(l) == 1 and len(lab) == 1 and ord(l) + 1 == ord(lab) and stack[-1][0] == L:
+                    return L
+                break
+        if stack and stack[-1][0] == R:
+            return R
+        return R if stack and stack[-1][0] in (L, 'n') else L
+    return L
+
+
+def wa_blocks(paras):
+    """paras: inline-HTML paragraphs -> [[depth, anchor, html]]; (1)(a)(i)(A) labels give the nesting (the PDF has no indentation)."""
+    blocks, stack = [], []
+    for p in paras:
+        p = re.sub(r'\s+', ' ', p).strip()
+        if not p:
+            continue
+        m = WA_LABCHAIN.match(p)
+        if m:
+            labs = re.findall(r'\(([^()]+)\)', m.group(1))
+            for lab in labs:
+                t = wa_ltype(lab, stack)
+                idx = max((i for i, (tt, _) in enumerate(stack) if tt == t), default=None)
+                if idx is not None:
+                    stack = stack[:idx] + [(t, lab)]
+                elif t == 'n':
+                    stack = [(t, lab)]
+                else:
+                    stack = stack + [(t, lab)]
+            head = ' '.join(f'<b class="usc-num">({l})</b>' for l in labs)
+            blocks.append([len(stack), '/'.join(l for _, l in stack), (head + ' ' + p[m.end():].strip()).strip()])
+        else:
+            blocks.append([len(stack), '/'.join(l for _, l in stack), p])
+    out = []
+    for b in blocks:   # "(1)" with no text of its own and a deeper first child: one line "(1) (a) ..."
+        if out and re.fullmatch(r'(?:<b class="usc-num">\([^)]*\)</b> ?)+', out[-1][2].strip()) and b[0] > out[-1][0]:
+            b = [b[0], b[1], out[-1][2].strip() + ' ' + b[2]]
+            out.pop()
+        out.append(b)
+    return out
+
+
+def wa_join(lines):
+    s = ''
+    for t in lines:
+        t = t.strip()
+        if not t:
+            continue
+        s = s + t if s and (s[-1] in '-—' or t[0] == '—') else (s + ' ' + t if s else t)
+    return s
+
+
+def wa_hist(inner):
+    inner = re.sub(r'\s+', ' ', inner).strip().rstrip('.').strip()
+    rows = []
+    for it in re.split(r';\s*|\.\s+Prior:\s*', inner):
+        it = re.sub(r'^Prior:\s*', '', it.strip()).strip().rstrip('.')
+        if not it:
+            continue
+        it = re.sub(r'\bss (\d)', r'§§ \1', it)
+        it = re.sub(r'\bs (\d)', r'§ \1', it)
+        y = re.search(r'(1[89]\d\d|20\d\d)', it)
+        rows.append([it, y.group(1) if y else '', '', ''])
+    rows.reverse()   # the Code Reviser lists newest first; the site shows oldest first
+    return rows
+
+
+def wa_pdf_lines(path):
+    import pymupdf
+    pymupdf.TOOLS.mupdf_display_errors(False)
+    out = []
+    with pymupdf.open(path) as doc:
+        for pg in doc:
+            for b in pg.get_text('dict')['blocks']:
+                for l in b.get('lines', []):
+                    t = ''.join(s['text'] for s in l['spans']).rstrip()
+                    if t.strip() and not WA_FOOT.match(t.strip()):
+                        out.append((l['bbox'][0], t))
+    return out
+
+
+def wa_chapter(path, ckey):
+    """One COMBINEDCHAPTER PDF -> (caption, [(num, heading, paragraphs, hist_inner, notes)])."""
+    lines = wa_pdf_lines(path)
+    if not lines:
+        return '', []
+    margin = min(x for x, _ in lines)
+    first = next((i for i, (_, t) in enumerate(lines) if WA_SECLINE.match(t)), None)
+    head = lines[:first] if first is not None else []
+    cap, toc, cur, mode = [], {}, None, 0
+    for hx, t in head:
+        t = t.strip()
+        if mode == 0:
+            if t.startswith('Chapter '):
+                mode = 1
+        elif mode == 1:
+            if t == 'Sections':
+                mode = 2
+            else:
+                cap.append(t)
+        else:
+            if re.fullmatch(WA_CITE, t):
+                cur = t
+                toc[cur] = []
+            elif cur and hx > margin + 50:   # heading lines are indented; notes under the list are not
+                toc[cur].append(t)
+    caption = wa_join(cap)
+    toc = {k: wa_join(v) for k, v in toc.items()}
+    if first is None:
+        return caption, []
+    secs, cursec = [], None
+    for x, t in lines[first:]:
+        m = WA_SECLINE.match(t)
+        if m and m.group(1).startswith(ckey + '.') and (not toc or m.group(1) in toc):
+            cursec = {'num': m.group(1), 'lines': [(x, t[m.end():])]}
+            secs.append(cursec)
+        elif cursec:
+            cursec['lines'].append((x, t))
+    out = []
+    thr = margin + 18
+    for s in secs:
+        paras, notes, cur, hist, histdone = [], [], None, None, False
+        for i, (x, t) in enumerate(s['lines']):
+            if not histdone:
+                if cur is None or (x >= thr and i):
+                    if cur is not None:
+                        paras.append(wa_join(cur))
+                    cur = [t]
+                else:
+                    cur.append(t)
+                j = wa_join(cur)
+                if WA_HISTEND.search(j):
+                    paras.append(j)
+                    cur, histdone = None, True
+            else:
+                s_t = t.strip()
+                prev = notes[-1] if notes else None
+                if prev is None or (WA_NOTESTART.match(s_t) and re.search(r'[.\]”"]$', prev[-1].strip())):
+                    notes.append([s_t])
+                else:
+                    prev.append(s_t)
+        if cur is not None:
+            paras.append(wa_join(cur))
+        # heading: from the contents list, else up to the first double space
+        first_p = paras[0] if paras else ''
+        h = toc.get(s['num'], '')
+        rest = None
+        if h:
+            ws = h.split()
+            for k in range(len(ws), 0, -1):   # longest run of the listed heading's words that the text really starts with
+                m = re.match(r'\s*(\[[^\]]*\]\s*)?' + r'\s+'.join(re.escape(w) for w in ws[:k]) + r'(?=\s|$)\s*', first_p)
+                if m:
+                    h, rest = (m.group(1) or '') + ' '.join(ws[:k]), first_p[m.end():]
+                    break
+        if rest is None:
+            raw = s['lines'][0][1].strip()
+            if '  ' in raw:
+                h = raw.split('  ', 1)[0]
+                rest = first_p[len(h):].strip()
+            else:
+                h, rest = h or first_p, (first_p if h else '')
+        paras[0:1] = [rest] if paras else []
+        if histdone:
+            m = WA_HISTEND.search(paras[-1]) if paras else None
+            if m is None:
+                print('NOHIST', s['num'], paras[-1:] , flush=True)
+            else:
+                hist = paras[-1][m.start() + 1:m.end()].rsplit(']', 1)[0]
+                paras[-1] = paras[-1][:m.start()].strip()
+        out.append((s['num'], h, [p for p in paras if p.strip()], hist, [wa_join(n) for n in notes]))
+    return caption, out
+
+
+def wa_section(num, h, paras, hist, notes):
+    head = re.sub(r'\s+', ' ', h).strip().rstrip('.').strip()
+    sec = {'h': head}
+    b = wa_blocks([U.esc(p) for p in paras])
+    if b:
+        sec['b'] = b
+    if re.match(r'(Repealed|Decodified|Recodified|Reserved|Expired|Vacant)\b', head) and len(b) <= 1:
+        sec['st'] = head.split()[0].lower()
+    if hist:
+        rows = wa_hist(hist)
+        if rows:
+            sec['hist'] = rows
+            sec['src'] = '; '.join(U.esc(r[0]) for r in reversed(rows))
+    nt = []
+    for n in notes:
+        if not re.search('[a-z]', n):   # a subchapter heading that follows the section in the PDF, not a note
+            continue
+        lab = n.split(': ')[0] if ': ' in n[:100] else 'Note'
+        nt.append([lab, lab, '<p>' + U.esc(n) + '</p>'])
+    if nt:
+        sec['notes'] = nt
+    return sec
+
+
+WA_XREF = re.compile(r'RCW\s+(' + WA_CITE + r')((?:(?:,\s*(?:and\s+|or\s+)?|\s+(?:and|or|through)\s+)' + WA_CITE + r')*)')
+
+
+def wa_link(h, have):
+    def one(c):
+        k = f'wa{c.split(".")[0].lower()}/{c}'
+        return f'<a href="#/code/wa{c.split(".")[0].lower()}/{c}">{c}</a>' if k in have else c
+
+    def fix(m):
+        rest = re.sub(WA_CITE, lambda x: one(x.group(0)), m.group(2))
+        return m.group(0)[:m.start(1) - m.start(0)] + one(m.group(1)) + rest
+    return WA_XREF.sub(fix, h)
+
+
+def wa_inline(frag):
+    """HTML fragment of the Constitution file -> safe inline HTML (bold, italic and line breaks kept)."""
+    out, stack = [], []
+    for tok in re.split(r'(<[^>]+>)', frag):
+        if not tok:
+            continue
+        if tok.startswith('<'):
+            if re.match(r'<span\b', tok):
+                tag = 'b' if 'font-weight:bold' in tok else 'i' if 'font-style:italic' in tok else ''
+                stack.append(tag)
+                if tag:
+                    out.append(f'<{tag}>')
+            elif tok.startswith('</span'):
+                tag = stack.pop() if stack else ''
+                if tag:
+                    out.append(f'</{tag}>')
+            elif re.match(r'<br\b', tok):
+                out.append('<br>')
+        else:
+            out.append(U.esc(html.unescape(tok)))
+    return re.sub(r'\s+', ' ', ''.join(out)).strip()
+
+
+def wa_const():
+    fp = os.path.join(WA_RAW, 'WA_CONSTITUTION.htm')
+    if not os.path.exists(fp):
+        return [], [], 0
+    s = open(fp, encoding='utf-8', errors='replace').read()
+    units, depth, start, pos = [], 0, 0, 0
+    for m in re.finditer(r'<(/?)(div|table)\b[^>]*?(/?)>', s):
+        if m.group(3) == '/':
+            continue
+        if not m.group(1):
+            if depth == 0:
+                start = m.start()
+            depth += 1
+        else:
+            depth -= 1
+            if depth == 0:
+                units.append(s[start:m.end()])
+    arts, cur, sec, skipped = [], None, None, 0
+    mode = None
+    for u in units:
+        tag = 'table' if u.startswith('<table') else 'div'
+        attrs = re.match(r'<\w+([^>]*)>', u).group(1)
+        text = html.unescape(re.sub(r'<[^>]+>', '', u)).strip()
+        if tag == 'div' and 'text-align:center' in attrs:
+            if text == 'PREAMBLE':
+                cur = {'rom': 'Preamble', 'h': 'Preamble', 'secs': []}
+                arts.append(cur)
+                sec = {'num': 'Preamble', 'head': 'Preamble', 'paras': [], 'notes': [], 'hist': []}
+                cur['secs'].append(sec)
+                mode = 'cap'
+                continue
+            m = re.fullmatch(r'ARTICLE ([IVXL]+)', text)
+            if m:
+                cur = {'rom': m.group(1), 'h': '', 'secs': []}
+                arts.append(cur)
+                sec, mode = None, 'cap'
+            elif mode == 'cap' and cur and not cur['h'] and cur['rom'] != 'Preamble':
+                cur['h'] = text
+            elif text.startswith('SEPARATE ARTICLE'):
+                sec = None
+            continue
+        if cur is None:
+            continue
+        mode = None
+        if 'margin-top:0.25in;margin-bottom:0.25in' in attrs.replace(' ', ''):
+            continue    # the "NOTES:" label
+        if 'margin-bottom:0.2in' in attrs:
+            if sec is not None:
+                inner = wa_inline(u)
+                lab = re.sub(r'\s*—\s*Art\..*$', '', re.sub(r'<[^>]+>', '', inner.split('</b>')[0]).strip()).strip() or 'Note'
+                sec['notes'].append([lab, inner])
+            continue
+        if tag == 'table':
+            if sec is not None:
+                rows = re.findall(r'<tr\b[^>]*>(.*?)</tr>', u, re.S)
+                sec['paras'].append('<table>' + ''.join('<tr>' + ''.join(f'<td>{wa_inline(c)}</td>' for c in re.findall(r'<td\b[^>]*>(.*?)</td>', r, re.S)) + '</tr>' for r in rows) + '</table>')
+            continue
+        m = re.match(r'\s*<span style="font-weight:bold;">SECTION\s+(\d+[A-Za-z]?)\s+(.*?)</span>(.*)$', re.sub(r'^<div[^>]*>', '', u), re.S)
+        if m and 'text-indent:0.5in' in attrs:
+            sec = {'num': m.group(1).lower(), 'head': html.unescape(re.sub(r'<[^>]+>', '', m.group(2))).strip(),
+                   'paras': [], 'notes': [], 'hist': []}
+            cur['secs'].append(sec)
+            body = re.sub(r'</div>$', '', m.group(3))
+            if wa_inline(body):
+                sec['paras'].append(wa_inline(body))
+            continue
+        if sec is None:
+            skipped += 1
+            continue
+        sec['paras'].append(wa_inline(re.sub(r'^<div[^>]*>|</div>$', '', u)))
+    return arts, units, skipped
+
+
+def wa_const_section(sec):
+    paras = [p for p in sec['paras'] if p]
+    hist = []
+    if paras:
+        m = re.search(r'\s*\[(?:<b>)?(AMENDMENT[^\]]*)\]\s*$', paras[-1])
+        if m:
+            inner = re.sub(r'</?[bi]>', '', m.group(1))
+            paras[-1] = paras[-1][:m.start()].strip()
+            for part in re.split(r';\s*(?=AMENDMENT)', inner):
+                part = part.strip().rstrip('.')
+                y = re.search(r'Approved[^.]*?(\d{4})', part) or re.search(r'(1[89]\d\d|20\d\d)', part)
+                hist.append([part, y.group(1) if y else '', '', ''])
+            hist.reverse()
+        paras = [p for p in paras if p]
+    head = wa_case(sec['head'])
+    out = {'h': head}
+    b = wa_blocks(paras)
+    if b:
+        out['b'] = b
+    if re.match(r'(Repealed|Reserved)\b', head) and len(b) <= 1:
+        out['st'] = head.split()[0].lower()
+    if hist:
+        out['hist'] = hist
+        out['src'] = '; '.join(U.esc(h[0]) for h in hist)
+    if sec['notes']:
+        out['notes'] = [[lab, lab, f'<p>{inner}</p>'] for lab, inner in sec['notes']]
+    return out
+
+
+def build_wa():
+    base = WA_RAW
+    if not os.path.isdir(os.path.join(base, 'chapters')):
+        sys.exit('Run scripts/fetch_washington_code.py first')
+    parsed = {}   # title key -> (heading, [(chapter, caption, [(num, sec)])])
+    have = set()
+    for tk in sorted(os.listdir(os.path.join(base, 'chapters')), key=ut_tkey):
+        tf = os.path.join(base, 'titles', tk + '.htm')
+        th = tk
+        if os.path.exists(tf):
+            m = re.search(r'CaptionsTitles -->(.*?)<!-- field:', open(tf, encoding='utf-8', errors='replace').read(), re.S)
+            if m:
+                th = wa_case(html.unescape(re.sub(r'<[^>]+>', '', m.group(1))))
+        chs = []
+        d = os.path.join(base, 'chapters', tk)
+        for fn in sorted(os.listdir(d), key=lambda f: [(int(x) if x.isdigit() else 0, x) for x in re.findall(r'\d+|[A-Za-z]+', f[:-4])]):
+            if not fn.endswith('.pdf'):
+                continue
+            ck = fn[:-4]
+            cap, rows = wa_chapter(os.path.join(d, fn), ck)
+            secs, idx = [], {}
+            for num, h, paras, hist, notes in rows:
+                sec = wa_section(num, h, paras, hist, notes)
+                sec['n'] = f'§ {num}.'
+                if num in idx:   # a second version of the section (effective-date variants): kept as a note on the one in force
+                    old = secs[idx[num]][1]
+                    fut = lambda x: bool(re.search(r'\(Effective (?!until)', x['h'] + ' ' + ''.join(y[2] for y in x.get('b', [])[:1])[:80]))
+                    cur, other = (sec, old) if fut(old) and not fut(sec) else (old, sec)
+                    lab = re.search(r'\((Effective[^)]*)\)', other['h'] + ' ' + ''.join(x[2] for x in other.get('b', [])[:1]))
+                    lab = lab.group(1).rstrip('.') if lab else 'Other version'
+                    cur.setdefault('notes', []).append([lab, lab, ''.join(f'<p>{x[2]}</p>' for x in other.get('b', []))])
+                    secs[idx[num]] = (num, cur)
+                    continue
+                idx[num] = len(secs)
+                secs.append((num, sec))
+                have.add(f'wa{tk.lower()}/{num}')
+            if secs:
+                chs.append((ck, wa_case(cap), secs))
+        if chs:
+            parsed[tk] = (th, chs)
+    titles, newest = [], ''
+    for tk, (th, chs) in parsed.items():
+        key = 'wa' + tk.lower()
+        sections, tree = [], []
+        for ck, cap, secs in chs:
+            kids = []
+            for num, sec in secs:
+                for b in sec.get('b', []):
+                    b[2] = wa_link(b[2], have)
+                for n in sec.get('notes', []):
+                    n[2] = wa_link(n[2], have)
+                sections.append((num, sec))
+                kids.append([num, sec['h'], sec.get('st', ''), 0])
+            tree.append(['chapter', ck, cap, kids])
+        nsh = write_jur(key, tree, sections)
+        U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': th, 'pos': True, 'tree': tree}, key)
+        titles.append({'t': key, 'num': tk, 'h': th, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        print(f'RCW title {tk}: {len(sections)} sections, {nsh} shards', flush=True)
+    # Constitution
+    arts, _, skipped = wa_const()
+    sections, tree = [], []
+    for a in arts:
+        kids = []
+        for s in a['secs']:
+            num = 'Preamble' if s['num'] == 'Preamble' else f"{a['rom']}-{s['num']}"
+            if any(x[0] == num for x in sections):
+                continue
+            sec = wa_const_section(s)
+            sec['n'] = 'Preamble.' if num == 'Preamble' else f"Art. {a['rom']}, § {s['num']}."
+            sections.append((num, sec))
+            kids.append([num, sec['h'], sec.get('st', ''), 0])
+        if kids:
+            tree.append(['article', a['rom'] if a['rom'] != 'Preamble' else '', wa_case(a['h']), kids])
+    if sections:
+        nsh = write_jur('wacons', tree, sections)
+        U.write_js(os.path.join(U.OUT, 'twacons.js'), 'USC_T', {'t': 'wacons', 'h': 'Constitution of Washington', 'pos': True, 'tree': tree}, 'wacons')
+        titles.insert(0, {'t': 'wacons', 'num': 'Const.', 'h': 'Constitution of Washington', 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        print(f'Washington Constitution: {len(sections)} sections, {nsh} shards ({skipped} intro paragraphs not shown)', flush=True)
+    cur = ''
+    pi = os.path.join(base, 'RcwPublishInfo.xml')
+    if os.path.exists(pi):
+        m = re.search(r'<CurrencyDate>([^<]+)</CurrencyDate>', open(pi, encoding='utf-8-sig').read())
+        cur = m.group(1) if m else ''
+    d = datetime.date.fromtimestamp(os.path.getmtime(os.path.join(base, 'WA_CONSTITUTION.htm')))
+    return {'name': 'Revised Code of Washington and Constitution', 'short': 'RCW', 'const': 'Wash. Const.', 'through': '',
+            'ex': '9A.36.011', 'cite': 'Wash. Rev. Code §',
+            'law': f'Combined-chapter files from the Washington State Legislature’s law-file server, current through {cur or "the latest Code Reviser release"}; downloaded {d.strftime("%B")} {d.day}, {d.year}',
+            'src': 'Revised Code of Washington and the Washington Constitution, from the Washington State Legislature (Office of the Code Reviser; lawfilesext.leg.wa.gov). Statute text, session-law history and the Reviser’s notes.',
+            'home': 'https://app.leg.wa.gov/rcw/', 'sec': 'https://app.leg.wa.gov/rcw/default.aspx?cite={k}', 'titles': titles}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa}
 
 
 def main():

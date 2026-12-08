@@ -100,6 +100,15 @@ except OSError:
 UT_FULL = re.compile(r'(?<![\w.])(?:Utah\s+Code(?:\s+Ann(?:otated|\.)?)?(?:\s?\(\d{4}[^)]{0,20}\))?|U\.\s?C\.\s?A\.(?:\s?\(?1953\)?)?)\s*,?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)\s*(\d{1,2}[A-Z]?)-(\d{1,3}[a-z]?)-(\d{1,4}(?:\.\d{1,2})?)(?![\w-]|\.\d)' + SUBS)
 UT_SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)(\d{1,2}[A-Z]?)-(\d{1,3}[a-z]?)-(\d{1,4}(?:\.\d{1,2})?)(?![\w-]|\.\d)' + SUBS)
 UT_CONST = re.compile(r'\bUtah\s+Const(?:itution|\.)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)(?![\w-])' + SUBS)
+# Revised Code of Washington: "RCW 9A.36.011(1)(a)", "RCWA 9A.36.011", "Wash. Rev. Code § 9A.36.011", "Wash. Rev. Code Ann. § 9.94A.510",
+# "Revised Code of Washington 26.09.002"; title = the part before the first dot ("wa9a"). "RCW" itself is a full cite; a bare
+# "§ 9A.36.011" or "9A.36.011" counts only when the same opinion cited that section in full. Opinions from 1990 on (the RCW dates from
+# 1950-51 and is renumbered now and then). Washington Constitution: "Wash. Const. art. I, § 7" (Roman or Arabic article), any year.
+WA_CITE = r'(\d{1,2}[A-Z]?)\.(\d{1,3}[A-Z]?)\.(\d{1,4}[A-Z]?)'
+WA_FULL = re.compile(r'(?<![\w.])(?:RCWA?|Wash(?:ington|\.)?\s?Rev(?:ised|\.)?\s?Code(?:\s?Ann(?:otated|\.)?)?|Revised\s+Code\s+of\s+Washington)\s*,?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)?\s*' + WA_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+WA_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ection\s+)?' + WA_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+WA_CONST = re.compile(r'\bWash(?:ington|\.)?\s?Const(?:itution|\.)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)(?![\w–-])' + SUBS)
+WA_ROM = _ROM + ['XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX', 'XXXI', 'XXXII']
 # Texas codes: "Tex. Penal Code Ann. § 22.01(a)(1)", "Tex. Gov't Code § 311.034", "Tex. Code Crim. Proc. Ann. art. 38.23" (articles),
 # "V.T.C.A., Penal Code § 22.01", "Vernon's Ann. Penal Code § 22.01", and "Tex. Const. art. I, § 9". Only from 1994 on (the Penal
 # Code was recodified in 1993 and most other codes between the 1960s and 2000s), and a cite with an edition year before
@@ -371,6 +380,40 @@ def scan(text, year, keys):
             for m in UT_SHORT.finditer(text):
                 k = f'ut{m.group(1).lower()}/{m.group(1)}-{m.group(2)}-{m.group(3)}'
                 if k in ut_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(4))
+                    if p:
+                        hits[k][1].add(p)
+    # Washington: a bare "§ 9A.36.011" counts only when the opinion cited that section in full
+    for m in WA_CONST.finditer(text):
+        a = m.group(1)
+        a = WA_ROM[int(a)] if a.isdigit() and 0 < int(a) < len(WA_ROM) else a.upper()
+        k = f'wacons/{a}-{m.group(2).lower()}'
+        if k not in keys:
+            continue
+        h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+        h[0] += 1
+        spans.append((m.start(), m.end()))
+        p = subs_path(m.group(3))
+        if p:
+            h[1].add(p)
+    if not year or year >= 1990:
+        wa_full = set()
+        for m in WA_FULL.finditer(text):
+            k = f'wa{m.group(1).lower()}/{m.group(1)}.{m.group(2)}.{m.group(3)}'
+            if k not in keys:
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group(4))
+            if p:
+                h[1].add(p)
+            wa_full.add(k)
+        if wa_full:
+            for m in WA_SHORT.finditer(text):
+                k = f'wa{m.group(1).lower()}/{m.group(1)}.{m.group(2)}.{m.group(3)}'
+                if k in wa_full and not any(x[0] <= m.start() < x[1] for x in spans):
                     hits[k][0] += 1
                     p = subs_path(m.group(4))
                     if p:

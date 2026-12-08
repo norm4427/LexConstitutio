@@ -68,6 +68,15 @@ choices still go to DECISIONS.md.
 - **Research features Dec 8:** red "held unconstitutional" flags from the Constitution Annotated's Table of Laws Held
   Unconstitutional (`build_usc_unconst.py`, 100 sections; a flag follows a section that was later moved; one table
   error skipped), and a "Supreme Court holdings" box from the Court's own holdings in scotus.js (`build_usc_holdings.py`).
+- **Washington live Dec 8** (`#/code/wa`, keys `wa` + RCW title such as `wa9a`, `wacons` with keys "I-7"): 51,484
+  sections in 100 titles plus 271 constitution sections, from one COMBINEDCHAPTER PDF per chapter on the Legislature's
+  file server lawfilesext.leg.wa.gov (no robots.txt; app.leg.wa.gov disallows all bots, so it is never fetched), via
+  `scripts/fetch_washington_code.py`, about 3,000 requests at one a second. Gaps: subsection nesting inferred from labels,
+  tables as plain text, repealed sections absent, Article XXVI and the Separate Articles (no section numbers) not shown.
+  Citations from 1990 on (constitution any year): 582 sections, 1,055 citing references; 30 random rows checked, no
+  false positives. Built by a Sonnet sub-agent and reviewed.
+- Official-text links: states with a per-section URL pattern carry `sec` in states.js (D.C., Virginia, Washington);
+  the rest link to the code's home page (the old `/sections/<key>` link was dead for every state but D.C.).
 - Next states (check each source's terms first): others with official bulk files. Then phase 5 refresh in the
   runner. The search index (find.js) is now 12 MB with Michigan's catchlines; split it by jurisdiction if more states
   with headings are added.

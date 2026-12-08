@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["wa55"]={"t":"wa55","h":"Sanitary Districts","pos":true,"tree":[["chapter","55.04","Formation and Dissolution",[["55.04.050","Dissolution","",0],["55.04.060","Disincorporation of district located in county with a population of two hundred ten thousand or more and inactive for five years","",0]]]]};
