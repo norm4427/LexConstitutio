@@ -100,6 +100,28 @@ except OSError:
 UT_FULL = re.compile(r'(?<![\w.])(?:Utah\s+Code(?:\s+Ann(?:otated|\.)?)?(?:\s?\(\d{4}[^)]{0,20}\))?|U\.\s?C\.\s?A\.(?:\s?\(?1953\)?)?)\s*,?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)\s*(\d{1,2}[A-Z]?)-(\d{1,3}[a-z]?)-(\d{1,4}(?:\.\d{1,2})?)(?![\w-]|\.\d)' + SUBS)
 UT_SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+)(\d{1,2}[A-Z]?)-(\d{1,3}[a-z]?)-(\d{1,4}(?:\.\d{1,2})?)(?![\w-]|\.\d)' + SUBS)
 UT_CONST = re.compile(r'\bUtah\s+Const(?:itution|\.)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)(?![\w-])' + SUBS)
+# Texas codes: "Tex. Penal Code Ann. § 22.01(a)(1)", "Tex. Gov't Code § 311.034", "Tex. Code Crim. Proc. Ann. art. 38.23" (articles),
+# "V.T.C.A., Penal Code § 22.01", "Vernon's Ann. Penal Code § 22.01", and "Tex. Const. art. I, § 9". Only from 1994 on (the Penal
+# Code was recodified in 1993 and most other codes between the 1960s and 2000s), and a cite with an edition year before
+# 1994 ("(Vernon 1989)") is skipped. A bare "§ 22.01" counts only when the opinion cited exactly one Texas code's 22.01 in full.
+TX_CODES = {
+    'PE': r'Penal\s?Code', 'FA': r'Fam(?:ily|\.)\s?Code', 'GV': r'Gov(?:ernment|[\'’]t|t\.|\.)\s?Code',
+    'CR': r'(?:Code\s(?:of\s)?Crim(?:inal|\.)\s?Proc(?:edure|\.)?|Crim(?:inal|\.)\s?Proc(?:edure|\.)?\s?Code)',
+    'CP': r'Civ(?:il|\.)\s?Prac(?:tice|\.)' + _AND + r'Rem(?:edies|\.)\s?Code', 'HS': r'Health' + _AND + r'Saf(?:ety|\.)\s?Code',
+    'TN': r'Transp(?:ortation|\.)\s?Code', 'BC': r'Bus(?:iness|\.)' + _AND + r'Com(?:merce|\.)\s?Code', 'ED': r'Educ(?:ation|\.)\s?Code',
+    'LA': r'Lab(?:or|\.)\s?Code', 'IN': r'Ins(?:urance|\.)\s?Code', 'LG': r'Loc(?:al|\.)\s?Gov(?:ernment|[\'’]t|t\.|\.)\s?Code',
+    'PR': r'Prop(?:erty|\.)\s?Code', 'TX': r'Tax\s?Code', 'EL': r'Elec(?:tions?|\.)\s?Code', 'OC': r'Occ(?:upations?|\.)\s?Code',
+    'AL': r'Alco(?:holic|\.)\s?Bev(?:erage|\.)\s?Code', 'WA': r'Water\s?Code', 'NR': r'Nat(?:ural|\.)\s?Res(?:ources|\.)\s?Code',
+    'AG': r'Agric(?:ulture|\.)\s?Code', 'HR': r'Hum(?:an|\.)\s?Res(?:ources|\.)\s?Code', 'FI': r'Fin(?:ance|\.)\s?Code',
+    'UT': r'Util(?:ities|\.)\s?Code', 'ES': r'Est(?:ates|\.)\s?Code', 'BO': r'Bus(?:iness|\.)\s?Org(?:anizations|s?\.)\s?Code',
+    'SD': r'Spec(?:ial|\.)\s?Dist(?:rict|\.)\s?(?:Local\s?Laws\s?)?Code', 'PW': r'Parks' + _AND + r'Wild(?:life|\.)\s?Code'}
+TX_NUM = r'\d{1,5}[A-Z]{0,2}\.\d{1,5}[A-Za-z]?(?:-\d{1,3})?'
+TX_FULL = re.compile(r'(?<![\w.])(?:Tex(?:as|\.)\s?|V\.\s?T\.\s?C\.\s?A\.?,?\s*(?:Tex(?:as|\.)\s?)?|Vernon[\'’]s\s+(?:Ann(?:otated|\.)\s?)?(?:Tex(?:as|\.)\s?)?)'
+                     r'(?:' + '|'.join(f'(?P<{c}>{p})' for c, p in TX_CODES.items()) + r')'
+                     r'(?:\s?Ann(?:otated|\.)?)?(?P<ed>\s?\((?:Vernon|West)[^)]{0,30}\))?,?\s*(?:(?P<sym>§§?|[Ss]ec(?:tions?|s?\.))|(?P<art>[Aa]rt(?:icles?|s?\.)))\s*'
+                     r'(?P<num>' + TX_NUM + r')(?![\w-]|\.\d)' + r'(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+TX_SHORT = re.compile(r'(?:§§?\s*|\b[Ss]ection\s+|\b[Aa]rt(?:icle|s?\.)\s+)(' + TX_NUM + r')(?![\w-]|\.\d)' + SUBS)
+TX_CONST = re.compile(r'(?<![\w.])Tex(?:as|\.)\s?Const(?:itution|\.)?(?:\s?Ann\.)?,?\s+[Aa]rt(?:icle|\.)?\s+([IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(\d{1,3}(?:[-–‑]?[a-z](?:[-–‑]\d)?)?)(?![\w\-–‑])' + SUBS)
 try:
     CA_ADDED = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'ca-added.json'), encoding='utf-8'))
 except OSError:
@@ -351,6 +373,46 @@ def scan(text, year, keys):
                 if k in ut_full and not any(x[0] <= m.start() < x[1] for x in spans):
                     hits[k][0] += 1
                     p = subs_path(m.group(4))
+                    if p:
+                        hits[k][1].add(p)
+    # Texas: a bare "§ 22.01" counts only when the opinion cited exactly one Texas code's 22.01 in full
+    for m in TX_CONST.finditer(text):
+        a = m.group(1)
+        a = _ROM[int(a)] if a.isdigit() and int(a) < len(_ROM) else a.upper()
+        n = re.sub('[–‑]', '-', m.group(2))
+        k = next((f'txcons/{a}-{c}' for c in (n, re.sub(r'-([a-z])', r'\1', n), re.sub(r'(\d)([a-z])', r'\1-\2', n)) if f'txcons/{a}-{c}' in keys), None)
+        if not k:
+            continue
+        h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+        h[0] += 1
+        spans.append((m.start(), m.end()))
+        p = subs_path(m.group(3))
+        if p:
+            h[1].add(p)
+    if not year or year >= 1994:
+        tx_full = collections.defaultdict(set)
+        for m in TX_FULL.finditer(text):
+            code = next(c for c in TX_CODES if m.group(c))
+            ed = re.search(r'(1[89]\d\d)', m.group('ed') or '')
+            if (ed and int(ed.group(1)) < 1994) or (m.group('art') and code != 'CR'):
+                continue
+            k = f'tx{code.lower()}/{m.group("num")}'
+            if k not in keys:
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group('subs'))
+            if p:
+                h[1].add(p)
+            tx_full[m.group('num')].add(k)
+        if tx_full:
+            for m in TX_SHORT.finditer(text):
+                ks = tx_full.get(m.group(1))
+                if ks and len(ks) == 1 and not any(x[0] <= m.start() < x[1] for x in spans):
+                    k = next(iter(ks))
+                    hits[k][0] += 1
+                    p = subs_path(m.group(2))
                     if p:
                         hits[k][1].add(p)
     rule_full = collections.defaultdict(set)

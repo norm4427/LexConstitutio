@@ -68,13 +68,18 @@
     if (r) return 'Rule ' + r[2];
     if (/^plan-/.test(k)) return 'Reorganization Plan ' + k.slice(5);
     if (/^[a-z]{2}cons$/.test(t)) { if (k === 'Preamble') return 'Preamble'; const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k); if (c) return `Art. ${c[1]}, § ${c[2]}`; }
+    { const J = jur(t); if (J && J.codes && jt(J, t).art) return 'Art. ' + k; }
     return '§ ' + k;
   }
   function cite(t, k, sub) {
     const r = rule(k), s = sub ? sub.split('/').map(x => `(${x})`).join('') : '';
     if (r) return `${RULES[r[1]][0]} ${r[2]}${s}`;
     const J = jur(t);
-    if (J && J.codes) { const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k); return t === 'cacons' && c ? `Cal. Const. art. ${c[1]}, § ${c[2]}${s}` : `${jt(J, t).cite || J.cite} § ${k}${s}`; }
+    if (J && J.codes) {
+      const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k), jc = jt(J, t).cite || J.cite;
+      if (/cons$/.test(t)) return k === 'Preamble' ? `${jc} pmbl.` : c ? `${jc} art. ${c[1]}, § ${c[2]}${s}` : `${jc} § ${k}${s}`;
+      return `${jc} ${jt(J, t).art ? 'art.' : '§'} ${k}${s}`;
+    }
     if (J && J.const && /cons$/.test(t) && k === 'Preamble') return `${J.const} pmbl.`;
     if (J && J.const && /cons$/.test(t)) { const c = /^([IVXL]+[A-D]?)-(.+)$/.exec(k); if (c) return `${J.const} art. ${c[1]}, § ${c[2]}${s}`; }
     if (J) return `${J.cite} ${k}${s}`;
@@ -179,6 +184,18 @@
         if (hit) return secHref(hit.t, d[2], (d[3].match(/\w+/g) || []).join('/'));
       }
     }
+    const TXJ = window.USC_STATES && window.USC_STATES.tx;
+    if (TXJ) {
+      d = /^tex(?:as|\.)?\s*const(?:itution|\.)?(?:\s?ann\.?)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)?\s*(\d{1,3}(?:-?[a-z](?:-\d)?)?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+      if (d) { const R = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII']; return secHref('txcons', `${/^\d/.test(d[1]) ? R[+d[1]] || d[1] : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/')); }
+      d = /^(?:tex(?:as|\.)?\s*|v\.?\s?t\.?\s?c\.?\s?a\.?,?\s*|vernon['’]s\s+(?:ann(?:otated|\.)?\s*)?(?:tex(?:as|\.)?\s*)?)(.*?code.*?)\s*(?:ann\.?)?\s*(?:§+|sec(?:tion|\.)?|art(?:icle|\.)?)?\s*(\d+[a-z]{0,2})\.(\d+[a-z]?(?:-\d+)?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+      if (d) {
+        const normT = x => x.toLowerCase().replace(/^(?:tex(?:as|\.)?|v\.?\s?t\.?\s?c\.?\s?a\.?,?)\s*/, '').replace(/&/g, ' and ').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && w !== 'code' && w !== 'of' && w !== 'ann' && w !== 'and');
+        const want = normT(d[1]);
+        const hit = want.length && TXJ.titles.find(x => x.t !== 'txcons' && [x.h, x.cite || ''].some(n => { const have = normT(n); return have.length === want.length && have.every((w, i) => w.startsWith(want[i]) || want[i].startsWith(w)); }));
+        if (hit) return secHref(hit.t, `${d[2].toUpperCase()}.${d[3].toLowerCase()}`, (d[4].match(/\w+/g) || []).join('/'));
+      }
+    }
     m = /^(?:fed\.?\s?r\.?\s?|federal rules? of\s+)?(civ|crim|evid|app|frcp|frcrp|fre|frap)\.?(?:\s?p\.?|il procedure|inal procedure|ence|ellate procedure)?\s*(?:rule\s*)?(\d+(?:\.\d+)?)((?:\s?\(\w{1,4}\))*)\s*$/i.exec(v);
     if (m) {
       const s = { civ: 'Civil', frcp: 'Civil', crim: 'Crim', frcrp: 'Crim', evid: 'Evid', fre: 'Evid', app: 'App', frap: 'App' }[m[1].toLowerCase()];
@@ -243,7 +260,7 @@
       };
       const nodeAt = path => path.split('.').slice(1).reduce((n, i) => n[3][+i], ['', '', '', O.tree]);
       app.innerHTML = `<div class="fade-in">${head(J ? `<a href="#/code">Statutes</a><span>/</span><a href="#/code/${esc(J.key)}">${esc(J.short)}</a><span>/</span><span>${esc(tlab(J, t))}</span>` : `<a href="#/code">U.S. Code</a><span>/</span><span>Title ${esc(t.replace(/a$/, ' App.'))}</span>`,
-        J ? (J.codes ? esc(/^California/.test(meta.h) ? meta.h : 'California ' + meta.h) : /cons$/.test(t) ? esc(meta.h) : `${esc(J.short)} ${esc(J.tl || 'Title')} ${esc(J.num)}: ${esc(meta.h)}`) : `Title ${esc(t.replace(/a$/, ' Appendix'))}: ${esc(tcase(meta.h))}`, `${fmt(meta.live)} sections in force${meta.n > meta.live ? `, plus ${fmt(meta.n - meta.live)} repealed, transferred or omitted` : ''}. ${J ? '' : meta.pos ? 'This title has been enacted as positive law: its text is the law itself.' : 'This title is not positive law: it is prima facie evidence of the law, whose authority is the Statutes at Large.'}`)}
+        J ? (J.codes ? esc((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + meta.h) : /cons$/.test(t) ? esc(meta.h) : `${esc(J.short)} ${esc(J.tl || 'Title')} ${esc(J.num)}: ${esc(meta.h)}`) : `Title ${esc(t.replace(/a$/, ' Appendix'))}: ${esc(tcase(meta.h))}`, `${fmt(meta.live)} sections in force${meta.n > meta.live ? `, plus ${fmt(meta.n - meta.live)} repealed, transferred or omitted` : ''}. ${J ? '' : meta.pos ? 'This title has been enacted as positive law: its text is the law itself.' : 'This title is not positive law: it is prima facie evidence of the law, whose authority is the Statutes at Large.'}`)}
         <section class="section code-body">
           <div class="code-tools"><input type="search" class="input" id="code-filter" placeholder="Filter this title by heading or number" aria-label="Filter sections"><button class="btn btn-ghost" id="code-expand">Expand all</button></div>
           <div id="code-tree">${kids(O.tree, '')}</div>
@@ -317,7 +334,7 @@
         ${s.st ? `<div class="code-status">${esc({ repealed: 'Repealed', transferred: 'Transferred', omitted: 'Omitted', renumbered: 'Renumbered', reserved: 'Reserved', vacant: 'Vacant' }[s.st] || s.st)}${s.st === 'transferred' || s.st === 'renumbered' ? ': see the note below for where it went' : ''}</div>` : ''}
         ${flagHtml(UNC(t, k))}
         ${tab === 'text' ? holdHtml((window.USC_HOLD || {})[`${t}/${k}`]) : ''}
-        <div class="publine">${[cr ? RULES[cr[1]][1] : J ? (J.codes ? (/^California/.test(meta.h || '') ? meta.h : 'California ' + (meta.h || '')) : /cons$/.test(t) ? (meta.h || '') : `${J.name}, ${J.tl || 'Title'} ${J.num}, ${meta.h || ''}`) : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${hDate(enacted[1])}`, lastAm && lastAm[1] && `${HL ? 'latest action' : 'last amended'} ${hDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}</div>
+        <div class="publine">${[cr ? RULES[cr[1]][1] : J ? (J.codes ? ((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + (meta.h || '')) : /cons$/.test(t) ? (meta.h || '') : `${J.name}, ${J.tl || 'Title'} ${J.num}, ${meta.h || ''}`) : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${hDate(enacted[1])}`, lastAm && lastAm[1] && `${HL ? 'latest action' : 'last amended'} ${hDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}</div>
         <div class="seg code-tabs" role="tablist">${tabs.map(([id, lab]) => `<a role="tab" class="${tab === id ? 'on' : ''}" href="${secHref(t, k, sub, id === 'text' ? undefined : id)}">${lab}</a>`).join('')}</div>
         <div id="code-pane"></div>
         <div class="code-pn">${prev ? `<a class="btn btn-ghost" href="${secHref(t, prev.k)}">← ${esc(label(t, prev.k))}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${secHref(t, next.k)}">${esc(label(t, next.k))} →</a>` : ''}</div>

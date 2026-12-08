@@ -58,6 +58,16 @@ choices still go to DECISIONS.md.
   about one a second into data/raw/statecodes/ia/. License check: robots.txt allows it, no terms restrict reuse, statute
   text is not copyrightable. Citations ("Iowa Code §", "Iowa Code Ann. §", "I.C.A. §") from 1970 on, mapped to titles by
   `ia-chapters.json`: 474 sections cited, 985 decision-section pairs; hand check of 30 random rows: 30 correct.
+- **Texas live Dec 8** (`#/code/tx`, named codes like California: keys `tx` + the Council's two-letter code such as
+  `txpe` Penal, `txcr` Code of Criminal Procedure (articles, `art: 1`), `txcons` with keys "I-9"): 123,133 sections in
+  31 files, from the Texas Legislative Council's per-code HTML zips (tcss.legis.texas.gov/resources/Zips/<CODE>.htm.zip,
+  listed by statutes.capitol.texas.gov/assets/StatuteCodeDownloads.json), fetched once a second by
+  `scripts/fetch_texas_statutes.py`. No robots rules or reuse terms; the Council offers the downloads as a public
+  service. Built by a Sonnet sub-agent and reviewed. Citations from 1994 on (constitution any year): 1,477 sections,
+  3,116 citing references; 60 random rows checked by the agent plus 14 by me (one en-dash bug, "§ 3–c", fixed).
+- **Research features Dec 8:** red "held unconstitutional" flags from the Constitution Annotated's Table of Laws Held
+  Unconstitutional (`build_usc_unconst.py`, 100 sections; a flag follows a section that was later moved; one table
+  error skipped), and a "Supreme Court holdings" box from the Court's own holdings in scotus.js (`build_usc_holdings.py`).
 - Next states (check each source's terms first): others with official bulk files. Then phase 5 refresh in the
   runner. The search index (find.js) is now 12 MB with Michigan's catchlines; split it by jurisdiction if more states
   with headings are added.

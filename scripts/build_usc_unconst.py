@@ -17,6 +17,9 @@ import build_usc_cites as B
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'data', 'raw', 'conan', 'g42.txt')
 OUT = os.path.join(ROOT, 'docs', 'data', 'usc', 'unconst.js')
+# Entries whose cited section is wrong in the table itself (left out rather than flag the wrong section):
+# Carrington v. Rash concerned Tex. Const. art. VI, § 2 (voting), which the table prints as art. IV, § 2.
+SKIP = {('txcons/IV-2', 'Carrington v. Rash')}
 ENTRY = re.compile(r'^(1[789]\d\d|20[0-2]\d)\s+(\S.*)$')
 AUTHOR = re.compile(r'[A-Z]{4,}|ALITO|[A-Z]{3,},')
 CUT = re.compile(r"\s(?:[A-Z][A-Z'’.]+,(?:\s|$)|PER CURIAM|ALITO\b|[A-Z]{4,}(?:\s|$))")
@@ -115,6 +118,8 @@ def main():
         matched += 1
         kind = 'Federal & State' if fed and state else ('Federal' if fed else 'State')
         for k in hits:
+            if (k, name) in SKIP:
+                continue
             out.setdefault(k, []).append([name, case['id'] if case else '', year, kind, desc, e['prov']])
     # a flagged section since moved ("editorially reclassified as section 10303 of Title 52"): flag where it went too
     moved = 0

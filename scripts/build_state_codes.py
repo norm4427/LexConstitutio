@@ -13,6 +13,9 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
        title, saved to data/raw/statecodes/va/). Statute text and history lines only (no annotations).
   ut   Utah Code and Constitution, the Legislature's code XML service (glen.le.utah.gov, needs UTAH_CODE_TOKEN; fetch
        with scripts/fetch_utah_code.py into data/raw/statecodes/ut/, at most once a day).
+  tx   Texas Statutes and Constitution, the Texas Legislative Council's per-code HTML zips (statutes.capitol.texas.gov Download
+       page; fetch with scripts/fetch_texas_statutes.py into data/raw/statecodes/tx/). Named codes like California; the Code of
+       Criminal Procedure and Vernon's Civil Statutes are articles.
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
@@ -1144,7 +1147,354 @@ def build_ut():
             'home': 'https://le.utah.gov/xcode/code.html', 'titles': titles}, []
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut}
+# ---------------------------------------------------------------- Texas
+TX_CODES = {   # Legislature's code abbreviation -> (name, citation form used for matching)
+    'AG': ('Agriculture Code', 'Tex. Agric. Code Ann.'), 'AL': ('Alcoholic Beverage Code', 'Tex. Alco. Bev. Code Ann.'),
+    'WL': ('Auxiliary Water Laws', 'Tex. Aux. Water Laws'), 'BC': ('Business & Commerce Code', 'Tex. Bus. & Com. Code Ann.'),
+    'BO': ('Business Organizations Code', 'Tex. Bus. Orgs. Code Ann.'), 'CP': ('Civil Practice and Remedies Code', 'Tex. Civ. Prac. & Rem. Code Ann.'),
+    'CR': ('Code of Criminal Procedure', 'Tex. Code Crim. Proc. Ann.'), 'ED': ('Education Code', 'Tex. Educ. Code Ann.'),
+    'EL': ('Election Code', 'Tex. Elec. Code Ann.'), 'ES': ('Estates Code', 'Tex. Est. Code Ann.'),
+    'FA': ('Family Code', 'Tex. Fam. Code Ann.'), 'FI': ('Finance Code', 'Tex. Fin. Code Ann.'),
+    'GV': ('Government Code', 'Tex. Gov’t Code Ann.'), 'HS': ('Health and Safety Code', 'Tex. Health & Safety Code Ann.'),
+    'HR': ('Human Resources Code', 'Tex. Hum. Res. Code Ann.'), 'IN': ('Insurance Code', 'Tex. Ins. Code Ann.'),
+    'I1': ('Insurance Code - Not Codified', 'Tex. Ins. Code (not codified)'), 'LA': ('Labor Code', 'Tex. Lab. Code Ann.'),
+    'LG': ('Local Government Code', 'Tex. Loc. Gov’t Code Ann.'), 'NR': ('Natural Resources Code', 'Tex. Nat. Res. Code Ann.'),
+    'OC': ('Occupations Code', 'Tex. Occ. Code Ann.'), 'PW': ('Parks and Wildlife Code', 'Tex. Parks & Wild. Code Ann.'),
+    'PE': ('Penal Code', 'Tex. Penal Code Ann.'), 'PR': ('Property Code', 'Tex. Prop. Code Ann.'),
+    'SD': ('Special District Local Laws Code', 'Tex. Spec. Dist. Code Ann.'), 'TX': ('Tax Code', 'Tex. Tax Code Ann.'),
+    'TN': ('Transportation Code', 'Tex. Transp. Code Ann.'), 'UT': ('Utilities Code', 'Tex. Util. Code Ann.'),
+    'WA': ('Water Code', 'Tex. Water Code Ann.'), 'CV': ('Vernon’s Civil Statutes', 'Tex. Rev. Civ. Stat. Ann.'),
+}
+TX_ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX']
+TX_HEAD = re.compile(r'^(TITLE|SUBTITLE|CHAPTER|SUBCHAPTER|ARTICLE)\s+([A-Z0-9][\w.\-/]*?)\.?(?:\s+(.*))?$', re.S)
+TX_LEVEL = {'TITLE': 0, 'SUBTITLE': 1, 'CHAPTER': 2, 'ARTICLE': 2, 'SUBCHAPTER': 3}
+TX_ACRO = {'dna', 'dwi', 'hiv', 'aids', 'ems', 'dps', 'llc', 'llp', 'lp', 'irs', 'dui', 'gps', 'atm', 'hmo', 'ppo', 'tv', 'usa', 'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix', 'ada', 'cpr', 'tdcj', 'tcole', 'ut', 'a&m', 'sb', 'hb', 'ufo', 'mhmr', 'tnrcc', 'tceq', 'tdi', 'txdot'}
+TX_HISTLINE = re.compile(r'(?:Acts|Added|Amended|Reenacted|Re-enacted|Renumbered|Redesignated|Transferred|Repealed|Assigned|Expired|Enacted|Revised|Formerly|Originally|Code of|Subdiv|Text of|For text|Effective|Omitted)|(?:Secs?|Subsecs?|Subdivs?)\. |\((?:[A-Z][a-z]{2,8}\.? \d|Added|Amended|Repealed|Renumbered|Reenacted|TEMPORARY|Redesignated|Transferred|Revised)|\d{4}')
+TX_STATUS = re.compile(r'[\[(]?\s*(repealed|expired|renumbered|transferred|redesignated|reserved|omitted|blank)\b', re.I)
+
+
+def tx_case(h):
+    h = re.sub(r'\s+', ' ', h).strip().rstrip('.')
+    if re.search('[a-z]', h) or not re.search('[A-Z]{2}', h):
+        return h
+    out = []
+    for i, w in enumerate(h.lower().split(' ')):
+        if i and w in VA_SMALL:
+            out.append(w)
+        elif w in TX_ACRO or re.fullmatch(r'(?:[a-z]\.)+', w):
+            out.append(w.upper())
+        else:
+            out.append(re.sub(r'(^|[(\["“\-/])([a-z])', lambda m: m.group(1) + m.group(2).upper(), w))
+    return ' '.join(out)
+
+
+def tx_plain(h):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', h))).strip()
+
+
+def tx_key(code, value):
+    """GetStatute / Docs link target -> (title key, section key) or None."""
+    value = html.unescape(value).strip()
+    if code == 'CN':
+        m = re.match(r'(\d+)\.(.+)$', value)
+        return ('txcons', f'{TX_ROMAN[int(m.group(1))]}-{m.group(2)}') if m and int(m.group(1)) < len(TX_ROMAN) else None
+    if code not in TX_CODES or not re.match(r'[\w.\-]+$', value) or not re.search(r'\d', value):
+        return None
+    return ('tx' + code.lower(), value)
+
+
+def tx_inline(h):
+    """Paragraph HTML -> the site's inline HTML: simple formatting kept, statute links pointed at our own pages."""
+    stack = []
+
+    def tag(m):
+        close, name, attrs = m.group(1), m.group(2).lower(), m.group(3) or ''
+        if name == 'a':
+            if close:
+                return '</a>' if stack and stack.pop() else ''
+            href = html.unescape((re.search(r'href="([^"]*)"', attrs) or [None, ''])[1])
+            k = None
+            g = re.search(r'GetStatute\.aspx\?Code=(\w+)&Value=(.+)$', href) or re.search(r'/Docs/(\w+)/htm/[^#]*#(.+)$', href)
+            if g:
+                k = tx_key(g.group(1).upper(), g.group(2))
+            stack.append(bool(k))
+            return f'<a href="#/code/{k[0]}/{k[1]}">' if k else ''
+        if name == 'br':
+            return '<br>'
+        if name in ('b', 'i', 'u', 'em', 'strong', 'sup', 'sub'):
+            return f'</{name}>' if close else f'<{name}>'
+        return ''
+    out = re.sub(r'<(/?)(\w+)([^>]*)>', tag, h)
+    out = re.sub(r'(?:\s*<br>\s*)+$', '', re.sub(r'^(?:\s*<br>\s*)+', '', re.sub(r'\s+', ' ', out).strip()))
+    return out.replace('\xa0', ' ')
+
+
+def tx_table(t):
+    rows = []
+    for tr in re.findall(r'<tr\b.*?</tr>', t, re.S):
+        cells = re.findall(r'<t[dh]\b[^>]*>(.*?)</t[dh]>', tr, re.S)
+        if any(tx_plain(c) for c in cells):
+            rows.append('<tr>' + ''.join(f'<td>{tx_inline(c)}</td>' for c in cells) + '</tr>')
+    return f'<table class="usc-table">{"".join(rows)}</table>' if rows else ''
+
+
+TX_TOKEN = re.compile(r'<p\b([^>]*)>(.*?)</p>|(<table\b.*?</table>)|<div class="full">(.*?)</div>\s*</div>', re.S)
+
+
+def tx_paras_to_blocks(paras):
+    """[(indent_level or None, html)] -> blocks [depth, anchor, html]; indent (7ex, 13ex, 19ex ...) gives the nesting."""
+    blocks, stack, ind = [], [], []   # labels, and the indent each was printed at
+    for lvl, h in paras:
+        if h.startswith('<table'):
+            blocks.append([len(stack), '/'.join(stack), h])
+            continue
+        if not tx_plain(h):
+            continue
+        m = re.match(r'((?:<[^>]+>)*)\(([0-9A-Za-z]{1,6}(?:-[0-9A-Za-z]{1,4})?)\)\s*', h)
+        if m:
+            if lvl is None:
+                lvl = ind[-1] if ind else 0
+            while ind and ind[-1] >= lvl:
+                ind.pop()
+                stack.pop()
+            lab = m.group(2)
+            stack.append(lab)
+            ind.append(lvl)
+            h = f'<b class="usc-num">({U.esc(lab)})</b> ' + m.group(1) + h[m.end():]
+        elif lvl is not None:
+            while ind and ind[-1] > lvl:
+                ind.pop()
+                stack.pop()
+        blocks.append([len(stack), '/'.join(stack), h])
+    return blocks
+
+
+def tx_hist(lines):
+    out = []
+    for raw in lines:
+        t = tx_plain(raw)
+        if not t or (t.endswith(':') and len(t) < 40):
+            continue
+        d = re.search(r'eff(?:ective|\.)? ([A-Z][a-z]{2,8}\.? \d{1,2}, \d{4})', t)
+        date = iso(d.group(1)) if d else ''
+        if not date:
+            ds = [iso(x) for x in re.findall(r'[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}', t)]
+            date = max([x for x in ds if x], default='')
+        if not date:
+            y = re.search(r'\b(1[89]\d\d|20\d\d)\b', t)
+            date = y.group(1) if y else ''
+        link = re.search(r'href="(?:https?:)?//(capitol\.texas\.gov/tlodocs[^"]+)"', raw)
+        out.append([t, date, '', 'https://' + link.group(1) if link else ''])
+    return out
+
+
+def tx_parse_file(path, code):
+    """One chapter file -> list of raw sections {num, kind, head, paras, hist, path, notes}."""
+    s = open(path, encoding='utf-8-sig', errors='replace').read()
+    s = s[s.find('<body'):]
+    heads, secs, cur, armed, pending, leads = {}, [], None, None, [], []
+    kinds = set(TX_LEVEL) if code == 'CN' else set(TX_LEVEL) - {'ARTICLE'}
+
+    def close():
+        nonlocal cur
+        cur = None
+    for m in TX_TOKEN.finditer(s):
+        if m.group(3):
+            blk = tx_table(m.group(3))
+            if blk and cur is not None and not cur['inhist']:
+                cur['paras'].append((None, blk))
+            continue
+        if m.group(2) is None:
+            inner, attrs = re.sub(r'<div class="right">', ' ', m.group(4)), ' style="text-indent:7ex;" class="left"'
+        else:
+            attrs, inner = m.group(1) or '', m.group(2)
+        if re.fullmatch(r'(?:\s*<a name="[^"]*"></a>)+\s*', inner):
+            close()
+            leads = []
+            armed = re.search(r'name="([^"]*)"', inner).group(1)
+            continue
+        txt = tx_plain(inner)
+        if not txt:
+            continue
+        if 'class="center"' in attrs:
+            hm = TX_HEAD.match(txt)
+            if hm and hm.group(1) in kinds and cur is None:
+                k = hm.group(1)
+                for kk in [x for x in heads if TX_LEVEL[x] >= TX_LEVEL[k]]:
+                    del heads[kk]
+                heads[k] = (hm.group(2), tx_case(hm.group(3) or ''))
+                armed = None
+                continue
+            if re.match(r'(?i)(for )?text of (section|article)|for text of', txt) or cur is None or cur['inhist']:
+                if re.match(r'(?i)(for |text of|effective)', txt):
+                    pending.append(txt)
+            else:
+                cur['paras'].append((None, '<b>' + tx_inline(inner) + '</b>'))
+            continue
+        ind = re.search(r'text-indent:\s*(\d+)ex', attrs)
+        if armed is not None:
+            name, armed = armed, None
+            i = inner.find('</a>')
+            lab = tx_plain(inner[:i]) if i >= 0 else ''
+            lm = re.match(r'(Sec|Art)\.\s*(\S+?)\.(?:\s+(.*))?$', lab, re.S)
+            if lm:
+                head, rest = (lm.group(3) or '').strip(), inner[i + 4:]
+                num, kind = lm.group(2), lm.group(1)
+            elif name.upper().startswith('PR.'):
+                head, rest, num, kind = '', inner, 'Preamble', 'Pre'
+            elif re.match(r'(?i)(for )?text of ', txt):   # a version note sitting in the section's slot
+                pending.append(txt)
+                armed = name
+                continue
+            elif (lm := re.match(r'(Sec|Art)\.\s*(\S+?)\.\s+(.+?\.)(?:\s{2}|\s*$)', inner, re.S)) and not inner.startswith('<'):
+                head, rest, num, kind = lm.group(3).strip(), inner[lm.end():], lm.group(2), lm.group(1)
+            elif name[:1].isdigit():   # an introductory paragraph before the section's own label (e.g. Const. art. I)
+                leads.append((0, tx_inline(inner)))
+                armed = name
+                continue
+            else:   # an anchor inside a section's text, not a new section
+                cur = secs[-1] if secs else None
+                if cur is not None and not cur['inhist']:
+                    cur['paras'].append((None, tx_inline(inner)))
+                continue
+            cur = {'num': num, 'kind': kind, 'head': head, 'paras': [], 'hist': [], 'inhist': False, 'notes': pending,
+                   'path': [(k, heads[k][0], heads[k][1]) for k in sorted(heads, key=lambda x: TX_LEVEL[x])], 'name': name}
+            pending = []
+            cur['paras'] += leads
+            leads = []
+            secs.append(cur)
+            if tx_plain(rest):
+                cur['paras'].append((0, tx_inline(rest)))
+            continue
+        if cur is None:
+            continue
+        if cur['inhist'] or (not ind and 'padding-left' not in attrs and 'class="right"' not in attrs and TX_HISTLINE.match(txt)):
+            cur['inhist'] = True
+            cur['hist'].append(inner)
+            continue
+        cur['paras'].append(((int(ind.group(1)) - 7) // 6 if ind else None, tx_inline(inner)))
+    return secs
+
+
+def tx_nat(name):
+    return [int(x) if x.isdigit() else x for x in re.findall(r'\d+|[a-z]+', name.lower())]
+
+
+def build_tx():
+    base = os.path.join(RAW, 'tx')
+    if not os.path.exists(os.path.join(base, 'dl.json')):
+        sys.exit('Run scripts/fetch_texas_statutes.py first')
+    dl = {c['code']: c for c in json.load(open(os.path.join(base, 'dl.json'), encoding='utf-8-sig'))['StatuteCode']}
+    roman = lambda a: TX_ROMAN[int(a)] if str(a).isdigit() and int(a) < len(TX_ROMAN) else str(a)
+    jur, order = {}, ['CN'] + sorted((c for c in TX_CODES), key=lambda c: TX_CODES[c][0])
+    status_n = collections.Counter()
+    for code in order:
+        d = os.path.join(base, code.lower())
+        files = sorted((f for f in os.listdir(d) if f.lower().endswith('.htm') and not re.search(r'copy|[-_.]old|\.ap\.htm$', f, re.I)),
+                       key=lambda f: (0 if f.lower().endswith('.pr.htm') else 1, tx_nat(f)))
+        raw = []
+        for f in files:
+            raw += tx_parse_file(os.path.join(d, f), code)
+        key = 'txcons' if code == 'CN' else 'tx' + code.lower()
+        sections, idx, tree, nodes = [], {}, [], {}
+        for r in raw:
+            num = r['num']
+            art = None
+            if code == 'CN' and num != 'Preamble':
+                art = roman(next((p[1] for p in r['path'] if p[0] == 'ARTICLE'), ''))
+                num = f'{art}-{num}'
+            head, st, body0 = r['head'].strip(), '', None
+            if code == 'CN' and r['num'] == 'Preamble':
+                head = 'Preamble'
+            sm = TX_STATUS.match(head)
+            if sm and (re.search('[a-z]', head) or head[:1] in '[(' or re.fullmatch(r'(REPEALED|RESERVED.*|EXPIRED|RENUMBERED|OMITTED)', head.strip('. '))):
+                st = sm.group(1).lower()
+                if st == 'expired':
+                    st = 'repealed'
+                if re.search('[a-z]', head):
+                    body0 = [0, '', U.esc(head)]
+                head = st.capitalize() if body0 else tx_case(head.strip('[] .'))
+            else:
+                head = tx_case(head)
+            blocks = tx_paras_to_blocks(r['paras'])
+            if body0:
+                blocks.insert(0, body0)
+            if code == 'CN' and not st and r['hist'] and re.match(r'\s*\(Repealed', tx_plain(r['hist'][0])):
+                st = 'repealed'
+            hist = tx_hist(r['hist'])
+            n = ('Preamble.' if num == 'Preamble' else f'Art. {art}, § {r["num"]}.' if code == 'CN' else
+                 (f'Art. {num}.' if r['kind'] == 'Art' else f'§ {num}.'))
+            sec = {'n': n, 'h': head}
+            if blocks:
+                sec['b'] = blocks
+            if st:
+                sec['st'] = st
+            if hist:
+                sec['hist'] = hist
+                sec['src'] = ' '.join(U.esc(h[0]) for h in hist)
+            notes = [f'<span class="usc-sh">{U.esc(x)}</span>' for x in r['notes']]
+            if num in idx:   # another version of the same section (effective later, or alternative text)
+                old = sections[idx[num]][1]
+                old.setdefault('b', [])
+                old['b'].append([0, '', '<span class="usc-sh">Other version of this section</span>'])
+                old['b'] += [[0, '', x] for x in notes] + sec.get('b', [])
+                old['hist'] = old.get('hist', []) + hist
+                if old.get('st') and not st:
+                    old.pop('st')
+                    old['h'] = head or old['h']
+                continue
+            if notes:
+                sec['b'] = [[0, '', x] for x in notes] + sec.get('b', [])
+            idx[num] = len(sections)
+            sections.append((num, sec))
+            parent, pk = tree, ()
+            for k, pn, ph in r['path']:
+                pk += (k, pn)
+                if pk not in nodes:
+                    nodes[pk] = [k.lower(), roman(pn) if k == 'ARTICLE' else pn, ph, []]
+                    parent.append(nodes[pk])
+                parent = nodes[pk][3]
+            parent.append([num, '', '', 0])
+            status_n[st] += 1
+        leafsec = dict(sections)
+
+        def fillleaf(n):
+            for c in n:
+                if isinstance(c[3], list):
+                    fillleaf(c[3])
+                else:
+                    c[1], c[2] = leafsec[c[0]]['h'], leafsec[c[0]].get('st', '')
+        fillleaf(tree)
+        jur[key] = (code, tree, sections)
+        print(f'Texas {code}: {len(sections)} sections', flush=True)
+    known = {(k, n) for k, (_, _, secs) in jur.items() for n, _ in secs}
+
+    def fixlinks(b):
+        return re.sub(r'<a href="#/code/(\w+)/([^"]+)">(.*?)</a>', lambda m: m.group(0) if (m.group(1), m.group(2)) in known else m.group(3), b)
+    titles, newest = [], ''
+    for key, (code, tree, sections) in jur.items():
+        for _, sec in sections:
+            for b in sec.get('b', []):
+                b[2] = fixlinks(b[2])
+        nsh = write_jur(key, tree, sections)
+        name = 'Constitution of Texas' if code == 'CN' else TX_CODES[code][0]
+        U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': name, 'pos': True, 'tree': tree}, key)
+        t = {'t': key, 'num': 'Const.' if code == 'CN' else code, 'h': name, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st')),
+             'cite': 'Tex. Const.' if code == 'CN' else TX_CODES[code][1]}
+        if code == 'CR':
+            t['art'] = 1   # the Code of Criminal Procedure is divided into articles ("art. 38.23")
+        titles.append(t)
+        newest = max(newest, datetime.date.fromtimestamp(os.path.getmtime(os.path.join(base, code + '.htm.zip'))).isoformat())
+        print(f'Texas {code}: {len(sections)} sections, {nsh} shards', flush=True)
+    d = datetime.date.fromisoformat(newest)
+    return {'name': 'Texas Statutes and Constitution', 'short': 'Texas', 'codes': 1, 'through': '',
+            'law': f'HTML downloads from the Texas Legislative Council’s Texas Constitution and Statutes site, downloaded {d.strftime("%B")} {d.day}, {d.year}',
+            'ex': '22.01', 'cite': 'Tex.',
+            'src': 'Texas Constitution and Statutes, from the downloadable code files of the Texas Legislative Council (statutes.capitol.texas.gov), which the Council publishes as a public service. Statute text, section headings and the Council’s history lines (session-law citations); sections with more than one version in force over time show each version.',
+            'home': 'https://statutes.capitol.texas.gov/', 'titles': titles}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx}
 
 
 def main():
