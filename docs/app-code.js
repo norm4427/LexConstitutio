@@ -39,6 +39,17 @@
   const outline = t => local('t' + t, () => (window.USC_T || {})[t]);
   const counts = () => local('cc', () => window.USC_CC).catch(() => ({}));
   const states = () => local('states', () => window.USC_STATES).catch(() => ({}));
+  const unconst = () => local('unconst', () => window.USC_UNCONST).catch(() => ({}));
+  const UNC = (t, k) => (window.USC_UNCONST || {})[`${t}/${k}`];
+  const holdings = () => local('holdings', () => window.USC_HOLD).catch(() => ({}));
+  function holdHtml(rows) {
+    if (!rows || !rows.length) return '';
+    return `<div class="code-hold"><h4>Supreme Court holdings on this section <small>(as stated by the Court, supremecourt.gov)</small></h4>${rows.slice(0, 6).map(r => `<p><a href="#/case/${esc(r[0])}">${esc(r[1])}</a> (${r[2]}): ${esc(r[3])}</p>`).join('')}${rows.length > 6 ? `<p class="muted-line">And ${rows.length - 6} more; see Notes of decisions.</p>` : ''}</div>`;
+  }
+  function flagHtml(rows) {
+    if (!rows || !rows.length) return '';
+    return `<div class="code-flag" role="note"><b>⚑ Held unconstitutional in whole or in part by the Supreme Court</b>${rows.map(r => `<p>${r[1] ? `<a href="#/case/${esc(r[1])}">${esc(r[0])}</a>` : esc(r[0])} (${r[2]})${r[5] ? ` · ${esc(r[5])}` : ''}: ${esc(r[4])}</p>`).join('')}<small>From the Constitution Annotated’s Table of Laws Held Unconstitutional in Whole or in Part (Congressional Research Service). The holding may reach only part of the section, and the text shown may have been amended since.</small></div>`;
+  }
   const jur = t => { const m = /^([a-z]{2})([\w.]+)$/.exec(t || ''); return m && window.USC_STATES && window.USC_STATES[m[1]] ? Object.assign({ key: m[1], num: m[2].toUpperCase() }, window.USC_STATES[m[1]]) : null; };
   const jt = (J, t) => (J.titles || []).find(x => x.t === t) || {};
   const tlab = (J, t) => J.codes || /cons$/.test(t) ? (jt(J, t).h || J.num) : `${J.tl || 'Title'} ${J.num}`;
@@ -214,7 +225,7 @@
 
   /* ------------------------------------------------------------ #/code/<title> */
   function viewTitle(t, params) {
-    Promise.all([titles(), outline(t), counts(), states()]).then(([T, O, cc]) => {
+    Promise.all([titles(), outline(t), counts(), states(), unconst()]).then(([T, O, cc]) => {
       const J = jur(t);
       const meta = J ? (J.titles.find(x => x.t === t) || { h: O.h, live: 0, n: 0 }) : (T.titles.find(x => x.t === t) || { h: O.h, live: 0 });
       const f = flat(O);
@@ -224,7 +235,7 @@
         const cites = ks.reduce((a, k) => { const c = cc[`${t}/${k}`]; return a + (c ? c[0] + c[1] : 0); }, 0);
         return `<details class="code-node" data-path="${esc(path)}"><summary><span class="k">${esc(nodeLabel(n))}</span> <span class="h">${esc(tcase(n[2]))}</span><em>${first ? esc(label(t, first)) + (last !== first ? '–' + esc(label(t, last).replace(/^(§|Rule) /, '')) : '') : ''} · ${fmt(live)}${cites ? ` · cited ${fmt(cites)}` : ''}</em></summary><div class="code-kids"></div></details>`;
       };
-      const leafHtml = n => { const c = cc[`${t}/${n[0]}`]; return `<li class="${n[2] ? 'gone' : ''}"><a href="${secHref(t, n[0])}"><b>${esc(label(t, n[0]))}</b> <span>${esc(n[1])}</span></a>${c ? `<em title="${c[0]} Supreme Court, ${c[1]} circuit">${fmt(c[0] + c[1])}</em>` : ''}</li>`; };
+      const leafHtml = n => { const c = cc[`${t}/${n[0]}`]; return `<li class="${n[2] ? 'gone' : ''}"><a href="${secHref(t, n[0])}"><b>${esc(label(t, n[0]))}</b> <span>${esc(n[1])}</span>${UNC(t, n[0]) ? ' <i class="code-flagdot" title="Held unconstitutional in whole or in part by the Supreme Court">⚑</i>' : ''}</a>${c ? `<em title="${c[0]} Supreme Court, ${c[1]} circuit">${fmt(c[0] + c[1])}</em>` : ''}</li>`; };
       const kids = (nodes, path) => {
         const parts = [], leaves = [];
         nodes.forEach((n, i) => { if (Array.isArray(n[3])) parts.push(nodeHtml(n, path + '.' + i)); else leaves.push(leafHtml(n)); });
@@ -264,7 +275,7 @@
   /* ------------------------------------------------------------ #/code/<title>/<section>[/<sub>] */
   function viewSection(t, k, sub, params) {
     const tab = params.get('tab') || 'text';
-    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t))])).then(([T, O, cc, RG]) => {
+    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings()])).then(([T, O, cc, RG]) => {
       const f = flat(O), i = f.at[k];
       if (i === undefined) return notFound(t, k, T);
       const J = jur(t);
@@ -304,6 +315,8 @@
         <div class="crumbs">${crumbs}</div>
         <h1><span class="code-cite">${esc(cite(t, k))}</span> ${esc(s.h)}</h1>
         ${s.st ? `<div class="code-status">${esc({ repealed: 'Repealed', transferred: 'Transferred', omitted: 'Omitted', renumbered: 'Renumbered', reserved: 'Reserved', vacant: 'Vacant' }[s.st] || s.st)}${s.st === 'transferred' || s.st === 'renumbered' ? ': see the note below for where it went' : ''}</div>` : ''}
+        ${flagHtml(UNC(t, k))}
+        ${tab === 'text' ? holdHtml((window.USC_HOLD || {})[`${t}/${k}`]) : ''}
         <div class="publine">${[cr ? RULES[cr[1]][1] : J ? (J.codes ? (/^California/.test(meta.h || '') ? meta.h : 'California ' + (meta.h || '')) : /cons$/.test(t) ? (meta.h || '') : `${J.name}, ${J.tl || 'Title'} ${J.num}, ${meta.h || ''}`) : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${hDate(enacted[1])}`, lastAm && lastAm[1] && `${HL ? 'latest action' : 'last amended'} ${hDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}</div>
         <div class="seg code-tabs" role="tablist">${tabs.map(([id, lab]) => `<a role="tab" class="${tab === id ? 'on' : ''}" href="${secHref(t, k, sub, id === 'text' ? undefined : id)}">${lab}</a>`).join('')}</div>
         <div id="code-pane"></div>

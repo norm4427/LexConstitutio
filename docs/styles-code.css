@@ -106,3 +106,15 @@ a.code-title:hover { border-color: var(--accent); }
 .code-regs { display: flex; flex-wrap: wrap; gap: 6px; }
 .code-states { margin: 26px 0 0; }
 .code-states h2 { font-size: 20px; margin: 0 0 12px; }
+
+.code-flag { margin: 10px 0 6px; padding: 10px 14px; border-left: 4px solid #c0392b; border-radius: 8px; background: rgba(192, 57, 43, .08); font-size: 14px; }
+.code-flag b { color: #b03a2e; display: block; margin-bottom: 4px; }
+.code-flag p { margin: 4px 0; }
+.code-flag small { display: block; margin-top: 6px; color: var(--ink-3, #777); }
+[data-theme="dark"] .code-flag b { color: #ff8a7a; }
+.code-flagdot { font-style: normal; color: #c0392b; font-size: 12px; }
+[data-theme="dark"] .code-flagdot { color: #ff8a7a; }
+.code-hold { margin: 10px 0 6px; padding: 10px 14px; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--accent-soft); font-size: 14px; }
+.code-hold h4 { margin: 0 0 4px; font-size: 14px; }
+.code-hold h4 small { font-weight: 400; color: var(--ink-3); }
+.code-hold p { margin: 4px 0; }

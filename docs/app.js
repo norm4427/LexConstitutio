@@ -301,7 +301,7 @@
           <a class="feature" href="#/scotus"><span class="f-icon">⚖</span><b>Supreme Court</b><span>${about(stat('cases', 29000))} decisions since ${stat('firstYear', 1791)}: summaries, opinions, argument audio with a transcript that follows along, the authorities cited, the parties and advocates, media coverage and predicted outcomes for pending cases.</span><em>Browse decisions →</em></a>
           <a class="feature" href="#/corner"><span class="f-icon">❦</span><b>Originalist's Corner</b><span>What the founding generation said about each part of the Constitution: Blackstone, the Convention, <i>The Federalist</i> and the Anti-Federalists, the first Congresses and the early commentators, side by side.</span><em>Read the sources →</em></a>
           <a class="feature" href="#/books"><span class="f-icon">❐</span><b>Books</b><span>${stat('books', 290)} books on constitutional law, history and the Court, ${stat('essentialBooks', 73)} of them marked essential, with law review book reviews.</span><em>Browse books →</em></a>
-          <a class="feature" href="#/learn"><span class="f-icon">✎</span><b>Learning</b><span>The beginner's guide: ${stat('guideTopics', 20)} core topics with plain-English overviews, videos and lectures, then ${stat('doctrineSections', 50)} sections of advanced doctrine. Course outlines taught week by week, flashcards on ${fmt(stat('flashcards', 1700))} cases and terms with spaced review, quizzes and games.</span><em>Start studying →</em></a>
+          <a class="feature" href="#/learn"><span class="f-icon">✎</span><b>Learning</b><span>The beginner's guide: ${stat('guideTopics', 20)} core topics with plain-English overviews, videos and lectures, then ${stat('doctrineSections', 50)} sections of advanced doctrine. Course outlines taught week by week, real class syllabi from law schools, flashcards on ${fmt(stat('flashcards', 1700))} cases and terms with spaced review, quizzes and games.</span><em>Start studying →</em></a>
         </div>
       </section>
 
@@ -2154,7 +2154,8 @@
   // generated covers in the style of the video thumbnails: a dark field, an icon, the title, and a hue of its own
   const LEARN_SVG = {
     syllabi: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/>',
-    cards: '<rect x="4" y="6" width="13" height="15" rx="2"/><path d="M7 3h13v15"/>'
+    cards: '<rect x="4" y="6" width="13" height="15" rx="2"/><path d="M7 3h13v15"/>',
+    classsyl: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>'
   };
   const COURSE_LOOK = {
     conlaw1: ['separation-of-powers', '194 86 47', '64 92 140'], conlaw2: ['due-process', '46 150 125', '120 70 150'],
@@ -2186,14 +2187,15 @@
     return coverArt({ icon: L[0], a: L[1], b: L[2], kicker: 'Course outline', title: main, sub: rest || `${levelName(c.level)} · ${c.weeks.length} weeks`, big });
   }
   function viewLearn() {
-    withData([['syllabi', 'SYLLABI']], Y => {
+    withData([['syllabi', 'SYLLABI'], ['class-syllabi', 'CLASS_SYLLABI']], (Y, CS) => {
+      const csSchools = new Set(CS.items.map(r => r[1])).size;
       const last = lsJson(SYL_LAST), lc = last && Y.courses.find(c => c.id === last.c), lw = lc && lc.weeks[last.w - 1];
       const weeks = Y.courses.reduce((n, c) => n + c.weeks.length, 0);
       const opt = (href, art, h, p, meta, cta) => `<a class="learn-opt" href="${href}">${art}<span class="lo-body"><span class="lo-meta">${meta}</span><b>${h}</b><span class="lo-p">${p}</span><em>${cta} <span aria-hidden="true">→</span></em></span></a>`;
       app.innerHTML = `<div class="fade-in"><div class="page-head learn-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><span>Learning</span></div>
         <h1>Learn constitutional law, <em>your way.</em></h1>
-        <p>Read the Guide topic by topic, follow a law school course week by week, or drill the essential cases with spaced-repetition flashcards.</p>
+        <p>Read the Guide topic by topic, follow a law school course week by week, browse real syllabi from law schools, or drill the essential cases with spaced-repetition flashcards.</p>
         ${lw ? `<a class="learn-resume" href="#/syllabi/${esc(lc.id)}/${last.w}"><span class="lr-k">Continue</span><span class="lr-t"><b>${esc(lc.title.split(':')[0])}</b> · Week ${last.w}: ${esc(lw.t)}</span><span aria-hidden="true">→</span></a>` : ''}
       </div>
       <section class="learn-opts">
@@ -2201,16 +2203,68 @@
           `${stat('guideTopics', 20)} core topics in plain English, each with explainer videos, landmark cases and readings, then ${stat('doctrineSections', 50)} sections of advanced doctrine.`, 'Read at your own pace', 'Open the Guide')}
         ${opt('#/syllabi', coverArt({ icon: 'syllabi', a: '46 150 125', b: '120 70 150', kicker: 'Course outlines', title: 'Law school courses', sub: `${Y.courses.length} courses · ${weeks} weeks` }), 'Course outlines',
           `${Y.courses.length} mock courses laid out week by week: the cases, articles, videos, Guide topics and textbook chapters for each week.`, 'One week at a time', 'Browse courses')}
+        ${opt('#/class-syllabi', coverArt({ icon: 'classsyl', a: '96 118 214', b: '160 120 60', kicker: 'Class syllabi', title: 'Real course syllabi', sub: `${CS.items.length} syllabi · ${csSchools} schools` }), 'Class syllabi',
+          `${CS.items.length} syllabi that professors at ${csSchools} schools have posted publicly, from Con Law I to Federal Courts, linked to the school's own copy.`, 'See how it is taught', 'Browse syllabi')}
         ${opt('#/quiz', coverArt({ icon: 'cards', a: '222 158 52', b: '150 60 60', kicker: 'Flashcards', title: 'Flashcards and games', sub: 'Spaced repetition' }), 'Flashcards',
           `Cards on ${fmt(stat('flashcards', 1700))} cases and terms that come back just before you would forget them, with games, decks and settings, and your stats.`, 'Study daily', 'Start studying')}
       </section></div>`;
     });
   }
   function learnTabs(active) {
-    return `<nav class="subtabs" aria-label="Learning">${[['guide', '#/guide', 'Guide'], ['syllabi', '#/syllabi', 'Course outlines'], ['flashcards', '#/quiz', 'Flashcards']]
+    return `<nav class="subtabs" aria-label="Learning">${[['guide', '#/guide', 'Guide'], ['syllabi', '#/syllabi', 'Course outlines'], ['class', '#/class-syllabi', 'Class syllabi'], ['flashcards', '#/quiz', 'Flashcards']]
       .map(([k, h, t]) => `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   }
 
+  /* ------------------------------------------------------------ Class syllabi (Learning > Class syllabi; route #/class-syllabi): real syllabi
+     that schools post publicly, linked out (never copied), by subject. Built by scripts/build_class_syllabi.py. Not the Course outlines,
+     which are this site's own week-by-week courses. */
+  const csyState = { q: '', area: '', lvl: '' };
+  function viewClassSyllabi() {
+    withData([['class-syllabi', 'CLASS_SYLLABI']], CS => {
+      const items = CS.items.map(r => ({ url: r[0], school: r[1], course: r[2], who: r[3], term: r[4], book: r[5], area: r[6], univ: r[7], checked: r[8] }));
+      const schools = new Set(items.map(r => r.school)).size;
+      const last = items.reduce((m, r) => r.checked > m ? r.checked : m, '');
+      const isPdf = u => /\.pdf(\?|$)/i.test(u);
+      const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+      app.innerHTML = `<div class="fade-in"><div class="learn-top">${learnTabs('class')}</div>
+        <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Class syllabi</span></div>
+          <h1>Class syllabi</h1>
+          <p>Real syllabi for constitutional law courses, as professors at ${schools} law schools and universities have posted them: ${items.length} in all. Each link opens the school's or professor's own copy in a new tab; Lex Constitutio only links to them. For this site's own week-by-week courses, with the cases and readings built in, see <a class="csy-ol" href="#/syllabi">Course outlines</a>.</p></div>
+        <section class="section csy">
+          <div class="csy-tools">
+            <label class="csy-search"><input type="search" id="csy-q" aria-label="Search syllabi" placeholder="Search by school, professor, course or casebook" value="${esc(csyState.q)}" autocomplete="off"></label>
+            <div class="seg" role="group" aria-label="Level" id="csy-lvl">${[['', 'All'], ['law', 'Law school'], ['univ', 'University']].map(([k, t]) => `<button type="button" data-l="${k}" class="${csyState.lvl === k ? 'on' : ''}" aria-pressed="${csyState.lvl === k}"${k === 'univ' ? ' title="Undergraduate and master’s courses in political science and civics"' : ''}>${t}</button>`).join('')}</div>
+          </div>
+          <div class="csy-areas" id="csy-areas" role="group" aria-label="Subject"></div>
+          <div id="csy-list" aria-live="polite"></div>
+          <p class="csy-foot">Syllabi belong to their authors and schools, and many are updated each term, so a link may open a newer version than the term shown. Links last checked ${esc(fmtDate(last))}.</p>
+        </section></div>`;
+      const listEl = document.getElementById('csy-list'), areaEl = document.getElementById('csy-areas');
+      const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      function draw() {
+        const q = norm(csyState.q).split(/\s+/).filter(Boolean);
+        const base = items.filter(r => (!csyState.lvl || (csyState.lvl === 'univ') === !!r.univ) && q.every(w => norm(`${r.school} ${r.course} ${r.who} ${r.book} ${r.term}`).includes(w)));
+        const cnt = {}; base.forEach(r => { cnt[r.area] = (cnt[r.area] || 0) + 1; });
+        if (csyState.area && !cnt[csyState.area]) csyState.area = '';
+        areaEl.innerHTML = `<button type="button" class="chip${!csyState.area ? ' on' : ''}" data-a="" aria-pressed="${!csyState.area}">All subjects <span class="n">${base.length}</span></button>` +
+          CS.areas.filter(([a]) => cnt[a]).map(([a, n, d, sh]) => `<button type="button" class="chip${csyState.area === a ? ' on' : ''}" data-a="${a}" aria-pressed="${csyState.area === a}" title="${esc(n)}">${esc(sh)} <span class="n">${cnt[a]}</span></button>`).join('');
+        const shown = base.filter(r => !csyState.area || r.area === csyState.area);
+        if (!shown.length) { listEl.innerHTML = `<p class="csy-empty">No syllabi match. Try fewer words, or clear the filters.</p>`; return; }
+        listEl.innerHTML = CS.areas.filter(([a]) => shown.some(r => r.area === a)).map(([a, n, d]) => {
+          const rs = shown.filter(r => r.area === a);
+          return `<section class="csy-group"><h2>${esc(n)} <span class="csy-n">${rs.length}</span></h2><p class="csy-desc">${esc(d)}</p><ul class="csy-rows">${rs.map(r => `<li><a class="csy-row" href="${esc(r.url)}" target="_blank" rel="noopener" title="Opens ${esc(host(r.url))} in a new tab">
+            <span class="csy-c"><b>${esc(r.course)}</b><span class="csy-kind">${isPdf(r.url) ? 'PDF' : 'Page'} ↗</span></span>
+            <span class="csy-m"><span class="csy-who">${esc(r.who)}</span><span>${esc(r.term)}</span></span>
+            <span class="csy-s">${esc(r.school)}${r.univ ? ' <span class="csy-u">· University course</span>' : ''}</span>
+            ${r.book ? `<span class="csy-b">Casebook: ${esc(r.book)}</span>` : ''}</a></li>`).join('')}</ul></section>`;
+        }).join('');
+      }
+      draw();
+      let t; document.getElementById('csy-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { csyState.q = e.target.value; draw(); }, 120); });
+      document.getElementById('csy-lvl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; csyState.lvl = b.dataset.l; e.currentTarget.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); draw(); });
+      areaEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; csyState.area = b.dataset.a; draw(); });
+    });
+  }
   /* ------------------------------------------------------------ Course outlines (Learning > Course outlines; route #/syllabi): a course's weeks, one week at a time */
   // The flashcards of one week (inline preview and a Study button) or, for 'review', every week's cards with the games.
   function sylFlash(host, F, course, which) {
@@ -4300,7 +4354,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', statutes: 'code', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', statutes: 'code', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4336,6 +4390,7 @@
       case 'guide': seg[1] ? viewGuideTopic(seg[1]) : viewGuide(); break;
       case 'learn': viewLearn(); break;
       case 'syllabi': viewSyllabi(seg[1], seg[2]); break;
+      case 'class-syllabi': viewClassSyllabi(); break;
       case 'pdf': viewPdf(params); break;
       case 'doctrine': viewDoctrine(seg[1], seg[2]); break;
       case 'quiz': viewQuiz(seg); break;
