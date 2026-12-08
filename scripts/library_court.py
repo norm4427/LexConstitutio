@@ -160,7 +160,8 @@ def pdf_blocks(path, notes=True):
     for bl in pages:
         for b in bl:
             t = join_lines(b['lines'])
-            if len(seen[hkey(t)]) >= 3 or LETTERHEAD.match(t):
+            # (a line in mid-page needs a number to count: "Certiorari" ends several rule titles)
+            if (len(seen[hkey(t)]) >= 3 and (b['top'] or b['bottom'] or re.search(r'\d', t))) or LETTERHEAD.match(t):
                 continue
             if (b['top'] or b['bottom']) and re.fullmatch(r'[-–—\s]*(page )?[ivxlc\d]+( of \d+)?[-–—\s]*', t, re.I):
                 continue
