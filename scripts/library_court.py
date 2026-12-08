@@ -29,7 +29,7 @@ LICENSE = 'A work of the federal judiciary, a U.S. government work not subject t
 
 # (id, title shown, expected words in the text, url, date line)
 RULES = ('rules-2026', 'Rules of the Supreme Court of the United States', 'RULES OF THE SUPREME COURT',
-         SC + '/filingandrules/2026RulesoftheCourt_WEB.pdf', 'Adopted January 2026, effective March 16, 2026')
+         SC + '/filingandrules/2026RulesoftheCourt_WEB.pdf', 'Adopted February 17, 2026, effective March 16, 2026')
 GUIDES = [
     ('guide-paid', 'Guide to Filing Paid Cases', 'Paid', SC + '/casehand/PaidCasesGuide2026.pdf', 'Clerk’s Office, March 2026'),
     ('guide-ifp', 'Guide to Filing In Forma Pauperis Cases', 'Forma Pauperis', SC + '/casehand/IFPGuide2026.pdf', 'Clerk’s Office, March 2026'),
@@ -52,7 +52,7 @@ YEARS = list(range(2025, 1999, -1))
 
 def ye_doc(y):
     ext = 'pdf' if y >= 2004 else 'aspx'
-    return (f'year-end-{y}', f'{y} Year-End Report on the Federal Judiciary', 'Year-End Report' if y >= 2004 else 'Report',
+    return (f'year-end-{y}', f'{y} Year-End Report on the Federal Judiciary', 'Federal Judiciary',
             f'{SC}/publicinfo/year-end/{y}year-endreport.{ext}', f'Chief Justice {"John G. Roberts, Jr." if y >= 2005 else "William H. Rehnquist"}, December 31, {y}')
 
 
@@ -98,60 +98,99 @@ def join_lines(lines):
     return clean(out)
 
 
-def pdf_blocks(path):
-    """[(kind, text)] for a PDF: 'h' heading, 'p' paragraph, 'n' footnote."""
+LETTERHEAD = re.compile(r'^(SUPREME COURT OF THE UNITED STATES|OFFICE OF THE CLERK.*|WASHINGTON,? D\. ?C\.? ?[\d–-]*|SCOTT S\. HARRIS.*|AREA CODE 202|CLERK OF THE COURT( 479.?3011)?|'
+                        r'EMBARGOED .*|For further information,? contact (the )?Public Information Office.*|-\s*\d+\s*-|Page \d+( of \d+)?)$', re.I)
+
+
+def is_caps(t):
+    letters = re.sub(r'[^A-Za-z]', '', t)
+    return len(letters) >= 4 and letters.isupper()
+
+
+def pdf_blocks(path, notes=True):
+    """[(kind, text)] for a PDF: 'h' heading, 'p' paragraph, 'n' footnote (with notes=False small type is 'p')."""
     import pymupdf
     doc = pymupdf.open(path)
-    pages = []
-    sizes = collections.Counter()
-    for page in doc:
+    pages, sizes = [], collections.Counter()
+    for pno, page in enumerate(doc):
         H = page.rect.height
         d = page.get_text('dict', flags=pymupdf.TEXTFLAGS_TEXT)
         blocks = []
         for b in d['blocks']:
-            lines, spans = [], []
+            lines, spans, last = [], [], None
             for ln in b.get('lines', []):
                 t = ''.join(s['text'] for s in ln['spans'])
                 if t.strip():
                     lines.append(t)
                     spans.extend(s for s in ln['spans'] if s['text'].strip())
+                    last = ln['bbox']
             if not lines:
                 continue
             chars = sum(len(s['text'].strip()) for s in spans)
             size = sum(s['size'] * len(s['text'].strip()) for s in spans) / max(chars, 1)
             bold = sum(len(s['text'].strip()) for s in spans if s['flags'] & 16 or re.search(r'bold|black|heavy', s['font'], re.I)) >= 0.8 * chars
-            y0, y1 = b['bbox'][1], b['bbox'][3]
-            blocks.append({'lines': lines, 'size': round(size, 1), 'bold': bold, 'top': y1 < 0.08 * H, 'bottom': y0 > 0.92 * H})
+            x0, y0, x1, y1 = b['bbox']
+            blocks.append({'lines': lines, 'size': round(size, 1), 'bold': bold, 'top': y1 < 0.08 * H, 'bottom': y0 > 0.92 * H,
+                           'page': pno, 'x0': x0, 'y0': y0, 'y1': y1, 'lastx1': last[2], 'lh': (last[3] - last[1]) or size})
             sizes[round(size, 1)] += chars
         pages.append(blocks)
     body = sizes.most_common(1)[0][0] if sizes else 11
-    # running headers and footers: a short line at the top or bottom of the page that recurs (digits ignored) on 3+ pages
-    edge = collections.Counter()
-    for blocks in pages:
-        for b in blocks:
-            if b['top'] or b['bottom']:
-                edge[re.sub(r'\d+', '#', join_lines(b['lines']).lower())] += 1
-    out = []
-    for blocks in pages:
-        for b in blocks:
+    # the right edge of the text column (most lines of body text reach it)
+    rights = sorted(b['lastx1'] for bl in pages for b in bl if len(join_lines(b['lines'])) > 60)
+    right = rights[int(len(rights) * 0.9)] if rights else 540
+    # running headers and footers: a short line that recurs (digits ignored) on 3+ pages
+    seen = collections.defaultdict(set)
+    for bl in pages:
+        for b in bl:
+            t = join_lines(b['lines'])
+            if len(t) < 90:
+                seen[re.sub(r'\d+', '#', t.lower())].add(b['page'])
+    out, prev = [], None   # prev: the block behind out[-1]
+    for bl in pages:
+        for b in bl:
             t = join_lines(b['lines'])
             key = re.sub(r'\d+', '#', t.lower())
-            if (b['top'] or b['bottom']) and (edge[key] >= 3 or re.fullmatch(r'[-–—\s]*(page )?[ivxlc\d]+( of \d+)?[-–—\s]*', t, re.I)):
+            if len(seen[key]) >= 3 or LETTERHEAD.match(t):
+                continue
+            if (b['top'] or b['bottom']) and re.fullmatch(r'[-–—\s]*(page )?[ivxlc\d]+( of \d+)?[-–—\s]*', t, re.I):
                 continue
             if re.fullmatch(r'[ivxlc\d]{1,4}', t, re.I):
                 continue
-            if b['size'] < body * 0.88 and not b['bold']:
-                kind = 'n'
-            elif (b['bold'] or b['size'] > body * 1.12) and len(t) < 160 and not t.endswith((',', ';')) and not (t.endswith('.') and len(t) > 90):
+            if (b['bold'] or b['size'] > body * 1.12 or (is_caps(t) and len(t) < 200)) and len(t) < 200 and not t.endswith((',', ';')) \
+                    and not (t.endswith('.') and len(t) > 120 and not is_caps(t)):
                 kind = 'h'
+            elif b['size'] < body * 0.88 and notes:
+                kind = 'n'
             else:
                 kind = 'p'
-            # a paragraph cut by a page break or a column end carries on in lower case
-            if out and kind == 'p' and out[-1][0] == 'p' and re.match(r'^[a-z(]', t) and not re.search(r'[.?!:;”")\]]$', out[-1][1]):
-                out[-1] = ('p', join_lines([out[-1][1], t]))
-                continue
+            # a paragraph that runs on: the last line filled the column (or it stops mid-sentence and the next starts in
+            # lower case), and this block follows it closely or opens the next page
+            if out and prev and kind == out[-1][0] and kind in ('p', 'n'):
+                pt = out[-1][1]
+                full = prev['lastx1'] >= right - 0.06 * (right - prev['x0'] if right > prev['x0'] else 400)
+                near = b['page'] != prev['page'] or (b['y0'] - prev['y1']) < 0.9 * prev['lh']
+                lower = re.match(r'^[a-z(]', t) and not re.search(r'[.?!:;”")\]]$', pt)
+                starts_note = kind == 'n' and re.match(r'^(\d{1,3}|\*|†)\s', t)
+                if (full and near and not starts_note) or (lower and not starts_note):
+                    out[-1] = (kind, join_lines([pt, t]))
+                    prev = b
+                    continue
+            if kind == 'n' and not re.match(r'^(\d{1,3}|\*|†)\s?\S', t):
+                continue          # small type that is not a footnote: a photo caption or a chart label
             out.append((kind, t))
-    return out
+            prev = b
+    # a heading printed over several lines: join while the first stops mid-phrase
+    merged = []
+    for k, t in out:
+        if merged and k == 'h' and merged[-1][0] == 'h':
+            pt = merged[-1][1]
+            if not re.search(r'[.:?!]$', pt) and not re.match(r'^((\d+|[IVX]+|[A-Za-z])\.|Rule \d|PART [IVX]|Canon \d|CANON \d|Q:)', t) and (
+                    (is_caps(pt) and is_caps(t)) or re.match(r'^[a-z]', t) or re.search(r'\b(of|the|to|and|a|an|on|in|for|before|from)$', pt, re.I)
+                    or re.fullmatch(r'Rule \d+\.?.*', pt) and not re.match(r'^Rule \d', t)):
+                merged[-1] = ('h', pt.rstrip('.') + '. ' + t if re.fullmatch(r'Rule \d+\.?', pt) else pt + ' ' + t)
+                continue
+        merged.append((k, t))
+    return merged
 
 
 def html_blocks(path):
@@ -168,29 +207,52 @@ def html_blocks(path):
     return out
 
 
-def blocks_for(key, url, expect):
+def blocks_for(key, url, expect, notes=True):
     path = fetch(key, url)
     if not path:
         return None
-    b = pdf_blocks(path) if path.endswith('.pdf') else html_blocks(path)
+    b = pdf_blocks(path, notes) if path.endswith('.pdf') else html_blocks(path)
     if path.endswith('.pdf'):
         import pymupdf
         text = clean(' '.join(pg.get_text() for pg in pymupdf.open(path)))   # headers included: a title may be only there
     else:
         text = ' '.join(t for _, t in b)
+    text = re.sub(r'[\u2010-\u2015]', '-', text)
     if expect.lower() not in text.lower() or len(text.split()) < 300:
         print(f'  skip {key}: the text does not look like the document ({len(text.split())} words)', flush=True)
         return None
     return b
 
 
+def norm(t):
+    return re.sub(r'[^a-z0-9]+', ' ', t.lower().replace('’', "'")).strip()
+
+
 def finish(b, title, date, url):
-    """A part's blocks: a source line first, the title heading dropped where it repeats the part's name, notes last."""
+    """A part's blocks: a source line first, then the text without its title page and contents, notes last."""
     body = [[k, t] for k, t in b if k != 'n']
     notes = [['p', t] for k, t in b if k == 'n']
-    while body and body[0][0] == 'h' and (body[0][1].lower().strip(' .') in title.lower() or len(body[0][1]) < 4):
-        body.pop(0)
-    out = [['p', f'{title} · {date}']] + body
+    # the title page: everything before the first real paragraph, except numbered section headings
+    first = next((i for i, (k, t) in enumerate(body) if k == 'p' and len(t.split()) >= 25), 0)
+    body = [x for x in body[:first] if x[0] == 'h' and re.match(r'^((\d+|[IVX]+)\.|CANON|Canon|Introduction|INTRODUCTION)', x[1])] + body[first:]
+    # a printed table of contents, and the title repeated as a page heading
+    out, skip = [], False
+    for k, t in body:
+        if k == 'h' and norm(t) in ('table of contents', 'contents'):
+            skip = True
+            continue
+        if skip and k == 'h' and not re.search(r'\.{4,}|\s\d+$', t):
+            skip = False
+        if skip:
+            continue
+        if k == 'h' and (norm(t) == norm(title) or norm(t) in norm(title) and len(t) > 20):
+            continue
+        # a sentence that a dropped page heading had split
+        if out and k == 'p' and out[-1][0] == 'p' and re.match(r'^[a-z(]', t) and not re.search(r'[.?!:;”")\]]$', out[-1][1]):
+            out[-1][1] = join_lines([out[-1][1], t])
+            continue
+        out.append([k, t])
+    out = [['p', f'{title} · {date}']] + out
     if notes:
         out += [['h', 'Notes']] + notes
     return out
@@ -216,7 +278,7 @@ SMALL = {'a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'of', 'on', 'o
 
 def part_name(t):
     """'PART III. JURISDICTION ON WRIT OF CERTIORARI' -> 'Part III. Jurisdiction on Writ of Certiorari'"""
-    w = re.sub(r'\s+', ' ', t).strip().split(' ')
+    w = re.sub(r'\s+Page$', '', re.sub(r'\s+', ' ', t).strip()).split(' ')
     out = []
     for i, x in enumerate(w):
         if re.fullmatch(r'[IVX]+\.?', x) and i == 1:
@@ -230,14 +292,13 @@ def part_name(t):
 
 def rules():
     key, title, expect, url, date = RULES
-    b = blocks_for(key, url, expect)
+    b = blocks_for(key, url, expect, notes=False)
     if not b:
         return None
-    # the text starts at Part I (after the table of contents) and ends before the index
-    start = next((i for i, (k, t) in enumerate(b) if re.match(r'^PART I\b\.?', t) and i > 0 and not re.search(r'\.{4,}|\s\d+$', t)
-                  and any(re.match(r'^Rule 1\b', x[1]) for x in b[i + 1:i + 6])), None)
-    if start is not None:
-        b = b[start:]
+    # the text starts at Part I, after the table of contents (where Part I also appears): its last heading
+    starts = [i for i, (k, t) in enumerate(b) if k == 'h' and re.match(r'^PART I\b\.?(?![IVX])', t) and not re.search(r'\.{4,}|\sPage$', t)]
+    if starts:
+        b = b[starts[-1]:]
     end = next((i for i, (k, t) in enumerate(b) if k == 'h' and re.fullmatch(r'INDEX', t.strip())), None)
     if end:
         b = b[:end]
