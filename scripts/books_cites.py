@@ -11,6 +11,7 @@ Method (replaces the one-record OpenAlex lookup of books_impact.sh / books_enric
   * existing counts from other sources (Semantic Scholar) are kept when larger.
 Run from the repo root:  python scripts/books_cites.py [--fetch N] [--report]
   --fetch N   fetch at most N uncached books this run (default: all); stops cleanly when the daily budget is spent
+  --reserve X stop when the OpenAlex daily allowance left falls to $X (default 0.3, kept for the 8 AM media job)
   --report    only rebuild/print coverage from the cache
 """
 import json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
@@ -84,9 +85,19 @@ def match(b, d):
     return out
 
 
+def left_usd():
+    """OpenAlex daily allowance left in USD, or None if it can't be read"""
+    try:
+        r = json.load(urllib.request.urlopen('https://api.openalex.org/rate-limit?api_key=' + os.environ.get('OPENALEX_KEY', ''), timeout=30))
+        return r['rate_limit']['daily_remaining_usd']
+    except Exception:
+        return None
+
+
 def main():
     args = sys.argv[1:]
     limit = int(args[args.index('--fetch') + 1]) if '--fetch' in args else 10 ** 9
+    reserve = float(args[args.index('--reserve') + 1]) if '--reserve' in args else 0.3
     B = load_js('docs/data/books.js')
     books = B['books']
     if '--report' not in args:
@@ -96,6 +107,11 @@ def main():
                 continue
             if done >= limit:
                 break
+            if done % 25 == 0:
+                left = left_usd()
+                if left is not None and left <= reserve:
+                    print(f'OpenAlex allowance down to ${left:.2f} (reserve ${reserve}); stopping, rerun after 00:00 UTC')
+                    break
             r = fetch(b)
             if r is None:
                 break
