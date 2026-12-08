@@ -124,3 +124,8 @@ New-Item -ItemType Directory -Force "$repo\data\raw\doctrine_stances" | Out-Null
 if (Test-Path "$repo\data\raw\doctrine_stances\PAUSED") { 'paused by flag: doctrine_stances.py' }
 elseif ($running -match 'enrich_case_tags\.py' -or -not $ctDone) { 'waiting for the case tags job: doctrine_stances.py' }
 else { Start-Job2 'doctrine_stances\.py' 'scripts/doctrine_stances.py' 'data/raw/doctrine_stances/run.log' 'finished \d+' }
+
+# Illinois Compiled Statutes mirror from ftp.ilga.gov (no GPU; robots crawl-delay 10 s, about 8 days from Dec 8).
+# data/raw/statecodes/il/PAUSED pauses it; DONE means finished; STOPPED means the server refused (read it, don't retry).
+if ((Test-Path "$repo\data\raw\statecodes\il\DONE") -or (Test-Path "$repo\data\raw\statecodes\il\STOPPED")) { 'finished or stopped: fetch_illinois_code.py' }
+else { Start-Job2 'fetch_illinois_code\.py' 'scripts/fetch_illinois_code.py' 'data/raw/statecodes/il/run.log' '' }
