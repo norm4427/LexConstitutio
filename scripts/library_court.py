@@ -81,7 +81,7 @@ def fetch(key, url):
 
 
 def clean(s):
-    s = s.replace('\xa0', ' ').replace('­', '').replace('ﬁ', 'fi').replace('ﬂ', 'fl').replace('ﬀ', 'ff')
+    s = re.sub(r'[\x00-\x08\x0b-\x1f]', '', s).replace('\xa0', ' ').replace('­', '').replace('ﬁ', 'fi').replace('ﬂ', 'fl').replace('ﬀ', 'ff')
     return re.sub(r'\s+', ' ', s).strip()
 
 
@@ -246,7 +246,7 @@ def norm(t):
 def finish(b, title, date, url):
     """A part's blocks: a source line first, then the text without its title page and contents, notes last."""
     body = [[k, t] for k, t in b if k != 'n']
-    notes = [['p', t] for k, t in b if k == 'n']
+    notes = [['p', t] for k, t in b if k == 'n' and re.search(r'[A-Za-z]{2}', t)]   # not chart figures in small type
     # the title page: before the first real paragraph, drop headings (but numbered ones) and contact lines
     first = next((i for i, (k, t) in enumerate(body) if k == 'p' and len(t.split()) >= 25), 0)
     front = re.compile(r'(?i)^(prepared by|visit|business hours|for further information|\S+@\S+$|[A-Z][a-z]+ \d{4}$|october term \d{4}$|updated)')
@@ -321,7 +321,8 @@ def rules():
     starts = [i for i, (k, t) in enumerate(b) if k == 'h' and re.match(r'^PART I\b\.?(?![IVX])', t) and not re.search(r'\.{4,}|\sPage$', t)]
     if starts:
         b = b[starts[-1]:]
-    end = next((i for i, (k, t) in enumerate(b) if k == 'h' and re.fullmatch(r'INDEX', t.strip())), None)
+    # it ends before the subject index (its heading may have joined the next one; its entries have dotted page refs)
+    end = next((i for i, (k, t) in enumerate(b) if (k == 'h' and re.match(r'^INDEX\b', t.strip())) or re.search(r'\.{6,}\s*\d', t)), None)
     if end:
         b = b[:end]
     # "Rule 10" and its title as one heading
