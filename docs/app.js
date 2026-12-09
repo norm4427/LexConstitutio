@@ -917,7 +917,7 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/search">Articles</a><span>/</span><span>Most influential</span></div>
         <h1>Most influential articles</h1>
-        <p>Articles ranked by how often they are cited. The percentile badge compares each article with others from the same decade, so older work doesn't automatically dominate. Book reviews are excluded; for books, see the <a href="${hashFor('books', { sort: 'cited' })}" style="color:var(--accent)">Books</a> tab. <span class="muted-line">Citation counts: <a href="https://openalex.org" target="_blank" rel="noopener" style="color:var(--accent)">OpenAlex</a>.</span></p>${articleTabs('impact')}</div>
+        <p>Articles ranked by how often they are cited. The percentile badge compares each article with others from the same decade, so older work doesn't automatically dominate. Book reviews are excluded; for books, see the <a href="${hashFor('books', { sort: 'cited' })}" style="color:var(--accent)">Books</a> tab. <span style="display:block;margin-top:6px;font-size:13px;color:var(--ink-3)">Citation counts: <a href="https://openalex.org" target="_blank" rel="noopener" style="color:var(--accent)">OpenAlex</a>.</span></p>${articleTabs('impact')}</div>
       <div class="layout">
         <aside class="sidebar">
           <div class="side-block"><h4>Topic</h4><select class="select" id="imp-topic">${topicOptions(topic)}</select></div>
@@ -989,7 +989,7 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Supreme Court</span></div>
         <h1>Supreme Court decisions</h1>
-        <p>${fmt(S.cases.length)} decisions since ${stat('firstYear', 1791)}. Search, filter and sort them, then open a case for its summary, opinion, argument audio and the cases it relies on. <span class="muted-line">Sources: <a href="https://www.oyez.org" target="_blank" rel="noopener" style="color:var(--accent)">Oyez</a>, the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener" style="color:var(--accent)">Supreme Court Database</a>, supremecourt.gov and the Library of Congress. AI-written case briefs are labelled.</span></p>${scotusTabs('decided')}</div>
+        <p>${fmt(S.cases.length)} decisions since ${stat('firstYear', 1791)}. Search, filter and sort them, then open a case for its summary, opinion, argument audio and the cases it relies on. <span style="display:block;margin-top:6px;font-size:13px;color:var(--ink-3)">Sources: <a href="https://www.oyez.org" target="_blank" rel="noopener" style="color:var(--accent)">Oyez</a>, the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener" style="color:var(--accent)">Supreme Court Database</a>, supremecourt.gov and the Library of Congress. AI-written case briefs are labelled.</span></p>${scotusTabs('decided')}</div>
       <div class="layout">
         <aside class="sidebar" id="sidebar">
           <div class="side-block"><h4>Search cases</h4><form id="sc-form"><input class="input" id="sc-q" type="search" value="${esc(st.q)}" placeholder="Case name, issue, docket…"></form></div>
@@ -3201,16 +3201,6 @@
         <h1 style="max-width:16ch">What the founding generation <em>actually said.</em></h1>
         <p class="lede">Choose a topic and read what Blackstone, the Convention debates, <i>The Federalist</i> and the Anti-Federalists, the acts of the first Congresses, Tucker, Story, Rawle, Kent, Cooley, Vattel and Locke said about it, side by side. The ${fmt(Object.keys(C.passages).length)} passages are drawn from the full texts of ${srcs.length} bodies of founding-era material.</p>
         <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/corner/constitution">The Annotated Constitution →</a><a class="chip" href="#/corner/constitution?mode=dict">Read with period dictionaries →</a><a class="chip" href="#/library">Browse the library →</a></div>
-      </div></section>
-      <section class="section corner-what-sec"><div class="corner-what">
-        <h2>What is the Originalist's Corner?</h2>
-        <p><b>Originalism</b> reads the Constitution according to the meaning its words had when they were adopted. Originalists, and the judges and scholars who disagree with them, argue from the same evidence: the English law the framers inherited, the political philosophy they read, the debates at the Convention and over ratification, and how the first Congresses and early commentators applied the text. The Corner puts that evidence in one place.</p>
-        <ul>
-          <li><b>Topics.</b> For each of ${C.topics.filter(t => t.n).length} subjects, from judicial review to the right to bear arms, passages from every source side by side (${fmt(Object.keys(C.passages).length)} in all), each linked to its place in the full text.</li>
-          <li><b>The Annotated Constitution.</b> Every clause with the founding-era commentary on it, the Constitution Annotated's overview, the leading cases, and period dictionaries for its words, from Johnson and Bailey (1755) and Webster (1828) to the law dictionaries of Bouvier, Burrill and Black.</li>
-          <li><b>The library.</b> The full texts behind the passages, and more: Locke, Montesquieu and Sidney, Blackstone, the Revolutionary pamphlets, Madison's notes and Farrand's records, <i>The Federalist</i> and the Anti-Federalists, the first Congresses' acts and the early commentators, to read, highlight and annotate.</li>
-        </ul>
-        <p class="muted-line">Passages are sorted by topic, so read them in context. All texts are in the public domain or freely licensed.</p>
       </div></section>
       <section class="section" style="padding-top:28px">
         <div class="section-head"><div><h2>Topics</h2><p>Each topic gathers the most relevant passages from every source.</p></div></div>

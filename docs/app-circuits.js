@@ -37,7 +37,7 @@
     if (m) return m[1] === '6' && m[2] === '2' ? 'Supremacy Clause' : `Art. ${ROM[m[1]]}, cl. ${m[2]}`;
     return id;
   }
-  const SRC = '<span class="muted-line">Source: <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a> (Free Law Project); public domain.</span>';
+  const SRC = '<span style="font-size:13px;color:var(--ink-3)">Source: <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a> (Free Law Project); public domain.</span>';
 
   /* "N published decisions since 2010 (M turn on a constitutional question), plus K older ones the Supreme Court reviewed." */
   function blurbCounts(CI, court) {
