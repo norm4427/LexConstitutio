@@ -133,6 +133,7 @@ def do_build(force):
                 continue
             first = int(cite.rsplit(' ', 1)[1])
             d = {'v': 1, 'cite': cite, 'first': first, 'src': b.SRC, 'ops': ops}
+            __import__('opinion_cleanup').clean_doc(d, 'scotus')   # formatting fixes (PLANS/opinion-text-cleanup.md)
             s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(c['id']) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
             with open(path, 'w', encoding='utf-8', newline='') as fh:
                 fh.write(s)

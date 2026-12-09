@@ -452,6 +452,7 @@ def do_build(force):
             stats['too short'] += 1
             continue
         d = {'v': 1, 'cite': f'{vol} U.S. {first}' if first else f'{vol} U.S.', 'first': first or 0, 'src': SRC, 'ops': ops}
+        __import__('opinion_cleanup').clean_doc(d, 'scotus')   # formatting fixes (PLANS/opinion-text-cleanup.md)
         s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(c['id']) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
         with open(dest, 'w', encoding='utf-8', newline='') as f:
             f.write(s)

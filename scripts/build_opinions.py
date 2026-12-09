@@ -430,6 +430,7 @@ def do_build(n):
         if not ops or sum(len(o['p']) for o in ops) < 3:
             continue
         d = {'v': 1, 'cite': f'{v} U.S. {pg}', 'first': pg, 'src': SRC, 'ops': ops}
+        __import__('opinion_cleanup').clean_doc(d, 'scotus')   # formatting fixes (PLANS/opinion-text-cleanup.md)
         s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(c['id']) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
         with open(f"{OUT_DIR}/{c['id'].replace('/', '_')}.js", 'w', encoding='utf-8', newline='') as f:
             f.write(s)

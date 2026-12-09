@@ -361,6 +361,7 @@ def build_shard(it, paras, rec, cid):
     author = head_a or it.get('author') or ''
     ops = [{'k': 'majority', 'a': b.author_label(author), 'p': pj, 'fn': []}]
     d = {'v': 1, 'cite': it['docket'], 'first': None, 'src': SRC, 'ops': ops}
+    __import__('opinion_cleanup').clean_doc(d, 'circuit')   # formatting fixes (PLANS/opinion-text-cleanup.md)
     s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS["c/' + cid + '"]=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
     p = bc.shard_path(CIRC, f"{it['court']}-{year}", cid)
     os.makedirs(os.path.dirname(p), exist_ok=True)

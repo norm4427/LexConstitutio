@@ -20,8 +20,8 @@ import pdftext  # noqa: E402
 
 # Opinions CourtListener holds as PDF text (<pre>, a third of the corpus): one text run per opinion (citation links between the
 # <pre> pieces stay in it), page furniture dropped, paragraphs and words rebuilt, footnotes separated (scripts/pdftext.py).
-# LC_PDF_REBUILD=1 turns it on.
-PDF_REBUILD = os.environ.get('LC_PDF_REBUILD', '0') == '1'   # on once the owner approves (Dec 2026)
+# LC_PDF_REBUILD=0 restores the old line-block reading.
+PDF_REBUILD = os.environ.get('LC_PDF_REBUILD', '1') != '0'   # owner approved Dec 8 2026
 
 ROOT = 'data/raw/circuits'
 DOCS = 'docs/data'
@@ -901,6 +901,7 @@ def shard_file(args):
         ops = [r for _, r in parsed]
         ops = [dict(ops[0], p=compact_caption(ops[0]['p']))] + ops[1:]
         d = {'v': 1, 'cite': (cites[0] if cites else '') or c.get('docket_number') or '', 'first': None, 'src': SRC, 'ops': ops}
+        __import__('opinion_cleanup').clean_doc(d, 'circuit')   # formatting fixes (PLANS/opinion-text-cleanup.md)
         s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS["c/' + cid + '"]=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
         p = shard_path(root, key, cid)
         os.makedirs(os.path.dirname(p), exist_ok=True)
