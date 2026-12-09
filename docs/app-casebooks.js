@@ -319,16 +319,35 @@
     }).catch(e => { app().innerHTML = `<div class="prose"><h1>Couldn't load the cases</h1><p>${esc(e.message)}</p></div>`; });
   }
 
-  /* ---------------------------------------------------------------- case page: "Add to casebook" */
+  /* ---------------------------------------------------------------- "Add to casebook": the case page button and the quick button on case lists */
+  function popHTML(cid) {
+    const d = load(), inB = d.books.filter(b => b.items.some(x => x.c === cid));
+    return `${d.books.length ? `<div class="cb-pop-h">Your casebooks</div><ul>${d.books.map(b => `<li><label><input type="checkbox" data-b="${esc(b.id)}"${inB.includes(b) ? ' checked' : ''}> <span>${esc(b.name)}</span><em>${casesIn(b).length}</em></label></li>`).join('')}</ul>` : '<p class="cb-pop-empty">You have no casebooks yet.</p>'}
+      <form class="cb-pop-new"><input class="input" placeholder="New casebook name" aria-label="New casebook name" maxlength="120"><button class="btn btn-primary btn-sm" type="submit">Create</button></form>
+      <a class="cb-pop-all" href="#/casebooks">Open my casebooks →</a>`;
+  }
+  const booksWith = cid => load().books.filter(b => b.items.some(x => x.c === cid)).length;
+  // wires the checkboxes and the new-casebook form; done() runs after any change
+  function bindPop(pop, c, done) {
+    pop.querySelectorAll('input[data-b]').forEach(cb => cb.onchange = () => {
+      const d2 = load(), b = d2.books.find(x => x.id === cb.dataset.b); if (!b) return;
+      if (cb.checked) { if (!b.items.some(x => x.c === c.id)) b.items.push(info(c)); toast('Added to ' + b.name); }
+      else { b.items = b.items.filter(x => x.c !== c.id); toast('Removed from ' + b.name); }
+      touch(b); save(d2); done();
+    });
+    pop.querySelector('.cb-pop-new').onsubmit = e => {
+      e.preventDefault();
+      const name = e.target.querySelector('input').value.trim(); if (!name) return;
+      const d2 = load(), b = newBook(d2, name); b.items.push(info(c));
+      if (save(d2)) { toast('Added to ' + name); done(); }
+    };
+  }
   function mountCase(el, c) {
     if (!el || !c) return;
-    const draw = () => {
-      const d = load(), inB = d.books.filter(b => b.items.some(x => x.c === c.id));
-      el.innerHTML = `<div class="cb-pick"><button class="btn btn-ghost btn-sm cb-pick-btn${inB.length ? ' on' : ''}" aria-haspopup="true" aria-expanded="false">${inB.length ? `✓ In ${plural(inB.length, 'casebook')}` : '+ Add to casebook'}</button>
-        <div class="cb-pop" hidden role="dialog" aria-label="Add to casebook">
-          ${d.books.length ? `<div class="cb-pop-h">Your casebooks</div><ul>${d.books.map(b => `<li><label><input type="checkbox" data-b="${esc(b.id)}"${inB.includes(b) ? ' checked' : ''}> <span>${esc(b.name)}</span><em>${casesIn(b).length}</em></label></li>`).join('')}</ul>` : '<p class="cb-pop-empty">You have no casebooks yet.</p>'}
-          <form class="cb-pop-new"><input class="input" placeholder="New casebook name" aria-label="New casebook name" maxlength="120"><button class="btn btn-primary btn-sm" type="submit">Create</button></form>
-          <a class="cb-pop-all" href="#/casebooks">Open my casebooks →</a></div></div>`;
+    const draw = open => {
+      const n = booksWith(c.id);
+      el.innerHTML = `<div class="cb-pick"><button class="btn btn-ghost btn-sm cb-pick-btn${n ? ' on' : ''}" aria-haspopup="true" aria-expanded="false">${n ? `✓ In ${plural(n, 'casebook')}` : '+ Add to casebook'}</button>
+        <div class="cb-pop" hidden role="dialog" aria-label="Add to casebook">${popHTML(c.id)}</div></div>`;
       const btn = el.querySelector('.cb-pick-btn'), pop = el.querySelector('.cb-pop');
       const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', outside, true); document.removeEventListener('keydown', onKey, true); };
       const outside = e => { if (!el.contains(e.target)) close(); };
@@ -338,24 +357,39 @@
         pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
         document.addEventListener('mousedown', outside, true); document.addEventListener('keydown', onKey, true);
       };
-      const reopen = () => { draw(); const b2 = el.querySelector('.cb-pick-btn'); b2.click(); };
-      pop.querySelectorAll('input[data-b]').forEach(cb => cb.onchange = () => {
-        const d2 = load(), b = d2.books.find(x => x.id === cb.dataset.b); if (!b) return;
-        if (cb.checked) { if (!b.items.some(x => x.c === c.id)) b.items.push(info(c)); toast('Added to ' + b.name); }
-        else { b.items = b.items.filter(x => x.c !== c.id); toast('Removed from ' + b.name); }
-        touch(b); save(d2); close(); reopen();
-      });
-      pop.querySelector('.cb-pop-new').onsubmit = e => {
-        e.preventDefault();
-        const name = e.target.querySelector('input').value.trim(); if (!name) return;
-        const d2 = load(), b = newBook(d2, name); b.items.push(info(c));
-        if (save(d2)) { toast('Added to ' + name); close(); reopen(); }
-      };
+      bindPop(pop, c, () => { close(); draw(true); });
+      if (open) btn.click();
     };
-    draw();
+    draw(false);
   }
+  /* quick button on case cards in lists: <button data-cb-add="id" data-n data-cit data-y> (quickBtn), handled for the whole page */
+  const quickBtn = c => { const n = booksWith(c.id); return `<button class="cb-quick${n ? ' on' : ''}" data-cb-add="${esc(c.id)}" data-n="${esc(c.n)}" data-cit="${esc(c.cit || '')}" data-y="${esc(c.y || (c.dec ? String(c.dec).slice(0, 4) : ''))}" title="${n ? `In ${plural(n, 'casebook')}: change` : 'Add to a casebook'}" aria-label="${n ? `In ${plural(n, 'casebook')}` : 'Add to a casebook'}" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>${n ? '<path d="M9 10.5l2 2 4-4"/>' : '<path d="M12 7.5v6M9 10.5h6"/>'}</svg></button>`; };
+  let floatPop = null;
+  function closeFloat() { if (floatPop) { floatPop.remove(); floatPop = null; } }
+  function openFloat(btn) {
+    closeFloat();
+    const c = { id: btn.dataset.cbAdd, n: btn.dataset.n, cit: btn.dataset.cit, y: btn.dataset.y ? +btn.dataset.y : '' };
+    const pop = document.createElement('div');
+    pop.className = 'cb-pop cb-float'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Add ' + c.n + ' to a casebook');
+    pop.innerHTML = `<div class="cb-pop-case">${esc(c.n)}</div>` + popHTML(c.id);
+    document.body.appendChild(pop); floatPop = pop;
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth;
+    pop.style.top = (r.bottom + scrollY + 6) + 'px';
+    pop.style.left = Math.max(8 + scrollX, Math.min(r.right + scrollX - w, scrollX + document.documentElement.clientWidth - w - 8)) + 'px';
+    bindPop(pop, c, () => {
+      const tmp = document.createElement('div'); tmp.innerHTML = quickBtn(c); btn.replaceWith(tmp.firstChild); closeFloat();
+    });
+    const first = pop.querySelector('input'); if (first) first.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-cb-add]');
+    if (b) { e.preventDefault(); e.stopPropagation(); if (floatPop && floatPop._for === b) return closeFloat(); openFloat(b); floatPop._for = b; return; }
+    if (floatPop && !floatPop.contains(e.target)) closeFloat();
+  }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && floatPop) closeFloat(); });
+  window.addEventListener('hashchange', closeFloat);
 
   updateCount();
   window.addEventListener('storage', e => { if (e.key === KEY) updateCount(); });
-  window.LexCasebooks = { view, mountCase, tabs, count: () => load().books.length };
+  window.LexCasebooks = { view, mountCase, quickBtn, tabs, count: () => load().books.length };
 })();
