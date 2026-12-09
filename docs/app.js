@@ -1258,9 +1258,11 @@
       const sec = (h, t) => t ? `<h3>${h}</h3><p>${esc(t)}</p>` : '';
       el.insertAdjacentHTML('beforeend', `<section class="ai-brief" aria-label="AI-generated case brief">
         <div class="ai-warn" role="note"><b>AI-generated</b><span>This brief was written by an AI model (${esc(b.model || 'Claude')}) from the Court's opinion, not by Oyez or an editor. It may contain errors or omissions: rely on the <a href="${esc(b.src || c.pdf || '#')}" target="_blank" rel="noopener">opinion itself</a>. Quoted words were checked against the opinion text.</span></div>
-        <h2>Case brief <small>(AI-generated)</small></h2>
+        <h2>Case brief <small>(AI-generated)</small>${window.LexFocus ? LexFocus.button() : ''}</h2>
         <div class="prose-sm">${sec('Facts', b.facts)}${sec('Procedural history', b.procedure)}${sec('Question', b.question)}${sec('Holding', b.holding)}${sec('Reasoning', b.reasoning)}${sec('Separate opinions', b.separate)}${sec('Disposition', b.disposition)}</div>
         <p class="attrib">Generated ${esc(b.date || '')} from the opinion PDF. AI-generated content; not legal advice.</p></section>`);
+      const sec2 = el.querySelector('.ai-brief:last-of-type'), back = location.hash;
+      if (window.LexFocus && sec2) LexFocus.attach(sec2.querySelector('.lf-btn'), { target: sec2, doc: 'case:' + c.id, chLabel: c.n, title: c.n, cite: [c.n, c.cit].filter(Boolean).join(', '), href: () => back });
     }).catch(() => {});
   }
   /* "In the media": podcast and video episodes about the case (starting where the episode turns to it), other videos
@@ -3107,6 +3109,7 @@
         <div class="ac-tools">
           <div class="seg" role="group" aria-label="Mode"><button data-mode="clauses" class="${mode === 'clauses' ? 'on' : ''}">Clauses</button><button data-mode="dict" class="${mode === 'dict' ? 'on' : ''}">Read with period dictionaries</button></div>
           ${mode === 'clauses' ? `<select id="ac-jump" class="input" aria-label="Jump to a clause"><option value="">Jump to a clause…</option>${K.clauses.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}
+          ${window.LexFocus ? LexFocus.button() : ''}
         </div></div>
       <div class="ac-layout ${clause ? 'open' : ''}">
         <div class="ac-text ${mode === 'dict' ? 'dict' : ''}">${textHtml}<p class="attrib">Text: National Archives transcription, with original spelling and punctuation, checked word for word against Cornell LII and Wikisource's transcription of the 1787 printing. Passages in [brackets] were changed by later amendments. Signatures appear as written on the parchment, with full names from the National Archives' Founding Fathers pages.</p></div>
@@ -3114,6 +3117,7 @@
       </div>
       <div class="ac-pop" id="ac-pop" hidden></div>
     </div>`;
+    if (window.LexFocus) LexFocus.attach(app.querySelector('.ac-tools .lf-btn'), { target: app.querySelector('.ac-text'), doc: 'constitution', chLabel: 'The Constitution of the United States', title: 'The Constitution of the United States', cite: 'U.S. Const.', href: () => '#/corner/constitution' });
     app.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => go({ mode: b.dataset.mode === 'dict' ? 'dict' : '', c: b.dataset.mode === 'dict' ? '' : sel })));
     const jump = document.getElementById('ac-jump');
     if (jump) jump.addEventListener('change', () => { if (jump.value) go({ c: jump.value }); });
@@ -3403,7 +3407,7 @@
     }));
     const bkTop = () => (parseFloat(root.style.getPropertyValue('--bk-top')) || 0) + 3 + root.querySelector('.bk-bar').offsetHeight;
     const ann = window.LexAnnot ? LexAnnot.mount({ doc: 'book:' + B.id, ch: String(n), chLabel: C.t, cite: `${B.author}, ${B.title}, ${C.t}`, title: B.title, author: B.author,
-      href: k => chHref(k), textEl: root.querySelector('.bk-text'), root, toolsEl: root.querySelector('.bk-tools'), topFn: bkTop,
+      href: k => chHref(k), textEl: root.querySelector('.bk-text'), root, toolsEl: root.querySelector('.bk-tools'), topFn: bkTop, focusWide: true,
       onGo: () => { drawer.hidden = true; tb.setAttribute('aria-expanded', 'false'); } }) : {};
     // progress bar and saved place (part and how far into it)
     const pos = libPos(B.id);
@@ -3584,6 +3588,7 @@
     const root = app.querySelector('.rd-wrap');
     const hdr = document.querySelector('header');
     LexAnnot.mount(Object.assign({ textEl: root.querySelector('.reader-body'), root, toolsEl: root.querySelector('.rd-tools-b'),
+      focusEl: root.querySelector('.reader'), focusHide: '.crumbs, .rd-tools',
       topFn: () => hdr && getComputedStyle(hdr).position === 'sticky' ? hdr.getBoundingClientRect().height : 0 }, annot));
   }
   function renderFederalist(F, n) {
@@ -4455,7 +4460,7 @@
           <span class="pdf-grp pdf-zoom"><button class="btn btn-ghost btn-sm" data-z="-1" title="Zoom out" aria-label="Zoom out">−</button><button class="btn btn-ghost btn-sm pdf-zl" id="pdf-fit" title="Fit to width" aria-label="Fit to width">Fit</button><button class="btn btn-ghost btn-sm" data-z="1" title="Zoom in" aria-label="Zoom in">+</button></span>
           <button class="btn btn-ghost btn-sm" id="pdf-find-btn" aria-expanded="false" aria-controls="pdf-find" title="Search in this PDF" aria-label="Search in this PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
           <button class="btn btn-ghost btn-sm" id="pdf-inv" aria-pressed="${inv}" title="Dark pages" aria-label="Dark pages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>` : ''}
-          ${orig}
+          ${window.LexFocus ? LexFocus.button() : ''}${orig}
         </div>
       </div>
       ${mode === 'js' ? `<form class="pdf-find" id="pdf-find" hidden role="search"><input type="search" id="pdf-q" placeholder="Search this PDF" aria-label="Search this PDF" autocomplete="off"><span id="pdf-hits" class="pdf-hits" aria-live="polite"></span><button type="button" class="btn btn-ghost btn-sm" data-f="-1" aria-label="Previous match">↑</button><button type="button" class="btn btn-ghost btn-sm" data-f="1" aria-label="Next match">↓</button><button type="button" class="btn btn-ghost btn-sm" data-f="0" aria-label="Close search">✕</button></form>
@@ -4467,6 +4472,7 @@
     const root = document.getElementById('pdfv');
     const hdr = document.querySelector('header');
     if (hdr && getComputedStyle(hdr).position === 'sticky' && hdr.offsetHeight) root.style.setProperty('--bk-top', hdr.getBoundingClientRect().height + 'px');
+    if (window.LexFocus) LexFocus.attach(root.querySelector('.lf-btn'), { target: root, wide: true, doc: 'pdf:' + u, chLabel: t, title: t, cite: t, href: () => hashFor('pdf', { u, t: params.get('t') || '' }) });
     if (mode === 'frame') {
       const fr = root.querySelector('.pdf-frame'), fit = () => { fr.style.height = Math.max(420, innerHeight - fr.getBoundingClientRect().top - 8) + 'px'; };
       fit(); addEventListener('resize', fit);

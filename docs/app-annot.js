@@ -433,6 +433,7 @@
   }
   function insertQuote(text, cite, hash) {
     if (!ctx) return;
+    if (window.LexFocus && LexFocus.active()) return LexFocus.quote(text, cite, hash);   // focus mode has its own notes panel
     if (!pane || pane.hidden) openPane(true);
     setTab('notes');
     const ed = pane.querySelector('.np-ed');
@@ -514,13 +515,13 @@
     const when = t => t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
     el.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>My notes</span></div>
-        <h1>My notes</h1><p>The notes you take in the library reader, one set for each chapter, grouped by book. They are kept in this browser only: copy or download them to keep them elsewhere.</p>
+        <h1>My notes</h1><p>The notes you take while reading: in the library, in Focus mode on opinions, statutes and PDFs, one set for each chapter or text. They are kept in this browser only: copy or download them to keep them elsewhere.</p>
         ${total ? `<div class="bk-actions"><button class="btn btn-ghost btn-sm" data-all="md">Download all as Markdown</button></div>` : ''}</div>
       <div class="wrap nb-wrap">${books.length ? books.map((bk, i) => `<section class="nb" data-i="${i}">
-        <div class="nb-h"><div><h2>${esc(bk.title)}</h2><span>${esc(bk.author || '')}${bk.author ? ' · ' : ''}${bk.notes.length} chapter${bk.notes.length === 1 ? '' : 's'} with notes</span></div>
+        <div class="nb-h"><div><h2>${esc(bk.title)}</h2><span>${esc(bk.author || '')}${bk.author ? ' · ' : ''}${bk.notes.length} ${bk.notes.length === 1 ? 'set' : 'sets'} of notes</span></div>
           <div class="nb-acts"><button class="btn btn-primary btn-sm" data-act="rich">Copy for OneNote</button><button class="btn btn-ghost btn-sm" data-act="text">Copy as text</button><button class="btn btn-ghost btn-sm" data-act="md">.md</button><button class="btn btn-ghost btn-sm" data-act="html">.html</button></div></div>
         ${bk.notes.map((n, j) => `<article class="nb-ch"><div class="nb-ch-h"><a href="${esc(n.href)}">${esc(n.chLabel)}</a><small>${when(n.at)}</small><button class="hl-x" data-del="${j}" title="Delete these notes" aria-label="Delete these notes">×</button></div><div class="nb-body np-ed">${sanitize(n.h)}</div></article>`).join('')}
-      </section>`).join('') : `<div class="empty"><h3>No notes yet</h3><p>Open a text in the <a href="#/library">library</a>, choose <b>Notes</b> and write; your notes for each chapter appear here.</p></div>`}</div></div>`;
+      </section>`).join('') : `<div class="empty"><h3>No notes yet</h3><p>Open a text in the <a href="#/library">library</a> and choose <b>Notes</b>, or choose <b>Focus</b> on an opinion, statute or PDF, and write; your notes appear here.</p></div>`}</div></div>`;
     el.querySelectorAll('.nb').forEach(sec => {
       const bk = books[+sec.dataset.i];
       sec.addEventListener('click', e => {
@@ -555,6 +556,10 @@
     ctx = o; lastSel = null; pane = null; edRange = null; hidePop();
     o.toolsEl.insertAdjacentHTML('afterbegin', `<button class="btn btn-ghost btn-sm" data-np-toggle aria-pressed="false" title="Notes and highlights side by side with the text">Notes</button>`);
     o.toolsEl.querySelector('[data-np-toggle]').addEventListener('click', () => openPane(!pane || pane.hidden));
+    if (window.LexFocus) {
+      o.toolsEl.insertAdjacentHTML('afterbegin', LexFocus.button());
+      LexFocus.attach(o.toolsEl.querySelector('.lf-btn'), { target: o.focusEl || o.root, wide: !!o.focusWide, hide: o.focusHide, doc: o.doc, ch: o.ch, chLabel: o.chLabel, cite: o.cite, title: o.title, author: o.author, href: o.href });
+    }
     applyAll();
     o.textEl.addEventListener('click', e => {
       const m = e.target.closest('mark.hl');
@@ -578,6 +583,10 @@
     bindList,
     renderNotesPage,
     updateNotesCount,
+    sanitize,
+    hidePop: () => hidePop(),
+    // focus mode (app-focus.js) writes the same notes: show its changes in the pane
+    reloadNotes() { if (pane && ctx) { const ed = pane.querySelector('.np-ed'); if (ed) ed.innerHTML = sanitize((readNote(ctx.doc, ctx.ch) || {}).h || ''); } },
   };
   updateNotesCount();
 })();
