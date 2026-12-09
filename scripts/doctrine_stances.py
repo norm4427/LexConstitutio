@@ -12,6 +12,7 @@ Mechanical checks before a label is kept (otherwise the item is stored as "none"
   - the quote (>= 25 characters) must occur verbatim (case/whitespace-insensitive) in the input text.
 A case's camp is the camp its HOLDING supports (the majority's side), not the dissent's.
 
+A label that names a camp is then checked by a second yes/no request and dropped unless confirmed.
 Cache (review store): data/raw/doctrine_stances/cache.json {"<doctrine>|c|<case id>" or "|a|<article id>": result}.
 Output: data/raw/doctrine_stances/labels.json, read by build_doctrines.py: {doctrine: {"c": {case: camp}, "a": {article:
 camp}, "m": {article: method}}}. Written every 50 items. Resumable; data/raw/doctrine_stances/PAUSED stops the job.
@@ -40,11 +41,13 @@ taking a side, critical of both, or about something else. Also give method: "ori
 original meaning, original understanding or founding-era history as binding; "living" if it argues from evolving values, \
 precedent-driven development, consequences or the common good; "other" for another clear method; "none" if unclear or \
 not applicable. Writing ABOUT originalism is not the same as arguing FROM it.
+Fill "thesis" first: one sentence saying what this text itself argues or holds. Then "takes_side": true only if that thesis is an answer to the question the camps disagree about. It is false for: a different subject that only mentions the doctrine (for example the rights of one group, one statute or one treaty); a history of a debate or of how people have talked about it; a survey, description or empirical study; a book review that reports another author's view. When takes_side is false, camp is "none". Most articles are "none"; do not force a camp.
+- Never pick a camp because the text criticizes or describes it. The quote must be the author's (or the Court's) own position, not a view they report in order to answer it.
 - confidence: "high" only if the text itself makes the position plain; otherwise "low".
 - quote: one phrase of at least six words copied exactly from the text that shows the position, or "" for none."""
 
 def schema(camp_ids, article):
-    p = {'camp': {'type': 'string', 'enum': camp_ids + ['none']}, 'confidence': {'type': 'string', 'enum': ['high', 'low']},
+    p = {'thesis': {'type': 'string'}, 'takes_side': {'type': 'boolean'}, 'camp': {'type': 'string', 'enum': camp_ids + ['none']}, 'confidence': {'type': 'string', 'enum': ['high', 'low']},
          'quote': {'type': 'string'}}
     if article: p['method'] = {'type': 'string', 'enum': ['originalism', 'living', 'other', 'none']}
     return {'type': 'object', 'properties': p, 'required': list(p)}
@@ -61,13 +64,20 @@ def ask(system, text, sch):
             print('retry', attempt + 1, e, flush=True); time.sleep(30 * (attempt + 1))
     raise SystemExit('model unreachable; rerun to resume')
 
+VERIFY = """You check one label strictly. Position: "{name}: {desc}"
+Read the text. Answer supports = true only if the text ITSELF argues for (for a case: the holding adopts) that exact position, so that a law professor would list it as an example of that position. Answer false if it is only on a related subject, applies the courts' power without arguing about it, concerns how some other legal question should be decided, or you have to infer the position."""
+
+def confirmed(camp, text):
+    sch = {'type': 'object', 'properties': {'why': {'type': 'string'}, 'supports': {'type': 'boolean'}}, 'required': ['why', 'supports']}
+    return ask(VERIFY.replace('{name}', camp['name']).replace('{desc}', camp['desc']), text, sch).get('supports') is True
+
 def NORM(s): return re.sub(r'\s+', ' ', (s or '').replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"')).strip().lower()
 
 def check(res, text, camp_ids, article):
     out = {'camp': 'none'}
     q = NORM(res.get('quote'))
     ok = res.get('confidence') == 'high' and len(q) >= 25 and q in NORM(text)
-    if ok and res.get('camp') in camp_ids: out['camp'] = res['camp']
+    if ok and res.get('takes_side') is True and res.get('camp') in camp_ids: out['camp'] = res['camp']
     if article: out['method'] = res.get('method') if ok and res.get('method') in ('originalism', 'living', 'other') else 'none'
     if ok: out['quote'] = res.get('quote')
     return out
@@ -100,6 +110,7 @@ def main():
         camps = '\n'.join(f"- {c['id']}: {c['name']}. {c['desc']}" for c in d['camps'])
         res = ask(SYSTEM.replace('{doctrine}', d['name']).replace('{camps}', camps), text, schema(ids, kind == 'a'))
         r = check(res, text, ids, kind == 'a')
+        if r['camp'] != 'none' and not confirmed(next(c for c in d['camps'] if c['id'] == r['camp']), text): r['camp'] = 'none'
         cache[f"{d['id']}|{kind}|{iid}"] = r
         n += 1
         if '--show' in args: print(d['id'], kind, iid, r, flush=True)
