@@ -3,10 +3,11 @@
 <title>Lex Constitutio: newly decided Supreme Court cases</title>
 <subtitle>The most recently decided Supreme Court cases.</subtitle>
 <id>tag:lexconstitutio.com,2026:decided-cases</id>
-<updated>2026-07-29T12:00:00Z</updated>
+<updated>2026-12-09T12:00:00Z</updated>
 <link rel="self" type="application/atom+xml" href="https://lexconstitutio.com/feeds/decided-cases.xml"/>
 <link rel="alternate" href="https://lexconstitutio.com/"/>
 <author><name>Lex Constitutio</name></author>
+<entry><title>Salazar v. Paramount Global</title><id>tag:lexconstitutio.com,2026:2026/25-459</id><link href="https://lexconstitutio.com/#/case/2026/25-459"/><updated>2026-12-09T12:00:00Z</updated><summary>Decided 2026-12-09.</summary></entry>
 <entry><title>Trump v. Slaughter</title><id>tag:lexconstitutio.com,2026:2025/25-332</id><link href="https://lexconstitutio.com/#/case/2025/25-332"/><updated>2026-07-29T12:00:00Z</updated><summary>Decided 2026-07-29.</summary></entry>
 <entry><title>National Republican Senatorial Committee v. Federal Election Commission</title><id>tag:lexconstitutio.com,2026:2025/24-621</id><link href="https://lexconstitutio.com/#/case/2025/24-621"/><updated>2026-06-30T12:00:00Z</updated><summary>Decided 2026-06-30.</summary></entry>
 <entry><title>Little v. Hecox</title><id>tag:lexconstitutio.com,2026:2025/24-38</id><link href="https://lexconstitutio.com/#/case/2025/24-38"/><updated>2026-06-30T12:00:00Z</updated><summary>Decided 2026-06-30.</summary></entry>
@@ -66,5 +67,4 @@
 <entry><title>Bowe v. United States</title><id>tag:lexconstitutio.com,2026:2025/24-5438</id><link href="https://lexconstitutio.com/#/case/2025/24-5438"/><updated>2026-01-09T12:00:00Z</updated><summary>Decided 2026-01-09; 607 U.S. 13.</summary></entry>
 <entry><title>Doe v. Dynamic Physical Therapy, LLC</title><id>tag:lexconstitutio.com,2026:2025/25-180</id><link href="https://lexconstitutio.com/#/case/2025/25-180"/><updated>2025-12-08T12:00:00Z</updated><summary>Decided 2025-12-08.</summary></entry>
 <entry><title>Pitts v. Mississippi</title><id>tag:lexconstitutio.com,2026:scdb/2025-001</id><link href="https://lexconstitutio.com/#/case/scdb/2025-001"/><updated>2025-11-24T12:00:00Z</updated><summary>Decided 2025-11-24; 607 U.S. 1.</summary></entry>
-<entry><title>Clark v. Sweeney</title><id>tag:lexconstitutio.com,2026:scdb/2025-002</id><link href="https://lexconstitutio.com/#/case/scdb/2025-002"/><updated>2025-11-24T12:00:00Z</updated><summary>Decided 2025-11-24; 607 U.S. 7.</summary></entry>
 </feed>
