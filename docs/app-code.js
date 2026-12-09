@@ -351,9 +351,9 @@
     const lii = J ? '' : cr ? `https://www.law.cornell.edu/rules/${RULES[cr[1]][2]}/rule_${cr[2]}` : `https://www.law.cornell.edu/uscode/text/${t}/${k}`;
     const gov = cr || J ? '' : `https://www.govinfo.gov/link/uscode/${t}/${k}`;
     const statPage = (window.STATUTES ? window.STATUTES.statutes : []).find(x => x.link && x.link.url === gov);
-    app.innerHTML = `<div class="fade-in"><div class="article code-sec">
+    app.innerHTML = `<div class="fade-in">${tocShell(J, t, meta)}<div class="article code-sec">
       <div>
-        <div class="crumbs">${crumbs}</div>
+        <div class="crumbs"><button class="code-toc-btn" id="code-toc-btn" aria-controls="code-toc" title="Browse nearby sections">☰ Contents</button>${crumbs}</div>
         <h1><span class="code-cite">${esc(cite(t, k))}</span> ${esc(s.h)}</h1>
         ${s.st ? `<div class="code-status">${esc({ repealed: 'Repealed', transferred: 'Transferred', omitted: 'Omitted', renumbered: 'Renumbered', reserved: 'Reserved', vacant: 'Vacant' }[s.st] || s.st)}${s.st === 'transferred' || s.st === 'renumbered' ? ': see the note below for where it went' : ''}</div>` : ''}
         ${flagHtml(UNC(t, k))}
@@ -384,12 +384,68 @@
         </ul></div>
       </aside></div></div>`;
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
+    mountToc(O, f, t, k, L);
     const pane = document.getElementById('code-pane');
     if (tab === 'citing' || tab === 'notes-of-decisions') return paneCites(pane, t, k, s, cnt, tab, params);
     if (tab === 'history') return paneHistory(pane, t, k, s);
     if (tab === 'xref') return paneXref(pane, t, k, s);
     if (tab === 'regs') return paneRegs(pane, t, k, s);
     paneText(pane, t, k, s, sub, cnt);
+  }
+  /* Contents side panel on section pages: the title's outline, opened at the current section. Open/closed is remembered;
+     on wide screens it sits beside the page (the page shifts right), on narrow ones it slides over it. */
+  const TOC_KEY = 'lc-code-toc';
+  function tocShell(J, t, meta) {
+    const name = J ? `${J.short} · ${tlab(J, t)}${!J.codes && !/cons$/.test(t) && meta.h ? ', ' + tcase(meta.h) : ''}` : `Title ${t.replace(/a$/, ' App.')}, ${tcase(meta.h || '')}`;
+    return `<aside class="code-toc" id="code-toc" aria-label="Contents"><div class="code-toc-top"><div class="code-toc-h"><a href="#/code/${esc(t)}">${esc(name)}</a><button class="code-toc-x" id="code-toc-x" title="Close contents" aria-label="Close contents">×</button></div>
+      <input class="code-toc-q" id="code-toc-q" type="search" placeholder="Filter this ${J && J.codes ? 'code' : 'title'} by number or words" aria-label="Filter sections"></div>
+      <div class="code-toc-list" id="code-toc-list"></div></aside><div class="code-toc-shade" id="code-toc-shade"></div>`;
+  }
+  function mountToc(O, f, t, k, L) {
+    // the page fades in with a transform, which would pin a fixed panel to the page instead of the window: move it to <body>
+    document.querySelectorAll('body > .code-toc, body > .code-toc-shade').forEach(x => x.remove());
+    const box = document.getElementById('code-toc'), list = document.getElementById('code-toc-list');
+    if (!box) return;
+    document.body.append(box, document.getElementById('code-toc-shade'));
+    const hdr = document.querySelector('header');
+    document.documentElement.style.setProperty('--code-toc-top', (hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0) + 'px');
+    const onPath = new Set(L.path);
+    const leaf = c => `<a class="code-toc-s${c[0] === k ? ' on' : ''}${c[2] ? ' gone' : ''}" href="${secHref(t, c[0])}"${c[0] === k ? ' aria-current="page"' : ''}><b>${esc(label(t, c[0]))}</b> ${esc(c[1] || '')}</a>`;
+    const kids = nodes => nodes.map(c => Array.isArray(c[3])
+      ? `<details class="code-toc-n"${onPath.has(c) ? ' open' : ''}><summary>${esc([nodeLabel(c), tcase(c[2] || '')].filter(Boolean).join('. '))}</summary><div data-i="${nodeId(c)}">${onPath.has(c) ? kids(c[3]) : ''}</div></details>`
+      : leaf(c)).join('');
+    // children of a closed node are drawn when it is first opened (a title can hold thousands of sections)
+    const ids = new Map(); let seq = 0;
+    function nodeId(c) { if (!ids.has(c)) ids.set(c, String(seq++)); return ids.get(c); }
+    const byId = () => { const m = {}; ids.forEach((v, c) => { m[v] = c; }); return m; };
+    const tree = () => { list.innerHTML = kids(O.tree); };
+    tree();
+    list.addEventListener('toggle', e => {
+      const d = e.target; if (!d.open) return;
+      const host = d.querySelector(':scope > div');
+      if (host && !host.innerHTML) host.innerHTML = kids(byId()[host.dataset.i][3]);
+    }, true);
+    const q = document.getElementById('code-toc-q');
+    q.addEventListener('input', () => {
+      const v = q.value.trim().toLowerCase();
+      if (!v) return tree();
+      const words = v.split(/\s+/);
+      const hits = f.leaves.filter(x => { const h = (label(t, x.k) + ' ' + (x.h || '')).toLowerCase(); return words.every(w => h.includes(w)); });
+      list.innerHTML = hits.length ? hits.slice(0, 300).map(x => leaf([x.k, x.h, x.st])).join('') + (hits.length > 300 ? `<p class="muted-line">${fmt(hits.length - 300)} more; narrow the filter.</p>` : '') : '<p class="muted-line">No section matches.</p>';
+    });
+    const set = open => {
+      document.body.classList.toggle('code-toc-open', open);
+      try { localStorage.setItem(TOC_KEY, open ? '1' : '0'); } catch (e) {}
+      if (open) { const cur = list.querySelector('.on'); if (cur) cur.scrollIntoView({ block: 'center' }); }
+    };
+    let saved = null; try { saved = localStorage.getItem(TOC_KEY); } catch (e) {}
+    set(saved === null ? window.innerWidth >= 1280 : saved === '1' && window.innerWidth >= 900);
+    document.getElementById('code-toc-btn').addEventListener('click', () => set(!document.body.classList.contains('code-toc-open')));
+    document.getElementById('code-toc-x').addEventListener('click', () => set(false));
+    document.getElementById('code-toc-shade').addEventListener('click', () => set(false));
+    // leaving the section pages closes the panel's page shift
+    const off = () => { if (!/^#\/code\/[^/]+\/./.test(location.hash)) { document.body.classList.remove('code-toc-open'); document.querySelectorAll('body > .code-toc, body > .code-toc-shade').forEach(x => x.remove()); } };
+    if (!window._lcTocOff) { window._lcTocOff = 1; window.addEventListener('hashchange', off); }
   }
   function pathIdx(O, chain) {
     const out = []; let nodes = O.tree;
