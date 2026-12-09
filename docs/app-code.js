@@ -193,6 +193,12 @@
     if (d && OR.chmap && OR.chmap[d[1].toUpperCase()]) return secHref('or' + OR.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));
     d = OR && /^or(?:egon|e?\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+)(?:-([a-q])(?:\((\d)\))?)?\s*(?:\((amended|original)\))?\s*,?\s*(?:§+|sec(?:tion|\.)?)?\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d) return secHref('orcons', `${d[1].toUpperCase()}${(d[2] || '').toUpperCase()}${d[3] || ''}${/^o/i.test(d[4] || '') ? 'O' : ''}-${d[5].toLowerCase()}`, (d[6].match(/\w+/g) || []).join('/'));
+    const FL = window.USC_STATES && window.USC_STATES.fl;
+    d = FL && (/^(?:fl(?:orida|a.?)\s*stat(?:utes|\.)?(?:\s*ann(?:otated|\.)?)?|f\.?\s?s\.?(?:\s?a\.?)?)\s*,?\s*(?:§+|sec(?:tion|\.)?|s\.)?\s*(\d{1,4})\.(\d{2,6})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v) || /^(?:§+|sec(?:tion|\.)?|s\.)?\s*(\d{1,4})\.(\d{2,6})((?:\s?\(\w{1,6}\))*)\s*,?\s*(?:fl(?:orida|a.?)\s*stat(?:utes|\.)?|f\.?\s?s\.?)\s*(?:\(\d{4}\))?$/i.exec(v));
+    if (d && FL.chmap && FL.chmap[String(+d[1])]) return secHref('fl' + FL.chmap[String(+d[1])], `${+d[1]}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
+    const FLR = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    d = FL && (/^fl(?:orida|a.?)\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v) || /^art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*,?\s*fl(?:orida|a.?)\s*const(?:itution|\.)?\s*$/i.exec(v));
+    if (d) return secHref('flcons', `${/^\d/.test(d[1]) ? FLR[+d[1]] || d[1] : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
     const IA = window.USC_STATES && window.USC_STATES.ia;
     d = IA && /^(?:iowa\s+code(?:\s+ann(?:otated|\.)?)?|i\.\s?c\.\s?a\.)\s*§*\s*(\d{1,3}[a-z]{0,2})\.(\d{1,4}[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d && IA.chmap && IA.chmap[d[1].toUpperCase()]) return secHref('ia' + IA.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));

@@ -22,6 +22,9 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
   or   Oregon Revised Statutes and the Oregon Constitution, the Legislature's own per-chapter HTML files and the Constitution page
        (oregonlegislature.gov, Legislative Counsel; fetch with scripts/fetch_oregon_code.py into data/raw/statecodes/or/). Titles are
        ORS titles ("or16"), chapters nest inside them; sections are numbered 163.115.
+  fl   Florida Statutes and Constitution, whole-chapter HTML pages from the Legislature's Online Sunshine (leg.state.fl.us) and the
+       Constitution page from flsenate.gov (fetch with scripts/fetch_florida_code.py into data/raw/statecodes/fl/). Titles are the 49
+       Roman-numeral titles ("flxlvi"), chapters nest inside them (with Parts); sections are numbered 775.082.
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
@@ -2416,7 +2419,405 @@ def build_or():
             'chmap': {ch: t[2:] for ch, t in OR_CH2T.items()}, 'titles': titles}, []
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or}
+# ---------------------------------------------------------------- Florida
+from html.parser import HTMLParser  # noqa: E402
+
+FL_RAW = os.path.join(RAW, 'fl')
+FL_CH2T = {}
+FL_NUM = r'\d{1,4}\.\d{2,6}'
+FL_XREF = re.compile(r'\bss?\.\s+(' + FL_NUM + r')((?:(?:\([0-9A-Za-z]{1,4}\))*(?:,\s*(?:and\s+|or\s+)?|\s+(?:and|or|through)\s+)' + FL_NUM + r')*)')
+FL_LEVELS = {'Subsection', 'Paragraph', 'SubParagraph', 'SubSubParagraph', 'SubSubSubParagraph'}
+FL_VOID = {'br', 'hr', 'input', 'img', 'meta', 'link'}
+
+
+class FlNode:
+    __slots__ = ('tag', 'cls', 'kids')
+
+    def __init__(self, tag, cls):
+        self.tag, self.cls, self.kids = tag, cls, []
+
+
+class FlParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = FlNode('root', '')
+        self.stack = [self.root]
+
+    def handle_starttag(self, tag, attrs):
+        n = FlNode(tag, dict(attrs).get('class') or '')
+        self.stack[-1].kids.append(n)
+        if tag not in FL_VOID:
+            self.stack.append(n)
+
+    def handle_startendtag(self, tag, attrs):
+        self.stack[-1].kids.append(FlNode(tag, dict(attrs).get('class') or ''))
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, 0, -1):
+            if self.stack[i].tag == tag:
+                del self.stack[i:]
+                break
+
+    def handle_data(self, data):
+        self.stack[-1].kids.append(data)
+
+
+def fl_parse(path):
+    p = FlParser()
+    p.feed(open(path, encoding='utf-8', errors='replace').read())
+    return p.root
+
+
+def fl_has(n, cls):
+    return cls in n.cls.split()
+
+
+def fl_find(n, cls, deep=True):
+    for k in n.kids:
+        if isinstance(k, FlNode):
+            if fl_has(k, cls):
+                return k
+            if deep:
+                r = fl_find(k, cls)
+                if r:
+                    return r
+    return None
+
+
+def fl_plain(n):
+    if isinstance(n, str):
+        return n
+    if n.tag in ('script', 'style'):
+        return ''
+    return ''.join(fl_plain(k) for k in n.kids)
+
+
+def fl_text(n):
+    return re.sub(r'\s+', ' ', fl_plain(n).replace('\xa0', ' ').replace(' ', ' ')).strip()
+
+
+def fl_inline(kids):
+    out = []
+    for k in kids:
+        if isinstance(k, str):
+            out.append(U.esc(k.replace('\xa0', ' ').replace(' ', ' ')))
+            continue
+        if k.tag in ('script', 'style', 'form', 'select'):
+            continue
+        if k.tag == 'sup' and fl_find(k, '', False) is None and any(isinstance(x, FlNode) and x.tag == 'a' for x in k.kids):
+            continue        # a footnote marker; the footnote is the section's Note
+        inner = fl_inline(k.kids)
+        if k.tag == 'br':
+            out.append('<br>')
+        elif k.tag in ('i', 'em') or fl_has(k, 'Italic') or fl_has(k, 'Directions'):
+            out.append(f'<i>{inner}</i>')
+        elif k.tag in ('b', 'strong') or fl_has(k, 'Bold'):
+            out.append(f'<b>{inner}</b>')
+        elif k.tag in ('sup', 'sub'):
+            out.append(f'<{k.tag}>{inner}</{k.tag}>')
+        elif fl_has(k, 'Fraction'):
+            out.append(f'<sup>{fl_text(fl_find(k, "Numerator") or "")}</sup>&frasl;<sub>{fl_text(fl_find(k, "Denominator") or "")}</sub>')
+        elif fl_has(k, 'HorizontalRule'):
+            out.append('______')
+        elif k.tag == 'p':
+            out.append(' ' + inner + ' ')
+        else:
+            out.append(inner)
+    return re.sub(r'<(i|b|sup|sub)>\s*</\1>', '', re.sub(r'\s+', ' ', ''.join(out))).strip()
+
+
+def fl_table(t):
+    rows = []
+    for tr in [x for x in fl_iter(t) if x.tag == 'tr']:
+        rows.append('<tr>' + ''.join(f'<td>{fl_inline(td.kids)}</td>' for td in tr.kids if isinstance(td, FlNode) and td.tag in ('td', 'th')) + '</tr>')
+    return '<table class="usc-table">' + ''.join(rows) + '</table>'
+
+
+def fl_iter(n):
+    for k in n.kids:
+        if isinstance(k, FlNode):
+            yield k
+            yield from fl_iter(k)
+
+
+def fl_label(n):
+    num = fl_find(n, 'Number', False)
+    return (fl_text(num) if num else ''), num
+
+
+FL_LABTOK = re.compile(r'\(([0-9A-Za-z]{1,6})\)|(\d{1,3}|[a-z])\.')
+
+
+def fl_ltoken(m):
+    """(level, label) of one label token: (1) is level 1, (a) 2, 1. 3, a. 4, (I) or (A) 5."""
+    if m.group(2):
+        return (3 if m.group(2).isdigit() else 4), m.group(2)
+    t = m.group(1)
+    return (1 if t.isdigit() else 2 if t.islower() else 5), t
+
+
+def fl_records(parent, out):
+    """Section body -> [('l', label text, html) | ('t', html)]: a labelled paragraph or a continuation line. The wrapper divs
+    carry no number of their own, so nesting comes from the labels (the printed text has "(1)(a)" and "(b)1." together)."""
+    for k in parent.kids:
+        if isinstance(k, str):
+            if k.strip():
+                out.append(('t', U.esc(re.sub(r'\s+', ' ', k).strip())))
+        elif k.tag == 'table':
+            out.append(('t', fl_table(k)))
+        elif k.tag == 'div' and any(fl_has(k, c) for c in FL_LEVELS):
+            lab, numnode = fl_label(k)
+            rest = [c for c in k.kids if c is not numnode]
+            if lab:
+                txt = next((c for c in rest if isinstance(c, FlNode) and c.tag == 'span' and fl_has(c, 'Text')), None)
+                out.append(('l', lab, fl_inline(txt.kids) if txt is not None else ''))
+                rest = [c for c in rest if c is not txt]
+            for c in rest:
+                fl_records(fl_wrap(c), out)
+        elif fl_has(k, 'EmDash') or fl_has(k, 'NoteTitle') or fl_has(k, 'History') or fl_has(k, 'Note'):
+            continue
+        elif k.tag in ('span', 'p', 'div'):
+            h = fl_inline(k.kids)
+            if h:
+                out.append(('t', h))
+
+
+def fl_wrap(k):
+    n = FlNode('x', '')
+    n.kids = [k]
+    return n
+
+
+def fl_top(body):
+    recs = []
+    fl_records(body, recs)
+    out, stack = [], []
+    for r in recs:
+        if r[0] == 'l':
+            toks = [fl_ltoken(m) for m in FL_LABTOK.finditer(r[1])]
+            if toks:
+                for lvl, lab in toks:
+                    stack = stack[:lvl - 1] + [lab]
+                head = f'<b class="usc-num">{U.esc(r[1])}</b>'
+                out.append([len(stack), '/'.join(stack), (head + ' ' + r[2]).strip()])
+                continue
+            out.append([len(stack), '/'.join(stack), (U.esc(r[1]) + ' ' + r[2]).strip()])
+        else:
+            out.append([len(stack), '/'.join(stack), r[1]])
+    return out
+
+
+def fl_merge(blocks):
+    out = []
+    for b in blocks:   # "(1)" with no text of its own and a deeper first child: one line "(1) (a) ..."
+        if out and re.fullmatch(r'(?:<b class="usc-num">[^<]*</b> ?)+', out[-1][2].strip()) and b[0] > out[-1][0]:
+            b = [b[0], b[1], out[-1][2].strip() + ' ' + b[2]]
+            out.pop()
+        out.append(b)
+    return out
+
+
+def fl_year(t):
+    m = re.search(r'ch\.\s*(1[89]\d\d|20\d\d)-\d', t) or re.search(r'\b(1[89]\d\d|20\d\d)\b', t)
+    if m:
+        return m.group(1)
+    m = re.search(r'ch\.\s*(\d\d)-\d', t)
+    return '19' + m.group(1) if m else ''
+
+
+def fl_hist(text, const=False):
+    rows = []
+    for it in re.split(r';\s*(?=(?:Am|Added|Created|Initiative|Ratified|Repealed|Proposed)\b)' if const else r';\s*', re.sub(r'\s+', ' ', text).strip().rstrip('.')):
+        it = it.strip()
+        if it:
+            rows.append([it, fl_year(it), '', ''])
+    return rows
+
+
+def fl_section(div, const=False):
+    """Section div -> (number, section dict)."""
+    numn = fl_find(div, 'SectionNumber', False)
+    num = fl_text(numn).rstrip('.')
+    cat = fl_find(div, 'CatchlineText')
+    head = fl_text(cat).rstrip('.') if cat else ''
+    body = fl_find(div, 'SectionBody', False)
+    blocks = fl_merge(fl_top(body)) if body else []
+    sec = {'h': head}
+    if blocks:
+        sec['b'] = blocks
+    hn = fl_find(div, 'History', False)
+    hist = fl_hist(fl_text(fl_find(hn, 'HistoryText')), const) if hn and fl_find(hn, 'HistoryText') else []
+    if hist:
+        sec['hist'] = hist
+        sec['src'] = '; '.join(h[0] for h in hist)
+    notes = []
+    for k in div.kids:
+        if isinstance(k, FlNode) and fl_has(k, 'Note'):
+            ps = [fl_inline(c.kids) for c in k.kids if isinstance(c, FlNode) and c.tag in ('span', 'p', 'div') and not fl_has(c, 'NoteTitle') and not fl_has(c, 'EmDash')]
+            ps = [p for p in ps if p]
+            if ps:
+                notes.append(['Note', 'Note', ''.join(f'<p>{p}</p>' for p in ps)])
+    if notes:
+        sec['notes'] = notes
+    return num, sec
+
+
+def fl_walk(n, out):
+    """Chapter tree -> ordered ('part', number, name) and ('sec', Section node)."""
+    for k in n.kids:
+        if not isinstance(k, FlNode):
+            continue
+        if fl_has(k, 'Section'):
+            out.append(('sec', k))
+        elif fl_has(k, 'Part'):
+            pt = fl_find(k, 'PartTitle', False)
+            pn = fl_find(pt, 'PartNumber') if pt else None
+            nm = fl_find(pt, 'PartTitle') if pt else None
+            out.append(('part', re.sub(r'^PART\s+', '', fl_text(pn)) if pn else '', fl_text(nm) if nm else ''))
+            fl_walk(k, out)
+        elif fl_has(k, 'CatchlineIndex') or fl_has(k, 'PartIndex') or k.tag in ('form', 'select', 'script'):
+            continue
+        else:
+            fl_walk(k, out)
+    return out
+
+
+def fl_link(h, have):
+    def one(c):
+        tk = have.get(c)
+        return f'<a href="#/code/{tk}/{c}">{c}</a>' if tk else c
+
+    def fix(m):
+        rest = re.sub(FL_NUM, lambda x: one(x.group(0)), m.group(2))
+        return m.group(0)[:m.start(1) - m.start(0)] + one(m.group(1)) + rest
+    return FL_XREF.sub(fix, h)
+
+
+def fl_title_names():
+    s = open(os.path.join(FL_RAW, 'index', 'I.html'), encoding='utf-8', errors='replace').read()
+    out = {}
+    for m in re.finditer(r'<a name="Title([A-Z]+)"></a>.*?</td>\s*<td[^>]*>\s*<font[^>]*>\s*(?:<b>)?([^<]+)', s, re.S):
+        out[m.group(1)] = re.sub(r'\s+', ' ', html.unescape(m.group(2))).strip()
+    return out
+
+
+def fl_const():
+    fp = os.path.join(FL_RAW, 'Constitution.html')
+    if not os.path.exists(fp):
+        return []
+    root = fl_parse(fp)
+    arts = []
+    for n in fl_iter(root):
+        if fl_has(n, 'Preamble') and n.tag == 'div':
+            ps = [fl_inline(c.kids) for c in n.kids if isinstance(c, FlNode) and c.tag == 'p' and 'AlignCenter' not in c.cls]
+            arts.append({'key': 'Preamble', 'h': 'Preamble', 'secs': [('Preamble', {'h': 'Preamble', 'b': [[0, '', p] for p in ps if p], 'n': 'Preamble.'})]})
+        elif fl_has(n, 'Article') and n.tag == 'div':
+            an = fl_find(n, 'ArticleNumber', False)
+            nm = fl_find(n, 'ArticleName', False)
+            key = re.sub(r'^ARTICLE\s+', '', fl_text(an))
+            secs = []
+            for k in n.kids:
+                if isinstance(k, FlNode) and fl_has(k, 'Section'):
+                    num, sec = fl_section(k, True)
+                    num = re.sub(r'^SECTION\s+', '', num, flags=re.I).strip().lower()
+                    sec['n'] = f'Art. {key}, § {num}.'
+                    secs.append((f'{key}-{num}', sec))
+            arts.append({'key': key, 'h': fl_text(nm) if nm else '', 'secs': secs})
+    return arts
+
+
+def build_fl():
+    cj = os.path.join(FL_RAW, 'chapters.json')
+    if not os.path.exists(cj):
+        sys.exit('Run scripts/fetch_florida_code.py first')
+    tnames = fl_title_names()
+    chaps = json.load(open(cj, encoding='utf-8'))
+    parsed, have, dups = collections.OrderedDict(), {}, 0
+    for tcode, rng, ch in chaps:
+        path = os.path.join(FL_RAW, 'chapters', ch + '.html')
+        if not os.path.exists(path):
+            continue
+        root = fl_parse(path)
+        cn = fl_find(root, 'ChapterName')
+        cap = fl_text(cn) if cn else ''
+        items, seen = [], {}
+        tk = 'fl' + tcode.lower()
+        for it in fl_walk(root, []):
+            if it[0] == 'part':
+                items.append(('part', it[1], it[2]))
+                continue
+            num, sec = fl_section(it[1])
+            if not num:
+                continue
+            sec['n'] = f'§ {num}.'
+            if num in seen:    # a second version of the section: kept as a note on the first
+                dups += 1
+                old = items[seen[num]][2]
+                old.setdefault('notes', []).append(['Other version', 'Other version', ''.join(f'<p>{x[2]}</p>' for x in sec.get('b', []))])
+                continue
+            seen[num] = len(items)
+            items.append(('sec', num, sec))
+            have[num] = tk
+        if not seen:
+            continue
+        parsed.setdefault(tcode, []).append((str(int(ch)), or_case(cap), items))
+        FL_CH2T[str(int(ch))] = tk
+    with open(os.path.join(RAW, 'fl-chapters.json'), 'w', encoding='utf-8') as f:
+        json.dump(FL_CH2T, f)
+    titles = []
+    for tcode, chs in parsed.items():
+        key = 'fl' + tcode.lower()
+        th = or_case(tnames.get(tcode, 'Title ' + tcode))
+        sections, tree = [], []
+        for c, cap, items in chs:
+            kids, grp = [], None
+            for it in items:
+                if it[0] == 'part':
+                    grp = ['part', it[1], or_case(it[2]), []]
+                    kids.append(grp)
+                    continue
+                _, num, sec = it
+                for b in sec.get('b', []):
+                    b[2] = fl_link(b[2], have)
+                for n in sec.get('notes', []):
+                    n[2] = fl_link(n[2], have)
+                sections.append((num, sec))
+                leaf = [num, sec['h'], sec.get('st', ''), 0]
+                (grp[3] if grp else kids).append(leaf)
+            kids = [k for k in kids if not isinstance(k[3], list) or k[3] or k[0] != 'part']
+            tree.append(['chapter', c, cap, kids])
+        nsh = write_jur(key, tree, sections)
+        U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': th, 'pos': True, 'tree': tree}, key)
+        titles.append({'t': key, 'num': tcode, 'h': th, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        print(f'Florida title {tcode}: {len(sections)} sections, {nsh} shards', flush=True)
+    print('second versions folded into notes:', dups)
+    arts = fl_const()
+    sections, tree = [], []
+    for a in arts:
+        kids = []
+        for num, sec in a['secs']:
+            sec = dict(sec)
+            if sec.get('b'):
+                sec['b'] = fl_merge(sec['b'])
+            sections.append((num, sec))
+            kids.append([num, sec['h'], '', 0])
+        if kids:
+            tree.append(['article', a['key'] if a['key'] != 'Preamble' else '', or_case(a['h']), kids])
+    if sections:
+        nsh = write_jur('flcons', tree, sections)
+        U.write_js(os.path.join(U.OUT, 'tflcons.js'), 'USC_T', {'t': 'flcons', 'h': 'Constitution of Florida', 'pos': True, 'tree': tree}, 'flcons')
+        titles.insert(0, {'t': 'flcons', 'num': 'Const.', 'h': 'Constitution of Florida', 'n': len(sections), 'live': len(sections)})
+        print(f'Florida Constitution: {len(sections)} sections, {nsh} shards', flush=True)
+    d = datetime.date.fromtimestamp(os.path.getmtime(cj))
+    return {'name': 'Florida Statutes and Constitution', 'short': 'Fla. Stat.', 'const': 'Fla. Const.', 'through': '',
+            'ex': '775.082', 'cite': 'Fla. Stat. §',
+            'law': f'2026 Florida Statutes, one whole-chapter page each from the Legislature’s Online Sunshine, as published through the 2026 session; downloaded {d.strftime("%B")} {d.day}, {d.year}',
+            'src': 'Florida Statutes (2026) and the Florida Constitution, from the Florida Legislature (Online Sunshine, leg.state.fl.us, and the Florida Senate, flsenate.gov). Statute text, history lines and the editors’ notes; the Constitution’s section headings and notes are editorial additions by the Legislature’s staff.',
+            'home': 'https://www.leg.state.fl.us/statutes/', 'sec': 'https://www.flsenate.gov/Laws/Statutes/2026/{k}',
+            'chmap': {ch: t[2:] for ch, t in FL_CH2T.items()}, 'titles': titles}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl}
 
 
 def main():

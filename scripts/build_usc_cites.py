@@ -123,6 +123,28 @@ try:
     OR_CH2T = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'or-chapters.json'), encoding='utf-8'))
 except OSError:
     OR_CH2T = {}
+# Florida Statutes: "Fla. Stat. § 775.082(3)(b)", "Fla. Stat. Ann. § 768.28", "§ 775.082, Fla. Stat. (2019)", "section 775.082(1), Florida
+# Statutes", "§§ 775.082, 775.083, and 775.084, Fla. Stat."; chapter = the part before the dot, mapped to the site's title keys
+# (data/raw/statecodes/fl-chapters.json). A bare "§ 775.082" counts only when the same opinion cited that section in full.
+# Opinions from 1990 on (sections are renumbered and reused). Florida Constitution (the 1968 revision): "Art. I, § 9, Fla. Const.",
+# "Fla. Const. art. I, § 9", "Article I, section 9 of the Florida Constitution", "section 9, article I, Florida Constitution", from
+# 1969 on and never when the cite names the 1885 Constitution.
+FL_NUM = r'(\d{1,4})\.(\d{2,6})'
+_FLS = r'(?:Fl(?:orida|a.?)\s?Stat(?:utes|\.)(?:\s?Ann(?:otated|\.)?)?|F\.\s?S\.\s?A\.)'
+FL_FULL = re.compile(r'(?<![\w.])' + _FLS + r'\s*(?:\((?:\d{4}|Supp\.[^)]{0,12})\))?,?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)\s*' + FL_NUM + r'(?![\w–-]|\.\d)' + SUBS)
+FL_TAIL = r'(?:\s?\d{1,2}\.(?:[a-z]\.)?)?'     # "(3)(b)1.a." after the lettered subsections
+FL_POST = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)(?P<run>' + FL_NUM + r'(?![\w–-]|\.\d)' + SUBS + FL_TAIL + r'(?:\.?\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:§\s*)?' + FL_NUM + r'(?![\w–-]|\.\d)' + SUBS + FL_TAIL + r')*)\.?,?\s*(?:\((?:\d{4}|West[^)]{0,12})\)\s*,?\s*)?(?:of\s+the\s+)?(?:Fl(?:orida|a.?)\s?Stat(?:utes|\.)(?:\s?Ann(?:otated|\.)?)?|F\.\s?S\.\s?A?\.?|Florida\s+Statutes)')
+FL_MORE = re.compile(r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:§\s*)?' + FL_NUM + r'(?![\w–-]|\.\d)' + SUBS + FL_TAIL)
+FL_RUNNUM = re.compile(FL_NUM + r'(?![\w–-]|\.\d)' + SUBS)
+FL_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + FL_NUM + r'(?![\w–-]|\.\d)' + SUBS)
+_FLCON = r'Fl(?:orida|a.?)\s?Const(?:itution|\.)?'
+FL_CONST = re.compile(r'(?<![\w.])' + _FLCON + r'(?:\s?(?:of\s)?(?P<ed>1885|1968))?,?\s*(?:\((?P<ed2>1885|1968)\))?,?\s*[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+FL_CONST2 = re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+the\s+)?' + _FLCON + r'(?:\s?(?:of\s)?(?P<ed>1885|1968))?')
+FL_CONST3 = re.compile(r'(?<![\w.])(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+)?[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:of\s+the\s+)?' + _FLCON + r'(?:\s?(?:of\s)?(?P<ed>1885|1968))?')
+try:
+    FL_CH2T = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'fl-chapters.json'), encoding='utf-8'))
+except OSError:
+    FL_CH2T = {}
 # Texas codes: "Tex. Penal Code Ann. § 22.01(a)(1)", "Tex. Gov't Code § 311.034", "Tex. Code Crim. Proc. Ann. art. 38.23" (articles),
 # "V.T.C.A., Penal Code § 22.01", "Vernon's Ann. Penal Code § 22.01", and "Tex. Const. art. I, § 9". Only from 1994 on (the Penal
 # Code was recodified in 1993 and most other codes between the 1960s and 2000s), and a cite with an edition year before
@@ -463,6 +485,65 @@ def scan(text, year, keys):
                 tk = OR_CH2T.get(m.group(1))
                 k = f'{tk}/{m.group(1)}.{m.group(2)}'
                 if k in or_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(3))
+                    if p:
+                        hits[k][1].add(p)
+    # Florida: a bare "§ 775.082" counts only when the opinion cited that section in full
+    if not year or year >= 1969:
+        for pat in (FL_CONST, FL_CONST2, FL_CONST3):
+            for m in pat.finditer(text):
+                if '1885' in (m.groupdict().get('ed') or '') + (m.groupdict().get('ed2') or ''):
+                    continue
+                k = f"flcons/{m.group('rom')}-{m.group('sec').lower()}"
+                if k not in keys or any(x[0] <= m.start() < x[1] for x in spans):
+                    continue
+                h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+                h[0] += 1
+                spans.append((m.start(), m.end()))
+                p = subs_path(m.group('subs'))
+                if p:
+                    h[1].add(p)
+    if FL_CH2T and (not year or year >= 1990):
+        fl_full = set()
+
+        def fl_hit(ch, rest, subs, a, b):
+            tk = FL_CH2T.get(str(int(ch)))
+            k = f'{tk}/{ch}.{rest}'
+            if not tk or k not in keys or any(x[0] <= a < x[1] for x in spans):
+                return None
+            h = hits.setdefault(k, [0, set(), (a, b)])
+            h[0] += 1
+            p = subs_path(subs)
+            if p:
+                h[1].add(p)
+            return k
+        for m in FL_FULL.finditer(text):
+            k = fl_hit(m.group(1), m.group(2), m.group(3), m.start(), m.end())
+            end = m.end()
+            if k:
+                fl_full.add(k)
+            while True:     # "Fla. Stat. §§ 775.082, 775.083 and 775.084"
+                mm = FL_MORE.match(text, end)
+                if not mm:
+                    break
+                k2 = fl_hit(mm.group(1), mm.group(2), mm.group(3), m.start(), mm.end())
+                if k2:
+                    fl_full.add(k2)
+                end = mm.end()
+            spans.append((m.start(), end))
+        for m in FL_POST.finditer(text):
+            if any(x[0] <= m.start() < x[1] for x in spans) or re.search(r'(?:C\.F\.R\.|U\.S\.C\.?A?\.?|Pub\. L\.[^§]{0,20}|Stat\.)\s*$', text[max(0, m.start() - 30):m.start()]):
+                continue
+            for r in FL_RUNNUM.finditer(m.group('run')):
+                k = fl_hit(r.group(1), r.group(2), r.group(3), m.start(), m.end())
+                if k:
+                    fl_full.add(k)
+            spans.append((m.start(), m.end()))
+        if fl_full:
+            for m in FL_SHORT.finditer(text):
+                k = f'{FL_CH2T.get(str(int(m.group(1))))}/{m.group(1)}.{m.group(2)}'
+                if k in fl_full and not any(x[0] <= m.start() < x[1] for x in spans):
                     hits[k][0] += 1
                     p = subs_path(m.group(3))
                     if p:
