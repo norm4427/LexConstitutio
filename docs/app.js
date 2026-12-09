@@ -336,7 +336,7 @@
     const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Topics</span></div>
-        <h1>Topics</h1><p>Five areas and ${topics.filter(t => t.parent).length} subtopics. Topics are assigned automatically from each article's title, abstract, and subject keywords, so an article can sit under more than one.</p>${articleTabs('topics')}</div>
+        <h1>Topics</h1><p>Five areas and ${topics.filter(t => t.parent).length} subtopics. Browse by area, then narrow to a subtopic. An article can appear under more than one.</p>${articleTabs('topics')}</div>
       <section class="section" style="padding-top:28px"><div class="topic-grid">${parents.map(p => topicCard(p, maxChild)).join('')}</div></section>
     </div>`;
   }
@@ -769,7 +769,7 @@
       <div class="foot"><span>${esc(j.host)}</span><b>${fmt(j.count)}</b></div></a>`;
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/search">Articles</a><span>/</span><span>Journals</span></div>
-        <h1>Journal directory</h1><p>${journals.length} law reviews currently indexed. Specialist journals contribute every article. General law reviews contribute only articles about constitutional law.</p>${articleTabs('journals')}</div>
+        <h1>Journal directory</h1><p>${journals.length} law reviews currently indexed. Browse a journal’s constitutional law articles.</p>${articleTabs('journals')}</div>
       <section class="section" style="padding-top:28px">
         <div class="section-head"><div><h2 style="font-size:24px">Specialist constitutional law journals</h2></div></div>
         <div class="jgrid">${spec.map(jc).join('')}</div>
@@ -917,7 +917,7 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/search">Articles</a><span>/</span><span>Most influential</span></div>
         <h1>Most influential articles</h1>
-        <p>Ranked by citations recorded in <a href="https://openalex.org" target="_blank" rel="noopener" style="color:var(--accent)">OpenAlex</a>, an open index of scholarly literature. ${fmt(citedCount)} of ${fmt(articles.length)} articles have citation data. The percentile badge compares an article with others from the same decade, so older work doesn't automatically dominate. Book reviews are excluded: OpenAlex often credits a review with the reviewed book's citations. Book impact is ranked separately on the <a href="${hashFor('books', { sort: 'cited' })}" style="color:var(--accent)">Books</a> tab.</p>${articleTabs('impact')}</div>
+        <p>Articles ranked by how often they are cited. The percentile badge compares each article with others from the same decade, so older work doesn't automatically dominate. Book reviews are excluded; for books, see the <a href="${hashFor('books', { sort: 'cited' })}" style="color:var(--accent)">Books</a> tab. <span class="muted-line">Citation counts: <a href="https://openalex.org" target="_blank" rel="noopener" style="color:var(--accent)">OpenAlex</a>.</span></p>${articleTabs('impact')}</div>
       <div class="layout">
         <aside class="sidebar">
           <div class="side-block"><h4>Topic</h4><select class="select" id="imp-topic">${topicOptions(topic)}</select></div>
@@ -989,7 +989,7 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Supreme Court</span></div>
         <h1>Supreme Court decisions</h1>
-        <p>${fmt(S.cases.length)} decisions since ${stat('firstYear', 1791)}. About ${fmt(Math.round(S.cases.filter(c => c.s !== 1).length / 100) * 100)} have <a href="https://www.oyez.org" target="_blank" rel="noopener" style="color:var(--accent)">Oyez</a>'s summary and the question presented, with oral argument audio you can play here and a transcript that follows along. The rest, mostly from before 1955, come from the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener" style="color:var(--accent)">Supreme Court Database</a> with their citation, votes and opinion, the reporter's headnotes or the official syllabus from the <i>U.S. Reports</i>, and for ${fmt(stat('aiBriefs', 300))} landmark cases a case brief written by AI and labelled as such. Case pages add the authorities the briefs rely on, the parties and advocates, coverage in the media and, for pending cases, a predicted outcome. Opinions come from supremecourt.gov and the Library of Congress.</p>${scotusTabs('decided')}</div>
+        <p>${fmt(S.cases.length)} decisions since ${stat('firstYear', 1791)}. Search, filter and sort them, then open a case for its summary, opinion, argument audio and the cases it relies on. <span class="muted-line">Sources: <a href="https://www.oyez.org" target="_blank" rel="noopener" style="color:var(--accent)">Oyez</a>, the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener" style="color:var(--accent)">Supreme Court Database</a>, supremecourt.gov and the Library of Congress. AI-written case briefs are labelled.</span></p>${scotusTabs('decided')}</div>
       <div class="layout">
         <aside class="sidebar" id="sidebar">
           <div class="side-block"><h4>Search cases</h4><form id="sc-form"><input class="input" id="sc-q" type="search" value="${esc(st.q)}" placeholder="Case name, issue, docket…"></form></div>
@@ -1073,7 +1073,7 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Current docket</span></div>
         <h1>The current docket</h1>
-        <p>October Term ${K.term}: ${K.cases.length} cases awaiting decision, with the questions presented, the briefs, and argument audio and transcripts once a case has been argued. Updated ${esc(fmtDate(K.updated))} from supremecourt.gov and Oyez.</p>${scotusTabs('docket')}</div>
+        <p>October Term ${K.term}: ${K.cases.length} cases awaiting decision, with the questions presented, the briefs, and argument audio and transcripts once a case has been argued. Updated ${esc(fmtDate(K.updated))}.</p>${scotusTabs('docket')}</div>
       <section class="section" style="padding-top:26px">
         <div class="section-head"><div><h2 style="font-size:26px">Argument calendar</h2><p>The Court's published sittings for the Term. ${nextDay ? `Next argument day: <b>${esc(fmtDate(nextDay))}</b>.` : ''}</p></div></div>
         <div class="cal">${K.sittings.map(s => `<div class="cal-sitting">
@@ -1488,7 +1488,7 @@
     app.innerHTML = `<div class="fade-in"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Overruled precedents</span></div>
         <h1>Overruled precedents</h1>
-        <p>${fmt(P.length)} overrulings of ${fmt(distinctOld)} Supreme Court decisions, from the early nineteenth century to the present: the decision the Court overruled, the decision that overruled it, and whether the overruling opinion’s own text says so. ${fmt(partN)} are overrulings “in part”. Every case that was overruled carries an “Overruled by” note on its page, and the overruling case lists what it overruled.</p></div>
+        <p>${fmt(P.length)} overrulings of ${fmt(distinctOld)} Supreme Court decisions, from the early nineteenth century to the present. Find the decision that was overruled, the decision that overruled it, and whether the opinion says so in its own words. ${fmt(partN)} are overrulings “in part”. Every case that was overruled carries an “Overruled by” note on its page, and the overruling case lists what it overruled.</p></div>
       <section class="section" style="padding-top:18px">
         <form class="stat-search" data-ov-search><input type="search" name="q" value="${esc(params.get('q') || '')}" placeholder="Find a case, e.g. Plessy or Commerce Clause" aria-label="Find an overruled or overruling case"></form>
         <div class="ov-filters">
@@ -2234,7 +2234,7 @@
       app.innerHTML = `<div class="fade-in"><div class="learn-top">${learnTabs('class')}</div>
         <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Class syllabi</span></div>
           <h1>Class syllabi</h1>
-          <p>Real syllabi for constitutional law courses, as professors at ${schools} law schools and universities have posted them: ${items.length} in all. Each link opens the school's or professor's own copy in a new tab; Lex Constitutio only links to them. For this site's own week-by-week courses, with the cases and readings built in, see <a class="csy-ol" href="#/syllabi">Course outlines</a>.</p></div>
+          <p>Real syllabi for constitutional law courses, as professors at ${schools} law schools and universities have posted them: ${items.length} in all. Each link opens the original in a new tab. For this site's own week-by-week courses, with the cases and readings built in, see <a class="csy-ol" href="#/syllabi">Course outlines</a>.</p></div>
         <section class="section csy">
           <div class="csy-tools">
             <label class="csy-search"><input type="search" id="csy-q" aria-label="Search syllabi" placeholder="Search by school, professor, course or casebook" value="${esc(csyState.q)}" autocomplete="off"></label>
@@ -2301,7 +2301,7 @@
       const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
       if (!course) {
         app.innerHTML = `<div class="fade-in">${top}<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Course outlines</span></div>
-          <h1>Course outlines</h1><p>Law school courses laid out week by week, the way casebook courses are taught. Each week pairs a theme with the Supreme Court cases to read, law review articles from the index, explainer videos, the matching Guide topics and textbook chapters. The sequences are modelled on published syllabi from several U.S. law schools; the readings are chosen from this site's own collection.</p></div>
+          <h1>Course outlines</h1><p>Law school courses laid out week by week, the way casebook courses are taught. Each week pairs a theme with the Supreme Court cases to read, law review articles from the index, explainer videos, the matching Guide topics and textbook chapters.</p></div>
           <section class="section syl-list"><div class="syl-grid">${Y.courses.map(c => `<a class="syl-card" href="#/syllabi/${esc(c.id)}">${courseCover(c)}<span class="syl-card-body"><b>${esc(c.title)}</b><span class="syl-blurb">${esc(c.blurb)}</span><span class="syl-meta">${c.weeks.length} weeks · ${esc(levelName(c.level))}${prog(c)}</span></span></a>`).join('')}</div></section></div>`;
         return;
       }
@@ -3961,7 +3961,7 @@
     ['docket', 'Current Events', 'Identify a case on the Court’s current docket from clues revealed one at a time. Fewer clues, more points.'],
     ['author', 'Who Wrote It?', 'Name the justice who wrote the opinion of the Court in a landmark case.'],
     ['timeline', 'Timeline', 'Put four landmark cases in the order they were decided.'],
-    ['guide', 'Guide Quiz', 'New: ten questions drawn from the Guide, with its explanation after each answer. Open it from a course outline to quiz only that course’s topics.'],
+    ['guide', 'Guide Quiz', 'Ten questions drawn from the Guide, with its explanation after each answer. Open it from a course outline to quiz only that course’s topics.'],
   ];
   // Games opened from a course outline are scoped to that outline's cases and Guide topics: #/quiz/games/<game>/<ol-deck>
   let gScope = null;
