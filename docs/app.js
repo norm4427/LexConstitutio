@@ -784,7 +784,7 @@
   function viewSaved(params) {
     if (params && params.get('tab') === 'trail' && window.LexResearch) return LexResearch.viewTrail();
     const tab = params && params.get('tab') === 'read' ? 'read' : 'saved';
-    const tabs = `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved" class="${tab === 'saved' ? 'on' : ''}">Saved <span class="n">${saved.size}</span></a><a role="tab" href="#/saved?tab=read" class="${tab === 'read' ? 'on' : ''}">Read <span class="n">${readList.length}</span></a><a role="tab" href="#/saved?tab=trail">Trail</a></div>`;
+    const tabs = `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved" class="${tab === 'saved' ? 'on' : ''}">Saved <span class="n">${saved.size}</span></a><a role="tab" href="#/saved?tab=read" class="${tab === 'read' ? 'on' : ''}">Read <span class="n">${readList.length}</span></a><a role="tab" href="#/casebooks">Casebooks <span class="n">${window.LexCasebooks ? LexCasebooks.count() : 0}</span></a><a role="tab" href="#/saved?tab=trail">Trail</a></div>`;
     const head = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>My list</span></div>
         <h1>My list</h1><p>${tab === 'read' ? 'Articles you have marked as read, most recent first.' : 'Articles you have saved.'} Stored in this browser only.</p>${tabs}</div>`;
     if (tab === 'read') {
@@ -1644,6 +1644,7 @@
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a>${pend ? '<span>/</span><a href="#/docket">Current docket</a>' : c.y ? `<span>/</span><a href="${hashFor('scotus', { era: (ERAS.find(e => c.y >= e.from && c.y < e.to) || {}).id })}">${c.y}</a>` : ''}</div>
         <h1>${esc(c.n)}</h1>
         <div class="publine">${c.cit ? esc(c.cit) + ' · ' : ''}${c.dec ? 'Decided ' + esc(fmtDate(c.dec)) : 'October Term ' + esc(c.t)}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}${pend && pend.lower ? ' · from the ' + esc(pend.lower) : ''}</div>
+        <div id="case-cb" class="cb-case-row"></div>
         <div id="case-overruled"></div>
         <div id="case-citator"></div>
         <div id="case-issues" class="cit-issues-row"></div>
@@ -1710,6 +1711,7 @@
       </aside>
     </div></div>`;
 
+    if (window.LexCasebooks) LexCasebooks.mountCase(document.getElementById('case-cb'), c);   // "Add to casebook" (app-casebooks.js)
     // the court of appeals decision the Court reviewed (app-circuits.js, data/sc-lower.js)
     { const tk = routeToken; loadScriptOnce('app-circuits.js').then(() => { if (tk === routeToken) window.LexCircuits.mountBelow(document.getElementById('case-below'), c.id); }).catch(() => {}); }
     // U.S. Code sections and federal rules the opinion cites (app-code.js, usc/bycase on the R2 mirror)
@@ -4357,7 +4359,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', statutes: 'code', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', statutes: 'code', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4370,6 +4372,7 @@
       case 'author': viewAuthor(seg.slice(1).join('/'), params); break;
       case 'journals': viewJournals(); break;
       case 'saved': viewSaved(params); break;
+      case 'casebooks': window.LexCasebooks ? LexCasebooks.view(seg, params) : viewNotFound(); break;
       case 'notes': window.LexAnnot ? LexAnnot.renderNotesPage(app) : viewNotFound(); break;
       case 'impact': viewImpact(params); break;
       case 'scotus': viewScotus(params); break;

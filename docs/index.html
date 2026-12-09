@@ -23,29 +23,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202612082021">
-  <link rel="stylesheet" href="styles-v2.css?v=202612082021">
-  <link rel="stylesheet" href="styles-books.css?v=202612082021">
-  <link rel="stylesheet" href="styles-v3.css?v=202612082021">
-  <link rel="stylesheet" href="styles-docket.css?v=202612082021">
-  <link rel="stylesheet" href="styles-quiz.css?v=202612082021">
-  <link rel="stylesheet" href="styles-flashcards.css?v=202612082021">
-  <link rel="stylesheet" href="styles-constitution.css?v=202612082021">
-  <link rel="stylesheet" href="styles-learn.css?v=202612082021">
-  <link rel="stylesheet" href="vendor/pdfjs/text_layer.css?v=202612082021">
-  <link rel="stylesheet" href="styles-pdf.css?v=202612082021">
-  <link rel="stylesheet" href="styles-search.css?v=202612082021">
-  <link rel="stylesheet" href="styles-research.css?v=202612082021">
-  <link rel="stylesheet" href="styles-network.css?v=202612082021">
-  <link rel="stylesheet" href="styles-citator.css?v=202612082021">
+  <link rel="stylesheet" href="styles.css?v=202612090129">
+  <link rel="stylesheet" href="styles-v2.css?v=202612090129">
+  <link rel="stylesheet" href="styles-books.css?v=202612090129">
+  <link rel="stylesheet" href="styles-v3.css?v=202612090129">
+  <link rel="stylesheet" href="styles-docket.css?v=202612090129">
+  <link rel="stylesheet" href="styles-quiz.css?v=202612090129">
+  <link rel="stylesheet" href="styles-flashcards.css?v=202612090129">
+  <link rel="stylesheet" href="styles-constitution.css?v=202612090129">
+  <link rel="stylesheet" href="styles-learn.css?v=202612090129">
+  <link rel="stylesheet" href="vendor/pdfjs/text_layer.css?v=202612090129">
+  <link rel="stylesheet" href="styles-pdf.css?v=202612090129">
+  <link rel="stylesheet" href="styles-search.css?v=202612090129">
+  <link rel="stylesheet" href="styles-research.css?v=202612090129">
+  <link rel="stylesheet" href="styles-network.css?v=202612090129">
+  <link rel="stylesheet" href="styles-citator.css?v=202612090129">
   <link rel="alternate" type="application/atom+xml" title="Lex Constitutio: new articles" href="feeds/new-articles.xml">
   <link rel="alternate" type="application/atom+xml" title="Lex Constitutio: newly decided cases" href="feeds/decided-cases.xml">
-  <link rel="stylesheet" href="styles-opinion.css?v=202612082021">
-  <link rel="stylesheet" href="styles-stats.css?v=202612082021">
-  <link rel="stylesheet" href="styles-assistant.css?v=202612082021">
-  <link rel="stylesheet" href="styles-circuits.css?v=202612082021">
-  <link rel="stylesheet" href="styles-code.css?v=202612082021">
-  <link rel="stylesheet" href="styles-doctrines.css?v=202612082021">
+  <link rel="stylesheet" href="styles-opinion.css?v=202612090129">
+  <link rel="stylesheet" href="styles-stats.css?v=202612090129">
+  <link rel="stylesheet" href="styles-assistant.css?v=202612090129">
+  <link rel="stylesheet" href="styles-circuits.css?v=202612090129">
+  <link rel="stylesheet" href="styles-code.css?v=202612090129">
+  <link rel="stylesheet" href="styles-doctrines.css?v=202612090129">
+  <link rel="stylesheet" href="styles-casebooks.css?v=202612090129">
   <script>
     (function () {
       var t = localStorage.getItem('cl-theme');
@@ -97,6 +98,7 @@
           <div class="nav-dd-menu" role="menu">
             <a role="menuitem" href="#/saved">Saved <span id="saved-count-dd">0</span></a>
             <a role="menuitem" href="#/saved?tab=read">Read <span id="read-count">0</span></a>
+            <a role="menuitem" href="#/casebooks">Casebooks <span id="casebooks-count">0</span></a>
             <a role="menuitem" href="#/notes">Notes <span id="notes-count">0</span></a>
             <a role="menuitem" href="#/saved?tab=trail">Research trail <span id="trail-count">0</span></a>
           </div>
@@ -120,7 +122,7 @@
       <div class="sm-col"><h4>Originalist's Corner</h4><ul><li><a href="#/corner">Topics and sources</a></li><li><a href="#/corner/constitution">The Annotated Constitution</a></li><li><a href="#/corner/constitution?mode=dict">Period dictionaries</a></li><li><a href="#/library">Library</a></li><li><a href="#/library/federalist">The Federalist</a></li><li><a href="#/library/documents">Founding documents</a></li><li><a href="#/library/statutes">Acts of the first Congresses</a></li></ul></div>
       <div class="sm-col"><h4>Books</h4><ul><li><a href="#/books">All books</a></li></ul></div>
       <div class="sm-col"><h4>Learning</h4><ul><li><a href="#/learn">Learning home</a></li><li><a href="#/doctrines">Doctrines</a></li><li><a href="#/guide">Guide</a></li><li><a href="#/syllabi">Course outlines</a></li><li><a href="#/class-syllabi">Class syllabi</a></li><li><a href="#/quiz">Flashcards</a></li><li><a href="#/quiz/decks">Flashcard decks</a></li><li><a href="#/quiz/stats">Flashcard stats</a></li></ul></div>
-      <div class="sm-col"><h4>My list</h4><ul><li><a href="#/saved">Saved</a></li><li><a href="#/saved?tab=read">Read</a></li><li><a href="#/notes">Notes</a></li><li><a href="#/saved?tab=trail">Research trail</a></li></ul></div>
+      <div class="sm-col"><h4>My list</h4><ul><li><a href="#/saved">Saved</a></li><li><a href="#/saved?tab=read">Read</a></li><li><a href="#/casebooks">Casebooks</a></li><li><a href="#/notes">Notes</a></li><li><a href="#/saved?tab=trail">Research trail</a></li></ul></div>
       <div class="sm-col"><h4>Site</h4><ul><li><a href="#/">Home</a></li><li><a href="#/data">Data &amp; feeds</a></li></ul></div>
     </div></nav>
   <footer class="footer">
@@ -134,7 +136,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>window.LC_VER='202612082021'</script>
+  <script>window.LC_VER='202612090129'</script>
   <script>
     // a side-by-side tab borrows the article index from the page around it instead of loading 20 MB again (app-split.js)
     (function () {
@@ -142,17 +144,18 @@
       document.write('<script src="data/articles.js?v=' + window.LC_VER + '"><\/script>');
     })();
   </script>
-  <script src="data/site-stats.js?v=202612082021"></script>
+  <script src="data/site-stats.js?v=202612090129"></script>
   <script>document.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('.nav-dd a'); if (l) setTimeout(function () { l.blur(); }, 0); });</script>
-  <script src="app-split.js?v=202612082021"></script>
-  <script src="app-companion.js?v=202612082021"></script>
-  <script src="app-research.js?v=202612082021"></script>
-  <script src="app-opinion.js?v=202612082021"></script>
-  <script src="app-annot.js?v=202612082021"></script>
-  <script src="app-network.js?v=202612082021"></script>
-  <script src="app-citator.js?v=202612082021"></script>
-  <script src="app-assistant.js?v=202612082021"></script>
-  <script src="app-search.js?v=202612082021"></script>
-  <script src="app.js?v=202612082021"></script>
+  <script src="app-split.js?v=202612090129"></script>
+  <script src="app-companion.js?v=202612090129"></script>
+  <script src="app-research.js?v=202612090129"></script>
+  <script src="app-casebooks.js?v=202612090129"></script>
+  <script src="app-opinion.js?v=202612090129"></script>
+  <script src="app-annot.js?v=202612090129"></script>
+  <script src="app-network.js?v=202612090129"></script>
+  <script src="app-citator.js?v=202612090129"></script>
+  <script src="app-assistant.js?v=202612090129"></script>
+  <script src="app-search.js?v=202612090129"></script>
+  <script src="app.js?v=202612090129"></script>
 </body>
 </html>

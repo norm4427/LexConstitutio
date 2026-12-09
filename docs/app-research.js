@@ -356,7 +356,7 @@
     return exportRows(items).map(({ a, folder, journal, topics }) => ['TY  - JOUR', ...(a.a || []).map(n => 'AU  - ' + n), 'TI  - ' + a.t, 'JO  - ' + journal, a.v ? 'VL  - ' + a.v : '', a.i ? 'IS  - ' + a.i : '',
       a.fp ? 'SP  - ' + a.fp : '', a.y ? 'PY  - ' + a.y : '', a.u ? 'UR  - ' + a.u : '', ...(a.tp || []).map(t => 'KW  - ' + (topicNames().get(t) || t)), folder ? 'N1  - Folder: ' + folder : '', 'ER  - '].filter(Boolean).join('\r\n')).join('\r\n\r\n') + '\r\n';
   }
-  const trailTabs = tab => `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved">Saved <span class="n">${store.get('cl-saved', []).length}</span></a><a role="tab" href="#/saved?tab=read">Read <span class="n">${store.get('cl-read', []).length}</span></a><a role="tab" href="#/saved?tab=trail" class="${tab === 'trail' ? 'on' : ''}">Trail <span class="n">${store.get(TK, []).length}</span></a></div>`;
+  const trailTabs = tab => `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved">Saved <span class="n">${store.get('cl-saved', []).length}</span></a><a role="tab" href="#/saved?tab=read">Read <span class="n">${store.get('cl-read', []).length}</span></a><a role="tab" href="#/casebooks">Casebooks <span class="n">${window.LexCasebooks ? LexCasebooks.count() : 0}</span></a><a role="tab" href="#/saved?tab=trail" class="${tab === 'trail' ? 'on' : ''}">Trail <span class="n">${store.get(TK, []).length}</span></a></div>`;
 
   function enhanceSaved() {
     const root = app(), bar = root.querySelector('.toolbar'), cards = root.querySelector('.cards');
@@ -407,7 +407,7 @@
 
   /* ---------------------------------------------------------------- research trail */
   const TK = 'cl-trail', TOFF = 'cl-trail-off', TMAX = 150;
-  const KINDS = { article: 'Article', case: 'Case', author: 'Author', justice: 'Justice', statutes: 'Statute', book: 'Book', overruled: 'Overruled precedents', stats: 'Statistics', check: 'Brief checker', guide: 'Guide', corner: 'Originalist’s Corner', library: 'Library', syllabi: 'Course outline', search: 'Search', docket: 'Docket', justices: 'Justices', books: 'Books', impact: 'Rankings', topics: 'Topics', journals: 'Journals', scotus: 'Supreme Court', data: 'Data', doctrine: 'Guide' };
+  const KINDS = { article: 'Article', case: 'Case', author: 'Author', justice: 'Justice', statutes: 'Statute', book: 'Book', overruled: 'Overruled precedents', stats: 'Statistics', check: 'Brief checker', guide: 'Guide', corner: 'Originalist’s Corner', library: 'Library', syllabi: 'Course outline', search: 'Search', docket: 'Docket', justices: 'Justices', books: 'Books', impact: 'Rankings', topics: 'Topics', journals: 'Journals', scotus: 'Supreme Court', data: 'Data', doctrine: 'Guide', casebooks: 'Casebook' };
   let trailTimer = 0;
   function recordTrail() {
     clearTimeout(trailTimer);
