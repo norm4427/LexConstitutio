@@ -24,7 +24,7 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 
 **Case topic tags (local model)**
 - Cases get these when the model gives them 2 or more tags.
-- 1,732 cases were published by the Dec 7, 8 AM runner pass. The runner republishes every 4 hours as the job fills in.
+- Finished Dec 9: 29,111 cases read, 3,917 with 2+ verified tags are live (final publish Dec 9).
 
 **Free copies**
 - 336 Court-cited articles gained a free link on Dec 4.
@@ -60,10 +60,10 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 
 `scripts/local_llm_worker.ps1` (re)starts the jobs. It skips finished jobs and anything paused by a flag file. The runner calls it every 4 hours.
 
-| Job | State on Dec 7, 11 AM | ETA |
+| Job | State on Dec 9, 4:45 PM | ETA |
 |---|---|---|
-| `enrich_case_tags.py` (local model) | 9,308 of about 27,200 cases, about 400–490/hour | late Tue Dec 8 to early Wed Dec 9 |
-| `local_llm_splits.py` (local model) | queued behind the case tags in the worker | starts after the tags |
+| `enrich_case_tags.py` (local model) | finished: 29,111 read, 3,917 published | done |
+| `local_llm_splits.py` (local model, shares the GPU with `doctrine_stances.py`) | 70 of 5,661 flagged decisions read (restarted 4:38 PM; about 200/hour in the first minutes, rough) | about Thu Dec 10 to Fri Dec 11 |
 | `core_cites.py --loop` | idle; polls for new CORE texts | — |
 | `courtlistener_daily.py` (started by the worker each runner pass; stops at the rate limit) | about 1,300 cases left, about 125/day (429s are normal) | mid-December |
 | Daily media backlog (`media_daily.ps1`, 8 AM) | NYT about 8,000 left at 450/day; Chronicling America about 2,200 left; 1,862 OpenAlex author records left | NYT about Dec 22, Chronicling America about Dec 8–9, authors in a few days |
@@ -103,11 +103,10 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 1. **Circuit courts phase 3:** the split scripts are merged (PR 1); next comes the model check after the tags, then the Splits page. A separate thread owns this. Phase 4 is a likelihood score, a watchlist and older years. The handoff is in `PLANS/circuit-courts.md`.
    - Delete the 55 GB bulk dump only after the final rebuild is confirmed.
    - Dec 7: the Supreme Court decision-below import (`PLANS/scotus-lower-courts.md`) is finished and no longer needs the dump; check the circuit splits work before deleting it.
-2. **About Dec 9, case tags finish.** Run a final `enrich_case_tags.py --publish`, then stamp, fix_text and push.
-   - The worker then moves to the next queued local job, the splits check.
-   - If none is queued, the owner allowed resuming the briefs only as a last resort.
+2. **Done Dec 9: case tags finished** (3,917 cases live); final publish, stamp, fix_text, pushed.
+   - The worker moved on to the splits check (running). Briefs stay paused (`data/raw/aibriefs/PAUSED`).
 3. **Free copies:** done Dec 6 (3 applied, 1 dropped). Never run `open_copies.py`.
-4. **Phase 8 final catch-up:** rebuild everything, stamp, fix_text, push, and update this file.
+4. **Done Dec 9: phase 8 catch-up.** Rebuilt case tags, AI abstracts (2,282), enrichment (8,210 articles), full-text citations (390,138 article->case links, unchanged) and site stats; stamped, fix_text, pushed. Still to come from outside data: the last 50 book lookups (then `books_citers.py`) and any new CORE texts.
 5. **On hold until the owner says go:**
    - research assistant phase 3;
    - prediction-model text features (`PLANS/prediction-text-features.md`);
