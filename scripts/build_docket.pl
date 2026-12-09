@@ -33,7 +33,10 @@ for my $f (glob "$D/cal-*.txt") {
   my ($label) = $f =~ /cal-(\w+)\.txt/; my ($year) = $label =~ /(\d{4})/;
   my @lines = split /\n/, slurp($f) =~ s/\r//gr;
   my $split;
-  for (@lines) { if (/^(.*?\b(?:Monday|Tuesday|Wednesday|Thursday|Friday),\s+\w+\s+\d+.*?)\b((?:Monday|Tuesday|Wednesday|Thursday|Friday),)/) { $split = length($1); last } }
+  # right-column docket numbers sit far from the left margin and left of the right-hand date header, so the header position alone cuts them off:
+  # split where the right column's docket numbers start (left-column ones start in the first 15 columns)
+  for (@lines) { while (/\b\d{2}-[0-9A-Z]{1,5}\b/g) { my $c = $-[0]; $split = $c if $c >= 15 && (!defined $split || $c < $split) } }
+  unless (defined $split) { for (@lines) { if (/^(.*?\b(?:Monday|Tuesday|Wednesday|Thursday|Friday),\s+\w+\s+\d+.*?)\b((?:Monday|Tuesday|Wednesday|Thursday|Friday),)/) { $split = length($1); last } } }
   my @cols = ([], []);
   for my $l (@lines) {
     if (defined $split && length($l) > $split) { push @{ $cols[0] }, substr($l, 0, $split); push @{ $cols[1] }, substr($l, $split) }
@@ -43,7 +46,11 @@ for my $f (glob "$D/cal-*.txt") {
   for my $col (@cols) {
     my ($date, $cur);
     for my $l (@$col) {
-      if ($l =~ /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday),\s+(\w+)\s+(\d{1,2})\b/) { $date = iso($1, $2, $year); $cur = undef; next }
+      if ($l =~ /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday),\s+(\w+)\s+(\d{1,2})\b/) {
+        $date = iso($1, $2, $year); $cur = undef;
+        # the first case of a sitting can share the date line ("25-170  Monday, October 5")
+        if ($l =~ /^\s*(\d{2}-[0-9A-Z]{1,5})\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday),/) { my $dk = $1; $cur = $dk; $sched{$dk} //= $date; push @{ $days{$date} }, $dk }
+        next }
       if ($l =~ /^\s*(\d{2}-[0-9A-Z]{1,5})\b(?:\s+\(\d+\))?/) {
         my $dk = $1; $cur = $dk; next unless $date;
         $sched{$dk} //= $date; push @{ $days{$date} }, $dk unless grep { $_ eq $dk } @{ $days{$date} || [] };
@@ -67,7 +74,7 @@ my %tr;
 
 # ------------------------------------------------------------------ docket pages
 my @cases; my $decidedCount = 0;
-my @dockets = grep { length } map { s/\s+//gr } split /\n/, slurp("$D/dockets.txt");
+my %seenDk; my @dockets = grep { length && !$seenDk{$_}++ } map { s/\s+//gr } split /\n/, slurp("$D/dockets.txt");
 for my $dk (@dockets) {
   my $h = slurp("$D/d-$dk.html");
   my $o = $oyez{$dk};

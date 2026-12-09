@@ -103,8 +103,8 @@ for c in dk['cases']:
     d = (c.get('d') or '').lower()
     if d in audio and not c.get('argued') and (c.get('sched') or iso) <= iso:
         c['argued'] = c.get('sched') or iso
-    elif c.get('argued') == iso and d not in audio:
-        del c['argued']   # argued today, recording not posted yet
+    elif c.get('argued') and c['argued'] >= iso and d not in audio:
+        del c['argued']   # argued today (or not yet argued), recording not posted yet
 argued_week = [c for c in dk['cases'] if c.get('argued') and (today - datetime.date.fromisoformat(c['argued'])).days < 7]
 save_js(DOCKET, head, dk)
 say('  argued in the last 7 days, audio on the case page:', ', '.join(f"{c['d']} ({c['argued']})" for c in argued_week) or 'none')
