@@ -138,6 +138,14 @@ def _split_footnotes(lines):
             elif n < len(idx) // 3:
                 continue
             start = i
+            # a bare number whose note's first line came out just above it (Fourth Circuit PDFs): the line before that ends with
+            # the mark, and the line between starts the note
+            if m.group(2) and m.end() == len(s) and n >= 2 and re.match(r'[A-Z“"(]', pg[idx[n - 1]][1]) \
+                    and re.search(r'(?:[A-Za-z.,;:”"’)\]]\s?)' + m.group(2) + r'$', pg[idx[n - 2]][1]):
+                start = idx[n - 1]
+                before = (start, m.group(2), i)
+            else:
+                before = None
             break
         if start is None:
             body.extend(pg)
@@ -147,8 +155,15 @@ def _split_footnotes(lines):
         body.extend(pg[:start])
         body.append((0, '', 'P'))
         cur = None
-        for x in pg[start:]:
-            if x[2] != 'L':
+        for ii, x in enumerate(pg[start:], start):
+            if x[2] != 'L' or re.fullmatch(r'\((?:Continued|continued)\)', x[1].strip()):
+                continue
+            if before and ii == before[0]:
+                cur = [before[1], [x]]
+                notes.append(cur)
+                continue
+            if before and ii == before[2]:
+                nf = int(before[1]) + 1
                 continue
             m = re.match(r'^(?:(\*{1,3}|†|‡)(?:\s+|$)|(\d{1,3})\s*(?=[A-Z“"(\[§]|$)|(\d{1,3})\s+(?=\d))', x[1])
             if m and m.group(3):

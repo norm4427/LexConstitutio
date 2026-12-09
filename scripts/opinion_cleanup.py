@@ -487,8 +487,8 @@ FURN_WORDS = {'USCA', 'Case', 'Document', 'Date', 'Filed', 'Page', 'of', 'Appell
 def word_diff(old, new):
     """Verbatim check: words in one version and not the other, after crediting rejoined words (a word gained whose two halves
     were lost) and page furniture. Returns (lost, gained) Counters of what is left unexplained."""
-    def words(d):
-        return collections.Counter(w for p in paras_of(d) for w in re.findall(r'[A-Za-z]+', p[0]))
+    def words(d):                     # ligatures read as their letters, so 'oﬃcer' and 'officer' are the same word
+        return collections.Counter(w for p in paras_of(d) for w in re.findall(r'[A-Za-z]+', re.sub('[ﬀ-ﬆ]', lambda m: LIG[m.group(0)], p[0])))
     wo, wn = words(old), words(new)
     gained, lost = wn - wo, wo - wn
     for w, n in list(gained.items()):
