@@ -89,6 +89,7 @@ a.code-title:hover { border-color: var(--accent); }
 .usc-note blockquote { margin: 6px 0 6px 12px; padding-left: 10px; border-left: 3px solid var(--line-2); }
 .code-case-h { font-size: 15px; margin: 14px 0 6px; }
 .code-case-h small { color: var(--ink-3); font-weight: 400; }
+.code-case .tag { display: inline-block; white-space: nowrap; margin-bottom: 4px; }   /* never break inside a citation such as 42 U.S.C. § 1983 */
 .code-case .tag .n { opacity: .65; font-size: 11px; }
 @media (max-width: 900px) { .code-cols { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {

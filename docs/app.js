@@ -1036,7 +1036,7 @@
   const impactTitle = m => m[3] ? `Cited in ${fmt(m[2])} later Supreme Court opinion${m[2] === 1 ? '' : 's'} (CourtListener citation data; decided after the Caselaw Access Project's data ends, so no PageRank)` : `Cited in ${fmt(m[2])} later Supreme Court opinion${m[2] === 1 ? '' : 's'}; citation PageRank in the top ${topPct(m)}% of American cases (Caselaw Access Project)`;
   function caseCard(c, m) {
     const summary = c.ds || c.h || c.q || '';
-    return `<article class="card case-card">
+    return `<article class="card case-card">${window.LexCasebooks ? LexCasebooks.quickBtn(c) : ''}
       <div class="card-meta">${c.cit ? `<span class="jn">${esc(c.cit)}</span>` : ''}${c.dec ? `<span>Decided ${esc(fmtDate(c.dec))}</span>` : `<span>Term ${esc(c.t)}</span>`}${c.d ? `<span>No. ${esc(c.d)}</span>` : ''}${m ? `<span class="cites" title="${esc(impactTitle(m))}">${citeIcon}${fmt(m[2])}</span>` : ''}</div>
       <h3><a href="#/case/${esc(c.id)}">${esc(c.n)}</a></h3>
       ${summary ? `<p class="abs">${esc(summary)}</p>` : ''}
@@ -1087,7 +1087,7 @@
       <section class="section" style="padding-top:36px">
         <div class="section-head"><div><h2 style="font-size:26px">Cases</h2></div></div>
         <div class="suggest" style="margin:0 0 18px">${filters.map(([k, label, p]) => `<a class="chip ${f === k ? 'on' : ''}" href="${hashFor('docket', { f: k })}">${label} · ${K.cases.filter(p).length}</a>`).join('')}</div>
-        <div class="cards">${list.map(e => { const st = docketStatus(e); const merits = e.briefs.filter(b => ['petitioner', 'respondent', 'united-states', 'reply'].includes(b.k)).length; return `<article class="card case-card">
+        <div class="cards">${list.map(e => { const st = docketStatus(e); const merits = e.briefs.filter(b => ['petitioner', 'respondent', 'united-states', 'reply'].includes(b.k)).length; return `<article class="card case-card">${window.LexCasebooks ? LexCasebooks.quickBtn(e) : ''}
           <div class="card-meta"><span class="status status-${st.k}">${esc(st.label)}</span><span>No. ${esc(e.d)}</span>${e.lower ? `<span>${esc(e.lower)}</span>` : ''}</div>
           <h3><a href="#/case/${esc(e.id)}">${esc(e.n)}</a></h3>
           ${e.q || e.ds ? `<p class="abs">${esc(e.q || e.ds)}</p>` : ''}
