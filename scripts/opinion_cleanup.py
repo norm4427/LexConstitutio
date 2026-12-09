@@ -234,7 +234,7 @@ def hyph_inword(w1, w2):
 
 RX_HSP = re.compile(r"(?<![A-Za-z-])([A-Za-z]*?)([A-Za-z]+)- ([a-z]+)\b")
 RX_HIN = re.compile(r"(?<![A-Za-z-])([A-Za-z]+)-([a-z]+)(?![A-Za-z-])")
-RX_SBP = re.compile(r"(?<=[A-Za-z0-9)\]”\"’]) (?=[,;:](?:\s|$))")
+RX_SBP = re.compile(r"(?:(?<=[A-Za-z0-9)\]”\"’])|(?<=[A-Za-z]\.)) (?=[,;:](?:\s|$))")   # after a word, number, bracket or abbreviation ("Inc. ,"), not an ellipsis
 RX_STAR = re.compile(r"(?:(?<=\s)|^)\*(\d{1,4}) (?=\S)")
 RX_CITEPAGE = re.compile(r"^\d+ (?:F\.(?:2d|3d|4th)?|F\. ?App'x|U\.S\.|S\. ?Ct\.) (\d+)$")
 
@@ -382,6 +382,8 @@ TESTS = [
     ('§ 1291 , we affirm', '§ 1291, we affirm'),
     ('as follows : “The', 'as follows: “The'),
     ('inspection . . ., that', 'inspection . . ., that'),
+    ('Haydel Enters., Inc. , 783 F.3d', 'Haydel Enters., Inc., 783 F.3d'),
+    ('omitted . . . , and', 'omitted . . . , and'),
     ('he has suﬀered', 'he has suffered'),
     ('We aﬃrm', 'We affirm'),
     ('the Federal- courts', 'the Federal courts', 'scotus'),
