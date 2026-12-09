@@ -358,7 +358,7 @@
         ${s.st ? `<div class="code-status">${esc({ repealed: 'Repealed', transferred: 'Transferred', omitted: 'Omitted', renumbered: 'Renumbered', reserved: 'Reserved', vacant: 'Vacant' }[s.st] || s.st)}${s.st === 'transferred' || s.st === 'renumbered' ? ': see the note below for where it went' : ''}</div>` : ''}
         ${flagHtml(UNC(t, k))}
         ${tab === 'text' ? holdHtml((window.USC_HOLD || {})[`${t}/${k}`]) : ''}
-        <div class="publine">${[cr ? RULES[cr[1]][1] : J ? (J.codes ? ((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + (meta.h || '')) : /cons$/.test(t) ? (meta.h || '') : `${J.name}, ${J.tl || 'Title'} ${J.num}, ${meta.h || ''}`) : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${hDate(enacted[1])}`, lastAm && lastAm[1] && `${HL ? 'latest action' : 'last amended'} ${hDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}</div>
+        <div class="publine">${[cr ? RULES[cr[1]][1] : J ? (J.codes ? ((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + (meta.h || '')) : /cons$/.test(t) ? (meta.h || '') : `${J.name}, ${J.tl || 'Title'} ${J.num}, ${meta.h || ''}`) : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${hDate(enacted[1])}`, lastAm && lastAm[1] && `${HL ? 'latest action' : 'last amended'} ${hDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}${tab === 'text' && window.LexFocus ? LexFocus.button() : ''}</div>
         <div class="seg code-tabs" role="tablist">${tabs.map(([id, lab]) => `<a role="tab" class="${tab === id ? 'on' : ''}" href="${secHref(t, k, sub, id === 'text' ? undefined : id)}">${lab}</a>`).join('')}</div>
         <div id="code-pane"></div>
         <div class="code-pn">${prev ? `<a class="btn btn-ghost" href="${secHref(t, prev.k)}">← ${esc(label(t, prev.k))}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${secHref(t, next.k)}">${esc(label(t, next.k))} →</a>` : ''}</div>
@@ -385,6 +385,11 @@
       </aside></div></div>`;
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
     mountToc(O, f, t, k, L);
+    if (tab === 'text' && window.LexFocus) {
+      const col = app.querySelector('.code-sec > div');
+      LexFocus.attach(col.querySelector('.publine .lf-btn'), { target: col, hide: '.crumbs, .code-tabs, #code-nod-preview', doc: 'code:' + (J ? J.key + ':' : '') + t, ch: k,
+        chLabel: `${cite(t, k)} ${s.h || ''}`.trim(), title: J ? `${J.short}, ${tlab(J, t)}` : `Title ${t.replace(/a$/, ' App.')}, U.S. Code`, cite: cite(t, k), href: kk => secHref(t, kk) });
+    }
     const pane = document.getElementById('code-pane');
     if (tab === 'citing' || tab === 'notes-of-decisions') return paneCites(pane, t, k, s, cnt, tab, params);
     if (tab === 'history') return paneHistory(pane, t, k, s);

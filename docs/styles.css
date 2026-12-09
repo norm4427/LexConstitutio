@@ -636,3 +636,35 @@ body.ws-on .oc-btn { bottom: 14px; right: 14px; }
 .syl-beside { margin: 14px 0 0; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--bg-elev); }
 .syl-beside > summary { cursor: pointer; color: var(--ink); } .syl-beside > summary small { color: var(--ink-3); font-size: 12.5px; margin-left: 4px; }
 .syl-beside[open] > summary { margin-bottom: 8px; }
+/* Focus mode (app-focus.js): only the text and a notes panel; the rest of the page is hidden with .lf-hide */
+.lf-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; vertical-align: -3px; margin-right: 5px; }
+body.lf-on { --lf-w: min(420px, 38vw); padding-top: 48px; }
+body.lf-on .lf-hide, body.lf-on .lf-btn, body.lf-on [data-np-toggle] { display: none !important; }
+body.lf-on #app, body.lf-on .lf-anc { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; width: auto !important; min-height: 0 !important; transform: none !important; animation: none !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+body.lf-on .lf-target { max-width: 780px; margin: 0 auto !important; padding: 22px 24px 90px; box-sizing: border-box; float: none; position: static; width: auto; }
+body.lf-on .lf-target.lf-wide { max-width: none; padding: 0 0 60px; }
+body.lf-on.lf-notes-on { padding-right: var(--lf-w); }
+body.lf-on .np-open { padding-right: 0 !important; padding-bottom: 0 !important; }
+body.lf-on .op-bar { top: 48px; }
+.lf-bar { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 18px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.lf-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: var(--ink-3); }
+.lf-t b { color: var(--ink); font-family: var(--serif); font-size: 16px; font-weight: 600; margin-right: 10px; }
+.lf-nb { font: inherit; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink-2); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
+.lf-nb.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.lf-x { border: 0; background: transparent; color: var(--ink-2); font-size: 26px; line-height: 1; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; }
+.lf-x:hover, .lf-nb:hover { background: var(--bg-sunk); color: var(--ink); }
+.lf-notes { position: fixed; z-index: 55; top: 48px; right: 0; bottom: 0; width: var(--lf-w); box-sizing: border-box; display: flex; flex-direction: column; background: var(--bg-elev); border-left: 1px solid var(--line); }
+.lf-notes[hidden] { display: none; }
+.lf-nh { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px 8px; font-size: 12.5px; color: var(--ink-3); border-bottom: 1px solid var(--line); }
+.lf-nh b { color: var(--ink-2); font-weight: 600; }
+.lf-nh a { white-space: nowrap; }
+.lf-foot { margin: 0; padding: 6px 14px 10px; font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--line); }
+@media (max-width: 899px) {
+  body.lf-on.lf-notes-on { padding-right: 0; padding-bottom: 50vh; }
+  body.lf-on .lf-target { padding: 14px 16px 60px; }
+  .lf-notes { top: auto; left: 0; width: auto; height: 50vh; border-left: 0; border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -20px rgb(0 0 0 / .4); }
+  .lf-t span { display: none; }
+}
+@media print { .lf-ui { display: none !important; } body.lf-on { padding: 0 !important; } }
+.ai-brief h2 .lf-btn { float: right; margin-top: 2px; }
+.publine .lf-btn { margin-left: 10px; vertical-align: 1px; padding: 4px 10px; }
