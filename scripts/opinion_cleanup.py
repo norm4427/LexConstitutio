@@ -632,7 +632,8 @@ def do_apply():
     tag = f'{kind}{"_dry" if dry else ""}'
     json.dump({'totals': dict(tot), 'lost_words_top': lost_all.most_common(300), 'notes': notes, 'seconds': round(__import__('time').time() - t0)},
               open(f'{OUT}/apply_{tag}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    open(f'{OUT}/changed_{tag}.txt', 'w', encoding='utf-8').write('\n'.join(sorted(changed)) + '\n')
+    open(f'{OUT}/changed_{tag}.txt', 'w', encoding='utf-8', newline='
+').write('\n'.join(sorted(changed)) + '\n')
     print('done', tag, json.dumps(dict(tot)), 'notes', len(notes))
 
 

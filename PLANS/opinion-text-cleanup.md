@@ -59,6 +59,16 @@ guessing words. Ambiguous "x- y" cases with no evidence either way are left as t
   In samples the only words lost were running heads (case name and docket repeated on every page).
 - Originals of every rewritten shard are copied to `data/raw/opclean/backup/` before the write.
 
-## Dry-run totals (Dec 8)
+## Applied (Dec 8, owner approved "roll that into the site")
 
-See the report in the project thread; filled in after the run.
+- Supreme Court: 13,948 shards read, 10,282 rewritten (606 in docs/data/op, committed; 9,676 in data/raw/op_r2, uploaded to
+  R2 scotus/op). Fixes: 28,367 stray OCR hyphens, 5,348 kept line-break hyphens rejoined, 400 "x- y" rejoined, 185 compounds,
+  192 paragraphs merged, 43,709 spaces before , ; : removed, 179 ligatures.
+- Circuits: 113,132 shards read, 72,905 rewritten and uploaded to R2 circuit/op; 44,963 PDF-text opinions rebuilt (7 kept their
+  old text after failing the verbatim check, listed in data/raw/opclean/apply_circuit.json). On the others: 27,177 inline star
+  pages turned into page markers, 51,522 kept line-break hyphens and 10,186 "x- y" breaks rejoined, 2,728 compounds,
+  335 paragraphs merged, 480,811 spaces before punctuation removed.
+- New shards: `build_circuits.py` reads PDF text with pdftext.py by default (LC_PDF_REBUILD=0 turns it off), and every opinion
+  builder (build_opinions, build_opinions_r2, build_opinions_slip, build_circuits, circuit_daily) runs `clean_doc` before writing.
+- To undo a file: copy it back from `data/raw/opclean/backup/<same path>` and re-upload it (rclone copy to the same R2 key).
+  Changed lists: `data/raw/opclean/changed_scotus.txt`, `changed_circuit.txt`.
