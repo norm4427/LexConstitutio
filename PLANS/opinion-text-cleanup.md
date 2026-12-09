@@ -1,0 +1,64 @@
+# Opinion text cleanup (Dec 2026)
+
+Formatting artifacts in the opinion reader's text, Supreme Court and courts of appeals, and the deterministic fixes for them.
+Words stay verbatim: only line-break hyphens, page furniture, spacing and encoding change. Scripts: `scripts/opinion_cleanup.py`
+(audit, cleaner, tests, apply) and `scripts/pdftext.py` (paragraph rebuild for opinions CourtListener holds as PDF text).
+
+## Where the text comes from
+
+| Source | Shards | How the text was made | Main artifacts |
+|---|---|---|---|
+| Supreme Court, CAP (U.S. Reports scans) | ~13,200 (docs/data/op, data/raw/op_r2 -> R2 scotus/op) | OCR of the printed reports, lines already joined | stray hyphens between whole words ("without- its consent"), kept line-break hyphens ("Denaturali-zation"), old typographic spacing before ; and : ("as follows :") |
+| Supreme Court, slip opinions 2014-2025 | ~700 | supremecourt.gov PDFs, `build_opinions_slip.py` (already dehyphenates) | a word broken across a paragraph or page break ("fac- / tual") |
+| Circuits, CourtListener HTML (harvard/lawbox/columbia) | ~85,600 opinions | HTML with page labels | kept line-break hyphens ("Camp Pendle-ton", "nonfrivo-lous"), "unrea- sonable", inline star pages ("*612 The False Claims Act"), spaces before commas around linked cites ("Arthur , 339 Ark. 149 , 3 S.W.3d"), ligatures |
+| Circuits, CourtListener PDF text (`<pre>`) | ~45,100 opinions (34%) | the court's PDF as text, one line per PDF line | every PDF line its own paragraph (double-spaced courts), the text cut at every linked citation, page headers ("USCA11 Case: 21-14454 Document: 35-1 Date Filed: ... Page: 3 of 21"), running heads ("2 Opinion of the Court 21-14454", "No. 11-1888 3", "OSTERGREN v. CUCCINELLI"), page numbers, footnotes printed in the middle of sentences at each page foot, "con- cluded", small capitals split ("U NITED S TATES"), ligatures (ﬁ ﬀ), private-use brace glyphs |
+
+## Audit (sample of 900 shards, Dec 8)
+
+Counts per 300 shards: circuit hyphen-space breaks 1,924, kept in-word hyphens (many real compounds) 5,996, page headers 1,116,
+ligatures 483, paragraphs broken mid-sentence 7,259, star pages inline 140; Supreme Court hyphen-space 819 (repo) / 694 (R2),
+space before punctuation 2,211 / 1,240. Full counts from the dry run are below.
+
+## Fixes (deterministic)
+
+Word evidence is `data/raw/opclean/vocab.json`: counts of every word and hyphenated word in all 127,000 shards (tokens next to
+a "- " break excluded).
+
+1. **Line-break hyphen with a space** ("unrea- sonable"): rejoin when the joined word is on record and at least 5 times as
+   common as the hyphenated form; keep the hyphen (drop the space) when the hyphenated compound is on record ("state- created",
+   "class- action", "fifteen- page"); leave suspended hyphens ("pre- and post-trial"). Function words never form compounds
+   ("it- is"). Supreme Court OCR only: a hyphen between two common whole words with neither form on record is OCR noise and
+   becomes a space ("without- its consent"); in circuit PDF text the same pattern was a printed hyphen and stays.
+2. **Kept in-word line-break hyphen** ("Pendle-ton", "Gran-dison", "connex-ion"): rejoin only when the joined word is at least
+   20 times as common, neither half is a common word on its own, and the first half is not a prefix. Real compounds and old
+   spellings stay ("fire-arm", "to-day", "co-operate", "re-entered", "case-by-case").
+3. **Paragraph broken on a hyphen** ("fac-" / "tual findings"): merged under rule 1.
+4. **Space before , ; :** after a word, number or bracket (not after an ellipsis).
+5. **Ligatures** ﬀ ﬁ ﬂ ﬃ ﬄ -> ff fi fl ffi ffl; soft hyphens removed.
+6. **Inline star pages** in circuit text ("*612 ") become the reader's page markers when the number falls in the reporter's
+   page range for that decision; Westlaw stars ("at *3", "WL 123, *4") and Blackstone ("Commentaries *301") stay.
+7. **PDF-text opinions are re-read from the CourtListener rows** (`pdftext.py`, used by `build_circuits.py` when
+   `LC_PDF_REBUILD=1`): the `<pre>` pieces and the citation links between them form one text; page headers, recurring running
+   heads with a page number, docket lines and page numbers at a page edge are dropped; paragraphs come from first-line indents,
+   blank lines (single-spaced courts only), headings and short last lines; words broken at line ends are rejoined (rule 1 with
+   the PDF's line structure); footnotes are taken from the page foot (the next footnote number, after the body used it as a
+   mark) and become real footnotes with their mark in the text; footnotes whose mark is not found are listed after the opinion;
+   split small capitals are rejoined when the joined word is common and the remainder is not a word.
+8. The circuit caption compaction now stops at the first full paragraph, so section headings stay on their own line.
+
+Not changed: OCR misreadings inside words ("bahli", "tbe", "Blatchfoed") and stray punctuation, because fixing them would mean
+guessing words. Ambiguous "x- y" cases with no evidence either way are left as they are (about 30 per 180 shards).
+
+## Checks
+
+- `python scripts/opinion_cleanup.py --test`: 37 rule cases plus offset, star-page and paragraph-merge tests.
+- Hand review of about 200 random fixes across kinds (`--preview`): no false positives found in the final rules (an earlier
+  version turned "it- is" into "it-is" and "fifteen- page" into "fifteen page"; both rules were fixed).
+- Verbatim check for rebuilt opinions (`word_diff`): every word of the old text must be in the new one, apart from rejoined
+  halves and page furniture; a rebuild that loses more than 5% of its words is rejected and the old text is only cleaned.
+  In samples the only words lost were running heads (case name and docket repeated on every page).
+- Originals of every rewritten shard are copied to `data/raw/opclean/backup/` before the write.
+
+## Dry-run totals (Dec 8)
+
+See the report in the project thread; filled in after the run.

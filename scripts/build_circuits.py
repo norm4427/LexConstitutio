@@ -16,6 +16,12 @@ from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_opinions as b  # noqa: E402
+import pdftext  # noqa: E402
+
+# Opinions CourtListener holds as PDF text (<pre>, a third of the corpus): one text run per opinion (citation links between the
+# <pre> pieces stay in it), page furniture dropped, paragraphs and words rebuilt, footnotes separated (scripts/pdftext.py).
+# LC_PDF_REBUILD=1 turns it on.
+PDF_REBUILD = os.environ.get('LC_PDF_REBUILD', '0') == '1'   # on once the owner approves (Dec 2026)
 
 ROOT = 'data/raw/circuits'
 DOCS = 'docs/data'
@@ -430,6 +436,7 @@ def do_sample(root, n, seed):
 # ---------------------------------------------------------------- opinion HTML -> reader paragraphs
 
 CTRL = re.compile('[\x00-\x08\x0b\x0c\x0e-\x1f\x7f  ]')
+INLINE = {'span', 'a', 'em', 'i', 'b', 'strong', 'u', 'sup', 'sub', 'font', 'small', 'br'}
 BLOCK = {'p', 'div', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'tr', 'center', 'section', 'article', 'ul', 'ol', 'table', 'opinion'}
 SKIP_TAGS = {'head', 'script', 'style', 'title', 'attorneys', 'headmatter', 'syllabus', 'meta_data'}
 JUNK_LINE = re.compile(r'^\s*(?:Case: ?\S+\s+Document:|USCA\d* Case #|Appellate Case: ?\d|Document: ?\d|Date Filed: |Page: ?\d+|Page \d+ of \d+|Filed: ?\d{2}/|Entered on FLSD|Appeal: ?\d+\s+Doc:|Pg: ?\d+ of)')
@@ -470,7 +477,9 @@ class CLParser(HTMLParser):
         self.cap = None                     # {'tag','depth','kind','buf','a'} element whose text is captured/skipped
         self.fn = None                      # footnote body being read: {'id','label','paras','tag','depth'}
         self.pre = None                     # list of text pieces while inside <pre>
+        self.pre_open = False
         self.pend_stars = []
+        self.pdf_n = 0
 
     # -- paragraphs
     def ensure(self):
@@ -496,16 +505,50 @@ class CLParser(HTMLParser):
 
     def add_text_paras(self, raw):
         self.flush()
-        for t in text_paras(raw):
-            p = b.Para(0)
+        if not PDF_REBUILD:
+            for t in text_paras(raw):
+                p = b.Para(0)
+                p.add(t)
+                self.para = p
+                self.flush()
+            return
+        paras, fns = pdftext.pdf_paras(raw)
+        marks, texts = pdftext.place_marks([t for t, _ in paras], fns)
+        at = collections.defaultdict(list)
+        keys = []
+        for lab, t in fns:
+            self.pdf_n += 1
+            k = f'pdf{self.pdf_n}'
+            q = b.Para(0)
+            q.add(t)
+            q.ital, q.stars, q.notes = [], [], []
+            self.bodies.append({'id': k, 'label': lab, 'paras': [q] if q.text() else [], 'tag': '', 'depth': 0})
+            keys.append((k, lab))
+        for j, off, fi in marks:
+            at[j].append((off, keys[fi]))
+        for j, t in enumerate(texts):
+            p = b.Para(paras[j][1])
             p.add(t)
+            for off, (k, lab) in at.get(j, []):
+                p.notes.append([min(off, p.n), k, lab])
             self.para = p
             self.flush()
+
+    def end_pre(self):
+        if self.pre is not None:
+            raw, self.pre, self.pre_open = ''.join(self.pre), None, False
+            self.add_text_paras(raw)
 
     # -- tags
     def handle_starttag(self, tag, attrs):
         a = {k: (v or '') for k, v in attrs}
         cls = a.get('class', '').split()
+        if self.pre is not None and PDF_REBUILD and not self.cap:
+            if tag == 'pre':
+                self.pre_open = True
+                return
+            if tag not in INLINE:
+                self.end_pre()
         if self.cap:
             if tag == self.cap['tag']:
                 self.cap['depth'] += 1
@@ -536,6 +579,7 @@ class CLParser(HTMLParser):
         elif tag == 'pre':
             self.flush()
             self.pre = []
+            self.pre_open = True
         elif tag == 'blockquote':
             self.flush()
             self.bq += 1
@@ -578,8 +622,15 @@ class CLParser(HTMLParser):
                 self.fn = None
                 return
         if tag == 'pre' and self.pre is not None:
-            raw, self.pre = ''.join(self.pre), None
-            self.add_text_paras(raw)
+            if PDF_REBUILD:
+                self.pre_open = False           # the run goes on until a tag that is not inline
+            else:
+                raw, self.pre = ''.join(self.pre), None
+                self.add_text_paras(raw)
+        elif self.pre is not None and PDF_REBUILD and tag not in INLINE:
+            self.end_pre()
+            if tag == 'blockquote':
+                self.bq = max(0, self.bq - 1)
         elif tag == 'blockquote':
             self.flush()
             self.bq = max(0, self.bq - 1)
@@ -603,8 +654,7 @@ class CLParser(HTMLParser):
     def finish(self):
         self.close()
         if self.pre is not None:
-            self.add_text_paras(''.join(self.pre))
-            self.pre = None
+            self.end_pre()
         self.flush()
         if self.fn is not None:
             self.bodies.append(self.fn)
@@ -619,7 +669,12 @@ def parse_opinion(o, lk, year):
     txt = o.get('text') or ''
     if not txt.strip():
         return None
-    if o.get('fmt') == 'plain_text' and not RX_HTMLISH.search(txt):
+    if o.get('fmt') == 'plain_text' and not RX_HTMLISH.search(txt) and PDF_REBUILD:
+        P = CLParser()
+        P.add_text_paras(txt)
+        P.finish()
+        ps, bodies, author = P.paras, P.bodies, ''
+    elif o.get('fmt') == 'plain_text' and not RX_HTMLISH.search(txt):
         ps, bodies, author = [], [], ''
         for t in text_paras(txt):
             p = b.Para(0)
@@ -793,10 +848,13 @@ def compact_caption(paras):
         else:
             out.extend(run)
         run.clear()
+    body = False                      # the caption ends at the first full paragraph (or the author line); headings after it stay apart
     for i, q in enumerate(paras):
         t = q[0].strip()
+        if PDF_REBUILD and (len(t) >= 200 or RX_AUTH.match(t)):
+            body = True
         plain = not any(q[1:5]) and len(t) < 80 and not re.search(r'\bBefore\b|Judges?\b', t)
-        if i < 40 and plain and t:
+        if i < 40 and plain and t and not body:
             run.append(q)
         else:
             flush()

@@ -115,6 +115,11 @@ python scripts/build_opinions.py --build   # writes docs/data/op/<id>.js + op-in
 python scripts/circuit_bulk.py download     # circuit courts: CourtListener quarterly bulk dumps (dockets, clusters, opinions; ~63 GB) to data/raw/cl-bulk/, resumable, no API quota
 python scripts/circuit_bulk.py all          # filter them to published courts of appeals opinions 2010+ (data/raw/circuits/); waits for each download
 python scripts/build_circuits.py --all      # every published decision (WIDE; the constitutional filter only marks cn), reader shards, docs/data/circuit-index/ + circuits.js, upload to r2:lex-audio/circuit/op/
+python scripts/opinion_cleanup.py --vocab   # word counts (plain and hyphenated) over every opinion shard -> data/raw/opclean/vocab.json (used by the cleaner and pdftext.py)
+python scripts/opinion_cleanup.py --test    # rule tests for the opinion text cleaner (line-break hyphens, stray OCR hyphens, star pages, spacing, ligatures)
+python scripts/opinion_cleanup.py --audit [--sample N] | --preview N | --rebuild-preview N   # counts of formatting artifacts; sample fixes; old vs rebuilt PDF-text circuit opinions (data/raw/opclean/)
+python scripts/opinion_cleanup.py --apply scotus|circuit [--write]   # clean every shard (dry run without --write; originals to data/raw/opclean/backup/, changed list in changed_<kind>.txt); circuit PDF-text opinions are re-read with pdftext.py. See PLANS/opinion-text-cleanup.md
+# scripts/pdftext.py: paragraph rebuild for court PDF text (page headers, running heads, footnotes, line-end hyphens); build_circuits.py uses it with LC_PDF_REBUILD=1
 python scripts/build_circuits.py --flag --sample 200 --shards   # the same without publishing: flags.json, flag_sample.md (precision check), shards in data/raw/circuits/shards/
 python scripts/circuit_people_audio.py     # oral-argument audio (CourtListener mirror), judges, author/panel ids -> data/raw/circuits/{audio,judges,people_map}.json; then build_circuits.py --index (--all runs it)
 python scripts/scotus_lower.py --candidates --clusters --match   # Supreme Court case -> the court of appeals decision it reviewed (SCDB + the Court's opinion text + CourtListener dumps): data/raw/lowercourts/links.json, sample.md
