@@ -18,7 +18,7 @@ Output: data/raw/doctrine_stances/labels.json, read by build_doctrines.py: {doct
 camp}, "m": {article: method}}}. Written every 50 items. Resumable; data/raw/doctrine_stances/PAUSED stops the job.
   python scripts/doctrine_stances.py [--limit N] [--only DOCTRINE] [--show]
 """
-import json, os, re, sys, time, urllib.request
+import json, os, re, sys, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'data', 'raw', 'doctrine_stances')
@@ -60,6 +60,11 @@ def ask(system, text, sch):
         try:
             with urllib.request.urlopen(req, timeout=3600) as r:
                 return json.loads(json.load(r)['message']['content'])
+        except urllib.error.HTTPError as e:
+            # junk input (e.g. an "abstract" that is just the title) makes the model loop; Ollama then aborts with this
+            # error on every retry. Treat it as no answer, which check() records as camp "none".
+            if e.code == 500 and b'repeat limit' in e.read(): print('model looped; recorded as none', flush=True); return {}
+            print('retry', attempt + 1, e, flush=True); time.sleep(30 * (attempt + 1))
         except Exception as e:
             print('retry', attempt + 1, e, flush=True); time.sleep(30 * (attempt + 1))
     raise SystemExit('model unreachable; rerun to resume')
@@ -71,7 +76,7 @@ def confirmed(camp, text):
     sch = {'type': 'object', 'properties': {'why': {'type': 'string'}, 'supports': {'type': 'boolean'}}, 'required': ['why', 'supports']}
     return ask(VERIFY.replace('{name}', camp['name']).replace('{desc}', camp['desc']), text, sch).get('supports') is True
 
-def NORM(s): return re.sub(r'\s+', ' ', (s or '').replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"')).strip().lower()
+def NORM(s): return re.sub(r'\s+', ' ', (s or '').replace('â€™', "'").replace('â€˜', "'").replace('â€œ', '"').replace('â€', '"')).strip().lower()
 
 def check(res, text, camp_ids, article):
     out = {'camp': 'none'}
