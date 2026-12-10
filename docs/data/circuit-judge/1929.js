@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1929"]=[["ca3",3010410,"United States v. Palma-Ruedas","1997-07-30","121 F.3d 841",0,1,["am6","am14s1","a3s2c1"]]];

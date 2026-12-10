@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["555"]=[["ca9",342584,"United States v. Donald Lavern Culbert","1977-02-23","548 F.2d 1355",0,1,[]],["ca9",8902582,"United States v. F. D. Rich Co.","1973-01-22","473 F.2d 720",0,1,[]]];

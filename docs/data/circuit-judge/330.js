@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["330"]=[["ca8",6976506,"Lowden v. Simonds-Shields-Lonsdale Grain Co.","1938-07-05","97 F.2d 816",0,1,[]]];

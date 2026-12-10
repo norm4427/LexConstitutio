@@ -81,7 +81,7 @@
       if (!CI || !CI.total) return notYet('Federal courts of appeals');
       const ys = ORDER.map(k => [k, years(CI, k)[0]]).filter(x => x[1]);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>Circuit courts</span>', 'Federal courts of appeals',
-        `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. ${SRC}`)}
+        `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. <a href="#/circuits/judges">Browse the judges →</a> ${SRC}`)}
         <div class="wrap cc-body"><div class="cc-grid">${ORDER.map(k => { const n = (CI.courts[k] || {}).n || 0; return `<a class="cc-court" href="#/circuit/${k}"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span><em>${n ? fmt(n) + ' decisions' : 'Not processed yet'}</em></a>`; }).join('')}</div>
         <div class="section-head"><div><h2>Latest decisions</h2></div></div><div id="cc-latest"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
       Promise.all(ys.map(([k, y]) => loadYear(k, y).then(L => L.slice(0, 12).map(e => [k, e])).catch(() => []))).then(R => {
@@ -102,7 +102,7 @@
       const q = (params.get('q') || '').trim(), kf = params.get('k') || '', con = params.get('con') === '1', rvOnly = params.get('rv') === '1';
       const here = over => hashFor('circuit/' + court, Object.assign({ y: y === ys[0] ? undefined : y, q: q || undefined, k: kf || undefined, con: con ? '1' : undefined, rv: rvOnly ? '1' : undefined }, over));
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/scotus">Cases</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span><span>${esc(courtName(court))}</span>`,
-        `Court of Appeals for the ${esc(courtName(court))}`, `${esc(COURTS[court][1])}. ${blurbCounts(CI, court)} ${SRC}`)}
+        `Court of Appeals for the ${esc(courtName(court))}`, `${esc(COURTS[court][1])}. ${blurbCounts(CI, court)} <a href="${hashFor('circuits/judges', { c: court })}">Judges of this court →</a> ${SRC}`)}
         <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Year" data-keep-scroll>${ys.map(v => `<a href="${hashFor('circuit/' + court, { y: v === ys[0] ? undefined : v, q: q || undefined, con: con ? '1' : undefined, rv: rvOnly ? '1' : undefined })}" class="${v === y ? 'on' : ''}">${v}</a>`).join('')}</div>
           <form id="cc-form" class="cc-search"><input class="input" id="cc-q" type="search" value="${esc(q)}" placeholder="Case name, judge, docket…" aria-label="Search this year"></form>
           <div class="cc-checks"><label class="check"><input type="checkbox" id="cc-con" ${con ? 'checked' : ''}> Constitutional only</label><label class="check"><input type="checkbox" id="cc-rv" ${rvOnly ? 'checked' : ''}> Reviewed by the Supreme Court</label></div></div>
@@ -130,7 +130,7 @@
       const e = L.find(x => String(x.i) === String(id));
       if (!e) return viewNF();
       const byId = new Map(S.cases.map(c => [c.id, c]));
-      const judge = i => { const j = JD[i]; if (!j) return ''; const u = j[1] || j[2]; return u ? `<a href="${esc(u)}" target="_blank" rel="noopener" title="${j[1] ? 'Federal Judicial Center biography' : 'CourtListener judge page'}">${esc(j[0])}</a>` : esc(j[0]); };
+      const judge = i => { const j = JD[i]; return j ? `<a href="${judgeHref(i)}">${esc(j[0])}</a>` : ''; };
       const sc = (e.sc || []).map(i => byId.get(i)).filter(Boolean);
       let tab = params.get('tab') || '';
       const TABS = [['', 'Overview'], ['opinion', 'Opinion'], ...(sc.length ? [['sc', 'Supreme Court cases cited']] : [])];
@@ -186,6 +186,132 @@
     }).catch(() => viewNF());
   }
 
+  /* ---- judges (scripts/build_circuit_judges.py: CourtListener's judge database plus this site's circuit index) ---- */
+  const loadJudges = () => loadData('circuit-judges-info', 'CIRCUIT_JUDGE_INFO');
+  const JSRC = '<span style="font-size:13px;color:var(--ink-3)">Biographies: Federal Judicial Center, <a href="https://www.fjc.gov/history/judges" target="_blank" rel="noopener">Biographical Directory of Article III Federal Judges</a> (public domain).</span>';
+  /* pos rows: [court key, court name, commissioned, terminated, appointing president, senior status, confirmed, Senate vote,
+     chief judge years, how service ended] */
+  const caPos = r => (r.pos || []).filter(x => COURTS[x[0]]);
+  /* where the judge sits (or last sat) and how: active, senior, or former (left the court or died) */
+  function judgeStatus(r) {
+    const ps = caPos(r), last = ps[ps.length - 1];
+    if (!last) return { court: '', st: 'former' };
+    const st = last[3] || r.d ? 'former' : last[5] ? 'senior' : 'active';
+    return { court: last[0], st, last };
+  }
+  const yr = d => (d || '').slice(0, 4);
+  function judgeLine(r) {
+    const { st, last } = judgeStatus(r);
+    if (!last) return '';
+    const end = last[3] ? yr(last[3]) : r.d ? r.d : '';
+    return [st === 'active' ? `Since ${yr(last[2])}` : st === 'senior' ? `${yr(last[2])}–, senior since ${yr(last[5])}` : `${yr(last[2])}–${end}`,
+      last[4] ? 'appointed by ' + last[4] : ''].filter(Boolean).join(' · ');
+  }
+  const judgeHref = id => `#/circuits/judge/${id}`;
+
+  /* #/circuits/judges?c=<court>&q=: every judge with a page, by court; active, then senior, then former */
+  function viewJudges(params) {
+    loadJudges().then(JI => {
+      const J = JI.j, c = COURTS[params.get('c')] ? params.get('c') : '', q = (params.get('q') || '').trim();
+      const here = over => hashFor('circuits/judges', Object.assign({ c: c || undefined, q: q || undefined }, over));
+      const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+      const rows = Object.entries(J).map(([id, r]) => Object.assign({ id, r }, judgeStatus(r)))
+        .filter(x => x.court && (!c || x.court === c || caPos(x.r).some(p => p[0] === c)) && words.every(w => x.r.n.toLowerCase().includes(w)));
+      const last = n => n.split(' ').filter(w => !/^(Jr\.|Sr\.|II|III|IV)$/.test(w)).pop();
+      const byName = (a, b) => last(a.r.n).localeCompare(last(b.r.n)) || a.r.n.localeCompare(b.r.n);
+      const tile = x => `<a class="cc-judge" href="${judgeHref(x.id)}"><b>${esc(x.r.n)}</b><span>${esc(judgeLine(x.r))}</span><span>${fmt(x.r.s.a)} opinion${x.r.s.a === 1 ? '' : 's'} · ${fmt(x.r.s.p)} panel${x.r.s.p === 1 ? '' : 's'}</span></a>`;
+      const GROUPS = [['active', 'Active'], ['senior', 'Senior status'], ['former', 'Former']];
+      const courts = (c ? [c] : ORDER).filter(k => rows.some(x => x.court === k || (c && caPos(x.r).some(p => p[0] === k))));
+      const nAct = Object.values(J).filter(r => judgeStatus(r).st === 'active').length;
+      app.innerHTML = `<div class="fade-in">${head(`<a href="#/scotus">Cases</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span>${c ? `<a href="#/circuits/judges">Judges</a><span>/</span><span>${esc(courtName(c))}</span>` : '<span>Judges</span>'}`,
+        c ? `Judges of the ${esc(courtName(c))}` : 'Circuit judges',
+        `${fmt(Object.keys(J).length)} judges of the federal courts of appeals whose decisions are on this site, ${fmt(nAct)} of them in active service. Select a judge for their appointment, the opinions they wrote and the constitutional questions they most often decided. ${JSRC}`)}
+        <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Court" data-keep-scroll><a href="${here({ c: undefined })}" class="${c ? '' : 'on'}">All courts</a>${ORDER.map(k => `<a href="${here({ c: k })}" class="${k === c ? 'on' : ''}">${esc(courtName(k).replace(' Circuit', ''))}</a>`).join('')}</div>
+          <form id="cj-form" class="cc-search"><input class="input" id="cj-q" type="search" value="${esc(q)}" placeholder="Judge's name…" aria-label="Find a judge"></form></div>
+        ${courts.length ? courts.map(k => {
+          const here2 = rows.filter(x => c ? true : x.court === k);
+          return `<section class="cc-jcourt">${c ? '' : `<h2><a href="${here({ c: k })}">${esc(courtName(k))}</a></h2>`}${GROUPS.map(([g, l]) => { const L = here2.filter(x => x.st === g).sort(byName); return L.length ? `<div class="cc-jgroup">${l} · ${L.length}</div><div class="cc-jgrid">${L.map(tile).join('')}</div>` : ''; }).join('')}</section>`;
+        }).join('') : '<div class="empty"><h3>No judges found</h3><p>Try another court or fewer letters.</p></div>'}
+        <p class="muted-line cc-src">A judge is listed under the court where they sit now or sat last. Counts cover the published decisions on this site.</p></div></div>`;
+      document.getElementById('cj-form').addEventListener('submit', ev => { ev.preventDefault(); location.hash = here({ q: document.getElementById('cj-q').value.trim() || undefined }); });
+      document.title = `${c ? courtName(c) + ' judges' : 'Circuit judges'} · Lex Constitutio`;
+    }).catch(() => viewNF());
+  }
+
+  /* #/circuits/judge/<personId>?con=1&rv=1: biography, service, counts and every opinion they wrote */
+  function viewJudge(id, params) {
+    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    Promise.all([loadJudges(), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({}))]).then(([JI, JD]) => {
+      const r = JI.j[id];
+      if (!r) return viewNF();
+      const { court, st } = judgeStatus(r);
+      const con = params.get('con') === '1', rvOnly = params.get('rv') === '1';
+      const here = over => hashFor('circuits/judge/' + id, Object.assign({ con: con ? '1' : undefined, rv: rvOnly ? '1' : undefined }, over));
+      const ENDED = { 'Death': 'died in office', 'Retirement': 'retired', 'Resignation': 'resigned', 'Appointment to Another Judicial Position': 'appointed to another court', 'Elevated': 'appointed to another court' };
+      const posRow = x => {
+        const nm = x[0] === 'scotus' ? 'Supreme Court of the United States' : COURTS[x[0]] ? `Court of Appeals for the ${courtName(x[0])}` : x[1].replace(/^U\.S\. /, '');
+        const title = x[0] === 'scotus' ? (r.sj ? `<a href="#/justice/${esc(r.sj)}">${nm}</a>` : nm) : COURTS[x[0]] ? `<a href="#/circuit/${esc(x[0])}">${esc(nm)}</a>` : esc(nm);
+        const end = x[3] ? fmtDate(x[3]) + (ENDED[x[9]] ? ` (${ENDED[x[9]]})` : '') : 'present';
+        const bits = [x[4] ? 'Appointed by ' + esc(x[4]) : '', x[6] ? `confirmed ${esc(fmtDate(x[6]))}${x[7] ? ` (${esc(x[7])})` : ''}` : '',
+          x[8] ? `chief judge ${esc(x[8])}` : '', x[5] ? `senior status from ${esc(fmtDate(x[5]))}` : ''].filter(Boolean);
+        return `<dt>${title}</dt><dd>${x[2] ? esc(fmtDate(x[2])) : ''} – ${end}${bits.length ? `<br><span class="muted-line" style="font-size:13px">${bits.join(' · ').replace(/^./, ch => ch.toUpperCase())}</span>` : ''}</dd>`;
+      };
+      const list = (arr, n) => arr.length > n
+        ? `${arr.slice(0, n).map(esc).join('<br>')}<details><summary class="muted-line" style="font-size:13px;cursor:pointer">${arr.length - n} more</summary>${arr.slice(n).map(esc).join('<br>')}</details>`
+        : arr.map(esc).join('<br>');
+      const s = r.s, born = r.b ? `Born ${esc(r.b)}${r.bp ? ' in ' + esc(r.bp) : ''}${r.d ? `; died ${esc(r.d)}` : ''}` : r.d ? `Died ${esc(r.d)}` : '';
+      const status = { active: 'Active judge', senior: 'Senior judge', former: 'Former judge' }[st] + (court ? ', ' + courtName(court) : '');
+      const co = (r.co || []).filter(([j]) => JI.j[j]);
+      const cl = (JD[id] || [])[2];
+      app.innerHTML = `<div class="fade-in"><div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span><a href="${hashFor('circuits/judges', { c: court || undefined })}">Judges</a><span>/</span><span>${esc(r.n)}</span></div></div>
+        <div class="wrap cc-body"><div class="cc-jhead">
+          <h1>${esc(r.n)}</h1>
+          <p class="justice-years">${esc(status)}${born ? ' · ' + born : ''}</p>
+          <dl class="kv">${(r.pos || []).map(posRow).join('')}
+            ${(r.k || []).length ? `<dt>Constitution</dt><dd>${r.k.map(([k, n]) => `<a class="tag" href="${esc(hashFor('corner/constitution', { c: k }))}" title="${fmt(n)} of the opinions they wrote rely on it">${esc(clause(k))} <span class="muted">${fmt(n)}</span></a>`).join(' ')}<br><span class="muted-line" style="font-size:12px">Provisions most often relied on in the opinions they wrote</span></dd>` : ''}
+            ${co.length ? `<dt>Most frequent colleagues</dt><dd>${co.map(([j, n]) => `<a href="${judgeHref(j)}">${esc(JI.j[j].n)}</a> <span class="muted" title="Panels together">(${fmt(n)})</span>`).join(', ')}</dd>` : ''}
+            ${r.edu ? `<dt>Education</dt><dd>${list(r.edu.map(e => e.filter(Boolean).join(', ')), 5)}</dd>` : ''}
+            ${r.career ? `<dt>Career</dt><dd>${list(r.career, 4)}</dd>` : ''}
+            <dt>Sources</dt><dd>${r.fjc ? `<a href="https://www.fjc.gov/node/${esc(r.fjc)}" target="_blank" rel="noopener">Federal Judicial Center biography ↗</a>` : ''}${r.fjc && cl ? '<br>' : ''}${cl ? `<a href="${esc(cl)}" target="_blank" rel="noopener">CourtListener judge page ↗</a>` : ''}</dd>
+          </dl></div>
+          <div class="cc-jstats">
+            <div><b>${fmt(s.a)}</b><span>opinions for the court</span></div>
+            <div><b>${fmt(s.c)}</b><span>of them on a constitutional question</span></div>
+            <div><b>${fmt(s.p)}</b><span>panels sat on</span></div>
+            <div><b>${fmt(s.r)}</b><span title="Opinions they wrote that the Supreme Court later reviewed">reviewed by the Supreme Court</span></div>
+          </div>
+          <p class="muted-line" style="font-size:13px">Published decisions on this site${s.y0 ? `, ${esc(s.y0)}${s.y1 && s.y1 !== s.y0 ? '–' + esc(s.y1) : ''}` : ''}. An opinion counts toward a judge only when its author is recorded; per curiam opinions and some courts' recent opinions have none.</p>
+          <div class="section-head"><div><h2>Opinions for the court</h2></div></div>
+          <div class="cc-tools"><div class="cc-checks"><label class="check"><input type="checkbox" id="cj-con" ${con ? 'checked' : ''}> Constitutional only</label><label class="check"><input type="checkbox" id="cj-rv" ${rvOnly ? 'checked' : ''}> Reviewed by the Supreme Court</label></div></div>
+          <div id="cj-list"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div>
+          <p class="muted-line cc-src">${JSRC} Opinions and panels: ${SRC.replace(/^<span[^>]*>|<\/span>$/g, '')}</p>
+        </div></div>`;
+      document.getElementById('cj-con').addEventListener('change', ev => { location.hash = here({ con: ev.target.checked ? '1' : undefined }); });
+      document.getElementById('cj-rv').addEventListener('change', ev => { location.hash = here({ rv: ev.target.checked ? '1' : undefined }); });
+      document.title = `${r.n} (circuit judge) · Lex Constitutio`;
+      const tk = location.hash;
+      const show = L => {
+        const el = document.getElementById('cj-list');
+        if (!el || location.hash !== tk) return;
+        const list = L.filter(x => (!con || x[5]) && (!rvOnly || x[6]));
+        const multi = new Set(L.map(x => x[0])).size > 1;
+        const cardOf = x => card(x[0], { i: x[1], n: x[2], d: x[3], c: x[4], cn: x[5], rv: x[6], k: x[7] }, multi);
+        let shown = 40;
+        const draw = () => {
+          el.innerHTML = `<div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> opinion${list.length === 1 ? '' : 's'}, newest first</div></div>
+            ${list.length ? `<div class="cards">${list.slice(0, shown).map(cardOf).join('')}</div>${list.length > shown ? `<div class="cc-more"><button class="btn" id="cj-more">Show ${fmt(Math.min(60, list.length - shown))} more</button></div>` : ''}` : '<div class="empty"><h3>No opinions match</h3><p>Clear a filter to see more.</p></div>'}`;
+          const b = document.getElementById('cj-more');
+          if (b) b.addEventListener('click', () => { shown += 60; draw(); });
+        };
+        draw();
+      };
+      window.CIRCUIT_JUDGE_OPS = window.CIRCUIT_JUDGE_OPS || {};
+      if (!s.a) return show([]);
+      (window.CIRCUIT_JUDGE_OPS[id] ? Promise.resolve() : loadScriptOnce(`data/circuit-judge/${id}.js`)).then(() => show(window.CIRCUIT_JUDGE_OPS[id] || []))
+        .catch(() => { const el = document.getElementById('cj-list'); if (el) el.innerHTML = '<p class="muted-line">The list of opinions could not be loaded.</p>'; });
+    }).catch(() => viewNF());
+  }
+
   function viewNF() {
     app.innerHTML = `<div class="prose"><h1>Not found</h1><p>That court of appeals page doesn't exist (yet). <a href="#/circuits">All circuit courts →</a></p></div>`;
   }
@@ -229,6 +355,8 @@
     mountCited,
     mountBelow,
     view(seg, params) {
+      if (seg[0] === 'circuits' && seg[1] === 'judges') return viewJudges(params);
+      if (seg[0] === 'circuits' && seg[1] === 'judge') return viewJudge(seg[2], params);
       if (seg[0] === 'circuits' || !seg[1]) return viewHome();
       if (seg[3]) return viewCase(seg[1], seg[2], seg[3], params);
       return viewCourt(seg[1], params);

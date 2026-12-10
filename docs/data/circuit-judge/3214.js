@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3214"]=[["ca3",6979077,"Sanford's Estate v. Commissioner","1939-03-25","103 F.2d 81",0,1,[]],["ca3",6972299,"Heiner v. Mellon","1937-03-15","89 F.2d 141",0,1,[]]];

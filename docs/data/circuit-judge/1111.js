@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1111"]=[["ca3",275968,"The Hanover Shoe, Inc. v. United Shoe MacHinery Corporation, the Hanover Shoe…","1967-04-11","377 F.2d 776",0,1,["am5"]],["ca3",269090,"Stephen Robert Demko v. United States","1965-09-21","350 F.2d 698",0,1,[]]];

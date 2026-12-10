@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["456"]=[["ca3",6980115,"Kehoe v. Commissioner of Internal Revenue","1939-06-27","105 F.2d 552",0,1,[]],["ca3",1482817,"Du Pont v. Deputy","1939-03-28","103 F.2d 257",0,1,[]]];

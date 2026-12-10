@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1889"]=[["ca5",7001552,"Carter v. Atlanta & St. A. B. Ry. Co.","1948-11-19","170 F.2d 719",0,1,[]],["ca5",6999427,"Ott v. De Bardeleben Coal Corp.","1948-03-05","166 F.2d 509",0,1,["am14s1"]],["ca5",1507704,"Murphree v. Mississippi Pub. Corporation","1945-05-07","149 F.2d 138",0,1,[]]];

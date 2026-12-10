@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1591"]=[["ca5",317663,"Ivan Allen Company v. United States","1974-05-03","493 F.2d 426",0,1,[]],["ca5",292126,"Johnny C. Wilson v. Millard Gooding, Warden, Richmond County Public Works Camp…","1970-08-19","431 F.2d 855",1,1,[]]];

@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1580"]=[["ca3",8994110,"Ticor Title Insurance v. Federal Trade Commission","1991-01-09","922 F.2d 1122",0,1,[]],["ca3",519241,"Marilyn FINKELSTEIN, Appellee, v. Otis R. BOWEN, M.D., Secretary of Health and…","1989-05-24","869 F.2d 215",0,1,["am14s1"]]];

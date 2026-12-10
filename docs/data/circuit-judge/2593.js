@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2593"]=[["ca9",592151,"United States v. Waldemar Ratzlaf, United States v. Loretta Ratzlaf","1992-10-06","976 F.2d 1280",0,1,[]],["ca9",9008990,"Federal Deposit Insurance ex rel. American Diversified Savings Bank v.…","1992-06-29","969 F.2d 744",0,1,[]]];

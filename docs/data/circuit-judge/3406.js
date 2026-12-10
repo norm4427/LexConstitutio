@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3406"]=[["ca8",331585,"Larry G. HARDISON, Appellant, v. TRANS WORLD AIRLINES, INC., Et Al., Appellees","1975-12-16","527 F.2d 33",1,1,["am1"]]];

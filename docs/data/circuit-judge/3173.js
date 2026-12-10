@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3173"]=[["ca5",396910,"Danny L. Griffin v. Oceanic Contractors, Inc.","1981-06-17","664 F.2d 36",0,1,[]]];

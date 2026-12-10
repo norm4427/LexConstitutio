@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["913762030"]=[["ca6",10953777,"Laurel Hill Mgmt. Servs., Inc v. La-Z-Boy Inc.","2026-08-19","",0,0,[]],["ca6",10948719,"SW Nashville EB Owner, LLC v. Metro. Gov't of Nashville & Davidson Cnty.","2026-08-14","",1,0,["am5","a3s2c1","am14s1"]]];

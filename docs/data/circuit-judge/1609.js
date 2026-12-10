@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1609"]=[["cadc",6251545,"Wye Oak Technology, Inc. v. Republic of Iraq","2022-02-04","24 F.4th 686",0,0,[]],["cadc",6247138,"American Federation of Government Employees v. FLRA","2022-02-01","25 F.4th 1",0,0,[]]];

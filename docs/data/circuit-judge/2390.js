@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2390"]=[["ca9",661798,"United States v. Juan Paul Robertson, United States v. Juan Paul Robertson","1994-02-01","15 F.3d 862",1,1,["am5"]]];

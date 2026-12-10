@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["995"]=[["ca6",8922461,"Curran v. Merrill Lynch, Pierce, Fenner & Smith, Inc.","1980-05-12","622 F.2d 216",0,1,[]],["ca6",8921721,"Greene v. City of Memphis","1979-11-01","610 F.2d 395",1,1,["am14s1","am13s1","am13s2"]]];

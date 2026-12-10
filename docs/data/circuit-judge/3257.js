@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3257"]=[["ca7",1550611,"United States v. Ryerson","1940-11-12","114 F.2d 150",0,1,[]],["ca7",6979298,"Morgan v. Commissioner","1939-04-22","103 F.2d 636",0,1,[]]];

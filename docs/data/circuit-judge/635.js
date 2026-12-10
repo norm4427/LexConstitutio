@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["635"]=[["ca11",8943829,"Hechler v. International Brotherhood of Electrical Workers","1985-09-30","772 F.2d 788",0,1,[]],["ca5",392985,"Jefferson County Pharmaceutical Association, Inc. v. Abbott Laboratories","1981-08-31","656 F.2d 92",1,1,["am10","am11","a1s8c3"]]];

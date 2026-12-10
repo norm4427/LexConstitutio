@@ -975,8 +975,39 @@ def last_name(full):
     return re.sub(r'\s+(Jr\.|Sr\.|II|III|IV)$', '', full).split(' ')[-1]
 
 
+def name_guard():
+    """check(pid, panel string) -> False when every name in the panel string that ends in the judge's surname carries a
+    first name or initial that is not the judge's (e.g. "D. Michael Fisher", a Third Circuit judge sitting by designation,
+    seat-matched to the Ninth Circuit's Raymond Fisher). Surname-only mentions and unrecognised words never reject."""
+    import circuit_people_audio as cpa
+    people, alias, _ = cpa.load_people()
+    firsts = set()
+    for p in people.values():
+        for k in ('name_first', 'name_middle'):
+            firsts.update(w for w in cpa.ascii_lower(p.get(k) or '').replace('.', ' ').split() if len(w) > 1)
+
+    def check(pid, s):
+        p = people.get(str(pid))
+        if not p or not s:
+            return True
+        lw = cpa.last_words(p)
+        mine = {w[:1] for k in ('name_first', 'name_middle') for w in cpa.ascii_lower(p.get(k) or '').replace('.', ' ').split()}
+        seen = False
+        for w in cpa.tokens(s):
+            if not lw or w[-len(lw):] != lw:
+                continue
+            given = [g for g in w[:-len(lw)] if (len(g) == 1 and g.isalpha()) or g in firsts]
+            if not given or {g[:1] for g in given} & mine:
+                return True
+            seen = True
+        return not seen
+    return check
+
+
 def do_index(root, docs, limit=None):
     data = load_flags(root)
+    guard = name_guard()
+    nguard = 0
     audio = load_json_opt(os.path.join(root, 'audio.json'))            # written by circuit_people_audio.py
     pmap = load_json_opt(os.path.join(root, 'people_map.json'))
     judges = load_json_opt(os.path.join(root, 'judges.json'))
@@ -1020,12 +1051,15 @@ def do_index(root, docs, limit=None):
                 e['rv'] = reviewed[cid]
             if audio.get(cid):
                 e['au'] = [x[:4] for x in audio[cid][:3]]
-            if pm.get('a') in judges:
+            if pm.get('a') in judges and not guard(pm['a'], e['j']):
+                nguard += 1
+            elif pm.get('a') in judges:
                 e['ai'] = int(pm['a'])
                 jused.add(pm['a'])
                 if not e['a']:
                     e['a'] = last_name(judges[pm['a']]['n'])
-            pi = [i for i in pm.get('p', []) if i in judges]
+            pi = [i for i in pm.get('p', []) if i in judges and guard(i, e['j'])]
+            nguard += sum(1 for i in pm.get('p', []) if i in judges) - len(pi)
             if pi:
                 e['pi'] = [int(i) for i in pi]
                 jused.update(pi)
@@ -1078,7 +1112,7 @@ def do_index(root, docs, limit=None):
     with open(os.path.join(docs, 'circuit-judges.js'), 'w', encoding='utf-8', newline='') as f:
         f.write('window.CIRCUIT_JUDGES=' + json.dumps(jj, ensure_ascii=False, separators=(',', ':')) + ';')
     log(f'index: {sum(1 for _ in jj)} judges, {sum(1 for _ in audio)} audio clusters available')
-    log(f'index: {ndup} duplicate CourtListener copies dropped')
+    log(f'index: {ndup} duplicate CourtListener copies dropped; {nguard} judge links dropped for a first-name mismatch')
     log(f'index: {total} clusters in {sum(len(y) for y in counts.values())} court-year files, circuit-index {size / 1e6:.1f} MB, '
         f'circuit-sc-cites {len(s) / 1e6:.2f} MB ({len(rm)} SC cases)')
     if size > 40e6:

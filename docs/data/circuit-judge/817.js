@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["817"]=[["ca3",6976105,"National Biscuit Co. v. Kellogg Co.","1938-05-05","96 F.2d 873",0,1,[]]];

@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3072"]=[["ca3",284134,"United States Ex Rel. Frank Chambers v. James F. Maroney, Superintendent State…","1969-03-17","408 F.2d 1186",1,1,["am5","am4","am6"]]];

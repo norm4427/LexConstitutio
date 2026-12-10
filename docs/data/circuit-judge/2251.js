@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2251"]=[["cafc",419249,"Allan Wayne Morton v. The United States","1983-05-17","708 F.2d 680",1,1,["am14s1","am5"]]];

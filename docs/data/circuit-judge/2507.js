@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2507"]=[["ca7",244734,"Mandel Brothers, Inc., a Corporation v. Federal Trade Commission","1958-05-01","254 F.2d 18",0,1,[]]];

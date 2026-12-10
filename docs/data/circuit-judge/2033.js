@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2033"]=[["ca2",6976049,"Radio Corp. v. Mackay Radio & Telegraph Co.","1938-05-02","96 F.2d 587",0,1,[]],["ca2",6975870,"Maytag Co. v. Easy Washing Mach. Corp.","1938-04-04","96 F.2d 87",0,1,[]],["ca2",1494674,"Western Electric Co. v. General Talking Pictures Corp.","1937-07-26","91 F.2d 922",0,1,[]]];

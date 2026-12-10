@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3084"]=[["cadc",7902667,"Alaska Airlines, Inc. v. Donovan","1985-07-16","247 U.S. App. D.C. 132",1,1,["am14s1"]],["cadc",448996,"Myrtle Nell Catrett, Administratrix of the Estate of Louis H. Catrett, Deceased…","1985-03-08","756 F.2d 181",0,1,[]]];

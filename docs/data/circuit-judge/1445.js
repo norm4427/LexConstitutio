@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1445"]=[["ca10",286552,"Harold Whiteley v. Leonard Meacham, Warden, Wyoming State Penitentiary","1969-09-30","416 F.2d 36",1,1,["am4","am14s1"]]];

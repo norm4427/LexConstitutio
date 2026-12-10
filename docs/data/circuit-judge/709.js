@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["709"]=[["ca6",8962308,"United States v. Ron Pair Enterprises, Inc.","1987-09-04","828 F.2d 367",0,1,[]],["ca6",463522,"Clarissa Marsh v. Gloria Richardson","1986-01-23","781 F.2d 1201",1,1,["am6","am14s1"]],["ca6",8927650,"Webb v. County Board of Education","1983-08-29","715 F.2d 254",0,1,[]]];

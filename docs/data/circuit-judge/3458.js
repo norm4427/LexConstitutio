@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3458"]=[["ca8",240592,"Moog Industries, Inc. v. Federal Trade Commission","1956-11-29","238 F.2d 43",1,1,["am5"]]];

@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1367"]=[["ca2",234731,"Lewyt Corp. v. Commissioner of Internal Revenue","1954-07-14","215 F.2d 518",0,1,[]]];

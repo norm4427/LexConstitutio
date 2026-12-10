@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3307"]=[["ca8",1482977,"Carpenter v. Wabash Ry. Co.","1939-05-13","103 F.2d 996",0,1,[]]];

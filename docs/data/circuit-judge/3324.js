@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3324"]=[["cadc",1474108,"Viereck v. United States","1942-11-16","130 F.2d 945",0,1,["am1"]]];

@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1048"]=[["ca4",9343994,"Carbon Fuel Co. v. United Mine Workers of America","1978-09-21","582 F.2d 1346",0,1,[]]];
