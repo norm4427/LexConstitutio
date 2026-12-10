@@ -11,12 +11,15 @@ Everything here is computed from the opinions' own words (no API calls, no fetch
   python scripts/build_splits.py --backtest   how many of the answer key's splits the scan already finds
                                               -> data/raw/splits/report.md
   python scripts/build_splits.py --all        the three in order
+  python scripts/build_splits.py --group      after the local-model check (scripts/local_llm_splits.py -> data/raw/splits/llm.json):
+                                              group confirmed decisions into splits, mark the ones the Supreme Court resolved,
+                                              write docs/data/splits.js (the #/splits page) and data/raw/splits/groups.md (hand check)
 
 Options: --root DIR (circuit data, default data/raw/circuits), --out DIR (default data/raw/splits), --sc DIR (default
 data/raw/op_r2), --docs-data DIR (default docs/data), --limit N (first N shards, for tests). Run from the repo root.
 
-Later stages (not here yet): local-model confirmation of each hit (sides, question, constitutional or statutory),
-grouping hits into issues, docs/data/splits.js and the #/splits page. Splits on statutory questions are kept as well
+The local-model confirmation of each hit (sides, question, constitutional / statutory / procedural) is
+scripts/local_llm_splits.py; --group reads its review store. Splits on statutory questions are kept as well
 as constitutional ones (owner's choice, Dec 7 2026); each will be labelled.
 """
 import argparse, collections, glob, json, os, re, sys, time
@@ -58,7 +61,7 @@ STRONG = [
     ('depart', rf"\b(?:part ways|parting ways|respectfully disagree|we disagree|we decline to follow|we are not persuaded by)\b[^.]{{0,40}}\b(?:{C} Circuit|sister circuits?|other circuits)\b"),
     ('depart', rf"\bcontrary to (?:the )?(?:holdings?|decisions?|views?|rule) (?:of|in) (?:the )?(?:{C} Circuit|other circuits|several circuits)\b"),
     # "create a conflict" alone is too loose (conflicts of interest, trial transcripts): it must be a split, or a conflict with circuits
-    ('depart', rf"\b(?:create|creating|deepen|deepening|widen|widening|cement|cementing) (?:a |the |an existing )?(?:circuit split|split\b(?! (?:sentence|verdict|decision of the jury))|conflict (?:among|between|with) (?:the |our )?(?:{C} Circuit|other circuits|sister circuits|circuits|courts of appeals))"),
+    ('depart', rf"\b(?:deepen|deepening|deepens|widen|widening|cement|cementing) (?:a |the |an existing )?(?:circuit split|split\b(?! (?:sentence|verdict|decision of the jury))|conflict (?:among|between|with) (?:the |our )?(?:{C} Circuit|other circuits|sister circuits|circuits|courts of appeals))"),
 ]
 STRONG = [(t, re.compile(r, re.I)) for t, r in STRONG]
 # weaker cues: help name the sides, never make a hit on their own
@@ -66,6 +69,18 @@ WEAK = re.compile(r"\b(?:other circuits have|several circuits have|most circuits
                   r"no other circuit|only (?:one|two) circuits?|some circuits|other courts of appeals have)\b", re.I)
 # a "split" that is not about courts: money, votes, custody, stock
 NOT_COURTS = re.compile(r"\bsplit (?:between|among) (?!(?:the )?(?:circuits|courts))", re.I)
+
+# A confirmed split's quote must itself show the disagreement (hand check, Dec 10: of 25 sampled splits, the 8 whose quote had none
+# of these words were mostly not splits) and must not deny one ("would create a split where none exists").
+SPLIT_QUOTE = re.compile(r"split|divided|divide|disagree|conflict|different (?:conclusions|answers|results|approaches|views|rules|tests)|differ\b|declin\w* to follow|reject\w* the \w+(?: \w+)? Circuit|part(?:ed|ing)? ways|contrary to|"
+                         r"other circuits|sister circuits|majority of|minority of|compare\b|outlier", re.I)
+NO_SPLIT = re.compile(r"\bno (?:circuit )?split\b|none (?:currently )?exists|\bavoid(?:ing)? (?:creating )?(?:a |an )?(?:circuit )?(?:split|conflict)|"
+                      r"\bwould create (?:a |an )?(?:circuit )?(?:split|conflict)|declin\w* to create|reluctant (?:to|about) creat\w*|\bresolved (?:a |the )?(?:pre-\d{4} )?circuit split", re.I)
+
+
+def quote_shows_split(q):
+    return bool(SPLIT_QUOTE.search(q or '')) and not NO_SPLIT.search(q or '')
+
 
 ABBR = r"(?:Cir|U\.S|v|No|Nos|Inc|Co|Corp|Ltd|Ct|App|Supp|Stat|Dist|F|Fed|Mr|Ms|Dr|Jr|Sr|St|Ry|Ass'n|Dep't|Gov't|e\.g|i\.e|cf|id|Id|al|art|cl|amend|ch|pt|ed|n|U\.S\.C|S|L|Rev|R|Cal|Tex|Ill|Pa|N\.Y|Mass|Fla)"
 
@@ -293,9 +308,150 @@ def do_backtest(a):
     log(f'backtest: {found_any}/{len(usable)} answer-key splits found; report at {os.path.join(a.out, "report.md")}')
 
 
+# ---------------------------------------------------------------- grouping (after the local-model check)
+
+STOP = set('whether the a an of to in on for and or is are be by with as that this under its it from at any not may must does do can '
+           'when where which who an their there than such other was were has have had been into upon also only'.split())
+
+
+def qwords(q):
+    return {w for w in re.findall(r"[a-z0-9§]+", (q or '').lower()) if w not in STOP and len(w) > 2}
+
+
+def jacc(a, b):
+    return len(a & b) / max(len(a | b), 1)
+
+
+def do_group(a):
+    rows = {}
+    with open(os.path.join(a.out, 'hits.jsonl'), encoding='utf-8') as f:
+        for line in f:
+            r = json.loads(line)
+            rows[str(r['i'])] = r
+    llm = json.load(open(os.path.join(a.out, 'llm.json'), encoding='utf-8'))
+    key = json.load(open(os.path.join(a.out, 'sc_key.json'), encoding='utf-8')) if os.path.exists(os.path.join(a.out, 'sc_key.json')) else []
+    st = []                                   # confirmed statements: one decision's account of a split
+    for k, v in llm.items():
+        if v.get('split') and k in rows and quote_shows_split(v.get('quote')):
+            r = rows[k]
+            st.append({'id': k, 'r': r, 'v': v, 'w': qwords(v['q']), 'cs': {c for s in v['sides'] for c in s['c']},
+                       'cc': {c for h in r['hits'] for c in h['cc']}})
+    log(f'group: {len(st)} confirmed decisions of {len(llm)} read by the model ({len(rows)} flagged)')
+    parent = list(range(len(st)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    by_id = {s['id']: i for i, s in enumerate(st)}
+    inv = collections.defaultdict(set)
+    for i, s in enumerate(st):
+        for w in s['w']:
+            inv[w].add(i)
+    links = 0
+    for i, s in enumerate(st):
+        cand = set()
+        for w in s['w']:
+            if len(inv[w]) < 400:             # a word in hundreds of questions ("amendment") says nothing
+                cand |= inv[w]
+        for c in s['cc']:                     # a decision the split paragraph cites
+            if c in by_id:
+                cand.add(by_id[c])
+        for j in cand:
+            if j <= i:
+                continue
+            t = st[j]
+            sim = jacc(s['w'], t['w'])
+            cited = t['id'] in s['cc'] or s['id'] in t['cc']
+            shared = len(s['cs'] & t['cs'])
+            if (cited and sim >= 0.2) or (sim >= 0.35 and shared >= 2) or (sim >= 0.5 and shared >= 1) or sim >= 0.65:
+                ri, rj = find(i), find(j)
+                if ri != rj:
+                    parent[ri] = rj
+                    links += 1
+    groups = collections.defaultdict(list)
+    for i in range(len(st)):
+        groups[find(i)].append(st[i])
+    resolved_by = collections.defaultdict(set)   # decision id -> SC cases that say they resolved a split and cite it
+    near = collections.defaultdict(set)          # ... cited in the very sentence that says so
+    for kq in key:
+        for c in kq.get('cited', []):
+            resolved_by[str(c)].add(kq['sc'])
+        for c in kq.get('near', []):
+            near[str(c)].add(kq['sc'])
+    scq = {}                                     # SC case -> words of its question presented and holding (scotus.js)
+    try:
+        t = open(os.path.join(a.docs_data, 'scotus.js'), encoding='utf-8').read()
+        for c in json.loads(t[t.index('=') + 1:].rstrip().rstrip(';'))['cases']:
+            scq[c['id']] = qwords(' '.join(str(c.get(f) or '') for f in ('q', 'h', 'ds')))
+    except (OSError, ValueError, KeyError):
+        pass
+    key_sc = {kq['sc'] for kq in key}
+    out = []
+    for g in groups.values():
+        g.sort(key=lambda s: s['r'].get('d', ''), reverse=True)
+        rep = max(g, key=lambda s: (len(s['cs']), s['r'].get('d', '')))
+        sides = [{'p': x['p'], 'c': list(x['c'])} for x in rep['v']['sides']]
+        placed = {c for x in sides for c in x['c']}
+        for s in g:                           # other decisions' circuits, on the closest side by wording
+            if s is rep:
+                continue
+            for x in s['v']['sides']:
+                best = max(range(len(sides)), key=lambda i: jacc(qwords(x['p']), qwords(sides[i]['p'])))
+                if jacc(qwords(x['p']), qwords(sides[best]['p'])) >= 0.3:
+                    for c in x['c']:
+                        if c not in placed:
+                            sides[best]['c'].append(c)
+                            placed.add(c)
+        sides = [x for x in sides if x['c']] + [x for x in sides if not x['c']]
+        if sum(1 for x in sides if x['c']) < 2:
+            continue
+        ys = [s['r'].get('d', '')[:4] for s in g if s['r'].get('d')]
+        sc = set()
+        for s in g:
+            # an opinion that resolved a split cites many circuit decisions; count it only when it cites this one in the resolve
+            # sentence, or when its question presented shares words with this split's question
+            sc |= {x for x in resolved_by.get(s['id'], ()) if x[:4].isdigit() and ys and x[:4] >= min(ys)
+                   and (x in near.get(s['id'], ()) or jacc(qwords(rep['v']['q']), scq.get(x, set())) >= 0.12)}
+            rv = s['r'].get('rv')
+            if rv and rv[0] in key_sc:
+                sc.add(rv[0])
+        kinds = collections.Counter(s['v']['kind'] for s in g)
+        ds = []
+        for s in g:
+            r = s['r']
+            side = next((i for i, x in enumerate(sides) if r['court'] in x['c']), -1)
+            ds.append([r['i'], r['court'], r.get('d', ''), r.get('n', ''), r.get('c', ''), side, s['v']['quote'][:400]])
+        out.append({'id': 'sp' + str(rep['id']), 'q': rep['v']['q'], 'kind': kinds.most_common(1)[0][0], 'sides': sides,
+                    'sc': sorted(sc), 'd': max(ys) if ys else '', 'k': sorted({k for s in g for k in s['r'].get('k', [])}),
+                    'cn': int(any(s['r'].get('cn') for s in g)), 'ds': ds})
+    out.sort(key=lambda x: (bool(x['sc']), -int(x['d'] or 0), -len(x['ds'])))
+    doc = {'updated': time.strftime('%Y-%m-%d'), 'n': len(out), 'read': len(llm), 'flagged': len(rows),
+           'src': 'Computed from the published opinions of the federal courts of appeals (CourtListener bulk data, Free Law Project); '
+                  'split language found by phrase scan, sides read by a local language model and checked against the opinion text', 's': out}
+    path = os.path.join(a.docs_data, 'splits.js')
+    with open(path, 'w', encoding='utf-8', newline='') as f:
+        f.write('window.SPLITS=' + json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + ';')
+    import random
+    rnd = random.Random(11)
+    lines = ['# Circuit splits: groups for hand checking', '', f'{len(out)} splits from {len(st)} confirmed decisions ({links} links). '
+             f'Resolved by the Supreme Court: {sum(1 for x in out if x["sc"])}. Kinds: {dict(collections.Counter(x["kind"] for x in out))}', '']
+    for x in rnd.sample(out, min(50, len(out))):
+        lines.append(f'## {x["q"]}  ({x["kind"]}; {len(x["ds"])} decisions; {"resolved by " + ", ".join(x["sc"]) if x["sc"] else "open"})')
+        for i, sd in enumerate(x['sides']):
+            lines.append(f'- Side {i + 1}: {sd["p"]} — {", ".join(sd["c"]) or "no circuit named"}')
+        for d in x['ds'][:4]:
+            lines.append(f'  - {d[1]} {d[2][:4]} {d[3][:70]}: "{d[6][:220]}"')
+        lines.append('')
+    with open(os.path.join(a.out, 'groups.md'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join(lines) + '\n')
+    log(f'group: {len(out)} splits ({sum(1 for x in out if x["sc"])} resolved) -> {path}, {os.path.getsize(path) // 1024} KB; sample in groups.md')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for s in ('scan', 'key', 'backtest', 'all'):
+    for s in ('scan', 'key', 'backtest', 'all', 'group'):
         ap.add_argument('--' + s, action='store_true')
     ap.add_argument('--root', default=ROOT)
     ap.add_argument('--out', default=OUT)
@@ -303,7 +459,7 @@ def main():
     ap.add_argument('--docs-data', default=DOCS)
     ap.add_argument('--limit', type=int, default=0)
     a = ap.parse_args()
-    if not (a.scan or a.key or a.backtest or a.all):
+    if not (a.scan or a.key or a.backtest or a.all or a.group):
         ap.print_help()
         return
     if a.scan or a.all:
@@ -312,6 +468,8 @@ def main():
         do_key(a)
     if a.backtest or a.all:
         do_backtest(a)
+    if a.group:
+        do_group(a)
 
 
 if __name__ == '__main__':

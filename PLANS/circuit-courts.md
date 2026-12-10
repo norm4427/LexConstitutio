@@ -35,6 +35,20 @@
   `scripts/circuit_daily.ps1` (launcher item 21, once a day after noon) runs it, reindexes, uploads, commits docs/data/circuit*.
   No CourtListener API calls (see DECISIONS.md).
 
+- **Phase 3, circuit splits (Dec 7-10; owner approved Dec 7, statutory and procedural splits included):**
+  `scripts/build_splits.py --all` (phrase scan of every shard -> `data/raw/splits/hits.jsonl`; Supreme Court answer key from
+  opinions that say they resolved a split -> `sc_key.json`; backtest -> `report.md`), then `scripts/local_llm_splits.py`
+  (qwen3:8b reads each flagged decision: question, kind, sides; kept only with a verbatim quote that itself shows a split and
+  circuits named in the passage; worker item 22, after case tags), then `build_splits.py --group` (groups decisions by
+  question wording, shared circuits and citations; marks splits a later Supreme Court opinion resolved; writes
+  `docs/data/splits.js` and `data/raw/splits/groups.md`). Page: `#/splits` and `#/split/<id>` (app-circuits.js), a third tab in
+  the Cases switch, and a "Part of a circuit split" panel on circuit case pages.
+  Numbers (106,324-decision index): 5,578 decisions flagged (5.2%); the phrase scan finds 105 of the 149 answer-key splits
+  (70%). Model, first 2,180 decisions read: 516 confirmed; after the quote rule 242, in 208 splits. Hand check of 25 splits:
+  about 22 right (88%); errors are mostly sides misread (a circuit that agrees placed opposite). First publish Dec 10 from
+  the partial model run. **To refresh** once the model job finishes: `python scripts/build_splits.py --group`, then stamp,
+  fix_text, commit `docs/data/splits.js`.
+
 ### Handoff (Dec 5, weekly usage about 95%; live: about 11,935 decisions from the partial filter plus the feeds)
 Next session, in order:
 1. If `data/raw/circuits/build.log` (UTF-16) ends with "finished build_circuits" after `op/DONE` appeared: spot-check the new

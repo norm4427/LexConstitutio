@@ -5,7 +5,11 @@ federal courts of appeals, what the legal question is, and which circuits hold w
 Input: data/raw/splits/hits.jsonl (one row per decision; up to 3 flagged passages, each the matched sentence's paragraph and
 two on each side, about 7,000 characters in all). Only the opinions' own words go to the model.
 Mechanical checks before a result is kept:
-  - the quote (>= 30 characters) must occur verbatim (case/whitespace-insensitive) in the input text;
+  - the quote must be in the input text: word for word (punctuation, quote marks and spacing ignored), or else one sentence
+    of the text must hold 85% of its words, and that sentence, copied from the text, becomes the quote. (The strict check
+    of the first run rejected 38% of decisions, mostly for curly quotes, ellipses and dropped citations.)
+  - the quote must itself show a disagreement among courts (build_splits.quote_shows_split: "split", "divided", "sister
+    circuits", "conflict" ...) and not deny one ("would create a split where none exists");
   - every circuit the model places on a side must be one of the thirteen courts AND be named in the input text (words such as
     "Fifth Circuit", a "(5th Cir. 2015)" parenthetical, or the deciding court itself);
   - a real split needs at least two different circuits across at least two sides;
@@ -43,6 +47,8 @@ regulation, "procedural" if about a rule of procedure, evidence, jurisdiction or
 deciding court ({court}) if the opinion takes a side. Leave a side's circuits empty rather than guess;
 - this_court: the position the deciding court takes, copied from one of the sides, or "" if it does not decide the question;
 - quote: one sentence copied word for word from the passages that shows the split.
+A passage that says no split exists, that the court avoids creating one, or that an old split was settled is not a split. \
+Disagreement between a majority and a dissent of the same court is not a circuit split.
 If it is not a split, set split to false and leave the other fields empty."""
 
 SCHEMA = {'type': 'object', 'properties': {
@@ -57,6 +63,34 @@ SCHEMA = {'type': 'object', 'properties': {
 
 def NORM(s):
     return re.sub(r'\s+', ' ', (s or '').replace('’', "'").replace('“', '"').replace('”', '"')).strip().lower()
+
+
+def ALNUM(s):
+    return re.sub(r'[^a-z0-9]+', '', (s or '').lower())
+
+
+def snap_quote(q, text):
+    """The model's quote as it stands in the text. Exact words win (punctuation, quote marks and spacing ignored); else the
+    one sentence of the text that shares at least 85% of the quote's words, copied from the text. None if neither."""
+    a = ALNUM(q)
+    if len(a) < 25:
+        return None
+    sents = bs.sentences(re.sub(r'\s+', ' ', text))
+    for s in sents:
+        if a in ALNUM(s):
+            return q.strip() if len(a) > 0.6 * len(ALNUM(s)) else s.strip()
+    if a in ALNUM(text):
+        return q.strip()
+    qw = set(re.findall(r'[a-z0-9]+', q.lower()))
+    best, score = None, 0.0
+    for s in sents:
+        sw = set(re.findall(r'[a-z0-9]+', s.lower()))
+        if not sw:
+            continue
+        sc = len(qw & sw) / max(len(qw), 1)
+        if sc > score and len(sw) <= 3 * len(qw):
+            best, score = s, sc
+    return best.strip() if best and score >= 0.85 else None
 
 
 def passages(row):
@@ -96,9 +130,11 @@ def check(res, row, text):
     if not res.get('split'):
         return {'split': False, 'why': 'model: not a split'}
     named = set(bs.circuits_named(text)) | {row['court']}
-    q = NORM(res.get('quote'))
-    if len(q) < 30 or q not in NORM(text):
-        return {'split': False, 'why': 'quote not verbatim'}
+    quote = snap_quote(res.get('quote') or '', text)
+    if not quote:
+        return {'split': False, 'why': 'quote not verbatim', 'mq': (res.get('quote') or '')[:300]}
+    if not bs.quote_shows_split(quote):
+        return {'split': False, 'why': 'quote shows no split', 'mq': quote[:300]}
     sides, used = [], set()
     for s in res.get('sides', []):
         cs = []
@@ -121,7 +157,7 @@ def check(res, row, text):
                 s['c'].remove(row['court'])
         sides[me]['c'].append(row['court'])
     return {'split': True, 'q': (res.get('question') or '').strip()[:300], 'kind': kind, 'sides': sides, 'me': me,
-            'quote': res['quote'].strip()[:600]}
+            'quote': quote[:600]}
 
 
 def main():
@@ -142,7 +178,8 @@ def main():
             print('paused by flag file', flush=True)
             break
         key = str(r['i'])
-        if key in done:
+        # results from before the quote check was loosened (Dec 10) are asked again once
+        if key in done and not (done[key].get('why') == 'quote not verbatim' and 'mq' not in done[key] and not done[key].get('retried')):
             continue
         ps = passages(r)
         if not ps:
@@ -155,6 +192,8 @@ def main():
             print('model error', e, flush=True)
             time.sleep(30)
             continue
+        if key in done:
+            res['retried'] = True
         done[key] = res
         n += 1
         kept += bool(res.get('split'))
