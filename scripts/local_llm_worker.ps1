@@ -116,7 +116,7 @@ elseif ($running -match 'build_splits\.py') { 'phrase scan running: local_llm_sp
 elseif ($spStale) { New-Item -ItemType Directory -Force "$repo\data\raw\splits" | Out-Null
   Start-Job2 'build_splits\.py' 'scripts/build_splits.py --all' 'data/raw/splits/run.log'; 'local_llm_splits.py waits for the scan' }
 elseif ($running -match 'enrich_case_tags\.py' -or -not $ctDone) { 'waiting for the case tags job: local_llm_splits.py' }
-else { Start-Job2 'local_llm_splits\.py' 'scripts/local_llm_splits.py' 'data/raw/splits/llm.log' 'finished \d+' }
+else { Start-Job2 'local_llm_splits\.py' 'scripts/local_llm_splits.py' 'data/raw/splits/llm2.log' 'finished \d+' }
 # 23. Doctrine pages, stance sorting (PLANS/doctrines.md): the local model sorts each doctrine page's cases and articles into
 # its camps (review store data/raw/doctrine_stances/, published by build_doctrines.py after a spot-check). Same model as the
 # case tags job; queued behind it. data/raw/doctrine_stances/PAUSED stops it.
