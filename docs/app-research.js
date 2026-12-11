@@ -602,5 +602,38 @@
         { who: 'the cases it cites', hClass: '', max: 10, intro: 'Supreme Court cases that the cases this article cites also cite, are cited with, or are cited by, and that the article itself does not cite. Leads for further reading, not omissions.' });
     }).catch(() => {});
   }
-  window.LexResearch = { alsoForArticle, viewCheck, viewData, viewTrail, enhanceSaved, relatedArticles, trailTabs, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
+  /* ---------------------------------------------------------------- incorporation chart (#/incorporation) */
+  // which Bill of Rights guarantees apply to the states, when and by which case (data/incorporation.js, scripts/build_incorporation.py)
+  const ORDN = { 1: 'First', 2: 'Second', 3: 'Third', 4: 'Fourth', 5: 'Fifth', 6: 'Sixth', 7: 'Seventh', 8: 'Eighth' };
+  const INC_ST = { yes: ['inc-yes', 'Applies to the states'], no: ['inc-no', 'Held not to apply'], assumed: ['inc-as', 'Assumed to apply'], open: ['inc-open', 'Never decided'] };
+  function viewIncorp(params) {
+    const el = app();
+    el.innerHTML = '<p class="muted-line" style="padding:40px 0">Loading…</p>';
+    loadGlobal('incorporation', 'INCORPORATION').then(D => {
+      const view = params && params.get('v') === 'time' ? 'time' : 'amd';
+      const rows = D.rows, nYes = rows.filter(r => r.s === 'yes').length;
+      const caseLink = r => r.id ? `<a href="${caseHref(r.id)}"><i>${esc(r.n)}</i></a>, ${esc(r.c)} (${r.y})` : '';
+      const badgeOf = r => `<span class="inc-st ${INC_ST[r.s][0]}">${INC_ST[r.s][1]}</span>`;
+      const row = r => `<tr><td data-l="Guarantee"><div>${esc(r.g)}${view === 'time' ? ` <span class="muted">(${ORDN[r.a]} Amendment)</span>` : ''}</div></td><td data-l="Status">${badgeOf(r)}</td><td data-l="Case"><div>${caseLink(r) || '<span class="muted">—</span>'}${r.note ? `<div class="inc-note">${esc(r.note)}</div>` : ''}</div></td></tr>`;
+      const head = '<thead><tr><th>Guarantee</th><th>Status</th><th>Case</th></tr></thead>';
+      let body;
+      if (view === 'time') {
+        const t = rows.filter(r => r.y).sort((a, b) => a.y - b.y);
+        body = `<div class="st-scroll"><table class="st-table ov-table inc-table">${head}<tbody>${t.map(row).join('')}</tbody></table></div>`;
+      } else {
+        const amds = [...new Set(rows.map(r => r.a))];
+        body = amds.map(a => `<h2 class="inc-h">${ORDN[a]} Amendment</h2><div class="st-scroll"><table class="st-table ov-table inc-table">${head}<tbody>${rows.filter(r => r.a === a).map(row).join('')}</tbody></table></div>`).join('');
+      }
+      el.innerHTML = `<div class="fade-in">
+        <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/corner">Originalist's Corner</a><span>/</span><a href="#/corner/constitution">The Annotated Constitution</a><span>/</span><span>Incorporation</span></div>
+          <h1>Which rights apply to the states?</h1>
+          <p>The Bill of Rights first bound only the federal government. Through the Fourteenth Amendment the Supreme Court has applied most of its guarantees to the states, one case at a time. See which guarantees apply, when they began to, and the case that decided it: ${nYes} of ${rows.length} listed here apply today.</p>
+          <div class="seg" role="group" aria-label="Order"><a href="#/incorporation" class="${view === 'amd' ? 'on' : ''}">By amendment</a><a href="#/incorporation?v=time" class="${view === 'time' ? 'on' : ''}">By year</a></div>
+        </div>
+        <div class="layout" style="grid-template-columns:1fr"><div class="inc-body">${body}
+          <p class="attrib">Sources: ${esc(D.src)}. The Ninth and Tenth Amendments are left out: they reserve rights and powers rather than guarantee them against government.${D.u ? ` Last updated ${esc(D.u)}.` : ''}</p>
+        </div></div></div>`;
+    }).catch(() => { el.innerHTML = '<div class="empty"><h3>The chart could not be loaded</h3></div>'; });
+  }
+  window.LexResearch = { viewIncorp, alsoForArticle, viewCheck, viewData, viewTrail, enhanceSaved, relatedArticles, trailTabs, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
 })();

@@ -694,3 +694,15 @@ body.lf-on .op-bar { top: 48px; }
 .hl-tag.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .hl-tags { display: flex; gap: 5px; flex-wrap: wrap; margin: -2px 10px 6px 29px; }
 .hl-tags span { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+/* incorporation chart (#/incorporation, app-research.js) */
+.inc-h { font-size: 18px; margin: 26px 0 8px; }
+.inc-table td { vertical-align: top; }
+.inc-note { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
+.inc-st { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.inc-yes { background: color-mix(in srgb, #2e8b57 16%, transparent); color: #2e7d4f; }
+.inc-no { background: color-mix(in srgb, #c0392b 14%, transparent); color: #b03a2e; }
+.inc-as { background: color-mix(in srgb, #d4a017 20%, transparent); color: #8a6a0a; }
+.inc-open { background: var(--bg-sunk); color: var(--ink-3); }
+[data-theme="dark"] .inc-yes { color: #7ed3a0; } [data-theme="dark"] .inc-no { color: #f19a8f; } [data-theme="dark"] .inc-as { color: #e8c35a; }
+.inc-body .attrib { margin-top: 22px; }
+@media (max-width: 700px) { .inc-table td:nth-child(n+3) { font-size: 13.5px; color: var(--ink); } .inc-table td::before { flex-basis: 84px; } }
