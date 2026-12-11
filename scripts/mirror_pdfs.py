@@ -12,8 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PARENT = os.path.dirname(ROOT)
 DEST = os.path.join(PARENT, 'pdf-mirror', 'scotus')
 RCLONE = os.path.join(PARENT, 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
-REMOTE = 'r2:lex-audio/scotus'
-BASE = 'https://pub-089c6ee41cc346d297cba419495a243c.r2.dev/scotus/'
+REMOTE = 'r2:opinions/scotus'
+BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/scotus/'   # R2 bucket "opinions"
 OUT = os.path.join(ROOT, 'docs', 'data', 'pdf_mirror.js')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) LexConstitutio-mirror'
 
@@ -60,8 +60,8 @@ def main():
             if i % 50 == 0: print(' ', i, stats, flush=True)
     print('download:', stats)
     if '--no-upload' not in sys.argv:
-        subprocess.run([RCLONE, 'copy', DEST, REMOTE, '--size-only', '--transfers', '8', '--stats-one-line', '--stats', '30s'], check=True)
-    listed = subprocess.run([RCLONE, 'lsf', REMOTE, '-R', '--files-only'], capture_output=True, text=True, check=True).stdout.split()
+        import r2_opinions_sync; r2_opinions_sync.main(['scotus-pdf'])   # to the "opinions" bucket
+    listed = subprocess.run([RCLONE, 'lsf', REMOTE, '-R', '--files-only', '--s3-no-check-bucket'], capture_output=True, text=True, check=True).stdout.split()
     have = sorted(set(listed) & set(want))
     print(len(have), 'of', len(want), 'in the bucket')
     open(OUT, 'w', encoding='utf-8', newline='').write('window.PDF_MIRROR=' + json.dumps({'base': BASE, 'p': have}, separators=(',', ':')) + ';')
