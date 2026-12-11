@@ -255,32 +255,12 @@
       }
       also(R, I, OV, PI);
     }
-    // "Also consider": cases the pasted authorities cite, are cited with, or are cited by, ranked by how many of them point to it
+    // "Also consider": cases the pasted authorities cite, are cited with, or are cited by (alsoInto, below)
     function also(R, I, OV, PI) {
       const el = $('rc-also'); if (!el || !R.found.length) return;
-      const have = new Set(R.found.map(f => f.e[0])), years = [...new Set(R.found.map(f => String(f.e[3])))].filter(y => PI.includes(y));
-      el.innerHTML = '<p class="muted-line">Looking for related authorities…</p>';
       const tok = busy;
-      Promise.all(years.map(y => loadScript('data/precedents/' + y + '.js').catch(() => {}))).then(() => {
-        if (tok !== busy || !$('rc-also')) return;
-        const P = window.PRECEDENTS || {}, score = new Map(), W = { c: 2, r: 1.5, b: 1 }, why = {};
-        for (const f of R.found) {
-          const rec = P[f.e[0]]; if (!rec) continue;
-          for (const k of ['c', 'r', 'b']) for (const id of rec[k] || []) {
-            if (have.has(id) || !I.byId.has(id)) continue;
-            const s = score.get(id) || { n: 0, w: 0, k: { c: 0, r: 0, b: 0 } };
-            s.n++; s.w += W[k]; s.k[k]++; score.set(id, s);
-          }
-        }
-        const minN = R.found.length >= 4 ? 2 : 1;
-        const list = [...score].filter(([, s]) => s.n >= minN).sort((a, b) => b[1].w - a[1].w || (I.byId.get(b[0])[5] - I.byId.get(a[0])[5])).slice(0, 12);
-        if (!list.length) { el.innerHTML = ''; return; }
-        el.innerHTML = `<h2 class="rc-h">Also consider</h2><p class="muted-line">Supreme Court cases that your authorities cite, that are cited together with them, or that cite them. Ranked by how many of your authorities point to each. Suggestions, not recommendations: read each before citing.</p>
-          <ul class="mini-list">${list.map(([id, s]) => { const e = I.byId.get(id), st = statusOf(id, e[2], OV, citatorLoaded());
-            const parts = [s.k.c ? `cited by ${s.k.c} of your authorities` : '', s.k.r ? `closely related to ${s.k.r}` : '', s.k.b ? `cites ${s.k.b} of them` : ''].filter(Boolean);
-            return `<li><a class="t" href="${caseHref(id)}">${esc(e[1])}</a><div class="m">${esc(e[2] || '')}${e[2] ? ' · ' : ''}${esc(e[3])} · ${esc(parts.join('; '))}</div>${st.over.length ? `<div class="m">${badge(st)}</div>` : ''}</li>`; }).join('')}</ul>
-          <p class="attrib" style="font-size:11.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library) and CourtListener, as on each case page’s Precedents panel.</p>`;
-      });
+      alsoInto(el, R.found.map(f => f.e[0]), I, OV, PI, () => tok !== busy || !$('rc-also'),
+        { who: 'your authorities', intro: 'Supreme Court cases that your authorities cite, that are cited together with them, or that cite them. Ranked by how many of your authorities point to each. Suggestions, not recommendations: read each before citing.' });
     }
   }
 
@@ -583,5 +563,44 @@
     }).catch(() => {}).then(() => draw(2));
   }
 
-  window.LexResearch = { viewCheck, viewData, viewTrail, enhanceSaved, relatedArticles, trailTabs, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
+  /* "Also consider": Supreme Court cases that a set of cases cite, are cited together with, or are cited by, ranked by how
+     many of the set point to each (the precedents graph, data/precedents/<year>.js). Used by the brief checker and by
+     article pages (the cases an article's footnotes cite). */
+  function alsoInto(el, ids, I, OV, PI, stale, words) {
+    const have = new Set(ids), found = ids.map(id => I.byId.get(id)).filter(Boolean);
+    const years = [...new Set(found.map(e => String(e[3])))].filter(y => PI.includes(y));
+    if (!found.length || !years.length) return;
+    el.innerHTML = '<p class="muted-line">Looking for related authorities…</p>';
+    Promise.all(years.map(y => loadScript('data/precedents/' + y + '.js').catch(() => {}))).then(() => {
+      if (stale()) return;
+      const P = window.PRECEDENTS || {}, score = new Map(), W = { c: 2, r: 1.5, b: 1 };
+      for (const e of found) {
+        const rec = P[e[0]]; if (!rec) continue;
+        for (const k of ['c', 'r', 'b']) for (const id of rec[k] || []) {
+          if (have.has(id) || !I.byId.has(id)) continue;
+          const sc = score.get(id) || { n: 0, w: 0, k: { c: 0, r: 0, b: 0 } };
+          sc.n++; sc.w += W[k]; sc.k[k]++; score.set(id, sc);
+        }
+      }
+      const minN = found.length >= 4 ? 2 : 1;
+      const list = [...score].filter(([, x]) => x.n >= minN).sort((a, b) => b[1].w - a[1].w || (I.byId.get(b[0])[5] - I.byId.get(a[0])[5])).slice(0, words.max || 12);
+      if (!list.length) { el.innerHTML = ''; return; }
+      el.innerHTML = `<h2 class="${words.hClass || 'rc-h'}">Also consider</h2><p class="muted-line">${esc(words.intro)}</p>
+        <ul class="mini-list">${list.map(([id, x]) => { const e = I.byId.get(id), st = statusOf(id, e[2], OV, citatorLoaded());
+          const parts = [x.k.c ? `cited by ${x.k.c} of ${words.who}` : '', x.k.r ? `closely related to ${x.k.r}` : '', x.k.b ? `cites ${x.k.b} of them` : ''].filter(Boolean);
+          return `<li><a class="t" href="${caseHref(id)}">${esc(e[1])}</a><div class="m">${esc(e[2] || '')}${e[2] ? ' · ' : ''}${esc(e[3])} · ${esc(parts.join('; '))}</div>${st.over.length ? `<div class="m">${badge(st)}</div>` : ''}</li>`; }).join('')}</ul>
+        <p class="attrib" style="font-size:11.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library) and CourtListener, as on each case page’s Precedents panel.</p>`;
+    });
+  }
+  // article pages: cases often cited with the ones this article's footnotes cite, that it does not cite itself
+  function alsoForArticle(el, caseIds) {
+    if (!el || !caseIds.length) return;
+    const route = location.hash;
+    Promise.all([loadGlobal('caseindex', 'CASE_INDEX'), loadGlobal('overruled', 'OVERRULED'), loadGlobal('precedents-index', 'PRECEDENTS_INDEX').catch(() => [])]).then(([ix, O, PI]) => {
+      if (location.hash !== route) return;
+      alsoInto(el, caseIds, caseIndex(ix), ovIndex(O), PI || [], () => location.hash !== route || !document.body.contains(el),
+        { who: 'the cases it cites', hClass: '', max: 10, intro: 'Supreme Court cases that the cases this article cites also cite, are cited with, or are cited by, and that the article itself does not cite. Leads for further reading, not omissions.' });
+    }).catch(() => {});
+  }
+  window.LexResearch = { alsoForArticle, viewCheck, viewData, viewTrail, enhanceSaved, relatedArticles, trailTabs, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
 })();

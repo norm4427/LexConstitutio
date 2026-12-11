@@ -683,3 +683,5 @@ body.lf-on .op-bar { top: 48px; }
 .ss-x { background: none; border: 0; color: var(--ink-3); cursor: pointer; font-size: 13px; padding: 2px 4px; }
 .ss-x:hover { color: var(--accent); }
 @media (max-width: 640px) { .chip.ss-save { margin-left: 0; } }
+.ss-list .ss-new { color: var(--accent); font-weight: 600; }
+.art-also { margin-top: 22px; }

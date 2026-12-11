@@ -147,12 +147,18 @@
     const isReporter = /^\d+ [A-Za-z].* \d+$/.test(baseCite);   // "163 U.S. 537", not a docket number such as "25-1162"
     const firstPage = isReporter ? baseCite.match(/(\d+)$/)[1] : '';
     const copyText = s => (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => true, () => false);
-    function pageHref(pg) {
+    function linkWith(key, val) {
       const [h, q] = location.hash.split('?'), p = new URLSearchParams(q || '');
-      p.set('tab', 'opinion'); if (cur) p.set('op', cur); else p.delete('op'); p.set('pg', pg);
+      p.set('tab', 'opinion'); if (cur) p.set('op', cur); else p.delete('op');
+      p.delete('pg'); p.delete('para'); p.set(key, val);
       return location.origin + location.pathname + h + '?' + p.toString();
     }
-    const wantPg = new URLSearchParams(location.hash.split('?')[1] || '').get('pg');
+    const pageHref = pg => linkWith('pg', pg);
+    const flash = el => { el.scrollIntoView({ block: 'center' }); el.classList.add('op-flash'); setTimeout(() => el.classList.remove('op-flash'), 2500); };
+    const hp = new URLSearchParams(location.hash.split('?')[1] || '');
+    const wantPg = hp.get('pg'), wantPara = hp.get('para');
+    // ?para=N: paragraph N of the opinion shown (numbered from 0 in the source file, so links stay stable)
+    if (wantPara && /^\d+$/.test(wantPara)) setTimeout(() => { const el = root.querySelector(`#op${cur}-p${wantPara}`); if (el) flash(el); }, 80);
     if (wantPg) setTimeout(() => {
       const find = sec => sec && [...sec.querySelectorAll('.op-pg')].find(x => x.dataset.pg === wantPg && !x.closest('.op-notes'));
       let m = find(root.querySelector('#op' + cur));
@@ -161,10 +167,8 @@
         if (other) { const p = new URLSearchParams(location.hash.split('?')[1] || ''); p.set('op', other.id.slice(2)); location.replace(location.hash.split('?')[0] + '?' + p.toString()); }
         return;
       }
-      const para = m.closest('p') || m;
       m.classList.add('op-pg-on');
-      para.scrollIntoView({ block: 'center' });
-      para.classList.add('op-flash'); setTimeout(() => para.classList.remove('op-flash'), 2500);
+      flash(m.closest('p') || m);
     }, 80);
     // Bluebook page ranges keep the last two digits: 177-78, 1177-80
     const pinRange = (a, b) => {
@@ -195,13 +199,23 @@
       const r = s.getRangeAt(0), box = root.querySelector('.op-text');
       if (!box.contains(r.commonAncestorContainer) || r.toString().trim().length < 3) return hideQ();
       if (!qbtn) {
-        qbtn = document.createElement('button'); qbtn.type = 'button'; qbtn.className = 'op-quote'; qbtn.hidden = true;
-        qbtn.textContent = '❝ Copy quote with citation';
+        qbtn = document.createElement('div'); qbtn.className = 'op-quote'; qbtn.hidden = true;
+        qbtn.innerHTML = '<button type="button" data-q="quote">❝ Copy quote with citation</button><button type="button" data-q="link" title="Copy a link to this paragraph">Link</button>';
         qbtn.addEventListener('mousedown', e => e.preventDefault());   // keep the selection
-        qbtn.addEventListener('click', () => {
+        qbtn.addEventListener('click', e => {
+          const b = e.target.closest('[data-q]'); if (!b) return;
           const s2 = getSelection(); if (!s2 || !s2.rangeCount) return;
-          const q = quoteFor(s2.getRangeAt(0));
-          copyText(q.cite).then(ok => { showPop(qbtn, `${ok ? 'Copied' : 'Copy this'}: <span class="op-qtext">${esc(ok && q.cite.length > 260 ? q.cite.slice(0, 120) + ' … ' + q.cite.slice(-120) : q.cite)}</span>`); if (ok) hidePop(4000); });
+          const r2 = s2.getRangeAt(0);
+          if (b.dataset.q === 'link') {
+            const n = r2.startContainer.nodeType === 1 ? r2.startContainer : r2.startContainer.parentElement;
+            const p = n && n.closest('p[id^="op"]'), m = p && p.id.match(/^op(\d+)-p(\d+)$/);
+            if (!m) return;
+            const url = linkWith('para', m[2]);
+            copyText(url).then(ok => { showPop(b, ok ? 'Copied a link to this paragraph.' : `Link to this paragraph: <span class="op-qtext">${esc(url)}</span>`); if (ok) hidePop(3000); });
+            return;
+          }
+          const q = quoteFor(r2);
+          copyText(q.cite).then(ok => { showPop(b, `${ok ? 'Copied' : 'Copy this'}: <span class="op-qtext">${esc(ok && q.cite.length > 260 ? q.cite.slice(0, 120) + ' … ' + q.cite.slice(-120) : q.cite)}</span>`); if (ok) hidePop(4000); });
         });
         document.body.appendChild(qbtn);
       }

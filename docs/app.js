@@ -499,7 +499,7 @@
     if (ssb) ssb.addEventListener('click', () => {
       const l = loadSearches(), i = l.findIndex(x => x.h === ssHash);
       if (i >= 0) { l.splice(i, 1); toast('Search removed from My list'); }
-      else { const now = new Date(); l.unshift({ h: ssHash, t: ssLabel, d: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` }); toast('Search saved to My list'); }
+      else { const now = new Date(); l.unshift({ h: ssHash, t: ssLabel, n: results.length, d: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` }); toast('Search saved to My list'); }
       storeSearches(l);
       const on = i < 0;
       ssb.classList.toggle('on', on); ssb.setAttribute('aria-pressed', on);
@@ -681,6 +681,11 @@
         + (by.length ? `<h2>Cited by</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(by.length)} later article${by.length === 1 ? '' : 's'} in this index cite${by.length === 1 ? 's' : ''} this one in ${by.length === 1 ? 'its' : 'their'} footnotes.</p>${cardsOf(by.map(b => [b, 0]), 'ft-by', 6)}` : '')
         + `<p class="attrib">Taken from the footnotes of the free full texts linked on this site.</p>`;
       el.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => { const x = document.getElementById(b.dataset.more + '-rest'); if (x) x.hidden = false; b.closest('p').remove(); }));
+      // "Also consider": cases often cited with the ones this article cites (app-research.js)
+      if (cases.length && window.LexResearch && LexResearch.alsoForArticle) {
+        const d = document.createElement('div'); d.className = 'art-also'; el.appendChild(d);
+        LexResearch.alsoForArticle(d, cases.map(([c]) => c.id));
+      }
     }).catch(() => {});
   }
   const OPINION_KIND = { majority: 'Majority opinion', opinion: 'Opinions (the source does not separate majority and dissent)', concurrence: 'Concurrence', dissent: 'Dissent', separate: 'Separate opinion' };
@@ -849,12 +854,17 @@
     }
     const items = [...saved].map(id => byId.get(id)).filter(Boolean);
     const searches = loadSearches();
-    const ssCount = h => {
-      if (/[?&]clause=/.test(h) && !window.CLAUSE_ARTS) return '';
-      try { const n = runSearch(readSearchState(new URLSearchParams(h.split('?')[1] || ''))).results.length; return `${fmt(n)} article${n === 1 ? '' : 's'}`; } catch (e) { return ''; }
+    // live count, and how many more match than when the search was saved (new articles in the index)
+    const ssCount = s => {
+      if (/[?&]clause=/.test(s.h) && !window.CLAUSE_ARTS) return '';
+      try {
+        const n = runSearch(readSearchState(new URLSearchParams(s.h.split('?')[1] || ''))).results.length;
+        const nw = s.n != null && n > s.n ? n - s.n : 0;
+        return `${fmt(n)} article${n === 1 ? '' : 's'}` + (nw ? ` · <b class="ss-new">${fmt(nw)} new</b>` : '');
+      } catch (e) { return ''; }
     };
     const ssBlock = searches.length ? `<section class="ss-block"><h2>Saved searches</h2><ul class="ss-list">${searches.map((s, i) => {
-      const n = ssCount(s.h);
+      const n = ssCount(s);
       return `<li><a href="${esc(s.h)}">${esc(s.t || 'Search')}</a><span class="m">${n ? n + ' · ' : ''}saved ${esc(fmtDate(s.d))}</span><button class="ss-x" data-ssx="${i}" aria-label="Remove this saved search" title="Remove">✕</button></li>`;
     }).join('')}</ul></section>` : '';
     app.innerHTML = `<div class="fade-in">${head}

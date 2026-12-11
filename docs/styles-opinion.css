@@ -56,7 +56,9 @@ a.op-cite:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .op-pg.op-pg-on { color: var(--accent); border-color: var(--accent); }
 .op-pglink { margin-top: 6px; }
 .op-pglink button { background: none; border: 1px solid var(--line-2); border-radius: 6px; color: var(--accent); font: 500 12.5px/1.2 var(--sans, system-ui); padding: 4px 8px; cursor: pointer; }
-.op-quote { position: absolute; z-index: 61; background: var(--ink); color: var(--bg); border: 0; border-radius: 8px; padding: 7px 11px; font: 600 13px/1 var(--sans, system-ui); box-shadow: 0 6px 18px rgba(0,0,0,.18); cursor: pointer; white-space: nowrap; }
+.op-quote { position: absolute; z-index: 61; display: flex; background: var(--ink); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.18); overflow: hidden; white-space: nowrap; }
 .op-quote[hidden] { display: none; }
-.op-quote:hover { background: var(--accent); }
+.op-quote button { background: none; color: var(--bg); border: 0; padding: 7px 11px; font: 600 13px/1 var(--sans, system-ui); cursor: pointer; }
+.op-quote button + button { border-left: 1px solid color-mix(in srgb, var(--bg) 30%, transparent); }
+.op-quote button:hover { background: var(--accent); }
 .op-pop .op-qtext { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-2); }
