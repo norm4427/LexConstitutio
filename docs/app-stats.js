@@ -509,8 +509,8 @@
     // reading of the decision, so it is described as an estimate and left out when it is close to even.
     const dirBelow = () => { if (c.lcLib == null || Math.abs(c.lcLib - 0.5) < 0.15) return null; const lib = c.lcLib >= 0.5;
       return [N, `The model estimates, from the questions presented, the parties and the court below, that the decision under review was ${lib ? 'liberal' : 'conservative'} (${Math.round(100 * (lib ? c.lcLib : 1 - c.lcLib))}% likely). That estimate pulls the more ${lib ? 'conservative' : 'liberal'} justices toward reversal.${rev.length && aff.length ? ` With everything else counted, the model has ${names(rev)} voting to reverse and ${names(aff)} voting to affirm.` : ''}`]; };
-    say["Lower court's direction x the justice's lean"] = dirBelow;
-    say['Martin-Quinn ideology x direction below'] = dirBelow;
+    // Hidden until the model's estimate of the lower court's direction is checked (some look wrong, e.g. 25-170): to show it
+    // again, map "Lower court's direction x the justice's lean" and 'Martin-Quinn ideology x direction below' to dirBelow.
     const seen = new Set(), items = [];
     for (const [g] of avg) {
       const f = say[g]; if (!f) continue;
