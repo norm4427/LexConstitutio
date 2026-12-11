@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc159a"]={"t":"nc159a","h":"Pollution Abatement and Industrial Facilities Financing Act [Unconstitutional.]","pos":true,"tree":[["159A-1","Unconstitutional","",0]]};

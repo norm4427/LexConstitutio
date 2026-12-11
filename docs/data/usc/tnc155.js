@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc155"]={"t":"nc155","h":"County Treasurer [Repealed.]","pos":true,"tree":[["155-1","Repealed","repealed",0],["155-9","Repealed","repealed",0],["155-10","Repealed","repealed",0],["155-15","Repealed","repealed",0],["155-16","Repealed","repealed",0]]};

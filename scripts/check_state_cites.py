@@ -24,7 +24,8 @@ if the passage cites a different state's law, a federal statute or rule, a diffe
 looks like a section number, or if it is only a page number, date or docket number. Answer "unsure" if the passage is cut off or
 ambiguous. Give a very short reason. Return exactly one item per input, in order, with i = the item's number."""
 
-NAMES = {'fl': ('Florida Statutes (Fla. Stat.)', 'Florida Constitution (Fla. Const.)')}
+NAMES = {'fl': ('Florida Statutes (Fla. Stat.)', 'Florida Constitution (Fla. Const.)'),
+         'nc': ('North Carolina General Statutes (N.C. Gen. Stat.)', 'North Carolina Constitution (N.C. Const.)')}
 
 
 def load_js(p):

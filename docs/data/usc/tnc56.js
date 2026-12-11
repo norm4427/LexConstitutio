@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc56"]={"t":"nc56","h":"Electric, Telegraph and Power Companies [Repealed.]","pos":true,"tree":[["56-1","Repealed","repealed",0]]};

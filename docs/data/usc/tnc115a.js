@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc115a"]={"t":"nc115a","h":"Community Colleges, Technical Institutes, and Industrial Education Centers [Repealed.]","pos":true,"tree":[["115A-1","Repealed","repealed",0]]};

@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc17a"]={"t":"nc17a","h":"Law-Enforcement Officers [Recodified.]","pos":true,"tree":[["17A-1","Recodified","renumbered",0]]};

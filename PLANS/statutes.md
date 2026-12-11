@@ -81,6 +81,19 @@ choices still go to DECISIONS.md.
   the rest link to the code's home page (the old `/sections/<key>` link was dead for every state but D.C.).
 - **Illinois fetch started Dec 8** (owner approved): `scripts/fetch_illinois_code.py` mirrors ftp.ilga.gov/ILCS (robots allows it, Crawl-delay 10) as a detached job, about 8 days; restarted by `local_llm_worker.ps1` until `il/DONE`. Build the adapter when it finishes. www.ilga.gov refuses scripts (Access Denied), so the Illinois Constitution needs another official source.
 - Owner wants more local-model use (Dec 8): citation spot-checks for new states go to the local model; adapter code still needs a Claude model (Sonnet).
+- **North Carolina live Dec 11** (`#/code/nc`, each chapter its own title `nc14`, `nc15a`, shown as "Chapter"; `nccons`
+  keys "I-19"): 41,233 sections in 397 chapters plus 155 constitution sections, from ncleg.gov per-chapter HTML (robots
+  Crawl-delay 2, honored) via `scripts/fetch_nc_code.py`. Cites: statutes from 1990, constitution from 1971 (1868
+  constitution skipped); 30-row check 30/30 after an OCR guard ("15A-1340. 17(d)"). Gaps: alternate effective-date
+  versions folded into notes without dates; reserved ranges keep only the first number; no per-section official URL.
+- **New York fetched Dec 11, not built:** `scripts/fetch_newyork_code.py` with the owner's NYSENATE_API_KEY (Open
+  Legislation API v3, full law trees with text) cached 95 consolidated laws + CNS in data/raw/statecodes/ny (132 MB).
+- **Storage moved Dec 11:** statute shards now live gzip-encoded (Content-Encoding: gzip) in the R2 bucket "statutes"
+  (public https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/), 353 MB instead of 1.6 GB. Every --upload goes through
+  `scripts/r2_statutes_sync.py` (stage in data/raw/uscode/gz). The old lex-audio/usc copy is deleted once the live site
+  is confirmed on the new bucket.
+- Easy next candidates (robots checked by the NC agent): Wisconsin, Nevada; Connecticut and Pennsylvania uncertain;
+  Indiana is a JS app.
 - Next states (check each source's terms first): others with official bulk files. Then phase 5 refresh in the
   runner. The search index (find.js) is now 12 MB with Michigan's catchlines; split it by jurisdiction if more states
   with headings are added.

@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc8a"]={"t":"nc8a","h":"Interpreters for Deaf Persons [Recodified.]","pos":true,"tree":[["8A-1","Recodified","renumbered",0]]};

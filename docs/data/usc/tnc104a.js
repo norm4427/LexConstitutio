@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc104a"]={"t":"nc104a","h":"Degrees of Kinship","pos":true,"tree":[["104A-1","Degrees of kinship; how computed","",0]]};

@@ -3,7 +3,7 @@ cites a Code section or a federal court rule, with mention counts, the subsectio
 
   python scripts/build_usc_cites.py              scan the opinions and write everything below
   python scripts/build_usc_cites.py --sample 50  also print 50 random citing references for a hand check
-  python scripts/build_usc_cites.py --upload     rclone data/raw/uscode/{cites,bycase} to r2:lex-audio/usc/
+  python scripts/build_usc_cites.py --upload     gzip data/raw/uscode/{cites,bycase} to r2:statutes/usc/ (r2_statutes_sync.py)
 
 Opinion text: Supreme Court opinions from the opinion mirror shards (data/raw/op_r2, CAP and supremecourt.gov) and the
 Caselaw Access Project text cache for cases not mirrored; circuit opinions from the CourtListener bulk filter
@@ -145,6 +145,21 @@ try:
     FL_CH2T = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'fl-chapters.json'), encoding='utf-8'))
 except OSError:
     FL_CH2T = {}
+# North Carolina General Statutes: "N.C. Gen. Stat. § 14-17(a)", "N.C. Gen. Stat. Ann.", "N.C.G.S. § 15A-1340.17", "G.S. 14-17", "§ 14-17 of the
+# North Carolina General Statutes", lists ("§§ 14-17, 14-18 and 14-19"). Each chapter is its own title on the site (key "nc" + the chapter,
+# "nc15a"), so the key is read from the number. A bare "§ 14-17" counts only when the opinion cited that section in full (other states
+# number sections the same way). Opinions from 1990 on (sections are renumbered). The "N.C." forms never match "S.C.", "N.D." or "N.Y.".
+# North Carolina Constitution (1971): "N.C. Const. art. I, § 19", "Article I, Section 19 of the North Carolina Constitution", from 1971
+# on, never when the cite names the 1868 Constitution.
+NC_CITE = r'(\d{1,3}[A-Z]{0,2})-(\d+(?:-\d+)?(?:\.\d+)*[A-Z]{0,2})'
+_NCS = r'(?:N\.\s?C\.\s?G\.\s?S\.(?:\s?A\.?)?|N\.\s?C\.\s?Gen\.\s?Stat(?:utes|\.)?(?:\s?Ann(?:otated|\.)?)?|North\s+Carolina\s+General\s+Statutes(?:\s+Annotated)?|G\.\s?S\.)'
+NC_FULL = re.compile(r'(?<![\w.])' + _NCS + r'\s*(?:\((?:\d{4}|Supp\.[^)]{0,12})\))?,?\s*(?:§§?|[Ss]ec(?:tions?|\.)?)?\s*' + NC_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+NC_MORE = re.compile(r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:(?:§|G\.\s?S\.)\s*)?' + NC_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+NC_POST = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + NC_CITE + r'(?![\w–-]|\.\d)' + SUBS + r',?\s*(?:\((?:\d{4}|West[^)]{0,12})\)\s*,?\s*)?(?:of\s+the\s+|of\s+)?(?:N\.\s?C\.\s?Gen(?:eral|\.)\s?Stat(?:utes|\.)|North\s+Carolina\s+General\s+Statutes|General\s+Statutes\s+of\s+North\s+Carolina)')
+NC_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + NC_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+_NCCON = r'(?:N\.\s?C\.\s?Const(?:itution|\.)?|North\s+Carolina\s+Constitution)'
+NC_CONST = re.compile(r'(?<![\w.])' + _NCCON + r'(?:\s?(?:of\s)?(?P<ed>1868|1971))?,?\s*(?:\((?P<ed2>1868|1971)\))?,?\s*[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+NC_CONST2 = re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+the\s+)?North\s+Carolina\s+Constitution(?:\s+of\s+(?P<ed>1868|1971))?')
 # Texas codes: "Tex. Penal Code Ann. § 22.01(a)(1)", "Tex. Gov't Code § 311.034", "Tex. Code Crim. Proc. Ann. art. 38.23" (articles),
 # "V.T.C.A., Penal Code § 22.01", "Vernon's Ann. Penal Code § 22.01", and "Tex. Const. art. I, § 9". Only from 1994 on (the Penal
 # Code was recodified in 1993 and most other codes between the 1960s and 2000s), and a cite with an edition year before
@@ -548,6 +563,65 @@ def scan(text, year, keys):
                     p = subs_path(m.group(3))
                     if p:
                         hits[k][1].add(p)
+    # North Carolina: a bare "§ 14-17" counts only when the opinion cited that section in full
+    if not year or year >= 1971:
+        for pat in (NC_CONST, NC_CONST2):
+            for m in pat.finditer(text):
+                if '1868' in (m.groupdict().get('ed') or '') + (m.groupdict().get('ed2') or ''):
+                    continue
+                k = f"nccons/{m.group('rom')}-{m.group('sec').lower()}"
+                if k not in keys or any(x[0] <= m.start() < x[1] for x in spans):
+                    continue
+                h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+                h[0] += 1
+                spans.append((m.start(), m.end()))
+                p = subs_path(m.group('subs'))
+                if p:
+                    h[1].add(p)
+    if not year or year >= 1990:
+        nc_full = set()
+
+        def nc_hit(ch, rest, subs, a, b):
+            k = f'nc{ch.lower()}/{ch}-{rest}'
+            if k not in keys or any(x[0] <= a < x[1] for x in spans):
+                return None
+            if re.match(r'\.\s\d{1,2}\s?\(', text[b:b + 8]):
+                return None     # OCR split a section number ("15A-1340. 17(d)"): the real section is not this one
+            h = hits.setdefault(k, [0, set(), (a, b)])
+            h[0] += 1
+            p = subs_path(subs)
+            if p:
+                h[1].add(p)
+            return k
+        for m in NC_FULL.finditer(text):
+            k = nc_hit(m.group(1), m.group(2), m.group(3), m.start(), m.end())
+            end = m.end()
+            if k:
+                nc_full.add(k)
+            while True:     # "N.C. Gen. Stat. §§ 14-17, 14-18 and 14-19"
+                mm = NC_MORE.match(text, end)
+                if not mm:
+                    break
+                k2 = nc_hit(mm.group(1), mm.group(2), mm.group(3), m.start(), mm.end())
+                if k2:
+                    nc_full.add(k2)
+                end = mm.end()
+            spans.append((m.start(), end))
+        for m in NC_POST.finditer(text):
+            if any(x[0] <= m.start() < x[1] for x in spans):
+                continue
+            k = nc_hit(m.group(1), m.group(2), m.group(3), m.start(), m.end())
+            if k:
+                nc_full.add(k)
+            spans.append((m.start(), m.end()))
+        if nc_full:
+            for m in NC_SHORT.finditer(text):
+                k = f'nc{m.group(1).lower()}/{m.group(1)}-{m.group(2)}'
+                if k in nc_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(3))
+                    if p:
+                        hits[k][1].add(p)
     # Texas: a bare "§ 22.01" counts only when the opinion cited exactly one Texas code's 22.01 in full
     for m in TX_CONST.finditer(text):
         a = m.group(1)
@@ -732,9 +806,7 @@ def write_js(path, var, key, obj):
 
 def main():
     if '--upload' in sys.argv:
-        for sub in ('cites', 'bycase'):
-            subprocess.run([RCLONE, 'copy', f'{RAW}/{sub}', f'r2:lex-audio/usc/{sub}/', '--include', '*.js', '--checksum',
-                            '--transfers', '16', '--checkers', '16'], check=True)
+        import r2_statutes_sync; r2_statutes_sync.main(['cites', 'bycase'])   # gzipped, to the "statutes" bucket
         return
     keys = code_keys()
     print(len(keys), 'code keys', flush=True)

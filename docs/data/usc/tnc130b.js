@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc130b"]={"t":"nc130b","h":"Hazardous Waste Management Commission","pos":true,"tree":[["130B-1","Repealed","repealed",0]]};

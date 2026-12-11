@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc131c"]={"t":"nc131c","h":"Charitable Solicitation Licensure Act [Repealed.]","pos":true,"tree":[["131C-1","Repealed","repealed",0]]};

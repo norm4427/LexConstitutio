@@ -8,7 +8,7 @@
 (function () {
   const C = window.LexCore;
   const { app, esc, fmt, hashFor, fmtDate } = C;
-  const R2 = 'https://pub-089c6ee41cc346d297cba419495a243c.r2.dev/usc/';
+  const R2 = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/';   // R2 bucket "statutes", gzip-encoded
   const RULES = { App: ['Fed. R. App. P.', 'Federal Rules of Appellate Procedure', 'frap'], Civil: ['Fed. R. Civ. P.', 'Federal Rules of Civil Procedure', 'frcp'],
     Evid: ['Fed. R. Evid.', 'Federal Rules of Evidence', 'fre'], Crim: ['Fed. R. Crim. P.', 'Federal Rules of Criminal Procedure', 'frcrmp'] };
   const COURTS = { sc: 'Supreme Court', ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.', ca4: '4th Cir.', ca5: '5th Cir.', ca6: '6th Cir.', ca7: '7th Cir.',
@@ -199,6 +199,11 @@
     const FLR = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
     d = FL && (/^fl(?:orida|a.?)\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v) || /^art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*,?\s*fl(?:orida|a.?)\s*const(?:itution|\.)?\s*$/i.exec(v));
     if (d) return secHref('flcons', `${/^\d/.test(d[1]) ? FLR[+d[1]] || d[1] : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+    const NC = window.USC_STATES && window.USC_STATES.nc;
+    d = NC && /^(?:n\.?\s?c\.?\s?g\.?\s?s\.?(?:\s?a\.?)?|n\.?\s?c\.?\s*gen(?:eral|\.)?\s*stat(?:utes|\.)?(?:\s*ann(?:otated|\.)?)?|g\.\s?s\.)\s*§*\s*(\d{1,3}[a-z]{0,2})-(\d+(?:-\d+)?(?:\.\d+)*[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('nc' + d[1].toLowerCase(), `${d[1].toUpperCase()}-${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+    d = NC && /^n\.?\s?c\.?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+)\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('nccons', `${d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
     const IA = window.USC_STATES && window.USC_STATES.ia;
     d = IA && /^(?:iowa\s+code(?:\s+ann(?:otated|\.)?)?|i\.\s?c\.\s?a\.)\s*§*\s*(\d{1,3}[a-z]{0,2})\.(\d{1,4}[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d && IA.chmap && IA.chmap[d[1].toUpperCase()]) return secHref('ia' + IA.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));

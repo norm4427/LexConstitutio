@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc38"]={"t":"nc38","h":"Boundaries","pos":true,"tree":[["38-1","Special proceeding to establish","",0],["38-2","Occupation sufficient ownership","",0],["38-3","Procedure","",0],["38-4","Surveys in disputed boundaries","",0]]};

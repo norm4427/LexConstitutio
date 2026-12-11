@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc167"]={"t":"nc167","h":"State Civil Air Patrol [Repealed.]","pos":true,"tree":[["167-1","Repealed","repealed",0]]};

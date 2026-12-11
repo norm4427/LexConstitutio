@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc7"]={"t":"nc7","h":"Courts [Repealed and Transferred.]","pos":true,"tree":[["7-1","Repealed","repealed",0]]};

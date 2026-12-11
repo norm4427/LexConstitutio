@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc131b"]={"t":"nc131b","h":"Licensing of Ambulatory Surgical Facilities","pos":true,"tree":[["131B-1","Repealed","repealed",0]]};

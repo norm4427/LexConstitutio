@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc118a"]={"t":"nc118a","h":"Firemen's Death Benefit Act [Repealed.]","pos":true,"tree":[["118A-1","Repealed","repealed",0]]};

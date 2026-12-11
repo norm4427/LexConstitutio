@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc22a"]={"t":"nc22a","h":"Signatures","pos":true,"tree":[["22A-1","Use of a signature facsimile by a person with a disability","",0]]};

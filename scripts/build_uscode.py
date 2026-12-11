@@ -2,7 +2,7 @@
 
   python scripts/build_uscode.py --download      fetch the current release point zip from uscode.house.gov (public domain)
   python scripts/build_uscode.py                 parse it and write the outputs below
-  python scripts/build_uscode.py --upload        rclone the text shards to r2:lex-audio/usc/text/
+  python scripts/build_uscode.py --upload        gzip the text shards to r2:statutes/usc/text/ (r2_statutes_sync.py)
 
 Outputs
   docs/data/usc/titles.js        window.USC_TITLES  release point, titles (heading, positive law, counts)
@@ -425,7 +425,7 @@ def main():
     if '--download' in sys.argv:
         return download()
     if '--upload' in sys.argv:
-        subprocess.run([RCLONE, 'copy', SHARDS, REMOTE, '--include', '*.js', '--checksum', '--transfers', '16', '--checkers', '16'], check=True)
+        import r2_statutes_sync; r2_statutes_sync.main(['text'])   # gzipped, to the "statutes" bucket
         return
     rel = {}
     rp_file = os.path.join(RAW, 'dl', 'release.json')

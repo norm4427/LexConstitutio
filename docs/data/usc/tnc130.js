@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc130"]={"t":"nc130","h":"Public Health [Repealed.]","pos":true,"tree":[["130-1","Repealed.","repealed",0]]};

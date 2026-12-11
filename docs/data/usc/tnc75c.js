@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc75c"]={"t":"nc75c","h":"Motion Picture Fair Competition Act","pos":true,"tree":[["75C-1","Declaration of policy","",0],["75C-2","Definitions","",0],["75C-3","Blind bidding prohibited","",0],["75C-4","Bidding procedures","",0],["75C-5","Enforcement","",0]]};

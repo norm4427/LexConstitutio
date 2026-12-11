@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc152a"]={"t":"nc152a","h":"County Medical Examiner [Repealed.]","pos":true,"tree":[["152A-1","Repealed","repealed",0]]};

@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc159i"]={"t":"nc159i","h":"Solid Waste Management Loan Program and Local Government Special Obligation Bonds","pos":true,"tree":[["159I-1","Repealed","repealed",0],["159I-30","Reenacted, recodified and rewritten as G.S. 159-146 by Session Laws 2020-3, s. 4.30(a), effective retroactively to July 1, 2019","",0]]};

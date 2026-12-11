@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc74b"]={"t":"nc74b","h":"Private Protective Services Act [Repealed.]","pos":true,"tree":[["74B-1","Repealed","repealed",0]]};

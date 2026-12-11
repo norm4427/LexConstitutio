@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc17b"]={"t":"nc17b","h":"North Carolina Criminal Justice Education and Training System [Recodified.]","pos":true,"tree":[["17B-1","Recodified","renumbered",0]]};

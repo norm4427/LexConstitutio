@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc82"]={"t":"nc82","h":"Wrecks [Repealed.]","pos":true,"tree":[["82-1","Repealed","repealed",0]]};

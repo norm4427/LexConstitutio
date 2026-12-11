@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc160c"]={"t":"nc160c","h":"Baseball Park Districts [Repealed.]","pos":true,"tree":[["160C-1","Repealed","repealed",0]]};

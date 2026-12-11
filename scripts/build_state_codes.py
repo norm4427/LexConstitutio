@@ -3,7 +3,7 @@
 used only after a license check recorded in PLANS/statutes.md.
 
   python scripts/build_state_codes.py [dc ...]      build (default: every adapter)
-  python scripts/build_state_codes.py --upload      rclone the shards to r2:lex-audio/usc/text/
+  python scripts/build_state_codes.py --upload      gzip the shards to r2:statutes/usc/text/ (r2_statutes_sync.py)
 
 Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
   dc   Code of the District of Columbia, the Council's own codified XML (github.com/DCCouncil/law-xml-codified, latest
@@ -25,6 +25,9 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
   fl   Florida Statutes and Constitution, whole-chapter HTML pages from the Legislature's Online Sunshine (leg.state.fl.us) and the
        Constitution page from flsenate.gov (fetch with scripts/fetch_florida_code.py into data/raw/statecodes/fl/). Titles are the 49
        Roman-numeral titles ("flxlvi"), chapters nest inside them (with Parts); sections are numbered 775.082.
+  nc   North Carolina General Statutes and Constitution, one HTML file per chapter and the Constitution page from the General
+       Assembly's website (ncleg.gov; fetch with scripts/fetch_nc_code.py into data/raw/statecodes/nc/). Each chapter is its own title
+       ("nc14", "nc15a"; Subchapters, Articles and Parts nest inside it); sections are numbered 14-17. Constitution key "nccons".
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
@@ -2817,13 +2820,404 @@ def build_fl():
             'chmap': {ch: t[2:] for ch, t in FL_CH2T.items()}, 'titles': titles}, []
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl}
+# ---------------------------------------------------------------- North Carolina
+NC_RAW = os.path.join(RAW, 'nc')
+NC_NUM = r'\d{1,3}[A-Z]{0,2}-\d+(?:-\d+)?(?:\.\d+)*[A-Z]{0,2}'
+NC_SEC = re.compile(r'^§\s+(?P<a>' + NC_NUM + r')\s*[.:]?\s*(?P<rest>.*)$')
+NC_SECS = re.compile(r'^§§\s+(?P<list>.*?)\s*[.:]\s+(?P<rest>(?:Repealed|Reserved|Expired|Recodified|Transferred|Renumbered|Obsolete|Omitted)\b.*)$')
+NC_XREF = re.compile(r'\bG\.S\.\s+(' + NC_NUM + r')((?:(?:\([0-9A-Za-z]{1,4}\))*(?:,\s*(?:and\s+|or\s+)?(?:G\.S\.\s+)?|\s+(?:and|or|through)\s+(?:G\.S\.\s+)?)' + NC_NUM + r')*)')
+NC_HINT = re.compile(r'(?:\b(?:1[6-9]|20)\d\d\b.*\bs+\.|\bc\. \d|\b\d{4}-\d+, s\.|\bRev\.|\bC\.S\.|\bCode, s\.|\bC\.C\.P\.|\bConst\.)')
+NC_HEAD = re.compile(r'^(SUBCHAPTER|ARTICLE|PART|SUBPART)\s+([0-9A-Z]+(?:-[0-9A-Z]+)?)\.?\s*(.*)$', re.I)
+NC_LEVEL = {'subchapter': 1, 'article': 2, 'part': 3, 'subpart': 4}
+NC_ROMAN = {'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix', 'xi', 'xii'}
+NC_LABS = re.compile(r'^(?:\((?P<p>[A-Za-z]{1,4}\d{0,2}|\d{1,3}[a-z]{0,2})\)|(?P<d>[a-z]|\d{1,2})\.)\s+')
+
+
+def nc_ltype(m, stack):
+    """-> (level, label) of a leading label: (a) 1, (1) 2, a. 3, 1. 4, (A) 5; a multi-letter roman numeral in parentheses is level 3."""
+    if m.group('d'):
+        lab = m.group('d')
+        return (4 if lab.isdigit() else 3), lab
+    lab = m.group('p')
+    if lab[0].isdigit():
+        return 2, lab
+    if lab[0].islower():
+        if lab in NC_ROMAN or (lab == 'i' and not any(l == 'h' for _, l in stack)):
+            return 3, lab
+        return 1, lab
+    return 5, lab
+
+
+def nc_blocks(paras):
+    """Paragraph html -> [[depth, anchor, html]], nesting from the labels."""
+    blocks, stack = [], []
+    for p in paras:
+        p = re.sub(r'\s+', ' ', p).strip()
+        if not p:
+            continue
+        labs, rest = [], p
+        while True:
+            m = NC_LABS.match(rest)
+            if not m or (m.group('d') and not stack and not labs):
+                break
+            lvl, lab = nc_ltype(m, stack)
+            while stack and stack[-1][0] >= lvl:
+                stack.pop()
+            stack.append((lvl, lab))
+            labs.append(m.group(0).strip())
+            rest = rest[m.end():]
+        if labs:
+            head = ' '.join(f'<b class="usc-num">{l}</b>' for l in labs)
+            blocks.append([len(stack), '/'.join(l for _, l in stack), (head + ' ' + rest).strip()])
+        else:
+            blocks.append([len(stack), '/'.join(l for _, l in stack), p])
+    out = []
+    for b in blocks:     # a label with no text of its own and a deeper first child: one line "(1) a. ..."
+        if out and re.fullmatch(r'(?:<b class="usc-num">[^<]*</b> ?)+', out[-1][2].strip()) and b[0] > out[-1][0]:
+            b = [b[0], b[1], out[-1][2].strip() + ' ' + b[2]]
+            out.pop()
+        out.append(b)
+    return out
+
+
+def nc_split_hist(h):
+    """Paragraph html ending in the history "(1887, c. 33, s. 1; ...)" -> (body html, history text)."""
+    t = h.rstrip()
+    if not t.endswith(')'):
+        return h, ''
+    depth = 0
+    for i in range(len(t) - 1, -1, -1):
+        if t[i] == ')':
+            depth += 1
+        elif t[i] == '(':
+            depth -= 1
+            if depth == 0:
+                g = re.sub(r'<[^>]+>', '', t[i + 1:-1])
+                if NC_HINT.search(g) and len(g) > 5:
+                    return t[:i].rstrip(), html.unescape(re.sub(r'\s+', ' ', g)).strip().rstrip('.')
+                return h, ''
+    return h, ''
+
+
+def nc_status(txt):
+    t = txt.lower()
+    if t.startswith('reserved'):
+        return 'reserved'
+    if t.startswith(('recodified', 'transferred', 'renumbered')):
+        return 'renumbered'
+    return 'repealed'
+
+
+def nc_paras(path):
+    """Chapter file -> [dict(kind, text, html, bold, center)] per paragraph (tables become one row)."""
+    s = open(path, encoding='utf-8', errors='replace').read()
+    css = s[:s.find('<body')]
+    bold = set(re.findall(r'\.(cs\w+)\{[^}]*font-weight:bold', css))
+    ital = set(re.findall(r'\.(cs\w+)\{[^}]*font-style:italic', css))
+    center = set(re.findall(r'\.(cs\w+)\{text-align:center', css))
+    s = s[s.find('<body'):]
+    tabs = []
+
+    def tab(m):
+        rows = re.findall(r'<tr\b[^>]*>(.*?)</tr>', m.group(0), re.S | re.I)
+        h = '<table class="usc-table">' + ''.join('<tr>' + ''.join(f'<td>{or_inline(re.sub(r"</p>", " ", c))}</td>' for c in re.findall(r'<t[dh]\b[^>]*>(.*?)</t[dh]>', r, re.S | re.I)) + '</tr>' for r in rows) + '</table>'
+        tabs.append(h)
+        return f'<p>@@TABLE{len(tabs) - 1}@@</p>'
+    s = re.sub(r'<table\b.*?</table>', tab, s, flags=re.S | re.I)
+    out = []
+    for m in re.finditer(r'<(p|h[1-6])\b([^>]*)>(.*?)</\1>', s, re.S | re.I):
+        inner = m.group(3)
+        text = or_text(inner)
+        if not text or re.fullmatch(r'_+', text):
+            continue
+        mt = re.fullmatch(r'@@TABLE(\d+)@@', text)
+        if mt:
+            out.append({'kind': 'table', 'text': text, 'html': tabs[int(mt.group(1))], 'bold': False, 'center': False})
+            continue
+        cm = re.search(r'class="(\w+)"', m.group(2))
+        fs = re.search(r'<span\b[^>]*class="(\w+)"[^>]*>\s*([^<\s][^<]*)', inner)
+        inner2 = re.sub(r'<span\b[^>]*class="(\w+)"[^>]*>(.*?)</span>', lambda x: f'<i>{x.group(2)}</i>' if x.group(1) in ital else x.group(2), inner, flags=re.S)
+        out.append({'kind': m.group(1).lower(), 'text': text, 'html': or_inline(inner2), 'bold': bool(fs and fs.group(1) in bold),
+                    'center': bool(cm and cm.group(1) in center) or m.group(1).lower() in ('h3', 'h4')})
+    return out
+
+
+def nc_chapter(path):
+    """-> (heading lines, [item]) with item = ('open', kind, key, name) | ('sec', num, section dict)."""
+    paras = nc_paras(path)
+    items, cur, pend, head = [], None, None, []
+
+    def finish():
+        nonlocal cur
+        if cur is None:
+            return
+        num, h, st, rng, body, lab = cur
+        sec = {'h': h}
+        hist = ''
+        body = [x for x in body if x]
+        if body:
+            body[-1], hist = nc_split_hist(body[-1])
+            if not body[-1].strip():
+                body.pop()
+        if st:
+            sec['st'] = st
+            if lab:
+                hist = hist or lab
+        if body:
+            sec['b'] = nc_blocks(body)
+        if hist:
+            sec['hist'] = or_hist(hist)
+            sec['src'] = '; '.join(U.esc(x[0]) for x in sec['hist'])
+        sec['n'] = f'§§ {rng}.' if rng else f'§ {num}.'
+        items.append(('sec', num, sec))
+        cur = None
+
+    for p in paras:
+        text = p['text']
+        if p['center'] and p['kind'] != 'table':
+            mh = NC_HEAD.match(text)
+            if mh and len(text) < 160:
+                finish()
+                pend = ['open', mh.group(1).lower(), mh.group(2).upper(), mh.group(3).strip()]
+                items.append(pend)
+                continue
+            if pend is not None and not pend[3] and len(text) < 200:
+                pend[3] = text.rstrip('.')
+                continue
+            if cur is None:
+                head.append(text)
+                continue
+        if p['bold'] and text.startswith('§'):
+            m = NC_SEC.match(text)
+            m2 = NC_SECS.match(text) if text.startswith('§§') else None
+            if m and not text.startswith('§§'):
+                finish()
+                pend = None
+                num, rest = m.group('a'), m.group('rest').strip()
+                cur = [num, '', '', '', [], '']
+            elif m2:
+                finish()
+                pend = None
+                nums = re.findall(NC_NUM, m2.group('list'))
+                if not nums:
+                    continue
+                num, rest = nums[0], m2.group('rest').strip()
+                cur = [num, '', '', re.sub(r'\s+', ' ', m2.group('list')), [], '']
+            elif text.startswith('§§'):
+                mr = re.match(r'^§§\s+(' + NC_NUM + r')\s+(?:through|to)\s+(' + NC_NUM + r')\s*[.:]\s*(.*)$', text)
+                if not mr:
+                    continue
+                finish()
+                pend = None
+                num, rest = mr.group(1), mr.group(3).strip()
+                cur = [num, '', '', f'{mr.group(1)} through {mr.group(2)}', [], '']
+            else:
+                cur = cur   # a bold line starting with § that is not a section heading: body text
+                if cur is not None:
+                    cur[4].append(p['html'])
+                continue
+            if re.match(r'(?:Repealed|Reserved|Expired|Recodified|Transferred|Renumbered|Obsolete|Omitted)\b', rest):
+                cur[1] = rest.split()[0].capitalize() if not rest.lower().startswith('reserved') else 'Reserved'
+                cur[2] = nc_status(rest)
+                cur[5] = rest
+            else:
+                cur[1] = rest.rstrip('.').strip()
+            continue
+        if cur is None:
+            continue
+        if p['kind'] == 'table':
+            cur[4].append(p['html'])
+        elif p['bold'] and re.match(r'Rule \d+', text):
+            cur[4].append(f'<b>{p["html"]}</b>')
+        else:
+            cur[4].append(p['html'])
+    finish()
+    return head, items
+
+
+def nc_link(h, have):
+    def one(c):
+        tk = have.get(c)
+        return f'<a href="#/code/{tk}/{c}">{c}</a>' if tk else c
+
+    def fix(m):
+        rest = re.sub(NC_NUM, lambda x: one(x.group(0)), m.group(2))
+        return m.group(0)[:m.start(1) - m.start(0)] + one(m.group(1)) + rest
+    return NC_XREF.sub(fix, h)
+
+
+def nc_const():
+    """Constitution page (Word-exported HTML) -> [{'key','h','secs':[{'num','head','paras'}]}]."""
+    fp = os.path.join(NC_RAW, 'NCConstitution.html')
+    if not os.path.exists(fp):
+        return []
+    s = open(fp, encoding='cp1252', errors='replace').read()
+    s = s[s.find('<body'):]
+    arts, cur, sec, expect_name = [], None, None, False
+    for m in re.finditer(r'<p\b([^>]*)>(.*?)</p>', s, re.S | re.I):
+        inner = m.group(2)
+        text = or_text(re.sub(r'<o:p>.*?</o:p>', '', inner, flags=re.S))
+        if not text:
+            continue
+        if text == 'NORTH CAROLINA STATE CONSTITUTION':
+            continue
+        if text == 'PREAMBLE':
+            cur = {'key': 'Preamble', 'h': 'Preamble', 'secs': []}
+            sec = {'num': 'Preamble', 'head': 'Preamble', 'paras': []}
+            cur['secs'].append(sec)
+            arts.append(cur)
+            continue
+        ma = re.fullmatch(r'ARTICLE\s+([IVXL]+)', text)
+        if ma:
+            cur = {'key': ma.group(1), 'h': '', 'secs': []}
+            sec = None
+            arts.append(cur)
+            expect_name = True
+            continue
+        if cur is None:
+            continue
+        if expect_name:
+            expect_name = False
+            cur['h'] = text
+            continue
+        ms = re.match(r'(?:Sec\.|Section)\s+(\d+[A-Za-z]?)\.\s*(.*)$', text)
+        if ms and len(text) < 160 and (re.search(r'<b\b', inner) or text.startswith('Sec.')):
+            sec = {'num': ms.group(1).lower(), 'head': ms.group(2).strip().rstrip('.'), 'paras': []}
+            cur['secs'].append(sec)
+            continue
+        if sec is not None:
+            sec['paras'].append(or_inline(re.sub(r'<o:p>.*?</o:p>', '', inner, flags=re.S)))
+    return arts
+
+
+def nc_const_section(sec, key, num):
+    paras = [p for p in sec['paras'] if p]
+    out = {'h': sec['head']}
+    hist = ''
+    if paras:
+        paras[-1], hist = nc_split_hist(paras[-1])
+        paras = [p for p in paras if p.strip()]
+    b = nc_blocks(paras)
+    if b:
+        out['b'] = b
+    if re.match(r'(Repealed|Reserved)\b', out['h']) and len(b) <= 1:
+        out['st'] = out['h'].split()[0].lower()
+    if hist:
+        out['hist'] = or_hist(hist)
+        out['src'] = '; '.join(U.esc(x[0]) for x in out['hist'])
+    out['n'] = 'Preamble.' if key == 'Preamble' else f'Art. {key}, § {num}.'
+    return out
+
+
+def nc_sortkey(c):
+    m = re.match(r'(\d+)([A-Z]*)', c)
+    return int(m.group(1)), m.group(2)
+
+
+def build_nc():
+    cj = os.path.join(NC_RAW, 'chapters.json')
+    if not os.path.exists(cj) or not os.path.exists(os.path.join(NC_RAW, 'DONE')):
+        sys.exit('Run scripts/fetch_nc_code.py first (it writes data/raw/statecodes/nc/DONE when finished)')
+    toc = open(os.path.join(NC_RAW, 'toc.html'), encoding='utf-8', errors='replace').read()
+    names = {m.group(1).upper(): re.sub(r'\s+', ' ', html.unescape(m.group(2))).strip() for m in re.finditer(r'title="Chapter (\w+)">([^<]+)</a>\s*</div>\s*</div>', toc)}
+    chaps = json.load(open(cj, encoding='utf-8'))
+    parsed, have, dups = [], {}, 0
+    for c in sorted(chaps, key=nc_sortkey):
+        path = os.path.join(NC_RAW, 'chapters', f'Chapter_{c}.html')
+        if not os.path.exists(path):
+            continue
+        head, items = nc_chapter(path)
+        if not any(x[0] == 'sec' for x in items):
+            continue
+        tk = 'nc' + c.lower()
+        seen, secs = {}, []
+        for it in items:
+            if it[0] != 'sec':
+                secs.append(it)
+                continue
+            _, num, sec = it
+            if num in seen:     # a second version of the section: kept as a note on the first
+                dups += 1
+                old = secs[seen[num]][2]
+                old.setdefault('notes', []).append(['Other version', 'Other version', ''.join(f'<p>{x[2]}</p>' for x in sec.get('b', []))])
+                continue
+            seen[num] = len(secs)
+            secs.append(it)
+            have[num] = tk
+        nm = names.get(c.upper()) or (head[1] if len(head) > 1 else '')
+        parsed.append((c, tk, nm.rstrip('.'), secs))
+    titles = []
+    for c, tk, nm, items in parsed:
+        sections, root, stack = [], [], []
+        for it in items:
+            if it[0] == 'open':
+                _, kind, key, name = it
+                lvl = NC_LEVEL[kind]
+                while stack and stack[-1][0] >= lvl:
+                    stack.pop()
+                letters = [ch for ch in name if ch.isalpha()]
+                if letters and (sum(ch.isupper() for ch in letters) / len(letters) > 0.6 or not any(ch.isupper() for ch in letters)):
+                    name = name.upper()
+                node = [kind, key, or_case(name.rstrip('.')), []]
+                (stack[-1][1][3] if stack else root).append(node)
+                stack.append((lvl, node))
+                continue
+            _, num, sec = it
+            for b in sec.get('b', []):
+                b[2] = nc_link(b[2], have)
+            for n in sec.get('notes', []):
+                n[2] = nc_link(n[2], have)
+            sections.append((num, sec))
+            (stack[-1][1][3] if stack else root).append([num, sec['h'], sec.get('st', ''), 0])
+
+        def prune(kids):
+            out = []
+            for k in kids:
+                if isinstance(k[3], list):
+                    k[3] = prune(k[3])
+                    if not k[3]:
+                        continue
+                out.append(k)
+            return out
+        tree = prune(root)
+        nsh = write_jur(tk, tree, sections)
+        th = or_case(nm) or f'Chapter {c}'
+        U.write_js(os.path.join(U.OUT, f't{tk}.js'), 'USC_T', {'t': tk, 'h': th, 'pos': True, 'tree': tree}, tk)
+        titles.append({'t': tk, 'num': c, 'h': th, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+    print('chapters with sections:', len(titles), '; second versions folded into notes:', dups, flush=True)
+    arts = nc_const()
+    sections, tree = [], []
+    for a in arts:
+        kids = []
+        for s in a['secs']:
+            num = 'Preamble' if s['num'] == 'Preamble' else f"{a['key']}-{s['num']}"
+            if any(x[0] == num for x in sections):
+                continue
+            sec = nc_const_section(s, a['key'], s['num'])
+            sections.append((num, sec))
+            kids.append([num, sec['h'], sec.get('st', ''), 0])
+        if kids:
+            tree.append(['article', a['key'] if a['key'] != 'Preamble' else '', or_case(a['h']), kids])
+    if sections:
+        nsh = write_jur('nccons', tree, sections)
+        U.write_js(os.path.join(U.OUT, 'tnccons.js'), 'USC_T', {'t': 'nccons', 'h': 'Constitution of North Carolina', 'pos': True, 'tree': tree}, 'nccons')
+        titles.insert(0, {'t': 'nccons', 'num': 'Const.', 'h': 'Constitution of North Carolina', 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        print(f'North Carolina Constitution: {len(sections)} sections, {nsh} shards', flush=True)
+    d = datetime.date.fromtimestamp(os.path.getmtime(cj))
+    return {'name': 'North Carolina General Statutes and Constitution', 'short': 'N.C. Gen. Stat.', 'tl': 'Chapter', 'const': 'N.C. Const.', 'through': '',
+            'ex': '14-17', 'cite': 'N.C. Gen. Stat. §',
+            'law': f'General Statutes, one HTML file per chapter from the General Assembly’s website, as published through the 2026 session; downloaded {d.strftime("%B")} {d.day}, {d.year}',
+            'src': 'North Carolina General Statutes and the North Carolina Constitution, from the North Carolina General Assembly (ncleg.gov). Statute text and history lines; the General Assembly states its web copy is not the official source.',
+            'home': 'https://www.ncleg.gov/Laws/GeneralStatutesTOC',
+            'titles': titles}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl, 'nc': build_nc}
 
 
 def main():
     if '--upload' in sys.argv:
-        inc = sum((['--include', f'{j}*/*.js'] for j in ADAPTERS), [])
-        subprocess.run([U.RCLONE, 'copy', U.SHARDS, U.REMOTE, *inc, '--checksum', '--transfers', '16'], check=True)
+        import r2_statutes_sync; r2_statutes_sync.main(['text'])   # gzipped, to the "statutes" bucket
         return
     want = [a for a in sys.argv[1:] if a in ADAPTERS] or list(ADAPTERS)
     path = os.path.join(U.OUT, 'states.js')

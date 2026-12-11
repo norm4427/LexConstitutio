@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc37"]={"t":"nc37","h":"Allocation of Principal and Income","pos":true,"tree":[["article","1","Uniform Principal and Income Act",[["37-1","Repealed","repealed",0]]],["article","2","Principal and Income Act of 1973",[["37-16","Repealed","repealed",0]]]]};

@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc118b"]={"t":"nc118b","h":"Members of a Rescue Squad Death Benefit Act [Repealed.]","pos":true,"tree":[["118B-1","Repealed","repealed",0]]};

@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc153b"]={"t":"nc153b","h":"Mountain Resources Planning Act","pos":true,"tree":[["153B-1","Repealed","repealed",0]]};

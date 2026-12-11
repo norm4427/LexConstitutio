@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc8c"]={"t":"nc8c","h":"Evidence Code","pos":true,"tree":[["8C-1","Rules of Evidence","",0]]};

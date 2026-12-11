@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc122b"]={"t":"nc122b","h":"North Carolina Agricultural Facilities Finance Act [Repealed.]","pos":true,"tree":[["122B-1","Repealed","repealed",0]]};

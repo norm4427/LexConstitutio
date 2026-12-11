@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc99a"]={"t":"nc99a","h":"Civil Remedies for Interference With Property","pos":true,"tree":[["99A-1","Recovery of damages for interference with property rights","",0],["99A-2","Recovery of damages for exceeding the scope of authorized access to property","",0]]};

@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc159f"]={"t":"nc159f","h":"North Carolina Energy Development Authority [Repealed.]","pos":true,"tree":[["159F-1","Repealed","repealed",0]]};

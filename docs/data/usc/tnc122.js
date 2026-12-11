@@ -1,0 +1,1 @@
+window.USC_T=window.USC_T||{};window.USC_T["nc122"]={"t":"nc122","h":"Hospitals for the Mentally Disordered [Repealed.]","pos":true,"tree":[["122-1","Repealed","repealed",0]]};
