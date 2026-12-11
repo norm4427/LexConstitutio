@@ -79,10 +79,10 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 ## Scheduled tasks (Claude app, `~/.claude/scheduled-tasks/`)
 
 **Recurring**
-- `lex-roadmap-runner`: Sonnet, every 4 hours. Each run:
-  1. Step 0 runs the worker and makes sure some local-model job is running.
-  2. It publishes with `local_llm_abstracts.py --publish` and `enrich_case_tags.py --publish`.
-  3. Then it checks usage and the jobs, rebuilds, and commits and pushes.
+- `lex-roadmap-runner`: retired Dec 10 (owner): the roadmap is finished. Its one remaining job, restarting dead local jobs,
+  moved to the Windows Task Scheduler task "Lex Constitutio local job watchdog": every 2 hours it runs
+  `scripts/local_llm_worker.ps1` (no Claude usage; log in `data/raw/local_jobs_watchdog.log`). Publishing results stays with
+  the session that owns each job.
 - `lex-daily-media`: 8 AM. It starts `media_daily.ps1` detached. This task owns the news APIs' daily quotas.
 - `lex-scotus-refresh`: weekdays 10:20 AM and 4:20 PM ET.
 
