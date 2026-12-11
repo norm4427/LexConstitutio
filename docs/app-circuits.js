@@ -24,6 +24,9 @@
   };
   const ORDER = Object.keys(COURTS);
   const courtName = k => (COURTS[k] || [k])[0];
+  // Bluebook court abbreviation for citations: 1st Cir., 2d Cir., D.C. Cir., Fed. Cir.
+  const BB = { ca1: '1st', ca2: '2d', ca3: '3d', ca4: '4th', ca5: '5th', ca6: '6th', ca7: '7th', ca8: '8th', ca9: '9th', ca10: '10th', ca11: '11th', cadc: 'D.C.', cafc: 'Fed.' };
+  const bbCourt = k => BB[k] ? BB[k] + ' Cir.' : courtName(k);
   const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth',
     'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third',
     'Twenty-fourth', 'Twenty-fifth', 'Twenty-sixth', 'Twenty-seventh'];
@@ -175,7 +178,7 @@
         if (k === 'opinion' && !opShown && window.LC_OPINION) {
           opShown = true;
           window.LC_OPINION.show(app.querySelector('[data-panel="opinion"]'), { id: 'c/' + id, n: e.n }, {
-            file: `${R2}${court}/${y}/${id}`, hashFor, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData,
+            file: `${R2}${court}/${y}/${id}`, cite: e.c || '', paren: `(${bbCourt(court)} ${(e.d || '').slice(0, 4)})`, hashFor, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData,
             fallback: 'The court\'s copy and CourtListener are linked on the Overview tab.'
           });
         }

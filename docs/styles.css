@@ -668,3 +668,18 @@ body.lf-on .op-bar { top: 48px; }
 @media print { .lf-ui { display: none !important; } body.lf-on { padding: 0 !important; } }
 .ai-brief h2 .lf-btn { float: right; margin-top: 2px; }
 .publine .lf-btn { margin-left: 10px; vertical-align: 1px; padding: 4px 10px; }
+/* search syntax tip and saved searches (app.js viewSearch / viewSaved) */
+.search-tip { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; line-height: 1.5; }
+.search-tip code { font-size: 11.5px; background: var(--bg-sunk); padding: 0 4px; border-radius: 4px; }
+.chip.ss-save { margin-left: auto; }
+.chip.ss-save.on { background: transparent; border-color: var(--accent); color: var(--accent); }
+.ss-block { margin: 0 0 26px; }
+.ss-block h2 { font-size: 16px; margin: 0 0 8px; }
+.ss-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; }
+.ss-list li { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 9px 12px; border-top: 1px solid var(--line); }
+.ss-list li:first-child { border-top: 0; }
+.ss-list a { font-weight: 600; flex: 1 1 auto; min-width: 0; }
+.ss-list .m { font-size: 12.5px; color: var(--ink-3); }
+.ss-x { background: none; border: 0; color: var(--ink-3); cursor: pointer; font-size: 13px; padding: 2px 4px; }
+.ss-x:hover { color: var(--accent); }
+@media (max-width: 640px) { .chip.ss-save { margin-left: 0; } }

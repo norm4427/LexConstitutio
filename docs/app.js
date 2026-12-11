@@ -85,6 +85,10 @@
   /* ------------------------------------------------------------ saved list */
   const SAVE_KEY = 'cl-saved';
   let saved = new Set(JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'));
+  // saved searches: [{h: hash, t: label, d: ISO date}], newest first
+  const SS_KEY = 'cl-searches';
+  const loadSearches = () => { try { return JSON.parse(localStorage.getItem(SS_KEY) || '[]'); } catch (e) { return []; } };
+  const storeSearches = l => localStorage.setItem(SS_KEY, JSON.stringify(l.slice(0, 50)));
   function persistSaved() {
     localStorage.setItem(SAVE_KEY, JSON.stringify([...saved]));
     const el = document.getElementById('saved-count');
@@ -162,15 +166,40 @@
   const citeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4H8c0 2 1 3 3 3v2c-3 0-4-2-4-5zM14 7h4v4h-3c0 2 1 3 3 3v2c-3 0-4-2-4-5z"/></svg>';
 
   /* ------------------------------------------------------------ search */
+  /* Query syntax: words must all match; "quoted phrases" match exactly; a OR b matches either; -word, -"phrase" or
+     NOT word leaves out articles that contain it (as a whole word). */
   function parseQuery(q) {
-    const phrases = []; let rest = q;
+    const phrases = [], ors = [], not = []; let rest = ' ' + String(q || '').replace(/[“”]/g, '"') + ' ';
+    const clean = s => s.toLowerCase().replace(/"/g, '').trim();
+    rest = rest.replace(/(?:\s-|\sNOT\s+)("[^"]+"|[^\s"]+)/g, (_, w) => { const t = clean(w); if (t) not.push(t); return ' '; });
+    rest = rest.replace(/("[^"]+"|[^\s"]+)(?:\s+OR\s+("[^"]+"|[^\s"]+))+/g, m => {
+      const alts = m.split(/\s+OR\s+/).map(clean).filter(Boolean);
+      if (alts.length) ors.push(alts);
+      return ' ';
+    });
     rest = rest.replace(/"([^"]+)"/g, (_, p) => { phrases.push(p.toLowerCase().trim()); return ' '; });
     const terms = rest.toLowerCase().split(/[^a-z0-9§'-]+/).map(s => s.replace(/^'+|'+$/g, '')).filter(t => t && (t.length > 1 || /\d/.test(t)));
-    const whole = q.replace(/"/g, '').toLowerCase().trim();
-    return { phrases, terms, whole: terms.length > 1 ? whole : '' };
+    const whole = ors.length || not.length ? '' : q.replace(/"/g, '').toLowerCase().trim();
+    const notRe = not.map(n => new RegExp('(^|[^a-z0-9])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9])'));
+    return { phrases, terms, ors, not, notRe, whole: terms.length > 1 ? whole : '' };
   }
+  const pqActive = pq => !!(pq.terms.length || pq.phrases.length || (pq.ors && pq.ors.length) || (pq.not && pq.not.length));
   function scoreArticle(a, pq) {
     let score = 0;
+    for (const re of pq.notRe || []) if (re.test(a._t) || re.test(a._a) || re.test(a._kw) || re.test(a._ab)) return 0;
+    for (const alts of pq.ors || []) {
+      let best = 0;
+      for (const p of alts) {
+        let s = 0;
+        if (a._t.includes(p)) s += 12;
+        if (a._a.includes(p)) s += 10;
+        if (a._kw.includes(p)) s += 5;
+        if (a._ab.includes(p)) s += 3;
+        if (s > best) best = s;
+      }
+      if (!best) return 0;
+      score += best;
+    }
     for (const p of pq.phrases) {
       let s = 0;
       if (a._t.includes(p)) s += 12;
@@ -193,11 +222,11 @@
       if (a._t.includes(pq.whole)) score += 20;
       else if (a._kw.includes(pq.whole) || a._ab.includes(pq.whole)) score += 6;
     }
-    return score;
+    return score || 1;   // a query of exclusions only keeps every article that passed them
   }
   function runSearch(st) {
     const pq = parseQuery(st.q || '');
-    const hasQ = pq.terms.length || pq.phrases.length;
+    const hasQ = pqActive(pq);
     const jset = st.j.length ? new Set(st.j) : null;
     const isParent = st.topic && !topicById[st.topic]?.parent;
     const tset = st.topic ? new Set(isParent ? [st.topic, ...childrenOf(st.topic).map(c => c.id)] : [st.topic]) : null;
@@ -223,7 +252,7 @@
   }
   function highlight(text, pq) {
     let html = esc(text);
-    const needles = [...pq.phrases, ...pq.terms].filter(n => n.length > 1).sort((a, b) => b.length - a.length);
+    const needles = [...pq.phrases, ...pq.terms, ...(pq.ors || []).flat()].filter(n => n.length > 1).sort((a, b) => b.length - a.length);
     if (!needles.length) return html;
     const re = new RegExp('(' + needles.map(n => esc(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
     return html.replace(re, '<mark>$1</mark>');
@@ -365,7 +394,7 @@
     const slice = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     const go = patch => { location.hash = hashFor('search', Object.assign({}, st, { page: 1 }, patch)); };
     const t = topicById[st.topic];
-    const hasQ = pq.terms.length || pq.phrases.length;
+    const hasQ = pqActive(pq);
 
     let title = 'Browse the index', sub = `${fmt(articles.length)} constitutional law articles from ${journals.length} law reviews and specialist journals, tagged by topic and clause, with citation counts and links to the full text.`, crumbs = '';
     if (clauseName && !t && !hasQ) {
@@ -402,13 +431,20 @@
     for (const j of st.j) chips.push(`<button class="chip on" data-clear-j="${esc(j)}">${esc(journalById[j]?.name || j)} <span class="x">✕</span></button>`);
     if (st.unread) chips.push(`<button class="chip on" data-clear="unread">Unread only <span class="x">✕</span></button>`);
     if (st.from || st.to) chips.push(`<button class="chip on" data-clear="years">${st.from || '…'}–${st.to || '…'} <span class="x">✕</span></button>`);
+    // saving a search keeps its words and filters (not the page or sort) for My list
+    const ssHash = hashFor('search', Object.assign({}, st, { page: 1, sort: '' }));
+    const ssLabel = [st.q ? `“${st.q}”` : '', clauseName, t ? t.name : '', ...st.j.map(j => journalById[j]?.name || j),
+      st.from || st.to ? `${st.from || '…'}–${st.to || '…'}` : '', st.unread ? 'unread only' : ''].filter(Boolean).join(' · ');
+    const ssOn = loadSearches().some(x => x.h === ssHash);
+    const ssButton = `<button class="chip ss-save${ssOn ? ' on' : ''}" id="ss-save" aria-pressed="${ssOn}" title="${ssOn ? 'Saved in My list. Click to remove' : 'Keep this search and its filters in My list'}">${ssOn ? '★ Search saved' : '☆ Save this search'}</button>`;
 
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}${articleTabs('all', st.topic)}</div>
       <div class="layout">
         <aside class="sidebar" id="sidebar">
           <div class="side-block"><h4>Search within</h4>
-            <form id="refine"><input class="input" id="refine-q" type="search" value="${esc(st.q)}" placeholder="Keywords, author, "phrase"…"></form>
+            <form id="refine"><input class="input" id="refine-q" type="search" value="${esc(st.q)}" placeholder="Keywords, author, &quot;phrase&quot;…"></form>
+            <p class="search-tip">Use <code>"exact phrase"</code>, <code>OR</code> for either word, and <code>-word</code> to leave a word out.</p>
           </div>
           <div class="side-block"><h4>Topics</h4>
             <ul class="tree">
@@ -443,7 +479,7 @@
               <button data-sort="cited" class="${sort === 'cited' ? 'on' : ''}">Most cited</button>
             </div>
           </div>
-          ${chips.length ? `<div class="active-filters">${chips.join('')}<a class="chip" href="#/search">Clear all</a></div>` : ''}
+          ${chips.length ? `<div class="active-filters">${chips.join('')}<a class="chip" href="#/search">Clear all</a>${ssButton}</div>` : ''}
           ${slice.length ? `<div class="cards">${slice.map(a => card(a, hasQ ? pq : null)).join('')}</div>` : `<div class="empty"><h3>No articles found</h3><p>Try fewer keywords or remove a filter.</p></div>`}
           ${pager(results.length, page, 'search')}
         </div>
@@ -459,6 +495,17 @@
       const k = b.dataset.clear; go(k === 'years' ? { from: 0, to: 0 } : k === 'unread' ? { unread: 0 } : { [k]: '' });
     }));
     app.querySelectorAll('[data-clear-j]').forEach(b => b.addEventListener('click', () => go({ j: st.j.filter(x => x !== b.dataset.clearJ) })));
+    const ssb = document.getElementById('ss-save');
+    if (ssb) ssb.addEventListener('click', () => {
+      const l = loadSearches(), i = l.findIndex(x => x.h === ssHash);
+      if (i >= 0) { l.splice(i, 1); toast('Search removed from My list'); }
+      else { const now = new Date(); l.unshift({ h: ssHash, t: ssLabel, d: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}` }); toast('Search saved to My list'); }
+      storeSearches(l);
+      const on = i < 0;
+      ssb.classList.toggle('on', on); ssb.setAttribute('aria-pressed', on);
+      ssb.textContent = on ? '★ Search saved' : '☆ Save this search';
+      ssb.title = on ? 'Saved in My list. Click to remove' : 'Keep this search and its filters in My list';
+    });
     app.querySelectorAll('[data-years]').forEach(b => b.addEventListener('click', () => { const [f, t2] = b.dataset.years.split('-'); go({ from: +f || 0, to: +t2 || 0 }); }));
     const yr = () => go({ from: +document.getElementById('from').value || 0, to: +document.getElementById('to').value || 0 });
     document.getElementById('from').addEventListener('change', yr);
@@ -786,7 +833,7 @@
     const tab = params && params.get('tab') === 'read' ? 'read' : 'saved';
     const tabs = `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved" class="${tab === 'saved' ? 'on' : ''}">Saved <span class="n">${saved.size}</span></a><a role="tab" href="#/saved?tab=read" class="${tab === 'read' ? 'on' : ''}">Read <span class="n">${readList.length}</span></a><a role="tab" href="#/casebooks">Casebooks <span class="n">${window.LexCasebooks ? LexCasebooks.count() : 0}</span></a><a role="tab" href="#/saved?tab=trail">Trail</a></div>`;
     const head = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>My list</span></div>
-        <h1>My list</h1><p>${tab === 'read' ? 'Articles you have marked as read, most recent first.' : 'Articles you have saved.'} Stored in this browser only.</p>${tabs}</div>`;
+        <h1>My list</h1><p>${tab === 'read' ? 'Articles you have marked as read, most recent first.' : (loadSearches().length ? 'Articles and searches you have saved.' : 'Articles you have saved.')} Stored in this browser only.</p>${tabs}</div>`;
     if (tab === 'read') {
       const items = readList.map(id => byId.get(id)).filter(Boolean);
       app.innerHTML = `<div class="fade-in">${head}
@@ -801,9 +848,19 @@
       return;
     }
     const items = [...saved].map(id => byId.get(id)).filter(Boolean);
+    const searches = loadSearches();
+    const ssCount = h => {
+      if (/[?&]clause=/.test(h) && !window.CLAUSE_ARTS) return '';
+      try { const n = runSearch(readSearchState(new URLSearchParams(h.split('?')[1] || ''))).results.length; return `${fmt(n)} article${n === 1 ? '' : 's'}`; } catch (e) { return ''; }
+    };
+    const ssBlock = searches.length ? `<section class="ss-block"><h2>Saved searches</h2><ul class="ss-list">${searches.map((s, i) => {
+      const n = ssCount(s.h);
+      return `<li><a href="${esc(s.h)}">${esc(s.t || 'Search')}</a><span class="m">${n ? n + ' · ' : ''}saved ${esc(fmtDate(s.d))}</span><button class="ss-x" data-ssx="${i}" aria-label="Remove this saved search" title="Remove">✕</button></li>`;
+    }).join('')}</ul></section>` : '';
     app.innerHTML = `<div class="fade-in">${head}
       <div class="layout" style="grid-template-columns:1fr">
         <div>
+          ${ssBlock}
           ${items.length ? `<div class="toolbar"><div class="count"><b>${items.length}</b> saved article${items.length === 1 ? '' : 's'}</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn btn-ghost btn-sm" id="exp-bb">Copy Bluebook list</button>
@@ -814,6 +871,9 @@
           : `<div class="empty"><h3>Your list is empty</h3><p>Use the bookmark button on any article to save it here. You can export the list as Bluebook citations or BibTeX.</p><p style="margin-top:18px"><a class="btn btn-primary" href="#/search">Browse articles</a></p></div>`}
         </div>
       </div></div>`;
+    app.querySelectorAll('[data-ssx]').forEach(b => b.addEventListener('click', () => {
+      const l = loadSearches(); l.splice(+b.dataset.ssx, 1); storeSearches(l); viewSaved(params);
+    }));
     if (!items.length) return;
     document.getElementById('exp-bb').addEventListener('click', () => navigator.clipboard.writeText(items.map(plainCite).join('\n\n')).then(() => toast('Citations copied')));
     document.getElementById('exp-bib').addEventListener('click', () => {
