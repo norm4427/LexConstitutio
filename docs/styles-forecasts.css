@@ -1,0 +1,26 @@
+/* Forecast record (#/forecasts, app-forecasts.js) and the forecast history on case pages. Tables and pills reuse styles-stats.css. */
+.fc-wrap { padding-top: 22px; }
+.fc-wrap h2 { font-size: 24px; margin: 28px 0 10px; }
+.fc-hint { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.fc-board td:first-child { min-width: 180px; }
+.fc-cal { margin: 6px 0 14px; max-width: 480px; }
+.fc-cal svg { width: 100%; height: auto; display: block; color: var(--ink-2); }
+.fc-lab { font: 12px var(--sans); fill: var(--ink-2); }
+.fc-n { font-weight: 600; fill: var(--ink); }
+.fc-dot { fill: var(--accent); fill-opacity: .85; stroke: var(--bg-elev); stroke-width: 1.5; }
+.fc-list { list-style: none; padding: 0; margin: 0 0 8px; }
+.fc-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.fc-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.fc-h > a { font: 500 17px var(--serif); color: var(--ink); }
+.fc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fc-chip { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; background: var(--bg-sunk); color: var(--ink-2); border: 1px solid var(--line); }
+.fc-chip b { font-weight: 600; color: var(--ink); margin-right: 6px; }
+.fc-mark { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; }
+.fc-mark.ok { color: #2f7d4f; }
+.fc-mark.miss { color: var(--ink-3); }
+[data-theme="dark"] .fc-mark.ok { color: #6cc68f; }
+.fc-case { margin-top: 18px; }
+@media (max-width: 640px) {
+  .fc-wrap h2 { font-size: 21px; }
+  .fc-chip { font-size: 12px; }
+}

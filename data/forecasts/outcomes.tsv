@@ -1,0 +1,2 @@
+# Hand corrections for scripts/forecasts.py, one decided case per line (tab-separated). winner: petitioner (reversed or vacated, in whole or in part), respondent (affirmed) or dig (dismissed; not scored). Say where the result comes from in note.
+id	winner	note

@@ -8,7 +8,9 @@ Plain script, no model calls. Steps:
   3. scotus.js: decided cases from those two Terms that the site does not list yet are added (same fields as
      build_extras.pl); listed cases from those Terms get a missing decision date, opinion PDF, holding or transcript.
      Everything else in scotus.js is left exactly as it is.
-  4. If docket.js or scotus.js changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
+  4. Frozen forecasts: scripts/forecasts.py appends any newly due snapshot to data/forecasts/OT<term>.jsonl and rebuilds
+     docs/data/forecasts.js (the Forecast record page); run again after build_votes.py when there are new decisions.
+  5. If docket.js, scotus.js or the forecasts changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
      docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt feeds and downloads (build_votes.py, build_feeds.py, build_downloads.py), git pull --rebase, git push.
 The case page reads opinions, dissents and opinion-announcement audio live from Oyez once a case is listed.
 Run from anywhere:  python scripts/scotus_daily.py   (--no-commit to build only)
@@ -188,9 +190,20 @@ if added or filled:
 say('  new decisions added:', '; '.join(added) or 'none')
 say('  cases updated:', '; '.join(filled) or 'none')
 
-# ------------------------------------------------------------------ 4. stamp, fix, commit, push
+# ------------------------------------------------------------------ 4. frozen forecasts
+FORECASTS = ['data/forecasts', 'docs/data/forecasts.js']
+
+
+def run_forecasts():
+    r = run([sys.executable, 'scripts/forecasts.py'], check=False)
+    say('  forecasts.py:', ' | '.join(r.stdout.strip().splitlines()[-2:]) if r.returncode == 0 else 'FAILED ' + (r.stderr or r.stdout).strip()[-300:])
+    return bool(run(['git', 'status', '--porcelain', '--'] + FORECASTS).stdout.strip())
+
+
+# ------------------------------------------------------------------ 5. stamp, fix, commit, push
 changed = [p for p in (DOCKET, SCOTUS) if digest(p) != before[p]]
-if not changed:
+fc_changed = run_forecasts()
+if not changed and not fc_changed:
     say('RESULT: no changes; nothing committed')
     sys.exit(0)
 derived = []
@@ -204,18 +217,19 @@ if digest(SCOTUS) != before[SCOTUS]:   # new decisions: refresh the Atom feeds a
     vc = json.loads(vs[vs.index('=') + 1:].rstrip().rstrip(';'))['c']
     novote = [c['n'] for c in S['cases'] if c.get('dec', '') >= str(datetime.date.today() - datetime.timedelta(days=365)) and c['id'] not in vc]
     say('  decided cases still without votes:', '; '.join(novote) or 'none')
+    fc_changed = run_forecasts() or fc_changed   # new decisions and lineups: score them
 run([SH, 'scripts/stamp.sh'])
 run([sys.executable, 'scripts/fix_text.py'])
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
-if not changed:
+if not changed and not fc_changed:
     say('RESULT: no changes after fix_text; nothing committed')
     sys.exit(0)
 if '--no-commit' in sys.argv:
     say('RESULT: built (not committed):', ', '.join(changed))
     sys.exit(0)
-files = changed + derived + ([] if index_dirty else [INDEX])
+files = changed + derived + (FORECASTS if fc_changed else []) + ([] if index_dirty else [INDEX])
 parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
-        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else [])
+        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else [])
 msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 run(['git', 'add', '--'] + files)
 run(['git', 'commit', '-m', msg, '--'] + files)
