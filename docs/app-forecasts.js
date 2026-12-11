@@ -22,6 +22,7 @@
     const S = F.score || {}, L = S.latest || { n: 0 }, ST = STAGE(F);
     const decided = F.cases.filter(c => c.out && c.out.kind !== 'dig').sort((a, b) => (b.dec || '').localeCompare(a.dec || ''));
     const pending = F.cases.filter(c => !c.dec).sort((a, b) => a.n.localeCompare(b.n));
+    const waiting = F.cases.filter(c => c.dec && !c.out).sort((a, b) => (b.dec || '').localeCompare(a.dec || ''));
     const few = L.n < 30;
     const row = (lab, note, z, cls) => `<tr class="${cls || ''}"><td>${lab}${note ? `<div class="m">${note}</div>` : ''}</td><td>${pct(z.win)}</td><td>${f3(z.brier)}</td><td>${pct(z.split)}</td><td>${pct(z.pSplit)}</td><td>${pct(z.votes)}</td></tr>`;
     const B = L.base || {};
@@ -35,7 +36,7 @@
         <h2>How the forecasts have done</h2>
         ${L.n ? `<p class="st-lead">Scored on the ${fmt(L.n)} decided ${L.n === 1 ? 'case' : 'cases'} with a frozen forecast, using each case’s last forecast before the decision.${few ? ` <b>With so few cases, these numbers can swing widely.</b> Published research on Supreme Court forecasting judges a model over hundreds of cases.` : ''}</p>
         <div class="st-scroll"><table class="st-table st-num fc-board"><thead><tr><th>Forecast</th><th>Winner right</th><th>Brier score <span class="fc-hint">(lower is better)</span></th><th>Exact split right</th><th>Chance given to the actual split</th><th>Justices’ votes right</th></tr></thead><tbody>
-          ${row('This site’s model', `${fmt(L.n)} cases, ${fmt(L.nVotes || 0)} votes`, L, 'tot')}
+          ${row('This site’s model', `${fmt(L.n)} ${L.n === 1 ? 'case' : 'cases'}, ${fmt(L.nVotes || 0)} votes`, L, 'tot')}
           ${B.reverse ? row('Always reverse', 'the Court reverses or vacates in about two thirds of argued cases', { win: B.reverse.win, brier: B.reverse.brier }) : ''}
           ${B.past ? row(`Past splits: always ${esc(splitLab(B.past.guess))}`, 'the most common split in recent Terms, and how often each split occurred', { split: B.past.split, pSplit: B.past.pSplit }) : ''}
         </tbody></table></div>
@@ -48,6 +49,7 @@
         </tbody></table></div>`
         : `<p class="st-verdict">No case with a frozen forecast has been decided yet. The scorecard fills in as the Court decides this Term’s cases; the forecasts below are already locked.</p>`}
         ${decided.length ? `<h2>Decided cases</h2><ul class="fc-list">${decided.map(c => caseRow(F, c, ST)).join('')}</ul>` : ''}
+        ${waiting.length ? `<h2>Decided, not yet scored</h2><p class="st-lead">The Court has decided ${waiting.length === 1 ? 'this case' : 'these cases'}; ${waiting.length === 1 ? 'it is' : 'they are'} scored once the result and each justice’s vote are recorded.</p><ul class="fc-list">${waiting.map(c => caseRow(F, c, ST)).join('')}</ul>` : ''}
         <h2>Pending cases: forecasts locked so far</h2>
         ${pending.length ? `<ul class="fc-list">${pending.map(c => caseRow(F, c, ST)).join('')}</ul>` : '<p class="muted-line">No pending case has a frozen forecast yet.</p>'}
         <details class="st-method"><summary>How the record is kept</summary>
@@ -71,7 +73,7 @@
   // labels stay at least 11px at phone width; colours from the theme variables.
   function calibChart(bins) {
     if (!bins || !bins.length) return '<p class="muted-line">No decided cases to chart yet.</p>';
-    const W = 360, H = 250, L = 46, R = 14, T = 12, B = 40;
+    const W = 360, H = 262, L = 62, R = 16, T = 26, B = 40;   // T leaves room for the count above a dot at 100%
     const X = v => L + (W - L - R) * (v - 0.5) / 0.5, Y = v => T + (H - T - B) * (1 - v);
     const maxN = Math.max(...bins.map(b => b[2]));
     const xt = [0.5, 0.6, 0.7, 0.8, 0.9, 1], yt = [0, 0.25, 0.5, 0.75, 1];
@@ -79,7 +81,7 @@
       ${yt.map(t => `<line class="st-grid" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text class="fc-lab" x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${pct(t)}</text>`).join('')}
       ${xt.map(t => `<text class="fc-lab" x="${X(t)}" y="${H - B + 16}" text-anchor="middle">${pct(t)}</text>`).join('')}
       <text class="fc-lab" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Chance the model gave its pick</text>
-      <text class="fc-lab" transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">Share it got right</text>
+      <text class="fc-lab" transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">Share it got right</text>
       <line class="st-ref" x1="${X(0.5)}" y1="${Y(0.5)}" x2="${X(1)}" y2="${Y(1)}"/>
       ${bins.map(b => `<circle class="fc-dot" cx="${X(b[3]).toFixed(1)}" cy="${Y(b[4]).toFixed(1)}" r="${(4 + 6 * Math.sqrt(b[2] / maxN)).toFixed(1)}"><title>${pct(b[0])}–${pct(b[1])} forecasts: ${b[2]} ${b[2] === 1 ? 'case' : 'cases'}, average forecast ${pct(b[3])}, right ${pct(b[4])}</title></circle>
         <text class="fc-lab fc-n" x="${X(b[3]).toFixed(1)}" y="${(Y(b[4]) - 12 - 6 * Math.sqrt(b[2] / maxN)).toFixed(1)}" text-anchor="middle">${b[2]}</text>`).join('')}

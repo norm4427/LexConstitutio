@@ -498,15 +498,17 @@
         : c.us < 0 ? [A, `The United States supports the respondent${c.usAmicus ? ' as amicus curiae' : ''}, and the justices have usually sided with it.`]
         : [N, 'The United States isn’t taking part, so this weighs on neither side.'],
       'Oral argument questioning': () => !c.arg ? null : [Math.abs(c.argCourt) < 0.1 ? N : c.argCourt > 0 ? R : A,
-        `The Court questioned the ${c.argCourt > 0 ? 'respondent' : 'petitioner'}’s lawyer ${lean(c.argCourt)} more. The side questioned more tends to lose.`],
+        `The justices aimed ${lean(c.argCourt)} more of their questions and comments at the ${c.argCourt > 0 ? 'respondent' : 'petitioner'}’s lawyer. The side questioned more tends to lose.`],
       'Amicus briefs': () => !c.am ? null : [c.am[0] === c.am[1] ? N : c.am[0] > c.am[1] ? R : A,
         `${c.am[0]} amicus briefs back the petitioner and ${c.am[1]} the respondent. This is one of the weaker signals.`],
       'Issue area': () => [N, `${esc(c.area)} cases. The issue sets how the other facts are weighed more than it points one way.`],
       'Parties': () => [N, `${esc(party[c.pet] || c.pet)} against ${esc(party[c.res] || c.res)}. Justices differ in how often they side with governments.`],
       'Lower court': () => [N, `${esc(c.lowerCourt || c.src)}, and how often the Court has reversed it lately.`]
     };
-    const dirBelow = () => { const lib = c.lcLib >= 0.5;
-      return [N, `The decision below was probably ${lib ? 'liberal' : 'conservative'}, which pushes the more ${lib ? 'conservative' : 'liberal'} justices toward reversing it.${rev.length && aff.length ? ` With everything else counted, the model has ${names(rev)} voting to reverse and ${names(aff)} voting to affirm.` : ''}`]; };
+    // lcLib is the model's own estimate (from the questions presented, the issue, the parties and the court below), not a
+    // reading of the decision, so it is described as an estimate and left out when it is close to even.
+    const dirBelow = () => { if (c.lcLib == null || Math.abs(c.lcLib - 0.5) < 0.15) return null; const lib = c.lcLib >= 0.5;
+      return [N, `The model estimates, from the questions presented, the parties and the court below, that the decision under review was ${lib ? 'liberal' : 'conservative'} (${Math.round(100 * (lib ? c.lcLib : 1 - c.lcLib))}% likely). That estimate pulls the more ${lib ? 'conservative' : 'liberal'} justices toward reversal.${rev.length && aff.length ? ` With everything else counted, the model has ${names(rev)} voting to reverse and ${names(aff)} voting to affirm.` : ''}`]; };
     say["Lower court's direction x the justice's lean"] = dirBelow;
     say['Martin-Quinn ideology x direction below'] = dirBelow;
     const seen = new Set(), items = [];

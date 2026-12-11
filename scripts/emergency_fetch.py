@@ -195,12 +195,17 @@ def fetch(term, max_new):
         if max_new is not None and new >= max_new:
             break
         st, b = get(URL.format(dk)); time.sleep(1)
-        if st in (403, 429) or st == 0:
+        if st == 0:   # no answer (timeout, dropped connection): retry this number twice, then stop for today
             blocked += 1
             if blocked >= 3:
-                print(f'  stopped: supremecourt.gov answered {st or "nothing"} three times; try again later', flush=True)
+                print('  stopped: supremecourt.gov did not answer three times; try again later', flush=True)
                 break
+            n -= 1; time.sleep(10)
             continue
+        if st in (403, 429):
+            print(f'  stopped: supremecourt.gov answered {st}; not retrying', flush=True)
+            break
+        blocked = 0
         if st == 200 and is_page(b):
             open(dest, 'wb').write(b); new += 1; misses = 0
         else:

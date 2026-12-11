@@ -361,7 +361,8 @@ def score():
     for cid, x in sorted(snaps.items(), key=lambda kv: kv[0]):
         o = out.get(cid)
         e = docket_entry(cid) or {}
-        row = {'id': cid, 'n': x['n'] or e.get('n'), 'd': e.get('d') or cid.split('/')[-1], 'dec': (o or {}).get('dec') or decision_date(cid, e.get('d'))[0],
+        row = {'id': cid, 'n': (decision_date(cid, e.get('d'))[1] or {}).get('n') or e.get('n') or x['n'],   # the Court's name, not the model file's
+               'd': e.get('d') or cid.split('/')[-1], 'dec': (o or {}).get('dec') or decision_date(cid, e.get('d'))[0],
                'snaps': {k: {f: s[f] for f in ('trigger', 'taken', 'commit', 'asOf', 'model', 'pRev', 'pUnan', 'top', 'dist', 'votes', 'arg') if f in s} for k, s in x['s'].items()}}
         for s in row['snaps'].values():
             s['commit'] = s['commit'][:10]
@@ -426,8 +427,11 @@ def score():
                                  for cid, x in snaps.items() if cid in out and out[cid]['kind'] != 'dig'])
     first = min((h[1] for h in versions(MODELS)), default=None)
     data = {'updated': TODAY.isoformat(), 'firstModel': first.isoformat() if first else None, 'stages': STAGES, 'order': M.get('order'),
-            'src': 'Forecasts: this site’s vote model (docs/data/models.js), each read from the version committed on or before the stage date. Outcomes: the Supreme Court Database, the Court’s slip opinions and docs/data/votes.js.',
+            'src': 'Forecasts: this site’s vote model. Outcomes: the Supreme Court Database and the Court’s slip opinions.',
             'emp': emp, 'revBase': rev_base, 'cases': cases, 'score': board, 'calib': bins}
+    old = load_js(OUT)   # keep the old date when nothing else changed, so a daily run commits nothing
+    if old and {k: v for k, v in old.items() if k != 'updated'} == json.loads(json.dumps({k: v for k, v in data.items() if k != 'updated'})):
+        data['updated'] = old.get('updated') or data['updated']
     save_js(OUT, 'FORECASTS', data)
     dec = sum(1 for c in cases if c.get('out') and c['out']['kind'] != 'dig')
     print(f'wrote {OUT}: {len(cases)} cases with frozen forecasts, {dec} decided and scored; latest-forecast record {board["latest"]}')

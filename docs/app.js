@@ -4774,8 +4774,10 @@
       const ph = app.querySelector('.page-head'), head = (ph && ph.querySelector('h1') ? ph : null) || app.querySelector('#case-article .publine') || intro;
       if (!head || /\b(Updated|Built|as of)\b/.test(head.textContent)) return;
       const p = document.createElement('p'); p.className = 'asof'; p.dataset.asof = k;
-      p.textContent = `Data as of ${fmtDate(r.d)}`; p.title = `When ${r.what} on this page were last refreshed`;
-      if (head.classList.contains('page-head')) { const t = head.querySelector(':scope > .subtabs, :scope > .seg'); t ? head.insertBefore(p, t) : head.appendChild(p); }
+      p.textContent = `Data as of ${fmtDate(r.d)}`; p.title = `The day the site last refreshed ${r.what}`;
+      if (head.classList.contains('page-head')) {   // under the heading and its intro, above any tabs that follow them
+        const t = [...head.querySelectorAll(':scope > .subtabs, :scope > .seg')].find(x => h1 && (h1.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING));
+        t ? head.insertBefore(p, t) : head.contains(intro) ? intro.insertAdjacentElement('afterend', p) : head.appendChild(p); }
       else head.insertAdjacentElement('afterend', p);
     };
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
