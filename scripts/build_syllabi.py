@@ -63,11 +63,13 @@ if os.path.exists('scripts/syllabi_videos.txt'):
         if len(q) >= 6 and not l.startswith('#'): PINV.setdefault((q[0], q[1]), []).append({'id': q[2], 't': q[3], 'ch': q[4], 'len': q[5]})
 # Week keywords (scripts/syllabi_kw.txt: course id|week title|phrase;phrase;...). Weeks without a line fall back to phrases taken from the
 # week title and the first party of each assigned case.
-KW = {}; PIN = {}   # PIN: hand-picked classic readings, listed first (course id|week title|pin|article id;article id)
+KW = {}; PIN = {}; CLASSIC = {}   # PIN: hand-picked articles listed first (course id|week title|pin|ids); CLASSIC: the week's
+# "Classic readings" section (course id|week title|classic|ids), kept out of the week's other articles
 if os.path.exists('scripts/syllabi_kw.txt'):
     for l in open('scripts/syllabi_kw.txt', encoding='utf-8'):
         q = l.rstrip('\n').split('|')
         if len(q) == 4 and q[2] == 'pin' and not l.startswith('#'): PIN[(q[0], q[1])] = [x.strip() for x in q[3].split(';') if x.strip()]
+        elif len(q) == 4 and q[2] == 'classic' and not l.startswith('#'): CLASSIC[(q[0], q[1])] = [x.strip() for x in q[3].split(';') if x.strip()]
         elif len(q) == 3 and not l.startswith('#'): KW[(q[0], q[1])] = [x.strip().lower() for x in q[2].split(';') if x.strip()]
 AMBIG = {'brown', 'roe', 'smith', 'jones', 'wade', 'lee', 'reed', 'scott', 'baker', 'moore', 'allen', 'turner', 'carson', 'murphy', 'harris', 'ex', 'young', 'arizona', 'texas', 'california', 'ohio', 'new', 'virginia', 'florida', 'georgia', 'maryland', 'oregon', 'colorado', 'wisconsin', 'kansas', 'illinois', 'michigan'}
 GENX = {'west', 'virginia', 'national', 'american', 'federal', 'general', 'public', 'social', 'first', 'second', 'international', 'university', 'department', 'service', 'board', 'regents', 'city', 'town', 'people', 'house', 'senate', 'free', 'trump', 'biden', 'obama'}
@@ -228,7 +230,14 @@ for line in open('scripts/syllabi.txt', encoding='utf-8'):
         for v in vids: used.add(v['id'])
         for v in pick_videos(ph, cn, gids, used, 2 - len(vids)):
             used.add(v['id']); vids.append({'id': v['id'], 't': v['t'], 'ch': v.get('ch'), 'len': v.get('len')})
-        courses[-1]['weeks'].append({'t': p[1], 'g': gids, 'c': cids, 'a': (lambda pin: pin + [x for x in pick_articles(ph, cn, 4 - min(len(pin), 2)) if x not in pin][:5 - len(pin)])(PIN.get((courses[-1]['id'], p[1]), [])), 'v': vids})
+        known = {x['id'] for x in arts}
+        kl = [x for x in CLASSIC.get((courses[-1]['id'], p[1]), []) if x in known]
+        for x in CLASSIC.get((courses[-1]['id'], p[1]), []):
+            if x not in known: print('classic reading not in the article index:', courses[-1]['id'], p[1], x)
+        pin = [x for x in PIN.get((courses[-1]['id'], p[1]), []) if x not in kl]
+        wk = {'t': p[1], 'g': gids, 'c': cids, 'a': pin + [x for x in pick_articles(ph, cn, 4 - min(len(pin), 2) + len(kl)) if x not in pin and x not in kl][:min(4 - min(len(pin), 2), 5 - len(pin))], 'v': vids}
+        if kl: wk['k'] = kl
+        courses[-1]['weeks'].append(wk)
 for c in courses: c.pop('_used', None)
 open('docs/data/syllabi.js', 'w', encoding='utf-8', newline='').write('window.SYLLABI=' + json.dumps({'courses': courses}, ensure_ascii=False, separators=(',', ':')) + ';')
 print(len(courses), 'courses', sum(len(c['weeks']) for c in courses), 'weeks', sum(len(w['c']) for c in courses for w in c['weeks']), 'case slots;', sum(len(w.get('p', [])) for c in courses for w in c['weeks']), 'primary sources;', len(miss), 'misses')

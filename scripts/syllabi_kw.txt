@@ -118,3 +118,48 @@ conlaw2|Substantive due process after Dobbs|pin|yljs-d7c3045f
 conlaw2|Equal protection: tiers of scrutiny and race|pin|hlr-14491;hlr-14531
 conlaw2|Free speech: content, viewpoint and the clear-and-present-danger line|pin|hlr-14655
 admin|Judicial review of agency interpretations of law|pin|colr-18209
+
+# Classic readings (shown as their own "Classic readings" section, before the week's other articles): foundational works on the
+# week's topic that are in the article index, picked by hand from the standard con-law canon (Dec 10, owner approved). course|week|classic|ids
+conlaw1|The Constitution and judicial review|classic|hlr-14481;hlr-14476
+conlaw1|Justiciability: standing and political questions|classic|ct-b9feca9c;mlr_mich-490
+conlaw1|The modern commerce power|classic|scr-12294
+conlaw1|Taxing, spending, and the limits of national power|classic|hlr-14594;slr-22204
+conlaw1|State sovereignty and the anti-commandeering rule|classic|colr-18205;colr-18227;colr-18339
+conlaw1|Executive power: removal, appointment, and accountability|classic|ylj-16591;colr-18210
+conlaw1|War powers and executive privilege|classic|ylj-16632;pennlr-21644
+conlaw1|Delegation and the administrative state|classic|hlr-14495;uclrev-3147;scr-12371
+conlaw2|Incorporation and the Fourteenth Amendment|classic|slr-22223;ylj-16750;ylj-16593
+conlaw2|Economic substantive due process and the Takings Clause|classic|colr-18263
+conlaw2|Unenumerated rights: privacy, family and sex|classic|ylj-16581
+conlaw2|Equal protection: tiers of scrutiny and race|classic|calr-20703;hlr-14531;mlr_minn-6338
+conlaw2|Sex, sexual orientation and other classifications|classic|pennlr-21475
+conlaw2|Free speech: content, viewpoint and the clear-and-present-danger line|classic|scr-12218;ylj-16572
+conlaw2|The Establishment Clause|classic|ct-baa476be
+conlaw2|The Free Exercise Clause|classic|hlr-14493
+conlaw2|The Second Amendment|classic|ylj-16621
+firstam|Foundations: history and theories of free speech|classic|scr-12218;ylj-16572;ct-1d148a12
+firstam|Content-based and content-neutral regulation|classic|wmlr-8339;uclrev-3112;pennlr-21478
+firstam|Unprotected and less-protected speech|classic|vlr-5629;wmlr-8223
+firstam|Defamation and the press|classic|scr-12258
+firstam|Public forums, government speech and funding|classic|hlr-14594
+firstam|The Establishment Clause|classic|ct-baa476be
+firstam|Free exercise and religious accommodation|classic|hlr-14493
+crimpro|Incorporation and the criminal-procedure revolution|classic|ylj-16750
+crimpro|The Fourth Amendment: what is a search?|classic|mlr_minn-6255
+fedcourts|Article III and the judicial power|classic|ct-8f33f86c
+fedcourts|Congressional control of jurisdiction|classic|hlr-14604
+fedcourts|Standing and the case-or-controversy requirement|classic|ct-b9feca9c;mlr_mich-490
+eqprot|The Reconstruction Amendments|classic|slr-22223;ylj-16750
+eqprot|Separate but equal and its demise|classic|hlr-14476
+eqprot|Intent, effects and the meaning of discrimination|classic|slr-22173;mlr_minn-6338;slr-22190
+eqprot|Sex-based classifications|classic|pennlr-21475
+admin|The administrative state and the Constitution|classic|hlr-14495;colr-18244
+admin|Appointment, removal and the unitary executive|classic|ylj-16591;colr-18210;hlr-14478
+admin|Judicial review of agency interpretations of law|classic|ct-c931afce
+admin|Major questions and the limits of delegated power|classic|uclrev-3147;scr-12371
+history|The Philadelphia Convention and ratification|classic|hlr-14530
+history|The Lochner era and the New Deal crisis|classic|ylj-16580
+philosophy|The common law, courts and judicial power|classic|hlr-14481
+comparative|Models of judicial review|classic|mlr_mich-384
+compsys|Judicial review across systems|classic|mlr_mich-384

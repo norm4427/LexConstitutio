@@ -2310,7 +2310,7 @@
       const rev = wk === 'review';
       const N = course.weeks.length, n = rev ? 0 : Math.min(Math.max(parseInt(wk, 10) || 0, 0), N), id = esc(course.id);
       const dn = new Set(done[course.id] || []);
-      const cnt = w => [(w.p || []).length && plural(w.p.length, 'primary source'), w.c.length && plural(w.c.length, 'case'), w.a.length && plural(w.a.length, 'article'), w.v.length && plural(w.v.length, 'video')].filter(Boolean).join(' · ');
+      const cnt = w => [(w.p || []).length && plural(w.p.length, 'primary source'), w.c.length && plural(w.c.length, 'case'), (w.k || []).length && plural(w.k.length, 'classic reading'), w.a.length && plural(w.a.length, 'article'), w.v.length && plural(w.v.length, 'video')].filter(Boolean).join(' · ');
       const short = course.title.split(':')[0];
       const nav = `<nav class="syl-nav" aria-label="Course navigation">
         <a class="syl-nav-course" href="#/syllabi/${id}"><span>${esc(short)}</span>${prog(course)}</a>
@@ -2336,7 +2336,7 @@
           <p class="attrib">${course.id === 'philosophy' ? 'The weeks follow the main lines of political thought the framers drew on, in the order the Constitution’s clauses took them up; the case, article and video selections are drawn from this site’s collection by topic. Primary texts are public domain (Project Gutenberg, Wikisource and the Library of Congress); the clause links and their bases are credited on each week.' : `Week sequences are modelled on published law school syllabi; the case, article and video selections are drawn from this site's collection by topic and are suggestions, not any school's actual assignments. Chapter numbers follow recent editions of each textbook.`}</p>`;
       } else {
         const w = course.weeks[n - 1], icon = w.g[0];
-        const cases = w.c.map(x => caseById.get(x)).filter(Boolean), arts = w.a.map(x => byId.get(x)).filter(Boolean);
+        const cases = w.c.map(x => caseById.get(x)).filter(Boolean), arts = w.a.map(x => byId.get(x)).filter(Boolean), classics = (w.k || []).map(x => byId.get(x)).filter(Boolean);
         const guides = w.g.map(g => G.topics.find(t => t.id === g)).filter(Boolean);
         const reads = (w.r || []).map(r => ({ b: B.books.find(b => b.id === r.b), ch: r.ch })).filter(r => r.b);
         try { localStorage.setItem(SYL_LAST, JSON.stringify({ c: course.id, w: n })); } catch (e) {}
@@ -2347,7 +2347,8 @@
           ${reads.length ? `<section class="syl-sec"><h2>Textbook</h2><ul class="syl-reads">${reads.map(r => `<li><a class="syl-rc" href="#/book/${esc(r.b.id)}" tabindex="-1" aria-hidden="true">${bookCover(r.b, 'sm')}</a><div><span class="syl-rk">Read</span><p class="syl-ch">${esc(r.ch)}</p><a class="syl-rb" href="#/book/${esc(r.b.id)}">${esc(r.b.title)}</a><span class="syl-ra">${esc(r.b.authors.join(', '))}</span></div></li>`).join('')}</ul></section>` : ''}
           ${(w.p || []).length ? `<section class="syl-sec"><h2>Primary sources</h2><p class="syl-note">Founding-era and historical texts, each opened in the site’s reader at the assigned section.</p><ol class="syl-cases syl-prims">${w.p.map(x => `<li><a href="#/${esc(x.h)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></a>${x.n ? `<p class="syl-pn-note">${esc(x.n)}</p>` : ''}${sylClauses(x)}</li>`).join('')}</ol>${w.p.some(x => x.cl) ? `<p class="attrib">Clause links: “Informs” names the clauses of the Constitution a text is tied to, each with its basis. The tie is drawn from the document listings in <i>The Founders’ Constitution</i> (Philip B. Kurland and Ralph Lerner, eds., University of Chicago Press and Liberty Fund), which is not free to reuse, so it is linked, not copied, and from the public-domain <i>Constitution Annotated</i> (Congressional Research Service).</p>` : ''}</section>` : ''}
           ${cases.length ? `<section class="syl-sec"><h2>Cases</h2><ol class="syl-cases">${cases.map(c => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b><span>${[c.cit, String(c.y || '').slice(0, 4)].filter(Boolean).map(esc).join(' · ')}</span></a></li>`).join('')}</ol></section>` : ''}
-          ${arts.length ? `<section class="syl-sec"><h2>Articles</h2><div class="cards">${arts.map(a => card(a)).join('')}</div></section>` : ''}
+          ${classics.length ? `<section class="syl-sec"><h2>Classic readings</h2><p class="syl-note">Foundational, widely cited articles on this week’s topic.</p><div class="cards">${classics.map(a => card(a)).join('')}</div></section>` : ''}
+          ${arts.length ? `<section class="syl-sec"><h2>${classics.length ? 'More articles' : 'Articles'}</h2><div class="cards">${arts.map(a => card(a)).join('')}</div></section>` : ''}
           <section class="syl-sec syl-fc" data-fc="${n}"><h2>Flashcards for this week</h2><p class="syl-note">Loading the cards…</p></section>
           <div class="syl-foot"><button class="btn ${dn.has(n) ? 'btn-ghost syl-isdone' : 'btn-ghost'}" data-done aria-pressed="${dn.has(n)}">${dn.has(n) ? '✓ Week completed' : 'Mark week as complete'}</button>
             <div class="syl-pn">${n > 1 ? `<a class="btn btn-ghost" href="#/syllabi/${id}/${n - 1}"><span aria-hidden="true">←</span> Week ${n - 1}</a>` : `<a class="btn btn-ghost" href="#/syllabi/${id}"><span aria-hidden="true">←</span> Overview</a>`}${n < N ? `<a class="btn btn-primary" href="#/syllabi/${id}/${n + 1}">Week ${n + 1} <span aria-hidden="true">→</span></a>` : `<a class="btn btn-primary" href="#/syllabi/${id}">Course overview</a>`}</div></div>`;
