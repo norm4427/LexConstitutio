@@ -41,9 +41,11 @@ arts = ART['articles']
 artById = {a['id']: a for a in arts}
 votes = load('votes')['c']
 
+# Camp labels: data/doctrine_labels.json (Claude-assigned for the top cases and articles, spot-checked; committed). The local
+# model's labels (data/raw/doctrine_stances/labels.json) failed their spot-check on Dec 10 and are not used.
 labels = {}
-lp = os.path.join(ROOT, 'data', 'raw', 'doctrine_stances', 'labels.json')
-if os.path.exists(lp): labels = json.load(open(lp, encoding='utf-8'))
+lp = os.path.join(ROOT, 'data', 'doctrine_labels.json')
+if os.path.exists(lp): labels = json.load(open(lp, encoding='utf-8'))['labels']
 
 def imp(cid): return (IMP.get(cid) or [0, 0])[1]
 
@@ -53,6 +55,14 @@ def keep_case(cid):
     if cid not in out_cases:
         out_cases[cid] = [c['n'], c.get('cit') or '', c.get('y') or 0, round(imp(cid), 4), 1 if cid in votes else 0]
     return cid
+
+def lab_with_ops(did, camps):
+    # a leading opinion that is the Court's own (no note naming a dissent or concurrence) is a sourced camp label for its case
+    L = json.loads(json.dumps(labels.get(did, {})))
+    for cp in camps:
+        for cid, note in cp['ops']:
+            if not note: L.setdefault('c', {}).setdefault(cid, cp['id'])
+    return L
 
 problems = []
 docs = []
@@ -121,7 +131,7 @@ for d in T.D:
         'cases': [[c, src[c]] for c in ranked], 'nCases': total_cases,
         'articles': alist, 'nArticles': total_articles, 'nCurArt': len(curated),
         'method': {a: m for a, m in meth.items() if m},
-        'lab': labels.get(d['id'], {}),   # {"c": {case id: camp id}, "a": {article id: camp id}, "m": {article id: method}}
+        'lab': lab_with_ops(d['id'], camps),   # {"c": {case id: camp id}, "a": {article id: camp id}, "m": {article id: method}}
     }
     docs.append(rec)
     print(f"{d['id']:26} cases {total_cases:5} (curated {sum(1 for c in src if src[c] & 1):3}, tags {sum(1 for c in src if src[c] & 2):4}, scdb {sum(1 for c in src if src[c] & 4):4})  articles {total_articles:5} (curated {len(curated)})")

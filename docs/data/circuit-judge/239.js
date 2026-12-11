@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["239"]=[["ca4",265363,"R. H. Bouligny, Inc. v. United Steelworkers of America, Afl-Cio, an…","1964-08-06","336 F.2d 160",0,1,[]],["ca4",7025204,"Merritt v. Commissioner","1964-03-17","330 F.2d 161",0,1,[]]];

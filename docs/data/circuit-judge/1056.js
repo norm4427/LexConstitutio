@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1056"]=[["ca7",237563,"John M. Petrowski v. Hawkeye-Security Insurance Company","1955-12-05","226 F.2d 126",0,1,[]],["ca7",225614,"In Re Federal Facilities Realty Trust. Darrow v. Mosser. Guild v. Darrow","1950-09-21","184 F.2d 1",0,1,[]]];

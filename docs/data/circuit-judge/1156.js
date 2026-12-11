@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1156"]=[["ca9",6987121,"Galloway v. United States","1942-09-01","130 F.2d 467",0,1,[]],["ca9",6984719,"Spreckels v. Commissioner","1941-05-15","119 F.2d 667",0,1,[]],["ca9",6980470,"Stewart v. United States","1939-08-30","106 F.2d 405",0,1,[]]];

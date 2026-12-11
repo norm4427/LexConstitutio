@@ -47,6 +47,8 @@ the runner stamps, runs fix_text, commits `docs/data/circuit-index/`, `docs/data
 - **Usage.** No pacing: keep working until a limit is close. Call `get_usage` (ccd_session_mgmt) after each major step;
   when the 5-hour or weekly limit passes 95%, write the log entry, commit and push, then stop. Never leave uncommitted
   half-done edits: commit at each working checkpoint so a cut-off run loses little.
+- (Dec 10: the roadmap runner task is retired; this file is kept as a record. Dead local jobs are restarted by the
+  Windows task "Lex Constitutio local job watchdog".)
 - **One runner at a time.** At the start, read `data/raw/roadmap_heartbeat.txt` (local, not committed): if it was written
   less than 20 minutes ago, another runner is working, so stop at once without doing anything else. Otherwise write the
   current time to it, and rewrite it at least every 10 minutes while you work (e.g. with each `get_usage` check).

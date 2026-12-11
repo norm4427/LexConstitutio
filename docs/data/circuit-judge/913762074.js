@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["913762074"]=[["ca1",10957676,"Bromfield v. Blanche","2026-08-25","",0,0,["am6"]],["ca1",10956825,"Pereira Alves v. Blanche","2026-08-24","",1,0,["am14s1"]]];

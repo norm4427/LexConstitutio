@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1760"]=[["ca7",291562,"United States v. Dimas Campos-Serrano","1970-10-01","430 F.2d 173",1,1,["am5"]],["ca7",288834,"Chicago and North Western Railway Company v. United Transportation Union…","1970-03-06","422 F.2d 979",0,1,[]]];

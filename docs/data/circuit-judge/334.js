@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["334"]=[["cadc",475216,"R. David Finzer, Father v. Marion S. Barry, Jr., Mayor, District of Columbia","1986-09-09","798 F.2d 1450",1,1,["am1","am14s1"]]];

@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3104"]=[["ca7",305967,"Julia Rogers v. Leroy Loether","1972-09-29","467 F.2d 1110",1,1,["am7","am13s1"]],["ca7",295729,"International Union of Operating Engineers, Local 150, Aflcio v. Flair…","1971-04-12","440 F.2d 557",0,1,[]]];

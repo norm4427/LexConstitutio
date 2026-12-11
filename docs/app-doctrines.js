@@ -152,25 +152,21 @@
     };
     body.innerHTML = `<p class="dc-lede">The main positions people take on ${esc(d.name)}. The descriptions are short summaries written by Claude (AI), not holdings; the leading opinions are the ones most often cited for each view, and the opinion meant is named when it is not the Court's.</p>
       <div class="dc-camps">${d.camps.map(card).join('')}</div>
-      ${hasLab ? '' : `<p class="dc-pending">Sorting this doctrine's cases and articles into camps is next: a local AI model reads each summary or abstract, anything unclear is left unsorted, and samples are checked by hand before the labels go live.</p>`}
-      <p class="attrib">Camp descriptions and the names associated with each camp: Claude (AI), from the opinions and the scholarship. Case and article camp labels, when shown: a local AI model (Qwen 3), spot-checked.</p>`;
+      ${hasLab ? '' : `<p class="dc-pending">No case or article on this page states a position on these camps clearly enough to sort.</p>`}
+      <p class="attrib">Camp descriptions and the names associated with each camp: Claude (AI), from the opinions and the scholarship. Case and article camp labels: Claude (AI), for the most cited cases and articles on this doctrine, each backed by a phrase from the summary or abstract and spot-checked; most items are left unsorted when their position is not clear.</p>`;
   }
 
   function renderMethod(body, D, d, artById) {
+    // Two kinds of signal, kept apart: Claude's labels say an article ARGUES FROM original meaning; the site's keyword
+    // topics only say what an article DISCUSSES (a critique of originalism carries the Originalism topic too).
     const L = d.lab || {};
-    const groups = { originalism: [], living: [], other: [] };
-    for (const a of d.articles) {
-      const m = (L.m && L.m[a]) || ((d.method[a] || [])[0]);
-      if (m && groups[m]) groups[m].push(a);
-    }
-    const col = (k, h, p, i) => { const as = groups[k].map(a => artById.get(a)).filter(Boolean).sort((a, b) => (b.c || 0) - (a.c || 0));
-      return `<section class="dc-camp" style="--c:${CAMP_HUE[i]}"><h3>${h} <span class="n">${as.length}</span></h3><p>${p}</p><ul class="mini-list">${as.slice(0, 15).map(artLi).join('') || '<li class="muted-line">No articles on this doctrine are tagged this way yet.</li>'}</ul></section>`; };
-    // Before the AI labels exist, the only signal is the site's keyword topics, which say what an article is about
-    // (it discusses originalism), not which side it takes, so the columns are named that way.
-    const ai = !!L.m;
-    body.innerHTML = `<p class="dc-lede">${ai ? `The scholarship on ${esc(d.name)}, by the interpretive approach it takes.` : `The scholarship on ${esc(d.name)} that engages with originalism or with living constitutionalism. These columns say what an article discusses, not which side it takes: sorting articles by the approach they argue from is next, by a local AI model, spot-checked before it goes live.`} See <a href="#/doctrines/interpretation">Constitutional interpretation</a> for the approaches themselves.</p>
-      <div class="dc-camps">${col('originalism', ai ? 'Originalist and textualist' : 'Discusses originalism', ai ? 'Argues from original public meaning or the framers’ understanding.' : 'Articles tagged with the Originalism topic.', 0)}${col('living', ai ? 'Living and common-good constitutionalist' : 'Discusses living or common-good constitutionalism', ai ? 'Argues from evolving values, precedent, consequences or the common good.' : 'Articles tagged with the Living & Common-Good Constitutionalism topic.', 1)}${groups.other.length ? col('other', 'Other approaches', 'Pragmatist, process-based or other methods.', 2) : ''}</div>
-      <p class="attrib">${ai ? 'Approach labels: a local AI model (Qwen 3) reading each abstract, spot-checked; only articles whose approach is clear are listed.' : 'From the site’s article topics, which are assigned from each article’s title, abstract and subject keywords.'}</p>`;
+    const argues = Object.keys(L.m || {}).filter(a => L.m[a] === 'originalism');
+    const disc = k => d.articles.filter(a => (d.method[a] || []).includes(k) && !argues.includes(a));
+    const col = (ids, h, p, i, ai) => { const as = ids.map(a => artById.get(a)).filter(Boolean).sort((a, b) => (b.c || 0) - (a.c || 0));
+      return `<section class="dc-camp" style="--c:${CAMP_HUE[i]}"><h3>${h} <span class="n">${as.length}</span></h3><p>${p}${ai ? ' ' + AI_NOTE : ''}</p><ul class="mini-list">${as.slice(0, 15).map(artLi).join('') || '<li class="muted-line">None on this doctrine yet.</li>'}</ul></section>`; };
+    body.innerHTML = `<p class="dc-lede">The scholarship on ${esc(d.name)} and the interpretive approaches. The first column lists articles that argue from original meaning; the other two list articles that discuss an approach, whichever side they take. See <a href="#/doctrines/interpretation">Constitutional interpretation</a> for the approaches themselves.</p>
+      <div class="dc-camps">${col(argues, 'Argues from original meaning', 'Articles that make an originalist or textualist argument, judged from the abstract of the most cited articles.', 0, true)}${col(disc('originalism'), 'Discusses originalism', 'Articles tagged with the Originalism topic, for or against.', 1)}${col(disc('living'), 'Discusses living or common-good constitutionalism', 'Articles tagged with the Living & Common-Good Constitutionalism topic, for or against.', 2)}</div>
+      <p class="attrib">First column: Claude (AI), reading the abstracts of the most cited articles, each label backed by a phrase from the abstract and spot-checked. Other columns: the site’s article topics, assigned from each article’s title, abstract and subject keywords.</p>`;
   }
 
   function renderJustices(body, D, d) {
@@ -189,11 +185,11 @@
       }
       const list = [...rows.values()].filter(x => x.n >= 3).sort((a, b) => b.n - a.n);
       const hasCamp = L.c && camps.length === 2;
-      const bar = x => { const t = camps.reduce((s, c) => s + (x.camp[c.id] || 0), 0); if (!t) return '<span class="muted-line">–</span>';
-        return `<span class="dj-bar" role="img" aria-label="${camps.map(c => `${c.name}: ${x.camp[c.id] || 0}`).join(', ')}">${camps.map((c, k) => `<i style="flex:${x.camp[c.id] || 0};background:${CAMP_HUE[k]}"></i>`).join('')}</span>`; };
+      const bar = x => { const t = camps.reduce((s, c) => s + (x.camp[c.id] || 0), 0); if (t < 3) return `<span class="muted-line" style="font-size:12px">${t ? t + ' sorted vote' + (t === 1 ? '' : 's') + ', too few' : '–'}</span>`;
+        return `<span class="dj-bar-w"><span class="dj-bar" role="img" aria-label="${camps.map(c => `${c.name}: ${x.camp[c.id] || 0}`).join(', ')}">${camps.map((c, k) => `<i style="flex:${x.camp[c.id] || 0};background:${CAMP_HUE[k]}"></i>`).join('')}</span><small>${camps.map(c => x.camp[c.id] || 0).join(' · ')}</small></span>`; };
       const imp = cid => (D.cases[cid] || [0, 0, 0, 0])[3];
       body.innerHTML = `<p class="dc-lede">How each justice voted in this doctrine's ${fmt(nc)} cases with a recorded lineup${hasCamp ? ', and which camp their votes supported' : ''}. Justices with fewer than three votes here are left out. Open a row for the dissents and opinions.</p>
-        ${hasCamp ? `<p class="dj-legend">${camps.map((c, k) => `<span><i style="background:${CAMP_HUE[k]}"></i>${esc(c.name)}</span>`).join('')} <span class="muted-line">(a majority vote counts for the camp the case was sorted into ${AI_NOTE}; a dissent for the other)</span></p>` : ''}
+        ${hasCamp ? `<p class="dj-legend">${camps.map((c, k) => `<span><i style="background:${CAMP_HUE[k]}"></i>${esc(c.name)}</span>`).join('')}</p><p class="dj-note">Only cases sorted into a camp count: the leading opinions, and the most cited cases sorted by Claude ${AI_NOTE}. A majority vote counts for the case's camp, a dissent for the other. Shown when a justice has 3 or more.</p>` : ''}
         <div class="dj-table" role="table" aria-label="Justices' votes">
           <div class="dj-row dj-head" role="row"><span role="columnheader">Justice</span><span role="columnheader">Votes</span><span role="columnheader">In dissent</span><span role="columnheader">Wrote</span>${hasCamp ? '<span role="columnheader">Camp</span>' : ''}</div>
           ${list.map(x => { const j = V.j[x.i] || ['?', ''];

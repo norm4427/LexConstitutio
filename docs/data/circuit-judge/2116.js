@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2116"]=[["ca10",165424,"Fernandez-Vargas v. Ashcroft","2005-01-12","394 F.3d 881",0,1,[]]];

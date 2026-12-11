@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3109"]=[["ca6",7016136,"Lewis v. Benedict Coal Corp.","1958-09-26","259 F.2d 346",0,1,[]],["ca6",238085,"United States, Ex Rel. Bruno Carson or Bruno Carasaniti v. J. S. Kershner…","1955-12-17","228 F.2d 142",0,1,[]],["ca6",234251,"Bell v. United States","1954-06-25","213 F.2d 629",0,1,[]]];

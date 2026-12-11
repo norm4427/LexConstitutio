@@ -1,0 +1,983 @@
+{
+ "src": "Claude (Sonnet), Dec 10 2026: top 15 cases and 15 articles per doctrine; quotes checked verbatim; ~12/12 case and ~11/12 article camp labels right in a spot-check; only originalism method labels kept (living/other ~half right).",
+ "labels": {
+  "judicial-review": {
+   "c": {
+    "1789-1850/19us264": "supremacy",
+    "1789-1850/14us304": "supremacy"
+   },
+   "a": {
+    "ylj-16563": "popular"
+   },
+   "m": {
+    "uclrev-3157": "originalism"
+   }
+  },
+  "standing": {
+   "c": {
+    "1971/70-34": "strict",
+    "2008/07-463": "strict",
+    "2012/11-1025": "strict",
+    "2003/02-1624": "strict",
+    "1900-1940/307us433": "open",
+    "2006/06-641": "strict"
+   },
+   "a": {
+    "mlr_mich-490": "open",
+    "hlr-14511": "open"
+   },
+   "m": {
+    "mlr_mich-490": "originalism"
+   }
+  },
+  "dormant-commerce": {
+   "c": {
+    "1940-1955/340us349": "balancing",
+    "2014/13-485": "balancing"
+   },
+   "a": {
+    "dlj-4129": "skeptic",
+    "uclalr-14441": "balancing",
+    "ndlr-4347": "balancing"
+   },
+   "m": {
+    "wmlr-7971": "originalism"
+   }
+  },
+  "section-five": {
+   "a": {
+    "ylj-16685": "deference",
+    "slr-22306": "deference",
+    "hlr-14715": "deference"
+   },
+   "m": {
+    "slr-22306": "originalism"
+   }
+  },
+  "war-foreign-affairs": {
+   "a": {
+    "ylj-16632": "congressional",
+    "ylj-16646": "executive"
+   },
+   "m": {
+    "ylj-16646": "originalism"
+   }
+  },
+  "substantive-due-process": {
+   "c": {
+    "1971/70-18": "reasoned"
+   },
+   "a": {
+    "ylj-16626": "reasoned"
+   },
+   "m": {
+    "mlr_mich-786": "originalism"
+   }
+  },
+  "second-amendment": {
+   "c": {
+    "2015/14-10078": "individual",
+    "2009/08-1521": "individual"
+   },
+   "m": {
+    "mlr_mich-786": "originalism"
+   },
+   "a": {
+    "mlr_mich-160": "militia",
+    "dlj-4279": "militia"
+   }
+  },
+  "free-exercise": {
+   "c": {
+    "1850-1900/98us145": "smith",
+    "1850-1900/133us333": "smith",
+    "1940-1955/310us586": "smith"
+   },
+   "a": {
+    "hlr-14493": "exemptions",
+    "calr-20822": "exemptions"
+   },
+   "m": {
+    "hlr-14493": "originalism"
+   }
+  },
+  "trial-rights": {
+   "a": {
+    "mlr_mich-648": "pragmatic",
+    "dlj-3802": "formalist",
+    "mlr_mich-20": "pragmatic"
+   }
+  },
+  "interpretation": {
+   "a": {
+    "colr-18215": "originalism",
+    "mlr_mich-786": "originalism",
+    "colrs-63daad80": "originalism",
+    "uclrev-3143": "originalism"
+   },
+   "m": {
+    "colr-18215": "originalism",
+    "mlr_mich-786": "originalism",
+    "uclrev-3143": "originalism"
+   }
+  },
+  "sovereign-immunity": {
+   "a": {
+    "slr-22199": "textual",
+    "ylj-16983": "textual"
+   }
+  },
+  "spending-taxing": {
+   "a": {
+    "vlr-5160": "limited"
+   }
+  },
+  "separation-of-powers": {
+   "c": {
+    "1997/97-1374": "formalism"
+   },
+   "a": {
+    "colr-18207": "functionalism"
+   },
+   "m": {
+    "ylj-16646": "originalism"
+   }
+  },
+  "presidential-immunity": {
+   "a": {
+    "hlr-14683": "protective"
+   }
+  },
+  "procedural-due-process": {
+   "a": {
+    "valrs-fb569a36": "historical",
+    "ndlr-4802": "balancing"
+   },
+   "m": {
+    "valrs-fb569a36": "originalism"
+   }
+  },
+  "voting": {
+   "c": {
+    "1963/22": "protection",
+    "1965/48": "protection",
+    "1940-1955/321us649": "protection"
+   },
+   "a": {
+    "hlr-14533": "protection",
+    "hlr-14599": "restraint"
+   },
+   "m": {
+    "mlr_mich-786": "originalism"
+   }
+  },
+  "establishment": {
+   "c": {
+    "1962/142": "separationist",
+    "1968/7": "separationist",
+    "1983/82-1256": "accommodationist",
+    "1972/71-1470": "separationist",
+    "1940-1955/333us203": "separationist",
+    "1984/83-812": "separationist",
+    "1991/90-1014": "separationist"
+   },
+   "m": {
+    "hlr-14493": "originalism"
+   }
+  },
+  "punishment": {
+   "c": {
+    "2011/10-9646": "evolving",
+    "2001/00-8452": "evolving",
+    "1976/75-5444": "evolving",
+    "2007/07-343": "evolving"
+   },
+   "a": {
+    "calr-20699": "evolving"
+   }
+  },
+  "incorporation": {
+   "c": {
+    "1900-1940/302us319": "selective",
+    "2018/17-1091": "selective"
+   },
+   "a": {
+    "mlr_minn-6476": "poi",
+    "hclq-12476": "poi"
+   },
+   "m": {
+    "hclq-12476": "originalism"
+   }
+  },
+  "federal-jurisdiction": {},
+  "anticommandeering": {
+   "a": {
+    "colr-18227": "process"
+   },
+   "m": {
+    "colr-18227": "originalism"
+   }
+  },
+  "appointments-removal": {
+   "c": {
+    "2009/08-861": "unitary"
+   },
+   "a": {
+    "ylj-16591": "unitary",
+    "calr-20650": "independent",
+    "ylj-16716": "independent",
+    "ylj-16859": "unitary"
+   },
+   "m": {
+    "ylj-16591": "originalism",
+    "slrs-38f52b2a": "originalism"
+   }
+  },
+  "equal-protection": {
+   "a": {
+    "slr-22190": "antisubordination",
+    "slr-22179": "antisubordination",
+    "hlr-14642": "antisubordination"
+   }
+  },
+  "economic-liberty": {
+   "c": {
+    "1900-1940/291us502": "deference",
+    "1900-1940/304us144": "deference"
+   },
+   "a": {
+    "wmlr-8106": "engagement"
+   }
+  },
+  "campaign-finance": {
+   "c": {
+    "2013/12-536": "speech",
+    "2011/11-1179": "speech",
+    "2010/10-238": "speech",
+    "2021/21-12": "speech",
+    "2025/24-621": "speech"
+   }
+  },
+  "fourth-amendment": {
+   "a": {
+    "mlr_mich-603": "property",
+    "hlrs-98b9e0c1": "property"
+   },
+   "m": {
+    "mlr_mich-603": "originalism"
+   }
+  },
+  "state-action": {
+   "c": {
+    "1850-1900/109us3": "narrow",
+    "2023/22-611": "narrow"
+   },
+   "a": {
+    "mlr_mich-253": "broad",
+    "colrs-edc57f5e": "broad",
+    "calr-20698": "broad"
+   }
+  },
+  "commerce-clause": {
+   "c": {
+    "1850-1900/156us1": "limited"
+   },
+   "a": {
+    "uclrev-3143": "limited",
+    "mlr_mich-388": "limited"
+   },
+   "m": {
+    "uclrev-3143": "originalism"
+   }
+  },
+  "preemption": {},
+  "administrative-state": {
+   "c": {
+    "1900-1940/295us495": "skeptic"
+   },
+   "a": {
+    "colr-18207": "defender",
+    "hlr-14495": "skeptic",
+    "mlr_mich-606": "defender",
+    "ylj-16606": "defender"
+   },
+   "m": {
+    "ylj-16606": "originalism"
+   }
+  },
+  "affirmative-action": {
+   "c": {
+    "1994/93-1841": "against",
+    "2002/02-516": "against",
+    "2015/14-981": "for",
+    "2008/07-1428": "against"
+   },
+   "a": {
+    "scr-12469": "for"
+   }
+  },
+  "takings": {
+   "c": {
+    "1900-1940/260us393": "broad",
+    "1961/78": "deferential"
+   },
+   "a": {
+    "colr-18215": "deferential",
+    "ylj-16940": "broad"
+   },
+   "m": {
+    "colr-18215": "originalism"
+   }
+  },
+  "free-speech": {
+   "c": {
+    "1971/70-73": "categorical",
+    "1956/582": "categorical",
+    "1940-1955/315us568": "categorical",
+    "1900-1940/283us697": "categorical"
+   },
+   "a": {
+    "hlrs-277529f8": "balancing"
+   }
+  },
+  "self-incrimination": {
+   "c": {
+    "1985/84-1531": "prophylactic",
+    "1987/87-354": "prophylactic"
+   },
+   "a": {
+    "mlr_mich-408": "voluntariness"
+   },
+   "m": {
+    "mlr_mich-408": "originalism"
+   }
+  }
+ },
+ "evidence": {
+  "judicial-review|c|1789-1850/19us264": {
+   "camp": "supremacy",
+   "method": "none",
+   "quote": "it had jurisdiction over all cases involving Constitutional questions, including state supreme court decisions"
+  },
+  "judicial-review|c|1789-1850/14us304": {
+   "camp": "supremacy",
+   "method": "none",
+   "quote": "the Supreme Court of the United States overruled the courts of the states"
+  },
+  "judicial-review|a|ylj-16563": {
+   "camp": "popular",
+   "method": "none",
+   "quote": "there is no reason to suppose that rights are better protected by this practice than they would be by democratic legislatures"
+  },
+  "judicial-review|a|uclrev-3157": {
+   "camp": "none",
+   "method": "originalism",
+   "quote": "we demonstrate that all those who discussed judicial review during ratification (there were dozens) agreed that the Constitution authorized judicial review"
+  },
+  "standing|c|1971/70-34": {
+   "camp": "strict",
+   "method": "none",
+   "quote": "a plaintiff must show that he has suffered a direct injury or will suffer a direct injury as a result of the defendant’s actions"
+  },
+  "standing|c|2008/07-463": {
+   "camp": "strict",
+   "method": "none",
+   "quote": "the defendants did not have standing to challenge regulations of the U.S. Forest Service in the absence of a live dispute"
+  },
+  "standing|c|2012/11-1025": {
+   "camp": "strict",
+   "method": "none",
+   "quote": "the respondents lacked Article III standing against FISA because fear of intercepted communication"
+  },
+  "standing|c|2003/02-1624": {
+   "camp": "strict",
+   "method": "none",
+   "quote": "a divorced father did not have sufficient custody of his daughter to challenge the Establishment Clause"
+  },
+  "standing|c|1900-1940/307us433": {
+   "camp": "open",
+   "method": "none",
+   "quote": "the Court held that the Kansas legislators had standing to sue"
+  },
+  "standing|c|2006/06-641": {
+   "camp": "strict",
+   "method": "none",
+   "quote": "an individual citizen with no personal stake in litigation regarding the Election Clause of Article I cannot sue in federal court"
+  },
+  "standing|a|mlr_mich-490": {
+   "camp": "open",
+   "method": "originalism",
+   "quote": "Lujan's invalidation of a congressional grant of standing is a misinterpretation of the Constitution"
+  },
+  "standing|a|hlr-14511": {
+   "camp": "open",
+   "method": "none",
+   "quote": "Criticizing present rules of standing as arbitrary limitations unrelated to the functions of the public action"
+  },
+  "dormant-commerce|c|1940-1955/340us349": {
+   "camp": "balancing",
+   "method": "none",
+   "quote": "a local ordinance prohibiting the sale of goods unless they were produced or processed in the area was unconstitutional under the Commerce Clause"
+  },
+  "dormant-commerce|c|2014/13-485": {
+   "camp": "balancing",
+   "method": "none",
+   "quote": "the dormant Commerce Clause prohibits the operation of Maryland’s tax scheme because it discriminates against interstate commerce"
+  },
+  "dormant-commerce|a|dlj-4129": {
+   "camp": "skeptic",
+   "method": "none",
+   "quote": "the Constitution provides no textual basis for the exercise of this authority"
+  },
+  "dormant-commerce|a|uclalr-14441": {
+   "camp": "balancing",
+   "method": "none",
+   "quote": "the Dormant Commerce Clause is a constitutional limitation on state power that protects the ability of individuals to engage in commerce free of unduly burdensome or protectionist state regulation"
+  },
+  "dormant-commerce|a|wmlr-7971": {
+   "camp": "none",
+   "method": "originalism",
+   "quote": "constitutional operative proposition\" rooted in the text and history of the Constitution and the Commerce Clause"
+  },
+  "dormant-commerce|a|ndlr-4347": {
+   "camp": "balancing",
+   "method": "none",
+   "quote": "argue that the Court's embrace of it is profoundly misguided"
+  },
+  "section-five|a|ylj-16685": {
+   "camp": "deference",
+   "method": "none",
+   "quote": "Congress can enact Section 5 legislation based on its own interpretation of constitutional rights, even if Congress's interpretation diverges from the Court's"
+  },
+  "section-five|a|slr-22306": {
+   "camp": "deference",
+   "method": "originalism",
+   "quote": "The textual language and the original meaning of the Fourteenth Amendment support this argument"
+  },
+  "section-five|a|hlr-14715": {
+   "camp": "deference",
+   "method": "none",
+   "quote": "Sometimes Justices seem barely able hide their disdain for other branches of government"
+  },
+  "war-foreign-affairs|a|ylj-16632": {
+   "camp": "congressional",
+   "method": "none",
+   "quote": "this dramatic accretion of presidential power contravenes the constitutional and policy visions of foreign polic)making"
+  },
+  "war-foreign-affairs|a|ylj-16646": {
+   "camp": "executive",
+   "method": "originalism",
+   "quote": "consistent with our view of unallocated foreign affairs powers as presidential executive powers"
+  },
+  "substantive-due-process|c|1971/70-18": {
+   "camp": "reasoned",
+   "method": "none",
+   "quote": "her fundamental right to privacy under the Due Process Clause of the Fourteenth Amendment"
+  },
+  "substantive-due-process|a|ylj-16626": {
+   "camp": "reasoned",
+   "method": "none",
+   "quote": "principles for determining the constitutionality of woman-protective abortion restrictions that are grounded in a large body of substantive due process"
+  },
+  "substantive-due-process|a|mlr_mich-786": {
+   "camp": "none",
+   "method": "originalism",
+   "quote": "The evidence to be examined must include: the literal language of the second amendment; the history of its proposal and ratification"
+  },
+  "second-amendment|c|2015/14-10078": {
+   "camp": "individual",
+   "method": "none",
+   "quote": "the lower court erred in concluding that stun guns are not afforded Second Amendment protections"
+  },
+  "second-amendment|c|2009/08-1521": {
+   "camp": "individual",
+   "method": "none",
+   "quote": "the Second Amendment's right to bear arms for the purpose of self-defense applicable in the states"
+  },
+  "second-amendment|a|mlr_mich-786": {
+   "camp": "none",
+   "method": "originalism",
+   "quote": "The evidence to be examined must include: the literal language of the second amendment; the history of its proposal and ratification"
+  },
+  "second-amendment|a|mlr_mich-160": {
+   "camp": "militia",
+   "method": "none",
+   "quote": "the Second Amendment's individual right to bear arms is appropriately governed by a deferential, reasonableness review under which nearly all gun control laws would survive judicial review"
+  },
+  "second-amendment|a|dlj-4279": {
+   "camp": "militia",
+   "method": "none",
+   "quote": "suggests that courts are justified in narrowing Bruen from below"
+  },
+  "free-exercise|c|1850-1900/98us145": {
+   "camp": "smith",
+   "method": "none",
+   "quote": "bigamy was not a protected religious act under the First Amendment"
+  },
+  "free-exercise|c|1850-1900/133us333": {
+   "camp": "smith",
+   "method": "none",
+   "quote": "a ban on polygamy does not violate the First Amendment right to free exercise of religion"
+  },
+  "free-exercise|c|1940-1955/310us586": {
+   "camp": "smith",
+   "method": "none",
+   "quote": "did not violate the First and Fourteenth Amendments"
+  },
+  "free-exercise|a|hlr-14493": {
+   "camp": "exemptions",
+   "method": "originalism",
+   "quote": "an interpretation of the free exercise clause that mandates religious exemptions was both within the contemplation of the framers"
+  },
+  "free-exercise|a|calr-20822": {
+   "camp": "exemptions",
+   "method": "none",
+   "quote": "The teacher concludes by the end of the discussion that the Smith Court mistreated precedent, used shoddy reasoning"
+  },
+  "trial-rights|a|mlr_mich-648": {
+   "camp": "pragmatic",
+   "method": "none",
+   "quote": "the quality and reliability of children's testimony is significantly enhanced in a smaller, more intimate videotape environment"
+  },
+  "trial-rights|a|dlj-3802": {
+   "camp": "formalist",
+   "method": "none",
+   "quote": "There are powerful historical, constitutional, empirical, and policy justifications for a return to the practice of having juries, not judges, impose sentences"
+  },
+  "trial-rights|a|mlr_mich-20": {
+   "camp": "pragmatic",
+   "method": "none",
+   "quote": "Because a bad outcome at a bail hearing can prejudice the defendant in subsequent plea bargaining, bail is now a critical stage."
+  },
+  "interpretation|a|colr-18215": {
+   "camp": "originalism",
+   "method": "originalism",
+   "quote": "The original understanding of the Takings Clause of the Fifth Amendment was clear on two points."
+  },
+  "interpretation|a|mlr_mich-786": {
+   "camp": "originalism",
+   "method": "originalism",
+   "quote": "the literal language of the second amendment; the history of its proposal and ratification"
+  },
+  "interpretation|a|colrs-63daad80": {
+   "camp": "originalism",
+   "method": "none",
+   "quote": "So if an inclusive version of originalism is the law, judges ought not be the ones to change it."
+  },
+  "interpretation|a|uclrev-3143": {
+   "camp": "originalism",
+   "method": "originalism",
+   "quote": "according to the original meaning of the Commerce Clause, Congress has power to specify rules"
+  },
+  "sovereign-immunity|a|slr-22199": {
+   "camp": "textual",
+   "method": "none",
+   "quote": "Sovereign immunity is inconsistent with fundamental constitutional requirements such as the supremacy of the Constitution"
+  },
+  "sovereign-immunity|a|ylj-16983": {
+   "camp": "textual",
+   "method": "none",
+   "quote": "This article argues that it does not and that the consequences of the Court's acknowledging the error"
+  },
+  "spending-taxing|a|vlr-5160": {
+   "camp": "limited",
+   "method": "none",
+   "quote": "Moreover, states' inability to say no to these conditions raises serious questions of unconstitutional coercion."
+  },
+  "separation-of-powers|c|1997/97-1374": {
+   "camp": "formalism",
+   "method": "none",
+   "quote": "pieces of legislation passed by both houses of Congress must be either passed or vetoed as a whole"
+  },
+  "separation-of-powers|a|colr-18207": {
+   "camp": "functionalism",
+   "method": "none",
+   "quote": "the rigid separation-of-powers compartmentalization of governmental functions should be abandoned in favor of analysis in terms of separation of functions and checks and balances"
+  },
+  "separation-of-powers|a|ylj-16646": {
+   "camp": "none",
+   "method": "originalism",
+   "quote": "We show how both background understandings of the phrase \"executive power\" and specific discussion by the delegates confirm a reading of executive power to include foreign affairs powers."
+  },
+  "presidential-immunity|a|hlr-14683": {
+   "camp": "protective",
+   "method": "none",
+   "quote": "Bill Clinton's claim for immunity is actually much stronger than Richard Nixon's"
+  },
+  "procedural-due-process|a|valrs-fb569a36": {
+   "camp": "historical",
+   "method": "originalism",
+   "quote": "The modern understanding of the Fifth Amendment Due Process of Law Clause is dramatically different from the original meaning of the constitutional text."
+  },
+  "procedural-due-process|a|ndlr-4802": {
+   "camp": "balancing",
+   "method": "none",
+   "quote": "Based on these developments and the inherently flexible nature of due process, it is time to move beyond"
+  },
+  "voting|c|1963/22": {
+   "camp": "protection",
+   "method": "none",
+   "quote": "Georgia's apportionment system, which allowed for uneven distribution of voters among different congressional districts"
+  },
+  "voting|c|1965/48": {
+   "camp": "protection",
+   "method": "none",
+   "quote": "the Virginia poll tax violated the Equal Protection Clause"
+  },
+  "voting|c|1940-1955/321us649": {
+   "camp": "protection",
+   "method": "none",
+   "quote": "it was unconstitutional for states to authorize political parties to create internal rules allowing discriminatory practices"
+  },
+  "voting|a|hlr-14533": {
+   "camp": "protection",
+   "method": "none",
+   "quote": "The aim is both to restore competition to the political process"
+  },
+  "voting|a|mlr_mich-786": {
+   "camp": "none",
+   "method": "originalism",
+   "quote": "the literal language of the second amendment; the history of its proposal and ratification"
+  },
+  "voting|a|hlr-14599": {
+   "camp": "restraint",
+   "method": "none",
+   "quote": "this article argues against judicial intervention in the redistricting process to prevent incumbent-protecting gerrymanders"
+  },
+  "establishment|c|1962/142": {
+   "camp": "separationist",
+   "method": "none",
+   "quote": "mandatory daily Bible readings and prayer in Pennsylvania public schools violated"
+  },
+  "establishment|c|1968/7": {
+   "camp": "separationist",
+   "method": "none",
+   "quote": "a statute forbidding the teaching of human evolution violated the Establishment Clause"
+  },
+  "establishment|c|1983/82-1256": {
+   "camp": "accommodationist",
+   "method": "none",
+   "quote": "a nativity scene in the city's shopping district did not violate the Establishment Clause"
+  },
+  "establishment|c|1972/71-1470": {
+   "camp": "separationist",
+   "method": "none",
+   "quote": "violated the Establishment Clause of the First Amendment when it allowed public school superintendents to reimburse private Catholic schools"
+  },
+  "establishment|c|1940-1955/333us203": {
+   "camp": "separationist",
+   "method": "none",
+   "quote": "violated the First Amendment's Establishment Clause when they allowed public school classrooms to be used for religious classes"
+  },
+  "establishment|c|1984/83-812": {
+   "camp": "separationist",
+   "method": "none",
+   "quote": "an Alabama law authorizing public school teachers to administer prayers in the classroom violated the First Amendment"
+  },
+  "establishment|c|1991/90-1014": {
+   "camp": "separationist",
+   "method": "none",
+   "quote": "a Rhode Island public school bringing in a rabbi to offer prayers at a graduation ceremony violated the First Amendment"
+  },
+  "establishment|a|hlr-14493": {
+   "camp": "none",
+   "method": "originalism",
+   "quote": "an interpretation of the free exercise clause that mandates religious exemptions was both within the contemplation of the framers"
+  },
+  "punishment|c|2011/10-9646": {
+   "camp": "evolving",
+   "method": "none",
+   "quote": "a violation of the Eighth Amendment to impose a sentence of life imprisonment without the possibility of parole on juvenile offenders"
+  },
+  "punishment|c|2001/00-8452": {
+   "camp": "evolving",
+   "method": "none",
+   "quote": "sentencing a mentally disabled person to death is a violation of the Eighth Amendment's Cruel and Unusual Punishment Clause"
+  },
+  "punishment|c|1976/75-5444": {
+   "camp": "evolving",
+   "method": "none",
+   "quote": "use of the capital punishment as a penalty for rape was a form of cruel and unusual punishment forbidden by the Eighth Amendment"
+  },
+  "punishment|c|2007/07-343": {
+   "camp": "evolving",
+   "method": "none",
+   "quote": "the Eighth Amendment prevented states from imposing the death penalty for the rape of a child"
+  },
+  "punishment|a|calr-20699": {
+   "camp": "evolving",
+   "method": "none",
+   "quote": "punishments that do not comport with \"evolving standards of decency that mark the progress of a maturing society.\""
+  },
+  "incorporation|c|1900-1940/302us319": {
+   "camp": "selective",
+   "method": "none",
+   "quote": "the due process clause of the Fourteenth Amendment protected only fundamental rights"
+  },
+  "incorporation|c|2018/17-1091": {
+   "camp": "selective",
+   "method": "none",
+   "quote": "Excessive Fines Clause is an incorporated protection applicable to the States under the Fourteenth Amendment"
+  },
+  "incorporation|a|mlr_minn-6476": {
+   "camp": "poi",
+   "method": "none",
+   "quote": "understanding that the Privileges or Immunities Clause incorporates positive rights derived from federal statutes"
+  },
+  "incorporation|a|hclq-12476": {
+   "camp": "poi",
+   "method": "originalism",
+   "quote": "the Fourteenth Amendment, as understood by the officials that proposed, ratified, and initially interpreted it"
+  },
+  "anticommandeering|a|colr-18227": {
+   "camp": "process",
+   "method": "originalism",
+   "quote": "aggressive judicial intervention to protect the states from Congress is consistent with neither the original understanding"
+  },
+  "appointments-removal|c|2009/08-861": {
+   "camp": "unitary",
+   "method": "none",
+   "quote": "the Sarbanes-Oxley Act violated the Appointment Clause of the Constitution"
+  },
+  "appointments-removal|a|ylj-16591": {
+   "camp": "unitary",
+   "method": "originalism",
+   "quote": "the originalist textual and historical arguments for the unitary Executive, taken together, firmly establish the theory"
+  },
+  "appointments-removal|a|calr-20650": {
+   "camp": "independent",
+   "method": "none",
+   "quote": "Congress should allow independent agency self-representation whenever the Solicitor General is unwilling to advocate the agency's interests"
+  },
+  "appointments-removal|a|ylj-16716": {
+   "camp": "independent",
+   "method": "none",
+   "quote": "the Essay questions whether the federal government should borrow from the state experience and make the Attorney General an independent officer"
+  },
+  "appointments-removal|a|ylj-16859": {
+   "camp": "unitary",
+   "method": "none",
+   "quote": "this Note argues that Humphrey's Executor should now be discarded, and independent agencies incorporated into the executive branch"
+  },
+  "appointments-removal|a|slrs-38f52b2a": {
+   "camp": "none",
+   "method": "originalism",
+   "quote": "encompassing any government official with responsibility for an ongoing governmental duty"
+  },
+  "equal-protection|a|slr-22190": {
+   "camp": "antisubordination",
+   "method": "none",
+   "quote": "The essay demonstrates how efforts to dismantle an entrenched system of status regulation can produce changes in its constitutive rules and rhetoric"
+  },
+  "equal-protection|a|slr-22179": {
+   "camp": "antisubordination",
+   "method": "none",
+   "quote": "equal protection should guard against laws that disproportionately burden members of a disempowered minority group because of majority prejudice"
+  },
+  "equal-protection|a|hlr-14642": {
+   "camp": "antisubordination",
+   "method": "none",
+   "quote": "threaten to cleanse antidiscrimination law of its remaining concern with inherited racial hierarchy"
+  },
+  "economic-liberty|c|1900-1940/291us502": {
+   "camp": "deference",
+   "method": "none",
+   "quote": "did not violate the Due Process Clause of the Fourteenth Amendment"
+  },
+  "economic-liberty|c|1900-1940/304us144": {
+   "camp": "deference",
+   "method": "none",
+   "quote": "because Congress had a rational basis for enacting it"
+  },
+  "economic-liberty|a|wmlr-8106": {
+   "camp": "engagement",
+   "method": "none",
+   "quote": "Lochnerism protected the vulnerable and disenfranchised Chinese from hostile regulations"
+  },
+  "campaign-finance|c|2013/12-536": {
+   "camp": "speech",
+   "method": "none",
+   "quote": "the two-year aggregate campaign contribution limit of the Bipartisan Campaign Reform Act was unconstitutional"
+  },
+  "campaign-finance|c|2011/11-1179": {
+   "camp": "speech",
+   "method": "none",
+   "quote": "prohibiting corporations from giving political candidates monetary donations violated the corporations' First Amendment rights"
+  },
+  "campaign-finance|c|2010/10-238": {
+   "camp": "speech",
+   "method": "none",
+   "quote": "violated the First Amendment's protection of political speech"
+  },
+  "campaign-finance|c|2021/21-12": {
+   "camp": "speech",
+   "method": "none",
+   "quote": "unconstitutionally burdens core political speech"
+  },
+  "campaign-finance|c|2025/24-621": {
+   "camp": "speech",
+   "method": "none",
+   "quote": "violates the First Amendment"
+  },
+  "fourth-amendment|a|mlr_mich-603": {
+   "camp": "property",
+   "method": "originalism",
+   "quote": "historical sources show that the Framers were concerned almost exclusively with searches of houses under general writs or warrants"
+  },
+  "fourth-amendment|a|hlrs-98b9e0c1": {
+   "camp": "property",
+   "method": "none",
+   "quote": "that doctrine is subjective, unpredictable, and conceptually confused, but viable alternatives have been slow to emerge"
+  },
+  "state-action|c|1850-1900/109us3": {
+   "camp": "narrow",
+   "method": "none",
+   "quote": "Cases in which the Court found that the Civil Rights Act of 1875 did not apply to the private act of discrimination"
+  },
+  "state-action|c|2023/22-611": {
+   "camp": "narrow",
+   "method": "none",
+   "quote": "engages in state action under 42 U. S. C. §1983 only if the official both (1) possessed actual authority to speak on the State’s behalf"
+  },
+  "state-action|a|mlr_mich-253": {
+   "camp": "broad",
+   "method": "none",
+   "quote": "Accordingly, there should be no separate threshold issue of state action when the constitutionality of any law - private or public - is challenged"
+  },
+  "state-action|a|colrs-edc57f5e": {
+   "camp": "broad",
+   "method": "none",
+   "quote": "developers of AI systems that directly influence government decisions should be found to be state actors for purposes of constitutional liability"
+  },
+  "state-action|a|calr-20698": {
+   "camp": "broad",
+   "method": "none",
+   "quote": "He concludes that both court-related and contractual ADR can constitute state action, and therefore be subject to constitutional protections"
+  },
+  "commerce-clause|c|1850-1900/156us1": {
+   "camp": "limited",
+   "method": "none",
+   "quote": "can only regulate interstate commerce and not intrastate commerce"
+  },
+  "commerce-clause|a|uclrev-3143": {
+   "camp": "limited",
+   "method": "originalism",
+   "quote": "Professor Barnett finds no surviving example of this term being used in this broader sense"
+  },
+  "commerce-clause|a|mlr_mich-388": {
+   "camp": "limited",
+   "method": "none",
+   "quote": "a revolutionary and long overdue revival of the doctrine that the federal government is one of limited and enumerated powers"
+  },
+  "administrative-state|c|1900-1940/295us495": {
+   "camp": "skeptic",
+   "method": "none",
+   "quote": "the legislative branch cannot delegate to the President the authority to regulate industries without also providing standards or rules for doing so"
+  },
+  "administrative-state|a|colr-18207": {
+   "camp": "defender",
+   "method": "none",
+   "quote": "the rigid separation-of-powers compartmentalization of governmental functions should be abandoned in favor of analysis in terms of separation of functions and checks and balances"
+  },
+  "administrative-state|a|hlr-14495": {
+   "camp": "skeptic",
+   "method": "none",
+   "quote": "The post-New Deal administrative state is unconstitutional, and its validation by the legal system amounts to nothing less than a bloodless constitutional revolution."
+  },
+  "administrative-state|a|mlr_mich-606": {
+   "camp": "defender",
+   "method": "none",
+   "quote": "the nondelegation doctrine would emerge as a crude and unhelpful response to existing problems in modem regulation, even a form of judicial usurpation"
+  },
+  "administrative-state|a|ylj-16606": {
+   "camp": "defender",
+   "method": "originalism",
+   "quote": "From the very beginning some administrators were clothed with broad statutory authority, made general rules, adjudicated cases"
+  },
+  "affirmative-action|c|1994/93-1841": {
+   "camp": "against",
+   "method": "none",
+   "quote": "in order to uphold the Fifth Amendment, strict scrutiny must be applied if race is the sole indicator of disadvantage"
+  },
+  "affirmative-action|c|2002/02-516": {
+   "camp": "against",
+   "method": "none",
+   "quote": "University of Michigan's practice of favoring applicants of certain races in the admissions process violated the Fourteenth Amendment"
+  },
+  "affirmative-action|c|2015/14-981": {
+   "camp": "for",
+   "method": "none",
+   "quote": "use of race as a consideration in the admissions process did not violate the Equal Protection Clause"
+  },
+  "affirmative-action|c|2008/07-1428": {
+   "camp": "against",
+   "method": "none",
+   "quote": "a municipality violated Title VII of the Civil Rights Act of 1964 when it rejected otherwise valid civil service exams"
+  },
+  "affirmative-action|a|scr-12469": {
+   "camp": "for",
+   "method": "none",
+   "quote": "the approach mapped out by the Powell opinion in Bakke, the Michigan District Court in Gratz, and the Supreme Court dissenters in the Shaw v. Reno line of voting rights cases makes more sense as a part of our constitutional law"
+  },
+  "takings|c|1900-1940/260us393": {
+   "camp": "broad",
+   "method": "none",
+   "quote": "the Kohler Act violated the Takings Clause of the Fifth Amendment"
+  },
+  "takings|c|1961/78": {
+   "camp": "deferential",
+   "method": "none",
+   "quote": "regulation ordinances that take property previously used for personal profit are constitutional if the regulations are reasonable"
+  },
+  "takings|a|colr-18215": {
+   "camp": "deferential",
+   "method": "originalism",
+   "quote": "The clause required compensation when the federal government physically took private property, but not when government regulations limited the ways in which property could be used."
+  },
+  "takings|a|ylj-16940": {
+   "camp": "broad",
+   "method": "none",
+   "quote": "Three words, \"for public use,\" have been cut away from it, treated as if they prescribed a distinct command of their own."
+  },
+  "free-speech|c|1971/70-73": {
+   "camp": "categorical",
+   "method": "none",
+   "quote": "the Court found that \"obscene materials\" do not have First Amendment protection"
+  },
+  "free-speech|c|1956/582": {
+   "camp": "categorical",
+   "method": "none",
+   "quote": "obscene materials are not within the protective scope of the First Amendment"
+  },
+  "free-speech|c|1940-1955/315us568": {
+   "camp": "categorical",
+   "method": "none",
+   "quote": "the Court ruled that some words, such as obscenities, are not protected under the First Amendment"
+  },
+  "free-speech|c|1900-1940/283us697": {
+   "camp": "categorical",
+   "method": "none",
+   "quote": "Minnesota law allowing public officials to censor printed news periodicals was unconstitutional under the First Amendment"
+  },
+  "free-speech|a|hlrs-277529f8": {
+   "camp": "balancing",
+   "method": "none",
+   "quote": "seeks to describe and defend laws forbidding group defamation – what we commonly refer to as “hate speech”"
+  },
+  "self-incrimination|c|1985/84-1531": {
+   "camp": "prophylactic",
+   "method": "none",
+   "quote": "when a defendant requests counsel at an arraignment, the police are not allowed to initiate interrogations"
+  },
+  "self-incrimination|c|1987/87-354": {
+   "camp": "prophylactic",
+   "method": "none",
+   "quote": "once a suspect has requested counsel, police cannot interrogate him unless he initiates the contact"
+  },
+  "self-incrimination|a|mlr_mich-408": {
+   "camp": "voluntariness",
+   "method": "originalism",
+   "quote": "the privilege against self-incrimination was not intended to afford defendants a right to remain silent or to refuse to respond to incriminating questions"
+  }
+ }
+}

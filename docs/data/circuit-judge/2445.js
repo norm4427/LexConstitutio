@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2445"]=[["ca3",1563702,"United States v. Bozza","1946-05-17","155 F.2d 592",1,1,["am5"]],["ca3",1563473,"Bazley v. Commissioner of Internal Revenue","1946-04-16","155 F.2d 237",0,1,[]]];

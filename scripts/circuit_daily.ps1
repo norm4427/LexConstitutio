@@ -17,14 +17,16 @@ $busy = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine 
 if ($busy -match 'build_circuits\.py') { 'build_circuits.py is running; index left to it'; Get-Date -Format yyyy-MM-dd | Set-Content $stamp; exit 0 }
 & $py -u scripts/build_circuits.py --index --upload
 if ($LASTEXITCODE -ne 0) { "build_circuits.py failed ($LASTEXITCODE)"; exit 1 }
-git add docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js
+& $py -u scripts/build_circuit_judges.py   # judge pages follow the index
+if ($LASTEXITCODE -ne 0) { "build_circuit_judges.py failed ($LASTEXITCODE)" }
+git add docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
   & $sh scripts/stamp.sh | Out-Null
   & $py scripts/fix_text.py | Out-Null
-  git add docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js
+  git add docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge
   # commit only these paths (other sessions share the checkout and may have their own staged files)
-  git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js
+  git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge
   git push -q origin main
   if ($LASTEXITCODE -ne 0) { git pull -q --rebase origin main; git push -q origin main }
   'committed and pushed'

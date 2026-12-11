@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3004"]=[["cafc",441839,"The American College of Physicians v. The United States","1984-09-17","743 F.2d 1570",0,1,[]]];

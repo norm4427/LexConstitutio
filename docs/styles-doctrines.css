@@ -82,6 +82,8 @@
 .dj-more h4 { font: 600 11.5px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 12px 0 2px; }
 .dj-bar { display: flex; gap: 2px; height: 10px; border-radius: 4px; overflow: hidden; min-width: 80px; }
 .dj-bar i { display: block; min-width: 0; }
+.dj-bar-w { display: grid; gap: 3px; }
+.dj-bar-w small { font-size: 11.5px; color: var(--ink-3); }
 
 @media (max-width: 760px) {
   .dc-cols { grid-template-columns: 1fr; gap: 26px; }
@@ -93,3 +95,4 @@
   .dj-head > :nth-child(5) { display: none; }
   .dc-blurb { font-size: 15.5px; }
 }
+.dj-note { font-size: 13px; color: var(--ink-3); margin: -4px 0 14px; display: block; }

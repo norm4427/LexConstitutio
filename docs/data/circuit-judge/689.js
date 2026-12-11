@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["689"]=[["ca6",281763,"The Detroit and Toledo Shore Line Railroad Company v. Brotherhood of Locomotive…","1969-03-03","401 F.2d 368",0,1,[]],["ca6",283715,"Kenneth R. Jones v. The State Board of Education of and for the State of…","1969-02-19","407 F.2d 834",1,1,["am14s1","am1"]]];

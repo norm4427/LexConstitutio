@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1928"]=[["ca10",6977072,"Lane v. Wilson","1938-09-19","98 F.2d 980",1,1,["am15s1"]],["ca10",6975597,"Shields v. Utah Idaho Cent. R.","1938-04-01","95 F.2d 911",0,1,[]]];

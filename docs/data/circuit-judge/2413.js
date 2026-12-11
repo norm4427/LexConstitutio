@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2413"]=[["cafc",602932,"Asgrow Seed Company v. Denny Winterboer and Becky Winterboer, D/B/A Deebee's","1993-03-29","989 F.2d 478",0,1,[]],["cafc",521133,"Eli Lilly and Company v. Medtronic, Inc.","1989-07-18","872 F.2d 402",0,1,[]]];

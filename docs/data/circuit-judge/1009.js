@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1009"]=[["ca7",546292,"Shirley M. Molzof, as Personal Representative of the Estate of Robert E. Molzof…","1990-08-30","911 F.2d 18",0,1,[]],["ca7",8964113,"Federal Savings & Loan Insurance v. Ticktin","1987-11-02","832 F.2d 1438",0,1,[]]];

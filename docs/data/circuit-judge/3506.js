@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3506"]=[["ca1",6980595,"Rubert Hermanos, Inc. v. People","1939-09-27","106 F.2d 754",0,1,[]],["ca1",6979079,"Greaney v. Deitrick","1939-03-25","103 F.2d 83",0,1,[]]];

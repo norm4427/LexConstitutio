@@ -31,3 +31,13 @@ material by the stances people take. Claude was given latitude to improve the pl
 - The local model's case topic tags are noisy for broad tags (e.g. "commerce clause" on railroad-rate cases); they are
   shown as "Topic tag (AI)" and ranked below the curated cases.
 - Camp descriptions are editorial summaries; keep them short and neutral, and name the opinion when it is not the Court's.
+
+## Dec 10: camp labels
+- The local model's labels failed their spot-check (about 4 of 10 cases, 6 of 10 articles right); the job is paused
+  (data/raw/doctrine_stances/PAUSED) and its labels are not used.
+- Owner chose Claude labels for the top items: Claude (Sonnet) labelled the 15 most cited cases (with a summary) and 15 most
+  cited articles (with an abstract) per doctrine, 868 items; 57 cases and 60 articles placed in a camp, the rest "none".
+  Every quote checked verbatim; spot-check about 12/12 cases and 11/12 articles right. Only "argues from original meaning"
+  method labels kept (24); the living/other method labels were about half right and were dropped.
+- Stored in data/doctrine_labels.json (labels plus the evidence quote), read by build_doctrines.py. The Court's own
+  leading opinions in the taxonomy also count as camp labels for the Justices view.

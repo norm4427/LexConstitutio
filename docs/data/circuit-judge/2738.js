@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2738"]=[["cadc",186477,"Amoco Prodn Co v. Watson, Rebecca W.","2005-06-10","366 U.S. App. D.C. 215",0,1,[]]];

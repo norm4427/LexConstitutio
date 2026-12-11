@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2039"]=[["cafc",459081,"Panduit Corporation v. Dennison Manufacturing Co.","1985-10-02","774 F.2d 1082",0,1,[]]];

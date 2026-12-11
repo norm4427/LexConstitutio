@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["77"]=[["ca3",778093,"Pauline Thomas v. Commissioner of Social Security","2002-06-21","294 F.3d 568",0,1,[]],["ca3",755779,"William Fiore v. Gregory White, Warden of the State Correctional Institution at…","1998-07-21","149 F.3d 221",1,1,["am14s1"]]];

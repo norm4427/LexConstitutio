@@ -132,7 +132,7 @@
         ${o.p.map((p, pi) => lead(o, pi) ? '' : `<p id="op${oi}-p${pi}"${p[5] ? ' class="op-bq"' : ''}>${paraHtml(p, oi, true)}</p>`).join('')}
         ${o.fn.length ? `<details class="op-notes"><summary>Footnotes (${o.fn.length})</summary>${o.fn.map((f, fi) => `<div class="op-note" id="op${oi}-n${fi}"><b>${esc(f[0])}</b> ${f[1].map(q => `<span>${paraHtml(q, oi, false)}</span>`).join(' ')}</div>`).join('')}</details>` : ''}
       </section>`).join('')}</div>
-      <p class="op-src">Text: ${esc(d.src)}. [*N] marks the start of page N of ${esc(d.cite.replace(/ \d+$/, ''))}; tap it to copy a pin cite. Links to cases, statutes, constitutional clauses and law review articles are matched automatically by citation. Check quotations against the official report.</p>
+      <p class="op-src">Text: ${esc(d.src)}. [*N] marks the start of page N of ${esc(d.cite.replace(/ \d+$/, ''))}; tap it to copy a pin cite or a link to that page. Select any passage to copy it as a quotation with its citation. Links to cases, statutes, constitutional clauses and law review articles are matched automatically by citation. Check quotations against the official report.</p>
     </div>`;
     const root = panel.querySelector('.op-reader');
     if (window.LexFocus) {
@@ -140,6 +140,80 @@
       LexFocus.attach(root.querySelector('.lf-btn'), { target: root, doc: 'case:' + c.id, chLabel: c.n || d.cite, title: c.n || d.cite,
         cite: [c.n, d.cite].filter(Boolean).join(', ') + (op.a ? ` (${shortAuthor(op.a)})` : ''), href: () => back });
     }
+
+    // ------------- page links (?pg=N in the hash) and quoting with a citation
+    const baseCite = ctx.cite || d.cite || '';
+    const paren = ctx.paren || (year(c) ? `(${year(c)})` : '');
+    const isReporter = /^\d+ [A-Za-z].* \d+$/.test(baseCite);   // "163 U.S. 537", not a docket number such as "25-1162"
+    const firstPage = isReporter ? baseCite.match(/(\d+)$/)[1] : '';
+    const copyText = s => (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => true, () => false);
+    function pageHref(pg) {
+      const [h, q] = location.hash.split('?'), p = new URLSearchParams(q || '');
+      p.set('tab', 'opinion'); if (cur) p.set('op', cur); else p.delete('op'); p.set('pg', pg);
+      return location.origin + location.pathname + h + '?' + p.toString();
+    }
+    const wantPg = new URLSearchParams(location.hash.split('?')[1] || '').get('pg');
+    if (wantPg) setTimeout(() => {
+      const find = sec => sec && [...sec.querySelectorAll('.op-pg')].find(x => x.dataset.pg === wantPg && !x.closest('.op-notes'));
+      let m = find(root.querySelector('#op' + cur));
+      if (!m) {   // the page starts in another opinion (a concurrence or dissent): open that one
+        const other = [...root.querySelectorAll('.op-sec')].find(s => find(s));
+        if (other) { const p = new URLSearchParams(location.hash.split('?')[1] || ''); p.set('op', other.id.slice(2)); location.replace(location.hash.split('?')[0] + '?' + p.toString()); }
+        return;
+      }
+      const para = m.closest('p') || m;
+      m.classList.add('op-pg-on');
+      para.scrollIntoView({ block: 'center' });
+      para.classList.add('op-flash'); setTimeout(() => para.classList.remove('op-flash'), 2500);
+    }, 80);
+    // Bluebook page ranges keep the last two digits: 177-78, 1177-80
+    const pinRange = (a, b) => {
+      if (!b || a === b) return a;
+      if (a.length === b.length && a.length > 2 && a.slice(0, -2) === b.slice(0, -2)) return `${a}-${b.slice(-2)}`;
+      return `${a}-${b}`;
+    };
+    let qbtn = null, selTimer = null;
+    function quoteFor(range) {
+      const marks = [...root.querySelectorAll('.op-text .op-pg')].filter(x => !x.closest('.op-notes'));
+      let start = firstPage, end = '';
+      for (const m of marks) {
+        const pos = range.comparePoint(m, 0);
+        if (pos < 0) start = m.dataset.pg;
+        else if (pos === 0) end = m.dataset.pg;
+        else break;
+      }
+      const text = range.toString().replace(/\[\*\d+\]/g, ' ').replace(/\s+/g, ' ').trim();
+      const pin = isReporter && start ? pinRange(start, end) : '';
+      const cite = [c.n, isReporter ? `${baseCite}, ${pin}` : baseCite ? 'No. ' + baseCite : ''].filter(Boolean).join(', ') + (paren ? ' ' + paren : '');
+      return { text, cite: `“${text}” ${cite}.` };
+    }
+    function hideQ() { if (qbtn) qbtn.hidden = true; }
+    function onSel() {
+      if (!document.body.contains(root)) { document.removeEventListener('selectionchange', selWatch); hideQ(); return; }
+      const s = getSelection();
+      if (!s || s.isCollapsed || !s.rangeCount) return hideQ();
+      const r = s.getRangeAt(0), box = root.querySelector('.op-text');
+      if (!box.contains(r.commonAncestorContainer) || r.toString().trim().length < 3) return hideQ();
+      if (!qbtn) {
+        qbtn = document.createElement('button'); qbtn.type = 'button'; qbtn.className = 'op-quote'; qbtn.hidden = true;
+        qbtn.textContent = '❝ Copy quote with citation';
+        qbtn.addEventListener('mousedown', e => e.preventDefault());   // keep the selection
+        qbtn.addEventListener('click', () => {
+          const s2 = getSelection(); if (!s2 || !s2.rangeCount) return;
+          const q = quoteFor(s2.getRangeAt(0));
+          copyText(q.cite).then(ok => { showPop(qbtn, `${ok ? 'Copied' : 'Copy this'}: <span class="op-qtext">${esc(ok && q.cite.length > 260 ? q.cite.slice(0, 120) + ' … ' + q.cite.slice(-120) : q.cite)}</span>`); if (ok) hidePop(4000); });
+        });
+        document.body.appendChild(qbtn);
+      }
+      const rect = r.getBoundingClientRect();
+      qbtn.hidden = false;
+      const w = qbtn.offsetWidth;
+      qbtn.style.left = Math.max(8, Math.min(rect.left + rect.width / 2 - w / 2, innerWidth - w - 8)) + scrollX + 'px';
+      qbtn.style.top = (rect.bottom + 10 + 40 < innerHeight ? rect.bottom + 10 : Math.max(8, rect.top - 44)) + scrollY + 'px';
+    }
+    function selWatch() { clearTimeout(selTimer); selTimer = setTimeout(onSel, 250); }
+    document.addEventListener('selectionchange', selWatch);
+    window.addEventListener('hashchange', hideQ);
 
     // ------------- popover cards
     function ensurePop() {
@@ -194,9 +268,10 @@
       }
       const pg = t.closest('.op-pg');
       if (pg) {
-        const pin = `${d.cite}, ${pg.dataset.pg}`;
-        (navigator.clipboard ? navigator.clipboard.writeText(pin) : Promise.reject()).then(() => showPop(pg, `Copied pin cite: <b>${esc(pin)}</b>`), () => showPop(pg, `Pin cite: <b>${esc(pin)}</b>`));
-        setTimeout(() => { if (popFor === pg) hidePop(); }, 2200);
+        const pin = `${baseCite}, ${pg.dataset.pg}`;
+        const more = `<div class="op-pglink"><button type="button" data-pglink="${esc(pg.dataset.pg)}">Copy a link to this page</button></div>`;
+        const wire = () => { const b = pop && pop.querySelector('[data-pglink]'); if (b) b.addEventListener('click', () => copyText(pageHref(b.dataset.pglink)).then(ok => { b.textContent = ok ? 'Link copied' : pageHref(b.dataset.pglink); hidePop(2500); })); };
+        copyText(pin).then(ok => { showPop(pg, `${ok ? 'Copied pin cite' : 'Pin cite'}: <b>${esc(pin)}</b>${more}`); wire(); hidePop(6000); });
         return;
       }
       const go = t.closest('[data-go]');
@@ -219,7 +294,7 @@
       if (!t.closest('.op-pop')) hidePop();
     });
     root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.op-fn, .op-pg')) { e.preventDefault(); e.target.click(); } });
-    document.addEventListener('click', e => { if (pop && !pop.hidden && !e.target.closest('.op-reader') && !e.target.closest('.op-pop')) hidePop(); });
+    document.addEventListener('click', e => { if (pop && !pop.hidden && !e.target.closest('.op-reader') && !e.target.closest('.op-pop') && !e.target.closest('.op-quote')) hidePop(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePop(); });
     window.addEventListener('hashchange', () => { if (pop) pop.hidden = true; });
   }

@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2244"]=[["ca6",539867,"Richard B. Kay v. Bremer Ehrler, and the Kentucky Board of Elections","1990-04-13","900 F.2d 967",0,1,[]],["ca6",8971649,"Akron Center for Reproductive Health v. Slaby","1988-08-12","854 F.2d 852",1,1,["am14s1"]]];

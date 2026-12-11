@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["118"]=[["ca6",6983534,"Pierce v. United States","1940-11-15","115 F.2d 399",0,1,[]]];

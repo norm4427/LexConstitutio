@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["270"]=[["ca3",6981543,"Janney v. Commissioner","1939-12-26","108 F.2d 564",0,1,[]],["ca3",1477949,"Field v. Fidelity Union Trust Co.","1939-12-20","108 F.2d 521",0,1,[]]];

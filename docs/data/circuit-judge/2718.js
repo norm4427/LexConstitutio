@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2718"]=[["ca8",261663,"Michaels Enterprises, Inc., and James A. Michaels, Jr. v. United States","1963-09-20","321 F.2d 913",0,1,[]]];

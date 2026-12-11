@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2843"]=[["ca3",3010189,"Homar v. Gilbert","1996-07-18","89 F.3d 1009",0,1,["am14s1","am5"]]];

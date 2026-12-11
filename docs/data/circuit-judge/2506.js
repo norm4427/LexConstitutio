@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2506"]=[["ca5",749808,"United States v. Louis Jones","1998-01-05","132 F.3d 232",1,1,["am8","am5"]]];

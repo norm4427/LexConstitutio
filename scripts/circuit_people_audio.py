@@ -58,11 +58,52 @@ def load_people():
             elif g == '%Y-%m':
                 end = end[:7] + '-31'
         seats[c].append((pid, r['date_start'], end))
+    add_fjc_seats(people, alias, seats)
     return people, alias, seats
 
 
+FJC_BASE = 900000000   # person id for a judge CourtListener's people dump does not have: FJC_BASE + FJC judge id
+
+
+def add_fjc_seats(people, alias, seats):
+    """CourtListener's people dump lags new appointments and senior status (about 100 court of appeals judges since 2010 had
+    no seat there in Dec 2026, among them Holly A. Thomas, whose panels were matched to Sidney Thomas). Add every court of
+    appeals commission in the Federal Judicial Center's directory (public domain): to the CourtListener person with that FJC
+    id, else the one person with the same first and last name, else a new id FJC_BASE + FJC judge id."""
+    import build_circuit_judges as bj
+    try:
+        fjc = bj.load_fjc()
+    except Exception as e:   # offline and no cache: keep CourtListener's seats only
+        print('FJC directory not available:', e)
+        return
+    by_fjc, by_name = {}, collections.defaultdict(list)
+    for pid, p in people.items():
+        if pid in alias:
+            continue
+        if (p.get('fjc_id') or '').strip():
+            by_fjc[p['fjc_id'].strip()] = pid
+        by_name[(bj.fold(p.get('name_first')), bj.fold(p.get('name_last')))].append(pid)
+    have = {(c, pid) for c, v in seats.items() for pid, _, _ in v}
+    for jid, v in fjc.items():
+        ca = [x for x in v['pos'] if x[0] in CA and x[2]]
+        if not ca:
+            continue
+        pid = by_fjc.get(jid)
+        if not pid:
+            hit = by_name.get((bj.fold(v['first']), bj.fold(v['last'])), [])
+            pid = hit[0] if len(hit) == 1 else None
+        if not pid:
+            pid = str(FJC_BASE + int(jid))
+            people[pid] = {'id': pid, 'name_first': v['first'], 'name_last': v['last'], 'name_middle': v.get('middle', ''),
+                           'name_suffix': v.get('suffix', ''), 'slug': '', 'fjc_id': jid}
+        for x in ca:
+            if (x[0], pid) not in have:
+                seats[x[0]].append((pid, x[2], x[3] or '9999-12-31'))
+
+
 def last_words(p):
-    return ascii_lower(re.sub(r"[^A-Za-z' -]", ' ', p.get('name_last') or '')).replace('-', ' ').split()
+    # fold accents first: "Gelpí" must give "gelpi", not "gelp"
+    return re.sub(r"[^a-z' -]", ' ', ascii_lower(p.get('name_last') or '')).replace('-', ' ').split()
 
 
 def display(p):
@@ -235,7 +276,7 @@ def main():
         p = people.get(pid)
         if not p:
             continue
-        judges[pid] = {'n': display(p), 'fjc': '', 'cl': f"https://www.courtlistener.com/person/{pid}/{p.get('slug') or ''}/"}
+        judges[pid] = {'n': display(p), 'fjc': '', 'cl': f"https://www.courtlistener.com/person/{pid}/{p.get('slug') or ''}/" if int(pid) < FJC_BASE else ''}
         if FJC_URLS and p.get('fjc_id'):
             judges[pid]['fjc'] = f"https://www.fjc.gov/history/judges/{p.get('slug')}"
     with open(os.path.join(ROOT, 'judges.json'), 'w', encoding='utf-8') as f:

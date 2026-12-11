@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2710"]=[["cafc",747585,"Haggar Apparel Co. v. United States","1998-02-20","127 F.3d 1460",0,1,[]]];

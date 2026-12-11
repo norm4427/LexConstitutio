@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2810"]=[["ca5",234057,"Marcello v. Ahrens","1954-05-25","212 F.2d 830",1,1,["am5"]],["ca5",229578,"Polizzi v. Cowles Magazines, Inc.","1952-05-23","197 F.2d 74",0,1,[]],["ca5",224058,"Ackermann v. United States","1949-12-29","178 F.2d 983",0,1,["am14s1"]]];

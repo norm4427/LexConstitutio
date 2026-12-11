@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["1828"]=[["ca6",550130,"United States v. Richard Wilson","1991-02-11","916 F.2d 1115",0,1,[]],["ca6",503478,"Daniel Connaughton v. Harte Hanks Communications, Inc.","1988-04-04","842 F.2d 825",1,1,["am1","am7"]]];

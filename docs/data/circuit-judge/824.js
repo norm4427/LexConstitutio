@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["824"]=[["cafc",451985,"American Bar Endowment v. The United States, Frederic D. Turner, Et Ux., Arthur…","1985-05-10","761 F.2d 1573",0,1,[]],["cafc",425275,"Donald J. Devine v. Allison E. Nutt","1983-09-22","718 F.2d 1048",0,1,["am14s1"]]];

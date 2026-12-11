@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2429"]=[["ca4",6987495,"Direct Sales Co. v. United States","1942-11-12","131 F.2d 835",0,1,[]],["ca4",6984897,"Magruder v. Washington, Baltimore & Annapolis Realty Corp.","1941-06-10","120 F.2d 441",0,1,[]]];

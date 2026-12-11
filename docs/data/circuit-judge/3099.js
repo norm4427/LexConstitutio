@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["3099"]=[["cadc",1499608,"WJR, the Goodwill Station, Inc. v. Federal Communications Commission","1948-10-07","174 F.2d 226",1,1,["am5","am10"]]];

@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["409"]=[["ca6",295860,"Marian A. Byrum, Under the Last Will and Testament of Milliken C. Byrum…","1971-04-08","440 F.2d 949",0,1,[]]];

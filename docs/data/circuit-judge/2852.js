@@ -1,0 +1,1 @@
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2852"]=[["cadc",471260,"Church of Scientology of California v. Internal Revenue Service","1986-05-27","792 F.2d 153",0,1,[]],["cadc",443937,"Liberty Lobby, Inc. v. Jack Anderson","1984-11-02","746 F.2d 1563",1,1,["am1"]]];
