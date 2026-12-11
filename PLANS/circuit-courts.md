@@ -48,6 +48,9 @@
   about 22 right (88%); errors are mostly sides misread (a circuit that agrees placed opposite). First publish Dec 10 from
   the partial model run. **To refresh** once the model job finishes: `python scripts/build_splits.py --group`, then stamp,
   fix_text, commit `docs/data/splits.js`.
+  Dec 11 refresh from the finished model run: 5,668 decisions read, 1,699 kept by the model, 1,062 after the quote rule, in
+  881 splits (19 resolved; 144 constitutional, 658 statutory, 80 procedural). Spot check of 12: 11 right; the miss ("chary to
+  create a circuit split") led to a wider no-split rule.
 
 ### Handoff (Dec 5, weekly usage about 95%; live: about 11,935 decisions from the partial filter plus the feeds)
 Next session, in order:

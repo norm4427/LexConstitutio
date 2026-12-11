@@ -75,7 +75,7 @@ NOT_COURTS = re.compile(r"\bsplit (?:between|among) (?!(?:the )?(?:circuits|cour
 SPLIT_QUOTE = re.compile(r"split|divided|divide|disagree|conflict|different (?:conclusions|answers|results|approaches|views|rules|tests)|differ\b|declin\w* to follow|reject\w* the \w+(?: \w+)? Circuit|part(?:ed|ing)? ways|contrary to|"
                          r"other circuits|sister circuits|majority of|minority of|compare\b|outlier", re.I)
 NO_SPLIT = re.compile(r"\bno (?:circuit )?split\b|none (?:currently )?exists|\bavoid(?:ing)? (?:creating )?(?:a |an )?(?:circuit )?(?:split|conflict)|"
-                      r"\bwould create (?:a |an )?(?:circuit )?(?:split|conflict)|declin\w* to create|reluctant (?:to|about) creat\w*|\bresolved (?:a |the )?(?:pre-\d{4} )?circuit split", re.I)
+                      r"\bwould create (?:a |an )?(?:circuit )?(?:split|conflict)|declin\w* to create|(?:reluctant|chary|hesitant|loath|wary) (?:to|about|of) creat\w*|\bresolved (?:a |the )?(?:pre-\d{4} )?circuit split", re.I)
 
 
 def quote_shows_split(q):
