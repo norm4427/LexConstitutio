@@ -62,7 +62,7 @@ def slip_text(cid, url):
             time.sleep(0.5)
         except Exception as e:
             print('  slip fetch failed', cid, e)
-            open(path + '.txt', 'w').close()
+            return ''   # not cached, so the next run retries
     return open(path + '.txt', encoding='utf-8', errors='replace').read()
 
 
@@ -86,7 +86,7 @@ def names_in(s, roster):
 def parse_lineup(text, roster):
     text = re.sub(r'[­�]', '', text)
     text = re.sub(r'\bf(?:i|ﬁ)?led\b', 'filed', text)
-    m = re.search(r'(' + NAME + r',\s*' + TITLE + r',?\s*(?:delivered the opinion of the Court|announced the judgment of the Court)|PER CURIAM)', text)
+    m = re.search(r'(' + NAME + r',\s*' + TITLE + r',?\s*(?:delivered the opinion (?:of|for) (?:the|a unanimous) Court|announced the judgment of the Court)|PER CURIAM)', text)
     if not m:
         return None
     para = text[m.start(): m.start() + 2500]
@@ -96,7 +96,7 @@ def parse_lineup(text, roster):
     author, maj_join, concur, dissent, out = None, [], [], [], []
     for st in sents:
         filer = names_in(st.split(',')[0], roster)
-        if re.search(r'delivered the opinion of the Court|announced the judgment', st) and filer:
+        if re.search(r'delivered the opinion (?:of|for) (?:the|a unanimous) Court|announced the judgment', st) and filer:
             author = filer[0]
             j = re.search(r'in which (.*?)joined', st)
             if j: maj_join += names_in(j.group(1), roster)

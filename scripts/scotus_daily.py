@@ -9,7 +9,7 @@ Plain script, no model calls. Steps:
      build_extras.pl); listed cases from those Terms get a missing decision date, opinion PDF, holding or transcript.
      Everything else in scotus.js is left exactly as it is.
   4. If docket.js or scotus.js changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
-     docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt feeds and downloads (build_feeds.py, build_downloads.py), git pull --rebase, git push.
+     docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt feeds and downloads (build_votes.py, build_feeds.py, build_downloads.py), git pull --rebase, git push.
 The case page reads opinions, dissents and opinion-announcement audio live from Oyez once a case is listed.
 Run from anywhere:  python scripts/scotus_daily.py   (--no-commit to build only)
 """
@@ -195,10 +195,15 @@ if not changed:
     sys.exit(0)
 derived = []
 if digest(SCOTUS) != before[SCOTUS]:   # new decisions: refresh the Atom feeds and open-data downloads that list them (README: build_feeds.py, build_downloads.py)
-    for sc in ('build_feeds.py', 'build_downloads.py'):
+    # build_votes.py first: each new opinion's lineup (who joined, wrote, dissented) comes from its PDF, then Oyez
+    for sc in ('build_votes.py', 'build_feeds.py', 'build_downloads.py'):
         r = run([sys.executable, 'scripts/' + sc], check=False)
-        say(f'  {sc}:', (r.stdout.strip().splitlines() or [''])[-1])
-    derived = ['docs/feeds', 'docs/downloads', 'docs/data/feeds.js', 'docs/data/downloads.js']
+        say(f'  {sc}:', ' | '.join(r.stdout.strip().splitlines()[-4:]) if sc == 'build_votes.py' else (r.stdout.strip().splitlines() or [''])[-1])
+    derived = ['docs/data/votes.js', 'docs/feeds', 'docs/downloads', 'docs/data/feeds.js', 'docs/data/downloads.js']
+    vs = open('docs/data/votes.js', encoding='utf-8').read()
+    vc = json.loads(vs[vs.index('=') + 1:].rstrip().rstrip(';'))['c']
+    novote = [c['n'] for c in S['cases'] if c.get('dec', '') >= str(datetime.date.today() - datetime.timedelta(days=365)) and c['id'] not in vc]
+    say('  decided cases still without votes:', '; '.join(novote) or 'none')
 run([SH, 'scripts/stamp.sh'])
 run([sys.executable, 'scripts/fix_text.py'])
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
