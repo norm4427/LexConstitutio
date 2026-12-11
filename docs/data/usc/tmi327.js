@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["mi327"]={"t":"mi327","h":"Local Health Boards","pos":true,"tree":[["act","","Act 215 of 1861",[["327.301","Sale of real estate; fee in board; cemetery ground, sale by court order","",0]]]]};

@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc60"]={"t":"nc60","h":"Railroads and Other Carriers [Repealed and Transferred.]","pos":true,"tree":[["60-1","Repealed","repealed",0],["60-82","Transferred","renumbered",0],["60-88","Repealed","repealed",0]]};

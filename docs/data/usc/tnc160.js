@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc160"]={"t":"nc160","h":"Municipal Corporations [Repealed and Transferred.]","pos":true,"tree":[["160-1","Repealed","repealed",0]]};

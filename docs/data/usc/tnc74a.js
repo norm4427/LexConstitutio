@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc74a"]={"t":"nc74a","h":"Company Police [Repealed.]","pos":true,"tree":[["74A-1","Repealed","repealed",0]]};

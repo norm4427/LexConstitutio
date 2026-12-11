@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["ut12"]={"t":"ut12","h":"Collection Agencies","pos":true,"tree":[["chapter","1","General Provisions",[["12-1-11","Collection fee -- Convenience fees","",0]]]]};

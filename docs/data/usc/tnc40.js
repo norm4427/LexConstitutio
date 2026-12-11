@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc40"]={"t":"nc40","h":"Eminent Domain","pos":true,"tree":[["40-1","Repealed","repealed",0]]};

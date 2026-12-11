@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc57a"]={"t":"nc57a","h":"Health Maintenance Organization Act [Recodified.]","pos":true,"tree":[["57A-1","Recodified","renumbered",0]]};

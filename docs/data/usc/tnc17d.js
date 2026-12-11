@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc17d"]={"t":"nc17d","h":"North Carolina Justice Academy","pos":true,"tree":[["17D-1","Definitions","",0],["17D-2","Academy established; duties","",0],["17D-3","Donations","",0],["17D-4","Application of State highway and motor vehicles laws at the academy; authority of Department of Justice to regulate traffic, etc","",0]]};

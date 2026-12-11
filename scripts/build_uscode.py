@@ -425,7 +425,7 @@ def main():
     if '--download' in sys.argv:
         return download()
     if '--upload' in sys.argv:
-        import r2_statutes_sync; r2_statutes_sync.main(['text'])   # gzipped, to the "statutes" bucket
+        import r2_statutes_sync; r2_statutes_sync.main(['text', 'data'])   # gzipped, to the "statutes" bucket
         return
     rel = {}
     rp_file = os.path.join(RAW, 'dl', 'release.json')

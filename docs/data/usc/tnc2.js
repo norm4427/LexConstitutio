@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc2"]={"t":"nc2","h":"Clerk of Superior Court [Repealed and Transferred.]","pos":true,"tree":[["2-1","Repealed","repealed",0]]};

@@ -92,6 +92,9 @@ choices still go to DECISIONS.md.
   (public https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/), 353 MB instead of 1.6 GB. Every --upload goes through
   `scripts/r2_statutes_sync.py` (stage in data/raw/uscode/gz). The old lex-audio/usc copy is deleted once the live site
   is confirmed on the new bucket.
+- **docs/data/usc off GitHub Pages Dec 11:** the outlines, search index and counts (87 MB, 19.5 MB gzipped) are served
+  from r2:statutes/usc/data/ and gitignored; localhost still reads the local copies. Reason: Pages deploys of the 833 MB
+  docs/ folder began timing out on Dec 11 ("Timeout reached, aborting!").
 - Easy next candidates (robots checked by the NC agent): Wisconsin, Nevada; Connecticut and Pennsylvania uncertain;
   Indiana is a JS app.
 - Next states (check each source's terms first): others with official bulk files. Then phase 5 refresh in the

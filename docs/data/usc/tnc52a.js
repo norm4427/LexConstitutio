@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc52a"]={"t":"nc52a","h":"Uniform Reciprocal Enforcement of Support Act [Repealed.]","pos":true,"tree":[["52A-1","Repealed","repealed",0]]};

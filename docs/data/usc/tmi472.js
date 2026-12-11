@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["mi472"]={"t":"mi472","h":"Street Railways","pos":true,"tree":[["act","","Act 67 of 1891",[["472.101","Street or electric railway; acquisition of franchise of toll road company; purchase","",0],["472.102","Street or electric railway; condemnation, procedure, limitations","",0]]]]};

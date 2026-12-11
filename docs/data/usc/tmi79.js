@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["mi79"]={"t":"mi79","h":"Villages","pos":true,"tree":[["act","","Act 127 of 1913",[["79.11","Lighting facilities; legalized existing actions and franchises","",0]]],["act","","Act 180 of 1925",[["79.21","Sprinkling fund","",0],["79.22","Sprinkling fund; disbursements","",0]]]]};

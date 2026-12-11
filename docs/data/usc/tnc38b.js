@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc38b"]={"t":"nc38b","h":"Trespasser Responsibility","pos":true,"tree":[["38B-1","Title","",0],["38B-2","General rule","",0],["38B-3","Exceptions","",0],["38B-4","Definitions","",0]]};

@@ -3217,7 +3217,7 @@ ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia'
 
 def main():
     if '--upload' in sys.argv:
-        import r2_statutes_sync; r2_statutes_sync.main(['text'])   # gzipped, to the "statutes" bucket
+        import r2_statutes_sync; r2_statutes_sync.main(['text', 'data'])   # gzipped, to the "statutes" bucket
         return
     want = [a for a in sys.argv[1:] if a in ADAPTERS] or list(ADAPTERS)
     path = os.path.join(U.OUT, 'states.js')

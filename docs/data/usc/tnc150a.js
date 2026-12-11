@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc150a"]={"t":"nc150a","h":"Administrative Procedure Act [Recodified.]","pos":true,"tree":[["150A-1","Recodified","renumbered",0]]};

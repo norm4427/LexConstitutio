@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc54a"]={"t":"nc54a","h":"Capital Stock Savings and Loan Associations [Repealed.]","pos":true,"tree":[["54A-1","Repealed","repealed",0]]};

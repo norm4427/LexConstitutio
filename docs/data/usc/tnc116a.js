@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc116a"]={"t":"nc116a","h":"Escheats and Abandoned Property","pos":true,"tree":[["116A-1","Repealed","repealed",0]]};

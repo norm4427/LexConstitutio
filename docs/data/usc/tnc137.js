@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc137"]={"t":"nc137","h":"Rural Rehabilitation","pos":true,"tree":[["article","1","State Rural Rehabilitation Law",[["137-1","Repealed","repealed",0]]],["article","2","North Carolina Rural Rehabilitation Corporation",[["137-31","Repealed","repealed",0]]]]};

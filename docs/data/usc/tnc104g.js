@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc104g"]={"t":"nc104g","h":"North Carolina Low-Level Radioactive Waste Management Authority Act of 1987 [Repealed]","pos":true,"tree":[["104G-1","Repealed","repealed",0]]};

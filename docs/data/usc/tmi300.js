@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["mi300"]={"t":"mi300","h":"Fish and Game","pos":true,"tree":[["act","","Act 109 of 1986",[["300.21","Conservation officers as peace officers; powers, privileges, prerogatives, and immunities","",0],["300.22","Service and execution of criminal process; fees","",0]]]]};

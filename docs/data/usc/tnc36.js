@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc36"]={"t":"nc36","h":"Trusts and Trustees [Repealed.]","pos":true,"tree":[["36-1","Repealed","repealed",0]]};

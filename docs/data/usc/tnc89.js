@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc89"]={"t":"nc89","h":"Engineering and Land Surveying [Recodified.]","pos":true,"tree":[["89-1","Recodified","renumbered",0]]};

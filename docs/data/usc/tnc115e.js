@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc115e"]={"t":"nc115e","h":"Private Educational Facilities Finance Act","pos":true,"tree":[["115E-1","Recodified","renumbered",0]]};

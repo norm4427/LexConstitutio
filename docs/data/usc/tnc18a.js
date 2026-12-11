@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc18a"]={"t":"nc18a","h":"Regulation of Intoxicating Liquors [Repealed.]","pos":true,"tree":[["18A-1","Repealed","repealed",0]]};

@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc47d"]={"t":"nc47d","h":"Notice of Settlement Act [Expired.]","pos":true,"tree":[["47D-1","Expired.","repealed",0]]};

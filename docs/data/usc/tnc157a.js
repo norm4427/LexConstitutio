@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc157a"]={"t":"nc157a","h":"Historic Properties Commissions [Transferred.]","pos":true,"tree":[["157A-1","Transferred","renumbered",0]]};

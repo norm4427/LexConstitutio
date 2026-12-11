@@ -1,12 +1,15 @@
 """Upload the statutes shards to the R2 bucket "statutes", gzip-compressed.
 
 Every --upload flag of build_uscode.py, build_state_codes.py and build_usc_cites.py calls this. Each shard under
-data/raw/uscode/{shards,cites,bycase} is gzipped (mtime 0, so unchanged files give identical bytes) into
+data/raw/uscode/{shards,cites,bycase} and docs/data/usc (outlines, search index, counts) is gzipped (mtime 0, so unchanged files give identical bytes) into
 data/raw/uscode/gz/{text,cites,bycase}, then rclone copies that tree to r2:statutes/usc/ with
 "Content-Encoding: gzip": browsers unpack it themselves, and the stored size drops by about three quarters.
 
     python scripts/r2_statutes_sync.py            # gzip what changed, upload what differs
-    python scripts/r2_statutes_sync.py text       # only one part (text, cites or bycase)
+    python scripts/r2_statutes_sync.py text       # only one part (text, cites, bycase or data)
+
+docs/data/usc is not committed (gitignored): the site reads it from r2:statutes/usc/data/, so run this (or any
+statutes --upload) after rebuilding it, then stamp.sh so the ?v= cache key changes.
 """
 import gzip, os, subprocess, sys
 
@@ -15,7 +18,7 @@ RAW = os.path.join(ROOT, 'data', 'raw', 'uscode')
 STAGE = os.path.join(RAW, 'gz')
 RCLONE = os.path.join(os.path.dirname(ROOT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
 REMOTE = 'r2:statutes/usc/'
-PARTS = {'text': 'shards', 'cites': 'cites', 'bycase': 'bycase'}
+PARTS = {'text': 'shards', 'cites': 'cites', 'bycase': 'bycase', 'data': '../../../docs/data/usc'}
 
 
 def stage(part):

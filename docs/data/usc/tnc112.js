@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc112"]={"t":"nc112","h":"Confederate Homes and Pensions [Repealed.]","pos":true,"tree":[["112-1","Repealed.","repealed",0]]};

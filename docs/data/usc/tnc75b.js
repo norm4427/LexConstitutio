@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc75b"]={"t":"nc75b","h":"Discrimination in Business","pos":true,"tree":[["75B-1","Definitions","",0],["75B-2","Discrimination in business prohibited","",0],["75B-3","Actions not prohibited","",0],["75B-4","Enforcement","",0],["75B-5","Remedies cumulative","",0],["75B-6","Contracts void","",0],["75B-7","Chapter not exclusive","",0]]};

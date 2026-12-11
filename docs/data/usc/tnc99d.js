@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc99d"]={"t":"nc99d","h":"Civil Rights","pos":true,"tree":[["99D-1","Interference with Civil Rights","",0]]};

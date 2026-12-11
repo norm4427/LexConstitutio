@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc150"]={"t":"nc150","h":"Uniform Revocation of Licenses [Repealed.]","pos":true,"tree":[["150-1","Repealed","repealed",0]]};

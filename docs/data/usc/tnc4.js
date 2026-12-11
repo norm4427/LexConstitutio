@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc4"]={"t":"nc4","h":"Common Law","pos":true,"tree":[["4-1","Common law declared to be in force","",0]]};

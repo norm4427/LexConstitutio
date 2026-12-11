@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc49a"]={"t":"nc49a","h":"Rights of Children","pos":true,"tree":[["article","1","Children Conceived by Artificial Insemination",[["49A-1","Status of child born as a result of artificial insemination","",0]]]]};

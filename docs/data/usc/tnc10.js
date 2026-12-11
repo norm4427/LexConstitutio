@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc10"]={"t":"nc10","h":"Notaries. [Repealed]","pos":true,"tree":[["10-1","Repealed","repealed",0]]};

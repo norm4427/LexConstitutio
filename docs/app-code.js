@@ -34,7 +34,8 @@
     });
     return pend[url];
   }
-  const local = (name, get) => script(`data/usc/${name}.js?v=${window.LC_VER || ''}`, get);
+  const LOCALHOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const local = (name, get) => script(`${LOCALHOST ? 'data/usc/' : R2 + 'data/'}${name}.js?v=${window.LC_VER || ''}`, get);
   const titles = () => local('titles', () => window.USC_TITLES).then(T => { RP = (T.rp || '') + '&b=' + (T.built || ''); return T; });
   const outline = t => local('t' + t, () => (window.USC_T || {})[t]);
   const counts = () => local('cc', () => window.USC_CC).catch(() => ({}));

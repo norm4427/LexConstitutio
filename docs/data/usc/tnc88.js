@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc88"]={"t":"nc88","h":"Cosmetic Art [Repealed.]","pos":true,"tree":[["88-1","Repealed","repealed",0]]};

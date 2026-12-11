@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["mi281"]={"t":"mi281","h":"Lakes and Rivers","pos":true,"tree":[["act","","Act 53 of 1961",[["281.551","Ferry dock at Straits of Mackinac; transfer to state highway commissioner; description","",0]]]]};

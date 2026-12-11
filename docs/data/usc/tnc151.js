@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc151"]={"t":"nc151","h":"Constables [Repealed.]","pos":true,"tree":[["151-1","Repealed","repealed",0]]};

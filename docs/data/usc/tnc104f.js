@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc104f"]={"t":"nc104f","h":"Southeast Interstate Low-Level Radioactive Waste Management Compact [Repealed]","pos":true,"tree":[["104F-1","Repealed","repealed",0]]};

@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc86"]={"t":"nc86","h":"Barbers [Recodified.]","pos":true,"tree":[["86-1","Recodified","renumbered",0]]};

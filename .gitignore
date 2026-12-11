@@ -9,3 +9,5 @@ data/*.log
 # Local API keys read by scripts/local_keys.py
 .keys.env
 __pycache__/
+# statutes index files are served from R2 (scripts/r2_statutes_sync.py), not GitHub Pages
+docs/data/usc/

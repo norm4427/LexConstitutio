@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["va8.10"]={"t":"va8.10","h":"Commercial Code — Effective Date — Transitional Provisions","pos":true,"tree":[["8.10-101","Effective date","",0],["8.10-102","Provision for transition","",0],["8.10-103","General repealer","",0],["8.10-104","Laws not repealed","",0]]};

@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc39a"]={"t":"nc39a","h":"Transfer Fee Covenants Prohibited","pos":true,"tree":[["39A-1","Public policy","",0],["39A-2","Definitions","",0],["39A-3","Transfer fee covenants prohibited","",0],["39A-4","Applicability; interpretation","",0]]};

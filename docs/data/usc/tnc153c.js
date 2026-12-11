@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc153c"]={"t":"nc153c","h":"Uwharrie Regional Resources Act","pos":true,"tree":[["153C-1","Repealed","repealed",0]]};

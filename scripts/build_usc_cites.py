@@ -806,7 +806,7 @@ def write_js(path, var, key, obj):
 
 def main():
     if '--upload' in sys.argv:
-        import r2_statutes_sync; r2_statutes_sync.main(['cites', 'bycase'])   # gzipped, to the "statutes" bucket
+        import r2_statutes_sync; r2_statutes_sync.main(['cites', 'bycase', 'data'])   # gzipped, to the "statutes" bucket
         return
     keys = code_keys()
     print(len(keys), 'code keys', flush=True)

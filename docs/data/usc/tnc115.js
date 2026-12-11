@@ -1,1 +1,0 @@
-window.USC_T=window.USC_T||{};window.USC_T["nc115"]={"t":"nc115","h":"Elementary and Secondary Education","pos":true,"tree":[["115-1","Repealed","repealed",0]]};
