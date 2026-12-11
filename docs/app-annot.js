@@ -4,7 +4,7 @@
    and a Highlights tab that lists every highlight in the book and jumps to it. Notes copy cleanly into OneNote (rich text)
    and download as .md or .html; highlights copy as text or download as Markdown.
    Everything stays in this browser's localStorage:
-     cl-hl:<doc>         [{id, ch, chLabel, cite, p1, s, p2, e, c, t, note, at}]   p1/p2 = block indexes (#bk-<i>), s/e = character offsets
+     cl-hl:<doc>         [{id, ch, chLabel, cite, p1, s, p2, e, c, t, note, tags, at}]   p1/p2 = block indexes (#bk-<i>), s/e = character offsets
      cl-notes:<doc>      the notes (HTML), cl-notes-open:<doc> whether the pane is open, cl-notes-tab, cl-notes-w the pane width
    OneNote for the web can't be shown inside the page (it sends CSP frame-ancestors 'self'), so "Open OneNote" opens it in a
    separate window placed beside this one. */
@@ -21,6 +21,8 @@
   const saveHl = (doc, a) => ls.set(hlKey(doc), a);
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const norm = s => String(s || '').replace(/\s+/g, ' ').trim();
+  // tags: short labels a reader puts on highlights ("standing", "for the paper"); comma-separated in the editor
+  const parseTags = v => [...new Set(String(v || '').split(',').map(t => norm(t).toLowerCase().slice(0, 30)).filter(Boolean))].slice(0, 8);
   const absUrl = hash => location.origin + location.pathname + hash;
   function say(msg) {
     const t = document.getElementById('toast');
@@ -126,7 +128,7 @@
     pop = document.createElement('div');
     pop.className = 'hl-pop'; pop.hidden = true; pop.setAttribute('role', 'toolbar');
     // keep the text selection while the toolbar's buttons are pressed
-    pop.addEventListener('mousedown', e => { if (!e.target.closest('textarea')) e.preventDefault(); });
+    pop.addEventListener('mousedown', e => { if (!e.target.closest('textarea, input')) e.preventDefault(); });
     pop.addEventListener('click', onPopClick);
     document.body.appendChild(pop);
     return pop;
@@ -154,7 +156,9 @@
     const h = loadHl(ctx.doc).find(x => x.id === id); if (!h) return;
     const p = ensurePop(); p.dataset.mode = 'mark'; p.dataset.id = id;
     p.innerHTML = `<div class="hl-row">${swatches(h.c)}<span class="hl-sep"></span><button data-act="copy-h">Copy</button><button data-act="quote-h">Quote to notes</button><button data-act="del" class="hl-del" title="Remove this highlight">Remove</button></div>
-      <div class="hl-note"><textarea rows="2" maxlength="600" placeholder="Add a short note…">${esc(h.note || '')}</textarea><button data-act="save-note" class="hl-save">Save note</button></div>`;
+      <div class="hl-note"><textarea rows="2" maxlength="600" placeholder="Add a short note…">${esc(h.note || '')}</textarea>
+        <input class="hl-tags-in" type="text" maxlength="160" placeholder="Tags, separated by commas" aria-label="Tags, separated by commas" value="${esc((h.tags || []).join(', '))}">
+        <button data-act="save-note" class="hl-save">Save</button></div>`;
     placePop(rect);
   }
   function create(info, color, note) {
@@ -204,8 +208,12 @@
       const h = loadHl(ctx.doc).find(x => x.id === id); if (!h) return hidePop();
       if (b.dataset.color) { update(id, x => { x.c = b.dataset.color; }); pop.querySelectorAll('.hl-sw').forEach(s => s.classList.toggle('on', s.dataset.color === b.dataset.color)); return; }
       if (b.dataset.act === 'del') { removeHl(ctx.doc, id); hidePop(); say('Highlight removed'); return; }
-      if (b.dataset.act === 'save-note') { const v = norm(pop.querySelector('textarea').value); update(id, x => { if (v) x.note = v; else delete x.note; }); hidePop(); say(v ? 'Note saved' : 'Note removed'); return; }
-      if (b.dataset.act === 'copy-h') { copyText(`“${h.t}”${h.note ? '\nNote: ' + h.note : ''}\n— ${citeLine(h.cite, ctx.href(h.ch))}`); hidePop(); return; }
+      if (b.dataset.act === 'save-note') {
+        const v = norm(pop.querySelector('textarea').value), tg = parseTags(pop.querySelector('.hl-tags-in').value);
+        update(id, x => { if (v) x.note = v; else delete x.note; if (tg.length) x.tags = tg; else delete x.tags; });
+        hidePop(); say(v || tg.length ? 'Saved' : 'Note removed'); return;
+      }
+      if (b.dataset.act === 'copy-h') { copyText(`“${h.t}”${h.note ? '\nNote: ' + h.note : ''}${h.tags && h.tags.length ? '\nTags: ' + h.tags.join(', ') : ''}\n— ${citeLine(h.cite, ctx.href(h.ch))}`); hidePop(); return; }
       if (b.dataset.act === 'quote-h') { insertQuote(h.t, h.cite, ctx.href(h.ch)); hidePop(); return; }
     }
   }
@@ -225,17 +233,22 @@
       .forEach(h => { if (!by.has(h.ch)) by.set(h.ch, []); by.get(h.ch).push(h); });
     return [...by.entries()];
   }
+  const hlFilter = {};   // doc -> the tag the Highlights list is filtered to
   function listHtml(doc, opts) {
-    const all = loadHl(doc);
-    if (!all.length) return `<p class="hl-empty">No highlights yet. Select any passage in the text to highlight it.</p>`;
-    return `<div class="hl-export"><button class="btn btn-ghost btn-sm" data-hlx="copy">Copy as text</button><button class="btn btn-ghost btn-sm" data-hlx="md">Download Markdown</button></div>
+    const every = loadHl(doc);
+    if (!every.length) return `<p class="hl-empty">No highlights yet. Select any passage in the text to highlight it.</p>`;
+    const tags = [...new Set(every.flatMap(h => h.tags || []))].sort();
+    let cur = hlFilter[doc] || ''; if (cur && !tags.includes(cur)) cur = hlFilter[doc] = '';
+    const all = cur ? every.filter(h => (h.tags || []).includes(cur)) : every;
+    const bar = tags.length ? `<div class="hl-tagbar" role="group" aria-label="Show highlights tagged"><button class="hl-tag${cur ? '' : ' on'}" data-hl-tag="">All</button>${tags.map(t => `<button class="hl-tag${t === cur ? ' on' : ''}" data-hl-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '';
+    return `<div class="hl-export"><button class="btn btn-ghost btn-sm" data-hlx="copy">Copy as text</button><button class="btn btn-ghost btn-sm" data-hlx="md">Download Markdown</button></div>${bar}
       ${groups(all).map(([ch, hs]) => `<div class="hl-grp"><h5>${esc(hs[0].chLabel || ch)}</h5><ul>${hs.map(h => `<li class="hl-item${h.lost ? ' lost' : ''}">
         <a href="${esc(opts.href(h.ch))}" data-hl-go="${esc(h.id)}" data-ch="${esc(h.ch)}"><i class="hl-dot hl-${esc(h.c || 'y')}"></i><span>${esc(h.t.length > 220 ? h.t.slice(0, 218) + '…' : h.t)}</span></a>
-        ${h.note ? `<p class="hl-n">${esc(h.note)}</p>` : ''}${h.lost ? '<p class="hl-n">This passage is no longer found in the text.</p>' : ''}
+        ${h.note ? `<p class="hl-n">${esc(h.note)}</p>` : ''}${h.tags && h.tags.length ? `<p class="hl-tags">${h.tags.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}${h.lost ? '<p class="hl-n">This passage is no longer found in the text.</p>' : ''}
         <button class="hl-x" data-hl-del="${esc(h.id)}" title="Remove this highlight" aria-label="Remove this highlight">×</button></li>`).join('')}</ul></div>`).join('')}`;
   }
   function exportText(doc, opts, md) {
-    const all = loadHl(doc), L = [];
+    const cur = hlFilter[doc] || '', all = loadHl(doc).filter(h => !cur || (h.tags || []).includes(cur)), L = [];
     L.push(md ? `# Highlights: ${opts.title}${opts.author ? ' (' + opts.author + ')' : ''}` : `Highlights: ${opts.title}${opts.author ? ' (' + opts.author + ')' : ''}`);
     L.push(`Exported from Lex Constitutio, ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`, '');
     groups(all).forEach(([ch, hs]) => {
@@ -243,6 +256,7 @@
       hs.forEach(h => {
         L.push(md ? `> ${h.t}` : `“${h.t}”`);
         if (h.note) L.push(md ? '' : '', `Note: ${h.note}`);
+        if (h.tags && h.tags.length) L.push(md ? '' : '', `Tags: ${h.tags.join(', ')}`);
         L.push(md ? '' : '', `— ${h.cite}${md ? ` ([link](${absUrl(opts.href(h.ch))}))` : ', ' + absUrl(opts.href(h.ch))}`, '');
       });
     });
@@ -258,7 +272,8 @@
   function bindList(el, doc, opts) {
     if (!el || el._hlBound) return; el._hlBound = true;
     el.addEventListener('click', e => {
-      const x = e.target.closest('[data-hlx]'), del = e.target.closest('[data-hl-del]'), go = e.target.closest('[data-hl-go]');
+      const x = e.target.closest('[data-hlx]'), del = e.target.closest('[data-hl-del]'), go = e.target.closest('[data-hl-go]'), tg = e.target.closest('[data-hl-tag]');
+      if (tg) { e.preventDefault(); hlFilter[doc] = tg.dataset.hlTag; if (ctx && ctx.doc === doc) refreshLists(); else el.innerHTML = listHtml(doc, opts); return; }
       if (x) {
         e.preventDefault();
         if (x.dataset.hlx === 'copy') copyText(exportText(doc, opts, false));
