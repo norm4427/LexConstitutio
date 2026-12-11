@@ -90,6 +90,12 @@ def kind_of(text):
     t = text.lower()
     if re.search(r'extend the time|extension of time', t):
         return 'extension'
+    if re.search(r'in excess of (?:the )?(?:page|word)|consolidated brief|leave to file', t) and not re.search(r'\b(?:bail|stay|injunction|vacate)\b', t):
+        return 'extension'   # requests about filings (longer briefs and the like): counted with the extensions, not listed
+    if re.search(r'\bbail\b|release pending', t):
+        return 'bail'
+    if re.search(r'injunctive relief', t):
+        return 'injunction'
     if re.search(r'\bvacate\b', t):
         return 'vacate'
     if re.search(r'\binjunction\b', t) and not re.search(r'\bstays?\b', t):
@@ -114,7 +120,7 @@ def parse(h, docket):
     a['ask'] = re.sub(r'\s*,?\s*submitted to .*$', '', re.sub(r'^Application\s*\([^)]*\)\s*', '', first, flags=re.I)).strip(' .,') or first
     a['filed'] = rows[0][0] if rows else a['docketed']
     a['cj'] = justice_in(re.search(r'submitted to (.+?)(?:\.|$)', first).group(1)) if re.search(r'submitted to', first) else None
-    a['us'] = bool(re.match(r'(?:[^v]|v(?!\.\s))*?\b(United States|President of the United States|Secretary of|Department of|Attorney General|Administrator|Commissioner of|Federal\b|(?:[A-Z][a-z]+ )+(?:Service|Agency|Bureau|Administration)\b|National Labor Relations Board|Securities and Exchange Commission|Federal \w+ Commission)',
+    a['us'] = bool(re.match(r'(?:[^v]|v(?!\.\s))*?\b(United States|President of the United States|Secretary of(?! State of)|Department of|Attorney General|Administrator|Commissioner of|Federal\b|(?:[A-Z][a-z]+ )+(?:Service|Agency|Bureau|Administration)\b|National Labor Relations Board|Securities and Exchange Commission|Federal \w+ Commission)',
                             title.split(' v. ')[0] if ' v. ' in title else title, re.I))
     outcome, by, decided, order, dissent, admin = 'pending', None, None, None, [], None
     for d, t, links in rows:

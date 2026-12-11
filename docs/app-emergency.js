@@ -5,7 +5,7 @@
   'use strict';
   const C = window.LexCore;
   const { app, esc, fmt, loadData, fmtDate } = C;
-  const KIND = { stay: 'Stay', injunction: 'Injunction', vacate: 'Vacate an order', other: 'Other' };
+  const KIND = { stay: 'Stay', injunction: 'Injunction', vacate: 'Vacate an order', bail: 'Bail', other: 'Other' };
   const OUT = {
     pending: ['Pending', ''], granted: ['Granted', 'ok'], partial: ['Granted in part', 'ok'], denied: ['Denied', 'no'],
     withdrawn: ['Withdrawn', ''], dismissed: ['Dismissed', ''], moot: ['Denied as moot', '']
@@ -56,7 +56,7 @@
     app.innerHTML = `<div class="fade-in">${head(E)}
       <section class="section em-wrap">
         <div class="em-tiles">
-          ${tile(fmt(S.total || 0), 'applications', `not counting ${fmt(S.extensions || 0)} request${S.extensions === 1 ? '' : 's'} for more time to file`)}
+          ${tile(fmt(S.total || 0), 'applications', `not counting ${fmt(S.extensions || 0)} request${S.extensions === 1 ? '' : 's'} for more time or for longer filings`)}
           ${tile(fmt(S.pending || 0), 'pending')}
           ${tile(fmt(S.granted || 0), 'granted', 'in full or in part')}
           ${tile(fmt(S.denied || 0), 'denied')}
@@ -65,7 +65,7 @@
         <div class="seg em-filter" data-keep-scroll>${FILTERS.map(([k, lab]) => `<a href="#/emergency${k ? '?f=' + k : ''}" class="${f === k ? 'on' : ''}">${esc(lab)}</a>`).join('')}</div>
         ${list.length ? `<ul class="em-list">${list.map(row).join('')}</ul>` : '<p class="muted-line">No applications match.</p>'}
         <details class="st-method"><summary>How this list is made</summary>
-          <p>Every application on the Court’s docket this Term is read from its docket page on supremecourt.gov. Requests for more time to file a petition, which are most applications, are counted but not listed. “Federal government applicant” means the applicant’s name includes the United States, the President, a federal department or a federal officer; it is read from the case name and can miss some. “Noted disagreement” lists justices the order says dissented or would have ruled the other way; justices can disagree without saying so.</p>
+          <p>Every application on the Court’s docket this Term is read from its docket page on supremecourt.gov. Requests for more time to file a petition, which are most applications, and requests about filings (such as longer briefs) are counted but not listed. “Federal government applicant” means the applicant’s name includes the United States, the President, a federal department or a federal officer; it is read from the case name and can miss some. “Noted disagreement” lists justices the order says dissented or would have ruled the other way; justices can disagree without saying so.</p>
           <p class="attrib">Source: ${esc(E.src || 'supremecourt.gov docket pages')}. Docket entries are public records.</p>
         </details>
       </section></div>`;
