@@ -1119,7 +1119,7 @@
     return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a></div>`;
   }
   function scotusTabs(active) {
-    return courtSwitch('scotus') + `<div class="subtabs"><a href="#/docket" class="${active === 'docket' ? 'on' : ''}">Current docket</a><a href="#/scotus" class="${active === 'decided' ? 'on' : ''}">Decided cases</a><a href="#/justices" class="${active === 'justices' ? 'on' : ''}">Justices</a><a href="#/stats" class="${active === 'stats' ? 'on' : ''}">Statistics</a><a href="#/forecasts" class="${active === 'forecasts' ? 'on' : ''}">Forecast record</a><a href="#/library/court" class="${active === 'court' ? 'on' : ''}">Rules &amp; guides</a></div>`;
+    return courtSwitch('scotus') + `<div class="subtabs"><a href="#/docket" class="${active === 'docket' ? 'on' : ''}">Current docket</a><a href="#/emergency" class="${active === 'emergency' ? 'on' : ''}">Emergency docket</a><a href="#/scotus" class="${active === 'decided' ? 'on' : ''}">Decided cases</a><a href="#/justices" class="${active === 'justices' ? 'on' : ''}">Justices</a><a href="#/stats" class="${active === 'stats' ? 'on' : ''}">Statistics</a><a href="#/forecasts" class="${active === 'forecasts' ? 'on' : ''}">Forecast record</a><a href="#/library/court" class="${active === 'court' ? 'on' : ''}">Rules &amp; guides</a></div>`;
   }
   const todayIso = () => new Date().toISOString().slice(0, 10);
   function docketStatus(e) {
@@ -4427,7 +4427,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', incorporation: 'corner', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', incorporation: 'corner', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4446,6 +4446,7 @@
       case 'scotus': viewScotus(params); break;
       case 'circuits': case 'circuit': case 'splits': case 'split': { const tk = routeToken; loadScriptOnce('app-circuits.js').then(() => { if (tk === routeToken) window.LexCircuits.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'docket': viewDocket(params); break;
+      case 'emergency': { const tk = routeToken; loadScriptOnce('app-emergency.js').then(() => { if (tk === routeToken) window.LexEmergency.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'forecasts': { const tk = routeToken; loadScriptOnce('app-forecasts.js').then(() => { if (tk === routeToken) window.LexForecasts.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'justices': viewJustices(); break;
       case 'overruled': viewOverruled(params); break;

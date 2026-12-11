@@ -10,7 +10,8 @@ Plain script, no model calls. Steps:
      Everything else in scotus.js is left exactly as it is.
   4. Frozen forecasts: scripts/forecasts.py appends any newly due snapshot to data/forecasts/OT<term>.jsonl and rebuilds
      docs/data/forecasts.js (the Forecast record page); run again after build_votes.py when there are new decisions.
-  5. If docket.js, scotus.js or the forecasts changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
+     Then scripts/emergency_fetch.py: new and still-open emergency applications -> docs/data/emergency.js.
+  5. If docket.js, scotus.js, the forecasts or the emergency docket changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
      docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt feeds and downloads (build_votes.py, build_feeds.py, build_downloads.py), git pull --rebase, git push.
 The case page reads opinions, dissents and opinion-announcement audio live from Oyez once a case is listed.
 Run from anywhere:  python scripts/scotus_daily.py   (--no-commit to build only)
@@ -202,10 +203,20 @@ def run_forecasts():
     return bool(run(['git', 'status', '--porcelain', '--'] + FORECASTS).stdout.strip())
 
 
+EMERGENCY = 'docs/data/emergency.js'
+
+
+def run_emergency():
+    r = run([sys.executable, 'scripts/emergency_fetch.py'], check=False)
+    say('  emergency_fetch.py:', ' | '.join(r.stdout.strip().splitlines()[-2:]) if r.returncode == 0 else 'FAILED ' + (r.stderr or r.stdout).strip()[-300:])
+    return os.path.exists(EMERGENCY) and bool(run(['git', 'status', '--porcelain', '--', EMERGENCY]).stdout.strip())
+
+
 # ------------------------------------------------------------------ 5. stamp, fix, commit, push
 changed = [p for p in (DOCKET, SCOTUS) if digest(p) != before[p]]
 fc_changed = run_forecasts()
-if not changed and not fc_changed:
+em_changed = run_emergency()
+if not changed and not fc_changed and not em_changed:
     say('RESULT: no changes; nothing committed')
     sys.exit(0)
 derived = []
@@ -223,15 +234,15 @@ if digest(SCOTUS) != before[SCOTUS]:   # new decisions: refresh the Atom feeds a
 run([SH, 'scripts/stamp.sh'])
 run([sys.executable, 'scripts/fix_text.py'])
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
-if not changed and not fc_changed:
+if not changed and not fc_changed and not em_changed:
     say('RESULT: no changes after fix_text; nothing committed')
     sys.exit(0)
 if '--no-commit' in sys.argv:
     say('RESULT: built (not committed):', ', '.join(changed))
     sys.exit(0)
-files = changed + derived + (FORECASTS if fc_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
+files = changed + derived + (FORECASTS if fc_changed else []) + ([EMERGENCY] if em_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
 parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
-        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else [])
+        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else [])
 msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 run(['git', 'add', '--'] + files)
 run(['git', 'commit', '-m', msg, '--'] + files)
