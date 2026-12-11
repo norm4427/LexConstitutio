@@ -135,4 +135,9 @@ else { Start-Job2 'fetch_illinois_code\.py' 'scripts/fetch_illinois_code.py' 'da
 # local-model job holds the GPU. data/raw/lcdir/PAUSED stops it; `python scripts/local_llm_lcdir.py --eval` scores it.
 New-Item -ItemType Directory -Force "$repo\data\raw\lcdir" | Out-Null
 if (Test-Path "$repo\data\raw\lcdir\PAUSED") { 'paused by flag: local_llm_lcdir.py' }
-else { Start-Job2 'local_llm_lcdir\.py' 'scripts/local_llm_lcdir.py' 'data/raw/lcdir/run.log' 'finished \d+' }
+else {
+  # needs pandas and scikit-learn (build_models.py), which only Python 3.10 has here
+  $py = "$env:LOCALAPPDATA\Programs\Python\Python310\python.exe"
+  Start-Job2 'local_llm_lcdir\.py' 'scripts/local_llm_lcdir.py' 'data/raw/lcdir/run.log' 'finished \d+'
+  $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
+}
