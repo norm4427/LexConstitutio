@@ -1,2 +1,3 @@
 # Hand corrections for scripts/forecasts.py, one decided case per line (tab-separated). winner: petitioner (reversed or vacated, in whole or in part), respondent (affirmed) or dig (dismissed; not scored). Say where the result comes from in note.
 id	winner	note
+2026/25-459	petitioner	supremecourt.gov holding (any good or service from a video tape service provider counts; Sixth Circuit read it narrowly); 9-0 per the opinion lineup in votes.js
