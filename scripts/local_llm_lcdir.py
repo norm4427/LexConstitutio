@@ -96,11 +96,9 @@ def evaluate():
     import build_models as B
     d, C, *_ = B.build_frames()
     res = json.load(open(P, encoding='utf-8'))
-    rows = [(int(k[4:]), v['dir']) for k, v in res.items() if k.startswith('dec:') and v['dir'] != 'unclear']
-    ids = [int(k[4:]) if k[4:].isdigit() else k[4:] for k, v in res.items() if k.startswith('dec:')]
-    print('decided cases read', len(ids), 'with a direction', len(rows))
+    print('decided cases read', sum(k.startswith('dec:') for k in res))
     sub = pd.DataFrame([(k[4:], v['dir']) for k, v in res.items() if k.startswith('dec:') and v['dir'] != 'unclear'], columns=['id', 'dir']).set_index('id')
-    C.index = C.index.astype(str)
+    C = C.copy(); C.index = C.index.astype(str)
     sub = sub[sub.index.isin(C.index)]
     c = C.loc[sub.index]
     y = (c.lcDirNum == 2).astype(int)
