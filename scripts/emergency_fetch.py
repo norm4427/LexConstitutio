@@ -92,9 +92,9 @@ def kind_of(text):
         return 'extension'
     if re.search(r'\bvacate\b', t):
         return 'vacate'
-    if re.search(r'\binjunction\b', t) and not re.search(r'\bstay\b', t):
+    if re.search(r'\binjunction\b', t) and not re.search(r'\bstays?\b', t):
         return 'injunction'
-    if re.search(r'\bstay\b', t):
+    if re.search(r'\bstays?\b', t):
         return 'stay'
     if re.search(r'\binjunction\b', t):
         return 'injunction'
@@ -114,22 +114,23 @@ def parse(h, docket):
     a['ask'] = re.sub(r'\s*,?\s*submitted to .*$', '', re.sub(r'^Application\s*\([^)]*\)\s*', '', first, flags=re.I)).strip(' .,') or first
     a['filed'] = rows[0][0] if rows else a['docketed']
     a['cj'] = justice_in(re.search(r'submitted to (.+?)(?:\.|$)', first).group(1)) if re.search(r'submitted to', first) else None
-    a['us'] = bool(re.match(r'(?:[^v]|v(?!\.\s))*?\b(United States|President of the United States|Secretary of|Department of|Attorney General|Administrator|Commissioner of|Federal\b)',
+    a['us'] = bool(re.match(r'(?:[^v]|v(?!\.\s))*?\b(United States|President of the United States|Secretary of|Department of|Attorney General|Administrator|Commissioner of|Federal\b|(?:[A-Z][a-z]+ )+(?:Service|Agency|Bureau|Administration)\b|National Labor Relations Board|Securities and Exchange Commission|Federal \w+ Commission)',
                             title.split(' v. ')[0] if ' v. ' in title else title, re.I))
     outcome, by, decided, order, dissent, admin = 'pending', None, None, None, [], None
     for d, t, links in rows:
         tl = t.lower()
         if re.search(r'referred to the court', tl):
             a['referred'] = d
-        if re.search(r'administrative stay|administratively stayed', tl) and not admin:
+        # entered by the Court or a justice, not a filing about one ("Opposition to Request for Administrative Stay filed")
+        if (re.search(r'administratively stayed|administrative stay[^.]*\b(?:entered|granted)\b', tl) and not re.search(r'\bfiled\.?$', tl) or re.match(r'order entered by (?:the chief justice|justice \w+)\b.*\bis (?:hereby )?stayed pending further order', tl)) and not admin:
             admin = d
         if re.search(r'\bresponse to application\b.*\brequested\b|\bresponse requested\b', tl):
             a.setdefault('response', d)
-        m = re.search(r'application[^.]*?\b(granted in part and denied in part|granted|denied|withdrawn|dismissed(?: as moot)?)\b(?: by (the court|justice \w+|the chief justice))?', tl)
+        m = re.search(r'application[^.]*?\b(granted in part and denied in part|denied as moot|granted|denied|withdrawn|dismissed(?: as moot)?)\b(?: by (the court|justice \w+|the chief justice))?', tl)
         if m and not re.search(r'\b(response|motion|reply|letter)\b[^.]*\bapplication\b', tl[:m.start()]):
             word = m.group(1)
-            outcome = {'granted in part and denied in part': 'partial', 'granted': 'granted', 'denied': 'denied', 'withdrawn': 'withdrawn'}.get(word, 'dismissed')
-            who = m.group(2) or ''
+            outcome = {'granted in part and denied in part': 'partial', 'granted': 'granted', 'denied': 'denied', 'withdrawn': 'withdrawn', 'denied as moot': 'moot'}.get(word, 'dismissed')
+            who = m.group(2) or ('the court' if re.search(r'referred to the court (?:is|are) (?:granted|denied)', tl) or a.get('referred') else '')
             by = 'court' if 'court' in who else ('justice' if who else by)
             decided = d
             pdf = next((u for lab, u in links if re.search(r'order|opinion|main document', lab, re.I)), links[0][1] if links else None)
@@ -145,7 +146,11 @@ def parse(h, docket):
                             dissent.append(name)
                     if re.search(r'Chief Justice', seg) and 'Roberts' not in dissent:
                         dissent.append('Roberts')
-    a.update(outcome=outcome, by=by, decided=decided, order=order, dissent=dissent, adminStay=admin)
+    if outcome == 'moot':
+        dissent = []   # dissents printed with a joint order belong to the application decided on the merits
+    joint = sorted({x.upper() for d, t, _ in rows if d == decided for x in re.findall(r'\bNo\. (\d+A\d+)', t)} - {docket.upper()}) if decided else []
+    a.update(outcome=outcome, by=by, decided=decided, order=order, dissent=dissent, adminStay=admin, joint=joint,
+             jointDissent=[n for n in JUSTICES if decided and re.search(r'Justice ' + n + r'\b[^.]*\b(?:dissent|would (?:deny|grant))', ' '.join(t for d, t, _ in rows if d == decided))])
     if decided and a['filed']:
         a['days'] = (datetime.date.fromisoformat(decided) - datetime.date.fromisoformat(a['filed'])).days
     return {k: v for k, v in a.items() if v not in (None, '', [])} | {'us': a['us']}
@@ -227,12 +232,20 @@ def build(term):
             continue
         a['n'] = short_name(a.get('title', dk))
         apps.append(a)
+    by_no = {a['d'].upper(): a for a in apps}
+    for a in apps:
+        for other in a.pop('joint', []):
+            b = by_no.get(other)
+            if b and b.get('outcome') not in ('moot', 'dismissed', 'pending') and b.get('decided') == a.get('decided') and not b.get('dissent') and a.get('jointDissent'):
+                b['dissent'] = list(a['jointDissent'])
+    for a in apps:
+        a.pop('jointDissent', None)
     apps.sort(key=lambda a: (a.get('decided') or a.get('filed') or '9999'), reverse=True)
     count = lambda **kw: sum(all(a.get(k) == v for k, v in kw.items()) for a in apps)
     summary = {
         'total': len(apps), 'extensions': ext, 'pending': count(outcome='pending'),
         'granted': count(outcome='granted') + count(outcome='partial'), 'denied': count(outcome='denied'),
-        'other': count(outcome='withdrawn') + count(outcome='dismissed'),
+        'other': count(outcome='withdrawn') + count(outcome='dismissed') + count(outcome='moot'),
         'byCourt': count(by='court'), 'us': count(us=True),
         'usGranted': sum(a['us'] and a['outcome'] in ('granted', 'partial') for a in apps),
         'usDecided': sum(a['us'] and a['outcome'] in ('granted', 'partial', 'denied') for a in apps),

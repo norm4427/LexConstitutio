@@ -8,7 +8,7 @@
   const KIND = { stay: 'Stay', injunction: 'Injunction', vacate: 'Vacate an order', other: 'Other' };
   const OUT = {
     pending: ['Pending', ''], granted: ['Granted', 'ok'], partial: ['Granted in part', 'ok'], denied: ['Denied', 'no'],
-    withdrawn: ['Withdrawn', ''], dismissed: ['Dismissed', '']
+    withdrawn: ['Withdrawn', ''], dismissed: ['Dismissed', ''], moot: ['Denied as moot', '']
   };
   const FILTERS = [['', 'All'], ['pending', 'Pending'], ['granted', 'Granted'], ['denied', 'Denied'], ['us', 'Federal government applications']];
 
