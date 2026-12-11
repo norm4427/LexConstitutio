@@ -23,6 +23,7 @@ SH = r'C:\Program Files\Git\bin\sh.exe' if os.name == 'nt' else 'sh'
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36'}
 D = 'data/raw/docket'
 DOCKET, SCOTUS, INDEX = 'docs/data/docket.js', 'docs/data/scotus.js', 'docs/index.html'
+ASOF = 'docs/data/asof.js'   # "Data as of" dates, rewritten by stamp.sh
 today = datetime.date.today()
 TERM = today.year if today.month >= 10 else today.year - 1
 TERMS = (TERM - 1, TERM)
@@ -75,6 +76,7 @@ def strip(s):
 # ------------------------------------------------------------------ 1. fetch and build the docket
 before = {p: digest(p) for p in (DOCKET, SCOTUS)}
 index_dirty = bool(run(['git', 'status', '--porcelain', '--', INDEX]).stdout.strip())
+asof_dirty = bool(run(['git', 'status', '--porcelain', '--', ASOF]).stdout.strip())
 say(f'OT{TERM}: refreshing docket (docket.sh)')
 run([SH, 'scripts/docket.sh'])
 os.makedirs('data/raw/scotus', exist_ok=True)
@@ -227,7 +229,7 @@ if not changed and not fc_changed:
 if '--no-commit' in sys.argv:
     say('RESULT: built (not committed):', ', '.join(changed))
     sys.exit(0)
-files = changed + derived + (FORECASTS if fc_changed else []) + ([] if index_dirty else [INDEX])
+files = changed + derived + (FORECASTS if fc_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
 parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
         ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else [])
 msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"

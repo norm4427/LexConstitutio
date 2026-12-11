@@ -4751,6 +4751,34 @@
     const m = String(window.LC_VER || '').match(/^(\d{4})(\d{2})(\d{2})/);
     document.getElementById('footer-updated').textContent = 'Last updated ' + (m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : DATA.generated);
   }
+  /* "Data as of" on every data page. data/asof.js (scripts/build_asof.py, run by stamp.sh) gives the date each main data file
+     was last refreshed; once a page has drawn its heading, a line naming that date goes under it, unless the heading already
+     says when its data is from (the docket's "Updated", the overruled list's "Built" and the like). */
+  {
+    const ASOF_ROUTE = { scotus: 'scotus', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled',
+      circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', doctrines: 'doctrines', doctrine: 'doctrines',
+      search: 'articles', topics: 'articles', journals: 'articles', author: 'articles', impact: 'case_impact', statutes: 'statutes',
+      issue: 'issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency' };
+    const asofKey = () => {
+      const seg = location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[0];
+      if (seg === 'case' && app.querySelector('.crumbs a[href="#/docket"]')) return 'docket';
+      return ASOF_ROUTE[seg];
+    };
+    let queued = false;
+    const addAsof = () => {
+      queued = false;
+      const A = window.AS_OF, k = asofKey(), r = A && k && A[k];
+      if (!r || app.querySelector('.asof, [data-asof]')) return;
+      const h1 = app.querySelector('h1'), intro = h1 && h1.nextElementSibling && h1.nextElementSibling.tagName === 'P' ? h1.nextElementSibling : h1;
+      const ph = app.querySelector('.page-head'), head = (ph && ph.querySelector('h1') ? ph : null) || app.querySelector('#case-article .publine') || intro;
+      if (!head || /\b(Updated|Built|as of)\b/.test(head.textContent)) return;
+      const p = document.createElement('p'); p.className = 'asof'; p.dataset.asof = k;
+      p.textContent = `Data as of ${fmtDate(r.d)}`; p.title = `When ${r.what} on this page were last refreshed`;
+      if (head.classList.contains('page-head')) { const t = head.querySelector(':scope > .subtabs, :scope > .seg'); t ? head.insertBefore(p, t) : head.appendChild(p); }
+      else head.insertAdjacentElement('afterend', p);
+    };
+    new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
+  }
   // helpers for the smart search (app-search.js)
   window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, articles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, articleList: () => articles };
   // Back arrow (top left; hidden on the home page) and header menus that close once an item is chosen
