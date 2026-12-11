@@ -196,8 +196,13 @@
   const KIND = { constitutional: 'Constitutional', statutory: 'Statutory', procedural: 'Procedural' };
   const short = k => (courtName(k) || k).replace(' Circuit', '');
   const loadSplits = () => loadData('splits', 'SPLITS');
+  const spSt = x => x.sc.length ? 'resolved' : (x.pd || []).length ? 'pending' : 'open';
+  const ST = { resolved: 'Resolved', pending: 'Before the Supreme Court', open: 'Open' };
+  const badge = (x, open) => `<span class="sp-badge${x.sc.length ? ' res' : (x.pd || []).length ? ' pend' : ''}">${spSt(x) === 'open' ? open : ST[spSt(x)]} · ${esc(splitScore(x))}</span>`;
   const splitScore = x => x.sides.filter(sd => sd.c.length).map(sd => sd.c.length).join(' to ');
   const chips = (sd, i) => sd.c.map(k => `<a class="sp-chip sp-s${i % 4}" href="#/circuit/${k}" title="${esc(courtName(k))}">${esc(short(k))}</a>`).join('');
+  const HOW = { k: 'says it took up the question to resolve a split among the courts of appeals, and cites decisions listed here.',
+    r: 'reviewed a decision listed here and decided this question.', n: 'decided the same case as a decision listed here.' };
   const NOTICE = '<p class="sp-notice"><b>Computed, not editorial.</b> Each split was found in the opinions\' own words: a phrase scan flags decisions that discuss a split, a language model on our own computer reads the passage and names the question and the circuits on each side, and the quoted sentence is checked against the opinion. Questions and side labels are machine-written. Check the opinions before relying on one.</p>';
   function splitsHead(title, blurb) {
     return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Cases</a><span>/</span>${title === 'Circuit splits' ? '<span>Circuit splits</span>' : '<a href="#/splits">Circuit splits</a>'}</div>
@@ -211,19 +216,19 @@
       const q = (params.get('q') || '').trim(), kind = params.get('kind') || '', stf = params.get('st') || '', cf = params.get('c') || '';
       const here = over => hashFor('splits', Object.assign({ q: q || undefined, kind: kind || undefined, st: stf || undefined, c: cf || undefined }, over));
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-      const list = D.s.filter(x => (!kind || x.kind === kind) && (!stf || (stf === 'resolved' ? x.sc.length : !x.sc.length)) &&
+      const list = D.s.filter(x => (!kind || x.kind === kind) && (!stf || spSt(x) === stf) &&
         (!cf || x.sides.some(sd => sd.c.includes(cf))) && words.every(w => [x.q, ...x.sides.map(sd => sd.p), ...x.ds.map(d => d[3])].join(' ').toLowerCase().includes(w)));
       const kc = {}; D.s.forEach(x => { kc[x.kind] = (kc[x.kind] || 0) + 1; });
-      const nOpen = D.s.filter(x => !x.sc.length).length;
-      app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', `${fmt(D.n)} questions on which the federal courts of appeals disagree, found in their published opinions: ${fmt(nOpen)} still open, ${fmt(D.n - nOpen)} later resolved by the Supreme Court.`)}
+      const sc = { open: 0, pending: 0, resolved: 0 }; D.s.forEach(x => { sc[spSt(x)]++; });
+      app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', `${fmt(D.n)} questions on which the federal courts of appeals disagree, found in their published opinions: ${fmt(sc.open)} still open, ${sc.pending ? fmt(sc.pending) + ' now before the Supreme Court, ' : ''}${fmt(sc.resolved)} later resolved by the Supreme Court.`)}
         <div class="wrap cc-body">${NOTICE}
           <div class="cc-tools"><form id="sp-form" class="cc-search"><input class="input" id="sp-q" type="search" value="${esc(q)}" placeholder="Search the questions, sides and cases…" aria-label="Search the splits"></form>
-            <div class="seg" role="group" aria-label="Status">${[['', 'All'], ['open', 'Open'], ['resolved', 'Resolved']].map(([v, l]) => `<a href="${here({ st: v || undefined })}" class="${v === stf ? 'on' : ''}">${l}</a>`).join('')}</div>
+            <div class="seg" role="group" aria-label="Status">${[['', 'All'], ['open', 'Open'], ['pending', 'Before the Court'], ['resolved', 'Resolved']].map(([v, l]) => `<a href="${here({ st: v || undefined })}" class="${v === stf ? 'on' : ''}">${l}</a>`).join('')}</div>
             <select class="input sp-court" id="sp-c" aria-label="Circuit"><option value="">Any circuit</option>${ORDER.map(k => `<option value="${k}"${k === cf ? ' selected' : ''}>${esc(courtName(k))}</option>`).join('')}</select></div>
           <div class="cc-clauses">${Object.keys(KIND).filter(k => kc[k]).map(k => `<a class="tag${k === kind ? ' on' : ''}" href="${here({ kind: k === kind ? undefined : k })}">${KIND[k]} <span class="n">${fmt(kc[k])}</span></a>`).join('')}</div>
           <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> split${list.length === 1 ? '' : 's'}</div></div>
           ${list.length ? `<div class="sp-list">${list.slice(0, 200).map(x => `<a class="sp-row" href="#/split/${esc(x.id)}">
-              <div class="sp-row-top"><span class="sp-badge${x.sc.length ? ' res' : ''}">${x.sc.length ? 'Resolved' : 'Open'} · ${esc(splitScore(x))}</span><span class="muted">${esc(KIND[x.kind] || '')} · latest ${esc(x.d)} · ${x.ds.length} decision${x.ds.length === 1 ? '' : 's'}</span></div>
+              <div class="sp-row-top">${badge(x, 'Open')}<span class="muted">${esc(KIND[x.kind] || '')} · latest ${esc(x.d)} · ${x.ds.length} decision${x.ds.length === 1 ? '' : 's'}</span></div>
               <b>${esc(x.q)}</b>
               <div class="sp-chips">${x.sides.filter(sd => sd.c.length).map((sd, i) => `<span class="sp-side">${sd.c.map(k => `<span class="sp-chip sp-s${i % 4}">${esc(short(k))}</span>`).join('')}</span>`).join('<span class="sp-vs">vs.</span>')}</div></a>`).join('')}</div>
             ${list.length > 200 ? `<p class="muted-line">Showing the first 200. Search or filter to narrow the list.</p>` : ''}` : '<div class="empty"><h3>No splits found</h3><p>Try fewer words or another filter.</p></div>'}
@@ -243,18 +248,19 @@
       const byId = new Map(S.cases.map(c => [c.id, c]));
       const dec = d => `<li><a href="#/circuit/${d[1]}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}"><i>${esc(d[3])}</i></a> <span class="muted">${esc([courtName(d[1]), d[4], String(d[2]).slice(0, 4)].filter(Boolean).join(' · '))}</span>${d[6] ? `<blockquote class="sp-quote">“${esc(d[6])}”</blockquote>` : ''}</li>`;
       const other = x.ds.filter(d => d[5] < 0 || !x.sides[d[5]]);
-      const res = x.sc.map(i => byId.get(i)).filter(Boolean);
+      const res = x.sc.map(i => byId.get(i)).filter(Boolean), pend = x.pd || [];
       const yrs = x.ds.map(d => String(d[2]).slice(0, 4)).filter(Boolean).sort();
       app.innerHTML = `<div class="fade-in sp-detail">${splitsHead(x.q)}
         <div class="wrap cc-body">
-          <div class="sp-row-top"><span class="sp-badge${x.sc.length ? ' res' : ''}">${x.sc.length ? 'Resolved' : 'Open split'} · ${esc(splitScore(x))}</span><span class="muted">${esc(KIND[x.kind] || '')} question · ${yrs.length ? (yrs[0] === yrs.at(-1) ? esc(yrs[0]) : esc(yrs[0]) + '–' + esc(yrs.at(-1))) : ''}</span></div>
+          <div class="sp-row-top">${badge(x, 'Open split')}<span class="muted">${esc(KIND[x.kind] || '')} question · ${yrs.length ? (yrs[0] === yrs.at(-1) ? esc(yrs[0]) : esc(yrs[0]) + '–' + esc(yrs.at(-1))) : ''}</span></div>
           <p class="muted-line sp-note">The question and the side labels are written by the language model from the quoted passages.</p>
           <div class="sp-sides">${x.sides.map((sd, i) => { const ds = x.ds.filter(d => d[5] === i); return `<section class="sp-col sp-c${i % 4}"><h3>Side ${i + 1}</h3><p class="sp-pos">${esc(sd.p)}</p>
             <div class="sp-chips">${sd.c.length ? chips(sd, i) : '<span class="muted">No circuit named</span>'}</div>
             ${ds.length ? `<ul class="cc-sclist">${ds.map(dec).join('')}</ul>` : ''}</section>`; }).join('')}</div>
           ${other.length ? `<h2 class="cc-h2">Also discussing this split</h2><ul class="cc-sclist">${other.map(dec).join('')}</ul>` : ''}
           <h2 class="cc-h2">Supreme Court review</h2>
-          ${res.length ? `<p>${res.map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>${c.cit ? ', ' + esc(c.cit) : ''}${c.dec ? ' (' + esc(c.dec.slice(0, 4)) + ')' : ''}`).join('; ')} took up the question to resolve a split among the courts of appeals and cites ${x.ds.length === 1 ? 'this decision' : 'decisions listed here'}.</p>` : '<p class="muted-line">None found. No Supreme Court opinion since 2011 says it resolved this split while citing these decisions.</p>'}
+          ${pend.length ? `<p>${pend.map(p => `The Supreme Court agreed to hear <a href="#/case/${esc(p[0])}"><i>${esc(p[1])}</i></a> on ${esc(fmtDate(p[2]))}. It is the same case as ${x.ds.length === 1 ? 'the decision' : 'a decision'} listed here, and the Court has not decided it yet.`).join(' ')}</p>` : ''}
+          ${res.length ? res.map(c => `<p><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>${c.cit ? ', ' + esc(c.cit) : ''}${c.dec ? ' (' + esc(c.dec.slice(0, 4)) + ')' : ''} ${HOW[(x.how || {})[c.id]] || HOW.k}</p>`).join('') : pend.length ? '' : '<p class="muted-line">None found. No Supreme Court case reviewed a decision listed here, and no Supreme Court opinion since 2011 says it resolved this split while citing them.</p>'}
           ${NOTICE}<p class="muted-line cc-src">${esc(D.src)}.</p></div></div>`;
       document.title = `Circuit split: ${x.q.slice(0, 70)} · Lex Constitutio`;
     }).catch(() => viewNF());
@@ -266,7 +272,7 @@
     loadSplits().then(D => {
       const xs = D.s.filter(x => x.ds.some(d => String(d[0]) === String(id)));
       if (!xs.length || !el.isConnected) return;
-      el.innerHTML = `<div class="panel sp-on-case"><h4>Part of a circuit split</h4>${xs.map(x => `<p><a href="#/split/${esc(x.id)}">${esc(x.q)}</a> <span class="muted">${x.sc.length ? 'Resolved' : 'Open'} · ${esc(splitScore(x))}</span></p>`).join('')}</div>`;
+      el.innerHTML = `<div class="panel sp-on-case"><h4>Part of a circuit split</h4>${xs.map(x => `<p><a href="#/split/${esc(x.id)}">${esc(x.q)}</a> <span class="muted">${esc(ST[spSt(x)])} · ${esc(splitScore(x))}</span></p>`).join('')}</div>`;
       el.hidden = false;
     }).catch(() => {});
   }

@@ -51,6 +51,11 @@
   Dec 11 refresh from the finished model run: 5,668 decisions read, 1,699 kept by the model, 1,062 after the quote rule, in
   881 splits (19 resolved; 144 constitutional, 658 statutory, 80 procedural). Spot check of 12: 11 right; the miss ("chary to
   create a circuit split") led to a wider no-split rule.
+  Dec 11 (later): Supreme Court matching widened after Jack found Crowther v. Board of Regents (No. 25-183, granted May 2026)
+  missing from its own split. A split now counts as resolved when the Court reviewed one of its decisions (index `rv`) on a
+  like question, or decided a case with the same name (`same_case` in build_splits.py), besides the old "resolved a split"
+  sentences; `how` records which. Granted but undecided docket.js cases go in `pd` ("Before the Supreme Court"). 72 resolved,
+  2 pending. Rerun `--group` after docket.js gains new grants.
 
 ### Handoff (Dec 5, weekly usage about 95%; live: about 11,935 decisions from the partial filter plus the feeds)
 Next session, in order:

@@ -322,6 +322,23 @@ def jacc(a, b):
     return len(a & b) / max(len(a | b), 1)
 
 
+NAME_STOP = set('v vs the of and in inc llc ltd co corp corporation company et al an for on to re matter state states united america usa '
+                'dept department board city county commissioner secretary attorney general director doe john jane sealed grand jury unknown '
+                'case appeal petitioner respondent people'.split())
+
+
+def name_words(n):
+    return {w for w in re.findall(r'[a-z]+', (n or '').lower()) if w not in NAME_STOP and len(w) > 2}
+
+
+def same_case(a, b, qsim):
+    """Two case names that are the same lawsuit: most party words shared, and a question with some words in common.
+    A one-word name ("Welch v. United States") is weak evidence, so it needs a closer question."""
+    if jacc(a, b) < 0.75:
+        return False
+    return qsim >= (0.05 if min(len(a), len(b)) >= 2 else 0.25)
+
+
 def do_group(a):
     rows = {}
     with open(os.path.join(a.out, 'hits.jsonl'), encoding='utf-8') as f:
@@ -380,11 +397,21 @@ def do_group(a):
             resolved_by[str(c)].add(kq['sc'])
         for c in kq.get('near', []):
             near[str(c)].add(kq['sc'])
-    scq = {}                                     # SC case -> words of its question presented and holding (scotus.js)
+    scq, scn, scd = {}, {}, {}                   # SC case -> words of its question/holding, name words, decision date (scotus.js)
     try:
         t = open(os.path.join(a.docs_data, 'scotus.js'), encoding='utf-8').read()
         for c in json.loads(t[t.index('=') + 1:].rstrip().rstrip(';'))['cases']:
             scq[c['id']] = qwords(' '.join(str(c.get(f) or '') for f in ('q', 'h', 'ds')))
+            if (c.get('t') or '0') >= '2010' and c.get('dec'):
+                scn[c['id']], scd[c['id']] = name_words(c.get('n')), c['dec']
+    except (OSError, ValueError, KeyError):
+        pass
+    pend = []                                    # granted, not yet decided (docket.js): [id, name, granted, name words, question words]
+    try:
+        t = open(os.path.join(a.docs_data, 'docket.js'), encoding='utf-8').read()
+        for c in json.loads(t[t.index('=') + 1:].rstrip().rstrip(';'))['cases']:
+            if c['id'] not in scd and c.get('granted'):
+                pend.append([c['id'], c['n'], c['granted'], name_words(c['n']), qwords(' '.join(str(c.get(f) or '') for f in ('q', 'ds')))])
     except (OSError, ValueError, KeyError):
         pass
     key_sc = {kq['sc'] for kq in key}
@@ -408,15 +435,31 @@ def do_group(a):
         if sum(1 for x in sides if x['c']) < 2:
             continue
         ys = [s['r'].get('d', '')[:4] for s in g if s['r'].get('d')]
-        sc = set()
+        sc, how = set(), {}
+        gq = qwords(rep['v']['q'])
         for s in g:
             # an opinion that resolved a split cites many circuit decisions; count it only when it cites this one in the resolve
             # sentence, or when its question presented shares words with this split's question
-            sc |= {x for x in resolved_by.get(s['id'], ()) if x[:4].isdigit() and ys and x[:4] >= min(ys)
-                   and (x in near.get(s['id'], ()) or jacc(qwords(rep['v']['q']), scq.get(x, set())) >= 0.12)}
-            rv = s['r'].get('rv')
-            if rv and rv[0] in key_sc:
+            for x in resolved_by.get(s['id'], ()):
+                if x[:4].isdigit() and ys and x[:4] >= min(ys) and (x in near.get(s['id'], ()) or jacc(gq, scq.get(x, set())) >= 0.12):
+                    sc.add(x)
+                    how.setdefault(x, 'k')
+            rv = s['r'].get('rv')             # the Court reviewed this very decision, on this question
+            if rv and (rv[0] in key_sc or jacc(gq, scq.get(rv[0], set())) >= 0.08):
                 sc.add(rv[0])
+                how[rv[0]] = 'r'
+        pd = []
+        for s in g:                           # same case name as a decision here, decided or granted after it, on a like question
+            nw, d = name_words(s['r'].get('n')), s['r'].get('d', '')
+            if not nw:
+                continue
+            for x, xw in scn.items():
+                if x not in sc and d <= scd[x] and int(scd[x][:4]) - int(d[:4] or 0) <= 5 and same_case(nw, xw, jacc(gq, scq.get(x, set()))):
+                    sc.add(x)
+                    how[x] = 'n'
+            for p in pend:
+                if d <= p[2] and same_case(nw, p[3], jacc(gq, p[4])) and p[0] not in {y[0] for y in pd}:
+                    pd.append([p[0], p[1], p[2]])
         kinds = collections.Counter(s['v']['kind'] for s in g)
         ds = []
         for s in g:
@@ -424,9 +467,9 @@ def do_group(a):
             side = next((i for i, x in enumerate(sides) if r['court'] in x['c']), -1)
             ds.append([r['i'], r['court'], r.get('d', ''), r.get('n', ''), r.get('c', ''), side, s['v']['quote'][:400]])
         out.append({'id': 'sp' + str(rep['id']), 'q': rep['v']['q'], 'kind': kinds.most_common(1)[0][0], 'sides': sides,
-                    'sc': sorted(sc), 'd': max(ys) if ys else '', 'k': sorted({k for s in g for k in s['r'].get('k', [])}),
+                    'sc': sorted(sc), 'how': {x: how[x] for x in sorted(sc) if x in how}, 'pd': pd, 'd': max(ys) if ys else '', 'k': sorted({k for s in g for k in s['r'].get('k', [])}),
                     'cn': int(any(s['r'].get('cn') for s in g)), 'ds': ds})
-    out.sort(key=lambda x: (bool(x['sc']), -int(x['d'] or 0), -len(x['ds'])))
+    out.sort(key=lambda x: (bool(x['sc']), not x['pd'], -int(x['d'] or 0), -len(x['ds'])))
     doc = {'updated': time.strftime('%Y-%m-%d'), 'n': len(out), 'read': len(llm), 'flagged': len(rows),
            'src': 'Computed from the published opinions of the federal courts of appeals (CourtListener bulk data, Free Law Project); '
                   'split language found by phrase scan, sides read by a local language model and checked against the opinion text', 's': out}
