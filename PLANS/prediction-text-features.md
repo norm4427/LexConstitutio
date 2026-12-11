@@ -190,3 +190,22 @@ the adoption rule says the model did not improve, and publish what was learned. 
 - SCDB direction is a human judgment and not truth; the plan treats it as a noisy benchmark.
 - Pulling a local embedding model (item 12 control) needs the owner's OK. Fetching cert-stage PDFs or lower-court opinions stays within
   free, robots-allowed sources; a 403 or captcha stops that piece.
+
+## Results so far (Dec 11, 2026)
+
+Phase 0-1, script features only (no local model yet). Development builds via `scripts/models_dump.py` (never writes models.js).
+- **Case-level unanimity model** (`scripts/unanimity_model.py`): P(unanimous) from the question presented (TF-IDF and phrase
+  flags), oral-argument division (spread of the justices' questioning, how many pressed each side, whether the side each
+  justice pressed lines up with ideology), United States, amicus, issue. Rolling origin, OT2010-2025: AUC 0.65, Brier 0.232
+  (previous-terms rate: 0.50, 0.248); 2022-2025: AUC 0.70, Brier 0.222. Argument division carries most of the signal;
+  text flags and TF-IDF add little on their own.
+- **In the split step** (`scripts/unanimity_eval.py`), validation widened to OT2010-2021 (603 cases), form chosen by forward
+  chaining. Four forms tried (constant share, case-dependent share, +unanimity model, unanimity model only, unanimity model +
+  prediction spread). Chosen: unanimity share driven by the unanimity model. Locked test 2022-2025 (226 cases) against the
+  constant share on the same margins: split log likelihood +0.032 (90% bootstrap interval 0.014 to 0.050), unanimity Brier
+  -0.013 (-0.021 to -0.005), winner accuracy unchanged. Unanimity calibration now close (predicted 0.23/0.37/0.51/0.66 vs
+  actual 0.25/0.44/0.58/0.66). Passes the adoption rule.
+- **Not fixed**: the headline is still 9-0 in about 75% of test cases (45% actual), because unanimity mass sits in one split
+  while divided mass spreads over eight. The headline rule, not the probabilities, is the next thing to look at.
+- `build_models.py` now carries the change (VAL 2010-2021, unanimity model in the split step); models.js not rebuilt yet,
+  waiting for the owner's OK because split forecasts were reported on hold.

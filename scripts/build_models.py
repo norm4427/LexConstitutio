@@ -99,7 +99,7 @@ import html
 warnings.filterwarnings('ignore')
 SEED = 20261114
 CURRENT = ['JGRoberts', 'CThomas', 'SAAlito', 'SSotomayor', 'EKagan', 'NMGorsuch', 'BMKavanaugh', 'ACBarrett', 'KBJackson']
-VAL = list(range(2016, 2022))
+VAL = list(range(2010, 2022))   # validation terms (was 2016-2021 to Dec 2026; the longer span steadies the split model)
 TEST = list(range(2022, 2026))
 START = 1946
 STAGE = path('data/raw/models_stage.pkl')   # cache of the per-justice predictions (written by every full build)
@@ -726,7 +726,7 @@ HISTORY = {
                            'splitLL': -1.9689, 'unanPred': 0.3454, 'unanAct': 0.4513, 'unanBrier': 0.2441, 'topHit': 0.3407,
                            'topFold': {'9-0': 160, '8-1': 9, '7-2': 8, '6-3': 43, '5-4': 6}},
 }
-JOINT_START = np.array([1.0, 0.0, 0.0, 0.0, 0.0, np.log(1.5), np.log(0.5)])
+JOINT_START = np.array([1.0, 0.0, 0.0, 0.0, 0.0, 0.0, np.log(1.5), np.log(0.5)])   # const, spread, lean, amicus, arg spread, unanimity model, factor scales
 
 
 def joint_feats(p, S):
@@ -780,7 +780,7 @@ def joint_fit(p, lean, S, y, free=None, objective='split'):
     free = list(range(len(JOINT_START))) if free is None else free
     k = y.sum(1)
     def full(x):
-        th = JOINT_START.copy(); th[1:5] = 0
+        th = JOINT_START.copy(); th[1:-2] = 0
         th[free] = x
         return th
     if objective == 'split':
@@ -1051,11 +1051,20 @@ def main():
     sal_mu = [float(amt[C.loc[cid, 'amKnown'].values == 1].mean()), float(spread[spread > 0].mean())]
     sal_sd = [float(amt[C.loc[cid, 'amKnown'].values == 1].std()), float(spread[spread > 0].std())]
     S = np.c_[np.where(C.loc[cid, 'amKnown'].values == 1, (amt - sal_mu[0]) / sal_sd[0], 0), np.where(spread > 0, (spread - sal_mu[1]) / sal_sd[1], 0)]
+    # case-level unanimity model (unanimity_model.py): out-of-time P(unanimous) from the question presented, argument
+    # questioning, the United States, amicus and issue; enters the unanimity share as standardized log-odds
+    import unanimity_model as UM
+    u_case, u_pend_fn, u_eval = UM.estimates(C, ARG, VAL[0])
+    lu = np.log(np.clip(u_case.reindex(cid).fillna(u_case.mean()).values, 1e-3, 1 - 1e-3))
+    lu = lu - np.log(1 - np.exp(lu))
+    u_mu, u_sd = float(lu[np.isin(terms, VAL)].mean()), float(lu[np.isin(terms, VAL)].std())
+    S = np.c_[S, (lu - u_mu) / u_sd]
+    print('unanimity model (out-of-time):', u_eval, flush=True)
     iv = np.isin(terms, VAL); it = np.isin(terms, TEST)
     Yv = W9.y.values.reshape(-1, 9)
     emp = (np.bincount(kk[iv], minlength=10) + 0.5) / (iv.sum() + 5)
     names = W9.justiceName.values.reshape(-1, 9)[it][0]
-    h1, h2 = np.isin(terms, VAL[:3]), np.isin(terms, VAL[3:])
+    h1, h2 = np.isin(terms, VAL[:len(VAL) // 2]), np.isin(terms, VAL[len(VAL) // 2:])
     folds = ((h1, h2), (h2, h1))
     if os.environ.get('LC_SPLIT_DUMP'):          # development: the arrays the combination step needs
         np.savez(os.environ['LC_SPLIT_DUMP'], lo=lo, ln=ln, S=S, Yv=Yv, terms=terms, cid=cid, names=names)
@@ -1080,25 +1089,34 @@ def main():
     # 2. dependence: the joint model keeps those margins; its parameters are fitted on the validation terms to the
     #    likelihood of the actual split, and its form (unanimity share constant or case-dependent) is chosen by 2-fold
     #    cross-validation over the validation terms
-    STRUCT = {'joint (constant unanimity share)': [0, 5, 6], 'joint (case-dependent unanimity share)': list(range(7))}
+    #    The form is chosen by forward chaining over the validation terms (fit on the terms before each one, from the
+    #    fourth on, and score it), the 2-fold figures are kept for comparison.
+    STRUCT = {'joint (constant unanimity share)': [0, 6, 7], 'joint (case-dependent unanimity share)': [0, 1, 2, 3, 4, 6, 7],
+              'joint (unanimity share from the case-level unanimity model)': [0, 5, 6, 7]}
     split_ll = lambda d_, k_: float(np.mean(np.log(np.maximum(d_[np.arange(len(k_)), k_], 1e-12))))
-    jcv = {}
+    jcv, jroll = {}, {}
     for nm_, fr in STRUCT.items():
         tot = 0
         for a, b in folds:
             th_, _ = joint_fit(pv[a], ln[a], S[a], Yv[a], fr)
             tot += split_ll(joint_dist(th_, pv[b], ln[b], S[b]), kk[b]) / 2
         jcv[nm_] = round(tot, 4)
+        ll_r = []
+        for j_ in range(3, len(VAL)):
+            a, b = np.isin(terms, VAL[:j_]), terms == VAL[j_]
+            th_, _ = joint_fit(pv[a], ln[a], S[a], Yv[a], fr)
+            ll_r.append(np.log(np.maximum(joint_dist(th_, pv[b], ln[b], S[b])[np.arange(b.sum()), kk[b]], 1e-12)))
+        jroll[nm_] = round(float(np.mean(np.concatenate(ll_r))), 4)
     for kd in ('pinned', 'independent'):     # the earlier forms, with the same margins, for comparison
         tot = 0
         for a, b in folds:
             th_, _ = combo_fit(kd, pv[a], ln[a], Yv[a])
             tot += split_ll(combo_dist(th_, pv[b], ln[b])[0], kk[b]) / 2
         jcv[kd] = round(tot, 4)
-    best_struct = max(STRUCT, key=lambda k: jcv[k])
+    best_struct = max(STRUCT, key=lambda k: jroll[k])
     th_j, _ = joint_fit(pv[iv], ln[iv], S[iv], Yv[iv], STRUCT[best_struct])
     th_jv, _ = joint_fit(pv[iv], ln[iv], S[iv], Yv[iv], STRUCT[best_struct], objective='votes')
-    print('joint structure: cv split log lik', jcv, '| chosen', best_struct, np.round(th_j, 3), flush=True)
+    print('joint structure: forward-chaining split log lik', jroll, '| 2-fold', jcv, '| chosen', best_struct, np.round(th_j, 3), flush=True)
 
     # 3. test on the test terms against the earlier methods and baselines
     Yt, kt = Yv[it], kk[it]
@@ -1159,9 +1177,9 @@ def main():
     print(f'  pairwise agreement on test cases: mean abs error {pair_mae:.3f} (independent votes {pair_mae0:.3f})', flush=True)
     pwin = prt[:, 5:].sum(1)
     conf = np.abs(pwin - 0.5) >= 0.25
-    kap_v = KMAX / (1 + np.exp(-(th_j[0] + joint_feats(pv[iv], S[iv]) @ th_j[1:5])))
+    kap_v = KMAX / (1 + np.exp(-(th_j[0] + joint_feats(pv[iv], S[iv]) @ th_j[1:-2])))
     w_v = kap_v * (pv[iv].min(1) + (1 - pv[iv]).min(1))
-    calib = {'kind': 'joint', 'struct': best_struct, 'headline': calib_headline, 'history': HISTORY, 'reliability': calib_rel, 'theta': [round(float(x), 4) for x in th_j], 'cv': jcv,
+    calib = {'kind': 'joint', 'struct': best_struct, 'headline': calib_headline, 'history': HISTORY, 'reliability': calib_rel, 'theta': [round(float(x), 4) for x in th_j], 'cv': jcv, 'roll': jroll, 'unanModel': u_eval, 'uMu': u_mu, 'uSd': u_sd,
              'cal': cal_kind, 'calTheta': [round(float(x), 4) for x in cal_th[cal_kind]], 'calCv': cal_cv, 'calTest': cal_test,
              'eval': ev, 'nVal': int(iv.sum()), 'nTest': nt, 'emp': [round(float(x), 4) for x in emp],
              'unanVal': round(float(((kk[iv] == 0) | (kk[iv] == 9)).mean()), 4), 'kappa': round(float(kap_v.mean()), 4), 'wUnan': round(float(w_v.mean()), 4),
@@ -1208,6 +1226,7 @@ def main():
     P['cvsg'] = [int((FCT.get(k) or {}).get('cvsg', 0)) for k in P.dk]
     P['argSpread'] = [arg_spread(ARG.get(a)) for a in P.argKey]
     P['caseId'] = P.dk
+    P['uP'] = u_pend_fn(P)
     rows = []
     for _, r in P.iterrows():
         for code in CURRENT:
@@ -1259,7 +1278,9 @@ def main():
         sub = PV[m].set_index('justiceName').loc[CURRENT]
         ln_c = (J.loc[PV.index[m], 'lean'].values / lean_sd)[None, :]
         amt_c = np.log1p(np.expm1(r.amPetL) + np.expm1(r.amResL))
-        S_c = np.array([[(amt_c - sal_mu[0]) / sal_sd[0] if r.amKnown else 0.0, (r.argSpread - sal_mu[1]) / sal_sd[1] if r.argSpread > 0 else 0.0]])
+        lu_c = float(np.log(np.clip(r.uP, 1e-3, 1 - 1e-3) / (1 - np.clip(r.uP, 1e-3, 1 - 1e-3))))
+        S_c = np.array([[(amt_c - sal_mu[0]) / sal_sd[0] if r.amKnown else 0.0, (r.argSpread - sal_mu[1]) / sal_sd[1] if r.argSpread > 0 else 0.0,
+                         (lu_c - u_mu) / u_sd]])
         mg = cal_apply(cal_kind, cal_th[cal_kind], sub.p.values[None, :])
         dist = joint_dist(th_j, mg, ln_c, S_c)[0]
         mg = mg[0]
@@ -1274,7 +1295,7 @@ def main():
                           'am': [int(round(np.expm1(r.amPetL))), int(round(np.expm1(r.amResL))), int(round(np.expm1(r.amCertL)))] if r.amKnown else None,
                           'arg': bool(r.argKey and r.argKey in ARG), 'argCourt': round(float(sub.argCourt.iloc[0]), 3),
                           'dist': [round(float(x), 4) for x in dist], 'pRev': round(float(dist[5:].sum()), 4),
-                          'top': [top, round(float(dist[top]), 4)], 'pUnan': round(float(dist[0] + dist[9]), 4)})
+                          'top': [top, round(float(dist[top]), 4)], 'pUnan': round(float(dist[0] + dist[9]), 4), 'uModel': round(float(r.uP), 4)})
     for code in CURRENT:
         ids = [c['id'] for c in P.c]
         out[code2id[code]]['pred'] = [[cid, shown[(code, cid)][0]] for cid in ids]
