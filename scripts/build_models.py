@@ -93,6 +93,7 @@ from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 from scipy.sparse import hstack, csr_matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scdb_lib import load_votes, justice_ids, site_ids, source_group, load_js, write_js, path, dk_norm, FULL, ISSUE_AREA, SRC
+import party_types as PT
 import html
 
 warnings.filterwarnings('ignore')
@@ -412,11 +413,38 @@ def issue_estimates(C):
     return est, full, {'n': int(has.sum()), 'nTest': int(len(te)), 'acc': round(acc, 4), 'base': round(base, 4)}
 
 
+LC_CATS = ['issueD', 'petParty', 'resParty', 'srcGroup', 'jurisdiction', 'petType', 'resType', 'i_pp', 'i_rr', 'i_prt', 'i_pp0', 'i_pr0', 'i_src']
+
+
+def lc_features(D):
+    """Adds the party types and the issue x party interactions the lower-court direction classifier needs. Direction is an
+    interaction (the same win below is liberal for a defendant and conservative for the prosecution), which the earlier
+    additive model (issue, parties, lower court and question text side by side) could not express. petType/resType must
+    already be set: from SCDB codes for decided cases, from the case name for pending ones (party_types.py)."""
+    D = D.copy()
+    iss = D.issueD.astype(str)
+    D['i_pp'] = iss + '|' + D.petType
+    D['i_rr'] = iss + '|' + D.resType
+    D['i_prt'] = iss + '|' + D.petType + '|' + D.resType
+    D['i_pp0'] = iss + '|' + D.petParty
+    D['i_pr0'] = iss + '|' + D.petParty + '|' + D.resParty
+    D['i_src'] = iss + '|' + D.srcGroup
+    return D
+
+
+def lc_model():
+    return Pipeline([('p', ColumnTransformer([('c', OneHotEncoder(handle_unknown='ignore'), LC_CATS)])),
+                     ('m', LogisticRegression(C=1, max_iter=2000, solver='liblinear'))])
+
+
 def lc_estimates(C):
-    """Probability that the decision under review was liberal (SCDB lcDispositionDirection), from the question text,
-    issue area, parties, lower court and jurisdiction. Out-of-fold (5 folds) for cases before 2022; test-era cases from
-    a model fitted before 2022; plus a model fitted on everything for pending cases."""
-    cats = ['issueD', 'petParty', 'resParty', 'srcGroup', 'jurisdiction']
+    """Probability that the decision under review was liberal (SCDB lcDispositionDirection), from the issue area, the types of
+    the parties (government level, accused, business, organisation, individual), their interaction with the issue, lower court
+    and jurisdiction. Out-of-fold (5 folds) for cases before 2022; test-era cases from a model fitted before 2022; plus a
+    model fitted on everything for pending cases. Replaces the 2022 text+additive model (test accuracy 70%; now see
+    scripts/lc_direction_eval.py)."""
+    C = lc_features(C.assign(petType=[PT.party_type_from_code(a, b) for a, b in zip(C.petitioner, C.petParty)],
+                             resType=[PT.party_type_from_code(a, b) for a, b in zip(C.respondent, C.resParty)]))
     lab = C.lcDirNum.isin([1, 2])
     y = (C.lcDirNum == 2).astype(int)
     est = pd.Series(0.5, index=C.index)
@@ -426,20 +454,19 @@ def lc_estimates(C):
     for a, b in kf.split(idx):
         tr = pre.loc[idx[a]]
         tr = tr[lab.loc[tr.index]]
-        m = text_model(cats).fit(tr[['text'] + cats], y.loc[tr.index])
-        est.loc[idx[b]] = m.predict_proba(pre.loc[idx[b], ['text'] + cats])[:, 1]
+        m = lc_model().fit(tr[LC_CATS], y.loc[tr.index])
+        est.loc[idx[b]] = m.predict_proba(pre.loc[idx[b], LC_CATS])[:, 1]
     trp = pre[lab.loc[pre.index]]
-    m = text_model(cats).fit(trp[['text'] + cats], y.loc[trp.index])
+    m = lc_model().fit(trp[LC_CATS], y.loc[trp.index])
     post = C[C.term >= TEST[0]]
     if len(post):
-        est.loc[post.index] = m.predict_proba(post[['text'] + cats])[:, 1]
+        est.loc[post.index] = m.predict_proba(post[LC_CATS])[:, 1]
     tl = post[lab.loc[post.index]]
     acc = float(((est.loc[tl.index] > 0.5).astype(int) == y.loc[tl.index]).mean()) if len(tl) else 0
     base = float((y.loc[tl.index] == int(round(y.loc[trp.index].mean()))).mean()) if len(tl) else 0
-    vl = trp
-    acc_val = float(((est.loc[vl.index] > 0.5).astype(int) == y.loc[vl.index]).mean())
+    acc_val = float(((est.loc[trp.index] > 0.5).astype(int) == y.loc[trp.index]).mean())
     allc = C[lab]
-    full = text_model(cats).fit(allc[['text'] + cats], y.loc[allc.index])
+    full = lc_model().fit(allc[LC_CATS], y.loc[allc.index])
     return est, full, {'nTest': int(len(tl)), 'acc': round(acc, 4), 'base': round(base, 4), 'accOof': round(acc_val, 4), 'n': int(len(allc))}
 
 
@@ -1168,7 +1195,9 @@ def main():
         pend.append(f)
     P = pd.DataFrame(pend)
     P['issueD'] = P.issueD.astype(str)
-    P['lcLibD'] = lc_full.predict_proba(P[['text', 'issueD', 'petParty', 'resParty', 'srcGroup', 'jurisdiction']])[:, 1]
+    P['petType'] = [PT.party_type_from_name(n.split(' v. ')[0].split(' ', 2)[-1] if re.match(r'^\d', n) else n.split(' v. ')[0], c, t) for n, c, t in zip([x['c']['n'] for x in pend], P.petParty, P.text)]
+    P['resType'] = [PT.party_type_from_name(n.split(' v. ', 1)[1] if ' v. ' in n else '', c, t) for n, c, t in zip([x['c']['n'] for x in pend], P.resParty, P.text)]
+    P['lcLibD'] = lc_full.predict_proba(lc_features(P)[LC_CATS])[:, 1]
     P['srcRev'] = [srev.get((t, g), 0.6) for t, g in zip(P.term, P.srcGroup)]
     P['courtRev'] = [crev.get(t, crev[max(crev)]) for t in P.term]
     us = [us_feats(ARG.get(a), FCT.get(k), p, r, t) for a, k, p, r, t in zip(P.argKey, P.dk, P.petParty, P.resParty, P.term)]
