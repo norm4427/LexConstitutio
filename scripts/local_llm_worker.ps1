@@ -129,3 +129,10 @@ else { Start-Job2 'doctrine_stances\.py' 'scripts/doctrine_stances.py' 'data/raw
 # data/raw/statecodes/il/PAUSED pauses it; DONE means finished; STOPPED means the server refused (read it, don't retry).
 if ((Test-Path "$repo\data\raw\statecodes\il\DONE") -or (Test-Path "$repo\data\raw\statecodes\il\STOPPED")) { 'finished or stopped: fetch_illinois_code.py' }
 else { Start-Job2 'fetch_illinois_code\.py' 'scripts/fetch_illinois_code.py' 'data/raw/statecodes/il/run.log' '' }
+
+# 24. Lower-court direction second opinion (build_models.lc_estimates): the local model reads each test-era decided case and each
+# pending case, says who won below and the SCDB direction (review store data/raw/lcdir/llm.json). It waits itself while another
+# local-model job holds the GPU. data/raw/lcdir/PAUSED stops it; `python scripts/local_llm_lcdir.py --eval` scores it.
+New-Item -ItemType Directory -Force "$repo\data\raw\lcdir" | Out-Null
+if (Test-Path "$repo\data\raw\lcdir\PAUSED") { 'paused by flag: local_llm_lcdir.py' }
+else { Start-Job2 'local_llm_lcdir\.py' 'scripts/local_llm_lcdir.py' 'data/raw/lcdir/run.log' 'finished \d+' }
