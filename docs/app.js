@@ -1904,7 +1904,7 @@
         Promise.all([ext(), loadData('models', 'MODELS'), loadData('justices', 'JUSTICES')])
           .then(([X, M, J]) => { const el = document.getElementById('case-prediction'); if (token === routeToken && el) { X.casePrediction(el, c.id, M, J); if (!el.innerHTML) el.innerHTML = '<p class="muted-line">The model has no prediction for this case yet (it needs the questions presented and the docket facts).</p>';
             // the forecasts frozen for this case so far (app-forecasts.js, data/forecasts.js)
-            loadScriptOnce('app-forecasts.js').then(() => { if (token === routeToken && el.isConnected) window.LexForecasts.caseHistory(el, c.id); }).catch(() => {}); } })
+            loadScriptOnce('app-forecasts.js').then(() => { if (token === routeToken && el.isConnected) window.LexForecasts.caseHistory(el, c.id, J); }).catch(() => {}); } })
           .catch(() => { const el = document.getElementById('case-prediction'); if (el) el.innerHTML = '<p class="muted-line">The prediction could not be loaded.</p>'; });
       }
     };

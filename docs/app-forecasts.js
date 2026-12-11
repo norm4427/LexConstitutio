@@ -87,7 +87,22 @@
   }
 
   /* ---------------------------------------------------------------- case page: the forecast's history */
-  function caseHistory(el, id) {
+  /* Which justices' predicted votes moved between the last forecast before argument and the first after it (or, if the
+     case has no pair, between its earliest and latest frozen forecasts): moves of 10 points or more, or across 50%. */
+  function moved(c, J) {
+    const S = c.snaps, pre = S.preArg || S.briefs || S.grant, post = S.postArg || S.final;
+    if (!pre || !post || pre === post || !pre.votes || !post.votes) return '';
+    const name = jid => { const j = (J && J.justices || []).find(x => x.id === jid); return esc(j ? (j.last || j.name) : jid); };
+    const side = p => p >= 0.5 ? 'reverse' : 'affirm';
+    const rows = Object.keys(post.votes).filter(k => pre.votes[k] != null).map(k => ({ k, a: pre.votes[k], b: post.votes[k] }))
+      .filter(r => Math.abs(r.b - r.a) >= 0.1 || side(r.a) !== side(r.b)).sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a));
+    const what = S.preArg && S.postArg ? 'after oral argument' : 'since the first frozen forecast';
+    if (!rows.length) return `<p class="st-note">No justice’s predicted vote moved by 10 points or more ${what}.</p>`;
+    return `<div class="st-sub">Justices whose predicted vote moved ${what}</div><ul class="fc-moved">${rows.map(r =>
+      `<li><b>${name(r.k)}</b>: ${pct(r.a)} → ${pct(r.b)} chance of voting to reverse${side(r.a) !== side(r.b) ? ` <span class="st-pill ${r.b >= 0.5 ? 'rev' : 'aff'}">now leans ${side(r.b)}</span>` : ''}</li>`).join('')}</ul>`;
+  }
+
+  function caseHistory(el, id, J) {
     return loadData('forecasts', 'FORECASTS').then(F => {
       const c = F.cases.find(x => x.id === id);
       if (!c || !Object.keys(c.snaps).length) return;
@@ -97,6 +112,7 @@
       el.insertAdjacentHTML('beforeend', `<section class="fc-case" id="fc-case"><div class="st-sub">How this forecast has changed</div>
         <div class="st-scroll"><table class="st-table st-num"><thead><tr><th>Frozen</th><th>Chance of reversal</th><th>Likeliest split</th><th>Model published</th></tr></thead><tbody>${rows}
         ${o ? `<tr class="tot"><td>Decision</td><td colspan="3">${esc(winnerTxt(o))}${o.r != null && o.n ? ', ' + (o.kind === 'aff' ? `${o.n - o.r}–${o.r}` : `${o.r}–${o.n - o.r}`) : ''} <span class="muted-line">(${esc(o.src)})</span></td></tr>` : ''}</tbody></table></div>
+        ${moved(c, J)}
         <p class="st-note">Each row is the forecast the site had published on that day, kept unchanged. <a href="#/forecasts">The full forecast record →</a></p></section>`);
     }).catch(() => {});
   }

@@ -24,3 +24,5 @@
   .fc-wrap h2 { font-size: 21px; }
   .fc-chip { font-size: 12px; }
 }
+.fc-moved { list-style: none; padding: 0; margin: 4px 0 8px; font-size: 14px; display: grid; gap: 4px; }
+.fc-moved .st-pill { margin-left: 6px; }

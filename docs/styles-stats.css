@@ -238,3 +238,9 @@ a.tr-row:hover span { text-decoration: underline; }
 .ov-rep h2 { font-size: 18px; margin: 0 0 6px; }
 .ov-rep-k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); margin-right: 6px; }
 .ov-rep q { font-style: italic; }
+/* Why the model leans this way (case prediction tab) */
+.st-why { list-style: none; padding: 0; margin: 4px 0 6px; display: grid; gap: 8px; max-width: 900px; font-size: 14px; line-height: 1.45; }
+.st-why li { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: start; }
+.st-why .st-pill { justify-self: start; }
+.st-pill.mid { background: transparent; color: var(--ink-3); }
+@media (max-width: 560px) { .st-why li { grid-template-columns: 1fr; gap: 4px; } }

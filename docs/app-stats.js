@@ -480,6 +480,50 @@
     });
   }
 
+  /* ---------------------------------------------------------------- why the model leans this way
+     The groups of facts that matter most to the justices' models overall (average fall in log loss when the group is left
+     out, from each justice's imp list), each with the way this case's facts point. A plain reading of the inputs, not an
+     exact breakdown of this case's numbers: the models are tree ensembles, and the same fact can push justices apart. */
+  function whyLean(c, M, votes) {
+    const tally = {};
+    M.order.forEach(jid => (M.j[jid].imp || []).forEach(([g, , ll]) => { (tally[g] = tally[g] || []).push(ll); }));
+    const avg = Object.entries(tally).map(([g, a]) => [g, a.reduce((x, y) => x + y, 0) / M.order.length]).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]);
+    const names = vs => vs.map(v => esc(v.j.last || v.j.name)).join(', ');
+    const rev = votes.filter(v => v.p >= 0.5), aff = votes.filter(v => v.p < 0.5);
+    const lean = x => Math.abs(x) < 0.1 ? 'only slightly' : Math.abs(x) < 0.3 ? 'somewhat' : 'clearly';
+    const party = { federal: 'the federal government', state: 'a state', local: 'a local government', other: 'a private party' };
+    const R = 'toward reversal', A = 'toward affirmance', N = 'neither way';
+    const say = {
+      'United States position': () => c.us > 0 ? [R, `The United States supports the petitioner${c.usAmicus ? ' as amicus curiae' : ''}, and the justices have usually sided with it.`]
+        : c.us < 0 ? [A, `The United States supports the respondent${c.usAmicus ? ' as amicus curiae' : ''}, and the justices have usually sided with it.`]
+        : [N, 'The United States isn’t taking part, so this weighs on neither side.'],
+      'Oral argument questioning': () => !c.arg ? null : [Math.abs(c.argCourt) < 0.1 ? N : c.argCourt > 0 ? R : A,
+        `The Court questioned the ${c.argCourt > 0 ? 'respondent' : 'petitioner'}’s lawyer ${lean(c.argCourt)} more. The side questioned more tends to lose.`],
+      'Amicus briefs': () => !c.am ? null : [c.am[0] === c.am[1] ? N : c.am[0] > c.am[1] ? R : A,
+        `${c.am[0]} amicus briefs back the petitioner and ${c.am[1]} the respondent. This is one of the weaker signals.`],
+      'Issue area': () => [N, `${esc(c.area)} cases. The issue sets how the other facts are weighed more than it points one way.`],
+      'Parties': () => [N, `${esc(party[c.pet] || c.pet)} against ${esc(party[c.res] || c.res)}. Justices differ in how often they side with governments.`],
+      'Lower court': () => [N, `${esc(c.lowerCourt || c.src)}, and how often the Court has reversed it lately.`]
+    };
+    const dirBelow = () => { const lib = c.lcLib >= 0.5;
+      return [N, `The decision below was probably ${lib ? 'liberal' : 'conservative'}, which pushes the more ${lib ? 'conservative' : 'liberal'} justices toward reversing it.${rev.length && aff.length ? ` With everything else counted, the model has ${names(rev)} voting to reverse and ${names(aff)} voting to affirm.` : ''}`]; };
+    say["Lower court's direction x the justice's lean"] = dirBelow;
+    say['Martin-Quinn ideology x direction below'] = dirBelow;
+    const seen = new Set(), items = [];
+    for (const [g] of avg) {
+      const f = say[g]; if (!f) continue;
+      const key = f === dirBelow ? 'below' : g; if (seen.has(key)) continue;
+      const r = f(); if (!r) continue;
+      seen.add(key); items.push([f === dirBelow ? 'Direction of the decision below' : g, ...r]);
+      if (items.length === 4) break;
+    }
+    if (!items.length) return '';
+    const cls = d => d === R ? 'rev' : d === A ? 'aff' : 'mid';
+    return `<div class="st-sub">Why the model leans this way</div>
+      <ul class="st-why">${items.map(([g, d, t]) => `<li><span class="st-pill ${cls(d)}">${d === N ? 'Mixed or neutral' : d === R ? 'Toward reversal' : 'Toward affirmance'}</span><b>${esc(g)}.</b> ${t}</li>`).join('')}</ul>
+      <p class="st-note">These are the four groups of facts that count most in the justices’ models overall, and which way this case’s facts point. It is a plain reading of the inputs, not an exact breakdown of this forecast: the models combine many facts at once, and the same fact can push different justices different ways.</p>`;
+  }
+
   /* ---------------------------------------------------------------- pending case: predicted votes and split odds */
   function casePrediction(el, id, M, J) {
     const c = M.cases.find(x => x.id === id || id.endsWith('/' + x.d));
@@ -515,6 +559,7 @@
       ['Amicus briefs', c.am ? `${c.am[0]} for the petitioner, ${c.am[1]} for the respondent <span class="muted-line">(${c.am[2]} at the cert stage; side read from the briefing schedule)</span>` : '<span class="muted-line">Merits briefing not complete; not used</span>'],
       ['Oral argument', c.arg ? `The Court questioned the ${c.argCourt > 0 ? 'respondent' : 'petitioner'}’s side more <span class="muted-line">(log ratio of words ${signed(c.argCourt, 2)}; the side questioned more tends to lose)</span>` : '<span class="muted-line">Not argued yet (or no transcript); not used</span>']
     ];
+    const why = whyLean(c, M, votes);
     el.innerHTML = `<section class="st-pred"><h2>Predicted outcome <small>(statistical model)</small></h2>
       <div class="st-market">
         <p class="st-verdict"><b>Likeliest split: ${esc(topLab)}</b> · ${pc(c.dist[topK])} chance <span class="muted-line">(of the ten possible splits, the single most probable; ${winRev ? 'reversal' : 'affirmance'} by any margin: ${pc(pWin)})</span></p>
@@ -526,6 +571,7 @@
       </div>
       <div class="st-sub">What the model sees in this case</div>
       <dl class="st-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      ${why}
       <div class="st-sub">How each justice is predicted to vote</div>
       <div class="st-jv">${votes.map(v => `<a class="st-jrow" href="#/justice/${esc(v.j.id)}" title="${esc(v.j.name)}: ${pct(100 * v.p, 0)} chance of voting for the petitioner">
         <span class="nm">${esc(v.j.name)}</span>
