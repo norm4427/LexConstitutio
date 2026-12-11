@@ -1,7 +1,7 @@
 """The rest of the integrated opinions (see PLANS/opinion-reader.md): every site case that Caselaw Access Project text covers and
 that is not already in docs/data/op/: U.S. Reports vols 1-572 and, for 2014-2020 cases, the S. Ct. reports (vols 134-140).
 Shards are written outside the repo (data/raw/op_r2/) and uploaded to the Cloudflare R2 mirror (public-domain Supreme Court
-opinions only): r2:lex-audio/scotus/op/. The site loads them with <script> tags, so CORS is not involved.
+opinions only): r2:opinions/scotus/op/ (gzip-encoded, via r2_opinions_sync.py). The site loads them with <script> tags, so CORS is not involved.
 
   python scripts/build_opinions_r2.py --fetch    cache CAP volume HTML for the targets (data/raw/opinions_html/<rep>-<vol>.json.gz)
   python scripts/build_opinions_r2.py --build    parse into data/raw/op_r2/<id>.js (resumable; --force redoes)
@@ -18,8 +18,8 @@ import build_case_impact as bci  # noqa: E402
 OUT = 'data/raw/op_r2'
 PARENT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RCLONE = os.path.join(os.path.dirname(PARENT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
-REMOTE = 'r2:lex-audio/scotus/op'
-BASE = 'https://pub-089c6ee41cc346d297cba419495a243c.r2.dev/scotus/op/'
+REMOTE = 'r2:opinions/scotus/op'
+BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/scotus/op/'   # R2 bucket "opinions", gzip-encoded
 
 
 def local_ids():
@@ -148,7 +148,7 @@ def do_build(force):
 
 
 def do_upload():
-    subprocess.run([RCLONE, 'copy', OUT, REMOTE, '--size-only', '--transfers', '16', '--include', '*.js', '--stats-one-line', '--stats', '60s'], check=True)
+    import r2_opinions_sync; r2_opinions_sync.main(['scotus-op'])   # gzipped, to the "opinions" bucket
     r2 = []
     for fn in os.listdir(OUT):
         if fn.endswith('.js'):

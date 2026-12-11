@@ -5,7 +5,7 @@ reader shards, site index files. Input is what scripts/circuit_bulk.py writes (d
   python scripts/build_circuits.py --sample 200       random sample of decisions with matched snippets -> data/raw/circuits/flag_sample.md (for hand checking)
   python scripts/build_circuits.py --shards [--force] opinion reader shards data/raw/circuits/shards/<court>/<year>/<cluster>.js (+ meta/)
   python scripts/build_circuits.py --index            docs/data/circuit-index/<court>-<year>.js, docs/data/circuits.js, docs/data/circuit-sc-cites.js
-  python scripts/build_circuits.py --upload           rclone the shards to r2:lex-audio/circuit/op/ (write only; the owner's runner starts it)
+  python scripts/build_circuits.py --upload           gzip the shards to r2:opinions/circuit/op/ (r2_opinions_sync.py) (write only; the owner's runner starts it)
   python scripts/build_circuits.py --all              flag, shards, index, upload in order (resumable; run detached)
 Options: --root DIR (default data/raw/circuits), --docs-data DIR (default docs/data), --workers N (default 4), --limit N (first N court-year
 files, for tests), --seed N. Run from the repo root. Opinion text is public domain (Free Law Project CourtListener data).
@@ -27,7 +27,7 @@ ROOT = 'data/raw/circuits'
 DOCS = 'docs/data'
 PARENT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RCLONE = os.path.join(os.path.dirname(PARENT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
-REMOTE = 'r2:lex-audio/circuit/op'
+REMOTE = 'r2:opinions/circuit/op'
 SRC = 'CourtListener (Free Law Project); opinion text public domain'
 DUMP = 'CourtListener bulk data (Free Law Project), 2026-09-30 dump'
 RULES = 5                      # bump when the filter changes: flags.json is then recomputed
@@ -1125,9 +1125,8 @@ def do_upload(root):
     src = os.path.join(root, 'shards')
     n = sum(len(fs) for _, _, fs in os.walk(src))
     log('upload:', n, 'shard files ->', REMOTE)
-    subprocess.run([RCLONE, 'copy', src, REMOTE, '--include', '*.js', '--size-only', '--transfers', '16', '--checkers', '16',
-                    '--stats-one-line', '--stats', '60s'], check=True)
-    r = subprocess.run([RCLONE, 'size', REMOTE, '--json'], capture_output=True, text=True)
+    import r2_opinions_sync; r2_opinions_sync.main(['circuit'])   # gzipped, to the "opinions" bucket
+    r = subprocess.run([RCLONE, 'size', REMOTE, '--json', '--s3-no-check-bucket'], capture_output=True, text=True)
     log('upload done; remote:', r.stdout.strip() or r.stderr.strip()[:200])
 
 

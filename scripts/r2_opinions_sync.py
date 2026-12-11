@@ -1,0 +1,66 @@
+"""Upload court opinions to the R2 bucket "opinions" (public https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev).
+
+Opinion text shards are gzipped (mtime 0, so unchanged files give identical bytes) into data/raw/gzop/<part> and
+uploaded with "Content-Encoding: gzip", which browsers unpack themselves; PDFs are uploaded as they are (already
+compressed). The bucket keeps lex-audio's old layout, so only the host in the site's URLs changed.
+
+    python scripts/r2_opinions_sync.py                 # all parts
+    python scripts/r2_opinions_sync.py circuit         # one part: circuit, scotus-op or scotus-pdf
+
+Parts:
+    circuit     data/raw/circuits/shards/**.js      -> r2:opinions/circuit/op/   (build_circuits.py --upload)
+    scotus-op   data/raw/op_r2/*.js                 -> r2:opinions/scotus/op/    (build_opinions_r2.py --upload)
+    scotus-pdf  ../pdf-mirror/scotus/**.pdf         -> r2:opinions/scotus/       (mirror_pdfs.py)
+"""
+import gzip, os, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PARENT = os.path.dirname(ROOT)
+STAGE = os.path.join(ROOT, 'data', 'raw', 'gzop')
+RCLONE = os.path.join(PARENT, 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
+BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/'
+PARTS = {
+    'circuit': (os.path.join(ROOT, 'data', 'raw', 'circuits', 'shards'), 'r2:opinions/circuit/op/', True),
+    'scotus-op': (os.path.join(ROOT, 'data', 'raw', 'op_r2'), 'r2:opinions/scotus/op/', True),
+    'scotus-pdf': (os.path.join(PARENT, 'pdf-mirror', 'scotus'), 'r2:opinions/scotus/', False),
+}
+FLAGS = ['--s3-no-check-bucket', '--transfers', '16', '--checkers', '16', '--stats-one-line', '--stats', '60s']
+
+
+def stage(src, dst):
+    n = 0
+    for d, _, files in os.walk(src):
+        for fn in files:
+            if not fn.endswith('.js'):
+                continue
+            a = os.path.join(d, fn)
+            b = os.path.join(dst, os.path.relpath(a, src))
+            if os.path.exists(b) and os.path.getmtime(b) >= os.path.getmtime(a):
+                continue
+            os.makedirs(os.path.dirname(b), exist_ok=True)
+            with open(a, 'rb') as f:
+                data = gzip.compress(f.read(), 9, mtime=0)
+            with open(b + '.part', 'wb') as f:
+                f.write(data)
+            os.replace(b + '.part', b)
+            n += 1
+    return n
+
+
+def main(parts=None):
+    parts = parts or [p for p in sys.argv[1:] if p in PARTS] or list(PARTS)
+    for p in parts:
+        src, remote, gz = PARTS[p]
+        if gz:
+            dst = os.path.join(STAGE, p)
+            print(f'{p}: {stage(src, dst)} files gzipped', flush=True)
+            subprocess.run([RCLONE, 'copy', dst, remote, '--include', '*.js', '--checksum', *FLAGS,
+                            '--header-upload', 'Content-Encoding: gzip',
+                            '--header-upload', 'Content-Type: application/javascript; charset=utf-8'], check=True)
+        else:
+            subprocess.run([RCLONE, 'copy', src, remote, '--include', '*.pdf', '--size-only', *FLAGS,
+                            '--header-upload', 'Content-Type: application/pdf'], check=True)
+
+
+if __name__ == '__main__':
+    main()
