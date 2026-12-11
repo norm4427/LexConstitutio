@@ -67,3 +67,9 @@ the recommendation, and what was done in the meantime (if anything). The owner r
 - **Restart local jobs after a PC reboot?** On Dec 9 the PC restarted at 12:31 AM and the model sat idle about 16 hours. A Windows scheduled task that runs `scripts/local_llm_worker.ps1` at logon would fix that and uses no Claude usage. Recommendation: yes. It changes Windows settings, so it was not set up without your go-ahead.
 
 - **Course outline classic readings (Dec 10): done.** Owner said yes. 69 classic articles in 42 of 106 weeks, shown as their own section (scripts/syllabi_kw.txt `classic` lines). Picked from the standard canon where the index has the work; not checked against any one school's syllabus. Bickel, Gunther, Bell, Black, Brest, Cover, Fiss, Friendly, Bator and Michelman pieces are not in the index, so those weeks have none.
+
+## Dec 11 2026 (owner)
+- Prediction model text features (PLANS/prediction-text-features.md): go now; bulk work on the local model.
+- Research assistant phase 3: start after the weekly reset on Dec 14.
+- Review of the ~600 unreviewed local AI briefs with Sonnet (about 4-6% of a week): start after the Dec 14 reset. AI brief writing itself stays paused.
+- Readers' data-error reports: left for now.
