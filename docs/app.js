@@ -2286,6 +2286,8 @@
           `${CS.items.length} syllabi that professors at ${csSchools} schools have posted publicly, from Con Law I to Federal Courts, linked to the school's own copy.`, 'See how it is taught', 'Browse syllabi')}
         ${opt('#/quiz', coverArt({ icon: 'cards', a: '222 158 52', b: '150 60 60', kicker: 'Flashcards', title: 'Flashcards and games', sub: 'Spaced repetition' }), 'Flashcards',
           `Cards on ${fmt(stat('flashcards', 1700))} cases and terms that come back just before you would forget them, with games, decks and settings, and your stats.`, 'Study daily', 'Start studying')}
+        ${opt('#/rights', coverArt({ icon: 'search', a: '60 120 160', b: '170 80 70', kicker: 'Your rights', title: 'In the Court’s words', sub: 'Everyday questions' }), 'Your rights',
+          'Can the police search my phone? Can my school punish me for what I say? Everyday questions answered with the Supreme Court’s own words, with a link to each passage.', 'Know where you stand', 'Read the questions')}
       </section></div>`;
     });
   }
@@ -4427,7 +4429,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', incorporation: 'corner', words: 'corner', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', incorporation: 'corner', words: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4451,6 +4453,7 @@
       case 'justices': viewJustices(); break;
       case 'overruled': viewOverruled(params); break;
       case 'incorporation': window.LexResearch ? LexResearch.viewIncorp(params) : viewNotFound(); break;
+      case 'rights': { const tk = routeToken; loadScriptOnce('app-rights.js').then(() => { if (tk === routeToken) window.LexRights.view(params); }).catch(() => { app.innerHTML = '<div class="prose"><h1>Couldn\'t load this section</h1><p>Please reload the page.</p></div>'; }); break; }
       case 'words': { const tk = routeToken; loadScriptOnce('app-words.js').then(() => { if (tk === routeToken) window.LexWords.view(params); }).catch(() => { app.innerHTML = '<div class="prose"><h1>Couldn\'t load this section</h1><p>Please reload the page.</p></div>'; }); break; }
       case 'network': if (window.LexNetwork) LexNetwork.view(app, decodeURIComponent(seg.slice(1).join('/'))); else viewNotFound(); break;
       case 'issue': viewIssue(decodeURIComponent(seg[1] || ''), params); break;

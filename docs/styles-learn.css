@@ -209,3 +209,21 @@ a.done .syl-wn { background: var(--accent); border-color: var(--accent); color: 
 .csy-empty { margin-top: 24px; color: var(--ink-3); }
 .csy-foot { margin-top: 34px; font-size: 13px; color: var(--ink-3); max-width: 70ch; }
 @media (max-width: 640px) { .csy-rows { grid-template-columns: 1fr; } .csy-search { flex-basis: 100%; max-width: none; } }
+/* Your rights (#/rights, app-rights.js) */
+.rq-find input { width: 100%; max-width: 520px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-elev); color: var(--ink); font-size: 16px; margin-top: 6px; }
+.rq-wrap { max-width: 860px; }
+.rq-group h2 { margin: 26px 0 8px; }
+.rq-q { scroll-margin-top: 130px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); margin: 0 0 8px; }
+.rq-q > summary { cursor: pointer; padding: 12px 16px; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-weight: 600; list-style: none; }
+.rq-q > summary::-webkit-details-marker { display: none; }
+.rq-q > summary::before { content: '+'; color: var(--ink-2); font-weight: 400; margin-right: -4px; }
+.rq-q[open] > summary::before { content: '−'; }
+.rq-q > summary > span:first-of-type { flex: 1; }
+.rq-n { color: var(--ink-2); font-weight: 400; font-size: 13px; white-space: nowrap; }
+.rq-body { padding: 0 16px 10px; }
+.rq-case { padding: 10px 0; border-top: 1px solid var(--line); }
+.rq-case-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 6px; }
+.rq-quote { margin: 6px 0 10px; padding: 2px 0 2px 14px; border-left: 3px solid var(--accent); }
+.rq-quote p { margin: 0 0 4px; font-family: var(--serif, Georgia, serif); font-size: 16.5px; line-height: 1.55; }
+.rq-quote footer { font-size: 13px; color: var(--ink-2); }
+.rq-link { font-size: 13px; margin: 4px 0 0; }
