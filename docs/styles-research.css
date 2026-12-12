@@ -43,3 +43,9 @@
 .rc-trail .m, .rc-why { font-size: 12.5px; color: var(--ink-3); }
 .rc-trail li.rc-day { border: 0; padding: 18px 0 4px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
 .rc-rel .rc-why { font-style: italic; }
+/* Data page: version and citation */
+.dv-cite { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--bg-elev); margin: 10px 0; }
+.dv-cite-text { margin: 0 0 10px; font-family: var(--serif, Georgia, serif); line-height: 1.5; overflow-wrap: anywhere; }
+.dv-cite-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.dv-notes { padding-left: 18px; }
+.dv-notes > li { margin: 6px 0; }

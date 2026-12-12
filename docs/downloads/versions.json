@@ -1,0 +1,43 @@
+[
+ {
+  "v": "2026.12.12",
+  "date": "2026-12-12",
+  "notes": [
+   "First versioned release"
+  ],
+  "fv": {
+   "articles.csv": "2026.12.12",
+   "cases.csv": "2026.12.12",
+   "overruled.csv": "2026.12.12",
+   "overruled.json": "2026.12.12",
+   "trends.csv": "2026.12.12",
+   "trends.json": "2026.12.12"
+  },
+  "files": {
+   "articles.csv": {
+    "sha": "f21fcd0b1ccc1625",
+    "rows": 27789
+   },
+   "cases.csv": {
+    "sha": "f8844b000e64c4a4",
+    "rows": 29116
+   },
+   "overruled.csv": {
+    "sha": "9ccfd66a93930297",
+    "rows": 313
+   },
+   "overruled.json": {
+    "sha": "fe813734769634ca",
+    "rows": null
+   },
+   "trends.csv": {
+    "sha": "cc308e0034a1a73c",
+    "rows": 232
+   },
+   "trends.json": {
+    "sha": "5ee1f22eab67a9b8",
+    "rows": null
+   }
+  }
+ }
+]

@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use these files, please cite them as below, and cite the Supreme Court Database for the case and trends files."
+type: dataset
+title: "Lex Constitutio open data: Supreme Court cases, overruled precedents, Term trends and constitutional law article metadata"
+authors:
+  - name: "Lex Constitutio"
+version: "2026.12.12"
+date-released: "2026-12-12"
+url: "https://lexconstitutio.com/#/data"
+repository-artifact: "https://lexconstitutio.com/downloads/"
+references:
+  - type: database
+    title: "The Supreme Court Database"
+    authors:
+      - family-names: Spaeth
+        given-names: Harold J.
+      - name: "et al."
+    url: "http://scdb.wustl.edu/"
+  - type: database
+    title: "Constitution of the United States of America: Analysis and Interpretation (Table of Supreme Court Decisions Overruled by Subsequent Decisions)"
+    authors:
+      - name: "Congressional Research Service, Library of Congress"
+    url: "https://constitution.congress.gov/resources/decisions-overruled/"
+  - type: database
+    title: "OpenAlex"
+    authors:
+      - name: "OurResearch"
+    url: "https://openalex.org/"

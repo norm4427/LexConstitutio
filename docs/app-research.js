@@ -278,6 +278,10 @@
     app().innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
     Promise.all([loadGlobal('downloads', 'DOWNLOADS').catch(() => ({})), loadGlobal('feeds', 'FEEDS').catch(() => null)]).then(([D, F]) => {
       if (!/^#\/data/.test(location.hash)) return;
+      const DF = D.files || D, ver = D.version || '', vdate = D.date ? new Date(D.date + 'T12:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+      const ttl = 'Lex Constitutio open data: Supreme Court cases, overruled precedents, Term trends and constitutional law article metadata';
+      const cite = `Lex Constitutio, ${ttl} (version ${ver}, ${vdate}), https://lexconstitutio.com/#/data`;
+      const bib = `@misc{lexconstitutio_data_${ver.replace(/\./g, '_')},\n  author = {{Lex Constitutio}},\n  title = {{${ttl}}},\n  version = {${ver}},\n  year = {${(D.date || '').slice(0, 4)}},\n  url = {https://lexconstitutio.com/#/data}\n}`;
       const abs = p => 'https://lexconstitutio.com/' + p;
       const feeds = (F && F.feeds) || [];
       const main = feeds.filter(f => !/^(topic|author)-/.test(f.id)), topics = feeds.filter(f => /^topic-/.test(f.id)), authors = feeds.filter(f => /^author-/.test(f.id));
@@ -288,8 +292,14 @@
         <p>Free downloads of the site’s data, and feeds to follow new articles and decisions in a feed reader (no account or email needed).</p>
         <h2>Downloads</h2>
         <div class="st-scroll"><table class="st-table ov-table"><thead><tr><th>File</th><th>What it holds</th><th>Rows</th><th>Size</th><th>Sources</th></tr></thead><tbody>
-        ${DL.map(([f, t, d, s]) => { const info = D[f] || {}; return `<tr><td data-l="File"><a href="downloads/${f}" download>${esc(t)}</a><div class="m">${f}</div></td><td data-l="Holds">${esc(d)}</td><td data-l="Rows">${info.rows != null ? fmt(info.rows) : '—'}</td><td data-l="Size">${info.bytes ? kb(info.bytes) : '—'}</td><td data-l="Sources">${esc(s)}</td></tr>`; }).join('')}
+        ${DL.map(([f, t, d, s]) => { const info = DF[f] || {}; return `<tr><td data-l="File"><a href="downloads/${f}" download>${esc(t)}</a><div class="m">${f}${info.v ? ` · version ${esc(info.v)}` : ''}</div></td><td data-l="Holds">${esc(d)}</td><td data-l="Rows">${info.rows != null ? fmt(info.rows) : '—'}</td><td data-l="Size">${info.bytes ? kb(info.bytes) : '—'}</td><td data-l="Sources">${esc(s)}</td></tr>`; }).join('')}
         </tbody></table></div>
+        ${ver ? `<h2>Version and how to cite</h2>
+        <p>These files are version <b>${esc(ver)}</b> (${esc(vdate)}). A new version is made only when a file's contents change; each file above shows the version in which it last changed.</p>
+        <div class="dv-cite"><p class="dv-cite-text">${esc(cite)}</p>
+        <div class="dv-cite-btns"><button class="btn btn-ghost btn-sm" data-copy="${esc(cite)}" data-what="Citation">Copy citation</button><button class="btn btn-ghost btn-sm" data-copy="${esc(bib)}" data-what="BibTeX">Copy BibTeX</button><a class="btn btn-ghost btn-sm" href="downloads/CITATION.cff" download>CITATION.cff</a><a class="btn btn-ghost btn-sm" href="downloads/versions.json" download>All versions (JSON)</a></div></div>
+        <p class="muted-line">If you use the case or trends files, cite the Supreme Court Database as well.</p>
+        ${(D.history || []).length ? `<details${(D.history || []).length < 2 ? '' : ' open'}><summary>Change notes</summary><ul class="dv-notes">${D.history.map(h => `<li><b>${esc(h.v)}</b> <span class="muted-line">${esc(h.date)}</span><ul>${(h.notes || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul></li>`).join('')}</ul></details>` : ''}` : ''}
         <h2>Credits and licence</h2>
         <ul>
           <li><b>Supreme Court Database</b> (Harold J. Spaeth et al., Washington University Law): case identifiers, Terms, dates, issue areas, votes and precedent-alteration codes. Cite it if you use the case or trends files.</li>
@@ -300,12 +310,12 @@
         </ul>
         <p>The compilation (matching, checking and layout) is Lex Constitutio’s. Use it freely for research and teaching with credit to <em>Lex Constitutio</em> and the sources above; the sources’ own terms apply to their parts.</p>
         <h2>Feeds</h2>
-        <p>Atom feeds, rebuilt whenever the site’s data is refreshed (<code>python scripts/build_feeds.py</code>). Paste an address into any feed reader.</p>
+        <p>Atom feeds, updated whenever the site’s data is refreshed. Paste an address into any feed reader.</p>
         ${main.length ? `<ul class="rc-feeds">${main.map(frow).join('')}</ul>` : '<p class="muted-line">Feeds are not built yet.</p>'}
         ${topics.length ? `<details><summary>One feed per topic (${topics.length})</summary><ul class="rc-feeds">${topics.map(frow).join('')}</ul></details>` : ''}
         ${authors.length ? `<details><summary>One feed per frequent author (${authors.length})</summary><p class="muted-line">Authors with 15 or more articles in the index. Other authors’ pages have no feed.</p><ul class="rc-feeds">${authors.map(frow).join('')}</ul></details>` : ''}
       </div></div>`;
-      app().querySelectorAll('[data-copy]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copy).then(() => toast('Feed address copied')));
+      app().querySelectorAll('[data-copy]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copy).then(() => toast((b.dataset.what || 'Feed address') + ' copied')));
     });
   }
 
