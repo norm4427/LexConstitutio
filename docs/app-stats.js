@@ -81,7 +81,7 @@
     const y0 = opt.yMin ?? Math.min(...ys), y1 = opt.yMax ?? Math.max(...ys);
     const X = v => L + (W - L - R) * (v - x0) / ((x1 - x0) || 1), Y = v => T + (H - T - B) * (1 - (v - y0) / ((y1 - y0) || 1));
     const ticks = opt.yTicks || [y0, (y0 + y1) / 2, y1];
-    const xt = []; const step = Math.max(1, Math.ceil((x1 - x0) / 6 / 5) * 5); for (let v = Math.ceil(x0 / step) * step; v <= x1; v += step) xt.push(v);
+    const xt = []; const step = x1 - x0 <= 8 ? (x1 - x0 <= 4 ? 1 : 2) : Math.max(1, Math.ceil((x1 - x0) / 6 / 5) * 5); for (let v = Math.ceil(x0 / step) * step; v <= x1; v += step) xt.push(v);
     const band = pts[0][2] != null ? `<path class="st-band" d="M${pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[2]).toFixed(1)).join('L')}L${pts.slice().reverse().map(p => X(p[0]).toFixed(1) + ',' + Y(p[3]).toFixed(1)).join('L')}Z"/>` : '';
     const ref = opt.ref != null ? `<line class="st-ref" x1="${L}" x2="${W - R}" y1="${Y(opt.ref)}" y2="${Y(opt.ref)}"/>` : '';
     return `<div class="st-lc"><svg class="st-line" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(opt.label || '')}">
@@ -115,6 +115,7 @@
         ${r.mq != null ? `<div><b>${r.mq.toFixed(2)}</b><span>career mean Martin–Quinn score (negative = liberal) · ${ordinal(r.mqRank)} most liberal of ${R.nMq}</span></div>` : ''}
       </div>
       ${r.elig ? `<div class="st-sub">Every justice with ${R.minVotes}+ votes, by liberal votes relative to colleagues · <span class="st-key"><i class="k-hi"></i>${esc(j.last || j.name)}</span> <span class="st-key"><i class="k-ring"></i>current Court</span></div>${strip(libItems, j.id, sitting, '← more liberal than colleagues', 'more conservative than colleagues →', v => Math.abs(v).toFixed(1) + (v <= 0 ? ' pts more liberal' : ' pts more conservative') + ' than colleagues')}` : ''}
+      <div id="st-ideal"></div>
       ${r.mqTerms ? `<div class="st-sub">Martin–Quinn score by term, with 95% interval (negative = liberal)</div>${line(r.mqTerms.map(t => [t[0], t[1], t[2], t[3]]), { ref: 0, label: 'Martin–Quinn score by term', fmtY: v => v.toFixed(1), fmtTip: p => p[1].toFixed(2) + ' (95% interval ' + p[2].toFixed(2) + ' to ' + p[3].toFixed(2) + ')' })}
         <div class="st-sub">All justices with Martin–Quinn scores, by career mean</div>${strip(mqItems, j.id, sitting, '← liberal', 'conservative →', v => 'career Martin–Quinn ' + v.toFixed(2))}` : ''}
       ${r.terms.length > 1 ? `<div class="st-sub">Share of votes in the liberal direction, by term (SCDB)</div>${line(r.terms.map(t => [t[0], t[1]]), { yMin: 0, yMax: 100, yTicks: [0, 50, 100], ref: 50, label: 'Liberal votes by term', fmtY: v => v + '%', fmtTip: p => pct(p[1]) })}` : ''}
@@ -138,10 +139,26 @@
     const method = `<details class="st-method"><summary>How these scores are computed</summary>
       <p><b>Data.</b> Every vote in the ${SCDB} (Spaeth et al., 2026 Release 01 and Legacy Release 07, 1791–2025) in cases decided with an opinion. Martin–Quinn scores: <a href="${esc(R.mqUrl)}" target="_blank" rel="noopener">${esc(R.mqSrc)}</a>; the latest public release ends with the 2021 Term, so later terms have none.</p>
       <p><b>Liberal–conservative.</b> SCDB codes each vote liberal or conservative by issue (for example, pro-defendant in criminal cases is liberal; pro-business in economic cases is conservative). The score is the share of liberal votes. Because the cases the Court takes change over time, the comparison that counts is against the colleagues who sat in the same cases: for each vote, the justice's vote minus the share of liberal votes among the others, averaged.</p>
+      <p><b>Lex Constitutio score.</b> A one-dimensional item-response model fitted to every vote in cases decided by a divided Court since 1946, letting each justice's position drift a little from term to term (the same approach as Martin–Quinn). It tracks Martin–Quinn closely (correlation 0.96 over the terms both cover) and continues past 2021. Negative is liberal; the shaded band is an approximate 95% interval.</p>
       <p><b>Institutionalism.</b> Five measurable behaviors, each also measured against the colleagues in the same cases: voting with the majority; not writing separately; not concurring only in the judgment; not joining decisions that formally overrule precedent; and not joining decisions that declare a federal, state or local law unconstitutional. The two last components count only decisions where the Court did overrule or strike down, so a vote to overrule or invalidate in dissent is not captured; they are shrunk toward zero when there are few such decisions (difference ÷ (decisions + ${R.shrink})). Each component is converted to a z-score across justices, signed so that higher is more institutional, and averaged; the result is shown as a percentile. SCDB has no variable for whether a ruling is narrow or broad, so that dimension is left out. The components are not independent of ideology: in a Court with a stable majority, members of the minority dissent more and join fewer overrulings.</p>
       <p class="attrib">These scores are calculated from the Supreme Court Database's data; they are not ratings published by its authors.</p>
     </details>`;
     el.innerHTML = `<h2 class="section-h">Ratings</h2><div class="st-two">${ideo}${inst}</div>${method}${M && M.j[j.id] ? modelPanel(M, M.j[j.id], j) : ''}`;
+    A.loadData('ideal', 'IDEAL').then(I => { const box = el.querySelector('#st-ideal'); if (box) box.innerHTML = idealPanel(I, j, sitting, nameOf); }).catch(() => {});
+  }
+  // The site's own yearly ideology scores (dynamic one-dimensional item-response model fitted to SCDB votes in divided cases).
+  function idealPanel(I, j, sitting, nameOf) {
+    const s = I.j[j.id];
+    if (!s || !s.length) return '';
+    const last = s[s.length - 1];
+    const cur = Object.entries(I.j).filter(([id, v]) => sitting.has(id) && v.length && v[v.length - 1][0] === I.last).map(([id, v]) => ({ id, name: nameOf[id] || id, v: v[v.length - 1][1] }));
+    const showCur = sitting.has(j.id) && cur.length > 2;
+    const rank = showCur ? cur.slice().sort((a, b) => a.v - b.v).findIndex(d => d.id === j.id) + 1 : 0;
+    const f2 = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+    return `<div class="st-sub">Lex Constitutio score by term, ${s[0][0]}–${last[0]}, with approximate 95% interval (negative = liberal)</div>
+      <div class="st-kpis"><div><b>${f2(last[1])}</b><span>${last[0]} Term score${rank ? ` · ${rank <= cur.length / 2 ? (rank === 1 ? '' : ordinal(rank) + ' ') + 'most liberal' : (rank === cur.length ? '' : ordinal(cur.length + 1 - rank) + ' ') + 'most conservative'} of the ${cur.length} current justices` : ''}</span></div></div>
+      ${s.length > 1 ? line(s, { ref: 0, label: 'Lex Constitutio ideology score by term', fmtY: v => v.toFixed(1), fmtTip: p => f2(p[1]) + ' (95% interval ' + f2(p[2]) + ' to ' + f2(p[3]) + ')' }) : ''}
+      ${showCur ? `<div class="st-sub">The current Court, ${I.last} Term</div>${strip(cur, j.id, new Set(), '← liberal', 'conservative →', v => I.last + ' score ' + f2(v))}` : ''}`;
   }
   const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 
