@@ -10,16 +10,17 @@
   const GROUP_HUE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
   const GROUP_HUE_DARK = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
   const CAMP_HUE = ['var(--ck0)', 'var(--ck1)', 'var(--ck2)'];   // the palette's first three slots (safe for any pairing), stepped per theme in styles-doctrines.css
-  const SRC = { 1: 'Guide or leading opinion', 2: 'Topic tag (AI)', 4: 'Supreme Court Database issue' };
+  const SRC = { 1: 'Guide or leading opinion', 2: 'Topic tag (AI)', 4: 'Supreme Court Database issue', 8: 'Named in the summary' };
+  const majors = X => X.d.filter(d => !d[6]), minorsOf = (X, pid) => X.d.filter(d => d[6] === pid);
   const AI_NOTE = '<span class="dc-ai" title="Written or assigned by an AI model (Claude or the local Qwen model) and spot-checked; it can be wrong.">AI</span>';
 
   const groupStyle = (G, gid) => { const i = G.findIndex(g => g[0] === gid); return `--g:${GROUP_HUE[i]};--gd:${GROUP_HUE_DARK[i]}`; };
 
   /* ---------------------------------------------------------------- the map (home page and index) */
   function mapHtml(X, big) {
-    const max = Math.max(...X.d.map(d => d[4] + d[5]));
+    const max = Math.max(...majors(X).map(d => d[4] + d[5]));
     return `<div class="dmap${big ? ' dmap-big' : ''}" role="list">${X.groups.map(([gid, gname]) => {
-      const ds = X.d.filter(d => d[2] === gid);
+      const ds = majors(X).filter(d => d[2] === gid);
       return `<section class="dmap-g" style="${groupStyle(X.groups, gid)}" role="listitem" aria-label="${esc(gname)}">
         <h3 class="dmap-gh"><i aria-hidden="true"></i>${esc(gname)}</h3>
         <div class="dmap-tiles">${ds.map(d => {
@@ -47,7 +48,7 @@
   function mountHome(el) {
     loadData('doctrines-index', 'DOCTRINES_INDEX').then(X => {
       if (!el.isConnected) return;
-      el.innerHTML = `<div class="section-head"><div><h2>Explore by doctrine</h2><p>${X.d.length} doctrines in ${X.groups.length} groups. Each tile is sized by how much material the site has on it; open one for its cases, articles, guide sections and the positions people take.</p></div><a class="link-arrow" href="#/doctrines">All doctrines →</a></div>${mapHtml(X)}`;
+      el.innerHTML = `<div class="section-head"><div><h2>Explore by doctrine</h2><p>${majors(X).length} doctrines in ${X.groups.length} groups. Each tile is sized by how much material the site has on it; open one for its cases, articles, guide sections and the positions people take.</p></div><a class="link-arrow" href="#/doctrines">All doctrines →</a></div>${mapHtml(X)}`;
       wireTips(el);
     }).catch(() => { el.remove(); });
   }
@@ -58,9 +59,9 @@
       app.innerHTML = `<div class="fade-in"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Doctrines</span></div>
         <h1>Doctrines</h1>
-        <p>${X.d.length} doctrines of constitutional law, each with its leading cases, the scholarship, the Guide and advanced doctrine sections that teach it, and the camps people fall into. Tap a tile to open it.</p></div>
+        <p>${majors(X).length} major doctrines of constitutional law, each with its leading cases, the scholarship, the Guide and advanced doctrine sections that teach it, and the camps people fall into, plus ${X.d.length - majors(X).length} narrower doctrines listed under them below. Tap a tile to open it.</p></div>
         <section class="section" style="padding-top:28px">${mapHtml(X, true)}</section>
-        <section class="section"><div class="dlist">${X.groups.map(([gid, gname]) => `<div class="dlist-g" style="${groupStyle(X.groups, gid)}"><h2><i aria-hidden="true"></i>${esc(gname)}</h2><ul class="mini-list">${X.d.filter(d => d[2] === gid).map(d => `<li><a class="t" href="#/doctrines/${esc(d[0])}">${esc(d[1])}</a><div class="m">${esc(d[3])}</div></li>`).join('')}</ul></div>`).join('')}</div>
+        <section class="section"><div class="dlist">${X.groups.map(([gid, gname]) => `<div class="dlist-g" style="${groupStyle(X.groups, gid)}"><h2><i aria-hidden="true"></i>${esc(gname)}</h2><ul class="mini-list">${majors(X).filter(d => d[2] === gid).map(d => { const mn = minorsOf(X, d[0]); return `<li><a class="t" href="#/doctrines/${esc(d[0])}">${esc(d[1])}</a><div class="m">${esc(d[3])}</div>${mn.length ? `<div class="dl-minor">${mn.map(x => `<a href="#/doctrines/${esc(x[0])}" title="${esc(x[3])}">${esc(x[1])}</a>`).join('')}</div>` : ''}</li>`; }).join('')}</ul></div>`).join('')}</div>
         <p class="attrib">Doctrine descriptions are written by Claude (AI). Counts are the cases and articles linked on each page.</p></section></div>`;
       wireTips(app);
     });
@@ -79,7 +80,8 @@
     withData([['doctrines', 'DOCTRINES']], D => {
       const d = D.d.find(x => x.id === id);
       if (!d) { app.innerHTML = '<div class="prose"><h1>Doctrine not found</h1><p><a href="#/doctrines">All doctrines →</a></p></div>'; return; }
-      const by = ['camps', 'method', 'justices'].includes(params.get('by')) ? params.get('by') : '';
+      const by = [d.camps.length ? 'camps' : '', 'method', 'justices'].includes(params.get('by')) ? params.get('by') : '';
+      const parent = d.parent && D.d.find(x => x.id === d.parent), minors = D.d.filter(x => x.parent === d.id);
       const gname = (D.groups.find(g => g[0] === d.group) || [0, ''])[1];
       const artById = C.articleById || (C.articleById = new Map(C.articleList().map(a => [a.id, a])));
       const tab = (k, t) => `<a href="${hashFor('doctrines/' + d.id, k ? { by: k } : {})}" class="${by === k ? 'on' : ''}"${by === k ? ' aria-current="page"' : ''}>${t}</a>`;
@@ -90,12 +92,13 @@
         ...d.corner.map(c => `<a class="dc-study" href="#/corner/${esc(c)}"><small>Originalist's Corner</small><b>${esc(cornerNames[c] || c)}</b></a>`),
       ].join('');
       app.innerHTML = `<div class="fade-in dc" style="${groupStyle(D.groups, d.group)}"><div class="page-head">
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/doctrines">Doctrines</a><span>/</span><span>${esc(gname)}</span></div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/doctrines">Doctrines</a><span>/</span>${parent ? `<a href="#/doctrines/${esc(parent.id)}">${esc(parent.name)}</a>` : `<span>${esc(gname)}</span>`}</div>
         <h1>${esc(d.name)}</h1>
         <p class="dc-blurb">${esc(d.blurb)} ${AI_NOTE}</p>
-        <div class="dc-counts"><span><b>${fmt(d.nCases)}</b> cases</span><span><b>${fmt(d.nArticles)}</b> articles</span><span><b>${d.camps.length}</b> camps</span></div>
+        <div class="dc-counts"><span><b>${fmt(d.nCases)}</b> cases</span><span><b>${fmt(d.nArticles)}</b> articles</span>${d.camps.length ? `<span><b>${d.camps.length}</b> camps</span>` : ''}${parent ? `<span>Part of <a href="#/doctrines/${esc(parent.id)}">${esc(parent.name)}</a></span>` : ''}</div>
+        ${minors.length ? `<div class="dc-minors"><span>Narrower doctrines</span>${minors.map(x => `<a class="chip" href="#/doctrines/${esc(x.id)}" title="${esc(x.blurb)}">${esc(x.name)}</a>`).join('')}</div>` : ''}
         ${study ? `<div class="dc-studyrow">${study}</div>` : ''}
-        <div class="dc-by"><span>Organize by</span><nav class="seg" aria-label="Organize by">${tab('', 'Material')}${tab('camps', 'Doctrine camps')}${tab('method', 'Interpretive method')}${tab('justices', 'Justices')}</nav></div>
+        <div class="dc-by"><span>Organize by</span><nav class="seg" aria-label="Organize by">${tab('', 'Material')}${d.camps.length ? tab('camps', 'Doctrine camps') : ''}${tab('method', 'Interpretive method')}${tab('justices', 'Justices')}</nav></div>
       </div><div class="section dc-body" id="dc-body"></div></div>`;
       const body = document.getElementById('dc-body');
       if (by === 'camps') renderCamps(body, D, d, artById);
@@ -114,20 +117,21 @@
     const cur = arts.slice(0, d.nCurArt), other = arts.slice(d.nCurArt);
     const srcChip = (v, t) => `<a class="chip${f === v ? ' on' : ''}" href="${hashFor('doctrines/' + d.id, v ? { src: v } : {})}">${t}</a>`;
     const state = { cases: 25, arts: 20 };
-    const casesHtml = () => rest.slice(0, state.cases).map(([cid, s]) => caseLi(D, cid, ` · <span class="dc-src">${[1, 2, 4].filter(b => s & b).map(b => SRC[b]).join(', ')}</span>`)).join('');
+    const casesHtml = () => rest.slice(0, state.cases).map(([cid, s]) => caseLi(D, cid, ` · <span class="dc-src">${[1, 2, 4, 8].filter(b => s & b).map(b => SRC[b]).join(', ')}</span>`)).join('');
     body.innerHTML = `<div class="dc-cols">
       <div><h2>Cases</h2>
-        <div class="chip-row" data-keep-scroll>${srcChip(0, 'All')}${srcChip(1, 'Guide & leading')}${srcChip(2, 'Topic tags (AI)')}${srcChip(4, 'Supreme Court Database')}</div>
-        ${!f && key.length ? `<h3 class="dc-h3">Key cases</h3><ul class="mini-list">${key.map(cid => caseLi(D, cid)).join('')}</ul><h3 class="dc-h3">More cases, most cited first</h3>` : ''}
+        <div class="chip-row" data-keep-scroll>${srcChip(0, 'All')}${srcChip(1, d.parent ? 'Leading cases' : 'Guide & leading')}${d.parent ? srcChip(8, 'Named in the summary') : srcChip(2, 'Topic tags (AI)') + srcChip(4, 'Supreme Court Database')}</div>
+        ${!f && key.length ? `<h3 class="dc-h3">Key cases</h3><ul class="mini-list">${key.map(cid => caseLi(D, cid)).join('')}</ul>${rest.length ? '<h3 class="dc-h3">More cases, most cited first</h3>' : ''}` : ''}
         <ul class="mini-list" id="dc-cases">${casesHtml()}</ul>${more('cases', rest.length, state.cases)}
         ${d.nCases > d.cases.length ? `<p class="muted-line">Showing the ${fmt(d.cases.length)} most cited of ${fmt(d.nCases)}.</p>` : ''}
       </div>
       <div><h2>Articles</h2>
         ${cur.length ? `<h3 class="dc-h3">Reading list</h3><ul class="mini-list">${cur.map(artLi).join('')}</ul><h3 class="dc-h3">More scholarship, most cited first</h3>` : ''}
+        ${arts.length ? '' : '<p class="muted-line">No article in the index names this doctrine in its title or abstract yet.</p>'}
         <ul class="mini-list" id="dc-arts">${other.slice(0, state.arts).map(artLi).join('')}</ul>${more('arts', other.length, state.arts)}
         <p class="muted-line"><a href="${hashFor('search', { q: d.name.replace(/&/g, ' ') })}">Search all articles for “${esc(d.name)}” →</a></p>
       </div></div>
-      <p class="attrib">Cases come from the Guide and advanced doctrine lists, the case topic tags (assigned by a local AI model) and the Supreme Court Database issue codes (Spaeth et al.), and are ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles are the Guide's reading lists, then articles whose title, or abstract, names the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>`;
+      ${d.parent ? `<p class="attrib">Leading cases chosen by Claude (AI); more cases are those whose summary (supremecourt.gov holding or Oyez description) names the doctrine, within ${esc((D.d.find(x => x.id === d.parent) || {}).name || '')} or flagged constitutional, ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles: titles, or abstracts, that name the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>` : `<p class="attrib">Cases come from the Guide and advanced doctrine lists, the case topic tags (assigned by a local AI model) and the Supreme Court Database issue codes (Spaeth et al.), and are ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles are the Guide's reading lists, then articles whose title, or abstract, names the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>`}`;
     body.addEventListener('click', e => {
       const b = e.target.closest('[data-more]'); if (!b) return;
       if (b.dataset.more === 'cases') { state.cases += 25; document.getElementById('dc-cases').innerHTML = casesHtml(); b.outerHTML = more('cases', rest.length, state.cases); }

@@ -66,6 +66,7 @@ def lab_with_ops(did, camps):
 
 problems = []
 docs = []
+fullSrc = {}   # every case a major doctrine collected, before the cap (minor doctrines draw their extra cases from it)
 for d in T.D:
     for g in d['guide']:
         if g not in G: problems.append(f"{d['id']}: unknown guide topic {g}")
@@ -100,6 +101,7 @@ for d in T.D:
     for cid, (_, issue) in ISS.items():
         if issue in scdb and cid in byId: src[cid] |= 4
     ranked = sorted(src, key=lambda c: (-(src[c] & 1), -imp(c)))
+    fullSrc[d['id']] = set(src)
     total_cases = len(ranked)
     ranked = ranked[:MAX_CASES]
     for c in ranked: keep_case(c)
@@ -136,6 +138,43 @@ for d in T.D:
     docs.append(rec)
     print(f"{d['id']:26} cases {total_cases:5} (curated {sum(1 for c in src if src[c] & 1):3}, tags {sum(1 for c in src if src[c] & 2):4}, scdb {sum(1 for c in src if src[c] & 4):4})  articles {total_articles:5} (curated {len(curated)})")
 
+# ---------------- minor doctrines (doctrine_minor.py): listed on the parent's page and the index, not on the home map
+import doctrine_minor as MN
+byName = {}
+for c in S: byName.setdefault(c['n'].lower(), c['id'])
+parents = {d['id']: d for d in T.D}
+caseText = {c['id']: ' '.join(x for x in (c['n'], c.get('h') or '', c.get('ds') or '', c.get('q') or '') if x) for c in S}
+for mn in MN.M:
+    par = parents.get(mn['parent'])
+    if not par: problems.append(f"{mn['id']}: unknown parent {mn['parent']}"); continue
+    src = collections.defaultdict(int)
+    for o in mn['cases']:
+        cit = o.split('|')[0]
+        cid = byCit.get(cit)
+        if not cid: problems.append(f"{mn['id']}: no case for {cit}"); continue
+        src[cid] |= 1
+    if mn.get('case_re'):
+        crx = re.compile(mn['case_re'], re.I)
+        for cid, t in caseText.items():
+            # 8: the summary names the doctrine; kept only for cases already in the parent's area, or flagged constitutional
+            if crx.search(t) and (cid in fullSrc[mn['parent']] or byId[cid].get('con')): src[cid] |= 8
+    ranked = sorted(src, key=lambda c: (-(src[c] & 1), -imp(c)))
+    total_cases = len(ranked); ranked = ranked[:MAX_CASES]
+    for c in ranked: keep_case(c)
+    rx = re.compile(mn['re'], re.I); atp = set(par['atp'])
+    hits = []
+    for a in arts:
+        if rx.search(a['t']): hits.append((0, a))
+        elif atp & set(a.get('tp', [])) and rx.search(a.get('ab') or ''): hits.append((1, a))
+    hits.sort(key=lambda h: (h[0], -(h[1].get('c') or 0)))
+    alist = [h[1]['id'] for h in hits]
+    docs.append({'id': mn['id'], 'name': mn['name'], 'group': par['group'], 'parent': mn['parent'], 'minor': 1, 'blurb': mn['blurb'],
+                 'guide': [], 'adv': [], 'corner': [], 'camps': [], 'cases': [[c, src[c]] for c in ranked], 'nCases': total_cases,
+                 'articles': alist[:MAX_ARTICLES], 'nArticles': len(alist), 'nCurArt': 0,
+                 'method': {a: [t for t in artById[a].get('tp', []) if t in ('originalism', 'living')] for a in alist[:MAX_ARTICLES] if any(t in ('originalism', 'living') for t in artById[a].get('tp', []))},
+                 'lab': {}})
+    print(f"  minor {mn['id']:28} cases {total_cases:4} (leading {sum(1 for c in src if src[c] & 1)})  articles {len(alist):4}")
+
 if problems:
     print('\n'.join(problems)); sys.exit(1)
 
@@ -147,7 +186,7 @@ out = {
 with open(os.path.join(DATA, 'doctrines.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.DOCTRINES=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';')
 # small index for the home-page map and the #/doctrines index, so the home page does not load the full file
-idx = {'groups': T.GROUPS, 'd': [[d['id'], d['name'], d['group'], d['blurb'], d['nCases'], d['nArticles']] for d in docs]}
+idx = {'groups': T.GROUPS, 'd': [[d['id'], d['name'], d['group'], d['blurb'], d['nCases'], d['nArticles']] + ([d['parent']] if d.get('minor') else []) for d in docs]}
 with open(os.path.join(DATA, 'doctrines-index.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.DOCTRINES_INDEX=' + json.dumps(idx, ensure_ascii=False, separators=(',', ':')) + ';')
 print('wrote doctrines.js', os.path.getsize(os.path.join(DATA, 'doctrines.js')) // 1024, 'KB;', len(out_cases), 'cases')

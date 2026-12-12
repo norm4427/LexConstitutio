@@ -41,3 +41,10 @@ material by the stances people take. Claude was given latitude to improve the pl
   method labels kept (24); the living/other method labels were about half right and were dropped.
 - Stored in data/doctrine_labels.json (labels plus the evidence quote), read by build_doctrines.py. The Court's own
   leading opinions in the taxonomy also count as camp labels for the Justices view.
+
+## Narrower doctrines (Dec 12)
+
+- Jack asked for minor doctrine pages like Munsingwear vacatur, kept off the home map.
+- `scripts/doctrine_minor.py` lists about 90, each with a parent major doctrine, an AI-written blurb (labelled), leading cases by citation, a case-name/summary regex (kept only within the parent's case set or constitutional cases) and an article title/abstract regex limited to the parent's article topics.
+- `build_doctrines.py` builds them into the same data files with `minor: 1` and `parent`. Pages show crumbs to the parent; parent pages show a Narrower doctrines chip row; the index lists them under each parent. No camps for minors.
+- Some pages are thin (e.g. Munsingwear: 3 cases, no articles). Grow by adding cites or tightening regexes, then rebuild.

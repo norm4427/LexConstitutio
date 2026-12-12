@@ -96,3 +96,10 @@
   .dc-blurb { font-size: 15.5px; }
 }
 .dj-note { font-size: 13px; color: var(--ink-3); margin: -4px 0 14px; display: block; }
+/* minor doctrines: under their parent on the index, as chips on the parent's page */
+.dl-minor { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 13px; }
+.dl-minor a { color: var(--ink-2); border-bottom: 1px dotted var(--line-2); }
+.dl-minor a:hover { color: var(--accent); }
+.dc-minors { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 0; }
+.dc-minors > span { font-size: 13px; color: var(--ink-3); margin-right: 4px; }
+.dc-minors .chip { font-size: 12.5px; }
