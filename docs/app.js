@@ -3277,7 +3277,7 @@
         <span class="eyebrow">Originalist's Corner</span>
         <h1 style="max-width:16ch">What the founding generation <em>actually said.</em></h1>
         <p class="lede">Choose a topic and read what Blackstone, the Convention debates, <i>The Federalist</i> and the Anti-Federalists, the acts of the first Congresses, Tucker, Story, Rawle, Kent, Cooley, Vattel and Locke said about it, side by side. The ${fmt(Object.keys(C.passages).length)} passages are drawn from the full texts of ${srcs.length} bodies of founding-era material.</p>
-        <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/corner/constitution">The Annotated Constitution →</a><a class="chip" href="#/corner/constitution?mode=dict">Read with period dictionaries →</a><a class="chip" href="#/library">Browse the library →</a></div>
+        <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/corner/constitution">The Annotated Constitution →</a><a class="chip" href="#/corner/constitution?mode=dict">Read with period dictionaries →</a><a class="chip" href="#/library">Browse the library →</a><a class="chip" href="#/words">Search founding-era words →</a></div>
       </div></section>
       <section class="section" style="padding-top:28px">
         <div class="section-head"><div><h2>Topics</h2><p>Each topic gathers the most relevant passages from every source.</p></div></div>
@@ -4427,7 +4427,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', incorporation: 'corner', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', incorporation: 'corner', words: 'corner', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4451,6 +4451,7 @@
       case 'justices': viewJustices(); break;
       case 'overruled': viewOverruled(params); break;
       case 'incorporation': window.LexResearch ? LexResearch.viewIncorp(params) : viewNotFound(); break;
+      case 'words': { const tk = routeToken; loadScriptOnce('app-words.js').then(() => { if (tk === routeToken) window.LexWords.view(params); }).catch(() => { app.innerHTML = '<div class="prose"><h1>Couldn\'t load this section</h1><p>Please reload the page.</p></div>'; }); break; }
       case 'network': if (window.LexNetwork) LexNetwork.view(app, decodeURIComponent(seg.slice(1).join('/'))); else viewNotFound(); break;
       case 'issue': viewIssue(decodeURIComponent(seg[1] || ''), params); break;
       case 'check': window.LexResearch ? LexResearch.viewCheck() : viewNotFound(); break;

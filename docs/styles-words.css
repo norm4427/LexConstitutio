@@ -1,0 +1,28 @@
+/* Founding-era word search (#/words, app-words.js) */
+.fw-form { display: flex; gap: 8px; max-width: 620px; margin: 14px 0 10px; }
+.fw-form input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-elev); color: var(--ink); font-size: 16px; }
+.fw-ex { margin-top: 4px; }
+.fw-body h2 { margin-top: 28px; }
+.fw-sum { font-size: 17px; }
+.fw-chart { max-width: 720px; }
+.fw-chart svg { width: 100%; height: auto; display: block; }
+.fw-chart .fw-grid { stroke: var(--line); stroke-width: 1; }
+.fw-chart .fw-ax { fill: var(--ink-2); font-size: 12px; }
+.fw-chart .fw-bar { fill: var(--accent); opacity: .8; stroke: none; }
+.fw-chart .fw-bar.on { opacity: 1; }
+.fw-chart .fw-hit { fill: transparent; stroke: none; cursor: pointer; }
+.fw-readout { min-height: 1.4em; margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
+.fw-note { font-size: 13px; }
+.fw-table td.num, .fw-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.fw-table a.on { font-weight: 700; }
+.fw-kwic { padding-left: 26px; }
+.fw-kwic li { margin: 0 0 14px; }
+.fw-ctx { margin: 0 0 3px; font-family: var(--serif, Georgia, serif); line-height: 1.55; }
+.fw-ctx mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; padding: 0 2px; border-radius: 3px; font-weight: 600; }
+.fw-src { font-size: 13px; color: var(--ink-2); }
+.fw-pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 720px; margin: 10px 0 0; }
+.fw-near { display: flex; flex-wrap: wrap; gap: 6px; }
+.fw-near .chip span { color: var(--ink-2); font-size: 12px; margin-left: 4px; }
+.fw-works { columns: 2 320px; font-size: 14px; }
+.fw-works li { break-inside: avoid; margin-bottom: 4px; }
+.fw-filter { font-size: 14px; }

@@ -5,12 +5,13 @@ uploaded with "Content-Encoding: gzip", which browsers unpack themselves; PDFs a
 compressed). The bucket keeps lex-audio's old layout, so only the host in the site's URLs changed.
 
     python scripts/r2_opinions_sync.py                 # all parts
-    python scripts/r2_opinions_sync.py circuit         # one part: circuit, scotus-op or scotus-pdf
+    python scripts/r2_opinions_sync.py circuit         # one part: circuit, scotus-op, scotus-pdf or words
 
 Parts:
     circuit     data/raw/circuits/shards/**.js      -> r2:opinions/circuit/op/   (build_circuits.py --upload)
     scotus-op   data/raw/op_r2/*.js                 -> r2:opinions/scotus/op/    (build_opinions_r2.py --upload)
     scotus-pdf  ../pdf-mirror/scotus/**.pdf         -> r2:opinions/scotus/       (mirror_pdfs.py)
+    words       data/raw/fws/*.js                   -> r2:opinions/founding/words/ (build_word_search.py --upload; founding-era word index)
 """
 import gzip, os, subprocess, sys
 
@@ -23,6 +24,7 @@ PARTS = {
     'circuit': (os.path.join(ROOT, 'data', 'raw', 'circuits', 'shards'), 'r2:opinions/circuit/op/', True),
     'scotus-op': (os.path.join(ROOT, 'data', 'raw', 'op_r2'), 'r2:opinions/scotus/op/', True),
     'scotus-pdf': (os.path.join(PARENT, 'pdf-mirror', 'scotus'), 'r2:opinions/scotus/', False),
+    'words': (os.path.join(ROOT, 'data', 'raw', 'fws'), 'r2:opinions/founding/words/', True),
 }
 FLAGS = ['--s3-no-check-bucket', '--transfers', '16', '--checkers', '16', '--stats-one-line', '--stats', '60s']
 
