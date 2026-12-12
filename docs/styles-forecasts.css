@@ -26,3 +26,15 @@
 }
 .fc-moved { list-style: none; padding: 0; margin: 4px 0 8px; font-size: 14px; display: grid; gap: 4px; }
 .fc-moved .st-pill { margin-left: 6px; }
+/* readers' own picks (predict-the-Court game) */
+.pk-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.pk-box .seg button { padding: 6px 10px; }
+.pk-box .pk-side button.on[data-s="rev"] { color: var(--accent); }
+.pk-box .pk-side button.on[data-s="aff"] { color: var(--ink); }
+.pk-compact .seg button { padding: 5px 8px; font-size: 12.5px; }
+.pk-case-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 18px; background: var(--bg-elev); max-width: 720px; }
+.pk-case-box .st-sub { margin-top: 0; }
+.pk-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 4px; }
+.pk-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.pk-case { flex: 1 1 260px; min-width: 0; }
+.pk-board { max-width: 520px; }
