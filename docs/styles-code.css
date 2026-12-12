@@ -54,6 +54,7 @@ a.code-title:hover { border-color: var(--accent); }
 .usc-b .usc-sh { font-style: italic; }
 .usc-b.hit { background: var(--accent-soft); box-shadow: -8px 0 0 var(--accent-soft), 8px 0 0 var(--accent-soft); border-radius: 2px; }
 .usc-text a, .usc-src a, .usc-note a { color: var(--accent); }
+.usc-pre { font-family: var(--mono, ui-monospace, Menlo, Consolas, monospace); font-size: 12.5px; line-height: 1.35; white-space: pre; overflow-x: auto; margin: 8px 0; }
 .usc-table { border-collapse: collapse; font-family: var(--sans); font-size: 13px; margin: 8px 0; display: block; overflow-x: auto; }
 .usc-table td, .usc-table th { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
 .usc-src { font-size: 13.5px; color: var(--ink-2); margin: 12px 0; }

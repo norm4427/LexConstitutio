@@ -168,6 +168,8 @@ python scripts/fetch_washington_code.py   # RCW chapter PDFs and the Washington 
 python scripts/fetch_oregon_code.py   # ORS chapter HTML files (one a second, resumable) and the Oregon Constitution page from oregonlegislature.gov into data/raw/statecodes/or
 python scripts/fetch_illinois_code.py   # ILCS mirror from ftp.ilga.gov (one file per section, 10 s crawl delay, ~8 days; started by local_llm_worker.ps1) into data/raw/statecodes/il
 python scripts/fetch_newyork_code.py      # NY consolidated laws + constitution via the Senate's Open Legislation API (NYSENATE_API_KEY in .keys.env)
+python scripts/fetch_wisconsin_code.py    # Wisconsin statute chapter PDFs + annotated constitution from docs.legis.wisconsin.gov into data/raw/statecodes/wi (see NOTES.md there)
+python scripts/fetch_nevada_code.py       # NRS chapter HTML + constitution from leg.state.nv.us into data/raw/statecodes/nv (see NOTES.md there)
 python scripts/r2_statutes_sync.py        # gzip the statute shards and upload them to r2:statutes/usc/ (called by every statutes --upload)
 python scripts/r2_opinions_sync.py        # gzip circuit and Supreme Court opinion shards (and copy the SCOTUS PDFs) to the R2 bucket "opinions" (called by build_circuits/build_opinions_r2/mirror_pdfs uploads)
 

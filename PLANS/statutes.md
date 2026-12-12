@@ -86,7 +86,7 @@ choices still go to DECISIONS.md.
   Crawl-delay 2, honored) via `scripts/fetch_nc_code.py`. Cites: statutes from 1990, constitution from 1971 (1868
   constitution skipped); 30-row check 30/30 after an OCR guard ("15A-1340. 17(d)"). Gaps: alternate effective-date
   versions folded into notes without dates; reserved ranges keep only the first number; no per-section official URL.
-- **New York fetched Dec 11, not built:** `scripts/fetch_newyork_code.py` with the owner's NYSENATE_API_KEY (Open
+- **New York built Dec 12 (not yet uploaded or committed)** (`#/code/ny`, one title per law `nypen`, `nycvp`..., `nycons` keys "I-12"): 36,699 sections in 94 laws + 202 constitution sections (1,034 duplicate-numbered versions folded into "Other version" blocks), adapter `build_ny` in build_state_codes.py, cites in build_usc_cites.py (NY_* patterns, 1990+, constitution 1938+): 1,228 sections cited, 3,523 citing references; local-model check 19/30 yes, all 11 flags hand-checked (10 correct, 1 false positive "§ 899 -h" fixed by rule). Court Acts (Family Court Act etc.) were never fetched. Earlier note: **fetched Dec 11:** `scripts/fetch_newyork_code.py` with the owner's NYSENATE_API_KEY (Open
   Legislation API v3, full law trees with text) cached 95 consolidated laws + CNS in data/raw/statecodes/ny (132 MB).
 - **Storage moved Dec 11:** statute shards now live gzip-encoded (Content-Encoding: gzip) in the R2 bucket "statutes"
   (public https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/), 353 MB instead of 1.6 GB. Every --upload goes through

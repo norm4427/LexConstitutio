@@ -93,7 +93,7 @@
     if (J && J.codes) {
       const c = CK(t, k), jc = jt(J, t).cite || J.cite;
       if (/cons$/.test(t)) return k === 'Preamble' ? `${jc} pmbl.` : c ? `${jc} art. ${c[1]}, § ${c[2]}${s}` : `${jc} § ${k}${s}`;
-      return `${jc} ${jt(J, t).art ? 'art.' : '§'} ${k}${s}`;
+      return `${jc} ${jt(J, t).art ? 'art.' : jt(J, t).bare ? '' : '§'} ${k}${s}`.replace(/ {2,}/g, ' ');
     }
     if (J && J.const && /cons$/.test(t) && k === 'Preamble') return `${J.const} pmbl.`;
     if (J && J.const && /cons$/.test(t)) { const c = CK(t, k); if (c) return `${J.const} art. ${c[1]}, § ${c[2]}${s}`; }
@@ -230,6 +230,20 @@
         const want = normT(d[1]);
         const hit = want.length && TXJ.titles.find(x => x.t !== 'txcons' && [x.h, x.cite || ''].some(n => { const have = normT(n); return have.length === want.length && have.every((w, i) => w.startsWith(want[i]) || want[i].startsWith(w)); }));
         if (hit) return secHref(hit.t, `${d[2].toUpperCase()}.${d[3].toLowerCase()}`, (d[4].match(/\w+/g) || []).join('/'));
+      }
+    }
+    const NYJ = window.USC_STATES && window.USC_STATES.ny;
+    if (NYJ) {
+      const nysub = x => (x.match(/\w+/g) || []).join('/');
+      d = /^n\.?\s?y\.?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+)\s*,?\s*(?:§+|sec(?:tion|\.)?)?\s*(\d{1,2}(?:-[a-z])?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+      if (d) return secHref('nycons', `${d[1].toUpperCase()}-${d[2].toLowerCase()}`, nysub(d[3]));
+      d = /^(?:n\.?\s?y\.?\s*)?(?:mckinney['’]?s\s*)?(.+?)\s*(?:§+|sec(?:tion|\.)?|rule)?\s*(\d[0-9A-Za-z.\-]*)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+      if (d) {
+        const STOP = new Set(['law', 'laws', 'act', 'and', 'of', 'the', 'ny', 'new', 'york', 'mckinneys', 'consolidated']);
+        const normN = x => x.toLowerCase().replace(/[.'’]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w));
+        const want = normN(d[1]);
+        const hit = want.length && NYJ.titles.find(x => x.t !== 'nycons' && [x.h, x.cite || ''].some(n => { const have = normN(n); return have.length === want.length && have.every((w, i) => w.startsWith(want[i]) || want[i].startsWith(w)); }));
+        if (hit) return secHref(hit.t, d[2].toLowerCase(), nysub(d[3]));
       }
     }
     m = /^(?:fed\.?\s?r\.?\s?|federal rules? of\s+)?(civ|crim|evid|app|frcp|frcrp|fre|frap)\.?(?:\s?p\.?|il procedure|inal procedure|ence|ellate procedure)?\s*(?:rule\s*)?(\d+(?:\.\d+)?)((?:\s?\(\w{1,4}\))*)\s*$/i.exec(v);
@@ -390,7 +404,7 @@
         <div class="panel"><h4>Elsewhere</h4><ul class="mini-list">
           ${statPage ? `<li><a class="t" href="#/statutes/${esc(statPage.id)}">${esc(statPage.n)}: summary and Supreme Court cases</a></li>` : ''}
           ${gov ? `<li><a class="t" href="${esc(gov)}" target="_blank" rel="noopener">Official text at GovInfo ↗</a></li>` : ''}
-          ${J ? `<li><a class="t" href="${esc(!/cons$/.test(t) && J.sec ? J.sec.replace('{k}', encodeURIComponent(k)) : J.home)}" target="_blank" rel="noopener">Official text (${esc(J.short)}) ↗</a></li>` : `<li><a class="t" href="${esc(lii)}" target="_blank" rel="noopener">Cornell LII ↗</a></li>`}
+          ${J ? `<li><a class="t" href="${esc(!/cons$/.test(t) && (jt(J, t).sec || J.sec) ? (jt(J, t).sec || J.sec).replace('{k}', encodeURIComponent(k)).replace('{K}', encodeURIComponent(k.toUpperCase())) : J.home)}" target="_blank" rel="noopener">Official text (${esc(J.short)}) ↗</a></li>` : `<li><a class="t" href="${esc(lii)}" target="_blank" rel="noopener">Cornell LII ↗</a></li>`}
           ${s._regs ? `<li><a class="t" href="${secHref(t, k, '', 'regs')}">Regulations issued under it (${s._regs.split(/[,;]/).length} CFR parts)</a></li>` : ''}
           ${cr || J ? '' : `<li><a class="t" href="https://www.ecfr.gov/search?search%5Bquery%5D=${encodeURIComponent(t + ' U.S.C. ' + k)}" target="_blank" rel="noopener">Search the eCFR for it ↗</a></li>`}
         </ul></div>

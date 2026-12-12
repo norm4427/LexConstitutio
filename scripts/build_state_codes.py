@@ -28,6 +28,9 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
   nc   North Carolina General Statutes and Constitution, one HTML file per chapter and the Constitution page from the General
        Assembly's website (ncleg.gov; fetch with scripts/fetch_nc_code.py into data/raw/statecodes/nc/). Each chapter is its own title
        ("nc14", "nc15a"; Subchapters, Articles and Parts nest inside it); sections are numbered 14-17. Constitution key "nccons".
+  NY   New York Consolidated Laws (95 laws) and the Constitution, from the Senate's Open Legislation API (fetch with
+       scripts/fetch_newyork_code.py into data/raw/statecodes/ny/). Named codes like Texas: one title per law ("nypen"), constitution
+       "nycons" with keys "I-12"; CPLR titles carry bare:1 (cite without a section symbol), every law title a per-title 'sec' link.
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
@@ -3212,7 +3215,326 @@ def build_nc():
             'titles': titles}, []
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl, 'nc': build_nc}
+# ---------------------------------------------------------------- New York
+NY_RAW = os.path.join(RAW, 'ny')
+NY_LAWS = {   # law id -> (name shown, Bluebook form used for matching and display)
+    'ABC': ('Alcoholic Beverage Control Law', 'N.Y. Alco. Bev. Cont. Law'), 'ABP': ('Abandoned Property Law', 'N.Y. Aband. Prop. Law'),
+    'ACA': ('Arts and Cultural Affairs Law', 'N.Y. Arts & Cult. Aff. Law'), 'ACG': ('Alternative County Government Law', 'N.Y. Alt. Cnty. Gov’t Law'),
+    'AGM': ('Agriculture and Markets Law', 'N.Y. Agric. & Mkts. Law'), 'BNK': ('Banking Law', 'N.Y. Banking Law'),
+    'BSC': ('Business Corporation Law', 'N.Y. Bus. Corp. Law'), 'BVO': ('Benevolent Orders Law', 'N.Y. Benev. Orders Law'),
+    'CAL': ('Canal Law', 'N.Y. Canal Law'), 'CAN': ('Cannabis Law', 'N.Y. Cannabis Law'),
+    'CCO': ('Cooperative Corporations Law', 'N.Y. Coop. Corp. Law'), 'CNT': ('County Law', 'N.Y. County Law'),
+    'COM': ('Economic Development Law', 'N.Y. Econ. Dev. Law'), 'COR': ('Correction Law', 'N.Y. Correct. Law'),
+    'CPL': ('Criminal Procedure Law', 'N.Y. Crim. Proc. Law'), 'CVP': ('Civil Practice Law and Rules', 'N.Y. C.P.L.R.'),
+    'CVR': ('Civil Rights Law', 'N.Y. Civ. Rights Law'), 'CVS': ('Civil Service Law', 'N.Y. Civ. Serv. Law'),
+    'DCD': ('Debtor and Creditor Law', 'N.Y. Debt. & Cred. Law'), 'DOM': ('Domestic Relations Law', 'N.Y. Dom. Rel. Law'),
+    'EDN': ('Education Law', 'N.Y. Educ. Law'), 'EDP': ('Eminent Domain Procedure Law', 'N.Y. Em. Dom. Proc. Law'),
+    'ELD': ('Elder Law', 'N.Y. Elder Law'), 'ELN': ('Election Law', 'N.Y. Elec. Law'),
+    'EML': ('Employers’ Liability Law', 'N.Y. Emp’rs’ Liab. Law'), 'ENG': ('Energy Law', 'N.Y. Energy Law'),
+    'ENV': ('Environmental Conservation Law', 'N.Y. Envtl. Conserv. Law'), 'EPT': ('Estates, Powers and Trusts Law', 'N.Y. Est. Powers & Trusts Law'),
+    'EXC': ('Executive Law', 'N.Y. Exec. Law'), 'FIS': ('Financial Services Law', 'N.Y. Fin. Serv. Law'),
+    'GAS': ('General Associations Law', 'N.Y. Gen. Ass’ns Law'), 'GBS': ('General Business Law', 'N.Y. Gen. Bus. Law'),
+    'GCN': ('General Construction Law', 'N.Y. Gen. Constr. Law'), 'GCT': ('General City Law', 'N.Y. Gen. City Law'),
+    'GMU': ('General Municipal Law', 'N.Y. Gen. Mun. Law'), 'GOB': ('General Obligations Law', 'N.Y. Gen. Oblig. Law'),
+    'HAY': ('Highway Law', 'N.Y. High. Law'), 'IND': ('Indian Law', 'N.Y. Indian Law'), 'ISC': ('Insurance Law', 'N.Y. Ins. Law'),
+    'JUD': ('Judiciary Law', 'N.Y. Jud. Law'), 'LAB': ('Labor Law', 'N.Y. Lab. Law'), 'LEG': ('Legislative Law', 'N.Y. Legis. Law'),
+    'LFN': ('Local Finance Law', 'N.Y. Local Fin. Law'), 'LIE': ('Lien Law', 'N.Y. Lien Law'),
+    'LLC': ('Limited Liability Company Law', 'N.Y. Ltd. Liab. Co. Law'), 'MDW': ('Multiple Dwelling Law', 'N.Y. Mult. Dwell. Law'),
+    'MHA': ('Municipal Housing Authorities Law', 'N.Y. Mun. Hous. Auth. Law'), 'MHR': ('Municipal Home Rule Law', 'N.Y. Mun. Home Rule Law'),
+    'MHY': ('Mental Hygiene Law', 'N.Y. Mental Hyg. Law'), 'MIL': ('Military Law', 'N.Y. Mil. Law'),
+    'MRE': ('Multiple Residence Law', 'N.Y. Mult. Resid. Law'), 'NAV': ('Navigation Law', 'N.Y. Nav. Law'),
+    'NPC': ('Not-for-Profit Corporation Law', 'N.Y. Not-for-Profit Corp. Law'),
+    'PAR': ('Parks, Recreation and Historic Preservation Law', 'N.Y. Parks Rec. & Hist. Preserv. Law'),
+    'PBA': ('Public Authorities Law', 'N.Y. Pub. Auth. Law'), 'PBB': ('Public Buildings Law', 'N.Y. Pub. Bldgs. Law'),
+    'PBG': ('Public Housing Law', 'N.Y. Pub. Hous. Law'), 'PBH': ('Public Health Law', 'N.Y. Pub. Health Law'),
+    'PBL': ('Public Lands Law', 'N.Y. Pub. Lands Law'), 'PBO': ('Public Officers Law', 'N.Y. Pub. Off. Law'),
+    'PBS': ('Public Service Law', 'N.Y. Pub. Serv. Law'), 'PEN': ('Penal Law', 'N.Y. Penal Law'),
+    'PEP': ('Personal Property Law', 'N.Y. Pers. Prop. Law'), 'PML': ('Racing, Pari-Mutuel Wagering and Breeding Law', 'N.Y. Rac. Pari-Mut. Wag. & Breed. Law'),
+    'PPD': ('State Printing and Public Documents Law', 'N.Y. State Print. & Pub. Docs. Law'), 'PTR': ('Partnership Law', 'N.Y. P’ship Law'),
+    'PVH': ('Private Housing Finance Law', 'N.Y. Private Hous. Fin. Law'), 'RAT': ('Rapid Transit Law', 'N.Y. Rapid Transit Law'),
+    'RCO': ('Religious Corporations Law', 'N.Y. Relig. Corp. Law'), 'REL': ('Rural Electric Cooperative Law', 'N.Y. Rural Elec. Coop. Law'),
+    'RPA': ('Real Property Actions and Proceedings Law', 'N.Y. Real Prop. Acts. Law'), 'RPP': ('Real Property Law', 'N.Y. Real Prop. Law'),
+    'RPT': ('Real Property Tax Law', 'N.Y. Real Prop. Tax Law'), 'RRD': ('Railroad Law', 'N.Y. R.R. Law'),
+    'RSS': ('Retirement and Social Security Law', 'N.Y. Ret. & Soc. Sec. Law'), 'SAP': ('State Administrative Procedure Act', 'N.Y. State Admin. Proc. Act'),
+    'SCC': ('Second Class Cities Law', 'N.Y. Second Class Cities Law'), 'SLG': ('Statute of Local Governments', 'N.Y. Stat. Local Gov’ts Law'),
+    'SOS': ('Social Services Law', 'N.Y. Soc. Serv. Law'), 'STF': ('State Finance Law', 'N.Y. State Fin. Law'), 'STL': ('State Law', 'N.Y. State Law'),
+    'STT': ('State Technology Law', 'N.Y. State Tech. Law'), 'SWC': ('Soil and Water Conservation Districts Law', 'N.Y. Soil & Water Conserv. Dists. Law'),
+    'TAX': ('Tax Law', 'N.Y. Tax Law'), 'TCP': ('Transportation Corporations Law', 'N.Y. Transp. Corp. Law'),
+    'TRA': ('Transportation Law', 'N.Y. Transp. Law'), 'TWN': ('Town Law', 'N.Y. Town Law'), 'UCC': ('Uniform Commercial Code', 'N.Y. U.C.C. Law'),
+    'VAT': ('Vehicle and Traffic Law', 'N.Y. Veh. & Traf. Law'), 'VAW': ('Volunteer Ambulance Workers’ Benefit Law', 'N.Y. Volunteer Ambulance Workers’ Benefit Law'),
+    'VET': ('Veterans’ Services Law', 'N.Y. Veterans’ Servs. Law'), 'VIL': ('Village Law', 'N.Y. Village Law'),
+    'VOL': ('Volunteer Firefighters’ Benefit Law', 'N.Y. Volunteer Firefighters’ Benefit Law'), 'WKC': ('Workers’ Compensation Law', 'N.Y. Workers’ Comp. Law'),
+}
+NY_HEAD = re.compile(r'^\s*(?:\*+\s*)?(?:§|Section|Rule)\s+([0-9][^\s]*?)\.?(?=\s|$)')
+NY_STATUS = re.compile(r'^\W*(Repealed|Renumbered|Expired|Omitted|Transferred|Reserved|Obsolete)\b', re.I)
+NY_PLAB = re.compile(r'\((\d{1,3}(?:-[a-z]{1,2})?|[a-z]{1,4}(?:-\d)?|[A-Z]{1,4}(?:-\d)?)\)(?:\s+|$)')
+NY_DLAB = re.compile(r'(\d{1,3}(?:-[a-z]{1,2})?|[a-z])\.(?:\s+|$)')
+NY_ROM = {'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi', 'xvii', 'xviii', 'xix', 'xx'}
+NY_GAP = re.compile(r'[\w$%.)\'"] {3,}[\w$(]')
+
+
+def ny_ltype(m, last, dot):
+    """Label match -> (type, label). Letters vs roman numerals: i, v, x are letters when they follow h, u, w at that level."""
+    lab = m.group(1)
+    if dot:
+        return ('d1' if lab[0].isdigit() else 'da'), lab
+    if lab[0].isdigit():
+        return 'p1', lab
+    if lab[0].islower():
+        low = re.sub(r'-\d$', '', lab)
+        if low in NY_ROM and not (len(low) == 1 and last.get('pa') and ord(last['pa'][0]) == ord(low) - 1) and low not in ('c', 'd', 'l', 'm'):
+            return 'pr', lab
+        return 'pa', lab
+    up = re.sub(r'-\d$', '', lab)
+    if up.lower() in NY_ROM and len(up) > 1 and up not in ('CD', 'DC', 'CC'):
+        return 'pR', lab
+    if up in ('I', 'V', 'X') and not (last.get('pA') and ord(last['pA'][0]) == ord(up) - 1):
+        return 'pR', lab
+    return 'pA', lab
+
+
+def ny_blocks(paras):
+    """Paragraphs (plain text, or ('pre', text)) -> [[depth, anchor, html]]; nesting comes from the subdivision labels, a label
+    type taking the level where it first appeared in the section."""
+    blocks, stack, last = [], [], {}
+    for p in paras:
+        if isinstance(p, tuple):
+            blocks.append([len(stack), '/'.join(l for _, l in stack), f'<pre class="usc-pre">{U.esc(p[1])}</pre>'])
+            continue
+        p = re.sub(r'\s+', ' ', p).strip()
+        if not p:
+            continue
+        if re.match(r'\*+\s*(?:NB|Note)\b', p):
+            blocks.append([0, '', f'<span class="usc-sh">{U.esc(p)}</span>'])
+            continue
+        p = re.sub(r'^\*+\s+', '', p)      # a leading "* " marks one of two versions; the "* NB" note after it says when each applies
+        labs, rest = [], p
+        for _ in range(4):
+            m, dot = NY_PLAB.match(rest), False
+            if not m:
+                m, dot = NY_DLAB.match(rest), True
+            if not m:
+                break
+            ty, lab = ny_ltype(m, last, dot)
+            idx = next((i for i, (t2, _) in enumerate(stack) if t2 == ty), None)
+            if idx is not None:
+                del stack[idx:]
+            stack.append((ty, lab))
+            last[ty] = lab
+            labs.append(rest[:m.end()].strip())
+            rest = rest[m.end():]
+        if labs:
+            head = ' '.join(f'<b class="usc-num">{U.esc(l)}</b>' for l in labs)
+            blocks.append([len(stack), '/'.join(l for _, l in stack), (head + ' ' + U.esc(rest)).strip()])
+        else:
+            blocks.append([len(stack), '/'.join(l for _, l in stack), U.esc(p)])
+    out = []
+    for b in blocks:     # a label with no text of its own followed by a deeper block: one line "(a) 1. ..."
+        if out and re.fullmatch(r'(?:<b class="usc-num">[^<]*</b> ?)+', out[-1][2].strip()) and b[0] > out[-1][0] and not b[2].startswith('<pre'):
+            b = [b[0], b[1], out[-1][2].strip() + ' ' + b[2]]
+            out.pop()
+        out.append(b)
+    return out
+
+
+def ny_paras(text, title=''):
+    """The API text (hard-wrapped, newlines written as the two characters backslash-n) -> paragraphs and preformatted runs."""
+    text = text.replace('\\n', '\n').replace('\\"', '"')
+    text = re.sub(r'(?<=\d)Á(?=\d)', '°', text)
+    text = re.sub(r'(?<=\d)--(?=\d)', '-', text)      # the Uniform Commercial Code prints "9--203"
+    lines = text.split('\n')
+    norm = lambda x: re.sub(r'\s+', ' ', x).strip().lower().rstrip('.')
+    i0 = next((i for i, l in enumerate(lines[:4]) if NY_HEAD.match(l)), None)
+    if i0 is not None and title and norm(title) not in norm(lines[i0]):
+        cur = lines[i0]
+        for j in range(i0 + 1, min(len(lines), i0 + 6)):
+            cur += ' ' + lines[j].strip()
+            if norm(title) in norm(cur):
+                lines[i0:j + 1] = ['  ' + cur]
+                break
+    gap = [bool(NY_GAP.search(l)) for l in lines]
+    pre = []
+    for i, l in enumerate(lines):
+        n = len(NY_GAP.findall(l))
+        pre.append(gap[i] and (n >= 2 or (i > 0 and gap[i - 1]) or (i + 1 < len(lines) and gap[i + 1])))
+    for i, l in enumerate(lines):   # a table row's wrapped cell: a far-indented line right after a table line
+        if not pre[i] and i > 0 and pre[i - 1] and re.match(r' {20,}\S', l):
+            pre[i] = True
+    out, cur, run = [], [], []
+    def flush():
+        if cur:
+            out.append(' '.join(x.strip() for x in cur))
+            cur.clear()
+    def flushpre():
+        if run:
+            ind = min(len(x) - len(x.lstrip()) for x in run if x.strip()) if any(x.strip() for x in run) else 0
+            out.append(('pre', '\n'.join(x[ind:].rstrip() for x in run).strip('\n')))
+            run.clear()
+    for i, l in enumerate(lines):
+        if not l.strip():
+            continue
+        if pre[i]:
+            flush()
+            run.append(l)
+            continue
+        flushpre()
+        ind = len(l) - len(l.lstrip())
+        if ind == 2 or (ind >= 24 and not l.strip()[:1].islower()) or (ind >= 3 and (NY_PLAB.match(l.strip()) or NY_DLAB.match(l.strip()))):
+            flush()
+        cur.append(l)
+    flush()
+    flushpre()
+    return out
+
+
+def ny_section(n, art=None):
+    """API section document -> (number, section dict, status text)."""
+    loc = re.sub(r'\*\d+$', '', n['locationId'])
+    title = re.sub(r'\s+', ' ', n.get('title') or '').strip()
+    paras = ny_paras(n.get('text') or '', title)
+    hi = next((i for i, p in enumerate(paras) if not isinstance(p, tuple) and NY_HEAD.match(p)), None)
+    num, label = None, 'section'
+    if hi is not None and hi <= 3:
+        m = NY_HEAD.match(paras[hi])
+        num = m.group(1).replace('--', '-')
+        label = 'rule' if re.match(r'\s*(?:\*\s*)?Rule\b', paras[hi]) else 'section'
+        rest = paras[hi][m.end():].strip()
+        if title:
+            tm = re.match(r'\s*' + r'\s+'.join(re.escape(w) for w in title.rstrip('.').split()) + r'\s*\.?\s*', rest, re.I)
+            if tm:
+                rest = rest[tm.end():]
+        paras = ([rest] if rest.strip() else []) + paras[hi + 1:]
+    elif paras and not isinstance(paras[0], tuple) and re.fullmatch(r'[A-Z ,\-]{3,40}', paras[0].strip()):
+        paras = paras[1:]       # a preamble's banner line
+    base = num if num and num.upper() == loc.upper() else None
+    if art is not None:         # the constitution: article numeral + the section's own number
+        sl = n['docLevelId'].lower()
+        num = f'{art}-{sl}'
+    elif base is None:
+        num = loc.lower()
+    b = ny_blocks(paras)
+    sec = {'n': (f'Art. {art}, § {n["docLevelId"].lower()}.' if art is not None else f'Rule {num}.' if label == 'rule' else f'§ {num}.'), 'h': title.rstrip('.')}
+    if b:
+        sec['b'] = b
+    st = ''
+    sm = NY_STATUS.match(title)
+    if n.get('repealed') or sm:
+        st = (sm.group(1) if sm else 'repealed').lower()
+        if st in ('expired', 'obsolete'):
+            st = 'repealed'
+        sec['st'] = st
+    return num, sec, loc != (base or loc)
+
+
+def ny_walk(node, art=None):
+    """Container node -> (tree children, [(num, sec)]) in document order; duplicate section numbers become 'other version' blocks."""
+    kids, secs, seen = [], [], {}
+    for ch in (node.get('documents') or {}).get('items', []):
+        dt = ch['docType']
+        if dt == 'SECTION':
+            num, sec, _ = ny_section(ch, art)
+            if num in seen:
+                old = secs[seen[num]][1]
+                old.setdefault('b', []).append([0, '', f'<span class="usc-sh">Other version of this section{": " + U.esc(sec["h"]) if sec["h"] and sec["h"] != old["h"] else ""}</span>'])
+                old['b'] += sec.get('b', [])
+                if old.get('st') and not sec.get('st'):
+                    old.pop('st')
+                    old['h'] = sec['h'] or old['h']
+                continue
+            seen[num] = len(secs)
+            secs.append((num, sec))
+            kids.append([num, sec['h'], sec.get('st', ''), 0])
+        elif dt == 'PREAMBLE':
+            continue
+        else:
+            sub, ss = ny_walk(ch, art)
+            for num, sec in ss:     # section numbers are unique within a law; a repeat further down is another version
+                if num in seen:
+                    old = secs[seen[num]][1]
+                    old.setdefault('b', []).append([0, '', '<span class="usc-sh">Other version of this section</span>'])
+                    old['b'] += sec.get('b', [])
+                    sub = ny_drop(sub, num)
+                    continue
+                seen[num] = len(secs)
+                secs.append((num, sec))
+            if not sub:
+                continue
+            nm = re.sub(r'\s+', ' ', ch.get('title') or '').strip()
+            kids.append([dt.lower(), ch.get('docLevelId') or '', or_case(nm.rstrip('.')), sub])
+    return kids, secs
+
+
+def ny_drop(tree, num):
+    out = []
+    for k in tree:
+        if isinstance(k[3], list):
+            k[3] = ny_drop(k[3], num)
+            if not k[3]:
+                continue
+        elif k[0] == num:
+            continue
+        out.append(k)
+    return out
+
+
+def build_ny():
+    lj = os.path.join(NY_RAW, 'laws.json')
+    if not os.path.exists(lj):
+        sys.exit('Fetch the laws first: scripts/fetch_newyork_code.py (needs NYSENATE_API_KEY in .keys.env)')
+    titles, newest, jobs = [], '', []
+    for f in sorted(os.listdir(NY_RAW)):
+        if f.endswith('.json') and f != 'laws.json':
+            jobs.append(f[:-5])
+    unknown = [j for j in jobs if j not in NY_LAWS and j != 'CNS']
+    if unknown:
+        print('laws without an abbreviation entry, skipped:', unknown, flush=True)
+    for lid in sorted(jobs, key=lambda x: (x != 'CNS', NY_LAWS.get(x, (x,))[0])):
+        if lid != 'CNS' and lid not in NY_LAWS:
+            continue
+        doc = json.load(open(os.path.join(NY_RAW, lid + '.json'), encoding='utf-8'))
+        newest = max(newest, doc['lawVersion']['activeDate'])
+        root = doc['documents']
+        key = 'nycons' if lid == 'CNS' else 'ny' + lid.lower()
+        if lid == 'CNS':
+            tree, sections = [], []
+            for a in root['documents']['items']:
+                if a['docType'] == 'PREAMBLE':
+                    pn, ps, _ = ny_section(a)
+                    ps['n'], ps['h'] = 'Preamble.', 'Preamble'
+                    ps.pop('st', None)
+                    sections.append(('Preamble', ps))
+                    tree.insert(0, ['Preamble', 'Preamble', '', 0])
+                    continue
+                kids, ss = ny_walk(a, a['docLevelId'])
+                if kids:
+                    tree.append(['article', a['docLevelId'], or_case(re.sub(r'\s+', ' ', a['title']).strip()), kids])
+                sections += ss
+            name = 'New York Constitution'
+        else:
+            tree, sections = ny_walk(root)
+            name = NY_LAWS[lid][0]
+        if not sections:
+            print('no sections in', lid, flush=True)
+            continue
+        nsh = write_jur(key, tree, sections)
+        U.write_js(os.path.join(U.OUT, f't{key}.js'), 'USC_T', {'t': key, 'h': name, 'pos': True, 'tree': tree}, key)
+        t = {'t': key, 'num': 'Const.' if lid == 'CNS' else lid, 'h': name, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st')),
+             'cite': 'N.Y. Const.' if lid == 'CNS' else NY_LAWS[lid][1]}
+        if lid == 'CVP':
+            t['bare'] = 1      # "N.Y. C.P.L.R. 3211" has no section symbol
+        if lid != 'CNS':
+            t['sec'] = f'https://www.nysenate.gov/legislation/laws/{lid}/{{K}}'
+        titles.append(t)
+        print(f'New York {lid}: {len(sections)} sections, {nsh} shards', flush=True)
+    d = datetime.date.fromtimestamp(os.path.getmtime(lj))
+    return {'name': 'New York Consolidated Laws and Constitution', 'short': 'New York', 'codes': 1, 'through': newest,
+            'law': f'Consolidated Laws and the Constitution as published by the Senate (each law carries its own publication date); downloaded {d.strftime("%B")} {d.day}, {d.year}',
+            'ex': '125.25', 'cite': 'N.Y.',
+            'src': 'New York Consolidated Laws and the New York Constitution, from the New York State Senate, Open Legislation (legislation.nysenate.gov). Statute text and section headings; the Senate’s web copy is not the official McKinney’s edition, and the Court Acts and unconsolidated laws are not included.',
+            'home': 'https://www.nysenate.gov/legislation/laws/CONSOLIDATED', 'titles': titles}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl, 'nc': build_nc, 'ny': build_ny}
 
 
 def main():

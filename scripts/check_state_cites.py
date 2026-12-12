@@ -25,7 +25,8 @@ looks like a section number, or if it is only a page number, date or docket numb
 ambiguous. Give a very short reason. Return exactly one item per input, in order, with i = the item's number."""
 
 NAMES = {'fl': ('Florida Statutes (Fla. Stat.)', 'Florida Constitution (Fla. Const.)'),
-         'nc': ('North Carolina General Statutes (N.C. Gen. Stat.)', 'North Carolina Constitution (N.C. Const.)')}
+         'nc': ('North Carolina General Statutes (N.C. Gen. Stat.)', 'North Carolina Constitution (N.C. Const.)'),
+         'ny': ('New York Consolidated Laws (the named law, e.g. N.Y. Penal Law, N.Y. C.P.L.R., N.Y. Crim. Proc. Law)', 'New York Constitution (N.Y. Const.)')}
 
 
 def load_js(p):
@@ -48,6 +49,12 @@ def heads(st):
         _, o = load_js(p)
         walk(o['tree'], o['t'])
     return out
+
+
+def ny_cites():
+    """title key -> Bluebook form of the New York law, from states.js"""
+    s = open(os.path.join(ROOT, 'docs', 'data', 'usc', 'states.js'), encoding='utf-8').read()
+    return {t['t']: t.get('cite', '') for t in json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['ny']['titles']}
 
 
 def ask(model, items):
@@ -88,6 +95,8 @@ def main():
             if t.endswith('cons'):
                 art, sec = num.rsplit('-', 1)
                 target = f'{nm[1]}, Article {art}, Section {sec} ("{hd.get(key, "")}")'
+            elif st == 'ny':     # one title per law: name the law (e.g. "N.Y. Penal Law") in the target
+                target = f'{ny_cites().get(t, nm[0])} section {num} ("{hd.get(key, "")}")'
             else:
                 target = f'{nm[0]} section {num} ("{hd.get(key, "")}")'
             items.append((target, sn))

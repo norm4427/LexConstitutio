@@ -160,6 +160,96 @@ NC_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + NC_CITE + r'
 _NCCON = r'(?:N\.\s?C\.\s?Const(?:itution|\.)?|North\s+Carolina\s+Constitution)'
 NC_CONST = re.compile(r'(?<![\w.])' + _NCCON + r'(?:\s?(?:of\s)?(?P<ed>1868|1971))?,?\s*(?:\((?P<ed2>1868|1971)\))?,?\s*[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
 NC_CONST2 = re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+the\s+)?North\s+Carolina\s+Constitution(?:\s+of\s+(?P<ed>1868|1971))?')
+# New York Consolidated Laws: "N.Y. Penal Law § 125.25(1)", "N.Y. Crim. Proc. Law § 710.20", "N.Y. C.P.L.R. 3211(a)(7)", "CPLR 3211", "CPL 710.20",
+# "N.Y. Exec. Law § 296", "New York Penal Law § 125.25", "McKinney's Penal Law § 125.25", "N.Y. Penal Law § 125.25 (McKinney 2009)", lists
+# ("§§ 125.25, 125.27"), and "section 125.25 of the New York Penal Law". Each law is its own title on the site (key "ny" + the Senate's
+# three-letter law id, "nypen"); a long law name is matched only with an "N.Y." / "New York" / "McKinney's" prefix (CPLR, CPL, EPTL, RPAPL, GOL and
+# GBL are New York only, so they need none). Generated from the Bluebook abbreviation and the full name of each law (build_state_codes.NY_LAWS).
+# A bare "§ 125.25" counts only when the opinion cited exactly one New York law's 125.25 in full. Opinions from 1990 on, and never a cite whose
+# McKinney edition year is before 1990. Not matched: "N.Y.C." (city codes), "N.Y. Comp. Codes R. & Regs." (regulations), "N.Y. Laws" (session laws).
+# New York Constitution (the 1938 revision, as amended): "N.Y. Const. art. I, § 12", "NY Const, art I, § 12", "Article I, § 12 of the New York
+# State Constitution", from 1938 on, never when the cite names an earlier constitution (1777, 1821, 1846, 1894).
+def _ny_tok(t):
+    if t in ('&', 'and'):
+        return r'(?:&|and)'
+    out = []
+    for ch in t:
+        out.append("[’']" if ch in "’'" else r'\.?' if ch == '.' else r'[-‑–]?' if ch == '-' else re.escape(ch))
+    return ''.join(out)
+
+
+def _ny_name(s):
+    return r'\s+'.join(_ny_tok(t) for t in s.split())
+
+
+NY_LAWS = {
+    'ABC': ('Alcoholic Beverage Control Law', 'Alco. Bev. Cont. Law'), 'ABP': ('Abandoned Property Law', 'Aband. Prop. Law'),
+    'ACA': ('Arts and Cultural Affairs Law', 'Arts & Cult. Aff. Law'), 'ACG': ('Alternative County Government Law', 'Alt. Cnty. Gov’t Law'),
+    'AGM': ('Agriculture and Markets Law', 'Agric. & Mkts. Law'), 'BNK': ('Banking Law', 'Banking Law'),
+    'BSC': ('Business Corporation Law', 'Bus. Corp. Law'), 'BVO': ('Benevolent Orders Law', 'Benev. Orders Law'),
+    'CAL': ('Canal Law', 'Canal Law'), 'CAN': ('Cannabis Law', 'Cannabis Law'), 'CCO': ('Cooperative Corporations Law', 'Coop. Corp. Law'),
+    'CNT': ('County Law', 'County Law'), 'COM': ('Economic Development Law', 'Econ. Dev. Law'), 'COR': ('Correction Law', 'Correct. Law'),
+    'CPL': ('Criminal Procedure Law', 'Crim. Proc. Law'), 'CVR': ('Civil Rights Law', 'Civ. Rights Law'), 'CVS': ('Civil Service Law', 'Civ. Serv. Law'),
+    'DCD': ('Debtor and Creditor Law', 'Debt. & Cred. Law'), 'DOM': ('Domestic Relations Law', 'Dom. Rel. Law'),
+    'EDN': ('Education Law', 'Educ. Law'), 'EDP': ('Eminent Domain Procedure Law', 'Em. Dom. Proc. Law'), 'ELD': ('Elder Law', 'Elder Law'),
+    'ELN': ('Election Law', 'Elec. Law'), 'EML': ('Employers’ Liability Law', 'Emp’rs’ Liab. Law'), 'ENG': ('Energy Law', 'Energy Law'),
+    'ENV': ('Environmental Conservation Law', 'Envtl. Conserv. Law'), 'EPT': ('Estates, Powers and Trusts Law', 'Est. Powers & Trusts Law'),
+    'EXC': ('Executive Law', 'Exec. Law'), 'FIS': ('Financial Services Law', 'Fin. Serv. Law'), 'GAS': ('General Associations Law', 'Gen. Ass’ns Law'),
+    'GBS': ('General Business Law', 'Gen. Bus. Law'), 'GCN': ('General Construction Law', 'Gen. Constr. Law'), 'GCT': ('General City Law', 'Gen. City Law'),
+    'GMU': ('General Municipal Law', 'Gen. Mun. Law'), 'GOB': ('General Obligations Law', 'Gen. Oblig. Law'), 'HAY': ('Highway Law', 'High. Law'),
+    'IND': ('Indian Law', 'Indian Law'), 'ISC': ('Insurance Law', 'Ins. Law'), 'JUD': ('Judiciary Law', 'Jud. Law'), 'LAB': ('Labor Law', 'Lab. Law'),
+    'LEG': ('Legislative Law', 'Legis. Law'), 'LFN': ('Local Finance Law', 'Local Fin. Law'), 'LIE': ('Lien Law', 'Lien Law'),
+    'LLC': ('Limited Liability Company Law', 'Ltd. Liab. Co. Law'), 'MDW': ('Multiple Dwelling Law', 'Mult. Dwell. Law'),
+    'MHA': ('Municipal Housing Authorities Law', 'Mun. Hous. Auth. Law'), 'MHR': ('Municipal Home Rule Law', 'Mun. Home Rule Law'),
+    'MHY': ('Mental Hygiene Law', 'Mental Hyg. Law'), 'MIL': ('Military Law', 'Mil. Law'), 'MRE': ('Multiple Residence Law', 'Mult. Resid. Law'),
+    'NAV': ('Navigation Law', 'Nav. Law'), 'NPC': ('Not-for-Profit Corporation Law', 'Not-for-Profit Corp. Law'),
+    'PAR': ('Parks, Recreation and Historic Preservation Law', 'Parks Rec. & Hist. Preserv. Law'), 'PBA': ('Public Authorities Law', 'Pub. Auth. Law'),
+    'PBB': ('Public Buildings Law', 'Pub. Bldgs. Law'), 'PBG': ('Public Housing Law', 'Pub. Hous. Law'), 'PBH': ('Public Health Law', 'Pub. Health Law'),
+    'PBL': ('Public Lands Law', 'Pub. Lands Law'), 'PBO': ('Public Officers Law', 'Pub. Off. Law'), 'PBS': ('Public Service Law', 'Pub. Serv. Law'),
+    'PEN': ('Penal Law', 'Penal Law'), 'PEP': ('Personal Property Law', 'Pers. Prop. Law'),
+    'PML': ('Racing, Pari-Mutuel Wagering and Breeding Law', 'Rac. Pari-Mut. Wag. & Breed. Law'),
+    'PPD': ('State Printing and Public Documents Law', 'State Print. & Pub. Docs. Law'), 'PTR': ('Partnership Law', 'P’ship Law'),
+    'PVH': ('Private Housing Finance Law', 'Private Hous. Fin. Law'), 'RAT': ('Rapid Transit Law', 'Rapid Transit Law'),
+    'RCO': ('Religious Corporations Law', 'Relig. Corp. Law'), 'REL': ('Rural Electric Cooperative Law', 'Rural Elec. Coop. Law'),
+    'RPA': ('Real Property Actions and Proceedings Law', 'Real Prop. Acts. Law'), 'RPP': ('Real Property Law', 'Real Prop. Law'),
+    'RPT': ('Real Property Tax Law', 'Real Prop. Tax Law'), 'RRD': ('Railroad Law', 'R.R. Law'), 'RSS': ('Retirement and Social Security Law', 'Ret. & Soc. Sec. Law'),
+    'SAP': ('State Administrative Procedure Act', 'State Admin. Proc. Act'), 'SCC': ('Second Class Cities Law', 'Second Class Cities Law'),
+    'SLG': ('Statute of Local Governments', 'Stat. Local Gov’ts Law'), 'SOS': ('Social Services Law', 'Soc. Serv. Law'),
+    'STF': ('State Finance Law', 'State Fin. Law'), 'STL': ('State Law', 'State Law'), 'STT': ('State Technology Law', 'State Tech. Law'),
+    'SWC': ('Soil and Water Conservation Districts Law', 'Soil & Water Conserv. Dists. Law'), 'TAX': ('Tax Law', 'Tax Law'),
+    'TCP': ('Transportation Corporations Law', 'Transp. Corp. Law'), 'TRA': ('Transportation Law', 'Transp. Law'), 'TWN': ('Town Law', 'Town Law'),
+    'VAT': ('Vehicle and Traffic Law', 'Veh. & Traf. Law'), 'VAW': ('Volunteer Ambulance Workers’ Benefit Law', 'Volunteer Ambulance Workers’ Benefit Law'),
+    'VET': ('Veterans’ Services Law', 'Veterans’ Servs. Law'), 'VIL': ('Village Law', 'Village Law'),
+    'VOL': ('Volunteer Firefighters’ Benefit Law', 'Volunteer Firefighters’ Benefit Law'), 'WKC': ('Workers’ Compensation Law', 'Workers’ Comp. Law'),
+}
+NY_NAME = {c: r'(?:' + _ny_name(a) + '|' + _ny_name(b) + r')' for c, (a, b) in NY_LAWS.items()}
+NY_NAME['EPT'] = r'(?:' + NY_NAME['EPT'] + r'|E\.?P\.?T\.?L\.?)'
+NY_NAME['RPA'] = r'(?:' + NY_NAME['RPA'] + r'|R\.?P\.?A\.?P\.?L\.?)'
+NY_NAME['GOB'] = r'(?:' + NY_NAME['GOB'] + r'|G\.?O\.?L\.?)'
+NY_NAME['GBS'] = r'(?:' + NY_NAME['GBS'] + r'|G\.?B\.?L\.?)'
+NY_NAME['CPL'] = r'(?:' + NY_NAME['CPL'] + r'|C\.?P\.?L(?!\.?\s?R)\.?)'
+NY_NAME['VAT'] = r'(?:' + NY_NAME['VAT'] + r'|V\.?T\.?L\.?)'
+NY_NAME['ISC'] = NY_NAME['ISC']
+NY_NAME['PEN'] = r'(?:Penal\s+Law|Pen\.?\s+Law)'
+NY_NAME['UCC'] = r'(?:Uniform\s+Commercial\s+Code|U\.?C\.?C\.?(?:\s+Law)?)'
+NY_NAME['CVP'] = r'(?:C\.?P\.?L\.?R\.?|Civil\s+Practice\s+Law\s+(?:and|&)\s+Rules)'
+NY_PREFIX = r"(?<![\w.])(?:N\.?\s?Y\.?(?:\s+State)?|New\s+York(?:\s+State)?|McKinney[’']s(?:\s+Consolidated\s+Laws(?:\s+of\s+New\s+York)?)?(?:\s+Annotated)?)[,\s]*(?:McKinney[’']s\s+)?"
+NY_NOPRE = {'CVP', 'CPL', 'EPT', 'RPA', 'GOB', 'GBS'}   # New York only: no prefix needed ("CPLR 3211", "CPL 710.20", "EPTL 5-1.1")
+NY_NUM = r'(?P<num>\d{1,5}(?:\.\d{1,3})?(?:-[A-Za-z]{1,3}(?:-\d{1,2})?|-\d{1,4}(?:\.\d{1,3})?(?:-[A-Za-z]{1,3})?)?)'
+NY_NUMX = NY_NUM.replace('(?P<num>', '(?:')
+NY_SYM = r'\s*,?\s*(?:(?P<sym>§§?|[Ss]ec(?:tions?|\.|s\.)?)|(?P<rule>[Rr]ules?))?\s*'
+NY_SUBS = r'(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)'
+NY_FULL = re.compile(
+    r'(?:' + NY_PREFIX + r'(?:' + '|'.join(f'(?P<{c}>{p})' for c, p in NY_NAME.items() if c not in NY_NOPRE) + r')'
+    r'|(?<![\w.])(?:(?:N\.?\s?Y\.?\s*|New\s+York\s+)?(?:McKinney[’\']s\s+)?)(?:' + '|'.join(f'(?P<{c}>{p})' for c, p in NY_NAME.items() if c in NY_NOPRE) + r'))'
+    r'(?:\s+Law)?' + NY_SYM + NY_NUM + r'(?![\w–-]|\.\d|\s[-–‑]\s?\w)' + NY_SUBS + r'(?P<ed>\s?[\(\[](?:McKinney|West)[^)\]]{0,30}[\)\]])?')
+NY_MORE = re.compile(r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:(?P<sym>§)\s*)?' + NY_NUM + r'(?![\w–-]|\.\d|\s[-–‑]\s?\w)' + NY_SUBS)
+NY_POST = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + NY_NUM + r'(?![\w–-]|\.\d|\s[-–‑]\s?\w)' + NY_SUBS + r',?\s*(?:of\s+the\s+|of\s+)' + NY_PREFIX.replace(r'(?<![\w.])', '') + r'(?:' + '|'.join(f'(?P<{c}>{p})' for c, p in NY_NAME.items()) + r')(?![A-Za-z]|\s*(?:§|[Ss]ections?\b|\d))')
+NY_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + NY_NUM + r'(?![\w–-]|\.\d|\s[-–‑]\s?\w)' + NY_SUBS)
+_NYCON = r'(?:N\.?\s?Y\.?(?:\s+State)?|New\s+York(?:\s+State)?)\s*Const(?:itution|\.)?'
+NY_CONST = re.compile(r'(?<![\w.])' + _NYCON + r'(?:,?\s*(?:of\s+)?(?P<ed>1777|1821|1846|1894|1938))?,?\s*[Aa]rt(?:icle|s?\.)?\s+(?P<rom>[IVXL]+)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}(?:-[A-Za-z])?)(?![\w–-]|\.\d)(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+NY_CONST2 = re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}(?:-[A-Za-z])?)(?![\w–-]|\.\d)(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+the\s+)?' + _NYCON + r'(?:,?\s*(?:of\s+)?(?P<ed>1777|1821|1846|1894|1938))?')
+NY_CONST3 = re.compile(r'(?<![\w.])(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}(?:-[A-Za-z])?)(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+)?[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:of\s+the\s+)?' + _NYCON + r'(?:,?\s*(?:of\s+)?(?P<ed>1777|1821|1846|1894|1938))?')
 # Texas codes: "Tex. Penal Code Ann. § 22.01(a)(1)", "Tex. Gov't Code § 311.034", "Tex. Code Crim. Proc. Ann. art. 38.23" (articles),
 # "V.T.C.A., Penal Code § 22.01", "Vernon's Ann. Penal Code § 22.01", and "Tex. Const. art. I, § 9". Only from 1994 on (the Penal
 # Code was recodified in 1993 and most other codes between the 1960s and 2000s), and a cite with an edition year before
@@ -622,6 +712,75 @@ def scan(text, year, keys):
                     p = subs_path(m.group(3))
                     if p:
                         hits[k][1].add(p)
+    # New York: a bare "§ 125.25" counts only when the opinion cited exactly one New York law's 125.25 in full
+    if not year or year >= 1938:
+        for pat in (NY_CONST, NY_CONST2, NY_CONST3):
+            for m in pat.finditer(text):
+                if m.group('ed') and m.group('ed') != '1938':
+                    continue     # an earlier constitution
+                k = f"nycons/{m.group('rom')}-{m.group('sec').lower()}"
+                if k not in keys or any(x[0] <= m.start() < x[1] for x in spans):
+                    continue
+                h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+                h[0] += 1
+                spans.append((m.start(), m.end()))
+                p = subs_path(m.group('subs'))
+                if p:
+                    h[1].add(p)
+    if not year or year >= 1990:
+        ny_full = collections.defaultdict(set)
+
+        def ny_hit(code, num, subs, a, b):
+            k = f'ny{code.lower()}/{norm_sec(num).lower()}'
+            if k not in keys or any(x[0] <= a < x[1] for x in spans):
+                return None
+            h = hits.setdefault(k, [0, set(), (a, b)])
+            h[0] += 1
+            p = subs_path(subs)
+            if p:
+                h[1].add(p)
+            return k
+        for m in NY_FULL.finditer(text):
+            code = next(c for c in NY_NAME if m.group(c))
+            if not (m.group('sym') or m.group('rule')) and code not in NY_NOPRE:
+                continue
+            ed = re.search(r'(1[89]\d\d|20\d\d)', m.group('ed') or '')
+            if ed and int(ed.group(1)) < 1990:
+                continue
+            end = m.end()
+            k = ny_hit(code, m.group('num'), m.group('subs'), m.start(), end)
+            if k:
+                ny_full[norm_sec(m.group('num')).lower()].add(k)
+            more_ok = m.group('sym') == '§§' or (m.group('sym') or '').lower().startswith('sections')
+            while k:     # "N.Y. Penal Law §§ 125.25, 125.27 and 125.20"
+                mm = NY_MORE.match(text, end)
+                if not mm or not (mm.group('sym') or more_ok or re.search(r'[.-]', mm.group('num'))):
+                    break
+                k2 = ny_hit(code, mm.group('num'), mm.group('subs'), m.start(), mm.end())
+                if k2:
+                    ny_full[norm_sec(mm.group('num')).lower()].add(k2)
+                end = mm.end()
+            spans.append((m.start(), end))
+        for m in NY_POST.finditer(text):
+            if any(x[0] <= m.start() < x[1] for x in spans):
+                continue
+            code = next(c for c in NY_NAME if m.group(c))
+            k = ny_hit(code, m.group('num'), m.group('subs'), m.start(), m.end())
+            if k:
+                ny_full[norm_sec(m.group('num')).lower()].add(k)
+            spans.append((m.start(), m.end()))
+        if ny_full:
+            for m in NY_SHORT.finditer(text):
+                ks = ny_full.get(norm_sec(m.group('num')).lower())
+                if not ks or len(ks) != 1 or any(x[0] <= m.start() < x[1] for x in spans):
+                    continue
+                if re.search(r'(?:U\.\s?S\.\s?C\.(?:\s?A\.)?|C\.F\.R\.|Stat\.|Pub\. L\.[^§]{0,20})\s*$', text[max(0, m.start() - 30):m.start()]):
+                    continue
+                k = next(iter(ks))
+                hits[k][0] += 1
+                p = subs_path(m.group('subs'))
+                if p:
+                    hits[k][1].add(p)
     # Texas: a bare "§ 22.01" counts only when the opinion cited exactly one Texas code's 22.01 in full
     for m in TX_CONST.finditer(text):
         a = m.group(1)
