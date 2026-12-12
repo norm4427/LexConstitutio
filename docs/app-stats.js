@@ -574,6 +574,7 @@
       <div class="st-sub">What the model sees in this case</div>
       <dl class="st-facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       ${why}
+      <div id="st-author"></div>
       <div class="st-sub">How each justice is predicted to vote</div>
       <div class="st-jv">${votes.map(v => `<a class="st-jrow" href="#/justice/${esc(v.j.id)}" title="${esc(v.j.name)}: ${pct(100 * v.p, 0)} chance of voting for the petitioner">
         <span class="nm">${esc(v.j.name)}</span>
@@ -596,6 +597,28 @@
         <p>${beats ? '' : '<b>Be cautious:</b> on the test cases these split odds did not beat the past frequencies. '}Likeliest split across the test cases: ${esc(foldTxt(me.topFold))} (counting the justices above 50% would give ${esc(foldTxt((E['count above 50%'] || {}).topFold))}); the actual splits were ${esc(foldTxt(me.actFold))}. A good forecast names a unanimous result as likeliest more often than unanimity occurs, because divided outcomes split their probability over several margins; the likeliest split was the actual one in ${pct(100 * (me.topHit || 0), 0)} of the test cases${HL['likeliest divided split unless P(unanimous) >= 50%'] != null ? `, against ${pct(100 * HL['likeliest divided split unless P(unanimous) >= 50%'], 0)} for naming the likeliest divided split whenever unanimity is under 50% and ${pct(100 * HL['count of justices above 50%'], 0)} for counting the justices above 50%` : ''}.${REL.reverse ? ` Calibration of the chance of reversal on the test cases (predicted, actual, cases): ${REL.reverse.map(b => `${pct(100 * b[0], 0)}/${pct(100 * b[1], 0)} (${b[2]})`).join(', ')}.` : ''} ${me.unanCal ? `Predicted against actual unanimity, by band of predicted probability: ${me.unanCal.map(b => `${pct(100 * b[0], 0)} predicted, ${pct(100 * b[1], 0)} actual (${b[2]} cases)`).join('; ')}.` : ''}${cal.confN ? ` In the ${fmt(cal.confN)} test cases where one side had at least 75%, that side won ${pct(100 * cal.confHit, 0)} of the time.` : ''}</p>
         <p class="attrib">Based on the Supreme Court Database, supremecourt.gov docket pages and argument transcripts, as of ${esc(M.generated)}. A statistical estimate, not a betting market and not anyone’s forecast; it ignores recusals.</p>
       </details></section>`;
+    A.loadData('authors', 'AUTHORS').then(AU => { const box = el.querySelector('#st-author'); if (box) box.innerHTML = authorForecast(c, AU); }).catch(() => {});
+  }
+
+  /* ---------------------------------------------------------------- likely author of the opinion (data/authors.js, build_author_forecast.py) */
+  function authorForecast(c, AU) {
+    let sit = null, row = null;
+    for (const s of AU.sittings || []) { const r = s.cases.find(x => x.d === c.d || x.id === c.id); if (r) { sit = s; row = r; break; } }
+    if (!row) return '';
+    const nm = id => esc(AU.names[id] || id), link = id => `<a href="#/justice/${esc(id)}">${nm(id)}</a>`;
+    const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    const B = AU.backtest || {}, top = row.p.slice(0, 4), rest = row.p.slice(4).reduce((x, [, v]) => x + v, 0), mx = top[0][1];
+    const pc = x => Math.round(100 * x) + '%';
+    const sl = sit.label.replace(/ \d{4}$/, '');
+    const wrote = sit.done.filter(x => x.a).map(x => `${link(x.a)} (<a href="#/case/${esc(AU.term + '/' + x.d)}">${esc(x.n.split(' v. ')[0])}</a>)`);
+    const left = sit.left.filter(j => row.p.some(([k]) => k === j));
+    const ctx = !row.past ? `Argument is set for ${esc(new Date(row.argued + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }))}, so no one from the ${esc(sl)} sitting has written yet; the odds now follow only the predicted majority.`
+      : wrote.length ? `From the ${esc(sl)} sitting (${sit.n} cases), ${list(wrote)} ${wrote.length > 1 ? 'have' : 'has'} written for the Court so far. ${left.length && left.length < 9 ? `Still to write from it: ${list(left.map(link))}.` : ''}`
+      : `No opinion from the ${esc(sl)} sitting (${sit.n} cases) has come down yet, so every justice is still free to write one; the odds follow the predicted majority.`;
+    return `<div class="st-sub">Who is likely to write the Court’s opinion</div>
+      <div class="st-au">${top.map(([j, v]) => `<a class="st-au-row" href="#/justice/${esc(j)}" title="${nm(j)}: ${pc(v)} chance of writing the majority opinion"><span class="nm">${nm(j)}</span><span class="track"><i style="width:${(100 * v / mx).toFixed(1)}%"></i></span><span class="val">${pc(v)}</span></a>`).join('')}
+        ${rest > 0.005 ? `<div class="st-au-row rest"><span class="nm">The other ${row.p.length - top.length}</span><span class="track"></span><span class="val">${pc(rest)}</span></div>` : ''}</div>
+      <p class="st-note">${ctx} The Court spreads majority opinions evenly: each justice usually writes one from every sitting before anyone writes a second${sit.q > 1 ? ` (with ${sit.n} cases in this sitting, some will write two)` : ''}. The chance of each justice being in the majority comes from the vote predictions on this page.${B.n ? ` Tested on ${fmt(B.n)} signed opinions from the ${B.terms[0]}–${B.terms[1]} Terms, given the actual majority, this rule picked the author ${pc(B.top)} of the time, against ${pc(B.topUniform)} for a random pick from the majority${B.oneLeft ? `. When only one justice in the majority had yet to write from the sitting, that justice wrote it in ${pc(B.oneLeftHit)} of ${B.oneLeft} cases` : ''}.` : ''} Per curiam opinions and recusals are not counted.</p>`;
   }
 
   window.LCX = { justiceRatings, viewStats, casePrediction };

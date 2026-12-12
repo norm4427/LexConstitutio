@@ -222,10 +222,10 @@ if not changed and not fc_changed and not em_changed:
 derived = []
 if digest(SCOTUS) != before[SCOTUS]:   # new decisions: refresh the Atom feeds and open-data downloads that list them (README: build_feeds.py, build_downloads.py)
     # build_votes.py first: each new opinion's lineup (who joined, wrote, dissented) comes from its PDF, then Oyez
-    for sc in ('build_votes.py', 'build_feeds.py', 'build_downloads.py'):
+    for sc in ('build_votes.py', 'build_feeds.py', 'build_downloads.py', 'build_author_forecast.py'):
         r = run([sys.executable, 'scripts/' + sc], check=False)
         say(f'  {sc}:', ' | '.join(r.stdout.strip().splitlines()[-4:]) if sc == 'build_votes.py' else (r.stdout.strip().splitlines() or [''])[-1])
-    derived = ['docs/data/votes.js', 'docs/feeds', 'docs/downloads', 'docs/data/feeds.js', 'docs/data/downloads.js']
+    derived = ['docs/data/votes.js', 'docs/feeds', 'docs/downloads', 'docs/data/feeds.js', 'docs/data/downloads.js', 'docs/data/authors.js']
     vs = open('docs/data/votes.js', encoding='utf-8').read()
     vc = json.loads(vs[vs.index('=') + 1:].rstrip().rstrip(';'))['c']
     novote = [c['n'] for c in S['cases'] if c.get('dec', '') >= str(datetime.date.today() - datetime.timedelta(days=365)) and c['id'] not in vc]

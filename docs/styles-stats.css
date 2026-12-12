@@ -244,3 +244,11 @@ a.tr-row:hover span { text-decoration: underline; }
 .st-why .st-pill { justify-self: start; }
 .st-pill.mid { background: transparent; color: var(--ink-3); }
 @media (max-width: 560px) { .st-why li { grid-template-columns: 1fr; gap: 4px; } }
+/* likely author of the opinion (prediction tab) */
+.st-au { display: grid; gap: 4px; max-width: 560px; margin: 6px 0 4px; }
+.st-au-row { display: grid; grid-template-columns: 110px 1fr 44px; gap: 10px; align-items: center; color: var(--ink); text-decoration: none; font-size: 14px; padding: 2px 0; }
+.st-au-row .track { height: 10px; background: var(--line-2); border-radius: 999px; overflow: hidden; }
+.st-au-row .track i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.st-au-row .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.st-au-row.rest .nm { color: var(--ink-2); }
+a.st-au-row:hover .nm { text-decoration: underline; }
