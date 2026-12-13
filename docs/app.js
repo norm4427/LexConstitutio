@@ -108,7 +108,28 @@
   // saved searches: [{h: hash, t: label, d: ISO date}], newest first
   const SS_KEY = 'cl-searches';
   const loadSearches = () => { try { return JSON.parse(localStorage.getItem(SS_KEY) || '[]'); } catch (e) { return []; } };
-  const storeSearches = l => localStorage.setItem(SS_KEY, JSON.stringify(l.slice(0, 50)));
+  function storeSearches(l) {
+    localStorage.setItem(SS_KEY, JSON.stringify(l.slice(0, 50)));
+    window.LexAlerts?.refresh();
+  }
+  function loadResearchAlerts() {
+    return loadScriptOnce('app-alerts.js').then(() => LexAlerts.init({
+      articles: () => articles, byId, articleHref, esc, fmt, readSearchState,
+      prepareArticles: () => window.LexCore?.ensureArticles?.(),
+      isRead: id => readSet.has(id),
+      match: st => runSearch(st, false).results,
+      loadClauses: () => loadData('clause-articles', 'CLAUSE_ARTS')
+    }));
+  }
+  if (window.self === window.top) {
+    const startAlerts = () => {
+      try {
+        if (localStorage.getItem('cl-research-alerts-enabled')) loadResearchAlerts().catch(() => {});
+      } catch (e) {}
+    };
+    addEventListener('load', startAlerts, { once: true });
+    addEventListener('storage', e => { if (e.key === 'cl-research-alerts-enabled' && e.newValue) startAlerts(); });
+  }
   function persistSaved() {
     localStorage.setItem(SAVE_KEY, JSON.stringify([...saved]));
     const el = document.getElementById('saved-count');
@@ -134,6 +155,7 @@
     if (el) el.textContent = readList.length;
     const sc = document.getElementById('saved-count-dd');
     if (sc) sc.textContent = saved.size;
+    window.LexAlerts?.updateReadState();
   }
   function toggleRead(id) {
     if (readSet.has(id)) { readList = readList.filter(x => x !== id); toast('Marked as unread'); }
@@ -244,7 +266,7 @@
     }
     return score || 1;   // a query of exclusions only keeps every article that passed them
   }
-  function runSearch(st) {
+  function runSearch(st, orderResults = true) {
     const pq = parseQuery(st.q || '');
     const hasQ = pqActive(pq);
     const jset = st.j.length ? new Set(st.j) : null;
@@ -264,6 +286,7 @@
       out.push({ a, s });
     }
     const sort = st.sort || (hasQ ? 'relevance' : 'newest');
+    if (!orderResults) return { results: out.map(o => o.a), pq, sort };
     if (sort === 'relevance') out.sort((x, y) => y.s - x.s || (y.a.y || 0) - (x.a.y || 0));
     else if (sort === 'oldest') out.sort((x, y) => (x.a.y || 9999) - (y.a.y || 9999));
     else if (sort === 'cited') out.sort((x, y) => (y.a.c ?? -1) - (x.a.c ?? -1) || (y.a.y || 0) - (x.a.y || 0));
@@ -875,13 +898,12 @@
     }
     const items = [...saved].map(id => byId.get(id)).filter(Boolean);
     const searches = loadSearches();
-    // live count, and how many more match than when the search was saved (new articles in the index)
+    // Live count for the saved filters.
     const ssCount = s => {
       if (/[?&]clause=/.test(s.h) && !window.CLAUSE_ARTS) return '';
       try {
         const n = runSearch(readSearchState(new URLSearchParams(s.h.split('?')[1] || ''))).results.length;
-        const nw = s.n != null && n > s.n ? n - s.n : 0;
-        return `${fmt(n)} article${n === 1 ? '' : 's'}` + (nw ? ` · <b class="ss-new">${fmt(nw)} new</b>` : '');
+        return `${fmt(n)} article${n === 1 ? '' : 's'}`;
       } catch (e) { return ''; }
     };
     const ssBlock = searches.length ? `<section class="ss-block"><h2>Saved searches</h2><ul class="ss-list">${searches.map((s, i) => {
@@ -891,6 +913,7 @@
     app.innerHTML = `<div class="fade-in">${head}
       <div class="layout" style="grid-template-columns:1fr">
         <div>
+          <section class="ss-block research-alerts" id="research-alerts" aria-labelledby="research-alert-heading"></section>
           ${ssBlock}
           ${items.length ? `<div class="toolbar"><div class="count"><b>${items.length}</b> saved article${items.length === 1 ? '' : 's'}</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -902,6 +925,14 @@
           : `<div class="empty"><h3>Your list is empty</h3><p>Use the bookmark button on any article to save it here. You can export the list as Bluebook citations or BibTeX.</p><p style="margin-top:18px"><a class="btn btn-primary" href="#/search">Browse articles</a></p></div>`}
         </div>
       </div></div>`;
+    const alerts = document.getElementById('research-alerts');
+    loadResearchAlerts().then(() => {
+      if (!alerts.isConnected) return;
+      LexAlerts.mount(alerts);
+      if (params?.has('alerts')) alerts.querySelector('h2').focus();
+    }).catch(() => {
+      alerts.textContent = 'Research alerts could not load. Reload to try again.';
+    });
     app.querySelectorAll('[data-ssx]').forEach(b => b.addEventListener('click', () => {
       const l = loadSearches(); l.splice(+b.dataset.ssx, 1); storeSearches(l); viewSaved(params);
     }));

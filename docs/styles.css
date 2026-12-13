@@ -686,7 +686,11 @@ body.lf-on .op-bar { top: 48px; }
 .ss-x { background: none; border: 0; color: var(--ink-3); cursor: pointer; font-size: 13px; padding: 2px 4px; }
 .ss-x:hover { color: var(--accent); }
 @media (max-width: 640px) { .chip.ss-save { margin-left: 0; } }
-.ss-list .ss-new { color: var(--accent); font-weight: 600; }
+.research-alerts:empty { display: none; }
+.research-alert-indicator:not([hidden]) { display: inline-block; width: 7px; height: 7px; margin-inline-start: 4px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
+.research-alert { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; padding: 9px 12px; }
+.research-alert summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.research-alert-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding-top: 8px; }
 .art-also { margin-top: 22px; }
 /* tags on highlights (app-annot.js) */
 .hl-note { flex-wrap: wrap; }
