@@ -254,6 +254,17 @@ powershell -ExecutionPolicy Bypass -File scripts/serve.ps1 -Port 8080
 ```
 Then open http://localhost:8080. The site is fully static, so `docs/` can be deployed to any web host. Oyez case details and audio are fetched from api.oyez.org in the visitor's browser.
 
+### Browser smoke tests
+
+Run these commands from the repository root. The suite requires Python 3.10 or later and an installed Firefox.
+
+```powershell
+python -m pip install selenium==4.52.0
+python scripts/browser_smoke.py
+```
+
+The suite starts a temporary loopback preview of `docs/` and opens fresh headless Firefox profiles at desktop (1440 × 900) and phone (390 × 844) viewport sizes. It checks article search, saved articles and searches after reload, direct case and Authorities links, the library reader, and navigation. Test profiles are discarded at the end, and the checks use local site data. Use `--base-url http://localhost:8090/` to check a running preview. Selenium can locate geckodriver automatically, or you can supply an installed driver with `--geckodriver PATH`.
+
 ## Hosting on GitHub Pages
 The site is served from the `docs/` folder of the `main` branch (Settings → Pages → Deploy from a branch → `main` / `/docs`).
 After rebuilding the data, commit the changed files in `docs/data/` and push, and Pages redeploys automatically.
