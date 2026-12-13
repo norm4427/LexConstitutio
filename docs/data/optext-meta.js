@@ -1,0 +1,1 @@
+window.OPTEXT_META={"v":1,"N":120292,"avgdl":2845.9,"cap":2500,"shards":8192,"block":256,"levels":31,"k1":1.2,"b":0.75,"base":"https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/search/optext/","cbase":"https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/circuit/op/","built":"2026-12-13","counts":{"scotus":13948,"circuit":106344,"phrases":5665}};
