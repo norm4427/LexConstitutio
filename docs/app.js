@@ -1116,7 +1116,7 @@
   /* ---- current docket */
   /* Cases: Supreme Court | Circuit courts (the circuit pages live in app-circuits.js) */
   function courtSwitch(active) {
-    return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a></div>`;
+    return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a><a role="tab" href="#/circuits/compare" class="${active === 'compare' ? 'on' : ''}">Compare circuits</a></div>`;
   }
   function scotusTabs(active) {
     return courtSwitch('scotus') + `<div class="subtabs"><a href="#/docket" class="${active === 'docket' ? 'on' : ''}">Current docket</a><a href="#/emergency" class="${active === 'emergency' ? 'on' : ''}">Emergency docket</a><a href="#/scotus" class="${active === 'decided' ? 'on' : ''}">Decided cases</a><a href="#/justices" class="${active === 'justices' ? 'on' : ''}">Justices</a><a href="#/stats" class="${active === 'stats' ? 'on' : ''}">Statistics</a><a href="#/forecasts" class="${active === 'forecasts' ? 'on' : ''}">Forecast record</a><a href="#/library/court" class="${active === 'court' ? 'on' : ''}">Rules &amp; guides</a></div>`;
@@ -1735,6 +1735,7 @@
         </div>
         <div id="case-ftcites"></div>
         <div id="case-circuit"></div>
+        <a class="btn btn-ghost btn-sm cc-compare-link" href="${esc(hashFor('circuits/compare', { case: c.id }))}">Compare circuits citing this case</a>
         <div id="case-articles">${relatedArticles.length ? `<h2>Secondary sources: law review articles discussing this case</h2><div class="cards">${relatedArticles.map(a => card(a)).join('')}</div>` : ''}</div>
         </div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
@@ -4446,7 +4447,13 @@
       case 'notes': window.LexAnnot ? LexAnnot.renderNotesPage(app) : viewNotFound(); break;
       case 'impact': viewImpact(params); break;
       case 'scotus': viewScotus(params); break;
-      case 'circuits': case 'circuit': case 'splits': case 'split': { const tk = routeToken; loadScriptOnce('app-circuits.js').then(() => { if (tk === routeToken) window.LexCircuits.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'circuits': case 'circuit': case 'splits': case 'split': {
+        const tk = routeToken, compare = seg[0] === 'circuits' && seg[1] === 'compare';
+        loadScriptOnce(compare ? 'app-circuit-compare.js' : 'app-circuits.js').then(() => {
+          if (tk === routeToken) (compare ? window.LexCircuitCompare : window.LexCircuits).view(seg, params);
+        }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; });
+        break;
+      }
       case 'docket': viewDocket(params); break;
       case 'emergency': { const tk = routeToken; loadScriptOnce('app-emergency.js').then(() => { if (tk === routeToken) window.LexEmergency.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'forecasts': { const tk = routeToken; loadScriptOnce('app-forecasts.js').then(() => { if (tk === routeToken) window.LexForecasts.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
