@@ -11,6 +11,7 @@
 .code-title { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; column-gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); color: var(--ink); }
 a.code-title:hover { border-color: var(--accent); }
 .code-title b { grid-row: span 2; font-size: 20px; font-family: var(--serif); color: var(--accent); line-height: 1.1; }
+.code-title .code-quill { width: 24px; height: 24px; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
 .code-title span { font-size: 13.5px; line-height: 1.35; font-weight: 500; }
 .code-title em { font-style: normal; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
 .code-title abbr { text-decoration: none; }
