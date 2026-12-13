@@ -28,7 +28,10 @@ NAMES = {'fl': ('Florida Statutes (Fla. Stat.)', 'Florida Constitution (Fla. Con
          'nc': ('North Carolina General Statutes (N.C. Gen. Stat.)', 'North Carolina Constitution (N.C. Const.)'),
          'ny': ('New York Consolidated Laws (the named law, e.g. N.Y. Penal Law, N.Y. C.P.L.R., N.Y. Crim. Proc. Law)', 'New York Constitution (N.Y. Const.)'),
          'wi': ('Wisconsin Statutes (Wis. Stat.; the state courts also write "section 943.20, Stats.")', 'Wisconsin Constitution (Wis. Const.)'),
-         'nv': ('Nevada Revised Statutes (NRS, Nev. Rev. Stat.)', 'Nevada Constitution (Nev. Const.)')}
+         'nv': ('Nevada Revised Statutes (NRS, Nev. Rev. Stat.)', 'Nevada Constitution (Nev. Const.)'),
+         'mn': ('Minnesota Statutes (Minn. Stat.)', 'Minnesota Constitution (Minn. Const.)'),
+         'ct': ('Connecticut General Statutes (Conn. Gen. Stat., C.G.S.; the state courts also write "General Statutes § 53a-54a")', 'Connecticut Constitution (Conn. Const.; "article first, § 7")'),
+         'pa': ('Pennsylvania Consolidated Statutes (the title number then Pa.C.S., e.g. 18 Pa.C.S. § 2502)', 'Pennsylvania Constitution (Pa. Const.)')}
 
 
 def load_js(p):

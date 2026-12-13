@@ -217,6 +217,22 @@
     if (d && NVJ.chmap && NVJ.chmap[d[1].toUpperCase()]) return secHref('nv' + NVJ.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
     d = NVJ && /^nev(?:ada|\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d) return secHref('nvcons', `${/^\d/.test(d[1]) ? ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'][+d[1]] || d[1] : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+    const ROMX = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
+    const MNJ = window.USC_STATES && window.USC_STATES.mn;
+    d = MNJ && /^(?:minn(?:esota|\.)?\s*stat(?:utes|s?\.)?(?:\s*ann(?:otated|\.)?)?|m\.?\s?s\.?\s?a\.?)\s*§*\s*(\d{1,3}[a-z]?)\.(\d{1,5}(?:-\d{1,3})?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d && MNJ.chmap && MNJ.chmap[d[1].toUpperCase()]) return secHref(MNJ.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
+    d = MNJ && /^minn(?:esota|\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('mncons', `${/^\d/.test(d[1]) ? ROMX[+d[1]] || d[1] : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+    const CTJ = window.USC_STATES && window.USC_STATES.ct;
+    d = CTJ && /^(?:conn(?:ecticut|\.)?\s*gen(?:eral|\.)?\s*stat(?:utes|s?\.)?(?:\s*ann(?:otated|\.)?)?|c\.\s?g\.\s?s\.(?:\s?a\.?)?|general\s+statutes)\s*§*\s*(\d{1,3}[a-z]{0,2})-(\d{1,4}[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('ct' + d[1].toLowerCase(), `${d[1].toLowerCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+    d = CTJ && /^conn(?:ecticut|\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('ctcons', `${/^\d/.test(d[1]) ? ROMX[+d[1]] || d[1] : d[1].toUpperCase()}-${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
+    const PAJ = window.USC_STATES && window.USC_STATES.pa;
+    d = PAJ && /^(\d{1,2})\s*pa\.?\s?(?:c\.\s?s\.|cons\.\s?stat\.)(?:\s?a(?:nn)?\.?)?\s*§*\s*(\d{1,5}(?:\.\d{1,3})?[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('pa' + +d[1], d[2].toUpperCase(), (d[3].match(/\w+/g) || []).join('/'));
+    d = PAJ && /^pa\.?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}(?:\.\d)?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('pacons', `${/^\d/.test(d[1]) ? ROMX[+d[1]] || d[1] : d[1].toUpperCase()}-${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
     const IA = window.USC_STATES && window.USC_STATES.ia;
     d = IA && /^(?:iowa\s+code(?:\s+ann(?:otated|\.)?)?|i\.\s?c\.\s?a\.)\s*§*\s*(\d{1,3}[a-z]{0,2})\.(\d{1,4}[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d && IA.chmap && IA.chmap[d[1].toUpperCase()]) return secHref('ia' + IA.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));
@@ -295,7 +311,7 @@
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><span>${esc(J.short)}</span>`, esc(J.name),
         `${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections in force${J.through ? `, current through ${esc(fmtDate(J.through))}` : ''}${J.law ? ` (${esc(J.law)})` : ''}. Each section shows its text, its history, the official notes, and the decisions on this site that cite it.`)}
         <section class="section code-home"><form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (${esc(J.cite)} ${esc(J.ex || '')}) or words from a heading" aria-label="Search"><button class="btn btn-primary">Search</button></form>
-        <div class="code-titles" style="margin-top:18px">${J.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b>${/cons$/.test(x.t) ? '<svg class="code-quill" viewBox="0 0 24 24" aria-label="Constitution" role="img"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>' : esc(x.num)}</b><span>${esc(x.h)}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}</em></a>`).join('')}</div>
+        <div class="code-titles" style="margin-top:18px">${J.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b${String(x.num).length > 3 && !/cons$/.test(x.t) ? ' class="code-num-long"' : ''}>${/cons$/.test(x.t) ? '<svg class="code-quill" viewBox="0 0 24 24" aria-label="Constitution" role="img"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>' : esc(x.num)}</b><span>${esc(x.h)}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}</em></a>`).join('')}</div>
         <p class="attrib">${esc(J.src)} <a href="${esc(J.home)}" target="_blank" rel="noopener">Official site ↗</a></p></section></div>`;
       const f = app.querySelector('[data-code-search]');
       f.addEventListener('submit', e => { e.preventDefault(); const v = f.q.value.trim(); location.hash = parseCite(v) || hashFor('code', { q: v || undefined }); });

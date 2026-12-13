@@ -192,6 +192,53 @@ try:
     NV_CH2T = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'nv-chapters.json'), encoding='utf-8'))
 except OSError:
     NV_CH2T = {}
+# Minnesota Statutes: "Minn. Stat. § 609.185", "Minn. Stat. § 609.185, subd. 1(a)(2) (2020)", "Minn. Stat. Ann. § 609.185", "Minnesota Statutes section 609.185",
+# lists ("§§ 609.185, 609.19, subd. 1"), and "section 609.185 of the Minnesota Statutes". Chapters are grouped into titles on the site (data/raw/statecodes/mn-chapters.json
+# maps the chapter, the part before the dot, to the title key). A bare "§ 609.185" counts only when the opinion cited that section in full. Opinions from 1990 on. Subdivisions
+# are not matched to anchors. Minnesota Constitution (restructured 1974): "Minn. Const. art. I, § 10", from 1974 on.
+MN_CITE = r'(\d{1,3}[A-Z]?)\.(\d{1,5}(?:-\d{1,3})?)'
+_MNS = r'(?:Minn(?:esota|\.)?\s?Stat(?:utes|s?\.)?(?:\s?Ann(?:otated|\.)?)?|M\.\s?S\.\s?A\.?)'
+MN_SUBD = r'(?:,?\s*subds?\.\s*\d+[a-z]?(?:\s?\([0-9A-Za-z]{1,6}\))*(?:\s*(?:,|and)\s*\d+[a-z]?(?:\s?\([0-9A-Za-z]{1,6}\))*)*)?'
+MN_FULL = re.compile(r'(?<![\w.])' + _MNS + r'\s*(?:\((?:Supp\.\s*)?\d{4}\))?,?\s*(?:§§?|[Ss]ec(?:tions?|s?\.)?)?\s*' + MN_CITE + r'(?![\w–-]|\.\d)')
+MN_MORE = re.compile(MN_SUBD + r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:§\s*)?' + MN_CITE + r'(?![\w–-]|\.\d)')
+MN_POST = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + MN_CITE + r'(?![\w–-]|\.\d)' + MN_SUBD + r',?\s*(?:\((?:Supp\.\s*)?\d{4}\)\s*,?\s*)?(?:of\s+the\s+|of\s+)?(?:Minn(?:esota|\.)?\s?Stat(?:utes|s?\.)|M\.\s?S\.\s?A\.?)')
+MN_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + MN_CITE + r'(?![\w–-]|\.\d)')
+_MNCON = r'(?:Minn(?:esota|\.)?\s?[Cc]onst(?:itution|\.)?)'
+MN_CONST = re.compile(r'(?<![\w.])' + _MNCON + r',?\s*[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+MN_CONST2 = re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+the\s+)?' + _MNCON)
+try:
+    MN_CH2T = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'mn-chapters.json'), encoding='utf-8'))
+except OSError:
+    MN_CH2T = {}
+# Connecticut General Statutes: "Conn. Gen. Stat. § 53a-54a", "Conn. Gen. Stat. Ann. § 53a-54a", "Connecticut General Statutes § 53a-54a", "C.G.S. § 53a-54a", "C.G.S.A. §", and the
+# state courts' own "General Statutes § 53a-54a" / "General Statutes (Rev. to 2015) § 53a-54a" (only in an opinion that also names Connecticut, and never right after another state's
+# name). Title key = "ct" + the part before the hyphen ("ct53a"). A bare "§ 53a-54a" counts only when the opinion cited that section in full. Opinions from 1990 on.
+# Connecticut Constitution (1965; the codified text on the site): "Conn. Const. art. I, § 7", "article first, § 7 of the Connecticut constitution", "Conn. Const. art. IV, § 1", from 1965 on.
+CT_CITE = r'(\d{1,3}[a-z]{0,2})-(\d{1,4}[a-z]{0,2})'
+_CTS = r'(?:Conn(?:ecticut|\.)?\s?Gen(?:eral|\.)?\s?Stat(?:utes|s?\.)?(?:\s?Ann(?:otated|\.)?)?|C\.\s?G\.\s?S\.(?:\s?A\.?)?)'
+_CTG = r'(?:The\s+)?General\s+Statutes(?:\s+of\s+Connecticut)?'
+_CTYR = r'\s*(?:\((?:Rev\.\s+to\s+|Supp\.\s*|Cum\.\s*Supp\.\s*)?\d{4}(?:\s*(?:Rev\.|Supp\.))?\)\s*)?'
+CT_FULL = re.compile(r'(?<![\w.])(?:' + _CTS + r'|(?P<gs>' + _CTG + r'))' + _CTYR + r',?\s*(?:§§?|[Ss]ec(?:tions?|s?\.)?)\s*' + CT_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+CT_MORE = re.compile(r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:§\s*)?' + CT_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+CT_POST = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + CT_CITE + r'(?![\w–-]|\.\d)' + SUBS + r',?\s*(?:of\s+the\s+|of\s+)?(?:Conn(?:ecticut|\.)?\s?Gen(?:eral|\.)?\s?Stat(?:utes|s?\.)|General\s+Statutes)')
+CT_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + CT_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+_CTCON = r'(?:Conn(?:ecticut|\.)?\s?[Cc]onst(?:itution|\.)?)'
+CT_ORD = {'first': 'I', 'second': 'II', 'third': 'III', 'fourth': 'IV', 'fifth': 'V', 'sixth': 'VI', 'seventh': 'VII', 'eighth': 'VIII', 'ninth': 'IX', 'tenth': 'X',
+          'eleventh': 'XI', 'twelfth': 'XII', 'thirteenth': 'XIII', 'fourteenth': 'XIV'}
+_CTART = r'(?P<rom>[IVXL]+|\d{1,2}|(?i:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth))'
+CT_CONST = re.compile(r'(?<![\w.])' + _CTCON + r',?\s*(?:of\s+\d{4}\s*,?\s*)?(?:[Aa]rt(?:icle|\.)\s+)' + _CTART + r'\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2})(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+CT_CONST2 = re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)\s+' + _CTART + r'\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2})(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+the\s+)?' + _CTCON)
+CT_CONST3 = re.compile(r'(?<![\w.])[Aa]rticle\s+(?P<rom>(?i:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth))\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2})(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+# Pennsylvania Consolidated Statutes: "18 Pa.C.S. § 2502", "18 Pa. C.S. § 2502(a)", "18 Pa.C.S.A. § 2502", "18 Pa. Cons. Stat. § 2502", "18 Pa. Cons. Stat. Ann. § 2502", lists ("§§ 2502, 2503").
+# Title key = "pa" + the title number ("pa18"). Never a U.S. Code or C.F.R. cite (those need "U.S.C."/"C.F.R."). A bare "§ 2502" counts only when the opinion cited that section in full.
+# Opinions from 1990 on. Pennsylvania Constitution (1968): "Pa. Const. art. I, § 8", "Pennsylvania Constitution, Article I, Section 8", from 1968 on, never the 1874 Constitution.
+PA_CITE = r'(\d{1,5}(?:\.\d{1,3})?[A-Z]?)'
+PA_FULL = re.compile(r'(?<![\w.§])(\d{1,2})\s+Pa\.?\s?(?:C\.\s?S\.|Cons\.\s?Stat\.)(?:\s?A(?:nn)?\.?)?\s*(?:\((?:\d{4}|Supp\.[^)]{0,12})\))?,?\s*(?:§§?|[Ss]ec(?:tions?|s?\.)?)\s*' + PA_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+PA_MORE = re.compile(r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:§\s*)?' + PA_CITE + r'(?![\w–-]|\.\d|\s+Pa\.)' + SUBS)
+PA_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + PA_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+_PACON = r'(?:Pa\.?\s?[Cc]onst(?:itution|\.)?|Pennsylvania\s+[Cc]onst(?:itution|\.))'
+PA_CONST = re.compile(r'(?<![\w.])' + _PACON + r'(?!\s*(?:of\s+)?1874)\s*,?\s*(?:\(1968\)\s*,?\s*)?[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}(?:\.\d)?)(?![\w–-]|\.\d)(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+PA_CONST2 = re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}(?:\.\d)?)(?![\w–-]|\.\d)(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+the\s+)?(?:Pennsylvania\s+Constitution|Pa\.?\s?[Cc]onst(?:itution|\.)?)')
 # New York Consolidated Laws: "N.Y. Penal Law § 125.25(1)", "N.Y. Crim. Proc. Law § 710.20", "N.Y. C.P.L.R. 3211(a)(7)", "CPLR 3211", "CPL 710.20",
 # "N.Y. Exec. Law § 296", "New York Penal Law § 125.25", "McKinney's Penal Law § 125.25", "N.Y. Penal Law § 125.25 (McKinney 2009)", lists
 # ("§§ 125.25, 125.27"), and "section 125.25 of the New York Penal Law". Each law is its own title on the site (key "ny" + the Senate's
@@ -859,6 +906,142 @@ def scan(text, year, keys):
                     p = subs_path(m.group(3))
                     if p:
                         hits[k][1].add(p)
+    # Minnesota / Connecticut / Pennsylvania: a bare "§ 609.185" counts only when the opinion cited that section in full
+    def cons_hits(pats, prefix, since, rom_of):
+        if year and year < since:
+            return
+        for pat in pats:
+            for m in pat.finditer(text):
+                k = f"{prefix}/{rom_of(m.group('rom'))}-{m.group('sec').lower()}"
+                if k not in keys or any(x[0] <= m.start() < x[1] for x in spans):
+                    continue
+                h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+                h[0] += 1
+                spans.append((m.start(), m.end()))
+                p = subs_path(m.group('subs'))
+                if p:
+                    h[1].add(p)
+    _arabic = lambda r: WA_ROM[int(r)] if r.isdigit() and int(r) < len(WA_ROM) else r.upper()
+    cons_hits((MN_CONST, MN_CONST2), 'mncons', 1974, _arabic)
+    cons_hits((CT_CONST, CT_CONST2, CT_CONST3) if re.search(r'Connecticut|Conn\.', text) else (CT_CONST, CT_CONST2), 'ctcons', 1965,
+              lambda r: CT_ORD.get(r.lower()) or _arabic(r))
+    cons_hits((PA_CONST, PA_CONST2), 'pacons', 1968, _arabic)
+    if MN_CH2T and (not year or year >= 1990):
+        mn_full = set()
+
+        def mn_hit(ch, rest, a, b):
+            tn = MN_CH2T.get(ch.upper())
+            k = f'{tn}/{ch.upper()}.{rest}'
+            if not tn or k not in keys or any(x[0] <= a < x[1] for x in spans):
+                return None
+            h = hits.setdefault(k, [0, set(), (a, b)])
+            h[0] += 1
+            return k
+        for m in MN_FULL.finditer(text):
+            k = mn_hit(m.group(1), m.group(2), m.start(), m.end())
+            end = m.end()
+            if k:
+                mn_full.add(k)
+            while k:     # "Minn. Stat. §§ 609.185, 609.19, subd. 1, and 609.195"
+                mm = MN_MORE.match(text, end)
+                if not mm:
+                    break
+                k2 = mn_hit(mm.group(1), mm.group(2), m.start(), mm.end())
+                if k2:
+                    mn_full.add(k2)
+                end = mm.end()
+            spans.append((m.start(), end))
+        for m in MN_POST.finditer(text):
+            if any(x[0] <= m.start() < x[1] for x in spans):
+                continue
+            k = mn_hit(m.group(1), m.group(2), m.start(), m.end())
+            if k:
+                mn_full.add(k)
+            spans.append((m.start(), m.end()))
+        if mn_full:
+            for m in MN_SHORT.finditer(text):
+                tn = MN_CH2T.get(m.group(1).upper())
+                k = f'{tn}/{m.group(1).upper()}.{m.group(2)}'
+                if k in mn_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+    if not year or year >= 1990:
+        ct_full, ct_ok = set(), bool(re.search(r'Connecticut|Conn\.|C\.G\.S\.|Conn\. App\.', text))
+
+        def ct_hit(pre, rest, subs, a, b):
+            k = f'ct{pre}/{pre}-{rest}'
+            if k not in keys or any(x[0] <= a < x[1] for x in spans):
+                return None
+            h = hits.setdefault(k, [0, set(), (a, b)])
+            h[0] += 1
+            p = subs_path(subs)
+            if p:
+                h[1].add(p)
+            return k
+        for m in CT_FULL.finditer(text):
+            if m.group('gs') and (not ct_ok or re.search(r'(?:Carolina|Dakota|Georgia|Kansas|Colorado|Nebraska|Vermont|Delaware|Alabama|Massachusetts|Jersey|Indiana|Maine|Hampshire|Maryland|Island|N\.C\.|Ga\.|Mass\.|Ala\.|Ind\.|Kan\.|Neb\.|Colo\.)\s+$', text[max(0, m.start() - 24):m.start()])):
+                continue
+            k = ct_hit(m.group(2), m.group(3), m.group(4), m.start(), m.end())
+            end = m.end()
+            if k:
+                ct_full.add(k)
+            while k:     # "Conn. Gen. Stat. §§ 53a-54a and 53a-55"
+                mm = CT_MORE.match(text, end)
+                if not mm:
+                    break
+                k2 = ct_hit(mm.group(1), mm.group(2), mm.group(3), m.start(), mm.end())
+                if k2:
+                    ct_full.add(k2)
+                end = mm.end()
+            spans.append((m.start(), end))
+        for m in CT_POST.finditer(text):
+            if any(x[0] <= m.start() < x[1] for x in spans) or not ct_ok:
+                continue
+            k = ct_hit(m.group(1), m.group(2), m.group(3), m.start(), m.end())
+            if k:
+                ct_full.add(k)
+            spans.append((m.start(), m.end()))
+        if ct_full:
+            for m in CT_SHORT.finditer(text):
+                k = f'ct{m.group(1)}/{m.group(1)}-{m.group(2)}'
+                if k in ct_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(3))
+                    if p:
+                        hits[k][1].add(p)
+        pa_full = set()
+
+        def pa_hit(ttl, num, subs, a, b):
+            k = f'pa{int(ttl)}/{num}'
+            if k not in keys or any(x[0] <= a < x[1] for x in spans):
+                return None
+            h = hits.setdefault(k, [0, set(), (a, b)])
+            h[0] += 1
+            p = subs_path(subs)
+            if p:
+                h[1].add(p)
+            return k
+        for m in PA_FULL.finditer(text):
+            k = pa_hit(m.group(1), m.group(2), m.group(3), m.start(), m.end())
+            end = m.end()
+            if k:
+                pa_full.add(k)
+            while k:     # "18 Pa.C.S. §§ 2502, 2503 and 2504"
+                mm = PA_MORE.match(text, end)
+                if not mm:
+                    break
+                k2 = pa_hit(m.group(1), mm.group(1), mm.group(2), m.start(), mm.end())
+                if k2:
+                    pa_full.add(k2)
+                end = mm.end()
+            spans.append((m.start(), end))
+        if pa_full:
+            for m in PA_SHORT.finditer(text):
+                tt = [k for k in pa_full if k.split('/')[1] == m.group(1)]
+                if len(tt) == 1 and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[tt[0]][0] += 1
+                    p = subs_path(m.group(2))
+                    if p:
+                        hits[tt[0]][1].add(p)
     # New York: a bare "§ 125.25" counts only when the opinion cited exactly one New York law's 125.25 in full
     if not year or year >= 1938:
         for pat in (NY_CONST, NY_CONST2, NY_CONST3):
