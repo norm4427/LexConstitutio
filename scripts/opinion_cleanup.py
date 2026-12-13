@@ -509,7 +509,7 @@ def word_diff(old, new):
 
 # ---------------------------------------------------------------- apply (dry run by default)
 
-BACKUP = f'{OUT}/backup'          # originals of every shard this script rewrites, same relative paths
+BACKUP = os.environ.get('LC_OPCLEAN_BACKUP') or f'{OUT}/backup'   # originals of every shard this script rewrites (LC_OPCLEAN_BACKUP: a separate copy for a later pass)
 MAX_LOST = 0.05                   # a rebuilt opinion that loses more than 5% of its words (net of furniture) keeps its old text
 
 
@@ -571,6 +571,11 @@ def _apply_circuit(args):
             st.update(clean_doc(doc, 'circuit'))
         else:
             st.update(clean_doc(doc, 'circuit'))     # a second pass finds nothing new; counts what the first fixed is not needed
+        bare = lambda d: sum(1 for p in paras_of(d) if re.fullmatch(r'\d{1,3}', p[0].strip()))
+        st['bare_num_paras_before'] += bare(old)
+        st['bare_num_paras_after'] += bare(doc)
+        st['footnotes_before'] += sum(len(o.get('fn') or []) for o in old.get('ops', []))
+        st['footnotes_after'] += sum(len(o.get('fn') or []) for o in doc.get('ops', []))
         if doc != old:
             st['changed'] += 1
             changed.append(os.path.relpath(sp, os.path.join(CIRC, 'shards')).replace('\\', '/'))

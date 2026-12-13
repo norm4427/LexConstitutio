@@ -106,8 +106,9 @@ def _split_footnotes(lines):
     pages, cur = [], []
     for x in lines:
         if x[2] == 'P':
-            pages.append(cur)
-            cur = []
+            if any(y[2] == 'L' for y in cur):      # a page number or header right after a form feed is one break, not two
+                pages.append(cur)
+                cur = []
         else:
             cur.append(x)
     pages.append(cur)
@@ -116,6 +117,7 @@ def _split_footnotes(lines):
     body, notes = [], []
     nf = 1
     seen = ''                       # body text since the last footnote, to check the mark is there
+    note_pg = -9
     for pi, pg in enumerate(pages):
         start = None
         idx = [i for i, x in enumerate(pg) if x[2] == 'L']
@@ -130,7 +132,7 @@ def _split_footnotes(lines):
                 continue
             if m.group(2):
                 k = int(m.group(2))
-                if not nf <= k <= nf + 3:
+                if not (nf <= k <= nf + 3 or (k == 1 and nf > 1 and n >= len(idx) // 3)):   # a separate opinion starts again at 1
                     continue
                 if not re.search(r'(?:[A-Za-z.,;:”"’)\]]\s?)' + str(k) + r'(?=\s|$|[.,;])', seen + ' ' + ' '.join(pg[j][1] for j in idx[:n])):
                     continue
@@ -147,6 +149,32 @@ def _split_footnotes(lines):
             else:
                 before = None
             break
+        # the rest of a footnote the previous page left unfinished: the last block at the page foot (above this page's own
+        # footnotes) that follows a blank line and starts at the margin, where body paragraphs start indented (D.C. Circuit)
+        if notes and note_pg == pi - 1 and notes[-1][1] and not ends(notes[-1][1][-1][1]):
+            end = start if start is not None else len(pg)
+            ids = [i for i in idx if i < end]
+            longi = [pg[i][0] for i in ids if len(pg[i][1]) > 40]
+            cont = None
+            if len(ids) >= 4 and longi:
+                b0 = collections.Counter(longi).most_common(1)[0][0]
+                firsts = [i for n, i in enumerate(ids) if n and pg[i - 1][2] == 'B']
+                indented = sum(1 for i in firsts if pg[i][0] >= b0 + 3)
+                for i in reversed(ids[2:]):
+                    if pg[i - 1][2] == 'B' and pg[i][0] <= b0 + 1 and indented:
+                        cont = i
+                        break
+            if cont is not None and sum(1 for i in ids if i >= cont) <= 0.6 * len(ids):
+                notes[-1][1].extend(x for x in pg[cont:end] if x[2] == 'L')
+                d = end - cont
+                pg = pg[:cont] + pg[end:]
+                idx = [i for i, x in enumerate(pg) if x[2] == 'L']
+                if start is not None:
+                    start -= d
+                    if before:
+                        before = (before[0] - d, before[1], before[2] - d)
+        if start is not None:
+            note_pg = pi
         if start is None:
             body.extend(pg)
             body.append((0, '', 'P'))
@@ -239,7 +267,8 @@ def _paras(lines):
             pshort = pind + len(ps) < 0.75 * typical
             if blank and not double and not page:
                 new = True
-            elif heading(x) or (cur and heading(cur[-1]) and len(cur) == 1):
+            elif (heading(x) and not (re.search(r'§|U\.S\.|\d[.,;]?$', x[1]) and not ends(ps) and not pshort)) \
+                    or (cur and heading(cur[-1]) and len(cur) == 1 and not re.search(r'§|U\.S\.|\d[.,;]?$', cur[-1][1])):
                 new = True
             elif x[0] >= base + 2 and x[0] != pind and (ends(ps) or pshort):
                 new = True
@@ -276,7 +305,7 @@ def place_marks(paras, fns):
         if not lab.isdigit():
             rx = re.compile(r'(?<=[A-Za-z.,;:”"’)\]])\s?' + re.escape(lab) + r'(?=\s|$)')
         else:
-            rx = re.compile(r'(?:(?<=[.,;:”"’)\]])\s?|(?<=[a-z])|(?<=[A-Z]{4}))' + lab + r'(?=\s|$|[.,;:])(?!\.\d)')
+            rx = re.compile(r'(?<!No\. )(?<!Nos\. )(?<!§ )(?:(?<=[.,;:”"’)\]])\s?|(?<=[a-z])|(?<=[A-Z]{4}))' + lab + r'(?=\s|$|[.,;:])(?![.,:]\d)')
         for j in range(pi, min(len(texts), pi + 40)):
             m = rx.search(texts[j], pos if j == pi else 0)
             if m:

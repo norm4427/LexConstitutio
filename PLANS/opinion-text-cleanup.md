@@ -72,3 +72,17 @@ guessing words. Ambiguous "x- y" cases with no evidence either way are left as t
   builder (build_opinions, build_opinions_r2, build_opinions_slip, build_circuits, circuit_daily) runs `clean_doc` before writing.
 - To undo a file: copy it back from `data/raw/opclean/backup/<same path>` and re-upload it (rclone copy to the same R2 key).
   Changed lists: `data/raw/opclean/changed_scotus.txt`, `changed_circuit.txt`.
+
+## Second pass (Dec 13, owner: "some opinions have random numbers and citations throughout", e.g. Ateba v. Leavitt)
+
+- Cause: `build_circuits.py` stripped form feeds from `<pre>` text (CourtListener's html_with_citations rows), so pdftext.py
+  never saw a page break. Page numbers stayed in the text as lines of their own, and footnotes stayed in the body.
+  Plain-text rows were not affected.
+- Fixes: form feeds are kept inside `<pre>` text; a page number right after a form feed counts as one break, not two; the rest
+  of a footnote that runs onto the next page is moved back into the footnote (the D.C. Circuit's layout: the block at the page
+  foot after a blank line, starting at the margin); a citation line such as "28 U.S.C. § 1291." that continues a sentence is
+  not a heading; a footnote mark is never "No. 1:23-cv" or "§ 1"; a separate opinion whose footnotes start again at 1 is
+  recognized.
+- Two passes over all circuit shards (the second added the restart rule): 28,666 then 6,724 rewritten; lines that are only a number 186,412 -> 73,697 (most of the rest are
+  real section numbers or the numbered paragraphs of older CourtListener texts); footnotes 568,144 -> 655,390. Uploaded to R2.
+- Copies of the shards as they were before this pass: `data/raw/opclean/backup_dec13/`.

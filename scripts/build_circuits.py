@@ -642,7 +642,8 @@ class CLParser(HTMLParser):
                 self.para.ital.append([s, self.para.n])
 
     def handle_data(self, data):
-        data = CTRL.sub('', data)
+        data = CTRL.sub('', data.replace('\x0c', '\ue0fe')) if self.pre is not None and PDF_REBUILD else CTRL.sub('', data)   # PDF text keeps its form feeds (page breaks) for pdftext
+        data = data.replace('\ue0fe', '\x0c')
         if self.cap:
             if self.cap['kind'] != 'skip':
                 self.cap['buf'].append(data)
