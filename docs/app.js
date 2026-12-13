@@ -836,7 +836,8 @@
   function viewSaved(params) {
     if (params && params.get('tab') === 'trail' && window.LexResearch) return LexResearch.viewTrail();
     const tab = params && params.get('tab') === 'read' ? 'read' : 'saved';
-    const tabs = `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved" class="${tab === 'saved' ? 'on' : ''}">Saved <span class="n">${saved.size}</span></a><a role="tab" href="#/saved?tab=read" class="${tab === 'read' ? 'on' : ''}">Read <span class="n">${readList.length}</span></a><a role="tab" href="#/casebooks">Casebooks <span class="n">${window.LexCasebooks ? LexCasebooks.count() : 0}</span></a><a role="tab" href="#/saved?tab=trail">Trail</a></div>`;
+    if (params?.get('tab') === 'projects' && window.LexResearch) return LexResearch.viewProjects(params);
+    const tabs = window.LexResearch ? LexResearch.trailTabs(tab) : '';
     const head = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>My list</span></div>
         <h1>My list</h1><p>${tab === 'read' ? 'Articles you have marked as read, most recent first.' : (loadSearches().length ? 'Articles and searches you have saved.' : 'Articles you have saved.')} Stored in this browser only.</p>${tabs}</div>`;
     if (tab === 'read') {

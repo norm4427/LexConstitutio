@@ -34,6 +34,41 @@
 .rc-chip .n { color: var(--ink-3); margin-left: 3px; }
 .rc-new { border-style: dashed; }
 .rc-fold-tools { display: flex; gap: 8px; margin-top: 8px; }
+.mylist-tabs, .rc-fold-tools { flex-wrap: wrap; }
+/* Research projects */
+.rp-body { max-width: var(--maxw); margin: 24px auto 48px; padding: 0 24px; overflow-wrap: anywhere; }
+.rp-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rp-bar select { width: min(100%, 320px); }
+.rp-body h2, #rp-dialog h2 { margin: 24px 0 6px; font: 400 28px/1.2 var(--serif); }
+.rp-body p, #rp-dialog p { color: var(--ink-2); max-width: 72ch; margin: 8px 0 14px; }
+.rp-memo { white-space: pre-wrap; }
+.rp-group { margin-top: 22px; max-width: 850px; }
+.rp-group h3 { font: 600 16px var(--sans); margin: 0; }
+.rp-group ul { list-style: none; padding: 0; margin: 6px 0; }
+.rp-group li { padding: 10px 0; border-top: 1px solid var(--line); }
+.rp-group small, #rp-dialog small { font: 400 13px/1.45 var(--sans); color: var(--ink-2); }
+.rp-group span small, #rp-dialog small { display: block; margin-top: 2px; }
+.rp-group a, .rp-links a { color: var(--accent); font-weight: 500; }
+.rp-links, .rp-backup { margin-top: 22px; font-size: 14px; }
+.rp-backup { padding-top: 16px; border-top: 1px solid var(--line); }
+.rp-backup summary { cursor: pointer; font-weight: 600; }
+#rp-dialog { background: var(--bg-elev); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; width: min(580px, 94vw); padding: 18px; max-height: 94dvh; font-size: 14px; }
+#rp-dialog::backdrop { background: rgba(0,0,0,.45); }
+#rp-dialog h2 { margin-top: 0; }
+#rp-dialog form > label { display: block; margin-top: 10px; font-weight: 600; }
+#rp-dialog .input { margin-top: 4px; font-weight: 400; color: var(--ink); }
+#rp-dialog textarea { font-family: var(--sans); }
+#rp-dialog .rp-bar { justify-content: flex-end; margin-top: 16px; }
+#rp-delete { margin-right: auto; }
+.rp-choices { max-height: 36dvh; overflow-y: auto; margin-top: 12px; }
+.rp-choices fieldset { min-width: 0; border: 0; margin: 0 0 12px; padding: 0; }
+.rp-choices legend { font-weight: 600; }
+.rp-choices label:not([hidden]) { display: flex; align-items: flex-start; gap: 8px; overflow-wrap: anywhere; cursor: pointer; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.rp-choices input { flex: none; margin-top: 4px; accent-color: var(--accent); }
+@media (max-width: 600px) {
+  #rp-dialog { padding: 14px; }
+  #rp-dialog .input, .rp-bar select { font-size: 16px; }
+}
 .rc-sel { margin-top: 10px; max-width: 100%; font-size: 13px; }
 .card[hidden] { display: none; }
 .rc-off { font-size: 13px; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; }

@@ -75,8 +75,7 @@
 
   /* ---------------------------------------------------------------- tabs shared with My list */
   function tabs() {
-    const n = k => { try { return (JSON.parse(localStorage.getItem(k)) || []).length; } catch (e) { return 0; } };
-    return `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved">Saved <span class="n">${n('cl-saved')}</span></a><a role="tab" href="#/saved?tab=read">Read <span class="n">${n('cl-read')}</span></a><a role="tab" href="#/casebooks" class="on">Casebooks <span class="n">${load().books.length}</span></a><a role="tab" href="#/saved?tab=trail">Trail</a></div>`;
+    return window.LexResearch?.trailTabs('casebooks') || '';
   }
 
   /* ---------------------------------------------------------------- router entry */

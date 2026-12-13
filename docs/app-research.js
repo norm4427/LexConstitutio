@@ -346,14 +346,43 @@
     return exportRows(items).map(({ a, folder, journal, topics }) => ['TY  - JOUR', ...(a.a || []).map(n => 'AU  - ' + n), 'TI  - ' + a.t, 'JO  - ' + journal, a.v ? 'VL  - ' + a.v : '', a.i ? 'IS  - ' + a.i : '',
       a.fp ? 'SP  - ' + a.fp : '', a.y ? 'PY  - ' + a.y : '', a.u ? 'UR  - ' + a.u : '', ...(a.tp || []).map(t => 'KW  - ' + (topicNames().get(t) || t)), folder ? 'N1  - Folder: ' + folder : '', 'ER  - '].filter(Boolean).join('\r\n')).join('\r\n\r\n') + '\r\n';
   }
-  const trailTabs = tab => `<div class="seg mylist-tabs" role="tablist" aria-label="My list"><a role="tab" href="#/saved">Saved <span class="n">${store.get('cl-saved', []).length}</span></a><a role="tab" href="#/saved?tab=read">Read <span class="n">${store.get('cl-read', []).length}</span></a><a role="tab" href="#/casebooks">Casebooks <span class="n">${window.LexCasebooks ? LexCasebooks.count() : 0}</span></a><a role="tab" href="#/saved?tab=trail" class="${tab === 'trail' ? 'on' : ''}">Trail <span class="n">${store.get(TK, []).length}</span></a></div>`;
+  function trailTabs(tab) {
+    const tabs = [
+      ['saved', 'Saved', '#/saved', store.get('cl-saved', []).length],
+      ['projects', 'Projects', '#/saved?tab=projects'],
+      ['read', 'Read', '#/saved?tab=read', store.get('cl-read', []).length],
+      ['casebooks', 'Casebooks', '#/casebooks', window.LexCasebooks?.count()],
+      ['trail', 'Trail', '#/saved?tab=trail', store.get(TK, []).length]
+    ];
+    return `<nav class="seg mylist-tabs" aria-label="My list">${tabs.map(([key, label, href, count]) =>
+      `<a href="${href}"${key === tab ? ' class="on" aria-current="page"' : ''}>${label}${count == null ? '' : ` <span class="n">${count}</span>`}</a>`).join('')}</nav>`;
+  }
+
+  function viewProjects(params) {
+    app().innerHTML = '<div id="rc-projects" class="fade-in">Loading projects...</div>';
+    const root = $('rc-projects');
+    loadScript('app-projects.js').then(() => {
+      if (root.isConnected) window.LexProjects.view(root, params, { esc, download, trailTabs, arts, toast });
+    }).catch(() => {
+      root.textContent = 'Could not open projects. Check your connection and browser storage, then reload.';
+    });
+  }
 
   function enhanceSaved() {
     const root = app(), bar = root.querySelector('.toolbar'), cards = root.querySelector('.cards');
     if (!bar || !cards) return;
     const items = savedItems();
     const F = folders();
-    const save = () => store.set(FK, F);
+    let previous = JSON.stringify(F);
+    const save = () => {
+      if (JSON.stringify(folders()) !== previous) {
+        alert('Projects or folders changed in another tab. Reload before editing folders.');
+        location.reload();
+        return;
+      }
+      store.set(FK, F);
+      previous = JSON.stringify(F);
+    };
     const cardEls = [...cards.querySelectorAll('.card')];
     const idOf = c => (c.querySelector('.save-btn') || {}).dataset ? c.querySelector('.save-btn').dataset.id : '';
     let strip = $('rc-folders');
@@ -370,8 +399,12 @@
       strip.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { curFolder = b.dataset.f; apply(); });
       strip.querySelector('[data-new]').onclick = () => { const n = (prompt('Name the new folder') || '').trim(); if (!n) return; if (!F.names.includes(n)) F.names.push(n); save(); curFolder = n; fillSelects(); apply(); };
       const ren = strip.querySelector('[data-ren]'), del = strip.querySelector('[data-del]');
-      if (ren) ren.onclick = () => { const n = (prompt('Rename folder', curFolder) || '').trim(); if (!n || n === curFolder) return; if (F.names.includes(n)) { toast('A folder with that name exists'); return; } F.names[F.names.indexOf(curFolder)] = n; for (const k of Object.keys(F.of)) if (F.of[k] === curFolder) F.of[k] = n; curFolder = n; save(); fillSelects(); apply(); };
-      if (del) del.onclick = () => { if (!confirm(`Delete the folder “${curFolder}”? Its articles stay in your list, unfiled.`)) return; F.names = F.names.filter(n => n !== curFolder); for (const k of Object.keys(F.of)) if (F.of[k] === curFolder) delete F.of[k]; curFolder = '*'; save(); fillSelects(); apply(); };
+      if (ren) ren.onclick = () => { const n = (prompt('Rename folder', curFolder) || '').trim(); if (!n || n === curFolder) return; if (F.names.includes(n)) { toast('A folder with that name exists'); return; } F.names[F.names.indexOf(curFolder)] = n; for (const k of Object.keys(F.of)) if (F.of[k] === curFolder) F.of[k] = n;
+        for (const p of F.projects || []) p.folders = p.folders.map(f => f === curFolder ? n : f);
+        curFolder = n; save(); fillSelects(); apply(); };
+      if (del) del.onclick = () => { if (!confirm(`Delete the folder “${curFolder}”? Its articles stay in your list, unfiled.`)) return; F.names = F.names.filter(n => n !== curFolder); for (const k of Object.keys(F.of)) if (F.of[k] === curFolder) delete F.of[k];
+        for (const p of F.projects || []) p.folders = p.folders.filter(f => f !== curFolder);
+        curFolder = '*'; save(); fillSelects(); apply(); };
     }
     function fillSelects() {
       for (const c of cardEls) {
@@ -645,5 +678,5 @@
         </div></div></div>`;
     }).catch(() => { el.innerHTML = '<div class="empty"><h3>The chart could not be loaded</h3></div>'; });
   }
-  window.LexResearch = { viewIncorp, alsoForArticle, viewCheck, viewData, viewTrail, enhanceSaved, relatedArticles, trailTabs, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
+  window.LexResearch = { viewIncorp, alsoForArticle, viewCheck, viewData, viewTrail, viewProjects, enhanceSaved, relatedArticles, trailTabs, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
 })();
