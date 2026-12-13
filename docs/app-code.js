@@ -205,6 +205,18 @@
     if (d) return secHref('nc' + d[1].toLowerCase(), `${d[1].toUpperCase()}-${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));
     d = NC && /^n\.?\s?c\.?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+)\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d) return secHref('nccons', `${d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+    const WIJ = window.USC_STATES && window.USC_STATES.wi;
+    d = WIJ && /^(?:wis(?:consin|\.)?\s*stat(?:utes|s?\.)(?:\s*ann(?:otated|\.)?)?)\s*§*\s*(\d{1,3})\.(\d{2,5})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('wi' + +d[1], `${+d[1]}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
+    d = WIJ && /^(?:§+|sec(?:tion|\.)?|s\.)?\s*(\d{1,3})\.(\d{2,5})((?:\s?\(\w{1,6}\))*)\s*,?\s*(?:wis(?:consin|\.)?\s*)?stats?\.?\s*$/i.exec(v);
+    if (d) return secHref('wi' + +d[1], `${+d[1]}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
+    d = WIJ && /^wis(?:consin|\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+)\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('wicons', `${d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+    const NVJ = window.USC_STATES && window.USC_STATES.nv;
+    d = NVJ && /^(?:n\.?\s?r\.?\s?s\.?|nev(?:ada|\.)?\s*rev(?:ised|\.)?\s*stat(?:utes|\.)?(?:\s*ann(?:otated|\.)?)?)\s*§*\s*(\d{1,3}[a-z]?)\.(\d{1,10}[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d && NVJ.chmap && NVJ.chmap[d[1].toUpperCase()]) return secHref('nv' + NVJ.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
+    d = NVJ && /^nev(?:ada|\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
+    if (d) return secHref('nvcons', `${/^\d/.test(d[1]) ? ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'][+d[1]] || d[1] : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
     const IA = window.USC_STATES && window.USC_STATES.ia;
     d = IA && /^(?:iowa\s+code(?:\s+ann(?:otated|\.)?)?|i\.\s?c\.\s?a\.)\s*§*\s*(\d{1,3}[a-z]{0,2})\.(\d{1,4}[a-z]{0,2})((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d && IA.chmap && IA.chmap[d[1].toUpperCase()]) return secHref('ia' + IA.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2].toUpperCase()}`, (d[3].match(/\w+/g) || []).join('/'));

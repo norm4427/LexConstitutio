@@ -160,6 +160,38 @@ NC_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + NC_CITE + r'
 _NCCON = r'(?:N\.\s?C\.\s?Const(?:itution|\.)?|North\s+Carolina\s+Constitution)'
 NC_CONST = re.compile(r'(?<![\w.])' + _NCCON + r'(?:\s?(?:of\s)?(?P<ed>1868|1971))?,?\s*(?:\((?P<ed2>1868|1971)\))?,?\s*[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
 NC_CONST2 = re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+the\s+)?North\s+Carolina\s+Constitution(?:\s+of\s+(?P<ed>1868|1971))?')
+# Wisconsin Statutes: "Wis. Stat. § 943.20(1)(a)", "Wis. Stats. § 943.20", "Wis. Stat. Ann. § 943.20", "Wis. Stat. (1991-92) § 943.20", "Wis. Stat. (Rule) § 809.30",
+# lists ("§§ 943.20, 943.21"), and the state courts' own form "section 943.20, Stats.", "sec. 943.20(1)(a), Stats.", "s. 943.20, Stats.", "section 943.20 of the Wisconsin
+# Statutes". Each chapter is its own title on the site (key "wi" + the part before the dot, "wi943"). A bare "§ 943.20" counts only when the opinion cited that section
+# in full (other states number sections the same way). Opinions from 1990 on (sections are renumbered and reused); the "Stats." tail never matches "Rev. Stats.".
+# Wisconsin Constitution: "Wis. Const. art. I, § 11", "Article I, section 11 of the Wisconsin Constitution", "Wis. Const. art. I, sec. 9m", any year (1848).
+WI_NUM = r'(\d{1,3})\.(\d{2,5})'
+_WIS = r'(?:Wis(?:consin|\.)?\s?Stat(?:utes|s?\.)(?:\s?Ann(?:otated|\.)?)?)'
+WI_FULL = re.compile(r'(?<![\w.])(?:\d{4}-\d{2,4}\s+)?' + _WIS + r'\s*(?:\((?:Rule|\d{4}(?:-\d{2,4})?(?:\s?Supp\.)?)\)\s*)*,?\s*(?:§§?|[Ss]ec(?:tions?|s?\.)?)?\s*' + WI_NUM + r'(?![\w–-]|\.\d)' + SUBS)
+WI_MORE = re.compile(r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:§\s*)?' + WI_NUM + r'(?![\w–-]|\.\d)' + SUBS)
+WI_POST = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ec(?:tions?|s?\.)\s*|\bss?\.\s*)(?P<run>' + WI_NUM + r'(?![\w–-]|\.\d)' + SUBS + r'(?:(?:,|,?\s*and|,?\s*or)\s*(?:§\s*)?' + WI_NUM + r'(?![\w–-]|\.\d)' + SUBS + r')*)\s*,?\s*(?:\(\d{4}(?:-\d{2,4})?\)\s*,?\s*)?(?:of\s+the\s+)?(?:Stats\b\.?|' + _WIS + r'|Wisconsin\s+Statutes)')
+WI_RUNNUM = re.compile(WI_NUM + r'(?![\w–-]|\.\d)' + SUBS)
+WI_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ec(?:tions?|s?\.)\s*)' + WI_NUM + r'(?![\w–-]|\.\d)' + SUBS)
+_WICON = r'(?:Wis(?:consin|\.)?\s?Const(?:itution|\.)?)'
+WI_CONST = re.compile(r'(?<![\w.])' + _WICON + r',?\s*[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[a-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+WI_CONST2 = re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[a-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+the\s+)?' + _WICON)
+# Nevada Revised Statutes: "NRS 200.010", "Nev. Rev. Stat. § 200.010(2)", "Nev. Rev. Stat. Ann. § 200.010", "N.R.S. 200.010", "Nevada Revised Statutes 200.010", lists
+# ("NRS 200.010, 200.020 and 200.030"), "section 200.010 of the Nevada Revised Statutes". Chapter = the part before the dot, mapped to the site's title keys
+# (data/raw/statecodes/nv-chapters.json). A bare "§ 200.010" counts only when the opinion cited that section in full. Opinions from 1990 on.
+# Nevada Constitution: "Nev. Const. art. 1, § 18", "Nev. Const. art. IV, § 21", "Article 1, Section 8 of the Nevada Constitution" (Arabic or Roman article), any year.
+NV_CITE = r'(\d{1,3}[A-Z]?)\.(\d{1,10}[A-Z]{0,2})'
+_NVS = r'(?:N\.\s?R\.\s?S\.|NRS|Nev(?:ada|\.)?\s?Rev(?:ised|\.)?\s?Stat(?:utes|\.)(?:\s?Ann(?:otated|\.)?)?)'
+NV_FULL = re.compile(r'(?<![\w.])' + _NVS + r'\s*(?:\((?:\d{4}|Supp\.[^)]{0,12})\))?,?\s*(?:§§?|[Ss]ec(?:tions?|s?\.)?)?\s*' + NV_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+NV_MORE = re.compile(r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:(?:§|NRS)\s*)?' + NV_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+NV_POST = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + NV_CITE + r'(?![\w–-]|\.\d)' + SUBS + r',?\s*(?:of\s+the\s+|of\s+)?(?:Nevada\s+Revised\s+Statutes|NRS\b|N\.\s?R\.\s?S\.)')
+NV_SHORT = re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + NV_CITE + r'(?![\w–-]|\.\d)' + SUBS)
+_NVCON = r'(?:Nev(?:ada|\.)?\s?Const(?:itution|\.)?)'
+NV_CONST = re.compile(r'(?<![\w.])' + _NVCON + r',?\s*[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)')
+NV_CONST2 = re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,2}[A-Za-z]?)(?![\w–-])(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)\s*,?\s*(?:of\s+the\s+)?' + _NVCON)
+try:
+    NV_CH2T = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw', 'statecodes', 'nv-chapters.json'), encoding='utf-8'))
+except OSError:
+    NV_CH2T = {}
 # New York Consolidated Laws: "N.Y. Penal Law § 125.25(1)", "N.Y. Crim. Proc. Law § 710.20", "N.Y. C.P.L.R. 3211(a)(7)", "CPLR 3211", "CPL 710.20",
 # "N.Y. Exec. Law § 296", "New York Penal Law § 125.25", "McKinney's Penal Law § 125.25", "N.Y. Penal Law § 125.25 (McKinney 2009)", lists
 # ("§§ 125.25, 125.27"), and "section 125.25 of the New York Penal Law". Each law is its own title on the site (key "ny" + the Senate's
@@ -708,6 +740,121 @@ def scan(text, year, keys):
             for m in NC_SHORT.finditer(text):
                 k = f'nc{m.group(1).lower()}/{m.group(1)}-{m.group(2)}'
                 if k in nc_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(3))
+                    if p:
+                        hits[k][1].add(p)
+    # Wisconsin: a bare "§ 943.20" counts only when the opinion cited that section in full
+    for pat in (WI_CONST, WI_CONST2):
+        for m in pat.finditer(text):
+            rom = m.group('rom')
+            rom = WA_ROM[int(rom)] if rom.isdigit() and int(rom) < len(WA_ROM) else rom.upper()
+            k = f"wicons/{rom}-{m.group('sec').lower()}"
+            if k not in keys or any(x[0] <= m.start() < x[1] for x in spans):
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group('subs'))
+            if p:
+                h[1].add(p)
+    if not year or year >= 1990:
+        wi_full = set()
+
+        def wi_hit(ch, rest, subs, a, b):
+            k = f'wi{int(ch)}/{int(ch)}.{rest}'
+            if k not in keys or any(x[0] <= a < x[1] for x in spans):
+                return None
+            h = hits.setdefault(k, [0, set(), (a, b)])
+            h[0] += 1
+            p = subs_path(subs)
+            if p:
+                h[1].add(p)
+            return k
+        for m in WI_FULL.finditer(text):
+            k = wi_hit(m.group(1), m.group(2), m.group(3), m.start(), m.end())
+            end = m.end()
+            if k:
+                wi_full.add(k)
+            while True:     # "Wis. Stat. §§ 943.20, 943.21 and 943.22"
+                mm = WI_MORE.match(text, end)
+                if not mm:
+                    break
+                k2 = wi_hit(mm.group(1), mm.group(2), mm.group(3), m.start(), mm.end())
+                if k2:
+                    wi_full.add(k2)
+                end = mm.end()
+            spans.append((m.start(), end))
+        for m in WI_POST.finditer(text):
+            if any(x[0] <= m.start() < x[1] for x in spans) or re.search(r'(?:C\.F\.R\.|U\.S\.C\.?A?\.?|Pub\. L\.[^§]{0,20}|Stat\.)\s*$', text[max(0, m.start() - 30):m.start()]):
+                continue
+            for r in WI_RUNNUM.finditer(m.group('run')):
+                k = wi_hit(r.group(1), r.group(2), r.group(3), m.start(), m.end())
+                if k:
+                    wi_full.add(k)
+            spans.append((m.start(), m.end()))
+        if wi_full:
+            for m in WI_SHORT.finditer(text):
+                k = f'wi{int(m.group(1))}/{int(m.group(1))}.{m.group(2)}'
+                if k in wi_full and not any(x[0] <= m.start() < x[1] for x in spans):
+                    hits[k][0] += 1
+                    p = subs_path(m.group(3))
+                    if p:
+                        hits[k][1].add(p)
+    # Nevada: a bare "§ 200.010" counts only when the opinion cited that section in full
+    for pat in (NV_CONST, NV_CONST2):
+        for m in pat.finditer(text):
+            rom = m.group('rom')
+            rom = WA_ROM[int(rom)] if rom.isdigit() and int(rom) < len(WA_ROM) else rom.upper()
+            k = f"nvcons/{rom}-{m.group('sec').lower()}"
+            if k not in keys or any(x[0] <= m.start() < x[1] for x in spans):
+                continue
+            h = hits.setdefault(k, [0, set(), (m.start(), m.end())])
+            h[0] += 1
+            spans.append((m.start(), m.end()))
+            p = subs_path(m.group('subs'))
+            if p:
+                h[1].add(p)
+    if NV_CH2T and (not year or year >= 1990):
+        nv_full = set()
+
+        def nv_hit(ch, rest, subs, a, b):
+            tn = NV_CH2T.get(ch.upper())
+            k = f'nv{tn}/{ch}.{rest}'
+            if not tn or k not in keys or any(x[0] <= a < x[1] for x in spans):
+                return None
+            h = hits.setdefault(k, [0, set(), (a, b)])
+            h[0] += 1
+            p = subs_path(subs)
+            if p:
+                h[1].add(p)
+            return k
+        for m in NV_FULL.finditer(text):
+            k = nv_hit(m.group(1), m.group(2), m.group(3), m.start(), m.end())
+            end = m.end()
+            if k:
+                nv_full.add(k)
+            while k:     # "NRS 200.010, 200.020 and 200.030"
+                mm = NV_MORE.match(text, end)
+                if not mm:
+                    break
+                k2 = nv_hit(mm.group(1), mm.group(2), mm.group(3), m.start(), mm.end())
+                if k2:
+                    nv_full.add(k2)
+                end = mm.end()
+            spans.append((m.start(), end))
+        for m in NV_POST.finditer(text):
+            if any(x[0] <= m.start() < x[1] for x in spans):
+                continue
+            k = nv_hit(m.group(1), m.group(2), m.group(3), m.start(), m.end())
+            if k:
+                nv_full.add(k)
+            spans.append((m.start(), m.end()))
+        if nv_full:
+            for m in NV_SHORT.finditer(text):
+                tn = NV_CH2T.get(m.group(1).upper())
+                k = f'nv{tn}/{m.group(1)}.{m.group(2)}'
+                if k in nv_full and not any(x[0] <= m.start() < x[1] for x in spans):
                     hits[k][0] += 1
                     p = subs_path(m.group(3))
                     if p:

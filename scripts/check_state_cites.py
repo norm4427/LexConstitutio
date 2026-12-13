@@ -26,7 +26,9 @@ ambiguous. Give a very short reason. Return exactly one item per input, in order
 
 NAMES = {'fl': ('Florida Statutes (Fla. Stat.)', 'Florida Constitution (Fla. Const.)'),
          'nc': ('North Carolina General Statutes (N.C. Gen. Stat.)', 'North Carolina Constitution (N.C. Const.)'),
-         'ny': ('New York Consolidated Laws (the named law, e.g. N.Y. Penal Law, N.Y. C.P.L.R., N.Y. Crim. Proc. Law)', 'New York Constitution (N.Y. Const.)')}
+         'ny': ('New York Consolidated Laws (the named law, e.g. N.Y. Penal Law, N.Y. C.P.L.R., N.Y. Crim. Proc. Law)', 'New York Constitution (N.Y. Const.)'),
+         'wi': ('Wisconsin Statutes (Wis. Stat.; the state courts also write "section 943.20, Stats.")', 'Wisconsin Constitution (Wis. Const.)'),
+         'nv': ('Nevada Revised Statutes (NRS, Nev. Rev. Stat.)', 'Nevada Constitution (Nev. Const.)')}
 
 
 def load_js(p):

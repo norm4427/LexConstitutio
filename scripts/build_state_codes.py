@@ -31,6 +31,12 @@ Jurisdictions (title keys are the prefix + the code's own title number: "dc22"):
   NY   New York Consolidated Laws (95 laws) and the Constitution, from the Senate's Open Legislation API (fetch with
        scripts/fetch_newyork_code.py into data/raw/statecodes/ny/). Named codes like Texas: one title per law ("nypen"), constitution
        "nycons" with keys "I-12"; CPLR titles carry bare:1 (cite without a section symbol), every law title a per-title 'sec' link.
+  wi   Wisconsin Statutes and Constitution, the Legislative Reference Bureau's per-chapter PDFs and the annotated Constitution PDF
+       (docs.legis.wisconsin.gov; fetch with scripts/fetch_wisconsin_code.py into data/raw/statecodes/wi/). Each chapter is its own title
+       ("wi943", shown as "Chapter"; Subchapters nest inside it); sections are numbered 943.20. Constitution "wicons", keys "I-11".
+  nv   Nevada Revised Statutes and Constitution, the Legislative Counsel Bureau's per-chapter HTML files and the Constitution page
+       (leg.state.nv.us; fetch with scripts/fetch_nevada_code.py into data/raw/statecodes/nv/). Titles are the 59 NRS titles ("nv15"),
+       chapters nest inside them (chmap maps a chapter to its title); sections are numbered 200.010. Constitution "nvcons", keys "I-18".
 Outputs: docs/data/usc/states.js (window.USC_STATES), docs/data/usc/t<key>.js outlines, find.js entries appended by
 build_uscode.py (run it after this script), shards in data/raw/uscode/shards/<key>/.
 """
@@ -3534,7 +3540,934 @@ def build_ny():
             'home': 'https://www.nysenate.gov/legislation/laws/CONSOLIDATED', 'titles': titles}, []
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl, 'nc': build_nc, 'ny': build_ny}
+# ---------------------------------------------------------------- Wisconsin
+WI_RAW = os.path.join(RAW, 'wi')
+WI_NUM = r"\d{1,3}\.\d{2,5}"
+WI_NUMRE = re.compile(r'^(' + WI_NUM + r')(?:\s+(.*))?$')
+WI_SUBRE = r'(?:\d{1,3}[a-z]{0,2}|[a-z]{1,2}[A-Za-z]?\d?)'
+WI_XREF = re.compile(r'\bss?\.\s+(' + WI_NUM + r')((?:(?:\s*\(' + WI_SUBRE + r'\))*(?:,\s*(?:and\s+|or\s+)?(?:s\.\s+)?|\s+(?:and|or|to)\s+(?:s\.\s+)?)' + WI_NUM + r')*)')
+WI_ROMAN = {'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi'}
+WI_LABRE = [
+    (1, re.compile(r'\((\d{1,3}[a-z]{0,2})\)(?:[ \t]+|$)')),
+    (6, re.compile(r'\(([A-Z]{1,2})\)(?:[ \t]+|$)')),
+    (2, re.compile(r'\(([a-z]{1,2}[A-Za-z]?\d?)\)(?:[ \t]+|$)')),
+    (3, re.compile(r'(\d{1,2}[a-z]{0,2})\.[ \t]{2}')),
+    (4, re.compile(r'([a-z]{1,2})\.[ \t]{2}')),
+]
+WI_START = re.compile(r'^(?:\(\d{1,3}[a-z]{0,2}\)|\([A-Z]{1,2}\)|\([a-z]{1,2}[A-Za-z]?\d?\))\s|^(?:\d{1,2}[a-z]{0,2}|[a-z]{1,2})\.\s{2}\S')
+WI_ABBR = re.compile(r'\b(?:ss?|subs?|subds?|pars?|chs?|pts?|arts?|cls?|Stats|Wis|Ct|App|Admin|Sup|Inc|Co|Corp|Ltd|vs?|Ann)\.\s*$')
+WI_TERM = re.compile(r'(?:[.:;?!”"’—\]]|\b(?:or|and|nor))\s*$')
+
+
+WI_CITEEND = re.compile(r'(?:\(\d{4}\)|\d{2}-\d{3,4}|OAG \d+-\d+|Atty\. Gen\. \d+|\d{4}\)|\d+ (?:MLR|WLR) \d+|\[\d+ Act \d+\])\.?\s*$')
+
+
+def wi_term(txt):
+    """True when text ends a sentence or list item (not a wrapped citation such as 'under s.' or 'sub. (1)')."""
+    if re.search(r'[\d)]\.\s*$', txt):
+        return True
+    return bool(WI_TERM.search(txt)) and not WI_ABBR.search(txt) and not re.search(r'[\d)]\s*$', txt)
+WI_VOCAB = {}
+
+
+def wi_vocab(chapters):
+    """Hyphenated and plain word counts over every chapter (decides whether a line-end hyphen is a real one)."""
+    plain, hyph = collections.Counter(), collections.Counter()
+    for lines in chapters:
+        for t, _ in lines:
+            for w in re.findall(r'[A-Za-z]+(?:-[A-Za-z]+)+', t):
+                hyph[w.lower()] += 1
+            for w in re.findall(r'[A-Za-z]+', t):
+                plain[w.lower()] += 1
+    return plain, hyph
+
+
+def wi_join(lines):
+    """Lines of one paragraph -> text; rejoin words hyphenated at the line end unless the hyphen is a real one."""
+    out = ''
+    for ln in lines:
+        ln = ln.strip()
+        if not ln:
+            continue
+        if not out:
+            out = ln
+            continue
+        m1 = re.search(r'([A-Za-z]+)-$', out)
+        m2 = re.match(r'([a-z]+)', ln)
+        if m1 and m2 and not out.endswith('--'):
+            a, b = m1.group(1), m2.group(1)
+            h = WI_VOCAB['hyph'].get(f'{a}-{b}'.lower(), 0)
+            if h and h >= WI_VOCAB['plain'].get(f'{a}{b}'.lower(), 0):
+                out += ln
+            else:
+                out = out[:-1] + ln
+        else:
+            out += ' ' + ln
+    return re.sub(r'[ \t]+', ' ', out).strip()
+
+
+def wi_lines(path):
+    """Chapter PDF -> [(line, first line of its block)] in reading order, running headers and footers dropped."""
+    import pymupdf
+    out = []
+    d = pymupdf.open(path)
+    for p in d:
+        for b in p.get_text('blocks'):
+            if b[6] != 0 or not (55 < b[1] < 736):
+                continue
+            for i, ln in enumerate(b[4].split('\n')):
+                if ln.strip():
+                    out.append((ln.rstrip(), i == 0))
+    d.close()
+    return out
+
+
+def wi_norm(s):
+    return re.sub(r'[^a-z0-9]', '', s.lower())
+
+
+def wi_toc(lines):
+    """Chapter lines -> (chapter name, entries [num, title, sub index], subchapters [label, name], notes, first body line)."""
+    seen, ents, subs, cname, notes = set(), [], [], [], []
+    cur, mode = None, 'head'
+    for i, (t, first) in enumerate(lines):
+        s = t.strip()
+        m = WI_NUMRE.match(s)
+        if m:
+            if m.group(1) in seen:
+                return ' '.join(cname), ents, subs, notes, i
+            seen.add(m.group(1))
+            cur = [m.group(1), (m.group(2) or '').strip(), len(subs) - 1]
+            ents.append(cur)
+            mode = 'entry'
+        elif re.match(r'^CHAPTER \d+[A-Z]?$', s):
+            continue
+        elif re.match(r'^SUBCHAPTER ([IVXLC]+(?:-[A-Z])?)\s*$', s):
+            subs.append([s.split()[1], ''])
+            mode = 'sub'
+        elif mode == 'head':
+            cname.append(s)
+        elif s.startswith(('NOTE:', 'Cross-reference:')) or (mode == 'note' and not first):
+            if mode != 'note':
+                notes.append([])
+            mode = 'note'
+            notes[-1].append(s)
+        elif mode == 'sub' and not re.search(r'[a-z]', s):
+            subs[-1][1] = (subs[-1][1] + ' ' + s).strip()
+        elif mode == 'entry' and (not cur[1].rstrip().endswith('.') or re.match(r'[a-z0-9(]', s)):
+            cur[1] = (cur[1][:-1] + s) if cur[1].endswith('-') else (cur[1] + ' ' + s).strip()
+        elif not re.search(r'[a-z]', s):      # a heading with no "SUBCHAPTER" label
+            subs.append(['', s])
+            mode = 'sub'
+        elif mode == 'note':
+            notes[-1].append(s)
+    return ' '.join(cname), ents, subs, notes, None
+
+
+def wi_hist_closed(text):
+    t = text.rstrip()
+    if t.endswith(']'):
+        return True
+    return t.endswith('.') and not re.search(r'\b[a-zA-Z]\.$', t) and not re.search(r'\b(?:No|Nos|Sec|Secs|Stats|Wis|Ct|Sup|Ch|Chs)\.$', t)
+
+
+def wi_title_ok(lines, k, ent):
+    want = wi_norm(ent[0] + ent[1])
+    got = ''
+    for j in range(k, min(k + 14, len(lines))):
+        got += wi_norm(lines[j][0])
+        if len(got) >= len(want):
+            break
+    return got.startswith(want[:max(8, len(want) - 3)]) if want else True
+
+
+def wi_heading(lines, k, subs):
+    """If a subchapter heading (SUBCHAPTER X and its name, or a bare caps name from the contents list) starts at line k, -> index after it."""
+    s = lines[k][0].strip()
+    names = [wi_norm(x[1]) for x in subs if x[1]]
+    m = re.match(r'^SUBCHAPTER ([IVXLC]+(?:-[A-Z])?)\s*$', s)
+    j = k + 1
+    if m:
+        want = [wi_norm(x[1]) for x in subs if x[0] == m.group(1) and x[1]] or names
+    else:
+        if re.search(r'[a-z]', s) or not s:
+            return 0
+        want = names
+        j = k
+    acc = ''
+    while j < len(lines) and not re.search(r'[a-z]', lines[j][0]) and lines[j][0].strip():
+        acc += lines[j][0]
+        a = wi_norm(acc)
+        if a in want:
+            return j + 1
+        if not any(w.startswith(a) for w in want):
+            break
+        j += 1
+    return j if m else 0
+
+
+def wi_body(lines, start, ents, subs):
+    """Body lines -> [[num, [paragraph]]] with paragraph = {'k': kind, 't': [lines]}; kinds p, hist, xref, note, ann, sub."""
+    order = [e[0] for e in ents]
+    ptr = 0
+    out, cur, para, after_hist, hist_open = [], None, None, False, False
+    k, n = start, len(lines)
+    while k < n:
+        t, first = lines[k]
+        s = t.strip()
+        if hist_open and first:
+            m0 = WI_NUMRE.match(s)
+            if m0 and m0.group(1) in order[ptr:ptr + 12] and wi_title_ok(lines, k, ents[order.index(m0.group(1), ptr)]):
+                hist_open = False
+        if hist_open:
+            para['t'].append(s)
+            hist_open = not wi_hist_closed(' '.join(para['t']))
+            k += 1
+            continue
+        term = para is None or para['k'] in ('sub', 'hist') or wi_term(' '.join(para['t'][-2:]))
+        m = WI_NUMRE.match(s)
+        if m and m.group(1) in order[ptr:ptr + 12] and (term or (first and after_hist and para['k'] == 'ann')) and wi_title_ok(lines, k, ents[order.index(m.group(1), ptr)]):
+            ptr = order.index(m.group(1), ptr) + 1
+            cur = [m.group(1), []]
+            out.append(cur)
+            para = {'k': 'p', 't': [s]}
+            cur[1].append(para)
+            after_hist = False
+            k += 1
+            continue
+        if term and (first or para is None or para['k'] == 'sub'):
+            k2 = wi_heading(lines, k, subs)
+            if k2:
+                k = k2
+                para = {'k': 'sub', 't': []}
+                continue
+        if cur is None:     # chapter-level text between the contents list and the first section (a NOTE)
+            cur = ['', []]
+            out.append(cur)
+        if s.startswith('History:'):
+            para = {'k': 'hist', 't': [s]}
+            cur[1].append(para)
+            hist_open = not wi_hist_closed(s)
+            after_hist = True
+            k += 1
+            continue
+        kind = None
+        if s.startswith('Cross-reference:'):
+            kind = 'xref'
+        elif s.startswith('NOTE:'):
+            kind = 'note'
+        elif para is None or para['k'] in ('sub', 'hist') or (term and (first or WI_START.match(s))):
+            kind = 'ann' if after_hist else 'p'
+        if kind is not None:
+            para = {'k': kind, 't': [s]}
+            cur[1].append(para)
+        elif para['k'] == 'ann' and not first and re.match(r'[A-Z“]', s) and WI_CITEEND.search(para['t'][-1]):
+            para = {'k': 'ann', 't': [s]}
+            cur[1].append(para)
+        else:
+            para['t'].append(s)
+        k += 1
+    return out
+
+
+def wi_cat(a, b):
+    return wi_join([a, b])
+
+
+def wi_link(h, have):
+    def one(c):
+        tk = have.get(c)
+        return f'<a href="#/code/{tk}/{c}">{c}</a>' if tk else c
+
+    def fix(m):
+        rest = re.sub(WI_NUM, lambda x: one(x.group(0)), m.group(2))
+        return m.group(0)[:m.start(1) - m.start(0)] + one(m.group(1)) + rest
+    return WI_XREF.sub(fix, h)
+
+
+def wi_blocks(paras):
+    """Paragraph texts -> [[depth, anchor, html]], nesting from the labels: (1) 1, (a) 2, 1. 3, a. 4, (i) 5, (A) 6."""
+    blocks, stack = [], []
+    for p in paras:
+        p = re.sub(r'\s+', ' ', p).strip()
+        if not p:
+            continue
+        labs, rest = [], p
+        for _ in range(5):
+            if rest[:1] not in '(0123456789abcdefghijklmnopqrstuvwxyz':
+                break
+            hit = None
+            for lvl, rx in WI_LABRE:
+                m = rx.match(rest if lvl < 3 else re.sub(r'^(\S+)\s', r'\1  ', rest, count=1))
+                if m:
+                    hit = (lvl, m)
+                    break
+            if not hit:
+                break
+            lvl, m = hit
+            lab = m.group(1)
+            if lvl == 2 and (lab in WI_ROMAN or (lab in ('i', 'v', 'x') and any(l == 4 for l, _ in stack))):
+                lvl = 5
+            if lvl in (3, 4) and not stack and not labs and False:
+                break
+            while stack and stack[-1][0] >= lvl:
+                stack.pop()
+            stack.append((lvl, lab))
+            labs.append(rest[:m.end()].strip())
+            rest = rest[m.end():] if lvl < 3 else rest[len(re.match(r'^\S+\s*', rest).group(0)):]
+        if labs:
+            head = ' '.join(f'<b class="usc-num">{U.esc(x)}</b>' for x in labs)
+            blocks.append([len(stack), '/'.join(l for _, l in stack), (head + ' ' + U.esc(rest)).strip()])
+        else:
+            blocks.append([len(stack), '/'.join(l for _, l in stack), U.esc(p)])
+    out = []
+    for b in blocks:
+        if out and re.fullmatch(r'(?:<b class="usc-num">[^<]*</b> ?)+', out[-1][2].strip()) and b[0] > out[-1][0]:
+            b = [b[0], b[1], out[-1][2].strip() + ' ' + b[2]]
+            out.pop()
+        out.append(b)
+    return out
+
+
+def wi_hist(text):
+    rows = []
+    for it in re.split(r';\s*', re.sub(r'\s+', ' ', text).strip().rstrip('.')):
+        it = it.strip()
+        if it:
+            y = re.search(r'(1[89]\d\d|20\d\d)', it)
+            rows.append([it, y.group(1) if y else '', '', ''])
+    return rows
+
+
+def wi_strip_title(txt, num, title):
+    """Section's first paragraph -> text after 'NUM Title.'"""
+    rest = txt[len(num):].lstrip()
+    want, acc = wi_norm(title), ''
+    if want:
+        for i, ch in enumerate(rest):
+            if ch.isalnum():
+                acc += ch.lower()
+            if acc == want and (i + 1 >= len(rest) or not rest[i + 1].isalnum()):
+                return rest[i + 1:].lstrip(' .')
+            if len(acc) > len(want):
+                break
+    m = re.match(r'(.{1,300}?\.)(?:\s+|$)', rest)
+    return rest[m.end():] if m else rest
+
+
+def wi_section(ent, paras, extra, have_fn=None):
+    num, title = ent[0], re.sub(r'\s+', ' ', ent[1]).strip().rstrip('.')
+    texts, hist, notes, anns = [], '', {}, []
+    first = True
+    for p in paras:
+        txt = wi_join(p['t'])
+        if not txt:
+            continue
+        k = p['k']
+        if first and k == 'p':
+            first = False
+            rest = wi_strip_title(txt, num, title)
+            if rest:
+                texts.append(rest)
+        elif k == 'hist':
+            hist = re.sub(r'^History:\s*', '', txt)
+        elif k == 'xref':
+            notes.setdefault('Cross-reference', []).append(re.sub(r'^Cross-reference:\s*', '', txt))
+        elif k == 'note':
+            notes.setdefault('Note', []).append(re.sub(r'^NOTE:\s*', '', txt))
+        elif k == 'ann':
+            anns.append(txt)
+        elif k == 'p':
+            texts.append(txt)
+    for lab, t in extra:
+        notes.setdefault(lab, []).append(t)
+    sec = {'h': title, 'n': f'§ {num}.'}
+    b = wi_blocks(texts)
+    if b:
+        sec['b'] = b
+    if re.match(r'(Repealed|Renumbered|Reserved|Obsolete)\b', title) and len(b) <= 1:
+        sec['st'] = title.split()[0].lower().replace('obsolete', 'repealed')
+    if hist:
+        sec['hist'] = wi_hist(hist)
+        sec['src'] = '; '.join(U.esc(x[0]) for x in sec['hist'])
+    nt = [[lab, lab, ''.join(f'<p>{U.esc(x)}</p>' for x in v)] for lab, v in notes.items()]
+    if anns:
+        nt.append(['Annotations', 'Annotations', ''.join(f'<p>{U.esc(x)}</p>' for x in anns)])
+    if nt:
+        sec['notes'] = nt
+    return sec
+
+
+WI_ANN = re.compile(r'\b(?:Wis\. 2d|N\.W\.\d?d|Atty\. Gen\.|OAG|L\. Ed|S\. Ct\.|F\. ?Supp|F\.\dd|MLR|WLR|Wis\. Law\.|U\.S\. \d|WI App|WI \d)')
+WI_CSEC = re.compile(r'^(?P<h>[A-Z].{0,240}?)\.\s+SEC-?\s?TION\s+(?P<n>\d{1,2}[a-z]{0,2})\.\s*(?P<t>.*)$', re.S)
+WI_CHIST = re.compile(r'\s*\[([^\[\]]+)\]\s*$')
+
+
+def wi_cterm(txt):
+    return bool(re.search(r'[.:;?!”"’\])\d]\s*$', txt))
+
+
+def wi_const_paras(path):
+    """Constitution PDF -> [(kind, text)] with kind 'sec' (heading, number, rest), 'p'."""
+    import pymupdf
+    d = pymupdf.open(path)
+    lines = []
+    for p in d:
+        for b in p.get_text('blocks'):
+            if b[6] != 0 or not (55 < b[1] < 738):
+                continue
+            for i, ln in enumerate(b[4].split('\n')):
+                if ln.strip():
+                    lines.append((ln.rstrip(), i == 0))
+    d.close()
+    paras, cur = [], None
+    n = len(lines)
+    for k, (t, first) in enumerate(lines):
+        s = t.strip()
+        new = False
+        if first:
+            ahead = ' '.join(lines[j][0].strip() for j in range(k, min(k + 4, n)) if j == k or not lines[j][1])
+            if WI_CSEC.match(wi_join(ahead.split('  ')) if False else ahead):
+                new = True
+            elif cur is None or wi_cterm(' '.join(cur[:])[-60:]) or not re.search(r'[a-z]', ' '.join(cur)):
+                new = True
+        if not new and cur is not None and not first and ((WI_START.match(s) and wi_term(cur[-1])) or (re.match(r'[A-Z“]', s) and WI_CITEEND.search(cur[-1]))):
+            new = True
+        if not new and cur is not None and not first and re.search(r'[a-z]', s) and not re.search(r'[a-z]', ' '.join(cur)):
+            new = True
+        if new or cur is None:
+            cur = [s]
+            paras.append(cur)
+        else:
+            cur.append(s)
+    return [wi_join(p) for p in paras]
+
+
+def wi_const():
+    """-> (preamble dict, [article dict]) with sections {num, head, text:[paras], hist:str, st, ann:[(kind, text)]}."""
+    fp = os.path.join(WI_RAW, 'constitution.pdf')
+    paras = wi_const_paras(fp)
+    idx = [i for i, p in enumerate(paras) if p == 'PREAMBLE']
+    start = idx[1] if len(idx) > 1 else idx[0]
+    arts, cur_art, sec, state = [], None, None, 'text'
+    out_pre = {'num': 'Preamble', 'head': 'Preamble', 'text': [], 'hist': '', 'ann': [], 'st': ''}
+    sec = out_pre
+    i = start + 1
+    caps = lambda x: x and not re.search(r'[a-z]', x) and len(x) > 2
+
+    def feed(sec, state, p):
+        """Add paragraph p to the section; -> new state."""
+        if state == 'text':
+            if caps(p) or (WI_ANN.search(p) and not sec['text'] == []):
+                sec['ann'].append(('h' if caps(p) else 'p', p))
+                return 'ann'
+            m = WI_CHIST.search(p)
+            if m and re.search(r'J\.R\.|vote|Repealed|repealed|see ', m.group(1)):
+                body = p[:m.start()].strip()
+                if body:
+                    sec['text'].append(body)
+                sec['hist'] = m.group(1) if not sec['hist'] else sec['hist'] + '; ' + m.group(1)
+                return 'ann'
+            sec['text'].append(p)
+            return 'text'
+        sec['ann'].append(('h' if caps(p) else 'p', p))
+        return 'ann'
+
+    state = 'text'
+    while i < len(paras):
+        p = paras[i]
+        ma = re.fullmatch(r'ARTICLE ([IVXL]+)\.', p)
+        if ma:
+            name = []
+            while i + 1 < len(paras) and caps(paras[i + 1]) and not re.fullmatch(r'ARTICLE [IVXL]+\.', paras[i + 1]):
+                i += 1
+                name.append(paras[i])
+            cur_art = {'rom': ma.group(1), 'name': ' '.join(name), 'secs': []}
+            arts.append(cur_art)
+            sec = None
+            i += 1
+            continue
+        m = WI_CSEC.match(p) if cur_art is not None else None
+        if m:
+            sec = {'num': m.group('n'), 'head': m.group('h').strip(), 'text': [], 'hist': '', 'ann': [], 'st': ''}
+            cur_art['secs'].append(sec)
+            t = m.group('t').strip()
+            mp = re.match(r'\[([^\[\]]+)\]\s*', t)
+            if mp and re.match(r'(?:As )?(?:[Aa]mended|[Cc]reated|[Rr]epealed|[Rr]enumbered|[Ee]ffective)', mp.group(1)):
+                sec['hist'] = mp.group(1)
+                t = t[mp.end():]
+                if not t and re.search(r'[Rr]epealed', mp.group(1)):
+                    sec['st'] = 'repealed'
+            state = 'text'
+            if t:
+                state = feed(sec, state, t)
+            elif sec['st']:
+                state = 'ann'
+            i += 1
+            continue
+        if sec is not None:
+            state = feed(sec, state, p)
+        i += 1
+    return out_pre, arts
+
+
+def wi_chist(text):
+    rows = []
+    for it in re.split(r';\s*(?=\d{4} |As |Amended|Repealed|Created|[a-z])', re.sub(r'\s+', ' ', text).strip().rstrip('.')):
+        it = it.strip()
+        if it:
+            ys = re.findall(r'\b(1[89]\d\d|20\d\d)\b', it)
+            rows.append([it, ys[-1] if ys else '', '', ''])
+    return rows
+
+
+def wi_const_section(s, rom):
+    head = re.sub(r'\s+', ' ', s['head']).strip().rstrip('.')
+    out = {'h': head, 'n': 'Preamble.' if rom == 'Preamble' else f"Art. {rom}, § {s['num']}."}
+    b = wi_blocks(s['text'])
+    if b:
+        out['b'] = b
+    if s['st']:
+        out['st'] = s['st']
+    if s['hist']:
+        out['hist'] = wi_chist(s['hist'])
+        out['src'] = '; '.join(U.esc(x[0]) for x in out['hist'])
+    if s['ann']:
+        html_ = ''.join(f'<p><b>{U.esc(t)}</b></p>' if k == 'h' else f'<p>{U.esc(t)}</p>' for k, t in s['ann'])
+        out['notes'] = [['Annotations', 'Annotations', html_]]
+    return out
+
+
+def build_wi():
+    cdir = os.path.join(WI_RAW, 'chapters')
+    if not os.path.isdir(cdir) or not os.path.exists(os.path.join(WI_RAW, 'DONE')):
+        sys.exit('Wisconsin chapter PDFs missing: data/raw/statecodes/wi/chapters (fetch_wisconsin_code.py)')
+    files = sorted((f[:-4] for f in os.listdir(cdir) if f.endswith('.pdf')), key=lambda c: (int(re.match(r'\d+', c).group()), c))
+    CH = {c: wi_lines(os.path.join(cdir, c + '.pdf')) for c in files}
+    WI_VOCAB['plain'], WI_VOCAB['hyph'] = wi_vocab(CH.values())
+    parsed, have, missing = [], {}, 0
+    for c in files:
+        L = CH[c]
+        name, ents, subs, tnotes, st = wi_toc(L)
+        if st is None:
+            print(f'Wisconsin chapter {c}: no section text found', flush=True)
+            continue
+        body = wi_body(L, st, ents, subs)
+        extra = []
+        for nl in tnotes:
+            txt = wi_join(nl)
+            lab = 'Cross-reference' if txt.startswith('Cross-reference') else 'Note'
+            extra.append((lab, re.sub(r'^(?:NOTE|Cross-reference):\s*', '', txt)))
+        byn = {}
+        for num, paras in body:
+            if not num:
+                for p in paras:
+                    txt = wi_join(p['t'])
+                    if p['k'] in ('note', 'xref') and txt:
+                        extra.append(('Cross-reference' if p['k'] == 'xref' else 'Note', re.sub(r'^(?:NOTE|Cross-reference):\s*', '', txt)))
+                continue
+            byn.setdefault(num, paras)
+        tk = 'wi' + c
+        secs = []
+        for ent in ents:
+            if ent[0] not in byn:
+                missing += 1
+                continue
+            sec = wi_section(ent, byn[ent[0]], extra if not secs else [])
+            secs.append((ent, sec))
+            have[ent[0]] = tk
+        if secs:
+            parsed.append((c, tk, name, subs, secs))
+    titles, total = [], 0
+    for c, tk, name, subs, secs in parsed:
+        sections, root, nodes = [], [], {}
+        for ent, sec in secs:
+            for b in sec.get('b', []):
+                b[2] = wi_link(b[2], have)
+            for n in sec.get('notes', []):
+                n[2] = wi_link(n[2], have)
+            sections.append((ent[0], sec))
+            leaf = [ent[0], sec['h'], sec.get('st', ''), 0]
+            si = ent[2]
+            if si < 0 or si >= len(subs):
+                root.append(leaf)
+                continue
+            if si not in nodes:
+                lab, nm = subs[si]
+                nodes[si] = ['subchapter', lab, or_case(nm), []]
+                root.append(nodes[si])
+            nodes[si][3].append(leaf)
+        nsh = write_jur(tk, root, sections)
+        th = or_case(name) or f'Chapter {c}'
+        U.write_js(os.path.join(U.OUT, f't{tk}.js'), 'USC_T', {'t': tk, 'h': th, 'pos': True, 'tree': root}, tk)
+        titles.append({'t': tk, 'num': c, 'h': th, 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        total += len(sections)
+    print(f'Wisconsin: {len(titles)} chapters, {total} sections ({missing} listed in contents lists but not found in the text)', flush=True)
+    pre, arts = wi_const()
+    sections, tree = [], []
+    s = wi_const_section(pre, 'Preamble')
+    sections.append(('Preamble', s))
+    tree.append(['Preamble', 'Preamble', '', 0])
+    for a in arts:
+        kids = []
+        for sc in a['secs']:
+            num = f"{a['rom']}-{sc['num']}"
+            if any(x[0] == num for x in sections):
+                continue
+            sec = wi_const_section(sc, a['rom'])
+            for b in sec.get('b', []):
+                b[2] = wi_link(b[2], have)
+            for n in sec.get('notes', []):
+                n[2] = wi_link(n[2], have)
+            sections.append((num, sec))
+            kids.append([num, sec['h'], sec.get('st', ''), 0])
+        if kids:
+            tree.append(['article', a['rom'], or_case(a['name']), kids])
+    nsh = write_jur('wicons', tree, sections)
+    U.write_js(os.path.join(U.OUT, 'twicons.js'), 'USC_T', {'t': 'wicons', 'h': 'Constitution of Wisconsin', 'pos': True, 'tree': tree}, 'wicons')
+    titles.insert(0, {'t': 'wicons', 'num': 'Const.', 'h': 'Constitution of Wisconsin', 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+    print(f'Wisconsin Constitution: {len(sections)} sections, {nsh} shards', flush=True)
+    return {'name': 'Wisconsin Statutes and Constitution', 'short': 'Wis. Stat.', 'tl': 'Chapter', 'const': 'Wis. Const.', 'through': '',
+            'ex': '943.20', 'cite': 'Wis. Stat. §',
+            'law': 'Wisconsin Statutes, 2023-24 edition, updated through 2025 Wis. Act 247 and all court and board orders in effect on December 4, 2026 (one PDF per chapter); the Constitution as last amended at the November 2026 election',
+            'src': 'Wisconsin Statutes and Annotations, Wisconsin Legislative Reference Bureau (docs.legis.wisconsin.gov), and the Annotated Wisconsin Constitution. Statute text, history lines, cross-references, drafting notes and the Bureau’s annotations (case summaries and Attorney General opinions); text extracted from the Bureau’s chapter PDFs.',
+            'home': 'https://docs.legis.wisconsin.gov/statutes/statutes', 'sec': 'https://docs.legis.wisconsin.gov/document/statutes/{k}',
+            'titles': titles}, []
+
+
+# ---------------------------------------------------------------- Nevada
+NV_RAW = os.path.join(RAW, 'nv')
+NV_NUM = r'\d{1,3}[A-Z]?\.\d{1,10}[A-Z]{0,2}'
+NV_XREF = re.compile(r'\bNRS\s+(' + NV_NUM + r')((?:(?:\s*\((?:\d{1,3}[a-z]{0,2}|[a-z]{1,2}|[A-Z]{1,3})\))*(?:,\s*(?:and\s+|or\s+)?(?:NRS\s+)?|\s+(?:and|or|to)\s+(?:NRS\s+)?)' + NV_NUM + r')*)')
+NV_ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX']
+NV_LABS = [(1, re.compile(r'(\d{1,3}[a-z]?)\.\s+(?=\S)')), (2, re.compile(r'\(([a-z]{1,2})\)\s+(?=\S)')),
+           (3, re.compile(r'\((\d{1,3})\)\s+(?=\S)')), (4, re.compile(r'\(([A-Z]{1,3})\)\s+(?=\S)'))]
+
+
+def nv_inline(frag):
+    frag = re.sub(r'<span[^>]*Wingdings[^>]*>.*?</span>', '', frag, flags=re.S)
+    frag = re.sub(r'<a\b[^>]*name=[^>]*></a>', '', frag)
+    s = or_inline(frag).replace('\u2002', ' ').replace('\xa0', ' ')
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def nv_blocks(paras):
+    """[(html, glyph)] -> [[depth, anchor, html]], nesting 1. > (a) > (1) > (I)."""
+    blocks, stack = [], []
+    for p in paras:
+        if not p:
+            continue
+        labs, rest = [], p
+        for _ in range(3):
+            hit = None
+            for lvl, rx in NV_LABS:
+                m = rx.match(rest)
+                if m:
+                    hit = (lvl, m)
+                    break
+            if not hit:
+                break
+            lvl, m = hit
+            while stack and stack[-1][0] >= lvl:
+                stack.pop()
+            stack.append((lvl, m.group(1)))
+            labs.append(rest[:m.end()].strip())
+            rest = rest[m.end():]
+        if labs:
+            head = ' '.join(f'<b class="usc-num">{l}</b>' for l in labs)
+            blocks.append([len(stack), '/'.join(l for _, l in stack), (head + ' ' + rest).strip()])
+        else:
+            blocks.append([0, '', p])
+    out = []
+    for b in blocks:
+        if out and re.fullmatch(r'(?:<b class="usc-num">[^<]*</b> ?)+', out[-1][2].strip()) and b[0] > out[-1][0]:
+            b = [b[0], b[1], out[-1][2].strip() + ' ' + b[2]]
+            out.pop()
+        out.append(b)
+    return out
+
+
+def nv_hist(txt):
+    t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', txt))).replace('\xa0', ' ').strip()
+    t = re.sub(r'\]\s*—\s*\(', '; ', t).strip()
+    t = t.strip('[]() ').rstrip('.')
+    rows = []
+    for it in re.split(r';\s*', t):
+        it = it.strip(' []()')
+        if it:
+            y = re.search(r'\b(1[89]\d\d|20\d\d)\b', it)
+            rows.append([it, y.group(1) if y else '', '', ''])
+    return rows
+
+
+def nv_link(h, have):
+    def one(c):
+        tk = have.get(c)
+        return f'<a href="#/code/{tk}/{c}">{c}</a>' if tk else c
+
+    def fix(m):
+        rest = re.sub(NV_NUM, lambda x: one(x.group(0)), m.group(2))
+        return m.group(0)[:m.start(1) - m.start(0)] + one(m.group(1)) + rest
+    return NV_XREF.sub(fix, h)
+
+
+def nv_chapter(path):
+    """-> (chapter name, [item], notes) item = ('head', level, name) | ('sec', num, section dict)."""
+    s = open(path, encoding='cp1252', errors='replace').read()
+    s = s[s.find('<body'):]
+    cname = ''
+    mc = re.search(r'<p class="Chapter"[^>]*>(.*?)</p>', s, re.S)
+    if mc:
+        cname = re.sub(r'^CHAPTER\s+\S+\s*[-–—]\s*', '', nv_inline(mc.group(1)))
+    items, cur, notes, pastoc = [], None, [], False
+
+    def finish():
+        nonlocal cur
+        if cur is None:
+            return
+        num, h, st, paras, hist = cur
+        sec = {'h': h, 'n': f'§ {num}.'}
+        b = nv_blocks(paras)
+        if b:
+            sec['b'] = b
+        if st:
+            sec['st'] = 'repealed'
+        if hist:
+            sec['hist'] = hist
+            sec['src'] = '; '.join(U.esc(x[0]) for x in hist)
+        items.append(('sec', num, sec))
+        cur = None
+    for m in re.finditer(r'<p class="?([\w-]+)"?[^>]*>(.*?)</p>', s, re.S):
+        cl, inner = m.group(1), m.group(2)
+        if cl == 'J-Dash':
+            pastoc = True
+            continue
+        if cl == 'TocNote':
+            notes.append(nv_inline(inner))
+            continue
+        if not pastoc:
+            continue
+        if cl in ('DocHeading', 'DocHeading2'):
+            finish()
+            items.append(('head', 1 if cl == 'DocHeading' else 2, nv_inline(inner)))
+            continue
+        if cl == 'SourceNote':
+            if cur is not None:
+                cur[4] += nv_hist(inner)
+            continue
+        if cl in ('SectBody', 'BDR') and re.search(r'class="Section"', inner):
+            finish()
+            num = ''.join(re.sub(r'\s+', '', html.unescape(re.sub('<[^>]+>', '', x))) for x in re.findall(r'<span\s+class="Section"[^>]*>(.*?)</span>', inner, re.S))
+            ml = re.search(r'<span\s+class="Leadline"[^>]*>(.*?)</span>(?:</span>)*', inner, re.S)
+            lead = nv_inline(ml.group(1)) if ml else ''
+            rest = nv_inline(inner[ml.end():]) if ml else ''
+            st = bool(re.match(r'\[?Repealed', rest)) or bool(re.search(r'\[Repealed', lead))
+            cur = [num, lead.rstrip('.').strip(), st, [rest] if rest else [], []]
+            continue
+        if cur is None:
+            continue
+        txt = nv_inline(inner)
+        if not txt or re.fullmatch(r'_+', txt):
+            continue
+        if cl == 'RuleHead2':
+            cur[3].append(f'<span class="usc-sh">{txt}</span>')
+        else:
+            cur[3].append(txt)
+    finish()
+    return cname, items, notes
+
+
+def nv_const():
+    s = open(os.path.join(NV_RAW, 'NvConst.html'), encoding='cp1252', errors='replace').read()
+    arts, cur, sec, pre = [], None, None, None
+    started = False
+    for m in re.finditer(r'<p class="?([\w-]+)"?[^>]*>(.*?)</p>', s, re.S):
+        cl, inner = m.group(1), m.group(2)
+        txt = nv_inline(inner)
+        if cl == 'DocHeading':
+            ma = re.search(r'name=Art(\d+)>', inner)
+            if txt.upper().startswith('PREAMBLE'):
+                pre = {'num': 'Preamble', 'head': 'Preamble', 'paras': [], 'hist': [], 'st': ''}
+                sec, cur, started = pre, None, True
+            elif ma:
+                n = int(ma.group(1))
+                nm = re.sub(r'^ARTICLE\.?\s*\S+\s*-\s*', '', txt).strip('[] ') if n != 18 else 'Right of Suffrage'
+                cur = {'rom': NV_ROM[n], 'name': nm, 'secs': []}
+                arts.append(cur)
+                sec = None
+            else:
+                sec = None
+                cur = None if started and cur is not None and False else cur
+                if arts and not ma and txt.upper().startswith(('[CONGRESSIONAL', '[ELECTION', 'ORDINANCE')):
+                    cur = None
+            continue
+        if not started or not txt:
+            continue
+        if cl == 'ConstSourceNote':
+            if sec is not None:
+                sec['hist'] += nv_chist(txt)
+            continue
+        if cl != 'SectBody' and cl != 'ConstConLeadline':
+            continue
+        ma = re.search(r'<a name=Art(\d+)Sec(\w+)></a>', inner)
+        if ma and cur is not None:
+            lead = re.search(r'<span\s+class="Leadline"[^>]*>(.*?)</span>', inner, re.S)
+            head = nv_inline(lead.group(1)).rstrip('.') if lead else ''
+            rest = nv_inline(inner[lead.end():]) if lead else re.sub(r'^(?:Sec(?:tion)?[.:]?)\s*\S+\.\s*', '', txt)
+            sec = {'num': ma.group(2).lower(), 'head': head, 'paras': [rest] if rest else [], 'hist': [], 'st': 'repealed' if re.search(r'\[Repealed', txt) and len(rest) < 80 else ''}
+            cur['secs'].append(sec)
+            continue
+        if sec is not None:
+            sec['paras'].append(txt)
+    return pre, arts
+
+
+def nv_chist(txt):
+    t = re.sub(r'\s+', ' ', txt).strip()
+    first = re.match(r'\[?([^.\]]*(?:\.[^.\]]*)?)', t)
+    rows = []
+    lead = re.match(r'\[([^\]]*?)\.\s', t)
+    ys = re.findall(r'\b(1[89]\d\d|20\d\d)\b', (lead.group(1) if lead else t)[:120])
+    rows.append([t.strip('[] ').split(']')[0][:600], ys[-1] if ys else '', '', ''])
+    return rows
+
+
+def nv_const_section(s, rom):
+    out = {'h': s['head'], 'n': 'Preamble.' if rom == 'Preamble' else f"Art. {rom}, § {s['num'].upper()}."}
+    b = nv_blocks(s['paras'])
+    if b:
+        out['b'] = b
+    if s['st']:
+        out['st'] = 'repealed'
+    if s['hist']:
+        out['hist'] = s['hist']
+        out['src'] = '; '.join(U.esc(x[0]) for x in s['hist'])
+    return out
+
+
+def build_nv():
+    cdir = os.path.join(NV_RAW, 'chapters')
+    if not os.path.isdir(cdir) or not os.path.exists(os.path.join(NV_RAW, 'DONE')):
+        sys.exit('Nevada files missing: data/raw/statecodes/nv (fetch_nevada_code.py)')
+    idx = open(os.path.join(NV_RAW, 'nrs_index.html'), encoding='utf-8', errors='replace').read()
+    ch2t, tname, order, cur_t = {}, {}, [], None
+    for m in re.finditer(r'<h3 class="card-title h5">(.*?)</h3>|<li class="list-group-item"><a href="NRS-(\w+)\.html">', idx, re.S):
+        if m.group(1) is not None:
+            h = nv_inline(m.group(1))
+            mt = re.match(r'TITLE\s+(\d+)\s*[—–-]\s*(.*)$', h)
+            cur_t = mt.group(1) if mt else '0'
+            tname[cur_t] = or_case(mt.group(2)) if mt else 'Preliminary Chapter'
+            order.append(cur_t)
+        else:
+            ch2t[m.group(2).lstrip('0').upper() or '0'] = cur_t
+    files = sorted((f[4:-5] for f in os.listdir(cdir) if f.startswith('NRS-')), key=lambda c: (int(re.match(r'\d+', c).group()), c))
+    last = '0'
+    for c in files:
+        k = c.lstrip('0').upper() or '0'
+        if k not in ch2t:
+            ch2t[k] = last
+        last = ch2t[k]
+    ch2t['0'] = '0'
+    tname.setdefault('0', 'Preliminary Chapter')
+    with open(os.path.join(RAW, 'nv-chapters.json'), 'w', encoding='utf-8') as f:
+        json.dump(ch2t, f)
+    parsed, have, dups = {}, {}, 0
+    for c in files:
+        k = c.lstrip('0').upper() or '0'
+        tk = 'nv' + ch2t[k]
+        cname, items, notes = nv_chapter(os.path.join(cdir, f'NRS-{c}.html'))
+        seen, secs = {}, []
+        for it in items:
+            if it[0] == 'head':
+                secs.append(it)
+                continue
+            _, num, sec = it
+            if num in seen:
+                dups += 1
+                old = secs[seen[num]][2]
+                old.setdefault('notes', []).append(['Other version', 'Other version', ''.join(f'<p>{x[2]}</p>' for x in sec.get('b', [])) or f'<p>{U.esc(sec["h"])}</p>'])
+                if old.get('st') and not sec.get('st'):
+                    old.pop('st')
+                    old['h'] = sec['h']
+                    old['b'] = sec.get('b', [])
+                continue
+            seen[num] = len(secs)
+            secs.append(it)
+            have[num] = tk
+        if notes and seen:
+            fs = next(x for x in secs if x[0] == 'sec')[2]
+            fs.setdefault('notes', []).append(['Note', 'Note', ''.join(f'<p>{U.esc(n)}</p>' for n in notes)])
+        if seen:
+            parsed.setdefault(ch2t[k], []).append((k, cname, secs))
+    titles, total = [], 0
+    for tnum in sorted(parsed, key=int):
+        tk = 'nv' + tnum
+        sections, tree = [], []
+        for k, cname, secs in parsed[tnum]:
+            kids, stack = [], []
+            for it in secs:
+                if it[0] == 'head':
+                    _, lvl, nm = it
+                    while stack and stack[-1][0] >= lvl:
+                        stack.pop()
+                    node = ['part' if lvl == 1 else 'subpart', '', or_case(nm.rstrip('.')), []]
+                    (stack[-1][1][3] if stack else kids).append(node)
+                    stack.append((lvl, node))
+                    continue
+                _, num, sec = it
+                for b in sec.get('b', []):
+                    b[2] = nv_link(b[2], have)
+                for n in sec.get('notes', []):
+                    n[2] = nv_link(n[2], have)
+                sections.append((num, sec))
+                (stack[-1][1][3] if stack else kids).append([num, sec['h'], sec.get('st', ''), 0])
+
+            def prune(ks):
+                o = []
+                for x in ks:
+                    if isinstance(x[3], list):
+                        x[3] = prune(x[3])
+                        if not x[3]:
+                            continue
+                    o.append(x)
+                return o
+            kids = prune(kids)
+            tree.append(['chapter', k, or_case(cname) if not re.search('[a-z]', cname) else cname, kids])
+        nsh = write_jur(tk, tree, sections)
+        U.write_js(os.path.join(U.OUT, f't{tk}.js'), 'USC_T', {'t': tk, 'h': tname[tnum], 'pos': True, 'tree': tree}, tk)
+        titles.append({'t': tk, 'num': tnum, 'h': tname[tnum], 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+        total += len(sections)
+    print(f'Nevada: {len(titles)} titles, {total} sections ({dups} second versions folded into notes)', flush=True)
+    pre, arts = nv_const()
+    sections, tree = [], []
+    if pre:
+        sections.append(('Preamble', nv_const_section(pre, 'Preamble')))
+        tree.append(['Preamble', 'Preamble', '', 0])
+    for a in arts:
+        kids = []
+        for sc in a['secs']:
+            num = f"{a['rom']}-{sc['num']}"
+            if any(x[0] == num for x in sections):
+                continue
+            sec = nv_const_section(sc, a['rom'])
+            for b in sec.get('b', []):
+                b[2] = nv_link(b[2], have)
+            sections.append((num, sec))
+            kids.append([num, sec['h'], sec.get('st', ''), 0])
+        if kids:
+            tree.append(['article', a['rom'], (or_case(a['name']) if not re.search('[a-z]', a['name']) else a['name']).rstrip('.'), kids])
+    nsh = write_jur('nvcons', tree, sections)
+    U.write_js(os.path.join(U.OUT, 'tnvcons.js'), 'USC_T', {'t': 'nvcons', 'h': 'Constitution of Nevada', 'pos': True, 'tree': tree}, 'nvcons')
+    titles.insert(0, {'t': 'nvcons', 'num': 'Const.', 'h': 'Constitution of Nevada', 'n': len(sections), 'live': sum(1 for _, x in sections if not x.get('st'))})
+    print(f'Nevada Constitution: {len(sections)} sections, {nsh} shards', flush=True)
+    return {'name': 'Nevada Revised Statutes and Constitution', 'short': 'Nev. Rev. Stat.', 'const': 'Nev. Const.', 'through': '',
+            'ex': '200.010', 'cite': 'Nev. Rev. Stat. §',
+            'law': 'Nevada Revised Statutes, one HTML file per chapter (revision of September 9, 2026, 2026 regular session), and the Constitution of the State of Nevada (revision of April 15, 2026)',
+            'src': 'Nevada Revised Statutes, Legislative Counsel Bureau (leg.state.nv.us). Statute text, source and history notes (the Bureau claims copyright in the compilation, NRS 220.130); section links go to the chapter page.',
+            'home': 'https://www.leg.state.nv.us/NRS/', 'chmap': ch2t, 'titles': titles}, []
+
+
+ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl, 'nc': build_nc, 'ny': build_ny, 'wi': build_wi, 'nv': build_nv}
 
 
 def main():
