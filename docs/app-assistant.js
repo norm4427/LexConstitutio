@@ -466,11 +466,8 @@
     bind();
     const t0 = performance.now();
     ready().then(() => {
-      let best = null;
-      try {
-        if (window.LexSmart && window.SEARCH_INDEX !== undefined) best = LexSmart.analyze(q, { noArticles: true }).best;
-      } catch (e) { best = null; }
-      const smart = window.LexSmart ? Promise.all([LexSmart.ensureIndex(), LexSmart.ensureCases()]).then(() => { try { return LexSmart.analyze(q, { noArticles: true }).best; } catch (e) { return null; } }).catch(() => null) : Promise.resolve(best);
+      // LexSmart.search answers with a promise (its index loads in pieces on demand)
+      const smart = window.LexSmart ? Promise.resolve().then(() => LexSmart.search(q, { noArticles: true })).then(R => (R && R.best) || null).catch(() => null) : Promise.resolve(null);
       return smart.then(b => {
         best = b && b.score >= 70 ? b : phraseCase(q);
         return search(q, best && best.type === 'case' ? best.id : null).then(S => ({ S, best }));

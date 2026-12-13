@@ -326,9 +326,14 @@ def main():
             df[t] += 1
 
     # ---- write
-    if os.path.isdir(OUT):
-        shutil.rmtree(OUT)
-    os.makedirs(OUT)
+    # empty the folder of this script's own files only; stop if it holds anything else
+    os.makedirs(OUT, exist_ok=True)
+    mine = re.compile(r'^([pd]-\d+|meta|vocab)\.js$')
+    other = [f for f in os.listdir(OUT) if not mine.match(f)]
+    if other:
+        sys.exit('%s holds other files (%s ...); not touching it' % (OUT, other[0]))
+    for f in os.listdir(OUT):
+        os.remove(os.path.join(OUT, f))
     shards = collections.defaultdict(dict)
     for t, P in post.items():
         P.sort()

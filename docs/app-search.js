@@ -859,12 +859,13 @@
       renderView(q, type, R);
       window.scrollTo(0, 0);
       // the opinions that mention the words come from a separate, larger index, filled in when it answers
-      if (text) text.search(q, { limit: type === 'mention' ? FULL : SHOW.mention + 1 }).then(hits => {
+      if (text) text.search(q, { limit: type === 'mention' ? FULL : SHOW.mention + 1, alts: R.ws }).then(hits => {
         if (tok !== viewTok || !hits || !hits.list.length) return;
         R.groups.mention = hits.list; R.counts.mention = hits.total;
-        const y = window.scrollY;
-        renderView(q, type, R);
-        window.scrollTo(0, y);
+        const redraw = () => { if (tok !== viewTok) return; const y = window.scrollY; renderView(q, type, R); window.scrollTo(0, y); };
+        redraw();
+        // then the passage that mentions the words, from the opinion's own text (the first results only)
+        if (text.snippets) text.snippets(hits.list, q, { n: type === 'mention' ? 12 : SHOW.mention, fixed: hits.fixed }).then(redraw).catch(() => {});
       }).catch(() => {});
     }).catch(e => { if (tok === viewTok) C.app.innerHTML = `<div class="prose"><h1>Search could not load</h1><p>${esc(e.message)}. <a href="${C.hashFor('search', { q, type: 'articles' })}">Search the articles only</a>.</p></div>`; });
   }

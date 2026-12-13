@@ -18,7 +18,7 @@ const args = process.argv.slice(2), has = f => args.includes(f), val = f => { co
 /* ---- a small browser-like context that loads the site's scripts from docs/ */
 function makeEnv(file) {
   const ctx = { console, Math, JSON, Map, Set, Promise, Date, RegExp, String, Number, Array, Object, Error, parseInt, parseFloat, isFinite,
-    encodeURIComponent, decodeURIComponent, setTimeout, clearTimeout, Uint8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, URLSearchParams };
+    encodeURIComponent, decodeURIComponent, setTimeout, clearTimeout, TextEncoder, Uint8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, URLSearchParams };
   ctx.window = ctx; ctx.self = ctx; ctx.location = { hash: '' };
   ctx.document = { readyState: 'complete', getElementById: () => null, addEventListener() {}, createElement: () => ({}) };
   ctx.addEventListener = () => {};
@@ -98,7 +98,53 @@ async function runSet(ctx, queries, sync) {
   return { rows, out };
 }
 
+/* ---- full text (app-search-text.js): --ft "query" prints the opinions that mention it, with snippets; --ftcheck compares
+   the page's tokenizer with build_fulltext_index.py; --ftset FILE scores graded full-text queries */
+async function fulltext() {
+  const ctx = makeEnv(path.join(DOCS, 'app-search.js'));
+  vm.runInContext(fs.readFileSync(path.join(DOCS, 'app-search-text.js'), 'utf8'), ctx, { filename: 'app-search-text.js' });
+  const X = ctx.LexText;
+  if (val('--ftT')) Object.assign(X._debug.T, JSON.parse(val('--ftT')));
+  if (has('--ftcheck')) {
+    const samples = ["Karoline Leavitt's press pool", 'José Álvarez-Machaín', 'Freedom of Speech, U.S. Const. amend. I', '42 U.S.C. § 1983', 'The Court’s holding in Roe', 'e.g., id. at 5; cf. ibid.', 'A 1 b 22 ccc'];
+    const py = cp.execFileSync('python3', ['-c', `import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location('b', ${JSON.stringify(path.join(__dirname, 'build_fulltext_index.py'))}); b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
+print(json.dumps([b.words(s) for s in json.load(sys.stdin)]))`], { input: JSON.stringify(samples) }).toString();
+    const P = JSON.parse(py);
+    let bad = 0;
+    samples.forEach((s, i) => { const j = X.tokenize(s); if (JSON.stringify(j) !== JSON.stringify(P[i])) { bad++; console.log('DIFFERENT:', s, '\n  page   ', j, '\n  builder', P[i]); } });
+    console.log(bad ? `${bad} of ${samples.length} differ` : `all ${samples.length} samples split the same way`);
+    if (bad) process.exit(1);
+    return;
+  }
+  const show = async (q, k) => {
+    await ctx.LexSmart.ensureIndex();
+    const R0 = await ctx.LexSmart.search(q, { noArticles: true });
+    const t0 = Date.now();
+    const H = await X.search(q, { limit: k, alts: R0.ws });
+    const t1 = Date.now();
+    await X.snippets(H.list, q, { n: Math.min(k, 8), fixed: H.fixed });
+    if (H.fixed) console.log('spelling:', JSON.stringify(H.fixed));
+    console.log(`"${q}": ${H.total} opinions; ${t1 - t0} ms (+${Date.now() - t1} ms snippets)`);
+    for (const c of H.list.slice(0, k)) console.log(' ', c.score.toFixed(1).padStart(5), c.title, '|', c.meta, c.all ? '' : '(some words)', c.exact ? '[as typed]' : '', '\n        ', c.href, '\n        ', (c.snip || '').replace(/<\/?mark>/g, '*').slice(0, 220));
+    return H;
+  };
+  if (val('--ft')) return show(val('--ft'), +(val('-k') || 8));
+  const spec = JSON.parse(fs.readFileSync(path.resolve(val('--ftset')), 'utf8')).queries;
+  let rr = 0, s1 = 0, s5 = 0, n = 0;
+  for (const Q of spec) {
+    const H = await X.search(Q.q, { limit: 20 });
+    await X.snippets(H.list, Q.q, { n: 8 });
+    const want = Q.want.map(w => new RegExp(w, 'i'));
+    const at = H.list.findIndex(c => want.some(w => w.test(c.title) || w.test(c.loc)));
+    n++; if (at >= 0) { rr += 1 / (at + 1); if (at === 0) s1++; if (at < 5) s5++; }
+    if (has('-v') || at !== 0) console.log(at === 0 ? 'ok  ' : at > 0 ? '~' + (at + 1) + '  ' : 'MISS', Q.q, '->', H.list.slice(0, 3).map(c => c.title).join(' | '));
+  }
+  console.log(`full text: ${n} queries  MRR ${(rr / n).toFixed(3)}  S@1 ${(s1 / n).toFixed(3)}  S@5 ${(s5 / n).toFixed(3)}`);
+}
+
 (async () => {
+  if (has('--ft') || has('--ftcheck') || has('--ftset')) return fulltext();
   const file = val('--file') || path.join(DOCS, 'app-search.js');
   const ctx = makeEnv(file), L = ctx.LexSmart;
   await L.ensureIndex();

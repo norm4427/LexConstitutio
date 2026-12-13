@@ -11,3 +11,5 @@ data/*.log
 __pycache__/
 # statutes index files are served from R2 (scripts/r2_statutes_sync.py), not GitHub Pages
 docs/data/usc/
+# search inside opinions: served from R2 (scripts/build_fulltext_index.py, r2_opinions_sync.py search); --local test output only
+docs/data/optext/

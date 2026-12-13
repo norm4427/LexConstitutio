@@ -24,6 +24,10 @@
 [data-theme="dark"] .sx-case { --sx: #f08a5d; } [data-theme="dark"] .sx-justice { --sx: #6cc4e0; } [data-theme="dark"] .sx-author { --sx: #b79ae0; } [data-theme="dark"] .sx-book { --sx: #6fcf97; }
 [data-theme="dark"] .sx-statute { --sx: #f2c14e; } [data-theme="dark"] .sx-clause { --sx: #ef8fb0; } [data-theme="dark"] .sx-guide { --sx: #86a2f2; } [data-theme="dark"] .sx-corner { --sx: #d9b77a; }
 [data-theme="dark"] .sx-work { --sx: #a9b4be; } [data-theme="dark"] .sx-article { --sx: #aeb6c2; }
+.sx-circuit { --sx: #7b3f00; } .sx-judge { --sx: #2c6e63; } .sx-mention { --sx: #5a5f8a; }
+[data-theme="dark"] .sx-circuit { --sx: #e3a46b; } [data-theme="dark"] .sx-judge { --sx: #7fd1c2; } [data-theme="dark"] .sx-mention { --sx: #a9aee0; }
+.sx-snip { display: block; margin-top: 3px; color: var(--ink-2, var(--ink-3)); font: 400 13px/1.45 var(--serif); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sx-snip mark { background: color-mix(in srgb, var(--accent) 16%, transparent); color: inherit; font-weight: 600; border-radius: 2px; padding: 0 1px; }
 
 .sx-head h1 { margin-bottom: 6px; }
 .sx-interp { color: var(--ink-3); font-size: 14px; margin: 0 0 12px; }
