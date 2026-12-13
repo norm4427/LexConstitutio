@@ -2,7 +2,7 @@
 
 Owner's request (Dec 13, 2026): research how search engines capture what a person means, then build a new search algorithm for the site, accuracy first. The trigger: searching "Karoline Leavitt" did not show the case that names her.
 
-Status: built and measured on the `search-v2` branch. Nothing is live until the owner says so.
+The record and opinion indexes shipped on main. The full-text manifest reports 13,948 Supreme Court and 106,344 appeals decisions as of December 13, 2026.
 
 ## 1. Why "Karoline Leavitt" found nothing
 
@@ -42,7 +42,11 @@ Shown as "In opinion text" on the results page, under the record results.
 
 - **Corpus**: every opinion the site can show: `docs/data/op/` and `data/raw/op_r2/` (Supreme Court, about 14,000) and `data/raw/circuits/shards/` (courts of appeals, about 106,000).
 - **Index**: per (word, opinion), a BM25 weight quantized to 31 levels and the first three places the word occurs (part and paragraph). Lists are sorted by weight and cut at 2,500 opinions; the browser knows each word's true count, so an opinion outside a cut list counts as "may contain it" with the right probability. Common legal phrases ("qualified immunity", "freedom [of] speech") get lists of their own, chosen from a sample.
-- **Results**: ranked by the summed weights, the coverage of the query, same-paragraph proximity and prominence. The first results then load their opinion text to show the passage with the words marked, link straight to its paragraph (`?tab=opinion&op=&para=`), move up when the words occur together as typed, and drop out when a quoted phrase is missing.
+- **Results** are ranked by the summed weights, coverage of the query, same-paragraph proximity and prominence. The opinion tab checks up to 12 decisions at a time against the original text and shows one matching passage per decision. “Check more opinions” advances through the ranked candidates. The check count refers only to loaded decisions. A term's capped list can miss relevant decisions even after the final batch.
+- **Opinion search** opens the existing “In opinion text” tab at `#/search?type=mention&court=scotus`. Filters cover court, author, opinion type and inclusive decision dates (year or YYYY-MM-DD). If only a year is known it must fall entirely inside the range. The Supreme Court Database writer flags in `votes.js` prioritize likely matches when available. The text check still requires a matching byline for an author filter. Author and type apply to the specific opinion containing the match. Some scans have incomplete author names.
+- **Exact phrases and proximity** use the original word sequence, retaining common words, ignoring capitalization and punctuation between words. `"freedom of speech" NEAR/5 press` requires at most five word positions from the closest phrase endpoint to the other term, in either order, within a single paragraph. Distances range from 1 to 100. Quoted and proximity clauses are mandatory and disable spelling substitutions. Unquoted words retain the existing ranking behavior. Searches need at least one indexed content word.
+- **Reader links** use the verified quotation and opinion ID for unique Supreme Court body text, with the existing paragraph link as a fallback. Footnotes retain their own source index and paragraph within the note (`fn`, `fp`, both zero-based).
+- **Further coverage** should first test circuit author and date coverage against the original court records, then add article search only where full-text indexing and displaying excerpts are licensed. Keep a per-work rights record and source link, exclude uncertain licenses and verify snippets against the eligible text before enabling article results.
 - **Spelling**: a word no opinion contains is swapped for the record search's correction when one is within two edits ("Brandenberg" becomes "brandenburg").
 - **Hosting**: built on the owner's PC, uploaded to R2 (`r2:opinions/search/optext/`) like the other opinion files. Until `docs/data/optext-meta.js` exists, the section simply does not appear.
 
@@ -61,7 +65,7 @@ Measured in Node with the real page code (`scripts/search_eval.js`).
 
 Every record searched by its own title (300 random per kind): it comes first 93-100% of the time for cases, appeals decisions, justices, judges, authors, statutes, clauses, books and works, and 75-81% for guides and corner pages (many share a title with a clause or another page). It is in the top five 99-100% of the time for every kind.
 
-Opinion text, 30 queries of words remembered from an opinion, run on the 763 opinions stored in the repo: the source opinion comes first 77% of the time and in the top five 93%. With the list cut set to the same share as the full corpus will have, the top five stays at 97%. The full 120,000-opinion index has not been built yet (the text is on the owner's PC).
+Opinion text, 30 queries of words remembered from an opinion, run on the 763 opinions stored in the repo: the source opinion comes first 77% of the time and in the top five 93%. With the list cut set to the same share as the full corpus will have, the top five stays at 97%. Those measurements predate the full index and the exact passage checks.
 
 Remaining misses in the held-out set: three cases named *Carpenter v. United States* (the 2018 one is second), *Sackett v. EPA* (two cases by that name), "Kavanagh" (a real name, so it isn't treated as a typo) and "585 U.S. 296" (the data has only the S. Ct. citation for *Carpenter*).
 
@@ -74,6 +78,7 @@ python scripts/r2_opinions_sync.py search         # upload it to R2; then commit
 node scripts/search_eval.js                       # tuning set; --set scripts/search_eval_test.json for the held-out set
 node scripts/search_eval.js --check               # the page splits words exactly as the builder does
 node scripts/search_eval.js --ftcheck             # the same for the opinion-text index
+node scripts/test_opinion_search.mjs              # offline text verification, filters and link tests
 node scripts/search_eval.js --ftset scripts/search_eval_fulltext.json
 node scripts/search_eval.js -q "karoline leavitt" # one query; --ft "words" for the opinion text
 python scripts/build_fulltext_index.py --local    # a quick opinion-text index of docs/data/op only, in docs/data/optext/ (ignored by git)

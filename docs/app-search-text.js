@@ -58,12 +58,12 @@
   }
   function loadShards(terms) {
     const need = [...new Set(terms.map(t => fnv(t) % FT.shards))].filter(n => !(window.LT_P && window.LT_P[n]));
-    return Promise.all(need.map(n => ld('p-' + n + '.js').catch(() => null)));
+    return Promise.all(need.map(n => ld('p-' + n + '.js')));
   }
   /* A word's list: {df, n (opinions kept), doc: Int32Array, q: Uint8Array, refs: [string]} (refs as stored). */
   function list(t) {
     if (lists.has(t)) return lists.get(t);
-    const sh = window.LT_P && window.LT_P[fnv(t) % FT.shards], e = sh && sh[t];
+    const sh = window.LT_P && window.LT_P[fnv(t) % FT.shards], e = sh && Object.hasOwn(sh, t) && sh[t];
     let L = null;
     if (e) {
       const doc = [], q = [], refs = [];
@@ -83,7 +83,7 @@
   }
   function loadDocs(ds) {
     const need = [...new Set(ds.map(d => Math.floor(d / FT.block)))].filter(b => !(window.LT_D && window.LT_D[b]));
-    return Promise.all(need.map(b => ld('d-' + b + '.js').catch(() => null)));
+    return Promise.all(need.map(b => ld('d-' + b + '.js')));
   }
   const docRow = d => { const b = window.LT_D && window.LT_D[Math.floor(d / FT.block)]; return b ? b[d % FT.block] : null; };
   // ref "<para>" or "~<footnote>", with "_<part>": {op, para} or {op, fn}
@@ -94,13 +94,44 @@
   }
 
   /* ------------------------------------------------------------ query */
+  // The ranked index omits common words. Check quotes and distances against
+  // the original paragraph, where even "of" counts as a word.
+  const tokens = s => s.matchAll(/[\p{L}\p{M}0-9]+(?:['’][\p{L}\p{M}0-9]+)*/gu);
+  const literal = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'");
   function parse(q) {
-    const phrases = [];
-    const rest = String(q || '').replace(/["“”]([^"“”]+)["“”]/g, (_, p) => { const w = tokenize(p); if (w.length > 1) phrases.push(w); return ' ' + p + ' '; });
-    const seq = tokenize(rest), words = [...new Set(seq)];
+    const input = String(q || '').replace(/[“”]/g, '"');
+    const parts = [], phrases = [], seq = [];
+    if ((input.match(/"/g) || []).length % 2) throw Error('Close the quotation marks around the phrase.');
+    let near = 0;
+    const invalid = () => { throw Error('Put NEAR/1 through NEAR/100 between two words or quoted phrases.'); };
+    for (const [s] of input.matchAll(/"[^"]*"|[^\s"]+/g)) {
+      if (/^near\//i.test(s)) {
+        if (near || !parts.length || parts.at(-1).right || !/^near\/([1-9]\d?|100)$/i.test(s)) invalid();
+        near = Number(s.slice(5));
+        continue;
+      }
+      const phrase = Array.from(tokens(s), m => literal(m[0]));
+      if (!phrase.length) {
+        if (s.startsWith('"')) throw Error('Enter a phrase between the quotation marks.');
+        continue;
+      }
+      seq.push(...tokenize(s));
+      if (near) {
+        Object.assign(parts.at(-1), { right: phrase, near });
+        near = 0;
+      } else parts.push({ left: phrase, quoted: s.startsWith('"') });
+    }
+    if (near) invalid();
+    const tests = parts.filter(x => x.quoted || x.right);
+    for (const x of tests) {
+      phrases.push(tokenize(x.left.join(' ')));
+      if (x.right) phrases.push(tokenize(x.right.join(' ')));
+    }
+    const words = [...new Set(seq)];
+    if (tests.length && !words.length) throw Error('Include a distinctive word. The index omits very common words.');
     const bis = [];
     for (let i = 1; i < seq.length; i++) if (seq[i] !== seq[i - 1]) bis.push(seq[i - 1] + '_' + seq[i]);
-    return { words, seq, bis: [...new Set(bis)], phrases };
+    return { words, seq, bis: [...new Set(bis)], phrases, tests };
   }
 
   /* ------------------------------------------------------------ ranking */
@@ -163,6 +194,7 @@
     const r = parseRef(ref), q = [];
     if (r && r.op) q.push('op=' + r.op);
     if (r && r.para !== undefined) q.push('para=' + r.para);
+    if (r && r.fn !== undefined) q.push('fn=' + r.fn);
     return (row[2] === 1 ? '#/circuit/' : '#/case/') + row[3] + '?tab=opinion' + (q.length ? '&' + q.join('&') : '');
   }
   // where to send the reader: the paragraph holding most of the words, else the rarest word's first place
@@ -192,6 +224,7 @@
   /* A word no opinion contains is replaced by the record search's spelling correction (opt.alts, the words it matched),
      when one is within two edits and the opinions do contain it ("Caroline Leavitt" -> karoline). */
   function respell(P, alts) {
+    if (P.tests.length) return P;
     const fixed = {};
     for (const w of P.words) {
       if (list(w) || w.length < 4 || /\d/.test(w)) continue;
@@ -203,36 +236,100 @@
     return Object.assign(parse(P.seq.map(w => fixed[w] || w).join(' ')), { fixed });
   }
 
-  /* search(q, {limit, alts}) -> Promise<{list: [{type:'mention', title, meta, href, score, ...}], total, fixed}> */
-  function search(q, opt) {
+  function bound(date, end) {
+    if (!date) return '';
+    if (/^\d{4}$/.test(date)) return date + (end ? '-12-31' : '-01-01');
+    const d = new Date(date + 'T00:00:00Z');
+    if (!/^\d{4}-\d\d-\d\d$/.test(date) || isNaN(d) || d.toISOString().slice(0, 10) !== date)
+      throw Error('Use a year or a date in YYYY-MM-DD format.');
+    return date;
+  }
+
+  // The v1 builder writes all Supreme Court rows before circuit rows. Apply
+  // court and Supreme Court date limits before taking the highest scoring cases.
+  async function candidates(rows, filters) {
+    const { court, after, before } = filters;
+    if (filters.author && !/[a-z0-9]/.test(fold(filters.author))) throw Error('Enter a justice or judge’s name.');
+    const a = bound(after, false), b = bound(before, true);
+    if (a && b && a > b) throw Error('The start date must be on or before the end date.');
+    const sc = c => c.d < FT.counts.scotus;
+    const all = rows.filter(c => !court || (court === 'scotus') === sc(c));
+    const supreme = all.filter(sc);
+    const flags = { majority: [1], plurality: [1], concurrence: [2], dissent: [3], part: [2, 3] }[filters.optype];
+    const by = fold(filters.author).match(/[a-z0-9]+/g) || [];
+    const preferWriter = by.length || (court === 'scotus' && flags);
+    if (!a && !b && !preferWriter) return { all, eligible: () => true };
+    let dates;
+    if (supreme.length) {
+      await loadDocs(supreme.map(c => c.d));
+      // Use SCDB writer flags to prioritize likely authors before loading
+      // reader text, never to exclude cases or attribute a passage.
+      if (preferWriter) {
+        const votes = await core().loadData('votes', 'VOTES').catch(() => null);
+        if (votes) {
+          const authors = votes.j.map(([name]) => {
+            const parts = fold(name).match(/[a-z0-9]+/g) || [];
+            return by.every(w => ['chief', 'justice', 'mr'].includes(w) || parts.includes(w));
+          });
+          for (const c of supreme) {
+            const v = votes.c[docRow(c.d)[3]];
+            if (v && [...v[2], ...v[3]].some(([i, f]) => f && authors[i] && (!flags || flags.includes(f)))) c.writer = 1;
+          }
+          all.sort((x, y) => (y.writer || 0) - (x.writer || 0));
+        }
+      }
+      if (after?.length === 10 || before?.length === 10) {
+        const S = await core().loadData('scotus', 'SCOTUS');
+        dates = new Map(S.cases.map(c => [c.id, c.dec || String(c.y)]));
+      }
+    }
+    function inRange(c) {
+      if (!a && !b) return true;
+      const row = docRow(c.d);
+      const date = (sc(c) && dates?.get(row[3])) || row[1].split(' · ').at(-1);
+      if (!/^\d{4}(-\d\d-\d\d)?$/.test(date)) return false;
+      return (!a || bound(date, false) >= a) && (!b || bound(date, true) <= b);
+    }
+    // Circuit rows span hundreds of remote files. Check them one ranked batch at a time.
+    return { all: all.filter(c => !sc(c) || inRange(c)), eligible: c => sc(c) || inRange(c) };
+  }
+
+  async function search(q, opt) {
     opt = opt || {};
     const limit = opt.limit || 10;
     let P = parse(q);
     if (!P.words.length) return Promise.resolve({ list: [], total: 0 });
-    const alts = (opt.alts || []).map(a => tokenize(a)[0]).filter(Boolean);
+    const alts = P.tests.length ? [] : (opt.alts || []).map(a => tokenize(a)[0]).filter(Boolean);
     return ensure().then(() => loadShards(P.words.concat(P.bis, alts))).then(() => {
       P = respell(P, alts);
       return P.fixed ? loadShards(P.bis) : null;
-    }).then(() => {
+    }).then(async () => {
       const R = rank(P);
       if (!R.list.length || R.W.every(x => x.none)) return { list: [], total: 0 };
-      const top = R.list.slice(0, Math.max(limit, T.rerank));
-      return loadDocs(top.map(c => c.d)).then(() => {
+      const { all, eligible } = await candidates(R.list, opt.filters || {});
+      let cursor = 0, queue = [];
+      async function next() {
+        if (queue.length) return queue.splice(0, limit);
+        const top = all.slice(cursor, cursor + Math.max(limit, T.rerank));
+        await loadDocs(top.map(c => c.d));
+        cursor += top.length;
         for (const c of top) {
           const row = docRow(c.d);
           if (!row) { c.score = 0; continue; }
           c.row = row;
           c.score *= (1 + T.prior * (row[4] || 0)) * (row[2] === 0 ? T.scotus : 1);
         }
-        top.sort((a, b) => b.score - a.score || a.d - b.d);
-        const list = top.filter(c => c.row).slice(0, limit).map(c => {
+        top.sort((a, b) => (b.writer || 0) - (a.writer || 0) || b.score - a.score || a.d - b.d);
+        queue = top.filter(c => c.row && eligible(c)).map(c => {
           const ref = bestRef(c, R.W);
           return { type: 'mention', id: c.row[3], title: c.row[0], meta: c.row[1], href: href(c.row, ref), score: Math.min(100, 100 * c.score / R.ideal), raw: c.score,
             d: c.d, kind: c.row[2], loc: c.row[3], ref, all: c.all, note: c.all ? '' : 'some of the words' };
         });
-        return { list, total: R.total, words: P.words, phrases: P.phrases, fixed: P.fixed || null };
-      });
-    }).catch(() => ({ list: [], total: 0 }));
+        return queue.splice(0, limit);
+      }
+      return { list: await next(), next, more: () => !!queue.length || cursor < all.length,
+        total: R.total, words: P.words, phrases: P.phrases, fixed: P.fixed || null };
+    });
   }
 
   /* ------------------------------------------------------------ snippets */
@@ -242,82 +339,154 @@
     const ix = window.OPINION_INDEX || {};
     return { id: it.loc, file: ((ix.ids || []).includes(it.loc) || !ix.base ? 'data/op/' : ix.base) + it.loc.replace('/', '_') + '.js' };
   }
-  function units(d) {
-    const out = [];
-    (d.ops || []).forEach((o, oi) => {
-      (o.p || []).forEach((p, pi) => { if (p && p[0]) out.push({ op: oi, para: pi, t: p[0] }); });
-      (o.fn || []).forEach((f, fi) => { const t = (f[1] || []).map(q => q && q[0]).filter(Boolean).join(' '); if (t) out.push({ op: oi, fn: fi, t: 'Footnote ' + f[0] + '. ' + t }); });
+  const types = { majority: 'Opinion of the Court', plurality: 'Plurality', dissent: 'Dissent',
+    concurrence: 'Concurrence', part: 'Concurrence and dissent in part', percuriam: 'Per curiam', other: 'Other opinion' };
+  function units(d, filters) {
+    const out = [], by = fold(filters.author).match(/[a-z0-9]+/g) || [];
+    const trim = s => (s || '').replace(/[,.:;\s]+$/, '');
+    (d.ops || []).forEach((o, op) => {
+      if (filters.optype && filters.optype !== o.k) return;
+      const author = trim((o.a || '').split(/,? with whom|,? joined by| delivered |, dissenting|, concurring/i)[0]);
+      const name = fold(author).match(/[a-z0-9]+/g) || [];
+      if (by.some(w => !name.includes(w))) return;
+      const label = [types[o.k], author].filter(Boolean).join(' · ');
+      // app-opinion.js suppresses the repeated author heading. Never link there.
+      const lead = o.a && trim(o.p[0]?.[0]) === trim(o.a);
+      (o.p || []).forEach((p, para) => {
+        if (lead && (!para || (para === 1 && p[0].length < 140 && /^(delivered|announced|dissenting|concurring|filed|in which|with whom|per curiam)/i.test(p[0])))) return;
+        if (p?.[0]) out.push({ op, para, label, t: p[0] });
+      });
+      (o.fn || []).forEach(([num, ps], fn) => (ps || []).forEach((p, fp) => {
+        if (p?.[0]) out.push({ op, fn, fp, label: label + ' · Footnote ' + num, t: p[0] });
+      }));
     });
     return out;
   }
-  // the passage to show: most of the query's words (rare ones weigh more), the phrase as typed counting most
-  function pickUnit(us, words, seqs, idf) {
+
+  // Word ranges are half open. Find the first non-overlapping pair in either
+  // order. NEAR/1 means adjacent, including two occurrences of the same word.
+  function occurrences(words, phrase) {
+    const hits = [];
+    for (let i = 0; i <= words.length - phrase.length; i++) {
+      if (phrase.every((w, j) => w === words[i + j])) hits.push([i, i + phrase.length]);
+    }
+    return hits;
+  }
+  function ordered(left, right, near) {
+    let j = 0;
+    for (const a of left) {
+      while (j < right.length && right[j][0] < a[1]) j++;
+      if (j === right.length) break;
+      if (right[j][0] - a[1] < near) return [a, right[j]];
+    }
+  }
+  function ranges(text, P) {
+    const spans = Array.from(tokens(text)), words = spans.map(m => literal(m[0]));
+    const marked = [];
+    for (const { left, right, near } of P.tests) {
+      const a = occurrences(words, left);
+      if (!a.length) return null;
+      if (!right) { marked.push(a[0]); continue; }
+      const b = occurrences(words, right);
+      const pair = ordered(a, b, near) || ordered(b, a, near);
+      if (!pair) return null;
+      marked.push(...pair);
+    }
+    if (!P.tests.length) {
+      const wanted = new Set(P.words);
+      spans.forEach((m, i) => { if (wanted.has(fold(m[0]))) marked.push([i, i + 1]); });
+    }
+    return marked.map(([a, b]) => [spans[a].index, spans[b - 1].index + spans[b - 1][0].length])
+      .sort((a, b) => a[0] - b[0]);
+  }
+
+  function pickUnit(us, P, idf) {
     let best = null;
     for (const u of us) {
-      const tk = tokenize(u.t);
-      if (!tk.length) continue;
-      const set = new Set(tk);
+      const tk = tokenize(u.t), set = new Set(tk);
       let s = 0;
-      for (const w of words) if (set.has(w)) s += idf(w);
-      if (s === 0) continue;
-      let ex = 0;
-      for (const sq of seqs) if (sq.length > 1 && hasSeq(tk, sq)) ex++;
-      s *= 1 + ex;
-      if (!best || s > best.s) best = { u, s, ex };
+      for (const w of P.words) if (set.has(w)) s += idf(w);
+      if (!s) continue;
+      const exact = P.tests.length > 0 || (P.seq.length > 1 && occurrences(tk, P.seq).length > 0);
+      if (exact) s *= 2;
+      if (best && s <= best.s) continue;
+      const marks = ranges(u.t, P);
+      if (marks?.length) best = { u, s, exact, marks };
     }
     return best;
   }
-  function hasSeq(tk, sq) {
-    outer: for (let i = 0; i + sq.length <= tk.length; i++) { for (let j = 0; j < sq.length; j++) if (tk[i + j] !== sq[j]) continue outer; return true; }
-    return false;
-  }
-  function snippetHtml(t, words) {
-    const rx = new RegExp('\\b(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?:[\'’]s)?\\b', 'gi');
-    const src = String(t);
-    const m = rx.exec(src);
-    const at = m ? m.index : 0, W = 260;
-    let a = Math.max(0, at - 90), b = Math.min(src.length, a + W);
-    if (a > 0) { const sp = src.indexOf(' ', a); if (sp > 0 && sp < at) a = sp + 1; }
-    if (b < src.length) { const sp = src.lastIndexOf(' ', b); if (sp > at) b = sp; }
-    const seg = src.slice(a, b);
-    rx.lastIndex = 0;
-    let html = '', last = 0, mm;
-    while ((mm = rx.exec(seg))) { html += esc(seg.slice(last, mm.index)) + '<mark>' + esc(mm[0]) + '</mark>'; last = mm.index + mm[0].length; if (!mm[0].length) rx.lastIndex++; }
-    html += esc(seg.slice(last));
-    return (a > 0 ? '… ' : '') + html + (b < src.length ? ' …' : '');
-  }
-  /* snippets(list, q, {n}) fills in .snip (HTML with <mark>) and points .href at the passage shown, for the first n results;
-     an item whose text lacks a quoted phrase is removed, and those whose passage has the words together as typed move up. */
-  function snippets(items, q, opt) {
-    const n = Math.min(items.length, (opt && opt.n) || 8);
-    if (!n || !FT) return Promise.resolve(items);
-    const fx = (opt && opt.fixed) || items.fixed || {};
-    const P = parse(Object.keys(fx).length ? parse(q).seq.map(w => fx[w] || w).join(' ') : q), seqs = P.phrases.length ? P.phrases : (P.seq.length > 1 ? [P.seq] : []);
-    const idf = w => { const L = list(w); return L ? Math.log(1 + (FT.N - L.df + 0.5) / (L.df + 0.5)) : 1; };
-    const ixP = core().loadData('op-index', 'OPINION_INDEX').catch(() => null);
-    return ixP.then(() => Promise.all(items.slice(0, n).map(it => {
-      const f = opinionFile(it);
-      const got = () => (window.OPINIONS || {})[f.id];
-      return (got() ? Promise.resolve() : core().loadScriptOnce(f.file)).then(() => {
-        const d = got();
-        if (!d) return;
-        const best = pickUnit(units(d), P.words, seqs, idf);
-        if (!best) return;
-        it.snip = snippetHtml(best.u.t, P.words);
-        it.exact = best.ex > 0;
-        if (P.phrases.length && best.ex < P.phrases.length) it.miss = true;
-        const row = [it.title, it.meta, it.kind, it.loc];
-        it.href = href(row, best.u.fn !== undefined ? '~' + best.u.fn.toString(36) + (best.u.op ? '_' + best.u.op.toString(36) : '') : best.u.para.toString(36) + (best.u.op ? '_' + best.u.op.toString(36) : ''));
-      }).catch(() => {});
-    }))).then(() => {
-      const head = items.slice(0, n).filter(it => !it.miss), tail = items.slice(n);
-      head.forEach(it => { if (it.exact) { it.raw *= 1 + T.exact; it.score = Math.min(100, it.score * (1 + T.exact)); } });
-      head.sort((a, b) => b.raw - a.raw);
-      items.length = 0;
-      items.push(...head, ...tail);
-      return items;
-    });
+
+  // Center the excerpt on the verified occurrence, even if the same word
+  // appears earlier. Separate windows keep both sides of a wide NEAR visible.
+  function snippetHtml(t, marks, strict) {
+    const windows = [];
+    for (const [a, b] of strict ? marks : marks.slice(0, 1)) {
+      let l = Math.max(0, a - 80), r = Math.min(t.length, b + 125);
+      if (l) {
+        const space = t.indexOf(' ', l);
+        if (space >= l && space < a) l = space + 1;
+      }
+      if (r < t.length) {
+        const space = t.lastIndexOf(' ', r);
+        if (space > b) r = space;
+      }
+      const prev = windows.at(-1);
+      if (prev && prev[1] >= l) prev[1] = Math.max(prev[1], r);
+      else windows.push([l, r]);
+    }
+    return windows.map(([l, r]) => {
+      let html = l ? '… ' : '', last = l;
+      for (const [a, b] of marks) if (a >= l && b <= r && b > last) {
+        html += esc(t.slice(last, a)) + '<mark>' + esc(t.slice(Math.max(a, last), b)) + '</mark>';
+        last = b;
+      }
+      return html + esc(t.slice(last, r)) + (r < t.length ? ' …' : '');
+    }).join(' ');
   }
 
-  window.LexText = { search, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list } };
+  // Verify every displayed match. Candidates outside the requested batch and
+  // files that failed to load must never appear as confirmed phrase matches.
+  async function snippets(items, q, opt = {}) {
+    if (!items.length || !FT) return items;
+    const fx = opt.fixed || {}, src = parse(q);
+    const P = !src.tests.length && Object.keys(fx).length ? parse(src.seq.map(w => fx[w] || w).join(' ')) : src;
+    const idf = w => { const L = list(w); return L ? Math.log(1 + (FT.N - L.df + 0.5) / (L.df + 0.5)) : 1; };
+    const batch = items.slice(0, opt.n || 8);
+    if (batch.some(it => !it.kind)) await core().loadData('op-index', 'OPINION_INDEX');
+    const checked = await Promise.all(batch.map(async it => {
+      const f = opinionFile(it);
+      if (!window.OPINIONS?.[f.id]) {
+        try { await core().loadScriptOnce(f.file); } catch { return { failed: true }; }
+      }
+      const d = window.OPINIONS?.[f.id];
+      if (!d) return { failed: true };
+      const best = pickUnit(units(d, opt.filters || {}), P, idf);
+      if (!best) return null;
+      const { u, marks, exact } = best;
+      const ref = (u.fn === undefined ? u.para.toString(36) : '~' + u.fn.toString(36)) + (u.op ? '_' + u.op.toString(36) : '');
+      let url = href([it.title, it.meta, it.kind, it.loc], ref) + (u.fp ? '&fp=' + u.fp : '');
+      // The reader can verify a unique Supreme Court quotation and preserve
+      // the opinion's identity on a later rebuild. Keep the paragraph link
+      // for ambiguous passages, and the source footnote index for notes.
+      if (it.kind === 0 && u.fn === undefined && window.LC_OPINION?.verify) {
+        const a = marks[0][0], b = P.tests.length ? marks.at(-1)[1] : marks[0][1];
+        const quote = u.t.slice(a, b - a > 400 ? marks[0][1] : b);
+        const before = u.t.lastIndexOf(' ', Math.max(0, a - 30)) + 1;
+        const after = u.t.indexOf(' ', a + quote.length + 30);
+        for (const s of new Set([quote, u.t.slice(before, after < 0 ? undefined : after)])) {
+          const hit = await window.LC_OPINION.verify(it.loc, s, core());
+          if (hit.href) { url = hit.href; break; }
+        }
+      }
+      const mult = exact ? 1 + T.exact : 1;
+      return { ...it, ref, exact, href: url, meta: [it.meta, u.label].filter(Boolean).join(' · '),
+        snip: snippetHtml(u.t, marks, P.tests.length), raw: it.raw * mult, score: Math.min(100, it.score * mult) };
+    }));
+    const hits = checked.filter(it => it && !it.failed).sort((a, b) => b.raw - a.raw);
+    items.failed = checked.filter(it => it?.failed).length;
+    items.splice(0, items.length, ...hits);
+    return items;
+  }
+
+  window.LexText = { types, search, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list } };
 })();

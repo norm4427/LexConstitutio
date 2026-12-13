@@ -227,7 +227,7 @@
     function linkWith(key, val) {
       const [h, q] = location.hash.split('?'), p = new URLSearchParams(q || '');
       p.set('tab', 'opinion'); if (cur) p.set('op', cur); else p.delete('op');
-      for (const k of ['pg', 'para', 'oid', 'quote']) p.delete(k);
+      for (const k of ['pg', 'para', 'fn', 'fp', 'oid', 'quote']) p.delete(k);
       p.set(key, val);
       return location.origin + location.pathname + h + '?' + p.toString();
     }
@@ -242,6 +242,13 @@
       const bar = root.querySelector('.op-bar');
       const top = headerHeight + 16 + (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0);
       window.scrollBy(0, el.getBoundingClientRect().top - Math.max(top, innerHeight * 0.35));
+    });
+    // Footnote and paragraph within the note, both zero-based in the source.
+    if (!target && !wantPg && !wantPara && /^\d+$/.test(hp.get('fn'))) afterRoute(() => {
+      const note = root.querySelector('#op' + cur + '-n' + hp.get('fn'));
+      if (!note) return;
+      note.closest('details').open = true;
+      flash(note.querySelectorAll(':scope > span')[Number(hp.get('fp'))] || note);
     });
     // ?para=N: paragraph N of the opinion shown (numbered from 0 in the source file, so links stay stable)
     if (wantPara && /^\d+$/.test(wantPara)) afterRoute(() => { const el = root.querySelector(`#op${cur}-p${wantPara}`); if (el) flash(el); });

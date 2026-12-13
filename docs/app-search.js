@@ -806,15 +806,65 @@
   }
   function group(t, R, q, list, n) {
     const shown = list.slice(0, SHOW[t]);
-    return `<section class="sx-group" data-sx-group="${t}"><div class="sx-gh"><h3><span class="sx-ic sx-${t}">${TYPES[t].icon}</span>${TYPES[t].plural} <small>${fmt(n)}</small></h3>${n > shown.length || list.length > shown.length ? `<a class="link-arrow" href="${href(q, t)}">Show all ${fmt(n)} →</a>` : ''}</div><ul class="sx-list">${shown.map(c => row(c, R.ws)).join('')}</ul></section>`;
+    const more = t === 'mention' ? 'Search and filter opinions' : n > shown.length || list.length > shown.length ? `Show all ${fmt(n)}` : '';
+    return `<section class="sx-group" data-sx-group="${t}"><div class="sx-gh"><h3><span class="sx-ic sx-${t}">${TYPES[t].icon}</span>${TYPES[t].plural} <small>${fmt(n)}</small></h3>${more ? `<a class="link-arrow" href="${href(q, t)}">${more} →</a>` : ''}</div><ul class="sx-list">${shown.map(c => row(c, R.ws)).join('')}</ul></section>`;
   }
-  function renderView(q, type, R) {
+  function opinionFilters(params) {
+    const field = (label, k, placeholder) => `<label>${label}<input class="input" form="sx-refine" name="${k}" placeholder="${placeholder}" value="${esc(params.get(k) || '')}"></label>`;
+    const select = (label, k, options) => `<label>${label}<select class="select" form="sx-refine" name="${k}">${Object.entries(options).map(([value, name]) =>
+      `<option value="${value}"${params.get(k) === value ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
+    return `<div class="sx-op-filters">
+        ${select('Court', 'court', { '': 'All courts', scotus: 'Supreme Court', circuit: 'Courts of appeals' })}
+        ${select('Opinion type', 'optype', { '': 'All opinions', ...window.LexText.types })}
+        ${field('Author', 'author', 'Surname')}
+        ${field('Decided from', 'after', 'Year or YYYY-MM-DD')}
+        ${field('Decided to', 'before', 'Year or YYYY-MM-DD')}
+      </div><div class="sx-op-help"><span>Use quotes for a phrase. NEAR/5 finds words up to five positions apart in one paragraph, in either order.</span>
+        <a href="${href(params.get('q') || '', 'mention')}">Clear filters</a></div>`;
+  }
+  // Keep the ranked candidate count separate from the matches verified in the
+  // reader. A filter may rule out every opinion in one batch but not the next.
+  async function opinionResults(root, q, filters, R) {
+    const text = window.LexText, status = root.querySelector('[role=status]'), more = root.querySelector('button');
+    const asof = core().app.querySelector('[data-asof="optext"]');
+    text.ensure().then(meta => {
+      if (asof && meta.built) asof.textContent = 'Opinion index updated ' + core().fmtDate(meta.built);
+    }).catch(() => {});
+    let checked = 0, matched = 0, failed = 0, hits;
+    const error = e => { status.textContent = e.message + ' Try searching again.'; };
+    async function show(batch) {
+      if (!root.isConnected) return;
+      checked += batch.length;
+      await text.snippets(batch, q, { n: batch.length, fixed: hits.fixed, filters });
+      if (!root.isConnected) return;
+      failed += batch.failed || 0;
+      matched += batch.length;
+      root.querySelector('ul').insertAdjacentHTML('beforeend', batch.map(c => row(c, R.ws)).join(''));
+      const hasMore = !!hits.more?.();
+      status.textContent = (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
+        ` in ${fmt(checked - failed)} ranked opinion${checked - failed === 1 ? '' : 's'} checked.` + (failed ? ` ${fmt(failed)} could not be loaded.` : '') +
+        (hits.fixed ? ' Searched for ' + Object.values(hits.fixed).join(', ') + '.' : '');
+      more.hidden = !hasMore;
+      more.disabled = false;
+    }
+    more.onclick = async () => {
+      more.disabled = true;
+      status.textContent = 'Checking more opinions…';
+      try { await show(await hits.next()); } catch (e) { error(e); }
+    };
+    if (!q) { status.textContent = 'Enter words or a phrase to search opinion text and footnotes.'; return; }
+    try {
+      hits = await text.search(q, { limit: 12, alts: R.ws, filters });
+      await show(hits.list);
+    } catch (e) { error(e); }
+  }
+  function renderView(q, type, R, params) {
     const C = core(), app = C.app;
     const counts = {};
     for (const t of ORDER) counts[t] = t === 'article' ? (R.articles || []).length : Math.max(R.counts[t] || 0, (R.groups[t] || []).length);
     const total = ORDER.reduce((n, t) => n + counts[t], 0);
-    const tabs = ORDER.filter(t => counts[t] > 0 || t === type);
-    const chips = `<div class="sx-types" role="tablist" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All <span>${fmt(total)}</span></a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural} <span>${fmt(counts[t])}</span></a>`).join('')}</div>`;
+    const tabs = !q ? [] : ORDER.filter(t => counts[t] > 0 || t === type || t === 'mention');
+    const chips = !q ? '' : `<div class="sx-types" role="tablist" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All${type === 'mention' ? '' : ` <span>${fmt(total)}</span>`}</a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural}${t === 'mention' ? '' : ` <span>${fmt(counts[t])}</span>`}</a>`).join('')}</div>`;
     let body = '';
     if (!type) {
       if (R.best) body += bestCard(R);
@@ -829,21 +879,37 @@
         body += `<section class="sx-group"><div class="sx-gh"><h3><span class="sx-ic sx-article">${TYPES.article.icon}</span>Articles <small>${fmt(counts.article)}</small></h3><a class="link-arrow" href="${C.hashFor('search', { q, type: 'articles' })}">Show all ${fmt(counts.article)} →</a></div><div class="cards">${top.map(a => C.card(a, pq)).join('')}</div></section>`;
       }
       if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
+    } else if (type === 'mention') {
+      body = `<section aria-label="Opinion results" class="sx-group" data-sx-group="mention">
+        <p role="status">Checking opinion text…</p>
+        <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button>
+        <p class="sx-op-source">Ranked results may omit cases for common terms. Author and type follow the opinion reader. Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.</p>
+        </section>`;
     } else {
       const list = (R.groups[type] || []);
       body += `<section class="sx-group" data-sx-group="${type}"><div class="sx-gh"><h3><span class="sx-ic sx-${type}">${TYPES[type].icon}</span>${TYPES[type].plural} <small>${fmt(counts[type])}</small></h3></div>${list.length ? `<ul class="sx-list sx-full">${list.slice(0, FULL).map(c => row(c, R.ws)).join('')}</ul>` : `<div class="empty"><h3>No ${TYPES[type].plural.toLowerCase()} match</h3><p>Try fewer words, or <a href="${href(q)}">see every kind of result</a>.</p></div>`}${counts[type] > list.length ? `<p class="muted-line" style="font-size:13px;margin-top:10px">Showing the closest ${list.length} of ${fmt(counts[type])}. Add another word to narrow it.</p>` : ''}</section>`;
     }
     const interp = interpretation(R);
     app.innerHTML = `<div class="page-head sx-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Search</span></div>
-      <h1>Results for “${esc(q)}”</h1>${interp && !type ? `<p class="sx-interp">${esc(interp)}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
-      <form class="sx-refine" id="sx-refine"><input class="input" id="sx-refine-q" type="search" value="${esc(q)}" aria-label="Search again" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
+      <h1>${type === 'mention' ? 'Search opinion text' : `Results for “${esc(q)}”`}</h1>${type === 'mention' ? '<p class="asof" data-asof="optext"></p>' : ''}${interp && !type ? `<p class="sx-interp">${esc(interp)}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
+      <form class="sx-refine" id="sx-refine"><input class="input" id="sx-refine-q" type="search" name="q" ${type === 'mention' ? 'placeholder="Words or a quoted phrase" required' : ''} value="${esc(q)}" aria-label="Search again" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
+      ${type === 'mention' ? opinionFilters(params) : ''}
       ${chips}</div>
       <div class="sx-wrap">${body}</div>`;
-    document.getElementById('sx-refine').addEventListener('submit', e => { e.preventDefault(); location.hash = href(document.getElementById('sx-refine-q').value.trim(), type); });
+    const form = document.getElementById('sx-refine');
+    const values = () => Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.trim()]));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const target = C.hashFor('search', { ...values(), type });
+      if (target === location.hash) view(new URLSearchParams(target.split('?')[1]));
+      else location.hash = target;
+    });
+    if (type === 'mention') opinionResults(app.querySelector('[data-sx-group=mention]'), q, values(), R);
   }
 
   /* ------------------------------------------------------------ hooks for app.js */
   function wants(params) {
+    if (params.get('type') === 'mention') return true;
     if (!params.get('q')) return false;
     for (const k of ['topic', 'clause', 'j', 'from', 'to', 'sort', 'unread', 'page']) if (params.get(k)) return false;
     return params.get('type') !== 'articles';
@@ -854,21 +920,26 @@
     const C = core(), q = (params.get('q') || '').trim(), type = ORDER.includes(params.get('type')) && params.get('type') !== 'article' ? params.get('type') : '';
     const tok = ++viewTok;
     C.app.innerHTML = `<div class="page-head sx-head"><h1>Results for “${esc(q)}”</h1><p class="sx-interp">Searching…</p></div>`;
-    const text = window.LexText && (!type || type === 'mention') ? window.LexText : null;
-    search(q, { type: type === 'mention' ? '' : type }).then(R => {
-      if (tok !== viewTok) return;
-      renderView(q, type, R);
+    const hash = location.hash, active = () => tok === viewTok && hash === location.hash;
+    search(q, { type: type === 'mention' ? '' : type }).then(async R => {
+      if (!active()) return;
+      renderView(q, type, R, params);
       window.scrollTo(0, 0);
-      // the opinions that mention the words come from a separate, larger index, filled in when it answers
-      if (text) text.search(q, { limit: type === 'mention' ? FULL : SHOW.mention + 1, alts: R.ws }).then(hits => {
-        if (tok !== viewTok || !hits || !hits.list.length) return;
-        R.groups.mention = hits.list; R.counts.mention = hits.total;
-        const redraw = () => { if (tok !== viewTok) return; const y = window.scrollY; renderView(q, type, R); window.scrollTo(0, y); };
-        redraw();
-        // then the passage that mentions the words, from the opinion's own text (the first results only)
-        if (text.snippets) text.snippets(hits.list, q, { n: type === 'mention' ? 12 : SHOW.mention, fixed: hits.fixed }).then(redraw).catch(() => {});
-      }).catch(() => {});
-    }).catch(e => { if (tok === viewTok) C.app.innerHTML = `<div class="prose"><h1>Search could not load</h1><p>${esc(e.message)}. <a href="${C.hashFor('search', { q, type: 'articles' })}">Search the articles only</a>.</p></div>`; });
+      if (type || !window.LexText) return;
+      // Only put verified snippets in the mixed results. Never count the
+      // index's estimated candidates as confirmed phrase or NEAR matches.
+      try {
+        const hits = await LexText.search(q, { limit: SHOW.mention, alts: R.ws });
+        if (!active() || !hits.list.length) return;
+        await LexText.snippets(hits.list, q, { n: SHOW.mention, fixed: hits.fixed });
+        if (!active() || !hits.list.length || document.getElementById('sx-refine-q')?.value !== q) return;
+        R.groups.mention = hits.list;
+        R.counts.mention = hits.list.length;
+        const y = window.scrollY;
+        renderView(q, type, R, params);
+        window.scrollTo(0, y);
+      } catch { /* The opinion tab reports index errors without obscuring record results. */ }
+    }).catch(e => { if (active()) C.app.innerHTML = `<div class="prose"><h1>Search could not load</h1><p>${esc(e.message)}. <a href="${C.hashFor('search', { q, type: 'articles' })}">Search the articles only</a>.</p></div>`; });
   }
 
   window.LexSmart = { wants, view, search, analyze, ensureIndex, ensureCases, TYPES, _norm: norm, _toks: toks, _parse: parse,
