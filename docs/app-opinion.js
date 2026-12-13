@@ -29,6 +29,75 @@
     return a.length > 70 ? a.slice(0, 67) + '…' : a;
   }
 
+  async function opinionData(id, ctx) {
+    const ix = window.OPINION_INDEX || {};
+    // Circuit opinions pass their own R2 path. Reuse the same loader for verification and reading.
+    const file = ctx.file || ((ix.ids || []).includes(id) || !ix.base ? 'data/op/' : ix.base) + id.replace('/', '_');
+    if (!(window.OPINIONS || {})[id]) await ctx.loadScriptOnce(file + '.js');
+    const d = (window.OPINIONS || {})[id];
+    if (!d || !d.ops.length) throw new Error('The opinion text is not available');
+    return d;
+  }
+
+  const trim = x => (x || '').replace(/[,.:;\s]+$/, '');
+  const lead = (o, pi) => o.a && ((pi === 0 && trim(o.p[0][0]) === trim(o.a)) || (pi === 1 && trim(o.p[0][0]) === trim(o.a) && o.p[1][0].length < 140 && /^(delivered|announced|dissenting|concurring|filed|in which|with whom|per curiam)/i.test(o.p[1][0])));
+  const spaces = s => s.replace(/\s+/g, ' ').trim();
+  // Identity is scoped to the case. Neither the order of opinions nor paragraph numbers are permanent.
+  const opinionId = o => String(o.id ?? [o.k, spaces(o.a || '')].filter(Boolean).join('-'));
+  const word = ch => !!ch && /[\p{L}\p{N}]/u.test(ch);
+
+  // Only whitespace may differ. Keep original UTF-16 offsets for the reader's annotations.
+  function passage(d, text) {
+    const quote = spaces(text);
+    if (!quote || quote.length > 2000) return { error: 'Invalid passage link.' };
+    const ambiguous = { error: 'Multiple matches in the opinion text.' };
+    let hit, page, nextPage, noteHit = false;
+    for (const [oi, o] of d.ops.entries()) {
+      const rows = [], parts = [];
+      let offset = 0;
+      for (const [pi, p] of o.p.entries()) {
+        const s = lead(o, pi) ? '' : spaces(p[0]);
+        rows.push({ p, offset, length: s.length });
+        if (s) { parts.push(s); offset += s.length + 1; }
+      }
+      const body = parts.join(' ');
+      let start = -1;
+      for (let i = body.indexOf(quote); i >= 0; i = body.indexOf(quote, i + 1)) {
+        if ((word(quote[0]) && word(body[i - 1])) || (word(quote.at(-1)) && word(body[i + quote.length]))) continue;
+        if (hit || start >= 0) return ambiguous;
+        start = i;
+      }
+      // A footnote is separate from the body. Never join it into a sentence or silently pick a duplicate.
+      if (o.fn.some(f => spaces(f[1].map(p => p[0]).join(' ')).includes(quote))) noteHit = true;
+      const ranges = new Map();
+      for (const { p, offset, length } of rows) {
+        const a = Math.max(0, start - offset), b = Math.min(length, start + quote.length - offset);
+        let range;
+        if (start >= 0 && a < b) {
+          const ix = [];
+          for (const m of p[0].matchAll(/\s+|\S/g)) if (ix.length || /\S/.test(m[0])) ix.push(m.index);
+          range = [ix[a], ix[b] ?? p[0].length];
+          ranges.set(p, range);
+        }
+        for (const [pos, pg] of p[1]) {
+          if (hit || (range && pos > range[0])) {
+            if (!nextPage) nextPage = String(pg);
+          } else page = { oi, pg: String(pg), atStart: range && pos === range[0] };
+        }
+        if (range && !hit) hit = { quote, oi, oid: opinionId(o), page, ranges };
+      }
+    }
+    if (!hit) return { error: 'No exact match in the opinion body.' };
+    if (noteHit || d.ops.filter(o => opinionId(o) === hit.oid).length !== 1) return ambiguous;
+    // Some scans skip page markers (e.g. Miranda jumps from 442 to 445). Do not guess a pin.
+    if (page && !page.atStart && Number(nextPage) !== Number(page.pg) + 1) hit.page = null;
+    return hit;
+  }
+
+  function passageHref(path, hit) {
+    return path + '?' + new URLSearchParams({ tab: 'opinion', op: hit.oi, oid: hit.oid, quote: hit.quote });
+  }
+
   function Reader(panel, c, d, ctx) {
     const caseOf = id => ctx.caseById(id);
     const artById = (() => { let m = null; return id => { if (!m) m = new Map((ctx.articles || []).map(a => [a.id, a])); return m.get(id); }; })();
@@ -53,6 +122,11 @@
       if (last[key] === undefined || pi - last[key] >= 10) { set.add(xi); last[key] = pi; }
     }); thinned.set(p, set); }); });
 
+    const hp = new URLSearchParams(location.hash.split('?')[1] || '');
+    const target = hp.has('quote') ? passage(d, hp.get('quote')) : null;
+    const problem = target && (target.error || (target.oid !== hp.get('oid') && 'The linked opinion could not be verified.'));
+    const match = !problem && target;
+    const star = m => `<span class="op-pg" data-pg="${esc(m[1])}" role="button" tabindex="0" title="Page ${esc(m[1])}. Tap to copy a pin cite">[*${esc(m[1])}]</span>`;
     // one paragraph to HTML: stand-off annotations (stars, notes, italics, cites) are merged by offset
     function paraHtml(p, oi, withNotes) {
       const [t, stars, notes, ital, cites] = p;
@@ -63,6 +137,8 @@
         return { s, e: x[1], t: x[2], g: x[3], pin: x[4] };
       });
       const pts = new Set([0, t.length]);
+      const range = match && match.ranges.get(p);
+      if (range) range.forEach(x => pts.add(x));
       ital.forEach(([a, b]) => { pts.add(a); pts.add(b); });
       cs.forEach(x => { pts.add(x.s); pts.add(x.e); });
       stars.forEach(x => pts.add(x[0]));
@@ -71,10 +147,11 @@
       let out = '';
       for (let i = 0; i < xs.length; i++) {
         const x = xs[i], y = xs[i + 1];
-        stars.forEach(m => { if (m[0] === x) out += `<span class="op-pg" data-pg="${esc(m[1])}" role="button" tabindex="0" title="Page ${esc(m[1])}. Tap to copy a pin cite">[*${esc(m[1])}]</span>`; });
+        stars.forEach(m => { if (m[0] === x) out += star(m); });
         if (withNotes) notes.forEach(m => { if (m[0] === x) out += `<sup class="op-fn" data-o="${oi}" data-f="${m[1]}" role="button" tabindex="0">${esc(d.ops[oi].fn[m[1]][0])}</sup>`; });
         if (y === undefined) break;
         let seg = esc(t.slice(x, y));
+        if (range && range[0] <= x && y <= range[1]) seg = `<mark class="op-passage">${seg}</mark>`;
         if (ital.some(([a, b]) => a <= x && y <= b)) seg = `<i>${seg}</i>`;
         const ct = cs.find(q => q.s <= x && y <= q.e);
         if (ct && ct.s === x) out += `<a class="op-cite op-${ct.t}" href="${esc(href(ct.t, ct.g))}" data-t="${ct.t}" data-g="${esc(ct.g)}">`;
@@ -83,10 +160,6 @@
       }
       return out;
     }
-
-    // the author line and "delivered the opinion of the Court." repeat the heading
-    const trim = x => (x || '').replace(/[,.:;\s]+$/, '');
-    const lead = (o, pi) => o.a && ((pi === 0 && trim(o.p[0][0]) === trim(o.a)) || (pi === 1 && trim(o.p[0][0]) === trim(o.a) && o.p[1][0].length < 140 && /^(delivered|announced|dissenting|concurring|filed|in which|with whom|per curiam)/i.test(o.p[1][0])));
 
     // the table of authorities: every linked authority, how many times it is cited
     function authorities() {
@@ -119,8 +192,10 @@
     const count = authorities().length;
     // each opinion (majority, concurrences, dissents) is its own view, chosen by ?op=N in the hash so Back works
     const opHref = i => `#/case/${c.id}?tab=opinion${i ? '&op=' + i : ''}`;
-    let cur = +(new URLSearchParams((location.hash.split('?')[1]) || '').get('op') || 0); if (!(cur >= 0 && cur < d.ops.length)) cur = 0;
+    let cur = match ? match.oi : Number(hp.get('op'));
+    if (!Number.isInteger(cur) || cur < 0 || cur >= d.ops.length) cur = 0;
     panel.innerHTML = `<div class="op-reader" style="--op-size:${SIZES[sz]}px">
+      ${problem ? `<p class="muted-line" role="status">${esc(problem)} No passage highlighted.</p>` : ''}
       <div class="op-bar">
         <div class="op-toc" role="navigation" aria-label="Opinions">${d.ops.map((o, i) => `<a href="${opHref(i)}" data-scroll-top class="${i === cur ? 'on' : ''}"${i === cur ? ' aria-current="page"' : ''}>${esc(KIND[o.k] || 'Opinion')}${i || o.k !== 'majority' ? ` <span>${esc(shortAuthor(o.a))}</span>` : ''}</a>`).join('')}</div>
         <div class="op-tools"><button type="button" data-act="toa" aria-expanded="false">Table of authorities (${count})</button>
@@ -128,13 +203,16 @@
       </div>
       <div class="op-toa" hidden>${toaHtml() || '<p class="muted-line">No linked authorities.</p>'}</div>
       <div class="op-text">${d.ops.map((o, oi) => `<section class="op-sec" id="op${oi}"${oi === cur ? '' : ' hidden'}>
-        <h3>${esc(KIND[o.k] || 'Opinion')}${o.a ? `<span>${esc(shortAuthor(o.a))}</span>` : ''}</h3>
+        <h3>${o.p.slice(0, 2).flatMap((p, i) => lead(o, i) ? p[1].map(star) : []).join('')}${esc(KIND[o.k] || 'Opinion')}${o.a ? `<span>${esc(shortAuthor(o.a))}</span>` : ''}</h3>
         ${o.p.map((p, pi) => lead(o, pi) ? '' : `<p id="op${oi}-p${pi}"${p[5] ? ' class="op-bq"' : ''}>${paraHtml(p, oi, true)}</p>`).join('')}
         ${o.fn.length ? `<details class="op-notes"><summary>Footnotes (${o.fn.length})</summary>${o.fn.map((f, fi) => `<div class="op-note" id="op${oi}-n${fi}"><b>${esc(f[0])}</b> ${f[1].map(q => `<span>${paraHtml(q, oi, false)}</span>`).join(' ')}</div>`).join('')}</details>` : ''}
       </section>`).join('')}</div>
       <p class="op-src">Text: ${esc(d.src)}. [*N] marks the start of page N of ${esc(d.cite.replace(/ \d+$/, ''))}; tap it to copy a pin cite or a link to that page. Select any passage to copy it as a quotation with its citation. Links to cases, statutes, constitutional clauses and law review articles are matched automatically by citation. Check quotations against the official report.</p>
     </div>`;
     const root = panel.querySelector('.op-reader');
+    // Keep the opinion and author visible below the site's sticky header after a passage jump.
+    const headerHeight = document.querySelector('.topbar')?.offsetHeight || 0;
+    root.style.setProperty('--op-header', headerHeight + 'px');
     if (window.LexFocus) {
       const op = d.ops[cur] || {}, back = location.hash;
       LexFocus.attach(root.querySelector('.lf-btn'), { target: root, doc: 'case:' + c.id, chLabel: c.n || d.cite, title: c.n || d.cite,
@@ -145,21 +223,29 @@
     const baseCite = ctx.cite || d.cite || '';
     const paren = ctx.paren || (year(c) ? `(${year(c)})` : '');
     const isReporter = /^\d+ [A-Za-z].* \d+$/.test(baseCite);   // "163 U.S. 537", not a docket number such as "25-1162"
-    const firstPage = isReporter ? baseCite.match(/(\d+)$/)[1] : '';
     const copyText = s => (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => true, () => false);
     function linkWith(key, val) {
       const [h, q] = location.hash.split('?'), p = new URLSearchParams(q || '');
       p.set('tab', 'opinion'); if (cur) p.set('op', cur); else p.delete('op');
-      p.delete('pg'); p.delete('para'); p.set(key, val);
+      for (const k of ['pg', 'para', 'oid', 'quote']) p.delete(k);
+      p.set(key, val);
       return location.origin + location.pathname + h + '?' + p.toString();
     }
     const pageHref = pg => linkWith('pg', pg);
     const flash = el => { el.scrollIntoView({ block: 'center' }); el.classList.add('op-flash'); setTimeout(() => el.classList.remove('op-flash'), 2500); };
-    const hp = new URLSearchParams(location.hash.split('?')[1] || '');
-    const wantPg = hp.get('pg'), wantPara = hp.get('para');
+    // Same-case navigation restores the previous scroll at 120 ms. Explicit passage/page links take priority.
+    const afterRoute = fn => setTimeout(() => { if (root.isConnected && !panel.hidden) fn(); }, 160);
+    const wantPg = !target && hp.get('pg'), wantPara = !target && hp.get('para');
+    if (target) afterRoute(() => {
+      const el = root.querySelector(problem ? '[role="status"]' : '.op-passage');
+      if (!el) return;
+      const bar = root.querySelector('.op-bar');
+      const top = headerHeight + 16 + (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0);
+      window.scrollBy(0, el.getBoundingClientRect().top - Math.max(top, innerHeight * 0.35));
+    });
     // ?para=N: paragraph N of the opinion shown (numbered from 0 in the source file, so links stay stable)
-    if (wantPara && /^\d+$/.test(wantPara)) setTimeout(() => { const el = root.querySelector(`#op${cur}-p${wantPara}`); if (el) flash(el); }, 80);
-    if (wantPg) setTimeout(() => {
+    if (wantPara && /^\d+$/.test(wantPara)) afterRoute(() => { const el = root.querySelector(`#op${cur}-p${wantPara}`); if (el) flash(el); });
+    if (wantPg) afterRoute(() => {
       const find = sec => sec && [...sec.querySelectorAll('.op-pg')].find(x => x.dataset.pg === wantPg && !x.closest('.op-notes'));
       let m = find(root.querySelector('#op' + cur));
       if (!m) {   // the page starts in another opinion (a concurrence or dissent): open that one
@@ -168,8 +254,8 @@
         return;
       }
       m.classList.add('op-pg-on');
-      flash(m.closest('p') || m);
-    }, 80);
+      flash(m);
+    });
     // Bluebook page ranges keep the last two digits: 177-78, 1177-80
     const pinRange = (a, b) => {
       if (!b || a === b) return a;
@@ -177,18 +263,27 @@
       return `${a}-${b}`;
     };
     let qbtn = null, selTimer = null;
+    function selectedText(range) {
+      const fragment = range.cloneContents();
+      fragment.querySelectorAll('.op-pg, .op-fn').forEach(el => el.remove());
+      fragment.querySelectorAll('p').forEach(el => el.after(' '));
+      return spaces(fragment.textContent);
+    }
     function quoteFor(range) {
       const marks = [...root.querySelectorAll('.op-text .op-pg')].filter(x => !x.closest('.op-notes'));
-      let start = firstPage, end = '';
+      let start = '', end = '', next = '', gap = false;
       for (const m of marks) {
         const pos = range.comparePoint(m, 0);
         if (pos < 0) start = m.dataset.pg;
-        else if (pos === 0) end = m.dataset.pg;
-        else break;
+        else if (pos === 0) {
+          if (+m.dataset.pg !== +(end || start) + 1) gap = true;
+          end = m.dataset.pg;
+        }
+        else { next = m.dataset.pg; break; }
       }
-      const text = range.toString().replace(/\[\*\d+\]/g, ' ').replace(/\s+/g, ' ').trim();
-      const pin = isReporter && start ? pinRange(start, end) : '';
-      const cite = [c.n, isReporter ? `${baseCite}, ${pin}` : baseCite ? 'No. ' + baseCite : ''].filter(Boolean).join(', ') + (paren ? ' ' + paren : '');
+      const text = selectedText(range);
+      const pin = isReporter && start && !gap && +next === +(end || start) + 1 ? pinRange(start, end) : '';
+      const cite = [c.n, isReporter ? baseCite : baseCite ? 'No. ' + baseCite : '', pin].filter(Boolean).join(', ') + (paren ? ' ' + paren : '');
       return { text, cite: `“${text}” ${cite}.` };
     }
     function hideQ() { if (qbtn) qbtn.hidden = true; }
@@ -200,18 +295,22 @@
       if (!box.contains(r.commonAncestorContainer) || r.toString().trim().length < 3) return hideQ();
       if (!qbtn) {
         qbtn = document.createElement('div'); qbtn.className = 'op-quote'; qbtn.hidden = true;
-        qbtn.innerHTML = '<button type="button" data-q="quote">❝ Copy quote with citation</button><button type="button" data-q="link" title="Copy a link to this paragraph">Link</button>';
+        qbtn.innerHTML = '<button type="button" data-q="quote">❝ Copy quote with citation</button><button type="button" data-q="link" title="Copy a link to this passage">Link</button>';
         qbtn.addEventListener('mousedown', e => e.preventDefault());   // keep the selection
         qbtn.addEventListener('click', e => {
           const b = e.target.closest('[data-q]'); if (!b) return;
           const s2 = getSelection(); if (!s2 || !s2.rangeCount) return;
           const r2 = s2.getRangeAt(0);
           if (b.dataset.q === 'link') {
-            const n = r2.startContainer.nodeType === 1 ? r2.startContainer : r2.startContainer.parentElement;
-            const p = n && n.closest('p[id^="op"]'), m = p && p.id.match(/^op(\d+)-p(\d+)$/);
-            if (!m) return;
-            const url = linkWith('para', m[2]);
-            copyText(url).then(ok => { showPop(b, ok ? 'Copied a link to this paragraph.' : `Link to this paragraph: <span class="op-qtext">${esc(url)}</span>`); if (ok) hidePop(3000); });
+            const p = [...root.querySelectorAll(`#op${cur} p`)].find(el => r2.intersectsNode(el));
+            if (!p) { showPop(b, 'Select a passage in the opinion body.'); return; }
+            const hit = passage(d, selectedText(r2));
+            const exact = !hit.error && hit.oi === cur;
+            const url = exact ? location.origin + location.pathname + passageHref(location.hash.split('?')[0], hit)
+              : linkWith('para', p.id.split('-p')[1]);
+            const label = exact ? 'passage' : 'paragraph';
+            const reason = exact ? '' : 'No unique passage link. ';
+            copyText(url).then(ok => { showPop(b, reason + (ok ? `Copied a link to this ${label}.` : `Link to this ${label}: <span class="op-qtext">${esc(url)}</span>`)); if (ok) hidePop(3000); });
             return;
           }
           const q = quoteFor(r2);
@@ -314,18 +413,25 @@
   }
 
   window.LC_OPINION = {
+    async verify(id, text, ctx) {
+      await ctx.loadData('op-index', 'OPINION_INDEX');
+      if (!this.has(id)) return { error: 'Opinion text unavailable.' };
+      const d = await opinionData(id, ctx), hit = passage(d, text);
+      if (hit.error) return hit;
+      const o = d.ops[hit.oi], path = '#/case/' + id;
+      const page = hit.page;
+      return {
+        href: passageHref(path, hit), label: KIND[o.k] || 'Opinion', author: shortAuthor(o.a),
+        src: d.src, cite: d.cite, pg: page && page.pg,
+        pageHref: page && path + '?' + new URLSearchParams({ tab: 'opinion', op: page.oi, pg: page.pg })
+      };
+    },
     has(id) { const ix = window.OPINION_INDEX || {}; return (ix.ids || []).includes(id) || (ix.r2 || []).includes(id); },
     show(panel, c, ctx) {
-      const ix = window.OPINION_INDEX || {};
-      // opinions in the repo load from data/op/; the rest from the R2 mirror (a <script> tag, so no CORS involved)
-      // circuit opinions (app-circuits.js) pass their own R2 path in ctx.file
-      const file = ctx.file || ((ix.ids || []).includes(c.id) || !ix.base ? 'data/op/' : ix.base) + c.id.replace('/', '_');
       panel.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
-      const need = [ctx.loadScriptOnce(file + '.js')];
+      const need = [opinionData(c.id, ctx)];
       need.push(ctx.loadData('statutes', 'STATUTES').catch(() => null));
-      return Promise.all(need).then(() => {
-        const d = (window.OPINIONS || {})[c.id];
-        if (!d) throw new Error('The opinion text is not available');
+      return Promise.all(need).then(([d]) => {
         Reader(panel, c, d, ctx);
       }).catch(e => { panel.innerHTML = `<p class="muted-line">${esc(e.message)}. ${esc(ctx.fallback || 'The opinion is on the Overview tab as a PDF.')}</p>`; });
     }

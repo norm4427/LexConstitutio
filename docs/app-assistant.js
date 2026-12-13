@@ -424,6 +424,10 @@
   const EXAMPLES = ['Is the nondelegation doctrine back?', 'What did Marbury hold?', 'originalism and the Second Amendment', 'Can the president fire agency heads?',
     'Can police search my phone without a warrant?', 'Is Chevron still good law?', 'When can the government take private property?'];
   let viewTok = 0, last = null;
+  // A reader link can be opened before the second (semantic) results arrive.
+  window.addEventListener('hashchange', () => {
+    if (location.hash.split('?')[0] !== '#/ask') viewTok++;
+  });
   /* "match by meaning": on by default on wide screens, off on phones and data-saver; the choice is remembered */
   const MKEY = 'lc-ask-meaning';
   function meaningOn() {
@@ -469,7 +473,7 @@
       // LexSmart.search answers with a promise (its index loads in pieces on demand)
       const smart = window.LexSmart ? Promise.resolve().then(() => LexSmart.search(q, { noArticles: true })).then(R => (R && R.best) || null).catch(() => null) : Promise.resolve(null);
       return smart.then(b => {
-        best = b && b.score >= 70 ? b : phraseCase(q);
+        const best = b && b.score >= 70 ? b : phraseCase(q);
         return search(q, best && best.type === 'case' ? best.id : null).then(S => ({ S, best }));
       });
     }).then(({ S, best }) => {
@@ -525,6 +529,7 @@
       <p>Your question is matched, word by word, against ${n} passages from the site's own sources. Lay words are also tried as the terms the sources use (for example "fire" as "removal"). With <b>Words + meaning</b>, a small language model running in your browser (bge-small-en-v1.5, BAAI, MIT licence; run with Transformers.js) also compares what your question means with what each passage means, so a question worded differently from the sources still finds them; it only ranks and picks, it writes nothing. Results are ranked by how well they match, with a lift for widely cited cases and, for questions about whether a doctrine is "still" alive, for recent ones.</p>
       <p>"What the sources say" quotes sentences word for word from the best results and numbers each one to its source; it never rewrites or adds anything. Questions, scholars' abstracts and AI-written text are listed but never quoted there. Cases later overruled or repudiated are flagged (from the site's <a href="#/overruled">overruled precedents</a> list).</p>
       <p>Sources: case summaries credit supremecourt.gov, Oyez (CC BY-NC) or the U.S. Reports syllabus and headnotes as the case pages do; the <i>Constitution Annotated</i> (Congressional Research Service, public domain); article abstracts from their journals; <i>The Federalist</i> and the Originalist's Corner texts; statute summaries from Wikipedia (CC BY-SA). Passages marked AI-generated were written by a model and may contain errors.</p>
+      <p>Case summaries often use their own wording. A highlighted passage link means the quoted words match one place in the opinion body, ignoring spacing. “From the opinion” shows the verified words quoted within a summary or a separate excerpt from <a href="#/rights">Your rights</a>. Page links appear when the printed markers identify the start page.</p>
       <p>Everything runs in your browser: nothing you type is sent anywhere or stored.${S ? ` This search looked at ${fmt(S.n)} word-matching passages in ${S.ms} ms (${S.msAll} ms with the text)${S.sem ? `; matching by meaning took ${fmt(S.msSemAll)} ms more` : ''}.` : ''} Index built ${window.RS_META ? esc(RS_META.built) : ''}.</p></details>`;
   }
   function overNote(d) {
@@ -532,6 +537,51 @@
     if (!o) return '';
     return `<span class="ra-over" title="From the site's overruled precedents list">${esc(o[4] || 'Overruled')}${o[1] ? ` by ${o[0] ? `<a href="#/case/${esc(o[0])}">${esc(o[1])}</a>` : esc(o[1])}${o[3] ? ' (' + o[3] + ')' : ''}` : ''}</span>`;
   }
+
+  // Only the displayed case quotations need opinion data. Never treat a summary as the Court's own words.
+  function checkPassages(app, ans, S) {
+    const reader = window.LC_OPINION, ctx = core();
+    if (!reader || !reader.verify || !ctx) return;
+    const seen = new Set();
+    const links = v => `<a href="${esc(v.href)}">Read highlighted passage</a> · ${esc(v.label)}${v.author ? ', ' + esc(v.author) : ''}${v.cite ? ' · ' + esc(v.cite) : ''}` +
+      (v.pg ? ` · <a href="${esc(v.pageHref)}">p. ${esc(v.pg)}</a>` : '');
+    app.querySelectorAll('[data-ra-check]').forEach(async el => {
+      const a = ans[+el.dataset.raCheck], id = a.r.d.r[0];
+      const first = !seen.has(id);
+      seen.add(id);
+      try {
+        const result = await reader.verify(id, a.s, ctx);
+        if (!el.isConnected) return;
+        el.innerHTML = result.error ? esc(result.error) : links(result) + ' · ' + esc(result.src);
+        if (!result.error || !window.OPINIONS?.[id]) return;
+        const excerpt = (text, v) => el.closest('li').insertAdjacentHTML('beforeend',
+          `<span class="ra-cite"><b>From the opinion</b></span><q>${marker(text, S.terms)}</q><span class="ra-cite">${links(v)} · ${esc(v.src)}</span>`);
+        // A source may quote just a clause. Verify only explicit, contiguous quotations.
+        for (const m of a.s.matchAll(/“[^”]{24,}”|"[^"]{24,}"/g)) {
+          const text = m[0].slice(1, -1);
+          const v = await reader.verify(id, text, ctx);
+          if (!el.isConnected) return;
+          if (!v.error) return excerpt(text, v);
+        }
+        if (!first) return;
+        // Existing curated quotations are independent evidence, never a replacement for an unmatched sentence.
+        const rights = await ctx.loadData('rights', 'RIGHTS');
+        const cases = rights.groups.flatMap(g => g.qs).flatMap(q => q.cases);
+        const quotes = cases.filter(c => c.id === id && c.op_id === id).flatMap(c => c.quotes);
+        const terms = new Set(S.terms.filter(t => t[1] === 1).map(t => t[0]));
+        const score = x => [...new Set(tok(x.q))].filter(t => terms.has(t)).length;
+        const x = quotes.sort((a, b) => score(b) - score(a))[0];
+        const named = S.bestCase === id || norm(S.q).includes(norm(info(a.r).title));
+        if (!x || (!score(x) && !named) || !el.isConnected) return;
+        const v = await reader.verify(id, x.q, ctx);
+        if (!el.isConnected || v.error) return;
+        excerpt(x.q, v);
+      } catch (e) {
+        if (el.isConnected && !el.textContent) el.textContent = 'Could not check the opinion text.';
+      }
+    });
+  }
+
   function render(app, st, g) {
     const { S, best, T, ans } = st;
     const num = new Map(S.res.map((r, i) => [r.di, i + 1]));
@@ -559,9 +609,10 @@
         const flagged = [...new Set(ans.map(a => a.r.d).filter(d => d.k === 'c' && M.R.O[d.r[0]]))];
         ansHtml = `<section class="ra-answer" aria-label="What the sources say"><h2>What the sources say</h2>
           ${flagged.map(d => `<p class="ra-flag">⚠ ${esc(info({ d, c: M.cases.get(d.r[0]) }).title)}: ${overNote(d)}</p>`).join('')}
-          <ol class="ra-quotes">${ans.map(a => {
+          <ol class="ra-quotes">${ans.map((a, i) => {
             const I = info(a.r), n = num.get(a.r.di);
-            return `<li><q>${marker(a.s, S.terms)}</q> <span class="ra-cite"><a href="#ra-r${n}" data-jump="${n}">[${n}]</a> <a href="${esc(I.href)}">${esc(I.title)}</a>${I.year && a.r.d.k === 'c' ? ' (' + esc(I.year) + ')' : ''} · ${esc(a.lab)}</span></li>`;
+            const check = a.r.d.k === 'c' ? `<span class="ra-cite" data-ra-check="${i}"></span>` : '';
+            return `<li><q>${marker(a.s, S.terms)}</q> <span class="ra-cite"><a href="#ra-r${n}" data-jump="${n}">[${n}]</a> <a href="${esc(I.href)}">${esc(I.title)}</a>${I.year && a.r.d.k === 'c' ? ' (' + esc(I.year) + ')' : ''} · ${esc(a.lab)}</span>${check}</li>`;
           }).join('')}</ol>
           <p class="ra-fine">Quoted word for word from the numbered sources below and picked by matching your words; read them in context before relying on them. Not legal advice.</p></section>`;
       } else if (S.res.length) {
@@ -585,6 +636,7 @@
       ${list.length ? `<ol class="ra-list">${items}</ol>${more}` : `<div class="empty"><h3>Nothing found</h3><p>No passage in the site's sources matches these words. Try fewer or different words, or the <a href="#/search?q=${qs}">site search</a> for names, authors and citations.</p></div>`}
       ${how(S)}</div>`;
     bind();
+    if (!g && ans.length) checkPassages(app, ans, S);
     const mb = $('ra-more');
     if (mb) mb.addEventListener('click', () => {
       const nl = limit + 20, need = list.slice(limit, nl).map(r => r.pid).filter(p => T[p] == null);
