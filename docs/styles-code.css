@@ -148,3 +148,6 @@ a.code-title:hover { border-color: var(--accent); }
 @media (min-width: 1280px) { .code-toc-open main, .code-toc-open #app { padding-left: 330px; } }
 @media (max-width: 1279px) { .code-toc-open .code-toc-shade { display: block; position: fixed; inset: var(--code-toc-top, 64px) 0 0 0; background: rgba(0,0,0,.25); z-index: 44; } }
 @media (max-width: 640px) { .code-toc { width: 86vw; } .code-toc-btn { display: block; margin: 0 0 8px; } }
+
+.code-subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.code-subtabs a { white-space: nowrap; }

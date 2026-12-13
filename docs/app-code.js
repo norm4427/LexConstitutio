@@ -140,7 +140,7 @@
     return `<div class="page-head">
       <div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       <h1>${h1}</h1>${intro ? `<p>${intro}</p>` : ''}${extra || ''}
-      <div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$)/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major federal statutes</a></div>
+      <div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major federal statutes</a></div>
     </div>`;
   }
 
@@ -154,7 +154,6 @@
         <section class="section code-home">
           <form class="code-search" data-code-search><input type="search" name="q" class="input" value="${esc(q)}" placeholder="A citation (42 USC 1983, FRCP 12) or words from a heading or an act's name" aria-label="Search the U.S. Code"><button class="btn btn-primary">Search</button></form>
           <div id="code-results"></div>
-          ${Object.keys(ST).length ? `<div class="code-states"><h2>State and local codes</h2><div class="code-titles">${Object.entries(ST).map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} titles</em></a>`).join('')}</div><p class="muted-line">More states are added one at a time, from official free sources only.</p></div>` : ''}
           <div class="code-cols">
             <div><h2>United States Code titles</h2><div class="code-titles">${T.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b>${esc(x.t.replace(/a$/, ' App.'))}</b><span>${esc(tcase(x.h))}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}${x.pos ? ' · <abbr title="Enacted as positive law: the title itself is the law">positive law</abbr>' : ''}</em></a>`).join('')}</div></div>
             ${top.length ? `<aside><h2>Most cited on this site</h2><ol class="code-top">${top.map(([k, h, sc, ca]) => `<li><a href="${refHref(k)}"><b>${esc(refCite(k))}</b> <span>${esc(h)}</span></a><em>${sc ? `${fmt(sc)} Supreme Court · ` : ''}${fmt(ca)} circuit</em></li>`).join('')}</ol></aside>` : ''}
@@ -305,10 +304,26 @@
     }).catch(e => { host.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
   }
 
+  function viewStates() {
+    states().then(ST => {
+      const E = Object.entries(ST);
+      const tot = E.reduce((a, [, J]) => a + J.titles.reduce((b, x) => b + x.live, 0), 0);
+      app.innerHTML = `<div class="fade-in">${head('<a href="#/code">Statutes</a><span>/</span><span>State codes</span>', 'State codes',
+        `${E.length} state and local codes and the state constitutions, ${fmt(tot)} sections in force, each from the official free source. Every section shows its text, its history and the Supreme Court and circuit decisions on this site that cite it.`)}
+        <section class="section code-home">
+          <form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (Tex. Penal Code 19.02, N.Y. Const. art. I, § 12, NRS 200.010)" aria-label="Find a state statute by citation"><button class="btn btn-primary">Go</button></form>
+          <p class="code-miss muted-line" hidden></p>
+          <div class="code-states"><div class="code-titles">${E.map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} titles</em></a>`).join('')}</div><p class="muted-line">More states are added one at a time, from official free sources only.</p></div>
+        </section></div>`;
+      const f = app.querySelector('[data-code-search]');
+      f.addEventListener('submit', e => { e.preventDefault(); const go = parseCite(f.q.value.trim()); const miss = app.querySelector('.code-miss'); if (go) location.hash = go; else { miss.hidden = false; miss.textContent = 'That citation wasn\u2019t recognized. Open the state below and search its headings.'; } });
+    });
+  }
+
   function viewJur(j, params) {
     Promise.all([titles(), states(), counts()]).then(([T, ST]) => {
       const J = ST[j];
-      app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><span>${esc(J.short)}</span>`, esc(J.name),
+      app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><a href="#/code/states">State codes</a><span>/</span><span>${esc(J.short)}</span>`, esc(J.name),
         `${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections in force${J.through ? `, current through ${esc(fmtDate(J.through))}` : ''}${J.law ? ` (${esc(J.law)})` : ''}. Each section shows its text, its history, the official notes, and the decisions on this site that cite it.`)}
         <section class="section code-home"><form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (${esc(J.cite)} ${esc(J.ex || '')}) or words from a heading" aria-label="Search"><button class="btn btn-primary">Search</button></form>
         <div class="code-titles" style="margin-top:18px">${J.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b${String(x.num).length > 3 && !/cons$/.test(x.t) ? ' class="code-num-long"' : ''}>${/cons$/.test(x.t) ? '<svg class="code-quill" viewBox="0 0 24 24" aria-label="Constitution" role="img"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>' : esc(x.num)}</b><span>${esc(x.h)}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}</em></a>`).join('')}</div>
@@ -640,6 +655,7 @@
   function view(seg, params) {
     const t = (seg[1] || '').toLowerCase();
     if (!t) return viewHome(params);
+    if (t === 'states' && !seg[2]) return viewStates();
     if (!seg[2] && /^[a-z]{2}$/.test(t)) return states().then(ST => ST[t] ? viewJur(t, params) : viewHome(params));
     if (!seg[2]) return viewTitle(t, params);
     viewSection(t, decodeURIComponent(seg[2]), seg.slice(3).map(decodeURIComponent).join('/'), params);
