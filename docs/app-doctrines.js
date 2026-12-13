@@ -76,11 +76,58 @@
   }
   const more = (id, n, shown) => n > shown ? `<button class="btn dc-more" data-more="${id}">Show ${fmt(Math.min(n - shown, 25))} more of ${fmt(n - shown)}</button>` : '';
 
+  // Selected opinions, independent of keyword matches and the material list's ranking cutoff.
+  // Use decision dates (not docket terms), U.S. Reports pinpoints and the Court's own words.
+  const timelines = new Map([
+    ['chevron', [
+      { date: '1944-12-04', cid: '1940-1955/12', name: 'Skidmore v. Swift & Co.',
+        topic: 'Weight of agency guidance', cite: '323 U.S. 134, 140',
+        pdf: 'https://tile.loc.gov/storage-services/service/ll/usrep/usrep323/usrep323134/usrep323134.pdf',
+        excerpts: ['power to persuade, if lacking power to control.'] },
+      { date: '1984-06-25', cid: '1983/82-1005', name: 'Chevron U.S.A. Inc. v. Natural Resources Defense Council, Inc.',
+        topic: 'When the statute is silent or ambiguous', cite: '467 U.S. 837, 843',
+        pdf: 'https://tile.loc.gov/storage-services/service/ll/usrep/usrep467/usrep467837/usrep467837.pdf',
+        excerpts: ['the question for the court is whether the agency’s answer is based on a permissible construction of the statute.'] },
+      { date: '2001-06-18', cid: '2000/99-1434', name: 'United States v. Mead Corp.',
+        topic: 'Does Chevron apply to tariff classifications?', cite: '533 U.S. 218, 221',
+        pdf: 'https://tile.loc.gov/storage-services/service/ll/usrep/usrep533/usrep533218/usrep533218.pdf',
+        excerpts: ['We agree that a tariff classification has no claim to judicial deference under Chevron',
+          'the ruling is eligible to claim respect according to its persuasiveness.'] },
+      { date: '2015-06-25', cid: '2014/14-114', name: 'King v. Burwell',
+        topic: 'Who interprets the health insurance tax credit?', cite: '576 U.S. 473, 486',
+        pdf: 'https://www.supremecourt.gov/opinions/boundvolumes/576US2PP_Web.pdf#page=58',
+        excerpts: ['This is not a case for the IRS. It is instead our task to determine the correct reading of Section 36B.'] },
+      { date: '2024-06-28', cid: '2023/22-451', name: 'Loper Bright Enterprises v. Raimondo',
+        topic: 'What happens to Chevron and cases that relied on it?', cite: '603 U.S. 369, 412',
+        pdf: 'https://www.supremecourt.gov/opinions/23pdf/603us1r54_o7jp.pdf',
+        excerpts: ['Chevron is overruled.', 'we do not call into question prior cases that relied on the Chevron framework.'] },
+    ]],
+  ]);
+
+  function renderTimeline(body, events) {
+    const format = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    body.innerHTML = `<section class="dc-timeline" aria-label="Decision timeline">
+      <p class="dc-lede">Selected Supreme Court decisions in the Court’s own words. Open a case by name or follow the citation to the opinion.</p>
+      <ol role="list">${events.map(e => `<li>
+        <time datetime="${esc(e.date)}">${format.format(new Date(e.date))}</time>
+        <div><h2><a href="#/case/${esc(e.cid)}">${esc(e.name)}</a></h2>
+          <p class="dc-topic">${esc(e.topic)}</p>
+          ${e.excerpts.map(q => `<blockquote cite="${esc(e.pdf)}">“${esc(q)}”</blockquote>`).join('')}
+          <a class="dc-opinion" href="${esc(e.pdf)}" target="_blank" rel="noopener">${esc(e.cite)} · PDF</a>
+        </div></li>`).join('')}</ol>
+    </section>`;
+  }
+
   function view(id, params) {
     withData([['doctrines', 'DOCTRINES']], D => {
       const d = D.d.find(x => x.id === id);
       if (!d) { app.innerHTML = '<div class="prose"><h1>Doctrine not found</h1><p><a href="#/doctrines">All doctrines →</a></p></div>'; return; }
-      const by = [d.camps.length ? 'camps' : '', 'method', 'justices'].includes(params.get('by')) ? params.get('by') : '';
+      const events = timelines.get(d.id);
+      const tabs = [['', 'Material']];
+      if (events) tabs.push(['timeline', 'Timeline']);
+      if (d.camps.length) tabs.push(['camps', 'Doctrine camps']);
+      tabs.push(['method', 'Interpretive method'], ['justices', 'Justices']);
+      const by = tabs.some(([k]) => k === params.get('by')) ? params.get('by') : '';
       const parent = d.parent && D.d.find(x => x.id === d.parent), minors = D.d.filter(x => x.parent === d.id);
       const gname = (D.groups.find(g => g[0] === d.group) || [0, ''])[1];
       const artById = C.articleById || (C.articleById = new Map(C.articleList().map(a => [a.id, a])));
@@ -98,10 +145,11 @@
         <div class="dc-counts"><span><b>${fmt(d.nCases)}</b> cases</span><span><b>${fmt(d.nArticles)}</b> articles</span>${d.camps.length ? `<span><b>${d.camps.length}</b> camps</span>` : ''}${parent ? `<span>Part of <a href="#/doctrines/${esc(parent.id)}">${esc(parent.name)}</a></span>` : ''}</div>
         ${minors.length ? `<div class="dc-minors"><span>Narrower doctrines</span>${minors.map(x => `<a class="chip" href="#/doctrines/${esc(x.id)}" title="${esc(x.blurb)}">${esc(x.name)}</a>`).join('')}</div>` : ''}
         ${study ? `<div class="dc-studyrow">${study}</div>` : ''}
-        <div class="dc-by"><span>Organize by</span><nav class="seg" aria-label="Organize by">${tab('', 'Material')}${d.camps.length ? tab('camps', 'Doctrine camps') : ''}${tab('method', 'Interpretive method')}${tab('justices', 'Justices')}</nav></div>
+        <div class="dc-by"><span>Organize by</span><nav class="seg${events ? ' dc-with-timeline' : ''}" aria-label="Organize by">${tabs.map(([k, t]) => tab(k, t)).join('')}</nav></div>
       </div><div class="section dc-body" id="dc-body"></div></div>`;
       const body = document.getElementById('dc-body');
-      if (by === 'camps') renderCamps(body, D, d, artById);
+      if (by === 'timeline') renderTimeline(body, events);
+      else if (by === 'camps') renderCamps(body, D, d, artById);
       else if (by === 'method') renderMethod(body, D, d, artById);
       else if (by === 'justices') renderJustices(body, D, d);
       else renderMaterial(body, D, d, artById, params);
