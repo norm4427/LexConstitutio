@@ -1,0 +1,212 @@
+#!/usr/bin/env node
+/* Offline checks for the site search (docs/app-search.js) against the built index (docs/data/sx).
+
+     node scripts/search_eval.js                 score the graded queries in scripts/search_eval_queries.json
+     node scripts/search_eval.js -v              ... and print each query's top results
+     node scripts/search_eval.js --old FILE      ... and score another version of app-search.js the same way
+     node scripts/search_eval.js --tune          look for better ranking weights (coordinate ascent; prints, changes nothing)
+     node scripts/search_eval.js --check         check that the page and the builder split text into the same words
+     node scripts/search_eval.js -q "some query" print the results for one query
+
+   Metrics: MRR and success at 1 and 5 for the record each query means, nDCG at 10 with the other good answers, how
+   often the best guess is that record, and how often a best guess is wrong. Runs in Node with no packages. */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), cp = require('child_process');
+const ROOT = path.resolve(__dirname, '..'), DOCS = path.join(ROOT, 'docs');
+const args = process.argv.slice(2), has = f => args.includes(f), val = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : null; };
+
+/* ---- a small browser-like context that loads the site's scripts from docs/ */
+function makeEnv(file) {
+  const ctx = { console, Math, JSON, Map, Set, Promise, Date, RegExp, String, Number, Array, Object, Error, parseInt, parseFloat, isFinite,
+    encodeURIComponent, decodeURIComponent, setTimeout, clearTimeout, Uint8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, URLSearchParams };
+  ctx.window = ctx; ctx.self = ctx; ctx.location = { hash: '' };
+  ctx.document = { readyState: 'complete', getElementById: () => null, addEventListener() {}, createElement: () => ({}) };
+  ctx.addEventListener = () => {};
+  vm.createContext(ctx);
+  const run = f => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: f });
+  const loadScriptOnce = src => {
+    const f = path.join(DOCS, src.replace(/\?.*$/, ''));
+    if (!fs.existsSync(f)) return Promise.reject(new Error('missing ' + f));
+    run(f); return Promise.resolve();
+  };
+  const loadData = (name, g) => ctx[g] ? Promise.resolve(ctx[g]) : loadScriptOnce(`data/${name}.js`).then(() => ctx[g]);
+  run(path.join(DOCS, 'data/articles.js'));
+  const articles = ctx.CL_DATA.articles, authorIndex = new Map();
+  const nn = s => s.toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim();
+  for (const a of articles) for (const n of (a.a || [])) { const k = nn(n); if (!authorIndex.has(k)) authorIndex.set(k, { name: n, items: [] }); authorIndex.get(k).items.push(a); }
+  ctx.LexCore = { app: {}, hashFor: (r, p) => '#/' + r + '?' + new URLSearchParams(p || {}), authorIndex, authorHref: n => '#/author/' + encodeURIComponent(n),
+    articleHref: a => '#/article/' + a.id, articles, runSearch: () => ({ results: [] }), parseQuery: () => ({}), card: () => '', loadData, loadScriptOnce };
+  run(file);
+  return ctx;
+}
+
+/* ---- the graded queries, resolved to links */
+function allRecords(ctx) {
+  const meta = ctx.SX_META, recs = [], types = Object.entries(meta.types);
+  const typeAt = d => types.find(([, [a, b]]) => d >= a && d < b)[0];
+  const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/', clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/' };
+  for (let b = 0; b * meta.block < meta.N; b++) {
+    vm.runInContext(fs.readFileSync(path.join(DOCS, 'data/sx/d-' + b + '.js'), 'utf8'), ctx);
+    ctx.SX_D[b].forEach((r, i) => { const d = b * meta.block + i, t = typeAt(d); recs.push({ type: t, title: r[0], meta: r[1], href: r[2].charAt(0) === '#' ? r[2] : HREF[t] + r[2] }); });
+  }
+  for (const e of ctx.LexCore.authorIndex.values()) recs.push({ type: 'author', title: e.name, meta: '', href: ctx.LexCore.authorHref(e.name) });
+  return recs;
+}
+function resolve(spec, recs, byType) {
+  const [type, tre, mre] = spec, a = new RegExp(tre, 'i'), b = mre ? new RegExp(mre, 'i') : null;
+  const r = (byType[type] || []).find(x => a.test(x.title) && (!b || b.test(x.meta)));
+  return r ? r.href : null;
+}
+
+/* ---- metrics */
+function ranked(R) {
+  const all = [];
+  for (const t in R.groups) if (t !== 'article' && t !== 'mention') for (const c of R.groups[t]) all.push(c);
+  all.sort((a, b) => b.score - a.score || (b.s || 0) - (a.s || 0));
+  if (R.best) all.unshift(R.best);   // the page shows the best guess first
+  const seen = new Set();
+  return all.filter(c => !seen.has(c.href) && seen.add(c.href));
+}
+function judge(Q, list, best) {
+  const grade = h => Q.wantH.includes(h) ? 3 : Q.okH.includes(h) ? 1 : 0;
+  if (Q.nobest) return { nb: 1, bestWrong: best ? 1 : 0 };
+  const first = list.findIndex(c => c.href === Q.wantH[0]);
+  let dcg = 0;
+  list.slice(0, 10).forEach((c, i) => { dcg += (Math.pow(2, grade(c.href)) - 1) / Math.log2(i + 2); });
+  const ideal = [...Q.wantH.map(() => 3), ...Q.okH.map(() => 1)].slice(0, 10).reduce((s, g, i) => s + (Math.pow(2, g) - 1) / Math.log2(i + 2), 0);
+  return { rr: first >= 0 ? 1 / (first + 1) : 0, s1: first === 0 ? 1 : 0, s5: first >= 0 && first < 5 ? 1 : 0, ndcg: ideal ? dcg / ideal : 0, rank: first,
+    bestRight: best && best.href === Q.wantH[0] ? 1 : 0, bestWrong: best && !Q.wantH.includes(best.href) && !Q.okH.includes(best.href) ? 1 : 0 };
+}
+function summarize(rows0, queries0) {
+  const all = rows0;
+  const keep = rows0.map((r, i) => r.nb ? -1 : i).filter(i => i >= 0), rows = keep.map(i => rows0[i]), queries = keep.map(i => queries0[i]);
+  const n = rows.length || 1, sum = k => rows.reduce((s, r) => s + r[k], 0);
+  const wb = queries.map((q, i) => q.best ? rows[i] : null).filter(Boolean);
+  return { n, MRR: sum('rr') / n, S1: sum('s1') / n, S5: sum('s5') / n, nDCG10: sum('ndcg') / n,
+    bestHit: wb.length ? wb.reduce((s, r) => s + r.bestRight, 0) / wb.length : 0, bestWrong: all.reduce((s, r) => s + r.bestWrong, 0) / (all.length || 1) };
+}
+const fmtS = s => `MRR ${s.MRR.toFixed(3)}  S@1 ${s.S1.toFixed(3)}  S@5 ${s.S5.toFixed(3)}  nDCG@10 ${s.nDCG10.toFixed(3)}  best guess right ${s.bestHit.toFixed(3)}  wrong best ${s.bestWrong.toFixed(3)}`;
+const objective = s => s.nDCG10 + 0.5 * s.S1 + 0.5 * s.bestHit - 1.5 * s.bestWrong;
+
+async function runSet(ctx, queries, sync) {
+  const L = ctx.LexSmart, rows = [], out = [];
+  for (const Q of queries) {
+    const R = sync ? L.analyze(Q.q, { noArticles: true }) : await L.search(Q.q, { noArticles: true });
+    const list = ranked(R);
+    rows.push(judge(Q, list, R.best)); out.push({ list, best: R.best });
+  }
+  return { rows, out };
+}
+
+(async () => {
+  const file = val('--file') || path.join(DOCS, 'app-search.js');
+  const ctx = makeEnv(file), L = ctx.LexSmart;
+  await L.ensureIndex();
+  if (has('--check')) return check(L);
+  if (val('-q')) {
+    const R = await L.search(val('-q'), { noArticles: true });
+    console.log('best:', R.best ? R.best.title : '(none)');
+    for (const c of ranked(R).slice(0, +(val('-k') || 15))) console.log(c.type.padEnd(8), c.score.toFixed(1).padStart(6), c.title, '|', c.meta, c.note ? '[' + c.note + ']' : '');
+    return;
+  }
+  if (val('--selftest')) return selftest(ctx, +val('--selftest'));
+  const setFile = val('--set') || path.join(__dirname, 'search_eval_queries.json');
+  const spec = JSON.parse(fs.readFileSync(path.resolve(setFile), 'utf8')).queries;
+  const recs = allRecords(ctx), byType = {};
+  for (const r of recs) (byType[r.type] || (byType[r.type] = [])).push(r);
+  const queries = [];
+  for (const Q of spec) {
+    const wantH = (Q.want || []).map(s => resolve(s, recs, byType)), okH = (Q.ok || []).map(s => resolve(s, recs, byType)).filter(Boolean);
+    if (Q.want.length && wantH.some(h => !h) || (!Q.want.length && !Q.nobest)) { console.log('(skipped: a wanted record is not in the index)', Q.q, JSON.stringify(Q.want)); continue; }
+    queries.push(Object.assign({}, Q, { wantH, okH }));
+  }
+  const { rows, out } = await runSet(ctx, queries);
+  const S = summarize(rows, queries);
+  if (has('-v')) queries.forEach((Q, i) => {
+    const r = rows[i], o = out[i];
+    if (r.nb) { console.log(`${r.bestWrong ? 'WRONG BEST' : 'ok '} ${Q.q} (no single answer)${o.best ? ': best ' + o.best.title : ''}`); return; }
+    console.log(`${r.s1 ? (Q.best && !r.bestRight ? "nobest" : "ok ") : r.s5 ? "~  " : "MISS"} ${Q.q}  (rank ${r.rank + 1}${o.best ? ', best: ' + o.best.title.slice(0, 50) : ''}${r.bestWrong ? ' WRONG BEST' : ''})`);
+    if (!r.s1) for (const c of o.list.slice(0, 4)) console.log('       ', c.type.padEnd(8), c.score.toFixed(1).padStart(6), c.title.slice(0, 80), '|', (c.meta || '').slice(0, 40));
+  });
+  const tags = [...new Set(queries.map(q => q.tag))];
+  console.log(`\nthis version (${queries.length} queries)\n  ${fmtS(S)}`);
+  for (const t of tags) { const ix = queries.map((q, i) => q.tag === t ? i : -1).filter(i => i >= 0); console.log('   ', t.padEnd(8), fmtS(summarize(ix.map(i => rows[i]), ix.map(i => queries[i])))); }
+  const old = val('--old');
+  if (old) {
+    const octx = makeEnv(old);
+    await octx.LexSmart.ensureIndex(); if (octx.LexSmart.ensureCases) await octx.LexSmart.ensureCases();
+    const sync = !(octx.LexSmart.search);
+    const o = await runSet(octx, queries, sync);
+    console.log(`\n${path.basename(old)}\n  ${fmtS(summarize(o.rows, queries))}`);
+    for (const t of tags) { const ix = queries.map((q, i) => q.tag === t ? i : -1).filter(i => i >= 0); console.log('   ', t.padEnd(8), fmtS(summarize(ix.map(i => o.rows[i]), ix.map(i => queries[i])))); }
+  }
+  if (has('--tune')) await tune(ctx, queries, S);
+})().catch(e => { console.error(e); process.exit(1); });
+
+/* ---- coordinate ascent over the ranking weights (Metzler & Croft 2007): one weight at a time, keep a change only if
+   the objective improves on every fold's held-out half as well as overall, so the set is not simply memorised */
+async function tune(ctx, queries, S0) {
+  const T = ctx.LexSmart._debug.T, keys = Object.keys(T), score = async qs => { const { rows } = await runSet(ctx, qs); return objective(summarize(rows, qs)); };
+  const halves = [queries.filter((q, i) => i % 2 === 0), queries.filter((q, i) => i % 2 === 1)];
+  let best = await score(queries);
+  console.log('\ntuning from objective', best.toFixed(4));
+  for (let round = 0; round < 3; round++) {
+    let moved = false;
+    for (const k of keys) {
+      const v0 = T[k];
+      for (const f of [0.5, 0.75, 0.9, 1.1, 1.3, 1.6, 2]) {
+        T[k] = v0 * f;
+        const s = await score(queries);
+        if (s > best + 1e-4) {
+          const h = await Promise.all(halves.map(score)); T[k] = v0; const h0 = await Promise.all(halves.map(score)); T[k] = v0 * f;
+          if (h[0] >= h0[0] - 1e-9 && h[1] >= h0[1] - 1e-9) { best = s; console.log(`  ${k}: ${v0.toFixed(3)} -> ${T[k].toFixed(3)}  objective ${s.toFixed(4)}`); moved = true; break; }
+        }
+        T[k] = v0;
+      }
+    }
+    if (!moved) break;
+  }
+  const { rows } = await runSet(ctx, queries);
+  console.log('tuned:', JSON.stringify(Object.fromEntries(keys.map(k => [k, +T[k].toFixed(3)]))));
+  console.log('  ' + fmtS(summarize(rows, queries)));
+}
+
+/* ---- the page and the builder must split text the same way, or words will not be found */
+function check(L) {
+  const samples = ['Simon Ateba v. Karoline Leavitt', 'Chevron U. S. A. Inc. v. Natural Resources Defense Council, Inc.', 'U.S. v. Smith', 'United States ex rel. O’Brien',
+    'Brown v. Bd. of Educ. of Topeka', 'José Álvarez-Machaín', 'N.L.R.B. v. Jones & Laughlin Steel Corp.', 'Fed. Appx. 123', '42 U.S.C. § 1983', 'In re Gault', "Humphrey's Executor v. U. S."];
+  const py = cp.execFileSync('python3', ['-c', `import sys, json, importlib.util
+spec = importlib.util.spec_from_file_location('b', ${JSON.stringify(path.join(__dirname, 'build_search_v2.py'))}); b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
+print(json.dumps([b.toks(s) for s in json.load(sys.stdin)]))`], { input: JSON.stringify(samples) }).toString();
+  const P = JSON.parse(py);
+  let bad = 0;
+  samples.forEach((s, i) => { const j = L._toks(s); if (JSON.stringify(j) !== JSON.stringify(P[i])) { bad++; console.log('DIFFERENT:', s, '\n  page   ', j, '\n  builder', P[i]); } });
+  console.log(bad ? `${bad} of ${samples.length} differ` : `all ${samples.length} samples split the same way`);
+  if (bad) process.exit(1);
+}
+
+/* ---- every record should be found by its own title: N records of each kind at random (a fixed seed), searched by
+   title; counts how often that record, or one of the same name, comes first and in the top 5, and the slowest query */
+async function selftest(ctx, n) {
+  const L = ctx.LexSmart, recs = allRecords(ctx), byType = {};
+  for (const r of recs) (byType[r.type] || (byType[r.type] = [])).push(r);
+  let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const key = t => L._toks(t).join(' ');
+  for (const [type, list] of Object.entries(byType)) {
+    let s1 = 0, s5 = 0, done = 0, slow = 0, slowQ = '';
+    const misses = [];
+    for (let k = 0; k < Math.min(n, list.length); k++) {
+      const r = list[Math.floor(rnd() * list.length)], t0 = Date.now();
+      const R = await L.search(r.title, { noArticles: true });
+      const ms = Date.now() - t0; if (ms > slow) { slow = ms; slowQ = r.title; }
+      const top = ranked(R).slice(0, 5), hit = top.findIndex(c => c.href === r.href || (c.type === r.type && key(c.title) === key(r.title)));
+      done++; if (hit === 0) s1++; if (hit >= 0) s5++; else if (misses.length < 3) misses.push(r.title + ' -> ' + (top[0] ? top[0].title : '(nothing)'));
+    }
+    console.log(type.padEnd(8), `first ${(s1 / done).toFixed(3)}  top 5 ${(s5 / done).toFixed(3)}  of ${done}; slowest ${slow} ms (${slowQ.slice(0, 50)})`);
+    for (const m of misses) console.log('         miss:', m.slice(0, 140));
+  }
+  // odd input must not throw
+  for (const q of ['', ' ', '"', '""', 'v.', 'v', '§', '§§', '((', '\\', 'a', '1', '0', '-', '--', 'No.', 'U.S.', '410 U.S.', 'F.4th', '"roe', 'roe"', 'x'.repeat(300), 'ö', '中文', '🙂', 'the of and', '2025', 'circuit', 'ninth circuit', 'supreme court', 'justice', 'judge'])
+    await L.search(q, { noArticles: true }).catch(e => { console.log('THREW on', JSON.stringify(q), e.message); process.exitCode = 1; });
+  console.log('odd input: done');
+}

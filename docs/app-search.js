@@ -1,102 +1,680 @@
-/* Lex Constitutio: site-wide smart search.
-   Guesses what a query refers to (a citation, a docket number, a case name, a justice, an author, a book, a statute, a
-   constitutional clause, a Guide or Corner topic) and tailors the results: a "Best match" card first, then typed groups
-   with counts. Also drives the live suggestion dropdown under the header search box.
-   Everything is local: cases come from data/caseindex.js (loaded on first use), the rest from data/search-index.js
-   (built by scripts/build_search_index.py) and the article index already in memory. app.js hands over its helpers as
-   window.LexCore and calls LexSmart.wants / LexSmart.view from the #/search route. */
+/* Lex Constitutio: site-wide search (search v2).
+   One ranked index over every kind of record: Supreme Court cases, federal court of appeals decisions, appeals judges,
+   justices, authors, books, statutes, clauses, Guide and Corner topics and library texts, plus the articles (app.js) and,
+   on the results page, the opinions that mention the words (app-search-text.js, when its index is published).
+
+   How a query is read (parse): citations ("133 F.4th 114", "410 U.S. 113"), docket numbers, statutes ("42 U.S.C.
+   § 1983", "section 1983"), courts ("9th Cir."), years, quoted phrases and the two sides of "A v. B" are recognised;
+   the rest are words. Each word is also tried as its singular or plural, as the start of a longer word (while typing)
+   and, for words of four letters or more, with one typo (two for long words), at a discount.
+
+   How records are ranked (rank, rerank): BM25F (Robertson & Zaragoza 2009) over the record's fields (the two parties of
+   a case, other names, people such as counsel and panel judges), with a lower bound per matched word (BM25+, Lv & Zhai
+   2011); multiplied by how much of the query the record covers (weighted by how rare each word is), so a record holding
+   every word, or the rare ones, outranks one holding only common ones; plus bonuses for words found next to each other
+   in the query's order (after Metzler & Croft's sequential dependence model), for a party or name matched in full (the
+   "exactness" rule of Algolia and Meilisearch, and Westlaw's title search) and for "A v. B" sides that line up; plus a
+   factor for prominence (citations for Supreme Court cases; publication and Supreme Court review for appeals), so that
+   among records the words fit equally well the one people mean most often comes first.
+   Scores are scaled to 0-100: 60 or more is a confident match.
+
+   The index is built by scripts/build_search_v2.py into data/sx/ (meta, vocabulary, hashed posting shards loaded only
+   for the words a query needs, display blocks loaded only for the records shown). Authors are indexed here, from the
+   articles already in memory. Offline checks: node scripts/search_eval.js. */
 (function () {
   'use strict';
   const core = () => window.LexCore;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => n.toLocaleString('en-US');
 
-  /* ------------------------------------------------------------ text helpers */
-  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/&/g, ' and ')
-    .replace(/[^a-z0-9§ ]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const STOP = new Set(['v', 'vs', 'the', 'of', 'and', 'in', 're', 'a', 'an', 'for', 'to', 'on', 'et', 'al', 'by', 'about', 'case', 'cases', 'justice', 'chief', 'mr', 'ms', 'judge', 'us', 'u', 's']);
-  const GENERIC = new Set(['clause', 'clauses', 'amendment', 'act', 'law', 'laws', 'rights', 'right', 'constitution', 'constitutional', 'article', 'section', 'power', 'powers']);
-  const words = s => norm(s).split(' ').filter(Boolean);
-  function lev(a, b, max) {
-    if (Math.abs(a.length - b.length) > max) return max + 1;
-    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-    for (let i = 1; i <= a.length; i++) {
-      const cur = [i]; let lo = i;
-      for (let j = 1; j <= b.length; j++) {
-        const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-        cur.push(v); if (v < lo) lo = v;
-      }
-      if (lo > max) return max + 1;
-      prev = cur;
-    }
-    return prev[b.length];
-  }
-  // how well one query word matches a list of words: 3 exact, 2 starts with, 1 near miss (a typo), 0 none
-  function wscore(w, toks, fuzzy) {
-    let best = 0;
-    for (const t of toks) {
-      if (t === w) return 3;
-      if (t.length > w.length && t.startsWith(w)) best = Math.max(best, 2);
-      else if (fuzzy && w.length >= 4) {
-        const m = w.length >= 8 ? 2 : 1;
-        if (lev(w, t, m) <= m || (t.length > w.length && lev(w, t.slice(0, w.length), m) <= m)) best = Math.max(best, 1);
-      }
-    }
-    return best;
-  }
-  function matchAll(ws, toks, fuzzy) {
-    let s = 0;
-    for (const w of ws) { const k = wscore(w, toks, fuzzy); if (!k) return 0; s += k; }
-    return ws.length ? s / ws.length : 0;
-  }
+  /* ------------------------------------------------------------ text (must match scripts/build_search_v2.py) */
+  const STOP = new Set(['v', 'vs', 'versus', 'the', 'of', 'and', 'in', 'a', 'an', 'for', 'to', 'on', 'at', 'by', 'et', 'al', 'its', 'as', 'jr', 'sr',
+    'inc', 'incorporated', 'corp', 'corporation', 'co', 'company', 'llc', 'ltd', 'llp', 'lp', 'plc', 'usa']);
+  const ABBR = Object.assign(Object.create(null), {
+    assn: 'association', assoc: 'association', dept: 'department', dep: 'department', govt: 'government',
+    natl: 'national', intl: 'international', commn: 'commission', commr: 'commissioner', commrs: 'commissioners',
+    univ: 'university', bd: 'board', educ: 'education', dist: 'district', hosp: 'hospital',
+    mfg: 'manufacturing', corp: 'corporation', secy: 'secretary', admr: 'administrator', admin: 'administration',
+    envtl: 'environmental', fedn: 'federation', fed: 'federal', sys: 'system', servs: 'services', serv: 'service',
+    twp: 'township', cnty: 'county', mun: 'municipal', emps: 'employees', empl: 'employee', ins: 'insurance',
+    mut: 'mutual', tel: 'telephone', transp: 'transportation', auth: 'authority', agcy: 'agency', ctr: 'center',
+    cmty: 'community', pub: 'public', prods: 'products', indus: 'industries', elec: 'electric'
+  });
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/\bu\.\s?s\.\s?a\./g, ' usa ').replace(/\bu\.\s?s\.(?!\s?c\b)/g, ' united states ').replace(/[’']/g, '').replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+  const toks = s => norm(s).split(' ').filter(Boolean).map(t => ABBR[t] || t);
+  // words a query may carry that name the kind of thing wanted rather than the thing
+  const QHINT = { justice: 'justice', justices: 'justice', judge: 'judge', judges: 'judge', case: '', cases: '', decision: '', opinion: '', ruling: '', mr: '', ms: '' };
 
-  /* ------------------------------------------------------------ data */
-  let IDX = null, CI = null, CP = null, AP = null, idxP = null, ciP = null;
+  /* ------------------------------------------------------------ the index */
+  const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', B64I = new Int16Array(128).fill(-1);
+  for (let i = 0; i < 64; i++) B64I[B64.charCodeAt(i)] = i;
+  const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
+  const TYPE_LIST = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author'];
+  const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/', clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/' };
+  let M = null, metaP = null, CP = null, ciP = null;
+  const base = () => window.SX_BASE || 'data/sx/';
+  const ld = f => core().loadScriptOnce(base() + f);
+
   function ensureIndex() {
-    if (IDX) return Promise.resolve(IDX);
-    return idxP || (idxP = core().loadData('search-index', 'SEARCH_INDEX').then(x => { IDX = prepIndex(x); return IDX; }).catch(e => { idxP = null; throw e; }));
+    if (M) return Promise.resolve(M);
+    return metaP || (metaP = Promise.all([ld('meta.js'), ld('vocab.js')]).then(() => { prep(); return M; }).catch(e => { metaP = null; throw e; }));
   }
+  // the Supreme Court case list (the research assistant uses it; here only for "page 120 of 410 U.S." look-ups)
   function ensureCases() {
     if (CP) return Promise.resolve(CP);
-    return ciP || (ciP = core().loadData('caseindex', 'CASE_INDEX').then(x => { CI = x; CP = prepCases(x); return CP; }).catch(e => { ciP = null; throw e; }));
-  }
-  function prepIndex(x) {
-    const t = (...p) => words(p.join(' '));
-    x.Jp = x.J.map(r => ({ r, toks: t(r[1]), last: norm(r[2]) }));
-    x.Sp = x.S.map(r => ({ r, toks: t(r[1], r[2]), n: norm(r[1]).replace(/ /g, '') }));
-    x.Bp = x.B.map(r => ({ r, toks: t(r[1], r[2].join(' ')), tt: t(r[1]), title: norm(r[1].split(':')[0]).replace(/^the /, '') }));
-    x.Gp = x.G.map(r => ({ r, tt: t(r[1]), toks: t(r[1], r[2]), title: norm(r[1]).replace(/^the /, '') }));
-    x.Tp = x.T.map(r => ({ r, tt: t(r[1]), toks: t(r[1], r[2]) }));
-    x.Cp = x.C.map(r => ({ r, toks: t(r[1]), name: norm(r[1]).replace(/ clauses?$/, '').replace(/^the /, '') }));
-    x.Wp = x.W.map(r => ({ r, tt: t(r[1]), toks: t(r[1], r[2]), title: norm(r[1]).replace(/^the /, '') }));
-    x.Cid = Object.fromEntries(x.C.map(r => [r[0], r]));
-    return x;
+    return ciP || (ciP = core().loadData('caseindex', 'CASE_INDEX').then(x => { CP = prepCases(x); return CP; }).catch(e => { ciP = null; throw e; }));
   }
   function prepCases(CIx) {
-    const byCite = new Map(), vols = new Map(), byDocket = new Map();
-    const rows = CIx.n.map(r => {
+    const byCite = new Map(), vols = new Map();
+    for (const r of CIx.n) {
       const m = /^(\d+) U\.S\. (\d+)$/.exec(r[2] || '');
-      const o = { r, t: words(r[1]).filter(w => !STOP.has(w)), vol: m ? +m[1] : 0, pg: m ? +m[2] : 0, name: norm(r[1]).replace(/ /g, '') };
-      if (m) { byCite.set(+m[1] + ' ' + +m[2], o); if (!vols.has(o.vol)) vols.set(o.vol, []); vols.get(o.vol).push(o); }
-      const d = r[0].split('/').pop();
-      if (/^\d{1,2}-\d{1,5}$/.test(d)) { if (!byDocket.has(d)) byDocket.set(d, []); byDocket.get(d).push(o); }
-      return o;
-    });
+      if (!m) continue;
+      const o = { r, vol: +m[1], pg: +m[2] };
+      byCite.set(o.vol + ' ' + o.pg, o);
+      if (!vols.has(o.vol)) vols.set(o.vol, []);
+      vols.get(o.vol).push(o);
+    }
     for (const a of vols.values()) a.sort((x, y) => x.pg - y.pg);
-    return { rows, byCite, vols, byDocket };
+    return { byCite, vols };
   }
-  function prepAuthors() {
-    if (AP) return AP;
-    AP = [];
-    for (const [k, e] of core().authorIndex) AP.push({ k, name: e.name, n: e.items.length, toks: k.split(' ').filter(Boolean) });
-    return AP;
+
+  function prep() {
+    const m = window.SX_META, N = m.N;
+    const typeOf = new Uint8Array(N), prior = new Float32Array(N), two = new Uint8Array(N);
+    for (const [t, [a, b]] of Object.entries(m.types)) typeOf.fill(TYPE_LIST.indexOf(t), a, b);
+    for (let i = 0; i < N; i++) { const v = B64I[m.prior.charCodeAt(i)]; prior[i] = (v >> 1) / 31; two[i] = v & 1; }
+    // vocabulary: front-coded "<prefix length><rest>,<df base 36>;..."
+    const words = [], df = new Map();
+    let prev = '';
+    for (const p of window.SX_VOCAB.split(';')) {
+      const c = p.lastIndexOf(','), w = prev.slice(0, B36.indexOf(p[0])) + p.slice(1, c);
+      words.push(w); df.set(w, parseInt(p.slice(c + 1), 36)); prev = w;
+    }
+    M = { N, Ntot: N, shards: m.shards, block: m.block, types: Object.assign({}, m.types),
+      avg: [0, 1, 2, 3, 4, 5, 6, 7].map(f => +(m.avg[f] || 1)), typeOf, prior, two, words, df, byLen: [], post: new Map(), authors: [], apost: new Map() };
+    // authors, from the articles in memory: records N .. N + number of authors - 1
+    const C = core();
+    if (C && C.authorIndex) {
+      const A = [...C.authorIndex.values()].sort((a, b) => b.items.length - a.items.length);
+      const aType = TYPE_LIST.indexOf('author'), Nt = N + A.length;
+      const tO = new Uint8Array(Nt), pr = new Float32Array(Nt), tw = new Uint8Array(Nt);
+      tO.set(typeOf); pr.set(prior); tw.set(two);
+      A.forEach((e, k) => {
+        const d = N + k, tk = toks(e.name), len = Math.min(15, tk.filter(t => !STOP.has(t)).length);
+        tO[d] = aType; pr[d] = Math.min(1, 0.25 + Math.log10(e.items.length + 1) * 0.3);
+        const seen = new Set();
+        tk.forEach((t, pos) => {
+          if (STOP.has(t)) return;
+          let P = M.apost.get(t); if (!P) M.apost.set(t, P = { docs: [], codes: [] });
+          P.docs.push(d); P.codes.push((Math.min(pos, 31) << 4) | len);
+          if (!seen.has(t)) { seen.add(t); if (!df.has(t)) { words.push(t); df.set(t, 0); } df.set(t, df.get(t) + 1); }
+        });
+        M.authors.push({ d, name: e.name, n: e.items.length });
+      });
+      M.typeOf = tO; M.prior = pr; M.two = tw; M.Ntot = Nt;
+      M.types.author = [N, Nt];
+      words.sort();
+    }
+    M.mask = new Int32Array(words.length);
+    for (let i = 0; i < words.length; i++) { const L = words[i].length; (M.byLen[L] || (M.byLen[L] = [])).push(i); M.mask[i] = lmask(words[i]); }
+    M.exp = new Map();
+    M.cS = []; M.cM = []; M.mark = new Uint8Array(M.Ntot); M.pre = new Float32Array(M.Ntot);
   }
+  const dfOf = t => (M.df.get(t) || 0);
+  const idf = n => Math.log(1 + (M.Ntot - n + 0.5) / (n + 0.5));
+
+  function fnv(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h >>> 0;
+  }
+  function decode(str) {
+    const docs = [], codes = [];
+    let i = 0, last = 0;
+    while (i < str.length) {
+      let g = 0, mul = 1, v;
+      do { v = B64I[str.charCodeAt(i++)]; g += (v & 31) * mul; mul *= 32; } while (v & 32);
+      last += g; docs.push(last);
+      codes.push((B64I[str.charCodeAt(i)] << 6) | B64I[str.charCodeAt(i + 1)]); i += 2;
+    }
+    return { docs, codes };
+  }
+  // postings for these terms (static shards plus authors), decoded once and kept
+  function loadTerms(terms) {
+    const need = [...new Set(terms)].filter(t => !M.post.has(t));
+    const shards = [...new Set(need.map(t => fnv(t) % M.shards))].filter(s => !(window.SX_P && window.SX_P[s]));
+    return Promise.all(shards.map(s => ld('p-' + s + '.js').catch(() => null))).then(() => {
+      for (const t of need) {
+        const s = window.SX_P && window.SX_P[fnv(t) % M.shards];
+        const P = s && s[t] ? decode(s[t]) : { docs: [], codes: [] };
+        const A = M.apost.get(t);
+        if (A) { P.docs = P.docs.concat(A.docs); P.codes = P.codes.concat(A.codes); }
+        M.post.set(t, { docs: Int32Array.from(P.docs), codes: Uint16Array.from(P.codes) });
+      }
+    });
+  }
+  function loadBlocks(ds) {
+    const need = [...new Set(ds.filter(d => d < M.N).map(d => Math.floor(d / M.block)))].filter(b => !(window.SX_D && window.SX_D[b]));
+    return Promise.all(need.map(b => ld('d-' + b + '.js').catch(() => null)));
+  }
+  function show(d) {
+    const t = TYPE_LIST[M.typeOf[d]];
+    if (t === 'author') { const a = M.authors[d - M.N]; return { type: t, title: a.name, meta: `${a.n} article${a.n === 1 ? '' : 's'} in the index`, href: core().authorHref(a.name), id: a.name, n: a.n }; }
+    const b = window.SX_D && window.SX_D[Math.floor(d / M.block)], r = b && b[d % M.block];
+    if (!r) return null;
+    const tail = r[2], href = tail.charAt(0) === '#' ? tail : HREF[t] + tail;
+    return { type: t, title: r[0], meta: r[1], href, id: tail.split('?')[0], flag: r[3] || 0 };
+  }
+
+  /* ------------------------------------------------------------ edit distance (optimal string alignment), bounded */
+  // the letters a word has, as bits: one edit changes at most two of them, so most words are ruled out before any
+  // distance is computed
+  function lmask(w) { let m = 0; for (let i = 0; i < w.length; i++) { const c = w.charCodeAt(i) - 97; m |= 1 << (c >= 0 && c < 26 ? c : 26 + (c & 3)); } return m; }
+  function pop(x) { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; }
+  function osa(a, b, max) {
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > max) return max + 1;
+    let p2 = null, p1 = new Array(lb + 1), cur;
+    for (let j = 0; j <= lb; j++) p1[j] = j;
+    for (let i = 1; i <= la; i++) {
+      cur = new Array(lb + 1); cur[0] = i; let lo = i;
+      for (let j = 1; j <= lb; j++) {
+        const c = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
+        let v = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + c);
+        if (i > 1 && j > 1 && a.charCodeAt(i - 1) === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === b.charCodeAt(j - 1)) v = Math.min(v, p2[j - 2] + 1);
+        cur[j] = v; if (v < lo) lo = v;
+      }
+      if (lo > max) return max + 1;
+      p2 = p1; p1 = cur;
+    }
+    return p1[lb];
+  }
+
+  /* ------------------------------------------------------------ reading the query */
+  const ORDN = { first: 1, '1st': 1, second: 2, '2d': 2, '2nd': 2, third: 3, '3d': 3, '3rd': 3, fourth: 4, '4th': 4, fifth: 5, '5th': 5, sixth: 6, '6th': 6, seventh: 7, '7th': 7, eighth: 8, '8th': 8, ninth: 9, '9th': 9, tenth: 10, '10th': 10, eleventh: 11, '11th': 11 };
+  const REP = "u\\.?\\s?s\\.?(?:\\s?app\\.?\\s?d\\.?\\s?c\\.?)?|s\\.?\\s?ct\\.?|l\\.?\\s?ed\\.?(?:\\s?2d)?|f\\.?\\s?supp\\.?(?:\\s?[23]d)?|fed\\.?\\s?app['’]?x\\.?|f\\.?\\s?app['’]?x\\.?|f\\.?\\s?(?:2d|3d|4th)|b\\.?\\s?r\\.?|f\\.?\\s?r\\.?\\s?d\\.?|f\\.(?=\\s)";
+  const CITE_RE = new RegExp('(?:^|[^\\w.])(\\d{1,4})\\s*(' + REP + ')\\s*(\\d{1,5})(?:\\s*,\\s*\\d{1,5}(?:[-–]\\d{1,5})?)?(?![\\w])', 'gi');
+  const USVOL_RE = /(?:^|\s)(\d{1,3})\s*u\.?\s?s\.?(?:\s|$)/i;
+  function citeKey(vol, rep, page) {
+    let r = rep.toLowerCase().replace(/[^a-z0-9]/g, '');
+    r = { fedappx: 'fappx', fedapp: 'fappx', fapp: 'fappx' }[r] || r;
+    return '#c' + (+vol) + r + (+page);
+  }
+  function parse(q0, typeahead) {
+    let s = ' ' + String(q0 || '').replace(/[“”„]/g, '"').replace(/\s+/g, ' ') + ' ';
+    const P = { raw: String(q0 || '').trim(), keys: [], words: [], opt: [], info: {}, pref: '', typeahead };
+    const cut = m => { s = s.replace(m, ' '); };
+    let m;
+    // citations: "133 F.4th 114", "410 U.S. 113, 153", "543 U. S. 631"
+    CITE_RE.lastIndex = 0;
+    const cites = [];
+    while ((m = CITE_RE.exec(s))) cites.push(m);
+    for (const c of cites) {
+      const key = citeKey(c[1], c[2], c[3]);
+      P.keys.push({ key, W: 14, kind: 'cite' });
+      if (/^#c\d+us\d+$/.test(key)) P.usCite = [+c[1], +c[3]];
+      P.info.cite = c[0].trim().replace(/^[^\d]+/, '');
+      cut(c[0]);
+    }
+    // statutes: "42 U.S.C. § 1983", "section 1983", "§ 1983"
+    if ((m = /(\d{1,2})\s*u\.?\s?s\.?\s?c\.?\s*(?:a\.?\s*)?(?:§+|sec(?:tion)?\.?)?\s*(\d{1,6}[a-z]?)\b/i.exec(s))) {
+      P.keys.push({ key: '#usc' + +m[1] + ':' + m[2].toLowerCase(), W: 12, kind: 'statute', alt: '#sec' + m[2].toLowerCase() });
+      cut(m[0]);
+    } else if ((m = /(?:§+|\bsec(?:tion)?\.?)\s*(\d{3,5}[a-z]?)\b/i.exec(s))) {
+      P.keys.push({ key: '#sec' + m[1].toLowerCase(), W: 9, kind: 'statute' });
+      cut(m[0]);
+    } else if (!cites.length && USVOL_RE.test(s) && !/[a-z]{3,}/i.test(s.replace(USVOL_RE, ' '))) {
+      P.usVol = +USVOL_RE.exec(s)[1]; cut(USVOL_RE);
+    }
+    // docket numbers: "No. 24-5004", "02-1472", "19-35420"
+    while ((m = /(?:\bnos?\.?\s*)?(?:^|[^\w-])(\d{1,2}-\d{1,6}(?:-[a-z]{1,4})?)(?![\w-])/i.exec(s))) {
+      const d = m[1].toLowerCase(), z = d.replace(/^(\d{2})-0+(\d)/, '$1-$2');
+      P.keys.push({ key: '#d' + d, W: 11, kind: 'docket', alt: z !== d ? '#d' + z : '' });
+      P.info.docket = m[1];
+      cut(m[0]);
+    }
+    // courts
+    if ((m = /\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|1st|2d|2nd|3d|3rd|4th|5th|6th|7th|8th|9th|10th|11th)\s+cir(?:cuit|\.|\b)(?:\s+court)?(?:\s+of\s+appeals)?/i.exec(s))) { P.keys.push({ key: '#ct:ca' + ORDN[m[1].toLowerCase()], W: 1.6, kind: 'court' }); cut(m[0]); }
+    else if ((m = /\bd\.?\s?c\.?\s+cir(?:cuit|\.|\b)/i.exec(s))) { P.keys.push({ key: '#ct:cadc', W: 1.6, kind: 'court' }); cut(m[0]); }
+    else if ((m = /\bfed(?:eral|\.)?\s+cir(?:cuit|\.|\b)/i.exec(s))) { P.keys.push({ key: '#ct:cafc', W: 1.6, kind: 'court' }); cut(m[0]); }
+    else if ((m = /\bca(\d{1,2}|dc|fc)\b/i.exec(s)) && (/^(dc|fc)$/i.test(m[1]) || +m[1] <= 11)) { P.keys.push({ key: '#ct:ca' + m[1].toLowerCase(), W: 1.6, kind: 'court' }); cut(m[0]); }
+    // "Supreme Court": prefer its cases; the words still count where a title has them ("Judicial Review & the Supreme Court")
+    else if ((m = /\b(?:the\s+)?(?:u\.?s\.?\s+)?supreme\s+court\b|\bscotus\b/i.exec(s)) && s.replace(m[0], ' ').trim()) { P.pref = 'case'; if (/supreme/i.test(m[0])) P.opt.push('supreme', 'court'); cut(m[0]); }
+    // quoted phrases
+    let nph = 0;
+    s = s.replace(/"([^"]+)"/g, (x, p) => ' \u0001' + (nph++) + ' ' + p + ' \u0002 ');
+    // a year, when there is more than the year
+    const yr = /(?:^|\s)(17[89]\d|18\d\d|19\d\d|20[0-3]\d)(?=\s|$)/.exec(s);
+    if (yr) { P.keys.push({ key: '#y' + yr[1], W: 1.4, kind: 'year' }); P.info.year = yr[1]; s = s.replace(yr[0], ' '); }
+    // "A v. B"
+    const vs = s.split(/\s(?:v|vs|versus)\.?\s/i);
+    const sides = vs.length === 2 ? [vs[0], vs[1]] : [s];
+    let pos = 0, phrase = -1;
+    sides.forEach((part, si) => {
+      for (const raw of part.split(/\s+/)) {
+        if (raw === '\u0002') { phrase = -1; continue; }
+        if (raw.charAt(0) === '\u0001') { phrase = +raw.slice(1); continue; }
+        for (const t of toks(raw)) {
+          if (STOP.has(t)) { pos++; continue; }
+          P.words.push({ t, pos: pos++, side: sides.length === 2 ? (si ? 'B' : 'A') : '', phrase });
+        }
+      }
+      pos += 2;
+    });
+    // words that only say what kind of thing is wanted ("Justice Scalia", "Judge Pan", "Leavitt case")
+    if (P.words.length > 1) {
+      const keep = P.words.filter(w => !(w.t in QHINT));
+      const hint = P.words.find(w => QHINT[w.t]);
+      if (keep.length) { if (hint) { P.pref = QHINT[hint.t]; P.opt.push(hint.t); } P.words = keep; }
+    }
+    P.ws = P.words.map(w => w.t);
+    return P;
+  }
+
+  /* each query word, with what else it may match in the index */
+  function plurals(t) {
+    const o = [];
+    if (t.length < 4 || /\d/.test(t)) return o;
+    if (/ies$/.test(t)) o.push(t.slice(0, -3) + 'y');
+    if (/(s|x|z|ch|sh)es$/.test(t)) o.push(t.slice(0, -2));
+    if (/s$/.test(t) && !/ss$/.test(t)) o.push(t.slice(0, -1));
+    if (!/s$/.test(t)) { o.push(t + 's'); if (/[^aeiou]y$/.test(t)) o.push(t.slice(0, -1) + 'ies'); if (/(x|z|ch|sh)$/.test(t)) o.push(t + 'es'); }
+    return o;
+  }
+  function expand(w, last, typeahead) {
+    const key = w.t + (last && typeahead ? '\u0001' : '');
+    let r = M.exp.get(key);
+    if (!r) { r = expand0(w.t, last, typeahead); if (M.exp.size > 2000) M.exp.clear(); M.exp.set(key, r); }
+    return r.map(a => Object.assign({}, a));
+  }
+  function expand0(t, last, typeahead) {
+    const df0 = dfOf(t), alts = [];
+    const have = new Set();
+    const add = (term, wt, k, extra) => { if (have.has(term)) return; have.add(term); alts.push(Object.assign({ term, w: wt, k }, extra || {})); };
+    if (df0) add(t, 1, 0);
+    for (const v of plurals(t)) if (dfOf(v)) add(v, 0.86, 1);
+    const isNum = /^\d+$/.test(t);
+    // the start of a longer word: the last word while typing, or any word the index lacks
+    if (!isNum && t.length >= 2 && ((last && typeahead) || (!df0 && t.length >= 3))) {
+      const W = M.words;
+      let lo = 0, hi = W.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (W[mid] < t) lo = mid + 1; else hi = mid; }
+      const c = [];
+      for (let i = lo; i < W.length && W[i].startsWith(t) && c.length < 4000; i++) if (W[i] !== t) c.push(W[i]);
+      c.sort((a, b) => dfOf(b) - dfOf(a));
+      for (const v of c.slice(0, t.length <= 2 ? 6 : 12)) add(v, 0.6 + 0.3 * t.length / v.length, 2);
+    }
+    // a typo: one edit for words of 4-7 letters, two for 8 or more; not for words the index has many times
+    if (!isNum && t.length >= 4 && df0 < 400) {
+      const max = t.length >= 8 ? 2 : 1, c = [], tm = lmask(t);
+      for (let L = t.length - max; L <= t.length + max; L++) for (const i of M.byLen[L] || []) {
+        if (pop(M.mask[i] ^ tm) > 2 * max) continue;
+        const v = M.words[i];
+        if (v === t || have.has(v)) continue;
+        const d = osa(t, v, max);
+        if (d <= max) c.push([d, v]);
+      }
+      c.sort((a, b) => a[0] - b[0] || dfOf(b[1]) - dfOf(a[1]));
+      for (const [d, v] of c.slice(0, T.typoN)) add(v, d === 1 ? 0.64 : 0.46, 3, { dist: d });
+    }
+    return alts;
+  }
+
+  /* ------------------------------------------------------------ ranking */
+  const W_F = [1, 1, 0.45, 0.35, 0, 0, 0, 1];      // field weights: party/name, second party, other names, people, -, -, -, keys
+  const COV_F = [1, 1, 0.85, 0.7, 0, 0, 0, 1];      // how fully a word found in that field counts as found
+  const B_F = [0.75, 0.75, 0.6, 0.3, 0, 0, 0, 0];
+  const K1 = 1.2, DELTA = 0.25;
+  const T = { cov: 2, prior: 0.6, prox: 0.45, near: 0.2, exact: 0.7, whole: 0.6, people: 0.35, side: 0.3, swap: 0.15, pref: 1.15, phrase: 0.45, surname: 1, prefPerson: 1.3, initials: 0.9, caseW: 1, typoN: 16, typoEx: 0.6, swapEx: 0.5, optW: 0.5 };
+  const TOPK = 220;
+  // how much each kind of record is wanted when the words fit equally well: on this site a surname most often means the
+  // justice, and a one-word byline ("Scalia") is usually that person writing
+  const TYPEW = { justice: 1.08, judge: 1, author: 0.9, case: 1 };
+
+  function concepts(P) {
+    const C = [];
+    P.words.forEach((w, i) => {
+      const alts = expand(w, i === P.words.length - 1, P.typeahead);
+      const W = dfOf(w.t) ? idf(dfOf(w.t)) : alts.reduce((mx, a) => Math.max(mx, idf(dfOf(a.term)) * a.w), 0);
+      C.push({ kind: 'word', q: w.t, pos: w.pos, side: w.side, phrase: w.phrase, alts, W: alts.length ? Math.max(0.6, W) : 0, Wq: dfOf(w.t) ? idf(dfOf(w.t)) : Infinity });
+    });
+    // words that help where present but are not required (see parse)
+    P.opt.forEach((t, i) => { if (dfOf(t)) C.push({ kind: 'word', opt: true, q: t, pos: 90 + i, side: '', phrase: -1, alts: [{ term: t, w: 1, k: 0 }], W: idf(dfOf(t)), Wq: idf(dfOf(t)) }); });
+    for (const k of P.keys) {
+      const alts = [{ term: k.key, w: 1, k: 0 }];
+      if (k.alt) alts.push({ term: k.alt, w: k.kind === 'statute' ? 0.8 : 1, k: 0 });
+      C.push({ kind: k.kind, q: k.key, pos: -1, side: '', phrase: -1, alts, W: k.W });
+    }
+    return C;
+  }
+
+  function bsearch(a, x) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; } return lo; }
+
+  // every occurrence of concept c in record d: [{f, pos, len, w, k}]
+  function occ(c, d) {
+    const o = [];
+    for (const a of c.alts) {
+      const P = M.post.get(a.term); if (!P) continue;
+      for (let j = bsearch(P.docs, d); j < P.docs.length && P.docs[j] === d; j++) { const code = P.codes[j]; o.push({ f: code >> 9, pos: (code >> 4) & 31, len: code & 15, w: a.w, k: a.k }); }
+    }
+    return o;
+  }
+
+  function rank(P) {
+    const C = concepts(P).filter(c => c.W > 0), nC = C.length;
+    if (!nC) return { C, hits: [], counts: {} };
+    const req = C.filter(c => !c.opt), Wsum = req.reduce((s, c) => s + c.W, 0) || 1, Wavg = Wsum / (req.length || 1);
+    const N = M.Ntot, mark = M.mark, pre = M.pre, touched = [];
+    while (M.cS.length < nC) { M.cS.push(new Float32Array(N)); M.cM.push(new Float32Array(N)); }
+    C.forEach((c, i) => {
+      const cS = M.cS[i], cM = M.cM[i];
+      for (const a of c.alts) {
+        const P = M.post.get(a.term); if (!P || !P.docs.length) continue;
+        // another form of the word is never worth more than the word itself ("smiths" for "smith")
+        const id = c.kind === 'word' ? Math.min(idf(Math.max(1, dfOf(a.term))), c.Wq) : c.W, docs = P.docs, codes = P.codes;
+        a.df = docs.length;
+        for (let p = 0; p < docs.length;) {
+          const d = docs[p]; let tf = 0, fm = 0;
+          while (p < docs.length && docs[p] === d) {
+            const code = codes[p++], f = code >> 9;
+            if (f === 7) { tf += 1; fm = 1; }
+            else if (!(code & 15)) { tf += W_F[f] * T.initials; if (COV_F[f] * T.initials > fm) fm = COV_F[f] * T.initials; }   // initials ("FEC")
+            else { tf += W_F[f] / (1 - B_F[f] + B_F[f] * (code & 15) / M.avg[f]); if (COV_F[f] > fm) fm = COV_F[f]; }
+          }
+          const sc = a.w * id * ((tf * (K1 + 1)) / (tf + K1) + DELTA), mm = a.w * fm;
+          if (!mark[d]) { mark[d] = 1; touched.push(d); }
+          if (sc > cS[d]) cS[d] = sc;
+          if (mm > cM[d]) cM[d] = mm;
+        }
+      }
+    });
+    // first pass: coverage x BM25F + prior; the best TOPK of each kind go on to the second
+    const per = {}, counts = {}, hits = [];
+    for (const d of touched) {
+      let cov = 0, sc = 0;
+      for (let i = 0; i < nC; i++) { const m = M.cM[i][d]; if (m > 0) { if (C[i].opt) sc += T.optW * M.cS[i][d]; else { cov += C[i].W * m; sc += M.cS[i][d]; } } }
+      const cv = cov / Wsum, t = M.typeOf[d];
+      pre[d] = Math.pow(cv, T.cov) * sc * (1 + T.prior * M.prior[d]);
+      (per[t] || (per[t] = [])).push(d);
+      if (cv >= (nC > 1 ? 0.5 : 0.99)) counts[TYPE_LIST[t]] = (counts[TYPE_LIST[t]] || 0) + 1;
+    }
+    for (const t in per) {
+      const L = per[t];
+      L.sort((a, b) => pre[b] - pre[a]);
+      for (const d of L.slice(0, TOPK)) hits.push(rerank(P, C, d, Wsum, Wavg));
+    }
+    // clear the scratch arrays
+    for (const d of touched) { mark[d] = 0; for (let i = 0; i < nC; i++) { M.cS[i][d] = 0; M.cM[i][d] = 0; } }
+    hits.sort((a, b) => b.s - a.s);
+    return { C, hits, counts, Wsum };
+  }
+
+  function rerank(P, C, d, Wsum, Wavg) {
+    const nC = C.length, O = C.map(c => occ(c, d));
+    let cov = 0, sc = 0, typo = false, keyKind = '';
+    for (let i = 0; i < nC; i++) {
+      const m = M.cM[i][d]; if (!(m > 0)) continue;
+      if (C[i].opt) { sc += T.optW * M.cS[i][d]; continue; }
+      cov += C[i].W * m; sc += M.cS[i][d];
+      if (C[i].kind !== 'word') { if (C[i].kind === 'cite' || C[i].kind === 'docket' || C[i].kind === 'statute') keyKind = keyKind || C[i].kind; continue; }
+      const best = O[i].reduce((b, o) => (!b || o.w > b.w ? o : b), null);
+      if (best && best.k === 3) typo = true;
+    }
+    const cv = cov / Wsum;
+    // proximity: neighbouring query words found next to each other, in order, in the same field
+    let prox = 0, phraseOk = true;
+    const words = C.map((c, i) => [c, i]).filter(([c]) => c.kind === 'word');
+    for (let x = 0; x + 1 < words.length; x++) {
+      const [ci, i] = words[x], [cj, j] = words[x + 1];
+      const inPhrase = ci.phrase >= 0 && ci.phrase === cj.phrase;
+      if (!O[i].length || !O[j].length) { if (inPhrase) phraseOk = false; continue; }
+      const dq = cj.pos - ci.pos;
+      let best = 0;
+      for (const a of O[i]) for (const b of O[j]) {
+        if (a.f !== b.f || a.f > 3 || a.pos >= 31 || b.pos >= 31) continue;
+        const dp = b.pos - a.pos;
+        const v = dp === dq ? 1 : (dp > 0 && Math.abs(dp - dq) <= 1) ? 0.8 : (dp !== 0 && Math.abs(dp) <= 3) ? T.near / T.prox : 0;
+        if (v * Math.min(a.w, b.w) > best) best = v * Math.min(a.w, b.w);
+      }
+      prox += T.prox * best * Math.min(ci.W, cj.W);
+      if (inPhrase && best < 0.8) phraseOk = false;
+    }
+    // exactness: a party or name every word of which the query holds (counting singular/plural, not typos or prefixes)
+    const inF = [new Set(), new Set(), new Set()], flen = [0, 0, 0], ppl = [], ini = [false, false];
+    const tp = TYPE_LIST[M.typeOf[d]], person = tp === 'justice' || tp === 'judge' || tp === 'author';
+    let surname = false, exTypo = false;
+    for (let i = 0; i < nC; i++) {
+      if (C[i].kind !== 'word') continue;
+      for (const o of O[i]) {
+        if (o.k === 3 && o.w >= 0.6) exTypo = true;   // one typo still names the party, at a discount
+        else if (o.k > 1 && !(o.k === 2 && P.typeahead && i === nC - 1)) continue;
+        if (o.f <= 1 && o.len === 0) { ini[o.f] = true; continue; }
+        if (o.f <= 2) { inF[o.f].add(i); flen[o.f] = o.len; if (person && o.f === 0 && o.len > 1 && o.pos === o.len - 1) surname = true; }
+        else if (o.f === 3) ppl.push([o.pos, i, o.len]);
+      }
+    }
+    const twoParty = M.two[d] === 1;
+    let ex = 0, whole = false;
+    const cov0 = (flen[0] > 0 && inF[0].size >= flen[0]) || (ini[0] && !inF[0].size), cov1 = (flen[1] > 0 && inF[1].size >= flen[1]) || (ini[1] && !inF[1].size);
+    if (cov0 || cov1) ex += T.exact;
+    // both parties named in full: the query must name them apart ("Marshall" alone fills Marshall v. Marshall only once)
+    let both = cov0 && cov1;
+    if (both && !P.words.some(w => w.side)) { const u = new Set([...inF[0], ...inF[1]]); both = u.size >= 2; }
+    if ((cov0 && !twoParty) || both) { ex += T.whole; whole = true; }
+    // a person named by surname alone ("Scalia", "Judge Pan") is named as people usually name them
+    else if (surname && !cov0) { ex += T.exact + T.whole * T.surname; whole = true; }
+    if (!cov0 && !cov1 && flen[2] && inF[2].size >= flen[2]) ex += T.exact * 0.6;
+    if (ppl.length) {
+      ppl.sort((a, b) => a[0] - b[0]);
+      let run = new Set([ppl[0][1]]), need = ppl[0][2];
+      for (let k = 1; k <= ppl.length; k++) {
+        if (run.size >= need) { ex += T.people; break; }
+        if (k === ppl.length) break;
+        if (ppl[k][0] === ppl[k - 1][0]) continue;
+        if (ppl[k][0] - ppl[k - 1][0] <= 2) run.add(ppl[k][1]); else { run = new Set([ppl[k][1]]); need = ppl[k][2]; }
+      }
+    }
+    if (exTypo) ex *= T.typoEx;
+    // "A v. B": the sides line up with the parties (or are swapped, as captions sometimes are)
+    let side = 0;
+    if (P.words.some(w => w.side)) {
+      let ok = 0, sw = 0, n = 0;
+      for (let i = 0; i < nC; i++) {
+        const c = C[i]; if (!c.side || !O[i].length) continue;
+        n++;
+        if (O[i].some(o => o.f === (c.side === 'A' ? 0 : 1))) ok++;
+        else if (O[i].some(o => o.f === (c.side === 'A' ? 1 : 0))) sw++;
+      }
+      if (n && ok === n) side = T.side;
+      // the parties the other way round are usually another case ("United States v. Katz" for "Katz v. United States")
+      else if (n && ok + sw === n) { side = T.swap; ex *= T.swapEx; }
+    }
+    let s = Math.pow(cv, T.cov) * (sc + (prox + side * Wavg) * (cv > 0.99 ? 1 : 0.5) + ex * Wavg * cv) * (1 + T.prior * M.prior[d]);
+    if (!phraseOk) s *= T.phrase;
+    s *= (TYPEW[tp] || 1) * (tp === 'case' ? T.caseW : 1);
+    if (P.pref && P.pref === tp) s *= (tp === 'justice' || tp === 'judge') ? T.prefPerson : T.pref;
+    // 0-100: an exact, complete, prominent match scores about 100
+    const ideal = (Wsum * (1 + DELTA) * 1.05 + (C.some(c => c.kind === 'word') ? (T.exact + T.whole) * Wavg : 0)) * (1 + T.prior * 0.75);
+    const score = Math.max(1, Math.min(100, 100 * s / ideal));
+    let all = true;
+    for (let i = 0; i < nC; i++) if (!C[i].opt && !(M.cM[i][d] > 0)) all = false;
+    return { d, s, score, cov: cv, all, typo, whole, keyKind, tp, ex, prox };
+  }
+
+  /* ------------------------------------------------------------ the clause shortcuts of the old search, kept */
+  const AMEND = {
+    1: ['free-speech', 'free-press', 'establishment', 'free-exercise', 'assembly-petition'], 2: ['second-amendment'], 3: ['third-amendment'], 4: ['fourth-amendment'],
+    5: ['due-process-5', 'self-incrimination', 'double-jeopardy', 'takings', 'grand-jury'], 6: ['sixth-trial', 'confrontation', 'counsel'], 7: ['seventh-amendment'],
+    8: ['eighth-amendment'], 9: ['ninth-amendment'], 10: ['tenth-amendment'], 14: ['equal-protection', 'due-process-14', 'citizenship-clause', 'privileges-or-immunities']
+  };
+  const PHRASES = [[/cruel and unusual(?: punishments?)?|death penalty/, ['eighth-amendment']], [/search and seizure|unreasonable search/, ['fourth-amendment']], [/bear arms|gun rights/, ['second-amendment']],
+    [/bill of rights/, ['free-speech', 'establishment', 'second-amendment', 'fourth-amendment', 'due-process-5']], [/miranda rights|remain silent|plead the fifth/, ['self-incrimination']],
+    [/separation of church|church and state/, ['establishment']], [/freedom of speech|free expression/, ['free-speech']], [/freedom of religion/, ['free-exercise', 'establishment']],
+    [/freedom of the press/, ['free-press']], [/eminent domain/, ['takings']], [/income tax/, ['sixteenth-amendment']], [/electoral college/, ['twelfth-amendment', 'electors-appointment']]];
+  const AORD = Object.assign({ fourteenth: 14, '14th': 14 }, ORDN);
+  // the clauses a phrase means, and whether the query is little more than that phrase (then they go first)
+  function clauseHints(raw) {
+    const q = norm(raw), out = new Map(), nq = q.split(' ').filter(w => w && !STOP.has(w)).length;
+    let used = 0;
+    const ma = /(?:^|\s)(\d{1,2}|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|fourteenth|\d+(?:st|nd|rd|th))\s+(?:amendment|amend)\b/.exec(q);
+    // not "twenty fifth amendment"
+    if (ma && !/(twenty|thirty)\s*$/.test(q.slice(0, ma.index + (ma[0].charAt(0) === ' ' ? 1 : 0)))) {
+      (AMEND[AORD[ma[1]] || parseInt(ma[1], 10)] || []).forEach((id, i) => out.set(id, 91 - i));
+      used = 2;
+    }
+    for (const [re, ids] of PHRASES) { const m = re.exec(q); if (m) { ids.forEach((id, i) => { if (!out.has(id)) out.set(id, 86 - i); }); used = Math.max(used, m[0].split(' ').filter(w => !STOP.has(w)).length); } }
+    out.lead = out.size > 0 && nq - used <= 0;
+    return out;
+  }
+
+  /* ------------------------------------------------------------ one query -> every kind of hit */
+  const ORDER = ['case', 'circuit', 'justice', 'judge', 'author', 'book', 'statute', 'clause', 'guide', 'corner', 'work', 'mention', 'article'];
+  const SHOW = { case: 6, circuit: 6, justice: 4, judge: 4, author: 5, book: 5, statute: 5, clause: 5, guide: 4, corner: 5, work: 4, mention: 6, article: 6 };
+  const FULL = 100;
+
+  function search(q0, opts) {
+    opts = opts || {};
+    const raw = String(q0 || '').replace(/[“”]/g, '"').trim();
+    const R = { q: raw, ws: [], groups: {}, info: {}, best: null, counts: {} };
+    if (!raw) return Promise.resolve(R);
+    return ensureIndex().then(() => {
+      const P = parse(raw, !!opts.typeahead);
+      R.info = P.info; R.ws = P.ws.slice();
+      const C = concepts(P), hints = clauseHints(raw), terms = [];
+      for (const c of C) for (const a of c.alts) terms.push(a.term);
+      for (const id of hints.keys()) terms.push('#cl:' + id);
+      const fallback = (P.usCite || P.usVol) ? ensureCases().catch(() => null) : Promise.resolve();
+      return Promise.all([loadTerms(terms), fallback]).then(() => {
+        const r = rank(P);
+        R.rank = r; R.parsed = P;
+        // highlight what matched: the query words and the spellings the index had
+        for (const c of r.C) for (const a of c.alts) if (c.kind === 'word' && a.w >= 0.6 && a.df && !R.ws.includes(a.term)) R.ws.push(a.term);
+        // what to show: the best of each kind
+        const take = {}, list = [], floor = r.C.length > 1 ? 0.34 : 0.5;
+        for (const h of r.hits) {
+          if (h.cov < floor) continue;
+          const n = take[h.tp] || 0;
+          const cap = opts.type ? (h.tp === opts.type ? FULL : 1) : opts.typeahead ? 4 : SHOW[h.tp] + 1;
+          if (n >= cap) continue;
+          take[h.tp] = n + 1; list.push(h);
+        }
+        // clause shortcuts ("First Amendment", "cruel and unusual")
+        const top = list.reduce((m, x) => Math.max(m, x.s || 0), 0), topSc = list.reduce((m, x) => Math.max(m, x.score || 0), 0);
+        for (const [id, sc] of hints) {
+          const p = M.post.get('#cl:' + id);
+          if (!p || !p.docs.length) continue;
+          const d = p.docs[0], h = list.find(x => x.d === d);
+          // a curated meaning of the phrase ("cruel and unusual" is the Eighth Amendment) goes first when the query is
+          // that phrase; inside a longer query ("The Bill of Rights: Creation and Reconstruction") it only joins in
+          if (!hints.lead && !h) continue;
+          const s2 = hints.lead ? top + (sc - 80) / 100 : (h ? h.s : 0), sc2 = hints.lead ? Math.max(sc, topSc) : sc;
+          if (h) { h.score = Math.max(h.score, sc2); h.s = Math.max(h.s, s2); if (hints.lead) h.keyKind = 'clause'; }
+          else list.push({ d, s: s2, score: sc2, cov: 1, all: true, tp: 'clause', keyKind: 'clause' });
+        }
+        return loadBlocks(list.map(h => h.d)).then(() => {
+          for (const h of list) {
+            const v = show(h.d); if (!v) continue;
+            v.score = h.score; v.s = h.s; v.d = h.d;
+            v.note = h.keyKind === 'cite' ? 'citation' : h.keyKind === 'docket' ? 'docket ' + (P.info.docket || '') : h.typo ? 'closest spelling' : '';
+            v.whole = !!h.whole; v.exact = h.ex > 0; v.key = !!h.keyKind && h.keyKind !== 'clause'; v.cov = h.cov || 0; v.all = !!h.all; v.typo = !!h.typo;
+            (R.groups[v.type] || (R.groups[v.type] = [])).push(v);
+          }
+          for (const t in R.groups) R.groups[t].sort(byRank);
+          R.counts = Object.assign({}, r.counts);
+          for (const t in R.groups) R.counts[t] = Math.max(R.counts[t] || 0, R.groups[t].length);
+          // a U.S. Reports citation the index lacks: a page inside a case, or a whole volume (from the case list)
+          if (CP && (P.usCite || P.usVol) && !(R.groups.case || []).some(c => c.note === 'citation')) usFallback(P, R);
+          R.caseTotal = R.counts.case || 0;
+          pickBest(R);
+          if (!opts.noArticles && core() && core().runSearch) articlesInto(R, raw);
+          return R;
+        });
+      });
+    });
+  }
+  function usFallback(P, R) {
+    const add = (o, score, note) => {
+      const r = o.r;
+      (R.groups.case || (R.groups.case = [])).push({ type: 'case', id: r[0], title: r[1], meta: [r[2], r[3], r[4] && 'vote ' + r[4]].filter(Boolean).join(' · '), href: '#/case/' + r[0], score, note, flag: r[6] ? 1 : 0, key: true });
+    };
+    if (P.usCite) {
+      const [vol, pg] = P.usCite, list = CP.vols.get(vol) || [];
+      const hit = CP.byCite.get(vol + ' ' + pg);
+      if (hit) add(hit, 100, 'citation');
+      else { let prev = null; for (const o of list) { if (o.pg <= pg) prev = o; else break; } if (prev && pg - prev.pg < 200) add(prev, 90, `page ${pg} falls within this case (it starts at ${prev.pg})`); }
+    } else if (P.usVol) for (const o of (CP.vols.get(P.usVol) || []).slice(0, 60)) add(o, 70, 'volume ' + P.usVol);
+    if (!R.groups.case) return;
+    R.groups.case.sort((a, b) => b.score - a.score);
+    R.counts.case = Math.max(R.counts.case || 0, R.groups.case.length);
+    if (P.usVol) R.info.cite = P.usVol + ' U.S.';
+  }
+  const nameKey = t => toks(String(t).replace(/\s*\(\d\)\s*$/, '').replace(/\(in re [^)]*\)/i, '')).filter(w => !STOP.has(w)).join(' ');
+  // two results that are one thing seen twice: the same name, or one name inside the other, between kinds that can be the
+  // same thing (a case and its appeal, a clause and its Guide topic, a judge who became a justice and the byline they wrote)
+  const KIN = [['case', 'circuit'], ['clause', 'guide'], ['clause', 'corner'], ['guide', 'corner'], ['justice', 'judge'], ['justice', 'author'], ['judge', 'author']];
+  const kin = (a, b) => a === b || KIN.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+  const PERSON_T = { justice: 1, judge: 1, author: 1 };
+  const yearOf = c => { for (const part of String(c.meta || '').split(' · ')) { const m = /^(1[6-9]\d\d|20\d\d)(?:-\d\d-\d\d)?$/.exec(part.trim()); if (m) return +m[1]; } return 0; };
+  function sameThing(a, b) {
+    if (!kin(a.type, b.type)) return false;
+    // decisions years apart are different cases, whatever their names ("United States v. Smith")
+    if ((a.type === 'case' || a.type === 'circuit') && (b.type === 'case' || b.type === 'circuit')) {
+      const ya = yearOf(a), yb = yearOf(b);
+      if (!ya || !yb || Math.abs(ya - yb) > (a.type === b.type ? 3 : 6)) return false;
+    }
+    const ka = nameKey(a.title).replace(/ clause$/, ''), kb = nameKey(b.title).replace(/ clause$/, '');
+    if (ka === kb) return true;
+    const A = new Set(ka.split(' ')), B = new Set(kb.split(' ')), [sm, bg] = A.size <= B.size ? [A, B] : [B, A];
+    if (sm.size < 2 && !(PERSON_T[a.type] && PERSON_T[b.type])) return false;
+    for (const w of sm) if (!bg.has(w)) return false;
+    return true;
+  }
+  // order: the shown score, then the unrounded one (scores of 100 are capped)
+  const byRank = (a, b) => b.score - a.score || (b.s || 0) - (a.s || 0);
+  // the best guess: a convincing top hit that stands clear of the next one (or matches a citation, docket or whole name)
+  function pickBest(R) {
+    const all = [];
+    for (const t of ORDER) if (t !== 'article' && t !== 'mention') for (const c of R.groups[t] || []) all.push(c);
+    all.sort(byRank);
+    let top = all[0];
+    R.best = null;
+    if (!top) return;
+    // the Supreme Court's decision of the same case goes before the appeal below it ("Planned Parenthood v. Casey")
+    if (top.type === 'circuit') { const sc = all.find(c => c.type === 'case' && c.score >= top.score - 15 && sameThing(c, top)); if (sc) top = sc; }
+    // other decisions in the same case (Brown I and II, rehearings, the appeal below) and the same thing under another
+    // kind are not rivals
+    const next = all.find(c => c !== top && c.href !== top.href && !sameThing(c, top));
+    // the lead over the next, in points of the shown score or (where both are capped at 100) of the raw one
+    const gap = !next ? 100 : Math.max(top.score - next.score, top.s && next.s ? 100 * (top.s - next.s) / top.s : 0);
+    if (top.key && top.all && top.score >= 40) R.best = top;
+    else if (top.score >= 60) { if (top.key || gap >= 4 || (top.whole && gap >= 1.5 && !(next && next.exact))) R.best = top; }
+    // every word found and nothing else comes near: "Brown v Board of Educaton", "Caroline Leavitt"
+    else if (top.all && top.score >= 45 && gap >= 8) R.best = top;
+    else if (top.typo && top.all && top.score >= 25 && (!next || next.score < top.score * 0.6)) R.best = top;
+    R.info.fuzzy = !!(R.best && R.best.note === 'closest spelling');
+  }
+  function articlesInto(R, raw) {
+    const aq = raw.replace(/(^|\s)vs?\.?(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim() || raw;
+    const st = { q: aq, topic: '', clause: '', j: [], from: 0, to: 0, sort: 'relevance', unread: 0, page: 1 };
+    const res = core().runSearch(st).results;
+    R.articles = res;
+    R.counts.article = res.length;
+    R.groups.article = res.slice(0, 8).map(a => ({ type: 'article', id: a.id, title: a.t, meta: [a.a.slice(0, 2).join(', '), a.y].filter(Boolean).join(' · '), href: core().articleHref(a), score: 30, a }));
+  }
+  // the old name (it returns a promise now)
+  const analyze = (q, opts) => search(q, opts);
 
   /* ------------------------------------------------------------ types */
   const SVG = p => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const SCALES = SVG('<path d="M12 4v16M7 20h10M4 7h16M4 7l-2.5 6a2.5 2.5 0 0 0 5 0zM20 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>');
+  const PERSON = SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>');
   const TYPES = {
-    case: { label: 'Case', plural: 'Cases', icon: SVG('<path d="M12 4v16M7 20h10M4 7h16M4 7l-2.5 6a2.5 2.5 0 0 0 5 0zM20 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>') },
-    justice: { label: 'Justice', plural: 'Justices', icon: SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>') },
+    case: { label: 'Supreme Court', plural: 'Supreme Court cases', icon: SCALES },
+    circuit: { label: 'Court of appeals', plural: 'Courts of appeals', icon: SCALES },
+    justice: { label: 'Justice', plural: 'Justices', icon: PERSON },
+    judge: { label: 'Appeals judge', plural: 'Appeals judges', icon: PERSON },
     author: { label: 'Author', plural: 'Authors', icon: SVG('<path d="M4 20l1-4L16.5 4.5l3 3L8 19zM14 7l3 3"/>') },
     book: { label: 'Book', plural: 'Books', icon: SVG('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>') },
     statute: { label: 'Statute', plural: 'Statutes', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18" text-anchor="middle" font-size="18" font-family="serif" fill="currentColor">§</text></svg>' },
@@ -104,275 +682,29 @@
     guide: { label: 'Guide topic', plural: 'Guide', icon: SVG('<path d="M12 4 2 9l10 5 10-5zM6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/>') },
     corner: { label: 'Originalist’s Corner', plural: 'Corner', icon: SVG('<path d="M8 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V6a2 2 0 0 0-2-2zM11 9h5M11 13h5"/>') },
     work: { label: 'Library text', plural: 'Library', icon: SVG('<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>') },
+    mention: { label: 'In opinion text', plural: 'In opinion text', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5"/>') },
     article: { label: 'Article', plural: 'Articles', icon: SVG('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>') }
   };
-  const ORDER = ['case', 'justice', 'author', 'book', 'statute', 'clause', 'guide', 'corner', 'work', 'article'];
 
-  /* ------------------------------------------------------------ finding */
-  const ORD = { first: 1, '1st': 1, second: 2, '2nd': 2, third: 3, '3rd': 3, fourth: 4, '4th': 4, fifth: 5, '5th': 5, sixth: 6, '6th': 6, seventh: 7, '7th': 7, eighth: 8, '8th': 8, ninth: 9, '9th': 9, tenth: 10, '10th': 10, fourteenth: 14, '14th': 14 };
-  const AMEND = {
-    1: ['free-speech', 'free-press', 'establishment', 'free-exercise', 'assembly-petition'], 2: ['second-amendment'], 3: ['third-amendment'], 4: ['fourth-amendment'],
-    5: ['due-process-5', 'self-incrimination', 'double-jeopardy', 'takings', 'grand-jury'], 6: ['sixth-trial', 'confrontation', 'counsel'], 7: ['seventh-amendment'],
-    8: ['eighth-amendment'], 9: ['ninth-amendment'], 10: ['tenth-amendment'], 14: ['equal-protection', 'due-process-14', 'citizenship-clause', 'privileges-or-immunities']
+  const KIND = {
+    case: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note && /citation|page/.test(c.note) ? 'a case citation' : 'a Supreme Court case',
+    circuit: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note === 'citation' ? 'a case citation' : 'a federal court of appeals decision',
+    justice: () => 'a justice', judge: () => 'a federal appeals judge', author: () => 'an author', book: () => 'a book',
+    statute: () => 'a statute', clause: () => 'a constitutional clause', guide: () => 'a Guide topic', corner: () => 'an Originalist’s Corner topic', work: () => 'a library text'
   };
-  const PHRASES = [[/cruel and unusual|death penalty/, ['eighth-amendment']], [/search and seizure|unreasonable search/, ['fourth-amendment']], [/bear arms|gun rights/, ['second-amendment']],
-    [/bill of rights/, ['free-speech', 'establishment', 'second-amendment', 'fourth-amendment', 'due-process-5']], [/miranda rights|remain silent|plead the fifth/, ['self-incrimination']],
-    [/separation of church|church and state/, ['establishment']], [/freedom of speech|free expression/, ['free-speech']], [/freedom of religion/, ['free-exercise', 'establishment']],
-    [/freedom of the press/, ['free-press']], [/eminent domain/, ['takings']], [/income tax/, ['sixteenth-amendment']], [/electoral college/, ['twelfth-amendment', 'electors-appointment']]];
-
-  function lastNum(s) { const m = /(\d+)/.exec(s); return m ? +m[1] : 0; }
-  const caseImpact = r => r[3] >= 2012 ? Math.max(r[5], 3000) : r[5];   // citation counts don't reach the newest decisions
-  const caseRow = (o, score, note) => ({ type: 'case', id: o.r[0], title: o.r[1], meta: [o.r[2], o.r[3], o.r[4] && 'vote ' + o.r[4]].filter(Boolean).join(' · '), href: '#/case/' + o.r[0], score, note, rec: o.r });
-
-  function findCases(raw, ws, hasV) {
-    const out = [], info = {};
-    const q = norm(raw);
-    // 1. a U.S. Reports citation, with or without a pin page; or a bare volume
-    const mc = /(?:^|\s)(\d{1,3}) ?u ?s ?(\d{1,4})?(?:\s|$)/.exec(q.replace(/\bus\b/g, 'u s')) || /^(\d{1,3}) ?u ?s ?(\d{1,4})?$/.exec(q.replace(/\./g, ' '));
-    if (mc) {
-      const vol = +mc[1], pg = mc[2] ? +mc[2] : 0;
-      info.cite = pg ? vol + ' U.S. ' + pg : vol + ' U.S.';
-      if (pg) {
-        const hit = CP.byCite.get(vol + ' ' + pg);
-        if (hit) out.push(caseRow(hit, 100, 'citation'));
-        else {
-          const list = CP.vols.get(vol) || [];
-          let prev = null; for (const o of list) { if (o.pg <= pg) prev = o; else break; }
-          if (prev && pg - prev.pg < 200) out.push(caseRow(prev, 90, `page ${pg} falls within this case (it starts at ${prev.pg})`));
-        }
-      } else for (const o of (CP.vols.get(vol) || []).slice(0, 60)) out.push(caseRow(o, 70, 'volume ' + vol));
-      if (out.length) return { list: out, info };
-    }
-    // 2. a docket number
-    const md = /(?:^|\s)(\d{2})[- ](\d{1,5})(?:\s|$)/.exec(q);
-    if (md && !/^\d{4}$/.test(md[1] + md[2])) {
-      const d = md[1] + '-' + md[2], hits = CP.byDocket.get(d);
-      if (hits) { info.docket = d; return { list: hits.map(o => caseRow(o, 97, 'docket ' + d)).slice(0, 12), info }; }
-    }
-    // 3. a case name, forgiving of "vs.", of dropped words and of misspellings
-    let ws2 = ws.filter(w => !STOP.has(w));
-    const yr = ws2.find(w => /^(1[78]|20)\d\d$/.test(w));
-    if (yr && ws2.length > 1) ws2 = ws2.filter(w => w !== yr);
-    else if (yr) return { list: CP.rows.filter(o => String(o.r[3]) === yr).sort((a, b) => b.r[5] - a.r[5]).slice(0, 40).map(o => caseRow(o, 40, 'decided ' + yr)), info };
-    if (!ws2.some(w => /^[a-z]{3,}$/.test(w))) return { list: out, info };   // numbers and fragments alone are not a case name
-    const run = fuzzy => {
-      const res = [];
-      for (const o of CP.rows) {
-        if (yr && String(o.r[3]) !== yr) continue;
-        const m = matchAll(ws2, o.t, fuzzy);
-        if (!m) continue;
-        res.push([m, o]);
-      }
-      return res;
-    };
-    let hits = run(false), fuzzy = false;
-    if (!hits.length && ws2.join('').length >= 4) { hits = run(true); fuzzy = true; }
-    const scored = hits.map(([m, o]) => {
-      const cov = Math.min(1, ws2.length / Math.max(1, o.t.length));
-      const imp = Math.log10(caseImpact(o.r) + 1) / 4.5 * 10;
-      let s;
-      if (hasV && m >= 2.99 && cov >= 0.99) s = 96;
-      else if (hasV) s = 78 + (m - 1) * 3 + cov * 6 + imp * 0.3;
-      else if (ws2.length === 1 && caseImpact(o.r) >= 800) s = 58 + (m - 1) * 2 + cov * 1.5 + imp * 0.9;
-      else if (ws2.length > 1 && m >= 2.99 && cov >= 0.99) s = 90;
-      else if (ws2.length > 1) s = 60 + (m - 1) * 3 + cov * 6 + imp * 0.4;
-      else s = 45 + (m - 1) * 2 + cov * 4 + imp * 0.4;
-      if (fuzzy) s -= 12;
-      return [Math.min(99, s) + imp * 0.01, o];
-    }).sort((a, b) => b[0] - a[0]);
-    info.fuzzy = fuzzy;
-    return { list: scored.slice(0, 60).map(([s, o]) => caseRow(o, s, fuzzy ? 'closest spelling' : '')), info, total: scored.length };
-  }
-
-  function findJustices(ws0) {
-    const ws = ws0.filter(w => !STOP.has(w));
-    if (!ws.length) return [];
-    const run = fuzzy => IDX.Jp.map(p => [matchAll(ws, p.toks, fuzzy), p]).filter(x => x[0]);
-    let hits = run(false), fz = false;
-    if (!hits.length && ws.join('').length >= 5) { hits = run(true); fz = true; }
-    return hits.map(([m, p]) => {
-      const r = p.r; let s;
-      if (ws.length >= 2 && m >= 2.99) s = 93;
-      else if (ws.length === 1 && p.last === ws[0]) s = 82 + (r[4] === 0 ? 3 : Math.min(2, (r[4] - 1800) / 100));
-      else s = 52 + m * 3;
-      if (fz) s -= 6;
-      const yrs = r[3] ? `${r[3]}–${r[4] || 'present'}` : '';
-      return { type: 'justice', id: r[0], title: r[1], meta: [r[5], yrs].filter(Boolean).join(' · '), href: '#/justice/' + r[0], score: s, note: fz ? 'closest spelling' : '' };
-    }).sort((a, b) => b.score - a.score).slice(0, 12);
-  }
-
-  function findAuthors(ws0) {
-    const ws = ws0.filter(w => !STOP.has(w) && w.length > 1);
-    if (!ws.length) return [];
-    const A = prepAuthors();
-    const run = fuzzy => { const o = []; for (const a of A) { const m = matchAll(ws, a.toks, fuzzy); if (m) o.push([m, a]); } return o; };
-    let hits = run(false), fz = false;
-    if (!hits.length && ws.join('').length >= 5) { hits = run(true); fz = true; }
-    return hits.map(([m, a]) => {
-      let s;
-      const nt = a.toks.filter(t => t.length > 1).length;
-      if (ws.length >= 2 && m >= 2.99) s = 88 + (nt === ws.length ? 2 : 0);
-      else if (ws.length === 1 && m >= 2.99 && a.toks[a.toks.length - 1] === ws[0]) s = 66 + Math.min(8, Math.log10(a.n + 1) * 5);
-      else if (fz && ws.length === 1 && wscore(ws[0], [a.toks[a.toks.length - 1]], true)) s = 66 + Math.min(6, Math.log10(a.n + 1) * 4);   // a misspelt surname
-      else s = 45 + m * 3;
-      if (fz) s -= 4;
-      return { type: 'author', id: a.k, title: a.name, meta: `${a.n} article${a.n === 1 ? '' : 's'} in the index`, href: core().authorHref(a.name), score: s, n: a.n, note: fz ? 'closest spelling' : '' };
-    }).sort((a, b) => b.score - a.score || b.n - a.n).slice(0, 20);
-  }
-
-  function findBooks(ws0, q) {
-    const ws = ws0.filter(w => !STOP.has(w));
-    if (!ws.length) return [];
-    const qn = ws.join(' ');
-    const run = fuzzy => IDX.Bp.map(p => [matchAll(ws, p.toks, fuzzy), p]).filter(x => x[0]);
-    let hits = run(false), fz = false;
-    if (!hits.length && ws.join('').length >= 5) { hits = run(true); fz = true; }
-    return hits.map(([m, p]) => {
-      const r = p.r; let s;
-      const inTitle = matchAll(ws, p.tt, false) >= 2.99;
-      const ttl = p.title.replace(/ and /g, ' ');
-      if (ttl === qn || ttl.replace(/^the /, '') === qn) s = 94;
-      else if (inTitle && ws.length >= 2) s = 80 + Math.min(6, Math.log10((r[4] || 0) + 1) * 2);
-      else if (inTitle) s = 52 + Math.min(8, Math.log10((r[4] || 0) + 1) * 3);
-      else s = 46 + m * 2;
-      if (fz) s -= 12;
-      return { type: 'book', id: r[0], title: r[1], meta: [r[2].slice(0, 2).join(', ') + (r[2].length > 2 ? ' et al.' : ''), r[3]].filter(Boolean).join(' · '), href: '#/book/' + r[0], score: s, note: fz ? 'closest spelling' : '' };
-    }).sort((a, b) => b.score - a.score).slice(0, 12);
-  }
-
-  function findStatutes(raw, ws0) {
-    const out = [], q = norm(raw);
-    // "42 U.S.C. 1983", "42 USC § 1983", "section 1983", "§ 1983"
-    const mu = /(\d{1,2}) ?u ?s ?c ?§*\s*(\d+[a-z]?)/.exec(q.replace(/§/g, ' § '));
-    const ms = /(?:§|section|sec)\s*(\d{3,5})\b/.exec(q.replace(/\bsec\b/, 'section'));
-    for (const p of IDX.Sp) {
-      const n = norm(p.r[1]).replace(/§/g, ' ');
-      if (mu && new RegExp('(^| )' + mu[1] + ' u s c (formerly )?' + mu[1] + '?\\s*' + mu[2] + '( |$)').test(n.replace(/ +/g, ' '))) out.push({ p, s: 100 });
-      else if (mu && n.replace(/ +/g, ' ').includes(mu[1] + ' u s c ' + mu[2])) out.push({ p, s: 100 });
-      else if (ms && new RegExp('(^| )' + ms[1] + '( |$)').test(n.replace(/ +/g, ' '))) out.push({ p, s: 91 });
-    }
-    if (!out.length) {
-      const ws = ws0.filter(w => !STOP.has(w) && !/^\d+$/.test(w));
-      if (ws.length) {
-        const specific = ws.filter(w => !GENERIC.has(w));
-        const run = fuzzy => IDX.Sp.map(p => [matchAll(ws, p.toks, fuzzy), p]).filter(x => x[0]);
-        let hits = run(false), fz = false;
-        if (!hits.length && ws.join('').length >= 6) { hits = run(true); fz = true; }
-        for (const [m, p] of hits) {
-          const ttl = norm(p.r[2] + ' ' + p.r[1]), nm = norm(p.r[1]);
-          let s;
-          if (nm === ws.join(' ') || norm(p.r[2]) === ws.join(' ')) s = 93;
-          else if (specific.length && ws.length >= 2 && m >= 2.99) s = 82;
-          else if (specific.length && m >= 2.99) s = 56 + Math.min(6, Math.log10(p.r[3] + 1) * 3);
-          else s = 40 + m * 2;
-          if (fz) s -= 12;
-          out.push({ p, s, fz });
-        }
-      }
-    }
-    return out.map(({ p, s, fz }) => ({ type: 'statute', id: p.r[0], title: p.r[1], meta: [p.r[2] && p.r[2] !== p.r[1] ? p.r[2] : '', p.r[3] ? `${p.r[3]} Supreme Court case${p.r[3] === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '), href: '#/statutes/' + p.r[0], score: s, note: fz ? 'closest spelling' : '' }))
-      .sort((a, b) => b.score - a.score).slice(0, 12);
-  }
-
-  function findClauses(raw, ws0) {
-    const q = norm(raw), out = new Map();
-    const add = (id, s, note) => { const r = IDX.Cid[id]; if (!r) return; const o = out.get(id); if (!o || o.score < s) out.set(id, { type: 'clause', id, title: r[1], meta: r[2], href: '#/corner/constitution?c=' + id, score: s, note: note || '' }); };
-    const ma = /(\d{1,2}|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|fourteenth|[0-9]+(?:st|nd|rd|th))\s+(?:amendment|amend)\b/.exec(q);
-    if (ma) { const k = ORD[ma[1]] || lastNum(ma[1]); (AMEND[k] || []).forEach((id, i) => add(id, 91 - i, 'amendment')); }
-    for (const [re, ids] of PHRASES) if (re.test(q)) ids.forEach((id, i) => add(id, 86 - i));
-    const ws = ws0.filter(w => !STOP.has(w));
-    const specific = ws.filter(w => !GENERIC.has(w) && !/^\d+$/.test(w));
-    if (specific.length) {
-      const key = ws.filter(w => w !== 'clause' && w !== 'clauses').join(' ');
-      const run = fuzzy => IDX.Cp.map(p => [matchAll(ws.filter(w => w !== 'clause' && w !== 'clauses'), p.toks, fuzzy), p]).filter(x => x[0]);
-      let hits = run(false), fz = false;
-      if (!hits.length && specific.join('').length >= 6) { hits = run(true); fz = true; }
-      for (const [m, p] of hits) {
-        let s;
-        if (p.name === key) s = 93;
-        else if (m >= 2.99 && ws.length >= 2) s = 84;
-        else if (m >= 2.99) s = 70;
-        else s = 50 + m * 4;
-        add(p.r[0], fz ? s - 12 : s, fz ? 'closest spelling' : '');
-      }
-    }
-    return [...out.values()].sort((a, b) => b.score - a.score).slice(0, 12);
-  }
-
-  function findGuide(ws0) {
-    const ws = ws0.filter(w => !STOP.has(w)), specific = ws.filter(w => !GENERIC.has(w));
-    if (!specific.length) return [];
-    const out = IDX.Gp.map(p => [matchAll(ws, p.toks, false), p]).filter(x => x[0]).map(([m, p]) => {
-      const inT = matchAll(ws, p.tt, false) >= 2.99;
-      const s = p.title === ws.join(' ') ? 88 : inT ? (ws.length >= 2 ? 76 : 72) : 56 + m;
-      return { type: 'guide', id: p.r[0], title: p.r[1], meta: p.r[2], href: '#/guide/' + p.r[0], score: s };
-    });
-    return out.sort((a, b) => b.score - a.score).slice(0, 8);
-  }
-  function findCorner(ws0) {
-    const ws = ws0.filter(w => !STOP.has(w)), specific = ws.filter(w => !GENERIC.has(w));
-    if (!specific.length) return [];
-    const out = [];
-    for (const p of IDX.Tp) {
-      const m = matchAll(ws, p.toks, false); if (!m) continue;
-      const inT = matchAll(ws, p.tt, false) >= 2.99;
-      out.push({ type: 'corner', id: p.r[0], title: p.r[1], meta: p.r[2], href: '#/corner/' + p.r[0], score: inT ? (ws.length >= 2 ? 70 : 62) : 54 + m });
-    }
-    for (const p of IDX.Wp) {
-      const m = matchAll(ws, p.toks, false); if (!m) continue;
-      const inT = matchAll(ws, p.tt, false) >= 2.99;
-      const s = p.title === ws.join(' ') ? 86 : inT && ws.length >= 2 ? 78 : inT ? 62 : 52 + m;
-      out.push({ type: 'work', id: p.r[0], title: p.r[1], meta: [p.r[2], p.r[3]].filter(Boolean).join(' · '), href: '#/library/book/' + p.r[0], score: s });
-    }
-    return out.sort((a, b) => b.score - a.score).slice(0, 14);
-  }
-
-  /* One query → every kind of hit, ranked. Needs the search index (and the case index for case hits). */
-  function analyze(q0, opts) {
-    opts = opts || {};
-    const raw = String(q0 || '').replace(/[“”]/g, '"').replace(/"/g, ' ').trim();
-    const ws = words(raw.replace(/\bvs?\b\.?/gi, ' v '));
-    const hasV = /(\s|^)v(s)?\.?(\s|$)/i.test(raw);
-    const R = { q: raw, ws, groups: {}, info: {}, best: null };
-    if (!raw) return R;
-    if (IDX) {
-      R.groups.justice = findJustices(ws);
-      R.groups.author = findAuthors(ws);
-      R.groups.book = findBooks(ws);
-      R.groups.statute = findStatutes(raw, ws);
-      R.groups.clause = findClauses(raw, ws);
-      R.groups.guide = findGuide(ws);
-      const cw = findCorner(ws);
-      R.groups.corner = cw.filter(x => x.type === 'corner');
-      R.groups.work = cw.filter(x => x.type === 'work');
-    }
-    if (CP) {
-      const c = findCases(raw, ws, hasV);
-      R.groups.case = c.list; R.info = c.info; R.caseTotal = c.total || c.list.length;
-    }
-    if (!opts.noArticles && core()) {
-      const aq = raw.replace(/(^|\s)vs?\.?(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim() || raw;
-      const st = { q: aq, topic: '', clause: '', j: [], from: 0, to: 0, sort: 'relevance', unread: 0, page: 1 };
-      const res = core().runSearch(st).results;
-      R.articles = res;
-      R.groups.article = res.slice(0, 8).map(a => ({ type: 'article', id: a.id, title: a.t, meta: [a.a.slice(0, 2).join(', '), a.y].filter(Boolean).join(' · '), href: core().articleHref(a), score: 30, a }));
-    }
-    // the best guess: the highest score of any typed hit, if it is convincing; a case whose name a word of the query merely
-    // appears in does not count unless it is a landmark
-    let best = null;
-    for (const t of ORDER) for (const c of R.groups[t] || []) if (t !== 'article' && (!best || c.score > best.score)) best = c;
-    R.best = best && best.score >= 60 ? best : null;
-    return R;
-  }
-
-  const KIND = { case: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note && c.score >= 90 && /citation|page/.test(c.note) ? 'a case citation' : 'a case name', justice: () => 'a justice', author: () => 'an author', book: () => 'a book', statute: c => c.score >= 91 && c.score <= 100 && /§|u\.s\.c/i.test(c.title) ? 'a statute citation' : 'a statute', clause: () => 'a constitutional clause', guide: () => 'a Guide topic', corner: () => 'an Originalist’s Corner topic', work: () => 'a library text' };
   function interpretation(R) {
-    if (!R.best) return R.q ? 'Looks like a topic search; showing articles and anything else that matches.' : '';
+    if (!R.best) return R.q ? 'Showing everything that matches, closest first.' : '';
     const b = R.best, k = (KIND[b.type] || (() => b.type))(b);
-    return `Best guess: you mean ${k}${R.info && R.info.fuzzy && b.type === 'case' ? ' (spelling corrected)' : ''}.`;
+    return `Best guess: you mean ${k}${R.info && R.info.fuzzy ? ' (spelling corrected)' : ''}.`;
   }
 
   /* ------------------------------------------------------------ dropdown under the header search box */
+  const hl = (t, ws) => {
+    const h = esc(t);
+    const needles = (ws || []).filter(w => w.length > 1 && !STOP.has(w)).sort((a, b) => b.length - a.length);
+    if (!needles.length) return h;
+    return h.replace(new RegExp('\\b(' + needles.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi'), '<mark>$1</mark>');
+  };
   function setupDropdown() {
     const input = document.getElementById('topsearch-input'), form = document.getElementById('topsearch');
     if (!input || !form || form.dataset.sx) return;
@@ -389,22 +721,15 @@
       box.querySelectorAll('.sx-item').forEach((el, k) => { el.classList.toggle('on', k === i); el.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
       if (i >= 0) { input.setAttribute('aria-activedescendant', 'sx-i' + i); const el = document.getElementById('sx-i' + i); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
     };
-    const hl = (t, ws) => {
-      let h = esc(t);
-      const needles = ws.filter(w => w.length > 1 && !STOP.has(w)).sort((a, b) => b.length - a.length);
-      if (!needles.length) return h;
-      return h.replace(new RegExp('\\b(' + needles.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi'), '<mark>$1</mark>');
-    };
     function render(R, q) {
       const picks = [];
       if (R.best) picks.push(R.best);
-      const per = {};
-      const all = [];
-      for (const t of ORDER) if (t !== 'article') for (const c of R.groups[t] || []) all.push(c);
-      all.sort((a, b) => b.score - a.score);
+      const per = {}, all = [];
+      for (const t of ORDER) if (t !== 'article' && t !== 'mention') for (const c of R.groups[t] || []) all.push(c);
+      all.sort(byRank);
       for (const c of all) {
         if (picks.length >= 7) break;
-        if (picks.includes(c) || c.score < 50) continue;
+        if (picks.includes(c) || c.score < 40) continue;
         per[c.type] = (per[c.type] || 0) + 1;
         if (per[c.type] > 3) continue;
         picks.push(c);
@@ -415,21 +740,18 @@
         <span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span>
         <span class="sx-tx"><b>${hl(c.title, R.ws)}</b><small>${esc(c.meta || '')}</small></span>
         <span class="sx-kind">${TYPES[c.type].label}</span></a>`).join('');
-      const note = !CP ? '<div class="sx-note">Loading the case index…</div>' : '';
       const ask = window.LexAsk && q.trim().split(/\s+/).length >= 2 ? `<a class="sx-ask" href="#/ask?q=${encodeURIComponent(q)}">Ask the research assistant: “${esc(q)}” →</a>` : '';
-      box.innerHTML = rows + note + ask + `<a class="sx-all" id="sx-all" role="option" href="#/search?q=${encodeURIComponent(q)}">All results for “${esc(q)}” <kbd>↵</kbd></a>`;
+      box.innerHTML = rows + ask + `<a class="sx-all" id="sx-all" role="option" href="#/search?q=${encodeURIComponent(q)}">All results for “${esc(q)}” <kbd>↵</kbd></a>`;
       box.hidden = false; input.setAttribute('aria-expanded', 'true'); act = -1;
     }
     function update() {
       const q = input.value.trim();
       if (q.length < 2) return close();
       const my = ++token;
-      const go = () => { if (my !== token || document.activeElement !== input && box.hidden) return; render(analyze(q, { noArticles: false }), q); };
-      ensureIndex().then(() => { if (my === token) go(); }).catch(() => {});
-      ensureCases().then(() => { if (my === token) go(); }).catch(() => {});
+      search(q, { typeahead: true }).then(R => { if (my !== token || (document.activeElement !== input && box.hidden)) return; render(R, q); }).catch(() => {});
     }
-    input.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(update, 110); });
-    input.addEventListener('focus', () => { ensureIndex().catch(() => {}); setTimeout(() => ensureCases().catch(() => {}), 600); if (input.value.trim().length >= 2 && location.hash.indexOf('#/search') !== 0) update(); });
+    input.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(update, 90); });
+    input.addEventListener('focus', () => { ensureIndex().catch(() => {}); if (input.value.trim().length >= 2 && location.hash.indexOf('#/search') !== 0) update(); });
     input.addEventListener('keydown', e => {
       const n = items.length + 1;   // the last row is "All results"
       if (e.key === 'ArrowDown' && !box.hidden) { e.preventDefault(); setAct((act + 1) % n); }
@@ -450,10 +772,8 @@
   }
 
   /* ------------------------------------------------------------ results page */
-  const SHOW = { case: 6, justice: 4, author: 5, book: 5, statute: 5, clause: 5, guide: 4, corner: 5, work: 4, article: 6 };
-  const FULL = 100;
   const href = (q, type) => '#/search?q=' + encodeURIComponent(q) + (type ? '&type=' + type : '');
-  const row = c => `<li><a class="sx-row" href="${esc(c.href)}"><span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span><span class="sx-tx"><b>${esc(c.title)}</b><small>${esc(c.meta || '')}${c.note && c.type === 'case' && c.note !== 'closest spelling' ? ' · ' + esc(c.note) : ''}</small></span></a></li>`;
+  const row = (c, ws) => `<li><a class="sx-row" href="${esc(c.href)}"><span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span><span class="sx-tx"><b>${hl(c.title, ws)}</b><small>${esc(c.meta || '')}${c.note && c.note !== 'closest spelling' && c.type !== 'mention' ? ' · ' + esc(c.note) : ''}</small>${c.snip ? `<span class="sx-snip">${c.snip}</span>` : ''}</span></a></li>`;
   function related(R) {
     const b = R.best, out = [], g = R.groups;
     const L = (label, c) => out.push(`<a class="chip" href="${esc(c.href)}">${esc(label)}: ${esc(c.title)}</a>`);
@@ -463,7 +783,7 @@
       out.push(`<a class="chip" href="#/search?clause=${esc(b.id)}&sort=cited">Articles on this clause</a>`);
     } else if (b.type === 'case') {
       out.push(`<a class="chip" href="${core().hashFor('search', { q: '"' + b.title.replace(/\s*\(\d\)$/, '') + '"', type: 'articles' })}">Law review articles on this case</a>`);
-      if (b.rec && b.rec[6]) out.push(`<a class="chip" href="${esc(b.href)}">Summary and opinion</a>`);
+      if (b.flag) out.push(`<a class="chip" href="${esc(b.href)}">Summary and opinion</a>`);
     } else if (b.type === 'justice') {
       out.push(`<a class="chip" href="${core().hashFor('search', { q: '"' + b.title + '"', type: 'articles' })}">Articles mentioning ${esc(b.title.split(' ').pop())}</a>`);
     } else if (b.type === 'statute' || b.type === 'guide' || b.type === 'book') {
@@ -475,18 +795,23 @@
     return out.join('');
   }
   function bestCard(R) {
-    const b = R.best, T = TYPES[b.type];
-    const extra = b.type === 'justice' && (R.groups.justice || []).length > 1 ? `<p class="sx-also">Also: ${(R.groups.justice || []).slice(1, 4).map(j => `<a href="${esc(j.href)}">${esc(j.title)}</a>`).join(', ')}</p>` : '';
-    return `<section class="sx-best" aria-label="Best match"><span class="sx-ic sx-big sx-${b.type}">${T.icon}</span>
-      <div class="sx-bt"><div class="sx-bk">Best match · ${esc(T.label)}</div>
+    const b = R.best, T0 = TYPES[b.type];
+    const same = (R.groups[b.type] || []).filter(x => x !== b);
+    const extra = (b.type === 'justice' || b.type === 'judge') && same.length ? `<p class="sx-also">Also: ${same.slice(0, 3).map(j => `<a href="${esc(j.href)}">${esc(j.title)}</a>`).join(', ')}</p>` : '';
+    return `<section class="sx-best" aria-label="Best match"><span class="sx-ic sx-big sx-${b.type}">${T0.icon}</span>
+      <div class="sx-bt"><div class="sx-bk">Best match · ${esc(T0.label)}</div>
         <h2><a href="${esc(b.href)}">${esc(b.title)}</a></h2>
-        <div class="sx-bm">${esc(b.meta || '')}${b.note && b.type === 'case' && b.note !== 'closest spelling' ? ' · ' + esc(b.note) : ''}${b.note === 'closest spelling' ? ' · closest spelling' : ''}</div>
+        <div class="sx-bm">${esc(b.meta || '')}${b.note ? ' · ' + esc(b.note) : ''}</div>
         <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${esc(b.href)}">Open →</a>${related(R)}</div>${extra}</div></section>`;
+  }
+  function group(t, R, q, list, n) {
+    const shown = list.slice(0, SHOW[t]);
+    return `<section class="sx-group" data-sx-group="${t}"><div class="sx-gh"><h3><span class="sx-ic sx-${t}">${TYPES[t].icon}</span>${TYPES[t].plural} <small>${fmt(n)}</small></h3>${n > shown.length || list.length > shown.length ? `<a class="link-arrow" href="${href(q, t)}">Show all ${fmt(n)} →</a>` : ''}</div><ul class="sx-list">${shown.map(c => row(c, R.ws)).join('')}</ul></section>`;
   }
   function renderView(q, type, R) {
     const C = core(), app = C.app;
     const counts = {};
-    for (const t of ORDER) counts[t] = t === 'article' ? (R.articles || []).length : t === 'case' ? (R.caseTotal || (R.groups.case || []).length) : (R.groups[t] || []).length;
+    for (const t of ORDER) counts[t] = t === 'article' ? (R.articles || []).length : Math.max(R.counts[t] || 0, (R.groups[t] || []).length);
     const total = ORDER.reduce((n, t) => n + counts[t], 0);
     const tabs = ORDER.filter(t => counts[t] > 0 || t === type);
     const chips = `<div class="sx-types" role="tablist" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All <span>${fmt(total)}</span></a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural} <span>${fmt(counts[t])}</span></a>`).join('')}</div>`;
@@ -497,21 +822,20 @@
         if (t === 'article' || !counts[t]) continue;
         const list = (R.groups[t] || []).filter(c => c !== R.best);
         if (!list.length) continue;
-        const n = counts[t], show = list.slice(0, SHOW[t]);
-        body += `<section class="sx-group"><div class="sx-gh"><h3><span class="sx-ic sx-${t}">${TYPES[t].icon}</span>${TYPES[t].plural} <small>${fmt(n)}</small></h3>${n > show.length || list.length > show.length ? `<a class="link-arrow" href="${href(q, t)}">Show all ${fmt(n)} →</a>` : ''}</div><ul class="sx-list">${show.map(row).join('')}</ul></section>`;
+        body += group(t, R, q, list, counts[t]);
       }
       if (counts.article) {
         const top = R.articles.slice(0, SHOW.article), pq = C.parseQuery(q);
         body += `<section class="sx-group"><div class="sx-gh"><h3><span class="sx-ic sx-article">${TYPES.article.icon}</span>Articles <small>${fmt(counts.article)}</small></h3><a class="link-arrow" href="${C.hashFor('search', { q, type: 'articles' })}">Show all ${fmt(counts.article)} →</a></div><div class="cards">${top.map(a => C.card(a, pq)).join('')}</div></section>`;
       }
-      if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113, a case name such as Roe v. Wade, or the name of a justice, author or clause.</p></div>`;
+      if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
     } else {
       const list = (R.groups[type] || []);
-      body += `<section class="sx-group"><div class="sx-gh"><h3><span class="sx-ic sx-${type}">${TYPES[type].icon}</span>${TYPES[type].plural} <small>${fmt(counts[type])}</small></h3></div>${list.length ? `<ul class="sx-list sx-full">${list.slice(0, FULL).map(row).join('')}</ul>` : `<div class="empty"><h3>No ${TYPES[type].plural.toLowerCase()} match</h3><p>Try fewer words, or <a href="${href(q)}">see every kind of result</a>.</p></div>`}${list.length >= FULL || (type === 'case' && counts.case > list.length) ? `<p class="muted-line" style="font-size:13px;margin-top:10px">Showing the closest ${list.length}. Add another word of the name to narrow it.</p>` : ''}</section>`;
+      body += `<section class="sx-group" data-sx-group="${type}"><div class="sx-gh"><h3><span class="sx-ic sx-${type}">${TYPES[type].icon}</span>${TYPES[type].plural} <small>${fmt(counts[type])}</small></h3></div>${list.length ? `<ul class="sx-list sx-full">${list.slice(0, FULL).map(c => row(c, R.ws)).join('')}</ul>` : `<div class="empty"><h3>No ${TYPES[type].plural.toLowerCase()} match</h3><p>Try fewer words, or <a href="${href(q)}">see every kind of result</a>.</p></div>`}${counts[type] > list.length ? `<p class="muted-line" style="font-size:13px;margin-top:10px">Showing the closest ${list.length} of ${fmt(counts[type])}. Add another word to narrow it.</p>` : ''}</section>`;
     }
     const interp = interpretation(R);
     app.innerHTML = `<div class="page-head sx-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Search</span></div>
-      <h1>Results for “${esc(q)}”</h1>${interp && !type ? `<p class="sx-interp">${esc(interp)}${R.info && R.info.fuzzy ? '' : ''}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
+      <h1>Results for “${esc(q)}”</h1>${interp && !type ? `<p class="sx-interp">${esc(interp)}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
       <form class="sx-refine" id="sx-refine"><input class="input" id="sx-refine-q" type="search" value="${esc(q)}" aria-label="Search again" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
       ${chips}</div>
       <div class="sx-wrap">${body}</div>`;
@@ -529,13 +853,23 @@
     const C = core(), q = (params.get('q') || '').trim(), type = ORDER.includes(params.get('type')) && params.get('type') !== 'article' ? params.get('type') : '';
     const tok = ++viewTok;
     C.app.innerHTML = `<div class="page-head sx-head"><h1>Results for “${esc(q)}”</h1><p class="sx-interp">Searching…</p></div>`;
-    Promise.all([ensureIndex(), ensureCases()]).then(() => {
+    const text = window.LexText && (!type || type === 'mention') ? window.LexText : null;
+    search(q, { type: type === 'mention' ? '' : type }).then(R => {
       if (tok !== viewTok) return;
-      renderView(q, type, analyze(q));
+      renderView(q, type, R);
       window.scrollTo(0, 0);
+      // the opinions that mention the words come from a separate, larger index, filled in when it answers
+      if (text) text.search(q, { limit: type === 'mention' ? FULL : SHOW.mention + 1 }).then(hits => {
+        if (tok !== viewTok || !hits || !hits.list.length) return;
+        R.groups.mention = hits.list; R.counts.mention = hits.total;
+        const y = window.scrollY;
+        renderView(q, type, R);
+        window.scrollTo(0, y);
+      }).catch(() => {});
     }).catch(e => { if (tok === viewTok) C.app.innerHTML = `<div class="prose"><h1>Search could not load</h1><p>${esc(e.message)}. <a href="${C.hashFor('search', { q, type: 'articles' })}">Search the articles only</a>.</p></div>`; });
   }
 
-  window.LexSmart = { wants, view, analyze, ensureIndex, ensureCases, _norm: norm };
+  window.LexSmart = { wants, view, search, analyze, ensureIndex, ensureCases, TYPES, _norm: norm, _toks: toks, _parse: parse,
+    _debug: { get M() { return M; }, T, W_F, B_F, COV_F } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupDropdown); else setupDropdown();
 })();
