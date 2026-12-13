@@ -1,12 +1,14 @@
 /* Lex Constitutio: client-side index of constitutional law review articles.
-   Data comes from data/articles.js (window.CL_DATA), built by scripts/build.ps1. */
+   scripts/site_stats.py builds the home cards and linked readings. Searches and article pages
+   load data/articles.js (window.CL_DATA), built by scripts/build.ps1. */
 (function () {
   'use strict';
 
-  const DATA = window.CL_DATA;
   const app = document.getElementById('app');
-  if (!DATA) {
-    app.innerHTML = '<div class="prose"><h1>No data yet</h1><p>The article index could not be loaded. Please try again later.</p></div>';
+  const preview = window.ARTICLE_PREVIEW;
+  if (!preview) {
+    app.innerHTML = '<div class="prose"><h1>Could not load the site</h1><button class="btn btn-primary">Reload</button></div>';
+    app.querySelector('button').onclick = () => location.reload();
     return;
   }
 
@@ -25,57 +27,75 @@
   const PAGE_SIZE = 20;
   const STOP = new Set('a an and are as at be by for from has have in is it its of on or that the this to was were with v vs law legal constitutional constitution article essay note review court courts rights right state states united american toward towards new after against between over under how why what'.split(' '));
 
-  const journals = DATA.journals.filter(j => j.count > 0);
-  const journalById = Object.fromEntries(DATA.journals.map(j => [j.id, j]));
-  const topics = DATA.topics;
+  const journals = preview.journals.filter(j => j.count > 0);
+  const journalById = Object.fromEntries(preview.journals.map(j => [j.id, j]));
+  const topics = preview.topics;
   const topicById = Object.fromEntries(topics.map(t => [t.id, t]));
   const parents = topics.filter(t => !t.parent);
   const childrenOf = id => topics.filter(t => t.parent === id);
 
   /* ------------------------------------------------------------ indexes */
-  const articles = DATA.articles;
-  const byId = new Map();
-  const authorIndex = new Map();
-  const topicCount = {};
-  const yearCount = {};
-  let minYear = 9999, maxYear = 0;
-  const normName = s => s.toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim();
-
-  for (const a of articles) {
-    a.a = a.a || []; a.tp = a.tp || []; a.kw = a.kw || [];
-    a._t = a.t.toLowerCase();
-    a._a = a.a.join(' ; ').toLowerCase();
-    a._ab = (a.ab || '').toLowerCase();
-    a._kw = a.kw.join(' ; ').toLowerCase();
-    byId.set(a.id, a);
-    for (const n of a.a) {
-      const k = normName(n);
-      if (!authorIndex.has(k)) authorIndex.set(k, { name: n, items: [] });
-      authorIndex.get(k).items.push(a);
-    }
-    const seenParents = new Set();
-    for (const t of a.tp) {
-      topicCount[t] = (topicCount[t] || 0) + 1;
-      const p = topicById[t] && topicById[t].parent;
-      if (p && !seenParents.has(p)) { seenParents.add(p); topicCount[p] = (topicCount[p] || 0) + 1; }
-    }
-    if (a.y) {
-      yearCount[a.y] = (yearCount[a.y] || 0) + 1;
-      if (a.y < minYear) minYear = a.y;
-      if (a.y > maxYear) maxYear = a.y;
-    }
-  }
-  // the histogram starts where coverage becomes meaningful
-  const HISTO_START = Math.max(minYear, 1950);
-
-  // impact: citation percentile among articles from the same decade that have citation data
+  const topicCount = preview.topicCount;
   const byDecade = {};
-  for (const a of articles) if (a.c != null && a.y) (byDecade[Math.floor(a.y / 10) * 10] ||= []).push(a);
-  for (const list of Object.values(byDecade)) {
-    list.sort((x, y) => x.c - y.c);
-    list.forEach((a, i) => { a._pct = list.length > 1 ? Math.round(100 * i / (list.length - 1)) : 50; });
+  let articles = [], minYear = 9999, maxYear = 0, HISTO_START;
+  const byId = new Map(), authorIndex = new Map();
+  const normName = s => s.toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim();
+  let haveRefs = false, haveArticles = false;
+
+  // A split reader shares the outer page's in-flight script and data, even if both start on non-article pages.
+  async function articleSource(full) {
+    try {
+      if (window !== window.top && window.top.LexCore) return window.top.LexCore.articleSource(full);
+    } catch (e) { /* cross-origin frame */ }
+    const useFull = full || !!window.CL_DATA || !!loading.articles;
+    const [name, key] = useFull ? ['articles', 'CL_DATA'] : ['article-refs', 'ARTICLE_REFS'];
+    const source = await loadData(name, key);
+    if (!Array.isArray(useFull ? source?.articles : source)) {
+      delete loading[name];
+      delete window[key];
+      throw new Error('Article data unavailable');
+    }
+    return source;
   }
-  const citedCount = articles.filter(a => a.c != null).length;
+  async function ensureArticles(full = true) {
+    if (haveArticles || (!full && haveRefs)) return;
+    const source = await articleSource(full);
+    // Never replace a complete index with a later response containing references only.
+    if (haveArticles || (haveRefs && Array.isArray(source))) return;
+    full = !Array.isArray(source);
+    articles = full ? source.articles : source;
+    byId.clear();
+    authorIndex.clear();
+    for (const a of articles) {
+      byId.set(a.id, a);
+      for (const n of a.a || []) {
+        const k = normName(n);
+        if (!authorIndex.has(k)) authorIndex.set(k, { name: n, items: [] });
+        authorIndex.get(k).items.push(a);
+      }
+      if (!full) continue;
+      a.a ||= []; a.tp ||= []; a.kw ||= [];
+      a._t = a.t.toLowerCase();
+      a._a = a.a.join(' ; ').toLowerCase();
+      a._ab = (a.ab || '').toLowerCase();
+      a._kw = a.kw.join(' ; ').toLowerCase();
+      if (a.y) {
+        if (a.y < minYear) minYear = a.y;
+        if (a.y > maxYear) maxYear = a.y;
+      }
+    }
+    haveRefs = true;
+    if (!full) return;
+    window.CL_DATA = source;
+    HISTO_START = Math.max(minYear, 1950);
+    // impact: citation percentile among articles from the same decade that have citation data
+    for (const a of articles) if (a.c != null && a.y) (byDecade[Math.floor(a.y / 10) * 10] ||= []).push(a);
+    for (const list of Object.values(byDecade)) {
+      list.sort((x, y) => x.c - y.c);
+      list.forEach((a, i) => { a._pct = list.length > 1 ? Math.round(100 * i / (list.length - 1)) : 50; });
+    }
+    haveArticles = true;
+  }
   function impactLabel(a) {
     if (a._pct == null) return '';
     const top = 100 - a._pct;
@@ -302,14 +322,14 @@
   /* ------------------------------------------------------------ views */
   function viewHome() {
     const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
-    const recent = articles.filter(a => a.ab).slice(0, 6);
+    const recent = preview.recent;
     const specialists = journals.filter(j => j.specialist);
     const general = journals.filter(j => !j.specialist);
     app.innerHTML = `<div class="fade-in">
       <section class="hero"><div class="hero-inner">
         <span class="eyebrow">Constitutional law, from the founding to today</span>
         <h1>The Constitution, its cases and its scholars, <em>in one place.</em></h1>
-        <p class="lede">Search ${fmt(articles.length)} law review articles from ${journals.length} journals, read ${about(stat('cases', 29000))} Supreme Court decisions with summaries, opinions and argument audio, learn the doctrine topic by topic, and go back to what the founding generation actually said.</p>
+        <p class="lede">Search ${fmt(preview.count)} law review articles from ${journals.length} journals, read ${about(stat('cases', 29000))} Supreme Court decisions with summaries, opinions and argument audio, learn the doctrine topic by topic, and go back to what the founding generation actually said.</p>
         <form class="bigsearch" id="bigsearch">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="bigsearch-input" type="search" placeholder='Try "unitary executive" or Amar' autocomplete="off" aria-label="Search the index">
@@ -317,7 +337,7 @@
         </form>
         <div class="suggest"><span>Popular:</span>${SUGGESTIONS.map(s => `<a class="chip" href="${hashFor('search', { q: s })}">${esc(s)}</a>`).join('')}</div>
         <div class="stats">
-          <div class="stat"><b>${fmt(articles.length)}</b><span>Articles</span></div>
+          <div class="stat"><b>${fmt(preview.count)}</b><span>Articles</span></div>
           <div class="stat"><b>${fmt(stat('cases', 0))}</b><span>Supreme Court cases</span></div>
           <div class="stat"><b>${fmt(stat('libraryWorks', 0))}</b><span>Full texts in the library</span></div>
           <div class="stat"><b>${journals.length}</b><span>Law reviews</span></div>
@@ -326,7 +346,7 @@
 
       <section class="section">
         <div class="features">
-          <a class="feature" href="#/search"><span class="f-icon">⌕</span><b>Articles</b><span>${fmt(articles.length)} articles from ${journals.length} law reviews, tagged by topic and constitutional clause, with citation counts.</span><em>Search the index →</em></a>
+          <a class="feature" href="#/search"><span class="f-icon">⌕</span><b>Articles</b><span>${fmt(preview.count)} articles from ${journals.length} law reviews, tagged by topic and constitutional clause, with citation counts.</span><em>Search the index →</em></a>
           <a class="feature" href="#/scotus"><span class="f-icon">⚖</span><b>Supreme Court</b><span>${about(stat('cases', 29000))} decisions since ${stat('firstYear', 1791)}: summaries, opinions, argument audio with a transcript that follows along, the authorities cited, the parties and advocates, media coverage and predicted outcomes for pending cases.</span><em>Browse decisions →</em></a>
           <a class="feature" href="#/corner"><span class="f-icon">❦</span><b>Originalist's Corner</b><span>What the founding generation said about each part of the Constitution: Blackstone, the Convention, <i>The Federalist</i> and the Anti-Federalists, the first Congresses and the early commentators, side by side.</span><em>Read the sources →</em></a>
           <a class="feature" href="#/books"><span class="f-icon">❐</span><b>Books</b><span>${stat('books', 290)} books on constitutional law, history and the Court, ${stat('essentialBooks', 73)} of them marked essential, with law review book reviews.</span><em>Browse books →</em></a>
@@ -338,7 +358,7 @@
 
       <section class="section">
         <div class="section-head"><div><h2>Most influential</h2><p>The most-cited articles in the index.</p></div><a class="link-arrow" href="#/impact">Full rankings →</a></div>
-        <div class="cards">${articles.filter(a => a.c != null).sort((x, y) => y.c - x.c).slice(0, 4).map(a => card(a)).join('')}</div>
+        <div class="cards">${preview.ranked.map(a => card(a)).join('')}</div>
       </section>
 
       <section class="section">
@@ -749,7 +769,7 @@
     let entry = authorIndex.get(decodeURIComponent(key));
     if (!entry) {
       /* an old spelling of an author scripts/merge_authors.py folded into one page: send it to the canonical page */
-      const to = (DATA.authorAliases || {})[decodeURIComponent(key)];
+      const to = (window.CL_DATA.authorAliases || {})[decodeURIComponent(key)];
       if (to && authorIndex.has(to)) { location.replace('#/author/' + encodeURIComponent(to) + location.hash.replace(/^[^?]*/, '')); return; }
       return viewNotFound();
     }
@@ -942,6 +962,7 @@
     Promise.all(specs.map(([n, g]) => loadData(n, g)))
       .then(ds => { if (token === routeToken) { fn(...ds); if (pendingScroll != null) { const yy = pendingScroll; pendingScroll = null; requestAnimationFrame(() => window.scrollTo({ top: Math.min(yy, document.documentElement.scrollHeight - innerHeight) })); } } })
       .catch(e => {
+        if (token !== routeToken) return;
         app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}. This is usually a temporary network or hosting hiccup.</p><p><button class="btn btn-primary" id="retry-load">Try again</button></p></div>`;
         document.getElementById('retry-load').addEventListener('click', route);
       });
@@ -1699,9 +1720,6 @@
     if (!c && dk) c = { id: dk.id, n: dk.n, t: dk.t, d: dk.d, q: dk.q, ds: dk.ds, pending: true };
     if (!c) return viewNotFound();
     const pend = dk && !c.dec ? dk : null;
-    const caseName = c.n.toLowerCase().replace(/\s*\(\d\)$/, '');
-    const relatedArticles = caseName.length < 10 ? [] : articles.filter(a => a._t.includes(caseName) || a._ab.includes(caseName))
-      .sort((x, y) => (y.c ?? -1) - (x.c ?? -1)).slice(0, 6);
     // tabs: the overview (summary, opinions, briefs, audio); the authorities the briefs rely on, ranked by discussion; and,
     // for pending cases, the predicted outcome. Switching tabs does not re-render the page, so argument audio keeps playing.
     const adk = (AI && (AI[c.id] || (pend && AI[pend.id]))) || null;
@@ -1737,7 +1755,7 @@
         <div id="case-ftcites"></div>
         <div id="case-circuit"></div>
         <a class="btn btn-ghost btn-sm cc-compare-link" href="${esc(hashFor('circuits/compare', { case: c.id }))}">Compare circuits citing this case</a>
-        <div id="case-articles">${relatedArticles.length ? `<h2>Secondary sources: law review articles discussing this case</h2><div class="cards">${relatedArticles.map(a => card(a)).join('')}</div>` : ''}</div>
+        <div id="case-articles"></div>
         </div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
         ${c.ds ? `<div class="abstract plain">${esc(c.ds)}</div>` : ''}
@@ -1808,21 +1826,36 @@
       el.querySelectorAll('.subj').forEach((b, i) => b.title = `The summary says: “${r[i][1]}”`);
     });
     const token = routeToken;
-    loadXL('case', parseInt(String(c.y || '').slice(0, 4), 10)).then(XC => {
-      const x = XC && XC[c.id], el = document.getElementById('case-articles');
-      if (!x || token !== routeToken || !el) return;
-      const named = (x.a || []).map(([aid]) => byId.get(aid)).filter(Boolean);
-      const cited = (x.ct || []).map(([aid, k]) => [byId.get(aid), k]).filter(([b]) => b);
-      const groups = {}; for (const [b, k] of cited) (groups[k] = groups[k] || []).push(b);
-      el.innerHTML = (cited.length ? `<h2>Law review articles cited by the Court</h2>${['majority', 'opinion', 'concurrence', 'separate', 'dissent'].filter(k => groups[k]).map(k => `<div class="prec-h" style="margin:10px 0 6px">${OPINION_KIND[k]}</div><div class="cards">${groups[k].map(b => card(b)).join('')}</div>`).join('')}<p class="attrib">Citations in the text of the opinions (Caselaw Access Project, Harvard Law School Library).</p>` : '')
-        + (named.length ? `<h2>Secondary sources: law review articles discussing this case</h2><div class="cards">${named.slice(0, 6).map(b => card(b)).join('')}</div>${named.length > 6 ? `<p class="muted-line" style="font-size:13px">${fmt(named.length)} articles in the index name this case in the title, abstract or keywords; the strongest matches shown. <a href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}" style="color:var(--accent)">Search them all →</a></p>` : ''}` : el.innerHTML);
-    }).catch(() => {});
-    loadFT('case', parseInt(String(c.y || '').slice(0, 4), 10)).then(FC => {
-      const xs = ((FC && FC[c.id]) || []).map(([aid, n]) => [byId.get(aid), n]).filter(([b]) => b), el = document.getElementById('case-ftcites');
-      if (!xs.length || token !== routeToken || !el) return;
-      const total = xs.reduce((t, [, n]) => t + n, 0);
-      el.innerHTML = `<h2>Secondary sources: cited in law reviews</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">Cited ${fmt(total)} time${total === 1 ? '' : 's'} in the footnotes of ${fmt(xs.length)} indexed article${xs.length === 1 ? '' : 's'} whose full text could be read; most citations first.</p><div class="cards">${xs.slice(0, 6).map(([b]) => card(b)).join('')}</div>`;
-    }).catch(() => {});
+    const showScholarship = () => {
+      const el = document.getElementById('case-articles');
+      el.innerHTML = '<p class="muted-line" role="status">Loading articles…</p>';
+      ensureArticles().then(() => {
+        if (token !== routeToken) return;
+        const caseName = c.n.toLowerCase().replace(/\s*\(\d\)$/, '');
+        const relatedArticles = caseName.length < 10 ? [] : articles.filter(a => a._t.includes(caseName) || a._ab.includes(caseName))
+          .sort((x, y) => (y.c ?? -1) - (x.c ?? -1)).slice(0, 6);
+        el.innerHTML = relatedArticles.length ? `<h2>Secondary sources: law review articles discussing this case</h2><div class="cards">${relatedArticles.map(a => card(a)).join('')}</div>` : '';
+        loadXL('case', parseInt(String(c.y || '').slice(0, 4), 10)).then(XC => {
+          const x = XC && XC[c.id], el = document.getElementById('case-articles');
+          if (!x || token !== routeToken || !el) return;
+          const named = (x.a || []).map(([aid]) => byId.get(aid)).filter(Boolean);
+          const cited = (x.ct || []).map(([aid, k]) => [byId.get(aid), k]).filter(([b]) => b);
+          const groups = {}; for (const [b, k] of cited) (groups[k] = groups[k] || []).push(b);
+          el.innerHTML = (cited.length ? `<h2>Law review articles cited by the Court</h2>${['majority', 'opinion', 'concurrence', 'separate', 'dissent'].filter(k => groups[k]).map(k => `<div class="prec-h" style="margin:10px 0 6px">${OPINION_KIND[k]}</div><div class="cards">${groups[k].map(b => card(b)).join('')}</div>`).join('')}<p class="attrib">Citations in the text of the opinions (Caselaw Access Project, Harvard Law School Library).</p>` : '')
+            + (named.length ? `<h2>Secondary sources: law review articles discussing this case</h2><div class="cards">${named.slice(0, 6).map(b => card(b)).join('')}</div>${named.length > 6 ? `<p class="muted-line" style="font-size:13px">${fmt(named.length)} articles in the index name this case in the title, abstract or keywords; the strongest matches shown. <a href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}" style="color:var(--accent)">Search them all →</a></p>` : ''}` : el.innerHTML);
+        }).catch(() => {});
+        loadFT('case', parseInt(String(c.y || '').slice(0, 4), 10)).then(FC => {
+          const xs = ((FC && FC[c.id]) || []).map(([aid, n]) => [byId.get(aid), n]).filter(([b]) => b), el = document.getElementById('case-ftcites');
+          if (!xs.length || token !== routeToken || !el) return;
+          const total = xs.reduce((t, [, n]) => t + n, 0);
+          el.innerHTML = `<h2>Secondary sources: cited in law reviews</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">Cited ${fmt(total)} time${total === 1 ? '' : 's'} in the footnotes of ${fmt(xs.length)} indexed article${xs.length === 1 ? '' : 's'} whose full text could be read; most citations first.</p><div class="cards">${xs.slice(0, 6).map(([b]) => card(b)).join('')}</div>`;
+        }).catch(() => {});
+      }, () => {
+        if (token !== routeToken) return;
+        el.innerHTML = '<button class="btn btn-ghost">Retry loading articles</button>';
+        el.querySelector('button').onclick = showScholarship;
+      });
+    };
     // Precedents panel (scripts/build_precedents.py, one file per year): what the opinion cites, the later decisions
     // citing it, related decisions (shared citations), overruled by / overrules; Oyez's "discussed" cases are merged in.
     let precRec = null, precLoaded = false, oyezCited = [];
@@ -1881,12 +1914,21 @@
       document.getElementById('case-aside').hidden = !!k;
       if (loaded[k]) return;
       loaded[k] = true;
-      // circuit opinions citing this case (app-circuits.js, data/circuit-sc-cites.js), only when the tab opens
-      if (k === 'citations') loadScriptOnce('app-circuits.js').then(() => { if (token === routeToken) window.LexCircuits.mountCited(document.getElementById('case-circuit'), c.id); }).catch(() => {});
+      if (k === 'citations') {
+        showScholarship();
+        loadScriptOnce('app-circuits.js').then(() => { if (token === routeToken) window.LexCircuits.mountCited(document.getElementById('case-circuit'), c.id); }).catch(() => {});
+      }
       if (k === 'network') {
         if (window.LexNetwork) LexNetwork.mountCase(app.querySelector('[data-panel="network"]'), c);
       } else if (k === 'opinion') {
-        if (window.LC_OPINION) window.LC_OPINION.show(app.querySelector('[data-panel="opinion"]'), c, { hashFor, caseById: id => caseById.get(id), articles, loadScriptOnce, loadData });
+        if (window.LC_OPINION) {
+          const panel = app.querySelector('[data-panel="opinion"]');
+          panel.innerHTML = '<p class="muted-line">Loading the opinion…</p>';
+          // A failed bibliography request should not prevent reading the opinion.
+          ensureArticles(false).catch(() => {}).then(() => {
+            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, caseById: id => caseById.get(id), articles, loadScriptOnce, loadData });
+          });
+        }
       } else if (k === 'authorities') {
         const el = app.querySelector('[data-panel="authorities"]');
         loadAuth(adk).then(A => { if (token === routeToken) renderAuthorities(el, A, c); })
@@ -3208,8 +3250,7 @@
     if (mode === 'dict') mountWordInspector(K);
   }
   function clausePanel(c, I) {
-    const A = window.CL_DATA, artById = new Map((A ? A.articles : []).map(a => [a.id, a]));
-    const jname = id => (A && A.journals.find(j => j.id === id) || {}).name || '';
+    const jname = id => journalById[id]?.name || '';
     const secs = [];
     if (c.wiki) secs.push(['overview', 'Overview', `${c.wiki.paras.map(p => `<p>${esc(p)}</p>`).join('')}<p class="attrib">From Wikipedia, <a href="${esc(c.wiki.url)}" target="_blank" rel="noopener">${esc(c.wiki.title)}</a> (CC BY-SA 4.0).</p>`]);
     if (c.conan && c.conan.overview) secs.push(['commentary', 'Commentary', `<h5>${esc(c.conan.overview.title)}</h5>${c.conan.overview.paras.map(p => `<p>${p}</p>`).join('')}
@@ -3217,7 +3258,7 @@
       <p class="attrib">From the <i>Constitution Annotated</i> (Congressional Research Service, 2022 ed.), essays ${esc(c.conan.overview.id)}${c.conan.dev.length ? ' and following' : ''}; public domain. <a href="#/library/book/conan/e/${encodeURIComponent(c.conan.overview.id)}">Read these essays in full in the library →</a></p>`]);
     if (c.cases.length) secs.push(['cases', `Leading cases <small>${c.nCases > c.cases.length ? `top ${c.cases.length} of ${fmt(c.nCases)}` : ''}</small>`, `<p class="ac-intro">Cases the Supreme Court Database classifies under this provision, ranked by how often later Supreme Court opinions cite them.</p>
       <ol class="mini-list ranked">${c.cases.map(id => { const k = caseById.get(id); if (!k) return ''; const m = I.c[id]; return `<li><a class="t" href="#/case/${esc(id)}">${esc(k.n)}</a><div class="m">${esc(k.cit || '')}${k.y ? ' · ' + k.y : ''}${m ? ` · ${fmt(m[2])} later Supreme Court citations` : ''}</div></li>`; }).join('')}</ol>`]);
-    if (c.articles.length) secs.push(['scholarship', `Scholarship <small>${c.nArticles > c.articles.length ? `most cited ${c.articles.length} of ${fmt(c.nArticles)}` : ''}</small>`, `<ol class="mini-list ranked">${c.articles.map(id => { const a = artById.get(id); if (!a) return ''; return `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 2).join(', '))}${a.a && a.a.length > 2 ? ' et al.' : ''} · ${esc(jname(a.j))}${a.y ? ' ' + a.y : ''}${a.c != null ? ` · ${fmt(a.c)} citations` : ''}</div></li>`; }).join('')}</ol>
+    if (c.articles.length) secs.push(['scholarship', `Scholarship <small>${c.nArticles > c.articles.length ? `most cited ${c.articles.length} of ${fmt(c.nArticles)}` : ''}</small>`, `<ol class="mini-list ranked">${c.articles.map(id => { const a = byId.get(id); if (!a) return ''; return `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 2).join(', '))}${a.a && a.a.length > 2 ? ' et al.' : ''} · ${esc(jname(a.j))}${a.y ? ' ' + a.y : ''}${a.c != null ? ` · ${fmt(a.c)} citations` : ''}</div></li>`; }).join('')}</ol>
       ${c.nArticles > c.articles.length ? `<a class="btn btn-ghost btn-sm ac-all" href="${hashFor('search', { clause: c.id, sort: 'cited' })}">See all ${fmt(c.nArticles)} articles →</a>` : ''}`]);
     if (c.founding.length) secs.push(['founding', 'Founding-era commentary', c.founding.map(p => `<blockquote class="ac-q"><p>${esc(p.t)}</p><footer>${esc(SRC_LABEL[p.s] || p.s)}${p.loc ? ', ' + esc(p.loc) : ''}</footer></blockquote>`).join('')]);
     if (c.statutes.length) secs.push(['statutes', 'Early statutes', `<p class="muted-line" style="margin:0 0 10px">Acts of the first Congresses that put the clause into practice or bear on its early meaning.</p>${c.statutes.map(p => `<blockquote class="ac-q"><p>${esc(p.t)}</p><footer>${esc(p.loc || 'Statutes at Large, vol. 1')}</footer></blockquote>`).join('')}<a class="link-arrow" href="#/library/statutes">All early statutes →</a>`]);
@@ -4421,7 +4462,7 @@
     // moving to another page of results goes to the top; a missing page number means page 1
     return (params.get('page') || '1') === (lastRoute.params.get('page') || '1');
   }
-  function route() {
+  async function route() {
     const raw = location.hash.replace(/^#\/?/, '');
     const [path, qs] = raw.split('?');
     const params = new URLSearchParams(qs || '');
@@ -4436,6 +4477,32 @@
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
     if (navKey === 'search') top.value = params.get('q') || ''; else if (navKey !== 'search') top.value = '';
+    const full = ['search', 'article', 'author', 'impact'].includes(seg[0])
+      || (seg[0] === 'ask' && !!params.get('q')?.trim())
+      || (seg[0] === 'saved' && params.get('tab') !== 'trail');
+    // These pages show bibliographic links or selected cards without searching abstracts.
+    const refs = seg[0] === 'book' || seg[0] === 'doctrine'
+      || (seg[1] && ['guide', 'doctrines'].includes(seg[0]))
+      || (seg[0] === 'syllabi' && parseInt(seg[2], 10) > 0)
+      || (path === 'corner/constitution' && params.get('c'));
+    if ((full && !haveArticles) || (refs && !haveRefs)) {
+      const token = routeToken;
+      app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading articles…</p></div>';
+      if (!keepScroll) window.scrollTo(0, 0);
+      if (seg[0] === 'search' && window.LexSmart?.wants(params)) {
+        // Start the search metadata and vocabulary in parallel. LexSmart.view handles errors and retries.
+        LexSmart.ensureIndex().catch(() => {});
+      }
+      try {
+        await ensureArticles(full);
+      } catch {
+        if (token !== routeToken) return;
+        app.innerHTML = '<div class="prose"><h1>Could not load articles</h1><button class="btn btn-primary" id="retry-load">Try again</button></div>';
+        document.getElementById('retry-load').onclick = route;
+        return;
+      }
+      if (token !== routeToken) return;
+    }
     switch (seg[0]) {
       case '': case undefined: viewHome(); break;
       case 'topics': viewTopics(); break;
@@ -4762,7 +4829,7 @@
   });
   {
     const m = String(window.LC_VER || '').match(/^(\d{4})(\d{2})(\d{2})/);
-    document.getElementById('footer-updated').textContent = 'Last updated ' + (m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : DATA.generated);
+    document.getElementById('footer-updated').textContent = 'Last updated ' + (m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : preview.generated);
   }
   /* "Data as of" on every data page. data/asof.js (scripts/build_asof.py, run by stamp.sh) gives the date each main data file
      was last refreshed; once a page has drawn its heading, a line naming that date goes under it, unless the heading already
@@ -4795,7 +4862,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, articles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, articleList: () => articles };
+  window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, articleList: () => articles };
   // Back arrow (top left; hidden on the home page) and header menus that close once an item is chosen
   {
     const bb = document.getElementById('back-btn');

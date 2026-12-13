@@ -462,7 +462,7 @@
     document.title = (q ? q + ' · ' : '') + 'Research assistant · Lex Constitutio';
     if (!q) {
       app.innerHTML = head('') + `<div class="ra-wrap"><p class="ra-try">Try:</p><div class="ra-examples">${EXAMPLES.map(e => `<a class="chip" href="#/ask?q=${encodeURIComponent(e)}">${esc(e)}</a>`).join('')}</div>${how(null)}</div>`;
-      bind(); ready().catch(() => {}); return;
+      bind(); return;   // Build the source lookup on the first question, after the article index is ready.
     }
     const useSem = meaningOn();
     if (last && last.S.q === q && last.semWanted === useSem && (last.S.sem || !useSem || last.semFailed)) { render(app, last, g); return; }

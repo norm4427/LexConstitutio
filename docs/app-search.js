@@ -20,7 +20,7 @@
 
    The index is built by scripts/build_search_v2.py into data/sx/ (meta, vocabulary, hashed posting shards loaded only
    for the words a query needs, display blocks loaded only for the records shown). Authors are indexed here, from the
-   articles already in memory. Offline checks: node scripts/search_eval.js. */
+   articles loaded with the first query. Offline checks: node scripts/search_eval.js. */
 (function () {
   'use strict';
   const core = () => window.LexCore;
@@ -59,7 +59,7 @@
 
   function ensureIndex() {
     if (M) return Promise.resolve(M);
-    return metaP || (metaP = Promise.all([ld('meta.js'), ld('vocab.js')]).then(() => { prep(); return M; }).catch(e => { metaP = null; throw e; }));
+    return metaP || (metaP = Promise.all([ld('meta.js'), ld('vocab.js'), core().ensureArticles?.()]).then(() => { prep(); return M; }).catch(e => { metaP = null; throw e; }));
   }
   // the Supreme Court case list (the research assistant uses it; here only for "page 120 of 410 U.S." look-ups)
   function ensureCases() {
@@ -751,7 +751,7 @@
       search(q, { typeahead: true }).then(R => { if (my !== token || (document.activeElement !== input && box.hidden)) return; render(R, q); }).catch(() => {});
     }
     input.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(update, 90); });
-    input.addEventListener('focus', () => { ensureIndex().catch(() => {}); if (input.value.trim().length >= 2 && location.hash.indexOf('#/search') !== 0) update(); });
+    input.addEventListener('focus', () => { if (input.value.trim().length >= 2 && location.hash.indexOf('#/search') !== 0) update(); });
     input.addEventListener('keydown', e => {
       const n = items.length + 1;   // the last row is "All results"
       if (e.key === 'ArrowDown' && !box.hidden) { e.preventDefault(); setAct((act + 1) % n); }
@@ -849,6 +849,7 @@
     return params.get('type') !== 'articles';
   }
   let viewTok = 0;
+  window.addEventListener('hashchange', () => { viewTok++; });
   function view(params) {
     const C = core(), q = (params.get('q') || '').trim(), type = ORDER.includes(params.get('type')) && params.get('type') !== 'article' ? params.get('type') : '';
     const tok = ++viewTok;
