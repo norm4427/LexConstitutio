@@ -124,7 +124,7 @@ say('  argued in the last 7 days, audio on the case page:', ', '.join(f"{c['d']}
 # officer, and federal habeas alone is criminal procedure, not national security.
 TAGS = [('speech', r'first amendment|free speech|freedom of speech|freedom of the press|expressive|\bspeech'),
         ('religion', r'establishment clause|free exercise|religio'), ('guns', r'second amendment|firearm|bear arms|\bguns?\b'),
-        ('equality', r'equal protection|discriminat|\brac(?:es?|ial\w*|ism)\b|segregat|affirmative action|sex-based|gender'),
+        ('equality', r'equal protection|discriminat|\brac(?:es?|ial\w*)\b|segregat|affirmative action|sex-based|gender'),
         ('dueprocess', r'due process|privacy(?![\w ]{0,25}\bact\b)|abortion|marriage|liberty interest|parental'),
         ('crimpro', r'fourth amendment|fifth amendment|sixth amendment|eighth amendment|\bsearch|seizure|miranda|counsel|\bjury\b|cruel and unusual|death penalty|self-incrimination|confrontation|double jeopardy'),
         ('federalism', r'tenth amendment|sovereign immunity|eleventh amendment|commerce clause|preempt|federalism|state sovereignty'),

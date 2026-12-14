@@ -1284,7 +1284,7 @@
   // same area tags as the build step (TAGS in scripts/scotus_daily.py, scripts/build_extras.pl), for cases not yet decided
   const CASE_TAGS = [
     ['speech', /first amendment|free speech|freedom of speech|freedom of the press|expressive|\bspeech/i], ['religion', /establishment clause|free exercise|religio/i],
-    ['guns', /second amendment|firearm|bear arms|\bguns?\b/i], ['equality', /equal protection|discriminat|\brac(?:es?|ial\w*|ism)\b|segregat|affirmative action|sex-based|gender/i],
+    ['guns', /second amendment|firearm|bear arms|\bguns?\b/i], ['equality', /equal protection|discriminat|\brac(?:es?|ial\w*)\b|segregat|affirmative action|sex-based|gender/i],
     ['dueprocess', /due process|privacy(?![\w ]{0,25}\bact\b)|abortion|marriage|liberty interest|parental/i], ['crimpro', /fourth amendment|fifth amendment|sixth amendment|eighth amendment|\bsearch|seizure|miranda|counsel|\bjury\b|cruel and unusual|death penalty|self-incrimination|confrontation|double jeopardy/i],
     ['federalism', /tenth amendment|sovereign immunity|eleventh amendment|commerce clause|preempt|federalism|state sovereignty/i], ['seppowers', /separation of powers|appointments clause|removal|executive power|president|nondelegation|delegat|congress(?:ional)? power/i],
     ['admin', /\bagency|administrative|chevron|environmental protection agency|federal communications commission|regulation/i], ['article3', /\bstanding\b|article iii|jurisdiction|\bmoot|justiciab/i], ['voting', /voting|election|ballot|redistricting|gerrymander|apportion|campaign/i],
