@@ -141,3 +141,9 @@ else {
   Start-Job2 'local_llm_lcdir\.py' 'scripts/local_llm_lcdir.py' 'data/raw/lcdir/run.log' 'finished \d+'
   $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
 }
+
+# 25. More journals (PLANS/more-journals.md): the local model checks whether each additional-journal article that matched
+# only on abstract keywords is really about constitutional law (review store data/raw/lrc/relevance.json; merge_new.py adds
+# only "yes" answers). data/raw/lrc/PAUSED stops it.
+if (Test-Path "$repo\data\raw\lrc\PAUSED") { 'paused by flag: local_llm_relevance.py' }
+else { Start-Job2 'local_llm_relevance\.py' 'scripts/local_llm_relevance.py' 'data/raw/lrc/relevance.log' 'finished \d+' }

@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"ndjlepp-315":{"c":[["2014/14-556",2]]},"ndjlepp-316":{"c":[["1971/70-18",6]]},"ndjlepp-290":{"c":[["1986/86-5020",3]]}});

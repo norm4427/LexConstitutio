@@ -311,17 +311,22 @@ python scripts/retopic.py              # Jurisprudence, Democratic Theory, Taxat
 python scripts/fix_citations.py        # "584 U.S. ___" -> real page (SCDB) or the S. Ct. citation; then rebuild flashcards
 ```
 
-### Additional journals (high-impact articles only)
+### Additional journals
 
-`scripts/sources_new.tsv` lists 39 more journals (Law Review Commons, WordPress sites, OpenAlex). Only articles whose
-OpenAlex citations reach the 75th percentile of the existing index for their decade (minimum 3) are added.
+`scripts/sources_new.tsv` lists 39 more journals (Law Review Commons, WordPress sites, OpenAlex). Since Dec 14, 2026 every
+constitutional-law article is added (PLANS/more-journals.md): clear matches at once, the rest after the local model's
+relevance check (`scripts/local_llm_relevance.py`, worker job 25, review store `data/raw/lrc/relevance.json`).
 
 ```
 SOURCES=scripts/sources_new.tsv bash scripts/harvest.sh
 bash scripts/openalex.sh scr hjlpp uwlr utahlr smulr lcp jclc && perl scripts/openalex_flatten.pl
 powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -SourcesFile scripts/sources_new.tsv -OutFile data/raw/new_articles.js
 python scripts/cite_lookup.py          # title lookups, ~20 per request; re-run daily until done (or set OPENALEX_KEY)
-python scripts/merge_new.py            # re-runnable; replaces earlier merges of these journals
+python scripts/local_llm_relevance.py  # local-model relevance check of the weak matches (--stats, --sample N)
+python scripts/merge_new.py            # re-runnable; keeps earlier records' added fields; fixes upload-year dates from the volume
+python scripts/build_court_articles.py # drops Court-cited stubs that are now indexed articles
+python scripts/build_crosslinks.py && python scripts/fulltext_cites.py build && python scripts/site_stats.py
+python scripts/build_doctrines.py && python scripts/build_scholar_trends.py && python scripts/build_search_v2.py && python scripts/build_downloads.py
 ```
 
 ### Books

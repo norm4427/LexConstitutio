@@ -6,7 +6,10 @@ New entries: id ct-<hash>, journal x-<key> (count 0 and ext:1, so journal lists 
 ct:1 (taken from a Court citation), topic 'general', link = DOI or a Google Scholar search. Idempotent: earlier ct- entries
 and x- journals are removed first.   python scripts/build_court_articles.py
 Run build_crosslinks.py afterwards, then stamp.sh and fix_text.py."""
-import hashlib, json, re, sys, urllib.parse
+import collections, hashlib, json, re, sys, urllib.parse
+
+sys.path.insert(0, 'scripts')
+from build_crosslinks import ABBR
 
 DIR = 'data/raw/casecites'
 ART = 'docs/data/articles.js'
@@ -30,6 +33,10 @@ def main():
     arts = [a for a in data['articles'] if not a['id'].startswith('ct-')]
     jr = [j for j in data['journals'] if not j['id'].startswith('x-')]
     have = {re.sub(r'[^a-z0-9]', '', a['t'].lower()) for a in arts}
+    by_jv = collections.defaultdict(list)       # an indexed journal's article cited by the Court: no stub (build_crosslinks links it)
+    for a in arts:
+        if a.get('v') is not None:
+            by_jv[(a['j'], str(a['v']))].append(re.sub(r'[^a-z0-9]', '', a['t'].split(':')[0].lower()))
     new, jnew, links, seen = [], {}, {}, set()
     for k, v in res.items():
         jkey, vol, page = k.split('|')
@@ -50,6 +57,9 @@ def main():
             year = 0
         norm = re.sub(r'[^a-z0-9]', '', title.lower())
         if len(title) < 8 or not year or norm in have or norm in seen:
+            continue
+        main = re.sub(r'[^a-z0-9]', '', title.split(':')[0].lower())
+        if len(main) >= 15 and any(main in t or (len(t) >= 15 and t in norm) for t in by_jv.get((ABBR.get(jkey), str(vol)), [])):
             continue
         # a pinpoint cite ("28 Pepp. L. Rev. 723, 747") read as its own article: same journal, volume and first author
         # as one already added, with one title inside the other -> keep the first (the lower page wins below)

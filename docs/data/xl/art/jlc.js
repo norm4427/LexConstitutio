@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"jlc-14-259":{"c":[["2024/24a884",2],["2023/22-451",2]]}});

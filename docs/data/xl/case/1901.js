@@ -1,1 +1,1 @@
-window.XL_CASE=window.XL_CASE||{};Object.assign(window.XL_CASE,{"scdb/1900-196":{"a":[["mlr_mich-2298",2]]},"scdb/1900-200":{"a":[["mlr_mich-2430",1]]},"scdb/1901-002":{"a":[["colr-18271",3]]}});
+window.XL_CASE=window.XL_CASE||{};Object.assign(window.XL_CASE,{"scdb/1900-200":{"a":[["cardlr-4757",2],["cardlr-4756",2],["mlr_mich-2430",1]]},"scdb/1900-196":{"a":[["mlr_mich-2298",2]]},"scdb/1901-002":{"a":[["colr-18271",3]]}});

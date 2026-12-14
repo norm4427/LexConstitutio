@@ -21,7 +21,17 @@
     nyulr: 'N.Y.U. L. Rev.', tlr: 'Tex. L. Rev.', uclalr: 'UCLA L. Rev.',
     hlr: 'Harv. L. Rev.', ylj: 'Yale L.J.', colr: 'Colum. L. Rev.', valr: 'Va. L. Rev.', calr: 'Calif. L. Rev.',
     pennlr: 'U. Pa. L. Rev.', slr: 'Stan. L. Rev.', glj: 'Geo. L.J.',
-    jlr: 'J. L. & Religion', jlc: 'J. L. & Cts.'
+    jlr: 'J. L. & Religion', jlc: 'J. L. & Cts.',
+    djclpp: 'Duke J. Const. L. & Pub. Pol\'y', ndjleg: 'J. Legis.', ndjlepp: 'Notre Dame J.L. Ethics & Pub. Pol\'y',
+    cjlpp: 'Cornell J.L. & Pub. Pol\'y', byujpl: 'BYU J. Pub. L.', mjrl: 'Mich. J. Race & L.', lawineq: 'Law & Ineq.',
+    nclr: 'N.C. L. Rev.', uflr: 'Fla. L. Rev.', galr: 'Ga. L. Rev.', indlj: 'Ind. L.J.', mdlr: 'Md. L. Rev.',
+    cardlr: 'Cardozo L. Rev.', pepplr: 'Pepp. L. Rev.', cwrlr: 'Case W. Res. L. Rev.', cualr: 'Cath. U. L. Rev.',
+    fsulr: 'Fla. St. U. L. Rev.', brklr: 'Brook. L. Rev.', molr: 'Mo. L. Rev.', kylj: 'Ky. L.J.', colr_cu: 'U. Colo. L. Rev.',
+    lalr: 'La. L. Rev.', shlr: 'Seton Hall L. Rev.', llalr: 'Loy. L.A. L. Rev.', umialr: 'U. Miami L. Rev.',
+    marqlr: 'Marq. L. Rev.', aulr: 'Am. U. L. Rev.', hofslr: 'Hofstra L. Rev.', crcl: 'Harv. C.R.-C.L. L. Rev.',
+    hlpr: 'Harv. L. & Pol\'y Rev.', illlr: 'U. Ill. L. Rev.', usclr: 'S. Cal. L. Rev.', scr: 'Sup. Ct. Rev.',
+    hjlpp: 'Harv. J.L. & Pub. Pol\'y', uwlr: 'Wash. L. Rev.', utahlr: 'Utah L. Rev.', smulr: 'SMU L. Rev.',
+    lcp: 'Law & Contemp. Probs.', jclc: 'J. Crim. L. & Criminology'
   };
   const OPENALEX_JOURNALS = new Set(['hlr', 'ylj', 'colr', 'valr', 'calr', 'pennlr', 'slr', 'glj']);
   const SUGGESTIONS = ['originalism', 'nondelegation', 'qualified immunity', 'Bruen', 'shadow docket', 'Dobbs', 'free exercise', 'Article III standing'];

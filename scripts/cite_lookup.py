@@ -25,7 +25,7 @@ def main_title(t):
 
 
 def surnames(names):
-    return {re.sub(r'[^a-z]', '', n.split(',')[0].split()[-1].lower()) for n in names if n and n.split()}
+    return {re.sub(r'[^a-z]', '', n.split(',')[0].split()[-1].lower()) for n in names if n and n.split(',')[0].split()}
 
 
 def main():

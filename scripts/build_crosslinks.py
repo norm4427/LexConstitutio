@@ -42,6 +42,15 @@ ABBR = {
     'jcrimlc': 'jclc', 'jcriml': 'jclc', 'jcrimlcriminologypolicesci': 'jclc', 'jcrimlcrim': 'jclc',
     'jlreligion': 'jlr', 'jlawreligion': 'jlr', 'journaloflawandreligion': 'jlr',
     'jlcts': 'jlc', 'jlcourts': 'jlc', 'journaloflawandcourts': 'jlc',
+    # the additional journals (PLANS/more-journals.md)
+    'jlegis': 'ndjleg', 'notredamejlegis': 'ndjleg', 'notredamejlethicspubpoly': 'ndjlepp', 'cornelljlpubpoly': 'cjlpp',
+    'byujpubl': 'byujpl', 'michjracel': 'mjrl', 'lawineq': 'lawineq', 'minnjlineq': 'lawineq', 'uflalrev': 'uflr',
+    'indlj': 'indlj', 'mdlrev': 'mdlr', 'pepperdinelrev': 'pepplr', 'casewreslrev': 'cwrlr', 'wreslrev': 'cwrlr',
+    'casewesternreservelrev': 'cwrlr', 'cathulrev': 'cualr', 'flastulrev': 'fsulr', 'brooklrev': 'brklr', 'brooklynlrev': 'brklr',
+    'molrev': 'molr', 'kylj': 'kylj', 'lalrev': 'lalr', 'setonhalllrev': 'shlr', 'loyolalalrev': 'llalr', 'loylalrev': 'llalr',
+    'amulrev': 'aulr', 'hofstralrev': 'hofslr', 'harvcrcllrev': 'crcl', 'harvcivrtsciviliberties': 'crcl',
+    'harvcivrtscivlibertieslrev': 'crcl', 'harvlpolyrev': 'hlpr', 'harvlpolicyrev': 'hlpr', 'scallrev': 'usclr', 'socallrev': 'usclr',
+    'socaliflrev': 'usclr',
 }
 CITE = re.compile(r"\b(\d{1,3}) ((?:[A-Z][A-Za-z'&]*\.?|&)(?:\s?(?:[A-Z][A-Za-z'&]*\.?|&|of)){0,7}) (\d{1,4})\b")
 STOPW = set('the and for with from that this into upon what when after over under about between against their there which its are was were has have'.split())
