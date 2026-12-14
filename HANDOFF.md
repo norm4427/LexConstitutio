@@ -71,7 +71,7 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 
 **Paused flags**
 - `data/raw/aibriefs/PAUSED`: the AI briefs.
-  - Keep this flag. The briefs stay paused, and the roughly 600 live local briefs stay unreviewed (owner, Dec 4).
+  - Owner, Dec 14: keep brief writing running (flag removed). New briefs go only to the review store, not the site. The Claude review stopped at 269 of 601 (usage); the 332 unreviewed briefs are off the site.
   - About 1 in 10 may state the wrong holding.
   - Option when the owner wants it: a Sonnet review, about 4–6% of a week.
 - `data/raw/abstracts/PAUSED` and `data/raw/enrich/CASE_TAGS_PAUSED`: these exist only when a job is paused. Check before assuming either one is running.
@@ -104,7 +104,7 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
    - Delete the 55 GB bulk dump only after the final rebuild is confirmed.
    - Dec 7: the Supreme Court decision-below import (`PLANS/scotus-lower-courts.md`) is finished and no longer needs the dump; check the circuit splits work before deleting it.
 2. **Done Dec 9: case tags finished** (3,917 cases live); final publish, stamp, fix_text, pushed.
-   - The worker moved on to the splits check (running). Briefs stay paused (`data/raw/aibriefs/PAUSED`).
+   - The worker moved on to the splits check (running). Brief writing resumed Dec 14 at the owner's word (review store only).
 3. **Free copies:** done Dec 6 (3 applied, 1 dropped). Never run `open_copies.py`.
 4. **Done Dec 9: phase 8 catch-up.** Rebuilt case tags, AI abstracts (2,282), enrichment (8,210 articles), full-text citations (390,138 article->case links, unchanged) and site stats; stamped, fix_text, pushed. Still to come from outside data: the last 50 book lookups (then `books_citers.py`) and any new CORE texts.
 5. **On hold until the owner says go:**
