@@ -360,3 +360,5 @@ Run `python scripts/build_scholar_trends.py` after updating article records, aut
 ### Reviewed journal additions
 
 Check the publisher license, DOI, byline, doctrine matches and references in `data/journal-expansion.json`. Validate with `python scripts/import_journals.py --check`. Run `python scripts/import_journals.py`, then `python scripts/site_stats.py`, `python scripts/build_scholar_trends.py` and `python scripts/build_downloads.py` to update the index, citation trends and downloads.
+
+Wyoming: run python scripts/wyoming_adapter.py --fetch for the legislative title PDFs, then python scripts/build_state_codes.py wy (PyMuPDF), rebuild heading search and upload the statutes files. Remove old PDFs before fetching a new edition and verify the edition date.

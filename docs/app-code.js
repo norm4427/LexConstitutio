@@ -223,6 +223,8 @@
       const chapter = d[2].toUpperCase(), title = state?.chmap?.[chapter];
       if (title) return secHref(title, chapter + '.' + d[3].toUpperCase(), (d[4].match(/\w+/g) || []).join('/'));
     }
+    d = /^(?:wyo(?:ming|\.)?\s*stat(?:utes|\.)?(?:\s*ann\.?)?|w\.?\s*s\.?)\s*\u00a7*\s*(\d+(?:\.1)?)-([\d.]+[a-z]?)-(\d+(?:\.\d+)?)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
+    if (d && window.USC_STATES?.wy) return secHref('wy' + d[1], [d[1], d[2].toUpperCase(), d[3]].join('-'), (d[4].match(/\w+/g) || []).join('/'));
     const MNJ = window.USC_STATES && window.USC_STATES.mn;
     d = MNJ && /^(?:minn(?:esota|\.)?\s*stat(?:utes|s?\.)?(?:\s*ann(?:otated|\.)?)?|m\.?\s?s\.?\s?a\.?)\s*§*\s*(\d{1,3}[a-z]?)\.(\d{1,5}(?:-\d{1,3})?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d && MNJ.chmap && MNJ.chmap[d[1].toUpperCase()]) return secHref(MNJ.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));

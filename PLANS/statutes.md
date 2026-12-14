@@ -174,3 +174,5 @@ Official LRC section PDFs and Missouri Revisor section HTML. The fetchers docume
 Use the public-domain statutory text only, excluding publisher commentary and case annotations. Link to the originals.
 Kentucky omits conflicting PDF numbers and the evidence rules. Missouri uses source links for tables, ambiguous
 numbers and failed text comparisons. Both are statute-only builds, without constitutions or case-citation indexing.
+
+Wyoming, Dec 14, 2026. The Legislature offers title PDFs for download at https://www.wyoleg.gov/stateStatutes/StatutesDownload (July 1, 2026 edition). Both hosts returned 404 for robots.txt. The legislative disclaimer marks copies unofficial and does not prohibit reuse. Use only public-domain enactments. Include noncodified Title 99, link ambiguous entries to their PDF pages, omit the constitution and citing decisions from this pass.
