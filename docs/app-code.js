@@ -320,6 +320,28 @@
     }).catch(e => { host.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
   }
 
+  // Tile map of the states (one square each, roughly where the state sits), as in many newsroom maps.
+  const USMAP = [
+    ['AK', 'Alaska', 0, 0], ['ME', 'Maine', 11, 0],
+    ['VT', 'Vermont', 10, 1], ['NH', 'New Hampshire', 11, 1],
+    ['WA', 'Washington', 1, 2], ['ID', 'Idaho', 2, 2], ['MT', 'Montana', 3, 2], ['ND', 'North Dakota', 4, 2], ['MN', 'Minnesota', 5, 2], ['IL', 'Illinois', 6, 2], ['WI', 'Wisconsin', 7, 2], ['MI', 'Michigan', 8, 2], ['NY', 'New York', 9, 2], ['RI', 'Rhode Island', 10, 2], ['MA', 'Massachusetts', 11, 2],
+    ['OR', 'Oregon', 1, 3], ['NV', 'Nevada', 2, 3], ['WY', 'Wyoming', 3, 3], ['SD', 'South Dakota', 4, 3], ['IA', 'Iowa', 5, 3], ['IN', 'Indiana', 6, 3], ['OH', 'Ohio', 7, 3], ['PA', 'Pennsylvania', 8, 3], ['NJ', 'New Jersey', 9, 3], ['CT', 'Connecticut', 10, 3],
+    ['CA', 'California', 1, 4], ['UT', 'Utah', 2, 4], ['CO', 'Colorado', 3, 4], ['NE', 'Nebraska', 4, 4], ['MO', 'Missouri', 5, 4], ['KY', 'Kentucky', 6, 4], ['WV', 'West Virginia', 7, 4], ['VA', 'Virginia', 8, 4], ['MD', 'Maryland', 9, 4], ['DE', 'Delaware', 10, 4],
+    ['AZ', 'Arizona', 2, 5], ['NM', 'New Mexico', 3, 5], ['KS', 'Kansas', 4, 5], ['AR', 'Arkansas', 5, 5], ['TN', 'Tennessee', 6, 5], ['NC', 'North Carolina', 7, 5], ['SC', 'South Carolina', 8, 5], ['DC', 'District of Columbia', 9, 5],
+    ['OK', 'Oklahoma', 4, 6], ['LA', 'Louisiana', 5, 6], ['MS', 'Mississippi', 6, 6], ['AL', 'Alabama', 7, 6], ['GA', 'Georgia', 8, 6],
+    ['HI', 'Hawaii', 0, 7], ['TX', 'Texas', 4, 7], ['FL', 'Florida', 9, 7],
+  ];
+  const STATE_NAME = Object.fromEntries(USMAP.map(([a, n]) => [a.toLowerCase(), n]));
+
+  function stateMap(ST) {
+    const n = Object.keys(ST).length;
+    return `<div class="code-map" role="group" aria-label="Map of the states: pick a state to open its code">${USMAP.map(([a, nm, x, y]) => {
+      const j = a.toLowerCase(), J = ST[j], st = `grid-column:${x + 1};grid-row:${y + 1}`;
+      return J ? `<a class="code-map-st" href="#/code/${j}" style="${st}" title="${esc(nm)}: ${esc(J.name)}" aria-label="${esc(nm)}">${a}</a>`
+        : `<span class="code-map-st off" style="${st}" title="${esc(nm)}: not on the site yet" aria-label="${esc(nm)}, not on the site yet">${a}</span>`;
+    }).join('')}</div><p class="muted-line code-map-key"><span class="code-map-sw"></span> ${n} on the site <span class="code-map-sw off"></span> not yet</p>`;
+  }
+
   function viewStates() {
     states().then(ST => {
       const E = Object.entries(ST);
@@ -329,7 +351,8 @@
         <section class="section code-home">
           <form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (Tex. Penal Code 19.02, N.Y. Const. art. I, § 12, NRS 200.010)" aria-label="Find a state statute by citation"><button class="btn btn-primary">Go</button></form>
           <p class="code-miss muted-line" hidden></p>
-          <div class="code-states"><div class="code-titles">${E.map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} ${J.tl === 'Chapter' ? 'chapters' : 'titles'}</em></a>`).join('')}</div><p class="muted-line">More states are added one at a time, from official free sources only.</p></div>
+          ${stateMap(ST)}
+          <div class="code-states"><h2>All state codes, A to Z</h2><div class="code-titles">${E.slice().sort((a, b) => (STATE_NAME[a[0]] || a[1].name).localeCompare(STATE_NAME[b[0]] || b[1].name)).map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} ${J.tl === 'Chapter' ? 'chapters' : 'titles'}</em></a>`).join('')}</div><p class="muted-line">More states are added one at a time, from official free sources only.</p></div>
         </section></div>`;
       const f = app.querySelector('[data-code-search]');
       f.addEventListener('submit', e => { e.preventDefault(); const go = parseCite(f.q.value.trim()); const miss = app.querySelector('.code-miss'); if (go) location.hash = go; else { miss.hidden = false; miss.textContent = 'That citation wasn\u2019t recognized. Open the state below and search its headings.'; } });
