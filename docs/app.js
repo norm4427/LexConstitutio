@@ -1281,15 +1281,16 @@
     });
     return scored.sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
   }
-  // same area tags as the build step (scripts/build_extras.pl), for cases not yet decided
+  // same area tags as the build step (TAGS in scripts/scotus_daily.py, scripts/build_extras.pl), for cases not yet decided
   const CASE_TAGS = [
-    ['speech', /first amendment|free speech|freedom of speech|freedom of the press|expressive|speech/i], ['religion', /establishment clause|free exercise|religio/i],
-    ['guns', /second amendment|firearm|bear arms|\bguns?\b/i], ['equality', /equal protection|discriminat|\brace\b|racial|segregat|affirmative action|sex-based|gender/i],
-    ['dueprocess', /due process|privacy|abortion|marriage|liberty interest|parental/i], ['crimpro', /fourth amendment|fifth amendment|sixth amendment|eighth amendment|\bsearch|seizure|miranda|counsel|\bjury\b|cruel and unusual|death penalty|self-incrimination|confrontation|double jeopardy/i],
-    ['federalism', /tenth amendment|sovereign immunity|eleventh amendment|commerce clause|preempt|federalism|state sovereignty/i], ['seppowers', /separation of powers|appointments clause|removal|executive power|president|nondelegation|delegat/i],
-    ['admin', /\bagency|administrative|chevron|regulation/i], ['article3', /standing|article iii|jurisdiction|\bmoot|justiciab/i], ['voting', /voting|election|ballot|redistricting|gerrymander|apportion|campaign/i],
-    ['takings', /taking|just compensation|eminent domain/i], ['citizenship', /immigra|citizenship|deport|\balien|asylum|tribal|\bindian/i], ['security', /war powers|military|detain|guantanamo|national security|habeas/i]];
-  const guessTags = text => CASE_TAGS.filter(([, rx]) => rx.test(text)).map(([t]) => t);
+    ['speech', /first amendment|free speech|freedom of speech|freedom of the press|expressive|\bspeech/i], ['religion', /establishment clause|free exercise|religio/i],
+    ['guns', /second amendment|firearm|bear arms|\bguns?\b/i], ['equality', /equal protection|discriminat|\brac(?:es?|ial\w*|ism)\b|segregat|affirmative action|sex-based|gender/i],
+    ['dueprocess', /due process|privacy(?![\w ]{0,25}\bact\b)|abortion|marriage|liberty interest|parental/i], ['crimpro', /fourth amendment|fifth amendment|sixth amendment|eighth amendment|\bsearch|seizure|miranda|counsel|\bjury\b|cruel and unusual|death penalty|self-incrimination|confrontation|double jeopardy/i],
+    ['federalism', /tenth amendment|sovereign immunity|eleventh amendment|commerce clause|preempt|federalism|state sovereignty/i], ['seppowers', /separation of powers|appointments clause|removal|executive power|president|nondelegation|delegat|congress(?:ional)? power/i],
+    ['admin', /\bagency|administrative|chevron|environmental protection agency|federal communications commission|regulation/i], ['article3', /\bstanding\b|article iii|jurisdiction|\bmoot|justiciab/i], ['voting', /voting|election|ballot|redistricting|gerrymander|apportion|campaign/i],
+    ['takings', /\btakings?\b|just compensation|eminent domain/i], ['citizenship', /immigra|citizenship|deport|\balien|asylum|tribal|\bindian/i], ['security', /war powers|military|detain|guantanamo|national security/i]];
+  const CASE_REMOVAL = /\bremov\w* (?:the |a |an |this |his |her |their )?(?:case|action|suit|claims?|lawsuit|proceeding)s?\b|\bremov\w* (?:it )?(?:to|from) (?:federal|state) court|federal[- ]officer removal|removal statute|notice of removal|28 U\.? ?S\.? ?C\.? §+ ?14(?:41|42|43|45|47|53)/gi;
+  const guessTags = text => { const t = text.replace(CASE_REMOVAL, ' '); return CASE_TAGS.filter(([, rx]) => rx.test(t)).map(([t]) => t); };
   let caseByShort = null;
   function citedCases(S, text, selfId) {
     if (!caseByShort) {

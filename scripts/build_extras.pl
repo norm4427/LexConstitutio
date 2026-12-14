@@ -37,22 +37,24 @@ for my $f (glob 'data/raw/scotus/tr-*.html') {
 printf "slip opinions: %d, transcripts: %d\n", scalar(keys %slip), scalar(keys %transcript);
 
 # light topical tagging for filtering (ids match the article taxonomy)
+# Area tags: same rules as TAGS in scripts/scotus_daily.py and CASE_TAGS in docs/app.js (keep the three identical; see the note there)
 my @caseTags = (
-  [speech => qr/first amendment|free speech|freedom of speech|freedom of the press|expressive|speech/i],
+  [speech => qr/first amendment|free speech|freedom of speech|freedom of the press|expressive|\bspeech/i],
   [religion => qr/establishment clause|free exercise|religio/i],
   [guns => qr/second amendment|firearm|bear arms|\bguns?\b/i],
-  [equality => qr/equal protection|discriminat|race|racial|segregat|affirmative action|sex-based|gender/i],
-  [dueprocess => qr/due process|privacy|abortion|marriage|liberty interest|parental/i],
-  [crimpro => qr/fourth amendment|fifth amendment|sixth amendment|eighth amendment|search|seizure|miranda|counsel|jury|cruel and unusual|death penalty|self-incrimination|confrontation|double jeopardy/i],
+  [equality => qr/equal protection|discriminat|\brac(?:es?|ial\w*|ism)\b|segregat|affirmative action|sex-based|gender/i],
+  [dueprocess => qr/due process|privacy(?![\w ]{0,25}\bact\b)|abortion|marriage|liberty interest|parental/i],
+  [crimpro => qr/fourth amendment|fifth amendment|sixth amendment|eighth amendment|\bsearch|seizure|miranda|counsel|\bjury\b|cruel and unusual|death penalty|self-incrimination|confrontation|double jeopardy/i],
   [federalism => qr/tenth amendment|sovereign immunity|eleventh amendment|commerce clause|preempt|federalism|state sovereignty/i],
   [seppowers => qr/separation of powers|appointments clause|removal|executive power|president|nondelegation|delegat|congress(?:ional)? power/i],
-  [admin => qr/agency|administrative|chevron|environmental protection agency|federal communications commission|regulation/i],
-  [article3 => qr/standing|article iii|jurisdiction|moot|justiciab/i],
+  [admin => qr/\bagency|administrative|chevron|environmental protection agency|federal communications commission|regulation/i],
+  [article3 => qr/\bstanding\b|article iii|jurisdiction|\bmoot|justiciab/i],
   [voting => qr/voting|election|ballot|redistricting|gerrymander|apportion|campaign/i],
-  [takings => qr/taking|just compensation|eminent domain/i],
-  [citizenship => qr/immigra|citizenship|deport|alien|asylum|tribal|indian/i],
-  [security => qr/war powers|military|detain|guantanamo|national security|habeas/i],
+  [takings => qr/\btakings?\b|just compensation|eminent domain/i],
+  [citizenship => qr/immigra|citizenship|deport|\balien|asylum|tribal|\bindian/i],
+  [security => qr/war powers|military|detain|guantanamo|national security/i],
 );
+my $caseRemoval = qr/\bremov\w* (?:the |a |an |this |his |her |their )?(?:case|action|suit|claims?|lawsuit|proceeding)s?\b|\bremov\w* (?:it )?(?:to|from) (?:federal|state) court|federal[- ]officer removal|removal statute|notice of removal|28 U\.? ?S\.? ?C\.? §+ ?14(?:41|42|43|45|47|53)/i;
 my @cases;
 for my $f (sort glob 'data/raw/oyez/term-*.json') {
   my $list = eval { decode_json(slurp($f)) } or next;
@@ -80,7 +82,8 @@ for my $f (sort glob 'data/raw/oyez/term-*.json') {
     }
     $o{tr} = $transcript{$dk} if $transcript{$dk};
     my $text = join ' ', grep { defined } $o{n}, $o{q}, $o{ds}, $o{h};
-    my @tg = map { $_->[0] } grep { $text =~ $_->[1] } @caseTags;
+    (my $tagText = $text) =~ s/$caseRemoval/ /g;
+    my @tg = map { $_->[0] } grep { $tagText =~ $_->[1] } @caseTags;
     $o{tg} = \@tg if @tg;
     $o{con} = 1 if $text =~ /constitution|amendment|clause|bill of rights/i;
     push @cases, \%o;

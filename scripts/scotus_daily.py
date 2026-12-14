@@ -118,19 +118,30 @@ save_js(DOCKET, head, dk)
 say('  argued in the last 7 days, audio on the case page:', ', '.join(f"{c['d']} ({c['argued']})" for c in argued_week) or 'none')
 
 # ------------------------------------------------------------------ 3. scotus.js: new decisions, missing PDFs
-TAGS = [('speech', r'first amendment|free speech|freedom of speech|freedom of the press|expressive|speech'),
+# Area tags (same rules as scripts/build_extras.pl and CASE_TAGS in docs/app.js; keep the three identical). Words are matched
+# whole where a longer word would mislead ("notwithstanding", "injury", "research", "races"), "privacy" inside a statute's name
+# ("Video Privacy Protection Act") is not the constitutional right, removal of a case to federal court is not removal of an
+# officer, and federal habeas alone is criminal procedure, not national security.
+TAGS = [('speech', r'first amendment|free speech|freedom of speech|freedom of the press|expressive|\bspeech'),
         ('religion', r'establishment clause|free exercise|religio'), ('guns', r'second amendment|firearm|bear arms|\bguns?\b'),
-        ('equality', r'equal protection|discriminat|race|racial|segregat|affirmative action|sex-based|gender'),
-        ('dueprocess', r'due process|privacy|abortion|marriage|liberty interest|parental'),
-        ('crimpro', r'fourth amendment|fifth amendment|sixth amendment|eighth amendment|search|seizure|miranda|counsel|jury|cruel and unusual|death penalty|self-incrimination|confrontation|double jeopardy'),
+        ('equality', r'equal protection|discriminat|\brac(?:es?|ial\w*|ism)\b|segregat|affirmative action|sex-based|gender'),
+        ('dueprocess', r'due process|privacy(?![\w ]{0,25}\bact\b)|abortion|marriage|liberty interest|parental'),
+        ('crimpro', r'fourth amendment|fifth amendment|sixth amendment|eighth amendment|\bsearch|seizure|miranda|counsel|\bjury\b|cruel and unusual|death penalty|self-incrimination|confrontation|double jeopardy'),
         ('federalism', r'tenth amendment|sovereign immunity|eleventh amendment|commerce clause|preempt|federalism|state sovereignty'),
         ('seppowers', r'separation of powers|appointments clause|removal|executive power|president|nondelegation|delegat|congress(?:ional)? power'),
-        ('admin', r'agency|administrative|chevron|environmental protection agency|federal communications commission|regulation'),
-        ('article3', r'standing|article iii|jurisdiction|moot|justiciab'),
+        ('admin', r'\bagency|administrative|chevron|environmental protection agency|federal communications commission|regulation'),
+        ('article3', r'\bstanding\b|article iii|jurisdiction|\bmoot|justiciab'),
         ('voting', r'voting|election|ballot|redistricting|gerrymander|apportion|campaign'),
-        ('takings', r'taking|just compensation|eminent domain'),
-        ('citizenship', r'immigra|citizenship|deport|alien|asylum|tribal|indian'),
-        ('security', r'war powers|military|detain|guantanamo|national security|habeas')]
+        ('takings', r'\btakings?\b|just compensation|eminent domain'),
+        ('citizenship', r'immigra|citizenship|deport|\balien|asylum|tribal|\bindian'),
+        ('security', r'war powers|military|detain|guantanamo|national security')]
+CASE_REMOVAL = r'\bremov\w* (?:the |a |an |this |his |her |their )?(?:case|action|suit|claims?|lawsuit|proceeding)s?\b|\bremov\w* (?:it )?(?:to|from) (?:federal|state) court|federal[- ]officer removal|removal statute|notice of removal|28 U\.? ?S\.? ?C\.? §+ ?14(?:41|42|43|45|47|53)'
+
+
+def area_tags(text):
+    text = re.sub(CASE_REMOVAL, ' ', text, flags=re.I)
+    return [k for k, rx in TAGS if re.search(rx, text, re.I)]
+
 
 shead, S = load_js(SCOTUS)
 by_id = {c['id']: c for c in S['cases']}
@@ -182,7 +193,7 @@ for t in TERMS:
         if tr.get(dkt):
             o['tr'] = tr[dkt]
         text = ' '.join(x for x in (o['n'], o.get('q'), o.get('ds'), o.get('h')) if x)
-        tg = [k for k, rx in TAGS if re.search(rx, text, re.I)]
+        tg = area_tags(text)
         if tg:
             o['tg'] = tg
         if re.search(r'constitution|amendment|clause|bill of rights', text, re.I):
