@@ -552,7 +552,8 @@
       try {
         const result = await reader.verify(id, a.s, ctx);
         if (!el.isConnected) return;
-        el.innerHTML = result.error ? esc(result.error) : links(result) + ' · ' + esc(result.src);
+        // a summary in its own words is not an error: show a link only when the sentence is the opinion's own
+        el.innerHTML = result.error ? '' : links(result) + ' · ' + esc(result.src);
         if (!result.error || !window.OPINIONS?.[id]) return;
         const excerpt = (text, v) => el.closest('li').insertAdjacentHTML('beforeend',
           `<span class="ra-cite"><b>From the opinion</b></span><q>${marker(text, S.terms)}</q><span class="ra-cite">${links(v)} · ${esc(v.src)}</span>`);
@@ -577,7 +578,7 @@
         if (!el.isConnected || v.error) return;
         excerpt(x.q, v);
       } catch (e) {
-        if (el.isConnected && !el.textContent) el.textContent = 'Could not check the opinion text.';
+        /* no link when the opinion text can't be loaded */
       }
     });
   }

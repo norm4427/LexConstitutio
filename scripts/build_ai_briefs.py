@@ -273,6 +273,9 @@ def publish():
             continue
         y = S[cid].get('y') or 0
         by_dec[str(y // 10 * 10)][cid] = {k: b[k] for k in FIELDS + ['model', 'date', 'src'] if b.get(k)}
+        rv = b.get('review') or {}
+        if rv.get('verdict') in ('ok', 'fix'):         # checked by a second model (scripts/review_ai_briefs.py)
+            by_dec[str(y // 10 * 10)][cid].update(rv=rv['date'], rvby=rv['by'])
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(f'{OUT}/*.js'):
         os.remove(f)

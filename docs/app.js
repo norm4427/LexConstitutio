@@ -1414,7 +1414,7 @@
       if (!b || tk !== routeToken || !el.isConnected) return;
       const sec = (h, t) => t ? `<h3>${h}</h3><p>${esc(t)}</p>` : '';
       el.insertAdjacentHTML('beforeend', `<section class="ai-brief" aria-label="AI-generated case brief">
-        <div class="ai-warn" role="note"><b>AI-generated</b><span>This brief was written by an AI model (${esc(b.model || 'Claude')}) from the Court's opinion, not by Oyez or an editor. It may contain errors or omissions: rely on the <a href="${esc(b.src || c.pdf || '#')}" target="_blank" rel="noopener">opinion itself</a>. Quoted words were checked against the opinion text.</span></div>
+        <div class="ai-warn" role="note"><b>AI-generated</b><span>This brief was written by an AI model (${esc(b.model || 'Claude')}) from the Court's opinion, not by Oyez or an editor. It may contain errors or omissions: rely on the <a href="${esc(b.src || c.pdf || '#')}" target="_blank" rel="noopener">opinion itself</a>. Quoted words were checked against the opinion text.${b.rv ? ` A second AI model (${esc(b.rvby || 'Claude')}) checked it against the opinion on ${esc(b.rv)} and corrected the errors it found.` : ''}</span></div>
         <h2>Case brief <small>(AI-generated)</small>${window.LexFocus ? LexFocus.button() : ''}</h2>
         <div class="prose-sm">${sec('Facts', b.facts)}${sec('Procedural history', b.procedure)}${sec('Question', b.question)}${sec('Holding', b.holding)}${sec('Reasoning', b.reasoning)}${sec('Separate opinions', b.separate)}${sec('Disposition', b.disposition)}</div>
         <p class="attrib">Generated ${esc(b.date || '')} from the opinion PDF. AI-generated content; not legal advice.</p></section>`);

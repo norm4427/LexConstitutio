@@ -195,6 +195,7 @@ python scripts/osg_briefs_fetch.py & python scripts/osg_briefs_fetch.py --opinio
 python scripts/build_parties.py         # parties, counsel of record, who argued -> data/parties/<term>.js
 python scripts/build_ai_briefs.py --generate 50   # AI briefs for the next 50 cases without an Oyez summary (pip install anthropic; ANTHROPIC_API_KEY)
 python scripts/brief_disposition.py --apply   # holds AI briefs whose outcome (affirmed/reversed) contradicts the Supreme Court Database; then build_ai_briefs.py --publish (--import runs this check too)
+python scripts/review_ai_briefs.py --prepare 12 --batches 5   # review batches of live local-model briefs for Claude (data/raw/aibriefs/review/, INSTRUCTIONS.md); --apply applies the verdicts (fix/hold) and publishes; --status
 python scripts/brief_holding_check.py          # (not in use: local model too unreliable) compares local-model briefs with the official syllabus/headnotes
 python scripts/cap_headnotes.py 1 350 && python scripts/loc_syllabus.py && python scripts/build_headnotes.py   # headnotes / syllabi for cases without an Oyez summary
 python scripts/syllabi_both.py fetch && python scripts/syllabi_both.py build   # U.S. Reports syllabus beside the Oyez summary (docs/data/syllabi/, loaded by decade)
