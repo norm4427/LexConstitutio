@@ -8,7 +8,9 @@ docs/data/citator-flags.js   window.CITATOR_FLAGS = {r: [ids], p: [ids], o: [ids
 
 docs/data/at-risk.js   window.AT_RISK = {caseId: [[precedentId, overrulingId, overruleYear, inPart, depth, label, snippet|0], ...]}
     "Relies on overruled precedent", the public-data analogue of Westlaw's Overruling Risk and Shepard's At Risk:
-    a case is listed when its opinions discussed a precedent in two or more sentences (depth, from the citator), the
+    a case is listed when its opinions discussed a precedent in three or more sentences (depth, from the citator), the
+    precedent was overruled in full (not only in part), the case and the precedent share a Supreme Court Database issue
+    area, the
     majority's words did not distinguish, question or limit that precedent (label f or c), the case was decided before the
     Court overruled the precedent, and the case has not itself been overruled. It is a lead to check, not a verdict: the
     case may rest on other grounds, and the depth counts sentences in every opinion of the case, dissents included.
@@ -20,7 +22,7 @@ Pure Python, no downloads. Run from the repo root after build_citator.py and bui
 """
 import glob, json, os, re
 
-MIN_DEPTH = 2          # sentences: below this, a case only mentions the precedent
+MIN_DEPTH = 3          # sentences: below this, a case only mentions the precedent (2 let in passing mentions)
 RELY = {'f', 'c'}      # treatment labels that leave the reliance standing
 
 
@@ -38,7 +40,8 @@ def load_js(path):
     return out
 
 
-def build(citator, overruled):
+def build(citator, overruled, area=None):
+    area = area or {}
     pairs = overruled.get('pairs', [])
     by_over = {}
     for p in pairs:
@@ -64,6 +67,11 @@ def build(citator, overruled):
             continue
         # the earliest overruling: a case decided after it cannot have relied on the precedent in good standing
         # decision year of the overruling (g[3]); y is the term, a year earlier for decisions after New Year
+        # only precedents overruled in full: a partial overruling (Yates v. United States, by Burks, on retrial after an
+        # acquittal) often reaches a point the relying case never used, and the data can't tell which point it was
+        ps = [x for x in ps if not x.get('p')]
+        if not ps:
+            continue
         first = min(ps, key=lambda x: (x['g'][3] or x.get('y') or 9999))
         year = first['g'][3] or first.get('y')
         if not year:
@@ -73,6 +81,9 @@ def build(citator, overruled):
             if not cid or cid in overruled_ids or cid == first['g'][0]:
                 continue
             if depth < MIN_DEPTH or lab not in RELY or not cy or cy >= year:
+                continue
+            # same kind of question: the relying case and the precedent share a Supreme Court Database issue area
+            if not area.get(cid) or area.get(cid) != area.get(oid):
                 continue
             risk.setdefault(cid, []).append([oid, first['g'][0] or '', year, 1 if all(x.get('p') for x in ps) else 0, depth, lab, snip or 0])
     for cid in risk:
@@ -88,7 +99,8 @@ def main():
     for f in sorted(glob.glob('docs/data/citator/*.js')):
         citator.update(load_js(f).get('CITATOR', {}))
     overruled = load_js('docs/data/overruled.js')['OVERRULED']
-    flags, risk = build(citator, overruled)
+    iss = load_js('docs/data/issues.js')['ISSUES']['c']
+    flags, risk = build(citator, overruled, {k: v[0] for k, v in iss.items() if v})
     dump = lambda o: json.dumps(o, separators=(',', ':'), ensure_ascii=False)
     open('docs/data/citator-flags.js', 'w', encoding='utf-8').write('window.CITATOR_FLAGS=' + dump(flags) + ';\n')
     open('docs/data/at-risk.js', 'w', encoding='utf-8').write('window.AT_RISK=' + dump(risk) + ';\n')

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Build docs/data/key-passages.js: the pages and passages of each Supreme Court decision that later decisions quote or
+"""Build docs/data/key-passages/<decade>.js: the pages and passages of each Supreme Court decision that later decisions quote or
 pin-cite most often, read from the citator snippets (docs/data/citator/<year>.js, built by scripts/build_citator.py).
 
-window.KEY_PASSAGES = {caseId: {g: [[page, citing decisions], ...], q: [[quotation, citing decisions, page or 0, [citing ids]], ...]}}
+window.KEY_PASSAGES = {caseId: {g: [[page, citing decisions], ...], q: [[quotation, citing decisions, page or 0, [citing ids], [opinion kind, justice]], ...]}}
 
 A quotation counts for a case when it ends within 160 characters before that case's U.S. Reports cite in a later
 opinion and no "(quoting" comes between. When the opinion text is on hand (docs/data/op, or --op-dir with more
 opinion files of the same form), the quotation must appear in it and its page is read from the page markers there;
-without the text, a quotation needs two citing decisions. The words are the Court's own (public domain), not editorial
+without the text, a quotation is left out (its page and opinion can't be checked). The words are the Court's own (public domain), not editorial
 headnotes. Run:  python scripts/build_key_passages.py [--op-dir DIR]
 """
 import argparse, glob, json, os, re, unicodedata
@@ -64,6 +64,42 @@ def opinion_index(dirs):
     return files
 
 
+SURNAMES = None
+
+
+def surnames():
+    """Every justice's surname as the site writes it (data/votes.js), e.g. 'Van Devanter', 'O’Connor'."""
+    global SURNAMES
+    if SURNAMES is None:
+        V = load_js(os.path.join(DATA, 'votes.js')).get('VOTES') or {}
+        SURNAMES = {}
+        for full, _ in V.get('j', []):
+            parts = full.replace('Jr.', '').strip(' ,').split()
+            sn = ' '.join(parts[-2:]) if len(parts) > 2 and parts[-2] in ('Van', 'De') else parts[-1]
+            SURNAMES[squash(sn)[0].replace(' ', '')] = sn
+    return SURNAMES
+
+
+def justice(a):
+    """Surname of an opinion's author from the scan's heading ('Mr. Justice Harlan', 'Me. Justice Hablan', 'ALITOdelivered'),
+    matched to a justice's name; '' when no justice matches closely (the label then names only the kind of opinion)."""
+    a = re.sub(r'\s+', ' ', a or '')
+    m = re.search(r"Justice\s+([A-Za-z'’\ufffd -]+)", a, re.I) or re.match(r"\s*([A-Za-z'’\ufffd -]+?)\s*,", a)
+    if not m:
+        return ''
+    raw = re.sub(r'(?i)(delivered|announced|dissenting|concurring|with whom).*$', '', m.group(1)).strip()
+    key = squash(raw)[0].replace(' ', '')
+    names = surnames()
+    if key in names:
+        return names[key]
+    import difflib
+    best = difflib.get_close_matches(key, list(names), n=1, cutoff=0.8)
+    if best:
+        return names[best[0]]
+    pre = [k for k in names if len(key) >= 3 and k.startswith(key)]
+    return names[pre[0]] if len(pre) == 1 else ''
+
+
 def opinion_segments(path, cid):
     d = (load_js(path).get('OPINIONS') or {}).get(cid)
     if not d:
@@ -72,7 +108,7 @@ def opinion_segments(path, cid):
     for o in d.get('ops', []):
         for p in o.get('p', []):
             sq, mp = squash(p[0] or '')
-            segs.append((sq, mp, p[1] or [], page, o.get('k')))
+            segs.append((sq, mp, p[1] or [], page, [o.get('k') or 'majority', justice(o.get('a') or '')]))
             for mk in p[1] or []:
                 page = str(mk[1])
     return segs
@@ -196,18 +232,55 @@ def main():
                     continue
                 verified += 1
                 pg = int(hit[0]) if str(hit[0]).isdigit() else 0
-            elif len(cit) < 2:
-                continue
-            qrows.append([q, len(cit), pg if pg is not None else (pin or 0), sorted(cit)[-3:]])
+            else:
+                continue   # no text on hand: the page and the opinion it comes from can't be checked
+            qrows.append([q, len(cit), pg, sorted(cit), hit[1]])
+        # a shorter quotation inside a longer one from the same passage counts toward the longer one
+        sq = [squash(re.sub(r'\[([^\]]{0,30})\]', r'\1', r[0]))[0] for r in qrows]
+        keep = []
+        for i, r in enumerate(qrows):
+            outer = [j for j in range(len(qrows)) if j != i and len(sq[j]) > len(sq[i]) and sq[i] in sq[j]]
+            if outer:
+                o = qrows[outer[0]]
+                o[3] = sorted(set(o[3]) | set(r[3]))
+                o[1] = len(o[3])
+            else:
+                keep.append(r)
+        qrows = keep
+        for r in qrows:
+            r[3] = r[3][-3:]
         qrows.sort(key=lambda r: (-r[1], r[2]))
         qrows = qrows[:a.top]
         if g or qrows:
             out[cid] = {'g': g, 'q': qrows}
-    path = os.path.join(DATA, 'key-passages.js')
-    with open(path, 'w', encoding='utf-8') as fh:
-        fh.write('window.KEY_PASSAGES=' + json.dumps(out, ensure_ascii=False, separators=(',', ':'), sort_keys=True) + ';\n')
+    # one file per decade of decision (the year the site shows for the case), so a case page loads only its decade
+    years = {}
+    S = load_js(os.path.join(DATA, 'scotus.js')).get('SCOTUS') or {}
+    for c in S.get('cases', []):
+        if c.get('y'):
+            years[c['id']] = int(c['y'])
+    outdir = os.path.join(DATA, 'key-passages')
+    os.makedirs(outdir, exist_ok=True)
+    for f in glob.glob(os.path.join(outdir, '*.js')):
+        os.remove(f)
+    old = os.path.join(DATA, 'key-passages.js')
+    if os.path.exists(old):
+        os.remove(old)
+    byd, lost = defaultdict(dict), 0
+    for cid, v in out.items():
+        if cid not in years:
+            lost += 1
+            continue
+        byd[years[cid] // 10 * 10][cid] = v
+    size = 0
+    for d, part in byd.items():
+        path = os.path.join(outdir, f'{d}.js')
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write('window.KEY_PASSAGES=Object.assign(window.KEY_PASSAGES||{},' + json.dumps(part, ensure_ascii=False, separators=(',', ':'), sort_keys=True) + ');\n')
+        size = max(size, os.path.getsize(path))
     nq = sum(len(v['q']) for v in out.values())
-    print(f'{len(out)} cases, {nq} passages ({verified} checked against opinion text, {dropped} not found there and dropped), {os.path.getsize(path) // 1024} KB')
+    print(f'{len(out)} cases, {nq} passages ({verified} checked against opinion text, {dropped} not found there and dropped); '
+          f'{len(byd)} decade files, largest {size // 1024} KB; {lost} cases with no year left out')
 
 
 if __name__ == '__main__':

@@ -98,3 +98,7 @@
 .lcf-keyp-q { margin: 8px 0; padding-left: 1.3em; }
 .lcf-keyp-q li { margin: 6px 0; }
 .lcf-keyp-q blockquote { margin: 0; font-family: var(--serif); }
+
+.lcf-keyp-who { font-weight: 600; color: var(--ink-2); }
+.lcf-keyp-who.sep { color: #a85509; }
+[data-theme="dark"] .lcf-keyp-who.sep { color: #f0a35e; }

@@ -1,0 +1,1 @@
+window.KEY_PASSAGES=Object.assign(window.KEY_PASSAGES||{},{"scdb/1838-003":{"g":[],"q":[["a presumption never ought to be indulged, that congress meant to exercise or usurp any unconstitutional authority, unless that conclusion is forced upon the Court by language altogether unambiguous.",1,76,["2018/18-431"],["majority","Story"]]]}});

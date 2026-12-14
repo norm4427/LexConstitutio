@@ -7,7 +7,7 @@
       treatment gets no flag, as in Westlaw. Data: data/citator-flags.js (scripts/build_citator_extras.py), about 18 KB,
       loaded the first time a page shows a case link.
    2. Relies on overruled precedent (Westlaw's Overruling Risk, Shepard's At Risk): on a case page, the precedents the
-      case discussed in two or more sentences that the Court overruled later, with the sentence that discusses them.
+      case discussed in three or more sentences that the Court overruled later in full, with the sentence that discusses them.
       Data: data/at-risk.js, loaded on case pages.
    3. Follow a case (KeyCite Alert, Shepard's Alert): a button on the case page keeps a snapshot of the case's citator
       record (status, citing decisions, in-depth discussions, reliance on overruled precedent) in this browser; the case
@@ -105,7 +105,7 @@
       return `<li><p class="cit-why-h">${link(pid)} is discussed in ${fmt(depth)} sentence${depth === 1 ? '' : 's'} of this case. ${gid ? link(gid) : 'A later decision'} overruled it${part ? ' in part' : ''} in ${esc(year)}.</p>${snip ? `<blockquote class="cit-quote">${esc(snip)}</blockquote>` : ''}</li>`;
     }).join('');
     return `<div class="cit-flagwrap lcf-risk"><button type="button" class="cit-flag cit-risk" aria-expanded="false" title="Computed from the citator, not editorial. Click for details."><i></i>${head}<span class="cit-i" aria-hidden="true">i</span></button>
-      <div class="cit-pop" hidden><ul class="lcf-risk-list">${items}</ul><p class="cit-note"><b>Computed, not editorial.</b> This case discussed each precedent above in two or more sentences before the Court overruled it, and its majority opinion did not distinguish, question or limit it. The holding may rest on other grounds, and the count includes sentences in concurrences and dissents. Read the passages, and check whether later decisions still follow this case, before relying on it.</p></div></div>`;
+      <div class="cit-pop" hidden><ul class="lcf-risk-list">${items}</ul><p class="cit-note"><b>Computed, not editorial.</b> This case discussed each precedent above in three or more sentences before the Court overruled it in full, the two decisions deal with the same kind of question (Supreme Court Database issue area), and its majority opinion did not distinguish, question or limit it. The holding may rest on other grounds, and the count includes sentences in concurrences and dissents. Read the passages, and check whether later decisions still follow this case, before relying on it.</p></div></div>`;
   }
 
   /* ---------------------------------------------------------------- following */
@@ -179,8 +179,15 @@
 
   /* Key pages and passages (data/key-passages.js, scripts/build_key_passages.py): the pages of this decision that later
      decisions pin-cite most, and the sentences they quote most, in the Court's own words. */
+  // [kind, justice] of the opinion a quotation comes from (build_key_passages.py)
+  const who = ([k, j]) => k === 'majority' ? 'Opinion of the Court' : k === 'dissent' ? (j ? `Justice ${j}, dissenting` : 'A dissent')
+    : k === 'concurrence' ? (j ? `Justice ${j}, concurring` : 'A concurrence') : (j ? `Justice ${j}, concurring or dissenting in part` : 'An opinion concurring or dissenting in part');
   function keyPassages(c, after, alive) {
-    data('key-passages', 'KEY_PASSAGES').catch(() => ({})).then(K => {
+    // one file per decade of decisions (data/key-passages/<decade>.js), so a case page loads only its own decade
+    const dec = Math.floor((+c.y || 0) / 10) * 10;
+    const loaded = keyPassages.done || (keyPassages.done = new Set());
+    (!dec ? Promise.resolve() : loaded.has(dec) ? Promise.resolve() : loadScript(`data/key-passages/${dec}.js`).then(() => loaded.add(dec)))
+      .catch(() => {}).then(() => window.KEY_PASSAGES || {}).then(K => {
       const k = (K || {})[c.id];
       if (!alive() || !k || document.getElementById('case-keyp')) return;
       const el = document.createElement('div');
@@ -189,8 +196,8 @@
       const many = n => `${n} later decision${n === 1 ? '' : 's'}`;
       el.innerHTML = `<h3>Most-cited pages and passages</h3>
         ${k.g.length ? `<p class="lcf-keyp-pages">Later Supreme Court decisions pin-cite ${k.g.map(([p, n]) => `<a href="${pg(p)}" title="${esc(many(n))}">page ${p}</a> <span class="m">(${n})</span>`).join(', ')}.</p>` : ''}
-        ${k.q.length ? `<ol class="lcf-keyp-q">${k.q.map(([q, n, p]) => `<li><blockquote>“${esc(q)}”</blockquote><div class="m">Quoted in ${esc(many(n))}${p ? ` · <a href="${pg(p)}">page ${p}</a>` : ''}</div></li>`).join('')}</ol>` : ''}
-        <p class="m">Counted from later majority opinions that cite this case. Read each passage in context before relying on it.</p>`;
+        ${k.q.length ? `<ol class="lcf-keyp-q">${k.q.map(([q, n, p, , w]) => `<li><blockquote>“${esc(q)}”</blockquote><div class="m">${w ? `<b class="lcf-keyp-who${w[0] === 'majority' ? '' : ' sep'}">${esc(who(w))}</b> · ` : ''}Quoted in ${esc(many(n))}${p ? ` · <a href="${pg(p)}">page ${p}</a>` : ''}</div></li>`).join('')}</ol>` : ''}
+        <p class="m">Counted from later majority opinions that cite this case. Each passage is labelled with the opinion it comes from; read it in context before relying on it.</p>`;
       after.insertAdjacentElement('afterend', el);
     });
   }
