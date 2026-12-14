@@ -343,3 +343,7 @@ For Kentucky and Missouri run fetch_kentucky_code.py and fetch_missouri_code.py 
 ### Opinion revisions
 
 Run `python scripts/build_opinion_revisions.py` with PyMuPDF to rebuild selected case-page changes. It caches official PDFs under data/raw/opinion-revisions. Check the last-page Reporter’s Note and its number of locations before adding a print. Verify redline dates and docket numbers against the Court’s term table. Coverage is selective.
+
+### Doctrine timelines
+
+Run `node tests/doctrine-timelines.cjs` after updating leading cases, articles or doctrine data to check chronological ordering, references and filtering.

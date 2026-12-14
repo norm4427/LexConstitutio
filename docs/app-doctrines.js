@@ -104,25 +104,72 @@
     ]],
   ]);
 
-  function renderTimeline(body, events) {
+  // Only the Guide and leading opinions (source bit 1) qualify. Keyword matches alone
+  // can feature a doctrine without deciding it. Keep bespoke selections intact.
+  function chronology(d, S, O, artById) {
+    const cases = new Map(S.cases.map(c => [c.id, c]));
+    const selected = timelines.get(d.id);
+    const ids = new Set(selected ? selected.map(e => e.cid) : d.cases.filter(([, s]) => s & 1).map(([id]) => id));
+    const events = [];
+    for (const cid of ids) {
+      const c = cases.get(cid);
+      if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(c.dec) || !Number.isFinite(Date.parse(c.dec))) continue;
+      const special = selected && selected.find(e => e.cid === cid);
+      const notes = d.camps.flatMap(camp => camp.ops.filter(([id, text]) => id === cid && text).map(([, text]) => text));
+      // Require confirmation in the opinion and a distinct, earlier decision.
+      const changes = O.pairs.filter(p => p.v === 2 && p.g[0] === cid && ids.has(p.o[0]) && cases.get(p.o[0])?.dec < c.dec);
+      events.push({ cid, date: c.dec, name: c.n, cite: c.cit, pdf: c.pdf, ...special,
+        notes: [...new Set(notes)], changes, holding: !special && c.h, summary: !special && !c.h && c.ds });
+    }
+    const articles = d.articles.map(id => artById.get(id)).filter(a => a && !a.rv && !a.cx && a.c > 0 && /^\d{4}$/.test(a.y))
+      .sort((a, b) => b.c - a.c).slice(0, 5);
+    // A year-only publication follows all decisions that year. Never invent a publication day.
+    for (const a of articles) events.push({ article: a, date: String(a.y) });
+    const key = e => e.article ? e.date + '-99' : e.date;
+    return events.sort((a, b) => key(a).localeCompare(key(b)) || (a.cid || a.article.id).localeCompare(b.cid || b.article.id));
+  }
+
+  function renderTimeline(body, d, S, O, artById) {
+    const events = chronology(d, S, O, artById);
     const format = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-    body.innerHTML = `<section class="dc-timeline" aria-label="Decision timeline">
-      <p class="dc-lede">Selected Supreme Court decisions in the Court’s own words. Open a case by name or follow the citation to the opinion.</p>
-      <ol role="list">${events.map(e => `<li>
+    const articles = events.filter(e => e.article).length;
+    const decisions = events.length - articles;
+    function row(e) {
+      const a = e.article;
+      if (a) return `<li class="dc-paper">
+        <time datetime="${esc(e.date)}">${esc(e.date)} · Article</time>
+        <div><h2><a href="#/article/${encodeURIComponent(a.id)}">${esc(a.t)}</a></h2>
+          <p class="dc-source">${esc(a.a.join(', '))} · ${esc(C.journalName?.(a.j) || a.j)} · ${fmt(a.c)} citations</p>
+        </div></li>`;
+      return `<li>
         <time datetime="${esc(e.date)}">${format.format(new Date(e.date))}</time>
         <div><h2><a href="#/case/${esc(e.cid)}">${esc(e.name)}</a></h2>
-          <p class="dc-topic">${esc(e.topic)}</p>
-          ${e.excerpts.map(q => `<blockquote cite="${esc(e.pdf)}">“${esc(q)}”</blockquote>`).join('')}
-          <a class="dc-opinion" href="${esc(e.pdf)}" target="_blank" rel="noopener">${esc(e.cite)} · PDF</a>
-        </div></li>`).join('')}</ol>
+          ${e.topic ? `<p class="dc-topic">${esc(e.topic)}</p>` : ''}
+          ${(e.excerpts || []).map(q => `<blockquote cite="${esc(e.pdf)}">“${esc(q)}”</blockquote>`).join('')}
+          ${e.holding || e.summary ? `<p class="dc-summary">${esc(e.holding || e.summary)} <small>— ${e.holding ? 'Supreme Court holding' : 'Oyez'}</small></p>` : ''}
+          ${e.changes.map(p => `<p class="dc-topic">Overruled${p.p ? ' in part' : ''} · <a href="#/case/${esc(p.o[0])}">${esc(p.o[1])}</a></p>`).join('')}
+          ${e.notes.map(n => `<p class="dc-source">${esc(n)} ${AI_NOTE}</p>`).join('')}
+          ${e.pdf ? `<a class="dc-opinion" href="${esc(e.pdf)}" target="_blank" rel="noopener">${esc(e.cite || 'Opinion')} · PDF</a>` : esc(e.cite || '')}
+        </div></li>`;
+    }
+    body.innerHTML = `<section class="dc-timeline" aria-label="Decision timeline">
+      <p class="dc-lede">${decisions} selected Supreme Court decision${decisions === 1 ? '' : 's'}${timelines.has(d.id) ? ' in the Court’s own words' : d.parent ? ' from this doctrine’s AI-selected leading cases' : ' from the Guide and leading opinions'}. ${articles ? 'The most cited articles on this page appear after the decisions in their publication year.' : ''}</p>
+      ${articles ? `<label class="dc-filter"><input type="checkbox"> Decisions only</label>` : ''}
+      <ol role="list">${events.map(row).join('')}</ol>
+      <p class="attrib">Decision dates and opinions from the Supreme Court case index. Oyez descriptions are CC BY-NC. Selected overrulings confirmed in opinion text come from the <a href="#/overruled">precedent table</a> (Constitution Annotated and Wikipedia, CC BY-SA). Article counts from OpenAlex. The timeline is selective and does not establish current law.</p>
     </section>`;
+    body.querySelector('.dc-filter input')?.addEventListener('change', event => {
+      body.querySelector('ol').innerHTML = events.filter(e => !event.target.checked || !e.article).map(row).join('');
+    });
   }
 
   function view(id, params) {
-    withData([['doctrines', 'DOCTRINES']], D => {
+    const specs = [['doctrines', 'DOCTRINES']];
+    if (params.get('by') === 'timeline') specs.push(['scotus', 'SCOTUS'], ['overruled', 'OVERRULED']);
+    withData(specs, (D, S, O) => {
       const d = D.d.find(x => x.id === id);
       if (!d) { app.innerHTML = '<div class="prose"><h1>Doctrine not found</h1><p><a href="#/doctrines">All doctrines →</a></p></div>'; return; }
-      const events = timelines.get(d.id);
+      const events = timelines.has(d.id) || d.cases.some(([, s]) => s & 1);
       const tabs = [['', 'Material']];
       if (events) tabs.push(['timeline', 'Timeline']);
       if (d.camps.length) tabs.push(['camps', 'Doctrine camps']);
@@ -148,7 +195,7 @@
         <div class="dc-by"><span>Organize by</span><nav class="seg${events ? ' dc-with-timeline' : ''}" aria-label="Organize by">${tabs.map(([k, t]) => tab(k, t)).join('')}</nav></div>
       </div><div class="section dc-body" id="dc-body"></div></div>`;
       const body = document.getElementById('dc-body');
-      if (by === 'timeline') renderTimeline(body, events);
+      if (by === 'timeline') renderTimeline(body, d, S, O, artById);
       else if (by === 'camps') renderCamps(body, D, d, artById);
       else if (by === 'method') renderMethod(body, D, d, artById);
       else if (by === 'justices') renderJustices(body, D, d);
