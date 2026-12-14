@@ -174,6 +174,25 @@
       };
       draw();
     });
+    keyPassages(c, box, alive);
+  }
+
+  /* Key pages and passages (data/key-passages.js, scripts/build_key_passages.py): the pages of this decision that later
+     decisions pin-cite most, and the sentences they quote most, in the Court's own words. */
+  function keyPassages(c, after, alive) {
+    data('key-passages', 'KEY_PASSAGES').catch(() => ({})).then(K => {
+      const k = (K || {})[c.id];
+      if (!alive() || !k || document.getElementById('case-keyp')) return;
+      const el = document.createElement('div');
+      el.id = 'case-keyp'; el.className = 'lcf-keyp';
+      const pg = p => `#/case/${c.id}?tab=opinion&pg=${p}`;
+      const many = n => `${n} later decision${n === 1 ? '' : 's'}`;
+      el.innerHTML = `<h3>Most-cited pages and passages</h3>
+        ${k.g.length ? `<p class="lcf-keyp-pages">Later Supreme Court decisions pin-cite ${k.g.map(([p, n]) => `<a href="${pg(p)}" title="${esc(many(n))}">page ${p}</a> <span class="m">(${n})</span>`).join(', ')}.</p>` : ''}
+        ${k.q.length ? `<ol class="lcf-keyp-q">${k.q.map(([q, n, p]) => `<li><blockquote>“${esc(q)}”</blockquote><div class="m">Quoted in ${esc(many(n))}${p ? ` · <a href="${pg(p)}">page ${p}</a>` : ''}</div></li>`).join('')}</ol>` : ''}
+        <p class="m">Counted from later majority opinions that cite this case. Read each passage in context before relying on it.</p>`;
+      after.insertAdjacentElement('afterend', el);
+    });
   }
 
   function viewFollowing() {
@@ -278,6 +297,6 @@
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
-  window.LexFlags = { flags, flagOf, badge, decorate, mountCase, viewFollowing, report, followCount, FLAG,
+  window.LexFlags = { flags, flagOf, badge, decorate, mountCase, keyPassages, viewFollowing, report, followCount, FLAG,
     _test: { changes, snapshot, atRiskHtml } };
 })();

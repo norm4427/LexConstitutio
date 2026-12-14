@@ -88,3 +88,11 @@
 .cit-grid .cit-gc { background: rgb(46 90 160 / var(--a)); color: #fff; font-variant-numeric: tabular-nums; min-width: 34px; }
 .cit-grid .cit-g0 { background: transparent; }
 .cit-grid td.num { font-weight: 600; }
+
+/* Most-cited pages and passages on case pages (app-flags.js keyPassages) */
+.lcf-keyp { margin: 14px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-elev); }
+.lcf-keyp h3 { margin: 0 0 6px; font-size: 1rem; }
+.lcf-keyp .m { color: var(--ink); opacity: .7; font-size: .88em; }
+.lcf-keyp-q { margin: 8px 0; padding-left: 1.3em; }
+.lcf-keyp-q li { margin: 6px 0; }
+.lcf-keyp-q blockquote { margin: 0; font-family: var(--serif); }
