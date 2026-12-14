@@ -59,35 +59,6 @@
   }
   const years = (CI, court) => Object.keys(((CI && CI.courts[court]) || {}).y || {}).sort().reverse();
 
-  // The forecast is a historical cohort rate at issuance. Only the two most
-  // recent calendar years have models. Missing data must not block the reader.
-  const forecasts = () => loadData('circuit-forecasts', 'CIRCUIT_FORECASTS');
-  const pct = p => (100 * p).toFixed(2) + '%';
-  function forecastNotes(F, model) {
-    const t = F.test;
-    return `<details><summary>Method and historical test</summary>
-      <p>We group decisions by the site’s constitutional flag and the number of Supreme Court cases cited (0–4, 5–9 or 10+). The index lists up to 12. Each group’s rate includes the equivalent of ${F.prior} extra decisions at the overall rate to moderate small samples.</p>
-      <p>The comparison covers ${fmt(model.n)} circuit decisions from 2010 through ${model.last}, with ${fmt(model.hits)} linked rulings within ${F.days} days. This retrospective model uses indexed opinion features. It excludes later petition activity.</p>
-      <p><b>Historical test · ${t.first}–${t.last}</b> Each year used only cohorts with a full follow-up window before January 1. Across ${fmt(t.n)} decisions, the model predicted ${Math.round(t.model.expected)} linked rulings and the index recorded ${t.hits}. The Brier score (mean squared probability error, lower is better) was ${t.model.brier.toFixed(6)}, versus ${t.baseline.brier.toFixed(6)} using the overall historical rate.</p>
-      <p>These estimates concern rulings linked in this index. A missing link can reflect incomplete coverage. The data cannot tell us the chance of a petition or a grant of review.</p>
-      <p>Sources · <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a>, federal court opinion feeds and <a href="#/scotus">the Supreme Court case index</a>. Model data as of ${esc(fmtDate(F.updated))}.</p></details>`;
-  }
-  function mountForecast(el, e, sc) {
-    if (e.rv || !e.d) return;
-    forecasts().then(F => {
-      const model = F.models[e.d.slice(0, 4)];
-      if (!el.isConnected || !model) return;
-      const count = new Set(sc.filter(c => c.dec && c.dec <= e.d).map(c => c.id)).size;
-      const group = model.groups[(e.cn ? 3 : 0) + (count >= 5) + (count >= 10)];
-      const until = new Date(e.d + 'T00:00:00Z');
-      until.setUTCDate(until.getUTCDate() + F.days);
-      el.innerHTML = `<h2>Supreme Court forecast</h2>
-        <div class="cc-f-rate"><strong>${pct(group.p)}</strong><span>Estimated chance at issuance of a linked Supreme Court ruling by ${esc(fmtDate(until.toISOString().slice(0, 10)))}. The overall rate was ${pct(model.base)}.</span></div>
-        <p>The site ${e.cn ? 'classifies this as a constitutional case' : 'does not classify this as a constitutional case'}. The opinion cites ${count} Supreme Court ${count === 1 ? 'case' : 'cases'} in the index with dates on or before this decision. Among similar decisions, ${fmt(group.hits)} of ${fmt(group.n)} had a linked ruling within ${F.days} days.</p>
-        ${forecastNotes(F, model)}`;
-      el.hidden = false;
-    }).catch(() => {});
-  }
   function head(crumbs, title, blurb) {
     return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       ${courtSwitch('circuits')}<h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`;
@@ -187,7 +158,6 @@
             ${e.rv && byId.get(e.rv[0]) ? (() => { const r = byId.get(e.rv[0]); return `<dt>Supreme Court review</dt><dd>${esc(DISP[e.rv[1]] ? DISP[e.rv[1]].charAt(0).toUpperCase() + DISP[e.rv[1]].slice(1) : 'Reviewed')} in <a href="#/case/${esc(r.id)}"><i>${esc(r.n)}</i></a>${r.cit ? ', ' + esc(r.cit) : ''}${r.dec ? ' (' + esc(r.dec.slice(0, 4)) + ')' : ''}<span class="muted-line" style="font-size:12px;display:block">Disposition from the Supreme Court Database</span></dd>`; })() : ''}
             ${sc.length ? `<dt>Supreme Court</dt><dd>Cites ${sc.length} Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
           </dl>
-          <section class="cc-forecast" id="cc-forecast" hidden></section>
           <div id="cc-split" hidden></div>
           <div id="cc-usc" hidden></div>
           ${e.au && e.au.length ? `<h2 class="cc-h2">Oral argument</h2>${e.au.map(a => `<div class="cc-audio"><audio controls preload="none" src="${esc(a[2])}" title="${esc(e.n)}: oral argument"></audio><span class="muted">${a[1] ? Math.round(a[1] / 60) + ' min · ' : ''}<a href="${esc(a[3])}" target="_blank" rel="noopener">CourtListener ↗</a>${a[4] ? ` · <a href="${esc(a[4])}" target="_blank" rel="noopener">Court's file ↗</a>` : ''}</span></div>`).join('')}<p class="muted-line" style="font-size:13px">Recording made by the court (a federal government work, public domain), as mirrored by CourtListener.</p>` : ''}
@@ -202,7 +172,6 @@
         ${sc.length ? `<div class="case-panel" data-panel="sc"${tab === 'sc' ? '' : ' hidden'}><p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></div>` : ''}
         </div></div></div>`;
       mountSplit(document.getElementById('cc-split'), id);
-      if (S.cases.length) mountForecast(document.getElementById('cc-forecast'), e, sc);
       if (/^\d+$/.test(String(id))) loadScriptOnce('app-code.js').then(() => window.LexCode.mountCase(document.getElementById('cc-usc'), `${court}-${(e.d || '').slice(0, 4)}`, String(id))).catch(() => {});
       let opShown = false;
       const showTab = k => {
