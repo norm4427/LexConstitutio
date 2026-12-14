@@ -252,12 +252,12 @@ def model_prompt(b, excerpt):
             'For HOLDING (with DISPOSITION): is it what the Court decided? holding_quote = the one sentence of the opinion '
             'that states what the Court decided or ordered, copied exactly. For FACTS and PROCEDURE: check who the parties '
             'were, which court decided what below, and how the case reached the Supreme Court. In each *_problem field say '
-            'in one sentence what is wrong, or leave it empty.')
+            'in one short sentence (under 30 words) what is wrong, or leave it empty.')
 
 
 def chat(prompt, model='qwen3:8b'):
     body = json.dumps({'model': model, 'stream': False, 'think': False, 'format': SCHEMA,
-                       'options': {'num_ctx': 8192, 'temperature': 0},
+                       'options': {'num_ctx': 8192, 'temperature': 0.1, 'num_predict': 1000},
                        'messages': [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': prompt}]}).encode()
     req = urllib.request.Request(f'{OLLAMA}/api/chat', body, {'Content-Type': 'application/json'})
     with urllib.request.urlopen(req, timeout=3600) as r:
