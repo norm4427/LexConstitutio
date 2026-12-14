@@ -641,7 +641,7 @@
     if (!g && ans.length) checkPassages(app, ans, S);
     // phase 3: an optional AI summary of the top sources, written in the browser and checked against them (app-ask-summary.js)
     const gen = $('ra-gen');
-    if (gen && window.matchMedia('(min-width: 900px)').matches) {
+    if (gen && !st.pendingSem && window.matchMedia('(min-width: 900px)').matches) {   // after the meaning re-rank, so the numbers hold
       const passages = S.res.slice(0, 10).filter(r => r.d.k !== 'a' && !isAI(M.labels[M.L[r.pid]]) && T[r.pid])
         .map(r => ({ n: num.get(r.di), title: info(r).title, label: M.labels[M.L[r.pid]], text: unent(T[r.pid]) }));
       if (passages.length) loadScript('app-ask-summary.js').then(() => {

@@ -45,7 +45,8 @@
       if (quotes.some(q => !nsrc.includes(q))) { dropped.push({ text, why: 'quotes words not in its source' }); continue; }
       const have = new Set(words(src)), w = [...new Set(words(text))];
       const share = w.length ? w.filter(x => have.has(x)).length / w.length : 0;
-      if (w.length < 2 || share < 0.75) { dropped.push({ text, why: 'not supported closely enough by its source' }); continue; }
+      // at most one content word the cited passages don't use: an added clause ("but it does not prevent regulation") fails
+      if (w.length < 2 || share < 0.8 || w.length - w.filter(x => have.has(x)).length > 1) { dropped.push({ text, why: 'not supported closely enough by its source' }); continue; }
       // a negation the sources never use is the commonest way a paraphrase flips a holding
       const neg = norm(text).match(NEG);
       if (neg && !NEG.test(nsrc)) { dropped.push({ text, why: 'adds a negation its source does not have' }); continue; }
@@ -77,8 +78,11 @@ If the passages do not answer the question, write only: The sources do not answe
 
   /* ------------------------------------------------------------ the panel */
   const CONSENT = 'lc-ask-gen';
+  const sig = ctx => ctx.q + '|' + ctx.passages.slice(0, MAXP).map(p => p.n + ':' + p.title).join('|');
+  let done = null;   // the last summary, shown again when the page redraws for the same question and sources
   function mount(el, ctx) {
     if (!el) return;
+    if (done && done.sig === sig(ctx)) { show(el, done.V, done.passages, done.ms, ctx); return; }
     if (!supported()) {
       el.innerHTML = window.matchMedia('(min-width: 900px)').matches
         ? '<p class="ra-gen-note">An AI summary of these sources can be written in browsers with WebGPU (recent Chrome or Edge on a desktop). This browser doesn\'t offer it.</p>' : '';
@@ -107,7 +111,8 @@ If the passages do not answer the question, write only: The sources do not answe
       });
       const out = res.choices[0].message.content || '';
       if (!el.isConnected) return;
-      show(el, verify(out, passages), passages, Math.round(performance.now() - t0), ctx);
+      done = { sig: sig(ctx), V: verify(out, passages), passages, ms: Math.round(performance.now() - t0) };
+      show(el, done.V, done.passages, done.ms, ctx);
     } catch (e) {
       if (el.isConnected) el.innerHTML = `<p class="ra-semnote warn">The summary model couldn't run here (${esc(e && e.message || 'unknown error')}). The quoted sources above are unaffected.</p>`;
     }
