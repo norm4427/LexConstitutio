@@ -1017,6 +1017,8 @@ def do_index(root, docs, limit=None):
     cl = load_clusters(root)
     sc_names = b.load_js('docs/data/scotus.js', 'cases')
     valid_sc = {c['id'] for c in sc_names}
+    # pending Supreme Court cases (docket.js) can be the review of a circuit decision too ('rv': [id, 'p'])
+    valid_rv = valid_sc | {c['id'] for c in b.load_js('docs/data/docket.js', 'cases')}
     out_dir = os.path.join(docs, 'circuit-index')
     os.makedirs(out_dir, exist_ok=True)
     counts = collections.defaultdict(lambda: collections.Counter())
@@ -1048,7 +1050,7 @@ def do_index(root, docs, limit=None):
             e, pm = ent[-1], pmap.get(cid) or {}
             if r[0]:
                 e['cn'] = 1
-            if cid in reviewed and reviewed[cid][0] in valid_sc:
+            if cid in reviewed and reviewed[cid][0] in valid_rv:
                 e['rv'] = reviewed[cid]
             if audio.get(cid):
                 e['au'] = [x[:4] for x in audio[cid][:3]]
@@ -1082,6 +1084,8 @@ def do_index(root, docs, limit=None):
                 continue
             e = dict(e, sc=[i for i in e.get('sc', []) if i in valid_sc][:12])
             e['_sc'] = e['sc']
+            if str(e['i']) in reviewed and reviewed[str(e['i'])][0] in valid_rv:
+                e['rv'] = reviewed[str(e['i'])]
             ent.append(e)
         if not ent:
             continue

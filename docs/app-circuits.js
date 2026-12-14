@@ -130,7 +130,10 @@
   function viewCase(court, y, id, params) {
     if (!COURTS[court]) return viewNF();
     app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
-    Promise.all([loadYear(court, y), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({}))]).then(([L, S, JD]) => {
+    Promise.all([loadYear(court, y), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({})),
+      // a pending Supreme Court case (current docket) can be reviewing this decision
+      loadYear(court, y).then(L => { const x = L.find(v => String(v.i) === String(id)); return x && x.rv && x.rv[1] === 'p' ? loadData('docket', 'DOCKET').catch(() => ({ cases: [] })) : { cases: [] }; })]).then(([L, S0, JD, DK]) => {
+      const S = { cases: S0.cases.concat((DK.cases || []).filter(c => !S0.cases.some(s => s.id === c.id))) };
       const e = L.find(x => String(x.i) === String(id));
       if (!e) return viewNF();
       const byId = new Map(S.cases.map(c => [c.id, c]));
@@ -155,7 +158,7 @@
             ${e.x ? `<dt>Disposition</dt><dd>${esc(e.x)}</dd>` : ''}
             ${e.f ? `<dt>Appeal from</dt><dd>${esc(e.f)}</dd>` : ''}
             ${(e.k || []).length ? `<dt>Constitution</dt><dd>${e.k.map(k => `<a class="tag" href="${esc(hashFor('corner/constitution', { c: k }))}">${esc(clause(k))}</a>`).join(' ')}</dd>` : ''}
-            ${e.rv && byId.get(e.rv[0]) ? (() => { const r = byId.get(e.rv[0]); return `<dt>Supreme Court review</dt><dd>${esc(DISP[e.rv[1]] ? DISP[e.rv[1]].charAt(0).toUpperCase() + DISP[e.rv[1]].slice(1) : 'Reviewed')} in <a href="#/case/${esc(r.id)}"><i>${esc(r.n)}</i></a>${r.cit ? ', ' + esc(r.cit) : ''}${r.dec ? ' (' + esc(r.dec.slice(0, 4)) + ')' : ''}<span class="muted-line" style="font-size:12px;display:block">Disposition from the Supreme Court Database</span></dd>`; })() : ''}
+            ${e.rv && byId.get(e.rv[0]) ? (() => { const r = byId.get(e.rv[0]), p = e.rv[1] === 'p', dv = DISP[e.rv[1]]; return `<dt>Supreme Court review</dt><dd>${p ? 'Pending in' : esc(dv ? dv.charAt(0).toUpperCase() + dv.slice(1) : 'Reviewed') + ' in'} <a href="#/case/${esc(r.id)}"><i>${esc(r.n)}</i></a>${r.cit ? ', ' + esc(r.cit) : ''}${r.dec ? ' (' + esc(r.dec.slice(0, 4)) + ')' : ''}<span class="muted-line" style="font-size:12px;display:block">${p ? `Certiorari granted${r.granted ? ' ' + esc(fmtDate(r.granted)) : ''}${r.argued ? ', argued ' + esc(fmtDate(r.argued)) : ''}; from the Supreme Court's docket` : dv ? 'Disposition from the Supreme Court Database' : 'From the Supreme Court\'s docket'}</span></dd>`; })() : ''}
             ${sc.length ? `<dt>Supreme Court</dt><dd>Cites ${sc.length} Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
           </dl>
           <div id="cc-split" hidden></div>
@@ -437,7 +440,9 @@
       return loadYear(court, key.slice(i + 1)).then(L => {
         const e = L.find(x => String(x.i) === String(id));
         if (!e || !el.isConnected) return;
-        el.innerHTML = `<dl class="kv"><dt>Decision below</dt><dd><a href="${caseHref(court, e)}"><i>${esc(e.n)}</i></a>, ${esc(e.c || cite)} (${esc(courtName(court))} ${esc((e.d || '').slice(0, 4))})${DISP[disp] ? `<span class="muted-line" style="font-size:12px;display:block">The Court ${esc(DISP[disp])}</span>` : ''}</dd></dl>`;
+        const c = e.c || cite;
+        const note = disp === 'p' ? 'Under review: the Court has not decided the case yet' : DISP[disp] ? `The Court ${DISP[disp]}` : '';
+        el.innerHTML = `<dl class="kv"><dt>Decision below</dt><dd><a href="${caseHref(court, e)}"><i>${esc(e.n)}</i></a>${c ? ', ' + esc(c) : ''} (${esc(courtName(court))}${c ? ' ' + esc((e.d || '').slice(0, 4)) : ', decided ' + esc(fmtDate(e.d))})${note ? `<span class="muted-line" style="font-size:12px;display:block">${esc(note)}</span>` : ''}</dd></dl>`;
         el.hidden = false;
       });
     }).catch(() => {});
