@@ -23,6 +23,21 @@ a.cc-court:hover { border-color: var(--accent); }
 .cc-src { margin-top: 18px; font-size: 13px; }
 @media (max-width: 640px) { .cc-body { padding: 0 16px 32px; } .cc-grid { grid-template-columns: 1fr 1fr; } .cc-court span { display: none; } .cc-search { max-width: none; } }
 .cc-h2 { font-size: 20px; margin: 22px 0 8px; }
+.cc-forecast { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+.cc-forecast h2 { margin: 0 0 8px; font-size: 21px; color: var(--ink); }
+.cc-forecast p { margin: 8px 0; font: inherit; color: inherit; max-width: 85ch; }
+.cc-forecast ul { padding: 0; margin: 12px 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); column-gap: 26px; }
+.cc-forecast li, .cc-f-rate { display: flex; gap: 14px; align-items: baseline; }
+.cc-forecast li { border-top: 1px solid var(--line); padding: 9px 0; overflow-wrap: anywhere; }
+.cc-forecast li span, .cc-f-rate strong { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.cc-forecast small { display: block; font-size: 13px; }
+.cc-f-rate strong { font-size: 28px; line-height: 1.2; }
+.cc-forecast summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.cc-forecast details { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+@media (max-width: 520px) {
+  .cc-forecast { padding: 13px; }
+  .cc-f-rate { display: grid; gap: 5px; }
+}
 /* judges (#/circuits/judges, #/circuits/judge/<id>) */
 .cc-jcourt { margin: 26px 0 8px; }
 .cc-jcourt h2 { font-size: 20px; margin: 0 0 2px; }

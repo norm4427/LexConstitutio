@@ -347,3 +347,7 @@ Run `python scripts/build_opinion_revisions.py` with PyMuPDF to rebuild selected
 ### Doctrine timelines
 
 Run `node tests/doctrine-timelines.cjs` after updating leading cases, articles or doctrine data to check chronological ordering, references and filtering.
+
+### Circuit forecasts
+
+Run `python scripts/circuit_forecasts.py` after rebuilding the circuit index or updating Supreme Court links, then `python scripts/test_circuit_forecasts.py`. The 730-day outcome is an indexed Supreme Court decision. Rolling annual tests compare predictions with the historical rate.
