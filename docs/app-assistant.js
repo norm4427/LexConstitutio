@@ -529,6 +529,7 @@
       <p>Your question is matched, word by word, against ${n} passages from the site's own sources. Lay words are also tried as the terms the sources use (for example "fire" as "removal"). With <b>Words + meaning</b>, a small language model running in your browser (bge-small-en-v1.5, BAAI, MIT licence; run with Transformers.js) also compares what your question means with what each passage means, so a question worded differently from the sources still finds them; it only ranks and picks, it writes nothing. Results are ranked by how well they match, with a lift for widely cited cases and, for questions about whether a doctrine is "still" alive, for recent ones.</p>
       <p>"What the sources say" quotes sentences word for word from the best results and numbers each one to its source; it never rewrites or adds anything. Questions, scholars' abstracts and AI-written text are listed but never quoted there. Cases later overruled or repudiated are flagged (from the site's <a href="#/overruled">overruled precedents</a> list).</p>
       <p>Sources: case summaries credit supremecourt.gov, Oyez (CC BY-NC) or the U.S. Reports syllabus and headnotes as the case pages do; the <i>Constitution Annotated</i> (Congressional Research Service, public domain); article abstracts from their journals; <i>The Federalist</i> and the Originalist's Corner texts; statute summaries from Wikipedia (CC BY-SA). Passages marked AI-generated were written by a model and may contain errors.</p>
+      <p>On a desktop browser with WebGPU you can also ask for a short <b>AI summary</b> of the top sources. A small language model (Qwen2.5 1.5B Instruct, Apache-2.0, run with WebLLM, Apache-2.0) runs in your browser after a one-time download of about 1 GB. It sees only the numbered passages, leaving out scholars' abstracts and AI-written text. Every sentence it writes must cite those passages and stay close to their words. A sentence that cites nothing, quotes words its source doesn't contain, adds a negation, or strays from its source's words is dropped, and the dropped sentences are listed. The summary is labelled AI-generated and is never mixed into the quotations.</p>
       <p>Case summaries often use their own wording. A highlighted passage link means the quoted words match one place in the opinion body, ignoring spacing. “From the opinion” shows the verified words quoted within a summary or a separate excerpt from <a href="#/rights">Your rights</a>. Page links appear when the printed markers identify the start page.</p>
       <p>Everything runs in your browser: nothing you type is sent anywhere or stored.${S ? ` This search looked at ${fmt(S.n)} word-matching passages in ${S.ms} ms (${S.msAll} ms with the text)${S.sem ? `; matching by meaning took ${fmt(S.msSemAll)} ms more` : ''}.` : ''} Index built ${window.RS_META ? esc(RS_META.built) : ''}.</p></details>`;
   }
@@ -615,7 +616,7 @@
             const check = a.r.d.k === 'c' ? `<span class="ra-cite" data-ra-check="${i}"></span>` : '';
             return `<li><q>${marker(a.s, S.terms)}</q> <span class="ra-cite"><a href="#ra-r${n}" data-jump="${n}">[${n}]</a> <a href="${esc(I.href)}">${esc(I.title)}</a>${I.year && a.r.d.k === 'c' ? ' (' + esc(I.year) + ')' : ''} · ${esc(a.lab)}</span>${check}</li>`;
           }).join('')}</ol>
-          <p class="ra-fine">Quoted word for word from the numbered sources below and picked by matching your words; read them in context before relying on them. Not legal advice.</p></section>`;
+          <p class="ra-fine">Quoted word for word from the numbered sources below and picked by matching your words; read them in context before relying on them. Not legal advice.</p></section><div id="ra-gen" class="ra-gen-slot"></div>`;
       } else if (S.res.length) {
         ansHtml = `<section class="ra-answer ra-none"><h2>What the sources say</h2><p>None of the site's sources answers this directly. The closest passages are below; try other words, or a case or clause name.</p></section>`;
       }
@@ -638,13 +639,25 @@
       ${how(S)}</div>`;
     bind();
     if (!g && ans.length) checkPassages(app, ans, S);
+    // phase 3: an optional AI summary of the top sources, written in the browser and checked against them (app-ask-summary.js)
+    const gen = $('ra-gen');
+    if (gen && window.matchMedia('(min-width: 900px)').matches) {
+      const passages = S.res.slice(0, 10).filter(r => r.d.k !== 'a' && !isAI(M.labels[M.L[r.pid]]) && T[r.pid])
+        .map(r => ({ n: num.get(r.di), title: info(r).title, label: M.labels[M.L[r.pid]], text: unent(T[r.pid]) }));
+      if (passages.length) loadScript('app-ask-summary.js').then(() => {
+        if (gen.isConnected) LexAskSummary.mount(gen, { q: S.q, passages, bindJumps });
+      }).catch(() => {});
+    }
     const mb = $('ra-more');
     if (mb) mb.addEventListener('click', () => {
       const nl = limit + 20, need = list.slice(limit, nl).map(r => r.pid).filter(p => T[p] == null);
       const y = window.scrollY;
       (need.length ? texts(need) : Promise.resolve({})).then(X => { Object.assign(T, X); st.limit = nl; st.limitG = g; render(app, st, g); window.scrollTo(0, y); });
     });
-    app.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => {
+    bindJumps(app);
+  }
+  function bindJumps(root) {
+    root.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => {
       e.preventDefault();
       const el = $('ra-r' + a.dataset.jump);
       if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('ra-hit'); setTimeout(() => el.classList.remove('ra-hit'), 1600); }
