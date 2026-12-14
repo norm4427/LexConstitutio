@@ -1,0 +1,786 @@
+"""One generic adapter for the Tocqueville Project state-law SQLite databases (Hugging Face, license CC BY 4.0 / CC0),
+used for states whose official legislature source the dataset already holds.  Input: ../Statutes Data/Tocqueville/us-<st>.sqlite
+(tables codes and nodes; only kind 'statutes' and 'constitution' are used, never the administrative codes).
+
+  tocq('id')  ->  build_state_codes.ADAPTERS['id']
+
+Per state, CFG below says how the dataset's cite column turns into a section key as the state cites it ("18-4001", "35-42-1-1",
+"14:30", "5/9-1" ...), which dataset level is the site's title tile, how history lines look, and how the constitution is keyed
+("I-7"; New Hampshire "I-15" = Part I, art. 15; Vermont "II-4" = ch. II, section 4; New Jersey "IV-7.2" = art. IV, sec. 7, para. 2).
+Section text is plain lines: subdivisions are nested from their labels ((a) (1) (A) (i), and a few dotted styles), the history
+line goes to hist/src, a status other than "in force" becomes st.  chmap in states.js maps the token of a citation (title,
+chapter or named code) to the site's title key; build_usc_cites.py and parseCite use it.
+
+Credit: the official legislature source (named in each states.js src) and "Tocqueville Project (CC BY 4.0)".
+"""
+import collections
+import html
+import json
+import re
+import sqlite3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT.parent / 'Statutes Data' / 'Tocqueville'
+ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII',
+         'XIX', 'XX', 'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX', 'XXXI', 'XXXII', 'XXXIII']
+
+
+def S(name, short, cite, ex, cons, body, **kw):
+    d = dict(name=name, short=short, cite=cite, ex=ex, cons=cons, body=body, tl='Title', codes=False, ckind='std', dots=None,
+             romandot=False, hist=None, tail=None, carab=False, skipcons=False)
+    d.update(kw)
+    return d
+
+
+def pre(sep, i=0):
+    return lambda k: k.split(sep)[i]
+
+
+# hist: line-start regex where the history/notes block begins; tail: regex (with a group) for history appended to the last line
+CFG = {
+    'al': S('Code of Alabama 1975 and Constitution', 'Ala. Code', 'Ala. Code §', '13A-6-2', 'Ala. Const.', 'Alabama Legislature (alison.legislature.state.al.us)',
+            code='us-al/code', cut='Ala. Code § ', tok=pre('-')),
+    'ak': S('Alaska Statutes and Constitution', 'Alaska Stat.', 'Alaska Stat. §', '11.41.100', 'Alaska Const.', 'Alaska Legislature (akleg.gov)',
+            code='us-ak/as', cut='AS ', tok=lambda k: k.split('.')[0].lstrip('0') or '0'),
+    'de': S('Delaware Code and Constitution', 'Del. Code', 'Del. Code Ann. tit. 11, §', '636', 'Del. Const.', 'Delaware General Assembly (delcode.delaware.gov)',
+            code='us-de/code', codes=True, cut='§ ', tail=r'\s*\((\d+ Del\. (?:Laws|C\.)[^\n]*)\)\s*$', tok=None, tcite='Del. Code Ann. tit. {n},'),
+    'hi': S('Hawaii Revised Statutes and Constitution', 'Haw. Rev. Stat.', 'Haw. Rev. Stat. §', '707-701', 'Haw. Const.', 'Hawaii Legislative Reference Bureau (data.capitol.hawaii.gov)',
+            code='us-hi/hrs', codes=True, cut='HRS § ', tail=r'\s*\[((?:L|RL|Am|am L|Ord|HRS)\s[^\n]*)\]\s*$', tok=lambda k: re.match(r'\d+[A-Z]?', k)[0], tcite='Haw. Rev. Stat.', block=100),
+    'id': S('Idaho Code and Constitution', 'Idaho Code', 'Idaho Code §', '18-4001', 'Idaho Const.', 'Idaho Legislature (legislature.idaho.gov)',
+            code='us-id/code', cut='Idaho Code § ', hist=r'^\[[^\n]*\]\s*$', tok=pre('-')),
+    'in': S('Indiana Code and Constitution', 'Ind. Code', 'Ind. Code §', '35-42-1-1', 'Ind. Const.', 'Indiana General Assembly (iga.in.gov)',
+            code='us-in/ic', cut='IC ', hist=r'^(?:As added by|Added by|Formerly:|As amended by|Amended by|As added and amended|As amended and renumbered|Repealed by|As repealed)',
+            tok=pre('-'), carab=True),
+    'ks': S('Kansas Statutes Annotated and Constitution', 'Kan. Stat. Ann.', 'Kan. Stat. Ann. §', '21-5402', 'Kan. Const.', 'Kansas Office of Revisor of Statutes (ksrevisor.gov)',
+            tl='Chapter', code='us-ks/ksa', cut='K.S.A. ', hist=r'^History:', tok=pre('-'), carab=True),
+    'la': S('Louisiana Revised Statutes and Constitution', 'La. Rev. Stat.', 'La. Rev. Stat. Ann. §', '14:30', 'La. Const.', 'Louisiana State Legislature (legis.la.gov)',
+            code='us-la/rs', cut='La. R.S. ', hist=r'^(?:Added by|Acts \d{4}|Amended by|Redesignated|Re-designated|Repealed by|Renumbered|Transferred|Enacted|Amended and|Acts of|Formerly|Reenacted|Re-enacted|Added and)',
+            dots=r'([A-Z])\.(?:\s+|(?=\())', tok=pre(':')),
+    'md': S('Annotated Code of Maryland and Constitution', 'Md. Code', 'Md. Code Ann., Crim. Law §', '2-201', 'Md. Const.', 'Maryland General Assembly (mgaleg.maryland.gov)',
+            code='us-md/code', codes=True, cut='§ ', tok=None, named=True),
+    'ma': S('Massachusetts General Laws', 'Mass. Gen. Laws', 'Mass. Gen. Laws ch. 265, §', '13', 'Mass. Const.', 'Massachusetts Legislature (malegislature.gov)',
+            tl='Chapter', code='us-ma/gl', codes=True, cut='§ ', tok=None, tile='chapter', tcite='Mass. Gen. Laws ch. {n},', skipcons=True),
+    'mt': S('Montana Code Annotated and Constitution', 'Mont. Code Ann.', 'Mont. Code Ann. §', '45-5-102', 'Mont. Const.', 'Montana Legislative Services Division (mca.legmt.gov)',
+            code='us-mt/mca', cut='MCA ', hist=r'^History:', tok=pre('-')),
+    'nh': S('New Hampshire Revised Statutes Annotated and Constitution', 'N.H. Rev. Stat. Ann.', 'N.H. Rev. Stat. Ann. §', '630:1', 'N.H. Const.', 'New Hampshire General Court (gc.nh.gov)',
+            code='us-nh/rsa', cut='RSA ', hist=r'^Source\.', dots=r'([IVXL]+)\.\s+', romandot=True, tok=pre(':'), ckind='nh'),
+    'nj': S('New Jersey Statutes and Constitution', 'N.J. Stat. Ann.', 'N.J. Stat. Ann. §', '2C:11-3', 'N.J. Const.', 'New Jersey Legislature (njleg.state.nj.us)',
+            code='us-nj/njsa', cut='N.J.S.A. ', hist=r'^(?:L\.\s?\d{4}|Amended by|Added by|Source:)', dots=r'([a-z]{1,2})\.\s+', tok=pre(':'), ckind='nj'),
+    'nm': S('New Mexico Statutes Annotated 1978 and Constitution', 'N.M. Stat. Ann.', 'N.M. Stat. Ann. §', '30-2-1', 'N.M. Const.', 'New Mexico Compilation Commission (nmonesource.com)',
+            tl='Chapter', code='us-nm/nmsa', cut='NMSA 1978, § ', hist=r'^History:', dots=r'([A-Z])\.\s+', tok=pre('-')),
+    'nd': S('North Dakota Century Code and Constitution', 'N.D. Cent. Code', 'N.D. Cent. Code §', '12.1-16-01', 'N.D. Const.', 'North Dakota Legislative Council (ndlegis.gov)',
+            code='us-nd/ndcc', cut='N.D.C.C. § ', dots=r'(\d{1,2}|[a-z])\.\s+', tok=pre('-')),
+    'oh': S('Ohio Revised Code and Constitution', 'Ohio Rev. Code Ann.', 'Ohio Rev. Code Ann. §', '2903.01', 'Ohio Const.', 'Ohio Legislative Service Commission (codes.ohio.gov)',
+            code='us-oh/orc', cut='R.C. ', tok=pre('.')),
+    'ok': S('Oklahoma Statutes and Constitution', 'Okla. Stat.', 'Okla. Stat. tit. 21, §', '701.7', 'Okla. Const.', 'Oklahoma Legislature (oklegislature.gov)',
+            code='us-ok/os', codes=True, cut='§ ', tail=r'(?:^|\n|(?<=[.)\]"”;]) )((?:Added by |Amended by |Renumbered by |Repealed by |Amended and renumbered by |Re-enacted by )?(?:Laws|R\.L\.|Okla\. Sess\. Laws|Rev\. Laws)\s?\d{4}[^\n]*)$',
+            tok=None, tcite='Okla. Stat. tit. {n},'),
+    'ri': S('General Laws of Rhode Island and Constitution', 'R.I. Gen. Laws', 'R.I. Gen. Laws §', '11-23-1', 'R.I. Const.', 'Rhode Island General Assembly (rilegislature.gov)',
+            code='us-ri/gl', cut='R.I. Gen. Laws § ', hist=r'^History of Section\.', tok=pre('-')),
+    'sc': S('South Carolina Code of Laws and Constitution', 'S.C. Code Ann.', 'S.C. Code Ann. §', '16-3-10', 'S.C. Const.', 'South Carolina Legislative Services Agency (scstatehouse.gov)',
+            code='us-sc/code', cut='S.C. Code § ', hist=r'^HISTORY:', tok=pre('-')),
+    'sd': S('South Dakota Codified Laws and Constitution', 'S.D. Codified Laws', 'S.D. Codified Laws §', '22-16-4', 'S.D. Const.', 'South Dakota Legislative Research Council (sdlegislature.gov)',
+            code='us-sd/sdcl', cut='S.D. Codified Laws § ', hist=r'^Source:', tok=pre('-')),
+    'vt': S('Vermont Statutes Annotated and Constitution', 'Vt. Stat. Ann.', 'Vt. Stat. Ann. tit. 13, §', '2301', 'Vt. Const.', 'Vermont General Assembly (legislature.vermont.gov)',
+            code='us-vt/vsa', codes=True, cut='§ ', tail=r'\s*\(((?:Added|Amended|Repealed|Renumbered)[^\n]*)\)\s*$', tok=None, tcite='Vt. Stat. Ann. tit. {n},', ckind='vt', skip='APPENDIX'),
+    'wv': S('West Virginia Code and Constitution', 'W. Va. Code', 'W. Va. Code §', '61-2-1', 'W. Va. Const.', 'West Virginia Legislature (code.wvlegislature.gov)',
+            tl='Chapter', code='us-wv/code', cut='W. Va. Code § ', hist=r'^Acts,', tok=pre('-')),
+    'il': S('Illinois Compiled Statutes and Constitution', 'ILCS', '720 ILCS', '5/9-1', 'Ill. Const.', 'Illinois General Assembly (ilga.gov)',
+            tl='Chapter', code='us-il/ilcs', codes=True, cut='ILCS ', hist=r'^\(Source:', tok=None, bare=True, tcite='{n} ILCS'),
+}
+SPECIAL_STATUS = {'in force': '', 'repealed': 'repealed', 'renumbered': 'renumbered', 'reserved': 'reserved', 'omitted': 'omitted', 'expired': 'expired',
+                  'superseded': 'superseded', 'transferred': 'transferred', 'voided': 'voided'}
+KIND = {'title': 'title', 'subtitle': 'subtitle', 'chapter': 'chapter', 'subchapter': 'subchapter', 'part': 'part', 'subpart': 'subpart', 'division': 'division',
+        'subdivision': 'subdivision', 'article': 'article', 'act': 'act', 'code book': 'division', 'code title': 'title', 'level': 'division',
+        'heading': 'subdivision', 'paragraph': 'subdivision', 'rule': 'subdivision', 'form': 'subdivision'}
+MD_ABBR = {'cr': ['Crim. Law', 'Criminal Law'], 'cp': ['Crim. Proc.', 'Criminal Procedure'], 'fl': ['Fam. Law', 'Family Law'], 'ab': ['Alco. Bev.', 'Alc. Bev.', 'Alcoholic Beverages', 'Alcoholic Beverages and Cannabis'],
+           'ag': ['Agric.', 'Agriculture'], 'bo': ['Bus. Occ. & Prof.', 'Business Occupations and Professions'], 'br': ['Bus. Reg.', 'Business Regulation'],
+           'ca': ['Corp. & Ass’ns', "Corp. & Ass'ns", 'Corporations and Associations'], 'cj': ['Cts. & Jud. Proc.', 'Courts and Judicial Proceedings', 'Cts. & Jud. Proc'],
+           'cl': ['Com. Law', 'Commercial Law'], 'cs': ['Corr. Servs.', 'Correctional Services'], 'ec': ['Econ. Dev.', 'Economic Development'],
+           'ed': ['Educ.', 'Education'], 'el': ['Elec. Law', 'Election Law'], 'en': ['Envir.', 'Env’t', 'Environment'], 'et': ['Est. & Trusts', 'Estates and Trusts'],
+           'fi': ['Fin. Inst.', 'Financial Institutions'], 'gp': ['Gen. Provis.', 'General Provisions'], 'hg': ['Health-Gen.', 'Health - General', 'Health General', 'Health–Gen.'],
+           'ho': ['Health Occ.', 'Health Occupations'], 'hs': ['Hous. & Cmty. Dev.', 'Housing and Community Development'], 'hu': ['Hum. Servs.', 'Human Services'],
+           'in': ['Ins.', 'Insurance'], 'le': ['Lab. & Empl.', 'Labor and Employment'], 'lg': ['Local Gov’t', "Local Gov't", 'Local Government'], 'lu': ['Land Use'],
+           'nr': ['Nat. Res.', 'Natural Resources'], 'ps': ['Pub. Safety', 'Public Safety'], 'pu': ['Pub. Util.', 'Public Utilities'], 'rp': ['Real Prop.', 'Real Property'],
+           'sf': ['State Fin. & Proc.', 'State Finance and Procurement'], 'sg': ['State Gov’t', "State Gov't", 'State Government'],
+           'sp': ['State Pers. & Pens.', 'State Personnel and Pensions'], 'tg': ['Tax-Gen.', 'Tax - General', 'Tax General', 'Tax–Gen.'],
+           'tp': ['Tax-Prop.', 'Tax - Property', 'Tax Property', 'Tax–Prop.'], 'tr': ['Transp.', 'Transportation']}
+
+
+def md_norm(s):
+    s = re.sub(r'\b(?:article|art)\b', ' ', s.lower().replace('&', ' and '))
+    return ' '.join(re.sub(r'[^a-z ]', ' ', s).split())
+
+
+# ---------------------------------------------------------------- text helpers
+MOJI = re.compile(r'(?:[Â-ô][\u0080-¿‘-„€™ŒœŠšŸŽžˆ˜†‡‰‹›]+)+')
+
+
+def fix(s):
+    """Repair UTF-8 read as cp1252 ("Â°", "â€™"), drop control characters and runs of "?" standing for indentation."""
+    if not s:
+        return ''
+    if MOJI.search(s):
+        def one(m):
+            try:
+                return m.group(0).encode('cp1252').decode('utf-8')
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                return m.group(0)
+        s = MOJI.sub(one, s)
+    s = s.replace('\r', '').replace(' ', ' ').replace('�', '')
+    s = re.sub(r'\?{4,}', ' ', s)
+    return re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', s)
+
+
+_OC = lambda h: h   # set to build_state_codes.or_case by build()
+
+
+def clean_head(h):
+    h = fix(h or '')
+    h = re.sub(r'^[|\s]+', '', h)
+    h = re.sub(r'\s+', ' ', h).strip().rstrip('.').strip()
+    if h and not re.search('[a-z]', h):
+        h = _OC(re.sub(r'([A-Z]{2,})- ([A-Z]{2,})', r'\1\2', h))     # PDF line-break hyphens in capitals headings
+    return h
+
+
+def normkey(k):
+    return re.sub(r'\s+', '', k.replace('–', '-').replace('—', '-').replace('‑', '-').replace('‐', '-').replace('−', '-'))
+
+
+def roman(n):
+    n = str(n or '').strip().rstrip('.')
+    if n.isdigit() and 0 < int(n) < len(ROMAN):
+        return ROMAN[int(n)]
+    return n.upper()
+
+
+def first_words(text, n=9):
+    t = re.sub(r'^(?:\([A-Za-z0-9.]{1,4}\)\s*)+', '', ' '.join(text.split()))
+    w = t.split(' ')
+    return ' '.join(w[:n]) + (' …' if len(w) > n else '') if w and w[0] else ''
+
+
+def esc(s):
+    return html.escape(s, quote=False)
+
+
+LAB = re.compile(r'\(([A-Za-z]{1,3}|\d{1,3}(?:\.\d{1,2})?[A-Za-z]{0,2})\)\s*')
+
+
+def lkind(lab, style, stack, romandot):
+    if lab[0].isdigit():
+        return 'd'
+    if lab.isupper():
+        if re.fullmatch(r'[IVXLC]{2,}', lab) or (style == '.' and romandot):
+            return 'R'
+        return 'U'
+    if len(lab) == 1 and lab in 'ivx':
+        prev = next((l for (s, k), l in reversed(stack) if k == 'l'), None)
+        if prev and len(prev) == 1 and ord(prev) + 1 == ord(lab):
+            return 'l'
+        return 'r'
+    if lab in ('ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi', 'xvii', 'xviii', 'xix', 'xx'):
+        return 'r'
+    return 'l'
+
+
+def join_lines(lines, dre):
+    """Undo PDF line wraps: a line starting in lower case continues the one before; a text most of whose lines stop without
+    punctuation is wrapped throughout, so every unlabeled line continues the previous line unless that ended a sentence."""
+    ls = [l.strip() for l in lines if l.strip()]
+
+    def is_lab(l):
+        return bool(LAB.match(l) or (dre and dre.match(l)))
+    free = [l for l in ls if not is_lab(l)]
+    wrapped = len(free) >= 3 and sum(1 for l in free if not re.search(r'[.;:!?)"\u201d\u2019\']$', l)) >= 0.6 * len(free)
+    out = []
+    for l in ls:
+        if out:
+            p = out[-1]
+            if p.endswith('\xad'):
+                out[-1] = p[:-1] + l
+                continue
+            lower = l[0].islower() and not re.match(r'[a-z]{1,2}\.\s', l)
+            if not is_lab(l) and (re.fullmatch(r'\([A-Za-z0-9]{1,4}\)|[A-Za-z0-9]{1,3}\.', p)
+                                  or re.search(r'\b(?:the|of|and|or|to|a|an|in|by|for|with|that|as|on|at|from|any|such)$', p)):
+                out[-1] = p + ' ' + l
+                continue
+            if not is_lab(l) and (lower or (wrapped and not re.search(r'[.;:!?]$', p))):
+                if re.search(r'[A-Za-z]-$', p) and l[0].islower():
+                    out[-1] = p[:-1] + l
+                else:
+                    out[-1] = p + ' ' + l
+                continue
+        out.append(l)
+    return [l.replace('\xad', '') for l in out]
+
+
+def blocks(lines, dots, romandot):
+    """Plain lines -> [[depth, anchor, html]] with subdivisions nested from their leading labels."""
+    out, stack = [], []
+    dre = re.compile(dots) if dots else None
+    joined = join_lines(lines, dre)
+    for ln in joined:
+        labs, rest = [], ln
+        for _ in range(3):
+            m = LAB.match(rest)
+            style = '('
+            if not m and dre and not labs:
+                m = dre.match(rest)
+                style = '.'
+            if not m:
+                break
+            lab = m.group(1)
+            kind = lkind(lab, style, stack, romandot)
+            cls = (style, kind)
+            for i, (c, _l) in enumerate(stack):
+                if c == cls:
+                    del stack[i:]
+                    break
+            stack.append((cls, lab))
+            labs.append(m.group(0).strip())
+            rest = rest[m.end():]
+        if labs:
+            path = '/'.join(l for _, l in stack)
+            head = ' '.join(f'<b class="usc-num">{esc(l)}</b>' for l in labs)
+            out.append([len(stack), path, (head + ' ' + esc(rest)).strip()])
+        else:
+            out.append([len(stack), '', esc(ln)])
+    merged = []
+    for b in out:     # a label alone on its line joins its first child: "(1) (a) ..."
+        if merged and re.fullmatch(r'(?:<b class="usc-num">[^<]*</b> ?)+', merged[-1][2].strip()) and b[0] > merged[-1][0]:
+            b = [b[0], b[1], merged[-1][2].strip() + ' ' + b[2]]
+            merged.pop()
+        merged.append(b)
+    return merged
+
+
+def hist_rows(txt):
+    rows = []
+    for part in re.split(r';\s+(?![^()\[\]]*[)\]])', txt):
+        part = part.strip().rstrip('.').strip().strip('[]()').strip()
+        if not part:
+            continue
+        m = re.search(r'\b(1[6-9]\d\d|20\d\d)\b', part)
+        if rows and not m and len(part) < 20:
+            rows[-1][0] += '; ' + part
+            continue
+        rows.append([part, m.group(1) if m else '', '', ''])
+    return rows
+
+
+def split_hist(cfg, text):
+    """-> (body text, history text, [notes])"""
+    notes = []
+    if cfg.get('tail'):
+        m = re.search(cfg['tail'], text, re.S)
+        if m:
+            return text[:m.start()].rstrip(), ' '.join(m.group(1).split()), notes
+    lines = text.split('\n')
+    if cfg.get('hist'):
+        h = re.compile(cfg['hist'])
+        i = next((i for i, l in enumerate(lines) if h.match(l.strip())), None)
+        if i is not None:
+            body, tail = lines[:i], lines[i:]
+            j = next((j for j, l in enumerate(tail) if re.match(r'^(?:Effect of Amendment|Editor.s Note|Cross References|CROSS REFERENCES|Code Commissioner|Annotations)', l.strip(), re.I)), None)
+            if j:
+                notes = [['Editor’s notes', 'Notes', ''.join(f'<p>{esc(l.strip())}</p>' for l in tail[j:] if l.strip())]]
+                tail = tail[:j]
+            return '\n'.join(body).rstrip(), ' '.join(' '.join(tail).split()), notes
+    return text, '', notes
+
+
+def derive_text(st, cfg, key, number, text, heading):
+    """State-specific front and back matter -> (text, extra history, notes, heading)"""
+    extra, notes = '', []
+    text = fix(text).strip()
+    if st == 'oh':
+        lines = text.split('\n')
+        if lines and lines[0].startswith('Effective:'):
+            extra = lines.pop(0)
+        while lines and re.match(r'^Last updated ', lines[-1].strip()):
+            lines.pop()
+        text = '\n'.join(lines).strip()
+    elif st == 'il':
+        m = re.match(r'^\(from Ch\. [^)]*\)\s*\n?', text)
+        if m:
+            notes = [['Former citation', 'Former citation', f'<p>{esc(m.group(0).strip())}</p>']]
+            text = text[m.end():]
+        m = re.match(r'^Sec\.\s+\S+?\.\s*', text)
+        if m:
+            text = text[m.end():]
+            if heading and text.startswith(heading):
+                text = re.sub('^' + re.escape(heading) + r'\.?[ \t]*\n?', '', text)
+            if not heading:
+                first, _, rest = text.partition('\n')
+                if first and not first.startswith('(') and len(first) < 150 and (rest or first.endswith('.')):
+                    heading, text = first, rest
+    elif st == 'in':
+        text = re.sub(r'^Sec\.\s+\S+?\.\s*', '', text)
+    elif st == 'nj':
+        text = re.sub(r'^(?:' + re.escape(key) + r'|\d{1,3})\.\s+', '', text)
+    elif st == 'ma':
+        text = '\n'.join(l for l in text.split('\n') if l.strip() not in ('Print Page', 'Previous Next', 'Previous', 'Next'))
+        text = re.sub(r'^\s*Section\s+[0-9A-Za-z]+\.\s*', '', text.strip())
+    return text, extra, notes, heading
+
+
+class Tree:
+    """Dataset nodes of one code, children in document order."""
+
+    def __init__(self, db, code_id):
+        self.n, self.kids = {}, collections.defaultdict(list)
+        for r in db.execute('select id,parent_id,level,number,cite,heading,text,status,rowid,ord from nodes where code_id=?', (code_id,)):
+            d = dict(id=r[0], par=r[1], level=r[2], number=r[3], cite=r[4], heading=r[5], text=r[6], status=r[7], rid=r[8], ord=r[9])
+            self.n[r[0]] = d
+            self.kids[r[1]].append(d)
+        for v in self.kids.values():
+            v.sort(key=lambda d: (d['ord'] if d['ord'] is not None else 0, d['rid']))
+        self.root = code_id
+
+
+def tkey(st, num):
+    return st + re.sub(r'[^0-9a-z.]', '', str(num).lower())
+
+
+def cite_key(st, cfg, node):
+    """-> key as the state cites the section (None when the cite column does not parse)"""
+    c = fix(node['cite'] or '')
+    if cfg['cut'] in c:
+        k = c.split(cfg['cut'], 1)[1] if cfg['cut'] != '§ ' else c.rsplit('§ ', 1)[1]
+    elif '§ ' in c:
+        k = c.rsplit('§ ', 1)[1]
+    else:
+        return None
+    k = normkey(k.strip())
+    k = re.sub(r'\(printed\d+of\d+\)', '', k)    # the dataset marks a section printed twice
+    m = re.match(r'^(\S+?)(?:through|to|and)\d', k)
+    if m:
+        k = m.group(1)
+    if re.search(r'\s(?:through|to)\s', c) and cfg['cut'] in c:   # reserved ranges "20-1-226 through 20-1-229": the first number
+        k = normkey(c.split(cfg['cut'], 1)[1].split(' through ')[0].split(' to ')[0])
+    return k.rstrip('.,;') if k else None
+
+
+def build_section(st, cfg, node, key, label):
+    status = SPECIAL_STATUS.get((node['status'] or 'in force').lower(), (node['status'] or '').lower())
+    heading = clean_head(node['heading'])
+    text, extra, notes, heading = derive_text(st, cfg, key, node['number'], node['text'], heading)
+    heading = clean_head(heading)
+    body, hist, hnotes = split_hist(cfg, text)
+    notes += hnotes
+    if extra:
+        hist = (extra + ' ' + hist).strip()
+    lines = [l for l in body.split('\n') if l.strip()]
+    sec = {'n': label, 'h': heading}
+    if status:
+        sec['st'] = status
+    bl = blocks(lines, cfg['dots'], cfg['romandot']) if lines else []
+    if not bl:
+        bl = [[0, '', esc(heading or '(No text in the source)')]]
+    sec['b'] = bl
+    if hist:
+        sec['hist'] = hist_rows(hist)
+        sec['src'] = esc(hist)
+    if notes:
+        sec['notes'] = notes
+    if not heading:
+        sec['h'] = first_words(body)
+        sec['_nh'] = 1
+    if not sec['h'] and status:
+        sec['h'] = status.capitalize()
+    return sec
+
+
+def to_tree(st, cfg, tree, node, key_of, out, seen, stats, tk):
+    """Dataset children of node -> outline nodes; fills out[(tk, key)] = section."""
+    res = []
+    for ch in tree.kids.get(node['id'], []):
+        sub = tree.kids.get(ch['id'])
+        if ch['level'] == 'section' and not sub:
+            key = key_of(ch)
+            if not key:
+                stats['nokey'] += 1
+                continue
+            if re.match(r'^(?:tit|ch|rule)\.', key):
+                stats['skip_rules'] += 1      # a rule or form numbered by title and chapter
+                continue
+            sk = (tk, key)
+            if sk in seen:
+                stats['dup'] += 1
+                continue
+            sec = build_section(st, cfg, ch, key, f'§ {key}.')
+            out[sk] = sec
+            seen[sk] = 1
+            res.append([key, sec['h'], sec.get('st', ''), 0])
+        elif ch['level'] in ('rule', 'form') and not sub:
+            stats['skip_rules'] += 1          # court rules and forms inside the codes (not statutes)
+        else:
+            kids = to_tree(st, cfg, tree, ch, key_of, out, seen, stats, tk)
+            if kids:
+                kind = KIND.get(ch['level'], 'division')
+                res.append([kind, str(ch['number'] or '').strip(), clean_head(ch['heading']), kids])
+    return res
+
+
+def flatten_leaves(tr):
+    for c in tr:
+        if isinstance(c[3], list):
+            yield from flatten_leaves(c[3])
+        else:
+            yield c
+
+
+def tcase(or_case, h):
+    return or_case(h) if h and not re.search('[a-z]', h) else h
+
+
+def build_statutes(st, cfg, db, or_case, U, write_jur):
+    tree = Tree(db, cfg['code'])
+    stats = collections.Counter()
+    tops = [c for c in tree.kids[tree.root]]
+    tiles = []      # (tile key, num, heading, children-source nodes)
+    if cfg.get('tile') == 'chapter':          # Massachusetts: each chapter is a title
+        def chapters(n):
+            for c in tree.kids.get(n['id'], []):
+                if c['level'] == 'chapter':
+                    yield c
+                else:
+                    yield from chapters(c)
+        for top in tops:
+            for ch in chapters(top):
+                tiles.append((tkey(st, ch['number']), str(ch['number']), clean_head(ch['heading']), [ch]))
+    elif cfg.get('block'):                     # Hawaii: chapters grouped by hundreds
+        groups = collections.OrderedDict()
+        for ch in tops:
+            m = re.match(r'\d+', str(ch['number'] or ''))
+            if not m:
+                continue
+            groups.setdefault(int(m.group()) // cfg['block'] * cfg['block'], []).append(ch)
+        for g, chs in groups.items():
+            nums = [str(c['number']) for c in chs]
+            tiles.append((f'{st}{g}', f'{nums[0]}–{nums[-1]}' if len(nums) > 1 else nums[0], f'Chapters {nums[0]}–{nums[-1]}' if len(nums) > 1 else f'Chapter {nums[0]}', chs))
+    elif cfg.get('named'):                     # Maryland: one title per article, named
+        for top in tops:
+            ab = str(top['number'] or '')
+            tiles.append((st + ab[1:] if ab.startswith('g') and len(ab) == 3 else st + ab, ab[1:].upper() if len(ab) == 3 else ab.upper(), clean_head(top['heading']), [top]))
+    else:
+        for top in tops:
+            if top['number'] is None or (cfg.get('skip') and re.search(cfg['skip'], str(top['number']))):
+                continue
+            tiles.append((tkey(st, top['number']), str(top['number']), clean_head(top['heading']), [top]))
+    out, seen = {}, {}
+    titles, chmap, total = [], {}, 0
+    used = collections.Counter()
+    for tk, num, name, srcs in tiles:
+        used[tk] += 1
+        if used[tk] > 1:
+            tk = f'{tk}x{used[tk]}'
+
+        def key_of(n):
+            if st == 'de':
+                return cite_key(st, cfg, n)
+            return cite_key(st, cfg, n)
+        kids = []
+        before = len(out)
+        for node in srcs:
+            if cfg.get('tile') == 'chapter' or cfg.get('block') is None:
+                sub = to_tree(st, cfg, tree, node, key_of, out, seen, stats, tk)
+            if cfg.get('block'):
+                sub = [[KIND.get(node['level'], 'chapter'), str(node['number'] or ''), clean_head(node['heading']),
+                        to_tree(st, cfg, tree, node, key_of, out, seen, stats, tk)]]
+            kids += sub
+        if len(out) == before:
+            continue
+        # sections directly at the tile top with no container stay leaves
+        leaves = list(flatten_leaves(kids))
+        secs = [(k[0], out[(tk, k[0])]) for k in leaves]
+        if st == 'il':        # the key is "act/section": the URL carries it percent-encoded
+            pass
+        nohead = sum(1 for _, s in secs if s.get('_nh')) > 0.5 * len(secs)
+        for _, s in secs:
+            s.pop('_nh', None)
+        write_jur(tk, kids, secs)
+        if cfg.get('tcite'):
+            h = tcase(or_case, name) if name else ''
+            tcite = cfg['tcite'].format(n=num)
+            if cfg.get('named'):
+                tcite = 'Md. Code Ann., ' + MD_ABBR.get(num.lower(), [name])[0]
+                h = tcase(or_case, name)
+            elif st in ('de', 'ok', 'vt'):
+                h = f'Title {num}, {tcase(or_case, name)}' if name else f'Title {num}'
+            elif st == 'ma':
+                h = f'Chapter {num}, {tcase(or_case, name)}' if name else f'Chapter {num}'
+            elif st == 'il':
+                h = f'Chapter {num}, {tcase(or_case, name)}' if name else f'Chapter {num}'
+        else:
+            h = tcase(or_case, name)
+            tcite = ''
+        if cfg.get('named'):
+            h = tcase(or_case, name)
+        ent = {'t': tk, 'num': num, 'h': h, 'n': len(secs), 'live': sum(1 for _, s in secs if not s.get('st'))}
+        if cfg['codes']:
+            ent['cite'] = tcite
+        if cfg.get('bare'):
+            ent['bare'] = 1
+        if nohead:
+            ent['nohead'] = 1
+        if st == 'ma':
+            a, ttl, prt = srcs[0], None, None
+            while a and a['par'] in tree.n:
+                a = tree.n[a['par']]
+                if a['level'] == 'title' and not ttl:
+                    ttl = a
+                if a['level'] == 'part' and not prt:
+                    prt = a
+            if ttl and prt:
+                ent['sec'] = f"https://malegislature.gov/Laws/GeneralLaws/Part{prt['number']}/Title{ttl['number']}/Chapter{num}/Section{{k}}"
+        if st == 'de':
+            ent['sec'] = f'https://delcode.delaware.gov/title{num}/index.html'
+        if st == 'ok':
+            ent['sec'] = f'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os{num}.pdf'
+        if st == 'md':
+            ent['sec'] = f"https://mgaleg.maryland.gov/2026RS/Statute_Web/g{num.lower()}/g{num.lower()}.pdf"
+        titles.append(ent)
+        total += len(secs)
+        # token -> title for citations
+        for k, s in secs:
+            if cfg.get('named') or st == 'il' or st in ('de', 'ok', 'vt', 'ma'):
+                tok = num
+            elif cfg['tok']:
+                try:
+                    tok = cfg['tok'](k)
+                except TypeError:
+                    continue
+            else:
+                tok = num
+            if tok is None:
+                continue
+            tok = str(tok).upper()
+            if chmap.get(tok, tk) != tk:
+                stats['tokclash'] += 1
+            chmap.setdefault(tok, tk)
+        U.write_js(str(Path(U.OUT) / f't{tk}.js'), 'USC_T', {'t': tk, 'h': h, 'pos': True, 'tree': kids}, tk)
+    if cfg.get('named'):
+        for t in titles:
+            ab = t['t'][len(st):].lower()
+            for nm in MD_ABBR.get(ab, []) + [t['h']]:
+                chmap[md_norm(nm).upper()] = t['t']
+    return titles, chmap, total, stats
+
+
+# ---------------------------------------------------------------- constitution
+CONS_JUNK = re.compile(r'(?i)^\W*(?:\u00a9|\(c\)|copyright|all rights reserved|maintained by)|maintained by:')
+CONS_X = {   # per state: junk lines (page furniture) and the line where the amendment history begins
+    'ok': dict(junk=r'^(?:Oklahoma Constitution|Page \d+)$', hist=r'^(?:Added|Amended|Repealed) by State Question'),
+    'nm': dict(junk=r'^\d+$|State of New Mexico\. New Mexico Compilation|^Page \d+'),
+    'nd': dict(junk=r'^Page No\. \d+$'),
+    'sd': dict(junk=r'^\d+$'),
+    'ks': dict(junk=r'^\d+$|^Constitution of the State of Kansas$'),
+    'la': dict(junk=r'^Compiled from|^-\d+-$|^\(As amended through', hist=r'^(?:Added|Amended|Repealed) by Acts'),
+    'md': dict(junk=r'^This web site is presented|^Maryland Executive Commissions|^Copyright '),
+    'ak': dict(junk=r'^Back to Top$'),
+    'in': dict(hist=r'^\(History:'),
+    'sd2': {}, 'il': dict(hist=r'^\(Source:'), 'de': dict(hist=r'^\d+ Del\. Laws'), 'mt': dict(hist=r'^History:'),
+}
+DATE_LINE = re.compile(r'^(?:Effective:\s*)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, \d{4}$')
+
+
+def cons_leaf(st, cfg, node, key, label, fixed_head=None):
+    node = dict(node)
+    x = CONS_X.get(st, {})
+    text = fix(node['text'])
+    heading = clean_head(node['heading'])
+    if st == 'oh':        # "Heading Effective: September 1, 1851 text"
+        m = re.match(r'^(?:' + re.escape(node['heading'] or '\0') + r'\s+)?Effective:\s*([A-Z][a-z]+ \d{1,2}, \d{4})\s*', text)
+        if m:
+            text = 'Effective: ' + m.group(1) + '\n' + text[m.end():]
+    junk = re.compile(x['junk']) if x.get('junk') else None
+    lines, hist, notes = [], [], []
+    for l in text.split('\n'):
+        t = l.strip()
+        if not t or CONS_JUNK.search(t) or (junk and junk.search(t)):
+            continue
+        if DATE_LINE.match(t):
+            hist.append(t)
+            continue
+        lines.append(l)
+    # notes: from an editor's note to the end; history lines (amendments) from the state's marker
+    cut = next((i for i, l in enumerate(lines) if re.match(r'^\[?Editor.s [Nn]ote', l.strip())), None)
+    if cut is not None:
+        notes = [['Editor’s note', 'Editor’s note', ''.join(f'<p>{esc(l.strip())}</p>' for l in lines[cut:])]]
+        lines = lines[:cut]
+    if x.get('hist'):
+        h = re.compile(x['hist'])
+        k = next((i for i, l in enumerate(lines) if h.match(l.strip())), None)
+        if k is not None:
+            hist += [' '.join(lines[k:]).strip()]
+            lines = lines[:k]
+    if st == 'in' and lines:
+        lines[0] = re.sub(r'^Section\s+\d+\.\s*', '', lines[0])
+    node['text'] = '\n'.join(lines)
+    node['heading'] = fixed_head if fixed_head is not None else heading
+    c2 = dict(cfg)
+    c2['hist'] = None
+    c2['tail'] = None
+    sec = build_section(st, c2, node, key, label)
+    hist = [h for h in hist if 'Source: Illinois Constitution' not in h and 'Source: Illinois Constitution' not in h]
+    if hist:
+        rows = []
+        for hh in hist:
+            rows += hist_rows(hh)
+        sec['hist'] = rows
+        sec['src'] = esc('; '.join(hist))
+    if notes:
+        sec['notes'] = notes
+    return sec
+
+
+def build_cons(st, cfg, db, or_case, U, write_jur):
+    cid = db.execute("select code_id from codes where kind='constitution'").fetchone()[0]
+    tree = Tree(db, cid)
+    out, tree_out, seen = [], [], set()
+    mode = cfg['ckind']
+    top_levels = {'std': ('article',), 'nh': ('part',), 'vt': ('chapter',), 'nj': ('article',)}[mode]
+
+    def num_of(n):
+        v = str(n['number'] or '').strip().rstrip('.').lower().replace(' ', '')
+        return v
+
+    def sec_roman_to_int(v):
+        return str(ROMAN.index(v.upper())) if v.upper() in ROMAN[1:] else v
+
+    def leaf_ok(n):
+        return not tree.kids.get(n['id']) and (n['text'] or n['heading'])
+
+    for top in tree.kids[tree.root]:
+        if top['level'] == 'preamble' or (st == 'mt' and top['id'].endswith('article-preamble')):
+            txt = top['text'] or ' '.join((c['text'] or '') for c in tree.kids.get(top['id'], [])) or ''
+            if st == 'mt':
+                for c in tree.kids.get(top['id'], []):
+                    for d in tree.kids.get(c['id'], []) or [c]:
+                        txt = txt or d['text'] or ''
+            if txt.strip():
+                d = dict(top, text=txt)
+                sec = cons_leaf(st, cfg, d, 'Preamble', 'Preamble.', 'Preamble')
+                out.append(('Preamble', sec))
+                tree_out.append(['Preamble', 'Preamble', '', 0])
+            continue
+        if top['level'] not in top_levels:
+            continue
+        a = roman(top['number']) if top['number'] else ''
+        if not a:
+            continue
+        kids = []
+        if mode in ('std', 'nh', 'vt'):
+            leaves = []
+            def walk(n):
+                for c in tree.kids.get(n['id'], []):
+                    if tree.kids.get(c['id']):
+                        walk(c)
+                    elif leaf_ok(c):
+                        leaves.append(c)
+            walk(top)
+            for c in leaves:
+                v = num_of(c)
+                if not v or (a, v) in seen:
+                    continue
+                seen.add((a, v))
+                key = f'{a}-{v}'
+                if mode == 'nh':
+                    lab = f'Pt. {a}, Art. {v}.'
+                elif mode == 'vt':
+                    lab = f'Ch. {a}, Art. {v}.' if c['level'] == 'article' else f'Ch. {a}, § {v}.'
+                else:
+                    lab = f'Art. {a}, § {v}.'
+                sec = cons_leaf(st, cfg, c, key, lab)
+                out.append((key, sec))
+                kids.append([key, sec['h'], sec.get('st', ''), 0])
+        else:       # nj: article -> [section ->] paragraph
+            def walk_nj(n, s):
+                for c in tree.kids.get(n['id'], []):
+                    v = num_of(c)
+                    if tree.kids.get(c['id']):
+                        walk_nj(c, sec_roman_to_int(c['number'].upper()) if c['number'] else None)
+                    elif leaf_ok(c):
+                        if s and c['level'] == 'paragraph':
+                            key, lab = f'{a}-{s}.{v}', f'Art. {a}, § {s}, ¶ {v}.'
+                        elif c['level'] == 'paragraph':
+                            key, lab = f'{a}-{v}', f'Art. {a}, ¶ {v}.'
+                        else:
+                            key, lab = f'{a}-{sec_roman_to_int(c["number"].upper())}', f'Art. {a}, § {sec_roman_to_int(c["number"].upper())}.'
+                        if key in seen:
+                            continue
+                        seen.add(key)
+                        sec = cons_leaf(st, cfg, c, key, lab)
+                        out.append((key, sec))
+                        kids.append([key, sec['h'], sec.get('st', ''), 0])
+            walk_nj(top, None)
+        if kids:
+            kind = 'part' if mode == 'nh' else 'chapter' if mode == 'vt' else 'article'
+            tree_out.append([kind, a, tcase(or_case, clean_head(top['heading'])), kids])
+    if not out:
+        return None
+    for _, s in out:
+        s.pop('_nh', None)
+    tk = st + 'cons'
+    write_jur(tk, tree_out, out)
+    return tk, tree_out, out
+
+
+def build(st):
+    from build_state_codes import U, write_jur, or_case
+    global _OC
+    _OC = or_case
+    cfg = CFG[st]
+    db = sqlite3.connect(str(DATA / f'us-{st}.sqlite'))
+    meta = db.execute('select source,source_url,current_to from codes where code_id=?', (cfg['code'],)).fetchone()
+    titles, chmap, total, stats = build_statutes(st, cfg, db, or_case, U, write_jur)
+    state_name = cfg['name'].replace(' and Constitution', '')
+    cons = None if cfg['skipcons'] else build_cons(st, cfg, db, or_case, U, write_jur)
+    cmeta = db.execute("select source_url,current_to from codes where kind='constitution'").fetchone()
+    nc = 0
+    if cons:
+        tk, tr, secs = cons
+        nm = {'ak': 'Alaska', 'al': 'Alabama', 'de': 'Delaware', 'hi': 'the State of Hawaii', 'id': 'Idaho', 'in': 'the State of Indiana', 'ks': 'Kansas', 'la': 'Louisiana',
+              'md': 'Maryland', 'mt': 'the State of Montana', 'nh': 'New Hampshire', 'nj': 'New Jersey', 'nm': 'New Mexico', 'nd': 'North Dakota', 'oh': 'Ohio',
+              'ok': 'Oklahoma', 'ri': 'Rhode Island', 'sc': 'South Carolina', 'sd': 'South Dakota', 'vt': 'the State of Vermont', 'wv': 'West Virginia', 'il': 'Illinois'}[st]
+        h = 'Constitution of ' + nm
+        ent = {'t': tk, 'num': 'Const.', 'h': h, 'n': len(secs), 'live': sum(1 for _, s in secs if not s.get('st'))}
+        if cfg['codes']:
+            ent['cite'] = cfg['cons']
+        titles.insert(0, ent)
+        nc = len(secs)
+        U.write_js(str(Path(U.OUT) / f't{tk}.js'), 'USC_T', {'t': tk, 'h': h, 'pos': True, 'tree': tr}, tk)
+    print(f'{st}: {total} sections in {len(titles) - (1 if cons else 0)} titles, {nc} constitution sections; skipped {dict(stats)}', flush=True)
+    home = meta[1]
+    law = meta[2]
+    if cmeta and cmeta[1] and cmeta[1] != law:
+        law += '; constitution: ' + cmeta[1].split(' (cloud')[0]
+    law = re.sub(r'\s+', ' ', law)
+    src = (f'{cfg["body"]}. Statutory text and history lines from the official source' + (' and the constitution from its official copy' if cons else '') +
+           ', as collected in the Tocqueville Project dataset (CC BY 4.0; huggingface.co/datasets/tocqueville-civic-library/tocqueville). '
+           'No case annotations or publisher commentary.' + (' Sections the source prints without a heading show the first words of their text (marked in the outline).' if any(t.get('nohead') for t in titles) else ''))
+    jur = {'name': cfg['name'], 'short': cfg['short'], 'cite': cfg['cite'], 'ex': cfg['ex'], 'const': cfg['cons'], 'through': '', 'law': law, 'src': src, 'home': home,
+           'chmap': chmap, 'titles': titles}
+    if cfg['tl'] != 'Title':
+        jur['tl'] = cfg['tl']
+    if cfg['codes']:
+        jur['codes'] = 1
+    if cfg['carab']:
+        jur['carab'] = 1
+    if cfg['ckind'] != 'std':
+        jur['cmode'] = cfg['ckind']
+    sec = {'al': 'https://alison.legislature.state.al.us/code-of-alabama?section={k}', 'ak': 'https://www.akleg.gov/basis/statutes.asp#{k}',
+           'oh': 'https://codes.ohio.gov/ohio-revised-code/section-{k}', 'sd': 'https://sdlegislature.gov/Statutes/{k}', 'wv': 'https://code.wvlegislature.gov/{k}/'}.get(st)
+    if sec:
+        jur['sec'] = sec
+    if st == 'nj':
+        jur['cp'] = ['I', 'III', 'IX', 'X', 'XI']
+    return jur, []
+
+
+def tocq(st):
+    return build(st)

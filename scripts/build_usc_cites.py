@@ -362,6 +362,247 @@ OP_BIT = {'majority': 1, 'lead': 1, 'combined': 1, 'per_curiam': 1, 'percuriam':
           'dissent': 4, 'dissenting': 4}
 
 
+# ---------------------------------------------------------------- Tocqueville-dataset states (tocqueville_adapter.py)
+# al ak de hi id in ks la md ma mt nh nj nm nd oh ok ri sc sd vt wv il: statutes from 1990 on, constitutions from the year of the
+# current constitution. A section's title comes from the citation's own token (title, chapter, article name) through the chmap that
+# tocqueville_adapter.py writes to data/raw/statecodes/tq-chmap.json. A bare "§ 18-4001" counts only after the same section was
+# cited in full in that opinion. Each form needs its state's name or reporter abbreviation ("I.C." is Idaho only with 2-3 part
+# numbers, "IC" Indiana only with four), so the states do not collide with each other or the federal forms.
+_H = r'[-–‑]'
+_SUBS_N = r'(?P<subs>(?:\s?\([0-9A-Za-z]{1,6}\))*)'
+_SYM_OPT = r'\s*(?:\((?:\d{4}|(?:Supp|Repl)\.[^)]{0,14}|\d{4}\s+(?:Supp|Repl|Reenactment)\.?[^)]{0,10})\)\s*)?,?\s*(?:\[[^\]]{0,16}\]\s*)?(?:(?:§§?|[Ss]ec(?:tions?|s?\.)?)\s*)?'
+_SYM_REQ = r'\s*(?:\((?:\d{4}|(?:Supp|Repl)\.[^)]{0,14}|\d{4}\s+(?:Supp|Repl|Reenactment)\.?[^)]{0,10})\)\s*)?,?\s*(?:\[[^\]]{0,16}\]\s*)?(?:(?:§§?|[Ss]ec(?:tions?|s?\.)?)\s*)'
+_TAILN = r'(?![\w–-]|\.\d)'
+
+
+def _h(s):
+    return s.replace('H', _H)
+
+
+TQ_SPEC = {   # state: (prefix, number [named groups k = key, p = title/chapter token], since, section symbol required, post names)
+    'al': (r'(?:Ala(?:bama|\.)\s?Code(?:\s?Ann\.)?(?:\s?(?:of\s)?1975)?|Code\s+of\s+Alabama(?:,?\s1975)?)',
+           r'(?P<k>(?P<p>\d{1,2}[A-Z]?)H\d{1,3}[A-Z]?H\d{1,4}(?:\.\d{1,3})?[A-Z]?)', 1990, False, r'Ala(?:bama|\.)\s?Code(?:\s?(?:of\s)?1975)?'),
+    'ak': (r'(?:Alaska\s+Stat(?:utes|\.)(?:\s?Ann(?:otated|\.)?)?|AS(?=\s?§?\s?\d)|A\.\s?S\.(?=\s?§?\s?\d))',
+           r'(?P<k>(?P<p>\d{1,2})\.\d{2}\.\d{3}(?:\.\d{1,3})?)', 1990, False, None),
+    'de': (r'(?:(?P<p>\d{1,2})\s+Del\.\s?C\.(?:\s?Ann\.)?|Del(?:aware|\.)\s?Code(?:\s?Ann\.)?,?\s*tit\.\s?(?P<p2>\d{1,2}))',
+           r'(?P<k>\d{1,5}[A-Z]{0,2})', 1990, True, None),
+    'hi': (r'(?:Haw(?:aii|\.)\s?Rev(?:ised|\.)\s?Stat(?:utes|\.)(?:\s?Ann(?:otated|\.)?)?|HRS)',
+           r'(?P<k>(?P<p>\d{1,3}[A-Z]?)(?::\d{1,2}[A-Z]?)?H\d{1,4}(?:\.\d{1,3})?[A-Za-z]?)', 1990, False, None),
+    'id': (r'(?:Idaho\s+Code(?:\s?Ann\.)?|I\.\s?C\.(?=\s?§?\s?\d))',
+           r'(?P<k>(?P<p>\d{1,2}[A-Z]?)H\d{1,4}[A-Z]{0,2}(?:H\d{1,3}[A-Z]?)?)', 1990, False, r'(?:Idaho\s+Code|I\.\s?C\.)'),
+    'in': (r'(?:Ind(?:iana|\.)\s?Code(?:\s?Ann\.)?|I\.\s?C\.(?=\s?§?\s?\d)|IC(?=\s?§?\s?\d))',
+           r'(?P<k>(?P<p>\d{1,2})H\d{1,2}[A-Z]?H\d{1,3}(?:\.\d{1,2})?H\d{1,3}(?:\.\d{1,3})?)', 1990, False, None),
+    'ks': (r'(?:K\.\s?S\.\s?A\.(?:\s?\d{4}\s+Supp\.)?|KSA|Kan(?:sas|\.)\s?Stat\.\s?Ann\.)',
+           r'(?P<k>(?P<p>\d{1,2}[a-z]?)H\d{1,5}[a-z]{0,2}\d{0,3}(?:,\d{3})?)', 1990, False, None),
+    'la': (r'(?:La\.\s?R\.\s?S\.(?:\s?Ann\.)?|La\.\s?Rev\.\s?Stat\.(?:\s?Ann\.)?|La\.\s?Stat\.\s?Ann\.(?:\s?[-–]\s?R\.S\.)?|LSA[-–]R\.S\.|Louisiana\s+Revised\s+Statutes(?:\s+Annotated)?)',
+           r'(?P<k>(?P<p>\d{1,2}):\d{1,5}(?:\.\d{1,3})?[A-Za-z]?)', 1990, False, None),
+    'md': (r'Md\.\s?(?:Code|Ann\.\s?Code)(?:\s?Ann\.?)?(?:\s?\([^)]{1,40}\))?,?\s*(?P<p>[A-Za-z][^§\n]{1,45}?)\s*,?\s*(?=§)',
+           r'(?P<k>\d{1,2}[A-Z]?H\d{1,4}(?:\.\d{1,2})?[A-Z]?)', 1990, True, None),
+    'ma': (r'(?:Mass(?:achusetts|\.)\s?Gen(?:eral|\.)\s?Laws(?:\s?Ann(?:otated|\.)?)?|M\.\s?G\.\s?L\.(?:\s?A\.)?|G\.\s?L\.)\s*(?:\((?:\d{4}|Supp\.[^)]{0,12})\)\s*)?,?\s*c(?:h(?:apter|\.)|\.)\s*(?P<p>\d{1,3}[A-Z]{0,2})\s*,?',
+           r'(?P<k>\d{1,3}[A-Z]{0,2})', 1990, True, None),
+    'mt': (r'(?:Mont(?:ana|\.)\s?Code\s?Ann(?:otated|\.)?|MCA)',
+           r'(?P<k>(?P<p>\d{1,2})H\d{1,3}H\d{1,4})', 1990, False, r'(?:MCA|Mont(?:ana|\.)\s?Code\s?Ann\.)'),
+    'nh': (r'(?:RSA|N\.\s?H\.\s?Rev\.\s?Stat\.(?:\s?Ann\.)?|New\s+Hampshire\s+Revised\s+Statutes(?:\s+Annotated)?)',
+           r'(?P<k>(?P<p>\d{1,3}(?:H[A-Z]{1,2})?):\d{1,4}[a-z]?(?:H[A-Za-z0-9]{1,4})?)', 1990, False, None),
+    'nj': (r'(?:N\.\s?J\.\s?S\.\s?A\.|N\.\s?J\.\s?Stat\.\s?Ann\.|N\.\s?J\.\s?S\.|New\s+Jersey\s+Statutes(?:\s+Annotated)?)',
+           r'(?P<k>(?P<p>\d{1,2}[A-Z]{0,2}):\d{1,3}[A-Z]{0,2}H\d{1,3}(?:\.\d{1,3})?[A-Za-z]?)', 1990, False, None),
+    'nm': (r'(?:NMSA(?:\s?\d{4})?|N\.\s?M\.\s?Stat\.\s?Ann\.(?:\s?\d{4})?|New\s+Mexico\s+Statutes\s+Annotated(?:\s?\d{4})?)',
+           r'(?P<k>(?P<p>\d{1,2}[A-Z]?)H\d{1,3}[A-Z]?H\d{1,3}(?:\.\d{1,3})?[A-Z]?)', 1990, False, r'NMSA(?:\s?1978)?'),
+    'nd': (r'(?:N\.\s?D\.\s?C\.\s?C\.|N\.\s?D\.\s?Cent\.\s?Code(?:\s?Ann\.)?|North\s+Dakota\s+Century\s+Code)',
+           r'(?P<k>(?P<p>\d{1,2}(?:\.\d)?)H\d{1,3}(?:\.\d)?H\d{1,3}(?:\.\d{1,3})?)', 1990, False, None),
+    'oh': (r'(?:Ohio\s+Rev(?:ised|\.)\s?Code(?:\s?Ann(?:otated|\.)?)?|R\.\s?C\.)',
+           r'(?P<k>(?P<p>\d{3,4})\.\d{2,3}(?:\.\d{1,3})?)', 1990, False, None),
+    'ok': (r'(?:(?P<p>\d{1,2}[A-Z]?)\s+(?:O\.\s?S\.|Okla\.\s?Stat\.)(?:\s?Ann\.)?(?:\s?(?:Supp\.\s?)?\d{4})?|Okla\.\s?Stat\.(?:\s?Ann\.)?,?\s*tit\.\s?(?P<p2>\d{1,2}[A-Z]?))',
+           r'(?P<k>\d{1,4}[A-Z]?(?:[-.]\d{1,3}[A-Za-z]?)?)', 1990, True, None),
+    'ri': (r'(?:R\.\s?I\.\s?Gen\.\s?Laws(?:\s?Ann\.)?|Rhode\s+Island\s+General\s+Laws|G\.\s?L\.\s?1956|Gen\.\s?Laws\s+1956)',
+           r'(?P<k>(?P<p>\d{1,2})H\d{1,3}(?:\.\d{1,2})?H\d{1,3}(?:\.\d{1,3})?(?:\.\d)?)', 1990, False, None),
+    'sc': (r'(?:S\.\s?C\.\s?Code(?:\s?Ann\.)?(?:\s?Laws)?|South\s+Carolina\s+Code(?:\s+of\s+Laws)?(?:\s+Ann\.)?|Code\s+of\s+Laws\s+of\s+South\s+Carolina)',
+           r'(?P<k>(?P<p>\d{1,2}[A-Z]?)H\d{1,3}(?:\.\d{1,2})?H\d{1,4}(?:\.\d{1,2})?)', 1990, False, None),
+    'sd': (r'(?:S\.\s?D\.\s?Codified\s+Laws(?:\s?Ann\.)?|SDCL)',
+           r'(?P<k>(?P<p>\d{1,2}[A-Z]?)H\d{1,3}[A-Z]?(?:\.\d{1,2})?H\d{1,3}(?:\.\d{1,3})?[A-Za-z]?)', 1990, False, None),
+    'vt': (r'(?:(?P<p>\d{1,2}[A-Z]?)\s+V\.\s?S\.\s?A\.|Vt\.\s?Stat\.\s?Ann\.,?\s*tit\.\s?(?P<p2>\d{1,2}[A-Z]?))',
+           r'(?P<k>\d{1,5}[a-z]{0,2}(?:H\d{1,4}[a-z]?)?)', 1990, True, None),
+    'wv': (r'(?:W\.\s?Va\.\s?Code(?:\s?Ann\.)?|West\s+Virginia\s+Code|W\.Va\.Code(?:\s?Ann\.)?)',
+           r'(?P<k>(?P<p>\d{1,2}[A-Z]?)H\d{1,3}[A-Z]?H\d{1,3}[A-Za-z]?)', 1990, False, None),
+    'il': (r'(?P<p>\d{1,3})\s+(?:ILCS|Ill\.\s?Comp\.\s?Stat\.(?:\s?Ann\.)?)',
+           r'(?P<k>\d{1,4}/\d{1,4}[A-Za-z]?(?:[-.]\d{1,4}(?:\.\d{1,3})?[A-Za-z]?)?)', 1990, False, None),
+}
+TQ_KW = {'al': ('Ala', 'Code of Alabama'), 'ak': ('Alaska', 'AS ', 'A.S.'), 'de': ('Del.', 'Delaware'), 'hi': ('Haw', 'HRS'), 'id': ('Idaho', 'I.C.', 'I. C.'),
+         'in': ('Ind', 'IC ', 'I.C.'), 'ks': ('Kan', 'K.S.A', 'KSA'), 'la': ('La.', 'Louisiana', 'LSA'), 'md': ('Md.',), 'ma': ('Mass', 'M.G.L', 'G.L.', 'MGL'),
+         'mt': ('Mont', 'MCA'), 'nh': ('N.H.', 'RSA', 'New Hampshire'), 'nj': ('N.J', 'New Jersey'), 'nm': ('N.M', 'NMSA', 'New Mexico'),
+         'nd': ('N.D', 'North Dakota'), 'oh': ('Ohio', 'R.C.', 'R. C.'), 'ok': ('Okla', 'O.S.', 'O. S.'), 'ri': ('R.I.', 'Rhode', 'G.L.'), 'sc': ('S.C.', 'South Carolina'),
+         'sd': ('S.D', 'SDCL', 'South Dakota'), 'vt': ('Vt.', 'V.S.A', 'V. S. A'), 'wv': ('W. Va', 'W.Va', 'West Virginia'), 'il': ('ILCS', 'Ill. Comp')}
+TQ_RE = {}
+for _st, (_pre, _num, _since, _symreq, _post) in TQ_SPEC.items():
+    _n = _h(_num)
+    _sym = _SYM_REQ if _symreq else _SYM_OPT
+    TQ_RE[_st] = dict(
+        full=re.compile(r'(?<![\w.])' + _pre + (_sym if _st != 'il' else r'\s*(?:§\s*)?') + _n + _TAILN + _SUBS_N),
+        more=re.compile(r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:§\s*)?' + _n + _TAILN + _SUBS_N),
+        short=re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + _n + _TAILN + _SUBS_N),
+        post=re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + _n + _TAILN + _SUBS_N + r',?\s*(?:\((?:\d{4}|Supp\.[^)]{0,12})\)\s*,?\s*)?(?:of\s+the\s+)?' + _post) if _post else None,
+        since=_since)
+def _tq_chmap():
+    # token (chapter / title / article name) -> title key, from the chmap in docs/data/usc/states.js
+    try:
+        t = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docs', 'data', 'usc', 'states.js'), encoding='utf-8').read()
+        o = json.loads(t[t.index('{'):].rstrip().rstrip(';'))
+    except (OSError, ValueError):
+        return {}
+    return {st: dict(o[st].get('chmap') or {}) for st in TQ_SPEC if st in o}
+
+
+TQ_MAP = _tq_chmap()
+# constitutions: state: (name pattern, first year, editions to skip, article numbering)
+_TQC = {'al': (r'Ala(?:bama|\.)', 2022, r'1901|1875|1868|1865|1819'), 'ak': (r'Alaska', 1959, ''), 'de': (r'Del(?:aware|\.)', 1897, r'1831|1792|1776'),
+        'hi': (r'Haw(?:aii|\.)', 1959, ''), 'id': (r'Idaho', 1890, ''), 'il': (r'Ill(?:inois|\.)', 1971, r'1870|1848|1818'), 'in': (r'Ind(?:iana|\.)', 1851, r'1816'),
+        'ks': (r'Kan(?:sas|\.)', 1861, ''), 'la': (r'La(?:ouisiana|\.)', 1975, r'1921|1913|1898|1879|1868|1864|1852|1845'), 'md': (r'Md\.|Maryland', 1867, r'1864|1851|1776'),
+        'mt': (r'Mont(?:ana|\.)', 1973, r'1889'), 'nm': (r'N\.\s?M\.|New\s+Mexico', 1912, ''), 'nd': (r'N\.\s?D\.|North\s+Dakota', 1889, ''), 'oh': (r'Ohio', 1851, r'1802'),
+        'ok': (r'Okla(?:homa|\.)', 1907, ''), 'ri': (r'R\.\s?I\.|Rhode\s+Island', 1986, r'1842'), 'sc': (r'S\.\s?C\.|South\s+Carolina', 1895, r'1868|1790|1776'),
+        'sd': (r'S\.\s?D\.|South\s+Dakota', 1889, ''), 'wv': (r'W\.\s?Va\.|West\s+Virginia', 1872, r'1863')}
+_TQC_ART = r'[Aa]rt(?:icle|s?\.)?\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,3}(?:\.\d{1,2})?[a-z]?)(?![\w–-]|\.\d)' + _SUBS_N
+TQC_RE = {}
+for _st, (_nm, _yr, _skip) in _TQC.items():
+    TQC_RE[_st] = dict(
+        a=re.compile(r'(?<![\w.])(?:' + _nm + r')\s*Const(?:itution|\.)?(?:\s+of\s+(?P<ed>\d{4})|,?\s*(?P<ed2>\d{4}))?\s*,?\s*(?:\(\d{4}\)\s*,?\s*)?' + _TQC_ART),
+        b=re.compile(r'(?<![\w.])' + _TQC_ART + r'\s*,?\s*(?:of\s+)?(?:the\s+)?(?:' + _nm + r')\s*Const(?:itution|\.)?(?:\s+of\s+(?P<ed>\d{4}))?'),
+        since=_yr, skip=_skip)
+# New Hampshire "N.H. Const. pt. I, art. 15"; Vermont "Vt. Const. ch. I, art. 10" / "ch. II, § 28"; New Jersey "N.J. Const. art. IV, § 7, ¶ 2"
+_PT = {'1': 'I', 'I': 'I', 'first': 'I', 'First': 'I', '2': 'II', 'II': 'II', 'second': 'II', 'Second': 'II'}
+NH_CONST = re.compile(r'(?<![\w.])N\.\s?H\.\s?Const(?:itution|\.)?,?\s*[Pp](?:ar)?t\.?\s*(?P<part>II?|[12]|[Ff]irst|[Ss]econd)\s*,?\s*[Aa]rt(?:icle|\.)\s*(?P<sec>\d{1,2}(?:-[a-z])?)(?![\w–-]|\.\d)' + _SUBS_N)
+NH_CONST2 = re.compile(r'(?<![\w.])[Pp](?:ar)?t\.?\s*(?P<part>II?|[12]|[Ff]irst|[Ss]econd)\s*,?\s*[Aa]rt(?:icle|\.)\s*(?P<sec>\d{1,2}(?:-[a-z])?)(?![\w–-]|\.\d)' + _SUBS_N +
+                        r'\s*,?\s*(?:of\s+)?(?:the\s+)?(?:N\.\s?H\.|New\s+Hampshire)\s*Const(?:itution|\.)?')
+VT_CONST = re.compile(r'(?<![\w.])Vt\.\s?Const(?:itution|\.)?,?\s*(?:ch(?:apter|\.)\s*(?P<part>II?|[12]))\s*,?\s*(?:[Aa]rt(?:icle|\.)\s*(?P<art>\d{1,2})|(?:§|[Ss]ec(?:tion|\.))\s*(?P<sec>\d{1,2}))(?![\w–-]|\.\d)' + _SUBS_N)
+VT_CONST2 = re.compile(r'(?<![\w.])(?:[Cc]h(?:apter|\.)\s*(?P<part>II?|[12]))\s*,?\s*(?:[Aa]rt(?:icle|\.)\s*(?P<art>\d{1,2})|(?:§|[Ss]ec(?:tion|\.))\s*(?P<sec>\d{1,2}))(?![\w–-]|\.\d)' + _SUBS_N +
+                       r'\s*,?\s*(?:of\s+)?(?:the\s+)?Vermont\s+Const(?:itution|\.)?')
+NJ_CONST = re.compile(r'(?<![\w.])N\.\s?J\.\s?Const(?:itution|\.)?(?:\s+of\s+1947)?\s*,?\s*[Aa]rt(?:icle|\.)\s*(?P<rom>[IVXL]+)\s*,?\s*(?:(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<s>\d{1,2})\s*,?\s*)?(?:¶|[Pp]ara(?:graph|\.)|[Pp]ar\.)\s*(?P<p>\d{1,2})(?![\w–-]|\.\d)' + _SUBS_N)
+
+
+def tq_title(st, m):
+    g = m.groupdict()
+    tok = g.get('p') or g.get('p2')
+    if st == 'md':
+        import re as _re
+        tok = _re.sub(r'\s+', ' ', _re.sub(r'[^a-z ]', ' ', _re.sub(r'\b(?:article|art)\b', ' ', (tok or '').lower().replace('&', ' and ')))).strip().upper()
+    elif st == 'ak':
+        tok = tok.lstrip('0') if tok else tok
+    tok = (tok or '').upper()
+    return (TQ_MAP.get(st) or {}).get(tok) or (TQ_MAP.get(st) or {}).get(tok.lstrip('0'))
+
+
+def tq_key(k, tk, keys, st):
+    k = k.replace('–', '-').replace('‑', '-')
+    cands = [k, k.upper(), k.lower()]
+    if st == 'ak' and re.match(r'\d\.', k):
+        cands.append('0' + k)
+    for c in cands:
+        if f'{tk}/{c}' in keys:
+            return c
+    return None
+
+
+def tq_scan(text, year, keys, hits, spans):
+    def bump(k, subs, a, b):
+        if any(x[0] <= a < x[1] for x in spans):
+            return False
+        h = hits.setdefault(k, [0, set(), (a, b)])
+        h[0] += 1
+        p = subs_path(subs)
+        if p:
+            h[1].add(p)
+        return True
+    for st, R in TQ_RE.items():
+        if year and year < R['since']:
+            continue
+        if not any(w in text for w in TQ_KW[st]):
+            continue
+        full = set()
+
+        def one(m, a):
+            tk = tq_title(st, m)
+            k = tq_key(m.group('k'), tk, keys, st) if tk else None
+            if not k:
+                return None
+            kk = f'{tk}/{k}'
+            if any(x[0] <= m.start() < x[1] for x in spans):
+                return None
+            bump(kk, m.group('subs'), a, m.end())
+            full.add(kk)
+            return kk
+        for m in R['full'].finditer(text):
+            one(m, m.start())
+            end = m.end()
+            while True:     # "Idaho Code §§ 18-4001, 18-4002 and 18-4003"
+                mm = R['more'].match(text, end)
+                if not mm:
+                    break
+                tk = tq_title(st, m if st in ('de', 'ok', 'vt', 'ma', 'md', 'il') else mm)
+                k = tq_key(mm.group('k'), tk, keys, st) if tk else None
+                if k:
+                    bump(f'{tk}/{k}', mm.group('subs'), m.start(), mm.end())
+                    full.add(f'{tk}/{k}')
+                end = mm.end()
+            spans.append((m.start(), end))
+        if R['post']:
+            for m in R['post'].finditer(text):
+                if not any(x[0] <= m.start() < x[1] for x in spans):
+                    one(m, m.start())
+                    spans.append((m.start(), m.end()))
+        if full:
+            for m in R['short'].finditer(text):
+                if any(x[0] <= m.start() < x[1] for x in spans):
+                    continue
+                tk = tq_title(st, m) if m.groupdict().get('p') else None
+                if tk is None:
+                    kks = [f for f in full if f.split('/', 1)[1] == m.group('k') or f.split('/', 1)[1].lower() == m.group('k').lower()]
+                    if len(kks) != 1:
+                        continue
+                    kk = kks[0]
+                else:
+                    k = tq_key(m.group('k'), tk, keys, st)
+                    kk = f'{tk}/{k}' if k else None
+                if kk in full:
+                    bump(kk, m.group('subs'), m.start(), m.end())
+    # constitutions
+    if 'Const' not in text:
+        return
+    for st, C in TQC_RE.items():
+        if year and year < C['since']:
+            continue
+        for pat in (C['a'], C['b']):
+            for m in pat.finditer(text):
+                g = m.groupdict()
+                ed = g.get('ed') or g.get('ed2') or ''
+                if C['skip'] and re.search(C['skip'], ed) or (st in ('al', 'la', 'il') and ed and ed not in ('2022', '1974', '1970')) or (st == 'al' and not ed and not (year and year >= 2022)):
+                    continue
+                rom = m.group('rom')
+                rom = WA_ROM[int(rom)] if rom.isdigit() and int(rom) < len(WA_ROM) else rom.upper()
+                k = f"{st}cons/{rom}-{m.group('sec').lower()}"
+                if k in keys and not any(x[0] <= m.start() < x[1] for x in spans):
+                    bump(k, m.group('subs'), m.start(), m.end())
+                    spans.append((m.start(), m.end()))
+    if year is None or year >= 1784:
+        for pat in (NH_CONST, NH_CONST2):
+            for m in pat.finditer(text):
+                k = f"nhcons/{_PT[m.group('part')]}-{m.group('sec')}"
+                if k in keys and not any(x[0] <= m.start() < x[1] for x in spans):
+                    bump(k, m.group('subs'), m.start(), m.end())
+                    spans.append((m.start(), m.end()))
+        for pat in (VT_CONST, VT_CONST2):
+            for m in pat.finditer(text):
+                n = m.group('art') or m.group('sec')
+                k = f"vtcons/{_PT[m.group('part')]}-{n}"
+                if k in keys and not any(x[0] <= m.start() < x[1] for x in spans):
+                    bump(k, m.group('subs'), m.start(), m.end())
+                    spans.append((m.start(), m.end()))
+    if year is None or year >= 1948:
+        for m in NJ_CONST.finditer(text):
+            k = f"njcons/{m.group('rom').upper()}-{(m.group('s') + '.') if m.group('s') else ''}{m.group('p')}"
+            if k in keys and not any(x[0] <= m.start() < x[1] for x in spans):
+                bump(k, m.group('subs'), m.start(), m.end())
+                spans.append((m.start(), m.end()))
+
+
 def norm_sec(s):
     return s.replace('–', '-').replace('‑', '-')
 
@@ -1190,6 +1431,7 @@ def scan(text, year, keys):
             p = subs_path(m.group(2))
             if p:
                 hits[k][1].add(p)
+    tq_scan(text, year, keys, hits, spans)
     return hits
 
 

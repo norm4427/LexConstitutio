@@ -367,6 +367,8 @@ Check the publisher license, DOI, byline, doctrine matches and references in `da
 
 Wyoming: run python scripts/wyoming_adapter.py --fetch for the legislative title PDFs, then python scripts/build_state_codes.py wy (PyMuPDF), rebuild heading search and upload the statutes files. Remove old PDFs before fetching a new edition and verify the edition date.
 
+Twenty-three more states (al ak de hi id in ks la md ma mt nh nj nm nd oh ok ri sc sd vt wv il) come from the Tocqueville Project SQLite databases (Statutes Data/Tocqueville/us-<st>.sqlite) through the one generic adapter scripts/tocqueville_adapter.py: run python scripts/build_state_codes.py <st> (statutes and constitution; rules and administrative codes are skipped), then the usual build_uscode, build_usc_regs, build_usc_cites, build_usc_unconst and build_usc_holdings steps. The per-state settings (cut prefix, history regex, label styles, citation forms) are the CFG table at the top of the adapter.
+
 Nebraska uses the printable chapters at nebraskalegislature.gov. Run Python on scripts/nebraska_adapter.py --fetch (3.1 seconds between requests), then scripts/build_state_codes.py ne, rebuild heading search and upload the statutes files. The chapter cache is under data/raw/statecodes/ne. For Vermont, scripts/vermont_adapter.py --fetch caches chapters with a 30-second delay and --check reports candidate text and exceptions for review. Vermont is not published by this command.
 
 Maine Revised Statutes use the official title downloads. Run python scripts/maine_adapter.py --fetch then python scripts/build_state_codes.py me. Rebuild search and upload the text and data files. Cache lives under data/raw/statecodes/me. For a new edition verify the date and required disclaimer in the source files.

@@ -14,7 +14,7 @@
   const COURTS = { sc: 'Supreme Court', ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.', ca4: '4th Cir.', ca5: '5th Cir.', ca6: '6th Cir.', ca7: '7th Cir.',
     ca8: '8th Cir.', ca9: '9th Cir.', ca10: '10th Cir.', ca11: '11th Cir.', cadc: 'D.C. Cir.', cafc: 'Fed. Cir.' };
   const KIND = { title: 'Title', subtitle: 'Subtitle', chapter: 'Chapter', subchapter: 'Subchapter', part: 'Part', subpart: 'Subpart', division: 'Division',
-    subdivision: 'Subdivision', article: 'Article', appendix: 'Appendix', compiledAct: '', courtRules: '', reorganizationPlans: '' };
+    subdivision: 'Subdivision', act: 'Act', article: 'Article', appendix: 'Appendix', compiledAct: '', courtRules: '', reorganizationPlans: '' };
   const NOTE_ORDER = ['shortTitle', 'shortTitleOfAmendment', 'amendments', 'effectiveDate', 'effectiveDateOfAmendment', 'codification', 'referencesInText',
     'priorProvisions', 'historicalAndRevision', 'construction', 'definitions', 'savings', 'separability', 'constitutionality', 'transferOfFunctions', 'changeOfName'];
   const CFR = ['', 'General Provisions', 'Federal Financial Assistance', 'The President', 'Accounts', 'Administrative Personnel', 'Domestic Security', 'Agriculture', 'Aliens and Nationality', 'Animals and Animal Products', 'Energy', 'Federal Elections', 'Banks and Banking', 'Business Credit and Assistance', 'Aeronautics and Space', 'Commerce and Foreign Trade', 'Commercial Practices', 'Commodity and Securities Exchanges', 'Conservation of Power and Water Resources', 'Customs Duties', "Employees' Benefits", 'Food and Drugs', 'Foreign Relations', 'Highways', 'Housing and Urban Development', 'Indians', 'Internal Revenue', 'Alcohol, Tobacco Products and Firearms', 'Judicial Administration', 'Labor', 'Mineral Resources', 'Money and Finance: Treasury', 'National Defense', 'Navigation and Navigable Waters', 'Education', 'Panama Canal [Reserved]', 'Parks, Forests, and Public Property', 'Patents, Trademarks, and Copyrights', "Pensions, Bonuses, and Veterans' Relief", 'Postal Service', 'Protection of Environment', 'Public Contracts and Property Management', 'Public Health', 'Public Lands: Interior', 'Emergency Management and Assistance', 'Public Welfare', 'Shipping', 'Telecommunication', 'Federal Acquisition Regulations System', 'Transportation', 'Wildlife and Fisheries'];
@@ -46,6 +46,20 @@
     const c = /^([IVXL]+[A-Z]?\d?)-(.+)$/.exec(k);
     if (!c || t !== 'orcons') return c;
     return [c[0], c[1] === 'VII' ? 'VII (Amended)' : ART(c[1]), c[2]];
+  }
+  const R2I = r => { let n = 0, p = 0; for (const ch of r.split('').reverse()) { const v = { I: 1, V: 5, X: 10, L: 50 }[ch] || 0; n += v < p ? -v : v; p = Math.max(p, v); } return n; };
+  // [label, citation] of a constitution section: N.H. "Pt. I, Art. 15", Vt. "Ch. II, § 28", N.J. "Art. IV, § 7, ¶ 2", Ind./Kan. Arabic articles
+  function consRef(J, c) {
+    const a = c[1], k = c[2], m = J && J.cmode;
+    if (m === 'nh') return [`Pt. ${a}, Art. ${k}`, `pt. ${a}, art. ${k}`];
+    if (m === 'vt') return a === 'I' ? [`Ch. I, Art. ${k}`, `ch. I, art. ${k}`] : [`Ch. ${a}, § ${k}`, `ch. ${a}, § ${k}`];
+    if (m === 'nj') {
+      const q = /^(\d+)\.(\d+)$/.exec(k);
+      if (q) return [`Art. ${a}, § ${q[1]}, ¶ ${q[2]}`, `art. ${a}, § ${q[1]}, ¶ ${q[2]}`];
+      if ((J.cp || []).includes(a)) return [`Art. ${a}, ¶ ${k}`, `art. ${a}, ¶ ${k}`];
+    }
+    const n = J && J.carab && /^[IVXL]+$/.test(a) ? R2I(a) : ART(a);
+    return [`Art. ${n}, § ${k}`, `art. ${n}, § ${k}`];
   }
   function ART(a) {
     let m;
@@ -82,7 +96,7 @@
     const r = rule(k);
     if (r) return 'Rule ' + r[2];
     if (/^plan-/.test(k)) return 'Reorganization Plan ' + k.slice(5);
-    if (/^[a-z]{2}cons$/.test(t)) { if (k === 'Preamble') return 'Preamble'; const c = CK(t, k); if (c) return `Art. ${c[1]}, § ${c[2]}`; }
+    if (/^[a-z]{2}cons$/.test(t)) { if (k === 'Preamble') return 'Preamble'; const c = CK(t, k); if (c) return consRef(jur(t), c)[0]; }
     { const J = jur(t); if (J && J.codes && jt(J, t).art) return 'Art. ' + k; }
     return '§ ' + k;
   }
@@ -93,16 +107,16 @@
     if (J?.key === 'me') return jt(J, t).num + ' M.R.S. \u00a7 ' + k + s;
     if (J && J.codes) {
       const c = CK(t, k), jc = jt(J, t).cite || J.cite;
-      if (/cons$/.test(t)) return k === 'Preamble' ? `${jc} pmbl.` : c ? `${jc} art. ${c[1]}, § ${c[2]}${s}` : `${jc} § ${k}${s}`;
+      if (/cons$/.test(t)) return k === 'Preamble' ? `${jc} pmbl.` : c ? `${jc} ${consRef(J, c)[1]}${s}` : `${jc} § ${k}${s}`;
       return `${jc} ${jt(J, t).art ? 'art.' : jt(J, t).bare ? '' : '§'} ${k}${s}`.replace(/ {2,}/g, ' ');
     }
     if (J && J.const && /cons$/.test(t) && k === 'Preamble') return `${J.const} pmbl.`;
-    if (J && J.const && /cons$/.test(t)) { const c = CK(t, k); if (c) return `${J.const} art. ${c[1]}, § ${c[2]}${s}`; }
+    if (J && J.const && /cons$/.test(t)) { const c = CK(t, k); if (c) return `${J.const} ${consRef(J, c)[1]}${s}`; }
     if (J) return `${J.cite} ${k}${s}`;
     return `${t.replace(/a$/i, '')} U.S.C. ${/^plan-/.test(k) ? 'App. ' + k : '§ ' + k}${s}`;
   }
   const hDate = d => /^\d{4}$/.test(d || '') ? d : fmtDate(d);
-  const secHref = (t, k, sub, tab) => hashFor(`code/${t}/${k}` + (sub ? '/' + sub : ''), { tab });
+  const secHref = (t, k, sub, tab) => hashFor(`code/${t}/${String(k).replace(/\//g, '%2F')}` + (sub ? '/' + sub : ''), { tab });
   const refHref = r => { const i = r.indexOf('/'); return secHref(r.slice(0, i), r.slice(i + 1)); };
   const refCite = r => { const i = r.indexOf('/'); return cite(r.slice(0, i), r.slice(i + 1)); };
   const SMALL = new Set('a an and as at by for from in into of on or the to under with nor but per via'.split(' '));
@@ -288,6 +302,61 @@
         const hit = want.length && NYJ.titles.find(x => x.t !== 'nycons' && [x.h, x.cite || ''].some(n => { const have = normN(n); return have.length === want.length && have.every((w, i) => w.startsWith(want[i]) || want[i].startsWith(w)); }));
         if (hit) return secHref(hit.t, d[2].toLowerCase(), nysub(d[3]));
       }
+    }
+    // al ak de hi id in ks la md ma mt nh nj nm nd oh ok ri sc sd vt wv il: statute forms through each state's chmap; constitutions by article
+    {
+      const S = window.USC_STATES || {}, sb = '((?:\\s?\\(\\w{1,6}\\))*)\\s*$', sp = '\\s*,?\\s*(?:§+|sec(?:tion|\\.)?)?\\s*', H = '[-\u2013]';
+      const TQ = [
+        ['al', 'ala(?:bama|\\.)?\\s*code(?:\\s*ann\\.?)?(?:\\s*(?:of\\s*)?1975)?|code\\s+of\\s+alabama', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,3}[a-z]?' + H + '\\d{1,4}(?:\\.\\d+)?[a-z]?)', 'U'],
+        ['ak', 'alaska\\s+stat(?:utes|\\.)?(?:\\s*ann\\.?)?|a\\.?\\s?s\\.', '(?<k>(?<p>\\d{1,2})\\.\\d{2}\\.\\d{3}(?:\\.\\d+)?)', 'U'],
+        ['de', '(?<p>\\d{1,2})\\s*del\\.?\\s*c(?:ode)?\\.?(?:\\s*ann\\.?)?|del(?:aware|\\.)?\\s*code(?:\\s*ann\\.?)?,?\\s*tit(?:le|\\.)?\\s*(?<p2>\\d{1,2})', '(?<k>\\d{1,5}[a-z]{0,2})', 'U'],
+        ['hi', 'haw(?:aii|\\.)?\\s*rev(?:ised|\\.)?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?|h\\.?r\\.?s\\.?', '(?<k>(?<p>\\d{1,3}[a-z]?)(?::\\d{1,2}[a-z]?)?' + H + '\\d{1,4}(?:\\.\\d+)?[a-z]?)', 'U'],
+        ['id', 'idaho\\s+code(?:\\s*ann\\.?)?|i\\.\\s?c\\.', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,4}[a-z]{0,2}(?:' + H + '\\d{1,3}[a-z]?)?)', 'U'],
+        ['in', 'ind(?:iana|\\.)?\\s*code(?:\\s*ann\\.?)?|i\\.\\s?c\\.', '(?<k>(?<p>\\d{1,2})' + H + '\\d{1,2}[a-z]?' + H + '\\d{1,3}(?:\\.\\d{1,2})?' + H + '\\d{1,3}(?:\\.\\d{1,3})?)', 'U'],
+        ['ks', 'k\\.\\s?s\\.\\s?a\\.?|kan(?:sas|\\.)?\\s*stat(?:utes|\\.)?\\s*ann\\.?', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,5}[a-z]{0,2}(?:,\\d{3})?)', 'L'],
+        ['la', 'la(?:ouisiana|\\.)?\\s*(?:rev(?:ised|\\.)?\\s*stat(?:utes|\\.)?|r\\.\\s?s\\.)(?:\\s*ann\\.?)?', '(?<k>(?<p>\\d{1,2}):\\d{1,5}(?:\\.\\d{1,3})?[a-z]?)', 'U1'],
+        ['md', 'md\\.?\\s*(?:ann\\.?\\s*)?code(?:\\s*ann\\.?)?,?\\s*(?<p>[a-z][a-z &,.\\-]{1,40}?)', '(?<k>\\d{1,2}[a-z]?' + H + '\\d{1,4}(?:\\.\\d{1,2})?[a-z]?)', 'U'],
+        ['ma', '(?:mass(?:achusetts|\\.)?\\s*gen(?:eral|\\.)?\\s*laws(?:\\s*ann\\.?)?|m\\.?\\s?g\\.?\\s?l\\.?(?:\\s?a\\.?)?|g\\.\\s?l\\.),?\\s*c(?:h(?:apter|\\.)|\\.)\\s*(?<p>\\d{1,3}[a-z]{0,2})', '(?<k>\\d{1,3}[a-z]{0,2})', 'U'],
+        ['mt', 'mont(?:ana|\\.)?\\s*code\\s*ann(?:otated|\\.)?|m\\.?c\\.?a\\.?', '(?<k>(?<p>\\d{1,2})' + H + '\\d{1,3}' + H + '\\d{1,4})', 'U'],
+        ['nh', 'n\\.?\\s?h\\.?\\s*rev(?:ised|\\.)?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?|r\\.?s\\.?a\\.?|new\\s+hampshire\\s+revised\\s+statutes(?:\\s+annotated)?', '(?<k>(?<p>\\d{1,3}(?:-[a-z]{1,2})?):\\d{1,4}[a-z]?(?:-[a-z0-9]{1,4})?)', 'L'],
+        ['nj', 'n\\.?\\s?j\\.?\\s?s\\.?(?:\\s?a\\.?)?|n\\.?\\s?j\\.?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?', '(?<k>(?<p>\\d{1,2}[a-z]{0,2}):\\d{1,3}[a-z]{0,2}' + H + '\\d{1,3}(?:\\.\\d{1,3})?[a-z]?)', 'U'],
+        ['nm', 'n\\.?\\s?m\\.?\\s*stat(?:utes|\\.)?\\s*ann\\.?(?:\\s*1978)?|nmsa(?:\\s*1978)?', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,3}[a-z]?' + H + '\\d{1,3}(?:\\.\\d{1,3})?[a-z]?)', 'U'],
+        ['nd', 'n\\.?\\s?d\\.?\\s*cent(?:ury|\\.)?\\s*code(?:\\s*ann\\.?)?|n\\.?d\\.?c\\.?c\\.?', '(?<k>(?<p>\\d{1,2}(?:\\.\\d)?)' + H + '\\d{1,3}(?:\\.\\d)?' + H + '\\d{1,3}(?:\\.\\d{1,3})?)', 'U'],
+        ['oh', 'ohio\\s+rev(?:ised|\\.)?\\s*code(?:\\s*ann\\.?)?|r\\.?\\s?c\\.', '(?<k>(?<p>\\d{3,4})\\.\\d{2,3}(?:\\.\\d{1,3})?)', 'U'],
+        ['ok', '(?<p>\\d{1,2}[a-z]?)\\s*(?:o\\.?\\s?s\\.?|okla\\.?\\s*stat\\.?)(?:\\s*ann\\.?)?|okla(?:homa|\\.)?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?,?\\s*tit(?:le|\\.)?\\s*(?<p2>\\d{1,2}[a-z]?)', '(?<k>\\d{1,4}[a-z]?(?:[-.]\\d{1,3}[a-z]?)?)', 'L'],
+        ['ri', 'r\\.?\\s?i\\.?\\s*gen(?:eral|\\.)?\\s*laws(?:\\s*ann\\.?)?|g\\.\\s?l\\.\\s*1956', '(?<k>(?<p>\\d{1,2})' + H + '\\d{1,3}(?:\\.\\d{1,2})?' + H + '\\d{1,3}(?:\\.\\d{1,3})?(?:\\.\\d)?)', 'U'],
+        ['sc', 's\\.?\\s?c\\.?\\s*code(?:\\s*ann\\.?)?(?:\\s*laws)?', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,3}(?:\\.\\d{1,2})?' + H + '\\d{1,4}(?:\\.\\d{1,2})?)', 'U'],
+        ['sd', 's\\.?\\s?d\\.?\\s*codified\\s+laws(?:\\s*ann\\.?)?|sdcl', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,3}[a-z]?(?:\\.\\d{1,2})?' + H + '\\d{1,3}(?:\\.\\d{1,3})?[a-z]?)', 'U'],
+        ['vt', '(?<p>\\d{1,2}[a-z]?)\\s*v\\.?\\s?s\\.?\\s?a\\.?|vt\\.?\\s*stat(?:utes|\\.)?\\s*ann\\.?,?\\s*tit(?:le|\\.)?\\s*(?<p2>\\d{1,2}[a-z]?)', '(?<k>\\d{1,5}[a-z]{0,2}(?:' + H + '\\d{1,4}[a-z]?)?)', 'L'],
+        ['wv', 'w\\.?\\s?va\\.?\\s*code(?:\\s*ann\\.?)?|west\\s+virginia\\s+code', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,3}[a-z]?' + H + '\\d{1,3}[a-z]?)', 'U'],
+        ['il', '(?<p>\\d{1,3})\\s*(?:ilcs|ill\\.?\\s*comp\\.?\\s*stat\\.?(?:\\s*ann\\.?)?)', '(?<k>\\d{1,4}/\\d{1,4}[a-z]?(?:[-.]\\d{1,4}(?:\\.\\d{1,3})?[a-z]?)?)', 'U']];
+      for (const [st, pre, num, cs] of TQ) {
+        const J = S[st];
+        if (!J) continue;
+        d = new RegExp('^(?:' + pre + ')' + sp + num + sb, 'i').exec(v);
+        if (!d) continue;
+        const g = d.groups, sub = (d[d.length - 1].match(/\w+/g) || []).join('/');
+        let key = g.k.replace('\u2013', '-'), tok = (g.p || g.p2 || '').toUpperCase();
+        if (cs === 'U') key = key.toUpperCase(); else key = key.toLowerCase();
+        if (st === 'md') tok = tok.replace(/&/g, ' AND ').replace(/\b(?:ARTICLE|ART)\b/g, ' ').replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (st === 'ak') tok = tok.replace(/^0+/, '');
+        const title = (J.chmap || {})[tok];
+        if (title) return secHref(title, key, sub);
+      }
+      const ROM = n => ROMX_TQ[n] || String(n);
+      const ROMX_TQ = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX', 'XXXI', 'XXXII'];
+      const CN = { al: 'ala(?:bama|\\.)?', ak: 'alaska', de: 'del(?:aware|\\.)?', hi: 'haw(?:aii|\\.)?', id: 'idaho', in: 'ind(?:iana|\\.)?', ks: 'kan(?:sas|\\.)?', la: 'la(?:ouisiana|\\.)?', md: 'md\\.?|maryland', mt: 'mont(?:ana|\\.)?', nm: 'n\\.?\\s?m\\.?|new\\s+mexico', nd: 'n\\.?\\s?d\\.?|north\\s+dakota', oh: 'ohio', ok: 'okla(?:homa|\\.)?', ri: 'r\\.?\\s?i\\.?|rhode\\s+island', sc: 's\\.?\\s?c\\.?|south\\s+carolina', sd: 's\\.?\\s?d\\.?|south\\s+dakota', wv: 'w\\.?\\s?va\\.?|west\\s+virginia', il: 'ill(?:inois|\\.)?', ma: '$^' };
+      for (const st in CN) {
+        if (!S[st]) continue;
+        d = new RegExp('^(?:' + CN[st] + ')\\s*const(?:itution|\\.)?,?\\s*(?:of\\s*\\d{4},?\\s*)?art(?:icle|\\.)?\\s*([ivxl]+|\\d{1,2})\\s*,?\\s*(?:§+|sec(?:tion|\\.)?)?\\s*(\\d{1,3}(?:\\.\\d{1,2})?[a-z]?)' + sb, 'i').exec(v);
+        if (d) return secHref(st + 'cons', `${/^\d/.test(d[1]) ? ROM(+d[1]) : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+      }
+      d = S.nh && new RegExp('^n\\.?\\s?h\\.?\\s*const(?:itution|\\.)?,?\\s*pt\\.?\\s*(i{1,2}|[12])\\s*,?\\s*art(?:icle|\\.)?\\s*(\\d{1,2}(?:-[a-z])?)' + sb, 'i').exec(v);
+      if (d) return secHref('nhcons', `${/^\d/.test(d[1]) ? ROM(+d[1]) : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
+      d = S.vt && new RegExp('^vt\\.?\\s*const(?:itution|\\.)?,?\\s*ch(?:apter|\\.)?\\s*(i{1,2}|[12])\\s*,?\\s*(?:art(?:icle|\\.)?|§+|sec(?:tion|\\.)?)\\s*(\\d{1,2})' + sb, 'i').exec(v);
+      if (d) return secHref('vtcons', `${/^\d/.test(d[1]) ? ROM(+d[1]) : d[1].toUpperCase()}-${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
+      d = S.nj && new RegExp('^n\\.?\\s?j\\.?\\s*const(?:itution|\\.)?,?\\s*art(?:icle|\\.)?\\s*([ivxl]+|\\d{1,2})\\s*,?\\s*(?:(?:§+|sec(?:tion|\\.)?)\\s*(\\d{1,2})\\s*,?\\s*)?(?:¶|para(?:graph|\\.)?|par\\.)\\s*(\\d{1,2})' + sb, 'i').exec(v);
+      if (d) return secHref('njcons', `${/^\d/.test(d[1]) ? ROM(+d[1]) : d[1].toUpperCase()}-${d[2] ? d[2] + '.' : ''}${d[3]}`, (d[4].match(/\w+/g) || []).join('/'));
     }
     m = /^(?:fed\.?\s?r\.?\s?|federal rules? of\s+)?(civ|crim|evid|app|frcp|frcrp|fre|frap)\.?(?:\s?p\.?|il procedure|inal procedure|ence|ellate procedure)?\s*(?:rule\s*)?(\d+(?:\.\d+)?)((?:\s?\(\w{1,4}\))*)\s*$/i.exec(v);
     if (m) {

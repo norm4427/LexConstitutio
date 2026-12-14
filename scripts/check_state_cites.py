@@ -31,7 +31,30 @@ NAMES = {'fl': ('Florida Statutes (Fla. Stat.)', 'Florida Constitution (Fla. Con
          'nv': ('Nevada Revised Statutes (NRS, Nev. Rev. Stat.)', 'Nevada Constitution (Nev. Const.)'),
          'mn': ('Minnesota Statutes (Minn. Stat.)', 'Minnesota Constitution (Minn. Const.)'),
          'ct': ('Connecticut General Statutes (Conn. Gen. Stat., C.G.S.; the state courts also write "General Statutes § 53a-54a")', 'Connecticut Constitution (Conn. Const.; "article first, § 7")'),
-         'pa': ('Pennsylvania Consolidated Statutes (the title number then Pa.C.S., e.g. 18 Pa.C.S. § 2502)', 'Pennsylvania Constitution (Pa. Const.)')}
+         'pa': ('Pennsylvania Consolidated Statutes (the title number then Pa.C.S., e.g. 18 Pa.C.S. § 2502)', 'Pennsylvania Constitution (Pa. Const.)'),
+         'al': ('Code of Alabama 1975 (Ala. Code)', 'Alabama Constitution of 2022 (Ala. Const.)'),
+         'ak': ('Alaska Statutes (Alaska Stat., AS)', 'Alaska Constitution (Alaska Const.)'),
+         'de': ('Delaware Code (Del. Code Ann. tit. N, 11 Del. C.)', 'Delaware Constitution (Del. Const.)'),
+         'hi': ('Hawaii Revised Statutes (Haw. Rev. Stat., HRS)', 'Hawaii Constitution (Haw. Const.)'),
+         'id': ('Idaho Code (Idaho Code, I.C.)', 'Idaho Constitution (Idaho Const.)'),
+         'in': ('Indiana Code (Ind. Code, IC)', 'Indiana Constitution (Ind. Const.)'),
+         'ks': ('Kansas Statutes Annotated (Kan. Stat. Ann., K.S.A.)', 'Kansas Constitution (Kan. Const.)'),
+         'la': ('Louisiana Revised Statutes (La. Rev. Stat., La. R.S.)', 'Louisiana Constitution of 1974 (La. Const.)'),
+         'md': ('Maryland Code (Md. Code Ann., Crim. Law and the other named articles)', 'Maryland Constitution (Md. Const.)'),
+         'ma': ('Massachusetts General Laws (Mass. Gen. Laws ch. N, M.G.L. c. N)', 'Massachusetts Constitution (Mass. Const.)'),
+         'mt': ('Montana Code Annotated (Mont. Code Ann., MCA)', 'Montana Constitution (Mont. Const.)'),
+         'nh': ('New Hampshire Revised Statutes Annotated (N.H. Rev. Stat. Ann., RSA)', 'New Hampshire Constitution (N.H. Const. pt. I, art. N)'),
+         'nj': ('New Jersey Statutes Annotated (N.J. Stat. Ann., N.J.S.A.)', 'New Jersey Constitution (N.J. Const. art. N, § N, para. N)'),
+         'nm': ('New Mexico Statutes Annotated 1978 (N.M. Stat. Ann., NMSA)', 'New Mexico Constitution (N.M. Const.)'),
+         'nd': ('North Dakota Century Code (N.D. Cent. Code)', 'North Dakota Constitution (N.D. Const.)'),
+         'oh': ('Ohio Revised Code (Ohio Rev. Code Ann., R.C.)', 'Ohio Constitution (Ohio Const.)'),
+         'ok': ('Oklahoma Statutes (Okla. Stat. tit. N, N O.S.)', 'Oklahoma Constitution (Okla. Const.)'),
+         'ri': ('Rhode Island General Laws (R.I. Gen. Laws, G.L. 1956)', 'Rhode Island Constitution (R.I. Const.)'),
+         'sc': ('South Carolina Code of Laws (S.C. Code Ann.)', 'South Carolina Constitution (S.C. Const.)'),
+         'sd': ('South Dakota Codified Laws (S.D. Codified Laws, SDCL)', 'South Dakota Constitution (S.D. Const.)'),
+         'vt': ('Vermont Statutes Annotated (Vt. Stat. Ann. tit. N, N V.S.A.)', 'Vermont Constitution (Vt. Const. ch. I, art. N)'),
+         'wv': ('West Virginia Code (W. Va. Code)', 'West Virginia Constitution (W. Va. Const.)'),
+         'il': ('Illinois Compiled Statutes (N ILCS N/section, Ill. Comp. Stat.)', 'Illinois Constitution of 1970 (Ill. Const.)')}
 
 
 def load_js(p):
