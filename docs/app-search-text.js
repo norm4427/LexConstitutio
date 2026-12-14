@@ -460,6 +460,7 @@
       }
       const d = window.OPINIONS?.[f.id];
       if (!d) return { failed: true };
+      if (opt.keep && !opt.keep(d, it)) return null;   // terms and connectors (app-boolean.js) check the whole opinion
       const best = pickUnit(units(d, opt.filters || {}), P, idf);
       if (!best) return null;
       const { u, marks, exact } = best;

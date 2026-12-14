@@ -819,7 +819,7 @@
         ${field('Author', 'author', 'Surname')}
         ${field('Decided from', 'after', 'Year or YYYY-MM-DD')}
         ${field('Decided to', 'before', 'Year or YYYY-MM-DD')}
-      </div><div class="sx-op-help"><span>Use quotes for a phrase. NEAR/5 finds words up to five positions apart in one paragraph, in either order.</span>
+      </div><div class="sx-op-help"><span>Use quotes for a phrase. NEAR/5 finds words up to five positions apart in one paragraph, in either order. Terms and connectors work too: AND, OR, NOT, /s (same sentence), /p (same paragraph), /3 (within three words), word! for any ending and ( ) to group, as in <i>qualified /s immunity NOT police</i>.</span>
         <a href="${href(params.get('q') || '', 'mention')}">Clear filters</a></div>`;
   }
   // Keep the ranked candidate count separate from the matches verified in the
@@ -831,17 +831,27 @@
       if (asof && meta.built) asof.textContent = 'Opinion index updated ' + core().fmtDate(meta.built);
     }).catch(() => {});
     let checked = 0, matched = 0, failed = 0, hits;
+    // Terms and connectors (app-boolean.js): rank on the words the expression needs, then check each opinion against all of it.
+    let tc = null, sq = q;
+    if (q && window.LexBool && LexBool.detect(q)) {
+      try {
+        const ast = LexBool.parse(q);
+        sq = LexBool.retrieval(ast);
+        if (!sq) throw Error('Include at least one word to look for outside NOT.');
+        tc = { ast, keep: d => LexBool.match(ast, d, filters), note: 'Terms and connectors: ' + LexBool.explain(ast) + '. ' };
+      } catch (e) { status.textContent = e.message; return; }
+    }
     const error = e => { status.textContent = /https?:\/\/|Failed to fetch|NetworkError|load/i.test(e.message) ? 'The opinion text couldn’t load. Try searching again.' : e.message; };
     async function show(batch) {
       if (!root.isConnected) return;
       checked += batch.length;
-      await text.snippets(batch, q, { n: batch.length, fixed: hits.fixed, filters });
+      await text.snippets(batch, sq, { n: batch.length, fixed: hits.fixed, filters, keep: tc && tc.keep });
       if (!root.isConnected) return;
       failed += batch.failed || 0;
       matched += batch.length;
       root.querySelector('ul').insertAdjacentHTML('beforeend', batch.map(c => row(c, R.ws)).join(''));
       const hasMore = !!hits.more?.();
-      status.textContent = (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
+      status.textContent = (tc ? tc.note : '') + (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
         ` in ${fmt(checked - failed)} ranked opinion${checked - failed === 1 ? '' : 's'} checked.` + (failed ? ` ${fmt(failed)} could not be loaded.` : '') +
         (hits.fixed ? ' Searched for ' + Object.values(hits.fixed).join(', ') + '.' : '');
       more.hidden = !hasMore;
@@ -854,7 +864,7 @@
     };
     if (!q) { status.textContent = 'Enter words or a phrase to search opinion text and footnotes.'; return; }
     try {
-      hits = await text.search(q, { limit: 12, alts: R.ws, filters });
+      hits = await text.search(sq, { limit: tc ? 24 : 12, alts: tc ? [] : R.ws, filters });
       await show(hits.list);
     } catch (e) { error(e); }
   }
@@ -929,9 +939,12 @@
       // Only put verified snippets in the mixed results. Never count the
       // index's estimated candidates as confirmed phrase or NEAR matches.
       try {
-        const hits = await LexText.search(q, { limit: SHOW.mention, alts: R.ws });
+        const ast = window.LexBool && LexBool.detect(q) ? LexBool.parse(q) : null, sq = ast ? LexBool.retrieval(ast) : q;
+        if (!sq) return;
+        const hits = await LexText.search(sq, { limit: ast ? SHOW.mention * 2 : SHOW.mention, alts: ast ? [] : R.ws });
         if (!active() || !hits.list.length) return;
-        await LexText.snippets(hits.list, q, { n: SHOW.mention, fixed: hits.fixed });
+        await LexText.snippets(hits.list, sq, { n: ast ? SHOW.mention * 2 : SHOW.mention, fixed: hits.fixed, keep: ast ? d => LexBool.match(ast, d, {}) : null });
+        hits.list.splice(SHOW.mention);
         if (!active() || !hits.list.length || document.getElementById('sx-refine-q')?.value !== q) return;
         R.groups.mention = hits.list;
         R.counts.mention = hits.list.length;
