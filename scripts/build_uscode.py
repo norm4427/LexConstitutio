@@ -422,6 +422,11 @@ def download():
 
 
 def main():
+    if '--refresh-headings' in sys.argv:
+        # Keep federal headings, rebuild state entries from the current outlines.
+        with open(os.path.join(OUT, 'find.js'), encoding='utf-8') as f:
+            old = json.loads(f.read().split('=', 1)[1].strip().rstrip(';'))
+        return write_find([r for r in old if r[1][0].isdigit()])
     if '--download' in sys.argv:
         return download()
     if '--upload' in sys.argv:
@@ -469,6 +474,11 @@ def main():
              'titles': titles})
     for t, o in outline.items():
         write_js(os.path.join(OUT, f't{t}.js'), 'USC_T', o, t)
+    write_find(finds)
+    print(f'{len(titles)} titles, {sum(x["n"] for x in titles)} leaves, {len(by_shard)} shards')
+
+
+def write_find(finds):
     # state codes (build_state_codes.py): their headings and short titles join the search index
     for fp in glob.glob(os.path.join(RAW, '..', 'statecodes', '*-finds.json')):
         finds += json.load(open(fp, encoding='utf-8'))
@@ -503,7 +513,7 @@ def main():
         seen.add((nm.lower(), t))
         names.append([nm, t, key, kind])
     write_js(os.path.join(OUT, 'find.js'), 'USC_FIND', names)
-    print(f'{len(titles)} titles, {sum(x["n"] for x in titles)} leaves, {len(by_shard)} shards, {sum(1 for n in names if n[3])} popular names')
+    print(f'{len(names)} search entries, {sum(1 for n in names if n[3])} popular names')
 
 
 if __name__ == '__main__':

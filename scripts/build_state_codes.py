@@ -5797,6 +5797,21 @@ for _st in TOCQ_STATES:      # the generic Tocqueville Project adapter (tocquevi
     ADAPTERS.setdefault(_st, lambda _s=_st: tocq(_s))
 
 
+def state_export(st):
+    if st == 'co':
+        from colorado_adapter import build
+    elif st == 'ga':
+        from georgia_adapter import build
+    else:
+        from historical_codes import build
+        return build(st)
+    return build()
+
+
+for _st in ('ar', 'ms', 'tn', 'ga', 'co'):
+    ADAPTERS[_st] = lambda st=_st: state_export(st)
+
+
 def main():
     if '--upload' in sys.argv:
         import r2_statutes_sync; r2_statutes_sync.main(['text', 'data'])   # gzipped, to the "statutes" bucket

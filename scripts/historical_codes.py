@@ -1,0 +1,199 @@
+"""Historical statute snapshots. Read local UniCourt/Public.Resource.Org releases only.
+
+Run with build_state_codes.py ar ms tn. Omit commentary, history, annotations
+and constitutions. Preserve date qualifications and distinct printed versions.
+"""
+import hashlib
+import html
+import json
+import re
+import zipfile
+from collections import Counter, defaultdict
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parents[2] / 'Statutes Data'
+# Folder, title, citation, printed example, historical release, date, title files.
+CODES = {
+    'ar': ('Arkansas', 'Arkansas Code of 1987', 'Ark. Code Ann.', '5-1-101', 78, 'November 6, 2020', 28),
+    'ms': ('Mississippi', 'Mississippi Code of 1972', 'Miss. Code Ann.', '1-1-101', 78, 'July 8, 2020', 50),
+    'tn': ('Tennessee', 'Tennessee Code', 'Tenn. Code Ann.', '1-1-101', 76, 'May 21, 2021', 68),
+}
+HEADING = re.compile(r'<h([123])\b[^>]*>(.*?)</h\1>', re.S)
+SECTION = re.compile(r'^(?:§+\s*)?(\d+[A-Za-z]?-(\d+[A-Za-z]?)-\d+(?:\.\d+)*[A-Za-z]?)(?=[.\s,—]|$)')
+STATUS = re.compile(r'^\[?(deleted|repealed|reserved|transferred|renumbered|obsolete|superseded|expired|terminated|unconstitutional|omitted)(?:[.\]]| by implication|$)', re.I)
+NOTE = re.compile(
+    r"^(?:(?:Publisher|Editor|Compiler)['’]s Notes?|A\.C\.R\.C\. Notes|History Acts|Joint Legislative Committee Note|"
+    r"Cross[- ]References?|Textbooks|Effective Dates?|Law Reviews?|Attorney General Opinions?|"
+    r"Collateral References|Code Commission Notes|Judicial Decisions|Amendment Notes?|Research References|Notes to Decisions)\b[.:]?",
+    re.I)
+TN_HISTORY = re.compile(r'^(?:(?:Pub(?:lic)?\.?\s+)?Acts(?:\s+of)?\s+\d{4}|Code,?\s+\d{4}|T\.C\.A\.|Shan\.|C\.S\.A\.|C\. Supp\.|Impl\. am\.|Const\. \d{4},)')
+BREAK = re.compile(r'<nav\b|<h[45]\b(?![^>]*id="[^"]*a[IVXLCDM]+")')
+TOKEN = re.compile(r'</?(?:p|ol|li|br|h4)\b[^>]*>', re.I)
+TAG = re.compile(r'<[^>]+>')
+
+
+def plain(s):
+    return ' '.join(html.unescape(TAG.sub(' ', s)).split())
+
+
+def ms79(source):
+    # The converted document uses unmarked paragraphs for the provisions of
+    # title 79. Promote only exact matches with that file's section navigation.
+    nav = {}
+    for item in re.findall(r'<li [^>]*snav[^>]*>(.*?)</li>', source, re.S):
+        name = plain(item)
+        nav[name.replace(' ', '')] = name
+    seen = set()
+
+    def promote(m):
+        label = plain(m[0]).replace(' ', '')
+        if label not in nav:
+            return m[0]
+        seen.add(label)
+        return '<h3>' + html.escape(nav[label]) + '</h3>'
+
+    source = re.sub(r'<p>\s*§+.*?</p>', promote, source, flags=re.S)
+    if not nav or seen != nav.keys():
+        raise ValueError('Mississippi title 79 outline mismatch')
+    return source
+
+
+def body(st, source):
+    """Use provision boundaries, then stop at the first history or notes line."""
+    stop = BREAK.search(source)
+    if stop:
+        source = source[:stop.start()]
+    levels, blocks = [], []
+    label = ''
+    pos = 0
+    for m in TOKEN.finditer(source + '<p>'):
+        text = plain(source[pos:m.start()])
+        pos = m.end()
+        if text:
+            if NOTE.match(text) or text.startswith(('History.', 'HISTORY:')) or (st == 'tn' and TN_HISTORY.match(text)):
+                break
+        if text or label:
+            path = '/'.join(level[1] for level in levels) if label and all(level[1] for level in levels) else ''
+            prefix = f'<b class="usc-num">({label})</b> ' if label else ''
+            blocks.append([len(levels), path, prefix + html.escape(text)])
+            label = ''
+        tag = m[0]
+        if tag.startswith('<ol'):
+            kind = re.search(r'type="(.)"', tag)
+            levels.append(['', '', kind[1] if kind else 'a' if 'alpha' in tag else '1'])
+        elif tag == '</ol>' and levels:
+            levels.pop()
+        elif tag.startswith('<li') and levels:
+            # These converted lists encode the original labels in the HTML
+            # ids, including restarts and nonconsecutive subsection numbers.
+            aid = re.search(r'id="([^"]+)"', tag)
+            if aid:
+                prefix = levels[-2][0] if len(levels) > 1 else ''
+                suffix = aid[1][len(prefix):] if prefix and aid[1].startswith(prefix) else re.sub(r'^.*ol\d', '', aid[1])
+                # Some ids carry a preceding child's path (ol11d2 for (2)),
+                # others drop the parent (ol1a2ii for (a)(2)(A)(ii)).
+                pattern = {'1': r'\d+', 'a': '[a-z]+', 'A': '[A-Z]+',
+                           'i': '[ivxlcdm]+', 'I': '[IVXLCDM]+'}[levels[-1][2]]
+                if n := re.search(pattern + '$', suffix):
+                    suffix = n[0]
+                if re.fullmatch(r'[A-Za-z0-9]{1,6}', suffix):
+                    label = suffix
+                levels[-1][:2] = [aid[1], label]
+    return blocks
+
+
+def parse_title(st, num, source, stats):
+    if st == 'ms' and num == '79':
+        source = ms79(source)
+    title, chapters, versions = '', {}, defaultdict(list)
+    headings = list(HEADING.finditer(source))
+    for i, m in enumerate(headings):
+        level, heading = m[1], plain(m[2])
+        if level == '1':
+            title = re.sub(r'^Title\s+\d+\.?\s*', '', heading, flags=re.I)
+            continue
+        if level == '2':
+            chapter = re.match(r'^Chapter\s+(\d+[A-Za-z]?)\.?\s+(.+)', heading, re.I)
+            if chapter:
+                chapters[chapter[1]] = chapter[2]
+            continue
+        match = SECTION.match(heading)
+        if not match or match[1].split('-')[0] != num:
+            continue
+        key = match[1]
+        h = heading[match.end():].lstrip('. ')
+        status = STATUS.match(re.sub(r'^(?:through |and |[,—]\s*)[\dA-Za-z.–-]+\.?\s+', '', h))
+        end = headings[i + 1].start() if i + 1 < len(headings) else len(source)
+        blocks = [] if status else body(st, source[m.end():end])
+        state = status[1].lower() if status else ''
+        if st == 'ms' and blocks:
+            if blocks[0][2].startswith('Repealed by Laws'):
+                blocks, state = [], 'repealed'
+                h = h or 'Repealed.'
+            elif len(blocks) > 1 and blocks[0][2].startswith('[Repealed effective') and blocks[1][2].startswith('Repealed by Laws'):
+                blocks, state = blocks[:1], 'repealed'
+        version = h, state, blocks
+        if version not in versions[key]:
+            versions[key].append(version)
+    groups, sections = {}, []
+    for key, variants in versions.items():
+        chapter = key.split('-')[1]
+        heading, status, blocks = variants[0]
+        if len(variants) > 1:
+            stats['multiple'] += 1
+            blocks = []
+            status = ''
+            for i, (head, _, text) in enumerate(variants, 1):
+                blocks.append([0, '', f'<b>Version {i}</b> · {html.escape(head)}'])
+                blocks.extend(text)
+        sec = {'h': heading, 'n': f'§ {key}.', 'b': blocks}
+        if status:
+            sec['st'] = status
+            stats[status] += 1
+        if not blocks:
+            if not status:
+                stats['unavailable'] += 1
+                sec['st'] = 'text unavailable'
+            sec['b'] = [[0, '', html.escape(heading if status else 'Text unavailable in this historical edition.')]]
+        groups.setdefault(chapter, []).append([key, heading, sec.get('st', ''), 0])
+        sections.append((key, sec))
+    tree = [['chapter', ch, chapters.get(ch, ''), leaves] for ch, leaves in groups.items()]
+    return title, tree, sections
+
+
+def build(st):
+    from build_state_codes import U, write_jur
+    folder, name, short, example, release, date, count = CODES[st]
+    root = BASE / folder / 'PublicResource'
+    archive, = root.glob(f'cic-code-{st}-*.zip')
+    info = json.loads((root / 'archive.json').read_text(encoding='utf-8'))
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != info['sha256']:
+        raise ValueError(f'Unexpected archive digest for {folder}')
+    titles, chmap, stats = [], {}, Counter()
+    with zipfile.ZipFile(archive) as z:
+        for path in sorted(z.namelist()):
+            m = re.search(rf'/r{release}/gov\.{st}\.\w+\.title\.(\d+)\.html$', path)
+            if not m:
+                continue
+            num = str(int(m[1]))
+            tk = st + num
+            title, tree, sections = parse_title(st, num, z.read(path).decode('utf-8'), stats)
+            if not title or not sections or num in chmap:
+                raise ValueError(f'Invalid {st} title {num}')
+            chmap[num] = tk
+            write_jur(tk, tree, sections)
+            U.write_js(str(Path(U.OUT) / f't{tk}.js'), 'USC_T',
+                       {'t': tk, 'h': title, 'pos': True, 'tree': tree}, tk)
+            titles.append({'t': tk, 'num': num, 'h': title, 'n': len(sections),
+                           'live': sum(1 for _, s in sections if not s.get('st'))})
+    if len(titles) != count:
+        raise ValueError(f'{folder} expected {count} titles, got {len(titles)}')
+    print(st, sum(t['n'] for t in titles), 'sections', dict(stats), flush=True)
+    return {'name': f'{name} (historical, {date[-4:]})', 'short': short, 'cite': short + ' §',
+            'historical': True, 'textOnly': True, 'edition': date, 'ex': example, 'through': '',
+            'law': f'Historical edition · Release {release}, {date}. Later changes are not included.',
+            'src': f'{name}, historical release {release} dated {date}. Statutory text from Public.Resource.Org, '
+                   f'converted to HTML by UniCourt (github.com/UniCourt/cic-code-{st}). '
+                   f'This unofficial historical copy omits annotations. Text unavailable for {stats["unavailable"]:,} entries. '
+                   'Check the current law before relying on it.',
+            'home': f'https://github.com/UniCourt/cic-code-{st}', 'chmap': chmap, 'titles': titles}, []

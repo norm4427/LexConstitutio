@@ -83,7 +83,7 @@ CFG = {
     'sd': S('South Dakota Codified Laws and Constitution', 'S.D. Codified Laws', 'S.D. Codified Laws §', '22-16-4', 'S.D. Const.', 'South Dakota Legislative Research Council (sdlegislature.gov)',
             code='us-sd/sdcl', cut='S.D. Codified Laws § ', hist=r'^Source:', tok=pre('-')),
     'vt': S('Vermont Statutes Annotated and Constitution', 'Vt. Stat. Ann.', 'Vt. Stat. Ann. tit. 13, §', '2301', 'Vt. Const.', 'Vermont General Assembly (legislature.vermont.gov)',
-            code='us-vt/vsa', codes=True, cut='§ ', tail=r'\s*\(((?:Added|Amended|Repealed|Renumbered)[^\n]*)\)\s*$', tok=None, tcite='Vt. Stat. Ann. tit. {n},', ckind='vt', skip='APPENDIX'),
+            code='us-vt/vsa', codes=True, cut='§ ', tail=r'\s*\(((?:Added|Amended|Repealed|Renumbered)[^\n]*)\)\s*$', tok=None, tcite='Vt. Stat. Ann. tit. {n},', ckind='vt'),
     'wv': S('West Virginia Code and Constitution', 'W. Va. Code', 'W. Va. Code §', '61-2-1', 'W. Va. Const.', 'West Virginia Legislature (code.wvlegislature.gov)',
             tl='Chapter', code='us-wv/code', cut='W. Va. Code § ', hist=r'^Acts,', tok=pre('-')),
     'il': S('Illinois Compiled Statutes and Constitution', 'ILCS', '720 ILCS', '5/9-1', 'Ill. Const.', 'Illinois General Assembly (ilga.gov)',
@@ -204,11 +204,11 @@ def join_lines(lines, dre):
                 continue
             lower = l[0].islower() and not re.match(r'[a-z]{1,2}\.\s', l)
             if not is_lab(l) and (re.fullmatch(r'\([A-Za-z0-9]{1,4}\)|[A-Za-z0-9]{1,3}\.', p)
-                                  or re.search(r'\b(?:the|of|and|or|to|a|an|in|by|for|with|that|as|on|at|from|any|such)$', p)):
+                                  or re.search(r'\b(?:the|of|and|or|to|a|an|in|by|for|with|that|as|on|at|from|any|such)$', p[-8:])):
                 out[-1] = p + ' ' + l
                 continue
-            if not is_lab(l) and (lower or (wrapped and not re.search(r'[.;:!?]$', p))):
-                if re.search(r'[A-Za-z]-$', p) and l[0].islower():
+            if not is_lab(l) and (lower or (wrapped and not re.search(r'[.;:!?]$', p[-1:]))):
+                if re.search(r'[A-Za-z]-$', p[-2:]) and l[0].islower():
                     out[-1] = p[:-1] + l
                 else:
                     out[-1] = p + ' ' + l
@@ -367,6 +367,11 @@ def cite_key(st, cfg, node):
 def build_section(st, cfg, node, key, label):
     status = SPECIAL_STATUS.get((node['status'] or 'in force').lower(), (node['status'] or '').lower())
     heading = clean_head(node['heading'])
+    # Retain the former texts, but respect the explicit date on the headings.
+    # https://legislature.vermont.gov/statutes/chapter/18/033A
+    if (st == 'vt' and node['id'].startswith('us-vt/vsa/title-18/chapter-33a/')
+            and '[Repealed effective January 1, 2026]' in heading):
+        status = 'repealed'
     text, extra, notes, heading = derive_text(st, cfg, key, node['number'], node['text'], heading)
     heading = clean_head(heading)
     body, hist, hnotes = split_hist(cfg, text)
@@ -399,7 +404,7 @@ def to_tree(st, cfg, tree, node, key_of, out, seen, stats, tk):
     res = []
     for ch in tree.kids.get(node['id'], []):
         sub = tree.kids.get(ch['id'])
-        if ch['level'] == 'section' and not sub:
+        if ch['level'] == 'section':
             key = key_of(ch)
             if not key:
                 stats['nokey'] += 1
@@ -408,13 +413,29 @@ def to_tree(st, cfg, tree, node, key_of, out, seen, stats, tk):
                 stats['skip_rules'] += 1      # a rule or form numbered by title and chapter
                 continue
             sk = (tk, key)
+            sec = build_section(st, cfg, ch, key, f'§ {key}.')
             if sk in seen:
                 stats['dup'] += 1
-                continue
-            sec = build_section(st, cfg, ch, key, f'§ {key}.')
+                first, owner, leaf = seen[sk]
+                old = out[sk]
+                def score(n):
+                    return (bool((n['text'] or '').strip()), n['status'] == 'in force',
+                            'effective until' not in (n['heading'] or '').lower(),
+                            not re.search(r' (?:to|through) \d', n['cite'] or ''))
+                if score(ch) > score(first):
+                    # Move the outline link too, in case the operative text is in a different chapter.
+                    owner.remove(leaf)
+                    sec['versions'] = old.pop('versions', []) + [old]
+                else:
+                    if (ch['heading'], ch['text'], ch['status']) != (first['heading'], first['text'], first['status']):
+                        old.setdefault('versions', []).append(sec)
+                    continue
             out[sk] = sec
-            seen[sk] = 1
-            res.append([key, sec['h'], sec.get('st', ''), 0])
+            leaf = [key, sec['h'], sec.get('st', ''), 0]
+            seen[sk] = ch, res, leaf
+            res.append(leaf)
+            if sub:  # Alabama has two sections that also parent other articles.
+                res.extend(to_tree(st, cfg, tree, ch, key_of, out, seen, stats, tk))
         elif ch['level'] in ('rule', 'form') and not sub:
             stats['skip_rules'] += 1          # court rules and forms inside the codes (not statutes)
         else:
@@ -480,9 +501,14 @@ def build_statutes(st, cfg, db, or_case, U, write_jur):
             tk = f'{tk}x{used[tk]}'
 
         def key_of(n):
-            if st == 'de':
-                return cite_key(st, cfg, n)
-            return cite_key(st, cfg, n)
+            key = cite_key(st, cfg, n)
+            if st == 'vt' and tk.endswith('appendix'):
+                # Municipal charters reuse section numbers in different chapters.
+                chapter = re.search(r', ch\. ([^,]+),', n['cite'])
+                if not chapter or not key:
+                    raise ValueError(n['cite'])
+                return chapter[1] + '/' + key
+            return key
         kids = []
         before = len(out)
         for node in srcs:
@@ -496,6 +522,8 @@ def build_statutes(st, cfg, db, or_case, U, write_jur):
             continue
         # sections directly at the tile top with no container stay leaves
         leaves = list(flatten_leaves(kids))
+        if len(leaves) != len(out) - before:
+            raise ValueError(f'Outline length mismatch in {tk}')
         secs = [(k[0], out[(tk, k[0])]) for k in leaves]
         if st == 'il':        # the key is "act/section": the URL carries it percent-encoded
             pass
@@ -537,6 +565,9 @@ def build_statutes(st, cfg, db, or_case, U, write_jur):
                     prt = a
             if ttl and prt:
                 ent['sec'] = f"https://malegislature.gov/Laws/GeneralLaws/Part{prt['number']}/Title{ttl['number']}/Chapter{num}/Section{{k}}"
+        if st == 'vt' and tk.endswith('appendix'):
+            number = num.removesuffix('APPENDIX')
+            ent.update(num=number + ' App.', h=f'Title {number} Appendix', cite=f'Vt. Stat. Ann. tit. {number} App.,')
         if st == 'de':
             ent['sec'] = f'https://delcode.delaware.gov/title{num}/index.html'
         if st == 'ok':

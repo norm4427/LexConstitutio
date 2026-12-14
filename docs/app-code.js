@@ -83,16 +83,19 @@
   const jt = (J, t) => (J.titles || []).find(x => x.t === t) || {};
   const tlab = (J, t) => J.codes || /cons$/.test(t) ? (jt(J, t).h || J.num) : `${J.tl || 'Title'} ${J.num}`;
   const tname = t => { const J = jur(t); return J ? (J.codes ? (jt(J, t).cite || J.short + ' ' + J.num) : `${J.short} ${J.tl || 'Title'} ${J.num}`) : `Title ${t.replace(/a$/, ' App.')}`; };
-  const shard = (t, n) => script(`${R2}text/${t}/${n}.js?rp=${RP}`, () => (window.USC_S || {})[`${t}/${n}`]);
+  const shard = (t, n) => script(`${R2}text/${t}/${n}.js?rp=${RP}${jur(t) ? '&s=' + (window.LC_VER || '') : ''}`, () => (window.USC_S || {})[`${t}/${n}`]);
   const CV = () => window.USC_CV || '';
-  const cites = (t, k) => script(`${R2}cites/${t}/${encodeURIComponent(k)}.js?cv=${CV()}`, () => (window.USC_C || {})[`${t}/${k}`]);
-  const citeChunk = (t, k, i) => i === 0 ? cites(t, k).then(x => x.sn) : script(`${R2}cites/${t}/${encodeURIComponent(k)}.${i}.js?cv=${CV()}`, () => (window.USC_CS || {})[`${t}/${k}/${i}`]);
+  // Mirror build_usc_cites.cite_path. Public citations and section URLs stay unchanged.
+  const citeFile = k => String(k).split('/').map(x => encodeURIComponent(x.replace(/~/g, '~~').replace(/:/g, '~3A'))).join('/');
+  const cites = (t, k) => script(`${R2}cites/${t}/${citeFile(k)}.js?cv=${CV()}`, () => (window.USC_C || {})[`${t}/${k}`]);
+  const citeChunk = (t, k, i) => i === 0 ? cites(t, k).then(x => x.sn) : script(`${R2}cites/${t}/${citeFile(k)}.${i}.js?cv=${CV()}`, () => (window.USC_CS || {})[`${t}/${k}/${i}`]);
   const regs = t => local('r' + t, () => (window.USC_R || {})[t]).catch(() => ({}));
   const byCase = g => script(`${R2}bycase/${encodeURIComponent(g)}.js?cv=${CV()}`, () => (window.USC_BC || {})[g]);
 
   /* ------------------------------------------------------------ labels */
   const rule = k => /^(App|Civil|Evid|Crim)-(.+)$/.exec(k);
   function label(t, k) {
+    if (/^vt\d+appendix$/.test(t)) return 'Ch. ' + k.replace('/', ', § ');
     const r = rule(k);
     if (r) return 'Rule ' + r[2];
     if (/^plan-/.test(k)) return 'Reorganization Plan ' + k.slice(5);
@@ -104,6 +107,7 @@
     const r = rule(k), s = sub ? sub.split('/').map(x => `(${x})`).join('') : '';
     if (r) return `${RULES[r[1]][0]} ${r[2]}${s}`;
     const J = jur(t);
+    if (/^vt\d+appendix$/.test(t)) return jt(J, t).cite + ' ' + label(t, k) + s;
     if (J?.key === 'me') return jt(J, t).num + ' M.R.S. \u00a7 ' + k + s;
     if (J && J.codes) {
       const c = CK(t, k), jc = jt(J, t).cite || J.cite;
@@ -306,7 +310,14 @@
     // al ak de hi id in ks la md ma mt nh nj nm nd oh ok ri sc sd vt wv il: statute forms through each state's chmap; constitutions by article
     {
       const S = window.USC_STATES || {}, sb = '((?:\\s?\\(\\w{1,6}\\))*)\\s*$', sp = '\\s*,?\\s*(?:§+|sec(?:tion|\\.)?)?\\s*', H = '[-\u2013]';
+      const appendix = /^(?:Vt\.?\s*Stat\.?\s*Ann\.?[,]?\s*tit(?:le|\.)?\s*)?(10|16|24)\s*(?:V\.?S\.?A\.?\s*)?App(?:endix|\.)?,?\s*ch(?:apter|\.)?\s*([\w.-]+),?\s*§?\s*([\w.-]+)$/i.exec(v);
+      if (appendix && S.vt) return secHref('vt' + appendix[1] + 'appendix', appendix[2] + '/' + appendix[3]);
       const TQ = [
+        ['co', 'colo(?:rado|\\.)?\\s*rev(?:ised|\\.)?\\s*stat(?:utes|\\.)?|c\\.?r\\.?s\\.?', '(?<k>(?<p>\\d{1,2}(?:\\.\\d)?)' + H + '\\d+(?:\\.\\d+)?' + H + '\\d+(?:\\.\\d+)?)', 'U'],
+        ['ga', '(?:ga\\.?|georgia)\\s*code(?:\\s*ann(?:otated|\\.)?)?|o\\.?c\\.?g\\.?a\\.?', '(?<k>(?<p>\\d+)' + H + '\\d+[a-z]?' + H + '\\d+(?:\\.\\d+)?[a-z]?)', 'U'],
+        ['ar', 'ark(?:ansas|\\.)?\\s*code(?:\\s*ann(?:otated|\\.)?)?', '(?<k>(?<p>\\d+)' + H + '\\d+[a-z]?' + H + '\\d+(?:\\.\\d+)*[a-z]?)', 'U'],
+        ['ms', 'miss(?:issippi|\\.)?\\s*code(?:\\s*ann(?:otated|\\.)?)?', '(?<k>(?<p>\\d+[a-z]?)' + H + '\\d+[a-z]?' + H + '\\d+(?:\\.\\d+)*[a-z]?)', 'U'],
+        ['tn', 'tenn(?:essee|\\.)?\\s*code(?:\\s*ann(?:otated|\\.)?)?|t\\.?c\\.?a\\.?', '(?<k>(?<p>\\d+)' + H + '\\d+[a-z]?' + H + '\\d+(?:\\.\\d+)*[a-z]?)', 'U'],
         ['al', 'ala(?:bama|\\.)?\\s*code(?:\\s*ann\\.?)?(?:\\s*(?:of\\s*)?1975)?|code\\s+of\\s+alabama', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,3}[a-z]?' + H + '\\d{1,4}(?:\\.\\d+)?[a-z]?)', 'U'],
         ['ak', 'alaska\\s+stat(?:utes|\\.)?(?:\\s*ann\\.?)?|a\\.?\\s?s\\.', '(?<k>(?<p>\\d{1,2})\\.\\d{2}\\.\\d{3}(?:\\.\\d+)?)', 'U'],
         ['de', '(?<p>\\d{1,2})\\s*del\\.?\\s*c(?:ode)?\\.?(?:\\s*ann\\.?)?|del(?:aware|\\.)?\\s*code(?:\\s*ann\\.?)?,?\\s*tit(?:le|\\.)?\\s*(?<p2>\\d{1,2})', '(?<k>\\d{1,5}[a-z]{0,2})', 'U'],
@@ -336,7 +347,7 @@
         d = new RegExp('^(?:' + pre + ')' + sp + num + sb, 'i').exec(v);
         if (!d) continue;
         const g = d.groups, sub = (d[d.length - 1].match(/\w+/g) || []).join('/');
-        let key = g.k.replace('\u2013', '-'), tok = (g.p || g.p2 || '').toUpperCase();
+        let key = g.k.replace(/\u2013/g, '-'), tok = (g.p || g.p2 || '').toUpperCase();
         if (cs === 'U') key = key.toUpperCase(); else key = key.toLowerCase();
         if (st === 'md') tok = tok.replace(/&/g, ' AND ').replace(/\b(?:ARTICLE|ART)\b/g, ' ').replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
         if (st === 'ak') tok = tok.replace(/^0+/, '');
@@ -416,12 +427,12 @@
       const E = Object.entries(ST);
       const tot = E.reduce((a, [, J]) => a + J.titles.reduce((b, x) => b + x.live, 0), 0);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/code">Statutes</a><span>/</span><span>State codes</span>', 'State codes',
-        `${E.length} state and local codes and the state constitutions, ${fmt(tot)} sections in force, each from the official free source. Coverage of history, notes and citing decisions varies by state.`)}
+        `${E.length} state and local codes with ${fmt(tot)} sections across the displayed editions. Coverage of constitutions, history and citing decisions varies by state.`)}
         <section class="section code-home">
           <form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (Tex. Penal Code 19.02, N.Y. Const. art. I, § 12, NRS 200.010)" aria-label="Find a state statute by citation"><button class="btn btn-primary">Go</button></form>
           <p class="code-miss muted-line" hidden></p>
           ${stateMap(ST)}
-          <div class="code-states"><h2>All state codes, A to Z</h2><div class="code-titles">${E.slice().sort((a, b) => (STATE_NAME[a[0]] || a[1].name).localeCompare(STATE_NAME[b[0]] || b[1].name)).map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} ${J.tl === 'Chapter' ? 'chapters' : 'titles'}</em></a>`).join('')}</div><p class="muted-line">More states are added one at a time, from official free sources only.</p></div>
+          <div class="code-states"><h2>All state codes, A to Z</h2><div class="code-titles">${E.slice().sort((a, b) => (STATE_NAME[a[0]] || a[1].name).localeCompare(STATE_NAME[b[0]] || b[1].name)).map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} ${J.tl === 'Chapter' ? 'chapters' : 'titles'}</em></a>`).join('')}</div><p class="muted-line">Historical editions are dated. Check the state publication for later changes.</p></div>
         </section></div>`;
       const f = app.querySelector('[data-code-search]');
       f.addEventListener('submit', e => { e.preventDefault(); const go = parseCite(f.q.value.trim()); const miss = app.querySelector('.code-miss'); if (go) location.hash = go; else { miss.hidden = false; miss.textContent = 'That citation wasn\u2019t recognized. Open the state below and search its headings.'; } });
@@ -432,10 +443,10 @@
     Promise.all([titles(), states(), counts()]).then(([T, ST]) => {
       const J = ST[j];
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><a href="#/code/states">State codes</a><span>/</span><span>${esc(J.short)}</span>`, esc(J.name),
-        `${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections${J.textOnly ? '' : ' in force'}${J.through ? `, current through ${esc(fmtDate(J.through))}` : ''}${J.law ? ` (${esc(J.law)})` : ''}. ${J.textOnly ? 'Search by citation or heading. Check the official source for updates and notes.' : 'Each section shows its text, its history, the official notes, and the decisions on this site that cite it.'}`)}
+        `${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections${J.textOnly ? '' : ' in force'}${J.through ? `, current through ${esc(fmtDate(J.through))}` : ''}${J.law ? ` (${esc(J.law)})` : ''}. ${J.textOnly ? 'Search by citation or heading. Check the official source for updates and notes.' : 'Browse section text and available history, notes and citing decisions.'}`)}
         <section class="section code-home"><form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (${esc(J.cite)} ${esc(J.ex || '')}) or words from a heading" aria-label="Search"><button class="btn btn-primary">Search</button></form>
         <div class="code-titles" style="margin-top:18px">${J.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b${String(x.num).length > 3 && !/cons$/.test(x.t) ? ' class="code-num-long"' : ''}>${/cons$/.test(x.t) ? '<svg class="code-quill" viewBox="0 0 24 24" aria-label="Constitution" role="img"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>' : esc(x.num)}</b><span>${esc(x.h)}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}</em></a>`).join('')}</div>
-        <p class="attrib">${esc(J.src)} <a href="${esc(J.home)}" target="_blank" rel="noopener">Official site ↗</a></p></section></div>`;
+        <p class="attrib">${esc(J.src)} <a href="${esc(J.home)}" target="_blank" rel="noopener">Source site ↗</a></p></section></div>`;
       const f = app.querySelector('[data-code-search]');
       f.addEventListener('submit', e => { e.preventDefault(); const v = f.q.value.trim(); location.hash = parseCite(v) || hashFor('code', { q: v || undefined }); });
     }).catch(fail);
@@ -461,7 +472,7 @@
       };
       const nodeAt = path => path.split('.').slice(1).reduce((n, i) => n[3][+i], ['', '', '', O.tree]);
       app.innerHTML = `<div class="fade-in">${head(J ? `<a href="#/code">Statutes</a><span>/</span><a href="#/code/${esc(J.key)}">${esc(J.short)}</a><span>/</span><span>${esc(tlab(J, t))}</span>` : `<a href="#/code">U.S. Code</a><span>/</span><span>Title ${esc(t.replace(/a$/, ' App.'))}</span>`,
-        J ? (J.codes ? esc((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + meta.h) : /cons$/.test(t) ? esc(meta.h) : `${esc(J.short)} ${esc(J.tl || 'Title')} ${esc(J.num)}: ${esc(meta.h)}`) : `Title ${esc(t.replace(/a$/, ' Appendix'))}: ${esc(tcase(meta.h))}`, J?.textOnly ? `${fmt(meta.live)} active sections, ${fmt(meta.n - meta.live)} other entries.` : `${fmt(meta.live)} sections in force${meta.n > meta.live ? `, plus ${fmt(meta.n - meta.live)} repealed, transferred or omitted` : ''}. ${J ? '' : meta.pos ? 'This title has been enacted as positive law: its text is the law itself.' : 'This title is not positive law: it is prima facie evidence of the law, whose authority is the Statutes at Large.'}`)}
+        J ? (J.codes ? esc((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + meta.h) : /cons$/.test(t) ? esc(meta.h) : `${esc(J.short)} ${esc(J.tl || 'Title')} ${esc(J.num)}: ${esc(meta.h)}`) : `Title ${esc(t.replace(/a$/, ' Appendix'))}: ${esc(tcase(meta.h))}`, J?.textOnly ? `${fmt(meta.n)} entries. ${esc(J.law || '')}` : `${fmt(meta.live)} sections in force${meta.n > meta.live ? `, plus ${fmt(meta.n - meta.live)} repealed, transferred or omitted` : ''}. ${J ? '' : meta.pos ? 'This title has been enacted as positive law: its text is the law itself.' : 'This title is not positive law: it is prima facie evidence of the law, whose authority is the Statutes at Large.'}`)}
         <section class="section code-body">
           <div class="code-tools"><input type="search" class="input" id="code-filter" placeholder="Filter this title by heading or number" aria-label="Filter sections"><button class="btn btn-ghost" id="code-expand">Expand all</button></div>
           <div id="code-tree">${kids(O.tree, '')}</div>
@@ -494,7 +505,12 @@
   function viewSection(t, k, sub, params) {
     const tab = params.get('tab') || 'text';
     titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings()])).then(([T, O, cc, RG]) => {
-      const f = flat(O), i = f.at[k];
+      const f = flat(O);
+      if (f.at[k] === undefined && /^(?:ar|ms|tn|co|ga|vt)/.test(t)) {
+        const matches = f.leaves.filter(x => x.k.toLowerCase() === k.toLowerCase());
+        if (matches.length === 1) k = matches[0].k;
+      }
+      const i = f.at[k];
       if (i === undefined) return notFound(t, k, T);
       const J = jur(t);
       const L = f.leaves[i], meta = J ? Object.assign({ jur: J }, J.titles.find(x => x.t === t) || {}) : (T.titles.find(x => x.t === t) || {});
@@ -532,6 +548,8 @@
       <div>
         <div class="crumbs"><button class="code-toc-btn" id="code-toc-btn" aria-controls="code-toc" title="Browse nearby sections">☰ Contents</button>${crumbs}</div>
         <h1><span class="code-cite">${esc(cite(t, k))}</span> ${esc(s.h)}</h1>
+        ${J?.historical ? `<div class="code-status">Historical edition · ${esc(J.edition)}. Check the current state code for later changes.</div>` : J?.key === 'co' ? `<div class="muted-line">${esc(J.law)}</div>` : ''}
+        ${s.versions?.length ? '<p class="muted-line">The source lists multiple texts under this number. Compare the entries below and check their effective dates.</p>' : ''}
         ${s.st ? `<div class="code-status">${esc({ repealed: 'Repealed', transferred: 'Transferred', omitted: 'Omitted', renumbered: 'Renumbered', reserved: 'Reserved', vacant: 'Vacant' }[s.st] || s.st)}${s.st === 'transferred' || s.st === 'renumbered' ? ': see the note below for where it went' : ''}</div>` : ''}
         ${flagHtml(UNC(t, k))}
         ${tab === 'text' ? holdHtml((window.USC_HOLD || {})[`${t}/${k}`]) : ''}
@@ -555,7 +573,7 @@
         <div class="panel"><h4>Elsewhere</h4><ul class="mini-list">
           ${statPage ? `<li><a class="t" href="#/statutes/${esc(statPage.id)}">${esc(statPage.n)}: summary and Supreme Court cases</a></li>` : ''}
           ${gov ? `<li><a class="t" href="${esc(gov)}" target="_blank" rel="noopener">Official text at GovInfo ↗</a></li>` : ''}
-          ${J ? `<li><a class="t" href="${esc(!/cons$/.test(t) && (jt(J, t).sec || J.sec) ? (jt(J, t).sec || J.sec).replace('{k}', encodeURIComponent(k)).replace('{K}', encodeURIComponent(k.toUpperCase())) : J.home)}" target="_blank" rel="noopener">Official text (${esc(J.short)}) ↗</a></li>` : `<li><a class="t" href="${esc(lii)}" target="_blank" rel="noopener">Cornell LII ↗</a></li>`}
+          ${J ? `<li><a class="t" href="${esc(!/cons$/.test(t) && (jt(J, t).sec || J.sec) ? (jt(J, t).sec || J.sec).replace('{k}', encodeURIComponent(k)).replace('{K}', encodeURIComponent(k.toUpperCase())) : J.home)}" target="_blank" rel="noopener">Source (${esc(J.short)}) ↗</a></li>` : `<li><a class="t" href="${esc(lii)}" target="_blank" rel="noopener">Cornell LII ↗</a></li>`}
           ${s._regs ? `<li><a class="t" href="${secHref(t, k, '', 'regs')}">Regulations issued under it (${s._regs.split(/[,;]/).length} CFR parts)</a></li>` : ''}
           ${cr || J ? '' : `<li><a class="t" href="https://www.ecfr.gov/search?search%5Bquery%5D=${encodeURIComponent(t + ' U.S.C. ' + k)}" target="_blank" rel="noopener">Search the eCFR for it ↗</a></li>`}
         </ul></div>
@@ -637,11 +655,14 @@
 
   function paneText(pane, t, k, s, sub, cnt) {
     const b = s.b || [];
+    const versions = (s.versions || []).map(v => `<details class="code-version"><summary>Also printed under this number · ${esc(v.h || v.n)}${v.st ? ' (' + esc(v.st) + ')' : ''}</summary>
+      <div class="usc-text">${v.b.map(x => `<p class="usc-b d${Math.min(x[0], 6)}">${x[2]}</p>`).join('')}</div>
+      ${v.src ? `<p class="usc-src">${v.src}</p>` : ''}</details>`).join('');
     const statusNote = (s.notes || []).find(n => /removalDescription|codification|transfer/i.test(n[0]));
     pane.innerHTML = (b.length ? `<div class="usc-text">${b.map(x => `<p class="usc-b d${Math.min(x[0], 6)}${sub && (x[1] === sub || x[1].startsWith(sub + '/')) ? ' hit' : ''}"${x[1] ? ` data-a="${esc(x[1])}"` : ''}>${x[2]}</p>`).join('')}</div>` : '')
       + (!b.length && statusNote ? `<div class="usc-text"><p>${statusNote[2].replace(/^<p>|<\/p>$/g, '')}</p></div>` : '')
       + (s.src ? `<p class="usc-src"><b>Source:</b> ${s.src}</p>` : '')
-      + `<div id="code-nod-preview"></div>`
+      + versions + `<div id="code-nod-preview"></div>`
       + `<p class="attrib">${jur(t) ? esc(jur(t).src) : `Text: United States Code (Office of the Law Revision Counsel), release point ${esc(RP.split('&')[0])}; public domain.`} Click a subsection's number for a link to it.</p>`;
     pane.querySelectorAll('.usc-b[data-a] .usc-num').forEach(n => {
       n.title = 'Link to this subsection'; n.style.cursor = 'pointer';

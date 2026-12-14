@@ -35,6 +35,7 @@ os.chdir(ROOT)
 RAW = 'data/raw/uscode'
 OUTD = 'docs/data/usc'
 CHUNK = 400
+ADD = set(sys.argv[sys.argv.index('--add-states') + 1].split(',')) if '--add-states' in sys.argv else set()
 RCLONE = os.path.join(os.path.dirname(ROOT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
 
 # first year whose opinions use a title's current numbering (positive-law enactment or wholesale renumbering)
@@ -380,6 +381,16 @@ def _h(s):
 
 
 TQ_SPEC = {   # state: (prefix, number [named groups k = key, p = title/chapter token], since, section symbol required, post names)
+    'co': (r'(?:Colo(?:rado|\.)\s*Rev(?:ised|\.)\s*Stat(?:utes|\.)|C\.R\.S\.)',
+           r'(?P<k>(?P<p>\d{1,2}(?:\.\d)?)H\d{1,3}(?:\.\d+)?H\d{1,5}(?:\.\d+)?)', 1973, False, None),
+    'ga': (r'(?:(?:Ga\.|Georgia)\s*Code(?:\s*Ann\.)?|O\.?C\.?G\.?A\.?)',
+           r'(?P<k>(?P<p>\d{1,2})H\d{1,3}[A-Za-z]?H\d{1,5}(?:\.\d+)?[A-Za-z]?)', 1982, False, None),
+    'ar': (r'Ark(?:ansas|\.)\s*Code(?:\s*Ann\.)?',
+           r'(?P<k>(?P<p>\d{1,2})H\d{1,3}H\d{1,5}(?:\.\d+)?)', 1987, False, None),
+    'ms': (r'Miss(?:issippi|\.)\s*Code(?:\s*Ann\.)?',
+           r'(?P<k>(?P<p>\d{1,3}[A-Za-z]?)H\d{1,3}[A-Za-z]?H\d{1,5}(?:\.\d+)?)', 1972, False, None),
+    'tn': (r'(?:Tenn(?:essee|\.)\s*Code(?:\s*Ann\.)?|T\.C\.A\.)',
+           r'(?P<k>(?P<p>\d{1,2})H\d{1,3}H\d{1,5}(?:\.\d+)?)', 1956, False, None),
     'al': (r'(?:Ala(?:bama|\.)\s?Code(?:\s?Ann\.)?(?:\s?(?:of\s)?1975)?|Code\s+of\s+Alabama(?:,?\s1975)?)',
            r'(?P<k>(?P<p>\d{1,2}[A-Z]?)H\d{1,3}[A-Z]?H\d{1,4}(?:\.\d{1,3})?[A-Z]?)', 1990, False, r'Ala(?:bama|\.)\s?Code(?:\s?(?:of\s)?1975)?'),
     'ak': (r'(?:Alaska\s+Stat(?:utes|\.)(?:\s?Ann(?:otated|\.)?)?|AS(?=\s?§?\s?\d)|A\.\s?S\.(?=\s?§?\s?\d))',
@@ -432,8 +443,12 @@ TQ_KW = {'al': ('Ala', 'Code of Alabama'), 'ak': ('Alaska', 'AS ', 'A.S.'), 'de'
          'mt': ('Mont', 'MCA'), 'nh': ('N.H.', 'RSA', 'New Hampshire'), 'nj': ('N.J', 'New Jersey'), 'nm': ('N.M', 'NMSA', 'New Mexico'),
          'nd': ('N.D', 'North Dakota'), 'oh': ('Ohio', 'R.C.', 'R. C.'), 'ok': ('Okla', 'O.S.', 'O. S.'), 'ri': ('R.I.', 'Rhode', 'G.L.'), 'sc': ('S.C.', 'South Carolina'),
          'sd': ('S.D', 'SDCL', 'South Dakota'), 'vt': ('Vt.', 'V.S.A', 'V. S. A'), 'wv': ('W. Va', 'W.Va', 'West Virginia'), 'il': ('ILCS', 'Ill. Comp')}
+TQ_KW.update(co=('Colo', 'C.R.S.'), ga=('Ga.', 'Georgia', 'OCGA', 'O.C.G.A'),
+             ar=('Ark.', 'Arkansas'), ms=('Miss.', 'Mississippi'), tn=('Tenn', 'T.C.A.'))
 TQ_RE = {}
 for _st, (_pre, _num, _since, _symreq, _post) in TQ_SPEC.items():
+    if ADD and _st not in ADD:
+        continue
     _n = _h(_num)
     _sym = _SYM_REQ if _symreq else _SYM_OPT
     TQ_RE[_st] = dict(
@@ -633,6 +648,8 @@ def code_keys():
             else:
                 keys[f'{t}/{c[0]}'] = c[1]
     for p in glob.glob(f'{OUTD}/t*.js'):
+        if ADD and os.path.basename(p)[1:3] not in ADD:
+            continue
         if os.path.basename(p) == 'titles.js':
             continue
         o = load_js(p)
@@ -664,6 +681,10 @@ def sentence(text, a, b):
 def scan(text, year, keys):
     """-> {code key: [mentions, set(subsections), (start, end) of first full cite]}"""
     hits = {}
+    if ADD:
+        if any(word in text for st in ADD for word in TQ_KW[st]):
+            tq_scan(text, year, keys, hits, [])
+        return hits
     full_by_num = collections.defaultdict(set)   # section number -> titles cited in full
     spans = []
     def add(t, sec, sub, span):
@@ -1535,10 +1556,50 @@ def write_js(path, var, key, obj):
         f.write(f'window.{var}=window.{var}||{{}};window.{var}[{json.dumps(key)}]=' + json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + ';')
 
 
+def cite_path(t, key, chunk=0):
+    # Windows stores the part after a colon as an NTFS stream. Keep the logical
+    # key in the JS payload and make only the on-disk component portable.
+    name = key.replace('~', '~~').replace(':', '~3A')
+    return f'{RAW}/cites/{t}/{name}' + (f'.{chunk}' if chunk else '') + '.js'
+
+
+def recover_streams():
+    """One-time migration on the original Windows volume, without removing streams."""
+    with open(f'{OUTD}/cc.js', encoding='utf-8') as f:
+        cc = json.JSONDecoder().raw_decode(f.read().split('window.USC_CC=', 1)[1])[0]
+    total = 0
+    for k, counts in cc.items():
+        t, key = k.split('/', 1)
+        if ':' not in key:
+            continue
+        def recover(i):
+            dest = cite_path(t, key, i)
+            src = dest if os.path.isfile(dest) else f'{RAW}/cites/{k}' + (f'.{i}' if i else '') + '.js'
+            expected = k if not i else f'{k}/{i}'
+            with open(src, encoding='utf-8') as f:
+                raw = f.read()
+            if '[' + json.dumps(expected) + ']=' not in raw[:240]:
+                raise ValueError(f'Unexpected key in {src}')
+            obj = json.loads(raw.split(']=', 1)[1].strip().rstrip(';'))
+            if not i and len(obj['rows']) != sum(counts):
+                raise ValueError(f'Incorrect decision count in {src}')
+            if dest != src:
+                write_js(dest, 'USC_CS' if i else 'USC_C', expected, obj)
+            return obj
+        for i in range(1, recover(0)['chunks']):
+            recover(i)
+        total += 1
+    print(total, 'portable citation files verified')
+
+
 def main():
+    if '--recover-streams' in sys.argv:
+        return recover_streams()
     if '--upload' in sys.argv:
         import r2_statutes_sync; r2_statutes_sync.main(['cites', 'bycase', 'data'])   # gzipped, to the "statutes" bucket
         return
+    if ADD and not ADD <= TQ_MAP.keys():
+        raise ValueError('Build the requested state outlines first')
     keys = code_keys()
     print(len(keys), 'code keys', flush=True)
     # circuit index
@@ -1575,7 +1636,7 @@ def main():
     sc_jobs += [('cap', (p, cap_site, r2ids)) for p in sorted(glob.glob('data/raw/cap/text/*.json.gz'))]
     print(len(jobs), 'circuit files,', len(circ), 'circuit decisions;', len(r2), 'mirrored SC opinions +', len(sc_jobs) - (len(r2) + 399) // 400, 'CAP volumes', flush=True)
     res_c, res_s = {}, {}
-    with Pool(max(2, (os.cpu_count() or 4) - 4), initializer=init, initargs=(keys,)) as pool:
+    with Pool(min(8, max(2, (os.cpu_count() or 4) - 4)), initializer=init, initargs=(keys,)) as pool:
         for i, r in enumerate(pool.imap_unordered(work_sc, sc_jobs)):
             res_s.update(r)
         print('Supreme Court decisions citing the Code:', len(res_s), flush=True)
@@ -1588,6 +1649,8 @@ def main():
     anchors = collections.defaultdict(set)
     for p in glob.glob(f'{RAW}/shards/*/*.js'):
         t = os.path.basename(os.path.dirname(p))
+        if ADD and t[:2] not in ADD:
+            continue
         for key, sec in load_js(p).items():
             for b in sec.get('b', []):
                 if b[1]:
@@ -1625,19 +1688,37 @@ def main():
         for k, v in hits.items():
             per[k].append([court, cid, d, n, cite, v[0], v[1], v[2], cn, v[3]])
     import shutil
-    for sub in ('cites', 'bycase'):
+    for sub in (() if ADD else ('cites', 'bycase')):
         if os.path.isdir(f'{RAW}/{sub}'):
             shutil.rmtree(f'{RAW}/{sub}')
     cc = {}
+    if ADD:
+        # Retain all other jurisdictions and their case links on incremental builds.
+        with open(f'{OUTD}/cc.js', encoding='utf-8') as f:
+            previous = f.read()
+        counts = json.JSONDecoder().raw_decode(previous.split('window.USC_CC=', 1)[1])[0]
+        cc.update((k, v) for k, v in counts.items() if k[:2] not in ADD)
+        for k, heading, *_ in json.loads(previous.split('window.USC_TOP=', 1)[1].strip().rstrip(';')):
+            keys.setdefault(k, heading)
+        for path in glob.glob(f'{RAW}/bycase/*.js'):
+            g = os.path.basename(path)[:-3]
+            old = load_js(path)
+            if g not in bycase and not any(k[:2] in ADD for rows in old.values() for k, _ in rows):
+                continue
+            for cid, rows in old.items():
+                kept = [row for row in rows if row[0][:2] not in ADD]
+                merged = kept + bycase[g].get(cid, [])
+                if merged:
+                    bycase[g][cid] = sorted(merged, key=lambda row: -row[1])
     for k, rows in per.items():
         rows.sort(key=lambda r: (r[0] != 'sc', -r[5], -int(r[2][:4] or 0)))
         t, key = k.split('/', 1)
         sn = [r[-1] for r in rows]
         rows = [r[:-1] for r in rows]
         chunks = (len(rows) + CHUNK - 1) // CHUNK
-        write_js(f'{RAW}/cites/{t}/{key}.js', 'USC_C', k, {'rows': rows, 'sn': sn[:CHUNK], 'chunks': chunks})
+        write_js(cite_path(t, key), 'USC_C', k, {'rows': rows, 'sn': sn[:CHUNK], 'chunks': chunks})
         for i in range(1, chunks):
-            write_js(f'{RAW}/cites/{t}/{key}.{i}.js', 'USC_CS', f'{k}/{i}', sn[i * CHUNK:(i + 1) * CHUNK])
+            write_js(cite_path(t, key, i), 'USC_CS', f'{k}/{i}', sn[i * CHUNK:(i + 1) * CHUNK])
         cc[k] = [sum(1 for r in rows if r[0] == 'sc'), sum(1 for r in rows if r[0] != 'sc')]
     for g, m in bycase.items():
         write_js(f'{RAW}/bycase/{g}.js', 'USC_BC', g, m)
