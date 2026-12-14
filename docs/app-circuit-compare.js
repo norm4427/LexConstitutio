@@ -122,7 +122,7 @@
   function compare(root, c, refs, params) {
     const groups = byCourt(refs), courts = [...groups.keys()];
     root.innerHTML = `<h2><a href="#/case/${esc(c.id)}">${esc(c.n)}</a> <span>${esc(cite(c))}</span></h2>
-      <p class="cmp-note">The index keeps up to 40 recent citing decisions across all circuits. Counts reflect this sample. A shared citation alone does not establish a circuit split.</p>`;
+      <p class="cmp-note">Shows up to 40 recent decisions that cite this case, so counts are a sample. Citing the same case doesn’t mean the circuits disagree.</p>`;
     if (courts.length < 2) {
       root.insertAdjacentHTML('beforeend', '<p>Fewer than two circuits appear for this case in the index. Choose another precedent above.</p>');
       return;

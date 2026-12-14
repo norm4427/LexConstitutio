@@ -831,7 +831,7 @@
       if (asof && meta.built) asof.textContent = 'Opinion index updated ' + core().fmtDate(meta.built);
     }).catch(() => {});
     let checked = 0, matched = 0, failed = 0, hits;
-    const error = e => { status.textContent = e.message + ' Try searching again.'; };
+    const error = e => { status.textContent = /https?:\/\/|Failed to fetch|NetworkError|load/i.test(e.message) ? 'The opinion text couldn’t load. Try searching again.' : e.message; };
     async function show(batch) {
       if (!root.isConnected) return;
       checked += batch.length;
@@ -883,7 +883,7 @@
       body = `<section aria-label="Opinion results" class="sx-group" data-sx-group="mention">
         <p role="status">Checking opinion text…</p>
         <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button>
-        <p class="sx-op-source">Ranked results may omit cases for common terms. Author and type follow the opinion reader. Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.</p>
+        <p class="sx-op-source">Ranked results may omit cases for common terms. Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.</p>
         </section>`;
     } else {
       const list = (R.groups[type] || []);
