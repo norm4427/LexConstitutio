@@ -28,7 +28,8 @@
   function quote(q) { return q ? `<blockquote class="cit-quote">${/^…/.test(q) ? '' : '“'}${esc(q)}${/…$/.test(q) ? '' : '”'}</blockquote>` : ''; }
 
   function flagHtml(c, rec, byId, O) {
-    const pairs = ((O && O.pairs) || []).filter(p => p.o[0] === c.id);
+    // earliest overruling first, so the flag names the decision that did it (Plessy: Brown 1954, not Bob Jones 1983)
+    const pairs = ((O && O.pairs) || []).filter(p => p.o[0] === c.id).sort((a, b) => (a.y || a.g[3] || 0) - (b.y || b.g[3] || 0));
     let st = rec && rec.s || '', head = '', reasons = '';
     // a green "followed" flag beside a sourced "Repudiated" banner (e.g. Dred Scott) misleads: drop it
     if (st === 'g' && ((O && O.rep) || []).some(r => r.c && r.c[0] === c.id)) st = 'rep';
@@ -36,9 +37,9 @@
     const cite = (id, y) => `${link(byId, id)} (${esc(y)})`;
     if (st === 'r' && pairs.length) {
       const p = pairs[0];
-      head = `${p.p ? 'Overruled in part' : 'Overruled'}${p.g[0] ? ' by ' : ' by '}${esc(p.g[1])} (${esc(p.y || p.g[3])})${pairs.length > 1 ? ` and ${pairs.length - 1} more` : ''}`;
+      head = `${p.p ? 'Overruled in part' : 'Overruled'}${p.g[0] ? ' by ' : ' by '}${esc(p.g[1])} (${esc(p.g[3] || p.y)})${pairs.length > 1 ? ` and ${pairs.length - 1} more` : ''}`;
       const q = (rec.l || []).find(r => r[0] === p.g[0] && r[3] === 'o' && r[4]);
-      reasons = `<p class="cit-why">${pairs.map(x => `${x.p ? 'In part' : 'In full'}: ${x.g[0] ? `<a href="#/case/${esc(x.g[0])}">${esc(x.g[1])}</a>` : esc(x.g[1])} (${esc(x.y || x.g[3])})`).join('; ')}. This status comes from the verified overruled-precedents list (<a href="#/overruled">see the list and its sources</a>).</p>` + (q ? `<p class="cit-why-h">The overruling opinion says:</p>${quote(q[4])}` : '');
+      reasons = `<p class="cit-why">${pairs.map(x => `${x.p ? 'In part' : 'In full'}: ${x.g[0] ? `<a href="#/case/${esc(x.g[0])}">${esc(x.g[1])}</a>` : esc(x.g[1])} (${esc(x.g[3] || x.y)})`).join('; ')}. This status comes from the verified overruled-precedents list (<a href="#/overruled">see the list and its sources</a>).</p>` + (q ? `<p class="cit-why-h">The overruling opinion says:</p>${quote(q[4])}` : '');
     } else if (st === 'o' || st === 'y') {
       const lab = { o: 'Possible overruling language in', l: 'Possible limiting treatment in', q: 'Possible criticism in' }[first[0]] || 'Questioned in';
       head = `${lab} ${nameOf(byId, first[1])} (${first[2]})${rec.f.length > 1 ? ` and ${rec.f.length - 1} more` : ''}`;

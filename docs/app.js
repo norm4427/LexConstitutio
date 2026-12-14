@@ -1599,6 +1599,9 @@
     if (O._ix) return O._ix;
     const ob = new Map(), ov = new Map(), add = (m, k, p) => { if (k) (m.get(k) || m.set(k, []).get(k)).push(p); };
     for (const p of O.pairs) { add(ob, p.o[0], p); add(ov, p.g[0], p); }
+    // earliest first: Plessy reads "overruled by Brown (1954)" before the source table's later Bob Jones (1983) entry
+    const yr = p => p.y || p.g[3] || 0;
+    for (const l of ob.values()) l.sort((a, b) => yr(a) - yr(b));
     return (O._ix = { ob, ov });
   }
   // a pair side [id, name, cite, year] as a link to the case page when the site has it

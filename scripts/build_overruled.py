@@ -157,30 +157,55 @@ def main():
     ALIAS = {'Janus v. AFSCME': ('16-1466', 2018), 'National Republican Senatorial Committee v. FEC': ('24-621', 2026)}
 
     def find(info):
-        c = None
+        """(case record or None, how it matched: 'cite', 'docket' or 'name')"""
         if info['name'] in ALIAS and not info.get('docket'):
             info = dict(info, docket=ALIAS[info['name']][0], year=ALIAS[info['name']][1])
         if info.get('cite') and by_cit.get(info['cite']):
-            c = pick(by_cit[info['cite']])
-        if not c and info.get('docket'):
+            return pick(by_cit[info['cite']]), 'cite'
+        if info.get('docket'):
             h = [x for x in by_dk.get(info['docket'].lower(), []) if cyear(x) in (info.get('year'), (info.get('year') or 0) - 1, (info.get('year') or 0) + 1)]
-            c = pick(h) if h else None
-        if not c and info.get('year'):
+            if h:
+                return pick(h), 'docket'
+        if info.get('year'):
             h = [x for x in by_key.get(nkey(info['name']), []) if cyear(x) is not None and abs(cyear(x) - info['year']) <= 1]
             if h:
-                c = pick(h)
-        return c
+                return pick(h), 'name'
+        return None, None
 
     conan, wiki = parse_conan(), parse_wiki()
     print(f'Constitution Annotated rows: {len(conan)}; Wikipedia rows: {len(wiki)}')
     merged = {}
+    # (overruled name key, overruling key) and (overruled key, overruling name key) -> merged key, so the same pair from both
+    # sources merges when one source's citation is off by a page (Minturn v. Maynard: Wikipedia 58 U.S. 476, CA 58 U.S. 477)
+    alias = {}
     for src, rows in (('c', conan), ('w', wiki)):
         for r in rows:
             o, g = dict(r['o']), dict(r['g'])
-            oc, gc = find(o), find(g)
+            (oc, ho), (gc, hg) = find(o), find(g)
+            # both sides on one record: a same-name decision (Reid v. Covert 1956 and its 1957 rehearing) was matched by name
+            # only; the side matched by name alone is the wrong record, so it stays text
+            if oc and gc and oc['id'] == gc['id']:
+                if ho == 'name':
+                    oc = None
+                if hg == 'name':
+                    gc = None
+                if oc and gc:
+                    print('  same record on both sides, left as text:', o['name'], g['name'])
+                    oc = gc = None
             ko = oc['id'] if oc else (o.get('cite') or nkey(o['name']))
             kg = gc['id'] if gc else (g.get('cite') or g.get('docket') or nkey(g['name']))
-            e = merged.setdefault((ko, kg), {'o': o, 'g': g, 'oc': oc, 'gc': gc, 's': '', 'part': False, 'topic': ''})
+            a1, a2 = ('o', nkey(o['name']), kg), ('g', ko, nkey(g['name']))
+            key = (ko, kg)
+            if key not in merged:
+                key = alias.get(a1) if a1 in alias and not (oc and merged[alias[a1]]['oc']) else \
+                      alias.get(a2) if a2 in alias and not (gc and merged[alias[a2]]['gc']) else key
+            e = merged.setdefault(key, {'o': o, 'g': g, 'oc': oc, 'gc': gc, 's': '', 'part': False, 'topic': ''})
+            alias.setdefault(a1, key)
+            alias.setdefault(a2, key)
+            if oc and not e['oc']:
+                e['o'], e['oc'] = o, oc
+            if gc and not e['gc']:
+                e['g'], e['gc'] = g, gc
             if src not in e['s']:
                 e['s'] += src
             e['part'] = e['part'] or r['part']
