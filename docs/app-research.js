@@ -243,9 +243,10 @@
         </tbody></table></div>` : '<p class="muted-line">No Supreme Court cases were recognized. Check that citations include the reporter (for example “410 U.S. 113”) or a full case name with “v.”.</p>'}
         ${R.unmatched.length ? `<h2 class="rc-h">Not matched</h2><p class="muted-line">These look like citations but are not among the ${fmt(I.byId.size)} Supreme Court cases here, or are ambiguous. Lower-court, state and statutory authorities are not checked.</p>
           <ul class="mini-list rc-un">${R.unmatched.map(u => `<li><span class="t">${esc(u.shown)}${u.n > 1 ? ` ×${u.n}` : ''}</span><div class="m">${esc(u.why)}${u.cands.length ? ' Possible: ' + u.cands.map(e => `<a href="${caseHref(e[0])}">${esc(e[1])}${e[2] ? ', ' + esc(e[2]) : ''}</a>`).join('; ') : ''}</div></li>`).join('')}</ul>` : ''}
-        ${R.lower.length ? `<h2 class="rc-h">Lower-court cases (not checked)</h2><p class="muted-line">Federal court of appeals and district court citations. This checker verifies Supreme Court cases only, so these are listed for your own cite-check.</p>
-          <ul class="mini-list rc-un">${R.lower.map(l => `<li><span class="t">${l.shown ? esc(l.shown) + ', ' : ''}${esc(l.cite)}</span></li>`).join('')}</ul>` : ''}
+        ${R.lower.length ? `<div id="rc-lower"><h2 class="rc-h">Lower-court cases (not checked)</h2><p class="muted-line">Federal court of appeals and district court citations. This checker verifies Supreme Court cases only, so these are listed for your own cite-check.</p>
+          <ul class="mini-list rc-un">${R.lower.map(l => `<li><span class="t">${l.shown ? esc(l.shown) + ', ' : ''}${esc(l.cite)}</span></li>`).join('')}</ul></div>` : ''}
         ${R.other.length ? `<p class="muted-line">Other reporters found, not checked: ${R.other.slice(0, 20).map(esc).join('; ')}${R.other.length > 20 ? '…' : ''}.</p>` : ''}
+        <div id="rc-more"></div>
         <div id="rc-also"></div>
         <p class="ov-legend">Status uses this site’s overruled-precedents data (Constitution Annotated table, checked against opinion text where marked). A case shown as “No overruling on record” may still have been limited, distinguished or abrogated by statute: confirm every authority in a citator before relying on it.${ctr ? ' “Citator” flags are read from the sentences of later majority opinions (1893–2020) and are a lead to check, not a verdict.' : ''}</p>`;
       const plain = () => rows.map(({ f, st }) => `${f.e[1]}, ${f.e[2] || 'n.c.'} (${f.e[3]})${st.over.length ? ' [' + st.over.map(o => (o.kind === 'over' ? 'overruled by ' : 'overruled in part by ') + o.by[1]).join('; ') + ']' : ''}`).join('\n');
@@ -254,6 +255,15 @@
         $('rc-csv').onclick = () => download('table-of-authorities.csv', '﻿authority,citation,year,times,status\n' + rows.map(({ f, st }) => [f.e[1], f.e[2], f.e[3], f.n, st.over.length ? st.over.map(o => (o.kind === 'over' ? 'Overruled by ' : 'Overruled in part by ') + o.by[1]).join('; ') : 'No overruling on record'].map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(',')).join('\n'), 'text/csv');
       }
       also(R, I, OV, PI);
+      more(R, I);
+    }
+    // Second pass (app-briefcheck.js): pin cites, quotations against opinion text, court of appeals cites, U.S. Code links
+    function more(R, I) {
+      const tok = busy, text = ta.value;
+      loadScript('app-briefcheck.js').then(() => {
+        const el = $('rc-more'); if (tok !== busy || !el || !window.LexBriefCheck) return;
+        LexBriefCheck.mount(el, text, R, I, { loadScript, caseHref, alive: () => tok === busy && !!$('rc-more') });
+      }).catch(() => {});
     }
     // "Also consider": cases the pasted authorities cite, are cited with, or are cited by (alsoInto, below)
     function also(R, I, OV, PI) {

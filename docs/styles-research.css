@@ -98,3 +98,13 @@
 .fi-tags span { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--bg-sunk); color: var(--ink-2); }
 .fi-pager { display: flex; align-items: center; gap: 12px; margin: 16px 0; font-size: 13px; }
 @media (max-width: 860px) { .fi-layout { grid-template-columns: 1fr; } }
+
+/* Brief checker second pass (app-briefcheck.js) */
+.bc-list li.bc-bad { border-left: 3px solid #ecd291; padding-left: 10px; }
+.bc-warn { color: #7a4f00; font-weight: 600; }
+.bc-bad-t { color: #8c1d18; }
+.bc-ok { color: #2e6b34; }
+[data-theme="dark"] .bc-warn { color: #f2c46b; }
+[data-theme="dark"] .bc-bad-t { color: #ffb4ab; }
+[data-theme="dark"] .bc-ok { color: #8fd19e; }
+[data-theme="dark"] .bc-list li.bc-bad { border-left-color: #6b5420; }
