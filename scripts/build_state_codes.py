@@ -5776,7 +5776,12 @@ def build_wy():
     return build()
 
 
-ADAPTERS = {'wy': build_wy, 'mo': build_mo, 'ky': build_ky, 'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl, 'nc': build_nc, 'ny': build_ny, 'wi': build_wi, 'nv': build_nv, 'mn': build_mn, 'ct': build_ct, 'pa': build_pa}
+def build_ne():
+    from nebraska_adapter import build_ne as build
+    return build()
+
+
+ADAPTERS = {'ne': build_ne, 'wy': build_wy, 'mo': build_mo, 'ky': build_ky, 'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl, 'nc': build_nc, 'ny': build_ny, 'wi': build_wi, 'nv': build_nv, 'mn': build_mn, 'ct': build_ct, 'pa': build_pa}
 
 
 def main():

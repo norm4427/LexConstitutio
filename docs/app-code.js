@@ -225,6 +225,8 @@
     }
     d = /^(?:wyo(?:ming|\.)?\s*stat(?:utes|\.)?(?:\s*ann\.?)?|w\.?\s*s\.?)\s*\u00a7*\s*(\d+(?:\.1)?)-([\d.]+[a-z]?)-(\d+(?:\.\d+)?)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
     if (d && window.USC_STATES?.wy) return secHref('wy' + d[1], [d[1], d[2].toUpperCase(), d[3]].join('-'), (d[4].match(/\w+/g) || []).join('/'));
+    d = /^neb(?:r(?:aska)?)?\.?\s*rev(?:ised|\.)?\s*stat(?:utes|\.)?\s*\u00a7*\s*(\d{1,2})-(\d+(?:,\d+)?(?:\.\d+)*)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
+    if (d && window.USC_STATES?.ne) return secHref('ne' + d[1], d[1] + '-' + d[2], (d[3].match(/\w+/g) || []).join('/'));
     const MNJ = window.USC_STATES && window.USC_STATES.mn;
     d = MNJ && /^(?:minn(?:esota|\.)?\s*stat(?:utes|s?\.)?(?:\s*ann(?:otated|\.)?)?|m\.?\s?s\.?\s?a\.?)\s*§*\s*(\d{1,3}[a-z]?)\.(\d{1,5}(?:-\d{1,3})?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d && MNJ.chmap && MNJ.chmap[d[1].toUpperCase()]) return secHref(MNJ.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
@@ -321,7 +323,7 @@
         <section class="section code-home">
           <form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (Tex. Penal Code 19.02, N.Y. Const. art. I, § 12, NRS 200.010)" aria-label="Find a state statute by citation"><button class="btn btn-primary">Go</button></form>
           <p class="code-miss muted-line" hidden></p>
-          <div class="code-states"><div class="code-titles">${E.map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} titles</em></a>`).join('')}</div><p class="muted-line">More states are added one at a time, from official free sources only.</p></div>
+          <div class="code-states"><div class="code-titles">${E.map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} ${J.tl === 'Chapter' ? 'chapters' : 'titles'}</em></a>`).join('')}</div><p class="muted-line">More states are added one at a time, from official free sources only.</p></div>
         </section></div>`;
       const f = app.querySelector('[data-code-search]');
       f.addEventListener('submit', e => { e.preventDefault(); const go = parseCite(f.q.value.trim()); const miss = app.querySelector('.code-miss'); if (go) location.hash = go; else { miss.hidden = false; miss.textContent = 'That citation wasn\u2019t recognized. Open the state below and search its headings.'; } });
