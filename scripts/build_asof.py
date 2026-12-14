@@ -36,6 +36,7 @@ FILES = {
     'issues': 'issues',
     'downloads': 'downloads',
     'emergency': 'the emergency docket',
+    'sx/meta': 'the search index',
 }
 DATE_KEYS = ('generated', 'updated', 'gen', 'built')
 ISO = re.compile(r'^(\d{4}-\d{2}-\d{2})')

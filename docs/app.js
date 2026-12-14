@@ -4928,6 +4928,7 @@
     const asofKey = () => {
       const seg = location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[0];
       if (seg === 'case' && app.querySelector('.crumbs a[href="#/docket"]')) return 'docket';
+      if (seg === 'search' && !/[?&]type=articles\b/.test(location.hash)) return 'sx/meta';   // case, court and record search
       return ASOF_ROUTE[seg];
     };
     let queued = false;

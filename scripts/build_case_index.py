@@ -14,7 +14,7 @@ sentence end (about 550 characters) and labelled with that source:
                                   headnotes or summary), the 'Held:' part where there is one; only if long enough to say something
   Holding (AI-generated brief)    data/aibriefs, labelled as AI-generated, only as a last resort for the ruling
 Wikipedia leads, CourtListener "opening of the opinion" and bare order texts are not used. The vote comes from the Supreme
-Court Database rows in data/stcases-*.js. A case with none of these is listed with its citation and vote and says so.
+Court Database rows in data/stcases-*.js, or for newer cases from the opinion's lineup in data/votes.js. A case with none of these is listed with its citation and vote and says so.
 Needs the local Oyez cache (data/raw/oyez/cases) for conclusions and facts; without it those two are skipped.
 Run from the repo root:  python scripts/build_case_index.py
 """
@@ -69,6 +69,11 @@ def main():
         for r in load_js(p):
             if r[5] or r[6]:
                 votes[r[1]] = f'{r[5]}–{r[6]}'
+    # cases newer than the Supreme Court Database release: the lineup read from the opinion (build_votes.py, votes.js)
+    if os.path.exists('docs/data/votes.js'):
+        for cid, r in load_js('docs/data/votes.js')['c'].items():
+            if cid not in votes and (r[0] or r[1]):
+                votes[cid] = f'{r[0]}–{r[1]}'
     notes = {}
     for d in ('headnotes', 'summaries'):
         for p in glob.glob(f'docs/data/{d}/*.js'):

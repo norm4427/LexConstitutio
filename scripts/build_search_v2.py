@@ -1,7 +1,8 @@
 """Build docs/data/sx/, the index behind the site-wide search (docs/app-search.js, "search v2").
 
 One ranked index over every kind of record the header search can find:
-  Supreme Court cases (caseindex.js, with dockets and the counsel listed in parties/<year>.js),
+  Supreme Court cases (caseindex.js, with dockets and the counsel listed in parties/<year>.js; plus this Term's pending
+  cases from docket.js),
   federal court of appeals decisions (circuit-index/*.js, about 106,000, with their F. citations, dockets, courts and
   panel judges), circuit judges (circuit-judges.js), justices, statutes, books, Guide and Corner topics, clauses and
   library texts (search-index.js). Authors come from the articles already in memory and are indexed in the browser.
@@ -18,7 +19,7 @@ The tokenizer here and norm()/toks() in docs/app-search.js must stay identical; 
 compares them on every record name.
 
     python scripts/build_search_v2.py            # writes docs/data/sx/ (about 30 seconds)
-Run after rebuilding caseindex.js, circuit-index/, circuit-judges.js, parties/ or search-index.js.
+Run after rebuilding caseindex.js, docket.js, circuit-index/, circuit-judges.js, parties/ or search-index.js.
 """
 import collections, glob, json, os, re, shutil, sys, unicodedata
 
@@ -178,6 +179,41 @@ def main():
         meta = ' · '.join(x for x in [cite, str(yr or ''), ('vote ' + vote) if vote else ''] if x)
         recs.append({'t': 'case', 'prior': prior, 'f': f, 'k': keys, 'show': [name, meta, '#/case/' + cid, 1 if flag else 0],
                      'sort': -imp})
+
+    # ---- this Term's docket (docket.js): granted and argued cases not decided yet, so search matches the current docket
+    listed = {r[0] for r in CI['n']}
+    try:
+        DK = load(os.path.join(D, 'docket.js'))['cases']
+    except Exception:
+        DK = []
+    ndk = 0
+    for c in DK:
+        cid, name = c.get('id') or '', c.get('n') or ''
+        if not cid or not name or cid in listed:
+            continue
+        ndk += 1
+        ps = split_parties(name)
+        f = {F_NAME: [ps[0]]}
+        if len(ps) > 1:
+            f[F_PARTY2] = [ps[1]]
+        keys = docketkeys(c.get('d') or cid.split('/')[-1])
+        yr = int(str(c.get('t') or cid.split('/')[0])[:4] or 0)
+        if yr:
+            keys.add('#y%d' % yr)
+        p = parties.get(cid)
+        if p:
+            people = []
+            for x in (p.get('counsel') or []) + (p.get('argued') or []):
+                if x.get('name') and x['name'] not in people:
+                    people.append(x['name'])
+            if people:
+                f[F_PEOPLE] = people
+        day = lambda d: __import__('datetime').date.fromisoformat(d[:10]).strftime('%b %d, %Y').replace(' 0', ' ')
+        state = ('argued ' + day(c['argued'])) if c.get('argued') else ('granted ' + day(c['granted'])) if c.get('granted') else ''
+        meta = ' · '.join(x for x in ['Pending', 'No. ' + (c.get('d') or ''), state] if x)
+        # pending cases are what readers look for now: rank them like a recent decision
+        recs.append({'t': 'case', 'prior': min(1.0, __import__('math').log10(3001) / 5.4), 'f': f, 'k': keys,
+                     'show': [name, meta, '#/case/' + cid, 0], 'sort': -3000})
 
     # ---- circuit judges (needed for panel names)
     CJ = load(os.path.join(D, 'circuit-judges.js'))
@@ -369,7 +405,7 @@ def main():
     ms = 'window.SX_META=' + json.dumps(meta, separators=(',', ':')) + ';'
     open(os.path.join(OUT, 'meta.js'), 'w', encoding='utf-8').write(ms)
     tot = sum(sizes)
-    print('records', len(recs), {t: v[1] - v[0] for t, v in ranges.items()}, 'circuit read', ncirc)
+    print('records', len(recs), {t: v[1] - v[0] for t, v in ranges.items()}, 'circuit read', ncirc, 'pending docket', ndk)
     print('terms', len(post), 'postings', sum(len(v) for v in post.values()))
     print('postings %.1f MB in %d shards (max %d KB, mean %d KB); vocab %d KB (%d words); meta %d KB; display %.1f MB in %d blocks (max %d KB); %.1fs'
           % (tot / 1e6, SHARDS, max(sizes) // 1024, tot // SHARDS // 1024, len(vs) // 1024, len(words), len(ms) // 1024,

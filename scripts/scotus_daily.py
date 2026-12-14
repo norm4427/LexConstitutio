@@ -13,7 +13,9 @@ Plain script, no model calls. Steps:
      Then scripts/emergency_fetch.py: new and still-open emergency applications -> docs/data/emergency.js.
   5. If docket.js, scotus.js, the forecasts or the emergency docket changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
      docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt feeds and downloads (build_votes.py, build_feeds.py, build_downloads.py)
-     and the case lookup and header search index (build_case_index.py, build_search_v2.py), git pull --rebase, git push.
+     and the case lookup (build_case_index.py); the header search (build_search_v2.py) whenever scotus.js or docket.js changed, so
+     it lists new decisions and this Term's pending cases; opinion text for any decided case still without it
+     (build_opinions_slip.py --all, which uploads to R2 and rewrites op-index.js); git pull --rebase, git push.
 The case page reads opinions, dissents and opinion-announcement audio live from Oyez once a case is listed.
 Run from anywhere:  python scripts/scotus_daily.py   (--no-commit to build only)
 """
@@ -213,11 +215,35 @@ def run_emergency():
     return os.path.exists(EMERGENCY) and bool(run(['git', 'status', '--porcelain', '--', EMERGENCY]).stdout.strip())
 
 
+OPINDEX = 'docs/data/op-index.js'
+
+
+def run_opinions():
+    """Opinion text for the case page's Opinion tab: any decided case since 2014 whose Court PDF is linked but whose text is not
+    in op-index.js yet (new decisions above, or one a previous run could not finish) is fetched from supremecourt.gov, parsed and
+    uploaded to R2 by build_opinions_slip.py --all. Returns True if op-index.js changed."""
+    sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+    try:
+        import build_opinions_slip as bs
+        todo = [c['id'] for c, u in bs.targets() if not os.path.exists(f"{bs.OUT}/{c['id'].replace('/', '_')}.js")]
+    except Exception as e:
+        say('  opinion text: could not list targets:', e)
+        return False
+    if not todo:
+        return False
+    old = digest(OPINDEX)
+    r = run([sys.executable, 'scripts/build_opinions_slip.py', '--all'], check=False)
+    tail = ' | '.join((r.stdout + r.stderr).strip().splitlines()[-3:])
+    say(f'  opinion text for {len(todo)} case(s):', ('FAILED ' if r.returncode else '') + tail)
+    return digest(OPINDEX) != old
+
+
 # ------------------------------------------------------------------ 5. stamp, fix, commit, push
 changed = [p for p in (DOCKET, SCOTUS) if digest(p) != before[p]]
 fc_changed = run_forecasts()
 em_changed = run_emergency()
-if not changed and not fc_changed and not em_changed:
+op_changed = run_opinions()
+if not changed and not fc_changed and not em_changed and not op_changed:
     say('RESULT: no changes; nothing committed')
     sys.exit(0)
 derived = []
@@ -227,35 +253,36 @@ if digest(SCOTUS) != before[SCOTUS]:   # new decisions: refresh the Atom feeds a
         r = run([sys.executable, 'scripts/' + sc], check=False)
         say(f'  {sc}:', ' | '.join(r.stdout.strip().splitlines()[-4:]) if sc == 'build_votes.py' else (r.stdout.strip().splitlines() or [''])[-1])
     derived = ['docs/data/votes.js', 'docs/feeds', 'docs/downloads', 'docs/data/feeds.js', 'docs/data/downloads.js', 'docs/data/authors.js']
-    # new decisions must also reach the header search and the companion's case lookup: caseindex.js feeds docs/data/sx/.
-    # build_case_index.py needs the local Oyez cache (data/raw/oyez/cases); without it the summaries would thin out, so skip.
-    if os.path.isdir('data/raw/oyez/cases'):
-        for sc in ('build_case_index.py', 'build_search_v2.py'):
-            r = run([sys.executable, 'scripts/' + sc], check=False)
-            say(f'  {sc}:', 'FAILED ' + r.stderr.strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
-            if r.returncode:
-                break
-        else:
-            derived += ['docs/data/caseindex.js', 'docs/data/casesum', 'docs/data/sx']
-    else:
-        say('  no Oyez cache: caseindex.js and search index not rebuilt')
     vs = open('docs/data/votes.js', encoding='utf-8').read()
     vc = json.loads(vs[vs.index('=') + 1:].rstrip().rstrip(';'))['c']
     novote = [c['n'] for c in S['cases'] if c.get('dec', '') >= str(datetime.date.today() - datetime.timedelta(days=365)) and c['id'] not in vc]
     say('  decided cases still without votes:', '; '.join(novote) or 'none')
     fc_changed = run_forecasts() or fc_changed   # new decisions and lineups: score them
+if changed:
+    # the header search (docs/data/sx) lists every decided case (caseindex.js) and this Term's pending docket (docket.js),
+    # so it is rebuilt whenever either changes. build_case_index.py needs the local Oyez cache (data/raw/oyez/cases) for
+    # conclusions and facts; without it the summaries would thin out, so it is skipped there and only the search is rebuilt.
+    steps = (['build_case_index.py'] if SCOTUS in changed and os.path.isdir('data/raw/oyez/cases') else []) + ['build_search_v2.py']
+    if SCOTUS in changed and 'build_case_index.py' not in steps:
+        say('  no Oyez cache: caseindex.js not rebuilt, so new decisions stay out of search')
+    for sc in steps:
+        r = run([sys.executable, 'scripts/' + sc], check=False)
+        say(f'  {sc}:', 'FAILED ' + r.stderr.strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
+        if r.returncode:
+            break
+        derived += ['docs/data/caseindex.js', 'docs/data/casesum'] if sc == 'build_case_index.py' else ['docs/data/sx']
 run([SH, 'scripts/stamp.sh'])
 run([sys.executable, 'scripts/fix_text.py'])
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
-if not changed and not fc_changed and not em_changed:
+if not changed and not fc_changed and not em_changed and not op_changed:
     say('RESULT: no changes after fix_text; nothing committed')
     sys.exit(0)
 if '--no-commit' in sys.argv:
     say('RESULT: built (not committed):', ', '.join(changed))
     sys.exit(0)
-files = changed + derived + (FORECASTS if fc_changed else []) + ([EMERGENCY] if em_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
+files = changed + derived + (FORECASTS if fc_changed else []) + ([OPINDEX] if op_changed else []) + ([EMERGENCY] if em_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
 parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
-        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else [])
+        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else []) + (['opinion text'] if op_changed else [])
 msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 run(['git', 'add', '--'] + files)
 run(['git', 'commit', '-m', msg, '--'] + files)
