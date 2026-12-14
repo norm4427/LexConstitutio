@@ -352,6 +352,7 @@
       ['projects', 'Projects', '#/saved?tab=projects'],
       ['read', 'Read', '#/saved?tab=read', store.get('cl-read', []).length],
       ['casebooks', 'Casebooks', '#/casebooks', window.LexCasebooks?.count()],
+      ['following', 'Following', '#/following', window.LexFlags ? LexFlags.followCount() : null],
       ['trail', 'Trail', '#/saved?tab=trail', store.get(TK, []).length]
     ];
     return `<nav class="seg mylist-tabs" aria-label="My list">${tabs.map(([key, label, href, count]) =>

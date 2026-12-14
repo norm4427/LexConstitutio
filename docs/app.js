@@ -1980,6 +1980,7 @@
     }
     loadData('overruled', 'OVERRULED').then(O => { OVX = O; drawOvBanner(); drawPrecedents(); }).catch(() => {});
     if (window.LexCitator) LexCitator.mountCase(c, caseById, () => token === routeToken, topicById);   // treatment flag, citing list, legal-issue chips (app-citator.js)
+    if (window.LexFlags) LexFlags.mountCase(c, caseById, () => token === routeToken);   // relies on overruled precedent, follow this case (app-flags.js)
     loadData('votes', 'VOTES').then(V => {
       const ve = document.getElementById('case-vote'); const r = V && V.c[c.id];
       if (token !== routeToken || !ve || !r || ve.dataset.src) return;
@@ -4555,7 +4556,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', incorporation: 'corner', words: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', finder: 'scotus', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', incorporation: 'corner', words: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4596,6 +4597,8 @@
       case 'saved': viewSaved(params); break;
       case 'casebooks': window.LexCasebooks ? LexCasebooks.view(seg, params) : viewNotFound(); break;
       case 'notes': window.LexAnnot ? LexAnnot.renderNotesPage(app) : viewNotFound(); break;
+      case 'following': window.LexFlags ? LexFlags.viewFollowing() : viewNotFound(); break;
+      case 'finder': { const tk = routeToken; loadScriptOnce('app-finder.js').then(() => { if (tk === routeToken) window.LexFinder.view(params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'impact': viewImpact(params); break;
       case 'scotus': viewScotus(params); break;
       case 'circuits': case 'circuit': case 'splits': case 'split': {

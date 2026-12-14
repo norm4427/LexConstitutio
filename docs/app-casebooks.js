@@ -179,7 +179,7 @@
           <button class="btn btn-ghost btn-sm" id="cb-addch">+ Chapter</button>
         </div>
         <div class="toolbar cb-tools"><label class="cb-toggle" title="Show each case's holding as supremecourt.gov states it, where the Court's site gives one"><input type="checkbox" id="cb-hold"${showHold ? ' checked' : ''}> Show holdings</label>
-          <div class="cb-btns"><button class="btn btn-ghost btn-sm" id="cb-print"${nc ? '' : ' disabled'}>Print or save as PDF</button><button class="btn btn-ghost btn-sm" id="cb-copy"${nc ? '' : ' disabled'}>Copy case list</button><button class="btn btn-ghost btn-sm" id="cb-csv"${nc ? '' : ' disabled'}>Download CSV</button><button class="btn btn-ghost btn-sm" id="cb-share"${nc ? '' : ' disabled'} title="A link that carries this casebook; whoever opens it can save their own copy">Copy share link</button></div></div>
+          <div class="cb-btns"><button class="btn btn-ghost btn-sm" id="cb-print"${nc ? '' : ' disabled'}>Print or save as PDF</button><button class="btn btn-ghost btn-sm" id="cb-copy"${nc ? '' : ' disabled'}>Copy case list</button><button class="btn btn-ghost btn-sm" id="cb-csv"${nc ? '' : ' disabled'}>Download CSV</button><button class="btn btn-ghost btn-sm" id="cb-share"${nc ? '' : ' disabled'} title="A link that carries this casebook; whoever opens it can save their own copy">Copy share link</button>${window.LexFlags ? `<button class="btn btn-ghost btn-sm" id="cb-report"${nc ? '' : ' disabled'} title="Each case with its citator flag, reliance on overruled precedent and citing counts, and the cases often cited with them">Research report</button>` : ''}</div></div>
         ${b.items.length ? `<ol class="cb-list" id="cb-list">${rows}</ol>` : `<div class="empty"><h3>This casebook is empty</h3><p>Search above to add cases, or use “Add to casebook” on any case page. Add chapters to group them.</p></div>`}
         ${showHold ? '<p class="attrib cb-hold-src">Holdings as stated by supremecourt.gov, where the Court’s site gives one.</p>' : ''}
       </div></div></div>`;
@@ -190,6 +190,7 @@
     $('cb-addch').onclick = () => { const n = (prompt('Chapter title') || '').trim(); if (!n) return; b.items.push({ h: n }); persist(); rerender(); };
     $('cb-hold').onchange = e => { showHold = e.target.checked; rerender(); };
     $('cb-print').onclick = () => window.print();
+    if ($('cb-report')) $('cb-report').onclick = () => LexFlags.report(casesIn(b).map(x => x.c), b.name);
     const textList = () => {
       const out = [b.name, b.desc, ''].filter((s, i) => s || i === 2); let k = 0;
       for (const x of b.items) {
