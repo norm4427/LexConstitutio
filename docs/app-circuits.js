@@ -88,25 +88,6 @@
       el.hidden = false;
     }).catch(() => {});
   }
-  function mountForecastList(el, loaded) {
-    forecasts().then(F => {
-      if (!el.isConnected) return;
-      const model = F.models[F.updated.slice(0, 4)];
-      const examples = [];
-      for (const [g, date, court, id] of F.examples) {
-        const e = loaded.get(court)?.find(v => v.i === id && v.d === date && !v.rv);
-        if (!e) continue;
-        examples.push(`<li><span>${pct(model.groups[g].p)}</span><div><a href="${caseHref(court, e)}">${esc(e.n)}</a><small>${esc(courtName(court))} · ${esc(fmtDate(date))}</small></div></li>`);
-        if (examples.length === 4) break;
-      }
-      if (!examples.length) return;
-      el.innerHTML = `<h2>Supreme Court forecasts</h2>
-        <p>Recent decisions with the highest estimates for a linked Supreme Court ruling within ${F.days} days of the circuit decision. Ties show the newest decisions first. Open a case to see its comparison group.</p>
-        <ul>${examples.join('')}</ul>${forecastNotes(F, model)}`;
-      el.hidden = false;
-    }).catch(() => {});
-  }
-
   function head(crumbs, title, blurb) {
     return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       ${courtSwitch('circuits')}<h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`;
@@ -134,12 +115,10 @@
       app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>Circuit courts</span>', 'Federal courts of appeals',
         `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. <a href="#/circuits/judges">Browse the judges →</a> ${SRC}`)}
         <div class="wrap cc-body"><div class="cc-grid">${ORDER.map(k => { const n = (CI.courts[k] || {}).n || 0; return `<a class="cc-court" href="#/circuit/${k}"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span><em>${n ? fmt(n) + ' decisions' : 'Not processed yet'}</em></a>`; }).join('')}</div>
-        <section class="cc-forecast" id="cc-forecasts" hidden></section>
         <div class="section-head"><div><h2>Latest decisions</h2></div></div><div id="cc-latest"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
-      const el = document.getElementById('cc-latest'), panel = document.getElementById('cc-forecasts');
+      const el = document.getElementById('cc-latest');
       Promise.all(ys.map(([k, y]) => loadYear(k, y).then(L => [k, L]).catch(() => [k, []]))).then(R => {
         if (!el.isConnected) return;
-        mountForecastList(panel, new Map(R));
         const all = R.flatMap(([k, L]) => L.slice(0, 12).map(e => [k, e])).sort((a, b) => (b[1].d || '').localeCompare(a[1].d || '')).slice(0, 24);
         if (el) el.innerHTML = all.length ? `<div class="cards">${all.map(([k, e]) => card(k, e, true)).join('')}</div>` : '<p class="muted-line">No decisions loaded.</p>';
       });
