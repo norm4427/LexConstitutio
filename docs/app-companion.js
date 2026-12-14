@@ -293,7 +293,7 @@
         <p class="oc-case-meta">${esc(cit ? cit + ' · ' : '')}${esc(year)}${vote ? ` · Vote ${esc(vote)} <small>(Supreme Court Database)</small>` : ''}</p>`;
       const parts = blocks.map(([label, src, text]) => `<section class="oc-def"><h5>${esc(label)} <small>· ${esc(src)}</small></h5>
         ${src.startsWith('AI') ? '<p class="oc-ai"><b>AI-generated</b> from the opinion, not by an editor; may contain errors. Rely on the opinion itself.</p>' : ''}<p>${esc(text)}</p></section>`).join('');
-      const none = `<p class="oc-empty">No summary of this case is on the site yet: it has no Oyez summary, supremecourt.gov holding, U.S. Reports syllabus or labelled AI brief. The case page links to the opinion.</p>`;
+      const none = `<p class="oc-empty">No summary is available for this case (no Oyez summary, official holding, syllabus, or AI brief). Open the case page to read the opinion.</p>`;
       body.innerHTML = head + (parts || none) + `<p class="oc-case-link"><a href="#/case/${esc(id)}">Open the full case page →</a></p>
         <p class="oc-src">Each text is quoted from the source named beside it (Oyez under CC BY-NC; the U.S. Reports and supremecourt.gov are public domain), cut at a sentence end. Not legal advice.</p>`;
     });

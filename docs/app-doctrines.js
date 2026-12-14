@@ -12,7 +12,7 @@
   const CAMP_HUE = ['var(--ck0)', 'var(--ck1)', 'var(--ck2)'];   // the palette's first three slots (safe for any pairing), stepped per theme in styles-doctrines.css
   const SRC = { 1: 'Guide or leading opinion', 2: 'Topic tag (AI)', 4: 'Supreme Court Database issue', 8: 'Named in the summary' };
   const majors = X => X.d.filter(d => !d[6]), minorsOf = (X, pid) => X.d.filter(d => d[6] === pid);
-  const AI_NOTE = '<span class="dc-ai" title="Written or assigned by an AI model (Claude or the local Qwen model) and spot-checked; it can be wrong.">AI</span>';
+  const AI_NOTE = '<span class="dc-ai" title="AI-generated summary or classification; may contain errors.">AI</span>';
 
   const groupStyle = (G, gid) => { const i = G.findIndex(g => g[0] === gid); return `--g:${GROUP_HUE[i]};--gd:${GROUP_HUE_DARK[i]}`; };
 
@@ -59,10 +59,10 @@
       app.innerHTML = `<div class="fade-in"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Doctrines</span></div>
         <h1>Doctrines</h1>
-        <p>${majors(X).length} major doctrines of constitutional law, each with its leading cases, the scholarship, the Guide and advanced doctrine sections that teach it, and the camps people fall into, plus ${X.d.length - majors(X).length} narrower doctrines listed under them below. Tap a tile to open it.</p></div>
+        <p>${majors(X).length} major doctrines of constitutional law, each with its leading cases, the scholarship, the Guide and advanced doctrine sections that teach it, and the competing viewpoints, plus ${X.d.length - majors(X).length} narrower doctrines listed under them below. Select a tile to explore it.</p></div>
         <section class="section" style="padding-top:28px">${mapHtml(X, true)}</section>
         <section class="section"><div class="dlist">${X.groups.map(([gid, gname]) => `<div class="dlist-g" style="${groupStyle(X.groups, gid)}"><h2><i aria-hidden="true"></i>${esc(gname)}</h2><ul class="mini-list">${majors(X).filter(d => d[2] === gid).map(d => { const mn = minorsOf(X, d[0]); return `<li><a class="t" href="#/doctrines/${esc(d[0])}">${esc(d[1])}</a><div class="m">${esc(d[3])}</div>${mn.length ? `<div class="dl-minor">${mn.map(x => `<a href="#/doctrines/${esc(x[0])}" title="${esc(x[3])}">${esc(x[1])}</a>`).join('')}</div>` : ''}</li>`; }).join('')}</ul></div>`).join('')}</div>
-        <p class="attrib">Doctrine descriptions are written by Claude (AI). Counts are the cases and articles linked on each page.</p></section></div>`;
+        <p class="attrib">Doctrine descriptions are AI-generated. Counts reflect the cases and articles linked on each page.</p></section></div>`;
       wireTips(app);
     });
   }
@@ -222,11 +222,11 @@
       </div>
       <div><h2>Articles</h2>
         ${cur.length ? `<h3 class="dc-h3">Reading list</h3><ul class="mini-list">${cur.map(artLi).join('')}</ul><h3 class="dc-h3">More scholarship, most cited first</h3>` : ''}
-        ${arts.length ? '' : '<p class="muted-line">No article in the index names this doctrine in its title or abstract yet.</p>'}
+        ${arts.length ? '' : '<p class="muted-line">No indexed article names this doctrine in its title or abstract.</p>'}
         <ul class="mini-list" id="dc-arts">${other.slice(0, state.arts).map(artLi).join('')}</ul>${more('arts', other.length, state.arts)}
         <p class="muted-line"><a href="${hashFor('search', { q: d.name.replace(/&/g, ' ') })}">Search all articles for “${esc(d.name)}” →</a></p>
       </div></div>
-      ${d.parent ? `<p class="attrib">Leading cases chosen by Claude (AI); more cases are those whose summary (supremecourt.gov holding or Oyez description) names the doctrine, within ${esc((D.d.find(x => x.id === d.parent) || {}).name || '')} or flagged constitutional, ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles: titles, or abstracts, that name the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>` : `<p class="attrib">Cases come from the Guide and advanced doctrine lists, the case topic tags (assigned by a local AI model) and the Supreme Court Database issue codes (Spaeth et al.), and are ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles are the Guide's reading lists, then articles whose title, or abstract, names the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>`}`;
+      ${d.parent ? `<p class="attrib">Leading cases are AI-selected; additional cases are matched where their summary (supremecourt.gov holding or Oyez description) names the doctrine, within ${esc((D.d.find(x => x.id === d.parent) || {}).name || '')} or flagged constitutional, ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles: titles or abstracts naming the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>` : `<p class="attrib">Cases come from the Guide and advanced doctrine lists, AI-assigned topic tags, and the Supreme Court Database issue codes (Spaeth et al.), ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles come from the Guide's reading lists and articles whose title or abstract names the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>`}`;
     body.addEventListener('click', e => {
       const b = e.target.closest('[data-more]'); if (!b) return;
       if (b.dataset.more === 'cases') { state.cases += 25; document.getElementById('dc-cases').innerHTML = casesHtml(); b.outerHTML = more('cases', rest.length, state.cases); }
@@ -249,10 +249,10 @@
           <h4>Articles sorted here ${AI_NOTE} <span class="n">${as.length}</span></h4><ul class="mini-list">${as.slice(0, 8).map(artLi).join('') || '<li class="muted-line">None</li>'}</ul>` : ''}
       </section>`;
     };
-    body.innerHTML = `<p class="dc-lede">The main positions people take on ${esc(d.name)}. The descriptions are short summaries written by Claude (AI), not holdings; the leading opinions are the ones most often cited for each view, and the opinion meant is named when it is not the Court's.</p>
+    body.innerHTML = `<p class="dc-lede">The main positions on ${esc(d.name)}. Descriptions are short AI-generated summaries, not holdings; leading opinions are those most often cited for each view, and the specific opinion is noted when it is not the Court's.</p>
       <div class="dc-camps">${d.camps.map(card).join('')}</div>
-      ${hasLab ? '' : `<p class="dc-pending">No case or article on this page states a position on these camps clearly enough to sort.</p>`}
-      <p class="attrib">Camp descriptions and the names associated with each camp: Claude (AI), from the opinions and the scholarship. Case and article camp labels: Claude (AI), for the most cited cases and articles on this doctrine, each backed by a phrase from the summary or abstract and spot-checked; most items are left unsorted when their position is not clear.</p>`;
+      ${hasLab ? '' : `<p class="dc-pending">No case or article on this page states a position on these camps clearly enough to classify.</p>`}
+      <p class="attrib">Camp descriptions, associated figures, and case/article classifications are AI-generated from opinions and scholarship; items without a clear position are left ungrouped.</p>`;
   }
 
   function renderMethod(body, D, d, artById) {
@@ -261,11 +261,13 @@
     const L = d.lab || {};
     const argues = Object.keys(L.m || {}).filter(a => L.m[a] === 'originalism');
     const disc = k => d.articles.filter(a => (d.method[a] || []).includes(k) && !argues.includes(a));
+    const origDisc = disc('originalism'), livDisc = disc('living');
     const col = (ids, h, p, i, ai) => { const as = ids.map(a => artById.get(a)).filter(Boolean).sort((a, b) => (b.c || 0) - (a.c || 0));
-      return `<section class="dc-camp" style="--c:${CAMP_HUE[i]}"><h3>${h} <span class="n">${as.length}</span></h3><p>${p}${ai ? ' ' + AI_NOTE : ''}</p><ul class="mini-list">${as.slice(0, 15).map(artLi).join('') || '<li class="muted-line">None on this doctrine yet.</li>'}</ul></section>`; };
+      return `<section class="dc-camp" style="--c:${CAMP_HUE[i]}"><h3>${h} <span class="n">${as.length}</span></h3><p>${p}${ai ? ' ' + AI_NOTE : ''}</p><ul class="mini-list">${as.slice(0, 15).map(artLi).join('') || '<li class="muted-line">None listed for this doctrine.</li>'}</ul></section>`; };
+    const anyMethod = argues.length || origDisc.length || livDisc.length;
     body.innerHTML = `<p class="dc-lede">The scholarship on ${esc(d.name)} and the interpretive approaches. The first column lists articles that argue from original meaning; the other two list articles that discuss an approach, whichever side they take. See <a href="#/doctrines/interpretation">Constitutional interpretation</a> for the approaches themselves.</p>
-      <div class="dc-camps">${col(argues, 'Argues from original meaning', 'Articles that make an originalist or textualist argument, judged from the abstract of the most cited articles.', 0, true)}${col(disc('originalism'), 'Discusses originalism', 'Articles tagged with the Originalism topic, for or against.', 1)}${col(disc('living'), 'Discusses living or common-good constitutionalism', 'Articles tagged with the Living & Common-Good Constitutionalism topic, for or against.', 2)}</div>
-      <p class="attrib">First column: Claude (AI), reading the abstracts of the most cited articles, each label backed by a phrase from the abstract and spot-checked. Other columns: the site’s article topics, assigned from each article’s title, abstract and subject keywords.</p>`;
+      ${anyMethod ? `<div class="dc-camps">${col(argues, 'Argues from original meaning', 'Articles that make an originalist or textualist argument, classified from their abstracts.', 0, true)}${col(origDisc, 'Discusses originalism', 'Articles tagged with the Originalism topic, for or against.', 1)}${col(livDisc, 'Discusses living or common-good constitutionalism', 'Articles tagged with the Living & Common-Good Constitutionalism topic, for or against.', 2)}</div>
+      <p class="attrib">First column: AI-classified from the abstracts of the most cited articles. Other columns: article topics assigned from titles, abstracts, and subject keywords.</p>` : '<p class="dc-pending">No articles for this doctrine are tagged with an interpretive approach.</p>'}`;
   }
 
   function renderJustices(body, D, d) {
@@ -288,7 +290,7 @@
         return `<span class="dj-bar-w"><span class="dj-bar" role="img" aria-label="${camps.map(c => `${c.name}: ${x.camp[c.id] || 0}`).join(', ')}">${camps.map((c, k) => `<i style="flex:${x.camp[c.id] || 0};background:${CAMP_HUE[k]}"></i>`).join('')}</span><small>${camps.map(c => x.camp[c.id] || 0).join(' · ')}</small></span>`; };
       const imp = cid => (D.cases[cid] || [0, 0, 0, 0])[3];
       body.innerHTML = `<p class="dc-lede">How each justice voted in this doctrine's ${fmt(nc)} cases with a recorded lineup${hasCamp ? ', and which camp their votes supported' : ''}. Justices with fewer than three votes here are left out. Open a row for the dissents and opinions.</p>
-        ${hasCamp ? `<p class="dj-legend">${camps.map((c, k) => `<span><i style="background:${CAMP_HUE[k]}"></i>${esc(c.name)}</span>`).join('')}</p><p class="dj-note">Only cases sorted into a camp count: the leading opinions, and the most cited cases sorted by Claude ${AI_NOTE}. A majority vote counts for the case's camp, a dissent for the other. Shown when a justice has 3 or more.</p>` : ''}
+        ${hasCamp ? `<p class="dj-legend">${camps.map((c, k) => `<span><i style="background:${CAMP_HUE[k]}"></i>${esc(c.name)}</span>`).join('')}</p><p class="dj-note">Only cases grouped into a camp count: the leading opinions and AI-classified high-impact cases ${AI_NOTE}. A majority vote counts for the case's camp, a dissent for the other. Shown when a justice has 3 or more.</p>` : ''}
         <div class="dj-table" role="table" aria-label="Justices' votes">
           <div class="dj-row dj-head" role="row"><span role="columnheader">Justice</span><span role="columnheader">Votes</span><span role="columnheader">In dissent</span><span role="columnheader">Wrote</span>${hasCamp ? '<span role="columnheader">Camp</span>' : ''}</div>
           ${list.map(x => { const j = V.j[x.i] || ['?', ''];

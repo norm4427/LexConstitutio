@@ -84,8 +84,8 @@
       if (!CI || !CI.total) return notYet('Federal courts of appeals');
       const ys = ORDER.map(k => [k, years(CI, k)[0]]).filter(x => x[1]);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>Circuit courts</span>', 'Federal courts of appeals',
-        `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. <a href="#/circuits/judges">Browse the judges →</a> ${SRC}`)}
-        <div class="wrap cc-body"><div class="cc-grid">${ORDER.map(k => { const n = (CI.courts[k] || {}).n || 0; return `<a class="cc-court" href="#/circuit/${k}"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span><em>${n ? fmt(n) + ' decisions' : 'Not processed yet'}</em></a>`; }).join('')}</div>
+        `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. <a href="#/circuits/judges">Browse the judges →</a>`)}
+        <div class="wrap cc-body"><p class="muted-line" style="margin:12px 0 0">${SRC}</p><div class="cc-grid">${ORDER.map(k => { const n = (CI.courts[k] || {}).n || 0; return `<a class="cc-court" href="#/circuit/${k}"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span><em>${n ? fmt(n) + ' decisions' : 'No decisions indexed'}</em></a>`; }).join('')}</div>
         <div class="section-head"><div><h2>Latest decisions</h2></div></div><div id="cc-latest"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
       const el = document.getElementById('cc-latest');
       Promise.all(ys.map(([k, y]) => loadYear(k, y).then(L => [k, L]).catch(() => [k, []]))).then(R => {
@@ -166,7 +166,7 @@
             ${e.u ? `<a class="brief" href="${esc(e.u)}" target="_blank" rel="noopener"><b>Court's copy</b><span>The opinion as the court published it</span><em>PDF ↗</em></a>` : ''}
             ${e.src === 'court' ? '' : `<a class="brief" href="${esc(cl)}" target="_blank" rel="noopener"><b>CourtListener</b><span>Docket, citing opinions and related filings</span><em>courtlistener.com ↗</em></a>`}
           </div>
-          <p class="muted-line cc-src">${e.src === 'court' ? 'Added from the court\'s own opinion feed; the text comes from the court\'s PDF (public domain) and is replaced by CourtListener\'s copy at the next quarterly update.' : SRC}</p>
+          <p class="muted-line cc-src">${e.src === 'court' ? 'From the court\'s own opinion feed (public-domain PDF).' : SRC}</p>
         </div>
         <div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>
         ${sc.length ? `<div class="case-panel" data-panel="sc"${tab === 'sc' ? '' : ' hidden'}><p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></div>` : ''}
@@ -204,7 +204,7 @@
   const chips = (sd, i) => sd.c.map(k => `<a class="sp-chip sp-s${i % 4}" href="#/circuit/${k}" title="${esc(courtName(k))}">${esc(short(k))}</a>`).join('');
   const HOW = { k: 'says it took up the question to resolve a split among the courts of appeals, and cites decisions listed here.',
     r: 'reviewed a decision listed here and decided this question.', n: 'decided the same case as a decision listed here.' };
-  const NOTICE = '<p class="sp-notice"><b>Computed, not editorial.</b> Each split was found in the opinions\' own words: a phrase scan flags decisions that discuss a split, a language model on our own computer reads the passage and names the question and the circuits on each side, and the quoted sentence is checked against the opinion. Questions and side labels are machine-written. Check the opinions before relying on one.</p>';
+  const NOTICE = '<p class="sp-notice"><b>Automated summary.</b> Each split is identified directly from the opinions\' text and summarized by an AI model, with each quoted sentence verified verbatim against the opinion. Questions and side labels are AI-generated; read the opinions before relying on them.</p>';
   function splitsHead(title, blurb) {
     return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Cases</a><span>/</span>${title === 'Circuit splits' ? '<span>Circuit splits</span>' : '<a href="#/splits">Circuit splits</a>'}</div>
       ${courtSwitch('splits')}<h1>${esc(title)}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`;
@@ -237,7 +237,7 @@
       document.getElementById('sp-form').addEventListener('submit', ev => { ev.preventDefault(); location.hash = here({ q: document.getElementById('sp-q').value.trim() || undefined }); });
       document.getElementById('sp-c').addEventListener('change', ev => { location.hash = here({ c: ev.target.value || undefined }); });
       document.title = 'Circuit splits · Lex Constitutio';
-    }).catch(() => { app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', 'The splits are still being computed. Check back soon.')}</div>`; });
+    }).catch(() => { app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', 'Circuit split data could not be loaded right now. Please try again later.')}</div>`; });
   }
 
   /* #/split/<id> */
@@ -254,7 +254,7 @@
       app.innerHTML = `<div class="fade-in sp-detail">${splitsHead(x.q)}
         <div class="wrap cc-body">
           <div class="sp-row-top">${badge(x, 'Open split')}<span class="muted">${esc(KIND[x.kind] || '')} question · ${yrs.length ? (yrs[0] === yrs.at(-1) ? esc(yrs[0]) : esc(yrs[0]) + '–' + esc(yrs.at(-1))) : ''}</span></div>
-          <p class="muted-line sp-note">The question and the side labels are written by the language model from the quoted passages.</p>
+          <p class="muted-line sp-note">Questions and side labels are AI-generated from the quoted passages.</p>
           <div class="sp-sides">${x.sides.map((sd, i) => { const ds = x.ds.filter(d => d[5] === i); return `<section class="sp-col sp-c${i % 4}"><h3>Side ${i + 1}</h3><p class="sp-pos">${esc(sd.p)}</p>
             <div class="sp-chips">${sd.c.length ? chips(sd, i) : '<span class="muted">No circuit named</span>'}</div>
             ${ds.length ? `<ul class="cc-sclist">${ds.map(dec).join('')}</ul>` : ''}</section>`; }).join('')}</div>
@@ -405,7 +405,7 @@
   }
 
   function viewNF() {
-    app.innerHTML = `<div class="prose"><h1>Not found</h1><p>That court of appeals page doesn't exist (yet). <a href="#/circuits">All circuit courts →</a></p></div>`;
+    app.innerHTML = `<div class="prose"><h1>Not found</h1><p>That court of appeals page was not found. <a href="#/circuits">All circuit courts →</a></p></div>`;
   }
 
   /* Supreme Court case page, Citations tab: published constitutional decisions of the courts of appeals that cite the case */

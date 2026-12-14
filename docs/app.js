@@ -353,7 +353,7 @@
       <section class="hero"><div class="hero-inner">
         <span class="eyebrow">Constitutional law, from the founding to today</span>
         <h1>The Constitution, its cases and its scholars, <em>in one place.</em></h1>
-        <p class="lede">Search ${fmt(preview.count)} law review articles from ${journals.length} journals, read ${about(stat('cases', 29000))} Supreme Court decisions with summaries, opinions and argument audio, learn the doctrine topic by topic, and go back to what the founding generation actually said.</p>
+        <p class="lede">Search ${fmt(preview.count)} law review articles from ${journals.length} journals, read ${fmt(stat('cases', 29000))} Supreme Court decisions with summaries, opinions and argument audio, learn the doctrine topic by topic, and go back to what the founding generation actually said.</p>
         <form class="bigsearch" id="bigsearch">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="bigsearch-input" type="search" placeholder='Try "unitary executive" or Amar' autocomplete="off" aria-label="Search the index">
@@ -371,9 +371,9 @@
       <section class="section">
         <div class="features">
           <a class="feature" href="#/search"><span class="f-icon">⌕</span><b>Articles</b><span>${fmt(preview.count)} articles from ${journals.length} law reviews, tagged by topic and constitutional clause, with citation counts.</span><em>Search the index →</em></a>
-          <a class="feature" href="#/scotus"><span class="f-icon">⚖</span><b>Supreme Court</b><span>${about(stat('cases', 29000))} decisions since ${stat('firstYear', 1791)}: summaries, opinions, argument audio with a transcript that follows along, the authorities cited, the parties and advocates, media coverage and predicted outcomes for pending cases.</span><em>Browse decisions →</em></a>
+          <a class="feature" href="#/scotus"><span class="f-icon">⚖</span><b>Supreme Court</b><span>${fmt(stat('cases', 29000))} decisions since ${stat('firstYear', 1791)}: summaries, opinions, argument audio with a transcript that follows along, the authorities cited, the parties and advocates, media coverage and predicted outcomes for pending cases.</span><em>Browse decisions →</em></a>
           <a class="feature" href="#/corner"><span class="f-icon">❦</span><b>Originalist's Corner</b><span>What the founding generation said about each part of the Constitution: Blackstone, the Convention, <i>The Federalist</i> and the Anti-Federalists, the first Congresses and the early commentators, side by side.</span><em>Read the sources →</em></a>
-          <a class="feature" href="#/books"><span class="f-icon">❐</span><b>Books</b><span>${stat('books', 290)} books on constitutional law, history and the Court, ${stat('essentialBooks', 73)} of them marked essential, with law review book reviews.</span><em>Browse books →</em></a>
+          <a class="feature" href="#/books"><span class="f-icon">❐</span><b>Books</b><span>${fmt(stat('books', 290))} books on constitutional law, history and the Court, ${fmt(stat('essentialBooks', 73))} of them marked essential, with law review book reviews.</span><em>Browse books →</em></a>
           <a class="feature" href="#/learn"><span class="f-icon">✎</span><b>Learning</b><span>The beginner's guide: ${stat('guideTopics', 20)} core topics with plain-English overviews, videos and lectures, then ${stat('doctrineSections', 50)} sections of advanced doctrine. Course outlines taught week by week, real class syllabi from law schools, flashcards on ${fmt(stat('flashcards', 1700))} cases and terms with spaced review, quizzes and games.</span><em>Start studying →</em></a>
         </div>
       </section>
@@ -628,7 +628,7 @@
         <div class="tab-pane" data-pane="cit" hidden>
         <div id="art-ftcites" hidden></div>
           <div id="art-mentions" hidden><h2>Cases and articles mentioned</h2><div class="art-mentions-body"></div></div>
-          <p class="muted-line" id="cit-empty" hidden>No citation data is available for this article yet.</p>
+          <p class="muted-line" id="cit-empty" hidden>No citation data is available for this article.</p>
         </div>
       </div>
       <aside>
@@ -1146,7 +1146,7 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Supreme Court</span></div>
         <h1>Supreme Court decisions</h1>
-        <p>${fmt(S.cases.length)} decisions since ${stat('firstYear', 1791)}. Search, filter and sort them, then open a case for its summary, opinion, argument audio and the cases it relies on. <span style="display:block;margin-top:6px;font-size:13px;color:var(--ink-3)">Sources: <a href="https://www.oyez.org" target="_blank" rel="noopener" style="color:var(--accent)">Oyez</a>, the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener" style="color:var(--accent)">Supreme Court Database</a>, supremecourt.gov and the Library of Congress. AI-written case briefs are labelled.</span></p>${scotusTabs('decided')}</div>
+        <p>${fmt(S.cases.length)} decisions since ${stat('firstYear', 1791)}. Search, filter and sort them, then open a case for its summary, opinion, argument audio and the cases it relies on. <span style="display:block;margin-top:6px;font-size:13px;color:var(--ink-3)">Sources: <a href="https://www.oyez.org" target="_blank" rel="noopener" style="color:var(--accent)">Oyez</a>, the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener" style="color:var(--accent)">Supreme Court Database</a>, supremecourt.gov and the Library of Congress. AI-written case briefs are labeled.</span></p>${scotusTabs('decided')}</div>
       <div class="layout">
         <aside class="sidebar" id="sidebar">
           <div class="side-block"><h4>Search cases</h4><form id="sc-form"><input class="input" id="sc-q" type="search" value="${esc(st.q)}" placeholder="Case name, issue, docket…"></form></div>
@@ -1162,7 +1162,7 @@
             <li><a href="#" data-tag="" class="${!st.tag ? 'on' : ''}"><span>All areas</span></a></li>
             ${Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><a href="#" data-tag="${t}" class="${st.tag === t ? 'on' : ''}"><span>${esc(tagName(t))}</span><span class="n">${fmt(n)}</span></a></li>`).join('')}
           </ul></div>
-          ${Object.keys(subCounts).length ? `<div class="side-block"><h4>Subject <small title="Picked by a local AI model from each case's sourced summary; may contain errors. Only cases with two or more verified subjects are listed, so far a small share.">(AI-picked)</small></h4><ul class="tree">
+          ${Object.keys(subCounts).length ? `<div class="side-block"><h4>Subject <small title="AI-assigned from each case’s summary; may contain errors. Covers cases with multiple confirmed subjects.">(AI-tagged)</small></h4><ul class="tree">
             <li><a href="#" data-sub="" class="${!st.sub ? 'on' : ''}"><span>All subjects</span></a></li>
             ${Object.entries(subCounts).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<li><a href="#" data-sub="${esc(t)}" class="${st.sub === t ? 'on' : ''}"><span>${esc(t)}</span><span class="n">${fmt(n)}</span></a></li>`).join('')}
           </ul></div>` : ''}
@@ -1414,7 +1414,7 @@
       if (!b || tk !== routeToken || !el.isConnected) return;
       const sec = (h, t) => t ? `<h3>${h}</h3><p>${esc(t)}</p>` : '';
       el.insertAdjacentHTML('beforeend', `<section class="ai-brief" aria-label="AI-generated case brief">
-        <div class="ai-warn" role="note"><b>AI-generated</b><span>This brief was written by an AI model (${esc(b.model || 'Claude')}) from the Court's opinion, not by Oyez or an editor. It may contain errors or omissions: rely on the <a href="${esc(b.src || c.pdf || '#')}" target="_blank" rel="noopener">opinion itself</a>. Quoted words were checked against the opinion text.${b.rv ? ` A second AI model (${esc(b.rvby || 'Claude')}) checked it against the opinion on ${esc(b.rv)} and corrected the errors it found.` : ''}</span></div>
+        <div class="ai-warn" role="note"><b>AI-generated</b><span>This brief was generated by AI from the Court's opinion, not by Oyez or a legal editor. It may contain errors or omissions: rely on the <a href="${esc(b.src || c.pdf || '#')}" target="_blank" rel="noopener">opinion itself</a>. Quoted words are verified against the opinion text.${b.rv ? ` A second AI model checked it against the opinion on ${esc(b.rv)} and corrected the errors it found.` : ''}</span></div>
         <h2>Case brief <small>(AI-generated)</small>${window.LexFocus ? LexFocus.button() : ''}</h2>
         <div class="prose-sm">${sec('Facts', b.facts)}${sec('Procedural history', b.procedure)}${sec('Question', b.question)}${sec('Holding', b.holding)}${sec('Reasoning', b.reasoning)}${sec('Separate opinions', b.separate)}${sec('Disposition', b.disposition)}</div>
         <p class="attrib">Generated ${esc(b.date || '')} from the opinion PDF. AI-generated content; not legal advice.</p></section>`);
@@ -1471,10 +1471,10 @@
     if (M.wiki) refs.push([M.wiki, 'Wikipedia']);
     el.innerHTML = `<section class="md">
       ${block(shows, 'Podcasts and shows', '')}
-      ${block(others, 'Videos', 'Videos whose titles name this case: embedded through YouTube’s player when the owner allows it, otherwise linked.')}
+      ${block(others, 'Videos', 'Videos whose titles name this case: embedded through YouTube’s player when embedding is allowed, otherwise linked.')}
       ${refs.length ? `<h2>Case pages</h2><div class="md-refs">${refs.map(([u, label]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(label)} <span class="md-pw free">Free</span></a>`).join('')}</div>` : ''}
       ${(M.web || []).length ? `<h2>Coverage and commentary</h2>
-        <p class="md-legend"><span class="md-pw pw">Paywall</span> subscription needed for most readers (some sites allow a few free articles a month) <span class="md-pw free">Free</span> free to read, as far as we know</p>
+        <p class="md-legend"><span class="md-pw pw">Paywall</span> subscription needed for most readers (some sites allow a few free articles a month) <span class="md-pw free">Free</span> free to read</p>
         <ul class="md-web">${M.web.map(w => `<li><a href="${esc(w.u)}" target="_blank" rel="noopener nofollow">${esc(w.t)} <span class="ext">↗</span></a><div><span class="md-pw ${w.pw ? 'pw' : 'free'}">${w.pw ? 'Paywall' : 'Free'}</span><b>${esc(w.o)}</b>${w.d ? `<span>${esc(w.d.length === 10 ? fmtDate(w.d) : w.d)}</span>` : ''}</div></li>`).join('')}</ul>
         <p class="attrib">News and analysis cited or linked in the case's ${M.wiki ? `<a href="${esc(M.wiki)}" target="_blank" rel="noopener">Wikipedia article</a>` : 'Wikipedia article'}, and Congressional Research Service reports that discuss the case, linked to the original publishers; nothing is copied. Paywall labels come from a list of outlets that require subscriptions and may not reflect each article.</p>` : ''}
       ${M.print.length ? `<h2>In the newspapers</h2><div class="md-print">${M.print.map(p => `<a class="md-clip" href="${esc(p.url)}" target="_blank" rel="noopener">${p.img ? `<img src="${esc(p.img)}" alt="Page of ${esc(p.paper)}, ${esc(p.date)}" loading="lazy">` : ''}<b>${esc(p.paper)}</b><span>${esc(fmtDate(p.date))}${p.page ? ' · page ' + p.page : ''}</span><em>View the page ↗</em></a>`).join('')}</div>
@@ -1607,7 +1607,7 @@
     const nm = k ? `<a href="#/case/${esc(k.id)}">${esc(k.n)}</a>` : esc(x[1]);
     return nm + (x[3] ? ` (${esc(x[3])})` : '');
   }
-  const OV_V = ['not checked: the opinion’s text is not cached', 'listed by our sources, but the opinion text does not use overruling wording for this case (it may repudiate it in other words)', 'checked: the overruling opinion names this case and says it is overruled'];
+  const OV_V = ['not verified against the opinion text (full opinion text unavailable)', 'listed by the source tables, though the opinion text does not use overruling wording for this case (it may repudiate it in other words)', 'verified: the overruling opinion names this case and states it is overruled'];
   const ovMark = p => `<span class="ov-v v${p.v}" title="${esc(OV_V[p.v])}">${['–', '?', '✓'][p.v]}</span>`;
   function viewIssue(key, params) {   // lists of cases by Supreme Court Database issue (chips on case pages; app-citator.js)
     withData([['issues', 'ISSUES'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (ISS, S, I) => {
@@ -1657,18 +1657,18 @@
           ${sel('ov-part', 'Extent', [['', 'Whole or in part'], ['whole', 'Overruled'], ['part', 'Overruled in part']], part)}
           <label class="ov-f ov-chk"><input type="checkbox" id="ov-ver"${ver ? ' checked' : ''}> <span>Checked in the opinion text only</span></label>
         </div>
-        <p class="muted-line" id="ov-count">${fmt(list.length)} of ${fmt(P.length)} overrulings shown. ${verN} are checked against the overruling opinion (✓); the rest are listed by our sources.</p>
+        <p class="muted-line" id="ov-count">${fmt(list.length)} of ${fmt(P.length)} overrulings shown. ${verN} are verified against the overruling opinion (✓); the rest come from the source tables.</p>
         ${list.length ? `<div class="st-scroll"><table class="st-table ov-table"><thead><tr>${th('Overruled decision', 'old', 'oldnew')}${th('Overruled by', 'azg', 'term')}${th('Term', 'term', 'termasc')}<th>Court</th><th>Issue area</th>${th('Years', 'gap', 'gap')}</tr></thead><tbody>
           ${list.map(p => `<tr><td data-l="Overruled decision">${ovCase(p.o)}${p.p ? ' <span class="ov-part">in part</span>' : ''}</td><td data-l="Overruled by">${ovCase(p.g)} ${ovMark(p)}${p.t ? `<div class="m">${esc(p.t)}</div>` : ''}</td><td data-l="Term">${esc(p.y)}</td><td data-l="Court">${esc(p.c)}</td><td data-l="Issue area">${esc(O.areas[p.a] || '')}</td><td data-l="Years">${gap(p) != null ? gap(p) : ''}</td></tr>`).join('')}
         </tbody></table></div>` : '<p class="muted-line">No overrulings match.</p>'}
-        <p class="ov-legend"><b>✓</b> checked: the overruling opinion names the case and says it is overruled (U.S. Reports text from the Caselaw Access Project, or the opinion on file). <b>?</b> the opinion’s text was read but does not use overruling wording for that case: <i>Plessy</i> and <i>Brown</i> is the best-known example, as Brown limited itself to public schools. <b>–</b> the opinion text is not cached, so not checked. “Years” counts from the overruled decision to the overruling one.</p>
+        <p class="ov-legend"><b>✓</b> verified: the overruling opinion names the case and states it is overruled. <b>?</b> the opinion’s text was checked but does not use overruling wording for that case (for example, <i>Brown</i> limited itself to public schools rather than expressly overruling <i>Plessy</i>). <b>–</b> full opinion text is unavailable for automated verification. “Years” counts from the overruled decision to the overruling one.</p>
         ${(O.rep || []).length ? `<div class="ov-rep"><h2>Repudiated or abandoned, not formally overruled</h2>
           <p class="muted-line">${O.rep.length} decisions that the Constitution Annotated itself describes as repudiated, abandoned, disavowed or no longer good law, without listing them as overruled. Each quotation is from the Constitution Annotated; this is the Court’s treatment as that source describes it, not a ruling on whether the decision can still be cited.</p>
           <ul class="mini-list">${O.rep.map(r => `<li><span class="ov-rep-k">${esc(r.k)}</span> ${ovCase(r.c)}${r.p ? ' <span class="ov-part">in part</span>' : ''}${r.by.length ? `<div class="m">By ${r.by.map(ovCase).join('; ')}</div>` : ''}<div class="m"><q>${esc(r.q)}</q></div></li>`).join('')}</ul></div>` : ''}
-        ${flagged.length ? `<details class="ov-flag"><summary>${flagged.length} decisions the Supreme Court Database codes as altering precedent, with no overruled case named in our sources</summary><ul class="mini-list">${flagged.map(c => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${esc(c.cit || '')}${c.dec ? ' · ' + esc(c.dec.slice(0, 4)) : ''}</div></li>`).join('')}</ul></details>` : ''}
+        ${flagged.length ? `<details class="ov-flag"><summary>${flagged.length} decisions the Supreme Court Database codes as altering precedent, with no overruled case named in the source tables</summary><ul class="mini-list">${flagged.map(c => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${esc(c.cit || '')}${c.dec ? ' · ' + esc(c.dec.slice(0, 4)) : ''}</div></li>`).join('')}</ul></details>` : ''}
         <div class="ov-src"><h2>Sources</h2>
           <p>Pairs: the Congress.gov <a href="https://constitution.congress.gov/resources/decisions-overruled/" target="_blank" rel="noopener">Constitution Annotated, Table of Supreme Court Decisions Overruled by Subsequent Decisions</a> (Congressional Research Service, a U.S. government work in the public domain; read from the 2022 GPO edition on <a href="https://www.govinfo.gov/app/collection/conan" target="_blank" rel="noopener">GovInfo</a>, so it runs through June 2022 and covers constitutional decisions only), merged with Wikipedia’s <a href="https://en.wikipedia.org/wiki/List_of_overruled_United_States_Supreme_Court_decisions" target="_blank" rel="noopener">List of overruled United States Supreme Court decisions</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>; names, citations and topic headings only), which adds statutory and recent overrulings.</p>
-          <p>Cross-check: ${fmt(O.cross.both)} of the overruling decisions are coded “precedent altered” in the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener">Supreme Court Database</a>; ${fmt(O.cross.flagged)} coded decisions name no overruled case in our sources, and ${fmt(O.cross.notflag)} overruling decisions are not coded. Opinion text: the Caselaw Access Project (Harvard Law School Library) and the Court’s own opinions. ${O.cross.unmatched} pairs name a decision that is not a case page on this site (summary dispositions and the like); they are listed as text. Built ${esc(O.gen)}.</p></div>
+          <p>Cross-check: ${fmt(O.cross.both)} of the overruling decisions are coded “precedent altered” in the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener">Supreme Court Database</a>; ${fmt(O.cross.flagged)} coded decisions name no overruled case in the source tables, and ${fmt(O.cross.notflag)} overruling decisions are not coded. Opinion text: the Caselaw Access Project (Harvard Law School Library) and the Court’s own opinions. ${O.cross.unmatched} pairs name a decision without a dedicated case page on this site; they are listed as text. Updated ${esc(O.gen)}.</p></div>
       </section></div>`;
     app.querySelector('[data-ov-search]').addEventListener('submit', e => { e.preventDefault(); location.hash = href({ q: e.target.q.value.trim() || undefined }); });
     const wire = (id, key) => app.querySelector('#' + id).addEventListener('change', e => { location.hash = href({ [key]: e.target.value || undefined }); });
@@ -1891,7 +1891,7 @@
     loadData('case-tags', 'CASE_TAGS').catch(() => null).then(CT => {
       const r = CT && CT[c.id], el = document.getElementById('case-subj');
       if (!r || !el) return;
-      el.innerHTML = `<div class="subj-note" role="note"><b>AI-picked</b> subjects from this case's summary; may contain errors.</div>
+      el.innerHTML = `<div class="subj-note" role="note"><b>AI-tagged</b> subjects from this case's summary; may contain errors.</div>
         <div class="tags">${r.map((x, i) => `<button type="button" class="tag subj" data-i="${i}" aria-expanded="false">${esc(x[0])}</button>`).join('')}</div><p class="subj-why" hidden></p>`;
       el.hidden = false;
       const why = el.querySelector('.subj-why');
@@ -1928,7 +1928,7 @@
           const xs = ((FC && FC[c.id]) || []).map(([aid, n]) => [byId.get(aid), n]).filter(([b]) => b), el = document.getElementById('case-ftcites');
           if (!xs.length || token !== routeToken || !el) return;
           const total = xs.reduce((t, [, n]) => t + n, 0);
-          el.innerHTML = `<h2>Secondary sources: cited in law reviews</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">Cited ${fmt(total)} time${total === 1 ? '' : 's'} in ${fmt(xs.length)} indexed article${xs.length === 1 ? '' : 's'} whose full text could be read. Most citations appear first.</p><div class="cards">${xs.slice(0, 6).map(([b]) => card(b)).join('')}</div>`;
+          el.innerHTML = `<h2>Secondary sources: cited in law reviews</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">Cited ${fmt(total)} time${total === 1 ? '' : 's'} across ${fmt(xs.length)} indexed article${xs.length === 1 ? '' : 's'} with full text. Most citations appear first.</p><div class="cards">${xs.slice(0, 6).map(([b]) => card(b)).join('')}</div>`;
         }).catch(() => {});
       }, () => {
         if (token !== routeToken) return;
@@ -1950,7 +1950,7 @@
       flag.innerHTML = (ob.length ? `<div class="pending-banner overruled"><b>Overruled</b><span>Overruled ${ob.map(p => (p.p ? 'in part by ' : 'by ') + ovCase(p.g) + ovMark(p)).join('; ')}.${more}</span></div>` : '')
         + (ov.length ? `<div class="pending-banner overrules"><b>Overrules</b><span>This decision overruled ${ov.map(p => ovCase(p.o) + (p.p ? ' (in part)' : '') + ovMark(p)).join('; ')}.${ob.length ? '' : more}</span></div>` : '')
         + (OVX.rep || []).filter(r => r.c[0] === c.id).map(r => `<div class="pending-banner repud"><b>Repudiated</b><span>Repudiated (per Constitution Annotated): ${esc(r.k.toLowerCase())}${r.by.length ? ' by ' + r.by.map(ovCase).join('; ') : ''}. <q>${esc(r.q)}</q> <a class="ov-all" href="#/overruled">Details →</a></span></div>`).join('')
-        + (!ob.length && !ov.length && OVX.flag.includes(c.id) ? `<div class="pending-banner overrules"><b>Precedent</b><span>The Supreme Court Database codes this decision as altering an earlier precedent, but no overruled case is named in our sources.${more}</span></div>` : '');
+        + (!ob.length && !ov.length && OVX.flag.includes(c.id) ? `<div class="pending-banner overrules"><b>Precedent</b><span>The Supreme Court Database codes this decision as altering an earlier precedent, though no specific overruled case is named in the source tables.${more}</span></div>` : '');
     }
     function drawPrecedents() {
       const el = document.getElementById('prec-body');
@@ -2848,7 +2848,7 @@
         <form class="stat-search" data-stat-search><input type="search" name="q" value="${esc(params.get('q') || '')}" placeholder="Find a statute, e.g. Voting Rights Act" aria-label="Find a statute"></form>
         <div class="suggest" data-keep-scroll style="margin:14px 0 6px"><a class="chip ${!tag ? 'on' : ''}" href="${hashFor('statutes', { sort, q: q || undefined })}">All · ${ST.statutes.length}</a>${tags.map(t => `<a class="chip ${tag === t ? 'on' : ''}" href="${hashFor('statutes', { tag: t, sort, q: q || undefined })}">${esc(statTagName(t))} · ${ST.statutes.filter(s => s.tags.includes(t)).length}</a>`).join('')}</div>
         <div class="seg stat-sort" data-keep-scroll role="group" aria-label="Sort"><a class="${sort === 'cases' ? 'on' : ''}" href="${hashFor('statutes', { tag: tag || undefined, q: q || undefined, sort: 'cases' })}">Most cases</a><a class="${sort === 'az' ? 'on' : ''}" href="${hashFor('statutes', { tag: tag || undefined, q: q || undefined, sort: 'az' })}">A–Z</a></div>
-        <div class="stat-grid">${list.map(s => `<a class="stat-card" href="#/statutes/${esc(s.id)}"><b>${esc(s.n)}</b><p>${esc(s.blurb)}</p><span>${s.cases.length ? `${fmt(s.cases.length)} case${s.cases.length === 1 ? '' : 's'}` : 'No cases on the site yet'} · ${s.tags.map(statTagName).map(esc).join(', ')}</span></a>`).join('') || '<p class="muted-line">No statutes match.</p>'}</div>
+        <div class="stat-grid">${list.map(s => `<a class="stat-card" href="#/statutes/${esc(s.id)}"><b>${esc(s.n)}</b><p>${esc(s.blurb)}</p><span>${s.cases.length ? `${fmt(s.cases.length)} case${s.cases.length === 1 ? '' : 's'}` : 'No indexed cases'} · ${s.tags.map(statTagName).map(esc).join(', ')}</span></a>`).join('') || '<p class="muted-line">No statutes match.</p>'}</div>
         <p class="attrib" style="margin-top:24px">${esc(ST.src)}</p>
       </section></div>`;
     app.querySelector('[data-stat-search]').addEventListener('submit', e => { e.preventDefault(); location.hash = hashFor('statutes', { tag: tag || undefined, sort, q: e.target.q.value.trim() || undefined }); });
@@ -2893,7 +2893,7 @@
         <h2>Notes of decisions <small>(${fmt(cs.length)} Supreme Court cases)</small></h2>
         ${cs.length ? `<p class="muted-line" style="margin-top:-6px">Ranked by later citations. ${s.coded ? `${fmt(s.coded)} turned on this statute according to the Supreme Court Database; the rest name it in their summaries.` : 'Cases whose summaries name this statute.'}</p>
           <ul class="stat-cases">${shown.map(c => { const m = I.c[c.id]; return `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a>${c.ds ? `<p>${esc(c.ds.length > 220 ? c.ds.slice(0, 220).replace(/\s+\S*$/, '') + '…' : c.ds)}</p>` : ''}${m ? `<em>${fmt(m[2])} later citations</em>` : ''}</li>`; }).join('')}</ul>
-          ${!all && cs.length > 25 ? `<a class="btn btn-ghost" href="${hashFor('statutes/' + s.id, { all: 1 })}">Show all ${fmt(cs.length)} cases</a>` : ''}` : '<p class="muted-line">No cases on the site name this statute yet.</p>'}
+          ${!all && cs.length > 25 ? `<a class="btn btn-ghost" href="${hashFor('statutes/' + s.id, { all: 1 })}">Show all ${fmt(cs.length)} cases</a>` : ''}` : '<p class="muted-line">No indexed cases name this statute.</p>'}
         <div id="stat-opn"></div>
       </div>
       <aside>
@@ -3227,7 +3227,7 @@
         <h2>Law review book reviews</h2>
         ${revs.length ? `<div class="cards">${revs.map(a => card(a)).join('')}</div>` : ''}
         ${b.oaReviews ? `${revs.length ? '<h3 style="margin-top:18px">More reviews</h3>' : ''}<ul class="mini-list">${b.oaReviews.map(r => `<li><a class="t" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.t)}</a><div class="m">${esc((r.a || []).join(', '))}${r.j ? ' · ' + esc(r.j) : ''}${r.y ? ' ' + r.y : ''}</div></li>`).join('')}</ul><p class="attrib">Reviews outside this index, found through OpenAlex; open a link to confirm it is about this book.</p>` : ''}
-        ${!revs.length && !b.oaReviews ? '<p class="muted-line">No reviews of this book are in the index yet. Try the searches below.</p>' : ''}
+        ${!revs.length && !b.oaReviews ? '<p class="muted-line">No reviews of this book are in the index. Try the searches below.</p>' : ''}
         <div class="actions" style="margin-top:14px">
           <a class="btn btn-ghost btn-sm" href="${esc(b.scholar)}" target="_blank" rel="noopener">Find reviews on Google Scholar ↗</a>
           <a class="btn btn-ghost btn-sm" href="${esc(b.jstor)}" target="_blank" rel="noopener">Search JSTOR ↗</a>
@@ -3739,7 +3739,7 @@
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Rules &amp; guides</span></div>
         <h1>Rules &amp; guides</h1>
         <p>How the Supreme Court works, in its own words: the Rules of the Court, the Clerk&rsquo;s Office guides that lawyers use to file and argue a case, the codes of conduct for federal judges and the Chief Justice&rsquo;s Year-End Reports on the federal judiciary. Read them here with highlights and notes, as in the <a href="#/library">library</a>. The Federal Rules of Appellate, Civil and Criminal Procedure and Evidence are under <a href="#/code/28a">Statutes</a>.</p>${scotusTabs('court')}</div>
-      <section class="section" style="padding-top:26px">${books.length ? `<div class="jgrid">${books.map(card).join('')}</div>` : '<p>These documents are being added.</p>'}
+      <section class="section" style="padding-top:26px">${books.length ? `<div class="jgrid">${books.map(card).join('')}</div>` : '<p>No documents are currently listed.</p>'}
         <p class="attrib" style="margin-top:22px">Works of the federal judiciary are U.S. government works, not subject to copyright. Sources: <a href="https://www.supremecourt.gov/FilingAndRules/Rules_Guidance.aspx" target="_blank" rel="noopener">Supreme Court of the United States</a>, <a href="https://www.uscourts.gov/judges-judgeships/code-conduct-united-states-judges" target="_blank" rel="noopener">uscourts.gov</a>.</p></section>
     </div>`;
   }

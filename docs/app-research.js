@@ -240,10 +240,10 @@
         <div class="rc-tools"><button class="btn btn-ghost btn-sm" id="rc-copy">Copy as text</button><button class="btn btn-ghost btn-sm" id="rc-csv">Download CSV</button></div>
         <div class="st-scroll"><table class="st-table ov-table rc-table"><thead><tr><th>Authority</th><th>Citation</th><th>Year</th><th>Times</th><th>Status</th></tr></thead><tbody>
         ${rows.map(({ f, st }) => `<tr class="${st.over.length ? 'rc-bad' : ''}"><td data-l="Authority"><a href="${caseHref(f.e[0])}">${esc(f.e[1])}</a>${f.warn ? `<div class="rc-warn">⚠ ${esc(f.warn)}</div>` : ''}</td><td data-l="Citation">${esc(f.e[2] || '—')}</td><td data-l="Year">${esc(f.e[3])}</td><td data-l="Times">${f.n}<span class="rc-how"> (${esc(how(f))})</span></td><td data-l="Status">${badge(st)} ${ctrBadge(st.citator)}</td></tr>`).join('')}
-        </tbody></table></div>` : '<p class="muted-line">No Supreme Court cases were recognised. Check that citations include the reporter (for example “410 U.S. 113”) or a full case name with “v.”.</p>'}
+        </tbody></table></div>` : '<p class="muted-line">No Supreme Court cases were recognized. Check that citations include the reporter (for example “410 U.S. 113”) or a full case name with “v.”.</p>'}
         ${R.unmatched.length ? `<h2 class="rc-h">Not matched</h2><p class="muted-line">These look like citations but are not among the ${fmt(I.byId.size)} Supreme Court cases here, or are ambiguous. Lower-court, state and statutory authorities are not checked.</p>
           <ul class="mini-list rc-un">${R.unmatched.map(u => `<li><span class="t">${esc(u.shown)}${u.n > 1 ? ` ×${u.n}` : ''}</span><div class="m">${esc(u.why)}${u.cands.length ? ' Possible: ' + u.cands.map(e => `<a href="${caseHref(e[0])}">${esc(e[1])}${e[2] ? ', ' + esc(e[2]) : ''}</a>`).join('; ') : ''}</div></li>`).join('')}</ul>` : ''}
-        ${R.lower.length ? `<h2 class="rc-h">Lower-court cases (not in our database)</h2><p class="muted-line">Federal court of appeals and district court citations. This site covers Supreme Court cases only, so these are listed for your own cite-check, not verified.</p>
+        ${R.lower.length ? `<h2 class="rc-h">Lower-court cases (not checked)</h2><p class="muted-line">Federal court of appeals and district court citations. This checker verifies Supreme Court cases only, so these are listed for your own cite-check.</p>
           <ul class="mini-list rc-un">${R.lower.map(l => `<li><span class="t">${l.shown ? esc(l.shown) + ', ' : ''}${esc(l.cite)}</span></li>`).join('')}</ul>` : ''}
         ${R.other.length ? `<p class="muted-line">Other reporters found, not checked: ${R.other.slice(0, 20).map(esc).join('; ')}${R.other.length > 20 ? '…' : ''}.</p>` : ''}
         <div id="rc-also"></div>
@@ -300,7 +300,7 @@
         <div class="dv-cite-btns"><button class="btn btn-ghost btn-sm" data-copy="${esc(cite)}" data-what="Citation">Copy citation</button><button class="btn btn-ghost btn-sm" data-copy="${esc(bib)}" data-what="BibTeX">Copy BibTeX</button><a class="btn btn-ghost btn-sm" href="downloads/CITATION.cff" download>CITATION.cff</a><a class="btn btn-ghost btn-sm" href="downloads/versions.json" download>All versions (JSON)</a></div></div>
         <p class="muted-line">If you use the case or trends files, cite the Supreme Court Database as well.</p>
         ${(D.history || []).length ? `<details${(D.history || []).length < 2 ? '' : ' open'}><summary>Change notes</summary><ul class="dv-notes">${D.history.map(h => `<li><b>${esc(h.v)}</b> <span class="muted-line">${esc(h.date)}</span><ul>${(h.notes || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul></li>`).join('')}</ul></details>` : ''}` : ''}
-        <h2>Credits and licence</h2>
+        <h2>Credits and license</h2>
         <ul>
           <li><b>Supreme Court Database</b> (Harold J. Spaeth et al., Washington University Law): case identifiers, Terms, dates, issue areas, votes and precedent-alteration codes. Cite it if you use the case or trends files.</li>
           <li><b>Constitution Annotated</b> (Congressional Research Service, Library of Congress): the table of overruled decisions. A U.S. government work, public domain.</li>
@@ -311,7 +311,7 @@
         <p>The compilation (matching, checking and layout) is Lex Constitutio’s. Use it freely for research and teaching with credit to <em>Lex Constitutio</em> and the sources above; the sources’ own terms apply to their parts.</p>
         <h2>Feeds</h2>
         <p>Atom feeds, updated whenever the site’s data is refreshed. Paste an address into any feed reader.</p>
-        ${main.length ? `<ul class="rc-feeds">${main.map(frow).join('')}</ul>` : '<p class="muted-line">Feeds are not built yet.</p>'}
+        ${main.length ? `<ul class="rc-feeds">${main.map(frow).join('')}</ul>` : '<p class="muted-line">No feeds available.</p>'}
         ${topics.length ? `<details><summary>One feed per topic (${topics.length})</summary><ul class="rc-feeds">${topics.map(frow).join('')}</ul></details>` : ''}
         ${authors.length ? `<details><summary>One feed per frequent author (${authors.length})</summary><p class="muted-line">Authors with 15 or more articles in the index. Other authors’ pages have no feed.</p><ul class="rc-feeds">${authors.map(frow).join('')}</ul></details>` : ''}
       </div></div>`;

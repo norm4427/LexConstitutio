@@ -10,7 +10,7 @@
   const f3 = x => x == null ? '—' : x.toFixed(3);
   const splitLab = (r, n = 9) => r == null ? '—' : r * 2 > n ? `Reverse ${r}–${n - r}` : `Affirm ${n - r}–${r}`;
   const STAGE = F => Object.fromEntries(F.stages);
-  const commitLink = s => s && s.commit ? `<a href="${REPO}/blob/${esc(s.commit)}/docs/data/models.js" target="_blank" rel="noopener" title="The model file as published in this commit">${esc(s.commit.slice(0, 7))}</a>` : '';
+  const commitLink = s => s && s.commit ? `<a href="${REPO}/blob/${esc(s.commit)}/docs/data/models.js" target="_blank" rel="noopener" title="View this published forecast snapshot">${esc(s.commit.slice(0, 7))}</a>` : '';
   const winnerTxt = o => o.kind === 'rev' ? 'Reversed or vacated' : o.kind === 'aff' ? 'Affirmed' : o.kind === 'mixed' ? 'Affirmed in part, reversed or vacated in part' : 'Dismissed';
   const latestStage = (F, c) => [...F.stages].reverse().map(s => s[0]).find(k => c.snaps[k]);
 
@@ -54,7 +54,7 @@
         <h2>Pending cases: forecasts locked so far</h2>
         ${pending.length ? `<ul class="fc-list">${pending.map(c => caseRow(F, c, ST)).join('')}</ul>` : '<p class="muted-line">No pending case has a frozen forecast yet.</p>'}
         <details class="st-method"><summary>How the record is kept</summary>
-          <p>The vote model’s forecasts are published in the file <code>data/models.js</code>, and every published version stays in the site’s <a href="${REPO}/commits/main/docs/data/models.js" target="_blank" rel="noopener">public history on GitHub</a>. For each stage of a case, the frozen forecast is the version published on or before that day. Each snapshot is written once to a log in which every line carries a fingerprint of the line before it, so a changed or deleted entry would show. Anyone can check a snapshot by opening its commit.</p>
+          <p>Every published version of the vote model’s forecasts stays in the site’s <a href="${REPO}/commits/main/docs/data/models.js" target="_blank" rel="noopener">public revision history</a>. Each stage’s forecast is the version published on or before that day, logged once in a tamper-evident hash chain, so anyone can check that it was not altered after the fact.</p>
           <p><b>Scores.</b> “Winner right” counts a forecast as right when it gave the winning side more than 50%. The Brier score is the average squared gap between the forecast chance of reversal and what happened (1 or 0): 0.25 is what a coin flip earns, and lower is better. “Exact split right” asks whether the single likeliest split (such as 6–3 to reverse) was the actual one. Partial reversals count as wins for the petitioner, as in the Supreme Court Database; dismissed cases are not scored.</p>
           <p><b>Outcomes</b> come from the Supreme Court Database once a release covers the case, and until then from the judgment line of the Court’s slip opinion; each justice’s vote comes from the opinion’s lineup.</p>
           <p class="attrib">${esc(F.src)} A statistical estimate, not anyone’s forecast and not legal advice.</p>
@@ -66,7 +66,7 @@
     const o = c.out, last = latestStage(F, c), s = c.snaps[last];
     const right = o && s && s.pRev != null ? ((s.pRev >= 0.5) === (o.kind !== 'aff')) : null;
     const chips = F.stages.filter(([k]) => c.snaps[k]).map(([k, lab]) => { const x = c.snaps[k];
-      return `<span class="fc-chip" title="${esc(lab)}: frozen from the model published ${esc(fmtDate(x.asOf))} (commit ${esc(x.commit.slice(0, 7))})"><b>${esc(lab)}</b>${x.pRev != null ? `${pct(x.pRev)} reverse` : esc(splitLab(x.top && x.top[0]))}</span>`; }).join('');
+      return `<span class="fc-chip" title="${esc(lab)}: frozen from the forecast published ${esc(fmtDate(x.asOf))}"><b>${esc(lab)}</b>${x.pRev != null ? `${pct(x.pRev)} reverse` : esc(splitLab(x.top && x.top[0]))}</span>`; }).join('');
     return `<li class="fc-row"><div class="fc-h"><a href="#/case/${esc(c.id)}">${esc(c.n)}</a><span class="muted-line">No. ${esc(c.d)}${c.dec ? ' · decided ' + esc(fmtDate(c.dec)) : ''}</span>
       ${o ? `<span class="st-pill ${o.kind === 'aff' ? 'aff' : 'rev'}">${esc(winnerTxt(o))}${o.r != null && o.n ? ' ' + (o.kind === 'aff' ? `${o.n - o.r}–${o.r}` : `${o.r}–${o.n - o.r}`) : ''}</span>${right != null ? `<span class="fc-mark ${right ? 'ok' : 'miss'}">${right ? 'Called it' : 'Missed'}</span>` : ''}` : ''}</div>
       <div class="fc-chips">${chips}</div></li>`;
