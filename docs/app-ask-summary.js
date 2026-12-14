@@ -85,8 +85,8 @@ If the passages do not answer the question, write only: The sources do not answe
       return;
     }
     const ok = localStorage.getItem(CONSENT) === '1';
-    el.innerHTML = `<div class="ra-gen-box"><button type="button" class="btn btn-ghost btn-sm" data-gen>Write a short AI summary of these sources</button>
-      <span class="ra-gen-note">${ok ? 'Runs in your browser with the model already downloaded.' : 'Runs in your browser. The first time it downloads a language model of about 1 GB, which your browser keeps.'}</span></div>`;
+    el.innerHTML = `<div class="ra-gen-box"><button type="button" class="btn btn-ghost btn-sm" data-gen>${ok ? 'Write a short AI summary of these sources' : 'Write a short AI summary (one-time 1 GB download)'}</button>
+      <span class="ra-gen-note">${ok ? 'Runs in your browser with the model already downloaded.' : 'Nothing downloads unless you press the button. The first time, your browser downloads a language model of about 1 GB and keeps it, so later summaries start at once. Best on Wi-Fi.'}</span></div>`;
     el.querySelector('[data-gen]').addEventListener('click', () => run(el, ctx));
   }
 
