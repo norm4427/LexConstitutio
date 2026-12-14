@@ -158,3 +158,8 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
   - Keep the owner's email out of requests and files.
   - Only public-domain material goes to R2.
 - Never run `scripts/open_copies.py`.
+
+## Dec 14 2026: AI brief review stopped; research assistant phase 3 on a branch
+- **AI briefs:** Sonnet reviewed 269 of the 601 live local-model briefs against the opinions (`scripts/review_ai_briefs.py`, batches and verdicts in `data/raw/aibriefs/review/`): 87 fine, 172 corrected (fixes re-checked for verbatim quotes and the SCDB outcome), 10 held off the site for a wrong holding. Reviewed briefs say so in their AI notice. The owner stopped the review (too much usage: about 10% of the week). 332 remain unreviewed and live; whether to take them offline is his call. Brief writing had restarted Dec 11 because `data/raw/aibriefs/PAUSED` was missing; the flag is back and the job was stopped.
+- **Research assistant:** Codex's passage checks are live; quote lines no longer print "No exact match" under summaries. Phase 3 (optional in-browser AI summary, WebLLM + Qwen2.5 1.5B, checker drops unsupported sentences, hidden on phones) is on branch `ask-summary`, not merged: it needs one real run with the ~1 GB model, which waits for the owner's OK.
+- **Checkout note:** the main checkout's `main` had diverged from origin (an unpushed local commit "Circuit courts: daily refresh from the courts' opinion feeds", and uncommitted work Codex has since pushed). Left untouched; my commits went through a worktree at `../lc-wt`.
