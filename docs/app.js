@@ -724,6 +724,9 @@
         + (by.length ? `<h2>Cited by</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(by.length)} later article${by.length === 1 ? '' : 's'} in this index cite${by.length === 1 ? 's' : ''} this one in ${by.length === 1 ? 'its' : 'their'} footnotes.</p>${cardsOf(by.map(b => [b, 0]), 'ft-by', 6)}` : '')
         + `<p class="attrib">Taken from the footnotes of the free full texts linked on this site.</p>`;
       el.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => { const x = document.getElementById(b.dataset.more + '-rest'); if (x) x.hidden = false; b.closest('p').remove(); }));
+      if (a.y && !a.rv && !a.cx && by.some(b => b.y >= a.y && !b.rv && !b.cx)) {
+        el.insertAdjacentHTML('afterbegin', `<p><a class="link-arrow" href="${hashFor('impact', { view: 'trends', paper: a.id })}">Citations by year →</a></p>`);
+      }
       // "Also consider": cases often cited with the ones this article cites (app-research.js)
       if (cases.length && window.LexResearch && LexResearch.alsoForArticle) {
         const d = document.createElement('div'); d.className = 'art-also'; el.appendChild(d);
@@ -837,6 +840,7 @@
       if (!e) return;
       const aff = document.getElementById('author-aff');
       if (aff && e.s) aff.innerHTML = `<span class="aff-name">${esc(e.s)}</span> <span class="aff-src">per <a href="https://openalex.org/${esc(e.o)}" target="_blank" rel="noopener">OpenAlex</a>, ${e.sy}</span>`;
+      if (aff && e.o) aff.insertAdjacentHTML('afterend', `<a class="link-arrow" href="${hashFor('impact', { view: 'trends', scholar: e.o })}">Explore scholar citations →</a>`);
       const ot = document.getElementById('author-oa-topics');
       if (ot && e.ot && e.ot.length) { ot.hidden = false; ot.innerHTML = `<span class="ac-k">Topics per OpenAlex</span><div class="tags">${e.ot.map(t => `<span class="tag tag-oa">${esc(t)}</span>`).join('')}</div>`; }
       const am = document.getElementById('author-amicus');
@@ -1020,11 +1024,23 @@
     return `<div class="subtabs">
       <a href="${hashFor('search', topic ? { topic } : {})}" class="${active === 'all' ? 'on' : ''}">All articles</a>
       <a href="${hashFor('impact', topic ? { topic } : {})}" class="${active === 'impact' ? 'on' : ''}">Most influential</a>
+      <a href="#/impact?view=trends" class="${active === 'trends' ? 'on' : ''}">Citation trends</a>
       <a href="#/topics" class="${active === 'topics' ? 'on' : ''}">Topics</a>
       <a href="#/journals" class="${active === 'journals' ? 'on' : ''}">Journals</a>
     </div>`;
   }
   function viewImpact(params) {
+    if (params.get('view') === 'trends') {
+      app.innerHTML = `<div class="fade-in"><div class="page-head">
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/search">Articles</a><span>/</span><span>Citation trends</span></div>
+        <h1>Citation trends</h1><p>These counts come from the footnotes of free full texts in this index. An article citing another article counts once, even if it cites it repeatedly. Coverage varies by journal and year. Book reviews, excluded records, undated articles and citations to later years are omitted.</p>
+        ${articleTabs('trends')}</div><div id="scholar-trends" aria-live="polite">Loading citation trends…</div></div>`;
+      const el = document.getElementById('scholar-trends');
+      Promise.all([loadData('scholar-trends', 'SCHOLAR_TRENDS'), loadScriptOnce('app-scholar-trends.js')]).then(([data]) => {
+        if (el.isConnected) window.LexScholarTrends(el, data, params, { esc, fmt, hashFor, articleHref, authorHref, byId, normName, pager, bindPager });
+      }).catch(() => { el.textContent = 'Citation trends could not load. Refresh the page to try again.'; });
+      return;
+    }
     const topic = params.get('topic') || '', dec = +params.get('dec') || 0, j = params.get('j') || '';
     const page = Math.max(1, +params.get('page') || 1);
     const tset = topicSet(topic);

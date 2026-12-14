@@ -351,3 +351,7 @@ Run `node tests/doctrine-timelines.cjs` after updating leading cases, articles o
 ### Circuit forecasts
 
 Run `python scripts/circuit_forecasts.py` after rebuilding the circuit index or updating Supreme Court links, then `python scripts/test_circuit_forecasts.py`. The 730-day outcome is an indexed Supreme Court decision. Rolling annual tests compare predictions with the historical rate.
+
+### Scholarly citation trends
+
+Run `python scripts/build_scholar_trends.py` after updating article records, author identities or full-text citation shards. Verify annual counts, ranking and scholar links with `node tests/scholar-trends.cjs`.
