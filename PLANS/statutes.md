@@ -168,3 +168,9 @@ the CC BY "open-us-law" dataset (built by scraping state sites whose terms vary;
 3. Related regulations (eCFR).
 4. State codes, one adapter at a time, each after a license check recorded here.
 5. Refresh: rerun on each new OLRC release point and after circuit index refreshes (runner, monthly).
+
+## December 13, 2026 - Kentucky and Missouri
+Official LRC section PDFs and Missouri Revisor section HTML. The fetchers document site terms and access checks.
+Use the public-domain statutory text only, excluding publisher commentary and case annotations. Link to the originals.
+Kentucky omits conflicting PDF numbers and the evidence rules. Missouri uses source links for tables, ambiguous
+numbers and failed text comparisons. Both are statute-only builds, without constitutions or case-citation indexing.

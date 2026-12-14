@@ -217,6 +217,12 @@
     d = NVJ && /^nev(?:ada|\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d) return secHref('nvcons', `${/^\d/.test(d[1]) ? ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'][+d[1]] || d[1] : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
     const ROMX = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
+    d = /^(KRS|Ky\.?\s*Rev\.?\s*Stat\.?|RSMo\.?|Mo\.?\s*Rev\.?\s*Stat\.?)\s*§*\s*(\d+[a-z]?)\.(\d+[a-z]?(?:-\d+[a-z]?)?)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
+    if (d) {
+      const state = window.USC_STATES?.[/^k/i.test(d[1]) ? 'ky' : 'mo'];
+      const chapter = d[2].toUpperCase(), title = state?.chmap?.[chapter];
+      if (title) return secHref(title, chapter + '.' + d[3].toUpperCase(), (d[4].match(/\w+/g) || []).join('/'));
+    }
     const MNJ = window.USC_STATES && window.USC_STATES.mn;
     d = MNJ && /^(?:minn(?:esota|\.)?\s*stat(?:utes|s?\.)?(?:\s*ann(?:otated|\.)?)?|m\.?\s?s\.?\s?a\.?)\s*§*\s*(\d{1,3}[a-z]?)\.(\d{1,5}(?:-\d{1,3})?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d && MNJ.chmap && MNJ.chmap[d[1].toUpperCase()]) return secHref(MNJ.chmap[d[1].toUpperCase()], `${d[1].toUpperCase()}.${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
@@ -309,7 +315,7 @@
       const E = Object.entries(ST);
       const tot = E.reduce((a, [, J]) => a + J.titles.reduce((b, x) => b + x.live, 0), 0);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/code">Statutes</a><span>/</span><span>State codes</span>', 'State codes',
-        `${E.length} state and local codes and the state constitutions, ${fmt(tot)} sections in force, each from the official free source. Every section shows its text, its history and the Supreme Court and circuit decisions on this site that cite it.`)}
+        `${E.length} state and local codes and the state constitutions, ${fmt(tot)} sections in force, each from the official free source. Coverage of history, notes and citing decisions varies by state.`)}
         <section class="section code-home">
           <form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (Tex. Penal Code 19.02, N.Y. Const. art. I, § 12, NRS 200.010)" aria-label="Find a state statute by citation"><button class="btn btn-primary">Go</button></form>
           <p class="code-miss muted-line" hidden></p>
@@ -324,7 +330,7 @@
     Promise.all([titles(), states(), counts()]).then(([T, ST]) => {
       const J = ST[j];
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><a href="#/code/states">State codes</a><span>/</span><span>${esc(J.short)}</span>`, esc(J.name),
-        `${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections in force${J.through ? `, current through ${esc(fmtDate(J.through))}` : ''}${J.law ? ` (${esc(J.law)})` : ''}. Each section shows its text, its history, the official notes, and the decisions on this site that cite it.`)}
+        `${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections${J.textOnly ? '' : ' in force'}${J.through ? `, current through ${esc(fmtDate(J.through))}` : ''}${J.law ? ` (${esc(J.law)})` : ''}. ${J.textOnly ? 'Search by citation or heading. Check the official source for updates and notes.' : 'Each section shows its text, its history, the official notes, and the decisions on this site that cite it.'}`)}
         <section class="section code-home"><form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (${esc(J.cite)} ${esc(J.ex || '')}) or words from a heading" aria-label="Search"><button class="btn btn-primary">Search</button></form>
         <div class="code-titles" style="margin-top:18px">${J.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b${String(x.num).length > 3 && !/cons$/.test(x.t) ? ' class="code-num-long"' : ''}>${/cons$/.test(x.t) ? '<svg class="code-quill" viewBox="0 0 24 24" aria-label="Constitution" role="img"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>' : esc(x.num)}</b><span>${esc(x.h)}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}</em></a>`).join('')}</div>
         <p class="attrib">${esc(J.src)} <a href="${esc(J.home)}" target="_blank" rel="noopener">Official site ↗</a></p></section></div>`;
@@ -353,7 +359,7 @@
       };
       const nodeAt = path => path.split('.').slice(1).reduce((n, i) => n[3][+i], ['', '', '', O.tree]);
       app.innerHTML = `<div class="fade-in">${head(J ? `<a href="#/code">Statutes</a><span>/</span><a href="#/code/${esc(J.key)}">${esc(J.short)}</a><span>/</span><span>${esc(tlab(J, t))}</span>` : `<a href="#/code">U.S. Code</a><span>/</span><span>Title ${esc(t.replace(/a$/, ' App.'))}</span>`,
-        J ? (J.codes ? esc((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + meta.h) : /cons$/.test(t) ? esc(meta.h) : `${esc(J.short)} ${esc(J.tl || 'Title')} ${esc(J.num)}: ${esc(meta.h)}`) : `Title ${esc(t.replace(/a$/, ' Appendix'))}: ${esc(tcase(meta.h))}`, `${fmt(meta.live)} sections in force${meta.n > meta.live ? `, plus ${fmt(meta.n - meta.live)} repealed, transferred or omitted` : ''}. ${J ? '' : meta.pos ? 'This title has been enacted as positive law: its text is the law itself.' : 'This title is not positive law: it is prima facie evidence of the law, whose authority is the Statutes at Large.'}`)}
+        J ? (J.codes ? esc((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + meta.h) : /cons$/.test(t) ? esc(meta.h) : `${esc(J.short)} ${esc(J.tl || 'Title')} ${esc(J.num)}: ${esc(meta.h)}`) : `Title ${esc(t.replace(/a$/, ' Appendix'))}: ${esc(tcase(meta.h))}`, J?.textOnly ? `${fmt(meta.live)} active sections, ${fmt(meta.n - meta.live)} other entries.` : `${fmt(meta.live)} sections in force${meta.n > meta.live ? `, plus ${fmt(meta.n - meta.live)} repealed, transferred or omitted` : ''}. ${J ? '' : meta.pos ? 'This title has been enacted as positive law: its text is the law itself.' : 'This title is not positive law: it is prima facie evidence of the law, whose authority is the Statutes at Large.'}`)}
         <section class="section code-body">
           <div class="code-tools"><input type="search" class="input" id="code-filter" placeholder="Filter this title by heading or number" aria-label="Filter sections"><button class="btn btn-ghost" id="code-expand">Expand all</button></div>
           <div id="code-tree">${kids(O.tree, '')}</div>

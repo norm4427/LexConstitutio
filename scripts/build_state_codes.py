@@ -5761,7 +5761,17 @@ def pa_xref(h, ttl, haveT):
     return re.sub(r'\b([Ss]ections?\s+)((?:\d+(?:\.\d+)?[A-Za-z]?(?:\s*,\s*(?:and\s+)?|\s+and\s+)?)+?)(\s+of\s+(?:this\s+title|Title\s+\d+))', run, h)
 
 
-ADAPTERS = {'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl, 'nc': build_nc, 'ny': build_ny, 'wi': build_wi, 'nv': build_nv, 'mn': build_mn, 'ct': build_ct, 'pa': build_pa}
+def build_mo():
+    from missouri_adapter import build_mo as build
+    return build()
+
+
+def build_ky():
+    from kentucky_adapter import build_ky as build
+    return build()
+
+
+ADAPTERS = {'mo': build_mo, 'ky': build_ky, 'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl, 'nc': build_nc, 'ny': build_ny, 'wi': build_wi, 'nv': build_nv, 'mn': build_mn, 'ct': build_ct, 'pa': build_pa}
 
 
 def main():
