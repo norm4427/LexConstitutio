@@ -1816,6 +1816,7 @@
           ${c.s === 1 ? '' : `<a class="btn btn-ghost" href="https://www.oyez.org/cases/${esc(c.id)}" target="_blank" rel="noopener">Oyez ↗</a>`}
         </div>
         ${c.h ? `<h2>Holding <small>(supremecourt.gov)</small></h2><div class="callout">${esc(c.h)}</div>` : ''}
+        <div id="case-revisions" hidden></div>
         <div id="case-live"><h2>Case summary</h2><p class="muted-line"><span class="spinner sm"></span> Loading facts, question and conclusion from Oyez…</p></div>
         <div id="case-audio"></div>
         </div>
@@ -1835,6 +1836,20 @@
     </div></div>`;
 
     if (window.LexCasebooks) LexCasebooks.mountCase(document.getElementById('case-cb'), c);   // "Add to casebook" (app-casebooks.js)
+    if (+c.t >= 2021 && c.dec) {
+      const slot = document.getElementById('case-revisions');
+      loadData('opinion-revisions', 'OPINION_REVISIONS').then(records => {
+        const r = records[c.id];
+        if (!r || !slot.isConnected) return;
+        const print = !!r.edits;
+        const label = print ? 'Later print · ' + r.edits.length + ' locations' : 'Revised slip opinion · ' + fmtDate(r.date);
+        slot.innerHTML = `<details class="callout"><summary style="cursor:pointer"><b>Opinion revisions</b> · ${esc(label)}</summary>
+          ${print ? '<ol>' + r.edits.map(line => '<li>' + esc(line) + '</li>').join('') + '</ol>' : '<p>The Court marked changes to the earlier slip opinion in its comparison PDF.</p>'}
+          <p><a href="${esc(r.url)}" target="_blank" rel="noopener">${print ? 'Read the Reporter’s Note' : 'View the Court’s redline'} ↗</a></p>
+          <small>Selected changes documented by the <a href="https://www.supremecourt.gov/opinions/definitions.aspx" target="_blank" rel="noopener">Supreme Court</a>. Routine formatting changes are omitted.</small></details>`;
+        slot.hidden = false;
+      }).catch(() => {});
+    }
     // the court of appeals decision the Court reviewed (app-circuits.js, data/sc-lower.js)
     { const tk = routeToken; loadScriptOnce('app-circuits.js').then(() => { if (tk === routeToken) window.LexCircuits.mountBelow(document.getElementById('case-below'), c.id); }).catch(() => {}); }
     // U.S. Code sections and federal rules the opinion cites (app-code.js, usc/bycase on the R2 mirror)

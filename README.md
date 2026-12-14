@@ -339,3 +339,7 @@ OpenAlex (`oaReviews`), and OpenAlex citation counts for books that have none (n
 - **AI abstracts for articles without a real one (Articles):** `abstract_quality.py` classifies each abstract in `articles.js` (none, under 150 characters, citation/review header, JSTOR boilerplate = not real). `local_llm_abstracts.py` has the local model (qwen3:8b) write a 2-4 sentence abstract from the article's CORE full text (`data/raw/core/txt`), kept only if it passes mechanical checks (length, every "X v. Y" and 3-digit number in the text, content words in the text); review store `data/raw/abstracts/local_abstracts.json`, `--publish` writes `docs/data/ab-ai.js`, and article pages show those under the label "AI-generated summary (local model), not the author's abstract". Worker job 17 runs it after the briefs job; flag file `data/raw/abstracts/PAUSED` stops it.
 
 For Kentucky and Missouri run fetch_kentucky_code.py and fetch_missouri_code.py from scripts, then python scripts/build_state_codes.py ky mo (kentucky_adapter.py requires PyMuPDF, missouri_adapter.py reads HTML). Rebuild heading search and upload with the other state codes.
+
+### Opinion revisions
+
+Run `python scripts/build_opinion_revisions.py` with PyMuPDF to rebuild selected case-page changes. It caches official PDFs under data/raw/opinion-revisions. Check the last-page Reporter’s Note and its number of locations before adding a print. Verify redline dates and docket numbers against the Court’s term table. Coverage is selective.
