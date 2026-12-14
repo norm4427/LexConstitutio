@@ -136,7 +136,7 @@
   function gridHtml(G) {
     if (!G.courts.length) return '<p class="muted-line">No citing decisions to chart.</p>';
     const max = Math.max(1, ...[...G.rowsOf.values()].flatMap(m => [...m.values()]));
-    const cell = n => n ? `<td class="cit-gc" style="--a:${(0.12 + 0.88 * n / max).toFixed(2)}" title="${n}">${n}</td>` : '<td class="cit-gc cit-g0"></td>';
+    const cell = n => n ? `<td class="cit-gc${n / max < 0.45 ? ' cit-lo' : ''}" style="--a:${(0.12 + 0.88 * n / max).toFixed(2)}" title="${n}">${n}</td>` : '<td class="cit-gc cit-g0"></td>';
     return `<div class="table-wrap"><table class="cit-grid"><thead><tr><th scope="col">Court</th>${G.decs.map(d => `<th scope="col">${d}s</th>`).join('')}<th scope="col">All</th></tr></thead><tbody>
       ${G.courts.map(c => { const m = G.rowsOf.get(c); const tot = [...m.values()].reduce((a, b) => a + b, 0);
         return `<tr><th scope="row">${c === 'scotus' ? 'Supreme Court' : esc(CIRCUIT_NAMES[c] || c)}</th>${G.decs.map(d => cell(m.get(d) || 0)).join('')}<td class="num">${tot}</td></tr>`; }).join('')}</tbody></table></div>

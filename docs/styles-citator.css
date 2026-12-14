@@ -87,6 +87,8 @@
 .cit-grid th[scope="row"] { text-align: left; font-weight: 600; }
 .cit-grid .cit-gc { background: rgb(46 90 160 / var(--a)); color: #fff; font-variant-numeric: tabular-nums; min-width: 34px; }
 .cit-grid .cit-g0 { background: transparent; }
+.cit-grid .cit-gc.cit-lo { color: var(--ink); }
+.table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .cit-grid td.num { font-weight: 600; }
 
 /* Most-cited pages and passages on case pages (app-flags.js keyPassages) */
