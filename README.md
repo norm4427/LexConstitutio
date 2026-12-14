@@ -355,3 +355,7 @@ Run `python scripts/circuit_forecasts.py` after rebuilding the circuit index or 
 ### Scholarly citation trends
 
 Run `python scripts/build_scholar_trends.py` after updating article records, author identities or full-text citation shards. Verify annual counts, ranking and scholar links with `node tests/scholar-trends.cjs`.
+
+### Reviewed journal additions
+
+Check the publisher license, DOI, byline, doctrine matches and references in `data/journal-expansion.json`. Validate with `python scripts/import_journals.py --check`. Run `python scripts/import_journals.py`, then `python scripts/site_stats.py`, `python scripts/build_scholar_trends.py` and `python scripts/build_downloads.py` to update the index, citation trends and downloads.

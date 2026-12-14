@@ -454,6 +454,9 @@ def build():
     S = load_js('docs/data/scotus.js')
     cyear = {c['id']: str(c.get('y') or (c.get('dec') or '0000')[:4]) for c in S['cases']}
     R = results()
+    # Keep publisher-verified references with the normal citation build.
+    from import_journals import read_manifest
+    R.update({a['id']: a['ft'] for a in read_manifest()['articles'] if a['id'] in by_id})
     fa = collections.defaultdict(dict)
     fc = collections.defaultdict(list)
     for aid, r in R.items():

@@ -40,6 +40,8 @@ ABBR = {
     'marqlrev': 'marqlr', 'uilllrev': 'illlr', 'uilllf': 'illlr', 'supctrev': 'scr', 'harvjlpubpoly': 'hjlpp', 'washlrev': 'uwlr',
     'utahlrev': 'utahlr', 'smulrev': 'smulr', 'swlj': 'smulr', 'lawcontempprobs': 'lcp', 'jcrimlcriminology': 'jclc',
     'jcrimlc': 'jclc', 'jcriml': 'jclc', 'jcrimlcriminologypolicesci': 'jclc', 'jcrimlcrim': 'jclc',
+    'jlreligion': 'jlr', 'jlawreligion': 'jlr', 'journaloflawandreligion': 'jlr',
+    'jlcts': 'jlc', 'jlcourts': 'jlc', 'journaloflawandcourts': 'jlc',
 }
 CITE = re.compile(r"\b(\d{1,3}) ((?:[A-Z][A-Za-z'&]*\.?|&)(?:\s?(?:[A-Z][A-Za-z'&]*\.?|&|of)){0,7}) (\d{1,4})\b")
 STOPW = set('the and for with from that this into upon what when after over under about between against their there which its are was were has have'.split())

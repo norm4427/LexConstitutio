@@ -112,6 +112,7 @@ for d in T.D:
     for g in d['guide']: curated += G.get(g, {}).get('articles', [])
     for a in d['adv']:
         if a in ADV: curated += ADV[a][1].get('articles', [])
+    curated += [a['id'] for a in arts if d['id'] in a.get('dj', [])]
     curated = [a for a in dict.fromkeys(curated) if a in artById]
     hits = []
     for a in arts:
@@ -181,7 +182,7 @@ if problems:
 out = {
     'generated': __import__('datetime').date.today().isoformat(),
     'groups': T.GROUPS, 'd': docs, 'cases': out_cases,
-    'src': 'Cases: the Guide and Advanced doctrine lists, case topic tags (local AI model) and Supreme Court Database issue codes (Spaeth et al.); ranked by citation PageRank (Caselaw Access Project, CourtListener). Articles: the Guide reading lists and title/abstract matching.',
+    'src': 'Cases: the Guide and Advanced doctrine lists, case topic tags (local AI model) and Supreme Court Database issue codes (Spaeth et al.); ranked by citation PageRank (Caselaw Access Project, CourtListener). Articles: the Guide reading lists, reviewed journal additions and title/abstract matching.',
 }
 with open(os.path.join(DATA, 'doctrines.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.DOCTRINES=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';')

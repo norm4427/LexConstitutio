@@ -1,0 +1,803 @@
+{
+  "journals": [
+    {
+      "id": "jlr",
+      "name": "Journal of Law and Religion",
+      "host": "cambridge.org",
+      "specialist": false,
+      "catalog": "https://www.cambridge.org/core/journals/journal-of-law-and-religion/open-access"
+    },
+    {
+      "id": "jlc",
+      "name": "Journal of Law and Courts",
+      "host": "cambridge.org",
+      "specialist": false,
+      "catalog": "https://www.cambridge.org/core/journals/journal-of-law-and-courts/open-access"
+    }
+  ],
+  "articles": [
+    {
+      "id": "jlr-40-267",
+      "j": "jlr",
+      "t": "Substantive Neutrality, Realism, and Government-Sponsored Religious Speech after Kennedy v. Bremerton School District",
+      "a": [
+        "Jessie Hill"
+      ],
+      "v": 40,
+      "i": 2,
+      "fp": 267,
+      "lp": 281,
+      "y": 2025,
+      "online": "2026-04-16",
+      "doi": "10.1017/jlr.2026.10072",
+      "u": "https://doi.org/10.1017/jlr.2026.10072",
+      "pdf": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/BD74110C51D9BF6212040FF9B046ADF7/S0748081426100721a.pdf/div-class-title-substantive-neutrality-realism-and-government-sponsored-religious-speech-after-em-class-italic-kennedy-v-bremerton-school-district-em-div.pdf",
+      "oa": "https://www.cambridge.org/core/journals/journal-of-law-and-religion/article/substantive-neutrality-realism-and-governmentsponsored-religious-speech-after-kennedy-v-bremerton-school-district/BD74110C51D9BF6212040FF9B046ADF7",
+      "oav": "publishedVersion",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "ab": "Douglas Laycock’s theory of substantive neutrality has had much to say about contemporary debates in U.S. law and religion, particularly for courts and scholars grappling with the problem of religious exemptions from general laws. It is fair to say that the U.S. Supreme Court has in many respects adopted Laycock’s approach in free exercise cases. But Laycock’s work on the Establishment Clause side has unfortunately been less influential on the Supreme Court. In the context of Establishment Clause challenges to government-sponsored religious expression, Laycock has argued that the government endorsement of religion through official sponsorship of religious speech violates substantive neutrality because government endorsement of religion encourages religious belief without leaving room for private individual choice. But the court has moved away from any consideration of endorsement or substantive neutrality in cases considering challenges to official religious expression, focusing instead on vaguely-described historical practices and understandings. In this article, the author explains the correctness and insightfulness of Laycock’s theory, which elucidates and justifies the Supreme Court’s now-abandoned endorsement doctrine and explains why the Supreme Court’s current approach to the issue of official religious speech is much more problematic than the substantive neutrality approach.",
+      "kw": [
+        "law and religion",
+        "Establishment Clause",
+        "substantive neutrality",
+        "endorsement test",
+        "historical practices and understandings",
+        "Kennedy v. Bremerton School District"
+      ],
+      "tp": [
+        "religion"
+      ],
+      "dj": [
+        "establishment"
+      ],
+      "c": 1,
+      "co": "https://openalex.org/W7154587725",
+      "pub": "https://www.cambridge.org/core/journals/journal-of-law-and-religion/article/substantive-neutrality-realism-and-governmentsponsored-religious-speech-after-kennedy-v-bremerton-school-district/BD74110C51D9BF6212040FF9B046ADF7",
+      "ft": {
+        "n": 22,
+        "a": [
+          [
+            "jlr-40-217",
+            1
+          ],
+          [
+            "hlr-14648",
+            1
+          ],
+          [
+            "dlj-3873",
+            1
+          ],
+          [
+            "wmlr-8068",
+            1
+          ],
+          [
+            "mlr_mich-179",
+            1
+          ],
+          [
+            "valrs-ee8c0772",
+            1
+          ]
+        ],
+        "c": [
+          [
+            "2013/12-696",
+            5
+          ],
+          [
+            "1991/90-1014",
+            5
+          ],
+          [
+            "2018/17-1717",
+            5
+          ],
+          [
+            "2021/21-418",
+            5
+          ],
+          [
+            "2021/20-1088",
+            4
+          ],
+          [
+            "1983/82-1256",
+            3
+          ],
+          [
+            "2019/18-1195",
+            2
+          ],
+          [
+            "2004/03-1500",
+            2
+          ],
+          [
+            "2008/07-665",
+            2
+          ],
+          [
+            "1999/99-62",
+            2
+          ],
+          [
+            "1988/87-2050",
+            2
+          ],
+          [
+            "2014/13-6827",
+            1
+          ],
+          [
+            "1996/95-2074",
+            1
+          ],
+          [
+            "2013/13-354",
+            1
+          ],
+          [
+            "1992/91-948",
+            1
+          ],
+          [
+            "2003/02-1315",
+            1
+          ],
+          [
+            "2004/03-1693",
+            1
+          ],
+          [
+            "1994/94-780",
+            1
+          ],
+          [
+            "1970/89",
+            1
+          ],
+          [
+            "1982/82-23",
+            1
+          ],
+          [
+            "2021/19-1392",
+            1
+          ],
+          [
+            "2021/20-843",
+            1
+          ],
+          [
+            "2004/03-9877",
+            1
+          ],
+          [
+            "2019/19-267",
+            1
+          ],
+          [
+            "2024/24-154",
+            1
+          ],
+          [
+            "1940-1955/343us306",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "jlr-40-232",
+      "j": "jlr",
+      "t": "Respecting the Ratified Text: Some Thoughts on the Establishment Clause and Douglas Laycock’s Legacy",
+      "a": [
+        "Mark Storslee"
+      ],
+      "v": 40,
+      "i": 2,
+      "fp": 232,
+      "lp": 241,
+      "y": 2025,
+      "online": "2026-07-29",
+      "doi": "10.1017/jlr.2026.10087",
+      "u": "https://doi.org/10.1017/jlr.2026.10087",
+      "pdf": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/EFE9301AA11F0D394BDA6E1B2E6B1BAE/S0748081426100873a.pdf/div-class-title-respecting-the-ratified-text-some-thoughts-on-the-establishment-clause-and-douglas-laycock-s-legacy-div.pdf",
+      "oa": "https://www.cambridge.org/core/journals/journal-of-law-and-religion/article/respecting-the-ratified-text-some-thoughts-on-the-establishment-clause-and-douglas-laycocks-legacy/EFE9301AA11F0D394BDA6E1B2E6B1BAE",
+      "oav": "publishedVersion",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "ab": "This article summarizes several of Douglas Laycock’s important contributions to understanding the history surrounding the Establishment Clause of the U.S. constitution. But even more, the author contends that reflecting on Laycock’s use of history might provide a model for mediating between different modes of constitutional interpretation—especially originalism on the one hand and various normative or anti-positivist theories on the other.",
+      "kw": [
+        "First Amendment",
+        "Establishment Clause",
+        "constitutional interpretation",
+        "originalism",
+        "legislative prayer",
+        "nonpreferentialism"
+      ],
+      "tp": [
+        "religion",
+        "originalism"
+      ],
+      "dj": [
+        "establishment",
+        "interpretation"
+      ],
+      "c": 0,
+      "co": "https://openalex.org/W7171619778",
+      "pub": "https://www.cambridge.org/core/journals/journal-of-law-and-religion/article/respecting-the-ratified-text-some-thoughts-on-the-establishment-clause-and-douglas-laycocks-legacy/EFE9301AA11F0D394BDA6E1B2E6B1BAE",
+      "ft": {
+        "n": 20,
+        "a": [
+          [
+            "wmlr-8310",
+            1
+          ],
+          [
+            "ndlr-4430",
+            1
+          ],
+          [
+            "wmlr-8068",
+            1
+          ],
+          [
+            "ndlr-4429",
+            1
+          ],
+          [
+            "valrs-ee8c0772",
+            1
+          ],
+          [
+            "pennlrs-ce608b2c",
+            1
+          ],
+          [
+            "hlr-14648",
+            1
+          ],
+          [
+            "ndlr-4834",
+            1
+          ]
+        ],
+        "c": [
+          [
+            "2013/12-696",
+            3
+          ],
+          [
+            "2011/10-553",
+            1
+          ],
+          [
+            "2014/13-6827",
+            1
+          ],
+          [
+            "1992/91-948",
+            1
+          ],
+          [
+            "1996/95-2074",
+            1
+          ],
+          [
+            "1984/83-812",
+            1
+          ],
+          [
+            "2021/21-418",
+            1
+          ],
+          [
+            "2004/03-1693",
+            1
+          ],
+          [
+            "2023/22-915",
+            1
+          ],
+          [
+            "1989/88-1213",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "jlr-40-217",
+      "j": "jlr",
+      "t": "Defining Neutrality, Combating Polarization: Laycock’s Essential Contributions",
+      "a": [
+        "Thomas C. Berg"
+      ],
+      "v": 40,
+      "i": 2,
+      "fp": 217,
+      "lp": 231,
+      "y": 2025,
+      "online": "2026-06-15",
+      "doi": "10.1017/jlr.2026.10073",
+      "u": "https://doi.org/10.1017/jlr.2026.10073",
+      "pdf": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/F978A2C0A08028FF980A4F3F860CA2EA/S0748081426100733a.pdf/div-class-title-defining-neutrality-combating-polarization-laycock-s-essential-contributions-div.pdf",
+      "oa": "https://www.cambridge.org/core/journals/journal-of-law-and-religion/article/defining-neutrality-combating-polarization-laycocks-essential-contributions/F978A2C0A08028FF980A4F3F860CA2EA",
+      "oav": "publishedVersion",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "ab": "Douglas Laycock’s career in Religion Clause scholarship and advocacy spans two periods marked by two distinct concerns at the heart of the debates. This article connects them. In the first period, from the 1980s into the 2000s, the central issue was what general value or principle should drive Religion Clause decision-making. Laycock’s approach, substantive neutrality toward religion, focused on minimizing government effects on religious choices and thus led the way in reconciling two key values: neutrality on the one hand, and religious liberty or voluntarism on the other. In the second period, from the mid-2000s forward, religious liberty became caught up in the United States’ cycle of polarization. Laycock again led the way; his work on Religion Clause neutrality supports the effective defense of religious liberty in a polarized age. In particular, he called for aggregating neutrality: recognizing that any policy can have differing effects on the religious choices of different relevant actors and comparing those effects with the goal of minimizing burdensome effects on religious choices overall. This approach, done with care, can take account of the effect on competing sides and thus productively address polarized conflicts.",
+      "kw": [
+        "religious liberty",
+        "neutrality toward religion",
+        "socio-political polarization",
+        "religious voluntarism",
+        "First Amendment Religion Clauses",
+        "substantive neutrality",
+        "aggregated neutrality",
+        "religious liberty and LGBTQ rights"
+      ],
+      "tp": [
+        "religion"
+      ],
+      "dj": [
+        "free-exercise"
+      ],
+      "c": 0,
+      "co": "https://openalex.org/W4407534133",
+      "pub": "https://www.cambridge.org/core/journals/journal-of-law-and-religion/article/defining-neutrality-combating-polarization-laycocks-essential-contributions/F978A2C0A08028FF980A4F3F860CA2EA",
+      "ft": {
+        "n": 15,
+        "a": [
+          [
+            "ndlr-4430",
+            1
+          ],
+          [
+            "ct-8dd0779b",
+            1
+          ],
+          [
+            "hlr-15169",
+            1
+          ],
+          [
+            "ndlr-4535",
+            1
+          ]
+        ],
+        "c": [
+          [
+            "2021/21-418",
+            3
+          ],
+          [
+            "2001/00-1751",
+            2
+          ],
+          [
+            "2011/10-553",
+            2
+          ],
+          [
+            "2021/20-843",
+            2
+          ],
+          [
+            "2023/22-915",
+            2
+          ],
+          [
+            "1996/96-552",
+            1
+          ],
+          [
+            "1994/94-329",
+            1
+          ],
+          [
+            "1989/88-1213",
+            1
+          ],
+          [
+            "1992/91-948",
+            1
+          ],
+          [
+            "2014/14-556",
+            1
+          ],
+          [
+            "2004/03-1500",
+            1
+          ],
+          [
+            "1984/84-237",
+            1
+          ],
+          [
+            "2019/19-267",
+            1
+          ],
+          [
+            "2020/19-123",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "jlr-40-297",
+      "j": "jlr",
+      "t": "A Life in the Law: Religious Liberty",
+      "a": [
+        "Douglas Laycock"
+      ],
+      "v": 40,
+      "i": 2,
+      "fp": 297,
+      "lp": 314,
+      "y": 2025,
+      "online": "2026-09-25",
+      "doi": "10.1017/jlr.2026.10076",
+      "u": "https://doi.org/10.1017/jlr.2026.10076",
+      "pdf": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/A193BFC9D9F029175C778C4C1BFCD2FC/S0748081426100769a.pdf/div-class-title-a-life-in-the-law-religious-liberty-div.pdf",
+      "oa": "https://www.cambridge.org/core/journals/journal-of-law-and-religion/article/life-in-the-law-religious-liberty/A193BFC9D9F029175C778C4C1BFCD2FC",
+      "oav": "publishedVersion",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "ab": "I am grateful to my friends and colleagues who organized and wrote for this festschrift. I have organized much of my work on religious liberty around the principle of substantive neutrality. Substantive neutrality attempts to integrate the whole cluster of Religion Clause values—neutrality, liberty, voluntarism, and separation. Substantive neutrality requires regulatory exemptions for religious conduct, but not when religiously motivated conduct aligns too closely with secular self interest, and subject to exceptions as needed to achieve compelling government interests. If government subsidizes the private sector to provide secular services such as education, medical care, or social services, substantive neutrality requires that the funds be distributed neutrally to religious and secular providers alike. And substantive neutrality requires that government take no position on religious questions. There should be no government-sponsored prayers or religious observances and no government-sponsored religious displays. I disagree with Mark Greenberg’s and Larry Sager’s paper, which argues that religious exercise should be protected only in parallel with protection for other serious personal commitments, under a principle of “equal regard.” Their position overrides constitutional text and ignores the substantial reasons why the Founders protected religious liberty as such. It is also completely unworkable, as they to some extent recognize.",
+      "kw": [
+        "religious liberty",
+        "substantive neutrality",
+        "religious exemptions",
+        "funding religious institutions",
+        "government prayers",
+        "religious displays",
+        "equal regard",
+        "Free Exercise Clause",
+        "Establishment Clause"
+      ],
+      "tp": [
+        "religion"
+      ],
+      "dj": [
+        "establishment",
+        "free-exercise"
+      ],
+      "c": 0,
+      "co": "https://openalex.org/W7214163295",
+      "pub": "https://www.cambridge.org/core/journals/journal-of-law-and-religion/article/life-in-the-law-religious-liberty/A193BFC9D9F029175C778C4C1BFCD2FC",
+      "ft": {
+        "n": 38,
+        "a": [
+          [
+            "hlr-14648",
+            1
+          ],
+          [
+            "jlr-40-217",
+            1
+          ],
+          [
+            "ndlr-4430",
+            1
+          ],
+          [
+            "ylj-17271",
+            1
+          ],
+          [
+            "jlr-40-232",
+            1
+          ],
+          [
+            "wmlr-8310",
+            1
+          ],
+          [
+            "hlr-15169",
+            1
+          ],
+          [
+            "jlr-40-267",
+            1
+          ],
+          [
+            "hlr-14493",
+            1
+          ],
+          [
+            "ct-8dd0779b",
+            1
+          ]
+        ],
+        "c": [
+          [
+            "2020/19-123",
+            3
+          ],
+          [
+            "1989/88-1213",
+            3
+          ],
+          [
+            "2001/00-1751",
+            2
+          ],
+          [
+            "1962/526",
+            2
+          ],
+          [
+            "1989/88-1374",
+            1
+          ],
+          [
+            "1988/87-963",
+            1
+          ],
+          [
+            "1981/80-767",
+            1
+          ],
+          [
+            "1969/135",
+            1
+          ],
+          [
+            "1999/98-1648",
+            1
+          ],
+          [
+            "2010/09-751",
+            1
+          ],
+          [
+            "1970/299",
+            1
+          ],
+          [
+            "1958/35",
+            1
+          ],
+          [
+            "1957/91",
+            1
+          ],
+          [
+            "1940-1955/323us516",
+            1
+          ],
+          [
+            "1940-1955/319us105",
+            1
+          ],
+          [
+            "1940-1955/316us535",
+            1
+          ],
+          [
+            "2022/21-476",
+            1
+          ],
+          [
+            "2020/20a87",
+            1
+          ],
+          [
+            "1970/89",
+            1
+          ],
+          [
+            "1967/660",
+            1
+          ],
+          [
+            "1940-1955/330us1",
+            1
+          ],
+          [
+            "1985/84-1070",
+            1
+          ],
+          [
+            "2019/18-1195",
+            1
+          ],
+          [
+            "2012/12-10",
+            1
+          ],
+          [
+            "2012/11-1447",
+            1
+          ],
+          [
+            "scdb/1926-154",
+            1
+          ],
+          [
+            "2018/17-1717",
+            1
+          ],
+          [
+            "2021/21-418",
+            1
+          ],
+          [
+            "1983/82-1256",
+            1
+          ],
+          [
+            "1969/76",
+            1
+          ],
+          [
+            "1964/50",
+            1
+          ],
+          [
+            "1992/91-948",
+            1
+          ],
+          [
+            "1987/86-1013",
+            1
+          ],
+          [
+            "1978/77-752",
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "jlc-13-479",
+      "j": "jlc",
+      "t": "Constitutional Recency and Support for Judicial Review",
+      "a": [
+        "Adam R. Brown",
+        "Christopher N. Krewson"
+      ],
+      "v": 13,
+      "i": 2,
+      "fp": 479,
+      "lp": 496,
+      "y": 2025,
+      "online": "2024-12-13",
+      "doi": "10.1017/jlc.2024.18",
+      "u": "https://doi.org/10.1017/jlc.2024.18",
+      "pdf": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/59CDD9508896AF92791550E2C2EEE9F5/S2164657024000184a.pdf/div-class-title-constitutional-recency-and-support-for-judicial-review-div.pdf",
+      "oa": "https://www.cambridge.org/core/journals/journal-of-law-and-courts/article/constitutional-recency-and-support-for-judicial-review/59CDD9508896AF92791550E2C2EEE9F5",
+      "oav": "publishedVersion",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "ab": "Under what conditions are people more likely to support judicial invalidation of legislative acts? We theorize that constitutional recency confers greater democratic legitimacy on constitutional provisions, reducing concerns that judges may use dated language to impose their own will on a living majority. Exploiting differences among US state constitutions, we show in a pre-registered vignette experiment and conjoint analysis that Americans are more supportive of judicial review and original intent interpretation when presented with a younger constitutional provision or constitution. These results imply that Americans might alter their approach to the US Constitution if it were changed as easily and as often as a typical state constitution.",
+      "kw": [
+        "Judicial Review",
+        "US Constitution",
+        "Originalism",
+        "Public Opinion",
+        "Experiments",
+        "Democracy"
+      ],
+      "tp": [
+        "court",
+        "originalism"
+      ],
+      "dj": [
+        "judicial-review",
+        "interpretation"
+      ],
+      "c": 2,
+      "co": "https://openalex.org/W4405374410",
+      "pub": "https://www.cambridge.org/core/journals/journal-of-law-and-courts/article/constitutional-recency-and-support-for-judicial-review/59CDD9508896AF92791550E2C2EEE9F5",
+      "ft": {
+        "n": 45,
+        "a": [
+          [
+            "hlr-14500",
+            1
+          ],
+          [
+            "hclq-12164",
+            1
+          ],
+          [
+            "uclrev-3157",
+            1
+          ]
+        ],
+        "c": []
+      }
+    },
+    {
+      "id": "jlc-14-259",
+      "j": "jlc",
+      "t": "The U.S. Supreme Court’s Increasing Use of Legal Scholarship",
+      "a": [
+        "Justin Burnworth"
+      ],
+      "v": 14,
+      "i": 1,
+      "fp": 259,
+      "lp": 276,
+      "y": 2026,
+      "online": "2026-03-27",
+      "doi": "10.1017/jlc.2026.10015",
+      "u": "https://doi.org/10.1017/jlc.2026.10015",
+      "pdf": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/03878D0C741CB1C6895AC16B830FFB9A/S2164657026100151a.pdf/div-class-title-the-u-s-supreme-court-s-increasing-use-of-legal-scholarship-div.pdf",
+      "oa": "https://www.cambridge.org/core/journals/journal-of-law-and-courts/article/us-supreme-courts-increasing-use-of-legal-scholarship/03878D0C741CB1C6895AC16B830FFB9A",
+      "oav": "publishedVersion",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "ab": "How do U.S. Supreme Court justices use legal scholarship? In recent landmark decisions like Trump v. CASA (2025) and Loper Bright v. Raimondo (2024), the justices cited several pieces of legal scholarship in their opinions. Yet little is known of how and how often the members of the Court engage in this practice. In this article, I provide new data on the Court’s citation to legal scholarship under the Roberts Court from 2005 to 2023. I find that there is a strong upward trend in the number of citations to legal scholarship, with large increases in more recent years. Further, there is an increase in the percentage of opinions by the Court that cite legal scholarship. Also, the justices are using the most legal scholarship in some of the Court’s most recent salient decisions. Additionally, the justices overwhelmingly cite legal scholarship published in the most elite law review journals, with Harvard Law Review and Yale Law Journal emerging as the preferred outlets. Lastly, the data shows that the distribution of law professors cited by the justices is highly skewed, with a small number of individuals accounting for a disproportionately large share of citations, to which most share an association with the Federalist Society. The data is clear that the justices have altered the way in which they use legal scholarship in their opinions. This article sets the foundation for future theoretical work on the Court’s use of legal scholarship in its opinions.",
+      "kw": [
+        "Supreme Court opinions",
+        "precedent",
+        "judicial behavior",
+        "Federalist Society"
+      ],
+      "tp": [
+        "court"
+      ],
+      "dj": [
+        "judicial-review"
+      ],
+      "c": 1,
+      "co": "https://openalex.org/W7154891480",
+      "pub": "https://www.cambridge.org/core/journals/journal-of-law-and-courts/article/us-supreme-courts-increasing-use-of-legal-scholarship/03878D0C741CB1C6895AC16B830FFB9A",
+      "ft": {
+        "n": 38,
+        "a": [
+          [
+            "nulr-7533",
+            1
+          ],
+          [
+            "hlrs-ee7e6442",
+            1
+          ]
+        ],
+        "c": [
+          [
+            "2024/24a884",
+            3
+          ],
+          [
+            "2023/22-451",
+            2
+          ],
+          [
+            "2023/22-915",
+            1
+          ],
+          [
+            "2021/20-843",
+            1
+          ],
+          [
+            "1983/82-1005",
+            1
+          ],
+          [
+            "1989/88-1213",
+            1
+          ],
+          [
+            "2020/19-123",
+            1
+          ],
+          [
+            "2022/20-1199",
+            1
+          ],
+          [
+            "1979/76-811",
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "reviewed": "2026-12-13"
+}

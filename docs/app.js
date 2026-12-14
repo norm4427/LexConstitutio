@@ -20,7 +20,8 @@
     byulr: 'BYU L. Rev.', concomm: 'Const. Comment.', hclq: 'Hastings Const. L.Q.', wmborj: 'Wm. & Mary Bill Rts. J.',
     nyulr: 'N.Y.U. L. Rev.', tlr: 'Tex. L. Rev.', uclalr: 'UCLA L. Rev.',
     hlr: 'Harv. L. Rev.', ylj: 'Yale L.J.', colr: 'Colum. L. Rev.', valr: 'Va. L. Rev.', calr: 'Calif. L. Rev.',
-    pennlr: 'U. Pa. L. Rev.', slr: 'Stan. L. Rev.', glj: 'Geo. L.J.'
+    pennlr: 'U. Pa. L. Rev.', slr: 'Stan. L. Rev.', glj: 'Geo. L.J.',
+    jlr: 'J. L. & Religion', jlc: 'J. L. & Cts.'
   };
   const OPENALEX_JOURNALS = new Set(['hlr', 'ylj', 'colr', 'valr', 'calr', 'pennlr', 'slr', 'glj']);
   const SUGGESTIONS = ['originalism', 'nondelegation', 'qualified immunity', 'Bruen', 'shadow docket', 'Dobbs', 'free exercise', 'Article III standing'];
@@ -616,10 +617,11 @@
         <div class="tabs art-tabs" role="tablist"><button class="on" data-tab="sum" role="tab">Summary</button><button data-tab="cit" role="tab">Citations</button></div>
         <div class="tab-pane" data-pane="sum">
         <h2>${a.abx ? 'Summary' : 'Abstract'}</h2>
-        ${a.ab ? `<div class="abstract">${esc(a.ab)}</div>${a.abx ? `<p class="attrib" style="color:var(--ink-3);font-size:13px">From the piece's page on ${esc(j?.name || 'the journal')}'s website.</p>` : ''}` : '<p id="no-abs" style="color:var(--ink-3)">No abstract is available for this article. Open the full text at the publisher.</p>'}
+        ${a.ab ? `<div class="abstract">${esc(a.ab)}</div>${a.license ? `<p class="attrib">Author abstract from <a href="${esc(a.pub)}" target="_blank" rel="noopener">${esc(j?.name)}</a>. Licensed <a href="${esc(a.license)}" target="_blank" rel="noopener">CC BY 4.0</a>.</p>` : a.abx ? `<p class="attrib" style="color:var(--ink-3);font-size:13px">From the piece's page on ${esc(j?.name || 'the journal')}'s website.</p>` : ''}` : '<p id="no-abs" style="color:var(--ink-3)">No abstract is available for this article. Open the full text at the publisher.</p>'}
         <div id="ab-ai" hidden></div>
         ${a.tp.length ? `<h2>Topics</h2><div class="tags">${a.tp.map(t => `<a class="tag" href="${hashFor('search', { topic: t })}">${esc(topicById[t]?.parent ? topicById[topicById[t].parent].name + ' › ' : '')}${esc(topicById[t]?.name)}</a>`).join('')}</div>` : ''}
         ${a.kw.length ? `<h2>Keywords</h2><div class="tags">${a.kw.map(k => `<a class="tag" href="${hashFor('search', { q: '"' + k + '"' })}">${esc(k)}</a>`).join('')}</div>` : ''}
+        ${a.dj?.length ? '<div id="article-doctrines" hidden></div>' : ''}
         <div id="art-ai" hidden></div>
         <div id="art-related">${rel.length ? `<h2>Related articles</h2><div class="cards">${rel.map(b => card(b)).join('')}</div>` : ''}</div>
         </div>
@@ -635,9 +637,11 @@
             <dt>Journal</dt><dd>${esc(j?.name)}</dd>
             ${a.v ? `<dt>Volume</dt><dd>${a.v}${a.i ? `, issue ${a.i}` : ''}</dd>` : ''}
             ${a.y ? `<dt>Year</dt><dd>${a.y}</dd>` : ''}
+            ${a.online ? `<dt>Published online</dt><dd><time datetime="${esc(a.online)}">${esc(new Date(a.online + 'T00:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }))}</time></dd>` : ''}
             <dt>Authors</dt><dd>${a.a.length ? a.a.map(esc).join('<br>') : '—'}</dd>
             <dt>Citations</dt><dd>${a.c != null ? `<b>${fmt(a.c)}</b>${a._pct != null ? `<div class="impact-meter" title="Citation percentile among ${Math.floor(a.y / 10) * 10}s articles"><i style="width:${a._pct}%"></i></div><small>${a._pct}th percentile for the ${Math.floor(a.y / 10) * 10}s${impactLabel(a) ? ' · ' + impactLabel(a) : ''}</small>` : ''}` : (a.rv ? 'Book review (citations belong to the reviewed book)' : '<span style="color:var(--ink-3)">Not tracked</span>')}</dd>
             <dt>Source</dt><dd><a href="${esc(a.u)}" target="_blank" rel="noopener" style="color:var(--accent);word-break:break-all">${esc(new URL(a.u).hostname)}</a></dd>
+            ${a.co ? `<dt>Citation source</dt><dd><a href="${esc(a.co)}" target="_blank" rel="noopener">OpenAlex</a></dd>` : ''}
           </dl>
         </div>
         <div class="panel"><h4>Cite</h4>
@@ -650,6 +654,18 @@
       </aside>
     </div></div>`;
 
+    if (a.dj?.length) {
+      const el = document.getElementById('article-doctrines');
+      loadData('doctrines-index', 'DOCTRINES_INDEX').then(D => {
+        if (!el.isConnected) return;
+        const doctrines = new Map(D.d.map(([id, name]) => [id, name]));
+        const links = a.dj.filter(id => doctrines.has(id))
+          .map(id => `<a class="tag" href="#/doctrines/${encodeURIComponent(id)}">${esc(doctrines.get(id))}</a>`);
+        if (!links.length) return;
+        el.innerHTML = `<h2>Doctrines</h2><div class="tags">${links.join('')}</div>`;
+        el.hidden = false;
+      }).catch(() => {});
+    }
     if (window.LexResearch) LexResearch.relatedArticles(a, document.getElementById('art-related'));   // shared cases, topics and citers (app-research.js)
     let mode = 'bb';
     app.querySelectorAll('[data-cite]').forEach(b => b.addEventListener('click', () => {
@@ -715,14 +731,15 @@
       const cases = (r.c || []).map(([id, n]) => [caseById.get(id), n]).filter(([c]) => c);
       const by = (r.b || []).map(id => byId.get(id)).filter(b => b && b !== a);
       if (!cited.length && !cases.length && !by.length) return;
-      const times = n => `<div class="muted-line" style="font-size:12px;margin:4px 2px 0">Cited ${n} times in the footnotes</div>`;
+      const times = n => `<div class="muted-line" style="font-size:12px;margin:4px 2px 0">Cited ${n} times</div>`;
       const more = (id, n) => n > 0 ? `<p class="muted-line" style="font-size:13px"><button class="btn btn-ghost btn-sm" data-more="${id}">Show ${fmt(n)} more</button></p>` : '';
       const cardsOf = (xs, id, max) => `<div class="cards">${xs.slice(0, max).map(([b, n]) => n > 1 ? `<div>${card(b)}${times(n)}</div>` : card(b)).join('')}</div><div id="${id}-rest" hidden><div class="cards">${xs.slice(max).map(([b, n]) => n > 1 ? `<div>${card(b)}${times(n)}</div>` : card(b)).join('')}</div></div>` + more(id, xs.length - max);
       el.hidden = false;
-      el.innerHTML = (cited.length ? `<h2>Works cited</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(cited.length)} article${cited.length === 1 ? '' : 's'} in this index, of ${fmt(r.n || 0)} law review citation${r.n === 1 ? '' : 's'} in the footnotes.</p>${cardsOf(cited, 'ft-cited', 6)}` : '')
+      const citationScope = a.license ? '.' : `, of ${fmt(r.n || 0)} law review citation${r.n === 1 ? '' : 's'} in the footnotes.`;
+      el.innerHTML = (cited.length ? `<h2>Works cited</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(cited.length)} article${cited.length === 1 ? '' : 's'} in this index${citationScope}</p>${cardsOf(cited, 'ft-cited', 6)}` : '')
         + (cases.length ? `<h2>Cases cited</h2><ul class="mini-list">${cases.slice(0, 15).map(([c]) => precedentItem(c)).join('')}</ul>${cases.length > 15 ? `<div id="ft-cases-rest" hidden><ul class="mini-list">${cases.slice(15).map(([c]) => precedentItem(c)).join('')}</ul></div>${more('ft-cases', cases.length - 15)}` : ''}` : '')
-        + (by.length ? `<h2>Cited by</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(by.length)} later article${by.length === 1 ? '' : 's'} in this index cite${by.length === 1 ? 's' : ''} this one in ${by.length === 1 ? 'its' : 'their'} footnotes.</p>${cardsOf(by.map(b => [b, 0]), 'ft-by', 6)}` : '')
-        + `<p class="attrib">Taken from the footnotes of the free full texts linked on this site.</p>`;
+        + (by.length ? `<h2>Cited by</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(by.length)} article${by.length === 1 ? '' : 's'} in this index cite${by.length === 1 ? 's' : ''} this one.</p>${cardsOf(by.map(b => [b, 0]), 'ft-by', 6)}` : '')
+        + `<p class="attrib">From the free full texts linked on this site, including footnotes and reference lists.</p>`;
       el.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => { const x = document.getElementById(b.dataset.more + '-rest'); if (x) x.hidden = false; b.closest('p').remove(); }));
       if (a.y && !a.rv && !a.cx && by.some(b => b.y >= a.y && !b.rv && !b.cx)) {
         el.insertAdjacentHTML('afterbegin', `<p><a class="link-arrow" href="${hashFor('impact', { view: 'trends', paper: a.id })}">Citations by year →</a></p>`);
@@ -1910,7 +1927,7 @@
           const xs = ((FC && FC[c.id]) || []).map(([aid, n]) => [byId.get(aid), n]).filter(([b]) => b), el = document.getElementById('case-ftcites');
           if (!xs.length || token !== routeToken || !el) return;
           const total = xs.reduce((t, [, n]) => t + n, 0);
-          el.innerHTML = `<h2>Secondary sources: cited in law reviews</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">Cited ${fmt(total)} time${total === 1 ? '' : 's'} in the footnotes of ${fmt(xs.length)} indexed article${xs.length === 1 ? '' : 's'} whose full text could be read; most citations first.</p><div class="cards">${xs.slice(0, 6).map(([b]) => card(b)).join('')}</div>`;
+          el.innerHTML = `<h2>Secondary sources: cited in law reviews</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">Cited ${fmt(total)} time${total === 1 ? '' : 's'} in ${fmt(xs.length)} indexed article${xs.length === 1 ? '' : 's'} whose full text could be read. Most citations appear first.</p><div class="cards">${xs.slice(0, 6).map(([b]) => card(b)).join('')}</div>`;
         }).catch(() => {});
       }, () => {
         if (token !== routeToken) return;
