@@ -68,3 +68,23 @@
 .lcf-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .lcf-table .m { font-size: 12px; color: #a85509; }
 @media print { .lcf-report-tools, .topbar, .site-footer { display: none !important; } .lcf-table { font-size: 11px; } }
+
+/* Citing list filters, depth bands, grid (app-citator.js) */
+.cit-filters { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 2px; margin: 0 0 10px; background: var(--bg-elev); }
+.cit-sort button small { color: inherit; opacity: .7; margin-left: 2px; }
+.cit-sort button:disabled { opacity: .45; cursor: default; }
+.cit-range .input { width: 86px; padding: 3px 8px; font-size: 12.5px; height: auto; }
+.cit-range .cit-q { width: auto; flex: 1 1 200px; min-width: 160px; }
+.cit-tools { margin-left: auto; display: inline-flex; gap: 6px; }
+.cit-count { font-size: 12.5px; color: var(--ink-2); margin: 4px 0; }
+.cit-count:empty { display: none; }
+.linklike { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.cit-dp i { display: inline-block; width: 18px; height: 6px; border-radius: 3px; margin-right: 6px; vertical-align: 1px; background: linear-gradient(90deg, var(--accent) var(--w, 33%), var(--bg-sunk) 0); }
+.cit-band-x i { --w: 100%; } .cit-band-d i { --w: 66%; } .cit-band-m i { --w: 33%; }
+.cit-grid-box[hidden] { display: none; }
+.cit-grid { border-collapse: collapse; font-size: 12.5px; margin: 6px 0; }
+.cit-grid th, .cit-grid td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+.cit-grid th[scope="row"] { text-align: left; font-weight: 600; }
+.cit-grid .cit-gc { background: rgb(46 90 160 / var(--a)); color: #fff; font-variant-numeric: tabular-nums; min-width: 34px; }
+.cit-grid .cit-g0 { background: transparent; }
+.cit-grid td.num { font-weight: 600; }
