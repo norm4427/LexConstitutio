@@ -19,14 +19,18 @@ if ($busy -match 'build_circuits\.py') { 'build_circuits.py is running; index le
 if ($LASTEXITCODE -ne 0) { "build_circuits.py failed ($LASTEXITCODE)"; exit 1 }
 & $py -u scripts/build_circuit_judges.py   # judge pages follow the index
 if ($LASTEXITCODE -ne 0) { "build_circuit_judges.py failed ($LASTEXITCODE)" }
-git add docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge
+# new decisions must reach the header search too (docs/data/sx is built from circuit-index and circuit-judges)
+$sx = @()   # empty array: no extra path for git
+& $py -u scripts/build_search_v2.py | Select-Object -Last 1
+if ($LASTEXITCODE -ne 0) { "build_search_v2.py failed ($LASTEXITCODE)" } else { $sx = @('docs/data/sx') }
+git add docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
   & $sh scripts/stamp.sh | Out-Null
   & $py scripts/fix_text.py | Out-Null
-  git add docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge
+  git add docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx
   # commit only these paths (other sessions share the checkout and may have their own staged files)
-  git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge
+  git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx
   git push -q origin main
   if ($LASTEXITCODE -ne 0) { git pull -q --rebase origin main; git push -q origin main }
   'committed and pushed'

@@ -12,7 +12,8 @@ Plain script, no model calls. Steps:
      docs/data/forecasts.js (the Forecast record page); run again after build_votes.py when there are new decisions.
      Then scripts/emergency_fetch.py: new and still-open emergency applications -> docs/data/emergency.js.
   5. If docket.js, scotus.js, the forecasts or the emergency docket changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
-     docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt feeds and downloads (build_votes.py, build_feeds.py, build_downloads.py), git pull --rebase, git push.
+     docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt feeds and downloads (build_votes.py, build_feeds.py, build_downloads.py)
+     and the case lookup and header search index (build_case_index.py, build_search_v2.py), git pull --rebase, git push.
 The case page reads opinions, dissents and opinion-announcement audio live from Oyez once a case is listed.
 Run from anywhere:  python scripts/scotus_daily.py   (--no-commit to build only)
 """
@@ -226,6 +227,18 @@ if digest(SCOTUS) != before[SCOTUS]:   # new decisions: refresh the Atom feeds a
         r = run([sys.executable, 'scripts/' + sc], check=False)
         say(f'  {sc}:', ' | '.join(r.stdout.strip().splitlines()[-4:]) if sc == 'build_votes.py' else (r.stdout.strip().splitlines() or [''])[-1])
     derived = ['docs/data/votes.js', 'docs/feeds', 'docs/downloads', 'docs/data/feeds.js', 'docs/data/downloads.js', 'docs/data/authors.js']
+    # new decisions must also reach the header search and the companion's case lookup: caseindex.js feeds docs/data/sx/.
+    # build_case_index.py needs the local Oyez cache (data/raw/oyez/cases); without it the summaries would thin out, so skip.
+    if os.path.isdir('data/raw/oyez/cases'):
+        for sc in ('build_case_index.py', 'build_search_v2.py'):
+            r = run([sys.executable, 'scripts/' + sc], check=False)
+            say(f'  {sc}:', 'FAILED ' + r.stderr.strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
+            if r.returncode:
+                break
+        else:
+            derived += ['docs/data/caseindex.js', 'docs/data/casesum', 'docs/data/sx']
+    else:
+        say('  no Oyez cache: caseindex.js and search index not rebuilt')
     vs = open('docs/data/votes.js', encoding='utf-8').read()
     vc = json.loads(vs[vs.index('=') + 1:].rstrip().rstrip(';'))['c']
     novote = [c['n'] for c in S['cases'] if c.get('dec', '') >= str(datetime.date.today() - datetime.timedelta(days=365)) and c['id'] not in vc]
