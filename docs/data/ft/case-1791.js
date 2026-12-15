@@ -1,0 +1,1 @@
+window.FT_CASE=window.FT_CASE||{};Object.assign(window.FT_CASE,{"scdb/1791-001":[["djclpp-19",1],["galr-2315",1]]});

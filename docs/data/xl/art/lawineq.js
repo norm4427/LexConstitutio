@@ -1,1 +1,1 @@
-window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"lawineq-837":{"c":[["2017/16-111",3]]}});
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"lawineq-827":{"c":[["2014/14-556",3],["2021/19-1392",3]]},"lawineq-837":{"c":[["2017/16-111",3]]},"lawineq-848":{"c":[["2005/05-5966",3]]}});

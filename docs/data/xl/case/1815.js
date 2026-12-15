@@ -1,1 +1,1 @@
-window.XL_CASE=window.XL_CASE||{};Object.assign(window.XL_CASE,{"scdb/1815-011":{"a":[["vlr-5368",2]]}});
+window.XL_CASE=window.XL_CASE||{};Object.assign(window.XL_CASE,{"scdb/1815-011":{"a":[["vlr-5368",2]]},"scdb/1815-006":{"a":[["indlj-3177",1]]}});

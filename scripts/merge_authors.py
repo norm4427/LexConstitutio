@@ -332,7 +332,7 @@ def main():
         if len(t) == 1 and '(left bare)' not in t:
             redirects[nn(n)] = nn(next(iter(t)))
     # also old keys of tidied debris names would 404; harmless
-    D['authorAliases'] = dict(sorted(redirects.items()))
+    D['authorAliases'] = dict(sorted({**(D.get('authorAliases') or {}), **redirects}.items()))   # keep earlier runs' redirects
     if dump(prefix, json.loads(raw[raw.index('{'):raw.rindex('}') + 1])) != raw:
         print('note: articles.js serialization differs from the canonical form (will be normalized)')
     out = dump(prefix, D)

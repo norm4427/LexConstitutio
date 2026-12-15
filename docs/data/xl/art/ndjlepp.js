@@ -1,1 +1,1 @@
-window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"ndjlepp-315":{"c":[["2014/14-556",2]]},"ndjlepp-316":{"c":[["1971/70-18",6]]},"ndjlepp-290":{"c":[["1986/86-5020",3]]}});
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"ndjlepp-315":{"c":[["2014/14-556",2]]},"ndjlepp-316":{"c":[["1971/70-18",6]]},"ndjlepp-310":{"c":[["2012/11-820",5],["2009/08-651",2]]},"ndjlepp-290":{"c":[["1986/86-5020",3]]},"ndjlepp-300":{"c":[["1986/85-1513",3]]}});
