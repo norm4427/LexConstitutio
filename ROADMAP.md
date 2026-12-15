@@ -444,3 +444,6 @@ later phases proceed.
 
 ALL PHASES DONE
 - 2026-12-14 (handoff thread): owner said keep local brief writing running (PAUSED removed). New scripts/brief_factcheck.py checks briefs without Claude. Database checks alone catch 35% of the 182 briefs the Sonnet review found wrong (62% of dissent errors), but also flag 23% of the 87 correct ones, mostly for an unmentioned dissent, which could be fixed by adding a line instead of holding the brief. The local-model check is running on all 269 reviewed briefs (`--eval-model`, log data/raw/aibriefs/factcheck/eval.log, about 11 hours shared with briefs); run `python scripts/brief_factcheck.py --report` when it finishes and report the catch rates to the owner before using it on new briefs.
+
+### 2026-12-14 (more journals, Opus)
+- 11,246 articles from the 39 additional journals merged (owner: every con-law article; PLANS/more-journals.md). AI briefs job paused by the owner until the relevance check (worker job 25, 2,977 articles) finishes; the worker then removes data/raw/aibriefs/PAUSED and restarts briefs automatically. CORE harvest rerun for the new articles (data/raw/core/harvest_dec14_*.log).
