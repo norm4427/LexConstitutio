@@ -10,7 +10,9 @@ Plain script, no model calls. Steps:
      Everything else in scotus.js is left exactly as it is.
   4. Frozen forecasts: scripts/forecasts.py appends any newly due snapshot to data/forecasts/OT<term>.jsonl and rebuilds
      docs/data/forecasts.js (the Forecast record page); run again after build_votes.py when there are new decisions.
-     Then scripts/emergency_fetch.py: new and still-open emergency applications -> docs/data/emergency.js.
+     Then scripts/emergency_fetch.py: new and still-open emergency applications -> docs/data/emergency.js, and
+     scripts/cert_watch.py --daily: order lists, new and acted-on petitions -> docs/data/certwatch*.js (the Petitions page; the header
+     search is rebuilt when they change).
   5. If docket.js, scotus.js, the forecasts or the emergency docket changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
      docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt feeds and downloads (build_votes.py, build_feeds.py, build_downloads.py)
      and the case lookup (build_case_index.py); the header search (build_search_v2.py) whenever scotus.js or docket.js changed, so
@@ -226,6 +228,25 @@ def run_emergency():
     return os.path.exists(EMERGENCY) and bool(run(['git', 'status', '--porcelain', '--', EMERGENCY]).stdout.strip())
 
 
+CERTWATCH = ['docs/data/certwatch.js', 'docs/data/certwatch-links.js']
+
+
+def certwatch_files():
+    import glob as _g
+    return CERTWATCH + sorted(p.replace(os.sep, '/') for p in _g.glob('docs/data/certwatch-20*.js'))
+
+
+def run_certwatch():
+    """Cert watch (scripts/cert_watch.py --daily): new order lists, new petitions and the pending petitions they acted on, then
+    the Petitions page data. Returns True if any certwatch file changed."""
+    if not os.path.exists('data/raw/certwatch/state.json'):
+        say('  cert_watch.py: first walk not run yet; skipped')
+        return False
+    r = run([sys.executable, 'scripts/cert_watch.py', '--daily'], check=False)
+    say('  cert_watch.py:', ' | '.join(r.stdout.strip().splitlines()[-2:]) if r.returncode == 0 else 'FAILED ' + (r.stderr or r.stdout).strip()[-300:])
+    return bool(run(['git', 'status', '--porcelain', '--'] + certwatch_files()).stdout.strip())
+
+
 OPINDEX = 'docs/data/op-index.js'
 
 
@@ -253,8 +274,9 @@ def run_opinions():
 changed = [p for p in (DOCKET, SCOTUS) if digest(p) != before[p]]
 fc_changed = run_forecasts()
 em_changed = run_emergency()
+cw_changed = run_certwatch()
 op_changed = run_opinions()
-if not changed and not fc_changed and not em_changed and not op_changed:
+if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed:
     say('RESULT: no changes; nothing committed')
     sys.exit(0)
 derived = []
@@ -269,11 +291,11 @@ if digest(SCOTUS) != before[SCOTUS]:   # new decisions: refresh the Atom feeds a
     novote = [c['n'] for c in S['cases'] if c.get('dec', '') >= str(datetime.date.today() - datetime.timedelta(days=365)) and c['id'] not in vc]
     say('  decided cases still without votes:', '; '.join(novote) or 'none')
     fc_changed = run_forecasts() or fc_changed   # new decisions and lineups: score them
-if changed:
+if changed or cw_changed:
     # the header search (docs/data/sx) lists every decided case (caseindex.js) and this Term's pending docket (docket.js),
     # so it is rebuilt whenever either changes. build_case_index.py needs the local Oyez cache (data/raw/oyez/cases) for
     # conclusions and facts; without it the summaries would thin out, so it is skipped there and only the search is rebuilt.
-    steps = (['build_case_index.py'] if SCOTUS in changed and os.path.isdir('data/raw/oyez/cases') else []) + ['build_search_v2.py']
+    steps = (['build_case_index.py'] if SCOTUS in changed and os.path.isdir('data/raw/oyez/cases') else []) + ['build_search_v2.py']   # build_search_v2.py also lists notable petitions (certwatch.js)
     if SCOTUS in changed and 'build_case_index.py' not in steps:
         say('  no Oyez cache: caseindex.js not rebuilt, so new decisions stay out of search')
     for sc in steps:
@@ -285,15 +307,16 @@ if changed:
 run([SH, 'scripts/stamp.sh'])
 run([sys.executable, 'scripts/fix_text.py'])
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
-if not changed and not fc_changed and not em_changed and not op_changed:
+cw_changed = cw_changed and bool(run(['git', 'status', '--porcelain', '--'] + certwatch_files()).stdout.strip())
+if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed:
     say('RESULT: no changes after fix_text; nothing committed')
     sys.exit(0)
 if '--no-commit' in sys.argv:
     say('RESULT: built (not committed):', ', '.join(changed))
     sys.exit(0)
-files = changed + derived + (FORECASTS if fc_changed else []) + ([OPINDEX] if op_changed else []) + ([EMERGENCY] if em_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
+files = changed + derived + (FORECASTS if fc_changed else []) + ([OPINDEX] if op_changed else []) + ([EMERGENCY] if em_changed else []) + (certwatch_files() if cw_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
 parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
-        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else []) + (['opinion text'] if op_changed else [])
+        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else []) + (['petitions' ] if cw_changed else []) + (['opinion text'] if op_changed else [])
 msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 run(['git', 'add', '--'] + files)
 run(['git', 'commit', '-m', msg, '--'] + files)

@@ -156,3 +156,8 @@ if ((Test-Path "$repo\data\raw\lrc\BRIEFS_PAUSED_FOR_RELEVANCE") -and (Test-Path
     Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 5000' 'data/raw/aibriefs/local_llm.log'
   }
 }
+
+# 26. Cert watch (scripts/cert_watch.py, PLANS/circuit-courts.md phase 4): first walk of every Supreme Court docket page for
+# October Terms 2024-2026 plus the order lists, at most one request every 1.5 s. No GPU. Daily top-ups run from scotus_daily.py.
+New-Item -ItemType Directory -Force "$repo\data\raw\certwatch" | Out-Null
+Start-Job2 'cert_watch\.py' 'scripts/cert_watch.py --orders --fetch --terms 26 25 24' 'data/raw/certwatch/backfill.log' 'fetch done'

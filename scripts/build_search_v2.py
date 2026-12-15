@@ -2,7 +2,7 @@
 
 One ranked index over every kind of record the header search can find:
   Supreme Court cases (caseindex.js, with dockets and the counsel listed in parties/<year>.js; plus this Term's pending
-  cases from docket.js),
+  cases from docket.js, and petitions for certiorari from certwatch.js),
   federal court of appeals decisions (circuit-index/*.js, about 106,000, with their F. citations, dockets, courts and
   panel judges), circuit judges (circuit-judges.js), justices, statutes, books, Guide and Corner topics, clauses and
   library texts (search-index.js). Authors come from the articles already in memory and are indexed in the browser.
@@ -215,6 +215,30 @@ def main():
         recs.append({'t': 'case', 'prior': min(1.0, __import__('math').log10(3001) / 5.4), 'f': f, 'k': keys,
                      'show': [name, meta, '#/case/' + cid, 0], 'sort': -3000})
 
+    # ---- petitions for certiorari (certwatch.js, scripts/cert_watch.py): pending petitions with a cert-stage signal, grants and
+    # GVRs of this Term and last that are not already a case above; they open on the Petitions page filtered to the docket number
+    listed_dk = {(c.get('d') or '').strip() for c in DK}
+    try:
+        CW = load(os.path.join(D, 'certwatch.js'))['p']
+    except Exception:
+        CW = []
+    npt = 0
+    STW = {'P': 'Petition pending', 'G': 'Petition granted', 'R': 'Decided without argument', 'V': 'Granted, vacated and remanded', 'D': 'Petition denied', 'X': 'Petition dismissed'}
+    for x in CW:
+        if x['d'] in listed_dk or not x.get('n') or (x['st'] == 'D' and not x.get('cx')):
+            continue
+        npt += 1
+        ps = split_parties(x['n'])
+        f = {F_NAME: [ps[0]]}
+        if len(ps) > 1:
+            f[F_PARTY2] = [ps[1]]
+        keys = docketkeys(x['d'])
+        term = '20' + x['d'][:2]
+        keys.add('#y' + term)
+        meta = ' · '.join(v for v in [STW.get(x['st'], ''), 'No. ' + x['d'], x.get('lc') or ''] if v)
+        recs.append({'t': 'case', 'prior': 0.35 if x['st'] in 'GRP' else 0.25, 'f': f, 'k': keys,
+                     'show': [x['n'], meta, '#/petitions?v=all&t=' + term + '&q=' + x['d'], 0], 'sort': -100})
+
     # ---- circuit judges (needed for panel names)
     CJ = load(os.path.join(D, 'circuit-judges.js'))
     try:
@@ -405,7 +429,7 @@ def main():
     ms = 'window.SX_META=' + json.dumps(meta, separators=(',', ':')) + ';'
     open(os.path.join(OUT, 'meta.js'), 'w', encoding='utf-8').write(ms)
     tot = sum(sizes)
-    print('records', len(recs), {t: v[1] - v[0] for t, v in ranges.items()}, 'circuit read', ncirc, 'pending docket', ndk)
+    print('records', len(recs), {t: v[1] - v[0] for t, v in ranges.items()}, 'circuit read', ncirc, 'pending docket', ndk, 'petitions', npt)
     print('terms', len(post), 'postings', sum(len(v) for v in post.values()))
     print('postings %.1f MB in %d shards (max %d KB, mean %d KB); vocab %d KB (%d words); meta %d KB; display %.1f MB in %d blocks (max %d KB); %.1fs'
           % (tot / 1e6, SHARDS, max(sizes) // 1024, tot // SHARDS // 1024, len(vs) // 1024, len(words), len(ms) // 1024,
