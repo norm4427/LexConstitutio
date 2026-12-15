@@ -1,0 +1,48 @@
+MAJOR PROJECTS (each waits for the owner's go-ahead)
+- do more intense analysis on court cases, parsing the text of documents. use the gathered data to refine the prediction model
+	-> prediction model is still leaning heavily towards 6-3 reverse splits and does not do a good job at ruling out either 9-0 option. focus on the last 25 years of cases, hold out a test set, only implement a new model if it improves predictions
+	-> plan: LexConstitutio/PLANS/prediction-text-features.md. GO (owner, Dec 11): start now, bulk work on the local model
+		+ I am guessing that the liberal vs. conservative labels applied to cases could be improved this way, but presumably new information could also be gathered
+- circuit courts, still to do: phase 4 "likely to go to the Supreme Court" score, watchlist and older years (plan: LexConstitutio/PLANS/circuit-courts.md)
+- add constitutional law articles from other journals, with every feature the existing articles have (citation counts, cited-by links, case and doctrine links, summaries, free-copy links, author pages, search)
+	-> added Dec 13 (owner). only sourced, free-to-reuse copies; link out where the license is unclear, never re-host in-copyright articles.
+	-> GO (owner, Dec 14). plan: LexConstitutio/PLANS/more-journals.md (39 journals already harvested first, then wave 2). waiting on the owner: all con-law articles or high-impact only
+
+
+RESEARCH FEATURES (from "Research Features Roadmap.md"; details in that file)
+- search: full-text opinion search ("In opinion text", ~120,000 opinions) approved; appears once the build on the PC finishes and is uploaded to R2. still to do: proximity search, full-text snippets
+- summaries: structured article summaries; link each summary line to its source passage
+- passages: answers linking to the exact passage in an opinion (comes with full-text search)
+- folders: tags/project labels; shareable folders
+- doctrine timelines on doctrine pages; a graph mixing cases, articles, scholars and clauses
+- recommendations from a doctrine or question; mark critical and competing views
+- scholarly analytics: citations over time, rising articles, scholar-to-scholar links
+- circuits: compare circuits on one doctrine or precedent
+- argument maps inside doctrines (positions, critiques, responses)
+- alerts: feeds per saved search, new citations of a saved case
+- analytics: opinion length and citation patterns over time; interpretive method over time
+- a way for readers to report data errors, with a corrections log. LEFT FOR NOW (owner, Dec 11)
+
+
+NEW FEATURE IDEAS (ranked; S = a day or two, M = about a week, L = several weeks)
+- clause drafting history: proposals, votes and changes at the 1787 Convention for each clause (L; Farrand's Records and Madison's notes, public domain)
+- cert-stage watch: relisted petitions, CVSG invitations, cert-stage amicus counts, a grant probability (M; supremecourt.gov dockets)
+- state constitutions, starting with Illinois: text, amendments, links to state high-court cases (M to L; state constitution texts)
+- historical-analogue finder: early statutes in the library sorted by subject for Bruen-style history tests; link out to Duke's gun-law repository rather than copy it (M)
+- interpretive-method tags: mark opinion passages as text, history, structure, precedent, consequences or ethos with the local model and quote checks (L; opinions, qwen3:8b)
+- opinion revision tracker: changes between slip opinions and later prints (M; supremecourt.gov slip opinions and preliminary prints)
+
+
+IN PROGRESS
+- state statutes: 23 more states about to go live; AR, MS, TN, AZ, CO and GA skipped for now
+
+
+BACKGROUND JOBS (set up Dec 15 for the owner's time away; a Windows task restarts any dead job every 30 minutes)
+- local model, in this order: AI abstracts for articles without one (about 8,400 queued), then article subject tags, then AI case briefs (about 19,800 cases left; review store only, not published)
+- doctrine camp sorting (local model): PAUSED at 3,450 of 6,753 items for low precision
+- daily media and the Supreme Court refresh run as Windows tasks (no Claude usage, no permission prompts)
+- CourtListener summaries: about 1,000 cases left at 50-60 a day, so late December
+
+
+PAUSED / LATER
+- AI briefs: the 332 unreviewed local briefs are off the site; Claude review stopped for usage; a local-only checker is being tested instead. New briefs keep being written to the review store (owner, Dec 15) but are not published until reviewed

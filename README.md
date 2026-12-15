@@ -171,6 +171,7 @@ python scripts/fetch_texas_statutes.py    # Texas codes and Constitution (HTML z
 python scripts/fetch_washington_code.py   # RCW chapter PDFs and the Washington Constitution from lawfilesext.leg.wa.gov into data/raw/statecodes/wa
 python scripts/fetch_oregon_code.py   # ORS chapter HTML files (one a second, resumable) and the Oregon Constitution page from oregonlegislature.gov into data/raw/statecodes/or
 python scripts/fetch_illinois_code.py   # ILCS mirror from ftp.ilga.gov (one file per section, 10 s crawl delay, ~8 days; started by local_llm_worker.ps1) into data/raw/statecodes/il
+- `scripts/run_scheduled.ps1 scotus|media`: run from the Windows tasks "Lex Constitutio Supreme Court refresh" (weekdays 10:20 AM and 4:20 PM) and "Lex Constitutio daily media" (7 AM) with Git Bash's tools on PATH; no Claude session needed.
 python scripts/fetch_newyork_code.py      # NY consolidated laws + constitution via the Senate's Open Legislation API (NYSENATE_API_KEY in .keys.env)
 python scripts/fetch_wisconsin_code.py    # Wisconsin statute chapter PDFs + annotated constitution from docs.legis.wisconsin.gov into data/raw/statecodes/wi (see NOTES.md there)
 python scripts/fetch_nevada_code.py       # NRS chapter HTML + constitution from leg.state.nv.us into data/raw/statecodes/nv (see NOTES.md there)

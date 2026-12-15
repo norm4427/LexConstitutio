@@ -1,0 +1,19 @@
+# Runs one of the site's scheduled jobs from Windows Task Scheduler with the same tools a Git Bash shell has (perl, sh, git,
+# Python 3.12), so no Claude session (and no permission prompt) is needed. Used by the Windows tasks
+# "Lex Constitutio Supreme Court refresh" and "Lex Constitutio daily media" (set up Dec 15, 2026).
+#   powershell -File scripts/run_scheduled.ps1 scotus   # scripts/scotus_daily.py, log data/raw/scotus_daily_task.log
+#   powershell -File scripts/run_scheduled.ps1 media    # scripts/media_daily.ps1 (logs to data/raw/media/daily.log itself)
+param([Parameter(Mandatory = $true)][ValidateSet('scotus', 'media')][string]$job)
+$repo = Split-Path $PSScriptRoot -Parent
+Set-Location $repo
+$env:PYTHONIOENCODING = 'utf-8'
+$env:PATH = "$env:LOCALAPPDATA\Programs\Python\Python312;C:\Program Files\Git\usr\bin;C:\Program Files\Git\bin;C:\Program Files\Git\cmd;$env:PATH"
+if ($job -eq 'scotus') {
+  $log = Join-Path $repo 'data\raw\scotus_daily_task.log'
+  Add-Content -Encoding utf8 $log ('=== ' + (Get-Date -Format s))
+  & "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -u scripts/scotus_daily.py 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
+} else {
+  $running = (Get-CimInstance Win32_Process -Filter "name='powershell.exe'").CommandLine -join "`n"
+  if (($running -split "`n" | Where-Object { $_ -match 'media_daily\.ps1' }).Count -gt 0) { exit 0 }
+  & "$repo\scripts\media_daily.ps1"
+}

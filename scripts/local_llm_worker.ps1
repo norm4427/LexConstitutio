@@ -24,11 +24,7 @@ function Start-Job2($match, $pyargs, $log, $donePat) {
   "started: $match"
 }
 
-# 1. AI case briefs with the local model (to the review store, not the live site)
-# Paused by the owner (Nov 30) so the other local-model jobs get the GPU: delete data/raw/aibriefs/PAUSED to resume.
-if (Test-Path "$repo\data\raw\aibriefs\PAUSED") { 'paused by owner: local_llm_briefs.py' } else {
-  Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 5000' 'data/raw/aibriefs/local_llm.log'
-}
+# 1. AI case briefs: moved into the local-model chain at 17 (article work first, then briefs).
 # 2. Full-text fetch for "Works cited": direct hosts, then Digital Commons PDFs through the Wayback Machine
 Start-Job2 'fulltext_cites.py fetch\s*$' 'scripts/fulltext_cites.py fetch' 'data/raw/fulltext/fetch.log' '(?<!\d)0 articles to read'
 # 3. Re-read the texts fetched before the OCR-snippet capture existed (ids in data/raw/fulltext/_reread.txt)
@@ -61,17 +57,34 @@ Start-Job2 'books_classify\.py' 'scripts/books_classify.py' 'data/raw/books_cand
 Start-Job2 'core_cites\.py' 'scripts/core_cites.py --loop' 'data/raw/core/cites.log'
 # 14. Strict yes/no check of added books (phase 6); then run books_verify.py --prune
 Start-Job2 'books_verify\.py' 'scripts/books_verify.py' 'data/raw/books_cands/verify.log' 'finished \d+'
-# 15. Local-model tags for articles with CORE texts (phase 5; review store data/raw/enrich/tags.json, not live)
-Start-Job2 'enrich_tags\.py' 'scripts/enrich_tags.py' 'data/raw/enrich/tags.log' 'finished \d+'
+# 15. Local-model tags for articles with CORE texts: moved into the local-model chain at 17.
 # 16. CORE repository identity per hit, for free-copy landing URLs (phase 4); then build free-copy links from repo_urls.jsonl
 Start-Job2 'core_repo_urls\.py' 'scripts/core_repo_urls.py' 'data/raw/core/repo_urls.log' 'finished'
-# 17. Local-model abstracts for articles with no real abstract (review store data/raw/abstracts/local_abstracts.json, not live;
-# publish with local_llm_abstracts.py --publish). Starts only after the briefs job (1) is no longer running, so it queues behind the
-# AI briefs; data/raw/abstracts/PAUSED stops it at the next article and keeps it from starting.
+# 17. Local-model chain (owner, Dec 15 2026): article work first, then the AI case briefs, so the GPU never sits idle at a cap.
+#   a. abstracts for articles with no real abstract (review store data/raw/abstracts/local_abstracts.json, not live;
+#      publish with local_llm_abstracts.py --publish after a spot-check)
+#   b. subject tags for articles with CORE texts (review store data/raw/enrich/tags.json, not live)
+#   c. AI case briefs (review store data/raw/aibriefs/local_briefs.json ONLY: nothing reaches the site until the briefs are
+#      reviewed). No per-run cap that matters (100000); the job stops for good only when a pass writes 0 briefs.
+# A finished article job runs again when docs/data/articles.js is newer than its log (new journals or articles were added), so
+# new articles get abstracts and tags before more briefs are written; a rerun skips everything already in its store.
+# Flags that stop a step: data/raw/abstracts/PAUSED, data/raw/enrich/TAGS_PAUSED, data/raw/aibriefs/PAUSED.
+$artJs = "$repo\docs\data\articles.js"
+function Get-DonePat($log, $pat) {
+  if ((Test-Path "$repo\$log") -and (Test-Path $artJs) -and ((Get-Item $artJs).LastWriteTime -gt (Get-Item "$repo\$log").LastWriteTime)) { '' } else { $pat }
+}
+New-Item -ItemType Directory -Force "$repo\data\raw\abstracts", "$repo\data\raw\enrich" | Out-Null
 if (Test-Path "$repo\data\raw\abstracts\PAUSED") { 'paused by flag: local_llm_abstracts.py' }
-elseif ($running -match 'local_llm_briefs\.py') { 'waiting for the briefs job: local_llm_abstracts.py' }
-else { New-Item -ItemType Directory -Force "$repo\data\raw\abstracts" | Out-Null
-  Start-Job2 'local_llm_abstracts\.py' 'scripts/local_llm_abstracts.py --generate 100000' 'data/raw/abstracts/run.log' 'finished \d+ abstracts this run' }
+else { Start-Job2 'local_llm_abstracts\.py' 'scripts/local_llm_abstracts.py --generate 100000' 'data/raw/abstracts/run.log' (Get-DonePat 'data/raw/abstracts/run.log' 'finished \d+ abstracts this run') }
+Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+if (Test-Path "$repo\data\raw\enrich\TAGS_PAUSED") { 'paused by flag: enrich_tags.py' }
+elseif ($running -match 'local_llm_abstracts\.py') { 'waiting for the abstracts job: enrich_tags.py' }
+else { Start-Job2 'enrich_tags\.py' 'scripts/enrich_tags.py' 'data/raw/enrich/tags.log' (Get-DonePat 'data/raw/enrich/tags.log' 'finished \d+') }
+Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+if (Test-Path "$repo\data\raw\aibriefs\PAUSED") { 'paused by flag: local_llm_briefs.py' }
+elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py') { 'waiting for article work: local_llm_briefs.py' }
+else { New-Item -ItemType Directory -Force "$repo\data\raw\aibriefs" | Out-Null
+  Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 100000' 'data/raw/aibriefs/local_llm.log' 'DONE 0 briefs this run' }
 # 18. Local-model tags for Supreme Court cases (phase 5 for cases; review store data/raw/enrich/case_tags.json, not live). Starts only
 # after the abstracts job (17) is no longer running; data/raw/enrich/CASE_TAGS_PAUSED stops it at the next case and keeps it from starting.
 # re-read the process list: job 17 may have been started a moment ago by this same run
@@ -153,7 +166,7 @@ if ((Test-Path "$repo\data\raw\lrc\BRIEFS_PAUSED_FOR_RELEVANCE") -and (Test-Path
   try { $fs = [IO.File]::Open("$repo\data\raw\lrc\relevance.log", 'Open', 'Read', 'ReadWrite'); $sr = New-Object IO.StreamReader($fs, [Text.Encoding]::Unicode); $rt = $sr.ReadToEnd() -replace "`0", ''; $sr.Close() } catch { $rt = '' }
   if ($rt -match 'finished \d+ articles') {
     Remove-Item "$repo\data\raw\aibriefs\PAUSED", "$repo\data\raw\lrc\BRIEFS_PAUSED_FOR_RELEVANCE" -Force
-    Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 5000' 'data/raw/aibriefs/local_llm.log'
+    Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 100000' 'data/raw/aibriefs/local_llm.log' 'DONE 0 briefs this run'
   }
 }
 

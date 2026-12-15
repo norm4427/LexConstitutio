@@ -1,4 +1,24 @@
-# Handoff (Dec 7, 2026)
+# Handoff
+
+## Dec 15, 2026: the owner is away from the PC for a few weeks (from Dec 16)
+
+- **Working away from the PC (cloud sessions):** everything that used to live only on the PC is now in `ops/` (see
+  `ops/README.md`): the owner's to-do list `ops/Storyboard.txt` (now the copy to edit), the standing rules
+  `ops/skill/SKILL.md`, Claude's project memory `ops/memory/`, the research-features roadmap. Read `ops/skill/SKILL.md`
+  first. `data/raw/` (job caches and review stores) exists only on the PC.
+- **The PC stays on and runs by itself** (Windows Task Scheduler, no Claude usage, no permission prompts):
+  - Local job watchdog, every 30 min and at sign-in: `scripts/local_llm_worker.ps1`. Local-model chain: article abstracts
+    (about 8,400 in the queue on Dec 15), then article subject tags, then AI case briefs (about 19,800 cases left; the old
+    5,000-per-run cap is gone). Finished article jobs rerun when `docs/data/articles.js` changes, so new journals get
+    abstracts and tags before more briefs. Briefs go to the review store only: nothing is published unreviewed.
+  - Daily media 7:00 AM and the Supreme Court refresh weekdays 10:20 AM / 4:20 PM: `scripts/run_scheduled.ps1`. The Claude
+    app tasks `lex-daily-media` and `lex-scotus-refresh` were switched off (they stalled on permission prompts).
+  - Still paused on purpose: doctrine stance sorting (quality too low), local-model citation parsing (low yield).
+  - Windows Update restarts: "sign in after update" is on, so the tasks resume. A power cut or freeze needs a manual sign-in.
+- Publishing AI abstracts (`local_llm_abstracts.py --publish`) and tags still needs a session's spot-check; the jobs only fill
+  the review stores.
+
+## Earlier handoff (Dec 7, 2026)
 
 This is where to pick the work up in a new chat. Read it first. Other files to know about:
 
@@ -7,7 +27,7 @@ This is where to pick the work up in a new chat. Read it first. Other files to k
 - `DECISIONS.md`: the owner's answers so far.
 - `PLANS/*.md`: one plan per major project.
 - The skill `../.claude/skills/lex-constitutio/SKILL.md`: the owner's standing instructions. The workspace `CLAUDE.md` loads it.
-- `../Storyboard.txt`: the owner's to-do list.
+- `ops/Storyboard.txt`: the owner's to-do list (moved into the repo Dec 15; `../Storyboard.txt` points to it).
   - Remove an item from it once it is done or dropped.
   - Each Major Project waits for the owner's go-ahead.
 

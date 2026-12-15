@@ -1,0 +1,10 @@
+- [Push after commit](push-after-commit.md) — Lex Constitutio: push to GitHub right after each commit, no need to ask
+- [Usage stewardship](usage-stewardship.md) — Pro plan: conserve usage; bulk work to local Ollama model, cheaper Claude models, budgets
+- [Circuit courts scope](lex-circuit-courts-scope.md) — owner wants all circuit decisions, conlaw or not; SCOTUS cases link to the decision below
+- [R2 storage](lex-r2-storage.md) — buckets lex-audio (audio) + statutes + opinions (gzip-encoded), public URLs, CORS, ~3/10 GB Dec 11
+- [Statutes section](lex-statutes.md) — #/code U.S. Code + D.C. Code + citing decisions; build order, sources, license calls
+- [PC restart setup](pc-restart-setup.md) — update restarts can't be blocked on Home; Claude + local jobs auto-resume after reboot
+- [Prediction model](lex-prediction-model.md) — Python310 for builds, dev dump/eval scripts, text-features status, thread ownership
+- [AI brief review](lex-ai-brief-review.md) — stopped Dec 14 at 269/601 for usage; phase 3 summary on branch ask-summary
+- [More journals](lex-more-journals.md) — Dec 14 GO; 39 harvested journals held back by high-impact rule; plan in PLANS/more-journals.md
+- [Cert watch](lex-cert-watch.md) — #/petitions: docket pages + order lists (not /rss/ JSON), cert_watch.py daily, capture-everything goal
