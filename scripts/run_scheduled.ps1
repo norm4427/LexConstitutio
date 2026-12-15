@@ -1,4 +1,4 @@
-# Runs one of the site's scheduled jobs from Windows Task Scheduler with the same tools a Git Bash shell has (perl, sh, git,
+# Runs one of the site's scheduled jobs from Windows Task Scheduler with the same tools a Git Bash shell has (perl, sh, git, pdftotext,
 # Python 3.12), so no Claude session (and no permission prompt) is needed. Used by the Windows tasks
 # "Lex Constitutio Supreme Court refresh" and "Lex Constitutio daily media" (set up Dec 15, 2026).
 #   powershell -File scripts/run_scheduled.ps1 scotus   # scripts/scotus_daily.py, log data/raw/scotus_daily_task.log
@@ -7,7 +7,7 @@ param([Parameter(Mandatory = $true)][ValidateSet('scotus', 'media')][string]$job
 $repo = Split-Path $PSScriptRoot -Parent
 Set-Location $repo
 $env:PYTHONIOENCODING = 'utf-8'
-$env:PATH = "$env:LOCALAPPDATA\Programs\Python\Python312;C:\Program Files\Git\usr\bin;C:\Program Files\Git\bin;C:\Program Files\Git\cmd;$env:PATH"
+$env:PATH = "$env:LOCALAPPDATA\Programs\Python\Python312;C:\Program Files\Git\mingw64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\Git\bin;C:\Program Files\Git\cmd;$env:PATH"
 if ($job -eq 'scotus') {
   $log = Join-Path $repo 'data\raw\scotus_daily_task.log'
   Add-Content -Encoding utf8 $log ('=== ' + (Get-Date -Format s))

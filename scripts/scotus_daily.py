@@ -320,7 +320,7 @@ parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in ch
 msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 run(['git', 'add', '--'] + files)
 run(['git', 'commit', '-m', msg, '--'] + files)
-pull = run(['git', 'pull', '--rebase'], check=False)
+pull = run(['git', 'pull', '--rebase', '--autostash'], check=False)
 if pull.returncode:
     run(['git', 'rebase', '--abort'], check=False)
     say('  git pull --rebase failed (other sessions may have uncommitted edits):', (pull.stderr or pull.stdout).strip()[-300:])

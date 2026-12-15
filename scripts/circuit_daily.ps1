@@ -32,7 +32,7 @@ if ($LASTEXITCODE -ne 0) {
   # commit only these paths (other sessions share the checkout and may have their own staged files)
   git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx
   git push -q origin main
-  if ($LASTEXITCODE -ne 0) { git pull -q --rebase origin main; git push -q origin main }
+  if ($LASTEXITCODE -ne 0) { git pull -q --rebase --autostash origin main; git push -q origin main }
   'committed and pushed'
 } else { 'no index changes' }
 Get-Date -Format yyyy-MM-dd | Set-Content $stamp
