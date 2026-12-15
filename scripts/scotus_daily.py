@@ -25,6 +25,16 @@ import datetime, hashlib, html, json, os, re, subprocess, sys, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
+# One refresh at a time (a Windows task and a Claude task may both fire): an exclusive lock the OS drops when this process ends.
+os.makedirs('data/raw/docket', exist_ok=True)
+_lockf = open('data/raw/docket/refresh.lock', 'a+')
+try:
+    if os.name == 'nt':
+        import msvcrt; _lockf.seek(0); msvcrt.locking(_lockf.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl; fcntl.flock(_lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except OSError:
+    print('RESULT: another Supreme Court refresh is already running; skipped', flush=True); sys.exit(0)
 SH = r'C:\Program Files\Git\bin\sh.exe' if os.name == 'nt' else 'sh'
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36'}
 D = 'data/raw/docket'
