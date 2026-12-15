@@ -57,6 +57,19 @@
   sentences; `how` records which. Granted but undecided docket.js cases go in `pd` ("Before the Supreme Court"). 72 resolved,
   2 pending. Rerun `--group` after docket.js gains new grants.
 
+- **Phase 4, cert watch (Dec 14; owner said go Dec 14, and wants the site to capture everything the Court does, cert denials
+  included):** `scripts/cert_watch.py` walks every petition docket page (paid <yy>-1.., IFP <yy>-5001..) for OT2024-OT2026 and the
+  order lists (index page + PDFs, pypdf), at most one request per 1.5 s (robots.txt crawl delay 1 s; the Court's /rss/ JSON is
+  disallowed and not used). `scripts/cert_build.py` parses status (granted, denied, GVR, summary, dismissed) with the order list,
+  relists (conferences passed without action; calls for a response or CVSG cancel a distribution), CVSG, responses requested,
+  cert-stage amicus, SG petitioner/respondent (usdoj.gov in the attorney block), capital cases; links to circuit decisions by
+  case number and date (Codex's dk_norm idea from the codex-drafts-dec13 branch; that branch's other changes were not merged);
+  fits a logistic regression (numpy, no sklearn) on petitions disposed after a conference with a Term-by-Term backtest
+  (data/raw/certwatch/backtest.md). Page `#/petitions` (app-petitions.js, a Supreme Court subtab): watch list, granted, order
+  days (every petition per order day, denials included), all petitions with search. Circuit case pages and split pages show the
+  petition. Header search lists notable petitions. Daily: scotus_daily.py runs `cert_watch.py --daily`. No GPU used.
+  First walk started Dec 14 ~8 PM ET (worker item 26, log data/raw/certwatch/run.log).
+
 ### Handoff (Dec 5, weekly usage about 95%; live: about 11,935 decisions from the partial filter plus the feeds)
 Next session, in order:
 1. If `data/raw/circuits/build.log` (UTF-16) ends with "finished build_circuits" after `op/DONE` appeared: spot-check the new
