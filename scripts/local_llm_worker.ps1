@@ -147,3 +147,12 @@ else {
 # only "yes" answers). data/raw/lrc/PAUSED stops it.
 if (Test-Path "$repo\data\raw\lrc\PAUSED") { 'paused by flag: local_llm_relevance.py' }
 else { Start-Job2 'local_llm_relevance\.py' 'scripts/local_llm_relevance.py' 'data/raw/lrc/relevance.log' 'finished \d+' }
+# The owner paused the briefs job (1) on Dec 14 until this check is done: once relevance.log says finished, lift the pause.
+if ((Test-Path "$repo\data\raw\lrc\BRIEFS_PAUSED_FOR_RELEVANCE") -and (Test-Path "$repo\data\raw\lrc\relevance.log")) {
+  $rt = ''
+  try { $fs = [IO.File]::Open("$repo\data\raw\lrc\relevance.log", 'Open', 'Read', 'ReadWrite'); $sr = New-Object IO.StreamReader($fs, [Text.Encoding]::Unicode); $rt = $sr.ReadToEnd() -replace "`0", ''; $sr.Close() } catch { $rt = '' }
+  if ($rt -match 'finished \d+ articles') {
+    Remove-Item "$repo\data\raw\aibriefs\PAUSED", "$repo\data\raw\lrc\BRIEFS_PAUSED_FOR_RELEVANCE" -Force
+    Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 5000' 'data/raw/aibriefs/local_llm.log'
+  }
+}
