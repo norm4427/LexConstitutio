@@ -31,7 +31,11 @@ def main():
                 'vt24appendix/1/101': 'City of Barre', 'de12/2901': 'Estate Tax Apportionment Act',
                 'co1/1-1-101': 'Uniform Election Code', 'ga16/16-5-1': 'malice',
                 'ar5/5-1-101': 'Arkansas Criminal Code', 'tn1/1-1-101': 'Tennessee code commission',
-                'ms1/1-1-101': 'compilation'}
+                'ms1/1-1-101': 'compilation',
+                'ar10/10-2-221': 'Each house shall control',
+                'ar26/26-37-109': 'A county collector may charge',
+                'tn10/10-1-103': 'state library system shall consist',
+                'ms47/47-1-55': 'In the case of a jail'}
     for st, state in states.items():
         totals = collections.Counter()
         for entry in state['titles']:

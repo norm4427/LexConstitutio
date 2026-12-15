@@ -8,6 +8,7 @@ import html
 import json
 import re
 import zipfile
+import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -161,10 +162,91 @@ def parse_title(st, num, source, stats):
     return title, tree, sections
 
 
+def restore(root, manifest, filename, release, tree, sections, stats):
+    """Recover only an exact heading followed by a bounded statutory text block."""
+    wanted = {key: sec for key, sec in sections if sec.get('st') == 'text unavailable'}
+    if not wanted or filename not in manifest:
+        return
+    source = manifest[filename]
+    if f'/release{release}.' not in source['url'] or not source['url'].endswith('/' + filename):
+        raise ValueError(filename)
+    path = root / filename
+    if hashlib.sha256(path.read_bytes()).hexdigest() != source['sha256']:
+        raise ValueError(path)
+    with zipfile.ZipFile(path) as z:
+        doc = ET.fromstring(z.read('content.xml')).find('.//{*}body/{*}text')
+    def paragraph(row):
+        if row.tag.split('}')[-1] not in ('p', 'h'):
+            return None
+        for child in row.iter():
+            tag = child.tag.split('}')[-1]
+            if tag in ('s', 'tab', 'line-break'):
+                child.text = ' '
+            elif tag not in ('p', 'h', 'span', 'a', 'bookmark-start', 'bookmark-end', 'soft-page-break'):
+                return None
+        return ' '.join(''.join(row.itertext()).split())
+    lines = [paragraph(p) for p in doc]
+    found = defaultdict(list)
+    for i, line in enumerate(lines[:-2]):
+        if lines[i+1] != 'Text' or not line:
+            continue
+        m = SECTION.match(line)
+        if not m or m[1] not in wanted:
+            continue
+        key = m[1]
+        found[key].append(None)
+        heading = line[m.end():].lstrip('. ')
+        # "Lands not transferred" is an ordinary heading, not a transfer notice.
+        if heading != wanted[key]['h']:
+            continue
+        body = []
+        for j in range(i+2, len(lines)):
+            text = lines[j]
+            if text == 'History':
+                if body:
+                    found[key][-1] = body
+                break
+            if text is None or text in ('Text', 'Annotations') or NOTE.match(text) or SECTION.match(text):
+                break
+            if text:
+                text = text.replace("[For contingent amendment, see the Compiler's Notes.]",
+                                    "[Contingent amendment. Verify applicability in the printed edition.]")
+                text = text.replace("[Effective December 1, 2002, if contingency met. See the Compiler's Notes.]",
+                                    "[Contingent effective date, December 1, 2002.]")
+                body.append([0, '', html.escape(text)])
+    for _, _, _, leaves in tree:
+        for leaf in leaves:
+            key = leaf[0]
+            rows = found.get(key)
+            if key in wanted and not rows:
+                # Preserve explicit status notices, including the effective date
+                # printed in the heading. Never infer a repeal from a missing body.
+                sec = wanted[key]
+                notice = re.search(r'\[(Removed|Abolished|Expired|Transferred(?: and repealed)?|Repealed(?: or transferred| effective January 1, 2020)?)\.?\]$', sec['h'])
+                status = notice[1].lower() if notice else ''
+                if re.fullmatch(r'Renumbered § [\w.-]+\.', sec['h']):
+                    status = 'renumbered'
+                if status:
+                    leaf[2] = sec['st'] = status
+                    sec['b'] = [[0, '', html.escape(sec['h'])]]
+                    stats['unavailable'] -= 1
+                    stats['status notices'] += 1
+            if not rows or len(rows) != 1 or not rows[0]:
+                continue
+            sec = wanted[key]
+            sec['b'] = rows[0]
+            sec['src'] = f'Public.Resource.Org, release {release}, {html.escape(filename)}.'
+            del sec['st']
+            leaf[2] = ''
+            stats['unavailable'] -= 1
+            stats['recovered'] += 1
+
+
 def build(st):
     from build_state_codes import U, write_jur
     folder, name, short, example, release, date, count = CODES[st]
     root = BASE / folder / 'PublicResource'
+    manifest = json.loads((root / 'odt-sources.json').read_text(encoding='utf-8'))
     archive, = root.glob(f'cic-code-{st}-*.zip')
     info = json.loads((root / 'archive.json').read_text(encoding='utf-8'))
     if hashlib.sha256(archive.read_bytes()).hexdigest() != info['sha256']:
@@ -181,6 +263,7 @@ def build(st):
             if not title or not sections or num in chmap:
                 raise ValueError(f'Invalid {st} title {num}')
             chmap[num] = tk
+            restore(root, manifest, Path(path).stem + '.odt', release, tree, sections, stats)
             write_jur(tk, tree, sections)
             U.write_js(str(Path(U.OUT) / f't{tk}.js'), 'USC_T',
                        {'t': tk, 'h': title, 'pos': True, 'tree': tree}, tk)
@@ -193,7 +276,8 @@ def build(st):
             'historical': True, 'textOnly': True, 'edition': date, 'ex': example, 'through': '',
             'law': f'Historical edition · Release {release}, {date}. Later changes are not included.',
             'src': f'{name}, historical release {release} dated {date}. Statutory text from Public.Resource.Org, '
-                   f'converted to HTML by UniCourt (github.com/UniCourt/cic-code-{st}). '
+                   f'converted to HTML by UniCourt (github.com/UniCourt/cic-code-{st}), '
+                   'with missing text restored from the matching Public.Resource.Org documents. '
                    f'This unofficial historical copy omits annotations. Text unavailable for {stats["unavailable"]:,} entries. '
                    'Check the current law before relying on it.',
             'home': f'https://github.com/UniCourt/cic-code-{st}', 'chmap': chmap, 'titles': titles}, []
