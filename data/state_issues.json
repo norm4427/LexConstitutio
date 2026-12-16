@@ -1,0 +1,2496 @@
+{
+ "cats": [
+  {
+   "id": "speech",
+   "n": "Speech and religion",
+   "issues": [
+    "anti-slapp",
+    "rfra"
+   ]
+  },
+  {
+   "id": "guns",
+   "n": "Guns",
+   "issues": [
+    "red-flag",
+    "assault-weapons"
+   ]
+  },
+  {
+   "id": "life",
+   "n": "Life and death",
+   "issues": [
+    "death-penalty",
+    "aid-in-dying"
+   ]
+  }
+ ],
+ "issues": {
+  "aid-in-dying": {
+   "n": "Medical aid in dying",
+   "q": "May a terminally ill adult get a prescription to end their life?",
+   "d": "Medical aid in dying laws let a mentally capable adult with a terminal illness obtain a prescription for medication they may take to end their life, after waiting periods and safeguards. The Supreme Court has held there is no federal constitutional right to assisted suicide, so each state decides.",
+   "how": "a state allows medical aid in dying when its code lets a terminally ill adult request a prescription for medication to end their life (or shields doctors who provide one); it has no such law when no such section was found. Most states without one make assisting a suicide a crime.",
+   "miss": "searched for aid in dying, death with dignity and requests for medication to end life",
+   "st": [
+    {
+     "id": "yes",
+     "n": "Aid in dying allowed",
+     "short": "allowing it",
+     "d": "A terminally ill adult may request a prescription for medication to end their life, under the law’s safeguards."
+    },
+    {
+     "id": "none",
+     "n": "No aid-in-dying law",
+     "none": true,
+     "d": "No aid-in-dying section was found in the state’s code on this site."
+    }
+   ],
+   "sc": [
+    [
+     "1996/96-110",
+     "Held that the Due Process Clause does not protect a right to assistance in committing suicide."
+    ],
+    [
+     "1996/95-1858",
+     "Held that banning assisted suicide while allowing patients to refuse treatment does not violate equal protection."
+    ],
+    [
+     "1989/88-1503",
+     "Recognized a competent person’s protected interest in refusing unwanted medical treatment."
+    ],
+    [
+     "2005/04-623",
+     "Held that the U.S. Attorney General could not use the Controlled Substances Act to block Oregon doctors from prescribing under its Death with Dignity Act."
+    ]
+   ],
+   "anchors": [],
+   "anchorsLabel": "Glucksberg and Vacco",
+   "doc": [
+    "right-to-die",
+    "Right to die"
+   ],
+   "s": {
+    "CA": [
+     "yes",
+     [
+      [
+       "cahsc",
+       "443.2",
+       "An individual who is an adult with the capacity to make medical decisions and with a terminal disease may make a request to receive a prescription for an aid-in-dying drug"
+      ]
+     ]
+    ],
+    "CO": [
+     "yes",
+     [
+      [
+       "co25",
+       "25-48-103",
+       "An adult resident of Colorado may make a request, in accordance with sections 25-48-104 and 25-48-112, to receive a prescription for medical aid-in-dying"
+      ]
+     ]
+    ],
+    "DE": [
+     "yes",
+     [
+      [
+       "de16",
+       "2501C",
+       "A terminally-ill-adult individual who has decision-making capacity has the right to request and self-administer medication to end their life in a humane"
+      ]
+     ]
+    ],
+    "DC": [
+     "yes",
+     [
+      [
+       "dc7",
+       "7-661.03",
+       "Upon receiving a written request for a covered medication pursuant to § 7-661.02(a)(2), the attending physician shall: (1) Determine that the patient: (A) Has a terminal disease"
+      ]
+     ]
+    ],
+    "HI": [
+     "yes",
+     [
+      [
+       "hi300",
+       "327L-2",
+       "who has voluntarily expressed the adult's wish to die, may, pursuant to section 327L-9, submit: (1) Two oral requests, a minimum of five days apart; and (2) One written request, for a prescription for medication that may be self-administered for the purpose of ending"
+      ]
+     ]
+    ],
+    "IL": [
+     "yes",
+     [
+      [
+       "il410",
+       "22/5",
+       "Medical aid in dying is part of general medical care and complements other end-of-life options, such as comfort care, pain control, palliative care, and hospice care, for individuals"
+      ]
+     ]
+    ],
+    "ME": [
+     "yes",
+     [
+      [
+       "me22",
+       "2140",
+       "This chapter may be known and cited as \"the Maine Death with Dignity"
+      ]
+     ]
+    ],
+    "NJ": [
+     "yes",
+     [
+      [
+       "nj26",
+       "26:16-4",
+       "A terminally ill patient may make a written request for medication that the patient may choose to self-administer pursuant to P.L.2019, c.59 (C.26:16-1"
+      ]
+     ]
+    ],
+    "NM": [
+     "yes",
+     [
+      [
+       "nm24",
+       "24-7C-2",
+       "\"medical aid in dying\" means the medical practice wherein a health care provider prescribes medication to a qualified individual who may self-administer that medication to bring about"
+      ]
+     ]
+    ],
+    "NY": [
+     "yes",
+     [
+      [
+       "nypbh",
+       "2899-e",
+       "A patient may make a written request for and consent to self-administer medication for the purpose of ending such patient's life in accordance with this"
+      ]
+     ]
+    ],
+    "OR": [
+     "yes",
+     [
+      [
+       "or13",
+       "127.805",
+       "may make a written request for medication for the purpose of ending his or her life in a humane and dignified manner"
+      ]
+     ]
+    ],
+    "VT": [
+     "yes",
+     [
+      [
+       "vt18",
+       "5283",
+       "A physician shall not be subject to any civil or criminal liability or professional disciplinary action if the physician prescribes to a patient with a terminal condition medication to be self-administered for the purpose of hastening the patient’s death and"
+      ]
+     ]
+    ],
+    "WA": [
+     "yes",
+     [
+      [
+       "wa70",
+       "70.245.020",
+       "may make a written request for medication that the patient may self-administer to end the patient's life in a humane and dignified manner in accordance"
+      ]
+     ]
+    ],
+    "AL": [
+     "none",
+     [
+      [
+       "al22",
+       "22-8B-4",
+       "Any person who deliberately assists another person to commit suicide or provides aid in dying is guilty of a Class C"
+      ]
+     ]
+    ],
+    "FL": [
+     "none",
+     []
+    ],
+    "KY": [
+     "none",
+     []
+    ],
+    "LA": [
+     "none",
+     []
+    ],
+    "MA": [
+     "none",
+     []
+    ],
+    "MO": [
+     "none",
+     []
+    ],
+    "OK": [
+     "none",
+     []
+    ],
+    "SC": [
+     "none",
+     []
+    ],
+    "VA": [
+     "none",
+     []
+    ],
+    "MT": [
+     "none",
+     [],
+     "Montana has no aid-in-dying statute, but its supreme court held in Baxter v. State (2009) that a patient’s consent can be a defense for a doctor who provides aid in dying."
+    ],
+    "AK": [
+     "none",
+     []
+    ],
+    "AR": [
+     "none",
+     []
+    ],
+    "CT": [
+     "none",
+     []
+    ],
+    "GA": [
+     "none",
+     []
+    ],
+    "ID": [
+     "none",
+     []
+    ],
+    "IN": [
+     "none",
+     []
+    ],
+    "IA": [
+     "none",
+     []
+    ],
+    "KS": [
+     "none",
+     []
+    ],
+    "MD": [
+     "none",
+     []
+    ],
+    "MI": [
+     "none",
+     []
+    ],
+    "MN": [
+     "none",
+     []
+    ],
+    "MS": [
+     "none",
+     []
+    ],
+    "NE": [
+     "none",
+     []
+    ],
+    "NV": [
+     "none",
+     []
+    ],
+    "NH": [
+     "none",
+     []
+    ],
+    "NC": [
+     "none",
+     []
+    ],
+    "ND": [
+     "none",
+     []
+    ],
+    "OH": [
+     "none",
+     []
+    ],
+    "PA": [
+     "none",
+     []
+    ],
+    "RI": [
+     "none",
+     []
+    ],
+    "SD": [
+     "none",
+     []
+    ],
+    "TN": [
+     "none",
+     []
+    ],
+    "TX": [
+     "none",
+     []
+    ],
+    "UT": [
+     "none",
+     []
+    ],
+    "WV": [
+     "none",
+     []
+    ],
+    "WI": [
+     "none",
+     []
+    ],
+    "WY": [
+     "none",
+     []
+    ]
+   },
+   "u": {}
+  },
+  "anti-slapp": {
+   "n": "Anti-SLAPP laws",
+   "q": "Can a person sued for speaking out on a public issue get the case thrown out early?",
+   "d": "Anti-SLAPP laws (against “strategic lawsuits against public participation”) let a person sued over speech or petitioning on a public issue ask the court to dismiss the case early, often with attorney’s fees. A growing group of states has adopted the Uniform Public Expression Protection Act; others have their own statutes, some much narrower.",
+   "how": "a state has the uniform act when its code adopts the Uniform Public Expression Protection Act or its “special motion for expedited relief”; it has another anti-SLAPP statute when its code gives a special motion, immunity or early dismissal for speech or petitioning on public issues; it has none when no such section was found.",
+   "miss": "searched for anti-SLAPP, public participation, special motions to strike or dismiss, and immunity for speech or petitioning on public issues",
+   "st": [
+    {
+     "id": "upepa",
+     "n": "Uniform Act (UPEPA)",
+     "short": "with the uniform act",
+     "d": "The state adopted the Uniform Public Expression Protection Act (or a version of it): an early special motion to dismiss claims over protected public expression, with fees for a winning movant."
+    },
+    {
+     "id": "own",
+     "n": "Other anti-SLAPP statute",
+     "short": "with their own statute",
+     "d": "The state has its own anti-SLAPP statute. Its reach varies: some cover any speech on a public issue, others only petitioning the government or a few settings."
+    },
+    {
+     "id": "none",
+     "n": "No anti-SLAPP statute",
+     "none": true,
+     "d": "No anti-SLAPP section was found in the state’s code on this site."
+    }
+   ],
+   "sc": [
+    [
+     "1963/39",
+     "Held that public officials can recover for defamation only by proving actual malice, the constitutional backstop that anti-SLAPP laws build on."
+    ],
+    [
+     "1987/86-1278",
+     "Extended the actual-malice rule to claims for emotional distress over speech about public figures."
+    ],
+    [
+     "2010/09-751",
+     "Held that speech on a public issue at a funeral protest could not be the basis of tort liability."
+    ],
+    [
+     "2022/22-138",
+     "Held that a true-threats prosecution requires proof the speaker was at least reckless about the threatening nature of the words."
+    ]
+   ],
+   "anchors": [],
+   "doc": [
+    "defamation",
+    "Defamation"
+   ],
+   "s": {
+    "DE": [
+     "upepa",
+     [
+      [
+       "de10",
+       "6001",
+       "This chapter may be cited as the “Uniform Public Expression Protection Act.”"
+      ]
+     ]
+    ],
+    "HI": [
+     "upepa",
+     [
+      [
+       "hi600",
+       "634G-1",
+       "This chapter may be cited as the Hawaii Public Expression Protection Act."
+      ]
+     ]
+    ],
+    "ID": [
+     "upepa",
+     [
+      [
+       "id6",
+       "6-3901",
+       "This chapter shall be known and may be cited as the \"Uniform Public Expression Protection Act.\""
+      ]
+     ]
+    ],
+    "IA": [
+     "upepa",
+     [
+      [
+       "iaxv",
+       "652.1",
+       "This chapter may be cited as the “Uniform Public Expression Protection Act”."
+      ]
+     ]
+    ],
+    "KY": [
+     "upepa",
+     [
+      [
+       "kyxlii",
+       "454.464",
+       "No later than sixty (60) days after a party is served with a complaint, crossclaim, counterclaim, third-party claim, or other pleading that asserts a cause of action to which KRS 454.460 to 454.478 applies, or at a later time on a showing"
+      ]
+     ]
+    ],
+    "ME": [
+     "upepa",
+     [
+      [
+       "me14",
+       "731",
+       "This subchapter may be known and cited as \"the Uniform Public Expression Protection Act.\" [PL"
+      ]
+     ]
+    ],
+    "MI": [
+     "upepa",
+     [
+      [
+       "mi691",
+       "691.1851",
+       "This act may be cited as the \"uniform public expression protection act\". (2) The"
+      ]
+     ]
+    ],
+    "MN": [
+     "upepa",
+     [
+      [
+       "mn553",
+       "554.07",
+       "Sections 554.07 to 554.19 may be cited as the \"Uniform Public Expression Protection Act.\""
+      ]
+     ]
+    ],
+    "MT": [
+     "upepa",
+     [
+      [
+       "mt27",
+       "27-34-101",
+       "This chapter may be cited as the \"Uniform Public Expression Protection Act\"."
+      ]
+     ]
+    ],
+    "NJ": [
+     "upepa",
+     [
+      [
+       "nj2a",
+       "2A:53A-49",
+       "This act shall be known and may be cited as the \"Uniform Public Expression Protection Act.\""
+      ]
+     ]
+    ],
+    "OH": [
+     "upepa",
+     [
+      [
+       "oh27",
+       "2747.01",
+       "As used in this"
+      ]
+     ],
+     "Ohio enacted the uniform act in Chapter 2747 of its Revised Code."
+    ],
+    "PA": [
+     "upepa",
+     [
+      [
+       "pa42",
+       "8340.11",
+       "This subchapter shall be known and may be cited as the Uniform Public Expression Protection Act."
+      ]
+     ]
+    ],
+    "SD": [
+     "upepa",
+     [
+      [
+       "sd15",
+       "15-40-3",
+       "No later than sixty days after a party is served with a complaint, crossclaim, counterclaim, third-party complaint, or other pleading that asserts a cause of action to which the provisions of this chapter apply, or at a later time upon a showing of"
+      ]
+     ]
+    ],
+    "UT": [
+     "upepa",
+     [
+      [
+       "ut78b",
+       "78B-25-101",
+       "This chapter may be cited as the \"Uniform Public Expression Protection Act.\""
+      ]
+     ]
+    ],
+    "WA": [
+     "upepa",
+     [
+      [
+       "wa4",
+       "4.105.900",
+       "This chapter may be known and cited as the uniform public expression protection act."
+      ]
+     ]
+    ],
+    "AR": [
+     "own",
+     [
+      [
+       "ar16",
+       "16-63-504",
+       "Any person making a privileged communication or performing an act in furtherance of the right of free speech or the right to petition government for a redress of grievances under the United States Constitution or the Arkansas Constitution in connection with an issue of public interest or concern"
+      ]
+     ]
+    ],
+    "CA": [
+     "own",
+     [
+      [
+       "caccp",
+       "425.16",
+       "A cause of action against a person arising from any act of that person in furtherance of the person’s right of petition or free speech under the United States Constitution or the California Constitution in connection with a public issue shall be subject to a special motion to strike, unless the court determines that the plaintiff has established that there is"
+      ]
+     ]
+    ],
+    "CO": [
+     "own",
+     [
+      [
+       "co13",
+       "13-20-1101",
+       "a person arising from any act of that person in furtherance of the person's right of petition or free speech under the United States constitution or the state constitution in connection with a public issue is subject to a special motion to dismiss unless the court determines that the plaintiff has established that there is a reasonable likelihood that the plaintiff will prevail on the"
+      ]
+     ]
+    ],
+    "CT": [
+     "own",
+     [
+      [
+       "ct52",
+       "52-196a",
+       "the Constitution of the United States or the Constitution of the state in connection with a matter of public concern, such opposing party may file a special motion to dismiss the complaint, counterclaim or cross claim. (c) Any party filing a special"
+      ]
+     ]
+    ],
+    "DC": [
+     "own",
+     [
+      [
+       "dc16",
+       "16-5502",
+       "A party may file a special motion to dismiss any claim arising from an act in furtherance of the right of advocacy on issues of public interest within 45"
+      ]
+     ]
+    ],
+    "FL": [
+     "own",
+     [
+      [
+       "flxlv",
+       "768.295",
+       "It is the intent of the Legislature to protect the right in Florida to exercise the rights of free speech in connection with public issues, and the rights to peacefully assemble, instruct representatives, and petition for redress of grievances before the various governmental entities of"
+      ]
+     ]
+    ],
+    "GA": [
+     "own",
+     [
+      [
+       "ga9",
+       "9-11-11.1",
+       "the person’s or entity’s right of petition or free speech under the Constitution of the United States or the Constitution of the State of Georgia in connection with an issue of public interest or concern shall be subject to a motion to strike unless the court determines that the nonmoving party has established that there is a probability that"
+      ]
+     ]
+    ],
+    "IL": [
+     "own",
+     [
+      [
+       "il735",
+       "110/15",
+       "This Act applies to any motion to dispose of a claim in a judicial proceeding on the grounds that the claim is based on, relates to, or is in response to any act or acts of the moving party in furtherance of the moving party's rights of petition, speech, association, or to otherwise participate in"
+      ]
+     ]
+    ],
+    "IN": [
+     "own",
+     [
+      [
+       "in34",
+       "34-7-7-5",
+       "It is a defense in a civil action against a person that the act or omission complained of is: (1) an act or omission of that person in furtherance of the person's right of petition or free speech under the Constitution of the United States or"
+      ]
+     ]
+    ],
+    "KS": [
+     "own",
+     [
+      [
+       "ks60",
+       "60-5320",
+       "The purpose of the public speech protection act is to encourage and safeguard the constitutional rights of a person to petition, and speak freely and associate freely, in connection with a public issue or issue of"
+      ]
+     ]
+    ],
+    "MD": [
+     "own",
+     [
+      [
+       "mdcj",
+       "5-807",
+       "A lawsuit is a SLAPP suit if it is: (1) Brought in bad faith against a party who has communicated with a federal, State, or local government body or the public at large to report on, comment on, rule on, challenge, oppose, or in any other way"
+      ]
+     ]
+    ],
+    "MA": [
+     "own",
+     [
+      [
+       "ma231",
+       "59H",
+       "in which a party asserts that the civil claims, counterclaims, or cross claims against said party are based on said party's exercise of its right of petition under the constitution of the United States or of the commonwealth, said party may bring a special motion to dismiss."
+      ]
+     ]
+    ],
+    "NE": [
+     "own",
+     [
+      [
+       "ne25",
+       "25-21,243",
+       "A defendant in an action involving public petition and participation may maintain an action, claim, cross-claim, or counterclaim to recover damages, including costs and attorney's fees, from any person who commenced or continued such action. Costs"
+      ]
+     ]
+    ],
+    "NV": [
+     "own",
+     [
+      [
+       "nv3",
+       "41.650",
+       "A person who engages in a good faith communication in furtherance of the right to petition or the right to free speech in direct connection with an issue of public concern is immune from any civil action for claims based upon the communication."
+      ]
+     ]
+    ],
+    "NM": [
+     "own",
+     [
+      [
+       "nm38",
+       "38-2-9.1",
+       "Any action seeking money damages against a person for conduct or speech undertaken or made in connection with a public hearing or public meeting in a quasi-judicial proceeding before a tribunal or decision-making body of any political subdivision of the state is subject to a"
+      ]
+     ]
+    ],
+    "NY": [
+     "own",
+     [
+      [
+       "nycvr",
+       "76-a",
+       "An \"action involving public petition and participation\" is a claim based upon: (1) any communication in a place open to the public or a public forum in connection with an issue of public interest; or (2) any other lawful conduct in furtherance of the exercise of the constitutional right of"
+      ]
+     ]
+    ],
+    "OK": [
+     "own",
+     [
+      [
+       "ok12",
+       "1430",
+       "The purpose of the Oklahoma Citizens Participation Act is to encourage and safeguard the constitutional rights of persons to petition, speak freely, associate freely and otherwise participate in government to the maximum extent permitted by law"
+      ]
+     ]
+    ],
+    "OR": [
+     "own",
+     [
+      [
+       "or3",
+       "31.150",
+       "A defendant may make a special motion to strike against a claim in a civil action described in subsection (2) of this section. The court shall grant the motion unless the plaintiff establishes in the manner provided by subsection (4) or (5) of this section that there"
+      ]
+     ]
+    ],
+    "RI": [
+     "own",
+     [
+      [
+       "ri9",
+       "9-33-2",
+       "party’s exercise of his or her right of petition or of free speech under the United States or Rhode Island constitutions in connection with a matter of public concern shall be conditionally immune from civil claims, counterclaims, or cross-claims. Such immunity will apply as a bar to"
+      ]
+     ]
+    ],
+    "TN": [
+     "own",
+     [
+      [
+       "tn20",
+       "20-17-104",
+       "If a legal action is filed in response to a party's exercise of the right of free speech, right to petition, or right of association, that party may petition the court to dismiss the legal action. (b)"
+      ]
+     ]
+    ],
+    "TX": [
+     "own",
+     [
+      [
+       "txcp",
+       "27.003",
+       "If a legal action is based on or is in response to a party's exercise of the right of free speech, right to petition, or right of association or arises from any act of that party in furtherance of the party's communication or conduct described by Section 27.010(b), that party may file a motion to dismiss the legal action. A"
+      ]
+     ]
+    ],
+    "VT": [
+     "own",
+     [
+      [
+       "vt12",
+       "1041",
+       "A defendant in an action arising from the defendant’s exercise, in connection with a public issue, of the right to freedom of speech or to petition the government for redress of grievances under the U.S. or Vermont Constitution may file a special motion to strike under this section. (b)"
+      ]
+     ]
+    ],
+    "VA": [
+     "own",
+     [
+      [
+       "va8.01",
+       "8.01-223.2",
+       "A person shall be immune from tort liability if the tort claim is based solely on statements (i) regarding matters of public concern that would be protected under the First Amendment to the Constitution of the United States made by that person that are communicated to a third party, (ii) made at"
+      ]
+     ]
+    ],
+    "AL": [
+     "none",
+     []
+    ],
+    "AK": [
+     "none",
+     []
+    ],
+    "MS": [
+     "none",
+     []
+    ],
+    "NH": [
+     "none",
+     []
+    ],
+    "NC": [
+     "none",
+     []
+    ],
+    "ND": [
+     "none",
+     []
+    ],
+    "SC": [
+     "none",
+     []
+    ],
+    "WV": [
+     "none",
+     []
+    ],
+    "WI": [
+     "none",
+     []
+    ],
+    "WY": [
+     "none",
+     []
+    ]
+   },
+   "u": {
+    "MO": "Missouri’s anti-SLAPP section (Mo. Rev. Stat. § 537.528) isn’t in the copy of the code on this site, so Missouri is left unclassified.",
+    "LA": "Louisiana’s general anti-SLAPP rule is in its Code of Civil Procedure (art. 971), which isn’t on this site yet, so Louisiana is left unclassified."
+   }
+  },
+  "assault-weapons": {
+   "n": "Assault weapons bans",
+   "q": "Does the state ban semiautomatic “assault weapons”?",
+   "d": "Some states ban the sale or possession of semiautomatic firearms they define as assault weapons, usually by listing models or features. The Supreme Court has not decided whether such bans are consistent with the Second Amendment, and the federal ban expired in 2004.",
+   "how": "a state bans assault weapons when its code forbids selling or possessing semiautomatic rifles and other firearms it defines as assault weapons; it has narrower rules when its code bans only assault pistols or adds licensing, background-check or age limits for them; it has none when no such section was found.",
+   "miss": "searched for assault weapons, assault firearms and assault pistols",
+   "st": [
+    {
+     "id": "ban",
+     "n": "Assault weapons ban",
+     "short": "banning them",
+     "d": "The code bans the sale or possession of firearms it defines as assault weapons."
+    },
+    {
+     "id": "part",
+     "n": "Narrower rules",
+     "short": "with narrower rules",
+     "d": "The code bans only some of these firearms (such as assault pistols) or adds extra checks or limits without a general ban."
+    },
+    {
+     "id": "none",
+     "n": "No assault weapons law",
+     "none": true,
+     "d": "No section restricting assault weapons was found in the state’s code on this site."
+    }
+   ],
+   "sc": [
+    [
+     "2007/07-290",
+     "Held that the Second Amendment protects arms “in common use” for lawful purposes such as self-defense."
+    ],
+    [
+     "2021/20-843",
+     "Required gun laws to be consistent with the nation’s historical tradition of firearm regulation."
+    ],
+    [
+     "2015/14-10078",
+     "Held that the Second Amendment extends to arms that did not exist at the founding."
+    ],
+    [
+     "2023/22-915",
+     "Upheld a gun restriction by analogy to historical laws, clarifying how the Bruen test applies."
+    ]
+   ],
+   "anchors": [
+    "2021/20-843",
+    "2007/07-290"
+   ],
+   "anchorsLabel": "Bruen and Heller",
+   "doc": [
+    "second-amendment",
+    "Second Amendment"
+   ],
+   "s": {
+    "CA": [
+     "ban",
+     [
+      [
+       "capen",
+       "30605",
+       "Any person who, within this state, possesses any assault weapon, except as provided in this chapter"
+      ]
+     ]
+    ],
+    "CT": [
+     "ban",
+     [
+      [
+       "ct53",
+       "53-202c",
+       "any person who, within this state, possesses an assault weapon, except as provided in sections 53-202a to 53-202k, inclusive, and 53-202o, shall be guilty of a class D"
+      ]
+     ]
+    ],
+    "DE": [
+     "ban",
+     [
+      [
+       "de11",
+       "1466",
+       "it is unlawful for a person to do any of the following: (1) Transport an assault weapon into this State. (2) Manufacture, sell, offer to sell, transfer, purchase, receive, or"
+      ]
+     ]
+    ],
+    "DC": [
+     "ban",
+     [
+      [
+       "dc7",
+       "7-2502.02",
+       "An assault"
+      ]
+     ],
+     "The District will not register an assault weapon, and every firearm must be registered."
+    ],
+    "IL": [
+     "ban",
+     [
+      [
+       "il720",
+       "5/24-1.9",
+       "it is unlawful for any person within this State to knowingly manufacture, deliver, sell, import, or purchase or cause to be manufactured, delivered, sold, imported, or purchased by another, an assault weapon, assault weapon attachment"
+      ]
+     ]
+    ],
+    "MD": [
+     "ban",
+     [
+      [
+       "mdcr",
+       "4-303",
+       "a person may not: (1) transport an assault weapon into the State; or (2) possess, sell, offer to sell, transfer, purchase, or receive an assault weapon."
+      ]
+     ]
+    ],
+    "MA": [
+     "ban",
+     [
+      [
+       "ma140",
+       "131M",
+       "No person shall possess, own, offer for sale, sell or otherwise transfer in the commonwealth or import into the commonwealth an assault-style firearm, or a large"
+      ]
+     ]
+    ],
+    "NJ": [
+     "ban",
+     [
+      [
+       "nj2c",
+       "2C:39-5",
+       "Any person who knowingly has in his possession an assault firearm is guilty of a crime of the second"
+      ]
+     ]
+    ],
+    "NY": [
+     "ban",
+     [
+      [
+       "nypen",
+       "265.02",
+       "Such person possesses an assault"
+      ]
+     ]
+    ],
+    "WA": [
+     "ban",
+     [
+      [
+       "wa9",
+       "9.41.390",
+       "No person in this state may manufacture, import, distribute, sell, or offer for sale any assault weapon, except as authorized in"
+      ]
+     ]
+    ],
+    "HI": [
+     "part",
+     [
+      [
+       "hi100",
+       "134-4",
+       "no person shall bring or cause to be brought into the State an assault pistol. No assault pistol may be sold or transferred on or after July 1, 1992, to anyone within the"
+      ]
+     ]
+    ],
+    "MN": [
+     "part",
+     [
+      [
+       "mn609",
+       "624.7132",
+       "every person who agrees to transfer a pistol or semiautomatic military-style assault weapon shall report the following information in writing to the chief of police of the organized full-time police department of the"
+      ]
+     ]
+    ],
+    "VA": [
+     "part",
+     [
+      [
+       "va18.2",
+       "18.2-308.2:01",
+       "It shall be unlawful for any person who is not a citizen of the United States or who is not a person lawfully admitted for permanent residence to knowingly and intentionally possess or transport any assault"
+      ]
+     ]
+    ],
+    "AL": [
+     "none",
+     []
+    ],
+    "AK": [
+     "none",
+     []
+    ],
+    "AR": [
+     "none",
+     []
+    ],
+    "FL": [
+     "none",
+     []
+    ],
+    "GA": [
+     "none",
+     []
+    ],
+    "ID": [
+     "none",
+     []
+    ],
+    "IN": [
+     "none",
+     []
+    ],
+    "IA": [
+     "none",
+     []
+    ],
+    "KS": [
+     "none",
+     []
+    ],
+    "KY": [
+     "none",
+     []
+    ],
+    "LA": [
+     "none",
+     []
+    ],
+    "ME": [
+     "none",
+     []
+    ],
+    "MI": [
+     "none",
+     []
+    ],
+    "MS": [
+     "none",
+     []
+    ],
+    "MO": [
+     "none",
+     []
+    ],
+    "MT": [
+     "none",
+     []
+    ],
+    "NE": [
+     "none",
+     []
+    ],
+    "NV": [
+     "none",
+     []
+    ],
+    "NH": [
+     "none",
+     []
+    ],
+    "NM": [
+     "none",
+     []
+    ],
+    "NC": [
+     "none",
+     []
+    ],
+    "ND": [
+     "none",
+     []
+    ],
+    "OH": [
+     "none",
+     []
+    ],
+    "OK": [
+     "none",
+     []
+    ],
+    "OR": [
+     "none",
+     []
+    ],
+    "PA": [
+     "none",
+     []
+    ],
+    "SC": [
+     "none",
+     []
+    ],
+    "SD": [
+     "none",
+     []
+    ],
+    "TN": [
+     "none",
+     []
+    ],
+    "TX": [
+     "none",
+     []
+    ],
+    "UT": [
+     "none",
+     []
+    ],
+    "VT": [
+     "none",
+     []
+    ],
+    "WV": [
+     "none",
+     []
+    ],
+    "WI": [
+     "none",
+     []
+    ],
+    "WY": [
+     "none",
+     []
+    ]
+   },
+   "u": {
+    "CO": "Colorado’s 2025 law requiring a permit and safety course to buy many semiautomatic firearms with detachable magazines isn’t in the code on this site yet, so Colorado is left unclassified.",
+    "RI": "Rhode Island’s 2025 ban on selling assault weapons isn’t in the code on this site yet, so Rhode Island is left unclassified."
+   },
+   "kreq": "am2"
+  },
+  "death-penalty": {
+   "n": "The death penalty",
+   "q": "Does state law allow a sentence of death?",
+   "d": "The Supreme Court allows the death penalty for murder under procedures that guide the sentencer’s discretion, but each state decides whether to have it at all. This map shows whether a state’s code still authorizes a death sentence. A governor’s moratorium or a court ruling can halt executions without changing the code.",
+   "how": "a state authorizes the death penalty when its code makes death a sentence for murder or another capital crime; it has none when no section authorizing a death sentence was found, or the code abolishes it (sections that only keep old death sentences in place do not count as authorizing new ones).",
+   "miss": "searched for sentences of death, capital punishment and the death penalty",
+   "st": [
+    {
+     "id": "yes",
+     "n": "Death penalty in the code",
+     "short": "authorizing death",
+     "d": "The code makes death a possible sentence for murder or another capital crime."
+    },
+    {
+     "id": "none",
+     "n": "No death penalty",
+     "none": true,
+     "d": "The code does not authorize a death sentence for new crimes."
+    }
+   ],
+   "sc": [
+    [
+     "1971/69-5030",
+     "Struck down the death penalty as then administered, halting executions nationwide."
+    ],
+    [
+     "1975/74-6257",
+     "Upheld Georgia’s revised law with guided discretion, allowing states to resume capital punishment."
+    ],
+    [
+     "1976/75-5444",
+     "Held that death is a disproportionate penalty for the rape of an adult woman."
+    ],
+    [
+     "2001/00-8452",
+     "Barred executing people with intellectual disability."
+    ],
+    [
+     "2004/03-633",
+     "Barred executing people for crimes committed before age 18."
+    ],
+    [
+     "2007/07-343",
+     "Barred the death penalty for child rape where the victim did not die."
+    ],
+    [
+     "2014/14-7955",
+     "Upheld Oklahoma’s lethal-injection protocol."
+    ],
+    [
+     "2018/17-8151",
+     "Held that a method-of-execution challenge must show a feasible alternative that would significantly reduce the risk of pain."
+    ]
+   ],
+   "anchors": [
+    "1975/74-6257",
+    "2014/14-7955",
+    "2018/17-8151",
+    "2007/07-5439"
+   ],
+   "anchorsLabel": "Gregg, Baze, Glossip and Bucklew",
+   "doc": [
+    "death-penalty-procedure",
+    "Death penalty procedure"
+   ],
+   "s": {
+    "AL": [
+     "yes",
+     [
+      [
+       "al13a",
+       "13A-5-45",
+       "Upon conviction of a defendant for a capital offense, the trial court shall conduct a separate sentence hearing to determine whether the defendant shall be sentenced to life imprisonment without parole or to death. The sentence hearing shall be conducted as"
+      ]
+     ]
+    ],
+    "AR": [
+     "yes",
+     [
+      [
+       "ar5",
+       "5-4-603",
+       "The jury shall impose a sentence of death if the jury unanimously returns written findings that: (1) An aggravating circumstance exists"
+      ]
+     ]
+    ],
+    "CA": [
+     "yes",
+     [
+      [
+       "capen",
+       "190",
+       "Every person guilty of murder in the first degree shall be punished by death, imprisonment in the state prison for life without the possibility of parole, or imprisonment"
+      ]
+     ]
+    ],
+    "FL": [
+     "yes",
+     [
+      [
+       "flxlvi",
+       "775.082",
+       "a person who has been convicted of a capital felony shall be punished by death if the proceeding held to determine sentence according to the procedure set forth in s. 921.141 results in"
+      ]
+     ]
+    ],
+    "GA": [
+     "yes",
+     [
+      [
+       "ga16",
+       "16-5-1",
+       "A person convicted of the offense of murder shall be punished by death, by imprisonment for life without parole, or by imprisonment for"
+      ]
+     ]
+    ],
+    "ID": [
+     "yes",
+     [
+      [
+       "id18",
+       "18-4004",
+       "every person guilty of murder of the first degree shall be punished by death or by imprisonment for life, provided that a"
+      ]
+     ]
+    ],
+    "IN": [
+     "yes",
+     [
+      [
+       "in35",
+       "35-50-2-9",
+       "The state may seek either a death sentence or a sentence of life imprisonment without parole"
+      ]
+     ]
+    ],
+    "KS": [
+     "yes",
+     [
+      [
+       "ks21",
+       "21-6617",
+       "such attorney intends, upon conviction of the defendant, to request a separate sentencing proceeding to determine whether the defendant should be sentenced to"
+      ]
+     ]
+    ],
+    "KY": [
+     "yes",
+     [
+      [
+       "kyl",
+       "532.030",
+       "When a person is convicted of a capital offense, he shall have his punishment fixed at death, or at a term of imprisonment for life without benefit of probation or parole"
+      ]
+     ]
+    ],
+    "LA": [
+     "yes",
+     [
+      [
+       "la14",
+       "14:30",
+       "If the district attorney seeks a capital verdict, the offender shall be punished by death or life imprisonment at hard labor without benefit of parole, probation, or suspension"
+      ]
+     ]
+    ],
+    "MS": [
+     "yes",
+     [
+      [
+       "ms97",
+       "97-3-21",
+       "Every person who shall be convicted of capital murder shall be sentenced (a) to death; (b) to imprisonment for life"
+      ]
+     ]
+    ],
+    "MO": [
+     "yes",
+     [
+      [
+       "moxxxviii",
+       "565.020",
+       "The offense of murder in the first degree is a class A felony, and, if a person is eighteen years of age or older at the time of the offense, the punishment shall be either death or imprisonment for life without"
+      ]
+     ]
+    ],
+    "MT": [
+     "yes",
+     [
+      [
+       "mt45",
+       "45-5-102",
+       "A person convicted of the offense of deliberate homicide shall be punished by death as provided in 46-18-301 through 46-18-310, unless the"
+      ]
+     ]
+    ],
+    "NE": [
+     "yes",
+     [
+      [
+       "ne28",
+       "28-105",
+       "Class I felony"
+      ]
+     ]
+    ],
+    "NV": [
+     "yes",
+     [
+      [
+       "nv15",
+       "200.030",
+       "A person convicted of murder of the first degree is guilty of a category A felony and shall be punished: (a) By death, only if one or more aggravating circumstances"
+      ]
+     ]
+    ],
+    "NC": [
+     "yes",
+     [
+      [
+       "nc14",
+       "14-17",
+       "any person who commits such murder shall be punished with death or imprisonment in the State's prison for life without parole as the court shall"
+      ]
+     ]
+    ],
+    "OH": [
+     "yes",
+     [
+      [
+       "oh29",
+       "2929.04",
+       "Imposition of the death penalty for aggravated murder is precluded unless one or more of the following is specified in the indictment or count in the indictment pursuant to section 2941.14 of the"
+      ]
+     ]
+    ],
+    "OK": [
+     "yes",
+     [
+      [
+       "ok21",
+       "701.9",
+       "is convicted of or pleads guilty or nolo contendere to murder in the first degree shall be guilty of a Class Y felony offense and shall be punished by death, by imprisonment for life without parole, or by imprisonment for"
+      ]
+     ]
+    ],
+    "OR": [
+     "yes",
+     [
+      [
+       "or16",
+       "163.105",
+       "convicted of aggravated murder as defined by ORS 163.095, the defendant shall be sentenced, pursuant to ORS 163.150, to death, life imprisonment without the possibility of release or parole or life"
+      ]
+     ]
+    ],
+    "PA": [
+     "yes",
+     [
+      [
+       "pa18",
+       "1102",
+       "the first degree or of murder of a law enforcement officer of the first degree shall be sentenced to death or to a term of life imprisonment in accordance with 42 Pa.C.S. § 9711 (relating"
+      ]
+     ]
+    ],
+    "SC": [
+     "yes",
+     [
+      [
+       "sc16",
+       "16-3-20",
+       "A person who is convicted of or pleads guilty to murder must be punished by death, or by a mandatory minimum term of imprisonment for thirty years to"
+      ]
+     ]
+    ],
+    "SD": [
+     "yes",
+     [
+      [
+       "sd22",
+       "22-6-1",
+       "Class A felony: death or life imprisonment in a state correctional facility. A lesser sentence than death or life imprisonment may"
+      ]
+     ]
+    ],
+    "TN": [
+     "yes",
+     [
+      [
+       "tn39",
+       "39-13-202",
+       "A person convicted of first degree murder shall be punished by: (1) Death; (2) Imprisonment for life without possibility of parole; or (3)"
+      ]
+     ]
+    ],
+    "TX": [
+     "yes",
+     [
+      [
+       "txpe",
+       "12.31",
+       "An individual adjudged guilty of a capital felony in a case in which the state seeks the death penalty shall be punished by imprisonment in the Texas Department of Criminal Justice for life without parole or by"
+      ]
+     ]
+    ],
+    "UT": [
+     "yes",
+     [
+      [
+       "ut76",
+       "76-5-202",
+       "If a notice of intent to seek the death penalty has been filed, a violation of Subsection (2) is a capital felony. (b) If a"
+      ]
+     ]
+    ],
+    "WY": [
+     "yes",
+     [
+      [
+       "wy6",
+       "6-2-101",
+       "A person convicted of murder in the first degree shall be punished by death, life imprisonment without parole or life imprisonment according to law, except that"
+      ]
+     ]
+    ],
+    "IL": [
+     "none",
+     [
+      [
+       "il725",
+       "5/119-1",
+       "Beginning on July 1, 2011 (the effective date of Public Act 96-1543), notwithstanding any other law to the contrary, the death penalty is abolished and a sentence to death may not be imposed. (b) The Death Penalty Abolition Fund, a special fund in"
+      ]
+     ]
+    ],
+    "CO": [
+     "none",
+     [
+      [
+       "co18",
+       "18-1.3-1201",
+       "This section applies only to offenses charged prior to July 1"
+      ]
+     ],
+     "Colorado abolished the death penalty for offenses charged on or after July 1, 2020; its capital-sentencing section now applies only to earlier cases."
+    ],
+    "CT": [
+     "none",
+     [
+      [
+       "ct53a",
+       "53a-35a",
+       "For a capital felony committed prior to April 25, 2012, under the provisions of section 53a-54b in effect prior to April 25, 2012, a term of life imprisonment without the possibility of release unless"
+      ]
+     ]
+    ],
+    "DE": [
+     "none",
+     [
+      [
+       "de11",
+       "4209",
+       "Any person who is convicted of first-degree murder for an offense that was committed after the person had reached the person’s eighteenth birthday shall be punished by imprisonment for the remainder of the person’s natural life"
+      ]
+     ]
+    ],
+    "MD": [
+     "none",
+     [
+      [
+       "mdcr",
+       "2-201",
+       "A person who commits a murder in the first degree is guilty of a felony and on conviction shall be sentenced to: (i) imprisonment for life without the possibility of parole; or (ii)"
+      ]
+     ]
+    ],
+    "MI": [
+     "none",
+     [
+      [
+       "micons",
+       "IV-46",
+       "No law shall be enacted providing for the penalty of"
+      ]
+     ]
+    ],
+    "NH": [
+     "none",
+     [
+      [
+       "nhlxii",
+       "630:1",
+       "A person convicted of a capital murder shall be sentenced to imprisonment for life without the possibility for"
+      ]
+     ]
+    ],
+    "NM": [
+     "none",
+     [
+      [
+       "nm31",
+       "31-18-14",
+       "When a defendant has been convicted of a capital felony, the defendant shall be sentenced to life imprisonment or life imprisonment without possibility of release or parole."
+      ]
+     ]
+    ],
+    "VA": [
+     "none",
+     [
+      [
+       "va18.2",
+       "18.2-10",
+       "For Class 1 felonies, imprisonment for life and, subject to subdivision (g), a fine of not more than $100,000."
+      ]
+     ]
+    ],
+    "WA": [
+     "none",
+     [
+      [
+       "wa10",
+       "10.95.030",
+       "any person convicted of the crime of aggravated first degree murder shall be sentenced to life imprisonment without possibility of release"
+      ]
+     ]
+    ],
+    "AK": [
+     "none",
+     []
+    ],
+    "DC": [
+     "none",
+     []
+    ],
+    "HI": [
+     "none",
+     []
+    ],
+    "IA": [
+     "none",
+     []
+    ],
+    "ME": [
+     "none",
+     []
+    ],
+    "MN": [
+     "none",
+     []
+    ],
+    "NJ": [
+     "none",
+     []
+    ],
+    "ND": [
+     "none",
+     []
+    ],
+    "RI": [
+     "none",
+     []
+    ],
+    "VT": [
+     "none",
+     []
+    ],
+    "WV": [
+     "none",
+     []
+    ],
+    "WI": [
+     "none",
+     []
+    ]
+   },
+   "u": {
+    "NY": "New York’s code still contains death-penalty procedures, but the state’s highest court held them unconstitutional in 2004 (People v. LaValle) and they have not been re-enacted. The statute text alone doesn’t settle the question, so New York is left unclassified.",
+    "MA": "Massachusetts’ code still contains death-penalty procedures, but the state’s highest court held the death penalty unconstitutional in 1984 (Commonwealth v. Colon-Cruz). The statute text alone doesn’t settle the question, so Massachusetts is left unclassified."
+   },
+   "minA": 2
+  },
+  "red-flag": {
+   "n": "Red-flag laws",
+   "q": "Can a court order guns taken from someone shown to be a danger?",
+   "d": "Red-flag laws (extreme risk protection orders) let a court bar a person found to pose a danger to themselves or others from having guns, usually on a petition from police or family. A few states instead forbid their agencies from carrying out such orders.",
+   "how": "a state has a red-flag law when its code lets a court issue an order removing or barring firearms from a person found dangerous; it opposes them when its code forbids enforcing or funding such orders; it has none when no section of its code provides for such an order.",
+   "miss": "searched for extreme risk, risk protection, gun violence restraining or protective orders and firearm seizure from dangerous persons",
+   "st": [
+    {
+     "id": "law",
+     "n": "Red-flag law",
+     "short": "with a red-flag law",
+     "d": "A court can order a dangerous person’s guns removed or bar the person from buying them."
+    },
+    {
+     "id": "bar",
+     "n": "Red-flag orders restricted",
+     "short": "restricting red-flag orders",
+     "d": "The code forbids state or local agencies from adopting, funding or enforcing red-flag orders."
+    },
+    {
+     "id": "none",
+     "n": "No red-flag statute",
+     "none": true,
+     "d": "No section of the state’s code on this site provides for a red-flag order."
+    }
+   ],
+   "sc": [
+    [
+     "2023/22-915",
+     "Upheld the federal ban on gun possession by people under a domestic-violence restraining order: a person found to pose a credible threat to others may be disarmed."
+    ],
+    [
+     "2021/20-843",
+     "Set the test for gun laws: they must fit the nation’s historical tradition of firearm regulation."
+    ],
+    [
+     "2007/07-290",
+     "Held that the Second Amendment protects an individual right to keep a handgun at home for self-defense."
+    ]
+   ],
+   "anchors": [
+    "2023/22-915"
+   ],
+   "anchorsLabel": "United States v. Rahimi",
+   "doc": [
+    "second-amendment",
+    "Second Amendment"
+   ],
+   "s": {
+    "CA": [
+     "law",
+     [
+      [
+       "capen",
+       "18100",
+       "A gun violence restraining order is an order, in writing, signed by the court, prohibiting and enjoining a named person from having in his or her custody or control, owning, purchasing, possessing, or receiving any firearms"
+      ]
+     ]
+    ],
+    "CO": [
+     "law",
+     [
+      [
+       "co13",
+       "13-14.5-104",
+       "A petition for an extreme risk protection order may be filed by a family or household member of the respondent, a community member, an institutional petitioner, or a law enforcement officer or agency. If the petition is filed by"
+      ]
+     ]
+    ],
+    "CT": [
+     "law",
+     [
+      [
+       "ct29",
+       "29-38c",
+       "the judge may issue a risk protection order prohibiting such person from acquiring or possessing a firearm or other deadly weapon or ammunition. If such state's attorney, assistant state's attorney"
+      ]
+     ]
+    ],
+    "DE": [
+     "law",
+     [
+      [
+       "de10",
+       "7704",
+       "A petitioner may request a lethal violence protective order by filing an affidavit or verified petition in the Superior Court that does both of the following: (1) Alleges that the respondent poses a danger of causing physical"
+      ]
+     ]
+    ],
+    "DC": [
+     "law",
+     [
+      [
+       "dc7",
+       "7-2510.03",
+       "the court shall order that a hearing be held to determine whether to issue a final extreme risk protection order against the respondent. (2) The initial hearing shall be held"
+      ]
+     ]
+    ],
+    "FL": [
+     "law",
+     [
+      [
+       "flxlvi",
+       "790.401",
+       "“Risk protection order” means a temporary ex parte order or a final order granted under this section. (2)"
+      ]
+     ]
+    ],
+    "HI": [
+     "law",
+     [
+      [
+       "hi100",
+       "134-64",
+       "A petitioner may request that an ex parte gun violence protective order be issued before a hearing for a one-year gun violence protective order, without notice to the respondent. (b) The court shall issue or deny an ex parte gun violence protective"
+      ]
+     ]
+    ],
+    "IL": [
+     "law",
+     [
+      [
+       "il430",
+       "67/40",
+       "A petitioner may request a firearms restraining order for up to one year by filing an affidavit or verified pleading alleging that the respondent poses a significant danger of causing personal injury to himself, herself, or"
+      ]
+     ]
+    ],
+    "IN": [
+     "law",
+     [
+      [
+       "in35",
+       "35-47-14-2",
+       "A circuit or superior court may issue a warrant to search for and seize a firearm in the possession of an individual who is dangerous if: (1) a"
+      ]
+     ]
+    ],
+    "ME": [
+     "law",
+     [
+      [
+       "me25",
+       "2245",
+       "a petitioner may request that the court issue an emergency extreme risk protection order. An emergency extreme risk protection order may be issued ex parte, without prior notice to the"
+      ]
+     ]
+    ],
+    "MD": [
+     "law",
+     [
+      [
+       "mdps",
+       "5-601",
+       "“Extreme risk protective order” means a civil interim, temporary, or final protective order issued in accordance with this subtitle."
+      ]
+     ]
+    ],
+    "MA": [
+     "law",
+     [
+      [
+       "ma140",
+       "131R",
+       "A petitioner who believes that a person may pose a risk of causing bodily injury to self or others may, on a form furnished by the court and signed under the pains and penalties of"
+      ]
+     ]
+    ],
+    "MI": [
+     "law",
+     [
+      [
+       "mi691",
+       "691.1807",
+       "the court shall issue an extreme risk protection order if the court determines by the preponderance of the evidence that the respondent can reasonably be expected within the near future to intentionally or unintentionally"
+      ]
+     ]
+    ],
+    "MN": [
+     "law",
+     [
+      [
+       "mn609",
+       "624.7172",
+       "Upon receipt of the petition for an order after a hearing, the court must schedule and hold a hearing within 14 days from the date the petition was received. (b) The court shall"
+      ]
+     ]
+    ],
+    "NV": [
+     "law",
+     [
+      [
+       "nv3",
+       "33.560",
+       "A law enforcement officer who has probable cause to believe that a person poses an imminent risk of causing a self-inflicted injury or a personal injury to another person by possessing, controlling, purchasing or otherwise acquiring any firearm may file a verified application for an order for protection"
+      ]
+     ]
+    ],
+    "NJ": [
+     "law",
+     [
+      [
+       "nj2c",
+       "2C:58-24",
+       "A hearing for a final extreme risk protective order shall be held in the Superior Court in accordance with the Rules of Court within"
+      ]
+     ]
+    ],
+    "NM": [
+     "law",
+     [
+      [
+       "nm40",
+       "40-17-8",
+       "poses a significant danger of causing imminent personal injury to self or others by having in the respondent's custody or control or by purchasing, possessing or receiving a firearm, the court shall issue a one-year extreme risk firearm protection"
+      ]
+     ]
+    ],
+    "NY": [
+     "law",
+     [
+      [
+       "nycvp",
+       "6343",
+       "the supreme court shall hold a hearing to determine whether to issue a final extreme risk protection order and, when applicable, whether"
+      ]
+     ]
+    ],
+    "OR": [
+     "law",
+     [
+      [
+       "or16",
+       "166.527",
+       "A law enforcement officer or a family or household member of a person may file a petition requesting that the court issue an extreme risk protection order enjoining the person from having in the person’s custody or control, owning, purchasing, possessing or receiving"
+      ]
+     ]
+    ],
+    "RI": [
+     "law",
+     [
+      [
+       "ri8",
+       "8-8.3-5",
+       "if the court finds by clear and convincing evidence that the respondent poses a significant danger of causing imminent personal injury to self or others by having in his or her custody or control, or by purchasing, possessing, or receiving, a firearm, the court shall issue a"
+      ]
+     ]
+    ],
+    "VT": [
+     "law",
+     [
+      [
+       "vt13",
+       "4053",
+       "Office of the Attorney General, or a family or household member may file a petition requesting that the court issue an extreme risk protection order prohibiting a person from purchasing, possessing, or receiving a dangerous weapon or having a dangerous weapon within the"
+      ]
+     ]
+    ],
+    "VA": [
+     "law",
+     [
+      [
+       "va19.2",
+       "19.2-152.14",
+       "shall hold a hearing to determine whether a substantial risk order should be"
+      ]
+     ]
+    ],
+    "WA": [
+     "law",
+     [
+      [
+       "wa7",
+       "7.105.340",
+       "Upon the issuance of any extreme risk protection order under this chapter, including a temporary extreme risk protection order, the court shall: (a) Order the respondent to surrender to the local"
+      ]
+     ]
+    ],
+    "MT": [
+     "bar",
+     [
+      [
+       "mt7",
+       "7-1-118",
+       "The legislature finds that extreme risk protection orders violate a person's right to bear arms under the second amendment of the United States constitution and under Article II, section 12, of the Montana"
+      ],
+      [
+       "mt7",
+       "7-1-118",
+       "A local government may not: (a) enact, adopt, or implement a resolution, ordinance, rule, regulation, or policy that would have the effect of enforcing an extreme risk"
+      ]
+     ]
+    ],
+    "OK": [
+     "bar",
+     [
+      [
+       "ok21",
+       "1289.24c",
+       "this state or any political subdivision in this state shall be prohibited from accepting any grants or funding to implement any statute, rule or executive order, judicial order or judicial findings that would have the effect of forcing an extreme risk protection order against or upon"
+      ]
+     ]
+    ],
+    "TX": [
+     "bar",
+     [
+      [
+       "txcr",
+       "7C.002",
+       "Subsection (a) may not adopt or enforce a rule, ordinance, order, policy, or other similar measure relating to an extreme risk protective order unless state law specifically authorizes the adoption and enforcement of"
+      ]
+     ]
+    ],
+    "AL": [
+     "none",
+     []
+    ],
+    "AK": [
+     "none",
+     []
+    ],
+    "AR": [
+     "none",
+     []
+    ],
+    "GA": [
+     "none",
+     []
+    ],
+    "ID": [
+     "none",
+     []
+    ],
+    "IA": [
+     "none",
+     []
+    ],
+    "KS": [
+     "none",
+     []
+    ],
+    "KY": [
+     "none",
+     []
+    ],
+    "LA": [
+     "none",
+     []
+    ],
+    "MS": [
+     "none",
+     []
+    ],
+    "MO": [
+     "none",
+     []
+    ],
+    "NE": [
+     "none",
+     []
+    ],
+    "NH": [
+     "none",
+     []
+    ],
+    "NC": [
+     "none",
+     []
+    ],
+    "ND": [
+     "none",
+     []
+    ],
+    "OH": [
+     "none",
+     []
+    ],
+    "PA": [
+     "none",
+     []
+    ],
+    "SC": [
+     "none",
+     []
+    ],
+    "SD": [
+     "none",
+     []
+    ],
+    "TN": [
+     "none",
+     []
+    ],
+    "UT": [
+     "none",
+     []
+    ],
+    "WV": [
+     "none",
+     []
+    ],
+    "WI": [
+     "none",
+     []
+    ],
+    "WY": [
+     "none",
+     []
+    ]
+   },
+   "kreq": "am2"
+  },
+  "rfra": {
+   "n": "Religious freedom restoration acts",
+   "q": "Must the state show a compelling reason before burdening someone’s religious practice?",
+   "d": "After the Supreme Court held in 1990 that neutral, generally applicable laws need no special justification under the Free Exercise Clause, Congress and many states restored a stricter test: government may substantially burden religious exercise only to serve a compelling interest by the least restrictive means. The federal act binds only the federal government, so each state decides for itself.",
+   "how": "a state has a religious freedom act when its code bars government from substantially burdening religious exercise unless it shows a compelling interest (usually by the least restrictive means); Alabama puts the same rule in its constitution; a state has none when no such general provision was found (rules limited to prisons, schools or emergencies do not count).",
+   "miss": "searched for religious freedom restoration acts and for provisions barring a substantial burden on the exercise of religion",
+   "st": [
+    {
+     "id": "statute",
+     "n": "Religious freedom act",
+     "short": "with a statute",
+     "d": "A statute bars government from burdening religious exercise unless it shows a compelling interest."
+    },
+    {
+     "id": "const",
+     "n": "In the state constitution",
+     "short": "in the constitution",
+     "d": "The same rule is written into the state constitution."
+    },
+    {
+     "id": "none",
+     "n": "No general religious freedom act",
+     "none": true,
+     "d": "No general provision of this kind was found in the state’s code on this site. State courts may still read the state constitution to give similar protection."
+    }
+   ],
+   "sc": [
+    [
+     "1989/88-1213",
+     "Held that neutral, generally applicable laws do not violate the Free Exercise Clause even when they burden religious practice, the decision the religious freedom acts respond to."
+    ],
+    [
+     "1996/95-2074",
+     "Held that Congress could not apply the federal Religious Freedom Restoration Act to the states, leaving the choice to each state."
+    ],
+    [
+     "2013/13-354",
+     "Applied the federal act to excuse closely held companies from a contraceptive-coverage mandate."
+    ],
+    [
+     "2014/13-6827",
+     "Applied the companion prison statute (RLUIPA) to let a Muslim inmate grow a short beard."
+    ],
+    [
+     "2020/19-123",
+     "Held that Philadelphia’s refusal to contract with a Catholic foster agency violated the Free Exercise Clause because its policy allowed individual exemptions."
+    ]
+   ],
+   "anchors": [
+    "1989/88-1213",
+    "1996/95-2074",
+    "2013/13-354",
+    "2014/13-6827"
+   ],
+   "anchorsLabel": "Smith, City of Boerne, Hobby Lobby and Holt",
+   "doc": [
+    "rfra",
+    "RFRA"
+   ],
+   "s": {
+    "AL": [
+     "const",
+     [
+      [
+       "alcons",
+       "I-3.01",
+       "Government shall not burden a person’s freedom of religion even if the burden results from a rule of general applicability, except as provided in subsection (b). (b) Government may burden a person’s freedom of religion only if"
+      ]
+     ]
+    ],
+    "AR": [
+     "statute",
+     [
+      [
+       "ar16",
+       "16-123-404",
+       "A government shall not substantially burden a person's exercise of religion even if the burden results from a rule of general applicability, except that a government may substantially burden a person's exercise of religion"
+      ]
+     ]
+    ],
+    "CT": [
+     "statute",
+     [
+      [
+       "ct52",
+       "52-571b",
+       "The state or any political subdivision of the state shall not burden a person's exercise of religion under section 3 of article first of the Constitution of the state even if the burden results from a rule of general applicability"
+      ]
+     ]
+    ],
+    "FL": [
+     "statute",
+     [
+      [
+       "flxliv",
+       "761.03",
+       "The government shall not substantially burden a person’s exercise of religion, even if the burden results from a rule of general applicability, except that government may substantially burden a person’s exercise of religion only"
+      ]
+     ]
+    ],
+    "GA": [
+     "statute",
+     [
+      [
+       "ga50",
+       "50-15A-1",
+       "Government shall not substantially burden a person’s exercise of religion even if the burden results from a rule of general applicability, except as provided in subsection (b) of this Code section. (b) Government"
+      ]
+     ]
+    ],
+    "ID": [
+     "statute",
+     [
+      [
+       "id73",
+       "73-402",
+       "government shall not substantially burden a person's exercise of religion even if the burden results from a rule of general applicability. (3) Government may substantially burden a person's exercise of religion only if"
+      ]
+     ]
+    ],
+    "IL": [
+     "statute",
+     [
+      [
+       "il775",
+       "35/15",
+       "Government may not substantially burden a person's exercise of religion, even if the burden results from a rule of general applicability, unless it demonstrates that application of the burden to the person (i) is in furtherance of"
+      ]
+     ]
+    ],
+    "IN": [
+     "statute",
+     [
+      [
+       "in34",
+       "34-13-9-8",
+       "a governmental entity may not substantially burden a person's exercise of religion, even if the burden results from a rule of general applicability. (b) A governmental entity may substantially burden a person's exercise of religion"
+      ]
+     ]
+    ],
+    "IA": [
+     "statute",
+     [
+      [
+       "iaxv",
+       "675.4",
+       "State action shall not substantially burden a person’s exercise of religion, even if the burden results from a rule of general applicability, unless the government demonstrates that applying the burden to that person’s exercise"
+      ]
+     ]
+    ],
+    "KS": [
+     "statute",
+     [
+      [
+       "ks60",
+       "60-5303",
+       "Government shall not substantially burden a person's civil right to exercise of religion even if the burden results from a rule of general applicability, unless such government demonstrates, by clear and convincing evidence"
+      ]
+     ]
+    ],
+    "KY": [
+     "statute",
+     [
+      [
+       "kyxli",
+       "446.350",
+       "Government shall not substantially burden a person's freedom of religion. The right to act or refuse to act in a manner motivated by a sincerely held religious belief may not be substantially burdened unless the government proves by clear and convincing evidence that"
+      ]
+     ]
+    ],
+    "LA": [
+     "statute",
+     [
+      [
+       "la13",
+       "13:5233",
+       "Government shall not substantially burden a person's exercise of religion, even if the burden results from a facially neutral rule or a rule of general applicability, unless it demonstrates that application of the"
+      ]
+     ]
+    ],
+    "MS": [
+     "statute",
+     [
+      [
+       "ms11",
+       "11-61-1",
+       "This section shall be known and may be cited as the Mississippi Religious Freedom Restoration"
+      ]
+     ]
+    ],
+    "MO": [
+     "statute",
+     [
+      [
+       "moi",
+       "1.302",
+       "A governmental authority may not restrict a person's free exercise of religion, unless: (1) The restriction is in the form of a rule of general applicability, and does not discriminate against religion, or among religions; and (2) The governmental authority demonstrates that application of"
+      ]
+     ]
+    ],
+    "MT": [
+     "statute",
+     [
+      [
+       "mt27",
+       "27-33-105",
+       "State action may not substantially burden a person's right to the exercise of religion, even if the burden results from a rule of general applicability, unless it is demonstrated that applying the burden to"
+      ]
+     ]
+    ],
+    "NE": [
+     "statute",
+     [
+      [
+       "ne20",
+       "20-703",
+       "state action shall not: (1) Substantially burden a person's right to the exercise of religion unless it is demonstrated that applying the burden to that person's exercise of religion in this particular instance is essential to further a compelling"
+      ]
+     ]
+    ],
+    "NM": [
+     "statute",
+     [
+      [
+       "nm28",
+       "28-22-3",
+       "A government agency shall not restrict a person's free exercise of religion unless: A. the restriction is in the form of a rule of general applicability and does not directly discriminate against religion or among religions; and B. the application of the restriction to"
+      ]
+     ]
+    ],
+    "ND": [
+     "statute",
+     [
+      [
+       "nd14",
+       "14-02.4-08.1",
+       "a state or local government entity may not: a. Substantially burden a person's exercise of religion unless applying the burden to that person's exercise of religion in a particular situation is essential to further a compelling governmental interest and is"
+      ]
+     ]
+    ],
+    "OK": [
+     "statute",
+     [
+      [
+       "ok51",
+       "253",
+       "no governmental entity shall substantially burden a person’s free exercise of religion even if the burden results from a rule of general applicability. B. No governmental entity shall substantially burden a person’s free exercise"
+      ]
+     ]
+    ],
+    "RI": [
+     "statute",
+     [
+      [
+       "ri42",
+       "42-80.1-3",
+       "a governmental authority may not restrict a person’s free exercise of religion. (b) A governmental authority may restrict a person’s free exercise of religion only if: (1) The restriction is in the form of"
+      ]
+     ]
+    ],
+    "SC": [
+     "statute",
+     [
+      [
+       "sc1",
+       "1-32-40",
+       "The State may not substantially burden a person's exercise of religion, even if the burden results from a rule of general applicability, unless the State demonstrates that application of the burden to the person is: (1) in furtherance of a compelling state interest; and"
+      ]
+     ]
+    ],
+    "SD": [
+     "statute",
+     [
+      [
+       "sd1",
+       "1-1A-4",
+       "Substantially burden a person's exercise of religion unless applying the burden to that person's exercise of religion in a particular situation is essential to further a compelling governmental interest and is the"
+      ]
+     ]
+    ],
+    "TN": [
+     "statute",
+     [
+      [
+       "tn4",
+       "4-1-407",
+       "no government entity shall substantially burden a person's free exercise of religion even if the burden results from a rule of general applicability. (c) No government entity shall substantially burden a person's free exercise"
+      ]
+     ]
+    ],
+    "TX": [
+     "statute",
+     [
+      [
+       "txcp",
+       "110.003",
+       "a government agency may not substantially burden a person's free exercise of religion. (b) Subsection (a) does not apply if the government agency demonstrates that the application of the"
+      ]
+     ]
+    ],
+    "UT": [
+     "statute",
+     [
+      [
+       "ut63g",
+       "63G-33-201",
+       "a government entity may not substantially burden the free exercise of religion of a person, regardless of whether the burden results from a rule of general applicability; and (b) a person other than a government"
+      ]
+     ]
+    ],
+    "VA": [
+     "statute",
+     [
+      [
+       "va57",
+       "57-2.02",
+       "No government entity shall substantially burden a person's free exercise of religion even if the burden results from a rule of general applicability unless it demonstrates that application of the burden to the person"
+      ]
+     ]
+    ],
+    "WV": [
+     "statute",
+     [
+      [
+       "wv35",
+       "35-1A-1",
+       "Substantially burden a person's exercise of religion unless applying the burden to that person's exercise of religion in a particular situation is essential to further a compelling governmental interest; and is the"
+      ]
+     ]
+    ],
+    "MN": [
+     "none",
+     []
+    ],
+    "WY": [
+     "statute",
+     [
+      [
+       "wy9",
+       "9-29-103",
+       "State action shall not substantially burden a person's right to the exercise of religion, even if the burden results from a rule of general applicability, unless it is demonstrated that applying the burden to"
+      ]
+     ]
+    ],
+    "AK": [
+     "none",
+     []
+    ],
+    "CA": [
+     "none",
+     []
+    ],
+    "CO": [
+     "none",
+     []
+    ],
+    "DE": [
+     "none",
+     []
+    ],
+    "DC": [
+     "none",
+     []
+    ],
+    "HI": [
+     "none",
+     []
+    ],
+    "ME": [
+     "none",
+     []
+    ],
+    "MD": [
+     "none",
+     []
+    ],
+    "MA": [
+     "none",
+     []
+    ],
+    "MI": [
+     "none",
+     []
+    ],
+    "NV": [
+     "none",
+     []
+    ],
+    "NH": [
+     "none",
+     []
+    ],
+    "NJ": [
+     "none",
+     []
+    ],
+    "NY": [
+     "none",
+     []
+    ],
+    "NC": [
+     "none",
+     []
+    ],
+    "OH": [
+     "none",
+     []
+    ],
+    "OR": [
+     "none",
+     []
+    ],
+    "VT": [
+     "none",
+     []
+    ],
+    "WA": [
+     "none",
+     []
+    ],
+    "WI": [
+     "none",
+     []
+    ]
+   },
+   "u": {
+    "PA": "Pennsylvania’s Religious Freedom Protection Act is in its unconsolidated statutes (71 P.S. § 2401 and following), which aren’t on this site yet, so Pennsylvania is left unclassified."
+   }
+  }
+ }
+}
