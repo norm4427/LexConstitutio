@@ -109,7 +109,8 @@ FINAL = re.compile(r'^(?:Petition (?:GRANTED|DENIED|DISMISSED)|Petition for (?:a
 def page_state(h):
     """(disposed, latest conference date distributed for) from a cached page."""
     rows = proceedings(h)
-    disposed = any(FINAL.match(t) for _, t, _ in rows) or any(re.match(r'Petition (?:GRANTED|DENIED)', t) for _, t, _ in rows)
+    import cert_build
+    disposed = any(cert_build.disposition(t) for _, t, _ in rows)
     confs = [conf_date(t) for _, t, _ in rows if t.upper().startswith('DISTRIBUTED')]
     confs = [c for c in confs if c]
     return disposed, max(confs) if confs else ''

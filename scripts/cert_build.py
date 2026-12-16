@@ -64,20 +64,24 @@ def short_name(title):
 
 
 def disposition(t):
-    """Status letter for a docket entry that disposes of the petition, else None."""
-    u = t.upper()
-    if re.search(r'ONLY AS TO|AS TO PETITIONER|AS TO RESPONDENT', u):
-        return None          # a dismissal or ruling about one party only
-    if re.search(r'VACATED', u) and re.search(r'REMANDED', u) and 'GRANTED' in u:
+    """Status letter for a docket entry that disposes of the petition (or of a direct appeal), else None."""
+    u = re.sub(r'\s+', ' ', t.upper())
+    if re.search(r'ONLY AS TO|AS TO PETITIONER|AS TO RESPONDENT|AS TO APPELL', u):
+        return None          # a ruling about one party only
+    if re.match(r'(?:APPLICATION|MOTION TO EXTEND|.*TIME TO FILE)', u) and not re.search(r'\bAND (?:THE )?PETITION', u):
+        return None          # extensions of time and other applications
+    if re.search(r'VACATED', u) and re.search(r'REMANDED', u) and re.search(r'GRANTED|IN LIGHT OF|FURTHER CONSIDERATION', u):
         return 'V'
-    pet = r'PETITION (?:FOR (?:A )?WRIT OF CERTIORARI )?(?:IS )?'
-    if re.match(r'JUDGMENT (?:REVERSED|AFFIRMED)', u) or re.match(pet + r'GRANTED.*JUDGMENT (?:IS )?(?:REVERSED|AFFIRMED)', u):
+    pet = r'PETITIONS? (?:FOR (?:A )?WRITS? OF (?:CERTIORARI|MANDAMUS|HABEAS CORPUS|PROHIBITION)(?: BEFORE JUDGMENT)? )?(?:IS |ARE )?'
+    if re.match(r'JUDGMENT (?:IS )?(?:REVERSED|AFFIRMED)', u) or re.search(pet + r'GRANTED.*JUDGMENT (?:IS )?(?:REVERSED|AFFIRMED)', u) \
+            or re.match(r'(?:FOR THE REASONS .*)?WE (?:REVERSE|AFFIRM)\b', u) or re.match(r'THE JUDGMENT (?:IS|OF THE .*? IS) (?:REVERSED|AFFIRMED)', u):
         return 'R'
-    if re.match(pet + r'GRANTED', u):
+    if re.search(pet + r'GRANTED', u) or re.match(r'PROBABLE JURISDICTION NOTED|FURTHER CONSIDERATION OF THE QUESTION OF JURISDICTION', u):
         return 'G'
-    if re.match(pet + r'DENIED', u):
+    if re.search(r'(?:^|\bAND (?:THE )?)' + pet + r'DENIED', u):
         return 'D'
-    if re.search(r'PETITION (?:FOR (?:A )?WRIT OF CERTIORARI )?(?:IS )?DISMISSED|DISMISSED - RULE 46|DISMISSED PURSUANT TO RULE|CASE REMOVED FROM DOCKET', u):
+    if re.search(r'PETITION (?:FOR (?:A )?WRIT OF CERTIORARI )?(?:IS )?DISMISSED|DISMISSED - RULE 46|DISMISSED PURSUANT TO RULE|CASE REMOVED FROM DOCKET|'
+                 r'^CASE CONSIDERED CLOSED|APPEAL (?:IS )?DISMISSED|LACKS A QUORUM', u):
         return 'X'
     if re.match(r'MOTION .*FORMA PAUPERIS DENIED,? AND (?:THE )?PETITION .*DISMISSED', u):
         return 'X'
@@ -243,27 +247,46 @@ def fvec(r, s):
             1 if r.get('sp') else 0, r.get('_cn', 0)]
 
 
-def fit(X, y, lam=1.0, iters=50):
+def fit(X, y, lam=1.0, iters=100):
+    """L2-penalized logistic regression by Newton's method with a backtracking line search. Some signals never occur with a
+    grant (no in forma pauperis petition granted after a waiver, for instance), which sends plain Newton steps off to
+    infinity; the penalty keeps those weights finite and the line search keeps every step downhill."""
     X = np.hstack([np.ones((len(X), 1)), np.asarray(X, float)])
     y = np.asarray(y, float)
     w = np.zeros(X.shape[1])
     w[0] = math.log((y.mean() + 1e-6) / (1 - y.mean() + 1e-6))
     reg = np.full(X.shape[1], lam)
     reg[0] = 0
+
+    def loss(w):
+        z = X @ w
+        return float(np.sum(np.logaddexp(0, z) - y * z) + 0.5 * np.sum(reg * w * w))
+
+    cur = loss(w)
     for _ in range(iters):
-        p = 1 / (1 + np.exp(-X @ w))
+        p = 1 / (1 + np.exp(-np.clip(X @ w, -35, 35)))
         g = X.T @ (p - y) + reg * w
-        H = (X * (p * (1 - p))[:, None]).T @ X + np.diag(reg + 1e-9)
+        H = (X * (p * (1 - p))[:, None]).T @ X + np.diag(reg + 1e-6)
         step = np.linalg.solve(H, g)
-        w -= step
-        if np.abs(step).max() < 1e-7:
+        t = 1.0
+        while t > 1e-6:
+            nw = w - t * step
+            nl = loss(nw)
+            if nl <= cur - 1e-4 * t * float(g @ step):
+                break
+            t /= 2
+        else:
+            break
+        w, done = nw, cur - nl < 1e-9
+        cur = nl
+        if done:
             break
     return w
 
 
 def predict(w, X):
     X = np.hstack([np.ones((len(X), 1)), np.asarray(X, float)])
-    return 1 / (1 + np.exp(-X @ w))
+    return 1 / (1 + np.exp(-np.clip(X @ w, -35, 35)))
 
 
 def auc(y, p):

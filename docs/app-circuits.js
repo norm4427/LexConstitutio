@@ -159,6 +159,7 @@
             ${sc.length ? `<dt>Supreme Court</dt><dd>Cites ${sc.length} Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
           </dl>
           <div id="cc-split" hidden></div>
+          <div id="cc-cert" hidden></div>
           <div id="cc-usc" hidden></div>
           ${e.au && e.au.length ? `<h2 class="cc-h2">Oral argument</h2>${e.au.map(a => `<div class="cc-audio"><audio controls preload="none" src="${esc(a[2])}" title="${esc(e.n)}: oral argument"></audio><span class="muted">${a[1] ? Math.round(a[1] / 60) + ' min · ' : ''}<a href="${esc(a[3])}" target="_blank" rel="noopener">CourtListener ↗</a>${a[4] ? ` · <a href="${esc(a[4])}" target="_blank" rel="noopener">Court's file ↗</a>` : ''}</span></div>`).join('')}<p class="muted-line" style="font-size:13px">Recording made by the court (a federal government work, public domain), as mirrored by CourtListener.</p>` : ''}
           <div class="briefs">
@@ -172,6 +173,7 @@
         ${sc.length ? `<div class="case-panel" data-panel="sc"${tab === 'sc' ? '' : ' hidden'}><p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></div>` : ''}
         </div></div></div>`;
       mountSplit(document.getElementById('cc-split'), id);
+      mountCert(document.getElementById('cc-cert'), id);
       if (/^\d+$/.test(String(id))) loadScriptOnce('app-code.js').then(() => window.LexCode.mountCase(document.getElementById('cc-usc'), `${court}-${(e.d || '').slice(0, 4)}`, String(id))).catch(() => {});
       let opShown = false;
       const showTab = k => {
@@ -275,12 +277,33 @@
             ${ds.length ? `<ul class="cc-sclist">${ds.map(dec).join('')}</ul>` : ''}</section>`; }).join('')}</div>
           ${other.length ? `<h2 class="cc-h2">Also discussing this split</h2><ul class="cc-sclist">${other.map(dec).join('')}</ul>` : ''}
           <h2 class="cc-h2">Supreme Court review</h2>
+          <div id="sp-cert"></div>
           ${pend.length ? `<p>${pend.map(p => `The Supreme Court agreed to hear <a href="#/case/${esc(p[0])}"><i>${esc(p[1])}</i></a> on ${esc(fmtDate(p[2]))}. It is the same case as ${x.ds.length === 1 ? 'the decision' : 'a decision'} listed here, and the Court has not decided it yet.`).join(' ')}</p>` : ''}
           ${pendRows(x)}
           ${res.length ? res.map(c => `<p><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>${c.cit ? ', ' + esc(c.cit) : ''}${c.dec ? ' (' + esc(c.dec.slice(0, 4)) + ')' : ''} ${HOW[(x.how || {})[c.id]] || HOW.k}</p>`).join('') : pend.length || pendOf(x).length ? '' : '<p class="muted-line">None found. No Supreme Court case reviewed a decision listed here, and no Supreme Court opinion since 2011 says it resolved this split while citing them.</p>'}
           ${NOTICE}<p class="muted-line cc-src">${esc(D.src)}.</p></div></div>`;
       document.title = `Circuit split: ${x.q.slice(0, 70)} · Lex Constitutio`;
+      loadCertLinks().then(CL => {
+        const el = document.getElementById('sp-cert'), hits = x.ds.filter(d => CL[String(d[0])]);
+        if (!el || !hits.length) return;
+        el.innerHTML = `<p>Petitions asking the Supreme Court to review a decision listed here:</p><ul class="cc-sclist">${hits.map(d => `<li>${certLine(CL[String(d[0])], `<i>${esc(d[3])}</i>`)}</li>`).join('')}</ul>`;
+      }).catch(() => {});
     }).catch(() => viewNF());
+  }
+
+  /* Petitions to the Supreme Court (scripts/cert_watch.py -> data/certwatch-links.js: decision id -> [docket, status, chance, date]) */
+  const CERT_ST = { P: 'pending', D: 'denied', G: 'granted', R: 'granted and decided without argument', V: 'granted; the judgment was vacated and the case sent back', X: 'dismissed' };
+  const certPct = p => p >= 0.995 ? '>99%' : p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
+  const certLine = (l, withName) => `${withName ? withName + ': ' : ''}<a href="https://www.supremecourt.gov/docket/docketfiles/html/public/${esc(l[0])}.html" target="_blank" rel="noopener">No. ${esc(l[0])}</a>, ${esc(CERT_ST[l[1]] || '')}${l[1] !== 'P' && l[3] ? ' ' + esc(fmtDate(l[3])) : ''}${l[1] === 'P' && l[2] != null ? ` · <a href="#/petitions">chance of review ${certPct(l[2])}</a>` : ''}`;
+  const loadCertLinks = () => loadData('certwatch-links', 'CERTWATCH_LINKS');
+  function mountCert(el, id) {
+    if (!el) return;
+    loadCertLinks().then(L => {
+      const l = L[String(id)];
+      if (!l || !el.isConnected) return;
+      el.innerHTML = `<div class="panel sp-on-case"><h4>Petition to the Supreme Court</h4><p>${certLine(l)}</p><p class="muted-line" style="font-size:12px">From the Supreme Court’s docket. <a href="#/petitions">All petitions</a></p></div>`;
+      el.hidden = false;
+    }).catch(() => {});
   }
 
   /* circuit case page, Overview: the splits this decision discusses */

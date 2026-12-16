@@ -1,0 +1,16 @@
+/* Supreme Court > Petitions (#/petitions, app-petitions.js); rows reuse the emergency docket's em-* styles */
+.pt-intro { margin: 0 0 8px; }
+.pt-sigs { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 2px; }
+.pt-sigs .em-chip { font-weight: 500; text-decoration: none; }
+.pt-sigs .em-chip.sig { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.pt-sigs .em-chip[title], .pt-p[title] { cursor: help; }
+.pt-p { font-size: 12.5px; font-weight: 400; color: var(--ink-2); margin-left: auto; }
+.pt-p b { font-size: 15px; color: var(--ink); }
+.pt-terms { margin: 0 0 10px; }
+.pt-search input { width: 100%; max-width: 460px; font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); color: var(--ink); margin: 0 0 10px; }
+.pt-days { list-style: none; padding: 0; margin: 0; }
+.pt-day { border-top: 1px solid var(--line); padding: 10px 0; }
+.pt-day-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; }
+.pt-day-h .em-doc { margin: 0 0 0 auto; }
+.pt-day.open > .em-list { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--line); }
+@media (max-width: 560px) { .pt-p { margin-left: 0; width: 100%; } .pt-day-h .em-doc { margin-left: 0; } }
