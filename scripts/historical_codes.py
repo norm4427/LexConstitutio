@@ -162,6 +162,71 @@ def parse_title(st, num, source, stats):
     return title, tree, sections
 
 
+def ms_family_support(root, heading):
+    """The 2020 document gives only the enactment citation for § 93-25-303."""
+    folder = root.parent / 'Legislature'
+    history = (folder / 'SB2301.xml').read_bytes()
+    bill = (folder / 'SB2301SG.htm').read_bytes()
+    if (hashlib.sha256(history).hexdigest() != 'ba5bc3e0bd39847f2e5aa5895eed79c4066a935d0cd90c3726e887b807713534'
+            or hashlib.sha256(bill).hexdigest() != 'ee2d6c0cd757ca4dd96bcad749ac880270157b27f5195831259252ef225c5d70'):
+        raise ValueError('Check Mississippi 2015 SB 2301 source files')
+    record = ET.fromstring(history)
+    if (record.findtext('.//CHAPNUM', '').strip() != '367'
+            or record.findtext('.//EFFECTIVEDATE') != 'July 1, 2015'
+            or not record.findtext('.//CURRENT_OTHER', '').endswith('/SB2301SG.htm')
+            or not any('Approved by Governor' in a.text for a in record.iter('ACT_DESC') if a.text)):
+        raise ValueError('Mississippi 2015 chapter 367 action history mismatch')
+    rows = [plain(p) for p in re.findall(r'<p\b[^>]*>(.*?)</p>', bill.decode('cp1252'), re.S)]
+    prefix = '93-25-303. ' + heading + ' '
+    i, = [i for i, row in enumerate(rows) if row.startswith(prefix)]
+    if not rows[i-1].startswith('93-25-302. ') or not rows[i+3].startswith('93-25-304. '):
+        raise ValueError('Check boundaries for Mississippi § 93-25-303')
+    blocks = [[0, '', html.escape(rows[i][len(prefix):])]]
+    for n in ('1', '2'):
+        label = f'({n}) '
+        para = rows[i+int(n)]
+        if not para.startswith(label):
+            raise ValueError(para[:45])
+        blocks.append([1, n, f'<b class="usc-num">({n})</b> ' + html.escape(para[len(label):])])
+    return blocks
+
+
+def history_first(root, release, lines, key, sec, credit):
+    """Six reviewed entries start with history, unlike ordinary text-first sections."""
+    compacts = {'3-7-1': 78, '47-7-71': 16, '49-21-1': 44, '83-69-1': 166}
+    ms = root.parent.name == 'Mississippi' and release == 78
+    tn = root.parent.name == 'Tennessee' and release == 76
+    if not ((ms and (key in compacts or key == '93-25-303')) or (tn and key == '67-3-1004')):
+        return None
+    caption = ('§ ' if ms else '') + key + '. ' + sec['h']
+    i, = [i for i, line in enumerate(lines[:-1]) if line == caption and lines[i+1] == 'History']
+    history = lines[i+2]
+    end = lines.index('Annotations', i+3)
+    if key in compacts:
+        # The introductory enactment and first article can precede the first
+        # "Text" marker. Each later article may also have its own marker.
+        rows = [s for s in lines[i+3:end] if s not in ('', 'Text')]
+        if (not history.startswith('HISTORY: ') or len(rows) != compacts[key]
+                or any(not s or SECTION.match(s) or NOTE.match(s) or s.startswith('History') for s in rows)):
+            raise ValueError(f'Check compact boundaries for {key}')
+        sec['b'] = [[0, '', html.escape(s)] for s in rows]
+        sec['src'] = credit
+        return ''
+    if end != i+3:
+        raise ValueError(f'Unexpected text after history for {key}')
+    if ms and history == 'HISTORY: Laws, 2015, ch. 367, § 1, eff from and after July 1, 2015.':
+        sec['b'] = ms_family_support(root, sec['h'])
+        sec['src'] = ('Mississippi Laws 2015, ch. 367, § 1. '
+                      '<a href="https://billstatus.ls.state.ms.us/documents/2015/html/SB/2300-2399/SB2301SG.htm" '
+                      'target="_blank" rel="noopener">Senate Bill 2301</a>, effective July 1, 2015.')
+        return ''
+    if tn and history.endswith('repealed by Acts 2017, ch. 181, § 24, effective July 1, 2017.'):
+        sec['b'] = [[0, '', 'Repealed by Acts 2017, ch. 181, § 24, effective July 1, 2017.']]
+        sec['src'] = credit
+        return 'repealed'
+    raise ValueError(f'Unexpected history for {key}')
+
+
 def restore(root, manifest, filename, release, tree, sections, stats):
     """Recover only an exact heading followed by a bounded statutory text block."""
     wanted = {key: sec for key, sec in sections if sec.get('st') == 'text unavailable'}
@@ -214,14 +279,25 @@ def restore(root, manifest, filename, release, tree, sections, stats):
                 text = text.replace("[Effective December 1, 2002, if contingency met. See the Compiler's Notes.]",
                                     "[Contingent effective date, December 1, 2002.]")
                 body.append([0, '', html.escape(text)])
+    credit = f'Public.Resource.Org, release {release}, {html.escape(filename)}.'
     for _, _, _, leaves in tree:
         for leaf in leaves:
             key = leaf[0]
             rows = found.get(key)
             if key in wanted and not rows:
+                sec = wanted[key]
+                reviewed = history_first(root, release, lines, key, sec, credit)
+                if reviewed is not None:
+                    leaf[2] = reviewed
+                    if reviewed:
+                        sec['st'] = reviewed
+                    else:
+                        del sec['st']
+                    stats['unavailable'] -= 1
+                    stats['status notices' if reviewed else 'recovered'] += 1
+                    continue
                 # Preserve explicit status notices, including the effective date
                 # printed in the heading. Never infer a repeal from a missing body.
-                sec = wanted[key]
                 notice = re.search(r'\[(Removed|Abolished|Expired|Transferred(?: and repealed)?|Repealed(?: or transferred| effective January 1, 2020)?)\.?\]$', sec['h'])
                 status = notice[1].lower() if notice else ''
                 if re.fullmatch(r'Renumbered § [\w.-]+\.', sec['h']):
@@ -235,7 +311,7 @@ def restore(root, manifest, filename, release, tree, sections, stats):
                 continue
             sec = wanted[key]
             sec['b'] = rows[0]
-            sec['src'] = f'Public.Resource.Org, release {release}, {html.escape(filename)}.'
+            sec['src'] = credit
             del sec['st']
             leaf[2] = ''
             stats['unavailable'] -= 1
@@ -272,12 +348,14 @@ def build(st):
     if len(titles) != count:
         raise ValueError(f'{folder} expected {count} titles, got {len(titles)}')
     print(st, sum(t['n'] for t in titles), 'sections', dict(stats), flush=True)
+    supplement = ' Section 93-25-303 comes from the Mississippi Legislature’s 2015 enactment.' if st == 'ms' else ''
+    gaps = f' Text unavailable for {stats["unavailable"]:,} entries.' if stats['unavailable'] else ''
     return {'name': f'{name} (historical, {date[-4:]})', 'short': short, 'cite': short + ' §',
             'historical': True, 'textOnly': True, 'edition': date, 'ex': example, 'through': '',
             'law': f'Historical edition · Release {release}, {date}. Later changes are not included.',
             'src': f'{name}, historical release {release} dated {date}. Statutory text from Public.Resource.Org, '
                    f'converted to HTML by UniCourt (github.com/UniCourt/cic-code-{st}), '
-                   'with missing text restored from the matching Public.Resource.Org documents. '
-                   f'This unofficial historical copy omits annotations. Text unavailable for {stats["unavailable"]:,} entries. '
+                   f'with missing text restored from the matching Public.Resource.Org documents.{supplement} '
+                   f'This unofficial historical copy omits annotations.{gaps} '
                    'Check the current law before relying on it.',
             'home': f'https://github.com/UniCourt/cic-code-{st}', 'chmap': chmap, 'titles': titles}, []

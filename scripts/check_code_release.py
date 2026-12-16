@@ -23,6 +23,21 @@ def counts(path):
     return json.JSONDecoder().raw_decode(path.read_text(encoding='utf8').split('window.USC_CC=', 1)[1])[0]
 
 
+def check_historical_text(k, sec, status):
+    # The history-first ODT entries can look complete even if the first
+    # article has been skipped or the following annotations have been included.
+    paragraphs = {'ms3/3-7-1': 78, 'ms47/47-7-71': 16, 'ms49/49-21-1': 44, 'ms83/83-69-1': 166}
+    if k in paragraphs:
+        rows = [b[2] for b in sec['b']]
+        assert len(rows) == paragraphs[k] and not status and not sec.get('st'), k
+        assert not any(s in ('Annotations', 'History', 'Text') or s.startswith('HISTORY:') for s in rows), k
+    elif k == 'ms93/93-25-303':
+        assert [b[1] for b in sec['b']] == ['', '1', '2'] and not status, k
+        assert 'SB2301SG.htm' in sec['src'], k
+    elif k == 'tn67/67-3-1004':
+        assert status == sec['st'] == 'repealed' and len(sec['b']) == 1, k
+
+
 def main():
     states = load_js(DATA / 'states.js')
     citations = counts(DATA / 'cc.js')
@@ -32,6 +47,12 @@ def main():
                 'co1/1-1-101': 'Uniform Election Code', 'ga16/16-5-1': 'malice',
                 'ar5/5-1-101': 'Arkansas Criminal Code', 'tn1/1-1-101': 'Tennessee code commission',
                 'ms1/1-1-101': 'compilation',
+                'ms3/3-7-1': 'held for naught',
+                'ms47/47-7-71': 'uniform act for out-of-state parolee supervision',
+                'ms49/49-21-1': 'Interstate Environmental Compact',
+                'ms83/83-69-1': 'Interstate Insurance Product Regulation Compact',
+                'ms93/93-25-303': 'support guidelines of this state',
+                'tn67/67-3-1004': 'Repealed by Acts 2017, ch. 181, § 24',
                 'nj34/34:1A-53.6': 'New Jersey Film Trail',
                 'nj18a/18A:62-56': 'baccalaureate',
                 'nj18a/18A:73-25a': 'Task Force on New Jersey History',
@@ -72,6 +93,7 @@ def main():
                     totals['sections'] += 1
                     if k in examples:
                         assert examples.pop(k).lower() in str(sec['b']).lower(), k
+                        check_historical_text(k, sec, refs[key][0])
                     totals['alternatives'] += len(sec.get('versions', []))
                     if sec.get('st') == 'text unavailable':
                         totals['unavailable'] += 1
