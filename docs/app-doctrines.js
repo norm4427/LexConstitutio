@@ -106,7 +106,7 @@
 
   // Only the Guide and leading opinions (source bit 1) qualify. Keyword matches alone
   // can feature a doctrine without deciding it. Keep bespoke selections intact.
-  function chronology(d, S, O, artById) {
+  function chronology(d, S, O, artById, ST, P) {
     const cases = new Map(S.cases.map(c => [c.id, c]));
     const selected = timelines.get(d.id);
     const ids = new Set(selected ? selected.map(e => e.cid) : d.cases.filter(([, s]) => s & 1).map(([id]) => id));
@@ -125,24 +125,67 @@
       .sort((a, b) => b.c - a.c).slice(0, 5);
     // A year-only publication follows all decisions that year. Never invent a publication day.
     for (const a of articles) events.push({ article: a, date: String(a.y) });
-    const key = e => e.article ? e.date + '-99' : e.date;
-    return events.sort((a, b) => key(a).localeCompare(key(b)) || (a.cid || a.article.id).localeCompare(b.cid || b.article.id));
+    // Statutes the doctrine's cases construe, dated by enactment (scripts/build_doctrine_statutes.py)
+    for (const r of (ST && ST.d && ST.d[d.id]) || []) events.push({ statute: r, date: r[2] });
+    // Pending Supreme Court cases (data/pending.js), placed after every decision
+    for (const r of (P && P.d && P.d[d.id]) || []) if (/^\d{4}-\d{2}-\d{2}$/.test(r[3] || '')) events.push({ pending: r, date: r[3] });
+    const key = e => e.pending ? '9999' + e.date : e.article ? e.date + '-99' : e.date;
+    const id = e => e.cid || (e.article && e.article.id) || (e.statute && e.statute[0]) || (e.pending && e.pending[0]) || '';
+    return events.sort((a, b) => key(a).localeCompare(key(b)) || id(a).localeCompare(id(b)));
   }
 
-  function renderTimeline(body, d, S, O, artById) {
-    const events = chronology(d, S, O, artById);
+  const KINDS = [['case', 'Decisions', 'Decision'], ['statute', 'Statutes', 'Statute'], ['article', 'Articles', 'Article'], ['pending', 'Pending', 'Pending']];
+  const kindOf = e => e.article ? 'article' : e.statute ? 'statute' : e.pending ? 'pending' : 'case';
+  const STAGE = { argued: 'Argued', granted: 'Cert granted', petition: 'Petition docketed' };
+
+  // A compact overview: one lane per kind, a mark per event at its date. Marks are HTML (not a scaled SVG), so labels keep
+  // their size on phones. Hover or tap shows the event beside the pointer; a click jumps to it in the list below.
+  function overviewHtml(events, kinds) {
+    const yr = e => +e.date.slice(0, 4) + (e.date.length > 4 ? (Date.parse(e.date) - Date.UTC(+e.date.slice(0, 4), 0, 1)) / 31557600000 : 0.99);
+    const ys = events.map(yr);
+    let lo = Math.floor(Math.min(...ys)), hi = Math.ceil(Math.max(...ys, new Date().getUTCFullYear()));
+    const span = Math.max(hi - lo, 10), pad = span * 0.03;
+    const step = [10, 20, 25, 50, 100].find(x => span / x <= 6) || 100;
+    const ticks = []; for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
+    const x = v => ((v - lo + pad) / (span + 2 * pad) * 100).toFixed(2) + '%';
+    const label = e => e.article ? e.article.t : e.statute ? e.statute[1] : e.pending ? e.pending[1] : e.name;
+    const lanes = kinds.map(([k, name]) => `<div class="dc-lane" data-k="${k}"><span class="dc-lane-n">${name}</span><div class="dc-lane-t">${
+      events.map((e, i) => kindOf(e) === k ? `<button type="button" class="dc-mark dc-m-${k}" style="left:${x(yr(e))}" data-i="${i}" aria-label="${esc(label(e))}, ${esc(e.date.slice(0, 4))}"></button>` : '').join('')}</div></div>`).join('');
+    return `<div class="dc-overview" aria-label="Timeline overview">${lanes}
+      <div class="dc-axis"><span class="dc-lane-n"></span><div class="dc-lane-t">${ticks.map(t => `<span style="left:${x(t)}">${t}</span>`).join('')}</div></div>
+      <div class="dc-tip" role="tooltip" hidden></div></div>`;
+  }
+
+  function renderTimeline(body, d, S, O, artById, ST, P) {
+    const events = chronology(d, S, O, artById, ST, P);
     const format = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-    const articles = events.filter(e => e.article).length;
-    const decisions = events.length - articles;
-    function row(e) {
-      const a = e.article;
-      if (a) return `<li class="dc-paper">
+    const fdate = iso => format.format(new Date(iso));
+    const cases = new Map(S.cases.map(c => [c.id, c]));
+    const count = k => events.filter(e => kindOf(e) === k).length;
+    const kinds = KINDS.filter(([k]) => count(k));
+    const decisions = count('case');
+    function row(e, i) {
+      const a = e.article, st = e.statute, pd = e.pending;
+      if (a) return `<li class="dc-paper" id="dc-ev-${i}">
         <time datetime="${esc(e.date)}">${esc(e.date)} · Article</time>
         <div><h2><a href="#/article/${encodeURIComponent(a.id)}">${esc(a.t)}</a></h2>
           <p class="dc-source">${esc(a.a.join(', '))} · ${esc(C.journalName?.(a.j) || a.j)} · ${fmt(a.c)} citations</p>
         </div></li>`;
-      return `<li>
-        <time datetime="${esc(e.date)}">${format.format(new Date(e.date))}</time>
+      if (st) return `<li class="dc-statute" id="dc-ev-${i}">
+        <time datetime="${esc(e.date)}">${fdate(e.date)} · Statute</time>
+        <div><h2><a href="#/statutes/${esc(st[0])}">${esc(st[1])}</a></h2>
+          <p class="dc-source">Enacted. Construed in ${st[3].map(c => cases.get(c)).filter(Boolean).map(c => `<a href="#/case/${esc(c.id)}">${esc(c.n)}</a> (${esc((c.dec || '').slice(0, 4))})`).join(', ')}</p>
+        </div></li>`;
+      if (pd) {
+        const href = pd[5] || (pd[2] !== 'petition' ? '#/docket' : '');
+        return `<li class="dc-pending" id="dc-ev-${i}">
+        <time datetime="${esc(e.date)}">${fdate(e.date)} · Pending</time>
+        <div><h2>${href ? `<a href="${esc(href)}">${esc(pd[1])}</a>` : esc(pd[1])}</h2>
+          <p class="dc-source">${esc(STAGE[pd[2]] || pd[2])}${pd[2] === 'argued' ? ', awaiting decision' : ''} · No. ${esc(pd[0])}${pd[4] ? ` · <a href="#/splits/${esc(pd[4])}">Circuit split</a>` : ''}</p>
+        </div></li>`;
+      }
+      return `<li id="dc-ev-${i}">
+        <time datetime="${esc(e.date)}">${fdate(e.date)}</time>
         <div><h2><a href="#/case/${esc(e.cid)}">${esc(e.name)}</a></h2>
           ${e.topic ? `<p class="dc-topic">${esc(e.topic)}</p>` : ''}
           ${(e.excerpts || []).map(q => `<blockquote cite="${esc(e.pdf)}">“${esc(q)}”</blockquote>`).join('')}
@@ -152,24 +195,58 @@
           ${e.pdf ? `<a class="dc-opinion" href="${esc(e.pdf)}" target="_blank" rel="noopener">${esc(e.cite || 'Opinion')} · PDF</a>` : esc(e.cite || '')}
         </div></li>`;
     }
-    body.innerHTML = `<section class="dc-timeline" aria-label="Decision timeline">
-      <p class="dc-lede">${decisions} selected Supreme Court decision${decisions === 1 ? '' : 's'}${timelines.has(d.id) ? ' in the Court’s own words' : d.parent ? ' from this doctrine’s AI-selected leading cases' : ' from the Guide and leading opinions'}. ${articles ? 'The most cited articles on this page appear after the decisions in their publication year.' : ''}</p>
-      ${articles ? `<label class="dc-filter"><input type="checkbox"> Decisions only</label>` : ''}
+    const n = (k, one, many) => count(k) ? `${count(k)} ${count(k) === 1 ? one : many}` : '';
+    const what = [n('case', 'Supreme Court decision', 'Supreme Court decisions') + (decisions ? (timelines.has(d.id) ? ' in the Court’s own words' : d.parent ? ' from the AI-selected leading cases' : ' from the Guide and leading opinions') : ''),
+      n('statute', 'federal statute the Court construed', 'federal statutes the Court construed'), n('article', 'most cited article', 'most cited articles'),
+      n('pending', 'case pending at the Supreme Court', 'cases pending at the Supreme Court')].filter(Boolean);
+    const lede = (what.length > 1 ? what.slice(0, -1).join(', ') + ' and ' + what[what.length - 1] : what[0] || 'Nothing to show yet') + '. Statutes appear on the day they were enacted, articles at the end of their publication year. Tap a mark to jump to it.';
+    const seg = kinds.length > 1 ? `<nav class="seg dc-kinds" aria-label="Show"><a href="#" data-k="" class="on" aria-current="true">All</a>${kinds.map(([k, n]) => `<a href="#" data-k="${k}">${n} · ${count(k)}</a>`).join('')}</nav>` : '';
+    body.innerHTML = `<section class="dc-timeline" aria-label="Doctrine timeline">
+      <p class="dc-lede">${lede}</p>
+      ${events.length ? overviewHtml(events, kinds) : ''}
+      ${seg}
       <ol role="list">${events.map(row).join('')}</ol>
-      <p class="attrib">Decision dates and opinions from the Supreme Court case index. Oyez descriptions are CC BY-NC. Selected overrulings confirmed in opinion text come from the <a href="#/overruled">precedent table</a> (Constitution Annotated and Wikipedia, CC BY-SA). Article counts from OpenAlex. The timeline is selective and does not establish current law.</p>
+      <p class="attrib">Decision dates and opinions from the Supreme Court case index. Oyez descriptions are CC BY-NC. Selected overrulings confirmed in opinion text come from the <a href="#/overruled">precedent table</a> (Constitution Annotated and Wikipedia, CC BY-SA). Statute enactment dates from Congress.gov and Wikipedia; statute–case links from the Supreme Court Database. ${count('pending') ? 'Pending cases from the Supreme Court docket. ' : ''}Article counts from OpenAlex. The timeline is selective and does not establish current law.</p>
     </section>`;
-    body.querySelector('.dc-filter input')?.addEventListener('change', event => {
-      body.querySelector('ol').innerHTML = events.filter(e => !event.target.checked || !e.article).map(row).join('');
+    let only = '';
+    const draw = () => { body.querySelector('ol').innerHTML = events.map((e, i) => !only || kindOf(e) === only ? row(e, i) : '').join(''); };
+    body.querySelector('.dc-kinds')?.addEventListener('click', ev => {
+      const a = ev.target.closest('a[data-k]'); if (!a) return; ev.preventDefault();
+      only = a.dataset.k;
+      a.parentNode.querySelectorAll('a').forEach(x => { x.classList.toggle('on', x === a); x.toggleAttribute('aria-current', x === a); });
+      draw();
+    });
+    const ov = body.querySelector('.dc-overview'); if (!ov) return;
+    const tip = ov.querySelector('.dc-tip');
+    const tipText = e => { const k = kindOf(e); const when = e.article ? e.date : fdate(e.date);
+      const t = e.article ? e.article.t : e.statute ? e.statute[1] : e.pending ? e.pending[1] : e.name;
+      return `<small>${esc(KINDS.find(x => x[0] === k)[2])} · ${esc(when)}</small><b>${esc(t)}</b>`; };
+    const show = (m, cx, cy) => {
+      tip.innerHTML = tipText(events[+m.dataset.i]); tip.hidden = false;
+      const r = ov.getBoundingClientRect(), w = tip.offsetWidth;
+      let left = cx - r.left + 12; if (left + w > r.width) left = Math.max(0, cx - r.left - w - 12);
+      tip.style.left = left + 'px'; tip.style.top = (cy - r.top + 12) + 'px';
+    };
+    ov.addEventListener('pointermove', ev => { const m = ev.target.closest('.dc-mark'); if (m) show(m, ev.clientX, ev.clientY); else tip.hidden = true; });
+    ov.addEventListener('pointerleave', () => { tip.hidden = true; });
+    ov.addEventListener('focusin', ev => { const m = ev.target.closest('.dc-mark'); if (m) { const b = m.getBoundingClientRect(); show(m, b.right, b.top); } });
+    ov.addEventListener('focusout', () => { tip.hidden = true; });
+    ov.addEventListener('click', ev => {
+      const m = ev.target.closest('.dc-mark'); if (!m) return;
+      const i = +m.dataset.i;
+      if (only && kindOf(events[i]) !== only) body.querySelector('.dc-kinds a[data-k=""]')?.click();
+      const li = document.getElementById('dc-ev-' + i);
+      if (li) { li.scrollIntoView({ behavior: 'smooth', block: 'center' }); li.classList.remove('dc-flash'); void li.offsetWidth; li.classList.add('dc-flash'); }
     });
   }
 
   function view(id, params) {
     const specs = [['doctrines', 'DOCTRINES']];
-    if (params.get('by') === 'timeline') specs.push(['scotus', 'SCOTUS'], ['overruled', 'OVERRULED']);
-    withData(specs, (D, S, O) => {
+    if (params.get('by') === 'timeline') specs.push(['scotus', 'SCOTUS'], ['overruled', 'OVERRULED'], ['doctrine-statutes', 'DOCTRINE_STATUTES']);
+    withData(specs, (D, S, O, ST) => {
       const d = D.d.find(x => x.id === id);
       if (!d) { app.innerHTML = '<div class="prose"><h1>Doctrine not found</h1><p><a href="#/doctrines">All doctrines →</a></p></div>'; return; }
-      const events = timelines.has(d.id) || d.cases.some(([, s]) => s & 1);
+      const events = timelines.has(d.id) || d.cases.some(([, s]) => s & 1) || !d.minor;
       const tabs = [['', 'Material']];
       if (events) tabs.push(['timeline', 'Timeline']);
       if (d.camps.length) tabs.push(['camps', 'Doctrine camps']);
@@ -195,7 +272,11 @@
         <div class="dc-by"><span>Organize by</span><nav class="seg${events ? ' dc-with-timeline' : ''}" aria-label="Organize by">${tabs.map(([k, t]) => tab(k, t)).join('')}</nav></div>
       </div><div class="section dc-body" id="dc-body"></div></div>`;
       const body = document.getElementById('dc-body');
-      if (by === 'timeline') renderTimeline(body, d, S, O, artById);
+      if (by === 'timeline') {
+        // pending cases are optional: the timeline draws without them if data/pending.js is missing or fails
+        const tk = location.hash;
+        loadData('pending', 'PENDING').catch(() => null).then(P => { if (location.hash === tk) renderTimeline(body, d, S, O, artById, ST, P); });
+      }
       else if (by === 'camps') renderCamps(body, D, d, artById);
       else if (by === 'method') renderMethod(body, D, d, artById);
       else if (by === 'justices') renderJustices(body, D, d);

@@ -62,7 +62,31 @@
 .dc-timeline li > div { min-width: 0; overflow-wrap: anywhere; }
 .dc-timeline .dc-paper::after { border-radius: 2px; background: var(--ink-3); }
 .dc-timeline .dc-paper h2 { font-size: 19px; font-style: italic; }
-.dc-timeline .dc-filter { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; font-size: 14px; }
+.dc-timeline .dc-statute::after { border-radius: 2px; background: var(--navy); transform: rotate(45deg); }
+.dc-timeline .dc-statute h2, .dc-timeline .dc-pending h2 { font-size: 19px; }
+.dc-timeline .dc-pending::after { background: var(--bg); border: 2px solid var(--accent); box-sizing: border-box; }
+.dc-timeline .dc-source a { text-decoration: underline; text-underline-offset: 3px; }
+.dc-timeline li.dc-flash > div { animation: dc-flash 1.6s ease-out; }
+@keyframes dc-flash { from { background: color-mix(in srgb, var(--accent) 18%, transparent); } to { background: transparent; } }
+.dc-timeline .dc-kinds { margin-top: 18px; }
+/* overview: one lane per kind of event */
+.dc-overview { position: relative; max-width: 880px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px 8px; }
+.dc-lane, .dc-axis { display: grid; grid-template-columns: 84px 1fr; align-items: center; min-height: 28px; }
+.dc-lane + .dc-lane { border-top: 1px dashed var(--line); }
+.dc-lane-n { font: 600 12px/1 var(--sans); color: var(--ink-2); }
+.dc-lane-t { position: relative; height: 28px; }
+.dc-axis .dc-lane-t { height: 20px; border-top: 1px solid var(--line-2); }
+.dc-axis span:not(.dc-lane-n) { position: absolute; top: 5px; transform: translateX(-50%); font: 500 12px/1 var(--sans); color: var(--ink-2); white-space: nowrap; }
+.dc-mark { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; padding: 0; border: 2px solid var(--bg-elev); border-radius: 50%; cursor: pointer; background: var(--hue, var(--g)); opacity: .9; }
+.dc-mark::before { content: ""; position: absolute; inset: -8px; }   /* bigger tap target */
+.dc-mark:hover, .dc-mark:focus-visible { opacity: 1; transform: scale(1.35); z-index: 2; outline: none; }
+.dc-m-statute { background: var(--navy); border-radius: 2px; transform: rotate(45deg); }
+.dc-m-statute:hover, .dc-m-statute:focus-visible { transform: rotate(45deg) scale(1.35); }
+.dc-m-article { background: var(--ink-3); border-radius: 2px; }
+.dc-m-pending { background: var(--bg-elev); border: 2px solid var(--accent); }
+.dc-tip { position: absolute; z-index: 5; max-width: 260px; pointer-events: none; background: var(--bg-elev); color: var(--ink); border: 1px solid var(--line-2); border-radius: var(--radius-sm); box-shadow: var(--shadow); padding: 7px 10px; font: 400 13px/1.35 var(--sans); }
+.dc-tip small { display: block; color: var(--ink-2); font-size: 12px; margin-bottom: 2px; }
+.dc-tip b { font-weight: 600; }
 .dc-timeline .dc-source, .dc-timeline .dc-summary small { color: var(--ink-2); font: 400 13px/1.5 var(--sans); margin: 5px 0; }
 .dc-timeline .dc-summary { font: 400 17px/1.45 var(--serif); margin: 6px 0; }
 .dc-timeline .dc-topic a { text-decoration: underline; text-underline-offset: 3px; }
@@ -75,6 +99,9 @@
   .dc-timeline time { text-align: left; }
   .dc-timeline li:not(:last-child)::before { left: 4px; }
   .dc-timeline li::after { left: 0; }
+  .dc-lane, .dc-axis { grid-template-columns: 64px 1fr; }
+  .dc-overview { padding: 10px 12px 6px; }
+  .dc-timeline .dc-kinds { display: flex; flex-wrap: wrap; }
 }
 .dc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
 .dc-cols h2 { font: 400 26px/1.2 var(--serif); margin: 0 0 10px; }
