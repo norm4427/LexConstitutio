@@ -314,6 +314,13 @@ if changed or cw_changed:
         if r.returncode:
             break
         derived += ['docs/data/caseindex.js', 'docs/data/casesum'] if sc == 'build_case_index.py' else ['docs/data/sx']
+# pending cases by doctrine and circuit split (scripts/build_pending.py): from docket.js, scotus.js and the petitions
+PENDING = 'docs/data/pending.js'
+if changed or cw_changed:
+    r = run([sys.executable, 'scripts/build_pending.py'], check=False)
+    say('  build_pending.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
+    if not r.returncode and run(['git', 'status', '--porcelain', '--', PENDING]).stdout.strip():
+        derived.append(PENDING)
 run([SH, 'scripts/stamp.sh'])
 run([sys.executable, 'scripts/fix_text.py'])
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]

@@ -196,10 +196,25 @@
      split language found by a phrase scan, the question and sides read by a local model and checked against the opinion text. */
   const KIND = { constitutional: 'Constitutional', statutory: 'Statutory', procedural: 'Procedural' };
   const short = k => (courtName(k) || k).replace(' Circuit', '');
-  const loadSplits = () => loadData('splits', 'SPLITS');
-  const spSt = x => x.sc.length ? 'resolved' : (x.pd || []).length ? 'pending' : 'open';
-  const ST = { resolved: 'Resolved', pending: 'Before the Supreme Court', open: 'Open' };
-  const badge = (x, open) => `<span class="sp-badge${x.sc.length ? ' res' : (x.pd || []).length ? ' pend' : ''}">${spSt(x) === 'open' ? open : ST[spSt(x)]} · ${esc(splitScore(x))}</span>`;
+  // splits.js, plus data/pending.js (scripts/build_pending.py): petitions and grants from the split's decisions, by docket record
+  const loadSplits = () => Promise.all([loadData('splits', 'SPLITS'), loadData('pending', 'PENDING').catch(() => null)]).then(([D]) => D);
+  const pendOf = x => ((window.PENDING || {}).s || {})[x.id] || [];
+  const spSt = x => x.sc.length ? 'resolved' : (x.pd || []).length || pendOf(x).some(r => r[2] === 'granted' || r[2] === 'argued') ? 'pending'
+    : pendOf(x).some(r => r[2] === 'petition') ? 'petition' : 'open';
+  const ST = { resolved: 'Resolved', pending: 'Before the Supreme Court', petition: 'Petition pending', open: 'Open' };
+  const badge = (x, open) => { const st = spSt(x); return `<span class="sp-badge${{ resolved: ' res', pending: ' pend', petition: ' pet' }[st] || ''}">${st === 'open' ? open : ST[st]} · ${esc(splitScore(x))}</span>`; };
+  const PSTAGE = { resp: 'waiting for a response', dist: 'set for conference', conf: 'considered at conference, no action yet' };
+  const pendLink = (r, inner) => /^https?:/.test(r[5]) ? `<a href="${esc(r[5])}" target="_blank" rel="noopener">${inner}</a> <span class="ext">↗</span>` : `<a href="${esc(r[5])}">${inner}</a>`;
+  function pendRows(x) {
+    const shown = new Set((x.pd || []).map(p => String(p[0]).split('/').pop()));
+    const rows = pendOf(x).filter(r => !shown.has(r[0]));
+    if (!rows.length) return '';
+    const from = r => { const d = x.ds.find(v => String(v[0]) === String(r[4])); return d ? `from <a href="#/circuit/${d[1]}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}">the ${esc(short(d[1]))} Circuit's decision</a>` : ''; };
+    const what = r => r[2] === 'argued' ? `Argued ${esc(fmtDate(r[3]))}, awaiting decision` : r[2] === 'granted' ? `Review granted ${esc(fmtDate(r[3]))}`
+      : r[2] === 'denied' ? `Review denied ${esc(fmtDate(r[3]))}` : `Petition filed ${esc(fmtDate(r[3]))}${PSTAGE[r[6]] ? ', ' + PSTAGE[r[6]] : ''}`;
+    return `<ul class="cc-sclist sp-pend">${rows.map(r => `<li${r[2] === 'denied' ? ' class="muted-row"' : ''}>${pendLink(r, `<i>${esc(r[1])}</i>`)} <span class="muted">No. ${esc(r[0])} · ${what(r)}${from(r) ? ' · ' + from(r) : ''}</span></li>`).join('')}</ul>
+      <p class="muted-line sp-pend-note">Petitions asking the Supreme Court to review a decision listed here, from the Court's docket. A petition can raise other questions as well.</p>`;
+  }
   const splitScore = x => x.sides.filter(sd => sd.c.length).map(sd => sd.c.length).join(' to ');
   const chips = (sd, i) => sd.c.map(k => `<a class="sp-chip sp-s${i % 4}" href="#/circuit/${k}" title="${esc(courtName(k))}">${esc(short(k))}</a>`).join('');
   const HOW = { k: 'says it took up the question to resolve a split among the courts of appeals, and cites decisions listed here.',
@@ -220,11 +235,11 @@
       const list = D.s.filter(x => (!kind || x.kind === kind) && (!stf || spSt(x) === stf) &&
         (!cf || x.sides.some(sd => sd.c.includes(cf))) && words.every(w => [x.q, ...x.sides.map(sd => sd.p), ...x.ds.map(d => d[3])].join(' ').toLowerCase().includes(w)));
       const kc = {}; D.s.forEach(x => { kc[x.kind] = (kc[x.kind] || 0) + 1; });
-      const sc = { open: 0, pending: 0, resolved: 0 }; D.s.forEach(x => { sc[spSt(x)]++; });
-      app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', `${fmt(D.n)} questions on which the federal courts of appeals disagree, found in their published opinions: ${fmt(sc.open)} still open, ${sc.pending ? fmt(sc.pending) + ' now before the Supreme Court, ' : ''}${fmt(sc.resolved)} later resolved by the Supreme Court.`)}
+      const sc = { open: 0, petition: 0, pending: 0, resolved: 0 }; D.s.forEach(x => { sc[spSt(x)]++; });
+      app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', `${fmt(D.n)} questions on which the federal courts of appeals disagree, found in their published opinions: ${fmt(sc.open + sc.petition)} still open${sc.petition ? ` (${fmt(sc.petition)} with a petition pending)` : ''}, ${sc.pending ? fmt(sc.pending) + ' now before the Supreme Court, ' : ''}${fmt(sc.resolved)} later resolved by the Supreme Court.`)}
         <div class="wrap cc-body">${NOTICE}
           <div class="cc-tools"><form id="sp-form" class="cc-search"><input class="input" id="sp-q" type="search" value="${esc(q)}" placeholder="Search the questions, sides and cases…" aria-label="Search the splits"></form>
-            <div class="seg" role="group" aria-label="Status">${[['', 'All'], ['open', 'Open'], ['pending', 'Before the Court'], ['resolved', 'Resolved']].map(([v, l]) => `<a href="${here({ st: v || undefined })}" class="${v === stf ? 'on' : ''}">${l}</a>`).join('')}</div>
+            <div class="seg" role="group" aria-label="Status">${[['', 'All'], ['open', 'Open'], ['petition', 'Petition pending'], ['pending', 'Before the Court'], ['resolved', 'Resolved']].map(([v, l]) => `<a href="${here({ st: v || undefined })}" class="${v === stf ? 'on' : ''}">${l}</a>`).join('')}</div>
             <select class="input sp-court" id="sp-c" aria-label="Circuit"><option value="">Any circuit</option>${ORDER.map(k => `<option value="${k}"${k === cf ? ' selected' : ''}>${esc(courtName(k))}</option>`).join('')}</select></div>
           <div class="cc-clauses">${Object.keys(KIND).filter(k => kc[k]).map(k => `<a class="tag${k === kind ? ' on' : ''}" href="${here({ kind: k === kind ? undefined : k })}">${KIND[k]} <span class="n">${fmt(kc[k])}</span></a>`).join('')}</div>
           <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> split${list.length === 1 ? '' : 's'}</div></div>
@@ -261,7 +276,8 @@
           ${other.length ? `<h2 class="cc-h2">Also discussing this split</h2><ul class="cc-sclist">${other.map(dec).join('')}</ul>` : ''}
           <h2 class="cc-h2">Supreme Court review</h2>
           ${pend.length ? `<p>${pend.map(p => `The Supreme Court agreed to hear <a href="#/case/${esc(p[0])}"><i>${esc(p[1])}</i></a> on ${esc(fmtDate(p[2]))}. It is the same case as ${x.ds.length === 1 ? 'the decision' : 'a decision'} listed here, and the Court has not decided it yet.`).join(' ')}</p>` : ''}
-          ${res.length ? res.map(c => `<p><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>${c.cit ? ', ' + esc(c.cit) : ''}${c.dec ? ' (' + esc(c.dec.slice(0, 4)) + ')' : ''} ${HOW[(x.how || {})[c.id]] || HOW.k}</p>`).join('') : pend.length ? '' : '<p class="muted-line">None found. No Supreme Court case reviewed a decision listed here, and no Supreme Court opinion since 2011 says it resolved this split while citing them.</p>'}
+          ${pendRows(x)}
+          ${res.length ? res.map(c => `<p><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>${c.cit ? ', ' + esc(c.cit) : ''}${c.dec ? ' (' + esc(c.dec.slice(0, 4)) + ')' : ''} ${HOW[(x.how || {})[c.id]] || HOW.k}</p>`).join('') : pend.length || pendOf(x).length ? '' : '<p class="muted-line">None found. No Supreme Court case reviewed a decision listed here, and no Supreme Court opinion since 2011 says it resolved this split while citing them.</p>'}
           ${NOTICE}<p class="muted-line cc-src">${esc(D.src)}.</p></div></div>`;
       document.title = `Circuit split: ${x.q.slice(0, 70)} · Lex Constitutio`;
     }).catch(() => viewNF());

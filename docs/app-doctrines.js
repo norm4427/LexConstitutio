@@ -294,7 +294,7 @@
     const srcChip = (v, t) => `<a class="chip${f === v ? ' on' : ''}" href="${hashFor('doctrines/' + d.id, v ? { src: v } : {})}">${t}</a>`;
     const state = { cases: 25, arts: 20 };
     const casesHtml = () => rest.slice(0, state.cases).map(([cid, s]) => caseLi(D, cid, ` · <span class="dc-src">${[1, 2, 4, 8].filter(b => s & b).map(b => SRC[b]).join(', ')}</span>`)).join('');
-    body.innerHTML = `<div class="dc-cols">
+    body.innerHTML = `<div id="dc-scotus" hidden></div><div class="dc-cols">
       <div><h2>Cases</h2>
         <div class="chip-row" data-keep-scroll>${srcChip(0, 'All')}${srcChip(1, d.parent ? 'Leading cases' : 'Guide & leading')}${d.parent ? srcChip(8, 'Named in the summary') : srcChip(2, 'Topic tags (AI)') + srcChip(4, 'Supreme Court Database')}</div>
         ${!f && key.length ? `<h3 class="dc-h3">Key cases</h3><ul class="mini-list">${key.map(cid => caseLi(D, cid)).join('')}</ul>${rest.length ? '<h3 class="dc-h3">More cases, most cited first</h3>' : ''}` : ''}
@@ -308,11 +308,32 @@
         <p class="muted-line"><a href="${hashFor('search', { q: d.name.replace(/&/g, ' ') })}">Search all articles for “${esc(d.name)}” →</a></p>
       </div></div>
       ${d.parent ? `<p class="attrib">Leading cases are AI-selected; additional cases are matched where their summary (supremecourt.gov holding or Oyez description) names the doctrine, within ${esc((D.d.find(x => x.id === d.parent) || {}).name || '')} or flagged constitutional, ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles: titles or abstracts naming the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>` : `<p class="attrib">Cases come from the Guide and advanced doctrine lists, AI-assigned topic tags, and the Supreme Court Database issue codes (Spaeth et al.), ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles come from the Guide's reading lists and articles whose title or abstract names the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>`}`;
+    renderPending(document.getElementById('dc-scotus'), d);
     body.addEventListener('click', e => {
       const b = e.target.closest('[data-more]'); if (!b) return;
       if (b.dataset.more === 'cases') { state.cases += 25; document.getElementById('dc-cases').innerHTML = casesHtml(); b.outerHTML = more('cases', rest.length, state.cases); }
       else { state.arts += 25; document.getElementById('dc-arts').innerHTML = other.slice(0, state.arts).map(artLi).join(''); b.outerHTML = more('arts', other.length, state.arts); }
     });
+  }
+
+  /* Pending at the Supreme Court: argued and granted cases, and petitions from a circuit split, that raise this doctrine
+     (data/pending.js, scripts/build_pending.py; doctrine matches assigned by Claude from each question presented). */
+  const PEND_STAGE = { resp: 'waiting for a response', dist: 'set for conference', conf: 'considered at conference, no action yet' };
+  const pendWhen = r => r[2] === 'argued' ? `Argued ${C.fmtDate(r[3])}, awaiting decision` : r[2] === 'granted' ? `Review granted ${C.fmtDate(r[3])}`
+    : `Petition filed ${C.fmtDate(r[3])}` + (PEND_STAGE[r[7]] ? ', ' + PEND_STAGE[r[7]] : '');
+  const pendHref = l => /^https?:/.test(l) ? `href="${esc(l)}" target="_blank" rel="noopener"` : `href="${esc(l)}"`;
+  function renderPending(el, d) {
+    if (!el) return;
+    loadData('pending', 'PENDING').then(P => {
+      const rows = (P.d || {})[d.id] || [];
+      if (!rows.length || !el.isConnected) return;
+      const li = r => `<li><a class="t" ${pendHref(r[5])}>${esc(r[1])}${/^https?:/.test(r[5]) ? ' <span class="ext">↗</span>' : ''}</a><div class="m">No. ${esc(r[0])} · ${esc(pendWhen(r))}${r[4] ? ` · <a href="#/split/${esc(r[4])}">From a circuit split</a>` : ''}</div></li>`;
+      el.innerHTML = `<section class="dc-pend"><h2>Pending at the Supreme Court</h2>
+        <p class="dc-pend-intro">Cases the Court has agreed to decide, and petitions asking it to, that raise this doctrine. ${AI_NOTE}</p>
+        <ul class="mini-list">${rows.map(li).join('')}</ul>
+        <p class="attrib">Dockets and questions presented from supremecourt.gov. Cases are matched to the doctrine by Claude from the question presented; petitions appear when they seek review of a decision in a circuit split on this doctrine. Updated ${esc(C.fmtDate(P.updated))}.</p></section>`;
+      el.hidden = false;
+    }).catch(() => {});
   }
 
   function renderCamps(body, D, d, artById) {

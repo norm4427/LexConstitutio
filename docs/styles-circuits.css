@@ -119,3 +119,7 @@ a.sp-row:hover { border-color: var(--accent); }
   .cmp-examples { gap: 5px; }
   .cmp-examples .tag { padding: 5px 8px; }
 }
+/* split pages: petitions from the split's decisions (data/pending.js) */
+.sp-badge.pet { background: color-mix(in srgb, #7c3aed 13%, transparent); border-color: #7c3aed; }
+.sp-pend .muted-row, .sp-pend .muted-row a { color: var(--ink-3); }
+.sp-pend-note { font-size: 12.5px; margin-top: 6px; }

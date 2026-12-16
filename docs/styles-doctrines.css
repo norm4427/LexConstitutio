@@ -157,3 +157,9 @@
 .dc-minors { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 0; }
 .dc-minors > span { font-size: 13px; color: var(--ink-3); margin-right: 4px; }
 .dc-minors .chip { font-size: 12.5px; }
+/* Pending at the Supreme Court (Material tab; app-doctrines.js renderPending, data/pending.js) */
+.dc-pend { margin: 0 0 34px; padding: 18px 20px 14px; border: 1px solid var(--line); border-left: 3px solid var(--hue, var(--accent)); border-radius: 10px; }
+.dc-pend h2 { font: 400 24px/1.2 var(--serif); margin: 0 0 4px; }
+.dc-pend-intro { font-size: 14px; color: var(--ink-2); margin: 0 0 4px; }
+.dc-pend .attrib { margin: 12px 0 0; }
+@media (max-width: 640px) { .dc-pend { padding: 14px 14px 10px; } }
