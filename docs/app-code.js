@@ -828,16 +828,38 @@
   }
 
   /* ------------------------------------------------------------ on case pages: the Code sections a decision cites */
+  /* The sections a decision is about: cited 3+ times in its opinions and at least a quarter as often as its most-cited section
+     (6+ for the routine jurisdiction and procedure sections), plus any section the Court's holding names or that the
+     Constitution Annotated lists as held unconstitutional in this decision. At most 6. */
+  const ROUTINE = new Set(['28/1254', '28/1257', '28/2101', '28/1291', '28/1331', '28/1253', '28/2403', '28/1651', '28/1292', '28/1294']);
+  function atIssue(rows, id, UN, HO) {
+    const top = Math.max(0, ...rows.map(r => r[1]));
+    const why = {};
+    rows.forEach(([r, m]) => { if (m >= (ROUTINE.has(r) ? 6 : 3) && m >= 0.25 * top) why[r] = { m }; });
+    const mOf = r => (rows.find(x => x[0] === r) || [, 0])[1];
+    Object.entries(HO || {}).forEach(([r, xs]) => { if (xs.some(x => x[0] === id)) (why[r] = why[r] || { m: mOf(r) }).hold = 1; });
+    Object.entries(UN || {}).forEach(([r, xs]) => { const u = xs.find(x => x[1] === id); if (u) (why[r] = why[r] || { m: mOf(r) }).unc = u; });
+    return Object.entries(why).sort((a, b) => !!b[1].unc - !!a[1].unc || !!b[1].hold - !!a[1].hold || b[1].m - a[1].m).slice(0, 6);
+  }
   function mountCase(el, group, id) {
     if (!el) return;
-    Promise.all([titles(), counts()]).then(() => byCase(group)).then(M => {
-      const rows = M[id];
-      if (!rows || !rows.length) return;
+    Promise.all([titles(), counts(), states()]).then(([, cc]) => Promise.all([byCase(group), group.startsWith('sc-') ? unconst() : {}, group.startsWith('sc-') ? holdings() : {}, cc])).then(([M, UN, HO, cc]) => {
+      const rows = M[id] || [];
+      const issue = atIssue(rows, id, UN, HO);
+      if (!rows.length && !issue.length) return;
       el.hidden = false;
+      const chip = ([r, m]) => `<a class="tag" href="${refHref(r)}" title="Cited ${m} time${m === 1 ? '' : 's'}">${esc(refCite(r))}${m > 1 ? ` <span class="n">×${m}</span>` : ''}</a>`;
       const shown = rows.slice(0, 12);
-      el.innerHTML = `<h3 class="code-case-h">Statutes and rules cited <small>${fmt(rows.length)}</small></h3><div class="code-case">${shown.map(([r, m]) => `<a class="tag" href="${refHref(r)}" title="Cited ${m} time${m === 1 ? '' : 's'}">${esc(refCite(r))}${m > 1 ? ` <span class="n">×${m}</span>` : ''}</a>`).join(' ')}${rows.length > 12 ? ` <button class="linkish" data-more>and ${rows.length - 12} more</button>` : ''}</div>`;
+      el.innerHTML = (issue.length ? `<h3 class="code-case-h">Statutes at issue</h3><ul class="code-issue">${issue.map(([r, w]) => {
+          const n = cc[r] ? cc[r][0] + cc[r][1] - (w.m ? 1 : 0) : 0, i = r.indexOf('/');
+          return `<li data-r="${esc(r)}"><a href="${refHref(r)}"><b>${esc(refCite(r))}</b> <span class="code-issue-h"></span></a>
+            <div class="m">${w.unc ? `<span class="code-issue-unc" title="${esc(w.unc[4])}">⚑ Held unconstitutional here${w.unc[5] ? ' · ' + esc(w.unc[5]) : ''}</span>` : ''}${w.hold && !w.unc ? '<span class="code-issue-hold">Named in the holding</span>' : ''}${w.m ? `<span>Cited ${w.m} time${w.m === 1 ? '' : 's'} in the opinions</span>` : ''}${n > 0 ? `<a href="${secHref(r.slice(0, i), r.slice(i + 1), '', 'citing')}">${fmt(n)} other decision${n === 1 ? " cites" : "s cite"} it</a>` : ''}</div></li>`; }).join('')}</ul>` : '')
+        + (rows.length ? `<h3 class="code-case-h">${issue.length ? 'All statutes and rules cited' : 'Statutes and rules cited'} <small>${fmt(rows.length)}</small></h3><div class="code-case">${shown.map(chip).join(' ')}${rows.length > 12 ? ` <button class="linkish" data-more>and ${rows.length - 12} more</button>` : ''}</div>` : '');
       const b = el.querySelector('[data-more]');
-      if (b) b.addEventListener('click', () => { el.querySelector('.code-case').innerHTML = rows.map(([r, m]) => `<a class="tag" href="${refHref(r)}" title="Cited ${m} time${m === 1 ? '' : 's'}">${esc(refCite(r))}${m > 1 ? ` <span class="n">×${m}</span>` : ''}</a>`).join(' '); });
+      if (b) b.addEventListener('click', () => { el.querySelector('.code-case').innerHTML = rows.map(chip).join(' '); });
+      // section headings from each title's outline
+      issue.forEach(([r]) => { const i = r.indexOf('/'), t = r.slice(0, i), k = r.slice(i + 1);
+        outline(t).then(O => { const L = flat(O).leaves[flat(O).at[k]]; const x = el.querySelector(`li[data-r="${CSS.escape(r)}"] .code-issue-h`); if (L && x) x.textContent = !L.st ? tcase(L.h) : /^\w+$/.test(L.h || '') ? `(${L.st} since)` : `${tcase(L.h)} (${L.st})`; }).catch(() => {}); });
     }).catch(() => {});
   }
 
