@@ -585,6 +585,9 @@ def build_statutes(st, cfg, tree, or_case, U, write_jur):
                 sub = [[KIND.get(node['level'], 'chapter'), str(node['number'] or ''), clean_head(node['heading']),
                         to_tree(st, cfg, tree, node, key_of, out, seen, stats, tk)]]
             kids += sub
+        if st == 'vt' and not tk.endswith('appendix'):
+            from vermont_adapter import title as vermont_title
+            kids = vermont_title(tk, kids, out)
         if len(out) == before:
             continue
         # sections directly at the tile top with no container stay leaves
@@ -902,6 +905,15 @@ def build(st):
         if st == 'mt':
             jur['textOnly'] = 1
             finds.append(['Montana Plan Act', 'mt35', '35-31-101', 1])
+    if st == 'vt':
+        jur['textOnly'] = 1
+        jur['law'] = ('2026 session. Appendices and labeled earlier entries from the 2025 session. '
+                      'Constitution through March 31, 2021.')
+        jur['src'] = ('Vermont General Assembly, unofficial Vermont Statutes Online. Numbered titles saved '
+                      'December 14–16, 2026. Consult the Legislature for effective dates and notes. '
+                      'Some entries show opening words. Prior headings, earlier entries, appendices and constitution '
+                      'via the Tocqueville Project (CC BY 4.0, huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
+        finds.append(['Vermont Libraries Day', 'vt1', '379', 1])
     if st == 'ks':
         jur['textOnly'] = 1
         jur['law'] = meta[2] + '. Constitution saved October 26, 2026.'

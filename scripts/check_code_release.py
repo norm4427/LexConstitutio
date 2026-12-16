@@ -49,6 +49,25 @@ def check_historical_text(k, sec, status):
     elif k == 'ks84/84-4a-105':
         assert sec['h'] == 'Other definitions' and sec['b'][1][1] == 'a/1', k
         assert '<table class="usc-statute-table">' in str(sec['b']), k
+    elif k == 'vt10/1395a':
+        assert status == 'repealed' and '1395, 1395a' in sec['editionNote'], k
+    elif k == 'vt32/7737':
+        assert 'July 1, 2027' in sec['editionNote'] and sec['versions'][0]['st'] == 'future change', k
+    elif k == 'vt26/661':
+        assert 'fullchapter/26/012*' in sec['src'] and sec['versions'][0]['st'] == 'redesignated', k
+    elif k == 'vt32/6061':
+        assert 'until contingency' in sec['h'] and 'July 1, 2029' in sec['versions'][0]['h'], k
+        assert 'fullchapter/32/154*' in sec['versions'][0]['src'], k
+    elif k == 'vt3/2822':
+        assert '<table class="usc-statute-table">' in str(sec['b']), k
+    elif k == 'vt16/201-205':
+        assert status == 'repealed' and 'chapter/16/005' in sec['src'], k
+    elif k == 'vt18/9700':
+        assert status == 'earlier edition' and '2025-session copy' in sec['editionNote'], k
+    elif k == 'vt33/5901':
+        assert len(sec['versions']) == 2 and 'Contingently enacted' in sec['versions'][1]['h'], k
+    elif k == 'vt11/1652':
+        assert not status, k
     elif k.startswith(('hi', 'mt')):
         host = 'data.capitol.hawaii.gov' if k.startswith('hi') else 'mca.legmt.gov'
         assert f'https://{host}/' in sec['src'] and sec['hist'], k
@@ -84,6 +103,11 @@ def main():
     citations = counts(DATA / 'cc.js')
     pending = {key for key in citations if key[:2] in states}
     examples = {'sd24/24-4-7': 'Inmate labor may be used', 'vt26/661': 'Licenses and registrations',
+                'vt10/1395a': 'Licenses. The Dep', 'vt32/7737': 'When the Commissioner',
+                'vt1/379': 'Vermont Libraries Day', 'vt3/2822': 'The Secretary',
+                'vt11/1652': 'reserve the exclusive use', 'vt16/201-205': 'Repealed',
+                'vt16/1692': 'Except for a substitute teacher', 'vt18/9700': 'fundamental right',
+                'vt32/6061': 'As used in this chapter', 'vt33/5901': 'purpose and policy of the party states',
                 'vt24appendix/1/101': 'City of Barre', 'de12/2901': 'Estate Tax Apportionment Act',
                 'co1/1-1-101': 'Uniform Election Code', 'ga16/16-5-1': 'malice',
                 'ar5/5-1-101': 'Arkansas Criminal Code', 'tn1/1-1-101': 'Tennessee code commission',
