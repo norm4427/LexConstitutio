@@ -1,0 +1,1 @@
+window.STAT_ART_INDEX={"t":{},"j":[],"n":0};

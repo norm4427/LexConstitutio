@@ -637,6 +637,7 @@
         </div>
         <div class="tab-pane" data-pane="cit" hidden>
         <div id="art-ftcites" hidden></div>
+        <div id="art-statutes" hidden></div>
           <div id="art-mentions" hidden><h2>Cases and articles mentioned</h2><div class="art-mentions-body"></div></div>
           <p class="muted-line" id="cit-empty" hidden>No citation data is available for this article.</p>
         </div>
@@ -713,10 +714,12 @@
       el.hidden = false;
     }).catch(() => {});
     const tok = routeToken;
-    Promise.all([articleMentions(a), articleWorksCited(a)]).then(() => {
+    // code sections the article's full text cites (scripts/article_statutes.py, rendered by app-code.js)
+    const artStat = loadScriptOnce('app-code.js').then(() => tok === routeToken && window.LexCode.mountArticle(document.getElementById('art-statutes'), a)).catch(() => {});
+    Promise.all([articleMentions(a), articleWorksCited(a), artStat]).then(() => {
       if (tok !== routeToken) return;
-      const e1 = document.getElementById('art-mentions'), e2 = document.getElementById('art-ftcites'), em = document.getElementById('cit-empty');
-      if (em && e1 && e2 && e1.hidden && e2.hidden) em.hidden = false;
+      const e1 = document.getElementById('art-mentions'), e2 = document.getElementById('art-ftcites'), e3 = document.getElementById('art-statutes'), em = document.getElementById('cit-empty');
+      if (em && e1 && e2 && e1.hidden && e2.hidden && (!e3 || e3.hidden)) em.hidden = false;
     });
   }
   // Supreme Court cases and indexed articles named in an article's title, abstract and keywords (the full text sits behind

@@ -90,6 +90,9 @@
   const cites = (t, k) => script(`${R2}cites/${t}/${citeFile(k)}.js?cv=${CV()}`, () => (window.USC_C || {})[`${t}/${k}`]);
   const citeChunk = (t, k, i) => i === 0 ? cites(t, k).then(x => x.sn) : script(`${R2}cites/${t}/${citeFile(k)}.${i}.js?cv=${CV()}`, () => (window.USC_CS || {})[`${t}/${k}/${i}`]);
   const regs = t => local('r' + t, () => (window.USC_R || {})[t]).catch(() => ({}));
+  // law review articles that cite each section (scripts/article_statutes.py; data/stat-art/ on the site itself)
+  const artIndex = () => script(`data/stat-art/index.js?v=${window.LC_VER || ''}`, () => window.STAT_ART_INDEX).catch(() => ({ t: {} }));
+  const artCites = t => artIndex().then(I => I.t && I.t[t] ? script(`data/stat-art/t-${encodeURIComponent(t)}.js?v=${window.LC_VER || ''}`, () => (window.STAT_ART || {})[t]) : {}).catch(() => ({}));
   const byCase = g => script(`${R2}bycase/${encodeURIComponent(g)}.js?cv=${CV()}`, () => (window.USC_BC || {})[g]);
 
   /* ------------------------------------------------------------ labels */
@@ -510,7 +513,7 @@
   /* ------------------------------------------------------------ #/code/<title>/<section>[/<sub>] */
   function viewSection(t, k, sub, params) {
     const tab = params.get('tab') || 'text';
-    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings()])).then(([T, O, cc, RG]) => {
+    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings(), artCites(t)])).then(([T, O, cc, RG, , , AC]) => {
       const f = flat(O);
       if (f.at[k] === undefined && /^(?:ar|ms|tn|co|ga|vt|nj)/.test(t)) {
         const matches = f.leaves.filter(x => x.k.toLowerCase() === k.toLowerCase());
@@ -525,6 +528,7 @@
         const s = S[k];
         if (!s) return notFound(t, k, T);
         s._regs = (RG || {})[k] || '';
+        s._arts = (AC || {})[k] || [];
         renderSection(T, meta, O, f, i, s, cc[`${t}/${k}`] || [0, 0], sub, tab, params);
       });
     }).catch(fail);
@@ -546,7 +550,7 @@
     const enacted = hist.length && !HL ? hist[0] : null, lastAm = HL ? (hist[hist.length - 1] || null) : hist.length > 1 ? hist[hist.length - 1] : null;
     const ncite = cnt[0] + cnt[1];
     const notesN = (s.notes || []).length, xN = (s.xo || []).length + (s.xn || []).length + (s.xi || []).length;
-    const tabs = [['text', 'Text'], ['notes-of-decisions', 'Notes of decisions'], ['citing', `Citing references${ncite ? ` <small>${fmt(ncite)}</small>` : ''}`], ['history', `History & notes${notesN ? ` <small>${notesN}</small>` : ''}`], ['xref', `Cross references${xN ? ` <small>${xN}</small>` : ''}`], ...(s._regs ? [['regs', `Regulations <small>${s._regs.split(/[,;]/).length}</small>`]] : [])];
+    const tabs = [['text', 'Text'], ['notes-of-decisions', 'Notes of decisions'], ['citing', `Citing references${ncite ? ` <small>${fmt(ncite)}</small>` : ''}`], ['history', `History & notes${notesN ? ` <small>${notesN}</small>` : ''}`], ['xref', `Cross references${xN ? ` <small>${xN}</small>` : ''}`], ...(s._arts.length ? [['articles', `Law review articles <small>${fmt(s._arts.length)}</small>`]] : []), ...(s._regs ? [['regs', `Regulations <small>${s._regs.split(/[,;]/).length}</small>`]] : [])];
     const lii = J ? '' : cr ? `https://www.law.cornell.edu/rules/${RULES[cr[1]][2]}/rule_${cr[2]}` : `https://www.law.cornell.edu/uscode/text/${t}/${k}`;
     const gov = cr || J ? '' : `https://www.govinfo.gov/link/uscode/${t}/${k}`;
     const statPage = (window.STATUTES ? window.STATUTES.statutes : []).find(x => x.link && x.link.url === gov);
@@ -573,7 +577,7 @@
           ${enacted ? `<dt>${meta.jur ? 'Earliest source' : 'Enacted'}</dt><dd>${enacted[3] ? `<a href="${esc(enacted[3])}" target="_blank" rel="noopener">${esc(enacted[0])}</a>` : esc(enacted[0])}${enacted[1] ? `, ${esc(hDate(enacted[1]))}` : ''}</dd>` : ''}
           ${lastAm ? `<dt>${HL ? 'Latest action' : 'Last amended'}</dt><dd>${lastAm[3] ? `<a href="${esc(lastAm[3])}" target="_blank" rel="noopener">${esc(lastAm[0])}</a>` : esc(lastAm[0])}${lastAm[1] ? `, ${esc(hDate(lastAm[1]))}` : ''}</dd>` : ''}
           ${hist.length > 1 && !HL ? `<dt>Amendments</dt><dd>${hist.length - 1} <a href="${secHref(t, k, '', 'history')}">history →</a></dd>` : ''}
-          <dt>Cited by</dt><dd>${ncite ? `<a href="${secHref(t, k, '', 'citing')}">${cnt[0] ? `${fmt(cnt[0])} Supreme Court` : ''}${cnt[0] && cnt[1] ? ', ' : ''}${cnt[1] ? `${fmt(cnt[1])} circuit` : ''} decision${ncite === 1 ? '' : 's'}</a>` : 'No decision on this site'}</dd>
+          <dt>Cited by</dt><dd>${ncite ? `<a href="${secHref(t, k, '', 'citing')}">${cnt[0] ? `${fmt(cnt[0])} Supreme Court` : ''}${cnt[0] && cnt[1] ? ', ' : ''}${cnt[1] ? `${fmt(cnt[1])} circuit` : ''} decision${ncite === 1 ? '' : 's'}</a>` : 'No decision on this site'}${s._arts.length ? `<br><a href="${secHref(t, k, '', 'articles')}">${fmt(s._arts.length)} law review article${s._arts.length === 1 ? '' : 's'}</a>` : ''}</dd>
           ${meta.pos !== undefined && !cr && !J ? `<dt>Positive law</dt><dd>${meta.pos ? 'Yes' : 'No'}</dd>` : ''}
         </dl></div>
         <div class="panel"><h4>Elsewhere</h4><ul class="mini-list">
@@ -596,6 +600,7 @@
     if (tab === 'history') return paneHistory(pane, t, k, s);
     if (tab === 'xref') return paneXref(pane, t, k, s);
     if (tab === 'regs') return paneRegs(pane, t, k, s);
+    if (tab === 'articles') return paneArticles(pane, t, k, s, params);
     paneText(pane, t, k, s, sub, cnt);
   }
   /* Contents side panel on section pages: the title's outline, opened at the current section. Open/closed is remembered;
@@ -766,6 +771,29 @@
       <p class="attrib">From the links the Law Revision Counsel marks in the Code's text and notes.</p>`;
   }
 
+  function paneArticles(pane, t, k, s, params) {
+    pane.innerHTML = '<p class="muted-line">Loading articles…</p>';
+    C.ensureArticles(false).then(() => {
+      const byId = new Map(C.articleList().map(a => [a.id, a]));
+      const subq = params.get('sub') || '', page = Math.max(0, +(params.get('p') || 0)), many = params.get('many') === '1';
+      const all = s._arts.filter(r => byId.has(r[0]));
+      const tops = {}; all.forEach(r => new Set(r[2].map(p => p.split('/')[0])).forEach(x => { tops[x] = (tops[x] || 0) + 1; }));
+      const rows = all.filter(r => (!subq || r[2].some(p => p === subq || p.startsWith(subq + '/'))) && (!many || r[1] >= 3));
+      const H = o => hashFor(`code/${t}/${k}`, Object.assign({ tab: 'articles', sub: subq || undefined, many: many ? 1 : undefined }, o));
+      const pages = Math.max(1, Math.ceil(rows.length / PER)), pg = Math.min(page, pages - 1);
+      const shown = rows.slice(pg * PER, pg * PER + PER);
+      const nMany = all.filter(r => r[1] >= 3).length;
+      pane.innerHTML = `<div class="code-filters" data-keep-scroll>
+          ${Object.keys(tops).length > 1 ? `<div class="suggest"><a class="chip ${!subq ? 'on' : ''}" href="${H({ sub: undefined, p: undefined })}">Any subsection</a>${Object.keys(tops).sort((a, b) => tops[b] - tops[a]).slice(0, 16).map(x => `<a class="chip ${subq === x ? 'on' : ''}" href="${H({ sub: x, p: undefined })}">(${esc(x)}) · ${fmt(tops[x])}</a>`).join('')}</div>` : ''}
+          ${nMany && nMany < all.length ? `<div class="code-frow"><a class="chip ${many ? 'on' : ''}" href="${H({ many: many ? undefined : 1, p: undefined })}" title="Articles that cite the section three or more times">Cited 3+ times · ${fmt(nMany)}</a></div>` : ''}</div>
+        <p class="muted-line">${fmt(rows.length)} article${rows.length === 1 ? '' : 's'}${rows.length !== all.length ? ` of ${fmt(all.length)}` : ''} on this site that cite${rows.length === 1 ? 's' : ''} ${esc(cite(t, k))}, the ones that cite it most first. The bars show how often each article cites it (once, 2–3, 4–9, 10 or more times).</p>
+        <ul class="usc-cites">${shown.map(([id, n, subs]) => { const a = byId.get(id); return `<li><span class="usc-depth d${depth(n)}" title="Cited ${n} time${n === 1 ? '' : 's'} in the article">${'<i></i>'.repeat(4)}</span><div><a href="#/article/${encodeURIComponent(id)}"><b>${esc(a.t)}</b></a> <span class="m">${esc((a.a || []).slice(0, 3).join(', ') + ((a.a || []).length > 3 ? ' et al.' : ''))}${a.a && a.a.length ? ' · ' : ''}${esc(C.journalName(a.j) || '')}${a.y ? ' · ' + a.y : ''}</span>
+          <div class="m2">Cited ${n} time${n === 1 ? '' : 's'}${subs.length ? ' · ' + subs.map(p => `<a href="${secHref(t, k, p)}">${esc(subLabel(p))}</a>`).join(', ') : ''}</div></div></li>`; }).join('')}</ul>
+        ${pages > 1 ? `<div class="code-pager" data-keep-scroll>${pg > 0 ? `<a class="btn btn-ghost" href="${H({ p: pg - 1 || undefined })}">← Previous</a>` : ''}<span>Page ${pg + 1} of ${fmt(pages)}</span>${pg < pages - 1 ? `<a class="btn btn-ghost" href="${H({ p: pg + 1 })}">Next →</a>` : ''}</div>` : ''}
+        <p class="attrib">Found by reading the free full texts of the articles on this site (from CORE) for citations of this section, with the same rules as for the opinions ("${esc(cite(t, k))}", and the short form "${esc(label(t, k))}" in an article that also gives the full citation). Articles with no free full text are not included.</p>`;
+    }).catch(e => { pane.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
+  }
+
   function paneRegs(pane, t, k, s) {
     const groups = s._regs.split(';').map(g => { const [ct, ps] = g.split(':'); return [ct, ps.split(',')]; });
     pane.innerHTML = `<h2>Related regulations</h2><p class="muted-line">Parts of the Code of Federal Regulations that name ${esc(cite(t, k))} as their rulemaking authority, or as a statute they interpret or apply, in the agencies' own authority citations. Each link opens the current text of the part on the eCFR.</p>
@@ -787,6 +815,22 @@
     }).catch(() => {});
   }
 
+  /* ------------------------------------------------------------ on article pages: the code sections an article cites */
+  function mountArticle(el, a) {
+    if (!el) return Promise.resolve();
+    return artIndex().then(I => (I.j || []).includes(a.j) ? script(`data/stat-art/a-${encodeURIComponent(a.j)}.js?v=${window.LC_VER || ''}`, () => (window.STAT_ART_A || {})[a.j]).then(J => J[a.id] || []) : [])
+      .then(rows => (rows && rows.length ? Promise.all([titles(), states()]).then(() => rows) : []))
+      .then(rows => {
+        if (!rows.length) return;
+        const chip = ([r, m]) => `<a class="tag" href="${refHref(r)}" title="Cited ${m} time${m === 1 ? '' : 's'} in the article">${esc(refCite(r))}${m > 1 ? ` <span class="n">×${m}</span>` : ''}</a>`;
+        el.hidden = false;
+        el.innerHTML = `<h2>Statutes and rules cited</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(rows.length)} section${rows.length === 1 ? '' : 's'} of the codes on this site, most cited first.</p><div class="code-case">${rows.slice(0, 20).map(chip).join(' ')}${rows.length > 20 ? ` <button class="linkish" data-more>and ${rows.length - 20} more</button>` : ''}</div>
+          <p class="attrib">From the article's free full text (CORE). Each opens the section, with the decisions and articles that cite it.</p>`;
+        const b = el.querySelector('[data-more]');
+        if (b) b.addEventListener('click', () => { el.querySelector('.code-case').innerHTML = rows.map(chip).join(' '); });
+      }).catch(() => {});
+  }
+
   function view(seg, params) {
     const t = (seg[1] || '').toLowerCase();
     if (!t) return viewHome(params);
@@ -795,5 +839,5 @@
     if (!seg[2]) return viewTitle(t, params);
     viewSection(t, decodeURIComponent(seg[2]), seg.slice(3).map(decodeURIComponent).join('/'), params);
   }
-  window.LexCode = { view, mountCase, parseCite };
+  window.LexCode = { view, mountCase, mountArticle, parseCite };
 })();

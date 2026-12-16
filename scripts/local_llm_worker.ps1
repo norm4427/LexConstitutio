@@ -174,3 +174,13 @@ if ((Test-Path "$repo\data\raw\lrc\BRIEFS_PAUSED_FOR_RELEVANCE") -and (Test-Path
 # October Terms 2024-2026 plus the order lists, at most one request every 1.5 s. No GPU. Daily top-ups run from scotus_daily.py.
 New-Item -ItemType Directory -Force "$repo\data\raw\certwatch" | Out-Null
 Start-Job2 'cert_watch\.py' 'scripts/cert_watch.py --orders --fetch --terms 26 25 24' 'data/raw/certwatch/backfill.log' 'fetch done'
+
+# 27. Statutes cited by law review articles (scripts/article_statutes.py scan): regex only, no GPU, no network. Reads the CORE
+# full texts for code citations into data/raw/statute_art/hits.jsonl, skipping articles already scanned; runs again once a
+# day so texts the CORE harvest adds are picked up. `python scripts/article_statutes.py build` publishes docs/data/stat-art/.
+# data/raw/statute_art/PAUSED stops it.
+New-Item -ItemType Directory -Force "$repo\data\raw\statute_art" | Out-Null
+$saLog = "$repo\data\raw\statute_art\scan.log"
+if (Test-Path "$repo\data\raw\statute_art\PAUSED") { 'paused by flag: article_statutes.py' }
+elseif ((Test-Path $saLog) -and (Get-Item $saLog).LastWriteTime -gt (Get-Date).AddHours(-24)) { 'ran in the last day: article_statutes.py' }
+else { Start-Job2 'article_statutes\.py' 'scripts/article_statutes.py scan' 'data/raw/statute_art/scan.log' }
