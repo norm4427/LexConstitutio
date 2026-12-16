@@ -5,7 +5,7 @@ Run from the project root after a statute and citation build.
 import collections
 import json
 from pathlib import Path
-from build_usc_cites import cite_path, load_js
+from build_usc_cites import TQ_RE, cite_path, load_js, tq_scan, tq_title
 
 DATA = Path('docs/data/usc')
 RAW = Path('data/raw/uscode')
@@ -49,10 +49,31 @@ def check_historical_text(k, sec, status):
     elif k == 'ks84/84-4a-105':
         assert sec['h'] == 'Other definitions' and sec['b'][1][1] == 'a/1', k
         assert '<table class="usc-statute-table">' in str(sec['b']), k
+    elif k.startswith(('hi', 'mt')):
+        host = 'data.capitol.hawaii.gov' if k.startswith('hi') else 'mca.legmt.gov'
+        assert f'https://{host}/' in sec['src'] and sec['hist'], k
+        assert 'Rules of Court' not in str(sec['b']) and 'Disclaimer:' not in str(sec['b']), k
+        if k == 'hi400/461-10.5':
+            assert status == sec['st'] == 'repealed' and 'L 2013, c 184' in sec['src'], k
+        if k.startswith('mt35/35-31-'):
+            assert 'January 1, 2027' in sec['editionNote'] and 'sosmt.gov/' in sec['src'], k
+        if k == 'mt35/35-31-103':
+            assert '4/a/ii' in [row[1] for row in sec['b']], k
 
 
 def main():
     states = load_js(DATA / 'states.js')
+    for text, expected in [('Hawai‘i Revised Statutes section 205-4.5', 'hi200/205-4.5'),
+                           ('H.R.S. § 291C-130.5', 'hi200/291C-130.5'),
+                           ('M.C.A. § 30-2A-404(1)', 'mt30/30-2A-404'),
+                           ('Montana Code § 30-4A-404', 'mt30/30-4A-404')]:
+        hits = {}
+        tq_scan(text, 2026, {expected: ''}, hits, [])
+        assert list(hits) == [expected], text
+    for text, key in [('H.R. 586-11', 'hi500/586-11'), ('Mont. Code §§ 50-46.301', 'mt50/50-46-301')]:
+        hits = {}
+        tq_scan(text, 2026, {key: ''}, hits, [])
+        assert not hits, text
     for title in states['ks']['titles']:
         outline = load_js(DATA / ('t' + title['t'] + '.js'))
         keys = {row[0] for row in leaves(outline['tree'])}
@@ -81,6 +102,23 @@ def main():
                 'ks67/67-1102': 'are declared severable',
                 'ks84/84-4a-105': 'Authorized account',
                 'ks84/84-8-102': 'Adverse claim',
+                'hi200/291C-106': 'Mauna Kea county park entrance',
+                'hi200/291C-130.5': 'equipped with dangerous wheels',
+                'hi300/342H-11': 'Hawaii rules of civil procedure',
+                'hi400/461-10.5': 'REPEALED.',
+                'mt30/30-2A-404': 'If without fault of the lessee',
+                'mt30/30-4A-404': 'Subject to 30-4A-211(5)',
+                'mt30/30-9A-404': 'Unless an account debtor',
+                'mt35/35-31-101': 'Montana Plan Act',
+                'mt35/35-31-102': 'people of the state of Montana',
+                'mt35/35-31-103': 'Artificial-person powers',
+                'mt35/35-31-104': 'Except as expressly provided by law',
+                'mt35/35-31-105': 'applies to all artificial persons',
+                'mt35/35-31-106': 'An act by an artificial person',
+                'mt35/35-31-107': 'perpetual duration',
+                'mt35/35-31-108': 'secretary of state shall adopt',
+                'mt35/35-31-109': 'powers of an artificial person',
+                'mt35/35-31-110': 'articles of incorporation',
                 'id44/44-2802': 'Unemployment insurance',
                 'id44/44-2803': 'opt-out of such withholdings',
                 'id44/44-2804': 'applicable tax year',
@@ -130,6 +168,10 @@ def main():
                 for key in expected:
                     sec = data[key]
                     k = t + '/' + key
+                    if st in ('hi', 'mt') and not t.endswith('cons'):
+                        prefix = 'HRS § ' if st == 'hi' else 'MCA '
+                        match = TQ_RE[st]['full'].fullmatch(prefix + key)
+                        assert match and match['k'] == key and tq_title(st, match) == t, k
                     totals['sections'] += 1
                     if k in examples:
                         assert examples.pop(k).lower() in str(sec['b']).lower(), k

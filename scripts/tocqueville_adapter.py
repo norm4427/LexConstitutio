@@ -479,7 +479,9 @@ def to_tree(st, cfg, tree, node, key_of, out, seen, stats, tk):
                 stats['skip_rules'] += 1      # a rule or form numbered by title and chapter
                 continue
             sk = (tk, key)
-            sec = build_section(st, cfg, ch, key, f'§ {key}.')
+            sec = ch.get('supplement') or build_section(st, cfg, ch, key, f'§ {key}.')
+            if 'supplement' in ch and sk in seen:
+                raise ValueError(f'Duplicate supplement {key}')
             if sk in seen:
                 stats['dup'] += 1
                 first, owner, leaf = seen[sk]
@@ -851,6 +853,9 @@ def build(st):
         if st == 'id':
             idaho_chapter_28(tree)
             idaho_reference(tree)
+        if st in ('hi', 'mt'):
+            from statute_supplements import hawaii, montana
+            (hawaii if st == 'hi' else montana)(tree)
         titles, chmap, total, stats = build_statutes(st, cfg, tree, or_case, U, write_jur)
         del tree
     state_name = cfg['name'].replace(' and Constitution', '')
@@ -888,6 +893,15 @@ def build(st):
         jur['carab'] = 1
     if cfg['ckind'] != 'std':
         jur['cmode'] = cfg['ckind']
+    if st in ('hi', 'mt'):
+        supplement = ('§§ 291C-106, 291C-130.5, 342H-11 and 461-10.5' if st == 'hi' else
+                      '§§ 30-2A-404, 30-4A-404, 30-9A-404 and 35-31-101 through 35-31-110')
+        jur['law'] = law + '. Additional sections saved December 14–15, 2026.'
+        jur['src'] = (f'{cfg["body"]}. {supplement} from the December archive. Remaining statutory text and '
+                      'constitution via the Tocqueville Project (CC BY 4.0, huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
+        if st == 'mt':
+            jur['textOnly'] = 1
+            finds.append(['Montana Plan Act', 'mt35', '35-31-101', 1])
     if st == 'ks':
         jur['textOnly'] = 1
         jur['law'] = meta[2] + '. Constitution saved October 26, 2026.'
