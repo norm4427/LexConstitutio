@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nd31"]={"31-01-06.2":[["wmborj-12837",1,[]]]};

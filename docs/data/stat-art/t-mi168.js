@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mi168"]={"168.11":[["colr-18408",1,["1"]]]};

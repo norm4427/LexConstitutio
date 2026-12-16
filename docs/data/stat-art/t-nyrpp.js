@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nyrpp"]={"442-h":[["brklr-6714",8,["2/2","2/a","3/2"]]]};

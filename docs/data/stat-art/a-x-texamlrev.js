@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-texamlrev"]={"ct-8ba7ce77":[["28/1332",7],["nycvp/313",1]]};

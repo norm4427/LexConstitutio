@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nybnk"]={"100-c":[["cardlr-4477",1,["12"]]]};

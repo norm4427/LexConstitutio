@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nycvr"]={"50":[["flr-6801",4,[]],["flr-7099",2,[]],["valrs-b1a5c847",1,[]]],"51":[["flr-6801",4,[]],["yljs-59d8130b",3,[]]],"13":[["mdlr-3871",12,[]]],"40-c":[["wmborj-12950",1,[]]]};

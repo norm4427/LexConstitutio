@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["va2.2"]={"2.2-3704":[["hlrs-a8ad95be",1,[]]]};

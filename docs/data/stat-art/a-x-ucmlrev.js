@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-ucmlrev"]={"ct-b5e85bb7":[["28/2255",5],["28/2254",3],["28/2253",2],["18/3501",1],["28/2241",1]]};

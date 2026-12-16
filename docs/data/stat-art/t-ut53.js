@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ut53"]={"53-10-406":[["colrs-a7255b2f",1,["1/f"]]]};

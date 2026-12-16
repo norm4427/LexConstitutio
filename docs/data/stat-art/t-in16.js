@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["in16"]={"16-34-1-0.5":[["hclq-12645",3,[]]]};

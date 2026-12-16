@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["or11"]={"109.239":[["uclrev-3101",1,[]]]};

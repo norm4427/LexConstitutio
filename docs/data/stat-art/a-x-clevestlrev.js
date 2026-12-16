@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-clevestlrev"]={"ct-5e83c4bc":[["18/4042",1],["28/1343",1],["28/1346",1]]};

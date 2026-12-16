@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-clevelandstatelrev"]={"ct-9a044b1d":[["18/1111",1],["18/2113",1]]};

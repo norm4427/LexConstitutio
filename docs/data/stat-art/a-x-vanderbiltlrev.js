@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-vanderbiltlrev"]={"ct-db7bb8d3":[["28/2507",1]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["al17"]={"17-7-13":[["colr-18408",2,[]]],"17-17-5":[["nulr-7620",2,[]]],"17-7-1":[["valr-19897",1,["a/3"]]]};

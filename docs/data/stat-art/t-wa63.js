@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wa63"]={"63.60.050":[["valrs-b1a5c847",1,[]]],"63.60.070":[["valrs-b1a5c847",1,["2/a"]]]};

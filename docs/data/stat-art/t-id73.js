@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["id73"]={"73-210":[["ct-8a357fcb",1,[]]]};

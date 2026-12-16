@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["flxi"]={"162.09":[["uflr-2007",1,[]]],"124.011":[["umialr-9768",1,["1"]]]};

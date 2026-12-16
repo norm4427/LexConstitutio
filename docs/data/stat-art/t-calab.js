@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["calab"]={"1140":[["djclpp-143",1,[]]],"1194":[["djclpp-15",1,["a"]]]};

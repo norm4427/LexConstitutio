@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["flxiv"]={"212.08":[["fsulr-6301",2,[]]],"215.555":[["fsulr-6589",5,["4/b"]]]};

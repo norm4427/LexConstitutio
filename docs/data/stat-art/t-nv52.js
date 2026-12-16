@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nv52"]={"597.790":[["valrs-b1a5c847",4,["2/e"]]],"597.770":[["valrs-b1a5c847",1,[]]]};

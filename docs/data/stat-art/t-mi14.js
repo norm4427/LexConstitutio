@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mi14"]={"14.101":[["colrs-bdd2829d",1,[]]]};

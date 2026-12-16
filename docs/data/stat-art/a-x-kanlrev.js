@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-kanlrev"]={"ct-e16a18ab":[["15/3707",1]]};

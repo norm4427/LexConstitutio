@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ga43"]={"43-11-47":[["flr-6786",1,["a"]]]};

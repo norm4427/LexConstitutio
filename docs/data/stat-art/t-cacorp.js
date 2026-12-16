@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["cacorp"]={"5142":[["colrs-9a52504e",1,["a/1"]]],"2115.5":[["ndjleg-247",9,["a","b"]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mn540"]={"548.36":[["ct-bbe57309",1,[]]],"549.20":[["ct-bbe57309",1,[]]]};

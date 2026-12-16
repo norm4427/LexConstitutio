@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ga34"]={"34-9-207":[["indlj-3403",6,["a","b","c"]]]};

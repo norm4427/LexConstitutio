@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["de21"]={"2116":[["ct-bbe57309",1,["g"]]]};

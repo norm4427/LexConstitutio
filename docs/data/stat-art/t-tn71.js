@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["tn71"]={"71-6-102":[["vlr-5475",1,["1"]]]};

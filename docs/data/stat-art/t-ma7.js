@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ma7"]={"22J":[["hclq-12194",2,[]]]};

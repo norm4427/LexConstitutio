@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["or34"]={"419B.010":[["byulr-10193",1,[]]],"419.500":[["vlr-5475",1,["1"]]]};

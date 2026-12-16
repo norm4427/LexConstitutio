@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nylfn"]={"85.80":[["uclrev-3218",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["va23.1"]={"23.1-401":[["cwrlr-5788",2,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-michiganlawrev"]={"ct-998ee260":[["sccons/VIII-9",1]]};

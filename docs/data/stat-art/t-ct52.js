@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ct52"]={"52-571b":[["colr-18862",1,[]]],"52-57":[["hclq-12318",1,[]]],"52-278e":[["wmlr-8834",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ri12"]={"12-1.5-10":[["colrs-a7255b2f",1,["5"]]]};

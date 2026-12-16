@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mi552"]={"552.102":[["colrs-a7255b2f",1,[]]]};

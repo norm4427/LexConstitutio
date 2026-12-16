@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ok75"]={"256":[["ct-8a357fcb",1,["F/1"]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wa43"]={"43.43.754":[["uwlr-13012",19,["1","2","l/a"]]]};

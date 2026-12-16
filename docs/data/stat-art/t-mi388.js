@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mi388"]={"388.1705c":[["hlrs-868a5a75",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ri3"]={"3-7-19":[["vlr-5428",1,[]]]};

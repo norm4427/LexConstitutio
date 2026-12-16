@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nv11"]={"128.105":[["flr-6799",1,["2/f"]]]};

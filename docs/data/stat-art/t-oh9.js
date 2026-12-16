@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["oh9"]={"955.22":[["wmborj-13348",2,[]]],"955.11":[["wmborj-13348",3,["A/4/a/iii"]]]};

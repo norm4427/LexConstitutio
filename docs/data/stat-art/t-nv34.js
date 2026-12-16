@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nv34"]={"388.135":[["hclq-12582",1,[]]]};

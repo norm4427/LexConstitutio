@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ak45"]={"45.50.010":[["flr-6786",1,[]]]};

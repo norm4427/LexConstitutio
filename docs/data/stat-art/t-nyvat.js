@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nyvat"]={"1104":[["colrs-1c695689",1,["a"]]],"388":[["hlrs-e2f0e7b4",3,[]]]};

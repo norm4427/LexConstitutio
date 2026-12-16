@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nd65"]={"65-05-30":[["indlj-3403",4,["2"]]]};

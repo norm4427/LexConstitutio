@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["txel"]={"273.081":[["aulr-11124",1,[]]]};

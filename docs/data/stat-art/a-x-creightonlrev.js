@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-creightonlrev"]={"ct-7342f229":[["28/1254",1],["28/1257",1],["28/1258",1],["28/1334",1],["28/636",1]]};

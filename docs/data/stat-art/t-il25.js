@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["il25"]={"135/5.04":[["ct-8a357fcb",2,[]]]};

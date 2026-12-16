@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ricons"]={"I-2":[["colrs-a1acf8c2",2,[]],["vlr-5416",1,[]]],"I-17":[["colrs-a1acf8c2",1,[]]],"XII-1":[["colrs-a1acf8c2",1,[]]],"I-23":[["colrs-a1acf8c2",1,[]]],"II-1":[["colrs-a1acf8c2",1,[]]],"I-1":[["colrs-a1acf8c2",2,[]]],"I-6":[["lalr-8732",1,[]]],"I-8":[["mlr_mich-100",1,[]]],"IX-1":[["yljs-9d77543b",1,[]]]};

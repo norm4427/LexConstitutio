@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-denverunivlrev"]={"ct-d1373966":[["42/2000e-2",4]]};

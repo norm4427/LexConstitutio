@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["or62"]={"837.380":[["scr-12586",1,["1"]]],"837.310":[["scr-12586",1,[]]]};

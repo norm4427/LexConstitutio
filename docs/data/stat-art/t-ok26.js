@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ok26"]={"8-111":[["flr-6887",1,["b"]]]};

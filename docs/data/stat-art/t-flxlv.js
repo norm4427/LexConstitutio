@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["flxlv"]={"768.73":[["ct-bbe57309",4,["4","i","l"]]],"768.72":[["ct-bbe57309",1,["2"]]],"766.118":[["wmborj-13312",5,[]],["wmborj-13350",4,[]],["umialr-9779",1,[]]],"766.1185":[["umialr-9779",1,[]]]};

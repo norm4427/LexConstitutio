@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ma209"]={"30":[["colrs-a7255b2f",1,[]]]};

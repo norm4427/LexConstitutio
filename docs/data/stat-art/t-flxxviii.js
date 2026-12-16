@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["flxxviii"]={"373.617":[["colr_cu-8169",5,["3","3/a"]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wa66"]={"66.24.010":[["vlr-5428",1,[]]]};

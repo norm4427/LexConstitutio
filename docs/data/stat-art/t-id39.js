@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["id39"]={"39-4304":[["cardlr-3988",1,[]]],"39-4501":[["cardlr-3988",1,[]]]};

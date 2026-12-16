@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["co2"]={"2-1-102":[["colr_cu-8091",2,["1/b"]]],"2-5-118":[["ct-8a357fcb",5,["1/c","2/a","5/b"]]]};

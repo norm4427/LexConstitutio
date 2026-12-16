@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mi380"]={"380.1146":[["hclq-12008",1,[]]],"380.1311":[["mlr_minn-6168",1,[]]],"380.1311a":[["wmborj-13413",2,["1"]]]};

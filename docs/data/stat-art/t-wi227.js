@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wi227"]={"227.26":[["marqlr-10753",1,[]]]};

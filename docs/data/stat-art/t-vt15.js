@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["vt15"]={"1204":[["concomm-11432",1,[]]],"1202":[["kylj-7537",1,[]]]};

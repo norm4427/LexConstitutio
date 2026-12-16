@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ri8"]={"8-1-8":[["ct-8a357fcb",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ut53g"]={"53G-6-901":[["utahlr-13177",1,["3"]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nyagm"]={"130":[["flr-6786",1,[]]],"201-a":[["uclrev-3105",1,[]]]};

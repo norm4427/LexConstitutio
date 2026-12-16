@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ut77"]={"77-23c-102":[["cwrlr-5789",1,["1/a"]]],"77-27-5.5":[["vlr-5418",1,[]]],"77-27-5":[["vlr-5418",1,["1/a"]]]};

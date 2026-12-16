@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nyedn"]={"559":[["flr-6835",1,["3"]]],"3204":[["flr-7434",10,["2","2/i","2/ii"]]],"414":[["vlr-5468",7,["1/c","1/d"]],["ndlr-4461",2,[]]]};

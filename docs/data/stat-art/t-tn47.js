@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["tn47"]={"47-25-1301":[["colrs-bdd2829d",1,[]]],"47-25-502":[["flr-6786",1,[]]],"47-25-1103":[["valrs-b1a5c847",1,[]]],"47-25-1105":[["valrs-b1a5c847",1,[]]]};

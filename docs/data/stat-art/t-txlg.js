@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["txlg"]={"212.904":[["wmlr-8824",2,[]]]};

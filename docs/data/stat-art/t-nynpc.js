@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nynpc"]={"623":[["colrs-9a52504e",1,["a"]]]};

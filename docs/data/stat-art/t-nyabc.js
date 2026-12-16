@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nyabc"]={"105":[["vlr-5428",1,[]]]};

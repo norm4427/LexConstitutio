@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["sd34"]={"34-23A-10.1":[["colr_cu-8125",2,["e/ii"]]]};

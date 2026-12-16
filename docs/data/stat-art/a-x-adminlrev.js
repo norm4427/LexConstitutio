@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-adminlrev"]={"ct-dfbb795a":[["5/553",3],["33/1342",1],["5/551",1],["5/552",1]]};

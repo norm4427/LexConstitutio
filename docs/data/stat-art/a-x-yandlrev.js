@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-yandlrev"]={"ct-e4e8c574":[["15/771",1]]};

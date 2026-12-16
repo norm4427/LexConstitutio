@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["vt32"]={"5830f":[["shlr-8963",1,[]]]};

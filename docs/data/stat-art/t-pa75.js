@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["pa75"]={"3368":[["wmborj-13534",1,[]]]};

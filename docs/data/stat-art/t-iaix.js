@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["iaix"]={"364.2":[["cardlr-3954",1,["4/a"]]]};

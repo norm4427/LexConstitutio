@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ut57"]={"57-18-2":[["valrs-4350d0f4",1,[]]]};

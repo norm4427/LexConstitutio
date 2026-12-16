@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nycor"]={"805":[["brklr-6664",12,[]]],"24":[["ndlr-4522",41,[]]]};

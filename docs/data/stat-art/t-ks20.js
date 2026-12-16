@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ks20"]={"20-206":[["ct-8a357fcb",1,[]]]};

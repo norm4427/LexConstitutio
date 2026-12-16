@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mdcj"]={"12-601":[["flr-6801",1,[]]],"9-112":[["wmborj-12837",1,[]]]};

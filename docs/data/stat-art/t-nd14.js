@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nd14"]={"14-15-02":[["cardlr-3994",1,[]]]};

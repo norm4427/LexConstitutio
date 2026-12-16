@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-bcindandcomlrev"]={"ct-c73bf86e":[["28/2410",1]]};

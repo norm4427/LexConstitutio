@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ma265"]={"23":[["hclq-12347",1,[]]],"37":[["vlr-5457",1,[]]]};

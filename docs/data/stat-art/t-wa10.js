@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wa10"]={"10.95.020":[["colr-18862",1,[]]],"10.95.030":[["uclrev-3285",2,[]]]};

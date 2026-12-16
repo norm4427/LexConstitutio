@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["id32"]={"32-201":[["hclq-12487",1,[]],["dlj-4195",1,[]]],"32-209":[["hclq-12487",1,[]],["dlj-4195",1,[]]]};

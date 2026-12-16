@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-gonzlrev"]={"ct-e84d1dc4":[["25/476",3],["25/1301",1]]};

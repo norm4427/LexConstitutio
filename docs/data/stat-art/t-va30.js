@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["va30"]={"30-34.10:2":[["ct-8a357fcb",1,[]]]};

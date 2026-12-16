@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["cartc"]={"6066":[["hclq-12199",1,[]]],"17041":[["vlr-5191",3,["a/1"]]]};

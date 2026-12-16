@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["caelec"]={"15360":[["flr-6887",1,[]]],"6902":[["flr-6968",1,[]]]};

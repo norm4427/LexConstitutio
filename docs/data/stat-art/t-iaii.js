@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["iaii"]={"69.16A":[["flr-6816",1,[]]],"46.4":[["flr-6816",1,[]]],"43.20":[["valr-19897",1,[]]],"43.18":[["valr-19897",1,[]]]};

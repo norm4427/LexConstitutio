@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["tn2"]={"2-7-111":[["wmborj-13352",2,["b"]]]};

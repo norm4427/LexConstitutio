@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-umkclrev"]={"ct-667f6422":[["3/19",1],["5/2903",1]]};

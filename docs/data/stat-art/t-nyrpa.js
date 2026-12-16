@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nyrpa"]={"745":[["galr-2254",1,["1"]]]};

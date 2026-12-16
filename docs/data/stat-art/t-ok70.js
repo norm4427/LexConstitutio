@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ok70"]={"509.6":[["colrs-3c4030fd",1,[]]],"509.8":[["colrs-3c4030fd",1,[]]]};

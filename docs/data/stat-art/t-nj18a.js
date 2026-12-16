@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nj18a"]={"18A:36-4":[["colrs-bdd2829d",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wi7"]={"7.08":[["marqlr-10758",8,["1/d","3"]]]};

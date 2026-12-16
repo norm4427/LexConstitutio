@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["tn7"]={"7-53-102":[["mlr_mich-334",1,["a"]]]};

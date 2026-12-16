@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["in9"]={"9-25-6-20":[["cjlpp-386",1,[]]]};

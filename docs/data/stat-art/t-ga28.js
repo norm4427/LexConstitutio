@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ga28"]={"28-9-3":[["ct-8a357fcb",4,["14","15","9"]]]};

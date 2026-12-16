@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["txfa"]={"2.001":[["brklr-6690",2,[]]],"262.105":[["wmlr-7956",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mdel"]={"13-405":[["elj-7918",1,[]]]};

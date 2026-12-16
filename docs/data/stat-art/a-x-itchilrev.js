@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-itchilrev"]={"ct-92294d1e":[["15/15",1],["15/78p",1]]};

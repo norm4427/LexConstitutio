@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-pacelrev"]={"ct-599644f8":[["nycpl/140.10",10]]};

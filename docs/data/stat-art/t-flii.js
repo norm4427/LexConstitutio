@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["flii"]={"7.13":[["vlr-5422",1,[]]]};

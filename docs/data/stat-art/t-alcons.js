@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["alcons"]={"I-1":[["colrs-a1acf8c2",1,[]]],"I-36.02":[["colrs-a1acf8c2",1,[]]],"IV-88":[["colrs-a1acf8c2",1,[]]],"I-36.05":[["colrs-a1acf8c2",1,[]]],"I-6.01":[["colrs-a1acf8c2",1,[]]],"VIII-177":[["colrs-a1acf8c2",1,[]]],"I-25":[["colrs-a1acf8c2",1,[]]],"I-2":[["colrs-a1acf8c2",1,[]]]};

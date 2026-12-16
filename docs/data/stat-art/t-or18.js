@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["or18"]={"183.360":[["ct-8a357fcb",1,["1"]]]};

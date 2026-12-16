@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["txed"]={"28.001":[["clr-3697",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ak23"]={"23.30.107":[["indlj-3403",6,["a"]]]};

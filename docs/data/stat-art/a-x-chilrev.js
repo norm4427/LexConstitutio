@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-chilrev"]={"ct-f4aa563c":[["18/1",1],["18/3565",1],["18a/Crim-1",1],["18a/Crim-3",1],["incons/I-19",1],["incons/I-5",1],["mdcons/XV-5",1]]};

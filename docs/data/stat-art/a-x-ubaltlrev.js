@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-ubaltlrev"]={"ct-9b4f19bc":[["orcons/I-8",1]]};

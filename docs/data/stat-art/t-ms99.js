@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ms99"]={"99-19-101":[["colr-18862",4,["3","5/h"]]]};

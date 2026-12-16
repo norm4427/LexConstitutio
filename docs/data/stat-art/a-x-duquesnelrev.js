@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-duquesnelrev"]={"ct-8d8cc68a":[["va18.2/18.2-16",1]],"ct-99607505":[["29/206",6],["42/2000e-2",4],["42/2000e",1]],"ct-9f976d8a":[["18/3591",1]]};

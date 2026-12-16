@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["id19"]={"19-1910":[["colrs-edc57f5e",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["dc2"]={"2-1402.11":[["flr-6849",1,[]]]};

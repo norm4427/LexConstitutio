@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["la47"]={"47:6006":[["lalr-8803",1,[]]]};

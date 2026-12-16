@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["iaiv"]={"147.136":[["cardlr-3953",1,[]]]};

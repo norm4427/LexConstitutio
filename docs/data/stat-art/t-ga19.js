@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ga19"]={"19-7-5":[["byulr-10193",1,[]]],"19-7-22":[["pepplr-4765",1,["g/2"]]]};

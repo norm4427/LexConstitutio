@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nm59a"]={"59A-33-1":[["hclq-12019",1,[]]]};

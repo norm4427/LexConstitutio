@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nyaca"]={"12.03":[["ct-47dde4e7",17,[]]]};

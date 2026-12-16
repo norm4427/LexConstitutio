@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["sc7"]={"7-11-210":[["valr-19897",1,[]]]};

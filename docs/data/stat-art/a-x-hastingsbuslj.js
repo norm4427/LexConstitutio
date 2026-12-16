@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-hastingsbuslj"]={"ct-293c4505":[["9/2",16]]};

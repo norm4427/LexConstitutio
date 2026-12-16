@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ga2"]={"2-12-43":[["flr-6786",1,[]]],"2-11-22":[["flr-6786",1,[]]]};

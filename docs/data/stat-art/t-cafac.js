@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["cafac"]={"14631":[["flr-6786",1,[]]],"19357":[["flr-6786",1,[]]],"32912.5":[["flr-6786",1,[]]]};

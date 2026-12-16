@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nv29"]={"344.070":[["ct-8a357fcb",1,["1"]]]};

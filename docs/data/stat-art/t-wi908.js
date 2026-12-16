@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wi908"]={"908.045":[["hclq-12335",8,["2","3"]]],"908.01":[["marqlr-10656",1,["1"]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["al31"]={"31-13-5":[["colrs-ca5c1675",5,["b","d","f"]]]};

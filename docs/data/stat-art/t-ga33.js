@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ga33"]={"33-54-1":[["colrs-a7255b2f",3,["1"]]]};

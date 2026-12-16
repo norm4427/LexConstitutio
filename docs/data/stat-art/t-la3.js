@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["la3"]={"3:1893":[["flr-6786",1,[]]]};

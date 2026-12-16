@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["tn8"]={"8-6-109":[["colrs-bdd2829d",3,["b/9"]]],"8-6-204":[["ct-8a357fcb",1,[]]]};

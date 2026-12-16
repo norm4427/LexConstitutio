@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wa51"]={"51.04.050":[["indlj-3403",2,[]]]};

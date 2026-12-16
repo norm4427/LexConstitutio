@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nc1"]={"1-72.2":[["uclrev-3331",1,["b"]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ar25"]={"25-16-712":[["colrs-bdd2829d",1,[]]],"25-19-105":[["hlrs-a8ad95be",1,["a/1/A"]]]};

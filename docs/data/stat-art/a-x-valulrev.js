@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-valulrev"]={"ct-f870f0ad":[["28/2254",1]]};

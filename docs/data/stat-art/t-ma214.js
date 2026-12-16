@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ma214"]={"3A":[["valrs-b1a5c847",1,[]]]};

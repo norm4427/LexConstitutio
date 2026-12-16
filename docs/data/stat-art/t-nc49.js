@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nc49"]={"49-14":[["wmborj-13675",2,[]]]};

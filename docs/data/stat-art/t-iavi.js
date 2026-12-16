@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["iavi"]={"232.68":[["vlr-5475",1,["2/c"]]]};

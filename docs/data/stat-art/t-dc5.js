@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["dc5"]={"5-1106":[["aulr-11143",1,["d"]]]};

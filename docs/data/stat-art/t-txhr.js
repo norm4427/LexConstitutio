@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["txhr"]={"32.024":[["hclq-12546",1,[]]]};

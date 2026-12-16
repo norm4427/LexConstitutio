@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["il5"]={"805/5":[["colrs-ca5c1675",1,[]]],"805/15":[["colrs-ca5c1675",1,[]]],"100/5-80":[["ct-8a357fcb",2,["h"]]]};

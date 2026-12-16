@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["il430"]={"65/2":[["cualr-6168",2,["a"]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nhlii"]={"508:4-d":[["ct-bbe57309",1,[]]],"507:16":[["valr-19664",1,[]]]};

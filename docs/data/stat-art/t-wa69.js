@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wa69"]={"69.50.4014":[["hclq-12581",1,[]]]};

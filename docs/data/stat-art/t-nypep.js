@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nypep"]={"252":[["scr-12341",1,["1"]]]};

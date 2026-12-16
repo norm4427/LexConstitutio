@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["in20"]={"20-30-5-13":[["colrs-e47236c6",6,["1","2"]]]};

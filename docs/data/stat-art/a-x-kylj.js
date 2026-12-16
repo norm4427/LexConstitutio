@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-kylj"]={"ct-4ff9274d":[["15/1",2],["15/18",1]],"ct-a9e8dc21":[["decons/II-19",1],["decons/XIII-1",1],["idcons/III-19",1],["kscons/II-17",1],["kscons/II-7",1],["txcons/III-56",1]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nv14"]={"175.554":[["colr-18862",1,["3"]]]};

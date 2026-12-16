@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nypbh"]={"2164":[["aulr-11123",3,["1/a","2/a"]]],"2989":[["hclq-12024",1,["3"]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["caveh"]={"21954":[["hclq-12414",1,[]]],"22500":[["hclq-12414",1,[]]],"2800.2":[["hclq-12484",6,[]]]};

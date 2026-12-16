@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nycan"]={"3":[["cwrlr-5822",1,["1"]]],"139":[["cwrlr-5822",1,[]]]};

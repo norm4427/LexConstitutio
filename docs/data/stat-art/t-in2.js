@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["in2"]={"2-3-9-2":[["colrs-bdd2829d",1,[]]]};

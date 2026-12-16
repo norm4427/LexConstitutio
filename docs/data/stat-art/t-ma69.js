@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ma69"]={"1D":[["clr-3697",1,[]]]};

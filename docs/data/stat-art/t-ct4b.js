@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ct4b"]={"4b-11":[["yljs-e79f5425",1,[]]]};

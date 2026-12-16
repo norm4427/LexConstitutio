@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["tn4"]={"4-42-103":[["colrs-ca5c1675",2,[]]],"4-42-102":[["colrs-ca5c1675",1,["3/D"]]]};

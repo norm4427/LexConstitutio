@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mt27"]={"27-1-221":[["ct-bbe57309",2,["5"]]],"27-6-701":[["flr-6948",1,[]]]};

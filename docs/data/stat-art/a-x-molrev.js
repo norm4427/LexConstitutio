@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-molrev"]={"ct-28491903":[["28/505",2],["28/518",2],["28/516",1],["28/517",1]]};

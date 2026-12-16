@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ga31"]={"31-32-1":[["cardlr-3988",1,[]]],"31-6-21.1":[["galr-2377",1,["b"]]]};

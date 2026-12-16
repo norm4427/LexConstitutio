@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["va59.1"]={"59.1-92.3":[["flr-6786",1,[]]]};

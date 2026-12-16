@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nc4"]={"4-1":[["dlj-4207",2,[]]]};

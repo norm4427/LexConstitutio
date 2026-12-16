@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["hi400"]={"489-3":[["brklr-6750",2,[]]]};

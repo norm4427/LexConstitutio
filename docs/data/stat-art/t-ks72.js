@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ks72"]={"72-1127":[["wmlr-8735",1,[]]]};

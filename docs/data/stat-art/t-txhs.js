@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["txhs"]={"171.208":[["aulr-11132",5,["a","b","b/3","d","e/5"]],["wmborj-13557",3,["a","c","i"]]],"171.207":[["wmborj-13557",2,["a"]]]};

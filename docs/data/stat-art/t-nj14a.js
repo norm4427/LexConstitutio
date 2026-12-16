@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nj14a"]={"14A:10-3":[["nclr-1090",15,["2","4","4/b","4/c"]]]};

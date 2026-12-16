@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["vt13"]={"3015":[["ct-9c3e73b0",8,[]]],"3001":[["ct-9c3e73b0",1,[]]],"3017":[["ct-9c3e73b0",1,[]]],"3019":[["ct-9c3e73b0",1,[]]]};

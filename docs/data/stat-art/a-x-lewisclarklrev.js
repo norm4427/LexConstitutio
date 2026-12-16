@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-lewisclarklrev"]={"ct-9df57d2d":[["28a/Civil-23",9],["28/1251",2],["28/1292",1],["28/1331",1],["28a/Civil-20",1],["28a/Civil-42",1],["42/1988",1]]};

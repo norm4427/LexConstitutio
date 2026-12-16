@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["tn6"]={"6-20-106":[["colr-18408",1,[]]]};

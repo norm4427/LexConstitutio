@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nc160a"]={"160A-205.2":[["colrs-ca5c1675",3,[]]],"160A-11":[["colrs-ca5c1675",1,[]]],"160A-179":[["lalr-8770",1,[]]],"160A-20":[["nclr-1053",25,["e","g"]]]};

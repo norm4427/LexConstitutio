@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["il750"]={"47/5":[["concomm-10709",1,[]]],"5/212":[["djclpp-131",1,["a/4"]]],"5/607":[["uclrev-3101",1,[]]]};

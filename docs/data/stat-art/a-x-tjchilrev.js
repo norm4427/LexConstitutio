@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-tjchilrev"]={"ct-96677364":[["42/1983",3],["18/3109",1],["47/605",1]]};

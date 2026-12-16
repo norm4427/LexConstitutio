@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-textechlrev"]={"ct-3f44088d":[["42/1983",3],["18/1505",1],["42/3613",1],["8/1251",1]]};

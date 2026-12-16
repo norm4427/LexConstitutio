@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nj10"]={"10:5-4":[["flr-6849",2,[]]],"10:5-5":[["pepplr-5361",1,[]]],"10:5-4.1":[["umialr-9852",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nypbo"]={"42":[["molr-7338",2,["3"]]]};

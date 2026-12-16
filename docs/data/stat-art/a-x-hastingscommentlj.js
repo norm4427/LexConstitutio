@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-hastingscommentlj"]={"ct-a4141c8c":[["17/101",39],["17/201",13],["17/301",3],["17/302",3],["17/304",3],["17/203",2]]};

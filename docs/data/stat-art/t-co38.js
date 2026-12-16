@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["co38"]={"38-30.5-102":[["valrs-4350d0f4",1,[]]],"38-30.5-104":[["valrs-4350d0f4",1,[]]]};

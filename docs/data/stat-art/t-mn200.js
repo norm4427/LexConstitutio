@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mn200"]={"201.016":[["colr-18408",1,[]]],"204B.06":[["valr-19897",1,[]]],"204B.44":[["wmlr-8623",1,[]]]};

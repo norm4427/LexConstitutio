@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["la46"]={"46:1410":[["concomm-10942",1,["C/3"]]],"46:460.10":[["lalr-8796",10,["B","C"]]]};

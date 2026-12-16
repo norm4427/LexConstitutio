@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ct30"]={"30-95":[["flr-6786",1,[]]],"30-36":[["vlr-5428",1,[]]],"30-91":[["vlr-5428",1,[]]]};

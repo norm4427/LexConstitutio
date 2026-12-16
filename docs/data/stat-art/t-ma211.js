@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ma211"]={"10":[["colr-18201",1,[]]]};

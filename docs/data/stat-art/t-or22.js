@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["or22"]={"236.030":[["valr-19897",1,[]]]};

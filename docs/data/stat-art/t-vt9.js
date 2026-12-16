@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["vt9"]={"2527":[["flr-6786",1,[]]],"3041":[["hclq-12540",6,["1","2","4"]]],"3043":[["hclq-12540",2,["a","c"]]]};

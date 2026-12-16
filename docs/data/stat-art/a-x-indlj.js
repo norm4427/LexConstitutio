@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-indlj"]={"ct-2dfd323d":[["28/1331",1],["28/1335",1],["28/1652",1],["28/2072",1]]};

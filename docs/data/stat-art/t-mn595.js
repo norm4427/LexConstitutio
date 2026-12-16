@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mn595"]={"595.024":[["djclpp-21",1,[]]]};

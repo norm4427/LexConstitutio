@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["tn32"]={"32-11-101":[["cardlr-3988",2,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-uarklittlerocklj"]={"ct-1606bed9":[["42/1981a",1],["42/2000e",1],["42/2000e-2",1]],"ct-62030f70":[["28/1404",1]]};

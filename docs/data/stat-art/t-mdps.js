@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mdps"]={"2-505":[["cwrlr-5805",2,["a/2","b/1"]]]};

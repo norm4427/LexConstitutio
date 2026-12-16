@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nydcd"]={"282":[["flr-7348",2,["2"]]]};

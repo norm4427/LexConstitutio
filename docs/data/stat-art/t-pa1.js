@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["pa1"]={"1921":[["uclrev-3331",3,["a","c/1"]]]};

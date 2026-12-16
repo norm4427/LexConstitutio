@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nc90"]={"90-320":[["cardlr-3988",1,[]]],"90-22":[["valr-19817",2,["b"]]],"90-21.85":[["wlulr-9517",6,["1","a/5","b"]]]};

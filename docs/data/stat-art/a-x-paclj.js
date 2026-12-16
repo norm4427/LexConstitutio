@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-paclj"]={"ct-7f6c0b67":[["18/3282",1]]};

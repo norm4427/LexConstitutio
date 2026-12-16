@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nyucc"]={"2-609":[["flr-6801",1,["1"]]],"7-210":[["hclq-11954",10,[]],["wmborj-12790",1,[]],["hclq-12036",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ar16"]={"16-85-510":[["wmborj-12837",1,[]]]};

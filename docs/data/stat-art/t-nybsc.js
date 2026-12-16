@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nybsc"]={"902":[["nclr-1090",1,["a/3"]]]};

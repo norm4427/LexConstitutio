@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["in32"]={"32-36-1-6":[["valrs-b1a5c847",1,[]]],"32-36-1-7":[["wlulr-8889",1,[]]]};

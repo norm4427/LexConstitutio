@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nhxl"]={"431:4":[["flr-6786",1,[]]],"436:80":[["flr-6786",1,[]]]};

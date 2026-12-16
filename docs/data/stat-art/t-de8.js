@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["de8"]={"242":[["colrs-bf9fe110",1,["b/2"]]],"262":[["colrs-bf9fe110",2,["h"]]],"252":[["nclr-1090",4,["a","b/3"]]],"203":[["vlr-5279",2,[]]],"220":[["vlr-5290",4,["b/2/b"]]]};

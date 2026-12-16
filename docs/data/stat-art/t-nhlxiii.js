@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nhlxiii"]={"655:2":[["valr-19897",1,[]]],"659:91-a":[["valr-19897",1,[]]],"659:35":[["wmborj-13352",51,[]]],"659:20":[["wmborj-13352",2,[]]]};

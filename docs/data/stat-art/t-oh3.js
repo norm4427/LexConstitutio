@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["oh3"]={"309.12":[["hclq-12413",3,[]]]};

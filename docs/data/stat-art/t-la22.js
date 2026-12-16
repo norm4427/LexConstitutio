@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["la22"]={"22:1023":[["colrs-a7255b2f",2,["E"]]],"22:620":[["lalr-8830",3,["A/1"]]],"22:2":[["lalr-8830",2,["A/1"]]]};

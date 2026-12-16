@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["mt82"]={"82-1-602":[["yljs-e79f5425",1,["3"]]]};

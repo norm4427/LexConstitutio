@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-constlj"]={"ct-93b7bf89":[["21/841",11],["28/991",2],["28/994",2],["18/3661",1],["pa18/2702",1],["pa18/3701",1]]};

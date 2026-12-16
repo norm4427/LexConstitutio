@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["sc41"]={"41-35-120":[["kylj-7444",1,["5/a"]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ut78b"]={"78B-2-308":[["concomm-10891",1,["7"]]]};

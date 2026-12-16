@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["co24"]={"24-34-601":[["lalr-8897",4,["2","2/a"]]]};

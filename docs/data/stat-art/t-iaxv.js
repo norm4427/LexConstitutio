@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["iaxv"]={"668A.1":[["lalr-8780",1,[]]],"595.2":[["pepplr-4760",1,[]]],"663.7":[["wmlr-8447",1,[]]]};

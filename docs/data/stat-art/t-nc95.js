@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nc95"]={"95-98":[["colrs-3c4030fd",1,[]]],"95-98.1":[["colrs-3c4030fd",1,[]]]};

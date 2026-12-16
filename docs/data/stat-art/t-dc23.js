@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["dc23"]={"23-110":[["clr-3542",1,["g"]]]};

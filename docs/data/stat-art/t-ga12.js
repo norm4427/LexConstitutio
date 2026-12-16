@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ga12"]={"12-8-68":[["cardlr-3951",1,[]]]};

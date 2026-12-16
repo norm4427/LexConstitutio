@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-berkeleytechlj"]={"ct-5c4a8cd6":[["50/1806",2],["30/932",1]]};

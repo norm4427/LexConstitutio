@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["de10"]={"3924":[["byulr-10193",1,[]]],"5031":[["hlrs-b6547d68",1,[]]]};

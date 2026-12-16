@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["capuc"]={"399.30":[["cwrlr-5452",1,["c/2"]]],"451":[["hclq-12620",1,[]]]};

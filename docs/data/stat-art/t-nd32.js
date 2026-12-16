@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nd32"]={"32-42-03":[["flr-6948",1,[]]],"32-03.2-11":[["valr-19664",1,["4"]]]};

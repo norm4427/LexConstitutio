@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nygmu"]={"50-k":[["galr-2395",1,[]],["colr-18240",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-pitttaxrev"]={"ct-1e71c2bd":[["26/7122",2],["26/7803",1],["35/3",1]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["ok12"]={"1448":[["valrs-b1a5c847",1,["H"]]]};

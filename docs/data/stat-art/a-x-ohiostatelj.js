@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-ohiostatelj"]={"ct-c10d428c":[["18/2255",1],["28/2255",1]]};

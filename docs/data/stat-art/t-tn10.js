@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["tn10"]={"10-7-503":[["hlrs-a8ad95be",1,["2/A"]]]};

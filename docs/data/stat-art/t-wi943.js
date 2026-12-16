@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wi943"]={"943.10":[["ndlr-4980",4,["1m","1m/a"]]],"943.145":[["vlr-5394",1,[]]]};

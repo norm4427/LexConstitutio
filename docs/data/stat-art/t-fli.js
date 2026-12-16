@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["fli"]={"1.01":[["mdlr-3871",2,["6"]],["umialr-9768",1,["6"]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["txcp"]={"81.001":[["byulr-10193",1,[]]],"132.001":[["cardlr-4716",1,[]]],"41.008":[["valr-19664",2,[]]]};

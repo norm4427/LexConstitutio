@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["or14"]={"133.575":[["colr_cu-8181",3,["3"]]],"137.473":[["ct-914a95d7",3,["1","l"]]]};

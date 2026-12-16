@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-nocarlrev"]={"ct-341d29cb":[["29/52",1]]};

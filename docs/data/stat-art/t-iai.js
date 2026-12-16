@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["iai"]={"25B.3":[["vlr-5482",1,["2"]]]};

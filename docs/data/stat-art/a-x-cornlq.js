@@ -1,0 +1,1 @@
+window.STAT_ART_A=window.STAT_ART_A||{};window.STAT_ART_A["x-cornlq"]={"ct-774d3a4f":[["15/77e",1],["18/1341",1],["28/2680",1]]};

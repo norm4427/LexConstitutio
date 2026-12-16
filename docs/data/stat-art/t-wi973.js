@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["wi973"]={"973.09":[["clrs-632da183",3,["2","3/a"]]]};

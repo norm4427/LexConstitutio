@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["iaiii"]={"85.27":[["indlj-3403",5,["2"]]]};

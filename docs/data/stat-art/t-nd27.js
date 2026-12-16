@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nd27"]={"27-10-18":[["ct-9c3e73b0",1,[]]]};

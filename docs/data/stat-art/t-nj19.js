@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nj19"]={"19:4-1":[["clr-3738",2,["2"]]]};

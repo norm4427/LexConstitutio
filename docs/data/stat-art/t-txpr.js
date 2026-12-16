@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["txpr"]={"26.003":[["valrs-b1a5c847",1,[]]],"26.011":[["valrs-b1a5c847",1,[]]]};

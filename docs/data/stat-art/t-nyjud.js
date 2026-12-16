@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nyjud"]={"14":[["pepplr-4766",3,[]]],"489":[["wmborj-13272",8,["1"]]]};

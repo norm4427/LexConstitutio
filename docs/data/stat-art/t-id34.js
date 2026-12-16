@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["id34"]={"34-604":[["valr-19897",1,[]]]};

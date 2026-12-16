@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["iavii"]={"299.24":[["concomm-11342",1,[]]]};

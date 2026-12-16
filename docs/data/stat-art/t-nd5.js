@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nd5"]={"5-03-01.2":[["flr-6786",1,[]]]};

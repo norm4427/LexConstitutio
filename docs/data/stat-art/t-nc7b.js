@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nc7b"]={"7B-301":[["byulr-10193",1,[]]]};

@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nc166a"]={"166A-41":[["uclrev-3331",1,[]]]};

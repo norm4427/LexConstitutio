@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nv38"]={"432B.630":[["hofslr-11289",1,[]]]};

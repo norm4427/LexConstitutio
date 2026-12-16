@@ -1,0 +1,1 @@
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["nv3"]={"42.005":[["valr-19664",1,["1"]]]};
