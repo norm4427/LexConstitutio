@@ -180,8 +180,8 @@
         const href = pd[5] || (pd[2] !== 'petition' ? '#/docket' : '');
         return `<li class="dc-pending" id="dc-ev-${i}">
         <time datetime="${esc(e.date)}">${fdate(e.date)} · Pending</time>
-        <div><h2>${href ? `<a href="${esc(href)}">${esc(pd[1])}</a>` : esc(pd[1])}</h2>
-          <p class="dc-source">${esc(STAGE[pd[2]] || pd[2])}${pd[2] === 'argued' ? ', awaiting decision' : ''} · No. ${esc(pd[0])}${pd[4] ? ` · <a href="#/splits/${esc(pd[4])}">Circuit split</a>` : ''}</p>
+        <div><h2>${href ? `<a href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${esc(pd[1])}</a>` : esc(pd[1])}</h2>
+          <p class="dc-source">${esc(STAGE[pd[2]] || pd[2])}${pd[2] === 'argued' ? ', awaiting decision' : ''} · No. ${esc(pd[0])}${pd[4] ? ` · <a href="#/split/${esc(pd[4])}">Circuit split</a>` : ''}</p>
         </div></li>`;
       }
       return `<li id="dc-ev-${i}">
