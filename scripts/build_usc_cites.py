@@ -28,6 +28,7 @@ Outputs
 """
 import collections, glob, gzip, html, json, os, random, re, subprocess, sys
 from multiprocessing import Pool
+from functools import cache
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
@@ -404,7 +405,7 @@ TQ_SPEC = {   # state: (prefix, number [named groups k = key, p = title/chapter 
     'in': (r'(?:Ind(?:iana|\.)\s?Code(?:\s?Ann\.)?|I\.\s?C\.(?=\s?§?\s?\d)|IC(?=\s?§?\s?\d))',
            r'(?P<k>(?P<p>\d{1,2})H\d{1,2}[A-Z]?H\d{1,3}(?:\.\d{1,2})?H\d{1,3}(?:\.\d{1,3})?)', 1990, False, None),
     'ks': (r'(?:K\.\s?S\.\s?A\.(?:\s?\d{4}\s+Supp\.)?|KSA|Kan(?:sas|\.)\s?Stat\.\s?Ann\.)',
-           r'(?P<k>(?P<p>\d{1,2}[a-z]?)H\d{1,5}[a-z]{0,2}\d{0,3}(?:,\d{3})?)', 1990, False, None),
+           r'(?P<k>(?P<p>\d{1,2}[a-z]?)H(?:\d{1,3}[a-z]?H)?\d{1,5}(?:[a-z]{1,2}\d{1,3}|,\d{3})?[a-z]{0,2})', 1990, False, None),
     'la': (r'(?:La\.\s?R\.\s?S\.(?:\s?Ann\.)?|La\.\s?Rev\.\s?Stat\.(?:\s?Ann\.)?|La\.\s?Stat\.\s?Ann\.(?:\s?[-–]\s?R\.S\.)?|LSA[-–]R\.S\.|Louisiana\s+Revised\s+Statutes(?:\s+Annotated)?)',
            r'(?P<k>(?P<p>\d{1,2}):\d{1,5}(?:\.\d{1,3})?[A-Za-z]?)', 1990, False, None),
     'md': (r'Md\.\s?(?:Code|Ann\.\s?Code)(?:\s?Ann\.?)?(?:\s?\([^)]{1,40}\))?,?\s*(?P<p>[A-Za-z][^§\n]{1,45}?)\s*,?\s*(?=§)',
@@ -440,7 +441,7 @@ TQ_SPEC = {   # state: (prefix, number [named groups k = key, p = title/chapter 
            r'(?P<k>\d{1,4}/\d{1,4}[A-Za-z]?(?:[-.]\d{1,4}(?:\.\d{1,3})?[A-Za-z]?)?)', 1990, False, None),
 }
 TQ_KW = {'al': ('Ala', 'Code of Alabama'), 'ak': ('Alaska', 'AS ', 'A.S.'), 'de': ('Del.', 'Delaware'), 'hi': ('Haw', 'HRS'), 'id': ('Idaho', 'I.C.', 'I. C.'),
-         'in': ('Ind', 'IC ', 'I.C.'), 'ks': ('Kan', 'K.S.A', 'KSA'), 'la': ('La.', 'Louisiana', 'LSA'), 'md': ('Md.',), 'ma': ('Mass', 'M.G.L', 'G.L.', 'MGL'),
+         'in': ('Ind', 'IC ', 'I.C.'), 'ks': ('Kan', 'K.S.A', 'K. S.', 'KSA'), 'la': ('La.', 'Louisiana', 'LSA'), 'md': ('Md.',), 'ma': ('Mass', 'M.G.L', 'G.L.', 'MGL'),
          'mt': ('Mont', 'MCA'), 'nh': ('N.H.', 'RSA', 'New Hampshire'), 'nj': ('N.J', 'N. J', 'NJSA', 'New Jersey'), 'nm': ('N.M', 'NMSA', 'New Mexico'),
          'nd': ('N.D', 'North Dakota'), 'oh': ('Ohio', 'R.C.', 'R. C.'), 'ok': ('Okla', 'O.S.', 'O. S.'), 'ri': ('R.I.', 'R. I.', 'Rhode', 'G.L.', 'G. L.', 'Gen. Laws 1956'), 'sc': ('S.C.', 'South Carolina'),
          'sd': ('S.D', 'SDCL', 'South Dakota'), 'vt': ('Vt.', 'V.S.A', 'V. S. A'), 'wv': ('W. Va', 'W.Va', 'West Virginia'), 'il': ('ILCS', 'Ill. Comp')}
@@ -506,6 +507,11 @@ def tq_title(st, m):
     return (TQ_MAP.get(st) or {}).get(tok) or (TQ_MAP.get(st) or {}).get(tok.lstrip('0'))
 
 
+@cache
+def kansas_aliases(tk):
+    return load_js(f'{OUTD}/t{tk}.js').get('aliases', {})
+
+
 def tq_key(k, tk, keys, st):
     k = k.replace('–', '-').replace('‑', '-')
     cands = [k, k.upper(), k.lower()]
@@ -514,6 +520,10 @@ def tq_key(k, tk, keys, st):
     for c in cands:
         if f'{tk}/{c}' in keys:
             return c
+    if st == 'ks':
+        alias = kansas_aliases(tk).get(k.lower())
+        if alias and f'{tk}/{alias}' in keys:
+            return alias
     return None
 
 

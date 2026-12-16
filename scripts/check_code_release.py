@@ -43,10 +43,23 @@ def check_historical_text(k, sec, status):
         assert 'until July 1, 2027' in sec['h'] and 'July 1, 2027' in sec['versions'][0]['h'], k
     elif k == 'ri2/2-7-3':
         assert any(b[2].startswith('<table class="usc-statute-table">') for b in sec['b']), k
+    elif k == 'ks32/32-1438':
+        assert not status and 'until January 1, 2027' in sec['h'], k
+        assert sec['versions'][0]['st'] == 'repealed', k
+    elif k == 'ks84/84-4a-105':
+        assert sec['h'] == 'Other definitions' and sec['b'][1][1] == 'a/1', k
+        assert '<table class="usc-statute-table">' in str(sec['b']), k
 
 
 def main():
     states = load_js(DATA / 'states.js')
+    for title in states['ks']['titles']:
+        outline = load_js(DATA / ('t' + title['t'] + '.js'))
+        keys = {row[0] for row in leaves(outline['tree'])}
+        for alias, key in outline.get('aliases', {}).items():
+            assert key in keys and alias not in keys and alias.split('-')[0] == title['num'], (alias, key)
+        if title['t'] == 'ks9':
+            assert outline['aliases']['9-599'] == outline['aliases']['9-5,100'] == '9-598'
     citations = counts(DATA / 'cc.js')
     pending = {key for key in citations if key[:2] in states}
     examples = {'sd24/24-4-7': 'Inmate labor may be used', 'vt26/661': 'Licenses and registrations',
@@ -62,6 +75,12 @@ def main():
                 'ri19/19-14.4-5.1': 'A check casher may defer',
                 'ri11/11-1-2': 'more than one year',
                 'ri2/2-7-3': 'Total Nitrogen',
+                'ks8/8-1,228': 'pheasants forever',
+                'ks16a/16a-1-101': 'uniform consumer credit code',
+                'ks32/32-1438': 'For taxable years commencing',
+                'ks67/67-1102': 'are declared severable',
+                'ks84/84-4a-105': 'Authorized account',
+                'ks84/84-8-102': 'Adverse claim',
                 'id44/44-2802': 'Unemployment insurance',
                 'id44/44-2803': 'opt-out of such withholdings',
                 'id44/44-2804': 'applicable tax year',

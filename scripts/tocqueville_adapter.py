@@ -837,6 +837,10 @@ def build(st):
         import rhode_island_adapter as ri
         meta = (cfg['body'], ri.HOME, 'General Laws pages saved December 14–16, 2026')
         (titles, chmap, total, stats), finds = ri.build(U, write_jur, db, cfg)
+    elif st == 'ks':
+        import kansas_adapter as ks
+        meta = (cfg['body'], ks.HOME, 'Includes 2026 session laws. Revisor pages saved December 14–15, 2026')
+        (titles, chmap, total, stats), finds = ks.build(U, write_jur, or_case)
     else:
         if st == 'nj':
             from newjersey_adapter import load
@@ -884,6 +888,13 @@ def build(st):
         jur['carab'] = 1
     if cfg['ckind'] != 'std':
         jur['cmode'] = cfg['ckind']
+    if st == 'ks':
+        jur['textOnly'] = 1
+        jur['law'] = meta[2] + '. Constitution saved October 26, 2026.'
+        jur['src'] = ('Kansas Office of Revisor of Statutes. Consult the printed volumes and cumulative supplement '
+                      'for authenticated text. Graphics and annotations are excluded. Constitution and the earlier '
+                      '21-2701 transfer record via the Tocqueville Project (CC BY 4.0, '
+                      'huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
     sec = {'al': 'https://alison.legislature.state.al.us/code-of-alabama?section={k}', 'ak': 'https://www.akleg.gov/basis/statutes.asp#{k}',
            'oh': 'https://codes.ohio.gov/ohio-revised-code/section-{k}', 'sd': 'https://sdlegislature.gov/Statutes/{k}', 'wv': 'https://code.wvlegislature.gov/{k}/'}.get(st)
     if sec:

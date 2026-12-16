@@ -327,7 +327,7 @@
         ['hi', 'haw(?:aii|\\.)?\\s*rev(?:ised|\\.)?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?|h\\.?r\\.?s\\.?', '(?<k>(?<p>\\d{1,3}[a-z]?)(?::\\d{1,2}[a-z]?)?' + H + '\\d{1,4}(?:\\.\\d+)?[a-z]?)', 'U'],
         ['id', 'idaho\\s+code(?:\\s*ann\\.?)?|i\\.\\s?c\\.', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,4}[a-z]{0,2}(?:' + H + '\\d{1,3}[a-z]?)?)', 'U'],
         ['in', 'ind(?:iana|\\.)?\\s*code(?:\\s*ann\\.?)?|i\\.\\s?c\\.', '(?<k>(?<p>\\d{1,2})' + H + '\\d{1,2}[a-z]?' + H + '\\d{1,3}(?:\\.\\d{1,2})?' + H + '\\d{1,3}(?:\\.\\d{1,3})?)', 'U'],
-        ['ks', 'k\\.\\s?s\\.\\s?a\\.?|kan(?:sas|\\.)?\\s*stat(?:utes|\\.)?\\s*ann\\.?', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,5}[a-z]{0,2}(?:,\\d{3})?)', 'L'],
+        ['ks', 'k\\.?\\s?s\\.?\\s?a\\.?|kan(?:sas|\\.)?\\s*stat(?:utes|\\.)?\\s*ann\\.?', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '(?:\\d{1,3}[a-z]?' + H + ')?\\d{1,5}(?:[a-z]{1,2}\\d{1,3}|,\\d{3})?[a-z]{0,2})', 'L'],
         ['la', 'la(?:ouisiana|\\.)?\\s*(?:rev(?:ised|\\.)?\\s*stat(?:utes|\\.)?|r\\.\\s?s\\.)(?:\\s*ann\\.?)?', '(?<k>(?<p>\\d{1,2}):\\d{1,5}(?:\\.\\d{1,3})?[a-z]?)', 'U1'],
         ['md', 'md\\.?\\s*(?:ann\\.?\\s*)?code(?:\\s*ann\\.?)?,?\\s*(?<p>[a-z][a-z &,.\\-]{1,40}?)', '(?<k>\\d{1,2}[a-z]?' + H + '\\d{1,4}(?:\\.\\d{1,2})?[a-z]?)', 'U'],
         ['ma', '(?:mass(?:achusetts|\\.)?\\s*gen(?:eral|\\.)?\\s*laws(?:\\s*ann\\.?)?|m\\.?\\s?g\\.?\\s?l\\.?(?:\\s?a\\.?)?|g\\.\\s?l\\.),?\\s*c(?:h(?:apter|\\.)|\\.)\\s*(?<p>\\d{1,3}[a-z]{0,2})', '(?<k>\\d{1,3}[a-z]{0,2})', 'U'],
@@ -524,6 +524,10 @@
     const tab = params.get('tab') || 'text';
     titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings(), artCites(t)])).then(([T, O, cc, RG, , , AC]) => {
       const f = flat(O);
+      if (t.startsWith('ks') && Object.hasOwn(O.aliases || {}, k)) {
+        location.replace(secHref(t, O.aliases[k], sub, params.get('tab')));
+        return;
+      }
       if (f.at[k] === undefined && /^(?:ar|ms|tn|co|ga|vt|nj)/.test(t)) {
         const matches = f.leaves.filter(x => x.k.toLowerCase() === k.toLowerCase());
         if (matches.length === 1) k = matches[0].k;
@@ -654,13 +658,16 @@
       const hits = f.leaves.filter(x => { const h = (label(t, x.k) + ' ' + (x.h || '')).toLowerCase(); return words.every(w => h.includes(w)); });
       list.innerHTML = hits.length ? hits.slice(0, 300).map(x => leaf([x.k, x.h, x.st])).join('') + (hits.length > 300 ? `<p class="muted-line">${fmt(hits.length - 300)} more; narrow the filter.</p>` : '') : '<p class="muted-line">No section matches.</p>';
     });
-    const set = open => {
+    const set = (open, remember = true) => {
       document.body.classList.toggle('code-toc-open', open);
-      try { localStorage.setItem(TOC_KEY, open ? '1' : '0'); } catch (e) {}
+      if (remember) {
+        try { localStorage.setItem(TOC_KEY, open ? '1' : '0'); } catch (e) {}
+      }
       if (open) { const cur = list.querySelector('.on'); if (cur) cur.scrollIntoView({ block: 'center' }); }
     };
     let saved = null; try { saved = localStorage.getItem(TOC_KEY); } catch (e) {}
-    set(saved === null ? window.innerWidth >= 1280 : saved === '1' && window.innerWidth >= 900);
+    // Below 1280px the contents drawer overlays the statute. Only open it on request.
+    set(window.innerWidth >= 1280 && saved !== '0', false);
     document.getElementById('code-toc-btn').addEventListener('click', () => set(!document.body.classList.contains('code-toc-open')));
     document.getElementById('code-toc-x').addEventListener('click', () => set(false));
     document.getElementById('code-toc-shade').addEventListener('click', () => set(false));
