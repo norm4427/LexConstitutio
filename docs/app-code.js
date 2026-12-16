@@ -330,7 +330,7 @@
         ['ma', '(?:mass(?:achusetts|\\.)?\\s*gen(?:eral|\\.)?\\s*laws(?:\\s*ann\\.?)?|m\\.?\\s?g\\.?\\s?l\\.?(?:\\s?a\\.?)?|g\\.\\s?l\\.),?\\s*c(?:h(?:apter|\\.)|\\.)\\s*(?<p>\\d{1,3}[a-z]{0,2})', '(?<k>\\d{1,3}[a-z]{0,2})', 'U'],
         ['mt', 'mont(?:ana|\\.)?\\s*code\\s*ann(?:otated|\\.)?|m\\.?c\\.?a\\.?', '(?<k>(?<p>\\d{1,2})' + H + '\\d{1,3}' + H + '\\d{1,4})', 'U'],
         ['nh', 'n\\.?\\s?h\\.?\\s*rev(?:ised|\\.)?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?|r\\.?s\\.?a\\.?|new\\s+hampshire\\s+revised\\s+statutes(?:\\s+annotated)?', '(?<k>(?<p>\\d{1,3}(?:-[a-z]{1,2})?):\\d{1,4}[a-z]?(?:-[a-z0-9]{1,4})?)', 'L'],
-        ['nj', 'n\\.?\\s?j\\.?\\s?s\\.?(?:\\s?a\\.?)?|n\\.?\\s?j\\.?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?', '(?<k>(?<p>\\d{1,2}[a-z]{0,2}):\\d{1,3}[a-z]{0,2}' + H + '\\d{1,3}(?:\\.\\d{1,3})?[a-z]?)', 'U'],
+        ['nj', 'n\\.?\\s?j\\.?\\s?s\\.?(?:\\s?a\\.?)?|n\\.?\\s?j\\.?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?', '(?<k>(?<p>\\d{1,2}[a-z]?|app\\.a):\\d[\\w.]{0,8}' + H + '\\d\\w*(?:\\.\\d\\w*)*)(?:\\.(?<para>[a-z]))?', 'U'],
         ['nm', 'n\\.?\\s?m\\.?\\s*stat(?:utes|\\.)?\\s*ann\\.?(?:\\s*1978)?|nmsa(?:\\s*1978)?', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,3}[a-z]?' + H + '\\d{1,3}(?:\\.\\d{1,3})?[a-z]?)', 'U'],
         ['nd', 'n\\.?\\s?d\\.?\\s*cent(?:ury|\\.)?\\s*code(?:\\s*ann\\.?)?|n\\.?d\\.?c\\.?c\\.?', '(?<k>(?<p>\\d{1,2}(?:\\.\\d)?)' + H + '\\d{1,3}(?:\\.\\d)?' + H + '\\d{1,3}(?:\\.\\d{1,3})?)', 'U'],
         ['oh', 'ohio\\s+rev(?:ised|\\.)?\\s*code(?:\\s*ann\\.?)?|r\\.?\\s?c\\.', '(?<k>(?<p>\\d{3,4})\\.\\d{2,3}(?:\\.\\d{1,3})?)', 'U'],
@@ -348,7 +348,13 @@
         if (!d) continue;
         const g = d.groups, sub = (d[d.length - 1].match(/\w+/g) || []).join('/');
         let key = g.k.replace(/\u2013/g, '-'), tok = (g.p || g.p2 || '').toUpperCase();
-        if (cs === 'U') key = key.toUpperCase(); else key = key.toLowerCase();
+        if (st === 'nj') {
+          if (g.para && J.chmap[tok]) return secHref(J.chmap[tok], key, [g.para.toLowerCase(), sub].filter(Boolean).join('/'));
+          // These parentheses are part of a section number, before any subsection.
+          const first = sub.split('/')[0], numbered = key + '(' + first + ')';
+          if (/^(?:14:(?:8-22|11-16)\([12]\)|40:103-5\((?:71|97)\)|40:141-1\(1\))$/.test(numbered))
+            return secHref(J.chmap[tok], numbered, sub.split('/').slice(1).join('/'));
+        } else if (cs === 'U') key = key.toUpperCase(); else key = key.toLowerCase();
         if (st === 'md') tok = tok.replace(/&/g, ' AND ').replace(/\b(?:ARTICLE|ART)\b/g, ' ').replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
         if (st === 'ak') tok = tok.replace(/^0+/, '');
         const title = (J.chmap || {})[tok];
@@ -506,7 +512,7 @@
     const tab = params.get('tab') || 'text';
     titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings()])).then(([T, O, cc, RG]) => {
       const f = flat(O);
-      if (f.at[k] === undefined && /^(?:ar|ms|tn|co|ga|vt)/.test(t)) {
+      if (f.at[k] === undefined && /^(?:ar|ms|tn|co|ga|vt|nj)/.test(t)) {
         const matches = f.leaves.filter(x => x.k.toLowerCase() === k.toLowerCase());
         if (matches.length === 1) k = matches[0].k;
       }

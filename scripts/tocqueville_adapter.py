@@ -66,7 +66,8 @@ CFG = {
     'nh': S('New Hampshire Revised Statutes Annotated and Constitution', 'N.H. Rev. Stat. Ann.', 'N.H. Rev. Stat. Ann. §', '630:1', 'N.H. Const.', 'New Hampshire General Court (gc.nh.gov)',
             code='us-nh/rsa', cut='RSA ', hist=r'^Source\.', dots=r'([IVXL]+)\.\s+', romandot=True, tok=pre(':'), ckind='nh'),
     'nj': S('New Jersey Statutes and Constitution', 'N.J. Stat. Ann.', 'N.J. Stat. Ann. §', '2C:11-3', 'N.J. Const.', 'New Jersey Legislature (njleg.state.nj.us)',
-            code='us-nj/njsa', cut='N.J.S.A. ', hist=r'^(?:L\.\s?\d{4}|Amended by|Added by|Source:)', dots=r'([a-z]{1,2})\.\s+', tok=pre(':'), ckind='nj'),
+            code='us-nj/njsa', cut='N.J.S.A. ', tail=r'\n((?:L\.\s?\d{4}|[Aa]mended |Added by|Source:)[^\n]*)$',
+            dots=r'([a-z]{1,2})\.\s+', tok=pre(':'), ckind='nj'),
     'nm': S('New Mexico Statutes Annotated 1978 and Constitution', 'N.M. Stat. Ann.', 'N.M. Stat. Ann. §', '30-2-1', 'N.M. Const.', 'New Mexico Compilation Commission (nmonesource.com)',
             tl='Chapter', code='us-nm/nmsa', cut='NMSA 1978, § ', hist=r'^History:', dots=r'([A-Z])\.\s+', tok=pre('-')),
     'nd': S('North Dakota Century Code and Constitution', 'N.D. Cent. Code', 'N.D. Cent. Code §', '12.1-16-01', 'N.D. Const.', 'North Dakota Legislative Council (ndlegis.gov)',
@@ -330,9 +331,11 @@ def derive_text(st, cfg, key, number, text, heading):
 class Tree:
     """Dataset nodes of one code, children in document order."""
 
-    def __init__(self, db, code_id):
+    def __init__(self, db, code_id, rows=None):
         self.n, self.kids = {}, collections.defaultdict(list)
-        for r in db.execute('select id,parent_id,level,number,cite,heading,text,status,rowid,ord from nodes where code_id=?', (code_id,)):
+        if rows is None:
+            rows = db.execute('select id,parent_id,level,number,cite,heading,text,status,rowid,ord from nodes where code_id=?', (code_id,))
+        for r in rows:
             d = dict(id=r[0], par=r[1], level=r[2], number=r[3], cite=r[4], heading=r[5], text=r[6], status=r[7], rid=r[8], ord=r[9])
             self.n[r[0]] = d
             self.kids[r[1]].append(d)
@@ -458,8 +461,7 @@ def tcase(or_case, h):
     return or_case(h) if h and not re.search('[a-z]', h) else h
 
 
-def build_statutes(st, cfg, db, or_case, U, write_jur):
-    tree = Tree(db, cfg['code'])
+def build_statutes(st, cfg, tree, or_case, U, write_jur):
     stats = collections.Counter()
     tops = [c for c in tree.kids[tree.root]]
     tiles = []      # (tile key, num, heading, children-source nodes)
@@ -767,8 +769,14 @@ def build(st):
     _OC = or_case
     cfg = CFG[st]
     db = sqlite3.connect(str(DATA / f'us-{st}.sqlite'))
-    meta = db.execute('select source,source_url,current_to from codes where code_id=?', (cfg['code'],)).fetchone()
-    titles, chmap, total, stats = build_statutes(st, cfg, db, or_case, U, write_jur)
+    if st == 'nj':
+        from newjersey_adapter import load
+        tree, meta = load(db, cfg['code'])
+    else:
+        tree = Tree(db, cfg['code'])
+        meta = db.execute('select source,source_url,current_to from codes where code_id=?', (cfg['code'],)).fetchone()
+    titles, chmap, total, stats = build_statutes(st, cfg, tree, or_case, U, write_jur)
+    del tree
     state_name = cfg['name'].replace(' and Constitution', '')
     cons = None if cfg['skipcons'] else build_cons(st, cfg, db, or_case, U, write_jur)
     cmeta = db.execute("select source_url,current_to from codes where kind='constitution'").fetchone()
@@ -809,6 +817,12 @@ def build(st):
     if sec:
         jur['sec'] = sec
     if st == 'nj':
+        jur['textOnly'] = 1  # Includes temporary acts and historical texts, with no blanket claim of force.
+        jur['law'] = meta[2] + '. Constitution saved October 26, 2026.'
+        jur['src'] = ('New Jersey Legislature, General and Permanent Statutes, including Appendix A. '
+                      'Bracketed numbers identify differences between printed captions and indexing. '
+                      'Constitution and two historical Title 39 entries via the Tocqueville Project '
+                      '(CC BY 4.0, huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
         jur['cp'] = ['I', 'III', 'IX', 'X', 'XI']
     return jur, []
 

@@ -6,6 +6,7 @@ features devised by Claude. The owner asked for both the design and the build, s
 choices still go to DECISIONS.md.
 
 ## Status (keep current)
+- December 15, 2026, evening. New Jersey now uses the Legislature’s STATUTES-TEXT.zip through P.L.2026, c.90 and J.R.2. All 56,049 previous statute keys remain accessible. The 56,477 entries include 260 in Appendix A, five recodification notices and two separately identified historical Title 39 texts (§§ 39:3-27.152 and 39:3-27.153). The constitution remains the 207-entry October snapshot. Title 8A is empty in this edition. The unnumbered revision note is excluded. Keep the printed discrepancies for 49:3-89 and 58:12A-44 visible alongside the navigation keys. Duplicate captions retain their alternative texts. The citation index now recognizes spaced N. J. citations, NJSA, composite chapters and Appendix A. Checked all section keys against the citation parser and matched 961 references to the reverse case index. Illinois remains stopped after the denial. Arizona still needs a reusable source.
 - Dec 7: plan written; U.S. Code XML downloaded (release point 119-149, current through Pub. L. 119-149, Nov 23, 2026).
 - **Live Dec 7 (commit 59de88ba): phases 1-3.** `#/code` (new header menu "Statutes": U.S. Code, Federal court rules, Statutes
   in the Supreme Court). 55 titles incl. 18a/28a court rules (11a bankruptcy rules and 5a parse to 0 leaves: not yet handled),
