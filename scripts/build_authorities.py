@@ -1011,6 +1011,9 @@ def main():
     if not only:
         open('docs/data/auth-index.js', 'w', encoding='utf-8').write('window.AUTH_INDEX=' + json.dumps(index, separators=(',', ':')) + ';')
     print(dict(stats))
+    # point Code sections and court rules at the site's own statute pages (needs the outlines in docs/data/usc)
+    import link_auth_code
+    link_auth_code.main()
 
 
 if __name__ == '__main__':
