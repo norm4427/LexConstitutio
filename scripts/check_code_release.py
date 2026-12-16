@@ -47,6 +47,11 @@ def main():
                 'co1/1-1-101': 'Uniform Election Code', 'ga16/16-5-1': 'malice',
                 'ar5/5-1-101': 'Arkansas Criminal Code', 'tn1/1-1-101': 'Tennessee code commission',
                 'ms1/1-1-101': 'compilation',
+                'id44/44-2801': 'Portable Benefit Plan Act',
+                'id44/44-2802': 'Unemployment insurance',
+                'id44/44-2803': 'opt-out of such withholdings',
+                'id44/44-2804': 'applicable tax year',
+                'id66/66-337': '18-214. Commitment of acquitted defendant',
                 'ms3/3-7-1': 'held for naught',
                 'ms47/47-7-71': 'uniform act for out-of-state parolee supervision',
                 'ms49/49-21-1': 'Interstate Environmental Compact',
@@ -70,6 +75,8 @@ def main():
             assert t == outline['t']
             ordered = list(leaves(outline['tree']))
             assert len(ordered) == entry['n'], t
+            if t == 'id66':
+                assert all(k != '18-214' for k, *_ in ordered)
             # A repealed entry can be indexed under multiple headings (Minn. 136.13).
             # They must point to the same shard. Live keys must be unique.
             refs = {}

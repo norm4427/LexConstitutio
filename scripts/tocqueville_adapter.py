@@ -14,6 +14,7 @@ chapter or named code) to the site's title key; build_usc_cites.py and parseCite
 Credit: the official legislature source (named in each states.js src) and "Tocqueville Project (CC BY 4.0)".
 """
 import collections
+import hashlib
 import html
 import json
 import re
@@ -344,6 +345,64 @@ class Tree:
         self.root = code_id
 
 
+def idaho_chapter_28(tree):
+    """The Legislature's chapter PDF is missing. Read its four individual pages."""
+    parent = tree.root + '/title-44'
+    chapter = parent + '/chapter-28'
+    if parent not in tree.n or any(c['number'] == '28' for c in tree.kids[parent]):
+        raise ValueError('Reconcile Idaho title 44 with the chapter 28 supplement')
+    folder = DATA.parent / 'Idaho' / 'T44CH28'
+    manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf8'))
+    url = 'https://legislature.idaho.gov/statutesrules/idstat/Title44/T44CH28/'
+
+    def page(name, link):
+        data = (folder / name).read_bytes()
+        meta = manifest[name]
+        if meta['url'].rstrip('/') != link.rstrip('/') or hashlib.sha256(data).hexdigest() != meta['sha256']:
+            raise ValueError(name)
+        return data.decode('utf8')
+
+    index = page('index.html', url)
+    keys = re.findall(r'>\s*(44-28\d+)\s*</a>', index, re.I)
+    if keys != ['44-2801', '44-2802', '44-2803', '44-2804'] or 'PORTABLE BENEFIT PLAN ACT' not in index.upper():
+        raise ValueError('Check Idaho chapter 28 index')
+    tree.kids[parent].append(dict(id=chapter, level='chapter', number='28', heading='Portable Benefit Plan Act'))
+    for key, size in zip(keys, (1, 19, 9, 2)):
+        link = url + 'SECT' + key
+        source = page(key + '.html', link)
+        # Statutory paragraphs in the print block, including the history line.
+        rows = [' '.join(html.unescape(re.sub('<[^>]*>', '', p)).split())
+                for p in re.findall(r'<div style="line-height: 12pt;[^>]*>(.*?)</div>', source, re.S)]
+        rows = [row for row in rows if row]
+        if rows[:4] != ['TITLE 44', 'LABOR', 'CHAPTER 28', 'PORTABLE BENEFIT PLAN ACT']:
+            raise ValueError((key, rows[:4]))
+        rows = rows[4:]
+        if (len(rows) != size + 2 or rows[-2] != 'History:' or not rows[-1].startswith(f'[{key}, added 2026, ch. 106,')
+                or not rows[-1].endswith(']') or not rows[0].startswith(key + '. ')):
+            raise ValueError((key, len(rows), rows[0][:42] if rows else None))
+        heading, rows[0] = rows[0][len(key)+2:].split('. ', 1)
+        tree.kids[chapter].append(dict(id=chapter + '/' + key, level='section', number=key,
+                                       heading=heading.capitalize(), cite='Idaho Code § ' + key,
+                                       text='\n'.join(rows[:-2] + rows[-1:]), status='in force', source_url=link))
+
+
+def idaho_reference(tree):
+    # The chapter PDF quotes former 18-214 inside 66-337(4). The conversion
+    # split the quotation off and incorrectly gave it the parent’s history.
+    chapter = tree.root + '/title-66/chapter-3'
+    parent = tree.n[chapter + '/section-66-337']
+    quoted = tree.n[chapter + '/section-18-214']
+    text, history = quoted['text'].rsplit('\n', 1)
+    if ('placed here for reference only' not in parent['text']
+            or not text.startswith('Commitment of acquitted defendant')
+            or not history.startswith('[66-337, added ')):
+        raise ValueError('Review the Idaho § 66-337(4) quotation')
+    parent['quoted'] = '18-214. ' + text
+    parent['text'] += '\n' + history
+    parent['source_url'] = 'https://legislature.idaho.gov/statutesrules/idstat/Title66/T66CH3/SECT66-337/'
+    tree.kids[chapter].remove(quoted)
+
+
 def tkey(st, num):
     return st + re.sub(r'[^0-9a-z.]', '', str(num).lower())
 
@@ -389,9 +448,13 @@ def build_section(st, cfg, node, key, label):
     if not bl:
         bl = [[0, '', esc(heading or '(No text in the source)')]]
     sec['b'] = bl
+    if node.get('quoted'):
+        bl.extend([2, '', esc(line)] for line in node['quoted'].splitlines())
     if hist:
         sec['hist'] = hist_rows(hist)
         sec['src'] = esc(hist)
+    if st == 'id' and node.get('source_url'):
+        sec['src'] += f' <a href="{html.escape(node["source_url"])}" target="_blank" rel="noopener">Idaho Legislature</a>'
     if notes:
         sec['notes'] = notes
     if not heading:
@@ -775,6 +838,9 @@ def build(st):
     else:
         tree = Tree(db, cfg['code'])
         meta = db.execute('select source,source_url,current_to from codes where code_id=?', (cfg['code'],)).fetchone()
+    if st == 'id':
+        idaho_chapter_28(tree)
+        idaho_reference(tree)
     titles, chmap, total, stats = build_statutes(st, cfg, tree, or_case, U, write_jur)
     del tree
     state_name = cfg['name'].replace(' and Constitution', '')
@@ -816,6 +882,13 @@ def build(st):
            'oh': 'https://codes.ohio.gov/ohio-revised-code/section-{k}', 'sd': 'https://sdlegislature.gov/Statutes/{k}', 'wv': 'https://code.wvlegislature.gov/{k}/'}.get(st)
     if sec:
         jur['sec'] = sec
+    finds = []
+    if st == 'id':
+        finds.append(['Portable Benefit Plan Act', 'id44', '44-2801', 1])
+        jur['law'] = 'Chapter PDFs saved October 17, 2026. Title 44, chapter 28 saved December 16, 2026. Constitution saved October 26, 2026.'
+        jur['src'] = ('Idaho Legislature. Title 44, chapter 28 comes directly from the legislative section pages. '
+                      'Remaining statute text, history and constitution via the Tocqueville Project '
+                      '(CC BY 4.0, huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
     if st == 'nj':
         jur['textOnly'] = 1  # Includes temporary acts and historical texts, with no blanket claim of force.
         jur['law'] = meta[2] + '. Constitution saved October 26, 2026.'
@@ -824,7 +897,7 @@ def build(st):
                       'Constitution and two historical Title 39 entries via the Tocqueville Project '
                       '(CC BY 4.0, huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
         jur['cp'] = ['I', 'III', 'IX', 'X', 'XI']
-    return jur, []
+    return jur, finds
 
 
 def tocq(st):

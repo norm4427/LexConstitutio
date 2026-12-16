@@ -512,6 +512,11 @@
 
   /* ------------------------------------------------------------ #/code/<title>/<section>[/<sub>] */
   function viewSection(t, k, sub, params) {
+    // Old links to this excerpt belong to the section that quotes it.
+    if (t === 'id66' && k === '18-214') {
+      location.replace(secHref(t, '66-337', '4'));
+      return;
+    }
     const tab = params.get('tab') || 'text';
     titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings(), artCites(t)])).then(([T, O, cc, RG, , , AC]) => {
       const f = flat(O);
