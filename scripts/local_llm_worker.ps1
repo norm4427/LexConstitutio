@@ -184,3 +184,27 @@ $saLog = "$repo\data\raw\statute_art\scan.log"
 if (Test-Path "$repo\data\raw\statute_art\PAUSED") { 'paused by flag: article_statutes.py' }
 elseif ((Test-Path $saLog) -and (Get-Item $saLog).LastWriteTime -gt (Get-Date).AddHours(-24)) { 'ran in the last day: article_statutes.py' }
 else { Start-Job2 'article_statutes\.py' 'scripts/article_statutes.py scan' 'data/raw/statute_art/scan.log' }
+
+# 28. Good-law status for circuit decisions (scripts/build_circuit_citator.py): the first full read of every court of appeals
+# opinion from the public R2 mirror (network and CPU only, no GPU), resumable; it writes data/raw/citator_circuit/FULL when no
+# opinion failed, and from then on the daily circuit refresh (item 21) reads only new opinions and rebuilds docs/data/ccit.
+# data/raw/citator_circuit/PAUSED stops it.
+New-Item -ItemType Directory -Force "$repo\data\raw\citator_circuit" | Out-Null
+if (Test-Path "$repo\data\raw\citator_circuit\PAUSED") { 'paused by flag: build_circuit_citator.py' }
+elseif (Test-Path "$repo\data\raw\citator_circuit\FULL") { 'first read done: build_circuit_citator.py (daily refresh keeps it current)' }
+else { Start-Job2 'build_circuit_citator\.py' 'scripts/build_circuit_citator.py --fetch --workers 6' 'data/raw/citator_circuit/fetch.log' }
+
+# 29. Good-law candidates for circuit decisions (scripts/local_llm_ccit.py): the local model checks each sentence that a word
+# search flagged as limiting, questioning or declining to follow an earlier decision (data/raw/citator_circuit/candidates.jsonl,
+# rewritten by each build). Confirmed ones appear after the next daily circuit refresh, as AI-checked orange or yellow signals.
+# Waits for the first full read (28) and for article work (17a, 17b); runs again when the candidates file is newer than its log.
+# data/raw/citator_circuit/LLM_PAUSED stops it.
+$ccC = "$repo\data\raw\citator_circuit\candidates.jsonl"; $ccL = "$repo\data\raw\citator_circuit\llm.log"
+Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+if (Test-Path "$repo\data\raw\citator_circuit\LLM_PAUSED") { 'paused by flag: local_llm_ccit.py' }
+elseif (-not (Test-Path "$repo\data\raw\citator_circuit\FULL") -or -not (Test-Path $ccC)) { 'waiting for the first full read: local_llm_ccit.py' }
+elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py') { 'waiting for article work: local_llm_ccit.py' }
+else {
+  $pat = if ((Test-Path $ccL) -and (Get-Item $ccC).LastWriteTime -gt (Get-Item $ccL).LastWriteTime) { '' } else { 'finished \d+ confirmed' }
+  Start-Job2 'local_llm_ccit\.py' 'scripts/local_llm_ccit.py' 'data/raw/citator_circuit/llm.log' $pat
+}

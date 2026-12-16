@@ -123,3 +123,13 @@ a.sp-row:hover { border-color: var(--accent); }
 .sp-badge.pet { background: color-mix(in srgb, #7c3aed 13%, transparent); border-color: #7c3aed; }
 .sp-pend .muted-row, .sp-pend .muted-row a { color: var(--ink-3); }
 .sp-pend-note { font-size: 12.5px; margin-top: 6px; }
+/* good-law status on court of appeals decisions (app-circuits.js ccitFlag, data/ccit) */
+.cit-flag.cit-part i { background: repeating-linear-gradient(135deg, #b3261e 0 2px, #f3d3d0 2px 4px); outline: 1px solid #b3261e; outline-offset: -1px; }
+.cc-status .cit-depth { text-decoration: none; color: var(--ink-2); }
+.cc-status .cit-depth:hover { color: var(--accent); }
+.cc-status .cit-why-h .lcf { margin: 0 4px 0 0; }
+.cit-lab.cc-lab-r { background: #b3261e1a; color: #a3221b; } .cit-lab.cc-lab-o { background: #d9730d1f; color: #a85509; } .cit-lab.cc-lab-g { background: #2e7d3220; color: #2e7d32; }
+[data-theme="dark"] .cit-lab.cc-lab-r { color: #f2a59f; } [data-theme="dark"] .cit-lab.cc-lab-o { color: #f0b37a; } [data-theme="dark"] .cit-lab.cc-lab-g { color: #8fd694; }
+.cc-ai { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--bg-sunk); color: var(--ink-2); border: 1px solid var(--line); }
+.cit-lab.cc-lab-y { background: #c9a4002b; color: #7d6500; } [data-theme="dark"] .cit-lab.cc-lab-y { color: #e6cf62; }
+@media (max-width: 640px) { .cc-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .cc-tabs a { white-space: nowrap; flex: none; } }

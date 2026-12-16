@@ -58,6 +58,37 @@
     return `<span class="lcf lcf-${k}${opt && opt.text ? ' lcf-text' : ''}" role="img" aria-label="${esc(label)}" title="${esc(title)}">${opt && opt.text ? esc(label) : ''}</span>`;
   }
 
+  // court of appeals decisions (data/ccit-flags.js, scripts/build_circuit_citator.py): reversed, vacated, overruled or abrogated
+  // according to the Supreme Court's review or a later court's own words; loaded only when a page shows such a link
+  const CC_FLAG = {
+    r: ['Negative history', 'Reversed, vacated, overruled or abrogated, according to the Supreme Court or a later decision of the courts of appeals'],
+    p: ['Negative history in part', 'Overruled, abrogated, reversed or vacated in part or on other grounds, according to a later decision'],
+    o: ['Superseded, disapproved or possibly limited', 'A later decision says it was superseded by statute or rule or disapproved, or may have limited it (read by an AI model)'],
+    y: ['Questioned', 'A later decision questioned it or declined to follow it (read by an AI model)']
+  };
+  let ccMap = null, ccP = null;
+  function ccFlags() {
+    if (ccMap) return Promise.resolve(ccMap);
+    if (!ccP) ccP = data('ccit-flags', 'CCIT_FLAGS').then(F => {
+      const m = new Map();
+      for (const [k, l] of [['y', 'y'], ['o', 'o'], ['rp', 'p'], ['r', 'r']]) for (const id of (F && F[k]) || []) m.set(String(id), l);
+      return (ccMap = m);
+    }).catch(() => (ccMap = new Map()));
+    return ccP;
+  }
+  const CC_SEL = '.cc-card h3 a[href^="#/circuit/"], .cc-sclist a[href^="#/circuit/"], .cit-list a[href^="#/circuit/"], a.op-cite[href^="#/circuit/"], .sx-list a[href^="#/circuit/"], .lcf-auto a[href^="#/circuit/"]';
+  function decorateCC(root) {
+    if (!ccMap || !root || !root.querySelectorAll) return;
+    root.querySelectorAll(CC_SEL).forEach(a => {
+      if (a.dataset.lcf) return;
+      a.dataset.lcf = '1';
+      if (a.closest('.lcf-off, .cit-flagwrap')) return;
+      const m = /^#\/circuit\/[a-z0-9]+\/\d{4}\/(\d+)/.exec(a.getAttribute('href') || '');
+      const k = m && ccMap.get(m[1]);
+      if (k) a.insertAdjacentHTML('afterend', `<span class="lcf lcf-${k}" role="img" aria-label="${esc(CC_FLAG[k][0])}" title="${esc(CC_FLAG[k][1])}"></span>`);
+    });
+  }
+
   // links that get a flag: list rows (a.t), the opinion's citations and table of authorities, search results
   const SEL = 'a.t[href^="#/case/"], a.op-cite[href^="#/case/"], .sx-list a[href^="#/case/"], .cit-list a[href^="#/case/"], .lcf-auto a[href^="#/case/"]';
   const idOf = a => { try { return decodeURIComponent(a.getAttribute('href').slice(7).split('?')[0]); } catch (e) { return ''; } };
@@ -81,7 +112,9 @@
     requestAnimationFrame(() => {
       queued = false;
       const app = document.getElementById('app');
-      if (!app || !app.querySelector(SEL)) return;
+      if (!app) return;
+      if (app.querySelector(CC_SEL)) { if (ccMap) decorateCC(app); else ccFlags().then(() => decorateCC(document.getElementById('app'))); }
+      if (!app.querySelector(SEL)) return;
       if (flagMap) decorate(app); else flags().then(() => decorate(document.getElementById('app')));
     });
   }

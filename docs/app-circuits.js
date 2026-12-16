@@ -127,17 +127,73 @@
   }
 
   /* #/circuit/<court>/<year>/<id>?tab=opinion|sc */
+  /* Good-law status (scripts/build_circuit_citator.py -> data/ccit/<court>-<year>.js): the Supreme Court's review of the decision
+     and what later decisions of the courts of appeals on this site record about it in their own words. f: the reasons, strongest
+     first, each [status, in part, label, citing decision [id, court, date, name, cite] or null, quote, source (v review, h history
+     note in a later citation, s the same court overruling it), decided by: ['s', Supreme Court id] or ['c', id, court, date, name, cite]];
+     l: citing decisions [id, mentions, status?, label?], with each citing decision's [court, date, name, cite] in window.CCIT_G;
+     n: how many there are. */
+  const CC_COL = { r: 'red', o: 'orange', y: 'yellow', g: 'green' };
+  const ccLink = (id, court, date, name) => `<a href="#/circuit/${esc(court)}/${esc((date || '').slice(0, 4))}/${esc(id)}"><i>${esc(name)}</i></a>`;
+  const ccWhere = (court, date) => `${esc(bbCourt(court))} ${esc((date || '').slice(0, 4))}`;
+  function ccBy(by, byId) {
+    if (!by) return '';
+    if (by[0] === 's') { const c = byId.get(by[1]); return c ? `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>${c.cit ? ', ' + esc(c.cit) : ''} (${esc((c.dec || c.y || '').toString().slice(0, 4))})` : ''; }
+    return by.length > 4 ? `${ccLink(by[1], by[2], by[3], by[4])}${by[5] ? ', ' + esc(by[5]) : ''} (${ccWhere(by[2], by[3])})` : '';
+  }
+  function ccitFlag(rec, byId, laterHref) {
+    if (!rec) return '';
+    const f = rec.f || [], top = f[0];
+    let st = rec.s || '', head;
+    if (top && st) {
+      const by = ccBy(top[6], byId);
+      if (top[5] === 'v') head = `${esc(top[2])}${by ? ' in ' + by.replace(/<[^>]+>/g, '') : ''}`;
+      else if (top[5] === 's' && top[3]) head = `${esc(top[2])} in ${esc(top[3][3])} (${ccWhere(top[3][1], top[3][2])})`;
+      else if (top[5] === 'a' && top[3]) head = `${esc(top[2])} in ${esc(top[3][3])} (${ccWhere(top[3][1], top[3][2])})`;
+      else head = `${esc(top[2])}${top[6] && by ? ' by ' + by.replace(/<[^>]+>/g, '').replace(/, \d+ (?:U\. ?S\.|F\.\S*) \d+/, '') : ''}`;
+      if (f.length > 1) head += ` and ${f.length - 1} more`;
+    } else if (rec.n) {
+      st = 'n'; head = `No negative history found in ${fmt(rec.n)} later decision${rec.n === 1 ? '' : 's'}`;
+    } else return '';
+    const why = f.map(x => {
+      const by = ccBy(x[6], byId);
+      const who = x[5] === 'v' ? `${esc(x[2])}${by ? ' in ' + by : ''}.`
+        : x[5] === 's' ? `${esc(x[2])}: ${x[3] ? `${ccLink(x[3][0], x[3][1], x[3][2], x[3][3])} (${ccWhere(x[3][1], x[3][2])})` : ''} says:`
+        : x[5] === 'a' ? `${esc(x[2])} in ${x[3] ? `${ccLink(x[3][0], x[3][1], x[3][2], x[3][3])} (${ccWhere(x[3][1], x[3][2])})` : 'a later decision'} <span class="cc-ai" title="Found by a word search and confirmed by an AI model, which can misread a sentence">AI-checked</span>:`
+        : `${esc(x[2])}${by ? ' by ' + by : ''}. ${x[3] ? `As noted in ${ccLink(x[3][0], x[3][1], x[3][2], x[3][3])} (${ccWhere(x[3][1], x[3][2])}):` : ''}`;
+      return `<p class="cit-why-h"><span class="lcf lcf-${x[0] === 'r' ? (x[1] ? 'p' : 'r') : x[0] === 'o' || x[0] === 'y' ? x[0] : 'g'}"></span> ${who}</p>${x[4] ? `<blockquote class="cit-quote">${/^…/.test(x[4]) ? '' : '“'}${esc(x[4])}${/…$/.test(x[4]) ? '' : '”'}</blockquote>` : ''}`;
+    }).join('');
+    const part = st === 'r' && rec.p ? ' cit-part' : '';
+    return `<div class="cit-flagwrap cc-status"><button type="button" class="cit-flag cit-${CC_COL[st] || 'gray'}${part}" aria-expanded="false" title="Is it still good law? Tap for the decisions behind this status."><i></i>${head}<span class="cit-i" aria-hidden="true">?</span></button>${st !== 'n' && rec.n && rec.l && rec.l.length ? `<a class="cit-depth cc-later" href="${esc(laterHref)}">Cited in ${fmt(rec.n)} later decision${rec.n === 1 ? '' : 's'}</a>` : ''}
+      <div class="cit-pop" hidden>${why}<p class="cit-note"><b>How this status is found.</b> Red means a later decision records that this one was reversed, vacated, overruled or abrogated (in part, when it says so), or the Supreme Court reversed or vacated it on review. Orange means a later decision says it was superseded by statute or rule or disapproved, or may have limited it; yellow means a later decision questioned it or declined to follow it. Orange and yellow signals marked AI-checked were found by a word search and confirmed by an AI model, which can misread a sentence. Green means the Supreme Court or a later decision records that it was affirmed. The status is computed from the later decisions' own words in the federal courts of appeals' published opinions on this site and the Supreme Court's review; it does not cover state or district courts. Read the decisions before relying on it.</p></div></div>`;
+  }
+  function ccitList(rec, id) {
+    const G = window.CCIT_G || {};
+    const li = r => {
+      const [gid, dep, st, lab] = r, [court, date, name, cite] = G[gid] || [];
+      if (!court) return '';
+      return `<li class="cit-row"><div class="cit-row-h"><a class="t" href="#/circuit/${esc(court)}/${esc((date || '').slice(0, 4))}/${esc(gid)}">${esc(name)}</a>${lab ? ` <span class="cit-lab cc-lab-${esc(st)}">${esc(lab)}</span>` : ''}
+        <span class="cit-dp" title="Times the later decision cites this one">${fmt(dep)} mention${dep === 1 ? '' : 's'}</span></div>
+        <div class="cit-cite">${esc([bbCourt(court), cite, fmtDate(date)].filter(Boolean).join(' · '))}</div></li>`;
+    };
+    return `<p class="muted-line">Later decisions of the federal courts of appeals on this site that cite this one: decisions that record negative history first, then by how often they cite it.${rec.n > rec.l.length ? ` Showing ${fmt(rec.l.length)} of ${fmt(rec.n)}.` : ''}</p>
+      <ul class="cit-list">${rec.l.map(li).join('')}</ul>
+      <p class="muted-line" style="font-size:13px"><a href="https://www.courtlistener.com/?q=${encodeURIComponent('cites:(' + id + ')')}" target="_blank" rel="noopener">Every citing opinion, state and federal, on CourtListener ↗</a></p>`;
+  }
+
   function viewCase(court, y, id, params) {
     if (!COURTS[court]) return viewNF();
     app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
-    Promise.all([loadYear(court, y), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({}))]).then(([L, S, JD]) => {
+    Promise.all([loadYear(court, y), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({})),
+      loadScriptOnce(`data/ccit/${court}-${y}.js`).catch(() => {})]).then(([L, S, JD]) => {
       const e = L.find(x => String(x.i) === String(id));
       if (!e) return viewNF();
+      const rec = (window.CCIT || {})[String(id)];
       const byId = new Map(S.cases.map(c => [c.id, c]));
       const judge = i => { const j = JD[i]; return j ? `<a href="${judgeHref(i)}">${esc(j[0])}</a>` : ''; };
       const sc = (e.sc || []).map(i => byId.get(i)).filter(Boolean);
       let tab = params.get('tab') || '';
-      const TABS = [['', 'Overview'], ['opinion', 'Opinion'], ...(sc.length ? [['sc', 'Supreme Court cases cited']] : [])];
+      const TABS = [['', 'Overview'], ['opinion', 'Opinion'], ...(rec && rec.l && rec.l.length ? [["later", `Cited by <span class="muted">${fmt(rec.n)}</span>`]] : []), ...(sc.length ? [['sc', 'Supreme Court cases cited']] : [])];
       if (!TABS.some(t => t[0] === tab)) tab = '';
       const href = k => `#/circuit/${court}/${y}/${id}${k ? '?tab=' + k : ''}`;
       const cl = `https://www.courtlistener.com/opinion/${encodeURIComponent(id)}/x/`;
@@ -146,7 +202,8 @@
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span><a href="#/circuit/${court}">${esc(courtName(court))}</a><span>/</span><a href="${hashFor('circuit/' + court, { y })}">${esc(y)}</a></div>
         <h1>${esc(e.n)}</h1>
         <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(courtName(court))} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · No. ' + esc(e.no) : ''}</div>
-        <div class="subtabs case-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
+        ${ccitFlag(rec, byId, href('later'))}
+        <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
           <dl class="kv cc-meta">
             ${(e.pi || []).some(i => JD[i]) ? `<dt>Panel</dt><dd>${e.pi.map(judge).filter(Boolean).join(', ')}</dd>` : e.j ? `<dt>Panel</dt><dd>${esc(e.j)}</dd>` : ''}
@@ -170,8 +227,11 @@
           <p class="muted-line cc-src">${e.src === 'court' ? 'From the court\'s own opinion feed (public-domain PDF).' : SRC}</p>
         </div>
         <div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>
+        ${rec && rec.l && rec.l.length ? `<div class="case-panel" data-panel="later"${tab === 'later' ? '' : ' hidden'}>${ccitList(rec, id)}</div>` : ''}
         ${sc.length ? `<div class="case-panel" data-panel="sc"${tab === 'sc' ? '' : ' hidden'}><p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></div>` : ''}
         </div></div></div>`;
+      const fb = app.querySelector('.cc-status .cit-flag');
+      if (fb) fb.addEventListener('click', () => { const pop = app.querySelector('.cc-status .cit-pop'); pop.hidden = !pop.hidden; fb.setAttribute('aria-expanded', String(!pop.hidden)); });
       mountSplit(document.getElementById('cc-split'), id);
       mountCert(document.getElementById('cc-cert'), id);
       if (/^\d+$/.test(String(id))) loadScriptOnce('app-code.js').then(() => window.LexCode.mountCase(document.getElementById('cc-usc'), `${court}-${(e.d || '').slice(0, 4)}`, String(id))).catch(() => {});
@@ -189,6 +249,8 @@
         }
       };
       app.querySelectorAll('.case-tabs [data-tab]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); showTab(a.dataset.tab); }));
+      const lt = app.querySelector('.cc-later');
+      if (lt) lt.addEventListener('click', ev => { ev.preventDefault(); history.replaceState(null, '', lt.getAttribute('href')); showTab('later'); });
       if (tab) showTab(tab);
       document.title = `${e.n} (${courtName(court)} ${y}) · Lex Constitutio`;
     }).catch(() => viewNF());

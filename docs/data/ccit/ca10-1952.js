@@ -1,0 +1,1 @@
+window.CCIT=window.CCIT||{};window.CCIT_G=window.CCIT_G||{};(function(d){Object.assign(window.CCIT_G,d._);delete d._;Object.assign(window.CCIT,d);})({"230307":{"s":"g","p":0,"n":0,"ng":0,"f":[["g",0,"Affirmed by the Supreme Court",null,"","v",["s","scdb/1952-050"]]],"l":[]},"_":{}});

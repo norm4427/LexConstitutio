@@ -1,0 +1,1 @@
+window.CCIT=window.CCIT||{};window.CCIT_G=window.CCIT_G||{};(function(d){Object.assign(window.CCIT_G,d._);delete d._;Object.assign(window.CCIT,d);})({"203317":{"s":"r","p":1,"n":0,"ng":0,"f":[["r",1,"Reversed in part by the Supreme Court",null,"","v",["s","2009/08-240"]]],"l":[]},"_":{}});

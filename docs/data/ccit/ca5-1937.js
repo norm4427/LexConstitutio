@@ -1,0 +1,1 @@
+window.CCIT=window.CCIT||{};window.CCIT_G=window.CCIT_G||{};(function(d){Object.assign(window.CCIT_G,d._);delete d._;Object.assign(window.CCIT,d);})({"6973470":{"s":"r","p":0,"n":0,"ng":0,"f":[["r",0,"Reversed by the Supreme Court",null,"","v",["s","scdb/1937-056"]]],"l":[]},"_":{}});

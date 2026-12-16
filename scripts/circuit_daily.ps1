@@ -19,18 +19,27 @@ if ($busy -match 'build_circuits\.py') { 'build_circuits.py is running; index le
 if ($LASTEXITCODE -ne 0) { "build_circuits.py failed ($LASTEXITCODE)"; exit 1 }
 & $py -u scripts/build_circuit_judges.py   # judge pages follow the index
 if ($LASTEXITCODE -ne 0) { "build_circuit_judges.py failed ($LASTEXITCODE)" }
+# good-law status (build_circuit_citator.py), Mondays only to keep the repository from churning: read only the new opinions,
+# then rebuild docs/data/ccit (about 30 MB). Waits until the first full
+# read (launcher item 28) has finished, which writes data/raw/citator_circuit/FULL; data/raw/citator_circuit/PAUSED skips it.
+$cc = @()
+if ((Get-Date).DayOfWeek -eq 'Monday' -and (Test-Path "$repo\data\raw\citator_circuit\FULL") -and -not (Test-Path "$repo\data\raw\citator_circuit\PAUSED") -and -not ($busy -match 'build_circuit_citator\.py')) {
+  & $py -u scripts/build_circuit_citator.py --fetch --workers 4 | Select-Object -Last 1
+  & $py -u scripts/build_circuit_citator.py | Select-Object -Last 1
+  if ($LASTEXITCODE -ne 0) { "build_circuit_citator.py failed ($LASTEXITCODE)" } else { $cc = @('docs/data/ccit', 'docs/data/ccit-flags.js') }
+}
 # new decisions must reach the header search too (docs/data/sx is built from circuit-index and circuit-judges)
 $sx = @()   # empty array: no extra path for git
 & $py -u scripts/build_search_v2.py | Select-Object -Last 1
 if ($LASTEXITCODE -ne 0) { "build_search_v2.py failed ($LASTEXITCODE)" } else { $sx = @('docs/data/sx') }
-git add docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx
+git add docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx $cc
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
   & $sh scripts/stamp.sh | Out-Null
   & $py scripts/fix_text.py | Out-Null
-  git add docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx
+  git add docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx $cc
   # commit only these paths (other sessions share the checkout and may have their own staged files)
-  git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx
+  git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx $cc
   git push -q origin main
   if ($LASTEXITCODE -ne 0) { git pull -q --rebase --autostash origin main; git push -q origin main }
   'committed and pushed'

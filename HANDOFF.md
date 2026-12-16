@@ -18,6 +18,16 @@
 - Publishing AI abstracts (`local_llm_abstracts.py --publish`) and tags still needs a session's spot-check; the jobs only fill
   the review stores.
 
+## Dec 16, 2026: good-law status for circuit decisions
+
+- Court of appeals case pages show a KeyCite-style status (red reversed/vacated/overruled/abrogated, striped red in part or on
+  other grounds, orange superseded/disapproved, green affirmed, gray no negative history) with the later decision's own words,
+  a "Cited by" tab, and flags beside circuit links in lists. Built by `scripts/build_circuit_citator.py` from every circuit
+  opinion on the R2 mirror; data in `docs/data/ccit/` and `ccit-flags.js`. Sources: Supreme Court review records, subsequent-history
+  notes written into later citations, and the same court saying it overrules a decision. Sentence-level "questioned/limited"
+  signals are withheld until the local model confirms them (`scripts/local_llm_ccit.py`, launcher item 29).
+- PC: launcher item 28 does the first full read (no GPU), then `circuit_daily.ps1` refreshes it on Mondays.
+
 ## Earlier handoff (Dec 7, 2026)
 
 This is where to pick the work up in a new chat. Read it first. Other files to know about:
