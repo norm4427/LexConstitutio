@@ -338,7 +338,7 @@
         ['nd', 'n\\.?\\s?d\\.?\\s*cent(?:ury|\\.)?\\s*code(?:\\s*ann\\.?)?|n\\.?d\\.?c\\.?c\\.?', '(?<k>(?<p>\\d{1,2}(?:\\.\\d)?)' + H + '\\d{1,3}(?:\\.\\d)?' + H + '\\d{1,3}(?:\\.\\d{1,3})?)', 'U'],
         ['oh', 'ohio\\s+rev(?:ised|\\.)?\\s*code(?:\\s*ann\\.?)?|r\\.?\\s?c\\.', '(?<k>(?<p>\\d{3,4})\\.\\d{2,3}(?:\\.\\d{1,3})?)', 'U'],
         ['ok', '(?<p>\\d{1,2}[a-z]?)\\s*(?:o\\.?\\s?s\\.?|okla\\.?\\s*stat\\.?)(?:\\s*ann\\.?)?|okla(?:homa|\\.)?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?,?\\s*tit(?:le|\\.)?\\s*(?<p2>\\d{1,2}[a-z]?)', '(?<k>\\d{1,4}[a-z]?(?:[-.]\\d{1,3}[a-z]?)?)', 'L'],
-        ['ri', 'r\\.?\\s?i\\.?\\s*gen(?:eral|\\.)?\\s*laws(?:\\s*ann\\.?)?|g\\.\\s?l\\.\\s*1956', '(?<k>(?<p>\\d{1,2})' + H + '\\d{1,3}(?:\\.\\d{1,2})?' + H + '\\d{1,3}(?:\\.\\d{1,3})?(?:\\.\\d)?)', 'U'],
+        ['ri', 'r\\.?\\s?i\\.?\\s*gen(?:eral|\\.)?\\s*laws(?:\\s*ann\\.?)?|g\\.\\s?l\\.\\s*1956', '(?<k>(?<p>\\d{1,2}(?:[a-z]|\\.\\d+)?)' + H + '\\d+[a-z]?(?:\\.\\d+)*' + H + '\\.?\\d+(?:\\.\\d+)*[a-z]?)', 'U'],
         ['sc', 's\\.?\\s?c\\.?\\s*code(?:\\s*ann\\.?)?(?:\\s*laws)?', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,3}(?:\\.\\d{1,2})?' + H + '\\d{1,4}(?:\\.\\d{1,2})?)', 'U'],
         ['sd', 's\\.?\\s?d\\.?\\s*codified\\s+laws(?:\\s*ann\\.?)?|sdcl', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '\\d{1,3}[a-z]?(?:\\.\\d{1,2})?' + H + '\\d{1,3}(?:\\.\\d{1,3})?[a-z]?)', 'U'],
         ['vt', '(?<p>\\d{1,2}[a-z]?)\\s*v\\.?\\s?s\\.?\\s?a\\.?|vt\\.?\\s*stat(?:utes|\\.)?\\s*ann\\.?,?\\s*tit(?:le|\\.)?\\s*(?<p2>\\d{1,2}[a-z]?)', '(?<k>\\d{1,5}[a-z]{0,2}(?:' + H + '\\d{1,4}[a-z]?)?)', 'L'],
@@ -512,6 +512,10 @@
 
   /* ------------------------------------------------------------ #/code/<title>/<section>[/<sub>] */
   function viewSection(t, k, sub, params) {
+    if (t === 'ri21' && k === '21-28-12-5.5') {
+      location.replace(secHref(t, '21-28.12-5.5'));
+      return;
+    }
     // Old links to this excerpt belong to the section that quotes it.
     if (t === 'id66' && k === '18-214') {
       location.replace(secHref(t, '66-337', '4'));
@@ -564,7 +568,8 @@
         <div class="crumbs"><button class="code-toc-btn" id="code-toc-btn" aria-controls="code-toc" title="Browse nearby sections">☰ Contents</button>${crumbs}</div>
         <h1><span class="code-cite">${esc(cite(t, k))}</span> ${esc(s.h)}</h1>
         ${J?.historical ? `<div class="code-status">Historical edition · ${esc(J.edition)}. Check the current state code for later changes.</div>` : J?.key === 'co' ? `<div class="muted-line">${esc(J.law)}</div>` : ''}
-        ${s.versions?.length ? '<p class="muted-line">The source lists multiple texts under this number. Compare the entries below and check their effective dates.</p>' : ''}
+        ${s.editionNote ? `<p class="muted-line">${esc(s.editionNote)}</p>` : ''}
+        ${s.versions?.length ? '<p class="muted-line">Compare the versions below and check their effective dates.</p>' : ''}
         ${s.st ? `<div class="code-status">${esc({ repealed: 'Repealed', transferred: 'Transferred', omitted: 'Omitted', renumbered: 'Renumbered', reserved: 'Reserved', vacant: 'Vacant' }[s.st] || s.st)}${s.st === 'transferred' || s.st === 'renumbered' ? ': see the note below for where it went' : ''}</div>` : ''}
         ${flagHtml(UNC(t, k))}
         ${tab === 'text' ? holdHtml((window.USC_HOLD || {})[`${t}/${k}`]) : ''}
@@ -669,13 +674,22 @@
     return out.join('.');
   }
 
+  function statuteBlock(x, sub) {
+    if (typeof x[2] === 'string' && x[2].startsWith('<table class="usc-statute-table">'))
+      return '<div class="usc-b usc-table-wrap" tabindex="0">' + x[2] + '</div>';
+    const hit = sub && (x[1] === sub || x[1].startsWith(sub + '/'));
+    const anchor = sub !== undefined && x[1] ? ` data-a="${esc(x[1])}"` : '';
+    return `<p class="usc-b d${Math.min(x[0], 6)}${hit ? ' hit' : ''}"${anchor}>${x[2]}</p>`;
+  }
+
   function paneText(pane, t, k, s, sub, cnt) {
     const b = s.b || [];
     const versions = (s.versions || []).map(v => `<details class="code-version"><summary>Also printed under this number · ${esc(v.h || v.n)}${v.st ? ' (' + esc(v.st) + ')' : ''}</summary>
-      <div class="usc-text">${v.b.map(x => `<p class="usc-b d${Math.min(x[0], 6)}">${x[2]}</p>`).join('')}</div>
+      ${v.editionNote ? `<p class="muted-line">${esc(v.editionNote)}</p>` : ''}
+      <div class="usc-text">${v.b.map(x => statuteBlock(x)).join('')}</div>
       ${v.src ? `<p class="usc-src">${v.src}</p>` : ''}</details>`).join('');
     const statusNote = (s.notes || []).find(n => /removalDescription|codification|transfer/i.test(n[0]));
-    pane.innerHTML = (b.length ? `<div class="usc-text">${b.map(x => `<p class="usc-b d${Math.min(x[0], 6)}${sub && (x[1] === sub || x[1].startsWith(sub + '/')) ? ' hit' : ''}"${x[1] ? ` data-a="${esc(x[1])}"` : ''}>${x[2]}</p>`).join('')}</div>` : '')
+    pane.innerHTML = (b.length ? `<div class="usc-text">${b.map(x => statuteBlock(x, sub || '')).join('')}</div>` : '')
       + (!b.length && statusNote ? `<div class="usc-text"><p>${statusNote[2].replace(/^<p>|<\/p>$/g, '')}</p></div>` : '')
       + (s.src ? `<p class="usc-src"><b>Source:</b> ${s.src}</p>` : '')
       + versions + `<div id="code-nod-preview"></div>`

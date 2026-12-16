@@ -52,6 +52,9 @@ a.code-title:hover { border-color: var(--accent); }
 .code-tabs small { opacity: .7; margin-left: 3px; font-size: 11.5px; }
 .usc-text { font-family: var(--serif); font-size: 17.5px; line-height: 1.6; margin: 14px 0; }
 .usc-b { margin: 0 0 10px; }
+.usc-table-wrap { max-width: 100%; overflow-x: auto; }
+.usc-statute-table { border-collapse: collapse; width: 100%; font-size: .94em; }
+.usc-statute-table td { padding: 5px 8px; border: 1px solid var(--line); vertical-align: top; }
 .usc-b.d1 { margin-left: 0; } .usc-b.d2 { margin-left: 1.4em; } .usc-b.d3 { margin-left: 2.8em; } .usc-b.d4 { margin-left: 4.2em; } .usc-b.d5 { margin-left: 5.6em; } .usc-b.d6 { margin-left: 7em; }
 .usc-b .usc-num { font-family: var(--sans); font-size: 14px; color: var(--accent); }
 .usc-b .usc-sh { font-style: italic; }

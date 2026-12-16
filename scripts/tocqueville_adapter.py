@@ -219,11 +219,11 @@ def join_lines(lines, dre):
     return [l.replace('\xad', '') for l in out]
 
 
-def blocks(lines, dots, romandot):
+def blocks(lines, dots, romandot, *, join=True):
     """Plain lines -> [[depth, anchor, html]] with subdivisions nested from their leading labels."""
     out, stack = [], []
     dre = re.compile(dots) if dots else None
-    joined = join_lines(lines, dre)
+    joined = join_lines(lines, dre) if join else lines
     for ln in joined:
         labs, rest = [], ln
         for _ in range(3):
@@ -832,17 +832,23 @@ def build(st):
     _OC = or_case
     cfg = CFG[st]
     db = sqlite3.connect(str(DATA / f'us-{st}.sqlite'))
-    if st == 'nj':
-        from newjersey_adapter import load
-        tree, meta = load(db, cfg['code'])
+    finds = []
+    if st == 'ri':
+        import rhode_island_adapter as ri
+        meta = (cfg['body'], ri.HOME, 'General Laws pages saved December 14–16, 2026')
+        (titles, chmap, total, stats), finds = ri.build(U, write_jur, db, cfg)
     else:
-        tree = Tree(db, cfg['code'])
-        meta = db.execute('select source,source_url,current_to from codes where code_id=?', (cfg['code'],)).fetchone()
-    if st == 'id':
-        idaho_chapter_28(tree)
-        idaho_reference(tree)
-    titles, chmap, total, stats = build_statutes(st, cfg, tree, or_case, U, write_jur)
-    del tree
+        if st == 'nj':
+            from newjersey_adapter import load
+            tree, meta = load(db, cfg['code'])
+        else:
+            tree = Tree(db, cfg['code'])
+            meta = db.execute('select source,source_url,current_to from codes where code_id=?', (cfg['code'],)).fetchone()
+        if st == 'id':
+            idaho_chapter_28(tree)
+            idaho_reference(tree)
+        titles, chmap, total, stats = build_statutes(st, cfg, tree, or_case, U, write_jur)
+        del tree
     state_name = cfg['name'].replace(' and Constitution', '')
     cons = None if cfg['skipcons'] else build_cons(st, cfg, db, or_case, U, write_jur)
     cmeta = db.execute("select source_url,current_to from codes where kind='constitution'").fetchone()
@@ -882,7 +888,13 @@ def build(st):
            'oh': 'https://codes.ohio.gov/ohio-revised-code/section-{k}', 'sd': 'https://sdlegislature.gov/Statutes/{k}', 'wv': 'https://code.wvlegislature.gov/{k}/'}.get(st)
     if sec:
         jur['sec'] = sec
-    finds = []
+    if st == 'ri':
+        jur['textOnly'] = 1
+        jur['law'] = meta[2] + '. Constitution saved October 26, 2026.'
+        jur['src'] = ('Rhode Island General Assembly, General Laws. Some sections have future or contingent '
+                      'effective dates. Check the source for applicability and accompanying notes. '
+                      'Constitution and labeled October 14, 2026 copies via the Tocqueville Project '
+                      '(CC BY 4.0, huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
     if st == 'id':
         finds.append(['Portable Benefit Plan Act', 'id44', '44-2801', 1])
         jur['law'] = 'Chapter PDFs saved October 17, 2026. Title 44, chapter 28 saved December 16, 2026. Constitution saved October 26, 2026.'

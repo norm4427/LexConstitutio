@@ -427,7 +427,7 @@ TQ_SPEC = {   # state: (prefix, number [named groups k = key, p = title/chapter 
     'ok': (r'(?:(?P<p>\d{1,2}[A-Z]?)\s+(?:O\.\s?S\.|Okla\.\s?Stat\.)(?:\s?Ann\.)?(?:\s?(?:Supp\.\s?)?\d{4})?|Okla\.\s?Stat\.(?:\s?Ann\.)?,?\s*tit\.\s?(?P<p2>\d{1,2}[A-Z]?))',
            r'(?P<k>\d{1,4}[A-Z]?(?:[-.]\d{1,3}[A-Za-z]?)?)', 1990, True, None),
     'ri': (r'(?:R\.\s?I\.\s?Gen\.\s?Laws(?:\s?Ann\.)?|Rhode\s+Island\s+General\s+Laws|G\.\s?L\.\s?1956|Gen\.\s?Laws\s+1956)',
-           r'(?P<k>(?P<p>\d{1,2})H\d{1,3}(?:\.\d{1,2})?H\d{1,3}(?:\.\d{1,3})?(?:\.\d)?)', 1990, False, None),
+           r'(?P<k>(?P<p>\d{1,2}(?:[A-Z]|\.\d+)?)H\d+[A-Z]?(?:\.\d+)*H\.?\d+(?:\.\d+)*[A-Z]?)', 1990, False, None),
     'sc': (r'(?:S\.\s?C\.\s?Code(?:\s?Ann\.)?(?:\s?Laws)?|South\s+Carolina\s+Code(?:\s+of\s+Laws)?(?:\s+Ann\.)?|Code\s+of\s+Laws\s+of\s+South\s+Carolina)',
            r'(?P<k>(?P<p>\d{1,2}[A-Z]?)H\d{1,3}(?:\.\d{1,2})?H\d{1,4}(?:\.\d{1,2})?)', 1990, False, None),
     'sd': (r'(?:S\.\s?D\.\s?Codified\s+Laws(?:\s?Ann\.)?|SDCL)',
@@ -442,7 +442,7 @@ TQ_SPEC = {   # state: (prefix, number [named groups k = key, p = title/chapter 
 TQ_KW = {'al': ('Ala', 'Code of Alabama'), 'ak': ('Alaska', 'AS ', 'A.S.'), 'de': ('Del.', 'Delaware'), 'hi': ('Haw', 'HRS'), 'id': ('Idaho', 'I.C.', 'I. C.'),
          'in': ('Ind', 'IC ', 'I.C.'), 'ks': ('Kan', 'K.S.A', 'KSA'), 'la': ('La.', 'Louisiana', 'LSA'), 'md': ('Md.',), 'ma': ('Mass', 'M.G.L', 'G.L.', 'MGL'),
          'mt': ('Mont', 'MCA'), 'nh': ('N.H.', 'RSA', 'New Hampshire'), 'nj': ('N.J', 'N. J', 'NJSA', 'New Jersey'), 'nm': ('N.M', 'NMSA', 'New Mexico'),
-         'nd': ('N.D', 'North Dakota'), 'oh': ('Ohio', 'R.C.', 'R. C.'), 'ok': ('Okla', 'O.S.', 'O. S.'), 'ri': ('R.I.', 'Rhode', 'G.L.'), 'sc': ('S.C.', 'South Carolina'),
+         'nd': ('N.D', 'North Dakota'), 'oh': ('Ohio', 'R.C.', 'R. C.'), 'ok': ('Okla', 'O.S.', 'O. S.'), 'ri': ('R.I.', 'R. I.', 'Rhode', 'G.L.', 'G. L.', 'Gen. Laws 1956'), 'sc': ('S.C.', 'South Carolina'),
          'sd': ('S.D', 'SDCL', 'South Dakota'), 'vt': ('Vt.', 'V.S.A', 'V. S. A'), 'wv': ('W. Va', 'W.Va', 'West Virginia'), 'il': ('ILCS', 'Ill. Comp')}
 TQ_KW.update(co=('Colo', 'C.R.S.'), ga=('Ga.', 'Georgia', 'OCGA', 'O.C.G.A'),
              ar=('Ark.', 'Arkansas'), ms=('Miss.', 'Mississippi'), tn=('Tenn', 'T.C.A.'))

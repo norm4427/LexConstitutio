@@ -36,6 +36,13 @@ def check_historical_text(k, sec, status):
         assert 'SB2301SG.htm' in sec['src'], k
     elif k == 'tn67/67-3-1004':
         assert status == sec['st'] == 'repealed' and len(sec['b']) == 1, k
+    elif k == 'ri19/19-14.4-5.1':
+        assert not status and 'October 14, 2026' in sec['h'], k
+        assert 'January 1, 2027' in sec['editionNote'] and sec['versions'][0]['st'] == 'repealed', k
+    elif k == 'ri11/11-1-2':
+        assert 'until July 1, 2027' in sec['h'] and 'July 1, 2027' in sec['versions'][0]['h'], k
+    elif k == 'ri2/2-7-3':
+        assert any(b[2].startswith('<table class="usc-statute-table">') for b in sec['b']), k
 
 
 def main():
@@ -48,6 +55,13 @@ def main():
                 'ar5/5-1-101': 'Arkansas Criminal Code', 'tn1/1-1-101': 'Tennessee code commission',
                 'ms1/1-1-101': 'compilation',
                 'id44/44-2801': 'Portable Benefit Plan Act',
+                'ri12/12-34-1': 'Protect Our Courts Act',
+                'ri6a/6A-9-102': 'Chapter 9 definitions',
+                'ri40.1/40.1-5.5-1': 'Oversight of Artificial Intelligence',
+                'ri7/7-16.1-101': 'Uniform Limited Liability Company Act',
+                'ri19/19-14.4-5.1': 'A check casher may defer',
+                'ri11/11-1-2': 'more than one year',
+                'ri2/2-7-3': 'Total Nitrogen',
                 'id44/44-2802': 'Unemployment insurance',
                 'id44/44-2803': 'opt-out of such withholdings',
                 'id44/44-2804': 'applicable tax year',
