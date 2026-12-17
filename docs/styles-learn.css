@@ -227,3 +227,17 @@ a.done .syl-wn { background: var(--accent); border-color: var(--accent); color: 
 .rq-quote p { margin: 0 0 4px; font-family: var(--serif, Georgia, serif); font-size: 16.5px; line-height: 1.55; }
 .rq-quote footer { font-size: 13px; color: var(--ink-2); }
 .rq-link { font-size: 13px; margin: 4px 0 0; }
+
+/* "Studied in" on case pages, case links in the doctrine text, and the cases a Guide card names (data/learn-links.js) */
+.lrn-grp + .lrn-grp { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.lrn-grp h5 { margin: 0 0 2px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); cursor: help; }
+.lrn-panel .mini-list li { padding: 7px 0; }
+.lrn-panel .mini-list a.t { font-size: 14.5px; }
+.lrn-more summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.lrn-more details[open] summary { margin-bottom: 4px; }
+.doc-body a.doc-case { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); text-underline-offset: 2px; }
+.doc-body a.doc-case:hover { color: var(--accent); }
+.qm-gcases { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin-top: 16px; }
+.qm-gk { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--ink-3); }
+.qm-gcases a { font: 500 14.5px var(--serif); padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); }
+.qm-gcases a:hover { border-color: var(--accent); color: var(--accent); }

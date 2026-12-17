@@ -1796,6 +1796,32 @@
       maj: vs.filter(x => x.vote === 'majority').map(x => [name(x), flag(x)]), min: vs.filter(x => x.vote === 'minority').map(x => [name(x), flag(x)]) };
   }
 
+  /* "Studied in" on a case page: the course outline weeks, Guide topics, doctrine sections and flashcard decks that take up
+     the case, from data/learn-links.js (scripts/build_learn_links.py). Hidden when the case is not in Learning. */
+  function mountCaseLearn(el, id) {
+    if (!el) return;
+    const tk = routeToken;
+    loadData('learn-links', 'LEARN_LINKS').then(L => {
+      const r = L && L.c[id];
+      if (!r || tk !== routeToken || !el.isConnected) return;
+      const T = L.T, lab = k => T[k] || '';
+      const guide = [...new Set([...(r.g || []), ...(r.q || []).map(q => lab('q:' + q))].filter(Boolean))];
+      const row = (href, t, m) => `<li><a class="t" href="${esc(href)}">${esc(t)}</a>${m ? `<div class="m">${esc(m)}</div>` : ''}</li>`;
+      const more = (items, n) => items.length <= n ? items.join('') : items.slice(0, n).join('') + `<li class="lrn-more"><details><summary>${items.length - n} more</summary><ul class="mini-list">${items.slice(n).join('')}</ul></details></li>`;
+      const grp = (h, tip, items, n) => items.length ? `<div class="lrn-grp"><h5 title="${esc(tip)}">${h}</h5><ul class="mini-list">${more(items, n)}</ul></div>` : '';
+      const ol = (r.o || []).map(([co, w]) => row(`#/syllabi/${co}/${w}`, `${lab('o:' + co)}, week ${w}`, lab(`w:${co}/${w}`)));
+      const gd = guide.map(g => row(`#/guide/${g}`, lab('g:' + g), (r.g || []).includes(g) ? 'A key case in this topic' : 'Named in a Guide flashcard'));
+      const dc = (r.s || []).map(([pt, sc]) => row(`#/doctrine/${pt}/${sc}`, lab(`s:${pt}/${sc}`), 'A key case in this section'));
+      const fc = (r.f || []).map(([d, n]) => row(`#/quiz/study/${d}`, lab('f:' + d), `${n} card${n === 1 ? '' : 's'} on this case · Study`));
+      el.innerHTML = `<h4>Studied in</h4>
+        ${grp('Course outlines', 'Weeks of the site’s law school course outlines that assign this case', ol, 3)}
+        ${grp('Guide', 'Beginner’s Guide topics that teach this case', gd, 3)}
+        ${grp('Advanced doctrine', 'Doctrine sections that list this case as a key case', dc, 3)}
+        ${grp('Flashcards', 'Flashcard decks with cards on this case', fc, 2)}`;
+      el.hidden = false;
+    }).catch(() => {});
+  }
+
   function renderCase(S, id, K, I, AI, params) {
     if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
     const dk = (K && K.cases.find(e => e.id === id || id.endsWith('/' + e.d))) || null;
@@ -1882,12 +1908,14 @@
           ${(() => { const m = I && I.c[c.id]; return m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''; })()}
           <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
         </dl><div id="case-below" hidden></div><div id="case-usc" hidden></div><div id="case-subj" hidden></div><div id="case-vote"></div></div>
+        <div class="panel lrn-panel" id="case-learn" hidden></div>
         <div class="panel" id="case-opinions" hidden><h4>Opinions</h4><ul class="mini-list"></ul></div>
         <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case →</a></div>
       </aside>
     </div></div>`;
 
     if (window.LexCasebooks) LexCasebooks.mountCase(document.getElementById('case-cb'), c);   // "Add to casebook" (app-casebooks.js)
+    mountCaseLearn(document.getElementById('case-learn'), c.id);   // where the case is studied in Learning (data/learn-links.js)
     if (+c.t >= 2021 && c.dec) {
       const slot = document.getElementById('case-revisions');
       loadData('opinion-revisions', 'OPINION_REVISIONS').then(records => {
@@ -2684,6 +2712,20 @@
     const go = id => { const el = document.getElementById('sec-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     app.querySelectorAll('[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', `#/doctrine/${p.id}/${a.dataset.sec}`); go(a.dataset.sec); }));
     app.querySelector('[data-adv]').addEventListener('click', e => { e.preventDefault(); location.hash = '#/guide'; setTimeout(() => document.getElementById('advanced')?.scrollIntoView(), 300); });
+    // case names in the doctrine text link to their case pages, as scripts/build_learn_links.py matched them (data/learn-links.js)
+    { const tk = routeToken; loadData('learn-links', 'LEARN_LINKS').then(L => {
+      if (tk !== routeToken || !L || !L.d) return;
+      for (const s of p.sections) {
+        const m = L.d[`${p.id}/${s.id}`], body = m && app.querySelector(`#sec-${s.id} .doc-body`);
+        if (!body) continue;
+        body.querySelectorAll('em, i').forEach(el => {
+          const id = m[el.innerHTML];
+          if (!id || el.closest('a')) return;
+          const a = document.createElement('a'); a.className = 'doc-case'; a.href = '#/case/' + id;
+          el.replaceWith(a); a.appendChild(el);
+        });
+      }
+    }).catch(() => {}); }
     if (Q) mountQuiz(app, 'doctrine:' + p.id, Q.doctrine[p.id] || [], [...p.sections.flatMap(s => [...s.cases.map(c => c.n), ...s.excerpts.map(e => e.n)])]);
     mountDoctrineNarration();
     app.querySelectorAll('[data-expand-all]').forEach(b => b.addEventListener('click', () => {
@@ -4106,7 +4148,7 @@
             <div class="qm-front">${card.f}</div>
             <div class="qm-back" hidden>
               <div class="qm-answer">${card.b}</div>
-              ${card.g ? `<a class="qm-case" href="#/guide/${esc(card.t)}"><b>${esc(F0topics(F, card.t))}</b><span>From the Guide · Open this topic →</span></a>`
+              ${card.g ? `<div class="qm-gcases" data-gcard="${esc(card.id)}" hidden></div><a class="qm-case" href="#/guide/${esc(card.t)}"><b>${esc(F0topics(F, card.t))}</b><span>From the Guide · Open this topic →</span></a>`
                 : `<a class="qm-case" href="#/case/${esc(card.c)}"><b>${esc(info.n || '')}</b><span>${esc(info.cit || '')}${info.y ? ' · ' + info.y : ''} · Open the case page →</span></a>`}
             </div>
           </div>
@@ -4117,6 +4159,13 @@
           ${card.g ? `<p class="attrib" style="text-align:center">Guide cards use the Guide’s own text: its overviews (adapted from Wikipedia, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), quiz questions and explanations, and the OpenStax <i>American Government</i> readings (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</p>` : ''}
           ${card.g ? '' : `<p class="attrib" style="text-align:center">Card text is adapted from Oyez (oyez.org, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>), the Court’s official holdings, the <i>Constitution Annotated</i> (public domain), and this site’s doctrine notes.</p>`}
         </div></div>`;
+      const gEl = app.querySelector('.qm-gcases');   // the cases a Guide card names, linked to their pages (data/learn-links.js)
+      if (gEl) loadData('learn-links', 'LEARN_LINKS').then(L => {
+        const ids = (L && L.q[gEl.dataset.gcard]) || [];
+        if (!ids.length || !gEl.isConnected) return;
+        gEl.innerHTML = `<span class="qm-gk">Case${ids.length === 1 ? '' : 's'} in this card</span>${ids.map(id => `<a href="#/case/${esc(id)}">${esc(L.T['n:' + id] || id)}</a>`).join('')}`;
+        gEl.hidden = false;
+      }).catch(() => {});
       app.querySelector('.qm-show').addEventListener('click', reveal);
       app.querySelectorAll('.qm-grade').forEach(b => b.addEventListener('click', () => grade(+b.dataset.r)));
     };
