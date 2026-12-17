@@ -1,9 +1,9 @@
-Lex Constitutio open data, version 2026.12.15.2 (2026-12-15)
+Lex Constitutio open data, version 2026.12.17 (2026-12-17)
 
-Cite as: Lex Constitutio, Lex Constitutio open data: Supreme Court cases, overruled precedents, Term trends and constitutional law article metadata (version 2026.12.15.2, 2026-12-15), https://lexconstitutio.com/#/data
+Cite as: Lex Constitutio, Lex Constitutio open data: Supreme Court cases, overruled precedents, Term trends and constitutional law article metadata (version 2026.12.17, 2026-12-17), https://lexconstitutio.com/#/data
 
 Files and the version in which each last changed:
-  articles.csv  version 2026.12.15.2
+  articles.csv  version 2026.12.17
   cases.csv  version 2026.12.14
   overruled.csv  version 2026.12.14
   overruled.json  version 2026.12.14

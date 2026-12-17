@@ -205,7 +205,7 @@ def scan_match(a):
     if len(hits) != 1:
         return None
     ident, k, text = hits[0]
-    words = title_words(a['t'])
+    words = title_words(a.get('tf', a['t']))
     page = set(norm(text).split())
     if not words:
         return None

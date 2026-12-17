@@ -129,7 +129,7 @@ def need_fetch(dk, st, today, named):
     if s.get('disposed'):
         return False
     got = s.get('got', '')
-    if dk in named and named[dk] > got:
+    if dk in named and (named[dk] > got or (named[dk] == got and time.time() - s.get('ts', 0) > 3 * 3600)):
         return True
     if s.get('conf') and s['conf'] < today and s['conf'] >= got:
         return True
@@ -153,7 +153,7 @@ def fetch_one(dk, st, today):
     os.makedirs(DK, exist_ok=True)
     open(cache_path(dk), 'w', encoding='utf-8').write(h)
     disposed, conf = page_state(h)
-    st[dk] = {'got': today, 'disposed': disposed, 'conf': conf}
+    st[dk] = {'got': today, 'ts': int(time.time()), 'disposed': disposed, 'conf': conf}
     return True
 
 
@@ -279,7 +279,7 @@ def parse_order_text(text):
     out = {k: [] for k, _ in SECTIONS}
     for i, (pos, k) in enumerate(heads):
         end = heads[i + 1][0] if i + 1 < len(heads) else len(text)
-        for m in re.finditer(r'(?m)^\s*(\d{2}-\d{1,5})\s+[A-Z]', text[pos:end]):
+        for m in re.finditer(r'(?m)^\s*(\d{2}-\d{1,5})\s+\)?\s*[A-Z]', text[pos:end]):
             if m.group(1) not in out[k]:
                 out[k].append(m.group(1))
         if k == 'den':     # the denied list is also written as runs of numbers: "25-1234 25-1240 ..."

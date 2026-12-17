@@ -338,6 +338,14 @@ def build():
             if c[2] in split_of:
                 r['sp'] = split_of[c[2]]
             nlink += 1
+        if r['st'] == 'P':
+            # the docket page can lag the order list by a day: a petition an order list lists under CERTIORARI GRANTED (or
+            # summary dispositions) counts as granted (GVR'd) from that order day
+            for o in olist:
+                if r['d'] in o.get('gr', []) or r['d'] in o.get('gvr', []):
+                    r['st'], r['sd'] = ('G' if r['d'] in o.get('gr', []) else 'V'), o['date']
+                    r['_rows'] = [x for x in r['_rows'] if x[0] < o['date']]
+                    break
         if r['st'] != 'P' and r.get('sd'):
             hit = [o for o in by_date.get(r['sd'], []) if r['d'] in o.get('all', [])] or [o for o in by_date.get(r['sd'], []) if o['kind'] == 'list']
             if hit:

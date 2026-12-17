@@ -14,6 +14,7 @@ import collections, json, re, sys
 
 sys.path.insert(0, 'scripts')
 from titlecase import titlecase
+from title_clean import clean_title
 from local_llm_relevance import strong, load_store
 
 STOP = set('the and for with from that this into upon what when after over under about between against their there which '
@@ -78,7 +79,7 @@ def main():
     new_ids = {j['id'] for j in n['journals']}
     base = [a for a in d['articles'] if a['j'] not in new_ids]
     prev = {a['id']: a for a in d['articles'] if a['j'] in new_ids}
-    seen = {(a['j'], a['t'].lower()) for a in base}
+    seen = {(a['j'], x.lower()) for a in base for x in (a['t'], a.get('tf')) if x}
     kept, waiting, dropped, nocount, badex = [], 0, 0, 0, 0
     for a in n['articles']:
         if not strong(a):
@@ -96,6 +97,9 @@ def main():
                 old = dict(old, c=c)
             kept.append(old); continue
         a = dict(a, t=titlecase(demojibake(a['t'])), ab=demojibake(a.get('ab') or ''))
+        c = clean_title(a['t'])           # drop digest headings and case citations (title_clean.py); tf keeps the title as published
+        if c:
+            a['tf'], a['t'] = a['t'], c
         if a['j'] in wp and a['ab'] and not excerpt_ok(a):
             a['ab'] = ''; badex += 1
         if a.get('rv') or a.get('cx'):
