@@ -163,3 +163,24 @@
 .dc-pend-intro { font-size: 14px; color: var(--ink-2); margin: 0 0 4px; }
 .dc-pend .attrib { margin: 12px 0 0; }
 @media (max-width: 640px) { .dc-pend { padding: 14px 14px 10px; } }
+/* The text: constitutional clauses, U.S. Code sections and key opinion passages (app-doctrines.js renderTexts) */
+.dc-texts { margin: 18px 0 2px; }
+.dc-texts > summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; font-size: 14px; }
+.dc-texts > summary::-webkit-details-marker { display: none; }
+.dc-texts > summary::before { content: "▸"; color: var(--ink-3); font-size: 12px; transition: transform .15s; }
+.dc-texts[open] > summary::before { transform: rotate(90deg); }
+.dc-texts > summary b { font: 500 16px/1.2 var(--serif); }
+.dc-texts > summary span { font-size: 12.5px; color: var(--ink-3); }
+.dc-tx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; margin-top: 10px; }
+.dc-tx { margin: 0; padding: 11px 14px 10px; border: 1px solid var(--line); border-left: 3px solid var(--hue, var(--g)); border-radius: 10px; background: var(--bg-elev); display: flex; flex-direction: column; min-width: 0; }
+.dc-tx figcaption { display: grid; gap: 1px; margin-bottom: 6px; }
+.dc-tx figcaption small { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-tx figcaption a { font: 500 15px/1.25 var(--serif); color: var(--ink); }
+.dc-tx figcaption a:hover { color: var(--accent); }
+.dc-tx blockquote { margin: 0; font: 15px/1.5 var(--serif); color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.dc-tx.all blockquote { display: block; -webkit-line-clamp: unset; }
+.dc-tx blockquote mark { background: color-mix(in srgb, var(--hue, var(--g)) 22%, transparent); color: var(--ink); border-radius: 2px; padding: 0 1px; }
+.dc-tx-by { font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+.dc-tx-more { align-self: flex-start; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 12.5px; cursor: pointer; }
+.dc-tx-credit { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; }
+@media (max-width: 760px) { .dc-tx-grid { grid-template-columns: 1fr; } .dc-tx blockquote { font-size: 14.5px; } }

@@ -48,3 +48,13 @@ material by the stances people take. Claude was given latitude to improve the pl
 - `scripts/doctrine_minor.py` lists about 90, each with a parent major doctrine, an AI-written blurb (labelled), leading cases by citation, a case-name/summary regex (kept only within the parent's case set or constitutional cases) and an article title/abstract regex limited to the parent's article topics.
 - `build_doctrines.py` builds them into the same data files with `minor: 1` and `parent`. Pages show crumbs to the parent; parent pages show a Narrower doctrines chip row; the index lists them under each parent. No camps for minors.
 - Some pages are thin (e.g. Munsingwear: 3 cases, no articles). Grow by adding cites or tightening regexes, then rebuild.
+
+## The text (Dec 17)
+
+- Jack asked for the Constitution's words on each doctrine, plus a U.S. Code quote where a statute applies and a key opinion
+  quote where a decision created or heavily shaped the doctrine.
+- Picks in `scripts/doctrine_texts.py` (all 125 pages: 34 major, 91 narrower; narrower pages without their own clauses show the
+  parent's). `scripts/build_doctrine_texts.py` checks every passage verbatim (Constitution: constitution.js; U.S. Code: R2 section
+  text; opinions: the site's opinion text, or the Caselaw Access Project static copy for cases without site text) and writes
+  docs/data/doctrine-texts.js. Scanned (OCR) opinions match word for word with stray scan marks ignored; those are listed on each
+  run and were checked by hand. Shown as "The text" panel above "Organize by" (open on wide screens, collapsed on phones).
