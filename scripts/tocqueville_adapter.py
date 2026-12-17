@@ -44,6 +44,10 @@ CFG = {
             code='us-al/code', cut='Ala. Code § ', tok=pre('-')),
     'ak': S('Alaska Statutes and Constitution', 'Alaska Stat.', 'Alaska Stat. §', '11.41.100', 'Alaska Const.', 'Alaska Legislature (akleg.gov)',
             code='us-ak/as', cut='AS ', tok=lambda k: k.split('.')[0].lstrip('0') or '0'),
+    # Arizona (Dec 17, Jack): the dataset's copy is a volunteer mirror of azleg.gov, published labelled until the official crawl
+    # (scripts/fetch_arizona_code.py) replaces it; the constitution comes from scripts/state_constitutions.py
+    'az': S('Arizona Revised Statutes and Constitution', 'Ariz. Rev. Stat.', 'Ariz. Rev. Stat. §', '13-3101', 'Ariz. Const.', 'Arizona Legislature (azleg.gov)',
+            code='us-az/ars', cut='A.R.S. § ', dots=r'([A-Z]|\d{1,3})\.\s+', tok=pre('-'), skipcons=True),
     'de': S('Delaware Code and Constitution', 'Del. Code', 'Del. Code Ann. tit. 11, §', '636', 'Del. Const.', 'Delaware General Assembly (delcode.delaware.gov)',
             code='us-de/code', codes=True, cut='§ ', tail=r'\s*\((\d+ Del\. (?:Laws|C\.)[^\n]*)\)\s*$', tok=None, tcite='Del. Code Ann. tit. {n},'),
     'hi': S('Hawaii Revised Statutes and Constitution', 'Haw. Rev. Stat.', 'Haw. Rev. Stat. §', '707-701', 'Haw. Const.', 'Hawaii Legislative Reference Bureau (data.capitol.hawaii.gov)',
@@ -91,6 +95,7 @@ CFG = {
     'il': S('Illinois Compiled Statutes and Constitution', 'ILCS', '720 ILCS', '5/9-1', 'Ill. Const.', 'Illinois General Assembly (ilga.gov)',
             tl='Chapter', code='us-il/ilcs', codes=True, cut='ILCS ', hist=r'^\(Source:', tok=None, bare=True, tcite='{n} ILCS'),
 }
+AZ_TITLES = {"1": "General Provision", "3": "Agriculture", "4": "Alcoholic Beverages and Alternative Nicotine Products", "5": "Amusements and Sports", "6": "Banks and Financial Institutions", "7": "Bonds", "8": "Child Safety", "9": "Cities and Towns", "10": "Corporations and Associations", "11": "Counties", "12": "Courts and Civil Proceedings", "13": "Criminal Code", "14": "Trusts, Estates and Protective Proceedings", "15": "Education", "16": "Elections and Electors", "17": "Game and Fish", "18": "Information Technology", "19": "Initiative, Referendum and Recall", "20": "Insurance", "21": "Juries", "22": "Justice and Municipal Courts", "23": "Labor", "25": "Marital and Domestic Relations", "26": "Military Affairs and Emergency Management", "27": "Minerals, Oil and Gas", "28": "Transportation", "29": "Partnership", "30": "Power", "31": "Prisons and Prisoners", "32": "Professions and Occupations", "33": "Property", "34": "Public Buildings and Improvements", "35": "Public Finances", "36": "Public Health and Safety", "37": "Public Lands", "38": "Public Officers and Employees", "39": "Public Records, Printing and Notices", "40": "Public Utilities and Carriers", "41": "State Government", "42": "Taxation", "43": "Taxation of Income", "44": "Trade and Commerce", "45": "Waters", "46": "Welfare", "47": "Uniform Commercial Code", "48": "Special Taxing Districts", "49": "The Environment"}
 SPECIAL_STATUS = {'in force': '', 'repealed': 'repealed', 'renumbered': 'renumbered', 'reserved': 'reserved', 'omitted': 'omitted', 'expired': 'expired',
                   'superseded': 'superseded', 'transferred': 'transferred', 'voided': 'voided'}
 KIND = {'title': 'title', 'subtitle': 'subtitle', 'chapter': 'chapter', 'subchapter': 'subchapter', 'part': 'part', 'subpart': 'subpart', 'division': 'division',
@@ -861,6 +866,9 @@ def build(st):
         else:
             tree = Tree(db, cfg['code'])
             meta = db.execute('select source,source_url,current_to from codes where code_id=?', (cfg['code'],)).fetchone()
+        if st == 'az':       # the mirror has no title names: the Legislature's title list (azleg.gov/arstitle, Dec 17, 2026)
+            for top in tree.kids[tree.root]:
+                top['heading'] = top['heading'] or AZ_TITLES.get(str(top['number']), '')
         if st == 'ma':
             import massachusetts_adapter as ma
             ma.reconcile(tree, db)
@@ -921,6 +929,13 @@ def build(st):
         if st == 'mt':
             jur['textOnly'] = 1
             finds.append(['Montana Plan Act', 'mt35', '35-31-101', 1])
+    if st == 'az':
+        jur['unofficial'] = 1
+        jur['law'] = 'Sections as read September 14, 2026 from a volunteer mirror of the Legislature’s site (ars.cactus.watch). Being replaced with text read from azleg.gov.'
+        jur['src'] = ('Arizona Revised Statutes, text from a volunteer mirror of the Arizona Legislature’s site (azleg.gov), as collected in the '
+                      'Tocqueville Project dataset (CC BY 4.0; huggingface.co/datasets/tocqueville-civic-library/tocqueville), which checked it against '
+                      '287 sections read from azleg.gov. Unofficial: check the Legislature’s site before relying on a section. '
+                      'No case annotations or publisher commentary.')
     if st == 'ma':
         jur['textOnly'] = 1
         jur['law'] = 'General Laws saved October 14–17, 2026. Compared with the December 14–17 legislative pages.'

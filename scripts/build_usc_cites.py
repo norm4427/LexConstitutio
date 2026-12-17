@@ -382,6 +382,8 @@ def _h(s):
 
 
 TQ_SPEC = {   # state: (prefix, number [named groups k = key, p = title/chapter token], since, section symbol required, post names)
+    'az': (r'(?:A\.\s?R\.\s?S\.|Ariz(?:ona|\.)\s?Rev(?:ised|\.)\s?Stat(?:utes|s?\.)(?:\s?Ann(?:otated|\.)?)?)',
+           r'(?P<k>(?P<p>\d{1,2})H\d{1,4}(?:\.\d{1,2})?(?:\.\d{1,2})?)', 1990, False, r'(?:A\.\s?R\.\s?S\.)'),
     'ky': (r'(?:KRS|K\.\s?R\.\s?S\.|Ky\.\s?Rev\.\s?Stat(?:s?\.)?(?:\s?Ann\.)?|Kentucky\s+Revised\s+Statutes(?:\s+Annotated)?)',
            r'(?P<k>(?P<p>\d{1,3}[A-Z]?)\.\d{1,6}[A-Z]?(?:H\d{1,5}[A-Z]?)?)', 1990, False, None),
     'mo': (r'(?:Mo\.\s?Rev\.\s?Stat(?:s?\.)?(?:\s?Ann\.)?|RSMo\.?|Missouri\s+Revised\s+Statutes|Revised\s+Statutes\s+of\s+Missouri)',
@@ -458,6 +460,7 @@ TQ_KW = {'al': ('Ala', 'Code of Alabama'), 'ak': ('Alaska', 'AS ', 'A.S.'), 'de'
          'sd': ('S.D', 'SDCL', 'South Dakota'), 'vt': ('Vt.', 'V.S.A', 'V. S. A'), 'wv': ('W. Va', 'W.Va', 'West Virginia'), 'il': ('ILCS', 'Ill. Comp')}
 TQ_KW.update(co=('Colo', 'C.R.S.'), ga=('Ga.', 'Georgia', 'OCGA', 'O.C.G.A'),
              ar=('Ark.', 'Arkansas'), ms=('Miss.', 'Mississippi'), tn=('Tenn', 'T.C.A.'))
+TQ_KW.update(az=('Ariz', 'A.R.S', 'A. R. S.'))
 TQ_KW.update(ky=('Ky.', 'Kentucky', 'KRS', 'K.R.', 'K. R.'), mo=('Mo.', 'Missouri', 'RSMo'),
              wy=('Wyo', 'W.S.', 'W. S.'), ne=('Neb',), me=('Me.', 'Maine', 'M.R.', 'M. R.', 'MRS'))
 TQ_RE = {}
@@ -497,6 +500,11 @@ _TQC = {'al': (r'Ala(?:bama|\.)', 2022, r'1901|1875|1868|1865|1819'), 'ak': (r'A
         'mt': (r'Mont(?:ana|\.)', 1973, r'1889'), 'nm': (r'N\.\s?M\.|New\s+Mexico', 1912, ''), 'nd': (r'N\.\s?D\.|North\s+Dakota', 1889, ''), 'oh': (r'Ohio', 1851, r'1802'),
         'ok': (r'Okla(?:homa|\.)', 1907, ''), 'ri': (r'R\.\s?I\.|Rhode\s+Island', 1986, r'1842'), 'sc': (r'S\.\s?C\.|South\s+Carolina', 1895, r'1868|1790|1776'),
         'sd': (r'S\.\s?D\.|South\s+Dakota', 1889, ''), 'wv': (r'W\.\s?Va\.|West\s+Virginia', 1872, r'1863')}
+# constitutions added Dec 17 (scripts/state_constitutions.py): same article/section form, plus the extra key shapes below
+_TQC.update({'ar': (r'Ark(?:ansas|\.)', 1874, r'1868|1864|1861|1836'), 'az': (r'Ariz(?:ona|\.)', 1912, ''), 'co': (r'Colo(?:rado|\.)', 1876, ''),
+             'ia': (r'Iowa', 1857, r'1846'), 'me': (r'Me\.|Maine', 1820, ''), 'mo': (r'Mo\.|Missouri', 1945, r'1875|1865|1820'),
+             'ms': (r'Miss(?:issippi|\.)', 1890, r'1869|1832|1817'), 'ne': (r'Neb(?:raska|\.)', 1875, r'1866'), 'tn': (r'Tenn(?:essee|\.)', 1870, r'1834|1796'),
+             'va': (r'(?<!West\s)(?<!W\.\s)(?<!W\.)(?:Va\.|Virginia)', 1971, r'1902|1869|1864|1851|1830|1776'), 'wy': (r'Wyo(?:ming|\.)', 1890, '')})
 _TQC_ART = r'[Aa]rt(?:icle|s?\.)?\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,3}(?:\.\d{1,2})?[a-z]?)(?![\w–-]|\.\d)' + _SUBS_N
 TQC_RE = {}
 for _st, (_nm, _yr, _skip) in _TQC.items():
@@ -512,6 +520,30 @@ NH_CONST2 = re.compile(r'(?<![\w.])[Pp](?:ar)?t\.?\s*(?P<part>II?|[12]|[Ff]irst|
 VT_CONST = re.compile(r'(?<![\w.])Vt\.\s?Const(?:itution|\.)?,?\s*(?:ch(?:apter|\.)\s*(?P<part>II?|[12]))\s*,?\s*(?:[Aa]rt(?:icle|\.)\s*(?P<art>\d{1,2})|(?:§|[Ss]ec(?:tion|\.))\s*(?P<sec>\d{1,2}))(?![\w–-]|\.\d)' + _SUBS_N)
 VT_CONST2 = re.compile(r'(?<![\w.])(?:[Cc]h(?:apter|\.)\s*(?P<part>II?|[12]))\s*,?\s*(?:[Aa]rt(?:icle|\.)\s*(?P<art>\d{1,2})|(?:§|[Ss]ec(?:tion|\.))\s*(?P<sec>\d{1,2}))(?![\w–-]|\.\d)' + _SUBS_N +
                        r'\s*,?\s*(?:of\s+)?(?:the\s+)?Vermont\s+Const(?:itution|\.)?')
+_CX_NUM = r'(?P<sec>\d{1,3}(?:\.\d{1,2})?[a-z]?)(?![\w–-]|\.\d)' + _SUBS_N
+CX_PART = {st: re.compile(r'(?<![\w.])' + nm + r'\s*Const(?:itution|\.)?\s*,?\s*[Aa]rt(?:icle|\.)?\s*(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:[Pp]t\.?|[Pp]art)\s*(?P<pt>\d)\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*' + _CX_NUM)
+           for st, nm in (('az', r'Ariz(?:ona|\.)'), ('me', r'(?:Me\.|Maine)'))}
+CX_AMEND = re.compile(r'(?<![\w.])Ark(?:ansas|\.)\s*Const(?:itution|\.)?\s*,?\s*[Aa]mend(?:ment|\.)?\s*(?P<am>\d{1,3})\s*,?\s*(?:(?:§§?|[Ss]ec(?:tion|\.)?)\s*' + _CX_NUM + ')?')
+CX_KY = (re.compile(r'(?<![\w.])(?:Ky\.|Kentucky)\s*Const(?:itution|\.)?\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,3}[A-Z]?)(?![\w–-]|\.\d)' + _SUBS_N),
+         re.compile(r'(?<![\w.])[Ss]ection\s+(?P<sec>\d{1,3}[A-Z]?)' + _SUBS_N + r'\s+of\s+the\s+Kentucky\s+Constitution'))
+CX_GA = re.compile(r'(?<![\w.])(?:Ga\.|Georgia)\s*Const(?:itution|\.)?(?:\s+of\s+1983)?\s*,?\s*[Aa]rt(?:icle|\.)?\s*(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<s>[IVXL]+|\d{1,2})\s*,?\s*(?:¶|[Pp]ara(?:graph|\.)?|[Pp]ar\.)\s*(?P<p>[IVXL]+|\d{1,2})(?![\w–-])' + _SUBS_N)
+CX_MA = (re.compile(r'(?<![\w.])(?:Mass\.|Massachusetts)\s*Const(?:itution|\.)?\s*,?\s*[Pp]t\.?\s*(?:1|I|[Ff]irst)\s*,?\s*[Aa]rt(?:icle|\.)?\s*(?P<a>\d{1,2}|[IVXL]+)(?![\w–-])' + _SUBS_N),
+         re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)?\s*(?P<a>\d{1,2}|[IVXL]+)\s+of\s+the\s+Massachusetts\s+Declaration\s+of\s+Rights' + _SUBS_N),
+         re.compile(r'(?<![\w.])(?:Mass\.|Massachusetts)\s*Const(?:itution|\.)?\s*,?\s*[Aa]mend(?:ment|s|\.)?\s*,?\s*[Aa]rt(?:icle|\.)?\s*(?P<am>\d{1,3}|[IVXLC]+)(?![\w–-])' + _SUBS_N),
+         re.compile(r'(?<![\w.])[Aa]rt(?:icle|\.)?\s*(?P<am>\d{1,3}|[IVXLC]+)\s+of\s+the\s+[Aa]mendments\s+to\s+the\s+Massachusetts\s+Constitution' + _SUBS_N))
+
+
+def _int(x):
+    if x.isdigit():
+        return int(x)
+    v, p = 0, 0
+    for ch in reversed(x.upper()):
+        n = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100}[ch]
+        v += -n if n < p else n
+        p = max(p, n)
+    return v
+
+
 NJ_CONST = re.compile(r'(?<![\w.])N\.\s?J\.\s?Const(?:itution|\.)?(?:\s+of\s+1947)?\s*,?\s*[Aa]rt(?:icle|\.)\s*(?P<rom>[IVXL]+)\s*,?\s*(?:(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<s>\d{1,2})\s*,?\s*)?(?:¶|[Pp]ara(?:graph|\.)|[Pp]ar\.)\s*(?P<p>\d{1,2})(?![\w–-]|\.\d)' + _SUBS_N)
 
 
@@ -684,6 +716,32 @@ def tq_scan(text, year, keys, hits, spans):
                 if k in keys and not any(x[0] <= m.start() < x[1] for x in spans):
                     bump(k, m.group('subs'), m.start(), m.end())
                     spans.append((m.start(), m.end()))
+    def cx(k, m):
+        if k in keys and not any(x[0] <= m.start() < x[1] for x in spans):
+            bump(k, m.group('subs') or '', m.start(), m.end())
+            spans.append((m.start(), m.end()))
+    for st, pat in CX_PART.items():
+        if year is None or year >= _TQC[st][1]:
+            for m in pat.finditer(text):
+                rom = m.group('rom')
+                rom = WA_ROM[int(rom)] if rom.isdigit() and int(rom) < len(WA_ROM) else rom.upper()
+                cx(f"{st}cons/{rom}P{m.group('pt')}-{m.group('sec').lower()}", m)
+    if year is None or year >= 1874:
+        for m in CX_AMEND.finditer(text):
+            cx(f"arcons/AM{m.group('am')}" + (f"-{m.group('sec').lower()}" if m.group('sec') else ''), m)
+    if year is None or year >= 1891:
+        for pat in CX_KY:
+            for m in pat.finditer(text):
+                cx(f"kycons/{m.group('sec').upper()}", m)
+    if year is None or year >= 1983:
+        for m in CX_GA.finditer(text):
+            rom = m.group('rom')
+            rom = WA_ROM[int(rom)] if rom.isdigit() and int(rom) < len(WA_ROM) else rom.upper()
+            cx(f"gacons/{rom}-{_int(m.group('s'))}.{_int(m.group('p'))}", m)
+    for pat in CX_MA:
+        for m in pat.finditer(text):
+            g = m.groupdict()
+            cx(f"macons/P1-{_int(g['a'])}" if g.get('a') else f"macons/AM-{_int(g['am'])}", m)
     if year is None or year >= 1948:
         for m in NJ_CONST.finditer(text):
             k = f"njcons/{m.group('rom').upper()}-{(m.group('s') + '.') if m.group('s') else ''}{m.group('p')}"
@@ -711,6 +769,15 @@ def load_js(path):
     if s.startswith('window.') and '||{}' in s[:80]:
         i = s.index(']=') + 1
     return json.loads(s[i + 1:].rstrip().rstrip(';'))
+
+
+def _jur_keys():
+    try:
+        with open(f'{OUTD}/states.js', encoding='utf-8') as f:
+            s = f.read()
+        return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';')).keys()
+    except OSError:
+        return []
 
 
 def code_keys():
@@ -1672,7 +1739,7 @@ def main():
     if '--upload' in sys.argv:
         import r2_statutes_sync; r2_statutes_sync.main(['cites', 'bycase', 'data'])   # gzipped, to the "statutes" bucket
         return
-    if ADD and not ADD <= TQ_MAP.keys():
+    if ADD and not ADD <= TQ_MAP.keys() | set(_jur_keys()):
         raise ValueError('Build the requested state outlines first')
     keys = code_keys()
     print(len(keys), 'code keys', flush=True)

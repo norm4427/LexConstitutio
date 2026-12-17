@@ -5791,7 +5791,7 @@ def tocq(st):
     return build(st)
 
 
-TOCQ_STATES = 'al ak de hi id in ks la md ma mt nh nj nm nd oh ok ri sc sd vt wv il'.split()
+TOCQ_STATES = 'az al ak de hi id in ks la md ma mt nh nj nm nd oh ok ri sc sd vt wv il'.split()
 ADAPTERS = {'me': build_me, 'ne': build_ne, 'wy': build_wy, 'mo': build_mo, 'ky': build_ky, 'dc': build_dc, 'va': build_va, 'ca': build_ca, 'mi': build_mi, 'ia': build_ia, 'ut': build_ut, 'tx': build_tx, 'wa': build_wa, 'or': build_or, 'fl': build_fl, 'nc': build_nc, 'ny': build_ny, 'wi': build_wi, 'nv': build_nv, 'mn': build_mn, 'ct': build_ct, 'pa': build_pa}
 for _st in TOCQ_STATES:      # the generic Tocqueville Project adapter (tocqueville_adapter.py), one entry per state
     ADAPTERS.setdefault(_st, lambda _s=_st: tocq(_s))
