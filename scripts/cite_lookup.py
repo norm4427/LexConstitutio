@@ -32,14 +32,14 @@ def main():
     s = open(SRC, encoding='utf-8').read()
     arts = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['articles']
     cache = json.load(open(CACHE, encoding='utf-8')) if os.path.exists(CACHE) else {}
-    todo = [a for a in arts if a.get('c') is None and a['id'] not in cache and len(main_title(a['t']).split()) >= 2]
+    todo = [a for a in arts if a.get('c') is None and a['id'] not in cache and len(main_title(a.get('tf', a['t'])).split()) >= 2]
     print(f'{len(todo)} articles to look up ({len(cache)} cached)', flush=True)
     remaining = None
     for i in range(0, len(todo), BATCH):
         batch = todo[i:i + BATCH]
         phrases = []
         for a in batch:
-            words = main_title(a['t']).split()[:12]          # long titles: the first 12 words are distinctive enough
+            words = main_title(a.get('tf', a['t'])).split()[:12]          # long titles: the first 12 words are distinctive enough
             phrases.append('"' + ' '.join(words) + '"')
         params = {'filter': 'title.search:' + '|'.join(phrases), 'per_page': 200,
                   'select': 'display_name,cited_by_count,publication_year,authorships'}
@@ -59,7 +59,7 @@ def main():
         res = [(norm(x.get('display_name')), x.get('cited_by_count') or 0, x.get('publication_year'),
                 surnames([(au.get('author') or {}).get('display_name') or '' for au in x.get('authorships') or []])) for x in results]
         for a in batch:
-            mt, full, y, au = main_title(a['t']), norm(a['t']), a.get('y'), surnames(a.get('a') or [])
+            mt, full, y, au = main_title(a.get('tf', a['t'])), norm(a.get('tf', a['t'])), a.get('y'), surnames(a.get('a') or [])
             best = None
             for t, c, py, rau in res:
                 if not (t == full or t.startswith(mt) or full.startswith(t) and len(t) > 25):

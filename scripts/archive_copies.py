@@ -228,7 +228,7 @@ def penn_lookup(arts):
     for a in candidates(arts):
         if a['j'] != 'pennlr':
             continue
-        n = norm(a['t'])
+        n = norm(a.get('tf', a['t']))
         hits = by.get(n, [])
         if not hits and len(n) > 30:
             hits = [u for k, us in by.items() if min(len(k), len(n)) > 30 and (k.startswith(n) or n.startswith(k)) for u in us]
@@ -280,7 +280,7 @@ def archive(j):
 def match(a, recs):
     hits = []
     for r in recs:
-        if r['v'] != a.get('v') or not same_title(r['t'], a['t']):
+        if r['v'] != a.get('v') or not same_title(r['t'], a.get('tf', a['t'])):
             continue
         if r['fp'] and a.get('fp'):
             if r['fp'] != a['fp']:
@@ -345,7 +345,7 @@ def apply(dry):
     print(f'total: {len(found)}')
     random.seed(7)
     for a, f in random.sample(samples, min(15, len(samples))):
-        print(f"\n  {a['id']}  {a.get('v')}:{a.get('fp')} ({a.get('y')})\n    ours:    {a['t']}\n    archive: {f['title']}\n    {f['url']}")
+        print(f"\n  {a['id']}  {a.get('v')}:{a.get('fp')} ({a.get('y')})\n    ours:    {a.get('tf', a['t'])}\n    archive: {f['title']}\n    {f['url']}")
     json.dump(found, open(os.path.join(RAW, 'found.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if dry:
         same = raw.split('=', 1)[0] + '=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';'

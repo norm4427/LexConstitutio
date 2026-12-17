@@ -88,7 +88,7 @@
       a.a ||= []; a.tp ||= []; a.kw ||= [];
       a._t = a.t.toLowerCase();
       a._a = a.a.join(' ; ').toLowerCase();
-      a._ab = (a.ab || '').toLowerCase();
+      a._ab = (a.ab || '').toLowerCase() + (a.tf ? ' ' + a.tf.toLowerCase() : '');   // tf: the title as published (headings, cases)
       a._kw = a.kw.join(' ; ').toLowerCase();
       if (a.y) {
         if (a.y < minYear) minYear = a.y;
@@ -622,7 +622,7 @@
           ${a.pub ? `<a class="btn btn-ghost" href="${esc(a.pub)}" target="_blank" rel="noopener">View at ${esc(j?.name || 'the publisher')} ↗</a>` : ''}
           <button class="btn btn-ghost" id="save-article">${saved.has(a.id) ? '★ Saved' : '☆ Save to my list'}</button>
           <button class="btn btn-ghost" id="read-article">${readSet.has(a.id) ? '✓ Read' : 'Mark as read'}</button>
-          <a class="btn btn-ghost" href="https://scholar.google.com/scholar?q=${encodeURIComponent('"' + a.t + '"')}" target="_blank" rel="noopener">Google Scholar ↗</a>
+          <a class="btn btn-ghost" href="https://scholar.google.com/scholar?q=${encodeURIComponent('"' + (a.tf || a.t) + '"')}" target="_blank" rel="noopener">Google Scholar ↗</a>
         </div>
         <div class="tabs art-tabs" role="tablist"><button class="on" data-tab="sum" role="tab">Summary</button><button data-tab="cit" role="tab">Citations</button></div>
         <div class="tab-pane" data-pane="sum">
@@ -650,6 +650,7 @@
             ${a.y ? `<dt>Year</dt><dd>${a.y}</dd>` : ''}
             ${a.online ? `<dt>Published online</dt><dd><time datetime="${esc(a.online)}">${esc(new Date(a.online + 'T00:00:00Z').toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }))}</time></dd>` : ''}
             <dt>Authors</dt><dd>${a.a.length ? a.a.map(esc).join('<br>') : '—'}</dd>
+            ${a.tf ? `<dt title="The full heading this note was printed under, with its subject headings and the cases it discusses">Published as</dt><dd class="kv-long">${esc(a.tf)}</dd>` : ''}
             <dt>Citations</dt><dd>${a.c != null ? `<b>${fmt(a.c)}</b>${a._pct != null ? `<div class="impact-meter" title="Citation percentile among ${Math.floor(a.y / 10) * 10}s articles"><i style="width:${a._pct}%"></i></div><small>${a._pct}th percentile for the ${Math.floor(a.y / 10) * 10}s${impactLabel(a) ? ' · ' + impactLabel(a) : ''}</small>` : ''}` : (a.rv ? 'Book review (citations belong to the reviewed book)' : '<span style="color:var(--ink-3)">Not tracked</span>')}</dd>
             <dt>Source</dt><dd><a href="${esc(a.u)}" target="_blank" rel="noopener" style="color:var(--accent);word-break:break-all">${esc(new URL(a.u).hostname)}</a></dd>
             ${a.co ? `<dt>Citation source</dt><dd><a href="${esc(a.co)}" target="_blank" rel="noopener">OpenAlex</a></dd>` : ''}

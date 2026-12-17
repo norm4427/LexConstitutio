@@ -161,7 +161,7 @@ def stage_crossref(arts, limit, workers=4):
         d = doi_of(a)
         if d and (oa.get(d) or {}).get('ab') and not need_c(a):
             continue
-        if not d and len(main_title(a['t']).split()) < 3:
+        if not d and len(main_title(a.get('tf', a['t'])).split()) < 3:
             continue
         todo.append(a)
     todo.sort(key=lambda a: (-(a.get('c') or 0), -(a.get('y') or 0)))
@@ -177,11 +177,11 @@ def stage_crossref(arts, limit, workers=4):
             it = (j or {}).get('message')
             res.update(crossref_item(it) if it else {'none': 1})
         else:
-            q = a['t'] + ' ' + ((a.get('a') or [''])[0])
+            q = a.get('tf', a['t']) + ' ' + ((a.get('a') or [''])[0])
             j = get('https://api.crossref.org/works?' + urllib.parse.urlencode(
                 {'query.bibliographic': q, 'rows': 3, 'mailto': MAILTO,
                  'select': 'DOI,title,author,issued,abstract,is-referenced-by-count,container-title'}))
-            mt, full, y, au = main_title(a['t']), norm(a['t']), a.get('y'), surnames(a.get('a') or [])
+            mt, full, y, au = main_title(a.get('tf', a['t'])), norm(a.get('tf', a['t'])), a.get('y'), surnames(a.get('a') or [])
             best = None
             for it in ((j or {}).get('message') or {}).get('items', []):
                 t = norm((it.get('title') or [''])[0])
@@ -229,7 +229,7 @@ def stage_landing(arts, limit):
         have[n] = cache_load(n)
 
     todo = [a for a in arts if need_ab(a) and a['id'] not in cache and a.get('u') and 'doi.org' not in a['u']
-            and not plausible((have['crossref'].get(a['id']) or {}).get('ab') or '', a['t'])]
+            and not plausible((have['crossref'].get(a['id']) or {}).get('ab') or '', a.get('tf', a['t']))]
     todo.sort(key=lambda a: (-(a.get('c') or 0), -(a.get('y') or 0)))
     todo = todo[:limit] if limit else todo
     print(f'landing: {len(todo)} pages to read (cached: {len(cache)})', flush=True)
@@ -242,7 +242,7 @@ def stage_landing(arts, limit):
         last[host] = time.time()
         page = get(a['u'], timeout=30, tries=2, as_json=False)
         ab = meta_abstract(page) if page else ''
-        cache[a['id']] = {'ab': ab if plausible(ab, a['t']) else None, 'd': TODAY}
+        cache[a['id']] = {'ab': ab if plausible(ab, a.get('tf', a['t'])) else None, 'd': TODAY}
         if i % 100 == 99:
             print(f'  {i + 1}/{len(todo)}', flush=True)
             cache_save('landing', cache)
@@ -295,7 +295,7 @@ def results(arts):
             cands.append(('landing', ld[a['id']]['ab']))
         for src, ab in cands:
             ab = clean_abstract(ab)   # cached text may predate a cleaning fix
-            if plausible(ab, a['t']):
+            if plausible(ab, a.get('tf', a['t'])):
                 r['ab'], r['ab_src'] = ab, src
                 break
         counts = []
@@ -325,9 +325,9 @@ def cmd_stats(arts):
     print(f'counts found for articles with none: {len(new_c)} (by source {dict(collections.Counter(res[a["id"]]["c_src"] for a in new_c))}); '
           f'OpenAlex counts above the stored one: {len(bigger)}')
     for a in new_ab[:3]:
-        print('  AB', a['id'], a['t'][:60], '|', res[a['id']]['ab'][:140])
+        print('  AB', a['id'], a.get('tf', a['t'])[:60], '|', res[a['id']]['ab'][:140])
     for a in new_c[:3]:
-        print('  C ', a['id'], a['t'][:60], '|', res[a['id']]['c'], res[a['id']]['c_src'])
+        print('  C ', a['id'], a.get('tf', a['t'])[:60], '|', res[a['id']]['c'], res[a['id']]['c_src'])
 
 
 def cmd_apply(raw, d, dry):

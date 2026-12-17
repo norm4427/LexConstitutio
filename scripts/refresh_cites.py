@@ -102,14 +102,14 @@ def main():
             time.sleep(0.2)
 
     if '--dois-only' not in sys.argv:
-        todo = [a for a in arts if not doi_of(a) and not fresh(cache.get(a['id'])) and len(main_title(a['t']).split()) >= 2]
+        todo = [a for a in arts if not doi_of(a) and not fresh(cache.get(a['id'])) and len(main_title(a.get('tf', a['t'])).split()) >= 2]
         print(f'{len(todo)} articles without a DOI to search by title (newest first)', flush=True)
         for i in range(0, len(todo), 20):
             if remaining is not None and remaining < RESERVE + 10:
                 print('stopping before the daily budget runs out; re-run tomorrow', flush=True)
                 break
             batch = todo[i:i + 20]
-            phrases = ['"' + ' '.join(main_title(a['t']).replace('"', '').split()[:12]) + '"' for a in batch]
+            phrases = ['"' + ' '.join(main_title(a.get('tf', a['t'])).replace('"', '').split()[:12]) + '"' for a in batch]
             res = call({'filter': 'title.search:' + '|'.join(phrases), 'per_page': 200,
                         'select': 'display_name,cited_by_count,publication_year,authorships'})
             if res is None:
@@ -118,7 +118,7 @@ def main():
             cand = [(norm(x.get('display_name')), x.get('cited_by_count') or 0, x.get('publication_year'),
                      surnames([(au.get('author') or {}).get('display_name') or '' for au in x.get('authorships') or []])) for x in res]
             for a in batch:
-                mt, full, y, au = main_title(a['t']), norm(a['t']), a.get('y'), surnames(a.get('a') or [])
+                mt, full, y, au = main_title(a.get('tf', a['t'])), norm(a.get('tf', a['t'])), a.get('y'), surnames(a.get('a') or [])
                 best = None
                 for t, c, py, rau in cand:
                     if not (t == full or t.startswith(mt) or (full.startswith(t) and len(t) > 25)):

@@ -6,7 +6,10 @@ A piece is added only when the index has nothing from the same journal with the 
 pieces already there are left exactly as they are. Ids get an "r" suffix so they never collide with the full build's.
 Run from the repo root, then hlr_site.py / journal_sites.py / the fix steps as usual:  python scripts/merge_recent.py
 """
-import json, re, unicodedata
+import json, re, sys, unicodedata
+
+sys.path.insert(0, 'scripts')
+from title_clean import clean_title
 
 
 def norm(s):
@@ -22,7 +25,7 @@ def load(p):
 def main():
     head, d = load('docs/data/articles.js')
     _, n = load('data/raw/recent_articles.js')
-    have = {(a['j'], norm(a['t'])) for a in d['articles']}
+    have = {(a['j'], norm(x)) for a in d['articles'] for x in (a['t'], a.get('tf')) if x}   # tf: title as published
     ids = {a['id'] for a in d['articles']}
     added = {}
     for a in n['articles']:
@@ -32,6 +35,9 @@ def main():
         have.add(k)
         a = dict(a)
         a['id'] = a['id'] + 'r'
+        c = clean_title(a['t'])           # drop digest headings and case citations (title_clean.py)
+        if c:
+            a['tf'], a['t'] = a['t'], c
         while a['id'] in ids:
             a['id'] += 'r'
         ids.add(a['id'])

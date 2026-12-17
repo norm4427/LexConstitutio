@@ -195,13 +195,13 @@ def lookup_openalex(cands):
             print('openalex doi', i + len(chunk), '/', len(dois), flush=True)
     # title search: articles without a DOI, and (lookup openalex_titles) DOI articles too, for repository records that
     # OpenAlex never merged with the JSTOR DOI (an author's faculty-repository copy)
-    rest = [a for a in cands if (not doi_of(a) or ALL_TITLES) and len(norm(a['t']).split()) >= 2]
+    rest = [a for a in cands if (not doi_of(a) or ALL_TITLES) and len(norm(a.get('tf', a['t'])).split()) >= 2]
     for i in range(0, len(rest), 20):
         chunk = rest[i:i + 20]
         p = cache_path('openalex', 'title_' + key('|'.join(a['id'] for a in chunk)) + '.json')
         if os.path.exists(p):
             continue
-        phrases = ['"' + ' '.join(norm(re.split(r'[:?]', a['t'])[0]).split()[:12]) + '"' for a in chunk]
+        phrases = ['"' + ' '.join(norm(re.split(r'[:?]', a.get('tf', a['t']))[0]).split()[:12]) + '"' for a in chunk]
         res = openalex({'filter': 'title.search:' + '|'.join(phrases), 'per-page': 200, 'select': OA_SELECT})
         if res is None:
             continue
@@ -272,7 +272,7 @@ def ia_matches(cands):
         if url:
             found[a['id']] = {'url': url, 'source': 'ia_scan_1931', 'host': 'archive.org', 'version': 'publishedVersion',
                               'check': 'one page labelled with our first page; OCR has most title words',
-                              'title': a['t'], 'j': a['j'], 'y': a['y']}
+                              'title': a.get('tf', a['t']), 'j': a['j'], 'y': a['y']}
     return found
 
 
@@ -380,7 +380,7 @@ def wayback_matches(cands):
         b = open(p, 'rb').read()
         if not b.startswith(b'%PDF'):
             continue
-        have, n, head = pdf_text_words(b, a['t'])
+        have, n, head = pdf_text_words(b, a.get('tf', a['t']))
         cite = bool(re.search(r'\d+uclalrev\d+', norm(urllib.parse.unquote(url).rsplit('/', 1)[-1]).replace(' ', '')))
         if head or (n >= 2 and have >= -(-n * 8 // 10)) or (cite and have == 0 and not head):
             found[a['id']] = {'url': f'https://web.archive.org/web/{ts}/{url}', 'source': 'wayback',
@@ -388,7 +388,7 @@ def wayback_matches(cands):
                               'check': ('archived PDF; title in its text' if head else
                                         f'archived PDF; {have}/{n} long title words in its text' if have else
                                         'archived PDF; no extractable text; file name is our citation'),
-                              'title': a['t'], 'j': a['j'], 'y': a['y']}
+                              'title': a.get('tf', a['t']), 'j': a['j'], 'y': a['y']}
     return found
 
 
@@ -446,7 +446,7 @@ def lookup_core(cands):
     order = sorted(cands, key=lambda a: -(a.get('c') or 0))
     ts = []
     for a in order:
-        w = norm(a['t']).split()
+        w = norm(a.get('tf', a['t'])).split()
         if len(w) >= 3:
             ts.append(' '.join(w[:12]))
     for i in range(0, len(ts), 30):
@@ -537,9 +537,9 @@ def doi_matches(cands):
         ours = surnames(a.get('a'))
         opts = []
         # CORE: by DOI, or by title when the title is distinctive and an author surname agrees
-        nt = norm(a['t'])
+        nt = norm(a.get('tf', a['t']))
         for r in core['doi'].get(doi, []) + (core['title'].get(nt, []) if len(nt) >= 20 and ours else []):
-            if not title_ok(a['t'], r.get('title')) or not r.get('yearPublished') or abs(r['yearPublished'] - a['y']) > 1:
+            if not title_ok(a.get('tf', a['t']), r.get('title')) or not r.get('yearPublished') or abs(r['yearPublished'] - a['y']) > 1:
                 continue
             theirs = surnames(x.get('name', '').split(',')[0] if ',' in x.get('name', '') else x.get('name') for x in r.get('authors') or [])
             if (r.get('doi') or '').lower() != doi and not (ours & theirs):
@@ -552,7 +552,7 @@ def doi_matches(cands):
         p = os.path.join(CACHE, 'unpaywall', key(doi) + '.json') if doi else ''
         if doi and os.path.exists(p):
             r = json.load(open(p, encoding='utf-8'))
-            if r.get('title') and title_ok(a['t'], r['title']) and (not r.get('year') or abs(r['year'] - a['y']) <= 1):
+            if r.get('title') and title_ok(a.get('tf', a['t']), r['title']) and (not r.get('year') or abs(r['year'] - a['y']) <= 1):
                 theirs = {norm(x.get('family') or '').split()[-1] for x in r.get('z_authors') or [] if norm(x.get('family') or '')}
                 # a location filed under another journal's volume (Digital Commons /<journal>/volN/issN/ path) means
                 # Unpaywall tied a same-titled piece to our DOI: drop the record's locations altogether
@@ -565,7 +565,7 @@ def doi_matches(cands):
                             if url and host_kind(url):
                                 opts.append(('unpaywall', url, loc.get('version') or '', loc.get('repository_institution') or ''))
         r = s2.get(doi) if doi else None
-        if r and (r.get('openAccessPdf') or {}).get('url') and title_ok(a['t'], r.get('title')) \
+        if r and (r.get('openAccessPdf') or {}).get('url') and title_ok(a.get('tf', a['t']), r.get('title')) \
                 and (not r.get('year') or abs(r['year'] - a['y']) <= 1):
             theirs = surnames(x.get('name') for x in r.get('authors') or [])
             url = r['openAccessPdf']['url']
@@ -574,7 +574,7 @@ def doi_matches(cands):
         # OpenAlex: the DOI record, or a title-search hit (title, year and an author surname must all agree)
         works = ([oa_doi[doi]] if doi in oa_doi else []) + list(oa_title.get(a['id'], []))
         for w in works:
-            if not title_ok(a['t'], w.get('display_name')) or not w.get('publication_year')                     or abs(w['publication_year'] - a['y']) > 1:
+            if not title_ok(a.get('tf', a['t']), w.get('display_name')) or not w.get('publication_year')                     or abs(w['publication_year'] - a['y']) > 1:
                 continue
             theirs = surnames((x.get('author') or {}).get('display_name') for x in w.get('authorships') or [])
             wd = (w.get('doi') or '').replace('https://doi.org/', '').lower()
@@ -601,7 +601,7 @@ def doi_matches(cands):
             jv = re.search(r'/[a-z_]+/vol(\d+)/iss\d+/', url) or re.search(r'/viewcontent/(\d+)_\d+_\d+_', url)
             if jv and int(jv.group(1)) != a.get('v'):  # another journal's (or volume's) piece with the same title
                 continue
-            ok = page_shows(url, a['t'])
+            ok = page_shows(url, a.get('tf', a['t']))
             kind = host_kind(url)
             if 'escholarship.org' in url:              # the University of California's own repository
                 kind = 'edu'
@@ -610,7 +610,7 @@ def doi_matches(cands):
                                   'version': {'publishedVersion': 'publishedVersion', 'acceptedVersion': 'acceptedVersion',
                                               'submittedVersion': 'submittedVersion'}.get(ver, 'publishedVersion'),
                                   'check': {True: 'page shows title', 'pdf': 'PDF served', 'blocked': 'bot check (.edu repository)'}[ok],
-                                  'title': a['t'], 'j': a['j'], 'y': a['y']}
+                                  'title': a.get('tf', a['t']), 'j': a['j'], 'y': a['y']}
                 break
     return found
 
@@ -644,14 +644,14 @@ def site_matches(cands):
         if not chosen:
             continue
         pdfs = chosen
-        if not title_ok(a['t'], a['t']) or norm(a['t'])[:40] not in norm(re.sub(r'<[^>]+>', ' ', body)):
+        if not title_ok(a.get('tf', a['t']), a.get('tf', a['t'])) or norm(a.get('tf', a['t']))[:40] not in norm(re.sub(r'<[^>]+>', ' ', body)):
             continue
-        ok = page_shows(pdfs[0], a['t'])
+        ok = page_shows(pdfs[0], a.get('tf', a['t']))
         if ok != 'pdf':
             continue
         found[a['id']] = {'url': pdfs[0], 'source': 'site', 'host': host, 'version': 'publishedVersion',
                           'check': "one same-site PDF on the piece's page, named for it or labelled as its download; PDF served",
-                          'title': a['t'], 'j': a['j'], 'y': a['y']}
+                          'title': a.get('tf', a['t']), 'j': a['j'], 'y': a['y']}
     return found
 
 
@@ -667,7 +667,7 @@ def site_pdfs(a, u, host, main):
             pdfs.append(full)
     if True:
         # the piece's own PDF: its file name carries an author surname, a title word or the volume and first page
-        sig = surnames(a.get('a')) | {w for w in norm(a['t']).split() if len(w) >= 6}
+        sig = surnames(a.get('a')) | {w for w in norm(a.get('tf', a['t'])).split() if len(w) >= 6}
         if a.get('v') and a.get('fp'):
             sig.add(f"{a['v']} {a['fp']}")
 
@@ -712,7 +712,7 @@ def main():
                 found[k] = {'url': v['url'], 'source': 'repo:' + v['repo'], 'host': urllib.parse.urlsplit(v['url']).hostname,
                             'version': v.get('version') or 'publishedVersion',
                             'check': 'repo_copies.py ' + v.get('via', '') + ' match; record ' + v.get('page', ''),
-                            'title': a['t'], 'j': a['j'], 'y': a['y']}
+                            'title': a.get('tf', a['t']), 'j': a['j'], 'y': a['y']}
         for k, v in doi_matches(cands).items():
             found.setdefault(k, v)
         for k, v in ia_matches(cands).items():

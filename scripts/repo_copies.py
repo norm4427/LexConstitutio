@@ -211,7 +211,7 @@ def harvest_penn(key):
         for a in data['articles']:
             if a.get('oa') or a.get('pdf') or a.get('pub') or a.get('rv'):
                 continue
-            n = norm(a['t'])
+            n = norm(a.get('tf', a['t']))
             hits = by.get(n, [])
             if not hits and len(n) > 30:
                 hits = [h for k2, hs in by.items() if min(len(k2), len(n)) > 30 and (k2.startswith(n) or n.startswith(k2)) for h in hs]
@@ -553,13 +553,13 @@ def match(a, r, cites):
                 if pg == fp:
                     return 'citation'
                 continue
-            aw, rw = words(a['t']), words(r.get('title'))
+            aw, rw = words(a.get('tf', a['t'])), words(r.get('title'))
             if author and aw and len(aw & rw) >= 0.6 * max(len(aw), len(rw)):
                 return 'citation'
         elif vol is None and pg is not None and fp and pg == fp and near and author:
             return 'citation'
     conflict = any((vol is not None and a.get('v') and vol != a['v']) or (pg is not None and fp and pg != fp) for j, vol, pg in mine)
-    if not conflict and norm(r.get('title')) == norm(a['t']) and len(norm(a['t'])) > 8 and author and near:
+    if not conflict and norm(r.get('title')) == norm(a.get('tf', a['t'])) and len(norm(a.get('tf', a['t']))) > 8 and author and near:
         return 'title'
     return None
 
@@ -602,7 +602,7 @@ def apply(dry):
     found = {}
     order = {k: i for i, k in enumerate(REPOS)}
     for a in cand:
-        pool = {id(r): r for r in by_title.get(norm(a['t']), []) + by_cite.get((a['j'], a.get('v')), []) + by_cite.get((a['j'], None), [])}
+        pool = {id(r): r for r in by_title.get(norm(a.get('tf', a['t'])), []) + by_cite.get((a['j'], a.get('v')), []) + by_cite.get((a['j'], None), [])}
         best = None
         for r in pool.values():
             if r['repo'] == 'penn' and a['j'] == 'pennlr':      # Penn Law Review itself is archive_copies.py's (stricter) job

@@ -136,7 +136,7 @@ def ssrn_ok(sid, a):
     except Exception:
         return False
     title = ' '.join(m.get('title') or [])
-    same = norm(title) == norm(a['t']) or (len(norm(a['t'])) > 25 and (norm(a['t']) in norm(title) or norm(title) in norm(a['t'])))
+    same = norm(title) == norm(a.get('tf', a['t'])) or (len(norm(a.get('tf', a['t']))) > 25 and (norm(a.get('tf', a['t'])) in norm(title) or norm(title) in norm(a.get('tf', a['t']))))
     fam = [norm(x.get('family')) for x in m.get('author') or []]
     yr = ((m.get('posted') or m.get('issued') or {}).get('date-parts') or [[0]])[0][0] or 0
     return bool(same and a['a'] and surname(a['a'][0]) in ' '.join(fam).split() and abs(yr - (a.get('y') or 0)) <= 5)
@@ -148,7 +148,7 @@ INST_DOI = {'10.15779': ['calr'], '10.7916': ['colr']}   # Berkeley Law's and Co
 def choose(a, rec):
     if not rec or not rec.get('is_oa'):
         return None
-    if norm(rec.get('title')) != norm(a['t']) and not (len(norm(a['t'])) > 25 and norm(a['t']) in norm(rec.get('title'))):
+    if norm(rec.get('title')) != norm(a.get('tf', a['t'])) and not (len(norm(a.get('tf', a['t']))) > 25 and norm(a.get('tf', a['t'])) in norm(rec.get('title'))):
         return None
     if rec.get('year') and abs(rec['year'] - (a.get('y') or 0)) > 1:
         return None

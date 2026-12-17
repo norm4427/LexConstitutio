@@ -127,6 +127,8 @@ def main():
     for a in arts:
         if a['j'] == 'hlr':
             have[(norm(a['t']), a.get('v'))] = a
+            if a.get('tf'):                     # title as published, before title_clean.py
+                have[(norm(a['tf']), a.get('v'))] = a
             have.setdefault((norm(a['t'].split(':')[0]), a.get('v')), a)
     tax = taxonomy()
     added = linked = skipped = 0

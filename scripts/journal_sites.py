@@ -349,6 +349,8 @@ def main():
                 a.pop('pub', None)
                 vk = None if jid in NO_VOLUMES else a.get('v')
                 have[(norm(a['t']), vk)] = a
+                if a.get('tf'):                 # title as published, before title_clean.py
+                    have[(norm(a['tf']), vk)] = a
                 have.setdefault((norm(re.split(r'[:.?]', a['t'])[0]), vk), a)
         added = linked = skipped = 0
         seen = set()

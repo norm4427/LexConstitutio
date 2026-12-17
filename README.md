@@ -315,7 +315,7 @@ Unverified words are listed in data/raw/pron/unverified.tsv; add corrections to 
 ## Post-build fixes and additions
 
 ```
-python scripts/fix_titles.py           # ALL-CAPS article titles -> title case (after build.ps1)
+python scripts/fix_titles.py           # ALL-CAPS titles -> title case; student-note titles lose digest headings and case cites (title_clean.py; title as published kept in `tf`). --dry to preview
 python scripts/retopic.py              # Jurisprudence, Democratic Theory, Taxation & Economic Regulation; "General" only as a fallback
 python scripts/fix_citations.py        # "584 U.S. ___" -> real page (SCDB) or the S. Ct. citation; then rebuild flashcards
 ```
