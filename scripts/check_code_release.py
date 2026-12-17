@@ -31,6 +31,18 @@ def check_historical_text(k, sec, status):
         rows = [b[2] for b in sec['b']]
         assert len(rows) == paragraphs[k] and not status and not sec.get('st'), k
         assert not any(s in ('Annotations', 'History', 'Text') or s.startswith('HISTORY:') for s in rows), k
+    elif k == 'lacc/783':
+        assert sec['editionNote'] == 'Effective January 1, 2025.' and 'Before' in sec['versions'][0]['editionNote']
+    elif k == 'lachc/1270':
+        later = sec['versions'][0]
+        assert 'October 1, 2027' in later['editionNote']
+        for letter in 'BEF':
+            pair = [[b[2] for b in version['b'] if b[1] == letter] for version in (sec, later)]
+            assert all(len(part) == 1 for part in pair) and pair[0] != pair[1], k
+    elif k == 'laccrp/988':
+        assert any('<table ' in b[2] for b in sec['b']), k
+    elif k == 'lacc/1095':
+        assert not status and 'Louisiana Legislature' in sec['src'], k
     elif k == 'ms93/93-25-303':
         assert [b[1] for b in sec['b']] == ['', '1', '2'] and not status, k
         assert 'SB2301SG.htm' in sec['src'], k
@@ -101,7 +113,18 @@ CASE_STATES = {'ky': 'KRS ', 'mo': 'Mo. Rev. Stat. § ', 'me': '{num} M.R.S. § 
 
 
 def check_state_forms():
+    for year in (0, 1929):
+        hits = {}
+        tq_scan('Louisiana Civil Code, Art. 2315', year, {'lacc/2315': ''}, hits, [])
+        assert not hits
+
     for text, expected, sub in [
+        ('LA. CIV. CODE art. 3462', 'lacc/3462', ''),
+        ('La. C.C. art. 2315(A)', 'lacc/2315', 'A'),
+        ('Louisiana Code of Civil Procedure article 966(A)(1)', 'laccp/966', 'A/1'),
+        ('La. C.Cr.P. art. 930.8', 'laccrp/930.8', ''),
+        ('La. Code Evid. art. 404', 'lace/404', ''),
+        ('La. Ch.C. art. 101', 'lachc/101', ''),
         ('Ky. Rev. Stat. Ann. § 189A.010(1)(a)', 'kyxvi/189A.010', '1/a'),
         ('Me. Rev. Stat. Ann., tit. 17-A, § 207(1)(A)', 'me17a/207', '1/A'),
         ('17-A M.R.S.A. § 207-A', 'me17a/207-A', ''),
@@ -118,11 +141,15 @@ def check_state_forms():
         ('Neb. Rev. Stat. §§ 30-24,117(b), 28-105', {'ne30/30-24,117', 'ne28/28-105'}),
         ('17-A M.R.S. § 207, 2010', {'me17a/207'}),
         ('§ 571.030.1(1)', set()),
+        ('C.C. art. 2315', set()),
+        ('La. Const. art. 2315', set()),
+        ('La. Code Civ. Proc. art. 2315', set()),
+        ('La. Civ. Code art. 2315.1', set()),
         ('28 U.S.C. § 105', set()),
         ('KRS 189A.010-99', set()),
     ]:
         hits = {}
-        keys = expected | {'me17a/2010', 'moxxxviii/571.030', 'ne28/28-105', 'kyxvi/189A.010'}
+        keys = expected | {'lacc/2315', 'me17a/2010', 'moxxxviii/571.030', 'ne28/28-105', 'kyxvi/189A.010'}
         tq_scan(text, 2026, dict.fromkeys(keys), hits, [])
         assert set(hits) == expected, (text, hits)
 
@@ -165,7 +192,12 @@ def main():
             assert outline['aliases']['9-599'] == outline['aliases']['9-5,100'] == '9-598'
     citations = counts(DATA / 'cc.js')
     pending = {key for key in citations if key[:2] in states}
-    examples = {'sd24/24-4-7': 'Inmate labor may be used', 'vt26/661': 'Licenses and registrations',
+    examples = {'lacc/2315': 'Every act whatever', 'laccp/966': 'A party may move',
+                'laccrp/930.8': 'No application for post conviction relief', 'lace/404': 'Character evidence',
+                'lachc/101': 'The people of Louisiana', 'lacc/783': 'Doubt as to the existence',
+                'lachc/1270': 'Adoption is based', 'laccrp/988': 'STATE OF LOUISIANA',
+                'lacc/1095': 'A succession is called vacant',
+                'sd24/24-4-7': 'Inmate labor may be used', 'vt26/661': 'Licenses and registrations',
                 'vt10/1395a': 'Licenses. The Dep', 'vt32/7737': 'When the Commissioner',
                 'vt1/379': 'Vermont Libraries Day', 'vt3/2822': 'The Secretary',
                 'vt11/1652': 'reserve the exclusive use', 'vt16/201-205': 'Repealed',
@@ -255,6 +287,9 @@ def main():
                 if t == 'vt24appendix':
                     assert outline['aliases']['3/3-92'] == '3/92'
                     assert sum(status == 'earlier edition' for _, _, status, _ in ordered) == 40
+            articles = st == 'la' and entry.get('art')
+            if articles:
+                assert not {'laccp/1067', 'laccrp/1021'}.intersection(t + '/' + row[0] for row in ordered)
             if t == 'id66':
                 assert all(k != '18-214' for k, *_ in ordered)
             # A repealed entry can be indexed under multiple headings (Minn. 136.13).
@@ -288,11 +323,15 @@ def main():
                     totals['alternatives'] += len(sec.get('versions', []))
                     if sec.get('st') == 'text unavailable':
                         totals['unavailable'] += 1
+                    if articles:
+                        hits = {}
+                        tq_scan(entry['cite'] + ' art. ' + key, 2026, {k: ''}, hits, [])
+                        assert list(hits) == [k] and 'https://legis.la.gov/Legis/Law.aspx?d=' in sec['src'], k
                     if k in pending:
                         path = Path(cite_path(t, key))
                         record = load_js(path)
                         assert len(record['rows']) == sum(citations[k]), k
-                        if st in CASE_STATES:
+                        if st in CASE_STATES or articles:
                             check_case_links(k, record, inverse)
                         for i in range(1, record['chunks']):
                             assert Path(cite_path(t, key, i)).is_file(), (t, key, i)

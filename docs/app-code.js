@@ -14,6 +14,7 @@
   const COURTS = { sc: 'Supreme Court', ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.', ca4: '4th Cir.', ca5: '5th Cir.', ca6: '6th Cir.', ca7: '7th Cir.',
     ca8: '8th Cir.', ca9: '9th Cir.', ca10: '10th Cir.', ca11: '11th Cir.', cadc: 'D.C. Cir.', cafc: 'Fed. Cir.' };
   const KIND = { title: 'Title', subtitle: 'Subtitle', chapter: 'Chapter', subchapter: 'Subchapter', part: 'Part', subpart: 'Subpart', division: 'Division',
+    book: 'Book', section: 'Section', subsection: 'Subsection', paragraph: 'Paragraph',
     subdivision: 'Subdivision', act: 'Act', article: 'Article', appendix: 'Appendix', compiledAct: '', courtRules: '', reorganizationPlans: '' };
   const NOTE_ORDER = ['shortTitle', 'shortTitleOfAmendment', 'amendments', 'effectiveDate', 'effectiveDateOfAmendment', 'codification', 'referencesInText',
     'priorProvisions', 'historicalAndRevision', 'construction', 'definitions', 'savings', 'separability', 'constitutionality', 'transferOfFunctions', 'changeOfName'];
@@ -79,7 +80,12 @@
     if (!rows || !rows.length) return '';
     return `<div class="code-flag" role="note"><b>⚑ Held unconstitutional in whole or in part by the Supreme Court</b>${rows.map(r => `<p>${r[1] ? `<a href="#/case/${esc(r[1])}">${esc(r[0])}</a>` : esc(r[0])} (${r[2]})${r[5] ? ` · ${esc(r[5])}` : ''}: ${esc(r[4])}</p>`).join('')}<small>From the Constitution Annotated’s Table of Laws Held Unconstitutional in Whole or in Part (Congressional Research Service). The holding may reach only part of the section, and the text shown may have been amended since.</small></div>`;
   }
-  const jur = t => { const m = /^([a-z]{2})([\w.]+)$/.exec(t || ''); return m && window.USC_STATES && window.USC_STATES[m[1]] ? Object.assign({ key: m[1], num: m[1] === 'me' ? m[2].toUpperCase().replace(/([A-Z])$/, '-$1') : m[2].toUpperCase() }, window.USC_STATES[m[1]]) : null; };
+  const jur = t => {
+    const m = /^([a-z]{2})([\w.]+)$/.exec(t || '');
+    const J = m && window.USC_STATES && window.USC_STATES[m[1]] ? Object.assign({ key: m[1], num: m[1] === 'me' ? m[2].toUpperCase().replace(/([A-Z])$/, '-$1') : m[2].toUpperCase() }, window.USC_STATES[m[1]]) : null;
+    if (J?.key === 'la' && jt(J, t).art) Object.assign(J, { codes: 1, short: 'Louisiana' });
+    return J;
+  };
   const jt = (J, t) => (J.titles || []).find(x => x.t === t) || {};
   const tlab = (J, t) => J.codes || /cons$/.test(t) ? (jt(J, t).h || J.num) : `${J.tl || 'Title'} ${J.num}`;
   const tname = t => { const J = jur(t); return J ? (J.codes ? (jt(J, t).cite || J.short + ' ' + J.num) : `${J.short} ${J.tl || 'Title'} ${J.num}`) : `Title ${t.replace(/a$/, ' App.')}`; };
@@ -192,6 +198,11 @@
   function parseCite(v) {
     let m = /^(\d{1,2}[aA]?)\s*(?:U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?|USC|usc)\s*(?:§+|sec(?:tion|\.)?)?\s*(\d+[a-zA-Z]*(?:[-–]\d+[a-zA-Z]*)*)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (m) return secHref(m[1].toLowerCase(), m[2].replace('–', '-'), (m[3].match(/\w+/g) || []).join('/'));
+    const la = /^(?:La\.?|Louisiana)\s*(?:(C\.?\s*C\.?|Civ(?:il)?\.?\s*Code)|(C\.?\s*C\.?\s*P\.?|Code\s*(?:of\s*)?Civ(?:il)?\.?\s*Proc(?:edure)?\.?)|(C\.?\s*Cr\.?\s*P\.?|Code\s*(?:of\s*)?Crim(?:inal)?\.?\s*Proc(?:edure)?\.?)|(C\.?\s*E\.?|Code\s*(?:of\s*)?Evid(?:ence)?\.?)|(Ch\.?\s*C\.?|Child(?:ren['’]s)?\.?\s*Code))(?:\s*Ann\.?)?,?\s*art(?:icle)?s?\.?\s*(201-300|\d+(?:\.\d+)*)(?![\w–‑-]|\.\d)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
+    if (la && window.USC_STATES?.la) {
+      const t = ['lacc', 'laccp', 'laccrp', 'lace', 'lachc'].find((_, i) => la[i + 1]);
+      if (jt(window.USC_STATES.la, t).art) return secHref(t, la[6], (la[7].match(/\w+/g) || []).join('/'));
+    }
     let d = /^d\.?\s?c\.?\s?(?:official\s)?code(?:\s?ann\.?)?\s*§*\s*(\d{1,2}[a-z]?)-(\d+(?:\.\d+)*[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d) return secHref('dc' + d[1].toLowerCase(), `${d[1].toUpperCase()}-${d[2]}`, (d[3].match(/\w+/g) || []).join('/'));
     d = /^(?:va\.?\s?code(?:\s?ann\.?)?|virginia\s+code|code\s+of\s+virginia)\s*§*\s*(\d{1,2}(?:\.\d{1,2}[a-z]?)?)-(\d+(?:\.\d+)*(?::\d+)?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);

@@ -867,6 +867,9 @@ def build(st):
             (hawaii if st == 'hi' else montana)(tree)
         titles, chmap, total, stats = build_statutes(st, cfg, tree, or_case, U, write_jur, finds)
         del tree
+        if st == 'la':
+            from louisiana_adapter import add_codes
+            total += add_codes(db, titles, finds, U, write_jur)
     state_name = cfg['name'].replace(' and Constitution', '')
     cons = None if cfg['skipcons'] else build_cons(st, cfg, db, or_case, U, write_jur)
     cmeta = db.execute("select source_url,current_to from codes where kind='constitution'").fetchone()
@@ -911,6 +914,14 @@ def build(st):
         if st == 'mt':
             jur['textOnly'] = 1
             finds.append(['Montana Plan Act', 'mt35', '35-31-101', 1])
+    if st == 'la':
+        jur['name'] = 'Louisiana Revised Statutes, Codes and Constitution'
+        jur['textOnly'] = 1
+        jur['law'] = 'Article codes saved December 14–17, 2026. ' + law
+        jur['src'] = ('Louisiana Legislature. Five article codes from the legislative pages. Civil Procedure art. 1067 '
+                      'and Criminal Procedure art. 1021 returned blank pages. Check the source for effective dates '
+                      'and notes. Outlines, Revised Statutes and constitution via the Tocqueville Project '
+                      '(CC BY 4.0, huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
     if st == 'vt':
         jur['textOnly'] = 1
         jur['law'] = ('2026 session, including appendices. Labeled earlier entries from the 2025 session. '

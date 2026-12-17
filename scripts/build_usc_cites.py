@@ -547,6 +547,18 @@ def tq_key(k, tk, keys, st):
     return None
 
 
+# Require a Louisiana code and article marker. An unqualified article number is ambiguous.
+LA_PREFIXES = ('La.', 'LA.', 'La ', 'LA ', 'Louisiana', 'LOUISIANA')
+LA_ARTICLE = re.compile(
+    r"\b(?:La\.?|Louisiana)\s*(?:(C\.?\s*C\.?|Civ(?:il)?\.?\s*Code)|"
+    r"(C\.?\s*C\.?\s*P\.?|Code\s*(?:of\s*)?Civ(?:il)?\.?\s*Proc(?:edure)?\.?)|"
+    r"(C\.?\s*Cr\.?\s*P\.?|Code\s*(?:of\s*)?Crim(?:inal)?\.?\s*Proc(?:edure)?\.?)|"
+    r"(C\.?\s*E\.?|Code\s*(?:of\s*)?Evid(?:ence)?\.?)|"
+    r"(Ch\.?\s*C\.?|Child(?:ren['’]s)?\.?\s*Code))"
+    r"(?:\s*Ann\.?)?,?\s*art(?:icle)?s?\.?\s*(201-300|\d+(?:\.\d+)*)(?![\w–‑-]|\.\d)((?:\s?\(\w{1,6}\))*)", re.I)
+LA_TITLES = ('lacc', 'laccp', 'laccrp', 'lace', 'lachc')
+
+
 def tq_scan(text, year, keys, hits, spans):
     def bump(k, subs, a, b):
         if any(x[0] <= a < x[1] for x in spans):
@@ -559,6 +571,13 @@ def tq_scan(text, year, keys, hits, spans):
         if p:
             h[1].add(p)
         return True
+    # Undated opinion files can include early SCDB decisions citing older codes.
+    if 'la' in TQ_RE and year and year >= 1990 and any(p in text for p in LA_PREFIXES):
+        for m in LA_ARTICLE.finditer(text):
+            title = next(t for t, group in zip(LA_TITLES, m.groups()) if group)
+            key = title + '/' + m[6]
+            if key in keys and bump(key, m[7], m.start(), m.end()):
+                spans.append(m.span())
     for st, R in TQ_RE.items():
         if year and year < R['since']:
             continue
@@ -719,7 +738,7 @@ def scan(text, year, keys):
     """-> {code key: [mentions, set(subsections), (start, end) of first full cite]}"""
     hits = {}
     if ADD:
-        if any(word in text for st in ADD for word in TQ_KW[st]):
+        if any(word in text for st in ADD for word in TQ_KW[st]) or ('la' in ADD and any(p in text for p in LA_PREFIXES)):
             tq_scan(text, year, keys, hits, [])
         return hits
     full_by_num = collections.defaultdict(set)   # section number -> titles cited in full
