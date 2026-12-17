@@ -269,8 +269,10 @@
         <div class="dc-counts"><span><b>${fmt(d.nCases)}</b> cases</span><span><b>${fmt(d.nArticles)}</b> articles</span>${d.camps.length ? `<span><b>${d.camps.length}</b> camps</span>` : ''}${parent ? `<span>Part of <a href="#/doctrines/${esc(parent.id)}">${esc(parent.name)}</a></span>` : ''}</div>
         ${minors.length ? `<div class="dc-minors"><span>Narrower doctrines</span>${minors.map(x => `<a class="chip" href="#/doctrines/${esc(x.id)}" title="${esc(x.blurb)}">${esc(x.name)}</a>`).join('')}</div>` : ''}
         ${study ? `<div class="dc-studyrow">${study}</div>` : ''}
+        <div id="dc-texts"></div>
         <div class="dc-by"><span>Organize by</span><nav class="seg${events ? ' dc-with-timeline' : ''}" aria-label="Organize by">${tabs.map(([k, t]) => tab(k, t)).join('')}</nav></div>
       </div><div class="section dc-body" id="dc-body"></div></div>`;
+      renderTexts(document.getElementById('dc-texts'), D, d);
       const body = document.getElementById('dc-body');
       if (by === 'timeline') {
         // pending cases are optional: the timeline draws without them if data/pending.js is missing or fails
@@ -282,6 +284,35 @@
       else if (by === 'justices') renderJustices(body, D, d);
       else renderMaterial(body, D, d, artById, params);
     });
+  }
+
+  /* The governing text (data/doctrine-texts.js, scripts/build_doctrine_texts.py): the constitutional clauses, U.S. Code
+     sections and key opinion passages for the doctrine, each quotation checked word for word against its source. Narrower
+     doctrines without clauses of their own show their parent's. Open by default on wider screens. */
+  const OPK = { court: () => 'Opinion of the Court', opinion: a => `Opinion of ${a}, J.`, concurrence: a => `${a}, J., concurring`, dissent: a => `${a}, J., dissenting` };
+  function renderTexts(el, D, d) {
+    if (!el) return;
+    const tk = location.hash;
+    loadData('doctrine-texts', 'DOCTRINE_TEXTS').then(X => {
+      if (location.hash !== tk) return;
+      const r = X.d[d.id] || {}, con = r.con || (r.inh && (X.d[r.inh] || {}).con) || [], usc = r.usc || [], ops = r.ops || [];
+      if (!con.length && !usc.length && !ops.length) return;
+      const mark = (t, hl) => { const i = hl ? t.indexOf(hl) : -1; return i < 0 ? esc(t) : esc(t.slice(0, i)) + `<mark>${esc(hl)}</mark>` + esc(t.slice(i + hl.length)); };
+      const card = (kind, head, sub, quote, foot) => `<figure class="dc-tx dc-tx-${kind}"><figcaption><small>${sub}</small>${head}</figcaption><blockquote>${quote}</blockquote>${foot ? `<div class="dc-tx-by">${foot}</div>` : ''}<button type="button" class="dc-tx-more" hidden>Show all</button></figure>`;
+      const cards = [
+        ...con.map(([cl, name, loc, t, part, hl]) => card('con', `<a href="${hashFor('corner/constitution', { c: cl })}">${esc(name)}</a>`, `Constitution · ${esc(loc)}`, (part ? '… ' : '') + mark(t, hl) + (part && !/[.;:]$/.test(t) ? ' …' : ''), '')),
+        ...usc.map(([ti, sec, h, t]) => card('usc', `<a href="#/code/${esc(ti)}/${esc(sec)}">${esc(ti)} U.S.C. § ${esc(sec)}</a>`, `U.S. Code${h ? ' · ' + esc(h) : ''}`, '… ' + esc(t) + (/[.;:]$/.test(t) ? '' : ' …'), '')),
+        ...ops.map(([cid, n, cit, y, k, a, t]) => card('op', `<a href="#/case/${esc(cid)}"><i>${esc(n)}</i></a>`, `Key opinion · ${esc(cit)}${y ? ` (${y})` : ''}`, '“' + esc(t) + '”', esc((OPK[k] || OPK.court)(a)))),
+      ];
+      const open = window.matchMedia('(min-width: 700px)').matches;
+      el.innerHTML = `<details class="dc-texts"${open ? ' open' : ''}><summary><b>The text</b><span>${[con.length && 'Constitution', usc.length && 'U.S. Code', ops.length && `key opinion${ops.length > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}</span></summary>
+        <div class="dc-tx-grid">${cards.join('')}</div>
+        <p class="dc-tx-credit">Passages selected with AI; every quotation is checked word for word against its source. Constitution: National Archives. U.S. Code: Office of the Law Revision Counsel. Opinions: Caselaw Access Project and supremecourt.gov.</p></details>`;
+      const fit = () => el.querySelectorAll('.dc-tx').forEach(f => { const q = f.querySelector('blockquote'); f.querySelector('.dc-tx-more').hidden = f.classList.contains('all') || q.scrollHeight <= q.clientHeight + 2; });
+      el.querySelector('details').addEventListener('toggle', fit);
+      el.addEventListener('click', e => { const b = e.target.closest('.dc-tx-more'); if (!b) return; b.closest('.dc-tx').classList.add('all'); b.hidden = true; });
+      fit();
+    }).catch(() => {});
   }
 
   function renderMaterial(body, D, d, artById, params) {
