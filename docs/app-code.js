@@ -239,17 +239,21 @@
     d = NVJ && /^nev(?:ada|\.)?\s*const(?:itution|\.)?,?\s*art(?:icle|\.)?\s*([ivxl]+|\d{1,2})\s*,?\s*(?:§+|sec(?:tion|\.)?)\s*(\d{1,2}[a-z]?)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (d) return secHref('nvcons', `${/^\d/.test(d[1]) ? ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'][+d[1]] || d[1] : d[1].toUpperCase()}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
     const ROMX = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
-    d = /^(KRS|Ky\.?\s*Rev\.?\s*Stat\.?|RSMo\.?|Mo\.?\s*Rev\.?\s*Stat\.?)\s*§*\s*(\d+[a-z]?)\.(\d+[a-z]?(?:-\d+[a-z]?)?)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
+    const stateRef = v.replace(/[–‑]/g, '-')
+      .replace(/^§\s*([\d.]+(?:-\d+)?(?:\(\w+\))*)\s*,?\s*RSMo\.?$/i, 'RSMo $1');
+    d = /^(K\.?\s*R\.?\s*S\.?|(?:Ky\.?|Kentucky)\s*Rev(?:ised|\.)?\s*Stat(?:utes|s?\.?)|RSMo\.?|(?:Mo\.?|Missouri)\s*Rev(?:ised|\.)?\s*Stat(?:utes|s?\.?)|Revised Statutes of Missouri)(?:\s*Ann(?:otated|\.)?)?,?\s*§*\s*(\d+[a-z]?)\.(\d+[a-z]?(?:-\d+[a-z]?)?)(\.\d{1,3})?((?:\s?\(\w{1,6}\))*)$/i.exec(stateRef);
     if (d) {
-      const state = window.USC_STATES?.[/^k/i.test(d[1]) ? 'ky' : 'mo'];
+      const ky = /^k/i.test(d[1]), state = window.USC_STATES?.[ky ? 'ky' : 'mo'];
       const chapter = d[2].toUpperCase(), title = state?.chmap?.[chapter];
-      if (title) return secHref(title, chapter + '.' + d[3].toUpperCase(), (d[4].match(/\w+/g) || []).join('/'));
+      const path = ((d[4] || '') + d[5]).match(/\w+/g) || [];
+      if (title && !(ky && d[4])) return secHref(title, chapter + '.' + d[3].toUpperCase(), path.join('/'));
     }
-    d = /^(?:wyo(?:ming|\.)?\s*stat(?:utes|\.)?(?:\s*ann\.?)?|w\.?\s*s\.?)\s*\u00a7*\s*(\d+(?:\.1)?)-([\d.]+[a-z]?)-(\d+(?:\.\d+)?)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
-    if (d && window.USC_STATES?.wy) return secHref('wy' + d[1], [d[1], d[2].toUpperCase(), d[3]].join('-'), (d[4].match(/\w+/g) || []).join('/'));
-    d = /^neb(?:r(?:aska)?)?\.?\s*rev(?:ised|\.)?\s*stat(?:utes|\.)?\s*\u00a7*\s*(\d{1,2})-(\d+(?:,\d+)?(?:\.\d+)*)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
+    d = /^(?:wyo(?:ming|\.)?\s*stat(?:utes|s?\.)?(?:\s*ann(?:otated|\.)?)?|w\.?\s*s\.?)\s*§*\s*(\d+(?:\.1)?)-(\d+(?:\.a)?)-(\d+(?:\.\d+)?[a-z]?)((?:\s?\(\w{1,6}\))*)$/i.exec(stateRef);
+    if (d && window.USC_STATES?.wy) return secHref('wy' + d[1], [d[1], d[2].toUpperCase(), d[3].toUpperCase()].join('-'), (d[4].match(/\w+/g) || []).join('/'));
+    d = /^neb(?:r(?:aska)?)?\.?\s*rev(?:ised|\.)?\s*stat(?:utes|s?\.)?(?:\s*ann(?:otated|\.)?)?\s*§*\s*(\d{1,2})-(\d+(?:,\d{3})?(?:\.\d+)?)((?:\s?\(\w{1,6}\))*)$/i.exec(stateRef);
     if (d && window.USC_STATES?.ne) return secHref('ne' + d[1], d[1] + '-' + d[2], (d[3].match(/\w+/g) || []).join('/'));
-    d = /^(\d{1,2}(?:-?[a-z])?)\s*(?:m\.?\s?r\.?\s?s\.?(?:\s?a\.?)?|me\.?\s*rev\.?\s*stat\.?)\s*\u00a7*\s*([0-9]+(?:-[a-z0-9]+)*)((?:\s?\([\w-]+\))*)$/i.exec(v);
+    const maineRef = stateRef.replace(/^(?:Me\.?|Maine)\s*Rev(?:ised|\.)?\s*Stat(?:utes|s?\.?)(?:\s*Ann(?:otated|\.)?)?,?\s*tit(?:le|\.)\s*(\d{1,2}(?:-?[a-z])?),?\s*/i, '$1 M.R.S. ');
+    d = /^(\d{1,2}(?:-?[a-z])?)\s*(?:m\.?\s?r\.?\s?s\.?(?:\s?a\.?)?|me\.?\s*rev\.?\s*stat\.?(?:\s*ann\.?)?)\s*§*\s*([0-9]+(?:-[a-z0-9]+)*)((?:\s?\([\w-]+\))*)$/i.exec(maineRef);
     if (d && window.USC_STATES?.me) {
       const title = 'me' + d[1].replace('-', '').toLowerCase();
       if (window.USC_STATES.me.titles.some(x => x.t === title)) return secHref(title, d[2].toUpperCase(), (d[3].match(/[\w-]+/g) || []).join('/'));

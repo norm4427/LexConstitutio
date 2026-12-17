@@ -382,6 +382,17 @@ def _h(s):
 
 
 TQ_SPEC = {   # state: (prefix, number [named groups k = key, p = title/chapter token], since, section symbol required, post names)
+    'ky': (r'(?:KRS|K\.\s?R\.\s?S\.|Ky\.\s?Rev\.\s?Stat(?:s?\.)?(?:\s?Ann\.)?|Kentucky\s+Revised\s+Statutes(?:\s+Annotated)?)',
+           r'(?P<k>(?P<p>\d{1,3}[A-Z]?)\.\d{1,6}[A-Z]?(?:H\d{1,5}[A-Z]?)?)', 1990, False, None),
+    'mo': (r'(?:Mo\.\s?Rev\.\s?Stat(?:s?\.)?(?:\s?Ann\.)?|RSMo\.?|Missouri\s+Revised\s+Statutes|Revised\s+Statutes\s+of\s+Missouri)',
+           r'(?P<k>(?P<p>\d{1,3})\.\d{1,6}[A-Z]?(?:H\d{1,4}[A-Z]?)?)', 1990, False, r'(?:RSMo\b|Mo\.\s?Rev\.\s?Stats?\.|Revised\s+Statutes\s+of\s+Missouri)'),
+    'wy': (r'(?:Wyo(?:ming|\.)\s?Stat(?:utes|s?\.)(?:\s?Ann(?:otated|\.)?)?|W\.\s?S\.(?=\s?§))',
+           r'(?P<k>(?P<p>\d{1,2}(?:\.1)?)H\d{1,2}(?:\.A)?H\d{1,4}(?:\.\d+)?[A-Z]?)', 1990, False, None),
+    'ne': (r'Neb(?:raska|r?\.?)\s?Rev(?:ised|\.)\s?Stat(?:utes|s?\.)(?:\s?Ann(?:otated|\.)?)?',
+           r'(?P<k>(?P<p>\d{1,2})H\d{1,5}(?:,\d{3})?(?:\.\d{1,4})?)', 1990, False, None),
+    'me': (r'(?:(?P<p>\d{1,2}(?:[-–‑]?[A-Z])?)\s+(?:M\.\s?R\.\s?S\.(?:\s?A\.)?|MRSA?|Me\.\s?Rev\.\s?Stats?\.(?:\s?Ann\.)?)|'
+           r'(?:Me\.\s?Rev\.\s?Stats?\.(?:\s?Ann\.)?|Maine\s+Revised\s+Statutes(?:\s+Annotated)?),?\s*[Tt]it(?:le|\.)\s*(?P<p2>\d{1,2}(?:[-–‑]?[A-Z])?))',
+           r'(?P<k>\d{1,5}(?:H[A-Z0-9]{1,5}){0,2})', 1990, True, None),
     'co': (r'(?:Colo(?:rado|\.)\s*Rev(?:ised|\.)\s*Stat(?:utes|\.)|C\.R\.S\.)',
            r'(?P<k>(?P<p>\d{1,2}(?:\.\d)?)H\d{1,3}(?:\.\d+)?H\d{1,5}(?:\.\d+)?)', 1973, False, None),
     'ga': (r'(?:(?:Ga\.|Georgia)\s*Code(?:\s*Ann\.)?|O\.?C\.?G\.?A\.?)',
@@ -447,17 +458,23 @@ TQ_KW = {'al': ('Ala', 'Code of Alabama'), 'ak': ('Alaska', 'AS ', 'A.S.'), 'de'
          'sd': ('S.D', 'SDCL', 'South Dakota'), 'vt': ('Vt.', 'V.S.A', 'V. S. A'), 'wv': ('W. Va', 'W.Va', 'West Virginia'), 'il': ('ILCS', 'Ill. Comp')}
 TQ_KW.update(co=('Colo', 'C.R.S.'), ga=('Ga.', 'Georgia', 'OCGA', 'O.C.G.A'),
              ar=('Ark.', 'Arkansas'), ms=('Miss.', 'Mississippi'), tn=('Tenn', 'T.C.A.'))
+TQ_KW.update(ky=('Ky.', 'Kentucky', 'KRS', 'K.R.', 'K. R.'), mo=('Mo.', 'Missouri', 'RSMo'),
+             wy=('Wyo', 'W.S.', 'W. S.'), ne=('Neb',), me=('Me.', 'Maine', 'M.R.', 'M. R.', 'MRS'))
 TQ_RE = {}
 for _st, (_pre, _num, _since, _symreq, _post) in TQ_SPEC.items():
     if ADD and _st not in ADD:
         continue
     _n = _h(_num)
     _sym = _SYM_REQ if _symreq else _SYM_OPT
+    suffix = _TAILN + _SUBS_N
+    if _st == 'mo':
+        # Missouri prints the first subsection as a second decimal, e.g. 571.030.1(1).
+        suffix = r'(?P<subs>(?:\.\d{1,3})?(?![\w–‑-]|\.\d)(?:\s?\([0-9A-Za-z]{1,6}\))*)'
     TQ_RE[_st] = dict(
-        full=re.compile(r'(?<![\w.])' + _pre + (_sym if _st != 'il' else r'\s*(?:§\s*)?') + _n + _TAILN + _SUBS_N),
-        more=re.compile(r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:§\s*)?' + _n + _TAILN + _SUBS_N),
-        short=re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + _n + _TAILN + _SUBS_N),
-        post=re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + _n + _TAILN + _SUBS_N + r',?\s*(?:\((?:\d{4}|Supp\.[^)]{0,12})\)\s*,?\s*)?(?:of\s+the\s+)?' + _post) if _post else None,
+        full=re.compile(r'(?<![\w.])' + _pre + (_sym if _st != 'il' else r'\s*(?:§\s*)?') + _n + suffix),
+        more=re.compile(r'\s*(?:,|,?\s*and|,?\s*or|,?\s*&)\s*(?:§\s*)?' + _n + suffix),
+        short=re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + _n + suffix),
+        post=re.compile(r'(?<![\w.])(?:§§?\s*|\b[Ss]ections?\s+)' + _n + suffix + r',?\s*(?:\((?:\d{4}|Supp\.[^)]{0,12})\)\s*,?\s*)?(?:of\s+the\s+)?' + _post) if _post else None,
         since=_since)
 def _tq_chmap():
     # token (chapter / title / article name) -> title key, from the chmap in docs/data/usc/states.js
@@ -498,6 +515,9 @@ NJ_CONST = re.compile(r'(?<![\w.])N\.\s?J\.\s?Const(?:itution|\.)?(?:\s+of\s+194
 def tq_title(st, m):
     g = m.groupdict()
     tok = g.get('p') or g.get('p2')
+    if st in ('me', 'ne', 'wy'):
+        # These outlines use one file per title, without a chapter lookup.
+        return st + re.sub(r'[-–‑]', '', tok.lower()) if tok else None
     if st == 'md':
         import re as _re
         tok = _re.sub(r'\s+', ' ', _re.sub(r'[^a-z ]', ' ', _re.sub(r'\b(?:article|art)\b', ' ', (tok or '').lower().replace('&', ' and ')))).strip().upper()
@@ -533,6 +553,8 @@ def tq_scan(text, year, keys, hits, spans):
             return False
         h = hits.setdefault(k, [0, set(), (a, b)])
         h[0] += 1
+        if k.startswith('mo') and subs.startswith('.'):
+            subs = re.sub(r'^\.(\d+)', r'(\1)', subs)
         p = subs_path(subs)
         if p:
             h[1].add(p)
@@ -558,11 +580,15 @@ def tq_scan(text, year, keys, hits, spans):
         for m in R['full'].finditer(text):
             one(m, m.start())
             end = m.end()
+            # A bare Maine number after a comma can be a year or page.
+            if st == 'me' and not re.search(r'§§|[Ss]ections\b', m[0]):
+                spans.append((m.start(), end))
+                continue
             while True:     # "Idaho Code §§ 18-4001, 18-4002 and 18-4003"
                 mm = R['more'].match(text, end)
                 if not mm:
                     break
-                tk = tq_title(st, m if st in ('de', 'ok', 'vt', 'ma', 'md', 'il') else mm)
+                tk = tq_title(st, m if st in ('de', 'ok', 'vt', 'ma', 'md', 'il', 'me') else mm)
                 k = tq_key(mm.group('k'), tk, keys, st) if tk else None
                 if k:
                     bump(f'{tk}/{k}', mm.group('subs'), m.start(), mm.end())

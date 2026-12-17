@@ -96,7 +96,54 @@ def check_historical_text(k, sec, status):
             assert '4/a/ii' in [row[1] for row in sec['b']], k
 
 
+CASE_STATES = {'ky': 'KRS ', 'mo': 'Mo. Rev. Stat. § ', 'me': '{num} M.R.S. § ',
+               'ne': 'Neb. Rev. Stat. § ', 'wy': 'Wyo. Stat. Ann. § '}
+
+
+def check_state_forms():
+    for text, expected, sub in [
+        ('Ky. Rev. Stat. Ann. § 189A.010(1)(a)', 'kyxvi/189A.010', '1/a'),
+        ('Me. Rev. Stat. Ann., tit. 17-A, § 207(1)(A)', 'me17a/207', '1/A'),
+        ('17-A M.R.S.A. § 207-A', 'me17a/207-A', ''),
+        ('Mo. Rev. Stat. § 571.030.1(1)', 'moxxxviii/571.030', '1/1'),
+        ('§ 571.030.1(1), RSMo', 'moxxxviii/571.030', '1/1'),
+        ('Neb.Rev.Stat. § 30-24,117(b)', 'ne30/30-24,117', 'b'),
+        ('Wyo. Stat. Ann. § 6–8–104(b)', 'wy6/6-8-104', 'b'),
+    ]:
+        hits = {}
+        tq_scan(text, 2026, {expected: ''}, hits, [])
+        assert list(hits) == [expected] and hits[expected][:2] == [1, {sub} if sub else set()], text
+    for text, expected in [
+        ('17-A M.R.S. §§ 207, 208', {'me17a/207', 'me17a/208'}),
+        ('Neb. Rev. Stat. §§ 30-24,117(b), 28-105', {'ne30/30-24,117', 'ne28/28-105'}),
+        ('17-A M.R.S. § 207, 2010', {'me17a/207'}),
+        ('§ 571.030.1(1)', set()),
+        ('28 U.S.C. § 105', set()),
+        ('KRS 189A.010-99', set()),
+    ]:
+        hits = {}
+        keys = expected | {'me17a/2010', 'moxxxviii/571.030', 'ne28/28-105', 'kyxvi/189A.010'}
+        tq_scan(text, 2026, dict.fromkeys(keys), hits, [])
+        assert set(hits) == expected, (text, hits)
+
+
+def check_case_links(k, record, inverse):
+    # The saved excerpt should reproduce the match. Each reference should
+    # also lead back to this section from the correct court and year.
+    for row, snippet in zip(record['rows'], record['sn']):
+        hits = {}
+        tq_scan(snippet, int(row[2][:4] or 0), {k: ''}, hits, [])
+        assert k in hits, (k, row[:2])
+    for court, case, date, _, _, count, *_ in record['rows']:
+        group = 'sc-' + case.split('/')[0] if court == 'sc' else f'{court}-{date[:4]}'
+        if group not in inverse:
+            inverse[group] = load_js(RAW / 'bycase' / f'{group}.js')
+        assert [k, count] in inverse[group][str(case)], (k, case)
+
+
 def main():
+    check_state_forms()
+    inverse = {}
     states = load_js(DATA / 'states.js')
     for text, expected in [('Hawai‘i Revised Statutes section 205-4.5', 'hi200/205-4.5'),
                            ('H.R.S. § 291C-130.5', 'hi200/291C-130.5'),
@@ -193,6 +240,12 @@ def main():
             outline = load_js(DATA / f't{t}.js')
             assert t == outline['t']
             ordered = list(leaves(outline['tree']))
+            if st in CASE_STATES:
+                pattern = TQ_RE[st]['full']
+                prefix = CASE_STATES[st].format(num=entry['num'])
+                for key, *_ in ordered:
+                    m = pattern.fullmatch(prefix + key)
+                    assert m and m['k'] == key and tq_title(st, m) == t, (t, key)
             assert len(ordered) == entry['n'], t
             if t.startswith('vt') and t.endswith('appendix'):
                 keys = {k for k, *_ in ordered}
@@ -239,10 +292,14 @@ def main():
                         path = Path(cite_path(t, key))
                         record = load_js(path)
                         assert len(record['rows']) == sum(citations[k]), k
+                        if st in CASE_STATES:
+                            check_case_links(k, record, inverse)
                         for i in range(1, record['chunks']):
                             assert Path(cite_path(t, key, i)).is_file(), (t, key, i)
                         pending.remove(k)
                         totals['cited'] += 1
+        if st in CASE_STATES:
+            assert totals['cited'], f'Missing case index for {st}'
         print(st, dict(totals), flush=True)
     assert not examples, examples
     assert not pending, (len(pending), sorted(pending)[:10])
