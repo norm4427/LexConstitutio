@@ -64,6 +64,7 @@ Start-Job2 'core_repo_urls\.py' 'scripts/core_repo_urls.py' 'data/raw/core/repo_
 #   a. abstracts for articles with no real abstract (review store data/raw/abstracts/local_abstracts.json, not live;
 #      publish with local_llm_abstracts.py --publish after a spot-check)
 #   b. subject tags for articles with CORE texts (review store data/raw/enrich/tags.json, not live)
+#   b2. 50-state survey issues (17b below)
 #   c. AI case briefs (review store data/raw/aibriefs/local_briefs.json ONLY: nothing reaches the site until the briefs are
 #      reviewed). No per-run cap that matters (100000); the job stops for good only when a pass writes 0 briefs.
 # A finished article job runs again when docs/data/articles.js is newer than its log (new journals or articles were added), so
@@ -81,8 +82,16 @@ if (Test-Path "$repo\data\raw\enrich\TAGS_PAUSED") { 'paused by flag: enrich_tag
 elseif ($running -match 'local_llm_abstracts\.py') { 'waiting for the abstracts job: enrich_tags.py' }
 else { Start-Job2 'enrich_tags\.py' 'scripts/enrich_tags.py' 'data/raw/enrich/tags.log' (Get-DonePat 'data/raw/enrich/tags.log' 'finished \d+') }
 Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+# 17b. (owner, Dec 17 2026) more 50-state survey issues, after the article work and before the briefs: the local model sorts each
+# state into a stance on the issues in data/state_issues_queue.json (review store data/raw/state_issues_llm/results.jsonl, NOT live;
+# a session spot-checks it and moves checked rows into data/state_issues.json). Flag data/raw/state_issues_llm/PAUSED stops it.
+if (Test-Path "$repo\data\raw\state_issues_llm\PAUSED") { 'paused by flag: local_llm_state_issues.py' }
+elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py') { 'waiting for article work: local_llm_state_issues.py' }
+else { New-Item -ItemType Directory -Force "$repo\data\raw\state_issues_llm" | Out-Null
+  Start-Job2 'local_llm_state_issues\.py' 'scripts/local_llm_state_issues.py' 'data/raw/state_issues_llm/run.log' 'finished all issues' }
+Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
 if (Test-Path "$repo\data\raw\aibriefs\PAUSED") { 'paused by flag: local_llm_briefs.py' }
-elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py') { 'waiting for article work: local_llm_briefs.py' }
+elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py|local_llm_state_issues\.py') { 'waiting for article work and state issues: local_llm_briefs.py' }
 else { New-Item -ItemType Directory -Force "$repo\data\raw\aibriefs" | Out-Null
   Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 100000' 'data/raw/aibriefs/local_llm.log' 'DONE 0 briefs this run' }
 # 18. Local-model tags for Supreme Court cases (phase 5 for cases; review store data/raw/enrich/case_tags.json, not live). Starts only
