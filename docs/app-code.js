@@ -351,7 +351,7 @@
         ['ks', 'k\\.?\\s?s\\.?\\s?a\\.?|kan(?:sas|\\.)?\\s*stat(?:utes|\\.)?\\s*ann\\.?', '(?<k>(?<p>\\d{1,2}[a-z]?)' + H + '(?:\\d{1,3}[a-z]?' + H + ')?\\d{1,5}(?:[a-z]{1,2}\\d{1,3}|,\\d{3})?[a-z]{0,2})', 'L'],
         ['la', 'la(?:ouisiana|\\.)?\\s*(?:rev(?:ised|\\.)?\\s*stat(?:utes|\\.)?|r\\.\\s?s\\.)(?:\\s*ann\\.?)?', '(?<k>(?<p>\\d{1,2}):\\d{1,5}(?:\\.\\d{1,3})?[a-z]?)', 'U1'],
         ['md', 'md\\.?\\s*(?:ann\\.?\\s*)?code(?:\\s*ann\\.?)?,?\\s*(?<p>[a-z][a-z &,.\\-]{1,40}?)', '(?<k>\\d{1,2}[a-z]?' + H + '\\d{1,4}(?:\\.\\d{1,2})?[a-z]?)', 'U'],
-        ['ma', '(?:mass(?:achusetts|\\.)?\\s*gen(?:eral|\\.)?\\s*laws(?:\\s*ann\\.?)?|m\\.?\\s?g\\.?\\s?l\\.?(?:\\s?a\\.?)?|g\\.\\s?l\\.),?\\s*c(?:h(?:apter|\\.)|\\.)\\s*(?<p>\\d{1,3}[a-z]{0,2})', '(?<k>\\d{1,3}[a-z]{0,2})', 'U'],
+        ['ma', '(?:mass(?:achusetts|\\.)?\\s*gen(?:eral|\\.)?\\s*laws(?:\\s*ann\\.?)?|m\\.?\\s?g\\.?\\s?l\\.?(?:\\s?a\\.?)?|g\\.\\s?l\\.),?\\s*c(?:h(?:apter|\\.)|\\.)\\s*(?<p>\\d{1,3}[a-z]{0,2}(?:\\s?(?:1[/⁄]2|½))?)', '(?<k>\\d{1,4}[a-z]{0,8}(?:\\s?(?:[13][/⁄][24]|7[/⁄]8|[½¼¾⅞])|[-–‑]\\d{1,4}[a-z]?|\\.\\d{1,3})?(?:,\\s*\\d+[a-z]*(?:-\\d+|1/2)?)?)', 'U'],
         ['mt', 'mont(?:ana|\\.)?\\s*code(?:\\s*ann(?:otated|\\.)?)?|m\\.?\\s?c\\.?\\s?a\\.?', '(?<k>(?<p>\\d{1,2})' + H + '\\d{1,3}[a-z]?' + H + '\\d{1,4}(?:\\.\\d+)?[a-z]?)', 'U'],
         ['nh', 'n\\.?\\s?h\\.?\\s*rev(?:ised|\\.)?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?|r\\.?s\\.?a\\.?|new\\s+hampshire\\s+revised\\s+statutes(?:\\s+annotated)?', '(?<k>(?<p>\\d{1,3}(?:-[a-z]{1,2})?):\\d{1,4}[a-z]?(?:-[a-z0-9]{1,4})?)', 'L'],
         ['nj', 'n\\.?\\s?j\\.?\\s?s\\.?(?:\\s?a\\.?)?|n\\.?\\s?j\\.?\\s*stat(?:utes|\\.)?(?:\\s*ann\\.?)?', '(?<k>(?<p>\\d{1,2}[a-z]?|app\\.a):\\d[\\w.]{0,8}' + H + '\\d\\w*(?:\\.\\d\\w*)*)(?:\\.(?<para>[a-z]))?', 'U'],
@@ -379,6 +379,13 @@
           if (/^(?:14:(?:8-22|11-16)\([12]\)|40:103-5\((?:71|97)\)|40:141-1\(1\))$/.test(numbered))
             return secHref(J.chmap[tok], numbered, sub.split('/').slice(1).join('/'));
         } else if (cs === 'U') key = key.toUpperCase(); else key = key.toLowerCase();
+        if (st === 'ma') {
+          const number = x => x.replace(/\s+/g, '').replace(/⁄/g, '/').replace(/‑/g, '-')
+            .replace(/½/g, '1/2').replace(/¼/g, '1/4').replace(/¾/g, '3/4').replace(/⅞/g, '7/8');
+          tok = number(tok);
+          key = number(key);
+          if (tok === '118E' && key === '10H1/2') key = '10H.5';
+        }
         if (st === 'md') tok = tok.replace(/&/g, ' AND ').replace(/\b(?:ARTICLE|ART)\b/g, ' ').replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
         if (st === 'ak') tok = tok.replace(/^0+/, '');
         const title = (J.chmap || {})[tok];
@@ -618,7 +625,7 @@
         <div class="panel"><h4>Elsewhere</h4><ul class="mini-list">
           ${statPage ? `<li><a class="t" href="#/statutes/${esc(statPage.id)}">${esc(statPage.n)}: summary and Supreme Court cases</a></li>` : ''}
           ${gov ? `<li><a class="t" href="${esc(gov)}" target="_blank" rel="noopener">Official text at GovInfo ↗</a></li>` : ''}
-          ${J ? `<li><a class="t" href="${esc(!/cons$/.test(t) && (jt(J, t).sec || J.sec) ? (jt(J, t).sec || J.sec).replace('{k}', encodeURIComponent(k)).replace('{K}', encodeURIComponent(k.toUpperCase())) : J.home)}" target="_blank" rel="noopener">Source (${esc(J.short)}) ↗</a></li>` : `<li><a class="t" href="${esc(lii)}" target="_blank" rel="noopener">Cornell LII ↗</a></li>`}
+          ${J ? `<li><a class="t" href="${esc(!/cons$/.test(t) && (jt(J, t).sec || J.sec) ? (jt(J, t).sec || J.sec).replace('{k}', jt(J, t).secKeys?.[k] || encodeURIComponent(k)).replace('{K}', encodeURIComponent(k.toUpperCase())) : J.home)}" target="_blank" rel="noopener">Source (${esc(J.short)}) ↗</a></li>` : `<li><a class="t" href="${esc(lii)}" target="_blank" rel="noopener">Cornell LII ↗</a></li>`}
           ${s._regs ? `<li><a class="t" href="${secHref(t, k, '', 'regs')}">Regulations issued under it (${s._regs.split(/[,;]/).length} CFR parts)</a></li>` : ''}
           ${cr || J ? '' : `<li><a class="t" href="https://www.ecfr.gov/search?search%5Bquery%5D=${encodeURIComponent(t + ' U.S.C. ' + k)}" target="_blank" rel="noopener">Search the eCFR for it ↗</a></li>`}
         </ul></div>

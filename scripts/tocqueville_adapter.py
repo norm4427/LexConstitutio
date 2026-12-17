@@ -325,7 +325,9 @@ def derive_text(st, cfg, key, number, text, heading):
         text = re.sub(r'^(?:' + re.escape(key) + r'|\d{1,3})\.\s+', '', text)
     elif st == 'ma':
         text = '\n'.join(l for l in text.split('\n') if l.strip() not in ('Print Page', 'Previous Next', 'Previous', 'Next'))
-        text = re.sub(r'^\s*Section\s+[0-9A-Za-z]+\.\s*', '', text.strip())
+        # The period in 4.02 and the slash in 178F1/2 belong to the number.
+        number_pattern = re.escape(key).replace(r'\-', '[-–]')
+        text = re.sub(r'^\s*Section\s+' + number_pattern + r'\.?(?:\s+|$)', '', text.strip())
     return text, extra, notes, heading
 
 
@@ -859,6 +861,9 @@ def build(st):
         else:
             tree = Tree(db, cfg['code'])
             meta = db.execute('select source,source_url,current_to from codes where code_id=?', (cfg['code'],)).fetchone()
+        if st == 'ma':
+            import massachusetts_adapter as ma
+            ma.reconcile(tree, db)
         if st == 'id':
             idaho_chapter_28(tree)
             idaho_reference(tree)
@@ -866,6 +871,8 @@ def build(st):
             from statute_supplements import hawaii, montana
             (hawaii if st == 'hi' else montana)(tree)
         titles, chmap, total, stats = build_statutes(st, cfg, tree, or_case, U, write_jur, finds)
+        if st == 'ma':
+            ma.source_links(tree, titles, chmap, finds)
         del tree
         if st == 'la':
             from louisiana_adapter import add_codes
@@ -914,6 +921,13 @@ def build(st):
         if st == 'mt':
             jur['textOnly'] = 1
             finds.append(['Montana Plan Act', 'mt35', '35-31-101', 1])
+    if st == 'ma':
+        jur['textOnly'] = 1
+        jur['law'] = 'General Laws saved October 14–17, 2026. Compared with the December 14–17 legislative pages.'
+        jur['src'] = ('Massachusetts Legislature, unofficial General Laws. Check session laws from May 31, 2026 onward '
+                      'and the printed edition for authoritative text. Some numbers have multiple enactments. '
+                      'October outline and text via the Tocqueville Project '
+                      '(CC BY 4.0, huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
     if st == 'la':
         jur['name'] = 'Louisiana Revised Statutes, Codes and Constitution'
         jur['textOnly'] = 1

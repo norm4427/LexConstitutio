@@ -421,8 +421,8 @@ TQ_SPEC = {   # state: (prefix, number [named groups k = key, p = title/chapter 
            r'(?P<k>(?P<p>\d{1,2}):\d{1,5}(?:\.\d{1,3})?[A-Za-z]?)', 1990, False, None),
     'md': (r'Md\.\s?(?:Code|Ann\.\s?Code)(?:\s?Ann\.?)?(?:\s?\([^)]{1,40}\))?,?\s*(?P<p>[A-Za-z][^§\n]{1,45}?)\s*,?\s*(?=§)',
            r'(?P<k>\d{1,2}[A-Z]?H\d{1,4}(?:\.\d{1,2})?[A-Z]?)', 1990, True, None),
-    'ma': (r'(?:Mass(?:achusetts|\.)\s?Gen(?:eral|\.)\s?Laws(?:\s?Ann(?:otated|\.)?)?|M\.\s?G\.\s?L\.(?:\s?A\.)?|G\.\s?L\.)\s*(?:\((?:\d{4}|Supp\.[^)]{0,12})\)\s*)?,?\s*c(?:h(?:apter|\.)|\.)\s*(?P<p>\d{1,3}[A-Z]{0,2})\s*,?',
-           r'(?P<k>\d{1,3}[A-Z]{0,2})', 1990, True, None),
+    'ma': (r'(?:Mass(?:achusetts|\.)\s?Gen(?:eral|\.)\s?Laws(?:\s?Ann(?:otated|\.)?)?|M\.\s?G\.\s?L\.(?:\s?A\.)?|G\.\s?L\.)\s*(?:\((?:\d{4}|Supp\.[^)]{0,12})\)\s*)?,?\s*c(?:h(?:apter|\.)|\.)\s*(?P<p>\d{1,3}[A-Z]{0,2}(?:\s?(?:1[/⁄]2|½))?)\s*,?',
+           r'(?P<k>\d{1,4}[A-Z]{0,8}(?:\s?(?:[13][/⁄][24]|7[/⁄]8|(?<=[A-Z]\s)l/2|[½¼¾⅞])|H\d{1,4}[A-Z]?|\.\d{1,3})?)', 1990, True, None),
     'mt': (r'(?:Mont(?:ana|\.)\s?Code(?:\s?Ann(?:otated|\.)?)?|MCA|M\.\s?C\.\s?A\.)',
            r'(?P<k>(?P<p>\d{1,2})H\d{1,3}[A-Za-z]?H\d{1,4}(?:\.\d+)?[A-Za-z]?)', 1990, False, r'(?:MCA|M\.\s?C\.\s?A\.|Mont(?:ana|\.)\s?Code(?:\s?Ann(?:otated|\.)?)?)'),
     'nh': (r'(?:RSA|N\.\s?H\.\s?Rev\.\s?Stat\.(?:\s?Ann\.)?|New\s+Hampshire\s+Revised\s+Statutes(?:\s+Annotated)?)',
@@ -467,6 +467,9 @@ for _st, (_pre, _num, _since, _symreq, _post) in TQ_SPEC.items():
     _n = _h(_num)
     _sym = _SYM_REQ if _symreq else _SYM_OPT
     suffix = _TAILN + _SUBS_N
+    if _st == 'ma':
+        # Avoid matching just 178F in 178F½ or 1781 in 1781/2.
+        suffix = r'(?![\w–‑/⁄½¼¾⅞-]|\.\d|\s?\d[/⁄])' + _SUBS_N
     if _st == 'mo':
         # Missouri prints the first subsection as a second decimal, e.g. 571.030.1(1).
         suffix = r'(?P<subs>(?:\.\d{1,3})?(?![\w–‑-]|\.\d)(?:\s?\([0-9A-Za-z]{1,6}\))*)'
@@ -512,6 +515,12 @@ VT_CONST2 = re.compile(r'(?<![\w.])(?:[Cc]h(?:apter|\.)\s*(?P<part>II?|[12]))\s*
 NJ_CONST = re.compile(r'(?<![\w.])N\.\s?J\.\s?Const(?:itution|\.)?(?:\s+of\s+1947)?\s*,?\s*[Aa]rt(?:icle|\.)\s*(?P<rom>[IVXL]+)\s*,?\s*(?:(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<s>\d{1,2})\s*,?\s*)?(?:¶|[Pp]ara(?:graph|\.)|[Pp]ar\.)\s*(?P<p>\d{1,2})(?![\w–-]|\.\d)' + _SUBS_N)
 
 
+def mass_number(value):
+    # In some opinion scans the numerator in e.g. "120E l/2" is a lowercase L.
+    value = re.sub(r'(?<=[A-Z]\s)l/2$', '1/2', value)
+    return ''.join(value.split()).translate(str.maketrans({'½': '1/2', '¼': '1/4', '¾': '3/4', '⅞': '7/8', '⁄': '/'}))
+
+
 def tq_title(st, m):
     g = m.groupdict()
     tok = g.get('p') or g.get('p2')
@@ -523,6 +532,8 @@ def tq_title(st, m):
         tok = _re.sub(r'\s+', ' ', _re.sub(r'[^a-z ]', ' ', _re.sub(r'\b(?:article|art)\b', ' ', (tok or '').lower().replace('&', ' and ')))).strip().upper()
     elif st == 'ak':
         tok = tok.lstrip('0') if tok else tok
+    if st == 'ma' and tok:
+        tok = mass_number(tok)
     tok = (tok or '').upper()
     return (TQ_MAP.get(st) or {}).get(tok) or (TQ_MAP.get(st) or {}).get(tok.lstrip('0'))
 
@@ -534,6 +545,10 @@ def kansas_aliases(tk):
 
 def tq_key(k, tk, keys, st):
     k = k.replace('–', '-').replace('‑', '-')
+    if st == 'ma':
+        k = mass_number(k)
+        if tk == 'ma118e' and k.upper() == '10H1/2':
+            k = '10H.5'
     cands = [k, k.upper(), k.lower()]
     if st == 'ak' and re.match(r'\d\.', k):
         cands.append('0' + k)
@@ -597,7 +612,10 @@ def tq_scan(text, year, keys, hits, spans):
             full.add(kk)
             return kk
         for m in R['full'].finditer(text):
-            one(m, m.start())
+            matched = one(m, m.start())
+            if st == 'ma' and not matched and not re.search(r'§§|[Ss]ections\b', m[0]):
+                # Do not read opinion footnotes ("§ 2.3,4") as a list of laws.
+                continue
             end = m.end()
             # A bare Maine number after a comma can be a year or page.
             if st == 'me' and not re.search(r'§§|[Ss]ections\b', m[0]):

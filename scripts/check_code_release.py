@@ -31,6 +31,20 @@ def check_historical_text(k, sec, status):
         rows = [b[2] for b in sec['b']]
         assert len(rows) == paragraphs[k] and not status and not sec.get('st'), k
         assert not any(s in ('Annotations', 'History', 'Text') or s.startswith('HISTORY:') for s in rows), k
+    elif k == 'ma2/61':
+        assert 'Volleyball' in str(sec['versions'][0]['b']) and '206 of 2014' in sec['editionNote']
+    elif k == 'ma6/17':
+        assert sec['editionNote'] == 'Effective January 1, 2026.' and 'Before' in sec['versions'][0]['editionNote']
+    elif k == 'ma23k/7':
+        assert sec['editionNote'] == 'Before December 15, 2027.'
+    elif k == 'ma12/11I1/2':
+        assert 'i' in [b[1] for b in sec['b']] and 'i' not in [b[1] for b in sec['versions'][0]['b']]
+    elif k == 'ma149/44E':
+        assert '<table ' in str(sec['b'])
+    elif k == 'ma6c/49':
+        assert status == 'no section'
+    elif k in ('ma156d/4.02', 'ma190b/2-302', 'ma6/178F1/2'):
+        assert not status and not sec['b'][0][2].startswith(('02.', 'Section '))
     elif k == 'lacc/783':
         assert sec['editionNote'] == 'Effective January 1, 2025.' and 'Before' in sec['versions'][0]['editionNote']
     elif k == 'lachc/1270':
@@ -119,6 +133,11 @@ def check_state_forms():
         assert not hits
 
     for text, expected, sub in [
+        ('Mass. Gen. Laws ch. 266, § 120E ½(a)', 'ma266/120E1/2', 'a'),
+        ('Mass. Gen. Laws ch. 92A½, § 1', 'ma92a12/1', ''),
+        ('Mass. Gen. Laws ch. 118E, § 10H1/2', 'ma118e/10H.5', ''),
+        ('M.G.L. c. 6, § 178F3/4', 'ma6/178F3/4', ''),
+        ('M.G.L. c. 190B, § 3–1001', 'ma190b/3-1001', ''),
         ('LA. CIV. CODE art. 3462', 'lacc/3462', ''),
         ('La. C.C. art. 2315(A)', 'lacc/2315', 'A'),
         ('Louisiana Code of Civil Procedure article 966(A)(1)', 'laccp/966', 'A/1'),
@@ -141,6 +160,8 @@ def check_state_forms():
         ('Neb. Rev. Stat. §§ 30-24,117(b), 28-105', {'ne30/30-24,117', 'ne28/28-105'}),
         ('17-A M.R.S. § 207, 2010', {'me17a/207'}),
         ('§ 571.030.1(1)', set()),
+        ('Mass. Gen. Laws ch. 93A, § 2.3,4', set()),
+        ('Mass. Gen. Laws ch. 266, § 120E½', set()),
         ('C.C. art. 2315', set()),
         ('La. Const. art. 2315', set()),
         ('La. Code Civ. Proc. art. 2315', set()),
@@ -149,7 +170,7 @@ def check_state_forms():
         ('KRS 189A.010-99', set()),
     ]:
         hits = {}
-        keys = expected | {'lacc/2315', 'me17a/2010', 'moxxxviii/571.030', 'ne28/28-105', 'kyxvi/189A.010'}
+        keys = expected | {'ma266/120E', 'ma93a/4', 'lacc/2315', 'me17a/2010', 'moxxxviii/571.030', 'ne28/28-105', 'kyxvi/189A.010'}
         tq_scan(text, 2026, dict.fromkeys(keys), hits, [])
         assert set(hits) == expected, (text, hits)
 
@@ -192,7 +213,12 @@ def main():
             assert outline['aliases']['9-599'] == outline['aliases']['9-5,100'] == '9-598'
     citations = counts(DATA / 'cc.js')
     pending = {key for key in citations if key[:2] in states}
-    examples = {'lacc/2315': 'Every act whatever', 'laccp/966': 'A party may move',
+    examples = {'ma2/61': 'official groundhog', 'ma6/17': 'The armory commission',
+                'ma12/11I1/2': 'attorney general', 'ma23k/7': 'shall administer',
+                'ma6c/49': 'There is no', 'ma149/44E': 'Sub-bidder', 'ma190b/2-302': 'Omitted Children',
+                'ma156d/4.02': 'RESERVED NAME', 'ma6/178F1/2': 'An incarcerated',
+                'ma272/95': '2½ years', 'ma96/11A': 'D²',
+                'lacc/2315': 'Every act whatever', 'laccp/966': 'A party may move',
                 'laccrp/930.8': 'No application for post conviction relief', 'lace/404': 'Character evidence',
                 'lachc/101': 'The people of Louisiana', 'lacc/783': 'Doubt as to the existence',
                 'lachc/1270': 'Adoption is based', 'laccrp/988': 'STATE OF LOUISIANA',
@@ -290,6 +316,16 @@ def main():
             articles = st == 'la' and entry.get('art')
             if articles:
                 assert not {'laccp/1067', 'laccrp/1021'}.intersection(t + '/' + row[0] for row in ordered)
+            if st == 'ma':
+                if t == 'ma92a12':
+                    assert '/Chapter92A1~2/' in entry['sec']
+                if t == 'ma6':
+                    assert entry['secKeys']['178F1/2'] == '178F1~2'
+                for key, *_ in ordered:
+                    if ',' in key:  # combined notices are lists in ordinary citations
+                        continue
+                    m = TQ_RE['ma']['full'].fullmatch(entry['cite'] + ' § ' + key)
+                    assert m and m['k'] == key and tq_title('ma', m) == t, (t, key)
             if t == 'id66':
                 assert all(k != '18-214' for k, *_ in ordered)
             # A repealed entry can be indexed under multiple headings (Minn. 136.13).
