@@ -526,7 +526,7 @@ def tcase(or_case, h):
     return or_case(h) if h and not re.search('[a-z]', h) else h
 
 
-def build_statutes(st, cfg, tree, or_case, U, write_jur):
+def build_statutes(st, cfg, tree, or_case, U, write_jur, finds):
     stats = collections.Counter()
     tops = [c for c in tree.kids[tree.root]]
     tiles = []      # (tile key, num, heading, children-source nodes)
@@ -585,7 +585,7 @@ def build_statutes(st, cfg, tree, or_case, U, write_jur):
                 sub = [[KIND.get(node['level'], 'chapter'), str(node['number'] or ''), clean_head(node['heading']),
                         to_tree(st, cfg, tree, node, key_of, out, seen, stats, tk)]]
             kids += sub
-        if st == 'vt' and not tk.endswith('appendix'):
+        if st == 'vt' and (not tk.endswith('appendix') or tk in ('vt10appendix', 'vt16appendix', 'vt24appendix')):
             from vermont_adapter import title as vermont_title
             kids = vermont_title(tk, kids, out)
         if len(out) == before:
@@ -663,7 +663,13 @@ def build_statutes(st, cfg, tree, or_case, U, write_jur):
             if chmap.get(tok, tk) != tk:
                 stats['tokclash'] += 1
             chmap.setdefault(tok, tk)
-        U.write_js(str(Path(U.OUT) / f't{tk}.js'), 'USC_T', {'t': tk, 'h': h, 'pos': True, 'tree': kids}, tk)
+        outline = {'t': tk, 'h': h, 'pos': True, 'tree': kids}
+        if st == 'vt' and tk.endswith('appendix'):
+            from vermont_adapter import APP_ALIASES, appendix_names
+            finds.extend(appendix_names(tk, kids))
+            if tk in APP_ALIASES:
+                outline['aliases'] = APP_ALIASES[tk]
+        U.write_js(str(Path(U.OUT) / f't{tk}.js'), 'USC_T', outline, tk)
     if cfg.get('named'):
         for t in titles:
             ab = t['t'][len(st):].lower()
@@ -859,7 +865,7 @@ def build(st):
         if st in ('hi', 'mt'):
             from statute_supplements import hawaii, montana
             (hawaii if st == 'hi' else montana)(tree)
-        titles, chmap, total, stats = build_statutes(st, cfg, tree, or_case, U, write_jur)
+        titles, chmap, total, stats = build_statutes(st, cfg, tree, or_case, U, write_jur, finds)
         del tree
     state_name = cfg['name'].replace(' and Constitution', '')
     cons = None if cfg['skipcons'] else build_cons(st, cfg, db, or_case, U, write_jur)
@@ -907,11 +913,11 @@ def build(st):
             finds.append(['Montana Plan Act', 'mt35', '35-31-101', 1])
     if st == 'vt':
         jur['textOnly'] = 1
-        jur['law'] = ('2026 session. Appendices and labeled earlier entries from the 2025 session. '
+        jur['law'] = ('2026 session, including appendices. Labeled earlier entries from the 2025 session. '
                       'Constitution through March 31, 2021.')
-        jur['src'] = ('Vermont General Assembly, unofficial Vermont Statutes Online. Numbered titles saved '
+        jur['src'] = ('Vermont General Assembly, unofficial Vermont Statutes Online. Numbered titles and appendices saved '
                       'December 14–16, 2026. Consult the Legislature for effective dates and notes. '
-                      'Some entries show opening words. Prior headings, earlier entries, appendices and constitution '
+                      'Some entries show opening words. Prior headings, earlier entries and constitution '
                       'via the Tocqueville Project (CC BY 4.0, huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
         finds.append(['Vermont Libraries Day', 'vt1', '379', 1])
     if st == 'ks':

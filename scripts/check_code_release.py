@@ -49,6 +49,22 @@ def check_historical_text(k, sec, status):
     elif k == 'ks84/84-4a-105':
         assert sec['h'] == 'Other definitions' and sec['b'][1][1] == 'a/1', k
         assert '<table class="usc-statute-table">' in str(sec['b']), k
+    elif k == 'vt10appendix/1/10':
+        assert '<table class="usc-statute-table">' in str(sec['b']), k
+    elif k == 'vt16appendix/23/23-17':
+        assert 'Editor’s note' not in str(sec) and 'City elections' not in str(sec), k
+    elif k == 'vt16appendix/5/5-5':
+        assert status == 'heading only', k
+    elif k in ('vt24appendix/3/92', 'vt24appendix/3/330'):
+        assert 'until contingency' in sec['h'] and 'January 1, 2031' in sec['versions'][0]['h'], k
+    elif k == 'vt24appendix/219/13':
+        assert status == 'heading only' and '1886' in sec['src'] and sec['hist'][0][1] == '1886', k
+    elif k == 'vt24appendix/151/707':
+        assert status == 'earlier edition' and '2031' in sec['editionNote'], k
+    elif k == 'vt24appendix/129F/5':
+        assert 'a/1' in [b[1] for b in sec['b']] and '24APPENDIX/129F' in sec['src'], k
+    elif k == 'vt24appendix/110/1-5':
+        assert status == 'repealed' and 'chapter/24APPENDIX/110' in sec['src'], k
     elif k == 'vt10/1395a':
         assert status == 'repealed' and '1395, 1395a' in sec['editionNote'], k
     elif k == 'vt32/7737':
@@ -108,6 +124,14 @@ def main():
                 'vt11/1652': 'reserve the exclusive use', 'vt16/201-205': 'Repealed',
                 'vt16/1692': 'Except for a substitute teacher', 'vt18/9700': 'fundamental right',
                 'vt32/6061': 'As used in this chapter', 'vt33/5901': 'purpose and policy of the party states',
+                'vt10appendix/1/10': 'This rule is adopted', 'vt10appendix/1/24': 'Repealed',
+                'vt16appendix/23/23-17': 'The School District Treasurer shall',
+                'vt16appendix/5/5-5': 'heading without provision text',
+                'vt24appendix/3/92': 'Board of Tax Appeals', 'vt24appendix/3/330': 'Board of Tax Appeals',
+                'vt24appendix/3/374': 'Office of Racial Equity', 'vt24appendix/110/1-5': 'Repealed',
+                'vt24appendix/129F/5': 'Any elected Town officer', 'vt24appendix/151/707': 'A person aggrieved',
+                'vt24appendix/219/13': 'heading without provision text',
+                'vt24appendix/171/21': 'professionally qualified assessors',
                 'vt24appendix/1/101': 'City of Barre', 'de12/2901': 'Estate Tax Apportionment Act',
                 'co1/1-1-101': 'Uniform Election Code', 'ga16/16-5-1': 'malice',
                 'ar5/5-1-101': 'Arkansas Criminal Code', 'tn1/1-1-101': 'Tennessee code commission',
@@ -170,6 +194,14 @@ def main():
             assert t == outline['t']
             ordered = list(leaves(outline['tree']))
             assert len(ordered) == entry['n'], t
+            if t.startswith('vt') and t.endswith('appendix'):
+                keys = {k for k, *_ in ordered}
+                assert all('/' in k for k in keys)
+                for alias, key in outline.get('aliases', {}).items():
+                    assert key in keys and alias not in keys and alias.split('/')[0] == key.split('/')[0]
+                if t == 'vt24appendix':
+                    assert outline['aliases']['3/3-92'] == '3/92'
+                    assert sum(status == 'earlier edition' for _, _, status, _ in ordered) == 40
             if t == 'id66':
                 assert all(k != '18-214' for k, *_ in ordered)
             # A repealed entry can be indexed under multiple headings (Minn. 136.13).

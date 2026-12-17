@@ -313,8 +313,14 @@
     // al ak de hi id in ks la md ma mt nh nj nm nd oh ok ri sc sd vt wv il: statute forms through each state's chmap; constitutions by article
     {
       const S = window.USC_STATES || {}, sb = '((?:\\s?\\(\\w{1,6}\\))*)\\s*$', sp = '\\s*,?\\s*(?:§+|sec(?:tion|\\.)?)?\\s*', H = '[-\u2013]';
-      const appendix = /^(?:Vt\.?\s*Stat\.?\s*Ann\.?[,]?\s*tit(?:le|\.)?\s*)?(10|16|24)\s*(?:V\.?S\.?A\.?\s*)?App(?:endix|\.)?,?\s*ch(?:apter|\.)?\s*([\w.-]+),?\s*§?\s*([\w.-]+)$/i.exec(v);
-      if (appendix && S.vt) return secHref('vt' + appendix[1] + 'appendix', appendix[2] + '/' + appendix[3]);
+      // The Legislature prints "24 App. V.S.A." while the reader also
+      // accepts "24 V.S.A. App." and the annotated-code citation.
+      const appendix = /^(?:Vt\.?\s*Stat\.?\s*Ann\.?,?\s*tit(?:le|\.)?\s*)?(10|16|24)\s*(?:V\.?\s*S\.?\s*A\.?\s*)?App(?:endix|\.)?\s*(?:V\.?\s*S\.?\s*A\.?)?,?\s*ch(?:apter|\.)?\s*(\d+[a-z]?),?\s*§{0,2}\s*([\w.-]+)((?:\s*\(\w{1,6}\))*)$/i.exec(v);
+      if (appendix && S.vt) {
+        const chapter = appendix[2].toUpperCase().replace(/^0+(?=\d)/, '');
+        const path = (appendix[4].match(/\w+/g) || []).join('/');
+        return secHref('vt' + appendix[1] + 'appendix', chapter + '/' + appendix[3], path);
+      }
       const TQ = [
         ['co', 'colo(?:rado|\\.)?\\s*rev(?:ised|\\.)?\\s*stat(?:utes|\\.)?|c\\.?r\\.?s\\.?', '(?<k>(?<p>\\d{1,2}(?:\\.\\d)?)' + H + '\\d+(?:\\.\\d+)?' + H + '\\d+(?:\\.\\d+)?)', 'U'],
         ['ga', '(?:ga\\.?|georgia)\\s*code(?:\\s*ann(?:otated|\\.)?)?|o\\.?c\\.?g\\.?a\\.?', '(?<k>(?<p>\\d+)' + H + '\\d+[a-z]?' + H + '\\d+(?:\\.\\d+)?[a-z]?)', 'U'],
@@ -524,7 +530,7 @@
     const tab = params.get('tab') || 'text';
     titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings(), artCites(t)])).then(([T, O, cc, RG, , , AC]) => {
       const f = flat(O);
-      if (t.startsWith('ks') && Object.hasOwn(O.aliases || {}, k)) {
+      if ((t.startsWith('ks') || /^vt\d+appendix$/.test(t)) && Object.hasOwn(O.aliases || {}, k)) {
         location.replace(secHref(t, O.aliases[k], sub, params.get('tab')));
         return;
       }
