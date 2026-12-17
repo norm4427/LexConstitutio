@@ -116,6 +116,42 @@ say(f'  audio posted for {len(audio)} OT{TERM} cases; {len(slip)} slip opinions;
 r = run(['perl', 'scripts/build_docket.pl'])
 say('  build_docket:', (r.stdout.strip().splitlines() or [''])[-1])
 
+def add_cert_grants():
+    """docket.js lists the Term's cases from Oyez, which adds a newly granted case days or weeks after the Court grants it. Petitions
+    the cert watch (docs/data/certwatch.js, from the Court's docket pages and order lists) shows as granted since June 1 of this
+    Term's year, not decided (scotus.js) and not listed yet are added as granted cases with the Court's docket and
+    questions-presented links. Returns the dockets added."""
+    try:
+        cw = json.loads(open('docs/data/certwatch.js', encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
+        sc = json.loads(open(SCOTUS, encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
+    except Exception as e:
+        say('  certwatch grants: not read:', e)
+        return []
+    h, K = load_js(DOCKET)
+    have = {(c.get('d') or '').lower() for c in K['cases']} | {(c.get('d') or '').lower() for c in sc['cases']}
+    added = []
+    for x in cw.get('p', []):
+        if x.get('st') != 'G' or (x.get('sd') or '') < f'{TERM}-06-01' or x['d'].lower() in have:
+            continue
+        page = f"data/raw/certwatch/dockets/{x['d']}.html"
+        qp = None
+        if os.path.exists(page):
+            m = re.search(r'href="?(?:\.\./)*qp/([\w-]+qp\.pdf)', open(page, encoding='utf-8', errors='replace').read(), re.I)
+            qp = 'https://www.supremecourt.gov/qp/' + m.group(1) if m else None
+        e = {'amici': [], 'briefs': [], 'd': x['d'], 'docket': f"https://www.supremecourt.gov/docket/docketfiles/html/public/{x['d']}.html",
+             'granted': x['sd'], 'id': f"{TERM}/{x['d']}", 'n': x['n'], 't': str(TERM)}
+        if qp:
+            e['qp'] = qp
+        K['cases'].append(e)
+        added.append(x['d'])
+    if added:
+        save_js(DOCKET, h, K)
+    return added
+
+
+_cg = add_cert_grants()
+say('  granted on the Court\'s docket, not yet in the Oyez list (added from the cert watch):', ', '.join(_cg) or 'none')
+
 # ------------------------------------------------------------------ 2. argued = audio posted
 head, dk = load_js(DOCKET)
 iso = today.isoformat()
@@ -285,6 +321,11 @@ changed = [p for p in (DOCKET, SCOTUS) if digest(p) != before[p]]
 fc_changed = run_forecasts()
 em_changed = run_emergency()
 cw_changed = run_certwatch()
+_cg2 = add_cert_grants()   # grants from today's order lists
+if _cg2:
+    say('  added after the cert watch run:', ', '.join(_cg2))
+    if DOCKET not in changed:
+        changed.append(DOCKET)
 op_changed = run_opinions()
 if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed:
     say('RESULT: no changes; nothing committed')
