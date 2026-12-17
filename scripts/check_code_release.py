@@ -298,7 +298,7 @@ def main():
             outline = load_js(DATA / f't{t}.js')
             assert t == outline['t']
             ordered = list(leaves(outline['tree']))
-            if st in CASE_STATES:
+            if st in CASE_STATES and not t.endswith('cons'):
                 pattern = TQ_RE[st]['full']
                 prefix = CASE_STATES[st].format(num=entry['num'])
                 for key, *_ in ordered:
@@ -316,7 +316,7 @@ def main():
             articles = st == 'la' and entry.get('art')
             if articles:
                 assert not {'laccp/1067', 'laccrp/1021'}.intersection(t + '/' + row[0] for row in ordered)
-            if st == 'ma':
+            if st == 'ma' and not t.endswith('cons'):
                 if t == 'ma92a12':
                     assert '/Chapter92A1~2/' in entry['sec']
                 if t == 'ma6':

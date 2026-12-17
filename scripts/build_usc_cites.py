@@ -37,6 +37,12 @@ RAW = 'data/raw/uscode'
 OUTD = 'docs/data/usc'
 CHUNK = 400
 ADD = set(sys.argv[sys.argv.index('--add-states') + 1].split(',')) if '--add-states' in sys.argv else set()
+# A two-letter entry adds a whole state (statutes and constitution); an entry like 'vacons' adds only that title, so states
+# whose statute citations come from the full build (va, ia, ...) can get constitution citations without losing them.
+
+
+def in_add(title):
+    return title[:2] in ADD or title in ADD
 RCLONE = os.path.join(os.path.dirname(ROOT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
 
 # first year whose opinions use a title's current numbering (positive-law enactment or wholesale renumbering)
@@ -505,7 +511,7 @@ _TQC.update({'ar': (r'Ark(?:ansas|\.)', 1874, r'1868|1864|1861|1836'), 'az': (r'
              'ia': (r'Iowa', 1857, r'1846'), 'me': (r'Me\.|Maine', 1820, ''), 'mo': (r'Mo\.|Missouri', 1945, r'1875|1865|1820'),
              'ms': (r'Miss(?:issippi|\.)', 1890, r'1869|1832|1817'), 'ne': (r'Neb(?:raska|\.)', 1875, r'1866'), 'tn': (r'Tenn(?:essee|\.)', 1870, r'1834|1796'),
              'va': (r'(?<!West\s)(?<!W\.\s)(?<!W\.)(?:Va\.|Virginia)', 1971, r'1902|1869|1864|1851|1830|1776'), 'wy': (r'Wyo(?:ming|\.)', 1890, '')})
-_TQC_ART = r'[Aa]rt(?:icle|s?\.)?\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,3}(?:\.\d{1,2})?[a-z]?)(?![\w–-]|\.\d)' + _SUBS_N
+_TQC_ART = r'[Aa]rt(?:icle|s?\.)?\s+(?P<rom>[IVXL]+|\d{1,2})\s*,?\s*(?:§§?|[Ss]ec(?:tion|\.)?)\s*(?P<sec>\d{1,3}(?:\.\d{1,2})?[a-z]?)(?![\w–‐‑-]|\.\d)' + _SUBS_N
 TQC_RE = {}
 for _st, (_nm, _yr, _skip) in _TQC.items():
     TQC_RE[_st] = dict(
@@ -789,7 +795,7 @@ def code_keys():
             else:
                 keys[f'{t}/{c[0]}'] = c[1]
     for p in glob.glob(f'{OUTD}/t*.js'):
-        if ADD and os.path.basename(p)[1:3] not in ADD:
+        if ADD and not in_add(os.path.basename(p)[1:-3]):
             continue
         if os.path.basename(p) == 'titles.js':
             continue
@@ -823,7 +829,7 @@ def scan(text, year, keys):
     """-> {code key: [mentions, set(subsections), (start, end) of first full cite]}"""
     hits = {}
     if ADD:
-        if any(word in text for st in ADD for word in TQ_KW[st]) or ('la' in ADD and any(p in text for p in LA_PREFIXES)):
+        if any(word in text for st in ADD for word in (TQ_KW.get(st) or ('Const',))) or ('la' in ADD and any(p in text for p in LA_PREFIXES)):
             tq_scan(text, year, keys, hits, [])
         return hits
     full_by_num = collections.defaultdict(set)   # section number -> titles cited in full
@@ -1674,7 +1680,7 @@ def work_sc(args):
                 for para in op.get('p', []):
                     ps.append(para if isinstance(para, str) else ' '.join(x for x in para if isinstance(x, str)))
                 texts.append((op.get('k') or '', clean_html('\n'.join(ps))))
-            y = re.match(r'(\d{4})', cid)
+            y = re.match(r'(?:scdb/)?(\d{4})', cid)   # scdb/1903-040 too
             res = process(texts, int(y.group(1)) if y else 0, KEYS)
             if res:
                 out[cid] = res
@@ -1739,7 +1745,7 @@ def main():
     if '--upload' in sys.argv:
         import r2_statutes_sync; r2_statutes_sync.main(['cites', 'bycase', 'data'])   # gzipped, to the "statutes" bucket
         return
-    if ADD and not ADD <= TQ_MAP.keys() | set(_jur_keys()):
+    if ADD and not {a[:2] if a.endswith('cons') else a for a in ADD} <= TQ_MAP.keys() | set(_jur_keys()):
         raise ValueError('Build the requested state outlines first')
     keys = code_keys()
     print(len(keys), 'code keys', flush=True)
@@ -1790,7 +1796,7 @@ def main():
     anchors = collections.defaultdict(set)
     for p in glob.glob(f'{RAW}/shards/*/*.js'):
         t = os.path.basename(os.path.dirname(p))
-        if ADD and t[:2] not in ADD:
+        if ADD and not in_add(t):
             continue
         for key, sec in load_js(p).items():
             for b in sec.get('b', []):
@@ -1838,16 +1844,16 @@ def main():
         with open(f'{OUTD}/cc.js', encoding='utf-8') as f:
             previous = f.read()
         counts = json.JSONDecoder().raw_decode(previous.split('window.USC_CC=', 1)[1])[0]
-        cc.update((k, v) for k, v in counts.items() if k[:2] not in ADD)
+        cc.update((k, v) for k, v in counts.items() if not in_add(k.split('/')[0]))
         for k, heading, *_ in json.loads(previous.split('window.USC_TOP=', 1)[1].strip().rstrip(';')):
             keys.setdefault(k, heading)
         for path in glob.glob(f'{RAW}/bycase/*.js'):
             g = os.path.basename(path)[:-3]
             old = load_js(path)
-            if g not in bycase and not any(k[:2] in ADD for rows in old.values() for k, _ in rows):
+            if g not in bycase and not any(in_add(k.split('/')[0]) for rows in old.values() for k, _ in rows):
                 continue
             for cid, rows in old.items():
-                kept = [row for row in rows if row[0][:2] not in ADD]
+                kept = [row for row in rows if not in_add(row[0].split('/')[0])]
                 merged = kept + bycase[g].get(cid, [])
                 if merged:
                     bycase[g][cid] = sorted(merged, key=lambda row: -row[1])
