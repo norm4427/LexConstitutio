@@ -11,8 +11,8 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 
 RESEARCH FEATURES (full list, rewritten Dec 18 from the outside review: "Research Features Roadmap.md"; done and dropped items removed)
 - small wins first: find in this document, case previews on every case link, recently viewed, coverage notes on citator flags, keyboard shortcuts, CSL-JSON export, phone pass
-- then, in order: real URLs for search engines (sitemap); finish full-text search (R2 upload, snippets, filters); citator gaps; opinion reader coverage and passage links; research projects (export, backup); circuit phase 4 (Major Project below); follow and alerts; scholarship maps; doctrine evolution and argument maps; structured article summaries; interpretive-method tags; justice profiles; statute history; oral argument analysis; legal analytics
-- parked: assistant phase 3 (on hold), quotation/brief tracing, hypotheticals, reader prediction game, usage measurement (owner to decide)
+- then, in order: real URLs for search engines (sitemap); finish full-text search (R2 upload, snippets, filters); citator gaps; opinion reader coverage and passage links; research projects (export, backup); circuit phase 4 (Major Project below); follow and alerts; scholarship maps; doctrine evolution and argument maps; structured article summaries; interpretive-method tags; justice profiles; statute history; oral argument analysis; legal analytics; research assistant phase 3 (approved Dec 11-14)
+- parked: quotation/brief tracing, hypotheticals, reader prediction game, usage measurement (owner to decide)
 - reader error reports: LEFT FOR NOW (owner, Dec 11)
 
 
