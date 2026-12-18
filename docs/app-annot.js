@@ -3,6 +3,8 @@
    (toggle "Notes") holds free-form notes for the book with "Insert quote" from the current selection (with a citation),
    and a Highlights tab that lists every highlight in the book and jumps to it. Notes copy cleanly into OneNote (rich text)
    and download as .md or .html; highlights copy as text or download as Markdown.
+   "+ Project" in the selection and highlight bars keeps the passage, its citation and a link to its paragraph (?p=) in one
+   of the reader's research projects (cl-folders, through LexProjects.pick in app-projects.js, loaded when first used).
    Everything stays in this browser's localStorage:
      cl-hl:<doc>         [{id, ch, chLabel, cite, p1, s, p2, e, c, t, note, tags, at}]   p1/p2 = block indexes (#bk-<i>), s/e = character offsets
      cl-notes:<doc>      the notes (HTML), cl-notes-open:<doc> whether the pane is open, cl-notes-tab, cl-notes-w the pane width
@@ -149,13 +151,13 @@
     if (!info) { if (pop && pop.dataset.mode === 'sel') hidePop(); return; }
     lastSel = info;
     const p = ensurePop(); p.dataset.mode = 'sel';
-    p.innerHTML = `${swatches('')}<span class="hl-sep"></span><button data-act="note" title="Highlight and add a note">Note</button><button data-act="quote" title="Insert this passage, with a citation, into your notes">Quote to notes</button><button data-act="copy" title="Copy the passage with a citation">Copy</button>`;
+    p.innerHTML = `${swatches('')}<span class="hl-sep"></span><button data-act="note" title="Highlight and add a note">Note</button><button data-act="quote" title="Insert this passage, with a citation, into your notes">Quote to notes</button><button data-act="copy" title="Copy the passage with a citation">Copy</button><button data-act="proj" title="Keep this passage, with its citation and a link, in one of your research projects">+ Project</button>`;
     placePop(window.getSelection().getRangeAt(0).getBoundingClientRect());
   }
   function showMarkPop(id, rect) {
     const h = loadHl(ctx.doc).find(x => x.id === id); if (!h) return;
     const p = ensurePop(); p.dataset.mode = 'mark'; p.dataset.id = id;
-    p.innerHTML = `<div class="hl-row">${swatches(h.c)}<span class="hl-sep"></span><button data-act="copy-h">Copy</button><button data-act="quote-h">Quote to notes</button><button data-act="del" class="hl-del" title="Remove this highlight">Remove</button></div>
+    p.innerHTML = `<div class="hl-row">${swatches(h.c)}<span class="hl-sep"></span><button data-act="copy-h">Copy</button><button data-act="quote-h">Quote to notes</button><button data-act="proj-h" title="Keep this passage, with its citation and a link, in one of your research projects">+ Project</button><button data-act="del" class="hl-del" title="Remove this highlight">Remove</button></div>
       <div class="hl-note"><textarea rows="2" maxlength="600" placeholder="Add a short note…">${esc(h.note || '')}</textarea>
         <input class="hl-tags-in" type="text" maxlength="160" placeholder="Tags, separated by commas" aria-label="Tags, separated by commas" value="${esc((h.tags || []).join(', '))}">
         <button data-act="save-note" class="hl-save">Save</button></div>`;
@@ -202,6 +204,7 @@
         return;
       }
       if (b.dataset.act === 'quote') { insertQuote(info.t, ctx.cite, ctx.href(ctx.ch)); hidePop(); return; }
+      if (b.dataset.act === 'proj') { toProject(info.t, ctx.cite, ctx.href(ctx.ch), info.p1); return; }
       if (b.dataset.act === 'copy') { copyText(`“${info.t}”\n— ${citeLine(ctx.cite, ctx.href(ctx.ch))}`); hidePop(); return; }
     }
     if (mode === 'mark') {
@@ -215,7 +218,16 @@
       }
       if (b.dataset.act === 'copy-h') { copyText(`“${h.t}”${h.note ? '\nNote: ' + h.note : ''}${h.tags && h.tags.length ? '\nTags: ' + h.tags.join(', ') : ''}\n— ${citeLine(h.cite, ctx.href(h.ch))}`); hidePop(); return; }
       if (b.dataset.act === 'quote-h') { insertQuote(h.t, h.cite, ctx.href(h.ch)); hidePop(); return; }
+      if (b.dataset.act === 'proj-h') { toProject(h.t, h.cite, ctx.href(h.ch), h.p1); return; }
     }
+  }
+  // "+ Project": the picker lives in app-projects.js; the link opens the reader at the passage's paragraph
+  function toProject(t, cite, href, p1) {
+    const r = pop.getBoundingClientRect(), rect = { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+    hidePop(); window.getSelection().removeAllRanges();
+    const h = href && Number.isFinite(+p1) && !href.includes('?') ? href + '?p=' + (+p1) : href;
+    const load = window.LexProjects ? Promise.resolve() : window.LexCore && LexCore.loadScriptOnce ? LexCore.loadScriptOnce('app-projects.js') : Promise.reject();
+    load.then(() => window.LexProjects.pick({ rect, t: norm(t), c: cite || '', h: h || '' })).catch(() => say('Couldn’t open your research projects'));
   }
   let selTmr = 0;
   document.addEventListener('selectionchange', () => {

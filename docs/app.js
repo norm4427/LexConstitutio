@@ -4954,6 +4954,9 @@
       addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onResize);
       window.addEventListener('hashchange', () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onResize); if (io) io.disconnect(); doc.destroy(); }, { once: true });
       track();
+      // a link to a page (&pg=, as a project quotation's link carries) opens the PDF there
+      const pg0 = parseInt(params.get('pg'), 10);
+      if (pg0 > 1) requestAnimationFrame(() => tk === routeToken && go(pg0, true));
     }).catch(fail);
     root.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || !doc && !b.closest('.pdf-find') && b.id !== 'pdf-inv') return;
@@ -4971,6 +4974,52 @@
     qIn.addEventListener('input', () => { clearTimeout(ft); ft = setTimeout(() => doc && find(qIn.value), 300); });
     document.getElementById('pdf-find').addEventListener('submit', e => { e.preventDefault(); if (!doc) return; if (qIn.value.trim().toLowerCase().replace(/\s+/g, ' ') === q && q) step(1); else find(qIn.value); });
     qIn.addEventListener('keydown', e => { if (e.key === 'Escape') root.querySelector('[data-f="0"]').click(); });
+    // select text on a page: "Copy quote" copies it with its source and page; "+ Project" keeps it, with a link back to the
+    // page, in one of the reader's research projects (LexProjects.pick in app-projects.js, loaded when first used)
+    const qbar = document.createElement('div');
+    qbar.className = 'pdf-qbar'; qbar.hidden = true; qbar.setAttribute('role', 'toolbar'); qbar.setAttribute('aria-label', 'Selected text');
+    qbar.innerHTML = '<button type="button" data-q="copy" title="Copy the passage with its source and page">Copy quote</button><button type="button" data-q="proj" title="Keep this passage, with its source, page and a link, in one of your research projects">+ Project</button>';
+    document.body.appendChild(qbar);
+    let qsel = null, qtm = 0;
+    const pdfCite = () => {
+      const a = articles.find(x => x.pdf === u || x.oa === u);
+      if (a) return plainCite(a).replace(/\.$/, '');
+      const c = caseById && [...caseById.values()].find(x => x.pdf === u);
+      return c ? [c.n, c.cit].filter(Boolean).join(', ') : t;
+    };
+    function qShow() {
+      const sel = getSelection();
+      if (tk !== routeToken || !sel || sel.isCollapsed || !sel.rangeCount) { qbar.hidden = true; qsel = null; return; }
+      const r = sel.getRangeAt(0), node = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
+      const pg = node && node.closest('.pdf-page'), txt = sel.toString().replace(/\s+/g, ' ').trim();
+      if (!pg || !pagesEl.contains(pg) || txt.length < 2) { qbar.hidden = true; qsel = null; return; }
+      qsel = { t: txt.slice(0, 4000), n: +pg.dataset.n };
+      qbar.hidden = false;
+      // above the selection on desktops, below it on touch screens (the system's own selection menu sits above)
+      const b = r.getBoundingClientRect(), w = qbar.offsetWidth, ht = qbar.offsetHeight;
+      let top = matchMedia('(pointer: coarse)').matches || b.top - ht - 8 < barH() ? b.bottom + 8 : b.top - ht - 8;
+      top = Math.max(8, Math.min(top, innerHeight - ht - 8));
+      qbar.style.top = top + scrollY + 'px';
+      qbar.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + scrollX + 'px';
+    }
+    const onSel = () => { clearTimeout(qtm); qtm = setTimeout(qShow, matchMedia('(pointer: coarse)').matches ? 350 : 200); };
+    document.addEventListener('selectionchange', onSel);
+    window.addEventListener('hashchange', () => { document.removeEventListener('selectionchange', onSel); clearTimeout(qtm); qbar.remove(); }, { once: true });
+    qbar.addEventListener('mousedown', e => e.preventDefault());
+    qbar.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || !qsel) return;
+      const sel = qsel, cite = pdfCite() + ', PDF p. ' + sel.n, h = hashFor('pdf', { u, t: params.get('t') || '', pg: sel.n });
+      const rect = qbar.getBoundingClientRect();
+      qbar.hidden = true; qsel = null; getSelection().removeAllRanges();
+      if (b.dataset.q === 'copy') {
+        const txt = `\u201c${sel.t}\u201d\n\u2014 ${cite} \u2014 ${location.origin + location.pathname + h}`;
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Quotation copied'), () => toast('Couldn\u2019t copy'));
+        return;
+      }
+      (window.LexProjects ? Promise.resolve() : loadScriptOnce('app-projects.js'))
+        .then(() => window.LexProjects.pick({ rect, t: sel.t, c: cite, h }))
+        .catch(() => toast('Couldn\u2019t open your research projects'));
+    });
   }
   // a click on a PDF link anywhere (this page or a side-by-side frame) opens the reader: beside the page on wide screens
   document.addEventListener('click', e => {
