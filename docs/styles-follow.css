@@ -1,0 +1,22 @@
+/* Following doctrines, statutes and circuit splits, and the notice on a visit (app-alerts.js, LexFollow).
+   The follow box and change chips reuse the .lcf-* styles in styles-citator.css. */
+.lfw-box { margin: 10px 0 16px; }
+.lfw-feed { font-size: 12.5px; }
+.lfw-feed::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 5px; border-radius: 2px; background: #d9730d; vertical-align: 1px; }
+.lfw-section h2 { margin-top: 28px; font-size: 20px; }
+.lfw-section .toolbar { margin-top: 14px; }
+.lfw-ssfeeds { margin-top: 8px; font-size: 13px; }
+.lfw-notice {
+  position: fixed; right: 20px; bottom: 20px; z-index: 90; max-width: 380px;
+  background: var(--bg-elev); color: var(--ink); border: 1px solid var(--line-2); border-radius: 14px;
+  box-shadow: var(--shadow-lg); padding: 14px 16px; font-size: 14px; line-height: 1.45;
+  animation: fade .28s ease both;
+}
+.lfw-notice p { margin: 0; }
+.lfw-notice .lfw-notice-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+@media (max-width: 560px) {
+  .lfw-notice { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+}
+[data-theme="dark"] .lcf-changes .lcf-ch-new { background: #3fb95026; color: #7ddc8a; }
+[data-theme="dark"] .lcf-changes .lcf-ch-neg { background: #e7662426; color: #f0a060; }
+@media print { .lfw-notice, .lfw-box { display: none; } }
