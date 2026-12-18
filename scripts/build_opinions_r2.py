@@ -7,6 +7,9 @@ opinions only): r2:opinions/scotus/op/ (gzip-encoded, via r2_opinions_sync.py). 
   python scripts/build_opinions_r2.py --build    parse into data/raw/op_r2/<id>.js (resumable; --force redoes)
   python scripts/build_opinions_r2.py --upload   rclone the shards to R2 and write docs/data/op-index.js (local ids + r2 ids + base)
   python scripts/build_opinions_r2.py --all      all three, resumable; run it detached, output to data/raw/op_r2.log
+  --vols 150-199,384   limit --fetch to these volume numbers (U.S. and S. Ct.)
+A cached volume is kept only if it holds every wanted case (or CAP is known to lack it: <vol>.absent.json); failed downloads
+get one slow retry and are listed in data/raw/opinions_html/fetch_failed.json. scripts/opinion_coverage.py reports what is left.
 Run from the repo root.
 """
 import collections, gzip, io, json, os, re, subprocess, sys, time, urllib.request, zipfile
@@ -20,6 +23,20 @@ PARENT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RCLONE = os.path.join(os.path.dirname(PARENT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
 REMOTE = 'r2:opinions/scotus/op'
 BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/scotus/op/'   # R2 bucket "opinions", gzip-encoded
+
+
+def parse_vols(spec):
+    out = set()
+    for part in (spec or '').split(','):
+        if '-' in part:
+            a, z = part.split('-', 1)
+            out.update(range(int(a), int(z) + 1))
+        elif part.strip():
+            out.add(int(part))
+    return out
+
+
+VOLS = parse_vols(sys.argv[sys.argv.index('--vols') + 1]) if '--vols' in sys.argv else set()
 
 
 def local_ids():
@@ -51,10 +68,41 @@ def targets():
     return T
 
 
+def read_cache(path):
+    """A volume cache as {cite: {'name', 'html'}} (a bare html string is read too). build_opinions.py (batch 1) writes the
+    same path with only its own cases, so a cache can exist and still lack the cases this script wants."""
+    try:
+        with gzip.open(path, 'rt', encoding='utf-8') as f:
+            recs = json.load(f)
+    except (OSError, ValueError, EOFError):
+        return {}
+    return {k: (v if isinstance(v, dict) else {'name': '', 'html': v}) for k, v in recs.items()}
+
+
+def absent_path(path):
+    return path[:-len('.json.gz')] + '.absent.json'
+
+
+def cache_gap(path, wanted):
+    """Wanted cites that the cached volume neither holds nor is known to lack (CAP has no such case)."""
+    if not os.path.exists(path):
+        return set(wanted)
+    have = set(read_cache(path))
+    known = set()
+    if os.path.exists(absent_path(path)):
+        with open(absent_path(path), encoding='utf-8') as f:
+            known = set(json.load(f))
+    return set(wanted) - have - known
+
+
 def fetch_volume(rep, vol, wanted):
+    """Download the CAP volume zip and keep the wanted cases. A cache that already holds every wanted case is kept.
+    Dec 18 2026 fix: before, any existing cache counted as done, so the 337 volumes that batch 1 had cached with only its
+    own cases were never downloaded again and about 14,600 opinions were never built (PLANS/duet-opinion-coverage.md)."""
     path = f'{b.HTML_DIR}/{rep}-{vol}.json.gz'
-    if os.path.exists(path):
+    if not cache_gap(path, wanted):
         return 'cached'
+    old = read_cache(path) if os.path.exists(path) else {}
     for attempt in range(4):
         try:
             with urllib.request.urlopen(urllib.request.Request(f'https://static.case.law/{rep}/{vol}.zip', headers=b.UA), timeout=300) as r:
@@ -80,9 +128,14 @@ def fetch_volume(rep, vol, wanted):
         if cite in out and not set(re.findall(r'[a-z]{4,}', wanted[cite].lower())) & set(re.findall(r'[a-z]{4,}', (d.get('name_abbreviation') or '').lower())):
             continue
         out[cite] = {'name': d.get('name_abbreviation') or '', 'html': re.sub(r" data-blocks='[^']*'", '', z.read(h).decode('utf-8'))}
+    merged = dict(old)
+    merged.update(out)
     with gzip.open(path + '.tmp', 'wt', encoding='utf-8') as f:
-        json.dump(out, f, ensure_ascii=False)
+        json.dump(merged, f, ensure_ascii=False)
     os.replace(path + '.tmp', path)
+    lacking = sorted(set(wanted) - set(merged))
+    with open(absent_path(path), 'w', encoding='utf-8') as f:   # CAP has no such case in this volume: not re-downloaded next run
+        json.dump(lacking, f)
     return len(out)
 
 
@@ -92,16 +145,28 @@ def do_fetch():
     for c, rep, v, key in targets():
         byv[(rep, v)][key] = c['n']
     print(len(byv), 'volumes to fetch', flush=True)
-    keys = list(byv)
-    bad = collections.Counter()
+    keys = [k for k in byv if not VOLS or k[1] in VOLS]
+    bad = {}
     with ThreadPoolExecutor(3) as ex:
         for i, (k, r) in enumerate(zip(keys, ex.map(lambda k: fetch_volume(k[0], k[1], byv[k]), keys))):
             if r in ('failed', 'missing'):
-                bad[r] += 1
+                bad[k] = r
                 print(k, r, flush=True)
             elif (i + 1) % 40 == 0:
                 print(i + 1, '/', len(keys), flush=True)
-    print('fetch done', dict(bad), flush=True)
+    for k in [k for k, r in bad.items() if r == 'failed']:      # one slow retry pass, one volume at a time
+        time.sleep(30)
+        r = fetch_volume(k[0], k[1], byv[k])
+        print(k, 'retry:', r, flush=True)
+        if r not in ('failed', 'missing'):
+            del bad[k]
+        else:
+            bad[k] = r
+    with open(f'{b.HTML_DIR}/fetch_failed.json', 'w', encoding='utf-8') as f:
+        json.dump(sorted(f'{rep}-{v}: {r}' for (rep, v), r in bad.items()), f, indent=0)
+    gaps = sum(len(cache_gap(f'{b.HTML_DIR}/{k[0]}-{k[1]}.json.gz', byv[k])) for k in keys)
+    print('fetch done:', len(keys), 'volumes,', len(bad), 'failed or missing (data/raw/opinions_html/fetch_failed.json),',
+          gaps, 'wanted cases still not cached', flush=True)
 
 
 def do_build(force):
@@ -113,7 +178,7 @@ def do_build(force):
     stats, nlinks, tot, skipped = collections.Counter(), collections.Counter(), 0, collections.Counter()
     import glob
     for f in sorted(glob.glob(f'{b.HTML_DIR}/*.json.gz')):
-        recs = json.load(gzip.open(f, 'rt', encoding='utf-8'))
+        recs = read_cache(f)
         for cite, rec in recs.items():
             c = want.get(cite)
             if not c:

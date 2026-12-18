@@ -2,8 +2,12 @@
 
 CourtListener's token allows only 125 requests a day (courtlistener_daily.py uses most of them), so the text comes from
 supremecourt.gov: the PDF the site already links as each case's slip opinion (scotus.js "pdf", /opinions/<yy>pdf/<vol>us<part>r<n>_xxxx.pdf).
-supremecourt.gov answers scripts normally; requests are spaced 1.5 s apart. U.S. government opinions are public domain.
+supremecourt.gov answers scripts normally; requests are spaced at least 1.5 s apart. U.S. government opinions are public domain.
 Shards go to data/raw/op_r2/ (same as build_opinions_r2.py) and are uploaded to R2 by that script's --upload.
+Since Dec 18 2026 the targets also include 2014+ cases in volumes 573 on (1-572 are the Caselaw Access Project's) whose
+linked PDF is the bound U.S. Reports volume's own per-case PDF
+(Library of Congress tile.loc.gov usrep, or GovInfo USREPORTS-<vol>-<page>.pdf): same typesetting as the preliminary print, without
+the watermark. Each host is fetched at its robots.txt Crawl-delay (at least 1.5 s); a robots Disallow or a 401/403/429 stops the run.
 
   python scripts/build_opinions_slip.py --fetch   cache the PDFs (data/raw/slip_pdf/<id with / as _>.pdf), resumable
   python scripts/build_opinions_slip.py --build   pdftotext -raw -> parse -> data/raw/op_r2/<id>.js (resumable; --force redoes)
@@ -23,6 +27,16 @@ import build_opinions as b  # noqa: E402
 PDFS = 'data/raw/slip_pdf'
 OUT = 'data/raw/op_r2'
 SRC = "Supreme Court of the United States preliminary print (supremecourt.gov), public domain"
+SRC_LOC = "United States Reports, bound volume (Library of Congress), public domain"
+SRC_GOV = "United States Reports, bound volume (GovInfo), public domain"
+SRCS = (SRC, SRC_LOC, SRC_GOV)
+PDF_RX = re.compile(r'https://www\.supremecourt\.gov/opinions/\d+pdf/[^#]+\.pdf$'
+                    r'|https://tile\.loc\.gov/storage-services/service/ll/usrep/usrep\d{3}/usrep\d{6}/usrep\d{6}\.pdf$'
+                    r'|https://www\.govinfo\.gov/content/pkg/USREPORTS-\d{3}/pdf/USREPORTS-\d{3}-\d{1,4}\.pdf$')
+
+
+def src_of(url):
+    return SRC_LOC if 'tile.loc.gov' in url else SRC_GOV if 'govinfo.gov' in url else SRC
 UA = 'LexConstitutio/1.0 (static site build)'
 
 
@@ -39,7 +53,7 @@ def protected():
     out = set(d['ids'])
     for i in d.get('r2', []):
         f = f"{OUT}/{i.replace('/', '_')}.js"
-        if not os.path.exists(f) or SRC not in open(f, encoding='utf-8').read(400):
+        if not os.path.exists(f) or not any(x in open(f, encoding='utf-8').read(400) for x in SRCS):
             out.add(i)
     return out
 
@@ -49,9 +63,33 @@ def targets(force=False):
     out = []
     for c in b.load_js('docs/data/scotus.js', 'cases'):
         u = c.get('pdf') or ''
-        if int(c['y']) >= 2014 and c['id'] not in have and re.match(r'https://www\.supremecourt\.gov/opinions/\d+pdf/[^#]+\.pdf$', u):
+        uv = b.us_cite_of(c)
+        if src_of(u) != SRC and uv and uv[0] <= 572:      # bound volumes 1-572 are the Caselaw Access Project's (build_opinions_r2.py)
+            continue
+        if int(c['y']) >= 2014 and c['id'] not in have and PDF_RX.match(u):
             out.append((c, u))
     return out
+
+
+_robots = {}
+
+
+def polite(u):
+    """(allowed, delay seconds) for this URL from its host's robots.txt, read once per run; unreadable robots: allowed, 1.5 s."""
+    import urllib.parse, urllib.robotparser
+    host = urllib.parse.urlsplit(u).netloc
+    if host not in _robots:
+        rp = urllib.robotparser.RobotFileParser()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f'https://{host}/robots.txt', headers={'User-Agent': UA}), timeout=30) as r:
+                rp.parse(r.read().decode('utf-8', 'replace').splitlines())
+        except Exception:
+            rp = None
+        _robots[host] = rp
+    rp = _robots[host]
+    if rp is None:
+        return True, 1.5
+    return rp.can_fetch(UA, u), max(1.5, float(rp.crawl_delay(UA) or 0))
 
 
 def do_fetch():
@@ -62,17 +100,25 @@ def do_fetch():
         dest = f"{PDFS}/{c['id'].replace('/', '_')}.pdf"
         if os.path.exists(dest) and os.path.getsize(dest) > 2000:
             continue
+        ok, delay = polite(u)
+        if not ok:
+            raise SystemExit(f'robots.txt disallows {u}; stopping (do not work around it)')
         try:
             with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=90) as r:
                 data = r.read()
         except Exception as e:
             print('fetch failed', c['id'], getattr(e, 'code', e), flush=True)
             if getattr(e, 'code', 0) in (401, 403, 429):
-                raise SystemExit('supremecourt.gov refused the request; stopping (do not work around it)')
+                raise SystemExit(f'{u.split("/")[2]} refused the request; stopping (do not work around it)')
+            time.sleep(delay)
+            continue
+        if not data.startswith(b'%PDF'):
+            print('not a PDF', c['id'], u, flush=True)
+            time.sleep(delay)
             continue
         open(dest, 'wb').write(data)
         n += 1
-        time.sleep(1.5)
+        time.sleep(delay)
     print('fetched', n, 'of', len(tg), 'targets', flush=True)
 
 
@@ -451,7 +497,7 @@ def do_build(force):
         if not ops or sum(len(q[0]) for o in ops for q in o['p']) < 1200:
             stats['too short'] += 1
             continue
-        d = {'v': 1, 'cite': f'{vol} U.S. {first}' if first else f'{vol} U.S.', 'first': first or 0, 'src': SRC, 'ops': ops}
+        d = {'v': 1, 'cite': f'{vol} U.S. {first}' if first else f'{vol} U.S.', 'first': first or 0, 'src': src_of(u), 'ops': ops}
         __import__('opinion_cleanup').clean_doc(d, 'scotus')   # formatting fixes (PLANS/opinion-text-cleanup.md)
         s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(c['id']) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
         with open(dest, 'w', encoding='utf-8', newline='') as f:
