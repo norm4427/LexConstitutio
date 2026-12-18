@@ -243,7 +243,7 @@ def check(I, res, used):
 def matching(res, used):
     """candidates with the section number the model named (two titles of one code can share a number); the one holding
     the quote first"""
-    k = (res.get('key') or '').strip().lstrip('§ ').strip()
+    k = (res.get('key') or '').strip().strip('[]').lstrip('§ ').strip()   # the prompt shows keys as [key]; the model echoes the brackets
     q = bsi.norm(res.get('quote') or '').strip(' .…"')
     cs = [c for c in used if c[2] == k]
     return sorted(cs, key=lambda c: not (q and q in bsi.norm(c[4])))
