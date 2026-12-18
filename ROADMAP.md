@@ -170,6 +170,12 @@ later phases proceed.
 
 ## Progress log
 
+### Dec 18, 2026 · Codex review
+
+- Implemented in-document find, keyboard help and navigation, recently viewed documents and [citation exports](PLANS/exports.md).
+- Added [CFR](PLANS/cfr.md) and [state material](PLANS/state-materials.md) readers and import checks. No source text was imported. The remaining collection work is listed in `ops/Storyboard.txt`.
+- Added `tests/reading.html` for browser checks and updated the doctrine timeline test for asynchronous loading and the current event filters. Offline checks covered 125 timelines, 693 decisions and 598 article entries.
+
 (Each run appends: date, phase, what was finished, what is left, anything the owner must do.)
 
 ### 2026-11-30 (runner 1, Sonnet) — phases 1, 2 done; phase 3 in progress

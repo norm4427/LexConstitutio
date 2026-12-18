@@ -1,0 +1,1 @@
+window.STATE_MATERIALS={};

@@ -1,0 +1,21 @@
+# Code of Federal Regulations
+
+Dec 18, 2026. The checkout has a title list in `docs/app-code.js` and a renderer for related regulations. No bulk eCFR XML was present. The reader uses `#/code/cfr`, with one outline per title and separate part files in the U.S. Code data tree. Keep direct eCFR links for parts without a local edition.
+
+## Implemented
+
+- `docs/app-code.js` links from the U.S. Code and its related regulations pane. `docs/app-cfr.js` loads on demand, lists 50 titles including reserved title 35 and shows part headings, text, tables and previous/next links. Direct eCFR links remain available.
+- `scripts/build_cfr.py` reads GovInfo eCFR bulk XML in document order, stages one title at a time, and rejects unsupported or duplicate part numbers before replacing published files. The text edition simplifies typography and table layout. Figures and formulas need the source.
+- `python -m unittest discover -s tests -p test_cfr.py` passed with synthetic XML for headings, reserved parts, mixed content, tables, figures and malformed updates.
+
+- Six reader checks passed in V8 with synthetic data, covering navigation, reserved titles, escaping and missing parts. The same checks are in `tests/cfr.cjs`.
+
+- `tests/cfr.cjs` passed with sample part data. The local headless browser check counted all 50 title links at phone width.
+
+## Pending source validation and publication
+
+The folder-only review did not fetch external XML or publish data. The title list and links work independently of the bulk build. Part text needs a populated data tree.
+
+1. For an offline import, place `ECFR-title1.xml` in `data/raw/cfr/` and run `python scripts/build_cfr.py 1`. With source access, `python scripts/build_cfr.py --download 1` fetches a missing file. Omit title arguments to process all non-reserved titles. Cached files are reused until replaced.
+2. Compare representative parts, unusual part numbers, appendices, dates and tables with the source before publishing. Resolve any rejected title and verify the local desktop and phone views. The importer targets the eCFR division format, not annual CFR volume XML.
+3. The existing `python scripts/r2_statutes_sync.py data` sync includes `docs/data/usc/cfr/` alongside the other statute files. Check the complete staged tree before running it. Confirm the part reader and related links after upload.

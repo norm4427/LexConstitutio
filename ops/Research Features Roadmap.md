@@ -11,19 +11,23 @@ server (the site is static), so nothing needs sign-in, sync or email.
 Items marked **[Codex]** are built by the owner in Codex. Claude sessions must not start or edit them; the owner says when
 one is done, then Claude reviews it. The same list is at the top of `Storyboard.txt`.
 
+## Dec 18 Codex review
+
+The four small Codex assignments below are implemented locally and awaiting owner review. The three source projects in the content list remain open. See [CFR](../PLANS/cfr.md) and [state materials](../PLANS/state-materials.md) for the local importers, reader coverage and missing source work.
+
 ## A. Small wins (S each)
 
-1. **[Codex]** **Find in this document.** A find bar with match count and next/previous in the opinion reader, statute reader and book
-   reader (only the PDF viewer has one today).
+1. **[Codex · ready for review]** **Find in this document.** A find bar with match count and next/previous in the opinion reader, statute reader and book
+   reader. Press F to open it.
 2. **Case previews on every case link.** The opinion reader already shows a hover/tap card for cited cases; reuse it for case
    links everywhere else (search results, citing lists, doctrine pages): name, court, year, short holding with its source, and
    the citator flag.
-3. **[Codex]** **Recently viewed.** A local list of the last cases, articles, statutes and books opened, in My list, with clear/delete.
-   (Today only articles marked read are kept.)
+3. **[Codex · ready for review]** **Recently viewed.** A local list of the last cases, articles, statutes and books opened, in My list, with clear/delete.
+   Uses the existing browser-only research trail.
 4. **Coverage and source notes.** On citator flags and citing lists say what was checked and when, and that no flag does not
    mean good law; on readers, name the text source and whether it is OCR.
-5. **[Codex]** **Keyboard shortcuts.** "/" to focus search, keys to move between tabs and search hits; a "?" panel listing them.
-6. **[Codex]** **More export formats.** CSL-JSON next to the existing CSV, RIS and BibTeX, and export of a whole folder or casebook at once.
+5. **[Codex · ready for review]** **Keyboard shortcuts.** "/" to focus search, keys to move between tabs and search hits; a "?" panel listing them.
+6. **[Codex · ready for review]** **More export formats.** CSL-JSON next to the existing CSV, RIS and BibTeX, and export of a whole folder or casebook at once.
 7. **Phone pass.** Touch targets, fewer taps to the main research actions, checked at phone width in light and dark.
 
 ## B. Bigger projects (in priority order)

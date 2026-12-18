@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- Serve from the repository root on an isolated localhost origin. -->
+<meta charset="utf-8"><title>Reading smoke test</title>
+<pre id="result">Starting</pre>
+<iframe width="1200" height="750" src="../docs/index.html#/library/book/locke/1"></iframe>
+<script>
+const frame = document.querySelector('iframe'), log = document.querySelector('pre');
+frame.onload = async () => {
+  const w = frame.contentWindow, d = w.document, $ = s => d.querySelector(s);
+  const wait = n => new Promise(r => setTimeout(r, n));
+  const check = (ok, label) => { if (!ok) throw Error(label); log.textContent += '\n' + label; };
+  const key = (key, shiftKey=false) => d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', {key,shiftKey,bubbles:true,cancelable:true}));
+  const until = async s => {
+    for (let i=0; i<100 && !$(s); i++) await wait(50);
+    check(!!$(s), s);
+  };
+  try {
+    await until('.bk-page .lc-find-open');
+    d.documentElement.classList.remove('embed'); // Exercise the full-page header in this frame.
+    await wait(850);
+    key('f');
+    await until('.lc-find input');
+    const query = q => { const i = $('.lc-find input'); i.value = q; i.dispatchEvent(new w.Event('input')); };
+    query('the');
+    check($('.lc-find output').textContent.startsWith('1 / '), 'Book search');
+    key('Enter'); check($('.lc-find output').textContent.startsWith('2 / '), 'Next');
+    key('Enter',true); check($('.lc-find output').textContent.startsWith('1 / '), 'Previous');
+    frame.width = 360; d.documentElement.dataset.theme = 'dark'; await wait(100);
+    check($('.lc-find').getBoundingClientRect().right <= w.innerWidth && $('.lc-find').scrollWidth <= $('.lc-find').clientWidth, 'Phone find bar');
+    key('Escape'); check(!$('.lc-find'), 'Close');
+    key('?'); check($('dialog[open]'), 'Help'); $('.lc-keys button').click();
+    key('/'); check(d.activeElement === $('#topsearch-input'), 'Search focus');
+    key('?'); check(!$('dialog[open]'), 'Ignore shortcuts while typing');
+    d.activeElement.blur();
+    const trail = JSON.parse(w.localStorage.getItem('cl-trail'));
+    for (const h of ['#/case/2025/1','#/case/2025/2','#/case/2025%2F1?tab=opinion','#/search?q=test']) {
+      trail.push({h, t:h, k:h.split('/')[1].split('?')[0], ts:Date.now()});
+    }
+    w.localStorage.setItem('cl-trail',JSON.stringify(trail));
+    w.location.hash = '#/saved?tab=recent';
+    await until('.rc-trail a[href*="locke"]');
+    check(d.documentElement.scrollWidth <= w.innerWidth, 'Phone history layout');
+    check(d.querySelectorAll('[data-remove-visit]').length === 3, 'Distinct cases, duplicate tabs');
+    $('.rc-trail a[href*="locke"]').parentElement.querySelector('button').click(); check(!$('.rc-trail a[href*="locke"]'), 'Remove book');
+    w.confirm = () => true;
+    $('#trail-clear').click();
+    check(JSON.stringify(JSON.parse(w.localStorage.getItem('cl-trail')).map(x => x.k)) === '["search"]', 'Clear documents only');
+    w.location.hash = '#/code/cfr';
+    await until('.code-titles');
+    check(d.querySelectorAll('.code-title').length === 50, 'CFR titles');
+    w.STATE_MATERIALS = {ca:{ag:1, civil:1}};
+    const sample = {title:'Example', number:'1', date:'2026-01-01', credit:'Fixture',
+      text:'Example <script> 42 U.S.C. § 1983', cites:{'Example':'#/case/2000/1'},
+      statutes:['42 U.S.C. § 1983'], url:'https://example.invalid', terms:'https://example.invalid/terms',
+      reviewed:'2026-01-01'};
+    w.STATE_DOCS_ca_ag = w.STATE_DOCS_ca_civil = {one:sample};
+    w.location.hash = '#/code/materials/ca/ag';
+    await until('.code-leaves a');
+    $('.code-leaves a').click();
+    await until('#code-pane .lc-find-open');
+    check($('.usc-text').textContent === sample.text && $('.code-case a[href="#/case/2000/1"]') &&
+      $('.code-case a[href="#/code/42/1983"]'), 'AG text and case and statute links');
+    w.location.hash = '#/code/materials/ca/civil/one';
+    await wait(200);
+    check($('.publine').textContent.includes('Edition'), 'Civil rule');
+    frame.width = 1200;
+    w.history.replaceState(null,'','#/search?q=x');
+    $('#app').innerHTML = '<div role="tablist"><button class="on">One</button><button id="two">Two</button></div><a class="sx-row" href="#/case/1">First</a><a class="sx-row" href="#/case/2">Second</a><div class="op-text"><section hidden><p>one two</p></section><p>ONE <i>two</i>. One two. [*]</p></div><div id="code-pane"><div class="usc-text">Example</div></div>';
+    await wait(50);
+    key(']'); check(d.activeElement === $('#two'), 'Next tab');
+    key('j'); key('j'); check(d.activeElement.textContent === 'Second', 'Next hit');
+    key('k'); check(d.activeElement.textContent === 'First', 'Previous hit');
+    key('f'); query('one two'); check($('.lc-find output').textContent === '1 / 2', 'Inline phrase and hidden opinion');
+    query('[*]'); check($('.lc-find output').textContent === '1 / 1', 'Literal punctuation');
+    key('Escape'); $('#code-pane .lc-find-open').click(); query('example');
+    check($('.lc-find output').textContent === '1 / 1', 'Statute');
+    log.textContent += '\nPASS';
+  } catch (e) { log.textContent += '\nFAIL ' + e + ' ' + $('#app')?.innerText.slice(0,120); }
+};
+</script>

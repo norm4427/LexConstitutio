@@ -1,0 +1,24 @@
+::highlight(lc-all) { background: #ffe992; color: #231909; }
+::highlight(lc-current) { background: #ed7829; color: #1a1006; }
+.lc-find-open { margin-block: 8px; }
+.lc-find, .lc-keys {
+  background: var(--bg-elev); color: var(--ink); border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-lg); border-radius: var(--radius); font: 14px var(--sans);
+}
+.lc-find {
+  display: flex; align-items: center; gap: 4px; padding: 6px;
+  position: fixed; z-index: 1500; bottom: max(14px, env(safe-area-inset-bottom));
+  right: 10px; width: min(460px, 100% - 20px); box-sizing: border-box;
+}
+.lc-find input { background: var(--bg-sunk); color: inherit; padding: 10px 7px; min-width: 0; flex: 1; font-size: 16px; border: 0; border-radius: 6px; }
+.lc-find output { font-size: 12px; font-variant-numeric: tabular-nums; }
+.lc-find button { color: var(--ink); font-size: 20px; background: none; border: 0; width: 38px; height: 40px; border-radius: 6px; }
+.lc-find button:disabled { opacity: .4; }
+.lc-find button:enabled:hover { background: var(--accent-soft); }
+.lc-keys { margin: auto; padding: 22px; max-width: min(420px, 92vw); }
+.lc-keys::backdrop { background: #0007; }
+.lc-keys p { margin: 14px 0; line-height: 1.8; }
+.lc-keys kbd { padding: 3px 6px; border: 1px solid var(--line-2); border-radius: 4px; }
+.rc-trail li:has([data-remove-visit]) { position: relative; padding-right: 74px; }
+.rc-trail [data-remove-visit] { position: absolute; right: 0; top: 4px; min-height: 40px; font-size: 13px; }
+#app :is(.sx-row,.card h3 a,.sx-best h2 a):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

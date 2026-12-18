@@ -1,5 +1,5 @@
 /* Research tools (loaded with the page, small): paste-a-brief checker (#/check), Data & feeds page (#/data), My list folders and
-   exports (CSV, RIS), the research trail (#/saved?tab=trail) and related articles. Everything runs in the browser; nothing is
+   exports (CSV, RIS, CSL-JSON), the research trail (#/saved?tab=trail) and related articles. Everything runs in the browser; nothing is
    uploaded. app.js calls LexResearch from its router, My list and article views. */
 (function () {
   'use strict';
@@ -340,8 +340,49 @@
   const FK = 'cl-folders';
   const folders = () => { const f = store.get(FK, null); return f && f.names ? f : { names: [], of: {} }; };
   let curFolder = '*';   // '*' all, '' unfiled, or a folder name
-  function savedItems() {
-    const A = arts(); return store.get('cl-saved', []).map(id => A.get(id)).filter(Boolean);
+  const inFolder = (items, of, folder) => items.filter(a => folder === '*' || (of[a.id] || '') === folder);
+  const issued = year => /^\d{4}$/.test(year) ? { 'date-parts': [[Number(year)]] } : undefined;
+  function articleCSL(items) {
+    return exportRows(items).map(({ a, journal, topics }) => ({
+      id: String(a.id), type: 'article-journal', title: a.t,
+      author: (a.a || []).map(literal => ({ literal })),
+      'container-title': journal, volume: a.v || undefined, issue: a.i || undefined,
+      page: a.fp && a.lp && a.lp !== a.fp ? a.fp + '-' + a.lp : a.fp || undefined,
+      DOI: a.doi || undefined, issued: issued(a.y), URL: a.u || undefined, keyword: topics || undefined
+    }));
+  }
+  function downloadArticles(items) {
+    download('conlaw-articles.json', JSON.stringify(articleCSL(items), null, 2), 'application/vnd.citationstyles.csl+json');
+  }
+
+  // Preserve the original citation even when no reporter volume or page is known.
+  function caseFile(items, format) {
+    const rows = items.filter(x => x.c).map(x => {
+      const m = /^(\d+)\s+U\.\s*S\.\s+(\d+)\b/.exec(x.cit || '');
+      return {
+        id: 'scotus-' + x.c, type: 'legal_case', title: x.n, authority: 'Supreme Court of the United States',
+        'container-title': m ? 'U.S.' : undefined, volume: m?.[1], page: m?.[2], note: x.cit || undefined,
+        issued: issued(x.y), URL: location.origin + location.pathname + '#/case/' + encodeURIComponent(x.c)
+      };
+    });
+    if (format === 'csl') return JSON.stringify(rows, null, 2);
+    const line = s => String(s).replace(/[\r\n]+/g, ' ');
+    if (format === 'ris') return rows.map(r => [
+      'TY  - CASE', 'TI  - ' + line(r.title), 'PB  - ' + r.authority,
+      r.issued && 'PY  - ' + r.issued['date-parts'][0][0],
+      r.volume && 'VL  - ' + r.volume, r.page && 'SP  - ' + r.page,
+      r['container-title'] && 'T2  - ' + r['container-title'], r.note && 'N1  - ' + line(r.note),
+      'UR  - ' + r.URL, 'ER  - '
+    ].filter(Boolean).join('\r\n')).join('\r\n\r\n') + '\r\n';
+    const tex = s => line(s).replace(/[\\{}%$#&_~^]/g, c => ({
+      '\\': '\\textbackslash{}', '~': '\\textasciitilde{}', '^': '\\textasciicircum{}'
+    })[c] || '\\' + c);
+    return rows.map((r, i) => {
+      const fields = { title: '{' + tex(r.title) + '}', howpublished: r.note && tex(r.note),
+        year: r.issued?.['date-parts'][0][0], url: r.URL };
+      return '@misc{' + r.id.replace(/[^a-z0-9-]/gi, '') + '-' + (i + 1) + ',\n' +
+        Object.entries(fields).filter(([, v]) => v).map(([k, v]) => '  ' + k + ' = {' + v + '}').join(',\n') + '\n}';
+    }).join('\n\n');
   }
   function exportRows(items) {
     const J = journals(), T = topicNames(), F = folders();
@@ -363,6 +404,7 @@
       ['read', 'Read', '#/saved?tab=read', store.get('cl-read', []).length],
       ['casebooks', 'Casebooks', '#/casebooks', window.LexCasebooks?.count()],
       ['following', 'Following', '#/following', window.LexFlags ? LexFlags.followCount() : null],
+      ['recent', 'Recently viewed', '#/saved?tab=recent', recentItems().length],
       ['trail', 'Trail', '#/saved?tab=trail', store.get(TK, []).length]
     ];
     return `<nav class="seg mylist-tabs" aria-label="My list">${tabs.map(([key, label, href, count]) =>
@@ -379,11 +421,11 @@
     });
   }
 
-  function enhanceSaved() {
+  function enhanceSaved(items) {
     const root = app(), bar = root.querySelector('.toolbar'), cards = root.querySelector('.cards');
     if (!bar || !cards) return;
-    const items = savedItems();
     const F = folders();
+    const pick = () => inFolder(items, F.of, curFolder);
     let previous = JSON.stringify(F);
     const save = () => {
       if (JSON.stringify(folders()) !== previous) {
@@ -403,6 +445,7 @@
       if (curFolder !== '*' && curFolder !== '' && !F.names.includes(curFolder)) curFolder = '*';
       for (const c of cardEls) { const f = F.of[idOf(c)] || ''; c.hidden = !(curFolder === '*' || f === curFolder); }
       const shown = cardEls.filter(c => !c.hidden).length, cnt = bar.querySelector('.count');
+      bar.querySelectorAll('#exp-bb,#exp-bib,#rc-csl,#rc-ris,#rc-csv-all').forEach(b => b.disabled = !shown);
       if (cnt) cnt.innerHTML = `<b>${shown}</b> saved article${shown === 1 ? '' : 's'}${curFolder !== '*' ? ` in ${curFolder === '' ? 'Unfiled' : esc(curFolder)}` : ''}`;
       const chip = (v, label) => `<button class="rc-chip${curFolder === v ? ' on' : ''}" data-f="${esc(v)}">${esc(label)} <span class="n">${countIn(v)}</span></button>`;
       strip.innerHTML = `<div class="rc-chips" role="tablist" aria-label="Folders">${chip('*', 'All')}${F.names.map(n => chip(n, n)).join('')}${F.names.length ? chip('', 'Unfiled') : ''}<button class="rc-chip rc-new" data-new>+ New folder</button></div>`
@@ -428,29 +471,52 @@
         s.value = F.of[idOf(c)] || '';
       }
     }
-    fillSelects(); apply();
+    fillSelects();
     // exports (respect the folder being viewed)
     const btns = bar.querySelector('div:last-child');
     if (btns && !$('rc-csv-all')) {
       const mk = (id, label) => { const b = document.createElement('button'); b.className = 'btn btn-ghost btn-sm'; b.id = id; b.textContent = label; btns.insertBefore(b, btns.firstChild); return b; };
-      const pick = () => items.filter(a => curFolder === '*' || (F.of[a.id] || '') === curFolder);
+      mk('rc-csl', 'CSL-JSON').onclick = () => downloadArticles(pick());
       mk('rc-ris', 'RIS (Zotero, EndNote)').onclick = () => download('conlaw-saved.ris', toRIS(pick()), 'application/x-research-info-systems');
       mk('rc-csv-all', 'Download CSV').onclick = () => download('conlaw-saved.csv', toCSV(pick()), 'text/csv');
     }
+    apply();
+    return pick;
   }
 
   /* ---------------------------------------------------------------- research trail */
   const TK = 'cl-trail', TOFF = 'cl-trail-off', TMAX = 150;
-  const KINDS = { article: 'Article', case: 'Case', author: 'Author', justice: 'Justice', statutes: 'Statute', book: 'Book', overruled: 'Overruled precedents', stats: 'Statistics', check: 'Brief checker', guide: 'Guide', corner: 'Originalist’s Corner', library: 'Library', syllabi: 'Course outline', search: 'Search', docket: 'Docket', justices: 'Justices', books: 'Books', impact: 'Rankings', topics: 'Topics', journals: 'Journals', scotus: 'Supreme Court', data: 'Data', doctrine: 'Guide', casebooks: 'Casebook' };
+  const KINDS = { code: 'Code section', circuit: 'Circuit case', article: 'Article', case: 'Case', author: 'Author', justice: 'Justice', statutes: 'Statute', book: 'Book', overruled: 'Overruled precedents', stats: 'Statistics', check: 'Brief checker', guide: 'Guide', corner: 'Originalist’s Corner', library: 'Library', syllabi: 'Course outline', search: 'Search', docket: 'Docket', justices: 'Justices', books: 'Books', impact: 'Rankings', topics: 'Topics', journals: 'Journals', scotus: 'Supreme Court', data: 'Data', doctrine: 'Guide', casebooks: 'Casebook' };
+  // Use the trail's pause, retention and deletion policy for both views.
+  function documentKey(h) {
+    if (typeof h !== "string") return null;
+    const path = h.split('?')[0];
+    // Supreme Court IDs include both the term and docket number.
+    if (/^#\/(?:case|article)\/.+/.test(path)) return path.replace(/%2f/ig, '/');
+    if (/^#\/(?:book|statutes)\/[^/]+$/.test(path)) return path;
+    if (/^#\/circuit\/[^/]+\/[^/]+\/[^/]+$/.test(path)) return path;
+    if (/^#\/code\/materials\//.test(path)) return null;
+    if (/^#\/code\/cfr\//.test(path)) return /^#\/code\/cfr\/[^/]+\/[^/]+$/.test(path) ? path : null;
+    return path.match(/^#\/(?:library\/(?:book|statute)|code\/[^/]+)\/[^/]+/)?.[0];
+  }
+  function recentItems() {
+    const seen = new Set();
+    return store.get(TK, []).filter(x => {
+      const key = documentKey(x.h);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
   let trailTimer = 0;
   function recordTrail() {
     clearTimeout(trailTimer);
     const h = location.hash, seg = h.replace(/^#\/?/, '').split('?')[0].split('/')[0];
-    if (!seg || !KINDS[seg] || store.get(TOFF, false)) return;
+    if (!seg || !Object.hasOwn(KINDS, seg) || (['code', 'circuit'].includes(seg) && !documentKey(h)) || store.get(TOFF, false)) return;
     let tries = 0;
     const attempt = () => {
-      if (location.hash !== h) return;
-      const t = (document.querySelector('#app h1') || {}).textContent;
+      if (location.hash !== h || store.get(TOFF, false)) return;
+      const t = document.querySelector('#app .bk-home b')?.textContent || document.querySelector('#app h1')?.textContent;
       if (!t || /^loading/i.test(t.trim())) { if (++tries < 8) trailTimer = setTimeout(attempt, 400); return; }
       if (seg === 'search' && !/[?&](q|topic|j)=/.test(h)) return;   // an unfiltered article list is not worth remembering
       const list = store.get(TK, []).filter(x => x.h !== h);
@@ -500,20 +566,32 @@
     };
     setTimeout(attempt, 150);
   }
-  function viewTrail() {
-    const list = store.get(TK, []), off = store.get(TOFF, false);
+  function viewTrail(recent = false) {
+    const list = recent ? recentItems() : store.get(TK, []), off = store.get(TOFF, false);
     const day = ts => { const d = new Date(ts), t = new Date(); const s = x => x.toDateString(); return s(d) === s(t) ? 'Today' : s(d) === s(new Date(t - 864e5)) ? 'Yesterday' : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); };
     let last = '';
     app().innerHTML = `<div class="fade-in"><div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>My list</span></div>
-      <h1>My list</h1><p>Your research trail: the pages you opened recently, newest first. Stored in this browser only.</p>${trailTabs('trail')}</div>
+      <h1>My list</h1><p>${recent ? 'Recently viewed documents from your research trail. Removing a document also removes its visits from the trail.' : 'Your research trail shows the pages you opened recently, newest first.'} Stored in this browser only.</p>${trailTabs(recent ? 'recent' : 'trail')}</div>
       <div class="layout" style="grid-template-columns:1fr"><div>
-        <div class="toolbar"><div class="count"><b>${list.length}</b> page${list.length === 1 ? '' : 's'} in the trail</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="rc-off"><input type="checkbox" id="trail-off"${off ? ' checked' : ''}> Pause recording</label><button class="btn btn-ghost btn-sm" id="trail-clear"${list.length ? '' : ' disabled'}>Clear history</button></div></div>
-        ${list.length ? `<ul class="rc-trail">${list.map(x => { const g = day(x.ts), head = g !== last ? `<li class="rc-day">${esc(g)}</li>` : ''; last = g;
-          return head + `<li><a href="${esc(x.h)}">${esc(x.t)}</a><span class="m">${esc(KINDS[x.k] || '')} · ${new Date(x.ts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span></li>`; }).join('')}</ul>`
-        : `<div class="empty"><h3>Nothing in your trail yet</h3><p>${off ? 'Recording is paused.' : 'Articles, cases, authors and other pages you open will appear here.'}</p></div>`}
+        <div class="toolbar"><div class="count"><b>${list.length}</b> ${recent ? 'document' : 'page'}${list.length === 1 ? '' : 's'}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="rc-off"><input type="checkbox" id="trail-off"${off ? ' checked' : ''}> Pause recording</label><button class="btn btn-ghost btn-sm" id="trail-clear"${list.length ? '' : ' disabled'}>${recent ? 'Clear recently viewed' : 'Clear history'}</button></div></div>
+        ${list.length ? `<ul class="rc-trail">${list.map((x, i) => { const g = day(x.ts), head = g !== last ? `<li class="rc-day">${esc(g)}</li>` : ''; last = g;
+          return head + `<li><a href="${esc(x.h)}">${esc(x.t)}</a><span class="m">${esc(x.h.startsWith("#/code/cfr/") ? "Regulation" : x.h.startsWith("#/library/book/") ? "Book" : x.h.startsWith("#/library/statute/") ? "Statute" : KINDS[x.k] || "")} · ${new Date(x.ts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span><button class="linkish" data-remove-visit="${i}" aria-label="Remove ${esc(x.t)}">Remove</button></li>`; }).join('')}</ul>`
+        : `<div class="empty"><h3>${recent ? 'No recently viewed documents' : 'Nothing in your trail yet'}</h3><p>${off ? 'Recording is paused.' : recent ? 'Open a case, article, code section or book to see it here.' : 'Articles, cases, authors and other pages you open will appear here.'}</p></div>`}
       </div></div></div>`;
-    $('trail-clear').onclick = () => { if (!confirm('Clear your research trail?')) return; store.set(TK, []); viewTrail(); const el = $('trail-count'); if (el) el.textContent = 0; };
+    function removeVisits(items) {
+      const keys = new Set(items.map(x => recent ? documentKey(x.h) : x.h));
+      const keep = store.get(TK, []).filter(x => !keys.has(recent ? documentKey(x.h) : x.h));
+      store.set(TK, keep);
+      viewTrail(recent);
+      const el = $('trail-count'); if (el) el.textContent = keep.length;
+    }
+    app().querySelectorAll('[data-remove-visit]').forEach(b => {
+      b.onclick = () => removeVisits([list[b.dataset.removeVisit]]);
+    });
+    $('trail-clear').onclick = () => {
+      if (confirm(recent ? 'Remove all recently viewed documents from your research trail?' : 'Clear your research trail?')) removeVisits(list);
+    };
     $('trail-off').onchange = e => { store.set(TOFF, e.target.checked); toast(e.target.checked ? 'Trail recording paused' : 'Trail recording on'); };
   }
 
@@ -689,5 +767,5 @@
         </div></div></div>`;
     }).catch(() => { el.innerHTML = '<div class="empty"><h3>The chart could not be loaded</h3></div>'; });
   }
-  window.LexResearch = { viewIncorp, alsoForArticle, viewCheck, viewData, viewTrail, viewProjects, enhanceSaved, relatedArticles, trailTabs, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
+  window.LexResearch = { downloadArticles, caseFile, _test: { articleCSL, inFolder }, viewIncorp, alsoForArticle, viewCheck, viewData, viewTrail, viewProjects, enhanceSaved, relatedArticles, trailTabs, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
 })();

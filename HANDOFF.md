@@ -1,5 +1,20 @@
 # Handoff
 
+## Dec 18, 2026 · Codex assignments
+
+Four items are ready for review. Try F in a library chapter, opinion or statute, ? for keyboard shortcuts,
+My list → Recently viewed, and [CSL-JSON and bulk exports](PLANS/exports.md). Recent documents share the
+trail’s pause setting and retention limit. Clearing them leaves other trail entries intact.
+
+Three items need sources. The [CFR reader](PLANS/cfr.md) lists titles and links to eCFR. No bulk XML was
+available locally. The [state rules and AG opinion reader](PLANS/state-materials.md) stays hidden until
+reviewed batches exist. State-specific acquisition, source and reuse review, real-data checks and publication
+remain open. The owner limited this pass to files in this repository.
+
+Headless Chrome tested a local book, the history controls and CFR title navigation, plus fixture-based reader
+and keyboard checks at 1200 and 360 px. Export checks used sample records. Review the files in a citation
+manager before treating compatibility as verified.
+
 ## Dec 15, 2026: the owner is away from the PC for a few weeks (from Dec 16)
 
 - **Working away from the PC (cloud sessions):** everything that used to live only on the PC is now in `ops/` (see

@@ -191,7 +191,7 @@
     return `<div class="page-head">
       <div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       <h1>${h1}</h1>${intro ? `<p>${intro}</p>` : ''}${extra || ''}
-      <div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major federal statutes</a></div>
+      <div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|(?!cfr)[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/code/cfr" class="${/^#\/code\/cfr/.test(location.hash) ? 'on' : ''}">Federal regulations</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major federal statutes</a></div>
     </div>`;
   }
 
@@ -532,6 +532,9 @@
     });
   }
 
+  const materialsIndex = () => script('data/state-materials/index.js?v=' + window.LC_VER, () => window.STATE_MATERIALS);
+  const materialsReader = () => script('app-state-materials.js?v=' + window.LC_VER, () => window.LexStateMaterials);
+
   function viewJur(j, params) {
     Promise.all([titles(), states(), counts()]).then(([T, ST]) => {
       const J = ST[j];
@@ -541,6 +544,9 @@
         <div class="code-titles" style="margin-top:18px">${J.titles.map(x => `<a class="code-title" href="#/code/${esc(x.t)}"><b${String(x.num).length > 3 && !/cons$/.test(x.t) ? ' class="code-num-long"' : ''}>${/cons$/.test(x.t) ? '<svg class="code-quill" viewBox="0 0 24 24" aria-label="Constitution" role="img"><path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/></svg>' : esc(x.num)}</b><span>${esc(x.h)}</span><em>${fmt(x.live)} section${x.live === 1 ? '' : 's'}</em></a>`).join('')}</div>
         <p class="attrib">${esc(J.src)} <a href="${esc(J.home)}" target="_blank" rel="noopener">Source site ↗</a></p></section></div>`;
       const f = app.querySelector('[data-code-search]');
+      materialsIndex().then(index => {
+        if (index[j]) return materialsReader().then(reader => reader.mount(f, j, index[j]));
+      }).catch(() => {});
       f.addEventListener('submit', e => { e.preventDefault(); const v = f.q.value.trim(); location.hash = parseCite(v) || hashFor('code', { q: v || undefined }); });
     }).catch(fail);
   }
@@ -906,8 +912,8 @@
 
   function paneRegs(pane, t, k, s) {
     const groups = s._regs.split(';').map(g => { const [ct, ps] = g.split(':'); return [ct, ps.split(',')]; });
-    pane.innerHTML = `<h2>Related regulations</h2><p class="muted-line">Parts of the Code of Federal Regulations that name ${esc(cite(t, k))} as their rulemaking authority, or as a statute they interpret or apply, in the agencies' own authority citations. Each link opens the current text of the part on the eCFR.</p>
-      ${groups.map(([ct, ps]) => `<h3 class="code-regs-h">Title ${esc(ct)} CFR <small>${esc(CFR[+ct] || '')}</small></h3><div class="code-regs">${ps.map(p => `<a class="tag" href="https://www.ecfr.gov/current/title-${esc(ct)}/part-${esc(p)}" target="_blank" rel="noopener">${esc(ct)} CFR Part ${esc(p)} ↗</a>`).join(' ')}</div>`).join('')}
+    pane.innerHTML = `<h2>Related regulations</h2><p class="muted-line">Parts of the Code of Federal Regulations that name ${esc(cite(t, k))} as their rulemaking authority, or as a statute they interpret or apply, in the agencies' own authority citations. Read a part in <a href="#/code/cfr">Federal regulations</a> or open the current eCFR directly (↗).</p>
+      ${groups.map(([ct, ps]) => `<h3 class="code-regs-h">Title ${esc(ct)} CFR <small>${esc(CFR[+ct] || '')}</small></h3><div class="code-regs">${ps.map(p => `<span class="tag"><a href="#/code/cfr/${esc(ct)}/${esc(p)}">${esc(ct)} CFR Part ${esc(p)}</a> <a href="https://www.ecfr.gov/current/title-${esc(ct)}/part-${esc(p)}" target="_blank" rel="noopener" aria-label="Open ${esc(ct)} CFR Part ${esc(p)} on eCFR">↗</a></span>`).join(' ')}</div>`).join('')}
       <p class="attrib">From the Parallel Table of Authorities and Rules (Office of the Federal Register, CFR Index and Finding Aids, revised as of January 1, ${esc((window.USC_R || {})._ed || '')}; GovInfo, public domain). Agencies supply these citations, so a few may be out of date or very broad. Regulation text: eCFR (ecfr.gov).</p>`;
   }
 
@@ -965,8 +971,20 @@
 
   function view(seg, params) {
     const t = (seg[1] || '').toLowerCase();
+    if (t === 'cfr') {
+      const hash = location.hash;
+      return script('app-cfr.js?v=' + (window.LC_VER || ''), () => window.LexCFR)
+        .then(viewCFR => location.hash === hash && viewCFR(seg, CFR, head, local))
+        .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Reader unavailable. <a href="https://www.ecfr.gov/current">Browse the eCFR ↗</a></p>'; });
+    }
     if (!t) return viewHome(params);
     if (t === 'states' && !seg[2]) return viewStates();
+    if (t === 'materials') {
+      const route = location.hash;
+      return Promise.all([materialsIndex(), materialsReader()]).then(([index, reader]) =>
+        reader.view(seg, index, STATE_NAME, script, parseCite, route)
+      ).catch(err => { if (route === location.hash) fail(err); });
+    }
     if (!seg[2] && /^[a-z]{2}$/.test(t)) return states().then(ST => ST[t] ? viewJur(t, params) : viewHome(params));
     if (!seg[2]) return viewTitle(t, params);
     viewSection(t, decodeURIComponent(seg[2]), seg.slice(3).map(decodeURIComponent).join('/'), params);

@@ -7,10 +7,13 @@ Roadmap.md" in this folder. Remove items once they are live. S = a day or two, M
 CODEX TASKS (the owner runs these in Codex; CLAUDE: DO NOT TOUCH)
 Claude sessions must not start, edit or "finish" these items or their files. The owner will say when one is done; then
 Claude reviews it (rules, licensing, preview at desktop and phone width) and moves it to the done list.
+Ready for owner review (local implementation and test notes in HANDOFF.md)
 - [Codex] find in this document: find bar with match count and next/previous in the opinion, statute and book readers (S)
 - [Codex] recently viewed: local list of the last cases, articles, statutes and books opened, in My list, with clear/delete (S)
 - [Codex] keyboard shortcuts: "/" focuses search, keys for tabs and search hits, a "?" panel listing them (S)
 - [Codex] CSL-JSON export next to CSV, RIS and BibTeX, and export of a whole folder or casebook at once (S)
+
+Open source work (readers and importers implemented, no collections imported; see PLANS/cfr.md and PLANS/state-materials.md)
 - [Codex] Code of Federal Regulations reader: every title and part from govinfo/eCFR bulk XML (public domain), in the same
   format as the U.S. Code reader, linked from the U.S. Code's "related regulations" (M; PC only, the cloud can't reach govinfo)
 - [Codex] state court rules: each state's rules of civil, criminal and appellate procedure and evidence from the courts' own

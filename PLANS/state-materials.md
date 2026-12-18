@@ -1,0 +1,15 @@
+# State court rules and attorney general opinions
+
+Dec 18 review found no state court rule sets or state attorney general opinion feeds with documented reuse terms in this checkout. The Supreme Court rules in the library are federal. The statute cache holds congressional and encyclopedia material. The state survey data describes issues.
+
+Keep both Storyboard tasks open. Each state needs review of its court and attorney general websites, terms and automated access rules before writing and testing its fetchers. Start the opinion review with the largest states. Exclude unclear or restricted sources and third-party commentary.
+
+## Local importer and reader
+
+Implemented the common importer and reader on Dec 18. The index is empty, so no collection links appear yet. No state-specific fetcher, terms review or coverage claim is included.
+
+- Each future adapter should emit one UTF-8 JSON object per reviewed batch in `data/raw/state-materials/*.json`. Each file represents one official host and one collection. The synthetic test shows the exact format.
+- Record `state` as a lowercase postal abbreviation and `kind` as civil, criminal, appellate, evidence or ag. Require `official: true`, `reuse: "approved"`, an HTTPS `site` and `terms` URL, ISO `reviewed` date, `credit` and a `documents` array. These are human review decisions. The script cannot establish permission.
+- Each document needs a stable lowercase `id`, display `number`, `title`, edition or issue `date`, original plain `text` and official HTTPS `url`. Opinions also require `constitutional: true`. Optional `links` map exact citations in the text to reviewed internal case, circuit or code routes. The importer matches unique U.S. Reports citations against the local case index and sends U.S. Code citations to the existing code parser.
+- Run `python scripts/build_state_materials.py` with the complete reviewed collection. Check generated files in `docs/data/state-materials/`, including removal of any retired collection files, before publishing. The importer leaves old output alone if no input files exist. Check links from each state's code page to `#/code/materials/<state>/<kind>/<id>`, including phone layout and source credits.
+- Three tests passed with `python -m unittest discover -s tests -p test_state_materials.py`. They cover scope, duplicate and invalid records, review gates, and citation matching. The local case index yielded 28,386 unique reporter targets. The browser smoke test used synthetic civil and AG records at phone width. It checked escaped text and links to a case and a U.S. Code section. Real source verification and previews with reviewed records remain open.

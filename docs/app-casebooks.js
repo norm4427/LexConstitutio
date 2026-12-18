@@ -179,7 +179,7 @@
           <button class="btn btn-ghost btn-sm" id="cb-addch">+ Chapter</button>
         </div>
         <div class="toolbar cb-tools"><label class="cb-toggle" title="Show each case's holding as supremecourt.gov states it, where the Court's site gives one"><input type="checkbox" id="cb-hold"${showHold ? ' checked' : ''}> Show holdings</label>
-          <div class="cb-btns"><button class="btn btn-ghost btn-sm" id="cb-print"${nc ? '' : ' disabled'}>Print or save as PDF</button><button class="btn btn-ghost btn-sm" id="cb-copy"${nc ? '' : ' disabled'}>Copy case list</button><button class="btn btn-ghost btn-sm" id="cb-csv"${nc ? '' : ' disabled'}>Download CSV</button><button class="btn btn-ghost btn-sm" id="cb-share"${nc ? '' : ' disabled'} title="A link that carries this casebook; whoever opens it can save their own copy">Copy share link</button>${window.LexFlags ? `<button class="btn btn-ghost btn-sm" id="cb-report"${nc ? '' : ' disabled'} title="Each case with its citator flag, reliance on overruled precedent and citing counts, and the cases often cited with them">Research report</button>` : ''}</div></div>
+          <div class="cb-btns"><button class="btn btn-ghost btn-sm" id="cb-print"${nc ? '' : ' disabled'}>Print or save as PDF</button><button class="btn btn-ghost btn-sm" id="cb-copy"${nc ? '' : ' disabled'}>Copy case list</button><button class="btn btn-ghost btn-sm" id="cb-csv"${nc ? '' : ' disabled'}>Download CSV</button><button class="btn btn-ghost btn-sm" id="cb-csl"${nc ? '' : ' disabled'}>CSL-JSON</button><button class="btn btn-ghost btn-sm" id="cb-ris"${nc ? '' : ' disabled'}>RIS</button><button class="btn btn-ghost btn-sm" id="cb-bib"${nc ? '' : ' disabled'}>BibTeX</button><button class="btn btn-ghost btn-sm" id="cb-share"${nc ? '' : ' disabled'} title="A link that carries this casebook; whoever opens it can save their own copy">Copy share link</button>${window.LexFlags ? `<button class="btn btn-ghost btn-sm" id="cb-report"${nc ? '' : ' disabled'} title="Each case with its citator flag, reliance on overruled precedent and citing counts, and the cases often cited with them">Research report</button>` : ''}</div></div>
         ${b.items.length ? `<ol class="cb-list" id="cb-list">${rows}</ol>` : `<div class="empty"><h3>This casebook is empty</h3><p>Search above to add cases, or use “Add to casebook” on any case page. Add chapters to group them.</p></div>`}
         ${showHold ? '<p class="attrib cb-hold-src">Holdings as stated by supremecourt.gov, where the Court’s site gives one.</p>' : ''}
       </div></div></div>`;
@@ -200,6 +200,10 @@
       return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
     };
     $('cb-copy').onclick = () => navigator.clipboard.writeText(textList()).then(() => toast('Case list copied'), () => download(slug(b.name) + '.txt', textList(), 'text/plain'));
+    [['csl', 'json', 'application/vnd.citationstyles.csl+json'], ['ris', 'ris', 'application/x-research-info-systems'],
+      ['bib', 'bib', 'application/x-bibtex']].forEach(([format, ext, mime]) => {
+      $('cb-' + format).onclick = () => download(slug(b.name) + '.' + ext, LexResearch.caseFile(b.items, format), mime);
+    });
     $('cb-csv').onclick = () => {
       const cell = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
       let ch = '', k = 0; const lines = ['﻿number,chapter,case,citation,year,note,link'];

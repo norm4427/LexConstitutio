@@ -2,6 +2,17 @@
 
 A PhilPapers-style hub for constitutional law. It is a static site (`docs/`) built from openly published metadata.
 
+## Reading and exporting
+
+- Press `?` for shortcuts. Use `/` for site search, `[` and `]` for tabs, and `J` and `K` to move through search results. Enter opens a focused result.
+- Press `F` or choose **Find in this document** in an open opinion, code section or library reading. Enter and Shift+Enter move between literal, case-insensitive matches. Esc closes the bar. The scope is the current opinion, section or chapter. PDF search is separate.
+- **My list → Recently viewed** groups document visits from the last 150 research trail entries. Removal and clearing also delete the corresponding trail entries. Pausing the trail pauses both views.
+- Articles, saved folders and casebooks support CSL-JSON. See [export details](PLANS/exports.md).
+- `scripts/build_cfr.py` imports GovInfo bulk XML for [Federal regulations](PLANS/cfr.md). Until the data is built, the reader offers official links.
+- `scripts/build_state_materials.py` accepts [reviewed state court rules and AG opinions](PLANS/state-materials.md). Collections appear only after import.
+
+For an offline browser smoke test, serve the repository on an isolated loopback origin and open `tests/reading.html` with a fresh browser profile. The test writes sample research history and exercises desktop and phone widths.
+
 ## Sections
 - **Articles:** about 25,900 constitutional law articles from 44 journals. Includes full-text search, a topic taxonomy (5 areas, 29 subtopics), filters, author pages, and Bluebook and BibTeX citations.
 - **Most influential (in Articles):** OpenAlex citation counts with a percentile within each decade, a "Most cited" sort, and rankings by topic, decade and journal.

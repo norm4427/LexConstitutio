@@ -660,6 +660,7 @@
           <div class="seg cite-tabs"><button class="on" data-cite="bb">Bluebook</button><button data-cite="bib">BibTeX</button></div>
           <div class="cite-box" id="cite-box">${bluebook(a)}</div>
           <button class="btn btn-ghost btn-sm" id="copy-cite">Copy citation</button>
+          <button class="btn btn-ghost btn-sm" id="article-csl">Download CSL-JSON</button>
         </div>
         ${moreBy.length ? `<div class="panel"><h4>More by ${esc(a.a[0])}</h4><ul class="mini-list">${moreBy.map(b => `<li><a class="t" href="${articleHref(b)}">${esc(b.t)}</a><div class="m">${esc(journalById[b.j]?.name)}${b.y ? ' · ' + b.y : ''}</div></li>`).join('')}</ul>
           <div style="margin-top:12px"><a class="link-arrow" href="${authorHref(a.a[0])}">All articles →</a></div></div>` : ''}
@@ -679,6 +680,7 @@
       }).catch(() => {});
     }
     if (window.LexResearch) LexResearch.relatedArticles(a, document.getElementById('art-related'));   // shared cases, topics and citers (app-research.js)
+    document.getElementById('article-csl').onclick = () => LexResearch.downloadArticles([a]);
     let mode = 'bb';
     app.querySelectorAll('[data-cite]').forEach(b => b.addEventListener('click', () => {
       mode = b.dataset.cite;
@@ -913,6 +915,7 @@
   }
 
   function viewSaved(params) {
+    if (params?.get('tab') === 'recent' && window.LexResearch) return LexResearch.viewTrail(true);
     if (params && params.get('tab') === 'trail' && window.LexResearch) return LexResearch.viewTrail();
     const tab = params && params.get('tab') === 'read' ? 'read' : 'saved';
     if (params?.get('tab') === 'projects' && window.LexResearch) return LexResearch.viewProjects(params);
@@ -958,7 +961,7 @@
               <button class="btn btn-ghost btn-sm" id="clear-saved">Clear list</button>
             </div></div>
             <div class="cards">${items.map(a => card(a)).join('')}</div>`
-          : `<div class="empty"><h3>Your list is empty</h3><p>Use the bookmark button on any article to save it here. You can export the list as Bluebook citations or BibTeX.</p><p style="margin-top:18px"><a class="btn btn-primary" href="#/search">Browse articles</a></p></div>`}
+          : `<div class="empty"><h3>Your list is empty</h3><p>Use the bookmark button on any article to save it here. You can export the list as Bluebook citations, BibTeX, CSL-JSON, CSV or RIS.</p><p style="margin-top:18px"><a class="btn btn-primary" href="#/search">Browse articles</a></p></div>`}
         </div>
       </div></div>`;
     const alerts = document.getElementById('research-alerts');
@@ -973,9 +976,10 @@
       const l = loadSearches(); l.splice(+b.dataset.ssx, 1); storeSearches(l); viewSaved(params);
     }));
     if (!items.length) return;
-    document.getElementById('exp-bb').addEventListener('click', () => navigator.clipboard.writeText(items.map(plainCite).join('\n\n')).then(() => toast('Citations copied')));
+    const pick = window.LexResearch?.enhanceSaved(items) || (() => items);
+    document.getElementById('exp-bb').addEventListener('click', () => navigator.clipboard.writeText(pick().map(plainCite).join('\n\n')).then(() => toast('Citations copied')));
     document.getElementById('exp-bib').addEventListener('click', () => {
-      const blob = new Blob([items.map(bibtex).join('\n\n')], { type: 'application/x-bibtex' });
+      const blob = new Blob([pick().map(bibtex).join('\n\n')], { type: 'application/x-bibtex' });
       const u = URL.createObjectURL(blob); const l = document.createElement('a');
       l.href = u; l.download = 'conlaw-bibliography.bib'; l.click(); URL.revokeObjectURL(u);
     });
@@ -983,7 +987,6 @@
       if (!confirm('Remove all saved articles from your list?')) return;
       saved = new Set(); persistSaved(); viewSaved(params);
     });
-    if (window.LexResearch) LexResearch.enhanceSaved();   // folders, CSV and RIS export (app-research.js)
   }
 
   /* ------------------------------------------------------------ lazy data */
@@ -4664,7 +4667,7 @@
     if (navKey === 'search') top.value = params.get('q') || ''; else if (navKey !== 'search') top.value = '';
     const full = ['search', 'article', 'author', 'impact'].includes(seg[0])
       || (seg[0] === 'ask' && !!params.get('q')?.trim())
-      || (seg[0] === 'saved' && params.get('tab') !== 'trail');
+      || (seg[0] === 'saved' && !['trail', 'recent'].includes(params.get('tab')));
     // These pages show bibliographic links or selected cards without searching abstracts.
     const refs = seg[0] === 'book' || seg[0] === 'doctrine'
       || (seg[1] && ['guide', 'doctrines'].includes(seg[0]))
@@ -5006,11 +5009,6 @@
   document.getElementById('topsearch').addEventListener('submit', e => {
     e.preventDefault();
     location.hash = hashFor('search', { q: document.getElementById('topsearch-input').value.trim() });
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) {
-      e.preventDefault(); document.getElementById('topsearch-input').focus();
-    }
   });
   document.getElementById('theme-toggle').addEventListener('click', () => {
     const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
