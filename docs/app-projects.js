@@ -155,6 +155,7 @@
         </div>
         ${project ? `<h2>${esc(project.name)}</h2>${project.memo ? `<p class="rp-memo">${esc(project.memo)}</p>` : ''}
           ${project.outline ? `<section class="rp-group rp-outline"><h3>Outline</h3><p class="rp-memo">${esc(project.outline)}</p></section>` : ''}
+          ${(project.quotes || []).length ? `<section class="rp-group rp-quotes"><h3>Quotations <small>${project.quotes.length}</small></h3><ul>${project.quotes.map((q, i) => `<li><blockquote>“${esc(q.t)}”</blockquote><small>${esc(q.c)}${q.h ? ` · <a href="${esc(q.h)}">Open the passage</a>` : ''} · <button type="button" class="linklike" data-rmq="${i}">Remove</button></small></li>`).join('')}</ul></section>` : ''}
           ${sections || '<p>Choose Edit project to link items from My list.</p>'}
           <div class="rp-bar rp-export"><span>Export this project:</span><button class="btn btn-ghost btn-sm" id="rp-md">Markdown</button><button class="btn btn-ghost btn-sm" id="rp-html">Web page (HTML)</button></div>` :
           `<h2>${id ? 'Project unavailable in this browser' : 'Start with a research question'}</h2>
@@ -173,7 +174,13 @@
     // export one project: its question, outline and linked materials with links back to the site
     const abs = u => u && u.startsWith('#/') ? location.origin + '/' + u : u || '';
     const fname = ext => 'lex-project-' + (project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled') + '.' + ext;
-    const parts = () => keys.map(k => [types[k][0], chosen(k)]).filter(([, xs]) => xs.length);
+    const quotes = () => (project.quotes || []).map(q => ({ label: `“${q.t}”`, detail: q.c, url: q.h }));
+    const parts = () => [['Quotations', quotes()], ...keys.map(k => [types[k][0], chosen(k)])].filter(([, xs]) => xs.length);
+    if (project) root.querySelectorAll('[data-rmq]').forEach(b => b.onclick = () => {
+      const list = projects.map(x => x === project ? { ...x, quotes: x.quotes.filter((_, i) => i !== +b.dataset.rmq) } : x);
+      try { localStorage.setItem(FK, JSON.stringify({ ...f, projects: list })); } catch (e) { return; }
+      view(root, params, helpers);
+    });
     if (project) $('#rp-md').onclick = () => {
       const md = s => String(s || '').replace(/([\\`*_[\]])/g, '\\$1');
       const out = [`# ${md(project.name)}`, project.memo ? '\n' + md(project.memo) : '', project.outline ? '\n## Outline\n\n' + project.outline : '',
@@ -272,7 +279,7 @@
         e.preventDefault();
         const form = new FormData(e.target), name = form.get('title').trim();
         if (!name) { $('input[name=title]').focus(); return; }
-        const updated = { id: p?.id || crypto.randomUUID(), name, memo: form.get('memo').trim(), outline: form.get('outline').replace(/\s+$/, '') };
+        const updated = { id: p?.id || crypto.randomUUID(), name, memo: form.get('memo').trim(), outline: form.get('outline').replace(/\s+$/, ''), quotes: p?.quotes || [] };
         for (const k of keys) updated[k] = form.getAll(k);
         save(p ? projects.map(x => x === p ? updated : x) : [updated, ...projects], updated.id);
       };

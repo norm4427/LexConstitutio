@@ -93,3 +93,6 @@ a.toa-at:hover { text-decoration: underline; }
 .toa-flag.lcf-y { color: #2b2300; }
 [data-theme="dark"] .toa-flag.lcf-p { background: #4a1d1a; color: #f6c9c4; }
 .op-pgcit { font: 600 11px/1 var(--sans, system-ui); color: var(--accent); margin: 0 4px 0 0; cursor: help; white-space: nowrap; }
+.op-projs { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.op-projs button { text-align: left; font: inherit; font-size: 13.5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-elev); color: var(--ink); cursor: pointer; }
+.op-projs button:hover { border-color: var(--accent); color: var(--accent); }
