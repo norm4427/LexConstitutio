@@ -1,5 +1,10 @@
 # Handoff
 
+## Dec 18, 2026 · Minnesota import
+
+Minnesota’s 235 rules are built into the state reader. The four official Revisor PDFs passed checksum and count checks. The reader now includes 2,001 rule entries across seven states. Minnesota adds 87 civil, 37 criminal, 47 civil appellate and 64 evidence entries. Each links to the source PDF page. The four Python tests passed. Browser review of Minnesota remains open.
+
+
 ## Dec 18, 2026 · Codex work reviewed and live (Claude)
 
 Codex's two commits reached main at 11:23 PM ET. Claude reviewed and finished them the same night:
@@ -11,7 +16,7 @@ Codex's two commits reached main at 11:23 PM ET. Claude reviewed and finished th
   48 CFR 1 (FAR headings carry no §) at desktop and phone width. tests/cfr.cjs tested the old GitHub loader and was removed.
 - State rules and AG opinions reader checked at both widths with the real imports (6 states of rules, CA and OH opinions).
   Rule and opinion pages now count as documents in My list → Recently viewed.
-- Fetcher scripts added to README. Still open (Codex): Minnesota rules (235 records fetched, not built in), more states.
+- Fetcher scripts added to README. Still open (Codex): more states.
 
 ## Dec 18, 2026 · Codex pause note (superseded by the entry above)
 

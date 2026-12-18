@@ -1,8 +1,13 @@
 # State court rules from Alabama through Missouri
 
+## Dec 18, 2026 · Minnesota import
+
+Minnesota’s 235 rules are built into the state reader. The four official Revisor PDFs passed checksum and count checks. The reader now includes 2,001 rule entries across seven states. Minnesota adds 87 civil, 37 criminal, 47 civil appellate and 64 evidence entries. Each links to the source PDF page. The four Python tests passed. Browser review of Minnesota remains open.
+
+
 ## Reviewed December 18, 2026
 
-The reader has 862 numbered entries in this group. [Maine](https://www.courts.maine.gov/rules/index.html) supplies rules-only editions without advisory notes. The [Iowa Legislature](https://www.legis.iowa.gov/law/courtRules) designates its PDFs as the official publication of the Iowa Supreme Court rules. The hosting agency is credited alongside the court. See the [November 2026 index](https://www.legis.iowa.gov/law/courtRules/courtRulesListings).
+Iowa and Maine account for 862 entries in this group. [Maine](https://www.courts.maine.gov/rules/index.html) supplies rules-only editions without advisory notes. The [Iowa Legislature](https://www.legis.iowa.gov/law/courtRules) designates its PDFs as the official publication of the Iowa Supreme Court rules. The hosting agency is credited alongside the court. See the [November 2026 index](https://www.legis.iowa.gov/law/courtRules/courtRulesListings).
 
 | Collection | Maine edition | Maine entries | Iowa entries, November 30, 2026 edition |
 | --- | --- | ---: | ---: |
@@ -29,5 +34,5 @@ The directory in data/rules-a-links.json records verified official publication o
 
 - [California](https://courts.ca.gov/about/terms-use), [Delaware](https://courts.delaware.gov/terms.aspx) and [Hawaii](https://portal.ehawaii.gov/page/terms-of-use/) are link-only because of restrictive or uncertain reuse terms.
 - Alaska rejected the request. Idaho, Louisiana, Michigan, Mississippi and Missouri returned 403. Automated collection stopped there. Connecticut had a TLS handshake failure. Arkansas and Indiana had certificate errors, so links are from public search results only. No certificate checks were disabled.
-- Alabama, Arizona, Florida, Georgia, Illinois, Maryland, Massachusetts and Minnesota have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Alabama, Arizona, Florida, Georgia, Illinois, Maryland and Massachusetts have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
 - Colorado, Kansas and Kentucky still need a verified public rules index or alternative official source. The reviewed results included amendment notices, explanatory resources and third-party references.
