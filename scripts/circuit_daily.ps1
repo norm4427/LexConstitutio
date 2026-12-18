@@ -28,6 +28,14 @@ if ((Get-Date).DayOfWeek -eq 'Monday' -and (Test-Path "$repo\data\raw\citator_ci
   & $py -u scripts/build_circuit_citator.py | Select-Object -Last 1
   if ($LASTEXITCODE -ne 0) { "build_circuit_citator.py failed ($LASTEXITCODE)" } else { $cc = @('docs/data/ccit', 'docs/data/ccit-flags.js') }
 }
+# courts of appeals citing Supreme Court cases, with treatment (build_circuit_sc_citator.py), also Mondays: read the new
+# opinions' Supreme Court citations, then rebuild docs/data/csc with any treatments the local model has confirmed (launcher
+# item 31). Needs data/raw/citator_csc/FULL (the first full read); data/raw/citator_csc/PAUSED skips it.
+if ((Get-Date).DayOfWeek -eq 'Monday' -and (Test-Path "$repo\data\raw\citator_csc\FULL") -and -not (Test-Path "$repo\data\raw\citator_csc\PAUSED") -and -not ($busy -match 'build_circuit_sc_citator\.py')) {
+  & $py -u scripts/build_circuit_sc_citator.py --fetch --workers 4 | Select-Object -Last 1
+  & $py -u scripts/build_circuit_sc_citator.py | Select-Object -Last 1
+  if ($LASTEXITCODE -ne 0) { "build_circuit_sc_citator.py failed ($LASTEXITCODE)" } else { $cc += @('docs/data/csc', 'docs/data/csc-index.js') }
+}
 # new decisions must reach the header search too (docs/data/sx is built from circuit-index and circuit-judges)
 $sx = @()   # empty array: no extra path for git
 & $py -u scripts/build_search_v2.py | Select-Object -Last 1
