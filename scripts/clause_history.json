@@ -3,7 +3,8 @@
   "preamble": [
    {"ref": "madison:54:3", "kind": "report"},
    {"ref": "madison:85:5", "kind": "style", "q": "We, the people of the United States, in order to form a more perfect union, to establish justice, insure domestic tranquility, provide for the common defence, promote the general welfare, and secure the blessings of liberty to ourselves and our posterity, do ordain and establish this Constitution for the United States of America."},
-   {"ref": "madison:89:35", "kind": "final", "q": "We the People of the United States, in Order to form a more perfect Union, establish Justice, insure domestic Tranquility, provide for the common defence, promote the general Welfare, and secure the Blessings of Liberty to ourselves and our Posterity, do ordain and establish this Constitution for the United States of America"}
+   {"ref": "madison:89:35", "kind": "final", "q": "We the People of the United States, in Order to form a more perfect Union, establish Justice, insure domestic Tranquility, provide for the common defence, promote the general Welfare, and secure the Blessings of Liberty to ourselves and our Posterity, do ordain and establish this Constitution for the United States of America"},
+   {"ref": "madison:55:3", "kind": "vote", "q": "The preamble of the Report was agreed to nem. con."}
   ],
   "legislative-vesting": [
    {"ref": "madison:5:27", "kind": "plan"},
@@ -11,7 +12,11 @@
    {"ref": "madison:53:54", "kind": "report"},
    {"ref": "madison:54:9", "kind": "report"},
    {"ref": "madison:85:7", "kind": "style", "q": "All legislative powers herein granted shall be vested in a Congress"},
-   {"ref": "madison:89:37", "kind": "final", "q": "All legislative Powers herein granted shall be vested in a Congress"}
+   {"ref": "madison:89:37", "kind": "final", "q": "All legislative Powers herein granted shall be vested in a Congress"},
+   {"ref": "madison:7:3", "kind": "vote"},
+   {"ref": "madison:23:6", "kind": "motion"},
+   {"ref": "madison:23:10", "kind": "debate"},
+   {"ref": "madison:23:12", "kind": "vote", "note": "Lansing's single-house Congress loses, 4 states to 6, with Maryland divided."}
   ],
   "house-composition": [
    {"ref": "madison:5:28", "kind": "plan", "q": "Resd that the members of the first branch of the National Legislature ought to be elected by the people of the several States"},
@@ -19,12 +24,24 @@
    {"ref": "madison:53:55", "kind": "report"},
    {"ref": "madison:54:11", "kind": "report"},
    {"ref": "madison:85:8", "kind": "style", "q": "The House of Representatives shall be composed of members chosen every second year by the people of the several states, and the electors in each state shall have the qualifications requisite for electors of the most numerous branch of the state legislature"},
-   {"ref": "madison:89:38", "kind": "final", "q": "The House of Representatives shall be composed of Members chosen every second Year by the People of the several States, and the Electors in each State shall have the Qualifications requisite for Electors of the most numerous Branch of the State Legislature"}
+   {"ref": "madison:89:38", "kind": "final", "q": "The House of Representatives shall be composed of Members chosen every second Year by the People of the several States, and the Electors in each State shall have the Qualifications requisite for Electors of the most numerous Branch of the State Legislature"},
+   {"ref": "madison:7:7", "kind": "debate", "q": "Mr Mason argued strongly for an election of the larger branch by the people. It was to be the grand depository of the democratic principle of the Govt."},
+   {"ref": "madison:7:13", "kind": "vote", "note": "Election of the first branch by the people passes, 6 states to 2, with Connecticut and Delaware divided."},
+   {"ref": "madison:12:1", "kind": "motion", "q": "Mr Pinkney according to previous notice & rule obtained, moved \"that the first branch of the national Legislature be elected by the State Legislatures, and not by the people;\""},
+   {"ref": "madison:12:14", "kind": "vote", "note": "Pinckney's motion fails, 3 states to 8, so the people keep the choice."},
+   {"ref": "madison:24:23", "kind": "motion", "q": "Mr Randolph moved to strike out, \"three years\" and insert \"two years\""},
+   {"ref": "madison:24:34", "kind": "vote"}
   ],
   "house-qualifications": [
    {"ref": "madison:54:12", "kind": "report"},
    {"ref": "madison:85:9", "kind": "style", "q": "No person shall be a representative who shall not have attained to the age of twenty-five years, and been seven years a citizen of the United States, and who shall not, when elected, be an inhabitant of that state in which he shall be chosen."},
-   {"ref": "madison:89:39", "kind": "final", "q": "No Person shall be a Representative who shall not have attained to the Age of twenty five Years, and been seven Years a Citizen of the United States, and who shall not, when elected, be an Inhabitant of that State in which he shall be chosen"}
+   {"ref": "madison:89:39", "kind": "final", "q": "No Person shall be a Representative who shall not have attained to the Age of twenty five Years, and been seven Years a Citizen of the United States, and who shall not, when elected, be an Inhabitant of that State in which he shall be chosen"},
+   {"ref": "madison:58:7", "kind": "debate", "q": "The qualifications of electors and elected were fundamental articles in a Republican Govt and ought to be fixed by the Constitution. If the Legislature could regulate those of either, it can by degrees subvert the Constitution."},
+   {"ref": "madison:58:18", "kind": "motion"},
+   {"ref": "madison:58:19", "kind": "vote", "note": "The Convention agrees, 6 states to 5, to reopen the citizenship requirement for House members."},
+   {"ref": "madison:60:2", "kind": "motion", "q": "Mr Wilson & Mr Randolph moved to strike out \"7 years\" and insert \"4 years,\" as the requisite term of Citizenship to qualify for the House of Reps."},
+   {"ref": "madison:60:3", "kind": "debate", "q": "Mr Gerry wished that in future the eligibility might be confined to Natives."},
+   {"ref": "madison:60:14", "kind": "vote", "note": "Wilson's 4 years in place of 7 fails, 3 states to 8, so the 7-year citizenship term stays."}
   ],
   "apportionment": [
    {"ref": "madison:5:26", "kind": "plan"},
@@ -40,12 +57,14 @@
   "house-vacancies": [
    {"ref": "madison:54:17", "kind": "report"},
    {"ref": "madison:85:11", "kind": "style", "q": "When vacancies happen in the representation from any state, the Executive authority thereof shall issue writs of election to fill such vacancies"},
-   {"ref": "madison:89:41", "kind": "final", "q": "When vacancies happen in the Representation from any State, the Executive Authority thereof shall issue Writs of Election to fill such Vacancies"}
+   {"ref": "madison:89:41", "kind": "final", "q": "When vacancies happen in the Representation from any State, the Executive Authority thereof shall issue Writs of Election to fill such Vacancies"},
+   {"ref": "madison:57:4", "kind": "vote"}
   ],
   "speaker-impeachment-power": [
    {"ref": "madison:54:16", "kind": "report"},
    {"ref": "madison:85:12", "kind": "style", "q": "The House of Representatives shall choose their Speaker and other officers; and they shall have the sole power of impeachment."},
-   {"ref": "madison:89:42", "kind": "final", "q": "The House of Representatives shall chuse their Speaker and other Officers; and shall have the sole Power of Impeachment"}
+   {"ref": "madison:89:42", "kind": "final", "q": "The House of Representatives shall chuse their Speaker and other Officers; and shall have the sole Power of Impeachment"},
+   {"ref": "madison:57:4", "kind": "vote"}
   ],
   "senate-composition": [
    {"ref": "madison:5:29", "kind": "plan"},
@@ -54,39 +73,68 @@
    {"ref": "madison:53:75", "kind": "report"},
    {"ref": "madison:54:19", "kind": "report"},
    {"ref": "madison:85:13", "kind": "style", "q": "The Senate of the United States shall be composed of two senators from each state, chosen by the legislature thereof, for six years: and each senator shall have one vote."},
-   {"ref": "madison:89:43", "kind": "final", "q": "The Senate of the United States shall be composed of two Senators from each State, chosen by the Legislature thereof, for six Years; and each Senator shall have one Vote"}
+   {"ref": "madison:89:43", "kind": "final", "q": "The Senate of the United States shall be composed of two Senators from each State, chosen by the Legislature thereof, for six Years; and each Senator shall have one Vote"},
+   {"ref": "madison:16:27", "kind": "motion", "q": "Mr Sherman moved that a question be taken whether each State shall have one vote in the 2d branch. Every thing he said depended on this."},
+   {"ref": "madison:16:29", "kind": "vote", "note": "Equal votes for each state in the Senate fail for now, 5 states to 6."},
+   {"ref": "madison:28:2", "kind": "motion"},
+   {"ref": "madison:28:15", "kind": "vote", "note": "Six-year Senate terms pass, 7 states to 4."},
+   {"ref": "madison:43:1", "kind": "vote"},
+   {"ref": "madison:43:2", "kind": "vote", "note": "The compromise with an equal Senate vote passes, 5 states to 4, with Massachusetts divided."}
   ],
   "senate-classes": [
    {"ref": "madison:54:20", "kind": "report"},
    {"ref": "madison:85:14", "kind": "style", "q": "Immediately after they shall be assembled in consequence of the first election, they shall be divided as equally as may be into three classes. The seats of the senators of the first class shall be vacated at the expiration of the second year, of the second class at the expiration of the fourth year, and of the third class at the expiration of the sixth year, so that one-third may be chosen every second year: and if vacancies happen by resignation, or otherwise, during the recess of the Legislature of any state, the Executive thereof may make temporary appointments until the next meeting of the Legislature."},
-   {"ref": "madison:89:44", "kind": "final", "q": "Immediately after they shall be assembled in Consequence of the first Election, they shall be divided as equally as may be into three Classes. The Seats of the Senators of the first Class shall be vacated at the Expiration of the second Year, of the second Class at the Expiration of the fourth Year, and of the third Class at the Expiration of the sixth Year, so that one third may be chosen every second Year; and if Vacancies happen by Resignation, or otherwise, during the Recess of the Legislature of any State, the Executive thereof may make temporary Appointments until the next Meeting of the Legislature, which shall then fill such Vacancies"}
+   {"ref": "madison:89:44", "kind": "final", "q": "Immediately after they shall be assembled in Consequence of the first Election, they shall be divided as equally as may be into three Classes. The Seats of the Senators of the first Class shall be vacated at the Expiration of the second Year, of the second Class at the Expiration of the fourth Year, and of the third Class at the Expiration of the sixth Year, so that one third may be chosen every second Year; and if Vacancies happen by Resignation, or otherwise, during the Recess of the Legislature of any State, the Executive thereof may make temporary Appointments until the next Meeting of the Legislature, which shall then fill such Vacancies"},
+   {"ref": "madison:27:38", "kind": "debate"},
+   {"ref": "madison:27:40", "kind": "motion"},
+   {"ref": "madison:87:5", "kind": "vote"}
   ],
   "senate-qualifications": [
    {"ref": "madison:54:21", "kind": "report"},
    {"ref": "madison:85:15", "kind": "style", "q": "No person shall be a senator who shall not have attained to the age of thirty years, and been nine years a citizen of the United States, and who shall not, when elected, be an inhabitant of that state for which he shall be chosen"},
-   {"ref": "madison:89:45", "kind": "final", "q": "No Person shall be a Senator who shall not have attained to the Age of thirty Years, and been nine Years a Citizen of the United States, and who shall not, when elected, be an Inhabitant of that State for which he shall be chosen"}
+   {"ref": "madison:89:45", "kind": "final", "q": "No Person shall be a Senator who shall not have attained to the Age of thirty Years, and been nine Years a Citizen of the United States, and who shall not, when elected, be an Inhabitant of that State for which he shall be chosen"},
+   {"ref": "madison:57:41", "kind": "motion"},
+   {"ref": "madison:57:42", "kind": "debate"},
+   {"ref": "madison:57:47", "kind": "debate", "q": "Docr Franklin was not against a reasonable time, but should be very sorry to see any thing like illiberality inserted in the Constitution."},
+   {"ref": "madison:57:49", "kind": "debate", "q": "mentioning the circumstance of his not being a native, and the possibility, if the ideas of some gentlemen should be pursued, of his being incapacitated from holding a place under the very Constitution, which he had shared in the trust of making."},
+   {"ref": "madison:57:52", "kind": "vote", "note": "Morris's 14 years fails, 4 states to 7."}
   ],
   "vice-president-senate": [
    {"ref": "madison:79:8", "kind": "report", "note": "The Committee of Eleven creates the vice presidency and makes the Vice President President of the Senate."},
    {"ref": "madison:85:16", "kind": "style", "q": "The Vice-President of the United States shall be, ex officio, President of the senate, but shall have no vote, unless they be equally divided."},
-   {"ref": "madison:89:46", "kind": "final", "q": "The Vice President of the United States shall be President of the Senate, but shall have no Vote, unless they be equally divided"}
+   {"ref": "madison:89:46", "kind": "final", "q": "The Vice President of the United States shall be President of the Senate, but shall have no Vote, unless they be equally divided"},
+   {"ref": "madison:82:13", "kind": "report"},
+   {"ref": "madison:82:14", "kind": "debate", "q": "Mr Gerry opposed this regulation. We might as well put the President himself at the head of the Legislature."},
+   {"ref": "madison:82:15", "kind": "debate", "q": "Mr Govr Morris. The vice President then will be the first heir apparent that ever loved his father."},
+   {"ref": "madison:82:16", "kind": "debate"},
+   {"ref": "madison:82:19", "kind": "debate", "q": "Col: Mason, thought the office of vice-President an encroachment on the rights of the Senate; and that it mixed too much the Legislative & Executive"},
+   {"ref": "madison:82:21", "kind": "vote", "note": "Making the Vice President President of the Senate passes, 8 states to 2."}
   ],
   "senate-officers": [
    {"ref": "madison:54:22", "kind": "report"},
    {"ref": "madison:79:8", "kind": "report"},
    {"ref": "madison:85:17", "kind": "style", "q": "The Senate shall choose their other officers, and also a President pro tempore, in the absence of the Vice-President, or when he shall exercise the office of President of the United States."},
-   {"ref": "madison:89:47", "kind": "final", "q": "The Senate shall chuse their other Officers, and also a President pro tempore, in the Absence of the Vice President, or when he shall exercise the Office of President of the United States"}
+   {"ref": "madison:89:47", "kind": "final", "q": "The Senate shall chuse their other Officers, and also a President pro tempore, in the Absence of the Vice President, or when he shall exercise the Office of President of the United States"},
+   {"ref": "madison:57:65", "kind": "vote"},
+   {"ref": "madison:82:22", "kind": "vote"}
   ],
   "impeachment-trials": [
    {"ref": "madison:54:74", "kind": "report", "q": "to the trial of impeachments of officers of the United States"},
    {"ref": "madison:79:5", "kind": "report", "note": "The Committee of Eleven moves impeachment trials from the Supreme Court to the Senate."},
    {"ref": "madison:85:18", "kind": "style", "q": "The Senate shall have the sole power to try all impeachments. When sitting for that purpose, they shall be on oath. When the President of the United States is tried, the Chief Justice shall preside: and no person shall be convicted without the concurrence of two-thirds of the members present."},
-   {"ref": "madison:89:48", "kind": "final", "q": "The Senate shall have the sole Power to try all Impeachments. When sitting for that Purpose, they shall be on Oath or Affirmation. When the President of the United States is tried, the Chief Justice shall preside: And no Person shall be convicted without the Concurrence of two thirds of the Members present"}
+   {"ref": "madison:89:48", "kind": "final", "q": "The Senate shall have the sole Power to try all Impeachments. When sitting for that Purpose, they shall be on Oath or Affirmation. When the President of the United States is tried, the Chief Justice shall preside: And no Person shall be convicted without the Concurrence of two thirds of the Members present"},
+   {"ref": "madison:83:44", "kind": "debate", "q": "Mr Madison objected to a trial of the President by the Senate, especially as he was to be impeached by the other branch of the Legislature"},
+   {"ref": "madison:83:45", "kind": "debate", "q": "Mr Govr Morris thought no other tribunal than the Senate could be trusted."},
+   {"ref": "madison:83:48", "kind": "debate"},
+   {"ref": "madison:83:50", "kind": "vote", "note": "Madison's motion to take impeachment trials away from the Senate fails, 2 states to 9."},
+   {"ref": "madison:83:59", "kind": "motion"},
+   {"ref": "madison:83:60", "kind": "vote", "note": "Senate trials, with senators on oath, pass 9 states to 2."}
   ],
   "impeachment-judgments": [
    {"ref": "madison:54:76", "kind": "report"},
    {"ref": "madison:85:19", "kind": "style", "q": "Judgment in cases of impeachment shall not extend further than to removal from office, and disqualification to hold and enjoy any office of honor, trust or profit under the United States: but the party convicted shall nevertheless be liable and subject to indictment, trial, judgment and punishment, according to law"},
-   {"ref": "madison:89:49", "kind": "final", "q": "Judgment in Cases of Impeachment shall not extend further than to removal from Office, and disqualification to hold and enjoy any Office of honor, Trust or Profit under the United States: but the Party convicted shall nevertheless be liable and subject to Indictment, Trial, Judgment and Punishment, according to Law"}
+   {"ref": "madison:89:49", "kind": "final", "q": "Judgment in Cases of Impeachment shall not extend further than to removal from Office, and disqualification to hold and enjoy any Office of honor, Trust or Profit under the United States: but the Party convicted shall nevertheless be liable and subject to Indictment, Trial, Judgment and Punishment, according to Law"},
+   {"ref": "madison:73:14", "kind": "vote"}
   ],
   "elections-clause": [
    {"ref": "madison:54:24", "kind": "report"},
@@ -99,7 +147,11 @@
    {"ref": "madison:54:26", "kind": "report"},
    {"ref": "madison:54:27", "kind": "report"},
    {"ref": "madison:85:22", "kind": "style", "q": "Each house shall be the judge of the elections, returns and qualifications of its own members, and a majority of each shall constitute a quorum to do business: but a smaller number may adjourn from day to day, and may be authorized to compel the attendance of absent members, in such manner, and under such penalties as each house may provide."},
-   {"ref": "madison:89:52", "kind": "final", "q": "Each House shall be the Judge of the Elections, Returns and Qualifications of its own Members, and a Majority of each shall constitute a Quorum to do Business; but a smaller Number may adjourn from day to day, and may be authorized to compel the Attendance of absent Members, in such Manner, and under such Penalties as each House may provide"}
+   {"ref": "madison:89:52", "kind": "final", "q": "Each House shall be the Judge of the Elections, Returns and Qualifications of its own Members, and a Majority of each shall constitute a Quorum to do Business; but a smaller Number may adjourn from day to day, and may be authorized to compel the Attendance of absent Members, in such Manner, and under such Penalties as each House may provide"},
+   {"ref": "madison:58:22", "kind": "debate"},
+   {"ref": "madison:58:26", "kind": "motion"},
+   {"ref": "madison:58:28", "kind": "motion"},
+   {"ref": "madison:58:36", "kind": "vote", "note": "King's fixed minimum quorums fail, 2 states to 9, leaving a majority as the quorum."}
   ],
   "rules-expulsion": [
    {"ref": "madison:54:29", "kind": "report"},
@@ -116,17 +168,29 @@
   "adjournment-clause": [
    {"ref": "madison:54:31", "kind": "report"},
    {"ref": "madison:85:25", "kind": "style", "q": "Neither house, during the session of Congress, shall, without the consent of the other, adjourn for more than three days, nor to any other place than that in which the two houses shall be sitting"},
-   {"ref": "madison:89:55", "kind": "final", "q": "Neither House, during the Session of Congress, shall, without the Consent of the other, adjourn for more than three days, nor to any other Place than that in which the two Houses shall be sitting"}
+   {"ref": "madison:89:55", "kind": "final", "q": "Neither House, during the Session of Congress, shall, without the Consent of the other, adjourn for more than three days, nor to any other Place than that in which the two Houses shall be sitting"},
+   {"ref": "madison:59:15", "kind": "debate", "q": "Mr King remarked that the section authorized the 2 Houses to adjourn to a new place. He thought this inconvenient."},
+   {"ref": "madison:59:18", "kind": "debate"},
+   {"ref": "madison:59:20", "kind": "debate", "q": "Mr Madison supposed that a central place for the seat of Govt was so just and wd be so much insisted on by the H. of Representatives, that though a law should be made requisite for the purpose, it could & would be obtained."},
+   {"ref": "madison:59:26", "kind": "vote"}
   ],
   "speech-debate": [
    {"ref": "madison:54:28", "kind": "report"},
    {"ref": "madison:85:26", "kind": "style", "q": "for any speech or debate in either house, they shall not be questioned in any other place"},
-   {"ref": "madison:89:56", "kind": "final", "q": "for any Speech or Debate in either House, they shall not be questioned in any other Place"}
+   {"ref": "madison:89:56", "kind": "final", "q": "for any Speech or Debate in either House, they shall not be questioned in any other Place"},
+   {"ref": "madison:66:1", "kind": "motion", "q": "\"Each House shall be the judge of its own privileges, and shall have authority to punish by imprisonment every person violating the same, or who, in the place where the Legislature may be sitting and during the time of its Session, shall threaten any of its members for any thing said or done in the House;"}
   ],
   "ineligibility-incompatibility": [
    {"ref": "madison:54:32", "kind": "report"},
    {"ref": "madison:85:27", "kind": "style", "q": "No senator or representative shall, during the time for which he was elected, be appointed to any civil office under the authority of the United States, which shall have been created, or the emoluments whereof shall have been encreased during such time; and no person holding any office under the United States, shall be a member of either house during his continuance in office"},
-   {"ref": "madison:89:57", "kind": "final", "q": "No Senator or Representative shall, during the Time for which he was elected, be appointed to any civil Office under the Authority of the United States, which shall have been created, or the Emoluments whereof shall have been encreased during such time; and no Person holding any Office under the United States, shall be a Member of either House during his Continuance in Office"}
+   {"ref": "madison:89:57", "kind": "final", "q": "No Senator or Representative shall, during the Time for which he was elected, be appointed to any civil Office under the Authority of the United States, which shall have been created, or the Emoluments whereof shall have been encreased during such time; and no Person holding any Office under the United States, shall be a Member of either House during his Continuance in Office"},
+   {"ref": "madison:78:19", "kind": "motion"},
+   {"ref": "madison:78:21", "kind": "debate", "q": "Mr Sherman was for entirely incapacitating members of the Legislature. He thought their eligibility to offices would give too much influence to the Executive."},
+   {"ref": "madison:78:27", "kind": "debate"},
+   {"ref": "madison:78:31", "kind": "vote", "note": "King's motion fails on a 5 to 5 tie of the states."},
+   {"ref": "madison:78:32", "kind": "motion"},
+   {"ref": "madison:78:34", "kind": "vote", "note": "Williamson's wording passes, 5 states to 4, with Georgia divided."},
+   {"ref": "madison:78:35", "kind": "vote"}
   ],
   "origination": [
    {"ref": "madison:5:30", "kind": "plan", "q": "Resolved that each branch ought to possess the right of originating Acts"},
@@ -154,7 +218,11 @@
   "orders-resolutions": [
    {"ref": "madison:54:36", "kind": "report"},
    {"ref": "madison:85:31", "kind": "style", "q": "Every order, resolution, or vote to which the concurrence of the Senate and House of Representatives may be necessary (except on a question of adjournment) shall be presented to the President of the United States; and before the same shall take effect, shall be approved by him, or, being disapproved by him, shall be repassed by three-fourths of the Senate and House of Representatives, according to the rules and limitations prescribed in the case of a bill."},
-   {"ref": "madison:89:60", "kind": "final", "q": "Every Order, Resolution, or Vote to which the Concurrence of the Senate and House of Representatives may be necessary (except on a question of Adjournment) shall be presented to the President of the United States; and before the Same shall take Effect, shall be approved by him, or being disapproved by him, shall be repassed by two thirds of the Senate and House of Representatives, according to the Rules and Limitations prescribed in the Case of a Bill"}
+   {"ref": "madison:89:60", "kind": "final", "q": "Every Order, Resolution, or Vote to which the Concurrence of the Senate and House of Representatives may be necessary (except on a question of Adjournment) shall be presented to the President of the United States; and before the Same shall take Effect, shall be approved by him, or being disapproved by him, shall be repassed by two thirds of the Senate and House of Representatives, according to the Rules and Limitations prescribed in the Case of a Bill"},
+   {"ref": "madison:62:34", "kind": "motion", "q": "Mr Madison, observing that if the negative of the President was confined to bills; it would be evaded by acts under the form and name of Resolutions, votes &c., proposed that \"or resolve\" should be added after \"bill\""},
+   {"ref": "madison:62:35", "kind": "vote", "note": "Madison's motion fails, 3 states to 8."},
+   {"ref": "madison:63:1", "kind": "motion", "q": "Mr Randolph having thrown into a new form the motion putting votes, Resolutions &c. on a footing with Bills, renewed it"},
+   {"ref": "madison:63:4", "kind": "vote", "note": "Randolph's version passes, 9 states to 1, with Massachusetts absent."}
   ],
   "taxing-spending": [
    {"ref": "madison:54:38", "kind": "report"},
@@ -167,7 +235,12 @@
   "borrowing": [
    {"ref": "madison:54:45", "kind": "report"},
    {"ref": "madison:85:34", "kind": "style", "q": "To borrow money on the credit of the United States."},
-   {"ref": "madison:89:62", "kind": "final", "q": "To borrow Money on the credit of the United States"}
+   {"ref": "madison:89:62", "kind": "final", "q": "To borrow Money on the credit of the United States"},
+   {"ref": "madison:63:27", "kind": "motion"},
+   {"ref": "madison:63:29", "kind": "debate"},
+   {"ref": "madison:63:35", "kind": "debate", "q": "Mr Elseworth thought this a favorable moment to shut and bar the door against paper money."},
+   {"ref": "madison:63:43", "kind": "vote", "note": "Striking the power to emit bills of credit passes, 9 states to 2."},
+   {"ref": "madison:63:44", "kind": "vote"}
   ],
   "commerce": [
    {"ref": "madison:5:30", "kind": "plan", "q": "to legislate in all cases to which the separate States are incompetent"},
@@ -199,7 +272,9 @@
   "counterfeiting": [
    {"ref": "madison:54:49", "kind": "report", "q": "the punishment of counterfeiting the coin of the United States"},
    {"ref": "madison:85:38", "kind": "style", "q": "To provide for the punishment of counterfeiting the securities and current coin of the United States"},
-   {"ref": "madison:89:66", "kind": "final", "q": "To provide for the Punishment of counterfeiting the Securities and current Coin of the United States"}
+   {"ref": "madison:89:66", "kind": "final", "q": "To provide for the Punishment of counterfeiting the Securities and current Coin of the United States"},
+   {"ref": "madison:64:16", "kind": "debate", "q": "Mr Governr Morris thought it would be necessary to extend the authority further, so as to provide for the punishment of counterfeiting in general."},
+   {"ref": "madison:64:31", "kind": "motion", "q": "Mr Elseworth enlarged the motion so as to read \"to define and punish piracies and felonies committed on the high seas, counterfeiting the securities and current coin of the U. States, and offences agst the law of Nations"}
   ],
   "post-office": [
    {"ref": "madison:54:44", "kind": "report"},
@@ -228,7 +303,16 @@
   "define-punish": [
    {"ref": "madison:54:49", "kind": "report"},
    {"ref": "madison:85:42", "kind": "style", "q": "To define and punish piracies and felonies committed on the high seas, and offences against the law of nations"},
-   {"ref": "madison:89:70", "kind": "final", "q": "To define and punish Piracies and Felonies committed on the high Seas, and Offences against the Law of Nations"}
+   {"ref": "madison:89:70", "kind": "final", "q": "To define and punish Piracies and Felonies committed on the high Seas, and Offences against the Law of Nations"},
+   {"ref": "madison:64:22", "kind": "motion"},
+   {"ref": "madison:64:23", "kind": "vote", "note": "Morris's change passes, 7 states to 3."},
+   {"ref": "madison:64:24", "kind": "motion"},
+   {"ref": "madison:64:28", "kind": "debate", "q": "Mr Madison. Felony at common law is vague."},
+   {"ref": "madison:64:30", "kind": "vote"},
+   {"ref": "madison:87:29", "kind": "motion"},
+   {"ref": "madison:87:30", "kind": "debate", "q": "To pretend to define the law of nations which depended on the authority of all the civilized nations of the world, would have a look of arrogance"},
+   {"ref": "madison:87:31", "kind": "debate"},
+   {"ref": "madison:87:33", "kind": "vote", "note": "The motion passes 6 states to 5, so Congress may define as well as punish offences against the law of nations."}
   ],
   "war-powers": [
    {"ref": "madison:54:51", "kind": "report"},
@@ -246,17 +330,24 @@
    {"ref": "madison:54:52", "kind": "report"},
    {"ref": "madison:80:3", "kind": "report", "note": "The Committee of Eleven limits army appropriations to two years."},
    {"ref": "madison:85:44", "kind": "style", "q": "To raise and support armies: but no appropriations of money to that use shall be for a longer term than two years."},
-   {"ref": "madison:89:72", "kind": "final", "q": "To raise and support Armies, but no Appropriation of Money to that Use shall be for a longer Term than two Years"}
+   {"ref": "madison:89:72", "kind": "final", "q": "To raise and support Armies, but no Appropriation of Money to that Use shall be for a longer Term than two Years"},
+   {"ref": "madison:65:45", "kind": "vote"},
+   {"ref": "madison:80:8", "kind": "debate", "q": "Mr Gerry objected that it admitted of appropriations to an army, for two years instead of one"},
+   {"ref": "madison:80:9", "kind": "debate"},
+   {"ref": "madison:80:10", "kind": "vote"}
   ],
   "navy-clause": [
    {"ref": "madison:54:53", "kind": "report"},
    {"ref": "madison:85:45", "kind": "style", "q": "To provide and maintain a navy."},
-   {"ref": "madison:89:73", "kind": "final", "q": "To provide and maintain a Navy"}
+   {"ref": "madison:89:73", "kind": "final", "q": "To provide and maintain a Navy"},
+   {"ref": "madison:65:47", "kind": "vote"}
   ],
   "militia": [
    {"ref": "madison:54:54", "kind": "report"},
    {"ref": "madison:85:47", "kind": "style", "q": "To provide for calling forth the militia to execute the laws of the union, suppress insurrections and repel invasions"},
-   {"ref": "madison:89:75", "kind": "final", "q": "To provide for calling forth the Militia to execute the Laws of the Union, suppress Insurrections and repel Invasions"}
+   {"ref": "madison:89:75", "kind": "final", "q": "To provide for calling forth the Militia to execute the Laws of the Union, suppress Insurrections and repel Invasions"},
+   {"ref": "madison:66:26", "kind": "vote"},
+   {"ref": "madison:69:48", "kind": "vote"}
   ],
   "enclave-clause": [
    {"ref": "madison:65:5", "kind": "motion", "note": "Madison proposes federal authority over the seat of government."},
@@ -328,7 +419,12 @@
   "appropriations": [
    {"ref": "madison:80:4", "kind": "report", "q": "no money shall be drawn from the Treasury, but in consequence of appropriations made by law"},
    {"ref": "madison:85:56", "kind": "style", "q": "No money shall be drawn from the treasury, but in consequence of appropriations made by law"},
-   {"ref": "madison:89:85", "kind": "final", "q": "No Money shall be drawn from the Treasury, but in Consequence of Appropriations made by Law"}
+   {"ref": "madison:89:85", "kind": "final", "q": "No Money shall be drawn from the Treasury, but in Consequence of Appropriations made by Law"},
+   {"ref": "madison:60:50", "kind": "vote", "q": "No money shall be drawn from the Public Treasury, but in pursuance of appropriations that shall originate in the House of Reps."},
+   {"ref": "madison:60:51", "kind": "vote", "note": "The rule that appropriations must start in the House fails, 1 state to 10; only Massachusetts votes for it."},
+   {"ref": "madison:87:67", "kind": "motion"},
+   {"ref": "madison:87:70", "kind": "debate", "q": "Mr Madison proposed to strike out \"annually\" from the motion & insert \"from time to time,\" which would enjoin the duty of frequent publications and leave enough to the discretion of the Legislature."},
+   {"ref": "madison:87:76", "kind": "vote"}
   ],
   "emoluments": [
    {"ref": "madison:54:61", "kind": "report"},
@@ -352,12 +448,23 @@
   "import-export": [
    {"ref": "madison:54:80", "kind": "report", "q": "nor lay imposts or duties on imports"},
    {"ref": "madison:85:59", "kind": "style", "q": "No state shall, without the consent of Congress, lay imposts or duties on imports or exports, nor with such consent, but to the use of the treasury of the United States."},
-   {"ref": "madison:89:88", "kind": "final", "q": "No State shall, without the Consent of the Congress, lay any Imposts or Duties on Imports or Exports, except what may be absolutely necessary for executing it's inspection Laws: and the net Produce of all Duties and Imposts, laid by any State on Imports or Exports, shall be for the Use of the Treasury of the United States; and all such Laws shall be subject to the Revision and Controul of the Congress"}
+   {"ref": "madison:89:88", "kind": "final", "q": "No State shall, without the Consent of the Congress, lay any Imposts or Duties on Imports or Exports, except what may be absolutely necessary for executing it's inspection Laws: and the net Produce of all Duties and Imposts, laid by any State on Imports or Exports, shall be for the Use of the Treasury of the United States; and all such Laws shall be subject to the Revision and Controul of the Congress"},
+   {"ref": "madison:73:37", "kind": "motion", "q": "Mr Madison moved that the words \"nor lay imposts or duties on imports\" be transferred from art: XIII where the consent of the Genl Legislature may license the act–into art: XII"},
+   {"ref": "madison:73:45", "kind": "motion", "q": "Mr King moved to insert after the word \"imports\" the words \"or exports,\" so as to prohibit the States from taxing either"},
+   {"ref": "madison:73:46", "kind": "vote", "note": "King's motion to bar state taxes on exports passes, 6 states to 5."},
+   {"ref": "madison:85:123", "kind": "motion", "q": "The Clause relating to exports being reconsidered, at the instance of Col: Mason, who urged that the restriction on the States would prevent the incidental duties necessary for the inspection & safekeeping of their produce"},
+   {"ref": "madison:85:130", "kind": "debate", "q": "Nothing will save the States in the situation of N. Hampshire N. Jersey Delaware &c. from being oppressed by their neighbors, but requiring the assent of Congs to inspection duties."},
+   {"ref": "madison:86:4", "kind": "motion"},
+   {"ref": "madison:86:6", "kind": "vote", "note": "Mason's proviso for state inspection duties passes, 7 states to 3."},
+   {"ref": "madison:88:20", "kind": "vote"}
   ],
   "compact": [
    {"ref": "madison:54:80", "kind": "report", "q": "nor enter into any agreement or compact with another State, or with any foreign power"},
    {"ref": "madison:85:59", "kind": "style", "q": "Nor keep troops nor ships of war in time of peace, nor enter into any agreement or compact with another state, nor with any foreign power."},
-   {"ref": "madison:89:89", "kind": "final", "q": "enter into any Agreement or Compact with another State, or with a foreign Power"}
+   {"ref": "madison:89:89", "kind": "final", "q": "enter into any Agreement or Compact with another State, or with a foreign Power"},
+   {"ref": "madison:73:45", "kind": "motion", "q": "Art: XIII being taken up."},
+   {"ref": "madison:73:54", "kind": "vote", "note": "The article barring states, without Congress's consent, from compacts with other states or foreign powers is agreed to as amended."},
+   {"ref": "madison:88:19", "kind": "motion", "q": "\"No State shall, without the consent of Congress, lay any"}
   ],
   "executive-vesting": [
    {"ref": "madison:5:31", "kind": "plan"},
@@ -386,33 +493,54 @@
   "natural-born": [
    {"ref": "madison:79:7", "kind": "report", "note": "The Committee of Eleven proposes the citizenship, age and residence requirements."},
    {"ref": "madison:85:65", "kind": "style", "q": "No person except a natural born citizen, or a citizen of the United States, at the time of the adoption of this constitution, shall be eligible to the office of president"},
-   {"ref": "madison:89:95", "kind": "final", "q": "No Person except a natural born Citizen, or a Citizen of the United States, at the time of the adoption of this Constitution, shall be eligible to the Office of President"}
+   {"ref": "madison:89:95", "kind": "final", "q": "No Person except a natural born Citizen, or a Citizen of the United States, at the time of the adoption of this Constitution, shall be eligible to the Office of President"},
+   {"ref": "madison:82:12", "kind": "vote"}
   ],
   "presidential-succession": [
    {"ref": "madison:54:70", "kind": "report", "q": "In case of his removal as aforesaid, death, resignation, or disability to discharge the powers and duties of his office, the President of the Senate shall exercise those powers and duties"},
    {"ref": "madison:85:66", "kind": "style", "q": "In case of the removal of the president from office, or of his death, resignation, or inability to discharge the powers and duties of the said office, the same shall devolve on the vice-president, and the Congress may by law provide for the case of removal, death, resignation or inability, both of the president and vice-president, declaring what officer shall then act as president, and such officer shall act accordingly, until the disability be removed, or the period for chusing another president arrive."},
-   {"ref": "madison:89:96", "kind": "final", "q": "In Case of the Removal of the President from Office, or of his Death, Resignation, or Inability to discharge the Powers and Duties of the said Office, the Same shall devolve on the Vice President, and the Congress may by Law provide for the Case of Removal, Death, Resignation or Inability, both of the President and Vice President, declaring what Officer shall then act as President, and such Officer shall act accordingly, until the Disability be removed, or a President shall be elected"}
+   {"ref": "madison:89:96", "kind": "final", "q": "In Case of the Removal of the President from Office, or of his Death, Resignation, or Inability to discharge the Powers and Duties of the said Office, the Same shall devolve on the Vice President, and the Congress may by Law provide for the Case of Removal, Death, Resignation or Inability, both of the President and Vice President, declaring what Officer shall then act as President, and such Officer shall act accordingly, until the Disability be removed, or a President shall be elected"},
+   {"ref": "madison:72:7", "kind": "debate"},
+   {"ref": "madison:72:10", "kind": "debate"},
+   {"ref": "madison:82:2", "kind": "report", "q": "\"The Legislature may declare by law what officer of the U. S. shall act as President in case of the death, resignation, or disability of the President and Vice-President;"},
+   {"ref": "madison:82:3", "kind": "motion"},
+   {"ref": "madison:82:6", "kind": "vote", "note": "The provision passes, 6 states to 4, with New Hampshire divided."}
   ],
   "presidential-compensation": [
    {"ref": "madison:54:70", "kind": "report", "q": "He shall, at stated times, receive for his services, a compensation, which shall neither be increased nor diminished during his continuance in office."},
    {"ref": "madison:85:67", "kind": "style", "q": "The president shall, at stated times, receive a fixed compensation for his services, which shall neither be encreased nor diminished during the period for which he shall have been elected."},
-   {"ref": "madison:89:97", "kind": "final", "q": "The President shall, at stated Times, receive for his Services, a Compensation, which shall neither be encreased nor diminished during the Period for which he shall have been elected, and he shall not receive within that Period any other Emolument from the United States, or any of them"}
+   {"ref": "madison:89:97", "kind": "final", "q": "The President shall, at stated Times, receive for his Services, a Compensation, which shall neither be encreased nor diminished during the Period for which he shall have been elected, and he shall not receive within that Period any other Emolument from the United States, or any of them"},
+   {"ref": "madison:48:36", "kind": "vote"}
   ],
   "presidential-oath": [
    {"ref": "madison:54:70", "kind": "report", "q": "Before he shall enter on the duties of his department, he shall take the following oath or affirmation"},
    {"ref": "madison:85:68", "kind": "style", "q": "Before he enter on the execution of his office, he shall take the following oath or affirmation: \"I –—, do solemnly swear (or affirm) that I will faithfully execute the office of president of the United States, and will to the best of my judgment and power, preserve, protect and defend the constitution of the United States.\""},
-   {"ref": "madison:89:98", "kind": "final", "q": "Before he enter on the Execution of his Office, he shall take the following Oath or Affirmation:–\"I do solemnly swear (or affirm) that I will faithfully execute the Office of President of the United States, and will to the best of my Ability, preserve, protect and defend the Constitution of the United States.\""}
+   {"ref": "madison:89:98", "kind": "final", "q": "Before he enter on the Execution of his Office, he shall take the following Oath or Affirmation:–\"I do solemnly swear (or affirm) that I will faithfully execute the Office of President of the United States, and will to the best of my Ability, preserve, protect and defend the Constitution of the United States.\""},
+   {"ref": "madison:72:12", "kind": "motion"},
+   {"ref": "madison:72:13", "kind": "debate"},
+   {"ref": "madison:72:15", "kind": "vote", "note": "The added oath wording passes, 7 states to 1."}
   ],
   "commander-in-chief": [
    {"ref": "madison:54:70", "kind": "report", "q": "He shall be commander in chief of the Army and Navy of the United States, and of the militia of the several States."},
    {"ref": "madison:79:10", "kind": "report"},
    {"ref": "madison:85:69", "kind": "style", "q": "The president shall be commander in chief of the army and navy of the United States, and of the militia of the several States"},
-   {"ref": "madison:89:99", "kind": "final", "q": "The President shall be Commander in Chief of the Army and Navy of the United States, and of the Militia of the several States, when called into the actual Service of the United States"}
+   {"ref": "madison:89:99", "kind": "final", "q": "The President shall be Commander in Chief of the Army and Navy of the United States, and of the Militia of the several States, when called into the actual Service of the United States"},
+   {"ref": "madison:72:4", "kind": "motion"},
+   {"ref": "madison:72:5", "kind": "vote", "note": "Sherman's limit to militia in actual national service passes, 6 states to 2, with three abstaining."}
   ],
   "pardon": [
    {"ref": "madison:54:70", "kind": "report", "q": "He shall have power to grant reprieves and pardons; but his pardon shall not be pleadable in bar of an impeachment."},
    {"ref": "madison:85:69", "kind": "style", "q": "he shall have power to grant reprieves and pardons for offences against the United States, except in cases of impeachment"},
-   {"ref": "madison:89:99", "kind": "final", "q": "he shall have Power to grant Reprieves and Pardons for Offences against the United States, except in Cases of Impeachment"}
+   {"ref": "madison:89:99", "kind": "final", "q": "he shall have Power to grant Reprieves and Pardons for Offences against the United States, except in Cases of Impeachment"},
+   {"ref": "madison:71:55", "kind": "motion", "q": "Mr Sherman moved to amend the \"power to grant reprieves & pardon\" so as to read \"to grant reprieves until the ensuing session of the Senate, and pardons with consent of the Senate.\""},
+   {"ref": "madison:71:57", "kind": "vote", "note": "Sherman's plan to require Senate consent for pardons fails, 1 state to 8; only Connecticut votes for it."},
+   {"ref": "madison:71:58", "kind": "vote"},
+   {"ref": "madison:72:2", "kind": "motion"},
+   {"ref": "madison:72:3", "kind": "debate", "note": "Wilson argues that a pardon before conviction may be needed to get testimony from accomplices, and Martin withdraws his motion."},
+   {"ref": "madison:88:36", "kind": "motion"},
+   {"ref": "madison:88:39", "kind": "debate"},
+   {"ref": "madison:88:41", "kind": "debate", "q": "the pardon of treasons was so peculiarly improper for the President that he should acquiesce in the transfer of it to the former, rather than leave it altogether in the hands of the latter"},
+   {"ref": "madison:88:45", "kind": "vote", "note": "Randolph's motion to bar pardons for treason fails, 2 states to 8, with Connecticut divided."}
   ],
   "treaty": [
    {"ref": "madison:54:65", "kind": "report"},
@@ -437,7 +565,8 @@
   "take-care": [
    {"ref": "madison:54:70", "kind": "report", "q": "he shall take care that the laws of the United States be duly and faithfully executed"},
    {"ref": "madison:85:72", "kind": "style", "q": "he shall take care that the laws be faithfully executed, and shall commission all the officers of the United States."},
-   {"ref": "madison:89:102", "kind": "final", "q": "he shall take Care that the Laws be faithfully executed, and shall Commission all the Officers of the United States."}
+   {"ref": "madison:89:102", "kind": "final", "q": "he shall take Care that the Laws be faithfully executed, and shall Commission all the Officers of the United States."},
+   {"ref": "madison:8:13", "kind": "motion", "q": "\"with power to carry into effect the national laws, to appoint to offices in cases not otherwise provided for, and to execute such other powers \"not Legislative nor Judiciary in their nature,\" as may from time to time be delegated by the national Legislature.\""}
   ],
   "impeachment": [
    {"ref": "madison:18:27", "kind": "report", "q": "to be removeable on impeachment and conviction of malpractices or neglect of duty"},
@@ -456,7 +585,12 @@
    {"ref": "madison:53:67", "kind": "report"},
    {"ref": "madison:54:72", "kind": "report"},
    {"ref": "madison:85:75", "kind": "style", "q": "The judicial power of the United States, both in law and equity, shall be vested in one supreme court, and in such inferior courts as the Congress may from time to time ordain and establish. The judges, both of the supreme and inferior courts, shall hold their offices during good behaviour, and shall, at stated times, receive for their services, a compensation, which shall not be diminished during their continuance in office."},
-   {"ref": "madison:89:105", "kind": "final", "q": "The judicial Power of the United States, shall be vested in one supreme Court, and in such inferior Courts as the Congress may from time to time ordain and establish. The Judges, both of the supreme and inferior Courts, shall hold their Offices during good Behaviour, and shall, at stated Times, receive for their Services, a Compensation, which shall not be diminished during their Continuance in Office"}
+   {"ref": "madison:89:105", "kind": "final", "q": "The judicial Power of the United States, shall be vested in one supreme Court, and in such inferior Courts as the Congress may from time to time ordain and establish. The Judges, both of the supreme and inferior Courts, shall hold their Offices during good Behaviour, and shall, at stated Times, receive for their Services, a Compensation, which shall not be diminished during their Continuance in Office"},
+   {"ref": "madison:11:28", "kind": "motion", "q": "Mr. Rutlidge havg obtained a rule for reconsideration of the clause for establishing inferior tribunals under the national authority, now moved that that part of the clause in the propos. 9. should be expunged"},
+   {"ref": "madison:11:29", "kind": "debate", "q": "Mr Madison observed that unless inferior tribunals were dispersed throughout the Republic with final jurisdiction in many cases, appeals would be multiplied to a most oppressive degree"},
+   {"ref": "madison:11:34", "kind": "vote", "note": "Rutledge's motion to strike lower federal courts passes, 5 states to 4, with two divided."},
+   {"ref": "madison:11:35", "kind": "motion", "q": "Mr Wilson & Mr Madison then moved, in pursuance of the idea expressed above by Mr. Dickinson, to add to the Resol: 9. the words following \"that the National Legislature be empowered to institute inferior tribunals.\""},
+   {"ref": "madison:11:39", "kind": "vote", "note": "The compromise letting Congress create lower courts passes, 8 states to 2."}
   ],
   "cases-controversies": [
    {"ref": "madison:18:31", "kind": "report"},
@@ -471,12 +605,15 @@
   "original-jurisdiction": [
    {"ref": "madison:54:74", "kind": "report", "q": "In cases of impeachment, cases affecting Ambassadors, other Public Ministers and Consuls, and those in which a State shall be party, this jurisdiction shall be original."},
    {"ref": "madison:85:77", "kind": "style", "q": "In cases affecting ambassadors, other public ministers and consuls, and those in which a state shall be a party, the supreme court shall have original jurisdiction. In all the other cases before mentioned, the supreme court shall have appellate jurisdiction, both as to law and fact, with such exceptions, and under such regulations as the Congress shall make."},
-   {"ref": "madison:89:107", "kind": "final", "q": "In all Cases affecting Ambassadors, other public Ministers and Consuls, and those in which a State shall be Party, the supreme Court shall have original Jurisdiction. In all the other Cases before mentioned, the Supreme Court shall have appellate Jurisdiction, both as to Law and Fact, with such Exceptions, and under such regulations as the Congress shall make"}
+   {"ref": "madison:89:107", "kind": "final", "q": "In all Cases affecting Ambassadors, other public Ministers and Consuls, and those in which a State shall be Party, the supreme Court shall have original Jurisdiction. In all the other Cases before mentioned, the Supreme Court shall have appellate Jurisdiction, both as to Law and Fact, with such Exceptions, and under such regulations as the Congress shall make"},
+   {"ref": "madison:73:4", "kind": "motion"},
+   {"ref": "madison:73:6", "kind": "vote", "note": "The rewording passes, 9 states to 1, with New Jersey abstaining."}
   ],
   "criminal-jury-venue": [
    {"ref": "madison:54:75", "kind": "report"},
    {"ref": "madison:85:78", "kind": "style", "q": "The trial of all crimes, except in cases of impeachment, shall be by jury; and such trial shall be held in the state where the said crimes shall have been committed; but when not committed within any state, the trial shall be at such place or places as the Congress may by law have directed"},
-   {"ref": "madison:89:108", "kind": "final", "q": "The Trial of all Crimes, except in Cases of Impeachment, shall be by Jury; and such Trial shall be held in the State where the said Crimes shall have been committed; but when not committed within any State, the Trial shall be at such Place or Places as the Congress may by Law have directed"}
+   {"ref": "madison:89:108", "kind": "final", "q": "The Trial of all Crimes, except in Cases of Impeachment, shall be by Jury; and such Trial shall be held in the State where the said Crimes shall have been committed; but when not committed within any State, the Trial shall be at such Place or Places as the Congress may by Law have directed"},
+   {"ref": "madison:73:7", "kind": "vote"}
   ],
   "treason": [
    {"ref": "madison:54:56", "kind": "report", "q": "Treason against the United States shall consist only in levying war against the United States, or any of them; and in adhering to the enemies of the United States, or any of them."},
@@ -490,7 +627,10 @@
   "treason-punishment": [
    {"ref": "madison:54:56", "kind": "report", "q": "The Legislature of the United States shall have power to declare the punishment of treason."},
    {"ref": "madison:85:80", "kind": "style", "q": "The Congress shall have power to declare the punishment of treason, but no attainder of treason shall work corruption of blood nor forfeiture, except during the life of the person attainted."},
-   {"ref": "madison:89:110", "kind": "final", "q": "The Congress shall have Power to declare the Punishment of Treason, but no Attainder of Treason shall work Corruption of Blood, or Forfeiture except during the Life of the Person attainted"}
+   {"ref": "madison:89:110", "kind": "final", "q": "The Congress shall have Power to declare the Punishment of Treason, but no Attainder of Treason shall work Corruption of Blood, or Forfeiture except during the Life of the Person attainted"},
+   {"ref": "madison:66:69", "kind": "motion"},
+   {"ref": "madison:66:71", "kind": "debate"},
+   {"ref": "madison:66:74", "kind": "vote", "note": "Inserting \"sole\" fails, 5 states to 6."}
   ],
   "full-faith-credit": [
    {"ref": "madison:54:86", "kind": "report"},
@@ -539,7 +679,12 @@
    {"ref": "madison:53:71", "kind": "report"},
    {"ref": "madison:54:90", "kind": "report"},
    {"ref": "madison:85:88", "kind": "style", "q": "The United States shall guarantee to every state in this union a Republican form of government"},
-   {"ref": "madison:89:118", "kind": "final", "q": "The United States shall guarantee to every State in this Union a Republican Form of Government"}
+   {"ref": "madison:89:118", "kind": "final", "q": "The United States shall guarantee to every State in this Union a Republican Form of Government"},
+   {"ref": "madison:45:57", "kind": "debate"},
+   {"ref": "madison:45:61", "kind": "motion"},
+   {"ref": "madison:45:69", "kind": "motion"},
+   {"ref": "madison:45:70", "kind": "vote"},
+   {"ref": "madison:75:42", "kind": "motion"}
   ],
   "article-v": [
    {"ref": "madison:5:37", "kind": "plan"},
@@ -583,34 +728,61 @@
    {"ref": "madison:53:74", "kind": "report"},
    {"ref": "madison:54:96", "kind": "report"},
    {"ref": "madison:85:96", "kind": "style", "q": "The ratification of the conventions of nine States, shall be sufficient for the establishment of this constitution between the States so ratifying the same"},
-   {"ref": "madison:89:126", "kind": "final", "q": "The Ratification of the Conventions of nine States, shall be sufficient for the Establishment of this Constitution between the States so ratifying the Same"}
+   {"ref": "madison:89:126", "kind": "final", "q": "The Ratification of the Conventions of nine States, shall be sufficient for the Establishment of this Constitution between the States so ratifying the Same"},
+   {"ref": "madison:11:25", "kind": "debate"},
+   {"ref": "madison:76:24", "kind": "debate"},
+   {"ref": "madison:76:26", "kind": "vote", "note": "Ten states fails, 4 to 7."},
+   {"ref": "madison:76:28", "kind": "vote", "note": "Nine states passes, 8 to 3."},
+   {"ref": "madison:76:29", "kind": "vote"}
   ],
   "congress-assemble": [
    {"ref": "madison:85:21", "kind": "style", "q": "The Congress shall assemble at least once in every year, and such meeting shall be on the first Monday in December, unless they shall by law appoint a different day"},
-   {"ref": "madison:89:51", "kind": "final", "q": "The Congress shall assemble at least once in every Year, and such Meetings shall be on the first Monday in December, unless they shall by Law appoint a different Day."}
+   {"ref": "madison:89:51", "kind": "final", "q": "The Congress shall assemble at least once in every Year, and such Meetings shall be on the first Monday in December, unless they shall by Law appoint a different Day."},
+   {"ref": "madison:55:41", "kind": "vote"}
   ],
   "military-regulation": [
    {"ref": "madison:85:46", "kind": "style", "q": "To make rules for the government and regulation of the land and naval forces"},
-   {"ref": "madison:89:74", "kind": "final", "q": "To make Rules for the Government and Regulation of the land and naval Forces"}
+   {"ref": "madison:89:74", "kind": "final", "q": "To make Rules for the Government and Regulation of the land and naval Forces"},
+   {"ref": "madison:65:48", "kind": "vote"}
   ],
   "organizing-militia": [
    {"ref": "madison:85:48", "kind": "style", "q": "To provide for organizing, arming and disciplining the militia, and for governing such part of them as may be employed in the service of the United States, reserving to the States respectively, the appointment of the officers, and the authority of training the militia according to the discipline prescribed by Congress."},
-   {"ref": "madison:89:76", "kind": "final", "q": "To provide for organizing, arming, and disciplining, the Militia, and for governing such Part of them as may be employed in the Service of the United States, reserving to the States respectively, the Appointment of the Officers, and the Authority of training the Militia according to the discipline prescribed by Congress"}
+   {"ref": "madison:89:76", "kind": "final", "q": "To provide for organizing, arming, and disciplining, the Militia, and for governing such Part of them as may be employed in the Service of the United States, reserving to the States respectively, the Appointment of the Officers, and the Authority of training the Militia according to the discipline prescribed by Congress"},
+   {"ref": "madison:65:56", "kind": "motion"},
+   {"ref": "madison:65:60", "kind": "debate", "q": "Mr Dickenson. We are come now to a most important matter, that of the sword. His opinion was that the States never would nor ought to give up all authority over the Militia."},
+   {"ref": "madison:67:3", "kind": "report"},
+   {"ref": "madison:69:20", "kind": "debate", "q": "Mr Madison. The primary object is to secure an effectual discipline of the Militia."},
+   {"ref": "madison:69:30", "kind": "debate"},
+   {"ref": "madison:69:35", "kind": "vote"},
+   {"ref": "madison:69:36", "kind": "vote"},
+   {"ref": "madison:69:37", "kind": "vote", "note": "The states keep the training of the militia under rules set by Congress, 7 states to 4."}
   ],
   "electors-timing": [
    {"ref": "madison:85:64", "kind": "style", "q": "The Congress may determine the time of chusing the electors, and the time in which they shall give their votes; but the election shall be on the same day throughout the United States."},
-   {"ref": "madison:89:94", "kind": "final", "q": "The Congress may determine the Time of chusing the Electors, and the Day on which they shall give their Votes; which Day shall be the same throughout the United States"}
+   {"ref": "madison:89:94", "kind": "final", "q": "The Congress may determine the Time of chusing the Electors, and the Day on which they shall give their Votes; which Day shall be the same throughout the United States"},
+   {"ref": "madison:80:65", "kind": "vote"},
+   {"ref": "madison:81:26", "kind": "motion"},
+   {"ref": "madison:81:27", "kind": "vote", "note": "The same-day rule passes, 8 states to 3."}
   ],
   "recess-appointments": [
    {"ref": "madison:85:71", "kind": "style", "q": "The president shall have power to fill up all vacancies that may happen during the recess of the senate, by granting commissions which shall expire at the end of their next session"},
-   {"ref": "madison:89:101", "kind": "final", "q": "The President shall have Power to fill up all Vacancies that may happen during the Recess of the Senate, by granting Commissions which shall expire at the End of their next Session"}
+   {"ref": "madison:89:101", "kind": "final", "q": "The President shall have Power to fill up all Vacancies that may happen during the Recess of the Senate, by granting Commissions which shall expire at the End of their next Session"},
+   {"ref": "madison:82:38", "kind": "vote"}
   ],
   "property-clause": [
    {"ref": "madison:85:87", "kind": "style", "q": "The Congress shall have power to dispose of and make all needful rules and regulations respecting the territory or other property belonging to the United States: and nothing in this Constitution shall be so construed as to prejudice any claims of the United States, or of any particular state."},
-   {"ref": "madison:89:117", "kind": "final", "q": "The Congress shall have Power to dispose of and make all needful Rules and Regulations respecting the Territory or other Property belonging to the United States; and nothing in this Constitution shall be so construed as to prejudice any Claims of the United States, or of any particular State"}
+   {"ref": "madison:89:117", "kind": "final", "q": "The Congress shall have Power to dispose of and make all needful Rules and Regulations respecting the Territory or other Property belonging to the United States; and nothing in this Constitution shall be so construed as to prejudice any Claims of the United States, or of any particular State"},
+   {"ref": "madison:75:25", "kind": "motion", "q": "Mr Carrol moved to add–\"Provided nevertheless that nothing in this Constitution shall be construed to affect the claim of the U. S. to vacant lands ceded to them by the Treaty of peace.\""},
+   {"ref": "madison:75:26", "kind": "debate"},
+   {"ref": "madison:75:33", "kind": "motion", "note": "Morris moves a substitute that became the property clause. This copy of the notes repeats the paragraph before it in place of Morris's text."},
+   {"ref": "madison:75:40", "kind": "vote"}
   ],
   "debts-engagements": [
    {"ref": "madison:85:92", "kind": "style", "q": "All debts contracted and engagements entered into before the adoption of this Constitution shall be as valid against the United States under this Constitution as under the confederation."},
-   {"ref": "madison:89:122", "kind": "final", "q": "All Debts contracted and Engagements entered into, before the Adoption of this Constitution, shall be as valid against the United States under this Constitution, as under the Confederation"}
+   {"ref": "madison:89:122", "kind": "final", "q": "All Debts contracted and Engagements entered into, before the Adoption of this Constitution, shall be as valid against the United States under this Constitution, as under the Confederation"},
+   {"ref": "madison:67:4", "kind": "debate", "q": "Mr Gerry considered giving the power only, without adopting the obligation, as destroying the security now enjoyed by the public creditors of the U— States."},
+   {"ref": "madison:71:6", "kind": "motion"},
+   {"ref": "madison:71:8", "kind": "debate"},
+   {"ref": "madison:71:10", "kind": "vote", "note": "Randolph's wording passes, 10 states to 1; only Pennsylvania votes no."}
   ]
  }}
