@@ -1,6 +1,7 @@
 """Oral argument analysis and transcript text for case pages and the #/arguments page, from the Court's official
-transcripts cached by transcripts_fetch.py (data/raw/transcripts/<term>/<file>.txt, October Term 2004 on, when
-transcripts began naming the justice speaking).
+transcripts cached by transcripts_fetch.py --layout (data/raw/transcripts-layout/<term>/<file>.txt; the plain cache
+data/raw/transcripts/ if there is no layout copy), October Term 2004 on, when transcripts began naming the justice
+speaking.
 
 Publishing the text: the owner decided on Dec 18 2026 that the site may use the transcripts (PLANS/duet-oral-argument.md
 has the reuse research and that decision). Each turn's words are written to a separate text file, credited to the Court
@@ -13,7 +14,8 @@ Output:
   docs/data/argstats/<term>.js   window.ARGSTATS["<caseId>"] = [session, ...]; a session is
       {f: PDF URL, x: text key "<term>/<file stem>", dt: "2025-12-01", st: "10:05", en: "11:58", pg: pages,
        sp: [speaker labels; justices as "J:KAGAN" / "CJ:ROBERTS", advocates as "A:<full name>"],
-       a: [[speaker index, side (0 petitioner, 1 respondent, -1 unknown), "o" opening | "r" rebuttal, first page,
+       a: [[speaker index, side (0 petitioner, 1 respondent; from the header, or its order when the header names a
+            party), "o" opening | "r" rebuttal, first page,
             last page, advocate words, justice turns]],
        j: {SURNAME: [words to petitioner, words to respondent, turns p, turns r, questions p, questions r,
                      interruptions p, interruptions r, hypotheticals (turns saying suppose / hypothetical / imagine)]},
@@ -38,7 +40,9 @@ import bisect, difflib, glob, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_arguments import SPK, PROC, clean, side_of   # noqa: E402
 
-RAW = 'data/raw/transcripts'
+# the layout copy keeps each speaker's label with their words (transcripts_fetch.py --layout); the plain cache is the
+# fallback, and is fine for counts on older transcripts but can separate labels from words on recent ones
+RAW = 'data/raw/transcripts-layout' if os.path.isdir('data/raw/transcripts-layout') else 'data/raw/transcripts'
 OUT_DIR = 'docs/data/argstats'
 TEXT_DIR = 'docs/data/argtext'
 MONTHS = {m: i + 1 for i, m in enumerate(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
@@ -46,7 +50,7 @@ MONTHS = {m: i + 1 for i, m in enumerate(['January', 'February', 'March', 'April
 DATE = re.compile(r'(%s)\s+(\d{1,2}),\s+(\d{4})' % '|'.join(MONTHS))
 CLOCK = re.compile(r'[\(\[](\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?\s*[\)\]]', re.I)
 END = re.compile(r'[\(\[]Whereupon,?\s+at\s+(\d{1,2})[:.](\d{2})\s*([ap])\.?\s*m\.?', re.I)
-HEAD = re.compile(r'(ORAL|REBUTTAL)\s+ARGUMENT\s+OF:?\s+([^\n]{3,160}?)(?=,?\s+(?:ON\s+BEHALF|FOR\s|AS\s+AMICUS|SUPPORTING|APPOINTED|IN\s+SUPPORT|COURT-APPOINTED)|,?\s*\n)')
+HEAD = re.compile(r'(ORAL|REBUTTAL)\s+ARGUMENT\s+(?:OF:?\s+)?(?=[A-Z])([^\n]{3,160}?)(?=,?\s+(?:ON\s+BEHALF|FOR\s|AS\s+AMICUS|SUPPORTING|APPOINTED|IN\s+SUPPORT|COURT-APPOINTED)|,?\s*\n)')
 MIN_WORDS = 50   # sessions with fewer justice words are listing pages or broken conversions
 ESQ = re.compile(r',?\s*(ESQUIRE|ESQ\.?)\s*,?\s*$', re.I)
 
@@ -103,6 +107,17 @@ def tokens(text):
     return [w for w in re.findall(r"[a-z][a-z'-]{3,}", text.lower()) if w not in STOP and "'" not in w and not w.endswith('-')]
 
 
+FURNITURE = re.compile(r'(?m)Official\s*[-\u00ad\u2010-\u2014]+\s*Subject\s+to\s+Final\s+Review|Heritage\s+Reporting\s+Corporation|'
+                       r'Alderson\s+(?:Court\s+)?Reporting(?:\s+(?:Company|Corporation))?|^\s*Official\s*$|^\s*\d{3}\s*$')
+
+
+def tidy(page):
+    """Page furniture that the layout text can run into a line of speech: the "Official - Subject to Final Review"
+    header, the reporter's footer and the lone watermark word "Official". Soft hyphens (used as dashes) become hyphens.
+    Removed before build_arguments.clean, which drops whole lines that contain them."""
+    return FURNITURE.sub(' ', page.replace('\u00ad', '-'))
+
+
 def hm(h, m, ap):
     h = int(h) % 12 + (12 if ap.lower() == 'p' else 0)
     return f'{h:02d}:{m}'
@@ -111,6 +126,7 @@ def hm(h, m, ap):
 def adv_name(raw):
     n = re.sub(r'\s+', ' ', raw).strip().strip(',')
     n = ESQ.sub('', n).strip().strip(',')
+    n = re.sub(r'^(GEN\.|GENERAL|MR\.|MS\.|MRS\.)\s+', '', n, flags=re.I)      # "GEN. ELIZABETH B. PRELOGAR"
     # title case, keeping initials and suffixes readable ("E. JOSHUA ROSENKRANZ" -> "E. Joshua Rosenkranz")
     def tc(w):
         if re.fullmatch(r'(II|III|IV|JR\.?|SR\.?)', w):
@@ -128,7 +144,7 @@ def surname(name):
 def parse(raw):
     """One transcript's text (pdftotext output, pages split by form feeds) -> session dict, or None."""
     pages = raw.split('\f')
-    cleaned = [clean(p) for p in pages]
+    cleaned = [clean(tidy(p)) for p in pages]
     starts, pos = [], 0
     for p in cleaned:
         starts.append(pos)
@@ -164,6 +180,16 @@ def parse(raw):
         heads.append((m.start(), side_of(hdr), 'o' if m.group(1) == 'ORAL' else 'r', adv_name(m.group(2))))
     if not heads:
         return None
+    # A header that names a party instead of "petitioner" or "respondent" ("on behalf of Michelle Cochran") leaves the
+    # side open. The petitioner's side opens and gives the rebuttal, so: the first opening and any rebuttal go to the
+    # petitioner's side, an advocate who spoke for it earlier keeps it, and any other opening goes to the respondent's.
+    pet = set()
+    for i, (pos, side, kind, name) in enumerate(heads):
+        if side is None:
+            side = 0 if kind == 'r' or i == 0 or name in pet else 1
+            heads[i] = (pos, side, kind, name)
+        if side == 0:
+            pet.add(name)
 
     sp, spi = [], {}
     def sidx(key):

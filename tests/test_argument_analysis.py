@@ -122,6 +122,22 @@ class TestArgumentAnalysis(unittest.TestCase):
             self.assertIn("kw", terms["2024"])
             self.assertEqual(terms["_adv"][0][:2], ["Jane Q. Doe", 1])
 
+    def test_page_furniture(self):
+        # what pdftotext -layout can run into a line of speech: the review header (soft hyphen), the lone watermark
+        # word, the reporter's footer and a three-digit page number
+        raw = RAW.replace("JUSTICE KAGAN: Which reason is strongest, in your view? And why?",
+                          "JUSTICE KAGAN: Which reason is Official \u00ad Subject to Final Review strongest,\n"
+                          "                    Official\n   in your view? Alderson Court Reporting And why?\n        104")
+        s = parse(raw)
+        tx = s.pop("_tx")
+        self.assertEqual(tx[8], "Which reason is strongest, in your view? And why?")
+
+    def test_side_from_order(self):
+        # headers that name the party instead of the petitioner: the side comes from the order of argument
+        s = parse(RAW.replace("ON BEHALF OF THE PETITIONER", "ON BEHALF OF ALPHA CORP."))
+        self.assertEqual([(a[1], a[2]) for a in s["a"]], [(0, "o"), (1, "o"), (0, "r")])
+        self.assertEqual(s["j"]["THOMAS"][2], 1)
+
     def test_distinctive(self):
         bag = {"KAGAN": {"textualism": 150, "statute": 200, "remedy": 25}, "ALITO": {"history": 150, "statute": 200, "remedy": 25},
                "GORSUCH": {"statute": 2000, "history": 10}}

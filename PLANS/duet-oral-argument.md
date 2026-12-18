@@ -120,9 +120,28 @@ First counts only (before the decision), then, after it, the transcript text and
 transcripts were fetched and the data built here; see "Data build" below for the numbers. The counts files are
 committed on this branch.
 
+**Text extraction.** The existing cache (`transcripts_fetch.py`, plain `pdftotext`) can separate a speaker's label from
+their words on recent transcripts (in the Loper Bright transcript, 40 of 210 turns came out empty and their words
+landed in the next turn). That is tolerable for rough counts but not for showing turns, so `transcripts_fetch.py
+--layout` now writes a second cache, `data/raw/transcripts-layout/`, with `pdftotext -layout`, which keeps labels and
+words together (0 empty turns in the same transcript), and `build_argument_analysis.py` reads it when it exists.
+**Worth a look later:** `build_arguments.py` (the vote models' argument features) still reads the plain cache, so its
+per-justice word and question counts on recent Terms are probably off by the same shuffling; switching it to the
+layout cache and re-checking the models is a separate change, not made here.
+
+**Data build (Dec 18, in the cloud).** 1,516 transcripts, October Term 2004 to the arguments posted so far in October
+Term 2026, all parsed: 1,519 case pages (consolidated arguments count for each case), 392,000 turns, 1,496 rebuttals.
+Every segment's side was read from its header or from the order of argument. Start time is missing for 11 arguments
+and end time for 30 (the transcript doesn't print them in the usual form). Eight case ids from OT2011-2015 aren't in
+the site's case list (rearguments and cases dismissed before decision) and so have no page to show on. Committed:
+`docs/data/argstats/` (6.5 MB), `argstats-index.js`, `argstats-terms.js` (52 KB). Not committed: `docs/data/argtext/`
+(101 MB of turn texts). Spot checks: no page headers, reporter footers or page numbers left in the texts; 1 empty turn
+in 392,000.
+
 **To finish (Claude Code, on the PC):**
-1. Put the turn texts on the R2 mirror: run `python scripts/build_argument_analysis.py` (the PC's transcript cache gives
-   the same files), upload `docs/data/argtext/` to the mirror as `argtext/` (gzip-encoded like the other text there),
+1. Put the turn texts on the R2 mirror: run `python scripts/transcripts_fetch.py --layout` (about 1,500 PDFs, roughly
+   45 minutes), then `python scripts/build_argument_analysis.py`, which regenerates exactly the committed counts plus
+   the texts, upload `docs/data/argtext/` to the mirror as `argtext/` (gzip-encoded like the other text there),
    and set `TEXT_BASE` in `docs/app-argument.js` to that folder's public URL ending in `/argtext/`. Until then the tab
    and Term page show counts and say the text isn't available.
 2. Open a few case pages and `#/arguments` in a browser (not checked in a real browser here), and compare a few turns
