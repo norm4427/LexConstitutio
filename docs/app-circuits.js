@@ -167,16 +167,18 @@
     return `<div class="cit-flagwrap cc-status"><button type="button" class="cit-flag cit-${CC_COL[st] || 'gray'}${part}" aria-expanded="false" title="Is it still good law? Tap for the decisions behind this status."><i></i>${head}<span class="cit-i" aria-hidden="true">?</span></button>${st !== 'n' && rec.n && rec.l && rec.l.length ? `<a class="cit-depth cc-later" href="${esc(laterHref)}">Cited in ${fmt(rec.n)} later decision${rec.n === 1 ? '' : 's'}</a>` : ''}
       <div class="cit-pop" hidden>${why}<p class="cit-note"><b>How this status is found.</b> Red means a later decision records that this one was reversed, vacated, overruled or abrogated (in part, when it says so), or the Supreme Court reversed or vacated it on review. Orange means a later decision says it was superseded by statute or rule or disapproved, or may have limited it; yellow means a later decision questioned it or declined to follow it. Orange and yellow signals marked AI-checked were found by a word search and confirmed by an AI model, which can misread a sentence. Green means the Supreme Court or a later decision records that it was affirmed. The status is computed from the later decisions' own words in the federal courts of appeals' published opinions on this site and the Supreme Court's review; it does not cover state or district courts. Read the decisions before relying on it.</p></div></div>`;
   }
-  function ccitList(rec, id) {
+  function ccitList(rec, id, home) {
     const G = window.CCIT_G || {};
     const li = r => {
       const [gid, dep, st, lab] = r, [court, date, name, cite] = G[gid] || [];
       if (!court) return '';
-      return `<li class="cit-row"><div class="cit-row-h"><a class="t" href="#/circuit/${esc(court)}/${esc((date || '').slice(0, 4))}/${esc(gid)}">${esc(name)}</a>${lab ? ` <span class="cit-lab cc-lab-${esc(st)}">${esc(lab)}</span>` : ''}
+      const same = court === home;
+      const auth = `<span class="cit-lab cc-auth${same ? ' cc-auth-same' : ''}" title="${same ? `A later ${esc(courtName(home))} panel, bound by this decision unless the court sitting en banc or the Supreme Court has overruled it` : `Another circuit: this decision is only persuasive there`}">${same ? 'Same circuit' : 'Other circuit'}</span>`;
+      return `<li class="cit-row"><div class="cit-row-h"><a class="t" href="#/circuit/${esc(court)}/${esc((date || '').slice(0, 4))}/${esc(gid)}">${esc(name)}</a> ${auth}${lab ? ` <span class="cit-lab cc-lab-${esc(st)}">${esc(lab)}</span>` : ''}
         <span class="cit-dp" title="Times the later decision cites this one">${fmt(dep)} mention${dep === 1 ? '' : 's'}</span></div>
         <div class="cit-cite">${esc([bbCourt(court), cite, fmtDate(date)].filter(Boolean).join(' · '))}</div></li>`;
     };
-    return `<p class="muted-line">Later decisions of the federal courts of appeals on this site that cite this one: decisions that record negative history first, then by how often they cite it.${rec.n > rec.l.length ? ` Showing ${fmt(rec.l.length)} of ${fmt(rec.n)}.` : ''}</p>
+    return `<p class="muted-line">Later decisions of the federal courts of appeals on this site that cite this one: decisions that record negative history first, then by how often they cite it.${rec.n > rec.l.length ? ` Showing ${fmt(rec.l.length)} of ${fmt(rec.n)}.` : ''} Later ${esc(courtName(home))} panels are bound by it; other circuits treat it as persuasive authority.</p>
       <ul class="cit-list">${rec.l.map(li).join('')}</ul>
       <p class="muted-line" style="font-size:13px"><a href="https://www.courtlistener.com/?q=${encodeURIComponent('cites:(' + id + ')')}" target="_blank" rel="noopener">Every citing opinion, state and federal, on CourtListener ↗</a></p>`;
   }
@@ -210,6 +212,7 @@
           <dl class="kv cc-meta">
             ${(e.pi || []).some(i => JD[i]) ? `<dt>Panel</dt><dd>${e.pi.map(judge).filter(Boolean).join(', ')}</dd>` : e.j ? `<dt>Panel</dt><dd>${esc(e.j)}</dd>` : ''}
             ${e.ai && JD[e.ai] ? `<dt>Opinion by</dt><dd>${judge(e.ai)}</dd>` : e.a ? `<dt>Opinion by</dt><dd>${esc(e.a)}</dd>` : ''}
+            <dt>Authority</dt><dd>Published opinion: binding precedent in the ${esc(courtName(court))}${(COURTS[court] || [])[1] && court !== 'cafc' && court !== 'cadc' ? ` (${esc(COURTS[court][1])})` : ''} until the court sitting en banc or the Supreme Court overrules it; persuasive in other circuits.${rec && rec.s === 'r' ? ' <b>Check its negative history above before relying on it.</b>' : ''}</dd>
             ${e.op && e.op.length ? `<dt>Opinions</dt><dd>${e.op.map(o => esc({ majority: 'Opinion of the court', percuriam: 'Per curiam', plurality: 'Plurality', concurrence: 'Concurrence', part: 'Concurring in part, dissenting in part', dissent: 'Dissent' }[o] || 'Other')).join(', ')}</dd>` : ''}
             ${e.x ? `<dt>Disposition</dt><dd>${esc(e.x)}</dd>` : ''}
             ${e.f ? `<dt>Appeal from</dt><dd>${esc(e.f)}</dd>` : ''}
@@ -229,7 +232,7 @@
           <p class="muted-line cc-src">${e.src === 'court' ? 'From the court\'s own opinion feed (public-domain PDF).' : SRC}</p>
         </div>
         <div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>
-        ${rec && rec.l && rec.l.length ? `<div class="case-panel" data-panel="later"${tab === 'later' ? '' : ' hidden'}>${ccitList(rec, id)}</div>` : ''}
+        ${rec && rec.l && rec.l.length ? `<div class="case-panel" data-panel="later"${tab === 'later' ? '' : ' hidden'}>${ccitList(rec, id, court)}</div>` : ''}
         <div class="case-panel" data-panel="authorities"${tab === 'authorities' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Reading the opinion’s citations…</p></div>
         </div></div></div>`;
       const fb = app.querySelector('.cc-status .cit-flag');

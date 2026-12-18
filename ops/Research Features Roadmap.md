@@ -19,13 +19,17 @@ All done (Dec 18).
 
 1. **Findable by search engines (M).** Live Dec 18 for Supreme Court cases, doctrines, statute pages and articles
    (scripts/build_seo.py: static pages, sitemap, robots.txt; old #/ links unchanged). Narration audio moved to R2 to stay
-   under GitHub Pages' 1 GB limit. Still to do: measure load time on phones and lazy-load the heavy parts; owner to
-   submit the sitemap in Google Search Console.
-2. **Finish full-text search (M).** The opinion-text index with terms and connectors is built; still to do: upload the full
-   index to R2 when the PC build finishes, text snippets in results, case filters (court, judge, date, opinion type), and the
-   same search over statutes and article texts we may show. Keep a fixed set of test queries to check relevance and speed.
+   under GitHub Pages' 1 GB limit. Phone load time measured Dec 18 on a slow 4G profile (1.6 Mbps): home 4.5 s, a case page
+   or the case list about 14 s, almost all spent downloading data/scotus.js (1.4 MB gzipped), which every Supreme Court page
+   waits for; a preload hint now starts it at once (small gain). Still to do: let a case page render from a small per-case
+   file before the full list arrives (needs care: the Precedents panel and lists read the whole list). Owner: submit the
+   sitemap in Google Search Console.
+2. **Finish full-text search (M).** Done (checked Dec 18): the full index is on R2 (120,292 opinions), results show checked
+   passages, filters cover court, author, opinion type and dates, and scripts/search_eval.js keeps fixed test queries.
+   Still to do: the same search over U.S. Code text (PC build), and over article texts only where reuse is licensed.
 3. **Citator gaps (M).** Circuit "questioned / limited" flags (waiting on the local-model checks, launcher items 29 and 31); a hand-checked sample
-   aimed at missed negative treatment; label binding vs persuasive vs unpublished authority on circuit pages.
+   aimed at missed negative treatment. (Binding vs persuasive labels on circuit pages: done Dec 18; unpublished
+   dispositions are left out of the circuit data altogether.)
 4. **Opinion reader coverage and passage links (M).** Put the remaining Supreme Court opinions into the reader from R2,
    stable paragraph links that can be shared, and "cited at this passage" counts where the citing data has a pin cite.
 5. **Research projects (M).** Build out the existing Projects tab: add quotations and an outline to a project, export a
