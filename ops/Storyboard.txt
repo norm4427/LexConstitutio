@@ -19,7 +19,8 @@ Code of Federal Regulations reader (all 49 titles). Still open:
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
 
 Features track
-1. small wins (S each): case previews on every case link; coverage and source notes on citator flags and readers; phone pass
+1. small wins: phone pass, the rest (fewer taps to the main research actions; touch targets done Dec 18). Case previews on
+   case links and coverage/source notes are live (Dec 18)
 2. findable by search engines: real URLs for cases, articles, doctrines and statutes, sitemap, robots.txt, old #/ links kept;
    then phone load time (M to L; biggest gain in readers for the effort)
 3. finish full-text search: R2 index upload, snippets, court/judge/date/opinion-type filters, statutes and article texts (M)

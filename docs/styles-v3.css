@@ -183,3 +183,17 @@ body.ws-on .sitemap { display: none !important; }
 .ws-back svg { width: 16px; height: 16px; }
 .ws-back:hover:not(:disabled) { background: var(--bg-sunk); color: var(--ink); }
 .ws-back:disabled { opacity: .35; cursor: default; }
+/* Phone pass (Dec 18): bigger touch targets on touch screens, without changing the desktop layout */
+@media (pointer: coarse) {
+  .tags .tag, .card-meta a.jn { display: inline-flex; align-items: center; min-height: 32px; }
+  .cit-sort button, .cit-tools button, .cit-scope button { min-height: 36px; padding: 6px 12px; }
+  .cit-sort input.input { min-height: 36px; }
+  .cit-det summary { padding: 8px 0; margin-top: 0; }
+  .cit-row-h a.t, .mini-list a.t, ul li > a.t { display: inline-block; padding: 6px 0; }
+  .crumbs a { display: inline-block; padding: 8px 0; }
+  .cit-chip, .dc-minors .chip, .lcf-follow-all, .ov-all { display: inline-flex; align-items: center; min-height: 36px; }
+  .link-arrow { display: inline-flex; align-items: center; min-height: 36px; }
+  .authors a { display: inline-block; padding: 6px 0; }
+  .card h3 a { display: inline-block; padding: 4px 0; }
+  details > summary { min-height: 32px; }
+}

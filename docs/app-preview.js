@@ -1,0 +1,127 @@
+/* Case previews on case links (roadmap A1).
+
+   Hovering a link to a Supreme Court case anywhere on the site (search results, citing lists, doctrine pages, case lists,
+   article pages) shows a small card: the case name, court, citation and year, a short statement of the holding with its
+   source (supremecourt.gov, Oyez, the U.S. Reports syllabus or headnotes, or a labelled AI-generated brief), and the
+   citator flag with a reminder that no flag does not mean good law. The opinion reader keeps its own cards
+   (app-opinion.js). Only on devices with a mouse: on touch screens a tap still opens the link.
+   Data: the case list already in memory (data/scotus.js) or data/caseindex.js, then data/casesum/<decade>.js for the
+   summary (scripts/build_case_index.py); flags from LexFlags (app-flags.js). */
+(function () {
+  'use strict';
+  if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const scripts = {};
+  const loadScript = src => scripts[src] || (scripts[src] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = `${src}?v=${window.LC_VER || ''}`;
+    s.onload = () => res(); s.onerror = () => { delete scripts[src]; rej(new Error('load ' + src)); };
+    document.body.appendChild(s);
+  }));
+
+  // name, citation and year: from the full case list when a page already loaded it, otherwise from the search index
+  let rowMap = null;
+  function caseRow(id) {
+    const S = window.SCOTUS;
+    if (S && S.cases) {
+      const c = S.cases.find(x => x.id === id);
+      if (c) return Promise.resolve({ n: c.n, cit: c.cit || '', y: +String(c.y || c.t || '').slice(0, 4) || 0 });
+    }
+    const fromIndex = () => {
+      if (!rowMap) rowMap = new Map((window.CASE_INDEX.n || []).map(r => [r[0], r]));
+      const r = rowMap.get(id);
+      return r ? { n: r[1], cit: r[2] || '', y: r[3] || 0, decs: window.CASE_INDEX.decs } : null;
+    };
+    return (window.CASE_INDEX ? Promise.resolve() : loadScript('data/caseindex.js')).then(fromIndex);
+  }
+  // the summary with its source, strongest first: the Court's own holding, Oyez, the reporter's syllabus or headnotes, an AI brief
+  const RANK = [['Holding', 'supremecourt.gov'], ['Summary', 'Oyez'], ['Ruling', 'Oyez'], ['Syllabus'], ['Headnotes'], ['Holding', 'AI-generated brief'], ['The question']];
+  function summary(id, y) {
+    const d = Math.floor(y / 10) * 10;
+    if (!y) return Promise.resolve(null);
+    return loadScript(`data/casesum/${d}.js`).catch(() => {}).then(() => {
+      const B = (window.CASESUM || {})[id];
+      if (!B || !B.length) return null;
+      for (const [lab, src] of RANK) { const b = B.find(x => x[0] === lab && (!src || x[1] === src)); if (b) return b; }
+      return null;
+    });
+  }
+  const short = (t, n) => t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t;
+  const tidy = t => String(t || '').replace(/^(Yes|No)[.,;:]\s+/, '').replace(/^A case in which the Court (held|decided|ruled|found|concluded)\s+/i, 'The Court $1 ');
+  function srcLabel(b) {
+    const ai = /AI-generated/.test(b[1]);
+    const lab = b[0] === 'The question' ? 'Question' : b[0];
+    return `<span class="cpv-src${ai ? ' cpv-ai' : ''}">${esc(lab)} · ${esc(ai ? 'AI-generated, may contain errors' : b[1])}</span>`;
+  }
+
+  const cache = new Map();
+  function cardHtml(id) {
+    if (cache.has(id)) return cache.get(id);
+    const p = Promise.all([caseRow(id), window.LexFlags ? LexFlags.flags().catch(() => null) : null]).then(([r]) => {
+      if (!r) return '';
+      return summary(id, r.y).then(b => {
+        const k = window.LexFlags ? LexFlags.flagOf(id) : '';
+        const F = k && LexFlags.FLAG[k];
+        const flag = F ? `<p class="cpv-flag"><span class="lcf lcf-${k}" aria-hidden="true"></span><b>${esc(F[0])}.</b> ${esc(F[1])}</p>` : '';
+        return `<b class="cpv-n">${esc(r.n)}</b><div class="cpv-m">Supreme Court${r.cit ? ' · ' + esc(r.cit) : ''}${r.y ? ' · ' + esc(r.y) : ''}</div>
+          ${flag}${b ? `<p class="cpv-s">${srcLabel(b)}${esc(short(tidy(b[2]), 260))}</p>` : ''}
+          <p class="cpv-note">${F ? '' : 'No citator flag. '}Flags are computed from later Supreme Court opinions only; no flag does not mean the case is still good law.</p>`;
+      });
+    }).catch(() => '');
+    cache.set(id, p);
+    return p;
+  }
+
+  let pop = null, showT = 0, hideT = 0, cur = null;
+  function ensure() {
+    if (pop) return pop;
+    pop = document.createElement('div'); pop.className = 'op-pop cpv'; pop.hidden = true; pop.setAttribute('role', 'tooltip');
+    pop.addEventListener('mouseenter', () => clearTimeout(hideT));
+    pop.addEventListener('mouseleave', () => hide(200));
+    document.body.appendChild(pop);
+    return pop;
+  }
+  function hide(ms) { clearTimeout(showT); clearTimeout(hideT); hideT = setTimeout(() => { if (pop) pop.hidden = true; cur = null; }, ms || 0); }
+  function place(a) {
+    const r = a.getBoundingClientRect(), w = Math.min(360, innerWidth - 16);
+    pop.style.width = w + 'px';
+    const h = pop.offsetHeight;
+    const left = Math.max(8, Math.min(r.left, innerWidth - w - 8));
+    const top = r.bottom + 6 + h < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6);
+    pop.style.left = left + scrollX + 'px'; pop.style.top = top + scrollY + 'px';
+  }
+  const idOf = a => { try { return decodeURIComponent(a.getAttribute('href').slice(7).split('?')[0].split('#')[0]); } catch (e) { return ''; } };
+  const here = () => { const m = /^#\/case\/([^?]+)/.exec(location.hash); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } };
+  // links that get a card: any case link in the page body, except the opinion reader's own (it has its cards), tabs and
+  // buttons, and links to the case already open
+  function target(el) {
+    const a = el && el.closest && el.closest('a[href^="#/case/"]');
+    if (!a || !a.closest('#app') || a.closest('.op-reader, .op-pop, .subtabs, .seg, .case-tabs, [role="tablist"], .btn, nav, .cpv-off')) return null;
+    const id = idOf(a);
+    return id && id !== here() ? a : null;
+  }
+  document.addEventListener('mouseover', e => {
+    const a = target(e.target);
+    if (!a) return;
+    if (a === cur) { clearTimeout(hideT); return; }
+    clearTimeout(showT);
+    showT = setTimeout(() => {
+      const id = idOf(a);
+      cur = a;
+      cardHtml(id).then(h => {
+        if (cur !== a || !h || !a.isConnected) return;
+        ensure(); clearTimeout(hideT);
+        pop.innerHTML = h + `<a class="cpv-go" href="#/case/${esc(id)}">Open the case →</a>`;
+        pop.hidden = false; place(a);
+      });
+    }, 350);
+  });
+  document.addEventListener('mouseout', e => {
+    const a = target(e.target);
+    if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+    clearTimeout(showT);
+    if (cur === a) hide(250); else cur = null;
+  });
+  window.addEventListener('hashchange', () => hide());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', () => { if (pop && !pop.hidden) hide(); }, { passive: true });
+})();
