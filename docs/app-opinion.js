@@ -210,6 +210,18 @@
       <p class="op-src">Text: ${esc(d.src)}${/Caselaw Access Project/.test(d.src || '') ? ' (read by OCR from the printed volume and corrected, so scanning errors are possible)' : /supremecourt\.gov/.test(d.src || '') ? ' (taken from the Court’s own PDF, not OCR)' : ''}. [*N] marks the start of page N of ${esc(d.cite.replace(/ \d+$/, ''))}; tap it to copy a pin cite or a link to that page. Select any passage to copy it as a quotation with its citation, or to copy a pin cite. Links to cases, statutes, constitutional clauses and law review articles are matched automatically by citation. Check quotations against the official report.</p>
     </div>`;
     const root = panel.querySelector('.op-reader');
+    // "cited at this page": the pages later Supreme Court decisions pin-cite most (data/key-passages, build_key_passages.py)
+    const dec = Math.floor((parseInt(String(c.y || '').slice(0, 4), 10) || 0) / 10) * 10;
+    if (dec && ctx.loadScriptOnce && /^(\d{4}|scdb)\//.test(c.id || '')) ctx.loadScriptOnce(`data/key-passages/${dec}.js`).catch(() => {}).then(() => {
+      const k = (window.KEY_PASSAGES || {})[c.id];
+      if (!k || !k.g || !k.g.length || !root.isConnected) return;
+      const by = new Map(k.g.map(([p, n]) => [String(p), n]));
+      root.querySelectorAll('.op-text .op-pg').forEach(el => {
+        const n = by.get(el.dataset.pg);
+        if (!n || el.closest('.op-notes') || el.nextElementSibling?.classList.contains('op-pgcit')) return;
+        el.insertAdjacentHTML('afterend', `<span class="op-pgcit" title="${n} later Supreme Court decision${n === 1 ? '' : 's'} pin-cite page ${esc(el.dataset.pg)}">cited ${n}×</span>`);
+      });
+    });
     // Keep the opinion and author visible below the site's sticky header after a passage jump.
     const headerHeight = document.querySelector('.topbar')?.offsetHeight || 0;
     root.style.setProperty('--op-header', headerHeight + 'px');
@@ -273,7 +285,7 @@
     let qbtn = null, selTimer = null;
     function selectedText(range) {
       const fragment = range.cloneContents();
-      fragment.querySelectorAll('.op-pg, .op-fn').forEach(el => el.remove());
+      fragment.querySelectorAll('.op-pg, .op-pgcit, .op-fn').forEach(el => el.remove());
       fragment.querySelectorAll('p').forEach(el => el.after(' '));
       return spaces(fragment.textContent);
     }

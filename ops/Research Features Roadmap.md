@@ -30,8 +30,8 @@ All done (Dec 18).
 3. **Citator gaps (M).** Circuit "questioned / limited" flags (waiting on the local-model checks, launcher items 29 and 31); a hand-checked sample
    aimed at missed negative treatment. (Binding vs persuasive labels on circuit pages: done Dec 18; unpublished
    dispositions are left out of the circuit data altogether.)
-4. **Opinion reader coverage and passage links (M).** Put the remaining Supreme Court opinions into the reader from R2,
-   stable paragraph links that can be shared, and "cited at this passage" counts where the citing data has a pin cite.
+4. **Opinion reader coverage (M).** Put the remaining Supreme Court opinions into the reader from R2. (Shareable passage
+   and paragraph links were already there; "cited N×" marks on the most pin-cited pages added Dec 18.)
 5. **Research projects (M).** Build out the existing Projects tab: add quotations and an outline to a project, export a
    project as Markdown or HTML, and a backup file to download and re-import (no cross-device sync: no accounts).
    Tags/labels across saved items and shareable folders belong here too.
