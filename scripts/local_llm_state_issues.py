@@ -80,7 +80,15 @@ def corpus_job(cdir, t, n):
     src = bsi.fetch(path)
     if src is None:
         return 0
-    d = bsi.assign(src)
+    try:
+        d = bsi.assign(src)
+    except (ValueError, IndexError) as e:   # a truncated or odd shard must not kill the whole job; retried next run
+        log(f'corpus: skipped unreadable shard {path} ({e.__class__.__name__}); will retry next run')
+        try:
+            os.remove(os.path.join(bsi.CACHE, path.replace('/', os.sep)))
+        except OSError:
+            pass
+        return 0
     with gzip.open(out + '.tmp', 'wt', encoding='utf-8') as f:
         for k, s in d.items():
             body = ' '.join(plain(b[2]) for b in s.get('b', []) if len(b) > 2)
