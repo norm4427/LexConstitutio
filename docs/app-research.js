@@ -495,7 +495,7 @@
     if (/^#\/(?:case|article)\/.+/.test(path)) return path.replace(/%2f/ig, '/');
     if (/^#\/(?:book|statutes)\/[^/]+$/.test(path)) return path;
     if (/^#\/circuit\/[^/]+\/[^/]+\/[^/]+$/.test(path)) return path;
-    if (/^#\/code\/materials\//.test(path)) return null;
+    if (/^#\/code\/materials\//.test(path)) return /^#\/code\/materials\/[^/]+\/[^/]+\/[^/]+$/.test(path) ? path : null;
     if (/^#\/code\/cfr\//.test(path)) return /^#\/code\/cfr\/[^/]+\/[^/]+$/.test(path) ? path : null;
     return path.match(/^#\/(?:library\/(?:book|statute)|code\/[^/]+)\/[^/]+/)?.[0];
   }
@@ -576,7 +576,7 @@
         <div class="toolbar"><div class="count"><b>${list.length}</b> ${recent ? 'document' : 'page'}${list.length === 1 ? '' : 's'}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="rc-off"><input type="checkbox" id="trail-off"${off ? ' checked' : ''}> Pause recording</label><button class="btn btn-ghost btn-sm" id="trail-clear"${list.length ? '' : ' disabled'}>${recent ? 'Clear recently viewed' : 'Clear history'}</button></div></div>
         ${list.length ? `<ul class="rc-trail">${list.map((x, i) => { const g = day(x.ts), head = g !== last ? `<li class="rc-day">${esc(g)}</li>` : ''; last = g;
-          return head + `<li><a href="${esc(x.h)}">${esc(x.t)}</a><span class="m">${esc(x.h.startsWith("#/code/cfr/") ? "Regulation" : x.h.startsWith("#/library/book/") ? "Book" : x.h.startsWith("#/library/statute/") ? "Statute" : KINDS[x.k] || "")} · ${new Date(x.ts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span><button class="linkish" data-remove-visit="${i}" aria-label="Remove ${esc(x.t)}">Remove</button></li>`; }).join('')}</ul>`
+          return head + `<li><a href="${esc(x.h)}">${esc(x.t)}</a><span class="m">${esc(x.h.startsWith("#/code/cfr/") ? "Regulation" : x.h.startsWith("#/code/materials/") ? (/\/ag\//.test(x.h) ? "AG opinion" : "Court rule") : x.h.startsWith("#/library/book/") ? "Book" : x.h.startsWith("#/library/statute/") ? "Statute" : KINDS[x.k] || "")} · ${new Date(x.ts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span><button class="linkish" data-remove-visit="${i}" aria-label="Remove ${esc(x.t)}">Remove</button></li>`; }).join('')}</ul>`
         : `<div class="empty"><h3>${recent ? 'No recently viewed documents' : 'Nothing in your trail yet'}</h3><p>${off ? 'Recording is paused.' : recent ? 'Open a case, article, code section or book to see it here.' : 'Articles, cases, authors and other pages you open will appear here.'}</p></div>`}
       </div></div></div>`;
     function removeVisits(items) {

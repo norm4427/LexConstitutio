@@ -12,6 +12,10 @@ Dec 18, 2026. The checkout has a title list in `docs/app-code.js` and a renderer
 
 - `tests/cfr.cjs` passed with sample part data. The local headless browser check counted all 50 title links at phone width.
 
+## Live, Dec 18
+
+`docs/app-cfr.js` reads parts from `codex/cfr-data` at commit `4421a9c1c9f5ac4d1d9b60fd775eea9e5c33ede3`. To refresh: rebuild, push a new data commit, update the pin, check a few parts at both widths.
+
 ## Dec 18 online import checkpoint
 
 [GovInfo bulk eCFR](https://www.govinfo.gov/bulkdata/ECFR) supplied all 49 non-reserved titles.

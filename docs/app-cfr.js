@@ -5,7 +5,7 @@
   const external = (t, p) => `<a href="https://www.ecfr.gov/current/title-${t}${p ? '/part-' + p : ''}" target="_blank" rel="noopener">Read ${p ? 'part ' + p : 'title ' + t} on eCFR ↗</a>`;
   // The Pages tree contains only outlines. Load a single compressed, pinned part on demand.
   async function fetchPart(t, part, digest) {
-    const url = 'https://raw.githubusercontent.com/norm4427/LexConstitutio/CFR_REV/' + t + '/' + part + '.json.gz';
+    const url = 'https://raw.githubusercontent.com/norm4427/LexConstitutio/4421a9c1c9f5ac4d1d9b60fd775eea9e5c33ede3/' + t + '/' + part + '.json.gz';
     const response = await fetch(url, {credentials: 'omit'});
     if (!response.ok) throw Error('Part unavailable');
     const bytes = await response.arrayBuffer();
