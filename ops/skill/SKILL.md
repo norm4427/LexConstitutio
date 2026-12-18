@@ -15,6 +15,8 @@ rules without being reminded. When a rule here conflicts with a newer instructio
   with data files `docs/data/*.js` (`window.X=` assignments) built by scripts in `scripts/`.
 - The owner's to-do list is `ops/Storyboard.txt` in the repo (moved Dec 15 so cloud sessions have it; keep it current and
   remove items once done). A copy of this skill is at `ops/skill/`: after editing either copy, copy it to the other and commit.
+- Items marked **[Codex]** in the Storyboard's CODEX TASKS list are built by the owner in Codex. Never start, edit or finish
+  them or their files; when the owner says one is done, review it (rules, licensing, preview) and move it off the list.
 - `HANDOFF.md` records setup and in-progress work from other computers; read it at the start of a session. `ROADMAP.md` is the
   running plan (requirements, ground rules, progress log) and holds the current **usage-stewardship** rules; read it before
   batch work and add new standing rules to it.

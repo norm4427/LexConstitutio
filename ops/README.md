@@ -12,6 +12,7 @@ Nothing here is served by the site (only `docs/` is) and nothing here is secret:
 | `scheduled-tasks/*.md` | The old Claude app scheduled-task prompts (retired Dec 15; see below). | `~/.claude/scheduled-tasks/` |
 | `workspace-CLAUDE.md`, `workspace-launch.json` | The workspace CLAUDE.md and preview config (port 8090). | `../` and `../.claude/` |
 | `State-statute-downloads.csv` | State statute download sources list. | `../` |
+| `westlaw-free-sources.csv` | Dec 18 check of Westlaw's 4,278 legal titles: whether each has a free, reusable source. | none |
 
 ## Rules for sessions away from the PC
 
