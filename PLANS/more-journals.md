@@ -65,3 +65,59 @@ Claude work is scripting, spot-checks and preview checks: about 8-12% of a week 
 
 Inclusion rule: all constitutional-law articles from these journals (as for the 44 journals already indexed) or only the
 high-impact ones (the Nov 13 rule).
+
+## Appendix: gap list (Dec 18, 2026)
+
+`scripts/journal_gap.py` writes `ops/journal-gap.csv`: 215 American constitutional-law journals that Westlaw lists as having a
+free source and that the site does not index yet (71 specialist, 144 general law reviews), after dropping foreign,
+other-field and online-companion titles. Impact measure: Supreme Court citations to the journal (the Court-cited `ct-`
+stubs already in `articles.js`); `--openalex` on the PC adds OpenAlex h-index and mean citedness and averages the two
+percentiles. Waves of 30: wave 1 is the 30 most cited; wave 2 is the core specialist journals (constitutional law, public law
+and policy, legislation, civil rights, federal courts), which the Court's citations undercount because many are young; waves
+3 to 8 follow the ranking. Licence for every row: titles, authors and abstracts indexed and linked, never re-hosted; the
+free copy stays on the journal's own site or repository.
+
+### Wave 1 (most cited by the Court; routes checked Dec 18)
+
+| # | Journal | Court cites | Route | Source |
+|---|---|---|---|---|
+| 1 | The George Washington law review | 78 | wp | www.gwlr.org |
+| 2 | Iowa Law Review | 59 | openalex | ilr.law.uiowa.edu |
+| 3 | Boston University Law Review | 41 | oai | scholarship.law.bu.edu set `bulawreview` |
+| 4 | Arizona law review | 36 | openalex | journals.librarypublishing.arizona.edu/arizlrev |
+| 5 | American Criminal Law Review | 35 | openalex | www.law.georgetown.edu/american-criminal-law-review |
+| 6 | Ohio State law journal | 35 | openalex | kb.osu.edu |
+| 7 | Hastings law journal | 34 | oai | repository.uclawsf.edu set `hastings_law_journal` |
+| 8 | Tulane law review | 30 | openalex | www.tulanelawreview.org |
+| 9 | Administrative Law Review | 25 | oai | digitalcommons.wcl.american.edu set `alr` |
+| 10 | University of Cincinnati law review | 24 | oai | scholarship.law.uc.edu set `uclr` |
+| 11 | U.C. Davis law review | 23 | openalex | lawreview.law.ucdavis.edu |
+| 12 | University of Pittsburgh law review | 22 | openalex | lawreview.law.pitt.edu |
+| 13 | Buffalo law review | 21 | oai | digitalcommons.law.buffalo.edu set `buffalolawreview` |
+| 14 | Depaul law review | 20 | oai | via.library.depaul.edu set `law-review` |
+| 15 | Oregon law review | 19 | openalex | scholarsbank.uoregon.edu |
+| 16 | Temple law review | 19 | wp | www.templelawreview.org |
+| 17 | Rutgers law review | 17 | openalex | rutgerslawreview.com |
+| 18 | Nebraska law review | 16 | oai | digitalcommons.unl.edu set `nlr` |
+| 19 | Boston College Law Review | 15 | oai | lawdigitalcommons.bc.edu set `bclr` |
+| 20 | Villanova law review | 14 | oai | digitalcommons.law.villanova.edu set `vlr` |
+| 21 | Houston law review | 12 | openalex | houstonlawreview.org |
+| 22 | Wake Forest law review | 12 | openalex | www.wakeforestlawreview.com |
+| 23 | Wayne law review | 11 | wp | waynelawreview.org |
+| 24 | Alabama law review | 10 | oai | scholarship.law.ua.edu set `ualaw_alr` |
+| 25 | Arkansas law review | 10 | oai | scholarworks.uark.edu set `alr` |
+| 26 | University of Kansas law review | 10 | wp | kansaslawreview.ku.edu |
+| 27 | West Virginia law review | 10 | oai | researchrepository.wvu.edu set `wvlr` |
+| 28 | Albany Law Review | 9 | openalex | albanylawreview.org |
+| 29 | Connecticut law review | 9 | oai | digitalcommons.lib.uconn.edu set `law_review` |
+| 30 | Howard law journal | 9 | openalex | library.law.howard.edu |
+
+13 Digital Commons (OAI), 4 WordPress, 13 OpenAlex (journals whose archive is DSpace, OJS, Janeway, Scholastica, PubPub
+or a hand-made site, which the existing scripts cannot harvest directly).
+
+### Wave 2 (core specialist journals; routes to check)
+
+Constitutional law journal, Administrative law journal, Alabama civil rights & civil liberties law review, Cardozo public law, policy, and ethics journal, Cato Supreme Court review, First Amendment Law Review, George Mason University civil rights law journal, Hamline journal of public law, Harvard journal on legislation, Journal of the National Association of Administrative Law Judges, Mid-Atlantic Journal on Law and Public Policy, New York University journal of legislation and public policy, Saint Louis University public law review, Seton Hall legislative journal, Stanford Journal of Civil Rights & Civil Liberties, Supreme Court Economic Review, Syracuse Journal of Legislation and Policy, Temple political & civil rights law review, Texas administrative law journal, Texas Journal on Civil Liberties & Civil Rights, Texas Review of Law & Politics, The American journal of jurisprudence, The federal courts law review, The Georgetown journal of law & public policy, The Journal of law & politics, The Kansas journal of law & public policy, University of Pennsylvania journal of constitutional law, University of St. Thomas Journal of Law & Public Policy, Washington University jurisprudence review.
+
+Waves 3 to 8 (156 journals) are in `ops/journal-gap.csv`. To run a later wave: check its routes and add them to `ROUTES` in
+the script, then `python scripts/journal_gap.py --openalex --apply N` and the chain in README "Additional journals".
