@@ -60,10 +60,11 @@ server (the site is static), so nothing needs sign-in, sync or email.
 14. **Oral argument analysis (M).** Searchable speaker turns and question counts from the Court's own transcripts (public
     domain). Oyez transcripts can't be mirrored (CC BY-NC), only linked.
 15. **Legal analytics (M).** Opinion length and citation patterns over time.
+16. **Research assistant phase 3 (L).** Approved Dec 11-14 (incl. the in-browser model test); check its status in
+    PLANS/research-assistant.md before starting. Synthesis across sources, searching only a chosen project or casebook.
 
 ## C. Parked (keep the idea, don't start)
 
-- **Research assistant phase 3**: on hold by the owner (PLANS/research-assistant.md).
 - **Quotation and brief-to-opinion tracing**: tracing quotes between opinions is doable; comparing briefs needs brief texts
   whose reuse terms are unclear.
 - **Constitutional hypotheticals**: AI-written scenarios carry accuracy risk; the Socratic quizzes cover some of it.
