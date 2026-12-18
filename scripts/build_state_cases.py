@@ -1,47 +1,41 @@
 """State appellate case law, one-state pilot (PLANS/duet-state-cases.md): the Supreme Court of Illinois's constitutional
-decisions from the Caselaw Access Project (static.case.law, Harvard Law School Library; CC0 metadata, public-domain opinions),
-in the circuit-case format: index entries per decade, a case page with the opinion in the site's reader, the Supreme Court
-cases and Illinois decisions it cites, and the later Illinois Supreme Court decisions that cite it.
+decisions from CourtListener's public bulk files (Free Law Project; data CC0, opinions public domain), in the circuit-case
+format: index entries per decade, a case page with the opinion in the site's reader, the Supreme Court cases and Illinois
+decisions it cites, and the later Illinois Supreme Court decisions that cite it.
 
-  python scripts/build_state_cases.py --fetch il      CAP volume zips (Ill. 1-415, Ill. 2d 1-243) -> data/raw/statecourts/cap/il/<rep>-<vol>.json.gz
-                                                      (about 640 zips, ~1 GB downloaded, zips not kept; resumable, 3 at a time)
+  python scripts/circuit_bulk.py download             the quarterly dumps (dockets, opinion-clusters, opinions; ~63 GB, resumable)
+                                                      into data/raw/cl-bulk/, shared with the circuit pages; skip when present
+  python scripts/build_state_cases.py --extract il    dockets + clusters + citations + opinions dumps -> the court's decisions,
+                                                      data/raw/statecourts/cl/il/cases-<decade>.jsonl.gz (one pass over each dump)
   python scripts/build_state_cases.py --flag il       constitutional filter -> data/raw/statecourts/il/flags.json
   python scripts/build_state_cases.py --sample il 60  random flagged / unflagged decisions with snippets -> data/raw/statecourts/il/flag_sample.md
   python scripts/build_state_cases.py --shards il     opinion reader shards for flagged decisions -> data/raw/statecourts/shards/il/<year>/<id>.js
   python scripts/build_state_cases.py --index il      docs/data/state-courts.js, docs/data/state-court-index/il-<decade>.js,
                                                       docs/data/state-court-cite/il-<decade>.js (cited-by lists)
   python scripts/build_state_cases.py --upload        gzip the shards to r2:opinions/state/op/ (r2_opinions_sync.py state; PC only)
-  python scripts/build_state_cases.py --all il        fetch, flag, shards, index
+  python scripts/build_state_cases.py --all il        extract, flag, shards, index
 
-Only the opinions are used: CAP's head matter (syllabus, headnotes, counsel) is left out, so no reporter's or West editorial
-material reaches the site. Run from the repo root. Coverage ends where CAP's bound volumes end (Ill. 2d to 2011); later
-decisions use Illinois's public-domain citations (2011 IL 1xxxxx) and come from CourtListener on the PC (see the plan).
+No web requests: everything is read from the bulk files circuit_bulk.py downloads (storage.courtlistener.com, the Free Law
+Project's documented bulk-data host). Only the opinions are used: CourtListener's syllabus, headnote and summary fields are
+not read, so no reporter's or West editorial material reaches the site. Ids are CourtListener cluster ids. Run from the
+repo root.
 """
-import argparse, collections, glob, gzip, io, json, os, random, re, sys, time, urllib.request, zipfile
-from concurrent.futures import ThreadPoolExecutor
+import argparse, collections, glob, gzip, json, os, random, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = 'data/raw/statecourts'
 DOCS = 'docs/data'
-UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
-CAP = 'https://static.case.law'
-SRC = 'Caselaw Access Project (Harvard Law School Library); opinions public domain'
-RULES = 2                     # bump when the filter changes
+SRC = 'CourtListener (Free Law Project); opinions public domain'
+RULES = 3                     # bump when the filter changes (3: CourtListener text)
 
 STATES = {
-    'il': {'name': 'Illinois', 'court': 'Supreme Court of Illinois', 'short': 'Illinois Supreme Court', 'bb': 'Ill.',
-           'cap_court': 'Illinois Supreme Court', 'reporters': ['ill', 'ill-2d']},
+    'il': {'name': 'Illinois', 'court': 'Supreme Court of Illinois', 'short': 'Illinois Supreme Court', 'bb': 'Ill.', 'cl_court': 'ill'},
 }
 
 
 def log(*a):
     print(time.strftime('%Y-%m-%d %H:%M:%S'), *a, flush=True)
-
-
-def get(url, timeout=300):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
-        return r.read()
 
 
 def atomic_write(path, s):
@@ -51,100 +45,132 @@ def atomic_write(path, s):
     os.replace(path + '.tmp', path)
 
 
-# ---------------------------------------------------------------- fetch
+# ---------------------------------------------------------------- extract from the CourtListener bulk files
 
-def cap_dir(st):
-    return os.path.join(ROOT, 'cap', st)
-
-
-def volumes(rep):
-    """Volume folders CAP holds for a reporter (some numbers are missing from the scan)."""
-    p = os.path.join(ROOT, 'cap', f'{rep}-volumes.json')
-    if not os.path.exists(p):
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, 'wb') as f:
-            f.write(get(f'{CAP}/{rep}/VolumesMetadata.json'))
-    vs = json.load(open(p, encoding='utf-8'))
-    return sorted((v['volume_folder'] for v in vs), key=lambda x: (len(x), x))
+def cl_dir(st):
+    return os.path.join(ROOT, 'cl', st)
 
 
-def fetch_one(args):
-    st, rep, vol = args
-    cfg = STATES[st]
-    path = os.path.join(cap_dir(st), f'{rep}-{vol}.json.gz')
-    if os.path.exists(path):
-        return rep, vol, 'cached'
-    for attempt in range(4):
-        try:
-            z = zipfile.ZipFile(io.BytesIO(get(f'{CAP}/{rep}/{vol}.zip')))
-            break
-        except Exception as e:      # a timeout or reset is retried, never recorded as a skip
-            if getattr(e, 'code', None) in (403, 404):
-                return rep, vol, f'http {e.code}'
-            time.sleep(15 * (attempt + 1))
-    else:
-        return rep, vol, 'failed'
-    names = set(z.namelist())
-    out = []
-    for n in sorted(names):
-        if not (n.startswith('json/') and n.endswith('.json')):
+def decade(d):
+    return (d or '0000')[:3] + '0'
+
+
+RX_CLLINK = re.compile(r'href="/opinion/(\d+)/')
+# CourtListener citation types: 1 federal, 2 state, 3 state regional, 4 specialty, 5 Supreme Court early, 6 Lexis, 7 West, 8 neutral
+CITE_ORDER = {'8': 0, '2': 1, '5': 2, '1': 3, '3': 4, '4': 5, '7': 6, '6': 7}
+
+
+def best_cite(cs):
+    """The Bluebook-preferred citation: the public-domain one ("2011 IL 110000"), else the official state reporter."""
+    return min(cs, key=lambda c: CITE_ORDER.get(c[1], 9))[0] if cs else ''
+
+
+def do_extract(st, dumps=None):
+    """One pass over each dump. Dockets of the court -> its clusters (published) -> their citations -> their opinions.
+    Opinion rows are spooled per decade, then joined to their cluster and written as one JSON line per decision."""
+    import circuit_bulk as cb
+    if dumps:
+        cb.RAW = dumps
+    court = STATES[st]['cl_court']
+    missing = [cb.fname(t) for t in ('dockets', 'opinion-clusters', 'citations', 'opinions') if not os.path.exists(os.path.join(cb.RAW, cb.fname(t)))]
+    if missing:
+        sys.exit('missing in ' + cb.RAW + ': ' + ', '.join(missing) + '\n  python scripts/circuit_bulk.py download   (citations: the clusters stage of circuit_bulk.py fetches it)')
+    dk = {}
+    for r in cb.rows('dockets'):
+        if r.get('court_id') == court:
+            dk[r['id']] = r.get('docket_number') or ''
+    log('extract: dockets', len(dk))
+    cl, skipped = {}, collections.Counter()
+    for r in cb.rows('opinion-clusters'):
+        d = r.get('docket_id')
+        if d not in dk:
             continue
-        d = json.loads(z.read(n))
-        if (d.get('court') or {}).get('name') != cfg['cap_court']:
+        if r.get('precedential_status') != 'Published':
+            skipped[r.get('precedential_status') or '?'] += 1
             continue
-        cb = d.get('casebody') or {}
-        h = 'html/' + n[5:-5] + '.html'
-        out.append({
-            'id': d.get('id'), 'file': d.get('file_name'), 'rep': rep, 'vol': vol,
-            'cite': next((c['cite'] for c in d.get('citations') or [] if c.get('type') == 'official'), ''),
-            'cites': [c['cite'] for c in d.get('citations') or []],
-            'date': d.get('decision_date'), 'name': d.get('name_abbreviation'), 'full': d.get('name'),
-            'docket': d.get('docket_number') or '', 'judges': cb.get('judges') or [],
-            'ops': [{'type': o.get('type'), 'author': o.get('author'), 'text': o.get('text') or ''} for o in cb.get('opinions') or []],
-            'to': [[c.get('cite'), c.get('case_paths') or [], c.get('opinion_index', 0)] for c in d.get('cites_to') or []],
-            'ocr': (d.get('analysis') or {}).get('ocr_confidence'),
-            'html': z.read(h).decode('utf-8') if h in names else '',
-        })
-    os.makedirs(cap_dir(st), exist_ok=True)
-    with gzip.open(path + '.tmp', 'wt', encoding='utf-8') as f:
-        json.dump(out, f, ensure_ascii=False)
-    os.replace(path + '.tmp', path)
-    time.sleep(0.5)
-    return rep, vol, len(out)
-
-
-def do_fetch(st):
-    jobs = [(st, rep, v) for rep in STATES[st]['reporters'] for v in volumes(rep)]
-    log('fetch:', len(jobs), 'volumes')
-    n = got = 0
-    bad = []
-    with ThreadPoolExecutor(3) as ex:
-        for rep, vol, r in ex.map(fetch_one, jobs):
-            n += 1
-            if isinstance(r, int):
-                got += r
-            elif r != 'cached':
-                bad.append(f'{rep} {vol}: {r}')
-            if n % 25 == 0 or n == len(jobs):
-                log(f'fetch: {n}/{len(jobs)} volumes, {got} new decisions')
-    for x in bad:
-        log('not fetched:', x)
-    log('fetch done;', len(bad), 'volumes not fetched')
-
-
-def load_cases(st, html=False):
-    """Every cached decision of the state's high court, oldest first; duplicates (same CAP id) dropped."""
-    seen, out = set(), []
-    for p in glob.glob(os.path.join(cap_dir(st), '*.json.gz')):
-        for r in json.load(gzip.open(p, 'rt', encoding='utf-8')):
-            if r['id'] in seen:
+        cl[r['id']] = {'id': r['id'], 'date': r.get('date_filed') or '', 'name': r.get('case_name') or r.get('case_name_short') or '',
+                       'full': r.get('case_name_full') or '', 'docket': dk[d], 'judges': r.get('judges') or '', 'cites': [], 'ops': [], 'to': {}}
+    log('extract: published clusters', len(cl), 'left out', dict(skipped))
+    for r in cb.rows('citations'):
+        c = cl.get(r.get('cluster_id'))
+        if c is not None:
+            c['cites'].append([f"{r.get('volume')} {r.get('reporter')} {r.get('page')}", str(r.get('type') or '')])
+    os.makedirs(cl_dir(st), exist_ok=True)
+    spool = {}
+    n = 0
+    try:
+        for r in cb.rows('opinions'):
+            c = cl.get(r.get('cluster_id'))
+            if c is None:
                 continue
-            seen.add(r['id'])
-            if not html:
-                r.pop('html', None)
+            fld = next((f for f in cb.TEXT_FIELDS if (r.get(f) or '').strip()), None)
+            to = collections.Counter(RX_CLLINK.findall(r.get('html_with_citations') or ''))
+            o = {'id': r.get('id'), 'cluster': c['id'], 'type': r.get('type'), 'author': r.get('author_str') or '', 'per_curiam': r.get('per_curiam'),
+                 'joined': r.get('joined_by_str') or '', 'url': r.get('download_url') or '', 'fmt': fld, 'text': r.get(fld) if fld else '', 'to': to}
+            dec = decade(c['date'])
+            if dec not in spool:
+                spool[dec] = gzip.open(os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz'), 'wt', encoding='utf-8')
+            spool[dec].write(json.dumps(o, ensure_ascii=False) + '\n')
+            n += 1
+    finally:
+        for f in spool.values():
+            f.close()
+    log('extract: opinions', n)
+    by_dec = collections.defaultdict(list)
+    for c in cl.values():
+        by_dec[decade(c['date'])].append(c)
+    for old in glob.glob(os.path.join(cl_dir(st), 'cases-*.jsonl.gz')):
+        os.remove(old)
+    total = 0
+    for dec, cs in sorted(by_dec.items()):
+        sp = os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz')
+        if os.path.exists(sp):
+            for line in gzip.open(sp, 'rt', encoding='utf-8'):
+                o = json.loads(line)
+                c = cl[o.pop('cluster')]
+                for k, v in o.pop('to').items():
+                    if k != c['id']:
+                        c['to'][k] = c['to'].get(k, 0) + v
+                c['ops'].append(o)
+            os.remove(sp)
+        cs.sort(key=lambda c: (c['date'], int(c['id']) if c['id'].isdigit() else 0))
+        out = os.path.join(cl_dir(st), f'cases-{dec}.jsonl.gz')
+        with gzip.open(out + '.tmp', 'wt', encoding='utf-8') as f:
+            for c in cs:
+                c['cite'] = best_cite(c['cites'])
+                c['cites'] = [x[0] for x in c['cites']]
+                c['ops'].sort(key=lambda o: (0 if o.get('type') in bc().LEAD else 1, o.get('type') or ''))
+                f.write(json.dumps(c, ensure_ascii=False) + '\n')
+        os.replace(out + '.tmp', out)
+        total += len(cs)
+    log(f'extract done: {total} decisions in {len(by_dec)} decade files, {sum(1 for c in cl.values() if not c["ops"])} without opinion text')
+
+
+def case_files(st):
+    return sorted(glob.glob(os.path.join(cl_dir(st), 'cases-*.jsonl.gz')))
+
+
+def read_cases(path):
+    with gzip.open(path, 'rt', encoding='utf-8') as f:
+        for line in f:
+            yield json.loads(line)
+
+
+def load_cases(st, text=False):
+    """Every extracted decision of the state's high court, oldest first (opinion text dropped unless asked for)."""
+    out = []
+    for p in case_files(st):
+        for r in read_cases(p):
+            if not text:
+                r['ops'] = [{k: v for k, v in o.items() if k != 'text'} for o in r['ops']]
             out.append(r)
     out.sort(key=lambda r: (r.get('date') or '', r['id']))
     return out
+
+
+def op_text(r):
+    return bc().clean_text('\n'.join(o.get('text') or '' for o in r['ops']))
+
 
 # ---------------------------------------------------------------- the constitutional filter
 
@@ -152,7 +178,7 @@ _BC = {}
 
 
 def bc():
-    """build_circuits (the federal filter, Supreme Court cite matching); imported late so --fetch needs no site data."""
+    """build_circuits (the federal filter, Supreme Court cite matching); imported late."""
     if 'm' not in _BC:
         import build_circuits
         _BC['m'] = build_circuits
@@ -216,7 +242,7 @@ def flag_case(st, r):
     other signals (score >= 2), or many weak signals (state opinions often say only "unconstitutional" and "the constitution").
     A decision that says it holds no constitutional question is kept only on strong evidence."""
     B = bc()
-    t = B.clean_text('\n'.join(o['text'] for o in r['ops']))
+    t = op_text(r)
     a = B.analyze(t)
     fed = B.finalize(a)
     n_st, prov, w_st, neg = st_analyze(st, t)
@@ -232,15 +258,14 @@ def flag_case(st, r):
 def flag_worker(args):
     st, path = args
     out = {}
-    for r in json.load(gzip.open(path, 'rt', encoding='utf-8')):
-        r.pop('html', None)
+    for r in read_cases(path):
         out[str(r['id'])] = flag_case(st, r)
     return out
 
 
 def do_flag(st, workers=4):
     from multiprocessing import Pool
-    paths = sorted(glob.glob(os.path.join(cap_dir(st), '*.json.gz')))
+    paths = case_files(st)
     flags = {}
     bc().load_sc()
     with Pool(workers) as p:
@@ -264,16 +289,17 @@ def do_sample(st, n, seed=1):
     """Hand-check file: n flagged and n/2 unflagged-but-close decisions, with the passages that triggered the filter."""
     B = bc()
     flags = load_flags(st)
-    cases = {str(r['id']): r for r in load_cases(st)}
     rnd = random.Random(seed)
     yes = [i for i, v in flags.items() if v[0]]
     near = [i for i, v in flags.items() if not v[0] and v[1] >= 1.0]
     pick = [('flagged', i) for i in rnd.sample(yes, min(n, len(yes)))] + [('not flagged, score >= 1', i) for i in rnd.sample(near, min(n // 2, len(near)))]
+    want = {i for _, i in pick}
+    cases = {str(r['id']): r for p in case_files(st) for r in read_cases(p) if str(r['id']) in want}
     lines = [f'# {STATES[st]["court"]}: constitutional filter sample (rules {RULES}, seed {seed})', '',
              'Mark each Y (turns on a constitutional question) or N. Flagged entries should be mostly Y; the others mostly N.', '']
     for lab, i in pick:
         r, v = cases[i], flags[i]
-        t = B.clean_text('\n'.join(o['text'] for o in r['ops']))
+        t = op_text(r)
         snips = B.analyze(t, snip=True).get('snips', [])
         for m in list(RX_STCONST[st].finditer(t))[:2]:
             snips.append(t[max(0, m.start() - 100):m.end() + 100])
@@ -308,38 +334,51 @@ def shard_path(st, year, cid):
 
 
 def do_shards(st, force=False):
-    import build_opinions as b
-    lk = bc().get_linker()
+    """Reader shards with build_circuits' CourtListener opinion parser; the lead opinion's author goes to meta.json for the index."""
+    B = bc()
+    lk = B.get_linker()
     flags = load_flags(st)
+    meta_p = os.path.join(ROOT, st, 'meta.json')
+    meta = json.load(open(meta_p, encoding='utf-8')) if os.path.exists(meta_p) else {}
     n = nbytes = skipped = 0
-    for path in sorted(glob.glob(os.path.join(cap_dir(st), '*.json.gz'))):
-        for r in json.load(gzip.open(path, 'rt', encoding='utf-8')):
+    for path in case_files(st):
+        for r in read_cases(path):
             cid = str(r['id'])
             if not (flags.get(cid) or [0])[0]:
                 continue
             year = (r.get('date') or '0000')[:4]
             out = shard_path(st, year, cid)
-            if os.path.exists(out) and not force:
+            if os.path.exists(out) and cid in meta and not force:
                 continue
-            if not r.get('html'):
+            parsed = []
+            for o in r['ops']:
+                try:
+                    x = B.parse_opinion(o, lk, int(year) or None)
+                except Exception as e:          # one malformed opinion must not stop the run
+                    log('parse error', cid, o.get('id'), repr(e)[:120])
+                    continue
+                if x and x['p']:
+                    parsed.append(x)
+            if not parsed or sum(len(x['p']) for x in parsed) < 2:
                 skipped += 1
                 continue
-            key = f's/{st}/{cid}'
-            ops = b.parse_case(r['html'], {'id': key, 'dec': r.get('date') or ''}, lk)
-            if not ops or sum(len(o['p']) for o in ops) < 2:
-                skipped += 1
-                continue
-            for o in ops:
-                state_links(o['p'])
-                for f in o.get('fn') or []:
+            parsed[0] = dict(parsed[0], p=B.compact_caption(parsed[0]['p']))
+            for x in parsed:
+                state_links(x['p'])
+                for f in x.get('fn') or []:
                     state_links(f[1])
+            key = f's/{st}/{cid}'
             m = re.match(r'^\d+ [A-Za-z. 0-9]+? (\d+)$', r.get('cite') or '')
-            d = {'v': 1, 'cite': r.get('cite') or '', 'first': m.group(1) if m else None, 'src': SRC, 'ops': ops}
-            __import__('opinion_cleanup').clean_doc(d, 'scotus')
+            d = {'v': 1, 'cite': r.get('cite') or '', 'first': m.group(1) if m else None, 'src': SRC, 'ops': parsed}
+            __import__('opinion_cleanup').clean_doc(d, 'circuit')
             s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(key) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
             atomic_write(out, s)
+            head = ' '.join(p[0] for p in parsed[0]['p'][:12])[:3000]
+            meta[cid] = {'a': author_of(r, head)}
             n += 1
             nbytes += len(s.encode('utf-8'))
+    os.makedirs(os.path.dirname(meta_p), exist_ok=True)
+    atomic_write(meta_p, json.dumps(meta, ensure_ascii=False, separators=(',', ':')))
     log(f'shards: {n} written, {nbytes / 1e6:.1f} MB; {skipped} flagged decisions without usable opinion text')
 
 
@@ -360,57 +399,61 @@ RX_AUTHOR2 = re.compile(r"^([A-Z][A-Za-z'’\-]+),\s+(C\.\s*)?(?:J\.|Justice)")
 RX_CHIEF = re.compile(r"\bCh\w{1,3}\s+Justice\b|\bC\.\s*J\.", re.I)
 
 
-def author_of(r):
-    """The lead opinion's author as 'Justice Name' / 'Chief Justice Name' / 'Per curiam' (OCR'd captions: "Mr. Chiee Justice")."""
+def author_label(a):
+    """'Justice Name' / 'Chief Justice Name' / 'Per curiam' from a caption or author string ("MR. CHIEF JUSTICE CLARK",
+    "Justice Thomas", "Carter, J.", OCR'd "Mr. Chiee Justice X"); '' when none is found."""
+    a = re.sub(r'\s+', ' ', a or '').strip()
+    if re.search(r'per curiam', a, re.I):
+        return 'Per curiam'
+    m = RX_AUTHOR.search(a)
+    if m and m.group(2).lower() not in ('delivered', 'justice', 'chief', 'and', 'of'):
+        role, name = m.group(1).title(), m.group(2)
+    else:
+        m = RX_AUTHOR2.match(a)
+        if not m:
+            return ''
+        role, name = 'Justice', m.group(1)
+    if name.isupper() or name.islower():
+        name = name.title()
+    if role == 'Justice' and RX_CHIEF.search(a[:m.end()] if m else a):
+        role = 'Chief Justice'
+    return f'{role} {name}'
+
+
+RX_DELIVERED = re.compile(r"((?:MR\.?|Mr\.?)? ?(?:CHIEF |Chief )?(?:JUSTICE|Justice) [A-Z][A-Za-z'’\-]+)(?:,)? (?:delivered|announced|filed)", re.I)
+
+
+def author_of(r, text_head=''):
+    """The lead opinion's author: CourtListener's author field, else the 'JUSTICE X delivered the opinion' line of the text."""
     for o in r['ops']:
-        if o.get('type') not in ('majority', 'per curiam', 'unanimous', 'plurality', None):
+        if o.get('type') not in bc().LEAD and o.get('type') != '025plurality':
             continue
-        a = re.sub(r'\s+', ' ', o.get('author') or '').strip()
-        if re.search(r'per curiam', a, re.I) or o.get('type') == 'per curiam':
+        if str(o.get('per_curiam')).lower() in ('t', 'true', '1'):
             return 'Per curiam'
-        m = RX_AUTHOR.search(a)
-        if m and m.group(2).lower() not in ('delivered', 'justice', 'chief'):
-            role, name = m.group(1).title(), m.group(2)
-        else:
-            m = RX_AUTHOR2.match(a)
-            if not m:
-                return ''
-            role, name = 'Justice', m.group(1)
-        if name.isupper() or name.islower():
-            name = name.title()
-        if role == 'Justice' and RX_CHIEF.search(a):
-            role = 'Chief Justice'
-        return f'{role} {name}'
-    return ''
-
-
-OPK = {'majority': 'majority', 'concurrence': 'concurrence', 'dissent': 'dissent', 'per curiam': 'percuriam', 'plurality': 'plurality',
-       'concurring-in-part-and-dissenting-in-part': 'part', 'dissenting-in-part': 'part', 'concurring-in-part': 'part', 'unanimous': 'majority'}
-
-
-def decade(d):
-    return (d or '0000')[:3] + '0'
+        a = author_label(o.get('author'))
+        if a:
+            return a
+        break
+    m = RX_DELIVERED.search(text_head or '')
+    return author_label(m.group(1)) if m else ''
 
 
 def do_index(st):
     cfg = STATES[st]
+    B = bc()
     flags = load_flags(st)
     cases = load_cases(st)
-    by_path = {f"/{r['rep']}/{r['vol']}/{r['file']}": str(r['id']) for r in cases}
+    meta_p = os.path.join(ROOT, st, 'meta.json')
+    smeta = json.load(open(meta_p, encoding='utf-8')) if os.path.exists(meta_p) else {}
     meta = {str(r['id']): r for r in cases}
-    # citation network among the court's own decisions (CAP's resolved citations)
+    # citation network among the court's own decisions (CourtListener's citation links in the opinion text)
     cited_by = collections.defaultdict(collections.Counter)
     outs = {}
     for r in cases:
         cid = str(r['id'])
-        o = []
-        for cite, paths, _oi in r.get('to') or []:
-            tgt = next((by_path[p] for p in paths if p in by_path), None)
-            if tgt == cid:
-                continue
-            if tgt:
-                cited_by[tgt][cid] += 1
-            o.append([cite, tgt, paths[0] if paths else ''])
+        o = [k for k, _ in sorted((r.get('to') or {}).items(), key=lambda kv: -kv[1]) if k in meta and k != cid]
+        for k in o:
+            cited_by[k][cid] += r['to'][k]
         outs[cid] = o
     ix = collections.defaultdict(list)
     cite_files = collections.defaultdict(dict)
@@ -423,10 +466,12 @@ def do_index(st):
         if not f[0]:
             continue
         years[y][1] += 1
-        ops = list(dict.fromkeys(OPK.get(o.get('type'), 'other') for o in r['ops']))
+        ops = list(dict.fromkeys(B.TYPEMAP.get(o.get('type'), 'other') for o in r['ops']))
+        if 'majority' in ops and any(str(o.get('per_curiam')).lower() in ('t', 'true', '1') for o in r['ops']):
+            ops[ops.index('majority')] = 'percuriam'
         cb = cited_by.get(cid) or collections.Counter()
         e = {'i': cid, 'n': short_name(r['name']), 'c': r.get('cite') or '', 'd': r.get('date') or '', 'no': (r.get('docket') or '').replace('No. ', '').replace('Nos. ', '')[:40],
-             'a': author_of(r), 'op': ops, 'p': f"{r['rep']}/{r['vol']}/{r['file']}"}
+             'a': (smeta.get(cid) or {}).get('a') or author_of(r), 'op': ops}
         if f[2]:
             e['k'] = f[2][:6]
         if f[4]:
@@ -435,17 +480,13 @@ def do_index(st):
             e['sc'] = f[3]
         if cb:
             e['cb'] = len(cb)
-        if r.get('ocr') is not None and r['ocr'] < 0.6:
-            e['ocr'] = round(r['ocr'], 2)
         ix[decade(r.get('date'))].append(e)
         later = sorted(cb.items(), key=lambda kv: (-(flags.get(kv[0]) or [0])[0], -kv[1], meta[kv[0]].get('date') or ''))
         out_l, seen = [], set()
-        for cite, tgt, path in outs.get(cid, []):          # the court's own earlier decisions it cites
-            if not tgt or tgt in seen:
-                continue
-            seen.add(tgt)
-            t = meta[tgt]
-            out_l.append(tgt)
+        for tgt in outs.get(cid, []):                      # the court's own decisions it cites, most mentioned first
+            if tgt not in seen:
+                seen.add(tgt)
+                out_l.append(tgt)
         rec = {}
         if later:
             rec['n'] = len(later)
@@ -494,7 +535,7 @@ def do_index(st):
     last = max((y for y, v in years.items() if v[0]), default='')
     cur.setdefault('courts', {})[st] = {'name': cfg['court'], 'state': cfg['name'], 'bb': cfg['bb'], 'n': allc, 'nc': con, 'nf': fed,
                                         'from': first, 'to': last, 'dec': {k: v for k, v in sorted(dec.items())},
-                                        'src': SRC, 'rep': cfg['reporters']}
+                                        'src': SRC, 'cl': cfg['cl_court']}
     cur['updated'] = time.strftime('%Y-%m-%d')
     atomic_write(p, 'window.STATE_COURTS=' + json.dumps(cur, ensure_ascii=False, separators=(',', ':')) + ';')
     size += os.path.getsize(p)
@@ -503,7 +544,8 @@ def do_index(st):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--fetch', metavar='ST')
+    ap.add_argument('--extract', metavar='ST')
+    ap.add_argument('--dumps', help='folder of the CourtListener bulk files (default data/raw/cl-bulk)')
     ap.add_argument('--flag', metavar='ST')
     ap.add_argument('--sample', nargs=2, metavar=('ST', 'N'))
     ap.add_argument('--shards', metavar='ST')
@@ -513,11 +555,11 @@ def main():
     ap.add_argument('--all', metavar='ST')
     ap.add_argument('--workers', type=int, default=4)
     a = ap.parse_args()
-    for v in (a.fetch, a.flag, a.shards, a.index, a.all, a.sample and a.sample[0]):
+    for v in (a.extract, a.flag, a.shards, a.index, a.all, a.sample and a.sample[0]):
         if v and v not in STATES:
             ap.error(f'unknown state {v!r}; known: {", ".join(STATES)}')
-    if a.fetch or a.all:
-        do_fetch(a.fetch or a.all)
+    if a.extract or a.all:
+        do_extract(a.extract or a.all, a.dumps)
     if a.flag or a.all:
         do_flag(a.flag or a.all, a.workers)
     if a.sample:
@@ -528,7 +570,7 @@ def main():
         do_index(a.index or a.all)
     if a.upload:
         do_upload()
-    if not any([a.fetch, a.flag, a.sample, a.shards, a.index, a.upload, a.all]):
+    if not any([a.extract, a.flag, a.sample, a.shards, a.index, a.upload, a.all]):
         ap.print_help()
 
 
