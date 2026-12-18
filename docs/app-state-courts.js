@@ -1,0 +1,200 @@
+/* Cases > State courts (PLANS/duet-state-cases.md): state supreme court decisions on constitutional questions, one state so far
+   (Illinois, 1819-2011, from the Caselaw Access Project). Loaded on first visit to #/state-courts or #/state-court/... by app.js.
+   Data (scripts/build_state_cases.py): data/state-courts.js (counts per court and decade), data/state-court-index/<st>-<decade>.js
+   (one entry per constitutional decision), data/state-court-cite/<st>-<decade>.js (citing and cited decisions of the same court),
+   opinion text on the R2 mirror (state/op/<st>/<year>/<id>.js) shown with the opinion reader (app-opinion.js). */
+(function () {
+  const C = window.LexCore;
+  const { app, esc, fmt, hashFor, loadData, loadScriptOnce, courtSwitch, fmtDate } = C;
+  const R2 = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/state/op/';
+  const CAP = 'https://static.case.law/';
+  const SRC = '<span style="font-size:13px;color:var(--ink-3)">Source: <a href="https://case.law/" target="_blank" rel="noopener">Caselaw Access Project</a> (Harvard Law School Library); the opinions are public domain. Which decisions are constitutional is found by a word search, not by an editor.</span>';
+  const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth',
+    'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third',
+    'Twenty-fourth', 'Twenty-fifth', 'Twenty-sixth', 'Twenty-seventh'];
+  const roman = n => { let r = '', v = +n; for (const [k, s] of [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (v >= k) { r += s; v -= k; } return r || String(n); };
+  // U.S. Constitution clause ids (same scheme as the circuit pages): am14s1, a1s8c3, a6c2
+  function clause(id) {
+    let m = /^am(\d+)(?:s(\d+))?$/.exec(id);
+    if (m) return `${ORD[m[1] - 1] || 'Amendment ' + m[1]} Amendment${m[2] ? ', § ' + m[2] : ''}`;
+    m = /^a(\d)s(\d+)(?:c(\d+))?$/.exec(id);
+    if (m) return `Art. ${roman(m[1])}, § ${m[2]}${m[3] ? ', cl. ' + m[3] : ''}`;
+    m = /^a(\d)c(\d+)$/.exec(id);
+    if (m) return m[1] === '6' && m[2] === '2' ? 'Supremacy Clause' : `Art. ${roman(m[1])}, cl. ${m[2]}`;
+    return id;
+  }
+  // State constitution provisions the opinion names: "1970 1.6" -> Ill. Const. 1970, art. I, § 6; "2.9" -> art. II, § 9 (year not stated)
+  function prov(st, p) {
+    const m = /^(?:(\d{4}) )?(\d+)\.(\d+)$/.exec(p);
+    const bb = (court(st) || {}).bb || st.toUpperCase();
+    return m ? `${bb} Const.${m[1] ? ' ' + m[1] : ''}, art. ${roman(m[2])}, § ${m[3]}` : p;
+  }
+  const OPN = { majority: 'Opinion of the court', 'per curiam': 'Per curiam', unanimous: 'Opinion of the court', plurality: 'Plurality', concurrence: 'Concurrence', dissent: 'Dissent', 'concurring-in-part-and-dissenting-in-part': 'Concurring in part, dissenting in part', rehearing: 'On rehearing' };
+
+  let SC = null;
+  const court = st => SC && SC.courts[st];
+  const loadCourts = () => loadData('state-courts', 'STATE_COURTS').then(D => (SC = D)).catch(() => null);
+  const decOf = y => String(y).slice(0, 3) + '0';
+  function loadDecade(st, dec) {
+    const key = `${st}-${dec}`;
+    window.STATE_IX = window.STATE_IX || {};
+    if (window.STATE_IX[key]) return Promise.resolve(window.STATE_IX[key]);
+    return loadScriptOnce(`data/state-court-index/${key}.js`).then(() => window.STATE_IX[key] || []);
+  }
+  function loadCite(st, dec) {
+    const key = `${st}-${dec}`;
+    window.STATE_CITE = window.STATE_CITE || {};
+    if (window.STATE_CITE[key]) return Promise.resolve(window.STATE_CITE[key]);
+    return loadScriptOnce(`data/state-court-cite/${key}.js`).then(() => window.STATE_CITE[key] || {}).catch(() => ({}));
+  }
+  const decades = st => Object.entries((court(st) || {}).dec || {}).filter(([, v]) => v[1]).map(([d]) => d).sort().reverse();
+  const caseHref = (st, e) => `#/state-court/${st}/${(e.d || '').slice(0, 4)}/${e.i}`;
+  const ocrNote = '<span class="tag" title="The Caselaw Access Project rates the scan of this volume as poor: the text may have misread words">Scan quality low</span>';
+
+  function head(crumbs, title, blurb) {
+    return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
+      ${courtSwitch('states')}<h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`;
+  }
+  function card(st, e, showCourt) {
+    const sc = (e.sc || []).length;
+    return `<article class="card case-card cc-card">
+      <div class="card-meta">${showCourt ? `<span class="jn">${esc((court(st) || {}).name || st)}</span>` : ''}${e.c ? `<span${showCourt ? '' : ' class="jn"'}>${esc(e.c)}</span>` : ''}<span>Decided ${esc(fmtDate(e.d))}</span>${e.no ? `<span>No. ${esc(e.no)}</span>` : ''}${e.cb ? `<span title="Later constitutional decisions of the same court that cite it">Cited ${fmt(e.cb)}×</span>` : ''}</div>
+      <h3><a href="${caseHref(st, e)}">${esc(e.n)}</a></h3>
+      ${e.a ? `<p class="abs">Opinion by ${esc(e.a)}.</p>` : ''}
+      <div class="tags">${(e.k || []).slice(0, 3).map(k => `<span class="tag">U.S. ${esc(clause(k))}</span>`).join('')}${(e.ik || []).slice(0, 3).map(p => `<span class="tag">${esc(prov(st, p))}</span>`).join('')}${(e.op || []).includes('dissent') ? '<span class="tag">Dissent</span>' : ''}${sc ? `<span class="tag" title="U.S. Supreme Court decisions this opinion cites">Cites ${sc} U.S. Supreme Court case${sc === 1 ? '' : 's'}</span>` : ''}${e.ocr ? ocrNote : ''}</div>
+    </article>`;
+  }
+  function blurb(st) {
+    const o = court(st);
+    return `${fmt(o.nc)} of the court's ${fmt(o.n)} decisions from ${esc(o.from)} to ${esc(o.to)} turn on a constitutional question, ${fmt(o.nf)} of them on the U.S. Constitution. Each has the full opinion, the decisions of the same court it cites and the later ones that cite it.`;
+  }
+
+  /* #/state-courts: the states covered so far */
+  function viewHome(params) {
+    loadCourts().then(D => {
+      const sts = Object.keys((D && D.courts) || {});
+      if (sts.length === 1) return viewCourt(sts[0], params || new URLSearchParams(), true);
+      app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>State courts</span>', 'State supreme courts',
+        sts.length ? 'Constitutional decisions of the state supreme courts, one state at a time.' : 'No state has been added yet.')}
+        <div class="wrap cc-body"><p class="muted-line" style="margin:12px 0 0">${SRC}</p><div class="cc-grid">${sts.map(st => { const o = D.courts[st]; return `<a class="cc-court" href="#/state-court/${st}"><b>${esc(o.state)}</b><span>${esc(o.name)}, ${esc(o.from)}–${esc(o.to)}</span><em>${fmt(o.nc)} constitutional decisions</em></a>`; }).join('')}</div></div></div>`;
+    });
+  }
+
+  /* #/state-court/<st>?d=<decade>&q=&k=&fed=1: one court, one decade at a time */
+  function viewCourt(st, params, only) {
+    loadCourts().then(() => {
+      const o = court(st);
+      if (!o) return viewNF();
+      const ds = decades(st);
+      const d = ds.includes(params.get('d')) ? params.get('d') : ds[0];
+      const q = (params.get('q') || '').trim(), kf = params.get('k') || '', fed = params.get('fed') === '1';
+      const base = only ? 'state-courts' : 'state-court/' + st;
+      const here = over => hashFor(base, Object.assign({ d: d === ds[0] ? undefined : d, q: q || undefined, k: kf || undefined, fed: fed ? '1' : undefined }, over));
+      const crumbs = `<a href="#/scotus">Cases</a><span>/</span>${only ? '' : '<a href="#/state-courts">State courts</a><span>/</span>'}<span>${esc(o.state)}</span>`;
+      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${only ? 'More states will follow.' : ''} ${SRC}`)}
+        <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Decade" data-keep-scroll>${ds.map(v => `<a href="${hashFor(base, { d: v === ds[0] ? undefined : v, q: q || undefined, fed: fed ? '1' : undefined })}" class="${v === d ? 'on' : ''}">${v}s</a>`).join('')}</div>
+          <form id="sc-form" class="cc-search"><input class="input" id="sc-q" type="search" value="${esc(q)}" placeholder="Case name, justice, citation…" aria-label="Search this decade"></form>
+          <div class="cc-checks"><label class="check"><input type="checkbox" id="sc-fed" ${fed ? 'checked' : ''}> U.S. Constitution only</label></div></div>
+        <div id="sc-list"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
+      document.getElementById('sc-form').addEventListener('submit', ev => { ev.preventDefault(); location.hash = here({ q: document.getElementById('sc-q').value.trim() || undefined }); });
+      document.getElementById('sc-fed').addEventListener('change', ev => { location.hash = here({ fed: ev.target.checked ? '1' : undefined }); });
+      loadDecade(st, d).then(L => {
+        const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+        const list = L.filter(e => (!fed || (e.k || []).length) && (!kf || (e.k || []).includes(kf)) && words.every(w => [e.n, e.no, e.a, e.c].join(' ').toLowerCase().includes(w)));
+        const kc = {}; L.forEach(e => (e.k || []).forEach(k => { kc[k] = (kc[k] || 0) + 1; }));
+        const el = document.getElementById('sc-list'); if (!el) return;
+        el.innerHTML = `<div class="cc-clauses">${Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => `<a class="tag${k === kf ? ' on' : ''}" href="${here({ k: k === kf ? undefined : k })}">U.S. ${esc(clause(k))} <span class="n">${fmt(n)}</span></a>`).join('')}</div>
+          <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> decision${list.length === 1 ? '' : 's'} in the ${esc(d)}s</div></div>
+          ${list.length ? `<div class="cards">${list.map(e => card(st, e)).join('')}</div>` : '<div class="empty"><h3>No decisions found</h3><p>Try another decade or fewer words.</p></div>'}`;
+      }).catch(e => { const el = document.getElementById('sc-list'); if (el) el.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
+    });
+  }
+
+  /* #/state-court/<st>/<year>/<id>?tab=opinion|cited|authorities */
+  function viewCase(st, y, id, params) {
+    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    const dec = decOf(y);
+    Promise.all([loadCourts(), loadDecade(st, dec), loadCite(st, dec), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] }))]).then(([, L, CT, S]) => {
+      const o = court(st), e = L.find(x => String(x.i) === String(id));
+      if (!o || !e) return viewNF();
+      const rec = CT[String(id)] || {}, G = CT._g || {};
+      const byId = new Map(S.cases.map(c => [c.id, c]));
+      const sc = (e.sc || []).map(i => byId.get(i)).filter(Boolean);
+      const later = (rec.l || []).filter(r => G[r[0]]), cited = (rec.o || []).filter(i => G[i]);
+      let tab = params.get('tab') || '';
+      const TABS = [['', 'Overview'], ['opinion', 'Opinion'], ...(later.length ? [['cited', `Cited by <span class="muted">${fmt(rec.n || later.length)}</span>`]] : []), ['authorities', 'Authorities']];
+      if (!TABS.some(t => t[0] === tab)) tab = '';
+      const href = k => `#/state-court/${st}/${y}/${id}${k ? '?tab=' + k : ''}`;
+      const capHtml = e.p ? `${CAP}${e.p.split('/').slice(0, 2).join('/')}/html/${e.p.split('/')[2]}.html` : '';
+      const gLink = (gid, extra) => { const g = G[gid]; return `<a href="#/state-court/${st}/${esc(g[0])}/${esc(gid)}"><i>${esc(g[1])}</i></a> <span class="muted">${esc([g[2], g[0]].filter(Boolean).join(' · '))}${g[3] ? '' : ' · not on this site yet'}</span>${extra || ''}`; };
+      const opNames = [...new Set((e.op || []).map(k => OPN[k] || 'Other'))];
+      app.innerHTML = `<div class="fade-in"><div class="article${tab ? ' article-wide' : ''}">
+        <div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/state-courts">State courts</a><span>/</span><a href="#/state-courts">${esc(o.state)}</a><span>/</span><a href="${hashFor('state-courts', { d: dec })}">${esc(dec)}s</a></div>
+        <h1>${esc(e.n)}</h1>
+        <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(o.name)} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · No. ' + esc(e.no) : ''}</div>
+        <div class="case-acts" id="sc-cite"></div>
+        <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
+        <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
+          <dl class="kv cc-meta">
+            ${e.a ? `<dt>Opinion by</dt><dd>${esc(e.a)}</dd>` : ''}
+            <dt>Authority</dt><dd>Decision of the state's highest court: binding on the courts of ${esc(o.state)} on questions of ${esc(o.state)} law. On the U.S. Constitution it binds only until the U.S. Supreme Court decides otherwise, and other courts treat it as persuasive. This site has not checked whether later decisions overruled it.</dd>
+            ${opNames.length ? `<dt>Opinions</dt><dd>${opNames.map(esc).join(', ')}</dd>` : ''}
+            ${(e.k || []).length ? `<dt>U.S. Constitution</dt><dd>${e.k.map(k => `<a class="tag" href="${esc(hashFor('corner/constitution', { c: k }))}">${esc(clause(k))}</a>`).join(' ')}</dd>` : ''}
+            ${(e.ik || []).length ? `<dt>${esc(o.state)} Constitution</dt><dd>${e.ik.map(p => `<span class="tag">${esc(prov(st, p))}</span>`).join(' ')}<span class="muted-line" style="font-size:12px;display:block">Provisions the opinion names, found by a word search</span></dd>` : ''}
+            ${sc.length ? `<dt>U.S. Supreme Court</dt><dd>Cites ${sc.length} U.S. Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
+            ${later.length ? `<dt>Cited by</dt><dd><a href="${esc(href('cited'))}" data-go="cited">${fmt(rec.n || later.length)} later decision${(rec.n || later.length) === 1 ? '' : 's'} of the ${esc(o.name)}</a></dd>` : ''}
+          </dl>
+          ${e.ocr ? `<p class="muted-line">${ocrNote} The text comes from a scan that the Caselaw Access Project rates as poor, so some words may be misread. Check the court's printed report before quoting it.</p>` : ''}
+          <div class="briefs">
+            <a class="brief" href="${esc(href('opinion'))}" data-go="opinion"><b>Read the opinion</b><span>Full text with the cited U.S. Supreme Court cases and constitutional provisions linked</span><em>Opinion →</em></a>
+            ${capHtml ? `<a class="brief" href="${esc(capHtml)}" target="_blank" rel="noopener"><b>Caselaw Access Project</b><span>The scanned report's text, with its page numbers</span><em>static.case.law ↗</em></a>` : ''}
+          </div>
+          <p class="muted-line cc-src">${SRC} The reporter's headnotes and summary are left out: only the court's own opinions are shown.</p>
+        </div>
+        <div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>
+        ${later.length ? `<div class="case-panel" data-panel="cited"${tab === 'cited' ? '' : ' hidden'}>
+          <p class="muted-line">Later decisions of the ${esc(o.name)} that cite this one: constitutional decisions first, then by how often they cite it.${rec.n > later.length ? ` Showing ${fmt(later.length)} of ${fmt(rec.n)}.` : ''} Citations of the same court only; citing does not tell whether a later decision followed or questioned it.</p>
+          <ul class="cc-sclist">${later.map(r => `<li>${gLink(r[0], ` <span class="muted">· ${fmt(r[1])} mention${r[1] === 1 ? '' : 's'}</span>`)}</li>`).join('')}</ul></div>` : ''}
+        <div class="case-panel" data-panel="authorities"${tab === 'authorities' ? '' : ' hidden'}>
+          ${sc.length ? `<h2 class="cc-h2">U.S. Supreme Court</h2><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>` : ''}
+          ${cited.length ? `<h2 class="cc-h2">${esc(o.name)}</h2><ul class="cc-sclist">${cited.map(i => `<li>${gLink(i)}</li>`).join('')}</ul>${rec.on > cited.length ? `<p class="muted-line">Showing ${fmt(cited.length)} of ${fmt(rec.on)}.</p>` : ''}` : ''}
+          ${sc.length || cited.length ? '' : '<p class="muted-line">No citations to the U.S. Supreme Court or to earlier decisions of this court were found.</p>'}
+          <p class="muted-line" style="font-size:13px">Decisions this opinion cites, as the Caselaw Access Project matched them. Statutes and other courts' decisions are in the opinion text.</p>
+        </div>
+        </div></div></div>`;
+      const citeFor = pin => window.LexCite && LexCite.build({ name: e.n, cite: e.c, date: e.d, court: '', pin });
+      if (window.LexCite) { LexCite.pinSource = null; LexCite.button(document.getElementById('sc-cite'), citeFor); }
+      let opShown = false;
+      const showTab = k => {
+        app.querySelectorAll('.case-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
+        app.querySelectorAll('.case-tabs [data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
+        app.querySelector('.article').classList.toggle('article-wide', !!k);
+        if (k === 'opinion' && !opShown) {
+          opShown = true;
+          const el = app.querySelector('[data-panel="opinion"]');
+          const fb = `The opinion text could not be loaded. ${capHtml ? 'The Caselaw Access Project copy is linked on the Overview tab.' : ''}`;
+          const go = () => window.LC_OPINION.show(el, { id: `s/${st}/${id}`, n: e.n }, {
+            file: `${R2}${st}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: `(${(e.d || '').slice(0, 4)})`, citeFor, hashFor, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData, fallback: fb
+          });
+          if (window.LC_OPINION) go();
+          else loadScriptOnce('app-opinion.js').then(go).catch(() => { el.innerHTML = `<p class="muted-line">${esc(fb)}</p>`; });
+        }
+      };
+      app.querySelectorAll('.case-tabs [data-tab], [data-go]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); const k = a.dataset.tab ?? a.dataset.go; history.replaceState(null, '', href(k)); showTab(k); }));
+      if (tab) showTab(tab);
+      document.title = `${e.n} (${o.bb} ${y}) · Lex Constitutio`;
+    }).catch(() => viewNF());
+  }
+  function viewNF() {
+    app.innerHTML = `<div class="fade-in">${head('<a href="#/state-courts">State courts</a>', 'Decision not found', 'This decision is not in the state court index. <a href="#/state-courts">Browse the state courts →</a>')}</div>`;
+  }
+
+  window.LexStateCourts = {
+    view(seg, params) {
+      if (seg[0] === 'state-courts' || !seg[1]) return viewHome(params);
+      if (seg[3]) return viewCase(seg[1], seg[2], seg[3], params);
+      return viewCourt(seg[1], params);
+    }
+  };
+})();
