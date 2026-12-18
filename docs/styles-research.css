@@ -109,3 +109,4 @@
 [data-theme="dark"] .bc-ok { color: #8fd19e; }
 [data-theme="dark"] .bc-list li.bc-bad { border-left-color: #6b5420; }
 .rp-export { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
+.rp-quotes blockquote { margin: 0 0 4px; font: 16px/1.5 var(--serif); color: var(--ink); }

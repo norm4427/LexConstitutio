@@ -331,7 +331,7 @@
       if (!box.contains(r.commonAncestorContainer) || r.toString().trim().length < 3) return hideQ();
       if (!qbtn) {
         qbtn = document.createElement('div'); qbtn.className = 'op-quote'; qbtn.hidden = true;
-        qbtn.innerHTML = '<button type="button" data-q="quote">❝ Copy quote with citation</button><button type="button" data-q="cite" title="Copy the citation with the page this passage is on">Pin cite</button><button type="button" data-q="link" title="Copy a link to this passage">Link</button>';
+        qbtn.innerHTML = '<button type="button" data-q="quote">❝ Copy quote with citation</button><button type="button" data-q="cite" title="Copy the citation with the page this passage is on">Pin cite</button><button type="button" data-q="link" title="Copy a link to this passage">Link</button><button type="button" data-q="proj" title="Keep this quotation, with its citation and a link, in one of your research projects">+ Project</button>';
         qbtn.addEventListener('mousedown', e => e.preventDefault());   // keep the selection
         qbtn.addEventListener('click', e => {
           const b = e.target.closest('[data-q]'); if (!b) return;
@@ -347,6 +347,27 @@
             const label = exact ? 'passage' : 'paragraph';
             const reason = exact ? '' : 'No unique passage link. ';
             copyText(url).then(ok => { showPop(b, reason + (ok ? `Copied a link to this ${label}.` : `Link to this ${label}: <span class="op-qtext">${esc(url)}</span>`)); if (ok) hidePop(3000); });
+            return;
+          }
+          if (b.dataset.q === 'proj') {
+            // keep the quotation in a research project (cl-folders projects[].quotes; shown and exported by app-projects.js)
+            const FK = 'cl-folders';
+            let F; try { F = JSON.parse(localStorage.getItem(FK)) || {}; } catch (err) { F = {}; }
+            const P = F.projects || [];
+            const q = quoteFor(r2), hit = passage(d, selectedText(r2));
+            const pp = [...root.querySelectorAll(`#op${cur} p`)].find(el => r2.intersectsNode(el));
+            const full = !hit.error && hit.oi === cur ? passageHref(location.hash.split('?')[0], hit) : pp ? linkWith('para', pp.id.split('-p')[1]) : location.hash;
+            const h = String(full).replace(location.origin + location.pathname, '');
+            if (!P.length) { showPop(b, 'You have no research projects yet. <a href="#/saved?tab=projects">Create one in My list →</a>'); return; }
+            showPop(b, `<b>Add this quotation to</b><div class="op-projs">${P.slice(0, 12).map((x, i) => `<button type="button" data-addq="${i}">${esc(x.name)}</button>`).join('')}</div>`);
+            pop.querySelectorAll('[data-addq]').forEach(btn => btn.addEventListener('click', () => {
+              let G; try { G = JSON.parse(localStorage.getItem(FK)) || {}; } catch (err) { G = {}; }
+              const x = (G.projects || []).find(y => y.id === P[+btn.dataset.addq].id);
+              if (!x) { showPop(btn, 'That project changed in another tab. Reload and try again.'); return; }
+              x.quotes = [{ t: q.text, c: q.cite.slice(q.text.length + 3).replace(/\.$/, ''), h, at: Date.now() }, ...(x.quotes || [])].slice(0, 300);
+              try { localStorage.setItem(FK, JSON.stringify(G)); } catch (err) { showPop(btn, 'Could not save: this browser’s storage is full or blocked.'); return; }
+              showPop(btn, `Added to <a href="#/saved?tab=projects&id=${encodeURIComponent(x.id)}">${esc(x.name)}</a>.`); hidePop(3500);
+            }));
             return;
           }
           if (b.dataset.q === 'cite') {
