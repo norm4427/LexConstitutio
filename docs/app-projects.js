@@ -112,7 +112,7 @@
         t.innerHTML = n.h;
         const text = t.content.textContent.trim();
         return { id: noteKey(n), label: [...new Set([n.title, n.chLabel])].filter(Boolean).join(' · '),
-          url: n.href, detail: text.length > 220 ? text.slice(0, 219) + '…' : text };
+          url: n.href, detail: text.length > 220 ? text.slice(0, 219) + '…' : text, full: text };
       }),
       books: d.books.map(b => {
         const count = b.items.filter(x => x.c).length;
@@ -131,9 +131,10 @@
     const project = id ? projects.find(p => p.id === id) : projects[0];
     const $ = selector => root.querySelector(selector);
     const row = x => `<span>${esc(x.label)}${x.detail ? `<small>${esc(x.detail)}</small>` : ''}</span>`;
+    const chosen = k => { const links = new Set(project[k]); return items[k].filter(x => links.has(x.id) || (k === 'articles' && project.folders.includes(x.folder))); };
     function section(k) {
       const [name, url] = types[k], links = new Set(project[k]);
-      const selected = items[k].filter(x => links.has(x.id) || (k === 'articles' && project.folders.includes(x.folder)));
+      const selected = chosen(k);
       items[k].forEach(x => links.delete(x.id));
       if (!selected.length && !links.size) return '';
       return `<section class="rp-group"><h3>${name} <small>${selected.length}</small></h3>
@@ -153,7 +154,9 @@
           ${project ? '<button class="btn btn-ghost btn-sm" id="rp-edit">Edit project</button>' : ''}
         </div>
         ${project ? `<h2>${esc(project.name)}</h2>${project.memo ? `<p class="rp-memo">${esc(project.memo)}</p>` : ''}
-          ${sections || '<p>Choose Edit project to link items from My list.</p>'}` :
+          ${project.outline ? `<section class="rp-group rp-outline"><h3>Outline</h3><p class="rp-memo">${esc(project.outline)}</p></section>` : ''}
+          ${sections || '<p>Choose Edit project to link items from My list.</p>'}
+          <div class="rp-bar rp-export"><span>Export this project:</span><button class="btn btn-ghost btn-sm" id="rp-md">Markdown</button><button class="btn btn-ghost btn-sm" id="rp-html">Web page (HTML)</button></div>` :
           `<h2>${id ? 'Project unavailable in this browser' : 'Start with a research question'}</h2>
            <p>Create a project and select the materials you want to keep together. Link a folder to include any articles you save there later.</p>`}
         <div class="rp-links">Browse ${[['Saved items', '#/saved'], types.notes, types.books].map(([label, url]) => `<a href="${url}">${label}</a>`).join(' · ')}</div>
@@ -167,6 +170,23 @@
     if (projects.length) $('#rp-select').onchange = e => { if (e.target.value) location.hash = href(e.target.value); };
     $('#rp-new').onclick = () => edit(null);
     if (project) $('#rp-edit').onclick = () => edit(project);
+    // export one project: its question, outline and linked materials with links back to the site
+    const abs = u => u && u.startsWith('#/') ? location.origin + '/' + u : u || '';
+    const fname = ext => 'lex-project-' + (project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled') + '.' + ext;
+    const parts = () => keys.map(k => [types[k][0], chosen(k)]).filter(([, xs]) => xs.length);
+    if (project) $('#rp-md').onclick = () => {
+      const md = s => String(s || '').replace(/([\\`*_[\]])/g, '\\$1');
+      const out = [`# ${md(project.name)}`, project.memo ? '\n' + md(project.memo) : '', project.outline ? '\n## Outline\n\n' + project.outline : '',
+        ...parts().map(([name, xs]) => `\n## ${name}\n\n` + xs.map(x => `- ${x.url ? `[${md(x.label)}](${abs(x.url)})` : md(x.label)}${(x.full || x.detail) ? `  \n  ${md(x.full || x.detail).replace(/\n+/g, ' ')}` : ''}`).join('\n')),
+        `\n---\nExported from Lex Constitutio (${location.origin}) on ${new Date().toISOString().slice(0, 10)}.\n`];
+      download(fname('md'), out.filter(Boolean).join('\n'), 'text/markdown');
+    };
+    if (project) $('#rp-html').onclick = () => {
+      const body = `<h1>${esc(project.name)}</h1>${project.memo ? `<p style="white-space:pre-wrap">${esc(project.memo)}</p>` : ''}${project.outline ? `<h2>Outline</h2><p style="white-space:pre-wrap">${esc(project.outline)}</p>` : ''}`
+        + parts().map(([name, xs]) => `<h2>${esc(name)}</h2><ul>${xs.map(x => `<li>${x.url ? `<a href="${esc(abs(x.url))}">${esc(x.label)}</a>` : esc(x.label)}${(x.full || x.detail) ? `<br><small>${esc(x.full || x.detail)}</small>` : ''}</li>`).join('')}</ul>`).join('')
+        + `<hr><p><small>Exported from <a href="${esc(location.origin)}">Lex Constitutio</a> on ${new Date().toISOString().slice(0, 10)}.</small></p>`;
+      download(fname('html'), `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(project.name)}</title><style>body{font:16px/1.5 Georgia,serif;max-width:46rem;margin:2rem auto;padding:0 1rem}small{color:#555}li{margin:.5rem 0}</style></head><body>${body}</body></html>`, 'text/html');
+    };
     $('#rp-download').onclick = () => {
       const current = snapshot();
       download('lex-research-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(current, null, 1), 'application/json');
@@ -228,6 +248,7 @@
       dialog.innerHTML = `<form><h2 id="rp-title">${p ? 'Edit project' : 'New project'}</h2>
         <label>Project name<input required class="input" name="title" autofocus value="${esc(p?.name)}"></label>
         <label>Research question or notes<textarea class="input" rows="2" name="memo">${esc(p?.memo)}</textarea></label>
+        <label>Outline <small>Headings and points for your paper or memo, one per line</small><textarea class="input" rows="6" name="outline">${esc(p?.outline)}</textarea></label>
         ${groups ? `<p>Link a folder to include its current and future articles. Unchecking an item only removes the link.</p>
           <input class="input" type="search" aria-label="Filter materials" placeholder="Filter materials">
           <div class="rp-choices">${groups}<p hidden>No matches</p></div>` :
@@ -251,7 +272,7 @@
         e.preventDefault();
         const form = new FormData(e.target), name = form.get('title').trim();
         if (!name) { $('input[name=title]').focus(); return; }
-        const updated = { id: p?.id || crypto.randomUUID(), name, memo: form.get('memo').trim() };
+        const updated = { id: p?.id || crypto.randomUUID(), name, memo: form.get('memo').trim(), outline: form.get('outline').replace(/\s+$/, '') };
         for (const k of keys) updated[k] = form.getAll(k);
         save(p ? projects.map(x => x === p ? updated : x) : [updated, ...projects], updated.id);
       };

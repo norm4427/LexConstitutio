@@ -26,7 +26,7 @@ Features track
 3. citator gaps: circuit questioned/limited flags, hand-checked sample for missed negative treatment (binding vs persuasive
    labels done Dec 18) (M)
 4. opinion reader coverage: the remaining Supreme Court opinions into the reader (M; passage links and "cited N×" page marks done)
-5. research projects: quotations and outline in a project, Markdown/HTML export, backup and re-import, tags (M)
+5. research projects: quotation straight from a reader into a project, tags (outline, export, backup done) (M)
 6. circuit courts phase 4 and older years (Major Project below)
 7. then, in order: follow and alerts (M); scholarship maps (L); doctrine evolution and argument maps (L); structured article
    summaries (M, local model); interpretive-method tags (L, local model); justice profiles (M); statute history (L, PC only);
