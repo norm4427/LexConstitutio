@@ -207,7 +207,7 @@
         ${o.p.map((p, pi) => lead(o, pi) ? '' : `<p id="op${oi}-p${pi}"${p[5] ? ' class="op-bq"' : ''}>${paraHtml(p, oi, true)}</p>`).join('')}
         ${o.fn.length ? `<details class="op-notes"><summary>Footnotes (${o.fn.length})</summary>${o.fn.map((f, fi) => `<div class="op-note" id="op${oi}-n${fi}"><b>${esc(f[0])}</b> ${f[1].map(q => `<span>${paraHtml(q, oi, false)}</span>`).join(' ')}</div>`).join('')}</details>` : ''}
       </section>`).join('')}</div>
-      <p class="op-src">Text: ${esc(d.src)}. [*N] marks the start of page N of ${esc(d.cite.replace(/ \d+$/, ''))}; tap it to copy a pin cite or a link to that page. Select any passage to copy it as a quotation with its citation, or to copy a pin cite. Links to cases, statutes, constitutional clauses and law review articles are matched automatically by citation. Check quotations against the official report.</p>
+      <p class="op-src">Text: ${esc(d.src)}${/Caselaw Access Project/.test(d.src || '') ? ' (read by OCR from the printed volume and corrected, so scanning errors are possible)' : /supremecourt\.gov/.test(d.src || '') ? ' (taken from the Court’s own PDF, not OCR)' : ''}. [*N] marks the start of page N of ${esc(d.cite.replace(/ \d+$/, ''))}; tap it to copy a pin cite or a link to that page. Select any passage to copy it as a quotation with its citation, or to copy a pin cite. Links to cases, statutes, constitutional clauses and law review articles are matched automatically by citation. Check quotations against the official report.</p>
     </div>`;
     const root = panel.querySelector('.op-reader');
     // Keep the opinion and author visible below the site's sticky header after a passage jump.
