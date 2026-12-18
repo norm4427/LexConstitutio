@@ -8,19 +8,22 @@ group; S = a day or two, M = about a week, L = several weeks.
 Rules that apply to every item: only sourced, free-to-reuse material; AI output labelled and quotes checked; no accounts, no
 server (the site is static), so nothing needs sign-in, sync or email.
 
+Items marked **[Codex]** are built by the owner in Codex. Claude sessions must not start or edit them; the owner says when
+one is done, then Claude reviews it. The same list is at the top of `Storyboard.txt`.
+
 ## A. Small wins (S each)
 
-1. **Find in this document.** A find bar with match count and next/previous in the opinion reader, statute reader and book
+1. **[Codex]** **Find in this document.** A find bar with match count and next/previous in the opinion reader, statute reader and book
    reader (only the PDF viewer has one today).
 2. **Case previews on every case link.** The opinion reader already shows a hover/tap card for cited cases; reuse it for case
    links everywhere else (search results, citing lists, doctrine pages): name, court, year, short holding with its source, and
    the citator flag.
-3. **Recently viewed.** A local list of the last cases, articles, statutes and books opened, in My list, with clear/delete.
+3. **[Codex]** **Recently viewed.** A local list of the last cases, articles, statutes and books opened, in My list, with clear/delete.
    (Today only articles marked read are kept.)
 4. **Coverage and source notes.** On citator flags and citing lists say what was checked and when, and that no flag does not
    mean good law; on readers, name the text source and whether it is OCR.
-5. **Keyboard shortcuts.** "/" to focus search, keys to move between tabs and search hits; a "?" panel listing them.
-6. **More export formats.** CSL-JSON next to the existing CSV, RIS and BibTeX, and export of a whole folder or casebook at once.
+5. **[Codex]** **Keyboard shortcuts.** "/" to focus search, keys to move between tabs and search hits; a "?" panel listing them.
+6. **[Codex]** **More export formats.** CSL-JSON next to the existing CSV, RIS and BibTeX, and export of a whole folder or casebook at once.
 7. **Phone pass.** Touch targets, fewer taps to the main research actions, checked at phone width in light and dark.
 
 ## B. Bigger projects (in priority order)
@@ -63,13 +66,39 @@ server (the site is static), so nothing needs sign-in, sync or email.
 16. **Research assistant phase 3 (L).** Approved Dec 11-14 (incl. the in-browser model test); check its status in
     PLANS/research-assistant.md before starting. Synthesis across sources, searching only a chosen project or casebook.
 
-## C. Parked (keep the idea, don't start)
+## C. New free sources (from the Dec 18 Westlaw inventory check)
+
+The owner's two Westlaw title lists (4,278 legal titles) were sorted by whether a free, reusable copy exists: about 19% have a
+free public-domain equivalent, about 28% are in-copyright journals we can only index and link, about 11% are partly free,
+about 35% are West's own editorial material (never usable) and about 7% are foreign or out of scope. Per-title verdicts:
+`ops/westlaw-free-sources.csv`. In priority order:
+
+1. **State appellate case law (L).** State supreme and appellate court opinions from CourtListener bulk data and the
+   Caselaw Access Project (CC0), constitutional cases first, in the circuit-case format with citing references; never West
+   headnotes or synopses. The biggest free gap (about 50 Westlaw databases).
+2. **Federal bills and legislative history (M to L, PC only).** Bills, public laws, Statutes at Large, committee reports and
+   the Congressional Record from govinfo and congress.gov, linked to U.S. Code sections. Shares work with statute history (B13).
+3. **More constitutional-law journals (M per wave).** About 100 con-law journals Westlaw carries are not in
+   `scripts/sources.tsv` or `sources_new.tsv`; check them against every journal on the site, then add in waves of about 30
+   under the more-journals Major Project. Index and link only.
+4. **[Codex] Code of Federal Regulations reader (M, PC only).** Every title and part from govinfo/eCFR bulk XML, same format
+   as the U.S. Code reader, linked from "related regulations".
+5. **[Codex] State court rules (M).** Civil, criminal, appellate and evidence rules from state court sites; skip any state
+   whose terms forbid reuse.
+6. **[Codex] State attorney general opinions (M).** Constitutional opinions from AG sites, largest states first, linked to
+   the statutes and cases they cite; skip any state whose terms forbid reuse.
+
+Not worth doing: state administrative codes (low constitutional value, many states restrict reuse), agency decisions, state
+trial filings and dockets (no free source), federal trial filings beyond RECAP (CourtListener quota), West editorial material,
+foreign law.
+
+## D. Parked (keep the idea, don't start)
 
 - **Quotation and brief-to-opinion tracing**: tracing quotes between opinions is doable; comparing briefs needs brief texts
   whose reuse terms are unclear.
 - **Constitutional hypotheticals**: AI-written scenarios carry accuracy risk; the Socratic quizzes cover some of it.
 - **Reader prediction game**: the Forecast record already scores the model; a reader game adds little.
-- **Usage measurement**: needs a third-party analytics script; owner to decide whether to add a privacy-friendly one.
+- **Usage measurement**: needs a third-party analytics script; owner to decide whether to add a privacy-friendly one (e.g. GoatCounter, no cookies).
 
 ## Already on the site or dropped (do not rebuild)
 
