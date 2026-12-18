@@ -1,0 +1,578 @@
+"""State appellate case law, one-state pilot (PLANS/duet-state-cases.md): the Supreme Court of Illinois's constitutional
+decisions from CourtListener's public bulk files (Free Law Project; data CC0, opinions public domain), in the circuit-case
+format: index entries per decade, a case page with the opinion in the site's reader, the Supreme Court cases and Illinois
+decisions it cites, and the later Illinois Supreme Court decisions that cite it.
+
+  python scripts/circuit_bulk.py download             the quarterly dumps (dockets, opinion-clusters, opinions; ~63 GB, resumable)
+                                                      into data/raw/cl-bulk/, shared with the circuit pages; skip when present
+  python scripts/build_state_cases.py --extract il    dockets + clusters + citations + opinions dumps -> the court's decisions,
+                                                      data/raw/statecourts/cl/il/cases-<decade>.jsonl.gz (one pass over each dump)
+  python scripts/build_state_cases.py --flag il       constitutional filter -> data/raw/statecourts/il/flags.json
+  python scripts/build_state_cases.py --sample il 60  random flagged / unflagged decisions with snippets -> data/raw/statecourts/il/flag_sample.md
+  python scripts/build_state_cases.py --shards il     opinion reader shards for flagged decisions -> data/raw/statecourts/shards/il/<year>/<id>.js
+  python scripts/build_state_cases.py --index il      docs/data/state-courts.js, docs/data/state-court-index/il-<decade>.js,
+                                                      docs/data/state-court-cite/il-<decade>.js (cited-by lists)
+  python scripts/build_state_cases.py --upload        gzip the shards to r2:opinions/state/op/ (r2_opinions_sync.py state; PC only)
+  python scripts/build_state_cases.py --all il        extract, flag, shards, index
+
+No web requests: everything is read from the bulk files circuit_bulk.py downloads (storage.courtlistener.com, the Free Law
+Project's documented bulk-data host). Only the opinions are used: CourtListener's syllabus, headnote and summary fields are
+not read, so no reporter's or West editorial material reaches the site. Ids are CourtListener cluster ids. Run from the
+repo root.
+"""
+import argparse, collections, glob, gzip, json, os, random, re, sys, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+ROOT = 'data/raw/statecourts'
+DOCS = 'docs/data'
+SRC = 'CourtListener (Free Law Project); opinions public domain'
+RULES = 3                     # bump when the filter changes (3: CourtListener text)
+
+STATES = {
+    'il': {'name': 'Illinois', 'court': 'Supreme Court of Illinois', 'short': 'Illinois Supreme Court', 'bb': 'Ill.', 'cl_court': 'ill'},
+}
+
+
+def log(*a):
+    print(time.strftime('%Y-%m-%d %H:%M:%S'), *a, flush=True)
+
+
+def atomic_write(path, s):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + '.tmp', 'w', encoding='utf-8', newline='') as f:
+        f.write(s)
+    os.replace(path + '.tmp', path)
+
+
+# ---------------------------------------------------------------- extract from the CourtListener bulk files
+
+def cl_dir(st):
+    return os.path.join(ROOT, 'cl', st)
+
+
+def decade(d):
+    return (d or '0000')[:3] + '0'
+
+
+RX_CLLINK = re.compile(r'href="/opinion/(\d+)/')
+# CourtListener citation types: 1 federal, 2 state, 3 state regional, 4 specialty, 5 Supreme Court early, 6 Lexis, 7 West, 8 neutral
+CITE_ORDER = {'8': 0, '2': 1, '5': 2, '1': 3, '3': 4, '4': 5, '7': 6, '6': 7}
+
+
+def best_cite(cs):
+    """The Bluebook-preferred citation: the public-domain one ("2011 IL 110000"), else the official state reporter."""
+    return min(cs, key=lambda c: CITE_ORDER.get(c[1], 9))[0] if cs else ''
+
+
+def do_extract(st, dumps=None):
+    """One pass over each dump. Dockets of the court -> its clusters (published) -> their citations -> their opinions.
+    Opinion rows are spooled per decade, then joined to their cluster and written as one JSON line per decision."""
+    import circuit_bulk as cb
+    if dumps:
+        cb.RAW = dumps
+    court = STATES[st]['cl_court']
+    missing = [cb.fname(t) for t in ('dockets', 'opinion-clusters', 'citations', 'opinions') if not os.path.exists(os.path.join(cb.RAW, cb.fname(t)))]
+    if missing:
+        sys.exit('missing in ' + cb.RAW + ': ' + ', '.join(missing) + '\n  python scripts/circuit_bulk.py download   (citations: the clusters stage of circuit_bulk.py fetches it)')
+    dk = {}
+    for r in cb.rows('dockets'):
+        if r.get('court_id') == court:
+            dk[r['id']] = r.get('docket_number') or ''
+    log('extract: dockets', len(dk))
+    cl, skipped = {}, collections.Counter()
+    for r in cb.rows('opinion-clusters'):
+        d = r.get('docket_id')
+        if d not in dk:
+            continue
+        if r.get('precedential_status') != 'Published':
+            skipped[r.get('precedential_status') or '?'] += 1
+            continue
+        cl[r['id']] = {'id': r['id'], 'date': r.get('date_filed') or '', 'name': r.get('case_name') or r.get('case_name_short') or '',
+                       'full': r.get('case_name_full') or '', 'docket': dk[d], 'judges': r.get('judges') or '', 'cites': [], 'ops': [], 'to': {}}
+    log('extract: published clusters', len(cl), 'left out', dict(skipped))
+    for r in cb.rows('citations'):
+        c = cl.get(r.get('cluster_id'))
+        if c is not None:
+            c['cites'].append([f"{r.get('volume')} {r.get('reporter')} {r.get('page')}", str(r.get('type') or '')])
+    os.makedirs(cl_dir(st), exist_ok=True)
+    spool = {}
+    n = 0
+    try:
+        for r in cb.rows('opinions'):
+            c = cl.get(r.get('cluster_id'))
+            if c is None:
+                continue
+            fld = next((f for f in cb.TEXT_FIELDS if (r.get(f) or '').strip()), None)
+            to = collections.Counter(RX_CLLINK.findall(r.get('html_with_citations') or ''))
+            o = {'id': r.get('id'), 'cluster': c['id'], 'type': r.get('type'), 'author': r.get('author_str') or '', 'per_curiam': r.get('per_curiam'),
+                 'joined': r.get('joined_by_str') or '', 'url': r.get('download_url') or '', 'fmt': fld, 'text': r.get(fld) if fld else '', 'to': to}
+            dec = decade(c['date'])
+            if dec not in spool:
+                spool[dec] = gzip.open(os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz'), 'wt', encoding='utf-8')
+            spool[dec].write(json.dumps(o, ensure_ascii=False) + '\n')
+            n += 1
+    finally:
+        for f in spool.values():
+            f.close()
+    log('extract: opinions', n)
+    by_dec = collections.defaultdict(list)
+    for c in cl.values():
+        by_dec[decade(c['date'])].append(c)
+    for old in glob.glob(os.path.join(cl_dir(st), 'cases-*.jsonl.gz')):
+        os.remove(old)
+    total = 0
+    for dec, cs in sorted(by_dec.items()):
+        sp = os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz')
+        if os.path.exists(sp):
+            for line in gzip.open(sp, 'rt', encoding='utf-8'):
+                o = json.loads(line)
+                c = cl[o.pop('cluster')]
+                for k, v in o.pop('to').items():
+                    if k != c['id']:
+                        c['to'][k] = c['to'].get(k, 0) + v
+                c['ops'].append(o)
+            os.remove(sp)
+        cs.sort(key=lambda c: (c['date'], int(c['id']) if c['id'].isdigit() else 0))
+        out = os.path.join(cl_dir(st), f'cases-{dec}.jsonl.gz')
+        with gzip.open(out + '.tmp', 'wt', encoding='utf-8') as f:
+            for c in cs:
+                c['cite'] = best_cite(c['cites'])
+                c['cites'] = [x[0] for x in c['cites']]
+                c['ops'].sort(key=lambda o: (0 if o.get('type') in bc().LEAD else 1, o.get('type') or ''))
+                f.write(json.dumps(c, ensure_ascii=False) + '\n')
+        os.replace(out + '.tmp', out)
+        total += len(cs)
+    log(f'extract done: {total} decisions in {len(by_dec)} decade files, {sum(1 for c in cl.values() if not c["ops"])} without opinion text')
+
+
+def case_files(st):
+    return sorted(glob.glob(os.path.join(cl_dir(st), 'cases-*.jsonl.gz')))
+
+
+def read_cases(path):
+    with gzip.open(path, 'rt', encoding='utf-8') as f:
+        for line in f:
+            yield json.loads(line)
+
+
+def load_cases(st, text=False):
+    """Every extracted decision of the state's high court, oldest first (opinion text dropped unless asked for)."""
+    out = []
+    for p in case_files(st):
+        for r in read_cases(p):
+            if not text:
+                r['ops'] = [{k: v for k, v in o.items() if k != 'text'} for o in r['ops']]
+            out.append(r)
+    out.sort(key=lambda r: (r.get('date') or '', r['id']))
+    return out
+
+
+def op_text(r):
+    return bc().clean_text('\n'.join(o.get('text') or '' for o in r['ops']))
+
+
+# ---------------------------------------------------------------- the constitutional filter
+
+_BC = {}
+
+
+def bc():
+    """build_circuits (the federal filter, Supreme Court cite matching); imported late."""
+    if 'm' not in _BC:
+        import build_circuits
+        _BC['m'] = build_circuits
+    return _BC['m']
+
+
+# The state's own constitution. Strong: a named reference to it. The federal tallies (U.S. Constitution, its clauses, the
+# weak "unconstitutional" / "constitutional question" words) come from build_circuits.analyze.
+RX_STCONST = {
+    'il': re.compile(
+        r"\bIll(?:inois|\.)? ?Const(?:itution|\.)?(?![a-z])"
+        r"|\b[Cc]onstitution of (?:the State of )?Illinois\b"
+        r"|\b[Cc]onstitution of (?:this|the) [Ss]tate\b"
+        r"|\b[Ss]tate [Cc]onstitution\b"
+        r"|\b(?:18(?:18|48|70)|1970) [Cc]onstitution\b"
+        r"|\b[Cc]onstitution of 18(?:18|48|70)\b|\b[Cc]onstitution of 1970\b"
+        r"|\bConst\. (?:of )?(?:18(?:18|48|70)|1970)\b"),
+}
+RX_ROM = re.compile(r"^[IVX]+$")
+# "art. I, sec. 2" / "article II, section 6" / "Art. 4, § 22" within 90 characters after a reference to the state constitution
+RX_STPROV = re.compile(r"\bart(?:icle|s?\.)? ?([IVX]{1,5}|\d{1,2})\b,? (?:of the [^,.;]{0,40}?,? )?(?:§|sec(?:tion|s?\.)?) ?(\d{1,3})\b", re.I)
+# the older form: "section 2 of article 2 of the constitution"
+RX_STPROV2 = re.compile(r"\bsec(?:tion|\.)? ?(\d{1,3}) of art(?:icle|\.)? ?([IVX]{1,5}|\d{1,2})\b", re.I)
+RX_YEAR = re.compile(r"\b(1818|1848|1870|1970)\b")
+# a provision cited to an unnamed "constitution" ("section 2 of article 2 of the constitution", "article IV, section 13, of our constitution")
+RX_STCITE = re.compile(r"\b(?:sec(?:tion|\.)? ?\d{1,3} of art(?:icle|\.)? ?(?:[IVX]{1,5}|\d{1,2})|art(?:icle|\.)? ?(?:[IVX]{1,5}|\d{1,2}),? (?:§|sec(?:tion|\.)?) ?\d{1,3}),? of (?:the |our |this |said )?(?:[Ss]tate |present |new |old )?[Cc]onstitution\b")
+# weak signals the federal list lacks in older state opinions (lowercase "the constitution", "constitutional guaranty")
+RX_STWEAK = re.compile(r"\b(?:the|our) constitution\b(?! of the United States)|\bconstitutional (?:guarant(?:y|ies|ee|ees)|provisions?|requirements?|prohibitions?|mandates?|objections?|grounds?)\b|\b(?:in|is) (?:violation|contravention) of the constitution")
+# the court sending a case on because it holds no constitutional question (Illinois's direct-appeal rule)
+RX_STNEG = re.compile(r"\bno (?:fairly debatable )?constitutional question (?:is |was |being |has been )?(?:involved|presented|raised)|there being no constitutional question|does not (?:involve|present) a (?:fairly debatable )?constitutional question", re.I)
+
+
+def st_analyze(st, t):
+    """State-constitution tally: named references (and provisions cited to an unnamed "constitution"), the articles and
+    sections they cite ('1970 1.2' = 1970 constitution, art. I, sec. 2), extra weak signals, and the no-constitutional-question
+    transfer language."""
+    n = 0
+    prov = collections.Counter()
+    hits = [m for m in RX_STCONST[st].finditer(t)] + [m for m in RX_STCITE.finditer(t)]
+    for m in hits:
+        n += 1
+        win = t[max(0, m.start() - 90):m.end() + 90]
+        y = RX_YEAR.search(t, m.start(), m.end() + 20)
+        pre = y.group(1) + ' ' if y else ''
+        for pm in RX_STPROV.finditer(win):
+            a = pm.group(1).upper()
+            a = str(bc().roman(a)) if RX_ROM.match(a) else a
+            prov[f"{pre}{a}.{pm.group(2)}"] += 1
+        for pm in RX_STPROV2.finditer(win):
+            a = pm.group(2).upper()
+            a = str(bc().roman(a)) if RX_ROM.match(a) else a
+            prov[f"{pre}{a}.{pm.group(1)}"] += 1
+    weak = len(RX_STWEAK.findall(t))
+    neg = bool(RX_STNEG.search(t))
+    return n, prov, weak, neg
+
+
+def flag_case(st, r):
+    """[constitutional 0/1, score, U.S. clause ids, site Supreme Court ids, state-constitution provisions, state refs, federal 0/1]
+    Federal: build_circuits' rule as for the courts of appeals. State: a named reference to the state constitution plus enough
+    other signals (score >= 2), or many weak signals (state opinions often say only "unconstitutional" and "the constitution").
+    A decision that says it holds no constitutional question is kept only on strong evidence."""
+    B = bc()
+    t = op_text(r)
+    a = B.analyze(t)
+    fed = B.finalize(a)
+    n_st, prov, w_st, neg = st_analyze(st, t)
+    weak = min(a['w'] + 0.5 * w_st, 2.5)
+    st_score = round(n_st + weak, 1)
+    yes = fed[0] or (n_st >= 1 and st_score >= B.THRESH) or weak >= 2.5
+    if neg and n_st + a['s'] < 3:
+        yes = False
+    score = round(max(fed[1], st_score), 1)
+    return [1 if yes else 0, score, fed[2], fed[3][:25], [k for k, _ in prov.most_common(8)], n_st, 1 if fed[0] and yes else 0]
+
+
+def flag_worker(args):
+    st, path = args
+    out = {}
+    for r in read_cases(path):
+        out[str(r['id'])] = flag_case(st, r)
+    return out
+
+
+def do_flag(st, workers=4):
+    from multiprocessing import Pool
+    paths = case_files(st)
+    flags = {}
+    bc().load_sc()
+    with Pool(workers) as p:
+        for d in p.imap_unordered(flag_worker, [(st, x) for x in paths]):
+            flags.update(d)
+    out = os.path.join(ROOT, st, 'flags.json')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    json.dump({'rules': RULES, 'c': flags}, open(out, 'w', encoding='utf-8'), separators=(',', ':'))
+    n = len(flags)
+    nc = sum(1 for v in flags.values() if v[0])
+    nf = sum(1 for v in flags.values() if v[6])
+    log(f'flag: {n} decisions, {nc} constitutional ({nf} pass the federal filter; {nc - nf} on state-constitution or general constitutional signals only)')
+
+
+def load_flags(st):
+    p = os.path.join(ROOT, st, 'flags.json')
+    return json.load(open(p, encoding='utf-8'))['c'] if os.path.exists(p) else {}
+
+
+def do_sample(st, n, seed=1):
+    """Hand-check file: n flagged and n/2 unflagged-but-close decisions, with the passages that triggered the filter."""
+    B = bc()
+    flags = load_flags(st)
+    rnd = random.Random(seed)
+    yes = [i for i, v in flags.items() if v[0]]
+    near = [i for i, v in flags.items() if not v[0] and v[1] >= 1.0]
+    pick = [('flagged', i) for i in rnd.sample(yes, min(n, len(yes)))] + [('not flagged, score >= 1', i) for i in rnd.sample(near, min(n // 2, len(near)))]
+    want = {i for _, i in pick}
+    cases = {str(r['id']): r for p in case_files(st) for r in read_cases(p) if str(r['id']) in want}
+    lines = [f'# {STATES[st]["court"]}: constitutional filter sample (rules {RULES}, seed {seed})', '',
+             'Mark each Y (turns on a constitutional question) or N. Flagged entries should be mostly Y; the others mostly N.', '']
+    for lab, i in pick:
+        r, v = cases[i], flags[i]
+        t = op_text(r)
+        snips = B.analyze(t, snip=True).get('snips', [])
+        for m in list(RX_STCONST[st].finditer(t))[:2]:
+            snips.append(t[max(0, m.start() - 100):m.end() + 100])
+        lines += [f'## [{lab}] {r["name"]}, {r["cite"]} ({r["date"]})  score {v[1]}, U.S. {v[2][:4]}, state {v[4][:4]}', '']
+        lines += ['> ' + s.replace('\n', ' ') for s in snips[:4]] + ['', '- [ ] Y  - [ ] N', '']
+    p = os.path.join(ROOT, st, 'flag_sample.md')
+    atomic_write(p, '\n'.join(lines))
+    log('sample:', len(pick), '->', p)
+
+
+# ---------------------------------------------------------------- reader shards
+
+RX_FEDCTX = re.compile(r"United States|U\. ?S\.|[Ff]ederal")
+
+
+def state_links(paras):
+    """The site's linker reads "Art. II, § 2" as the U.S. Constitution; in a state opinion that is usually the state's own.
+    Article links ('k' to a1..a7 units) are kept only when the sentence around them names the federal constitution."""
+    for p in paras:
+        keep = []
+        for c in p[4]:
+            if c[2] == 'k' and re.match(r'^a\d', str(c[3])):
+                ctx = p[0][max(0, c[0] - 160):c[1] + 60]
+                if not RX_FEDCTX.search(ctx):
+                    continue
+            keep.append(c)
+        p[4] = keep
+
+
+def shard_path(st, year, cid):
+    return os.path.join(ROOT, 'shards', st, str(year), f'{cid}.js')
+
+
+def do_shards(st, force=False):
+    """Reader shards with build_circuits' CourtListener opinion parser; the lead opinion's author goes to meta.json for the index."""
+    B = bc()
+    lk = B.get_linker()
+    flags = load_flags(st)
+    meta_p = os.path.join(ROOT, st, 'meta.json')
+    meta = json.load(open(meta_p, encoding='utf-8')) if os.path.exists(meta_p) else {}
+    n = nbytes = skipped = 0
+    for path in case_files(st):
+        for r in read_cases(path):
+            cid = str(r['id'])
+            if not (flags.get(cid) or [0])[0]:
+                continue
+            year = (r.get('date') or '0000')[:4]
+            out = shard_path(st, year, cid)
+            if os.path.exists(out) and cid in meta and not force:
+                continue
+            parsed = []
+            for o in r['ops']:
+                try:
+                    x = B.parse_opinion(o, lk, int(year) or None)
+                except Exception as e:          # one malformed opinion must not stop the run
+                    log('parse error', cid, o.get('id'), repr(e)[:120])
+                    continue
+                if x and x['p']:
+                    parsed.append(x)
+            if not parsed or sum(len(x['p']) for x in parsed) < 2:
+                skipped += 1
+                continue
+            parsed[0] = dict(parsed[0], p=B.compact_caption(parsed[0]['p']))
+            for x in parsed:
+                state_links(x['p'])
+                for f in x.get('fn') or []:
+                    state_links(f[1])
+            key = f's/{st}/{cid}'
+            m = re.match(r'^\d+ [A-Za-z. 0-9]+? (\d+)$', r.get('cite') or '')
+            d = {'v': 1, 'cite': r.get('cite') or '', 'first': m.group(1) if m else None, 'src': SRC, 'ops': parsed}
+            __import__('opinion_cleanup').clean_doc(d, 'circuit')
+            s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(key) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
+            atomic_write(out, s)
+            head = ' '.join(p[0] for p in parsed[0]['p'][:12])[:3000]
+            meta[cid] = {'a': author_of(r, head)}
+            n += 1
+            nbytes += len(s.encode('utf-8'))
+    os.makedirs(os.path.dirname(meta_p), exist_ok=True)
+    atomic_write(meta_p, json.dumps(meta, ensure_ascii=False, separators=(',', ':')))
+    log(f'shards: {n} written, {nbytes / 1e6:.1f} MB; {skipped} flagged decisions without usable opinion text')
+
+
+def do_upload():
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'r2_opinions_sync.py'), 'state'], check=True)
+
+
+# ---------------------------------------------------------------- site index
+
+def short_name(n):
+    n = re.sub(r'\s+', ' ', n or '').strip()
+    return n if len(n) <= 140 else n[:137].rstrip(' ,') + '…'
+
+
+RX_AUTHOR = re.compile(r"\b(Justice|Commissioner)[;,]?\s+\"?([A-Z][A-Za-z'’\-]+)", re.I)
+RX_AUTHOR2 = re.compile(r"^([A-Z][A-Za-z'’\-]+),\s+(C\.\s*)?(?:J\.|Justice)")
+RX_CHIEF = re.compile(r"\bCh\w{1,3}\s+Justice\b|\bC\.\s*J\.", re.I)
+
+
+def author_label(a):
+    """'Justice Name' / 'Chief Justice Name' / 'Per curiam' from a caption or author string ("MR. CHIEF JUSTICE CLARK",
+    "Justice Thomas", "Carter, J.", OCR'd "Mr. Chiee Justice X"); '' when none is found."""
+    a = re.sub(r'\s+', ' ', a or '').strip()
+    if re.search(r'per curiam', a, re.I):
+        return 'Per curiam'
+    m = RX_AUTHOR.search(a)
+    if m and m.group(2).lower() not in ('delivered', 'justice', 'chief', 'and', 'of'):
+        role, name = m.group(1).title(), m.group(2)
+    else:
+        m = RX_AUTHOR2.match(a)
+        if not m:
+            return ''
+        role, name = 'Justice', m.group(1)
+    if name.isupper() or name.islower():
+        name = name.title()
+    if role == 'Justice' and RX_CHIEF.search(a[:m.end()] if m else a):
+        role = 'Chief Justice'
+    return f'{role} {name}'
+
+
+RX_DELIVERED = re.compile(r"((?:MR\.?|Mr\.?)? ?(?:CHIEF |Chief )?(?:JUSTICE|Justice) [A-Z][A-Za-z'’\-]+)(?:,)? (?:delivered|announced|filed)", re.I)
+
+
+def author_of(r, text_head=''):
+    """The lead opinion's author: CourtListener's author field, else the 'JUSTICE X delivered the opinion' line of the text."""
+    for o in r['ops']:
+        if o.get('type') not in bc().LEAD and o.get('type') != '025plurality':
+            continue
+        if str(o.get('per_curiam')).lower() in ('t', 'true', '1'):
+            return 'Per curiam'
+        a = author_label(o.get('author'))
+        if a:
+            return a
+        break
+    m = RX_DELIVERED.search(text_head or '')
+    return author_label(m.group(1)) if m else ''
+
+
+def do_index(st):
+    cfg = STATES[st]
+    B = bc()
+    flags = load_flags(st)
+    cases = load_cases(st)
+    meta_p = os.path.join(ROOT, st, 'meta.json')
+    smeta = json.load(open(meta_p, encoding='utf-8')) if os.path.exists(meta_p) else {}
+    meta = {str(r['id']): r for r in cases}
+    # citation network among the court's own decisions (CourtListener's citation links in the opinion text)
+    cited_by = collections.defaultdict(collections.Counter)
+    outs = {}
+    for r in cases:
+        cid = str(r['id'])
+        o = [k for k, _ in sorted((r.get('to') or {}).items(), key=lambda kv: -kv[1]) if k in meta and k != cid]
+        for k in o:
+            cited_by[k][cid] += r['to'][k]
+        outs[cid] = o
+    ix = collections.defaultdict(list)
+    cite_files = collections.defaultdict(dict)
+    years = collections.defaultdict(lambda: [0, 0])
+    for r in cases:
+        cid = str(r['id'])
+        y = (r.get('date') or '0000')[:4]
+        f = flags.get(cid) or [0]
+        years[y][0] += 1
+        if not f[0]:
+            continue
+        years[y][1] += 1
+        ops = list(dict.fromkeys(B.TYPEMAP.get(o.get('type'), 'other') for o in r['ops']))
+        if 'majority' in ops and any(str(o.get('per_curiam')).lower() in ('t', 'true', '1') for o in r['ops']):
+            ops[ops.index('majority')] = 'percuriam'
+        cb = cited_by.get(cid) or collections.Counter()
+        e = {'i': cid, 'n': short_name(r['name']), 'c': r.get('cite') or '', 'd': r.get('date') or '', 'no': (r.get('docket') or '').replace('No. ', '').replace('Nos. ', '')[:40],
+             'a': (smeta.get(cid) or {}).get('a') or author_of(r), 'op': ops}
+        if f[2]:
+            e['k'] = f[2][:6]
+        if f[4]:
+            e['ik'] = f[4][:6]
+        if f[3]:
+            e['sc'] = f[3]
+        if cb:
+            e['cb'] = len(cb)
+        ix[decade(r.get('date'))].append(e)
+        later = sorted(cb.items(), key=lambda kv: (-(flags.get(kv[0]) or [0])[0], -kv[1], meta[kv[0]].get('date') or ''))
+        out_l, seen = [], set()
+        for tgt in outs.get(cid, []):                      # the court's own decisions it cites, most mentioned first
+            if tgt not in seen:
+                seen.add(tgt)
+                out_l.append(tgt)
+        rec = {}
+        if later:
+            rec['n'] = len(later)
+            rec['l'] = [[k, c] for k, c in later[:30]]
+        if out_l:
+            rec['o'] = out_l[:40]
+            if len(out_l) > 40:
+                rec['on'] = len(out_l)
+        if rec:
+            cf = cite_files[decade(r.get('date'))]
+            cf[cid] = rec
+            g = cf.setdefault('_g', {})       # [year, name, cite, constitutional] of every decision the lists name, once per file
+            for k in [x[0] for x in rec.get('l', [])] + rec.get('o', []):
+                if k not in g:
+                    t = meta[k]
+                    g[k] = [(t.get('date') or '')[:4], short_name(t['name']), t.get('cite') or '', (flags.get(k) or [0])[0]]
+    d_ix = os.path.join(DOCS, 'state-court-index')
+    d_ct = os.path.join(DOCS, 'state-court-cite')
+    for d in (d_ix, d_ct):
+        for old in glob.glob(os.path.join(d, f'{st}-*.js')):
+            os.remove(old)
+    size = 0
+    for dec, ents in sorted(ix.items()):
+        ents.sort(key=lambda e: (e['d'], e['i']), reverse=True)
+        s = 'window.STATE_IX=window.STATE_IX||{};window.STATE_IX["' + f'{st}-{dec}' + '"]=' + json.dumps(ents, ensure_ascii=False, separators=(',', ':')) + ';'
+        atomic_write(os.path.join(d_ix, f'{st}-{dec}.js'), s)
+        size += len(s.encode('utf-8'))
+    for dec, recs in sorted(cite_files.items()):
+        s = 'window.STATE_CITE=window.STATE_CITE||{};window.STATE_CITE["' + f'{st}-{dec}' + '"]=' + json.dumps(recs, ensure_ascii=False, separators=(',', ':')) + ';'
+        atomic_write(os.path.join(d_ct, f'{st}-{dec}.js'), s)
+        size += len(s.encode('utf-8'))
+    # counts per decade and year for the landing pages; merged with other states already built
+    p = os.path.join(DOCS, 'state-courts.js')
+    cur = {}
+    if os.path.exists(p):
+        raw = open(p, encoding='utf-8').read()
+        cur = json.loads(raw[raw.index('=') + 1:].rstrip().rstrip(';'))
+    dec = collections.defaultdict(lambda: [0, 0])
+    for y, (n, nc) in years.items():
+        dec[decade(y)][0] += n
+        dec[decade(y)][1] += nc
+    allc = sum(v[0] for v in years.values())
+    con = sum(v[1] for v in years.values())
+    fed = sum(1 for v in flags.values() if v[0] and v[6])
+    first = min((y for y, v in years.items() if v[0]), default='')
+    last = max((y for y, v in years.items() if v[0]), default='')
+    cur.setdefault('courts', {})[st] = {'name': cfg['court'], 'state': cfg['name'], 'bb': cfg['bb'], 'n': allc, 'nc': con, 'nf': fed,
+                                        'from': first, 'to': last, 'dec': {k: v for k, v in sorted(dec.items())},
+                                        'src': SRC, 'cl': cfg['cl_court']}
+    cur['updated'] = time.strftime('%Y-%m-%d')
+    atomic_write(p, 'window.STATE_COURTS=' + json.dumps(cur, ensure_ascii=False, separators=(',', ':')) + ';')
+    size += os.path.getsize(p)
+    log(f'index: {con} constitutional decisions of {allc} ({fed} federal) in {len(ix)} decade files; site data {size / 1e6:.2f} MB')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--extract', metavar='ST')
+    ap.add_argument('--dumps', help='folder of the CourtListener bulk files (default data/raw/cl-bulk)')
+    ap.add_argument('--flag', metavar='ST')
+    ap.add_argument('--sample', nargs=2, metavar=('ST', 'N'))
+    ap.add_argument('--shards', metavar='ST')
+    ap.add_argument('--force', action='store_true')
+    ap.add_argument('--index', metavar='ST')
+    ap.add_argument('--upload', action='store_true')
+    ap.add_argument('--all', metavar='ST')
+    ap.add_argument('--workers', type=int, default=4)
+    a = ap.parse_args()
+    for v in (a.extract, a.flag, a.shards, a.index, a.all, a.sample and a.sample[0]):
+        if v and v not in STATES:
+            ap.error(f'unknown state {v!r}; known: {", ".join(STATES)}')
+    if a.extract or a.all:
+        do_extract(a.extract or a.all, a.dumps)
+    if a.flag or a.all:
+        do_flag(a.flag or a.all, a.workers)
+    if a.sample:
+        do_sample(a.sample[0], int(a.sample[1]))
+    if a.shards or a.all:
+        do_shards(a.shards or a.all, a.force)
+    if a.index or a.all:
+        do_index(a.index or a.all)
+    if a.upload:
+        do_upload()
+    if not any([a.extract, a.flag, a.sample, a.shards, a.index, a.upload, a.all]):
+        ap.print_help()
+
+
+if __name__ == '__main__':
+    main()
