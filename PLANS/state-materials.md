@@ -1,20 +1,24 @@
 # State court rules and attorney general opinions
 
+## Dec 18, 2026 · Minnesota import
+
+Minnesota’s 235 rules are built into the state reader. The four official Revisor PDFs passed checksum and count checks. The reader now includes 2,001 rule entries across seven states. Minnesota adds 87 civil, 37 criminal, 47 civil appellate and 64 evidence entries. Each links to the source PDF page. The four Python tests passed. Reviewed in the browser at desktop and phone width on Dec 18 (Claude).
+
+
 Dec 18 review found no state court rule sets or state attorney general opinion feeds with documented reuse terms in this checkout. The Supreme Court rules in the library are federal. The statute cache holds congressional and encyclopedia material. The state survey data describes issues.
 
 Keep both Storyboard tasks open. Each state needs review of its court and attorney general websites, terms and automated access rules before writing and testing its fetchers. Start the opinion review with the largest states. Exclude unclear or restricted sources and third-party commentary.
 
 ## Dec 18 online import checkpoint
 
-The latest generated index contains 773 civil, 363 criminal, 221 appellate and 409 evidence entries.
+The pre-Minnesota index contains 773 civil, 363 criminal, 221 appellate and 409 evidence entries.
 Iowa, Maine, Ohio, Rhode Island and West Virginia have all four categories. Texas has evidence only.
 Minnesota has 235 additional records in four raw batches that were not in that build.
 See [first state group](rules-a.md), [second state group](rules-z.md) and [AG opinions](ag.md).
 Eight California and two historical Ohio opinions are included. California statute target checks
 returned HTTP 403 from the existing R2 host. Do not retry blocked requests.
 
-Set PowerShell `$env:PYTHONPATH="$PWD\data\raw\vendor"` for the fetchers. Check the Minnesota
-batch and rerun `python scripts/build_state_materials.py` with the complete raw collection to include
+Set PowerShell `$env:PYTHONPATH="$PWD\data\raw\vendor"` for the fetchers. For future updates rerun `python scripts/build_state_materials.py` with the complete raw collection to include
 the latest directory links and batches. Check `#/code/materials` and individual sources on desktop
 and phone. Directory links are not full-text coverage. Add fetcher commands to README before shipping.
 

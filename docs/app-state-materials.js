@@ -1,5 +1,29 @@
 /* Reviewed state rule sets and constitutional opinions. See PLANS/state-materials.md. */
 (function () {
+
+  /* Rules taken from PDFs keep the PDF's line breaks ("... these rules require the\ndefendant ..."). Join a line to the
+     next when it runs (nearly) the full measure and the next line doesn't start a new rule, subdivision or note; texts
+     whose lines are already paragraphs (West Virginia's HTML) only lose mid-sentence breaks and lone "(a)" labels. */
+  const MARK = /^(\(?[a-z0-9]{1,4}\)\s|\d+(\.\d+)+[A-Za-z]?\b|Subd(ivision|\.)\s|Rule \d|RULE\s|Comment|Advisory|Committee|Note\b|NOTE|\((Amended|Added|Adopted|Renumbered|Repealed|Effective)\b|Section \d|§|[A-Z][A-Z ,.'’-]{6,}$)/;
+  function reflow(text) {
+    const L = String(text || '').split('\n');
+    const lens = L.map(l => l.trim().length).filter(n => n).sort((x, y) => x - y);
+    if (lens.length < 2) return text;
+    const ref = lens[Math.floor(lens.length * 0.9)];
+    const wrapped = ref <= 120 && ref >= 40;   // hard-wrapped PDF text
+    const out = [];
+    let last = '';   // the previous line as it stood in the PDF
+    for (const raw of L) {
+      const l = raw.trim(), prev = out.length ? out[out.length - 1] : null;
+      const full = wrapped && prev && last.length >= ref * 0.75 && !(/[.:;]$/.test(last) && last.length < ref * 0.9);
+      const midSentence = prev && /[a-z,]$/.test(last) && /^[a-z]/.test(l);   // "...the practice and" / "procedure in all courts"
+      const label = prev && /^\(?[a-z0-9]{1,4}\)$/.test(last);   // "(a)" alone on its line
+      if (l && (label || ((full || midSentence) && !MARK.test(l)))) out[out.length - 1] = /\w-$/.test(prev) ? prev + l : prev + ' ' + l;
+      else out.push(l);
+      last = l;
+    }
+    return out.join('\n');
+  }
   const { app, esc, fmt } = window.LexCore;
   const labels = { civil: 'Civil procedure', criminal: 'Criminal procedure', appellate: 'Appellate procedure',
     evidence: 'Evidence', ag: 'Attorney general opinions' };
@@ -70,7 +94,7 @@
       <div class="crumbs">${crumb} / <a href="${base}">${title}</a></div>
       <h1><span class="code-cite">${esc(d.number)}</span> ${esc(d.title)}</h1>
       <p class="publine">${kind === 'ag' ? 'Issued' : /snapshot/i.test(d.credit) ? 'Snapshot' : 'Edition'} ${d.date} · <a href="${esc(d.url)}" rel="noopener" target="_blank">${esc(d.credit)} ↗</a></p>
-      <div id="code-pane"><div class="usc-text" style="white-space:pre-wrap">${esc(d.text)}</div></div>
+      <div id="code-pane"><div class="usc-text" style="white-space:pre-wrap">${esc(reflow(d.text))}</div></div>
       ${links ? '<h2>Linked citations</h2><div class="code-case">' + links + '</div>' : ''}
       <p class="attrib">Check the official source for updates. <a href="${esc(d.terms)}">Source or reuse guidance</a> reviewed ${d.reviewed}.</p>
       <div class="code-pn">${adjacent(pos - 1, 'Previous')}${adjacent(pos + 1, 'Next')}</div></div></div>`;

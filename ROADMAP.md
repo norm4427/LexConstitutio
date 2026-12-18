@@ -1,5 +1,10 @@
 # Roadmap: Dec 2026 work plan (scheduled runs)
 
+## Dec 18, 2026 · Minnesota import
+
+Minnesota’s 235 rules are built into the state reader. The four official Revisor PDFs passed checksum and count checks. The reader now includes 2,001 rule entries across seven states. Minnesota adds 87 civil, 37 criminal, 47 civil appellate and 64 evidence entries. Each links to the source PDF page. The four Python tests passed. Browser review of Minnesota remains open.
+
+
 The owner asked for all of the work below, run by scheduled Claude sessions after the weekly usage limit reset
 (Nov 30, 2026). **The owner wants constant work, not pacing:** a runner session starts right after the reset and works
 through the phases in order, back to back. When a usage limit stops it, an hourly scheduled check starts a new runner as
