@@ -3,10 +3,11 @@
 Each section: {'id', 'kind', 'title', 'paras': [html strings], 'pidx': [page element index per para] (optional), 'out': path}.
 Paragraph indexes in the audio's timing file refer to positions in 'paras':
   guide/<topic>       0 title, 1 tagline, then the foundations section (basics, clauses, Constitution Annotated overview);
-                      each piece points at its page element (see the comment in sections())    -> docs/audio/guide/<topic>
+                      each piece points at its page element (see the comment in sections())    -> ../audio-r2/audio/guide/<topic>
   doctrine/<section>  0 title, then n+1 for the n-th element matching "p, li, .testbox-h" in the section body, in page
                       order (a list item's own text and its sub-items are separate pieces; both point at their element)
-                                                                                           -> docs/audio/doctrine/<section>
+                                                                                           -> ../audio-r2/audio/doctrine/<section>
+  (all narration is served from Cloudflare R2 since Dec 18, 2026: the repo copy pushed GitHub Pages near its 1 GB limit)
   conan/<essay>       0 essay title, 1.. the essay's paragraphs (Constitution Annotated)   -> ../audio-r2/conan/<essay> (for Cloudflare R2)
 """
 import json, re
@@ -94,14 +95,14 @@ def sections(kinds=('guide', 'doctrine', 'conan')):
                     for p in ov['paras'][:3]:
                         add(p)
             out.append({'id': f"guide/{t['id']}", 'kind': 'guide', 'title': t['title'],
-                        'paras': paras, 'pidx': pidx, 'out': f"docs/audio/guide/{t['id']}"})
+                        'paras': paras, 'pidx': pidx, 'out': f"{R2_DIR}/audio/guide/{t['id']}"})
     if 'doctrine' in kinds:
         for p in load('advanced')['parts']:
             for s in p['sections']:
                 bl = blocks(s.get('html'))
                 out.append({'id': f"doctrine/{s['id']}", 'kind': 'doctrine', 'title': s['title'],
                             'paras': [s['title'] + '.'] + [t for _, t in bl], 'pidx': [0] + [i + 1 for i, _ in bl],
-                            'out': f"docs/audio/doctrine/{s['id']}"})
+                            'out': f"{R2_DIR}/audio/doctrine/{s['id']}"})
     if 'conan' in kinds:
         seen = set()
         for sec, essays in load('commentary')['sections'].items():

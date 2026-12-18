@@ -4,7 +4,7 @@ Run pron_scan.py first so names and unusual words have verified pronunciations.
 Each section becomes <out>.mp3 (64 kbps mono) + <out>.json (sentence timings for follow-along highlighting); see
 narration_sections.py for which text each section reads and where it is written. Existing outputs are skipped, so the
 run can be stopped and resumed; pass --force to regenerate.
-  python scripts/narrate_all.py guide doctrine      # the parts stored in the repo (docs/audio/)
+  python scripts/narrate_all.py guide doctrine      # guide topics and advanced sections, written to ../audio-r2/audio/ for Cloudflare R2
   python scripts/narrate_all.py conan               # Constitution Annotated essays, written to ../audio-r2/ for Cloudflare R2
   python scripts/narrate_all.py --manifest          # only rebuild docs/data/narration.js from what exists
   python scripts/narrate_all.py --only=ids.txt      # regenerate just the sections listed (one id per line)

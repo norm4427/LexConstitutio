@@ -17,11 +17,10 @@ All done (Dec 18).
 
 ## B. Bigger projects (in priority order)
 
-1. **Findable by search engines (M).** Live Dec 18 for Supreme Court cases and doctrines (scripts/build_seo.py: static pages
-   at /case/<id>/ and /doctrines/<id>/, sitemap, robots.txt; old #/ links unchanged). Still to do: articles (40,000 pages)
-   and statutes, which need room first: the published site is about 0.93 GB of GitHub Pages' 1 GB limit, so move large
-   public-domain files (e.g. argument audio, 134 MB) to R2 before adding them. Then measure load time on phones and
-   lazy-load the heavy parts. Submit the sitemap in Google Search Console (owner).
+1. **Findable by search engines (M).** Live Dec 18 for Supreme Court cases, doctrines, statute pages and articles
+   (scripts/build_seo.py: static pages, sitemap, robots.txt; old #/ links unchanged). Narration audio moved to R2 to stay
+   under GitHub Pages' 1 GB limit. Still to do: measure load time on phones and lazy-load the heavy parts; owner to
+   submit the sitemap in Google Search Console.
 2. **Finish full-text search (M).** The opinion-text index with terms and connectors is built; still to do: upload the full
    index to R2 when the PC build finishes, text snippets in results, case filters (court, judge, date, opinion type), and the
    same search over statutes and article texts we may show. Keep a fixed set of test queries to check relevance and speed.

@@ -2974,6 +2974,7 @@
   function renderStatutePage(ST, id, I, params) {
     const s = ST.statutes.find(x => x.id === id);
     if (!s) return viewNotFound();
+    document.title = `${s.n} · Lex Constitutio`;
     const all = params.get('all') === '1';
     const cs = s.cases.map(cid => caseById.get(cid)).filter(Boolean);
     const shown = all ? cs : cs.slice(0, 25);

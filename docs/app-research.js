@@ -531,7 +531,7 @@
   function zoteroMeta() {
     document.querySelectorAll('[data-zt]').forEach(n => n.remove());
     const h = location.hash, m = /^#\/(article|case|book)\/([^?]+)/.exec(h);
-    if (!m) { if (!/^#\/doctrines\/[^?]/.test(h)) document.title = BASE_TITLE; return; }   // doctrine pages set their own (app-doctrines.js)
+    if (!m) { if (!/^#\/(doctrines|statutes)\/[^?]/.test(h)) document.title = BASE_TITLE; return; }   // doctrine and statute pages set their own
     let tries = 0;
     const attempt = () => {
       if (location.hash !== h) return;

@@ -1,7 +1,8 @@
 """Real URLs for search engines (roadmap B1): static stub pages, sitemaps and robots.txt.
 
 Every page of the app lives under a #/ hash route, so search engines see one page. This writes a small static page for
-each Supreme Court case (docs/case/<id>/index.html) and each doctrine (docs/doctrines/<id>/index.html) with its own
+each Supreme Court case (docs/case/<id>/index.html), doctrine (docs/doctrines/<id>/), statute page (docs/statutes/<id>/)
+and law review article (docs/article/<id>/; title, authors, journal and year only, never the abstract) with its own
 title, description, canonical link and a short visible text, then hands the reader to the app: docs/stub.js moves the
 address to the matching #/ route and loads the app in place. Old #/ links keep working unchanged.
 
@@ -10,7 +11,7 @@ headnotes); cases without one get a plain description from the name, citation an
 AI-written summaries are never copied into these pages.
 
 Writes only files whose content changed, and removes stubs for cases or doctrines no longer on the site.
-Outputs: docs/case/**/index.html, docs/doctrines/*/index.html, docs/sitemap.xml (index) + docs/sitemaps/*.xml,
+Outputs: docs/case/**/index.html, docs/doctrines/, docs/statutes/, docs/article/ (*/index.html), docs/sitemap.xml (index) + docs/sitemaps/*.xml,
 docs/robots.txt. Run from the repo root after build_case_index.py and the doctrine build:
     python scripts/build_seo.py
 """
@@ -67,7 +68,7 @@ def main():
     sums = {}
     for p in glob.glob('docs/data/casesum/*.js'):
         sums.update(load_assign(p))
-    keep, urls, changed = set(), {'cases': [], 'doctrines': []}, 0
+    keep, urls, changed = set(), {'cases': [], 'doctrines': [], 'statutes': [], 'articles': []}, 0
 
     for cid, name, cit, year, *_ in CI['n']:
         blocks = sums.get(cid) or []
@@ -94,8 +95,34 @@ def main():
         changed += write(f'{DOCS}/{path}/index.html', page(path, f'{name} | Lex Constitutio', desc, f'#/doctrines/{did}', body), keep)
         urls['doctrines'].append(path)
 
+    ST = load_js('docs/data/statutes.js')
+    for st in ST['statutes']:
+        n = len(st.get('cases') or [])
+        desc = f'{st["n"]}: what it provides, a link to its text, and the {n:,} Supreme Court case{"" if n == 1 else "s"} on this site that turned on it.'
+        body = f'<h1>{e(st["n"])}</h1><p>A federal statute, with {n:,} Supreme Court case{"" if n == 1 else "s"} that interpreted or reviewed it.</p>'
+        path = f'statutes/{st["id"]}'
+        changed += write(f'{DOCS}/{path}/index.html', page(path, f'{st["n"]} | Lex Constitutio', desc, f'#/statutes/{st["id"]}', body), keep)
+        urls['statutes'].append(path)
+
+    # articles: title, authors, journal and year only (abstracts belong to their publishers)
+    A = load_js('docs/data/articles.js')
+    jname = {j['id']: j['name'] for j in A['journals']}
+    for a in A['articles']:
+        au = a.get('a') or []
+        who = ', '.join(au[:3]) + (' et al.' if len(au) > 3 else '')
+        j = jname.get(a.get('j'), '')
+        where = ' '.join(x for x in (f'{a["v"]} {j}' if a.get('v') and j else j, f'{a["fp"]}' if a.get('fp') and a.get('v') and j else '') if x)
+        yr = f' ({a["y"]})' if a.get('y') else ''
+        cite = f'{where}{yr}'.strip()
+        title = cut(a['t'], 90) + (f', {who.split(",")[0]}' if who else '')
+        desc = cut(f'{a["t"]}{", by " + who if who else ""}{", " + cite if cite else ""}. Abstract, free copies, citations and related cases.', 155)
+        body = f'<h1>{e(a["t"])}</h1>' + (f'<p>{e(who)}</p>' if who else '') + (f'<p>{e(cite)}</p>' if cite else '')
+        path = f'article/{a["id"]}'
+        changed += write(f'{DOCS}/{path}/index.html', page(path, f'{title} | Lex Constitutio', desc, f'#/article/{a["id"]}', body), keep)
+        urls['articles'].append(path)
+
     removed = 0
-    for root in ('case', 'doctrines'):
+    for root in ('case', 'doctrines', 'statutes', 'article'):
         for p in glob.glob(f'{DOCS}/{root}/**/index.html', recursive=True):
             if os.path.normpath(p) not in keep:
                 os.remove(p)
@@ -120,7 +147,7 @@ def main():
            + ''.join(f'<sitemap><loc>{SITE}/{f}</loc></sitemap>\n' for f in files) + '</sitemapindex>\n')
     write(f'{DOCS}/sitemap.xml', idx, keep)
     write(f'{DOCS}/robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n', keep)
-    print(f'stubs: {len(urls["cases"])} cases, {len(urls["doctrines"])} doctrines; {changed} written, {removed} removed; sitemaps: {len(files)}')
+    print('stubs: ' + ', '.join(f'{len(v)} {k}' for k, v in urls.items()) + f'; {changed} written, {removed} removed; sitemaps: {len(files)}')
 
 
 if __name__ == '__main__':
