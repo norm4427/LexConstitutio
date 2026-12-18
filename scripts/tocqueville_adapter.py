@@ -44,8 +44,8 @@ CFG = {
             code='us-al/code', cut='Ala. Code § ', tok=pre('-')),
     'ak': S('Alaska Statutes and Constitution', 'Alaska Stat.', 'Alaska Stat. §', '11.41.100', 'Alaska Const.', 'Alaska Legislature (akleg.gov)',
             code='us-ak/as', cut='AS ', tok=lambda k: k.split('.')[0].lstrip('0') or '0'),
-    # Arizona (Dec 17, Jack): the dataset's copy is a volunteer mirror of azleg.gov, published labelled until the official crawl
-    # (scripts/fetch_arizona_code.py) replaces it; the constitution comes from scripts/state_constitutions.py
+    # Arizona (Dec 18, Jack): statutes from AZLex (azlex_adapter.py: azleg.gov's own 2026 pages), not this dataset's volunteer
+    # mirror; the CFG entry still names the citation forms. The constitution comes from scripts/state_constitutions.py
     'az': S('Arizona Revised Statutes and Constitution', 'Ariz. Rev. Stat.', 'Ariz. Rev. Stat. §', '13-3101', 'Ariz. Const.', 'Arizona Legislature (azleg.gov)',
             code='us-az/ars', cut='A.R.S. § ', dots=r'([A-Z]|\d{1,3})\.\s+', tok=pre('-'), skipcons=True),
     'de': S('Delaware Code and Constitution', 'Del. Code', 'Del. Code Ann. tit. 11, §', '636', 'Del. Const.', 'Delaware General Assembly (delcode.delaware.gov)',
@@ -451,7 +451,7 @@ def build_section(st, cfg, node, key, label):
     sec = {'n': label, 'h': heading}
     if status:
         sec['st'] = status
-    bl = blocks(lines, cfg['dots'], cfg['romandot']) if lines else []
+    bl = blocks(lines, cfg['dots'], cfg['romandot'], join=not cfg.get('nojoin')) if lines else []
     if not bl:
         bl = [[0, '', esc(heading or '(No text in the source)')]]
     sec['b'] = bl
@@ -469,6 +469,9 @@ def build_section(st, cfg, node, key, label):
         sec['_nh'] = 1
     if not sec['h'] and status:
         sec['h'] = status.capitalize()
+    if st == 'az' and _AZ_LINKS:
+        from azlex_adapter import section_extra
+        section_extra(node, sec, _AZ_LINKS)
     return sec
 
 
@@ -849,7 +852,7 @@ def build(st):
     global _OC
     _OC = or_case
     cfg = CFG[st]
-    db = sqlite3.connect(str(DATA / f'us-{st}.sqlite'))
+    db = None if st == 'az' else sqlite3.connect(str(DATA / f'us-{st}.sqlite'))
     finds = []
     if st == 'ri':
         import rhode_island_adapter as ri
@@ -863,12 +866,16 @@ def build(st):
         if st == 'nj':
             from newjersey_adapter import load
             tree, meta = load(db, cfg['code'])
+        elif st == 'az':     # AZLex: azleg.gov's own pages, read Oct-Nov 2026 (azlex_adapter.py, Dec 18)
+            import azlex_adapter
+            tree, links, azsum = azlex_adapter.tree()
+            cfg = dict(cfg, nojoin=True)     # one paragraph per line already
+            _AZ_LINKS.clear()
+            _AZ_LINKS.update(links)
+            meta = (cfg['body'], 'https://www.azleg.gov/arstitle/', '')
         else:
             tree = Tree(db, cfg['code'])
             meta = db.execute('select source,source_url,current_to from codes where code_id=?', (cfg['code'],)).fetchone()
-        if st == 'az':       # the mirror has no title names: the Legislature's title list (azleg.gov/arstitle, Dec 17, 2026)
-            for top in tree.kids[tree.root]:
-                top['heading'] = top['heading'] or AZ_TITLES.get(str(top['number']), '')
         if st == 'ma':
             import massachusetts_adapter as ma
             ma.reconcile(tree, db)
@@ -887,7 +894,7 @@ def build(st):
             total += add_codes(db, titles, finds, U, write_jur)
     state_name = cfg['name'].replace(' and Constitution', '')
     cons = None if cfg['skipcons'] else build_cons(st, cfg, db, or_case, U, write_jur)
-    cmeta = db.execute("select source_url,current_to from codes where kind='constitution'").fetchone()
+    cmeta = db.execute("select source_url,current_to from codes where kind='constitution'").fetchone() if db else None
     nc = 0
     if cons:
         tk, tr, secs = cons
@@ -930,12 +937,9 @@ def build(st):
             jur['textOnly'] = 1
             finds.append(['Montana Plan Act', 'mt35', '35-31-101', 1])
     if st == 'az':
-        jur['unofficial'] = 1
-        jur['law'] = 'Sections as read September 14, 2026 from a volunteer mirror of the Legislature’s site (ars.cactus.watch). Being replaced with text read from azleg.gov.'
-        jur['src'] = ('Arizona Revised Statutes, text from a volunteer mirror of the Arizona Legislature’s site (azleg.gov), as collected in the '
-                      'Tocqueville Project dataset (CC BY 4.0; huggingface.co/datasets/tocqueville-civic-library/tocqueville), which checked it against '
-                      '287 sections read from azleg.gov. Unofficial: check the Legislature’s site before relying on a section. '
-                      'No case annotations or publisher commentary.')
+        jur['law'] = f'2026 compilation, read from azleg.gov {_md(azsum["read_from"])} to {_md(azsum["read_to"])}, 2026'
+        jur['src'] = ('Arizona Legislature (azleg.gov), via AZLex (github.com/justinrainbow/azlex-data, CC0). Not the official edition: '
+                      'check the Legislature’s page, linked on each section.')
     if st == 'ma':
         jur['textOnly'] = 1
         jur['law'] = 'General Laws saved October 14–17, 2026. Compared with the December 14–17 legislative pages.'
@@ -993,6 +997,15 @@ def build(st):
                       '(CC BY 4.0, huggingface.co/datasets/tocqueville-civic-library/tocqueville).')
         jur['cp'] = ['I', 'III', 'IX', 'X', 'XI']
     return jur, finds
+
+
+_AZ_LINKS = {}
+
+
+def _md(day):
+    import datetime
+    d = datetime.date.fromisoformat(day)
+    return f'{d:%B} {d.day}'
 
 
 def tocq(st):

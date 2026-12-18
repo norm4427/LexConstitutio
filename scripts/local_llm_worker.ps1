@@ -233,10 +233,5 @@ else {
   Start-Job2 'local_llm_csc\.py' 'scripts/local_llm_csc.py' 'data/raw/citator_csc/llm.log' $pat
 }
 
-# 30. Arizona Revised Statutes from azleg.gov (scripts/fetch_arizona_code.py): one page every 121 seconds as robots.txt asks,
-# about five weeks; network only. It writes data/raw/statecodes/az/DONE when every section is saved, or STOPPED on a refusal
-# (never retried automatically). The site keeps the labelled volunteer-mirror text until a session rebuilds az from this cache.
-New-Item -ItemType Directory -Force "$repo\data\raw\statecodes\az" | Out-Null
-if (Test-Path "$repo\data\raw\statecodes\az\STOPPED") { 'stopped on a refusal: fetch_arizona_code.py (see STOPPED)' }
-elseif (Test-Path "$repo\data\raw\statecodes\az\DONE") { 'finished: fetch_arizona_code.py' }
-else { Start-Job2 'fetch_arizona_code\.py' 'scripts/fetch_arizona_code.py' 'data/raw/statecodes/az/fetch.log' }
+# 30. Retired Dec 18, 2026: the azleg.gov crawl (scripts/fetch_arizona_code.py) is replaced by AZLex (scripts/azlex_adapter.py),
+# which already holds azleg.gov's 2026 compilation. Not started any more; its partial cache stays in data/raw/statecodes/az/.

@@ -1,5 +1,8 @@
 """Arizona Revised Statutes from the Legislature's own pages (azleg.gov), to replace the volunteer-mirror text now on the site.
 
+RETIRED Dec 18, 2026 (Jack): the site's Arizona text now comes from AZLex (scripts/azlex_adapter.py), which already holds
+azleg.gov's 2026 compilation. Kept for reference; worker item 30 no longer starts it.
+
   python scripts/fetch_arizona_code.py            resume the crawl (runs until every section is saved; restartable)
   python scripts/fetch_arizona_code.py --status   counts only
 
