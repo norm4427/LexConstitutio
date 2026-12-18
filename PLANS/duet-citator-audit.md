@@ -8,4 +8,7 @@ Report: `ops/citator-audit-2026-12.md`. Branch `duet/citator-audit`.
   Supreme Court reversal/vacatur carried across opinions of the same appeal; `--fetch --rescan`.
 - Not run here: the rescan and the ccit rebuild (PC, needs the mention cache). `docs/data/ccit/` is unchanged in this PR.
 - Left for review: missing review links from `scotus_lower.py` (Southern Union, Horne); index entries with no Federal
-  Reporter cite; whether Lochner and Collector v. Hubbard (in part) join the verified overruled list.
+  Reporter cite.
+- Jack (Dec 18): add Lochner and Collector v. Hubbard, colour-coded. Done: `scripts/overruled_opinion.json` (quotes checked
+  against `docs/data/op`), Hubbard overruled in part (striped red), Lochner repudiated (new gray flag `d`), colour key on
+  `#/overruled`, case banners. Data files patched to match; full rebuild and the 1200/360 px look are for the PC.

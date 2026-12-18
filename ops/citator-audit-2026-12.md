@@ -46,8 +46,9 @@ A skim of the 930 sentences with negative cue words in the 763 local opinions (n
 Collector v. Hubbard, 79 U.S. (12 Wall.) 1 (1871), is green, but Eisner v. Macomber, 252 U.S. 189 (1920) (majority) says
 "in so far as this seems to uphold the right of Congress to tax without apportionment a stockholder's interest in
 accumulated earnings prior to dividend declared, it must be regarded as overruled by Pollock". That is overruled in part.
-Red on the SC citator comes only from the verified overruled list, so this is a candidate for that list (Jack's call),
-not a rule change.
+Red on the SC citator comes only from the verified overruled list. Jack decided to add it (Dec 18): it is now on the
+list as overruled in part by Pollock (rehearing, 158 U.S. 601), with Eisner v. Macomber named as the opinion that says so.
+See "Added to the verified list" below.
 
 ### Control list (cases everyone knows)
 60+ cases with well-known later history were looked up in `citator-flags.js` and `citator/<year>.js`. Every formally
@@ -65,8 +66,8 @@ Not red, and why that is arguably right under the current rules (red only from t
 | Seminole Tribe (1996) | Central Virginia v. Katz (2006) rejected its Bankruptcy Clause assumption | green |
 | Bivens (1971) | Narrowed by Egbert v. Boule (2022) | green |
 
-Lochner is the only one that reads like the "repudiated" entries already on the red list (Korematsu, Lemon). Whether to add
-it (and Collector v. Hubbard, above) to the verified list is an editorial call for Jack. The other four are "limited / questioned", which the local-model
+Lochner is the only one that reads like the "repudiated" entries already on the red list (Korematsu, Lemon). Jack decided
+to add it (Dec 18) as repudiated but never expressly overruled, colour-coded apart from true overrulings (below). The other four are "limited / questioned", which the local-model
 pass on the PC is meant to catch.
 
 ### False-positive risks seen (for anyone widening the cue words)
@@ -172,9 +173,37 @@ review signals): no flag lost, +135 red and +4 red-in-part, Fisher/Pollard/Knox 
 decision citing Knox's shared cite is counted, the twin's own citation is not, and both entries show the record. A
 simulated rescan (stubbed network) completed and replaced the cache; a partial one (`--limit`) did not.
 
+### Added to the verified list (Jack's decision, Dec 18)
+Jack: "you can put them on the list, but color code to signify the differences like you've done elsewhere".
+- New source file `scripts/overruled_opinion.json`: treatment a later opinion states in its own words that neither source
+  table lists. `build_overruled.py` (`stated_treatment()`) checks each quotation against the majority text in
+  `docs/data/op` and stops the build if it is not there. Both quotations were checked here.
+  - Collector v. Hubbard (1871): pair, overruled **in part** by Pollock v. Farmers' Loan & Trust (rehearing, 1895), source
+    letter `o`, `via` Eisner v. Macomber (1920), `q` its sentence. Topic "Direct taxes".
+  - Lochner v. New York (1905): `rep` entry, "Repudiated, never expressly overruled", by Ferguson v. Skrupa (1963):
+    "The doctrine that prevailed in Lochner, Coppage, Adkins, Burns, and like cases … has long since been discarded."
+- Colours, the same everywhere a case is linked: red overruled, striped red overruled in part (existing), and a new
+  **gray** flag `d` "Repudiated, not expressly overruled" in `citator-flags.js` (`build_citator_extras.py`), given to every
+  `rep` entry except the one the Constitution Annotated says was overruled in the text (Morehead). That adds 13 gray
+  flags (the 12 existing repudiated cases plus Lochner). Hover text in `app-flags.js`.
+- `#/overruled`: a colour key above the legend, a dot on every row and every repudiated entry, a note on Hubbard's row
+  naming Eisner; the repudiated section says quotations come from the Constitution Annotated unless an opinion is named.
+- Case pages: Hubbard's banner reads "Overruled in part" on a striped label and quotes Eisner; Lochner's gray banner says
+  it was repudiated by Ferguson v. Skrupa and never expressly overruled. Hubbard's citator status is now red (in part).
+- Data patched here to match what the scripts will produce (`build_overruled.py` needs the PC's `data/raw/conan`):
+  `overruled.js` (313 pairs, 14 repudiated), `citator/1871.js` (Hubbard `s: r`), `citator-flags.js` (rebuilt with
+  `build_citator_extras.py`: r 259, p 35, d 13, o 26, y 3, a 391). `overruled.js` `cross` counts are unchanged until the
+  next full build. Not regenerated here (line endings differ from the PC): `docs/downloads/`, `docs/data/rs/meta.js`;
+  `build_research_index.py` now labels in-part pairs "Overruled in part".
+
 ## Next steps (PC)
 1. `python scripts/build_circuit_citator.py --fetch --rescan` (long: every opinion is read again from the R2 mirror;
    resumable, run it again until it says "rescan complete").
 2. `python scripts/build_circuit_citator.py`, then `sh scripts/stamp.sh` and `python3 scripts/fix_text.py`.
 3. Spot-check: `--sample 20 --src v --kinds r` should show "(same appeal)" entries such as Fisher, 631 F.3d 213.
-4. Optional: rerun this audit against full text (the mirror) for a wider SC sample.
+4. `python scripts/build_overruled.py`, `python scripts/build_citator.py`,
+   `python scripts/build_citator_extras.py`, `python scripts/build_downloads.py`, `python scripts/build_research_index.py`,
+   then stamp and fix_text: the outputs should match the patched files apart from `gen`, `cross` and the downloads.
+5. Look at `#/overruled`, `#/case/scdb/1870-102` (Hubbard) and `#/case/1900-1940/198us45` (Lochner) at 1200 and 360 px;
+   no browser could be installed in the cloud session, so the visual check is still to do.
+6. Optional: rerun this audit against full text (the mirror) for a wider SC sample.

@@ -2,8 +2,8 @@
 
    1. Inline flags (the public-data analogue of Westlaw's inline KeyCite flags and flagged tables of authorities): every link
       to a Supreme Court case in an opinion's text and table of authorities, the Precedents panel, search results and case
-      lists gets a small flag when the case is overruled (red), overruled in part (striped red), limited or possibly
-      overruled (orange), questioned (yellow), or relies on a precedent the Court later overruled (orange ring). Positive
+      lists gets a small flag when the case is overruled (red), overruled in part (striped red), repudiated or abandoned
+      without being expressly overruled (gray), limited or possibly overruled (orange), questioned (yellow), or relies on a precedent the Court later overruled (orange ring). Positive
       treatment gets no flag, as in Westlaw. Data: data/citator-flags.js (scripts/build_citator_extras.py), about 18 KB,
       loaded the first time a page shows a case link.
    2. Relies on overruled precedent (Westlaw's Overruling Risk, Shepard's At Risk): on a case page, the precedents the
@@ -32,10 +32,11 @@
 
   /* ---------------------------------------------------------------- flag index */
   // strongest first: a case overruled outright is not also shown as "relies on overruled precedent"
-  const ORDER = ['r', 'p', 'o', 'y', 'a'];
+  const ORDER = ['r', 'p', 'd', 'o', 'y', 'a'];
   const FLAG = {
     r: ['Overruled', 'Overruled by a later Supreme Court decision (verified list)'],
     p: ['Overruled in part', 'Overruled in part by a later Supreme Court decision (verified list)'],
+    d: ['Repudiated, not expressly overruled', 'Later Supreme Court decisions repudiated or abandoned it without expressly overruling it (see the note on its page)'],
     o: ['Limited', 'A later majority opinion may have limited or overruled it (computed from the opinion’s words)'],
     y: ['Questioned', 'A later majority opinion questioned it (computed from the opinion’s words)'],
     a: ['Relies on overruled precedent', 'Discusses at length a precedent the Court later overruled (computed)']
@@ -312,7 +313,7 @@
       }
       const sugg = [...together].filter(([, t]) => t.from.size >= Math.min(2, list.length)).sort((a, b) => b[1].from.size - a[1].from.size || b[1].n - a[1].n).slice(0, 12);
       const cites = id => IMP && IMP.c && IMP.c[id] ? IMP.c[id][0] : '';
-      const negative = list.filter(e => ['r', 'p', 'o', 'y', 'a'].includes(flagOf(e[0])));
+      const negative = list.filter(e => ['r', 'p', 'd', 'o', 'y', 'a'].includes(flagOf(e[0])));
       const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
       const rowsHtml = list.map(e => {
         const rec = CT[e[0]], risk = (RISK || {})[e[0]] || [];
