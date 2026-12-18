@@ -19,9 +19,8 @@ Code of Federal Regulations reader (all 49 titles). Still open:
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
 
 Features track
-1. findable by search engines: live for cases and doctrines (Dec 18). Left: articles and statutes once there is room under
-   the 1 GB GitHub Pages limit (move argument audio to R2 first), then phone load time. Owner: submit
-   https://lexconstitutio.com/sitemap.xml in Google Search Console
+1. findable by search engines: live for cases, doctrines, statutes and articles (Dec 18). Left: phone load time (measure,
+   lazy-load heavy parts). Owner: submit https://lexconstitutio.com/sitemap.xml in Google Search Console
 2. finish full-text search: R2 index upload, snippets, court/judge/date/opinion-type filters, statutes and article texts (M)
 3. citator gaps: circuit questioned/limited flags, hand-checked sample for missed negative treatment, binding vs persuasive
    vs unpublished labels (M)
