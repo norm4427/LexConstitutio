@@ -32,9 +32,9 @@ All done (Dec 18).
    dispositions are left out of the circuit data altogether.)
 4. **Opinion reader coverage (M).** Put the remaining Supreme Court opinions into the reader from R2. (Shareable passage
    and paragraph links were already there; "cited N×" marks on the most pin-cited pages added Dec 18.)
-5. **Research projects (M).** Build out the existing Projects tab: add quotations and an outline to a project, export a
-   project as Markdown or HTML, and a backup file to download and re-import (no cross-device sync: no accounts).
-   Tags/labels across saved items and shareable folders belong here too.
+5. **Research projects (M).** Outline and Markdown/HTML export added Dec 18; backup and re-import were already there.
+   Still to do: add a quotation straight from a reader to a project (today it goes through Notes), and tags/labels across
+   saved items.
 6. **Circuit courts phase 4 and older years (L).** Already on the Storyboard as a Major Project: the "likely to go to the
    Supreme Court" score, the watchlist, older years; add en banc and unpublished labels, and on split pages each side's test
    with a quote.
