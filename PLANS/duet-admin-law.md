@@ -4,12 +4,25 @@ Dec 18, 2026. Storyboard: ADMINISTRATIVE LAW EXPANSION, "lower effort / higher v
 (keep eCFR current). Jack's decision 2 (Dec 18): start now, grab what can be grabbed, files can go in the repo and Claude
 Code moves them to R2.
 
-## What happened to "grab what can be grabbed"
+## What was gathered
 
-The Duet cloud session could not reach www.federalregister.gov, www.ecfr.gov or www.govinfo.gov (its network settings
-refuse those hosts). No data was downloaded and nothing was committed to a data branch. Everything that needs the
-sources is a script for the PC, which has network access and the R2 credentials. This also keeps the repo small (it was
-near GitHub's 1 GB limit): the data goes straight to R2 like the CFR text.
+First pass (19:45 UTC): the cloud session could not reach www.federalregister.gov, www.ecfr.gov or www.govinfo.gov,
+so the PR had code only. Jack then allowed those hosts (19:55 UTC) and the downloads ran from the cloud:
+
+- Federal Register, 1994 to Dec 18, 2026: 8,633 presidential documents (1,555 executive orders, EO 12890 to 14444),
+  9,534 significant final rules and 9,247 significant proposed rules, naming parts in 46 CFR titles. 113 output files,
+  12 MB uncompressed (about 2.2 MB compressed), on the orphan branch `duet/admin-law-data` at
+  `data/raw/fedreg/out/`. Not on R2 yet: this session has no R2 access (the r2.dev bucket is also refused), so the
+  Federal Register tab shows its "not published yet" note until Claude Code uploads it. The API cache (23 MB) was not
+  committed; the build refetches it in about 35 seconds.
+  The Federal Register marks only 4 rules significant in 1994 (the flag starts that year), so 1994's rule list is thin.
+- eCFR check: `docs/data/cfr/status.json` (committed). The eCFR is current to Dec 16, 2026; 23 parts in 6 titles
+  (12, 17, 33, 40, 41, 46) show amendments after the reader's text. The baseline is an assumption: the published
+  `titles.js` on R2 could not be read, so the check used `--baseline 2026-12-15`, one day before the eCFR's date
+  when the text was built (codex/cfr-data, Dec 18 04:13 UTC). An early baseline can flag a part that is in fact
+  current; it can't hide a change. Claude Code can rerun the check without `--baseline` to use the real date.
+  The 23 parts were not downloaded (`--update` needs `data/raw/cfr/src` from the CFR data branch and publishing needs
+  R2), so the reader keeps its text and shows the "amended after" note on those parts.
 
 ## Built
 
@@ -56,32 +69,31 @@ near GitHub's 1 GB limit): the data goes straight to R2 like the CFR text.
   update with history and snapshots, removed parts).
 - `python -m unittest discover -s tests -p "test_cfr.py"` still passes.
 - `node tests/fedreg.cjs`: rows, relation links, proposed/final labels, effective and comment dates, escaping.
+- A jsdom run of the Federal Register views with the real data (not committed): EO 13985 shows "Revoked by EO 14148"
+  first and the "no longer in force" mark; EO 14148 lists the orders it revokes; EO 12898 shows its amendments and
+  revocation; Obama's executive orders (294 for 2009 to 2017); 11 2020 documents mentioning coronavirus; 2026 rules
+  (204 final, 159 proposed); 2024 proposed rules labelled "not law".
 - A jsdom run of the views with sample data (not committed): president, year, words, EO jump, rules by kind and
   agency, the CFR part status note and rulemaking block, the CFR home status line.
 
 ## Not checked
 
-- No real API answers: field names and query parameters follow the published API documentation
-  (`conditions[type][]`, `conditions[significant]=1`, `conditions[publication_date][gte|lte]`, `fields[]`,
-  eCFR `versions/title-N.json?issue_date[gte]=`, `full/<date>/title-N.xml?part=`). The first PC run will show any
-  mismatch; the build stops rather than publishing a short list.
+- The eCFR `--update` path (part XML download and rebuild) has only been run on made-up XML.
 - Headless Chrome at 1200 px and 360 px, light and dark: no browser could be installed in the cloud session.
 - Whether federalregister.gov allows the browser request behind "Show the latest documents" (CORS). If it doesn't,
   the button says so and the link still works.
 
 ## To run on the PC (Claude Code)
 
-1. `python scripts/build_fedreg.py --no-upload`, check the counts it prints and a few rows in
-   `data/raw/fedreg/out/` (EO 14148's relations, a proposed rule's comment date, 40 CFR part 52's rules), then
-   `python scripts/build_fedreg.py` (uploads from the cache, no refetch of past years).
-2. `python scripts/ecfr_refresh.py` (check only), look at `docs/data/cfr/status.json`, then
-   `python scripts/ecfr_refresh.py --update --publish` with `data/raw/cfr/src` extracted. Spot-check an updated part
-   against ecfr.gov.
+1. `python scripts/build_fedreg.py` (fetches about 35 seconds of API pages, builds and uploads to r2:statutes/fedreg/).
+   Or upload the files on `duet/admin-law-data` as they are. Then delete that branch.
+2. `python scripts/ecfr_refresh.py` (check only; uses the real `ed` date from R2 if `status.json` is removed first),
+   then `python scripts/ecfr_refresh.py --update --publish` with `data/raw/cfr/src` extracted. Spot-check an updated
+   part against ecfr.gov.
 3. `sh scripts/stamp.sh`, `python scripts/fix_text.py`, commit `docs/data/cfr/status.json`.
 4. Optional: schedule both weekly (the PC's scheduled jobs), `build_fedreg.py` then `ecfr_refresh.py --update --publish`.
 
-Expected size on R2: presidential documents about 15,000 to 20,000 rows and significant rules a similar number, a few
-MB uncompressed in all; nothing large in the repo.
+Size on R2: 113 files, 12 MB uncompressed, about 2.2 MB gzip-encoded.
 
 ## Left
 

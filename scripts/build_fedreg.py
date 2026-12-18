@@ -123,6 +123,9 @@ INVERSE = {'revokes': 'revoked', 'revoked': 'revokes', 'revokes-part': 'revoked-
            'supersedes-part': 'superseded-part', 'superseded-part': 'supersedes-part', 'supplements': 'supplemented',
            'supplemented': 'supplements', 'continues': 'continued', 'continued': 'continues', 'extends': 'extended',
            'extended': 'extends', 'see': 'see'}
+# Display order: what happened to this order first, then what it did to others, "see" last.
+REL_ORDER = ['revoked', 'revoked-part', 'superseded', 'superseded-part', 'amended', 'supplemented', 'continued', 'extended',
+             'revokes', 'revokes-part', 'supersedes', 'supersedes-part', 'amends', 'supplements', 'continues', 'extends', 'see']
 
 
 def relations(notes):
@@ -191,7 +194,7 @@ def build(pres_by_year, rules_by_year, built):
     for y in sorted(rows):
         rs = sorted(rows[y], key=lambda r: (r[5], r[4], r[0]))
         for r in rs:
-            r[8] = [[a, b] for a, b in r[8]]
+            r[8] = [[a, b] for a, b in sorted(r[8], key=lambda x: (REL_ORDER.index(x[0]) if x[0] in REL_ORDER else 99, x[1]))]
             if r[7]:
                 p = presidents.setdefault(r[7], [r[7], '', r[5][:4], r[5][:4]])
                 p[2], p[3] = min(p[2], r[5][:4]), max(p[3], r[5][:4])
@@ -287,7 +290,7 @@ def main():
     files = build(pres, rules, today.isoformat())
     write(files)
     idx = files['index.js'][2]
-    print(f"{sum(idx['pres'].values())} presidential documents ({sum(len(r) for r in idx['eo'])} years with executive orders), "
+    print(f"{sum(idx['pres'].values())} presidential documents ({sum(b - a + 1 for _, a, b in idx['eo'])} executive orders), "
           f"{sum(a for a, _ in idx['rules'].values())} significant final rules, {sum(b for _, b in idx['rules'].values())} proposed; "
           f"{len(idx['cfr'])} CFR titles named; {len(files)} files in {OUT}")
     if not args.no_upload:
