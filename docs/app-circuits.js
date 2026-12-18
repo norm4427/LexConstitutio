@@ -193,7 +193,8 @@
       const judge = i => { const j = JD[i]; return j ? `<a href="${judgeHref(i)}">${esc(j[0])}</a>` : ''; };
       const sc = (e.sc || []).map(i => byId.get(i)).filter(Boolean);
       let tab = params.get('tab') || '';
-      const TABS = [['', 'Overview'], ['opinion', 'Opinion'], ...(rec && rec.l && rec.l.length ? [["later", `Cited by <span class="muted">${fmt(rec.n)}</span>`]] : []), ...(sc.length ? [['sc', 'Supreme Court cases cited']] : [])];
+      const TABS = [['', 'Overview'], ['opinion', 'Opinion'], ...(rec && rec.l && rec.l.length ? [["later", `Cited by <span class="muted">${fmt(rec.n)}</span>`]] : []), ['authorities', 'Authorities']];
+      if (tab === 'sc') tab = 'authorities';   // the old "Supreme Court cases cited" tab is part of the table of authorities
       if (!TABS.some(t => t[0] === tab)) tab = '';
       const href = k => `#/circuit/${court}/${y}/${id}${k ? '?tab=' + k : ''}`;
       const cl = `https://www.courtlistener.com/opinion/${encodeURIComponent(id)}/x/`;
@@ -229,7 +230,7 @@
         </div>
         <div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>
         ${rec && rec.l && rec.l.length ? `<div class="case-panel" data-panel="later"${tab === 'later' ? '' : ' hidden'}>${ccitList(rec, id)}</div>` : ''}
-        ${sc.length ? `<div class="case-panel" data-panel="sc"${tab === 'sc' ? '' : ' hidden'}><p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul></div>` : ''}
+        <div class="case-panel" data-panel="authorities"${tab === 'authorities' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Reading the opinion’s citations…</p></div>
         </div></div></div>`;
       const fb = app.querySelector('.cc-status .cit-flag');
       if (fb) fb.addEventListener('click', () => { const pop = app.querySelector('.cc-status .cit-pop'); pop.hidden = !pop.hidden; fb.setAttribute('aria-expanded', String(!pop.hidden)); });
@@ -239,15 +240,28 @@
       mountSplit(document.getElementById('cc-split'), id);
       mountCert(document.getElementById('cc-cert'), id);
       if (/^\d+$/.test(String(id))) loadScriptOnce('app-code.js').then(() => window.LexCode.mountCase(document.getElementById('cc-usc'), `${court}-${(e.d || '').slice(0, 4)}`, String(id))).catch(() => {});
-      let opShown = false;
+      const scList = () => sc.length ? `<p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>` : '<p class="muted-line">The opinion text is not available.</p>';
+      const opCtx = { file: `${R2}${court}/${y}/${id}`, loadScriptOnce, loadData };
+      let opShown = false, toaShown = false;
       const showTab = k => {
         app.querySelectorAll('.case-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
         app.querySelectorAll('.case-tabs [data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
         app.querySelector('.article').classList.toggle('article-wide', !!k);
+        if (k === 'authorities' && !toaShown) {
+          toaShown = true;
+          const el = app.querySelector('[data-panel="authorities"]');
+          if (!window.LexTOA || !window.LC_OPINION) { el.innerHTML = scList(); return; }
+          window.LC_OPINION.data('c/' + id, opCtx).then(d => window.LexTOA.render(el, {
+            d, selfId: 'c/' + id, mainLabel: 'Majority opinion', cases: S.cases, caseById: i => byId.get(i), hashFor, statutes: (window.STATUTES && window.STATUTES.statutes) || [],
+            articleById: aid => (C.articleList ? C.articleList() : []).find(a => a.id === aid), loadScript: src => loadScriptOnce(src),
+            atHref: (oi, at) => { const m = /^op\d+-([pn])(\d+)$/.exec(at); return `${href('opinion')}${oi ? '&op=' + oi : ''}${m ? `&${m[1] === 'p' ? 'para' : 'fn'}=${m[2]}` : ''}`; },
+            usc: /^\d+$/.test(String(id)) ? () => loadScriptOnce('app-code.js').then(() => window.LexCode.caseRefs(`${court}-${(e.d || '').slice(0, 4)}`, String(id))) : null
+          })).catch(() => { el.innerHTML = scList(); });
+        }
         if (k === 'opinion' && !opShown && window.LC_OPINION) {
           opShown = true;
           window.LC_OPINION.show(app.querySelector('[data-panel="opinion"]'), { id: 'c/' + id, n: e.n }, {
-            file: `${R2}${court}/${y}/${id}`, cite: e.c || '', paren: `(${bbCourt(court)} ${(e.d || '').slice(0, 4)})`, citeFor, hashFor, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData,
+            file: `${R2}${court}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: `(${bbCourt(court)} ${(e.d || '').slice(0, 4)})`, citeFor, hashFor, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData,
             fallback: 'The court\'s copy and CourtListener are linked on the Overview tab.'
           });
         }

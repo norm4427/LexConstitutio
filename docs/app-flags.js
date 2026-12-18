@@ -337,6 +337,7 @@
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
-  window.LexFlags = { flags, flagOf, badge, decorate, mountCase, keyPassages, viewFollowing, report, followCount, FLAG,
+  const ccFlagOf = id => ccMap ? ccMap.get(String(id)) || '' : '';
+  window.LexFlags = { flags, flagOf, badge, decorate, mountCase, keyPassages, viewFollowing, report, followCount, FLAG, ccFlags, ccFlagOf, CC_FLAG,
     _test: { changes, snapshot, atRiskHtml } };
 })();

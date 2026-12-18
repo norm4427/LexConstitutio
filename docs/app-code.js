@@ -971,5 +971,10 @@
     if (!seg[2]) return viewTitle(t, params);
     viewSection(t, decodeURIComponent(seg[2]), seg.slice(3).map(decodeURIComponent).join('/'), params);
   }
-  window.LexCode = { view, mountCase, mountArticle, parseCite };
+  /* the Code sections and rules a decision cites, for the table of authorities (app-toa.js) */
+  function caseRefs(group, id) {
+    return Promise.all([titles(), states()]).then(() => Promise.all([byCase(group).catch(() => ({})), unconst()]))
+      .then(([M, UN]) => ({ rows: (M && M[id]) || [], href: refHref, cite: refCite, unc: r => (UN || {})[r] || null }));
+  }
+  window.LexCode = { view, mountCase, mountArticle, parseCite, caseRefs };
 })();

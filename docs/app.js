@@ -1533,6 +1533,24 @@
         <p class="attrib">Counsel listed on the <a href="${esc(P.docket)}" target="_blank" rel="noopener">Supreme Court docket for No. ${esc(P.d)}</a>${P.also ? ` (and No. ${P.also.map(esc).join(', ')})` : ''}, with the firm or office the docket gives. Contact details are left out.</p>` : ''}
     </section>`;
   }
+  /* The table of authorities read from the opinion text (app-toa.js), at the top of the Authorities tab */
+  function mountTOA(el, c, S, alive) {
+    if (!el || !window.LexTOA || !window.LC_OPINION) return;
+    const ctx = { loadScriptOnce, loadData };
+    LC_OPINION.data(c.id, ctx).then(d => {
+      if (!alive()) return;
+      return ensureArticles(false).catch(() => {}).then(() => {
+        if (!alive()) return;
+        const artById = new Map((articles || []).map(a => [a.id, a]));
+        LexTOA.render(el, {
+          d, selfId: c.id, cases: S.cases, caseById: id => caseById.get(id), hashFor, statutes: (window.STATUTES && window.STATUTES.statutes) || [],
+          articleById: id => artById.get(id), loadScript: src => loadScriptOnce(src),
+          atHref: (oi, at) => { const m = /^op\d+-([pn])(\d+)$/.exec(at); return `#/case/${c.id}?tab=opinion${oi ? '&op=' + oi : ''}${m ? `&${m[1] === 'p' ? 'para' : 'fn'}=${m[2]}` : ''}`; },
+          usc: () => loadScriptOnce('app-code.js').then(() => window.LexCode.caseRefs('sc-' + c.id.split('/')[0], c.id))
+        });
+      });
+    }).catch(e => { if (alive()) el.innerHTML = `<p class="muted-line">${esc(e.message)}.</p>`; });
+  }
   /* The Authorities tab: the cases and statutes the opinion and the argument discuss most, each with a short sourced
      summary, then everything the briefs cite (from their Tables of Authorities). */
   function renderAuthorities(el, A, c) {
@@ -1836,7 +1854,7 @@
     const hasParties = c.s !== 1 || ((window.PARTIES_INDEX || []).includes(String(c.t)));
     const hasMedia = true;   // the case pages row is always there; podcasts, coverage and newspapers when found
     const hasOp = !!(window.LC_OPINION && window.LC_OPINION.has(c.id));   // integrated opinion text (app-opinion.js)
-    const TABS = [['', 'Overview'], hasOp ? ['opinion', 'Opinion'] : null, ['citations', 'Citations'], window.LexNetwork ? ['network', 'Network'] : null, adk ? ['authorities', 'Authorities'] : null, hasParties ? ['parties', 'Parties & advocates'] : null, hasMedia ? ['media', 'In the media'] : null, pend ? ['prediction', 'Predicted outcome'] : null].filter(Boolean);
+    const TABS = [['', 'Overview'], hasOp ? ['opinion', 'Opinion'] : null, ['citations', 'Citations'], window.LexNetwork ? ['network', 'Network'] : null, adk || hasOp ? ['authorities', 'Authorities'] : null, hasParties ? ['parties', 'Parties & advocates'] : null, hasMedia ? ['media', 'In the media'] : null, pend ? ['prediction', 'Predicted outcome'] : null].filter(Boolean);
     let tab = (params && params.get('tab')) || '';
     if (!TABS.some(t => t[0] === tab)) tab = '';
     const tabHref = k => `#/case/${c.id}${k ? '?tab=' + k : ''}`;
@@ -1851,7 +1869,7 @@
         <div id="case-issues" class="cit-issues-row"></div>
         ${pend ? `<div class="pending-banner status-${docketStatus(pend).k}"><b>Pending</b><span>${esc(docketStatus(pend).label)}</span></div>` : ''}
         ${TABS.length > 1 ? `<div class="subtabs case-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(tabHref(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>` : ''}
-        ${adk ? `<div class="case-panel" data-panel="authorities"${tab === 'authorities' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading the authorities…</p></div>` : ''}
+        ${adk || hasOp ? `<div class="case-panel" data-panel="authorities"${tab === 'authorities' ? '' : ' hidden'}>${hasOp ? '<div id="case-toa"><p class="muted-line"><span class="spinner sm"></span> Reading the opinion’s citations…</p></div>' : ''}${adk ? `<div id="case-au">${hasOp ? '<h2 class="au-h">In the merits briefs</h2>' : ''}<p class="muted-line"><span class="spinner sm"></span> Loading the authorities…</p></div>` : ''}</div>` : ''}
         ${hasMedia ? `<div class="case-panel" data-panel="media"${tab === 'media' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div>` : ''}
         ${hasParties ? `<div class="case-panel" data-panel="parties"${tab === 'parties' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading the parties and advocates…</p></div>` : ''}
         ${pend ? `<div class="case-panel" data-panel="prediction"${tab === 'prediction' ? '' : ' hidden'}><div id="case-prediction"><p class="muted-line"><span class="spinner sm"></span> Loading the prediction…</p></div></div>` : ''}
@@ -2069,13 +2087,16 @@
           panel.innerHTML = '<p class="muted-line">Loading the opinion…</p>';
           // A failed bibliography request should not prevent reading the opinion.
           ensureArticles(false).catch(() => {}).then(() => {
-            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, caseById: id => caseById.get(id), articles, loadScriptOnce, loadData, citeFor });
+            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, caseById: id => caseById.get(id), articles, loadScriptOnce, loadData, citeFor, toaHref: tabHref('authorities') });
           });
         }
       } else if (k === 'authorities') {
-        const el = app.querySelector('[data-panel="authorities"]');
-        loadAuth(adk).then(A => { if (token === routeToken) renderAuthorities(el, A, c); })
-          .catch(e => { if (token === routeToken) el.innerHTML = `<p class="muted-line">${esc(e.message)}.</p>`; });
+        if (hasOp) mountTOA(document.getElementById('case-toa'), c, S, () => token === routeToken);
+        if (adk) {
+          const el = document.getElementById('case-au'), h = hasOp ? '<h2 class="au-h">In the merits briefs</h2>' : '';
+          loadAuth(adk).then(A => { if (token === routeToken) { el.innerHTML = h + '<div></div>'; renderAuthorities(el.lastChild, A, c); } })
+            .catch(e => { if (token === routeToken) el.innerHTML = `${h}<p class="muted-line">${esc(e.message)}.</p>`; });
+        }
       } else if (k === 'media') {
         const el = app.querySelector('[data-panel="media"]');
         // cases in the media index load their term's file; every case gets its case pages row regardless (and a file
