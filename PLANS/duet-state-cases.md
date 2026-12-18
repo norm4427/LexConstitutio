@@ -4,6 +4,15 @@ Storyboard content item 1 / roadmap C.1: state supreme court opinions, constitut
 format with citing references, no West headnotes. Built in Claude Duet on 2026-12-18; branch `duet/state-cases-pilot`,
 data on `duet/state-cases-data`.
 
+## robots.txt: read this first
+
+All 639 volumes were downloaded by script from static.case.law on 2026-12-18. That host's robots.txt (read
+afterwards, at 20:41 UTC the same day) says `User-agent: *` / `Disallow: /`, which asks every script to stay off the whole
+site. I did not check it before downloading, which was a mistake. The data itself is CC0 and the opinions are public
+domain, so the question is the host's request, not the licence. Jack decides whether to keep this pilot's data, rebuild
+it another way (for example CourtListener's bulk files, which carry the same CAP text), or drop it. No more downloads from
+static.case.law were made after this was found, and the "rebuild" PC step below should not be used unless Jack says so.
+
 ## Why Illinois
 
 - The Caselaw Access Project (CAP, Harvard Law School Library) made Illinois fully open first, and every Illinois Supreme
@@ -76,7 +85,7 @@ out (for example a remedy-clause case and fair-trial cases that never name the c
    git show origin/duet/state-cases-data:data/statecourts/state-shards.tar.xz.part-aa > part-aa   # and -ab, then:
    cat part-aa part-ab > state-shards.tar.xz && tar -xJf state-shards.tar.xz -C data/raw/statecourts
    ```
-   or rebuild them (downloads ~370 MB from static.case.law):
+   or rebuild them (downloads ~370 MB from static.case.law; only if Jack accepts the robots.txt question above):
    ```
    python scripts/build_state_cases.py --all il
    ```
