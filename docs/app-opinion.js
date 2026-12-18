@@ -198,7 +198,7 @@
       ${problem ? `<p class="muted-line" role="status">${esc(problem)} No passage highlighted.</p>` : ''}
       <div class="op-bar">
         <div class="op-toc" role="navigation" aria-label="Opinions">${d.ops.map((o, i) => `<a href="${opHref(i)}" data-scroll-top class="${i === cur ? 'on' : ''}"${i === cur ? ' aria-current="page"' : ''}>${esc(KIND[o.k] || 'Opinion')}${i || o.k !== 'majority' ? ` <span>${esc(shortAuthor(o.a))}</span>` : ''}</a>`).join('')}</div>
-        <div class="op-tools"><button type="button" data-act="toa" aria-expanded="false">Table of authorities (${count})</button>
+        <div class="op-tools">${ctx.toaHref ? `<a class="op-toa-link" href="${esc(ctx.toaHref)}">Table of authorities</a>` : `<button type="button" data-act="toa" aria-expanded="false">Table of authorities (${count})</button>`}
           <span class="op-size"><button type="button" data-act="dn" aria-label="Smaller text">A−</button><button type="button" data-act="up" aria-label="Larger text">A+</button></span>${window.LexFocus ? LexFocus.button() : ''}</div>
       </div>
       <div class="op-toa" hidden>${toaHtml() || '<p class="muted-line">No linked authorities.</p>'}</div>
@@ -458,6 +458,8 @@
     },
     // the reporter cite in the opinion file ("609 U.S. 958"), which can be newer than the case list
     async cite(id, ctx) { const d = await opinionData(id, ctx); return d.cite || ''; },
+    // the opinion record, for the table of authorities (app-toa.js)
+    data(id, ctx) { return Promise.all([opinionData(id, ctx), ctx.loadData('statutes', 'STATUTES').catch(() => null)]).then(([d]) => d); },
     has(id) { const ix = window.OPINION_INDEX || {}; return (ix.ids || []).includes(id) || (ix.r2 || []).includes(id); },
     show(panel, c, ctx) {
       panel.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
