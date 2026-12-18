@@ -17,6 +17,21 @@
 .arg-legend span { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; }
 .arg-legend span:first-child { margin-left: 0; }
 .arg-filter { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; margin: 4px 0 10px; }
-.arg-turns { font-size: 13px; line-height: 1.6; padding-left: 28px; max-height: 480px; overflow: auto; }
+.arg-turns { font-size: 14px; line-height: 1.6; padding-left: 28px; max-height: 640px; overflow: auto; }
 .arg-turns li.proc { color: var(--ink-3); }
 .arg-turns-box summary { cursor: pointer; font-size: 14px; color: var(--ink-2); }
+.arg-turns li { margin-bottom: 8px; }
+.arg-turn-h { font-size: 12px; color: var(--ink-3); }
+.arg-turn-h b { color: var(--ink-2); }
+.arg-tx { white-space: pre-wrap; }
+.arg-turns li.proc .arg-tx { font-size: 13px; }
+.arg-turns mark, .arg-hit mark { background: #ffe58a; color: inherit; padding: 0 1px; border-radius: 2px; }
+.arg-controls { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 4px 0 10px; }
+.arg-controls input[type=search] { min-width: 220px; padding: 4px 8px; }
+.arg-first { font-size: 14px; margin: 0 0 10px; }
+.arg-first q { display: block; margin: 2px 0 0 12px; padding-left: 10px; border-left: 3px solid var(--line); color: var(--ink-2); }
+.arg-first q:empty { display: none; }
+.arg-cases { columns: 2 260px; font-size: 14px; padding-left: 18px; margin: 0 0 6px; }
+.arg-hit h3 { font-size: 15px; margin: 16px 0 4px; }
+.arg-hit ul { font-size: 14px; line-height: 1.55; padding-left: 18px; margin: 0; }
+.arg-hit li { margin-bottom: 6px; }

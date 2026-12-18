@@ -1,7 +1,8 @@
 """Parse a made-up transcript laid out like pdftotext output of an official Supreme Court transcript (form feeds
-between pages, line numbers, reporter footer) and check the facts build_argument_analysis.py publishes.
-The words are invented; no real transcript text is used."""
+between pages, line numbers, reporter footer) and check what build_argument_analysis.py publishes: the counts, the
+turn texts (in their own file) and the cases named. The words are invented; no real transcript text is used."""
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -34,7 +35,7 @@ PAGES = [
              "court below was wrong --",
              "JUSTICE KAGAN: Is that right? What about the second clause of the provision?",
              "MS. DOE: It does not apply here because the second clause concerns only fees and costs.",
-             "JUSTICE THOMAS: Why not? Does the history say otherwise?",
+             "JUSTICE THOMAS: Why not? Suppose the history says otherwise?",
              "(Laughter.)"]),
     page(4, ["MS. DOE: The history is consistent with our reading of the text and the purpose.",
              "CHIEF JUSTICE ROBERTS: Thank you, counsel.",
@@ -43,7 +44,8 @@ PAGES = [
              "MR. MCRAE: Mr. Chief Justice, and may it please the Court: the government agrees with respondent",
              "that the judgment below should be affirmed for three separate reasons.",
              "JUSTICE KAGAN: Which reason is strongest, in your view? And why?"]),
-    page(5, ["MR. MCRAE: The first reason, because it follows from the ordinary meaning of the words.",
+    page(5, ["MR. MCRAE: The first reason, because it follows from the ordinary meaning of the words. In Smith v. Jones",
+             "the Court read the same words that way.",
              "REBUTTAL ARGUMENT OF JANE Q. DOE", "ON BEHALF OF THE PETITIONER",
              "MS. DOE: Three brief points in rebuttal, starting with the history that was discussed today.",
              "CHIEF JUSTICE ROBERTS: Thank you, counsel. The case is submitted.",
@@ -83,7 +85,16 @@ class TestArgumentAnalysis(unittest.TestCase):
         self.assertEqual(s["sp"][s["t"][0][0]], "CJ:ROBERTS")
         mc = [x for x in s["t"] if s["sp"][x[0]] == "A:John McRae"]
         self.assertEqual([x[2] for x in mc], [4, 5])
-        # no transcript words anywhere in the output
+        self.assertEqual(t[8], 1)                      # "Suppose ..." counts as a hypothetical
+        self.assertEqual(s["cs"], [["Smith v. Jones", 1, 5]])
+        # turn texts: one per turn, line numbers and page furniture gone, kept out of the counts
+        tx = s.pop("_tx")
+        self.assertEqual(len(tx), len(s["t"]))
+        self.assertTrue(tx[1].startswith("Mr. Chief Justice, and may it please the Court: the statute plainly allows"))
+        self.assertTrue(tx[1].endswith("the court below was wrong --"))
+        self.assertEqual(tx[4], "Why not? Suppose the history says otherwise? (Laughter.)")
+        self.assertEqual(tx[9], "The first reason, because it follows from the ordinary meaning of the words. In Smith v. Jones the Court read the same words that way.")
+        self.assertFalse(any(re.search(r"Heritage|Official - Subject|^\d", x) for x in tx))
         self.assertNotIn("statute", json.dumps(s))
 
     def test_build(self):
@@ -91,15 +102,33 @@ class TestArgumentAnalysis(unittest.TestCase):
             root = Path(d)
             (root / "raw/2024").mkdir(parents=True)
             (root / "raw/2024/99-123_abcd.txt").write_text(RAW, encoding="utf8")
-            build(str(root / "raw"), str(root / "out"), str(root / "ix.js"), str(root / "terms.js"))
+            build(str(root / "raw"), str(root / "out"), str(root / "ix.js"), str(root / "terms.js"), str(root / "text"))
             js = (root / "out/2024.js").read_text()
             data = json.loads(js.split(",", 1)[1].rsplit(");", 1)[0])
             self.assertIn("2024/99-123", data)
-            self.assertTrue(data["2024/99-123"][0]["f"].endswith("/2024/99-123_abcd.pdf"))
+            sess = data["2024/99-123"][0]
+            self.assertTrue(sess["f"].endswith("/2024/99-123_abcd.pdf"))
+            self.assertEqual(sess["x"], "2024/99-123_abcd")
+            self.assertNotIn("_tx", sess)
+            self.assertNotIn("statute", js)              # the counts file stays text-free, so it loads fast
+            tjs = (root / "text/2024/99-123_abcd.js").read_text()
+            text = json.loads(tjs.split(",", 1)[1].rsplit(");", 1)[0])
+            self.assertEqual(len(text["2024/99-123_abcd"]), len(sess["t"]))
+            self.assertIn("statute plainly allows", text["2024/99-123_abcd"][1])
             terms = json.loads((root / "terms.js").read_text().split("=", 1)[1].rstrip().rstrip(";"))
             self.assertEqual(terms["2024"]["n"], 1)
             self.assertEqual(terms["2024"]["j"]["KAGAN"][0], 1)
+            self.assertEqual(terms["2024"]["j"]["THOMAS"][6], 1)
+            self.assertIn("kw", terms["2024"])
             self.assertEqual(terms["_adv"][0][:2], ["Jane Q. Doe", 1])
+
+    def test_distinctive(self):
+        bag = {"KAGAN": {"textualism": 150, "statute": 200, "remedy": 25}, "ALITO": {"history": 150, "statute": 200, "remedy": 25},
+               "GORSUCH": {"statute": 2000, "history": 10}}
+        kw = baa.distinctive(bag)
+        self.assertEqual(kw["KAGAN"][0], "textualism")
+        self.assertNotIn("statute", kw["KAGAN"])
+        self.assertEqual(kw["ALITO"][0], "history")
 
 
 if __name__ == "__main__":

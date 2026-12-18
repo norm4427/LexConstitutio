@@ -4,7 +4,14 @@ Owner's question (decision 3 of the Dec 18 storyboard plan): the research roadma
 transcripts public domain, but the Dec 4 licence check (DECISIONS.md) found them contractor-prepared and not clearly
 free. The owner asked for more research, then "do whatever seems right".
 
-## Finding
+## Decision (Dec 18 2026, owner)
+
+After reading the finding below, the owner wrote: "you can definitely use the oral argument transcripts, proceed with
+that". The site therefore shows the transcript text, credited to the Supreme Court and its official reporters, with
+every turn linked to its page in the official PDF. The research is kept below as the record of what is and isn't
+settled; the draft note to the Court is no longer needed for the site to go ahead, but the owner may still send it.
+
+## Finding (before the decision)
 
 **Transcript text: probably free to reuse, but not settled. Confidence: medium (roughly 70-80% that republishing the
 full text would be lawful), and there is no written statement from the Court or the reporting firm.** Under the site's
@@ -68,7 +75,8 @@ already plays them from supremecourt.gov.
 
 **Why not "clearly free":** no statute, regulation, contract term or court holding addresses Supreme Court transcripts,
 the one on-point decision is unpublished and about a different setting, and Heritage sells bound copies. The legal
-reasoning points toward free reuse, but the site's rule asks for a clear licence, not a good argument.
+reasoning points toward free reuse, but the site's rule asks for a clear licence, not a good argument. The owner has
+since decided to use the text (see Decision above).
 
 **What would settle it:** a written answer from the Court's Public Information Office (and, if they defer, Heritage
 Reporting) to one question: "May a non-commercial website republish the full text of the argument transcripts posted
@@ -77,34 +85,53 @@ end of this file. Nothing was sent.
 
 ## What was built (branch `duet/oral-argument`)
 
-Only facts derived from the transcripts, never their text, plus links to the official PDF pages and audio.
+First counts only (before the decision), then, after it, the transcript text and the analysis that needs it.
 
-- `scripts/build_argument_analysis.py` reads the transcripts already cached on the owner's PC by
-  `transcripts_fetch.py` (`data/raw/transcripts/<term>/*.txt`, October Term 2004 on, when transcripts began naming the
-  justice speaking) and writes:
-  - `docs/data/argstats/<term>.js` (`window.ARGSTATS[caseId]`): for each argument session, the date, start and end
-    times, page count, each advocate's segment (name, side, opening or rebuttal, pages, words), each justice's words,
-    turns, questions and interruptions toward each side, and the turn-by-turn list (speaker, segment, page, word count).
-  - `docs/data/argstats-index.js` (terms built) and `docs/data/argstats-terms.js` (per Term: each justice's average
-    words, turns and questions per argument, and share of the bench's words; the advocates with the most arguments).
-- `docs/app-argument.js`: a new **Oral argument** tab on case pages (cases with a parsed transcript) and a Term
-  overview page at `#/arguments`. Every turn links to its page in the official PDF (`#page=N`); the tab links the
-  official audio and transcript. No transcript words are shown, stored or searchable.
+- `scripts/build_argument_analysis.py` reads the transcripts cached by `transcripts_fetch.py`
+  (`data/raw/transcripts/<term>/*.txt`, October Term 2004 on, when transcripts began naming the justice speaking) and
+  writes:
+  - `docs/data/argstats/<term>.js` (`window.ARGSTATS[caseId]`), small: for each argument session, the date, start and
+    end times, page count, each advocate's segment (name, side, opening or rebuttal, pages, words), each justice's
+    words, turns, questions, interruptions and hypotheticals toward each side, the turn-by-turn list (speaker, segment,
+    page, word count), the cases named at argument with the page of the first mention, and the laughter count.
+  - `docs/data/argtext/<term>/<file stem>.js` (`window.ARGTEXT[key]`), large: the text of each turn, in turn order, with
+    line numbers and page headers and footers removed. About 4 MB a Term, about 90 MB in all, so this folder is **not
+    committed** (it is in `.gitignore`); it goes to the R2 mirror (below).
+  - `docs/data/argstats-index.js` (terms built) and `docs/data/argstats-terms.js` (per Term: each justice's arguments,
+    words, turns, questions, cut-ins and hypotheticals, the words each justice used much more than the rest of the bench
+    (weighted log-odds, Monroe, Colaresi & Quinn 2008), and the advocates with the most arguments).
+  - A justice's name misspelt in one transcript ("GINSBERG", "SCAIA") is matched to the name used in that Term's other
+    arguments.
+- `docs/app-argument.js`, **Oral argument** tab on case pages: counts and tables as before, plus the first question
+  each advocate faced, the transcript turn by turn (filter by speaker, search within it with highlights), and the cases
+  named at argument. Every turn links to its page in the official PDF; the tab links the official audio. Credit line:
+  "Transcripts: Supreme Court of the United States, prepared by its official reporters (Heritage Reporting Corporation
+  from October Term 2017, Alderson Reporting before), as posted on supremecourt.gov."
+- `#/arguments` (Term page): the bench table (now with hypotheticals), each justice's distinctive words (each links to
+  a search for it), the advocates, and a **search of everything said at argument in a Term**, optionally limited to the
+  justices, counsel or one justice. It loads that Term's texts four at a time and lists matching turns by case, each
+  with its page link.
 - `docs/app.js`: the tab, its panel and the route (small, isolated changes).
-- `tests/test_argument_analysis.py`: parser tests on a made-up transcript in the official layout (this cloud session
-  cannot reach supremecourt.gov, so no real transcript could be fetched here).
+- Tests: `tests/test_argument_analysis.py` (parser, text output, case names, distinctive words) and
+  `tests/argument.cjs` (tab and Term page HTML, Term search with a stubbed loader, the text base switch), on a made-up
+  transcript in the official layout.
 
-**To finish on the owner's PC (Claude Code):** `python scripts/build_argument_analysis.py` (needs the transcript cache;
-run `python scripts/transcripts_fetch.py` first if it is stale), check a few case pages against their PDFs, then
-commit `docs/data/argstats*`. The data files are small (a few hundred KB a Term) and can stay on GitHub Pages.
+**Data.** supremecourt.gov became reachable from the cloud on Dec 18 (the owner added it to the network list), so the
+transcripts were fetched and the data built here; see "Data build" below for the numbers. The counts files are
+committed on this branch.
 
-Also corrected: the roadmap (item 14) and `PLANS/prediction-text-features.md` called the transcripts public domain;
-they now point here.
+**To finish (Claude Code, on the PC):**
+1. Put the turn texts on the R2 mirror: run `python scripts/build_argument_analysis.py` (the PC's transcript cache gives
+   the same files), upload `docs/data/argtext/` to the mirror as `argtext/` (gzip-encoded like the other text there),
+   and set `TEXT_BASE` in `docs/app-argument.js` to that folder's public URL ending in `/argtext/`. Until then the tab
+   and Term page show counts and say the text isn't available.
+2. Open a few case pages and `#/arguments` in a browser (not checked in a real browser here), and compare a few turns
+   with their PDF pages.
 
-## If the owner wants full text later
+## Draft note to the Court (optional now)
 
-Option (b) from Dec 4: ask in writing. Draft for the owner to send himself (to the Public Information Office through
-the contact route on supremecourt.gov):
+Written before the owner's decision, for him to send himself if he wants a written answer (to the Public Information
+Office through the contact route on supremecourt.gov). Nothing was sent.
 
 > Hello,
 >
@@ -114,6 +141,3 @@ the contact route on supremecourt.gov):
 >
 > Thank you,
 > [your name]
-
-If the answer is yes, the build above already splits turns by speaker and page, so adding the text and a search box
-is a small change to `build_argument_analysis.py` and `app-argument.js`.

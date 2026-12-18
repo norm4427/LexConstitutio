@@ -1,4 +1,4 @@
-// Oral argument tab (docs/app-argument.js): the session view built from a parsed made-up transcript
+// Oral argument (docs/app-argument.js): the case tab and the Term page, built from a parsed made-up transcript
 // (tests/test_argument_analysis.py's fixture, parsed by scripts/build_argument_analysis.py). Run: node tests/argument.cjs
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -16,8 +16,10 @@ import scripts.build_argument_analysis as b
 from tests.test_argument_analysis import RAW
 b.MIN_WORDS=0
 s=b.parse(RAW); s['f']='https://www.supremecourt.gov/oral_arguments/argument_transcripts/2024/99-123_abcd.pdf'
+s['x']='2024/99-123_abcd'
 print(json.dumps(s))`;
 const s = JSON.parse(execFileSync('python3', ['-c', py], { cwd: root }).toString());
+const TX = s._tx; delete s._tx;
 
 assert.equal(who('CJ:ROBERTS'), 'Chief Justice Roberts');
 assert.equal(who("J:O'CONNOR"), "Justice O'Connor");
@@ -33,9 +35,16 @@ assert.match(html, /<td>Jane Q\. Doe<\/td><td>Petitioner<\/td><td>Argument<\/td>
 assert.match(html, /<td>John McRae<\/td><td>Respondent<\/td>/);
 assert.match(html, /Justice Kagan/);
 assert.match(html, /Chief Justice Roberts spoke only to call the case or thank counsel/);
-assert.doesNotMatch(html, /statute|history|clause/i);                 // no transcript words
+assert.doesNotMatch(html, /statute plainly/);                        // text comes from its own file, after the counts
+assert.match(html, /class="arg-q"/);
+assert.match(html, /First questions/);
+assert.match(html, /<div class="arg-first" data-i="2"><b>Justice Kagan<\/b> to Jane Q\. Doe/);   // first non-procedural bench turn
+assert.match(html, /<div class="arg-first" data-i="8"><b>Justice Kagan<\/b> to John McRae/);
+assert.match(html, /Cases named at argument[\s\S]*Smith v\. Jones/);
+assert.match(html, /Hypo&shy;theticals/);
+assert.equal((html.match(/<div class="arg-tx"><\/div>/g) || []).length, s.t.length);
 // tags balance
-for (const tag of ['table', 'tr', 'td', 'section', 'details', 'ol', 'li', 'select']) {
+for (const tag of ['table', 'tr', 'td', 'section', 'details', 'ol', 'ul', 'li', 'select', 'div']) {
   const open = (html.match(new RegExp(`<${tag}[\\s>]`, 'g')) || []).length, close = (html.match(new RegExp(`</${tag}>`, 'g')) || []).length;
   assert.equal(open, close, tag);
 }
@@ -56,3 +65,34 @@ assert.match(page, /Justice Thomas<\/td><td>1 of 2<\/td>/);
 assert.match(page, /2023–2024/);
 assert.ok(ev);
 console.log('argument page ok');
+
+// searching a Term: texts load from their own files, procedural lines are skipped, matches are marked
+(async () => {
+  const { searchTerm } = window.LexArgument._test;
+  const loaded = [];
+  window.LexCore.loadScriptOnce = src => { loaded.push(src);
+    if (src === 'data/argstats/2024.js') window.ARGSTATS = { '2024/99-123': [s] };
+    if (src.endsWith('2024/99-123_abcd.js')) window.ARGTEXT = { '2024/99-123_abcd': TX };
+    return Promise.resolve(); };
+  window.LexCore.loadData = () => Promise.resolve({ cases: [{ id: '2024/99-123', n: 'Alpha Corp. v. Beta LLC' }] });
+  // the module captured the stubs it was loaded with, so reload it
+  delete require.cache[require.resolve('../docs/app-argument.js')];
+  require('../docs/app-argument.js');
+  const st = window.LexArgument._test.searchTerm;
+  const out = {};
+  await st('2024', 'the history', '', out);
+  assert.ok(loaded.includes('data/argtext/2024/99-123_abcd.js'));
+  assert.match(out.innerHTML, /3 turns in 1 case/);
+  assert.match(out.innerHTML, /href="#\/case\/2024\/99-123\?tab=argument">Alpha Corp\. v\. Beta LLC/);
+  assert.match(out.innerHTML, /<mark>the history<\/mark>/);
+  assert.match(out.innerHTML, /99-123_abcd\.pdf#page=3/);
+  await st('2024', 'the history', 'THOMAS', out);
+  assert.match(out.innerHTML, /1 turn in 1 case/);
+  await st('2024', 'thank you', '', out);                            // the Chief's procedural lines don't count
+  assert.match(out.innerHTML, /Nothing found in 1 arguments/);
+  window.ARGTEXT_BASE = 'https://mirror.example/argtext/';
+  await st('2024', 'history', 'adv', out);
+  assert.ok(loaded.includes('https://mirror.example/argtext/2024/99-123_abcd.js'));
+  assert.match(out.innerHTML, /2 turns in 1 case/);
+  console.log('argument search ok');
+})().catch(e => { console.error(e); process.exit(1); });
