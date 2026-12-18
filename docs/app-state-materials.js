@@ -3,23 +3,43 @@
   const { app, esc, fmt } = window.LexCore;
   const labels = { civil: 'Civil procedure', criminal: 'Criminal procedure', appellate: 'Appellate procedure',
     evidence: 'Evidence', ag: 'Attorney general opinions' };
+  const external = (state, counts) => [
+    counts.rules && [counts.rules, ({sd:'Rule hearings',pa:'Rules committees',ky:'Local rules',co:'Rule changes',la:'District rules',ms:'Appellate rules (PDF)'})[state] || 'Court rules'],
+    counts.opinions && [counts.opinions, ({ut:'AG archive inventory',in:'AG opinions guide',ma:'AG reports'})[state] || 'AG opinions']
+  ].filter(Boolean).map(([url, title]) => `<a class="tag" href="${esc(url)}" target="_blank" rel="noopener">${title} ↗</a>`).join(' ');
+
+  function directory(index, states) {
+    const rows = Object.keys(index).sort((a,b) => states[a].localeCompare(states[b]));
+    const local = rows.filter(s => Object.keys(labels).some(k => index[s][k]));
+    app.innerHTML = `<div class="page-head"><div class="crumbs"><a href="#/code">Statutes</a> / <a href="#/code/states">State codes</a></div>
+      <h1>State court rules and attorney general opinions</h1>
+      <p>Read selected editions and constitutional opinions here. Official sources below cover additional states and updates.</p></div>
+      <section class="section code-home"><h2>Available in the reader</h2>
+      ${local.map(s => `<h3>${esc(states[s])}</h3><div class="code-titles">${cards(s,index[s])}</div>`).join('')}
+      <h2>Official sources</h2><div class="code-titles">${rows.map(s => `<div class="code-title"><b>${s.toUpperCase()}</b><span>${esc(states[s])}</span><div>${external(s,index[s])}</div></div>`).join('')}</div></section>`;
+  }
+  function cards(state, counts) {
+    return Object.keys(labels).filter(k => counts[k]).map(k =>
+      `<a class="code-title" href="#/code/materials/${state}/${k}"><b>${state.toUpperCase()}</b><span>${labels[k]}</span><em>${fmt(counts[k])}</em></a>`).join('');
+  }
   function mount(form, state, counts) {
-    const cards = Object.keys(labels).filter(k => counts[k]).map(k =>
-      `<a class="code-title" href="#/code/materials/${state}/${k}"><span>${labels[k]}</span><em>${fmt(counts[k])}</em></a>`);
-    if (cards.length) form.insertAdjacentHTML('afterend',
-      `<h2>State court rules and opinions</h2><div class="code-titles">${cards.join('')}</div><h2>State code</h2>`);
+    form.insertAdjacentHTML('afterend',
+      `<h2><a href="#/code/materials">State court rules and opinions</a></h2><div class="code-titles">${cards(state,counts)}</div>
+       <p>${external(state,counts)}</p><h2>State code</h2>`);
   }
 
   async function view(seg, index, states, script, parseCite, route) {
     const [, , state, kind, key] = seg;
-    if (!Object.hasOwn(index, state) || !Object.hasOwn(index[state], kind) || seg.length > 5)
+    if (route !== location.hash) return;
+    if (!state) return directory(index, states);
+    if (!Object.hasOwn(labels, kind) || !Object.hasOwn(index, state) || !Object.hasOwn(index[state], kind) || seg.length > 5)
       throw new Error('Collection unavailable.');
     const docs = await script(`data/state-materials/${state}-${kind}.js?v=${window.LC_VER}`,
       () => window['STATE_DOCS_' + state + '_' + kind]);
     if (route !== location.hash) return;
     const base = '#/code/materials/' + state + '/' + kind;
     const title = labels[kind];
-    const crumb = `<a href="#/code/states">State codes</a> / <a href="#/code/${state}">${esc(states[state])}</a>`;
+    const crumb = `<a href="#/code/materials">Rules and opinions</a> / <a href="#/code/${state}">${esc(states[state])}</a>`;
     const ids = Object.keys(docs).sort((a, b) => kind === 'ag'
       ? docs[b].date.localeCompare(docs[a].date)
       : docs[a].number.localeCompare(docs[b].number, 'en', { numeric: true }));
@@ -49,10 +69,10 @@
     app.innerHTML = `<div class="article code-sec"><div>
       <div class="crumbs">${crumb} / <a href="${base}">${title}</a></div>
       <h1><span class="code-cite">${esc(d.number)}</span> ${esc(d.title)}</h1>
-      <p class="publine">${kind === 'ag' ? 'Issued' : 'Edition'} ${d.date} · <a href="${esc(d.url)}" rel="noopener" target="_blank">${esc(d.credit)} ↗</a></p>
+      <p class="publine">${kind === 'ag' ? 'Issued' : /snapshot/i.test(d.credit) ? 'Snapshot' : 'Edition'} ${d.date} · <a href="${esc(d.url)}" rel="noopener" target="_blank">${esc(d.credit)} ↗</a></p>
       <div id="code-pane"><div class="usc-text" style="white-space:pre-wrap">${esc(d.text)}</div></div>
       ${links ? '<h2>Linked citations</h2><div class="code-case">' + links + '</div>' : ''}
-      <p class="attrib">Check the official source for updates. <a href="${esc(d.terms)}">Reuse terms</a> reviewed ${d.reviewed}.</p>
+      <p class="attrib">Check the official source for updates. <a href="${esc(d.terms)}">Source or reuse guidance</a> reviewed ${d.reviewed}.</p>
       <div class="code-pn">${adjacent(pos - 1, 'Previous')}${adjacent(pos + 1, 'Next')}</div></div></div>`;
   }
   window.LexStateMaterials = { mount, view };

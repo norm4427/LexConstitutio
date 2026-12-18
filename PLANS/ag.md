@@ -1,0 +1,31 @@
+# State attorney general opinions
+
+## California pilot, Dec 18
+
+Eight selected opinions from 1990 to 2026 cover speech, religion, open meetings, administrative authority and the referendum power. See [California's Opinion Unit](https://oag.ca.gov/opinions) and [its explanation of advisory opinions](https://www.oag.ca.gov/opinions/faqs). These are historical documents. Check subsequent law before relying on them.
+
+The [California Department of Justice conditions of use](https://oag.ca.gov/conditions) identify department-created material as public domain and distinguish third-party works. The import uses only the department's opinion text. No photos, logos, attachments or third-party annotations are included.
+
+Run `python scripts/fetch_ag_ca.py` with PyMuPDF installed, then `python scripts/build_state_materials.py` with the complete reviewed collection. The fetcher caches official PDFs in `data/raw/ag-ca/`, checks the site's robots rules for downloads and spaces requests at least ten seconds apart. A changed PDF requires review before updating its SHA-256 digest. The batch goes to `data/raw/state-materials/ca-ag.json`. The published reader starts at `#/code/materials/ca/ag`.
+
+The importer checked eight document numbers, issue dates, topic phrases and text layers. The common builder matched 30 U.S. Reports citation labels to unique Supreme Court records. Another 66 citation labels point to California code and constitution routes. Counts include different forms of the same citation. Some references have no match, including state-court decisions and historical section numbers. Links use the site's available editions. Individual target sections still need a live check.
+
+Titles are editorial topic labels. PDF extraction can leave footnote numbers against text and substitute punctuation for section marks in older files. Each entry links to the official PDF for verification.
+
+## Historical Ohio opinions
+
+Two opinions concern Toledo municipal court funding and conflicting appellate rulings on school water charges. The [1928](https://www.ohioattorneygeneral.gov/Files/Legal/Opinions/Opinions-Archive/Supplemental-Matter/1928-Supplemental-Matter.aspx) and [1929](https://www.ohioattorneygeneral.gov/Files/Legal/Opinions/Opinions-Archive/Supplemental-Matter/1929-Supplemental-Matter.aspx) volumes identify the state printer. These published works predate the [U.S. Copyright Office's public domain cutoff](https://www.copyright.gov/what-is-copyright/). This review covers the original published opinions only.
+
+Run `python scripts/fetch_ag_oh.py` with PyMuPDF before the common build. The script pins the two Ohio Attorney General PDFs, excludes neighboring opinions and applies OCR corrections checked against all five scanned pages. Four citations link to Ohio constitution sections in the available edition. The historical General Code and state court decisions lack matching reader entries. The reader starts at `#/code/materials/oh/ag`.
+
+## Still open
+
+Expand the selected California collection and continue with other populous states. Initial review did not establish affirmative republication terms for Texas, Florida or New York. No texts from those states were imported. Record permission and check automated access before adding another state.
+
+## Official source directory
+
+`data/ag-links.json` links to official resources for 45 states including Ohio, plus D.C. This is a directory, with no permission to reproduce inferred from a link. Some collections cover only recent opinions or specific periods. The Massachusetts State Library's [guide](https://mastatelibrary.blogspot.com/2024/07/reference-tip-locating-historic.html) identifies the digitized annual reports as the repository for historical opinions.
+
+The Arkansas, Florida, Kansas, Maine, Nevada and New Jersey entries were verified from indexed official pages. Automated requests were disallowed or denied, so the live pages could not be tested further. The Massachusetts repository requires JavaScript. No restrictions were bypassed.
+
+No general online collection was verified for Indiana, New Hampshire, Rhode Island or Utah. The Utah archive lists physical holdings, and the Rhode Island open-government database covers limited subject matter. Keep these four states under review.

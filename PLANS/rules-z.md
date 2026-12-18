@@ -1,0 +1,33 @@
+# State court rules from Montana through Wyoming
+
+## Dec 18, 2026 snapshot
+
+The local import contains 904 rule entries in 13 collections. Counts include labeled reserved and abrogated entries and the appellate definitions in West Virginia. The snapshot date records retrieval. Follow each document's link for the original, formatting and later amendments.
+
+| Judiciary | Civil | Criminal | Appellate | Evidence | Review |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [Ohio](https://www.supremecourt.ohio.gov/laws-rules/ohio-rules-of-court/) | 124 | 69 | 37 | 64 | Rules linked by the Supreme Court. Excluded staff notes and appendices of forms. The site footer reserves rights. No restriction specific to republication of the promulgated rules appeared on the source page. |
+| [Rhode Island](https://www.courts.ri.gov/Legal-Resources/Pages/court-rules.aspx) | 85 | 67 | 41 | 67 | Superior Court civil and criminal rules and evidence from February 2024. Supreme Court Article I revised February 17, 2026. Omitted 1995 discovery commentary, repeal range and forms. The rule indexes displayed no restriction on reuse of enacted text. |
+| [Texas](https://www.txcourts.gov/rules-forms/rules-standards/) | — | — | — | 75 | Evidence rules effective July 2, 2026. Reviewed [site policies](https://www.txcourts.gov/site-policies/) and privacy/security policy. Excluded commentary. Civil and appellate PDFs still need segmentation. Criminal procedure is a separate code. |
+| [West Virginia](https://www.courtswv.gov/legal-community/court-rules) | 96 | 69 | 46 | 64 | [Terms](https://www.courtswv.gov/terms-use) identify online rules as unofficial copies and recommend verification against print. No restriction on reuse of rule text identified. Removed evidence comments, preserved the two appellate tables as text. |
+
+The reuse review covers the courts' operative government edicts under the [U.S. Copyright Office Compendium, chapter 300](https://www.copyright.gov/comp3/chap300/ch300-copyrightable-authorship.pdf#page=37). It excludes site design, commercial annotations, commentary and separate forms. Where there is no dedicated policy link, the source index serves as the review URL. No separate publication licence is claimed. All four sites allowed retrieval of these paths under their robots policies during review.
+
+## Rebuild and checks
+
+Run these from the repository root with Beautiful Soup and PyMuPDF available. The adapters reuse files in `data/raw/rules-z/` and stage one collection per JSON file in `data/raw/state-materials/`. Review new sources, edition labels, the snapshot constant and expected counts before refreshing. Run the shared builder with all reviewed batches present.
+
+```
+python scripts/fetch_rules_z_wv.py
+python scripts/fetch_rules_z_pdf.py
+python scripts/fetch_rules_z_ri.py
+python scripts/build_state_materials.py
+```
+
+Checked counts, duplicated identifiers, section boundaries, multiline titles, PDF page links, nonstandard HTML headings and residual comments. PDF line breaks are retained. This is a sample and structure review, not a line-by-line legal verification. The reader should continue to show the original source and date.
+
+## Remaining coverage
+
+`data/rules-z-links.json` lists 22 judiciary resources. Some are narrower than a full rule collection, including the New York trial rules, Pennsylvania rules committees, South Dakota hearings and Vermont promulgation pages. Tennessee may require browser validation. New Hampshire, New Jersey and New Mexico need verified directory links. No local text was taken from blocked sites.
+
+Wyoming PDFs interleave annotations and require a reliable separator. North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Montana, Nebraska, Nevada, New York, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.

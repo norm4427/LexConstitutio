@@ -67,25 +67,47 @@ def build(path, title, out=OUT):
 def parse(path, title, out):
     date = ""
     parts = {}
+    volumes = {}
+    unnumbered = 0
     # GovInfo wraps the divisions in DLPSTEXTCLASS/TEXT/BODY. Clear each
     # finished part so even large titles can be read without a full DOM.
     for _, node in ET.iterparse(path):
         if tag(node) == "AMDDATE":
             date = text(node)
         kind = node.get("TYPE", "").upper()
-        if kind == "TITLE" and node.get("N") != title:
+        # DIV1 N is a volume number. NODE identifies title:volume.
+        if kind == "TITLE" and tag(node) == "DIV1" and node.get("NODE", node.get("N", "")).split(":")[0] != title:
             raise ValueError(f"Unexpected title in {path}")
         if kind != "PART" or not tag(node).startswith("DIV"):
             continue
         number = clean(node.get("N"))
-        if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._-]*", number) or number in parts:
-            raise ValueError(f"Check title {title}, duplicate or unsupported part {number!r}")
         heading = next((text(c) for c in node if tag(c) == "HEAD"), f"Part {number}")
+        if not number:
+            if not text(node):
+                continue
+            unnumbered += 1
+            number = f"note-{unnumbered}"
+            heading = heading or next((text(c) for c in node.iter("HEAD") if text(c)), "Appendix")
+        if title == "41":
+            match = re.match(r"PART (\d+-[\d.]+)", heading)
+            if match:
+                number = match[1]
+        volume = node.get("NODE", "").split(".")[0]
+        if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._-]*", number):
+            raise ValueError(f"Check title {title}, unsupported part {number!r}")
         body = list(blocks(node))
         if body and body[0] == ["h", heading]:
             body.pop(0)
-        parts[number] = heading
-        write(out / title / f"p{number}.js", "CFR_BODY", f"{title}/{number}", body)
+        dest = out / title / f"p{number}.js"
+        if number in parts:
+            if not volume or volume in volumes[number]:
+                raise ValueError(f"Duplicate part {number} in volume {volume}")
+            previous = json.loads(dest.read_text(encoding="utf8").split("]=", 1)[1].rstrip(";"))
+            previous.extend([["h", heading], *body])
+            body = previous
+        volumes.setdefault(number, set()).add(volume)
+        parts.setdefault(number, heading)
+        write(dest, "CFR_BODY", f"{title}/{number}", body)
         node.clear()
     if not parts:
         raise ValueError(f"No parts in {path}")

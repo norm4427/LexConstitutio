@@ -170,7 +170,23 @@ later phases proceed.
 
 ## Progress log
 
-### Dec 18, 2026 · Codex review
+## Dec 18, 2026 · Paused during source imports
+
+The owner allows internet sources and restricts local file inspection to this repository. The four earlier
+features are in local commit `0ba9232c`. At the pause, GitHub main was still `01cc7d91`. The current
+source imports and reader changes are uncommitted. **Do not publish main with the CFR_REV placeholder.**
+
+- [Federal regulations](PLANS/cfr.md) — All 49 non-reserved title files downloaded from GovInfo. Packaged
+  9,673 entries, including reserved ranges and unnumbered notes. The data-branch add/commit/push command
+  was running at the pause. Check its actual status before retrying. Pin the published commit in the reader.
+- [State materials](PLANS/state-materials.md) — The last generated reader contains 1,766 rule entries
+  across six states and 10 constitutional AG opinions from California and Ohio. Minnesota has another
+  235 raw records pending review and rebuild. Other states still need source and permission checks.
+- Next, regenerate the state index, verify actual documents and links at desktop and phone widths,
+  run tests, stamp and clean the site, review generated changes, then commit and push main. The prior
+  browser tests used fixtures for these collections. The real imports have not passed browser review yet.
+
+### Earlier Dec 18 checkpoint · Codex review
 
 - Implemented in-document find, keyboard help and navigation, recently viewed documents and [citation exports](PLANS/exports.md).
 - Added [CFR](PLANS/cfr.md) and [state material](PLANS/state-materials.md) readers and import checks. No source text was imported. The remaining collection work is listed in `ops/Storyboard.txt`.

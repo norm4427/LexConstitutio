@@ -191,7 +191,7 @@
     return `<div class="page-head">
       <div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       <h1>${h1}</h1>${intro ? `<p>${intro}</p>` : ''}${extra || ''}
-      <div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|(?!cfr)[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/code/cfr" class="${/^#\/code\/cfr/.test(location.hash) ? 'on' : ''}">Federal regulations</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major federal statutes</a></div>
+      <div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|(?!cfr)[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/code/cfr" class="${/^#\/code\/cfr/.test(location.hash) ? 'on' : ''}">Federal regulations</a><a href="#/code/materials">State rules &amp; AG opinions</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major federal statutes</a></div>
     </div>`;
   }
 
@@ -974,7 +974,8 @@
     if (t === 'cfr') {
       const hash = location.hash;
       return script('app-cfr.js?v=' + (window.LC_VER || ''), () => window.LexCFR)
-        .then(viewCFR => location.hash === hash && viewCFR(seg, CFR, head, local))
+        .then(viewCFR => location.hash === hash && viewCFR(seg, CFR, head, name =>
+          fetch('data/' + name + '.json?v=' + window.LC_VER).then(r => r.json())))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Reader unavailable. <a href="https://www.ecfr.gov/current">Browse the eCFR ↗</a></p>'; });
     }
     if (!t) return viewHome(params);

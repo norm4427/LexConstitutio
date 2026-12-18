@@ -4,7 +4,21 @@ Dec 18 review found no state court rule sets or state attorney general opinion f
 
 Keep both Storyboard tasks open. Each state needs review of its court and attorney general websites, terms and automated access rules before writing and testing its fetchers. Start the opinion review with the largest states. Exclude unclear or restricted sources and third-party commentary.
 
-## Local importer and reader
+## Dec 18 online import checkpoint
+
+The latest generated index contains 773 civil, 363 criminal, 221 appellate and 409 evidence entries.
+Iowa, Maine, Ohio, Rhode Island and West Virginia have all four categories. Texas has evidence only.
+Minnesota has 235 additional records in four raw batches that were not in that build.
+See [first state group](rules-a.md), [second state group](rules-z.md) and [AG opinions](ag.md).
+Eight California and two historical Ohio opinions are included. California statute target checks
+returned HTTP 403 from the existing R2 host. Do not retry blocked requests.
+
+Set PowerShell `$env:PYTHONPATH="$PWD\data\raw\vendor"` for the fetchers. Check the Minnesota
+batch and rerun `python scripts/build_state_materials.py` with the complete raw collection to include
+the latest directory links and batches. Check `#/code/materials` and individual sources on desktop
+and phone. Directory links are not full-text coverage. Add fetcher commands to README before shipping.
+
+## Earlier offline checkpoint
 
 Implemented the common importer and reader on Dec 18. The index is empty, so no collection links appear yet. No state-specific fetcher, terms review or coverage claim is included.
 

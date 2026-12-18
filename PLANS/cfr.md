@@ -12,7 +12,26 @@ Dec 18, 2026. The checkout has a title list in `docs/app-code.js` and a renderer
 
 - `tests/cfr.cjs` passed with sample part data. The local headless browser check counted all 50 title links at phone width.
 
-## Pending source validation and publication
+## Dec 18 online import checkpoint
+
+[GovInfo bulk eCFR](https://www.govinfo.gov/bulkdata/ECFR) supplied all 49 non-reserved titles.
+Title 35 is reserved. XML is in `data/raw/cfr/`. The importer now identifies titles by NODE, merges
+volume continuations, preserves nonempty unnumbered notes and recovers hyphenated Title 41 numbers.
+The earlier duplicate rejection applies within a volume. Verify examples from Titles 26, 40 and 41.
+
+`python scripts/package_cfr.py` produced 49 indexes in `docs/data/cfr/` and 9,673 gzip JSON files
+(160,153,365 bytes) in the orphan worktree `data/raw/cfr-publish`. All packaged hashes matched the
+indexes. This snapshot uses a separate GitHub branch to keep bulk text out of the Pages folder.
+The old R2 deployment instructions below are superseded.
+
+1. A chained add, commit and push was in progress at pause. Check `git -C data/raw/cfr-publish status -sb`
+   and `git ls-remote origin refs/heads/codex/cfr-data` before resuming. No remote data ref was visible at the last check.
+2. Replace `CFR_REV` in `docs/app-cfr.js` with the verified full data commit. Test raw GitHub delivery,
+   browser SHA-256 validation, gzip decoding, large-part segment navigation and U.S. Code links.
+3. Validate sample texts against XML. Check omitted graphics, formulas and tables before publication.
+   The dates in AMDDATE vary by volume. The reader shows the download date.
+
+## Earlier offline checkpoint
 
 The folder-only review did not fetch external XML or publish data. The title list and links work independently of the bulk build. Part text needs a populated data tree.
 

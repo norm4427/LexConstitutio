@@ -95,8 +95,15 @@ def main():
         state, kind = name.split("-")
         index.setdefault(state, {})[kind] = len(docs)
         write_js(name, "STATE_DOCS_" + state + "_" + kind, docs)
+    for file, kind in [("ag-links", "opinions"), ("rules-a-links", "rules"), ("rules-z-links", "rules")]:
+        links = json.loads((ROOT / "data" / (file + ".json")).read_text(encoding="utf8"))
+        for state, url in links.items():
+            if state not in STATES or kind in index.get(state, {}):
+                raise ValueError(f"Invalid or duplicate state link: {state} {kind}")
+            host(url)
+            index.setdefault(state, {})[kind] = url
     write_js("index", "STATE_MATERIALS", index)
-    print(index)
+    print({k: sum(v.get(k, 0) for v in index.values()) for k in sorted(KINDS)})
 
 
 if __name__ == "__main__":
