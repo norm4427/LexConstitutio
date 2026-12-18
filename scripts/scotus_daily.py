@@ -346,7 +346,7 @@ if changed or cw_changed:
     # the header search (docs/data/sx) lists every decided case (caseindex.js) and this Term's pending docket (docket.js),
     # so it is rebuilt whenever either changes. build_case_index.py needs the local Oyez cache (data/raw/oyez/cases) for
     # conclusions and facts; without it the summaries would thin out, so it is skipped there and only the search is rebuilt.
-    steps = (['build_case_index.py'] if SCOTUS in changed and os.path.isdir('data/raw/oyez/cases') else []) + ['build_search_v2.py']   # build_search_v2.py also lists notable petitions (certwatch.js)
+    steps = (['build_case_index.py', 'build_seo.py'] if SCOTUS in changed and os.path.isdir('data/raw/oyez/cases') else []) + ['build_search_v2.py']   # build_search_v2.py also lists notable petitions (certwatch.js)
     if SCOTUS in changed and 'build_case_index.py' not in steps:
         say('  no Oyez cache: caseindex.js not rebuilt, so new decisions stay out of search')
     for sc in steps:
@@ -354,7 +354,8 @@ if changed or cw_changed:
         say(f'  {sc}:', 'FAILED ' + r.stderr.strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
         if r.returncode:
             break
-        derived += ['docs/data/caseindex.js', 'docs/data/casesum'] if sc == 'build_case_index.py' else ['docs/data/sx']
+        derived += (['docs/data/caseindex.js', 'docs/data/casesum'] if sc == 'build_case_index.py'
+                    else ['docs/case', 'docs/sitemaps', 'docs/sitemap.xml'] if sc == 'build_seo.py' else ['docs/data/sx'])   # build_seo.py: static case pages for search engines
 # pending cases by doctrine and circuit split (scripts/build_pending.py): from docket.js, scotus.js and the petitions
 PENDING = 'docs/data/pending.js'
 if changed or cw_changed:

@@ -17,10 +17,11 @@ All done (Dec 18).
 
 ## B. Bigger projects (in priority order)
 
-1. **Findable by search engines (M to L).** Every page is a `#/` hash route, so Google sees one page. Give cases, articles,
-   doctrines and statutes real URLs (pre-built static stubs with title, description and canonical link that load the app), a
-   sitemap and robots.txt, and keep old `#/` links working. Then measure load time on phones and lazy-load the heavy parts.
-   Probably the largest gain in readers for the effort.
+1. **Findable by search engines (M).** Live Dec 18 for Supreme Court cases and doctrines (scripts/build_seo.py: static pages
+   at /case/<id>/ and /doctrines/<id>/, sitemap, robots.txt; old #/ links unchanged). Still to do: articles (40,000 pages)
+   and statutes, which need room first: the published site is about 0.93 GB of GitHub Pages' 1 GB limit, so move large
+   public-domain files (e.g. argument audio, 134 MB) to R2 before adding them. Then measure load time on phones and
+   lazy-load the heavy parts. Submit the sitemap in Google Search Console (owner).
 2. **Finish full-text search (M).** The opinion-text index with terms and connectors is built; still to do: upload the full
    index to R2 when the PC build finishes, text snippets in results, case filters (court, judge, date, opinion type), and the
    same search over statutes and article texts we may show. Keep a fixed set of test queries to check relevance and speed.
