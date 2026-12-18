@@ -246,6 +246,7 @@
     withData(specs, (D, S, O, ST) => {
       const d = D.d.find(x => x.id === id);
       if (!d) { app.innerHTML = '<div class="prose"><h1>Doctrine not found</h1><p><a href="#/doctrines">All doctrines →</a></p></div>'; return; }
+      document.title = `${d.name} · Lex Constitutio`;
       const events = timelines.has(d.id) || d.cases.some(([, s]) => s & 1) || !d.minor;
       const tabs = [['', 'Material']];
       if (events) tabs.push(['timeline', 'Timeline']);
