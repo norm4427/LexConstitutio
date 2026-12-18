@@ -10,7 +10,7 @@ reader shards, site index files. Input is what scripts/circuit_bulk.py writes (d
 Options: --root DIR (default data/raw/circuits), --docs-data DIR (default docs/data), --workers N (default 4), --limit N (first N court-year
 files, for tests), --seed N. Run from the repo root. Opinion text is public domain (Free Law Project CourtListener data).
 """
-import argparse, collections, glob, html, json, os, random, re, subprocess, sys, time
+import argparse, collections, glob, html, json, os, random, re, subprocess, sys, time, shutil
 from html.parser import HTMLParser
 from multiprocessing import Pool
 
@@ -27,6 +27,8 @@ ROOT = 'data/raw/circuits'
 DOCS = 'docs/data'
 PARENT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RCLONE = os.path.join(os.path.dirname(PARENT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
+if not os.path.exists(RCLONE):   # elsewhere (e.g. the GitHub Actions refresh): rclone on PATH, remote "r2" set by RCLONE_CONFIG_R2_* variables
+    RCLONE = shutil.which('rclone') or 'rclone'
 REMOTE = 'r2:opinions/circuit/op'
 SRC = 'CourtListener (Free Law Project); opinion text public domain'
 DUMP = 'CourtListener bulk data (Free Law Project), 2026-09-30 dump'

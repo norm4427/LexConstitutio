@@ -1,0 +1,95 @@
+# Supreme Court refresh on GitHub Actions (replaces the PC's Windows task "Lex Constitutio Supreme Court refresh" once switched on).
+# Runs scripts/scotus_daily.py on weekdays at 10:20 AM and 4:20 PM Eastern (cron is UTC: 15:20 and 21:20 in winter, so an
+# hour later in local time while daylight time is in force; GitHub may start a scheduled run up to ~30 min late).
+#
+# Test mode (the default): everything is fetched and built, nothing is committed or uploaded; the log ends with what would
+# have changed. Commit mode: set the repository variable SCOTUS_REFRESH = on (Settings > Secrets and variables > Actions >
+# Variables) AND add the R2 secrets below, then switch off the PC's Windows task, so only one of them ever commits.
+#   secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT (https://<account id>.r2.cloudflarestorage.com)
+# The scripts' gitignored caches (data/raw/docket, certwatch, emergency, slip, scdb, op_r2, ...) are kept between runs in the
+# Actions cache (key scotus-raw-*). Seed or extend them with "Run workflow" (it runs the same refresh).
+name: Supreme Court refresh
+on:
+  schedule:
+    - cron: '20 15 * * 1-5'
+    - cron: '20 21 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      seed_certwatch:
+        description: 'Also walk the Court''s petition dockets (first-time setup for the Petitions page; up to ~4 hours)'
+        type: boolean
+        default: false
+  push:   # TEMP: test runs from the work branch; removed before merging
+    branches: [claude/project-thread-nw95qh]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: scotus-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONIOENCODING: utf-8
+      COMMIT: ${{ vars.SCOTUS_REFRESH == 'on' && secrets.R2_ACCESS_KEY_ID != '' && 'yes' || '' }}
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils rclone >/dev/null
+          pip install -q pypdf
+          git config user.name 'Lex Constitutio refresh'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Restore caches
+        uses: actions/cache/restore@v4
+        with:
+          path: data/raw
+          key: scotus-raw-${{ github.run_id }}
+          restore-keys: scotus-raw-
+      - name: Supreme Court Database files (first run only)
+        run: |
+          d=data/raw/scdb/csv; mkdir -p $d
+          for f in SCDB_2026_01_justiceCentered_Citation SCDB_2026_01_justiceCentered_Docket SCDB_Legacy_07_justiceCentered_Citation SCDB_Legacy_07_justiceCentered_Docket; do
+            [ -s "$d/$f.csv" ] && continue
+            rel=${f#SCDB_}; rel=${rel%_justiceCentered_*}
+            curl -sSf -m 300 -o /tmp/$f.zip "http://scdb.wustl.edu/_brickFiles/$rel/$f.csv.zip" && unzip -oq /tmp/$f.zip -d $d && echo "fetched $f"
+          done
+          ls -la $d
+      - name: Petition dockets walk (manual runs that ask for it)
+        if: inputs.seed_certwatch
+        run: timeout 230m python -u scripts/cert_watch.py --fetch || true
+      - name: Refresh
+        run: |
+          if [ "$COMMIT" = yes ]; then
+            python -u scripts/scotus_daily.py
+          else
+            echo "Test mode: building without committing or uploading"
+            LC_NO_UPLOAD=1 python -u scripts/scotus_daily.py --no-commit || true
+            echo "---- would change:"; git status --porcelain | head -60
+            git diff --stat | tail -3
+          fi
+      - name: Save caches
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/raw
+          key: scotus-raw-${{ github.run_id }}
+      - name: Drop older caches
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/caches?key=scotus-raw-&per_page=100" --jq '.actions_caches[] | select(.key != "scotus-raw-${{ github.run_id }}") | .id' |
+            while read -r id; do gh api -X DELETE "repos/${{ github.repository }}/actions/caches/$id" >/dev/null || true; done

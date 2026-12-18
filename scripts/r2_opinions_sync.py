@@ -14,12 +14,14 @@ Parts:
     words       data/raw/fws/*.js                   -> r2:opinions/founding/words/ (build_word_search.py --upload; founding-era word index)
     search      data/raw/optext/*.js                -> r2:opinions/search/optext/ (build_fulltext_index.py; words inside the opinions)
 """
-import gzip, os, subprocess, sys
+import gzip, os, subprocess, sys, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PARENT = os.path.dirname(ROOT)
 STAGE = os.path.join(ROOT, 'data', 'raw', 'gzop')
 RCLONE = os.path.join(PARENT, 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
+if not os.path.exists(RCLONE):   # elsewhere (e.g. the GitHub Actions refresh): rclone on PATH, remote "r2" set by RCLONE_CONFIG_R2_* variables
+    RCLONE = shutil.which('rclone') or 'rclone'
 BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/'
 PARTS = {
     'circuit': (os.path.join(ROOT, 'data', 'raw', 'circuits', 'shards'), 'r2:opinions/circuit/op/', True),
@@ -53,6 +55,9 @@ def stage(src, dst):
 
 def main(parts=None):
     parts = parts or [p for p in sys.argv[1:] if p in PARTS] or list(PARTS)
+    if os.environ.get('LC_NO_UPLOAD'):   # test runs (GitHub Actions without R2 keys): build everything, upload nothing
+        print('LC_NO_UPLOAD set: R2 upload skipped for', ', '.join(parts), flush=True)
+        return
     for p in parts:
         src, remote, gz = PARTS[p]
         if gz:
