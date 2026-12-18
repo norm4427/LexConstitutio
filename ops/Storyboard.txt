@@ -9,19 +9,11 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 	-> GO (owner, Dec 14). plan: LexConstitutio/PLANS/more-journals.md (39 journals already harvested first, then wave 2). waiting on the owner: all con-law articles or high-impact only
 
 
-RESEARCH FEATURES (from "Research Features Roadmap.md"; details in that file)
-- search: full-text opinion search ("In opinion text", ~120,000 opinions) approved; appears once the build on the PC finishes and is uploaded to R2. still to do: proximity search, full-text snippets
-- summaries: structured article summaries; link each summary line to its source passage
-- passages: answers linking to the exact passage in an opinion (comes with full-text search)
-- folders: tags/project labels; shareable folders
-- doctrine timelines on doctrine pages; a graph mixing cases, articles, scholars and clauses
-- recommendations from a doctrine or question; mark critical and competing views
-- scholarly analytics: citations over time, rising articles, scholar-to-scholar links
-- circuits: compare circuits on one doctrine or precedent
-- argument maps inside doctrines (positions, critiques, responses)
-- alerts: feeds per saved search, new citations of a saved case
-- analytics: opinion length and citation patterns over time; interpretive method over time
-- a way for readers to report data errors, with a corrections log. LEFT FOR NOW (owner, Dec 11)
+RESEARCH FEATURES (full list, rewritten Dec 18 from the outside review: "Research Features Roadmap.md"; done and dropped items removed)
+- small wins first: find in this document, case previews on every case link, recently viewed, coverage notes on citator flags, keyboard shortcuts, CSL-JSON export, phone pass
+- then, in order: real URLs for search engines (sitemap); finish full-text search (R2 upload, snippets, filters); citator gaps; opinion reader coverage and passage links; research projects (export, backup); circuit phase 4 (Major Project below); follow and alerts; scholarship maps; doctrine evolution and argument maps; structured article summaries; interpretive-method tags; justice profiles; statute history; oral argument analysis; legal analytics
+- parked: assistant phase 3 (on hold), quotation/brief tracing, hypotheticals, reader prediction game, usage measurement (owner to decide)
+- reader error reports: LEFT FOR NOW (owner, Dec 11)
 
 
 NEW FEATURE IDEAS (ranked; S = a day or two, M = about a week, L = several weeks)
