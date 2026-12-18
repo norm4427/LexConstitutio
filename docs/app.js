@@ -688,7 +688,8 @@
       else { box.textContent = bibtex(a); box.style.whiteSpace = 'pre-wrap'; box.style.fontFamily = 'ui-monospace, Consolas, monospace'; box.style.fontSize = '12.5px'; }
     }));
     document.getElementById('copy-cite').addEventListener('click', () => {
-      navigator.clipboard.writeText(mode === 'bb' ? plainCite(a) : bibtex(a)).then(() => toast('Citation copied'));
+      // Bluebook copies as rich text too (italic title, small-caps journal) where the browser allows it
+      (mode === 'bb' && window.LexCite ? LexCite.copy({ text: plainCite(a), html: bluebook(a) }) : navigator.clipboard.writeText(mode === 'bb' ? plainCite(a) : bibtex(a))).then(() => toast('Citation copied'));
     });
     document.getElementById('save-article').addEventListener('click', e => { toggleSave(a.id); e.currentTarget.textContent = saved.has(a.id) ? '★ Saved' : '☆ Save to my list'; });
     document.getElementById('read-article').addEventListener('click', e => { toggleRead(a.id); e.currentTarget.textContent = readSet.has(a.id) ? '✓ Read' : 'Mark as read'; });
@@ -1844,7 +1845,7 @@
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a>${pend ? '<span>/</span><a href="#/docket">Current docket</a>' : c.y ? `<span>/</span><a href="${hashFor('scotus', { era: (ERAS.find(e => c.y >= e.from && c.y < e.to) || {}).id })}">${c.y}</a>` : ''}</div>
         <h1>${esc(c.n)}</h1>
         <div class="publine">${c.cit ? esc(c.cit) + ' · ' : ''}${c.dec ? 'Decided ' + esc(fmtDate(c.dec)) : 'October Term ' + esc(c.t)}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}${pend && pend.lower ? ' · from the ' + esc(pend.lower) : ''}</div>
-        <div id="case-cb" class="cb-case-row"></div>
+        <div class="case-acts"><div id="case-cb" class="cb-case-row"></div><div id="case-cite"></div></div>
         <div id="case-overruled"></div>
         <div id="case-citator"></div>
         <div id="case-issues" class="cit-issues-row"></div>
@@ -1915,6 +1916,21 @@
     </div></div>`;
 
     if (window.LexCasebooks) LexCasebooks.mountCase(document.getElementById('case-cb'), c);   // "Add to casebook" (app-casebooks.js)
+    // "Copy citation" in Bluebook form (app-bluebook.js); a selection in the Opinion tab adds a pin cite. When the case list
+    // has no U.S. Reports cite yet, the opinion file's cite (preliminary print) is used once it loads.
+    let usCite = '';
+    const citeFor = (pin, rep) => window.LexCite && LexCite.scotus(c, { pin, cite: rep || usCite });
+    if (window.LexCite) {
+      if (window.LexCite.pinSource) LexCite.pinSource = null;
+      LexCite.button(document.getElementById('case-cite'), pin => citeFor(pin));
+      if (!/^\d+ U\.S\. \d+$/.test(c.cit || '') && hasOp) {
+        const tk = routeToken;
+        window.LC_OPINION.cite(c.id, { loadScriptOnce }).then(x => {
+          if (tk !== routeToken || !/^\d+ U\.S\. \d+$/.test(x)) return;
+          usCite = x; LexCite.button(document.getElementById('case-cite'), pin => citeFor(pin));
+        }).catch(() => {});
+      }
+    }
     mountCaseLearn(document.getElementById('case-learn'), c.id);   // where the case is studied in Learning (data/learn-links.js)
     if (+c.t >= 2021 && c.dec) {
       const slot = document.getElementById('case-revisions');
@@ -2053,7 +2069,7 @@
           panel.innerHTML = '<p class="muted-line">Loading the opinion…</p>';
           // A failed bibliography request should not prevent reading the opinion.
           ensureArticles(false).catch(() => {}).then(() => {
-            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, caseById: id => caseById.get(id), articles, loadScriptOnce, loadData });
+            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, caseById: id => caseById.get(id), articles, loadScriptOnce, loadData, citeFor });
           });
         }
       } else if (k === 'authorities') {

@@ -1,6 +1,6 @@
 /* The Opinion tab on case pages: the Court's opinions as integrated text (data/op/<id>.js, built by scripts/build_opinions.py;
    format in PLANS/opinion-reader.md). Opinion of the Court, concurrences and dissents with their authors; *page markers (tap
-   one to copy a pin cite); footnotes in a popover on tap; cited cases, statutes, Constitution clauses and law review
+   one to copy a pin cite; ctx.citeFor(pin, reporterCite) gives the Bluebook form, app-bluebook.js); footnotes in a popover on tap; cited cases, statutes, Constitution clauses and law review
    articles as links with a hover/tap card; a table of authorities. Text size is remembered in localStorage (cl-op-size).
    app.js calls LC_OPINION.show(panel, case, ctx) when the tab opens. */
 (function () {
@@ -207,7 +207,7 @@
         ${o.p.map((p, pi) => lead(o, pi) ? '' : `<p id="op${oi}-p${pi}"${p[5] ? ' class="op-bq"' : ''}>${paraHtml(p, oi, true)}</p>`).join('')}
         ${o.fn.length ? `<details class="op-notes"><summary>Footnotes (${o.fn.length})</summary>${o.fn.map((f, fi) => `<div class="op-note" id="op${oi}-n${fi}"><b>${esc(f[0])}</b> ${f[1].map(q => `<span>${paraHtml(q, oi, false)}</span>`).join(' ')}</div>`).join('')}</details>` : ''}
       </section>`).join('')}</div>
-      <p class="op-src">Text: ${esc(d.src)}. [*N] marks the start of page N of ${esc(d.cite.replace(/ \d+$/, ''))}; tap it to copy a pin cite or a link to that page. Select any passage to copy it as a quotation with its citation. Links to cases, statutes, constitutional clauses and law review articles are matched automatically by citation. Check quotations against the official report.</p>
+      <p class="op-src">Text: ${esc(d.src)}. [*N] marks the start of page N of ${esc(d.cite.replace(/ \d+$/, ''))}; tap it to copy a pin cite or a link to that page. Select any passage to copy it as a quotation with its citation, or to copy a pin cite. Links to cases, statutes, constitutional clauses and law review articles are matched automatically by citation. Check quotations against the official report.</p>
     </div>`;
     const root = panel.querySelector('.op-reader');
     // Keep the opinion and author visible below the site's sticky header after a passage jump.
@@ -224,6 +224,7 @@
     const paren = ctx.paren || (year(c) ? `(${year(c)})` : '');
     const isReporter = /^\d+ [A-Za-z].* \d+$/.test(baseCite);   // "163 U.S. 537", not a docket number such as "25-1162"
     const copyText = s => (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => true, () => false);
+    const copyRich = x => window.LexCite ? LexCite.copy(x) : copyText(x.text);
     function linkWith(key, val) {
       const [h, q] = location.hash.split('?'), p = new URLSearchParams(q || '');
       p.set('tab', 'opinion'); if (cur) p.set('op', cur); else p.delete('op');
@@ -276,7 +277,7 @@
       fragment.querySelectorAll('p').forEach(el => el.after(' '));
       return spaces(fragment.textContent);
     }
-    function quoteFor(range) {
+    function pinFor(range) {
       const marks = [...root.querySelectorAll('.op-text .op-pg')].filter(x => !x.closest('.op-notes'));
       let start = '', end = '', next = '', gap = false;
       for (const m of marks) {
@@ -288,11 +289,27 @@
         }
         else { next = m.dataset.pg; break; }
       }
-      const text = selectedText(range);
-      const pin = isReporter && start && !gap && +next === +(end || start) + 1 ? pinRange(start, end) : '';
-      const cite = [c.n, isReporter ? baseCite : baseCite ? 'No. ' + baseCite : '', pin].filter(Boolean).join(', ') + (paren ? ' ' + paren : '');
-      return { text, cite: `“${text}” ${cite}.` };
+      return isReporter && start && !gap && +next === +(end || start) + 1 ? pinRange(start, end) : '';
     }
+    // Bluebook form from app-bluebook.js when the page passes citeFor; otherwise the plain "Name, cite, pin (paren)"
+    function citeWith(pin) {
+      const b = ctx.citeFor && ctx.citeFor(pin, d.cite);
+      if (b) return b;
+      const t = [c.n, isReporter ? baseCite : baseCite ? 'No. ' + baseCite : '', pin].filter(Boolean).join(', ') + (paren ? ' ' + paren : '');
+      return { text: t, html: esc(t) };
+    }
+    function quoteFor(range) {
+      const text = selectedText(range), cite = citeWith(pinFor(range));
+      return { text, cite: `“${text}” ${cite.text}.`, html: `“${esc(text)}” ${cite.html}.` };
+    }
+    // the page's own "Copy citation" button asks for the pin of the current selection in this opinion
+    if (window.LexCite) LexCite.pinSource = () => {
+      if (!root.isConnected) return '';
+      const s = getSelection();
+      if (!s || s.isCollapsed || !s.rangeCount) return '';
+      const r = s.getRangeAt(0);
+      return root.querySelector('.op-text').contains(r.commonAncestorContainer) ? pinFor(r) : '';
+    };
     function hideQ() { if (qbtn) qbtn.hidden = true; }
     function onSel() {
       if (!document.body.contains(root)) { document.removeEventListener('selectionchange', selWatch); hideQ(); return; }
@@ -302,7 +319,7 @@
       if (!box.contains(r.commonAncestorContainer) || r.toString().trim().length < 3) return hideQ();
       if (!qbtn) {
         qbtn = document.createElement('div'); qbtn.className = 'op-quote'; qbtn.hidden = true;
-        qbtn.innerHTML = '<button type="button" data-q="quote">❝ Copy quote with citation</button><button type="button" data-q="link" title="Copy a link to this passage">Link</button>';
+        qbtn.innerHTML = '<button type="button" data-q="quote">❝ Copy quote with citation</button><button type="button" data-q="cite" title="Copy the citation with the page this passage is on">Pin cite</button><button type="button" data-q="link" title="Copy a link to this passage">Link</button>';
         qbtn.addEventListener('mousedown', e => e.preventDefault());   // keep the selection
         qbtn.addEventListener('click', e => {
           const b = e.target.closest('[data-q]'); if (!b) return;
@@ -320,8 +337,13 @@
             copyText(url).then(ok => { showPop(b, reason + (ok ? `Copied a link to this ${label}.` : `Link to this ${label}: <span class="op-qtext">${esc(url)}</span>`)); if (ok) hidePop(3000); });
             return;
           }
+          if (b.dataset.q === 'cite') {
+            const pin = pinFor(r2), ct = citeWith(pin);
+            copyRich(ct).then(ok => { showPop(b, `${ok ? 'Copied' : 'Copy this'}: <span class="op-qtext">${ct.html}</span>${pin ? '' : '<br><small>No page number found for this passage.</small>'}`); if (ok) hidePop(4000); });
+            return;
+          }
           const q = quoteFor(r2);
-          copyText(q.cite).then(ok => { showPop(b, `${ok ? 'Copied' : 'Copy this'}: <span class="op-qtext">${esc(ok && q.cite.length > 260 ? q.cite.slice(0, 120) + ' … ' + q.cite.slice(-120) : q.cite)}</span>`); if (ok) hidePop(4000); });
+          copyRich({ text: q.cite, html: q.html }).then(ok => { showPop(b, `${ok ? 'Copied' : 'Copy this'}: <span class="op-qtext">${esc(ok && q.cite.length > 260 ? q.cite.slice(0, 120) + ' … ' + q.cite.slice(-120) : q.cite)}</span>`); if (ok) hidePop(4000); });
         });
         document.body.appendChild(qbtn);
       }
@@ -388,10 +410,11 @@
       }
       const pg = t.closest('.op-pg');
       if (pg) {
-        const pin = `${baseCite}, ${pg.dataset.pg}`;
+        const ct = ctx.citeFor ? citeWith(isReporter ? pg.dataset.pg : '') : null;
+        const pin = ct ? ct.text : `${baseCite}, ${pg.dataset.pg}`;
         const more = `<div class="op-pglink"><button type="button" data-pglink="${esc(pg.dataset.pg)}">Copy a link to this page</button></div>`;
         const wire = () => { const b = pop && pop.querySelector('[data-pglink]'); if (b) b.addEventListener('click', () => copyText(pageHref(b.dataset.pglink)).then(ok => { b.textContent = ok ? 'Link copied' : pageHref(b.dataset.pglink); hidePop(2500); })); };
-        copyText(pin).then(ok => { showPop(pg, `${ok ? 'Copied pin cite' : 'Pin cite'}: <b>${esc(pin)}</b>${more}`); wire(); hidePop(6000); });
+        (ct ? copyRich(ct) : copyText(pin)).then(ok => { showPop(pg, `${ok ? 'Copied pin cite' : 'Pin cite'}: ${ct ? ct.html : `<b>${esc(pin)}</b>`}${more}`); wire(); hidePop(6000); });
         return;
       }
       const go = t.closest('[data-go]');
@@ -433,6 +456,8 @@
         pageHref: page && path + '?' + new URLSearchParams({ tab: 'opinion', op: page.oi, pg: page.pg })
       };
     },
+    // the reporter cite in the opinion file ("609 U.S. 958"), which can be newer than the case list
+    async cite(id, ctx) { const d = await opinionData(id, ctx); return d.cite || ''; },
     has(id) { const ix = window.OPINION_INDEX || {}; return (ix.ids || []).includes(id) || (ix.r2 || []).includes(id); },
     show(panel, c, ctx) {
       panel.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
