@@ -78,8 +78,9 @@ retried too.
 
 static.case.law's robots.txt is `User-agent: * / Disallow: /`, so a script should not fetch from it, and the cloud did not.
 Batches 1 and 2 downloaded the other 231 volumes from the same host on the PC. CAP publishes these CC0 zips for bulk
-download, so the PC run in step 2 below is Jack's call; if he goes ahead, one volume at a time is gentler
-(`ThreadPoolExecutor(3)` in do_fetch can drop to 1).
+download, so the PC run was Jack's call. **Decision (Dec 18 2026, Jack): skip it for now. The PC should not run
+`build_opinions_r2.py --all` or `--fetch`.** The fetch fix stays in this PR so the volumes can be built later from CAP or
+another copy if that changes; if it ever runs, one volume at a time is gentler (`ThreadPoolExecutor(3)` in do_fetch).
 
 ## Checked / not checked
 
@@ -98,10 +99,8 @@ From the repo root, after merging:
    `python scripts/build_opinions_slip.py --build --force` (52 new shards, and every Court-PDF shard rebuilt with the three
    fixes: expect "built" near 400 and 11 "too short"/"no parse"), then `python scripts/build_opinions_r2.py --upload`.
    Spot-check Carson v. Makin (three opinions) and Wilkinson v. Garland (footnotes) in the reader.
-2. CAP, if Jack agrees (robots note above): `python scripts/opinion_coverage.py --cache` (expect about 338 volumes), then
-   `python scripts/build_opinions_r2.py --all > data/raw/op_r2.log 2>&1` detached: about 338 zips, about 14,600 new shards
-   (estimate ~300 MB at batch 2's 20 KB a shard), upload, op-index.js rewritten. Check the "fetch done" and "build done"
-   lines and fetch_failed.json.
+2. Skipped (Jack, Dec 18 2026): do not run the CAP download (`build_opinions_r2.py --all` or `--fetch`, about 338 volumes,
+   ~14,600 opinions). The 14,626 cap-volume-skipped cases stay without text for now.
 3. `python scripts/opinion_coverage.py --write`, then rebuild the opinion full-text search
    (`python scripts/build_fulltext_index.py`, then `python scripts/r2_opinions_sync.py search`).
 4. `sh scripts/stamp.sh`, `python scripts/fix_text.py`, commit docs/data/op-index.js and ops/opinion-coverage.md.
