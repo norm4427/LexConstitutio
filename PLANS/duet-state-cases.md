@@ -8,8 +8,9 @@ format with citing references, no West headnotes. Built in Claude Duet on 2026-1
 The first version of this PR downloaded 639 volumes from static.case.law (the Caselaw Access Project's download site).
 Its robots.txt (`User-agent: *` / `Disallow: /`) asks every script to stay off, which I only checked afterwards. Jack
 chose to rebuild from CourtListener instead. Everything derived from that download is gone: the committed index files
-were removed from this branch, the `duet/state-cases-data` branch was deleted, and the local copies were deleted. It
-remains in this PR's first commit only, so squash-merge the PR.
+were removed from this branch and the local copies were deleted. It remains in this PR's first commit, so squash-merge
+the PR, and in the branch `duet/state-cases-data`, which the cloud session was not allowed to delete: delete that
+branch without merging (step 0 below).
 
 The pilot now reads the Free Law Project's quarterly bulk dumps (data CC0, opinions public domain), the same files the
 circuit pages use: `python scripts/circuit_bulk.py download` puts them in `data/raw/cl-bulk/` (dockets, opinion-clusters,
@@ -71,6 +72,7 @@ text now comes from CourtListener, so the PC run should repeat the check: `--sam
 
 ## PC steps for Claude Code
 
+0. Delete the old data branch: `git push origin --delete duet/state-cases-data` (it holds only the static.case.law text).
 1. If `data/raw/cl-bulk/` lacks the 2026-09-30 dumps: `python scripts/circuit_bulk.py download`, and for the citations
    file `python -c "import sys; sys.path.insert(0, 'scripts'); import circuit_bulk; circuit_bulk.download('citations')"`.
 2. `python scripts/build_state_cases.py --all il --workers 8`
