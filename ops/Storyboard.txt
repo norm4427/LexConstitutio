@@ -19,17 +19,15 @@ Code of Federal Regulations reader (all 49 titles). Still open:
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
 
 Features track
-1. small wins: phone pass, the rest (fewer taps to the main research actions; touch targets done Dec 18). Case previews on
-   case links and coverage/source notes are live (Dec 18)
-2. findable by search engines: real URLs for cases, articles, doctrines and statutes, sitemap, robots.txt, old #/ links kept;
+1. findable by search engines: real URLs for cases, articles, doctrines and statutes, sitemap, robots.txt, old #/ links kept;
    then phone load time (M to L; biggest gain in readers for the effort)
-3. finish full-text search: R2 index upload, snippets, court/judge/date/opinion-type filters, statutes and article texts (M)
-4. citator gaps: circuit questioned/limited flags, hand-checked sample for missed negative treatment, binding vs persuasive
+2. finish full-text search: R2 index upload, snippets, court/judge/date/opinion-type filters, statutes and article texts (M)
+3. citator gaps: circuit questioned/limited flags, hand-checked sample for missed negative treatment, binding vs persuasive
    vs unpublished labels (M)
-5. opinion reader coverage and shareable paragraph links, "cited at this passage" counts (M)
-6. research projects: quotations and outline in a project, Markdown/HTML export, backup and re-import, tags (M)
-7. circuit courts phase 4 and older years (Major Project below)
-8. then, in order: follow and alerts (M); scholarship maps (L); doctrine evolution and argument maps (L); structured article
+4. opinion reader coverage and shareable paragraph links, "cited at this passage" counts (M)
+5. research projects: quotations and outline in a project, Markdown/HTML export, backup and re-import, tags (M)
+6. circuit courts phase 4 and older years (Major Project below)
+7. then, in order: follow and alerts (M); scholarship maps (L); doctrine evolution and argument maps (L); structured article
    summaries (M, local model); interpretive-method tags (L, local model); justice profiles (M); statute history (L, PC only);
    oral argument analysis (M); legal analytics (M); research assistant phase 3 (L, approved Dec 11-14)
 

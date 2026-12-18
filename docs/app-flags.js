@@ -223,11 +223,13 @@
       .catch(() => {}).then(() => window.KEY_PASSAGES || {}).then(K => {
       const k = (K || {})[c.id];
       if (!alive() || !k || document.getElementById('case-keyp')) return;
-      const el = document.createElement('div');
+      // a details box, closed on phones so the case tabs stay near the top of the page
+      const el = document.createElement('details');
       el.id = 'case-keyp'; el.className = 'lcf-keyp';
+      el.open = !matchMedia('(max-width: 720px)').matches;
       const pg = p => `#/case/${c.id}?tab=opinion&pg=${p}`;
       const many = n => `${n} later decision${n === 1 ? '' : 's'}`;
-      el.innerHTML = `<h3>Most-cited pages and passages</h3>
+      el.innerHTML = `<summary><h3>Most-cited pages and passages</h3></summary>
         ${k.g.length ? `<p class="lcf-keyp-pages">Later Supreme Court decisions pin-cite ${k.g.map(([p, n]) => `<a href="${pg(p)}" title="${esc(many(n))}">page ${p}</a> <span class="m">(${n})</span>`).join(', ')}.</p>` : ''}
         ${k.q.length ? `<ol class="lcf-keyp-q">${k.q.map(([q, n, p, , w]) => `<li><blockquote>“${esc(q)}”</blockquote><div class="m">${w ? `<b class="lcf-keyp-who${w[0] === 'majority' ? '' : ' sep'}">${esc(who(w))}</b> · ` : ''}Quoted in ${esc(many(n))}${p ? ` · <a href="${pg(p)}">page ${p}</a>` : ''}</div></li>`).join('')}</ol>` : ''}
         <p class="m">Counted from later majority opinions that cite this case. Each passage is labelled with the opinion it comes from; read it in context before relying on it.</p>`;

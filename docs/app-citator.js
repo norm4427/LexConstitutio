@@ -43,7 +43,7 @@
     const cite = (id, y) => `${link(byId, id)} (${esc(y)})`;
     if (st === 'r' && pairs.length) {
       const p = pairs[0];
-      head = `${p.p ? 'Overruled in part' : 'Overruled'}${p.g[0] ? ' by ' : ' by '}${esc(p.g[1])} (${esc(p.g[3] || p.y)})${pairs.length > 1 ? ` and ${pairs.length - 1} more` : ''}`;
+      head = `${p.p ? 'Overruled in part' : 'Overruled'} by ${p.g[1]} (${p.g[3] || p.y})${pairs.length > 1 ? ` and ${pairs.length - 1} more` : ''}`;
       const q = (rec.l || []).find(r => r[0] === p.g[0] && r[3] === 'o' && r[4]);
       reasons = `<p class="cit-why">${pairs.map(x => `${x.p ? 'In part' : 'In full'}: ${x.g[0] ? `<a href="#/case/${esc(x.g[0])}">${esc(x.g[1])}</a>` : esc(x.g[1])} (${esc(x.g[3] || x.y)})`).join('; ')}. This status comes from the verified overruled-precedents list (<a href="#/overruled">see the list and its sources</a>).</p>` + (q ? `<p class="cit-why-h">The overruling opinion says:</p>${quote(q[4])}` : '');
     } else if (st === 'o' || st === 'y') {
