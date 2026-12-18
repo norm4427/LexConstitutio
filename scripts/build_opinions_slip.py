@@ -7,7 +7,7 @@ Shards go to data/raw/op_r2/ (same as build_opinions_r2.py) and are uploaded to 
 Since Dec 18 2026 the targets also include 2014+ cases in volumes 573 on (1-572 are the Caselaw Access Project's) whose
 linked PDF is the bound U.S. Reports volume's own per-case PDF
 (Library of Congress tile.loc.gov usrep, or GovInfo USREPORTS-<vol>-<page>.pdf): same typesetting as the preliminary print, without
-the watermark. Each host is fetched at its robots.txt Crawl-delay (at least 1.5 s); a robots Disallow or a 401/403/429 stops the run.
+the watermark; a tile.loc.gov link is fetched from GovInfo's copy of the same PDF. Each host is fetched at its robots.txt Crawl-delay (at least 1.5 s); a robots Disallow or a 401/403/429 stops the run.
 
   python scripts/build_opinions_slip.py --fetch   cache the PDFs (data/raw/slip_pdf/<id with / as _>.pdf), resumable
   python scripts/build_opinions_slip.py --build   pdftotext -raw -> parse -> data/raw/op_r2/<id>.js (resumable; --force redoes)
@@ -37,6 +37,14 @@ PDF_RX = re.compile(r'https://www\.supremecourt\.gov/opinions/\d+pdf/[^#]+\.pdf$
 
 def src_of(url):
     return SRC_LOC if 'tile.loc.gov' in url else SRC_GOV if 'govinfo.gov' in url else SRC
+
+
+def fetch_url(url):
+    """Where the PDF is downloaded from. GovInfo serves the same bound-volume per-case PDFs as the Library of Congress
+    (USREPORTS-578-403.pdf = usrep578403.pdf), so a tile.loc.gov link is fetched from GovInfo: one host and one robots.txt for
+    every bound volume (the Duet cloud can reach govinfo.gov but not tile.loc.gov)."""
+    m = re.match(r'https://tile\.loc\.gov/storage-services/service/ll/usrep/usrep(\d{3})/usrep\d{3}(\d{3})/usrep\d{6}\.pdf$', url)
+    return f'https://www.govinfo.gov/content/pkg/USREPORTS-{m.group(1)}/pdf/USREPORTS-{m.group(1)}-{int(m.group(2))}.pdf' if m else url
 UA = 'LexConstitutio/1.0 (static site build)'
 
 
@@ -100,6 +108,7 @@ def do_fetch():
         dest = f"{PDFS}/{c['id'].replace('/', '_')}.pdf"
         if os.path.exists(dest) and os.path.getsize(dest) > 2000:
             continue
+        u = fetch_url(u)
         ok, delay = polite(u)
         if not ok:
             raise SystemExit(f'robots.txt disallows {u}; stopping (do not work around it)')
@@ -177,6 +186,9 @@ TITLE = re.compile(r"^(Opinion of the Court|Per Curiam|PER CURIAM|Syllabus|Appen
 HEAD_CAPS = re.compile(r"^(\d{1,4}) ([A-Z][A-Za-z0-9 .,'’&()/-]{5,})$")
 AUTH = re.compile(r"^(?:Chief Justice|Justice) [A-Z][^.]{2,260}?(?:, |\. )?(delivered|announced|concurring|dissenting|filed)\b[^\n]*?\.$", re.I)
 HEAD_LINE = re.compile(r"^(?:[IVX]{1,5}|[A-Z])$")
+STARS = re.compile(r'^\*(?: \*)+$')   # "* * *" section break, a paragraph of its own (Dec 18 2026: it was taken for
+# the first page's counsel footnote and the rest of that page was dropped)
+SLUG = re.compile(r'^\d{3}US\d+ Unit: \$U\d+ \[')   # typesetter's proof slug
 CITE_AS = re.compile(r"^(?:\(Slip Opinion\) )?Cite as: (\d+) U\. ?S\. (\d+|_+) ")
 
 
@@ -201,8 +213,15 @@ class P:
 
 
 def parse_pdf(pdf):
-    raw = subprocess.run(['pdftotext', '-q', '-raw', '-enc', 'UTF-8', pdf, '-'], capture_output=True).stdout.decode('utf-8', 'replace')
+    return parse_raw(subprocess.run(['pdftotext', '-q', '-raw', '-enc', 'UTF-8', pdf, '-'], capture_output=True).stdout.decode('utf-8', 'replace'))
+
+
+def parse_raw(raw):
+    """pdftotext -raw text -> (volume, first page, opinions) or None."""
     lines = [l.strip() for l in raw.replace('\f', '\n').split('\n')]
+    # some preliminary prints keep the typesetter's slug ("601US1 Unit: $U10 [04-23-24 11:29:10]PAGESPGT: OPINBX") and the
+    # watermark between the page number and the running head: drop both so the page-head rules below see adjacent lines
+    lines = [l for l in lines if l != 'Page Proof Pending Publication' and not SLUG.match(l)]
     vol = first = None
     # events: ('P', page) | ('L', text)
     ev, page, i = [], None, 0
@@ -235,6 +254,11 @@ def parse_pdf(pdf):
             if j < len(lines) and TITLE.match(lines[j]):
                 j += 1
             i = j
+            continue
+        if re.match(r'^\d{1,4}$', l) and i + 2 < len(lines) and TITLE.match(lines[i + 2]) and lines[i + 1] and \
+                sum(ch.isupper() for ch in lines[i + 1]) > 0.6 * sum(ch.isalpha() for ch in lines[i + 1]):
+            ev.append(('P', int(l) if first else None))   # even-page head split over lines: "212" / "WILKINSON v. GARLAND" / title
+            i += 3
             continue
         m = HEAD_CAPS.match(l)
         if m and sum(ch.isupper() for ch in l) > 0.6 * sum(ch.isalpha() for ch in l):
@@ -299,7 +323,7 @@ def parse_pdf(pdf):
 
     def add_line(s, pg_stars):
         o = cur_op
-        if HEAD_LINE.match(s) or (len(s) < 70 and re.match(r'^[IVX]+\.? ', s)):
+        if HEAD_LINE.match(s) or STARS.match(s) or (len(s) < 70 and re.match(r'^[IVX]+\.? ', s)):
             flush()
             o['buf'].append(s)
             o['pend'].extend((0, p) for p in pg_stars)
@@ -327,10 +351,15 @@ def parse_pdf(pdf):
         # footnotes at the bottom of the page
         body, fns, n_exp = [], [], cur_op['nextfn']
         mode = False
-        for s in ls[li:]:
+        seg = ls[li:]
+        for si, s in enumerate(seg):
             if AUTH.match(s) and not mode:
                 pass
-            if s.startswith('*') and not mode:      # counsel footnote on the first page (not opinion text)
+            if re.match(r'^\d{1,2}$', s) and int(s) == n_exp and si + 1 < len(seg) and seg[si + 1][:1].isupper() and \
+                    re.search(r'(?<=[a-z.,;:”’)\]])%d(?=\s|$)' % n_exp, ' '.join(body)):
+                seg[si + 1] = s + ' ' + seg[si + 1]   # proof prints set the number on its own line: "1" / "This second step ..."
+                continue
+            if s.startswith('*') and not mode and not STARS.match(s):   # counsel footnote on the first page (not opinion text)
                 mode = True
                 fns.append([None, []])
                 continue
@@ -474,6 +503,14 @@ def b_para(t, lk, year, cid):
     return [t, [], [], [], lk.find(t, year, cid), 0]
 
 
+def one_line_ruling(ops):
+    """An affirmance by an equally divided Court or a dismissal as improvidently granted has no opinion, only the one-line
+    judgment; in a bound volume the counsel and amicus lines around it can still pass the length test (579 U.S. 547)."""
+    return len(ops) == 1 and bool(ops[0]['p']) and bool(re.match(
+        r'^The (?:judgment is affirmed by an equally divided Court|writ of certiorari is dismissed as improvidently granted)\.',
+        ops[0]['p'][0][0]))
+
+
 def do_build(force):
     os.makedirs(OUT, exist_ok=True)
     lk = b.Linker()
@@ -494,10 +531,10 @@ def do_build(force):
             continue
         vol, first, ops = r
         ops = build_case(c, vol, first, ops, lk)
-        if not ops or sum(len(q[0]) for o in ops for q in o['p']) < 1200:
+        if not ops or sum(len(q[0]) for o in ops for q in o['p']) < 1200 or one_line_ruling(ops):
             stats['too short'] += 1
             continue
-        d = {'v': 1, 'cite': f'{vol} U.S. {first}' if first else f'{vol} U.S.', 'first': first or 0, 'src': src_of(u), 'ops': ops}
+        d = {'v': 1, 'cite': f'{vol} U.S. {first}' if first else f'{vol} U.S.', 'first': first or 0, 'src': src_of(fetch_url(u)), 'ops': ops}
         __import__('opinion_cleanup').clean_doc(d, 'scotus')   # formatting fixes (PLANS/opinion-text-cleanup.md)
         s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(c['id']) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
         with open(dest, 'w', encoding='utf-8', newline='') as f:

@@ -152,3 +152,61 @@ class TestSlipTargets(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+BODY = 'The quick brown fox jumps over the lazy dog again and again, line'
+PROOF = """PRELIMINARY PRINT
+Volume 601 U. S. Part 1
+Pages 209–233
+Page Proof Pending Publication
+209
+601US1 Unit: $U10 [04-23-24 11:29:10]PAGESPGT: OPINBX
+OCTOBER TERM, 2023
+Syllabus
+DOE v. ROE
+Justice Sotomayor delivered the opinion of the Court.
+{b}
+ends here with a long enough sentence of plain words in it.
+* * *
+{b}
+the rule holds as the Court said before in that case.1
+Because this question is primarily factual, review is narrow.
+1
+Similarly, the second step is not reviewable as a question of law.
+210
+Page Proof Pending Publication
+601US1 Unit: $U10 [04-23-24 11:29:10]PAGESPGT: OPINBX
+DOE v. ROE
+Opinion of the Court
+It is so ordered.
+""".format(b=BODY)
+
+
+class TestPdfLayouts(unittest.TestCase):
+    """Dec 18 2026 parser fixes, found on Wilkinson v. Garland (601 U.S. 209), a preliminary print with proof slugs."""
+
+    def parse(self):
+        with mock.patch.object(bs, 'vocab', return_value=set()):
+            return bs.parse_raw(PROOF)
+
+    def test_section_break_keeps_page(self):
+        vol, first, ops = self.parse()
+        text = [' '.join(ls) for ls, _ in ops[0]['paras']]
+        self.assertIn('* * *', text)                                   # its own paragraph, not a counsel footnote
+        self.assertTrue(any('primarily factual' in t for t in text))   # the rest of the page is kept
+        self.assertEqual((vol, first), ('601', 209))
+
+    def test_bare_footnote_number_and_split_page_head(self):
+        vol, first, ops = self.parse()
+        fns = ops[0]['fn']
+        self.assertEqual([f[0] for f in fns], [1])
+        self.assertTrue(fns[0][1].startswith('Similarly'))
+        text = ' '.join(' '.join(ls) for ls, _ in ops[0]['paras'])
+        for junk in ('Unit:', 'DOE v. ROE', 'Opinion of the Court', 'Page Proof'):
+            self.assertNotIn(junk, text)
+        self.assertIn('It is so ordered.', text)
+
+    def test_one_line_ruling(self):
+        para = lambda t: [t, [], [], [], [], 0]
+        self.assertTrue(bs.one_line_ruling([{'p': [para('The judgment is affirmed by an equally divided Court.'), para('x' * 2000)]}]))
+        self.assertFalse(bs.one_line_ruling([{'p': [para('We granted certiorari to decide.')]}]))
