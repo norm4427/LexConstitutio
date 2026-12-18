@@ -1,66 +1,83 @@
 # Lex Constitutio: Research Features Roadmap (what is still to build)
 
-Trimmed Dec 10, 2026. Everything the site already does has been taken out; what is left is below, in the original priority order. The same items are listed in Storyboard.txt under RESEARCH FEATURES.
+Rewritten Dec 18, 2026 from an outside review of the repo (ChatGPT's "Development Priorities"), merged with what was left of
+the Dec 10 version of this file. Everything the site already does, and everything the owner dropped, was taken out (listed at
+the end so nobody rebuilds it). Each item says only what is left. Work through it over several weeks, top to bottom within each
+group; S = a day or two, M = about a week, L = several weeks.
 
-Already on the site (removed from this file): topic and doctrine pages with camps, clause pages and course outlines; related articles with reasons; cases citing and cited by; articles citing a case and cases in an article; citator flags with treatment (followed, distinguished, questioned, limited, overruled) and the sentence behind each; the citation network; AI briefs and abstracts (labelled); highlights and notes in the readers and Focus mode; My list with folders, read history, research trail, CSV/RIS/BibTeX export and custom casebooks; the class syllabi database; the research assistant (phases 1-2); the paste-a-brief checker ("Also consider"); justice ratings, statistics and agreement; data downloads and feeds; circuit courts with judge pages; exact-phrase search with highlighted matches; copyable citations and pin cites.
+Rules that apply to every item: only sourced, free-to-reuse material; AI output labelled and quotes checked; no accounts, no
+server (the site is static), so nothing needs sign-in, sync or email.
 
-Added Dec 10: OR and -word (NOT) in article search; saved searches in My list; links to a page of an opinion (?pg=N); "Copy quote with citation" when a passage is selected in an opinion.
+## A. Small wins (S each)
 
----
+1. **Find in this document.** A find bar with match count and next/previous in the opinion reader, statute reader and book
+   reader (only the PDF viewer has one today).
+2. **Case previews on every case link.** The opinion reader already shows a hover/tap card for cited cases; reuse it for case
+   links everywhere else (search results, citing lists, doctrine pages): name, court, year, short holding with its source, and
+   the citator flag.
+3. **Recently viewed.** A local list of the last cases, articles, statutes and books opened, in My list, with clear/delete.
+   (Today only articles marked read are kept.)
+4. **Coverage and source notes.** On citator flags and citing lists say what was checked and when, and that no flag does not
+   mean good law; on readers, name the text source and whether it is OCR.
+5. **Keyboard shortcuts.** "/" to focus search, keys to move between tabs and search hits; a "?" panel listing them.
+6. **More export formats.** CSL-JSON next to the existing CSV, RIS and BibTeX, and export of a whole folder or casebook at once.
+7. **Phone pass.** Touch targets, fewer taps to the main research actions, checked at phone width in light and dark.
 
-## 1. Advanced search (P0)
-- Full-text search across opinions and article texts (today the article search covers titles, authors, keywords and abstracts; case search covers names and citations).
-- Proximity operators (words within N of each other).
-- Case search filters: court, judge, decision date, opinion type (majority, concurrence, dissent).
-- Snippets from the full text of opinions.
+## B. Bigger projects (in priority order)
 
-## 4. Structured summaries (P0)
-- Article summaries with fields: thesis, principal arguments, method, key authorities, criticisms.
-- Link each summary statement to the passage it comes from, and let readers jump from a summary section to its source text.
-- AI briefs stay paused (see PAUSED / LATER in the Storyboard).
+1. **Findable by search engines (M to L).** Every page is a `#/` hash route, so Google sees one page. Give cases, articles,
+   doctrines and statutes real URLs (pre-built static stubs with title, description and canonical link that load the app), a
+   sitemap and robots.txt, and keep old `#/` links working. Then measure load time on phones and lazy-load the heavy parts.
+   Probably the largest gain in readers for the effort.
+2. **Finish full-text search (M).** The opinion-text index with terms and connectors is built; still to do: upload the full
+   index to R2 when the PC build finishes, text snippets in results, case filters (court, judge, date, opinion type), and the
+   same search over statutes and article texts we may show. Keep a fixed set of test queries to check relevance and speed.
+3. **Citator gaps (M).** Circuit "questioned / limited" flags (waiting on the local-model check, launcher item 29); a hand-checked sample
+   aimed at missed negative treatment; label binding vs persuasive vs unpublished authority on circuit pages.
+4. **Opinion reader coverage and passage links (M).** Put the remaining Supreme Court opinions into the reader from R2,
+   stable paragraph links that can be shared, and "cited at this passage" counts where the citing data has a pin cite.
+5. **Research projects (M).** Build out the existing Projects tab: add quotations and an outline to a project, export a
+   project as Markdown or HTML, and a backup file to download and re-import (no cross-device sync: no accounts).
+   Tags/labels across saved items and shareable folders belong here too.
+6. **Circuit courts phase 4 and older years (L).** Already on the Storyboard as a Major Project: the "likely to go to the
+   Supreme Court" score, the watchlist, older years; add en banc and unpublished labels, and on split pages each side's test
+   with a quote.
+7. **Follow and alerts (M).** Follow a case, doctrine, statute or split; a notice when a saved case is cited by a new
+   decision; a feed per saved search (saved searches already count new matches; author and topic feeds exist).
+8. **Scholarship maps (L).** Article-to-article citation links and a graph mixing cases, articles, scholars and clauses (the
+   network shows cases only); "articles your neighbours cite that you don't"; cases that discuss an article, with the passage.
+   Mark matches from full text apart from title/abstract matches.
+9. **Doctrine evolution and argument maps (L).** Doctrine timelines exist; add which test replaced which, current vs
+   historical standard, open questions, and competing positions side by side with quotes. Start with 2-3 doctrines.
+10. **Structured article summaries (M, local model).** Thesis, arguments, method, key authorities, criticisms, each line
+    linked to its source passage. Comes after the current abstracts and tags jobs.
+11. **Interpretive-method tags (L, local model).** Mark opinion passages as text, history, structure, precedent,
+    consequences; then method over time and by justice. Feeds item 12.
+12. **Justice profiles (M).** Extend justice pages with positions by doctrine, key opinions and method over time, each with
+    its source. Depends on item 11.
+13. **Statute history (L, PC only).** Older versions of U.S. Code sections with dates and a compare view, and the version in
+    force when a case was decided. The release points are public domain but sit on sites the cloud can't reach.
+14. **Oral argument analysis (M).** Searchable speaker turns and question counts from the Court's own transcripts (public
+    domain). Oyez transcripts can't be mirrored (CC BY-NC), only linked.
+15. **Legal analytics (M).** Opinion length and citation patterns over time.
 
-## 5. Passages (P0)
-- Links from AI answers to the exact supporting passage in an opinion.
+## C. Parked (keep the idea, don't start)
 
-## 7. AI research assistant, phase 3 (P1) — ON HOLD
-- Synthesis across sources, preliminary literature reviews, follow-up questions, searching only a chosen folder or casebook. Plan: PLANS/research-assistant.md.
+- **Research assistant phase 3**: on hold by the owner (PLANS/research-assistant.md).
+- **Quotation and brief-to-opinion tracing**: tracing quotes between opinions is doable; comparing briefs needs brief texts
+  whose reuse terms are unclear.
+- **Constitutional hypotheticals**: AI-written scenarios carry accuracy risk; the Socratic quizzes cover some of it.
+- **Reader prediction game**: the Forecast record already scores the model; a reader game adds little.
+- **Usage measurement**: needs a third-party analytics script; owner to decide whether to add a privacy-friendly one.
 
-## 8. Research folders (P1)
-- Tags or project labels across saved articles, cases and notes.
-- Shareable folders (casebooks can already be shared).
+## Already on the site or dropped (do not rebuild)
 
-## 9. Doctrinal timelines and knowledge graphs (P1)
-- A timeline on each doctrine page: founding cases, expansions, limits, reversals, key dissents, major articles.
-- A graph that mixes cases, articles, scholars, doctrines and clauses (today's network shows cases only).
-
-## 10. Article recommendations (P1)
-- Recommendations from a doctrine, clause or research question, not only from an article being read.
-- Mark critical or competing perspectives; balance older classics with recent work.
-
-## 12. Research workspaces (P2)
-- One place per project combining a casebook, a folder, notes and questions, with the assistant limited to it. Depends on item 7.
-
-## 13. Scholarly analytics (P2)
-- Citation counts over time and articles gaining attention.
-- Scholar-to-scholar citation links and shared-citation clusters (from the footnote data).
-
-## 14. Circuit comparison (P2)
-- The Splits page (in progress) and phase 4 "likely to go to the Supreme Court".
-- Compare how circuits treat one doctrine or one Supreme Court precedent.
-
-## 15. Debate and argument explorer (P2)
-- Argument-level maps inside a doctrine (positions, critiques, responses), built on the doctrine camps, traceable to the texts.
-
-## 16. Alerts (P2)
-- Per-search feeds (saved searches already show how many new articles match).
-- Notice when a saved case is cited by a new decision. (No email: the site has no server or accounts.)
-
-## 17. Missing-authority detection (P3)
-- Articles (not just cases) that close neighbours cite and an article doesn't; counterarguments. ("Also consider" cases on article pages are done.)
-
-## 18. Legal analytics (P3)
-- Opinion length and citation patterns over time.
-- Changes in interpretive method over time.
-
-## Cross-cutting
-- A way for readers to report a data error, and a log of corrections.
+- Pin cites and Bluebook copy (Dec 18); copy quote with citation; RIS, BibTeX, CSV export and Zotero tags.
+- Opinion reader with opinion parts and authors, star pages, footnotes, linked citations, table of authorities.
+- Citator treatment flags with the citing sentence; circuit good-law status; citing lists with sentences (Dec 18).
+- Opinion-text search with terms and connectors (/s, /p, /n, !, *), exact phrases, highlighted matches.
+- Saved searches, folders, read history, research trail, custom casebooks, side-by-side reading, circuit compare.
+- RSS feeds (authors, topics, new, decided, overruled); data downloads with CITATION.cff.
+- Founding-era word search and the Companion dictionary; course outlines, class syllabi, flashcards, quizzes.
+- Doctrine pages with camps and timelines; related articles; citation trends; forecasts and the Forecast record.
+- Dropped: a reader error-report form (owner, Dec 11); cross-device sync and email digests (the site has no server or accounts).
