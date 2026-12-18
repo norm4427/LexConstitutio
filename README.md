@@ -352,6 +352,8 @@ python scripts/local_llm_relevance.py  # local-model relevance check of the weak
 python scripts/merge_new.py            # re-runnable; keeps earlier records' added fields; fixes upload-year dates from the volume
 python scripts/build_court_articles.py # drops Court-cited stubs that are now indexed articles
 python scripts/build_crosslinks.py && python scripts/fulltext_cites.py build && python scripts/site_stats.py
+python scripts/oa_article_refs.py fetch && python scripts/oa_article_refs.py refs  # article-to-article links from OpenAlex reference lists (journals in scripts/oa_refs_sources.tsv; cached in data/raw/oa_refs/, resumable)
+python scripts/oa_article_refs.py citers && python scripts/oa_article_refs.py build  # 'Cited by' from other journals' reference lists, then docs/data/oa-refs.js (--sample N prints links to check; `sources` proposes ids for more journals)
 python scripts/build_doctrines.py && python scripts/build_doctrine_statutes.py && python scripts/build_doctrine_texts.py && python scripts/build_scholar_trends.py && python scripts/build_search_v2.py && python scripts/build_downloads.py
 ```
 
