@@ -122,3 +122,5 @@
 .lcf-keyp[open] > summary::after { content: '▾'; }
 .lcf-keyp > summary h3 { margin: 0; }
 .lcf-keyp[open] > summary { margin-bottom: 6px; }
+.cit-lab.cc-auth { font-weight: 500; background: transparent; border: 1px solid var(--line); color: var(--ink-3); }
+.cit-lab.cc-auth-same { border-color: var(--accent); color: var(--accent); }
