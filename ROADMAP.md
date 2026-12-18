@@ -172,7 +172,7 @@ later phases proceed.
 
 ### Dec 18, 2026 · Codex work live
 
-Codex's reader features, CFR reader (data pinned at `codex/cfr-data` commit `4421a9c1`) and the first state rules and AG opinions went live after Claude's review. See HANDOFF.md.
+Codex's reader features, CFR reader (text on R2 from `codex/cfr-data` commit `4421a9c1`, via `publish_cfr_r2.py`) and the first state rules and AG opinions went live after Claude's review. See HANDOFF.md.
 
 ### Dec 18, 2026 · Codex pause note (superseded)
 

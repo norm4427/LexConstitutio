@@ -3,9 +3,12 @@
 ## Dec 18, 2026 · Codex work reviewed and live (Claude)
 
 Codex's two commits reached main at 11:23 PM ET. Claude reviewed and finished them the same night:
-- CFR reader now reads part files from the `codex/cfr-data` branch pinned at commit `4421a9c1` (raw.githubusercontent.com
-  sends CORS headers; the statutes R2 bucket does not, so R2 was not used). Checked 1 CFR 304 and 26 CFR 1 (133 segments)
-  at desktop and phone width.
+- CFR reader text moved to R2 (PC session, Dec 18): `scripts/publish_cfr_r2.py` turns the `codex/cfr-data` parts
+  (commit `4421a9c1`) into r2:statutes/cfr/ script files (no CORS needed): eCFR chapter and part headings, a section list
+  per part, pages of about 120 KB split between sections, so 26 CFR Part 1 loads one page (339 in all), not 11.7 MB.
+  The reader (`docs/app-cfr.js`, still at #/code/cfr) adds "go to a citation" (40 CFR 52.21), section links (?s=52.21),
+  and links from authority notes to the U.S. Code and other CFR parts. Checked 1 CFR 304, 26 CFR 1 § 1.1001-1, 40 CFR 52.21,
+  48 CFR 1 (FAR headings carry no §) at desktop and phone width. tests/cfr.cjs tested the old GitHub loader and was removed.
 - State rules and AG opinions reader checked at both widths with the real imports (6 states of rules, CA and OH opinions).
   Rule and opinion pages now count as documents in My list → Recently viewed.
 - Fetcher scripts added to README. Still open (Codex): Minnesota rules (235 records fetched, not built in), more states.

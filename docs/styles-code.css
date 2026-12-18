@@ -175,3 +175,13 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .code-issue .m a { color: var(--accent); }
 .code-issue-unc { color: #b03a2e; font-weight: 600; }
 .code-issue-hold { color: var(--ink-2); font-weight: 600; }
+
+/* CFR reader (app-cfr.js) */
+.cfr-sec { font-family: var(--sans); font-size: 17px; line-height: 1.35; margin: 26px 0 10px; scroll-margin-top: 130px; }
+.cfr-sec .cfr-anchor { color: var(--accent); white-space: nowrap; }
+.cfr-sec.cfr-hit { background: var(--accent-soft); border-radius: 6px; padding: 4px 8px; margin-left: -8px; }
+.cfr-sub { font-family: var(--sans); font-size: 19px; margin: 32px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.cfr-h { margin-top: 14px; }
+.cfr-toc { margin: 8px 0; border-bottom: 1px solid var(--line); }
+.code-pager > span:empty { display: none; }
+@media (max-width: 640px) { .code-pager { flex-wrap: wrap; } .cfr-sec { font-size: 16px; } }

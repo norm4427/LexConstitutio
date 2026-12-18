@@ -12,7 +12,11 @@ Dec 18, 2026. The checkout has a title list in `docs/app-code.js` and a renderer
 
 - `tests/cfr.cjs` passed with sample part data. The local headless browser check counted all 50 title links at phone width.
 
-## Live, Dec 18
+## Live, Dec 18 (R2)
+
+The text is served from R2 since Dec 18: `python scripts/publish_cfr_r2.py` reads the extracted data branch (`data/raw/cfr/src`), fetches part headings from the eCFR structure API (cached in `data/raw/cfr/structure`), writes `data/raw/cfr/out` and uploads it gzip-encoded to r2:statutes/cfr/ (19,452 files, about 175 MB). 8,312 parts, 225,732 sections; every non-reserved outline part has text. The GitHub-raw loader below is superseded.
+
+## Before R2 (superseded)
 
 `docs/app-cfr.js` reads parts from `codex/cfr-data` at commit `4421a9c1c9f5ac4d1d9b60fd775eea9e5c33ede3`. To refresh: rebuild, push a new data commit, update the pin, check a few parts at both widths.
 
