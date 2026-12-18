@@ -7,7 +7,7 @@
 # Variables) AND add the R2 secrets below, then switch off the PC's Windows task, so only one of them ever commits.
 #   secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT (https://<account id>.r2.cloudflarestorage.com)
 # The scripts' gitignored caches (data/raw/docket, certwatch, emergency, slip, scdb, op_r2, ...) are kept between runs in the
-# Actions cache (key scotus-raw-*). Seed or extend them with "Run workflow" (it runs the same refresh).
+# Actions cache (key scotus-raw-*), except opinion shards, which go to R2 in the run that builds them. Seed or extend them with "Run workflow" (it runs the same refresh).
 name: Supreme Court refresh
 on:
   schedule:
@@ -55,7 +55,11 @@ jobs:
       - name: Restore caches
         uses: actions/cache/restore@v4
         with:
-          path: data/raw
+          path: |
+            data/raw
+            !data/raw/op_r2
+            !data/raw/gzop
+            !data/raw/slip_pdf
           key: scotus-raw-${{ github.run_id }}
           restore-keys: scotus-raw-
       - name: Supreme Court Database files (first run only)
@@ -84,7 +88,11 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: data/raw
+          path: |
+            data/raw
+            !data/raw/op_r2
+            !data/raw/gzop
+            !data/raw/slip_pdf
           key: scotus-raw-${{ github.run_id }}
       - name: Drop older caches
         if: always()

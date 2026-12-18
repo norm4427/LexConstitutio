@@ -5,6 +5,7 @@ reader shards, site index files. Input is what scripts/circuit_bulk.py writes (d
   python scripts/build_circuits.py --sample 200       random sample of decisions with matched snippets -> data/raw/circuits/flag_sample.md (for hand checking)
   python scripts/build_circuits.py --shards [--force] opinion reader shards data/raw/circuits/shards/<court>/<year>/<cluster>.js (+ meta/)
   python scripts/build_circuits.py --index            docs/data/circuit-index/<court>-<year>.js, docs/data/circuits.js, docs/data/circuit-sc-cites.js
+  python scripts/build_circuits.py --merge-daily      add circuit_daily.py's new feed opinions to the published index as it stands (no bulk files needed)
   python scripts/build_circuits.py --upload           gzip the shards to r2:opinions/circuit/op/ (r2_opinions_sync.py) (write only; the owner's runner starts it)
   python scripts/build_circuits.py --all              flag, shards, index, upload in order (resumable; run detached)
 Options: --root DIR (default data/raw/circuits), --docs-data DIR (default docs/data), --workers N (default 4), --limit N (first N court-year
@@ -1032,6 +1033,13 @@ def do_index(root, docs, limit=None):
         meta_all[os.path.basename(mp)[:-5]] = json.load(open(mp, encoding='utf-8'))
     # same-week opinions from the courts' RSS feeds (circuit_daily.py); dropped once the bulk dump has the same docket
     daily = load_json_opt(os.path.join(root, 'daily', 'entries.json'))
+    # feed opinions another machine added (the GitHub Actions refresh, --merge-daily) are only in the published index: keep them
+    for f in glob.glob(os.path.join(out_dir, '*.js')):
+        key = os.path.basename(f)[:-3]
+        have_i = {e['i'] for e in daily.get(key, [])}
+        extra = [e for e in read_index(f) if e.get('src') == 'court' and e['i'] not in have_i]
+        if extra:
+            daily[key] = daily.get(key, []) + extra
     for key in sorted(set(data['files']) | set(daily)):
         meta = meta_all.get(key, {})
         ent = []
@@ -1122,6 +1130,65 @@ def do_index(root, docs, limit=None):
         log('WARNING: circuit-index is over 40 MB')
 
 
+def read_index(path):
+    s = open(path, encoding='utf-8').read()
+    return json.loads(s[s.index(']=', s.index('CIRCUIT_IX[')) + 2:].rstrip().rstrip(';'))
+
+
+def read_js(path):
+    s = open(path, encoding='utf-8').read()
+    return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
+
+
+def do_merge_daily(root, docs):
+    """Add the same-week opinions circuit_daily.py found (data/raw/circuits/daily/entries.json) to the published index files as
+    they stand, without the CourtListener bulk files --index needs: docs/data/circuit-index/<court>-<year>.js, the counts in
+    circuits.js and the newest-first lists in circuit-sc-cites.js. Used by the GitHub Actions circuit refresh; --index on the PC
+    keeps these entries (src "court") when it rebuilds everything."""
+    daily = load_json_opt(os.path.join(root, 'daily', 'entries.json'))
+    valid_sc = {c['id'] for c in b.load_js('docs/data/scotus.js', 'cases')}
+    out_dir = os.path.join(docs, 'circuit-index')
+    cj, scj = os.path.join(docs, 'circuits.js'), os.path.join(docs, 'circuit-sc-cites.js')
+    C, rm = read_js(cj), read_js(scj)
+    added = 0
+    for key in sorted(daily):
+        path = os.path.join(out_dir, key + '.js')
+        ent = read_index(path) if os.path.exists(path) else []
+        have = {re.sub(r'\D', '', e.get('no') or '') for e in ent} - {''}
+        ids = {str(e['i']) for e in ent}
+        new = []
+        for e in daily[key]:
+            if str(e['i']) in ids or re.sub(r'\D', '', e.get('no') or '') in have:
+                continue
+            new.append(dict(e, sc=[i for i in e.get('sc', []) if i in valid_sc][:12]))
+        if not new:
+            continue
+        ent += new
+        ent.sort(key=lambda e: (e['d'], str(e['i'])), reverse=True)
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write('window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["' + key + '"]=' + json.dumps(ent, ensure_ascii=False, separators=(',', ':')) + ';')
+        court, year = key.split('-')
+        c = C['courts'].setdefault(court, {'n': 0, 'nc': 0, 'nr': 0, 'no': 0, 'y': {}})
+        c['n'] += len(new)
+        c['nc'] += sum(1 for e in new if e.get('cn'))
+        c['y'][year] = c['y'].get(year, 0) + len(new)
+        c['y'] = dict(sorted(c['y'].items(), reverse=True))
+        C['total'] += len(new)
+        C['con'] += sum(1 for e in new if e.get('cn'))
+        for e in sorted(new, key=lambda e: (e['d'], str(e['i']))):     # newest ends up first
+            for i in e['sc']:
+                rm[i] = ([[key, e['i']]] + [x for x in rm.get(i, []) if x[1] != e['i']])[:40]
+        added += len(new)
+        log(f'merge-daily: {key} +{len(new)}')
+    if added:
+        C['updated'] = time.strftime('%Y-%m-%d')
+        with open(cj, 'w', encoding='utf-8', newline='') as f:
+            f.write('window.CIRCUITS=' + json.dumps(C, ensure_ascii=False, separators=(',', ':')) + ';')
+        with open(scj, 'w', encoding='utf-8', newline='') as f:
+            f.write('window.CIRCUIT_SC=' + json.dumps(dict(sorted(rm.items())), ensure_ascii=False, separators=(',', ':')) + ';')
+    log(f'merge-daily: {added} opinion(s) added to the index')
+
+
 # ---------------------------------------------------------------- upload
 
 def do_upload(root):
@@ -1142,6 +1209,7 @@ def main():
     ap.add_argument('--shards', action='store_true')
     ap.add_argument('--index', action='store_true')
     ap.add_argument('--upload', action='store_true')
+    ap.add_argument('--merge-daily', action='store_true')
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--root', default=ROOT)
@@ -1150,7 +1218,7 @@ def main():
     ap.add_argument('--limit', type=int)
     ap.add_argument('--seed', type=int, default=1)
     a = ap.parse_args()
-    if not (a.flag or a.sample or a.shards or a.index or a.upload or a.all):
+    if not (a.flag or a.sample or a.shards or a.index or a.upload or a.all or a.merge_daily):
         ap.print_help()
         return
     if a.flag or a.all:
@@ -1164,6 +1232,8 @@ def main():
         circuit_people_audio.main()
     if a.index or a.all:
         do_index(a.root, a.docs_data, a.limit)
+    if a.merge_daily:
+        do_merge_daily(a.root, a.docs_data)
     if a.upload or a.all:
         do_upload(a.root)
     print(time.strftime('%Y-%m-%d %H:%M:%S'), 'finished build_circuits', flush=True)
