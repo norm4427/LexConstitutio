@@ -42,9 +42,9 @@ ops/westlaw-free-sources.csv)
    govinfo and congress.gov, linked to U.S. Code sections; shares work with statute history (M to L; PC only)
 3. more constitutional-law journals: about 100 con-law journals on Westlaw are not in sources.tsv / sources_new.tsv; check
    them against every journal on the site, then add in waves of about 30 under the more-journals Major Project (M per wave)
-- not worth it: state administrative codes (low con-law value, many states restrict reuse), agency decisions, state trial
-  filings and dockets (no free source), federal trial filings beyond RECAP (quota), West editorial material (never free),
-  foreign law
+- not worth it for now: state trial filings and dockets (no comprehensive free source), federal trial filings beyond RECAP
+  (quota), West editorial material (never free), foreign law. Administrative codes and agency decisions are reconsidered
+  in the expansion backlog below.
 
 
 MAJOR PROJECTS (each waits for the owner's go-ahead)
@@ -82,3 +82,46 @@ PARKED / LATER
 - usage measurement (privacy-friendly visitor stats such as GoatCounter): owner to decide
 - reader error reports: LEFT FOR NOW (owner, Dec 11)
 - AI briefs: the 332 unreviewed local briefs are off the site; Claude review stopped for usage; a local-only checker is being tested instead. New briefs keep being written to the review store (owner, Dec 15) but are not published until reviewed
+
+ADMINISTRATIVE LAW EXPANSION (owner requested Dec 18; ranked by research value within effort groups; backlog, not a runner instruction)
+Current federal CFR reader is already live (PLANS/cfr.md); extend it rather than rebuilding. Preserve existing priorities and
+Codex task ownership. Start with constitutional and administrative-law relevance, then broaden coverage. No proprietary
+Westlaw annotations or AI-agent work.
+
+Lower effort / higher value first
+1. Federal Register: ingest official final and proposed rules, notices and presidential documents using GovInfo bulk XML
+   (https://www.govinfo.gov/bulkdata/FR) and the Federal Register API
+   (https://www.federalregister.gov/developers/documentation/api/v1). Distinguish proposals from effective law.
+2. Keep eCFR current using official bulk data and the eCFR API (https://www.ecfr.gov/developers/documentation/api/v1);
+   retain dated snapshots, source links and update status. Add historical annual CFR editions from
+   https://www.govinfo.gov/bulkdata/CFR; account for staggered revision dates and historical schema differences.
+3. Bidirectional statute/regulation and case/regulation citation links, including statutory authority notes and Federal
+   Register amendment citations. Reuse existing citation parsers and verify exact section targets.
+4. Regulatory version comparison, effective-date filtering, change history and alerts using existing follow/feed mechanisms.
+   Distinguish publication, effective, compliance and revision dates; do not imply complete point-in-time coverage from
+   annual snapshots alone.
+
+Higher effort / higher value first
+1. Current state administrative codes and registers: inventory all 50 states, prioritize official reusable structured sources,
+   then state-specific adapters; include proposed/adopted rules, historical editions where available and source coverage dates.
+2. Federal administrative adjudications: prioritize NLRB, SEC, FTC, BIA/EOIR, HHS DAB, FCC, MSPB, EPA EAB, FLRA,
+   OSHRC, SSA rulings, PTAB and GAO bid protests. Capture agency, docket, date, decision type, precedential status and
+   subsequent review; distinguish selected published decisions from complete coverage.
+3. Federal rulemaking histories and dockets: connect CFR sections to proposed/final rules, amendments, agency explanations
+   and Regulations.gov docket metadata (https://open.gsa.gov/api/regulationsgov/); link to private comments unless reuse is clear.
+4. Agency guidance and interpretive materials: agency-specific collections (CMS manuals, coverage decisions and memoranda;
+   IRS rulings/procedures; SEC no-action letters; FDA guidance; DOL/OSHA, EPA, USCIS, CFPB and EEOC guidance).
+   Distinguish binding regulations, adjudications, interpretive guidance, enforcement orders and nonbinding policy.
+5. Unified administrative search and citation network across statutes, regulations, rulemaking, agency decisions, guidance,
+   court opinions and scholarship; filters for jurisdiction, agency, document type, date and legal status. Extend citator
+   treatment to regulations and agency decisions, with verified evidence for invalidation, amendment, repeal, supersession
+   and judicial treatment; no unsupported validity assurances.
+6. State agency decisions, enforcement orders and guidance; historical state regulations and local administrative materials
+   as source availability and research value justify. Expand existing AG opinion coverage without duplicating Codex tasks.
+7. Comparative state regulatory surveys and regulatory monitoring; derive from verified primary sources, not Westlaw editorial data.
+
+All collections: record provenance, official source, coverage limits, version dates, reuse review and stable identifiers.
+Federal official employee-authored works are generally reusable; check third-party attachments, private standards/comments,
+state guidance and publisher-added content separately. Respect source access restrictions. Use link-only records where
+redistribution is unclear. Reuse existing R2 delivery and search infrastructure where appropriate; validate representative
+documents, citation links and desktop/mobile views before publishing.
