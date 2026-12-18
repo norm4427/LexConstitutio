@@ -1,0 +1,22 @@
+/* Oral argument analysis (app-argument.js): case tab and #/arguments */
+.arg-session { margin-bottom: 28px; }
+.arg-meta { color: var(--ink-2); font-size: 14px; margin: -4px 0 14px; }
+.arg-h { font-size: 16px; margin: 22px 0 8px; }
+.arg-table td:first-child, .arg-table th:first-child { text-align: left; }
+.arg-table small { font-weight: 400; color: var(--ink-3); }
+.arg-lean { display: inline-block; width: 90px; height: 8px; border-radius: 4px; background: var(--line); vertical-align: middle; overflow: hidden; }
+.arg-lean i { display: block; height: 100%; background: var(--accent); }
+.arg-lean.solo { width: 60px; }
+.arg-strip { display: flex; height: 18px; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); margin: 4px 0 6px; }
+.arg-strip i { display: block; height: 100%; min-width: 1px; }
+.arg-strip i.dim { opacity: .15; }
+.arg-strip .p, .arg-legend .p { background: #3b7dd8; }
+.arg-strip .r, .arg-legend .r { background: #d8843b; }
+.arg-strip .b, .arg-legend .b { background: #777; }
+.arg-legend { font-size: 12px; color: var(--ink-3); margin: 0 0 10px; }
+.arg-legend span { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; }
+.arg-legend span:first-child { margin-left: 0; }
+.arg-filter { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; margin: 4px 0 10px; }
+.arg-turns { font-size: 13px; line-height: 1.6; padding-left: 28px; max-height: 480px; overflow: auto; }
+.arg-turns li.proc { color: var(--ink-3); }
+.arg-turns-box summary { cursor: pointer; font-size: 14px; color: var(--ink-2); }

@@ -53,8 +53,10 @@ All done (Dec 18).
     its source. Depends on item 11.
 13. **Statute history (L, PC only).** Older versions of U.S. Code sections with dates and a compare view, and the version in
     force when a case was decided. The release points are public domain but sit on sites the cloud can't reach.
-14. **Oral argument analysis (M).** Searchable speaker turns and question counts from the Court's own transcripts (public
-    domain). Oyez transcripts can't be mirrored (CC BY-NC), only linked.
+14. **Oral argument analysis (M).** Speaker turns and question counts from the Court's own transcripts. The transcript
+    text is prepared by a reporting firm and its reuse is unsettled (PLANS/duet-oral-argument.md, Dec 18), so only counts
+    and page links are published; Oyez transcripts can't be mirrored (CC BY-NC), only linked. Built on branch
+    duet/oral-argument (counts only); full-text search waits on a written answer from the Court.
 15. **Legal analytics (M).** Opinion length and citation patterns over time.
 16. **Research assistant phase 3 (L).** Approved Dec 11-14 (incl. the in-browser model test); check its status in
     PLANS/research-assistant.md before starting. Synthesis across sources, searching only a chosen project or casebook.
