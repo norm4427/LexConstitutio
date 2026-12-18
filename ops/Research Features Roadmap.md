@@ -13,8 +13,7 @@ one is done, then Claude reviews it. The same list is at the top of `Storyboard.
 
 ## A. Small wins (S each)
 
-1. **Phone pass, the rest.** Touch targets were enlarged on touch screens (Dec 18). Still to do: fewer taps to the main
-   research actions (e.g. a case list reached without scrolling past the tabs), checked at phone width in light and dark.
+All done (Dec 18).
 
 ## B. Bigger projects (in priority order)
 
@@ -91,7 +90,7 @@ foreign law.
 ## Already on the site or dropped (do not rebuild)
 
 - Find in this document, recently viewed, keyboard shortcuts (? panel), CSL-JSON and whole-folder/casebook export, Code of Federal Regulations reader (Codex, Dec 18).
-- Case preview cards on case links across the site; coverage notes (what was checked, when, no flag is not good law) on citing lists and citator flags; OCR/source note on the opinion reader; larger touch targets on phones (Dec 18).
+- Case preview cards on case links across the site; coverage notes (what was checked, when, no flag is not good law) on citing lists and citator flags; OCR/source note on the opinion reader; larger touch targets on phones; most-cited passages fold away on phones so the case tabs sit higher (Dec 18).
 - Pin cites and Bluebook copy (Dec 18); copy quote with citation; RIS, BibTeX, CSV export and Zotero tags.
 - Opinion reader with opinion parts and authors, star pages, footnotes, linked citations, table of authorities.
 - Citator treatment flags with the citing sentence; circuit good-law status; citing lists with sentences (Dec 18); courts of appeals citing each Supreme Court case, with depth and treatment (Dec 18).
