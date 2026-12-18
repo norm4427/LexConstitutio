@@ -72,7 +72,7 @@ ABBR = {
     'arkansaslawreview': 'arklr', 'arklrev': 'arklr', 'kanlrev': 'kanlr', 'ukanlrev': 'kanlr',
     'universitykansaslawreview': 'kanlr', 'westvirginialawreview': 'wvlr', 'wvalrev': 'wvlr',
     'albanylawreview': 'alblr', 'albanylrev': 'alblr', 'alblrev': 'alblr', 'connecticutlawreview': 'connlr',
-    'connlrev': 'connlr', 'howardlawjournal': 'howlj', 'howlj': 'howlj',
+    'connlrev': 'connlr', 'howardlawjournal': 'howlj', 'howlj': 'howlj', 'tennesseelawreview': 'tennlr', 'tennlrev': 'tennlr',
 }
 CITE = re.compile(r"\b(\d{1,3}) ((?:[A-Z][A-Za-z'&]*\.?|&)(?:\s?(?:[A-Z][A-Za-z'&]*\.?|&|of)){0,7}) (\d{1,4})\b")
 STOPW = set('the and for with from that this into upon what when after over under about between against their there which its are was were has have'.split())

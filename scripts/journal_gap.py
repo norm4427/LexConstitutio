@@ -11,9 +11,13 @@ online companions of a law review (Forum, Sidebar, En Banc ...), bar journals an
 
 Impact: `court_cites`, the number of distinct articles from the journal that the Supreme Court cites (the Court-cited stubs,
 `ct-` records with an `x-` journal, which build_court_articles.py makes; the stub's journal key is the Bluebook abbreviation
-with spaces and periods removed). `--openalex` (PC: api.openalex.org is not reachable from the cloud sessions) adds the
-OpenAlex source id, h-index and 2-year mean citedness, and then ranks by the mean of the two percentile ranks.
-Waves of about 30 (`WAVE`), most cited first; specialist journals sort ahead of general reviews with the same score.
+with spaces and periods removed). `--openalex` adds the OpenAlex source id, works count, h-index and 2-year mean citedness
+(`score` averages the Court-citation and h-index percentiles, for reference). Order: Court citations, then h-index.
+Waves of about 30 (`WAVE`): wave 1 the most cited, wave 2 the core specialist journals, then the rest in order.
+
+Harvest route: a journal OpenAlex holds well (at least OA_MIN works) is harvested from OpenAlex (`route` openalex), which
+both the PC and the cloud sessions can reach; its own repository or site stays in `site_route` for full texts and as the
+fallback. Below OA_MIN, the own-site route is the harvest route, and a journal with neither gets `none` until one is found.
 
 Routes, in the order build.ps1 prefers them: `oai` (Digital Commons / bepress OAI-PMH: host and publication set),
 `wp` (the journal's WordPress REST API), `openalex` (metadata and abstracts from OpenAlex, CC0; source id). The routes in
@@ -32,6 +36,10 @@ import collections, csv, json, os, re, sys, time, urllib.parse, urllib.request
 CSV_IN = 'ops/westlaw-free-sources.csv'
 OUT = 'ops/journal-gap.csv'
 WAVE = 30
+OA_MIN = 100      # OpenAlex works needed to harvest a journal from OpenAlex rather than its own site
+# OpenAlex sources the name search misses (checked by hand: the journal's ISSN and works)
+OPENALEX_IDS = {'Boston College. Law School. Boston College Law Review': 'S48599909',
+                'University of Kansas law review': 'S4210222763'}
 
 FOREIGN = re.compile(r"canad|europe|british|\benglish|\bu\.?k\.?\b|cambridge|oxford|melbourne|sydney|austral|zealand|irish|ireland|"
                      r"dublin|edinburgh|scot|india|asia|china|chinese|hong kong|korea|taiwan|japan|osgoode|mcgill|ottawa|queen's|"
@@ -181,6 +189,24 @@ def openalex(name):
     return None
 
 
+def display_name(title):
+    """Westlaw's title as the site shows journal names: "Boston College. Law School. Boston College Law Review" ->
+    "Boston College Law Review", "The George Washington law review" -> "George Washington Law Review"."""
+    t = re.sub(r'^The\s+', '', re.sub(r'^.*Law School\.\s*', '', title))
+    small = {'of', 'and', 'on', 'for', 'the', 'in', 'at', '&'}
+    words = [w if (i and w.lower() in small) or w[:1].isupper() else w[:1].upper() + w[1:] for i, w in enumerate(t.split())]
+    return ' '.join(words).replace('Depaul', 'DePaul')
+
+
+def openalex_id(sid):
+    key = os.environ.get('OPENALEX_KEY', '')
+    try:
+        return json.load(urllib.request.urlopen(f'https://api.openalex.org/sources/{sid}' + (f'?api_key={key}' if key else ''),
+                                                timeout=60))
+    except Exception:
+        return None
+
+
 def dc_route(src_id):
     """Propose (host, set) from where OpenAlex finds copies of the journal's works: a Digital Commons landing page
     https://<host>/<set>/volN/issN/M. Needs the usual check (OAI ListRecords for publication:<set>) before use."""
@@ -214,16 +240,17 @@ def main():
         c['court_cites'] = sum(stubs[x] for x in keys if x in stubs)
         c['court_keys'] = ' '.join(sorted(x for x in keys if stubs.get(x)))
         prev = old.get(c['title'], {})
-        for f in ('openalex_id', 'h_index', 'mean_citedness', 'proposed_route'):
+        for f in ('openalex_id', 'openalex_works', 'h_index', 'mean_citedness', 'proposed_route'):
             c[f] = prev.get(f, '')
         rows.append(c)
     rows = [r for r in rows if r['title'] not in DROP]
 
     if '--openalex' in sys.argv:
         for r in rows:
-            s = openalex(r['title'])
+            s = openalex_id(OPENALEX_IDS[r['title']]) if r['title'] in OPENALEX_IDS else openalex(r['title'])
             if s:
                 r['openalex_id'] = s['id'].rsplit('/', 1)[-1]
+                r['openalex_works'] = s.get('works_count', '')
                 r['h_index'] = (s.get('summary_stats') or {}).get('h_index', '')
                 r['mean_citedness'] = round((s.get('summary_stats') or {}).get('2yr_mean_citedness') or 0, 3)
                 if r['title'] not in ROUTES:
@@ -241,7 +268,10 @@ def main():
         r['score'] = cc(r['court_cites'])
         if hp and str(r['h_index']).strip():
             r['score'] = (r['score'] + hp(float(r['h_index']))) / 2
-    rows.sort(key=lambda r: (-r['score'], -r['court_cites'], r['kind'] != 'specialist', r['title'].lower()))
+    # Court citations decide the order (they are the measure the owner asked for: high impact on constitutional law);
+    # OpenAlex h-index breaks ties, which matters most among the many journals the Court has never cited.
+    hf = lambda r: float(r['h_index']) if str(r['h_index']).strip() else -1
+    rows.sort(key=lambda r: (-r['court_cites'], -hf(r), r['kind'] != 'specialist', r['title'].lower()))
     first = rows[:WAVE]                                              # wave 1: the most cited, of any kind
     core = [r for r in rows[WAVE:] if r['kind'] == 'specialist' and CORE.search(r['title'])][:WAVE]
     rest = [r for r in rows[WAVE:] if r not in core]
@@ -252,12 +282,21 @@ def main():
         rt = ROUTES.get(r['title'])
         if rt:
             r.update(id=rt[0], route=rt[1], host=rt[2], set=rt[3], licence=rt[4], checked=rt[5])
+            site = f'{rt[1]} {rt[2]} {rt[3]}'.strip() if rt[1] in ('oai', 'wp') else f'own site {rt[2]} (no OAI or WordPress)'
+            works = int(r.get('openalex_works') or 0)
+            if works >= OA_MIN and r['openalex_id']:
+                r.update(route='openalex', set=r['openalex_id'], site_route=site)
+            elif rt[1] == 'openalex':      # OpenAlex holds too little and the own site has no route the scripts can harvest
+                r.update(route='none', site_route=site)
+            else:
+                r['site_route'] = site
         else:
-            r.update(id='', route='', host='', set='', checked='',
+            r.update(id='', route='', host='', set='', checked='', site_route='',
                      licence='index and link only (in-copyright journal; free copy on the journal\'s own site)')
         r['score'] = round(r['score'], 3)
     fields = ['rank', 'wave', 'title', 'kind', 'court_cites', 'h_index', 'mean_citedness', 'score', 'id', 'route', 'host',
-              'set', 'licence', 'checked', 'openalex_id', 'proposed_route', 'court_keys', 'westlaw', 'coverage']
+              'set', 'site_route', 'licence', 'checked', 'openalex_id', 'openalex_works', 'proposed_route', 'court_keys',
+              'westlaw', 'coverage']
     with open(OUT, 'w', encoding='utf-8', newline='') as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore', lineterminator='\n')
         w.writeheader()
@@ -272,12 +311,12 @@ def main():
         n = int(sys.argv[sys.argv.index('--apply') + 1])
         have = {l.split('\t')[0] for l in open('scripts/sources_new.tsv', encoding='utf-8') if l.strip()}
         add = [r for r in rows if r['wave'] == n and r['route'] in ('oai', 'wp', 'openalex') and r['id'] not in have]
-        wait = [r for r in add if r['route'] == 'openalex' and not r['openalex_id']]
+        wait = [r for r in add if r['route'] == 'openalex' and not r['set'].startswith('S')]
         add = [r for r in add if r not in wait]                 # an OpenAlex route needs its S-id: run with --openalex
         with open('scripts/sources_new.tsv', 'a', encoding='utf-8', newline='\n') as f:
             for r in add:
-                host, sid = r['host'], (r['set'] if r['route'] != 'openalex' else r['openalex_id'])
-                f.write('\t'.join([r['id'], r['route'], host, sid, r['title']]) + '\n')
+                host, sid = r['host'], r['set']
+                f.write('\t'.join([r['id'], r['route'], host, sid, display_name(r['title'])]) + '\n')
         print(f'appended {len(add)} journals to scripts/sources_new.tsv')
         if wait:
             print(f'{len(wait)} OpenAlex-route journals wait for their S-id (rerun with --openalex --apply {n}):',
@@ -361,6 +400,7 @@ for _t, _id, _route, _host, _set in [
     ('Albany Law Review', 'alblr', 'openalex', 'albanylawreview.org', ''),
     ('Connecticut law review', 'connlr', 'oai', 'digitalcommons.lib.uconn.edu', 'law_review'),
     ('Howard law journal', 'howlj', 'openalex', 'library.law.howard.edu', ''),
+    ('Tennessee law review', 'tennlr', 'openalex', 'tennesseelawreview.org', ''),
 ]:
     ROUTES[_t] = (_id, _route, _host, _set, _LIC + _host, _C)
 
