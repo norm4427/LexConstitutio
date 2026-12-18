@@ -29,7 +29,7 @@ Usage (from the repo root):
   python scripts/build_ai_briefs.py --publish              rewrite docs/data/aibriefs/ from the store
 Then: sh scripts/stamp.sh
 """
-import collections, glob, json, os, re, subprocess, sys, time, urllib.request
+import collections, glob, json, os, re, shutil, subprocess, sys, time, urllib.request
 import local_keys  # noqa: F401  (loads API keys from .keys.env)
 from datetime import date
 
@@ -96,6 +96,12 @@ def still_no_summary(c):
 
 
 # ------------------------------------------------------------------ opinion text
+# Hidden background jobs do not get Git Bash's PATH, so find pdftotext by full path when it is not on PATH.
+PDFTOTEXT = shutil.which('pdftotext') or next((p for p in (r'C:\Program Files\Git\mingw64\bin\pdftotext.exe',
+                                                          r'C:\Program Files\Calibre2\app\bin\pdftotext.exe')
+                                               if os.path.exists(p)), 'pdftotext')
+
+
 def opinion_text(c):
     os.makedirs(f'{RAW}/op', exist_ok=True)
     p = f"{RAW}/op/{c['id'].replace('/', '_')}.txt"
@@ -113,11 +119,12 @@ def opinion_text(c):
         if not b.startswith(b'%PDF'):
             return ''
         open(pdf, 'wb').write(b)
-        subprocess.run(['pdftotext', '-q', '-enc', 'UTF-8', pdf, p], check=True)
+        subprocess.run([PDFTOTEXT, '-q', '-enc', 'UTF-8', pdf, p], check=True)
         time.sleep(0.8)
         return open(p, encoding='utf-8', errors='replace').read()
     except Exception as e:
         print('  opinion failed', c['id'], e, flush=True)
+        c['_fetch_err'] = str(e)   # a failed fetch is not "no opinion text": callers that keep a store must retry it later
         return ''
     finally:
         if os.path.exists(pdf):

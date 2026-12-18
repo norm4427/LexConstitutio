@@ -56,6 +56,8 @@ def generate(n, model):
             text = B.opinion_text(c)
         except Exception as e:
             print('  fetch failed', c['id'], e, flush=True); continue
+        if c.get('_fetch_err'):     # download or conversion failed: leave it unrecorded so the next pass retries it
+            continue
         if len(text) < 2000:
             st[c['id']] = {'skip': 'no opinion text'}; save(st); continue
         if len(text) > MAX_CHARS:   # keep syllabus/start and the end (disposition, separate opinions' tail)
