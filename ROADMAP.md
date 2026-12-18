@@ -170,7 +170,11 @@ later phases proceed.
 
 ## Progress log
 
-## Dec 18, 2026 · Paused during source imports
+### Dec 18, 2026 · Codex work live
+
+Codex's reader features, CFR reader (data pinned at `codex/cfr-data` commit `4421a9c1`) and the first state rules and AG opinions went live after Claude's review. See HANDOFF.md.
+
+### Dec 18, 2026 · Codex pause note (superseded)
 
 The owner allows internet sources and restricts local file inspection to this repository. The four earlier
 features are in local commit `0ba9232c`. At the pause, GitHub main was still `01cc7d91`. The current

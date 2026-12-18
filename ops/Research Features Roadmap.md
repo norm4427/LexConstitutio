@@ -11,24 +11,14 @@ server (the site is static), so nothing needs sign-in, sync or email.
 Items marked **[Codex]** are built by the owner in Codex. Claude sessions must not start or edit them; the owner says when
 one is done, then Claude reviews it. The same list is at the top of `Storyboard.txt`.
 
-## Dec 18 Codex review
-
-The four small Codex assignments below are implemented locally and awaiting owner review. The three source projects in the content list remain open. See [CFR](../PLANS/cfr.md) and [state materials](../PLANS/state-materials.md) for the local importers, reader coverage and missing source work.
-
 ## A. Small wins (S each)
 
-1. **[Codex · ready for review]** **Find in this document.** A find bar with match count and next/previous in the opinion reader, statute reader and book
-   reader. Press F to open it.
-2. **Case previews on every case link.** The opinion reader already shows a hover/tap card for cited cases; reuse it for case
+1. **Case previews on every case link.** The opinion reader already shows a hover/tap card for cited cases; reuse it for case
    links everywhere else (search results, citing lists, doctrine pages): name, court, year, short holding with its source, and
    the citator flag.
-3. **[Codex · ready for review]** **Recently viewed.** A local list of the last cases, articles, statutes and books opened, in My list, with clear/delete.
-   Uses the existing browser-only research trail.
-4. **Coverage and source notes.** On citator flags and citing lists say what was checked and when, and that no flag does not
+2. **Coverage and source notes.** On citator flags and citing lists say what was checked and when, and that no flag does not
    mean good law; on readers, name the text source and whether it is OCR.
-5. **[Codex · ready for review]** **Keyboard shortcuts.** "/" to focus search, keys to move between tabs and search hits; a "?" panel listing them.
-6. **[Codex · ready for review]** **More export formats.** CSL-JSON next to the existing CSV, RIS and BibTeX, and export of a whole folder or casebook at once.
-7. **Phone pass.** Touch targets, fewer taps to the main research actions, checked at phone width in light and dark.
+3. **Phone pass.** Touch targets, fewer taps to the main research actions, checked at phone width in light and dark.
 
 ## B. Bigger projects (in priority order)
 
@@ -85,11 +75,9 @@ about 35% are West's own editorial material (never usable) and about 7% are fore
 3. **More constitutional-law journals (M per wave).** About 100 con-law journals Westlaw carries are not in
    `scripts/sources.tsv` or `sources_new.tsv`; check them against every journal on the site, then add in waves of about 30
    under the more-journals Major Project. Index and link only.
-4. **[Codex] Code of Federal Regulations reader (M, PC only).** Every title and part from govinfo/eCFR bulk XML, same format
-   as the U.S. Code reader, linked from "related regulations".
-5. **[Codex] State court rules (M).** Civil, criminal, appellate and evidence rules from state court sites; skip any state
+4. **[Codex] State court rules, more states (M).** Live for IA, ME, OH, RI, WV and TX evidence (Dec 18). Civil, criminal, appellate and evidence rules from state court sites; skip any state
    whose terms forbid reuse.
-6. **[Codex] State attorney general opinions (M).** Constitutional opinions from AG sites, largest states first, linked to
+5. **[Codex] State attorney general opinions, more states (M).** Live for CA and OH (Dec 18). Constitutional opinions from AG sites, largest states first, linked to
    the statutes and cases they cite; skip any state whose terms forbid reuse.
 
 Not worth doing: state administrative codes (low constitutional value, many states restrict reuse), agency decisions, state
@@ -106,6 +94,7 @@ foreign law.
 
 ## Already on the site or dropped (do not rebuild)
 
+- Find in this document, recently viewed, keyboard shortcuts (? panel), CSL-JSON and whole-folder/casebook export, Code of Federal Regulations reader (Codex, Dec 18).
 - Pin cites and Bluebook copy (Dec 18); copy quote with citation; RIS, BibTeX, CSV export and Zotero tags.
 - Opinion reader with opinion parts and authors, star pages, footnotes, linked citations, table of authorities.
 - Citator treatment flags with the citing sentence; circuit good-law status; citing lists with sentences (Dec 18); courts of appeals citing each Supreme Court case, with depth and treatment (Dec 18).

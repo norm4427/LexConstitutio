@@ -1,6 +1,16 @@
 # Handoff
 
-## Dec 18, 2026 · Paused during source imports
+## Dec 18, 2026 · Codex work reviewed and live (Claude)
+
+Codex's two commits reached main at 11:23 PM ET. Claude reviewed and finished them the same night:
+- CFR reader now reads part files from the `codex/cfr-data` branch pinned at commit `4421a9c1` (raw.githubusercontent.com
+  sends CORS headers; the statutes R2 bucket does not, so R2 was not used). Checked 1 CFR 304 and 26 CFR 1 (133 segments)
+  at desktop and phone width.
+- State rules and AG opinions reader checked at both widths with the real imports (6 states of rules, CA and OH opinions).
+  Rule and opinion pages now count as documents in My list → Recently viewed.
+- Fetcher scripts added to README. Still open (Codex): Minnesota rules (235 records fetched, not built in), more states.
+
+## Dec 18, 2026 · Codex pause note (superseded by the entry above)
 
 The owner allows internet sources and restricts local file inspection to this repository. The four earlier
 features are in local commit `0ba9232c`. At the pause, GitHub main was still `01cc7d91`. The current
