@@ -26,6 +26,11 @@
       .then(() => (window.CITATOR || {}));
   }
 
+  function loadCsc(year) {
+    return data('csc-index', 'CSC_INDEX').catch(() => null).then(ix => ix && (ix.years || []).includes(String(year)) ? loadScript(`data/csc/${year}.js?v=${window.LC_VER || ''}`).catch(() => {}) : null)
+      .then(() => (window.CSC || {}));
+  }
+
   function quote(q) { return q ? `<blockquote class="cit-quote">${/^…/.test(q) ? '' : '“'}${esc(q)}${/…$/.test(q) ? '' : '”'}</blockquote>` : ''; }
 
   function flagHtml(c, rec, byId, O) {
@@ -76,14 +81,26 @@
       if (st.band.size && !BANDS.some(([k, , , f]) => st.band.has(k) && f(r))) return false;
       if (st.from && r[1] < st.from) return false;
       if (st.to && r[1] > st.to) return false;
-      if (words.length) { const hay = fold((byId.get(r[0]) || {}).n + ' ' + (r[4] || '')); if (!words.every(w => hay.includes(w))) return false; }
+      if (words.length) { const hay = fold(r[5] + ' ' + (r[4] || '')); if (!words.every(w => hay.includes(w))) return false; }
       return true;
     });
   }
 
-  function citingHtml(c, rec, byId, st) {
-    const rows = ((rec && rec.l) || []).filter(r => byId.has(r[0]));
-    if (!rows.length) return '';
+  // unified rows: [key, year, depth, label, passage, name, cite line, href]
+  function scRows(rec, byId) {
+    return ((rec && rec.l) || []).filter(r => byId.has(r[0])).map(r => { const k = byId.get(r[0]); return [r[0], r[1], r[2], r[3], r[4], k.n, `${k.cit || ''}${r[1] ? ` (${r[1]})` : ''}`, `#/case/${r[0]}`]; });
+  }
+  function caRows(cr) {
+    return ((cr && cr.l) || []).map(r => [r[0] + '/' + r[2], r[1], r[3], r[4], r[5], r[6], `${r[7] ? r[7] + ' ' : ''}(${CIRCUIT_NAMES[r[0]] || r[0]} ${r[1]})`, `#/circuit/${r[0]}/${r[1]}/${r[2]}`]);
+  }
+  const CA_LABELS = Object.assign({}, LABELS, { f: 'Followed or applied', q: 'Possibly questioned (AI-checked)', l: 'Possibly limited (AI-checked)' });
+
+  function citingHtml(c, rec, cr, byId, st) {
+    const ca = st.scope === 'ca';
+    const rows = ca ? caRows(cr) : scRows(rec, byId);
+    const nSc = scRows(rec, byId).length, nCa = cr ? cr.n : 0;
+    if (!nSc && !nCa) return '';
+    const L = ca ? CA_LABELS : LABELS;
     const sort = st.sort;
     const cmp = sort === 'date' ? (a, b) => b[1] - a[1] || b[2] - a[2] : sort === 'old' ? (a, b) => a[1] - b[1] || b[2] - a[2] : (a, b) => b[2] - a[2] || b[1] - a[1];
     const shown = filterRows(rows, byId, st).sort(cmp);
@@ -91,8 +108,13 @@
     const chip = (grp, k, l, n, title) => `<button type="button" data-${grp}="${k}" class="${(grp === 'tr' ? st.tr : st.band).has(k) ? 'on' : ''}"${title ? ` title="${esc(title)}"` : ''}${n ? '' : ' disabled'}>${l} <small>${n}</small></button>`;
     const years = rows.map(r => r[1]).filter(Boolean), y0 = years.length ? Math.min(...years) : '', y1 = years.length ? Math.max(...years) : '';
     const filtered = st.tr.size || st.band.size || st.from || st.to || st.q;
-    return `<h4>Later decisions citing this case</h4>
-      <p class="muted-line" style="font-size:12.5px;margin:0 0 8px">${fmt(rec.n)} later Supreme Court opinion${rec.n === 1 ? '' : 's'} cite${rec.n === 1 ? 's' : ''} this case${rows.length < rec.n ? `; the ${fmt(rows.length)} that discuss it most (and any with a treatment flag) are listed` : ''}. Depth is the number of sentences that mention it. Labels are computed from the majority opinion’s wording.</p>
+    const scope = nCa ? `<div class="seg cit-scope" role="group" aria-label="Citing court"><button type="button" data-scope="sc" class="${ca ? '' : 'on'}"${nSc ? '' : ' disabled'}>Supreme Court <small>${fmt(rec ? rec.n : 0)}</small></button><button type="button" data-scope="ca" class="${ca ? 'on' : ''}">Courts of appeals <small>${fmt(nCa)}</small></button></div>` : '';
+    const tcount = ca && cr.t ? ['f', 'd', 'q', 'l'].filter(k => cr.t[k]).map(k => `${fmt(cr.t[k])} ${L[k].replace(/ \(AI-checked\)$/, '').toLowerCase()}`).join(', ') : '';
+    const intro = ca
+      ? `${fmt(cr.n)} court of appeals decision${cr.n === 1 ? '' : 's'} on this site cite${cr.n === 1 ? 's' : ''} this case${rows.length < cr.n ? `; the ${fmt(rows.length)} listed are the deepest discussions, every one that distinguishes or questions it, then the newest` : ''}. ${tcount ? 'In all: ' + tcount + '. ' : ''}Depth is the number of sentences that mention it. Labels are read automatically from the majority opinion’s wording; open the passage before relying on one.`
+      : `${fmt(rec.n)} later Supreme Court opinion${rec.n === 1 ? '' : 's'} cite${rec.n === 1 ? 's' : ''} this case${rows.length < rec.n ? `; the ${fmt(rows.length)} that discuss it most (and any with a treatment flag) are listed` : ''}. Depth is the number of sentences that mention it. Labels are computed from the majority opinion’s wording.`;
+    return `<h4>Later decisions citing this case</h4>${scope}
+      <p class="muted-line" style="font-size:12.5px;margin:0 0 8px">${intro}</p>
       <div class="cit-filters" role="group" aria-label="Filter the citing decisions">
         <div class="cit-sort"><span>Treatment</span>${TGROUPS.map(([k, l, f]) => chip('tr', k, l, rows.filter(f).length)).join('')}</div>
         <div class="cit-sort"><span>Depth</span>${BANDS.map(([k, l, t, f]) => chip('band', k, l, rows.filter(f).length, t)).join('')}</div>
@@ -104,43 +126,42 @@
       <div class="cit-grid-box"${st.view === 'grid' ? '' : ' hidden'}></div>
       <p class="cit-count" role="status">${filtered ? `${fmt(shown.length)} of ${fmt(rows.length)} listed decisions match. <button type="button" class="linklike" data-clear>Clear filters</button>` : ''}</p>
       <ul class="cit-list">${shown.map(r => {
-        const k = byId.get(r[0]);
         const band = BANDS.find(b => b[3](r));
-        return `<li class="cit-row"><div class="cit-row-h"><a class="t" href="#/case/${esc(r[0])}">${esc(k.n)}</a> <span class="cit-cite">${esc(k.cit || '')}${r[1] ? ` (${r[1]})` : ''}</span><span class="cit-lab cit-l-${r[3]}">${LABELS[r[3]]}</span><span class="cit-dp cit-band-${band[0]}" title="${esc(band[2])} mention this case"><i aria-hidden="true"></i>${band[1]} · ${r[2]} mention${r[2] === 1 ? '' : 's'}</span></div>${r[4] ? `<details class="cit-det"><summary>Show passage</summary>${quote(r[4])}</details>` : ''}</li>`;
-      }).join('')}</ul>`;
+        return `<li class="cit-row"><div class="cit-row-h"><a class="t" href="${esc(r[7])}">${esc(r[5])}</a> <span class="cit-cite">${esc(r[6])}</span><span class="cit-lab cit-l-${r[3]}">${L[r[3]]}</span><span class="cit-dp cit-band-${band[0]}" title="${esc(band[2])} mention this case"><i aria-hidden="true"></i>${band[1]} · ${r[2]} mention${r[2] === 1 ? '' : 's'}</span></div>${r[4] ? `<details class="cit-det"><summary>Show passage</summary>${quote(r[4])}</details>` : ''}</li>`;
+      }).join('')}</ul>${ca ? '<p class="attrib">Courts of appeals opinions: public-domain federal opinions. Treatment labels are automated.</p>' : ''}`;
   }
 
   const cleanIssue = s => String(s || '').replace(/\s+Note:\s*prior to.*$/i, '').trim();
-  function citingCsv(c, rec, byId, st) {
-    const rows = filterRows(((rec && rec.l) || []).filter(r => byId.has(r[0])), byId, st);
+  function citingCsv(c, rec, cr, byId, st) {
+    const ca = st.scope === 'ca', L = ca ? CA_LABELS : LABELS;
+    const rows = filterRows(ca ? caRows(cr) : scRows(rec, byId), byId, st);
     const cell = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v == null ? '' : v);
-    return '﻿citing case,citation,year,treatment,sentences mentioning,depth,passage\n' + rows.map(r => {
-      const k = byId.get(r[0]);
-      return [k.n, k.cit || '', r[1], LABELS[r[3]], r[2], BANDS.find(b => b[3](r))[1], r[4] || ''].map(cell).join(',');
-    }).join('\n') + '\n';
+    return '﻿citing case,citation,year,treatment,sentences mentioning,depth,passage\n' + rows.map(r =>
+      [r[5], r[6], r[1], L[r[3]], r[2], BANDS.find(b => b[3](r))[1], r[4] || ''].map(cell).join(',')).join('\n') + '\n';
   }
 
   // Grid view (Shepard's Grid View, Graphical KeyCite): citing decisions by court and decade. Supreme Court rows come from
   // the citing list above; the courts of appeals from data/circuit-sc-cites.js (published decisions since 2010, the 40 most recent).
   const CIRCUIT_NAMES = { ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.', ca4: '4th Cir.', ca5: '5th Cir.', ca6: '6th Cir.', ca7: '7th Cir.', ca8: '8th Cir.', ca9: '9th Cir.', ca10: '10th Cir.', ca11: '11th Cir.', cadc: 'D.C. Cir.', cafc: 'Fed. Cir.' };
-  function gridData(rec, byId, circ) {
+  function gridData(rec, byId, circ, cr) {
     const rowsOf = new Map();
+    if (cr && cr.g) for (const [court, m] of Object.entries(cr.g)) rowsOf.set(court, new Map(Object.entries(m).map(([d, n]) => [+d, n])));
     const add = (court, year) => { if (!year) return; const d = Math.floor(year / 10) * 10; const m = rowsOf.get(court) || new Map(); m.set(d, (m.get(d) || 0) + 1); rowsOf.set(court, m); };
     for (const r of (rec && rec.l) || []) if (byId.has(r[0])) add('scotus', r[1]);
-    for (const [k] of circ || []) { const i = k.lastIndexOf('-'); add(k.slice(0, i), +k.slice(i + 1)); }
+    if (!(cr && cr.g)) for (const [k] of circ || []) { const i = k.lastIndexOf('-'); add(k.slice(0, i), +k.slice(i + 1)); }
     const decs = [...new Set([...rowsOf.values()].flatMap(m => [...m.keys()]))].sort((a, b) => a - b);
     const order = ['scotus', ...Object.keys(CIRCUIT_NAMES)];
     const courts = [...rowsOf.keys()].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
     return { decs, courts, rowsOf };
   }
-  function gridHtml(G) {
+  function gridHtml(G, full) {
     if (!G.courts.length) return '<p class="muted-line">No citing decisions to chart.</p>';
     const max = Math.max(1, ...[...G.rowsOf.values()].flatMap(m => [...m.values()]));
     const cell = n => n ? `<td class="cit-gc${n / max < 0.45 ? ' cit-lo' : ''}" style="--a:${(0.12 + 0.88 * n / max).toFixed(2)}" title="${n}">${n}</td>` : '<td class="cit-gc cit-g0"></td>';
     return `<div class="table-wrap"><table class="cit-grid"><thead><tr><th scope="col">Court</th>${G.decs.map(d => `<th scope="col">${d}s</th>`).join('')}<th scope="col">All</th></tr></thead><tbody>
       ${G.courts.map(c => { const m = G.rowsOf.get(c); const tot = [...m.values()].reduce((a, b) => a + b, 0);
         return `<tr><th scope="row">${c === 'scotus' ? 'Supreme Court' : esc(CIRCUIT_NAMES[c] || c)}</th>${G.decs.map(d => cell(m.get(d) || 0)).join('')}<td class="num">${tot}</td></tr>`; }).join('')}</tbody></table></div>
-      <p class="muted-line" style="font-size:12px">Supreme Court: the decisions in the list above (the deepest discussions and any with a treatment label). Courts of appeals: published decisions since 2010 that cite this case, the 40 most recent (CourtListener). Counts, not treatment.</p>`;
+      <p class="muted-line" style="font-size:12px">Supreme Court: the decisions in the list above (the deepest discussions and any with a treatment label). ${full ? 'Courts of appeals: every decision on this site that cites this case.' : 'Courts of appeals: published decisions since 2010 that cite this case, the 40 most recent (CourtListener).'}</p>`;
   }
 
   function issuesHtml(c, ISS, topicById) {
@@ -162,7 +183,7 @@
       const el = get('case-issues'); if (el && alive()) el.innerHTML = issuesHtml(c, null, topicById);
     });
     if (!year) return;
-    Promise.all([loadCitator(year), data('overruled', 'OVERRULED').catch(() => null)]).then(([CT, O]) => {
+    Promise.all([loadCitator(year), data('overruled', 'OVERRULED').catch(() => null), loadCsc(year).catch(() => ({}))]).then(([CT, O, CSC]) => {
       if (!alive()) return;
       const rec = CT[c.id] || null;
       const fl = get('case-citator');
@@ -172,19 +193,22 @@
         if (b) b.addEventListener('click', () => { const open = pop.hidden; pop.hidden = !open; b.setAttribute('aria-expanded', String(open)); });
       }
       const el = get('case-citing');
-      if (el && rec) {
-        const st = { sort: 'depth', tr: new Set(), band: new Set(), from: 0, to: 0, q: '', view: '' };
+      const cr = (CSC && CSC[c.id]) || null;
+      if (el && (rec || cr)) {
+        const hasSc = !!(rec && rec.l && rec.l.some(r => byId.has(r[0])));
+        const st = { sort: 'depth', tr: new Set(), band: new Set(), from: 0, to: 0, q: '', view: '', scope: hasSc ? 'sc' : 'ca' };
         let circ = null;
         const drawGrid = () => {
           const box = el.querySelector('.cit-grid-box');
           if (!box || st.view !== 'grid') return;
-          if (circ) { box.innerHTML = gridHtml(gridData(rec, byId, circ)); return; }
+          if (circ || (cr && cr.g)) { box.innerHTML = gridHtml(gridData(rec, byId, circ, cr), !!(cr && cr.g)); return; }
           box.innerHTML = '<p class="muted-line">Loading the courts of appeals…</p>';
           data('circuit-sc-cites', 'CIRCUIT_SC').then(M => { circ = (M && M[c.id]) || []; }).catch(() => { circ = []; }).then(() => { if (alive()) drawGrid(); });
         };
         const draw = keepFocus => {
           const focus = keepFocus && document.activeElement && el.contains(document.activeElement) ? [document.activeElement.dataset.yr || (document.activeElement.hasAttribute('data-q') ? 'q' : ''), document.activeElement.selectionStart] : null;
-          el.innerHTML = citingHtml(c, rec, byId, st);
+          el.innerHTML = citingHtml(c, rec, cr, byId, st);
+          el.querySelectorAll('[data-scope]').forEach(x => x.addEventListener('click', () => { if (st.scope === x.dataset.scope) return; st.scope = x.dataset.scope; st.tr.clear(); st.band.clear(); st.from = st.to = 0; draw(); }));
           el.querySelectorAll('[data-sort]').forEach(x => x.addEventListener('click', () => { st.sort = x.dataset.sort; draw(); }));
           el.querySelectorAll('[data-tr]').forEach(x => x.addEventListener('click', () => { const k = x.dataset.tr; st.tr.has(k) ? st.tr.delete(k) : st.tr.add(k); draw(); }));
           el.querySelectorAll('[data-band]').forEach(x => x.addEventListener('click', () => { const k = x.dataset.band; st.band.has(k) ? st.band.delete(k) : st.band.add(k); draw(); }));
@@ -193,10 +217,10 @@
           if (q) { let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { st.q = q.value; draw(true); }, 200); }); }
           const clr = el.querySelector('[data-clear]');
           if (clr) clr.addEventListener('click', () => { st.tr.clear(); st.band.clear(); st.from = st.to = 0; st.q = ''; draw(); });
-          el.querySelector('[data-view]').addEventListener('click', () => { st.view = st.view === 'grid' ? '' : 'grid'; draw(); });
-          el.querySelector('[data-csv]').addEventListener('click', () => {
+          const vw = el.querySelector('[data-view]'); if (vw) vw.addEventListener('click', () => { st.view = st.view === 'grid' ? '' : 'grid'; draw(); });
+          const cv = el.querySelector('[data-csv]'); if (cv) cv.addEventListener('click', () => {
             const a = document.createElement('a');
-            a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(citingCsv(c, rec, byId, st));
+            a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(citingCsv(c, rec, cr, byId, st));
             a.download = 'citing-' + String(c.id).replace(/[^\w-]+/g, '-') + '.csv';
             document.body.appendChild(a); a.click(); a.remove();
           });
@@ -207,7 +231,7 @@
           }
         };
         draw();
-        el.hidden = !(rec.l && rec.l.length);
+        el.hidden = !(hasSc || (cr && cr.l && cr.l.length));
       }
     });
   }
@@ -239,5 +263,5 @@
     </div></div></div>`;
   }
 
-  window.LexCitator = { mountCase, renderIssue, _test: { filterRows, citingCsv, gridData, BANDS, TGROUPS } };
+  window.LexCitator = { mountCase, renderIssue, _test: { filterRows, citingCsv, gridData, scRows, caRows, BANDS, TGROUPS } };
 })();

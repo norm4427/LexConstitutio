@@ -218,6 +218,21 @@ else {
   Start-Job2 'local_llm_ccit\.py' 'scripts/local_llm_ccit.py' 'data/raw/citator_circuit/llm.log' $pat
 }
 
+# 31. Courts of appeals treatment of Supreme Court cases (scripts/local_llm_csc.py): the local model checks each sentence of a
+# court of appeals majority that a word search flagged as questioning or limiting a Supreme Court decision
+# (data/raw/citator_csc/candidates.jsonl, rewritten by each build_circuit_sc_citator.py build). Confirmed ones appear on the
+# case page's "Courts of appeals" list after the Monday circuit refresh, labelled AI-checked. Waits for article work (17a, 17b)
+# and the circuit good-law check (29); runs again when the candidates file is newer than its log. data/raw/citator_csc/LLM_PAUSED stops it.
+$cscC = "$repo\data\raw\citator_csc\candidates.jsonl"; $cscL = "$repo\data\raw\citator_csc\llm.log"
+Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+if (Test-Path "$repo\data\raw\citator_csc\LLM_PAUSED") { 'paused by flag: local_llm_csc.py' }
+elseif (-not (Test-Path $cscC)) { 'waiting for candidates: local_llm_csc.py' }
+elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py|local_llm_ccit\.py') { 'waiting for article work or the circuit check: local_llm_csc.py' }
+else {
+  $pat = if ((Test-Path $cscL) -and (Get-Item $cscC).LastWriteTime -gt (Get-Item $cscL).LastWriteTime) { '' } else { 'finished \d+ confirmed' }
+  Start-Job2 'local_llm_csc\.py' 'scripts/local_llm_csc.py' 'data/raw/citator_csc/llm.log' $pat
+}
+
 # 30. Arizona Revised Statutes from azleg.gov (scripts/fetch_arizona_code.py): one page every 121 seconds as robots.txt asks,
 # about five weeks; network only. It writes data/raw/statecodes/az/DONE when every section is saved, or STOPPED on a refusal
 # (never retried automatically). The site keeps the labelled volunteer-mirror text until a session rebuilds az from this cache.

@@ -32,7 +32,7 @@ server (the site is static), so nothing needs sign-in, sync or email.
 2. **Finish full-text search (M).** The opinion-text index with terms and connectors is built; still to do: upload the full
    index to R2 when the PC build finishes, text snippets in results, case filters (court, judge, date, opinion type), and the
    same search over statutes and article texts we may show. Keep a fixed set of test queries to check relevance and speed.
-3. **Citator gaps (M).** Circuit "questioned / limited" flags (waiting on the local-model check, launcher item 29); a hand-checked sample
+3. **Citator gaps (M).** Circuit "questioned / limited" flags (waiting on the local-model checks, launcher items 29 and 31); a hand-checked sample
    aimed at missed negative treatment; label binding vs persuasive vs unpublished authority on circuit pages.
 4. **Opinion reader coverage and passage links (M).** Put the remaining Supreme Court opinions into the reader from R2,
    stable paragraph links that can be shared, and "cited at this passage" counts where the citing data has a pin cite.
@@ -75,7 +75,7 @@ server (the site is static), so nothing needs sign-in, sync or email.
 
 - Pin cites and Bluebook copy (Dec 18); copy quote with citation; RIS, BibTeX, CSV export and Zotero tags.
 - Opinion reader with opinion parts and authors, star pages, footnotes, linked citations, table of authorities.
-- Citator treatment flags with the citing sentence; circuit good-law status; citing lists with sentences (Dec 18).
+- Citator treatment flags with the citing sentence; circuit good-law status; citing lists with sentences (Dec 18); courts of appeals citing each Supreme Court case, with depth and treatment (Dec 18).
 - Opinion-text search with terms and connectors (/s, /p, /n, !, *), exact phrases, highlighted matches.
 - Saved searches, folders, read history, research trail, custom casebooks, side-by-side reading, circuit compare.
 - RSS feeds (authors, topics, new, decided, overruled); data downloads with CITATION.cff.

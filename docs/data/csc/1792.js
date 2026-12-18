@@ -1,0 +1,1 @@
+window.CSC=window.CSC||{};Object.assign(window.CSC,{"scdb/1792-004":{"n":1,"g":{"ca4":{"2020":1}},"t":{"c":1},"l":[["ca4",2025,10653253,1,"c","U.S. Const. art. III, § 2; see Hayburn’s Case, 2 U.S. 409, 410–14 (1792).","Maurice Wells, Jr. v. Terry Johnson",""]]}});

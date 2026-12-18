@@ -102,3 +102,5 @@
 .lcf-keyp-who { font-weight: 600; color: var(--ink-2); }
 .lcf-keyp-who.sep { color: #a85509; }
 [data-theme="dark"] .lcf-keyp-who.sep { color: #f0a35e; }
+.cit-scope { margin: 0 0 8px; }
+.cit-scope button small { opacity: .7; margin-left: 3px; }
