@@ -10,12 +10,17 @@ Descriptions use public-domain text only (the Court's own holding on supremecour
 headnotes); cases without one get a plain description from the name, citation and year. Oyez text (CC BY-NC) and
 AI-written summaries are never copied into these pages.
 
+Cases and articles (some 70,000 pages) are not static files any more: their title, description and text go into 256
+small files each, docs/data/seo/c/<xx>.json and docs/data/seo/a/<xx>.json (picked by the FNV-1a hash of the id, as in
+build_case_shards.py), and the Cloudflare Worker in workers/seo/ builds each page from them when it is asked for,
+answering with the app itself (no second load). Pass --stubs to write the old static case and article pages as well.
+
 Writes only files whose content changed, and removes stubs for cases or doctrines no longer on the site.
 Outputs: docs/case/**/index.html, docs/doctrines/, docs/statutes/, docs/article/ (*/index.html), docs/sitemap.xml (index) + docs/sitemaps/*.xml,
 docs/robots.txt. Run from the repo root after build_case_index.py and the doctrine build:
     python scripts/build_seo.py
 """
-import glob, html, json, os, re
+import glob, html, json, os, re, sys
 
 SITE = 'https://lexconstitutio.com'
 DOCS = 'docs'
@@ -62,8 +67,20 @@ def write(path, text, keep):
     return 1
 
 
+def bucket(cid, n=256):
+    """FNV-1a over the id's UTF-16 code units, modulo n, as two hex digits (workers/seo/worker.js does the same)."""
+    h = 0x811c9dc5
+    b = cid.encode('utf-16-le')
+    for i in range(0, len(b), 2):
+        h ^= b[i] | (b[i + 1] << 8)
+        h = (h * 0x01000193) & 0xffffffff
+    return format(h % n, '02x')
+
+
 def main():
     e = html.escape
+    stubs = '--stubs' in sys.argv
+    seo = {'c': {format(i, '02x'): {} for i in range(256)}, 'a': {format(i, '02x'): {} for i in range(256)}}
     CI = load_js('docs/data/caseindex.js')
     sums = {}
     for p in glob.glob('docs/data/casesum/*.js'):
@@ -84,7 +101,9 @@ def main():
         body = (f'<h1>{e(name)}</h1><p>Supreme Court of the United States{", " + e(cit) if cit else ""}{", " + str(year) if year else ""}.</p>'
                 + (f'<p>{e(cut(pd[2], 400))}</p><p><small>{e(pd[0])}: {e(pd[1])}, public domain.</small></p>' if pd else ''))
         path = f'case/{cid}'
-        changed += write(f'{DOCS}/{path}/index.html', page(path, title + ' | Lex Constitutio', desc, f'#/case/{cid}', body), keep)
+        seo['c'][bucket(cid)][cid] = [title + ' | Lex Constitutio', desc, body]
+        if stubs:
+            changed += write(f'{DOCS}/{path}/index.html', page(path, title + ' | Lex Constitutio', desc, f'#/case/{cid}', body), keep)
         urls['cases'].append(path)
 
     D = load_js('docs/data/doctrines-index.js')
@@ -118,8 +137,15 @@ def main():
         desc = cut(f'{a["t"]}{", by " + who if who else ""}{", " + cite if cite else ""}. Abstract, free copies, citations and related cases.', 155)
         body = f'<h1>{e(a["t"])}</h1>' + (f'<p>{e(who)}</p>' if who else '') + (f'<p>{e(cite)}</p>' if cite else '')
         path = f'article/{a["id"]}'
-        changed += write(f'{DOCS}/{path}/index.html', page(path, f'{title} | Lex Constitutio', desc, f'#/article/{a["id"]}', body), keep)
+        seo['a'][bucket(a['id'])][a['id']] = [f'{title} | Lex Constitutio', desc, body]
+        if stubs:
+            changed += write(f'{DOCS}/{path}/index.html', page(path, f'{title} | Lex Constitutio', desc, f'#/article/{a["id"]}', body), keep)
         urls['articles'].append(path)
+
+    for kind, shards in seo.items():
+        os.makedirs(f'{DOCS}/data/seo/{kind}', exist_ok=True)
+        for k, recs in shards.items():
+            changed += write(f'{DOCS}/data/seo/{kind}/{k}.json', json.dumps(dict(sorted(recs.items())), ensure_ascii=False, separators=(',', ':')) + '\n', keep)
 
     removed = 0
     for root in ('case', 'doctrines', 'statutes', 'article'):
