@@ -42,7 +42,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0        # forecasts.py reads every published version of docs/data/models.js from git history
+          filter: blob:none     # commits and trees only; old file contents are fetched when asked for
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
