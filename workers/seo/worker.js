@@ -48,12 +48,13 @@ export default {
     const boot = `<base href="/"><script>(function(){var h=/^#\\//.test(location.hash)?location.hash:${JSON.stringify(route)};`
       + `try{history.replaceState(null,"","/"+h)}catch(e){location.replace("/"+h)}`
       + `addEventListener("hashchange",function f(){removeEventListener("hashchange",f);var c=document.querySelector('link[rel="canonical"]');if(c)c.remove();});})();</script>`;
+    // replacements are functions, so a "$" in a title or description is kept as written
     page = page
-      .replace(/<head>/, '<head>' + boot)
-      .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+      .replace('<head>', () => '<head>' + boot)
+      .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
       .replace(/<meta name="description"[^>]*>/, '').replace(/<meta property="og:(title|description|url)"[^>]*>/g, '')
-      .replace('</head>', keep + '</head>')
-      .replace(/(<main id="app"[^>]*>)[\s\S]*?(<\/main>)/, `$1<div id="stub" class="prose">${body}<div class="loading"><div class="spinner"></div></div></div>$2`);
+      .replace('</head>', () => keep + '</head>')
+      .replace(/(<main id="app"[^>]*>)[\s\S]*?(<\/main>)/, (_, a, b) => `${a}<div id="stub" class="prose">${body}<div class="loading"><div class="spinner"></div></div></div>${b}`);
     const res = new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': `public, max-age=${TTL}` } });
     ctx.waitUntil(cache.put(key, res.clone()));
     return request.method === 'HEAD' ? new Response(null, res) : res;
