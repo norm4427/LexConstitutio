@@ -1,5 +1,29 @@
 # Handoff
 
+## Dec 19, 2026 · Duet round 2 merged (Claude)
+
+Merged: #53 historical analogues (#/analogues), #55 How the test changed for nine more doctrines (all 122 quotes checked,
+which also clears #48's 18), #56 scholarship map (#/scholarship), #58 statute and legislative history (code only: the
+tabs appear for a section once its data is on R2), #59 justice profiles, #60 journals wave 2 (code plus the 768
+articles from `duet/journals-wave2-data`; site_stats rerun: 42,484 articles, 91 journals), #62 CFR history, versions and
+links, #63 slip-opinion vs print revisions (99 cases). Conflicts fixed in app.js (nav keys) and styles-code.css.
+Tests pass, except `test_revisions.py::test_edits`, which needs `data/raw/op_vocab.json` (PC only). Checked in Chromium
+at 1280 and 390 px, light and dark: no script errors.
+
+Held: #54 U.S. Code text search (merge only after its 38 MB index is on R2); #61 eight more state courts and #64
+Illinois Constitution (both stacked on #50).
+
+Left for the PC:
+- #54 `git archive origin/duet/usc-search-data data/raw/usctext | tar -x`, `build_usc_search.py --upload`, check,
+  merge, delete the data branch.
+- #58 copy `duet/statute-history-data`'s data/ and docs/ (gitignored), `build_usc_history.py --upload`,
+  `build_leg_history.py --upload`, then the statutes sync; the full Code run later.
+- #60 relevance check of 160 articles, harvest of 12 own-site journals, then `build_crosslinks.py`,
+  `fulltext_cites.py build`, `build_seo.py`, stamp, fix_text; delete `duet/journals-wave2-data`.
+- #62 optional `build_cfr_links.py --cases --circuits`.
+- #63 add `build_revisions.py --all` to the daily jobs after `scotus_daily.py`.
+- #61 and #64 after #50: each PR lists its state builds and the ilga.gov re-check.
+
 ## Dec 19, 2026 · Duet storyboard PRs merged (Claude)
 
 Fourteen of Claude Duet's storyboard PRs (#36–#49) and the review doc (#51, `PLANS/duet-storyboard-review.md`) are merged
