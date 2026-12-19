@@ -73,6 +73,14 @@ ABBR = {
     'universitykansaslawreview': 'kanlr', 'westvirginialawreview': 'wvlr', 'wvalrev': 'wvlr',
     'albanylawreview': 'alblr', 'albanylrev': 'alblr', 'alblrev': 'alblr', 'connecticutlawreview': 'connlr',
     'connlrev': 'connlr', 'howardlawjournal': 'howlj', 'howlj': 'howlj', 'tennesseelawreview': 'tennlr', 'tennlrev': 'tennlr',
+    # wave 2, the core specialist journals (scripts/journal_gap.py; ids in scripts/sources_new.tsv)
+    'amjjuris': 'ajj', 'amjjurisprudence': 'ajj', 'naturallawforum': 'ajj', 'natlf': 'ajj', 'supcteconrev': 'scer',
+    'upajconstl': 'pajcl', 'upajconstlaw': 'pajcl', 'stlouisupublrev': 'slupl', 'stlouisupubliclrev': 'slupl',
+    'texrevlpol': 'trolp', 'ustthomasjlpubpoly': 'stjlpp', 'jlpol': 'jlpol', 'washujurisrev': 'wujur',
+    'firstamendlrev': 'falr', 'harvjlegis': 'hjl', 'jnatlassnadminljudiciary': 'naalj', 'jnatlassnadminljudges': 'naalj',
+    'setonhalllegisj': 'shlj', 'setonhalljlegispubpoly': 'shlj', 'nyujlegispubpoly': 'nyujlpp', 'alacrcllrev': 'acrcl',
+    'cardozopublpolyethicsj': 'cplpej', 'hamlinejpubl': 'hamjpl', 'hamlinejpublpoly': 'hamjpl', 'fedctslrev': 'fclr',
+    'geojlpubpoly': 'gjlpp', 'kanjlpubpoly': 'kjlpp',
 }
 CITE = re.compile(r"\b(\d{1,3}) ((?:[A-Z][A-Za-z'&]*\.?|&)(?:\s?(?:[A-Z][A-Za-z'&]*\.?|&|of)){0,7}) (\d{1,4})\b")
 STOPW = set('the and for with from that this into upon what when after over under about between against their there which its are was were has have'.split())
