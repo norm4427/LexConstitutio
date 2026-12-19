@@ -13,9 +13,17 @@
       preload.href = 'data/articles.js?v=' + window.LC_VER;
       document.head.appendChild(preload);
     }
-    // Supreme Court pages wait for the case list (data/scotus.js, the largest file): start it with the stylesheets
+    // Supreme Court pages wait for the case list (data/scotus.js, the largest file): start it with the stylesheets.
+    // A case page first asks for its small file (data/case/<xx>.js, by the FNV-1a hash of the id as in app.js
+    // casePreview), which lets the header and Overview show before the case list arrives.
     if (window === window.top && /^#\/?(case|scotus|justice|issue|overruled)(?:[/?]|$)/.test(location.hash)) {
-      ['scotus', 'case_impact'].concat(/^#\/?case\//.test(location.hash) ? ['docket'] : []).forEach(function (n) {
+      const cm = /^#\/?case\/([^?#]+)/.exec(location.hash), shard = [];
+      if (cm) try {
+        const id = decodeURIComponent(cm[1]); let h = 0x811c9dc5;
+        for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+        shard.push('case/' + (h % 256).toString(16).padStart(2, '0'));
+      } catch (e) {}
+      shard.concat(['scotus', 'case_impact']).concat(cm ? ['docket'] : []).forEach(function (n) {
         const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'data/' + n + '.js?v=' + window.LC_VER;
         document.head.appendChild(l);
       });

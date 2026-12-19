@@ -1363,12 +1363,59 @@
   }
 
   function viewCase(id, params) {
+    const full = window.SCOTUS && window.DOCKET && window.CASE_IMPACT;
     withData([['scotus', 'SCOTUS'], ['docket', 'DOCKET'], ['case_impact', 'CASE_IMPACT']], (S, K, I) => {
       // the Authorities index is optional: the case page renders without it
       const tk = routeToken;
       Promise.all([loadData('auth-index', 'AUTH_INDEX').catch(() => null), loadData('parties-index', 'PARTIES_INDEX').catch(() => null), loadData('media-index', 'MEDIA_INDEX').catch(() => null), loadData('op-index', 'OPINION_INDEX').catch(() => null)])
         .then(([AI]) => { if (tk === routeToken) renderCase(S, id, K, I, AI, params); });
     });
+    if (!full) casePreview(id, params);
+  }
+  /* Fast first view of a case page. The full page waits for data/scotus.js (1.4 MB gzipped, some 14 s on a slow phone
+     connection); a small file, data/case/<xx>.js (scripts/build_case_shards.py), holds what the header, the Overview and
+     the Details box show, so that part is drawn at once. renderCase replaces it when the case list arrives and adds the
+     tabs, Precedents, citing decisions and lists. The file is picked by the FNV-1a hash of the case id, as in the build
+     script and the preload in index.html. Cases only on the current docket have no entry and keep the spinner. */
+  const caseShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
+  function casePreview(id, params) {
+    const tk = routeToken, k = caseShard(id);
+    loadData('case/' + k, 'CASE_S_' + k).then(D => {
+      const c0 = D && D[id];
+      // stop if the reader moved on, the full page is already drawn, or the case is still pending (its page needs the docket)
+      if (!c0 || !c0.dec || tk !== routeToken || document.getElementById('case-article')) return;
+      const c = Object.assign({ id }, c0);
+      if (c.s === 1) scdbLinks({ cases: [c] });
+      const tab = (params && params.get('tab')) || '', m = c.m;
+      const era = c.y ? (ERAS.find(e => c.y >= e.from && c.y < e.to) || {}).id : '';
+      app.innerHTML = `<div class="fade-in"><div class="article${tab ? ' article-wide' : ''}" id="case-preview" aria-busy="true">
+      <div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a>${c.y ? `<span>/</span><a href="${hashFor('scotus', { era })}">${c.y}</a>` : ''}</div>
+        <h1>${esc(c.n)}</h1>
+        <div class="publine">${c.cit ? esc(c.cit) + ' · ' : ''}Decided ${esc(fmtDate(c.dec))}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}</div>
+        <div class="case-acts"></div>
+        <div class="subtabs case-tabs"><a class="on" aria-current="page">${tab ? 'Loading' : 'Overview'}</a><span class="muted-line" style="font-size:13px;padding:6px 10px"><span class="spinner sm"></span> Loading the rest of the case page…</span></div>
+        ${tab ? '' : `${c.ds ? `<div class="abstract plain">${esc(c.ds)}</div>` : ''}
+        <div class="actions">
+          ${c.pdf ? `<a class="btn btn-primary" href="${esc(c.pdf)}" target="_blank" rel="noopener">Opinion PDF ↗</a>` : ''}
+          ${c.tr ? `<a class="btn btn-ghost" href="${esc(c.tr)}" target="_blank" rel="noopener">Transcript at supremecourt.gov ↗</a>` : ''}
+          ${c.ju ? `<a class="btn btn-ghost" href="${esc(c.ju)}" target="_blank" rel="noopener">Full text on Justia ↗</a>` : ''}
+          ${c.s === 1 ? '' : `<a class="btn btn-ghost" href="https://www.oyez.org/cases/${esc(c.id)}" target="_blank" rel="noopener">Oyez ↗</a>`}
+        </div>
+        ${c.h ? `<h2>Holding <small>(supremecourt.gov)</small></h2><div class="callout">${esc(c.h)}</div>` : ''}`}
+      </div>
+      <aside${tab ? ' hidden' : ''}>
+        <div class="panel"><h4>Details</h4><dl class="kv">
+          ${c.cit ? `<dt>Citation</dt><dd>${esc(c.cit)}</dd>` : ''}
+          <dt>Term</dt><dd>${esc(c.t)}</dd>
+          ${c.d ? `<dt>Docket</dt><dd>${esc(c.d)}</dd>` : ''}
+          <dt>Decided</dt><dd>${esc(fmtDate(c.dec))}</dd>
+          ${m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''}
+          <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
+        </dl></div>
+      </aside>
+    </div></div>`;
+    }).catch(() => {});   // no small file: the spinner stays until the full page is drawn
   }
   /* Authorities tab data: one file per docket (scripts/build_authorities.py) */
   const authLoading = {};
