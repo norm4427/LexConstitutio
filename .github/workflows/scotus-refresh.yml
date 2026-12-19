@@ -19,8 +19,6 @@ on:
         description: 'Also walk the Court''s petition dockets (first-time setup for the Petitions page; about 4.5 hours, so run it twice)'
         type: boolean
         default: false
-  push:   # TEMP: test runs from the work branch; removed before merging
-    branches: [claude/project-thread-nw95qh]
 permissions:
   contents: write
   actions: write
