@@ -242,10 +242,13 @@
     const app = document.getElementById('app');
     const F = store.get(), ids = Object.keys(F);
     const tabs = window.LexResearch && LexResearch.trailTabs ? LexResearch.trailTabs('following') : '';
-    const head = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/saved">My list</a><span>/</span><span>Followed cases</span></div>
-      <h1>Followed cases</h1><p>Cases you follow, with what changed in their citator record since you last looked. Kept in this browser only. Follow a case from the button under its treatment flag.</p>${tabs}</div>`;
+    const head = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/saved">My list</a><span>/</span><span>Following</span></div>
+      <h1>Following</h1><p>Cases, doctrines, statutes and circuit splits you follow, with what changed since you last looked. Kept in this browser only. Follow a case from the button under its treatment flag, and a doctrine, statute or split from the button near the top of its page.</p>${tabs}</div>`;
+    // doctrines, statutes, splits and courts of appeals news come from app-alerts.js (LexFollow), drawn under the cases
+    const more = () => { const el = document.getElementById('lfw-more'); if (!el) return; (window.LexFollow ? Promise.resolve() : (window.LexCore ? LexCore.loadScriptOnce('app-alerts.js') : Promise.reject())).then(() => window.LexFollow && LexFollow.section(el)).catch(() => {}); };
     if (!ids.length) {
-      app.innerHTML = `<div class="fade-in">${head}<div class="empty"><h3>You aren’t following any cases</h3><p>Open a case and choose “Follow this case”. When later decisions cite it, question it or overrule it, this page will say so after the site’s next data update.</p></div></div>`;
+      app.innerHTML = `<div class="fade-in">${head}<div class="empty"><h3>You aren’t following any cases</h3><p>Open a case and choose “Follow this case”. When later decisions cite it, question it or overrule it, this page will say so after the site’s next data update.</p></div><div id="lfw-more"></div></div>`;
+      more();
       return;
     }
     app.innerHTML = `<div class="fade-in">${head}<div class="loading" role="status"><div class="spinner"></div><p>Checking ${ids.length} case${ids.length === 1 ? '' : 's'}…</p></div></div>`;
@@ -270,8 +273,9 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap">${nCh ? '<button class="btn btn-ghost btn-sm" id="lcf-seen-all">Mark all as seen</button>' : ''}<button class="btn btn-ghost btn-sm" id="lcf-report">Research report</button></div></div>
         <ul class="mini-list lcf-following">${rows.map(r => `<li><a class="t" href="#/case/${esc(r.id)}">${esc(r.e[1])}</a><div class="m">${esc(r.e[2] || '')}${r.e[3] ? ' · ' + esc(r.e[3]) : ''} · followed since ${esc(new Date(r.old.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}
           <button type="button" class="lcf-x" data-unfollow="${esc(r.id)}" aria-label="Stop following ${esc(r.e[1])}" title="Stop following">×</button></div>${r.ch.length ? changeHtml(r.ch) : ''}</li>`).join('')}</ul>
-        <p class="attrib">Changes come from the site’s citator (computed from later Supreme Court opinions) and its list of overruled decisions, compared with the record when you followed the case or last marked it seen. They appear after the site’s data is rebuilt.</p></div>`;
+        <p class="attrib">Changes come from the site’s citator (computed from later Supreme Court opinions) and its list of overruled decisions, compared with the record when you followed the case or last marked it seen. They appear after the site’s data is rebuilt.</p><div id="lfw-more"></div></div>`;
       decorate(app);
+      more();
       app.querySelectorAll('[data-unfollow]').forEach(b => b.addEventListener('click', () => { const G = store.get(); delete G[b.dataset.unfollow]; store.set(G); viewFollowing(); }));
       const all = document.getElementById('lcf-seen-all');
       if (all) all.addEventListener('click', () => {

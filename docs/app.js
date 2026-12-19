@@ -132,6 +132,20 @@
       loadClauses: () => loadData('clause-articles', 'CLAUSE_ARTS')
     }));
   }
+  // following doctrines, statutes and circuit splits (app-alerts.js, LexFollow); followed cases also live in app-flags.js
+  const followApi = () => loadScriptOnce('app-alerts.js').then(() => window.LexFollow);
+  function mountFollow(anchor, kind, id, label) {
+    const tk = routeToken;
+    followApi().then(F => { if (tk === routeToken && F) F.mount(anchor, kind, id, label); }).catch(() => {});
+  }
+  if (window.self === window.top) {
+    addEventListener('load', () => {
+      try {
+        const has = k => { const v = JSON.parse(localStorage.getItem(k) || '{}'); return v && Object.keys(v).length; };
+        if (has('cl-follow') || has('cl-following')) followApi().then(F => F && F.check()).catch(() => {});
+      } catch (e) {}
+    }, { once: true });
+  }
   if (window.self === window.top) {
     const startAlerts = () => {
       try {
@@ -3099,6 +3113,7 @@
         </dl></div>
         ${related.length ? `<div class="panel"><h4>Related statutes</h4><ul class="mini-list">${related.map(x => `<li><a class="t" href="#/statutes/${esc(x.id)}">${esc(x.n)}</a><div class="m">${fmt(x.cases.length)} cases</div></li>`).join('')}</ul></div>` : ''}
       </aside></div></div>`;
+    mountFollow(app.querySelector('.article .actions'), 's', s.id, s.n);
     // more notes of decisions: opinions whose text names the statute (statute-notes.js, found by string matching)
     loadData('statute-notes', 'STATUTE_NOTES').then(N => {
       const rows = (N.s[s.id] || []).map(([cid, k]) => [caseById.get(cid), k]).filter(r => r[0]);
@@ -4800,6 +4815,8 @@
         const tk = routeToken, compare = seg[0] === 'circuits' && seg[1] === 'compare';
         loadScriptOnce(compare ? 'app-circuit-compare.js' : 'app-circuits.js').then(() => {
           if (tk === routeToken) (compare ? window.LexCircuitCompare : window.LexCircuits).view(seg, params);
+          // a split's own page gets a follow button once it is drawn (app-alerts.js)
+          if (tk === routeToken && seg[0] === 'split' && seg[1]) followApi().then(F => { if (tk === routeToken && F) F.watchSplit(decodeURIComponent(seg[1])); }).catch(() => {});
         }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; });
         break;
       }
@@ -5192,7 +5209,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, articleList: () => articles };
+  window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, articleList: () => articles, follow: mountFollow };
   // Back arrow (top left; hidden on the home page) and header menus that close once an item is chosen
   {
     const bb = document.getElementById('back-btn');

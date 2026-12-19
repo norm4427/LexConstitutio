@@ -64,6 +64,7 @@
   <link rel="stylesheet" href="styles-research.css?v=0">
   <link rel="stylesheet" href="styles-network.css?v=0">
   <link rel="stylesheet" href="styles-citator.css?v=0">
+  <link rel="stylesheet" href="styles-follow.css?v=0">
   <link rel="alternate" type="application/atom+xml" title="Lex Constitutio: new articles" href="feeds/new-articles.xml">
   <link rel="alternate" type="application/atom+xml" title="Lex Constitutio: newly decided cases" href="feeds/decided-cases.xml">
   <link rel="stylesheet" href="styles-opinion.css?v=0">
@@ -126,7 +127,7 @@
       </nav>
       <div class="topactions">
         <div class="nav-dd">
-          <a href="#/saved" data-nav="saved" title="My list" aria-haspopup="true">★ <span class="pill" id="saved-count">0</span><span class="research-alert-indicator" id="research-alert-indicator" role="img" aria-label="New research alerts" hidden></span></a>
+          <a href="#/saved" data-nav="saved" title="My list" aria-haspopup="true">★ <span class="pill" id="saved-count">0</span><span class="research-alert-indicator" id="research-alert-indicator" role="img" aria-label="New research alerts" hidden></span><span class="research-alert-indicator" id="follow-indicator" role="img" aria-label="Changes in what you follow" hidden></span></a>
           <div class="nav-dd-menu" role="menu">
             <a role="menuitem" href="#/saved">Saved <span id="saved-count-dd">0</span></a>
             <a role="menuitem" href="#/saved?tab=projects">Research projects</a>
@@ -136,6 +137,7 @@
             <a role="menuitem" href="#/saved?tab=recent">Recently viewed</a>
             <a role="menuitem" href="#/saved?tab=trail">Research trail <span id="trail-count">0</span></a>
             <a role="menuitem" href="#/saved?alerts=1">Research alerts <span id="research-alert-count"></span></a>
+            <a role="menuitem" href="#/following">Following <span id="follow-count"></span></a>
           </div>
         </div>
         <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
