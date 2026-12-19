@@ -1821,7 +1821,7 @@
     const former = J.justices.filter(j => !isSitting(j)).reverse();
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Justices</span></div>
-        <h1>The Justices</h1><p>All ${J.justices.length} people who have served on the Supreme Court. Select a justice for a short biography, the most-cited opinions they wrote, and liberal–conservative and institutionalism ratings computed from their votes.</p>
+        <h1>The Justices</h1><p>All ${J.justices.length} people who have served on the Supreme Court. Select a justice for a short biography, the most-cited opinions they wrote, their votes doctrine by doctrine, the passages of their opinions later opinions quote most, and liberal–conservative and institutionalism ratings computed from their votes.</p>
         ${scotusTabs('justices')}</div>
       <div class="wrap" style="padding-bottom:48px">
       <h2 class="section-h">The current Court</h2><div class="justice-grid">${sitting.map(justiceTile).join('')}</div>
@@ -1883,9 +1883,12 @@
         <div class="panel"><h4>Most-cited dissents</h4>${dis.length ? `<ol class="mini-list ranked">${dis.slice(0, 8).map(item).join('')}</ol>` : '<p class="muted-line">No written dissents among the cases indexed here.</p>'}</div>
       </div>
       <p class="attrib">Authorship from the Supreme Court Database (Spaeth et al.) and the Court's opinions. Ranked by later Supreme Court citations from the Caselaw Access Project (Harvard Law School Library), whose data runs to about 2020, and from CourtListener (Free Law Project) for later decisions.</p>
+      <div id="justice-profile"></div>
       <div id="justice-ratings"><p class="muted-line"><span class="spinner sm"></span> Loading ratings…</p></div>
     </div></div>`;
     const tk = routeToken;
+    /* positions by doctrine, most-quoted passages, later treatment (app-justice-profile.js, data/justice-profiles/) */
+    { const el = document.getElementById('justice-profile'); loadScriptOnce('app-justice-profile.js').then(() => { if (tk === routeToken && el.isConnected) window.LexJusticeProfile.mount(el, j, { V, S, I }); }).catch(() => el.remove()); }
     Promise.all([ext(), loadData('ratings', 'RATINGS'), isSitting(j) ? loadData('models', 'MODELS').catch(() => null) : Promise.resolve(null)])
       .then(([X, R, M]) => { const el = document.getElementById('justice-ratings'); if (tk === routeToken && el) X.justiceRatings(el, j, J, R, M); })
       .catch(() => { const el = document.getElementById('justice-ratings'); if (el) el.innerHTML = ''; });

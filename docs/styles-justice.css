@@ -1,0 +1,23 @@
+/* Justice profiles on #/justice/<id> (app-justice-profile.js). Tables and quote cards reuse the doctrine page's .dj-* and
+   .dv-q styles (styles-doctrines.css); this file only adds what the justice page needs. */
+.jp { margin-top: 8px; }
+.jp-panel > h4 { margin: 0 0 8px; }
+.jp-panel .dc-lede { font-size: 14.5px; margin-bottom: 12px; }
+.jp-panel .dj-note { margin: -4px 0 12px; }
+.jp-panel .attrib { margin: 12px 0 0; }
+.jp-camp { white-space: nowrap; margin-right: 8px; }
+.jp-camp i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+.jp-more { background: none; border: 0; padding: 0; margin-top: 10px; font: 500 14px/1.4 var(--sans); color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.jp-more:hover { color: var(--ink); }
+.jp-minor { margin-top: 12px; }
+.jp-minor > summary { cursor: pointer; font-size: 14px; color: var(--ink-2); padding: 4px 0 8px; }
+.jp-q blockquote mark { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--ink); border-radius: 2px; padding: 0 1px; }
+.jp-q + .jp-q { margin-top: 12px; }
+.jp-h5 { display: flex; align-items: center; gap: 8px; margin: 14px 0 2px; font: 600 12px/1.2 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.jp-h5 small { font-weight: 500; letter-spacing: 0; }
+.jp-treat details > summary { cursor: pointer; font-size: 13px; padding: 4px 0; }
+@media (max-width: 640px) {
+  .jp-panel { padding: 14px; }
+  .jp-panel .dj-row { padding: 9px 10px; }
+  .jp-q blockquote { font-size: 15px; }
+}
