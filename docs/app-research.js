@@ -175,7 +175,7 @@
 
   function statusOf(id, cite, OV, ctr) {
     const out = [];
-    for (const p of (OV.byId.get(id) || OV.byCite.get(cite) || [])) out.push({ kind: p.p ? 'part' : 'over', by: p.g, year: p.g[3] || p.y, v: p.v });
+    for (const p of (OV.byId.get(id) || OV.byCite.get(cite) || [])) out.push({ kind: p.p ? 'part' : 'over', by: p.g, year: p.g[3] || p.y, v: p.v, via: p.via });
     const c = ctr && (ctr.c ? ctr.c[id] : ctr[id]);
     return { over: out, citator: c || null };
   }
@@ -189,7 +189,7 @@
   const caseHref = id => '#/case/' + id;
   const badge = st => {
     if (!st.over.length) return '<span class="rc-badge ok" title="No overruling of this decision is recorded in this site’s data. Not a substitute for a citator.">No overruling on record</span>';
-    return st.over.map(o => `<span class="rc-badge ${o.kind === 'over' ? 'bad' : 'warn'}" title="${o.v === 2 ? 'Confirmed in the overruling opinion’s text' : 'Listed by the Constitution Annotated table of overruled decisions'}">${o.kind === 'over' ? 'Overruled by' : 'Overruled in part by'} ${esc(o.by[1])} (${esc(o.year)})</span>`).join(' ');
+    return st.over.map(o => `<span class="rc-badge ${o.kind === 'over' ? 'bad' : 'warn'}" title="${o.via ? `Stated in a later opinion, ${esc(o.via[1])} (${esc(o.via[3])})` : o.v === 2 ? 'Confirmed in the overruling opinion’s text' : 'Listed by the Constitution Annotated table of overruled decisions'}">${o.kind === 'over' ? 'Overruled by' : 'Overruled in part by'} ${esc(o.by[1])} (${esc(o.year)})</span>`).join(' ');
   };
   // citator flags (scripts/build_citator.py): s = r red (verified overruled; shown by the status badge above), o limited or abrogated, y questioned, g followed
   const CIT_LABEL = { o: 'Citator: limited or abrogated', y: 'Citator: questioned', g: 'Citator: followed' };

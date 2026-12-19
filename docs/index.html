@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>window.LC_VER='202612190032'</script>
+  <script>window.LC_VER='202612190035'</script>
   <script>
     // Fetch full-index deep links alongside the stylesheets. Split panes share the top page's request.
     if (window === window.top && /^#\/?(search|article|author|impact)(?:[/?]|$)/.test(location.hash)) {
@@ -13,9 +13,17 @@
       preload.href = 'data/articles.js?v=' + window.LC_VER;
       document.head.appendChild(preload);
     }
-    // Supreme Court pages wait for the case list (data/scotus.js, the largest file): start it with the stylesheets
+    // Supreme Court pages wait for the case list (data/scotus.js, the largest file): start it with the stylesheets.
+    // A case page first asks for its small file (data/case/<xx>.js, by the FNV-1a hash of the id as in app.js
+    // casePreview), which lets the header and Overview show before the case list arrives.
     if (window === window.top && /^#\/?(case|scotus|justice|issue|overruled)(?:[/?]|$)/.test(location.hash)) {
-      ['scotus', 'case_impact'].concat(/^#\/?case\//.test(location.hash) ? ['docket'] : []).forEach(function (n) {
+      const cm = /^#\/?case\/([^?#]+)/.exec(location.hash), shard = [];
+      if (cm) try {
+        const id = decodeURIComponent(cm[1]); let h = 0x811c9dc5;
+        for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+        shard.push('case/' + (h % 256).toString(16).padStart(2, '0'));
+      } catch (e) {}
+      shard.concat(['scotus', 'case_impact']).concat(cm ? ['docket'] : []).forEach(function (n) {
         const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'data/' + n + '.js?v=' + window.LC_VER;
         document.head.appendChild(l);
       });
@@ -41,35 +49,36 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202612190032">
-  <link rel="stylesheet" href="styles-v2.css?v=202612190032">
-  <link rel="stylesheet" href="styles-books.css?v=202612190032">
-  <link rel="stylesheet" href="styles-v3.css?v=202612190032">
-  <link rel="stylesheet" href="styles-docket.css?v=202612190032">
-  <link rel="stylesheet" href="styles-quiz.css?v=202612190032">
-  <link rel="stylesheet" href="styles-flashcards.css?v=202612190032">
-  <link rel="stylesheet" href="styles-constitution.css?v=202612190032">
-  <link rel="stylesheet" href="styles-learn.css?v=202612190032">
-  <link rel="stylesheet" href="vendor/pdfjs/text_layer.css?v=202612190032">
-  <link rel="stylesheet" href="styles-pdf.css?v=202612190032">
-  <link rel="stylesheet" href="styles-search.css?v=202612190032">
-  <link rel="stylesheet" href="styles-research.css?v=202612190032">
-  <link rel="stylesheet" href="styles-network.css?v=202612190032">
-  <link rel="stylesheet" href="styles-citator.css?v=202612190032">
+  <link rel="stylesheet" href="styles.css?v=202612190035">
+  <link rel="stylesheet" href="styles-v2.css?v=202612190035">
+  <link rel="stylesheet" href="styles-books.css?v=202612190035">
+  <link rel="stylesheet" href="styles-v3.css?v=202612190035">
+  <link rel="stylesheet" href="styles-docket.css?v=202612190035">
+  <link rel="stylesheet" href="styles-quiz.css?v=202612190035">
+  <link rel="stylesheet" href="styles-flashcards.css?v=202612190035">
+  <link rel="stylesheet" href="styles-constitution.css?v=202612190035">
+  <link rel="stylesheet" href="styles-learn.css?v=202612190035">
+  <link rel="stylesheet" href="vendor/pdfjs/text_layer.css?v=202612190035">
+  <link rel="stylesheet" href="styles-pdf.css?v=202612190035">
+  <link rel="stylesheet" href="styles-search.css?v=202612190035">
+  <link rel="stylesheet" href="styles-research.css?v=202612190035">
+  <link rel="stylesheet" href="styles-network.css?v=202612190035">
+  <link rel="stylesheet" href="styles-citator.css?v=202612190035">
+  <link rel="stylesheet" href="styles-follow.css?v=202612190035">
   <link rel="alternate" type="application/atom+xml" title="Lex Constitutio: new articles" href="feeds/new-articles.xml">
   <link rel="alternate" type="application/atom+xml" title="Lex Constitutio: newly decided cases" href="feeds/decided-cases.xml">
-  <link rel="stylesheet" href="styles-opinion.css?v=202612190032">
-  <link rel="stylesheet" href="styles-stats.css?v=202612190032">
-  <link rel="stylesheet" href="styles-assistant.css?v=202612190032">
-  <link rel="stylesheet" href="styles-circuits.css?v=202612190032">
-  <link rel="stylesheet" href="styles-code.css?v=202612190032">
-  <link rel="stylesheet" href="styles-doctrines.css?v=202612190032">
-  <link rel="stylesheet" href="styles-casebooks.css?v=202612190032">
-  <link rel="stylesheet" href="styles-forecasts.css?v=202612190032">
-  <link rel="stylesheet" href="styles-emergency.css?v=202612190032">
-  <link rel="stylesheet" href="styles-petitions.css?v=202612190032">
-  <link rel="stylesheet" href="styles-words.css?v=202612190032">
-  <link rel="stylesheet" href="styles-states.css?v=202612190032">
+  <link rel="stylesheet" href="styles-opinion.css?v=202612190035">
+  <link rel="stylesheet" href="styles-stats.css?v=202612190035">
+  <link rel="stylesheet" href="styles-assistant.css?v=202612190035">
+  <link rel="stylesheet" href="styles-circuits.css?v=202612190035">
+  <link rel="stylesheet" href="styles-code.css?v=202612190035">
+  <link rel="stylesheet" href="styles-doctrines.css?v=202612190035">
+  <link rel="stylesheet" href="styles-casebooks.css?v=202612190035">
+  <link rel="stylesheet" href="styles-forecasts.css?v=202612190035">
+  <link rel="stylesheet" href="styles-emergency.css?v=202612190035">
+  <link rel="stylesheet" href="styles-petitions.css?v=202612190035">
+  <link rel="stylesheet" href="styles-words.css?v=202612190035">
+  <link rel="stylesheet" href="styles-states.css?v=202612190035">
   <script>
     (function () {
       var t = localStorage.getItem('cl-theme');
@@ -78,7 +87,7 @@
       if (window.self !== window.top) document.documentElement.classList.add('embed');   // a side-by-side tab (app-split.js)
     })();
   </script>
-  <link rel="stylesheet" href="styles-reading.css?v=202612190032">
+  <link rel="stylesheet" href="styles-reading.css?v=202612190035">
 </head>
 <body>
   <header class="topbar">
@@ -118,7 +127,7 @@
       </nav>
       <div class="topactions">
         <div class="nav-dd">
-          <a href="#/saved" data-nav="saved" title="My list" aria-haspopup="true">★ <span class="pill" id="saved-count">0</span><span class="research-alert-indicator" id="research-alert-indicator" role="img" aria-label="New research alerts" hidden></span></a>
+          <a href="#/saved" data-nav="saved" title="My list" aria-haspopup="true">★ <span class="pill" id="saved-count">0</span><span class="research-alert-indicator" id="research-alert-indicator" role="img" aria-label="New research alerts" hidden></span><span class="research-alert-indicator" id="follow-indicator" role="img" aria-label="Changes in what you follow" hidden></span></a>
           <div class="nav-dd-menu" role="menu">
             <a role="menuitem" href="#/saved">Saved <span id="saved-count-dd">0</span></a>
             <a role="menuitem" href="#/saved?tab=projects">Research projects</a>
@@ -128,6 +137,7 @@
             <a role="menuitem" href="#/saved?tab=recent">Recently viewed</a>
             <a role="menuitem" href="#/saved?tab=trail">Research trail <span id="trail-count">0</span></a>
             <a role="menuitem" href="#/saved?alerts=1">Research alerts <span id="research-alert-count"></span></a>
+            <a role="menuitem" href="#/following">Following <span id="follow-count"></span></a>
           </div>
         </div>
         <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
@@ -145,7 +155,7 @@
 <nav class="sitemap" aria-label="Site map"><div class="sitemap-inner">
       <div class="sm-col"><h4>Articles</h4><ul><li><a href="#/search">All articles</a></li><li><a href="#/impact">Most influential</a></li><li><a href="#/topics">Topics</a></li><li><a href="#/journals">Journals</a></li></ul></div>
       <div class="sm-col"><h4>Supreme Court</h4><ul><li><a href="#/docket">Current docket</a></li><li><a href="#/emergency">Emergency docket</a></li><li><a href="#/scotus">Decided cases</a></li><li><a href="#/justices">Justices</a></li><li><a href="#/overruled">Overruled precedents</a></li><li><a href="#/stats">Statistics</a></li><li><a href="#/forecasts">Forecast record</a></li><li><a href="#/check">Check a brief</a></li><li><a href="#/library/court">Rules &amp; guides</a></li><li><a href="#/ask">Research assistant</a></li></ul></div>
-      <div class="sm-col"><h4>Statutes</h4><ul><li><a href="#/code">U.S. Code and state codes</a></li><li><a href="#/code/28a">Federal court rules</a></li><li><a href="#/code/cfr">Federal regulations</a></li><li><a href="#/code/materials">State rules &amp; AG opinions</a></li><li><a href="#/statutes">Major federal statutes</a></li><li><a href="#/states">50-state surveys</a></li></ul></div>
+      <div class="sm-col"><h4>Statutes</h4><ul><li><a href="#/code">U.S. Code and state codes</a></li><li><a href="#/code/28a">Federal court rules</a></li><li><a href="#/code/cfr">Federal regulations</a></li><li><a href="#/code/fedreg">Federal Register</a></li><li><a href="#/code/materials">State rules &amp; AG opinions</a></li><li><a href="#/statutes">Major federal statutes</a></li><li><a href="#/states">50-state surveys</a></li></ul></div>
       <div class="sm-col"><h4>Originalist's Corner</h4><ul><li><a href="#/corner">Topics and sources</a></li><li><a href="#/corner/constitution">The Annotated Constitution</a></li><li><a href="#/corner/constitution?mode=dict">Period dictionaries</a></li><li><a href="#/words">Founding-era word search</a></li><li><a href="#/library">Library</a></li><li><a href="#/library/federalist">The Federalist</a></li><li><a href="#/library/documents">Founding documents</a></li><li><a href="#/library/statutes">Acts of the first Congresses</a></li></ul></div>
       <div class="sm-col"><h4>Books</h4><ul><li><a href="#/books">All books</a></li></ul></div>
       <div class="sm-col"><h4>Learning</h4><ul><li><a href="#/learn">Learning home</a></li><li><a href="#/doctrines">Doctrines</a></li><li><a href="#/guide">Guide</a></li><li><a href="#/syllabi">Course outlines</a></li><li><a href="#/class-syllabi">Class syllabi</a></li><li><a href="#/quiz">Flashcards</a></li><li><a href="#/quiz/decks">Flashcard decks</a></li><li><a href="#/quiz/stats">Flashcard stats</a></li><li><a href="#/rights">Your rights</a></li></ul></div>
@@ -156,6 +166,7 @@
     <div class="footer-inner">
       <div>
         <strong>Lex Constitutio</strong> brings together constitutional law scholarship, Supreme Court decisions, a beginner's guide, the founding-era sources of the Originalist's Corner and a library of full texts. Articles and books remain with their publishers: follow the links to read them.
+        <span id="footer-count" hidden>Visits are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, without cookies and without recording what you search for. Browsers set to Do Not Track are not counted.</span>
       </div>
       <div class="footer-links"><button class="linkish" id="lc-key-help">Keyboard shortcuts (?)</button><span id="footer-updated"></span></div>
     </div>
@@ -163,28 +174,29 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/article-preview.js?v=202612190032"></script>
-  <script src="data/site-stats.js?v=202612190032"></script>
-  <script src="data/asof.js?v=202612190032"></script>
+  <script src="data/article-preview.js?v=202612190035"></script>
+  <script src="data/site-stats.js?v=202612190035"></script>
+  <script src="data/asof.js?v=202612190035"></script>
   <script>document.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('.nav-dd a'); if (l) setTimeout(function () { l.blur(); }, 0); });</script>
-  <script src="app-split.js?v=202612190032"></script>
-  <script src="app-companion.js?v=202612190032"></script>
-  <script src="app-research.js?v=202612190032"></script>
-  <script src="app-casebooks.js?v=202612190032"></script>
-  <script src="app-bluebook.js?v=202612190032"></script>
-  <script src="app-opinion.js?v=202612190032"></script>
-  <script src="app-focus.js?v=202612190032"></script>
-  <script src="app-annot.js?v=202612190032"></script>
-  <script src="app-network.js?v=202612190032"></script>
-  <script src="app-citator.js?v=202612190032"></script>
-  <script src="app-flags.js?v=202612190032"></script>
-  <script src="app-preview.js?v=202612190032"></script>
-  <script src="app-toa.js?v=202612190032"></script>
-  <script src="app-assistant.js?v=202612190032"></script>
-  <script src="app-search.js?v=202612190032"></script>
-  <script src="app-search-text.js?v=202612190032"></script>
-  <script src="app-boolean.js?v=202612190032"></script>
-  <script src="app-reading.js?v=202612190032"></script>
-  <script src="app.js?v=202612190032"></script>
+  <script src="app-split.js?v=202612190035"></script>
+  <script src="app-companion.js?v=202612190035"></script>
+  <script src="app-research.js?v=202612190035"></script>
+  <script src="app-casebooks.js?v=202612190035"></script>
+  <script src="app-bluebook.js?v=202612190035"></script>
+  <script src="app-opinion.js?v=202612190035"></script>
+  <script src="app-focus.js?v=202612190035"></script>
+  <script src="app-annot.js?v=202612190035"></script>
+  <script src="app-network.js?v=202612190035"></script>
+  <script src="app-citator.js?v=202612190035"></script>
+  <script src="app-flags.js?v=202612190035"></script>
+  <script src="app-preview.js?v=202612190035"></script>
+  <script src="app-toa.js?v=202612190035"></script>
+  <script src="app-assistant.js?v=202612190035"></script>
+  <script src="app-search.js?v=202612190035"></script>
+  <script src="app-search-text.js?v=202612190035"></script>
+  <script src="app-boolean.js?v=202612190035"></script>
+  <script src="app-reading.js?v=202612190035"></script>
+  <script src="app.js?v=202612190035"></script>
+  <script src="app-count.js?v=202612190035"></script>
 </body>
 </html>

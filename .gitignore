@@ -15,3 +15,6 @@ docs/data/usc/
 docs/data/optext/
 # narration audio is served from Cloudflare R2 (scripts/narrate_all.py writes ../audio-r2/)
 docs/audio/
+
+# oral argument turn texts (~90 MB): served from the R2 mirror, see PLANS/duet-oral-argument.md
+docs/data/argtext/

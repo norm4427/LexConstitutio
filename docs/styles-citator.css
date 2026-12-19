@@ -41,6 +41,7 @@
 .lcf { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 2px 0 5px; vertical-align: 1px; flex: none; cursor: help; }
 .lcf-r { background: #b3261e; }
 .lcf-p { background: repeating-linear-gradient(135deg, #b3261e 0 2px, #f3d3d0 2px 4px); outline: 1px solid #b3261e; outline-offset: -1px; }
+.lcf-d { background: #74706a; }
 .lcf-o { background: #d9730d; }
 .lcf-y { background: #c9a400; }
 .lcf-a { background: transparent; border: 2px solid #d9730d; border-radius: 50%; width: 9px; height: 9px; box-sizing: border-box; }

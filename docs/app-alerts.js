@@ -1,4 +1,7 @@
-/* Alerts keep exact article memberships across site versions. Each result set shares
+/* Two kinds of alert, both kept in this browser only: research alerts for saved article searches (LexAlerts, below)
+   and following cases, doctrines, statutes and circuit splits (LexFollow, at the end of the file).
+
+   Alerts keep exact article memberships across site versions. Each result set shares
    the same ID catalog and uses one bit per article, even for broad saved searches. */
 (function () {
   'use strict';
@@ -142,6 +145,7 @@
       }).join('') +
       '<button type="button" class="btn btn-ghost btn-sm" id="research-alert-toggle">' + (enabled ? 'Disable alerts' : 'Enable alerts') + '</button>' +
       (enabled && failed ? ' <button type="button" class="btn btn-ghost btn-sm" id="research-alert-retry">Retry</button>' : '');
+    window.LexFollow?.searchFeeds(host, searches);
 
     const toggle = host.querySelector('#research-alert-toggle');
     if (focused === 'research-alert-heading') host.querySelector('h2').focus();
@@ -220,4 +224,279 @@
     refresh,
     updateReadState: render
   };
+})();
+
+/* Follow: cases, doctrines, major federal statutes and circuit splits, and a notice on each visit when something
+   followed has changed. Nothing leaves the browser: what is followed sits in localStorage, and the changes are worked
+   out from the site's own data (data/follow/<n>.js, scripts/build_follow.py), compared with the snapshot kept when the
+   reader followed the thing or last marked it seen. Changes appear after the site's data is rebuilt.
+   - Cases are followed with the button app-flags.js draws on the case page (cl-following); this module keeps its own
+     snapshot for each followed case under "c:<id>" in cl-follow, so it can also say when courts of appeals decisions
+     cite it. Marking a case seen on its page, or following it again, resets that snapshot.
+   - Doctrines (d:), statutes (s:) and splits (p:) are followed with LexFollow.mount() (called from app.js,
+     app-doctrines.js and, for split pages, watchSplit()).
+   - check() runs on every visit when anything is followed: it sets the dot on the My list star and the count in its
+     menu, and once a session shows a small notice that names what changed.
+   - section() adds the doctrines, statutes and splits, and the courts of appeals news for followed cases, to #/following.
+   - feedFor() gives the feed for a saved article search when one exists (one topic, one journal or one clause). */
+(function () {
+  'use strict';
+  const KEY = 'cl-follow', CASES = 'cl-following', NOTICE = 'cl-follow-notice', SHARDS = 32;
+  const KINDS = {
+    c: { one: 'case', href: id => `#/case/${id}?tab=citations` },
+    d: { one: 'doctrine', href: id => `#/doctrines/${id}`, feed: id => 'doctrine-' + id },
+    s: { one: 'statute', href: id => `#/statutes/${id}` },
+    p: { one: 'circuit split', href: id => `#/split/${id}`, feed: () => 'circuit-splits' }
+  };
+  const FLAGS = { r: 'Overruled', p: 'Overruled in part', o: 'Limited', y: 'Questioned' };
+  const CERT = { P: 'is pending', D: 'was denied', G: 'was granted', R: 'was granted and decided without argument', V: 'was granted; the judgment was vacated and sent back', X: 'was dismissed' };
+  const COURT = c => /^ca\d+$/.test(c) ? `${c.slice(2)}${({ 1: 'st', 2: 'nd', 3: 'rd' }[c.slice(2)] || 'th')} Cir.` : c === 'cadc' ? 'D.C. Cir.' : c === 'cafc' ? 'Fed. Cir.' : c.toUpperCase();
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => Number(n || 0).toLocaleString('en-US');
+  const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : (many || one + 's')}`;
+  const day = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  function read(k) {
+    try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
+  }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+  /* ---------------------------------------------------------------- the digest */
+  function shardOf(key) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h % SHARDS;
+  }
+  const shardP = {};
+  function loadShard(i) {
+    return shardP[i] || (shardP[i] = new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = `data/follow/${i}.js?v=${window.LC_VER || ''}`;
+      s.onload = res; s.onerror = () => { delete shardP[i]; rej(new Error('follow data')); };
+      document.body.appendChild(s);
+    }));
+  }
+  function digest(keys) {
+    return Promise.all([...new Set(keys.map(shardOf))].map(loadShard)).then(() => window.FOLLOW || {});
+  }
+
+  /* ---------------------------------------------------------------- what changed */
+  const side = sig => String(sig || '').split('|').map(s => s ? s.split(' ').length : 0);
+  function changes(k, was, now) {
+    const out = [], kind = k[0];
+    if (!was) return out;
+    if (!now && kind === 'c') now = [0, 0, ''];   // the digest leaves out cases nothing cites or flags
+    if (!now) return [{ k: 'neg', t: 'No longer in the site’s data' }];
+    if (kind === 'c') {
+      if (now[0] > was[0]) out.push({ k: 'new', t: `${plural(now[0] - was[0], 'more Supreme Court decision')} cite${now[0] - was[0] === 1 ? 's' : ''} it` });
+      if (now[1] > was[1]) out.push({ k: 'new', t: `${plural(now[1] - was[1], 'more courts of appeals decision')} cite${now[1] - was[1] === 1 ? 's' : ''} it`, cc: 1 });
+      const f0 = String(was[2] || '').replace('a', ''), f1 = String(now[2] || '').replace('a', '');
+      if (f1 !== f0) out.push({ k: f1 ? 'neg' : 'new', t: f1 ? `Now flagged: ${FLAGS[f1] || f1}` : 'Its treatment flag was removed' });
+      if (String(now[2] || '').includes('a') && !String(was[2] || '').includes('a')) out.push({ k: 'neg', t: 'Now relies on a precedent the Court has overruled' });
+    } else if (kind === 'd') {
+      if (now[0] > was[0]) out.push({ k: 'new', t: `${plural(now[0] - was[0], 'more case')}${now[2] && (!was[2] || now[2][0] !== was[2][0]) ? `, newest ${now[2][1]} (${now[2][2]})` : ''}`, href: now[2] && `#/case/${now[2][0]}` });
+      if (now[1] > was[1]) out.push({ k: 'new', t: `${plural(now[1] - was[1], 'more article')}${now[3] && (!was[3] || now[3][0] !== was[3][0]) ? `, newest “${now[3][1]}”` : ''}`, href: now[3] && `#/article/${now[3][0]}` });
+      if (was[4] && now[4] && was[4] !== now[4]) out.push({ k: 'new', t: 'Its governing texts were revised' });
+    } else if (kind === 's') {
+      if (now[0] > was[0]) out.push({ k: 'new', t: `${plural(now[0] - was[0], 'more Supreme Court case')}${now[1] && (!was[1] || now[1][0] !== was[1][0]) ? `, newest ${now[1][1]} (${now[1][2]})` : ''}`, href: now[1] && `#/case/${now[1][0]}` });
+    } else if (kind === 'p') {
+      if (now[0] !== was[0]) out.push({ k: 'new', t: `Circuits on each side now ${side(now[0]).join(' to ')} (was ${side(was[0]).join(' to ')})` });
+      if (now[1] > was[1]) out.push({ k: 'new', t: `${plural(now[1] - was[1], 'more decision')} note${now[1] - was[1] === 1 ? 's' : ''} the split${now[2] ? `; latest ${now[2][2]} (${COURT(now[2][1])}, ${day(now[2][0] + 'T12:00:00')})` : ''}` });
+      const newIds = (a, b) => String(a || '').split(',').filter(x => x && !String(b || '').split(',').includes(x));
+      if (newIds(now[4], was[4]).length) out.push({ k: 'neg', t: 'The Supreme Court agreed to hear a case on this question', href: `#/case/${newIds(now[4], was[4])[0]}` });
+      if (newIds(now[3], was[3]).length) out.push({ k: 'neg', t: 'The Supreme Court decided a case that resolves it', href: `#/case/${newIds(now[3], was[3])[0]}` });
+      const old = new Set(String(was[5] || '').split(' '));
+      String(now[5] || '').split(' ').filter(x => x && !old.has(x)).forEach(x => {
+        const [no, st] = x.split(':');
+        out.push({ k: st === 'G' ? 'neg' : 'new', t: `A petition asking the Supreme Court to review a decision in it (No. ${no}) ${CERT[st] || 'changed'}` });
+      });
+    }
+    return out;
+  }
+  const changeHtml = ch => ch.length ? `<ul class="lcf-changes">${ch.map(x => `<li class="lcf-ch-${x.k}">${x.href ? `<a href="${esc(x.href)}">${esc(x.t)}</a>` : esc(x.t)}</li>`).join('')}</ul>` : '';
+
+  /* ---------------------------------------------------------------- everything followed */
+  // [{key, l: label, t: followed or last seen, b: snapshot}]; cases come from app-flags.js's list
+  function followed() {
+    const F = read(KEY), C = read(CASES), out = [];
+    for (const [k, v] of Object.entries(F)) if (k[1] === ':' && k[0] !== 'c' && KINDS[k[0]]) out.push({ key: k, l: v.l || k.slice(2), t: v.t, b: v.b });
+    for (const [id, v] of Object.entries(C)) {
+      const mine = F['c:' + id];
+      out.push({ key: 'c:' + id, l: v.n0 || id, t: v.t, b: mine && !(v.t > mine.t) ? mine.b : undefined });
+    }
+    return out;
+  }
+  // Snapshots for cases followed (or marked seen) on the case page since this module last looked, and none for cases
+  // no longer followed. Returns the list with every case snapshot filled in.
+  function syncCases(list, D) {
+    const F = read(KEY), C = read(CASES);
+    let dirty = false;
+    for (const k of Object.keys(F)) if (k.startsWith('c:') && !C[k.slice(2)]) { delete F[k]; dirty = true; }
+    for (const it of list) {
+      if (it.key[0] !== 'c' || it.b !== undefined) continue;
+      it.b = D[it.key] || [0, 0, ''];
+      F[it.key] = { t: Date.now(), b: it.b };
+      dirty = true;
+    }
+    if (dirty) write(KEY, F);
+    return list;
+  }
+  function withChanges() {
+    const list = followed();
+    if (!list.length) return Promise.resolve([]);
+    return digest(list.map(it => it.key)).then(D => syncCases(list, D).map(it => Object.assign(it, { now: D[it.key], ch: changes(it.key, it.b, D[it.key]) })));
+  }
+  function setSeen(keys, D) {
+    const F = read(KEY);
+    keys.forEach(k => { const v = F[k] || {}; v.b = D[k] || (k[0] === 'c' ? [0, 0, ''] : null); v.t = Date.now(); F[k] = v; });
+    return write(KEY, F);
+  }
+
+  /* ---------------------------------------------------------------- the follow button (doctrines, statutes, splits) */
+  // anchor: the element the box goes after; kind: 'd', 's' or 'p'; label: the name to show in lists
+  function mount(anchor, kind, id, label) {
+    if (!anchor || !anchor.isConnected || !KINDS[kind]) return;
+    const key = kind + ':' + id, K = KINDS[kind];
+    let box = anchor.parentNode.querySelector(`.lfw-box[data-key="${CSS.escape(key)}"]`);
+    if (!box) { box = document.createElement('div'); box.className = 'lcf-follow lfw-box'; box.dataset.key = key; anchor.insertAdjacentElement('afterend', box); }
+    const draw = D => {
+      const F = read(KEY), it = F[key], now = D[key];
+      const ch = it ? changes(key, it.b, now) : [];
+      const n = Object.keys(F).filter(k => !k.startsWith('c:')).length + Object.keys(read(CASES)).length;
+      const feed = K.feed && window.FEEDS && window.FEEDS.feeds.some(f => f.id === K.feed(id)) ? K.feed(id) : '';
+      box.innerHTML = (it
+        ? `<button type="button" class="btn btn-ghost btn-sm" data-lfw="off" aria-pressed="true" title="Stop following this ${K.one}">Following</button>
+           ${ch.length ? `<span class="lcf-follow-new">Since you last looked (${esc(day(it.t))}):</span>${changeHtml(ch)}<button type="button" class="btn btn-ghost btn-sm" data-lfw="seen">Mark as seen</button>`
+             : `<span class="muted-line lcf-follow-note">No change since you ${it.s ? 'last looked' : 'followed it'}.</span>`}`
+        : `<button type="button" class="btn btn-ghost btn-sm" data-lfw="on" aria-pressed="false" title="Keep a note of this ${K.one} in this browser and show what changes on your next visits">Follow this ${K.one}</button>`)
+        + (feed ? `<a class="lfw-feed" href="feeds/${esc(feed)}.xml" title="Follow it in a feed reader instead: no account or email">Feed</a>` : '')
+        + `<a class="lcf-follow-all" href="#/following">Following${n ? ` (${n})` : ''}</a>`;
+      box.querySelectorAll('[data-lfw]').forEach(b => b.addEventListener('click', () => {
+        const G = read(KEY), act = b.dataset.lfw;
+        if (act === 'off') delete G[key];
+        else G[key] = { l: label || id, t: Date.now(), b: now || null, s: act === 'seen' ? 1 : 0 };
+        if (!write(KEY, G)) { b.textContent = 'This browser’s storage is full or blocked'; return; }
+        draw(D); check(true);
+        box.querySelector('[data-lfw]')?.focus();
+      }));
+    };
+    Promise.all([digest([key]), loadFeeds()]).then(([D]) => { if (box.isConnected) draw(D); })
+      .catch(() => { box.innerHTML = '<span class="muted-line lcf-follow-note">Following isn’t available right now. Reload to try again.</span>'; });
+  }
+  // split pages are drawn by app-circuits.js; wait for the page, then add the box under its status row
+  function watchSplit(id) {
+    const want = location.hash, app = document.getElementById('app');
+    const tryMount = () => {
+      if (location.hash !== want) return true;
+      const row = app.querySelector('.sp-detail .sp-row-top');
+      if (!row) return false;
+      const h = app.querySelector('.sp-detail h1');
+      mount(row, 'p', id, h ? h.textContent.trim() : id);
+      return true;
+    };
+    if (tryMount()) return;
+    const mo = new MutationObserver(() => { if (tryMount()) mo.disconnect(); });
+    mo.observe(app, { childList: true, subtree: true });
+    setTimeout(() => mo.disconnect(), 20000);
+  }
+
+  /* ---------------------------------------------------------------- the visit check and notice */
+  let checking = null;
+  function check(quiet) {
+    if (checking) return checking;
+    checking = withChanges().then(rows => {
+      const changed = rows.filter(r => r.ch.length);
+      const cnt = document.getElementById('follow-count'), dot = document.getElementById('follow-indicator');
+      if (cnt) cnt.textContent = rows.length ? fmt(rows.length) : '';
+      if (dot) dot.hidden = !changed.length;
+      let shown = false;
+      try { shown = !!sessionStorage.getItem(NOTICE); } catch (e) {}
+      if (!quiet && changed.length && !shown && !/^#\/following/.test(location.hash)) notice(changed);
+      if (!changed.length) document.getElementById('lfw-notice')?.remove();
+      return rows;
+    }).catch(() => []).finally(() => { checking = null; });
+    return checking;
+  }
+  function notice(changed) {
+    try { sessionStorage.setItem(NOTICE, '1'); } catch (e) {}
+    document.getElementById('lfw-notice')?.remove();
+    const names = changed.slice(0, 3).map(r => `<a href="${esc(KINDS[r.key[0]].href(r.key.slice(2)))}">${esc(r.l)}</a>`).join(', ') + (changed.length > 3 ? ` and ${fmt(changed.length - 3)} more` : '');
+    const el = document.createElement('aside');
+    el.id = 'lfw-notice'; el.className = 'lfw-notice'; el.setAttribute('role', 'status');
+    el.innerHTML = `<p><b>Since you last looked</b>, ${changed.length === 1 ? 'something you follow has' : `${fmt(changed.length)} things you follow have`} changed: ${names}.</p>
+      <p class="lfw-notice-acts"><a class="btn btn-primary btn-sm" href="#/following">See what changed</a><button type="button" class="btn btn-ghost btn-sm" data-lfw-close>Close</button></p>`;
+    el.querySelector('[data-lfw-close]').addEventListener('click', () => el.remove());
+    el.addEventListener('click', e => { if (e.target.closest('a')) el.remove(); });
+    document.body.appendChild(el);
+  }
+
+  /* ---------------------------------------------------------------- #/following (app-flags.js draws the cases) */
+  function section(host) {
+    if (!host) return;
+    withChanges().then(rows => {
+      if (!host.isConnected) return;
+      const D = window.FOLLOW || {};
+      const others = rows.filter(r => r.key[0] !== 'c').sort((a, b) => b.ch.length - a.ch.length || a.key[0].localeCompare(b.key[0]) || String(a.l).localeCompare(String(b.l)));
+      // the case list above already shows Supreme Court changes; add only what it doesn't say
+      const caseNews = rows.filter(r => r.key[0] === 'c').map(r => Object.assign({}, r, { ch: r.ch.filter(x => x.cc) })).filter(r => r.ch.length);
+      const nCh = others.filter(r => r.ch.length).length + caseNews.length;
+      const groups = [['d', 'Doctrines'], ['s', 'Statutes'], ['p', 'Circuit splits']];
+      const row = r => {
+        const K = KINDS[r.key[0]], id = r.key.slice(2);
+        const feed = K.feed && window.FEEDS && window.FEEDS.feeds.some(f => f.id === K.feed(id)) ? K.feed(id) : '';
+        return `<li><a class="t" href="${esc(K.href(id))}">${esc(r.l)}</a><div class="m">followed since ${esc(day(r.t))}${feed ? ` · <a href="feeds/${esc(feed)}.xml">feed</a>` : ''}
+          <button type="button" class="lcf-x" data-lfw-x="${esc(r.key)}" aria-label="Stop following ${esc(r.l)}" title="Stop following">×</button></div>${changeHtml(r.ch)}</li>`;
+      };
+      host.innerHTML = `<section class="lfw-section">
+        ${caseNews.length ? `<h2>Courts of appeals news for followed cases</h2><ul class="mini-list lcf-following">${caseNews.map(r => `<li><a class="t" href="${esc(KINDS.c.href(r.key.slice(2)))}">${esc(r.l)}</a>${changeHtml(r.ch)}</li>`).join('')}</ul>` : ''}
+        ${groups.map(([k, h]) => { const rs = others.filter(r => r.key[0] === k); return rs.length ? `<h2>${h}</h2><ul class="mini-list lcf-following">${rs.map(row).join('')}</ul>` : ''; }).join('')}
+        ${others.length || caseNews.length ? `<div class="toolbar"><div class="count"><b>${fmt(others.length)}</b> doctrines, statutes and splits followed · <b>${fmt(nCh)}</b> with changes</div>
+          ${nCh ? '<button class="btn btn-ghost btn-sm" id="lfw-seen-all">Mark these as seen</button>' : ''}</div>` : ''}
+        <p class="attrib">${others.length ? '' : 'You can also follow a doctrine, a major federal statute or a circuit split from the “Follow” button on its page. '}Changes are worked out from the site’s data (cases and articles in each doctrine, cases on each statute, the circuits on each side of a split, decisions noting it and petitions to the Supreme Court, and courts of appeals decisions citing followed cases), compared with what it held when you followed each one or last marked it seen. Nothing is sent anywhere. For alerts outside the site, use the <a href="#/data">feeds</a>.</p>
+      </section>`;
+      host.querySelectorAll('[data-lfw-x]').forEach(b => b.addEventListener('click', () => { const G = read(KEY); delete G[b.dataset.lfwX]; write(KEY, G); section(host); check(true); }));
+      const all = host.querySelector('#lfw-seen-all');
+      if (all) all.addEventListener('click', () => { setSeen([...others, ...caseNews].filter(r => r.ch.length).map(r => r.key), D); section(host); check(true); });
+      check(true);
+    }).catch(() => { if (host.isConnected) host.innerHTML = '<p class="muted-line">Couldn’t check what you follow. Reload to try again.</p>'; });
+  }
+
+  /* ---------------------------------------------------------------- feeds for saved searches */
+  let feedsP = null;
+  function loadFeeds() {
+    if (window.FEEDS) return Promise.resolve(window.FEEDS);
+    return feedsP || (feedsP = new Promise(res => {
+      const s = document.createElement('script'); s.src = `data/feeds.js?v=${window.LC_VER || ''}`;
+      s.onload = () => res(window.FEEDS); s.onerror = () => { feedsP = null; res(null); };
+      document.body.appendChild(s);
+    }));
+  }
+  // the feed that carries exactly a saved search's matches, if there is one: no words, at most one topic, journal or clause
+  function feedFor(hash) {
+    const p = new URLSearchParams(String(hash || '').split('?')[1] || '');
+    for (const k of ['sort', 'page', 'unread', 'type']) p.delete(k);
+    const keys = [...new Set(p.keys())].filter(k => p.get(k));
+    if (!keys.length) return 'new-articles';
+    if (keys.length !== 1) return '';
+    const v = p.get(keys[0]) || '';
+    if (keys[0] === 'topic') return 'topic-' + v;
+    if (keys[0] === 'j' && !v.includes(',')) return 'journal-' + v;
+    if (keys[0] === 'clause') return 'clause-' + v;
+    return '';
+  }
+  function searchFeeds(host, searches) {
+    if (!host || !host.isConnected || !searches.length) return;
+    loadFeeds().then(F => {
+      if (!F || !host.isConnected || host.querySelector('.lfw-ssfeeds')) return;
+      const ids = new Set(F.feeds.map(f => f.id));
+      const rows = searches.map(s => [s, feedFor(s.h)]).filter(([, f]) => f && ids.has(f));
+      const p = document.createElement('p');
+      p.className = 'muted-line lfw-ssfeeds';
+      p.innerHTML = rows.length
+        ? `Follow by feed, with no account or email: ${rows.map(([s, f]) => `<a href="feeds/${esc(f)}.xml" title="Paste this address into a feed reader">${esc(s.t || 'All articles')}</a>`).join(' · ')}.${rows.length < searches.length ? ' Searches with words or more than one filter have no feed.' : ''}`
+        : 'Feeds exist for searches on one topic, journal or clause; your saved searches use words or several filters, so they have no feed.';
+      host.appendChild(p);
+    });
+  }
+
+  window.LexFollow = { mount, watchSplit, check, section, feedFor, searchFeeds, shardOf, changes };
+  addEventListener('storage', e => { if (e.key === null || e.key === KEY || e.key === CASES) check(true); });
 })();

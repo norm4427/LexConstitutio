@@ -109,3 +109,12 @@ not shown in this reader in batch 1. Next steps: briefs are copyrighted; the Cou
   the rest are listed but not anchored) are recovered; italics and block quotes are not, and 2026 slip opinions are unpaginated (no stars).
   Links: 10,226 case cites, plus Constitution, statute and article links as before. Shards share `data/raw/op_r2/` and the `--upload` step.
 
+- Dec 18, 2026 (Duet, PLANS/duet-opinion-coverage.md): the "about 14,000 missing" above were mostly not orders. `build_opinions_r2.py --fetch`
+  skipped the 337 U.S. Reports volumes that batch 1 had cached with only its own cases, so ~14,600 CAP opinions were never built. Fixed
+  (a cache must hold every wanted case); `scripts/opinion_coverage.py` reports the gap; the slip builder also takes the bound-volume
+  PDFs (LoC, GovInfo) of vols 573 on. Needs a PC run of `build_opinions_r2.py --all`, then `build_opinions_slip.py --all`.
+- Dec 18 2026 (Duet, PR #45, second pass): with PDFs downloadable in the cloud, three slip-parser bugs showed up and were fixed:
+  a "* * *" break dropped the rest of its page (286 of 352 Court PDFs for 2021-2025), footnote numbers set on their own line ran
+  footnotes into the text (179 footnotes found before, 3,094 after), and watermark/slug lines merged separate opinions (712 opinions
+  before, 872 after). 52 bound-volume cases of 2014-2017 parse (LoC links fetched from GovInfo's copy). PC: `build_opinions_slip.py
+  --fetch`, `--build --force`, then `build_opinions_r2.py --upload` (PLANS/duet-opinion-coverage.md).

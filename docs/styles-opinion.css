@@ -91,6 +91,7 @@ a.toa-at:hover { text-decoration: underline; }
 @media (max-width: 640px) { .toa-list { grid-template-columns: 1fr; } .toa-tools .seg { flex-wrap: wrap; } }
 .toa-flag.lcf-p { background: #f6dcd9; color: #7a1a14; outline: 1px solid #b3261e; }
 .toa-flag.lcf-y { color: #2b2300; }
+.toa-flag.lcf-d { color: #fff; }
 [data-theme="dark"] .toa-flag.lcf-p { background: #4a1d1a; color: #f6c9c4; }
 .op-pgcit { font: 600 11px/1 var(--sans, system-ui); color: var(--accent); margin: 0 4px 0 0; cursor: help; white-space: nowrap; }
 .op-projs { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }

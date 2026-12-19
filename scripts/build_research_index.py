@@ -151,7 +151,7 @@ def main():
     for p in ov.get('pairs', []):
         o, g = p.get('o'), p.get('g')
         if o and g and o[0] not in overruled:
-            overruled[o[0]] = [g[0], g[1], g[2], g[3], 'Overruled']
+            overruled[o[0]] = [g[0], g[1], g[2], g[3], 'Overruled in part' if p.get('p') else 'Overruled']
     for r in ov.get('rep', []):
         c = r.get('c')
         if c and c[0] not in overruled:
