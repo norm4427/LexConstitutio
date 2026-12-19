@@ -3,7 +3,7 @@
    Load only the two selected decisions and their reader files. */
 (function () {
   const { app, esc, fmt, fmtDate, hashFor, courtSwitch, loadData, loadScriptOnce } = window.LexCore;
-  const R2 = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/circuit/op/';
+  const R2 = 'https://opinions.lexconstitutio.com/circuit/op/';
   const COURTS = {
     ca1: 'First', ca2: 'Second', ca3: 'Third', ca4: 'Fourth', ca5: 'Fifth', ca6: 'Sixth',
     ca7: 'Seventh', ca8: 'Eighth', ca9: 'Ninth', ca10: 'Tenth', ca11: 'Eleventh', cadc: 'D.C.', cafc: 'Federal'

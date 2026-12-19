@@ -1,4 +1,4 @@
-"""Upload court opinions to the R2 bucket "opinions" (public https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev).
+"""Upload court opinions to the R2 bucket "opinions" (public https://opinions.lexconstitutio.com).
 
 Opinion text shards are gzipped (mtime 0, so unchanged files give identical bytes) into data/raw/gzop/<part> and
 uploaded with "Content-Encoding: gzip", which browsers unpack themselves; PDFs are uploaded as they are (already
@@ -23,7 +23,7 @@ STAGE = os.path.join(ROOT, 'data', 'raw', 'gzop')
 RCLONE = os.path.join(PARENT, 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
 if not os.path.exists(RCLONE):   # elsewhere (e.g. the GitHub Actions refresh): rclone on PATH, remote "r2" set by RCLONE_CONFIG_R2_* variables
     RCLONE = shutil.which('rclone') or 'rclone'
-BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/'
+BASE = 'https://opinions.lexconstitutio.com/'
 PARTS = {
     'circuit': (os.path.join(ROOT, 'data', 'raw', 'circuits', 'shards'), 'r2:opinions/circuit/op/', True),
     'state': (os.path.join(ROOT, 'data', 'raw', 'statecourts', 'shards'), 'r2:opinions/state/op/', True),   # scripts/build_state_cases.py

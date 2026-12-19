@@ -10,7 +10,7 @@
   const { app, esc, fmt } = C;
   const ROOT = '#/code/cfr';
   let head = null, local = null;
-  const R2 = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/cfr/';
+  const R2 = 'https://statutes.lexconstitutio.com/cfr/';
   const pend = {};
   function script(url, get) {
     const v = get();

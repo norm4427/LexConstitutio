@@ -33,7 +33,7 @@ RAW = os.path.join(ROOT, 'data', 'raw', 'cfr')
 SRC, STRUCT, UPD, HIST = (os.path.join(RAW, x) for x in ('src', 'structure', 'updates', 'history'))
 STATUS = os.path.join(ROOT, 'docs', 'data', 'cfr', 'status.json')
 API = 'https://www.ecfr.gov/api/versioner/v1/'
-R2_TITLES = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/cfr/data/titles.js'
+R2_TITLES = 'https://statutes.lexconstitutio.com/cfr/data/titles.js'
 UA = {'User-Agent': 'LexConstitutio-build/1.0'}
 PART_ID = re.compile(r'[0-9A-Za-z][0-9A-Za-z._-]*')
 

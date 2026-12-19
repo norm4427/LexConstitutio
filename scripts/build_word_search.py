@@ -28,7 +28,7 @@ from collections import Counter, defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'docs', 'data')
 OUT = os.path.join(ROOT, 'data', 'raw', 'fws')
-BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/founding/words/'
+BASE = 'https://opinions.lexconstitutio.com/founding/words/'
 NSHARD = 512
 NTOP = 80
 LO, HI = 1600, 1840

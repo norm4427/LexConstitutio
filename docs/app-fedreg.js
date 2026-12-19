@@ -10,7 +10,7 @@
   const C = window.LexCore;
   const { app, esc, fmt } = C;
   const ROOT = '#/code/fedreg';
-  const BASE = () => window.FR_BASE || 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/fedreg/';
+  const BASE = () => window.FR_BASE || 'https://statutes.lexconstitutio.com/fedreg/';
   const fmtDate = d => (d ? (C.fmtDate ? C.fmtDate(d) : d) : '');
   const pend = {};
   function script(url, get) {
