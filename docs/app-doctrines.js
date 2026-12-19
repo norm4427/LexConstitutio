@@ -79,7 +79,7 @@
   // Selected opinions, independent of keyword matches and the material list's ranking cutoff.
   // Use decision dates (not docket terms), U.S. Reports pinpoints and the Court's own words.
   // doctrines with an Evolution view (data/doctrine-evolution.js; scripts/build_doctrine_evolution.py checks this list)
-  const EVOLUTION = new Set(['second-amendment', 'establishment', 'free-exercise']);
+  const EVOLUTION = new Set(['second-amendment', 'establishment', 'free-exercise', 'commerce-clause', 'incitement', 'fourth-amendment', 'economic-liberty', 'abortion', 'sex-discrimination', 'affirmative-action', 'chevron', 'confrontation']);
   const timelines = new Map([
     ['chevron', [
       { date: '1944-12-04', cid: '1940-1955/12', name: 'Skidmore v. Swift & Co.',
@@ -328,7 +328,8 @@
   const DV_ST = { origin: 'Starting point', replaced: 'Replaced', abandoned: 'Abandoned', rejected: 'Rejected', foundation: 'Still the foundation',
     narrowed: 'Narrowed', current: 'Current law', applied: 'Applied' };
   const DV_WHO = { court: () => 'Opinion of the Court', plurality: a => `Plurality opinion (${a})`, concurrence: a => `${a}, concurring`,
-    dissent: a => `${a}, dissenting`, part: a => `${a}, concurring in part and dissenting in part` };
+    dissent: a => `${a}, dissenting`, part: a => `${a}, concurring in part and dissenting in part`,
+    own: a => `Opinion of ${a}, joined on this point by no other Justice` };
   function renderEvolution(body, d) {
     const tk = location.hash;
     body.innerHTML = '<p class="dc-pending">Loading…</p>';
@@ -339,10 +340,10 @@
       const cs = X.cases, title = id => (r.steps.find(s => s.id === id) || {}).t || '';
       const caseLink = id => `<a href="#/case/${esc(id)}"><i>${esc((cs[id] || [id])[0])}</i></a>`;
       const cite = (id, pg) => { const c = cs[id] || []; const m = /^(\d+) U\.S\. (\d+)$/.exec(c[1] || ''); return esc(c[1] || '') + (m && pg && String(pg) !== m[2] ? `, ${esc(pg)}` : '') + (c[2] ? ` (${c[2]})` : ''); };
-      const quote = ([id, k, a, t, oi, oid, pg, chk]) => {
+      const quote = ([id, k, a, t, oi, oid, pg, chk, pdf]) => {
         const read = oi !== null && oi !== undefined ? hashFor('case/' + id, { tab: 'opinion', op: oi, oid, quote: t }) : '';
         return `<figure class="dv-q${k === 'court' ? '' : ' dv-sep'}"><blockquote>“${esc(t)}”</blockquote>
-          <figcaption>${caseLink(id)}, ${cite(id, pg)} · ${esc((DV_WHO[k] || DV_WHO.court)(a))}${chk === 'block' ? ' <span class="dv-note" title="The scanned text of this case runs all its opinions together; the words are checked against the whole case.">(whole-case text)</span>' : ''}${read ? ` · <a href="${esc(read)}">Read in the opinion</a>` : ''}</figcaption></figure>`;
+          <figcaption>${caseLink(id)}, ${cite(id, pg)} · ${esc((DV_WHO[k] || DV_WHO.court)(a))}${chk === 'block' ? ' <span class="dv-note" title="The scanned text of this case runs all its opinions together; the words are checked against the whole case.">(whole-case text)</span>' : ''}${chk === 'pdf' && /^https:\/\/www\.supremecourt\.gov\//.test(pdf || '') ? ` <span class="dv-note" title="The site’s text of this case is incomplete; the words and the opinion they come from are checked against the Court’s own PDF.">(checked against the Court’s PDF)</span> · <a href="${esc(pdf)}" target="_blank" rel="noopener">Read in the Court’s PDF</a>` : ''}${read ? ` · <a href="${esc(read)}">Read in the opinion</a>` : ''}</figcaption></figure>`;
       };
       const holdings = ids => ids.map(id => { const c = cs[id] || [id, '', 0, null]; return `<li>${caseLink(id)}${c[1] ? `, ${esc(c[1])}` : ''}${c[2] ? ` (${c[2]})` : ''}${c[3] ? `<span class="dv-hold">${esc(c[3][0])} <small>${esc(c[3][1])}</small></span>` : ''}</li>`; }).join('');
       const step = s => `<li class="dv-step dv-${esc(s.st)}" id="dv-${esc(s.id)}">
