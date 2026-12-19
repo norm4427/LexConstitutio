@@ -1,0 +1,1 @@
+window.REVISIONS=window.REVISIONS||{};window.REVISIONS["2024/23-677"]={"v":1,"id":"2024/23-677","slip":"https://www.supremecourt.gov/opinions/24pdf/23-677_6jgm.pdf","later":"https://www.supremecourt.gov/opinions/24pdf/604us1r05_2034.pdf","k":"pp","cite":"604 U.S. 22","ops":["Opinion of the Court (Justice Kagan)"],"n":{"w":0,"p":0,"r":61,"x":10},"words":6298,"ch":[]};

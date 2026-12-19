@@ -1,0 +1,1 @@
+window.REVISIONS=window.REVISIONS||{};window.REVISIONS["2018/17-1660"]={"v":1,"id":"2018/17-1660","slip":"https://www.supremecourt.gov/opinions/18pdf/17-1660_5ifl.pdf","later":"https://www.supremecourt.gov/opinions/boundvolumes/586BV.pdf#page=237","k":"bv","cite":"586 U.S. 38","ops":["Per Curiam, concurring"],"n":{"w":0,"p":0,"r":14,"x":0},"words":1662,"ch":[]};
