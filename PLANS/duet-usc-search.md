@@ -34,7 +34,6 @@ govinfo's U.S. Code is a fallback (`--download`, then `--source govinfo`). It ha
 
 - Upload the index to R2 and look at the page in a browser (PC steps below).
 - Rebuild the index after each `build_uscode.py` release point; a stale index still works (a section no longer on the Code pages is left out, and a moved section is found through its outline).
-- `--local` writes `docs/data/usctext/`, which is not in `.gitignore` (another open PR edits that file). Add `docs/data/usctext/` there at integration, next to `docs/data/optext/`.
 
 ## PC steps
 
