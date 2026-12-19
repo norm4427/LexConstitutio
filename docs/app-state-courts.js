@@ -33,6 +33,14 @@
     const yr = m[1] ? (st === 'il' ? ` ${m[1]},` : ` of ${m[1]},`) : '';
     return `${bb} Const.${yr} ${as ? `art. ${roman(as[1])}, § ${as[2]}` : m[2]}`;
   }
+  // the state constitution's page for a provision (app-state-const.js): the year the opinion names, else the one in force on the decision date
+  const CONS = { il: [['1818', '1818-08-26'], ['1848', '1848-04-01'], ['1870', '1870-08-08'], ['1970', '1971-07-01']] };
+  function provHref(st, p, d) {
+    const m = /^(?:(\d{4}) )?(\d+)\.(\d+)$/.exec(p), L = CONS[st];
+    if (!m || !L) return '';
+    const y = m[1] || L.reduce((c, [yy, from]) => ((d || '') >= from ? yy : c), L[0][0]);
+    return `#/state-constitution/${st}/${y}/${m[2]}.${m[3]}`;
+  }
   const OPN = { majority: 'Opinion of the court', percuriam: 'Per curiam', plurality: 'Plurality', concurrence: 'Concurrence', part: 'Concurring in part, dissenting in part', dissent: 'Dissent' };
 
   let SC = null;
@@ -105,7 +113,7 @@
       const base = only ? 'state-courts' : 'state-court/' + st;
       const here = over => hashFor(base, Object.assign({ d: d === ds[0] ? undefined : d, q: q || undefined, k: kf || undefined, fed: fed ? '1' : undefined }, over));
       const crumbs = `<a href="#/scotus">Cases</a><span>/</span>${only ? '' : '<a href="#/state-courts">State courts</a><span>/</span>'}<span>${esc(o.state)}</span>`;
-      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${only ? 'More states will follow.' : ''} ${SRC}`)}
+      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${only ? 'More states will follow.' : ''} ${SRC}${CONS[st] ? ` <a href="#/state-constitution/${st}">Read the ${esc(o.state)} Constitution →</a>` : ''}`)}
         <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Decade" data-keep-scroll>${ds.map(v => `<a href="${hashFor(base, { d: v === ds[0] ? undefined : v, q: q || undefined, fed: fed ? '1' : undefined })}" class="${v === d ? 'on' : ''}">${v}s</a>`).join('')}</div>
           <form id="sc-form" class="cc-search"><input class="input" id="sc-q" type="search" value="${esc(q)}" placeholder="Case name, justice, citation…" aria-label="Search this decade"></form>
           <div class="cc-checks"><label class="check"><input type="checkbox" id="sc-fed" ${fed ? 'checked' : ''}> U.S. Constitution only</label></div></div>
@@ -155,7 +163,7 @@
             <dt>Authority</dt><dd>Decision of the state's highest court: binding on the courts of ${esc(o.state)} on questions of ${esc(o.state)} law. On the U.S. Constitution it binds only until the U.S. Supreme Court decides otherwise, and other courts treat it as persuasive. This site has not checked whether later decisions overruled it.</dd>
             ${opNames.length ? `<dt>Opinions</dt><dd>${opNames.map(esc).join(', ')}</dd>` : ''}
             ${(e.k || []).length ? `<dt>U.S. Constitution</dt><dd>${e.k.map(k => `<a class="tag" href="${esc(hashFor('corner/constitution', { c: k }))}">${esc(clause(k))}</a>`).join(' ')}</dd>` : ''}
-            ${(e.ik || []).length ? `<dt>${esc(o.state)} Constitution</dt><dd>${e.ik.map(p => `<span class="tag">${esc(prov(st, p))}</span>`).join(' ')}<span class="muted-line" style="font-size:12px;display:block">Provisions the opinion names, found by a word search</span></dd>` : ''}
+            ${(e.ik || []).length ? `<dt>${esc(o.state)} Constitution</dt><dd>${e.ik.map(p => { const h = provHref(st, p, e.d); return h ? `<a class="tag" href="${esc(h)}">${esc(prov(st, p))}</a>` : `<span class="tag">${esc(prov(st, p))}</span>`; }).join(' ')}<span class="muted-line" style="font-size:12px;display:block">Provisions the opinion names, found by a word search</span></dd>` : ''}
             ${sc.length ? `<dt>U.S. Supreme Court</dt><dd>Cites ${sc.length} U.S. Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
             ${later.length ? `<dt>Cited by</dt><dd><a href="${esc(href('cited'))}" data-go="cited">${fmt(rec.n || later.length)} later decision${(rec.n || later.length) === 1 ? '' : 's'} of the ${esc(o.name)}</a></dd>` : ''}
           </dl>
