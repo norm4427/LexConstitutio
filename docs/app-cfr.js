@@ -1,6 +1,6 @@
 /* Statutes > the Code of Federal Regulations, in the U.S. Code reader's format. Called by app-code.js for #/code/cfr.
    Routes: #/code/cfr (titles, go to a citation), #/code/cfr/<title> (chapters and parts),
-   #/code/cfr/<title>/<part>[?s=<section>&c=<page>]
+   #/code/cfr/<title>/<part>[?s=<section>&c=<page>], #/code/cfr/<title>/<part>/history (app-cfr-history.js)
    Text: scripts/build_cfr.py (GovInfo eCFR bulk XML) -> scripts/package_cfr.py -> branch codex/cfr-data -> scripts/publish_cfr_r2.py,
    which adds eCFR part headings and section lists and uploads to the R2 mirror (bucket "statutes", gzip-encoded):
    cfr/data/titles.js, cfr/data/t<title>.js (outline), cfr/part/<title>/<part>.js (sections, page count),
@@ -34,6 +34,8 @@
   const status = () => statusP || (statusP = local ? Promise.resolve().then(() => local('cfr/status')).catch(() => null) : Promise.resolve(null));
   const FR = () => (window.FR_BASE || R2.replace(/cfr\/$/, 'fedreg/'));
   const frByPart = t => script(`${FR()}cfr/${t}.js?${V()}`, () => (window.FR_CFR || {})[t]);
+  // history, versions, statutes and decisions for a part (app-cfr-history.js, loaded on demand)
+  const more = () => script(`app-cfr-history.js?${V()}`, () => window.LexCFRMore);
   const fail = e => { app.innerHTML = `<div class="prose"><h1>Couldn't load the regulations</h1><p>${esc(e.message)}</p><p><a href="${ROOT}">All titles</a></p></div>`; };
   const edition = t => local ? Promise.resolve().then(() => local('cfr/t' + t)).then(x => ((x && x.date) || '').replace(/\s*\([^)]*\)\s*$/, '')).catch(() => '') : Promise.resolve('');
   const credit = (T, date, S) => `<p class="attrib">Text: the Electronic Code of Federal Regulations (eCFR), from GovInfo's bulk XML (Office of the Federal Register and Government Publishing Office; public domain)${date ? ` (this title's file is dated ${esc(date)})` : ''}, downloaded December 18, 2026; headings from the eCFR as of ${esc(C.fmtDate ? C.fmtDate(T.ed) : T.ed)}.${S && S.checked ? ` Checked against the eCFR's change log on ${esc(C.fmtDate ? C.fmtDate(S.checked) : S.checked)}.` : ''} The eCFR is an editorial compilation, not the official legal edition. Figures and some formulas appear only on ecfr.gov.</p>`;
@@ -97,8 +99,10 @@
   /* ------------------------------------------------------------ #/code/cfr/<title>/<part> */
   const USC = /\b(\d{1,2}a?) U\.S\.C\. (?:§+\s*)?(\d+[a-z]?(?:[-–]\d+[a-z]?)?)(?![\w-])/g;
   const CFRX = /\b([1-9]|[1-4]\d|50) CFR (?:part |parts )?(\d+[A-Za-z]?)(\.\d[\w.-]*?)?(?=[\s,;:)]|\.(?:\s|$)|$)/g;
+  const FRX = /\b([1-9]\d?\d?) FR (\d{1,6})\b/g;   // Federal Register pages (amendment notes) -> GovInfo's link service
   const linkify = s => esc(s).replace(USC, (m, t, k) => `<a href="#/code/${t}/${k.replace('–', '-')}">${m}</a>`)
-    .replace(CFRX, (m, t, p, sec) => +t === 35 ? m : `<a href="${partHref(t, p, sec ? p + sec : '')}">${m}</a>`);
+    .replace(CFRX, (m, t, p, sec) => +t === 35 ? m : `<a href="${partHref(t, p, sec ? p + sec : '')}">${m}</a>`)
+    .replace(FRX, (m, v, pg) => `<a href="https://www.govinfo.gov/link/fr/${v}/${pg}" target="_blank" rel="noopener" title="This page of the Federal Register on GovInfo">${m}</a>`);
   const SECRE = p => new RegExp(`^(§§?\\s*([0-9A-Za-z.\\-]+?)[.,]?|(${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.[0-9][0-9A-Za-z.\\-]*?)[.,]?)(\\s|$)`);
   function render(items, p) {
     const out = [], re = SECRE(p);
@@ -179,11 +183,13 @@
           `<span class="code-cite">${esc(t)} CFR Part ${esc(p)}</span>${esc(M.h || 'Part ' + p)}`, '')}
         <section class="section">
           <p class="muted-line">Title ${esc(t)}: ${esc(tl.h)}${g && g[1] ? ' · ' + esc(g[1]) : ''}</p><p class="muted-line"><a href="https://www.ecfr.gov/current/title-${esc(t)}/part-${esc(p)}" target="_blank" rel="noopener">Current text on ecfr.gov ↗</a></p>
+          <div id="cfr-more"></div>
           <p class="code-hold" id="cfr-stale" hidden></p>
           ${secList}${pager}
           <div class="usc-text" id="cfr-text"><p class="muted-line">Loading…</p></div>
           ${pager}
           <div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${partHref(t, prev[0])}">← Part ${esc(prev[0])}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${partHref(t, next[0])}">Part ${esc(next[0])} →</a>` : '<span></span>'}</div>
+          <div class="cfr-links" id="cfr-links"></div>
           <div class="cfr-fr" id="cfr-fr"></div>
           ${credit(T, date)}
         </section></div>`;
@@ -193,6 +199,7 @@
         ul.innerHTML = M.s.map(x => `<li><a href="${partHref(t, p, x[0])}"><b>§ ${esc(x[0])}</b> <span>${esc(x[1])}</span></a></li>`).join(''); ul.dataset.done = 1;
       });
       partExtras(t, p);
+      more().then(X => location.hash.split('?')[0] === `${ROOT}/${t}/${encodeURIComponent(p)}` && X.part(t, p, local)).catch(() => {});
       chunk(t, p, ci).then(X => {
         const el = document.getElementById('cfr-text'); if (!el) return;
         el.innerHTML = render(X, p);
@@ -219,6 +226,7 @@
     const t = seg[2], p = seg[3] ? decodeURIComponent(seg[3]) : '';
     if (!t) viewHome(params);
     else if (!p) viewTitle(t, params);
+    else if (seg[4] === 'history') more().then(X => X.history(t, p, params, head, local)).catch(fail);
     else viewPart(t, p, params);
   }
   window.LexCFR = view;
