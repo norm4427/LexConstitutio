@@ -5,11 +5,17 @@ covers October Terms 2004 to the current Term: the yearly listing pages
 https://www.supremecourt.gov/oral_arguments/argument_transcript/<year>, every transcript PDF they link, plus the
 transcripts of argued pending cases in docs/data/docket.js. PDFs are converted with pdftotext and deleted.
 Output: data/raw/transcripts/<year>/<docket>.txt (and list-<year>.html). Resumable; about 1 request per second.
-Run from the repo root:  python scripts/transcripts_fetch.py
+Run from the repo root:  python scripts/transcripts_fetch.py [last year] [--layout]
+
+--layout writes to data/raw/transcripts-layout/ with `pdftotext -layout`, which keeps each speaker's label on the same
+line as their words. Plain pdftotext can move a label away from its words on recent transcripts, which is harmless for
+counting but not for showing the text turn by turn (build_argument_analysis.py reads the layout copy when it exists).
 """
 import json, os, re, subprocess, sys, time, urllib.request
 
-OUT = 'data/raw/transcripts'
+LAYOUT = '--layout' in sys.argv
+sys.argv = [a for a in sys.argv if a != '--layout']
+OUT = 'data/raw/transcripts-layout' if LAYOUT else 'data/raw/transcripts'
 UA = {'User-Agent': 'Mozilla/5.0 LexConstitutio/1.0 (academic research index)'}
 
 
@@ -22,8 +28,8 @@ def fetch_pdf(url, dest):
         return True
     try:
         pdf = dest[:-4] + '.pdf'
-        open(pdf, 'wb').write(get(url))
-        subprocess.run(['pdftotext', '-q', pdf, dest], check=True)
+        open(pdf, 'wb').write(get(url.replace(' ', '%20')))   # original-jurisdiction files: "105 Orig.pdf"
+        subprocess.run(['pdftotext', '-q'] + (['-layout'] if LAYOUT else []) + [pdf, dest], check=True)
         os.remove(pdf)
         time.sleep(0.8)
         return True

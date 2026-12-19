@@ -10,7 +10,7 @@ Records already on the site keep every field added since (free copies, abstracts
 WordPress excerpts that share no distinctive word with the title are dropped (some sites' excerpts belong to another post).
 Re-runnable. Run from the repo root:  python scripts/merge_new.py   (then build_court_articles.py, retopic.py, ...)
 """
-import collections, json, re, sys
+import collections, json, os, re, sys
 
 sys.path.insert(0, 'scripts')
 from titlecase import titlecase
@@ -73,7 +73,7 @@ def fix_years(arts):
 def main():
     head, d = load('docs/data/articles.js')
     _, n = load('data/raw/new_articles.js')
-    cites = json.load(open('data/raw/lrc/cites.json', encoding='utf-8'))
+    cites = json.load(open('data/raw/lrc/cites.json', encoding='utf-8')) if os.path.exists('data/raw/lrc/cites.json') else {}
     rel = load_store()
     wp = {line.split('\t')[0] for line in open('scripts/sources_new.tsv', encoding='utf-8') if '\twp\t' in line}
     new_ids = {j['id'] for j in n['journals']}
@@ -97,9 +97,9 @@ def main():
                 old = dict(old, c=c)
             kept.append(old); continue
         a = dict(a, t=titlecase(demojibake(a['t'])), ab=demojibake(a.get('ab') or ''))
-        c = clean_title(a['t'])           # drop digest headings and case citations (title_clean.py); tf keeps the title as published
-        if c:
-            a['tf'], a['t'] = a['t'], c
+        ct = clean_title(a['t'])          # drop digest headings and case citations (title_clean.py); tf keeps the title as published
+        if ct:
+            a['tf'], a['t'] = a['t'], ct
         if a['j'] in wp and a['ab'] and not excerpt_ok(a):
             a['ab'] = ''; badex += 1
         if a.get('rv') or a.get('cx'):
@@ -113,7 +113,9 @@ def main():
             continue
         seen.add(key)
         kept.append(a)
-    kept += list(prev.values())          # anything merged earlier that the harvest no longer has stays
+    # anything merged earlier that the harvest no longer has stays, unless a record with the same journal and title replaced
+    # it (a rebuild can number the ids differently: build_new_openalex.py in the cloud, build.ps1 on the PC)
+    kept += [a for a in prev.values() if (a['j'], a['t'].lower()) not in seen]
     print(f'years corrected from the volume: {fix_years(kept)}')
     counts = collections.Counter(a['j'] for a in kept)
     journals = [j for j in d['journals'] if j['id'] not in new_ids]

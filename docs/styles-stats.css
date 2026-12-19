@@ -227,6 +227,10 @@ a.tr-row:hover span { text-decoration: underline; }
 .ov-legend { font-size: 13px; color: var(--ink-3); margin: 12px 0; }
 .pending-banner.overruled span, .pending-banner.overrules span { min-width: 0; overflow-wrap: anywhere; }
 
+.pending-banner.overruled.inpart b { background: repeating-linear-gradient(135deg, #b3261e 0 6px, #8f1e18 6px 12px); }
+.pending-banner.overruled q { font-style: italic; }
+.ov-key .lcf { margin: 0 3px 0 0; }
+.ov-table td .lcf, .ov-rep li > .lcf { margin: 0 6px 0 0; }
 .pending-banner.repud { border-color: var(--line-2); background: var(--bg-elev); }
 .pending-banner.repud b { background: var(--ink-3); color: var(--bg); }
 .pending-banner.repud span { min-width: 0; overflow-wrap: anywhere; }

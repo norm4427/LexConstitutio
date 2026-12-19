@@ -9,6 +9,10 @@ Sources (facts only; both credited on the page):
      It lists constitutional decisions only, up to June 2022.
   2. Wikipedia, "List of overruled United States Supreme Court decisions" (CC BY-SA 4.0; wikitext cached by build_games.py in
      data/raw/games/overruled.json). Facts only (names, citations, topic headings, "in part"), linked and credited.
+  3. A later Supreme Court opinion's own words, for the few overrulings and repudiations neither table records
+     (scripts/overruled_opinion.json: Collector v. Hubbard, overruled in part by Pollock as Eisner v. Macomber states;
+     Lochner v. New York, repudiated in Ferguson v. Skrupa). Each quotation is checked against the majority text in
+     docs/data/op; these pairs carry source letter 'o', the opinion that says it ('via') and the quotation ('q').
 Cross-check: the Supreme Court Database's precedentAlteration flag (cases coded as formally altering precedent).
 
 Matching is strict: U.S. Reports citation first, then docket number plus year (slip opinions), then the parties' first
@@ -26,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 CONAN_PDF = 'data/raw/conan/g42.pdf'
 CONAN_TXT = 'data/raw/conan/g42_overruled.txt'
 WIKI = 'data/raw/games/overruled.json'
+STATED = 'scripts/overruled_opinion.json'
 OUT = 'docs/data/overruled.js'
 NOTE = re.compile(r'\((in part|per curiam|plurality opinion|[^()]*(?:concurring|dissenting)[^()]*)\)', re.I)
 RAWCITE = re.compile(r'\d+ U\.S\.(?: \(\d+ [A-Z][a-z]+\.?\))? \d+(?:, \d+)?(?: \d{4})? \(\d{4}\)')
@@ -126,6 +131,48 @@ def sitecases():
             if r[1]:
                 term[r[1]], area[r[1]] = r[0], r[11]
     return cs, term, area
+
+
+def op_majority_text(cid):
+    """Majority text of a decision from the site's opinion reader file (docs/data/op/<id>.js), whitespace normalised."""
+    p = f"docs/data/op/{(cid or '').replace('/', '_')}.js"
+    if not cid or not os.path.exists(p):
+        return ''
+    s = open(p, encoding='utf-8').read()
+    d, _ = json.JSONDecoder().raw_decode(s[re.search(r'\]=', s).end():])
+    return re.sub(r'\s+', ' ', ' '.join(par[0] for o in d['ops'] if o.get('k') == 'majority' for par in o['p'] if par and isinstance(par[0], str)))
+
+
+def stated_treatment(cs, term, area, chief):
+    """Pairs and repudiations from scripts/overruled_opinion.json: treatment a later opinion states in its own words that
+    neither source table records. Returns (pairs, rep) in the shapes of the output file; a quotation that is not in the
+    opinion's majority text stops the build."""
+    by_cit = collections.defaultdict(list)
+    for c in cs:
+        for k in (c.get('cit'), c.get('citUS')):
+            if k:
+                by_cit[norm_cite(k) or k].append(c)
+    cyear = lambda c: int(c['dec'][:4]) if c.get('dec') else (int(c['y']) if c.get('y') else None)
+
+    def ref(cite):
+        lst = sorted(by_cit.get(cite, []), key=lambda c: (not c.get('ds'), c['id'].startswith('scdb/')))
+        assert lst, ('no site record for', cite)
+        return [lst[0]['id'], lst[0]['n'], cite, cyear(lst[0])]
+    pairs, rep = [], []
+    for it in json.load(open(STATED, encoding='utf-8'))['items']:
+        src = ref(it['src'])
+        txt = op_majority_text(src[0])
+        for piece in it['q'].split(' … '):
+            assert piece.strip(' .') in txt, ('quote not found in the opinion text', it['src'], piece[:60])
+        o = ref(it['o'])
+        if it['kind'] == 'pair':
+            g = ref(it['g'])
+            y = term.get(g[0]) or g[3]
+            pairs.append({'o': o, 'g': g, 'p': it['part'], 'v': 2, 's': 'o', 't': it.get('t', ''), 'a': area.get(o[0]) or area.get(g[0]) or 0,
+                          'y': y, 'c': chief.get(y) or chief.get((y or 0) - 1) or '', 'via': src, 'q': it['q']})
+        else:
+            rep.append({'c': o, 'k': it['k'], 'q': it['q'], 'by': [ref(b) for b in it['by']], 'p': it['part'], 's': src})
+    return pairs, rep
 
 
 def nkey(n):
@@ -318,6 +365,9 @@ def main():
                      'a': area.get((p['oc'] or {}).get('id')) or area.get((p['gc'] or {}).get('id')) or 0,
                      'y': term.get((p['gc'] or {}).get('id')) or g[3]})
         outp[-1]['c'] = chief.get(outp[-1]['y']) or chief.get((outp[-1]['y'] or 0) - 1) or ''
+    st_pairs, st_rep = stated_treatment(cs, term, area, chief)
+    have = {(p['o'][0], p['g'][0]) for p in outp}
+    outp += [p for p in st_pairs if (p['o'][0], p['g'][0]) not in have]
     outp.sort(key=lambda x: (-(x['g'][3] or 0), x['g'][1]))
     # case id -> pair indexes, and scdb-flagged ids with no named precedent
     # decisions the Constitution Annotated itself calls repudiated / abandoned / no longer good law (not formally overruled)
@@ -335,6 +385,7 @@ def main():
             bc = pick(by_cit.get(b, []))
             by.append([bc['id'] if bc else None, bc['n'] if bc else b, b, cyear(bc) if bc else None])
         rep.append({'c': [c['id'], c['n'], it['cite'], cyear(c)], 'k': it['k'], 'q': it['q'], 'by': by, 'p': it['part'], 'g': it['g']})
+    rep += [r for r in st_rep if r['c'][0] not in overruled_ids]
     rep.sort(key=lambda r: r['c'][3] or 0)
     print(f'repudiated per Constitution Annotated (not in the overruled table): {len(rep)}')
     data = {'rep': rep, 'pairs': outp, 'flag': flagged_unnamed, 'areas': stt['areas'], 'cross': {'both': len(both), 'flagged': len(flagged_unnamed), 'notflag': len(listed_not_flagged), 'unmatched': sum(1 for p in pairs if not (p['oc'] and p['gc']))}, 'gen': __import__('time').strftime('%Y-%m-%d')}

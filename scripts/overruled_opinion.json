@@ -1,0 +1,23 @@
+{
+ "_note": "Overrulings and repudiations that a later Supreme Court opinion states in its own words but that neither the Constitution Annotated table nor the Wikipedia list records. src is the cite of the opinion that says it; q is verbatim from that opinion's majority text in docs/data/op (checked by build_overruled.py; ' … ' joins two verbatim pieces). kind pair: o is overruled by g (part 1 = in part). kind rep: o was repudiated by the cases in by without being expressly overruled.",
+ "items": [
+  {
+   "kind": "pair",
+   "o": "79 U.S. 1",
+   "g": "158 U.S. 601",
+   "src": "252 U.S. 189",
+   "part": 1,
+   "t": "Direct taxes",
+   "q": "In so far as this seems to uphold the right of Congress to tax without apportionment a stockholder’s interest in accumulated earnings prior to dividend declared, it must be regarded as overruled by Pollock v. Farmers’ Loan & Trust Co., 158 U. S. 601, 627, 628, 637."
+  },
+  {
+   "kind": "rep",
+   "o": "198 U.S. 45",
+   "k": "Repudiated, never expressly overruled",
+   "src": "372 U.S. 726",
+   "by": ["372 U.S. 726"],
+   "part": 0,
+   "q": "The doctrine that prevailed in Lochner, Coppage, Adkins, Burns, and like cases … has long since been discarded."
+  }
+ ]
+}

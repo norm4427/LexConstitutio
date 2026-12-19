@@ -1,5 +1,34 @@
 # Handoff
 
+## Dec 19, 2026 · Duet storyboard PRs merged (Claude)
+
+Fourteen of Claude Duet's storyboard PRs (#36–#49) and the review doc (#51, `PLANS/duet-storyboard-review.md`) are merged
+into main. Each stream's notes are in `PLANS/duet-<stream>.md`. All their node and pytest tests pass. Checked in Chromium
+at 1280 px and 390 px, light and dark: My list (Projects tab), Following, Length and citations, Oral argument Term page,
+Federal Register, Second Amendment (How the test changed), Overruled, a split page (review signals, quoted tests, follow
+box), the Annotated Constitution's Drafting history, an article's Cites / Cited by, Lochner (gray Repudiated flag) and
+Dobbs. No script errors; the only 404s were R2-served files and the argument text not uploaded yet.
+
+Fixes made while merging: the Following page's empty state and notes now sit in the page column (they ran edge to edge);
+`scotus_daily.py` commits `docs/data/follow` with the feeds; two README conflicts.
+
+Not merged: **#50** (Illinois state-court pilot). Its first commit holds the old static.case.law data, so it must be
+squash-merged after the PC builds the real data from CourtListener bulk files.
+
+Left for the PC (details in the review doc):
+- #38 rescan the circuit citator; #40 run `build_split_signals.py` with the shards; #48 run
+  `build_doctrine_evolution.py` to check the other 18 quotes.
+- #42 `journal_gap.py` for GWU, Temple, Wayne and Alabama, and the relevance check on 901 waiting articles.
+- #43 build the argument turn texts and upload about 101 MB to R2, then set `TEXT_BASE` in `docs/app-argument.js`
+  (until then the Transcript tab shows counts only).
+- #44 upload the Federal Register files (`duet/admin-law-data` or `build_fedreg.py`) to r2:statutes/fedreg/, then delete
+  that branch; re-run `ecfr_refresh.py` with the real CFR text date.
+- #45 `build_opinions_slip.py --fetch`, `--build --force`, `build_opinions_r2.py --upload`. Never `--all`/`--fetch` on
+  build_opinions_r2.py (Caselaw Access Project download skipped: robots.txt).
+- #50 delete `duet/state-cases-data`, `build_state_cases.py --all il`, `--sample il 60`, `r2_opinions_sync.py state`,
+  commit, squash-merge.
+- #41 GoatCounter stays off until the owner sets GOATCOUNTER_CODE.
+
 ## Dec 18, 2026 · Minnesota import
 
 Minnesota’s 235 rules are built into the state reader. The four official Revisor PDFs passed checksum and count checks. The reader now includes 2,001 rule entries across seven states. Minnesota adds 87 civil, 37 criminal, 47 civil appellate and 64 evidence entries. Each links to the source PDF page. The four Python tests passed. Browser review of Minnesota remains open.

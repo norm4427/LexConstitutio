@@ -2,8 +2,8 @@
 
    1. Inline flags (the public-data analogue of Westlaw's inline KeyCite flags and flagged tables of authorities): every link
       to a Supreme Court case in an opinion's text and table of authorities, the Precedents panel, search results and case
-      lists gets a small flag when the case is overruled (red), overruled in part (striped red), limited or possibly
-      overruled (orange), questioned (yellow), or relies on a precedent the Court later overruled (orange ring). Positive
+      lists gets a small flag when the case is overruled (red), overruled in part (striped red), repudiated or abandoned
+      without being expressly overruled (gray), limited or possibly overruled (orange), questioned (yellow), or relies on a precedent the Court later overruled (orange ring). Positive
       treatment gets no flag, as in Westlaw. Data: data/citator-flags.js (scripts/build_citator_extras.py), about 18 KB,
       loaded the first time a page shows a case link.
    2. Relies on overruled precedent (Westlaw's Overruling Risk, Shepard's At Risk): on a case page, the precedents the
@@ -32,10 +32,11 @@
 
   /* ---------------------------------------------------------------- flag index */
   // strongest first: a case overruled outright is not also shown as "relies on overruled precedent"
-  const ORDER = ['r', 'p', 'o', 'y', 'a'];
+  const ORDER = ['r', 'p', 'd', 'o', 'y', 'a'];
   const FLAG = {
     r: ['Overruled', 'Overruled by a later Supreme Court decision (verified list)'],
     p: ['Overruled in part', 'Overruled in part by a later Supreme Court decision (verified list)'],
+    d: ['Repudiated, not expressly overruled', 'Later Supreme Court decisions repudiated or abandoned it without expressly overruling it (see the note on its page)'],
     o: ['Limited', 'A later majority opinion may have limited or overruled it (computed from the opinion’s words)'],
     y: ['Questioned', 'A later majority opinion questioned it (computed from the opinion’s words)'],
     a: ['Relies on overruled precedent', 'Discusses at length a precedent the Court later overruled (computed)']
@@ -241,10 +242,13 @@
     const app = document.getElementById('app');
     const F = store.get(), ids = Object.keys(F);
     const tabs = window.LexResearch && LexResearch.trailTabs ? LexResearch.trailTabs('following') : '';
-    const head = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/saved">My list</a><span>/</span><span>Followed cases</span></div>
-      <h1>Followed cases</h1><p>Cases you follow, with what changed in their citator record since you last looked. Kept in this browser only. Follow a case from the button under its treatment flag.</p>${tabs}</div>`;
+    const head = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/saved">My list</a><span>/</span><span>Following</span></div>
+      <h1>Following</h1><p>Cases, doctrines, statutes and circuit splits you follow, with what changed since you last looked. Kept in this browser only. Follow a case from the button under its treatment flag, and a doctrine, statute or split from the button near the top of its page.</p>${tabs}</div>`;
+    // doctrines, statutes, splits and courts of appeals news come from app-alerts.js (LexFollow), drawn under the cases
+    const more = () => { const el = document.getElementById('lfw-more'); if (!el) return; (window.LexFollow ? Promise.resolve() : (window.LexCore ? LexCore.loadScriptOnce('app-alerts.js') : Promise.reject())).then(() => window.LexFollow && LexFollow.section(el)).catch(() => {}); };
     if (!ids.length) {
-      app.innerHTML = `<div class="fade-in">${head}<div class="empty"><h3>You aren’t following any cases</h3><p>Open a case and choose “Follow this case”. When later decisions cite it, question it or overrule it, this page will say so after the site’s next data update.</p></div></div>`;
+      app.innerHTML = `<div class="fade-in">${head}<div class="wrap"><div class="empty"><h3>You aren’t following any cases</h3><p>Open a case and choose “Follow this case”. When later decisions cite it, question it or overrule it, this page will say so after the site’s next data update.</p></div><div id="lfw-more"></div></div></div>`;
+      more();
       return;
     }
     app.innerHTML = `<div class="fade-in">${head}<div class="loading" role="status"><div class="spinner"></div><p>Checking ${ids.length} case${ids.length === 1 ? '' : 's'}…</p></div></div>`;
@@ -264,13 +268,14 @@
         return { id, e, ch: changes(F[id], now), old: F[id] };
       }).sort((a, b) => b.ch.length - a.ch.length || String(a.e[1]).localeCompare(String(b.e[1])));
       const nCh = rows.filter(r => r.ch.length).length;
-      app.innerHTML = `<div class="fade-in">${head}
+      app.innerHTML = `<div class="fade-in">${head}<div class="wrap">
         <div class="toolbar"><div class="count"><b>${rows.length}</b> followed · <b>${nCh}</b> with changes</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">${nCh ? '<button class="btn btn-ghost btn-sm" id="lcf-seen-all">Mark all as seen</button>' : ''}<button class="btn btn-ghost btn-sm" id="lcf-report">Research report</button></div></div>
         <ul class="mini-list lcf-following">${rows.map(r => `<li><a class="t" href="#/case/${esc(r.id)}">${esc(r.e[1])}</a><div class="m">${esc(r.e[2] || '')}${r.e[3] ? ' · ' + esc(r.e[3]) : ''} · followed since ${esc(new Date(r.old.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}
           <button type="button" class="lcf-x" data-unfollow="${esc(r.id)}" aria-label="Stop following ${esc(r.e[1])}" title="Stop following">×</button></div>${r.ch.length ? changeHtml(r.ch) : ''}</li>`).join('')}</ul>
-        <p class="attrib">Changes come from the site’s citator (computed from later Supreme Court opinions) and its list of overruled decisions, compared with the record when you followed the case or last marked it seen. They appear after the site’s data is rebuilt.</p></div>`;
+        <p class="attrib">Changes come from the site’s citator (computed from later Supreme Court opinions) and its list of overruled decisions, compared with the record when you followed the case or last marked it seen. They appear after the site’s data is rebuilt.</p><div id="lfw-more"></div></div></div>`;
       decorate(app);
+      more();
       app.querySelectorAll('[data-unfollow]').forEach(b => b.addEventListener('click', () => { const G = store.get(); delete G[b.dataset.unfollow]; store.set(G); viewFollowing(); }));
       const all = document.getElementById('lcf-seen-all');
       if (all) all.addEventListener('click', () => {
@@ -279,7 +284,7 @@
         store.set(G); viewFollowing();
       });
       document.getElementById('lcf-report').addEventListener('click', () => report(rows.map(r => r.id), 'Followed cases', app));
-    }).catch(() => { app.innerHTML = `<div class="fade-in">${head}<p class="muted-line">Couldn’t load the citator. Check your connection and reload.</p></div>`; });
+    }).catch(() => { app.innerHTML = `<div class="fade-in">${head}<div class="wrap"><p class="muted-line">Couldn’t load the citator. Check your connection and reload.</p></div></div>`; });
   }
 
   /* ---------------------------------------------------------------- research report */
@@ -312,7 +317,7 @@
       }
       const sugg = [...together].filter(([, t]) => t.from.size >= Math.min(2, list.length)).sort((a, b) => b[1].from.size - a[1].from.size || b[1].n - a[1].n).slice(0, 12);
       const cites = id => IMP && IMP.c && IMP.c[id] ? IMP.c[id][0] : '';
-      const negative = list.filter(e => ['r', 'p', 'o', 'y', 'a'].includes(flagOf(e[0])));
+      const negative = list.filter(e => ['r', 'p', 'd', 'o', 'y', 'a'].includes(flagOf(e[0])));
       const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
       const rowsHtml = list.map(e => {
         const rec = CT[e[0]], risk = (RISK || {})[e[0]] || [];

@@ -7,7 +7,10 @@ editorial: every flag names the later decision and quotes it verbatim.
 
 Signals, strongest first
   1. Supreme Court review (circuit-index "rv", from scripts/scotus_lower.py): reversed or vacated by the Supreme Court -> red;
-     reversed in part -> red striped (in part).
+     reversed in part -> red striped (in part). The same status is carried to the other opinions of the same appeal (same
+     court and docket number, within a year of the reviewed opinion and before the Supreme Court decided): an amended
+     opinion, the panel opinion behind an order denying rehearing, or the panel opinion an en banc court replaced, which the
+     review link often misses (labelled "... (same appeal)").
   2. Subsequent history written by a later court of appeals into its citation of the case, e.g.
      "Smith v. Jones, 123 F.3d 456 (9th Cir. 1997), overruled on other grounds by Doe v. Roe, 456 F.3d 789 (9th Cir. 2006) (en banc)".
      overruled / abrogated by -> red; "on other grounds", "in part" -> red striped; vacated or withdrawn -> red;
@@ -18,15 +21,22 @@ Signals, strongest first
      overruling language"; only (2) or an en banc court of the same circuit makes it red), limited -> orange, questioned -> yellow,
      declined to follow / disagreed with by another circuit -> yellow, followed or reaffirmed -> green.
 Unpublished (F. App'x) and published decisions both count as citing decisions; only decisions on the site are read.
+A reporter cite shared by two index entries is ambiguous and dropped, except when the entries are one decision listed twice
+(same court and docket number, e.g. an opinion and its amended version): the cite then resolves to one of them and every
+entry of the decision gets the same record. Opinions of the same appeal never count as citing each other.
 
 Phases
   python scripts/build_circuit_citator.py --fetch [--limit N] [--workers 16]
       reads every opinion not yet cached from the public R2 mirror (circuit/op/<court>/<year>/<id>.js; public-domain federal
       opinions) and appends its mentions to data/raw/citator_circuit/mentions.jsonl.gz (resumable; only new opinions are read).
+  python scripts/build_circuit_citator.py --fetch --rescan
+      reads every opinion again into mentions.rescan.jsonl.gz (resumable) and, once all are read without failures, puts it
+      in place of mentions.jsonl.gz. Needed once after a change to which cites resolve (Dec 2026: cites shared by one
+      decision listed twice); the build keeps using the old cache until the rescan is complete.
   python scripts/build_circuit_citator.py            builds docs/data/ccit/ and docs/data/ccit-flags.js from the cache.
   python scripts/build_circuit_citator.py --sample K prints K random flagged cases with their reasons, for spot checks.
 """
-import argparse, collections, gzip, zlib, json, os, random, re, sys, time
+import argparse, collections, copy, gzip, zlib, json, os, random, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_citator as bc  # noqa: E402  (sentence_at, classify, trim, clean)
@@ -35,6 +45,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 IX = os.path.join(ROOT, 'docs', 'data', 'circuit-index')
 RAW = os.path.join(ROOT, 'data', 'raw', 'citator_circuit')
 CACHE = os.path.join(RAW, 'mentions.jsonl.gz')
+RESCAN = os.path.join(RAW, 'mentions.rescan.jsonl.gz')
 OUT = os.path.join(ROOT, 'docs', 'data', 'ccit')
 FLAGS = os.path.join(ROOT, 'docs', 'data', 'ccit-flags.js')
 R2 = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/circuit/op/'
@@ -76,9 +87,19 @@ def key(vol, rep, page):
     return f"{int(vol)}|{ {'fedappx': 'fappx'}.get(k, k) }|{int(page)}"
 
 
+def docket_key(e):
+    """The docket numbers of an entry, normalized ("No. 08-3034, 08-3030" -> ('08-3030', '08-3034')); () when it has none."""
+    return tuple(sorted(set(re.findall(r'\d{2,4}-\d{2,6}', e.get('no') or ''))))
+
+
+def appeal_of(ents):
+    """{entry id: (court, docket numbers)} for entries with a docket number: entries that share one are the same appeal."""
+    return {i: (c, docket_key(e)) for i, (c, _, e) in ents.items() if docket_key(e)}
+
+
 def load_index():
     """{entry id: (court, year, entry)} and {cite key: id} for every decision with a reporter citation."""
-    ents, cites = {}, {}
+    ents, cites, holders = {}, {}, collections.defaultdict(list)
     for name in sorted(os.listdir(IX)):
         if not name.endswith('.js'):
             continue
@@ -92,9 +113,18 @@ def load_index():
             ents[str(e['i'])] = (court, year, e)
             mm = re.match(r'^(\d{1,4}) (.+?) (\d{1,5})$', (e.get('c') or '').strip())
             if mm and re.fullmatch(REP, mm.group(2)):
-                k = key(*mm.groups())
-                cites[k] = None if k in cites and cites[k] != str(e['i']) else str(e['i'])   # a shared cite is ambiguous: drop it
-    return ents, {k: v for k, v in cites.items() if v}
+                holders[key(*mm.groups())].append(str(e['i']))
+    for k, ids in holders.items():
+        ids = sorted(set(ids))
+        if len(ids) == 1:
+            cites[k] = ids[0]
+            continue
+        # a shared cite is ambiguous and dropped, unless it is one decision listed twice (same court and docket number):
+        # then it resolves to the entry the Supreme Court reviewed, else the latest (the amended opinion)
+        app = {(ents[i][0], docket_key(ents[i][2])) for i in ids}
+        if len(app) == 1 and next(iter(app))[1]:
+            cites[k] = max(ids, key=lambda i: (bool(ents[i][2].get('rv')), ents[i][2].get('d') or '', i))
+    return ents, cites
 
 
 def paras(d):
@@ -213,12 +243,12 @@ def read_opinion(d, cites, self_id, by_vol):
     return res
 
 
-def read_cache(state=None):
+def read_cache(state=None, path=CACHE):
     """Cached opinions, one dict per line. The file is a series of complete gzip members, one per batch; a member cut off
     by a stopped run is skipped (state['bad'] is set) and its opinions are read again by the next --fetch."""
-    if not os.path.exists(CACHE):
+    if not os.path.exists(path):
         return
-    with gzip.open(CACHE, 'rt', encoding='utf-8') as f:
+    with gzip.open(path, 'rt', encoding='utf-8') as f:
         try:
             for line in f:
                 try:
@@ -230,21 +260,22 @@ def read_cache(state=None):
                 state['bad'] = True
 
 
-def write_batch(lines):
-    with open(CACHE, 'ab') as f:
+def write_batch(lines, path=CACHE):
+    with open(path, 'ab') as f:
         f.write(gzip.compress(''.join(lines).encode('utf-8')))
 
 
 def fetch(args):
     ents, cites = load_index()
     os.makedirs(RAW, exist_ok=True)
+    path = RESCAN if args.rescan else CACHE
     st = {}
-    rows = list(read_cache(st))
+    rows = list(read_cache(st, path))
     if st.get('bad'):     # rewrite the readable part, so batches appended after a cut-off member stay readable
-        tmp = CACHE + '.tmp'
+        tmp = path + '.tmp'
         with open(tmp, 'wb') as f:
             f.write(gzip.compress(''.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) + '\n' for r in rows).encode('utf-8')))
-        os.replace(tmp, CACHE)
+        os.replace(tmp, path)
         print(f'cache repaired: {len(rows)} opinions kept', flush=True)
     done = {r['i'] for r in rows}
     del rows
@@ -265,13 +296,18 @@ def fetch(args):
             n += 1
             miss += res is None
             if len(buf) >= 500:
-                write_batch(buf)
+                write_batch(buf, path)
                 buf = []
             if n % 2000 == 0:
                 print(f'{n}/{len(todo)} read ({miss} without text), {n / (time.time() - t0):.1f}/s', flush=True)
     if buf:
-        write_batch(buf)
-    if not fails:
+        write_batch(buf, path)
+    if args.rescan and (fails or args.limit):
+        print('rescan not complete yet: run --fetch --rescan again; the build still uses mentions.jsonl.gz', flush=True)
+    elif not fails:
+        if args.rescan:
+            os.replace(RESCAN, CACHE)      # complete: the rescan becomes the cache
+            print('rescan complete: mentions.jsonl.gz replaced', flush=True)
         open(os.path.join(RAW, 'FULL'), 'w').write(time.strftime('%Y-%m-%d %H:%M'))
     print(f'done: {n} read, {miss} without text, {fails} failed (read again next run)', flush=True)
 
@@ -338,6 +374,40 @@ SC_DISP = {3: ('r', 0, 'Reversed by the Supreme Court'), 4: ('r', 0, 'Reversed b
            6: ('r', 1, 'Reversed in part by the Supreme Court'), 7: ('r', 1, 'Reversed in part by the Supreme Court'),
            2: ('g', 0, 'Affirmed by the Supreme Court')}
 RANK = {'r': 4, 'o': 3, 'y': 2, 'g': 1, '': 0}
+SAME_APPEAL_DAYS = 366
+
+
+def same_appeal_review(ents, appeal, sc_dates):
+    """{entry id: (rv, reviewed entry id)} for entries without their own Supreme Court review link whose appeal (same court
+    and docket number) has an opinion the Supreme Court reversed or vacated: within SAME_APPEAL_DAYS of that opinion and
+    before the Supreme Court's decision (so a later opinion on remand never inherits it)."""
+    from datetime import date
+    def day(x):
+        try:
+            return date.fromisoformat((x or '')[:10])
+        except ValueError:
+            return None
+    fam = collections.defaultdict(list)
+    for i, a in appeal.items():
+        fam[a].append(i)
+    out = {}
+    for ids in fam.values():
+        if len(ids) < 2:
+            continue
+        for i in sorted(ids):
+            rv = ents[i][2].get('rv')
+            if not rv or rv[1] not in SC_DISP or SC_DISP[rv[1]][0] != 'r':
+                continue
+            di, ds = day(ents[i][2].get('d')), day(sc_dates.get(rv[0]))
+            if not di or not ds:
+                continue
+            for j in ids:
+                dj = day(ents[j][2].get('d'))
+                if j == i or ents[j][2].get('rv') or not dj or dj >= ds or abs((dj - di).days) > SAME_APPEAL_DAYS:
+                    continue
+                if j not in out or SC_DISP[rv[1]][1] < SC_DISP[out[j][0][1]][1]:   # in full beats in part
+                    out[j] = (rv, i)
+    return out
 DECLINE = re.compile(r"\b(?:we |I )?(?:respectfully )?(?:disagree with|decline to (?:follow|adopt|extend)|part ways with|are not persuaded by|reject the (?:reasoning|approach|holding) (?:of|in))\b", re.I)
 
 
@@ -383,6 +453,16 @@ def build(args):
         if c.get('cit'):
             usc[re.sub(r'\s+', ' ', c['cit']).strip()] = c['id']
     by_vol = vol_index(cites)
+    appeal = appeal_of(ents)
+    inherit = same_appeal_review(ents, appeal, {k: c.get('dec') for k, c in sc.items()})
+    # an entry whose own cite resolves to another entry of the same appeal is that decision listed twice: it gets its record
+    twin = {}
+    for i, (_, _, e) in ents.items():
+        mm = re.match(r'^(\d{1,4}) (.+?) (\d{1,5})$', (e.get('c') or '').strip())
+        if mm and re.fullmatch(REP, mm.group(2)):
+            j = cites.get(key(*mm.groups()))
+            if j and j != i:
+                twin[i] = j
     vpath = os.path.join(RAW, 'llm_verdicts.json')
     verdicts = json.load(open(vpath, encoding='utf-8')) if os.path.exists(vpath) else {}
     cited = collections.defaultdict(dict)   # cited id -> citing id -> [depth, items]
@@ -390,7 +470,7 @@ def build(args):
         for cid, v in (r['m'] or {}).items():
             cited[cid][r['i']] = v
     recs, stat, kinds, cands = {}, collections.Counter(), collections.Counter(), []
-    for cid in set(cited) | {i for i, (_, _, e) in ents.items() if e.get('rv')}:
+    for cid in set(cited) | {i for i, (_, _, e) in ents.items() if e.get('rv')} | set(inherit):
         if cid not in ents:
             continue
         court, year, e = ents[cid]
@@ -402,6 +482,8 @@ def build(args):
             gc, gy, ge = ents[gid]
             if (ge.get('d') or '') < d0:
                 continue                           # an earlier decision citing a later cite: amended opinions, not treatment
+            if cid in appeal and appeal.get(gid) == appeal[cid]:
+                continue                           # an opinion of the same appeal (amended opinion, order on rehearing)
             lab = None
             for kind, _l, hist, sent, maj, pos in items:
                 hk = hist_kind(hist) if hist else None
@@ -446,6 +528,10 @@ def build(args):
             reasons.append((st, part, labl, '', '', 0, 'v', ['s', rv[0]], ''))
         if rv and rv[1] in SC_DISP:
             reasons = [r for r in reasons if not (r[6] == 'h' and re.match(r"(?:rev|vac|aff)", r[8], re.I))]
+        elif cid in inherit and sc.get(inherit[cid][0][0]):
+            st, part, labl = SC_DISP[inherit[cid][0][1]]
+            reasons.append((st, part, labl + ' (same appeal)', '', '', 0, 'v', ['s', inherit[cid][0][0]], ''))
+            kinds['same appeal'] += 1
         if not rows and not reasons:
             continue
         st = max((r[0] for r in reasons), key=lambda x: RANK[x], default='')
@@ -478,6 +564,10 @@ def build(args):
             out_rows.append([gid, gc, ge.get('d') or '', nm if len(nm) <= 80 else nm[:78].rstrip() + '…', ge.get('c') or '', dep] + (lab if lab else []))
         recs[cid] = {'s': st, 'p': partial, 'n': len(rows), 'ng': neg, 'f': top, 'l': out_rows}
         stat[st + ('p' if partial else '') or '-'] += 1
+    for i, j in twin.items():        # one decision listed twice: the twin shows the record of the entry the cite resolves to
+        if j in recs and (i not in recs or (RANK[recs[j]['s']], recs[j]['n']) > (RANK[recs[i]['s']], recs[i]['n'])):
+            recs[i] = copy.deepcopy(recs[j])
+            stat['twin'] += 1
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         os.remove(os.path.join(OUT, f))
@@ -522,6 +612,7 @@ def build(args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fetch', action='store_true')
+    ap.add_argument('--rescan', action='store_true', help='with --fetch: read every opinion again (after a change to cite resolution)')
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--workers', type=int, default=16)
     ap.add_argument('--sample', type=int, default=0)

@@ -110,3 +110,39 @@
 [data-theme="dark"] .bc-list li.bc-bad { border-left-color: #6b5420; }
 .rp-export { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
 .rp-quotes blockquote { margin: 0 0 4px; font: 16px/1.5 var(--serif); color: var(--ink); }
+
+/* Research projects: tags on saved items (app-projects.js, #/saved?tab=projects&view=tags) */
+.rp-views { margin: 14px 0 4px; }
+.rp-tagrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
+.rp-tags { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; }
+.rp-tags span { font-size: 12px; line-height: 1.5; padding: 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.rp-tagbtn { font-size: 12.5px; }
+.rp-tagform { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; width: 100%; }
+.rp-tagform .input { flex: 1 1 220px; min-width: 0; padding: 6px 10px; font-size: 13px; }
+.rp-tagoffer { flex-basis: 100%; font-size: 12.5px; color: var(--ink-3); }
+.rp-tagoffer .linklike { font-size: 12.5px; }
+.rp-tagfilter { margin: 12px 0 4px; }
+.rp-tagfilter a.rc-chip { text-decoration: none; }
+.rp-find { width: min(100%, 360px); margin-top: 12px; }
+.rp-nomatch { font-size: 14px; }
+@media (max-width: 600px) { .rp-tagform .input, .rp-find { font-size: 16px; } }
+
+/* "+ Project" from a reader: the project picker (LexProjects.pick), and the PDF reader's selection bar (app.js) */
+.rp-pick { position: absolute; z-index: 90; width: min(320px, calc(100vw - 32px)); background: var(--bg-elev); color: var(--ink); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 10px; font-size: 14px; }
+.rp-pick-h { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); padding: 2px 6px 6px; }
+.rp-pick ul { list-style: none; margin: 0 0 8px; padding: 0; max-height: 220px; overflow: auto; }
+.rp-pick li button { display: flex; align-items: baseline; gap: 8px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 7px; padding: 8px 6px; cursor: pointer; overflow-wrap: anywhere; }
+.rp-pick li button:hover, .rp-pick li button:focus-visible { background: var(--bg-sunk); }
+.rp-pick li em { margin-left: auto; flex: none; font-style: normal; font-size: 12px; color: var(--ink-3); }
+.rp-pick-empty { margin: 2px 6px 8px; color: var(--ink-2); }
+.rp-pick-new { display: flex; gap: 6px; }
+.rp-pick-new .input { flex: 1; min-width: 0; padding: 7px 10px; font-size: 13px; }
+.rp-pick-st { margin: 6px 6px 0; font-size: 13px; color: var(--ink-2); }
+.rp-pick-st:empty { display: none; }
+.rp-pick-st a { color: var(--accent); font-weight: 500; }
+.pdf-qbar { position: absolute; z-index: 85; display: flex; gap: 2px; padding: 4px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-lg); font-size: 13px; }
+.pdf-qbar[hidden] { display: none; }
+.pdf-qbar button { font: inherit; border: 0; background: transparent; color: var(--ink); padding: 6px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.pdf-qbar button:hover { background: var(--bg-sunk); }
+@media (max-width: 600px) { .rp-pick-new .input { font-size: 16px; } .pdf-qbar button, .rp-pick li button { padding: 9px 11px; } }
+@media print { .rp-pick, .pdf-qbar { display: none !important; } }
