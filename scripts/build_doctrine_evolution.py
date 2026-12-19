@@ -9,6 +9,11 @@ Every quotation is checked word for word before it is written, against the opini
   opens the opinion at the passage. The opinion named in the pick must be the one that holds the words (opinion of the
   Court, a concurrence or a dissent by that Justice). Where the scanned text runs all the opinions of a case together as
   one block, the words are checked against that block and the quote is marked so (chk "block").
+Where the site's text of a case is incomplete (a scan that lost an opinion or ran two together), a pick may name the
+Court's own PDF in doctrine_evolution.PDF; the quotation is then checked against that PDF (text from pypdf, or
+pdftotext where pypdf is missing), and the opinion that holds it is read from the slip opinion's running heads
+("Opinion of the Court", "THOMAS, J., dissenting"). Such a quote is marked chk "pdf", carries the PDF's address, and
+gets no passage link. The PDF is cached in data/raw/doctrine_evolution/.
 When the opinion text cannot be read (no network to R2), two second-hand checks are accepted, both built from the same
 opinion text: a passage of the same case in docs/data/doctrine-texts.js (build_doctrine_texts.py) or
 docs/data/key-passages/ (build_key_passages.py) that contains the quotation. Anything else is "pending": with
@@ -60,7 +65,7 @@ def get(url, name):
 
 
 # ---- matching (as in build_doctrine_texts.py): whitespace and quote/dash forms may differ
-EQ = str.maketrans({'\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"', '\u2014': '-', '\u2013': '-', '\u00a0': ' '})
+EQ = str.maketrans({'\u2018': "'", '\u2019': "'", '`': "'", '\u201c': '"', '\u201d': '"', '\u2014': '-', '\u2013': '-', '\u00a0': ' '})
 
 
 def norm_map(s):
@@ -74,6 +79,8 @@ def norm_map(s):
         sp = False
         c = ch.translate(EQ)
         if c == '-' and out and out[-1] == ' ': out.pop(); idx.pop()
+        # scans space nested quotation marks apart (" `reference ... ' "): a space between two marks is dropped
+        if c in '"\'' and len(out) > 1 and out[-1] == ' ' and out[-2] in '"\'': out.pop(); idx.pop()
         out.append(c); idx.append(i)
     return ''.join(out), idx
 
@@ -122,6 +129,75 @@ def opinion(cid):
     return OPS.get(cid)
 
 
+PDF_TXT, PDF_ERR = {}, {}
+HEAD = re.compile(r"(Opinion of the Court|Per Curiam|Syllabus|Opinion of (?:the )?([A-Z][A-Z’']+), (?:C\. )?J\.|"
+                  r"([A-Z][A-Z’']+)(?:,? (?:and )?[A-Z][A-Z’']+)*, (?:C\. )?JJ?\., "
+                  r"(concurring in part and dissenting in part|concurring in (?:the )?judgment|concurring|dissenting))")
+
+
+def pdf_pages(url):
+    """[(label, text)] for each page of a slip opinion PDF: label is ('court'|'plurality'|'concurrence'|'dissent'|
+    'part'|'syllabus', author) from the page's running head, carried forward where a page has none."""
+    if url in PDF_TXT or url in PDF_ERR: return PDF_TXT.get(url)
+    name = 'pdf_' + re.sub(r'[^A-Za-z0-9._-]', '_', url.rsplit('/', 1)[-1])
+    try:
+        p = os.path.join(CACHE, name)
+        if not os.path.exists(p):
+            req = urllib.request.Request(url, headers={'User-Agent': 'LexConstitutio-build/1.0'})
+            with urllib.request.urlopen(req, timeout=120) as r: b = r.read()
+            if not b.startswith(b'%PDF'): raise ValueError('not a PDF')
+            os.makedirs(CACHE, exist_ok=True)
+            open(p, 'wb').write(b)
+        try:   # pdftotext keeps words whole; pypdf (pure Python) is the fallback
+            import subprocess
+            pages = subprocess.run(['pdftotext', '-enc', 'UTF-8', p, '-'], capture_output=True, check=True).stdout.decode('utf-8').split('\f')
+        except (OSError, subprocess.CalledProcessError):
+            import pypdf
+            pages = [pg.extract_text() or '' for pg in pypdf.PdfReader(p).pages]
+        out, lab = [], ('syllabus', '')
+        for t in pages:
+            m = HEAD.search(t[:400])
+            if m:
+                g = m.group(0)
+                if g == 'Syllabus': lab = ('syllabus', '')
+                elif g in ('Opinion of the Court', 'Per Curiam'): lab = ('court', '')
+                elif m.group(2): lab = ('plurality', m.group(2).title())
+                else:
+                    k = m.group(4)
+                    lab = ('dissent' if k == 'dissenting' else 'part' if 'dissenting' in k else 'concurrence', m.group(3).title())
+            out.append((lab, t))
+        PDF_TXT[url] = out
+    except Exception as e:
+        PDF_ERR[url] = f'{type(e).__name__}: {e}'
+    return PDF_TXT.get(url)
+
+
+def check_pdf(cid, text, want_k, want_a):
+    """The quotation as the Court's PDF prints it, with the opinion that holds it; None if not found there."""
+    pages = pdf_pages(DE.PDF[cid])
+    if not pages: return None, f'PDF not readable: {PDF_ERR.get(DE.PDF[cid])}'
+    seen = []
+    for i, (lab, t) in enumerate(pages):
+        # a quote may run onto the next page: check this page joined to the start of the next one
+        nxt = pages[i + 1][1] if i + 1 < len(pages) else ''
+        nxt = re.sub(r'^.{0,400}?' + re.escape(HEAD.search(nxt[:400]).group(0)) if HEAD.search(nxt[:400]) else '^', '', nxt, count=1, flags=re.S)
+        both = t + '\n' + nxt[:1500]
+        # a word broken at a line end: "constitu-\ntionality" joins up, but "self-\ndefense" keeps its hyphen
+        r = None
+        for v in (re.sub(r'(\w)-[ \t]*\n\s*(?=[a-z])', r'\1', both), re.sub(r'(\w)-[ \t]*\n\s*', r'\1-', both)):
+            r = find(v, text)
+            if r: both = v; break
+        if not r or r[0] >= len(t) + 1: continue
+        k, a = lab
+        if k == 'syllabus': continue
+        seen.append(lab)
+        ok = (not want_k and k == 'court') or (want_k in ('plurality', 'own') and k in ('plurality', 'court') and want_a.lower() in a.lower()) \
+            or (want_k and want_k == k and want_a.lower().replace('’', "'") in a.lower().replace('’', "'")) \
+            or (want_k == 'concurrence' and k == 'part' and want_a.lower() in a.lower())
+        if ok: return both[r[0]:r[1]], None
+    return None, (f'in the PDF but in {seen[0][0]} {seen[0][1]}' if seen else 'not in the PDF either')
+
+
 COURT = {'majority', 'plurality', 'percuriam'}
 KIND = {'concurrence', 'dissent', 'plurality', 'part'}
 
@@ -154,22 +230,45 @@ def page_at(d, oi, pi, pos):
     return pg if pg is not None else d.get('first')
 
 
+def plain(x):
+    """Lower case without accents: scans print "Brandéis"."""
+    import unicodedata
+    return ''.join(c for c in unicodedata.normalize('NFKD', x) if not unicodedata.combining(c)).lower()
+
+
 def who_ok(o, want_k, want_a):
-    k, a = o.get('k', ''), (o.get('a') or '').lower()
+    k, a = o.get('k', ''), plain(o.get('a') or '')
+    want_a = plain(want_a)
     if not want_k: return k in COURT
-    if want_k == 'plurality': return k in ('plurality', 'majority') and want_a.lower() in a
+    if want_k in ('plurality', 'own'): return k in ('plurality', 'majority') and want_a.lower() in a
     return k in (want_k, 'part') and want_a.lower().replace('’', "'") in a.replace('’', "'")
 
 
-problems, pending, checked = [], [], {'opinion': 0, 'block': 0, 'doctrine-texts': 0, 'key-passages': 0}
+problems, pending, checked = [], [], {'opinion': 0, 'block': 0, 'pdf': 0, 'doctrine-texts': 0, 'key-passages': 0}
 
 
 def check(did, q):
     cid, text, who = q
-    want_k, want_a = (who.split(':') + [''])[:2] if who else ('', '')
+    want_k, want_a, show = (who.split(':') + ['', ''])[:3] if who else ('', '', '')
     if cid not in S: problems.append(f'{did}: no case {cid}'); return None
     c = S[cid]
-    out = lambda txt, oi, od, pg, chk: [cid, want_k or 'court', want_a, spaces(txt), oi, od, pg, chk]
+    out = lambda txt, oi, od, pg, chk: [cid, want_k or 'court', show or want_a, spaces(txt), oi, od, pg, chk]
+    if cid in getattr(DE, 'PDF', {}):
+        # the site's text first (it gives a passage link); the Court's PDF for what that text lacks or misattributes
+        n_p, n_w = len(problems), len(pending)
+        r = check_site(did, q, c, want_k, want_a, out)
+        if r: return r
+        del problems[n_p:], pending[n_w:]
+        txt, why = check_pdf(cid, text, want_k, want_a)
+        if txt:
+            checked['pdf'] += 1
+            return out(txt, None, None, None, 'pdf') + [DE.PDF[cid]]
+        problems.append(f'{did}: {c["n"]}: {why}: {text[:60]}…'); return None
+    return check_site(did, q, c, want_k, want_a, out)
+
+
+def check_site(did, q, c, want_k, want_a, out):
+    cid, text, who = q
     d = opinion(cid)
     if d:
         hits = locate(d, text)
