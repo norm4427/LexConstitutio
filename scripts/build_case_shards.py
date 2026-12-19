@@ -8,14 +8,24 @@ tabs) when scotus.js arrives. A case goes to the file named by the FNV-1a hash o
 docs/app.js, casePreview, and the preload in docs/index.html), so the page knows which small file to ask for.
 
 Each file is one line, window.CASE_S_<xx> = {"<case id>": {...}, ...}; values are copied unchanged from scotus.js and
-case_impact.js (no new text). Writes only files whose content changed. Run from the repo root after scotus.js or
-case_impact.js changes (scotus_daily.py does this):
+case_impact.js (no new text).
+
+It also writes docs/data/scotus-lite.js (window.SCOTUS_LITE): every case with only what a case page needs to name and
+link the other cases it lists (id, name, citation, dates, docket, areas), without the descriptions, holdings, questions
+and links, about half the size of scotus.js. A case page loads it and its own small file in place of scotus.js and
+case_impact.js (app.js viewCaseLite).
+
+Writes only files whose content changed. Run from the repo root after scotus.js or case_impact.js changes
+(scotus_daily.py does this):
     python scripts/build_case_shards.py
 """
 import json, os
 
 SRC, IMPACT, OUT, N = 'docs/data/scotus.js', 'docs/data/case_impact.js', 'docs/data/case', 256
-KEYS = ('n', 'cit', 'dec', 't', 'd', 'y', 'ds', 'h', 'pdf', 'tr', 'ju', 's', 'tg')
+KEYS = ('n', 'cit', 'dec', 't', 'd', 'y', 'ds', 'h', 'q', 'pdf', 'tr', 'ju', 's', 'tg', 'con', 'arg', 'citUS')
+# what scotus-lite.js keeps of each case (the rest comes from the case's own small file)
+LITE_KEYS = ('id', 'n', 'cit', 'dec', 't', 'd', 'y', 's', 'tg', 'con', 'arg', 'citUS')
+LITE = 'docs/data/scotus-lite.js'
 
 
 def load_js(path):
@@ -59,6 +69,15 @@ def main():
     for f in os.listdir(OUT):
         if f.endswith('.js') and f not in keep:
             os.remove(os.path.join(OUT, f))
+    lite = {'generated': S.get('generated'), 'cases': [{k: c[k] for k in LITE_KEYS if k in c} for c in S['cases']]}
+    text = 'window.SCOTUS_LITE=' + json.dumps(lite, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    try:
+        same = open(LITE, encoding='utf-8').read() == text
+    except FileNotFoundError:
+        same = False
+    if not same:
+        open(LITE, 'w', encoding='utf-8', newline='\n').write(text)
+    print(f'scotus-lite.js: {len(text.encode("utf-8")) / 1e6:.1f} MB{"" if same else " (written)"}')
     print(f'case shards: {len(S["cases"])} cases in {N} files, {total / 1e6:.1f} MB; {changed} files changed')
 
 
