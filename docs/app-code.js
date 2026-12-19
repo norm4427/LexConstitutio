@@ -943,6 +943,7 @@
   }
   function mountCase(el, group, id) {
     if (!el) return;
+    cfrCited(el, id);
     Promise.all([titles(), counts(), states()]).then(([, cc]) => Promise.all([byCase(group), group.startsWith('sc-') ? unconst() : {}, group.startsWith('sc-') ? holdings() : {}, cc])).then(([M, UN, HO, cc]) => {
       const rows = M[id] || [];
       const issue = atIssue(rows, id, UN, HO);
@@ -961,6 +962,23 @@
       issue.forEach(([r]) => { const i = r.indexOf('/'), t = r.slice(0, i), k = r.slice(i + 1);
         outline(t).then(O => { const L = flat(O).leaves[flat(O).at[k]]; const x = el.querySelector(`li[data-r="${CSS.escape(r)}"] .code-issue-h`); if (L && x) x.textContent = !L.st ? tcase(L.h) : /^\w+$/.test(L.h || '') ? `(${L.st} since)` : `${tcase(L.h)} (${L.st})`; }).catch(() => {}); });
     }).catch(() => {});
+  }
+
+  /* the CFR parts a Supreme Court decision cites (scripts/build_cfr_links.py -> docs/data/cfr/cites/bycase.json), in a
+     block of its own after the statutes */
+  let cfrByCase = null;
+  function cfrCited(el, id) {
+    (cfrByCase || (cfrByCase = fetch(`data/cfr/cites/bycase.json?v=${window.LC_VER || ''}`).then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(B => {
+      const rows = B[id];
+      if (!rows || !rows.length || !el.isConnected || el.parentNode.querySelector('.code-case-cfr')) return;
+      const chip = ([t, p, m, secs]) => secs && secs.length
+        ? secs.map(x => `<a class="tag" href="#/code/cfr/${esc(t)}/${encodeURIComponent(p)}?s=${encodeURIComponent(x)}">${esc(t)} CFR § ${esc(x)}</a>`).join(' ')
+        : `<a class="tag" href="#/code/cfr/${esc(t)}/${encodeURIComponent(p)}" title="Cited ${m} time${m === 1 ? '' : 's'}">${esc(t)} CFR Part ${esc(p)}${m > 1 ? ` <span class="n">×${m}</span>` : ''}</a>`;
+      const box = document.createElement('div');
+      box.className = 'code-case-cfr';
+      box.innerHTML = `<h3 class="code-case-h">Federal regulations cited <small>${fmt(rows.length)}</small></h3><div class="code-case">${rows.map(chip).join(' ')}</div>`;
+      el.insertAdjacentElement('afterend', box);
+    });
   }
 
   /* ------------------------------------------------------------ on article pages: the code sections an article cites */
