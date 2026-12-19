@@ -57,6 +57,17 @@
     if (window.CIRCUIT_IX[key]) return Promise.resolve(window.CIRCUIT_IX[key]);
     return loadScriptOnce(`data/circuit-index/${key}.js`).then(() => window.CIRCUIT_IX[key] || []);
   }
+  /* Unpublished: a Federal Appendix cite means the court issued the decision as non-precedential. En banc (scripts/build_split_signals.py
+     -> data/circuit-flags.js, b: id -> [how, n]): 'c' later opinions on this site cite it "(en banc)", 'k' its caption says so,
+     'd' an order denying rehearing en banc with a dissent from the denial. */
+  const UNPUB = /\b(?:F\. App'x|Fed\. Appx\.)/;
+  const unpub = cite => UNPUB.test(cite || '');
+  const loadFlags = () => loadData('circuit-flags', 'CIRCUIT_FLAGS').catch(() => ({ b: {} }));
+  const ebOf = id => ((window.CIRCUIT_FLAGS || {}).b || {})[String(id)] || null;
+  const UNPUB_T = 'Reported in the Federal Appendix: the court issued it as an unpublished, non-precedential decision';
+  const EB_T = f => f[0] === 'd' ? 'An order denying rehearing by the full court, with a dissent from the denial' + (f[1] ? ` (${f[1]} later opinion${f[1] === 1 ? '' : 's'} on this site cite it so)` : '')
+    : f[0] === 'k' ? 'Decided by the full court sitting en banc (its caption says so)' : `Decided by the full court sitting en banc (${f[1]} later opinion${f[1] === 1 ? '' : 's'} on this site cite it "(en banc)")`;
+  const flagTags = (e, f) => `${unpub(e.c) ? `<span class="tag tag-unpub" title="${UNPUB_T}">Unpublished</span>` : ''}${f ? `<span class="tag tag-eb" title="${esc(EB_T(f))}">${f[0] === 'd' ? 'Rehearing en banc denied, with dissent' : 'En banc'}</span>` : ''}`;
   const years = (CI, court) => Object.keys(((CI && CI.courts[court]) || {}).y || {}).sort().reverse();
 
   function head(crumbs, title, blurb) {
@@ -69,7 +80,7 @@
       <div class="card-meta">${showCourt ? `<span class="jn">${esc(courtName(court))}</span>` : ''}${e.c ? `<span${showCourt ? '' : ' class="jn"'}>${esc(e.c)}</span>` : ''}<span>Decided ${esc(fmtDate(e.d))}</span>${e.no ? `<span>No. ${esc(e.no)}</span>` : ''}</div>
       <h3><a href="${caseHref(court, e)}">${esc(e.n)}</a></h3>
       ${e.a || e.x ? `<p class="abs">${e.a ? 'Opinion by ' + esc(e.a) + '. ' : ''}${e.x ? esc(e.x) : ''}</p>` : ''}
-      <div class="tags">${e.rv ? '<span class="tag tag-rv" title="The Supreme Court reviewed this decision">Reviewed by the Supreme Court</span>' : ''}${e.au && e.au.length ? '<span class="tag tag-audio">▶ Argument audio</span>' : ''}${(e.k || []).slice(0, 4).map(k => `<span class="tag">${esc(clause(k))}</span>`).join('')}${(e.op || []).includes('dissent') ? '<span class="tag">Dissent</span>' : ''}${e.sc && e.sc.length ? `<span class="tag" title="Supreme Court decisions this opinion cites">Cites ${e.sc.length} Supreme Court case${e.sc.length === 1 ? '' : 's'}</span>` : ''}</div>
+      <div class="tags">${unpub(e.c) ? `<span class="tag tag-unpub" title="${UNPUB_T}">Unpublished</span>` : ''}${e.rv ? '<span class="tag tag-rv" title="The Supreme Court reviewed this decision">Reviewed by the Supreme Court</span>' : ''}${e.au && e.au.length ? '<span class="tag tag-audio">▶ Argument audio</span>' : ''}${(e.k || []).slice(0, 4).map(k => `<span class="tag">${esc(clause(k))}</span>`).join('')}${(e.op || []).includes('dissent') ? '<span class="tag">Dissent</span>' : ''}${e.sc && e.sc.length ? `<span class="tag" title="Supreme Court decisions this opinion cites">Cites ${e.sc.length} Supreme Court case${e.sc.length === 1 ? '' : 's'}</span>` : ''}</div>
     </article>`;
   }
   function notYet(title) {
@@ -167,18 +178,18 @@
     return `<div class="cit-flagwrap cc-status"><button type="button" class="cit-flag cit-${CC_COL[st] || 'gray'}${part}" aria-expanded="false" title="Is it still good law? Tap for the decisions behind this status."><i></i>${head}<span class="cit-i" aria-hidden="true">?</span></button>${st !== 'n' && rec.n && rec.l && rec.l.length ? `<a class="cit-depth cc-later" href="${esc(laterHref)}">Cited in ${fmt(rec.n)} later decision${rec.n === 1 ? '' : 's'}</a>` : ''}
       <div class="cit-pop" hidden>${why}<p class="cit-note"><b>How this status is found.</b> Red means a later decision records that this one was reversed, vacated, overruled or abrogated (in part, when it says so), or the Supreme Court reversed or vacated it on review. Orange means a later decision says it was superseded by statute or rule or disapproved, or may have limited it; yellow means a later decision questioned it or declined to follow it. Orange and yellow signals marked AI-checked were found by a word search and confirmed by an AI model, which can misread a sentence. Green means the Supreme Court or a later decision records that it was affirmed. The status is computed from the later decisions' own words in the federal courts of appeals' published opinions on this site and the Supreme Court's review; it does not cover state or district courts. Read the decisions before relying on it.</p></div></div>`;
   }
-  function ccitList(rec, id, home) {
+  function ccitList(rec, id, home, up) {
     const G = window.CCIT_G || {};
     const li = r => {
       const [gid, dep, st, lab] = r, [court, date, name, cite] = G[gid] || [];
       if (!court) return '';
       const same = court === home;
-      const auth = `<span class="cit-lab cc-auth${same ? ' cc-auth-same' : ''}" title="${same ? `A later ${esc(courtName(home))} panel, bound by this decision unless the court sitting en banc or the Supreme Court has overruled it` : `Another circuit: this decision is only persuasive there`}">${same ? 'Same circuit' : 'Other circuit'}</span>`;
+      const auth = up ? `<span class="cit-lab cc-auth" title="This decision is unpublished, so it binds no later panel">${same ? 'Same circuit' : 'Other circuit'}</span>` : `<span class="cit-lab cc-auth${same ? ' cc-auth-same' : ''}" title="${same ? `A later ${esc(courtName(home))} panel, bound by this decision unless the court sitting en banc or the Supreme Court has overruled it` : `Another circuit: this decision is only persuasive there`}">${same ? 'Same circuit' : 'Other circuit'}</span>`;
       return `<li class="cit-row"><div class="cit-row-h"><a class="t" href="#/circuit/${esc(court)}/${esc((date || '').slice(0, 4))}/${esc(gid)}">${esc(name)}</a> ${auth}${lab ? ` <span class="cit-lab cc-lab-${esc(st)}">${esc(lab)}</span>` : ''}
         <span class="cit-dp" title="Times the later decision cites this one">${fmt(dep)} mention${dep === 1 ? '' : 's'}</span></div>
         <div class="cit-cite">${esc([bbCourt(court), cite, fmtDate(date)].filter(Boolean).join(' · '))}</div></li>`;
     };
-    return `<p class="muted-line">Later decisions of the federal courts of appeals on this site that cite this one: decisions that record negative history first, then by how often they cite it.${rec.n > rec.l.length ? ` Showing ${fmt(rec.l.length)} of ${fmt(rec.n)}.` : ''} Later ${esc(courtName(home))} panels are bound by it; other circuits treat it as persuasive authority.</p>
+    return `<p class="muted-line">Later decisions of the federal courts of appeals on this site that cite this one: decisions that record negative history first, then by how often they cite it.${rec.n > rec.l.length ? ` Showing ${fmt(rec.l.length)} of ${fmt(rec.n)}.` : ''} ${up ? 'It is unpublished, so it binds no later panel, in this circuit or any other.' : `Later ${esc(courtName(home))} panels are bound by it; other circuits treat it as persuasive authority.`}</p>
       <ul class="cit-list">${rec.l.map(li).join('')}</ul>
       <p class="muted-line" style="font-size:13px"><a href="https://www.courtlistener.com/?q=${encodeURIComponent('cites:(' + id + ')')}" target="_blank" rel="noopener">Every citing opinion, state and federal, on CourtListener ↗</a></p>`;
   }
@@ -187,9 +198,10 @@
     if (!COURTS[court]) return viewNF();
     app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
     Promise.all([loadYear(court, y), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({})),
-      loadScriptOnce(`data/ccit/${court}-${y}.js`).catch(() => {})]).then(([L, S, JD]) => {
+      loadScriptOnce(`data/ccit/${court}-${y}.js`).catch(() => {}), loadFlags()]).then(([L, S, JD]) => {
       const e = L.find(x => String(x.i) === String(id));
       if (!e) return viewNF();
+      const ebf = ebOf(id), up = unpub(e.c), eb = ebf && ebf[0] !== 'd';
       const rec = (window.CCIT || {})[String(id)];
       const byId = new Map(S.cases.map(c => [c.id, c]));
       const judge = i => { const j = JD[i]; return j ? `<a href="${judgeHref(i)}">${esc(j[0])}</a>` : ''; };
@@ -205,6 +217,7 @@
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span><a href="#/circuit/${court}">${esc(courtName(court))}</a><span>/</span><a href="${hashFor('circuit/' + court, { y })}">${esc(y)}</a></div>
         <h1>${esc(e.n)}</h1>
         <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(courtName(court))} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · No. ' + esc(e.no) : ''}</div>
+        ${up || ebf ? `<div class="tags cc-flags">${flagTags(e, ebf)}</div>` : ''}
         <div class="case-acts" id="cc-cite"></div>
         ${ccitFlag(rec, byId, href('later'))}
         <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
@@ -212,7 +225,7 @@
           <dl class="kv cc-meta">
             ${(e.pi || []).some(i => JD[i]) ? `<dt>Panel</dt><dd>${e.pi.map(judge).filter(Boolean).join(', ')}</dd>` : e.j ? `<dt>Panel</dt><dd>${esc(e.j)}</dd>` : ''}
             ${e.ai && JD[e.ai] ? `<dt>Opinion by</dt><dd>${judge(e.ai)}</dd>` : e.a ? `<dt>Opinion by</dt><dd>${esc(e.a)}</dd>` : ''}
-            <dt>Authority</dt><dd>Published opinion: binding precedent in the ${esc(courtName(court))}${(COURTS[court] || [])[1] && court !== 'cafc' && court !== 'cadc' ? ` (${esc(COURTS[court][1])})` : ''} until the court sitting en banc or the Supreme Court overrules it; persuasive in other circuits.${rec && rec.s === 'r' ? ' <b>Check its negative history above before relying on it.</b>' : ''}</dd>
+            <dt>Authority</dt><dd>${up ? `Unpublished decision (reported in the Federal Appendix): not binding precedent, even in the ${esc(courtName(court))}. It can be cited (Federal Rule of Appellate Procedure 32.1), and the court's own rules say what weight it carries.` : `${eb ? `Decided by the full court sitting en banc: binding precedent in the ${esc(courtName(court))}` : `Published opinion: binding precedent in the ${esc(courtName(court))}`}${(COURTS[court] || [])[1] && court !== 'cafc' && court !== 'cadc' ? ` (${esc(COURTS[court][1])})` : ''} until ${eb ? 'the Supreme Court or a later en banc court overrules it' : 'the court sitting en banc or the Supreme Court overrules it'}; persuasive in other circuits.`}${ebf && ebf[0] === 'd' ? ' This is an order denying rehearing en banc; the dissent from that denial is not the court\'s holding.' : ''}${rec && rec.s === 'r' ? ' <b>Check its negative history above before relying on it.</b>' : ''}</dd>
             ${e.op && e.op.length ? `<dt>Opinions</dt><dd>${e.op.map(o => esc({ majority: 'Opinion of the court', percuriam: 'Per curiam', plurality: 'Plurality', concurrence: 'Concurrence', part: 'Concurring in part, dissenting in part', dissent: 'Dissent' }[o] || 'Other')).join(', ')}</dd>` : ''}
             ${e.x ? `<dt>Disposition</dt><dd>${esc(e.x)}</dd>` : ''}
             ${e.f ? `<dt>Appeal from</dt><dd>${esc(e.f)}</dd>` : ''}
@@ -232,7 +245,7 @@
           <p class="muted-line cc-src">${e.src === 'court' ? 'From the court\'s own opinion feed (public-domain PDF).' : SRC}</p>
         </div>
         <div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>
-        ${rec && rec.l && rec.l.length ? `<div class="case-panel" data-panel="later"${tab === 'later' ? '' : ' hidden'}>${ccitList(rec, id, court)}</div>` : ''}
+        ${rec && rec.l && rec.l.length ? `<div class="case-panel" data-panel="later"${tab === 'later' ? '' : ' hidden'}>${ccitList(rec, id, court, up)}</div>` : ''}
         <div class="case-panel" data-panel="authorities"${tab === 'authorities' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Reading the opinion’s citations…</p></div>
         </div></div></div>`;
       const fb = app.querySelector('.cc-status .cit-flag');
@@ -282,7 +295,13 @@
   const KIND = { constitutional: 'Constitutional', statutory: 'Statutory', procedural: 'Procedural' };
   const short = k => (courtName(k) || k).replace(' Circuit', '');
   // splits.js, plus data/pending.js (scripts/build_pending.py): petitions and grants from the split's decisions, by docket record
-  const loadSplits = () => Promise.all([loadData('splits', 'SPLITS'), loadData('pending', 'PENDING').catch(() => null)]).then(([D]) => D);
+  const loadSplits = () => Promise.all([loadData('splits', 'SPLITS'), loadData('pending', 'PENDING').catch(() => null),
+    loadData('split-signals', 'SPLIT_SIGNALS').catch(() => null), loadFlags()]).then(([D]) => D);
+  /* scripts/build_split_signals.py -> data/split-signals.js: s: split id -> {v points, i inputs, t each side's test}. A count of signals
+     with its inputs shown, never a probability (PLANS/circuit-courts.md, "Likelihood scoring"; PLANS/duet-circuit-phase4.md). */
+  const SG = () => window.SPLIT_SIGNALS || null;
+  const sigOf = x => (SG() && SG().s[x.id]) || null;
+  const sigOpen = x => ['open', 'petition'].includes(spSt(x));
   const pendOf = x => ((window.PENDING || {}).s || {})[x.id] || [];
   const spSt = x => x.sc.length ? 'resolved' : (x.pd || []).length || pendOf(x).some(r => r[2] === 'granted' || r[2] === 'argued') ? 'pending'
     : pendOf(x).some(r => r[2] === 'petition') ? 'petition' : 'open';
@@ -315,10 +334,12 @@
     app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
     loadSplits().then(D => {
       const q = (params.get('q') || '').trim(), kind = params.get('kind') || '', stf = params.get('st') || '', cf = params.get('c') || '';
-      const here = over => hashFor('splits', Object.assign({ q: q || undefined, kind: kind || undefined, st: stf || undefined, c: cf || undefined }, over));
+      const sort = params.get('sort') === 'sig' && SG() ? 'sig' : '';
+      const here = over => hashFor('splits', Object.assign({ q: q || undefined, kind: kind || undefined, st: stf || undefined, c: cf || undefined, sort: sort || undefined }, over));
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
       const list = D.s.filter(x => (!kind || x.kind === kind) && (!stf || spSt(x) === stf) &&
         (!cf || x.sides.some(sd => sd.c.includes(cf))) && words.every(w => [x.q, ...x.sides.map(sd => sd.p), ...x.ds.map(d => d[3])].join(' ').toLowerCase().includes(w)));
+      if (sort) list.sort((a, b) => (sigOpen(b) ? (sigOf(b) || {}).v || 0 : -1) - (sigOpen(a) ? (sigOf(a) || {}).v || 0 : -1));
       const kc = {}; D.s.forEach(x => { kc[x.kind] = (kc[x.kind] || 0) + 1; });
       const sc = { open: 0, petition: 0, pending: 0, resolved: 0 }; D.s.forEach(x => { sc[spSt(x)]++; });
       app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', `${fmt(D.n)} questions on which the federal courts of appeals disagree, found in their published opinions: ${fmt(sc.open + sc.petition)} still open${sc.petition ? ` (${fmt(sc.petition)} with a petition pending)` : ''}, ${sc.pending ? fmt(sc.pending) + ' now before the Supreme Court, ' : ''}${fmt(sc.resolved)} later resolved by the Supreme Court.`)}
@@ -327,9 +348,9 @@
             <div class="seg" role="group" aria-label="Status">${[['', 'All'], ['open', 'Open'], ['petition', 'Petition pending'], ['pending', 'Before the Court'], ['resolved', 'Resolved']].map(([v, l]) => `<a href="${here({ st: v || undefined })}" class="${v === stf ? 'on' : ''}">${l}</a>`).join('')}</div>
             <select class="input sp-court" id="sp-c" aria-label="Circuit"><option value="">Any circuit</option>${ORDER.map(k => `<option value="${k}"${k === cf ? ' selected' : ''}>${esc(courtName(k))}</option>`).join('')}</select></div>
           <div class="cc-clauses">${Object.keys(KIND).filter(k => kc[k]).map(k => `<a class="tag${k === kind ? ' on' : ''}" href="${here({ kind: k === kind ? undefined : k })}">${KIND[k]} <span class="n">${fmt(kc[k])}</span></a>`).join('')}</div>
-          <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> split${list.length === 1 ? '' : 's'}</div></div>
+          <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> split${list.length === 1 ? '' : 's'}</div>${SG() ? `<div class="seg sp-sort" role="group" aria-label="Order">${[['', 'Latest'], ['sig', 'Most review signals']].map(([v, l]) => `<a href="${here({ sort: v || undefined })}" class="${v === sort ? 'on' : ''}">${l}</a>`).join('')}</div>` : ''}</div>
           ${list.length ? `<div class="sp-list">${list.slice(0, 200).map(x => `<a class="sp-row" href="#/split/${esc(x.id)}">
-              <div class="sp-row-top">${badge(x, 'Open')}<span class="muted">${esc(KIND[x.kind] || '')} · latest ${esc(x.d)} · ${x.ds.length} decision${x.ds.length === 1 ? '' : 's'}</span></div>
+              <div class="sp-row-top">${badge(x, 'Open')}${sigOpen(x) && sigOf(x) ? `<span class="sp-sig-n" title="Signals for Supreme Court review: a count, not a probability">${sigOf(x).v} of ${SG().max} signals</span>` : ''}<span class="muted">${esc(KIND[x.kind] || '')} · latest ${esc(x.d)} · ${x.ds.length} decision${x.ds.length === 1 ? '' : 's'}</span></div>
               <b>${esc(x.q)}</b>
               <div class="sp-chips">${x.sides.filter(sd => sd.c.length).map((sd, i) => `<span class="sp-side">${sd.c.map(k => `<span class="sp-chip sp-s${i % 4}">${esc(short(k))}</span>`).join('')}</span>`).join('<span class="sp-vs">vs.</span>')}</div></a>`).join('')}</div>
             ${list.length > 200 ? `<p class="muted-line">Showing the first 200. Search or filter to narrow the list.</p>` : ''}` : '<div class="empty"><h3>No splits found</h3><p>Try fewer words or another filter.</p></div>'}
@@ -340,6 +361,37 @@
     }).catch(() => { app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', 'Circuit split data could not be loaded right now. Please try again later.')}</div>`; });
   }
 
+  const decRef = (x, id) => { const d = x.ds.find(v => String(v[0]) === String(id)); return d ? `<a href="#/circuit/${d[1]}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}"><i>${esc(d[3])}</i></a> <span class="muted">(${esc(bbCourt(d[1]))} ${esc(String(d[2]).slice(0, 4))})</span>` : ''; };
+  /* each side's test, one sentence in a court's own words (checked verbatim against the opinion by the builder) */
+  function sideTest(x, i) {
+    const t = ((sigOf(x) || {}).t || []).find(r => r[0] === i);
+    if (!t) return '';
+    return `<div class="sp-test"><span class="sp-test-h">The test, in the court's words</span><blockquote>“${esc(t[2])}”</blockquote>
+      <span class="sp-test-src">${decRef(x, t[1])}. Sentence picked automatically from the opinion; read it in context.</span></div>`;
+  }
+  /* signals for Supreme Court review: each input with its points, the total as "N of 13", and what the count does and doesn't mean */
+  const SG_ROLE = { us: 'The Solicitor General filed the petition for the United States', cv: 'The Court invited the Solicitor General to file a brief giving the government\'s views', ur: 'The Solicitor General responded for the United States' };
+  function sigPanel(x) {
+    const S = SG(), g = sigOf(x);
+    if (!S || !g || !sigOpen(x)) return '';
+    const P = S.pts, i = g.i, rows = [];
+    const row = (pts, max, label, body) => rows.push(`<li class="sp-sig-row${pts ? '' : ' off'}"><span class="sp-sig-pts">${pts ? '+' + pts : '0'}<small> of ${max}</small></span><div><b>${label}</b>${body ? `<div class="sp-sig-body">${body}</div>` : ''}</div></li>`);
+    const c = i.c || [], nc = c.reduce((a, b) => a + b, 0), cp = Math.min(P.c, Math.max(0, nc - 1));
+    row(cp, P.c, 'Circuits on each side', `${c.map((n, k) => `${n} on side ${k + 1}`).join(', ')}: ${fmt(nc)} circuit${nc === 1 ? '' : 's'} in all. The Court looks for a real conflict among the courts of appeals (Supreme Court Rule 10(a)); more circuits make it harder to call shallow.`);
+    const p = i.p || [], pp = p.some(r => r[1] === 'P') ? P.p : p.length ? 1 : 0;
+    row(pp, P.p, 'Petitions on the question', p.length ? `<ul class="cc-sclist">${p.map(r => `<li><a href="https://www.supremecourt.gov/docket/docketfiles/html/public/${esc(r[0])}.html" target="_blank" rel="noopener">No. ${esc(r[0])}</a> <span class="ext">↗</span> <span class="muted">${esc(CERT_ST[r[1]] || '')}${r[2] ? ' · ' + esc(fmtDate(r[2])) : ''}</span>${decRef(x, r[3]) ? ' · from ' + decRef(x, r[3]) : ''}</li>`).join('')}</ul>` : 'No petition to the Supreme Court found from a decision listed here.');
+    const sg = i.g || [], gp = Math.min(P.g, Math.max(0, ...sg.map(r => ({ us: 3, cv: 2, ur: 1 })[r[1]] || 0)));
+    row(gp, P.g, 'The Solicitor General', sg.length ? sg.map(r => `${SG_ROLE[r[1]] || ''} (No. ${esc(r[0])}).`).join(' ') : 'The Supreme Court\'s docket shows no part for the Solicitor General in those petitions.');
+    const f = i.f;
+    row(f ? P.f : 0, P.f, 'A federal statute held unconstitutional', f ? `Side ${f[0] + 1}: “${esc(f[1])}”${f[2] ? ' ' + decRef(x, f[2]) : ' <span class="muted">(from the AI-written side label; check the opinions)</span>'}. The Court usually reviews a decision striking down an Act of Congress.` : 'No side holds a federal statute unconstitutional, as far as the side labels and opinions show.');
+    const e = i.e || [];
+    row(Math.min(P.e, e.length), P.e, 'En banc dissents', e.length ? `<ul class="cc-sclist">${e.map(r => `<li>${decRef(x, r[0])} · ${r[1] === 'b' ? 'decided en banc, with a dissent' : 'rehearing en banc denied, with a dissent from the denial'}</li>`).join('')}</ul>` : 'None found. En banc decisions are found from later opinions that cite them as en banc, so some are missed.');
+    return `<div class="panel sp-sig"><div class="sp-sig-top"><h3>Signals for Supreme Court review</h3><span class="sp-sig-total"><b>${g.v}</b> of ${S.max}</span></div>
+      <p class="sp-sig-what">A count of the things the Court's rules and practice point to when it decides whether to hear a case. It is not a probability.</p>
+      <ul class="sp-sig-list">${rows.join('')}</ul>
+      <p class="muted-line sp-sig-note">Checked against the ${fmt(Object.keys(S.s).length)} splits on this site, the circuit, statute and en banc signals were about as common among splits the Court later took up as among splits still open, so a higher count is not a forecast. Petitions and the Solicitor General's role come from the Supreme Court's docket. ${esc(S.src)}. Updated ${esc(S.updated)}.</p></div>`;
+  }
+
   /* #/split/<id> */
   function viewSplit(id) {
     app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
@@ -347,7 +399,7 @@
       const x = D.s.find(v => v.id === id);
       if (!x) return viewNF();
       const byId = new Map(S.cases.map(c => [c.id, c]));
-      const dec = d => `<li><a href="#/circuit/${d[1]}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}"><i>${esc(d[3])}</i></a> <span class="muted">${esc([courtName(d[1]), d[4], String(d[2]).slice(0, 4)].filter(Boolean).join(' · '))}</span>${d[6] ? `<blockquote class="sp-quote">“${esc(d[6])}”</blockquote>` : ''}</li>`;
+      const dec = d => `<li><a href="#/circuit/${d[1]}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}"><i>${esc(d[3])}</i></a> <span class="muted">${esc([courtName(d[1]), d[4], String(d[2]).slice(0, 4)].filter(Boolean).join(' · '))}</span>${flagTags({ c: d[4] }, ebOf(d[0])) ? ` <span class="tags sp-dflags">${flagTags({ c: d[4] }, ebOf(d[0]))}</span>` : ''}${d[6] ? `<blockquote class="sp-quote">“${esc(d[6])}”</blockquote>` : ''}</li>`;
       const other = x.ds.filter(d => d[5] < 0 || !x.sides[d[5]]);
       const res = x.sc.map(i => byId.get(i)).filter(Boolean), pend = x.pd || [];
       const yrs = x.ds.map(d => String(d[2]).slice(0, 4)).filter(Boolean).sort();
@@ -357,9 +409,11 @@
           <p class="muted-line sp-note">Questions and side labels are AI-generated from the quoted passages.</p>
           <div class="sp-sides">${x.sides.map((sd, i) => { const ds = x.ds.filter(d => d[5] === i); return `<section class="sp-col sp-c${i % 4}"><h3>Side ${i + 1}</h3><p class="sp-pos">${esc(sd.p)}</p>
             <div class="sp-chips">${sd.c.length ? chips(sd, i) : '<span class="muted">No circuit named</span>'}</div>
+            ${sideTest(x, i)}
             ${ds.length ? `<ul class="cc-sclist">${ds.map(dec).join('')}</ul>` : ''}</section>`; }).join('')}</div>
           ${other.length ? `<h2 class="cc-h2">Also discussing this split</h2><ul class="cc-sclist">${other.map(dec).join('')}</ul>` : ''}
           <h2 class="cc-h2">Supreme Court review</h2>
+          ${sigPanel(x)}
           <div id="sp-cert"></div>
           ${pend.length ? `<p>${pend.map(p => `The Supreme Court agreed to hear <a href="#/case/${esc(p[0])}"><i>${esc(p[1])}</i></a> on ${esc(fmtDate(p[2]))}. It is the same case as ${x.ds.length === 1 ? 'the decision' : 'a decision'} listed here, and the Court has not decided it yet.`).join(' ')}</p>` : ''}
           ${pendRows(x)}
