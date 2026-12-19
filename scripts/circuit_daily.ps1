@@ -10,6 +10,12 @@ $sh = 'C:\Program Files\Git\bin\sh.exe'
 $stamp = "$repo\data\raw\circuits\daily\LAST_RUN"
 New-Item -ItemType Directory -Force "$repo\data\raw\circuits\daily" | Out-Null
 "$(Get-Date -Format s) start"
+# The feed refresh can run on GitHub Actions instead (.github/workflows/circuit-refresh.yml). Once that is switched on, create
+# data/raw/circuits/daily/ON_ACTIONS: this script then leaves the feeds and the index to it and only runs the Monday citators.
+$actions = Test-Path "$repo\data\raw\circuits\daily\ON_ACTIONS"
+$busy = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+if ($actions) { 'feeds and index: on GitHub Actions (ON_ACTIONS); Monday citators only'; git pull -q --rebase --autostash origin main }
+else {
 & $py -u scripts/circuit_daily.py
 if ($LASTEXITCODE -ne 0) { "circuit_daily.py failed ($LASTEXITCODE)"; exit 1 }
 # a full rebuild (launcher item 20) owns the index while it runs
@@ -19,6 +25,7 @@ if ($busy -match 'build_circuits\.py') { 'build_circuits.py is running; index le
 if ($LASTEXITCODE -ne 0) { "build_circuits.py failed ($LASTEXITCODE)"; exit 1 }
 & $py -u scripts/build_circuit_judges.py   # judge pages follow the index
 if ($LASTEXITCODE -ne 0) { "build_circuit_judges.py failed ($LASTEXITCODE)" }
+}
 # good-law status (build_circuit_citator.py), Mondays only to keep the repository from churning: read only the new opinions,
 # then rebuild docs/data/ccit (about 30 MB). Waits until the first full
 # read (launcher item 28) has finished, which writes data/raw/citator_circuit/FULL; data/raw/citator_circuit/PAUSED skips it.

@@ -12,7 +12,7 @@ A cached volume is kept only if it holds every wanted case (or CAP is known to l
 get one slow retry and are listed in data/raw/opinions_html/fetch_failed.json. scripts/opinion_coverage.py reports what is left.
 Run from the repo root.
 """
-import collections, gzip, io, json, os, re, subprocess, sys, time, urllib.request, zipfile
+import collections, gzip, io, json, os, re, subprocess, sys, time, urllib.request, zipfile, shutil
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_opinions as b  # noqa: E402
@@ -21,6 +21,8 @@ import build_case_impact as bci  # noqa: E402
 OUT = 'data/raw/op_r2'
 PARENT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RCLONE = os.path.join(os.path.dirname(PARENT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
+if not os.path.exists(RCLONE):   # elsewhere (e.g. the GitHub Actions refresh): rclone on PATH, remote "r2" set by RCLONE_CONFIG_R2_* variables
+    RCLONE = shutil.which('rclone') or 'rclone'
 REMOTE = 'r2:opinions/scotus/op'
 BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/scotus/op/'   # R2 bucket "opinions", gzip-encoded
 
@@ -221,7 +223,13 @@ def do_upload():
                 head = fh.read(200)
             m = re.search(r'window\.OPINIONS\[("(?:[^"\\]|\\.)*")\]=', head)
             r2.append(json.loads(m.group(1)))
-    r2.sort()
+    # keep ids already on R2 whose shard is not in this checkout's data/raw/op_r2 (a fresh cache, e.g. the GitHub Actions
+    # refresh): an upload only ever adds shards, so the index never loses one
+    try:
+        s0 = open('docs/data/op-index.js', encoding='utf-8').read()
+        r2 = sorted(set(r2) | set(json.loads(s0[s0.index('=') + 1:].rstrip().rstrip(';')).get('r2', [])))
+    except (OSError, ValueError):
+        r2.sort()
     loc = sorted(local_ids())
     with open('docs/data/op-index.js', 'w', encoding='utf-8', newline='') as f:
         f.write('window.OPINION_INDEX=' + json.dumps({'v': 2, 'ids': loc, 'r2': r2, 'base': BASE}, separators=(',', ':')) + ';')
