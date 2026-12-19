@@ -42,6 +42,8 @@
   const counts = () => local('cc', () => window.USC_CC).catch(() => ({}));
   const states = () => local('states', () => window.USC_STATES).catch(() => ({}));
   const unconst = () => local('unconst', () => window.USC_UNCONST).catch(() => ({}));
+  // sections with earlier editions and legislative history on file (scripts/build_usc_history.py, app-usc-history.js, app-leghist.js)
+  const histIndex = () => local('hist-index', () => window.USC_HIST_INDEX).then(I => { if (!I._s) I._s = new Set(Object.entries(I.t || {}).flatMap(([t, ks]) => ks.map(k => `${t}/${k}`))); return I; }).catch(() => ({ _s: new Set() }));
   // constitution key "I-7" -> [, article label, section]; Oregon keys carry suffixes: XIF1-3 is Art. XI-F(1), § 3
   function CK(t, k) {
     const c = /^([IVXL]+[A-Z]?\d?)-(.+)$/.exec(k);
@@ -612,7 +614,7 @@
       return;
     }
     const tab = params.get('tab') || 'text';
-    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings(), artCites(t)])).then(([T, O, cc, RG, , , AC]) => {
+    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings(), artCites(t), histIndex()])).then(([T, O, cc, RG, , , AC, HI]) => {
       const f = flat(O);
       if ((t.startsWith('ks') || /^vt\d+appendix$/.test(t)) && Object.hasOwn(O.aliases || {}, k)) {
         location.replace(secHref(t, O.aliases[k], sub, params.get('tab')));
@@ -632,6 +634,7 @@
         if (!s) return notFound(t, k, T);
         s._regs = (RG || {})[k] || '';
         s._arts = (AC || {})[k] || [];
+        s._hist = !jur(t) && !rule(k) && HI._s.has(`${t}/${k}`);
         renderSection(T, meta, O, f, i, s, cc[`${t}/${k}`] || [0, 0], sub, tab, params);
       });
     }).catch(fail);
@@ -653,7 +656,7 @@
     const enacted = hist.length && !HL ? hist[0] : null, lastAm = HL ? (hist[hist.length - 1] || null) : hist.length > 1 ? hist[hist.length - 1] : null;
     const ncite = cnt[0] + cnt[1];
     const notesN = (s.notes || []).length, xN = (s.xo || []).length + (s.xn || []).length + (s.xi || []).length;
-    const tabs = [['text', 'Text'], ['notes-of-decisions', 'Notes of decisions'], ['citing', `Citing references${ncite ? ` <small>${fmt(ncite)}</small>` : ''}`], ['history', `History & notes${notesN ? ` <small>${notesN}</small>` : ''}`], ['xref', `Cross references${xN ? ` <small>${xN}</small>` : ''}`], ...(s._arts.length ? [['articles', `Law review articles <small>${fmt(s._arts.length)}</small>`]] : []), ...(s._regs ? [['regs', `Regulations <small>${s._regs.split(/[,;]/).length}</small>`]] : [])];
+    const tabs = [['text', 'Text'], ['notes-of-decisions', 'Notes of decisions'], ['citing', `Citing references${ncite ? ` <small>${fmt(ncite)}</small>` : ''}`], ['history', `History & notes${notesN ? ` <small>${notesN}</small>` : ''}`], ['xref', `Cross references${xN ? ` <small>${xN}</small>` : ''}`], ...(s._arts.length ? [['articles', `Law review articles <small>${fmt(s._arts.length)}</small>`]] : []), ...(s._regs ? [['regs', `Regulations <small>${s._regs.split(/[,;]/).length}</small>`]] : []), ...(s._hist ? [['versions', 'Earlier versions'], ['leghist', 'Legislative history']] : [])];
     const lii = J ? '' : cr ? `https://www.law.cornell.edu/rules/${RULES[cr[1]][2]}/rule_${cr[2]}` : `https://www.law.cornell.edu/uscode/text/${t}/${k}`;
     const gov = cr || J ? '' : `https://www.govinfo.gov/link/uscode/${t}/${k}`;
     const statPage = (window.STATUTES ? window.STATUTES.statutes : []).find(x => x.link && x.link.url === gov);
@@ -705,6 +708,12 @@
     if (tab === 'xref') return paneXref(pane, t, k, s);
     if (tab === 'regs') return paneRegs(pane, t, k, s);
     if (tab === 'articles') return paneArticles(pane, t, k, s, params);
+    if ((tab === 'versions' || tab === 'leghist') && s._hist) {
+      const tk = location.hash;
+      return C.loadScriptOnce(tab === 'versions' ? 'app-usc-history.js' : 'app-leghist.js')
+        .then(() => { if (location.hash === tk) (tab === 'versions' ? window.LexUSCHistory : window.LexLegHist).mount(pane, t, k, params, { cite: cite(t, k) }); })
+        .catch(e => { pane.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
+    }
     paneText(pane, t, k, s, sub, cnt);
   }
   /* Contents side panel on section pages: the title's outline, opened at the current section. Open/closed is remembered;
@@ -875,6 +884,7 @@
       ${hist.length ? `<table class="usc-hist"><thead><tr><th>Date</th><th>Law</th>${jur(t) ? '' : '<th>Statutes at Large</th>'}</tr></thead><tbody>${hist.map((h, j) => `<tr><td>${h[1] ? esc(hDate(h[1])) : '—'}</td><td>${h[3] ? `<a href="${esc(h[3])}" target="_blank" rel="noopener">${esc(h[0])} ↗</a>` : esc(h[0])}${j === 0 && !HLp ? ` <span class="tag">${jur(t) ? 'earliest' : 'enacted'}</span>` : ''}</td>${jur(t) ? '' : `<td>${h[2] ? `<a href="https://www.govinfo.gov/link/statute/${esc(h[2].replace(/\s*Stat\.\s*/, '/'))}" target="_blank" rel="noopener">${esc(h[2])} ↗</a>` : '—'}</td>`}</tr>`).join('')}</tbody></table>` : '<p class="muted-line">No source credit.</p>'}
       ${s.src ? `<p class="usc-src"><b>Source credit, as printed:</b> ${s.src}</p>` : ''}
       ${notes.length ? `<h2>Notes</h2><p class="muted-line">${jur(t) ? 'The official notes published with the code.' : "The Law Revision Counsel's editorial and statutory notes: amendments, effective dates, short titles, codification and related provisions."}</p>${notes.map(n => `<details class="usc-note"${/amendments|shortTitle$|effectiveDate$/.test(n[0]) ? ' open' : ''}><summary>${esc(n[1] || n[0])}</summary><div>${n[2]}</div></details>`).join('')}` : ''}
+      ${s._hist ? `<p class="ush-links"><a class="link-arrow" href="${secHref(t, k, '', 'versions')}">Earlier versions and compare →</a> <a class="link-arrow" href="${secHref(t, k, '', 'leghist')}">Legislative history of each law →</a></p>` : ''}
       <p class="attrib">${jur(t) ? esc(jur(t).src) : 'Source credits and notes: United States Code (Office of the Law Revision Counsel); public laws and the Statutes at Large on GovInfo (U.S. Government Publishing Office). Public domain.'}</p>`;
   }
 
