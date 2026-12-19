@@ -1,7 +1,8 @@
 /* Lex Constitutio: site-wide search (search v2).
    One ranked index over every kind of record: Supreme Court cases, federal court of appeals decisions, appeals judges,
    justices, authors, books, statutes, clauses, Guide and Corner topics and library texts, plus the articles (app.js) and,
-   on the results page, the opinions that mention the words (app-search-text.js, when its index is published).
+   on the results page, the opinions that mention the words (app-search-text.js, when its index is published), and the
+   sections of the U.S. Code whose text uses them (LexText.code, scripts/build_usc_search.py).
 
    How a query is read (parse): citations ("133 F.4th 114", "410 U.S. 113"), docket numbers, statutes ("42 U.S.C.
    § 1983", "section 1983"), courts ("9th Cir."), years, quoted phrases and the two sides of "A v. B" are recognised;
@@ -530,8 +531,10 @@
   }
 
   /* ------------------------------------------------------------ one query -> every kind of hit */
-  const ORDER = ['case', 'circuit', 'justice', 'judge', 'author', 'book', 'statute', 'clause', 'guide', 'corner', 'work', 'mention', 'article'];
-  const SHOW = { case: 6, circuit: 6, justice: 4, judge: 4, author: 5, book: 5, statute: 5, clause: 5, guide: 4, corner: 5, work: 4, mention: 6, article: 6 };
+  const ORDER = ['case', 'circuit', 'justice', 'judge', 'author', 'book', 'statute', 'clause', 'guide', 'corner', 'work', 'mention', 'code', 'article'];
+  const SHOW = { case: 6, circuit: 6, justice: 4, judge: 4, author: 5, book: 5, statute: 5, clause: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, article: 6 };
+  // text searches: their own page with filters, no count in the tab, never the best guess
+  const TEXT = new Set(['mention', 'code']);
   const FULL = 100;
 
   function search(q0, opts) {
@@ -636,7 +639,7 @@
   // the best guess: a convincing top hit that stands clear of the next one (or matches a citation, docket or whole name)
   function pickBest(R) {
     const all = [];
-    for (const t of ORDER) if (t !== 'article' && t !== 'mention') for (const c of R.groups[t] || []) all.push(c);
+    for (const t of ORDER) if (t !== 'article' && !TEXT.has(t)) for (const c of R.groups[t] || []) all.push(c);
     all.sort(byRank);
     let top = all[0];
     R.best = null;
@@ -683,6 +686,7 @@
     corner: { label: 'Originalist’s Corner', plural: 'Corner', icon: SVG('<path d="M8 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V6a2 2 0 0 0-2-2zM11 9h5M11 13h5"/>') },
     work: { label: 'Library text', plural: 'Library', icon: SVG('<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>') },
     mention: { label: 'In opinion text', plural: 'In opinion text', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5"/>') },
+    code: { label: 'In the U.S. Code', plural: 'In the U.S. Code', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><text x="10.5" y="14" text-anchor="middle" font-size="9" font-family="serif" stroke="none" fill="currentColor">§</text>') },
     article: { label: 'Article', plural: 'Articles', icon: SVG('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>') }
   };
 
@@ -725,7 +729,7 @@
       const picks = [];
       if (R.best) picks.push(R.best);
       const per = {}, all = [];
-      for (const t of ORDER) if (t !== 'article' && t !== 'mention') for (const c of R.groups[t] || []) all.push(c);
+      for (const t of ORDER) if (t !== 'article' && !TEXT.has(t)) for (const c of R.groups[t] || []) all.push(c);
       all.sort(byRank);
       for (const c of all) {
         if (picks.length >= 7) break;
@@ -773,7 +777,7 @@
 
   /* ------------------------------------------------------------ results page */
   const href = (q, type) => '#/search?q=' + encodeURIComponent(q) + (type ? '&type=' + type : '');
-  const row = (c, ws) => `<li><a class="sx-row" href="${esc(c.href)}"><span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span><span class="sx-tx"><b>${hl(c.title, ws)}</b><small>${esc(c.meta || '')}${c.note && c.note !== 'closest spelling' && c.type !== 'mention' ? ' · ' + esc(c.note) : ''}</small>${c.snip ? `<span class="sx-snip">${c.snip}</span>` : ''}</span></a></li>`;
+  const row = (c, ws) => `<li><a class="sx-row" href="${esc(c.href)}"><span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span><span class="sx-tx"><b>${hl(c.title, ws)}</b><small>${esc(c.meta || '')}${c.note && c.note !== 'closest spelling' && !TEXT.has(c.type) ? ' · ' + esc(c.note) : ''}</small>${c.snip ? `<span class="sx-snip">${c.snip}</span>` : ''}</span></a></li>`;
   function related(R) {
     const b = R.best, out = [], g = R.groups;
     const L = (label, c) => out.push(`<a class="chip" href="${esc(c.href)}">${esc(label)}: ${esc(c.title)}</a>`);
@@ -806,7 +810,7 @@
   }
   function group(t, R, q, list, n) {
     const shown = list.slice(0, SHOW[t]);
-    const more = t === 'mention' ? 'Search and filter opinions' : n > shown.length || list.length > shown.length ? `Show all ${fmt(n)}` : '';
+    const more = t === 'mention' ? 'Search and filter opinions' : t === 'code' ? 'Search the U.S. Code' : n > shown.length || list.length > shown.length ? `Show all ${fmt(n)}` : '';
     return `<section class="sx-group" data-sx-group="${t}"><div class="sx-gh"><h3><span class="sx-ic sx-${t}">${TYPES[t].icon}</span>${TYPES[t].plural} <small>${fmt(n)}</small></h3>${more ? `<a class="link-arrow" href="${href(q, t)}">${more} →</a>` : ''}</div><ul class="sx-list">${shown.map(c => row(c, R.ws)).join('')}</ul></section>`;
   }
   function opinionFilters(params) {
@@ -821,6 +825,48 @@
         ${field('Decided to', 'before', 'Year or YYYY-MM-DD')}
       </div><div class="sx-op-help"><span>Use quotes for a phrase. NEAR/5 finds words up to five positions apart in one paragraph, in either order. Terms and connectors work too: AND, OR, NOT, /s (same sentence), /p (same paragraph), /3 (within three words), word! for any ending and ( ) to group, as in <i>qualified /s immunity NOT police</i>.</span>
         <a href="${href(params.get('q') || '', 'mention')}">Clear filters</a></div>`;
+  }
+  function codeFilters(params) {
+    return `<div class="sx-op-filters sx-code-filters">
+        <label>Title<input class="input" form="sx-refine" name="title" inputmode="text" placeholder="1 to 54, or 28a" value="${esc(params.get('title') || '')}"></label>
+      </div><div class="sx-op-help"><span>Use quotes for a phrase. NEAR/5 finds words up to five positions apart in one paragraph, in either order. Each section is searched by its heading and text; its notes and history are left out.</span>
+        <a href="${href(params.get('q') || '', 'code')}">Clear filters</a></div>`;
+  }
+  // As opinionResults: ranked sections, each shown only once its own text confirms the match.
+  async function codeResults(root, q, filters) {
+    const text = window.LexText && LexText.code, status = root.querySelector('[role=status]'), more = root.querySelector('button');
+    const asof = core().app.querySelector('[data-asof="usctext"]');
+    if (!text) { status.textContent = 'U.S. Code search couldn’t load. Try searching again.'; return; }
+    text.ensure().then(meta => {
+      const ed = Object.values(meta.editions || {})[0];
+      if (asof && meta.built) asof.textContent = (ed ? ed + '. ' : '') + 'Index updated ' + core().fmtDate(meta.built) + '.';
+    }).catch(() => {});
+    if (!q) { status.textContent = 'Enter words or a phrase to search the text of the U.S. Code.'; return; }
+    if (window.LexBool && LexBool.detect(q)) { status.textContent = 'Terms and connectors work in opinion text. Here, use words, a quoted phrase or NEAR/5.'; return; }
+    let checked = 0, matched = 0, failed = 0, hits;
+    const error = e => { status.textContent = /https?:\/\/|Failed to fetch|NetworkError|load/i.test(e.message) ? 'The U.S. Code index couldn’t load. Try searching again.' : e.message; };
+    async function show(batch) {
+      if (!root.isConnected) return;
+      checked += batch.length;
+      await text.snippets(batch, q, { n: batch.length });
+      if (!root.isConnected) return;
+      failed += batch.failed || 0;
+      matched += batch.length;
+      root.querySelector('ul').insertAdjacentHTML('beforeend', batch.map(c => row(c, [])).join(''));
+      status.textContent = (matched ? `${fmt(matched)} section${matched === 1 ? '' : 's'} match` : 'No verified matches') +
+        ` in ${fmt(checked - failed)} ranked section${checked - failed === 1 ? '' : 's'} checked.` + (failed ? ` ${fmt(failed)} could not be loaded.` : '');
+      more.hidden = !hits.more?.();
+      more.disabled = false;
+    }
+    more.onclick = async () => {
+      more.disabled = true;
+      status.textContent = 'Checking more sections…';
+      try { await show(await hits.next()); } catch (e) { error(e); }
+    };
+    try {
+      hits = await text.search(q, { limit: 12, filters });
+      await show(hits.list);
+    } catch (e) { error(e); }
   }
   // Keep the ranked candidate count separate from the matches verified in the
   // reader. A filter may rule out every opinion in one batch but not the next.
@@ -873,8 +919,8 @@
     const counts = {};
     for (const t of ORDER) counts[t] = t === 'article' ? (R.articles || []).length : Math.max(R.counts[t] || 0, (R.groups[t] || []).length);
     const total = ORDER.reduce((n, t) => n + counts[t], 0);
-    const tabs = !q ? [] : ORDER.filter(t => counts[t] > 0 || t === type || t === 'mention');
-    const chips = !q ? '' : `<div class="sx-types" role="tablist" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All${type === 'mention' ? '' : ` <span>${fmt(total)}</span>`}</a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural}${t === 'mention' ? '' : ` <span>${fmt(counts[t])}</span>`}</a>`).join('')}</div>`;
+    const tabs = !q ? [] : ORDER.filter(t => counts[t] > 0 || t === type || TEXT.has(t));
+    const chips = !q ? '' : `<div class="sx-types" role="tablist" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All${TEXT.has(type) ? '' : ` <span>${fmt(total)}</span>`}</a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural}${TEXT.has(t) ? '' : ` <span>${fmt(counts[t])}</span>`}</a>`).join('')}</div>`;
     let body = '';
     if (!type) {
       if (R.best) body += bestCard(R);
@@ -895,15 +941,21 @@
         <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button>
         <p class="sx-op-source">Ranked results may omit cases for common terms. Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.</p>
         </section>`;
+    } else if (type === 'code') {
+      body = `<section aria-label="U.S. Code results" class="sx-group" data-sx-group="code">
+        <p role="status">Checking the U.S. Code…</p>
+        <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more sections</button>
+        <p class="sx-op-source">Ranked results may omit sections for very common words. Text: United States Code, Office of the Law Revision Counsel; public domain.</p>
+        </section>`;
     } else {
       const list = (R.groups[type] || []);
       body += `<section class="sx-group" data-sx-group="${type}"><div class="sx-gh"><h3><span class="sx-ic sx-${type}">${TYPES[type].icon}</span>${TYPES[type].plural} <small>${fmt(counts[type])}</small></h3></div>${list.length ? `<ul class="sx-list sx-full">${list.slice(0, FULL).map(c => row(c, R.ws)).join('')}</ul>` : `<div class="empty"><h3>No ${TYPES[type].plural.toLowerCase()} match</h3><p>Try fewer words, or <a href="${href(q)}">see every kind of result</a>.</p></div>`}${counts[type] > list.length ? `<p class="muted-line" style="font-size:13px;margin-top:10px">Showing the closest ${list.length} of ${fmt(counts[type])}. Add another word to narrow it.</p>` : ''}</section>`;
     }
     const interp = interpretation(R);
     app.innerHTML = `<div class="page-head sx-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Search</span></div>
-      <h1>${type === 'mention' ? 'Search opinion text' : `Results for “${esc(q)}”`}</h1>${type === 'mention' ? '<p class="asof" data-asof="optext"></p>' : ''}${interp && !type ? `<p class="sx-interp">${esc(interp)}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
-      <form class="sx-refine" id="sx-refine"><input class="input" id="sx-refine-q" type="search" name="q" ${type === 'mention' ? 'placeholder="Words or a quoted phrase" required' : ''} value="${esc(q)}" aria-label="Search again" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
-      ${type === 'mention' ? opinionFilters(params) : ''}
+      <h1>${type === 'mention' ? 'Search opinion text' : type === 'code' ? 'Search the U.S. Code' : `Results for “${esc(q)}”`}</h1>${type === 'mention' ? '<p class="asof" data-asof="optext"></p>' : type === 'code' ? '<p class="asof" data-asof="usctext"></p>' : ''}${interp && !type ? `<p class="sx-interp">${esc(interp)}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
+      <form class="sx-refine" id="sx-refine"><input class="input" id="sx-refine-q" type="search" name="q" ${TEXT.has(type) ? 'placeholder="Words or a quoted phrase" required' : ''} value="${esc(q)}" aria-label="Search again" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
+      ${type === 'mention' ? opinionFilters(params) : type === 'code' ? codeFilters(params) : ''}
       ${chips}</div>
       <div class="sx-wrap">${body}</div>`;
     const form = document.getElementById('sx-refine');
@@ -915,11 +967,25 @@
       else location.hash = target;
     });
     if (type === 'mention') opinionResults(app.querySelector('[data-sx-group=mention]'), q, values(), R);
+    if (type === 'code') codeResults(app.querySelector('[data-sx-group=code]'), q, values());
+  }
+
+  // The first few U.S. Code sections for the mixed results, verified in their text like the opinions.
+  async function codeMixed(q, R, active, redraw) {
+    try {
+      const hits = await LexText.code.search(q, { limit: SHOW.code });
+      if (!active() || !hits.list.length) return;
+      await LexText.code.snippets(hits.list, q, { n: SHOW.code });
+      if (!active() || !hits.list.length || document.getElementById('sx-refine-q')?.value !== q) return;
+      R.groups.code = hits.list;
+      R.counts.code = hits.list.length;
+      redraw();
+    } catch { /* The U.S. Code tab reports index errors without obscuring record results. */ }
   }
 
   /* ------------------------------------------------------------ hooks for app.js */
   function wants(params) {
-    if (params.get('type') === 'mention') return true;
+    if (TEXT.has(params.get('type'))) return true;
     if (!params.get('q')) return false;
     for (const k of ['topic', 'clause', 'j', 'from', 'to', 'sort', 'unread', 'page']) if (params.get(k)) return false;
     return params.get('type') !== 'articles';
@@ -931,11 +997,16 @@
     const tok = ++viewTok;
     C.app.innerHTML = `<div class="page-head sx-head"><h1>Results for “${esc(q)}”</h1><p class="sx-interp">Searching…</p></div>`;
     const hash = location.hash, active = () => tok === viewTok && hash === location.hash;
-    search(q, { type: type === 'mention' ? '' : type }).then(async R => {
+    search(q, { type: TEXT.has(type) ? '' : type }).then(async R => {
       if (!active()) return;
       renderView(q, type, R, params);
       window.scrollTo(0, 0);
       if (type || !window.LexText) return;
+      if (LexText.code && !(window.LexBool && LexBool.detect(q))) codeMixed(q, R, active, () => {
+        const y = window.scrollY;
+        renderView(q, type, R, params);
+        window.scrollTo(0, y);
+      });
       // Only put verified snippets in the mixed results. Never count the
       // index's estimated candidates as confirmed phrase or NEAR matches.
       try {
