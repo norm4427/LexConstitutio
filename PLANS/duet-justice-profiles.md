@@ -47,7 +47,7 @@ No Claude-written prose is shown anywhere in these sections. The only AI element
 ## Files
 
 - `scripts/build_justice_profiles.py` (new): writes `docs/data/justice-profiles/<id>.js`, one single-line file per
-  justice (`window.JUSTICE_PROFILES=Object.assign(...)`), 105 files, 694 KB in all, 2 to 21 KB each. `--probe`, `--offline`.
+  justice (`window.JUSTICE_PROFILES=Object.assign(...)`), 105 files, 694 KB in all, 0.4 to 19 KB each. `--probe`, `--offline`.
 - `docs/app-justice-profile.js` (new): the three sections; loaded on first visit to a justice page.
 - `docs/styles-justice.css` (new): small additions; tables and quote cards reuse `.dj-*` and `.dv-q` from
   styles-doctrines.css, so dark mode and the phone layout follow theirs.
