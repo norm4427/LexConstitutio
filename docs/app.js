@@ -761,7 +761,7 @@
     return Promise.all([loadFT('art', Math.floor((a.y || 0) / 10) * 10), loadData('scotus', 'SCOTUS')]).then(([F, S]) => {
       const r = F && F[a.id], el = document.getElementById('art-ftcites');
       if (!r || !el || token !== routeToken) return;
-      if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      caseMap(S);
       const cited = (r.a || []).map(([id, n]) => [byId.get(id), n]).filter(([b]) => b && b !== a);
       const cases = (r.c || []).map(([id, n]) => [caseById.get(id), n]).filter(([c]) => c);
       const by = (r.b || []).map(id => byId.get(id)).filter(b => b && b !== a);
@@ -822,7 +822,7 @@
     const text = [a.t, a.ab || '', (a.kw || []).join('; ')].join(' . ');
     return Promise.all([loadData('scotus', 'SCOTUS'), loadData('case_impact', 'CASE_IMPACT'), loadData('essential', 'ESSENTIAL'), loadXL('art', a.j)]).then(([S, I, E, XA]) => {
       if (token !== routeToken) return;
-      if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      caseMap(S);
       const xl = (XA && XA[a.id]) || {};
       const byCite = new Map(S.cases.filter(c => c.cit).map(c => [c.cit, c]));
       const cases = new Map();
@@ -1180,7 +1180,13 @@
     { id: 'marshall', name: 'Jay through Marshall Courts', from: 0, to: 1836 },
     { id: 'early', name: 'Before 1953', from: 0, to: 1953, hide: true }   // kept for older links
   ];
-  let caseById = null;
+  /* caseById: every case by id, from the list the page has (the full scotus.js, or scotus-lite.js on a case page opened
+     first); built again when a page brings a different list. */
+  let caseById = null, caseByIdOf = null;
+  function caseMap(S) {
+    if (!caseById || caseByIdOf !== S.cases) { caseById = new Map(S.cases.map(c => [c.id, c])); caseByIdOf = S.cases; }
+    return caseById;
+  }
   function viewScotus(params) { withData([['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (S, I) => loadData('case-tags', 'CASE_TAGS').catch(() => ({})).then(CT => renderScotus(S, params, I, CT))); }
   function renderScotus(S, params, I, CT) {
     CT = CT || {};
@@ -1325,10 +1331,10 @@
   const SIM_STOP = new Set('whether under does that this with from have which court state states united federal case cases their there were been when what into than only also more such other made because after before against would could should them they same within upon held holds holding question questions decided decide district appeals circuit petitioner respondent petitioners respondents government statute section claim claims rule ruled reversed affirmed lower federal'.split(' '));
   const simTokens = c => new Set(((c.q || '') + ' ' + (c.ds || '') + ' ' + (c.h || '')).toLowerCase().match(/[a-z][a-z-]{3,}/g)?.filter(w => !SIM_STOP.has(w)) || []);
   function similarCases(S, c, n = 6) {
-    if (!simIndex) {
+    if (!simIndex || simIndex.of !== S.cases) {
       const docs = S.cases.map(simTokens), df = new Map();
       docs.forEach(s => s.forEach(w => df.set(w, (df.get(w) || 0) + 1)));
-      simIndex = { docs, df, N: docs.length };
+      simIndex = { docs, df, N: docs.length, of: S.cases };
     }
     const toks = simTokens(c), tg = new Set(c.tg || guessTags((c.q || '') + ' ' + (c.ds || '')));
     if (!toks.size) return [];
@@ -1357,10 +1363,10 @@
     ['takings', /\btakings?\b|just compensation|eminent domain/i], ['citizenship', /immigra|citizenship|deport|\balien|asylum|tribal|\bindian/i], ['security', /war powers|military|detain|guantanamo|national security/i]];
   const CASE_REMOVAL = /\bremov\w* (?:the |a |an |this |his |her |their )?(?:case|action|suit|claims?|lawsuit|proceeding)s?\b|\bremov\w* (?:it )?(?:to|from) (?:federal|state) court|federal[- ]officer removal|removal statute|notice of removal|28 U\.? ?S\.? ?C\.? §+ ?14(?:41|42|43|45|47|53)/gi;
   const guessTags = text => { const t = text.replace(CASE_REMOVAL, ' '); return CASE_TAGS.filter(([, rx]) => rx.test(t)).map(([t]) => t); };
-  let caseByShort = null;
+  let caseByShort = null, caseByShortOf = null;
   function citedCases(S, text, selfId) {
-    if (!caseByShort) {
-      caseByShort = new Map();
+    if (!caseByShort || caseByShortOf !== S.cases) {
+      caseByShort = new Map(); caseByShortOf = S.cases;
       for (const x of S.cases) {
         const m = x.n.match(/^(?:The )?([A-Z][\w'.&-]*)[^v]*? v\. (?:The )?([A-Z][\w'.&-]*)/);
         if (!m) continue;
@@ -1380,7 +1386,8 @@
     return `<li><a class="t" href="#/case/${esc(x.id)}">${esc(x.n)}</a><div class="m">${x.cit ? esc(x.cit) + ' · ' : ''}${x.y || x.t || ''}</div></li>`;
   }
 
-  function viewCase(id, params) {
+  function viewCase(id, params, fullList) {
+    if (!window.SCOTUS && !fullList) return viewCaseLite(id, params);
     const full = window.SCOTUS && window.DOCKET && window.CASE_IMPACT;
     withData([['scotus', 'SCOTUS'], ['docket', 'DOCKET'], ['case_impact', 'CASE_IMPACT']], (S, K, I) => {
       // the Authorities index is optional: the case page renders without it
@@ -1389,6 +1396,33 @@
         .then(([AI]) => { if (tk === routeToken) renderCase(S, id, K, I, AI, params); });
     });
     if (!full) casePreview(id, params);
+  }
+  /* A case page opened before anything loaded the full case list: it draws from data/scotus-lite.js (every case's name,
+     citation, dates and areas, about half the size of scotus.js; scripts/build_case_shards.py) and the case's own
+     small file, which holds the rest of this case's record and its impact. The full list is fetched only if the page
+     needs it (related decisions for a case the citation graph has none for), or by the next page that uses it. */
+  function viewCaseLite(id, params) {
+    const tk = routeToken, k = caseShard(id);
+    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    casePreview(id, params);
+    const opt = (n, g) => loadData(n, g).catch(() => null);
+    Promise.all([loadData('scotus-lite', 'SCOTUS_LITE'), loadData('docket', 'DOCKET'), opt('case/' + k, 'CASE_S_' + k),
+      opt('auth-index', 'AUTH_INDEX'), opt('parties-index', 'PARTIES_INDEX'), opt('media-index', 'MEDIA_INDEX'), opt('op-index', 'OPINION_INDEX')])
+      .then(([L, K, D, AI]) => {
+        if (tk !== routeToken) return;
+        if (window.SCOTUS) return viewCase(id, params);   // another page brought the full list meanwhile
+        L.lite = true;
+        const rec = D && D[id];
+        if (rec) {
+          const x = caseMap(L).get(id);
+          if (x && !x.full) { const { m, ...r } = rec; Object.assign(x, r, { full: true }); if (x.s === 1 && !x.pdf) scdbLinks({ cases: [x] }); }
+        }
+        const I = window.CASE_IMPACT || { c: rec && rec.m ? { [id]: rec.m } : {} };
+        renderCase(L, id, K, I, AI, params);
+      })
+      .catch(() => {   // no small files: the usual way, with the full list
+        if (tk === routeToken) viewCase(id, params, true);
+      });
   }
   /* Fast first view of a case page. The full page waits for data/scotus.js (1.4 MB gzipped, some 14 s on a slow phone
      connection); a small file, data/case/<xx>.js (scripts/build_case_shards.py), holds what the header, the Overview and
@@ -1750,13 +1784,13 @@
   const ovDot = k => `<span class="lcf lcf-${k}" role="img" tabindex="0" aria-label="${esc(OV_DOT[k][0])}" title="${esc(OV_DOT[k][1])}"></span>`;
   function viewIssue(key, params) {   // lists of cases by Supreme Court Database issue (chips on case pages; app-citator.js)
     withData([['issues', 'ISSUES'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (ISS, S, I) => {
-      if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      caseMap(S);
       if (window.LexCitator) LexCitator.renderIssue(app, key, params, S, I, ISS, caseById); else viewNotFound();
     });
   }
   function viewOverruled(params) {
     withData([['overruled', 'OVERRULED'], ['scotus', 'SCOTUS']], (O, S) => {
-      if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      caseMap(S);
       renderOverruled(O, params);
     });
   }
@@ -1851,7 +1885,7 @@
   function renderJustice(J, V, S, I, id) {
     const j = J.justices.find(x => x.id === id);
     if (!j) return viewNotFound();
-    if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+    caseMap(S);
     const mine = new Set(V.j.map((x, i) => (x[1] === id ? i : -1)).filter(i => i >= 0));
     const wrote = { maj: [], dis: [], con: [] };
     for (const [cid, r] of Object.entries(V.c)) {
@@ -1948,7 +1982,7 @@
   }
 
   function renderCase(S, id, K, I, AI, params) {
-    if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+    caseMap(S);
     const dk = (K && K.cases.find(e => e.id === id || id.endsWith('/' + e.d))) || null;
     let c = caseById.get(id);
     if (!c && dk) c = { id: dk.id, n: dk.n, t: dk.t, d: dk.d, q: dk.q, ds: dk.ds, pending: true };
@@ -2149,7 +2183,9 @@
       const group = (h, items, more) => items.length ? `<div class="prec-group"><div class="prec-h">${h}</div><ul class="mini-list">${items.join('')}</ul>${more ? `<p class="muted-line" style="font-size:12px;margin:4px 0 0">${more}</p>` : ''}</div>` : '';
       const ovp = ovPairs(), relied = ids(r.c), seen = new Set([...relied.map(x => x.id), ...ovp.ob.map(p => p.g[0]), ...ovp.ov.map(p => p.o[0])].filter(Boolean));
       const discussed = oyezCited.filter(x => !seen.has(x.id));
-      const related = r.r ? ids(r.r) : similarCases(S, c).filter(x => !seen.has(x.id));
+      // ranking related decisions by their words needs the full list; on the lite list it is fetched first
+      if (!r.r && S.lite && !window.SCOTUS) { loadData('scotus', 'SCOTUS').then(() => drawPrecedents()).catch(() => {}); }
+      const related = r.r ? ids(r.r) : S.lite && !window.SCOTUS ? [] : similarCases(window.SCOTUS || S, c).filter(x => !seen.has(x.id)).map(x => caseById.get(x.id) || x);
       el.innerHTML = [
         group('Overruled by', ovp.ob.map(p => precLine(p.g))),
         group('Overrules', ovp.ov.map(p => precLine(p.o))),
@@ -2691,7 +2727,7 @@
   }
   function viewSyllabi(cid, wk) {
     withData([['syllabi', 'SYLLABI'], ['scotus', 'SCOTUS'], ['guide', 'GUIDE'], ['books', 'BOOKS']], (Y, S, G, B) => {
-      if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      caseMap(S);
       const course = cid && Y.courses.find(c => c.id === cid);
       const done = lsJson(SYL_DONE) || {};
       const top = `<div class="learn-top">${learnTabs('syllabi')}</div>`;
@@ -2893,7 +2929,7 @@
   }
   function viewGuideTopic(id) { withData([['guide', 'GUIDE'], ['scotus', 'SCOTUS'], ['books', 'BOOKS'], ['advanced', 'ADVANCED'], ['quizzes', 'QUIZZES'], ['foundations', 'FOUNDATIONS'], ['constitution', 'CONSTITUTION']], (G, S, B, A, Q, F, K) => renderGuideTopic(G, S, id, B, A, Q, F, K)); }
   function renderGuideTopic(G, S, id, B, A, Q, F, K) {
-    if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+    caseMap(S);
     const i = G.topics.findIndex(t => t.id === id);
     const t = G.topics[i];
     if (!t) return viewNotFound();
@@ -3041,7 +3077,7 @@
   const statTagName = t => STAT_TAGS[t] || topicById[t]?.name || t;
   function viewStatutes(id, params) {
     withData([['statutes', 'STATUTES'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (ST, S, I) => {
-      if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      caseMap(S);
       if (id) return renderStatutePage(ST, decodeURIComponent(id), I, params);
       renderStatuteIndex(ST, params);
     });
@@ -3474,7 +3510,7 @@
     withData([['constitution', 'CONSTITUTION'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (K, S, I) => renderConstitution(K, S, I, params));
   }
   function renderConstitution(K, S, I, params) {
-    if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+    caseMap(S);
     const sel = params.get('c') || '';
     const mode = params.get('mode') === 'dict' ? 'dict' : 'clauses';
     const clause = K.clauses.find(c => c.id === sel);
@@ -4395,7 +4431,7 @@
   const caseHolding = c => (c && c.ds || '').replace(/^A case in which the Court (held|decided|ruled|found|concluded|considered|addressed|examined|determined|established)/i, 'The Court $1').replace(/^A case (?:that|in which) the Court (?:that\s+)?(?=(?:the|a|an|he|she|both|[A-Z])\b)/, 'The Court held that ').replace(/^A case (?:that|in which) the Court that\s+/i, 'The Court held that ').replace(/^A case (?:that|in which) (?:the Court )?/i, 'The Court ');
   function viewGames(game, scope) {
     withData([['flashcards', 'FLASHCARDS'], ['scotus', 'SCOTUS'], ['games', 'GAMES'], ['votes', 'VOTES'], ['docket', 'DOCKET'], ['guide-cards', 'GUIDE_CARDS'], ['syllabi', 'SYLLABI'], ['quizzes', 'QUIZZES']], (F0, S, GM, V, K, GC, Y, Q) => {
-      if (!caseById) caseById = new Map(S.cases.map(c => [c.id, c]));
+      caseMap(S);
       const F = fcAugment(F0, GC, Y);
       gScope = null;
       if (scope && F.dcards[scope]) {
