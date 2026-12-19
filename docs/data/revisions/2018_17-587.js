@@ -1,0 +1,1 @@
+window.REVISIONS=window.REVISIONS||{};window.REVISIONS["2018/17-587"]={"v":1,"id":"2018/17-587","slip":"https://www.supremecourt.gov/opinions/18pdf/17-587_n7ip.pdf","later":"https://www.supremecourt.gov/opinions/boundvolumes/586BV.pdf#page=200","k":"bv","cite":"586 U.S. 1","ops":["Opinion of the Court (Justice Ginsburg)"],"n":{"w":0,"p":0,"r":11,"x":0},"words":1716,"ch":[]};

@@ -1,0 +1,1 @@
+window.REVISIONS=window.REVISIONS||{};window.REVISIONS["2020/19-1302"]={"v":1,"id":"2020/19-1302","slip":"https://www.supremecourt.gov/opinions/20pdf/19-1302_new_j4ek.pdf","later":"https://www.supremecourt.gov/opinions/preliminaryprint/592US1PP_web.pdf#page=151","k":"pp","cite":"592 U.S. 111","ops":["Per Curiam, concurring"],"n":{"w":0,"p":0,"r":29,"x":5},"words":3807,"ch":[]};
