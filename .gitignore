@@ -13,6 +13,8 @@ __pycache__/
 docs/data/usc/
 # search inside opinions: served from R2 (scripts/build_fulltext_index.py, r2_opinions_sync.py search); --local test output only
 docs/data/optext/
+# search inside the U.S. Code: served from R2 (scripts/build_usc_search.py --upload); --local test output only
+docs/data/usctext/
 # narration audio is served from Cloudflare R2 (scripts/narrate_all.py writes ../audio-r2/)
 docs/audio/
 

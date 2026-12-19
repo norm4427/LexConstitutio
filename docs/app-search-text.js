@@ -20,6 +20,10 @@
      Croft 2005 in spirit), from the first places of each word that the index keeps.
    - The top results are re-ranked with the opinion's prominence (citations, from the case index) and, once their text has
      loaded for the snippet (snippets()), by whether the words occur together exactly as typed. A quoted phrase must occur.
+
+   The U.S. Code ("In the U.S. Code", LexText.code): the same ranking over every section of the Code, from a second index
+   in the same format (scripts/build_usc_search.py; meta data/usctext-meta.js USCTEXT_META, files LU_P and LU_D). Snippets
+   come from the section text the Code pages show (app-code.js's files on the statutes mirror) and link to the subsection.
 */
 (function () {
   'use strict';
@@ -64,8 +68,13 @@
   function list(t) {
     if (lists.has(t)) return lists.get(t);
     const sh = window.LT_P && window.LT_P[fnv(t) % FT.shards], e = sh && Object.hasOwn(sh, t) && sh[t];
+    const L = e ? decode(e) : null;
+    lists.set(t, L);
+    return L;
+  }
+  function decode(e) {
     let L = null;
-    if (e) {
+    {
       const doc = [], q = [], refs = [];
       for (const g of e[1].split(';')) {
         const c = g.indexOf(':'), lv = b36(g.slice(0, c));
@@ -78,13 +87,13 @@
       }
       L = { df: e[0], n: doc.length, doc: Int32Array.from(doc), q: Uint8Array.from(q), refs };
     }
-    lists.set(t, L);
     return L;
   }
   function loadDocs(ds) {
     const need = [...new Set(ds.map(d => Math.floor(d / FT.block)))].filter(b => !(window.LT_D && window.LT_D[b]));
     return Promise.all(need.map(b => ld('d-' + b + '.js')));
   }
+  const opList = t => list(t);
   const docRow = d => { const b = window.LT_D && window.LT_D[Math.floor(d / FT.block)]; return b ? b[d % FT.block] : null; };
   // ref "<para>" or "~<footnote>", with "_<part>": {op, para} or {op, fn}
   function parseRef(r) {
@@ -135,8 +144,10 @@
   }
 
   /* ------------------------------------------------------------ ranking */
-  function rank(P) {
-    const N = FT.N, LEV = FT.levels || 31, K = (FT.k1 || 1.2) + 1;
+  // ix: the index to rank against (the opinions by default; the U.S. Code passes its own)
+  function rank(P, ix) {
+    const F = ix ? ix.FT : FT, list = ix ? ix.list : opList;
+    const N = F.N, LEV = F.levels || 31, K = (F.k1 || 1.2) + 1;
     const idf = df => Math.log(1 + (N - df + 0.5) / (df + 0.5));
     const W = [];
     for (const w of P.words) {
@@ -489,5 +500,140 @@
     return items;
   }
 
-  window.LexText = { types, search, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list } };
+  /* ------------------------------------------------------------ the U.S. Code */
+  // The index (scripts/build_usc_search.py): sections numbered in title order, UC.titles = {title: [first, end)}.
+  let UC = null, ucP = null;
+  const ulists = new Map();
+  const ubase = () => (UC && UC.base) || 'data/usctext/';
+  const uld = f => core().loadScriptOnce(ubase() + f);
+  function codeEnsure() {
+    if (UC) return Promise.resolve(UC);
+    return ucP || (ucP = core().loadData('usctext-meta', 'USCTEXT_META').then(m => { UC = m; return m; }).catch(e => { ucP = null; throw e; }));
+  }
+  function ulist(t) {
+    if (ulists.has(t)) return ulists.get(t);
+    const sh = window.LU_P && window.LU_P[fnv(t) % UC.shards], e = sh && Object.hasOwn(sh, t) && sh[t];
+    const L = e ? decode(e) : null;
+    ulists.set(t, L);
+    return L;
+  }
+  const UIX = { get FT() { return UC; }, list: ulist };
+  function codeShards(terms) {
+    const need = [...new Set(terms.map(t => fnv(t) % UC.shards))].filter(n => !(window.LU_P && window.LU_P[n]));
+    return Promise.all(need.map(n => uld('p-' + n + '.js')));
+  }
+  function codeDocs(ds) {
+    const need = [...new Set(ds.map(d => Math.floor(d / UC.block)))].filter(b => !(window.LU_D && window.LU_D[b]));
+    return Promise.all(need.map(b => uld('d-' + b + '.js')));
+  }
+  const codeRow = d => { const b = window.LU_D && window.LU_D[Math.floor(d / UC.block)]; return b ? b[d % UC.block] : null; };
+  // "42/1983" and a subsection path "a/1" -> #/code/42/1983/a/1 (app-code.js secHref)
+  function codeHref(loc, anchor) {
+    const i = loc.indexOf('/');
+    return '#/code/' + loc.slice(0, i) + '/' + loc.slice(i + 1).replace(/\//g, '%2F') + (anchor ? '/' + anchor : '');
+  }
+
+  async function codeSearch(q, opt) {
+    opt = opt || {};
+    const limit = opt.limit || 10, title = String((opt.filters || {}).title || '').trim().toLowerCase().replace(/\s*app(\.|endix)?$/, 'a');
+    const P = parse(q);
+    if (!P.words.length) return { list: [], total: 0 };
+    await codeEnsure();
+    if (title && !(UC.titles || {})[title]) throw Error('Title ' + title + ' isn’t in the U.S. Code index. Enter a title number from 1 to 54.');
+    await codeShards(P.words.concat(P.bis));
+    const R = rank(P, UIX);
+    if (!R.list.length || R.W.every(x => x.none)) return { list: [], total: 0 };
+    const r = title && UC.titles[title];
+    const all = r ? R.list.filter(c => c.d >= r[0] && c.d < r[1]) : R.list;
+    let cursor = 0, queue = [];
+    async function next() {
+      if (queue.length) return queue.splice(0, limit);
+      const top = all.slice(cursor, cursor + Math.max(limit, T.rerank));
+      await codeDocs(top.map(c => c.d));
+      cursor += top.length;
+      for (const c of top) {
+        const row = codeRow(c.d);
+        if (!row) { c.score = 0; continue; }
+        c.row = row;
+        c.score *= 1 + T.prior * (row[4] || 0);
+      }
+      top.sort((a, b) => b.score - a.score || a.d - b.d);
+      queue = top.filter(c => c.row).map(c => ({ type: 'code', id: c.row[3], title: c.row[0], meta: c.row[1], href: codeHref(c.row[3], ''),
+        score: Math.min(100, 100 * c.score / R.ideal), raw: c.score, d: c.d, loc: c.row[3], shard: c.row[5], all: c.all }));
+      return queue.splice(0, limit);
+    }
+    return { list: await next(), next, more: () => !!queue.length || cursor < all.length, total: r ? all.length : R.total, words: P.words, phrases: P.phrases };
+  }
+
+  /* Snippets from the text the Code pages show: titles.js and the title's outline (which text file holds the section),
+     then that file, from the same addresses app-code.js uses, so the browser reuses whichever loaded first. */
+  const R2U = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/';
+  const local = () => /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname || '');
+  const upend = {};
+  function uscript(url, get) {
+    const v = get();
+    if (v) return Promise.resolve(v);
+    if (!upend[url]) upend[url] = new Promise((res, rej) => {
+      const el = document.createElement('script'); el.src = url;
+      el.onload = () => { const x = get(); if (x) res(x); else { delete upend[url]; rej(new Error('Empty data file')); } };
+      el.onerror = () => { delete upend[url]; rej(new Error('Couldn’t load the section text')); };
+      document.body.appendChild(el);
+    });
+    return upend[url];
+  }
+  const udata = name => (UC.dbase || (local() ? 'data/usc/' : R2U + 'data/')) + name + '.js?v=' + (window.LC_VER || '');
+  let RP = '';
+  const uTitles = () => uscript(udata('titles'), () => window.USC_TITLES).then(X => { RP = (X.rp || '') + '&b=' + (X.built || ''); return X; });
+  const shardOf = {};
+  function shardFor(t, key) {
+    if (!shardOf[t]) shardOf[t] = uscript(udata('t' + t), () => (window.USC_T || {})[t]).then(O => {
+      const m = new Map();
+      const walk = ns => { for (const n of ns || []) { if (Array.isArray(n[3])) walk(n[3]); else m.set(String(n[0]), n[3]); } };
+      walk(O.tree);
+      return m;
+    }).catch(e => { delete shardOf[t]; throw e; });
+    return shardOf[t].then(m => m.get(key));
+  }
+  const uText = (t, n) => uscript((UC.tbase || R2U + 'text/') + t + '/' + n + '.js?rp=' + RP, () => (window.USC_S || {})[t + '/' + n]);
+  const strip = h => new DOMParser().parseFromString(String(h), 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+
+  // Show only matches found in the section's text. A section the Code pages no longer hold is left out;
+  // one whose text failed to load is counted in items.failed.
+  async function codeSnippets(items, q, opt = {}) {
+    if (!items.length || !UC) return items;
+    const P = parse(q);
+    const idf = w => { const L = ulist(w); return L ? Math.log(1 + (UC.N - L.df + 0.5) / (L.df + 0.5)) : 1; };
+    const batch = items.slice(0, opt.n || 8);
+    try { await uTitles(); } catch { /* titles.js only adds the release point to the text files' addresses */ }
+    const checked = await Promise.all(batch.map(async it => {
+      const i = it.loc.indexOf('/'), t = it.loc.slice(0, i), key = it.loc.slice(i + 1);
+      let sec;
+      try {
+        // the row's text file when the index has it (built from the site's own text), else the title's outline
+        if (Number.isInteger(it.shard)) sec = (await uText(t, it.shard))[key];
+        if (!sec) {
+          const n = await shardFor(t, key);
+          if (n === undefined || n === null) return null;
+          sec = (await uText(t, n))[key];
+        }
+      } catch { return { failed: true }; }
+      if (!sec) return null;
+      // the text first; the heading only when the words are in it alone (the row already shows the heading)
+      const best = pickUnit((sec.b || []).map(x => ({ anchor: x[1] || '', t: strip(x[2] || '') })), P, idf) || pickUnit([{ anchor: '', t: sec.h || '' }], P, idf);
+      if (!best) return null;
+      const { u, marks, exact } = best;
+      const sub = u.anchor ? '(' + u.anchor.split('/').join(')(') + ')' : '';
+      const at = sub ? (/§/.test(it.title) ? '§ ' + key + sub : it.title + sub) : '';
+      const mult = exact ? 1 + T.exact : 1;
+      return { ...it, exact, href: codeHref(it.loc, u.anchor), meta: [it.meta, at].filter(Boolean).join(' · '),
+        snip: snippetHtml(u.t, marks, P.tests.length), raw: it.raw * mult, score: Math.min(100, it.score * mult) };
+    }));
+    const hits = checked.filter(it => it && !it.failed).sort((a, b) => b.raw - a.raw);
+    items.failed = checked.filter(it => it?.failed).length;
+    items.splice(0, items.length, ...hits);
+    return items;
+  }
+
+  window.LexText = { types, search, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list, get UC() { return UC; }, ulist },
+    code: { search: codeSearch, snippets: codeSnippets, ensure: codeEnsure } };
 })();
