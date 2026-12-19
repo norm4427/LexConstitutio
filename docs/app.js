@@ -652,6 +652,7 @@
         <div class="tab-pane" data-pane="cit" hidden>
         <div id="art-ftcites" hidden></div>
         <div id="art-oarefs" hidden></div>
+        <div id="art-nbrs" hidden></div>
         <div id="art-statutes" hidden></div>
           <div id="art-mentions" hidden><h2>Cases and articles mentioned</h2><div class="art-mentions-body"></div></div>
           <p class="muted-line" id="cit-empty" hidden>No citation data is available for this article.</p>
@@ -733,6 +734,8 @@
       el.hidden = false;
     }).catch(() => {});
     const tok = routeToken;
+    // nearest neighbours by shared citations and what they cite (app-scholar-map.js; loads when the Citations tab opens)
+    loadScriptOnce('app-scholar-map.js').then(() => tok === routeToken && window.LexScholarMap.mountArticle(document.getElementById('art-nbrs'), a)).catch(() => {});
     // code sections the article's full text cites (scripts/article_statutes.py, rendered by app-code.js)
     const artStat = loadScriptOnce('app-code.js').then(() => tok === routeToken && window.LexCode.mountArticle(document.getElementById('art-statutes'), a)).catch(() => {});
     Promise.all([articleMentions(a), articleWorksCited(a), articleRefLinks(a), artStat]).then(() => {
@@ -899,6 +902,7 @@
             <div class="publine" style="margin:4px 0 0">${items.length} article${items.length === 1 ? '' : 's'} in the index${years.length ? ` · ${Math.min(...years)}–${Math.max(...years)}` : ''}${citeTotal ? ` · ${fmt(citeTotal)} citation${citeTotal === 1 ? '' : 's'} to these articles` : ''}</div></div></div>
           ${topT.length ? `<div class="ac-row"><span class="ac-k">Focus areas</span><div class="tags">${topT.map(([t, n]) => `<a class="tag" href="${hashFor('search', { topic: t, q: '"' + entry.name + '"' })}" title="${n} of ${items.length} article${items.length === 1 ? '' : 's'} on the site">${esc(topicById[t]?.name)} · ${n}</a>`).join('')}</div></div>` : ''}
           <div class="ac-row" id="author-oa-topics" hidden></div>
+          <div class="ac-row"><a class="link-arrow" href="#/scholarship?f=${encodeURIComponent('s:' + normName(entry.name))}">Scholarship map: who this scholar cites and who cites them →</a></div>
         </div>
         <div id="author-amicus"></div>
         <h2>Articles</h2>
@@ -1985,6 +1989,7 @@
         <div id="case-ftcites"></div>
         <div id="case-circuit"></div>
         <a class="btn btn-ghost btn-sm cc-compare-link" href="${esc(hashFor('circuits/compare', { case: c.id }))}">Compare circuits citing this case</a>
+        <a class="btn btn-ghost btn-sm cc-compare-link" href="#/scholarship?f=${encodeURIComponent('c:' + c.id)}">Scholarship map: articles and scholars on this case</a>
         <div id="case-articles"></div>
         </div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
@@ -3546,7 +3551,8 @@
     if (c.cases.length) secs.push(['cases', `Leading cases <small>${c.nCases > c.cases.length ? `top ${c.cases.length} of ${fmt(c.nCases)}` : ''}</small>`, `<p class="ac-intro">Cases the Supreme Court Database classifies under this provision, ranked by how often later Supreme Court opinions cite them.</p>
       <ol class="mini-list ranked">${c.cases.map(id => { const k = caseById.get(id); if (!k) return ''; const m = I.c[id]; return `<li><a class="t" href="#/case/${esc(id)}">${esc(k.n)}</a><div class="m">${esc(k.cit || '')}${k.y ? ' · ' + k.y : ''}${m ? ` · ${fmt(m[2])} later Supreme Court citations` : ''}</div></li>`; }).join('')}</ol>`]);
     if (c.articles.length) secs.push(['scholarship', `Scholarship <small>${c.nArticles > c.articles.length ? `most cited ${c.articles.length} of ${fmt(c.nArticles)}` : ''}</small>`, `<ol class="mini-list ranked">${c.articles.map(id => { const a = byId.get(id); if (!a) return ''; return `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 2).join(', '))}${a.a && a.a.length > 2 ? ' et al.' : ''} · ${esc(jname(a.j))}${a.y ? ' ' + a.y : ''}${a.c != null ? ` · ${fmt(a.c)} citations` : ''}</div></li>`; }).join('')}</ol>
-      ${c.nArticles > c.articles.length ? `<a class="btn btn-ghost btn-sm ac-all" href="${hashFor('search', { clause: c.id, sort: 'cited' })}">See all ${fmt(c.nArticles)} articles →</a>` : ''}`]);
+      ${c.nArticles > c.articles.length ? `<a class="btn btn-ghost btn-sm ac-all" href="${hashFor('search', { clause: c.id, sort: 'cited' })}">See all ${fmt(c.nArticles)} articles →</a>` : ''}
+      <a class="btn btn-ghost btn-sm ac-all" href="#/scholarship?f=${encodeURIComponent('k:' + c.id)}">Scholarship map →</a>`]);
     if (c.founding.length) secs.push(['founding', 'Founding-era commentary', c.founding.map(p => `<blockquote class="ac-q"><p>${esc(p.t)}</p><footer>${esc(SRC_LABEL[p.s] || p.s)}${p.loc ? ', ' + esc(p.loc) : ''}</footer></blockquote>`).join('')]);
     if (c.statutes.length) secs.push(['statutes', 'Early statutes', `<p class="muted-line" style="margin:0 0 10px">Acts of the first Congresses that put the clause into practice or bear on its early meaning.</p>${c.statutes.map(p => `<blockquote class="ac-q"><p>${esc(p.t)}</p><footer>${esc(p.loc || 'Statutes at Large, vol. 1')}</footer></blockquote>`).join('')}<a class="link-arrow" href="#/library/statutes">All early statutes →</a>`]);
     if ((c.usc || []).length) secs.push(['usc', 'Federal statutes', `<p class="muted-line" style="margin:0 0 10px">Acts of Congress that implement the clause or that the Supreme Court has tested under it.</p><ul>${c.usc.map(s => `<li><a href="#/statutes/${esc(s.id)}">${esc(s.n)}</a></li>`).join('')}</ul>`]);
@@ -4766,7 +4772,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', check: 'scotus', finder: 'scotus', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', states: 'code', incorporation: 'corner', words: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', scholarship: 'search', check: 'scotus', finder: 'scotus', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', states: 'code', incorporation: 'corner', words: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
@@ -4831,6 +4837,7 @@
       case 'rights': { const tk = routeToken; loadScriptOnce('app-rights.js').then(() => { if (tk === routeToken) window.LexRights.view(params); }).catch(() => { app.innerHTML = '<div class="prose"><h1>Couldn\'t load this section</h1><p>Please reload the page.</p></div>'; }); break; }
       case 'words': { const tk = routeToken; loadScriptOnce('app-words.js').then(() => { if (tk === routeToken) window.LexWords.view(params); }).catch(() => { app.innerHTML = '<div class="prose"><h1>Couldn\'t load this section</h1><p>Please reload the page.</p></div>'; }); break; }
       case 'network': if (window.LexNetwork) LexNetwork.view(app, decodeURIComponent(seg.slice(1).join('/'))); else viewNotFound(); break;
+      case 'scholarship': loadScriptOnce('app-scholar-map.js').then(() => LexScholarMap.view(app, params)).catch(() => viewNotFound()); break;   // scholarship map (app-scholar-map.js)
       case 'issue': viewIssue(decodeURIComponent(seg[1] || ''), params); break;
       case 'check': window.LexResearch ? LexResearch.viewCheck() : viewNotFound(); break;
       case 'ask': window.LexAsk ? LexAsk.view(params) : viewNotFound(); break;
