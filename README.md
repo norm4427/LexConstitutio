@@ -358,6 +358,17 @@ python scripts/build_crosslinks.py && python scripts/fulltext_cites.py build && 
 python scripts/build_doctrines.py && python scripts/build_doctrine_statutes.py && python scripts/build_doctrine_texts.py && python scripts/build_scholar_trends.py && python scripts/build_search_v2.py && python scripts/build_downloads.py
 ```
 
+**Journal gap list.** `python scripts/journal_gap.py` lists the American constitutional-law journals the site does not index
+yet (from `ops/westlaw-free-sources.csv`, minus foreign, other-field and online-companion titles) in `ops/journal-gap.csv`,
+ranked by how often the Supreme Court cites them (the `ct-` stubs in `articles.js`), OpenAlex h-index as tie-break with
+`--openalex`; waves of 30 (wave 1 the most cited, wave 2 the core specialist journals). Each wave's routes are checked by hand
+and kept in the script's `ROUTES`; a journal whose con-law works OpenAlex holds well (at least `OA_MIN`, 100) goes through
+OpenAlex, with its own-site route kept in the `site_route` column. `python scripts/journal_gap.py --openalex --apply N`
+appends wave N to `scripts/sources_new.tsv` and prints the ids for `harvest.sh` and `openalex.sh` (which also reads OpenAlex
+rows from `sources_new.tsv`); then run the chain above. Where PowerShell is missing (the cloud), `python
+scripts/build_new_openalex.py [ids]` does `build.ps1`'s work for the OpenAlex rows only, using `build.ps1`'s own taxonomy and
+filters, and writes `data/raw/new_articles.js` for `merge_new.py`. Notes: PLANS/duet-journal-gap.md.
+
 ### Books
 
 `scripts/books.json` holds the curated essentials (`essential: true`) plus about 230 more (`python scripts/books_more.py`).
