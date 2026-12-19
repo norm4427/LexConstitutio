@@ -22,11 +22,16 @@
     if (m) return m[1] === '6' && m[2] === '2' ? 'Supremacy Clause' : `Art. ${roman(m[1])}, cl. ${m[2]}`;
     return id;
   }
-  // State constitution provisions the opinion names: "1970 1.6" -> Ill. Const. 1970, art. I, § 6; "2.9" -> art. II, § 9 (year not stated)
+  // State constitution provisions the opinion names: "1970 1.6" -> Ill. Const. 1970, art. I, § 6; "2.9" -> art. II, § 9 (year not stated).
+  // States not numbered by article and section come as labels: "pt. 1, art. 14" -> Mass. Const. pt. 1, art. 14. An old constitution's
+  // year leads the id: "1902 4.52" -> Va. Const. of 1902, art. IV, § 52 (Illinois writes its year without "of": Ill. Const. 1970).
   function prov(st, p) {
-    const m = /^(?:(\d{4}) )?(\d+)\.(\d+)$/.exec(p);
+    const m = /^(?:(\d{4}) )?(.+)$/.exec(p);
+    if (!m) return p;
     const bb = (court(st) || {}).bb || st.toUpperCase();
-    return m ? `${bb} Const.${m[1] ? ' ' + m[1] : ''}, art. ${roman(m[2])}, § ${m[3]}` : p;
+    const as = /^(\d+)\.(\d+)$/.exec(m[2]);
+    const yr = m[1] ? (st === 'il' ? ` ${m[1]},` : ` of ${m[1]},`) : '';
+    return `${bb} Const.${yr} ${as ? `art. ${roman(as[1])}, § ${as[2]}` : m[2]}`;
   }
   const OPN = { majority: 'Opinion of the court', percuriam: 'Per curiam', plurality: 'Plurality', concurrence: 'Concurrence', part: 'Concurring in part, dissenting in part', dissent: 'Dissent' };
 
@@ -47,6 +52,17 @@
     return loadScriptOnce(`data/state-court-cite/${key}.js`).then(() => window.STATE_CITE[key] || {}).catch(() => ({}));
   }
   const decades = st => Object.entries((court(st) || {}).dec || {}).filter(([, v]) => v[1]).map(([d]) => d).sort().reverse();
+  // the court's landing page: #/state-courts while only one state is built, else #/state-court/<st>
+  const courtBase = st => (SC && Object.keys(SC.courts || {}).length > 1 ? 'state-court/' + st : 'state-courts');
+  // Bluebook: the official reporter names the court ("78 Ill. 2d 511 (1979)"); a regional reporter needs it ("700 A.2d 1 (Del. 1997)").
+  // Courts built before rep/pd were written default to Illinois's.
+  function citeParts(st, cite) {
+    const o = court(st) || {};
+    const rep = o.rep || (st === 'il' ? ['Ill.', 'Ill. 2d'] : []), pd = o.pd ?? (st === 'il' ? 'IL' : '');
+    const m = /^\S+ (.+) \S+$/.exec(cite || '');
+    const isPd = !!pd && new RegExp(`^\\d{4} ${pd} \\d+$`).test(cite || '');
+    return { pd: isPd, court: !isPd && m && !rep.includes(m[1]) ? (o.bb || '') : '' };
+  }
   const caseHref = (st, e) => `#/state-court/${st}/${(e.d || '').slice(0, 4)}/${e.i}`;
 
   function head(crumbs, title, blurb) {
@@ -128,7 +144,7 @@
       const opNames = [...new Set((e.op || []).map(k => OPN[k] || 'Other'))];
       app.innerHTML = `<div class="fade-in"><div class="article${tab ? ' article-wide' : ''}">
         <div>
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/state-courts">State courts</a><span>/</span><a href="#/state-courts">${esc(o.state)}</a><span>/</span><a href="${hashFor('state-courts', { d: dec })}">${esc(dec)}s</a></div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/state-courts">State courts</a><span>/</span><a href="#/${courtBase(st)}">${esc(o.state)}</a><span>/</span><a href="${hashFor(courtBase(st), { d: dec })}">${esc(dec)}s</a></div>
         <h1>${esc(e.n)}</h1>
         <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(o.name)} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · No. ' + esc(e.no) : ''}</div>
         <div class="case-acts" id="sc-cite"></div>
@@ -160,9 +176,11 @@
           <p class="muted-line" style="font-size:13px">Decisions this opinion cites, as CourtListener linked them in the text. Statutes and other courts' decisions are in the opinion text.</p>
         </div>
         </div></div></div>`;
-      // Bluebook: "People v. X, 78 Ill. 2d 511 (1979)"; public-domain citations after 2011 carry no year: "People v. X, 2015 IL 117000, ¶ 12"
+      // Bluebook: "People v. X, 78 Ill. 2d 511 (1979)", "Smith v. Jones, 700 A.2d 1 (Del. 1997)"; public-domain citations carry no
+      // year: "People v. X, 2015 IL 117000, ¶ 12", "State v. X, 2011 VT 12, ¶ 5"
+      const cp = citeParts(st, e.c);
       const citeFor = pin => {
-        if (!/^\d{4} IL \d+$/.test(e.c || '')) return window.LexCite && LexCite.build({ name: e.n, cite: e.c, date: e.d, court: '', pin });
+        if (!cp.pd) return window.LexCite && LexCite.build({ name: e.n, cite: e.c, date: e.d, court: cp.court, pin });
         const b = window.LexCite && LexCite.build({ name: e.n, cite: '1 Ill. 1', date: e.d, court: '' });
         if (!b) return null;
         const tail = `, ${e.c}${pin ? ', ¶ ' + pin : ''}`;
@@ -179,7 +197,7 @@
           const el = app.querySelector('[data-panel="opinion"]');
           const fb = 'The opinion text could not be loaded. CourtListener\'s copy is linked on the Overview tab.';
           const go = () => window.LC_OPINION.show(el, { id: `s/${st}/${id}`, n: e.n }, {
-            file: `${R2}${st}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: /^\d{4} IL /.test(e.c || '') ? '' : `(${(e.d || '').slice(0, 4)})`, citeFor, hashFor, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData, fallback: fb
+            file: `${R2}${st}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: cp.pd ? '' : `(${cp.court ? cp.court + ' ' : ''}${(e.d || '').slice(0, 4)})`, citeFor, hashFor, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData, fallback: fb
           });
           if (window.LC_OPINION) go();
           else loadScriptOnce('app-opinion.js').then(go).catch(() => { el.innerHTML = `<p class="muted-line">${esc(fb)}</p>`; });
@@ -199,6 +217,7 @@
       if (seg[0] === 'state-courts' || !seg[1]) return viewHome(params);
       if (seg[3]) return viewCase(seg[1], seg[2], seg[3], params);
       return viewCourt(seg[1], params);
-    }
+    },
+    _test: { prov, citeParts, courtBase, setCourts: D => { SC = D; } }    // tests/state-courts.cjs
   };
 })();
