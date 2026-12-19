@@ -20,7 +20,7 @@ import doctrine_minor as MN
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'docs', 'data')
 CACHE = os.path.join(ROOT, 'data', 'raw', 'doctrine_texts')
-USC_R2 = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/'
+USC_R2 = 'https://statutes.lexconstitutio.com/usc/'
 OUT = os.path.join(DATA, 'doctrine-texts.js')
 
 def load(name):

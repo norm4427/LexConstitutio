@@ -13,7 +13,7 @@ PARENT = os.path.dirname(ROOT)
 DEST = os.path.join(PARENT, 'pdf-mirror', 'scotus')
 RCLONE = os.path.join(PARENT, 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
 REMOTE = 'r2:opinions/scotus'
-BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/scotus/'   # R2 bucket "opinions"
+BASE = 'https://opinions.lexconstitutio.com/scotus/'   # R2 bucket "opinions"
 OUT = os.path.join(ROOT, 'docs', 'data', 'pdf_mirror.js')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) LexConstitutio-mirror'
 

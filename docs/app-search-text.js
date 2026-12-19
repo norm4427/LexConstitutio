@@ -346,7 +346,7 @@
   /* ------------------------------------------------------------ snippets */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   function opinionFile(it) {
-    if (it.kind === 1) return { id: 'c/' + it.loc.split('/').pop(), file: (FT.cbase || 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/circuit/op/') + it.loc + '.js' };
+    if (it.kind === 1) return { id: 'c/' + it.loc.split('/').pop(), file: (FT.cbase || 'https://opinions.lexconstitutio.com/circuit/op/') + it.loc + '.js' };
     const ix = window.OPINION_INDEX || {};
     return { id: it.loc, file: ((ix.ids || []).includes(it.loc) || !ix.base ? 'data/op/' : ix.base) + it.loc.replace('/', '_') + '.js' };
   }
@@ -567,7 +567,7 @@
 
   /* Snippets from the text the Code pages show: titles.js and the title's outline (which text file holds the section),
      then that file, from the same addresses app-code.js uses, so the browser reuses whichever loaded first. */
-  const R2U = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/';
+  const R2U = 'https://statutes.lexconstitutio.com/usc/';
   const local = () => /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname || '');
   const upend = {};
   function uscript(url, get) {

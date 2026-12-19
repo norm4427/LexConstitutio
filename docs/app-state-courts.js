@@ -6,7 +6,7 @@
 (function () {
   const C = window.LexCore;
   const { app, esc, fmt, hashFor, loadData, loadScriptOnce, courtSwitch, fmtDate } = C;
-  const R2 = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/state/op/';
+  const R2 = 'https://opinions.lexconstitutio.com/state/op/';
   const SRC = '<span style="font-size:13px;color:var(--ink-3)">Source: <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a> (Free Law Project); the opinions are public domain. Which decisions are constitutional is found by a word search, not by an editor.</span>';
   const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth',
     'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third',

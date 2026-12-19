@@ -48,7 +48,7 @@ CACHE = os.path.join(RAW, 'mentions.jsonl.gz')
 RESCAN = os.path.join(RAW, 'mentions.rescan.jsonl.gz')
 OUT = os.path.join(ROOT, 'docs', 'data', 'ccit')
 FLAGS = os.path.join(ROOT, 'docs', 'data', 'ccit-flags.js')
-R2 = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/circuit/op/'
+R2 = 'https://opinions.lexconstitutio.com/circuit/op/'
 MAXROWS = 15
 MAJ = {'majority', 'percuriam', 'plurality', 'combined', 'lead', ''}
 

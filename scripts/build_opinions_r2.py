@@ -24,7 +24,7 @@ RCLONE = os.path.join(os.path.dirname(PARENT), 'rclone-v1.76.0-windows-amd64', '
 if not os.path.exists(RCLONE):   # elsewhere (e.g. the GitHub Actions refresh): rclone on PATH, remote "r2" set by RCLONE_CONFIG_R2_* variables
     RCLONE = shutil.which('rclone') or 'rclone'
 REMOTE = 'r2:opinions/scotus/op'
-BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/scotus/op/'   # R2 bucket "opinions", gzip-encoded
+BASE = 'https://opinions.lexconstitutio.com/scotus/op/'   # R2 bucket "opinions", gzip-encoded
 
 
 def parse_vols(spec):

@@ -8,7 +8,7 @@
 (function () {
   const C = window.LexCore;
   const { esc, fmt, hashFor, fmtDate } = C;
-  const R2 = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/';
+  const R2 = 'https://statutes.lexconstitutio.com/usc/';
   const base = () => window.USC_HIST_BASE || R2;
   const pend = {};
   function script(url, get) {

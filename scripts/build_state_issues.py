@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'data', 'state_issues.json')
 OUT = os.path.join(ROOT, 'docs', 'data', 'state-issues.js')
 CACHE = os.path.join(ROOT, 'data', 'raw', 'state_issues')
-R2 = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/'
+R2 = 'https://statutes.lexconstitutio.com/usc/'
 
 STATES = {'AL': 'Alabama', 'AK': 'Alaska', 'AZ': 'Arizona', 'AR': 'Arkansas', 'CA': 'California', 'CO': 'Colorado', 'CT': 'Connecticut',
           'DE': 'Delaware', 'DC': 'District of Columbia', 'FL': 'Florida', 'GA': 'Georgia', 'HI': 'Hawaii', 'ID': 'Idaho', 'IL': 'Illinois',

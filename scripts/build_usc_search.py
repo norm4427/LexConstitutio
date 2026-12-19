@@ -47,7 +47,7 @@ D = os.path.join(ROOT, 'docs', 'data')
 RAW = os.path.join(ROOT, 'data', 'raw')
 SRC = os.path.join(RAW, 'usctext_src')
 SITE = os.path.join(RAW, 'uscode', 'shards')
-BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/search/usctext/'
+BASE = 'https://opinions.lexconstitutio.com/search/usctext/'
 REMOTE = 'r2:opinions/search/usctext/'
 GOV = 'https://www.govinfo.gov/'
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build script)'}
@@ -110,7 +110,7 @@ def download(only):
 
 # ---------------------------------------------------------------- the site's own text, from its R2 mirror
 
-SITE_R2 = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/'   # app-code.js R2 (bucket "statutes")
+SITE_R2 = 'https://statutes.lexconstitutio.com/usc/'   # app-code.js R2 (bucket "statutes")
 
 
 def leaves(nodes):

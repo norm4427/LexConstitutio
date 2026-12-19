@@ -8,7 +8,7 @@
 (function () {
   const C = window.LexCore;
   const { app, esc, fmt, hashFor, fmtDate } = C;
-  const R2 = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/usc/';   // R2 bucket "statutes", gzip-encoded
+  const R2 = 'https://statutes.lexconstitutio.com/usc/';   // R2 bucket "statutes", gzip-encoded
   const RULES = { App: ['Fed. R. App. P.', 'Federal Rules of Appellate Procedure', 'frap'], Civil: ['Fed. R. Civ. P.', 'Federal Rules of Civil Procedure', 'frcp'],
     Evid: ['Fed. R. Evid.', 'Federal Rules of Evidence', 'fre'], Crim: ['Fed. R. Crim. P.', 'Federal Rules of Criminal Procedure', 'frcrmp'] };
   const COURTS = { sc: 'Supreme Court', ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.', ca4: '4th Cir.', ca5: '5th Cir.', ca6: '6th Cir.', ca7: '7th Cir.',

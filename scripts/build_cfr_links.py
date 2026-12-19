@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 RAW = os.path.join(ROOT, 'data', 'raw', 'cfr_links')
 OUT = os.path.join(ROOT, 'docs', 'data', 'cfr')
-STAT = 'https://pub-5930371dc67b4fc1a53cbb336a43c187.r2.dev/'
+STAT = 'https://statutes.lexconstitutio.com/'
 UA = {'User-Agent': 'LexConstitutio-build/1.0', 'Accept-Encoding': 'gzip'}
 FIRST_YEAR = 1936
 OP_BIT = {'majority': 1, 'lead': 1, 'combined': 1, 'per_curiam': 1, 'percuriam': 1, 'concurrence': 2, 'concurring': 2,

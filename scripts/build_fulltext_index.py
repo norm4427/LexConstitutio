@@ -36,7 +36,7 @@ from multiprocessing import Pool
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'docs', 'data')
 RAW = os.path.join(ROOT, 'data', 'raw')
-BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/search/optext/'
+BASE = 'https://opinions.lexconstitutio.com/search/optext/'
 K1, B = 1.2, 0.75
 LEVELS = 31                 # impact levels 1..31
 REFS = 3                    # places kept per (word, opinion)
@@ -404,7 +404,7 @@ def main():
             f.write(s)
         dbytes += len(s)
     meta = {'v': 1, 'N': N, 'avgdl': round(avgdl, 1), 'cap': cap, 'shards': nb, 'block': DOCBLOCK, 'levels': LEVELS,
-            'k1': K1, 'b': B, 'base': base, 'cbase': 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/circuit/op/', 'built': time.strftime('%Y-%m-%d'),
+            'k1': K1, 'b': B, 'base': base, 'cbase': 'https://opinions.lexconstitutio.com/circuit/op/', 'built': time.strftime('%Y-%m-%d'),
             'counts': {'scotus': sum(1 for d in docs if d[3] == 0), 'circuit': sum(1 for d in docs if d[3] == 1), 'phrases': len(bi)}}
     with open(os.path.join(D, 'optext-meta.js'), 'w', encoding='utf-8', newline='') as f:
         f.write('window.OPTEXT_META=' + json.dumps(meta, separators=(',', ':')) + ';')
