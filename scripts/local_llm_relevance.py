@@ -21,7 +21,7 @@ OUT = 'data/raw/lrc'
 STORE = f'{OUT}/relevance.json'
 PAUSE = f'{OUT}/PAUSED'
 MODEL = 'qwen3:8b'
-SPECIALIST = {'djclpp', 'scr'}
+SPECIALIST = {'djclpp', 'scr', 'pajcl', 'falr'}
 CONLAW = re.compile(r'constitution|first amendment|second amendment|fourth amendment|fifth amendment|sixth amendment|eighth amendment|'
                     r'ninth amendment|tenth amendment|eleventh amendment|thirteenth amendment|fourteenth amendment|fifteenth amendment|'
                     r'bill of rights|equal protection|due process|establishment clause|free exercise|commerce clause|spending clause|'

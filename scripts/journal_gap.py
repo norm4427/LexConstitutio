@@ -39,7 +39,10 @@ WAVE = 30
 OA_MIN = 100      # OpenAlex works needed to harvest a journal from OpenAlex rather than its own site
 # OpenAlex sources the name search misses (checked by hand: the journal's ISSN and works)
 OPENALEX_IDS = {'Boston College. Law School. Boston College Law Review': 'S48599909',
-                'University of Kansas law review': 'S4210222763'}
+                'University of Kansas law review': 'S4210222763',
+                'Seton Hall legislative journal': 'S5407042570'}    # renamed Seton Hall J. Legis. & Pub. Pol'y (wave 2)
+# OpenAlex sources the name search matches wrongly (another journal of the same name): no OpenAlex route
+NOT_OPENALEX = {'Administrative law journal'}   # S4210218795 is the Korea Administrative Law and Practice Association's
 
 FOREIGN = re.compile(r"canad|europe|british|\benglish|\bu\.?k\.?\b|cambridge|oxford|melbourne|sydney|austral|zealand|irish|ireland|"
                      r"dublin|edinburgh|scot|india|asia|china|chinese|hong kong|korea|taiwan|japan|osgoode|mcgill|ottawa|queen's|"
@@ -234,19 +237,28 @@ def main():
     rows = []
     for c in candidates():
         k = norm(c['title'])
-        if k in site or k in alias or norm(re.sub(r'^the ', '', c['title'], flags=re.I)) in site:
-            continue
+        if (k in site or k in alias or norm(re.sub(r'^the ', '', c['title'], flags=re.I)) in site) and c['title'] not in old:
+            continue      # already indexed; journals listed in an earlier run stay, so the waves keep their members
         keys = bluebook_keys(c['title']) | set(EXTRA_KEYS.get(c['title'], []))
         c['court_cites'] = sum(stubs[x] for x in keys if x in stubs)
         c['court_keys'] = ' '.join(sorted(x for x in keys if stubs.get(x)))
         prev = old.get(c['title'], {})
+        c['old_rank'] = int(prev['rank']) if prev.get('rank') else None
         for f in ('openalex_id', 'openalex_works', 'h_index', 'mean_citedness', 'proposed_route'):
-            c[f] = prev.get(f, '')
+            c[f] = '' if c['title'] in NOT_OPENALEX else prev.get(f, '')
+        c['old_wave'] = prev.get('wave', '')
         rows.append(c)
     rows = [r for r in rows if r['title'] not in DROP]
 
     if '--openalex' in sys.argv:
+        # --wave N: look up only the journals of wave N in the last list (keeps the other rows' figures, so waves already
+        # applied do not move when OpenAlex's h-index changes)
+        only = sys.argv[sys.argv.index('--wave') + 1] if '--wave' in sys.argv else None
         for r in rows:
+            if only and str(r['old_wave']) != only:
+                continue
+            if r['title'] in NOT_OPENALEX:
+                continue
             s = openalex_id(OPENALEX_IDS[r['title']]) if r['title'] in OPENALEX_IDS else openalex(r['title'])
             if s:
                 r['openalex_id'] = s['id'].rsplit('/', 1)[-1]
@@ -277,8 +289,21 @@ def main():
     rest = [r for r in rows[WAVE:] if r not in core]
     rows = first + core + rest
     for i, r in enumerate(rows):
-        r['rank'] = i + 1
         r['wave'] = 1 if i < len(first) else 2 if i < len(first) + len(core) else (i - len(first) - len(core)) // WAVE + 3
+    # Stable waves: once a list exists, every journal keeps its rank and wave (a wave may already be harvested, and the
+    # journals it added to sources_new.tsv would otherwise drop out and shift every later wave). Journals new to the list
+    # go after the last wave, in the order above.
+    if any(r['old_rank'] for r in rows):
+        kept = sorted((r for r in rows if r['old_rank']), key=lambda r: r['old_rank'])
+        for r in kept:
+            r['wave'] = int(old[r['title']]['wave'])
+        fresh = [r for r in rows if not r['old_rank']]
+        last = max(r['wave'] for r in kept)
+        for i, r in enumerate(fresh):
+            r['wave'] = last + 1 + i // WAVE
+        rows = kept + fresh
+    for i, r in enumerate(rows):
+        r['rank'] = i + 1
         rt = ROUTES.get(r['title'])
         if rt:
             r.update(id=rt[0], route=rt[1], host=rt[2], set=rt[3], licence=rt[4], checked=rt[5])
@@ -403,6 +428,45 @@ for _t, _id, _route, _host, _set in [
     ('Tennessee law review', 'tennlr', 'openalex', 'tennesseelawreview.org', ''),
 ]:
     ROUTES[_t] = (_id, _route, _host, _set, _LIC + _host, _C)
+
+# Wave 2 routes (the core specialist journals), checked 2026-12-19: Digital Commons sets from OpenAlex's landing pages
+# (journal_gap.py --openalex) or a web search showing the repository's /<set>/volN pages; WordPress sites from a web search
+# showing ?p= or /YYYY/MM/DD/ post addresses. The cloud could not open these hosts (nor web.archive.org), so the PC confirms
+# each on its first harvest; a 403, login or bot check there means drop the journal and say so. Journals with neither,
+# and fewer than OA_MIN OpenAlex works, get no route (own site only, listed for a site scraper later).
+_C2 = '2026-12-19 OpenAlex landing pages / web search'
+for _t, _id, _route, _host, _set in [
+    ('Constitutional law journal', 'conlj', 'openalex', 'unknown (Seton Hall Constitutional Law Journal, 1990-2001?)', ''),
+    ('The American journal of jurisprudence', 'ajj', 'oai', 'scholarship.law.nd.edu', 'ajj'),
+    ('Supreme Court Economic Review', 'scer', 'openalex', 'www.journals.uchicago.edu/toc/scer', ''),
+    ('University of Pennsylvania journal of constitutional law', 'pajcl', 'oai', 'scholarship.law.upenn.edu', 'jcl'),
+    ('Saint Louis University public law review', 'slupl', 'oai', 'scholarship.law.slu.edu', 'plr'),
+    ('Texas Journal on Civil Liberties & Civil Rights', 'txjclcr', 'openalex', 'www.utexas.edu/law/journals/tjclcr', ''),
+    ('Washington University jurisprudence review', 'wujur', 'oai', 'openscholarship.wustl.edu', 'law_jurisprudence'),
+    ('Texas Review of Law & Politics', 'trolp', 'openalex', 'trolp.org', ''),
+    ('University of St. Thomas Journal of Law & Public Policy', 'stjlpp', 'oai', 'ir.stthomas.edu', 'ustjlpp'),
+    ('First Amendment Law Review', 'falr', 'oai', 'scholarship.law.unc.edu', 'falr'),
+    ('Harvard journal on legislation', 'hjl', 'wp', 'journals.law.harvard.edu/jol', 'posts'),
+    ('Stanford Journal of Civil Rights & Civil Liberties', 'sjcrcl', 'openalex', 'unknown (Stanford Law School)', ''),
+    ('Administrative law journal', 'adlj', 'openalex', 'unknown (Administrative Law Journal of the American University)', ''),
+    ('The Journal of law & politics', 'jlpol', 'openalex', 'www.lawandpolitics.org', ''),
+    ('Journal of the National Association of Administrative Law Judges', 'naalj', 'oai', 'digitalcommons.pepperdine.edu', 'naalj'),
+    ('George Mason University civil rights law journal', 'gmucrlj', 'openalex', 'www.law.gmu.edu/gmucrlj', ''),
+    ('Seton Hall legislative journal', 'shlj', 'oai', 'scholarship.shu.edu', 'shlj'),
+    ('New York University journal of legislation and public policy', 'nyujlpp', 'wp', 'nyujlpp.org', 'posts'),
+    ('Alabama civil rights & civil liberties law review', 'acrcl', 'oai', 'scholarship.law.ua.edu', 'ualaw_acrcl'),
+    ('Cardozo public law, policy, and ethics journal', 'cplpej', 'oai', 'larc.cardozo.yu.edu', 'cplpej'),
+    ('Cato Supreme Court review', 'catoscr', 'openalex', 'www.cato.org/supreme-court-review', ''),
+    ('Hamline journal of public law', 'hamjpl', 'oai', 'digitalcommons.hamline.edu', 'jplp'),
+    ('Mid-Atlantic Journal on Law and Public Policy', 'majlpp', 'openalex', 'unknown', ''),
+    ('Syracuse Journal of Legislation and Policy', 'syrjlp', 'openalex', 'unknown (Syracuse University College of Law)', ''),
+    ('Temple political & civil rights law review', 'tpcrlr', 'openalex', 'unknown (Temple University Beasley School of Law)', ''),
+    ('Texas administrative law journal', 'txadlj', 'openalex', 'unknown', ''),
+    ('The federal courts law review', 'fclr', 'wp', 'www.fclr.org', 'posts'),
+    ('The Georgetown journal of law & public policy', 'gjlpp', 'wp', 'www.law.georgetown.edu/public-policy-journal', 'posts'),
+    ('The Kansas journal of law & public policy', 'kjlpp', 'wp', 'lawjournal.ku.edu', 'posts'),
+]:
+    ROUTES[_t] = (_id, _route, _host, _set, _LIC + _host, _C2)
 
 if __name__ == '__main__':
     main()
