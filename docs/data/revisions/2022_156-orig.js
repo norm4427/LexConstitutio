@@ -1,0 +1,1 @@
+window.REVISIONS=window.REVISIONS||{};window.REVISIONS["2022/156-orig"]={"v":1,"id":"2022/156-orig","slip":"https://www.supremecourt.gov/opinions/22pdf/156orig_k5fl.pdf","later":"https://www.supremecourt.gov/opinions/22pdf/598us1r11_ca7d.pdf","k":"pp","cite":"598 U.S. 218","ops":["Opinion of the Court (Justice Kavanaugh)"],"n":{"w":0,"p":0,"r":13,"x":1},"words":2704,"ch":[]};

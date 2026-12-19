@@ -246,7 +246,8 @@
     c: { one: 'case', href: id => `#/case/${id}?tab=citations` },
     d: { one: 'doctrine', href: id => `#/doctrines/${id}`, feed: id => 'doctrine-' + id },
     s: { one: 'statute', href: id => `#/statutes/${id}` },
-    p: { one: 'circuit split', href: id => `#/split/${id}`, feed: () => 'circuit-splits' }
+    p: { one: 'circuit split', href: id => `#/split/${id}`, feed: () => 'circuit-splits' },
+    r: { one: 'regulation', href: id => `#/code/cfr/${id}` }
   };
   const FLAGS = { r: 'Overruled', p: 'Overruled in part', o: 'Limited', y: 'Questioned' };
   const CERT = { P: 'is pending', D: 'was denied', G: 'was granted', R: 'was granted and decided without argument', V: 'was granted; the judgment was vacated and sent back', X: 'was dismissed' };
@@ -275,7 +276,20 @@
     }));
   }
   function digest(keys) {
-    return Promise.all([...new Set(keys.map(shardOf))].map(loadShard)).then(() => window.FOLLOW || {});
+    const regs = keys.filter(k => k[0] === 'r'), rest = keys.filter(k => k[0] !== 'r');
+    return Promise.all([Promise.all([...new Set(rest.map(shardOf))].map(loadShard)), regs.length ? regSigs(regs) : null])
+      .then(([, R]) => R ? Object.assign({}, window.FOLLOW || {}, R) : (window.FOLLOW || {}));
+  }
+  // CFR parts (r:<title>/<part>) aren't in the digest: their signature comes from the eCFR's version history
+  // (app-cfr-history.js), asked at most every six hours per part and kept in this browser
+  const REG = 'cl-follow-cfr', REG_TTL = 6 * 36e5;
+  function regSigs(keys) {
+    const cache = read(REG), out = {}, need = [];
+    keys.forEach(k => { const c = cache[k]; if (Array.isArray(c) && Date.now() - c[1] < REG_TTL) out[k] = c[0]; else need.push(k); });
+    if (!need.length) return Promise.resolve(out);
+    const M = window.LexCFRMore ? Promise.resolve(window.LexCFRMore) : window.LexCore ? window.LexCore.loadScriptOnce('app-cfr-history.js').then(() => window.LexCFRMore) : Promise.reject(new Error('no reader'));
+    return M.then(X => Promise.all(need.map(k => X.signature(k.slice(2)).then(sig => { out[k] = sig; cache[k] = [sig, Date.now()]; }).catch(() => {}))))
+      .catch(() => {}).then(() => { write(REG, cache); return out; });
   }
 
   /* ---------------------------------------------------------------- what changed */
@@ -284,6 +298,7 @@
     const out = [], kind = k[0];
     if (!was) return out;
     if (!now && kind === 'c') now = [0, 0, ''];   // the digest leaves out cases nothing cites or flags
+    if (!now && kind === 'r') return out;          // the eCFR couldn't be asked this time
     if (!now) return [{ k: 'neg', t: 'No longer in the site’s data' }];
     if (kind === 'c') {
       if (now[0] > was[0]) out.push({ k: 'new', t: `${plural(now[0] - was[0], 'more Supreme Court decision')} cite${now[0] - was[0] === 1 ? 's' : ''} it` });
@@ -297,6 +312,13 @@
       if (was[4] && now[4] && was[4] !== now[4]) out.push({ k: 'new', t: 'Its governing texts were revised' });
     } else if (kind === 's') {
       if (now[0] > was[0]) out.push({ k: 'new', t: `${plural(now[0] - was[0], 'more Supreme Court case')}${now[1] && (!was[1] || now[1][0] !== was[1][0]) ? `, newest ${now[1][1]} (${now[1][2]})` : ''}`, href: now[1] && `#/case/${now[1][0]}` });
+    } else if (kind === 'r') {
+      // [latest effective date, latest published date, change dates since 2017]
+      if (now[1] > was[1] || now[2] > was[2]) {
+        const soon = now[0] > new Date().toISOString().slice(0, 10);
+        const n = Math.max(1, now[2] - was[2]);
+        out.push({ k: 'new', t: `${n > 1 ? plural(n, 'new change') + ' in the eCFR' : 'Changed in the eCFR'}; ${soon ? 'the latest takes effect' : 'latest effective'} ${day(now[0] + 'T12:00:00')}`, href: `#/code/cfr/${k.slice(2)}/history` });
+      }
     } else if (kind === 'p') {
       if (now[0] !== was[0]) out.push({ k: 'new', t: `Circuits on each side now ${side(now[0]).join(' to ')} (was ${side(was[0]).join(' to ')})` });
       if (now[1] > was[1]) out.push({ k: 'new', t: `${plural(now[1] - was[1], 'more decision')} note${now[1] - was[1] === 1 ? 's' : ''} the split${now[2] ? `; latest ${now[2][2]} (${COURT(now[2][1])}, ${day(now[2][0] + 'T12:00:00')})` : ''}` });
@@ -342,7 +364,13 @@
   function withChanges() {
     const list = followed();
     if (!list.length) return Promise.resolve([]);
-    return digest(list.map(it => it.key)).then(D => syncCases(list, D).map(it => Object.assign(it, { now: D[it.key], ch: changes(it.key, it.b, D[it.key]) })));
+    return digest(list.map(it => it.key)).then(D => {
+      const F = read(KEY);
+      let dirty = false;
+      list.forEach(it => { if (it.key[0] === 'r' && !it.b && D[it.key] && F[it.key]) { it.b = F[it.key].b = D[it.key]; dirty = true; } });
+      if (dirty) write(KEY, F);
+      return syncCases(list, D).map(it => Object.assign(it, { now: D[it.key], ch: changes(it.key, it.b, D[it.key]) }));
+    });
   }
   function setSeen(keys, D) {
     const F = read(KEY);
@@ -438,7 +466,7 @@
       // the case list above already shows Supreme Court changes; add only what it doesn't say
       const caseNews = rows.filter(r => r.key[0] === 'c').map(r => Object.assign({}, r, { ch: r.ch.filter(x => x.cc) })).filter(r => r.ch.length);
       const nCh = others.filter(r => r.ch.length).length + caseNews.length;
-      const groups = [['d', 'Doctrines'], ['s', 'Statutes'], ['p', 'Circuit splits']];
+      const groups = [['d', 'Doctrines'], ['s', 'Statutes'], ['r', 'Regulations'], ['p', 'Circuit splits']];
       const row = r => {
         const K = KINDS[r.key[0]], id = r.key.slice(2);
         const feed = K.feed && window.FEEDS && window.FEEDS.feeds.some(f => f.id === K.feed(id)) ? K.feed(id) : '';
@@ -448,9 +476,9 @@
       host.innerHTML = `<section class="lfw-section">
         ${caseNews.length ? `<h2>Courts of appeals news for followed cases</h2><ul class="mini-list lcf-following">${caseNews.map(r => `<li><a class="t" href="${esc(KINDS.c.href(r.key.slice(2)))}">${esc(r.l)}</a>${changeHtml(r.ch)}</li>`).join('')}</ul>` : ''}
         ${groups.map(([k, h]) => { const rs = others.filter(r => r.key[0] === k); return rs.length ? `<h2>${h}</h2><ul class="mini-list lcf-following">${rs.map(row).join('')}</ul>` : ''; }).join('')}
-        ${others.length || caseNews.length ? `<div class="toolbar"><div class="count"><b>${fmt(others.length)}</b> doctrines, statutes and splits followed · <b>${fmt(nCh)}</b> with changes</div>
+        ${others.length || caseNews.length ? `<div class="toolbar"><div class="count"><b>${fmt(others.length)}</b> doctrines, statutes, regulations and splits followed · <b>${fmt(nCh)}</b> with changes</div>
           ${nCh ? '<button class="btn btn-ghost btn-sm" id="lfw-seen-all">Mark these as seen</button>' : ''}</div>` : ''}
-        <p class="attrib">${others.length ? '' : 'You can also follow a doctrine, a major federal statute or a circuit split from the “Follow” button on its page. '}Changes are worked out from the site’s data (cases and articles in each doctrine, cases on each statute, the circuits on each side of a split, decisions noting it and petitions to the Supreme Court, and courts of appeals decisions citing followed cases), compared with what it held when you followed each one or last marked it seen. Nothing is sent anywhere. For alerts outside the site, use the <a href="#/data">feeds</a>.</p>
+        <p class="attrib">${others.length ? '' : 'You can also follow a doctrine, a major federal statute, a part of the Code of Federal Regulations or a circuit split from the “Follow” button on its page. '}Changes are worked out from the site’s data (cases and articles in each doctrine, cases on each statute, the circuits on each side of a split, decisions noting it and petitions to the Supreme Court, courts of appeals decisions citing followed cases, and the eCFR's record of changes to followed regulations), compared with what it held when you followed each one or last marked it seen. Nothing is sent anywhere. For alerts outside the site, use the <a href="#/data">feeds</a>.</p>
       </section>`;
       host.querySelectorAll('[data-lfw-x]').forEach(b => b.addEventListener('click', () => { const G = read(KEY); delete G[b.dataset.lfwX]; write(KEY, G); section(host); check(true); }));
       const all = host.querySelector('#lfw-seen-all');

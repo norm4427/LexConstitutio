@@ -1,0 +1,1 @@
+window.REVISIONS=window.REVISIONS||{};window.REVISIONS["2024/23-970"]={"v":1,"id":"2024/23-970","slip":"https://www.supremecourt.gov/opinions/24pdf/23-970_2dq3.pdf","later":"https://www.supremecourt.gov/opinions/24pdf/604us1r04_k5fm.pdf","k":"pp","cite":"604 U.S. 20","ops":["Per Curiam, concurring"],"n":{"w":0,"p":0,"r":0,"x":1},"words":316,"ch":[]};

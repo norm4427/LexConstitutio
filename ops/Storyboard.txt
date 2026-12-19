@@ -25,7 +25,8 @@ Features track
 1b. move bulk files to R2 behind Cloudflare: the site is about 1.1 GB, over GitHub Pages' 1 GB limit. Cloudflare is in
    front of the site since Dec 19; next give an R2 bucket a custom domain (data.lexconstitutio.com) and serve the biggest
    data files from it. After the per-case files (M)
-2. finish full-text search: core done; left: U.S. Code text search (PC build), article texts only where licensed (M)
+2. finish full-text search: core done; U.S. Code text search ready (PR 54, held: PC uploads its 38 MB index to R2, then
+   merge). Left after that: article texts only where licensed (M)
 3. citator gaps: hand-checked sample, Lochner (repudiated, gray) and Collector v. Hubbard (overruled in part) live Dec 19.
    Left: PC rescan of the circuit citator with the two matching fixes (about 120 decisions turn red) (S, PC)
 4. opinion reader coverage: fetch fix and parser fixes merged Dec 19. Left (PC): build_opinions_slip.py --fetch, then
@@ -33,12 +34,12 @@ Features track
    so about 14,600 older opinions stay without text for now
 6. circuit courts phase 4: review signals, unpublished and en banc labels, quoted tests live Dec 19. Left: run
    build_split_signals.py on the PC (shards), then older years (Major Project below)
-7. then, in order: scholarship maps (L; article-to-article Cites / Cited by lists live Dec 19); doctrine evolution for
-   more doctrines and argument maps (L; Second Amendment, Establishment and Free Exercise live Dec 19, PC check of their
-   other 18 quotes left); structured article summaries (M, local model); interpretive-method tags (L, local model);
-   justice profiles (M); statute history (L, PC only); oral argument transcripts (code live Dec 19; PC builds the text
-   and uploads 101 MB to R2, then set TEXT_BASE; vote models still use the old extraction); research assistant phase 3
-   (L, approved Dec 11-14)
+7. then, in order: argument maps (L; "How the test changed" is live for 12 doctrines, all quotes checked, Dec 19);
+   structured article summaries (M, local model); interpretive-method tags (L, local model); statute history (code live
+   Dec 19, tabs appear once data is on R2; PC uploads the pilot titles from duet/statute-history-data, then the full Code
+   run); oral argument transcripts (code live Dec 19; PC builds the text and uploads 101 MB to R2, then set TEXT_BASE;
+   vote models still use the old extraction); research assistant phase 3 (L, approved Dec 11-14). Scholarship map
+   (rerun its script when article citation data is rebuilt) and justice profiles live Dec 19
 
 Content track: free sources that Westlaw sells (Dec 18 check: about 19% of Westlaw's 4,278 legal titles have free
 public-domain equivalents and about 28% are journals we can only index and link; per-title list in
@@ -46,12 +47,15 @@ ops/westlaw-free-sources.csv)
 1. state appellate case law: state supreme and appellate court opinions from CourtListener bulk data, constitutional
    cases first, in the circuit-case format with citing references; no West headnotes (L; the biggest free gap, covers about
    50 Westlaw databases). Illinois pilot code ready (PR 50, not merged): PC builds the data from CourtListener bulk
-   files, checks 60 samples, uploads to R2, then squash-merge. static.case.law is off limits (robots.txt)
+   files, checks 60 samples, uploads to R2, then squash-merge. Eight more states (PR 61) and the Illinois Constitution
+   (PR 64) are stacked on it and merge after it. static.case.law is off limits (robots.txt)
 2. federal bills, public laws, Statutes at Large and legislative history (committee reports, Congressional Record) from
-   govinfo and congress.gov, linked to U.S. Code sections; shares work with statute history (M to L; PC only)
+   govinfo and congress.gov, linked to U.S. Code sections: code live Dec 19 with statute history (each law's bill, reports
+   and Record); data needs the PC runs above (M to L; PC only)
 3. more constitutional-law journals: gap list of 215 missing journals done (ops/journal-gap.csv); wave 1 added 1,544
-   articles from 16 journals (Dec 19). Left (PC): journal_gap.py for GWU, Temple, Wayne and Alabama (their sites refused the
-   cloud) and the relevance check on 901 waiting articles; then the next waves (M per wave)
+   articles from 16 journals, wave 2 added 768 from 7 journals (Dec 19). Left (PC): journal_gap.py for GWU, Temple, Wayne
+   and Alabama; harvest of 12 wave-2 journals with their own sites; relevance check on 901 + 160 waiting articles; then
+   build_crosslinks.py, fulltext_cites.py build, build_seo.py; waves 3 to 8 after that (M per wave)
 - not worth it for now: state trial filings and dockets (no comprehensive free source), federal trial filings beyond RECAP
   (quota), West editorial material (never free), foreign law. Administrative codes and agency decisions are reconsidered
   in the expansion backlog below.
@@ -70,8 +74,7 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 
 NEW FEATURE IDEAS (ranked; not yet scheduled)
 - state constitutions, starting with Illinois: text, amendments, links to state high-court cases (M to L; state constitution texts)
-- historical-analogue finder: early statutes in the library sorted by subject for Bruen-style history tests; link out to Duke's gun-law repository rather than copy it (M)
-- opinion revision tracker: changes between slip opinions and later prints (M; supremecourt.gov slip opinions and preliminary prints)
+- opinion revision tracker: live Dec 19 for 99 cases; PC: add build_revisions.py --all to the daily jobs after scotus_daily.py
 
 
 IN PROGRESS
@@ -104,9 +107,10 @@ Lower effort / higher value first
    text date, then --update --publish) using official bulk data and the eCFR API (https://www.ecfr.gov/developers/documentation/api/v1);
    retain dated snapshots, source links and update status. Add historical annual CFR editions from
    https://www.govinfo.gov/bulkdata/CFR; account for staggered revision dates and historical schema differences.
-3. Bidirectional statute/regulation and case/regulation citation links, including statutory authority notes and Federal
-   Register amendment citations. Reuse existing citation parsers and verify exact section targets.
-4. Regulatory version comparison, effective-date filtering, change history and alerts using existing follow/feed mechanisms.
+3. Bidirectional statute/regulation and case/regulation citation links: live Dec 19 for Supreme Court decisions and
+   authority notes. Left: courts of appeals (build_cfr_links.py --cases --circuits on the PC).
+4. Regulatory version comparison, effective-date filtering, change history and alerts: live Dec 19 since 2017 (eCFR).
+   Left: annual-edition text before 2017 (PC download of GovInfo's yearly zips).
    Distinguish publication, effective, compliance and revision dates; do not imply complete point-in-time coverage from
    annual snapshots alone.
 

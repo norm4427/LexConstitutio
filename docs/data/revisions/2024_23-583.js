@@ -1,0 +1,1 @@
+window.REVISIONS=window.REVISIONS||{};window.REVISIONS["2024/23-583"]={"v":1,"id":"2024/23-583","slip":"https://www.supremecourt.gov/opinions/24pdf/23-583_onjq.pdf","later":"https://www.supremecourt.gov/opinions/24pdf/604us1r03_1qm2.pdf","k":"pp","cite":"604 U.S. 6","ops":["Opinion of the Court (Justice Jackson)"],"n":{"w":0,"p":0,"r":28,"x":5},"words":3417,"ch":[]};

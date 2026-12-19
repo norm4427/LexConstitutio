@@ -11,11 +11,15 @@ old:mlr_mich:S69429964 old:uclrev:S21339052 old:mlr_minn:S120024774 old:vlr:S120
 # journals added later with kind openalex in scripts/sources_new.tsv (e.g. by scripts/journal_gap.py --apply) join the list
 for spec in $(awk -F'\t' '$2=="openalex" && $4 ~ /^S[0-9]+$/ {print "new:"$1":"$4}' scripts/sources_new.tsv); do
   [[ " $SOURCES " == *":${spec#new:}"* || " $SOURCES " == *" new:$(cut -d: -f2 <<< "$spec"):"* ]] || SOURCES="$SOURCES $spec"; done
+# core specialist journals (journal gap list wave 2): every work is fetched, not only the con-law topics, because the whole
+# journal is in scope; build.ps1 / build_new_openalex.py still apply their constitutional-law test to each work
+ALL=" pajcl scer slupl trolp stjlpp jlpol ajj "
 for spec in $SOURCES; do IFS=: read kind id src <<< "$spec"
+  F="primary_location.source.id:$src,topics.id:$T"; [[ "$ALL" == *" $id "* ]] && F="primary_location.source.id:$src"
   [ $# -gt 0 ] && [[ ! " $* " == *" $id "* ]] && continue
   dir=data/raw/openalex/$id; mkdir -p $dir; rm -f $dir/*.json; p=1
   while :; do f=$dir/page-$(printf %03d $p).json
-    for try in 1 2 3; do curl -s -m 120 "https://api.openalex.org/works?filter=primary_location.source.id:$src,topics.id:$T&select=$SEL&per_page=200&page=$p" -o $f && grep -q '"results"' $f && break; sleep 5; done
+    for try in 1 2 3; do curl -s -m 120 "https://api.openalex.org/works?filter=$F&select=$SEL&per_page=200&page=$p" -o $f && grep -q '"results"' $f && break; sleep 5; done
     grep -q '"results": \[\]' $f && { rm -f $f; break; }
     grep -q '"results"' $f || { echo "$id: error on page $p"; head -c 300 $f; rm -f $f; break; }
     p=$((p+1)); [ $p -gt 50 ] && break; sleep 0.2; done

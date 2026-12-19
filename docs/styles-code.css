@@ -211,3 +211,69 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .fr-mini { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; font-size: 14px; }
 .fr-mini em { font-style: normal; font-size: 12.5px; color: var(--ink-3); }
 @media (max-width: 560px) { .fr-h { font-size: 14px; } .fr-tools .input { flex: 1 1 140px; } }
+
+/* Earlier versions and Legislative history tabs (app-usc-history.js, app-leghist.js) */
+.ush-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0; }
+.ush-on, .ush-cmp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 14px; font-size: 14px; }
+.ush-on .input, .ush-cmp .input { width: auto; max-width: 100%; }
+.ush-cmp label { display: inline-flex; align-items: center; gap: 6px; }
+.ush-at { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 8px 12px; margin: 0 0 14px; font-size: 14.5px; border-radius: 0 4px 4px 0; }
+.ush-at p { margin: 4px 0; }
+.ush-tl tr.on td { background: var(--accent-soft); }
+.ush-tl .m, .lh-law .m, .ush-key { color: var(--ink-3); font-size: 13px; }
+.ush-tl td { font-size: 13.5px; }
+.ush-act { white-space: nowrap; }
+.ush-act a { font-size: 13px; }
+.ush-diff ins { background: color-mix(in srgb, #2e9d5b 22%, transparent); text-decoration: none; border-radius: 2px; }
+.ush-diff del { background: color-mix(in srgb, #d04040 20%, transparent); text-decoration: line-through; text-decoration-thickness: 1px; border-radius: 2px; }
+.ush-key ins { background: color-mix(in srgb, #2e9d5b 22%, transparent); text-decoration: none; padding: 0 3px; }
+.ush-key del { background: color-mix(in srgb, #d04040 20%, transparent); padding: 0 3px; }
+.ush-diff .usc-b, .ush-two .usc-b, .ush-tl ~ .usc-b { font-family: var(--serif); font-size: 16px; line-height: 1.6; }
+.ush-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.ush-two h3 { font-size: 14px; margin: 0 0 6px; color: var(--ink-3); }
+.ush-h b { font-family: var(--sans); font-size: 14px; }
+@media (max-width: 640px) { .ush-two { grid-template-columns: 1fr; } .ush-act { white-space: normal; } }
+.lh-law > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-weight: 400; }
+.lh-pl { font-weight: 600; }
+.lh-short { font-style: italic; color: var(--ink-2); }
+.lh-law h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); margin: 14px 0 4px; }
+.lh-title { color: var(--ink); margin: 6px 0; }
+.lh-links a, .lh-law .m2 a, .lh-list a { color: var(--accent); }
+.lh-am { margin: 6px 0; padding-left: 10px; border-left: 3px solid var(--line-2); font-family: var(--serif); font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.lh-list { margin: 4px 0; padding-left: 18px; }
+.lh-list li { margin: 2px 0; }
+.lh-printed { white-space: pre-line; font-size: 13.5px; }
+.lh-more > summary { cursor: pointer; font-size: 13.5px; color: var(--accent); margin: 10px 0 4px; }
+/* CFR part history, versions and links (app-cfr-history.js) */
+.cfrh-hist-link { margin: 4px 0; }
+.cfrh-block { margin-top: 26px; }
+.cfrh-block h2 { font-size: 19px; margin: 0 0 6px; }
+.cfrh-block h2 small { color: var(--ink-3); font-weight: 400; font-size: 14px; }
+.cfrh-dates { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+.cfrh-dates summary { cursor: pointer; color: var(--accent); }
+.cfrh-dates ul { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.cfrh-filter, .cfrh-form { flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cfrh-filter label, .cfrh-form label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.cfrh-filter .input, .cfrh-form .input { flex: 0 1 auto; min-width: 0; width: auto; }
+.cfrh-check input { margin: 0; }
+.cfrh-count { margin: 0 0 0 auto; }
+.cfrh-list { list-style: none; padding: 0; }
+.cfrh-list li { border-top: 1px solid var(--line); padding: 10px 0; }
+.cfrh-list .m, .cfrh-cases .m { font-size: 13px; color: var(--ink-3); margin-top: 3px; overflow-wrap: anywhere; }
+.cfrh-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14.5px; }
+.cfrh-when span { font-size: 13px; color: var(--ink-3); }
+.cfrh-future .cfrh-when b { color: var(--accent); }
+.cfrh-cases .code-regs { margin-top: 6px; }
+.cfrh-sn { font-size: 13px; margin-top: 4px; }
+.cfrh-sn summary { cursor: pointer; color: var(--ink-3); }
+.cfrh-sn p { margin: 4px 0 0; color: var(--ink-2); }
+.cfrh-sec { border-top: 1px solid var(--line); padding: 12px 0 4px; }
+.cfrh-sec h3 { font-size: 15px; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.cfrh-sec p { font-size: 14px; line-height: 1.55; margin: 0 0 8px; overflow-wrap: anywhere; }
+.cfrh-same { color: var(--ink-3); font-style: italic; font-size: 13px !important; }
+.cfrh-sec ins { background: #2e9e4a26; color: inherit; text-decoration: none; border-radius: 3px; padding: 0 1px; }
+.cfrh-sec del { background: #d9534f26; color: var(--ink-2); text-decoration: line-through; border-radius: 3px; padding: 0 1px; }
+[data-theme="dark"] .cfrh-sec ins { background: #3fb95033; }
+[data-theme="dark"] .cfrh-sec del { background: #ff6b6b30; }
+.code-case-cfr { margin-top: 4px; }
+@media (max-width: 560px) { .cfrh-count { margin: 0; flex-basis: 100%; } .cfrh-form label { flex: 1 1 140px; } .cfrh-form .input { flex: 1 1 auto; } }

@@ -500,6 +500,11 @@
       need.push(ctx.loadData('statutes', 'STATUTES').catch(() => null));
       return Promise.all(need).then(([d]) => {
         Reader(panel, c, d, ctx);
+        // "Changed since the slip opinion" note (app-revisions.js), for cases with a slip-to-print comparison
+        if (ctx.loadData && ctx.loadScriptOnce) ctx.loadData('revisions-index', 'REVISIONS_INDEX').then(ix => {
+          if (!ix || !ix.cases || !ix.cases[c.id]) return;
+          return ctx.loadScriptOnce('app-revisions.js').then(() => window.LexRevisions && window.LexRevisions.mount(panel.querySelector('.op-reader'), c, ctx));
+        }).catch(() => {});
       }).catch(e => { panel.innerHTML = `<p class="muted-line">${esc(e.message)}. ${esc(ctx.fallback || 'The opinion is on the Overview tab as a PDF.')}</p>`; });
     }
   };

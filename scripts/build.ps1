@@ -60,7 +60,7 @@ $leaves = $taxonomy | Where-Object { $_.parent }
 $conlawRx = New-Rx ('constitution|first amendment|second amendment|fourth amendment|fifth amendment|sixth amendment|eighth amendment|ninth amendment|tenth amendment|eleventh amendment|thirteenth amendment|fourteenth amendment|fifteenth amendment|bill of rights|equal protection|due process|establishment clause|free exercise|commerce clause|spending clause|separation of powers|supreme court|judicial review|article iii|article ii\b|federalism|free speech|freedom of speech|takings clause|originalis|nondelegation|appointments clause|war powers|habeas|qualified immunity|section 1983|state action|gerrymander|voting rights|unitary executive|anticommandeering|sovereign immunity|justiciab|political question')
 $junkRx = New-Rx '^(front matter|back matter|table of contents|masthead|contents|index|issue information|editorial board|errata|erratum|in memoriam|dedication|foreword|preface|announcement|staff|cover|title page|annual index|board of editors|volume information|books received|notes on contributors|recent publications|books recently published)\b|^volume \d+.*(index|contents)'
 
-$conlawJournals = @('concomm','hclq','wmborj','djclpp','scr')
+$conlawJournals = @('concomm','hclq','wmborj','djclpp','scr','pajcl','falr')
 
 function Clean([string]$s) {
   if (-not $s) { return '' }
