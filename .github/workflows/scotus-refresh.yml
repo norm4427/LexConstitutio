@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       seed_certwatch:
-        description: 'Also walk the Court''s petition dockets (first-time setup for the Petitions page; up to ~4 hours)'
+        description: 'Also walk the Court''s petition dockets (first-time setup for the Petitions page; about 4.5 hours, so run it twice)'
         type: boolean
         default: false
   push:   # TEMP: test runs from the work branch; removed before merging
@@ -73,9 +73,12 @@ jobs:
           ls -la $d
       - name: Petition dockets walk (manual runs that ask for it)
         if: inputs.seed_certwatch
-        run: timeout 230m python -u scripts/cert_watch.py --orders --fetch || true
+        run: |   # this Term and the two before (as the PC's first walk); resumable, so a second manual run finishes a walk cut off here
+          y=$((10#$(date +%y))); [ "$(date +%-m)" -ge 10 ] || y=$((y - 1))
+          if timeout 230m python -u scripts/cert_watch.py --orders --fetch --terms $((y - 2)) $((y - 1)) $y; then date -u +%F > data/raw/certwatch/WALK_DONE; fi
       - name: Refresh
         run: |
+          [ -f data/raw/certwatch/WALK_DONE ] || export LC_CERTWATCH_READY=0   # Petitions page waits for a complete first walk
           if [ "$COMMIT" = yes ]; then
             python -u scripts/scotus_daily.py
           else

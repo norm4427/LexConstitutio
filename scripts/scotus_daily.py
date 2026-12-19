@@ -285,7 +285,7 @@ def certwatch_files():
 def run_certwatch():
     """Cert watch (scripts/cert_watch.py --daily): new order lists, new petitions and the pending petitions they acted on, then
     the Petitions page data. Returns True if any certwatch file changed."""
-    if not os.path.exists('data/raw/certwatch/state.json'):
+    if not os.path.exists('data/raw/certwatch/state.json') or os.environ.get('LC_CERTWATCH_READY') == '0':   # 0: the GitHub Actions walk is unfinished
         say('  cert_watch.py: first walk not run yet; skipped')
         return False
     r = run([sys.executable, 'scripts/cert_watch.py', '--daily'], check=False)
