@@ -85,7 +85,7 @@
   }
   function notYet(title) {
     app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>Circuit courts</span>', title,
-      'The courts of appeals section is being built from CourtListener\'s bulk data: published opinions since 2010. Cases appear here as each court and year is processed.')}
+      'Published federal courts of appeals opinions from 2010 onward (sourced from CourtListener). Coverage expands as additional courts and years are indexed.')}
       <div class="wrap cc-body"><div class="cc-grid">${ORDER.map(k => `<div class="cc-court"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span></div>`).join('')}</div></div></div>`;
   }
 

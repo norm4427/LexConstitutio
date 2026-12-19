@@ -71,7 +71,7 @@
         <div class="ac-layout sk-layout"><div>
           <div class="sk-tools"><form id="sk-form" class="cc-search"><input class="input" id="sk-q" type="search" value="${esc(params.get('q') || '')}" placeholder="Search the constitution…" aria-label="Search the constitution"></form>
             <nav class="sk-jump" aria-label="Articles"><a href="#sk-g-pre" data-jump>Preamble</a>${K.arts.map(a => `<a href="#sk-g-${a.n}" data-jump title="${esc(a.t)}">${a.r}</a>`).join('')}<a href="#sk-g-ts" data-jump>Schedule</a></nav></div>
-          ${CI ? '' : `<p class="muted-line sk-note">The Illinois Supreme Court decisions that cite each section appear here once the state court data is built.</p>`}
+          ${CI ? '' : `<p class="muted-line sk-note">State court citations for each section are currently unavailable.</p>`}
           <div class="ac-text">${body || '<div class="empty"><h3>No section matches</h3><p>Try other words.</p></div>'}</div>
           <section class="sk-more">
             <h2>Amendments proposed since 1970</h2>
@@ -124,7 +124,7 @@
           <ul class="cc-sclist">${shown.map(r => `<li><a href="${caseHref(st, r)}"><i>${esc(r[2])}</i></a> <span class="muted">${esc([r[3], fmtDate(r[1])].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>
           ${rows.length > shown.length ? `<p><a class="btn btn-sm" href="${C.hashFor(`state-constitution/${st}/${y}/${id}`, { all: '1' })}">Show all ${fmt(rows.length)}</a></p>` : ''}`
           : '<p class="muted-line">No decision in the state court index names this section.</p>')
-        : '<p class="muted-line">The Illinois Supreme Court decisions that cite this section appear here once the state court data is built.</p>'}
+        : '<p class="muted-line">State court citations for this section are currently unavailable.</p>'}
         <p class="muted-line cc-src">${credit(K)}</p>
       </div></div></div>`;
       const b = app.querySelector('.sk-copy');
@@ -146,7 +146,7 @@
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/state-constitution/${st}">${esc(K.state)} Constitution</a><span>/</span><span>Constitution of ${esc(y)}</span>`, `${esc(K.state)} Constitution of ${esc(y)}`,
         `In force from ${esc(fmtDate(c[1]))}${nx ? ` until the constitution of ${esc(nx[0])} replaced it` : ''}. Its text is not on this site yet; these are the sections that Illinois Supreme Court decisions cite, with the decisions.`)}
         <div class="wrap cc-body">${CI ? (secs.length ? `<ul class="cc-sclist">${secs.map(([n, k, cnt]) => `<li><a href="${unitHref(st, y, k)}">Article ${ROMAN[n[0]] || n[0]}, Section ${n[1]}</a> <span class="muted">· ${fmt(cnt)} decision${cnt === 1 ? '' : 's'}</span></li>`).join('')}</ul>` : '<p class="muted-line">No decision in the state court index cites a section of this constitution.</p>')
-          : '<p class="muted-line">The decisions appear here once the state court data is built.</p>'}</div></div>`;
+          : '<p class="muted-line">State court citations are currently unavailable.</p>'}</div></div>`;
       document.title = `${K.state} Constitution of ${y} · Lex Constitutio`;
     }).catch(() => viewNF());
   }

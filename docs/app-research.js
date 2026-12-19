@@ -403,9 +403,10 @@
       ['projects', 'Projects', '#/saved?tab=projects'],
       ['read', 'Read', '#/saved?tab=read', store.get('cl-read', []).length],
       ['casebooks', 'Casebooks', '#/casebooks', window.LexCasebooks?.count()],
+      ['notes', 'Notes', '#/notes'],
       ['following', 'Following', '#/following', window.LexFlags ? LexFlags.followCount() : null],
       ['recent', 'Recently viewed', '#/saved?tab=recent', recentItems().length],
-      ['trail', 'Trail', '#/saved?tab=trail', store.get(TK, []).length]
+      ['trail', 'Research trail', '#/saved?tab=trail', store.get(TK, []).length]
     ];
     return `<nav class="seg mylist-tabs" aria-label="My list">${tabs.map(([key, label, href, count]) =>
       `<a href="${href}"${key === tab ? ' class="on" aria-current="page"' : ''}>${label}${count == null ? '' : ` <span class="n">${count}</span>`}</a>`).join('')}</nav>`;

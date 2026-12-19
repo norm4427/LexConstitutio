@@ -85,7 +85,7 @@
     const caseLink = c => c[3] ? `<a href="#/case/${esc(c[3])}"><i>${esc(c[0])}</i></a>` : `<i>${esc(c[0])}</i>`;
     const head = `${crumbs(`<a href="#/${ROOT}">Historical analogues</a><span>/</span><span>${esc(S.name)}</span>`)}
       <h1>${esc(S.name)}</h1>
-      <div class="ai-warn an-note" role="note"><b>AI-written note</b><span>${esc(S.note)} <em>Written by Claude; may contain errors. The acts below are the record.</em></span></div>
+      <div class="ai-warn an-note" role="note"><b>AI-written note</b><span>${esc(S.note)} <em>AI-generated summary; may contain errors. The acts below are the record.</em></span></div>
       <dl class="an-links">
         ${S.cl.length ? `<dt>Constitution</dt><dd>${S.cl.map(([id, n]) => `<a href="${hashFor('corner/constitution', { c: id })}">${esc(n)}</a>`).join(' · ')}</dd>` : ''}
         ${S.co.length ? `<dt>Originalist’s Corner</dt><dd>${S.co.map(([id, n]) => `<a href="#/corner/${esc(id)}">${esc(n)}</a>`).join(' · ')}</dd>` : ''}

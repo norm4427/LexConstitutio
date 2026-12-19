@@ -30,13 +30,18 @@
     if (!pend[url]) pend[url] = new Promise((res, rej) => {
       const s = document.createElement('script'); s.src = url;
       s.onload = () => { const x = get(); if (x) res(x); else { delete pend[url]; rej(new Error('Empty data file')); } };
-      s.onerror = () => { delete pend[url]; rej(new Error("Couldn't load " + url.replace(/\?.*$/, '').replace(/^.*\/usc\//, 'usc/'))); };
+      s.onerror = () => { delete pend[url]; rej(new Error('This statutory resource could not be loaded right now.')); };
       document.body.appendChild(s);
     });
     return pend[url];
   }
   const LOCALHOST = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const local = (name, get) => script(`${LOCALHOST ? 'data/usc/' : R2 + 'data/'}${name}.js?v=${window.LC_VER || ''}`, get);
+  const local = (name, get) => {
+    const q = `${name}.js?v=${window.LC_VER || ''}`;
+    return LOCALHOST
+      ? script(`data/usc/${q}`, get).catch(() => script(`${R2}data/${q}`, get))
+      : script(`${R2}data/${q}`, get);
+  };
   const titles = () => local('titles', () => window.USC_TITLES).then(T => { RP = (T.rp || '') + '&b=' + (T.built || ''); return T; });
   const outline = t => local('t' + t, () => (window.USC_T || {})[t]);
   const counts = () => local('cc', () => window.USC_CC).catch(() => ({}));
@@ -168,7 +173,17 @@
   const depth = m => m >= 10 ? 4 : m >= 4 ? 3 : m >= 2 ? 2 : 1;
   const bars = m => `<span class="usc-depth d${depth(m)}" title="Cited ${m} time${m === 1 ? '' : 's'} in the opinion">${'<i></i>'.repeat(4)}</span>`;
   const subLabel = p => p ? p.split('/').map(x => `(${x})`).join('') : '';
-  const fail = e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this page</h1><p>${esc(e.message || String(e))}. This is usually a temporary network or hosting hiccup.</p></div>`; };
+  const fail = () => {
+    app.innerHTML = `<div class="ui-error-card">
+      <h1>Statutes couldn’t load</h1>
+      <p>This section is temporarily unavailable—usually due to a connection interruption or missing data. Please try again, or explore another part of the site.</p>
+      <div class="ui-error-actions">
+        <button type="button" class="btn btn-primary" onclick="location.reload()">Try again</button>
+        <a class="btn btn-ghost" href="#/statutes">Major federal statutes</a>
+        <a class="btn btn-ghost" href="#/">Go home</a>
+      </div>
+    </div>`;
+  };
 
   // flatten one title's outline: leaves in order, each with its chain of parent nodes
   const flatCache = {};

@@ -29,7 +29,7 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Forecast record</span></div>
         <h1>Forecast record</h1>
-        <p>Every forecast on this site is frozen at up to five points in a case: when the Court grants review, when the merits briefs are in, the day before argument, the first forecast after argument, and the day before the decision. When the Court decides, each frozen forecast is scored. The forecasts are kept in the site’s public code history, so you can check that none was changed afterwards.</p>
+        <p>Every forecast on this site is frozen at up to five points in a case: when the Court grants review, when the merits briefs are in, the day before argument, the first forecast after argument, and the day before the decision. When the Court decides, each frozen forecast is scored. All forecasts remain logged in the site’s public version history so you can verify that none was altered afterwards.</p>
         <p class="asof">Updated ${esc(fmtDate(F.updated))}. Forecasts begin with the first published model, ${esc(fmtDate(F.firstModel))}; earlier stages of this Term’s cases have no frozen forecast.</p>
         ${C.scotusTabs ? C.scotusTabs('forecasts') : ''}</div>
       <section class="section fc-wrap">

@@ -48,7 +48,7 @@
   function mountHome(el) {
     loadData('doctrines-index', 'DOCTRINES_INDEX').then(X => {
       if (!el.isConnected) return;
-      el.innerHTML = `<div class="section-head"><div><h2>Explore by doctrine</h2><p>${majors(X).length} doctrines in ${X.groups.length} groups. Each tile is sized by how much material the site has on it; open one for its cases, articles, guide sections and the positions people take.</p></div><a class="link-arrow" href="#/doctrines">All doctrines →</a></div>${mapHtml(X)}`;
+      el.innerHTML = `<div class="section-head"><div><h2>Explore by doctrine</h2><p>${majors(X).length} doctrines in ${X.groups.length} groups. Larger tiles hold more material; select any doctrine to explore its cases, articles, guides, and competing viewpoints.</p></div><a class="link-arrow" href="#/doctrines">All doctrines →</a></div>${mapHtml(X)}`;
       wireTips(el);
     }).catch(() => { el.remove(); });
   }
@@ -362,7 +362,7 @@
         <h2 class="dv-h">How the test changed</h2>
         <ol class="dv-steps">${r.steps.map(step).join('')}</ol>
         ${r.open.length ? `<h2 class="dv-h">Open questions</h2>${r.open.map(o => `<section class="dv-open"><h3>${esc(o.t)}</h3><p class="dv-sum">${esc(o.s)} ${AI_NOTE}</p><div class="dv-grid">${o.pos.map(pos).join('')}</div></section>`).join('')}` : ''}
-        <p class="attrib">Summaries, the choice of steps and the open questions are written by Claude (AI) and may contain errors; they are not holdings. Quotations are the opinions’ own words, each checked word for word against the opinion text the site serves before it is published${X.pending ? `; ${X.pending} more ${X.pending === 1 ? 'quotation is' : 'quotations are'} waiting for that check and not shown` : ''}. Holdings: supremecourt.gov, or Oyez where the Court’s own line is missing. Updated ${esc(X.generated)}.</p>
+        <p class="attrib">Summaries, the choice of steps and the open questions are AI-generated and may contain errors; they are not holdings. Quotations are the opinions’ own words, each verified verbatim against the official opinion text${X.pending ? `; ${X.pending} more ${X.pending === 1 ? 'quotation is' : 'quotations are'} awaiting verification and not shown` : ''}. Holdings: supremecourt.gov, or Oyez where the Court’s own line is missing. Updated ${esc(X.generated)}.</p>
       </div>`;
       body.querySelectorAll('.dv-jump').forEach(b => b.addEventListener('click', () => {
         const el = document.getElementById(b.dataset.to); if (!el) return;
@@ -418,7 +418,7 @@
       el.innerHTML = `<section class="dc-pend"><h2>Pending at the Supreme Court</h2>
         <p class="dc-pend-intro">Cases the Court has agreed to decide, and petitions asking it to, that raise this doctrine. ${AI_NOTE}</p>
         <ul class="mini-list">${rows.map(li).join('')}</ul>
-        <p class="attrib">Dockets and questions presented from supremecourt.gov. Cases are matched to the doctrine by Claude from the question presented; petitions appear when they seek review of a decision in a circuit split on this doctrine. Updated ${esc(C.fmtDate(P.updated))}.</p></section>`;
+        <p class="attrib">Dockets and questions presented from supremecourt.gov. Cases are matched to the doctrine automatically using AI from the question presented; petitions appear when they seek review of a decision in a circuit split on this doctrine. Updated ${esc(C.fmtDate(P.updated))}.</p></section>`;
       el.hidden = false;
     }).catch(() => {});
   }

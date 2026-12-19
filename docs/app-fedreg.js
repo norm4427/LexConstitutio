@@ -55,7 +55,7 @@
   }
   function unavailable(head, on) {
     app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><span>Federal Register</span>`, 'Federal Register', '')}
-      <section class="section">${tabs(on)}<p>The Federal Register lists aren't published on this site yet. Meanwhile, <a href="https://www.federalregister.gov/presidential-documents/executive-orders" target="_blank" rel="noopener">browse executive orders</a> or <a href="https://www.federalregister.gov/documents/search" target="_blank" rel="noopener">search the Federal Register</a> on federalregister.gov ↗.</p></section></div>`;
+      <section class="section">${tabs(on)}<p>Federal Register listings are currently unavailable. In the meantime, you can <a href="https://www.federalregister.gov/presidential-documents/executive-orders" target="_blank" rel="noopener">browse executive orders</a> or <a href="https://www.federalregister.gov/documents/search" target="_blank" rel="noopener">search the Federal Register</a> on federalregister.gov ↗.</p></section></div>`;
   }
 
   /* ------------------------------------------------------------ presidential documents */

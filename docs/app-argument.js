@@ -135,7 +135,7 @@
     const firstQ = firsts ? `<h3 class="arg-h">First questions</h3>${firsts}` : '';
     const named = s.cs && s.cs.length ? `<h3 class="arg-h">Cases named at argument</h3>
       <ul class="arg-cases">${s.cs.map(x => `<li>${esc(x[0])}${x[1] > 1 ? ` <span class="muted">×${x[1]}</span>` : ''} <a href="${esc(pageUrl(s, x[2]))}" target="_blank" rel="noopener">p. ${x[2]}</a></li>`).join('')}</ul>
-      <p class="muted-line">Names as spoken (“Smith v. Jones”, “Smith versus Jones”), found by the site’s script; a name said in passing or garbled in the transcript may be missing.</p>` : '';
+      <p class="muted-line">Names as spoken (“Smith v. Jones”, “Smith versus Jones”), extracted automatically from the transcript; a name said in passing or garbled in transcription may be missing.</p>` : '';
 
     // turn strip and list
     const total = s.t.reduce((a, t) => a + Math.max(t[3], 1), 0) || 1;
@@ -163,7 +163,7 @@
   }
 
   function note() {
-    return `<p class="attrib">${CREDIT}, as posted on supremecourt.gov. The site splits the text into turns and counts them with its own script; line numbers and page headers are left out, and each turn links to the page of the official PDF where it starts, which is the text to cite. <a href="#/arguments">All Terms →</a></p>`;
+    return `<p class="attrib">${CREDIT}, as posted on supremecourt.gov. Turns are parsed and counted automatically; line numbers and page headers are omitted, and each turn links to the page of the official PDF where it starts, which is the authoritative text to cite. <a href="#/arguments">All Terms →</a></p>`;
   }
 
   /* ------------------------------------------------------------ #/arguments */
@@ -210,7 +210,7 @@
       <h2 class="section-h">The bench, October Term ${esc(term)}</h2>${table}${kw}
       <h2 class="section-h">Advocates who argued most, October Term ${esc(term)}</h2>${advT(R.adv, false)}
       ${T._adv && T._adv.length ? `<h2 class="section-h">Most arguments since 2004</h2>${advT(T._adv, true)}` : ''}
-      <p class="attrib">${CREDIT}, as posted on supremecourt.gov. Counted by the site’s own script; advocates are counted once per argument session and matched by the name printed in the transcript, so a name printed two ways counts twice.</p></section></div>`;
+      <p class="attrib">${CREDIT}, as posted on supremecourt.gov. Counts are computed automatically; advocates are counted once per argument session and matched by the name printed in the transcript, so a name printed two ways counts twice.</p></section></div>`;
     document.getElementById('arg-term').addEventListener('change', e => { location.hash = C.hashFor('arguments', { term: e.target.value }); });
     const form = document.getElementById('arg-search');
     if (form) {
