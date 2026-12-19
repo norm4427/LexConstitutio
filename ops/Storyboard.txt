@@ -22,6 +22,9 @@ Features track
 1. findable by search engines: live for cases, doctrines, statutes and articles (Dec 18). Left: case pages that render
    before the 1.4 MB case list arrives (about 14 s on a slow phone connection now). Owner: submit
    https://lexconstitutio.com/sitemap.xml in Google Search Console
+1b. move bulk files to R2 behind Cloudflare: the site is about 1.1 GB, over GitHub Pages' 1 GB limit. Cloudflare is in
+   front of the site since Dec 19; next give an R2 bucket a custom domain (data.lexconstitutio.com) and serve the biggest
+   data files from it. After the per-case files (M)
 2. finish full-text search: core done; left: U.S. Code text search (PC build), article texts only where licensed (M)
 3. citator gaps: circuit questioned/limited flags, hand-checked sample for missed negative treatment (binding vs persuasive
    labels done Dec 18) (M)

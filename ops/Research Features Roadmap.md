@@ -24,6 +24,13 @@ All done (Dec 18).
    waits for; a preload hint now starts it at once (small gain). Still to do: let a case page render from a small per-case
    file before the full list arrives (needs care: the Precedents panel and lists read the whole list). Owner: submit the
    sitemap in Google Search Console.
+1b. **Move bulk files to R2 behind Cloudflare (M).** Since Dec 19 lexconstitutio.com runs through Cloudflare (GitHub Pages
+   stays the host; Cloudflare caches .js/.css near each reader, Always Use HTTPS on, browser cache follows GitHub's headers).
+   The tracked docs/ folder is about 1.1 GB, over GitHub Pages' 1 GB limit. Give an R2 bucket a custom domain on the zone
+   (e.g. data.lexconstitutio.com, edge-cached, CORS for lexconstitutio.com), move the biggest data files and folders there
+   (gitignored, synced by script like the statute and opinion buckets), and point the site at them. Public-domain or
+   site-built data only; never re-host in-copyright articles. Do it after the per-case files above. Workers (server code)
+   are not needed for this; keep them for later server features.
 2. **Finish full-text search (M).** Done (checked Dec 18): the full index is on R2 (120,292 opinions), results show checked
    passages, filters cover court, author, opinion type and dates, and scripts/search_eval.js keeps fixed test queries.
    Still to do: the same search over U.S. Code text (PC build), and over article texts only where reuse is licensed.
