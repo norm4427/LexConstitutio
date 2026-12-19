@@ -96,85 +96,95 @@ def best_cite(cs, rep=()):
     return min(cs, key=key)[0] if cs else ''
 
 
-def do_extract(st, dumps=None):
-    """One pass over each dump. Dockets of the court -> its clusters (published) -> their citations -> their opinions.
-    Opinion rows are spooled per decade, then joined to their cluster and written as one JSON line per decision."""
+def do_extract(sts, dumps=None):
+    """One pass over each dump for every state in `sts` (a key or a list of keys). Dockets of the courts -> their clusters
+    (published) -> their citations -> their opinions. Opinion rows are spooled per state and decade, then joined to their
+    cluster and written as one JSON line per decision. Reading several states at once saves a pass over the 55 GB opinions dump
+    for each extra state."""
     import circuit_bulk as cb
     if dumps:
         cb.RAW = dumps
-    court = STATES[st]['cl_court']
+    if isinstance(sts, str):
+        sts = [sts]
+    court_st = {STATES[st]['cl_court']: st for st in sts}
     missing = [cb.fname(t) for t in ('dockets', 'opinion-clusters', 'citations', 'opinions') if not os.path.exists(os.path.join(cb.RAW, cb.fname(t)))]
     if missing:
         sys.exit('missing in ' + cb.RAW + ': ' + ', '.join(missing) + '\n  python scripts/circuit_bulk.py download   (citations: the clusters stage of circuit_bulk.py fetches it)')
     dk = {}
     for r in cb.rows('dockets'):
-        if r.get('court_id') == court:
-            dk[r['id']] = r.get('docket_number') or ''
-    log('extract: dockets', len(dk))
-    cl, skipped = {}, collections.Counter()
+        st = court_st.get(r.get('court_id'))
+        if st:
+            dk[r['id']] = (st, r.get('docket_number') or '')
+    log('extract: dockets', dict(collections.Counter(v[0] for v in dk.values())))
+    cl, cl_st, skipped = {}, {}, collections.Counter()
     for r in cb.rows('opinion-clusters'):
-        d = r.get('docket_id')
-        if d not in dk:
+        d = dk.get(r.get('docket_id'))
+        if d is None:
             continue
         if r.get('precedential_status') != 'Published':
-            skipped[r.get('precedential_status') or '?'] += 1
+            skipped[d[0] + ':' + (r.get('precedential_status') or '?')] += 1
             continue
         cl[r['id']] = {'id': r['id'], 'date': r.get('date_filed') or '', 'name': r.get('case_name') or r.get('case_name_short') or '',
-                       'full': r.get('case_name_full') or '', 'docket': dk[d], 'judges': r.get('judges') or '', 'cites': [], 'ops': [], 'to': {}}
-    log('extract: published clusters', len(cl), 'left out', dict(skipped))
+                       'full': r.get('case_name_full') or '', 'docket': d[1], 'judges': r.get('judges') or '', 'cites': [], 'ops': [], 'to': {}}
+        cl_st[r['id']] = d[0]
+    log('extract: published clusters', dict(collections.Counter(cl_st.values())), 'left out', dict(skipped))
     for r in cb.rows('citations'):
         c = cl.get(r.get('cluster_id'))
         if c is not None:
             c['cites'].append([f"{r.get('volume')} {r.get('reporter')} {r.get('page')}", str(r.get('type') or '')])
-    os.makedirs(cl_dir(st), exist_ok=True)
+    for st in sts:
+        os.makedirs(cl_dir(st), exist_ok=True)
     spool = {}
-    n = 0
+    n = collections.Counter()
     try:
         for r in cb.rows('opinions'):
             c = cl.get(r.get('cluster_id'))
             if c is None:
                 continue
+            st = cl_st[c['id']]
             fld = next((f for f in cb.TEXT_FIELDS if (r.get(f) or '').strip()), None)
             to = collections.Counter(RX_CLLINK.findall(r.get('html_with_citations') or ''))
             o = {'id': r.get('id'), 'cluster': c['id'], 'type': r.get('type'), 'author': r.get('author_str') or '', 'per_curiam': r.get('per_curiam'),
                  'joined': r.get('joined_by_str') or '', 'url': r.get('download_url') or '', 'fmt': fld, 'text': r.get(fld) if fld else '', 'to': to}
             dec = decade(c['date'])
-            if dec not in spool:
-                spool[dec] = gzip.open(os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz'), 'wt', encoding='utf-8')
-            spool[dec].write(json.dumps(o, ensure_ascii=False) + '\n')
-            n += 1
+            if (st, dec) not in spool:
+                spool[st, dec] = gzip.open(os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz'), 'wt', encoding='utf-8')
+            spool[st, dec].write(json.dumps(o, ensure_ascii=False) + '\n')
+            n[st] += 1
     finally:
         for f in spool.values():
             f.close()
-    log('extract: opinions', n)
-    by_dec = collections.defaultdict(list)
-    for c in cl.values():
-        by_dec[decade(c['date'])].append(c)
-    for old in glob.glob(os.path.join(cl_dir(st), 'cases-*.jsonl.gz')):
-        os.remove(old)
-    total = 0
-    for dec, cs in sorted(by_dec.items()):
-        sp = os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz')
-        if os.path.exists(sp):
-            for line in gzip.open(sp, 'rt', encoding='utf-8'):
-                o = json.loads(line)
-                c = cl[o.pop('cluster')]
-                for k, v in o.pop('to').items():
-                    if k != c['id']:
-                        c['to'][k] = c['to'].get(k, 0) + v
-                c['ops'].append(o)
-            os.remove(sp)
-        cs.sort(key=lambda c: (c['date'], int(c['id']) if c['id'].isdigit() else 0))
-        out = os.path.join(cl_dir(st), f'cases-{dec}.jsonl.gz')
-        with gzip.open(out + '.tmp', 'wt', encoding='utf-8') as f:
-            for c in cs:
-                c['cite'] = best_cite(c['cites'], STATES[st].get('rep', ()))
-                c['cites'] = [x[0] for x in c['cites']]
-                c['ops'].sort(key=lambda o: (0 if o.get('type') in bc().LEAD else 1, o.get('type') or ''))
-                f.write(json.dumps(c, ensure_ascii=False) + '\n')
-        os.replace(out + '.tmp', out)
-        total += len(cs)
-    log(f'extract done: {total} decisions in {len(by_dec)} decade files, {sum(1 for c in cl.values() if not c["ops"])} without opinion text')
+    log('extract: opinions', dict(n))
+    for st in sts:
+        by_dec = collections.defaultdict(list)
+        for cid, c in cl.items():
+            if cl_st[cid] == st:
+                by_dec[decade(c['date'])].append(c)
+        for old in glob.glob(os.path.join(cl_dir(st), 'cases-*.jsonl.gz')):
+            os.remove(old)
+        total = 0
+        for dec, cs in sorted(by_dec.items()):
+            sp = os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz')
+            if os.path.exists(sp):
+                for line in gzip.open(sp, 'rt', encoding='utf-8'):
+                    o = json.loads(line)
+                    c = cl[o.pop('cluster')]
+                    for k, v in o.pop('to').items():
+                        if k != c['id']:
+                            c['to'][k] = c['to'].get(k, 0) + v
+                    c['ops'].append(o)
+                os.remove(sp)
+            cs.sort(key=lambda c: (c['date'], int(c['id']) if c['id'].isdigit() else 0))
+            out = os.path.join(cl_dir(st), f'cases-{dec}.jsonl.gz')
+            with gzip.open(out + '.tmp', 'wt', encoding='utf-8') as f:
+                for c in cs:
+                    c['cite'] = best_cite(c['cites'], STATES[st].get('rep', ()))
+                    c['cites'] = [x[0] for x in c['cites']]
+                    c['ops'].sort(key=lambda o: (0 if o.get('type') in bc().LEAD else 1, o.get('type') or ''))
+                    f.write(json.dumps(c, ensure_ascii=False) + '\n')
+            os.replace(out + '.tmp', out)
+            total += len(cs)
+        log(f'extract done {st}: {total} decisions in {len(by_dec)} decade files, {sum(1 for c in cl.values() if c["id"] in cl_st and cl_st[c["id"]] == st and not c["ops"])} without opinion text')
 
 
 def case_files(st):
@@ -683,7 +693,7 @@ def do_index(st):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--extract', metavar='ST')
+    ap.add_argument('--extract', metavar='ST', help='a state key, or several separated by commas (one pass over the dumps)')
     ap.add_argument('--dumps', help='folder of the CourtListener bulk files (default data/raw/cl-bulk)')
     ap.add_argument('--flag', metavar='ST')
     ap.add_argument('--sample', nargs=2, metavar=('ST', 'N'))
@@ -691,22 +701,25 @@ def main():
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--index', metavar='ST')
     ap.add_argument('--upload', action='store_true')
-    ap.add_argument('--all', metavar='ST')
+    ap.add_argument('--all', metavar='ST', help='extract, flag, shards and index; several states separated by commas share one extract pass')
     ap.add_argument('--workers', type=int, default=4)
     a = ap.parse_args()
+    def states(v):
+        return [x for x in (v or '').split(',') if x]
     for v in (a.extract, a.flag, a.shards, a.index, a.all, a.sample and a.sample[0]):
-        if v and v not in STATES:
-            ap.error(f'unknown state {v!r}; known: {", ".join(STATES)}')
+        for x in states(v):
+            if x not in STATES:
+                ap.error(f'unknown state {x!r}; known: {", ".join(STATES)}')
     if a.extract or a.all:
-        do_extract(a.extract or a.all, a.dumps)
-    if a.flag or a.all:
-        do_flag(a.flag or a.all, a.workers)
+        do_extract(states(a.extract or a.all), a.dumps)
+    for st in states(a.flag or a.all):
+        do_flag(st, a.workers)
     if a.sample:
         do_sample(a.sample[0], int(a.sample[1]))
-    if a.shards or a.all:
-        do_shards(a.shards or a.all, a.force)
-    if a.index or a.all:
-        do_index(a.index or a.all)
+    for st in states(a.shards or a.all):
+        do_shards(st, a.force)
+    for st in states(a.index or a.all):
+        do_index(st)
     if a.upload:
         do_upload()
     if not any([a.extract, a.flag, a.sample, a.shards, a.index, a.upload, a.all]):
