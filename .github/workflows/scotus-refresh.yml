@@ -73,7 +73,7 @@ jobs:
           ls -la $d
       - name: Petition dockets walk (manual runs that ask for it)
         if: inputs.seed_certwatch
-        run: timeout 230m python -u scripts/cert_watch.py --fetch || true
+        run: timeout 230m python -u scripts/cert_watch.py --orders --fetch || true
       - name: Refresh
         run: |
           if [ "$COMMIT" = yes ]; then
@@ -84,6 +84,19 @@ jobs:
             echo "---- would change:"; git status --porcelain | head -60
             git diff --stat | tail -3
           fi
+      - name: Keep the test run's data files for review
+        if: env.COMMIT != 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: scotus-test-output
+          path: |
+            docs/data/docket.js
+            docs/data/scotus.js
+            docs/data/emergency.js
+            docs/data/forecasts.js
+            docs/data/pending.js
+            docs/data/op-index.js
+          retention-days: 7
       - name: Save caches
         if: always()
         uses: actions/cache/save@v4
