@@ -1267,9 +1267,9 @@
     </article>`;
   }
   /* ---- current docket */
-  /* Cases: Supreme Court | Circuit courts (the circuit pages live in app-circuits.js) */
+  /* Cases: Supreme Court | Circuit courts (the circuit pages live in app-circuits.js) | State courts (app-state-courts.js) */
   function courtSwitch(active) {
-    return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a><a role="tab" href="#/circuits/compare" class="${active === 'compare' ? 'on' : ''}">Compare circuits</a></div>`;
+    return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a><a role="tab" href="#/circuits/compare" class="${active === 'compare' ? 'on' : ''}">Compare circuits</a><a role="tab" href="#/state-courts" class="${active === 'states' ? 'on' : ''}">State courts</a></div>`;
   }
   function scotusTabs(active) {
     return courtSwitch('scotus') + `<div class="subtabs"><a href="#/docket" class="${active === 'docket' ? 'on' : ''}">Current docket</a><a href="#/emergency" class="${active === 'emergency' ? 'on' : ''}">Emergency docket</a><a href="#/petitions" class="${active === 'petitions' ? 'on' : ''}">Petitions</a><a href="#/scotus" class="${active === 'decided' ? 'on' : ''}">Decided cases</a><a href="#/search?type=mention&amp;court=scotus">Opinion search</a><a href="#/finder" class="${active === 'finder' ? 'on' : ''}">Case finder</a><a href="#/justices" class="${active === 'justices' ? 'on' : ''}">Justices</a><a href="#/stats" class="${active === 'stats' ? 'on' : ''}">Statistics</a><a href="#/arguments" class="${active === 'arguments' ? 'on' : ''}">Oral argument</a><a href="#/forecasts" class="${active === 'forecasts' ? 'on' : ''}">Forecast record</a><a href="#/library/court" class="${active === 'court' ? 'on' : ''}">Rules &amp; guides</a></div>`;
@@ -4830,6 +4830,7 @@
         }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; });
         break;
       }
+      case 'state-courts': case 'state-court': { const tk = routeToken; loadScriptOnce('app-state-courts.js').then(() => { if (tk === routeToken) window.LexStateCourts.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'docket': viewDocket(params); break;
       case 'petitions': { const tk = routeToken; loadScriptOnce('app-petitions.js').then(() => { if (tk === routeToken) window.LexPetitions.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'arguments': { const tk = routeToken; loadScriptOnce('app-argument.js').then(() => { if (tk === routeToken) window.LexArgument.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
@@ -5194,7 +5195,7 @@
      says when its data is from (the docket's "Updated", the overruled list's "Built" and the like). */
   {
     const ASOF_ROUTE = { scotus: 'scotus', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled',
-      circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', doctrines: 'doctrines', doctrine: 'doctrines',
+      circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', 'state-courts': 'state-courts', 'state-court': 'state-courts', doctrines: 'doctrines', doctrine: 'doctrines',
       search: 'articles', topics: 'articles', journals: 'articles', author: 'articles', impact: 'case_impact', statutes: 'statutes',
       issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch' };
     const asofKey = () => {

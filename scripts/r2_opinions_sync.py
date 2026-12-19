@@ -5,10 +5,11 @@ uploaded with "Content-Encoding: gzip", which browsers unpack themselves; PDFs a
 compressed). The bucket keeps lex-audio's old layout, so only the host in the site's URLs changed.
 
     python scripts/r2_opinions_sync.py                 # all parts
-    python scripts/r2_opinions_sync.py circuit         # one part: circuit, scotus-op, scotus-pdf, words or search
+    python scripts/r2_opinions_sync.py circuit         # one part: circuit, state, scotus-op, scotus-pdf, words or search
 
 Parts:
     circuit     data/raw/circuits/shards/**.js      -> r2:opinions/circuit/op/   (build_circuits.py --upload)
+    state       data/raw/statecourts/shards/**.js   -> r2:opinions/state/op/     (build_state_cases.py --upload; state supreme courts)
     scotus-op   data/raw/op_r2/*.js                 -> r2:opinions/scotus/op/    (build_opinions_r2.py --upload)
     scotus-pdf  ../pdf-mirror/scotus/**.pdf         -> r2:opinions/scotus/       (mirror_pdfs.py)
     words       data/raw/fws/*.js                   -> r2:opinions/founding/words/ (build_word_search.py --upload; founding-era word index)
@@ -25,6 +26,7 @@ if not os.path.exists(RCLONE):   # elsewhere (e.g. the GitHub Actions refresh): 
 BASE = 'https://pub-1a29c085044d424eaa4447295d90ce8e.r2.dev/'
 PARTS = {
     'circuit': (os.path.join(ROOT, 'data', 'raw', 'circuits', 'shards'), 'r2:opinions/circuit/op/', True),
+    'state': (os.path.join(ROOT, 'data', 'raw', 'statecourts', 'shards'), 'r2:opinions/state/op/', True),   # scripts/build_state_cases.py
     'scotus-op': (os.path.join(ROOT, 'data', 'raw', 'op_r2'), 'r2:opinions/scotus/op/', True),
     'scotus-pdf': (os.path.join(PARENT, 'pdf-mirror', 'scotus'), 'r2:opinions/scotus/', False),
     'words': (os.path.join(ROOT, 'data', 'raw', 'fws'), 'r2:opinions/founding/words/', True),
