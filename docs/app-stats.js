@@ -250,7 +250,7 @@
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Statistics</span></div>
         <h1>Supreme Court statistics</h1><p>Term-by-term tables for every Term from 1791 to 2025: caseload, unanimity, and each case classed by ideological direction and an institutionalism index. Data: ${SCDB}.</p>
         ${A.scotusTabs('stats')}
-        <div class="seg st-views" role="group" aria-label="Statistics view"><a class="on" href="${hashFor('stats', { t: T.t })}">By Term</a><a href="${hashFor('stats', { view: 'trends' })}">Trends across Terms</a></div></div>
+        <div class="seg st-views" role="group" aria-label="Statistics view"><a class="on" href="${hashFor('stats', { t: T.t })}">By Term</a><a href="${hashFor('stats', { view: 'trends' })}">Trends across Terms</a><a href="#/analytics">Length and citations</a></div></div>
       <div class="wrap" style="padding-bottom:48px">
         <form class="st-pick" id="st-pick"><label>Term <select id="st-term">${terms.slice().reverse().map(x => `<option value="${x.t}" ${x.t === T.t ? 'selected' : ''}>October Term ${x.t}${x.t >= 1791 ? '' : ''}</option>`).join('')}</select></label>
           <span class="muted-line">${esc(T.chief)} Court · ${fmt(T.n)} cases decided with an opinion after oral argument</span>
@@ -458,7 +458,7 @@
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Statistics</span></div>
         <h1>Supreme Court trends</h1><p>How the Court's docket and decisions have changed from ${x0} to ${x1}, one column for every Term. Data: ${SCDB}.</p>
         ${A.scotusTabs('stats')}
-        <div class="seg st-views" role="group" aria-label="Statistics view"><a href="${hashFor('stats', { t: x1 })}">By Term</a><a class="on" href="${hashFor('stats', { view: 'trends' })}">Trends across Terms</a></div></div>
+        <div class="seg st-views" role="group" aria-label="Statistics view"><a href="${hashFor('stats', { t: x1 })}">By Term</a><a class="on" href="${hashFor('stats', { view: 'trends' })}">Trends across Terms</a><a href="#/analytics">Length and citations</a></div></div>
       <div class="wrap tr-page" style="padding-bottom:48px">
         <p class="st-lead">Hover, focus or tap any column for that Term's numbers; each number in the pop-up opens the list of cases behind it. The earliest Terms decided only a handful of cases, so their percentages jump around.</p>
         <h2 class="section-h">Share of cases by issue area</h2>

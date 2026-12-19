@@ -4737,6 +4737,7 @@
       case 'statutes': viewStatutes(seg[1], params); break;
       case 'states': { const tk = routeToken; loadScriptOnce('app-states.js').then(() => { if (tk === routeToken) window.LexStates.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'code': { const tk = routeToken; loadScriptOnce('app-code.js').then(() => { if (tk === routeToken) window.LexCode.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'analytics': { const tk = routeToken; loadScriptOnce('app-analytics.js').then(() => { if (tk === routeToken) window.LexAnalytics.view(app, params, { esc, fmt, hashFor, loadData, scotusTabs }); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'stats': { const tk = routeToken; ext().then(X => { if (tk === routeToken) X.viewStats(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'case': viewCase(decodeURIComponent(seg.slice(1).join('/')), params); break;
       case 'lectures': viewLectures(params); break;

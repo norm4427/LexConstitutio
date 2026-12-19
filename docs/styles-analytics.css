@@ -1,0 +1,55 @@
+/* Opinion length and citations (#/analytics, app-analytics.js). Charts: one hue (accent) for the main series, ink for the
+   comparison (dashed), text in explicit ink colours at 12px, drawn at the real pixel width. */
+.an-page { padding-bottom: 48px; }
+.an-note { font-size: 12.5px; color: var(--ink-3); margin: 6px 0 8px; max-width: 900px; }
+.an-empty { font-size: 13px; color: var(--ink-2); background: var(--bg-sunk); border-radius: var(--radius-sm); padding: 10px 12px; }
+.an-kpis { margin-bottom: 4px; }
+.an-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 14px 0 6px; }
+.an-filters label { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.an-filters select { max-width: 100%; }
+.an-chart { position: relative; margin: 6px 0 18px; }
+.an-plot { position: relative; }
+.an-svg { display: block; overflow: visible; }
+.an-svg text { stroke: none; }
+.an-lab { font: 12px var(--sans); fill: var(--ink-2); }
+.an-end { font: 600 12px var(--sans); fill: var(--ink); }
+.an-grid { stroke: var(--line); stroke-width: 1; }
+.an-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.an-line.an-s1 { stroke: var(--accent); }
+.an-line.an-s2 { stroke: var(--ink-2); stroke-dasharray: 5 4; }
+.an-band { fill: var(--accent); opacity: .13; stroke: none; }
+.an-cross { stroke: var(--ink-3); stroke-width: 1; }
+.an-dot { stroke: var(--bg-elev); stroke-width: 2; }
+.an-dot.an-s1 { fill: var(--accent); }
+.an-dot.an-s2 { fill: var(--ink-2); }
+.an-hit { fill: transparent; stroke: none; cursor: crosshair; }
+.an-hit:focus { outline: none; }
+.an-hit:focus-visible { stroke: var(--accent); stroke-width: 1.5; }
+.an-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--ink-2); margin: 0 0 6px; }
+.an-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.an-key { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--accent); }
+.an-key.an-s2 { border-top: 2px dashed var(--ink-2); }
+.an-key.an-key-band { height: 10px; border: 0; background: var(--accent); opacity: .25; border-radius: 2px; }
+.an-tip { position: absolute; z-index: 5; width: max-content; max-width: min(300px, 92%); background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); padding: 8px 10px; font-size: 12.5px; line-height: 1.45; color: var(--ink); pointer-events: none; }
+.an-tip b { font-weight: 600; }
+.an-tip > b:first-child { display: block; }
+.an-tip .m, .an-page .m { color: var(--ink-3); font-weight: 400; }
+.an-tip > .m:nth-child(2) { display: block; margin-bottom: 2px; }
+
+/* justice bars: HTML, so names stay crisp and wrap on phones */
+.an-bars { display: flex; flex-direction: column; gap: 2px; }
+.an-bar { display: grid; grid-template-columns: minmax(150px, 260px) 1fr 52px; align-items: center; gap: 10px; padding: 3px 4px; border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; font-size: 13px; }
+.an-bar:hover, .an-bar:focus-visible { background: var(--bg-sunk); }
+.an-bl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-bl .m { font-size: 12px; }
+.an-bt { height: 10px; background: var(--bg-sunk); border-radius: 0 4px 4px 0; }
+.an-bt i { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.an-bv { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .an-bar { grid-template-columns: 1fr 44px; grid-template-rows: auto auto; gap: 2px 8px; }
+  .an-bl { grid-column: 1 / -1; white-space: normal; }
+  .an-bt { grid-column: 1; }
+}
+.an-table-wrap { margin: 6px 0 18px; }
+.an-table-wrap summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
+.an-ttable td .m, .an-jtable td .m { font-size: 11.5px; }
