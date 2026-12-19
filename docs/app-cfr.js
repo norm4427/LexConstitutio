@@ -28,9 +28,15 @@
   const outline = t => script(`${R2}data/t${t}.js?${V()}`, () => (window.CFR_T || {})[t]);
   const partMeta = (t, p) => script(`${R2}part/${t}/${encodeURIComponent(p)}.js?${V()}`, () => (window.CFR_P || {})[`${t}/${p}`]);
   const chunk = (t, p, i) => script(`${R2}text/${t}/${encodeURIComponent(p)}.${i}.js?${V()}`, () => (window.CFR_X || {})[`${t}/${p}/${i}`]);
+  // update status (scripts/ecfr_refresh.py -> docs/data/cfr/status.json) and the Federal Register's significant rules
+  // by CFR part (scripts/build_fedreg.py -> R2 fedreg/cfr/<title>.js); both optional
+  let statusP = null;
+  const status = () => statusP || (statusP = local ? Promise.resolve().then(() => local('cfr/status')).catch(() => null) : Promise.resolve(null));
+  const FR = () => (window.FR_BASE || R2.replace(/cfr\/$/, 'fedreg/'));
+  const frByPart = t => script(`${FR()}cfr/${t}.js?${V()}`, () => (window.FR_CFR || {})[t]);
   const fail = e => { app.innerHTML = `<div class="prose"><h1>Couldn't load the regulations</h1><p>${esc(e.message)}</p><p><a href="${ROOT}">All titles</a></p></div>`; };
   const edition = t => local ? Promise.resolve().then(() => local('cfr/t' + t)).then(x => ((x && x.date) || '').replace(/\s*\([^)]*\)\s*$/, '')).catch(() => '') : Promise.resolve('');
-  const credit = (T, date) => `<p class="attrib">Text: the Electronic Code of Federal Regulations (eCFR), from GovInfo's bulk XML (Office of the Federal Register and Government Publishing Office; public domain)${date ? ` (this title's file is dated ${esc(date)})` : ''}, downloaded December 18, 2026; headings from the eCFR as of ${esc(C.fmtDate ? C.fmtDate(T.ed) : T.ed)}. The eCFR is an editorial compilation, not the official legal edition. Figures and some formulas appear only on ecfr.gov.</p>`;
+  const credit = (T, date, S) => `<p class="attrib">Text: the Electronic Code of Federal Regulations (eCFR), from GovInfo's bulk XML (Office of the Federal Register and Government Publishing Office; public domain)${date ? ` (this title's file is dated ${esc(date)})` : ''}, downloaded December 18, 2026; headings from the eCFR as of ${esc(C.fmtDate ? C.fmtDate(T.ed) : T.ed)}.${S && S.checked ? ` Checked against the eCFR's change log on ${esc(C.fmtDate ? C.fmtDate(S.checked) : S.checked)}.` : ''} The eCFR is an editorial compilation, not the official legal edition. Figures and some formulas appear only on ecfr.gov.</p>`;
 
   // "40 CFR 52.21", "40 C.F.R. § 52.21(b)", "26 CFR part 1" -> [title, part, section]
   function parseCite(q) {
@@ -41,15 +47,17 @@
 
   /* ------------------------------------------------------------ #/code/cfr */
   function viewHome(params) {
-    titles().then(T => {
+    Promise.all([titles(), status()]).then(([T, S]) => {
+      const npend = S && S.pending ? Object.values(S.pending).reduce((a, x) => a + Object.keys(x).length, 0) : 0;
       const parts = T.titles.reduce((a, x) => a + x.parts, 0), secs = T.titles.reduce((a, x) => a + x.secs, 0);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/code">Statutes</a><span>/</span><span>Code of Federal Regulations</span>', 'Code of Federal Regulations',
         `Read the federal agencies' regulations: ${fmt(T.titles.length)} titles, ${fmt(parts)} parts and ${fmt(secs)} sections. Go straight to a citation, or open a title.`)}
         <section class="section code-body">
           <form class="code-tools" id="cfr-go"><input type="search" class="input" id="cfr-q" placeholder="Go to a citation, e.g. 40 CFR 52.21 or 26 CFR part 1" aria-label="Go to a CFR citation" value="${esc(params.get('q') || '')}"><button class="btn btn-ghost">Go</button></form>
           <p class="muted-line" id="cfr-msg" hidden></p>
+          ${S && S.checked ? `<p class="muted-line">${npend ? `The eCFR shows ${fmt(npend)} part${npend === 1 ? '' : 's'} amended after the text here was taken (checked ${esc(C.fmtDate ? C.fmtDate(S.checked) : S.checked)}); ${npend === 1 ? 'its page says so and links' : 'their pages say so and link'} to the current text.` : `No part has been amended since the text here was taken (checked against the eCFR on ${esc(C.fmtDate ? C.fmtDate(S.checked) : S.checked)}).`} Rulemaking: <a href="#/code/fedreg/rules">significant rules in the Federal Register</a>.</p>` : ''}
           <div class="code-titles">${T.titles.map(x => `<a class="code-title" href="${ROOT}/${esc(x.t)}"><b>${esc(x.t)}</b><span>${esc(x.h)}</span><em>${fmt(x.parts)} part${x.parts === 1 ? '' : 's'} · ${fmt(x.secs)} sections</em></a>`).join('')}</div>
-          ${credit(T)}
+          ${credit(T, '', S)}
         </section></div>`;
       document.getElementById('cfr-go').addEventListener('submit', e => {
         e.preventDefault();
@@ -111,6 +119,49 @@
     return out.join('');
   }
 
+  /* the part's update status and its Federal Register rulemaking (below the text) */
+  const FRQ = (t, p) => `conditions%5Bcfr%5D%5Btitle%5D=${encodeURIComponent(t)}&conditions%5Bcfr%5D%5Bpart%5D=${encodeURIComponent(p)}`;
+  const KIND = { Rule: 'Final rule', 'Proposed Rule': 'Proposed rule: not law', Notice: 'Notice', 'Presidential Document': 'Presidential document' };
+  function partExtras(t, p) {
+    const here = location.hash, still = () => location.hash === here;
+    status().then(S => {
+      const el = document.getElementById('cfr-stale'), row = S && S.titles && S.titles[t], when = S && S.pending && S.pending[t] && S.pending[t][p];
+      if (!el || !still() || !when) return;
+      const d = x => esc(C.fmtDate ? C.fmtDate(x) : x);
+      el.hidden = false;
+      el.innerHTML = `The eCFR shows this part amended on ${d(when)}, after the text below was taken${row && row.text ? ` (current to ${d(row.text)})` : ''}. <a href="https://www.ecfr.gov/current/title-${esc(t)}/part-${esc(p)}" target="_blank" rel="noopener">Read the current text on ecfr.gov ↗</a>`;
+    });
+    const draw = rows => {
+      const el = document.getElementById('cfr-fr');
+      if (!el || !still()) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const li = r => `<li><span class="fr-chip ${r[1] === 'P' ? 'prop' : 'final'}">${r[1] === 'P' ? 'Proposed rule: not law' : 'Final rule'}</span> <a href="https://www.federalregister.gov/d/${encodeURIComponent(r[0])}" target="_blank" rel="noopener">${esc(r[4])}</a> <em>${esc(r[5] || '')}${r[2] ? ` · published ${esc(C.fmtDate ? C.fmtDate(r[2]) : r[2])}` : ''}${r[1] === 'R' && r[3] ? ` · ${r[3] > today ? 'takes effect' : 'effective'} ${esc(C.fmtDate ? C.fmtDate(r[3]) : r[3])}` : ''}</em></li>`;
+      const SHOW = 8;
+      el.innerHTML = `<h2>Rulemaking in the Federal Register</h2>
+        ${rows.length ? `<p class="muted-line">Significant rules that name ${esc(t)} CFR Part ${esc(p)}, newest first. A proposed rule is not law; a final rule may since have been changed.</p><ul class="fr-mini">${rows.slice(0, SHOW).map(li).join('')}</ul>${rows.length > SHOW ? `<button class="linkish" id="cfr-fr-all">Show all ${fmt(rows.length)}</button>` : ''}` : ''}
+        <p class="muted-line"><button class="linkish" id="cfr-fr-live">Show the latest Federal Register documents for this part</button> · <a href="https://www.federalregister.gov/documents/search?${FRQ(t, p)}" target="_blank" rel="noopener">All of them on federalregister.gov ↗</a></p>
+        <ul class="fr-mini" id="cfr-fr-latest" hidden></ul>`;
+      const all = document.getElementById('cfr-fr-all');
+      if (all) all.addEventListener('click', () => { el.querySelector('.fr-mini').innerHTML = rows.map(li).join(''); all.remove(); });
+      document.getElementById('cfr-fr-live').addEventListener('click', e => {
+        const b = e.target, ul = document.getElementById('cfr-fr-latest');
+        b.disabled = true; b.textContent = 'Asking federalregister.gov…';
+        const ctl = window.AbortController ? new AbortController() : null;
+        const tm = setTimeout(() => ctl && ctl.abort(), 8000);
+        const f = ['document_number', 'type', 'title', 'publication_date', 'effective_on', 'citation'].map(x => 'fields%5B%5D=' + x).join('&');
+        fetch(`https://www.federalregister.gov/api/v1/documents.json?per_page=10&order=newest&${f}&${FRQ(t, p)}`, ctl ? { signal: ctl.signal } : {})
+          .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(J => {
+            clearTimeout(tm); b.textContent = 'Latest Federal Register documents for this part:';
+            ul.hidden = false;
+            ul.innerHTML = (J.results || []).map(d => `<li><span class="fr-chip ${d.type === 'Proposed Rule' ? 'prop' : d.type === 'Rule' ? 'final' : ''}">${esc(KIND[d.type] || d.type || '')}</span> <a href="https://www.federalregister.gov/d/${encodeURIComponent(d.document_number)}" target="_blank" rel="noopener">${esc(d.title || '')}</a> <em>${esc(d.citation || '')}${d.publication_date ? ` · published ${esc(C.fmtDate ? C.fmtDate(d.publication_date) : d.publication_date)}` : ''}</em></li>`).join('') || '<li class="muted-line">The Federal Register lists no documents for this part.</li>';
+          })
+          .catch(() => { clearTimeout(tm); b.textContent = "Couldn't reach federalregister.gov; use the link instead"; });
+      });
+    };
+    frByPart(t).then(M => draw((M && M[p]) || [])).catch(() => draw([]));
+  }
+
   function viewPart(t, p, params) {
     Promise.all([titles(), outline(t), partMeta(t, p), edition(t)]).then(([T, O, M, date]) => {
       const s = params.get('s') || '';
@@ -128,10 +179,12 @@
           `<span class="code-cite">${esc(t)} CFR Part ${esc(p)}</span>${esc(M.h || 'Part ' + p)}`, '')}
         <section class="section">
           <p class="muted-line">Title ${esc(t)}: ${esc(tl.h)}${g && g[1] ? ' · ' + esc(g[1]) : ''}</p><p class="muted-line"><a href="https://www.ecfr.gov/current/title-${esc(t)}/part-${esc(p)}" target="_blank" rel="noopener">Current text on ecfr.gov ↗</a></p>
+          <p class="code-hold" id="cfr-stale" hidden></p>
           ${secList}${pager}
           <div class="usc-text" id="cfr-text"><p class="muted-line">Loading…</p></div>
           ${pager}
           <div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${partHref(t, prev[0])}">← Part ${esc(prev[0])}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${partHref(t, next[0])}">Part ${esc(next[0])} →</a>` : '<span></span>'}</div>
+          <div class="cfr-fr" id="cfr-fr"></div>
           ${credit(T, date)}
         </section></div>`;
       const toc = app.querySelector('.cfr-toc');
@@ -139,6 +192,7 @@
         const ul = document.getElementById('cfr-secs'); if (!toc.open || ul.dataset.done) return;
         ul.innerHTML = M.s.map(x => `<li><a href="${partHref(t, p, x[0])}"><b>§ ${esc(x[0])}</b> <span>${esc(x[1])}</span></a></li>`).join(''); ul.dataset.done = 1;
       });
+      partExtras(t, p);
       chunk(t, p, ci).then(X => {
         const el = document.getElementById('cfr-text'); if (!el) return;
         el.innerHTML = render(X, p);

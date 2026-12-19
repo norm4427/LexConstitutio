@@ -1,8 +1,10 @@
 """Build two small files from the citator (docs/data/citator/*.js) and the verified overruled list (docs/data/overruled.js):
 
-docs/data/citator-flags.js   window.CITATOR_FLAGS = {r: [ids], p: [ids], o: [ids], y: [ids], a: [ids]}
+docs/data/citator-flags.js   window.CITATOR_FLAGS = {r: [ids], p: [ids], d: [ids], o: [ids], y: [ids], a: [ids]}
     The cases whose citator status is negative, so any page can put a flag beside a cited case without loading the
     citator's year files: r overruled (verified list), p overruled in part only (every verified pair for it is "in part"),
+    d repudiated or abandoned without being expressly overruled (the list's rep entries: the Constitution Annotated's
+    words or a later opinion's, e.g. Lochner v. New York; entries the source says were overruled in the text are left out),
     o limited (possible overruling or limiting language), y questioned, a relies on a later-overruled precedent (below).
     Green (followed) is left out on purpose: a flag beside every positive cite is noise, as in Westlaw's inline flags.
 
@@ -48,7 +50,7 @@ def build(citator, overruled, area=None):
         if p['o'][0]:
             by_over.setdefault(p['o'][0], []).append(p)
     overruled_ids = set(by_over)
-    flags = {'r': [], 'p': [], 'o': [], 'y': [], 'a': []}
+    flags = {'r': [], 'p': [], 'd': [], 'o': [], 'y': [], 'a': []}
     for cid, rec in citator.items():
         s = rec.get('s')
         if s == 'r' or cid in overruled_ids:
@@ -59,6 +61,8 @@ def build(citator, overruled, area=None):
     for cid in overruled_ids - set(citator):           # overruled cases the citator has no record for
         ps = by_over[cid]
         (flags['p'] if all(x.get('p') for x in ps) else flags['r']).append(cid)
+
+    flags['d'] = [r['c'][0] for r in overruled.get('rep', []) if r['c'][0] and r['c'][0] not in overruled_ids and not r['k'].startswith('Overruled')]
 
     risk = {}
     for oid, ps in by_over.items():

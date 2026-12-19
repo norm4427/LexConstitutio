@@ -184,3 +184,52 @@
 .dc-tx-more { align-self: flex-start; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 12.5px; cursor: pointer; }
 .dc-tx-credit { font-size: 12px; color: var(--ink-3); margin: 8px 0 0; }
 @media (max-width: 760px) { .dc-tx-grid { grid-template-columns: 1fr; } .dc-tx blockquote { font-size: 14.5px; } }
+
+/* ---------------- How the test changed (#/doctrines/<id>?by=evolution, renderEvolution in app-doctrines.js) */
+.dv { max-width: 900px; }
+.dv h2.dv-h, .dv-now h2 { font: 400 24px/1.2 var(--serif); margin: 30px 0 12px; }
+.dv-now { margin: 6px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--hue, var(--g)); border-radius: 10px; background: var(--bg-elev); }
+.dv-now h2 { margin: 0 0 6px; font-size: 19px; }
+.dv-now p { margin: 0; font: 400 16.5px/1.5 var(--serif); color: var(--ink); }
+.dv-steps { list-style: none; margin: 0; padding: 0; }
+.dv-step { position: relative; display: grid; grid-template-columns: 120px 1fr; gap: 34px; }
+.dv-step:not(:last-child) { padding-bottom: 28px; }
+.dv-step:not(:last-child)::before { content: ""; position: absolute; left: 137px; top: 13px; bottom: -13px; width: 2px; background: var(--line-2); }
+.dv-step::after { content: ""; position: absolute; left: 132px; top: 7px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; background: var(--bg); border: 2px solid var(--ink-3); }
+.dv-step.dv-current::after, .dv-step.dv-foundation::after { background: var(--hue, var(--g)); border-color: var(--hue, var(--g)); }
+.dv-step.dv-applied::after { border-style: dashed; border-color: var(--hue, var(--g)); }
+.dv-yr { font: 600 13.5px/26px var(--sans); color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.dv-main { min-width: 0; overflow-wrap: anywhere; border-radius: 8px; }
+.dv-step.dc-flash .dv-main { animation: dc-flash 1.6s ease-out; }
+.dv-badge { margin: 3px 0 4px; font-size: 12.5px; color: var(--ink-3); }
+.dv-badge span { display: inline-block; font: 600 11px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; padding: 4px 7px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--ink-2); }
+.dv-current .dv-badge span, .dv-foundation .dv-badge span { border-color: var(--hue, var(--g)); color: var(--ink); background: color-mix(in srgb, var(--hue, var(--g)) 14%, transparent); }
+.dv-replaced .dv-badge span, .dv-abandoned .dv-badge span, .dv-rejected .dv-badge span { text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.dv-jump { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.dv-main h3, .dv-open h3 { font: 500 21px/1.25 var(--serif); margin: 0 0 4px; }
+.dv-sum { color: var(--ink-2); font-size: 15px; line-height: 1.55; margin: 0 0 10px; max-width: 760px; }
+.dv-q { margin: 10px 0 0; padding: 9px 13px; border-left: 3px solid var(--hue, var(--g)); background: var(--bg-elev); border-radius: 0 8px 8px 0; }
+.dv-q.dv-sep { border-left-color: var(--line-2); }
+.dv-q blockquote { margin: 0; font: 400 16px/1.5 var(--serif); color: var(--ink); }
+.dv-q figcaption { margin-top: 5px; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+.dv-q figcaption a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.dv-q figcaption a:hover { color: var(--accent); }
+.dv-note { cursor: help; text-decoration: underline dotted; }
+.dv-cases { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+.dv-hold { display: block; color: var(--ink-2); font: 400 14.5px/1.45 var(--serif); margin-top: 2px; }
+.dv-hold small { font: 400 11.5px/1 var(--sans); color: var(--ink-3); margin-left: 4px; }
+.dv-open { margin: 0 0 26px; }
+.dv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+.dv-pos { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); min-width: 0; overflow-wrap: anywhere; }
+.dv-pos h4 { font: 600 14.5px/1.3 var(--sans); margin: 0 0 4px; color: var(--ink); }
+.dv-pos > p { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 0 0 6px; }
+.dv-pos .dv-q { padding: 7px 10px; }
+.dv-pos .dv-q blockquote { font-size: 15px; }
+.dv-wait { font-size: 12.5px; color: var(--ink-3); font-style: italic; margin: 6px 0 0; }
+@media (max-width: 640px) {
+  .dv-step { grid-template-columns: 1fr; gap: 2px; padding-left: 22px; }
+  .dv-step:not(:last-child)::before { left: 5px; top: 14px; }
+  .dv-step::after { left: 0; top: 7px; }
+  .dv-yr { text-align: left; line-height: 1.4; }
+  .dv h2.dv-h { font-size: 21px; }
+}

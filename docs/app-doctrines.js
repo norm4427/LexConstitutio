@@ -78,6 +78,8 @@
 
   // Selected opinions, independent of keyword matches and the material list's ranking cutoff.
   // Use decision dates (not docket terms), U.S. Reports pinpoints and the Court's own words.
+  // doctrines with an Evolution view (data/doctrine-evolution.js; scripts/build_doctrine_evolution.py checks this list)
+  const EVOLUTION = new Set(['second-amendment', 'establishment', 'free-exercise']);
   const timelines = new Map([
     ['chevron', [
       { date: '1944-12-04', cid: '1940-1955/12', name: 'Skidmore v. Swift & Co.',
@@ -250,6 +252,7 @@
       const events = timelines.has(d.id) || d.cases.some(([, s]) => s & 1) || !d.minor;
       const tabs = [['', 'Material']];
       if (events) tabs.push(['timeline', 'Timeline']);
+      if (EVOLUTION.has(d.id)) tabs.push(['evolution', 'How the test changed']);
       if (d.camps.length) tabs.push(['camps', 'Doctrine camps']);
       tabs.push(['method', 'Interpretive method'], ['justices', 'Justices']);
       const by = tabs.some(([k]) => k === params.get('by')) ? params.get('by') : '';
@@ -274,12 +277,14 @@
         <div class="dc-by"><span>Organize by</span><nav class="seg${events ? ' dc-with-timeline' : ''}" aria-label="Organize by">${tabs.map(([k, t]) => tab(k, t)).join('')}</nav></div>
       </div><div class="section dc-body" id="dc-body"></div></div>`;
       renderTexts(document.getElementById('dc-texts'), D, d);
+      if (C.follow) C.follow(app.querySelector('.dc-counts'), 'd', d.id, d.name);   // the follow box (app-alerts.js)
       const body = document.getElementById('dc-body');
       if (by === 'timeline') {
         // pending cases are optional: the timeline draws without them if data/pending.js is missing or fails
         const tk = location.hash;
         loadData('pending', 'PENDING').catch(() => null).then(P => { if (location.hash === tk) renderTimeline(body, d, S, O, artById, ST, P); });
       }
+      else if (by === 'evolution') renderEvolution(body, d);
       else if (by === 'camps') renderCamps(body, D, d, artById);
       else if (by === 'method') renderMethod(body, D, d, artById);
       else if (by === 'justices') renderJustices(body, D, d);
@@ -314,6 +319,55 @@
       el.addEventListener('click', e => { const b = e.target.closest('.dc-tx-more'); if (!b) return; b.closest('.dc-tx').classList.add('all'); b.hidden = true; });
       fit();
     }).catch(() => {});
+  }
+
+  /* How the test changed (data/doctrine-evolution.js, scripts/build_doctrine_evolution.py; picks in doctrine_evolution.py):
+     which test replaced which, the standard today, and open questions with competing positions side by side. Summaries
+     are Claude's (labelled AI); every quotation is the opinion's own words, checked by the build, with a link that opens
+     the opinion at the passage where the reader can verify it. */
+  const DV_ST = { origin: 'Starting point', replaced: 'Replaced', abandoned: 'Abandoned', rejected: 'Rejected', foundation: 'Still the foundation',
+    narrowed: 'Narrowed', current: 'Current law', applied: 'Applied' };
+  const DV_WHO = { court: () => 'Opinion of the Court', plurality: a => `Plurality opinion (${a})`, concurrence: a => `${a}, concurring`,
+    dissent: a => `${a}, dissenting`, part: a => `${a}, concurring in part and dissenting in part` };
+  function renderEvolution(body, d) {
+    const tk = location.hash;
+    body.innerHTML = '<p class="dc-pending">Loading…</p>';
+    loadData('doctrine-evolution', 'DOCTRINE_EVOLUTION').then(X => {
+      if (location.hash !== tk) return;
+      const r = X.d[d.id];
+      if (!r) { body.innerHTML = '<p class="dc-pending">No evolution map for this doctrine yet.</p>'; return; }
+      const cs = X.cases, title = id => (r.steps.find(s => s.id === id) || {}).t || '';
+      const caseLink = id => `<a href="#/case/${esc(id)}"><i>${esc((cs[id] || [id])[0])}</i></a>`;
+      const cite = (id, pg) => { const c = cs[id] || []; const m = /^(\d+) U\.S\. (\d+)$/.exec(c[1] || ''); return esc(c[1] || '') + (m && pg && String(pg) !== m[2] ? `, ${esc(pg)}` : '') + (c[2] ? ` (${c[2]})` : ''); };
+      const quote = ([id, k, a, t, oi, oid, pg, chk]) => {
+        const read = oi !== null && oi !== undefined ? hashFor('case/' + id, { tab: 'opinion', op: oi, oid, quote: t }) : '';
+        return `<figure class="dv-q${k === 'court' ? '' : ' dv-sep'}"><blockquote>“${esc(t)}”</blockquote>
+          <figcaption>${caseLink(id)}, ${cite(id, pg)} · ${esc((DV_WHO[k] || DV_WHO.court)(a))}${chk === 'block' ? ' <span class="dv-note" title="The scanned text of this case runs all its opinions together; the words are checked against the whole case.">(whole-case text)</span>' : ''}${read ? ` · <a href="${esc(read)}">Read in the opinion</a>` : ''}</figcaption></figure>`;
+      };
+      const holdings = ids => ids.map(id => { const c = cs[id] || [id, '', 0, null]; return `<li>${caseLink(id)}${c[1] ? `, ${esc(c[1])}` : ''}${c[2] ? ` (${c[2]})` : ''}${c[3] ? `<span class="dv-hold">${esc(c[3][0])} <small>${esc(c[3][1])}</small></span>` : ''}</li>`; }).join('');
+      const step = s => `<li class="dv-step dv-${esc(s.st)}" id="dv-${esc(s.id)}">
+        <div class="dv-yr">${esc(s.y)}</div>
+        <div class="dv-main">
+          <p class="dv-badge"><span>${esc(DV_ST[s.st] || s.st)}</span>${s.by ? ` by <button type="button" class="dv-jump" data-to="dv-${esc(s.by)}">${esc(title(s.by))}</button>` : ''}</p>
+          <h3>${esc(s.t)}</h3>
+          <p class="dv-sum">${esc(s.s)} ${AI_NOTE}</p>
+          ${s.q.map(quote).join('')}
+          ${s.c.length ? `<ul class="dv-cases">${holdings(s.c)}</ul>` : ''}
+        </div></li>`;
+      const pos = p => `<div class="dv-pos"><h4>${esc(p.t)}</h4><p>${esc(p.s)} ${AI_NOTE}</p>${p.q.map(quote).join('') || '<p class="dv-wait">The quotation for this position is waiting for a check against the opinion text.</p>'}</div>`;
+      body.innerHTML = `<div class="dv">
+        <p class="dc-lede">${esc(r.arc)} ${AI_NOTE}</p>
+        <section class="dv-now"><h2>The standard today</h2><p>${esc(r.now)} ${AI_NOTE}</p></section>
+        <h2 class="dv-h">How the test changed</h2>
+        <ol class="dv-steps">${r.steps.map(step).join('')}</ol>
+        ${r.open.length ? `<h2 class="dv-h">Open questions</h2>${r.open.map(o => `<section class="dv-open"><h3>${esc(o.t)}</h3><p class="dv-sum">${esc(o.s)} ${AI_NOTE}</p><div class="dv-grid">${o.pos.map(pos).join('')}</div></section>`).join('')}` : ''}
+        <p class="attrib">Summaries, the choice of steps and the open questions are written by Claude (AI) and may contain errors; they are not holdings. Quotations are the opinions’ own words, each checked word for word against the opinion text the site serves before it is published${X.pending ? `; ${X.pending} more ${X.pending === 1 ? 'quotation is' : 'quotations are'} waiting for that check and not shown` : ''}. Holdings: supremecourt.gov, or Oyez where the Court’s own line is missing. Updated ${esc(X.generated)}.</p>
+      </div>`;
+      body.querySelectorAll('.dv-jump').forEach(b => b.addEventListener('click', () => {
+        const el = document.getElementById(b.dataset.to); if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.remove('dc-flash'); void el.offsetWidth; el.classList.add('dc-flash');
+      }));
+    }).catch(() => { if (location.hash === tk) body.innerHTML = '<p class="dc-pending">The evolution map could not be loaded. Check your connection and reload.</p>'; });
   }
 
   function renderMaterial(body, D, d, artById, params) {

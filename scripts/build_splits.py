@@ -13,7 +13,8 @@ Everything here is computed from the opinions' own words (no API calls, no fetch
   python scripts/build_splits.py --all        the three in order
   python scripts/build_splits.py --group      after the local-model check (scripts/local_llm_splits.py -> data/raw/splits/llm.json):
                                               group confirmed decisions into splits, mark the ones the Supreme Court resolved,
-                                              write docs/data/splits.js (the #/splits page) and data/raw/splits/groups.md (hand check)
+                                              write docs/data/splits.js (the #/splits page) and data/raw/splits/groups.md (hand check),
+                                              then docs/data/split-signals.js and circuit-flags.js (scripts/build_split_signals.py)
 
 Options: --root DIR (circuit data, default data/raw/circuits), --out DIR (default data/raw/splits), --sc DIR (default
 data/raw/op_r2), --docs-data DIR (default docs/data), --limit N (first N shards, for tests). Run from the repo root.
@@ -513,6 +514,10 @@ def main():
         do_backtest(a)
     if a.group:
         do_group(a)
+        # phase 4: signals for Supreme Court review, each side's test, en banc flags (scripts/build_split_signals.py)
+        import build_split_signals
+        build_split_signals.build(argparse.Namespace(docs_data=a.docs_data, out=a.out, check=False,
+                                                     shards=os.path.join(a.root, 'shards') if os.path.isdir(os.path.join(a.root, 'shards')) else ''))
 
 
 if __name__ == '__main__':

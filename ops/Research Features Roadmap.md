@@ -24,6 +24,13 @@ All done (Dec 18).
    waits for; a preload hint now starts it at once (small gain). Still to do: let a case page render from a small per-case
    file before the full list arrives (needs care: the Precedents panel and lists read the whole list). Owner: submit the
    sitemap in Google Search Console.
+1b. **Move bulk files to R2 behind Cloudflare (M).** Since Dec 19 lexconstitutio.com runs through Cloudflare (GitHub Pages
+   stays the host; Cloudflare caches .js/.css near each reader, Always Use HTTPS on, browser cache follows GitHub's headers).
+   The tracked docs/ folder is about 1.1 GB, over GitHub Pages' 1 GB limit. Give an R2 bucket a custom domain on the zone
+   (e.g. data.lexconstitutio.com, edge-cached, CORS for lexconstitutio.com), move the biggest data files and folders there
+   (gitignored, synced by script like the statute and opinion buckets), and point the site at them. Public-domain or
+   site-built data only; never re-host in-copyright articles. Do it after the per-case files above. Workers (server code)
+   are not needed for this; keep them for later server features.
 2. **Finish full-text search (M).** Done (checked Dec 18): the full index is on R2 (120,292 opinions), results show checked
    passages, filters cover court, author, opinion type and dates, and scripts/search_eval.js keeps fixed test queries.
    Still to do: the same search over U.S. Code text (PC build), and over article texts only where reuse is licensed.
@@ -53,8 +60,10 @@ All done (Dec 18).
     its source. Depends on item 11.
 13. **Statute history (L, PC only).** Older versions of U.S. Code sections with dates and a compare view, and the version in
     force when a case was decided. The release points are public domain but sit on sites the cloud can't reach.
-14. **Oral argument analysis (M).** Searchable speaker turns and question counts from the Court's own transcripts (public
-    domain). Oyez transcripts can't be mirrored (CC BY-NC), only linked.
+14. **Oral argument analysis (M).** Speaker turns and question counts from the Court's own transcripts, the transcript
+    text turn by turn with search, cases named at argument and each justice's distinctive words. The owner decided on
+    Dec 18 2026 that the site may use the transcript text (PLANS/duet-oral-argument.md); Oyez transcripts still can't be
+    mirrored (CC BY-NC), only linked. Built on branch duet/oral-argument.
 15. **Legal analytics (M).** Opinion length and citation patterns over time.
 16. **Research assistant phase 3 (L).** Approved Dec 11-14 (incl. the in-browser model test); check its status in
     PLANS/research-assistant.md before starting. Synthesis across sources, searching only a chosen project or casebook.

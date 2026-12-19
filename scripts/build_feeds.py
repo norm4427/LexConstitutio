@@ -104,6 +104,13 @@ def main():
     add('overruled', 'Lex Constitutio: overruled precedents', 'The most recent Supreme Court overrulings.', ents, gen)
     open(os.path.join(ROOT, 'docs', 'data', 'feeds.js'), 'w', encoding='utf-8', newline='\n').write('window.FEEDS=' + json.dumps({'generated': today, 'feeds': listing}, separators=(',', ':')) + ';\n')
     print(f'{len(listing)} feeds written to docs/feeds/')
+    # the follow feeds (doctrine-, journal-, clause-, circuit-splits) and the follow digest are rebuilt with them, since the
+    # loop above clears docs/feeds/ (scripts/build_follow.py)
+    try:
+        import build_follow
+        build_follow.main()
+    except Exception as e:   # the main feeds are written; a follow rebuild failure shouldn't undo them
+        print(f'build_follow.py failed: {e}')
 
 
 if __name__ == '__main__':

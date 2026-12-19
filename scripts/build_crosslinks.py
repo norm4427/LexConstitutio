@@ -51,6 +51,28 @@ ABBR = {
     'amulrev': 'aulr', 'hofstralrev': 'hofslr', 'harvcrcllrev': 'crcl', 'harvcivrtsciviliberties': 'crcl',
     'harvcivrtscivlibertieslrev': 'crcl', 'harvlpolyrev': 'hlpr', 'harvlpolicyrev': 'hlpr', 'scallrev': 'usclr', 'socallrev': 'usclr',
     'socaliflrev': 'usclr',
+    # added with the journal gap list, wave 1 (scripts/journal_gap.py)
+    'georgewashingtonlawreview': 'gwlr', 'geowashlrev': 'gwlr', 'iowalawreview': 'iowalr', 'iowalrev': 'iowalr',
+    'bostonuniversitylawreview': 'bulr', 'bulrev': 'bulr', 'arizlrev': 'arizlr', 'arizonalawreview': 'arizlr',
+    'amcrimlq': 'amcrimlr', 'amcrimlrev': 'amcrimlr', 'americancriminallawreview': 'amcrimlr',
+    'ohiostatelawjournal': 'oslj', 'ohiostatelj': 'oslj', 'ohiostlj': 'oslj', 'hastingslawjournal': 'hastlj',
+    'hastingslj': 'hastlj', 'tulanelawreview': 'tulr', 'tulanelrev': 'tulr', 'tullrev': 'tulr', 'adlrev': 'adminlr',
+    'administrativelawreview': 'adminlr', 'administrativelrev': 'adminlr', 'adminlrev': 'adminlr', 'cinlrev': 'cinlr',
+    'ucinlrev': 'cinlr', 'universitycincinnatilawreview': 'cinlr', 'uofcinlrev': 'cinlr', 'cdavislrev': 'ucdlr',
+    'ucdavislawreview': 'ucdlr', 'ucdavislrev': 'ucdlr', 'ucdlrev': 'ucdlr', 'pittlrev': 'pittlr',
+    'universitypittsburghlawreview': 'pittlr', 'uofpittlrev': 'pittlr', 'upittlrev': 'pittlr',
+    'buffalolawreview': 'buflr', 'buffalolrev': 'buflr', 'bufflrev': 'buflr', 'depaullawreview': 'depaullr',
+    'depaullrev': 'depaullr', 'oregonlawreview': 'orlr', 'orelrev': 'orlr', 'orlrev': 'orlr',
+    'templelawreview': 'templr', 'templelq': 'templr', 'templq': 'templr', 'templrev': 'templr',
+    'rutgerslawreview': 'rutgerslr', 'rutgerslrev': 'rutgerslr', 'neblrev': 'neblr', 'nebraskalawreview': 'neblr',
+    'bclrev': 'bclr', 'bcolllschbcolllrev': 'bclr', 'bostoncollegelawschoolbostoncollegelawreview': 'bclr',
+    'bostoncollegelrev': 'bclr', 'villanovalawreview': 'villlr', 'villlrev': 'villlr', 'houslrev': 'houslr',
+    'houstonlawreview': 'houslr', 'houstonlrev': 'houslr', 'wakeforestlawreview': 'wflr', 'wakeforestlrev': 'wflr',
+    'waynelawreview': 'waynelr', 'waynelrev': 'waynelr', 'alabamalawreview': 'alalr', 'alalrev': 'alalr',
+    'arkansaslawreview': 'arklr', 'arklrev': 'arklr', 'kanlrev': 'kanlr', 'ukanlrev': 'kanlr',
+    'universitykansaslawreview': 'kanlr', 'westvirginialawreview': 'wvlr', 'wvalrev': 'wvlr',
+    'albanylawreview': 'alblr', 'albanylrev': 'alblr', 'alblrev': 'alblr', 'connecticutlawreview': 'connlr',
+    'connlrev': 'connlr', 'howardlawjournal': 'howlj', 'howlj': 'howlj', 'tennesseelawreview': 'tennlr', 'tennlrev': 'tennlr',
 }
 CITE = re.compile(r"\b(\d{1,3}) ((?:[A-Z][A-Za-z'&]*\.?|&)(?:\s?(?:[A-Z][A-Za-z'&]*\.?|&|of)){0,7}) (\d{1,4})\b")
 STOPW = set('the and for with from that this into upon what when after over under about between against their there which its are was were has have'.split())
