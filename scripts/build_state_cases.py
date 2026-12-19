@@ -1,19 +1,20 @@
-"""State appellate case law, one-state pilot (PLANS/duet-state-cases.md): the Supreme Court of Illinois's constitutional
+"""State appellate case law (PLANS/duet-state-cases.md, PLANS/duet-state-courts-more.md): a state high court's constitutional
 decisions from CourtListener's public bulk files (Free Law Project; data CC0, opinions public domain), in the circuit-case
-format: index entries per decade, a case page with the opinion in the site's reader, the Supreme Court cases and Illinois
-decisions it cites, and the later Illinois Supreme Court decisions that cite it.
+format: index entries per decade, a case page with the opinion in the site's reader, the Supreme Court cases and decisions of
+the same court it cites, and the later decisions of that court that cite it. Illinois first; Massachusetts, New Hampshire,
+Vermont, New Jersey, Virginia, Georgia, South Carolina and Delaware are set up in STATES (ST below: il ma nh vt nj va ga sc de).
 
   python scripts/circuit_bulk.py download             the quarterly dumps (dockets, opinion-clusters, opinions; ~63 GB, resumable)
                                                       into data/raw/cl-bulk/, shared with the circuit pages; skip when present
-  python scripts/build_state_cases.py --extract il    dockets + clusters + citations + opinions dumps -> the court's decisions,
-                                                      data/raw/statecourts/cl/il/cases-<decade>.jsonl.gz (one pass over each dump)
-  python scripts/build_state_cases.py --flag il       constitutional filter -> data/raw/statecourts/il/flags.json
-  python scripts/build_state_cases.py --sample il 60  random flagged / unflagged decisions with snippets -> data/raw/statecourts/il/flag_sample.md
-  python scripts/build_state_cases.py --shards il     opinion reader shards for flagged decisions -> data/raw/statecourts/shards/il/<year>/<id>.js
-  python scripts/build_state_cases.py --index il      docs/data/state-courts.js, docs/data/state-court-index/il-<decade>.js,
-                                                      docs/data/state-court-cite/il-<decade>.js (cited-by lists)
+  python scripts/build_state_cases.py --extract ST    dockets + clusters + citations + opinions dumps -> the court's decisions,
+                                                      data/raw/statecourts/cl/ST/cases-<decade>.jsonl.gz (one pass over each dump)
+  python scripts/build_state_cases.py --flag ST       constitutional filter -> data/raw/statecourts/ST/flags.json
+  python scripts/build_state_cases.py --sample ST 60  random flagged / unflagged decisions with snippets -> data/raw/statecourts/ST/flag_sample.md
+  python scripts/build_state_cases.py --shards ST     opinion reader shards for flagged decisions -> data/raw/statecourts/shards/ST/<year>/<id>.js
+  python scripts/build_state_cases.py --index ST      docs/data/state-courts.js, docs/data/state-court-index/ST-<decade>.js,
+                                                      docs/data/state-court-cite/ST-<decade>.js (cited-by lists)
   python scripts/build_state_cases.py --upload        gzip the shards to r2:opinions/state/op/ (r2_opinions_sync.py state; PC only)
-  python scripts/build_state_cases.py --all il        extract, flag, shards, index
+  python scripts/build_state_cases.py --all ST        extract, flag, shards, index
 
 No web requests: everything is read from the bulk files circuit_bulk.py downloads (storage.courtlistener.com, the Free Law
 Project's documented bulk-data host). Only the opinions are used: CourtListener's syllabus, headnote and summary fields are
@@ -29,8 +30,31 @@ DOCS = 'docs/data'
 SRC = 'CourtListener (Free Law Project); opinions public domain'
 RULES = 3                     # bump when the filter changes (3: CourtListener text)
 
+# One entry per state high court. cl_court: CourtListener court id (checked against www.courtlistener.com/api/rest/v4/courts/
+# on 2026-12-19). bb: Bluebook abbreviation, used for the constitution ("Mass. Const.") and, when a decision has only a regional
+# reporter cite, the court parenthetical ("(Del. 1999)"). rep: the official reporters, whose cite names the court by itself.
+# pd: the public-domain citation's court code ("2011 VT 12"), if the state has one. years: the state's constitutions; current:
+# the one in force, whose year provisions don't carry (Illinois always names its year: "Ill. Const. 1970").
+# polity: how opinions name the state ("constitution of this Commonwealth"). PLANS/duet-state-courts-more.md has the sources.
 STATES = {
-    'il': {'name': 'Illinois', 'court': 'Supreme Court of Illinois', 'short': 'Illinois Supreme Court', 'bb': 'Ill.', 'cl_court': 'ill'},
+    'il': {'name': 'Illinois', 'court': 'Supreme Court of Illinois', 'short': 'Illinois Supreme Court', 'bb': 'Ill.', 'cl_court': 'ill',
+           'rep': ['Ill.', 'Ill. 2d'], 'pd': 'IL', 'years': ['1818', '1848', '1870', '1970']},
+    'ma': {'name': 'Massachusetts', 'court': 'Supreme Judicial Court of Massachusetts', 'short': 'Massachusetts SJC', 'bb': 'Mass.', 'cl_court': 'mass',
+           'rep': ['Mass.'], 'years': ['1780'], 'current': '1780', 'polity': 'Commonwealth'},
+    'nh': {'name': 'New Hampshire', 'court': 'Supreme Court of New Hampshire', 'short': 'New Hampshire Supreme Court', 'bb': 'N.H.', 'cl_court': 'nh',
+           'rep': ['N.H.'], 'years': ['1776', '1784'], 'current': '1784'},
+    'vt': {'name': 'Vermont', 'court': 'Supreme Court of Vermont', 'short': 'Vermont Supreme Court', 'bb': 'Vt.', 'cl_court': 'vt',
+           'rep': ['Vt.'], 'pd': 'VT', 'years': ['1777', '1786', '1793'], 'current': '1793'},
+    'nj': {'name': 'New Jersey', 'court': 'Supreme Court of New Jersey', 'short': 'New Jersey Supreme Court', 'bb': 'N.J.', 'cl_court': 'nj',
+           'rep': ['N.J.'], 'years': ['1776', '1844', '1947'], 'current': '1947'},
+    'va': {'name': 'Virginia', 'court': 'Supreme Court of Virginia', 'short': 'Virginia Supreme Court', 'bb': 'Va.', 'cl_court': 'va',
+           'rep': ['Va.'], 'years': ['1776', '1830', '1851', '1864', '1870', '1902', '1971'], 'current': '1971', 'polity': 'Commonwealth'},
+    'ga': {'name': 'Georgia', 'court': 'Supreme Court of Georgia', 'short': 'Georgia Supreme Court', 'bb': 'Ga.', 'cl_court': 'ga',
+           'rep': ['Ga.'], 'years': ['1777', '1789', '1798', '1861', '1865', '1868', '1877', '1945', '1976', '1983'], 'current': '1983'},
+    'sc': {'name': 'South Carolina', 'court': 'Supreme Court of South Carolina', 'short': 'South Carolina Supreme Court', 'bb': 'S.C.', 'cl_court': 'sc',
+           'rep': ['S.C.'], 'years': ['1776', '1778', '1790', '1861', '1865', '1868', '1895'], 'current': '1895'},
+    'de': {'name': 'Delaware', 'court': 'Supreme Court of Delaware', 'short': 'Delaware Supreme Court', 'bb': 'Del.', 'cl_court': 'del',
+           'rep': ['Del.'], 'years': ['1776', '1792', '1831', '1897'], 'current': '1897'},
 }
 
 
@@ -60,9 +84,16 @@ RX_CLLINK = re.compile(r'href="/opinion/(\d+)/')
 CITE_ORDER = {'8': 0, '2': 1, '5': 2, '1': 3, '3': 4, '4': 5, '7': 6, '6': 7}
 
 
-def best_cite(cs):
-    """The Bluebook-preferred citation: the public-domain one ("2011 IL 110000"), else the official state reporter."""
-    return min(cs, key=lambda c: CITE_ORDER.get(c[1], 9))[0] if cs else ''
+RX_REPORTER = re.compile(r'^\S+ (.+) \S+$')
+
+
+def best_cite(cs, rep=()):
+    """The Bluebook-preferred citation: the public-domain one ("2011 IL 110000"), else the official state reporter (of several
+    of the same type, one named in the state's `rep`: "21 Mass. 1" before the nominative "4 Pick. 1"), else the regional one."""
+    def key(c):
+        m = RX_REPORTER.match(c[0])
+        return (CITE_ORDER.get(c[1], 9), 0 if m and m.group(1) in rep else 1)
+    return min(cs, key=key)[0] if cs else ''
 
 
 def do_extract(st, dumps=None):
@@ -137,7 +168,7 @@ def do_extract(st, dumps=None):
         out = os.path.join(cl_dir(st), f'cases-{dec}.jsonl.gz')
         with gzip.open(out + '.tmp', 'wt', encoding='utf-8') as f:
             for c in cs:
-                c['cite'] = best_cite(c['cites'])
+                c['cite'] = best_cite(c['cites'], STATES[st].get('rep', ()))
                 c['cites'] = [x[0] for x in c['cites']]
                 c['ops'].sort(key=lambda o: (0 if o.get('type') in bc().LEAD else 1, o.get('type') or ''))
                 f.write(json.dumps(c, ensure_ascii=False) + '\n')
@@ -187,6 +218,27 @@ def bc():
 
 # The state's own constitution. Strong: a named reference to it. The federal tallies (U.S. Constitution, its clauses, the
 # weak "unconstitutional" / "constitutional question" words) come from build_circuits.analyze.
+def const_rx(st):
+    """Named references to a state's constitution, from its STATES entry: "Mass. Const.", "N.H. CONST.", "Massachusetts
+    Constitution", "Constitution of the Commonwealth of Massachusetts", "constitution of this Commonwealth", "State Constitution",
+    "1902 Constitution", "Constitution of 1902", "Const. 1970"."""
+    cfg = STATES[st]
+    ab = r'\.? ?'.join(re.escape(x) for x in cfg['bb'].rstrip('.').split('.')) + r'\.?'
+    nm = re.escape(cfg['name'])
+    pol = 'State|' + cfg['polity'] if cfg.get('polity') else 'State'
+    yr = '|'.join(cfg['years'])
+    return re.compile(
+        rf"\b{ab} ?(?:Const|CONST)(?:itution|ITUTION|\.)?(?![a-z])"
+        rf"|\b{nm}(?:'s)? [Cc]onstitution\b"
+        rf"|\b[Cc]onstitution of (?:the (?:{pol}) of )?{nm}\b"
+        rf"|\b[Cc]onstitution of (?:this|the|our) (?:{pol})\b"
+        rf"|\b(?:{pol}) [Cc]onstitution\b"
+        rf"|\b(?:{yr}) [Cc]onstitution\b|\b[Cc]onstitution of (?:{yr})\b"
+        rf"|\bConst\. (?:of )?(?:{yr})\b"
+        + ''.join('|' + x for x in cfg.get('named', ())))
+
+
+# Illinois keeps the pilot's hand-written list (PR #50; rules 3), which const_rx reproduces in substance.
 RX_STCONST = {
     'il': re.compile(
         r"\bIll(?:inois|\.)? ?Const(?:itution|\.)?(?![a-z])"
@@ -197,12 +249,76 @@ RX_STCONST = {
         r"|\b[Cc]onstitution of 18(?:18|48|70)\b|\b[Cc]onstitution of 1970\b"
         r"|\bConst\. (?:of )?(?:18(?:18|48|70)|1970)\b"),
 }
+STATES['ma']['named'] = [r"\bDeclaration of Rights\b", r"\b[Aa]mendments to the (?:Massachusetts |State )?[Cc]onstitution\b"]
+STATES['nh']['named'] = [r"\bNew Hampshire Bill of Rights\b"]
+STATES['va']['named'] = [r"\bVirginia (?:Bill|Declaration) of Rights\b"]
+STATES['de']['named'] = [r"\bDelaware Declaration of Rights\b"]
+for _st in STATES:
+    RX_STCONST.setdefault(_st, const_rx(_st))
+
+
+def to_roman(n):
+    n, r = int(n), ''
+    for v, s in ((1000, 'M'), (900, 'CM'), (500, 'D'), (400, 'CD'), (100, 'C'), (90, 'XC'), (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')):
+        while n >= v:
+            r, n = r + s, n - v
+    return r
+
+
+def _num(x):
+    """'IV' / '4' -> 4; 'First' -> 1."""
+    x = x.strip().rstrip('.')
+    w = {'first': 1, 'second': 2, 'third': 3}.get(x.lower())
+    if w:
+        return w
+    return bc().roman(x.upper()) if re.match(r'^[IVXLivxl]+$', x) else int(x)
+
+
+_ART = r"(?:[Aa]rt(?:icle|s?\.)?|ART(?:ICLE|\.)?)"
+_SEC = r"(?:§|[Ss]ec(?:tion|s?\.)?|SEC(?:TION|\.)?)"
+_PAR = r"(?:¶|[Pp]ar(?:agraph|a?\.)|PAR(?:AGRAPH|A?\.)|[Pp]ars?\.)"
+_N = r"([IVX]{1,6}|\d{1,3})"
+# Constitutions not numbered by article and section: the provision forms their courts use, with a label in the state's citation
+# form (the site prints "<bb> Const. <label>"). Each match also counts as a named reference: these forms are not federal ones.
+STPROV = {
+    'ma': [   # Declaration of Rights (pt. 1), Frame of Government (pt. 2), Articles of Amendment
+        (re.compile(rf"\b{_ART} ?(\d{{1,3}}),? (?:of|in) (?:the )?(?:Massachusetts |Commonwealth's )?Declaration of Rights"), lambda m: f"pt. 1, art. {m.group(1)}"),
+        (re.compile(rf"\bDeclaration of Rights,? {_ART} ?(\d{{1,3}})\b"), lambda m: f"pt. 1, art. {m.group(1)}"),
+        (re.compile(rf"\b(?:[Pp]art|pt\.|PT\.) ?(?:(?:the )?[Ff]irst|I|1),? {_ART} ?(\d{{1,3}})\b"), lambda m: f"pt. 1, art. {m.group(1)}"),
+        (re.compile(rf"\b(?:[Pp]art|pt\.|PT\.) ?(?:(?:the )?[Ss]econd|II|2),? (?:[Cc]h(?:apter|\.)|c\.) ?{_N},? {_SEC} ?{_N},? {_ART} ?{_N}"),
+         lambda m: f"pt. 2, c. {_num(m.group(1))}, § {_num(m.group(2))}, art. {_num(m.group(3))}"),
+        (re.compile(rf"\b{_ART} ?(\d{{1,3}}) of (?:the )?(?:[Aa]rticles of )?[Aa]mendments?\b"), lambda m: f"amend. art. {m.group(1)}"),
+        (re.compile(rf"\b(?:[Aa]mend(?:ments?|s?\.)|AMEND\.),? {_ART} ?(\d{{1,3}})\b"), lambda m: f"amend. art. {m.group(1)}"),
+    ],
+    'nh': [   # Part I (Bill of Rights), Part II (Form of Government); articles like 2-a
+        (re.compile(rf"\b(?:[Pp]art|PART|pt\.|PT\.) ?(I|II|1|2|[Ff]irst|[Ss]econd),? {_ART} ?(\d{{1,3}}(?:-[a-z])?)\b"),
+         lambda m: f"pt. {to_roman(_num(m.group(1)))}, art. {m.group(2)}"),
+    ],
+    'vt': [   # Chapter I (Declaration of Rights) articles, Chapter II (Plan of Government) sections
+        (re.compile(rf"\b(?:[Cc]hapter|CHAPTER|[Cc]h\.|CH\.) ?(I|II|1|2),? {_ART} ?(\d{{1,3}})\b"), lambda m: f"ch. {to_roman(_num(m.group(1)))}, art. {m.group(2)}"),
+        (re.compile(rf"\b(?:[Cc]hapter|CHAPTER|[Cc]h\.|CH\.) ?(II|2),? {_SEC} ?(\d{{1,3}})\b"), lambda m: f"ch. II, § {m.group(2)}"),
+    ],
+    'nj': [   # article, (section,) paragraph: "art. I, ¶ 7", "Article VI, Section 2, Paragraph 3"
+        (re.compile(rf"\b{_ART} ?{_N},? (?:{_SEC} ?(\d{{1,2}}),? )?{_PAR} ?(\d{{1,3}})\b"),
+         lambda m: f"art. {to_roman(_num(m.group(1)))}, " + (f"§ {m.group(2)}, " if m.group(2) else '') + f"¶ {m.group(3)}"),
+    ],
+    'ga': [   # article, section, paragraph, all in Roman numerals: "Art. I, Sec. I, Par. XIII"
+        (re.compile(rf"\b{_ART} ?{_N},? {_SEC} ?{_N},? {_PAR} ?{_N}"),
+         lambda m: f"art. {to_roman(_num(m.group(1)))}, § {to_roman(_num(m.group(2)))}, ¶ {to_roman(_num(m.group(3)))}"),
+    ],
+}
 RX_ROM = re.compile(r"^[IVX]+$")
 # "art. I, sec. 2" / "article II, section 6" / "Art. 4, § 22" within 90 characters after a reference to the state constitution
 RX_STPROV = re.compile(r"\bart(?:icle|s?\.)? ?([IVX]{1,5}|\d{1,2})\b,? (?:of the [^,.;]{0,40}?,? )?(?:§|sec(?:tion|s?\.)?) ?(\d{1,3})\b", re.I)
 # the older form: "section 2 of article 2 of the constitution"
 RX_STPROV2 = re.compile(r"\bsec(?:tion|\.)? ?(\d{1,3}) of art(?:icle|\.)? ?([IVX]{1,5}|\d{1,2})\b", re.I)
-RX_YEAR = re.compile(r"\b(1818|1848|1870|1970)\b")
+_RX_YEAR = {}
+
+
+def rx_year(st):
+    if st not in _RX_YEAR:
+        _RX_YEAR[st] = re.compile(r"\b(" + '|'.join(STATES[st]['years']) + r")\b")
+    return _RX_YEAR[st]
 # a provision cited to an unnamed "constitution" ("section 2 of article 2 of the constitution", "article IV, section 13, of our constitution")
 RX_STCITE = re.compile(r"\b(?:sec(?:tion|\.)? ?\d{1,3} of art(?:icle|\.)? ?(?:[IVX]{1,5}|\d{1,2})|art(?:icle|\.)? ?(?:[IVX]{1,5}|\d{1,2}),? (?:§|sec(?:tion|\.)?) ?\d{1,3}),? of (?:the |our |this |said )?(?:[Ss]tate |present |new |old )?[Cc]onstitution\b")
 # weak signals the federal list lacks in older state opinions (lowercase "the constitution", "constitutional guaranty")
@@ -213,24 +329,47 @@ RX_STNEG = re.compile(r"\bno (?:fairly debatable )?constitutional question (?:is
 
 def st_analyze(st, t):
     """State-constitution tally: named references (and provisions cited to an unnamed "constitution"), the articles and
-    sections they cite ('1970 1.2' = 1970 constitution, art. I, sec. 2), extra weak signals, and the no-constitutional-question
-    transfer language."""
+    sections they cite ('1970 1.2' = 1970 constitution, art. I, sec. 2; or a label such as 'pt. 1, art. 12' where the state's
+    constitution is not numbered by article and section), extra weak signals, and the no-constitutional-question transfer
+    language. The year of an old constitution is kept; the current one's is left off (except Illinois: "Ill. Const. 1970")."""
+    cfg = STATES[st]
+    cur = cfg.get('current')
+    ry = rx_year(st)
     n = 0
     prov = collections.Counter()
-    hits = [m for m in RX_STCONST[st].finditer(t)] + [m for m in RX_STCITE.finditer(t)]
+
+    def pre(lo, hi):
+        y = ry.search(t, max(0, lo), hi)
+        return y.group(1) + ' ' if y and y.group(1) != cur else ''
+    # the state's own provision forms first; their text is blanked so the article-and-section search doesn't count it again
+    spans = []
+    for rx, fmt in STPROV.get(st, ()):
+        for m in rx.finditer(t):
+            if any(a < m.end() and m.start() < b for a, b in spans):
+                continue
+            spans.append((m.start(), m.end()))
+            n += 1
+            prov[pre(m.start() - 60, m.end() + 20) + fmt(m)] += 1
+    if spans:
+        tl = list(t)
+        for a, b in spans:
+            tl[a:b] = ' ' * (b - a)
+        t2 = ''.join(tl)
+    else:
+        t2 = t
+    hits = [m for m in RX_STCONST[st].finditer(t2)] + [m for m in RX_STCITE.finditer(t2)]
     for m in hits:
         n += 1
-        win = t[max(0, m.start() - 90):m.end() + 90]
-        y = RX_YEAR.search(t, m.start(), m.end() + 20)
-        pre = y.group(1) + ' ' if y else ''
+        win = t2[max(0, m.start() - 90):m.end() + 90]
+        p = pre(m.start(), m.end() + 20)
         for pm in RX_STPROV.finditer(win):
             a = pm.group(1).upper()
             a = str(bc().roman(a)) if RX_ROM.match(a) else a
-            prov[f"{pre}{a}.{pm.group(2)}"] += 1
+            prov[f"{p}{a}.{pm.group(2)}"] += 1
         for pm in RX_STPROV2.finditer(win):
             a = pm.group(2).upper()
             a = str(bc().roman(a)) if RX_ROM.match(a) else a
-            prov[f"{pre}{a}.{pm.group(1)}"] += 1
+            prov[f"{p}{a}.{pm.group(1)}"] += 1
     weak = len(RX_STWEAK.findall(t))
     neg = bool(RX_STNEG.search(t))
     return n, prov, weak, neg
@@ -535,7 +674,7 @@ def do_index(st):
     last = max((y for y, v in years.items() if v[0]), default='')
     cur.setdefault('courts', {})[st] = {'name': cfg['court'], 'state': cfg['name'], 'bb': cfg['bb'], 'n': allc, 'nc': con, 'nf': fed,
                                         'from': first, 'to': last, 'dec': {k: v for k, v in sorted(dec.items())},
-                                        'src': SRC, 'cl': cfg['cl_court']}
+                                        'src': SRC, 'cl': cfg['cl_court'], 'rep': cfg.get('rep', []), 'pd': cfg.get('pd', '')}
     cur['updated'] = time.strftime('%Y-%m-%d')
     atomic_write(p, 'window.STATE_COURTS=' + json.dumps(cur, ensure_ascii=False, separators=(',', ':')) + ';')
     size += os.path.getsize(p)

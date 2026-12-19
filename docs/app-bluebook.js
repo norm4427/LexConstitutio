@@ -160,7 +160,7 @@
   // nominative reporters for 1-90 U.S.
   const NOMINATIVE = [[4, 0, 'Dall.'], [13, 4, 'Cranch'], [25, 13, 'Wheat.'], [41, 25, 'Pet.'], [65, 41, 'How.'], [67, 65, 'Black'], [90, 67, 'Wall.']];
   function reporter(cite) {
-    const m = /^(\d+) (U\.S\.|S\. ?Ct\.|L\. ?Ed\. ?2d|F\.(?: ?\dd| ?4th)?|F\. App'x|F\. Supp\.(?: ?\dd)?|U\.S\. App\. D\.C\.|Ill\.(?: 2d)?) (\d+)$/.exec(String(cite || '').trim());
+    const m = /^(\d+) (U\.S\.|S\. ?Ct\.|L\. ?Ed\. ?2d|F\.(?: ?\dd| ?4th)?|F\. App'x|F\. Supp\.(?: ?\dd)?|U\.S\. App\. D\.C\.|Ill\.(?: 2d)?|Mass\.|N\.H\.|Vt\.|N\.J\.|Va\.|Ga\.|S\.C\.|Del\.|N\.E\.(?: ?[23]d)?|A\.(?: ?[23]d)?|S\.E\.(?: ?2d)?) (\d+)$/.exec(String(cite || '').trim());
     if (!m) return null;
     const rep = m[2].replace(/^S\. ?Ct\.$/, 'S. Ct.').replace(/^F\. (\dd|4th)$/, 'F.$1');
     let vol = m[1];
