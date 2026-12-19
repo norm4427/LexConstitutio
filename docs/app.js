@@ -637,6 +637,7 @@
         </div>
         <div class="tab-pane" data-pane="cit" hidden>
         <div id="art-ftcites" hidden></div>
+        <div id="art-oarefs" hidden></div>
         <div id="art-statutes" hidden></div>
           <div id="art-mentions" hidden><h2>Cases and articles mentioned</h2><div class="art-mentions-body"></div></div>
           <p class="muted-line" id="cit-empty" hidden>No citation data is available for this article.</p>
@@ -720,10 +721,10 @@
     const tok = routeToken;
     // code sections the article's full text cites (scripts/article_statutes.py, rendered by app-code.js)
     const artStat = loadScriptOnce('app-code.js').then(() => tok === routeToken && window.LexCode.mountArticle(document.getElementById('art-statutes'), a)).catch(() => {});
-    Promise.all([articleMentions(a), articleWorksCited(a), artStat]).then(() => {
+    Promise.all([articleMentions(a), articleWorksCited(a), articleRefLinks(a), artStat]).then(() => {
       if (tok !== routeToken) return;
-      const e1 = document.getElementById('art-mentions'), e2 = document.getElementById('art-ftcites'), e3 = document.getElementById('art-statutes'), em = document.getElementById('cit-empty');
-      if (em && e1 && e2 && e1.hidden && e2.hidden && (!e3 || e3.hidden)) em.hidden = false;
+      const e1 = document.getElementById('art-mentions'), e2 = document.getElementById('art-ftcites'), e3 = document.getElementById('art-statutes'), e4 = document.getElementById('art-oarefs'), em = document.getElementById('cit-empty');
+      if (em && e1 && e2 && e1.hidden && e2.hidden && (!e3 || e3.hidden) && (!e4 || e4.hidden)) em.hidden = false;
     });
   }
   // Supreme Court cases and indexed articles named in an article's title, abstract and keywords (the full text sits behind
@@ -766,6 +767,35 @@
         const d = document.createElement('div'); d.className = 'art-also'; el.appendChild(d);
         LexResearch.alsoForArticle(d, cases.map(([c]) => c.id));
       }
+    }).catch(() => {});
+  }
+  // Citations between articles taken from the reference lists OpenAlex holds (scripts/oa_article_refs.py, data/oa-refs.js:
+  // citing article id -> cited article ids). They reach journals with no free full text on the site, which have no
+  // footnote links. A link the footnotes already gave (data/ft/) is not listed again.
+  let oaCitedBy = null;
+  function articleRefLinks(a) {
+    const token = routeToken;
+    return Promise.all([loadData('oa-refs', 'OA_REFS'), loadFT('art', Math.floor((a.y || 0) / 10) * 10)]).then(([O, F]) => {
+      const el = document.getElementById('art-oarefs');
+      if (token !== routeToken || !el || !O || !O.r) return;
+      if (!oaCitedBy) {
+        oaCitedBy = new Map();
+        for (const [src, dsts] of Object.entries(O.r)) for (const d of dsts) { if (!oaCitedBy.has(d)) oaCitedBy.set(d, []); oaCitedBy.get(d).push(src); }
+      }
+      const ft = (F && F[a.id]) || {};
+      const inFt = new Set([...(ft.a || []).map(x => x[0]), ...(ft.b || [])]);
+      const pick = ids => (ids || []).filter(id => !inFt.has(id)).map(id => byId.get(id)).filter(b => b && b !== a);
+      const cites = pick(O.r[a.id]).sort((x, y) => (y.c || 0) - (x.c || 0) || (y.y || 0) - (x.y || 0));
+      const by = pick(oaCitedBy.get(a.id)).sort((x, y) => (y.y || 0) - (x.y || 0) || (y.c || 0) - (x.c || 0));
+      if (!cites.length && !by.length) return;
+      const also = inFt.size ? ' besides those found in the footnotes' : '';
+      const list = (xs, id) => `<div class="cards">${xs.slice(0, 6).map(b => card(b)).join('')}</div>`
+        + (xs.length > 6 ? `<div id="${id}-rest" hidden><div class="cards">${xs.slice(6).map(b => card(b)).join('')}</div></div><p class="muted-line" style="font-size:13px"><button class="btn btn-ghost btn-sm" data-more="${id}">Show ${fmt(xs.length - 6)} more</button></p>` : '');
+      el.innerHTML = (cites.length ? `<h2>Cites <small>(from its reference list)</small></h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(cites.length)} article${cites.length === 1 ? '' : 's'} in this index${also}.</p>${list(cites, 'oa-cites')}` : '')
+        + (by.length ? `<h2>Cited by <small>(from reference lists)</small></h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(by.length)} article${by.length === 1 ? '' : 's'} in this index${also}.</p>${list(by, 'oa-by')}` : '')
+        + `<p class="attrib">From the reference lists that <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> holds (deposited by publishers and JSTOR)${O.asof ? ', as of ' + esc(O.asof) : ''}, matched to this index by journal, title and year. Many law reviews deposit no reference lists, so these lists are incomplete.</p>`;
+      el.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => { const x = document.getElementById(b.dataset.more + '-rest'); if (x) x.hidden = false; b.closest('p').remove(); }));
+      el.hidden = false;
     }).catch(() => {});
   }
   const OPINION_KIND = { majority: 'Majority opinion', opinion: 'Opinions (the source does not separate majority and dissent)', concurrence: 'Concurrence', dissent: 'Dissent', separate: 'Separate opinion' };
