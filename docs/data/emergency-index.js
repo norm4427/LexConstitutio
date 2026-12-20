@@ -1,0 +1,1 @@
+window.EMERGENCY_INDEX={"current":2026,"terms":[{"byCourt":67,"decided":170,"denied":153,"dissents":{"Alito":4,"Gorsuch":2,"Jackson":8,"Kagan":4,"Sotomayor":5,"Thomas":2},"extensions":702,"granted":11,"other":6,"pending":4,"term":2026,"total":174,"updated":"2026-12-18","us":12,"usDecided":9,"usGranted":6}]};

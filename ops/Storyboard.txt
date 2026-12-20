@@ -124,7 +124,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
 17. Emergency docket across Terms (antigravity/emergency-history): the page shows this Term only. Run
    scripts/emergency_fetch.py --term for OT2017 on (older application dockets aren't online), write one small file per
    Term, and add a Term selector and trends (applications decided, grants, federal government applications, noted
-   dissents by justice). The PC's daily job keeps updating only the current Term. Status: not started
+   dissents by justice). The PC's daily job keeps updating only the current Term. Status: branch antigravity/emergency-history ready for PR (OT2017-2025 backfill pending PC run at 1 req/s)
 18. Who is writing which opinion (antigravity/opinion-assignments): on the current docket, for each sitting, the argued
    cases, the majority authors so far, and the justices with no majority opinion from that sitting yet, labelled as an
    inference from the Court's usual practice. Status: not started
