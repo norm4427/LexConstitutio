@@ -210,6 +210,7 @@
       <p class="op-src">Text: ${esc(d.src)}${/Caselaw Access Project/.test(d.src || '') ? ' (read by OCR from the printed volume and corrected, so scanning errors are possible)' : /supremecourt\.gov/.test(d.src || '') ? ' (taken from the Court’s own PDF, not OCR)' : ''}. [*N] marks the start of page N of ${esc(d.cite.replace(/ \d+$/, ''))}; tap it to copy a pin cite or a link to that page. Select any passage to copy it as a quotation with its citation, or to copy a pin cite. Links to cases, statutes, constitutional clauses and law review articles are matched automatically by citation. Check quotations against the official report.</p>
     </div>`;
     const root = panel.querySelector('.op-reader');
+    linkMoreAuthorities(root, ctx);
     // "cited at this page": the pages later Supreme Court decisions pin-cite most (data/key-passages, build_key_passages.py)
     const dec = Math.floor((parseInt(String(c.y || '').slice(0, 4), 10) || 0) / 10) * 10;
     if (dec && ctx.loadScriptOnce && /^(\d{4}|scdb)\//.test(c.id || '')) ctx.loadScriptOnce(`data/key-passages/${dec}.js`).catch(() => {}).then(() => {
@@ -473,6 +474,137 @@
     document.addEventListener('click', e => { if (pop && !pop.hidden && !e.target.closest('.op-reader') && !e.target.closest('.op-pop') && !e.target.closest('.op-quote')) hidePop(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePop(); });
     window.addEventListener('hashchange', () => { if (pop) pop.hidden = true; });
+  }
+
+  /* Second-pass authority linkifier: links every remaining U.S.C., C.F.R., Stat., Fed. Reg.,
+     Federalist (1-85), and F. / F.2d / F.3d / F.4th citation inside already-rendered text nodes.
+     Never alters existing <a> links, page markers, footnotes, or paragraph offsets. */
+  const AUTH_RE = new RegExp([
+    /\b(\d{1,2}a?)\s*U\.\s*S\.\s*C\.\s*(?:§§?\s*)?(\d+[a-zA-Z]?(?:[-–]\d+[a-zA-Z]?)?)(?![\w-])/.source,
+    /\b([1-9]|[1-4]\d|50)\s*C\.\s*F\.\s*R\.\s*(?:§§?\s*|parts?\s+)?(\d+[A-Za-z]?)(?:\.(\d[\w.-]*?))?(?=[\s,;:)\]]|\.(?:\s|$)|$)/.source,
+    /\b(\d{1,3})\s*Stat\.\s*(\d{1,5})\b/.source,
+    /\b(\d{1,3})\s*(?:Fed\.\s*Reg\.|FR)\s*(\d{1,6})\b/.source,
+    /\b(?:The\s+)?Federalist\s+(?:No\.\s*)?(\d{1,2})\b/.source,
+    /\b(\d{1,4})\s*F\.\s*(2d|3d|4th)?\s*(\d{1,5})\b/.source
+  ].join('|'), 'g');
+
+  function linkMoreAuthorities(root, ctx) {
+    const body = root && root.querySelector('.op-text');
+    if (!body) return;
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    for (let n; (n = walker.nextNode());) {
+      const p = n.parentElement;
+      if (!p || p.closest('a,button,.op-pg,.op-pgcit,.op-fn,script,style,summary,h3')) continue;
+      if (n.nodeValue && n.nodeValue.length > 4) nodes.push(n);
+    }
+    const fedLinks = [];   // [{ a, rep, vol, pg }]
+    const repsNeeded = new Set();
+    for (const node of nodes) {
+      const text = node.nodeValue;
+      AUTH_RE.lastIndex = 0;
+      if (!AUTH_RE.test(text)) continue;
+      AUTH_RE.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      while ((m = AUTH_RE.exec(text))) {
+        const hit = m[0];
+        let a = null;
+        if (m[1] && m[2]) {
+          // U.S.C.
+          a = document.createElement('a');
+          a.className = 'op-cite op-s op-auto';
+          a.href = `#/code/${m[1].toLowerCase()}/${m[2].replace('–', '-')}`;
+        } else if (m[3] && m[4] && +m[3] !== 35) {
+          // C.F.R. (Title 35 is reserved)
+          a = document.createElement('a');
+          a.className = 'op-cite op-r op-auto';
+          const sec = m[5] ? `?s=${encodeURIComponent(m[4] + '.' + m[5])}` : '';
+          a.href = `#/code/cfr/${m[3]}/${encodeURIComponent(m[4])}${sec}`;
+        } else if (m[6] && m[7]) {
+          // Statutes at Large
+          a = document.createElement('a');
+          a.className = 'op-cite op-stat op-auto';
+          a.href = `https://www.govinfo.gov/link/statute/${m[6]}/${m[7]}`;
+          a.target = '_blank'; a.rel = 'noopener';
+        } else if (m[8] && m[9]) {
+          // Federal Register
+          a = document.createElement('a');
+          a.className = 'op-cite op-fr op-auto';
+          a.href = `https://www.govinfo.gov/link/fr/${m[8]}/${m[9]}`;
+          a.target = '_blank'; a.rel = 'noopener';
+        } else if (m[10]) {
+          // The Federalist (1..85)
+          const num = +m[10];
+          if (num >= 1 && num <= 85) {
+            a = document.createElement('a');
+            a.className = 'op-cite op-fed op-auto';
+            a.href = `#/library/federalist/${num}`;
+          }
+        } else if (m[11] && m[13]) {
+          // Federal Reporter: F., F.2d, F.3d, F.4th
+          const suf = m[12] || '';
+          const repSlug = suf ? 'F.' + suf : 'F.';
+          a = document.createElement('a');
+          a.className = 'op-cite op-circ op-auto';
+          a.href = `https://www.courtlistener.com/c/${repSlug}/${m[11]}/${m[13]}/`;
+          a.target = '_blank'; a.rel = 'noopener';
+          if (suf) {
+            const key = 'f' + suf;
+            fedLinks.push({ a, key, vol: m[11], pg: +m[13] });
+            repsNeeded.add(key);
+          }
+        }
+        if (!a) continue;
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        a.textContent = hit;
+        frag.appendChild(a);
+        last = m.index + hit.length;
+      }
+      if (last === 0) continue;
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    }
+    // Upgrade F.2d / F.3d / F.4th links to internal #/circuit/<court>/<year>/<id> pages when present
+    if (fedLinks.length && ctx && ctx.loadScriptOnce) {
+      repsNeeded.forEach(rep => {
+        ctx.loadScriptOnce(`data/circuit-cites/${rep}.js`).then(() => {
+          if (!root.isConnected) return;
+          const tbl = (window.CIRCUIT_CITES || {})[rep];
+          if (!tbl || !tbl.v || !tbl.f) return;
+          const hits = [];
+          const filesNeeded = new Set();
+          for (const x of fedLinks) {
+            if (x.key !== rep) continue;
+            const list = tbl.v[x.vol];
+            if (!list) continue;
+            const ent = list.find(r => r[0] === x.pg);
+            if (!ent) continue;
+            const fk = tbl.f[ent[1]];
+            if (!fk) continue;
+            hits.push({ a: x.a, fk, idx: ent[2] });
+            filesNeeded.add(fk);
+          }
+          filesNeeded.forEach(fk => {
+            ctx.loadScriptOnce(`data/circuit-index/${fk}.js`).then(() => {
+              if (!root.isConnected) return;
+              const arr = (window.CIRCUIT_IX || {})[fk];
+              if (!arr) return;
+              const dash = fk.lastIndexOf('-');
+              const court = fk.slice(0, dash), yr = fk.slice(dash + 1);
+              for (const h of hits) {
+                if (h.fk !== fk) continue;
+                const row = arr[h.idx];
+                if (!row || !row.i) continue;
+                h.a.href = `#/circuit/${court}/${yr}/${row.i}`;
+                h.a.removeAttribute('target');
+                h.a.removeAttribute('rel');
+              }
+            }).catch(() => {});
+          });
+        }).catch(() => {});
+      });
+    }
   }
 
   window.LC_OPINION = {

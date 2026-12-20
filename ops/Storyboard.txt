@@ -103,7 +103,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
    clauses and only the U.S. Code sections of the 137 curated statutes. In docs/app-opinion.js, add a pass that links
    every other U.S.C. section (#/code), C.F.R. (#/code/cfr), Stat. and Fed. Reg. cites (www.govinfo.gov/link/statute/
    and /link/fr/), F., F.2d, F.3d and F.4th cites (the site's circuit page when docs/data/circuit-index has the cite,
-   else CourtListener) and The Federalist (#/library). No data rebuild; test on a dozen opinions. Status: not started
+   else CourtListener) and The Federalist (#/library). No data rebuild; test on a dozen opinions. Status: branch antigravity/opinion-links ready for PR
 13. Founding-era sources cited by the Court (antigravity/founding-cites): on each Federalist paper, Blackstone chapter,
    Story section, Farrand day and Elliot volume in the library, list the Supreme Court opinions that cite it with the
    citing sentence and pin cite, plus counts by justice and decade. Write the scanner in the style of
