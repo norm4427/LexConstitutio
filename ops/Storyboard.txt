@@ -29,9 +29,10 @@ Rules for Antigravity:
 - Don't touch the Codex items above (state court rules, AG opinions) or their files.
 - Never commit .keys.env or any other secrets. Keep generated indexes small and sharded: the repo is over GitHub Pages'
   1 GB limit.
-- Ideas 1, 4, 5, 6 and 8 of the data-integration brainstorm (doctrines on case pages, oral argument figures on justice
-  pages, learning and research doctrine pages linked both ways, historical laws on doctrine and case pages, the clause
-  crosswalk) are reserved for Duet's cloud sessions. Don't build them.
+- Ideas 1 to 6, 8 and 9 of the data-integration brainstorm (among them doctrines on case pages, oral argument figures on
+  justice pages, learning and research doctrine pages linked both ways, historical laws on doctrine and case pages, the
+  clause crosswalk) are being built by Duet's cloud sessions. Don't build them, and pull main before each item to pick up
+  their merged work.
 1. Accessibility and phone layout (antigravity/a11y): go through home, a case, a doctrine, a justice, a circuit case, a
    U.S. Code section, a CFR part, an article and search. Fix missing labels, poor contrast, keyboard traps, focus order,
    and text or tables overflowing on phones. Small changes in the existing style; the PR lists each fix with before and
@@ -52,6 +53,16 @@ Rules for Antigravity:
    Supreme Court are already named in the oral argument data. Add a page per advocate listing cases argued, the side they
    argued for and the outcome, and their time at the lectern, limited to the public court record. Link advocates' names
    to it from case and oral argument pages. Status: not started
+6. One statute page, not two (antigravity/one-statute-page; brainstorm idea 7): show the curated #/statutes summary and
+   its landmark cases on the matching U.S. Code section page, so a reader finds both in one place. Status: not started
+7. Justice opinions by doctrine (antigravity/justice-doctrines; brainstorm idea 16): on each justice page, list the
+   doctrines where the justice wrote for the Court or in dissent, linked to the doctrine pages. Status: not started
+8. Circuit decision context (antigravity/circuit-context; brainstorm idea 18): on each circuit decision page, show the
+   doctrines it reaches through the Supreme Court cases it cites, the CFR sections it cites and the articles that discuss
+   it. Status: not started
+9. Follow more kinds of records (antigravity/follow-more; brainstorm idea 17): page code so readers can follow justices,
+   clauses, state issues and authors. The follow-data rebuild runs on the owner's PC, so write the page side and say in
+   the PR what the PC run needs. Status: not started
 
 
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
