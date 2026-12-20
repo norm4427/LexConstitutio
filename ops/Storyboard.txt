@@ -120,7 +120,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
 16. Amicus filer pages (antigravity/amicus-filers): docs/data/parties already names every amicus and its counsel since
    2004. Add a page per organization (briefs filed, side, outcome) and an index of the most frequent filers, linked
    from case pages. Normalize names carefully (state coalitions, "et al."). Not the advocate pages of item 5.
-   Status: not started
+   Status: branch antigravity/amicus-filers ready for PR
 17. Emergency docket across Terms (antigravity/emergency-history): the page shows this Term only. Run
    scripts/emergency_fetch.py --term for OT2017 on (older application dockets aren't online), write one small file per
    Term, and add a Term selector and trends (applications decided, grants, federal government applications, noted

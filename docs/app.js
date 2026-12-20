@@ -1662,9 +1662,20 @@
         : `<p class="muted-line">${pend && !pend.argued ? 'Not yet argued.' : 'No record of the advocates for this case in the sources used here.'}</p>`}
       ${counsel.length ? `<h2>Counsel on the briefs</h2>
         <div class="pa-cols">${['pet', 'res'].map(k => bySide(k).length ? `<div><h3>${SIDE[k]}</h3><ul class="pa-counsel">${bySide(k).map(person).join('')}</ul></div>` : '').join('')}</div>
-        ${bySide('other').length ? `<details class="amici"><summary>${bySide('other').length} lawyer${bySide('other').length === 1 ? '' : 's'} for amici curiae and others</summary><ul class="pa-counsel">${bySide('other').map(person).join('')}</ul></details>` : ''}
+        ${bySide('other').length ? `<details class="amici"><summary>${bySide('other').length} lawyer${bySide('other').length === 1 ? '' : 's'} for amici curiae and others</summary><p style="margin:.4rem 0 .6rem;font-size:.86rem"><a class="link-arrow" href="#/amici">Browse frequent amicus filers →</a></p><ul class="pa-counsel">${bySide('other').map(person).join('')}</ul></details>` : ''}
         <p class="attrib">Counsel listed on the <a href="${esc(P.docket)}" target="_blank" rel="noopener">Supreme Court docket for No. ${esc(P.d)}</a>${P.also ? ` (and No. ${P.also.map(esc).join(', ')})` : ''}, with the firm or office the docket gives. Contact details are left out.</p>` : ''}
     </section>`;
+    if (bySide('other').length) {
+      Promise.all([loadScriptOnce('app-amici.js'), loadData('amici-index', 'AMICI_INDEX')]).then(([, ix]) => {
+        if (!el.isConnected || !window.LexAmici || !ix || !ix.list) return;
+        const known = new Set(ix.list.map(r => r[0]));
+        el.querySelectorAll('.amici .pa-counsel li em').forEach(em => {
+          const raw = em.textContent.replace(/^for\s+/i, '').trim();
+          const sl = window.LexAmici.slugFromParty(raw);
+          if (sl && known.has(sl)) em.innerHTML = `for <a href="#/amicus/${encodeURIComponent(sl)}">${esc(raw)}</a>`;
+        });
+      }).catch(() => {});
+    }
   }
   /* The table of authorities read from the opinion text (app-toa.js), at the top of the Authorities tab */
   function mountTOA(el, c, S, alive) {
@@ -4873,6 +4884,7 @@
       case 'docket': viewDocket(params); break;
       case 'petitions': { const tk = routeToken; loadScriptOnce('app-petitions.js').then(() => { if (tk === routeToken) window.LexPetitions.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'arguments': { const tk = routeToken; loadScriptOnce('app-argument.js').then(() => { if (tk === routeToken) window.LexArgument.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'amici': case 'amicus': { const tk = routeToken; loadScriptOnce('app-amici.js').then(() => { if (tk === routeToken) window.LexAmici.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'emergency': { const tk = routeToken; loadScriptOnce('app-emergency.js').then(() => { if (tk === routeToken) window.LexEmergency.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'forecasts': { const tk = routeToken; loadScriptOnce('app-forecasts.js').then(() => { if (tk === routeToken) window.LexForecasts.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'justices': viewJustices(); break;
