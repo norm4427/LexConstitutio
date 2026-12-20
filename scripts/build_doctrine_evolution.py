@@ -320,46 +320,51 @@ def holding(cid):
     return None
 
 
-cases, docs = {}, {}
-for did, spec in DE.E.items():
-    ids = {x['id'] for x in spec['steps']}
-    steps = []
-    for st in spec['steps']:
-        if st['st'] not in STATUSES: problems.append(f'{did}/{st["id"]}: unknown status {st["st"]}')
-        if st['by'] and st['by'] not in ids: problems.append(f'{did}/{st["id"]}: replaced by unknown step {st["by"]}')
-        qs = [r for r in (check(did, q) for q in st['q']) if r]
-        for cid in st['cases']:
-            if cid not in S: problems.append(f'{did}/{st["id"]}: no case {cid}'); continue
-        steps.append({'id': st['id'], 'y': st['y'], 't': st['t'], 'st': st['st'], 'by': st['by'], 's': st['s'],
-                      'c': [x for x in st['cases'] if x in S], 'q': qs})
-    opens = []
-    for o in spec['open']:
-        pos = [{'t': p['t'], 's': p['s'], 'q': [r for r in (check(did, q) for q in p['q']) if r]} for p in o['pos']]
-        opens.append({'t': o['t'], 's': o['s'], 'pos': pos})
-    docs[did] = {'arc': spec['arc'], 'now': spec['now'], 'steps': steps, 'open': opens}
-    used = {x for s in steps for x in s['c']} | {q[0] for s in steps for q in s['q']} | {q[0] for o in opens for p in o['pos'] for q in p['q']}
-    for cid in used:
-        c = S[cid]
-        cases[cid] = [c['n'], c.get('cit') or '', c.get('y') or 0, holding(cid), cid in LOCAL or cid in R2]
+def main():
+    cases, docs = {}, {}
+    for did, spec in DE.E.items():
+        ids = {x['id'] for x in spec['steps']}
+        steps = []
+        for st in spec['steps']:
+            if st['st'] not in STATUSES: problems.append(f'{did}/{st["id"]}: unknown status {st["st"]}')
+            if st['by'] and st['by'] not in ids: problems.append(f'{did}/{st["id"]}: replaced by unknown step {st["by"]}')
+            qs = [r for r in (check(did, q) for q in st['q']) if r]
+            for cid in st['cases']:
+                if cid not in S: problems.append(f'{did}/{st["id"]}: no case {cid}'); continue
+            steps.append({'id': st['id'], 'y': st['y'], 't': st['t'], 'st': st['st'], 'by': st['by'], 's': st['s'],
+                          'c': [x for x in st['cases'] if x in S], 'q': qs})
+        opens = []
+        for o in spec['open']:
+            pos = [{'t': p['t'], 's': p['s'], 'q': [r for r in (check(did, q) for q in p['q']) if r]} for p in o['pos']]
+            opens.append({'t': o['t'], 's': o['s'], 'pos': pos})
+        docs[did] = {'arc': spec['arc'], 'now': spec['now'], 'steps': steps, 'open': opens}
+        used = {x for s in steps for x in s['c']} | {q[0] for s in steps for q in s['q']} | {q[0] for o in opens for p in o['pos'] for q in p['q']}
+        for cid in used:
+            c = S[cid]
+            cases[cid] = [c['n'], c.get('cit') or '', c.get('y') or 0, holding(cid), cid in LOCAL or cid in R2]
 
-# the app gates the Evolution tab on a list of doctrine ids; keep it in step with the data
-m = re.search(r'const EVOLUTION = new Set\(\[([^\]]*)\]\)', open(APP, encoding='utf-8').read())
-app_ids = set(re.findall(r"'([a-z0-9-]+)'", m.group(1))) if m else set()
-if app_ids != set(docs): problems.append(f'docs/app-doctrines.js EVOLUTION lists {sorted(app_ids)}, data has {sorted(docs)}')
+    # the app gates the Evolution tab on a list of doctrine ids; keep it in step with the data
+    m = re.search(r'const EVOLUTION = new Set\(\[([^\]]*)\]\)', open(APP, encoding='utf-8').read())
+    app_ids = set(re.findall(r"'([a-z0-9-]+)'", m.group(1))) if m else set()
+    if app_ids != set(docs): problems.append(f'docs/app-doctrines.js EVOLUTION lists {sorted(app_ids)}, data has {sorted(docs)}')
 
-print('checked:', ', '.join(f'{n} against {k}' for k, n in checked.items() if n))
-if pending:
-    print(f'{len(pending)} quotation(s) pending (opinion text not readable here):')
-    for p in pending: print(' -', p)
-if problems:
-    print(f'{len(problems)} problem(s); nothing written:')
-    for p in problems: print(' -', p)
-    sys.exit(1)
-if pending and not ALLOW_PENDING:
-    print('pending quotations: nothing written (run where the R2 mirror is reachable, or pass --allow-pending)'); sys.exit(1)
-if PROBE: print('probe: nothing written'); sys.exit(0)
-doc = {'generated': datetime.date.today().isoformat(), 'pending': len(pending),
-       'src': 'Opinion text: Caselaw Access Project (Harvard Law School Library) and supremecourt.gov; holdings: supremecourt.gov or Oyez',
-       'cases': cases, 'd': docs}
-open(OUT, 'w', encoding='utf-8').write('window.DOCTRINE_EVOLUTION=' + json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + ';')
-print(f'wrote {os.path.relpath(OUT, ROOT)} ({os.path.getsize(OUT):,} bytes): {len(docs)} doctrines, {sum(checked.values())} quotations')
+    print('checked:', ', '.join(f'{n} against {k}' for k, n in checked.items() if n))
+    if pending:
+        print(f'{len(pending)} quotation(s) pending (opinion text not readable here):')
+        for p in pending: print(' -', p)
+    if problems:
+        print(f'{len(problems)} problem(s); nothing written:')
+        for p in problems: print(' -', p)
+        sys.exit(1)
+    if pending and not ALLOW_PENDING:
+        print('pending quotations: nothing written (run where the R2 mirror is reachable, or pass --allow-pending)'); sys.exit(1)
+    if PROBE: print('probe: nothing written'); sys.exit(0)
+    doc = {'generated': datetime.date.today().isoformat(), 'pending': len(pending),
+           'src': 'Opinion text: Caselaw Access Project (Harvard Law School Library) and supremecourt.gov; holdings: supremecourt.gov or Oyez',
+           'cases': cases, 'd': docs}
+    open(OUT, 'w', encoding='utf-8').write('window.DOCTRINE_EVOLUTION=' + json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + ';')
+    print(f'wrote {os.path.relpath(OUT, ROOT)} ({os.path.getsize(OUT):,} bytes): {len(docs)} doctrines, {sum(checked.values())} quotations')
+
+
+if __name__ == '__main__':
+    main()
