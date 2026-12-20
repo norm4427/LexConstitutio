@@ -2075,10 +2075,22 @@
         <div class="panel lrn-panel" id="case-learn" hidden></div>
         <div class="panel" id="case-opinions" hidden><h4>Opinions</h4><ul class="mini-list"></ul></div>
         <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case →</a></div>
+        <div class="panel lrn-panel" id="case-analogues" hidden></div>
       </aside>
     </div></div>`;
 
     if (window.LexCasebooks) LexCasebooks.mountCase(document.getElementById('case-cb'), c);   // "Add to casebook" (app-casebooks.js)
+    // the historical analogue finder's subjects that name this case as a leading case (data/analogue-links.js)
+    { const el = document.getElementById('case-analogues'), tk = routeToken;
+      loadData('analogue-links', 'ANALOGUE_LINKS').then(X => {
+        const ids = X && X.c[c.id];
+        if (!ids || tk !== routeToken || !el || !el.isConnected) return;
+        el.innerHTML = `<h4 title="Subjects of the historical analogue finder that list this case as a leading case">Historical laws</h4>
+          <ul class="mini-list">${ids.filter(k => X.s[k]).map(k => `<li><a class="t" href="${hashFor('analogues', { s: k })}">${esc(X.s[k][0])}</a><div class="m">${fmt(X.s[k][1])} founding-era enactment${X.s[k][1] === 1 ? '' : 's'}</div></li>`).join('')}</ul>
+          <p class="muted-line" style="font-size:12px;margin:6px 0 0">From the <a href="#/analogues">historical analogue finder</a>, which sorts the founding-era enactments by subject.</p>`;
+        el.hidden = false;
+      }).catch(() => {});
+    }
     // "Copy citation" in Bluebook form (app-bluebook.js); a selection in the Opinion tab adds a pin cite. When the case list
     // has no U.S. Reports cite yet, the opinion file's cite (preliminary print) is used once it loads.
     let usCite = '';

@@ -277,6 +277,7 @@
         <div class="dc-by"><span>Organize by</span><nav class="seg${events ? ' dc-with-timeline' : ''}" aria-label="Organize by">${tabs.map(([k, t]) => tab(k, t)).join('')}</nav></div>
       </div><div class="section dc-body" id="dc-body"></div></div>`;
       renderTexts(document.getElementById('dc-texts'), D, d);
+      renderAnalogues(d);
       if (C.follow) C.follow(app.querySelector('.dc-counts'), 'd', d.id, d.name);   // the follow box (app-alerts.js)
       const body = document.getElementById('dc-body');
       if (by === 'timeline') {
@@ -290,6 +291,21 @@
       else if (by === 'justices') renderJustices(body, D, d);
       else renderMaterial(body, D, d, artById, params);
     });
+  }
+
+  /* Historical laws: the historical analogue finder's subjects (#/analogues) tied to this doctrine page, as study-row
+     cards beside the Guide and Corner links (data/analogue-links.js, scripts/build_analogue_links.py). */
+  function renderAnalogues(d) {
+    const tk = location.hash;
+    loadData('analogue-links', 'ANALOGUE_LINKS').then(X => {
+      const ids = X && (X.d[d.id] || []).filter(k => X.s[k]);
+      if (!ids || !ids.length || location.hash !== tk) return;
+      const head = app.querySelector('.dc .page-head'), texts = document.getElementById('dc-texts');
+      if (!head || !texts || head.querySelector('.dc-hist')) return;
+      let row = head.querySelector('.dc-studyrow');
+      if (!row) { row = document.createElement('div'); row.className = 'dc-studyrow'; texts.before(row); }
+      row.insertAdjacentHTML('beforeend', ids.map(k => `<a class="dc-study dc-hist" href="${hashFor('analogues', { s: k })}" title="Founding-era enactments on this subject (chiefly the acts of the first five Congresses), from the historical analogue finder"><small>Historical laws · ${fmt(X.s[k][1])} enactments</small><b>${esc(X.s[k][0])}</b></a>`).join(''));
+    }).catch(() => {});
   }
 
   /* The governing text (data/doctrine-texts.js, scripts/build_doctrine_texts.py): the constitutional clauses, U.S. Code
