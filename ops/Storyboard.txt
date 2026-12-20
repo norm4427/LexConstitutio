@@ -108,7 +108,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
    Story section, Farrand day and Elliot volume in the library, list the Supreme Court opinions that cite it with the
    citing sentence and pin cite, plus counts by justice and decade. Write the scanner in the style of
    scripts/article_statutes.py and the page code; the opinion text is on the owner's PC, so the PC runs the scan and
-   publishes (say how in the PR). Status: not started
+   publishes (say how in the PR). Status: branch antigravity/founding-cites ready for PR
 14. Congress's responses to decisions (antigravity/overrides): mark Supreme Court statutory decisions that Congress
    overrode (Grove City College, Ledbetter) on the case page and the U.S. Code section. Seed list: Christiansen and
    Eskridge, 92 Tex. L. Rev. 1317 (2014), 1967-2011, plus later ones; show an override only after checking it against
