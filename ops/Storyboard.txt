@@ -131,7 +131,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
 19. Legislative history before 1994 for the landmark statutes (antigravity/landmark-leghist): statute history starts in
    1994, but most of the 137 curated statutes are older. On each #/statutes page, link the bill, committee reports,
    floor debates and signing or veto message where GovInfo or the Library of Congress has them (link only; find a
-   stable address for the bound Congressional Record or leave it out). Status: not started
+   stable address for the bound Congressional Record or leave it out). Status: branch antigravity/landmark-leghist ready for PR
 20. Clauses Congress cites as its authority (antigravity/authority-statements): since 2011 every House bill carries a
    constitutional authority statement (constitutionalAuthorityStatementText in GovInfo's BILLSTATUS bulk XML). On each
    clause page: how often the clause is cited, by Congress, and the enacted laws that relied on it. Keep the output
