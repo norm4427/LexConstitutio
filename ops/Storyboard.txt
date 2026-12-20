@@ -14,6 +14,28 @@ Code of Federal Regulations reader (all 49 titles). Still open:
   PLANS/rules-a.md and PLANS/rules-z.md where reuse is permitted.
 - [Codex] state attorney general opinions, more states. California has 20 and Ohio has two historical opinions. Continue
   with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida and New York need clearance.
+- [Codex] Office of Legal Counsel opinions (added Dec 20 from the coverage research). The executive branch's constitutional
+  opinions (removal, appointments, war powers, recess appointments) from justice.gov/olc: Op. O.L.C. volumes 1-35
+  (1977-2011) and Supplemental volume 1 (from the 1930s) as PDFs, then opinions posted since. U.S. government works,
+  public domain. Same shape as the AG opinions: constitutional opinions first, each linked to the cases, U.S. Code
+  sections and clauses it cites.
+- [Codex] historical state constitutions, 1776-1868 (added Dec 20). Every constitution in force in each state in 1791 and
+  in 1868, plus the 1776-1800 originals, from Thorpe's Federal and State Constitutions (1909, all seven volumes on
+  archive.org), the Avalon Project and Wikisource (public domain), as text with article and section numbers and the
+  dates each was in force. Keep them apart from the current-constitution readers. Antigravity item 25 builds the
+  1791/1868 comparison on clause pages from these files, so say in the PR where they are and in what format.
+- [Codex] CRS legal reports on constitutional subjects (added Dec 20). crs_fetch.py keeps only Legal Sidebars and
+  Supreme-Court-titled reports. Add the longer CRS legal reports on constitutional and separation-of-powers subjects
+  (EveryCRSReport and crsreports.congress.gov; U.S. government works), indexed to doctrines, clauses and U.S. Code
+  sections, newest edition of each report only.
+- [Codex] historical opinions of the U.S. Attorneys General, 1789-1974 (added Dec 20; after the OLC item). The 43 volumes
+  of the Official Opinions of the Attorneys General (public domain; partly on archive.org, all on HathiTrust).
+  Constitutional opinions first, OCR cleaned and checked the same way as the library's scanned books.
+- [Codex] decision below for Supreme Court cases from state courts and district courts (added Dec 20).
+  docs/data/sc-lower.js links only courts of appeals, so cases such as Mapp, Miranda and Gideon and the direct appeals
+  from three-judge district courts have no decision below. Match each to its CourtListener opinion (the owner's API key)
+  and link out, or to the site's state case page where one exists. Store matches in a new file; don't edit
+  sc-lower.js's circuit entries.
 
 
 ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
@@ -63,6 +85,75 @@ Rules for Antigravity:
 9. Follow more kinds of records (antigravity/follow-more; brainstorm idea 17): page code so readers can follow justices,
    clauses, state issues and authors. The follow-data rebuild runs on the owner's PC, so write the page side and say in
    the PR what the PC run needs. Status: done — branch antigravity/follow-more pushed, ready for PR (f45b0a547)
+Items 10-25 come from the Dec 20 coverage research (owner's findings doc). Items 10, 11, 15, 20, 23 and 25 add
+to clause pages: pull main first and build on the clause crosswalk and clause hubs (PRs #75 and #81) once they merge.
+10. Drafting history for the Bill of Rights (antigravity/bor-history): clause panels show the 1787 Convention for Articles
+   I-VII only (scripts/build_clause_history.py skips the amendments). Add, for the first ten amendments: Madison's June 8,
+   1789 proposals, the House select committee's report, each House and Senate change, and the state ratifying
+   conventions' proposed amendments, from the Annals of Congress 1789-90 and Elliot's Debates already in docs/data/lib
+   and the Senate Journal (archive.org). Every quotation checked word for word as build_clause_history.py does;
+   one-line notes labelled AI. Status: not started
+11. Reconstruction Amendments: debates and commentary (antigravity/reconstruction): the 13th-15th Amendment panels have
+   no historical sources. Add to the library (scripts/library_books.py) the Congressional Globe debates on the
+   Thirteenth (1864-65), Fourteenth and the Civil Rights Act (1866) and Fifteenth (1869) Amendments, Cooley's
+   Constitutional Limitations (1868) and Pomeroy's Introduction to Constitutional Law (1868), from archive.org scans
+   (public domain), then show their drafting history and commentary on those clause panels like item 10. Keep the
+   existing Reconstruction selections. Status: not started
+12. Every authority linked in the opinion reader (antigravity/opinion-links): opinions link cases, articles, Constitution
+   clauses and only the U.S. Code sections of the 137 curated statutes. In docs/app-opinion.js, add a pass that links
+   every other U.S.C. section (#/code), C.F.R. (#/code/cfr), Stat. and Fed. Reg. cites (www.govinfo.gov/link/statute/
+   and /link/fr/), F., F.2d, F.3d and F.4th cites (the site's circuit page when docs/data/circuit-index has the cite,
+   else CourtListener) and The Federalist (#/library). No data rebuild; test on a dozen opinions. Status: not started
+13. Founding-era sources cited by the Court (antigravity/founding-cites): on each Federalist paper, Blackstone chapter,
+   Story section, Farrand day and Elliot volume in the library, list the Supreme Court opinions that cite it with the
+   citing sentence and pin cite, plus counts by justice and decade. Write the scanner in the style of
+   scripts/article_statutes.py and the page code; the opinion text is on the owner's PC, so the PC runs the scan and
+   publishes (say how in the PR). Status: not started
+14. Congress's responses to decisions (antigravity/overrides): mark Supreme Court statutory decisions that Congress
+   overrode (Grove City College, Ledbetter) on the case page and the U.S. Code section. Seed list: Christiansen and
+   Eskridge, 92 Tex. L. Rev. 1317 (2014), 1967-2011, plus later ones; show an override only after checking it against
+   the public law's text, findings or committee report on GovInfo, and cite that source on the page. Status: not started
+15. Proposed amendments and the ratification record (antigravity/proposed-amendments): NARA's Amending America data
+   (more than 11,000 proposals, 1787-2014, CC0) on each clause panel: proposals by decade and those that passed
+   Congress; and for each amendment, the date each state ratified (National Archives and Constitution Annotated
+   tables). Status: not started
+16. Amicus filer pages (antigravity/amicus-filers): docs/data/parties already names every amicus and its counsel since
+   2004. Add a page per organization (briefs filed, side, outcome) and an index of the most frequent filers, linked
+   from case pages. Normalize names carefully (state coalitions, "et al."). Not the advocate pages of item 5.
+   Status: not started
+17. Emergency docket across Terms (antigravity/emergency-history): the page shows this Term only. Run
+   scripts/emergency_fetch.py --term for OT2017 on (older application dockets aren't online), write one small file per
+   Term, and add a Term selector and trends (applications decided, grants, federal government applications, noted
+   dissents by justice). The PC's daily job keeps updating only the current Term. Status: not started
+18. Who is writing which opinion (antigravity/opinion-assignments): on the current docket, for each sitting, the argued
+   cases, the majority authors so far, and the justices with no majority opinion from that sitting yet, labelled as an
+   inference from the Court's usual practice. Status: not started
+19. Legislative history before 1994 for the landmark statutes (antigravity/landmark-leghist): statute history starts in
+   1994, but most of the 137 curated statutes are older. On each #/statutes page, link the bill, committee reports,
+   floor debates and signing or veto message where GovInfo or the Library of Congress has them (link only; find a
+   stable address for the bound Congressional Record or leave it out). Status: not started
+20. Clauses Congress cites as its authority (antigravity/authority-statements): since 2011 every House bill carries a
+   constitutional authority statement (constitutionalAuthorityStatementText in GovInfo's BILLSTATUS bulk XML). On each
+   clause page: how often the clause is cited, by Congress, and the enacted laws that relied on it. Keep the output
+   small and sharded. Status: not started
+21. Justices' papers on case pages (antigravity/justice-papers): link, never copy, Justice Powell's case files at
+   Washington and Lee (scholarlycommons.law.wlu.edu) and the Blackmun pool memos and docket sheets for OT1986-1993
+   (epstein.wustl.edu/blackmun) from the matching case pages. Neither states reuse terms, so links only.
+   Status: not started
+22. Justice pages: confirmation hearings and newer Martin-Quinn scores (antigravity/justice-updates): link each justice's
+   hearing from GovInfo's Supreme Court nomination hearings collection (1971 on), and add a fetch script for the
+   Martin-Quinn release covering 1937-2024 (the site stops at 2021). The PC then puts the file in data/raw/mq and reruns
+   scripts/build_ratings.py; say so in the PR. Status: not started
+23. Outside commentary links on clause panels (antigravity/clause-commentary-links): link each clause to its section of
+   The Founders' Constitution and to the National Constitution Center's Interactive Constitution essays. Link only;
+   check every link opens. Status: not started
+24. New constitutional-law working papers (antigravity/working-papers): recent SSRN papers on constitutional law from
+   OpenAlex (metadata CC0), shown as a "New working papers" list and a feed per topic, metadata and links only, using
+   the articles' topic rules for relevance. Say in the PR which daily job should refresh it. Status: not started
+25. State constitutions in 1791 and 1868 (antigravity/state-counterparts-1868; starts after the Codex harvest of
+   historical state constitutions lands): on each Bill of Rights clause and Fourteenth Amendment panel, which states had
+   a comparable guarantee in 1791 and in 1868, with the text. Matches by keyword rules, each pair checked by sample and
+   labelled as the site's matching. Not brainstorm idea 14 (today's constitutions). Status: not started
 
 
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
