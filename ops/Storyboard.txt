@@ -59,7 +59,7 @@ Rules for Antigravity:
    doctrines where the justice wrote for the Court or in dissent, linked to the doctrine pages. Status: not started
 8. Circuit decision context (antigravity/circuit-context; brainstorm idea 18): on each circuit decision page, show the
    doctrines it reaches through the Supreme Court cases it cites, the CFR sections it cites and the articles that discuss
-   it. Status: not started
+   it. Status: branch antigravity/circuit-context ready for PR
 9. Follow more kinds of records (antigravity/follow-more; brainstorm idea 17): page code so readers can follow justices,
    clauses, state issues and authors. The follow-data rebuild runs on the owner's PC, so write the page side and say in
    the PR what the PC run needs. Status: not started
