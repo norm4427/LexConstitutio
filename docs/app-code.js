@@ -745,7 +745,7 @@
         .sort((a, b) => a[1][5] - b[1][5] || String(b[1][4]).localeCompare(String(a[1][4])));
       if (!rows.length || !el.isConnected) return;
       const why = r => (r[6] || []).includes(key) ? '' : ` · about the ${esc(L.acts[(r[7] || []).find(a => acts.includes(a))][0])}`;
-      el.innerHTML = `<h4>Circuit splits</h4><ul class="mini-list">${rows.slice(0, 5).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · ${esc(r[3])} circuits${why(r)}</div></li>`).join('')}</ul>
+      el.innerHTML = `<h4>Circuit splits</h4><ul class="mini-list">${rows.slice(0, 5).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · circuits split ${esc(r[3])}${why(r)}</div></li>`).join('')}</ul>
         ${rows.length > 5 ? `<a class="link-arrow" href="${hashFor('splits', { u: key })}">All ${fmt(rows.length)} →</a>` : ''}
         <p class="muted-line code-splits-src">Courts of appeals that disagree on a question ${acts.length ? 'citing this section or about the Act it begins' : 'citing this section'}, from their published opinions; questions summarized by AI.</p>`;
       el.hidden = false;
