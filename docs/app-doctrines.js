@@ -381,7 +381,7 @@
     const srcChip = (v, t) => `<a class="chip${f === v ? ' on' : ''}" href="${hashFor('doctrines/' + d.id, v ? { src: v } : {})}">${t}</a>`;
     const state = { cases: 25, arts: 20 };
     const casesHtml = () => rest.slice(0, state.cases).map(([cid, s]) => caseLi(D, cid, ` · <span class="dc-src">${[1, 2, 4, 8].filter(b => s & b).map(b => SRC[b]).join(', ')}</span>`)).join('');
-    body.innerHTML = `<div id="dc-scotus" hidden></div><div class="dc-cols">
+    body.innerHTML = `<div id="dc-scotus" hidden></div><div id="dc-splits" hidden></div><div class="dc-cols">
       <div><h2>Cases</h2>
         <div class="chip-row" data-keep-scroll>${srcChip(0, 'All')}${srcChip(1, d.parent ? 'Leading cases' : 'Guide & leading')}${d.parent ? srcChip(8, 'Named in the summary') : srcChip(2, 'Topic tags (AI)') + srcChip(4, 'Supreme Court Database')}</div>
         ${!f && key.length ? `<h3 class="dc-h3">Key cases</h3><ul class="mini-list">${key.map(cid => caseLi(D, cid)).join('')}</ul>${rest.length ? '<h3 class="dc-h3">More cases, most cited first</h3>' : ''}` : ''}
@@ -396,11 +396,31 @@
       </div></div>
       ${d.parent ? `<p class="attrib">Leading cases are AI-selected; additional cases are matched where their summary (supremecourt.gov holding or Oyez description) names the doctrine, within ${esc((D.d.find(x => x.id === d.parent) || {}).name || '')} or flagged constitutional, ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles: titles or abstracts naming the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>` : `<p class="attrib">Cases come from the Guide and advanced doctrine lists, AI-assigned topic tags, and the Supreme Court Database issue codes (Spaeth et al.), ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles come from the Guide's reading lists and articles whose title or abstract names the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>`}`;
     renderPending(document.getElementById('dc-scotus'), d);
+    renderSplits(document.getElementById('dc-splits'), D, d);
     body.addEventListener('click', e => {
       const b = e.target.closest('[data-more]'); if (!b) return;
       if (b.dataset.more === 'cases') { state.cases += 25; document.getElementById('dc-cases').innerHTML = casesHtml(); b.outerHTML = more('cases', rest.length, state.cases); }
       else { state.arts += 25; document.getElementById('dc-arts').innerHTML = other.slice(0, state.arts).map(artLi).join(''); b.outerHTML = more('arts', other.length, state.arts); }
     });
+  }
+
+  /* Circuit splits on the doctrine or a narrower one (data/split-links.js, scripts/build_split_links.py): splits whose
+     question or sides name the doctrine or its clause. Open splits first, newest first; the rest are a link away. */
+  function renderSplits(el, D, d) {
+    if (!el) return;
+    loadData('split-links', 'SPLIT_LINKS').then(L => {
+      const ids = new Set([d.id, ...D.d.filter(x => x.parent === d.id).map(x => x.id)]);
+      const rows = Object.entries(L.s).filter(([, r]) => r[1].some(x => ids.has(x)))
+        .sort((a, b) => a[1][5] - b[1][5] || String(b[1][4]).localeCompare(String(a[1][4])));
+      if (!rows.length || !el.isConnected) return;
+      const open = rows.filter(([, r]) => !r[5]).length;
+      el.innerHTML = `<section class="dc-pend dc-splits"><h2>Circuit splits</h2>
+        <p class="dc-pend-intro">Questions on which the federal courts of appeals disagree, ${open === rows.length ? 'none yet resolved by the Supreme Court' : `${fmt(open)} not yet resolved by the Supreme Court`}. ${AI_NOTE}</p>
+        <ul class="mini-list">${rows.slice(0, 6).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · ${esc(r[3])} circuits${r[4] ? ' · latest ' + esc(r[4]) : ''}</div></li>`).join('')}</ul>
+        ${rows.length > 6 ? `<a class="link-arrow" href="${hashFor('splits', { d: d.id })}">All ${fmt(rows.length)} splits on ${esc(d.name)} →</a>` : ''}
+        <p class="attrib">Splits found in the courts of appeals' published opinions (CourtListener); questions summarized by AI. A split is listed when its question or a side names this doctrine or its clause. Updated ${esc(C.fmtDate(L.built))}.</p></section>`;
+      el.hidden = false;
+    }).catch(() => {});
   }
 
   /* Pending at the Supreme Court: argued and granted cases, and petitions from a circuit split, that raise this doctrine

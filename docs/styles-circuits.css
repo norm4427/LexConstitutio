@@ -161,3 +161,11 @@ a.sp-row:hover { border-color: var(--accent); }
 .sp-sig-body .cc-sclist { margin: 4px 0 0; }
 .sp-sig-note { font-size: 12.5px; margin: 12px 0 0; line-height: 1.45; }
 @media (max-width: 640px) { .sp-sig-row { grid-template-columns: 52px 1fr; } .toolbar .sp-sort { margin-left: 0; } }
+
+/* the clauses and doctrines a split is about (data/split-links.js), on the split page and as a filter on the list */
+.sp-about { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 16px; font-size: 13px; }
+.sp-about-h { font-weight: 600; color: var(--ink-2); margin-right: 2px; }
+.sp-about .tag + .sp-about-h { margin-left: 10px; }
+.sp-about-src { color: var(--ink-3); font-size: 12px; margin-left: auto; }
+.sp-filter .tag.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+@media (max-width: 640px) { .sp-about-src { margin-left: 0; flex-basis: 100%; } }
