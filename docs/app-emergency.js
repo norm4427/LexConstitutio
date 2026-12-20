@@ -14,7 +14,7 @@
 
   function view(params) {
     const here = location.hash, still = () => location.hash === here;   // don't draw over a page the reader has moved on to
-    if (!window.EMERGENCY) app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!window.EMERGENCY) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     loadData('emergency', 'EMERGENCY').then(E => { if (still()) render(E, params); }).catch(() => {
       if (still()) app.innerHTML = `<div class="fade-in">${head(null)}<section class="section"><p>The emergency docket isn’t available right now. Please try again later.</p></section></div>`;
     });

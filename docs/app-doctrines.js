@@ -332,7 +332,7 @@
     own: a => `Opinion of ${a}, joined on this point by no other Justice` };
   function renderEvolution(body, d) {
     const tk = location.hash;
-    body.innerHTML = '<p class="dc-pending">Loading…</p>';
+    body.innerHTML = '<p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p>';
     loadData('doctrine-evolution', 'DOCTRINE_EVOLUTION').then(X => {
       if (location.hash !== tk) return;
       const r = X.d[d.id];
@@ -460,7 +460,7 @@
   }
 
   function renderJustices(body, D, d) {
-    body.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading the votes…</p></div>';
+    body.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading the votes…</p></div>';
     loadData('votes', 'VOTES').then(V => {
       if (!body.isConnected) return;
       const L = d.lab || {}, camps = d.camps;

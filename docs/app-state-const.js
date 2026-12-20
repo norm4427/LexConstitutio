@@ -41,7 +41,7 @@
   function head(crumbs, title, blurb) {
     return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div><h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`;
   }
-  const loading = () => { app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>'; };
+  const loading = () => { app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>'; };
   const credit = K => `Text: <a href="${esc(K.home)}" target="_blank" rel="noopener">${esc(K.credit)}</a>, the official copy as amended (state constitutions are public law, free to reuse). Section titles are the bureau's. Decisions that cite a section are found by a word search of the opinions, not by an editor.`;
 
   /* #/state-constitution/<st>: the whole text */

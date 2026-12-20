@@ -169,9 +169,9 @@
   /* ------------------------------------------------------------ #/arguments */
   function view(params) {
     const here = location.hash, still = () => location.hash === here;
-    if (!window.ARGSTATS_TERMS) app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!window.ARGSTATS_TERMS) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     loadData('argstats-terms', 'ARGSTATS_TERMS').then(T => { if (still()) render(T, params); }).catch(() => {
-      if (still()) app.innerHTML = `<div class="fade-in">${headHtml()}<section class="section"><p>The argument statistics aren’t available yet.</p></section></div>`;
+      if (still()) app.innerHTML = `<div class="fade-in">${headHtml()}<section class="section"><div class="empty"><h3>Not available yet</h3><p>The argument statistics aren’t published yet.</p></div></section></div>`;
     });
   }
 
@@ -184,7 +184,7 @@
 
   function render(T, params) {
     const terms = Object.keys(T).filter(k => /^\d{4}$/.test(k)).sort();
-    if (!terms.length) { app.innerHTML = `<div class="fade-in">${headHtml()}<section class="section"><p>The argument statistics aren’t available yet.</p></section></div>`; return; }
+    if (!terms.length) { app.innerHTML = `<div class="fade-in">${headHtml()}<section class="section"><div class="empty"><h3>Not available yet</h3><p>The argument statistics aren’t published yet.</p></div></section></div>`; return; }
     const term = terms.includes(params.get('term')) ? params.get('term') : terms[terms.length - 1];
     const R = T[term], n = R.n;
     const rows = Object.entries(R.j).filter(([, a]) => a[0] > 0)

@@ -713,7 +713,7 @@
     document.getElementById('save-article').addEventListener('click', e => { toggleSave(a.id); e.currentTarget.textContent = saved.has(a.id) ? '★ Saved' : '☆ Save to my list'; });
     document.getElementById('read-article').addEventListener('click', e => { toggleRead(a.id); e.currentTarget.textContent = readSet.has(a.id) ? '✓ Read' : 'Mark as read'; });
     app.querySelectorAll('.art-tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
-      app.querySelectorAll('.art-tabs [data-tab]').forEach(x => x.classList.toggle('on', x === b));
+      app.querySelectorAll('.art-tabs [data-tab]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
       app.querySelectorAll('.article .tab-pane').forEach(x => { x.hidden = x.dataset.pane !== b.dataset.tab; });
     }));
     // articles with no real abstract get a local-model summary (scripts/local_llm_abstracts.py), labelled as such
@@ -1077,7 +1077,7 @@
   let routeToken = 0;
   function withData(specs, fn) {
     const token = routeToken;
-    if (!specs.every(([, g]) => window[g])) app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!specs.every(([, g]) => window[g])) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     Promise.all(specs.map(([n, g]) => loadData(n, g)))
       .then(ds => { if (token === routeToken) { fn(...ds); if (pendingScroll != null) { const yy = pendingScroll; pendingScroll = null; requestAnimationFrame(() => window.scrollTo({ top: Math.min(yy, document.documentElement.scrollHeight - innerHeight) })); } } })
       .catch(e => {
@@ -1276,10 +1276,11 @@
   /* ---- current docket */
   /* Cases: Supreme Court | Circuit courts (the circuit pages live in app-circuits.js) | State courts (app-state-courts.js) */
   function courtSwitch(active) {
-    return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a><a role="tab" href="#/circuits/compare" class="${active === 'compare' ? 'on' : ''}">Compare circuits</a><a role="tab" href="#/state-courts" class="${active === 'states' ? 'on' : ''}">State courts</a></div>`;
+    return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" aria-selected="${active === 'scotus'}" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" aria-selected="${active === 'circuits'}" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" aria-selected="${active === 'splits'}" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a><a role="tab" aria-selected="${active === 'compare'}" href="#/circuits/compare" class="${active === 'compare' ? 'on' : ''}">Compare circuits</a><a role="tab" aria-selected="${active === 'states'}" href="#/state-courts" class="${active === 'states' ? 'on' : ''}">State courts</a></div>`;
   }
   function scotusTabs(active) {
-    return courtSwitch('scotus') + `<div class="subtabs"><a href="#/docket" class="${active === 'docket' ? 'on' : ''}">Current docket</a><a href="#/emergency" class="${active === 'emergency' ? 'on' : ''}">Emergency docket</a><a href="#/petitions" class="${active === 'petitions' ? 'on' : ''}">Petitions</a><a href="#/scotus" class="${active === 'decided' ? 'on' : ''}">Decided cases</a><a href="#/overruled" class="${active === 'overruled' ? 'on' : ''}">Overruled</a><a href="#/search?type=mention&amp;court=scotus">Opinion search</a><a href="#/finder" class="${active === 'finder' ? 'on' : ''}">Case finder</a><a href="#/justices" class="${active === 'justices' ? 'on' : ''}">Justices</a><a href="#/stats" class="${active === 'stats' ? 'on' : ''}">Statistics</a><a href="#/arguments" class="${active === 'arguments' ? 'on' : ''}">Oral argument</a><a href="#/forecasts" class="${active === 'forecasts' ? 'on' : ''}">Forecast record</a><a href="#/library/court" class="${active === 'court' ? 'on' : ''}">Rules &amp; guides</a></div>`;
+    const t = (k, h, l) => `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${l}</a>`;
+    return courtSwitch('scotus') + `<nav class="subtabs" aria-label="Supreme Court">${t('docket', '#/docket', 'Current docket')}${t('emergency', '#/emergency', 'Emergency docket')}${t('petitions', '#/petitions', 'Petitions')}${t('decided', '#/scotus', 'Decided cases')}${t('overruled', '#/overruled', 'Overruled')}<a href="#/search?type=mention&amp;court=scotus">Opinion search</a>${t('finder', '#/finder', 'Case finder')}${t('justices', '#/justices', 'Justices')}${t('stats', '#/stats', 'Statistics')}${t('arguments', '#/arguments', 'Oral argument')}${t('forecasts', '#/forecasts', 'Forecast record')}${t('court', '#/library/court', 'Rules &amp; guides')}</nav>`;
   }
   const todayIso = () => new Date().toISOString().slice(0, 10);
   function docketStatus(e) {
@@ -1404,7 +1405,7 @@
      needs it (related decisions for a case the citation graph has none for), or by the next page that uses it. */
   function viewCaseLite(id, params) {
     const tk = routeToken, k = caseShard(id);
-    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     casePreview(id, params);
     const opt = (n, g) => loadData(n, g).catch(() => null);
     Promise.all([loadData('scotus-lite', 'SCOTUS_LITE'), loadData('docket', 'DOCKET'), opt('case/' + k, 'CASE_S_' + k),
@@ -2011,7 +2012,7 @@
         <div id="case-citator"></div>
         <div id="case-issues" class="cit-issues-row"></div>
         ${pend ? `<div class="pending-banner status-${docketStatus(pend).k}"><b>Pending</b><span>${esc(docketStatus(pend).label)}</span></div>` : ''}
-        ${TABS.length > 1 ? `<div class="subtabs case-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(tabHref(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>` : ''}
+        ${TABS.length > 1 ? `<div class="subtabs case-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(tabHref(k))}" data-tab="${k}" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>` : ''}
         ${adk || hasOp ? `<div class="case-panel" data-panel="authorities"${tab === 'authorities' ? '' : ' hidden'}>${hasOp ? '<div id="case-toa"><p class="muted-line"><span class="spinner sm"></span> Reading the opinion’s citations…</p></div>' : ''}${adk ? `<div id="case-au">${hasOp ? '<h2 class="au-h">In the merits briefs</h2>' : ''}<p class="muted-line"><span class="spinner sm"></span> Loading the authorities…</p></div>` : ''}</div>` : ''}
         ${hasMedia ? `<div class="case-panel" data-panel="media"${tab === 'media' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div>` : ''}
         ${hasParties ? `<div class="case-panel" data-panel="parties"${tab === 'parties' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading the parties and advocates…</p></div>` : ''}
@@ -2216,7 +2217,7 @@
     const oyezP = c.s === 1 ? Promise.resolve(null) : fetch(`https://api.oyez.org/cases/${c.id}`).then(r => r.ok ? r.json() : null).catch(() => null);
     const loaded = {};
     const showTab = k => {
-      app.querySelectorAll('.case-tabs [data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
+      app.querySelectorAll('.case-tabs [data-tab]').forEach(a => { const on = a.dataset.tab === k; a.classList.toggle('on', on); a.setAttribute('aria-selected', String(on)); });
       app.querySelectorAll('.case-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
       document.getElementById('case-article').classList.toggle('article-wide', !!k);
       document.getElementById('case-aside').hidden = !!k;
@@ -3783,7 +3784,7 @@
     return (window.LIB_CHS || {})[k] ? Promise.resolve(window.LIB_CHS[k]) : loadScriptOnce(`data/lib/${k}.js`).then(() => (window.LIB_CHS || {})[k]);
   }
   function viewLibBook(id, n) {
-    app.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div></div>';
     const tk = routeToken;
     loadLibBook(id).then(B => {
       if (tk !== routeToken) return;
@@ -3794,7 +3795,7 @@
   }
   // a Constitution Annotated essay by its id: open the part that holds it and scroll to the essay
   function viewLibEssay(id, essay) {
-    app.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div></div>';
     loadLibBook(id).then(B => {
       const n = B && B.essays && B.essays[essay];
       if (!n) return viewNotFound();
@@ -4973,7 +4974,7 @@
         </div>
       </div>
       ${mode === 'js' ? `<form class="pdf-find" id="pdf-find" hidden role="search"><input type="search" id="pdf-q" placeholder="Search this PDF" aria-label="Search this PDF" autocomplete="off"><span id="pdf-hits" class="pdf-hits" aria-live="polite"></span><button type="button" class="btn btn-ghost btn-sm" data-f="-1" aria-label="Previous match">↑</button><button type="button" class="btn btn-ghost btn-sm" data-f="1" aria-label="Next match">↓</button><button type="button" class="btn btn-ghost btn-sm" data-f="0" aria-label="Close search">✕</button></form>
-        <div class="pdf-pages" id="pdf-pages"><div class="loading"><div class="spinner"></div><p>Loading the PDF…</p></div></div>`
+        <div class="pdf-pages" id="pdf-pages"><div class="loading" role="status"><div class="spinner"></div><p>Loading the PDF…</p></div></div>`
       : mode === 'frame' ? `<p class="pdf-note">${esc(host)} doesn’t let other sites read its PDFs, so this one is shown in your browser’s own PDF viewer. <a href="${esc(u)}" target="_blank" rel="noopener" data-pdf-orig>Open it in a new tab ↗</a></p>
         <iframe class="pdf-frame" src="${esc(u)}" title="${esc(t)}"></iframe>`
       : `<div class="pdf-pages"><div class="pdf-fail"><b>This PDF can’t be shown inside the site.</b><p>${esc(host)} doesn’t let other sites display its files.</p>${orig.replace('btn-ghost btn-sm', 'btn-primary')}</div></div>`}

@@ -43,7 +43,7 @@ Rules for Antigravity:
    Status: not started
 3. Consistent page layout (antigravity/ui-consistency): tabs, headers, empty states ("not published yet", loading, no
    results) and buttons such as Follow and Export differ from page to page. List the differences and make them match the
-   most common existing pattern. No new features and no data changes; the PR has screenshots. Status: not started
+   most common existing pattern. No new features and no data changes; the PR has screenshots. Status: branch antigravity/ui-consistency ready for PR
 4. Search for every kind of record (antigravity/search-all-records; from the data-integration brainstorm): add doctrines,
    legal issues, circuit splits, state constitution sections and state cases, CFR parts, Federal Register documents,
    historical analogue subjects and journals to the search index builder, from the existing files in docs/data (CFR and

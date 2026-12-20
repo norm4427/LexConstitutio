@@ -120,7 +120,7 @@
   function view(app, params, helpers) {
     H = helpers; css();
     const tk = Symbol(); view.tk = tk;
-    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     H.loadData('analytics', 'ANALYTICS').then(D => { if (view.tk === tk) render(app, D, params); })
       .catch(e => { if (view.tk === tk) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${H.esc(e.message)}. Refresh the page to try again.</p></div>`; });
   }

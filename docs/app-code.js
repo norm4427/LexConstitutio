@@ -208,7 +208,7 @@
     return `<div class="page-head">
       <div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       <h1>${h1}</h1>${intro ? `<p>${intro}</p>` : ''}${extra || ''}
-      <div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|(?!cfr|fedreg)[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/code/cfr" class="${/^#\/code\/cfr/.test(location.hash) ? 'on' : ''}">Federal regulations</a><a href="#/code/fedreg" class="${/^#\/code\/fedreg/.test(location.hash) ? 'on' : ''}">Federal Register</a><a href="#/code/materials">State rules &amp; AG opinions</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major federal statutes</a></div>
+      <nav class="subtabs code-subtabs" aria-label="Statutes">${[['#/code', /^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash), 'U.S. Code'], ['#/code/states', /^#\/code\/(states|(?!cfr|fedreg)[a-z]{2})/.test(location.hash), 'State codes'], ['#/code/28a', /^#\/code\/(28a|18a)/.test(location.hash), 'Federal court rules'], ['#/code/cfr', /^#\/code\/cfr/.test(location.hash), 'Federal regulations'], ['#/code/fedreg', /^#\/code\/fedreg/.test(location.hash), 'Federal Register'], ['#/code/materials', false, 'State rules &amp; AG opinions'], ['#/statutes', /^#\/statutes/.test(location.hash), 'Major federal statutes']].map(([h, on, l]) => `<a href="${h}" class="${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
     </div>`;
   }
 
@@ -643,7 +643,7 @@
       if (i === undefined) return notFound(t, k, T);
       const J = jur(t);
       const L = f.leaves[i], meta = J ? Object.assign({ jur: J }, J.titles.find(x => x.t === t) || {}) : (T.titles.find(x => x.t === t) || {});
-      app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+      app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
       return shard(t, L.sh).then(S => {
         const s = S[k];
         if (!s) return notFound(t, k, T);

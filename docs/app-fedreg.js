@@ -48,14 +48,14 @@
   const today = () => new Date().toISOString().slice(0, 10);
 
   function tabs(on) {
-    return `<div class="subtabs fr-tabs"><a href="${ROOT}" class="${on === 'pres' ? 'on' : ''}">Presidential documents</a><a href="${ROOT}/rules" class="${on === 'rules' ? 'on' : ''}">Significant rules</a></div>`;
+    return `<div class="subtabs fr-tabs"><a href="${ROOT}" class="${on === 'pres' ? 'on' : ''}"${on === 'pres' ? ' aria-current="page"' : ''}>Presidential documents</a><a href="${ROOT}/rules" class="${on === 'rules' ? 'on' : ''}"${on === 'rules' ? ' aria-current="page"' : ''}>Significant rules</a></div>`;
   }
   function credit(I) {
     return `<p class="attrib">From the Federal Register API (Office of the Federal Register, National Archives; public domain)${I && I.built ? `, as of ${esc(fmtDate(I.built))}` : ''}. Each title links to the document on federalregister.gov, where the official PDF is. Relations between executive orders come from the Federal Register's disposition notes and may not list every later change. A rule may have been changed or withdrawn since it was published; check the current Code of Federal Regulations.</p>`;
   }
   function unavailable(head, on) {
     app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><span>Federal Register</span>`, 'Federal Register', '')}
-      <section class="section">${tabs(on)}<p>Federal Register listings are currently unavailable. In the meantime, you can <a href="https://www.federalregister.gov/presidential-documents/executive-orders" target="_blank" rel="noopener">browse executive orders</a> or <a href="https://www.federalregister.gov/documents/search" target="_blank" rel="noopener">search the Federal Register</a> on federalregister.gov ↗.</p></section></div>`;
+      <section class="section">${tabs(on)}<div class="empty"><h3>Not published yet</h3><p>Federal Register listings are currently unavailable. In the meantime, you can <a href="https://www.federalregister.gov/presidential-documents/executive-orders" target="_blank" rel="noopener">browse executive orders</a> or <a href="https://www.federalregister.gov/documents/search" target="_blank" rel="noopener">search the Federal Register</a> on federalregister.gov ↗.</p></div></section></div>`;
   }
 
   /* ------------------------------------------------------------ presidential documents */
