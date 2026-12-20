@@ -709,7 +709,9 @@
           ${s._regs ? `<li><a class="t" href="${secHref(t, k, '', 'regs')}">Regulations issued under it (${s._regs.split(/[,;]/).length} CFR parts)</a></li>` : ''}
           ${cr || J ? '' : `<li><a class="t" href="https://www.ecfr.gov/search?search%5Bquery%5D=${encodeURIComponent(t + ' U.S.C. ' + k)}" target="_blank" rel="noopener">Search the eCFR for it ↗</a></li>`}
         </ul></div>
+        ${J || cr ? '' : '<div class="panel code-splits" id="code-splits" hidden></div>'}
       </aside></div></div>`;
+    if (!J && !cr) mountSplits(document.getElementById('code-splits'), t, k);
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
     mountToc(O, f, t, k, L);
     if (tab === 'text' && window.LexFocus) {
@@ -730,6 +732,24 @@
         .catch(e => { pane.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
     }
     paneText(pane, t, k, s, sub, cnt);
+  }
+  /* Circuit splits about this section (data/split-links.js, scripts/build_split_links.py): splits whose question or sides
+     cite the section ("28 U.S.C. § 2254", "§ 1983"), and splits about a major statute (#/statutes) whose page leads with
+     this section ("Title IX" on 20 U.S.C. § 1681). Unresolved first, newest first; the rest are a link away. */
+  function mountSplits(el, t, k) {
+    if (!el) return;
+    const key = `${t}/${k}`;
+    C.loadData('split-links', 'SPLIT_LINKS').then(L => {
+      const acts = Object.keys(L.acts || {}).filter(a => L.acts[a][1] === key);
+      const rows = Object.entries(L.s).filter(([, r]) => (r[6] || []).includes(key) || (r[7] || []).some(a => acts.includes(a)))
+        .sort((a, b) => a[1][5] - b[1][5] || String(b[1][4]).localeCompare(String(a[1][4])));
+      if (!rows.length || !el.isConnected) return;
+      const why = r => (r[6] || []).includes(key) ? '' : ` · about the ${esc(L.acts[(r[7] || []).find(a => acts.includes(a))][0])}`;
+      el.innerHTML = `<h4>Circuit splits</h4><ul class="mini-list">${rows.slice(0, 5).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · ${esc(r[3])} circuits${why(r)}</div></li>`).join('')}</ul>
+        ${rows.length > 5 ? `<a class="link-arrow" href="${hashFor('splits', { u: key })}">All ${fmt(rows.length)} →</a>` : ''}
+        <p class="muted-line code-splits-src">Courts of appeals that disagree on a question ${acts.length ? 'citing this section or about the Act it begins' : 'citing this section'}, from their published opinions; questions summarized by AI.</p>`;
+      el.hidden = false;
+    }).catch(() => {});
   }
   /* Contents side panel on section pages: the title's outline, opened at the current section. Open/closed is remembered;
      on wide screens it sits beside the page (the page shifts right), on narrow ones it slides over it. */

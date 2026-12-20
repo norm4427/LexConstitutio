@@ -18,8 +18,10 @@ assert.ok(n > 150 && n < S.s.length, 'linked splits: ' + n);
 for (const [id, r] of Object.entries(L.s)) {
   const x = byId.get(id);
   assert.ok(x, id);
-  assert.equal(r.length, 6, id);
-  assert.ok(r[0].length || r[1].length, id + ' empty');
+  assert.equal(r.length, 8, id);
+  assert.ok(r[0].length || r[1].length || r[6].length || r[7].length, id + ' empty');
+  for (const u of r[6]) assert.match(u, /^\d{1,2}\/\d+[A-Za-z]?(?:-\d+[A-Za-z]?)?$/, `${id}: section ${u}`);
+  for (const a of r[7]) assert.ok(L.acts[a], `${id}: act ${a}`);
   for (const c of r[0]) assert.ok(X.c[c] || X.u[c], `${id}: clause ${c}`);
   for (const c of r[0]) if (X.u[c]) assert.ok(!r[0].some(o => X.u[c].includes(o)), `${id}: ${c} kept beside a clause under it`);
   for (const d of r[1]) assert.ok(dids.has(d), `${id}: doctrine ${d}`);
@@ -40,8 +42,22 @@ has('sp2833599', 'due-process-5');                          // federal sentencin
 lacks('sp3158129', 'standing');                             // "standing" to challenge a search is Fourth Amendment, not Article III
 lacks('sp10266389', 'fourth-amendment');                    // Title IX split whose opinions mention the Fourth Amendment in passing
 lacks('sp3010558', 'punitive-damages');                     // dischargeability of punitive damages in bankruptcy
+// U.S. Code sections and Acts named in the question or sides
+const ST = load('data/statutes.js', 'STATUTES');
+for (const [a, [n, lead]] of Object.entries(L.acts)) { const x = ST.statutes.find(y => y.id === a); assert.ok(x && x.n === n, a); if (lead) assert.ok(x.link.url.endsWith('/' + lead), a + ' lead'); }
+const sec = (id, u) => assert.ok((L.s[id] || [, , , , , , []])[6].includes(u), `${id} cites ${u}`);
+sec('sp5044093', '28/2254');            // "28 U.S.C. § 2254(e)(1)"
+sec('sp4795622', '28/1291');            // "section 1291 of Title 28"
+sec('sp10329207', '42/1983');           // bare "§ 1983"
+sec('sp10804324', '8/1252');
+assert.ok(!L.s.sp173490 || !L.s.sp173490[6].some(u => /1B1/.test(u)), 'Guidelines sections are not Code sections');
+const actsOf = id => (L.s[id] || [, , , , , , , []])[7];
+assert.ok(actsOf('sp10266389').includes('title9'), 'Title IX split on the Title IX statute');
+assert.ok(!Object.values(L.s).some(r => r[7].includes('commact') && r[7].includes('sca') && /Stored Communications Act/.test(r[2]) && !/[^d] Communications Act/.test(r[2].replace(/Stored Communications Act/g, ''))), 'Stored Communications Act is not the Communications Act');
 // the pages that read it
 const circ = fs.readFileSync(path.join(D, 'app-circuits.js'), 'utf8'), doc = fs.readFileSync(path.join(D, 'app-doctrines.js'), 'utf8');
 assert.ok(circ.includes("loadData('split-links', 'SPLIT_LINKS')") && circ.includes('aboutRow(x)'), 'split page shows the tags');
 assert.ok(doc.includes('renderSplits(document.getElementById(\'dc-splits\')'), 'doctrine page lists splits');
+const code = fs.readFileSync(path.join(D, 'app-code.js'), 'utf8');
+assert.ok(code.includes('mountSplits(document.getElementById(\'code-splits\'), t, k)'), 'Code section page lists splits');
 console.log(`split-links ok: ${n} splits tagged`);
