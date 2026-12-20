@@ -2008,6 +2008,7 @@
         <div class="publine">${c.cit ? esc(c.cit) + ' · ' : ''}${c.dec ? 'Decided ' + esc(fmtDate(c.dec)) : 'October Term ' + esc(c.t)}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}${pend && pend.lower ? ' · from the ' + esc(pend.lower) : ''}</div>
         <div class="case-acts"><div id="case-cb" class="cb-case-row"></div><div id="case-cite"></div></div>
         <div id="case-overruled"></div>
+        <div id="case-override"></div>
         <div id="case-citator"></div>
         <div id="case-issues" class="cit-issues-row"></div>
         ${pend ? `<div class="pending-banner status-${docketStatus(pend).k}"><b>Pending</b><span>${esc(docketStatus(pend).label)}</span></div>` : ''}
@@ -2169,6 +2170,18 @@
     const ovPairs = () => { const ix = OVX ? ovIndex(OVX) : null; return { ob: (ix && ix.ob.get(c.id)) || [], ov: (ix && ix.ov.get(c.id)) || [] }; };
     function drawOvBanner() {
       const flag = document.getElementById('case-overruled');
+      loadData('overrides', 'OVERRIDES').then(OV => {
+        const el = document.getElementById('case-override');
+        const r = OV && OV.cases && OV.cases[c.id];
+        if (!el || !r || token !== routeToken) return;
+        const [law, cite, dt, url, uscs, summary, scope] = r;
+        const uLinks = (uscs || []).map(u => { const [t, k] = u.split('/'); return `<a href="#/code/${esc(t)}/${esc(k)}">${esc(t)} U.S.C. § ${esc(k)}</a>`; }).join(', ');
+        el.innerHTML = `<div class="code-hold" role="note" aria-label="Congressional response">
+          <h4>${esc(scope)} · <a href="${esc(url)}" target="_blank" rel="noopener">${esc(law)} ↗</a> <small>(${esc(cite)}, enacted ${esc(fmtDate(dt))})</small></h4>
+          <p>${esc(summary)}</p>
+          <p style="display:block;color:var(--ink-3);font-size:12.5px;margin:4px 0 0;line-height:1.45">${uLinks ? `Affected U.S. Code: ${uLinks} · ` : ''}Source: <a href="${esc(url)}" target="_blank" rel="noopener">GovInfo public law text ↗</a> (seed list: Christiansen &amp; Eskridge, 92 Tex. L. Rev. 1317 (2014)).</p>
+        </div>`;
+      }).catch(() => {});
       if (!flag || token !== routeToken || !OVX) return;
       const { ob, ov } = ovPairs();
       const more = ' <a class="ov-all" href="#/overruled">All overruled precedents →</a>';

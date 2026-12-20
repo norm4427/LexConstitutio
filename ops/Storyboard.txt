@@ -112,7 +112,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
 14. Congress's responses to decisions (antigravity/overrides): mark Supreme Court statutory decisions that Congress
    overrode (Grove City College, Ledbetter) on the case page and the U.S. Code section. Seed list: Christiansen and
    Eskridge, 92 Tex. L. Rev. 1317 (2014), 1967-2011, plus later ones; show an override only after checking it against
-   the public law's text, findings or committee report on GovInfo, and cite that source on the page. Status: not started
+   the public law's text, findings or committee report on GovInfo, and cite that source on the page. Status: branch antigravity/overrides ready for PR
 15. Proposed amendments and the ratification record (antigravity/proposed-amendments): NARA's Amending America data
    (more than 11,000 proposals, 1787-2014, CC0) on each clause panel: proposals by decade and those that passed
    Congress; and for each amendment, the date each state ratified (National Archives and Constitution Annotated
