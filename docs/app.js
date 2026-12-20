@@ -1314,6 +1314,7 @@
           </div>`; }).join('')}</div>
         </div>`).join('') || '<div class="empty"><h3>No calendar published yet</h3></div>'}</div>
       </section>
+      <section class="section" style="padding-top:30px" id="oa-assignments"></section>
       <section class="section" style="padding-top:36px">
         <div class="section-head"><div><h2 style="font-size:26px">Cases</h2></div></div>
         <div class="suggest" style="margin:0 0 18px">${filters.map(([k, label, p]) => `<a class="chip ${f === k ? 'on' : ''}" href="${hashFor('docket', { f: k })}">${label} · ${K.cases.filter(p).length}</a>`).join('')}</div>
@@ -1325,6 +1326,73 @@
         </article>`; }).join('') || '<div class="empty"><h3>No cases in this group</h3></div>'}</div>
       </section>
     </div>`;
+    mountOpinionAssignments(document.getElementById('oa-assignments'), K, today);
+  }
+  function mountOpinionAssignments(el, K, today) {
+    if (!el || !K || !K.sittings || !K.sittings.length) return;
+    el.innerHTML = `<div class="section-head"><div><h2 style="font-size:26px">Who may be writing each opinion</h2><p>Per-sitting tally of decided majority authors and justices with no majority opinion from that sitting yet.</p></div></div><div class="loading" role="status"><span class="spinner"></span> Checking decided cases and votes…</div>`;
+    Promise.all([loadData('scotus', 'SCOTUS'), loadData('votes', 'VOTES'), loadData('justices', 'JUSTICES')]).then(([S, V, J]) => {
+      if (!el.isConnected) return;
+      const byDkPending = new Map((K.cases || []).map(e => [e.d, e]));
+      const byDkDecided = new Map((S.cases || []).filter(c => String(c.t) === String(K.term) && c.d).map(c => [c.d, c]));
+      const bench = (J.justices || []).filter(x => (x.roles || []).some(r => !r.end));
+      const authorOf = c => {
+        const vr = V && V.c && V.c[c.id];
+        if (!vr || !vr[2]) return null;
+        const maj = vr[2].find(([, role]) => role === 1);
+        if (!maj || !V.j || !V.j[maj[0]]) return null;
+        const [name, slug] = V.j[maj[0]];
+        return { name, slug, last: name.split(' ').pop(), vote: (vr[0] || vr[1]) ? `${vr[0]}–${vr[1]}` : '' };
+      };
+      const cards = K.sittings.map(s => {
+        const rows = [];
+        s.days.forEach(d => d.cases.forEach(dk => {
+          const dec = byDkDecided.get(dk), pend = byDkPending.get(dk);
+          const au = dec ? authorOf(dec) : null;
+          rows.push({ dk, date: d.date, dec, pend, au, argued: !!dec || !!(pend && pend.argued) || d.date <= today });
+        }));
+        const started = rows.some(r => r.argued);
+        const decidedRows = rows.filter(r => r.dec);
+        const authorCounts = new Map();
+        decidedRows.forEach(r => { if (r.au) authorCounts.set(r.au.slug, { ...r.au, n: ((authorCounts.get(r.au.slug) || {}).n || 0) + 1 }); });
+        const pendingCount = rows.filter(r => !r.dec).length;
+        const authorsList = [...authorCounts.values()].sort((a, b) => b.n - a.n || a.last.localeCompare(b.last));
+        const noMaj = started ? bench.filter(j => !authorCounts.has(j.id)) : [];
+        const badge = !started ? 'Upcoming' : `${rows.length} case${rows.length === 1 ? '' : 's'} · ${decidedRows.length} decided · ${pendingCount} awaiting`;
+        return `<div class="panel" style="margin:0 0 16px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px">
+            <h3 style="margin:0">${esc(s.label)} sitting</h3>
+            <span style="font-size:13px;color:var(--ink-3)">${esc(badge)}</span>
+          </div>
+          ${started ? `<div style="display:grid;gap:8px;margin-bottom:12px">
+            <div><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Majority authors so far</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">${authorsList.length ? authorsList.map(a => `<a class="chip on" href="#/justice/${encodeURIComponent(a.slug)}" style="white-space:normal">${esc(a.last)} · ${a.n}</a>`).join('') : '<span style="font-size:13px;color:var(--ink-3)">None decided yet</span>'}</div></div>
+            <div><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">No majority opinion from this sitting yet <span style="text-transform:none;letter-spacing:0">(inference)</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">${noMaj.length ? noMaj.map(j => `<a class="chip" href="#/justice/${encodeURIComponent(j.id)}" style="white-space:normal">${esc(j.last || j.name)}</a>`).join('') : '<span style="font-size:13px;color:var(--ink-3)">All sitting justices have written a majority opinion</span>'}</div></div>
+          </div>` : ''}
+          <div class="st-scroll"><table class="st-table">
+            <thead><tr><th style="text-align:left">Case</th><th>Argued</th><th style="text-align:left">Status / Majority author</th></tr></thead>
+            <tbody>${rows.map(r => {
+              const nm = (r.dec && r.dec.n) || (r.pend && r.pend.n) || `No. ${r.dk}`;
+              const href = r.dec ? `#/case/${esc(r.dec.id)}` : (r.pend ? `#/case/${esc(r.pend.id)}` : '');
+              const st = r.dec
+                ? `Decided ${esc(fmtDate(r.dec.dec))}${r.au ? ` · <a href="#/justice/${encodeURIComponent(r.au.slug)}">${esc(r.au.name)}</a>${r.au.vote ? ` (${esc(r.au.vote)})` : ''}` : ' · per curiam / author not listed'}`
+                : (r.argued ? 'Awaiting opinion' : 'Scheduled');
+              return `<tr>
+                <td style="text-align:left;min-width:180px">${href ? `<a href="${href}"><i>${esc(nm)}</i></a>` : esc(nm)} <span style="font-size:12px;color:var(--ink-3)">No. ${esc(r.dk)}</span></td>
+                <td style="white-space:nowrap">${esc(fmtDate(r.date))}</td>
+                <td style="text-align:left">${st}</td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table></div>
+        </div>`;
+      }).join('');
+      el.innerHTML = `<div class="section-head"><div><h2 style="font-size:26px">Who may be writing each opinion</h2><p>Per-sitting tally of decided majority opinions and active justices without one yet.</p></div></div>
+        <p style="display:block;color:var(--ink-3);font-size:13px;margin:-4px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2, var(--bg-2, transparent))"><strong>Inference from usual practice:</strong> The Court does not announce opinion assignments before a decision issues. In most sittings, the Chief Justice (or senior justice in the majority) assigns roughly one majority opinion to each justice before assigning a second, so justices listed as having no majority opinion yet are candidates to be writing one of the sitting’s remaining cases. Recusals, reassignments, per curiam decisions, and uneven sitting sizes mean this is an informal guide, not an official record or prediction.</p>
+        ${cards}`;
+    }).catch(() => {
+      if (el.isConnected) el.innerHTML = `<div class="empty"><h3>Opinion assignments unavailable</h3><p>Could not load decided cases and votes right now.</p></div>`;
+    });
   }
 
   /* ---- precedents: cases named in the Oyez summary, Oyez's related cases, and textual similarity */

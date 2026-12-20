@@ -127,7 +127,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
    dissents by justice). The PC's daily job keeps updating only the current Term. Status: not started
 18. Who is writing which opinion (antigravity/opinion-assignments): on the current docket, for each sitting, the argued
    cases, the majority authors so far, and the justices with no majority opinion from that sitting yet, labelled as an
-   inference from the Court's usual practice. Status: not started
+   inference from the Court's usual practice. Status: branch antigravity/opinion-assignments ready for PR
 19. Legislative history before 1994 for the landmark statutes (antigravity/landmark-leghist): statute history starts in
    1994, but most of the 137 curated statutes are older. On each #/statutes page, link the bill, committee reports,
    floor debates and signing or veto message where GovInfo or the Library of Congress has them (link only; find a
