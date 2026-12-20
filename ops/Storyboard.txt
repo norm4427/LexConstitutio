@@ -149,7 +149,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
    check every link opens. Status: not started
 24. New constitutional-law working papers (antigravity/working-papers): recent SSRN papers on constitutional law from
    OpenAlex (metadata CC0), shown as a "New working papers" list and a feed per topic, metadata and links only, using
-   the articles' topic rules for relevance. Say in the PR which daily job should refresh it. Status: not started
+   the articles' topic rules for relevance. Say in the PR which daily job should refresh it. Status: branch antigravity/working-papers ready for PR
 25. State constitutions in 1791 and 1868 (antigravity/state-counterparts-1868; starts after the Codex harvest of
    historical state constitutions lands): on each Bill of Rights clause and Fourteenth Amendment panel, which states had
    a comparable guarantee in 1791 and in 1868, with the text. Matches by keyword rules, each pair checked by sample and
