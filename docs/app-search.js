@@ -58,9 +58,11 @@
   const base = () => window.SX_BASE || 'data/sx/';
   const ld = f => core().loadScriptOnce(base() + f);
 
+  let articlesLoaded = false;
   function ensureIndex() {
     if (M) return Promise.resolve(M);
-    return metaP || (metaP = Promise.all([ld('meta.js'), ld('vocab.js'), core().ensureArticles?.()]).then(() => { prep(); return M; }).catch(e => { metaP = null; throw e; }));
+    // Load the compact search index first so results render immediately; articles.js (35 MB) loads in the background.
+    return metaP || (metaP = Promise.all([ld('meta.js'), ld('vocab.js')]).then(() => { prep(); return M; }).catch(e => { metaP = null; throw e; }));
   }
   // the Supreme Court case list (the research assistant uses it; here only for "page 120 of 410 U.S." look-ups)
   function ensureCases() {
@@ -96,12 +98,18 @@
     M = { N, Ntot: N, shards: m.shards, block: m.block, types: Object.assign({}, m.types),
       avg: [0, 1, 2, 3, 4, 5, 6, 7].map(f => +(m.avg[f] || 1)), typeOf, prior, two, words, df, byLen: [], post: new Map(), authors: [], apost: new Map() };
     // authors, from the articles in memory: records N .. N + number of authors - 1
+    attachAuthors();
+  }
+  function attachAuthors() {
+    if (!M || articlesLoaded) return;
     const C = core();
-    if (C && C.authorIndex) {
+    if (C && C.authorIndex && C.authorIndex.size) {
+      articlesLoaded = true;
+      const N = M.N, words = M.words, df = M.df;
       const A = [...C.authorIndex.values()].sort((a, b) => b.items.length - a.items.length);
       const aType = TYPE_LIST.indexOf('author'), Nt = N + A.length;
       const tO = new Uint8Array(Nt), pr = new Float32Array(Nt), tw = new Uint8Array(Nt);
-      tO.set(typeOf); pr.set(prior); tw.set(two);
+      tO.set(M.typeOf); pr.set(M.prior); tw.set(M.two);
       A.forEach((e, k) => {
         const d = N + k, tk = toks(e.name), len = Math.min(15, tk.filter(t => !STOP.has(t)).length);
         tO[d] = aType; pr[d] = Math.min(1, 0.25 + Math.log10(e.items.length + 1) * 0.3);
@@ -117,11 +125,15 @@
       M.typeOf = tO; M.prior = pr; M.two = tw; M.Ntot = Nt;
       M.types.author = [N, Nt];
       words.sort();
+      M.byLen = [];
+      M.exp = new Map();
+      M.mark = new Uint8Array(M.Ntot); M.pre = new Float32Array(M.Ntot);
     }
-    M.mask = new Int32Array(words.length);
-    for (let i = 0; i < words.length; i++) { const L = words[i].length; (M.byLen[L] || (M.byLen[L] = [])).push(i); M.mask[i] = lmask(words[i]); }
-    M.exp = new Map();
-    M.cS = []; M.cM = []; M.mark = new Uint8Array(M.Ntot); M.pre = new Float32Array(M.Ntot);
+    M.mask = new Int32Array(M.words.length);
+    for (let i = 0; i < M.words.length; i++) { const L = M.words[i].length; (M.byLen[L] || (M.byLen[L] = [])).push(i); M.mask[i] = lmask(M.words[i]); }
+    if (!M.exp) M.exp = new Map();
+    if (!M.cS) { M.cS = []; M.cM = []; }
+    if (!M.mark) { M.mark = new Uint8Array(M.Ntot); M.pre = new Float32Array(M.Ntot); }
   }
   const dfOf = t => (M.df.get(t) || 0);
   const idf = n => Math.log(1 + (M.Ntot - n + 0.5) / (n + 0.5));
@@ -1001,6 +1013,22 @@
       if (!active()) return;
       renderView(q, type, R, params);
       window.scrollTo(0, 0);
+      // Load full articles/authors index in the background and enrich results when it arrives.
+      if (!articlesLoaded && C.ensureArticles) {
+        C.ensureArticles().then(() => {
+          attachAuthors();
+          if (!active()) return;
+          search(q, { type: TEXT.has(type) ? '' : type }).then(R2 => {
+            if (!active()) return;
+            if (R.groups.code && !R2.groups.code) { R2.groups.code = R.groups.code; R2.counts.code = R.counts.code; }
+            if (R.groups.mention && !R2.groups.mention) { R2.groups.mention = R.groups.mention; R2.counts.mention = R.counts.mention; }
+            R = R2;
+            const y = window.scrollY;
+            renderView(q, type, R, params);
+            window.scrollTo(0, y);
+          }).catch(() => {});
+        }).catch(() => {});
+      }
       if (type || !window.LexText) return;
       if (LexText.code && !(window.LexBool && LexBool.detect(q))) codeMixed(q, R, active, () => {
         const y = window.scrollY;

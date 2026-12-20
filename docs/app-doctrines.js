@@ -258,7 +258,8 @@
       const by = tabs.some(([k]) => k === params.get('by')) ? params.get('by') : '';
       const parent = d.parent && D.d.find(x => x.id === d.parent), minors = D.d.filter(x => x.parent === d.id);
       const gname = (D.groups.find(g => g[0] === d.group) || [0, ''])[1];
-      const artById = C.articleById || (C.articleById = new Map(C.articleList().map(a => [a.id, a])));
+      const artLoaded = C.articleList().length > 0;
+      const artById = artLoaded ? (C.articleById || (C.articleById = new Map(C.articleList().map(a => [a.id, a])))) : new Map();
       const tab = (k, t) => `<a href="${hashFor('doctrines/' + d.id, k ? { by: k } : {})}" class="${by === k ? 'on' : ''}"${by === k ? ' aria-current="page"' : ''}>${t}</a>`;
       const cornerNames = C.CORNER_NAMES || {};
       const study = [
@@ -289,6 +290,18 @@
       else if (by === 'method') renderMethod(body, D, d, artById);
       else if (by === 'justices') renderJustices(body, D, d);
       else renderMaterial(body, D, d, artById, params);
+      if (!artLoaded && C.ensureArticles) {
+        const tk = location.hash;
+        C.ensureArticles(false).then(() => {
+          if (location.hash !== tk || !C.articleList().length) return;
+          delete C.articleById;
+          const map = C.articleById = new Map(C.articleList().map(a => [a.id, a]));
+          if (by === 'timeline') loadData('pending', 'PENDING').catch(() => null).then(P => { if (location.hash === tk) renderTimeline(body, d, S, O, map, ST, P); });
+          else if (by === 'camps') renderCamps(body, D, d, map);
+          else if (by === 'method') renderMethod(body, D, d, map);
+          else if (!by) renderMaterial(body, D, d, map, params);
+        }).catch(() => {});
+      }
     });
   }
 
@@ -390,7 +403,7 @@
       </div>
       <div><h2>Articles</h2>
         ${cur.length ? `<h3 class="dc-h3">Reading list</h3><ul class="mini-list">${cur.map(artLi).join('')}</ul><h3 class="dc-h3">More scholarship, most cited first</h3>` : ''}
-        ${arts.length ? '' : '<p class="muted-line">No indexed article names this doctrine in its title or abstract.</p>'}
+        ${arts.length ? '' : d.articles.length && !C.articleList().length ? '<p class="muted-line"><span class="spinner sm"></span> Loading articles…</p>' : '<p class="muted-line">No indexed article names this doctrine in its title or abstract.</p>'}
         <ul class="mini-list" id="dc-arts">${other.slice(0, state.arts).map(artLi).join('')}</ul>${more('arts', other.length, state.arts)}
         <p class="muted-line"><a href="${hashFor('search', { q: d.name.replace(/&/g, ' ') })}">Search all articles for “${esc(d.name)}” →</a></p>
       </div></div>

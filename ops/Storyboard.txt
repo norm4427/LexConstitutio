@@ -40,7 +40,7 @@ Rules for Antigravity:
 2. Page speed (antigravity/speed): on a throttled phone profile, time the home page, a large case page, search and a
    doctrine page. Fix the biggest causes you can without changing what pages show (data loaded up front, render-blocking
    scripts, repeated fetches; e.g. lazy-load data a tab needs only when opened). The PR gives before and after timings.
-   Status: not started
+   Status: branch antigravity/speed ready for PR
 3. Consistent page layout (antigravity/ui-consistency): tabs, headers, empty states ("not published yet", loading, no
    results) and buttons such as Follow and Export differ from page to page. List the differences and make them match the
    most common existing pattern. No new features and no data changes; the PR has screenshots. Status: not started
