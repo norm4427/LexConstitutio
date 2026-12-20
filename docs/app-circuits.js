@@ -95,7 +95,7 @@
       if (!CI || !CI.total) return notYet('Federal courts of appeals');
       const ys = ORDER.map(k => [k, years(CI, k)[0]]).filter(x => x[1]);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>Circuit courts</span>', 'Federal courts of appeals',
-        `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. <a href="#/circuits/judges">Browse the judges →</a>`)}
+        `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. <a href="#/circuits/judges">Browse the judges →</a> <a href="#/circuits/watchlist">Decisions likely to reach the Supreme Court →</a>`)}
         <div class="wrap cc-body"><p class="muted-line" style="margin:12px 0 0">${SRC}</p><div class="cc-grid">${ORDER.map(k => { const n = (CI.courts[k] || {}).n || 0; return `<a class="cc-court" href="#/circuit/${k}"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span><em>${n ? fmt(n) + ' decisions' : 'No decisions indexed'}</em></a>`; }).join('')}</div>
         <div class="section-head"><div><h2>Latest decisions</h2></div></div><div id="cc-latest"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
       const el = document.getElementById('cc-latest');
@@ -235,6 +235,7 @@
           </dl>
           <div id="cc-split" hidden></div>
           <div id="cc-cert" hidden></div>
+          <div id="cc-score" hidden></div>
           <div id="cc-usc" hidden></div>
           ${e.au && e.au.length ? `<h2 class="cc-h2">Oral argument</h2>${e.au.map(a => `<div class="cc-audio"><audio controls preload="none" src="${esc(a[2])}" title="${esc(e.n)}: oral argument"></audio><span class="muted">${a[1] ? Math.round(a[1] / 60) + ' min · ' : ''}<a href="${esc(a[3])}" target="_blank" rel="noopener">CourtListener ↗</a>${a[4] ? ` · <a href="${esc(a[4])}" target="_blank" rel="noopener">Court's file ↗</a>` : ''}</span></div>`).join('')}<p class="muted-line" style="font-size:13px">Recording made by the court (a federal government work, public domain), as mirrored by CourtListener.</p>` : ''}
           <div class="briefs">
@@ -255,6 +256,7 @@
       if (window.LexCite) { LexCite.pinSource = null; LexCite.button(document.getElementById('cc-cite'), citeFor); }
       mountSplit(document.getElementById('cc-split'), id);
       mountCert(document.getElementById('cc-cert'), id);
+      mountScore(document.getElementById('cc-score'), court, id);
       if (/^\d+$/.test(String(id))) loadScriptOnce('app-code.js').then(() => window.LexCode.mountCase(document.getElementById('cc-usc'), `${court}-${(e.d || '').slice(0, 4)}`, String(id))).catch(() => {});
       const scList = () => sc.length ? `<p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>` : '<p class="muted-line">The opinion text is not available.</p>';
       const opCtx = { file: `${R2}${court}/${y}/${id}`, loadScriptOnce, loadData };
@@ -443,6 +445,67 @@
     }).catch(() => {});
   }
 
+  /* Likely to reach the Supreme Court (scripts/build_cert_score.py -> data/cert-score.js): recent published decisions scored on
+     inputs known the day they were decided, shown as a multiple of the usual rate with the inputs that raise it.
+     w: [court, id, date, name, cite, multiple, percentile, [reasons], petition link or 0, constitutional, text read] */
+  const loadScore = () => loadData('cert-score', 'CERT_SCORE');
+  const multTxt = m => (m >= 10 ? String(Math.round(m)) : (Math.round(m * 10) / 10).toFixed(1).replace(/\.0$/, '')) + '×';
+  const pctTxt = n => n >= 100 ? 'the top 1%' : `the top ${Math.max(1, 100 - n)}%`;
+  const whyTags = (S, why) => why.map(k => `<span class="tag cs-why">${esc((S.labels || {})[k] || k)}</span>`).join('');
+  function scoreMethod(S) {
+    const t = S.test, m = t.model, d = t.draft, perK = x => x * 1000 >= 10 ? String(Math.round(x * 1000)) : (x * 1000).toFixed(1);
+    const usual = S.model.usual;
+    return `<p>The score looks only at what was known the day the court ruled: the court, the constitutional provisions and Supreme Court cases the opinion relies on, the kind of parties, whether the full court sat, and phrases in the opinion itself (a dissent, a split among the circuits, a question of first impression, a law held unconstitutional). It was fitted on ${fmt(S.model.n)} published decisions from ${S.model.trained[0]} to ${S.model.trained[1]}, of which ${fmt(S.model.hits)} were decided by the Supreme Court within two years. A typical recent decision has about a ${perK(usual)} in 1,000 chance, so “${multTxt(10)}” means about ${perK(usual * 10)} in 1,000.</p>
+      <p>Tested on decisions from ${t.first} to ${t.last}, each year scored by a model that had seen only earlier years: the 5% of decisions it ranked highest each year included ${fmt(m.top5)} of the ${fmt(t.hits)} the Court went on to decide (${Math.round(100 * m.top5 / t.hits)}%), and the top 10% included ${fmt(m.top10)} (${Math.round(100 * m.top10 / t.hits)}%), against ${fmt(d.top5)} and ${fmt(d.top10)} for a simpler score that counts only constitutional questions and Supreme Court cases cited. Ranking quality (AUC) ${m.auc.toFixed(2)} against ${d.auc.toFixed(2)}.${(S.granted || []).length ? ` Of the ${S.granted.length} decisions from the last ${Math.round((Date.parse(S.updated) - Date.parse(S.since)) / 864e5 / 30)} months the Court has already agreed to hear, ${S.granted.filter(x => x >= 90).length} scored in the top 10%, with no knowledge of the petitions.` : ''} Most decisions on this list will still not reach the Court: it decides about 60 cases a year.</p>
+      <p class="muted">Petitions and their chance of review come from the Supreme Court’s docket (<a href="#/petitions">Petitions</a>); once a petition is filed, that chance is the better guide. Unpublished decisions are left out. ${esc(S.src)}. Updated ${esc(fmtDate(S.updated))}.</p>`;
+  }
+  /* #/circuits/watchlist?c=&st=&con=1 */
+  function viewWatchlist(params) {
+    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    Promise.all([loadScore(), loadCircuits()]).then(([S, CI]) => {
+      if (!S || !S.w) return notYet('Decisions likely to reach the Supreme Court');
+      const c = COURTS[params.get('c')] ? params.get('c') : '', st = ['none', 'P', 'G'].includes(params.get('st')) ? params.get('st') : '', con = params.get('con') === '1';
+      const here = over => hashFor('circuits/watchlist', Object.assign({ c: c || undefined, st: st || undefined, con: con ? '1' : undefined }, over));
+      const stOf = r => r[8] ? r[8][1] : 'none';
+      const list = S.w.filter(r => (!c || r[0] === c) && (!st || stOf(r) === st) && (!con || r[9]));
+      const n = k => S.w.filter(r => stOf(r) === k).length;
+      const row = r => {
+        const [court, id, d, name, cite, mult, pct, why, pet] = r;
+        const e = { i: id, d, n: name, c: cite };
+        return `<article class="card case-card cc-card cs-row">
+          <div class="card-meta"><span class="jn">${esc(courtName(court))}</span>${cite ? `<span>${esc(cite)}</span>` : ''}<span>Decided ${esc(fmtDate(d))}</span></div>
+          <h3><a href="${caseHref(court, e)}">${esc(name)}</a></h3>
+          <p class="cs-line"><b class="cs-mult" title="Chance of a Supreme Court decision within two years, as a multiple of the usual rate">${multTxt(mult)}</b> the usual rate · ${pctTxt(pct)} of recent decisions${pet ? ` · ${certLine(pet)}` : ''}</p>
+          ${why.length ? `<div class="cs-whys">${whyTags(S, why)}</div>` : ''}</article>`;
+      };
+      app.innerHTML = `<div class="fade-in">${head(`<a href="#/scotus">Cases</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span><span>Likely to reach the Supreme Court</span>`,
+        'Likely to reach the Supreme Court',
+        `Published decisions of the federal courts of appeals from the last ${Math.round((Date.parse(S.updated) - Date.parse(S.since)) / 864e5 / 30)} months that the Supreme Court is most likely to decide, from a score tested on past years. ${fmt(S.scored)} recent decisions scored; listed here are those at least twice the usual rate, plus any with a petition pending or granted. Computed, not editorial.`)}
+        <div class="wrap cc-body"><div class="cc-tools">
+          <div class="seg cc-years" role="group" aria-label="Petition" data-keep-scroll><a href="${here({ st: undefined })}" class="${st ? '' : 'on'}">All · ${fmt(S.w.length)}</a><a href="${here({ st: 'none' })}" class="${st === 'none' ? 'on' : ''}">No petition yet · ${fmt(n('none'))}</a><a href="${here({ st: 'P' })}" class="${st === 'P' ? 'on' : ''}">Petition pending · ${fmt(n('P'))}</a><a href="${here({ st: 'G' })}" class="${st === 'G' ? 'on' : ''}">Granted · ${fmt(n('G'))}</a></div>
+          <div class="seg cc-years" role="group" aria-label="Court" data-keep-scroll><a href="${here({ c: undefined })}" class="${c ? '' : 'on'}">All courts</a>${ORDER.map(k => `<a href="${here({ c: k })}" class="${k === c ? 'on' : ''}">${esc(courtName(k).replace(' Circuit', ''))}</a>`).join('')}</div>
+          <div class="cc-checks"><label class="check"><input type="checkbox" id="cs-con" ${con ? 'checked' : ''}> Constitutional only</label></div></div>
+          <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> decision${list.length === 1 ? '' : 's'}</div></div>
+          ${list.length ? `<div class="cards">${list.map(row).join('')}</div>` : '<div class="empty"><h3>No decisions found</h3><p>Try another court or petition status.</p></div>'}
+          <details class="panel cs-method"><summary><h4>How the score works and how well it did</h4></summary>${scoreMethod(S)}</details></div></div>`;
+      document.getElementById('cs-con').addEventListener('change', ev => { location.hash = here({ con: ev.target.checked ? '1' : undefined }); });
+      document.title = 'Likely to reach the Supreme Court · Lex Constitutio';
+    }).catch(() => viewNF());
+  }
+  /* circuit case page: the score, when the decision is on the watchlist */
+  function mountScore(el, court, id) {
+    if (!el) return;
+    loadScore().then(S => {
+      const r = S && (S.w || []).find(x => x[0] === court && String(x[1]) === String(id));
+      if (!r || !el.isConnected) return;
+      el.innerHTML = `<div class="panel sp-on-case"><h4>Likely to reach the Supreme Court</h4>
+        <p><b class="cs-mult">${multTxt(r[5])}</b> the usual chance that the Supreme Court decides the case within two years, which puts it in ${pctTxt(r[6])} of recent decisions.</p>
+        ${r[7].length ? `<div class="cs-whys">${whyTags(S, r[7])}</div>` : ''}
+        <p class="muted-line" style="font-size:12px">A score from inputs known the day the court ruled, tested on past years; most decisions with a high score still don’t reach the Court. <a href="#/circuits/watchlist">The watchlist</a></p></div>`;
+      el.hidden = false;
+    }).catch(() => {});
+  }
+
   /* circuit case page, Overview: the splits this decision discusses */
   function mountSplit(el, id) {
     if (!el) return;
@@ -626,6 +689,7 @@
       if (seg[0] === 'splits') return viewSplits(params);
       if (seg[0] === 'split') return seg[1] ? viewSplit(seg[1]) : viewSplits(params);
       if (seg[0] === 'circuits' && seg[1] === 'judges') return viewJudges(params);
+      if (seg[0] === 'circuits' && seg[1] === 'watchlist') return viewWatchlist(params);
       if (seg[0] === 'circuits' && seg[1] === 'judge') return viewJudge(seg[2], params);
       if (seg[0] === 'circuits' || !seg[1]) return viewHome();
       if (seg[3]) return viewCase(seg[1], seg[2], seg[3], params);

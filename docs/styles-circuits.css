@@ -161,3 +161,14 @@ a.sp-row:hover { border-color: var(--accent); }
 .sp-sig-body .cc-sclist { margin: 4px 0 0; }
 .sp-sig-note { font-size: 12.5px; margin: 12px 0 0; line-height: 1.45; }
 @media (max-width: 640px) { .sp-sig-row { grid-template-columns: 52px 1fr; } .toolbar .sp-sort { margin-left: 0; } }
+
+/* Likely to reach the Supreme Court (watchlist, case-page panel) */
+.cs-line { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
+.cs-mult { font-variant-numeric: tabular-nums; color: var(--ink); }
+.cs-whys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag.cs-why { font-size: 12px; cursor: default; }
+.cs-method { margin: 20px 0 8px; }
+.cs-method summary { cursor: pointer; list-style: none; }
+.cs-method summary h4 { display: inline; }
+.cs-method p { margin: 8px 0; font-size: 14px; line-height: 1.55; }
+.cs-method .muted { color: var(--ink-3); font-size: 13px; }
