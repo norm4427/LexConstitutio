@@ -139,7 +139,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
 21. Justices' papers on case pages (antigravity/justice-papers): link, never copy, Justice Powell's case files at
    Washington and Lee (scholarlycommons.law.wlu.edu) and the Blackmun pool memos and docket sheets for OT1986-1993
    (epstein.wustl.edu/blackmun) from the matching case pages. Neither states reuse terms, so links only.
-   Status: not started
+   Status: branch antigravity/justice-papers ready for PR
 22. Justice pages: confirmation hearings and newer Martin-Quinn scores (antigravity/justice-updates): link each justice's
    hearing from GovInfo's Supreme Court nomination hearings collection (1971 on), and add a fetch script for the
    Martin-Quinn release covering 1937-2024 (the site stops at 2021). The PC then puts the file in data/raw/mq and reruns
