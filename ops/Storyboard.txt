@@ -16,6 +16,44 @@ Code of Federal Regulations reader (all 49 titles). Still open:
   then other large states once their reuse terms are confirmed (PLANS/ag.md; Texas, Florida, New York had none)
 
 
+ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
+Rules for Antigravity:
+- Work in the clone you already have open. Before each item: git checkout main, then git pull. Read ops/skill/SKILL.md
+  first.
+- One item at a time, in the order below, each on its own branch (antigravity/<item>) with its own PR. Start each item from
+  an up-to-date main; if an earlier antigravity PR is still open and touches the same files, say so in the new PR.
+- Check every change on https://lexconstitutio.com and locally in your browser, at desktop and phone width, in light and
+  dark mode.
+- Don't edit anything else in ops/Storyboard.txt or HANDOFF.md. You may only change the Status of your own items below
+  (for example "Status: PR #n open").
+- Don't touch the Codex items above (state court rules, AG opinions) or their files.
+- Never commit .keys.env or any other secrets. Keep generated indexes small and sharded: the repo is over GitHub Pages'
+  1 GB limit.
+- Ideas 1, 4, 5, 6 and 8 of the data-integration brainstorm (doctrines on case pages, oral argument figures on justice
+  pages, learning and research doctrine pages linked both ways, historical laws on doctrine and case pages, the clause
+  crosswalk) are reserved for Duet's cloud sessions. Don't build them.
+1. Accessibility and phone layout (antigravity/a11y): go through home, a case, a doctrine, a justice, a circuit case, a
+   U.S. Code section, a CFR part, an article and search. Fix missing labels, poor contrast, keyboard traps, focus order,
+   and text or tables overflowing on phones. Small changes in the existing style; the PR lists each fix with before and
+   after. Status: not started
+2. Page speed (antigravity/speed): on a throttled phone profile, time the home page, a large case page, search and a
+   doctrine page. Fix the biggest causes you can without changing what pages show (data loaded up front, render-blocking
+   scripts, repeated fetches; e.g. lazy-load data a tab needs only when opened). The PR gives before and after timings.
+   Status: not started
+3. Consistent page layout (antigravity/ui-consistency): tabs, headers, empty states ("not published yet", loading, no
+   results) and buttons such as Follow and Export differ from page to page. List the differences and make them match the
+   most common existing pattern. No new features and no data changes; the PR has screenshots. Status: not started
+4. Search for every kind of record (antigravity/search-all-records; from the data-integration brainstorm): add doctrines,
+   legal issues, circuit splits, state constitution sections and state cases, CFR parts, Federal Register documents,
+   historical analogue subjects and journals to the search index builder, from the existing files in docs/data (CFR and
+   Federal Register records come from the site's R2 data; skip a type whose data isn't published yet and say so in the
+   PR). Add type filters on the results page. The PR gives index sizes before and after. Status: not started
+5. Advocate pages (antigravity/advocate-pages; from the data-integration brainstorm): lawyers who argued before the
+   Supreme Court are already named in the oral argument data. Add a page per advocate listing cases argued, the side they
+   argued for and the outcome, and their time at the lectern, limited to the public court record. Link advocates' names
+   to it from case and oral argument pages. Status: not started
+
+
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
 
 Features track
