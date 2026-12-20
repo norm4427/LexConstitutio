@@ -35,7 +35,7 @@ Rules for Antigravity:
 1. Accessibility and phone layout (antigravity/a11y): go through home, a case, a doctrine, a justice, a circuit case, a
    U.S. Code section, a CFR part, an article and search. Fix missing labels, poor contrast, keyboard traps, focus order,
    and text or tables overflowing on phones. Small changes in the existing style; the PR lists each fix with before and
-   after. Status: not started
+   after. Status: branch antigravity/a11y ready for PR
 2. Page speed (antigravity/speed): on a throttled phone profile, time the home page, a large case page, search and a
    doctrine page. Fix the biggest causes you can without changing what pages show (data loaded up front, render-blocking
    scripts, repeated fetches; e.g. lazy-load data a tab needs only when opened). The PR gives before and after timings.

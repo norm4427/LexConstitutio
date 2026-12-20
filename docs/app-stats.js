@@ -132,9 +132,9 @@
     const inst = `<div class="panel st-panel"><h4>Institutionalism score</h4>${small}
       <div class="st-kpis"><div><b>${r.inst != null ? Math.round(r.inst) : '—'}</b><span>percentile among the ${R.nElig} justices with ${R.minVotes}+ votes${r.instRank ? ` · ranked ${ordinal(r.instRank)}` : ''} (100 = most institutionalist)</span></div></div>
       ${r.elig ? strip(instItems, j.id, sitting, '← less institutionalist', 'more institutionalist →', v => 'institutionalism index ' + v.toFixed(2)) : ''}
-      <table class="st-table"><thead><tr><th>Component</th><th>Rate</th><th>vs. colleagues</th><th>More institutional if</th></tr></thead><tbody>
+      <div class="st-scroll"><table class="st-table"><thead><tr><th>Component</th><th>Rate</th><th>vs. colleagues</th><th>More institutional if</th></tr></thead><tbody>
         ${comp.map(([lab, rate, rel, dir, n]) => `<tr><td>${esc(lab)}<div class="m">${esc(n)}</div></td><td>${pct(rate)}</td><td>${signed(rel)} pts</td><td>${dir}</td></tr>`).join('')}
-      </tbody></table>
+      </tbody></table></div>
     </div>`;
     const method = `<details class="st-method"><summary>How these scores are computed</summary>
       <p><b>Data.</b> Every vote in the ${SCDB} (Spaeth et al., 2026 Release 01 and Legacy Release 07, 1791–2025) in cases decided with an opinion. Martin–Quinn scores: <a href="${esc(R.mqUrl)}" target="_blank" rel="noopener">${esc(R.mqSrc)}</a>; the latest public release ends with the 2021 Term, so later terms have none.</p>
@@ -222,10 +222,10 @@
     const dr = (k, n, html) => n > 0 ? `<button type="button" class="st-drill" data-drill="${k}" aria-expanded="false" title="Show these cases">${html == null ? fmt(n) : html}</button>` : (html == null ? fmt(n) : html);
     const sp = k => T.splits[k] || 0;
     // I(A) + I(D)
-    const tA = `<table class="st-table st-num"><thead><tr><th>Justice</th><th>Opinions of the Court</th><th>Concurrences</th><th>Dissents</th><th>Total written</th><th>Dissenting votes</th><th>Nonunanimous cases</th><th>Joined the Court's opinion</th><th>With the majority</th></tr></thead><tbody>
+    const tA = `<div class="st-scroll"><table class="st-table st-num"><thead><tr><th>Justice</th><th>Opinions of the Court</th><th>Concurrences</th><th>Dissents</th><th>Total written</th><th>Dissenting votes</th><th>Nonunanimous cases</th><th>Joined the Court's opinion</th><th>With the majority</th></tr></thead><tbody>
       ${T.A.map(a => `<tr><td>${jlink(a[0])}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td><td><b>${a[1] + a[2] + a[3]}</b></td><td>${a[4]}</td><td>${a[6]}</td><td>${cnt(a[7], a[6])}</td><td>${cnt(a[8], a[6])}</td></tr>`).join('')}
       ${T.pc ? `<tr><td>Per curiam</td><td>${T.pc}</td><td colspan="7"></td></tr>` : ''}
-    </tbody></table>`;
+    </tbody></table></div>`;
     const matrix = (B, cap) => {
       const vals = B.flat().filter(Boolean).filter(c => c[1]).map(c => 100 * c[0] / c[1]);
       const lo = Math.min(...vals, 100);
@@ -234,13 +234,13 @@
       </tbody></table></div>`;
     };
     const splitOrder = Object.entries(T.splits).sort((a, b) => (+a[0].split('-')[1]) - (+b[0].split('-')[1]) || (+b[0].split('-')[0]) - (+a[0].split('-')[0]));
-    const coalRows = (rows) => rows.length ? `<table class="st-table"><thead><tr><th>Justices in the majority</th><th>Decisions</th></tr></thead><tbody>${rows.map(([m, n]) => `<tr><td>${m.map(i => esc(nm(i))).join(', ')}</td><td>${n}</td></tr>`).join('')}</tbody></table>` : '<p class="muted-line">None this Term.</p>';
+    const coalRows = (rows) => rows.length ? `<div class="st-scroll"><table class="st-table"><thead><tr><th>Justices in the majority</th><th>Decisions</th></tr></thead><tbody>${rows.map(([m, n]) => `<tr><td>${m.map(i => esc(nm(i))).join(', ')}</td><td>${n}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted-line">None this Term.</p>';
     const dispTable = (disp, label) => {
       const order = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'D.C.', 'Federal'].map(x => x + ' Circuit').concat(['District courts', 'Old circuit courts', 'Armed Forces', 'State courts', 'Other federal or territorial', 'Other or none']);
       const rows = order.filter(k => disp[k]).map(k => [k, disp[k]]);
       const tot = [0, 1, 2, 3].map(i => rows.reduce((s, r) => s + r[1][i], 0));
       const row = (k, v, cls) => { const n = v[0] + v[1] + v[2] + v[3]; return `<tr class="${cls || ''}"><td>${esc(k)}</td><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${v[3]}</td><td>${n}</td><td>${n ? pct(100 * (v[0] + v[1]) / n) : '—'}</td></tr>`; };
-      return rows.length ? `<table class="st-table st-num"><thead><tr><th>${label}</th><th>Reversed</th><th>Vacated</th><th>Affirmed</th><th>Other</th><th>Total</th><th>Reversed or vacated</th></tr></thead><tbody>${rows.map(r => row(r[0], r[1])).join('')}${row('Total', tot, 'tot')}</tbody></table>` : '<p class="muted-line">No cases on certiorari in the database for this Term.</p>';
+      return rows.length ? `<div class="st-scroll"><table class="st-table st-num"><thead><tr><th>${label}</th><th>Reversed</th><th>Vacated</th><th>Affirmed</th><th>Other</th><th>Total</th><th>Reversed or vacated</th></tr></thead><tbody>${rows.map(r => row(r[0], r[1])).join('')}${row('Total', tot, 'tot')}</tbody></table></div>` : '<p class="muted-line">No cases on certiorari in the database for this Term.</p>';
     };
     const sumDisp = list => { const o = {}; for (const x of list) for (const [k, v] of Object.entries(x.disp)) { o[k] = o[k] || [0, 0, 0, 0]; v.forEach((n, i) => o[k][i] += n); } return o; };
     const subjRows = Object.entries(T.subj).sort((a, b) => (b[1][0] + b[1][1] + b[1][2]) - (a[1][0] + a[1][1] + a[1][2]));
@@ -273,10 +273,10 @@
         <p class="st-note">Agreement here means voting on the same side of the disposition (both in the majority or both in dissent). The <i>Harvard Law Review</i> counts agreement as joining the same opinion, so its percentages run lower. Darker cells mean more agreement within this Term.</p>
 
         <div class="st-two">
-          <div><h2 class="section-h">I(C) Unanimity</h2><table class="st-table st-num"><thead><tr><th></th><th>Cases</th></tr></thead><tbody>
+          <div><h2 class="section-h">I(C) Unanimity</h2><div class="st-scroll"><table class="st-table st-num"><thead><tr><th></th><th>Cases</th></tr></thead><tbody>
             <tr><td>Unanimous</td><td>${cnt(T.C[0], T.n)}</td></tr><tr><td>Unanimous, with a concurrence in the judgment</td><td>${cnt(T.C[1], T.n)}</td></tr><tr><td>With a dissent</td><td>${dr('dis', T.C[2], cnt(T.C[2], T.n))}</td></tr>
-            <tr class="tot"><td>Without a dissent (first two rows together)</td><td>${dr('nodis', T.C[0] + T.C[1], cnt(T.C[0] + T.C[1], T.n))}</td></tr></tbody></table>
-            <h2 class="section-h">Vote splits</h2><table class="st-table st-num"><thead><tr><th>Split</th><th>Cases</th></tr></thead><tbody>${splitOrder.map(([k, n]) => `<tr><td>${esc(k.replace('-', '–'))}</td><td>${dr('s:' + k, n, cnt(n, T.n))}</td></tr>`).join('')}</tbody></table></div>
+            <tr class="tot"><td>Without a dissent (first two rows together)</td><td>${dr('nodis', T.C[0] + T.C[1], cnt(T.C[0] + T.C[1], T.n))}</td></tr></tbody></table></div>
+            <h2 class="section-h">Vote splits</h2><div class="st-scroll"><table class="st-table st-num"><thead><tr><th>Split</th><th>Cases</th></tr></thead><tbody>${splitOrder.map(([k, n]) => `<tr><td>${esc(k.replace('-', '–'))}</td><td>${dr('s:' + k, n, cnt(n, T.n))}</td></tr>`).join('')}</tbody></table></div></div>
           <div><h2 class="section-h">I(E) 5–4 decisions</h2>${coalRows(T.five4)}
             <h2 class="section-h">Most frequent majorities in divided cases</h2>${coalRows(T.coal)}</div>
         </div>
@@ -286,15 +286,15 @@
         <p class="st-note">SCDB <code>caseDisposition</code>: reversed includes reversed in part; vacated includes vacated and remanded. Only cases reaching the Court on a writ of certiorari.</p>
 
         <h2 class="section-h">III Subject matter and direction</h2>
-        <table class="st-table st-num"><thead><tr><th>Issue area</th><th>Cases</th><th>Liberal</th><th>Conservative</th><th>Unspecifiable</th></tr></thead><tbody>
+        <div class="st-scroll"><table class="st-table st-num"><thead><tr><th>Issue area</th><th>Cases</th><th>Liberal</th><th>Conservative</th><th>Unspecifiable</th></tr></thead><tbody>
           ${subjRows.map(([a, v]) => `<tr><td>${esc(S.areas[a] || 'Not coded')}</td><td>${dr('a:' + a, v[0] + v[1] + v[2])}</td><td>${dr('a:' + a + ':L', v[0])}</td><td>${dr('a:' + a + ':C', v[1])}</td><td>${dr('a:' + a + ':U', v[2])}</td></tr>`).join('')}
-          <tr class="tot"><td>Total</td><td>${dr('all', T.n)}</td><td>${dr('d:L', T.dir[0])}</td><td>${dr('d:C', T.dir[1])}</td><td>${dr('d:U', T.dir[2])}</td></tr></tbody></table>
+          <tr class="tot"><td>Total</td><td>${dr('all', T.n)}</td><td>${dr('d:L', T.dir[0])}</td><td>${dr('d:C', T.dir[1])}</td><td>${dr('d:U', T.dir[2])}</td></tr></tbody></table></div>
 
         <h2 class="section-h">Institutionalism of the Term's decisions</h2>
         <div class="st-two"><div>
-          <table class="st-table st-num"><thead><tr><th>Index (0–3)</th><th>Cases</th></tr></thead><tbody>${[3, 2, 1, 0].map(v => `<tr><td>${v}${v === 3 ? ' (no overruling, no law struck down, no dissent)' : v === 0 ? ' (overruled, struck down and divided)' : ''}</td><td>${dr('i:' + v, I.idx[v], cnt(I.idx[v], T.n))}</td></tr>`).join('')}</tbody></table></div>
-          <div><table class="st-table st-num"><thead><tr><th></th><th>Cases</th></tr></thead><tbody>
-            <tr><td>Formally altered precedent</td><td>${dr('alt', I.overr)}</td></tr><tr><td>Declared an act of Congress unconstitutional</td><td>${dr('fed', I.fed)}</td></tr><tr><td>Declared a state law unconstitutional</td><td>${dr('state', I.state)}</td></tr><tr><td>Declared a local ordinance unconstitutional</td><td>${dr('local', I.local)}</td></tr></tbody></table></div></div>
+          <div class="st-scroll"><table class="st-table st-num"><thead><tr><th>Index (0–3)</th><th>Cases</th></tr></thead><tbody>${[3, 2, 1, 0].map(v => `<tr><td>${v}${v === 3 ? ' (no overruling, no law struck down, no dissent)' : v === 0 ? ' (overruled, struck down and divided)' : ''}</td><td>${dr('i:' + v, I.idx[v], cnt(I.idx[v], T.n))}</td></tr>`).join('')}</tbody></table></div></div>
+          <div><div class="st-scroll"><table class="st-table st-num"><thead><tr><th></th><th>Cases</th></tr></thead><tbody>
+            <tr><td>Formally altered precedent</td><td>${dr('alt', I.overr)}</td></tr><tr><td>Declared an act of Congress unconstitutional</td><td>${dr('fed', I.fed)}</td></tr><tr><td>Declared a state law unconstitutional</td><td>${dr('state', I.state)}</td></tr><tr><td>Declared a local ordinance unconstitutional</td><td>${dr('local', I.local)}</td></tr></tbody></table></div></div></div>
         <p class="st-note">One point each for not altering precedent (SCDB <code>precedentAlteration</code>), not declaring a law unconstitutional (<code>declarationUncon</code>) and deciding without a dissent.</p>
 
         <h2 class="section-h">Every case this Term</h2>

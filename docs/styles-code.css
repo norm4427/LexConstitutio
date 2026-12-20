@@ -48,11 +48,12 @@ a.code-title:hover { border-color: var(--accent); }
 .code-sec h1 { font-size: 30px; line-height: 1.2; }
 .code-cite { display: block; font-size: 15px; font-family: var(--sans); font-weight: 600; color: var(--accent); letter-spacing: .01em; margin-bottom: 4px; }
 .code-status { display: inline-block; margin: 6px 0; padding: 3px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; }
-.code-tabs { display: flex; flex-wrap: wrap; width: max-content; max-width: 100%; margin: 16px 0 6px; }
+.code-tabs { display: flex; flex-wrap: nowrap; width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; margin: 16px 0 6px; }
+.code-tabs a { white-space: nowrap; flex: none; }
 .code-tabs small { opacity: .7; margin-left: 3px; font-size: 11.5px; }
 .usc-text { font-family: var(--serif); font-size: 17.5px; line-height: 1.6; margin: 14px 0; }
-.usc-b { margin: 0 0 10px; }
-.usc-table-wrap { max-width: 100%; overflow-x: auto; }
+.usc-b { margin: 0 0 10px; overflow-wrap: anywhere; }
+.usc-table-wrap { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .usc-statute-table { border-collapse: collapse; width: 100%; font-size: .94em; }
 .usc-statute-table td { padding: 5px 8px; border: 1px solid var(--line); vertical-align: top; }
 .usc-b.d1 { margin-left: 0; } .usc-b.d2 { margin-left: 1.4em; } .usc-b.d3 { margin-left: 2.8em; } .usc-b.d4 { margin-left: 4.2em; } .usc-b.d5 { margin-left: 5.6em; } .usc-b.d6 { margin-left: 7em; }
@@ -85,7 +86,7 @@ a.code-title:hover { border-color: var(--accent); }
 .usc-depth.d1 i:nth-child(-n+1), .usc-depth.d2 i:nth-child(-n+2), .usc-depth.d3 i:nth-child(-n+3), .usc-depth.d4 i { background: var(--accent); }
 .usc-nod h3 { font-size: 17px; margin: 22px 0 4px; }
 .usc-nod h3 small, .code-sec h2 small { color: var(--ink-3); font-weight: 400; font-size: 13px; }
-.code-pager { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 18px 0; font-size: 13.5px; color: var(--ink-2); }
+.code-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; justify-content: center; margin: 18px 0; font-size: 13.5px; color: var(--ink-2); }
 .usc-hist { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 14px; }
 .usc-hist th, .usc-hist td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .usc-hist th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); font-weight: 600; }
@@ -148,7 +149,8 @@ a.code-title:hover { border-color: var(--accent); }
 .code-toc-s.on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); color: var(--ink); }
 .code-toc-s.gone { opacity: .55; }
 .code-toc-shade { display: none; }
-@media (min-width: 1280px) { .code-toc-open main, .code-toc-open #app { padding-left: 330px; } }
+@media (min-width: 1280px) { .code-toc-open #app { padding-left: 330px; } }
+@media (min-width: 1280px) and (max-width: 1519px) { .code-toc-open .code-sec { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1279px) { .code-toc-open .code-toc-shade { display: block; position: fixed; inset: var(--code-toc-top, 64px) 0 0 0; background: rgba(0,0,0,.25); z-index: 44; } }
 @media (max-width: 640px) { .code-toc { width: 86vw; } .code-toc-btn { display: block; margin: 0 0 8px; } }
 
