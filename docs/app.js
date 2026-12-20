@@ -3514,9 +3514,18 @@
     caseMap(S);
     const sel = params.get('c') || '';
     const mode = params.get('mode') === 'dict' ? 'dict' : 'clauses';
-    const clause = K.clauses.find(c => c.id === sel);
     const byUnit = {};
     for (const c of K.clauses) (byUnit[c.unit] = byUnit[c.unit] || []).push(c);
+    // ?c= also takes a constitution key (a1s8c3, am4, am14s1, or an alias such as a1s1 or am14), as the circuit decision
+    // and split pages link (data/clause-xwalk.js): a key with one clause opens that clause; a key with several (Amendment I)
+    // scrolls to the text and marks it, so the reader picks the clause
+    let clause = K.clauses.find(c => c.id === sel), hitUnit = '';
+    if (!clause && sel) {
+      const al = K.units.find(u => u.alias === sel);
+      const key = byUnit[sel] ? sel : al ? al.id : byUnit[sel + 's1'] ? sel + 's1' : '';
+      if (key && byUnit[key].length === 1) clause = byUnit[key][0];
+      else if (key) hitUnit = key;
+    }
     const go = patch => { const p = { c: sel, mode: mode === 'dict' ? 'dict' : '' }; Object.assign(p, patch); location.hash = hashFor('corner/constitution', p); };
     // a unit's text with its clauses marked (or, in dictionary mode, every word clickable)
     const unitHtml = u => {
@@ -3549,7 +3558,7 @@
         <div class="ac-signers">${C.signers.map(s => `<div class="ac-signer${s.state ? '' : ' pres'}">${s.state ? `<h4>${esc(s.state)}</h4>` : ''}${s.names.map(n => typeof n === 'string' ? `<span>${esc(n)}</span>` : n.full ? `<span>${esc(n.full)}<small>signed “${esc(n.sig)}”</small></span>` : `<span>${esc(n.sig)}</span>`).join('')}${s.role ? `<em>${esc(s.role)}</em>` : ''}</div>`).join('')}</div>
       </section>`;
     };
-    const textHtml = groups.map(g => `<section class="ac-group"><h2>${esc(g.name)}</h2>${g.units.map(u => `<div class="ac-unit" id="u-${u.id}">
+    const textHtml = groups.map(g => `<section class="ac-group"><h2>${esc(g.name)}</h2>${g.units.map(u => `<div class="ac-unit${u.id === hitUnit ? ' ac-hit' : ''}" id="u-${u.id}">
         ${/^Amendment/.test(u.label) && g.name !== u.label && (!/Section/.test(u.label) || /Section 1$/.test(u.label)) ? `<h3>${esc(u.label.replace(/, Section \d+$/, ''))}</h3>` : ''}
         ${shortLabel(u) ? `<span class="ac-loc">${esc(shortLabel(u))}</span>` : ''}<p>${unitHtml(u)}</p></div>`).join('')}</section>${g.name === 'Article VII' ? closingHtml() : ''}`).join('');
     app.innerHTML = `<div class="fade-in">
@@ -3573,6 +3582,7 @@
     if (jump) jump.addEventListener('change', () => { if (jump.value) go({ c: jump.value }); });
     const close = document.getElementById('ac-close');
     if (close) close.addEventListener('click', () => go({ c: '' }));
+    if (hitUnit) { const el = document.getElementById('u-' + hitUnit); if (el) setTimeout(() => el.scrollIntoView({ block: 'center' }), 180); }
     if (clause) {
       const el = document.getElementById('u-' + clause.unit);
       if (el) setTimeout(() => { const r = el.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center' }); }, 180);   // after the router restores scroll

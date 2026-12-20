@@ -286,6 +286,7 @@ python scripts/build_flashcards_terms.py   # writes fc-terms.js and fc-court-*.j
 python scripts/build_games.py           # writes games.js and essential.js
 python scripts/build_constitution.py    # writes constitution.js (annotated Constitution) and clause-articles.js; needs data/conan_essays.json and the SCDB CSVs, and fetches the National Archives transcriptions and Wikipedia leads into data/raw/constitution/ if missing
 python scripts/build_clause_history.py  # writes clause-history.js (Drafting history on each Article clause panel) from the curated events in scripts/clause_history.json; checks every quotation word for word against Madison's notes in docs/data/lib/ and stops on any miss (--check verifies without writing); needs no network
+python scripts/build_clause_xwalk.py     # writes clause-xwalk.js: clause slug <-> constitution key (a1s8c3, am14s1), with each clause's doctrines (from doctrine-texts.js plus data/clause_xwalk.json) and Corner topics; no network; rerun after constitution.js, doctrine-texts.js or doctrines.js change, then node tests/clause-xwalk.cjs
 python scripts/build_dictionaries.py    # downloads the dictionaries to data/raw/dict/; writes founding-dict.js and founding-dict-more.js
 python scripts/build_glossary.py        # writes glossary.js
 python scripts/build_foundations.py     # writes foundations.js (OpenStax basics for each guide topic)
