@@ -56,7 +56,7 @@ Rules for Antigravity:
 6. One statute page, not two (antigravity/one-statute-page; brainstorm idea 7): show the curated #/statutes summary and
    its landmark cases on the matching U.S. Code section page, so a reader finds both in one place. Status: not started
 7. Justice opinions by doctrine (antigravity/justice-doctrines; brainstorm idea 16): on each justice page, list the
-   doctrines where the justice wrote for the Court or in dissent, linked to the doctrine pages. Status: not started
+   doctrines where the justice wrote for the Court or in dissent, linked to the doctrine pages. Status: branch antigravity/justice-doctrines ready for PR
 8. Circuit decision context (antigravity/circuit-context; brainstorm idea 18): on each circuit decision page, show the
    doctrines it reaches through the Supreme Court cases it cites, the CFR sections it cites and the articles that discuss
    it. Status: not started
