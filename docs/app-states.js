@@ -98,6 +98,7 @@
     <section class="section"><p class="attrib">How states were sorted: ${esc(I.how || '')} States are placed only on the wording of the sections quoted; where the text didn’t settle a stance, the state is left unclassified. A court may have blocked a law, and codes change, so check the current code. Appeals decisions come from CourtListener (Free Law Project).</p></section></div>`;
     if (tab === 'map') wireMap(D, I);
     else wireTable(D, I);
+    if (window.LexCore && LexCore.follow) LexCore.follow(app.querySelector('.page-head .seg'), 'i', id, I.n);
     if (sel && tab === 'map') requestAnimationFrame(() => { const p = document.getElementById('si-panel'); if (p && innerWidth < 900) p.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   }
 

@@ -62,7 +62,7 @@ Rules for Antigravity:
    it. Status: not started
 9. Follow more kinds of records (antigravity/follow-more; brainstorm idea 17): page code so readers can follow justices,
    clauses, state issues and authors. The follow-data rebuild runs on the owner's PC, so write the page side and say in
-   the PR what the PC run needs. Status: not started
+   the PR what the PC run needs. Status: branch antigravity/follow-more ready for PR
 
 
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)

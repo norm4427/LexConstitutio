@@ -916,6 +916,7 @@
       </aside>
     </div></div>`;
     bindPager(n => { location.hash = '#/author/' + key + '?page=' + n; });
+    mountFollow(app.querySelector('.author-card .author-head'), 'a', key, entry.name);
     const token = routeToken;
     loadData('author-info', 'AUTHOR_INFO').then(AI => {
       if (token !== routeToken) return;
@@ -1922,6 +1923,7 @@
       <div id="justice-ratings"><p class="muted-line"><span class="spinner sm"></span> Loading ratings…</p></div>
     </div></div>`;
     const tk = routeToken;
+    mountFollow(app.querySelector('.justice-head .justice-years'), 'j', j.id, j.name);
     /* positions by doctrine, most-quoted passages, later treatment (app-justice-profile.js, data/justice-profiles/) */
     { const el = document.getElementById('justice-profile'); loadScriptOnce('app-justice-profile.js').then(() => { if (tk === routeToken && el.isConnected) window.LexJusticeProfile.mount(el, j, { V, S, I }); }).catch(() => el.remove()); }
     Promise.all([ext(), loadData('ratings', 'RATINGS'), isSitting(j) ? loadData('models', 'MODELS').catch(() => null) : Promise.resolve(null)])
@@ -3578,6 +3580,7 @@
       if (el) setTimeout(() => { const r = el.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center' }); }, 180);   // after the router restores scroll
       app.querySelectorAll('[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-' + a.dataset.sec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
       loadScriptOnce('app-clause-history.js').then(() => window.LexClauseHistory && LexClauseHistory.mount(clause.id)).catch(() => {});   // Drafting history section (1787 Convention)
+      mountFollow(app.querySelector('#ac-panel .ac-panel-head'), 'k', clause.id, clause.name);
     }
     if (mode === 'dict') mountWordInspector(K);
   }
