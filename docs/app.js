@@ -1657,7 +1657,7 @@
     el.innerHTML = `<section class="pa">
       ${parties.length ? `<h2>The parties</h2>${parties.map(([src, h]) => `${h}<p class="attrib">From ${src}.</p>`).join('')}` : ''}
       <h2>Argued by</h2>
-      ${argued.length ? `<ul class="pa-argued">${argued.map(a => `<li class="pa-${esc(a.side)}"><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></li>`).join('')}</ul>
+      ${argued.length ? `<ul class="pa-argued">${argued.map(a => { const sid = +c.t >= 2004 ? String(a.name || '').replace(/^\s*(?:by|general|mr\.?|ms\.?|mrs\.?|miss|dr\.?|prof\.?|hon\.?)\s+/i, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : ''; return `<li class="pa-${esc(a.side)}"><b>${sid ? `<a href="#/advocate/${esc(sid)}">${esc(a.name)}</a>` : esc(a.name)}</b><span>${esc(a.desc)}</span></li>`; }).join('')}</ul>
         <p class="attrib">${argued[0].src === 'tr' ? 'From the appearances page of the official argument transcript (supremecourt.gov).' : `From <a href="https://www.oyez.org/cases/${esc(c.id)}" target="_blank" rel="noopener">Oyez</a>.`}</p>`
         : `<p class="muted-line">${pend && !pend.argued ? 'Not yet argued.' : 'No record of the advocates for this case in the sources used here.'}</p>`}
       ${counsel.length ? `<h2>Counsel on the briefs</h2>
@@ -4873,6 +4873,7 @@
       case 'docket': viewDocket(params); break;
       case 'petitions': { const tk = routeToken; loadScriptOnce('app-petitions.js').then(() => { if (tk === routeToken) window.LexPetitions.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'arguments': { const tk = routeToken; loadScriptOnce('app-argument.js').then(() => { if (tk === routeToken) window.LexArgument.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'advocates': case 'advocate': { const tk = routeToken; loadScriptOnce('app-advocates.js').then(() => { if (tk === routeToken) window.LexAdvocates.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'emergency': { const tk = routeToken; loadScriptOnce('app-emergency.js').then(() => { if (tk === routeToken) window.LexEmergency.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'forecasts': { const tk = routeToken; loadScriptOnce('app-forecasts.js').then(() => { if (tk === routeToken) window.LexForecasts.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'justices': viewJustices(); break;

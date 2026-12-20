@@ -34,6 +34,7 @@
   const clock = hm => { if (!hm) return ''; const [h, m] = hm.split(':').map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
   const minutes = s => { if (!s.st || !s.en) return null; const t = x => +x.slice(0, 2) * 60 + +x.slice(3); const d = t(s.en) - t(s.st); return d > 0 && d < 400 ? d : null; };
   const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+  const slug = s => String(s || '').replace(/^\s*(?:by|general|mr\.?|ms\.?|mrs\.?|miss|dr\.?|prof\.?|hon\.?)\s+/i, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const rx = q => new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
   const mark = (text, re) => { re.lastIndex = 0; let out = '', last = 0, m; while ((m = re.exec(text))) { if (!m[0]) { re.lastIndex++; continue; } out += esc(text.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; } return out + esc(text.slice(last)); };
   function snippet(text, re, width = 110) {
@@ -106,8 +107,9 @@
       ${tile(fmt(bi), 'times a justice cut in', 'counsel’s turn ended mid-sentence')}
       ${s.lg ? tile(fmt(s.lg), s.lg === 1 ? 'laugh' : 'laughs', 'marked “(Laughter.)”') : ''}</div>`;
 
-    const segRows = s.a.map(a => `<tr><td>${esc(who(s.sp[a[0]]))}</td><td>${a[1] >= 0 ? SIDE[a[1]] : '—'}</td><td>${a[2] === 'r' ? 'Rebuttal' : 'Argument'}</td>
-      <td><a href="${esc(pageUrl(s, a[3]))}" target="_blank" rel="noopener">pp. ${a[3]}${a[4] !== a[3] ? '–' + a[4] : ''}</a></td><td>${fmt(a[5])}</td><td>${fmt(a[6])}</td></tr>`).join('');
+  const advLink = name => { const id = slug(name); return id ? `<a href="#/advocate/${esc(id)}">${esc(name)}</a>` : esc(name); };
+  const segRows = s.a.map(a => { const nm = who(s.sp[a[0]]); return `<tr><td>${s.sp[a[0]].startsWith('A:') ? advLink(nm) : esc(nm)}</td><td>${a[1] >= 0 ? SIDE[a[1]] : '—'}</td><td>${a[2] === 'r' ? 'Rebuttal' : 'Argument'}</td>
+      <td><a href="${esc(pageUrl(s, a[3]))}" target="_blank" rel="noopener">pp. ${a[3]}${a[4] !== a[3] ? '–' + a[4] : ''}</a></td><td>${fmt(a[5])}</td><td>${fmt(a[6])}</td></tr>`; }).join('');
     const segs = `<h3 class="arg-h">At the lectern</h3>
       <table class="st-table st-num arg-table"><thead><tr><th>Advocate</th><th>Side</th><th></th><th>Pages</th><th>Advocate’s words</th><th>Justices’ turns</th></tr></thead><tbody>${segRows}</tbody></table>`;
 
@@ -202,7 +204,7 @@
       <form id="arg-search" class="arg-controls"><input type="search" id="arg-sq" placeholder="a word or phrase, e.g. original meaning" value="${esc(params.get('q') || '')}"> <label class="arg-filter">Spoken by <select id="arg-sw"><option value="">anyone</option><option value="bench">the justices</option><option value="adv">counsel</option>${rows.map(([name, a]) => `<option value="${esc(name)}">${a[5] ? 'Chief Justice ' : 'Justice '}${esc(cap(name))}</option>`).join('')}</select></label> <button type="submit">Search</button></form>
       <div id="arg-sr"></div>`;
     const advT = (list, withTerms) => `<table class="st-table st-num arg-table"><thead><tr><th>Advocate</th><th>Arguments</th>${withTerms ? '<th>Terms</th>' : ''}</tr></thead><tbody>
-      ${list.map(r => `<tr><td>${esc(r[0])}</td><td>${fmt(r[1])}</td>${withTerms ? `<td>${esc(r[2])}–${esc(r[3])}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+      ${list.map(r => `<tr><td><a href="#/advocate/${esc(slug(r[0]))}">${esc(r[0])}</a></td><td>${fmt(r[1])}</td>${withTerms ? `<td>${esc(r[2])}–${esc(r[3])}</td>` : ''}</tr>`).join('')}</tbody></table>`;
     const sel = `<label class="arg-filter">October Term <select id="arg-term">${terms.slice().reverse().map(t => `<option${t === term ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
     app.innerHTML = `<div class="fade-in">${headHtml()}<section class="section">${sel}
       <div class="em-tiles">${tile(fmt(n), 'arguments counted')}${tile(fmt(Math.round(benchWords / Math.max(n, 1))), 'words from the bench per argument')}</div>
@@ -210,6 +212,7 @@
       <h2 class="section-h">The bench, October Term ${esc(term)}</h2>${table}${kw}
       <h2 class="section-h">Advocates who argued most, October Term ${esc(term)}</h2>${advT(R.adv, false)}
       ${T._adv && T._adv.length ? `<h2 class="section-h">Most arguments since 2004</h2>${advT(T._adv, true)}` : ''}
+      <p class="muted-line" style="margin-top:8px"><a class="link-arrow" href="#/advocates">Browse all advocates →</a></p>
       <p class="attrib">${CREDIT}, as posted on supremecourt.gov. Counts are computed automatically; advocates are counted once per argument session and matched by the name printed in the transcript, so a name printed two ways counts twice.</p></section></div>`;
     document.getElementById('arg-term').addEventListener('change', e => { location.hash = C.hashFor('arguments', { term: e.target.value }); });
     const form = document.getElementById('arg-search');

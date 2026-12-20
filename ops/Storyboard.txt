@@ -52,7 +52,7 @@ Rules for Antigravity:
 5. Advocate pages (antigravity/advocate-pages; from the data-integration brainstorm): lawyers who argued before the
    Supreme Court are already named in the oral argument data. Add a page per advocate listing cases argued, the side they
    argued for and the outcome, and their time at the lectern, limited to the public court record. Link advocates' names
-   to it from case and oral argument pages. Status: not started
+   to it from case and oral argument pages. Status: branch antigravity/advocate-pages ready for PR
 6. One statute page, not two (antigravity/one-statute-page; brainstorm idea 7): show the curated #/statutes summary and
    its landmark cases on the matching U.S. Code section page, so a reader finds both in one place. Status: not started
 7. Justice opinions by doctrine (antigravity/justice-doctrines; brainstorm idea 16): on each justice page, list the
