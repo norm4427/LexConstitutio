@@ -261,5 +261,70 @@
     }
   }
 
-  window.LexArgument = { mountCase, view, _test: { session, render, who, clock, minutes, wire, searchTerm, snippet, rx, mark } };
+  /* ------------------------------------------------------------ justice pages ("At oral argument")
+     Each Term the justice sat in from October Term 2004 on: words per argument (a bar per Term, with the bench's median
+     as a tick), questions and cut-ins per argument, how the words compare with the rest of the bench that Term, and the
+     words that set the justice apart in the latest Term, from data/argstats-terms.js (the #/arguments page's data).
+     A justice is matched by surname, and only if they sat in or after 2004, so an earlier namesake never matches. */
+  // the bench that Term: speakers in at least a third of the arguments (the parser's few stray labels fall out)
+  const benchOf = R => Object.entries(R.j).filter(([, b]) => b[0] >= R.n / 3).map(([k, b]) => [k, b[1] / b[0]]).sort((x, y) => y[1] - x[1]);
+  const benchMid = R => { const per = benchOf(R).map(b => b[1]); return per.length ? (per.length % 2 ? per[(per.length - 1) / 2] : (per[per.length / 2 - 1] + per[per.length / 2]) / 2) : 0; };
+  // on the bench for a Term: joined by the end of December (in time for its fall sittings) and still there in March
+  const servedIn = (j, t) => (j.roles || []).some(r => { const a = Date.parse(r.start), b = r.end ? Date.parse(r.end) : Infinity;
+    return a <= Date.parse(`December 31, ${t}`) && b >= Date.parse(`March 1, ${+t + 1}`); });
+  function justiceRows(T, surname, j) {
+    const terms = Object.keys(T).filter(k => /^\d{4}$/.test(k)).sort();
+    const out = [];
+    for (const t of terms) {
+      const R = T[t], a = R.j[surname];
+      if (!a || !a[0]) {   // a Term on the bench without a word at argument (Justice Thomas, OT 2004 and 2006-2015)
+        if (j && servedIn(j, t)) out.push({ t, n: R.n, spoke: 0, wpa: 0, qpa: 0, cpa: 0, chief: false, rank: 0, of: 0, mid: benchMid(R), kw: [] });
+        continue;
+      }
+      const bench = benchOf(R), mid = benchMid(R);
+      const rank = bench.findIndex(b => b[0] === surname) + 1;
+      out.push({ t, n: R.n, spoke: a[0], wpa: a[1] / a[0], qpa: a[3] / a[0], cpa: a[4] / a[0], chief: !!a[5], rank, of: bench.length, mid, kw: (R.kw && R.kw[surname]) || [] });
+    }
+    return out;
+  }
+  function justiceChart(rows) {
+    const W = 640, H = 170, L = 44, B = 24, Tp = 10, max = Math.max(...rows.map(r => Math.max(r.wpa, r.mid))) * 1.08;
+    const bw = (W - L - 8) / rows.length, y = v => Tp + (H - Tp - B) * (1 - v / max);
+    const step = Math.pow(10, Math.floor(Math.log10(max / 3))), tick = [1, 2, 5].map(m => m * step).find(s => max / s <= 5) || step * 10;
+    const grid = [];
+    for (let v = 0; v <= max; v += tick) grid.push(`<line class="ja-grid" x1="${L}" x2="${W - 4}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="ja-ax" x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`);
+    const every = rows.length > 12 ? 2 : 1;
+    const bars = rows.map((r, i) => {
+      const x = L + i * bw + bw * 0.18, w = bw * 0.64;
+      return `<rect class="ja-bar" x="${x.toFixed(1)}" y="${y(r.wpa).toFixed(1)}" width="${w.toFixed(1)}" height="${(H - B - y(r.wpa)).toFixed(1)}"><title>October Term ${r.t}: ${r.spoke ? fmt(Math.round(r.wpa)) + ' words per argument' : 'did not speak at argument'} (bench median ${fmt(Math.round(r.mid))})</title></rect>`
+        + `<line class="ja-mid" x1="${(x - bw * 0.1).toFixed(1)}" x2="${(x + w + bw * 0.1).toFixed(1)}" y1="${y(r.mid).toFixed(1)}" y2="${y(r.mid).toFixed(1)}"/>`
+        + ((rows.length - 1 - i) % every === 0 ? `<text class="ja-ax" x="${(x + w / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${rows.length > 8 ? "'" + r.t.slice(2) : r.t}</text>` : '');
+    }).join('');
+    return `<svg class="ja-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Words per argument by October Term, with the bench median">${grid.join('')}${bars}</svg>
+      <p class="ja-key"><span class="ja-k-bar"></span>Words per argument <span class="ja-k-mid"></span>Median for the bench that Term</p>`;
+  }
+  function mountJustice(el, j) {
+    if (!el) return;
+    const recent = (j.roles || []).some(r => !r.end || +String(r.end).slice(-4) >= 2004);
+    const surname = String(j.last || '').replace(/\s+Jr\.?$/, '').toUpperCase();
+    if (!recent || !surname) { el.remove(); return; }
+    const tk = location.hash;
+    loadData('argstats-terms', 'ARGSTATS_TERMS').then(T => {
+      if (location.hash !== tk || !el.isConnected) return;
+      const rows = justiceRows(T, surname, j);
+      if (!rows.some(r => r.spoke)) { el.remove(); return; }
+      const last = rows.filter(r => r.spoke).pop(), now = String(new Date().getFullYear() - (new Date().getMonth() < 9 ? 1 : 0));
+      const per = v => v.toFixed(1), ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4) % 4] || 'th');
+      const table = `<div class="ja-scroll"><table class="st-table st-num arg-table ja-table"><thead><tr><th>October Term</th><th>Spoke in</th><th>Words per argument</th><th>Questions per argument</th><th>Cut-ins per argument</th></tr></thead><tbody>
+        ${rows.slice().reverse().map(r => `<tr><td><a href="${C.hashFor('arguments', { term: r.t })}">${r.t}</a>${r.t === now ? ' <small>so far</small>' : ''}</td><td>${fmt(r.spoke)} of ${fmt(r.n)}</td>${r.spoke ? `<td>${fmt(Math.round(r.wpa))}${r.rank ? ` <small>${ord(r.rank)} of ${r.of}</small>` : ''}</td><td>${per(r.qpa)}</td><td>${per(r.cpa)}</td>` : '<td>–</td><td>–</td><td>–</td>'}</tr>`).join('')}</tbody></table></div>`;
+      const kw = last.kw.length ? `<p class="ja-kw"><b>Words that set ${esc(j.last)} apart, October Term ${last.t}:</b> ${last.kw.map(w => `<a href="${C.hashFor('arguments', { term: last.t, q: w })}">${esc(w)}</a>`).join(', ')}</p>` : '';
+      el.innerHTML = `<div class="panel jp-panel ja-panel"><h4>At oral argument</h4>
+        <p class="dc-lede">How much ${esc(j.name)} said at argument each Term${rows[0].t === '2004' ? ' since October Term 2004, when transcripts began naming the justice speaking' : ` from October Term ${rows[0].t}`}.${rows.some(r => !r.spoke) ? ` ${esc(j.last)} did not speak at argument in ${rows.filter(r => !r.spoke).length} of these Terms.` : ''}</p>
+        ${rows.length > 1 ? justiceChart(rows) : ''}${table}${kw}
+        <p class="muted-line" style="font-size:12.5px">Per-argument figures count only the arguments where the justice spoke beyond calling the case or thanking counsel. “Questions” are question marks; “cut-ins” are turns that cut off the speaker before. The rank compares words per argument with the justices who spoke in at least a third of that Term’s arguments. <a href="#/arguments">The whole bench, Term by Term →</a></p>
+        <p class="attrib">${CREDIT}, as posted on supremecourt.gov. Counted automatically.</p></div>`;
+    }).catch(() => el.remove());
+  }
+
+  window.LexArgument = { mountCase, mountJustice, view, _test: { justiceRows, session, render, who, clock, minutes, wire, searchTerm, snippet, rx, mark } };
 })();
