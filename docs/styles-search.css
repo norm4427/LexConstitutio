@@ -26,6 +26,10 @@
 [data-theme="dark"] .sx-work { --sx: #a9b4be; } [data-theme="dark"] .sx-article { --sx: #aeb6c2; }
 .sx-circuit { --sx: #7b3f00; } .sx-judge { --sx: #2c6e63; } .sx-mention { --sx: #5a5f8a; } .sx-code { --sx: #8a5a00; }
 [data-theme="dark"] .sx-circuit { --sx: #e3a46b; } [data-theme="dark"] .sx-judge { --sx: #7fd1c2; } [data-theme="dark"] .sx-mention { --sx: #a9aee0; } [data-theme="dark"] .sx-code { --sx: #e9c46a; }
+.sx-doctrine { --sx: #2d5a8a; } .sx-issue { --sx: #7b4b94; } .sx-split { --sx: #b54708; } .sx-stateconst { --sx: #6b4e3d; }
+.sx-cfr { --sx: #1f6f5c; } .sx-fedreg { --sx: #3c5d78; } .sx-analogue { --sx: #7a5a2e; } .sx-journal { --sx: #5b6770; }
+[data-theme="dark"] .sx-doctrine { --sx: #85b7ee; } [data-theme="dark"] .sx-issue { --sx: #c4a7ff; } [data-theme="dark"] .sx-split { --sx: #f5a27c; } [data-theme="dark"] .sx-stateconst { --sx: #d9b79a; }
+[data-theme="dark"] .sx-cfr { --sx: #6fcfb2; } [data-theme="dark"] .sx-fedreg { --sx: #93bcd9; } [data-theme="dark"] .sx-analogue { --sx: #d9b77a; } [data-theme="dark"] .sx-journal { --sx: #aeb6c2; }
 .sx-snip { display: block; margin-top: 3px; color: var(--ink-2, var(--ink-3)); font: 400 13px/1.45 var(--serif); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sx-snip mark { background: color-mix(in srgb, var(--accent) 16%, transparent); color: inherit; font-weight: 600; border-radius: 2px; padding: 0 1px; }
 

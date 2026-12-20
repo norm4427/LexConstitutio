@@ -117,8 +117,11 @@ COURT = {'ca1': ('1st Cir.', 'First Circuit'), 'ca2': ('2d Cir.', 'Second Circui
 F_NAME, F_PARTY2, F_ALT, F_PEOPLE, F_KEY = 0, 1, 2, 3, 7
 # links are stored without these prefixes (app-search.js puts them back)
 HREF = {'case': '#/case/', 'circuit': '#/circuit/', 'justice': '#/justice/', 'judge': '#/circuits/judge/', 'statute': '#/statutes/',
-        'clause': '#/corner/constitution?c=', 'guide': '#/guide/', 'corner': '#/corner/', 'book': '#/book/', 'work': '#/library/book/'}
-TYPES = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work']
+        'clause': '#/corner/constitution?c=', 'guide': '#/guide/', 'corner': '#/corner/', 'book': '#/book/', 'work': '#/library/book/',
+        'doctrine': '#/doctrines/', 'issue': '#/issue/', 'split': '#/split/', 'stateconst': '#/state-constitution/',
+        'cfr': '#/code/cfr/', 'fedreg': '#/code/fedreg', 'analogue': '#/analogues?s=', 'journal': '#/search?j='}
+TYPES = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work',
+         'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal']
 
 
 def initials(text):
@@ -334,6 +337,174 @@ def main():
     for r in X['W']:
         recs.append({'t': 'work', 'prior': 0.5, 'f': {F_NAME: [r[1]], F_PEOPLE: [r[2]] if r[2] else []}, 'k': set(),
                      'show': [r[1], ' · '.join(x for x in [r[2], r[3]] if x), '#/library/book/' + r[0], 0], 'sort': 0})
+
+    # ---- doctrines (docs/data/doctrines-index.js)
+    added = collections.Counter()
+    di_path = os.path.join(D, 'doctrines-index.js')
+    if os.path.exists(di_path):
+        DI = load(di_path)
+        gmap = dict(DI.get('groups') or [])
+        for r in DI.get('d') or []:
+            did, name, gid, desc, nc, na = (list(r) + [0] * 6)[:6]
+            meta = ' · '.join(x for x in [gmap.get(gid, ''), '%d cases' % nc if nc else '', '%d articles' % na if na else ''] if x)
+            recs.append({'t': 'doctrine', 'prior': min(0.9, 0.62 + (nc or 0) / 1000),
+                         'f': {F_NAME: [name], F_ALT: [desc or '']}, 'k': set(),
+                         'show': [name, meta, '#/doctrines/' + did, 0], 'sort': -(nc or 0)})
+            added['doctrine'] += 1
+
+    # ---- legal issues (docs/data/issues.js)
+    iss_path = os.path.join(D, 'issues.js')
+    if os.path.exists(iss_path):
+        ISS = load(iss_path)
+        areas = ISS.get('a') or {}
+        icounts = collections.Counter(v[1] for v in (ISS.get('c') or {}).values() if len(v) > 1)
+        for code, label in (ISS.get('i') or {}).items():
+            ac = str(code)[:1] if len(str(code)) == 5 else str(code)[:2]
+            aname = areas.get(ac, '')
+            n_c = icounts.get(int(code), 0) if str(code).isdigit() else 0
+            meta = ' · '.join(x for x in [aname, '%d case%s' % (n_c, '' if n_c == 1 else 's') if n_c else ''] if x)
+            recs.append({'t': 'issue', 'prior': min(0.8, 0.48 + n_c / 800),
+                         'f': {F_NAME: [label], F_ALT: [aname] if aname else []}, 'k': set(),
+                         'show': [label, meta, '#/issue/' + str(code), 0], 'sort': -n_c})
+            added['issue'] += 1
+
+    # ---- circuit splits (docs/data/splits.js)
+    sp_path = os.path.join(D, 'splits.js')
+    if os.path.exists(sp_path):
+        SP = load(sp_path)
+        for s in SP.get('s') or []:
+            sid, q = s.get('id') or '', s.get('q') or ''
+            if not sid or not q:
+                continue
+            sides = [x.get('p') or '' for x in (s.get('sides') or []) if x.get('p')]
+            meta = ' · '.join(x for x in [(s.get('kind') or '').capitalize(), s.get('status') or '', '%d side%s' % (len(sides), '' if len(sides) == 1 else 's') if sides else ''] if x)
+            recs.append({'t': 'split', 'prior': 0.56,
+                         'f': {F_NAME: [q], F_ALT: sides}, 'k': set(),
+                         'show': [q, meta, '#/split/' + sid, 0], 'sort': -len(sides)})
+            added['split'] += 1
+
+    # ---- state constitution sections (docs/data/state-const/*.js)
+    for fpath in sorted(glob.glob(os.path.join(D, 'state-const', '*.js'))):
+        if fpath.endswith('-cites.js'):
+            continue
+        try:
+            SC = load_assign(fpath)
+        except Exception:
+            continue
+        st, yr, stname = SC.get('st') or '', str(SC.get('year') or ''), SC.get('state') or ''
+        for u in SC.get('units') or []:
+            uid = u.get('id') or ''
+            if not uid:
+                continue
+            art, sec, title = u.get('art') or '', u.get('sec') or '', u.get('title') or ''
+            loc = title if art == 'pre' else ('Transition Schedule, § %s' % sec if art == 'ts' and sec else 'Art. %s%s' % (art, ', § %s' % sec if sec else ''))
+            disp = '%s Const. %s%s' % (SC.get('bb') or stname, loc, (' — ' + title) if title and art not in ('pre', 'ts') else '')
+            snip = ' '.join((u.get('p') or [])[:1])[:220]
+            recs.append({'t': 'stateconst', 'prior': 0.48,
+                         'f': {F_NAME: [disp], F_ALT: [snip] if snip else []}, 'k': {'#st:' + st},
+                         'show': [disp, '%s Constitution (%s)' % (stname, yr), '#/state-constitution/%s/%s/%s' % (st, yr, uid), 0],
+                         'sort': 0})
+            added['stateconst'] += 1
+
+    # ---- historical analogue subjects (docs/data/analogues.js)
+    an_path = os.path.join(D, 'analogues.js')
+    if os.path.exists(an_path):
+        AN = load(an_path)
+        for s in AN.get('subjects') or []:
+            sid, name, n_acts = s.get('id') or '', s.get('name') or '', s.get('n') or 0
+            if not sid or not name:
+                continue
+            alt = [s.get('note') or ''] + list(s.get('duke') or [])
+            meta = 'Historical analogues · %d early enactment%s' % (n_acts, '' if n_acts == 1 else 's')
+            recs.append({'t': 'analogue', 'prior': 0.62,
+                         'f': {F_NAME: [name], F_ALT: [a for a in alt if a]}, 'k': set(),
+                         'show': [name, meta, '#/analogues?s=' + sid, 0], 'sort': -n_acts})
+            added['analogue'] += 1
+
+    # ---- journals (docs/data/article-preview.js)
+    ap_path = os.path.join(D, 'article-preview.js')
+    if os.path.exists(ap_path):
+        AP = load(ap_path)
+        for j in AP.get('journals') or []:
+            jid, name, cnt = j.get('id') or '', j.get('name') or '', j.get('count') or 0
+            if not jid or not name or not cnt:
+                continue
+            meta = '%d indexed article%s' % (cnt, '' if cnt == 1 else 's') + (' · Specialist' if j.get('specialist') else '')
+            recs.append({'t': 'journal', 'prior': min(0.75, 0.45 + cnt / 5000),
+                         'f': {F_NAME: [name], F_ALT: [j.get('host') or ''] if j.get('host') else []}, 'k': set(),
+                         'show': [name, meta, '#/search?j=' + jid, 0], 'sort': -cnt})
+            added['journal'] += 1
+
+    # ---- CFR parts & Federal Register documents from R2 (skipped gracefully if offline or --no-r2)
+    if '--no-r2' not in sys.argv:
+        import urllib.request
+        def fetch_r2_json(url):
+            req = urllib.request.Request(url, headers={'User-Agent': 'LexConstitutio-indexer/1.0'})
+            raw = urllib.request.urlopen(req, timeout=15).read().decode('utf-8')
+            i = raw.index('=', raw.index('[')) if '"]=' in raw[:300] or '"] =' in raw[:300] else raw.index('=')
+            return json.loads(raw[i + 1:].rstrip().rstrip(';'))
+        try:
+            CT = fetch_r2_json('https://statutes.lexconstitutio.com/cfr/data/titles.js')
+            for tinfo in CT.get('titles') or []:
+                tv, th = str(tinfo['t']), tinfo.get('h') or ''
+                try:
+                    outline = fetch_r2_json('https://statutes.lexconstitutio.com/cfr/data/t%s.js' % tv)
+                except Exception:
+                    continue
+                for g in outline or []:
+                    gh = g[1] if len(g) > 1 else ''
+                    for row in (g[2] if len(g) > 2 else []):
+                        if len(row) < 4 or row[3] != 0:
+                            continue
+                        pv, ph, nsec = str(row[0]), row[1] or '', row[2] or 0
+                        disp = '%s CFR Part %s: %s' % (tv, pv, ph)
+                        meta = ' · '.join(x for x in ['Title %s: %s' % (tv, th), '%d §' % nsec if nsec else ''] if x)
+                        recs.append({'t': 'cfr', 'prior': min(0.65, 0.40 + nsec / 600),
+                                     'f': {F_NAME: [disp], F_ALT: [gh] if gh else []},
+                                     'k': {'#cfr%s:%s' % (tv, pv.lower())},
+                                     'show': [disp, meta, '#/code/cfr/%s/%s' % (tv, pv), 0], 'sort': -nsec})
+                        added['cfr'] += 1
+        except Exception as e:
+            print('WARN: skipped CFR R2 fetch:', e)
+        try:
+            FI = fetch_r2_json('https://statutes.lexconstitutio.com/fedreg/index.js')
+            # Index recent 3 years of presidential documents & significant rules to keep sx compact
+            years = sorted((FI.get('pres') or {}).keys())[-3:]
+            tmap = {'eo': 'EO', 'proc': 'Proclamation', 'memo': 'Memorandum', 'notice': 'Notice', 'det': 'Determination', 'order': 'Order'}
+            for y in years:
+                try:
+                    rows = fetch_r2_json('https://statutes.lexconstitutio.com/fedreg/pres/%s.js' % y)
+                except Exception:
+                    continue
+                for r in rows or []:
+                    doc, kind, num, title, sig, pub = (list(r) + [''] * 6)[:6]
+                    if not title:
+                        continue
+                    label = ('EO %s' % num) if kind == 'eo' and num else tmap.get(kind, 'Presidential doc')
+                    meta = ' · '.join(x for x in [label, pub or sig or y] if x)
+                    href = '#/code/fedreg?y=%s&eo=%s' % (y, num) if kind == 'eo' and num else '#/code/fedreg?y=%s&q=%s' % (y, doc)
+                    recs.append({'t': 'fedreg', 'prior': 0.50 if kind == 'eo' else 0.44,
+                                 'f': {F_NAME: [title], F_ALT: [label]}, 'k': ({'#eo' + str(num)} if kind == 'eo' and num else set()) | {'#y' + y},
+                                 'show': [title, meta, href, 0], 'sort': -int(y)})
+                    added['fedreg'] += 1
+            for y in years:
+                try:
+                    rows = fetch_r2_json('https://statutes.lexconstitutio.com/fedreg/rules/%s.js' % y)
+                except Exception:
+                    continue
+                for r in rows or []:
+                    doc, kind, title, ag, pub = (list(r) + [''] * 5)[:5]
+                    if not title:
+                        continue
+                    kname = 'Final rule' if kind == 'R' else 'Proposed rule'
+                    meta = ' · '.join(x for x in [kname, pub or y] if x)
+                    recs.append({'t': 'fedreg', 'prior': 0.46 if kind == 'R' else 0.40,
+                                 'f': {F_NAME: [title], F_ALT: [kname]}, 'k': {'#y' + y},
+                                 'show': [title, meta, '#/code/fedreg/rules?y=%s&q=%s' % (y, doc), 0], 'sort': -int(y)})
+                    added['fedreg'] += 1
+        except Exception as e:
+            print('WARN: skipped FedReg R2 fetch:', e)
+    print('new types added:', dict(added))
 
     # ---- order: by type, then most prominent first (so the records shown most often share display blocks)
     recs.sort(key=lambda r: (TYPES.index(r['t']), r['sort']))

@@ -48,7 +48,7 @@ Rules for Antigravity:
    legal issues, circuit splits, state constitution sections and state cases, CFR parts, Federal Register documents,
    historical analogue subjects and journals to the search index builder, from the existing files in docs/data (CFR and
    Federal Register records come from the site's R2 data; skip a type whose data isn't published yet and say so in the
-   PR). Add type filters on the results page. The PR gives index sizes before and after. Status: not started
+   PR). Add type filters on the results page. The PR gives index sizes before and after. Status: branch antigravity/search-all-records ready for PR
 5. Advocate pages (antigravity/advocate-pages; from the data-integration brainstorm): lawyers who argued before the
    Supreme Court are already named in the oral argument data. Add a page per advocate listing cases argued, the side they
    argued for and the outcome, and their time at the lectern, limited to the public court record. Link advocates' names
