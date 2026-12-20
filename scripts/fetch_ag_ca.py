@@ -24,6 +24,18 @@ OPINIONS = {
     "23-102": ("2024-04-18", "Open meeting requirements at a State of the City address", "California Constitution"),
     "23-701_0": ("2025-07-31", "Office of Tax Appeals authority to decline to apply a regulation", "California Constitution"),
     "25-1102": ("2026-11-05", "Local referendum power and housing development restrictions", "California Constitution"),
+    "89-1203": ("1991-04-11", "Public meeting requirements for labor discussions with city officials", "First Amendment"),
+    "90-943": ("1991-10-08", "Former city employees on a civil service commission", "equal protection"),
+    "91-808": ("1993-04-20", "Renting public school classrooms for Sunday religious services", "First Amendment"),
+    "95-509": ("1996-06-10", "News media access to school campuses and student interviews", "First Amendment"),
+    "23-902": ("2024-04-25", "Race and eligibility for supplemental school funding", "equal protection"),
+    "84-202": ("1985-07-02", "Sex-based distinctions in life insurance and annuities", "Equal Protection Clause"),
+    "93-610": ("1993-12-08", "Warrantless searches of jail inmates’ property after booking", "Fourth Amendment"),
+    "99-1103": ("2000-11-17", "Drug detection dogs and searches of students’ belongings", "Fourth Amendment"),
+    "79-608": ("1980-03-06", "Seizure of contraband during inspections of community care facilities", "Fourth Amendment"),
+    "82-1003_0": ("1982-12-30", "Effective date of California Proposition 6 of June 1982", "California Constitution"),
+    "92-201": ("1992-10-06", "School metal detectors and individualized suspicion", "Fourth Amendment"),
+    "01-213": ("2001-11-16", "Local police questioning and enforcement of federal immigration laws", "Fourth Amendment"),
 }
 HASHES = {
     "01-307": "ecc1905d340b4dc6daa0147c68758443c9da88d6d7f3bcfeca061a988a4027e7",
@@ -34,6 +46,18 @@ HASHES = {
     "93-212": "141ffa999cd8c747abaee597ef0c2c3eb3d5f5db58d3757b9c1b2957be8a0e22",
     "95-311": "949c2bf7b1d4506290f265164d3f0c4503ae787c81cfe06e0ed3dab822480b02",
     "96-507": "cf217fd803084df17f27c84206e9dba7947f3c5e49946752d4b11191d638544d",
+    "89-1203": "d32902c0f350386883998a907901207177081157bb44cb2bdcd81e0824528fe3",
+    "90-943": "6ce04452facbb2d60cb5fd40dc4c024fa3c6358e7586c3ebac9a1f21ffd97307",
+    "91-808": "9aeeb6635b97d4edbbddf1f1ed937bd3a3869aecd12cb20a0f514822226f0113",
+    "95-509": "0a6287ad7fc756230239038111774e18d9d1b90b1829c1502c8d70cbe427874f",
+    "23-902": "04669ec8cd6d700693d0259f92ce62b5fb7927ea58700e22f1379237c6cd01ba",
+    "84-202": "574ffc7bf3bb3449d525b496336956f04ed31b8b5013830e57ee7c8432bfcfff",
+    "93-610": "e0c17b7ec09af50e4446aeb5ccc666fc8ed2e41b13e24672cbcb176fe8fc6cd4",
+    "99-1103": "c856c39ccff4a126ed5f44505ab5fed2d88a9720f708a52064da1a922c6cfd3e",
+    "79-608": "90ea9a6d9a0070b49f549e1ae57716b8219ba11b4b77f283830354a5fa34fc10",
+    "82-1003_0": "243b977e19fe03db879dadd3cc8883ce80add10798f49302f85dc5486fa499f0",
+    "92-201": "82f8ee5ca05f348ee4c7fa3b0b0555d72b84c508d46367db58b5b02a42fffced",
+    "01-213": "977337c18c6f39552acf2c01fbdf27fdca1fd06481303bcea2018102987d293f",
 }
 
 
@@ -53,17 +77,24 @@ def read_pdf(path, number):
                 raise ValueError(f"Check text layer on page {i} of {path}")
             if lines[:2] in ([number, str(i)], [str(i), number]):
                 del lines[:2]
-            if lines[-2:] == [str(i) + ".", number]:
+            if lines[-2:] in ([str(i) + ".", number], [str(i), number]):
                 del lines[-2:]
+            # A footnote can precede the header in the extracted reading order.
+            if number in lines:
+                j = lines.index(number)
+                if lines[j:j+2] == [number, str(i)]:
+                    del lines[j:j+2]
+            if number == "92-201" and lines[-1:] == [str(i)]:
+                lines.pop()
             pages.append("\n".join(line for line in lines if not re.fullmatch(r"[_: ]+", line)))
     return "\n\n".join(pages)
 
 
 def references(text):
     links = {}
-    for match in re.finditer(r"(Gov\.|Government|Ed\.|Penal|Code Civ\. Proc\.)(?: Code)?(?:,? (?:§§?|section) |, '' )(\d+(?:\.\d+)?)(?![\w]|\.\d)", text):
-        code = {"Government":"gov", "Gov.":"gov", "Ed.":"edc", "Penal":"pen", "Code Civ. Proc.":"ccp"}[match[1]]
-        if len(match[2].split(".")[0]) >= 6 or (code, match[2]) in {("edc", "40040"), ("pen", "6021")}:
+    for match in re.finditer(r"(Gov\.|Government|Ed\.|Pen\.|Penal|Insurance|Code Civ\. Proc\.)(?: Code)?(?:,? (?:§§?|section) |, '' )(\d+(?:\.\d+)?)(?![\w]|\.\d)", text):
+        code = {"Government":"gov", "Gov.":"gov", "Ed.":"edc", "Pen.":"pen", "Penal":"pen", "Insurance":"ins", "Code Civ. Proc.":"ccp"}[match[1]]
+        if len(match[2].split(".")[0]) >= 6 or (code, match[2]) in {("edc", "40040"), ("pen", "6021"), ("ins", "790.031")}:
             continue  # avoid merged footnotes and former Education Code numbering
         links[match[0]] = f"#/code/ca{code}/{match[2]}"
     for match in re.finditer(r"Cal\. Const\., art\.? ([IVX]+), § (\d+(?:\.\d+)?)", text):
@@ -101,7 +132,7 @@ def main():
                               constitutional=True, links=references(body), url=url))
     batch = dict(state="ca", kind="ag", site=SITE, official=True, terms=SITE + "/conditions",
                  credit="California Department of Justice · Original PDF (check extracted text against the PDF)",
-                 reuse="approved", reviewed="2026-12-18", documents=documents)
+                 reuse="approved", reviewed="2026-12-20", documents=documents)
     DEST.parent.mkdir(exist_ok=True)
     DEST.write_text(json.dumps(batch, ensure_ascii=False), encoding="utf8")
     print(f"{len(documents)} reviewed California opinions")

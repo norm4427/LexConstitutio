@@ -1,5 +1,9 @@
 # Roadmap: Dec 2026 work plan (scheduled runs)
 
+## Dec 20, 2026 · Texas and California
+
+Added 636 Texas civil entries and 81 appellate entries from the Texas Judicial Branch, plus 12 California AG opinions. The reader now has 2,718 rule entries across seven states and 22 opinions (20 California, two Ohio). Counts include labeled repeal and abolition entries.
+
 ## Dec 18, 2026 · Minnesota import
 
 Minnesota’s 235 rules are built into the state reader. The four official Revisor PDFs passed checksum and count checks. The reader now includes 2,001 rule entries across seven states. Minnesota adds 87 civil, 37 criminal, 47 civil appellate and 64 evidence entries. Each links to the source PDF page. The four Python tests passed. Browser review of Minnesota remains open.

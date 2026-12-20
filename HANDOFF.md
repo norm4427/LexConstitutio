@@ -1,5 +1,13 @@
 # Handoff
 
+## Dec 20, 2026 · Texas and California
+
+Added 636 Texas civil entries and 81 appellate entries from the Texas Judicial Branch, plus 12 California AG opinions. The reader now has 2,718 rule entries across seven states and 22 opinions (20 California, two Ohio). Counts include labeled repeal and abolition entries.
+
+Headless Chrome at 1280 px in light mode and 390 px in dark mode displayed Texas civil rules 195a and 510.6, Texas appellate rules 20 and 68, California opinion 99-1103 and Minnesota Civil Rule 1. Checked source and find controls, a case link and horizontal fit. Six targeted Python tests passed. Individual California code destinations still need verification.
+
+Next Codex work is additional states with confirmed reuse. See PLANS/rules-a.md, PLANS/rules-z.md and PLANS/ag.md. Texas criminal procedure is a separate code.
+
 ## Dec 19, 2026 · Duet round 2 merged (Claude)
 
 Merged: #53 historical analogues (#/analogues), #55 How the test changed for nine more doctrines (all 122 quotes checked,

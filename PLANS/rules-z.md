@@ -1,5 +1,13 @@
 # State court rules from Montana through Wyoming
 
+## Dec 20, 2026 · Texas and California
+
+[Texas Judicial Branch editions](https://www.txcourts.gov/rules-forms/rules-standards/) now include civil procedure (October 1, 2026, 636 entries) and appellate procedure (February 6, 2026, 81 entries). The existing 75 evidence entries are unchanged. The Texas criminal procedure code remains separate.
+
+Run `python scripts/fetch_rules_tx.py` before rebuilding state materials. The adapter uses PyMuPDF, verifies both PDF hashes, and links to the original pages. It skips contents, appellate appendices, separate commentary and bracketed repeal lists. Standalone repeal or abolition headings remain marked. Justice court rules 500 through 510 use their numbered subdivisions. The appellate text resumes after embedded notes. PDF layout can differ from the original.
+
+Run `python -m unittest discover -s tests -p test_texas_rules.py` to check source links, boundaries and post-comment subdivisions. The Dec 18 table below describes the previous snapshot.
+
 ## Dec 18, 2026 snapshot
 
 The local import contains 904 rule entries in 13 collections. Counts include labeled reserved and abrogated entries and the appellate definitions in West Virginia. The snapshot date records retrieval. Follow each document's link for the original, formatting and later amendments.

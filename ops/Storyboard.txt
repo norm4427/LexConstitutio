@@ -9,11 +9,11 @@ Claude sessions must not start, edit or "finish" these items or their files. The
 Claude reviews it (rules, licensing, preview at desktop and phone width) and moves it to the done list.
 Live Dec 18 and reviewed: find in this document, recently viewed, keyboard shortcuts, CSL-JSON and folder/casebook export,
 Code of Federal Regulations reader (all 49 titles). Still open:
-- [Codex] state court rules, more states: live for Iowa, Maine, Ohio, Rhode Island, West Virginia (all four sets) and Texas
-  (evidence). Minnesota added (235 entries). Next: Texas civil/appellate, then the states listed in
-  PLANS/rules-a.md and PLANS/rules-z.md (M; one fetcher per state; skip any state whose terms forbid reuse)
-- [Codex] state attorney general opinions, more states: live for California (8) and Ohio (2 historical). Next: more California,
-  then other large states once their reuse terms are confirmed (PLANS/ag.md; Texas, Florida, New York had none)
+- [Codex] state court rules, more states. Iowa, Maine, Minnesota, Ohio, Rhode Island and West Virginia have all four sets.
+  Texas has evidence, civil and appellate rules. Criminal procedure is a separate code. Continue with additional states in
+  PLANS/rules-a.md and PLANS/rules-z.md where reuse is permitted.
+- [Codex] state attorney general opinions, more states. California has 20 and Ohio has two historical opinions. Continue
+  with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida and New York need clearance.
 
 
 ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
