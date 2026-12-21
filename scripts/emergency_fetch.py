@@ -14,7 +14,9 @@ The file is rewritten only when the list changes, so its "updated" date is the d
 Run from the repo root:
     python scripts/emergency_fetch.py               # fetch new and open applications, then build
     python scripts/emergency_fetch.py --no-fetch    # build from the cache only
-    python scripts/emergency_fetch.py --term 2025   # another Term
+    python scripts/emergency_fetch.py --term 2025   # another Term (writes docs/data/emergency/<term>.js + index)
+    python scripts/emergency_fetch.py --terms 2017-2025  # fetch a range of Terms (respects Crawl-delay: 1, resumable)
+    python scripts/emergency_fetch.py --migrate-current  # seed docs/data/emergency/<term>.js + index from emergency.js
     python scripts/emergency_fetch.py --max-new 50  # fetch at most 50 new numbers this run
     python scripts/emergency_fetch.py --parse FILE  # print what the parser reads from one saved docket page
     python scripts/emergency_fetch.py --selftest    # check the parser on made-up pages written in the docket's layout
@@ -31,6 +33,8 @@ import urllib.request
 
 RAW = 'data/raw/emergency'
 OUT = 'docs/data/emergency.js'
+OUT_DIR = 'docs/data/emergency'
+OUT_INDEX = 'docs/data/emergency-index.js'
 UA = {'User-Agent': 'Mozilla/5.0 LexConstitutio/1.0 (academic research index)'}
 URL = 'https://www.supremecourt.gov/docket/docketfiles/html/public/{}.html'
 MISSES = 15          # stop after this many numbers in a row with no docket page
@@ -224,6 +228,71 @@ def fetch(term, max_new):
     print(f'  fetched {new} new and {refreshed} open application page(s); last number tried {yy}A{n}', flush=True)
 
 
+def dissents_by_justice(apps):
+    c = {}
+    for a in apps:
+        for j in a.get('dissent') or []:
+            c[j] = c.get(j, 0) + 1
+    return dict(sorted(c.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def write_index():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    terms = []
+    for f in sorted(os.listdir(OUT_DIR)):
+        m = re.fullmatch(r'(\d{4})\.js', f)
+        if not m:
+            continue
+        raw = open(os.path.join(OUT_DIR, f), encoding='utf-8').read()
+        data = json.loads(raw[raw.rindex('=') + 1:].rstrip().rstrip(';'))
+        s = dict(data.get('summary') or {})
+        if 'dissents' not in s:
+            s['dissents'] = dissents_by_justice(data.get('apps') or [])
+        s['term'] = int(data['term'])
+        s['updated'] = data.get('updated') or ''
+        s['decided'] = int(s.get('granted', 0)) + int(s.get('denied', 0)) + int(s.get('other', 0))
+        terms.append(s)
+    terms.sort(key=lambda x: x['term'], reverse=True)
+    idx = {'current': terms[0]['term'] if terms else current_term(), 'terms': terms}
+    with open(OUT_INDEX, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('window.EMERGENCY_INDEX=' + json.dumps(idx, ensure_ascii=False, separators=(',', ':'), sort_keys=True) + ';')
+    print(f'emergency-index.js: {len(terms)} term(s) indexed ({", ".join("OT" + str(t["term"]) for t in terms)})')
+
+
+def write_term_file(out):
+    os.makedirs(OUT_DIR, exist_ok=True)
+    term = str(out['term'])
+    dest = os.path.join(OUT_DIR, f'{term}.js')
+    if os.path.exists(dest):
+        try:
+            old_raw = open(dest, encoding='utf-8').read()
+            old = json.loads(old_raw[old_raw.rindex('=') + 1:].rstrip().rstrip(';'))
+            if {k: v for k, v in old.items() if k != 'updated'} == {k: v for k, v in out.items() if k != 'updated'}:
+                print(f'emergency/{term}.js: unchanged ({len(out.get("apps") or [])} applications)')
+                return False
+        except (ValueError, OSError):
+            pass
+    with open(dest, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('window.EMERGENCY_TERMS=window.EMERGENCY_TERMS||{};'
+                 + f'window.EMERGENCY_TERMS["{term}"]='
+                 + json.dumps(out, ensure_ascii=False, separators=(',', ':'), sort_keys=True) + ';')
+    print(f'emergency/{term}.js: OT{term}, {len(out.get("apps") or [])} applications')
+    return True
+
+
+def migrate_current():
+    if not os.path.exists(OUT):
+        print(f'{OUT} not found')
+        return 1
+    raw = open(OUT, encoding='utf-8').read()
+    out = json.loads(raw[raw.index('{'):raw.rindex('}') + 1])
+    out.setdefault('summary', {})
+    out['summary']['dissents'] = dissents_by_justice(out.get('apps') or [])
+    write_term_file(out)
+    write_index()
+    return 0
+
+
 def build(term):
     yy = term % 100
     apps, ext = [], 0
@@ -255,21 +324,25 @@ def build(term):
         'byCourt': count(by='court'), 'us': count(us=True),
         'usGranted': sum(a['us'] and a['outcome'] in ('granted', 'partial') for a in apps),
         'usDecided': sum(a['us'] and a['outcome'] in ('granted', 'partial', 'denied') for a in apps),
+        'dissents': dissents_by_justice(apps),
     }
     out = {'term': term, 'updated': datetime.date.today().isoformat(), 'src': 'supremecourt.gov docket pages', 'summary': summary, 'apps': apps}
-    if os.path.exists(OUT):   # keep the file (and its date) as it is when nothing in the list changed, so a daily run commits nothing
-        try:
-            old = open(OUT, encoding='utf-8').read()
-            old = json.loads(old[old.index('{'):old.rindex('}') + 1])
-            if {k: v for k, v in old.items() if k != 'updated'} == {k: v for k, v in out.items() if k != 'updated'}:
-                print(f'emergency.js: unchanged ({len(apps)} applications)')
-                return
-        except (ValueError, OSError):
-            pass
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
-        fh.write('window.EMERGENCY = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':'), sort_keys=True) + ';')
-    print(f'emergency.js: OT{term}, {len(apps)} applications ({summary["pending"]} pending), {ext} extension requests not listed')
+    write_term_file(out)
+    write_index()
+    if term == current_term():
+        if os.path.exists(OUT):   # keep the file (and its date) as it is when nothing in the list changed, so a daily run commits nothing
+            try:
+                old = open(OUT, encoding='utf-8').read()
+                old = json.loads(old[old.index('{'):old.rindex('}') + 1])
+                if {k: v for k, v in old.items() if k != 'updated'} == {k: v for k, v in out.items() if k != 'updated'}:
+                    print(f'emergency.js: unchanged ({len(apps)} applications)')
+                    return
+            except (ValueError, OSError):
+                pass
+        os.makedirs(os.path.dirname(OUT), exist_ok=True)
+        with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write('window.EMERGENCY = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':'), sort_keys=True) + ';')
+        print(f'emergency.js: OT{term}, {len(apps)} applications ({summary["pending"]} pending), {ext} extension requests not listed')
 
 
 # Made-up pages in the layout of the Court's docket pages, for --selftest. Not real cases. Check the parser against real
@@ -339,16 +412,27 @@ def current_term():
 def main(argv):
     if '--selftest' in argv:
         return selftest()
+    if '--migrate-current' in argv:
+        return migrate_current()
     if '--parse' in argv:
         f = argv[argv.index('--parse') + 1]
         print(json.dumps(parse(open(f, encoding='utf-8', errors='replace').read(), os.path.basename(f).rsplit('.', 1)[0]), indent=1, ensure_ascii=False))
         return
-    term = int(argv[argv.index('--term') + 1]) if '--term' in argv else current_term()
     max_new = int(argv[argv.index('--max-new') + 1]) if '--max-new' in argv else None
-    if '--no-fetch' not in argv:
-        print(f'OT{term}: emergency applications', flush=True)
-        fetch(term, max_new)
-    build(term)
+    if '--terms' in argv:
+        spec = argv[argv.index('--terms') + 1]
+        if '-' in spec:
+            a, b = spec.split('-', 1)
+            terms = list(range(int(a), int(b) + 1))
+        else:
+            terms = [int(x.strip()) for x in spec.split(',') if x.strip()]
+    else:
+        terms = [int(argv[argv.index('--term') + 1]) if '--term' in argv else current_term()]
+    for term in terms:
+        if '--no-fetch' not in argv:
+            print(f'OT{term}: emergency applications', flush=True)
+            fetch(term, max_new)
+        build(term)
 
 
 if __name__ == '__main__':

@@ -268,10 +268,16 @@ def run_forecasts():
 EMERGENCY = 'docs/data/emergency.js'
 
 
+def emergency_files():
+    """emergency.js plus the per-Term files and their index (emergency_fetch.py writes all three for the current Term)."""
+    import glob as _g
+    return [EMERGENCY, 'docs/data/emergency-index.js'] + sorted(p.replace(os.sep, '/') for p in _g.glob('docs/data/emergency/*.js'))
+
+
 def run_emergency():
     r = run([sys.executable, 'scripts/emergency_fetch.py'], check=False)
     say('  emergency_fetch.py:', ' | '.join(r.stdout.strip().splitlines()[-2:]) if r.returncode == 0 else 'FAILED ' + (r.stderr or r.stdout).strip()[-300:])
-    return os.path.exists(EMERGENCY) and bool(run(['git', 'status', '--porcelain', '--', EMERGENCY]).stdout.strip())
+    return os.path.exists(EMERGENCY) and bool(run(['git', 'status', '--porcelain', '--'] + emergency_files()).stdout.strip())
 
 
 CERTWATCH = ['docs/data/certwatch.js', 'docs/data/certwatch-links.js']
@@ -379,7 +385,7 @@ if not changed and not fc_changed and not em_changed and not op_changed and not 
 if '--no-commit' in sys.argv:
     say('RESULT: built (not committed):', ', '.join(changed))
     sys.exit(0)
-files = changed + derived + (FORECASTS if fc_changed else []) + ([OPINDEX] if op_changed else []) + ([EMERGENCY] if em_changed else []) + (certwatch_files() if cw_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
+files = changed + derived + (FORECASTS if fc_changed else []) + ([OPINDEX] if op_changed else []) + ([f for f in emergency_files() if os.path.exists(f)] if em_changed else []) + (certwatch_files() if cw_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
 parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
         ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else []) + (['petitions' ] if cw_changed else []) + (['opinion text'] if op_changed else [])
 msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
