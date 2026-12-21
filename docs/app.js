@@ -2232,6 +2232,7 @@
         </dl><div id="case-below" hidden></div><div id="case-usc" hidden></div><div id="case-subj" hidden></div><div id="case-vote"></div></div>
         <div class="panel lrn-panel" id="case-doctrines" hidden></div>
         <div class="panel lrn-panel" id="case-learn" hidden></div>
+        <div class="panel" id="case-papers" hidden></div>
         <div class="panel" id="case-opinions" hidden><h4>Opinions</h4><ul class="mini-list"></ul></div>
         <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case →</a></div>
         <div class="panel lrn-panel" id="case-analogues" hidden></div>
@@ -2267,6 +2268,20 @@
     }
     mountCaseDoctrines(document.getElementById('case-doctrines'), c.id);   // doctrine pages that list the case (data/case-doctrines/)
     mountCaseLearn(document.getElementById('case-learn'), c.id);   // where the case is studied in Learning (data/learn-links.js)
+    if (+c.t >= 1970 && +c.t <= 1994) {
+      const slot = document.getElementById('case-papers');
+      loadData('justice-papers', 'JUSTICE_PAPERS').then(JP => {
+        if (!slot || !slot.isConnected || !JP) return;
+        const hit = JP.cases && JP.cases[c.id];
+        const inBlackmun = +c.t >= 1986 && +c.t <= 1993 && JP.blackmun && JP.blackmun.url;
+        if (!hit && !inBlackmun) return;
+        const links = [];
+        if (hit && hit.powell) links.push(`<li><a href="${esc(hit.powell[0])}" target="_blank" rel="noopener">Powell Papers case file ↗</a><div style="font-size:12px;color:var(--ink-3)">Washington &amp; Lee Univ. School of Law</div></li>`);
+        if (inBlackmun) links.push(`<li><a href="${esc(JP.blackmun.url)}" target="_blank" rel="noopener">Blackmun Papers archive (OT1986–1993) ↗</a><div style="font-size:12px;color:var(--ink-3)">Landing page only; legacy per-case PDF index links currently return 404.</div></li>`);
+        slot.innerHTML = `<h4>Justices’ papers</h4><ul class="mini-list">${links.join('')}</ul><p style="display:block;color:var(--ink-3);font-size:11.5px;margin:8px 0 0">External links only; neither archive states reuse terms.</p>`;
+        slot.hidden = false;
+      }).catch(() => {});
+    }
     if (+c.t >= 2021 && c.dec) {
       const slot = document.getElementById('case-revisions');
       loadData('opinion-revisions', 'OPINION_REVISIONS').then(records => {
