@@ -4,14 +4,14 @@ const assert = require('node:assert/strict');
 global.window = global;
 require('../docs/data/constitution.js');
 require('../docs/data/clause-history.js');
-require('../docs/data/lib/madison.js');
-require('../docs/data/lib/farrand-1-2.js');
+require('../site-data/lib/madison.js');
+require('../site-data/lib/farrand-1-2.js');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 global.LexCore = { esc, loadData: async (_, g) => global[g] };
 require('../docs/app-clause-history.js');
 const H = CLAUSE_HISTORY;
 const norm = t => t.normalize('NFKC').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
-const ch = n => { if (!(global.LIB_CHS || {})['madison-' + n]) require(`../docs/data/lib/madison-${n}.js`); return LIB_CHS['madison-' + n]; };
+const ch = n => { if (!(global.LIB_CHS || {})['madison-' + n]) require(`../site-data/lib/madison-${n}.js`); return LIB_CHS['madison-' + n]; };
 const articles = CONSTITUTION.clauses.filter(c => !c.unit.startsWith('am')).map(c => c.id);
 const known = new Set(CONSTITUTION.clauses.map(c => c.id));
 let events = 0, notes = 0;
@@ -46,7 +46,7 @@ assert.equal(LexClauseHistory.render(H, 'am27-unknown'), '', 'unknown amendment 
 // Bill of Rights (Amendments I-X): Elliot's Debates, Annals of Congress Vol. 1, Senate Journal 1789, ratified text
 const bor = CONSTITUTION.clauses.filter(c => /^am([1-9]|10)$/.test(c.unit));
 const unitText = new Map(CONSTITUTION.units.map(u => [u.id, u.text || '']));
-const ech = n => { if (!(global.LIB_CHS || {})['elliot-debates-' + n]) require(`../docs/data/lib/elliot-debates-${n}.js`); return LIB_CHS['elliot-debates-' + n]; };
+const ech = n => { if (!(global.LIB_CHS || {})['elliot-debates-' + n]) require(`../site-data/lib/elliot-debates-${n}.js`); return LIB_CHS['elliot-debates-' + n]; };
 let borEvents = 0, borNotes = 0;
 for (const c of bor) {
   const rows = H.c[c.id];

@@ -1,6 +1,6 @@
 """Founding-era word search (#/words): a positional word index of the site's founding-era library.
 
-Corpus: the public-domain library texts written 1600-1840 (docs/data/lib/*.js chapters, the Federalist, the founding documents
+Corpus: the public-domain library texts written 1600-1840 (site-data/lib/*.js chapters, the Federalist, the founding documents
 and the Acts of the first Congresses). A chapter is dated by a year in its title when it has one (collections such as
 "Charters and Declarations of Liberty"), otherwise by its work's first year. Left out: later translations of older works
 (Grotius, Rousseau, Machiavelli, Aristotle), later commentary (McKechnie on Magna Carta, Kent in the 1889 revision) and
@@ -95,14 +95,14 @@ def corpus():
         y0 = first_year(w.get('year'))
         if w['id'] in SKIP or y0 is None or y0 > HI:
             continue
-        book = load_assign(os.path.join(DATA, 'lib', w['id'] + '.js'), f'LIB_BOOKS["{w["id"]}"]')
+        book = load_assign(os.path.join(ROOT, 'site-data', 'lib', w['id'] + '.js'), f'LIB_BOOKS["{w["id"]}"]')
         chs = []
         for n, (title, _) in enumerate(book['toc'], 1):
             y = first_year(title)
             y = y if (y and 1200 <= y <= 1900) else y0
             if not (LO <= y <= HI):
                 continue
-            ch = load_assign(os.path.join(DATA, 'lib', f'{w["id"]}-{n}.js'), f'LIB_CHS["{w["id"]}-{n}"]')
+            ch = load_assign(os.path.join(ROOT, 'site-data', 'lib', f'{w["id"]}-{n}.js'), f'LIB_CHS["{w["id"]}-{n}"]')
             chs.append((n, y, ch['t'], [x[1] for x in ch['b']]))
         if chs:
             works.append(({'id': w['id'], 't': w['title'], 'a': w.get('author', ''), 'y': w.get('year', ''), 'k': 'book'}, chs))

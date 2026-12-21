@@ -2,7 +2,7 @@
 docs/data/corner.js. Run after build_corner.pl (which rebuilds corner.js from data/raw/corner); safe to re-run: the
 passages added last time (ids "q1", "q2", ...) and the sources added for them are replaced.
 
-Each passage's text is read from the library itself (docs/data/lib/<book>-<part>.js, block <block>) or from an Internet
+Each passage's text is read from the library itself (site-data/lib/<book>-<part>.js, block <block>) or from an Internet
 Archive OCR file (data/raw/library/ia/<id>.txt), cut to the span "from".."to" if given, with the OCR misreadings listed
 in "fix" corrected; so every quotation is the source's own words. A passage that can't be found stops the run.
 Run from the repo root:  python scripts/corner_curated.py
@@ -19,7 +19,7 @@ def load_js(path):
 
 
 def lib_block(book, part, block):
-    s = open(f'docs/data/lib/{book}-{part}.js', encoding='utf-8').read()
+    s = open(f'site-data/lib/{book}-{part}.js', encoding='utf-8').read()
     c = json.loads(s[s.index(']=') + 2:].rstrip().rstrip(';'))
     return c['b'][block][1], c['t']
 

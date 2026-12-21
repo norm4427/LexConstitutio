@@ -60,7 +60,7 @@
   /* ---- passage text from the library's own files */
   function chapterText(ci) {
     const [wi, key] = M.ch[ci], W = M.works[wi];
-    if (W.k === 'book') { const id = `${W.id}-${key}`; return loadScript(local(`data/lib/${id}.js`)).then(() => (window.LIB_CHS[id].b || []).map(b => b[1])); }
+    if (W.k === 'book') { const id = `${W.id}-${key}`; return loadScript(local(LexCore.bulkUrl(`lib/${id}.js`))).then(() => (window.LIB_CHS[id].b || []).map(b => b[1])); }
     const [file, glob, f] = W.k === 'federalist' ? ['library-federalist', 'LIB_FEDERALIST', x => x.n === key] : W.k === 'doc' ? ['library-documents', 'LIB_DOCUMENTS', x => x.id === key] : ['library-statutes', 'LIB_STATUTES', x => x.id === key];
     return loadData(file, glob).then(L => (L.find(f) || {}).paras || []);
   }

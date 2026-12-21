@@ -50,6 +50,8 @@
   const byDecade = {};
   let articles = [], minYear = 9999, maxYear = 0;
   const byId = new Map(), authorIndex = new Map();
+  // big folders of public-domain files that are too large for GitHub Pages (site-data/ in the repo, scripts/r2_site_data.py)
+  const bulkUrl = path => 'https://opinions.lexconstitutio.com/site/' + path;
   const normName = s => s.toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim();
   let haveRefs = false, haveArticles = false;
 
@@ -1765,7 +1767,7 @@
     window.AUTH = window.AUTH || {};
     if (window.AUTH[dk]) return Promise.resolve(window.AUTH[dk]);
     if (!authLoading[dk]) authLoading[dk] = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = `data/auth/${encodeURIComponent(dk)}.js?v=${window.LC_VER || ''}`;
+      const s = document.createElement('script'); s.src = `${bulkUrl('auth/' + encodeURIComponent(dk))}.js?v=${window.LC_VER || ''}`;
       s.onload = () => window.AUTH[dk] ? res(window.AUTH[dk]) : rej(new Error('No authorities data'));
       s.onerror = () => { delete authLoading[dk]; rej(new Error(`Couldn't load the authorities for No. ${dk}`)); };
       document.body.appendChild(s);
@@ -4276,11 +4278,11 @@
   const libPos = id => { try { return JSON.parse(localStorage.getItem(libPosKey(id)) || 'null'); } catch (e) { return null; } };
   const readerSize = () => +(localStorage.getItem('cl-reader-size') || 0);
   function loadLibBook(id) {
-    return (window.LIB_BOOKS || {})[id] ? Promise.resolve(window.LIB_BOOKS[id]) : loadScriptOnce(`data/lib/${id}.js`).then(() => (window.LIB_BOOKS || {})[id]);
+    return (window.LIB_BOOKS || {})[id] ? Promise.resolve(window.LIB_BOOKS[id]) : loadScriptOnce(bulkUrl(`lib/${id}.js`)).then(() => (window.LIB_BOOKS || {})[id]);
   }
   function loadLibChapter(id, n) {
     const k = id + '-' + n;
-    return (window.LIB_CHS || {})[k] ? Promise.resolve(window.LIB_CHS[k]) : loadScriptOnce(`data/lib/${k}.js`).then(() => (window.LIB_CHS || {})[k]);
+    return (window.LIB_CHS || {})[k] ? Promise.resolve(window.LIB_CHS[k]) : loadScriptOnce(bulkUrl(`lib/${k}.js`)).then(() => (window.LIB_CHS || {})[k]);
   }
   function viewLibBook(id, n) {
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div></div>';
@@ -5842,7 +5844,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleList: () => articles, follow: mountFollow };
+  window.LexCore = { bulkUrl, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     document.querySelectorAll('.nav-dd-menu a, .mobile-nav a').forEach(a => {
