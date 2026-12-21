@@ -10,7 +10,7 @@
   const GROUP_HUE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
   const GROUP_HUE_DARK = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
   const CAMP_HUE = ['var(--ck0)', 'var(--ck1)', 'var(--ck2)'];   // the palette's first three slots (safe for any pairing), stepped per theme in styles-doctrines.css
-  const SRC = { 1: 'Guide or leading opinion', 2: 'Topic tag (AI)', 4: 'Supreme Court Database issue', 8: 'Named in the summary', 32: 'Question presented (AI)', 64: 'Question presented names it' };
+  const SRC = { 1: 'Guide or leading opinion', 2: 'Topic tag (AI)', 4: 'Supreme Court Database issue', 8: 'Named in the summary', 32: 'Question presented (AI)', 64: 'Question presented names it', 128: 'Matched by citations' };
   const QP_NOTE = 'Recent decisions also keep the doctrines matched to them when review was granted: assigned by AI from the question presented, or, for a case not assigned by hand, because the question presented names the clause or doctrine.';
   const majors = X => X.d.filter(d => !d[6]), minorsOf = (X, pid) => X.d.filter(d => d[6] === pid);
   const AI_NOTE = '<span class="dc-ai" title="AI-generated summary or classification; may contain errors.">AI</span>';
@@ -508,10 +508,16 @@
     const other = newest ? arts.slice().sort((a, b) => when(b) - when(a) || (b.c || 0) - (a.c || 0)) : arts.slice(d.nCurArt);
     const n = d.nSrc || {};
     const srcChip = (v, t) => `<a class="chip${f === v ? ' on' : ''}" href="${here({ src: v || '' })}">${t}</a>`;
-    const qpChips = (n[32] ? srcChip(32, SRC[32]) : '') + (n[64] ? srcChip(64, SRC[64]) : '');
+    const extraChips = [32, 64, 128].filter(bit => n[bit]).map(bit => srcChip(bit, SRC[bit])).join('');
     const ord = (k, t) => `<a href="${here({ sort: k })}" class="${(k === 'new') === newest ? 'on' : ''}"${(k === 'new') === newest ? ' aria-current="true"' : ''}>${t}</a>`;
     const state = { cases: 25, arts: 20 };
-    const casesHtml = () => rest.slice(0, state.cases).map(([cid, s]) => caseLi({ cases: { [cid]: rec(cid) } }, cid, ` · <span class="dc-src">${[1, 2, 4, 8, 32, 64].filter(b => s & b).map(b => SRC[b]).join(', ')}</span>`)).join('');
+    const evidence = cid => {
+      const leads = d.cited?.[cid];
+      if (!leads) return '';
+      const links = leads.map(id => `<a href="#/case/${esc(id)}">${esc(rec(id)[0])}</a>`);
+      return `<details><summary>Leading cases cited (${links.length})</summary>${links.join(' · ')}</details>`;
+    };
+    const casesHtml = () => rest.slice(0, state.cases).map(([cid, s]) => caseLi({ cases: { [cid]: rec(cid) } }, cid, ` · <span class="dc-src">${[1, 2, 4, 8, 32, 64, 128].filter(b => s & b).map(b => SRC[b]).join(', ')}</span>${evidence(cid)}`)).join('');
     const listNote = L ? `<p class="muted-line">All ${fmt(cases.length)}${f ? ' from this source' : ''} of ${fmt(d.nCases)} cases${newest ? ', newest first' : ''}.${!newest && !f ? ` <a href="${here({ all: '' })}">Back to the most cited</a>` : ''}</p>`
       : d.nCases > d.cases.length ? `<p class="muted-line">Showing the ${fmt(d.cases.length)} most cited of ${fmt(d.nCases)}. <a class="dc-all" href="${here({ all: '1' })}">All ${fmt(d.nCases)} cases →</a></p>` : '';
     const artNote = L ? `<p class="muted-line">All ${fmt(d.nArticles)} articles${newest ? ', newest first' : ''}.</p>`
@@ -520,8 +526,9 @@
       <div class="dc-by dc-order"><span>Order</span><nav class="seg" aria-label="Order">${ord('', 'Most cited')}${ord('new', 'Newest')}</nav></div>
       <div class="dc-cols">
       <div><h2>Cases</h2>
-        <div class="chip-row" data-keep-scroll>${srcChip(0, 'All')}${srcChip(1, d.parent ? 'Leading cases' : 'Guide & leading')}${d.parent ? srcChip(8, 'Named in the summary') : srcChip(2, 'Topic tags (AI)') + srcChip(4, 'Supreme Court Database')}${qpChips}</div>
+        <div class="chip-row" data-keep-scroll>${srcChip(0, 'All')}${srcChip(1, d.parent ? 'Leading cases' : 'Guide & leading')}${d.parent ? srcChip(8, 'Named in the summary') : srcChip(2, 'Topic tags (AI)') + srcChip(4, 'Supreme Court Database')}${extraChips}</div>
         ${key.length ? `<h3 class="dc-h3">Key cases</h3><ul class="mini-list">${key.map(cid => caseLi(D, cid)).join('')}</ul>${rest.length ? '<h3 class="dc-h3">More cases, most cited first</h3>' : ''}` : newest && rest.length ? '<h3 class="dc-h3">Newest first</h3>' : ''}
+        ${n[128] && (!f || f === 128) ? '<p class="muted-line">Citation matches cite at least two leading cases here. AI checked the available questions and summaries for relevance. A citation can also signal disagreement.</p>' : ''}
         <ul class="mini-list" id="dc-cases">${casesHtml()}</ul>${more('cases', rest.length, state.cases)}
         ${listNote}
       </div>
@@ -543,21 +550,22 @@
     });
   }
 
-  /* Circuit splits on the doctrine or a narrower one (data/split-links.js, scripts/build_split_links.py): splits whose
-     question or sides name the doctrine or its clause. Open splits first, newest first; the rest are a link away. */
+  /* Circuit splits on the doctrine or a narrower one (data/split-links.js, scripts/build_split_links.py): label matches
+     based only on citations. Open splits first, newest first; the rest are a link away. */
   function renderSplits(el, D, d) {
     if (!el) return;
     loadData('split-links', 'SPLIT_LINKS').then(L => {
       const ids = new Set([d.id, ...D.d.filter(x => x.parent === d.id).map(x => x.id)]);
-      const rows = Object.entries(L.s).filter(([, r]) => r[1].some(x => ids.has(x)))
+      const direct = r => r[1].some(x => ids.has(x));
+      const rows = Object.entries(L.s).filter(([id, r]) => direct(r) || Object.keys(L.cited?.[id] || {}).some(x => ids.has(x)))
         .sort((a, b) => a[1][5] - b[1][5] || String(b[1][4]).localeCompare(String(a[1][4])));
       if (!rows.length || !el.isConnected) return;
       const open = rows.filter(([, r]) => !r[5]).length;
       el.innerHTML = `<section class="dc-pend dc-splits"><h2>Circuit splits</h2>
         <p class="dc-pend-intro">Questions on which the federal courts of appeals disagree, ${open === rows.length ? 'none yet resolved by the Supreme Court' : `${fmt(open)} not yet resolved by the Supreme Court`}. ${AI_NOTE}</p>
-        <ul class="mini-list">${rows.slice(0, 6).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · circuits split ${esc(r[3])}${r[4] ? ' · latest ' + esc(r[4]) : ''}</div></li>`).join('')}</ul>
+        <ul class="mini-list">${rows.slice(0, 6).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · circuits split ${esc(r[3])}${r[4] ? ' · latest ' + esc(r[4]) : ''}${direct(r) ? '' : ' · Doctrine suggested by citations'}</div></li>`).join('')}</ul>
         ${rows.length > 6 ? `<a class="link-arrow" href="${hashFor('splits', { d: d.id })}">All ${fmt(rows.length)} splits on ${esc(d.name)} →</a>` : ''}
-        <p class="attrib">Splits found in the courts of appeals' published opinions (CourtListener); questions summarized by AI. A split is listed when its question or a side names this doctrine or its clause. Updated ${esc(C.fmtDate(L.built))}.</p></section>`;
+        <p class="attrib">Splits found in the courts of appeals' published opinions (CourtListener); questions summarized by AI. Matches include narrower doctrines. For a suggested match, open the split to see which Supreme Court cases the circuit courts cited. Updated ${esc(C.fmtDate(L.built))}.</p></section>`;
       el.hidden = false;
     }).catch(() => {});
   }

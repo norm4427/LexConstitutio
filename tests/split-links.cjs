@@ -19,7 +19,7 @@ for (const [id, r] of Object.entries(L.s)) {
   const x = byId.get(id);
   assert.ok(x, id);
   assert.equal(r.length, 8, id);
-  assert.ok(r[0].length || r[1].length || r[6].length || r[7].length, id + ' empty');
+  assert.ok(r[0].length || r[1].length || r[6].length || r[7].length || L.cited[id], id + ' empty');
   for (const u of r[6]) assert.match(u, /^\d{1,2}\/\d+[A-Za-z]?(?:-\d+[A-Za-z]?)?$/, `${id}: section ${u}`);
   for (const a of r[7]) assert.ok(L.acts[a], `${id}: act ${a}`);
   for (const c of r[0]) assert.ok(X.c[c] || X.u[c], `${id}: clause ${c}`);
@@ -30,6 +30,27 @@ for (const [id, r] of Object.entries(L.s)) {
   assert.equal(r[3], x.sides.filter(s => s.c.length).map(s => s.c.length).join(' to '), id + ' score');
   assert.equal(r[5], x.sc.length ? 1 : 0, id + ' resolved');
 }
+// Independently verify each reviewed suggestion against the exact decisions and curated doctrine cases.
+assert.deepEqual(L.cited, require('../data/split_citations.json'));
+const doctrines = load('data/doctrines.js', 'DOCTRINES').d;
+for (const [id, tags] of Object.entries(L.cited)) {
+  const x = byId.get(id);
+  assert.ok(['constitutional', 'procedural'].includes(x.kind));
+  const sc = new Set();
+  for (const [i, court, date] of x.ds) {
+    const key = court + '-' + date.slice(0, 4);
+    const row = load('data/circuit-index/' + key + '.js', 'CIRCUIT_IX')[key].find(r => r.i === i);
+    for (const c of row.sc) sc.add(c);
+  }
+  for (const [d, cases] of Object.entries(tags)) {
+    assert.ok(dids.has(d) && !L.s[id][1].includes(d), id + ' separate doctrine ' + d);
+    assert.ok(new Set(cases).size >= 2);
+    const curated = doctrines.find(r => r.id === d).cases.filter(([, bits]) => bits & 1).map(([c]) => c);
+    for (const c of cases) assert.ok(sc.has(c) && curated.includes(c), id + ' evidence ' + c);
+  }
+}
+assert.ok(L.cited.sp10732127['school-speech'] && !L.cited.sp10732127['campaign-finance']);
+assert.ok(L.cited.sp4899735['digital-privacy'] && L.s.sp4899735[1].includes('fourth-amendment'));
 // spot checks, each read against the split's question
 const has = (id, c, d) => { const r = L.s[id]; assert.ok(r, id); if (c) assert.ok(r[0].includes(c), `${id} has ${c}: ${r[0]}`); if (d) assert.ok(r[1].includes(d), `${id} has ${d}: ${r[1]}`); };
 const lacks = (id, x) => { const r = L.s[id]; assert.ok(!r || (!r[0].includes(x) && !r[1].includes(x)), `${id} lacks ${x}`); };

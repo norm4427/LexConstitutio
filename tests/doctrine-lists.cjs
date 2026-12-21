@@ -65,6 +65,13 @@ const section = (html, h) => html.split('<h2>' + h + '</h2>')[1] || '';
   renderMaterial(b, D, fsp, artById, new URLSearchParams('src=4'));
   const n4 = L.c.filter(([, s]) => s & 4).length;
   assert(new RegExp(`All ${fmt(n4)} from this source`).test(b.innerHTML), 'filter counts the full list');
+  // Citation matches have a distinct filter and link to the actual leading cases.
+  b = body(); location.hash = '#/doctrines/free-speech?src=128';
+  renderMaterial(b, D, fsp, artById, new URLSearchParams('src=128'));
+  const matches = names(section(b.innerHTML, 'Cases').split('<h2>Articles</h2>')[0]);
+  assert.deepStrictEqual(matches, L.c.filter(([, s]) => s & 128).slice(0, 25).map(([id]) => id));
+  assert(matches.length && b.innerHTML.includes('Matched by citations'));
+  for (const id of matches) for (const lead of fsp.cited[id]) assert(b.innerHTML.includes('href="#/case/' + lead + '"'));
   // a doctrine under its caps draws at once, with no full-list file
   const small = D.d.find(d => d.nCases <= d.cases.length && d.nArticles <= d.articles.length && d.cases.length > 3);
   b = body(); renderMaterial(b, D, small, artById, new URLSearchParams('sort=new'));

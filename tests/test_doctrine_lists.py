@@ -93,7 +93,26 @@ class TestCommittedData(unittest.TestCase):
                 self.assertTrue(cid in self.D['cases'] or cid in L['r'], (d['id'], cid))
             self.assertFalse(set(L['r']) & set(self.D['cases']), d['id'])
             self.assertEqual({int(k): v for k, v in d['nSrc'].items()},
-                             {b: n for b in (1, 2, 4, 8, 32, 64) if (n := sum(1 for _, s in L['c'] if s & b))}, d['id'])
+                             {b: n for b in (1, 2, 4, 8, 32, 64, 128) if (n := sum(1 for _, s in L['c'] if s & b))}, d['id'])
+
+    def test_reviewed_citations(self):
+        from scripts.doctrine_candidates import candidates
+        reviewed = json.loads((ROOT / 'data/doctrine_citations.json').read_text(encoding='utf-8'))
+        proposed = {x['id']: x['matches'] for x in candidates()}
+        for cid, matches in reviewed.items():
+            for did, leads in matches.items():
+                self.assertGreaterEqual(len(set(leads)), 2)
+                self.assertTrue(set(leads) <= set(proposed[cid][did]), (cid, did))
+        self.assertIn('procedural-due-process', reviewed['1975/74-891'])
+        self.assertNotIn('second-amendment', reviewed.get('1978/77-1844', {}))
+        for d in self.D['d']:
+            did = d['id']
+            expected = {cid: tags[did] for cid, tags in reviewed.items() if did in tags}
+            self.assertEqual(d.get('cited', {}), expected, did)
+            self.assertEqual({cid for cid, bits in self.L[did]['c'] if bits & 128}, set(expected), did)
+        panels = {cid: rows for p in (DATA / 'case-doctrines').glob('*.js') for cid, rows in load_js(p).items()}
+        for cid, tags in reviewed.items():
+            self.assertEqual(set(tags), {row[0] for row in panels[cid] if row[1] & 128}, cid)
 
     def test_panels_match_lists(self):
         want_c, want_a = set(), set()
