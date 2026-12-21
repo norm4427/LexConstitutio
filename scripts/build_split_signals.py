@@ -1,11 +1,11 @@
-"""Circuit courts phase 4 (PLANS/circuit-courts.md, PLANS/duet-circuit-phase4.md): the signals shown on split pages and the
+"""Circuit courts phase 4 (PLANS/circuit-courts.md, PLANS/duet-circuit-phase4.md): each side's test shown on split pages and the
 en banc labels on circuit case pages. Everything is computed from files already in docs/data; nothing is fetched.
 
   python scripts/build_split_signals.py                 writes docs/data/split-signals.js and docs/data/circuit-flags.js
   python scripts/build_split_signals.py --shards DIR    also reads the circuit opinion shards in DIR (on the PC:
                                                         data/raw/circuits/shards) for each side's test sentence and for en banc
                                                         captions; without it, only the sentences already in docs/data are used
-  python scripts/build_split_signals.py --check         hand-check sample and backtest -> data/raw/splits/signals.md
+  python scripts/build_split_signals.py --check         hand-check sample -> data/raw/splits/signals.md
 
 Run it after scripts/build_splits.py --group (which calls it) and after the petitions refresh (cert_watch.py / build_pending.py),
 then sh scripts/stamp.sh and python scripts/fix_text.py.
@@ -16,20 +16,12 @@ docs/data/circuit-flags.js   window.CIRCUIT_FLAGS = {updated, src, b: {decision 
          'd' an order denying rehearing en banc with a dissent from that denial, cited as such by later opinions.
     Unpublished (non-precedential) decisions need no flag: the case page reads them from the reporter cite (Federal Appendix).
 
-docs/data/split-signals.js   window.SPLIT_SIGNALS = {updated, max, src, s: {split id: {v: points, i: inputs, t: tests}}}
-    i.c   circuits on each side, e.g. [3, 2]                               points: 1 per circuit after the first, at most 3
-    i.p   petitions to the Supreme Court from the split's decisions: [[docket, status, date, decision id], ...]
-                                                                           points: 2 if one is pending, else 1 if any was filed
-    i.g   Solicitor General: [[docket, 'us' petitioner | 'cv' views invited | 'ur' responded for the United States], ...]
-                                                                           points: 3 for us, 2 for cv, 1 for ur; at most 3
-    i.f   a side holds a federal statute unconstitutional: [side index, the words that say so, decision id ('' for the
-          AI-written side label)]                                          points: 3
-    i.e   en banc dissents in the split's decisions: [[decision id, 'b' en banc decision with a dissent |
-          'd' dissent from denial of rehearing en banc], ...]             points: 1 each, at most 2
+docs/data/split-signals.js   window.SPLIT_SIGNALS = {updated, src, s: {split id: {t: tests}}}
     t     each side's test in a court's own words: [[side, decision id, sentence], ...]. The sentence is taken verbatim from
           the split's quoted passages (already checked against the opinion text by build_splits.py) or, with --shards,
           from the opinion itself, and kept only when it is found verbatim there.
-The score is a count of signals, shown with its inputs, never as a probability (PLANS/circuit-courts.md, "Likelihood scoring").
+There is no likelihood score: the Dec 2026 backtest of the old "signals for Supreme Court review" count gave AUC 0.51 (no better
+than chance), so Jack had it removed on Dec 21 2026.
 """
 import argparse, collections, glob, json, os, re, sys, time
 
@@ -37,8 +29,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_splits import NAMES, COURTS, sentences, qwords, jacc, read_shard, para_text, quote_shows_split  # noqa: E402
 
 DOCS, OUT = 'docs/data', 'data/raw/splits'
-POINTS = {'c': 3, 'p': 2, 'g': 3, 'f': 3, 'e': 2}
-MAX = sum(POINTS.values())
 
 
 def log(*a):
@@ -224,52 +214,6 @@ def shard_sentences(shards, e, limit=4000):
     return out
 
 
-# ---------------------------------------------------------------- federal statute held unconstitutional
-
-FED = re.compile(r"\bU\.\s?S\.\s?C\.|\bfederal (?:statute|law|ban|prohibition|crime|offense)\b|\bAct of Congress\b|\bCongress\b|"
-                 r"\b[A-Z][a-z]+(?: [A-Z][a-z]+)* Act\b|\b[A-Z]{3,6}(?:['’]s)?\b")
-NOT_FED = re.compile(r"\b(?:state|states'|county|city|municipal|ordinance|Commonwealth|legislature|Guidelines?|U\.S\.S\.G|regulation|policy|"
-                     r"warrants?|search|seizure|officers?|school|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|"
-                     r"Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|"
-                     r"Montana|Nebraska|Nevada|New \w+|North \w+|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South \w+|Tennessee|Texas|Utah|Vermont|"
-                     r"Virginia|Washington|West Virginia|Wisconsin|Wyoming)\b", re.I)
-UNCON = re.compile(r"\b(?:is|are|was|were) (?:facially |also )?unconstitutional\b|\bviolates? the (?:\w+ ){0,3}(?:Amendment|Clause|Constitution|doctrine)\b|"
-                   r"\bexceeds? Congress['’]s?\b|\bbeyond Congress['’]s?\b", re.I)
-NEG = re.compile(r"\b(?:not|does not|do not|doesn['’]t|never|cannot be|may be)\b[^.]{0,30}$", re.I)
-CUSC = re.compile(r"\b\d+ U\.\s?S\.\s?C\.\s?(?:§|sec)", re.I)
-
-
-def statute_struck(x, side_sentences=None):
-    """[side index, the words that say so, decision id or ''] when a side holds a federal statute unconstitutional.
-    From the AI-written side label (a federal statute named, nothing state, local, a guideline or an executive act), or, with
-    --shards, from a sentence of the court's own opinion that holds a U.S. Code provision unconstitutional."""
-    if x.get('kind') != 'constitutional':
-        return None
-    for si, sd in enumerate(x['sides']):
-        p = sd.get('p') or ''
-        m = UNCON.search(p)
-        if m and not NEG.search(p[:m.start()]) and FED.search(p + ' ' + x.get('q', '')) and not NOT_FED.search(p + ' ' + x.get('q', '')):
-            return [si, p, '']
-        for i, s in (side_sentences or {}).get(si, []):
-            m = UNCON.search(s)
-            if m and CUSC.search(s) and re.search(r'\bwe (?:hold|conclude)\b', s, re.I) and not NEG.search(s[:m.start()]):
-                return [si, s, i]
-    return None
-
-
-# ---------------------------------------------------------------- petitions
-
-def load_petitions(docs):
-    """{decision id: [petition record, ...]} from certwatch-<year>.js (every petition of the Terms on file)."""
-    by_dec = collections.defaultdict(list)
-    for f in sorted(glob.glob(os.path.join(docs, 'certwatch-2*.js'))):
-        for r in load_js(f):
-            cx = r.get('cx') or ''
-            if '/' in cx:
-                by_dec[cx.split('/', 1)[1]].append(r)
-    return by_dec
-
-
 # ---------------------------------------------------------------- build
 
 def build(a):
@@ -277,7 +221,7 @@ def build(a):
     ents, by_cite, by_docket = load_index(docs)
     log(f'index: {len(ents)} decisions, {len(by_cite)} with a reporter cite')
     D = load_js(os.path.join(docs, 'splits.js'))
-    pets = load_petitions(docs)
+
 
     eb_cit = en_banc_from_citations(docs, ents, by_cite)
     eb_cap = en_banc_from_caption(a.shards, ents) if a.shards else {}
@@ -297,47 +241,8 @@ def build(a):
     for x in D['s']:
         ds = x['ds']
         ids = [str(d[0]) for d in ds]
-        # circuits on each side
-        cc = [len(sd['c']) for sd in x['sides'] if sd['c']]
-        ncirc = len({k for sd in x['sides'] for k in sd['c']})
-        inp = {'c': cc}
-        pts = {'c': min(POINTS['c'], max(0, ncirc - 1))}
-        # petitions and the Solicitor General
-        prs, sg = [], []
-        for i in ids:
-            for r in pets.get(i, []):
-                prs.append([r['d'], r['st'], r.get('sd') or r.get('kd') or '', i])
-                if r.get('us'):
-                    sg.append([r['d'], 'us'])
-                elif r.get('cv'):
-                    sg.append([r['d'], 'cv'])
-                elif r.get('ur') and r.get('rs'):
-                    sg.append([r['d'], 'ur'])
-        prs.sort(key=lambda r: r[2], reverse=True)
-        if prs:
-            inp['p'] = prs
-        pts['p'] = 2 if any(r[1] == 'P' for r in prs) else 1 if prs else 0
-        if sg:
-            inp['g'] = sg
-        pts['g'] = min(POINTS['g'], max([{'us': 3, 'cv': 2, 'ur': 1}[k] for _, k in sg] or [0]))
-        # en banc dissents: an en banc decision of the split with a dissent, or a dissent from denial of rehearing en banc in the same case
-        eb = []
-        for i in ids:
-            e = ents.get(i)
-            if not e:
-                continue
-            f = flags.get(i)
-            if f and f[0] in 'ck' and any(o in ('dissent', 'part') for o in e.get('op') or []):
-                eb.append([i, 'b'])
-            for no in re.split(r'[;,&]\s*', e.get('no') or ''):
-                for j in by_docket.get((e['court'], no.strip()), []):
-                    if flags.get(j, [''])[0] == 'd' and [i, 'd'] not in eb:
-                        eb.append([i, 'd'])
-        if eb:
-            inp['e'] = eb
-        pts['e'] = min(POINTS['e'], len(eb))
         # each side's test
-        tests, side_sents = [], collections.defaultdict(list)
+        tests = []
         for si, sd in enumerate(x['sides']):
             if not sd['c']:
                 continue
@@ -352,26 +257,16 @@ def build(a):
                 if a.shards and str(d[0]) in ents:
                     for s, t in shard_sentences(a.shards, ents[str(d[0])]):
                         cands.append((str(d[0]), s, t))
-                        side_sents[si].append((str(d[0]), s))
             best = pick_test(sd['p'], cands)
             if best:
                 tests.append([si, best[1], best[2]])
                 ntest += 1
-        # federal statute held unconstitutional
-        fs = statute_struck(x, side_sents)
-        if fs:
-            inp['f'] = fs
-        pts['f'] = POINTS['f'] if fs else 0
-        rec = {'v': sum(pts.values()), 'i': inp}
         if tests:
-            rec['t'] = tests
-        out[x['id']] = rec
-    log(f'signals: {len(out)} splits; tests for {ntest} of {nsides} sides')
+            out[x['id']] = {'t': tests}
+    log(f'tests: {len(out)} splits; tests for {ntest} of {nsides} sides')
 
-    src = ('Computed from this site\'s data: the circuits named on each side of the split, the Supreme Court\'s docket '
-           '(petitions from the split\'s decisions, the Solicitor General\'s part in them), the AI-written side labels '
-           '(a side that holds a federal statute unconstitutional), and en banc decisions found from later opinions that cite them as en banc')
-    sig = {'updated': time.strftime('%Y-%m-%d'), 'max': MAX, 'pts': POINTS, 'src': src, 's': out}
+    src = 'Sentences picked from the opinions of the decisions in each split'
+    sig = {'updated': time.strftime('%Y-%m-%d'), 'src': src, 's': out}
     with open(os.path.join(docs, 'split-signals.js'), 'w', encoding='utf-8', newline='') as f:
         f.write('window.SPLIT_SIGNALS=' + json.dumps(sig, ensure_ascii=False, separators=(',', ':')) + ';')
     fl = {'updated': time.strftime('%Y-%m-%d'), 'src': 'Later opinions on this site that cite the decision with "(en banc)", or its caption',
@@ -382,34 +277,12 @@ def build(a):
 
 
 def check(a, D, out, flags, ents):
-    """Backtest and a hand-check sample -> data/raw/splits/signals.md"""
+    """A hand-check sample -> data/raw/splits/signals.md"""
     import random
     rnd = random.Random(7)
-    st = lambda x: 'acted' if (x['sc'] or x.get('pd')) else 'open'
-    # backtest on the signals that don't come from the Court's own action (circuits, statute, en banc)
-    rows = []
-    for x in D['s']:
-        r = out[x['id']]
-        ncirc = len({k for sd in x['sides'] for k in sd['c']})
-        pre = min(3, max(0, ncirc - 1)) + (3 if 'f' in r['i'] else 0) + min(2, len(r['i'].get('e', [])))
-        rows.append((st(x), pre, r['v']))
-
-    def auc(pos, neg):
-        if not pos or not neg:
-            return float('nan')
-        w = sum((p > n) + 0.5 * (p == n) for p in pos for n in neg)
-        return w / (len(pos) * len(neg))
-    pos = [p for s, p, _ in rows if s == 'acted']
-    neg = [p for s, p, _ in rows if s == 'open']
-    hist = collections.Counter(v for _, _, v in rows)
-    L = ['# Split signals: backtest and hand-check sample', '',
-         f'{len(rows)} splits. Score distribution (0 to {MAX}): {dict(sorted(hist.items()))}', '',
-         '## Backtest', '',
-         f'Splits the Supreme Court took up or resolved: {len(pos)}; open splits: {len(neg)}. Using only the signals that do not come '
-         f'from the Court\'s own docket (circuits, statute, en banc), the chance that a taken-up split scores higher than an open one '
-         f'(AUC) is {auc(pos, neg):.2f}. Mean score: taken up {sum(pos) / max(len(pos), 1):.2f}, open {sum(neg) / max(len(neg), 1):.2f}.', '',
+    L = ['# Split tests and en banc flags: hand-check sample', '',
          '## Tests picked (sample of 25)', '']
-    withT = [x for x in D['s'] if out[x['id']].get('t')]
+    withT = [x for x in D['s'] if x['id'] in out]
     for x in rnd.sample(withT, min(25, len(withT))):
         L.append(f'### {x["q"]}')
         for si, i, s in out[x['id']]['t']:
@@ -421,11 +294,6 @@ def check(a, D, out, flags, ents):
         L.append(f'- {flags[i]} {e["court"]} {e.get("d")} {e.get("n", "")[:70]}, {e.get("c")} (panel size {len(e.get("pi") or [])}, ops {e.get("op")})')
         if i in EXAMPLES:
             L.append(f'  - {EXAMPLES[i][0]}: …{EXAMPLES[i][1]}')
-    L += ['', '## Federal statute held unconstitutional', '']
-    for x in D['s']:
-        f = out[x['id']]['i'].get('f')
-        if f:
-            L.append(f'- {x["id"]}: {x["q"]} — side {f[0] + 1}: {f[1]}{" (" + f[2] + ")" if f[2] else ""}')
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, 'signals.md'), 'w', encoding='utf-8') as fh:
         fh.write('\n'.join(L) + '\n')
