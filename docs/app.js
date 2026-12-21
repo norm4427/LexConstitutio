@@ -1410,7 +1410,7 @@
     withData([['scotus', 'SCOTUS'], ['docket', 'DOCKET'], ['case_impact', 'CASE_IMPACT']], (S, K, I) => {
       // the Authorities index is optional: the case page renders without it
       const tk = routeToken;
-      Promise.all([loadData('auth-index', 'AUTH_INDEX').catch(() => null), loadData('parties-index', 'PARTIES_INDEX').catch(() => null), loadData('media-index', 'MEDIA_INDEX').catch(() => null), loadData('op-index', 'OPINION_INDEX').catch(() => null)])
+      Promise.all([loadData('auth-index', 'AUTH_INDEX').catch(() => null), loadData('parties-index', 'PARTIES_INDEX').catch(() => null), loadData('op-index', 'OPINION_INDEX').catch(() => null)])
         .then(([AI]) => { if (tk === routeToken) renderCase(S, id, K, I, AI, params); });
     });
     if (!full) casePreview(id, params);
@@ -1425,7 +1425,7 @@
     casePreview(id, params);
     const opt = (n, g) => loadData(n, g).catch(() => null);
     Promise.all([loadData('scotus-lite', 'SCOTUS_LITE'), loadData('docket', 'DOCKET'), opt('case/' + k, 'CASE_S_' + k),
-      opt('auth-index', 'AUTH_INDEX'), opt('parties-index', 'PARTIES_INDEX'), opt('media-index', 'MEDIA_INDEX'), opt('op-index', 'OPINION_INDEX')])
+      opt('auth-index', 'AUTH_INDEX'), opt('parties-index', 'PARTIES_INDEX'), opt('op-index', 'OPINION_INDEX')])
       .then(([L, K, D, AI]) => {
         if (tk !== routeToken) return;
         if (window.SCOTUS) return viewCase(id, params);   // another page brought the full list meanwhile
@@ -2313,8 +2313,11 @@
         // cases in the media index load their term's file; every case gets its case pages row regardless (and a file
         // that fails to load just leaves that row)
         const draw = M => { if (token === routeToken) renderMedia(el, M, c); };
-        if ((window.MEDIA_INDEX || []).includes(c.id)) loadScriptOnce(`data/media/${c.t}.js`).then(() => draw((window.MEDIA || {})[c.id])).catch(() => draw(null));
-        else draw(null);
+        loadData('media-index', 'MEDIA_INDEX').catch(() => []).then(MI => {
+          if (token !== routeToken) return;
+          if ((MI || []).includes(c.id)) loadScriptOnce(`data/media/${c.t}.js`).then(() => draw((window.MEDIA || {})[c.id])).catch(() => draw(null));
+          else draw(null);
+        });
       } else if (k === 'parties') {
         const el = app.querySelector('[data-panel="parties"]');
         const pp = (window.PARTIES_INDEX || []).includes(String(c.t)) ? loadScriptOnce(`data/parties/${c.t}.js`).then(() => (window.PARTIES || {})[c.id] || null).catch(() => null) : Promise.resolve(null);
@@ -4926,8 +4929,9 @@
       || (seg[0] === 'ask' && !!params.get('q')?.trim())
       || (seg[0] === 'saved' && !['trail', 'recent'].includes(params.get('tab')));
     // These pages show bibliographic links or selected cards without searching abstracts.
+    // Doctrine pages render immediately and load article-refs.js in the background (app-doctrines.js).
     const refs = seg[0] === 'book' || seg[0] === 'doctrine'
-      || (seg[1] && ['guide', 'doctrines'].includes(seg[0]))
+      || (seg[1] && seg[0] === 'guide')
       || (seg[0] === 'syllabi' && parseInt(seg[2], 10) > 0)
       || (path === 'corner/constitution' && params.get('c'));
     // an article page draws at once from its own small file and is drawn again in full when the article list arrives
