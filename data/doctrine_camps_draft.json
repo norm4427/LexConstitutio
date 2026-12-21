@@ -3,7 +3,7 @@
  "how_to_approve": "Set a doctrine's status to \"approved\" (or delete its entry to drop it), then run python scripts/build_doctrines.py. Edit a camp's name or desc freely; if you rename a camp id, rename it in labels too.",
  "doctrines": {
   "qualified-immunity": {
-   "status": "draft",
+   "status": "approved",
    "name": "Qualified immunity",
    "camps": [
     {
@@ -208,7 +208,7 @@
    ]
   },
   "chevron": {
-   "status": "draft",
+   "status": "approved",
    "name": "Chevron deference and its end",
    "camps": [
     {
@@ -347,7 +347,7 @@
    ]
   },
   "regulatory-takings": {
-   "status": "draft",
+   "status": "approved",
    "name": "Regulatory takings",
    "camps": [
     {
@@ -457,7 +457,7 @@
    ]
   },
   "abortion": {
-   "status": "draft",
+   "status": "approved",
    "name": "Abortion",
    "camps": [
     {
@@ -661,7 +661,7 @@
    ]
   },
   "sex-discrimination": {
-   "status": "draft",
+   "status": "approved",
    "name": "Sex discrimination and intermediate scrutiny",
    "camps": [
     {
@@ -865,7 +865,7 @@
    ]
   },
   "racial-gerrymandering": {
-   "status": "draft",
+   "status": "approved",
    "name": "Racial gerrymandering",
    "camps": [
     {
@@ -993,7 +993,7 @@
    ]
   },
   "commercial-speech": {
-   "status": "draft",
+   "status": "approved",
    "name": "Commercial speech",
    "camps": [
     {
@@ -1198,7 +1198,7 @@
    ]
   },
   "religious-funding": {
-   "status": "draft",
+   "status": "approved",
    "name": "Religious schools and public funding",
    "camps": [
     {
@@ -1333,7 +1333,7 @@
    ]
   },
   "exclusionary-exceptions": {
-   "status": "draft",
+   "status": "approved",
    "name": "Exclusionary rule and its exceptions",
    "camps": [
     {
@@ -1536,7 +1536,7 @@
    ]
   },
   "confrontation": {
-   "status": "draft",
+   "status": "approved",
    "name": "Confrontation Clause",
    "camps": [
     {
