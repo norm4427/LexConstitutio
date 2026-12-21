@@ -29,7 +29,10 @@ class SurveyReview(unittest.TestCase):
         for r in rows.values():
             self.assertTrue(r['url'].startswith('https://'))
             self.assertTrue(r['note'] and r['cite'])
-            if r['stance'] != 'hold':
+            if r['stance'] == 'none':   # code silent: the note must say where the search looked
+                self.assertFalse(r['quote'])
+                self.assertIn('Searched', r['note'])
+            elif r['stance'] != 'hold':
                 self.assertIn(r['stance'], {'syg', 'home'})
                 self.assertGreaterEqual(len(r['quote']), 30)
         self.assertEqual(rows['PA']['stance'], 'hold')
