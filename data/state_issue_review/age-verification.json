@@ -1,13 +1,432 @@
 {
   "issue": "age-verification",
+  "category": "Speech and the internet",
+  "question": "Must websites with sexual material verify that users are adults?",
+  "description": "These laws require a website whose content is substantially (often more than one-third) sexual material harmful to minors to verify that each user is an adult, usually enforced by private lawsuits or the attorney general.",
+  "how": "Find the operative duty: a website above the content threshold \"shall\" verify age, or is liable if it fails to. Laws that only regulate social media accounts for minors, or that make verification a defense rather than a duty, are not counted.",
+  "miss": "Check effective dates and court orders blocking enforcement. Free Speech Coalition v. Paxton (2025) upheld the Texas law, but other challenges may differ.",
+  "related": [
+    [
+      "2024/23-1122",
+      "Free Speech Coalition, Inc. v. Paxton",
+      "The Court upheld Texas's age-verification requirement for websites with sexual material harmful to minors under intermediate scrutiny.",
+      "https://www.law.cornell.edu/supremecourt/text/23-1122"
+    ],
+    [
+      "2003/03-218",
+      "Ashcroft v. American Civil Liberties Union",
+      "The Court left in place a preliminary injunction against the federal Child Online Protection Act, finding filters a possibly less restrictive alternative.",
+      "https://www.law.cornell.edu/supremecourt/text/03-218"
+    ]
+  ],
   "rows": [
     {
+      "state": "AK",
+      "cite": "Alaska Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Alaska Statutes (saved Oct. 15, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://www.akleg.gov/basis/statutes.asp"
+    },
+    {
+      "state": "AL",
+      "cite": "Ala. Code § 8-19G-3",
+      "stance": "law",
+      "quote": "shall use a reasonable age-verification method to provide reasonable assurance that individuals",
+      "note": "Enacted 2024. Read with the definitions in § 8-19G-2.",
+      "url": "https://alison.legislature.state.al.us/code-of-alabama?section=8-19G-3"
+    },
+    {
+      "state": "AR",
+      "cite": "Ark. Code Ann. § 4-88-1101 et seq.",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the November 2020 historical edition, which predates Arkansas's 2023 age-verification act (Act 612). Check the official code; the expected answer is law.",
+      "url": "https://www.arkleg.state.ar.us/"
+    },
+    {
+      "state": "AZ",
+      "cite": "Ariz. Rev. Stat. § 18-701",
+      "stance": "law",
+      "quote": "shall use reasonable age verification methods to verify that an individual who attempts to access",
+      "note": "Applies where more than one-third of the content is sexual material harmful to minors.",
+      "url": "https://www.azleg.gov/ars/18/00701.htm"
+    },
+    {
+      "state": "CA",
+      "cite": "Cal. Codes",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the California codes (through Dec. 5, 2026) for age-verification duties tied to material harmful to minors; found none. The Age-Appropriate Design Code (Civ. Code § 1798.99.28 and following) is a separate, enjoined law and is not this kind of requirement.",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes.xhtml"
+    },
+    {
+      "state": "CO",
+      "cite": "Colo. Rev. Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Colorado Revised Statutes (August 2026 OLLS data export) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://leg.colorado.gov/colorado-revised-statutes"
+    },
+    {
+      "state": "CT",
+      "cite": "Conn. Gen. Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the General Statutes of Connecticut (revised to Jan. 1, 2025) for age-verification duties tied to material harmful to minors; found none. The 2025 and 2026 sessions are not in the site copy.",
+      "url": "https://www.cga.ct.gov/current/pub/titles.htm"
+    },
+    {
+      "state": "DC",
+      "cite": "D.C. Code",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the D.C. Code (through Nov. 9, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://code.dccouncil.gov/us/dc/council/code"
+    },
+    {
+      "state": "DE",
+      "cite": "Del. Code Ann.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Delaware Code (through 85 Del. Laws c. 518) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://delcode.delaware.gov/"
+    },
+    {
+      "state": "FL",
+      "cite": "Fla. Stat. § 501.1737(2)",
+      "stance": "law",
+      "quote": "must use either anonymous age verification or standard age verification to verify that the age of a person attempting to access the material is 18 years of age or older",
+      "note": "HB 3 (2024), effective Jan. 1, 2025. Latest history entry on the site: s. 3, ch. 2024-54.",
+      "url": "https://www.flsenate.gov/Laws/Statutes/2026/501.1737"
+    },
+    {
+      "state": "GA",
+      "cite": "Ga. Code Ann. § 39-5-5",
+      "stance": "law",
+      "quote": "a commercial entity shall use a reasonable age verification method",
+      "note": "Effective July 1, 2025 (SB 351, 2024). Site copy is the 2025 historical edition.",
+      "url": "https://www.legis.ga.gov/"
+    },
+    {
+      "state": "HI",
+      "cite": "Haw. Rev. Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Hawaii Revised Statutes (saved Oct. and Dec. 2026) for age-verification duties tied to material harmful to minors; found none. Sections 712-1218 and 712-1219 concern records of performers' ages, not website users.",
+      "url": "https://data.capitol.hawaii.gov/hrscurrent/"
+    },
+    {
+      "state": "IA",
+      "cite": "Iowa Code",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Iowa Code (2026 edition) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://www.legis.iowa.gov/law/iowaCode"
+    },
+    {
+      "state": "ID",
+      "cite": "Idaho Code § 6-3803",
+      "stance": "law",
+      "quote": "shall be liable if the entity fails to perform reasonable age verification to verify the age of individuals attempting to access the material",
+      "note": "Effective July 1, 2024. Latest history entry on the site: [6-3803, added 2024, ch. 113, sec. 1, p. 489.].",
+      "url": "https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH38/SECT6-3803/"
+    },
+    {
+      "state": "IL",
+      "cite": "ILCS",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Illinois Compiled Statutes (saved Oct. 16, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://www.ilga.gov/Legislation/ILCS/Chapters"
+    },
+    {
+      "state": "IN",
+      "cite": "Ind. Code § 24-4-23-10",
+      "stance": "law",
+      "quote": "may not knowingly or intentionally publish an adult oriented website unless the adult oriented website operator uses a reasonable age verification method",
+      "note": "Effective July 1, 2024. Latest history entry on the site: As added by P.L.98-2024, SEC.1.",
+      "url": "https://iga.in.gov/ic/2026/Title_24/Article_4/Chapter_23.pdf"
+    },
+    {
+      "state": "KS",
+      "cite": "Kan. Stat. Ann. § 50-6,146",
+      "stance": "law",
+      "quote": "shall verify that any person attempting to access such website, who is a resident of this state",
+      "note": "Effective July 1, 2024. Check the content threshold in the section. Latest history entry on the site: L. 2024, ch. 28, § 1.",
+      "url": "https://www.ksrevisor.gov/statutes/chapters/ch50/050_006_0146.html"
+    },
+    {
+      "state": "KY",
+      "cite": "KRS 436.002",
+      "stance": "law",
+      "quote": "more than one-third (1/3) of which is matter harmful to minors, and fails to perform age verification",
+      "note": "Liability provision effective July 15, 2024.",
+      "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54995"
+    },
+    {
+      "state": "LA",
+      "cite": "La. Rev. Stat. § 9:2800.29",
+      "stance": "law",
+      "quote": "shall be held liable if the entity fails to perform reasonable age verification methods",
+      "note": "Act 440 of 2022, effective Jan. 1, 2023. Louisiana code on the site is partial. Latest history entry on the site: Acts 2022, No. 440, §1, eff. Jan. 1, 2023.",
+      "url": "https://legis.la.gov/Legis/LawSearch.aspx"
+    },
+    {
+      "state": "MA",
+      "cite": "Mass. Gen. Laws",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Massachusetts General Laws (saved Oct. 14-17, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://malegislature.gov/Laws/GeneralLaws"
+    },
+    {
+      "state": "MD",
+      "cite": "Md. Code",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Annotated Code of Maryland (through the 2026 session) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText"
+    },
+    {
+      "state": "ME",
+      "cite": "Me. Rev. Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Maine Revised Statutes (through Oct. 1, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://legislature.maine.gov/legis/statutes/homepage.html"
+    },
+    {
+      "state": "MI",
+      "cite": "Mich. Comp. Laws",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Michigan Compiled Laws (downloaded Dec. 7, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://legislature.mi.gov/Laws/ChapterIndex"
+    },
+    {
+      "state": "MN",
+      "cite": "Minn. Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Minnesota Statutes (2026 edition) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://www.revisor.mn.gov/statutes/"
+    },
+    {
+      "state": "MO",
+      "cite": "Mo. Rev. Stat. § 407.3405",
+      "stance": "law",
+      "quote": "shall use a third party to perform reasonable age-verification methods to verify that an individual",
+      "note": "Check the effective date. Missouri code on the site is incomplete.",
+      "url": "https://revisor.mo.gov/main/OneSection.aspx?section=407.3405"
+    },
+    {
+      "state": "MS",
+      "cite": "Miss. Code Ann. § 11-77-1 et seq.",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the July 2020 historical edition, which predates Mississippi's 2023 age-verification act. Check the official code; the expected answer is law.",
+      "url": "https://www.legislature.ms.gov/"
+    },
+    {
+      "state": "MT",
+      "cite": "Mont. Code Ann. § 30-14-159",
+      "stance": "law",
+      "quote": "must be held liable if the entity fails to perform reasonable age verification methods to verify the age of individuals attempting to access the material",
+      "note": "Effective Jan. 1, 2024. Latest history entry on the site: amd. Sec. 4, Ch. 199, L. 2025.",
+      "url": "https://mca.legmt.gov/bills/mca/title_0300/chapter_0140/part_0010/section_0590/0300-0140-0010-0590.html"
+    },
+    {
+      "state": "NC",
+      "cite": "N.C. Gen. Stat. § 66-501",
+      "stance": "law",
+      "quote": "from a website that contains a substantial portion of such material shall, through use of (i) a commercially available database",
+      "note": "Pornography Age Verification Enforcement Act, effective Jan. 1, 2024. Latest history entry on the site: 2023-132, s. 3.20(a).",
+      "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_66/GS_66-501.html"
+    },
+    {
+      "state": "ND",
+      "cite": "N.D. Cent. Code § 51-07-32",
+      "stance": "law",
+      "quote": "must be held liable if the entity fails to perform reasonable age verification methods to verify the age of an individual attempting to access",
+      "note": "Check the effective date (2025).",
+      "url": "https://ndlegis.gov/cencode/t51c07.pdf"
+    },
+    {
+      "state": "NE",
+      "cite": "Neb. Rev. Stat. § 87-1003(1)",
+      "stance": "law",
+      "quote": "unless the entity uses a reasonable age verification method to verify the age of an individual attempting to access the material",
+      "note": "Online Age Verification Liability Act (LB 1092), 2024. Latest history entry on the site: Laws 2024, LB1092, § 3.",
+      "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=87-1003"
+    },
+    {
+      "state": "NH",
+      "cite": "N.H. Rev. Stat. Ann.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the New Hampshire Revised Statutes (saved Oct. 14-15, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://gc.nh.gov/rsa/html/nhtoc.htm"
+    },
+    {
+      "state": "NJ",
+      "cite": "N.J. Stat. Ann.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the New Jersey Statutes (through P.L. 2026, c. 90) for age-verification duties tied to material harmful to minors; found none. Section 56:8-166.32 limits use of data collected for age checks by online services; it does not require websites with sexual material to verify age.",
+      "url": "https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip"
+    },
+    {
+      "state": "NM",
+      "cite": "N.M. Stat. Ann.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the New Mexico Statutes (saved Oct. 16, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://nmonesource.com/nmos/nmsa-unanno/en/nav_date.do"
+    },
+    {
+      "state": "NV",
+      "cite": "Nev. Rev. Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Nevada Revised Statutes (revision of Sept. 9, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://www.leg.state.nv.us/NRS/"
+    },
+    {
+      "state": "NY",
+      "cite": "N.Y. Consolidated Laws",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the New York Consolidated Laws (downloaded Dec. 11, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://www.nysenate.gov/legislation/laws/CONSOLIDATED"
+    },
+    {
+      "state": "OH",
+      "cite": "Ohio Rev. Code Ann. § 1349.10",
+      "stance": "law",
+      "quote": "on the internet shall do all of the following: (1) Verify that any person attempting to access the material",
+      "note": "Covers material obscene or harmful to juveniles. Check the effective date (2025 budget act). Latest history entry on the site: Effective: September 30, 2025.",
+      "url": "https://codes.ohio.gov/ohio-revised-code/section-1349.10"
+    },
+    {
+      "state": "OK",
+      "cite": "Okla. Stat. tit. 15, § 791.2(G)",
+      "stance": "hold",
+      "quote": "A commercial entity shall not be held liable for allowing access to its website if the entity performs reasonable age verification methods",
+      "note": "Oklahoma's law makes sites liable for failing to offer blocking to internet and phone subscribers; age verification is a defense, not a stated duty. Decide whether this counts. Latest history entry on the site: Added by Laws 2024, c. 181, § 3, eff. Nov. 1, 2024.",
+      "url": "https://www.oklegislature.gov/osStatuesTitle.aspx"
+    },
+    {
+      "state": "OR",
+      "cite": "Or. Rev. Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Oregon Revised Statutes (2025 edition, through the 2026 session) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://www.oregonlegislature.gov/bills_laws/Pages/ORS.aspx"
+    },
+    {
+      "state": "PA",
+      "cite": "Pa.C.S.",
+      "stance": "hold",
+      "quote": "",
+      "note": "No such law appears in the site's Pennsylvania code, but the site holds only the consolidated titles, so an unconsolidated act cannot be ruled out.",
+      "url": "https://www.palegis.us/statutes/consolidated"
+    },
+    {
+      "state": "RI",
+      "cite": "R.I. Gen. Laws",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the General Laws of Rhode Island (saved Dec. 14-16, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://webserver.rilegislature.gov/Statutes/"
+    },
+    {
+      "state": "SC",
+      "cite": "S.C. Code Ann. § 37-1-310",
+      "stance": "law",
+      "quote": "must be held liable if the entity fails to perform reasonable age verification methods to verify the age of an individual attempting to access the material",
+      "note": "Enacted by 2024 Act No. 198. Latest history entry on the site: 2024 Act No. 198 (H.3424), SECTION 1, eff May 21, 2024.",
+      "url": "https://www.scstatehouse.gov/code/t37c001.php"
+    },
+    {
+      "state": "SD",
+      "cite": "S.D. Codified Laws § 22-24-69",
+      "stance": "law",
+      "quote": "A covered platform must implement reasonable age verification on the platform to verify the age of any individual",
+      "note": "\"Covered platform\" is defined in § 22-24-27. Effective July 1, 2025. Latest history entry on the site: SL 2025, ch 95, § 4.",
+      "url": "https://sdlegislature.gov/Statutes/22-24-69"
+    },
+    {
+      "state": "TN",
+      "cite": "Tenn. Code Ann. § 39-17-2001 et seq.",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the May 2021 historical edition, which predates the Protect Tennessee Minors Act (2024). Check the official code; the expected answer is law.",
+      "url": "https://www.capitol.tn.gov/"
+    },
+    {
       "state": "TX",
-      "cite": "129B.002",
+      "cite": "Tex. Civ. Prac. & Rem. Code § 129B.002",
       "stance": "law",
       "quote": "shall use reasonable age verification methods as described by Section 129B.003",
-      "note": "Check the threshold and which entities are covered. Do not infer current enforceability.",
-      "url": "https://statutes.capitol.texas.gov/Docs/CP/htm/CP.129B.htm"
+      "note": "Effective Sept. 1, 2023; upheld in Free Speech Coalition v. Paxton (2025). Check the threshold and covered entities. Latest history entry on the site: …3, eff. September 1, 2025. Acts 2025, 89th Leg., R.S., Ch. 720 (H.B. 581), Sec. 4, eff. September 1, 2025.",
+      "url": "https://statutes.capitol.texas.gov/Docs/CP/htm/CP.129B.htm#129B.002"
+    },
+    {
+      "state": "UT",
+      "cite": "Utah Code Ann. § 78B-3-1002",
+      "stance": "law",
+      "quote": "shall perform reasonable age verification methods to verify the age of an individual attempting",
+      "note": "Effective May 3, 2023. Latest history entry on the site: Amended by Chapter 220, 2026 General Session.",
+      "url": "https://le.utah.gov/xcode/Title78B/Chapter3/78B-3-S1002.html"
+    },
+    {
+      "state": "VA",
+      "cite": "Va. Code § 8.01-40.5",
+      "stance": "law",
+      "quote": "another commercially reasonable method of age and identity verification, verify that",
+      "note": "Effective July 1, 2023. Civil liability provision. Latest history entry on the site: 2023, c. 811.",
+      "url": "https://law.lis.virginia.gov/vacode/8.01-40.5/"
+    },
+    {
+      "state": "VT",
+      "cite": "Vt. Stat. Ann.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Vermont Statutes (2026 session) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://legislature.vermont.gov/statutes/"
+    },
+    {
+      "state": "WA",
+      "cite": "Wash. Rev. Code",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Revised Code of Washington (current through Dec. 4, 2026) for age-verification duties tied to material harmful to minors; found none.",
+      "url": "https://app.leg.wa.gov/rcw/"
+    },
+    {
+      "state": "WI",
+      "cite": "Wis. Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Wisconsin Statutes (updated through 2025 Wis. Act 247) for age-verification duties tied to material harmful to minors; found none. A 2026 act after Act 247 would not appear.",
+      "url": "https://docs.legis.wisconsin.gov/statutes/statutes"
+    },
+    {
+      "state": "WV",
+      "cite": "W. Va. Code § 49A-1-104",
+      "stance": "law",
+      "quote": "shall be held liable if the entity fails to perform reasonable age verification methods",
+      "note": "Check the effective date.",
+      "url": "https://code.wvlegislature.gov/49A-1-104/"
+    },
+    {
+      "state": "WY",
+      "cite": "Wyo. Stat. § 14-3-502(a)",
+      "stance": "law",
+      "quote": "any covered platform shall perform reasonable age verification methods to verify the age of all persons accessing",
+      "note": "Effective July 1, 2025.",
+      "url": "https://wyoleg.gov/statutes/compress/Title14.pdf#page=135"
     }
   ]
 }
