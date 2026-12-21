@@ -4921,7 +4921,8 @@
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
     if (navKey === 'search') top.value = params.get('q') || ''; else if (navKey !== 'search') top.value = '';
-    const full = ['search', 'article', 'author', 'impact'].includes(seg[0])
+    // the site-wide search (app-search.js) has articles in its own index; only the Articles page needs the full list
+    const full = (['search', 'article', 'author', 'impact'].includes(seg[0]) && !(seg[0] === 'search' && window.LexSmart?.wants(params)))
       || (seg[0] === 'ask' && !!params.get('q')?.trim())
       || (seg[0] === 'saved' && !['trail', 'recent'].includes(params.get('tab')));
     // These pages show bibliographic links or selected cards without searching abstracts.

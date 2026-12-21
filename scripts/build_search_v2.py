@@ -5,7 +5,8 @@ One ranked index over every kind of record the header search can find:
   cases from docket.js, and petitions for certiorari from certwatch.js),
   federal court of appeals decisions (circuit-index/*.js, about 106,000, with their F. citations, dockets, courts and
   panel judges), circuit judges (circuit-judges.js), justices, statutes, books, Guide and Corner topics, clauses and
-  library texts (search-index.js). Authors come from the articles already in memory and are indexed in the browser.
+  library texts (search-index.js), and the law review articles and their authors (articles.js: title, authors,
+  keywords and the published heading; the words of the abstract at a low weight), so a search needs no article list.
 
 Files (all plain <script> data, the site's usual way of loading data):
   sx/meta.js          window.SX_META: counts, field averages, type ranges, one prior character per record, shard count
@@ -19,7 +20,7 @@ The tokenizer here and norm()/toks() in docs/app-search.js must stay identical; 
 compares them on every record name.
 
     python scripts/build_search_v2.py            # writes docs/data/sx/ (about 30 seconds)
-Run after rebuilding caseindex.js, docket.js, circuit-index/, circuit-judges.js, parties/ or search-index.js.
+Run after rebuilding caseindex.js, docket.js, circuit-index/, circuit-judges.js, parties/, search-index.js or articles.js.
 """
 import collections, glob, json, os, re, shutil, sys, unicodedata
 
@@ -117,8 +118,10 @@ COURT = {'ca1': ('1st Cir.', 'First Circuit'), 'ca2': ('2d Cir.', 'Second Circui
 F_NAME, F_PARTY2, F_ALT, F_PEOPLE, F_KEY = 0, 1, 2, 3, 7
 # links are stored without these prefixes (app-search.js puts them back)
 HREF = {'case': '#/case/', 'circuit': '#/circuit/', 'justice': '#/justice/', 'judge': '#/circuits/judge/', 'statute': '#/statutes/',
-        'clause': '#/corner/constitution?c=', 'guide': '#/guide/', 'corner': '#/corner/', 'book': '#/book/', 'work': '#/library/book/'}
-TYPES = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work']
+        'clause': '#/corner/constitution?c=', 'guide': '#/guide/', 'corner': '#/corner/', 'book': '#/book/', 'work': '#/library/book/',
+        'author': '#/author/', 'article': '#/article/'}
+TYPES = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article']
+F_KW, F_AB = 4, 5   # articles: keywords and published heading; abstract
 
 
 def initials(text):
@@ -334,6 +337,36 @@ def main():
     for r in X['W']:
         recs.append({'t': 'work', 'prior': 0.5, 'f': {F_NAME: [r[1]], F_PEOPLE: [r[2]] if r[2] else []}, 'k': set(),
                      'show': [r[1], ' · '.join(x for x in [r[2], r[3]] if x), '#/library/book/' + r[0], 0], 'sort': 0})
+
+    # ---- law review articles and their authors (articles.js); authors grouped by name as app.js authorIndex does
+    A = load(os.path.join(D, 'articles.js'))
+    jname = {j['id']: j['name'] for j in A['journals']}
+    nname = lambda n: re.sub(r'\s+', ' ', re.sub(r'[.,]', '', n.lower())).strip()
+    authors = {}
+    for a in A['articles']:
+        au = a.get('a') or []
+        for n in au:
+            k = nname(n)
+            if k not in authors:
+                authors[k] = [n, 0]
+            authors[k][1] += 1
+        who = ', '.join(au[:2]) + (' et al.' if len(au) > 2 else '')
+        meta = ' · '.join(x for x in [who, jname.get(a.get('j'), ''), str(a.get('y') or '')] if x)
+        f = {F_NAME: [a['t']]}
+        if au:
+            f[F_PEOPLE] = list(au)
+        kw = list(a.get('kw') or []) + ([a['tf']] if a.get('tf') else [])
+        if kw:
+            f[F_KW] = kw
+        if a.get('ab') and not a.get('abx'):
+            f[F_AB] = [a['ab']]
+        c = a.get('c') or 0
+        recs.append({'t': 'article', 'prior': min(1.0, 0.2 + __import__('math').log10(c + 1) / 4), 'f': f, 'k': set(),
+                     'show': [a['t'], meta, '#/article/' + a['id'], 0], 'sort': -c})
+    for k, (n, cnt) in authors.items():
+        recs.append({'t': 'author', 'prior': min(1.0, 0.25 + __import__('math').log10(cnt + 1) * 0.3), 'f': {F_NAME: [n]}, 'k': set(),
+                     'show': [n, '%d article%s in the index' % (cnt, '' if cnt == 1 else 's'), '#/author/' + __import__('urllib.parse').parse.quote(k, safe="-_.!~*'()"), 0],
+                     'sort': -cnt})
 
     # ---- order: by type, then most prominent first (so the records shown most often share display blocks)
     recs.sort(key=lambda r: (TYPES.index(r['t']), r['sort']))
