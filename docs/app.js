@@ -434,7 +434,7 @@
     const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Topics</span></div>
-        <h1>Topics</h1><p>Five areas and ${topics.filter(t => t.parent).length} subtopics. Browse by area, then narrow to a subtopic. An article can appear under more than one.</p>${articleTabs('topics')}</div>
+        <h1>Topics</h1><p>Five areas and ${topics.filter(t => t.parent).length} subtopics. Browse by area, then narrow to a subtopic. An article can appear under more than one. Also see <a href="#/working-papers">new SSRN working papers →</a></p>${articleTabs('topics')}</div>
       <section class="section" style="padding-top:28px"><div class="topic-grid">${parents.map(p => topicCard(p, maxChild)).join('')}</div></section>
     </div>`;
   }
@@ -5139,6 +5139,7 @@
     switch (seg[0]) {
       case '': case undefined: viewHome(); break;
       case 'topics': viewTopics(); break;
+      case 'working-papers': { const tk = routeToken; loadScriptOnce('app-working-papers.js').then(() => { if (tk === routeToken) window.LexWorkingPapers.view(params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'search': if (window.LexSmart && LexSmart.wants(params)) LexSmart.view(params); else viewSearch(params); break;
       case 'article': viewArticle(decodeURIComponent(seg.slice(1).join('/'))); break;
       case 'author': viewAuthor(seg.slice(1).join('/'), params); break;
