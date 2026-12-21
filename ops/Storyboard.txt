@@ -36,6 +36,20 @@ reviewed decisions below link directly. More lower courts remain to be matched.
   from three-judge district courts have no decision below. Match each to its CourtListener opinion (the owner's API key)
   and link out, or to the site's state case page where one exists. Store matches in a new file; don't edit
   sc-lower.js's circuit entries. Status: first part live Dec 21 via PR #87 (32 links so far, a sample).
+- [Codex] 50-state surveys, hand review of six issues (added Dec 21 by the owner). Duet's sourced answers
+  (data/state_issue_review/<issue>.json, PR #130) passed the PC quote check: every quote is word for word in the site's
+  code text (data/state_issue_review/check-dec21.md). Permitless carry is live. Still to settle by hand, one issue at a
+  time, in this order: marijuana (7 holds: KS MS NC PA SC TN WI; 3 "none": ID IN WY), reporter shield (4 holds: AR MO MS
+  TN; 5 "none": IA MA NH UT WY), stand your ground (9 holds: AR MA MO MS PA RI TN WI WV; 11 "none": CA CO DC IL MD MN NM OR
+  VA VT WA), LGBTQ nondiscrimination (5 holds: AR GA MS PA TN; 21 "none"), age verification (5 holds: AR MS OK PA TN;
+  24 "none"), data privacy (10 holds: AL AR FL GA LA MO MS PA TN VT; 23 "none"). For each hold, read the official current
+  code and either classify it (cite, stance, short word-for-word quote from the operative section) or leave it on hold
+  with a reader-facing reason (many are states whose code on the site is an old edition: AR, MS, TN). For each "none",
+  confirm against the official code that no such law exists as of Dec 2026, note where you searched, and flag any law
+  passed but not yet in effect, enjoined or struck down. Official legislature sites only; a 403 means stop for that state.
+  Edit only the data/state_issue_review/*.json files and PLANS/state-survey-review.md; run the tests
+  (python -m unittest discover -s tests -p test_state_survey.py). Don't edit data/state_issues.json or docs/: a Claude
+  session on the PC runs the quote check against the site's code text and publishes each finished issue.
 
 
 ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
@@ -163,11 +177,11 @@ Features track
       sorted, what may be missed, short names, related Supreme Court cases), then run build_state_issues.py, which
       checks every quote word for word against the state text. Stamp, fix_text, preview at desktop and phone width.
    d. Publish issue by issue as each passes the check. Add further issues to the queue file; the same steps apply.
-   Status Dec 21: step a finished Dec 18 (357 answers, 242 passed the quote check), but the spot-check of 10 states (AZ CA CO
-   FL IL MI NY TX VT WA) failed: about a third of the "ok" answers had the wrong stance even with real quotes (permitless
-   carry marked "permit" for AZ, TX, FL; marijuana "medical" for CO, IL, MI, AZ, VT and "none" for CA; NY "stand your ground";
-   TX "no privacy law"). The model picks a section that mentions the topic, not the one that decides it. Nothing published;
-   waiting on the owner to choose a better method (per-issue known-law lists or a stricter question) before rerunning.
+   Status Dec 21: the local-model answers failed the spot-check (right quotes, wrong stances; 79 disagreements with the
+   sourced answers), so the model is retired for these issues. Duet built sourced answers for all 51 jurisdictions on
+   every issue (PR #130); all 277 quotes passed the PC check against the site's code text. Permitless carry is live
+   (26 permitless, 22 permit required; AR, MS, TN not classified because the site's copies of their codes predate the
+   change). The other six wait on the Codex hand review above; a Claude session then checks and publishes each one.
 
 Content track: free sources that Westlaw sells (Dec 18 check: about 19% of Westlaw's 4,278 legal titles have free
 public-domain equivalents and about 28% are journals we can only index and link; per-title list in
