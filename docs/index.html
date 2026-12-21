@@ -43,11 +43,15 @@
       const sq = /^#\/?search\?(.*)$/.exec(window.lcRoute()), sp = sq && new URLSearchParams(sq[1]);
       const smart = sp && sp.get('q') && sp.get('type') !== 'articles' && !['topic', 'clause', 'j', 'from', 'to', 'sort', 'unread', 'page'].some(k => sp.get(k));
       // an article page draws in full from its small file and loads the list only for its Citations tab
-      if (!smart && !am) {
+      // browsing reads the small lists that scripts/build_browse.py writes (app.js canBrowse); a word search in the Articles tab,
+      // a clause and the citation trends need the full list
+      const route = window.lcRoute(), rp = new URLSearchParams(route.split('?')[1] || ''), kind = (/^#\/?(\w+)/.exec(route) || [])[1];
+      const lite = kind === 'author' || (kind === 'impact' && rp.get('view') !== 'trends') || (kind === 'search' && !rp.get('q') && !rp.get('clause') && rp.get('unread') !== '1');
+      if (!smart && !am) for (const name of lite ? (kind === 'search' ? ['art-browse'] : ['art-browse', 'art-authors']) : ['articles']) {
       const preload = document.createElement('link');
       preload.rel = 'preload';
       preload.as = 'script';
-      preload.href = 'data/articles.js?v=' + window.LC_VER;
+      preload.href = 'data/' + name + '.js?v=' + window.LC_VER;
       document.head.appendChild(preload);
       }
     }

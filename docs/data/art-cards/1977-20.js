@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1977-20"]=[{"id":"villlr-1794","t":"Disciplinary Infliction of Corporal Punishment by Public School Authorities without a Prior Hearing Is Not Cruel and Usual Punishment and Is Not Violative of the Student's Fourteenth Amendment Procedural Due Process Rights","a":["Mary Lynn Bingham"],"j":"villlr","v":23,"i":1}];

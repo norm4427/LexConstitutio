@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1980-19"]=[{"id":"arklr-2182","t":"The Civil Rights Litigant, 42 U.S.C. Section 1983, and Local Government Immunity.","a":["Louis C. Pappas"],"j":"arklr","v":33,"i":3}];
