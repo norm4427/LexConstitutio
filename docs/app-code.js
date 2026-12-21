@@ -693,6 +693,7 @@
         ${s.versions?.length ? '<p class="muted-line">Compare the versions below and check their effective dates.</p>' : ''}
         ${s.st ? `<div class="code-status">${esc({ repealed: 'Repealed', transferred: 'Transferred', omitted: 'Omitted', renumbered: 'Renumbered', reserved: 'Reserved', vacant: 'Vacant' }[s.st] || s.st)}${s.st === 'transferred' || s.st === 'renumbered' ? ': see the note below for where it went' : ''}</div>` : ''}
         ${flagHtml(UNC(t, k))}
+        <div id="code-overrides"></div>
         ${tab === 'text' ? holdHtml((window.USC_HOLD || {})[`${t}/${k}`]) : ''}
         <div id="code-curated"></div>
         <div class="publine">${[cr ? RULES[cr[1]][1] : J ? (J.codes ? ((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + (meta.h || '')) : /cons$/.test(t) ? (meta.h || '') : `${J.name}, ${J.tl || 'Title'} ${J.num}, ${meta.h || ''}`) : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${hDate(enacted[1])}`, lastAm && lastAm[1] && `${HL ? 'latest action' : 'last amended'} ${hDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}${tab === 'text' && window.LexFocus ? LexFocus.button() : ''}</div>
@@ -724,6 +725,22 @@
     if (!J && !cr) mountSplits(document.getElementById('code-splits'), t, k);
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
     mountCurated(t, k, gov, cr, J);
+    if (!cr && !J) {
+      const ovEl = document.getElementById('code-overrides'), ovHere = location.hash;
+      C.loadData('overrides', 'OVERRIDES').then(OV => {
+        if (location.hash !== ovHere || !ovEl || !ovEl.isConnected || !OV || !OV.usc) return;
+        const cids = OV.usc[`${t}/${k}`];
+        if (!cids || !cids.length) return;
+        ovEl.innerHTML = `<div class="code-hold" role="note" aria-label="Congressional overrides">
+          <h4>Congressional response${cids.length === 1 ? '' : 's'} affecting this section</h4>
+          <ul style="margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5">${cids.map(cid => {
+            const r = OV.cases[cid]; if (!r) return '';
+            return `<li><a href="#/case/${esc(cid)}"><i>${esc(r[7])}</i></a> (${esc(r[8])}, ${esc(r[9])}) — <b>${esc(r[6])}</b> by <a href="${esc(r[3])}" target="_blank" rel="noopener">${esc(r[0])} ↗</a> (${esc(r[1])})</li>`;
+          }).join('')}</ul>
+          <p style="display:block;color:var(--ink-3);font-size:12px;margin:6px 0 0;line-height:1.45">Verified against GovInfo public law texts (seed list: Christiansen &amp; Eskridge, 92 Tex. L. Rev. 1317 (2014)).</p>
+        </div>`;
+      }).catch(() => {});
+    }
     mountToc(O, f, t, k, L);
     if (tab === 'text' && window.LexFocus) {
       const col = app.querySelector('.code-sec > div');
