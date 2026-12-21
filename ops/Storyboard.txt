@@ -65,19 +65,9 @@ Rules for Antigravity:
 - Don't touch the Codex items above (state court rules, AG opinions) or their files.
 - Never commit .keys.env or any other secrets. Keep generated indexes small and sharded: the repo is over GitHub Pages'
   1 GB limit.
-- Ideas 1 to 6, 8 and 9 of the data-integration brainstorm (among them doctrines on case pages, oral argument figures on
-  justice pages, learning and research doctrine pages linked both ways, historical laws on doctrine and case pages, the
-  clause crosswalk) were built by Duet and are on main since Dec 21 (PRs #75-#82, including the clause crosswalk #75 and
-  clause hubs #81), so the items below that waited on #75/#81 can start. Pull main before each item.
-- Live Dec 21 (PRs #96-#114, merged through #115), so removed below: accessibility and phone layout, page speed,
-  consistent page layout, search for every kind of record, advocate pages, one statute page, justice opinions by
-  doctrine, circuit decision context, follow more kinds of records, every authority linked in the opinion reader,
-  founding-era sources cited by the Court, Congress's responses to decisions, amicus filer pages, emergency docket
-  across Terms, who is writing which opinion, pre-1994 legislative history for landmark statutes, justices' papers,
-  confirmation hearings, new working papers. PC steps they leave: rebuild the follow digest (follow more); run the
-  founding-sources citing scan and publish; emergency_fetch.py --terms 2017-2025 (1 request a second); put the
-  Martin-Quinn file in data/raw/mq and rerun build_ratings.py. PR #88 (navigation menus, home page, cross-section tabs)
-  is live too (merged through #118). Item 10, drafting history for the Bill of Rights, went live Dec 21 as well.
+- Ideas 1-6, 8-9 (PRs #75-#82), PRs #96-#114, PR #88 and item 10 are live on main. Remaining PC steps from those live items:
+  rebuild the follow digest; run the founding-sources citing scan and publish; emergency_fetch.py --terms 2017-2025;
+  put the Martin-Quinn file in data/raw/mq and rerun build_ratings.py.
 Items 11, 15, 20, 23 and 25 come from the Dec 20 coverage research (owner's findings doc) and add to clause pages:
 build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
 11. Reconstruction Amendments: debates and commentary (antigravity/reconstruction): the 13th-15th Amendment panels have
@@ -85,7 +75,7 @@ build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
    Thirteenth (1864-65), Fourteenth and the Civil Rights Act (1866) and Fifteenth (1869) Amendments, Cooley's
    Constitutional Limitations (1868) and Pomeroy's Introduction to Constitutional Law (1868), from archive.org scans
    (public domain), then show their drafting history and commentary on those clause panels like item 10. Keep the
-   existing Reconstruction selections. Status: ready to start (#75 and #81 are on main since Dec 21)
+   existing Reconstruction selections. Status: implemented on branch antigravity/reconstruction (ready for PR)
 15. Proposed amendments and the ratification record (antigravity/proposed-amendments): NARA's Amending America data
    (more than 11,000 proposals, 1787-2014, CC0) on each clause panel: proposals by decade and those that passed
    Congress; and for each amendment, the date each state ratified (National Archives and Constitution Annotated
