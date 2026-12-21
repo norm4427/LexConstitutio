@@ -140,6 +140,11 @@ Features track
       sorted, what may be missed, short names, related Supreme Court cases), then run build_state_issues.py, which
       checks every quote word for word against the state text. Stamp, fix_text, preview at desktop and phone width.
    d. Publish issue by issue as each passes the check. Add further issues to the queue file; the same steps apply.
+   Status Dec 21: step a finished Dec 18 (357 answers, 242 passed the quote check), but the spot-check of 10 states (AZ CA CO
+   FL IL MI NY TX VT WA) failed: about a third of the "ok" answers had the wrong stance even with real quotes (permitless
+   carry marked "permit" for AZ, TX, FL; marijuana "medical" for CO, IL, MI, AZ, VT and "none" for CA; NY "stand your ground";
+   TX "no privacy law"). The model picks a section that mentions the topic, not the one that decides it. Nothing published;
+   waiting on the owner to choose a better method (per-issue known-law lists or a stricter question) before rerunning.
 
 Content track: free sources that Westlaw sells (Dec 18 check: about 19% of Westlaw's 4,278 legal titles have free
 public-domain equivalents and about 28% are journals we can only index and link; per-title list in
