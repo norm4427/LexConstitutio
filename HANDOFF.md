@@ -35,9 +35,13 @@ the provisions they name to those sections. Section numbers change meaning over 
 and of articles renumbered since are left out (`FROM`, `CUTS`, `GRACE` in the script).
 
 Open, needs the PC:
-- South Carolina art. XVII in the reader (`sccons`, from the Tocqueville dataset) shows the wrong text under §§ 1, 2, 3, 7,
-  8 and 9 (paragraphs of local amendments took the section numbers). Fix from scstatehouse.gov's article XVII page, then
-  rebuild `sc` and sync. The same rebuild drops "| PDF | Word" from its article headings (`clean_head`).
+- South Carolina arts. VI and XVII in the reader (`sccons`) are wrong: the Tocqueville dataset files most of article VI under
+  article XVII and gives several sections the text of local amendments. `tocqueville_adapter.py` now takes both articles
+  from the legislature's own copy (`data/state-const/sc-1895.json`). To publish: `build_state_codes.py sc`, then
+  `build_uscode.py --refresh-headings`, `build_usc_cites.py --add-states sc`, `check_code_release.py`,
+  `r2_statutes_sync.py`; check `#/code/sccons/XVII-3` ("Divorces") and `VI-3` ("Dual office holding"). Then
+  `build_state_const_cites.py --keys --build sc`, so article VI's decisions appear, and commit. The rebuild also drops
+  "| PDF | Word" from article headings.
 - Georgia provision tags on case pages: scanned "Par. Ill" had been read as ¶ I. Fixed in `build_state_cases.py` and in the
   published index (368 decisions); `flags.json` on the PC still has the old values until `--flag ga` runs again.
 
