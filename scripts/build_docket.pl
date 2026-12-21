@@ -59,6 +59,9 @@ for my $f (glob "$D/cal-*.txt") {
       }
       next unless $cur;
       next if $l =~ /LEGAL HOLIDAY|Court Convenes|SUPREME COURT|OCTOBER TERM|For the Session|^\s*$|\d{4}\s*$/;
+      # the order-of-argument number above each case ("(4)") and the page footer ("Court convenes at 10 a.m.", "Revised ...")
+      # are not part of a name; poppler (GitHub job) and xpdf (PC) put them on different lines, so drop them wherever they land
+      next if $l =~ /^\s*\(\d+\)\s*$/ || $l =~ /court convenes|^\s*Revised\b/i;
       (my $t = $l) =~ s/^\s+|\s+$//g; $calName{$cur} .= " $t" if $t && length($calName{$cur} // '') < 160;
     }
   }
@@ -124,12 +127,15 @@ for my $dk (@dockets) {
   if (!$c{sched} && $st{set} && $st{set} =~ /(\w+)\s+(\d{1,2}),\s+(\d{4})/) { $c{sched} = iso($1, $2, $3) }
   if ($st{decided}) { $decidedCount++; print STDERR "DROP $dk: ", substr($main::why{$dk}[0], 0, 170), "
 "; next }   # decided: no longer on the pending docket
-  $c{n} =~ s/^\s*\)\s*//; $c{n} =~ s/\s*\(Consolidated[^)]*\)//i;
+  $c{n} =~ s/^\s*\)\s*//; $c{n} =~ s/\s*\(Consolidated[^)]*\)//i; $c{n} =~ s/\s*\(\d+\)//g; $c{n} =~ s/\s*Court Convenes\b.*$//i;
+  $c{cal} = title_case($calName{$dk} =~ s/^\s+|\s+$//gr =~ s/\s+/ /gr =~ s/^\)\s*//r =~ s/\s*\(Consolidated[^)]*\).*$//ir) if $calName{$dk};
   delete @c{ grep { !defined $c{$_} } keys %c };
   push @cases, \%c;
 }
 # consolidated calendar lines run two names together ("Viramontes v. Cook County Grant v. Higgins"): drop another case's name used as a prefix
-for my $c (@cases) { for my $o (@cases) { next if $o == $c; my $short = $o->{n} =~ s/,.*$//r; next if length $short >= length $c->{n}; $c->{n} =~ s/^\Q$short\E(?:,[^,]*?)?\s+(?=\S+ v\. )// and last } }
+# (another case's name may be its Oyez name or the name the calendar gives it, which can differ: Viramontes / Khaya v. Cook County)
+for my $c (@cases) { O: for my $o (@cases) { next if $o == $c; for my $short (grep { defined } ($o->{n} =~ s/,.*$//r), ($o->{cal} ? $o->{cal} =~ s/,.*$//r : undef)) { next if length $short >= length $c->{n}; $c->{n} =~ s/^\Q$short\E(?:,[^,]*?)?\s+(?=\S+ v\. )// and last O } } }
+delete $_->{cal} for @cases;
 my $today = do { my @t = localtime; sprintf('%04d-%02d-%02d', $t[5] + 1900, $t[4] + 1, $t[3]) };
 for (@cases) { $_->{argued} //= $_->{sched} if $_->{sched} && $_->{sched} lt $today }
 @cases = sort { ($a->{sched} // $a->{argued} // '9999') cmp ($b->{sched} // $b->{argued} // '9999') || $a->{d} cmp $b->{d} } @cases;

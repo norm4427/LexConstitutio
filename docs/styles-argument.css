@@ -35,3 +35,19 @@
 .arg-hit h3 { font-size: 15px; margin: 16px 0 4px; }
 .arg-hit ul { font-size: 14px; line-height: 1.55; padding-left: 18px; margin: 0; }
 .arg-hit li { margin-bottom: 6px; }
+
+/* "At oral argument" on justice pages (app-argument.js mountJustice) */
+.ja-panel { margin-top: 18px; }
+.ja-chart { display: block; width: 100%; max-width: 640px; height: auto; margin: 4px 0 2px; }
+.ja-chart .ja-bar { fill: var(--accent); opacity: .85; }
+.ja-chart .ja-mid { stroke: var(--ink); stroke-width: 2; }
+.ja-chart .ja-grid { stroke: var(--line); stroke-width: 1; }
+.ja-chart text.ja-ax { font: 12px var(--sans); fill: var(--ink-2); stroke: none; }
+.ja-key { font-size: 12.5px; color: var(--ink-2); margin: 0 0 10px; }
+.ja-key span { display: inline-block; vertical-align: middle; margin: 0 5px 0 12px; }
+.ja-key span:first-child { margin-left: 0; }
+.ja-k-bar { width: 10px; height: 10px; border-radius: 2px; background: var(--accent); opacity: .85; }
+.ja-k-mid { width: 14px; height: 2px; background: var(--ink); }
+.ja-scroll { overflow-x: auto; }
+.ja-table td small { color: var(--ink-3); font-weight: 400; margin-left: 4px; }
+.ja-kw { font-size: 14px; margin: 10px 0 6px; }
