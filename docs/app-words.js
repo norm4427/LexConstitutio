@@ -84,6 +84,7 @@
         <p>Find every use of a word or phrase in ${(M.total / 1e6).toFixed(1)} million words written between ${firstDecade()} and 1840: read each use in context, see how often it appears decade by decade, and which words tend to appear near it.</p>
         <form class="fw-form" role="search"><input type="search" name="q" value="${esc(q)}" placeholder="A word or phrase, e.g. general welfare" aria-label="Word or phrase" autocomplete="off"><button class="btn" type="submit">Search</button></form>
         <div class="suggest fw-ex">${EXAMPLES.map(x => `<a class="chip${x === q.toLowerCase() ? ' on' : ''}" href="#/words?q=${encodeURIComponent(x)}">${esc(x)}</a>`).join('')}</div>
+        ${C.cornerTabs ? C.cornerTabs('words') : ''}
       </div><section class="section fw-body" id="fw-body">${q ? '<div class="loading"><div class="spinner"></div><p>Searching…</p></div>' : intro()}</section></div>`;
       app.querySelector('.fw-form').onsubmit = e => { e.preventDefault(); const v = e.target.q.value.trim(); if (v) location.hash = '#/words?q=' + encodeURIComponent(v); };
       if (q) run(q, still);

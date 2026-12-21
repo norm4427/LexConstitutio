@@ -62,6 +62,7 @@
       <p>The early enactments in the library sorted by subject, for tests that ask whether a modern law fits the nation’s historical tradition, as <i>New York State Rifle &amp; Pistol Ass’n v. Bruen</i> does for the Second Amendment. Open a subject to see each act, the sections that bear on it and a link to the exact paragraph.</p>
       <p class="muted-line">${fmt(covered)} of the ${fmt(A.total)} enactments fall under at least one subject: the acts of the First through Fifth Congresses (1789–1799), plus the English Bill of Rights (1689), the Virginia Statute for Religious Freedom (1786) and the Northwest Ordinance (1787). Acts are sorted by keyword rules, so check each one in its text.</p>
       ${searchForm('')}
+      ${C.cornerTabs ? C.cornerTabs('analogues') : ''}
     </div>
     <section class="section an-body"><div class="an-main">
       ${A.groups.map(([g, gname]) => `<h2>${esc(gname)}</h2><div class="an-cards">${A.subjects.filter(S => S.g === g).map(card).join('')}</div>`).join('')}
@@ -90,7 +91,8 @@
         ${S.cl.length ? `<dt>Constitution</dt><dd>${S.cl.map(([id, n]) => `<a href="${hashFor('corner/constitution', { c: id })}">${esc(n)}</a>`).join(' · ')}</dd>` : ''}
         ${S.co.length ? `<dt>Originalist’s Corner</dt><dd>${S.co.map(([id, n]) => `<a href="#/corner/${esc(id)}">${esc(n)}</a>`).join(' · ')}</dd>` : ''}
         ${S.cases.length ? `<dt>Cases that used such history</dt><dd>${S.cases.map(caseLink).join(' · ')}</dd>` : ''}
-      </dl>`;
+      </dl>
+      ${C.cornerTabs ? C.cornerTabs('analogues') : ''}`;
     const opt = (v, l, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(l)}</option>`;
     const tools = `<form class="an-tools" id="an-tools">
         <label>Congress <select name="c">${opt('', 'All', cong)}${congs.map(c => opt(c, c ? `${ord(c)} Congress` : 'Before 1789', cong)).join('')}</select></label>

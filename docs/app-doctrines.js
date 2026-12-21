@@ -59,7 +59,7 @@
       app.innerHTML = `<div class="fade-in"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Doctrines</span></div>
         <h1>Doctrines</h1>
-        <p>${majors(X).length} major doctrines of constitutional law, each with its leading cases, the scholarship, the Guide and advanced doctrine sections that teach it, and the competing viewpoints, plus ${X.d.length - majors(X).length} narrower doctrines listed under them below. Select a tile to explore it.</p></div>
+        <p>${majors(X).length} major doctrines of constitutional law, each with its leading cases, the scholarship, the Guide and advanced doctrine sections that teach it, and the competing viewpoints, plus ${X.d.length - majors(X).length} narrower doctrines listed under them below. Select a tile to explore it.</p>${C.learnTabs ? C.learnTabs('doctrines') : ''}</div>
         <section class="section" style="padding-top:28px">${mapHtml(X, true)}</section>
         <section class="section"><div class="dlist">${X.groups.map(([gid, gname]) => `<div class="dlist-g" style="${groupStyle(X.groups, gid)}"><h2><i aria-hidden="true"></i>${esc(gname)}</h2><ul class="mini-list">${majors(X).filter(d => d[2] === gid).map(d => { const mn = minorsOf(X, d[0]); return `<li><a class="t" href="#/doctrines/${esc(d[0])}">${esc(d[1])}</a><div class="m">${esc(d[3])}</div>${mn.length ? `<div class="dl-minor">${mn.map(x => `<a href="#/doctrines/${esc(x[0])}" title="${esc(x[3])}">${esc(x[1])}</a>`).join('')}</div>` : ''}</li>`; }).join('')}</ul></div>`).join('')}</div>
         <p class="attrib">Doctrine descriptions are AI-generated. Counts reflect the cases and articles linked on each page.</p></section></div>`;

@@ -38,8 +38,8 @@
     return `${K.bb} Const. of ${y}, ${loc}${next ? ` (superseded ${next[0]})` : ''}`;
   }
 
-  function head(crumbs, title, blurb) {
-    return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div><h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`;
+  function head(crumbs, title, blurb, extra) {
+    return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div><h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}${extra || ''}</div>`;
   }
   const loading = () => { app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>'; };
   const credit = K => `Text: <a href="${esc(K.home)}" target="_blank" rel="noopener">${esc(K.credit)}</a>, the official copy as amended (state constitutions are public law, free to reuse). Section titles are the bureau's. Decisions that cite a section are found by a word search of the opinions, not by an editor.`;
@@ -66,8 +66,8 @@
       const earlier = (K.cons || []).filter(c => c[0] !== K.year);
       const nEarlier = y => CI && CI[y] ? Object.values(CI[y]).reduce((t, v) => t + v.length, 0) : 0;
       const am = K.amend || [];
-      app.innerHTML = `<div class="fade-in">${head('<a href="#/state-courts">State courts</a><span>/</span><span>' + esc(K.state) + ' Constitution</span>', esc(K.title),
-        `${esc(K.adopted)}. The text in force today, with the amendments the voters have approved since 1970${CI ? ', and the decisions of the Illinois Supreme Court that cite each section' : ''}. <a href="#/state-court/${st}">${esc(K.state)} Supreme Court decisions →</a>`)}
+      app.innerHTML = `<div class="fade-in">${head('<a href="#/code">Statutes</a><span>/</span><span>' + esc(K.state) + ' Constitution</span>', esc(K.title),
+        `${esc(K.adopted)}. The text in force today, with the amendments the voters have approved since 1970${CI ? ', and the decisions of the Illinois Supreme Court that cite each section' : ''}. <a href="#/state-court/${st}">${esc(K.state)} Supreme Court decisions →</a>`, C.codeTabs ? C.codeTabs() : '')}
         <div class="ac-layout sk-layout"><div>
           <div class="sk-tools"><form id="sk-form" class="cc-search"><input class="input" id="sk-q" type="search" value="${esc(params.get('q') || '')}" placeholder="Search the constitution…" aria-label="Search the constitution"></form>
             <nav class="sk-jump" aria-label="Articles"><a href="#sk-g-pre" data-jump>Preamble</a>${K.arts.map(a => `<a href="#sk-g-${a.n}" data-jump title="${esc(a.t)}">${a.r}</a>`).join('')}<a href="#sk-g-ts" data-jump>Schedule</a></nav></div>

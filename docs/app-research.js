@@ -761,12 +761,13 @@
         <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/corner">Originalist's Corner</a><span>/</span><a href="#/corner/constitution">The Annotated Constitution</a><span>/</span><span>Incorporation</span></div>
           <h1>Which rights apply to the states?</h1>
           <p>The Bill of Rights first bound only the federal government. Through the Fourteenth Amendment the Supreme Court has applied most of its guarantees to the states, one case at a time. See which guarantees apply, when they began to, and the case that decided it: ${nYes} of ${rows.length} listed here apply today.</p>
-          <div class="seg" role="group" aria-label="Order"><a href="#/incorporation" class="${view === 'amd' ? 'on' : ''}">By amendment</a><a href="#/incorporation?v=time" class="${view === 'time' ? 'on' : ''}">By year</a></div>
+          ${window.LexCore?.cornerTabs ? LexCore.cornerTabs('incorp') : ''}
+          <div class="seg" role="group" aria-label="Order" style="margin-top:14px"><a href="#/incorporation" class="${view === 'amd' ? 'on' : ''}">By amendment</a><a href="#/incorporation?v=time" class="${view === 'time' ? 'on' : ''}">By year</a></div>
         </div>
         <div class="layout" style="grid-template-columns:1fr"><div class="inc-body">${body}
           <p class="attrib">Sources: ${esc(D.src)}. The Ninth and Tenth Amendments are left out: they reserve rights and powers rather than guarantee them against government.${D.u ? ` Last updated ${esc(D.u)}.` : ''}</p>
         </div></div></div>`;
     }).catch(() => { el.innerHTML = '<div class="empty"><h3>The chart could not be loaded</h3></div>'; });
   }
-  window.LexResearch = { downloadArticles, caseFile, _test: { articleCSL, inFolder }, viewIncorp, alsoForArticle, viewCheck, viewData, viewTrail, viewProjects, enhanceSaved, relatedArticles, trailTabs, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
+  window.LexResearch = { downloadArticles, caseFile, _test: { articleCSL, inFolder }, viewIncorp, alsoForArticle, viewCheck, viewData, viewTrail, viewProjects, enhanceSaved, relatedArticles, trailTabs, recentItems, extract: text => extract(text, caseIndex(window.CASE_INDEX)) };
 })();
