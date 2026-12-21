@@ -47,9 +47,9 @@
       if (e.target.closest('.topbar')) { e.preventDefault(); e.stopImmediatePropagation(); loadInFocus(routeOf(href)); }
       return;
     }
-    if (innerWidth < MIN_W || !inText(e) || !sideRule(routeOf(location.hash), routeOf(href))) return;
+    if (innerWidth < MIN_W || !inText(e) || !sideRule(routeOf(window.lcRoute()), routeOf(href))) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    enter(routeOf(location.hash), routeOf(href));
+    enter(routeOf(window.lcRoute()), routeOf(href));
   }, true);
 
   /* Right-click a header link: open that section beside the page (or in a new browser tab). */
@@ -71,7 +71,7 @@
     ctx.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
       const url = location.origin + location.pathname + href;
-      if (b.dataset.act === 'side') { if (S.on) openTab(routeOf(href), S.focus === 0 ? 1 : 0); else enter(routeOf(location.hash), routeOf(href)); }
+      if (b.dataset.act === 'side') { if (S.on) openTab(routeOf(href), S.focus === 0 ? 1 : 0); else enter(routeOf(window.lcRoute()), routeOf(href)); }
       if (b.dataset.act === 'here') { if (S.on) loadInFocus(routeOf(href)); else location.hash = href; }
       if (b.dataset.act === 'tab') window.open(url, '_blank', 'noopener');
       if (b.dataset.act === 'copy' && navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
@@ -84,7 +84,7 @@
   addEventListener('scroll', closeCtx, { passive: true });
   addEventListener('blur', closeCtx);
   // the search box (and anything else that sets the address) while side by side: load it in the focused side
-  window.addEventListener('hashchange', () => { if (S.on && !S.quiet) loadInFocus(routeOf(location.hash)); });
+  window.addEventListener('hashchange', () => { if (S.on && !S.quiet) loadInFocus(routeOf(window.lcRoute())); });
 
   /* ---------------------------------------------------------------- tabs and frames */
   const frameUrl = route => location.pathname + '?embed=1#/' + route;
@@ -216,7 +216,7 @@
   }
   function enter(leftRoute, rightRoute) {
     // this page stays as it is under the view; remember where it was
-    S.home = leftRoute === routeOf(location.hash) ? { route: leftRoute, hash: location.hash, y: scrollY, place: placeOf(window) } : null;
+    S.home = leftRoute === routeOf(window.lcRoute()) ? { route: leftRoute, hash: window.lcRoute(), y: scrollY, place: placeOf(window) } : null;
     const left = makeTab(leftRoute);
     if (S.home) left.place = S.home.place;
     S.on = true; S.panes = [{ tabs: [left], active: 0 }, { tabs: [makeTab(rightRoute)], active: 0 }];
@@ -225,7 +225,7 @@
     build();
   }
   function openTab(route, pi) {
-    if (!S.on) return enter(routeOf(location.hash), route);
+    if (!S.on) return enter(routeOf(window.lcRoute()), route);
     if (!S.panes[pi]) { S.panes[pi] = { tabs: [], active: 0 }; S.panes = S.panes.filter(Boolean); pi = S.panes.length - 1; }
     const p = S.panes[pi];
     p.tabs.push(makeTab(route)); p.active = p.tabs.length - 1;
@@ -257,7 +257,7 @@
     S.ws = null;
     document.body.classList.remove('ws-on');
     sessionStorage.removeItem('cl-ws');
-    if (home && route === home.route && location.hash === home.hash) {
+    if (home && route === home.route && window.lcRoute() === home.hash) {
       // the same page, never rendered again: back where it was, or where the reader got to in the side
       // still at the element the page was left at (readers nudge their own scroll): exactly where it was
       const same = place && home.place && place.path.join() === home.place.path.join();
@@ -265,7 +265,7 @@
       else if (!goPlace(window, place)) window.scrollTo(0, home.y);
       return;
     }
-    if (route != null && routeOf(location.hash) !== route) { location.hash = '#/' + route; if (place) setTimeout(() => restorePlace(window, place), 80); }
+    if (route != null && routeOf(window.lcRoute()) !== route) { location.hash = '#/' + route; if (place) setTimeout(() => restorePlace(window, place), 80); }
     else window.scrollTo({ top: 0 });
   }
   function normalize() {

@@ -1,13 +1,426 @@
 {
   "issue": "reporter-shield",
+  "category": "Press freedom",
+  "question": "Does state law protect journalists from being forced to reveal their sources?",
+  "description": "Shield laws let reporters refuse to name sources or hand over unpublished material. Some are absolute, at least for confidential sources; others give way when a party shows the information is essential and unavailable elsewhere. The First Amendment gives no general reporter's privilege before a grand jury (Branzburg v. Hayes).",
+  "how": "Find the statute that bars compelled disclosure, then read its exceptions. If no court can overcome it for confidential sources, it is absolute, even when unpublished material gets only qualified protection. If a showing of need can overcome it, it is qualified.",
+  "miss": "Check whether exceptions reach sources or only other material, who counts as a journalist, and court rules or decisions that limit the statute (for example, for criminal defendants). A privilege that exists only in a court rule or decision is not a statute.",
+  "related": [
+    [
+      "1971/70-85",
+      "Branzburg v. Hayes",
+      "The Court held that the First Amendment does not excuse reporters from answering grand jury questions about their confidential sources.",
+      "https://www.law.cornell.edu/supremecourt/text/408/665"
+    ]
+  ],
   "rows": [
     {
+      "state": "AK",
+      "cite": "Alaska Stat. § 09.25.300",
+      "stance": "qual",
+      "quote": "a public official or reporter may not be compelled to disclose the source of information",
+      "note": "Sections 09.25.310 to 09.25.390 let a court deny the privilege in some cases.",
+      "url": "https://www.akleg.gov/basis/statutes.asp#09.25.300"
+    },
+    {
+      "state": "AL",
+      "cite": "Ala. Code § 12-21-142",
+      "stance": "abs",
+      "quote": "while engaged in a news-gathering capacity, shall be compelled to disclose in any legal proceeding or trial",
+      "note": "Covers sources of published or broadcast information; no exceptions in the text.",
+      "url": "https://alison.legislature.state.al.us/code-of-alabama?section=12-21-142"
+    },
+    {
+      "state": "AR",
+      "cite": "Ark. Code Ann. § 16-85-510",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the November 2020 historical edition (not the official code). That edition has a qualified privilege in § 16-85-510; confirm the current text.",
+      "url": "https://www.arkleg.state.ar.us/"
+    },
+    {
+      "state": "AZ",
+      "cite": "Ariz. Rev. Stat. § 12-2237",
+      "stance": "abs",
+      "quote": "shall not be compelled to testify or disclose in a legal proceeding or trial or any proceeding whatever",
+      "note": "Source privilege without exceptions in the text.",
+      "url": "https://www.azleg.gov/ars/12/02237.htm"
+    },
+    {
+      "state": "CA",
+      "cite": "Cal. Evid. Code § 1070(a)",
+      "stance": "abs",
+      "quote": "cannot be adjudged in contempt by a judicial, legislative, administrative body, or any other body having the power to issue subpoenas",
+      "note": "Also Cal. Const. art. I, § 2(b). The text has no exceptions; courts have let a criminal defendant's rights prevail (Delaney v. Superior Court, 1990). Latest history entry on the site: Amended by Stats. 1974, Ch. 1456, Sec. 2.",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EVID&sectionNum=1070"
+    },
+    {
+      "state": "CO",
+      "cite": "Colo. Rev. Stat. § 13-90-119(2)",
+      "stance": "qual",
+      "quote": "no newsperson shall, without such newsperson's express consent, be compelled to disclose",
+      "note": "Subsection (3) lets a court compel disclosure on a showing of need.",
+      "url": "https://leg.colorado.gov/colorado-revised-statutes"
+    },
+    {
+      "state": "CT",
+      "cite": "Conn. Gen. Stat. § 52-146t(b)",
+      "stance": "qual",
+      "quote": "may compel the news media to testify concerning, or to produce or otherwise disclose, any information obtained or received, whether or not in confidence",
+      "note": "Overcome on the showing in subsections (c) to (e).",
+      "url": "https://www.cga.ct.gov/current/pub/chap_899.htm#sec_52-146t"
+    },
+    {
+      "state": "DC",
+      "cite": "D.C. Code § 16-4702(1)",
+      "stance": "abs",
+      "quote": "The source of any news or information procured by the person while employed by the news media and acting in an official news gathering capacity, whether or not the source has been promised confidentiality",
+      "note": "The exception in § 16-4703 reaches only unpublished news or information, not sources. Latest history entry on the site: July 25, 1995, D.C. Law 11-30, § 4, 42 DCR 1547.",
+      "url": "https://code.dccouncil.gov/us/dc/council/code/sections/16-4702"
+    },
+    {
+      "state": "DE",
+      "cite": "Del. Code Ann. tit. 10, § 4322",
+      "stance": "qual",
+      "quote": "A reporter is privileged in an adjudicative proceeding to decline to testify concerning the source or content of information",
+      "note": "Section 4323 lets a judge override the privilege in adjudicative proceedings; § 4321 covers other proceedings. Latest history entry on the site: 10 Del. C. 1953, § 4322.",
+      "url": "https://delcode.delaware.gov/title10/c043/index.html"
+    },
+    {
+      "state": "FL",
+      "cite": "Fla. Stat. § 90.5015(2)",
+      "stance": "qual",
+      "quote": "A professional journalist has a qualified privilege not to be a witness concerning, and not to disclose the information, including the identity of any",
+      "note": "Latest history entry on the site: s. 20, ch. 2023-8.",
+      "url": "https://www.flsenate.gov/Laws/Statutes/2026/90.5015"
+    },
+    {
+      "state": "GA",
+      "cite": "Ga. Code Ann. § 24-5-508",
+      "stance": "qual",
+      "quote": "shall have a qualified privilege against disclosure of any information, document, or item obtained or prepared in the gathering or dissemination of news",
+      "note": "Site copy is the 2025 historical edition.",
+      "url": "https://www.legis.ga.gov/"
+    },
+    {
+      "state": "HI",
+      "cite": "Haw. Rev. Stat. § 621-31(a)",
+      "stance": "qual",
+      "quote": "shall not be required by a legislative, executive, or judicial officer or body, or any other authority having the power to compel testimony",
+      "note": "The section lists exceptions. Hawaii's earlier shield law lapsed in 2013; check when this version took effect. Latest history entry on the site: L 2023, c 126, §2.",
+      "url": "https://data.capitol.hawaii.gov/hrscurrent/"
+    },
+    {
+      "state": "IA",
+      "cite": "Iowa Code",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Iowa Code (2026 edition) for a reporter's or journalist's privilege and news-media shield provisions; found none. Iowa courts recognize a qualified privilege, but it is not in the code.",
+      "url": "https://www.legis.iowa.gov/law/iowaCode"
+    },
+    {
+      "state": "ID",
+      "cite": "Idaho Code § 9-714",
+      "stance": "abs",
+      "quote": "No person engaged in journalistic activities shall be compelled to disclose in any legal proceeding, trial before any court, or before any jury the source",
+      "note": "Added 2025 (ch. 184). Sources are protected without exception; unpublished material gives way for national security or imminent physical harm. Latest history entry on the site: [9-714, added 2025, ch. 184, sec. 1, p. 861.].",
+      "url": "https://legislature.idaho.gov/statutesrules/idstat/Title9/T9CH7/SECT9-714/"
+    },
+    {
+      "state": "IL",
+      "cite": "735 ILCS 5/8-901",
+      "stance": "qual",
+      "quote": "No court may compel any person to disclose the source of any information obtained by a reporter except as provided in",
+      "note": "Part 9 (§§ 8-902 to 8-909) sets the procedure for divesting the privilege.",
+      "url": "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=073500050K8-901"
+    },
+    {
+      "state": "IN",
+      "cite": "Ind. Code § 34-46-4-2",
+      "stance": "abs",
+      "quote": "shall not be compelled to disclose in any legal proceedings or elsewhere the source of any information procured or obtained",
+      "note": "No exceptions in the text. Latest history entry on the site: As added by P.L.1-1998, SEC.42.",
+      "url": "https://iga.in.gov/ic/2026/Title_34/Article_46/Chapter_4.pdf"
+    },
+    {
+      "state": "KS",
+      "cite": "Kan. Stat. Ann. § 60-482(a)",
+      "stance": "qual",
+      "quote": "A journalist may not be compelled to disclose any previously undisclosed information or the source of any such information",
+      "note": "Overcome on the showing in subsection (b). Latest history entry on the site: L. 2010, ch. 114, § 3.",
+      "url": "https://www.ksrevisor.gov/statutes/chapters/ch60/060_004_0082.html"
+    },
+    {
+      "state": "KY",
+      "cite": "KRS 421.100",
+      "stance": "abs",
+      "quote": "No person shall be compelled to disclose in any legal proceeding or trial before any court",
+      "note": "Covers sources of published or broadcast information.",
+      "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=18050"
+    },
+    {
+      "state": "LA",
+      "cite": "La. Rev. Stat. § 45:1452",
+      "stance": "qual",
+      "quote": "no reporter shall be compelled to disclose in any administrative, judicial or legislative proceedings or anywhere else the identity of any informant",
+      "note": "\"Conditional privilege\": § 45:1453 lets a court order disclosure. Louisiana code on the site is partial. Latest history entry on the site: Acts 1964, No. 211, §2.",
+      "url": "https://legis.la.gov/Legis/LawSearch.aspx"
+    },
+    {
+      "state": "MA",
+      "cite": "Mass. Gen. Laws",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Massachusetts General Laws (saved Oct. 14-17, 2026) for a reporter's or journalist's privilege and news-media shield provisions; found none. Courts apply a common-law balancing test.",
+      "url": "https://malegislature.gov/Laws/GeneralLaws"
+    },
+    {
+      "state": "MD",
+      "cite": "Md. Code Ann., Cts. & Jud. Proc. § 9-112(c)(1)",
+      "stance": "abs",
+      "quote": "The source of any news or information procured by the person while employed by the news media or while enrolled as a student, whether or not the source has been promised confidentiality",
+      "note": "The court-ordered disclosure in subsection (d) reaches only news or information under (c)(2), not sources.",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=9-112&enactments=false"
+    },
+    {
+      "state": "ME",
+      "cite": "Me. Rev. Stat. tit. 16, § 61(1)",
+      "stance": "qual",
+      "quote": "may not compel a journalist to testify about, produce or otherwise disclose",
+      "note": "Subsection 2 lets a court compel disclosure on a showing of need. Latest history entry on the site: PL 2007, c. 654, §1 (NEW).",
+      "url": "https://legislature.maine.gov/legis/statutes/16/title16sec61.html"
+    },
+    {
+      "state": "MI",
+      "cite": "Mich. Comp. Laws § 767.5a(1)",
+      "stance": "qual",
+      "quote": "shall not be required to disclose the identity of an informant",
+      "note": "Limited to inquiries under the act; gives way for crimes punishable by life imprisonment. See also § 767A.6. Latest history entry on the site: Am. 1986, Act 293, Imd. Eff. Dec. 22, 1986.",
+      "url": "https://legislature.mi.gov/Laws/MCL?objectName=mcl-767-5a"
+    },
+    {
+      "state": "MN",
+      "cite": "Minn. Stat. § 595.023",
+      "stance": "qual",
+      "quote": "shall be required by any court, grand jury, agency, department or branch of the state",
+      "note": "Section 595.024 allows disclosure on a court finding. Latest history entry on the site: 1998 c 357 s 1.",
+      "url": "https://www.revisor.mn.gov/statutes/cite/595.023"
+    },
+    {
+      "state": "MO",
+      "cite": "Mo. Rev. Stat.",
+      "stance": "hold",
+      "quote": "",
+      "note": "No shield statute appears in the site's Missouri code, but that code is incomplete, so one cannot be ruled out.",
+      "url": ""
+    },
+    {
+      "state": "MS",
+      "cite": "Miss. Code Ann.",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the July 2020 historical edition (not the official code); no shield statute appears there. Confirm against the official code before marking none.",
+      "url": "https://www.legislature.ms.gov/"
+    },
+    {
+      "state": "MT",
+      "cite": "Mont. Code Ann. § 26-1-902(1)",
+      "stance": "abs",
+      "quote": "may not be examined as to or may not be required to disclose any information obtained or prepared or the source of that information in any legal proceeding",
+      "note": "Media Confidentiality Act; no exceptions in the text. Latest history entry on the site: amd. Sec. 1, Ch. 215, L. 2015.",
+      "url": "https://mca.legmt.gov/bills/mca/title_0260/chapter_0010/part_0090/section_0020/0260-0010-0090-0020.html"
+    },
+    {
+      "state": "NC",
+      "cite": "N.C. Gen. Stat. § 8-53.11(b)",
+      "stance": "qual",
+      "quote": "A journalist has a qualified privilege against disclosure in any legal proceeding of any confidential or nonconfidential information",
+      "note": "Latest history entry on the site: 1999-267, s. 1.",
+      "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_8/GS_8-53.11.html"
+    },
+    {
+      "state": "ND",
+      "cite": "N.D. Cent. Code § 31-01-06.2",
+      "stance": "qual",
+      "quote": "No person shall be required in any proceeding or hearing to disclose any information or the source of any information",
+      "note": "Disclosure only on a court order under the section's conditions.",
+      "url": "https://ndlegis.gov/cencode/t31c01.pdf"
+    },
+    {
+      "state": "NE",
+      "cite": "Neb. Rev. Stat. § 20-146",
+      "stance": "abs",
+      "quote": "No person engaged in procuring, gathering, writing, editing, or disseminating news or other information to the public shall be required to disclose",
+      "note": "Free Flow of Information Act; no exceptions in the text. Latest history entry on the site: Laws 1973, LB 380, § 3.",
+      "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=20-146"
+    },
+    {
+      "state": "NH",
+      "cite": "N.H. Rev. Stat. Ann.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the New Hampshire Revised Statutes (saved Oct. 14-15, 2026) for a reporter's or journalist's privilege and news-media shield provisions; found none. New Hampshire courts recognize a qualified privilege under the state constitution.",
+      "url": "https://gc.nh.gov/rsa/html/nhtoc.htm"
+    },
+    {
+      "state": "NJ",
+      "cite": "N.J. Stat. Ann. § 2A:84A-21",
+      "stance": "abs",
+      "quote": "has a privilege to refuse to disclose, in any legal or quasi-legal proceeding or before any investigative body",
+      "note": "\"Subject to Rule 37\" (waiver). Section 2A:84A-21.1 sets a procedure when a criminal defendant seeks the material. One shard of title 2A on the site was unreadable; this section was not in it. Latest history entry on the site: L.1960, c. 52, p. 458, s. 21, eff. July 1, 1960. Amended by L. 1977, c. 253, s. 1, eff. Oct. 5, 1977.",
+      "url": "https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip"
+    },
+    {
+      "state": "NM",
+      "cite": "N.M. Stat. Ann. § 38-6-7(A)",
+      "stance": "qual",
+      "quote": "Unless disclosure be essential to prevent injustice, no journalist or newscaster",
+      "note": "The state supreme court has held that its own rule governs privileges in court. Latest history entry on the site: 1953 Comp., § 20-1-12.1, enacted by Laws 1973, ch. 31, § 1.",
+      "url": "https://nmonesource.com/nmos/nmsa-unanno/en/nav_date.do"
+    },
+    {
+      "state": "NV",
+      "cite": "Nev. Rev. Stat. § 49.275",
+      "stance": "abs",
+      "quote": "may be required to disclose any published or unpublished information obtained or prepared by such person in such person’s professional capacity",
+      "note": "No exceptions in the text. Latest history entry on the site: A 1975, 502.",
+      "url": "https://www.leg.state.nv.us/NRS/NRS-49.html#NRS49Sec275"
+    },
+    {
       "state": "NY",
-      "cite": "79-h",
+      "cite": "N.Y. Civ. Rights Law § 79-h(b)",
       "stance": "abs",
       "quote": "news obtained or received in confidence or the identity of the source of any such news",
-      "note": "Distinguish confidential sources in (b) from the qualified protection for nonconfidential material in (c).",
+      "note": "Absolute for confidential news and sources in (b); qualified for nonconfidential material in (c).",
       "url": "https://www.nysenate.gov/legislation/laws/CVR/79-H"
+    },
+    {
+      "state": "OH",
+      "cite": "Ohio Rev. Code Ann. § 2739.12",
+      "stance": "abs",
+      "quote": "shall be required to disclose the source of any information procured or obtained by such person in the course of his employment",
+      "note": "Covers newspapers and press associations; § 2739.04 covers broadcasters. Latest history entry on the site: Effective: October 1, 1953.",
+      "url": "https://codes.ohio.gov/ohio-revised-code/section-2739.12"
+    },
+    {
+      "state": "OK",
+      "cite": "Okla. Stat. tit. 12, § 2506",
+      "stance": "qual",
+      "quote": "unless the court finds that the party seeking the information or identity has established by clear and convincing evidence that such information or identity is relevant",
+      "note": "Latest history entry on the site: Added by Laws 1978, c. 285, § 506, eff. Oct. 1, 1978. Amended by Laws 2002, c. 468, § 36, eff. Nov. 1, 2002.",
+      "url": "https://www.oklegislature.gov/osStatuesTitle.aspx"
+    },
+    {
+      "state": "OR",
+      "cite": "Or. Rev. Stat. § 44.520(1)",
+      "stance": "abs",
+      "quote": "No person connected with, employed by or engaged in any medium of communication to the public shall be required",
+      "note": "Section 44.530(3) lifts the protection only where a defamation defendant relies on the content or source; check § 44.520 for any other limits. Latest history entry on the site: 1979 c.820 §1.",
+      "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors44.html"
+    },
+    {
+      "state": "PA",
+      "cite": "42 Pa.C.S. § 5942(a)",
+      "stance": "abs",
+      "quote": "No person engaged on, connected with, or employed by any newspaper of general circulation or any press association or any radio or television station",
+      "note": "Source privilege without exceptions in the text (subsection (b) covers defamation cases against the media).",
+      "url": "https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&sctn=5942"
+    },
+    {
+      "state": "RI",
+      "cite": "R.I. Gen. Laws § 9-19.1-2",
+      "stance": "qual",
+      "quote": "no person shall be required by any court, grand jury, agency, department, or commission of the state to reveal confidential",
+      "note": "Section 9-19.1-3 lists exceptions, including defamation cases.",
+      "url": "https://webserver.rilegislature.gov/Statutes/TITLE9/9-19.1/9-19.1-2.htm"
+    },
+    {
+      "state": "SC",
+      "cite": "S.C. Code Ann. § 19-11-100",
+      "stance": "qual",
+      "quote": "has a qualified privilege against disclosure of any information, document, or item obtained or prepared in the gathering or dissemination of news",
+      "note": "Latest history entry on the site: 1993 Act No. 138, SECTION 1, eff June 14, 1993.",
+      "url": "https://www.scstatehouse.gov/code/t19c011.php"
+    },
+    {
+      "state": "SD",
+      "cite": "S.D. Codified Laws § 19-2-15",
+      "stance": "abs",
+      "quote": "has a privilege to refuse to disclose, and to prevent any other person from disclosing, any information obtained or received in",
+      "note": "Sections 19-2-16 to 19-2-20 add no exceptions; check the enactment date. Latest history entry on the site: SL 2019, ch 102, § 2.",
+      "url": "https://sdlegislature.gov/Statutes/19-2-15"
+    },
+    {
+      "state": "TN",
+      "cite": "Tenn. Code Ann. § 24-1-208",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the May 2021 historical edition (not the official code). That edition has a qualified privilege in § 24-1-208; confirm the current text.",
+      "url": "https://www.capitol.tn.gov/"
+    },
+    {
+      "state": "TX",
+      "cite": "Tex. Civ. Prac. & Rem. Code § 22.023",
+      "stance": "qual",
+      "quote": "may not compel a journalist to testify regarding or to produce or disclose in an official proceeding",
+      "note": "Civil cases; Code of Criminal Procedure art. 38.11 covers criminal cases. Both allow disclosure on a showing. Latest history entry on the site: Added by Acts 2009, 81st Leg., R.S., Ch. 29 (H.B. 670), Sec. 1, eff. May 13, 2009.",
+      "url": "https://statutes.capitol.texas.gov/Docs/CP/htm/CP.22.htm#22.023"
+    },
+    {
+      "state": "UT",
+      "cite": "Utah Code Ann.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Utah Code (downloaded Dec. 7, 2026) for a reporter's or journalist's privilege and news-media shield provisions; found none. Utah has a privilege in its rules of evidence (Rule 509), not the code.",
+      "url": "https://le.utah.gov/xcode/code.html"
+    },
+    {
+      "state": "VA",
+      "cite": "Va. Code § 19.2-271.5(B)",
+      "stance": "qual",
+      "quote": "Except as provided in subsection C, no newsperson in any administrative, civil, or criminal proceeding shall be compelled",
+      "note": "Effective July 1, 2020. Latest history entry on the site: 2024, c. 589.",
+      "url": "https://law.lis.virginia.gov/vacode/19.2-271.5/"
+    },
+    {
+      "state": "VT",
+      "cite": "Vt. Stat. Ann. tit. 12, § 1615(b)(1)",
+      "stance": "abs",
+      "quote": "No court or legislative, administrative, or other body with the power to issue a subpoena shall compel: (A) a journalist to disclose news or information obtained or received in confidence",
+      "note": "Absolute for confidential material; qualified for nonconfidential material.",
+      "url": "https://legislature.vermont.gov/statutes/fullchapter/12/061"
+    },
+    {
+      "state": "WA",
+      "cite": "Wash. Rev. Code § 5.68.010(1)(a)",
+      "stance": "abs",
+      "quote": "The identity of a source of any news or information or any information that would tend to identify the source where such source has a reasonable expectation of confidentiality",
+      "note": "Confirm that the exceptions in subsection (2) reach only other information, not confidential sources. Latest history entry on the site: 2007 c 196 § 1.",
+      "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=5.68.010"
+    },
+    {
+      "state": "WI",
+      "cite": "Wis. Stat. § 885.14(2)(a)",
+      "stance": "qual",
+      "quote": "no person having the power to issue a subpoena may issue a subpoena compelling a news person to testify",
+      "note": "Paragraph (b) allows a subpoena on a court finding. Latest history entry on the site: 2009 a. 400.",
+      "url": "https://docs.legis.wisconsin.gov/document/statutes/885.14"
+    },
+    {
+      "state": "WV",
+      "cite": "W. Va. Code § 57-3-10",
+      "stance": "qual",
+      "quote": "unless such testimony is necessary to prevent imminent death, serious bodily injury or unjust incarceration",
+      "note": "",
+      "url": "https://code.wvlegislature.gov/57-3-10/"
+    },
+    {
+      "state": "WY",
+      "cite": "Wyo. Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Wyoming Statutes (2026 Budget Session) for a reporter's or journalist's privilege and news-media shield provisions; found none.",
+      "url": "https://www.wyoleg.gov/stateStatutes/StatutesDownload"
     }
   ]
 }

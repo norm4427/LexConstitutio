@@ -10,39 +10,32 @@ Claude reviews it (rules, licensing, preview at desktop and phone width) and mov
 Live Dec 18 and reviewed: find in this document, recently viewed, keyboard shortcuts, CSL-JSON and folder/casebook export,
 Code of Federal Regulations reader (all 49 titles); Texas civil and appellate rules and 12 more California AG opinions
 (Dec 20); Dec 21: doctrine gaps filled from citations (PR #128, 183 links on 65 doctrines, "Matched by citations")
-and circuit split doctrine suggestions from cited cases (PR #122, 23 splits), merged via PR #129. Waiting for the owner to say they are finished, then Claude's review: PR #87 (historical state constitutions,
-CRS reports, OLC and historical Attorney General opinions, decision-below links; opened Dec 21) and PR #89 (crawlable
-links to every record for search engines; opened Dec 21). Still open:
+and circuit split doctrine suggestions from cited cases (PR #122, 23 splits), merged via PR #129. Dec 21, live via PR #131: historical state constitutions (61 editions,
+#/historic), CRS legal reports (176, #/library/crs) and crawlable record links with /browse/ (PR #89; the lex-seo
+Worker change deploys with it). Still open:
 - [Codex] state court rules, more states. Iowa, Maine, Minnesota, Ohio, Rhode Island and West Virginia have all four sets.
   Texas has evidence, civil and appellate rules. Criminal procedure is a separate code. Continue with additional states in
   PLANS/rules-a.md and PLANS/rules-z.md where reuse is permitted.
 - [Codex] state attorney general opinions, more states. California has 20 and Ohio has two historical opinions. Continue
   with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida and New York need clearance.
+Coverage branch update (see PLANS/codex-coverage.md). The five items below await review. Historical and CRS
+readers are ready to check. OLC still needs the gap after volume 44, AG has mostly introductions, and 32 of 35
+reviewed decisions below link directly. More lower courts remain to be matched.
 - [Codex] Office of Legal Counsel opinions (added Dec 20 from the coverage research). The executive branch's constitutional
   opinions (removal, appointments, war powers, recess appointments) from justice.gov/olc: Op. O.L.C. volumes 1-35
   (1977-2011) and Supplemental volume 1 (from the 1930s) as PDFs, then opinions posted since. U.S. government works,
   public domain. Same shape as the AG opinions: constitutional opinions first, each linked to the cases, U.S. Code
-  sections and clauses it cites. Status: first part in PR #87 (46 DOJ PDFs, 10 recent postings; coverage after volume 44
+  sections and clauses it cites. Status: first part live Dec 21 via PR #87 (46 DOJ PDFs, 10 recent postings; coverage after volume 44
   partial).
-- [Codex] historical state constitutions, 1776-1868 (added Dec 20). Every constitution in force in each state in 1791 and
-  in 1868, plus the 1776-1800 originals, from Thorpe's Federal and State Constitutions (1909, all seven volumes on
-  archive.org), the Avalon Project and Wikisource (public domain), as text with article and section numbers and the
-  dates each was in force. Keep them apart from the current-constitution readers. Antigravity item 25 builds the
-  1791/1868 comparison on clause pages from these files, so say in the PR where they are and in what format.
-  Status: in PR #87 (61 editions; format described in the PR).
-- [Codex] CRS legal reports on constitutional subjects (added Dec 20). crs_fetch.py keeps only Legal Sidebars and
-  Supreme-Court-titled reports. Add the longer CRS legal reports on constitutional and separation-of-powers subjects
-  (EveryCRSReport and crsreports.congress.gov; U.S. government works), indexed to doctrines, clauses and U.S. Code
-  sections, newest edition of each report only. Status: in PR #87 (176 reports).
 - [Codex] historical opinions of the U.S. Attorneys General, 1789-1974 (added Dec 20; after the OLC item). The 43 volumes
   of the Official Opinions of the Attorneys General (public domain; partly on archive.org, all on HathiTrust).
   Constitutional opinions first, OCR cleaned and checked the same way as the library's scanned books.
-  Status: in PR #87 (278 selections across 43 volumes, mostly printed introductions with source scans).
+  Status: first part live Dec 21 via PR #87 (278 selections across 43 volumes, mostly printed introductions with source scans).
 - [Codex] decision below for Supreme Court cases from state courts and district courts (added Dec 20).
   docs/data/sc-lower.js links only courts of appeals, so cases such as Mapp, Miranda and Gideon and the direct appeals
   from three-judge district courts have no decision below. Match each to its CourtListener opinion (the owner's API key)
   and link out, or to the site's state case page where one exists. Store matches in a new file; don't edit
-  sc-lower.js's circuit entries. Status: in PR #87 (32 links so far, a sample).
+  sc-lower.js's circuit entries. Status: first part live Dec 21 via PR #87 (32 links so far, a sample).
 
 
 ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
@@ -93,7 +86,7 @@ build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
 25. State constitutions in 1791 and 1868 (antigravity/state-counterparts-1868; starts after the Codex harvest of
    historical state constitutions lands): on each Bill of Rights clause and Fourteenth Amendment panel, which states had
    a comparable guarantee in 1791 and in 1868, with the text. Matches by keyword rules, each pair checked by sample and
-   labelled as the site's matching. Not brainstorm idea 14 (today's constitutions). Status: waiting for the Codex historical state constitutions (PR #87, open); #75/#81 are on main
+   labelled as the site's matching. Not brainstorm idea 14 (today's constitutions). Status: the Codex historical state constitutions are on main (PR #87, Dec 21; docs/data/historic/), so this can start; #75/#81 are on main
 Items 26-28 come from the Dec 21 "Making existing features work better" doc (ideas 1, 6 and 7).
 26. Topic searches that find cases (antigravity/topic-search): item 4 made doctrines, issues and splits searchable, so
    "qualified immunity" and "abortion" now lead with the doctrine. Cases still don't come up by subject: "excessive

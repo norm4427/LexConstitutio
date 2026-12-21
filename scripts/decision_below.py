@@ -1,0 +1,103 @@
+"""Resolve reviewed state and district decisions against CourtListener's public citations dump."""
+import argparse
+import bz2
+import csv
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'docs/data'
+DUMP = 'citations-2026-09-30.csv.bz2'
+
+
+def js(file):
+    return json.loads(file.read_text(encoding='utf8').split('=', 1)[1].strip().rstrip(';'))
+
+
+def canon(cite):
+    return re.sub(r'[.\s]', '', cite).lower()
+
+
+def reviewed():
+    with (ROOT / 'data/decision-below.tsv').open(encoding='utf8') as f:
+        for row in csv.reader(f, delimiter='|'):
+            if row and not row[0].startswith('#'):
+                us, court, cites, party = map(str.strip, row)
+                yield us.replace('/', ' U.S. '), court, cites.split(';'), party
+
+
+# Named entries in the reporter indexes, checked against the primary citation.
+# /c/so-2d/135/ Gideon v. Cochran, No. 31116 (seven cases on the same page).
+# /c/wash-2d/147/ State v. Crawford, No. 71683-8 (separate parallel record).
+REVIEWED = {"135so2d746": 4968043, "147wash2d424": 4907835}
+
+
+def resolve(cites, clusters):
+    """Require a unique intersection. A shared reporter page alone is insufficient."""
+    primary = canon(cites[0])
+    if primary in REVIEWED:
+        if REVIEWED[primary] not in clusters.get(primary, set()):
+            raise ValueError("Recheck named entry for " + cites[0])
+        return REVIEWED[primary]
+    hits = [clusters[canon(c)] for c in cites if clusters.get(canon(c))]
+    if hits:
+        ids = set.intersection(*hits)
+        if len(ids) == 1:
+            return next(iter(ids))
+    return None
+
+
+def lookup(path, wanted):
+    hits = {}
+    with bz2.open(path, 'rt', encoding='utf8', newline='') as f:
+        rows = csv.reader(f, escapechar='\\', doublequote=False)
+        fields = next(rows)
+        assert fields[1:6] == ['volume', 'reporter', 'page', 'type', 'cluster_id']
+        for row in rows:
+            if row[1] not in wanted:
+                continue
+            key = canon(' '.join(row[1:4]))
+            if key in wanted[row[1]]:
+                hits.setdefault(key, set()).add(int(row[5]))
+    return hits
+
+
+def publish(hits):
+    by_cite = {}
+    for case in js(DATA / 'scotus.js')['cases']:
+        if case.get('cit'):
+            by_cite.setdefault(canon(case['cit']), []).append(case)
+    circuit = js(DATA / 'sc-lower.js')['c']
+    internal = {}
+    for file in (DATA / 'state-court-index').glob('*.js'):
+        st = file.stem.split('-')[0]
+        entries = js(file)
+        for entry in entries if isinstance(entries, list) else entries.get('cases', []):
+            internal[str(entry['i'])] = f"#/state-court/{st}/{entry['d'][:4]}/{entry['i']}"
+    out = {}
+    for us, court, cites, party in reviewed():
+        cases = [c for c in by_cite.get(canon(us), []) if canon(party) in canon(c['n'])]
+        if len(cases) != 1:
+            raise ValueError((us, party, [c['n'] for c in by_cite.get(canon(us), [])]))
+        key = cases[0]['id']
+        if key in circuit or key in out:
+            raise ValueError('Overlapping link: ' + key)
+        cid = resolve(cites, hits)
+        if not cid:
+            print('Unresolved', us, cites)
+        out[key] = [court, cites[0], cid, internal.get(str(cid))]
+    payload = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
+    (DATA / 'sc-below.js').write_text('window.SC_BELOW=' + payload + ';\n', encoding='utf8')
+    print(len(out), 'reviewed,', sum(bool(x[2]) for x in out.values()), 'unique clusters')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--dump', type=Path, default=ROOT / 'data/raw/cl-bulk' / DUMP)
+    args = parser.parse_args()
+    wanted = {}
+    for _, _, cites, _ in reviewed():
+        for cite in cites:
+            wanted.setdefault(cite.split()[0], set()).add(canon(cite))
+    publish(lookup(args.dump, wanted))

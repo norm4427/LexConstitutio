@@ -762,7 +762,16 @@
     if (!el) return;
     loadData('sc-lower', 'SC_LOWER').then(M => {
       const r = M && M.c[scId];
-      if (!r || !el.isConnected) return;
+      if (!el.isConnected) return;
+      if (!r) return loadData('sc-below', 'SC_BELOW').then(rows => {
+        if (!el.isConnected || !rows[scId]) return;
+        const [court, citation, cluster, local] = rows[scId];
+        const url = local || (cluster ? 'https://www.courtlistener.com/opinion/' + cluster + '/'
+          : 'https://www.courtlistener.com/?q=' + encodeURIComponent(citation));
+        const link = cluster || local ? esc(citation) : 'Search CourtListener';
+        el.innerHTML = `<dl class="kv"><dt>Decision below</dt><dd>${esc(court)} · ${cluster || local ? '' : esc(citation) + ' · '}<a href="${esc(url)}">${link}</a></dd></dl>`;
+        el.hidden = false;
+      });
       const [key, id, cite, disp] = r, i = key.lastIndexOf('-'), court = key.slice(0, i);
       return loadYear(court, key.slice(i + 1)).then(L => {
         const e = L.find(x => String(x.i) === String(id));

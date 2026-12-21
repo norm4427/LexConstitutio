@@ -122,7 +122,7 @@
       if (last[key] === undefined || pi - last[key] >= 10) { set.add(xi); last[key] = pi; }
     }); thinned.set(p, set); }); });
 
-    const hp = new URLSearchParams(location.hash.split('?')[1] || '');
+    const hp = new URLSearchParams(window.lcRoute().split('?')[1] || '');
     const target = hp.has('quote') ? passage(d, hp.get('quote')) : null;
     const problem = target && (target.error || (target.oid !== hp.get('oid') && 'The linked opinion could not be verified.'));
     const match = !problem && target;
@@ -230,7 +230,7 @@
     const headerHeight = document.querySelector('.topbar')?.offsetHeight || 0;
     root.style.setProperty('--op-header', headerHeight + 'px');
     if (window.LexFocus) {
-      const op = d.ops[cur] || {}, back = location.hash;
+      const op = d.ops[cur] || {}, back = window.lcRoute();
       LexFocus.attach(root.querySelector('.lf-btn'), { target: root, doc: 'case:' + c.id, chLabel: c.n || d.cite, title: c.n || d.cite,
         cite: [c.n, d.cite].filter(Boolean).join(', ') + (op.a ? ` (${shortAuthor(op.a)})` : ''), href: () => back });
     }
@@ -242,7 +242,7 @@
     const copyText = s => (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => true, () => false);
     const copyRich = x => window.LexCite ? LexCite.copy(x) : copyText(x.text);
     function linkWith(key, val) {
-      const [h, q] = location.hash.split('?'), p = new URLSearchParams(q || '');
+      const [h, q] = window.lcRoute().split('?'), p = new URLSearchParams(q || '');
       p.set('tab', 'opinion'); if (cur) p.set('op', cur); else p.delete('op');
       for (const k of ['pg', 'para', 'fn', 'fp', 'oid', 'quote']) p.delete(k);
       p.set(key, val);
@@ -274,7 +274,7 @@
       let m = find(root.querySelector('#op' + cur));
       if (!m) {   // the page starts in another opinion (a concurrence or dissent): open that one
         const other = [...root.querySelectorAll('.op-sec')].find(s => find(s));
-        if (other) { const p = new URLSearchParams(location.hash.split('?')[1] || ''); p.set('op', other.id.slice(2)); location.replace(location.hash.split('?')[0] + '?' + p.toString()); }
+        if (other) { const p = new URLSearchParams(window.lcRoute().split('?')[1] || ''); p.set('op', other.id.slice(2)); location.replace(window.lcRoute().split('?')[0] + '?' + p.toString()); }
         return;
       }
       m.classList.add('op-pg-on');
@@ -346,7 +346,7 @@
             if (!p) { showPop(b, 'Select a passage in the opinion body.'); return; }
             const hit = passage(d, selectedText(r2));
             const exact = !hit.error && hit.oi === cur;
-            const url = exact ? location.origin + location.pathname + passageHref(location.hash.split('?')[0], hit)
+            const url = exact ? location.origin + location.pathname + passageHref(window.lcRoute().split('?')[0], hit)
               : linkWith('para', p.id.split('-p')[1]);
             const label = exact ? 'passage' : 'paragraph';
             const reason = exact ? '' : 'No unique passage link. ';
@@ -360,7 +360,7 @@
             const P = F.projects || [];
             const q = quoteFor(r2), hit = passage(d, selectedText(r2));
             const pp = [...root.querySelectorAll(`#op${cur} p`)].find(el => r2.intersectsNode(el));
-            const full = !hit.error && hit.oi === cur ? passageHref(location.hash.split('?')[0], hit) : pp ? linkWith('para', pp.id.split('-p')[1]) : location.hash;
+            const full = !hit.error && hit.oi === cur ? passageHref(window.lcRoute().split('?')[0], hit) : pp ? linkWith('para', pp.id.split('-p')[1]) : window.lcRoute();
             const h = String(full).replace(location.origin + location.pathname, '');
             if (!P.length) { showPop(b, 'You have no research projects yet. <a href="#/saved?tab=projects">Create one in My list →</a>'); return; }
             showPop(b, `<b>Add this quotation to</b><div class="op-projs">${P.slice(0, 12).map((x, i) => `<button type="button" data-addq="${i}">${esc(x.name)}</button>`).join('')}</div>`);

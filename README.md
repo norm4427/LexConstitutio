@@ -102,6 +102,10 @@ For an offline browser smoke test, serve the repository on an isolated loopback 
 | Office of the Solicitor General brief archive (justice.gov/osg; OT1982 on; plain-text OCR to about 2004, then PDFs; read through its title filter, as robots.txt disallows its paged listing) and U.S. Reports per-case PDFs (tile.loc.gov) | Federal government's merits briefs and the opinion text for the Authorities tab of argued cases before e-filing | `osg_briefs_fetch.py`, `build_authorities.py` |
 | supremecourt.gov oral argument transcripts (OT2004–) | Each justice's questioning of each side and the United States' side (vote models) | `transcripts_fetch.py`, `build_arguments.py` |
 | supremecourt.gov oral argument transcripts (OT2004–), credited to the Court and its official reporters | Oral argument tab on case pages and `#/arguments`: the transcript turn by turn with search, turns, words, question marks, cut-ins and hypotheticals per speaker, cases named at argument, each justice's distinctive words per Term, and a search of a Term's arguments; each turn linked to its PDF page (owner's decision Dec 18 2026, PLANS/duet-oral-argument.md) | `build_argument_analysis.py` |
+| Thorpe, *Federal and State Constitutions* (1909; Internet Archive public-domain OCR), Avalon Project, Wikisource | Historical state constitutions, 1776-1868 (`#/historic`) | `build_historic.py` |
+| justice.gov/olc opinions and *Op. O.L.C.* volumes; *Official Opinions of the Attorneys General* (Internet Archive, HathiTrust); U.S. government works | Executive opinions reader (`#/executive`) | `executive_sources.py` (fetch to cache), `build_executive.py` |
+| CRS legal reports (crsreports.congress.gov, EveryCRSReport; U.S. government works) | Longer constitutional CRS reports (`#/library/crs`) | `crs_legal.py` |
+| CourtListener public citations dump | Decision below for Supreme Court cases from state and district courts (`docs/data/sc-below.js`, reviewed list in `data/decision-below.tsv`) | `decision_below.py` |
 
 `scripts/sources.tsv` lists the journals. `scripts/guide.json` defines the guide topics and their landmark cases. `scripts/yt_queries.tsv` defines the lecture searches.
 
