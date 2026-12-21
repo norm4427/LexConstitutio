@@ -33,8 +33,8 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
 4. **Opinion reader coverage (M).** 14,001 of 29,116 cases have text (Dec 21). The Caselaw Access Project download stays
    skipped (robots.txt), so about 14,600 older opinions have no text for now.
 5. **Circuit courts phase 4 and older years (L).** En banc and unpublished labels, quoted tests and the decision watchlist are live (Dec 21). The split "likelihood" score was removed Dec 21 (backtest AUC 0.51, no better than chance). Left: older years (Major Project on the Storyboard).
-6. **Doctrine evolution and argument maps (L).** "How the test changed" is live for 12 doctrines and argument maps are
-   being added in batches (Dec 21; live list: ARGMAPS in docs/app-doctrines.js). Left: argument maps for the other doctrines.
+6. **Doctrine evolution (L).** "How the test changed" is live for 12 doctrines. Argument maps are live for all 34 main
+   doctrines and five smaller ones (Dec 21). Left: "How the test changed" for the other main doctrines.
 7. **Structured article summaries (M, local model).** Thesis, arguments, method, key authorities, criticisms, each line
     linked to its source passage. Comes after the current abstracts and tags jobs.
 8. **Interpretive-method tags (L, local model).** Mark opinion passages as text, history, structure, precedent,

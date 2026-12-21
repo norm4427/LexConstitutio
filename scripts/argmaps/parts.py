@@ -11,6 +11,9 @@ PDF_CASES = {
     '1989/88-1213': None,        # Smith: the opinions are run together
     '2004/03-633': None,         # Roper: no text on the site
     '2019/18-5924': 'https://www.supremecourt.gov/opinions/19pdf/18-5924_n6io.pdf',   # Ramos: run together
+    '1999/99-5525': None,        # Dickerson: no text on the site
+    '2007/06-1195': None,        # Boumediene: the opinions are run together
+    '2018/17-1702': 'https://www.supremecourt.gov/opinions/18pdf/17-1702_h315.pdf',   # Halleck: run together
 }
 
 KINDS = [

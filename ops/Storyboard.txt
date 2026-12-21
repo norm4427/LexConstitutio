@@ -53,8 +53,7 @@ Items 1-28 are all live (the last eight merged Dec 21). New ones start at 29. Op
    Cooley's Constitutional Limitations (1868), Pomeroy's Introduction to Constitutional Law (1868) and Reconstruction parts
    7-13 because the scans' text was garbled. Find a cleaner scan or transcription and proofread it against page images.
 Items 30-33 come from the Dec 20 data brainstorm (ideas 13, 14 and 11) and the Dec 21 storyboard review (owner's go-ahead
-Dec 21). Claude Code is working on page speed (articles.js loading and the search model), argument maps
-(docs/data/argument-maps.js) and the state constitution reader for MA, NH, VT, NJ, VA, GA, SC and DE: don't edit those
+Dec 21). Claude Code is working on page speed (articles.js loading and the search model) and the state constitution reader for MA, NH, VT, NJ, VA, GA, SC and DE: don't edit those
 files. Claude Code also has the state administrative code builds queued, so item 33 checks sources only.
 30. Timelines for a clause or doctrine (antigravity/timelines): one timeline per clause and per doctrine that merges, by
    year, what the site already has: drafting history (clause-history.js), proposed amendments and ratification, historical
@@ -119,13 +118,11 @@ PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks
 Features track
 1. move bulk files to R2 (M): docs/ is about 0.9 GB of GitHub Pages' 1 GB. Left: the upload route (owner step above),
    then move the biggest files (articles.js, the in-browser search model) to R2.
-2. argument maps for more doctrines (L, cloud): in progress since Dec 21, published in batches; the live list is
-   ARGMAPS in docs/app-doctrines.js.
-3. statute history and legislative history: full Code run (L, PC; pilot titles live).
-4. oral argument: move the vote models to the new transcript extraction (S to M, PC).
-5. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
-6. full-text search over article texts, only where reuse is licensed (M).
-7. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
+2. statute history and legislative history: full Code run (L, PC; pilot titles live).
+3. oral argument: move the vote models to the new transcript extraction (S to M, PC).
+4. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
+5. full-text search over article texts, only where reuse is licensed (M).
+6. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
    another free source turns up.
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
