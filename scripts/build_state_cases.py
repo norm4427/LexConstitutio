@@ -337,6 +337,21 @@ RX_STWEAK = re.compile(r"\b(?:the|our) constitution\b(?! of the United States)|\
 RX_STNEG = re.compile(r"\bno (?:fairly debatable )?constitutional question (?:is |was |being |has been )?(?:involved|presented|raised)|there being no constitutional question|does not (?:involve|present) a (?:fairly debatable )?constitutional question", re.I)
 
 
+# "art. I, § 8, of the Constitution of the United States", "the Federal Constitution, art. I, § 8": a provision with a federal
+# constitution named right beside it belongs to that one, not the state's, unless the state reference itself sits between them
+RX_FEDCONST = re.compile(r"\b(?:Constitution of the United States|United States Constitution|U\.\s?S\.\s?Const\.?|Federal Constitution|"
+                         r"federal constitution|Constitution of the U\.\s?S\.)", re.I)
+
+
+def federal_prov(win, pm, hs, he):
+    for f in RX_FEDCONST.finditer(win):
+        if f.end() <= pm.start() and pm.start() - f.end() <= 40 and not (f.end() <= hs < pm.start()):
+            return True
+        if f.start() >= pm.end() and f.start() - pm.end() <= 40 and not (pm.end() <= hs < f.start()):
+            return True
+    return False
+
+
 def st_analyze(st, t):
     """State-constitution tally: named references (and provisions cited to an unnamed "constitution"), the articles and
     sections they cite ('1970 1.2' = 1970 constitution, art. I, sec. 2; or a label such as 'pt. 1, art. 12' where the state's
@@ -370,13 +385,19 @@ def st_analyze(st, t):
     hits = [m for m in RX_STCONST[st].finditer(t2)] + [m for m in RX_STCITE.finditer(t2)]
     for m in hits:
         n += 1
-        win = t2[max(0, m.start() - 90):m.end() + 90]
+        w0 = max(0, m.start() - 90)
+        win = t2[w0:m.end() + 90]
         p = pre(m.start(), m.end() + 20)
+        hs, he = m.start() - w0, m.end() - w0
         for pm in RX_STPROV.finditer(win):
+            if federal_prov(win, pm, hs, he):
+                continue
             a = pm.group(1).upper()
             a = str(bc().roman(a)) if RX_ROM.match(a) else a
             prov[f"{p}{a}.{pm.group(2)}"] += 1
         for pm in RX_STPROV2.finditer(win):
+            if federal_prov(win, pm, hs, he):
+                continue
             a = pm.group(2).upper()
             a = str(bc().roman(a)) if RX_ROM.match(a) else a
             prov[f"{p}{a}.{pm.group(1)}"] += 1
@@ -587,6 +608,63 @@ def author_of(r, text_head=''):
     return author_label(m.group(1)) if m else ''
 
 
+def _name_key(n):
+    return re.sub(r'[^a-z0-9]', '', (n or '').lower())
+
+
+def merge_twins(cases, flags):
+    """CourtListener sometimes holds one decision twice: a Harvard (CAP) record and one from the court's own site
+    ("90263" and "90263 Rel"), or the same reporter page in two scans. Two records are one decision when they share the
+    date and the full case name and also a reporter citation or a docket number, or when one has no citation and no
+    docket number disagrees. The record
+    with a citation (then more opinion text) is kept; the other's citation links and constitutional flag move to it."""
+    groups = collections.defaultdict(list)
+    for r in cases:
+        groups[(r.get('date') or '', _name_key(r.get('name')))].append(r)
+    twin = {}
+    for (d, nk), rs in groups.items():
+        if len(rs) < 2 or not d or not nk:
+            continue
+        rs = sorted(rs, key=lambda r: (0 if r.get('cite') else 1, -len(r.get('ops') or []),
+                                       int(r['id']) if str(r['id']).isdigit() else 0))
+        kept = []
+        for r in rs:
+            dk = re.sub(r'\D', '', r.get('docket') or '')
+            for k in kept:
+                kdk = re.sub(r'\D', '', k.get('docket') or '')
+                # the same docket: equal digits, or one is the other with a prefix ("1220536" / "220536"); a record
+                # with no citation joins only when the dockets don't disagree ("No. 285, 2024" and "327, 2024" are two cases)
+                same_dk = bool(dk and kdk and (dk == kdk or (min(len(dk), len(kdk)) >= 5 and (dk.endswith(kdk) or kdk.endswith(dk)))))
+                if (set(r.get('cites') or []) & set(k.get('cites') or [])) or same_dk or (not r.get('cites') and not (dk and kdk)):
+                    twin[str(r['id'])] = str(k['id'])
+                    break
+            else:
+                kept.append(r)
+    if not twin:
+        return cases, flags, 0
+    byid = {str(r['id']): r for r in cases}
+    for t, k in twin.items():
+        to = byid[k].setdefault('to', {})
+        for x, c in (byid[t].get('to') or {}).items():
+            to[x] = to.get(x, 0) + c
+        ft, fk = flags.get(t), flags.get(k)
+        if ft and ft[0] and not (fk and fk[0]):
+            flags[k] = ft
+    out = []
+    for r in cases:
+        if str(r['id']) in twin:
+            continue
+        if r.get('to'):
+            to = {}
+            for x, c in r['to'].items():
+                x = twin.get(x, x)
+                if x != str(r['id']):
+                    to[x] = to.get(x, 0) + c
+            r['to'] = to
+        out.append(r)
+    return out, flags, len(twin)
+
+
 def do_index(st):
     cfg = STATES[st]
     B = bc()
@@ -594,6 +672,9 @@ def do_index(st):
     cases = load_cases(st)
     meta_p = os.path.join(ROOT, st, 'meta.json')
     smeta = json.load(open(meta_p, encoding='utf-8')) if os.path.exists(meta_p) else {}
+    cases, flags, ntw = merge_twins(cases, flags)
+    if ntw:
+        log(f'index: {ntw} duplicate records of the same decision merged')
     meta = {str(r['id']): r for r in cases}
     # citation network among the court's own decisions (CourtListener's citation links in the opinion text)
     cited_by = collections.defaultdict(collections.Counter)

@@ -618,13 +618,30 @@
     return `${au ? au + ', ' : ''}${a.t}, ${a.v ? a.v + ' ' : ''}${ABBR[a.j] || journalById[a.j]?.name || ''} ${a.fp ? a.fp + ' ' : ''}${a.y ? '(' + a.y + ')' : ''}.`.replace(/\s+\./, '.');
   }
 
-  function viewArticle(id) {
-    const a = byId.get(id);
+  /* Fast first view of an article page. The full page waits for data/articles.js (about 11 MB gzipped, a minute on a slow
+     phone connection); a small file, data/art/<xx>.js (scripts/build_article_shards.py), holds the article's own record,
+     its citation percentile and more by its first author, so the page is drawn at once. viewArticle draws it again with
+     related articles when the list arrives. The file is picked by the FNV-1a hash of the id, as in the build script. */
+  const articleShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
+  function articlePreview(id, token) {
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading the article…</p></div>';
+    const k = articleShard(id);
+    loadData('art/' + k, 'ART_S_' + k).then(D => {
+      const r = D && D[id];
+      if (!r || token !== routeToken || haveArticles) return;
+      const a = Object.assign({ a: [], tp: [], kw: [] }, r);
+      a._t = a.t.toLowerCase();
+      viewArticle(id, a);
+    }).catch(() => {});   // no small file: the spinner stays until the full list arrives
+  }
+  function viewArticle(id, pre) {
+    const a = pre || byId.get(id);
     if (!a) return viewNotFound();
     const j = journalById[a.j];
-    const rel = related(a);
-    const moreBy = a.a.length ? (authorIndex.get(normName(a.a[0]))?.items || []).filter(b => b !== a).slice(0, 4) : [];
-    app.innerHTML = `<div class="fade-in"><div class="article">
+    const rel = pre ? [] : related(a);
+    const moreBy = pre ? (a._mb || []).map(([bid, t, bj, y]) => ({ id: bid, t, j: bj, y }))
+      : a.a.length ? (authorIndex.get(normName(a.a[0]))?.items || []).filter(b => b !== a).slice(0, 4) : [];
+    app.innerHTML = `<div class="${pre ? '' : 'fade-in'}"><div class="article"${pre ? ' id="art-preview" aria-busy="true"' : ''}>
       <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="${hashFor('search', { j: a.j })}">${esc(j?.name)}</a>${a.y ? `<span>/</span><span>${a.y}</span>` : ''}</div>
         <h1>${esc(a.t)}</h1>
@@ -696,7 +713,7 @@
         el.hidden = false;
       }).catch(() => {});
     }
-    if (window.LexResearch) LexResearch.relatedArticles(a, document.getElementById('art-related'));   // shared cases, topics and citers (app-research.js)
+    if (window.LexResearch && !pre) LexResearch.relatedArticles(a, document.getElementById('art-related'));   // shared cases, topics and citers (app-research.js)
     document.getElementById('article-csl').onclick = () => LexResearch.downloadArticles([a]);
     let mode = 'bb';
     app.querySelectorAll('[data-cite]').forEach(b => b.addEventListener('click', () => {
@@ -1919,9 +1936,12 @@
       </div>
       <p class="attrib">Authorship from the Supreme Court Database (Spaeth et al.) and the Court's opinions. Ranked by later Supreme Court citations from the Caselaw Access Project (Harvard Law School Library), whose data runs to about 2020, and from CourtListener (Free Law Project) for later decisions.</p>
       <div id="justice-profile"></div>
+      <div id="justice-argument"></div>
       <div id="justice-ratings"><p class="muted-line"><span class="spinner sm"></span> Loading ratings…</p></div>
     </div></div>`;
     const tk = routeToken;
+    /* words, questions and cut-ins at oral argument, Term by Term, October Term 2004 on (app-argument.js, data/argstats-terms.js) */
+    { const el = document.getElementById('justice-argument'); loadScriptOnce('app-argument.js').then(() => { if (tk === routeToken && el.isConnected) window.LexArgument.mountJustice(el, j); }).catch(() => el.remove()); }
     /* positions by doctrine, most-quoted passages, later treatment (app-justice-profile.js, data/justice-profiles/) */
     { const el = document.getElementById('justice-profile'); loadScriptOnce('app-justice-profile.js').then(() => { if (tk === routeToken && el.isConnected) window.LexJusticeProfile.mount(el, j, { V, S, I }); }).catch(() => el.remove()); }
     Promise.all([ext(), loadData('ratings', 'RATINGS'), isSitting(j) ? loadData('models', 'MODELS').catch(() => null) : Promise.resolve(null)])
@@ -1958,6 +1978,36 @@
 
   /* "Studied in" on a case page: the course outline weeks, Guide topics, doctrine sections and flashcard decks that take up
      the case, from data/learn-links.js (scripts/build_learn_links.py). Hidden when the case is not in Learning. */
+  /* "Doctrines" on a case page: the research doctrine pages (#/doctrines/<id>) that list the case, and the side (camp) it
+     took where the doctrine page names one, from data/case-doctrines/<x>.js (scripts/build_case_doctrines.py, which turns
+     the case lists in data/doctrines.js around) and the names in data/doctrines-index.js. The case's leading-case rows come
+     first; rows that rest only on a topic tag, a Supreme Court Database issue, a name in the summary or a broad Advanced
+     doctrine section shared by several pages go under "Also listed on". Hidden when no doctrine page lists the case. */
+  const DOC_WHY = [[1, 'Leading case'], [8, 'Named in the summary'], [16, 'Key case in a broader study section'], [2, 'Topic tag (AI)'], [4, 'Supreme Court Database issue']];
+  function mountCaseDoctrines(el, id) {
+    if (!el) return;
+    const tk = routeToken, k = caseShard(id)[0];
+    Promise.all([loadData('case-doctrines/' + k, 'CASE_DOC_' + k), loadData('doctrines-index', 'DOCTRINES_INDEX')]).then(([R, X]) => {
+      const rows = R && R[id];
+      if (!rows || !rows.length || tk !== routeToken || !el.isConnected) return;
+      const byId = new Map(X.d.map(d => [d[0], d]));
+      const why = b => (DOC_WHY.find(([bit]) => b & bit) || [0, ''])[1];
+      const side = sd => sd.map(([, name, note, kind]) => `${note ? esc(note) : 'Side'}: ${esc(name)}${kind === 'ai' ? ' <span class="dc-ai" title="Camp assigned by AI from the case summary and shown on the doctrine page; may contain errors.">AI</span>' : ''}`).join('; ');
+      const li = ([did, b, sd]) => {
+        const d = byId.get(did);
+        if (!d) return '';
+        const parent = d[6] && byId.get(d[6]);
+        const m = [why(b), sd ? side(sd) : ''].filter(Boolean).join(' · ');
+        return `<li><a class="t" href="#/doctrines/${esc(did)}">${esc(d[1])}</a>${parent ? ` <span class="muted">in ${esc(parent[1])}</span>` : ''}${m ? `<div class="m">${m}</div>` : ''}</li>`;
+      };
+      const main = rows.filter(r => (r[1] & 1) || r[2]).map(li).filter(Boolean), rest = rows.filter(r => !((r[1] & 1) || r[2])).map(li).filter(Boolean);
+      if (!main.length && !rest.length) return;
+      el.innerHTML = `<h4 title="Research doctrine pages that list this case, with the side the case took where the page names one">Doctrines</h4>
+        ${main.length ? `<ul class="mini-list">${main.join('')}</ul>` : ''}
+        ${rest.length ? `<div class="lrn-more"><details${main.length ? '' : ' open'}><summary>${main.length ? 'Also listed on ' : 'Listed on '}${rest.length} doctrine page${rest.length === 1 ? '' : 's'}</summary><ul class="mini-list">${rest.join('')}</ul></details></div>` : ''}`;
+      el.hidden = false;
+    }).catch(() => {});
+  }
   function mountCaseLearn(el, id) {
     if (!el) return;
     const tk = routeToken;
@@ -2072,13 +2122,26 @@
           ${(() => { const m = I && I.c[c.id]; return m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''; })()}
           <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
         </dl><div id="case-below" hidden></div><div id="case-usc" hidden></div><div id="case-subj" hidden></div><div id="case-vote"></div></div>
+        <div class="panel lrn-panel" id="case-doctrines" hidden></div>
         <div class="panel lrn-panel" id="case-learn" hidden></div>
         <div class="panel" id="case-opinions" hidden><h4>Opinions</h4><ul class="mini-list"></ul></div>
         <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case →</a></div>
+        <div class="panel lrn-panel" id="case-analogues" hidden></div>
       </aside>
     </div></div>`;
 
     if (window.LexCasebooks) LexCasebooks.mountCase(document.getElementById('case-cb'), c);   // "Add to casebook" (app-casebooks.js)
+    // the historical analogue finder's subjects that name this case as a leading case (data/analogue-links.js)
+    { const el = document.getElementById('case-analogues'), tk = routeToken;
+      loadData('analogue-links', 'ANALOGUE_LINKS').then(X => {
+        const ids = X && X.c[c.id];
+        if (!ids || tk !== routeToken || !el || !el.isConnected) return;
+        el.innerHTML = `<h4 title="Subjects of the historical analogue finder that list this case as a leading case">Historical laws</h4>
+          <ul class="mini-list">${ids.filter(k => X.s[k]).map(k => `<li><a class="t" href="${hashFor('analogues', { s: k })}">${esc(X.s[k][0])}</a><div class="m">${fmt(X.s[k][1])} founding-era enactment${X.s[k][1] === 1 ? '' : 's'}</div></li>`).join('')}</ul>
+          <p class="muted-line" style="font-size:12px;margin:6px 0 0">From the <a href="#/analogues">historical analogue finder</a>, which sorts the founding-era enactments by subject.</p>`;
+        el.hidden = false;
+      }).catch(() => {});
+    }
     // "Copy citation" in Bluebook form (app-bluebook.js); a selection in the Opinion tab adds a pin cite. When the case list
     // has no U.S. Reports cite yet, the opinion file's cite (preliminary print) is used once it loads.
     let usCite = '';
@@ -2094,6 +2157,7 @@
         }).catch(() => {});
       }
     }
+    mountCaseDoctrines(document.getElementById('case-doctrines'), c.id);   // doctrine pages that list the case (data/case-doctrines/)
     mountCaseLearn(document.getElementById('case-learn'), c.id);   // where the case is studied in Learning (data/learn-links.js)
     if (+c.t >= 2021 && c.dec) {
       const slot = document.getElementById('case-revisions');
@@ -2838,6 +2902,12 @@
   }
 
   /* ------------------------------------------------------------ advanced doctrine */
+  /* Learning to the research doctrine pages (#/doctrines/<id>) that draw on a Guide topic or an Advanced doctrine section:
+     data/doctrine-learn.js (scripts/build_doctrine_learn.py, the doctrine pages' own Guide and section lists turned
+     around) with names and counts from data/doctrines-index.js. Resolves to [null, null] when either is missing. */
+  const doctrineLearn = () => Promise.all([loadData('doctrine-learn', 'DOCTRINE_LEARN'), loadData('doctrines-index', 'DOCTRINES_INDEX')]).catch(() => [null, null]);
+  const researchLinks = (ids, X) => (ids || []).map(id => X.d.find(d => d[0] === id)).filter(Boolean)
+    .map(d => `<a href="#/doctrines/${esc(d[0])}">${esc(d[1])}</a> <span class="muted">${fmt(d[4])} cases · ${fmt(d[5])} articles</span>`).join(' · ');
   function viewDoctrine(partId, secId) { withData([['advanced', 'ADVANCED'], ['quizzes', 'QUIZZES'], ['commentary', 'COMMENTARY']], (A, Q, C) => renderDoctrine(A, partId, secId, Q, C)); }
   // In-depth commentary from the Constitution Annotated (CRS, Library of Congress; public domain)
   function commentaryHtml(C, secId) {
@@ -2899,6 +2969,16 @@
     </div></div>`;
     const go = id => { const el = document.getElementById('sec-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     app.querySelectorAll('[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', `#/doctrine/${p.id}/${a.dataset.sec}`); go(a.dataset.sec); }));
+    // the research doctrine pages that draw on each section (data/doctrine-learn.js, scripts/build_doctrine_learn.py)
+    doctrineLearn().then(([DL, X]) => {
+      if (!DL || !X) return;
+      for (const sec of p.sections) {
+        const ids = DL.a[`${p.id}/${sec.id}`], h = ids && app.querySelector(`#sec-${sec.id} .doc-h`);
+        if (!h || !h.isConnected || h.nextElementSibling?.classList.contains('doc-research')) continue;
+        const links = researchLinks(ids, X);
+        if (links) h.insertAdjacentHTML('afterend', `<p class="doc-research">Research page${ids.length > 1 ? 's' : ''}: ${links}</p>`);
+      }
+    });
     app.querySelector('[data-adv]').addEventListener('click', e => { e.preventDefault(); location.hash = '#/guide'; setTimeout(() => document.getElementById('advanced')?.scrollIntoView(), 300); });
     // case names in the doctrine text link to their case pages, as scripts/build_learn_links.py matched them (data/learn-links.js)
     { const tk = routeToken; loadData('learn-links', 'LEARN_LINKS').then(L => {
@@ -3007,6 +3087,7 @@
           <li><a class="t" href="${hashFor('impact', { topic: t.topics[0] })}">Most cited in this area</a><div class="m">Ranked by citations</div></li>
           ${t.wex ? `<li><a class="t" href="${esc(t.wex)}" target="_blank" rel="noopener">Cornell LII Wex entry ↗</a><div class="m">Legal encyclopedia</div></li>` : ''}
         </ul></div>
+        <div class="panel" id="guide-doctrines" hidden></div>
         <div class="panel"><h4>All beginner topics</h4><ul class="mini-list toc">${G.topics.map(x => `<li><a class="t ${x.id === id ? 'cur' : ''}" href="#/guide/${x.id}">${esc(x.title)}</a></li>`).join('')}</ul></div>
       </aside>
     </div></div>`;
@@ -3014,6 +3095,16 @@
     mountCarousel(t.videos, t.id);
     glossify(app.querySelectorAll('.glossable p, .guide-tagline'));
     mountGuideNarration(id);
+    { const el = document.getElementById('guide-doctrines'), tk = routeToken;   // research doctrine pages on this topic
+      doctrineLearn().then(([DL, X]) => {
+        const ids = DL && X && DL.g[t.id];
+        if (!ids || tk !== routeToken || !el || !el.isConnected) return;
+        const items = ids.map(id => X.d.find(d => d[0] === id)).filter(Boolean);
+        if (!items.length) return;
+        el.innerHTML = `<h4>Research page${items.length > 1 ? 's' : ''}</h4><ul class="mini-list">${items.map(d => `<li><a class="t" href="#/doctrines/${esc(d[0])}">${esc(d[1])}</a><div class="m">${fmt(d[4])} cases · ${fmt(d[5])} articles</div></li>`).join('')}</ul>`;
+        el.hidden = false;
+      });
+    }
   }
 
   /* ------------------------------------------------------------ glossary: hover definitions for legal terms */
@@ -3514,9 +3605,18 @@
     caseMap(S);
     const sel = params.get('c') || '';
     const mode = params.get('mode') === 'dict' ? 'dict' : 'clauses';
-    const clause = K.clauses.find(c => c.id === sel);
     const byUnit = {};
     for (const c of K.clauses) (byUnit[c.unit] = byUnit[c.unit] || []).push(c);
+    // ?c= also takes a constitution key (a1s8c3, am4, am14s1, or an alias such as a1s1 or am14), as the circuit decision
+    // and split pages link (data/clause-xwalk.js): a key with one clause opens that clause; a key with several (Amendment I)
+    // scrolls to the text and marks it, so the reader picks the clause
+    let clause = K.clauses.find(c => c.id === sel), hitUnit = '';
+    if (!clause && sel) {
+      const al = K.units.find(u => u.alias === sel);
+      const key = byUnit[sel] ? sel : al ? al.id : byUnit[sel + 's1'] ? sel + 's1' : '';
+      if (key && byUnit[key].length === 1) clause = byUnit[key][0];
+      else if (key) hitUnit = key;
+    }
     const go = patch => { const p = { c: sel, mode: mode === 'dict' ? 'dict' : '' }; Object.assign(p, patch); location.hash = hashFor('corner/constitution', p); };
     // a unit's text with its clauses marked (or, in dictionary mode, every word clickable)
     const unitHtml = u => {
@@ -3549,7 +3649,7 @@
         <div class="ac-signers">${C.signers.map(s => `<div class="ac-signer${s.state ? '' : ' pres'}">${s.state ? `<h4>${esc(s.state)}</h4>` : ''}${s.names.map(n => typeof n === 'string' ? `<span>${esc(n)}</span>` : n.full ? `<span>${esc(n.full)}<small>signed “${esc(n.sig)}”</small></span>` : `<span>${esc(n.sig)}</span>`).join('')}${s.role ? `<em>${esc(s.role)}</em>` : ''}</div>`).join('')}</div>
       </section>`;
     };
-    const textHtml = groups.map(g => `<section class="ac-group"><h2>${esc(g.name)}</h2>${g.units.map(u => `<div class="ac-unit" id="u-${u.id}">
+    const textHtml = groups.map(g => `<section class="ac-group"><h2>${esc(g.name)}</h2>${g.units.map(u => `<div class="ac-unit${u.id === hitUnit ? ' ac-hit' : ''}" id="u-${u.id}">
         ${/^Amendment/.test(u.label) && g.name !== u.label && (!/Section/.test(u.label) || /Section 1$/.test(u.label)) ? `<h3>${esc(u.label.replace(/, Section \d+$/, ''))}</h3>` : ''}
         ${shortLabel(u) ? `<span class="ac-loc">${esc(shortLabel(u))}</span>` : ''}<p>${unitHtml(u)}</p></div>`).join('')}</section>${g.name === 'Article VII' ? closingHtml() : ''}`).join('');
     app.innerHTML = `<div class="fade-in">
@@ -3573,11 +3673,13 @@
     if (jump) jump.addEventListener('change', () => { if (jump.value) go({ c: jump.value }); });
     const close = document.getElementById('ac-close');
     if (close) close.addEventListener('click', () => go({ c: '' }));
+    if (hitUnit) { const el = document.getElementById('u-' + hitUnit); if (el) setTimeout(() => el.scrollIntoView({ block: 'center' }), 180); }
     if (clause) {
       const el = document.getElementById('u-' + clause.unit);
       if (el) setTimeout(() => { const r = el.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center' }); }, 180);   // after the router restores scroll
       app.querySelectorAll('[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-' + a.dataset.sec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
       loadScriptOnce('app-clause-history.js').then(() => window.LexClauseHistory && LexClauseHistory.mount(clause.id)).catch(() => {});   // Drafting history section (1787 Convention)
+      loadScriptOnce('app-clause-hub.js').then(() => window.LexClauseHub && LexClauseHub.mount(clause.id)).catch(() => {});   // Connected: doctrines, splits, pending cases, early laws
     }
     if (mode === 'dict') mountWordInspector(K);
   }
@@ -4819,7 +4921,8 @@
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
     if (navKey === 'search') top.value = params.get('q') || ''; else if (navKey !== 'search') top.value = '';
-    const full = ['search', 'article', 'author', 'impact'].includes(seg[0])
+    // the site-wide search (app-search.js) has articles in its own index; only the Articles page needs the full list
+    const full = (['search', 'article', 'author', 'impact'].includes(seg[0]) && !(seg[0] === 'search' && window.LexSmart?.wants(params)))
       || (seg[0] === 'ask' && !!params.get('q')?.trim())
       || (seg[0] === 'saved' && !['trail', 'recent'].includes(params.get('tab')));
     // These pages show bibliographic links or selected cards without searching abstracts.
@@ -4827,6 +4930,17 @@
       || (seg[1] && ['guide', 'doctrines'].includes(seg[0]))
       || (seg[0] === 'syllabi' && parseInt(seg[2], 10) > 0)
       || (path === 'corner/constitution' && params.get('c'));
+    // an article page draws at once from its own small file and is drawn again in full when the article list arrives
+    if (seg[0] === 'article' && !haveArticles) {
+      const token = routeToken, id = decodeURIComponent(seg.slice(1).join('/'));
+      articlePreview(id, token);
+      ensureArticles(true).then(() => { if (token === routeToken) viewArticle(id); }).catch(() => {
+        if (token !== routeToken || document.getElementById('art-preview')) return;
+        app.innerHTML = '<div class="prose"><h1>Could not load articles</h1><button class="btn btn-primary" id="retry-load">Try again</button></div>';
+        document.getElementById('retry-load').onclick = route;
+      });
+      return;
+    }
     if ((full && !haveArticles) || (refs && !haveRefs)) {
       const token = routeToken;
       app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading articles…</p></div>';

@@ -53,12 +53,13 @@
 .sx-list.sx-full { grid-template-columns: 1fr; }
 .sx-row { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-radius: 10px; text-decoration: none; color: var(--ink); }
 .sx-row:hover { background: rgba(127,127,127,.1); }
-.sx-row .sx-tx b { white-space: normal; }
+.sx-row .sx-tx b { white-space: normal; overflow-wrap: anywhere; }
+.sx-list > li, .sx-row .sx-tx { min-width: 0; }
 @media (max-width: 700px) {
   .sx-dd { min-width: 0; max-height: 60vh; }
   .sx-wrap { padding: 12px 14px 50px; }
   .sx-best { flex-direction: column; padding: 16px; }
-  .sx-list { grid-template-columns: 1fr; }
+  .sx-list { grid-template-columns: minmax(0, 1fr); }
   .sx-kind { display: none; }
   .sx-refine { max-width: none; }
 }

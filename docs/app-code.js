@@ -718,7 +718,9 @@
           ${s._regs ? `<li><a class="t" href="${secHref(t, k, '', 'regs')}">Regulations issued under it (${s._regs.split(/[,;]/).length} CFR parts)</a></li>` : ''}
           ${cr || J ? '' : `<li><a class="t" href="https://www.ecfr.gov/search?search%5Bquery%5D=${encodeURIComponent(t + ' U.S.C. ' + k)}" target="_blank" rel="noopener">Search the eCFR for it ↗</a></li>`}
         </ul></div>
+        ${J || cr ? '' : '<div class="panel code-splits" id="code-splits" hidden></div>'}
       </aside></div></div>`;
+    if (!J && !cr) mountSplits(document.getElementById('code-splits'), t, k);
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
     mountToc(O, f, t, k, L);
     if (tab === 'text' && window.LexFocus) {
@@ -739,6 +741,24 @@
         .catch(e => { pane.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
     }
     paneText(pane, t, k, s, sub, cnt);
+  }
+  /* Circuit splits about this section (data/split-links.js, scripts/build_split_links.py): splits whose question or sides
+     cite the section ("28 U.S.C. § 2254", "§ 1983"), and splits about a major statute (#/statutes) whose page leads with
+     this section ("Title IX" on 20 U.S.C. § 1681). Unresolved first, newest first; the rest are a link away. */
+  function mountSplits(el, t, k) {
+    if (!el) return;
+    const key = `${t}/${k}`;
+    C.loadData('split-links', 'SPLIT_LINKS').then(L => {
+      const acts = Object.keys(L.acts || {}).filter(a => L.acts[a][1] === key);
+      const rows = Object.entries(L.s).filter(([, r]) => (r[6] || []).includes(key) || (r[7] || []).some(a => acts.includes(a)))
+        .sort((a, b) => a[1][5] - b[1][5] || String(b[1][4]).localeCompare(String(a[1][4])));
+      if (!rows.length || !el.isConnected) return;
+      const why = r => (r[6] || []).includes(key) ? '' : ` · about the ${esc(L.acts[(r[7] || []).find(a => acts.includes(a))][0])}`;
+      el.innerHTML = `<h4>Circuit splits</h4><ul class="mini-list">${rows.slice(0, 5).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · circuits split ${esc(r[3])}${why(r)}</div></li>`).join('')}</ul>
+        ${rows.length > 5 ? `<a class="link-arrow" href="${hashFor('splits', { u: key })}">All ${fmt(rows.length)} →</a>` : ''}
+        <p class="muted-line code-splits-src">Courts of appeals that disagree on a question ${acts.length ? 'citing this section or about the Act it begins' : 'citing this section'}, from their published opinions; questions summarized by AI.</p>`;
+      el.hidden = false;
+    }).catch(() => {});
   }
   /* Contents side panel on section pages: the title's outline, opened at the current section. Open/closed is remembered;
      on wide screens it sits beside the page (the page shifts right), on narrow ones it slides over it. */
@@ -988,11 +1008,14 @@
     }).catch(() => {});
   }
 
-  /* the CFR parts a Supreme Court decision cites (scripts/build_cfr_links.py -> docs/data/cfr/cites/bycase.json), in a
+  // CFR citing lists (scripts/build_cfr_links.py, about 10 MB with the circuits) are served from the R2 mirror
+  // (build_cfr_links.py --upload -> opinions/cfr/cites/, the bucket with a CORS rule); the other CFR data files stay in docs/data/cfr/.
+  const cfrData = name => /^cfr\/cites\//.test(name) ? `https://opinions.lexconstitutio.com/${name}.json` : `data/${name}.json`;
+  /* the CFR parts a Supreme Court decision cites (scripts/build_cfr_links.py -> R2 cfr/cites/bycase.json), in a
      block of its own after the statutes */
   let cfrByCase = null;
   function cfrCited(el, id) {
-    (cfrByCase || (cfrByCase = fetch(`data/cfr/cites/bycase.json?v=${window.LC_VER || ''}`).then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(B => {
+    (cfrByCase || (cfrByCase = fetch(`${cfrData('cfr/cites/bycase')}?v=${window.LC_VER || ''}`).then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(B => {
       const rows = B[id];
       if (!rows || !rows.length || !el.isConnected || el.parentNode.querySelector('.code-case-cfr')) return;
       const chip = ([t, p, m, secs]) => secs && secs.length
@@ -1027,7 +1050,7 @@
       const hash = location.hash;
       return script('app-cfr.js?v=' + (window.LC_VER || ''), () => window.LexCFR)
         .then(viewCFR => location.hash === hash && viewCFR(seg, CFR, head, name =>
-          fetch('data/' + name + '.json?v=' + window.LC_VER).then(r => r.json())))
+          fetch(cfrData(name) + '?v=' + window.LC_VER).then(r => r.json())))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Reader unavailable. <a href="https://www.ecfr.gov/current">Browse the eCFR ↗</a></p>'; });
     }
     if (t === 'fedreg') {

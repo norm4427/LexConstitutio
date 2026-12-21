@@ -411,7 +411,7 @@ def same_appeal_review(ents, appeal, sc_dates):
 DECLINE = re.compile(r"\b(?:we |I )?(?:respectfully )?(?:disagree with|decline to (?:follow|adopt|extend)|part ways with|are not persuaded by|reject the (?:reasoning|approach|holding) (?:of|in))\b", re.I)
 
 
-ACTIVE = re.compile(r"^\S+\s+(?:the|a|an|our|its|his|her|their|this|that|these|those|any|prior|earlier|[a-z]+ing)\b", re.I)
+ACTIVE = re.compile(r"^\S+\s+(?:of|the|a|an|our|its|his|her|their|this|that|these|those|any|prior|earlier|[a-z]+ing)\b", re.I)
 
 
 def hist_kind(h):

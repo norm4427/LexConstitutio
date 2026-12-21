@@ -95,7 +95,7 @@
       if (!CI || !CI.total) return notYet('Federal courts of appeals');
       const ys = ORDER.map(k => [k, years(CI, k)[0]]).filter(x => x[1]);
       app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>Circuit courts</span>', 'Federal courts of appeals',
-        `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. <a href="#/circuits/judges">Browse the judges →</a>`)}
+        `${blurbCounts(CI, null)} Each has the full opinion, the panel and the Supreme Court cases it cites. <a href="#/circuits/judges">Browse the judges →</a> <a href="#/circuits/watchlist">Supreme Court decision watchlist →</a>`)}
         <div class="wrap cc-body"><p class="muted-line" style="margin:12px 0 0">${SRC}</p><div class="cc-grid">${ORDER.map(k => { const n = (CI.courts[k] || {}).n || 0; return `<a class="cc-court" href="#/circuit/${k}"><b>${esc(COURTS[k][0])}</b><span>${esc(COURTS[k][1])}</span><em>${n ? fmt(n) + ' decisions' : 'No decisions indexed'}</em></a>`; }).join('')}</div>
         <div class="section-head"><div><h2>Latest decisions</h2></div></div><div id="cc-latest"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div></div></div>`;
       const el = document.getElementById('cc-latest');
@@ -235,6 +235,7 @@
           </dl>
           <div id="cc-split" hidden></div>
           <div id="cc-cert" hidden></div>
+          <div id="cc-score" hidden></div>
           <div id="cc-usc" hidden></div>
           ${e.au && e.au.length ? `<h2 class="cc-h2">Oral argument</h2>${e.au.map(a => `<div class="cc-audio"><audio controls preload="none" src="${esc(a[2])}" title="${esc(e.n)}: oral argument"></audio><span class="muted">${a[1] ? Math.round(a[1] / 60) + ' min · ' : ''}<a href="${esc(a[3])}" target="_blank" rel="noopener">CourtListener ↗</a>${a[4] ? ` · <a href="${esc(a[4])}" target="_blank" rel="noopener">Court's file ↗</a>` : ''}</span></div>`).join('')}<p class="muted-line" style="font-size:13px">Recording made by the court (a federal government work, public domain), as mirrored by CourtListener.</p>` : ''}
           <div class="briefs">
@@ -255,6 +256,7 @@
       if (window.LexCite) { LexCite.pinSource = null; LexCite.button(document.getElementById('cc-cite'), citeFor); }
       mountSplit(document.getElementById('cc-split'), id);
       mountCert(document.getElementById('cc-cert'), id);
+      mountScore(document.getElementById('cc-score'), court, id);
       if (/^\d+$/.test(String(id))) loadScriptOnce('app-code.js').then(() => window.LexCode.mountCase(document.getElementById('cc-usc'), `${court}-${(e.d || '').slice(0, 4)}`, String(id))).catch(() => {});
       const scList = () => sc.length ? `<p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>` : '<p class="muted-line">The opinion text is not available.</p>';
       const opCtx = { file: `${R2}${court}/${y}/${id}`, loadScriptOnce, loadData };
@@ -296,7 +298,25 @@
   const short = k => (courtName(k) || k).replace(' Circuit', '');
   // splits.js, plus data/pending.js (scripts/build_pending.py): petitions and grants from the split's decisions, by docket record
   const loadSplits = () => Promise.all([loadData('splits', 'SPLITS'), loadData('pending', 'PENDING').catch(() => null),
-    loadData('split-signals', 'SPLIT_SIGNALS').catch(() => null), loadFlags()]).then(([D]) => D);
+    loadData('split-signals', 'SPLIT_SIGNALS').catch(() => null), loadFlags(), loadLinks()]).then(([D]) => D);
+  /* The clauses and doctrines a split is about (scripts/build_split_links.py -> data/split-links.js), named only when the
+     question or a side names them; with the clause crosswalk (data/clause-xwalk.js) for clause names and the doctrine index
+     for doctrine names. All optional: a split page draws without them. */
+  const loadLinks = () => Promise.all([loadData('split-links', 'SPLIT_LINKS'), loadData('clause-xwalk', 'CLAUSE_XWALK'),
+    loadData('doctrines-index', 'DOCTRINES_INDEX')]).catch(() => null);
+  const LK = () => (window.SPLIT_LINKS && window.CLAUSE_XWALK && window.DOCTRINES_INDEX) ? window.SPLIT_LINKS : null;
+  const linksOf = x => (LK() && LK().s[x.id]) || null;
+  // a clause slug ("free-speech") or, where the text names only the amendment, a constitution key ("am1")
+  const clauseLabel = c => { const X = window.CLAUSE_XWALK, r = X && X.c[c]; return r ? r[1] : clause(c); };
+  const doctrineName = d => ((window.DOCTRINES_INDEX && window.DOCTRINES_INDEX.d.find(r => r[0] === d)) || [d, d])[1];
+  function aboutRow(x) {
+    const l = linksOf(x);
+    if (!l) return '';
+    return `<div class="sp-about">${l[0].length ? `<span class="sp-about-h">Constitution</span>${l[0].map(c => `<a class="tag" href="${esc(hashFor('corner/constitution', { c }))}">${esc(clauseLabel(c))}</a>`).join('')}` : ''}
+      ${l[1].length ? `<span class="sp-about-h">Doctrine</span>${l[1].map(d => `<a class="tag" href="#/doctrines/${esc(d)}">${esc(doctrineName(d))}</a>`).join('')}` : ''}
+      ${(l[6] || []).length || (l[7] || []).length ? `<span class="sp-about-h">Statute</span>${(l[6] || []).map(u => `<a class="tag" href="#/code/${esc(u)}">${esc(u.replace('/', ' U.S.C. § '))}</a>`).join('')}${(l[7] || []).filter(a => !(l[6] || []).includes((LK().acts[a] || [])[1])).map(a => `<a class="tag" href="#/statutes/${esc(a)}">${esc((LK().acts[a] || [a])[0])}</a>`).join('')}` : ''}
+      <span class="sp-about-src" title="Matched from the words of the question and sides, which name the clause or doctrine. Splits that don't name one are left untagged.">From the question's wording</span></div>`;
+  }
   /* scripts/build_split_signals.py -> data/split-signals.js: s: split id -> {v points, i inputs, t each side's test}. A count of signals
      with its inputs shown, never a probability (PLANS/circuit-courts.md, "Likelihood scoring"; PLANS/duet-circuit-phase4.md). */
   const SG = () => window.SPLIT_SIGNALS || null;
@@ -334,10 +354,19 @@
     app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
     loadSplits().then(D => {
       const q = (params.get('q') || '').trim(), kind = params.get('kind') || '', stf = params.get('st') || '', cf = params.get('c') || '';
+      // ?d=<doctrine> and ?cl=<clause slug or key>: the splits tagged with it (a doctrine takes in its narrower doctrines;
+      // a key takes in the clauses under it), from the doctrine and clause pages
+      const df = LK() ? params.get('d') || '' : '', clf = LK() ? params.get('cl') || '' : '', uf = LK() ? params.get('u') || '' : '';
+      // ?u=<title>/<section>: splits citing the section, or about a major statute whose page leads with it (as on the Code page)
+      const uActs = uf ? Object.keys(LK().acts || {}).filter(a => LK().acts[a][1] === uf) : [];
+      const kids = df ? new Set([df, ...window.DOCTRINES_INDEX.d.filter(r => r[6] === df).map(r => r[0])]) : null;
+      const X = window.CLAUSE_XWALK, under = clf && X ? new Set([clf, ...(X.u[clf] || []), ...(X.c[clf] ? [X.c[clf][0]] : [])]) : null;
+      const tagged = x => { const l = linksOf(x); return (!kids || (l && l[1].some(d => kids.has(d)))) && (!under || (l && l[0].some(c => under.has(c))))
+        && (!uf || (l && ((l[6] || []).includes(uf) || (l[7] || []).some(a => uActs.includes(a))))); };
       const sort = params.get('sort') === 'sig' && SG() ? 'sig' : '';
-      const here = over => hashFor('splits', Object.assign({ q: q || undefined, kind: kind || undefined, st: stf || undefined, c: cf || undefined, sort: sort || undefined }, over));
+      const here = over => hashFor('splits', Object.assign({ q: q || undefined, kind: kind || undefined, st: stf || undefined, c: cf || undefined, d: df || undefined, cl: clf || undefined, u: uf || undefined, sort: sort || undefined }, over));
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-      const list = D.s.filter(x => (!kind || x.kind === kind) && (!stf || spSt(x) === stf) &&
+      const list = D.s.filter(x => tagged(x) && (!kind || x.kind === kind) && (!stf || spSt(x) === stf) &&
         (!cf || x.sides.some(sd => sd.c.includes(cf))) && words.every(w => [x.q, ...x.sides.map(sd => sd.p), ...x.ds.map(d => d[3])].join(' ').toLowerCase().includes(w)));
       if (sort) list.sort((a, b) => (sigOpen(b) ? (sigOf(b) || {}).v || 0 : -1) - (sigOpen(a) ? (sigOf(a) || {}).v || 0 : -1));
       const kc = {}; D.s.forEach(x => { kc[x.kind] = (kc[x.kind] || 0) + 1; });
@@ -347,6 +376,7 @@
           <div class="cc-tools"><form id="sp-form" class="cc-search"><input class="input" id="sp-q" type="search" value="${esc(q)}" placeholder="Search the questions, sides and cases…" aria-label="Search the splits"></form>
             <div class="seg" role="group" aria-label="Status">${[['', 'All'], ['open', 'Open'], ['petition', 'Petition pending'], ['pending', 'Before the Court'], ['resolved', 'Resolved']].map(([v, l]) => `<a href="${here({ st: v || undefined })}" class="${v === stf ? 'on' : ''}">${l}</a>`).join('')}</div>
             <select class="input sp-court" id="sp-c" aria-label="Circuit"><option value="">Any circuit</option>${ORDER.map(k => `<option value="${k}"${k === cf ? ' selected' : ''}>${esc(courtName(k))}</option>`).join('')}</select></div>
+          ${df || clf || uf ? `<div class="sp-about sp-filter"><span class="sp-about-h">Tagged</span>${df ? `<a class="tag on" href="${here({ d: undefined })}" title="Show all splits">${esc(doctrineName(df))} ✕</a>` : ''}${clf ? `<a class="tag on" href="${here({ cl: undefined })}" title="Show all splits">${esc(clauseLabel(clf))} ✕</a>` : ''}${uf ? `<a class="tag on" href="${here({ u: undefined })}" title="Show all splits">${esc(uf.replace('/', ' U.S.C. § '))} ✕</a>` : ''}<span class="sp-about-src">Only splits whose question or sides name it</span></div>` : ''}
           <div class="cc-clauses">${Object.keys(KIND).filter(k => kc[k]).map(k => `<a class="tag${k === kind ? ' on' : ''}" href="${here({ kind: k === kind ? undefined : k })}">${KIND[k]} <span class="n">${fmt(kc[k])}</span></a>`).join('')}</div>
           <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> split${list.length === 1 ? '' : 's'}</div>${SG() ? `<div class="seg sp-sort" role="group" aria-label="Order">${[['', 'Latest'], ['sig', 'Most review signals']].map(([v, l]) => `<a href="${here({ sort: v || undefined })}" class="${v === sort ? 'on' : ''}">${l}</a>`).join('')}</div>` : ''}</div>
           ${list.length ? `<div class="sp-list">${list.slice(0, 200).map(x => `<a class="sp-row" href="#/split/${esc(x.id)}">
@@ -407,6 +437,7 @@
         <div class="wrap cc-body">
           <div class="sp-row-top">${badge(x, 'Open split')}<span class="muted">${esc(KIND[x.kind] || '')} question · ${yrs.length ? (yrs[0] === yrs.at(-1) ? esc(yrs[0]) : esc(yrs[0]) + '–' + esc(yrs.at(-1))) : ''}</span></div>
           <p class="muted-line sp-note">Questions and side labels are AI-generated from the quoted passages.</p>
+          ${aboutRow(x)}
           <div class="sp-sides">${x.sides.map((sd, i) => { const ds = x.ds.filter(d => d[5] === i); return `<section class="sp-col sp-c${i % 4}"><h3>Side ${i + 1}</h3><p class="sp-pos">${esc(sd.p)}</p>
             <div class="sp-chips">${sd.c.length ? chips(sd, i) : '<span class="muted">No circuit named</span>'}</div>
             ${sideTest(x, i)}
@@ -439,6 +470,69 @@
       const l = L[String(id)];
       if (!l || !el.isConnected) return;
       el.innerHTML = `<div class="panel sp-on-case"><h4>Petition to the Supreme Court</h4><p>${certLine(l)}</p><p class="muted-line" style="font-size:12px">From the Supreme Court’s docket. <a href="#/petitions">All petitions</a></p></div>`;
+      el.hidden = false;
+    }).catch(() => {});
+  }
+
+  /* Supreme Court decision watchlist (scripts/build_cert_score.py -> data/cert-score.js): recent published decisions scored on
+     opinion and case features, shown as a multiple of the usual rate with the inputs that raise it.
+     w: [court, id, date, name, cite, multiple, percentile, [reasons], petition link or 0, constitutional, text read] */
+  const loadScore = () => loadData('cert-score', 'CERT_SCORE');
+  const multTxt = m => (m >= 10 ? String(Math.round(m)) : (Math.round(m * 10) / 10).toFixed(1).replace(/\.0$/, '')) + '×';
+  const pctTxt = n => n >= 100 ? 'the top 1%' : `the top ${Math.max(1, 100 - n)}%`;
+  const whyTags = (S, why) => why.map(k => `<span class="tag cs-why">${esc((S.labels || {})[k] || k)}</span>`).join('');
+  function scoreMethod(S) {
+    const t = S.test, m = t.model, d = t.draft, perK = x => x * 1000 >= 10 ? String(Math.round(x * 1000)) : (x * 1000).toFixed(1);
+    const usual = S.model.usual;
+    return `<p>The outcome is a linked Supreme Court decision within two years (730 days) of the circuit decision. A grant of certiorari alone does not count. The site may miss decisions it cannot link by reporter citation.</p>
+      <p>The model uses the court, parties, panel, constitutional provisions, earlier Supreme Court citations and language in the opinion, including discussion of a circuit split. It excludes the current split directory and petition status. Archived opinions may include later amendments or rehearing text.</p>
+      <p>Of ${fmt(S.model.n)} training decisions from ${S.model.trained[0]} to ${S.model.trained[1]}, ${fmt(S.model.hits)} had a linked decision within two years. The model’s recent baseline is about ${perK(usual)} in 1,000. A score of ${multTxt(10)} corresponds to about ${perK(usual * 10)} in 1,000.</p>
+      <p>For each test year from ${t.first} to ${t.last}, training used only earlier years with closed windows. The highest-ranked 5% included ${fmt(m.top5)} of ${fmt(t.hits)} linked decisions and the top 10% included ${fmt(m.top10)}, compared with ${fmt(d.top5)} and ${fmt(d.top10)} using constitutional questions and Supreme Court citation counts alone. Ranking quality (AUC) was ${m.auc.toFixed(3)} against ${d.auc.toFixed(3)}.</p>
+      <p class="muted">Petitions and their chance of review come from the Supreme Court’s docket (<a href="#/petitions">Petitions</a>); once a petition is filed, that chance is the better guide. Unpublished decisions are left out. ${esc(S.src)}. Updated ${esc(fmtDate(S.updated))}.</p>`;
+  }
+  /* #/circuits/watchlist?c=&st=&con=1 */
+  function viewWatchlist(params) {
+    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    Promise.all([loadScore(), loadCircuits()]).then(([S, CI]) => {
+      if (!S || !S.w) return notYet('Supreme Court decision watchlist');
+      const c = COURTS[params.get('c')] ? params.get('c') : '', st = ['none', 'P', 'G'].includes(params.get('st')) ? params.get('st') : '', con = params.get('con') === '1';
+      const here = over => hashFor('circuits/watchlist', Object.assign({ c: c || undefined, st: st || undefined, con: con ? '1' : undefined }, over));
+      const stOf = r => r[8] ? r[8][1] : 'none';
+      const list = S.w.filter(r => (!c || r[0] === c) && (!st || stOf(r) === st) && (!con || r[9]));
+      const n = k => S.w.filter(r => stOf(r) === k).length;
+      const row = r => {
+        const [court, id, d, name, cite, mult, pct, why, pet] = r;
+        const e = { i: id, d, n: name, c: cite };
+        return `<article class="card case-card cc-card cs-row">
+          <div class="card-meta"><span class="jn">${esc(courtName(court))}</span>${cite ? `<span>${esc(cite)}</span>` : ''}<span>Decided ${esc(fmtDate(d))}</span></div>
+          <h3><a href="${caseHref(court, e)}">${esc(name)}</a></h3>
+          <p class="cs-line"><b class="cs-mult" title="Estimated chance of a linked Supreme Court decision within two years, as a multiple of the usual rate">${multTxt(mult)}</b> the usual rate · ${pctTxt(pct)} of recent decisions${pet ? ` · ${certLine(pet)}` : ''}</p>
+          ${why.length ? `<div class="cs-whys">${whyTags(S, why)}</div>` : ''}</article>`;
+      };
+      app.innerHTML = `<div class="fade-in">${head(`<a href="#/scotus">Cases</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span><span>Supreme Court decision watchlist</span>`,
+        'Supreme Court decision watchlist',
+        `The score estimates the relative rate of a linked Supreme Court decision within two years. Petition status is shown separately. This list covers circuit decisions from the last ${Math.round((Date.parse(S.updated) - Date.parse(S.since)) / 864e5 / 30)} months. ${fmt(S.scored)} recent decisions scored; listed here are those at least twice the usual rate, plus any with a petition pending or granted. Computed, not editorial.`)}
+        <div class="wrap cc-body"><div class="cc-tools">
+          <div class="seg cc-years" role="group" aria-label="Petition" data-keep-scroll><a href="${here({ st: undefined })}" class="${st ? '' : 'on'}">All · ${fmt(S.w.length)}</a><a href="${here({ st: 'none' })}" class="${st === 'none' ? 'on' : ''}">No petition yet · ${fmt(n('none'))}</a><a href="${here({ st: 'P' })}" class="${st === 'P' ? 'on' : ''}">Petition pending · ${fmt(n('P'))}</a><a href="${here({ st: 'G' })}" class="${st === 'G' ? 'on' : ''}">Granted · ${fmt(n('G'))}</a></div>
+          <div class="seg cc-years" role="group" aria-label="Court" data-keep-scroll><a href="${here({ c: undefined })}" class="${c ? '' : 'on'}">All courts</a>${ORDER.map(k => `<a href="${here({ c: k })}" class="${k === c ? 'on' : ''}">${esc(courtName(k).replace(' Circuit', ''))}</a>`).join('')}</div>
+          <div class="cc-checks"><label class="check"><input type="checkbox" id="cs-con" ${con ? 'checked' : ''}> Constitutional only</label></div></div>
+          <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> decision${list.length === 1 ? '' : 's'}</div></div>
+          ${list.length ? `<div class="cards">${list.map(row).join('')}</div>` : '<div class="empty"><h3>No decisions found</h3><p>Try another court or petition status.</p></div>'}
+          <details class="panel cs-method"><summary><h4>How the score works and how well it did</h4></summary>${scoreMethod(S)}</details></div></div>`;
+      document.getElementById('cs-con').addEventListener('change', ev => { location.hash = here({ con: ev.target.checked ? '1' : undefined }); });
+      document.title = 'Supreme Court decision watchlist · Lex Constitutio';
+    }).catch(() => viewNF());
+  }
+  /* circuit case page: the score, when the decision is on the watchlist */
+  function mountScore(el, court, id) {
+    if (!el) return;
+    loadScore().then(S => {
+      const r = S && (S.w || []).find(x => x[0] === court && String(x[1]) === String(id));
+      if (!r || !el.isConnected) return;
+      el.innerHTML = `<div class="panel sp-on-case"><h4>Supreme Court decision watchlist</h4>
+        <p><b class="cs-mult">${multTxt(r[5])}</b> the usual rate of a linked Supreme Court decision within two years, which puts it in ${pctTxt(r[6])} of recent decisions.</p>
+        ${r[7].length ? `<div class="cs-whys">${whyTags(S, r[7])}</div>` : ''}
+        <p class="muted-line" style="font-size:12px">A certiorari grant alone does not count. Most high-scoring cases still have no linked decision. <a href="#/circuits/watchlist">The watchlist</a></p></div>`;
       el.hidden = false;
     }).catch(() => {});
   }
@@ -626,6 +720,7 @@
       if (seg[0] === 'splits') return viewSplits(params);
       if (seg[0] === 'split') return seg[1] ? viewSplit(seg[1]) : viewSplits(params);
       if (seg[0] === 'circuits' && seg[1] === 'judges') return viewJudges(params);
+      if (seg[0] === 'circuits' && seg[1] === 'watchlist') return viewWatchlist(params);
       if (seg[0] === 'circuits' && seg[1] === 'judge') return viewJudge(seg[2], params);
       if (seg[0] === 'circuits' || !seg[1]) return viewHome();
       if (seg[3]) return viewCase(seg[1], seg[2], seg[3], params);

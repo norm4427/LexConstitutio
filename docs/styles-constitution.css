@@ -138,3 +138,11 @@ a.stat-ref:hover { color: var(--accent); }
 .dock-close:hover { background: var(--line); color: var(--ink); }
 body.has-dock { padding-bottom: 76px; }
 @media print { .audio-dock { display: none !important; } }
+/* a constitution key with several clauses (?c=am1, from circuit pages): the text is marked so the reader picks the clause */
+.ac-unit.ac-hit { background: var(--accent-soft); border-radius: var(--radius-sm); box-shadow: 0 0 0 6px var(--accent-soft); }
+/* clause panel > Connected (docs/app-clause-hub.js): doctrines, Corner topics, circuit splits, pending cases, early laws */
+.ach h5 { margin: 14px 0 6px; }
+.ach h5 small { font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+.ach-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ach .mini-list li { margin-bottom: 8px; }
+.ach .link-arrow { font-size: 13px; }
