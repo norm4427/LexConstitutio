@@ -54,8 +54,8 @@ links to every record for search engines; opened Dec 21). Still open:
 - [Codex] circuit split doctrine tags from the cases cited (added Dec 21, same doc, idea 8). 110 of the 224
   constitutional and procedural splits name a doctrine; scripts/build_split_links.py tags only from the words of the
   question and sides. Propose more tags from the leading cases the split's decisions cite (each decision in a split's
-  "ds" list has an "sc" list in docs/data/circuit-index), keep them apart from the word matches in data/split-links.js, and label them on the split
-  page. The PR gives a 20-row sample for the owner to read.
+  "ds" list has an "sc" list in docs/data/circuit-index), keep them apart from the word matches in
+  data/split-links.js, and label them on the split page. The PR gives a 20-row sample for the owner to read.
 
 
 ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
