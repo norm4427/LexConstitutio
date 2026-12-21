@@ -7,13 +7,19 @@ global.window = { LexCore: { app: {}, esc, fmt: String, hashFor: x => '#/' + x, 
 global.addEventListener = () => {};
 require('../docs/app-bluebook.js');
 require('../docs/app-state-courts.js');
-const { prov, citeParts, courtBase, setCourts } = window.LexStateCourts._test;
+const { prov, provHref, citeParts, courtBase, setCourts } = window.LexStateCourts._test;
 const LexCite = window.LexCite;
 
 // Illinois as built by PR #50 (no rep or pd in its data yet): unchanged
 setCourts({ courts: { il: { bb: 'Ill.' } } });
 assert.equal(prov('il', '1970 1.6'), 'Ill. Const. 1970, art. I, § 6');
 assert.equal(prov('il', '2.9'), 'Ill. Const. art. II, § 9');
+// provisions link to the Illinois Constitution in the state code reader; earlier constitutions (no text on the site) stay unlinked
+assert.equal(provHref('il', '1970 1.6', '1985-03-01'), '#/code/ilcons/I-6');
+assert.equal(provHref('il', '14.3', '2010-06-01'), '#/code/ilcons/XIV-3');
+assert.equal(provHref('il', '2.2', '1960-01-01'), '');
+assert.equal(provHref('il', '1870 2.2', '2005-01-01'), '');
+assert.equal(provHref('ma', 'pt. 1, art. 14', '2005-01-01'), '');
 assert.deepEqual(citeParts('il', '2015 IL 117000'), { pd: true, court: '' });
 assert.deepEqual(citeParts('il', '78 Ill. 2d 511'), { pd: false, court: '' });
 assert.deepEqual(citeParts('il', '387 N.E.2d 1'), { pd: false, court: 'Ill.' });

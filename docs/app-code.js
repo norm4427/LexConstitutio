@@ -72,8 +72,10 @@
   // constitutions added Dec 17 (J.cx): whole articles "III", parts "IVP1-3", amendments "AM80-1", schedules "SCH-3",
   // Kentucky sections "26A" (cmode sec), Massachusetts "P1-12" / "P2C1S1-4" / "AM-48" (cmode ma); [label, citation] or null
   function consX(J, k) {
-    if (!J || !J.cx) return null;
     let m;
+    // Illinois's Transition Schedule (J.sch, tocqueville_adapter.py): "SCH-6" is Transition Schedule, § 6
+    if (J && J.sch && (m = /^SCH-(.+)$/.exec(k))) return [`${J.sch}, § ${m[1]}`, `${J.sch.toLowerCase().replace(/schedule$/, 'sched.')} § ${m[1]}`];
+    if (!J || !J.cx) return null;
     if (J.cmode === 'sec') return /^\d+[A-Z]?$/i.test(k) ? [`§ ${k}`, `§ ${k}`] : (m = /^SCH-(.+)$/.exec(k)) ? [`Schedule, § ${m[1]}`, `sched. § ${m[1]}`] : null;
     if (J.cmode === 'ma') {
       if ((m = /^P1-(\d+)$/.exec(k))) return [`Pt. 1, Art. ${m[1]}`, `pt. 1, art. ${m[1]}`];
@@ -638,6 +640,13 @@
       if (f.at[k] === undefined && /^(?:ar|ms|tn|co|ga|vt|nj)/.test(t)) {
         const matches = f.leaves.filter(x => x.k.toLowerCase() === k.toLowerCase());
         if (matches.length === 1) k = matches[0].k;
+      }
+      // Illinois Transition Schedule: once rebuilt as "SCH-<n>", old "XIV-5" ... "XIV-10" links find it; before, "SCH-<n>" finds the old key
+      if (t === 'ilcons' && f.at[k] === undefined) {
+        const m = /^(?:XIV-(\d+)|SCH-(\d+))$/.exec(k), n = m && +(m[1] || m[2]);
+        const alt = !m ? '' : m[1] ? (n > 4 ? 'SCH-' + n : '') : n > 4 && f.at['XIV-' + n] !== undefined ? 'XIV-' + n : '';
+        if (alt && f.at[alt] !== undefined) { location.replace(secHref(t, alt, sub, params.get('tab'))); return; }
+        if (m && m[2]) { location.replace('#/code/ilcons'); return; }
       }
       const i = f.at[k];
       if (i === undefined) return notFound(t, k, T);
