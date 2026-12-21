@@ -702,6 +702,15 @@ CONS_X = {   # per state: junk lines (page furniture) and the line where the ame
     'in': dict(hist=r'^\(History:'),
     'sd2': {}, 'il': dict(hist=r'^\(Source:'), 'de': dict(hist=r'^\d+ Del\. Laws'), 'mt': dict(hist=r'^History:'),
 }
+# Illinois: the dataset nests the 1970 Transition Schedule inside Article XIV, so its sections came out as "Art. XIV, §§ 5-10"
+# (and its §§ 1-4 were dropped as repeats of Art. XIV, §§ 1-4). They are keyed "SCH-<n>" and shown as their own group.
+SCHED = re.compile(r'(?i)\bschedule\b')
+
+
+def il_sched_signal(nodes):
+    return any(SCHED.search(' '.join(str(n.get(f) or '') for f in ('id', 'level', 'number', 'cite', 'heading'))) for n in nodes)
+
+
 DATE_LINE = re.compile(r'^(?:Effective:\s*)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, \d{4}$')
 
 
@@ -759,6 +768,7 @@ def build_cons(st, cfg, db, or_case, U, write_jur):
     cid = db.execute("select code_id from codes where kind='constitution'").fetchone()[0]
     tree = Tree(db, cid)
     out, tree_out, seen = [], [], set()
+    sched_kids = []
     mode = cfg['ckind']
     top_levels = {'std': ('article',), 'nh': ('part',), 'vt': ('chapter',), 'nj': ('article',)}[mode]
 
@@ -793,15 +803,32 @@ def build_cons(st, cfg, db, or_case, U, write_jur):
         kids = []
         if mode in ('std', 'nh', 'vt'):
             leaves = []
-            def walk(n):
+            def walk(n, chain):
                 for c in tree.kids.get(n['id'], []):
                     if tree.kids.get(c['id']):
-                        walk(c)
+                        walk(c, chain + [c])
                     elif leaf_ok(c):
-                        leaves.append(c)
-            walk(top)
-            for c in leaves:
+                        leaves.append((c, chain))
+            walk(top, [])
+            in_sched, last = False, 0
+            for c, chain in leaves:
                 v = num_of(c)
+                if st == 'il' and v:
+                    # the schedule starts where a node names it, or (Article XIV) where numbering restarts or passes § 4
+                    d = re.match(r'\d+', v)
+                    iv = int(d[0]) if d else 0
+                    if not in_sched and (il_sched_signal([c] + chain) or (a == 'XIV' and iv and (iv > 4 or iv <= last))):
+                        in_sched = True
+                    last = iv or last
+                    if in_sched:
+                        key = f'SCH-{v}'
+                        if key in seen:
+                            continue
+                        seen.add(key)
+                        sec = cons_leaf(st, cfg, c, key, f'Transition Schedule, § {v}.')
+                        out.append((key, sec))
+                        sched_kids.append([key, sec['h'], sec.get('st', ''), 0])
+                        continue
                 if not v or (a, v) in seen:
                     continue
                 seen.add((a, v))
@@ -838,6 +865,9 @@ def build_cons(st, cfg, db, or_case, U, write_jur):
         if kids:
             kind = 'part' if mode == 'nh' else 'chapter' if mode == 'vt' else 'article'
             tree_out.append([kind, a, tcase(or_case, clean_head(top['heading'])), kids])
+    if sched_kids:
+        tree_out.append(['schedule', '', 'Transition Schedule', sched_kids])
+        print(f'{st}: Transition Schedule {", ".join(k[0][4:] for k in sched_kids)} (check against the official copy: §§ 1-10)', flush=True)
     if not out:
         return None
     for _, s in out:
@@ -927,6 +957,8 @@ def build(st):
         jur['carab'] = 1
     if cfg['ckind'] != 'std':
         jur['cmode'] = cfg['ckind']
+    if cons and any(k.startswith('SCH-') for k, _ in cons[2]):
+        jur['sch'] = 'Transition Schedule'      # label and cite of "SCH-<n>" keys (app-code.js consX)
     if st in ('hi', 'mt'):
         supplement = ('§§ 291C-106, 291C-130.5, 342H-11 and 461-10.5' if st == 'hi' else
                       '§§ 30-2A-404, 30-4A-404, 30-9A-404 and 35-31-101 through 35-31-110')

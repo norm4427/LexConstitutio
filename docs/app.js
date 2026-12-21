@@ -4871,9 +4871,9 @@
       case 'state-constitution': {   // the Illinois Constitution lives in the state code reader (#/code/ilcons); old links land on the same section there
         const m = seg[1] === 'il' && seg[2] === '1970' && /^(\d{1,2})\.(\d{1,2}(?:\.\d)?)$/.exec(seg[3] || '');
         const art = m && ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV'][+m[1]];
-        // the reader files Transition Schedule sections 5, 6, 8 and 9 as Art. XIV, sections 5-10; the preamble and the rest open the whole text
-        const ts = seg[1] === 'il' && seg[2] === '1970' && /^ts\.([5689])$/.exec(seg[3] || '');
-        location.replace(art ? `#/code/ilcons/${art}-${m[2]}` : ts ? `#/code/ilcons/XIV-${ts[1]}` : !seg[1] || seg[1] === 'il' ? '#/code/ilcons' : '#/code/states');
+        // Transition Schedule sections are "SCH-<n>" in the reader (it falls back to the whole text, or the old "XIV-<n>", until rebuilt)
+        const ts = seg[1] === 'il' && seg[2] === '1970' && /^ts\.([1-9]\d?)$/.exec(seg[3] || '');
+        location.replace(art ? `#/code/ilcons/${art}-${m[2]}` : ts ? `#/code/ilcons/SCH-${ts[1]}` : !seg[1] || seg[1] === 'il' ? '#/code/ilcons' : '#/code/states');
         return;
       }
       case 'state-courts': case 'state-court': { const tk = routeToken; loadScriptOnce('app-state-courts.js').then(() => { if (tk === routeToken) window.LexStateCourts.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
