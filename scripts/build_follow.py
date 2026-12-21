@@ -11,7 +11,7 @@ seen), and says what changed. This script writes that digest and the feeds.
                     (data/citator/*.js, data/csc/*.js, data/citator-flags.js; flag letters as in app-flags.js; 'a' added
                     when it relies on an overruled precedent). Cases nothing cites and nothing flags are left out.
     d:<doctrine>    [cases, articles, newest case [id, name, year], newest article [id, title, year], text hash]
-                    (data/doctrines.js; newest article = first in articles.js, which lists newest first;
+                    (data/doctrines.js with its full lists in data/doctrine-lists/; newest article = first in articles.js, which lists newest first;
                     text hash = CRC-32 of the doctrine's governing texts in data/doctrine-texts.js)
     s:<statute>     [cases, newest case [id, name, year]] (data/statutes.js cases + data/statute-notes.js)
     p:<split id>    [circuits per side "ca1 ca4|ca3", decisions noting the split, newest [date, court, name],
@@ -113,6 +113,14 @@ def main():
 
     # ---- doctrines
     DO = load_js('doctrines.js')
+    for d in DO['d']:
+        # the newest case and article come from the doctrine's full lists (doctrine-lists/<id>.js): doctrines.js keeps only
+        # the most cited 400 cases and 300 articles, which leaves out most new decisions and new scholarship
+        try:
+            FL = load_js(os.path.join('doctrine-lists', d['id'] + '.js'))
+            d['cases'], d['articles'] = FL['c'], [a for a, _ in FL['a']]
+        except (OSError, ValueError):
+            pass
     try:
         TX = load_js('doctrine-texts.js').get('d', {})
     except (OSError, ValueError):

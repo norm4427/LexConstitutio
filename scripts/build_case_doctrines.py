@@ -1,8 +1,9 @@
 """Which doctrines each Supreme Court case shaped, for the "Doctrines" panel on case pages.
 
-Turns the case lists in docs/data/doctrines.js (scripts/build_doctrines.py) around: for every case listed on a research
-doctrine page (#/doctrines/<id>), the doctrines that list it, how the case got on each list, and the side (camp) the case
-took where the doctrine page already names one. No new matching and no new text: every row is copied from doctrines.js.
+Turns the doctrine pages' full case lists (docs/data/doctrine-lists/<id>.js, scripts/build_doctrines.py; no caps, so a
+case past a doctrine page's first 400 still names the doctrine) around: for every case listed on a research doctrine page
+(#/doctrines/<id>), the doctrines that list it, how the case got on each list, and the side (camp) the case took where the
+doctrine page already names one. No new matching and no new text: every row is copied from those lists and doctrines.js.
 
 Sides come from two places, both already shown on the doctrine pages:
   - the taxonomy's leading opinions for each camp (scripts/doctrine_taxonomy.py), with the opinion meant when it is not
@@ -11,7 +12,8 @@ Sides come from two places, both already shown on the doctrine pages:
 
 Output: docs/data/case-doctrines/<x>.js, 16 one-line files, window.CASE_DOC_<x> = {"<case id>": [[doctrine id, source
 bits, [[camp id, camp name, opinion note, "lead" | "ai"], ...]], ...]}. Source bits as in doctrines.js: 1 Guide or leading
-opinion, 2 topic tag (AI), 4 Supreme Court Database issue, 8 named in the summary; plus 16, set here in place of 1 when
+opinion, 2 topic tag (AI), 4 Supreme Court Database issue, 8 named in the summary, 32 assigned at grant from the question
+presented (AI), 64 the question presented names the doctrine; plus 16, set here in place of 1 when
 the case's only claim to "Guide or leading opinion" is being a key case in an Advanced doctrine section that several doctrine
 pages share (e.g. "C. Other fundamental-rights domains" lists Heller, Saenz and Reynolds v. Sims, so every page using the
 section lists all three). The case page shows those rows, like topic tags and SCDB issues, under "Also listed on". A case goes to the file named by the
@@ -26,10 +28,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_case_shards import bucket, load_js   # noqa: E402
 
 SRC, OUT = 'docs/data/doctrines.js', 'docs/data/case-doctrines'
+LISTS = 'docs/data/doctrine-lists'
+
+
+def full_cases(d, lists=LISTS):
+    """A doctrine's every case [[id, bits], ...] from its full-list file; the capped list in doctrines.js if there is none."""
+    p = os.path.join(lists, d['id'] + '.js')
+    return load_js(p)['c'] if os.path.exists(p) else d['cases']
 GUIDE, ADVANCED = 'docs/data/guide.js', 'docs/data/advanced.js'
 
 
-def build(src=SRC, out=OUT):
+def build(src=SRC, out=OUT, lists=LISTS):
     D = load_js(src)
     G = {t['id']: {c.get('id') for c in t.get('cases', [])} for t in load_js(GUIDE)['topics']}
     ADV = {p['id'] + '/' + x['id']: {c.get('id') for c in x.get('cases', [])} for p in load_js(ADVANCED)['parts'] for x in p['sections']}
@@ -47,7 +56,7 @@ def build(src=SRC, out=OUT):
             have = [s[0] for s in sides.get(cid, [])]
             if cid_camp in names and cid_camp not in have:
                 sides.setdefault(cid, []).append([cid_camp, names[cid_camp], '', 'ai'])
-        for cid, bits in d['cases']:
+        for cid, bits in full_cases(d, lists):
             if bits & 1 and not d.get('minor') and cid not in guide and cid not in own_ops:
                 secs = [a[0] for a in d.get('adv') or [] if cid in ADV.get(a[0], set())]
                 if secs and all(shared[x] > 1 for x in secs):
@@ -59,7 +68,7 @@ def build(src=SRC, out=OUT):
     shards = {format(i, 'x'): {} for i in range(16)}
     for cid, rows in per.items():
         # the leading-case and named-in-summary rows first, then those with a side, then topic tags and SCDB issues
-        rows.sort(key=lambda r: (0 if r[1] & 1 else 1 if len(r) > 2 else 2 if r[1] & 8 else 3 if r[1] & 16 else 4))
+        rows.sort(key=lambda r: (0 if r[1] & 1 else 1 if len(r) > 2 else 2 if r[1] & (8 | 32 | 64) else 3 if r[1] & 16 else 4))
         shards[bucket(cid)[0]][cid] = rows
     os.makedirs(out, exist_ok=True)
     total = 0

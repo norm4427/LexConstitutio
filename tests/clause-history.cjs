@@ -41,5 +41,38 @@ for (const id of articles) {
   assert(html.includes('Project Gutenberg') && html.includes('Internet Archive'), `${id} credits its sources`);
   for (const m of html.matchAll(/href="#\/library\/book\/madison\/(\d+)\?p=(\d+)"/g)) assert(ch(+m[1]).b[+m[2]], `${id} link ${m[0]}`);
 }
-assert.equal(LexClauseHistory.render(H, 'am1-speech'), '', 'amendments have no section');
-console.log(`clause history ok: ${articles.length} clauses, ${events} steps, ${notes} AI notes`);
+assert.equal(LexClauseHistory.render(H, 'am27-unknown'), '', 'unknown amendment id has no section');
+
+// Bill of Rights (Amendments I-X): Elliot's Debates, Annals of Congress Vol. 1, Senate Journal 1789, ratified text
+const bor = CONSTITUTION.clauses.filter(c => /^am([1-9]|10)$/.test(c.unit));
+const unitText = new Map(CONSTITUTION.units.map(u => [u.id, u.text || '']));
+const ech = n => { if (!(global.LIB_CHS || {})['elliot-debates-' + n]) require(`../docs/data/lib/elliot-debates-${n}.js`); return LIB_CHS['elliot-debates-' + n]; };
+let borEvents = 0, borNotes = 0;
+for (const c of bor) {
+  const rows = H.c[c.id];
+  assert(rows && rows.length >= 3, `${c.id} has BoR history`);
+  assert.equal(rows[rows.length - 1].k, 'final', `${c.id} ends with ratified text`);
+  const dates = rows.map(r => r.d);
+  assert.deepEqual(dates, [...dates].sort(), `${c.id} in date order`);
+  for (const r of rows) {
+    borEvents++;
+    assert(/^17(88|89|91)-\d\d-\d\d$/.test(r.d), `${c.id} date ${r.d}`);
+    if (r.src === 'elliot') {
+      const para = ech(r.n).b[r.p];
+      assert(para && para[0] === 'p', `${c.id} elliot ${r.n}:${r.p}`);
+      assert(norm(para[1]).includes(norm(r.q.replace(/ …$/, ''))), `${c.id} elliot quote mismatch`);
+    } else if (r.src === 'final') {
+      assert(norm(unitText.get(c.unit)).includes(norm(r.q.replace(/ …$/, ''))), `${c.id} ratified text mismatch`);
+    } else {
+      assert(r.src === 'annals' || r.src === 'senate', `${c.id} known src ${r.src}`);
+      assert(/^https:\/\/archive\.org\//.test(r.url), `${c.id} source url`);
+    }
+  }
+  const html = LexClauseHistory.render(H, c.id);
+  assert.equal((html.match(/class="ch-q"/g) || []).length, rows.length, `${c.id} shows every step`);
+  const n = rows.filter(r => r.note).length; borNotes += n;
+  assert.equal((html.match(/class="ch-ai"/g) || []).length, n, `${c.id} labels every AI note`);
+  assert(html.includes('National Archives'), `${c.id} credits ratified text`);
+  for (const m of html.matchAll(/href="#\/library\/book\/elliot-debates\/(\d+)\?p=(\d+)"/g)) assert(ech(+m[1]).b[+m[2]], `${c.id} link ${m[0]}`);
+}
+console.log(`clause history ok: ${articles.length} Article clauses (${events} steps, ${notes} AI notes) + ${bor.length} Bill of Rights clauses (${borEvents} steps, ${borNotes} AI notes)`);

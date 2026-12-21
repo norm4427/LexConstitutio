@@ -1,0 +1,2144 @@
+{
+ "src": "Claude (Opus), Dec 21 2026, Duet doctrine-sides stream: two camps drafted for each of ten narrower doctrines that had none, and the top 20 cases on each page (as ranked once the camps' leading opinions are added) placed in a camp or left unplaced. Every placement other than a leading opinion carries a quote checked word for word against the opinion text or the official syllabus the site holds (scripts/check_doctrine_camps.py). Drafts: a doctrine's camps and labels are shown only once its status is set to approved.",
+ "how_to_approve": "Set a doctrine's status to \"approved\" (or delete its entry to drop it), then run python scripts/build_doctrines.py. Edit a camp's name or desc freely; if you rename a camp id, rename it in labels too.",
+ "doctrines": {
+  "qualified-immunity": {
+   "status": "approved",
+   "name": "Qualified immunity",
+   "camps": [
+    {
+     "id": "protective",
+     "name": "Strong immunity",
+     "desc": "Officials are liable only for violating law that was \"clearly established\" when they acted, usually by a closely matching precedent, so that they can act without fear of suits and courts can end weak cases early.",
+     "ops": [
+      "457 U.S. 800",
+      "563 U.S. 731",
+      "555 U.S. 223"
+     ],
+     "who": [
+      "Aaron Nielson",
+      "Christopher Walker"
+     ]
+    },
+    {
+     "id": "accountability",
+     "name": "Narrow it or end it",
+     "desc": "Section 1983 has no such defense in its text, and officials should answer for plainly unlawful conduct even when no earlier case matches the facts.",
+     "ops": [
+      "536 U.S. 730",
+      "137 S. Ct. 1843|Thomas, J., concurring in part and concurring in the judgment"
+     ],
+     "who": [
+      "William Baude",
+      "Joanna Schwartz"
+     ]
+    }
+   ],
+   "notes": [],
+   "top20": [
+    {
+     "case": "1981/80-945",
+     "name": "Harlow v. Fitzgerald",
+     "cite": "457 U.S. 800",
+     "year": 1982,
+     "camp": "protective",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1986/85-1520",
+     "name": "Anderson v. Creighton",
+     "cite": "483 U.S. 635",
+     "year": 1987,
+     "camp": "protective",
+     "basis": "quote"
+    },
+    {
+     "case": "2008/07-751",
+     "name": "Pearson, et al. v. Callahan",
+     "cite": "555 U.S. 223",
+     "year": 2009,
+     "camp": "protective",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2001/01-309",
+     "name": "Hope v. Pelzer",
+     "cite": "536 U.S. 730",
+     "year": 2002,
+     "camp": "accountability",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2016/15-1358",
+     "name": "Ziglar v. Abbasi",
+     "cite": "137 S. Ct. 1843",
+     "year": 2017,
+     "camp": "protective",
+     "basis": "quote"
+    },
+    {
+     "case": "2010/10-98",
+     "name": "Ashcroft v. Al-Kidd",
+     "cite": "563 U.S. 731",
+     "year": 2011,
+     "camp": "protective",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2008/07-1015",
+     "name": "Ashcroft v. Iqbal",
+     "cite": "556 U.S. 662",
+     "year": 2009,
+     "camp": "protective",
+     "basis": "quote",
+     "check": "Placed in \"Strong immunity\": the ruling is about pleading, but it rests on immunity's purpose of sparing officials from discovery."
+    },
+    {
+     "case": "1999/98-8384",
+     "name": "Williams v. Taylor",
+     "cite": "529 U.S. 362",
+     "year": 2000,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A habeas corpus case (AEDPA); it does not decide qualified immunity."
+    },
+    {
+     "case": "2006/05-1631",
+     "name": "Scott v. Harris",
+     "cite": "550 U.S. 372",
+     "year": 2007,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Decided on the Fourth Amendment merits, not on what law was clearly established."
+    },
+    {
+     "case": "2004/03-710",
+     "name": "Devenpeck v. Alford",
+     "cite": "543 U.S. 146",
+     "year": 2004,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Decided on probable cause, not on qualified immunity."
+    },
+    {
+     "case": "2011/11-262",
+     "name": "Reichle v. Howards",
+     "cite": "566 U.S. 658",
+     "year": 2012,
+     "camp": "protective",
+     "basis": "quote"
+    },
+    {
+     "case": "2006/06-278",
+     "name": "Morse v. Frederick",
+     "cite": "551 U.S. 393",
+     "year": 2007,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A student speech case; the Court did not reach qualified immunity."
+    },
+    {
+     "case": "1996/96-318",
+     "name": "Richardson v. McKnight",
+     "cite": "521 U.S. 399",
+     "year": 1997,
+     "camp": "accountability",
+     "basis": "quote"
+    },
+    {
+     "case": "2011/11-845",
+     "name": "Parker v. Matthews",
+     "cite": "567 U.S. 37",
+     "year": 2012,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A habeas corpus case; not about qualified immunity."
+    },
+    {
+     "case": "2016/16-67",
+     "name": "White v. Pauly",
+     "cite": "137 S. Ct. 548",
+     "year": 2017,
+     "camp": "protective",
+     "basis": "quote"
+    },
+    {
+     "case": "2014/13-1412",
+     "name": "City and County of San Francisco v. Sheehan",
+     "cite": "575 U.S. 600",
+     "year": 2015,
+     "camp": "protective",
+     "basis": "quote"
+    },
+    {
+     "case": "2013/13-551",
+     "name": "Tolan v. Cotton",
+     "cite": "572 U.S. 650",
+     "year": 2014,
+     "camp": "accountability",
+     "basis": "quote",
+     "check": "Placed in \"Narrow it or end it\" because the Court took back a grant of immunity; the ruling is about the summary judgment standard."
+    },
+    {
+     "case": "2014/14-618",
+     "name": "Woods v. Donald",
+     "cite": "575 U.S. 312",
+     "year": 2015,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A habeas corpus case; not about qualified immunity."
+    },
+    {
+     "case": "2014/14-939",
+     "name": "Taylor v. Barkes",
+     "cite": "575 U.S. 822",
+     "year": 2015,
+     "camp": "protective",
+     "basis": "quote"
+    },
+    {
+     "case": "2019/17-1678",
+     "name": "Hernandez v. Mesa",
+     "cite": "140 S. Ct. 735",
+     "year": 2020,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About whether a Bivens damages remedy exists, not about qualified immunity."
+    }
+   ]
+  },
+  "chevron": {
+   "status": "approved",
+   "name": "Chevron deference and its end",
+   "camps": [
+    {
+     "id": "deference",
+     "name": "Deference to agencies",
+     "desc": "When a statute is silent or ambiguous, courts accept an agency's reasonable reading, because Congress left the gap to the agency and agencies bring expertise and political accountability.",
+     "ops": [
+      "467 U.S. 837",
+      "545 U.S. 967",
+      "569 U.S. 290"
+     ],
+     "who": [
+      "Cass Sunstein",
+      "Adrian Vermeule"
+     ]
+    },
+    {
+     "id": "independent",
+     "name": "Independent judgment",
+     "desc": "Courts must decide for themselves what a statute means, as Article III and the Administrative Procedure Act require; an agency's view counts only for its power to persuade.",
+     "ops": [
+      "144 S. Ct. 2244",
+      "323 U.S. 134",
+      "575 U.S. 92|Thomas, J., concurring in the judgment"
+     ],
+     "who": [
+      "Philip Hamburger",
+      "Neil Gorsuch"
+     ]
+    }
+   ],
+   "notes": [],
+   "top20": [
+    {
+     "case": "1983/82-1005",
+     "name": "Chevron U. S. A. Inc. v. Natural Resources Defense Council, Inc.",
+     "cite": "467 U.S. 837",
+     "year": 1984,
+     "camp": "deference",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1940-1955/12",
+     "name": "Skidmore v. Swift and Company",
+     "cite": "323 U.S. 134",
+     "year": 1944,
+     "camp": "independent",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2000/99-1434",
+     "name": "United States v. Mead Corporation",
+     "cite": "533 U.S. 218",
+     "year": 2001,
+     "camp": "independent",
+     "basis": "quote",
+     "check": "Mead kept Chevron but narrowed it and denied deference to the ruling at issue, so I placed it in \"Independent judgment\". A reasonable reader could leave it unplaced."
+    },
+    {
+     "case": "2004/04-277",
+     "name": "National Cable & Telecommunications Assocation v. Brand X Internet Services",
+     "cite": "545 U.S. 967",
+     "year": 2005,
+     "camp": "deference",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2012/11-1545",
+     "name": "City of Arlington v. FCC",
+     "cite": "569 U.S. 290",
+     "year": 2013,
+     "camp": "deference",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2014/13-1041",
+     "name": "Perez v. Mortgage Bankers Association",
+     "cite": "575 U.S. 92",
+     "year": 2015,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "The Court's opinion is about notice-and-comment procedure, not deference; Justice Thomas's concurrence is listed as a leading opinion instead."
+    },
+    {
+     "case": "2018/18-15",
+     "name": "Kisor v. Wilkie",
+     "cite": "139 S. Ct. 2400",
+     "year": 2019,
+     "camp": "deference",
+     "basis": "quote",
+     "check": "Kisor kept Auer deference but narrowed it; placed in \"Deference to agencies\"."
+    },
+    {
+     "case": "2023/22-451",
+     "name": "Loper Bright Enterprises v. Raimondo",
+     "cite": "144 S. Ct. 2244",
+     "year": 2024,
+     "camp": "independent",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "scdb/1944-069",
+     "name": "Bowles, Price Administrator, v. Seminole Rock & Sand Co.",
+     "cite": "325 U.S. 410",
+     "year": 1945,
+     "camp": "deference",
+     "basis": "quote"
+    },
+    {
+     "case": "2004/04-163",
+     "name": "Lingle v. Chevron U. S. A. Inc.",
+     "cite": "544 U.S. 528",
+     "year": 2005,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A takings case that matched the page by name; not about deference."
+    },
+    {
+     "case": "2006/05-1342",
+     "name": "Watters v. Wachovia Bank, N.A.",
+     "cite": "550 U.S. 1",
+     "year": 2007,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A preemption case; the Court did not decide the deference question."
+    },
+    {
+     "case": "2017/17-742",
+     "name": "Sause v. Bauer",
+     "cite": "138 S. Ct. 2561",
+     "year": 2018,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A free exercise and qualified immunity case that matched by name; not about deference."
+    }
+   ]
+  },
+  "regulatory-takings": {
+   "status": "approved",
+   "name": "Regulatory takings",
+   "camps": [
+    {
+     "id": "balancing",
+     "name": "Case-by-case balancing",
+     "desc": "Most regulations that lower a property's value are not takings; courts weigh the economic impact, the owner's investment-backed expectations and the character of the government action, looking at the parcel as a whole.",
+     "ops": [
+      "438 U.S. 104",
+      "535 U.S. 302",
+      "137 S. Ct. 1933"
+     ],
+     "who": [
+      "John Echeverria"
+     ]
+    },
+    {
+     "id": "protective",
+     "name": "Firm property rules",
+     "desc": "A regulation that goes \"too far\" is a taking, and clear rules should protect owners: a permanent physical occupation or the loss of all economic use is a taking without more.",
+     "ops": [
+      "260 U.S. 393",
+      "505 U.S. 1003",
+      "458 U.S. 419",
+      "141 S. Ct. 2063"
+     ],
+     "who": [
+      "Richard Epstein"
+     ]
+    }
+   ],
+   "notes": [],
+   "top20": [
+    {
+     "case": "1977/77-444",
+     "name": "Penn Central Transportation Company v. New York City",
+     "cite": "438 U.S. 104",
+     "year": 1978,
+     "camp": "balancing",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1900-1940/260us393",
+     "name": "Pennsylvania Coal Company v. Mahon",
+     "cite": "260 U.S. 393",
+     "year": 1922,
+     "camp": "protective",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1991/91-453",
+     "name": "Lucas v. South Carolina Coast Council",
+     "cite": "505 U.S. 1003",
+     "year": 1992,
+     "camp": "protective",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1981/81-244",
+     "name": "Loretto v. Teleprompter Manhattan CATV Corporation",
+     "cite": "458 U.S. 419",
+     "year": 1982,
+     "camp": "protective",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2004/04-163",
+     "name": "Lingle v. Chevron U. S. A. Inc.",
+     "cite": "544 U.S. 528",
+     "year": 2005,
+     "camp": "balancing",
+     "basis": "quote",
+     "check": "Lingle dropped the \"substantially advances\" test and sent most claims to Penn Central; placed in \"Case-by-case balancing\"."
+    },
+    {
+     "case": "2001/00-1167",
+     "name": "Tahoe-Sierra Preservation Council, Inc. v. Tahoe Regional Planning Agency",
+     "cite": "535 U.S. 302",
+     "year": 2002,
+     "camp": "balancing",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2016/15-214",
+     "name": "Murr v. Wisconsin",
+     "cite": "137 S. Ct. 1933",
+     "year": 2017,
+     "camp": "balancing",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2020/20-107",
+     "name": "Cedar Point Nursery v. Hassid",
+     "cite": "141 S. Ct. 2063",
+     "year": 2021,
+     "camp": "protective",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1996/96-243",
+     "name": "Suitum v. Tahoe Regional Planning Agency",
+     "cite": "520 U.S. 725",
+     "year": 1997,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About ripeness, not about how to judge a taking."
+    }
+   ]
+  },
+  "abortion": {
+   "status": "approved",
+   "name": "Abortion",
+   "camps": [
+    {
+     "id": "right",
+     "name": "Protected constitutional right",
+     "desc": "The Fourteenth Amendment's liberty protects a woman's decision to end a pregnancy, at least before viability, and courts strike down laws that unduly burden it.",
+     "ops": [
+      "410 U.S. 113",
+      "505 U.S. 833",
+      "579 U.S. 582"
+     ],
+     "who": [
+      "Laurence Tribe"
+     ]
+    },
+    {
+     "id": "states",
+     "name": "Room for the states",
+     "desc": "The Constitution does not settle abortion, so states may regulate or restrict it; since Dobbs the question belongs to the people and their elected representatives.",
+     "ops": [
+      "142 S. Ct. 2228",
+      "410 U.S. 113|Rehnquist, J., dissenting"
+     ],
+     "who": [
+      "John Hart Ely"
+     ]
+    }
+   ],
+   "notes": [
+    "Labels follow what each holding allowed: a case that upheld a restriction or a funding limit under Roe or Casey is placed in \"Room for the states\" even though it did not reject the right."
+   ],
+   "top20": [
+    {
+     "case": "1971/70-18",
+     "name": "Roe v. Wade",
+     "cite": "410 U.S. 113",
+     "year": 1973,
+     "camp": "right",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1991/91-744",
+     "name": "Planned Parenthood of Southeastern Pennsylvania v. Casey",
+     "cite": "505 U.S. 833",
+     "year": 1992,
+     "camp": "right",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2006/05-380",
+     "name": "Gonzales v. Carhart",
+     "cite": "550 U.S. 124",
+     "year": 2007,
+     "camp": "states",
+     "basis": "quote",
+     "check": "Upheld the federal ban while applying Casey; placed in \"Room for the states\" under the rule in this doctrine's note."
+    },
+    {
+     "case": "2015/15-274",
+     "name": "Whole Woman’s Health v. Hellerstedt",
+     "cite": "579 U.S. 582",
+     "year": 2016,
+     "camp": "right",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2021/19-1392",
+     "name": "Dobbs v. Jackson Women's Health Organization",
+     "cite": "142 S. Ct. 2228",
+     "year": 2022,
+     "camp": "states",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1996/96-1104",
+     "name": "Mazurek v. Armstrong",
+     "cite": "520 U.S. 968",
+     "year": 1997,
+     "camp": "states",
+     "basis": "quote"
+    },
+    {
+     "case": "1975/74-1151",
+     "name": "Planned Parenthood of Central Missouri v. Danforth",
+     "cite": "428 U.S. 52",
+     "year": 1976,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "The site holds only the start of the syllabus, which stops before the spousal and parental consent holdings, so no quote could be checked."
+    },
+    {
+     "case": "1978/78-329",
+     "name": "Bellotti v. Baird",
+     "cite": "443 U.S. 622",
+     "year": 1979,
+     "camp": "right",
+     "basis": "quote"
+    },
+    {
+     "case": "1976/75-554",
+     "name": "Beal v. Doe",
+     "cite": "432 U.S. 454",
+     "year": 1977,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "No opinion text or syllabus on the site to quote."
+    },
+    {
+     "case": "1999/99-830",
+     "name": "Stenberg v. Carhart",
+     "cite": "530 U.S. 914",
+     "year": 2000,
+     "camp": "right",
+     "basis": "quote"
+    },
+    {
+     "case": "1988/88-605",
+     "name": "Webster v. Reproductive Health Services",
+     "cite": "492 U.S. 490",
+     "year": 1989,
+     "camp": "states",
+     "basis": "quote"
+    },
+    {
+     "case": "1982/81-746",
+     "name": "Akron v. Akron Center For Reproductive Health",
+     "cite": "462 U.S. 416",
+     "year": 1983,
+     "camp": "right",
+     "basis": "quote"
+    },
+    {
+     "case": "2006/05-1382",
+     "name": "Gonzales v. Planned Parenthood Federation of America, Inc.",
+     "cite": "550 U.S. 124",
+     "year": 2007,
+     "camp": "states",
+     "basis": "quote"
+    },
+    {
+     "case": "1970/84",
+     "name": "United States v. Vuitch",
+     "cite": "402 U.S. 62",
+     "year": 1971,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A pre-Roe vagueness challenge to a criminal statute; it does not speak to these camps."
+    },
+    {
+     "case": "2002/01-1118",
+     "name": "Scheidler v. National Organization for Women, Inc.",
+     "cite": "537 U.S. 393",
+     "year": 2003,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A RICO and Hobbs Act case about protest at clinics; not about the abortion right."
+    },
+    {
+     "case": "2005/04-1144",
+     "name": "Ayotte v. Planned Parenthood of Northern New England",
+     "cite": "546 U.S. 320",
+     "year": 2006,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About the remedy for a law lacking a health exception, not about the right itself."
+    },
+    {
+     "case": "1989/88-805",
+     "name": "Ohio v. Akron Center for Reproductive Health",
+     "cite": "497 U.S. 502",
+     "year": 1990,
+     "camp": "states",
+     "basis": "quote"
+    },
+    {
+     "case": "1989/88-1125",
+     "name": "Hodgson v. Minnesota",
+     "cite": "497 U.S. 417",
+     "year": 1990,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Mixed holding: struck the two-parent notice rule without a bypass and upheld it with one."
+    },
+    {
+     "case": "1995/95-1242",
+     "name": "Leavitt v. Jane L.",
+     "cite": "518 U.S. 137",
+     "year": 1996,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About severability of a state law, not about the right."
+    },
+    {
+     "case": "1979/79-4",
+     "name": "Williams v. Zbaraz",
+     "cite": "448 U.S. 358",
+     "year": 1980,
+     "camp": "states",
+     "basis": "quote"
+    }
+   ]
+  },
+  "sex-discrimination": {
+   "status": "approved",
+   "name": "Sex discrimination and intermediate scrutiny",
+   "camps": [
+    {
+     "id": "skeptical",
+     "name": "Heightened skepticism",
+     "desc": "A law that treats men and women differently needs an \"exceedingly persuasive justification\" and must not rest on stereotypes about their roles.",
+     "ops": [
+      "518 U.S. 515",
+      "429 U.S. 190",
+      "411 U.S. 677|Brennan, J., plurality"
+     ],
+     "who": [
+      "Ruth Bader Ginsburg"
+     ]
+    },
+    {
+     "id": "differences",
+     "name": "Real differences",
+     "desc": "Laws may treat the sexes differently where they are not similarly situated, as with pregnancy, proof of parenthood or combat service.",
+     "ops": [
+      "453 U.S. 57",
+      "450 U.S. 464",
+      "533 U.S. 53"
+     ],
+     "who": []
+    }
+   ],
+   "notes": [
+    "Several of the top 20 cases on this page are statutory (Title VII, Title IX) or about gender identity; they are left unplaced unless the holding speaks to these camps."
+   ],
+   "top20": [
+    {
+     "case": "1971/70-4",
+     "name": "Reed v. Reed",
+     "cite": "404 U.S. 71",
+     "year": 1971,
+     "camp": "skeptical",
+     "basis": "quote"
+    },
+    {
+     "case": "1976/75-628",
+     "name": "Craig v. Boren",
+     "cite": "429 U.S. 190",
+     "year": 1976,
+     "camp": "skeptical",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1972/71-1694",
+     "name": "Frontiero v. Richardson",
+     "cite": "411 U.S. 677",
+     "year": 1973,
+     "camp": "skeptical",
+     "basis": "quote"
+    },
+    {
+     "case": "1995/94-1941",
+     "name": "United States v. Virginia",
+     "cite": "518 U.S. 515",
+     "year": 1996,
+     "camp": "skeptical",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1980/80-251",
+     "name": "Rostker v. Goldberg",
+     "cite": "453 U.S. 57",
+     "year": 1981,
+     "camp": "differences",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1980/79-1344",
+     "name": "Michael M. v. Superior Court of Sonoma County",
+     "cite": "450 U.S. 464",
+     "year": 1981,
+     "camp": "differences",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2000/99-2071",
+     "name": "Tuan Anh Nguyen v. Immigration and Naturalization Service",
+     "cite": "533 U.S. 53",
+     "year": 2001,
+     "camp": "differences",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2016/15-1191",
+     "name": "Sessions v. Morales-Santana",
+     "cite": "137 S. Ct. 1678",
+     "year": 2017,
+     "camp": "skeptical",
+     "basis": "quote"
+    },
+    {
+     "case": "1997/96-568",
+     "name": "Oncale v. Sundowner Offshore Services, Inc.",
+     "cite": "523 U.S. 75",
+     "year": 1998,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A Title VII case; not about the equal protection standard."
+    },
+    {
+     "case": "1993/92-1239",
+     "name": "J.E.B. v. Alabama ex rel T.B.",
+     "cite": "511 U.S. 127",
+     "year": 1994,
+     "camp": "skeptical",
+     "basis": "quote"
+    },
+    {
+     "case": "1974/73-1892",
+     "name": "Weinberger v. Wiesenfeld",
+     "cite": "420 U.S. 636",
+     "year": 1975,
+     "camp": "skeptical",
+     "basis": "quote"
+    },
+    {
+     "case": "1972/72-419",
+     "name": "Pittsburgh Press Company v. Pittsburgh Commission on Human Relations",
+     "cite": "413 U.S. 376",
+     "year": 1973,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A commercial speech case about job advertisements."
+    },
+    {
+     "case": "1976/75-699",
+     "name": "Califano v. Goldfarb",
+     "cite": "430 U.S. 199",
+     "year": 1977,
+     "camp": "skeptical",
+     "basis": "quote"
+    },
+    {
+     "case": "1983/82-1050",
+     "name": "Heckler v. Matthews",
+     "cite": "465 U.S. 728",
+     "year": 1984,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Upheld a temporary exception to protect retirees' expectations; it does not rest on either camp's reasoning."
+    },
+    {
+     "case": "2004/02-1672",
+     "name": "Jackson v. Birmingham Board of Education",
+     "cite": "544 U.S. 167",
+     "year": 2005,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A Title IX retaliation case."
+    },
+    {
+     "case": "2008/07-1125",
+     "name": "Fitzgerald v. Barnstable School Committee",
+     "cite": "555 U.S. 246",
+     "year": 2009,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About whether Title IX displaces Section 1983 suits."
+    },
+    {
+     "case": "2010/09-5801",
+     "name": "Flores-Villar v. United States",
+     "cite": "564 U.S. 210",
+     "year": 2011,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Affirmed by an equally divided Court, with no opinion."
+    },
+    {
+     "case": "2025/24-38",
+     "name": "Little v. Hecox",
+     "cite": "",
+     "year": 2026,
+     "camp": "differences",
+     "basis": "quote",
+     "check": "Little v. Hecox (2026) upheld sports eligibility by biological sex; placed in \"Real differences\"."
+    },
+    {
+     "case": "2025/24-539",
+     "name": "Chiles v. Salazar",
+     "cite": "607 U.S. 627",
+     "year": 2026,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A free speech case about counseling."
+    },
+    {
+     "case": "2024/23-477",
+     "name": "United States v. Skrmetti",
+     "cite": "145 S. Ct. 1816",
+     "year": 2025,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "The Court held the law does not classify by sex and applied rational basis review; it could fit \"Real differences\", but I left it unplaced."
+    }
+   ]
+  },
+  "racial-gerrymandering": {
+   "status": "approved",
+   "name": "Racial gerrymandering",
+   "camps": [
+    {
+     "id": "limits",
+     "name": "Strict limits on race in districting",
+     "desc": "Drawing district lines predominantly by race triggers strict scrutiny, even when the aim is to help minority voters, and the Voting Rights Act should not be read to require racial sorting.",
+     "ops": [
+      "509 U.S. 630",
+      "515 U.S. 900",
+      "144 S. Ct. 1221"
+     ],
+     "who": [
+      "Clarence Thomas"
+     ]
+    },
+    {
+     "id": "remedial",
+     "name": "Room for race-conscious districts",
+     "desc": "Section 2 of the Voting Rights Act can require districts that give minority voters an equal chance to elect candidates they prefer, and states should have room to draw them.",
+     "ops": [
+      "478 U.S. 30",
+      "599 U.S. 1",
+      "509 U.S. 630|White, J., dissenting"
+     ],
+     "who": [
+      "Lani Guinier",
+      "Pamela Karlan"
+     ]
+    }
+   ],
+   "notes": [],
+   "top20": [
+    {
+     "case": "1985/83-1968",
+     "name": "Thornburg v. Gingles",
+     "cite": "478 U.S. 30",
+     "year": 1986,
+     "camp": "remedial",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1992/92-357",
+     "name": "Shaw v. Reno",
+     "cite": "509 U.S. 630",
+     "year": 1993,
+     "camp": "limits",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1994/94-631",
+     "name": "Miller v. Johnson",
+     "cite": "515 U.S. 900",
+     "year": 1995,
+     "camp": "limits",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2022/21-1086",
+     "name": "Allen v. Milligan",
+     "cite": "599 U.S. 1",
+     "year": 2023,
+     "camp": "remedial",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2023/22-807",
+     "name": "Alexander v. South Carolina State Conference of the NAACP",
+     "cite": "144 S. Ct. 1221",
+     "year": 2024,
+     "camp": "limits",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1998/98-85",
+     "name": "Hunt v. Cromartie",
+     "cite": "526 U.S. 541",
+     "year": 1999,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Sent the case back for trial on whether politics or race drove the lines; no holding on these camps."
+    },
+    {
+     "case": "1995/94-923",
+     "name": "Shaw v. Hunt",
+     "cite": "517 U.S. 899",
+     "year": 1996,
+     "camp": "limits",
+     "basis": "quote"
+    },
+    {
+     "case": "2016/15-1262",
+     "name": "Cooper v. Harris",
+     "cite": "137 S. Ct. 1455",
+     "year": 2017,
+     "camp": "limits",
+     "basis": "quote"
+    },
+    {
+     "case": "2017/17-586",
+     "name": "Abbott v. Perez",
+     "cite": "138 S. Ct. 2305",
+     "year": 2018,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Mixed: upheld most of Texas's districts on a presumption of good faith but held one to be a racial gerrymander."
+    },
+    {
+     "case": "2016/15-680",
+     "name": "Bethune-Hill v. Virginia Board of Elections",
+     "cite": "137 S. Ct. 788",
+     "year": 2017,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Mixed: rejected the lower court's narrow test for racial predominance but upheld District 75 under strict scrutiny."
+    },
+    {
+     "case": "2025/24-109",
+     "name": "Louisiana v. Callais",
+     "cite": "",
+     "year": 2026,
+     "camp": "limits",
+     "basis": "quote",
+     "check": "Louisiana v. Callais (2026) held that complying with Section 2 could not justify the map; placed in \"Strict limits on race in districting\"."
+    }
+   ]
+  },
+  "commercial-speech": {
+   "status": "approved",
+   "name": "Commercial speech",
+   "camps": [
+    {
+     "id": "regulable",
+     "name": "More room to regulate",
+     "desc": "Advertising gets real but lesser protection: government may restrict it with a substantial interest and a reasonable fit (Central Hudson), and may require factual disclosures.",
+     "ops": [
+      "447 U.S. 557",
+      "471 U.S. 626",
+      "515 U.S. 618"
+     ],
+     "who": []
+    },
+    {
+     "id": "protected",
+     "name": "Full protection",
+     "desc": "Truthful advertising deserves much the same protection as other speech, and laws that keep people uninformed for their own good should face strict review.",
+     "ops": [
+      "517 U.S. 484|Stevens, J., plurality",
+      "564 U.S. 552",
+      "517 U.S. 484|Thomas, J., concurring in part and concurring in the judgment"
+     ],
+     "who": [
+      "Martin Redish"
+     ]
+    }
+   ],
+   "notes": [
+    "Central Hudson struck down the ban before it, but it is listed under \"More room to regulate\" because its four-part test is that camp's rule. Other cases are placed by holding: a struck restriction counts for \"Full protection\", an upheld one for \"More room to regulate\"."
+   ],
+   "top20": [
+    {
+     "case": "1979/79-565",
+     "name": "Central Hudson Gas & Electric Corporation v. Public Service Commission of New York",
+     "cite": "447 U.S. 557",
+     "year": 1980,
+     "camp": "regulable",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1975/74-895",
+     "name": "Virginia State Board of Pharmacy v. Virginia Citizens Consumer Council, Inc.",
+     "cite": "425 U.S. 748",
+     "year": 1976,
+     "camp": "protected",
+     "basis": "quote",
+     "check": "Virginia Pharmacy first protected commercial speech and struck the ban; placed in \"Full protection\" though it also said such speech may be regulated more than other speech."
+    },
+    {
+     "case": "1984/83-2166",
+     "name": "Zauderer v. Office of Disciplinary Counsel of Supreme Court of Ohio",
+     "cite": "471 U.S. 626",
+     "year": 1985,
+     "camp": "regulable",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1995/94-1140",
+     "name": "44 Liquormart Inc. v. Rhode Island",
+     "cite": "517 U.S. 484",
+     "year": 1996,
+     "camp": "protected",
+     "basis": "quote"
+    },
+    {
+     "case": "1994/94-226",
+     "name": "Florida Bar v. Went For It Inc.",
+     "cite": "515 U.S. 618",
+     "year": 1995,
+     "camp": "regulable",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2010/10-779",
+     "name": "Sorrell v. IMS Health Inc.",
+     "cite": "564 U.S. 552",
+     "year": 2011,
+     "camp": "protected",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1976/76-63",
+     "name": "Hunt v. Washington State Apple Advertising Commission",
+     "cite": "432 U.S. 333",
+     "year": 1977,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A standing and dormant Commerce Clause case that matched by name."
+    },
+    {
+     "case": "1976/76-316",
+     "name": "Bates v. State Bar of Arizona",
+     "cite": "433 U.S. 350",
+     "year": 1977,
+     "camp": "protected",
+     "basis": "quote"
+    },
+    {
+     "case": "1980/80-195",
+     "name": "Metromedia, Inc. v. City of San Diego",
+     "cite": "453 U.S. 490",
+     "year": 1981,
+     "camp": "regulable",
+     "basis": "quote",
+     "check": "Metromedia's plurality upheld the ban on commercial billboards (the ordinance fell for its limits on noncommercial signs); placed in \"More room to regulate\"."
+    },
+    {
+     "case": "2008/08-205",
+     "name": "Citizens United v. Federal Election Commission",
+     "cite": "558 U.S. 310",
+     "year": 2010,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A campaign finance case."
+    },
+    {
+     "case": "1965/42",
+     "name": "Ginzburg v. United States",
+     "cite": "383 U.S. 463",
+     "year": 1966,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "An obscenity case."
+    },
+    {
+     "case": "1940-1955/336us106",
+     "name": "Railway Express Agency, Inc. v. New York",
+     "cite": "336 U.S. 106",
+     "year": 1949,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "An equal protection case about advertising on trucks, decided before commercial speech doctrine."
+    },
+    {
+     "case": "2003/02-1674",
+     "name": "McConnell v. Federal Election Commission",
+     "cite": "540 U.S. 93",
+     "year": 2003,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A campaign finance case."
+    },
+    {
+     "case": "1972/72-419",
+     "name": "Pittsburgh Press Company v. Pittsburgh Commission on Human Relations",
+     "cite": "413 U.S. 376",
+     "year": 1973,
+     "camp": "regulable",
+     "basis": "quote"
+    },
+    {
+     "case": "1973/73-328",
+     "name": "Lehman v. City of Shaker Heights",
+     "cite": "418 U.S. 298",
+     "year": 1974,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About political advertising on city buses (public forum), not commercial speech."
+    },
+    {
+     "case": "2006/06-969",
+     "name": "Federal Election Commission v. Wisconsin Right to Life, Inc.",
+     "cite": "551 U.S. 449",
+     "year": 2007,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A campaign finance case."
+    },
+    {
+     "case": "2000/00-596",
+     "name": "Lorillard Tobacco Company v. Reilly",
+     "cite": "533 U.S. 525",
+     "year": 2001,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "The site's syllabus covers only the preemption holding, so the First Amendment holding could not be quoted."
+    },
+    {
+     "case": "1987/87-16",
+     "name": "Shapero v. Kentucky Bar Association",
+     "cite": "486 U.S. 466",
+     "year": 1988,
+     "camp": "protected",
+     "basis": "quote"
+    },
+    {
+     "case": "1998/98-387",
+     "name": "Greater New Orleans Broadcasting Assn., Inc. v. United States",
+     "cite": "527 U.S. 173",
+     "year": 1999,
+     "camp": "protected",
+     "basis": "quote"
+    },
+    {
+     "case": "1994/93-1631",
+     "name": "Rubin v. Coors Brewing Company",
+     "cite": "514 U.S. 476",
+     "year": 1995,
+     "camp": "protected",
+     "basis": "quote"
+    }
+   ]
+  },
+  "religious-funding": {
+   "status": "approved",
+   "name": "Religious schools and public funding",
+   "camps": [
+    {
+     "id": "separation",
+     "name": "No aid to religion",
+     "desc": "Public money may not support religious teaching or worship, and states may keep a stricter wall between church and treasury.",
+     "ops": [
+      "403 U.S. 602",
+      "473 U.S. 402",
+      "536 U.S. 639|Souter, J., dissenting"
+     ],
+     "who": [
+      "Leo Pfeffer"
+     ]
+    },
+    {
+     "id": "neutrality",
+     "name": "Neutral aid",
+     "desc": "Government may fund religious schools and families on the same terms as everyone else, and shutting them out because they are religious violates the Free Exercise Clause.",
+     "ops": [
+      "536 U.S. 639",
+      "137 S. Ct. 2012",
+      "142 S. Ct. 1987"
+     ],
+     "who": [
+      "Michael McConnell"
+     ]
+    }
+   ],
+   "notes": [],
+   "top20": [
+    {
+     "case": "1970/89",
+     "name": "Lemon v. Kurtzman",
+     "cite": "403 U.S. 602",
+     "year": 1971,
+     "camp": "separation",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1940-1955/330us1",
+     "name": "Everson v. Board of Education of the Township of Ewing",
+     "cite": "330 U.S. 1",
+     "year": 1947,
+     "camp": "neutrality",
+     "basis": "quote",
+     "check": "Everson upheld the bus fare program while describing a \"wall of separation\"; placed in \"Neutral aid\" by its holding."
+    },
+    {
+     "case": "1984/84-237",
+     "name": "Aguilar v. Felton",
+     "cite": "473 U.S. 402",
+     "year": 1985,
+     "camp": "separation",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2016/15-577",
+     "name": "Trinity Lutheran Church of Columbia, Inc. v. Comer",
+     "cite": "137 S. Ct. 2012",
+     "year": 2017,
+     "camp": "neutrality",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2001/00-1751",
+     "name": "Zelman v. Simmons-Harris",
+     "cite": "536 U.S. 639",
+     "year": 2002,
+     "camp": "neutrality",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2019/18-1195",
+     "name": "Espinoza v. Montana Department of Revenue",
+     "cite": "140 S. Ct. 2246",
+     "year": 2020,
+     "camp": "neutrality",
+     "basis": "quote"
+    },
+    {
+     "case": "2021/20-1088",
+     "name": "Carson v. Makin",
+     "cite": "142 S. Ct. 1987",
+     "year": 2022,
+     "camp": "neutrality",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1996/96-552",
+     "name": "Agostini v. Felton",
+     "cite": "521 U.S. 203",
+     "year": 1997,
+     "camp": "neutrality",
+     "basis": "quote"
+    },
+    {
+     "case": "1972/71-1470",
+     "name": "Lemon v. Kurtzman",
+     "cite": "411 U.S. 192",
+     "year": 1973,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About whether schools could be paid for services given before Lemon I was decided; a remedy question."
+    },
+    {
+     "case": "1967/660",
+     "name": "Board of Ed. of Central School Dist. No. 1 v. Allen",
+     "cite": "392 U.S. 236",
+     "year": 1968,
+     "camp": "neutrality",
+     "basis": "quote"
+    },
+    {
+     "case": "2010/09-987",
+     "name": "Arizona Christian School Tuition Organization v. Winn",
+     "cite": "563 U.S. 125",
+     "year": 2011,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Decided on taxpayer standing."
+    },
+    {
+     "case": "2024/24-394",
+     "name": "Oklahoma Statewide Charter School Board v. Drummond",
+     "cite": "605 U.S. 165",
+     "year": 2025,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Affirmed by an equally divided Court, with no opinion."
+    }
+   ]
+  },
+  "exclusionary-exceptions": {
+   "status": "approved",
+   "name": "Exclusionary rule and its exceptions",
+   "camps": [
+    {
+     "id": "deterrence",
+     "name": "A last resort, weighed by deterrence",
+     "desc": "Exclusion is a judge-made remedy used only where its deterrent benefit outweighs the cost of letting evidence of guilt go unused, so good faith, independent source, inevitable discovery and attenuation all save evidence.",
+     "ops": [
+      "468 U.S. 897",
+      "555 U.S. 135",
+      "547 U.S. 586"
+     ],
+     "who": [
+      "Akhil Reed Amar"
+     ]
+    },
+    {
+     "id": "integrity",
+     "name": "Part of the right",
+     "desc": "Evidence the government gets by violating the Constitution should be excluded, to give the right meaning and to keep courts from taking part in the violation.",
+     "ops": [
+      "367 U.S. 643",
+      "232 U.S. 383",
+      "468 U.S. 897|Brennan, J., dissenting"
+     ],
+     "who": [
+      "Yale Kamisar"
+     ]
+    }
+   ],
+   "notes": [],
+   "top20": [
+    {
+     "case": "1960/236",
+     "name": "Mapp v. Ohio",
+     "cite": "367 U.S. 643",
+     "year": 1961,
+     "camp": "integrity",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1983/82-1771",
+     "name": "United States v. Leon",
+     "cite": "468 U.S. 897",
+     "year": 1984,
+     "camp": "deterrence",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1900-1940/232us383",
+     "name": "Weeks v. United States",
+     "cite": "232 U.S. 383",
+     "year": 1914,
+     "camp": "integrity",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1983/82-1651",
+     "name": "Nix v. Williams",
+     "cite": "467 U.S. 431",
+     "year": 1984,
+     "camp": "deterrence",
+     "basis": "quote"
+    },
+    {
+     "case": "2008/07-513",
+     "name": "Herring v. United States",
+     "cite": "555 U.S. 135",
+     "year": 2009,
+     "camp": "deterrence",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2005/04-1360",
+     "name": "Hudson v. Michigan",
+     "cite": "547 U.S. 586",
+     "year": 2006,
+     "camp": "deterrence",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2015/14-1373",
+     "name": "Utah v. Strieff",
+     "cite": "579 U.S. 232",
+     "year": 2016,
+     "camp": "deterrence",
+     "basis": "quote"
+    },
+    {
+     "case": "1985/84-1485",
+     "name": "Moran v. Burbine",
+     "cite": "475 U.S. 412",
+     "year": 1986,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A Miranda waiver case."
+    },
+    {
+     "case": "1983/83-712",
+     "name": "New Jersey v. T.L.O.",
+     "cite": "469 U.S. 325",
+     "year": 1985,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About the standard for school searches, not exclusion."
+    },
+    {
+     "case": "1989/88-2018",
+     "name": "Illinois v. Rodriguez",
+     "cite": "497 U.S. 177",
+     "year": 1990,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About apparent authority to consent; decided on reasonableness."
+    },
+    {
+     "case": "1979/79-8",
+     "name": "United States v. Raddatz",
+     "cite": "447 U.S. 667",
+     "year": 1980,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About magistrate judges and suppression hearings."
+    },
+    {
+     "case": "1983/82-827",
+     "name": "Minnesota v. Murphy",
+     "cite": "465 U.S. 420",
+     "year": 1984,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A Fifth Amendment case."
+    },
+    {
+     "case": "1983/83-491",
+     "name": "INS v. Lopez-Mendoza",
+     "cite": "468 U.S. 1032",
+     "year": 1984,
+     "camp": "deterrence",
+     "basis": "quote"
+    },
+    {
+     "case": "1987/86-995",
+     "name": "Murray v. United States",
+     "cite": "487 U.S. 533",
+     "year": 1988,
+     "camp": "deterrence",
+     "basis": "quote"
+    },
+    {
+     "case": "1973/72-1057",
+     "name": "United States v. Giordano",
+     "cite": "416 U.S. 505",
+     "year": 1974,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Suppression under the federal wiretap statute, not the constitutional rule."
+    },
+    {
+     "case": "1986/85-608",
+     "name": "Illinois v. Krull",
+     "cite": "480 U.S. 340",
+     "year": 1987,
+     "camp": "deterrence",
+     "basis": "quote"
+    },
+    {
+     "case": "1994/93-1660",
+     "name": "Arizona v. Evans",
+     "cite": "514 U.S. 1",
+     "year": 1995,
+     "camp": "deterrence",
+     "basis": "quote"
+    },
+    {
+     "case": "2007/06-1082",
+     "name": "Virginia v. Moore",
+     "cite": "553 U.S. 164",
+     "year": 2008,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Held there was no Fourth Amendment violation, so exclusion was not reached."
+    },
+    {
+     "case": "1940-1955/336us525",
+     "name": "H. P. Hood & Sons, Inc. v. Du Mond",
+     "cite": "336 U.S. 525",
+     "year": 1949,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A dormant Commerce Clause case that matched by name."
+    },
+    {
+     "case": "1997/97-581",
+     "name": "Pennsylvania Bd. of Probation and Parole v. Scott",
+     "cite": "524 U.S. 357",
+     "year": 1998,
+     "camp": "deterrence",
+     "basis": "quote"
+    }
+   ]
+  },
+  "confrontation": {
+   "status": "approved",
+   "name": "Confrontation Clause",
+   "camps": [
+    {
+     "id": "formal",
+     "name": "Formal confrontation (Crawford)",
+     "desc": "The Clause bars a witness's testimonial statements unless the witness testifies or was unavailable and cross-examined before; a judge's view that the statement is reliable is no substitute.",
+     "ops": [
+      "541 U.S. 36",
+      "557 U.S. 305",
+      "144 S. Ct. 1785"
+     ],
+     "who": [
+      "Richard Friedman"
+     ]
+    },
+    {
+     "id": "reliability",
+     "name": "Reliability and flexibility",
+     "desc": "Out-of-court statements may come in when they carry adequate signs of reliability, and face-to-face confrontation can give way to important interests such as protecting child witnesses.",
+     "ops": [
+      "448 U.S. 56",
+      "497 U.S. 836",
+      "557 U.S. 305|Kennedy, J., dissenting"
+     ],
+     "who": []
+    }
+   ],
+   "notes": [],
+   "top20": [
+    {
+     "case": "2003/02-9410",
+     "name": "Crawford v. Washington",
+     "cite": "541 U.S. 36",
+     "year": 2004,
+     "camp": "formal",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1979/78-756",
+     "name": "Ohio v. Roberts",
+     "cite": "448 U.S. 56",
+     "year": 1980,
+     "camp": "reliability",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2005/05-5705",
+     "name": "Hammon v. Indiana",
+     "cite": "547 U.S. 813",
+     "year": 2006,
+     "camp": "formal",
+     "basis": "quote"
+    },
+    {
+     "case": "2008/07-591",
+     "name": "Melendez-Diaz v. Massachusetts",
+     "cite": "557 U.S. 305",
+     "year": 2009,
+     "camp": "formal",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1989/89-478",
+     "name": "Maryland v. Craig",
+     "cite": "497 U.S. 836",
+     "year": 1990,
+     "camp": "reliability",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "2023/22-899",
+     "name": "Smith v. Arizona",
+     "cite": "144 S. Ct. 1785",
+     "year": 2024,
+     "camp": "formal",
+     "basis": "leading opinion"
+    },
+    {
+     "case": "1972/71-5908",
+     "name": "Chambers v. Mississippi",
+     "cite": "410 U.S. 284",
+     "year": 1973,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A due process case about presenting a defense."
+    },
+    {
+     "case": "2005/05-5224",
+     "name": "Davis v. Washington",
+     "cite": "547 U.S. 813",
+     "year": 2006,
+     "camp": "formal",
+     "basis": "quote"
+    },
+    {
+     "case": "1989/89-260",
+     "name": "Idaho v. Wright",
+     "cite": "497 U.S. 805",
+     "year": 1990,
+     "camp": "reliability",
+     "basis": "quote"
+    },
+    {
+     "case": "1986/85-1433",
+     "name": "Richardson v. Marsh",
+     "cite": "481 U.S. 200",
+     "year": 1987,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "About redacting a codefendant's confession (Bruton); neither camp's test."
+    },
+    {
+     "case": "1969/10",
+     "name": "Dutton v. Evans",
+     "cite": "400 U.S. 74",
+     "year": 1970,
+     "camp": "reliability",
+     "basis": "quote"
+    },
+    {
+     "case": "1987/86-6757",
+     "name": "Coy v. Iowa",
+     "cite": "487 U.S. 1012",
+     "year": 1988,
+     "camp": "formal",
+     "basis": "quote"
+    },
+    {
+     "case": "1991/90-6113",
+     "name": "White v. Illinois",
+     "cite": "502 U.S. 346",
+     "year": 1992,
+     "camp": "reliability",
+     "basis": "quote"
+    },
+    {
+     "case": "1998/98-5881",
+     "name": "Lilly v. Virginia",
+     "cite": "527 U.S. 116",
+     "year": 1999,
+     "camp": "reliability",
+     "basis": "quote",
+     "check": "Lilly found a violation but under the Roberts reliability test; placed by its test, not its outcome."
+    },
+    {
+     "case": "1989/89-213",
+     "name": "Pennsylvania v. Muniz",
+     "cite": "496 U.S. 582",
+     "year": 1990,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A Miranda case."
+    },
+    {
+     "case": "2005/04-1327",
+     "name": "Holmes v. South Carolina",
+     "cite": "547 U.S. 319",
+     "year": 2006,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A due process case about presenting a defense."
+    },
+    {
+     "case": "2011/10-8505",
+     "name": "Williams v. Illinois",
+     "cite": "567 U.S. 50",
+     "year": 2012,
+     "camp": "reliability",
+     "basis": "quote",
+     "check": "Williams v. Illinois had no majority rationale; the plurality admitted the report, so it is placed in \"Reliability and flexibility\". Smith v. Arizona (2024) later rejected its main reasoning."
+    },
+    {
+     "case": "2007/07-6053",
+     "name": "Giles v. California",
+     "cite": "554 U.S. 353",
+     "year": 2008,
+     "camp": "formal",
+     "basis": "quote"
+    },
+    {
+     "case": "2016/16-67",
+     "name": "White v. Pauly",
+     "cite": "137 S. Ct. 548",
+     "year": 2017,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "A qualified immunity case that matched by name."
+    },
+    {
+     "case": "2009/07-11191",
+     "name": "Briscoe v. Virginia",
+     "cite": "559 U.S. 32",
+     "year": 2010,
+     "camp": null,
+     "basis": "unplaced",
+     "why": "Vacated and remanded in light of Melendez-Diaz, with no opinion on the merits."
+    }
+   ]
+  }
+ },
+ "labels": {
+  "qualified-immunity": {
+   "c": {
+    "1986/85-1520": "protective",
+    "2016/15-1358": "protective",
+    "2008/07-1015": "protective",
+    "2011/11-262": "protective",
+    "1996/96-318": "accountability",
+    "2016/16-67": "protective",
+    "2014/13-1412": "protective",
+    "2013/13-551": "accountability",
+    "2014/14-939": "protective"
+   }
+  },
+  "chevron": {
+   "c": {
+    "2000/99-1434": "independent",
+    "2018/18-15": "deference",
+    "scdb/1944-069": "deference"
+   }
+  },
+  "regulatory-takings": {
+   "c": {
+    "2004/04-163": "balancing"
+   }
+  },
+  "abortion": {
+   "c": {
+    "2006/05-380": "states",
+    "1996/96-1104": "states",
+    "1978/78-329": "right",
+    "1999/99-830": "right",
+    "1988/88-605": "states",
+    "1982/81-746": "right",
+    "2006/05-1382": "states",
+    "1989/88-805": "states",
+    "1979/79-4": "states"
+   }
+  },
+  "sex-discrimination": {
+   "c": {
+    "1971/70-4": "skeptical",
+    "1972/71-1694": "skeptical",
+    "2016/15-1191": "skeptical",
+    "1993/92-1239": "skeptical",
+    "1974/73-1892": "skeptical",
+    "1976/75-699": "skeptical",
+    "2025/24-38": "differences"
+   }
+  },
+  "racial-gerrymandering": {
+   "c": {
+    "1995/94-923": "limits",
+    "2016/15-1262": "limits",
+    "2025/24-109": "limits"
+   }
+  },
+  "commercial-speech": {
+   "c": {
+    "1975/74-895": "protected",
+    "1995/94-1140": "protected",
+    "1976/76-316": "protected",
+    "1980/80-195": "regulable",
+    "1972/72-419": "regulable",
+    "1987/87-16": "protected",
+    "1998/98-387": "protected",
+    "1994/93-1631": "protected"
+   }
+  },
+  "religious-funding": {
+   "c": {
+    "1940-1955/330us1": "neutrality",
+    "2019/18-1195": "neutrality",
+    "1996/96-552": "neutrality",
+    "1967/660": "neutrality"
+   }
+  },
+  "exclusionary-exceptions": {
+   "c": {
+    "1983/82-1651": "deterrence",
+    "2015/14-1373": "deterrence",
+    "1983/83-491": "deterrence",
+    "1987/86-995": "deterrence",
+    "1986/85-608": "deterrence",
+    "1994/93-1660": "deterrence",
+    "1997/97-581": "deterrence"
+   }
+  },
+  "confrontation": {
+   "c": {
+    "2005/05-5705": "formal",
+    "2005/05-5224": "formal",
+    "1989/89-260": "reliability",
+    "1969/10": "reliability",
+    "1987/86-6757": "formal",
+    "1991/90-6113": "reliability",
+    "1998/98-5881": "reliability",
+    "2011/10-8505": "reliability",
+    "2007/07-6053": "formal"
+   }
+  }
+ },
+ "evidence": {
+  "qualified-immunity|c|1986/85-1520": {
+   "camp": "protective",
+   "quote": "In order to conclude that the right which the official allegedly violated is \"clearly established,\" the contours of the right must be sufficiently clear that a reasonable official would understand that what he is doing violates that right.",
+   "from": "syllabus"
+  },
+  "qualified-immunity|c|2016/15-1358": {
+   "camp": "protective",
+   "quote": "Petitioners are entitled to qualified immunity with respect to the claims under 42 U.S.C. § 1985(3).",
+   "from": "opinion of the Court"
+  },
+  "qualified-immunity|c|2008/07-1015": {
+   "camp": "protective",
+   "quote": "The basic thrust of the qualified-immunity doctrine is to free officials from the concerns of litigation",
+   "from": "opinion of the Court"
+  },
+  "qualified-immunity|c|2011/11-262": {
+   "camp": "protective",
+   "quote": "We conclude that, at the time of Howards' arrest, it was not clearly established that an arrest supported by probable cause could violate the First Amendment.",
+   "from": "opinion of the Court"
+  },
+  "qualified-immunity|c|1996/96-318": {
+   "camp": "accountability",
+   "quote": "Held: Prison guards employed by a private firm are not entitled to a qualified immunity from suit by prisoners charging a § 1983 violation.",
+   "from": "syllabus"
+  },
+  "qualified-immunity|c|2016/16-67": {
+   "camp": "protective",
+   "quote": "Today, it is again necessary to reiterate the longstanding principle that \"clearly established law\" should not be defined \"at a high level of generality.\"",
+   "from": "opinion of the Court"
+  },
+  "qualified-immunity|c|2014/13-1412": {
+   "camp": "protective",
+   "quote": "We decide the second question and hold that the officers are entitled to qualified immunity because they did not violate any clearly established Fourth Amendment rights.",
+   "from": "opinion of the Court"
+  },
+  "qualified-immunity|c|2013/13-551": {
+   "camp": "accountability",
+   "quote": "Held: The Fifth Circuit failed to apply the proper summary judgment standard.",
+   "from": "syllabus"
+  },
+  "qualified-immunity|c|2014/14-939": {
+   "camp": "protective",
+   "quote": "Held: Petitioners are entitled to qualified immunity because they did not contravene clearly establish law.",
+   "from": "syllabus"
+  },
+  "chevron|c|2000/99-1434": {
+   "camp": "independent",
+   "quote": "Administrative implementation of a particular statutory provision qualifies for Chevron deference when it appears that Congress delegated authority to the agency generally to make rules carrying the force of law, and that the agency interpretation claiming deference was promulgated in the exercise of such authority.",
+   "from": "syllabus"
+  },
+  "chevron|c|2018/18-15": {
+   "camp": "deference",
+   "quote": "Auer deference retains an important role in construing agency regulations.",
+   "from": "opinion of the Court"
+  },
+  "chevron|c|scdb/1944-069": {
+   "camp": "deference",
+   "quote": "But the ultimate criterion is the administrative interpretation, which becomes of -controlling weight unless it is plainly erroneous or inconsistent with the regulation.",
+   "from": "headnote"
+  },
+  "regulatory-takings|c|2004/04-163": {
+   "camp": "balancing",
+   "quote": "Outside these two categories (and the special context of land-use exactions discussed below), regulatory takings challenges are governed by Penn Central",
+   "from": "syllabus"
+  },
+  "abortion|c|2006/05-380": {
+   "camp": "states",
+   "quote": "We conclude the Act should be sustained against the objections lodged by the broad, facial attack brought against it.",
+   "from": "opinion of the Court"
+  },
+  "abortion|c|1996/96-1104": {
+   "camp": "states",
+   "quote": "Since the physician-only requirement at issue in Casey did not pose a \"substantial obstacle to a woman seeking an abortion,\" it was not an undue burden on the right to abortion.",
+   "from": "syllabus"
+  },
+  "abortion|c|1978/78-329": {
+   "camp": "right",
+   "quote": "If a State decides to require a pregnant minor to obtain one or both parents' consent to an abortion, it also must provide an alternative procedure whereby authorization for the abortion can be obtained.",
+   "from": "syllabus"
+  },
+  "abortion|c|1999/99-830": {
+   "camp": "right",
+   "quote": "Held: Nebraska's statute criminalizing the performance of \"partial birth abortion[s]\" violates the Federal Constitution, as interpreted in Casey and Roe.",
+   "from": "syllabus"
+  },
+  "abortion|c|1988/88-605": {
+   "camp": "states",
+   "quote": "This Court has emphasized that Roe implies no limitation on a State's authority to make a value judgment favoring childbirth over abortion",
+   "from": "syllabus"
+  },
+  "abortion|c|1982/81-746": {
+   "camp": "right",
+   "quote": "Section 1870.03 has the effect of inhibiting the vast majority of abortions after the first trimester and therefore unreasonably infringes upon a woman's constitutional right to obtain an abortion.",
+   "from": "syllabus"
+  },
+  "abortion|c|2006/05-1382": {
+   "camp": "states",
+   "quote": "We conclude the Act should be sustained against the objections lodged by the broad, facial attack brought against it.",
+   "from": "opinion of the Court"
+  },
+  "abortion|c|1989/88-805": {
+   "camp": "states",
+   "quote": "on its face, H. B. 319 does not impose an undue, or otherwise unconstitutional, burden on a minor seeking an abortion.",
+   "from": "syllabus"
+  },
+  "abortion|c|1979/79-4": {
+   "camp": "states",
+   "quote": "Both arguments are foreclosed by our decision today in Harris v. McRae",
+   "from": "opinion of the Court"
+  },
+  "sex-discrimination|c|1971/70-4": {
+   "camp": "skeptical",
+   "quote": "we have concluded that the arbitrary preference established in favor of males by § 15-314 of the Idaho Code cannot stand in the face of the Fourteenth Amendment's command that no State deny the equal protection of the laws to any person within its jurisdiction.",
+   "from": "opinion of the Court"
+  },
+  "sex-discrimination|c|1972/71-1694": {
+   "camp": "skeptical",
+   "quote": "Traditionally, such discrimination was rationalized by an attitude of \"romantic paternalism\" which, in practical effect, put women, not on a pedestal, but in a cage.",
+   "from": "opinion of the Court"
+  },
+  "sex-discrimination|c|2016/15-1191": {
+   "camp": "skeptical",
+   "quote": "Here, the Government has supplied no \"exceedingly persuasive justification,\"",
+   "from": "opinion of the Court"
+  },
+  "sex-discrimination|c|1993/92-1239": {
+   "camp": "skeptical",
+   "quote": "Held: The Equal Protection Clause prohibits discrimination in jury selection on the basis of gender, or on the assumption that an individual will be biased in a particular case solely because that person happens to be a woman or a man.",
+   "from": "syllabus"
+  },
+  "sex-discrimination|c|1974/73-1892": {
+   "camp": "skeptical",
+   "quote": "The distinction is based on an \"archaic and overbroad\" generalization not tolerated under the Constitution",
+   "from": "syllabus"
+  },
+  "sex-discrimination|c|1976/75-699": {
+   "camp": "skeptical",
+   "quote": "JUSTICE POWELL, concluded that the gender-based distinction created by § 402 (f) (1) (D) violates the Due Process Clause of the Fifth Amendment.",
+   "from": "syllabus"
+  },
+  "sex-discrimination|c|2025/24-38": {
+   "camp": "differences",
+   "quote": "They may determine eligibility for women's and girls' sports based on biological sex.",
+   "from": "opinion of the Court"
+  },
+  "racial-gerrymandering|c|1995/94-923": {
+   "camp": "limits",
+   "quote": "The North Carolina plan violates the Equal Protection Clause because the State's reapportionment scheme is not narrowly tailored to serve a compelling state interest.",
+   "from": "syllabus"
+  },
+  "racial-gerrymandering|c|2016/15-1262": {
+   "camp": "limits",
+   "quote": "A State may not use race as the predominant factor in drawing district lines unless it has a compelling reason.",
+   "from": "opinion of the Court"
+  },
+  "racial-gerrymandering|c|2025/24-109": {
+   "camp": "limits",
+   "quote": "Compliance with §2 thus could not justify the State's use of race-based redistricting here.",
+   "from": "opinion of the Court"
+  },
+  "commercial-speech|c|1975/74-895": {
+   "camp": "protected",
+   "quote": "Both the individual consumer and society in general may have strong interests in the free flow of commercial information.",
+   "from": "syllabus"
+  },
+  "commercial-speech|c|1995/94-1140": {
+   "camp": "protected",
+   "quote": "Because Rhode Island has failed to carry its heavy burden of justifying its complete ban on price advertising, that ban is invalid.",
+   "from": "syllabus"
+  },
+  "commercial-speech|c|1976/76-316": {
+   "camp": "protected",
+   "quote": "the justifications advanced by appellee are inadequate to support the suppression of all advertising by attorneys.",
+   "from": "syllabus"
+  },
+  "commercial-speech|c|1980/80-195": {
+   "camp": "regulable",
+   "quote": "Insofar as it regulates commercial speech, the ordinance meets the constitutional requirements of Central Hudson",
+   "from": "syllabus"
+  },
+  "commercial-speech|c|1972/72-419": {
+   "camp": "regulable",
+   "quote": "The advertisements here, which did not implicate the newspaper's freedom of expression or its financial viability, were \"purely commercial advertising,\" which is not protected by the First Amendment.",
+   "from": "syllabus"
+  },
+  "commercial-speech|c|1987/87-16": {
+   "camp": "protected",
+   "quote": "a State may not, consistent with the First and Fourteenth Amendments, categorically prohibit lawyers from soliciting business for pecuniary gain by sending truthful and nondeceptive letters to potential clients known to face particular legal problems.",
+   "from": "syllabus"
+  },
+  "commercial-speech|c|1998/98-387": {
+   "camp": "protected",
+   "quote": "Held, Section 1304 may not be applied to advertisements of lawful private casino gambling that are broadcast by petitioners' radio or television stations located in Louisiana, where such gambling is legal.",
+   "from": "syllabus"
+  },
+  "commercial-speech|c|1994/93-1631": {
+   "camp": "protected",
+   "quote": "Held: Section 5(e)(2) violates the First Amendment's protection of commercial speech.",
+   "from": "syllabus"
+  },
+  "religious-funding|c|1940-1955/330us1": {
+   "camp": "neutrality",
+   "quote": "That wall must be kept high and impregnable. We could not approve the slightest breach. New Jersey has not breached it here.",
+   "from": "opinion of the Court"
+  },
+  "religious-funding|c|2019/18-1195": {
+   "camp": "neutrality",
+   "quote": "The Montana Constitution discriminates based on religious status just like the Missouri policy in Trinity Lutheran",
+   "from": "opinion of the Court"
+  },
+  "religious-funding|c|1996/96-552": {
+   "camp": "neutrality",
+   "quote": "A federally funded program providing supplemental, remedial instruction to disadvantaged children on a neutral basis is not invalid under the Establishment Clause",
+   "from": "syllabus"
+  },
+  "religious-funding|c|1967/660": {
+   "camp": "neutrality",
+   "quote": "Held: The statute does not violate the Establishment or the Free Exercise Clause of the First Amendment.",
+   "from": "syllabus"
+  },
+  "exclusionary-exceptions|c|1983/82-1651": {
+   "camp": "deterrence",
+   "quote": "Held: The evidence pertaining to the discovery and condition of the victim's body was properly admitted",
+   "from": "syllabus"
+  },
+  "exclusionary-exceptions|c|2015/14-1373": {
+   "camp": "deterrence",
+   "quote": "We hold that the evidence the officer seized as part of the search incident to arrest is admissible because the officer's discovery of the arrest warrant attenuated the connection between the unlawful stop and the evidence seized incident to arrest.",
+   "from": "opinion of the Court"
+  },
+  "exclusionary-exceptions|c|1983/83-491": {
+   "camp": "deterrence",
+   "quote": "The exclusionary rule does not apply in a deportation proceeding",
+   "from": "syllabus"
+  },
+  "exclusionary-exceptions|c|1987/86-995": {
+   "camp": "deterrence",
+   "quote": "The \"independent source\" doctrine permits the introduction of evidence initially discovered during, or as a consequence of, an unlawful search, but later obtained independently from lawful activities untainted by the initial illegality.",
+   "from": "syllabus"
+  },
+  "exclusionary-exceptions|c|1986/85-608": {
+   "camp": "deterrence",
+   "quote": "The Fourth Amendment exclusionary rule does not apply to evidence obtained by police who acted in objectively reasonable reliance upon a statute authorizing warrantless administrative searches",
+   "from": "syllabus"
+  },
+  "exclusionary-exceptions|c|1994/93-1660": {
+   "camp": "deterrence",
+   "quote": "The exclusionary rule does not require suppression of evidence seized in violation of the Fourth Amendment where the erroneous information resulted from clerical errors of court employees.",
+   "from": "syllabus"
+  },
+  "exclusionary-exceptions|c|1997/97-581": {
+   "camp": "deterrence",
+   "quote": "this Court has never suggested that the exclusionary rule must apply in every circumstance in which it might provide marginal deterrence",
+   "from": "syllabus"
+  },
+  "confrontation|c|2005/05-5705": {
+   "camp": "formal",
+   "quote": "They are testimonial when the circumstances objectively indicate that there is no such ongoing emergency, and that the primary purpose of the interrogation is to establish or prove past events potentially relevant to later criminal prosecution.",
+   "from": "syllabus"
+  },
+  "confrontation|c|2005/05-5224": {
+   "camp": "formal",
+   "quote": "They are testimonial when the circumstances objectively indicate that there is no such ongoing emergency, and that the primary purpose of the interrogation is to establish or prove past events potentially relevant to later criminal prosecution.",
+   "from": "syllabus"
+  },
+  "confrontation|c|1989/89-260": {
+   "camp": "reliability",
+   "quote": "The reliability requirement can be met where the statement either falls within a firmly rooted hearsay exception or is supported by a showing of \"particularized guarantees of trustworthiness.\"",
+   "from": "syllabus"
+  },
+  "confrontation|c|1969/10": {
+   "camp": "reliability",
+   "quote": "the out-of-court statement bore indicia of reliability that fully warranted its being placed before the jury.",
+   "from": "syllabus"
+  },
+  "confrontation|c|1987/86-6757": {
+   "camp": "formal",
+   "quote": "The Confrontation Clause by its words provides a criminal defendant the right to \"confront\" face-to-face the witnesses giving evidence against him at trial.",
+   "from": "syllabus"
+  },
+  "confrontation|c|1991/90-6113": {
+   "camp": "reliability",
+   "quote": "such out-of-court declarations are made in contexts that provide substantial guarantees of their trustworthiness.",
+   "from": "syllabus"
+  },
+  "confrontation|c|1998/98-5881": {
+   "camp": "reliability",
+   "quote": "\"The central concern of the Confrontation Clause is to ensure the reliability of the evidence against a criminal defendant by subjecting it to rigorous testing in the context of an adversary proceeding before the trier of fact.\"",
+   "from": "opinion of the Court"
+  },
+  "confrontation|c|2011/10-8505": {
+   "camp": "reliability",
+   "quote": "We also decide whether Crawford substantially impedes the ability of prosecutors to introduce DNA evidence and thus may effectively relegate the prosecution in some cases to reliance on older, less reliable forms of proof.",
+   "from": "opinion of the Court"
+  },
+  "confrontation|c|2007/07-6053": {
+   "camp": "formal",
+   "quote": "Held: The California Supreme Court's theory of forfeiture by wrongdoing is not an exception to the Sixth Amendment's confrontation requirement because it was not an exception established at the founding.",
+   "from": "syllabus"
+  }
+ }
+}

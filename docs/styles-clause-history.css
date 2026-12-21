@@ -1,8 +1,10 @@
 /* Annotated Constitution > Drafting history (docs/app-clause-history.js). Uses the theme variables only, so light and dark follow styles.css. */
+#acs-drafting { scroll-margin-top: 220px; }
 .ch-tl { list-style: none; margin: 0 0 4px; padding: 0 0 0 14px; border-left: 2px solid var(--line); }
 .ch-step, .ch-day { position: relative; margin: 0 0 14px; }
 .ch-step::before, .ch-day::before { content: ''; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg-elev); border: 2px solid var(--line-2); }
-.ch-step.ch-plan::before, .ch-step.ch-report::before, .ch-step.ch-style::before { border-color: var(--accent); }
+.ch-step.ch-plan::before, .ch-step.ch-report::before, .ch-step.ch-style::before, .ch-step.ch-house::before, .ch-step.ch-senate::before, .ch-step.ch-conf::before { border-color: var(--accent); }
+.ch-step.ch-state::before { border-color: var(--ink-3); }
 .ch-step.ch-final::before { background: var(--accent); border-color: var(--accent); }
 .ch-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font: 600 12px var(--sans); color: var(--ink-3); margin: 0 0 4px; }
 .ch-when time { color: var(--ink-2); font-weight: 700; }

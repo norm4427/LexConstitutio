@@ -10,7 +10,8 @@
   const GROUP_HUE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
   const GROUP_HUE_DARK = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
   const CAMP_HUE = ['var(--ck0)', 'var(--ck1)', 'var(--ck2)'];   // the palette's first three slots (safe for any pairing), stepped per theme in styles-doctrines.css
-  const SRC = { 1: 'Guide or leading opinion', 2: 'Topic tag (AI)', 4: 'Supreme Court Database issue', 8: 'Named in the summary' };
+  const SRC = { 1: 'Guide or leading opinion', 2: 'Topic tag (AI)', 4: 'Supreme Court Database issue', 8: 'Named in the summary', 32: 'Question presented (AI)', 64: 'Question presented names it' };
+  const QP_NOTE = 'Recent decisions also keep the doctrines matched to them when review was granted: assigned by AI from the question presented, or, for a case not assigned by hand, because the question presented names the clause or doctrine.';
   const majors = X => X.d.filter(d => !d[6]), minorsOf = (X, pid) => X.d.filter(d => d[6] === pid);
   const AI_NOTE = '<span class="dc-ai" title="AI-generated summary or classification; may contain errors.">AI</span>';
 
@@ -74,7 +75,7 @@
     const jn = (C.journalName && C.journalName(a.j)) || a.j;
     return `<li><a class="t" href="#/article/${encodeURIComponent(a.id)}">${esc(a.t)}</a><div class="m">${esc(a.a.slice(0, 3).join(', '))}${a.a.length > 3 ? ' et al.' : ''} · ${esc(jn)}${a.y ? ' ' + a.y : ''}${cites}${a.rv ? ' · Book review' : ''}</div></li>`;
   }
-  const more = (id, n, shown) => n > shown ? `<button class="btn dc-more" data-more="${id}">Show ${fmt(Math.min(n - shown, 25))} more of ${fmt(n - shown)}</button>` : '';
+  const more = (id, n, shown, step) => n > shown ? `<button class="btn dc-more" data-more="${id}">Show ${fmt(Math.min(n - shown, step || 25))} more of ${fmt(n - shown)}</button>` : '';
 
   // Selected opinions, independent of keyword matches and the material list's ranking cutoff.
   // Use decision dates (not docket terms), U.S. Reports pinpoints and the Court's own words.
@@ -474,36 +475,71 @@
     }).catch(() => { if (location.hash === tk) body.innerHTML = '<p class="dc-pending">The argument map could not be loaded. Check your connection and reload.</p>'; });
   }
 
+  /* The Material tab. Its first view is the doctrine's top cases and articles from doctrines.js (the 400 most cited cases and
+     300 articles). Newest order, a source filter and "All N" read the doctrine's full lists instead
+     (data/doctrine-lists/<id>.js, scripts/build_doctrines.py), loaded on first use. */
+  const docListVar = id => 'DOCL_' + id.replace(/[^A-Za-z0-9]/g, '_');
   function renderMaterial(body, D, d, artById, params) {
-    const f = +params.get('src') || 0;
-    const cases = d.cases.filter(([, s]) => !f || (s & f));
-    const key = d.cases.filter(([, s]) => s & 1).map(x => x[0]);
-    const rest = cases.filter(([, s]) => f || !(s & 1));
-    const arts = d.articles.map(a => artById.get(a)).filter(Boolean);
-    const cur = arts.slice(0, d.nCurArt), other = arts.slice(d.nCurArt);
-    const srcChip = (v, t) => `<a class="chip${f === v ? ' on' : ''}" href="${hashFor('doctrines/' + d.id, v ? { src: v } : {})}">${t}</a>`;
+    const f = +params.get('src') || 0, newest = params.get('sort') === 'new', all = params.get('all') === '1';
+    const capped = d.nCases > d.cases.length || d.nArticles > d.articles.length;
+    if (!capped || !(f || newest || all)) return drawMaterial(body, D, d, artById, params, null);
+    const name = docListVar(d.id);
+    if (window[name]) return drawMaterial(body, D, d, artById, params, window[name]);
+    body.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the full lists…</p>';
+    const tk = location.hash;
+    loadData('doctrine-lists/' + d.id, name)
+      .then(L => { if (location.hash === tk && body.isConnected) drawMaterial(body, D, d, artById, params, L); })
+      .catch(() => { if (location.hash === tk && body.isConnected) drawMaterial(body, D, d, artById, params, null); });
+  }
+
+  function drawMaterial(body, D, d, artById, params, L) {
+    const f = +params.get('src') || 0, newest = params.get('sort') === 'new', all = params.get('all') === '1';
+    const here = over => hashFor('doctrines/' + d.id, Object.assign({ src: f || '', sort: newest ? 'new' : '', all: all ? '1' : '' }, over));
+    const rec = cid => D.cases[cid] || (L && L.r[cid]);
+    const caseRows = L ? L.c : d.cases;
+    const cases = caseRows.filter(([cid, s]) => (!f || (s & f)) && rec(cid));
+    const year = cid => +((rec(cid) || [])[2]) || 0, pr = cid => (rec(cid) || [])[3] || 0;
+    const key = f || newest ? [] : cases.filter(([, s]) => s & 1).map(x => x[0]);
+    const rest = newest ? cases.slice().sort((a, b) => year(b[0]) - year(a[0]) || pr(b[0]) - pr(a[0])) : cases.filter(([, s]) => f || !(s & 1));
+    const artIds = L ? L.a.map(x => x[0]) : d.articles;
+    const arts = artIds.map(a => artById.get(a)).filter(Boolean);
+    const when = a => (+a.y || 0) * 1e4 + (a.online ? +a.online.slice(5, 7) * 100 + +a.online.slice(8, 10) : 0);
+    const cur = newest ? [] : arts.slice(0, d.nCurArt);
+    const other = newest ? arts.slice().sort((a, b) => when(b) - when(a) || (b.c || 0) - (a.c || 0)) : arts.slice(d.nCurArt);
+    const n = d.nSrc || {};
+    const srcChip = (v, t) => `<a class="chip${f === v ? ' on' : ''}" href="${here({ src: v || '' })}">${t}</a>`;
+    const qpChips = (n[32] ? srcChip(32, SRC[32]) : '') + (n[64] ? srcChip(64, SRC[64]) : '');
+    const ord = (k, t) => `<a href="${here({ sort: k })}" class="${(k === 'new') === newest ? 'on' : ''}"${(k === 'new') === newest ? ' aria-current="true"' : ''}>${t}</a>`;
     const state = { cases: 25, arts: 20 };
-    const casesHtml = () => rest.slice(0, state.cases).map(([cid, s]) => caseLi(D, cid, ` · <span class="dc-src">${[1, 2, 4, 8].filter(b => s & b).map(b => SRC[b]).join(', ')}</span>`)).join('');
-    body.innerHTML = `<div id="dc-scotus" hidden></div><div id="dc-splits" hidden></div><div class="dc-cols">
+    const casesHtml = () => rest.slice(0, state.cases).map(([cid, s]) => caseLi({ cases: { [cid]: rec(cid) } }, cid, ` · <span class="dc-src">${[1, 2, 4, 8, 32, 64].filter(b => s & b).map(b => SRC[b]).join(', ')}</span>`)).join('');
+    const listNote = L ? `<p class="muted-line">All ${fmt(cases.length)}${f ? ' from this source' : ''} of ${fmt(d.nCases)} cases${newest ? ', newest first' : ''}.${!newest && !f ? ` <a href="${here({ all: '' })}">Back to the most cited</a>` : ''}</p>`
+      : d.nCases > d.cases.length ? `<p class="muted-line">Showing the ${fmt(d.cases.length)} most cited of ${fmt(d.nCases)}. <a class="dc-all" href="${here({ all: '1' })}">All ${fmt(d.nCases)} cases →</a></p>` : '';
+    const artNote = L ? `<p class="muted-line">All ${fmt(d.nArticles)} articles${newest ? ', newest first' : ''}.</p>`
+      : d.nArticles > d.articles.length ? `<p class="muted-line">Showing ${fmt(d.articles.length)} of ${fmt(d.nArticles)}, most cited first. <a class="dc-all" href="${here({ all: '1' })}">All ${fmt(d.nArticles)} articles →</a></p>` : '';
+    body.innerHTML = `<div id="dc-scotus" hidden></div><div id="dc-splits" hidden></div>
+      <div class="dc-by dc-order"><span>Order</span><nav class="seg" aria-label="Order">${ord('', 'Most cited')}${ord('new', 'Newest')}</nav></div>
+      <div class="dc-cols">
       <div><h2>Cases</h2>
-        <div class="chip-row" data-keep-scroll>${srcChip(0, 'All')}${srcChip(1, d.parent ? 'Leading cases' : 'Guide & leading')}${d.parent ? srcChip(8, 'Named in the summary') : srcChip(2, 'Topic tags (AI)') + srcChip(4, 'Supreme Court Database')}</div>
-        ${!f && key.length ? `<h3 class="dc-h3">Key cases</h3><ul class="mini-list">${key.map(cid => caseLi(D, cid)).join('')}</ul>${rest.length ? '<h3 class="dc-h3">More cases, most cited first</h3>' : ''}` : ''}
+        <div class="chip-row" data-keep-scroll>${srcChip(0, 'All')}${srcChip(1, d.parent ? 'Leading cases' : 'Guide & leading')}${d.parent ? srcChip(8, 'Named in the summary') : srcChip(2, 'Topic tags (AI)') + srcChip(4, 'Supreme Court Database')}${qpChips}</div>
+        ${key.length ? `<h3 class="dc-h3">Key cases</h3><ul class="mini-list">${key.map(cid => caseLi(D, cid)).join('')}</ul>${rest.length ? '<h3 class="dc-h3">More cases, most cited first</h3>' : ''}` : newest && rest.length ? '<h3 class="dc-h3">Newest first</h3>' : ''}
         <ul class="mini-list" id="dc-cases">${casesHtml()}</ul>${more('cases', rest.length, state.cases)}
-        ${d.nCases > d.cases.length ? `<p class="muted-line">Showing the ${fmt(d.cases.length)} most cited of ${fmt(d.nCases)}.</p>` : ''}
+        ${listNote}
       </div>
       <div><h2>Articles</h2>
-        ${cur.length ? `<h3 class="dc-h3">Reading list</h3><ul class="mini-list">${cur.map(artLi).join('')}</ul><h3 class="dc-h3">More scholarship, most cited first</h3>` : ''}
-        ${arts.length ? '' : d.articles.length && !C.articleList().length ? '<p class="muted-line"><span class="spinner sm"></span> Loading articles…</p>' : '<p class="muted-line">No indexed article names this doctrine in its title or abstract.</p>'}
+        ${cur.length ? `<h3 class="dc-h3">Reading list</h3><ul class="mini-list">${cur.map(artLi).join('')}</ul><h3 class="dc-h3">More scholarship, most cited first</h3>` : newest && other.length ? '<h3 class="dc-h3">Newest first</h3>' : ''}
+        ${arts.length ? '' : artIds.length && !C.articleList().length ? '<p class="muted-line"><span class="spinner sm"></span> Loading articles…</p>' : '<p class="muted-line">No indexed article names this doctrine in its title or abstract.</p>'}
         <ul class="mini-list" id="dc-arts">${other.slice(0, state.arts).map(artLi).join('')}</ul>${more('arts', other.length, state.arts)}
+        ${artNote}
         <p class="muted-line"><a href="${hashFor('search', { q: d.name.replace(/&/g, ' ') })}">Search all articles for “${esc(d.name)}” →</a></p>
       </div></div>
-      ${d.parent ? `<p class="attrib">Leading cases are AI-selected; additional cases are matched where their summary (supremecourt.gov holding or Oyez description) names the doctrine, within ${esc((D.d.find(x => x.id === d.parent) || {}).name || '')} or flagged constitutional, ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles: titles or abstracts naming the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>` : `<p class="attrib">Cases come from the Guide and advanced doctrine lists, AI-assigned topic tags, and the Supreme Court Database issue codes (Spaeth et al.), ranked by citation PageRank (Caselaw Access Project; CourtListener). Articles come from the Guide's reading lists and articles whose title or abstract names the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>`}`;
+      ${d.parent ? `<p class="attrib">Leading cases are AI-selected; additional cases are matched where their summary (supremecourt.gov holding or Oyez description) names the doctrine, within ${esc((D.d.find(x => x.id === d.parent) || {}).name || '')} or flagged constitutional, ranked by citation PageRank (Caselaw Access Project; CourtListener). ${QP_NOTE} Articles: titles or abstracts naming the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>` : `<p class="attrib">Cases come from the Guide and advanced doctrine lists, AI-assigned topic tags, and the Supreme Court Database issue codes (Spaeth et al.), ranked by citation PageRank (Caselaw Access Project; CourtListener). ${QP_NOTE} Articles come from the Guide's reading lists and articles whose title or abstract names the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>`}`;
     renderPending(document.getElementById('dc-scotus'), d);
     renderSplits(document.getElementById('dc-splits'), D, d);
     body.addEventListener('click', e => {
       const b = e.target.closest('[data-more]'); if (!b) return;
-      if (b.dataset.more === 'cases') { state.cases += 25; document.getElementById('dc-cases').innerHTML = casesHtml(); b.outerHTML = more('cases', rest.length, state.cases); }
-      else { state.arts += 25; document.getElementById('dc-arts').innerHTML = other.slice(0, state.arts).map(artLi).join(''); b.outerHTML = more('arts', other.length, state.arts); }
+      const step = L ? 50 : 25;
+      if (b.dataset.more === 'cases') { state.cases += step; document.getElementById('dc-cases').innerHTML = casesHtml(); b.outerHTML = more('cases', rest.length, state.cases, step); }
+      else { state.arts += step; document.getElementById('dc-arts').innerHTML = other.slice(0, state.arts).map(artLi).join(''); b.outerHTML = more('arts', other.length, state.arts, step); }
     });
   }
 

@@ -653,6 +653,25 @@
      phone connection); a small file, data/art/<xx>.js (scripts/build_article_shards.py), holds the article's own record,
      its citation percentile and more by its first author, so the page is drawn at once. viewArticle draws it again with
      related articles when the list arrives. The file is picked by the FNV-1a hash of the id, as in the build script. */
+  /* "Doctrines" on an article page: the research doctrine pages (#/doctrines/<id>) that list the article, grouped by how it
+     got there (on the reading list, the title names the doctrine, the abstract does), from data/art-doctrines/<x>.js
+     (scripts/build_article_doctrines.py, which turns the doctrine pages' full article lists around; x is the first hex digit
+     of the article's shard) and the names in data/doctrines-index.js. Falls back to the article's own "dj" list. */
+  const ART_DOC_WHY = [[1, 'Reading list', 'On the doctrine page’s reading list (Guide, Advanced or chosen by hand)'], [2, 'Title names it', 'The article’s title names the doctrine'], [4, 'Abstract names it', 'The abstract names the doctrine, and the article carries one of its topics']];
+  function mountArticleDoctrines(el, a) {
+    if (!el) return;
+    const k = articleShard(a.id)[0];
+    Promise.all([loadData('art-doctrines/' + k, 'ART_DOC_' + k).catch(() => null), loadData('doctrines-index', 'DOCTRINES_INDEX')]).then(([R, X]) => {
+      if (!el.isConnected) return;
+      const rows = (R && R[a.id]) || (a.dj || []).map(id => [id, 1]);
+      const byId = new Map(X.d.map(d => [d[0], d]));
+      const chip = did => { const d = byId.get(did); return d ? `<a class="tag" href="#/doctrines/${encodeURIComponent(did)}"${d[6] && byId.get(d[6]) ? ` title="Part of ${esc(byId.get(d[6])[1])}"` : ''}>${esc(d[1])}</a>` : ''; };
+      const groups = ART_DOC_WHY.map(([bit, label, tip]) => [label, tip, rows.filter(r => (ART_DOC_WHY.find(([b]) => r[1] & b) || [])[0] === bit).map(r => chip(r[0])).filter(Boolean)]).filter(g => g[2].length);
+      if (!groups.length) return;
+      el.innerHTML = `<h2>Doctrines</h2>${groups.map(([label, tip, chips]) => `<div class="tags art-doc"><span class="art-doc-l" title="${esc(tip)}">${label}</span>${chips.join('')}</div>`).join('')}`;
+      el.hidden = false;
+    }).catch(() => {});
+  }
   const articleShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
   // resolves true once the page is drawn from the small file; false sends the router to the full list
   function articlePreview(id, token) {
@@ -702,7 +721,7 @@
         <div id="ab-ai" hidden></div>
         ${a.tp.length ? `<h2>Topics</h2><div class="tags">${a.tp.map(t => `<a class="tag" href="${hashFor('search', { topic: t })}">${esc(topicById[t]?.parent ? topicById[topicById[t].parent].name + ' › ' : '')}${esc(topicById[t]?.name)}</a>`).join('')}</div>` : ''}
         ${a.kw.length ? `<h2>Keywords</h2><div class="tags">${a.kw.map(k => `<a class="tag" href="${hashFor('search', { q: '"' + k + '"' })}">${esc(k)}</a>`).join('')}</div>` : ''}
-        ${a.dj?.length ? '<div id="article-doctrines" hidden></div>' : ''}
+        <div id="article-doctrines" hidden></div>
         <div id="art-ai" hidden></div>
         <div id="art-related">${a._rel ? relatedFromShard(a._rel) : rel.length ? `<h2>Related articles</h2><div class="cards">${rel.map(b => card(b)).join('')}</div>` : ''}</div>
         </div>
@@ -740,18 +759,7 @@
       </aside>
     </div></div>`;
 
-    if (a.dj?.length) {
-      const el = document.getElementById('article-doctrines');
-      loadData('doctrines-index', 'DOCTRINES_INDEX').then(D => {
-        if (!el.isConnected) return;
-        const doctrines = new Map(D.d.map(([id, name]) => [id, name]));
-        const links = a.dj.filter(id => doctrines.has(id))
-          .map(id => `<a class="tag" href="#/doctrines/${encodeURIComponent(id)}">${esc(doctrines.get(id))}</a>`);
-        if (!links.length) return;
-        el.innerHTML = `<h2>Doctrines</h2><div class="tags">${links.join('')}</div>`;
-        el.hidden = false;
-      }).catch(() => {});
-    }
+    mountArticleDoctrines(document.getElementById('article-doctrines'), a);
     if (window.LexResearch && !pre && !a._rel) LexResearch.relatedArticles(a, document.getElementById('art-related'));   // shared cases, topics and citers (app-research.js)
     document.getElementById('article-csl').onclick = () => LexResearch.downloadArticles([a]);
     let mode = 'bb';
@@ -2198,10 +2206,11 @@
      the case, from data/learn-links.js (scripts/build_learn_links.py). Hidden when the case is not in Learning. */
   /* "Doctrines" on a case page: the research doctrine pages (#/doctrines/<id>) that list the case, and the side (camp) it
      took where the doctrine page names one, from data/case-doctrines/<x>.js (scripts/build_case_doctrines.py, which turns
-     the case lists in data/doctrines.js around) and the names in data/doctrines-index.js. The case's leading-case rows come
-     first; rows that rest only on a topic tag, a Supreme Court Database issue, a name in the summary or a broad Advanced
-     doctrine section shared by several pages go under "Also listed on". Hidden when no doctrine page lists the case. */
-  const DOC_WHY = [[1, 'Leading case'], [8, 'Named in the summary'], [16, 'Key case in a broader study section'], [2, 'Topic tag (AI)'], [4, 'Supreme Court Database issue']];
+     the full case lists in data/doctrine-lists/ around) and the names in data/doctrines-index.js. The case's leading-case rows come
+     first; rows that rest only on a topic tag, a Supreme Court Database issue, a name in the summary, the question presented
+     (doctrines matched when review was granted) or a broad Advanced doctrine section shared by several pages go under
+     "Also listed on". Hidden when no doctrine page lists the case. */
+  const DOC_WHY = [[1, 'Leading case'], [8, 'Named in the summary'], [32, 'Question presented (AI)'], [64, 'Question presented names it'], [16, 'Key case in a broader study section'], [2, 'Topic tag (AI)'], [4, 'Supreme Court Database issue']];
   function mountCaseDoctrines(el, id) {
     if (!el) return;
     const tk = routeToken, k = caseShard(id)[0];
