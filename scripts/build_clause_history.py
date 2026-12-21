@@ -17,12 +17,19 @@ import json, os, re, sys, unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB = os.path.join(ROOT, 'docs', 'data', 'lib')
 RAW_BOR = os.path.join(ROOT, 'data', 'raw', 'bor')
+RAW_IA = os.path.join(ROOT, 'data', 'raw', 'library', 'ia')
 QMAX = 480          # longer excerpts are verified whole, then shown cut at a word with an ellipsis
 
 ANNALS_URL = 'https://archive.org/details/debatesandproce00galegoog'
 SENATE_URL = 'https://archive.org/details/journalfirstses00senagoog'
 ELLIOT_URL = 'https://archive.org/details/debatesinseveral03elli'
 NARA_BOR_URL = 'https://www.archives.gov/founding-docs/bill-of-rights-transcript'
+GLOBE38_URL = 'https://archive.org/details/congressionalglo7390unit'
+GLOBE39_URL = 'https://archive.org/details/congressionalglo00unit'
+GLOBE40_URL = 'https://archive.org/details/sim_united-states-congress-congressional-globe_1868-12-07'
+COOLEY_URL = 'https://archive.org/details/atreatiseoncons03coolgoog'
+POMEROY_URL = 'https://archive.org/details/introductiontoco00pome'
+NARA_RECON_URL = 'https://www.archives.gov/milestone-documents/14th-amendment'
 
 MONTHS = {'may': 5, 'june': 6, 'july': 7, 'aug': 8, 'sep': 9}
 DAY = re.compile(r'\b(May|June|July|Aug\w*|Sep\w*)\W*\s*(\d{1,2})(?!\d)', re.I)
@@ -285,6 +292,82 @@ def main():
         if bor_miss:
             print('  no BoR history yet: ' + ', '.join(bor_miss))
 
+    # Reconstruction Amendments (Amendments XIII-XV): Congressional Globe, Cooley (1868), Pomeroy (1868), ratified text
+    recon_path = os.path.join(ROOT, 'scripts', 'reconstruction_history.json')
+    recon_out = {}
+    if os.path.exists(recon_path):
+        recon_cur = json.load(open(recon_path, encoding='utf-8'))['clauses']
+        unit_text = {u['id']: u.get('text', '') for u in K['units']}
+        ia_groups = {
+            'globe38': ['congressionalglo7387unit', 'congressionalglo7388unit', 'congressionalglo7390unit'],
+            'globe39': ['congressionalg7391unit', 'congressionalglo7392unit', 'congressionalglo7393unit', 'congressionalglo00unit', 'congressionalglo7395unit'],
+            'globe40': ['sim_united-states-congress-congressional-globe_1868-12-07'],
+            'cooley': ['atreatiseoncons03coolgoog'],
+            'pomeroy': ['introductiontoco00pome'],
+        }
+        ia_urls = {
+            'globe38': GLOBE38_URL, 'globe39': GLOBE39_URL, 'globe40': GLOBE40_URL,
+            'cooley': COOLEY_URL, 'pomeroy': POMEROY_URL,
+        }
+        final_urls = {
+            'final13': 'https://www.archives.gov/milestone-documents/13th-amendment',
+            'final14': NARA_RECON_URL,
+            'final15': 'https://www.archives.gov/milestone-documents/15th-amendment',
+        }
+        prepped_ia = {}
+        for k, idents in ia_groups.items():
+            texts = []
+            for ident in idents:
+                fp = os.path.join(RAW_IA, f'{ident}.txt')
+                if os.path.exists(fp):
+                    texts.append(open(fp, encoding='utf-8', errors='replace').read())
+            prepped_ia[k] = prep_ocr('\n'.join(texts), 'annals') if texts else None
+            if prepped_ia[k] is None:
+                print(f'WARNING: data/raw/library/ia files for {k} missing; quotes not re-verified against raw scans.')
+        for cid, evs in recon_cur.items():
+            if cid not in known:
+                misses.append(f'recon:{cid}: not a clause id in constitution.js')
+                continue
+            unit_id = next(c['unit'] for c in K['clauses'] if c['id'] == cid)
+            rows = []
+            for e in evs:
+                src = e['src']
+                q = e['q']
+                if src in ia_groups:
+                    if prepped_ia[src] is not None and not check_ocr(q, prepped_ia[src], 'annals')[0]:
+                        misses.append(f'recon:{cid} {src} ({e["d"]}): excerpt not found: {q[:80]}')
+                        continue
+                    r = {'d': e['d'], 'k': e['kind'], 's': e['s'], 'src': src, 'q': cut(q), 'url': ia_urls[src]}
+                    if e.get('n'):
+                        r['n'] = int(e['n'])
+                    if e.get('loc'):
+                        r['loc'] = e['loc']
+                elif src in final_urls:
+                    if norm(q) not in norm(unit_text.get(unit_id, '')):
+                        misses.append(f'recon:{cid} {src} ({unit_id}): excerpt not found in constitution.js: {q[:80]}')
+                        continue
+                    r = {'d': e['d'], 'k': e['kind'], 's': e['s'], 'src': src, 'q': cut(q), 'url': final_urls[src]}
+                else:
+                    misses.append(f'recon:{cid}: unknown source {src}')
+                    continue
+                if e.get('note'):
+                    r['note'] = e['note']
+                rows.append(r)
+            rows.sort(key=lambda r: (r['k'] == 'comment', r['k'] == 'final', r['d']))
+            recon_out[cid] = rows
+        if misses:
+            print(f'{len(misses)} Reconstruction problem(s):')
+            print('\n'.join('  ' + m for m in misses))
+            sys.exit(1)
+        out.update(recon_out)
+        recon_ids = [c['id'] for c in K['clauses'] if c['unit'].startswith(('am13', 'am14', 'am15'))]
+        recon_cov = [c for c in recon_ids if recon_out.get(c)]
+        n_rec_ev = sum(len(v) for v in recon_out.values())
+        print(f'{len(recon_cov)} of {len(recon_ids)} Reconstruction Amendment clauses have drafting history/commentary ({n_rec_ev} events, every excerpt checked)')
+        rec_miss = [c for c in recon_ids if c not in recon_out]
+        if rec_miss:
+            print('  no Reconstruction history yet: ' + ', '.join(rec_miss))
+
     data = {
         'src': {
             'madison': {'t': "Madison's notes of debates", 'ed': 'Gaillard Hunt ed., 1908', 'via': 'Project Gutenberg', 'url': M['src']},
@@ -293,6 +376,14 @@ def main():
             'annals': {'t': 'Annals of Congress, Vol. 1 (1st Cong., 1st sess.)', 'ed': 'Gales & Seaton, 1834', 'via': 'Internet Archive', 'url': ANNALS_URL},
             'senate': {'t': 'Journal of the First Session of the Senate', 'ed': 'Thomas Greenleaf, 1789', 'via': 'Internet Archive', 'url': SENATE_URL},
             'final': {'t': 'Bill of Rights (ratified Dec. 15, 1791)', 'ed': 'National Archives transcription', 'via': 'archives.gov', 'url': NARA_BOR_URL},
+            'globe38': {'t': 'Congressional Globe, 38th Congress (1864–65)', 'ed': 'Rives & Bailey, 1864–65', 'via': 'Internet Archive', 'url': GLOBE38_URL},
+            'globe39': {'t': 'Congressional Globe, 39th Congress, 1st sess. (1866)', 'ed': 'F. & J. Rives, 1866', 'via': 'Internet Archive', 'url': GLOBE39_URL},
+            'globe40': {'t': 'Congressional Globe, 40th Congress, 3d sess. (1868–69)', 'ed': 'Rives & Bailey, 1869', 'via': 'Internet Archive', 'url': GLOBE40_URL},
+            'cooley': {'t': 'Thomas M. Cooley, A Treatise on the Constitutional Limitations', 'ed': '1st ed., 1868', 'via': 'Internet Archive', 'url': COOLEY_URL},
+            'pomeroy': {'t': 'John Norton Pomeroy, An Introduction to the Constitutional Law of the United States', 'ed': '1868', 'via': 'Internet Archive', 'url': POMEROY_URL},
+            'final13': {'t': 'Thirteenth Amendment (ratified Dec. 6, 1865)', 'ed': 'National Archives transcription', 'via': 'archives.gov', 'url': 'https://www.archives.gov/milestone-documents/13th-amendment'},
+            'final14': {'t': 'Fourteenth Amendment (ratified July 9, 1868)', 'ed': 'National Archives transcription', 'via': 'archives.gov', 'url': NARA_RECON_URL},
+            'final15': {'t': 'Fifteenth Amendment (ratified Feb. 3, 1870)', 'ed': 'National Archives transcription', 'via': 'archives.gov', 'url': 'https://www.archives.gov/milestone-documents/15th-amendment'},
         },
         'c': out,
     }

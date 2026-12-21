@@ -1,0 +1,1 @@
+window.AUTH_STMT_C=window.AUTH_STMT_C||{};window.AUTH_STMT_C["cases-controversies"]={"id":"cases-controversies","total":1,"laws":[[116,"H.R. 3311","Pub. L. 116-54","2019-08-23","Small Business Reorganization Act of 2019"]]};

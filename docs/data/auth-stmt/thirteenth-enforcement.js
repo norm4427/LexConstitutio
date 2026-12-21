@@ -1,0 +1,1 @@
+window.AUTH_STMT_C=window.AUTH_STMT_C||{};window.AUTH_STMT_C["thirteenth-enforcement"]={"id":"thirteenth-enforcement","total":2,"laws":[[115,"H.R. 1865","Pub. L. 115-164","2018-04-11","Allow States and Victims to Fight Online Sex Trafficking Act of 2017"],[112,"H.R. 1905","Pub. L. 112-158","2012-08-10","Iran Threat Reduction and Syria Human Rights Act of 2012"]]};

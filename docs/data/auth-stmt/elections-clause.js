@@ -1,0 +1,1 @@
+window.AUTH_STMT_C=window.AUTH_STMT_C||{};window.AUTH_STMT_C["elections-clause"]={"id":"elections-clause","total":1,"laws":[[113,"H.R. 3487","Pub. L. 113-72","2013-12-26","To amend the Federal Election Campaign Act to extend through 2018 the authority of the Federal Election Commission to impose civil money penalties…"]]};
