@@ -1958,6 +1958,36 @@
 
   /* "Studied in" on a case page: the course outline weeks, Guide topics, doctrine sections and flashcard decks that take up
      the case, from data/learn-links.js (scripts/build_learn_links.py). Hidden when the case is not in Learning. */
+  /* "Doctrines" on a case page: the research doctrine pages (#/doctrines/<id>) that list the case, and the side (camp) it
+     took where the doctrine page names one, from data/case-doctrines/<x>.js (scripts/build_case_doctrines.py, which turns
+     the case lists in data/doctrines.js around) and the names in data/doctrines-index.js. The case's leading-case rows come
+     first; rows that rest only on a topic tag, a Supreme Court Database issue, a name in the summary or a broad Advanced
+     doctrine section shared by several pages go under "Also listed on". Hidden when no doctrine page lists the case. */
+  const DOC_WHY = [[1, 'Leading case'], [8, 'Named in the summary'], [16, 'Key case in a broader study section'], [2, 'Topic tag (AI)'], [4, 'Supreme Court Database issue']];
+  function mountCaseDoctrines(el, id) {
+    if (!el) return;
+    const tk = routeToken, k = caseShard(id)[0];
+    Promise.all([loadData('case-doctrines/' + k, 'CASE_DOC_' + k), loadData('doctrines-index', 'DOCTRINES_INDEX')]).then(([R, X]) => {
+      const rows = R && R[id];
+      if (!rows || !rows.length || tk !== routeToken || !el.isConnected) return;
+      const byId = new Map(X.d.map(d => [d[0], d]));
+      const why = b => (DOC_WHY.find(([bit]) => b & bit) || [0, ''])[1];
+      const side = sd => sd.map(([, name, note, kind]) => `${note ? esc(note) : 'Side'}: ${esc(name)}${kind === 'ai' ? ' <span class="dc-ai" title="Camp assigned by AI from the case summary and shown on the doctrine page; may contain errors.">AI</span>' : ''}`).join('; ');
+      const li = ([did, b, sd]) => {
+        const d = byId.get(did);
+        if (!d) return '';
+        const parent = d[6] && byId.get(d[6]);
+        const m = [why(b), sd ? side(sd) : ''].filter(Boolean).join(' · ');
+        return `<li><a class="t" href="#/doctrines/${esc(did)}">${esc(d[1])}</a>${parent ? ` <span class="muted">in ${esc(parent[1])}</span>` : ''}${m ? `<div class="m">${m}</div>` : ''}</li>`;
+      };
+      const main = rows.filter(r => (r[1] & 1) || r[2]).map(li).filter(Boolean), rest = rows.filter(r => !((r[1] & 1) || r[2])).map(li).filter(Boolean);
+      if (!main.length && !rest.length) return;
+      el.innerHTML = `<h4 title="Research doctrine pages that list this case, with the side the case took where the page names one">Doctrines</h4>
+        ${main.length ? `<ul class="mini-list">${main.join('')}</ul>` : ''}
+        ${rest.length ? `<div class="lrn-more"><details${main.length ? '' : ' open'}><summary>${main.length ? 'Also listed on ' : 'Listed on '}${rest.length} doctrine page${rest.length === 1 ? '' : 's'}</summary><ul class="mini-list">${rest.join('')}</ul></details></div>` : ''}`;
+      el.hidden = false;
+    }).catch(() => {});
+  }
   function mountCaseLearn(el, id) {
     if (!el) return;
     const tk = routeToken;
@@ -2072,6 +2102,7 @@
           ${(() => { const m = I && I.c[c.id]; return m ? `<dt>Impact</dt><dd title="${esc(impactTitle(m))}"><b>${fmt(m[2])}</b> later Supreme Court citations${m[3] ? '<span class="muted-line" style="font-size:12px">From CourtListener (Free Law Project)</span>' : `<div class="impact-meter"><i style="width:${Math.max(4, Math.round(m[1] * 100))}%"></i></div><span class="muted-line" style="font-size:12px">Top ${topPct(m)}% of American cases by citation PageRank</span>`}</dd>` : ''; })()}
           <dt>Areas</dt><dd>${(c.tg || []).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join(' ') || '—'}</dd>
         </dl><div id="case-below" hidden></div><div id="case-usc" hidden></div><div id="case-subj" hidden></div><div id="case-vote"></div></div>
+        <div class="panel lrn-panel" id="case-doctrines" hidden></div>
         <div class="panel lrn-panel" id="case-learn" hidden></div>
         <div class="panel" id="case-opinions" hidden><h4>Opinions</h4><ul class="mini-list"></ul></div>
         <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case →</a></div>
@@ -2094,6 +2125,7 @@
         }).catch(() => {});
       }
     }
+    mountCaseDoctrines(document.getElementById('case-doctrines'), c.id);   // doctrine pages that list the case (data/case-doctrines/)
     mountCaseLearn(document.getElementById('case-learn'), c.id);   // where the case is studied in Learning (data/learn-links.js)
     if (+c.t >= 2021 && c.dec) {
       const slot = document.getElementById('case-revisions');
