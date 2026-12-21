@@ -1,0 +1,1 @@
+window.AUTH_STMT_C=window.AUTH_STMT_C||{};window.AUTH_STMT_C["apportionment"]={"id":"apportionment","total":1,"laws":[[113,"H.R. 3043","Pub. L. 113-168","2014-09-26","Tribal General Welfare Exclusion Act of 2014"]]};

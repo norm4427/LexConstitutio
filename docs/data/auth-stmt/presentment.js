@@ -1,0 +1,1 @@
+window.AUTH_STMT_C=window.AUTH_STMT_C||{};window.AUTH_STMT_C["presentment"]={"id":"presentment","total":1,"laws":[[114,"H.R. 3700","Pub. L. 114-201","2016-07-29","Housing Opportunity Through Modernization Act of 2016"]]};

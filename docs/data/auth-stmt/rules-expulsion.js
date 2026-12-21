@@ -1,0 +1,1 @@
+window.AUTH_STMT_C=window.AUTH_STMT_C||{};window.AUTH_STMT_C["rules-expulsion"]={"id":"rules-expulsion","total":2,"laws":[[114,"H.R. 4875","Pub. L. 114-196","2016-07-22","United States Semiquincentennial Commission Act of 2016"],[112,"H.R. 515","Pub. L. 112-82","2012-01-03","Belarus Democracy and Human Rights Act of 2011"]]};
