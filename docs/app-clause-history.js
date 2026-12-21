@@ -29,7 +29,15 @@
       links.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.loc || 'Annals of Congress')} ↗</a>`);
     } else if (sr === 'senate') {
       links.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.loc || 'Senate Journal (1789)')} ↗</a>`);
-    } else if (sr === 'final') {
+    } else if (sr === 'globe38' || sr === 'globe39' || sr === 'globe40') {
+      links.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.loc || 'Congressional Globe')} ↗</a>`);
+    } else if (sr === 'cooley') {
+      if (r.n) links.push(`<a href="#/library/book/cooley-limitations-1868/${r.n}">Cooley (1868) in library</a>`);
+      links.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.loc || 'Internet Archive')} ↗</a>`);
+    } else if (sr === 'pomeroy') {
+      if (r.n) links.push(`<a href="#/library/book/pomeroy-constitutional-1868/${r.n}">Pomeroy (1868) in library</a>`);
+      links.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.loc || 'Internet Archive')} ↗</a>`);
+    } else if (sr === 'final' || sr === 'final13' || sr === 'final14' || sr === 'final15') {
       links.push(`<a href="${esc(r.url)}" target="_blank" rel="noopener">National Archives ↗</a>`);
     }
     return `<li class="ch-step ch-${esc(r.k)}"><div class="ch-when"><time datetime="${esc(r.d)}">${day(r.d, multiYear)}</time><span>${esc(r.s)}</span></div>
@@ -60,23 +68,28 @@
       if (!s) return '';
       return `${esc(s.t)} (${esc(s.ed)}; <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.via)}</a>)`;
     };
-    const parts = ['madison', 'farrand', 'elliot', 'annals', 'senate', 'final'].filter(k => used.has(k) && src[k]).map(cite);
+    const parts = ['madison', 'farrand', 'elliot', 'annals', 'senate', 'final', 'globe38', 'globe39', 'globe40', 'cooley', 'pomeroy', 'final13', 'final14', 'final15'].filter(k => used.has(k) && src[k]).map(cite);
     const join = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : (parts[0] || '');
     const borNote = used.has('senate') || used.has('annals') || used.has('elliot')
       ? ' Historical scan OCR retains occasional printer quirks; the 1789 Senate Journal long s (printed as f) is restored for readability and verified character for character against the scan.'
-      : " with Madison’s own spelling and abbreviations;";
-    return `<p class="attrib">From ${join}, all public domain. Every quotation is checked word for word against its source${borNote} long passages are shortened at the end (…). Notes marked AI are AI-generated summaries and may contain errors.</p>`;
+      : (used.has('globe38') || used.has('globe39') || used.has('globe40') || used.has('cooley') || used.has('pomeroy'))
+        ? ' Historical scan OCR retains occasional printer quirks and is verified closely against the downloaded archive.org scans.'
+        : " with Madison’s own spelling and abbreviations.";
+    return `<p class="attrib">From ${join}, all public domain. Every quotation is checked word for word against its source${borNote} Long passages are shortened at the end (…). Notes marked AI are AI-generated summaries and may contain errors.</p>`;
   }
 
   function section(H, rows) {
     const y0 = yearOf(rows[0].d), y1 = yearOf(rows[rows.length - 1].d);
     const multiYear = y0 !== y1;
-    const isBor = rows.some(r => r.src && r.src !== 'madison');
+    const isRecon = rows.some(r => r.src && /^(globe|cooley|pomeroy|final1[345])/.test(r.src));
+    const isBor = !isRecon && rows.some(r => r.src && r.src !== 'madison');
     const span = multiYear ? `${day(rows[0].d, true)} to ${day(rows[rows.length - 1].d, true)}` : `${day(rows[0].d, false)} to ${day(rows[rows.length - 1].d, false)}, ${y0}`;
-    const intro = isBor
-      ? 'How this provision took shape from state ratifying convention proposals through the First Congress (1789) to ratification in 1791.'
-      : 'How this clause took shape at the Constitutional Convention, from the first proposals through committee drafts and votes to the signed text, in the words of Madison’s notes.';
-    return `<section class="ac-sec" id="acs-drafting"><h4>Drafting history <small>${rows.length} steps, ${span}</small></h4>
+    const intro = isRecon
+      ? 'How this Reconstruction provision took shape in the Congressional Globe (1864–1869), through ratification, alongside contemporaneous 1868 commentary by Thomas M. Cooley and John Norton Pomeroy.'
+      : isBor
+        ? 'How this provision took shape from state ratifying convention proposals through the First Congress (1789) to ratification in 1791.'
+        : 'How this clause took shape at the Constitutional Convention, from the first proposals through committee drafts and votes to the signed text, in the words of Madison’s notes.';
+    return `<section class="ac-sec" id="acs-drafting"><h4>${isRecon ? 'Drafting history &amp; 1868 commentary' : 'Drafting history'} <small>${rows.length} steps, ${span}</small></h4>
       <p class="ac-intro">${intro}</p>
       <ol class="ch-tl">${timeline(rows, multiYear)}</ol>
       ${attrib(H.src, rows)}</section>`;
