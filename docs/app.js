@@ -3318,12 +3318,18 @@
   }
   /* A statute's legislative history: the enacting bill, its sponsor, and the key actions with the recorded votes
      (Congress.gov for laws since 1973, the Wikipedia infobox for older ones), and the public law as enacted. */
+  function cleanBillRef(bill, url) {
+    const m = /^\[(https?:\/\/\S+)\s+(.+)\]$/.exec(String(bill || '').trim());
+    if (m) return { label: m[2].trim(), url: url || m[1].trim() };
+    return { label: String(bill || '').trim(), url: url || '' };
+  }
   function statuteHistory(s) {
     const L = s.leg;
     if (!L || (!L.actions?.length && !L.plaw)) return '';
     const fromCg = L.src === 'congress';
+    const b = cleanBillRef(L.bill, L.url);
     const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
-    const head = [L.bill && (L.url ? `<a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.bill)}</a>` : esc(L.bill)) + (L.congress ? `, ${ord(L.congress)} Congress` : ''),
+    const head = [b.label && (b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.label)}</a>` : esc(b.label)) + (L.congress ? `, ${ord(L.congress)} Congress` : ''),
       L.sponsor && `sponsored by ${esc(L.sponsor)}`, L.title && fromCg && `“${esc(L.title)}”`].filter(Boolean).join(' · ');
     const rows = (L.actions || []).map(a => `<dt>${esc(fmtDate(a.d))}</dt><dd>${esc(a.t)}${a.v ? ` <b>${esc(a.v)}</b>` : ''}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">${/govtrack/.test(a.url) ? 'vote' : 'roll call'} ↗</a>` : ''}${a.cr ? ` · <a href="${esc(a.cr.url)}" target="_blank" rel="noopener" title="Congressional Record, daily edition">Cong. Rec. ${esc(a.cr.pages)} ↗</a>` : ''}</dd>`).join('');
     return `<h2>Legislative history</h2>
@@ -3354,6 +3360,7 @@
         <div class="prose-sm stat-body">${body}</div>
         <p class="attrib">Text adapted from the Wikipedia article <a href="${esc(s.wiki.url)}" target="_blank" rel="noopener">“${esc(s.wiki.title)}”</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.${s.link ? ` Statute text: ${esc(s.link.label)}.` : ''}</p>
         ${statuteHistory(s)}
+        <div id="st-landmark-leghist"></div>
         <h2>Notes of decisions <small>(${fmt(cs.length)} Supreme Court cases)</small></h2>
         ${cs.length ? `<p class="muted-line" style="margin-top:-6px">Ranked by later citations. ${s.coded ? `${fmt(s.coded)} turned on this statute according to the Supreme Court Database; the rest name it in their summaries.` : 'Cases whose summaries name this statute.'}</p>
           <ul class="stat-cases">${shown.map(c => { const m = I.c[c.id]; return `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a>${c.ds ? `<p>${esc(c.ds.length > 220 ? c.ds.slice(0, 220).replace(/\s+\S*$/, '') + '…' : c.ds)}</p>` : ''}${m ? `<em>${fmt(m[2])} later citations</em>` : ''}</li>`; }).join('')}</ul>
@@ -3366,7 +3373,7 @@
           ${s.publaw ? `<dt>Public law</dt><dd>${esc(s.publaw)}</dd>` : ''}
           ${s.stat ? `<dt>Statutes at Large</dt><dd>${esc(s.stat)}</dd>` : ''}
           ${s.link ? `<dt>Text</dt><dd><a href="${esc(s.link.url)}" target="_blank" rel="noopener">${esc(s.link.label)}</a></dd>` : ''}
-          ${s.leg && s.leg.bill ? `<dt>Bill</dt><dd>${s.leg.url ? `<a href="${esc(s.leg.url)}" target="_blank" rel="noopener">${esc(s.leg.bill)}</a>` : esc(s.leg.bill)}</dd>` : ''}
+          ${s.leg && s.leg.bill ? (() => { const b = cleanBillRef(s.leg.bill, s.leg.url); return `<dt>Bill</dt><dd>${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.label)}</a>` : esc(b.label)}</dd>`; })() : ''}
           ${s.leg && s.leg.plaw && (!s.link || s.leg.plaw.url !== s.link.url) ? `<dt>As enacted</dt><dd><a href="${esc(s.leg.plaw.url)}" target="_blank" rel="noopener">${esc(s.leg.plaw.label)}</a></dd>` : ''}
           <dt>Areas</dt><dd>${s.tags.map(t => `<a class="tag" href="${hashFor('statutes', { tag: t })}">${esc(statTagName(t))}</a>`).join(' ')}</dd>
         </dl></div>
@@ -3381,6 +3388,22 @@
       host.innerHTML = `<h3>Also naming this statute in the opinion <small>(${fmt(rows.length)} more Supreme Court cases)</small></h3>
         <p class="muted-line">Found by reading the opinion text: the majority opinion names the statute at least twice. Ranked by how often it does.</p>
         <ul class="stat-cases">${rows.slice(0, 15).map(([c, k]) => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a><em>names it ${k} times</em></li>`).join('')}</ul>`;
+    }).catch(() => {});
+    // pre-1994 GovInfo legislative history links (Public Papers, Statutes at Large, Serial Set finding aid)
+    loadData('landmark-leghist', 'LANDMARK_LEGHIST').then(LH => {
+      const host = document.getElementById('st-landmark-leghist');
+      const rec = host && LH && LH.statutes && LH.statutes[s.id];
+      if (!rec) return;
+      const items = [];
+      if (rec.bill && !(s.leg && s.leg.url)) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Bill</div><div><a href="${esc(rec.bill.url)}" target="_blank" rel="noopener">${esc(rec.bill.label)} ↗</a></div></div>`);
+      if (rec.stat && !(s.leg && s.leg.plaw)) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">As enacted</div><div><a href="${esc(rec.stat.url)}" target="_blank" rel="noopener">${esc(rec.stat.label)} ↗</a></div></div>`);
+      if (rec.ppp && rec.ppp.length) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Presidential papers (${rec.yr})</div><div>${rec.ppp.map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)} ↗</a>`).join(' · ')}<div style="font-size:12px;color:var(--ink-3)">Signing and veto statements in the <i>Public Papers of the Presidents</i> (GovInfo).</div></div></div>`);
+      items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Committee reports</div><div><a href="https://www.govinfo.gov/app/collection/serialset" target="_blank" rel="noopener">Congressional Serial Set (1817–1998, GovInfo) ↗</a></div></div>`);
+      host.innerHTML = `<div class="panel" style="margin:12px 0 18px">
+        <h3 style="margin-top:0">Pre-1994 official sources <span style="font-weight:400;font-size:13px;color:var(--ink-3)">(enacted ${rec.yr})</span></h3>
+        ${items.join('')}
+        <p style="display:block;color:var(--ink-3);font-size:12px;margin:8px 0 0">Links verified against GovInfo official sitemaps (<code>PPP</code>, <code>STATUTE</code>). Bound Congressional Record (<code>CRECB</code>) links are omitted because GovInfo currently indexes 1999–2018 only.</p>
+      </div>`;
     }).catch(() => {});
   }
   // hover blurbs: wrap the first mention of each statute in a link to its page with a two-sentence tooltip
