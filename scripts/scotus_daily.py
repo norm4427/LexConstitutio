@@ -14,7 +14,8 @@ Plain script, no model calls. Steps:
      scripts/cert_watch.py --daily: order lists, new and acted-on petitions -> docs/data/certwatch*.js (the Petitions page; the header
      search is rebuilt when they change).
   5. If docket.js, scotus.js, the forecasts or the emergency docket changed: sh scripts/stamp.sh, python scripts/fix_text.py, commit only those files (and
-     docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt feeds and downloads (build_votes.py, build_feeds.py, build_downloads.py)
+     docs/index.html if it had no one else's edits) plus, when scotus.js changed, the rebuilt doctrine lists and Doctrines panels
+     (build_doctrines.py, build_case_doctrines.py, build_article_doctrines.py), feeds and downloads (build_votes.py, build_feeds.py, build_downloads.py)
      and the case lookup (build_case_index.py); the header search (build_search_v2.py) whenever scotus.js or docket.js changed, so
      it lists new decisions and this Term's pending cases; opinion text for any decided case still without it
      (build_opinions_slip.py --all, which uploads to R2 and rewrites op-index.js); git pull --rebase, git push.
@@ -339,10 +340,14 @@ if not changed and not fc_changed and not em_changed and not op_changed and not 
 derived = []
 if digest(SCOTUS) != before[SCOTUS]:   # new decisions: refresh the Atom feeds and open-data downloads that list them (README: build_feeds.py, build_downloads.py)
     # build_votes.py first: each new opinion's lineup (who joined, wrote, dissented) comes from its PDF, then Oyez
-    for sc in ('build_votes.py', 'build_feeds.py', 'build_downloads.py', 'build_author_forecast.py'):
+    # then the doctrine pages' lists (build_doctrines.py; a new decision keeps the doctrines matched to it at grant, from
+    # data/pending_doctrines.json or the question presented) and the case and article pages' Doctrines panels, before the
+    # feeds, whose doctrine feeds and follow alerts read the full lists
+    for sc in ('build_votes.py', 'build_doctrines.py', 'build_case_doctrines.py', 'build_article_doctrines.py', 'build_feeds.py', 'build_downloads.py', 'build_author_forecast.py'):
         r = run([sys.executable, 'scripts/' + sc], check=False)
         say(f'  {sc}:', ' | '.join(r.stdout.strip().splitlines()[-4:]) if sc == 'build_votes.py' else (r.stdout.strip().splitlines() or [''])[-1])
-    derived = ['docs/data/votes.js', 'docs/feeds', 'docs/downloads', 'docs/data/feeds.js', 'docs/data/follow', 'docs/data/downloads.js', 'docs/data/authors.js']
+    derived = ['docs/data/votes.js', 'docs/data/doctrines.js', 'docs/data/doctrines-index.js', 'docs/data/doctrine-lists',
+               'docs/data/case-doctrines', 'docs/data/art-doctrines', 'docs/feeds', 'docs/downloads', 'docs/data/feeds.js', 'docs/data/follow', 'docs/data/downloads.js', 'docs/data/authors.js']
     vs = open('docs/data/votes.js', encoding='utf-8').read()
     vc = json.loads(vs[vs.index('=') + 1:].rstrip().rstrip(';'))['c']
     novote = [c['n'] for c in S['cases'] if c.get('dec', '') >= str(datetime.date.today() - datetime.timedelta(days=365)) and c['id'] not in vc]

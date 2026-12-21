@@ -9,6 +9,20 @@ Reads the taxonomy in doctrine_taxonomy.py and joins material already on the sit
   stances   camp descriptions and leading opinions from the taxonomy; AI-assigned camp labels for cases
             and articles from data/raw/doctrine_stances/labels.json when that file exists (local model,
             scripts/doctrine_stances.py), shown on the site as AI-assigned
+  question presented  doctrines assigned to a case at grant (data/pending_doctrines.json "cases", by docket number,
+            assigned by Claude from the question presented; source bit 32) carry over once the case is decided; a decided
+            case of the 2025 Term on not listed there gets the strict phrase rules build_pending.py uses for granted
+            cases (bit 64)
+
+Outputs:
+  docs/data/doctrines.js          each doctrine's first view: the top MAX_CASES cases and MAX_ARTICLES articles (as before)
+  docs/data/doctrines-index.js    names and full counts, for the home-page map and the #/doctrines index
+  docs/data/doctrine-lists/<id>.js  every doctrine's full membership, no caps, read by the doctrine page's Newest, source
+            filter and "All N" views and by build_case_doctrines.py / build_article_doctrines.py:
+            window.DOCL_<id with - as _> = {"c": [[case id, source bits], ...] (same order as doctrines.js),
+              "r": {case id: [name, cite, year, PageRank, has votes]} for cases not in doctrines.js "cases",
+              "a": [[article id, bits], ...]}   article bits: 1 reading list (Guide/Advanced or assigned), 2 title names
+            the doctrine, 4 abstract names it (article carries one of the doctrine's topics)
 Run:  python scripts/build_doctrines.py   (then sh scripts/stamp.sh and python scripts/fix_text.py)
 """
 import json, os, re, sys, collections
@@ -19,6 +33,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'docs', 'data')
 MAX_CASES = 400      # per doctrine, after ranking
 MAX_ARTICLES = 300
+LISTS = os.path.join(DATA, 'doctrine-lists')
 
 def load(name):
     s = open(os.path.join(DATA, name + '.js'), encoding='utf-8').read()
@@ -49,6 +64,49 @@ if os.path.exists(lp): labels = json.load(open(lp, encoding='utf-8'))['labels']
 
 def imp(cid): return (IMP.get(cid) or [0, 0])[1]
 
+# ---------------- doctrines from the question presented, for decided cases (bits 32 and 64)
+import doctrine_minor as MN
+from build_pending import rule_doctrines
+PEND = json.load(open(os.path.join(ROOT, 'data', 'pending_doctrines.json'), encoding='utf-8'))['cases']
+_parent = {m['id']: m['parent'] for m in MN.M}
+_known = {d['id'] for d in T.D} | set(_parent)
+def question_doctrines(cases, pend, parent, known, rules, rules_from):
+    """case id -> {doctrine id: 32 (assigned at grant in pending_doctrines.json) or 64 (phrase rule on the question)}.
+
+    cases: scotus.js records; pend: pending_doctrines.json "cases" (docket -> {"d": [...]}); parent: minor -> parent
+    doctrine; rules: question text -> doctrine ids (build_pending.rule_doctrines); rules_from: first Term for the rules."""
+    byDocket = collections.defaultdict(list)
+    for c in cases:
+        if c.get('d'): byDocket[c['d'].strip()].append(c)
+    def expand(ids):
+        out = []
+        for i in ids:
+            for x in (i, parent.get(i)):
+                if x and x in known and x not in out: out.append(x)
+        return out
+    qp = collections.defaultdict(dict)
+    for dk, e in pend.items():
+        m = re.match(r'(\d\d)-', dk)
+        for c in byDocket.get(dk, []):
+            # the decided case under that docket number from the grant's Term on (docket numbers recur across the centuries)
+            if m and str(c['id']).split('/')[0] < '20' + m.group(1): continue
+            for did in expand(e.get('d') or []): qp[c['id']][did] = 32
+    for c in cases:
+        if (c.get('d') or '').strip() in pend or c['id'] in qp: continue   # a curated entry (even []) overrides the rules
+        if str(c['id']).split('/')[0] < rules_from: continue
+        for did in expand(rules(c.get('q'))): qp[c['id']][did] = 64
+    return qp
+
+
+# The phrase rules carry over only for Terms whose granted cases build_pending.py has covered (the pending pages began
+# Dec 16 2026, with the 2025 and 2026 Terms on the daily docket). Lowering this would apply the rules to older decisions
+# too (about 196 more case rows, e.g. Plyler v. Doe on Equal protection): new matching, so left for the owner to decide.
+QP_RULES_FROM = '2025'
+qp = question_doctrines(S, PEND, _parent, _known, rule_doctrines, QP_RULES_FROM)
+qpBy = collections.defaultdict(dict)   # doctrine id -> {case id: bit}
+for cid, m in qp.items():
+    for did, b in m.items(): qpBy[did][cid] = b
+
 out_cases = {}   # case id -> compact record, shared across doctrines
 def keep_case(cid):
     c = byId[cid]
@@ -66,6 +124,10 @@ def lab_with_ops(did, camps):
 
 problems = []
 docs = []
+full = {}      # doctrine id -> (every case [id, bits], every article [id, bits]), before the caps
+def src_counts(rows):
+    n = collections.Counter(b for _, s in rows for b in (1, 2, 4, 8, 32, 64) if s & b)
+    return {str(b): n[b] for b in sorted(n)}
 fullSrc = {}   # every case a major doctrine collected, before the cap (minor doctrines draw their extra cases from it)
 for d in T.D:
     for g in d['guide']:
@@ -100,9 +162,11 @@ for d in T.D:
     scdb = set(int(x) for x in d['scdb'])
     for cid, (_, issue) in ISS.items():
         if issue in scdb and cid in byId: src[cid] |= 4
+    for cid, b in qpBy.get(d['id'], {}).items(): src[cid] |= b
     ranked = sorted(src, key=lambda c: (-(src[c] & 1), -imp(c)))
     fullSrc[d['id']] = set(src)
     total_cases = len(ranked)
+    fullCases = [[c, src[c]] for c in ranked]
     ranked = ranked[:MAX_CASES]
     for c in ranked: keep_case(c)
     # ---------------- articles
@@ -115,13 +179,14 @@ for d in T.D:
     curated += [a['id'] for a in arts if d['id'] in a.get('dj', [])]
     curated = [a for a in dict.fromkeys(curated) if a in artById]
     hits = []
+    curset = set(curated)
     for a in arts:
-        if a['id'] in curated: continue
+        if a['id'] in curset: continue
         if rx.search(a['t']): hits.append((0, a))
         elif atp & set(a.get('tp', [])) and rx.search(a.get('ab') or ''): hits.append((1, a))
     hits.sort(key=lambda h: (h[0], -(h[1].get('c') or 0)))   # title matches first, then abstract matches; most cited first
-    hits = [h[1] for h in hits]
-    alist = curated + [a['id'] for a in hits]
+    alist = curated + [h[1]['id'] for h in hits]
+    fullArts = [[a, 1] for a in curated] + [[h[1]['id'], 2 if h[0] == 0 else 4] for h in hits]
     total_articles = len(alist)
     alist = alist[:MAX_ARTICLES]
     # ---------------- interpretive-method lens from the site's existing article topics (keyword-assigned)
@@ -135,12 +200,13 @@ for d in T.D:
         'articles': alist, 'nArticles': total_articles, 'nCurArt': len(curated),
         'method': {a: m for a, m in meth.items() if m},
         'lab': lab_with_ops(d['id'], camps),   # {"c": {case id: camp id}, "a": {article id: camp id}, "m": {article id: method}}
+        'nSrc': src_counts(fullCases),
     }
     docs.append(rec)
+    full[d['id']] = (fullCases, fullArts)
     print(f"{d['id']:26} cases {total_cases:5} (curated {sum(1 for c in src if src[c] & 1):3}, tags {sum(1 for c in src if src[c] & 2):4}, scdb {sum(1 for c in src if src[c] & 4):4})  articles {total_articles:5} (curated {len(curated)})")
 
 # ---------------- minor doctrines (doctrine_minor.py): listed on the parent's page and the index, not on the home map
-import doctrine_minor as MN
 byName = {}
 for c in S: byName.setdefault(c['n'].lower(), c['id'])
 parents = {d['id']: d for d in T.D}
@@ -159,7 +225,9 @@ for mn in MN.M:
         for cid, t in caseText.items():
             # 8: the summary names the doctrine; kept only for cases already in the parent's area, or flagged constitutional
             if crx.search(t) and (cid in fullSrc[mn['parent']] or byId[cid].get('con')): src[cid] |= 8
+    for cid, b in qpBy.get(mn['id'], {}).items(): src[cid] |= b
     ranked = sorted(src, key=lambda c: (-(src[c] & 1), -imp(c)))
+    fullCases = [[c, src[c]] for c in ranked]
     total_cases = len(ranked); ranked = ranked[:MAX_CASES]
     for c in ranked: keep_case(c)
     rx = re.compile(mn['re'], re.I); atp = set(par['atp'])
@@ -169,11 +237,12 @@ for mn in MN.M:
         elif atp & set(a.get('tp', [])) and rx.search(a.get('ab') or ''): hits.append((1, a))
     hits.sort(key=lambda h: (h[0], -(h[1].get('c') or 0)))
     alist = [h[1]['id'] for h in hits]
+    full[mn['id']] = (fullCases, [[h[1]['id'], 2 if h[0] == 0 else 4] for h in hits])
     docs.append({'id': mn['id'], 'name': mn['name'], 'group': par['group'], 'parent': mn['parent'], 'minor': 1, 'blurb': mn['blurb'],
                  'guide': [], 'adv': [], 'corner': [], 'camps': [], 'cases': [[c, src[c]] for c in ranked], 'nCases': total_cases,
                  'articles': alist[:MAX_ARTICLES], 'nArticles': len(alist), 'nCurArt': 0,
                  'method': {a: [t for t in artById[a].get('tp', []) if t in ('originalism', 'living')] for a in alist[:MAX_ARTICLES] if any(t in ('originalism', 'living') for t in artById[a].get('tp', []))},
-                 'lab': {}})
+                 'lab': {}, 'nSrc': src_counts(fullCases)})
     print(f"  minor {mn['id']:28} cases {total_cases:4} (leading {sum(1 for c in src if src[c] & 1)})  articles {len(alist):4}")
 
 if problems:
@@ -191,3 +260,26 @@ idx = {'groups': T.GROUPS, 'd': [[d['id'], d['name'], d['group'], d['blurb'], d[
 with open(os.path.join(DATA, 'doctrines-index.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.DOCTRINES_INDEX=' + json.dumps(idx, ensure_ascii=False, separators=(',', ':')) + ';')
 print('wrote doctrines.js', os.path.getsize(os.path.join(DATA, 'doctrines.js')) // 1024, 'KB;', len(out_cases), 'cases')
+
+# ---------------- full lists, one small file per doctrine (written only when changed; stale files removed)
+os.makedirs(LISTS, exist_ok=True)
+nbytes = nchanged = 0
+for did, (cs, As) in full.items():
+    extra = {}
+    for cid, _ in cs:
+        if cid not in out_cases:
+            c = byId[cid]
+            extra[cid] = [c['n'], c.get('cit') or '', c.get('y') or 0, round(imp(cid), 4), 1 if cid in votes else 0]
+    body = json.dumps({'c': cs, 'r': extra, 'a': As}, ensure_ascii=False, separators=(',', ':'))
+    text = 'window.DOCL_' + re.sub(r'[^A-Za-z0-9]', '_', did) + '=' + body + ';\n'
+    path = os.path.join(LISTS, did + '.js')
+    nbytes += len(text.encode('utf-8'))
+    if not os.path.exists(path) or open(path, encoding='utf-8').read() != text:
+        with open(path, 'w', encoding='utf-8', newline='\n') as f: f.write(text)
+        nchanged += 1
+for fn in os.listdir(LISTS):
+    if fn.endswith('.js') and fn[:-3] not in full: os.remove(os.path.join(LISTS, fn))
+ncq = sum(1 for cs, _ in full.values() for _, b in cs if b & 32); ncr = sum(1 for cs, _ in full.values() for _, b in cs if b & 64)
+print(f'wrote doctrine-lists/: {len(full)} files, {nbytes // 1024} KB ({nchanged} changed); '
+      f'{sum(len(cs) for cs, _ in full.values())} case rows, {sum(len(a) for _, a in full.values())} article rows; '
+      f'question presented: {ncq} rows assigned at grant, {ncr} by phrase rule')
