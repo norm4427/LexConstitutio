@@ -3966,6 +3966,7 @@
       loadScriptOnce('app-clause-history.js').then(() => window.LexClauseHistory && LexClauseHistory.mount(clause.id)).catch(() => {});   // Drafting history section (1787 Convention)
       loadScriptOnce('app-clause-commentary.js').then(() => window.LexClauseCommentary && LexClauseCommentary.mount(clause.id)).catch(() => {});   // Outside commentary links (Founders' Constitution & NCC)
       loadScriptOnce('app-authority-statements.js').then(() => window.LexAuthorityStatements && LexAuthorityStatements.mount(clause.id)).catch(() => {});   // House constitutional authority statements (since 2011)
+      loadScriptOnce('app-proposed-amendments.js').then(() => window.LexProposedAmendments && LexProposedAmendments.mount(clause.id, clause.unit)).catch(() => {});   // Proposed amendments & state ratification dates
       loadScriptOnce('app-clause-hub.js').then(() => window.LexClauseHub && LexClauseHub.mount(clause.id)).catch(() => {});   // Connected: doctrines, splits, pending cases, early laws
       mountFollow(app.querySelector('#ac-panel .ac-panel-head'), 'k', clause.id, clause.name);
     }
