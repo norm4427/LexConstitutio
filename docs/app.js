@@ -2008,6 +2008,7 @@
           <p class="justice-years">${esc(j.born || '')}${j.died ? '–' + esc(j.died) : j.born ? ' (born)' : ''}</p>
           <dl class="kv">${j.roles.map(r => `<dt>${esc(r.pos)}</dt><dd>${esc(r.start || '')} – ${esc(r.end || 'present')}${r.appointer ? `<br><span class="muted-line" style="font-size:13px">Appointed by ${esc(r.appointer)}</span>` : ''}${apptLine(r)}</dd>`).join('')}${fjcRows(j)}
             <dt>Opinions written</dt><dd>${fmt(wrote.maj.length)} for the Court · ${fmt(wrote.con.length)} concurrence${wrote.con.length === 1 ? '' : 's'} · ${fmt(wrote.dis.length)} dissent${wrote.dis.length === 1 ? '' : 's'}<br><span class="muted-line" style="font-size:12px">Among the cases indexed on this site</span></dd></dl>
+          <div id="j-hearing" hidden></div>
           ${j.bio ? `<div class="prose-sm"><p>${esc(j.bio)}</p></div><p class="attrib">From Wikipedia${j.wiki ? ` (<a href="${esc(j.wiki)}" target="_blank" rel="noopener">full article</a>)` : ''}, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>` : ''}
         </div>
       </div>
@@ -2049,6 +2050,13 @@
       }).catch(() => {});
     }
     mountFollow(app.querySelector('.justice-head .justice-years'), 'j', j.id, j.name);
+    loadData('nomination-hearings', 'NOM_HEARINGS').then(H => {
+      const slot = document.getElementById('j-hearing');
+      const list = H && H.justices && H.justices[j.id];
+      if (tk !== routeToken || !slot || !list || !list.length) return;
+      slot.innerHTML = `<p style="display:block;font-size:13.5px;margin:8px 0 12px"><b>Confirmation hearing${list.length === 1 ? '' : 's'}:</b> ${list.map(h => `<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.label)} ↗</a>`).join(' · ')}<br><span style="font-size:12px;color:var(--ink-3)">Official transcript from the <a href="${esc(H.src)}" target="_blank" rel="noopener">GovInfo Supreme Court Nomination Hearings collection</a> (U.S. Government Publishing Office).</span></p>`;
+      slot.hidden = false;
+    }).catch(() => {});
     /* positions by doctrine, most-quoted passages, later treatment (app-justice-profile.js, data/justice-profiles/) */
     { const el = document.getElementById('justice-profile'); loadScriptOnce('app-justice-profile.js').then(() => { if (tk === routeToken && el.isConnected) window.LexJusticeProfile.mount(el, j, { V, S, I }); }).catch(() => el.remove()); }
     Promise.all([ext(), loadData('ratings', 'RATINGS'), isSitting(j) ? loadData('models', 'MODELS').catch(() => null) : Promise.resolve(null)])
