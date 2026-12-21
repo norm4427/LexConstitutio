@@ -93,7 +93,7 @@ build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
 20. Clauses Congress cites as its authority (antigravity/authority-statements): since 2011 every House bill carries a
    constitutional authority statement (constitutionalAuthorityStatementText in GovInfo's BILLSTATUS bulk XML). On each
    clause page: how often the clause is cited, by Congress, and the enacted laws that relied on it. Keep the output
-   small and sharded. Status: ready to start (#75 and #81 are on main since Dec 21)
+   small and sharded. Status: implemented on branch antigravity/authority-statements (ready for PR)
 23. Outside commentary links on clause panels (antigravity/clause-commentary-links): link each clause to its section of
    The Founders' Constitution and to the National Constitution Center's Interactive Constitution essays. Link only;
    check every link opens. Status: ready to start (#75 and #81 are on main since Dec 21)
