@@ -86,26 +86,19 @@ DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and 
 start these)
 - connected statutes (owner's Dec 21 request; PLANS/duet-statutory-research.md, roadmap B12): acts of Congress as records
   with every name they go by, act and part pages, a "Part of" panel on Code sections, act search, related acts, defined
-  terms and state act names. Merged Dec 21 (#141-#143, #145 for state session laws) but hidden on the
-  site until the PC builds below are uploaded.
+  terms and state act names. Live Dec 21, with state session laws.
   Next: act names in citing lists, defined terms highlighted in the
   text, then the ranked list in the PLANS file.
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
-- statutes (turns on the Acts of Congress pages; steps in HANDOFF.md): build_uscode.py, build_acts.py --upload,
-  build_state_acts.py --upload, state_session_laws.py --upload, set LEX_ACTS_OFF to
-  false in docs/app.js, stamp, check #/acts, #/acts/states and #/state-laws; then a weekly job for acts; the Popular Name Table (the cloud can't reach it).
+- acts of Congress: a weekly job that rebuilds them with the Code.
 - article writer: first_page_backfill.py apply, then rebuild and stamp the article shards (PLANS/duet-article-writer-cites.md).
 - Illinois code rebuild for the Transition Schedule relabel (PR #86).
 - 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.
-- journals: finish the local relevance check on 345 articles, then merge_new.py, build_crosslinks.py, fulltext_cites.py
-  build, site_stats.py, build_seo.py, stamp, fix_text; cite_lookup.py for the 671 newest; delete duet/journals-wave2-data.
 - eCFR: ecfr_refresh.py --update --publish (11 parts in 7 titles are behind) and a weekly schedule for it and
   build_fedreg.py.
-- left by Antigravity items (check whether already run): rebuild the follow digest; run the founding-sources citing scan
-  and publish; emergency_fetch.py --terms 2017-2025 (1 request a second); put the Martin-Quinn file in data/raw/mq and
-  rerun build_ratings.py.
+- left by Antigravity items: emergency_fetch.py --terms 2017-2025 is running on the PC (started Dec 21).
 - clean-up: delete the merged antigravity/*, duet/* and codex/* branches; optional: unpack text.jsonl.gz from
   duet/circuit-cert-score-data for later refits, then delete that branch.
 

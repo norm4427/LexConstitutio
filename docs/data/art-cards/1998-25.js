@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1998-25"]=[{"id":"ct-5e325295","t":"Property and the Right to Exclude","a":["Merrill"],"j":"x-neblrev","v":77},{"id":"ct-426d87d2","t":"Concurrent Tribal and State Jurisdiction Under Public Law 280","a":["Jimenez","Song"],"j":"x-amulrev","v":47}];

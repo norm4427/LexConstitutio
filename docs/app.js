@@ -1473,7 +1473,7 @@
   }
   // Acts of Congress stay hidden until their data is on the statutes mirror (build_acts.py --upload and
   // build_state_acts.py --upload, on the PC); then set this to false. Always on in a local preview.
-  window.LEX_ACTS_OFF = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  window.LEX_ACTS_OFF = false;
   function codeTabs() {
     const h = location.hash;
     const on = re => re.test(h);

@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1948-11"]=[{"id":"lcp-13641","t":"The Federalists: A Study in Administrative History","a":["James Hart","Léonard D. White"],"j":"lcp","v":13,"i":4}];
+(window.ART_CARDS=window.ART_CARDS||{})["1948-11"]=[{"id":"ct-e6e1f2f4","t":"State Power Over Liquor Under the Twenty-First Amendment","a":["Crabb"],"j":"x-udetlj","v":12}];

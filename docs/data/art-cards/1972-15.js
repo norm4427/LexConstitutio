@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1972-15"]=[{"id":"wvlr-1973","t":"Labor Law--Employer Free Speech--Use of the Gissel Guidelines in Determining Predictions or Threats","a":["Douglas Alan Cornelius"],"j":"wvlr","v":74,"i":4}];
+(window.ART_CARDS=window.ART_CARDS||{})["1972-15"]=[{"id":"ct-b872940a","t":"Marshland Title Dilemma: A Tidal Phenomenon","a":["Porro","Teleky"],"j":"x-setonhalllrev","v":3}];

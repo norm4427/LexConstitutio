@@ -71,6 +71,15 @@ def _year(rule, g, carry):
     return carry
 
 
+MAX_YEAR = time.gmtime().tm_year + 1
+
+
+def ordinals(s):
+    """The templates write every number with "th": 81th -> 81st, 132th -> 132nd, 113th stays."""
+    return re.sub(r'\b(\d*)([123])th\b', lambda m: m.group(0) if m.group(1).endswith('1') else
+                  m.group(1) + m.group(2) + {'1': 'st', '2': 'nd', '3': 'rd'}[m.group(2)], s)
+
+
 def fill(tpl, g):
     return re.sub(r'\{(\w+)\}', lambda m: g.get(m.group(1)) or '', tpl)
 
@@ -111,7 +120,10 @@ def parse(st, text, rules=None):
             g['k'] = 'psl' if 'P&' in m.group('k') else 'pl'
         law = fill(rule['id'], g).lower()
         label = fill(rule['label'], dict(g, k=m.groupdict().get('k') or '', ses=(g.get('ses') + ', ') if st == 'tx' and g.get('ses') else g.get('ses', '')))
-        label = re.sub(r'\s+,', ',', re.sub(r'\s+', ' ', label.replace('^', ''))).strip()
+        label = ordinals(re.sub(r'\s+,', ',', re.sub(r'\s+', ' ', label.replace('^', ''))).strip())
+        if y and not 1770 <= y <= MAX_YEAR:      # a misprint in the code ("P.L.181-1006") names no real law
+            end = prev = m.end()
+            continue
         # the verb: words just before the citation ("Added by", "am."), or after it in Maine ("(NEW)"), else the first
         # law in the line enacted the section and later ones amended it
         before = text[prev:start]

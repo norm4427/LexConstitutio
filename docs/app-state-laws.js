@@ -85,7 +85,9 @@
         c: g.n ? `c${g.n}` : `lb${g.lb || ''}`, cl: g.n ? `c. ${g.n}` : `LB ${g.lb || ''}`, s: session(st, g), xl: g.ex || (st === 'ca' && g.x) ? `${g.x ? g.x + ' ' : ''}Ex. Sess., ` : '',
         k: st === 'me' ? (k0.includes('P&') ? 'psl' : 'pl') : k0 });
       const id = fill(rule.id, g).toLowerCase();
-      const label = fill(rule.label, Object.assign({}, g, { k: k0, ses: st === 'tx' && g.ses ? g.ses + ', ' : (g.ses || '') })).replace(/\^/g, '').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
+      const label = fill(rule.label, Object.assign({}, g, { k: k0, ses: st === 'tx' && g.ses ? g.ses + ', ' : (g.ses || '') })).replace(/\^/g, '').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim()
+        .replace(/\b(\d*)([123])th\b/g, (w, a, d) => a.endsWith('1') ? w : a + d + { 1: 'st', 2: 'nd', 3: 'rd' }[d]);
+      if (y && (y < 1770 || y > new Date().getUTCFullYear() + 1)) { end = prev = m.index + m[0].length; continue; }   // a misprinted year names no real law
       const before = text.slice(prev, start), mend = start + m[0].length;
       const after = rule.verbAfter ? text.slice(mend, mend + 40).split(';')[0].split('. ')[0] : '';
       const v = /repealed and (?:added|re-?enacted)/i.test(after || before.slice(-60)) ? 'e' : REPEALED.test(after || before.slice(-60)) ? 'r' : (ADDED.test(after || before.slice(-60)) || (!out.length && !RX.last.has(st))) ? 'e' : 'a';
