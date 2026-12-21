@@ -378,7 +378,7 @@ if SCOTUS in changed:
     r = run([sys.executable, 'scripts/build_case_shards.py'], check=False)
     say('  build_case_shards.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
     if not r.returncode:
-        derived.append('docs/data/case')
+        derived += ['docs/data/case', 'docs/data/scotus-lite.js', 'docs/data/scotus-first.js']
 # pending cases by doctrine and circuit split (scripts/build_pending.py): from docket.js, scotus.js and the petitions
 PENDING = 'docs/data/pending.js'
 if changed or cw_changed:
