@@ -522,7 +522,7 @@
       : d.nCases > d.cases.length ? `<p class="muted-line">Showing the ${fmt(d.cases.length)} most cited of ${fmt(d.nCases)}. <a class="dc-all" href="${here({ all: '1' })}">All ${fmt(d.nCases)} cases →</a></p>` : '';
     const artNote = L ? `<p class="muted-line">All ${fmt(d.nArticles)} articles${newest ? ', newest first' : ''}.</p>`
       : d.nArticles > d.articles.length ? `<p class="muted-line">Showing ${fmt(d.articles.length)} of ${fmt(d.nArticles)}, most cited first. <a class="dc-all" href="${here({ all: '1' })}">All ${fmt(d.nArticles)} articles →</a></p>` : '';
-    body.innerHTML = `<div id="dc-scotus" hidden></div><div id="dc-splits" hidden></div>
+    body.innerHTML = `<div id="dc-scotus" hidden></div><div id="dc-splits" hidden></div><div id="dc-appeals" hidden></div>
       <div class="dc-by dc-order"><span>Order</span><nav class="seg" aria-label="Order">${ord('', 'Most cited')}${ord('new', 'Newest')}</nav></div>
       <div class="dc-cols">
       <div><h2>Cases</h2>
@@ -542,6 +542,7 @@
       ${d.parent ? `<p class="attrib">Leading cases are AI-selected; additional cases are matched where their summary (supremecourt.gov holding or Oyez description) names the doctrine, within ${esc((D.d.find(x => x.id === d.parent) || {}).name || '')} or flagged constitutional, ranked by citation PageRank (Caselaw Access Project; CourtListener). ${QP_NOTE} Articles: titles or abstracts naming the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>` : `<p class="attrib">Cases come from the Guide and advanced doctrine lists, AI-assigned topic tags, and the Supreme Court Database issue codes (Spaeth et al.), ranked by citation PageRank (Caselaw Access Project; CourtListener). ${QP_NOTE} Articles come from the Guide's reading lists and articles whose title or abstract names the doctrine; citation counts from OpenAlex. Updated ${esc(D.generated)}.</p>`}`;
     renderPending(document.getElementById('dc-scotus'), d);
     renderSplits(document.getElementById('dc-splits'), D, d);
+    renderAppeals(document.getElementById('dc-appeals'), d);
     body.addEventListener('click', e => {
       const b = e.target.closest('[data-more]'); if (!b) return;
       const step = L ? 50 : 25;
@@ -658,6 +659,57 @@
         </div>
         <p class="attrib">Votes: ${esc(V.src)}.</p>`;
     }).catch(e => { body.innerHTML = `<p class="muted-line">Couldn't load the votes (${esc(e.message)}).</p>`; });
+  }
+
+  const CT_LABEL = { ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.', ca4: '4th Cir.', ca5: '5th Cir.', ca6: '6th Cir.', ca7: '7th Cir.', ca8: '8th Cir.', ca9: '9th Cir.', ca10: '10th Cir.', ca11: '11th Cir.', cadc: 'D.C. Cir.', cafc: 'Fed. Cir.' };
+  function loadAppealsShard(id) {
+    return new Promise((resolve, reject) => {
+      window.DOC_APPEALS_D = window.DOC_APPEALS_D || {};
+      if (window.DOC_APPEALS_D[id]) return resolve(window.DOC_APPEALS_D[id]);
+      const s = document.createElement('script');
+      s.src = `data/doc-appeals/${encodeURIComponent(id)}.js?v=${window.LC_VER || ''}`;
+      s.onload = () => resolve(window.DOC_APPEALS_D[id] || null);
+      s.onerror = () => reject(new Error('no shard'));
+      document.head.appendChild(s);
+    });
+  }
+  function renderAppeals(el, d) {
+    if (!el) return;
+    const tk = location.hash;
+    loadData('doctrine-appeals', 'DOC_APPEALS').then(idx => {
+      const meta = idx && idx.d && idx.d[d.id];
+      if (!meta || !meta.n || location.hash !== tk || !el.isConnected) return;
+      return loadAppealsShard(d.id).then(sh => {
+        if (!sh || !sh.rows || !sh.rows.length || location.hash !== tk || !el.isConnected) return;
+        let sort = 'new', ct = '';
+        const draw = () => {
+          const filtered = sh.rows.filter(r => !ct || r[0] === ct);
+          const sorted = filtered.slice().sort((a, b) => sort === 'cited'
+            ? (b[6] - a[6] || b[7] - a[7] || String(b[4]).localeCompare(String(a[4])))
+            : (String(b[4]).localeCompare(String(a[4])) || b[6] - a[6] || b[7] - a[7]));
+          const opts = `<option value="">All circuits</option>` + (meta.ct || []).map(([c, n]) =>
+            `<option value="${esc(c)}"${ct === c ? ' selected' : ''}>${esc(CT_LABEL[c] || c)} (${fmt(n)})</option>`
+          ).join('');
+          el.hidden = false;
+          el.innerHTML = `<section class="dc-pend"><h2>Appeals decisions applying this doctrine <small>${fmt(meta.n)}</small></h2>
+            <p class="dc-pend-intro">Federal court of appeals decisions citing two or more leading Supreme Court cases listed on this doctrine page (same matching as the decision page’s “Doctrines reached”).</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 10px">
+              <div class="seg" role="group" aria-label="Sort appeals decisions">
+                <button type="button" class="${sort === 'new' ? 'on' : ''}" data-ap-sort="new">Newest</button>
+                <button type="button" class="${sort === 'cited' ? 'on' : ''}" data-ap-sort="cited">Most cited</button>
+              </div>
+              <select aria-label="Filter by circuit" data-ap-ct>${opts}</select>
+            </div>
+            <ul class="mini-list">${sorted.slice(0, 12).map(([c, y, id, name, date, cit, cites, nSc]) =>
+              `<li><a class="t" href="#/circuit/${esc(c)}/${y}/${esc(id)}">${esc(name)}</a><div class="m">${esc(CT_LABEL[c] || c)} · ${esc(date)}${cit ? ' · ' + esc(cit) : ''} · cites ${nSc} doctrine case${nSc === 1 ? '' : 's'}${cites ? ` · ${fmt(cites)} later citation${cites === 1 ? '' : 's'}` : ''}</div></li>`
+            ).join('') || '<li class="muted-line">No decisions in this sample for the selected circuit.</li>'}</ul>
+            <p class="attrib">Court of appeals index (CourtListener, public domain).${meta.n > sh.rows.length ? ` Showing a sample of ${fmt(sh.rows.length)} newest and most-cited decisions of ${fmt(meta.n)}.` : ''} Updated ${esc(idx.built)}.</p></section>`;
+          el.querySelectorAll('[data-ap-sort]').forEach(b => b.addEventListener('click', () => { sort = b.dataset.apSort; draw(); }));
+          el.querySelector('[data-ap-ct]')?.addEventListener('change', e => { ct = e.target.value; draw(); });
+        };
+        draw();
+      });
+    }).catch(() => {});
   }
 
   window.LexDoctrines = { mountHome, viewIndex, view };
