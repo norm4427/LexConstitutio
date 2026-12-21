@@ -794,7 +794,10 @@
       views[key] = el; el.hidden = true; el.dataset.view = key;
       app.querySelector('#wr').appendChild(el);
       const b = document.createElement('button'); b.type = 'button'; b.dataset.v = key; b.textContent = label; b.setAttribute('aria-pressed', 'false');
-      $('wr-views').appendChild(b);
+      // the tabs keep a fixed order (Write, Check, Export) whichever module loaded first
+      const rank = k => ['write', 'check', 'export'].indexOf(k) + 1 || 99;
+      const next = [...$('wr-views').querySelectorAll('[data-v]')].find(x => rank(x.dataset.v) > rank(key));
+      $('wr-views').insertBefore(b, next || null);
     }
     $('wr-views').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) show(b.dataset.v); });
     const onShow = {};
