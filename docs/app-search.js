@@ -333,9 +333,9 @@
   }
 
   /* ------------------------------------------------------------ ranking */
-  const W_F = [1, 1, 0.45, 0.35, 0.3, 0.12, 0, 1];      // field weights: party/name, second party, other names, people, article keywords, abstract, -, keys
-  const COV_F = [1, 1, 0.85, 0.7, 0.6, 0.45, 0, 1];      // how fully a word found in that field counts as found
-  const B_F = [0.75, 0.75, 0.6, 0.3, 0.3, 0.5, 0, 0];
+  const W_F = [1, 1, 0.45, 0.35, 0.3, 0.12, 0.22, 1];      // field weights: party/name, second party, other names, people, article keywords, abstract, case about, keys
+  const COV_F = [1, 1, 0.85, 0.7, 0.6, 0.45, 0.6, 1];      // how fully a word found in that field counts as found
+  const B_F = [0.75, 0.75, 0.6, 0.3, 0.3, 0.5, 0.4, 0];
   const K1 = 1.2, DELTA = 0.25;
   const T = { cov: 2, prior: 0.6, prox: 0.45, near: 0.2, exact: 0.7, whole: 0.6, people: 0.35, side: 0.3, swap: 0.15, pref: 1.15, phrase: 0.45, surname: 1, prefPerson: 1.3, initials: 0.9, caseW: 1, typoN: 16, typoEx: 0.6, swapEx: 0.5, optW: 0.5 };
   const TOPK = 220;
@@ -700,6 +700,8 @@
     // every word found and nothing else comes near: "Brown v Board of Educaton", "Caroline Leavitt"
     else if (top.all && top.score >= 45 && gap >= 8) R.best = top;
     else if (top.typo && top.all && top.score >= 25 && (!next || next.score < top.score * 0.6)) R.best = top;
+    // Never show a best-guess card for a circuit split question unless the query quotes it
+    if (R.best && R.best.type === 'split' && !/"/.test(R.q)) R.best = null;
     R.info.fuzzy = !!(R.best && R.best.note === 'closest spelling');
   }
   // the old name (it returns a promise now)

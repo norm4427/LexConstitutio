@@ -1,0 +1,1 @@
+window.DOC_APPEALS_D=window.DOC_APPEALS_D||{};window.DOC_APPEALS_D["advisory-opinions"]={"id":"advisory-opinions","n":1,"rows":[["ca4",2025,10653253,"Maurice Wells, Jr. v. Terry Johnson","2025-08-12","No. 24-1829",0,2]]};

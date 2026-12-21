@@ -53,3 +53,4 @@
 .an-table-wrap { margin: 6px 0 18px; }
 .an-table-wrap summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
 .an-ttable td .m, .an-jtable td .m { font-size: 11.5px; }
+.an-filters label, .an-filters select { max-width: 100%; }
