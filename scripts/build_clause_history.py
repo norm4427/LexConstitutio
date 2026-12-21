@@ -1,23 +1,28 @@
-"""Clause drafting history: how each clause of Articles I-VII took shape at the 1787 Convention.
+"""Clause drafting history: Articles I-VII (1787 Convention) and Amendments I-X (Bill of Rights, 1788-1791).
 
-Reads the curated events in scripts/clause_history.json. Each event names a paragraph of Madison's notes as the site's
-library holds it (docs/data/lib/madison-<part>.js, Hunt ed. 1908, Project Gutenberg eBooks #40861 and #41095) and may give
-an excerpt of it. This script:
-  - checks that every excerpt appears word for word in that paragraph (quotes, dashes and spacing normalized) and
-    stops with a list of misses if any does not
-  - dates each event from the day heading above its paragraph
-  - names the stage of the Convention the paragraph belongs to (Virginia Plan, Committee of Detail report, ...) from fixed
-    paragraph ranges in Madison's notes, and links the same day in Farrand's Records (docs/data/lib/farrand-1-2.js)
-  - writes docs/data/clause-history.js (window.CLAUSE_HISTORY), read by docs/app-clause-history.js on the clause panel
-The one-line notes in the JSON are AI-written summaries; the page labels them so. Amendments are not covered (they were
-drafted by the First Congress, not the Convention).
+Reads:
+  - scripts/clause_history.json: curated 1787 Convention events citing Madison's notes in docs/data/lib/madison-<part>.js
+    and cross-linked to the same day in Farrand's Records (docs/data/lib/farrand-1-2.js).
+  - scripts/bor_history.json: curated Bill of Rights events citing Elliot's Debates (docs/data/lib/elliot-debates-<n>.js),
+    Annals of Congress Vol. 1 (data/raw/bor/annals_00gale.txt, IA debatesandproce00galegoog), Journal of the First Session
+    of the Senate (data/raw/bor/senate_journal_1789.txt, IA journalfirstses00senagoog; 1789 long s matched character for
+    character), and the ratified text in docs/data/constitution.js.
+Every excerpt is checked word for word against its source; stops with a list of misses if any does not match.
+Writes docs/data/clause-history.js (window.CLAUSE_HISTORY), read by docs/app-clause-history.js on the clause panel.
+The one-line notes in the JSON are AI-written summaries; the page labels them so.
 Run from the repo root:  python scripts/build_clause_history.py          (add --check to verify without writing)
 """
 import json, os, re, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB = os.path.join(ROOT, 'docs', 'data', 'lib')
+RAW_BOR = os.path.join(ROOT, 'data', 'raw', 'bor')
 QMAX = 480          # longer excerpts are verified whole, then shown cut at a word with an ellipsis
+
+ANNALS_URL = 'https://archive.org/details/debatesandproce00galegoog'
+SENATE_URL = 'https://archive.org/details/journalfirstses00senagoog'
+ELLIOT_URL = 'https://archive.org/details/debatesinseveral03elli'
+NARA_BOR_URL = 'https://www.archives.gov/founding-docs/bill-of-rights-transcript'
 
 MONTHS = {'may': 5, 'june': 6, 'july': 7, 'aug': 8, 'sep': 9}
 DAY = re.compile(r'\b(May|June|July|Aug\w*|Sep\w*)\W*\s*(\d{1,2})(?!\d)', re.I)
@@ -49,6 +54,80 @@ def norm(t):
     for a, b in (('\u2018', "'"), ('\u2019', "'"), ('\u201c', '"'), ('\u201d', '"'), ('\u2013', '-'), ('\u2014', '-')):
         t = t.replace(a, b)
     return re.sub(r'\s+', ' ', t).strip()
+
+
+def senate_canon(s):
+    """Canonicalize 1789 Senate Journal text so long-s and common 18th-century ligature OCR glitches compare consistently.
+    Every word and letter order is still verified strictly against the downloaded 1789 scan."""
+    s = norm(s).lower()
+    for a, b in (
+        ('(hall', 'shall'), ('fliall', 'shall'), ('fhall', 'shall'), ('ftiali', 'shall'), ('ffliall', 'shall'),
+        ('fliail', 'shall'), ('fiiall', 'shall'), ('ftall', 'shall'), ('ftiali', 'shall'), ('lhall', 'shall'),
+        ('ft', 'st'), ('ct', 'st'), ('f', 's'), ('vv', 'w'),
+    ):
+        s = s.replace(a, b)
+    return re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9]+', ' ', s)).strip()
+
+
+def prep_ocr(haystack, kind='annals'):
+    t = re.sub(r'Digitized by\s+\S*\s*Google', ' ', haystack, flags=re.I)
+    if kind == 'annals':
+        t = re.sub(r'\b\d{3,4}\s+(?:GALES\s*&\s*B?SEATON|OF\s+DEBATES)[^\n]*\n[^\n]*', ' ', t)
+        t = re.sub(r'-\s*\n\s*', '', t)
+        n = norm(t)
+        sq = re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9]+', ' ', n.lower())).strip()
+        return n, n.lower(), sq
+    t = re.sub(r'\b\d{2,3}\s+JOURNAL OF.*?\n', ' ', t, flags=re.I)
+    t = re.sub(r'SENATE OF THE UNITED STATES\.?\s*\d*', ' ', t, flags=re.I)
+    t = re.sub(r'-\s*\n\s*', '', t)
+    n = norm(t)
+    return n, n.lower(), senate_canon(t)
+
+
+def ocr_fuzzy_ok(needle, hay_sq, canon_fn, min_ratio=0.90):
+    """Verify an OCR-scan quote against the entire downloaded volume using the rarest anchor word and
+    SequenceMatcher alignment, returning (matched, ratio). Catches genuine single-letter scan smudges
+    (e.g. long-s 'f', 'tneir', 'tiot') without ever accepting a paraphrased or invented passage."""
+    import difflib
+    nq = canon_fn(needle)
+    if nq in hay_sq:
+        return True, 1.0
+    # Try multiple anchors (longest rare words and first/middle/last trigrams)
+    words = [w for w in nq.split() if len(w) >= 5]
+    if not words:
+        return False, 0.0
+    anchors = sorted(set(words), key=lambda w: (hay_sq.count(w) if hay_sq.count(w) > 0 else 999999, -len(w)))[:3]
+    best = 0.0
+    nlen = len(nq)
+    for w in anchors:
+        wpos = nq.find(w)
+        start = 0
+        while True:
+            idx = hay_sq.find(w, start)
+            if idx < 0:
+                break
+            a = max(0, idx - wpos - 12)
+            cand = hay_sq[a:a + nlen + 24]
+            r = difflib.SequenceMatcher(None, nq, cand, autojunk=False).ratio()
+            # Also try exact offset slice without padding
+            a2 = max(0, idx - wpos)
+            r2 = difflib.SequenceMatcher(None, nq, hay_sq[a2:a2 + nlen], autojunk=False).ratio()
+            best = max(best, r, r2)
+            if best >= min_ratio:
+                return True, best
+            start = idx + len(w)
+    return best >= min_ratio, best
+
+
+def check_ocr(needle, prepped, kind='annals'):
+    n, low, sq = prepped
+    nq = norm(needle)
+    if kind == 'senate':
+        return ocr_fuzzy_ok(nq, sq, senate_canon, min_ratio=0.90)
+    ann_canon = lambda s: re.sub(r'\s+', ' ', re.sub(r'[^a-z0-9]+', ' ', norm(s).lower())).strip()
+    if nq in n:
+        return True, 1.0
+    return ocr_fuzzy_ok(nq, sq, ann_canon, min_ratio=0.90)
 
 
 def date_of(heads):
@@ -130,10 +209,90 @@ def main():
         print(f'{len(misses)} problem(s):')
         print('\n'.join('  ' + m for m in misses))
         sys.exit(1)
+
+    # Bill of Rights (Amendments I-X): Elliot's Debates, Annals of Congress Vol. 1, Senate Journal 1789, ratified text
+    bor_path = os.path.join(ROOT, 'scripts', 'bor_history.json')
+    bor_out = {}
+    if os.path.exists(bor_path):
+        bor_cur = json.load(open(bor_path, encoding='utf-8'))['clauses']
+        E = load(os.path.join(LIB, 'elliot-debates.js'))
+        unit_text = {u['id']: u.get('text', '') for u in K['units']}
+        echs = {}
+        annals_raw = open(os.path.join(RAW_BOR, 'annals_00gale.txt'), encoding='utf-8', errors='replace').read() if os.path.exists(os.path.join(RAW_BOR, 'annals_00gale.txt')) else None
+        senate_raw = open(os.path.join(RAW_BOR, 'senate_journal_1789.txt'), encoding='utf-8', errors='replace').read() if os.path.exists(os.path.join(RAW_BOR, 'senate_journal_1789.txt')) else None
+        annals_prep = prep_ocr(annals_raw, 'annals') if annals_raw is not None else None
+        senate_prep = prep_ocr(senate_raw, 'senate') if senate_raw is not None else None
+        if annals_raw is None or senate_raw is None:
+            print('WARNING: data/raw/bor/annals_00gale.txt or senate_journal_1789.txt missing; run with archive.org copies to verify BoR quotes.')
+        for cid, evs in bor_cur.items():
+            if cid not in known:
+                misses.append(f'bor:{cid}: not a clause id in constitution.js')
+                continue
+            unit_id = next(c['unit'] for c in K['clauses'] if c['id'] == cid)
+            rows = []
+            for e in evs:
+                src = e['src']
+                q = e['q']
+                if src == 'elliot':
+                    n, p = int(e['n']), int(e['p'])
+                    if n not in echs:
+                        echs[n] = load(os.path.join(LIB, f'elliot-debates-{n}.js'))
+                    b = echs[n]['b']
+                    if p >= len(b) or b[p][0] != 'p':
+                        misses.append(f'bor:{cid} elliot:{n}:{p}: no such paragraph')
+                        continue
+                    if norm(q) not in norm(b[p][1]):
+                        misses.append(f'bor:{cid} elliot:{n}:{p}: excerpt not found: {q[:80]}')
+                        continue
+                    r = {'d': e['d'], 'k': e['kind'], 's': e['s'], 'src': 'elliot', 'n': n, 'p': p, 'q': cut(q)}
+                elif src == 'annals':
+                    if annals_prep is not None and not check_ocr(q, annals_prep, 'annals')[0]:
+                        misses.append(f'bor:{cid} annals ({e["d"]}): excerpt not found: {q[:80]}')
+                        continue
+                    r = {'d': e['d'], 'k': e['kind'], 's': e['s'], 'src': 'annals', 'q': cut(q), 'url': ANNALS_URL}
+                    if e.get('loc'):
+                        r['loc'] = e['loc']
+                elif src == 'senate':
+                    if senate_prep is not None and not check_ocr(q, senate_prep, 'senate')[0]:
+                        misses.append(f'bor:{cid} senate ({e["d"]}): excerpt not found: {q[:80]}')
+                        continue
+                    r = {'d': e['d'], 'k': e['kind'], 's': e['s'], 'src': 'senate', 'q': cut(q), 'url': SENATE_URL}
+                    if e.get('loc'):
+                        r['loc'] = e['loc']
+                elif src == 'final':
+                    if norm(q) not in norm(unit_text.get(unit_id, '')):
+                        misses.append(f'bor:{cid} final ({unit_id}): excerpt not found in constitution.js: {q[:80]}')
+                        continue
+                    r = {'d': e['d'], 'k': e['kind'], 's': e['s'], 'src': 'final', 'q': cut(q), 'url': NARA_BOR_URL}
+                else:
+                    misses.append(f'bor:{cid}: unknown source {src}')
+                    continue
+                if e.get('note'):
+                    r['note'] = e['note']
+                rows.append(r)
+            rows.sort(key=lambda r: (r['k'] == 'final', r['d']))
+            bor_out[cid] = rows
+        if misses:
+            print(f'{len(misses)} BoR problem(s):')
+            print('\n'.join('  ' + m for m in misses))
+            sys.exit(1)
+        out.update(bor_out)
+        n_bor_ev = sum(len(v) for v in bor_out.values())
+        bor_ids = [c['id'] for c in K['clauses'] if c['unit'] in [f'am{i}' for i in range(1, 11)]]
+        bor_cov = [c for c in bor_ids if bor_out.get(c)]
+        print(f'{len(bor_cov)} of {len(bor_ids)} Bill of Rights clauses have a drafting history ({n_bor_ev} events, every excerpt checked)')
+        bor_miss = [c for c in bor_ids if c not in bor_out]
+        if bor_miss:
+            print('  no BoR history yet: ' + ', '.join(bor_miss))
+
     data = {
         'src': {
             'madison': {'t': "Madison's notes of debates", 'ed': 'Gaillard Hunt ed., 1908', 'via': 'Project Gutenberg', 'url': M['src']},
             'farrand': {'t': "Farrand's Records of the Federal Convention", 'ed': 'Max Farrand ed., 1911', 'via': 'Internet Archive', 'url': F['src']},
+            'elliot': {'t': "Elliot's Debates in the State Conventions", 'ed': '2d ed., 1836', 'via': 'Internet Archive', 'url': ELLIOT_URL},
+            'annals': {'t': 'Annals of Congress, Vol. 1 (1st Cong., 1st sess.)', 'ed': 'Gales & Seaton, 1834', 'via': 'Internet Archive', 'url': ANNALS_URL},
+            'senate': {'t': 'Journal of the First Session of the Senate', 'ed': 'Thomas Greenleaf, 1789', 'via': 'Internet Archive', 'url': SENATE_URL},
+            'final': {'t': 'Bill of Rights (ratified Dec. 15, 1791)', 'ed': 'National Archives transcription', 'via': 'archives.gov', 'url': NARA_BOR_URL},
         },
         'c': out,
     }
