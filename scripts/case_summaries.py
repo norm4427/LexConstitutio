@@ -46,6 +46,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_headnotes as bh  # noqa: E402
+import ocr_filter as of  # noqa: E402
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)', 'Accept': '*/*'}
 OUT = 'docs/data/summaries'
@@ -242,32 +243,13 @@ _VOCAB = None
 
 
 def garbled(text, min_words=8):
-    """True if the OCR is mostly noise: too few tokens look like words, or too few lower-case words are ones the
-    existing headnotes and syllabi use (a vocabulary built from docs/data/headnotes/)."""
-    global _VOCAB
-    toks = text.split()
-    if not toks or sum(1 for t in toks if WORD.match(t)) / len(toks) < 0.85:
-        return True
-    if _VOCAB is None:
-        df = collections.Counter()
-        for r in load_assign('docs/data/headnotes/*.js', 'Object.assign(window.HEADNOTES').values():
-            df.update(set(re.findall(r"[a-z]+", r['h'])))
-        _VOCAB = {w for w, n in df.items() if n >= 3}
-    words = re.findall(r"(?<![A-Za-z])[a-z]{3,}(?![A-Za-z])", text)
-    return len(words) < min_words or sum(1 for w in words if w in _VOCAB) / len(words) < 0.9
+    """True if the OCR is mostly noise (delegates to shared ocr_filter using a clean non-OCR vocabulary)."""
+    return of.is_garbled(text, min_words=min_words)
 
 
 def drop_noise_lines(text):
-    """Leave out single lines that are mostly scanning noise (a smudged first headnote, say)."""
-    garbled('placeholder text so the vocabulary is loaded once')
-    keep = []
-    for l in text.split(chr(10)):
-        w = re.findall(r"(?<![A-Za-z])[a-z]{3,}(?![A-Za-z])", l)
-        t = l.split()
-        if (len(w) >= 4 and sum(1 for x in w if x in _VOCAB) / len(w) < 0.85) or (t and sum(1 for x in t if WORD.match(x)) / len(t) < 0.8):
-            continue
-        keep.append(l)
-    return chr(10).join(keep).strip()
+    """Leave out single lines that are mostly scanning noise or leaked counsel lines."""
+    return of.drop_noise_lines(of.strip_counsel(text))
 
 
 # ---------------------------------------------------------------- Caselaw Access Project
@@ -794,7 +776,8 @@ def tidy(h):
         h = LEAD.sub('', h, count=1)
     h = re.sub(r'^[-–—:,\s]+', '', h)
     m = re.search(r"\s(?i:the (facts|case) (are|is|axe) (stated|sufficiently))", h)
-    return (h[:m.start()] if m and m.start() > 25 else h).strip()
+    h = (h[:m.start()] if m and m.start() > 25 else h).strip()
+    return of.strip_counsel(h)
 
 
 def build_loc(D):

@@ -48,11 +48,18 @@ def load(path):
     return json.loads(s[s.index('=') + 1:])
 
 
+HYPH_SKIP = frozenset('a an at be by do go he if in is it me my no of on or so to up us we non pre post sub sec mid re jan feb mar apr may jun jul aug sep sept oct nov dec june july'.split())
+
+
 def norm(s):
     s = unicodedata.normalize('NFKD', str(s or '').lower())
     s = ''.join(c for c in s if not unicodedata.combining(c))
+    s = re.sub(r'([a-z])\[([a-z]+)\]', r'\1\2', s)
+    s = re.sub(r'\[([a-z]+)\]([a-z])', r'\1\2', s)
+    s = re.sub(r"(?<=\d)[’'`]s\b", '', s)
     s = re.sub(r"[’'`]", '', s)
     s = re.sub(r'\bnon-', 'non', s)
+    s = re.sub(r'\b([a-z]{1,4})-(\d+[a-z]?)\b', lambda m: m.group(0) if m.group(1) in HYPH_SKIP else m.group(1) + m.group(2), s)
     return re.sub(r'[^a-z0-9]+', ' ', s)
 
 

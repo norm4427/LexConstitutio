@@ -11,7 +11,9 @@ Database id (CAP lists it among a case's citations) or by U.S. Reports citation.
 written (Supreme Court Database-only cases, or Oyez records with neither facts nor conclusion).
 Run from the repo root:  python scripts/build_headnotes.py
 """
-import collections, glob, json, os, re
+import collections, glob, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ocr_filter as of  # noqa: E402
 
 OUT = 'docs/data/headnotes'
 LIMIT = 2400
@@ -123,6 +125,9 @@ def main():
             h = extract(r['head'])
             if not h:
                 continue
+            h = of.drop_noise_lines(of.strip_counsel(h))
+            if len(h) < 80 or of.is_garbled(h):
+                continue
             out[str(c['y'])][c['id']] = {'h': h, 'cite': r.get('cite'), 'cap': r.get('cap')}
             n += 1
     by_id = {c['id']: c for c in S}
@@ -135,6 +140,8 @@ def main():
             continue
         h = syllabus(open(f, encoding='utf-8', errors='replace').read())
         if h:
+            h = of.drop_noise_lines(of.strip_counsel(h))
+        if h and len(h) >= 150 and not of.is_garbled(h):
             out[str(c['y'])][cid] = {'h': h, 'cite': c.get('cit'), 'src': 'loc'}
             n2 += 1
     print(n2, 'syllabi from Library of Congress PDFs')
