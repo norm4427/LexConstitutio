@@ -17,8 +17,7 @@ import concurrent.futures, gzip, hashlib, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUCKET, PREFIX = 'opinions', 'site/'
-# folder in the bucket -> where it is in the repo
-FOLDERS = {'auth': 'docs/data/auth', 'lib': 'docs/data/lib', 'executive': 'docs/data/executive', 'models': 'docs/vendor/models'}
+FOLDERS = {name: 'site-data/' + name for name in ('auth', 'lib', 'executive', 'models')}
 TYPES = {'.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8'}
 
 

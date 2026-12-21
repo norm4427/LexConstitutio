@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["vt/II-29"]=[["2071649","1998-01-02","State v. Mills","167 Vt. 365",1,1,0,"The source of their position is Chapter II, § 29 of the Vermont Constitution, which provides:"]];

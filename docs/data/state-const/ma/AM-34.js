@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ma/AM-34"]=[["6561960","1922-02-27","Opinion of the Justices to the Senate","240 Mass. 601",1,1,5,"All property and religious qualifications for holding office have been abolished from time to time, the last in 1892 by art. 34 of the Amendments to the Constitution."]];

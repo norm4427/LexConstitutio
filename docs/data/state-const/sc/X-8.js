@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/X-8"]=[["1257990","2009-06-04","Edwards v. State","383 S.C. 82",2,1,5,"Money may be drawn from the treasury only pursuant to appropriations made by law. S.C. CONST. art. X, § 8."]];

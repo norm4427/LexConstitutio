@@ -6,7 +6,7 @@
   const label = k => k === 'recent' ? 'Recent OLC opinions' : k === 'olc-supp' ? 'OLC supplemental 1' :
     k.replace('ag-', 'Attorney General vol. ').replace('olc-', 'OLC vol. ');
   async function load(key) {
-    await loadScriptOnce('data/executive/' + key + '.js');
+    await loadScriptOnce(window.LexCore.bulkUrl('executive/' + key + '.js'));
     return window.EXECUTIVE[key];
   }
   async function view(seg, params) {

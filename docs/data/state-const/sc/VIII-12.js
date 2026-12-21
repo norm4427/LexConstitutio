@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/VIII-12"]=[["1354328","1976-06-16","Murphree v. Mottel","267 S.C. 80",1,1,2,"It was not the governing body of the county or of a consolidated political subdivision as defined by South Carolina Constitution, Art. VIII, § 12."]];

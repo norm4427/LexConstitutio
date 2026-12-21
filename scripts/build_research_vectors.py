@@ -1,7 +1,7 @@
 """Meaning-based ("semantic") vectors for the research assistant's passages (docs/data/rs/), used by docs/app-assistant.js
 when "Match by meaning" is on.
 
-Model: bge-small-en-v1.5 (BAAI, MIT licence), the quantised ONNX copy vendored in docs/vendor/models/bge-small-en-v1.5/
+Model: bge-small-en-v1.5 (BAAI, MIT licence), the quantised ONNX copy vendored in site-data/models/bge-small-en-v1.5/
 (Xenova conversion, pinned revision in REVISION); the browser runs the same file with transformers.js, so query and passage
 vectors match. CLS pooling, normalised. Runs on the CPU (onnxruntime), 8 threads, so the GPU jobs are untouched.
 
@@ -20,7 +20,7 @@ import build_research_index as B
 
 ROOT = B.ROOT
 RS = B.OUT
-MODEL = os.path.join(ROOT, 'docs', 'vendor', 'models', 'bge-small-en-v1.5')
+MODEL = os.path.join(ROOT, 'site-data', 'models', 'bge-small-en-v1.5')
 CACHE = os.path.join(ROOT, 'data', 'raw', 'research')
 MAXLEN = 256
 DIM = int(os.environ.get("RS_DIM", "128"))

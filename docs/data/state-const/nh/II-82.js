@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nh/II-82"]=[["8089826","1985-05-28","Samaha v. Grafton County","126 N.H. 583",2,5,5,"RSA 499:1, :12. N.H. CONST, pt. II, art. 82."],["4333310","2016-12-23","Thomas Reid v. New Hampshire Attorney General","169 N.H. 509",1,1,14,"RSA 499:1, :12. N.H. Const. pt. II, art. 82."]];

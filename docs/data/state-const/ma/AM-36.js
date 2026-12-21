@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ma/AM-36"]=[["6574409","1968-02-13","Opinion of the Justices to the Council","353 Mass. 801",1,1,2,"Commissioners of insolvency were taken out by art. 36 of the Amendments."]];

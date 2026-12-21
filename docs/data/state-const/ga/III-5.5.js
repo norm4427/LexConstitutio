@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/III-5.5"]=[["5748324","2004-09-13","Albany Surgical, P.C. v. Georgia Department of Community Health","278 Ga. 366",1,1,2,"Constitution of the State of Georgia, Art. Ill, Sec. V, Par. V."]];

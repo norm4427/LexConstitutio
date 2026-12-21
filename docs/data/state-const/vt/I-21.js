@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["vt/I-21"]=[["2310592","2000-12-29","Daye v. State","171 Vt. 475",1,1,5,"Otherwise, the provision remains unchanged to this day. See Vt. Const., ch. I, art 21."]];

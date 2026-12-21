@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/IV-30"]=[["5129167","1988-11-15","Barron v. Kleinman","1988 Del. LEXIS 361",1,1,2,"The power to appoint a person to the office of justice of the peace rests with the Governor, “by and with the consent of a majority of all the Members elected to the Senate.” Del. Const. art. IV, § 30."]];

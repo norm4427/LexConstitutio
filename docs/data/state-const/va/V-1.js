@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/V-1"]=[["1058476","2008-06-06","Moreau v. Fuller","276 Va. 127",2,1,15,"The Constitution of Virginia declares fundamental powers in three branches of government: \"The chief executive power of the Commonwealth shall be vested in a Governor.\" Va. Const. art. V, § 1."]];

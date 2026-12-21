@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/VIII-3"]=[["1442246","1978-01-16","Wilmington Medical Center, Inc. v. Bradford","1978 Del. LEXIS 553",2,1,7,"“(d) Does the Statute authorize the Authority to borrow money and create debts on behalf of the State, in violation of Article VIII, Section 3 of the Delaware Constitution?"]];

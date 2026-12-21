@@ -5,7 +5,7 @@ the chapters recommended for each week (R lines), and primary sources (P lines) 
 assigned section: P|ref|label (blank: the source's own title)|note, where ref is
   fed:78                         The Federalist No. 78
   doc:<id>                       a founding document (library-documents.js), e.g. doc:articles
-  book:<id>:<part title prefix>  a part of a library book (docs/data/lib), matched by the start of its title (blank:
+  book:<id>:<part title prefix>  a part of a library book (site-data/lib), matched by the start of its title (blank:
                                  the first part, or with @words the first part that holds them)
 and may end in @<words>: the first heading or paragraph that starts with (or else contains) those words, so the link
 opens the reader at that paragraph (?p=N). A ref that can't be found is reported as a miss.   python scripts/build_syllabi.py"""
@@ -124,7 +124,7 @@ def pick_videos(ph, cn, gids, used, n=2):
         if s_ and set(gids) & v['g']: s_ += 1
         if s_ >= 3: sc.append((s_, -len(v['t']), v))
     sc.sort(key=lambda x: (-x[0], x[1])); return [x[2] for x in sc[:n]]
-LIBDIR = 'docs/data/lib'
+LIBDIR = 'site-data/lib'
 def libjs(path):
     s = open(path, encoding='utf-8').read(); return json.loads(s[s.index(']=') + 2:].rstrip().rstrip(';'))
 FED = bc.load_js('docs/data/library-federalist.js'); DOCS = bc.load_js('docs/data/library-documents.js')

@@ -5,7 +5,7 @@
   crs-sidebars   every CRS Legal Sidebar downloaded by scripts/crs_fetch.py (data/raw/crs/html/LSB*.html, from
                  EveryCRSReport.com's mirror), newest first, page headers and footers removed; the author line and the CRS
                  disclaimer are kept, since CRS allows its reports to be reproduced in their entirety
-Writes the same files as scripts/library_books.py (docs/data/lib/<id>.js, <id>-<n>.js) and adds the works to
+Writes the same files as scripts/library_books.py (site-data/lib/<id>.js, <id>-<n>.js) and adds the works to
 docs/data/lib-index.js with shelf "gov" (the library page lists them apart from the founding-era texts).
 Run from the repo root:  python scripts/library_gov.py [conan] [crs-sidebars]
 """

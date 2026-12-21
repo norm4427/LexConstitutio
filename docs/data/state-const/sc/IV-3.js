@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/IV-3"]=[["1242345","2007-01-08","Sloan v. Hardee","371 S.C. 495",1,1,28,"Analogously, Article IV, § 3 of the South Carolina Constitution provides that \"no person shall be elected Governor for more than two successive terms.\""]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/V-1.15"]=[["2390138","1992-12-29","Communications Workers of America v. Florio","130 N.J. 439",1,1,14,"State budget, N.J.S.A. 52:27B-20, and the right to exercise a selective veto over the appropriations. N.J. Const. art. V, § 1, ¶ 15."]];

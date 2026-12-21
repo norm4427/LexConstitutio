@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ma/P2C2S3-3"]=[["6569575","1939-09-18","Scullin v. Cities Service Oil Co.","304 Mass. 75",1,1,20,"Councillors, “in the civil arrangements of the commonwealth, shall have rank next after the lieutenant governor.” Part II, c. 2, § 3, art. 3."]];

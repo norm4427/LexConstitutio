@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/III-2.3"]=[["1413956","2002-08-14","Cox v. Barber","275 Ga. 415",1,1,6,"See Ga. Const, art. Ill, § II, para. III."]];

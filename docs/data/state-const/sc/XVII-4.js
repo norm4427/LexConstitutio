@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/XVII-4"]=[["1281331","1997-05-27","Silverman v. Campbell","326 S.C. 208",2,1,1,"We affirm the circuit court’s holding that South Carolina Constitution art. VI, § 2 and art. XVII, § 4 violate the First Amendment and the Religious Test Clause of the United States Constitution."]];

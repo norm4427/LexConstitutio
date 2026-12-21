@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["vt/II-48"]=[["10627879","2025-07-11","Office of the Auditor of Accounts v. Office of the Attorney General","2025 VT 36",3,1,0,"In 1883, the Constitution was amended to provide that the Auditor be directly elected by the people of Vermont. Vt. Const. ch. II, § 48."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/IV-6"]=[["10856262","2026-05-08","Scott v. McDougle","",1,1,0,"First, the General Assembly in 2024 applied to the Governor for a special legislative session. See Va. Const. art. IV, § 6."]];

@@ -1,5 +1,5 @@
-/* Cases > State courts (PLANS/duet-state-cases.md): state supreme court decisions on constitutional questions, one state so far
-   (Illinois, from CourtListener's bulk data). Loaded on first visit to #/state-courts or #/state-court/... by app.js.
+/* Cases > State courts (PLANS/duet-state-cases.md): state supreme court decisions on constitutional questions
+   (from CourtListener's bulk data). Loaded on first visit to #/state-courts or #/state-court/... by app.js.
    Data (scripts/build_state_cases.py): data/state-courts.js (counts per court and decade), data/state-court-index/<st>-<decade>.js
    (one entry per constitutional decision), state/cite/<st>-<decade>.js on the R2 mirror (citing and cited decisions of the same court),
    opinion text on the R2 mirror (state/op/<st>/<year>/<id>.js) shown with the opinion reader (app-opinion.js). */
@@ -34,14 +34,32 @@
     const yr = m[1] ? (st === 'il' ? ` ${m[1]},` : ` of ${m[1]},`) : '';
     return `${bb} Const.${yr} ${as ? `art. ${roman(as[1])}, § ${as[2]}` : m[2]}`;
   }
-  // a provision's section in the state code reader (#/code/<st>cons/<art>-<sec>): the year the opinion names, else the constitution
-  // in force on the decision date; only the current constitution is in the reader, so earlier ones stay unlinked
-  const CONS = { il: { cur: '1970', from: '1971-07-01' } };
+  // a provision's section in the state code reader (#/code/<st>cons/<key>), from the index of sections the court's decisions cite
+  // (data/state-const/index.js, scripts/build_state_const_cites.py). Only the current constitution is in the reader: a provision links
+  // when the opinion names that constitution's year, or was decided late enough to mean it and its present section numbers.
+  let CIX = {};
+  const loadCons = () => loadScriptOnce('data/state-const/index.js').then(() => { CIX = window.STATE_CONST_IX || {}; }).catch(() => {});
+  const arab = r => /^\d+$/.test(r) ? +r : [...r].reduce((n, c, i, a) => { const V = { I: 1, V: 5, X: 10, L: 50 }; return n + (V[c] < (V[a[i + 1]] || 0) ? -V[c] : V[c]); }, 0);
+  function provKey(st, p) {
+    let m;
+    if ((m = /^(\d+)\.(\d+)$/.exec(p))) return `${roman(m[1])}-${m[2]}`;
+    if ((m = /^pt\. (\w+), art\. (\d+(?:-[a-z])?)$/.exec(p))) return st === 'ma' ? `P1-${m[2]}` : `${m[1]}-${m[2]}`;
+    if ((m = /^pt\. 2, c\. (\d+), § (\d+), art\. (\d+)$/.exec(p))) return `P2C${m[1]}S${m[2]}-${m[3]}`;
+    if ((m = /^amend\. art\. (\d+)$/.exec(p))) return `AM-${m[1]}`;
+    if ((m = /^ch\. (I|II), (?:art\.|§) (\d+)$/.exec(p))) return `${m[1]}-${m[2]}`;
+    if ((m = /^art\. (\w+), (?:§ (\w+), )?¶ (\w+)$/.exec(p))) {
+      const s = m[2] || (st === 'nj' && m[1] === 'II' ? '1' : '');
+      return s ? `${m[1]}-${arab(s)}.${arab(m[3])}` : `${m[1]}-${arab(m[3])}`;
+    }
+    return '';
+  }
   function provHref(st, p, d) {
-    const m = /^(?:(\d{4}) )?(\d+)\.(\d+)$/.exec(p), K = CONS[st];
-    if (!m || !K) return '';
-    if (m[1] ? m[1] !== K.cur : (d || '') < K.from) return '';
-    return `#/code/${st}cons/${roman(m[2])}-${m[3]}`;
+    const m = /^(?:(\d{4}) )?(.+)$/.exec(p), K = CIX[st];
+    if (!m || !K || (m[1] && m[1] !== K.year)) return '';
+    const k = provKey(st, m[2]);
+    if (!k || !K.k[k]) return '';
+    if ((d || '') < (K.cut[k] || K.cut[k.split('-')[0]] || (m[1] ? K.from : K.und))) return '';
+    return `#/code/${st}cons/${k}`;
   }
   const OPN = { majority: 'Opinion of the court', percuriam: 'Per curiam', plurality: 'Plurality', concurrence: 'Concurrence', part: 'Concurring in part, dissenting in part', dissent: 'Dissent' };
 
@@ -115,7 +133,7 @@
       const base = only ? 'state-courts' : 'state-court/' + st;
       const here = over => hashFor(base, Object.assign({ d: d === ds[0] ? undefined : d, q: q || undefined, k: kf || undefined, fed: fed ? '1' : undefined }, over));
       const crumbs = `<a href="#/scotus">Cases</a><span>/</span>${only ? '' : '<a href="#/state-courts">State courts</a><span>/</span>'}<span>${esc(o.state)}</span>`;
-      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${only ? 'More states will follow.' : ''} ${SRC}${CONS[st] ? ` <a href="#/code/${st}cons">Read the ${esc(o.state)} Constitution →</a>` : ''}`)}
+      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${only ? 'More states will follow.' : ''} ${SRC} <a href="#/code/${st}cons">Read the ${esc(o.state)} Constitution →</a>`)}
         <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Decade" data-keep-scroll>${ds.map(v => `<a href="${hashFor(base, { d: v === ds[0] ? undefined : v, q: q || undefined, fed: fed ? '1' : undefined })}" class="${v === d ? 'on' : ''}">${v}s</a>`).join('')}</div>
           <form id="sc-form" class="cc-search"><input class="input" id="sc-q" type="search" value="${esc(q)}" placeholder="Case name, justice, citation…" aria-label="Search this decade"></form>
           <div class="cc-checks"><label class="check"><input type="checkbox" id="sc-fed" ${fed ? 'checked' : ''}> U.S. Constitution only</label></div></div>
@@ -138,7 +156,7 @@
   function viewCase(st, y, id, params) {
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     const dec = decOf(y);
-    Promise.all([loadCourts(), loadDecade(st, dec), loadCite(st, dec), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] }))]).then(([, L, CT, S]) => {
+    Promise.all([loadCourts(), loadDecade(st, dec), loadCite(st, dec), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] })), loadCons()]).then(([, L, CT, S]) => {
       const o = court(st), e = L.find(x => String(x.i) === String(id));
       if (!o || !e) return viewNF();
       const rec = CT[String(id)] || {}, G = CT._g || {};
@@ -228,6 +246,6 @@
       if (seg[3]) return viewCase(seg[1], seg[2], seg[3], params);
       return viewCourt(seg[1], params);
     },
-    _test: { prov, provHref, citeParts, courtBase, setCourts: D => { SC = D; } }    // tests/state-courts.cjs
+    _test: { prov, provHref, citeParts, courtBase, setCourts: D => { SC = D; }, setCons: I => { CIX = I; } }    // tests/state-courts.cjs
   };
 })();
