@@ -131,7 +131,7 @@
   const artCites = t => artIndex().then(I => I.t && I.t[t] ? script(`data/stat-art/t-${encodeURIComponent(t)}.js?v=${window.LC_VER || ''}`, () => (window.STAT_ART || {})[t]) : {}).catch(() => ({}));
   const byCase = g => script(`${R2}bycase/${encodeURIComponent(g)}.js?cv=${CV()}`, () => (window.USC_BC || {})[g]);
   // acts of Congress: names, act pages and the act each section belongs to (app-acts.js)
-  const acts = () => C.loadScriptOnce('app-acts.js').then(() => window.LexActs);
+  const acts = () => window.LEX_ACTS_OFF ? Promise.reject(new Error('Acts of Congress data is not published yet')) : C.loadScriptOnce('app-acts.js').then(() => window.LexActs);
 
   /* ------------------------------------------------------------ labels */
   const rule = k => /^(App|Civil|Evid|Crim)-(.+)$/.exec(k);
@@ -243,7 +243,7 @@
   function parseCite(v) {
     // a public law: its act page (app-acts.js)
     const pl = /^(?:pub(?:lic)?\.?\s*l(?:aw)?\.?|p\.?\s?l\.?)\s*(?:no\.?\s*)?(\d{2,3})\s*[-–‑]\s*(\d{1,4})$/i.exec(String(v || '').trim());
-    if (pl) return `#/act/pl-${+pl[1]}-${+pl[2]}`;
+    if (pl && !window.LEX_ACTS_OFF) return `#/act/pl-${+pl[1]}-${+pl[2]}`;
     let m = /^(\d{1,2}[aA]?)\s*(?:U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?|USC|usc)\s*(?:§+|sec(?:tion|\.)?)?\s*(\d+[a-zA-Z]*(?:[-–]\d+[a-zA-Z]*)*)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (m) return secHref(m[1].toLowerCase(), m[2].replace('–', '-'), (m[3].match(/\w+/g) || []).join('/'));
     const la = /^(?:La\.?|Louisiana)\s*(?:(C\.?\s*C\.?|Civ(?:il)?\.?\s*Code)|(C\.?\s*C\.?\s*P\.?|Code\s*(?:of\s*)?Civ(?:il)?\.?\s*Proc(?:edure)?\.?)|(C\.?\s*Cr\.?\s*P\.?|Code\s*(?:of\s*)?Crim(?:inal)?\.?\s*Proc(?:edure)?\.?)|(C\.?\s*E\.?|Code\s*(?:of\s*)?Evid(?:ence)?\.?)|(Ch\.?\s*C\.?|Child(?:ren['’]s)?\.?\s*Code))(?:\s*Ann\.?)?,?\s*art(?:icle)?s?\.?\s*(201-300|\d+(?:\.\d+)*)(?![\w–‑-]|\.\d)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
@@ -734,12 +734,12 @@
         ${statPage && !J && !cr ? '<div class="panel" id="code-doctrines" hidden></div>' : ''}
       </aside></div></div>`;
     if (!J && !cr) mountSplits(document.getElementById('code-splits'), t, k);
+    if (statPage && !J && !cr) mountDoctrines(document.getElementById('code-doctrines'), statPage.id);
     // the act this section is part of, and the law that added it (app-acts.js, scripts/build_acts.py)
     if (!J && !cr) acts().then(A => A.mountSection(document.getElementById('code-act'), t, k, s, document.getElementById('code-act-line'))).catch(() => {});
     // a state section: the session law that enacted it and the named state act it is part of (app-state-laws.js)
     if (J && !cr && !J.historical) Promise.all([C.loadScriptOnce('app-state-laws.js'), acts().catch(() => null)])
       .then(() => window.LexStateLaws.mountSection(document.getElementById('code-act-line'), J.key, t, k, s, '.' + pathIdx(O, L.path))).catch(() => {});
-    if (statPage && !J && !cr) mountDoctrines(document.getElementById('code-doctrines'), statPage.id);
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
     mountCurated(t, k, gov, cr, J);
     if (!cr && !J) {

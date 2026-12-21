@@ -1383,6 +1383,9 @@
     return courtSwitch('scotus') + `<nav class="subtabs" aria-label="Supreme Court">${items.map(([k, h, t]) =>
       `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   }
+  // Acts of Congress stay hidden until their data is on the statutes mirror (build_acts.py --upload and
+  // build_state_acts.py --upload, on the PC); then set this to false. Always on in a local preview.
+  window.LEX_ACTS_OFF = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   function codeTabs() {
     const h = location.hash;
     const on = re => re.test(h);
@@ -1395,7 +1398,7 @@
       ['#/code/agency', 'Agency decisions', 'Comptroller General (GAO) decisions', on(/^#\/code\/agency/)],
       ['#/code/materials', 'State rules &amp; AG', 'State court rules and attorney general opinions', on(/^#\/code\/materials/)],
       ['#/states', '50-state surveys', '', on(/^#\/states/)],
-      ['#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', on(/^#\/acts?(\/|\?|$)/)],
+      ...(window.LEX_ACTS_OFF ? [] : [['#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', on(/^#\/acts?(\/|\?|$)/)]]),
       ['#/statutes', 'Major statutes', 'Major federal statutes', on(/^#\/statutes/)]
     ];
     return `<nav class="subtabs code-subtabs" aria-label="Statutes">${items.map(([href, label, title, active]) =>

@@ -622,7 +622,7 @@
       const m = /^#usc(\d+):(.+)$/.exec(sec.key);
       add(null, { type: 'act', title: `${m[1]} U.S.C. § ${m[2]}`, meta: 'The section in the U.S. Code: text, history, citing decisions', href: `#/code/${m[1]}/${encodeURIComponent(m[2])}`, score: 96, s: 0.96, key: true, all: true, whole: true, exact: true });
     }
-    if (raw.length < 2 || keyKinds.has('cite') || keyKinds.has('docket') || /\sv\.?\s/i.test(raw) || opts.noActs) return Promise.resolve();
+    if (raw.length < 2 || keyKinds.has('cite') || keyKinds.has('docket') || /\sv\.?\s/i.test(raw) || opts.noActs || window.LEX_ACTS_OFF) return Promise.resolve();
     return core().loadScriptOnce('app-acts.js').then(() => Promise.all([window.LexActs.lookup(raw, opts.type === 'act' ? 60 : 8),
       // a state's own acts, when the query names a state ("Illinois Human Rights Act", "Texas Penal Code")
       window.LexActs.stateOf && window.LexActs.stateOf(raw) ? window.LexActs.lookupState(raw, opts.type === 'stateact' ? 60 : 6) : []])).then(([list, slist]) => {

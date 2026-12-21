@@ -14,7 +14,8 @@ Outputs
   data/raw/uscode/acts/<b>.js    window.USC_ACTS["<b>"] = {law id: record}, 256 files; a law's file is
                                   fnv1a(law id) % 256 (docs/app-acts.js mirrors it). Record fields are listed in rec().
   docs/data/usc/acts-find.js     window.USC_ACTS_FIND = {v, rows: [[name, law, part slug, kind, weight, code link,
-                                  sections]]}: every name an act or part of an act goes by, for search. kind: s short title
+                                  sections]]}: every name an act or part of an act goes by, for search. kind: s short title, t the short title of
+                                  something inside a law (row 8 names the law),
                                   (the Code's notes), p a titled part of a named act ("Title IX of the Education Amendments
                                   of 1972", from the source credits), c a hand-kept name (aliases.json, with its source),
                                   a initials of a short title, x a Code section's popular name ("Section 1983").
@@ -351,6 +352,8 @@ def main():
                         # a name for a part the citation does not show ("This subtitle", cited only as title VII) stays
                         # with the whole law but is never taken as the law's own name
                         sc = r['scope'] if r['scope'] in ('act', 'section') or r['parts'] else 'part?'
+                        if r['inner']:
+                            sc = 'part?'
                         names.append((nm, law, r['parts'], 's', '', tk, sc, head))
                     if r['date']:
                         L[law]['dates'][r['date']] += 3
@@ -408,6 +411,11 @@ def main():
                 problems.append(f'{grp}: {law} has no section in {parts[0]}')
             for nm in e['names']:
                 names.append((nm, law, parts, kind, e['src'], '', 'act' if not parts else 'part', ''))
+    for e in A.get('main', []):
+        if e['law'] not in L:
+            problems.append(f'main: {e["law"]} ({e["name"]}) is not in the Code data')
+        elif e['name']:
+            names.append((e['name'], e['law'], [], 'c', e['src'], '', 'act', ''))
     for e in A['sections']:
         t, k = e['code'].split('/', 1)
         if (t, k) not in order:
@@ -473,7 +481,7 @@ def main():
 
     # each law's own name: the Code's main short-title note for the whole act ("This Act may be cited as ..."), before
     # names from amendment notes, then a hand-kept name
-    name_of = {}
+    name_of = {e['law']: (e['name'], 'c') for e in A.get('main', [])}
     for pref in (lambda h: h == 'Short Title', lambda h: True):
         for nm, law, parts, kind, src, at, scope, head in names:
             if kind == 's' and scope == 'act' and not parts and law not in name_of and pref(head):
@@ -536,7 +544,7 @@ def main():
         s = stat_of(r, date)
         if s:
             rec['s'] = s
-        if law in name_of:
+        if name_of.get(law, ('',))[0]:
             rec['nm0'] = name_of[law][0]
         r['m'].sort(key=lambda x: sort_key(x[0]))
         r['a'].sort(key=lambda x: sort_key(x[0]))
@@ -615,6 +623,8 @@ def main():
                 live = [tk for tk in live if tk.split('/')[0] == main]
             first = live[0] if live else (tks[0] if tks else at or (rec.get('am') or rec.get('n') or [['']])[0][0])
             w = weight(tks) if slug else w_law
+            # a name of something inside the law (kind 't'), so the finder never presents it as the whole act
+            inner = kind == 's' and not slug and nm != rec.get('nm0') and (scope != 'act' or law in name_of and not name_of[law][0])
             ww = min(99, int(12 * math.log10(1 + w)) + min(20, len(tks) // 5) + (8 if kind == 'c' else 0) - (10 if scope == 'part?' else 0))
             if (nm.lower(), law, slug) in seen:
                 continue
@@ -631,6 +641,13 @@ def main():
                 canon = pn or (f'{part} of the ' if slug else '') + (rec.get('nm0') or rec['l'])
                 if canon == nm:
                     canon = ''
+            if inner:
+                rows.append([nm, law, slug, 't', max(0, ww), at or first, 0, rec.get('nm0') or rec['l']])
+                if ww >= 25:
+                    acr += [[a, law, slug, 'a', max(0, ww - 15), first, 0, nm] for a in initials(nm)]
+                continue
+            if nm == rec.get('nm0') and not slug:
+                ww = min(99, ww + 1)
             rows.append([nm, law, slug, kind, max(0, ww), first, len(tks)] + ([canon] if canon else []))
             if kind in ('s', 'p') and ww >= 25:
                 for a in initials(nm):

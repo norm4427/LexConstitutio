@@ -71,7 +71,7 @@
     return { F, rows, exact, toks: rows.map(r => norm(r[0]).split(' ')) };
   }
   // the kinds of name, as the page explains them
-  const KINDS = { s: 'Short title (the Code’s notes)', c: 'Popular name', p: 'Titled part (from the source credits)', a: 'Initials of the short title', x: 'Popular name of a Code section', r: 'Name the Code’s text uses' };
+  const KINDS = { s: 'Short title (the Code’s notes)', t: 'Short title of a part of this law', c: 'Popular name', p: 'Titled part (from the source credits)', a: 'Initials of the short title', x: 'Popular name of a Code section', r: 'Name the Code’s text uses' };
   /* Names for a query, best first: [{row, score, how}]. Exact names and hand-kept aliases first ("Title IX", "Obamacare",
      "RFRA", "Section 1983"), then names holding every word of the query as the start of one of their words. */
   function match(FX, q, n) {
@@ -85,7 +85,7 @@
     };
     // the full name before its short form ("Civil Rights Act of 1964" before every "Civil Rights Act of ..."), hand-kept
     // names and short titles before initials
-    const KB = { c: 3, s: 2, x: 2, p: 1, r: 1, a: 0 };
+    const KB = { c: 3, s: 2, t: 2, x: 2, p: 1, r: 1, a: 0 };
     for (const i of FX.exact.get(nq) || []) if (norm(FX.rows[i][0]) === nq) add(i, 110 + KB[FX.rows[i][3]] + FX.rows[i][4] / 100, 'exact');
     for (const k of [nq, short(nq)]) for (const i of FX.exact.get(k) || []) add(i, 100 + KB[FX.rows[i][3]] + FX.rows[i][4] / 100, 'exact');
     const qt = nq.split(' ').filter(w => w && !['of', 'the', 'act', 'and'].includes(w) || nq.split(' ').length === 1);
@@ -172,7 +172,7 @@
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     finder().then(FX => {
       document.title = 'Acts of Congress by name · Lex Constitutio';
-      const named = FX.rows.filter(r => !r[2] && (r[3] === 's' || r[3] === 'c') && !/^code:/.test(r[1]));
+      const named = FX.rows.filter(r => !r[2] && 'sct'.includes(r[3]) && !/^code:/.test(r[1]));
       let body;
       if (q) {
         const hits = match(FX, q, 60);
@@ -181,12 +181,12 @@
         const seen = new Set(), list = named.filter(r => r[0].toUpperCase().startsWith(letter) && !seen.has(r[0] + r[1]) && seen.add(r[0] + r[1])).sort((a, b) => a[0].localeCompare(b[0]));
         body = `<h2>${esc(letter)} <small>${fmt(list.length)}</small></h2><ul class="code-hits act-hits">${list.map(r => hitRow(r)).join('')}</ul>`;
       } else {
-        const seen = new Set(), top = named.filter(r => r[3] === 's' && !seen.has(r[1]) && seen.add(r[1])).slice(0, 60);
+        const seen = new Set(), top = named.filter(r => r[3] !== 't' && !r[7] && !seen.has(r[1]) && seen.add(r[1])).slice(0, 60);
         body = `<h2>Acts whose sections the courts cite most</h2><ul class="code-hits act-hits">${top.map(r => hitRow(r)).join('')}</ul>`;
       }
       const letters = [...new Set(named.map(r => r[0][0].toUpperCase()).filter(ch => /[A-Z]/.test(ch)))].sort();
       app.innerHTML = `<div class="fade-in">${head('<span>Acts of Congress</span>', 'Acts of Congress by name',
-        `Find a federal law by the name people use for it: its short title (“Religious Freedom Restoration Act of 1993”), a popular name (“Obamacare”, “Title IX”, “Section 1983”) or its initials (“RFRA”), or by its public law number (Pub. L. 92-318). Each act's page shows where it sits in the U.S. Code, the law as enacted, the laws that amended it, the regulations issued under it and the decisions and articles that cite it. ${fmt(new Set(named.map(r => r[1])).size)} named acts.`)}
+        `Find a federal law by the name people use for it: its short title (“Religious Freedom Restoration Act of 1993”), a popular name (“Obamacare”, “Title IX”, “Section 1983”) or its initials (“RFRA”), or by its public law number (Pub. L. 92-318). Each act's page shows where it sits in the U.S. Code, the law as enacted, the laws that amended it, the regulations issued under it and the decisions and articles that cite it. ${fmt(new Set(named.map(r => r[0])).size)} names.`)}
         <section class="section">
           <form class="code-search" data-acts-search><input type="search" name="q" class="input" value="${esc(q)}" placeholder="An act's name, initials or public law number" aria-label="Find an act"><button class="btn btn-primary">Find</button></form>
           <div class="suggest" data-keep-scroll style="margin:12px 0">${letters.map(ch => `<a class="chip ${letter === ch ? 'on' : ''}" href="#/acts?l=${ch}">${ch}</a>`).join('')}</div>

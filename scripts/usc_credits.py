@@ -286,7 +286,10 @@ def short_titles(note_html, heading=''):
                             break
             elif ren:
                 keep = parts
-            out.append({'law': law, 'label': label, 'parts': keep, 'sec': sec, 'scope': scope, 'names': names,
+            # "Pub. L. 98-473, title I, §101(c) ..., provided that: 'This Act may be cited as ...'": the quoted act is one that
+            # the title carries, not the whole law
+            inner = scope == 'act' and not ren and bool(parts)
+            out.append({'law': law, 'label': label, 'parts': keep, 'sec': sec, 'scope': scope, 'names': names, 'inner': inner,
                         'date': dt or _date_after(body), 'stat': _stat(body)[0], 'heading': heading})
     return out
 

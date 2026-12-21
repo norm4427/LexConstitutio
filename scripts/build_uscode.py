@@ -33,6 +33,7 @@ SHARD_BYTES = 350_000
 CONTAINERS = {'title', 'subtitle', 'chapter', 'subchapter', 'part', 'subpart', 'division', 'subdivision', 'article',
               'appendix', 'compiledAct', 'courtRules', 'reorganizationPlans'}
 LEAVES = {'section', 'courtRule', 'reorganizationPlan'}
+SKIP_GROUP = {'notes', 'note', 'toc', 'quotedContent', 'sourceCredit', 'meta', 'num', 'heading'}   # never outline groupings
 LEVELS = ['subsection', 'paragraph', 'subparagraph', 'clause', 'subclause', 'item', 'subitem', 'subsubitem', 'level']
 SET_NAMES = {'App': 'Federal Rules of Appellate Procedure', 'Civil': 'Federal Rules of Civil Procedure',
              'Evid': 'Federal Rules of Evidence', 'Crim': 'Federal Rules of Criminal Procedure',
@@ -297,6 +298,10 @@ def parse_title(path, titles, outline, finds, shards_out, refs_out):
                     rec[3].append(sub)
                 else:
                     rec[3].append(walk(c, k))
+            elif k not in LEAVES and k not in SKIP_GROUP and any(tag(g) in LEAVES for g in c):
+                # an unnumbered grouping between containers, e.g. the "General Provisions" sections 701-718 that open
+                # 29 U.S.C. chapter 16 before its subchapters: keep it as an outline node so its sections are not lost
+                rec[3].append(walk(c, 'group'))
             elif k in LEAVES:
                 tt, key = leaf_key(c.get('identifier'))
                 if not key:
