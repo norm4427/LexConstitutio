@@ -167,3 +167,5 @@ body.has-dock { padding-bottom: 76px; }
 .sk-copy { margin-left: 6px; }
 .sk-pn { display: flex; justify-content: space-between; gap: 12px; margin: 14px 0 26px; font-size: 14px; font-weight: 600; }
 @media (max-width: 600px) { .sk-table th:nth-child(4), .sk-table td:nth-child(4), .sk-table th:nth-child(5), .sk-table td:nth-child(5) { display: none; } }
+/* a constitution key with several clauses (?c=am1, from circuit pages): the text is marked so the reader picks the clause */
+.ac-unit.ac-hit { background: var(--accent-soft); border-radius: var(--radius-sm); box-shadow: 0 0 0 6px var(--accent-soft); }
