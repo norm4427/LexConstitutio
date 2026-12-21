@@ -9,7 +9,8 @@ Claude sessions must not start, edit or "finish" these items or their files. The
 Claude reviews it (rules, licensing, preview at desktop and phone width) and moves it to the done list.
 Live Dec 18 and reviewed: find in this document, recently viewed, keyboard shortcuts, CSL-JSON and folder/casebook export,
 Code of Federal Regulations reader (all 49 titles); Texas civil and appellate rules and 12 more California AG opinions
-(Dec 20). Waiting for the owner to say they are finished, then Claude's review: PR #87 (historical state constitutions,
+(Dec 20); Dec 21: doctrine gaps filled from citations (PR #128, 183 links on 65 doctrines, "Matched by citations")
+and circuit split doctrine suggestions from cited cases (PR #122, 23 splits), merged via PR #129. Waiting for the owner to say they are finished, then Claude's review: PR #87 (historical state constitutions,
 CRS reports, OLC and historical Attorney General opinions, decision-below links; opened Dec 21) and PR #89 (crawlable
 links to every record for search engines; opened Dec 21). Still open:
 - [Codex] state court rules, more states. Iowa, Maine, Minnesota, Ohio, Rhode Island and West Virginia have all four sets.
@@ -42,20 +43,6 @@ links to every record for search engines; opened Dec 21). Still open:
   from three-judge district courts have no decision below. Match each to its CourtListener opinion (the owner's API key)
   and link out, or to the site's state case page where one exists. Store matches in a new file; don't edit
   sc-lower.js's circuit entries. Status: in PR #87 (32 links so far, a sample).
-- [Codex] doctrine gaps filled from citations (added Dec 21 from the "Making existing features work better" doc, idea 5;
-  start after the Duet doctrine-lists stream below is on main, since both change scripts/build_doctrines.py). 864 of the
-  2,364 Supreme Court cases marked constitutional are on no doctrine page (Graham v. Connor, NLRB v. Jones & Laughlin,
-  Munn v. Illinois, Paul v. Davis, Yakus), and the narrower doctrines are thin (Recess appointments and Impeachment one
-  case each, Chevron 8, Bivens 8, Qualified immunity 25). From the citator (docs/data/citator), a case that cites two or
-  more of a doctrine's leading cases is a candidate; check each candidate against its question presented and summary
-  (the raw rule also proposes City of Mobile v. Bolden for the Second Amendment), keep the checked ones in a committed
-  file, and add them in build_doctrines.py under a source bit of their own, shown on the page as matched by citations.
-  The PR gives counts per doctrine and a 30-row random sample for the owner to read before it merges.
-- [Codex] circuit split doctrine tags from the cases cited (added Dec 21, same doc, idea 8). 110 of the 224
-  constitutional and procedural splits name a doctrine; scripts/build_split_links.py tags only from the words of the
-  question and sides. Propose more tags from the leading cases the split's decisions cite (each decision in a split's
-  "ds" list has an "sc" list in docs/data/circuit-index), keep them apart from the word matches in
-  data/split-links.js, and label them on the split page. The PR gives a 20-row sample for the owner to read.
 
 
 ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
