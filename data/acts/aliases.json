@@ -1,5 +1,5 @@
 {
-  "about": "Names people use for federal acts and Code sections that the U.S. Code's own short-title notes do not give (nicknames, acronyms, 'Title IX', 'Section 1983'), and the few acts whose short title is printed only in the Statutes at Large. Read by scripts/build_acts.py. Each entry is checked against the Code data when the build runs: a law or section that is not there stops the build. 'law' is a law id from scripts/usc_credits.py (pl-92-318, 1946-06-11-ch324); 'part' narrows it to a title or subtitle of the law as the Code's source credits print it ('title IX'); 'code' points at one Code section instead ('42/1983'). 'src' says where the name comes from, shown on the page. Add entries here, not in code.",
+  "about": "Names people use for federal acts and Code sections that the U.S. Code's own short-title notes do not give (nicknames, acronyms, 'Title IX', 'Section 1983'), and the few acts whose short title is printed only in the Statutes at Large. Read by scripts/build_acts.py. Each entry is checked against the Code data when the build runs: a law or section that is not there stops the build. 'law' is a law id from scripts/usc_credits.py (pl-92-318, 1946-06-11-ch324); 'part' narrows it to a title or subtitle of the law as the Code's source credits print it ('title IX'); 'code' points at one Code section instead ('42/1983'). 'src' says where the name comes from, shown on the page. Add entries here, not in code. 'main' gives the name of a whole law where the Code's notes only name a part of it (omnibus and appropriations acts); an empty name means the law is shown by its number.",
   "acts": [
     {
       "law": "1946-06-11-ch324",
@@ -496,6 +496,13 @@
         "PDA"
       ],
       "src": "The Code's note: Pub. L. 95–555 “is popularly known as the ‘Pregnancy Discrimination Act’”."
+    },
+    {
+      "law": "pl-89-10",
+      "names": [
+        "ESEA"
+      ],
+      "src": "Initials in general use for the Elementary and Secondary Education Act of 1965."
     }
   ],
   "sections": [
@@ -627,6 +634,118 @@
         "IEEPA"
       ],
       "src": "Presidential authorities under the International Emergency Economic Powers Act, 50 U.S.C. 1702."
+    }
+  ],
+  "main": [
+    {
+      "law": "pl-89-10",
+      "name": "Elementary and Secondary Education Act of 1965",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-103-322",
+      "name": "Violent Crime Control and Law Enforcement Act of 1994",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-97-35",
+      "name": "Omnibus Budget Reconciliation Act of 1981",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-99-509",
+      "name": "Omnibus Budget Reconciliation Act of 1986",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-104-208",
+      "name": "Omnibus Consolidated Appropriations Act, 1997",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-105-277",
+      "name": "Omnibus Consolidated and Emergency Supplemental Appropriations Act, 1999",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-106-554",
+      "name": "Consolidated Appropriations Act, 2001",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-108-447",
+      "name": "Consolidated Appropriations Act, 2005",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-110-161",
+      "name": "Consolidated Appropriations Act, 2008",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-117-103",
+      "name": "Consolidated Appropriations Act, 2022",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-117-328",
+      "name": "Consolidated Appropriations Act, 2023",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-106-398",
+      "name": "Floyd D. Spence National Defense Authorization Act for Fiscal Year 2001",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-102-484",
+      "name": "National Defense Authorization Act for Fiscal Year 1993",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-103-160",
+      "name": "National Defense Authorization Act for Fiscal Year 1994",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-101-510",
+      "name": "National Defense Authorization Act for Fiscal Year 1991",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-104-106",
+      "name": "National Defense Authorization Act for Fiscal Year 1996",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-117-263",
+      "name": "James M. Inhofe National Defense Authorization Act for Fiscal Year 2023",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-109-295",
+      "name": "Department of Homeland Security Appropriations Act, 2007",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-110-246",
+      "name": "Food, Conservation, and Energy Act of 2008",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "pl-96-294",
+      "name": "Energy Security Act",
+      "src": "The act’s own short title."
+    },
+    {
+      "law": "1954-08-16-ch736",
+      "name": "Internal Revenue Code of 1986",
+      "src": "Enacted as the Internal Revenue Code of 1954 and renamed the Internal Revenue Code of 1986 by Pub. L. 99–514, §2."
+    },
+    {
+      "law": "pl-103-272",
+      "name": "",
+      "src": "Enacted Title 49 subtitles as positive law; it has no short title of its own."
     }
   ]
 }
