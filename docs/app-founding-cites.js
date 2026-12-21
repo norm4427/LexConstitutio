@@ -10,9 +10,9 @@
     if (!entry || !entry.n) return;
     const decs = (entry.dec || []).map(([d, n]) => `<span class="tag" style="white-space:nowrap">${esc(d)}s: ${fmt(n)}</span>`).join('');
     const justs = (entry.j || []).slice(0, 8).map(([j, n]) => `<span class="tag" style="white-space:nowrap">${esc(j)}: ${fmt(n)}</span>`).join('');
-    const cites = (entry.c || []).map(([cid, name, cite, yr, j, pin, sent]) => `<li>
+    const cites = (entry.c || []).map(([cid, name, cite, yr, j, pin, sent, role]) => `<li>
       <a class="t" href="#/case/${esc(cid)}"><i>${esc(name)}</i></a>
-      <div class="m">${[cite, yr, j, pin ? 'pin: ' + pin : ''].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="m">${[cite, yr, [j, role].filter(Boolean).join(', '), pin ? 'at ' + pin.replace(/^p\.\s*/, '') : ''].filter(Boolean).map(esc).join(' · ')}</div>
       ${sent ? `<blockquote style="margin:4px 0 0;padding-left:10px;border-left:3px solid var(--line-2);font-size:13.5px;color:var(--ink-2);line-height:1.45">“${esc(sent)}”</blockquote>` : ''}
     </li>`).join('');
     el.hidden = false;

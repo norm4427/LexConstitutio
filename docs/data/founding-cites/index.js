@@ -1,1 +1,1 @@
-window.FOUNDING_CITES_INDEX={"built":"2026-12-20","cases":71,"counts":{"blackstone":43,"elliot":7,"farrand":2,"federalist":90,"story":16},"src":"Full Supreme Court opinion corpus"};
+window.FOUNDING_CITES_INDEX={"built":"2026-12-21","cases":429,"counts":{"blackstone":328,"elliot":26,"farrand":18,"federalist":425,"story":60},"src":"Matched automatically in the text of 14,001 Supreme Court cases."};
