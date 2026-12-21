@@ -41,7 +41,7 @@ Done and pushed:
 - #45 slip opinions rebuilt (409) and uploaded; coverage 14,001 of 29,116; opinion search index rebuilt and uploaded.
 - #38 circuit citator rescanned (106,238 opinions) and rebuilt; #40 split signals with shards. Rule fixes: "X, disapproved
   of ..." is not subsequent history; a hypothetical ("one could argue") is never a side's test. Backtest AUC 0.51: the
-  likelihood score does not predict which splits the Court takes.
+  split likelihood score did not predict which splits the Court takes, so it was removed Dec 21.
 - #43 oral argument: 1,516 transcripts fetched, turn texts on `r2:opinions/argtext/`, TEXT_BASE set; counts rebuilt from
   the layout text (word counts moved 1-2%).
 - #62 CFR links with the circuits: citing lists (9.3 MB) moved to `r2:opinions/cfr/cites/` (`build_cfr_links.py
