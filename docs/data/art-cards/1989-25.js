@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1989-25"]=[{"id":"wvlr-1989","t":"To Cap or Not to Cap Damage Awards: That is the Constitutional Question","a":["J. H. Oliverio"],"j":"wvlr","v":91,"i":2},{"id":"wvlr-2016","t":"Eminent Domain, Police Power, and Business Regulation: Economic Liberty and the Constitution","a":["Philip P. Houle"],"j":"wvlr","v":92,"i":1}];

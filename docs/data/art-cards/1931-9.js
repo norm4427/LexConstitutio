@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1931-9"]=[{"id":"wvlr-2074","t":"Constitutional Law--The Guaranty Clause--Breach Thereof as Justification for Refusal to Pay Federal Taxes","a":["Jack C. Burdett"],"j":"wvlr","v":38,"i":1},{"id":"wvlr-2086","t":"Constitutional Law--Power to Tax Chain Stores","a":["John Hampton Hoge"],"j":"wvlr","v":37,"i":2}];
