@@ -336,6 +336,9 @@ def overruling_events(case_ids, ov_pairs, sc):
             continue
         oid, oname, ocite, oyr = p['o']
         gid, gname, gcite, gyr = p['g']
+        # Some overruled decisions have no case page (Baker v. Nelson, a summary dismissal): no link for them
+        if not gid:
+            continue
         if oid not in cset and gid not in cset:
             continue
         if (oid, gid) in seen:
@@ -354,8 +357,8 @@ def overruling_events(case_ids, ov_pairs, sc):
             't': f'{gname} overruled{part} {oname}',
             'm': ' · '.join(x for x in [gcite, 'Confirmed in opinion text'] if x),
             'h': f'#/case/{gid}',
-            'r': f'#/case/{oid}',
-            'rt': oname,
+            'r': f'#/case/{oid}' if oid else '',
+            'rt': oname if oid else '',
         })
     return out
 
@@ -384,6 +387,7 @@ def split_events(split_ids, sp_by_id, sc):
                 't': f'Circuit split: {q}',
                 'm': f'{n_cir} circuits across {n_sides} sides' if n_cir else 'Circuit split recognized',
                 'h': f'#/split/{sid}',
+                'ai': 1,   # split questions are written by a local model from the quoted passages (splits.js src)
             })
         for rcid in (s.get('sc') or []):
             rc = sc.get(rcid)
@@ -401,6 +405,7 @@ def split_events(split_ids, sp_by_id, sc):
                     'h': f'#/split/{sid}',
                     'r': f'#/case/{rcid}',
                     'rt': rc.get('n') or rcid,
+                    'ai': 1,
                 })
     return out
 

@@ -237,8 +237,11 @@
   function renderTimeline(body, d, S, O, artById, ST, P, TL) {
     const events = chronology(d, S, O, artById, ST, P);
     if (TL && TL.events) {
+      // an overruling already shown under its decision ("changes" from the precedent table) is not listed twice
+      const shown = new Set(events.flatMap(e => (e.changes || []).map(p => `#/case/${p.g[0]}|#/case/${p.o[0]}`)));
       for (const se of TL.events) {
         if (!EXTRA_SHARD_KINDS.has(se.k)) continue;
+        if (se.k === 'overrul' && shown.has(`${se.h}|${se.r || ''}`)) continue;
         events.push({ shard: se, date: se.d || String(se.y) });
       }
       const key = e => e.pending ? '9999' + e.date : e.article ? e.date + '-99' : (e.date.length === 4 ? e.date + '-98' : e.date);
@@ -256,8 +259,8 @@
       const a = e.article, st = e.statute, pd = e.pending, sh = e.shard;
       if (sh) return `<li class="dc-shard dc-${esc(sh.k)}" id="dc-ev-${i}">
         <time datetime="${esc(e.date)}">${esc(fdate(e.date))} · ${esc(SHARD_LABEL[sh.k] || sh.k)}</time>
-        <div><h2><a href="${esc(sh.h)}">${esc(sh.t)}</a></h2>
-          ${sh.m ? `<p class="dc-source">${esc(sh.m)}${sh.ai && !sh.s ? ' ' + AI_NOTE : ''}</p>` : ''}
+        <div><h2><a href="${esc(sh.h)}">${esc(sh.t)}</a>${sh.ai && /^split/.test(sh.k) ? ' ' + AI_NOTE : ''}</h2>
+          ${sh.m ? `<p class="dc-source">${esc(sh.m)}${sh.ai && !sh.s && !/^split/.test(sh.k) ? ' ' + AI_NOTE : ''}</p>` : ''}
           ${sh.s ? `<p class="dc-summary">${esc(sh.s)}${sh.ai ? ' ' + AI_NOTE : ''}</p>` : ''}
           ${sh.r ? `<p class="dc-source">Related: <a href="${esc(sh.r)}">${esc(sh.rt || 'view record')}</a></p>` : ''}
         </div></li>`;

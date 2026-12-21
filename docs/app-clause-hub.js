@@ -19,6 +19,7 @@
     split_open: 'Split opened', split_close: 'Split resolved',
   };
   const TL_AI = '<span class="dc-ai" title="AI-generated summary; may contain errors.">AI</span>';
+  const isSplit = e => e.k === 'split_open' || e.k === 'split_close';   // the split question is AI-written: label it at the title
   const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
   const tlDate = e => {
     const d = e.d || '';
@@ -76,9 +77,9 @@
       <span class="ach-tl-when">${esc(tlDate(e))}</span>
       <div class="ach-tl-main">
         <span class="ach-tl-k">${esc(TL_KIND[e.k] || e.k)}</span>
-        <a class="t" href="${esc(e.h)}">${esc(e.t)}</a>
+        <a class="t" href="${esc(e.h)}">${esc(e.t)}</a>${e.ai && isSplit(e) ? ' ' + TL_AI : ''}
         ${e.r ? `<div class="m">Related: <a href="${esc(e.r)}">${esc(e.rt || 'view record')}</a></div>` : ''}
-        ${e.m ? `<div class="m">${esc(e.m)}${e.ai && !e.s ? ' ' + TL_AI : ''}</div>` : ''}
+        ${e.m ? `<div class="m">${esc(e.m)}${e.ai && !e.s && !isSplit(e) ? ' ' + TL_AI : ''}</div>` : ''}
         ${e.s ? `<div class="m">${esc(e.s)}${e.ai ? ' ' + TL_AI : ''}</div>` : ''}
       </div></li>`;
     const chips = kinds.length > 1

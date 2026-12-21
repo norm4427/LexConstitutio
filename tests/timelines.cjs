@@ -55,6 +55,8 @@ for (const [sub, files] of [['c', cFiles], ['d', dFiles]]) {
       prevY = e.y;
       assert.ok(e.t && e.h, `missing title/href in ${sub}/${id}`);
       assert.ok(e.h.startsWith('#/'), `non-local link in ${sub}/${id}: ${e.h}`);
+      for (const h of [e.h, e.r].filter(Boolean)) assert.doesNotMatch(h, /\/(None|null|undefined)$/, `broken link in ${sub}/${id}: ${h}`);
+      if (e.k.startsWith('split')) assert.equal(e.ai, 1, `split entry without the AI label in ${sub}/${id}`);
       totalEvents++;
     }
   }
