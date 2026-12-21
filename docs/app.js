@@ -1388,10 +1388,11 @@
     const on = re => re.test(h);
     const items = [
       ['#/code', 'U.S. Code', '', on(/^#\/code(\?|$|\/\d+(\/|\?|$))/)],
-      ['#/code/states', 'State codes', '', on(/^#\/code\/(states|(?!cfr|fedreg|materials)[a-z]{2})/)],
+      ['#/code/states', 'State codes', '', on(/^#\/code\/(states|(?!cfr|fedreg|agency|materials)[a-z]{2})/)],
       ['#/code/28a', 'Federal rules', 'Federal court rules', on(/^#\/code\/(28a|18a)/)],
       ['#/code/cfr', 'Regulations (CFR)', 'Code of Federal Regulations', on(/^#\/code\/cfr/)],
       ['#/code/fedreg', 'Federal Register', '', on(/^#\/code\/fedreg/)],
+      ['#/code/agency', 'Agency decisions', 'Comptroller General (GAO) decisions', on(/^#\/code\/agency/)],
       ['#/code/materials', 'State rules &amp; AG', 'State court rules and attorney general opinions', on(/^#\/code\/materials/)],
       ['#/states', '50-state surveys', '', on(/^#\/states/)],
       ['#/statutes', 'Major statutes', 'Major federal statutes', on(/^#\/statutes/)]
