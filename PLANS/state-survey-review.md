@@ -1,5 +1,35 @@
 # 50-state surveys · review progress
 
+## December 21, 2026: sourced answer lists for the seven queued issues
+
+Each file under [data/state_issue_review](../data/state_issue_review/) now has 51 rows (50 states and D.C.). Every row with a quote was matched word for word against the site's own copy of that state's code (the R2 statutes bucket), and its link follows the official site's address pattern. No state legislature site could be opened from the cloud, so no link was clicked and nothing was checked against a live official page. "Disagrees with the model" lists only rows where the Dec 18 model gave a different stance; rows where it gave none or "unclear" are counted separately.
+
+| Issue | Stances | Holds | Disagrees with the model | Model gave no stance |
+|---|---|---|---|---|
+| Permitless carry | yes 26, permit 22, hold 3 | AR, MS, TN: the site has only 2020-2021 historical editions. | AK (permit → yes), AZ (permit → yes), FL (permit → yes), GA (permit → yes), IA (permit → yes), ID (permit → yes), LA (permit → yes), ME (permit → yes), MO (permit → yes), MT (permit → yes), ND (permit → yes), OH (permit → yes), OK (permit → yes), SC (permit → yes), SD (permit → yes), TX (permit → yes), UT (permit → yes), WV (permit → yes) | 1: VT |
+| Duty to retreat | syg 24, home 7, none 11, hold 9 | AR, MS, TN: historical editions. MO: the site lacks § 563.031. PA: mixed rule in § 505 (retreat required, with a narrow armed-attack exception). MA, RI, WI: premises-only rules, code otherwise silent. WV: only a civil-remedy section. | AK (none → syg), DE (syg → home), HI (syg → home), IN (none → syg), MI (home → syg), NC (home → syg), ND (home → syg), NY (syg → home), OH (home → syg) | 2: MN, OR |
+| Marijuana | adult 25, medical 16, none 3, hold 7 | KS, NC, SC, WI: CBD or low-THC exemptions only; you decide whether they count as medical programs. MS, TN: historical editions (Mississippi passed a medical law in 2022; Tennessee allows only limited cannabis oil). PA: the Medical Marijuana Act is unconsolidated and not on the site. | AZ (medical → adult), CA (none → adult), CO (medical → adult), CT (medical → adult), DC (medical → adult), IA (none → medical), IL (medical → adult), KY (none → medical), MD (medical → adult), ME (none → adult), MI (medical → adult), MO (medical → adult), MT (medical → adult), NH (none → medical), NJ (medical → adult), VT (medical → adult), WA (medical → adult) | 2: ID, WY |
+| Consumer data privacy | law 18, none 23, hold 10 | AL (effective May 1, 2027) and VT (effective Jan. 1, 2028): enacted but not yet in effect. FL: reaches only $1 billion companies. AR, MS, TN, GA: historical editions. LA, MO, PA: partial codes, so a law cannot be ruled out. | CT (none → law), IN (none → law), MD (none → law), MT (none → law), NE (none → law), NH (none → law), OR (none → law), RI (none → law), TX (none → law), UT (none → law), VA (none → law) | 22: AK, AZ, DC, HI, ID, IL, KS, MA, ME, MI, NC, ND, NM, NV, OH, OK, SC, SD, WA, WI, WV, WY |
+| Age verification | law 22, none 24, hold 5 | OK: blocking-request regime, age verification only a defense. AR, MS, TN: historical editions (each has since passed a law). PA: unconsolidated acts not on the site. | GA (none → law), KS (none → law), VA (none → law) | 8: CT, DC, MA, NH, NY, OR, RI, WI |
+| Reporter shield | abs 19, qual 23, none 5, hold 4 | AR, MS, TN: historical editions. MO: incomplete code. | AZ (none → abs), CA (qual → abs), DC (qual → abs), HI (abs → qual), IL (none → qual), IN (none → abs), ME (abs → qual), MN (abs → qual), ND (none → qual), NE (none → abs), NJ (qual → abs), NM (abs → qual), NY (none → abs), OK (abs → qual), OR (none → abs), WV (abs → qual) | 4: MD, NH, RI, WI |
+| LGBTQ nondiscrimination | both 23, so 2, none 21, hold 5 | AR, MS, TN, GA: historical editions. PA: the Human Relations Act is unconsolidated and not on the site. | IL (so → both), IN (both → none), LA (so → none), NE (so → none), NV (so → both), OH (so → none) | 3: AK, SC, SD |
+
+### What the site's code covers
+
+- **Arizona:** the site now holds the Arizona code (2026 compilation, read Oct. 17 to Nov. 28, 2026), so Arizona rows are classified.
+- **Historical editions:** Arkansas (2020), Mississippi (2020) and Tennessee (2021) come from UniCourt copies, not the official code. Their statute rows are held; Arkansas's marijuana row rests on its constitution, which the site has from the official source. Georgia is the 2025 edition: positive findings are classified with a note, absences are held.
+- **Partial codes:** Missouri (incomplete; for example it lacks § 563.031), Louisiana, and Pennsylvania (consolidated titles only, so unconsolidated acts such as the Medical Marijuana Act and the Human Relations Act are missing). Connecticut is revised only to Jan. 1, 2025.
+- **One unreadable shard:** New Jersey title 2A, shard 5, did not parse. § 2A:84A-21 was found in another shard.
+
+### What could not be verified
+
+- The official pages themselves. These hosts refused connections from the cloud: www.azleg.gov, leginfo.legislature.ca.gov, www.ilga.gov and ilga.gov, www.flsenate.gov, statutes.capitol.texas.gov, tcss.legis.texas.gov, www.nysenate.gov, legislature.mi.gov, legislature.vermont.gov, revisor.mo.gov, legis.la.gov, www.legis.state.pa.us, www.palegis.us, webserver.rilegislature.gov, olls.info and statutes.lexconstitutio.com. The site's bucket was read through its allowed r2.dev address. Other state hosts were not tried.
+- Section links built from address patterns (for example Maryland, Massachusetts, Pennsylvania, Kansas and Montana) may need correcting. States without a free per-section page (CO, GA, HI, KY, LA, NJ, NM, OK, WY, and the historical states) link to the official code's home or search page.
+- Effective dates in notes come from the section history the site stores ("Latest history entry on the site") and from the enacting law where named. Court orders blocking a law were not checked.
+- "None" rows rest on a full-text search of the site's copy of that code; each note says which edition was searched.
+
+Tooling: `tests/test_state_survey.py` now accepts duty-to-retreat rows with stance "none" when the note records the search and there is no quote. Each issue's `review-<issue>.md` is the output of `python scripts/local_llm_state_issues.py --report --issue <issue>`; the full `--report` run also passed after each commit. The corpus check (`--corpus-dir`) and the move into `data/state_issues.json` are still to do on the PC.
+
 ## December 21, 2026
 
 The public dataset still contains six issues. The PC finished 357 answers on December 18, including D.C. Of these, 242 passed the mechanical quote check. The December 21 spot-check found wrong classifications even with genuine quotes. The original PC results are absent from this checkout. A row marked “not run” means the local report lacks that result.
