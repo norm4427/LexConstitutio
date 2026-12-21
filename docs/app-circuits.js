@@ -236,7 +236,9 @@
           <div id="cc-split" hidden></div>
           <div id="cc-cert" hidden></div>
           <div id="cc-score" hidden></div>
+          <div id="cc-doctrines" hidden></div>
           <div id="cc-usc" hidden></div>
+          <div id="cc-articles" hidden></div>
           ${e.au && e.au.length ? `<h2 class="cc-h2">Oral argument</h2>${e.au.map(a => `<div class="cc-audio"><audio controls preload="none" src="${esc(a[2])}" title="${esc(e.n)}: oral argument"></audio><span class="muted">${a[1] ? Math.round(a[1] / 60) + ' min · ' : ''}<a href="${esc(a[3])}" target="_blank" rel="noopener">CourtListener ↗</a>${a[4] ? ` · <a href="${esc(a[4])}" target="_blank" rel="noopener">Court's file ↗</a>` : ''}</span></div>`).join('')}<p class="muted-line" style="font-size:13px">Recording made by the court (a federal government work, public domain), as mirrored by CourtListener.</p>` : ''}
           <div class="briefs">
             <a class="brief" href="${esc(href('opinion'))}"><b>Read the opinion</b><span>Full text with the cited Supreme Court cases and constitutional provisions linked</span><em>Opinion →</em></a>
@@ -257,6 +259,8 @@
       mountSplit(document.getElementById('cc-split'), id);
       mountCert(document.getElementById('cc-cert'), id);
       mountScore(document.getElementById('cc-score'), court, id);
+      mountDoctrines(document.getElementById('cc-doctrines'), e.sc || []);
+      mountArticles(document.getElementById('cc-articles'), e);
       if (/^\d+$/.test(String(id))) loadScriptOnce('app-code.js').then(() => window.LexCode.mountCase(document.getElementById('cc-usc'), `${court}-${(e.d || '').slice(0, 4)}`, String(id))).catch(() => {});
       const scList = () => sc.length ? `<p class="muted-line">Supreme Court decisions this opinion cites, most cited first.</p><ul class="cc-sclist">${sc.map(c => `<li><a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a> <span class="muted">${esc([c.cit, (c.dec || '').slice(0, 4) || c.y].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>` : '<p class="muted-line">The opinion text is not available.</p>';
       const opCtx = { file: `${R2}${court}/${y}/${id}`, loadScriptOnce, loadData };
@@ -464,6 +468,51 @@
   const certPct = p => p >= 0.995 ? '>99%' : p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
   const certLine = (l, withName) => `${withName ? withName + ': ' : ''}<a href="https://www.supremecourt.gov/docket/docketfiles/html/public/${esc(l[0])}.html" target="_blank" rel="noopener">No. ${esc(l[0])}</a>, ${esc(CERT_ST[l[1]] || '')}${l[1] !== 'P' && l[3] ? ' ' + esc(fmtDate(l[3])) : ''}${l[1] === 'P' && l[2] != null ? ` · <a href="#/petitions">chance of review ${certPct(l[2])}</a>` : ''}`;
   const loadCertLinks = () => loadData('certwatch-links', 'CERTWATCH_LINKS');
+  /* Doctrines reached through cited Supreme Court cases (docs/data/doctrines.js, zero extra backend files) */
+  function mountDoctrines(el, scIds) {
+    if (!el || !scIds.length) return;
+    const here = location.hash, set = new Set(scIds);
+    loadData('doctrines', 'DOCTRINES').then(D => {
+      if (location.hash !== here || !el.isConnected || !D || !D.d) return;
+      const hits = [];
+      for (const d of D.d) {
+        let n = 0;
+        for (const [cid] of (d.cases || [])) if (set.has(cid)) n++;
+        if (n) hits.push([d.id, d.name, n]);
+      }
+      hits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
+      if (!hits.length) return;
+      const chip = ([did, dnm, n]) => `<a class="chip" style="white-space:normal;max-width:100%;line-height:1.3" href="#/doctrines/${esc(did)}">${esc(dnm)} <span class="muted-line" style="font-size:12px">${fmt(n)}</span></a>`;
+      el.hidden = false;
+      el.innerHTML = `<h2 class="cc-h2">Doctrines reached</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">${hits.slice(0, 12).map(chip).join('')}</div>
+        ${hits.length > 12 ? `<details style="margin-top:8px"><summary class="muted-line" style="cursor:pointer;font-size:13px">Show all ${fmt(hits.length)} doctrines</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${hits.slice(12).map(chip).join('')}</div></details>` : ''}
+        <p class="muted-line" style="font-size:12.5px;margin-top:6px">Through the ${fmt(scIds.length)} Supreme Court decision${scIds.length === 1 ? '' : 's'} this opinion cites.</p>`;
+    }).catch(() => {});
+  }
+
+  /* Law review articles discussing this decision (shows exact citation matches if articles are already in memory, plus a direct search link; avoids loading articles.js on circuit page load) */
+  function mountArticles(el, e) {
+    if (!el || !e) return;
+    const q = e.c ? String(e.c).split(';')[0].trim() : String(e.n || '').trim();
+    if (!q) return;
+    const list = C.articleList ? C.articleList() : [];
+    const hits = [];
+    if (list.length && e.c) {
+      const needle = q.toLowerCase();
+      for (const a of list) {
+        if (((a.t || '') + ' ' + (a.ab || '')).toLowerCase().includes(needle)) {
+          hits.push(a);
+          if (hits.length >= 6) break;
+        }
+      }
+    }
+    el.hidden = false;
+    el.innerHTML = `<h2 class="cc-h2">Scholarship</h2>
+      ${hits.length ? `<ul class="cc-sclist">${hits.map(a => `<li><a href="#/article/${encodeURIComponent(a.id)}">${esc(a.t)}</a> <span class="muted">${esc((a.a || []).slice(0, 2).join(', '))}${a.y ? ' · ' + esc(a.y) : ''}</span></li>`).join('')}</ul>` : ''}
+      <p class="muted-line" style="font-size:13.5px;margin:4px 0 0"><a class="link-arrow" style="white-space:normal" href="${esc(hashFor('search', { q, type: 'articles' }))}">Search law review articles for “${esc(q)}” →</a></p>`;
+  }
+
   function mountCert(el, id) {
     if (!el) return;
     loadCertLinks().then(L => {
