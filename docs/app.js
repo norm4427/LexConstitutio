@@ -5205,8 +5205,26 @@
     return (params.get('page') || '1') === (lastRoute.params.get('page') || '1');
   }
   async function route() {
-    const raw = location.hash.replace(/^#\/?/, '');
+    // Preserve the sitemap address on load. A hash navigation can change the
+    // record without fetching a document, including via Back and Forward.
+    const current = window.lcRoute();
+    const raw = current.replace(/^#\/?/, '');
     const [path, qs] = raw.split('?');
+    // Legacy links sometimes encode the separator inside a case ID.
+    const cleanPath = path.replace(/^(case\/[\w.-]+)%2f/i, '$1/');
+    const record = /^(?:case\/[\w.-]+\/[\w.-]+|(?:article|statutes|doctrines)\/[\w.-]+)$/.test(cleanPath);
+    const target = record ? '/' + cleanPath + '/' : (path ? null : '/');
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!target) {
+      if (canonical) canonical.remove();
+    } else {
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        document.head.appendChild(canonical);
+      }
+      canonical.href = 'https://lexconstitutio.com' + target;
+    }
     const params = new URLSearchParams(qs || '');
     const keepScroll = !forceTopOnce && (keepScrollOnce || sameViewToggle(path, params));
     forceTopOnce = false;
@@ -5242,7 +5260,8 @@
     }
     if ((full && !haveArticles) || (refs && !haveRefs)) {
       const token = routeToken;
-      app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading articles…</p></div>';
+      const preview = target === location.pathname && app.querySelector('#stub');
+      if (!preview) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading articles…</p></div>';
       if (!keepScroll) window.scrollTo(0, 0);
       if (seg[0] === 'search' && window.LexSmart?.wants(params)) {
         // Start the search metadata and vocabulary in parallel. LexSmart.view handles errors and retries.
@@ -5252,7 +5271,11 @@
         await ensureArticles(full);
       } catch {
         if (token !== routeToken) return;
-        app.innerHTML = '<div class="prose"><h1>Could not load articles</h1><button class="btn btn-primary" id="retry-load">Try again</button></div>';
+        const failure = '<div class="prose"><h1>Could not load articles</h1><button class="btn btn-primary" id="retry-load">Try again</button></div>';
+        if (preview) {
+          preview.querySelector('.loading, .prose')?.remove();
+          preview.insertAdjacentHTML('beforeend', failure);
+        } else app.innerHTML = failure;
         document.getElementById('retry-load').onclick = route;
         return;
       }
@@ -5718,7 +5741,7 @@
     const sl = document.querySelector('.skip-link');
     if (sl) sl.addEventListener('click', e => { e.preventDefault(); app.focus(); app.scrollIntoView({ behavior: 'auto', block: 'start' }); });
     const bb = document.getElementById('back-btn');
-    const sync = () => { if (bb) bb.hidden = !/^#\/.+/.test(location.hash); };
+    const sync = () => { if (bb) bb.hidden = !/^#\/.+/.test(window.lcRoute()); };
     if (bb) bb.addEventListener('click', () => { if (window.LexSplit && LexSplit.state.on) return LexSplit.back(); if (history.length > 1) history.back(); else location.hash = '#/'; });
     addEventListener('hashchange', sync); sync();
 

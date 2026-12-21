@@ -5,11 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>window.LC_VER='0'</script>
   <script>
+    // Direct record URLs and existing hash links share the same router.
+    window.lcRoute = function () {
+      const match = location.pathname.match(/^\/((?:case|article|statutes|doctrines)\/[^?#]+?)\/(?:index\.html)?$/);
+      return location.hash || (match ? '#/' + match[1] : '');
+    };
+    // The existing edge cache may still serve the older hash bootstrap.
+    // Restore the requested pathname only for its matching record.
+    const entry = performance.getEntriesByType('navigation')[0];
+    if (entry && location.pathname === '/' && location.hash && document.querySelector('base')) {
+      const requested = new URL(entry.name);
+      if (/^\/(case|article)\//.test(requested.pathname) && location.hash === '#' + requested.pathname.slice(0, -1)) {
+        history.replaceState(history.state, '', requested.pathname + requested.search);
+      }
+    }
+    // Only the home document owns the root canonical. Older Workers
+    // inject the record canonical later in this same shell.
+    if (!window.lcRoute() && /^\/(?:index\.html)?$/.test(location.pathname)) {
+      const home = document.createElement('link');
+      home.rel = 'canonical';
+      home.href = 'https://lexconstitutio.com/';
+      document.head.appendChild(home);
+    }
     // Fetch full-index deep links alongside the stylesheets. Split panes share the top page's request.
-    if (window === window.top && /^#\/?(search|article|author|impact)(?:[/?]|$)/.test(location.hash)) {
+    if (window === window.top && /^#\/?(search|article|author|impact)(?:[/?]|$)/.test(window.lcRoute())) {
       // an article page first asks for its own small file (data/art/<xx>.js, by the FNV-1a hash of the id as in app.js
       // articleShard), which draws the page before the article list arrives
-      const am = /^#\/?article\/([^?#]+)/.exec(location.hash);
+      const am = /^#\/?article\/([^?#]+)/.exec(window.lcRoute());
       if (am) try {
         const id = decodeURIComponent(am[1]); let h = 0x811c9dc5;
         for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
@@ -18,7 +40,7 @@
         document.head.appendChild(l);
       } catch (e) {}
       // a plain search (app-search.js wants()) reads the split index in data/sx/ and never needs the article list
-      const sq = /^#\/?search\?(.*)$/.exec(location.hash), sp = sq && new URLSearchParams(sq[1]);
+      const sq = /^#\/?search\?(.*)$/.exec(window.lcRoute()), sp = sq && new URLSearchParams(sq[1]);
       const smart = sp && sp.get('q') && sp.get('type') !== 'articles' && !['topic', 'clause', 'j', 'from', 'to', 'sort', 'unread', 'page'].some(k => sp.get(k));
       // an article page draws in full from its small file and loads the list only for its Citations tab
       if (!smart && !am) {
@@ -30,13 +52,13 @@
       }
     }
     // Smart search renders immediately from meta.js + vocab.js (~673 KB) without waiting for articles.js (35 MB).
-    if (window === window.top && /^#\/?search(?:[/?]|$)/.test(location.hash) && !/[?&]type=articles(?:&|$)/.test(location.hash)) {
+    if (window === window.top && /^#\/?search(?:[/?]|$)/.test(window.lcRoute()) && !/[?&]type=articles(?:&|$)/.test(window.lcRoute())) {
       ['sx/meta', 'sx/vocab'].forEach(function (n) {
         const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'data/' + n + '.js?v=' + window.LC_VER;
         document.head.appendChild(l);
       });
     }
-    if (window === window.top && /^#\/?doctrines(?:[/?]|$)/.test(location.hash)) {
+    if (window === window.top && /^#\/?doctrines(?:[/?]|$)/.test(window.lcRoute())) {
       ['doctrines-index', 'doctrines'].forEach(function (n) {
         const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'data/' + n + '.js?v=' + window.LC_VER;
         document.head.appendChild(l);
@@ -45,8 +67,8 @@
     // Supreme Court pages wait for the case list (data/scotus.js, the largest file): start it with the stylesheets.
     // A case page needs only its small file (data/case/<xx>.js, by the FNV-1a hash of the id as in app.js casePreview),
     // which draws the header and Overview at once, and the lighter list of case names (data/scotus-lite.js, app.js viewCaseLite).
-    if (window === window.top && /^#\/?(case|scotus|justice|issue|overruled)(?:[/?]|$)/.test(location.hash)) {
-      const cm = /^#\/?case\/([^?#]+)/.exec(location.hash), shard = [];
+    if (window === window.top && /^#\/?(case|scotus|justice|issue|overruled)(?:[/?]|$)/.test(window.lcRoute())) {
+      const cm = /^#\/?case\/([^?#]+)/.exec(window.lcRoute()), shard = [];
       if (cm) try {
         const id = decodeURIComponent(cm[1]); let h = 0x811c9dc5;
         for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
@@ -114,7 +136,7 @@
   <link rel="stylesheet" href="styles-ui.css?v=0">
   <script>
     (function () {
-      var h = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]) || 'home';
+      var h = (window.lcRoute().replace(/^#\/?/, '').split(/[/?]/)[0]) || 'home';
       document.querySelectorAll('link[data-r]').forEach(function (l) {
         if (l.getAttribute('data-r').split('|').indexOf(h) >= 0) l.media = 'all';
       });
@@ -365,7 +387,7 @@
   </main>
 
 <nav class="sitemap" aria-label="Site map"><div class="sitemap-inner">
-      <div class="sm-col"><h2>Articles</h2><ul><li><a href="#/search">All articles</a></li><li><a href="#/impact">Most influential</a></li><li><a href="#/impact?view=trends">Citation trends</a></li><li><a href="#/topics">Topics</a></li><li><a href="#/journals">Journals</a></li></ul></div>
+      <div class="sm-col"><h2>Articles</h2><ul><li><a href="#/search">All articles</a></li><li><a href="#/impact">Most influential</a></li><li><a href="#/impact?view=trends">Citation trends</a></li><li><a href="#/topics">Topics</a></li><li><a href="#/journals">Journals</a></li><li><a href="/browse/">Browse the index</a></li></ul></div>
       <div class="sm-col"><h2>Cases</h2><ul><li><a href="#/docket">Current docket</a></li><li><a href="#/emergency">Emergency docket</a></li><li><a href="#/petitions">Petitions</a></li><li><a href="#/scotus">Decided cases</a></li><li><a href="#/justices">Justices</a></li><li><a href="#/overruled">Overruled precedents</a></li><li><a href="#/arguments">Oral argument</a></li><li><a href="#/stats">Statistics</a></li><li><a href="#/forecasts">Forecast record</a></li><li><a href="#/circuits">Circuit courts</a></li><li><a href="#/splits">Circuit splits</a></li><li><a href="#/circuits/watchlist">Supreme Court decision watchlist</a></li><li><a href="#/circuits/compare">Compare circuits</a></li><li><a href="#/state-courts">State courts</a></li><li><a href="#/search?type=mention&amp;court=scotus">Opinion search</a></li><li><a href="#/finder">Case finder</a></li><li><a href="#/check">Check a brief</a></li><li><a href="#/library/court">Rules &amp; guides</a></li><li><a href="#/ask">Research assistant</a></li></ul></div>
       <div class="sm-col"><h2>Statutes</h2><ul><li><a href="#/code">U.S. Code</a></li><li><a href="#/code/28a">Federal court rules</a></li><li><a href="#/code/cfr">Federal regulations</a></li><li><a href="#/code/fedreg">Federal Register</a></li><li><a href="#/statutes">Major federal statutes</a></li><li><a href="#/code/states">State codes &amp; constitutions</a></li><li><a href="#/code/materials">State rules &amp; AG opinions</a></li><li><a href="#/states">50-state surveys</a></li></ul></div>
       <div class="sm-col"><h2>Originalist's Corner</h2><ul><li><a href="#/corner">Topics and sources</a></li><li><a href="#/corner/constitution">The Annotated Constitution</a></li><li><a href="#/corner/constitution?mode=dict">Period dictionaries</a></li><li><a href="#/words">Founding-era word search</a></li><li><a href="#/library">Library</a></li><li><a href="#/executive">Executive opinions</a></li><li><a href="#/historic">Historical state constitutions</a></li><li><a href="#/library/federalist">The Federalist</a></li><li><a href="#/library/documents">Founding documents</a></li><li><a href="#/library/statutes">Acts of the first Congresses</a></li><li><a href="#/incorporation">Incorporation chart</a></li><li><a href="#/analogues">Historical analogue finder</a></li></ul></div>
