@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"ajj-88":{"c":[["2021/19-1392",2],["2021/20-843",2]]},"ajj-16":{"c":[["scdb/1949-091",3],["2007/06-1195",2]]}});
