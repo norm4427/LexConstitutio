@@ -1,18 +1,25 @@
-/* Loader for the static pages that give cases and doctrines real URLs (scripts/build_seo.py writes them).
-   The page carries its own title, description and canonical link for search engines; this script moves the address to
-   the matching #/ route at the site root and loads the app in place, keeping its description and canonical link
-   until the reader goes to another page. */
+/* Enhance the static document in place. Leave its readable HTML and normal
+   links intact if the app shell cannot be loaded. */
 (function () {
-  var me = document.currentScript, route = (me && me.getAttribute('data-route')) || '#/';
-  var hash = /^#\//.test(location.hash) ? location.hash : route;
-  var keep = [];
-  ['link[rel="canonical"]', 'meta[name="description"]', 'meta[property="og:title"]', 'meta[property="og:url"]'].forEach(function (s) {
-    var el = document.querySelector(s); if (el) keep.push(el.outerHTML);
-  });
-  try { history.replaceState(null, '', '/' + hash); } catch (e) { location.replace('/' + hash); return; }
-  fetch('/index.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (h) {
-    h = h.replace(/<meta name="description"[^>]*>/, '').replace(/<meta property="og:(title|description|url)"[^>]*>/g, '')
-      .replace('</head>', keep.join('') + '<script>addEventListener("hashchange",function f(){removeEventListener("hashchange",f);var c=document.querySelector(\'link[rel="canonical"]\');if(c)c.remove();},{once:true});</script></head>');
-    document.open(); document.write(h); document.close();
-  }).catch(function () { location.replace('/' + hash); });
+  const hash = location.hash;
+  const selectors = 'link[rel="canonical"],meta[name="description"],meta[property="og:title"],meta[property="og:url"]';
+  const keep = Array.from(document.querySelectorAll(selectors), el => el.outerHTML).join('');
+  fetch('/index.html', { cache: 'no-cache' }).then(r => {
+    if (!r.ok) throw new Error(r.status);
+    return r.text();
+  }).then(html => {
+    if (hash !== location.hash || !html.includes('window.lcRoute')) return;
+    const shell = html.replace('<head>', () => '<head><base href="/">')
+      .replace(/<title>[^<]*<\/title>/, () => document.querySelector('title').outerHTML)
+      .replace(/<link rel="canonical"[^>]*>/g, '')
+      .replace(/<meta name="description"[^>]*>/g, '')
+      .replace(/<meta property="og:(title|description|url)"[^>]*>/g, '')
+      .replace('</head>', () => keep + '</head>');
+    const record = document.getElementById('stub');
+    const page = record ? shell.replace(/(<main id="app"[^>]*>)[\s\S]*?(<\/main>)/,
+      (_, start, end) => start + '<div id="stub" class="prose">' + record.innerHTML + '</div>' + end) : shell;
+    document.open();
+    document.write(page);
+    document.close();
+  }).catch(() => {});
 })();
