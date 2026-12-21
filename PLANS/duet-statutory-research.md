@@ -268,3 +268,11 @@ Lower value:
 11. Bill numbers and sponsors for each public law (Congress.gov is refused from the cloud; GovInfo BILLSTATUS bulk data
     on the PC).
 12. Private laws.
+
+## Review, Dec 21
+
+- Omnibus and appropriations acts had taken the name of a small act inside them (Pub. L. 103-322 was "Senior Citizens Against
+  Marketing Scams Act"). A name quoted from inside a title of a law is now a name of that part (kind `t` in the finder,
+  which says which law it is in), and `main` in data/acts/aliases.json names 21 whole laws the Code's notes don't.
+- The act list wraps on phones.
+- `LEX_ACTS_OFF` in docs/app.js hides the tab, panels and search group until the data is on the mirror.

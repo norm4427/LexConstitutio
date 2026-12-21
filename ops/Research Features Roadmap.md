@@ -20,8 +20,8 @@ All done (Dec 18).
 Updated Dec 21: items that went live were moved to the done list at the end; each item below says only what is left.
 
 1. **Findable by search engines (M).** Live for cases, doctrines, statutes and articles (Dec 18); case pages render from a
-   small per-case file (Dec 19) and case and article URLs are served by the lex-seo Cloudflare Worker (Dec 19). Left: the
-   owner submits the sitemap in Google Search Console; Codex PR #89 (crawlable links to every record) waits for review.
+   small per-case file (Dec 19) and case and article URLs are served by the lex-seo Cloudflare Worker (Dec 19). The
+   sitemap is submitted and every record has a crawlable link (PR #89). Nothing left.
 1b. **Move bulk files to R2 behind Cloudflare (M).** R2 custom domains are live (opinions., statutes. and
    audio.lexconstitutio.com, Dec 19). docs/ is about 0.9 GB (Dec 21), just under GitHub Pages' 1 GB limit. Left: an upload
    route for bulk data (rclone on the PC, or R2 secrets in GitHub Actions), then move the biggest data files there
@@ -45,10 +45,9 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
    and Record). Left: the full Code run on the PC.
 10. **Oral argument analysis.** Live Dec 21 (transcript text, search, analysis OT2004-2026). Left: the vote models still
     use the old extraction.
-11. **Research assistant phase 3 (L).** Approved Dec 11-14 (incl. the in-browser model test); check its status in
-    PLANS/research-assistant.md before starting. Synthesis across sources, searching only a chosen project or casebook.
+11. **Research assistant phase 3.** Kept off (owner, Dec 18); the trial is on branch ask-summary.
 
-12. **Connected statutes: acts of Congress (M).** Built Dec 21 in the cloud (Duet, branch duet/statutory-research, notes in
+12. **Connected statutes: acts of Congress (M).** Merged Dec 21, hidden until its data is uploaded from the PC (notes in
     PLANS/duet-statutory-research.md): 13,153 federal laws with names from the Code's short-title notes plus a sourced
     nickname list; act and part pages (`#/act/pl-92-318/title-ix`) with the Code sections each law enacted, added or
     amended, the Statutes at Large cite and enacted-text link, amendment timeline, CFR parts and live Federal Register
@@ -77,8 +76,8 @@ about 35% are West's own editorial material (never usable) and about 7% are fore
    sites added about 3,000 articles (43,155 in all, Dec 21). Left: 345 articles in the local relevance check, citation
    counts for the 671 newest, then waves 3 to 8. Index and link only.
 4. **[Codex] State court rules, more states (M).** Live: all four sets for IA, ME, MN, OH, RI and WV; Texas evidence,
-   civil and appellate rules (Dec 20). Skip any state whose terms forbid reuse.
-5. **[Codex] State attorney general opinions, more states (M).** Live: 20 California and two Ohio opinions (Dec 20).
+   civil and appellate rules (Dec 20); Wyoming evidence rules (Dec 21). Skip any state whose terms forbid reuse.
+5. **[Codex] State attorney general opinions, more states (M).** Live: 31 California and two Ohio opinions (Dec 21).
    Largest states next, after confirming reuse terms.
 
 Not worth doing: state trial filings and dockets (no free source), federal trial filings beyond RECAP (CourtListener
