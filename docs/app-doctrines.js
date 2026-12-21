@@ -692,7 +692,7 @@
           ).join('');
           el.hidden = false;
           el.innerHTML = `<section class="dc-pend"><h2>Appeals decisions applying this doctrine <small>${fmt(meta.n)}</small></h2>
-            <p class="dc-pend-intro">Federal court of appeals decisions citing two or more leading Supreme Court cases listed on this doctrine page (same matching as the decision page’s “Doctrines reached”).</p>
+            <p class="dc-pend-intro">Court of appeals decisions that cite two or more of this doctrine’s Supreme Court cases.</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 10px">
               <div class="seg" role="group" aria-label="Sort appeals decisions">
                 <button type="button" class="${sort === 'new' ? 'on' : ''}" data-ap-sort="new">Newest</button>

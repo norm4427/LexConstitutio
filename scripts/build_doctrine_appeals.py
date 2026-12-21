@@ -106,7 +106,13 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     summary = {}
     for did in sorted(by_doc.keys()):
-        rows = by_doc[did]
+        # one row per opinion: the index sometimes holds the same opinion twice under differently written names
+        uniq = {}
+        for r in by_doc[did]:
+            k = (r[0], r[5]) if ' F.' in r[5] and '___' not in r[5] else (r[0], r[1], r[2])
+            if k not in uniq or r[6] > uniq[k][6]:
+                uniq[k] = r
+        rows = list(uniq.values())
         n_tot = len(rows)
         circuits = sorted(collections.Counter(r[0] for r in rows).items(), key=lambda x: -x[1])
         # Keep union of top 45 newest + top 45 most cited (deduped, capped at MAX_PER_DOCTRINE)
