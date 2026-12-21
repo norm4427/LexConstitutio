@@ -1,6 +1,6 @@
 /* Lex Constitutio: site-wide search (search v2).
    One ranked index over every kind of record: Supreme Court cases, federal court of appeals decisions, appeals judges,
-   justices, authors, books, statutes, clauses, Guide and Corner topics and library texts, plus the articles (app.js) and,
+   justices, authors, books, statutes, clauses, Guide and Corner topics, library texts and law review articles, and,
    on the results page, the opinions that mention the words (app-search-text.js, when its index is published), and the
    sections of the U.S. Code whose text uses them (LexText.code, scripts/build_usc_search.py).
 
@@ -20,8 +20,10 @@
    Scores are scaled to 0-100: 60 or more is a confident match.
 
    The index is built by scripts/build_search_v2.py into data/sx/ (meta, vocabulary, hashed posting shards loaded only
-   for the words a query needs, display blocks loaded only for the records shown). Authors are indexed here, from the
-   articles loaded with the first query. Offline checks: node scripts/search_eval.js. */
+   for the words a query needs, display blocks loaded only for the records shown). Articles and authors are in that index
+   too (title, authors, keywords and heading; abstract words at a low weight), so a search never waits for the article
+   list; the Articles tab (app.js runSearch) still searches the full list with its filters. Offline checks:
+   node scripts/search_eval.js. */
 (function () {
   'use strict';
   const core = () => window.LexCore;
@@ -52,15 +54,15 @@
   const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', B64I = new Int16Array(128).fill(-1);
   for (let i = 0; i < 64; i++) B64I[B64.charCodeAt(i)] = i;
   const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
-  const TYPE_LIST = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author'];
-  const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/', clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/' };
+  const TYPE_LIST = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article'];
+  const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/', clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/', author: '#/author/', article: '#/article/' };
   let M = null, metaP = null, CP = null, ciP = null;
   const base = () => window.SX_BASE || 'data/sx/';
   const ld = f => core().loadScriptOnce(base() + f);
 
   function ensureIndex() {
     if (M) return Promise.resolve(M);
-    return metaP || (metaP = Promise.all([ld('meta.js'), ld('vocab.js'), core().ensureArticles?.()]).then(() => { prep(); return M; }).catch(e => { metaP = null; throw e; }));
+    return metaP || (metaP = Promise.all([ld('meta.js'), ld('vocab.js')]).then(() => { prep(); return M; }).catch(e => { metaP = null; throw e; }));
   }
   // the Supreme Court case list (the research assistant uses it; here only for "page 120 of 410 U.S." look-ups)
   function ensureCases() {
@@ -95,9 +97,9 @@
     }
     M = { N, Ntot: N, shards: m.shards, block: m.block, types: Object.assign({}, m.types),
       avg: [0, 1, 2, 3, 4, 5, 6, 7].map(f => +(m.avg[f] || 1)), typeOf, prior, two, words, df, byLen: [], post: new Map(), authors: [], apost: new Map() };
-    // authors, from the articles in memory: records N .. N + number of authors - 1
+    // authors, from the articles in memory (an index built before authors were in it): records N .. N + number of authors - 1
     const C = core();
-    if (C && C.authorIndex) {
+    if (!m.types.author && C && C.authorIndex && C.authorIndex.size) {
       const A = [...C.authorIndex.values()].sort((a, b) => b.items.length - a.items.length);
       const aType = TYPE_LIST.indexOf('author'), Nt = N + A.length;
       const tO = new Uint8Array(Nt), pr = new Float32Array(Nt), tw = new Uint8Array(Nt);
@@ -162,7 +164,7 @@
   }
   function show(d) {
     const t = TYPE_LIST[M.typeOf[d]];
-    if (t === 'author') { const a = M.authors[d - M.N]; return { type: t, title: a.name, meta: `${a.n} article${a.n === 1 ? '' : 's'} in the index`, href: core().authorHref(a.name), id: a.name, n: a.n }; }
+    if (t === 'author' && d >= M.N) { const a = M.authors[d - M.N]; return { type: t, title: a.name, meta: `${a.n} article${a.n === 1 ? '' : 's'} in the index`, href: core().authorHref(a.name), id: a.name, n: a.n }; }
     const b = window.SX_D && window.SX_D[Math.floor(d / M.block)], r = b && b[d % M.block];
     if (!r) return null;
     const tail = r[2], href = tail.charAt(0) === '#' ? tail : HREF[t] + tail;
@@ -324,9 +326,9 @@
   }
 
   /* ------------------------------------------------------------ ranking */
-  const W_F = [1, 1, 0.45, 0.35, 0, 0, 0, 1];      // field weights: party/name, second party, other names, people, -, -, -, keys
-  const COV_F = [1, 1, 0.85, 0.7, 0, 0, 0, 1];      // how fully a word found in that field counts as found
-  const B_F = [0.75, 0.75, 0.6, 0.3, 0, 0, 0, 0];
+  const W_F = [1, 1, 0.45, 0.35, 0.3, 0.12, 0, 1];      // field weights: party/name, second party, other names, people, article keywords, abstract, -, keys
+  const COV_F = [1, 1, 0.85, 0.7, 0.6, 0.45, 0, 1];      // how fully a word found in that field counts as found
+  const B_F = [0.75, 0.75, 0.6, 0.3, 0.3, 0.5, 0, 0];
   const K1 = 1.2, DELTA = 0.25;
   const T = { cov: 2, prior: 0.6, prox: 0.45, near: 0.2, exact: 0.7, whole: 0.6, people: 0.35, side: 0.3, swap: 0.15, pref: 1.15, phrase: 0.45, surname: 1, prefPerson: 1.3, initials: 0.9, caseW: 1, typoN: 16, typoEx: 0.6, swapEx: 0.5, optW: 0.5 };
   const TOPK = 220;
@@ -591,7 +593,7 @@
           if (CP && (P.usCite || P.usVol) && !(R.groups.case || []).some(c => c.note === 'citation')) usFallback(P, R);
           R.caseTotal = R.counts.case || 0;
           pickBest(R);
-          if (!opts.noArticles && core() && core().runSearch) articlesInto(R, raw);
+          if (opts.noArticles) { delete R.groups.article; delete R.counts.article; }
           return R;
         });
       });
@@ -657,14 +659,6 @@
     else if (top.all && top.score >= 45 && gap >= 8) R.best = top;
     else if (top.typo && top.all && top.score >= 25 && (!next || next.score < top.score * 0.6)) R.best = top;
     R.info.fuzzy = !!(R.best && R.best.note === 'closest spelling');
-  }
-  function articlesInto(R, raw) {
-    const aq = raw.replace(/(^|\s)vs?\.?(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim() || raw;
-    const st = { q: aq, topic: '', clause: '', j: [], from: 0, to: 0, sort: 'relevance', unread: 0, page: 1 };
-    const res = core().runSearch(st).results;
-    R.articles = res;
-    R.counts.article = res.length;
-    R.groups.article = res.slice(0, 8).map(a => ({ type: 'article', id: a.id, title: a.t, meta: [a.a.slice(0, 2).join(', '), a.y].filter(Boolean).join(' · '), href: core().articleHref(a), score: 30, a }));
   }
   // the old name (it returns a promise now)
   const analyze = (q, opts) => search(q, opts);
@@ -776,7 +770,8 @@
   }
 
   /* ------------------------------------------------------------ results page */
-  const href = (q, type) => '#/search?q=' + encodeURIComponent(q) + (type ? '&type=' + type : '');
+  // every article match, with the Articles page's filters and sorting, is on that page (app.js)
+  const href = (q, type) => type === 'article' ? core().hashFor('search', { q, type: 'articles' }) : '#/search?q=' + encodeURIComponent(q) + (type ? '&type=' + type : '');
   const row = (c, ws) => `<li><a class="sx-row" href="${esc(c.href)}"><span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span><span class="sx-tx"><b>${hl(c.title, ws)}</b><small>${esc(c.meta || '')}${c.note && c.note !== 'closest spelling' && !TEXT.has(c.type) ? ' · ' + esc(c.note) : ''}</small>${c.snip ? `<span class="sx-snip">${c.snip}</span>` : ''}</span></a></li>`;
   function related(R) {
     const b = R.best, out = [], g = R.groups;
@@ -917,7 +912,7 @@
   function renderView(q, type, R, params) {
     const C = core(), app = C.app;
     const counts = {};
-    for (const t of ORDER) counts[t] = t === 'article' ? (R.articles || []).length : Math.max(R.counts[t] || 0, (R.groups[t] || []).length);
+    for (const t of ORDER) counts[t] = Math.max(R.counts[t] || 0, (R.groups[t] || []).length);
     const total = ORDER.reduce((n, t) => n + counts[t], 0);
     const tabs = !q ? [] : ORDER.filter(t => counts[t] > 0 || t === type || TEXT.has(t));
     const chips = !q ? '' : `<div class="sx-types" role="tablist" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All${TEXT.has(type) ? '' : ` <span>${fmt(total)}</span>`}</a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural}${TEXT.has(t) ? '' : ` <span>${fmt(counts[t])}</span>`}</a>`).join('')}</div>`;
@@ -925,14 +920,10 @@
     if (!type) {
       if (R.best) body += bestCard(R);
       for (const t of ORDER) {
-        if (t === 'article' || !counts[t]) continue;
+        if (!counts[t]) continue;
         const list = (R.groups[t] || []).filter(c => c !== R.best);
         if (!list.length) continue;
         body += group(t, R, q, list, counts[t]);
-      }
-      if (counts.article) {
-        const top = R.articles.slice(0, SHOW.article), pq = C.parseQuery(q);
-        body += `<section class="sx-group"><div class="sx-gh"><h3><span class="sx-ic sx-article">${TYPES.article.icon}</span>Articles <small>${fmt(counts.article)}</small></h3><a class="link-arrow" href="${C.hashFor('search', { q, type: 'articles' })}">Show all ${fmt(counts.article)} →</a></div><div class="cards">${top.map(a => C.card(a, pq)).join('')}</div></section>`;
       }
       if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
     } else if (type === 'mention') {
