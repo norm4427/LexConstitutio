@@ -25,3 +25,6 @@ docs/data/argtext/
 docs/data/state-court-cite/
 # CFR citing lists: on R2 (build_cfr_links.py --upload)
 docs/data/cfr/cites/
+
+# wrangler dev state
+.wrangler/

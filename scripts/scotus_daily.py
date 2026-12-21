@@ -367,6 +367,12 @@ if changed or cw_changed:
             break
         derived += (['docs/data/caseindex.js', 'docs/data/casesum'] if sc == 'build_case_index.py'
                     else ['docs/case', 'docs/sitemaps', 'docs/sitemap.xml'] if sc == 'build_seo.py' else ['docs/data/sx'])   # build_seo.py: static case pages for search engines
+    # the MCP server's case search (scripts/build_mcp_data.py, workers/mcp) is built from caseindex.js
+    if 'docs/data/caseindex.js' in derived:
+        r = run([sys.executable, 'scripts/build_mcp_data.py'], check=False)
+        say('  build_mcp_data.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
+        if not r.returncode:
+            derived.append('docs/data/mcp')
 # small per-case files (scripts/build_case_shards.py): a case page's header and Overview show before scotus.js arrives
 if SCOTUS in changed:
     r = run([sys.executable, 'scripts/build_case_shards.py'], check=False)
