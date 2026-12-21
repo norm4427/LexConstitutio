@@ -31,7 +31,7 @@ a.si-t.on { outline: 2.5px solid var(--ink); }
 .si-panel { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 18px; max-width: 860px; }
 .si-ph { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .si-ph h2 { margin: 0; }
-.si-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.si-badge { display: inline-block; max-width: 100%; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .si-panel h3 { font-size: 16px; margin: 20px 0 8px; }
 .si-panel h3 small { font-weight: 400; color: var(--ink-3); }
 .si-secs, .si-cases, .si-sc, .si-prof { list-style: none; padding: 0; margin: 0; }

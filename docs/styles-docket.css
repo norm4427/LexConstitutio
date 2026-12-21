@@ -16,7 +16,7 @@
 .cal-day li a:hover { color: var(--accent); }
 .cal-day li span { font-size: 11.5px; color: var(--ink-3); }
 
-.status { font-weight: 700; font-size: 11.5px; letter-spacing: .03em; padding: 2px 8px; border-radius: 6px; }
+.status { display: inline-block; font-weight: 700; font-size: 11.5px; letter-spacing: .03em; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
 .status-argued { background: var(--accent-soft); color: var(--accent); }
 .status-scheduled { background: color-mix(in srgb, #3a7bd5 16%, transparent); color: #3a6fc0; }
 [data-theme="dark"] .status-scheduled { color: #8fb4f0; }
@@ -77,7 +77,7 @@
 .au-card h3 a:hover, .au-row-t a:hover { color: var(--accent); }
 .au .ext { font-size: .75em; color: var(--ink-3); }
 .au-meta, .au-row-m { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: var(--ink-3); }
-.au-chip { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; padding: 1px 6px; border-radius: 5px; background: var(--bg-sunk); color: var(--ink-2); cursor: default; }
+.au-chip { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; padding: 1px 6px; border-radius: 5px; background: var(--bg-sunk); color: var(--ink-2); cursor: default; white-space: nowrap; }
 .au-chip.au-pet { background: color-mix(in srgb, #3a7bd5 16%, transparent); color: #3a6fc0; }
 .au-chip.au-res { background: var(--accent-soft); color: var(--accent); }
 [data-theme="dark"] .au-chip.au-pet { color: #8fb4f0; }
@@ -169,7 +169,7 @@
 
 /* In the media: coverage and commentary links */
 .md-legend { font-size: 12.5px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -4px 0 10px; }
-.md-pw { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 5px; }
+.md-pw { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 5px; white-space: nowrap; }
 .md-pw.pw { background: color-mix(in srgb, #c0392b 16%, transparent); color: #b03a2e; border: 1px solid color-mix(in srgb, #c0392b 35%, transparent); }
 .md-pw.free { background: color-mix(in srgb, #2e8b57 14%, transparent); color: #2a7a4d; border: 1px solid color-mix(in srgb, #2e8b57 30%, transparent); }
 [data-theme="dark"] .md-pw.pw { color: #f08a7e; }
@@ -184,7 +184,7 @@
 
 /* In the media: case pages row, listen-here button */
 .md-refs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-.md-refs a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); font-size: 14px; font-weight: 600; }
+.md-refs a { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .md-refs a:hover { border-color: var(--accent); color: var(--accent); }
 .pending-banner.overruled { border-color: #c0392b55; background: #c0392b12; }
 .pending-banner.overruled b { background: #b3261e; color: #fff; }

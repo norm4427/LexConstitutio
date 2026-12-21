@@ -40,7 +40,7 @@
       <p>Read selected editions and constitutional opinions here. Official sources below cover additional states and updates.</p>${window.LexCore?.codeTabs ? LexCore.codeTabs() : ''}</div>
       <section class="section code-home"><h2>Available in the reader</h2>
       ${local.map(s => `<h3>${esc(states[s])}</h3><div class="code-titles">${cards(s,index[s])}</div>`).join('')}
-      <h2>Official sources</h2><div class="code-titles">${rows.map(s => `<div class="code-title"><b>${s.toUpperCase()}</b><span>${esc(states[s])}</span><div>${external(s,index[s])}</div></div>`).join('')}</div></section>`;
+      <h2>Official sources</h2><div class="code-titles">${rows.map(s => `<div class="code-title"><b>${s.toUpperCase()}</b><span>${esc(states[s])}</span><div class="tags">${external(s,index[s])}</div></div>`).join('')}</div></section>`;
   }
   function cards(state, counts) {
     return Object.keys(labels).filter(k => counts[k]).map(k =>
@@ -49,7 +49,7 @@
   function mount(form, state, counts) {
     form.insertAdjacentHTML('afterend',
       `<h2><a href="#/code/materials">State court rules and opinions</a></h2><div class="code-titles">${cards(state,counts)}</div>
-       <p>${external(state,counts)}</p><h2>State code</h2>`);
+       <div class="tags" style="margin:12px 0">${external(state,counts)}</div><h2>State code</h2>`);
   }
 
   async function view(seg, index, states, script, parseCite, route) {

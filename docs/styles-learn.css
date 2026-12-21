@@ -239,7 +239,7 @@ a.done .syl-wn { background: var(--accent); border-color: var(--accent); color: 
 .doc-body a.doc-case:hover { color: var(--accent); }
 .qm-gcases { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin-top: 16px; }
 .qm-gk { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--ink-3); }
-.qm-gcases a { font: 500 14.5px var(--serif); padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); }
+.qm-gcases a { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; font: 500 14.5px var(--serif); padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); white-space: nowrap; }
 .qm-gcases a:hover { border-color: var(--accent); color: var(--accent); }
 
 /* "Research page: ..." under an Advanced doctrine heading (app.js renderDoctrine, data/doctrine-learn.js) */

@@ -12,7 +12,11 @@ DUMP = 'citations-2026-09-30.csv.bz2'
 
 
 def js(file):
-    return json.loads(file.read_text(encoding='utf8').split('=', 1)[1].strip().rstrip(';'))
+    raw = file.read_text(encoding='utf8')
+    # State shards initialize the shared object before assigning the decade.
+    if raw.startswith('window.STATE_IX='):
+        raw = raw.split(';', 1)[1]
+    return json.loads(raw.split('=', 1)[1].strip().rstrip(';'))
 
 
 def canon(cite):
@@ -30,7 +34,10 @@ def reviewed():
 # Named entries in the reporter indexes, checked against the primary citation.
 # /c/so-2d/135/ Gideon v. Cochran, No. 31116 (seven cases on the same page).
 # /c/wash-2d/147/ State v. Crawford, No. 71683-8 (separate parallel record).
-REVIEWED = {"135so2d746": 4968043, "147wash2d424": 4907835}
+# Local state indexes: nj-1980 State in Interest of TLO (not Engerud),
+# il-2000 People v. Caballes, No. 91547, November 20, 2003.
+REVIEWED = {"135so2d746": 4968043, "147wash2d424": 4907835,
+            "94nj331": 2372587, "207ill2d504": 3134982}
 
 
 def resolve(cites, clusters):
@@ -63,18 +70,25 @@ def lookup(path, wanted):
     return hits
 
 
+def state_routes():
+    routes = {}
+    for file in (DATA / 'state-court-index').glob('*.js'):
+        st = file.stem.split('-')[0]
+        entries = js(file)
+        for entry in entries if isinstance(entries, list) else entries.get('cases', []):
+            year = (entry.get('d') or '')[:4]
+            if re.fullmatch(r'\d{4}', year):
+                routes[str(entry['i'])] = f"#/state-court/{st}/{year}/{entry['i']}"
+    return routes
+
+
 def publish(hits):
     by_cite = {}
     for case in js(DATA / 'scotus.js')['cases']:
         if case.get('cit'):
             by_cite.setdefault(canon(case['cit']), []).append(case)
     circuit = js(DATA / 'sc-lower.js')['c']
-    internal = {}
-    for file in (DATA / 'state-court-index').glob('*.js'):
-        st = file.stem.split('-')[0]
-        entries = js(file)
-        for entry in entries if isinstance(entries, list) else entries.get('cases', []):
-            internal[str(entry['i'])] = f"#/state-court/{st}/{entry['d'][:4]}/{entry['i']}"
+    internal = state_routes()
     out = {}
     for us, court, cites, party in reviewed():
         cases = [c for c in by_cite.get(canon(us), []) if canon(party) in canon(c['n'])]

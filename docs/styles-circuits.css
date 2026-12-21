@@ -54,7 +54,7 @@ a.sp-row:hover { border-color: var(--accent); }
 .sp-row b { font-size: 15px; line-height: 1.4; font-weight: 600; }
 .sp-row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
 .sp-row-top .muted, .sp-q .muted { color: var(--ink-3); font-size: 13px; }
-.sp-badge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, #d97706 16%, transparent); border: 1px solid #d97706; }
+.sp-badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, #d97706 16%, transparent); border: 1px solid #d97706; white-space: nowrap; }
 .sp-badge.res { background: color-mix(in srgb, #15803d 14%, transparent); border-color: #15803d; }
 .sp-badge.pend { background: color-mix(in srgb, #2563eb 14%, transparent); border-color: #2563eb; }
 .sp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -130,7 +130,7 @@ a.sp-row:hover { border-color: var(--accent); }
 .cc-status .cit-why-h .lcf { margin: 0 4px 0 0; }
 .cit-lab.cc-lab-r { background: #b3261e1a; color: #a3221b; } .cit-lab.cc-lab-o { background: #d9730d1f; color: #a85509; } .cit-lab.cc-lab-g { background: #2e7d3220; color: #2e7d32; }
 [data-theme="dark"] .cit-lab.cc-lab-r { color: #f2a59f; } [data-theme="dark"] .cit-lab.cc-lab-o { color: #f0b37a; } [data-theme="dark"] .cit-lab.cc-lab-g { color: #8fd694; }
-.cc-ai { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--bg-sunk); color: var(--ink-2); border: 1px solid var(--line); }
+.cc-ai { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--bg-sunk); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
 .cit-lab.cc-lab-y { background: #c9a4002b; color: #7d6500; } [data-theme="dark"] .cit-lab.cc-lab-y { color: #e6cf62; }
 @media (max-width: 640px) { .cc-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .cc-tabs a { white-space: nowrap; flex: none; } }
 /* phase 4 (PLANS/duet-circuit-phase4.md): unpublished and en banc labels, each side's test, signals for Supreme Court review */
@@ -143,7 +143,7 @@ a.sp-row:hover { border-color: var(--accent); }
 .sp-test-h { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); font-weight: 600; }
 .sp-test blockquote { margin: 4px 0; font: 15.5px/1.5 var(--serif); color: var(--ink); }
 .sp-test-src { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
-.sp-sig-n { font-size: 12px; color: var(--ink-2); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); font-variant-numeric: tabular-nums; }
+.sp-sig-n { display: inline-block; font-size: 12px; color: var(--ink-2); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .toolbar .sp-sort { margin-left: auto; }
 .sp-sig { margin: 12px 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); }
 .sp-sig-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }

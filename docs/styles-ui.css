@@ -418,6 +418,7 @@ select:not([multiple]):not([size]):focus { border-color: var(--accent); box-shad
   border-radius: 999px;
   background: var(--bg);
   border: 1px solid var(--line);
+  white-space: nowrap;
   transition: border-color .15s, color .15s, background .15s;
 }
 .feature-links a:hover {
