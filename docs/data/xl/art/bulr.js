@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"bulr-20":{"c":[["2012/12-96",2]]},"bulr-23":{"c":[["2011/11-393",5]]},"bulr-0":{"cb":[["2001/01-521","concurrence"]]}});

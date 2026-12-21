@@ -1,5 +1,50 @@
 # Handoff
 
+## Dec 21, 2026 · Duet PC steps run (Claude, on the PC)
+
+Done and pushed:
+- State courts (#50, #61, #64 squash-merged as code): nine state supreme courts built in one pass over the CourtListener
+  dumps (`build_state_cases.py --all il,ma,nh,vt,nj,va,ga,sc,de`), 37,483 constitutional decisions. Opinions on
+  `r2:opinions/state/op/`, citing lists on `r2:opinions/state/cite/` (`r2_opinions_sync.py state-cite`, gitignored);
+  decade indexes in `docs/data/state-court-index/`. Fixed after hand checks: federal "art. I, § 8" read as the state's;
+  CourtListener's duplicate records of one decision (about 10,300) merged. Illinois Constitution text re-checked against
+  ilga.gov (all pages same); `il-cites.js` built.
+- #54 U.S. Code search: index on R2, merged, data branch deleted. #44 Federal Register on R2, data branch deleted, eCFR
+  status from the real CFR date (11 parts pending: `ecfr_refresh.py --update --publish` not run).
+- #58 statute history pilot on R2 (data branch deleted); the full Code run is not started.
+- #45 slip opinions rebuilt (409) and uploaded; coverage 14,001 of 29,116; opinion search index rebuilt and uploaded.
+- #38 circuit citator rescanned (106,238 opinions) and rebuilt; #40 split signals with shards. Rule fixes: "X, disapproved
+  of ..." is not subsequent history; a hypothetical ("one could argue") is never a side's test. Backtest AUC 0.51: the
+  likelihood score does not predict which splits the Court takes.
+- #43 oral argument: 1,516 transcripts fetched, turn texts on `r2:opinions/argtext/`, TEXT_BASE set; counts rebuilt from
+  the layout text (word counts moved 1-2%).
+- #62 CFR links with the circuits: citing lists (9.3 MB) moved to `r2:opinions/cfr/cites/` (`build_cfr_links.py
+  --upload`; the statutes bucket has no CORS rule, so fetch() can't read it). #63 `build_revisions.py --all` added to
+  `run_scheduled.ps1 scotus`.
+- Found and fixed: a rebase left half-done on Dec 19 had the checkout on a detached HEAD, so the daily circuit and media
+  jobs committed there and nothing was pushed for two days. Its autostash is kept as a stash entry.
+
+Journals (#42/#60): harvested the 16 own-site journals; Wayne, NYU JLPP and Kansas JLPP gave 0 pages, Federal Courts
+L. Rev. 0 articles. `merge_new.py` added what is checked so far; 345 articles wait for the local-model relevance check
+(`local_llm_relevance.py`, log `data/raw/lrc/relevance_wave2.log`); when it finishes, run `merge_new.py`,
+`build_crosslinks.py`, `fulltext_cites.py build`, `site_stats.py`, `build_seo.py`, stamp, fix_text, commit, and delete
+`duet/journals-wave2-data`. 671 new articles have no citation count yet (`cite_lookup.py`).
+
+## Dec 21, 2026 · Duet round 3 merged (Claude)
+
+Merged: #71 docket calendar-name fix, #72 50-state administrative code inventory, #73 argument maps (Heller, Lopez,
+Jones, Grutter), #75 clause crosswalk, #77 splits tied to clauses and doctrines, #79 statutory splits on U.S. Code pages,
+#81 clause hubs, #76 doctrines on case pages, #78 oral argument figures on justice pages, #80 learning pages linked to
+doctrine pages, #82 historical laws on doctrine and case pages, #84 circuit Supreme Court likelihood score and watchlist
+(#/circuits/watchlist; also adds a --score step to the circuit refresh workflow). One conflict fixed in
+styles-circuits.css. Tests pass except `test_revisions.py::test_edits` (needs a PC-only cache). Checked in Chromium at
+1280 and 390 px, light and dark: no script errors; `?c=am4` opens the Fourth Amendment.
+
+Held: #74 GAO agency decisions (upload duet/agency-decisions-data to R2 first) and #83 CFR annual editions 1996-2016
+(upload the 501 MB duet/cfr-annual-editions-data to R2 first). Open for the owner: the 20 clause-mapping judgment calls
+listed in PR #75 (PLANS/duet-clause-xwalk.md). Optional PC step for #84: unpack text.jsonl.gz from
+duet/circuit-cert-score-data for future refits.
+
 ## Dec 20, 2026 · Texas and California
 
 Added 636 Texas civil entries and 81 appellate entries from the Texas Judicial Branch, plus 12 California AG opinions. The reader now has 2,718 rule entries across seven states and 22 opinions (20 California, two Ohio). Counts include labeled repeal and abolition entries.

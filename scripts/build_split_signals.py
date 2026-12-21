@@ -166,7 +166,10 @@ NOT_OWN = re.compile(r"[{}]|\bnot yet (?:weighed in|decided|addressed|ruled|iden
                      r"\bwe have not (?:yet )?(?:decided|addressed)\b|\bwhether\b[^.]{0,80}\?$|"
                      # citation debris, a rejection with no rule of its own, and sentences about the split rather than a side's test
                      r"\bId\.|\bPage \d+\b|\bNo\. \d+-\d+|^We (?:therefore |thus |also )?(?:reject|decline to follow|disagree with)\b|"
-                     r"\bdisagreement (?:in|among) the\b|\bdifferently (?:than|from)\b", re.I)
+                     r"\bdisagreement (?:in|among) the\b|\bdifferently (?:than|from)\b|"
+                     # a hypothetical or a party's argument, not the court's rule ("one could alternatively argue that ...")
+                     r"\b(?:one|you|someone) (?:could|might|may) (?:\w+ )?(?:argue|say|contend)\b|\bit (?:could|might|may) be argued\b|\barguably\b|"
+                     r"\b(?:appellants?|appellees?|petitioners?|respondents?|defendants?|plaintiffs?|the government) (?:argues?|contends?|urges?|asks?)\b", re.I)
 
 
 def pick_test(position, cands):

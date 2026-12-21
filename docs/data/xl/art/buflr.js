@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"buflr-529":{"c":[["2012/12-399",2]]},"buflr-528":{"c":[["1983/82-1005",2]]},"buflr-571":{"c":[["2017/16-1140",5]]},"buflr-537":{"c":[["scdb/1909-139",3]],"cb":[["1982/82-492","dissent"]]},"buflr-541":{"c":[["scdb/1944-039",2]]}});

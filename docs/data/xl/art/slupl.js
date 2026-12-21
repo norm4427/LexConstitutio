@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"slupl-753":{"c":[["1971/70-18",2]]},"slupl-769":{"c":[["1998/97-930",3]]},"slupl-740":{"c":[["1900-1940/307us174",2]]}});

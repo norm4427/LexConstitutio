@@ -1,12 +1,13 @@
 /* Cases > State courts (PLANS/duet-state-cases.md): state supreme court decisions on constitutional questions, one state so far
    (Illinois, from CourtListener's bulk data). Loaded on first visit to #/state-courts or #/state-court/... by app.js.
    Data (scripts/build_state_cases.py): data/state-courts.js (counts per court and decade), data/state-court-index/<st>-<decade>.js
-   (one entry per constitutional decision), data/state-court-cite/<st>-<decade>.js (citing and cited decisions of the same court),
+   (one entry per constitutional decision), state/cite/<st>-<decade>.js on the R2 mirror (citing and cited decisions of the same court),
    opinion text on the R2 mirror (state/op/<st>/<year>/<id>.js) shown with the opinion reader (app-opinion.js). */
 (function () {
   const C = window.LexCore;
   const { app, esc, fmt, hashFor, loadData, loadScriptOnce, courtSwitch, fmtDate } = C;
   const R2 = 'https://opinions.lexconstitutio.com/state/op/';
+  const R2CITE = 'https://opinions.lexconstitutio.com/state/cite/';   // citing/cited lists (r2_opinions_sync.py state-cite)
   const SRC = '<span style="font-size:13px;color:var(--ink-3)">Source: <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a> (Free Law Project); the opinions are public domain. Which decisions are constitutional is found by a word search, not by an editor.</span>';
   const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth',
     'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third',
@@ -57,7 +58,7 @@
     const key = `${st}-${dec}`;
     window.STATE_CITE = window.STATE_CITE || {};
     if (window.STATE_CITE[key]) return Promise.resolve(window.STATE_CITE[key]);
-    return loadScriptOnce(`data/state-court-cite/${key}.js`).then(() => window.STATE_CITE[key] || {}).catch(() => ({}));
+    return loadScriptOnce(`${R2CITE}${key}.js`).then(() => window.STATE_CITE[key] || {}).catch(() => ({}));
   }
   const decades = st => Object.entries((court(st) || {}).dec || {}).filter(([, v]) => v[1]).map(([d]) => d).sort().reverse();
   // the court's landing page: #/state-courts while only one state is built, else #/state-court/<st>

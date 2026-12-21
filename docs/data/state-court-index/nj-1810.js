@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["nj-1810"]=[{"i":"8095151","n":"Vanuxem & Clark v. Hazlehursts","c":"4 N.J.L. 192","d":"1818-09-15","no":"","a":"","op":["majority","concurrence"]},{"i":"8095094","n":"United States v. Smith","c":"4 N.J.L. 33","d":"1818-02-15","no":"","a":"","op":["majority","dissent"]}];

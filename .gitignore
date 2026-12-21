@@ -20,3 +20,8 @@ docs/audio/
 
 # oral argument turn texts (~90 MB): served from the R2 mirror, see PLANS/duet-oral-argument.md
 docs/data/argtext/
+
+# State court citing lists: on R2 (r2_opinions_sync.py state-cite)
+docs/data/state-court-cite/
+# CFR citing lists: on R2 (build_cfr_links.py --upload)
+docs/data/cfr/cites/

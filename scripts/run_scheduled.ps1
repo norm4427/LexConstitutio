@@ -12,6 +12,15 @@ if ($job -eq 'scotus') {
   $log = Join-Path $repo 'data\raw\scotus_daily_task.log'
   Add-Content -Encoding utf8 $log ('=== ' + (Get-Date -Format s))
   & "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -u scripts/scotus_daily.py 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
+  # Slip opinion vs. print revisions (PR #63): new slips and U.S. Reports prints, then commit only its own files.
+  & "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -u scripts/build_revisions.py --all 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
+  if (git status --porcelain -- docs/data/revisions-index.js docs/data/revisions) {
+    git add -- docs/data/revisions-index.js docs/data/revisions 2>&1 | Out-Null
+    git commit -q -m 'Slip-opinion revisions: daily update' -- docs/data/revisions-index.js docs/data/revisions 2>&1 | Add-Content -Encoding utf8 $log
+    git pull -q --rebase --autostash origin main 2>&1 | Add-Content -Encoding utf8 $log
+    if ($LASTEXITCODE -ne 0) { git rebase --abort 2>&1 | Out-Null; Add-Content -Encoding utf8 $log 'revisions: pull failed, push left for the next run' } else {
+    git push -q origin main 2>&1 | Add-Content -Encoding utf8 $log }
+  }
 } else {
   $running = (Get-CimInstance Win32_Process -Filter "name='powershell.exe'").CommandLine -join "`n"
   if (($running -split "`n" | Where-Object { $_ -match 'media_daily\.ps1' }).Count -gt 0) { exit 0 }

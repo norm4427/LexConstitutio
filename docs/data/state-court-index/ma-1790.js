@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["ma-1790"]=[{"i":"6529445","n":"Parker v. Lovejoy","c":"3 Mass. 565","d":"1795-11-15","no":"","a":"","op":["majority"],"cb":3}];

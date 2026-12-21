@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["sc-1850"]=[{"i":"8389521","n":"Steele v. Mansell","c":"40 S.C.L. 437","d":"1852-12-15","no":"","a":"","op":["majority","concurrence","dissent"]},{"i":"8389587","n":"Hiller v. English","c":"35 S.C.L. 486","d":"1850-01-15","no":"","a":"","op":["majority","dissent"]}];
