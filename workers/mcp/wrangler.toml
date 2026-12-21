@@ -1,0 +1,22 @@
+# Lex Constitutio MCP server (read-only). Deployed by .github/workflows/workers-deploy.yml when this folder changes on
+# main (needs the CLOUDFLARE_API_TOKEN repository secret), or by hand: see README.md. The address is
+# https://lexconstitutio.com/mcp.
+name = "lex-mcp"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+account_id = "5d339fcdb789be4d924f0d7dfc5ef5eb"
+workers_dev = false
+routes = [
+  { pattern = "lexconstitutio.com/mcp", zone_name = "lexconstitutio.com" },
+  { pattern = "lexconstitutio.com/mcp/*", zone_name = "lexconstitutio.com" },
+]
+
+# 60 requests a minute per IP address (the Worker keys on CF-Connecting-IP). namespace_id is any number unique in the
+# account. If a deploy refuses this block, delete it: the Worker then limits each isolate in memory instead.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "4271"
+simple = { limit = 60, period = 60 }
+
+[observability]
+enabled = true

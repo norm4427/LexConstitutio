@@ -13,7 +13,8 @@
    "n": "Guns",
    "issues": [
     "red-flag",
-    "assault-weapons"
+    "assault-weapons",
+    "permitless-carry"
    ]
   },
   {
@@ -2490,6 +2491,534 @@
    },
    "u": {
     "PA": "Pennsylvania’s Religious Freedom Protection Act is in its unconsolidated statutes (71 P.S. § 2401 and following), which aren’t on this site yet, so Pennsylvania is left unclassified."
+   }
+  },
+  "permitless-carry": {
+   "n": "Permitless carry",
+   "q": "Can an adult carry a concealed handgun in public without a permit?",
+   "d": "In a permitless carry (or “constitutional carry”) state, an adult who may lawfully have a handgun can carry it concealed in public without a permit. Most of these states still issue permits, for carrying in other states and in places only permit holders may go, so a permit program alone doesn’t mean a permit is required.",
+   "how": "a state allows permitless carry when the offense of carrying a concealed handgun does not reach an adult who may lawfully have one and carries it without a permit (age limits, often 21, and place restrictions aside); it requires a permit when carrying concealed without one is an offense apart from narrow exceptions such as the home, a business or a vehicle.",
+   "miss": "read each state’s concealed-carry offense and its exceptions, not its permit sections, and quoted the section that settles the answer",
+   "st": [
+    {
+     "id": "yes",
+     "n": "Permitless carry",
+     "short": "allowing permitless carry",
+     "d": "An adult who may lawfully have a handgun can carry it concealed in public without a permit."
+    },
+    {
+     "id": "permit",
+     "n": "Permit required",
+     "short": "requiring a permit",
+     "d": "Carrying a concealed handgun in public without a permit is an offense, apart from narrow exceptions such as the home, a business or a vehicle."
+    }
+   ],
+   "sc": [
+    [
+     "2021/20-843",
+     "Held that a state may not require a showing of special need for a license to carry a handgun in public, and that gun laws must fit the nation’s historical tradition of firearm regulation."
+    ],
+    [
+     "2007/07-290",
+     "Held that the Second Amendment protects an individual right to keep a handgun at home for self-defense."
+    ]
+   ],
+   "anchors": [
+    "2021/20-843",
+    "2007/07-290"
+   ],
+   "anchorsLabel": "Bruen and Heller",
+   "doc": [
+    "second-amendment",
+    "Second Amendment"
+   ],
+   "u": {
+    "AR": "Arkansas’s code on this site is a November 2020 edition, before its 2021 carry law (Act 1173 of 2021), so Arkansas is left unclassified.",
+    "MS": "Mississippi’s code on this site is a July 2020 edition, and later changes to its carry law aren’t reflected, so Mississippi is left unclassified.",
+    "TN": "Tennessee’s code on this site is a May 2021 edition, before its permitless carry law took effect on July 1, 2021, so Tennessee is left unclassified."
+   },
+   "kreq": "am2",
+   "s": {
+    "AK": [
+     "yes",
+     [
+      [
+       "ak11",
+       "11.61.220",
+       "that is concealed on the person, and, when contacted by a peace officer, the person fails to (i) immediately inform the peace officer of that possession"
+      ]
+     ]
+    ],
+    "AL": [
+     "yes",
+     [
+      [
+       "al13a",
+       "13A-11-74.1",
+       "does not impose a general prohibition on the carrying of a pistol without a permit"
+      ]
+     ]
+    ],
+    "AZ": [
+     "yes",
+     [
+      [
+       "az13",
+       "13-3102",
+       "Carrying a deadly weapon except a pocket knife concealed on his person or concealed within his immediate control in or on a means of transportation if the person is under twenty-one years of age"
+      ]
+     ]
+    ],
+    "CA": [
+     "permit",
+     [
+      [
+       "capen",
+       "25400",
+       "A person is guilty of carrying a concealed firearm when the person does any of the following"
+      ]
+     ]
+    ],
+    "CO": [
+     "permit",
+     [
+      [
+       "co18",
+       "18-12-105",
+       "Carries a firearm concealed on or about his or her person"
+      ]
+     ]
+    ],
+    "CT": [
+     "permit",
+     [
+      [
+       "ct29",
+       "29-35",
+       "without a permit to carry the same issued as provided in section 29-28"
+      ]
+     ]
+    ],
+    "DC": [
+     "permit",
+     [
+      [
+       "dc22",
+       "22-4504",
+       "No person shall carry within the District of Columbia either openly or concealed on or about their person, a pistol, without a license issued pursuant to District of Columbia law"
+      ]
+     ]
+    ],
+    "DE": [
+     "permit",
+     [
+      [
+       "de11",
+       "1442",
+       "carries concealed a deadly weapon upon or about the person without a license to do so as provided by § 1441 of this title"
+      ]
+     ]
+    ],
+    "FL": [
+     "yes",
+     [
+      [
+       "flxlvi",
+       "790.01",
+       "Is not licensed under s. 790.06, but otherwise satisfies the criteria for receiving and maintaining such a license"
+      ]
+     ]
+    ],
+    "GA": [
+     "yes",
+     [
+      [
+       "ga16",
+       "16-11-125.1",
+       "means any person who is licensed or eligible for a license pursuant to Code Section 16-11-129 and who is not otherwise prohibited by law"
+      ]
+     ]
+    ],
+    "HI": [
+     "permit",
+     [
+      [
+       "hi100",
+       "134-25",
+       "Except as provided in sections 134-5 and 134-9, all firearms shall be confined to the possessor's place of business, residence, or sojourn"
+      ]
+     ]
+    ],
+    "IA": [
+     "yes",
+     [
+      [
+       "iaxvi",
+       "724.5",
+       "shall not be construed to impose a general prohibition on the otherwise lawful unlicensed carrying"
+      ]
+     ]
+    ],
+    "ID": [
+     "yes",
+     [
+      [
+       "id18",
+       "18-3302",
+       "Any deadly weapon concealed by a person who: (i) Is over eighteen (18) years of age"
+      ]
+     ]
+    ],
+    "IL": [
+     "permit",
+     [
+      [
+       "il720",
+       "5/24-1.6",
+       "has not been issued a currently valid license under the Firearm Concealed Carry Act"
+      ]
+     ]
+    ],
+    "IN": [
+     "yes",
+     [
+      [
+       "in35",
+       "35-47-2-1.5",
+       "the following persons may not knowingly or intentionally carry a handgun"
+      ]
+     ]
+    ],
+    "KS": [
+     "yes",
+     [
+      [
+       "ks75",
+       "75-7c03",
+       "shall not be construed to impose a general prohibition on the carrying of handguns without such license, whether carried openly or concealed"
+      ]
+     ]
+    ],
+    "KY": [
+     "yes",
+     [
+      [
+       "kyxix",
+       "237.109",
+       "may carry concealed firearms or other concealed deadly weapons without a license in the same locations as persons with valid licenses"
+      ]
+     ]
+    ],
+    "LA": [
+     "yes",
+     [
+      [
+       "la14",
+       "14:95",
+       "shall not apply to any person who is eighteen years of age or older and is not prohibited from possessing a firearm"
+      ]
+     ]
+    ],
+    "MA": [
+     "permit",
+     [
+      [
+       "ma269",
+       "10",
+       "having in effect a license to carry firearms issued under section one hundred and thirty-one of chapter one hundred and forty"
+      ]
+     ]
+    ],
+    "MD": [
+     "permit",
+     [
+      [
+       "mdcr",
+       "4-203",
+       "wear, carry, or transport a handgun, whether concealed or open, on or about the person"
+      ]
+     ]
+    ],
+    "ME": [
+     "yes",
+     [
+      [
+       "me25",
+       "2001-A",
+       "A handgun carried by a person who is 21 years of age or older and is not otherwise prohibited from carrying a firearm"
+      ]
+     ]
+    ],
+    "MI": [
+     "permit",
+     [
+      [
+       "mi750",
+       "750.227",
+       "without a license to carry the pistol as provided by law"
+      ]
+     ]
+    ],
+    "MN": [
+     "permit",
+     [
+      [
+       "mn609",
+       "624.714",
+       "without first having obtained a permit to carry the pistol is guilty of a gross misdemeanor"
+      ]
+     ]
+    ],
+    "MO": [
+     "yes",
+     [
+      [
+       "moxxxviii",
+       "571.030",
+       "Carries concealed upon or about his or her person a knife, a firearm, a blackjack or any other weapon readily capable of lethal use into any area where firearms are restricted under section 571.107"
+      ]
+     ]
+    ],
+    "MT": [
+     "yes",
+     [
+      [
+       "mt45",
+       "45-8-316",
+       "This section does not apply to a person eligible to possess a firearm under state or federal law."
+      ]
+     ]
+    ],
+    "NC": [
+     "permit",
+     [
+      [
+       "nc14",
+       "14-269",
+       "It shall be unlawful for any person willfully and intentionally to carry concealed about his or her person any pistol or gun except in the following circumstances"
+      ]
+     ]
+    ],
+    "ND": [
+     "yes",
+     [
+      [
+       "nd62.1",
+       "62.1-04-02",
+       "who possesses a valid driver's license or nondriver identification card issued by the department of transportation or by the individual's state or territory of residence may carry a firearm concealed under this chapter"
+      ]
+     ]
+    ],
+    "NE": [
+     "yes",
+     [
+      [
+       "ne28",
+       "28-1202.01",
+       "may carry a concealed handgun anywhere in Nebraska, with or without a permit under the Concealed Handgun Permit Act"
+      ]
+     ]
+    ],
+    "NH": [
+     "yes",
+     [
+      [
+       "nhxii",
+       "159:6",
+       "shall not be construed to impose a prohibition on the unlicensed transport or carry of a firearm in a vehicle, or on or about one's person, whether openly or concealed"
+      ]
+     ]
+    ],
+    "NJ": [
+     "permit",
+     [
+      [
+       "nj2c",
+       "2C:39-5",
+       "without first having obtained a permit to carry the same as provided in N.J.S.2C:58-4"
+      ]
+     ]
+    ],
+    "NM": [
+     "permit",
+     [
+      [
+       "nm30",
+       "30-7-2",
+       "Unlawful carrying of a deadly weapon consists of carrying a concealed loaded firearm or any other type of deadly weapon anywhere, except in the following cases"
+      ]
+     ]
+    ],
+    "NV": [
+     "permit",
+     [
+      [
+       "nv15",
+       "202.350",
+       "Carry concealed upon his or her person any: (1) Explosive substance, other than ammunition or any components thereof; (2) Machete; or (3) Pistol, revolver or other firearm"
+      ]
+     ]
+    ],
+    "NY": [
+     "permit",
+     [
+      [
+       "nypen",
+       "265.03",
+       "constitute a violation of this subdivision if such possession takes place in such person's home or place of business"
+      ]
+     ]
+    ],
+    "OH": [
+     "yes",
+     [
+      [
+       "oh29",
+       "2923.111",
+       "A person who is a qualifying adult shall not be required to obtain a concealed handgun license in order to carry in this state"
+      ]
+     ]
+    ],
+    "OK": [
+     "yes",
+     [
+      [
+       "ok21",
+       "1290.4",
+       "it shall be lawful for a citizen or lawful permanent resident, who can lawfully purchase or possess a firearm under state law, to carry or transport a concealed or unconcealed firearm"
+      ]
+     ]
+    ],
+    "OR": [
+     "permit",
+     [
+      [
+       "or16",
+       "166.250",
+       "Carries any firearm concealed upon the person"
+      ]
+     ]
+    ],
+    "PA": [
+     "permit",
+     [
+      [
+       "pa18",
+       "6106",
+       "carries a firearm concealed on or about his person, except in his place of abode or fixed place of business, without a valid and lawfully issued license"
+      ]
+     ]
+    ],
+    "RI": [
+     "permit",
+     [
+      [
+       "ri11",
+       "11-47-8",
+       "No person shall, without a license or permit issued as provided in §§ 11-47-11, 11-47-12, and 11-47-18, carry a pistol or revolver"
+      ]
+     ]
+    ],
+    "SC": [
+     "yes",
+     [
+      [
+       "sc23",
+       "23-31-215",
+       "must not be construed to prohibit the permitless transport or carrying of a firearm in a vehicle or on or about one's person, whether openly or concealed"
+      ]
+     ]
+    ],
+    "SD": [
+     "yes",
+     [
+      [
+       "sd23",
+       "23-7-7",
+       "does not impose a general prohibition on the carrying of a pistol without a permit"
+      ]
+     ]
+    ],
+    "TX": [
+     "yes",
+     [
+      [
+       "txpe",
+       "46.02",
+       "at the time of the offense: (A) is younger than 21 years of age"
+      ]
+     ]
+    ],
+    "UT": [
+     "yes",
+     [
+      [
+       "ut76",
+       "76-11-202",
+       "An actor commits unlawful carrying of a concealed firearm by an individual under 21 years old if: (a) the actor is younger than 21 years old"
+      ]
+     ]
+    ],
+    "VA": [
+     "permit",
+     [
+      [
+       "va18.2",
+       "18.2-308",
+       "If any person carries about his person, hidden from common observation, (i) any pistol, revolver"
+      ]
+     ]
+    ],
+    "VT": [
+     "yes",
+     [
+      [
+       "vt13",
+       "4003",
+       "A person who carries a dangerous or deadly weapon with the intent to injure another shall be imprisoned"
+      ]
+     ]
+    ],
+    "WA": [
+     "permit",
+     [
+      [
+       "wa9",
+       "9.41.050",
+       "a person shall not carry a pistol concealed on his or her person without a license to carry a concealed pistol"
+      ]
+     ]
+    ],
+    "WI": [
+     "permit",
+     [
+      [
+       "wi941",
+       "941.23",
+       "who carries a concealed and dangerous weapon is guilty of a Class A misdemeanor"
+      ]
+     ]
+    ],
+    "WV": [
+     "yes",
+     [
+      [
+       "wv61",
+       "61-7-7",
+       "Any person may carry a concealed deadly weapon without a license therefor who is: (1) At least 18 years of age"
+      ]
+     ]
+    ],
+    "WY": [
+     "yes",
+     [
+      [
+       "wy6",
+       "6-8-104",
+       "The person does not possess a permit issued under this section, but is a resident of the United States and otherwise meets the requirements"
+      ]
+     ]
+    ]
    }
   }
  }
