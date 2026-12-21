@@ -48,6 +48,7 @@ def load(path):
     return json.loads(s[s.index('=') + 1:])
 
 
+MODEL_TERMS = {'ar15', 'ak47', 'm16', 'b52', 'k12'}
 HYPH_SKIP = frozenset('a an at be by do go he if in is it me my no of on or so to up us we non pre post sub sec mid re jan feb mar apr may jun jul aug sep sept oct nov dec june july'.split())
 
 
@@ -58,6 +59,9 @@ def norm(s):
     s = re.sub(r'\[([a-z]+)\]([a-z])', r'\1\2', s)
     s = re.sub(r"(?<=\d)[’'`]s\b", '', s)
     s = re.sub(r"[’'`]", '', s)
+    s = re.sub(r'[\u2010\u2011\u2012\u2013\u2212]', '-', s)
+    s = re.sub(r'\b(ar|ak|m|b|k)[ -](15|47|16|52|12)s?\b',
+               lambda m: m[1] + m[2] if m[1] + m[2] in MODEL_TERMS else m[0], s)
     s = re.sub(r'\bnon-', 'non', s)
     s = re.sub(r'\b([a-z]{1,4})-(\d+[a-z]?)\b', lambda m: m.group(0) if m.group(1) in HYPH_SKIP else m.group(1) + m.group(2), s)
     return re.sub(r'[^a-z0-9]+', ' ', s)
@@ -165,7 +169,7 @@ def main():
             by = (r.get('by') or [[None, '', '', 0]])[0]
             overruled[c[0]] = [by[0], by[1], by[2], by[3], r.get('k') or 'Repudiated']
     ncase = 0
-    for cid in sorted(set(cs) | set(ab), key=lambda k: -(cinfo.get(k, [0] * 6)[5] or 0)):
+    for cid in sorted(set(cs) | set(ab), key=lambda k: (-(cinfo.get(k, [0] * 6)[5] or 0), k)):
         r = cinfo.get(cid)
         if not r:
             continue

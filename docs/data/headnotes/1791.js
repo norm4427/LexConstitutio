@@ -1,1 +1,1 @@
-window.HEADNOTES=window.HEADNOTES||{};Object.assign(window.HEADNOTES,{"scdb/1791-001":{"h":"West, Plf. in Err. versus Barnes, et al.\nBarnes, one of the defendants,","cite":"2 U.S. 401","cap":11748927}});
+window.HEADNOTES=window.HEADNOTES||{};Object.assign(window.HEADNOTES,{});

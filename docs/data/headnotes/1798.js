@@ -1,1 +1,1 @@
-window.HEADNOTES=window.HEADNOTES||{};Object.assign(window.HEADNOTES,{"scdb/1798-004":{"h":"' Lee (the Attorney General,) and lngerfoll,","cite":"3 U.S. 401","cap":11738167}});
+window.HEADNOTES=window.HEADNOTES||{};Object.assign(window.HEADNOTES,{});

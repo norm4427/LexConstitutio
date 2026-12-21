@@ -1,1 +1,1 @@
-window.HEADNOTES=window.HEADNOTES||{};Object.assign(window.HEADNOTES,{"scdb/1797-001":{"h":"Iredell and Chase, JuJlices,","cite":"3 U.S. 339","cap":11737088}});
+window.HEADNOTES=window.HEADNOTES||{};Object.assign(window.HEADNOTES,{});

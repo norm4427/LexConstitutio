@@ -36,12 +36,15 @@ CLASSIC_OCR_PREFIXES = (
     'affign', 'paffed', 'paffage', 'majfachuf', 'attornie', 'fettl', 'ftatute', 'fuppof',
 )
 CLASSIC_OCR_FIRST = frozenset(p[0] for p in CLASSIC_OCR_PREFIXES)
-CLASSIC_OCR_LITERALS = ('bevc-nue', 'sc-u', 't,_', 'judgés', 'ar sing', 'ar verdict', 'ar suit', 'ar subject')
+CLASSIC_OCR_LITERALS = ('bevc-nue', 'sc-u', 't,_', 'judgés')
+AR_FRAGMENT = re.compile(r'\bar (?:sing|verdict|suit|subject)\b')
 WORD_ALPHA_RX = re.compile(r'[a-z]+')
 
 
 def has_classic_ocr(t):
     tl = t.lower()
+    if AR_FRAGMENT.search(tl):
+        return True
     for lit in CLASSIC_OCR_LITERALS:
         if lit in tl:
             return True
@@ -148,13 +151,47 @@ def clean_vocab():
     return _VOCAB
 
 
+# Restrict spacing repairs to ordinary prose in scanned Reports. Avoid
+# dotted citations, web addresses and sentence breaks before capitals.
+_JOINED = re.compile(
+    r'(?<![\w./@-])(the|and|for|that|this|with|from|under|such|which|their|where|'
+    r'when|without|upon|between|into|than|more|only|merely|would|could|should)'
+    r'\.([a-z]{3,})(?![\w./@-])'
+)
+
+
+def repair_spacing(text):
+    return _JOINED.sub(r'\1 \2', text)
+
+
+# Some scans end in a partial line of appearances or procedural history.
+# Only cut at a complete sentence, never at a reporter abbreviation.
+_DANGLING = re.compile(r'(?:,|\s(?:and|the|of|a|in|to|that|for|with|from|by))$')
+_END = re.compile(r'(?<=[a-z]{3})[.?!](?=\s+[A-Z“"‘*])')
+
+
+def trim_fragment(text):
+    text = text.strip()
+    if not _DANGLING.search(text):
+        return text
+    ends = [m.end() for m in _END.finditer(text)
+            if not re.search(r'\b(?:Inc|Corp|Assn|Supp|Gen|Stat|Rev|Reg|Dept|Mass|Misc|Minn|Wash|Pet|Dec|Oct|Sept|Jan|Feb|Aug|Nov|Mar|Apr|Jun|Jul)\.$', text[:m.end()])]
+    if ends:
+        tail = text[ends[-1]:]
+        if len(tail) > 160 or re.search(r'\bHeld:|\n\s*(?:\d+\.|\([a-z]\))', tail):
+            return text
+        return text[:ends[-1]]
+    # Don't present a short, unfinished caption as a summary.
+    return '' if len(text) < 160 else text
+
+
 def strip_counsel(text):
     """Remove leaked counsel lines and 'The case is stated in the opinion.' tails from headnotes/syllabi."""
     if not text:
         return ''
     out = []
     for line in text.replace('\r', '').split('\n'):
-        s = line.strip()
+        s = repair_spacing(line.strip())
         if not s:
             continue
         # Cut off "THE case is stated in the opinion. Mr. ..." tail
@@ -178,7 +215,7 @@ def strip_counsel(text):
             continue
         if s:
             out.append(s)
-    return '\n'.join(out).strip()
+    return trim_fragment('\n'.join(out))
 
 
 def garble_reason(text, min_words=8):
@@ -300,6 +337,14 @@ def _test():
         if r:
             print('FAIL (expected good, got %s):' % r, s[:90])
             ok = False
+    assert strip_counsel("Where the.court and.the parties agreed.") == "Where the court and the parties agreed."
+    assert strip_counsel("See U.S.C. § 12 and https://the.court.gov.") == "See U.S.C. § 12 and https://the.court.gov."
+    assert trim_fragment("The judgment is reversed. Assistant Attorney General Mitchell,") == "The judgment is reversed."
+    assert not trim_fragment("Barnes, one of the defendants,")
+    assert trim_fragment("An appeal from the U.S. Court of Appeals.") == "An appeal from the U.S. Court of Appeals."
+    assert not has_classic_ocr("A particular subject or a popular singer.")
+    assert not has_classic_ocr("A similar suit involving the same rule.")
+    assert trim_fragment("The court affirmed. Held: The statute violates the") == "The court affirmed. Held: The statute violates the"
     # Counsel stripping
     c1 = "United States v. Jones, ante, 1, affirmed. THE case is stated in the opinion..Ab'. Solicitor General for plaintiff in error..Mr. James I. Bradfordfor defendant in error."
     assert strip_counsel(c1) == "United States v. Jones, ante, 1, affirmed.", strip_counsel(c1)

@@ -135,10 +135,13 @@
   }
 
   /* ------------------------------------------------------------ tokenizer (same as scripts/build_research_index.py) */
+  const MODEL_TERMS = new Set(['ar15', 'ak47', 'm16', 'b52', 'k12']);
   const HYPH_SKIP = new Set('a an at be by do go he if in is it me my no of on or so to up us we non pre post sub sec mid re jan feb mar apr may jun jul aug sep sept oct nov dec june july'.split(' '));
   const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
     .replace(/([a-z])\[([a-z]+)\]/g, '$1$2').replace(/\[([a-z]+)\]([a-z])/g, '$1$2')
     .replace(/(\d)[’'`]s\b/g, '$1').replace(/[’'`]/g, '')
+    .replace(/[\u2010\u2011\u2012\u2013\u2212]/g, '-')
+    .replace(/\b(ar|ak|m|b|k)[ -](15|47|16|52|12)s?\b/g, (m, a, b) => MODEL_TERMS.has(a + b) ? a + b : m)
     .replace(/\bnon-/g, 'non')
     .replace(/\b([a-z]{1,4})-(\d+[a-z]?)\b/g, (m, a, b) => HYPH_SKIP.has(a) ? m : a + b)
     .replace(/[^a-z0-9]+/g, ' ');
@@ -332,11 +335,11 @@
   const isAI = lab => /AI-generated/.test(lab);
   function marker(text, terms) {   // wrap the words that match the query
     const want = new Set(terms.map(t => t[0]));
-    return esc(text).replace(/[A-Za-z0-9’'\-]+/g, w => {
+    return esc(text).replace(/\b(?:AR 15|AK 47|M 16|B 52|K 12)s?\b|[A-Za-z0-9’'\u2010-\u2013\u2212\-]+/gi, w => {
       const t = tok(w);
       if (t.length === 1 && want.has(t[0])) return '<mark>' + w + '</mark>';
       if (t.length > 1 && t.some(x => want.has(x))) {
-        return w.replace(/[A-Za-z]{1,4}-\d+[A-Za-z]?/g, p => { const pt = tok(p); return pt.length === 1 && want.has(pt[0]) ? '<mark>' + p + '</mark>' : p; });
+        return w.replace(/\b[A-Za-z]{1,4}[\u2010-\u2013\u2212\-]\d+[A-Za-z]?\b/g, p => { const pt = tok(p); return pt.length === 1 && want.has(pt[0]) ? '<mark>' + p + '</mark>' : p; });
       }
       return w;
     });
