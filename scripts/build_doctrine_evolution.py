@@ -153,9 +153,8 @@ def unlig(s): return LIG.sub(lambda m: 'ff' if m.group(0) in ('ffi', 'ffl', 'ﬀ
 
 
 def usrep_label(t):
-    """(label, U.S. Reports page) from the top of a page of the bound volume; label None where it has no running head."""
+    """The opinion a page of the bound volume belongs to, from its running head; None where it has none."""
     top = ' '.join(t[:260].split())
-    num = re.match(r'(?:Cite as: \d+ U\. ?S\. \d+ \(\d{4}\) )?(\d{1,4})\b', top) or re.search(r' (\d{1,4})\b', top[:60])
     m = USREP_HEAD.search(top[:170])
     if not m: lab = None
     elif m.group(1):
@@ -165,7 +164,7 @@ def usrep_label(t):
     else:
         k = m.group(4)
         lab = ('dissent' if k == 'dissenting' else 'part' if 'dissenting' in k else 'concurrence', m.group(3).title())
-    return lab, int(num.group(1)) if num else None
+    return lab
 
 
 def pdf_pages(url):
@@ -188,11 +187,11 @@ def pdf_pages(url):
             import pypdf
             pages = [pg.extract_text() or '' for pg in pypdf.PdfReader(p).pages]
         out, lab = [], ('syllabus', '')
-        for t in pages:
+        first = int(re.search(r'usrep\d{3}(\d+)\.pdf$', url).group(1)) if is_usrep(url) else 0   # one file per case, page for page
+        for i, t in enumerate(pages):
             if is_usrep(url):
-                l2, pg = usrep_label(t)
-                lab = l2 or lab
-                out.append((lab, t, pg)); continue
+                lab = usrep_label(t) or lab
+                out.append((lab, t, first + i)); continue
             m = HEAD.search(t[:400])
             if m:
                 g = m.group(0)
@@ -218,6 +217,7 @@ def named(want, a):
 # where an opinion opens part-way down a page of the U.S. Reports: "JUSTICE STEVENS, with whom ... join, dissenting."
 OPENS = re.compile(rf"(?:CHIEF )?JUSTICE ({NAME})(?:, with whom [^.]{{5,300}}?joins?(?: [^.]{{0,120}}?)?)?, "
                    r"(concurring in part and dissenting in part|concurring in (?:the )?(?:judgment|result)|concurring|dissenting)", re.I)
+OPENS_BROKEN = re.compile(r'\n[^\n]{0,80}\b(?:concurring|dissenting)(?: in [^\n.]{3,40})?\.[ \t]*\n')
 
 
 def lab_ok(lab, want_k, want_a):
@@ -235,16 +235,21 @@ def check_usrep(pages, text, want_k, want_a):
         if lab[0] == 'syllabus': continue
         nxt = pages[i + 1][1] if i + 1 < len(pages) else ''
         nxt = nxt.split('\n\n', 3)[-1] if nxt else ''   # drop the next page's running head
-        for v in (t, t.rstrip() + '\n' + nxt[:1500]):
-            v = unlig(v)
-            r = find(re.sub(r'(\w)-[ \t]*\n\s*(?=[a-z])', r'\1', v), q) or find(re.sub(r'(\w)-[ \t]*\n\s*', r'\1-', v), q)
-            if r: break
+        def look(v): return find(re.sub(r'(\w)-[ \t]*\n\s*(?=[a-z])', r'\1', v), q) or find(re.sub(r'(\w)-[ \t]*\n\s*', r'\1-', v), q)
+        v = unlig(t)
+        r = look(v)
+        if not r and not look(unlig(nxt[:1500])):   # it may run onto the next page; one wholly on that page is found there
+            v = unlig(t.rstrip() + '\n' + nxt[:1500])
+            r = look(v)
         if not r: continue
         m = OPENS.search(v, 60)
         if m:   # the running head names only one of the two opinions on this page
             k = m.group(2).lower()
             lab = (pages[i - 1][0] if i else lab) if r[0] < m.start() else \
                 ('dissent' if k == 'dissenting' else 'part' if 'dissenting' in k else 'concurrence', m.group(1).title())
+        elif i and pages[i - 1][0] != lab:   # the head changed, and the scan broke up the line that opens the new opinion
+            m = OPENS_BROKEN.search(v, 60)
+            if m and r[0] < m.start(): lab = pages[i - 1][0]
         seen.append(lab)
         if lab_ok(lab, want_k, want_a): return (text, pg), None
     return None, (f'in the PDF but in {seen[0][0]} {seen[0][1]}' if seen else 'not in the PDF either')

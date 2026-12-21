@@ -6,6 +6,11 @@ PDF_CASES = {
     '2012/12-96': None,          # Shelby County: the Ginsburg dissent is run into Justice Thomas's concurrence
     '1900-1940/198us45': None,   # Lochner: the site's scan is garbled in places
     '1972/71-1332': None,        # Rodriguez: likewise, in the Marshall dissent
+    '1965/759': None,            # Miranda: the Harlan dissent is run into Justice Clark's opinion
+    '1988/88-155': None,         # Texas v. Johnson: no text on the site
+    '1989/88-1213': None,        # Smith: the opinions are run together
+    '2004/03-633': None,         # Roper: no text on the site
+    '2019/18-5924': 'https://www.supremecourt.gov/opinions/19pdf/18-5924_n6io.pdf',   # Ramos: run together
 }
 
 KINDS = [
