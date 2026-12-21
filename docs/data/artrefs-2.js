@@ -1,1 +1,0 @@
-window.ARTREFS_2={};
