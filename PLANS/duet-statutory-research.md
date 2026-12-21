@@ -180,7 +180,9 @@ panel and the History tab's linked Pub. L. numbers); site search for Title IX, O
 - **29 U.S.C. 701–718** (Rehabilitation Act, Title I) is missing from the site's U.S. Code outline (an existing
   `build_uscode.py` gap), so those sections don't show under the act.
 - **Acronyms** can collide (two acts can share initials); exact source names always rank first.
-- Defined terms are not cross-referenced yet.
+- Defined terms are found by wording ("the term … means"); a definition worded another way is missed, and the unit a
+  definition covers is read from its lead-in, so a definition "for purposes of this title" in a law whose title does not
+  match the Code's outline is applied to the whole act.
 - **States**: not built. Every state legislature site refused cloud connections on Dec 21, so state session-law metadata
   could not be checked from here. The model extends without change: a law id with a jurisdiction prefix
   (`il:pa-103-0001`), state code sections as `il/<chapter>/<section>`, and per-state credit parsers (Illinois prints
@@ -188,27 +190,79 @@ panel and the History tab's linked Pub. L. numbers); site search for Title IX, O
   California and New York print similar history lines). Illinois is the natural pilot because the site already has its
   compiled statutes.
 
+## Round 2 (Dec 21, after the owner asked for more): PR on duet/statutory-research-2, stacked on #141
+
+- **Names the Code's text uses.** References in Text notes ("The Civil Rights Act of 1964, referred to in subsec. (a),
+  is Pub. L. 88–352") name the law each section's text names. 872 names come from them (Sherman Act, Social Security
+  Act, Bank Secrecy Act, Federal Power Act, McKinney-Vento Homeless Assistance Act ...), kept only when the notes agree
+  on the law (at least 4 in 5 uses) and at least two notes use them, or one note for a law with no other name. Pieces of
+  other laws ("subchapter I of chapter 81 of title 5"), two laws in one phrase and "as amended" tails are skipped. Kind
+  `r` in the name list, ranked with titled parts, below short titles.
+- **Related acts tab** from the same notes: laws this act's sections name, and laws whose sections name this act
+  (Civil Rights Act of 1964: named by 68 laws; Social Security Act: names 77, named by 149).
+- **Act line under each Code section heading**: "Part of Title IX of the Education Amendments of 1972, § 901", with
+  "derived from" (R.S.), "restated from" (positive-law titles) or "added by".
+- **Defined terms.** `usc_credits.definitions()` reads "(b) The term “employer” means ..." with the unit its lead-in
+  names ("For the purposes of this subchapter", "In this subsection:"), about 35,700 terms in 1,650 acts. Each act page
+  has a Defined terms tab; each Code section page lists the defined terms its text uses from elsewhere in its act,
+  taking the definition whose Code unit is closest. A definition with no stated scope stays in its own section; in the
+  Revised Statutes and positive-law titles "this title/Act" stays within the Code chapter. Separate files
+  `usc/acts-terms/<n>.js` (7.4 MB), so act records stay the same size.
+- **Earlier text** links on the act's Sections tab for sections the statute-history pilot has (the full Code history
+  run is still the PC job in roadmap B9).
+- **Wilson Tariff Act fix**: a short-title note that names sections "of act Aug. 27, 1894" is the 1894 act's, not the
+  amending law's.
+- **State acts by name** (`scripts/build_state_acts.py`, `#/acts/states`, a State acts group in site search when the
+  query names a state). From each state code's own short-title sections; the unit each name covers comes from the code's
+  outline. A cloud run (only the shards holding short-title sections, about 2.3 GB fetched from the mirror) found 14,680
+  names in 48 codes (Illinois 2,538, Oklahoma 1,000, New Jersey 949 ...). On the PC the script reads every section of
+  every title, so codes that put the name in an untitled section (Florida's "Purposes; construction; title") gain more.
+  California gives few names because its sections have no headings. Session laws and their numbers are not linked:
+  each state's history lines need their own parser (Illinois "P.A. 97-1108", Texas "Acts 2003, 78th Leg., ch. 1276"),
+  which is the next state step.
+
+Decisions made without asking (round 2): a name from References in Text needs two agreeing notes unless the law has no
+other name; state acts load only on the state finder and for queries naming a state (a 1.5 MB file is too much for
+every search); a state act opens the part of the state code it names, not a page of its own, until session laws are
+parsed; site search shows state acts as their own group ("State acts"), never as Acts of Congress.
+
+Separate PR on duet/usc-outline-groups (base main, independent): `build_uscode.py` keeps sections that sit in an
+unnumbered grouping. The USLM puts 29 U.S.C. 701-718 ("General Provisions") in such a grouping before chapter 16's
+subchapters, so those 18 sections were missing from the outline, text and search. Any element that directly holds
+sections now becomes an outline node of kind `group`; notes and quoted content are never walked. Fixture test
+`tests/test_uscode_groups.py`. The real element name could not be checked from the cloud (uscode.house.gov refused);
+the fix does not depend on it, but the PC rebuild should be checked for 29 U.S.C. 701.
+
+Round 2 PC steps (after #141 and the round 2 PR merge; the outline PR can merge any time):
+1. `python scripts/build_uscode.py` (for the 29 U.S.C. 701-718 fix), then check `#/code/29/701` exists.
+2. `python scripts/build_acts.py --check` then `--upload` (now also uploads `acts-terms`).
+3. `python scripts/build_state_acts.py --check` then `--upload` (reads every state shard; a few minutes).
+4. Stamp and push.
+
 ## What is left, ranked by value
 
+Done in round 2: the 29 U.S.C. 701–718 outline gap, the act name under each Code section heading, defined terms,
+state act names.
+
 High value, lower effort:
-1. Add `build_acts.py --upload` to the weekly U.S. Code job (PC).
+1. Add `build_acts.py --upload` and `build_state_acts.py --upload` to the weekly U.S. Code job (PC).
 2. Popular Name Table on the PC (uscode.house.gov serves it as XML/HTML in the release download); feed it into
    `aliases.json`-style rows with source "Popular Name Table", which would name most of the remaining unnamed laws.
-3. Fix the 29 U.S.C. 701–718 outline gap in `build_uscode.py`.
-4. Show the act's name in the Code section header and in citing-case lists ("Title VII" next to 42 U.S.C. 2000e-2).
-5. Doctrines on act pages, once Antigravity item 28 (doctrines on statute and Code pages) is live: same data, one more
+3. Act names in citing-case lists ("Title VII" next to 42 U.S.C. 2000e-2 in a case's statutes cited).
+4. Doctrines on act pages, once Antigravity item 28 (doctrines on statute and Code pages) is live: same data, one more
    panel.
+5. Highlight defined terms inside the section text (now listed beside it).
 
 High value, higher effort:
-6. Defined terms: parse "the term X means" in definition sections into a per-act glossary and link the terms where they
-   appear in the act's sections.
+6. State session laws: per-state parsers of the history lines (Illinois P.A. numbers first), giving state act pages
+   like the federal ones.
 7. Classification tables (GovInfo has none; uscode.house.gov on the PC): exact Pub. L. section → Code section for every
    law since 1957, including uncodified and repealed sections, so amending laws get full crosswalks too.
 8. Rulemaking chain: Federal Register final rules → the CFR parts → the statute, with effective dates, and court
    decisions that vacated a rule (from the existing citing-case data, matched by the rule's FR citation).
 9. Enacted-law text on the site from GovInfo's Statutes at Large and Public and Private Laws USLM (2005 on), so the
    enacted section and today's Code section can be compared side by side.
-10. State session laws, Illinois first (see above), when a PC or allowed host can reach the state sources.
+10. State session-law text, when a PC or allowed host can reach the state legislature sites.
 
 Lower value:
 11. Bill numbers and sponsors for each public law (Congress.gov is refused from the cloud; GovInfo BILLSTATUS bulk data

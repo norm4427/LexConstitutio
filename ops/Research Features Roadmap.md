@@ -54,11 +54,12 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
     amended, the Statutes at Large cite and enacted-text link, amendment timeline, CFR parts and live Federal Register
     documents labelled by legal effect, citing cases and articles; a "Part of" panel on every Code section; Pub. L.
     numbers linked across the Code pages; acts in site and Code search (Title IX, Obamacare, RFRA, Section 1983,
-    Pub. L. 92-318). Left, highest value first: PC build and upload, then the weekly job (S); the Popular Name Table
-    on the PC (S); the 29 U.S.C. 701-718 outline gap (S); act names in Code headers and citing lists (S); defined terms
-    (M); classification tables for full act-to-Code crosswalks (M, PC); the rulemaking chain with vacated rules (M);
-    enacted text beside today's Code text (L); state session laws, Illinois first (L, needs state sites the cloud
-    can't reach); bill numbers and sponsors (M, PC); private laws (S, low value).
+    Pub. L. 92-318). Round 2 (Dec 21): names from References in Text notes, Related acts, defined terms, an act line
+    on each Code section, state act names from 48 state codes (#/acts/states), 29 U.S.C. 701-718 outline fix. Left,
+    highest value first: PC builds and uploads, then the weekly job (S); the Popular Name Table on the PC (S); act
+    names in citing lists (S); defined terms highlighted in the text (S); state session laws, Illinois P.A. first (M);
+    classification tables for full act-to-Code crosswalks (M, PC); the rulemaking chain with vacated rules (M);
+    enacted text beside today's Code text (L); bill numbers and sponsors (M, PC); private laws (S, low value).
 
 ## C. New free sources (from the Dec 18 Westlaw inventory check)
 
