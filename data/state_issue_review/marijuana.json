@@ -120,11 +120,11 @@
     },
     {
       "state": "ID",
-      "cite": "Idaho Code",
-      "stance": "none",
+      "cite": "Idaho Code §§ 37-2701(u), 37-2732(e)",
+      "stance": "hold",
       "quote": "",
-      "note": "Searched the site's full copy of the Idaho Code (chapter PDFs saved Oct. 17, 2026) for medical or adult-use marijuana or cannabis, low-THC and cannabidiol programs; found none. Latest history entry on the site: am. 2024, ch. 68, sec. 1, p. 334.] ARTICLE &lt.",
-      "url": "https://legislature.idaho.gov/statutesrules/idstat/"
+      "note": "The Idaho Code search found possession penalties and an industrial hemp exception. Senate Concurrent Resolution 127 discusses a possible 2026 medical cannabis initiative. Its final status could not be verified from legislative records.",
+      "url": "https://legislature.idaho.gov/statutesrules/idstat/title37/t37ch27/sect37-2732/"
     },
     {
       "state": "IL",
@@ -136,18 +136,18 @@
     },
     {
       "state": "IN",
-      "cite": "Ind. Code",
+      "cite": "Ind. Code § 35-48-4-11 and ch. 24-4-22",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Indiana Code (2026) for medical or adult-use marijuana or cannabis, low-THC and cannabidiol programs; found none. Low-THC hemp extract (IC 24-4-22) is sold to anyone and is not a medical program.",
-      "url": "https://iga.in.gov/laws/ic/downloads"
+      "note": "Searched the 2026 Indiana Code for medical cannabis, medical marijuana, cannabidiol and low-THC hemp. Article 35-48 penalizes marijuana possession. Chapter 24-4-22 regulates retail sales of low-THC hemp extract without creating a patient program.",
+      "url": "https://iga.in.gov/ic/2026/Title_35/Article_48.pdf#page=49"
     },
     {
       "state": "KS",
       "cite": "Kan. Stat. Ann. § 21-5706(d)",
       "stance": "hold",
       "quote": "It shall be an affirmative defense to prosecution under this section arising out of a person's possession of any cannabidiol treatment preparation",
-      "note": "Only an affirmative defense for cannabidiol preparations with limited THC, not a program. Decide whether this counts as a low-THC medical program. Latest history entry on the site: L. 2019, ch. 67, § 2.",
+      "note": "Kansas provides an affirmative defense to a possession charge for qualifying patients and parents or guardians of qualifying minors. A defense alone does not establish lawful possession. A separate authorization has yet to be verified.",
       "url": "https://www.ksrevisor.gov/statutes/chapters/ch21/021_057_0006.html"
     },
     {
@@ -219,7 +219,7 @@
       "cite": "Miss. Code Ann. § 41-137-1 et seq.",
       "stance": "hold",
       "quote": "",
-      "note": "Site has only the July 2020 historical edition (not the official code), which predates the Mississippi Medical Cannabis Act (2022). Check the official code; the expected answer is medical.",
+      "note": "The available July 2020 code predates the 2022 Mississippi Medical Cannabis Act. Current patient protections could not be verified from the legislature.",
       "url": "https://www.legislature.ms.gov/"
     },
     {
@@ -232,10 +232,10 @@
     },
     {
       "state": "NC",
-      "cite": "N.C. Gen. Stat. § 90-94.1",
-      "stance": "hold",
-      "quote": "",
-      "note": "Only a hemp-extract exemption for intractable epilepsy (less than 0.9% THC). Decide whether this counts as a low-THC medical program. Latest history entry on the site: 2018-36, s. 1.",
+      "cite": "N.C. Gen. Stat. § 90-94.1(b)-(c)",
+      "stance": "medical",
+      "quote": "an individual may possess or use hemp extract, and is not subject to the penalties described in this Chapter",
+      "note": "Limited to qualifying caregivers treating intractable epilepsy. They must keep a certificate of analysis near the extract. It must contain less than 0.9% THC, at least 5% CBD by weight and no other psychoactive substance.",
       "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_90/GS_90-94.1.html"
     },
     {
@@ -323,7 +323,7 @@
       "cite": "35 P.S. § 10231.101 et seq.",
       "stance": "hold",
       "quote": "",
-      "note": "The Medical Marijuana Act is unconsolidated and is not in the site's Pennsylvania code. Check the official text; the expected answer is medical.",
+      "note": "The available consolidated code omits the Medical Marijuana Act. Its current patient protections could not be checked against the separate text of the act.",
       "url": "https://www.palegis.us/statutes/unconsolidated"
     },
     {
@@ -336,11 +336,11 @@
     },
     {
       "state": "SC",
-      "cite": "S.C. Code Ann. §§ 44-53-1810 to -1840",
-      "stance": "hold",
-      "quote": "",
-      "note": "Only cannabidiol for certain epilepsy patients and clinical trials. Decide whether this counts as a low-THC medical program. Latest history entry on the site: 2014 Act No. 221 (S.1035), SECTION 2, eff June 2, 2014.",
-      "url": "https://www.scstatehouse.gov/code/t44c053.php"
+      "cite": "S.C. Code Ann. § 44-53-110(27)(b)(vi)",
+      "stance": "medical",
+      "quote": "contains nine-tenths of one percent or less of tetrahydrocannabinol and more than fifteen percent of cannabidiol",
+      "note": "The marijuana definition excludes qualifying preparations for certain severe epilepsy patients and their caregivers with written certification from a South Carolina physician. The clinical trial exception is separate.",
+      "url": "https://www.scstatehouse.gov/code/t44c053"
     },
     {
       "state": "SD",
@@ -355,7 +355,7 @@
       "cite": "Tenn. Code Ann. § 39-17-402",
       "stance": "hold",
       "quote": "",
-      "note": "Site has only the May 2021 historical edition (not the official code). Tennessee allows only limited cannabis oil; check the current official code.",
+      "note": "The available May 2021 code cannot establish which cannabis oils and medical conditions qualify today.",
       "url": "https://www.capitol.tn.gov/"
     },
     {
@@ -403,7 +403,7 @@
       "cite": "Wis. Stat. § 961.32(2m)(b)",
       "stance": "hold",
       "quote": "An individual may possess a cannabidiol product if the individual has certification stating that the individual possesses a cannabidiol product to treat a medical condition",
-      "note": "Cannabidiol only, with a physician certification. Decide whether this counts as a low-THC medical program. Latest history entry on the site: 2019 a. 68.",
+      "note": "The available provision addresses physician certification for cannabidiol. Whether it currently extends to preparations containing THC remains unverified.",
       "url": "https://docs.legis.wisconsin.gov/document/statutes/961.32"
     },
     {
@@ -416,11 +416,11 @@
     },
     {
       "state": "WY",
-      "cite": "Wyo. Stat.",
+      "cite": "Wyo. Stat. §§ 35-7-1031(c), 35-7-1063, 35-7-1064",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Wyoming Statutes (2026 Budget Session) for medical or adult-use marijuana or cannabis, low-THC and cannabidiol programs; found none.",
-      "url": "https://www.wyoleg.gov/stateStatutes/StatutesDownload"
+      "note": "Searched Title 35 for marijuana, marihuana, medical cannabis, hemp extract and cannabidiol. The exceptions for FDA-approved drugs, qualifying hemp and overdose immunity do not establish a medical marijuana program.",
+      "url": "https://wyoleg.gov/statutes/compress/title35.pdf#page=334"
     }
   ]
 }

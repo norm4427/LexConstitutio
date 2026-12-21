@@ -6,7 +6,7 @@
 .em-tile span { font-size: 13px; color: var(--ink-2); }
 .em-tile small { font-size: 12px; color: var(--ink-3); }
 .em-filter { margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 6px; }
-.em-filter a { font-size: 13px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); text-decoration: none; }
+.em-filter a { font-size: 13px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .em-filter a.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 .em-list { list-style: none; padding: 0; margin: 0; }
 .em-row { border-top: 1px solid var(--line); padding: 12px 0; }
@@ -14,7 +14,7 @@
 .em-h .muted-line { font-weight: 400; font-size: 12.5px; }
 .em-ask { font-size: 14px; color: var(--ink-2); margin: 4px 0; }
 .em-meta { list-style: none; padding: 0; margin: 4px 0 0; font-size: 13px; color: var(--ink-3); display: grid; gap: 2px; }
-.em-chip { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
+.em-chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
 .em-chip.ok { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 .em-chip.no { background: var(--bg-sunk); }
 .em-chip.us { font-weight: 500; color: var(--ink-3); }

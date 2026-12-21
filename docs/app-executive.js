@@ -59,8 +59,8 @@
       app.innerHTML = `<div class="rd-wrap"><div class="reader">${crumb}<h1>${esc(heading)}</h1>
         <p class="publine">${kind === 'Volume page' ? '' : label(r.book)+' · '+r.date+' · '}${kind} · <a href="${esc(url)}">Source PDF ↗</a></p>
         <p class="attrib">Historical material. OCR can misread words and dates. Verify against the scan before quoting.</p>${nav}
-        ${Object.keys(links).length ? '<h3>References detected in this text</h3>'+Object.entries(links).map(([name,href]) =>
-          `<a class="tag" href="${esc(href)}">${esc(name)}</a>`).join(' ') : ''}
+        ${Object.keys(links).length ? '<h3>References detected in this text</h3><div class="tags">'+Object.entries(links).map(([name,href]) =>
+          `<a class="tag" href="${esc(href)}">${esc(name)}</a>`).join('')+'</div>' : ''}
         <div class="reader-body">${text.map(p => '<p style="overflow-wrap:anywhere">'+esc(p)+'</p>').join('')}</div></div></div>`;
     } catch {
       if (hash === location.hash) app.innerHTML = crumb+'<p>Unable to load this entry.</p>';

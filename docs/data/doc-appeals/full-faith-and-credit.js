@@ -1,0 +1,1 @@
+window.DOC_APPEALS_D=window.DOC_APPEALS_D||{};window.DOC_APPEALS_D["full-faith-and-credit"]={"id":"full-faith-and-credit","n":2,"rows":[["ca7",2013,2709459,"Michael DeGuelle v. Kristen Camilli","2013-08-01","No. 12-2541",0,2],["ca5",2010,71546,"Adar v. Smith","2010-03-05","597 F.3d 697",0,2]]};

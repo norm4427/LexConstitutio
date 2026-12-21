@@ -13,15 +13,58 @@ def read(name):
 
 
 class Readers(unittest.TestCase):
+    def test_executive_supplement(self):
+        source = DATA.parents[1] / "data/executive"
+        posted = json.loads((source / "posted.json").read_text(encoding="utf8"))
+        entries = read("executive/recent")
+        rows = {r["id"]: r for r in read("executive/index")["rows"] if r["book"] == "recent"}
+        self.assertEqual(set(entries), set(rows))
+        self.assertEqual(len(entries), len(posted))
+        for path, date, title in posted:
+            key = "recent-" + path.split("/")[-2]
+            self.assertEqual(entries[key]["url"], "https://www.justice.gov" + path)
+            self.assertEqual((rows[key]["date"], rows[key]["title"]), (date, title))
+            self.assertTrue(all(entries[key]["text"]))
+        self.assertIn("#/corner/constitution?c=a2s2c2", entries["recent-1385406"]["links"].values())
+        volume = read("executive/ag-1")
+        for suffix, page in (("486828", 228), ("1086536", 481), ("1592371", 695)):
+            key = "ag-1-" + suffix
+            entry = volume[key]
+            self.assertEqual(entry["kind"], "Opinion")
+            self.assertTrue(entry["url"].endswith(f"001.pdf#page={page}"))
+            self.assertEqual("\n\n".join(entry["text"]), (source / (key + ".txt")).read_text(encoding="utf8").strip())
+            self.assertIn("WM. WIRT", entry["text"][-1])
+
+    def test_reviewed_decisions_match_reader(self):
+        from scripts.decision_below import canon, reviewed
+
+        links = read("sc-below")
+        cases = {c["id"]: c for c in read("scotus")["cases"]}
+        expected = list(reviewed())
+        self.assertEqual(len(links), len(expected))
+        for us, court, cites, party in expected:
+            with self.subTest(us=us):
+                matches = [key for key in links
+                           if canon(cases[key].get("cit") or "") == canon(us)
+                           and canon(party) in canon(cases[key]["n"])]
+                self.assertEqual(len(matches), 1)
+                self.assertEqual(links[matches[0]][:2], [court, cites[0]])
+
     def test_lower(self):
+        from scripts.decision_below import state_routes
+
+        routes = state_routes()
+        self.assertTrue(routes)
         links = read("sc-below")
         self.assertFalse(links.keys() & read("sc-lower")["c"].keys())
         self.assertEqual(links["1965/759"][2], 1297557)
         self.assertEqual(links["1962/155"][2], 4968043)
+        self.assertEqual(links["1983/83-712"][3], "#/state-court/nj/1983/2372587")
+        self.assertEqual(links["2004/03-923"][3], "#/state-court/il/2003/3134982")
         for court, citation, cluster, local in links.values():
             self.assertTrue(court and citation)
             self.assertTrue(cluster is None or isinstance(cluster, int) and cluster > 0)
-            self.assertTrue(local is None or local.startswith("#/state-court/"))
+            self.assertEqual(local, routes.get(str(cluster)))
 
     def test_catalog(self):
         data = read("executive/index")
