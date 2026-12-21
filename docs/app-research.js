@@ -331,7 +331,7 @@
 
   /* ---------------------------------------------------------------- articles lookup */
   let ART = null;
-  const arts = () => ART || (ART = new Map(((window.CL_DATA && window.CL_DATA.articles) || []).map(a => [a.id, a])));
+  const arts = () => ART || (window.CL_DATA ? (ART = new Map(window.CL_DATA.articles.map(a => [a.id, a]))) : new Map());
   const journals = () => new Map(((window.CL_DATA && window.CL_DATA.journals) || []).map(j => [j.id, j.name]));
   const topicNames = () => new Map(((window.CL_DATA && window.CL_DATA.topics) || []).map(t => [t.id, t.name]));
   const csvCell = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';

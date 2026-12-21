@@ -1,7 +1,7 @@
 """Argument maps for the Argument map view on doctrine pages (#/doctrines/<id>?by=arguments). Read by
 build_argument_maps.py, which checks every quotation word for word against the opinion text before writing
-docs/data/argument-maps.js. Pilot (Dec 20, 2026): one landmark clash each for four doctrines. Picks, claims and
-summaries by Claude; the page labels every one AI.
+docs/data/argument-maps/<doctrine>.js. Picks, claims and summaries by Claude; the page labels every one AI. The four
+pilot maps (Dec 20, 2026) are in this file; the rest are in scripts/argmaps/, one module per subject.
 
 An argument map lays out the competing answers to one question the Court decided, the arguments each side made
 (sorted by kind), and which argument answers which. It sits beside "How the test changed" (doctrine_evolution.py):
@@ -19,7 +19,8 @@ M[doctrine id] = [MAP(id, question, case, context, held, sides, later)]
             claim    the argument in one sentence (AI)
             quotes   the opinion's own words that make it (Q, as in doctrine_evolution.py)
             answers  ids of arguments on another side that this one responds to (the page links them both ways)
-  later     (evolution step id, sentence): what became of the question, linked to "How the test changed" (AI)
+  later     (evolution step id, sentence[, case ids]): what became of the question (AI). The step is linked to "How the
+            test changed"; use None for a doctrine without that view. The cases, if any, are linked after the sentence
 
 A quote is Q(case id, text, opinion), exactly as in doctrine_evolution.py, plus one more opinion kind:
 'judgment:Name' for an opinion concurring in the judgment only (checked as a concurrence by that Justice). The
@@ -27,30 +28,8 @@ build also requires the Justice named in the pick to be the author of the opinio
 of the Justices who joined it.
 """
 
-KINDS = [
-    ('text', 'Text and principle'),
-    ('history', 'History'),
-    ('structure', 'Structure and the courts’ role'),
-    ('precedent', 'Precedent'),
-    ('facts', 'The facts and the record'),
-    ('consequences', 'Purposes and consequences'),
-]
-
-
-def Q(cid, text, who=''):
-    return (cid, text, who)
-
-
-def A(id, kind, claim, quotes, answers=()):
-    return dict(id=id, k=kind, t=claim, q=list(quotes), ans=list(answers))
-
-
-def SIDE(id, label, who, summary, args):
-    return dict(id=id, t=label, who=who, s=summary, args=list(args))
-
-
-def MAP(id, question, case, context, held, sides, later=None):
-    return dict(id=id, t=question, c=case, s=context, held=held, sides=list(sides), later=later)
+from argmaps.parts import KINDS, PDF_CASES, Q, A, SIDE, MAP   # noqa: F401 (KINDS and PDF_CASES are read by the build)
+from argmaps import structure, rights
 
 
 M = {}
@@ -544,3 +523,8 @@ M['affirmative-action'] = [MAP(
     later=('sffa', 'Students for Fair Admissions (2023) held race-conscious admissions at Harvard and North Carolina '
                    'unconstitutional, adopting much of the dissents\' reasoning without formally overruling Grutter.'),
 )]
+
+# ---------------------------------------------------------------------------------------------------------------
+for _mod in (structure, rights):
+    for _did, _maps in _mod.M.items():
+        M.setdefault(_did, []).extend(_maps)

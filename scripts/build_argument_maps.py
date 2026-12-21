@@ -1,11 +1,12 @@
-"""Build docs/data/argument-maps.js: the Argument map view on doctrine pages (#/doctrines/<id>?by=arguments), which
+"""Build docs/data/argument-maps/<doctrine>.js, one file per doctrine: the Argument map view on doctrine pages (#/doctrines/<id>?by=arguments), which
 lays out the competing answers to one question the Court decided, each side's arguments sorted by kind (text,
 history, structure, precedent, facts, consequences) and which argument answers which. Picks, claims and summaries live
-in argument_maps.py (written by Claude; the page labels every one AI).
+in argument_maps.py and argmaps/ (written by Claude; the page labels every one AI).
 
 Every quotation is checked word for word with the same code as the evolution view (build_doctrine_evolution.check):
 against the opinion text the site serves (docs/data/op/ in the repo, or the R2 mirror), in the opinion the pick names,
-with the Court's PDF for the cases listed in doctrine_evolution.PDF. On top of that check, this build requires the
+with a PDF of the decision (the Library of Congress copy of the U.S. Reports, or the Court's own) for the cases listed in
+PDF_CASES (argmaps/parts.py) or doctrine_evolution.PDF. On top of that check, this build requires the
 Justice named in a pick to be the author of the opinion that holds the words: a shard heads a dissent "Justice Stevens,
 with whom Justice Souter, Justice Ginsburg, and Justice Breyer join", and the plain check would accept Breyer there.
 'judgment:Name' (concurring in the judgment) is checked as a concurrence by that Justice.
@@ -23,7 +24,7 @@ import argument_maps as AM
 import build_doctrine_evolution as BE
 
 ROOT, DATA = BE.ROOT, BE.DATA
-OUT = os.path.join(DATA, 'argument-maps.js')
+OUT = os.path.join(DATA, 'argument-maps')
 ALLOW_PENDING, PROBE = '--allow-pending' in sys.argv, '--probe' in sys.argv
 KINDS = [k for k, _ in AM.KINDS]
 problems = BE.problems   # shared with the quotation check, so its findings land in the same list
@@ -37,11 +38,11 @@ def first_author(o):
 def author_ok(cid, text, want_k, want_a):
     """True when an opinion of the named kind whose (first-named) author is want_a holds the words. Cases whose
     scan runs every opinion together, cases checked against the Court's PDF, and opinions of the Court pass."""
-    if not want_k or want_k in ('plurality', 'own') or cid in getattr(BE.DE, 'PDF', {}): return True
+    if not want_k or want_k in ('plurality', 'own') or cid in AM.PDF_CASES: return True
     d = BE.opinion(cid)
     if not d or len(d['ops']) == 1: return True
     for o in d['ops']:
-        if not BE.who_ok(o, want_k, want_a) or BE.plain(want_a) not in first_author(o): continue
+        if not BE.who_ok(o, want_k, want_a) or not BE.named(want_a, first_author(o)): continue
         joined = '\n'.join(p[0] for p in o['p'] if isinstance(p, list) and p and isinstance(p[0], str))
         if BE.find(joined, text): return True
     return False
@@ -55,7 +56,7 @@ def check(where, q):
     n = len(problems)
     row = BE.check(where, (cid, text, who))
     if not row: return None
-    if not author_ok(cid, text, want_k, want_a):
+    if row[7] != 'pdf' and not author_ok(cid, text, want_k, want_a):
         problems.append(f'{where}: {BE.S[cid]["n"]}: the words are not in an opinion written by {want_a}: {text[:60]}…')
         return None
     if judgment: row[1] = 'judgment'
@@ -64,12 +65,16 @@ def check(where, q):
 
 
 def main():
+    for cid in AM.PDF_CASES:   # the U.S. Reports copy at the Library of Congress, or the Court's own PDF
+        url = AM.PDF_CASES[cid] or BE.S[cid].get('pdf') or ''
+        if not url.startswith(('https://tile.loc.gov/', 'https://www.supremecourt.gov/')): problems.append(f'PDF_CASES: no PDF for {cid}')
+        else: BE.DE.PDF.setdefault(cid, url)
     ev = BE.load('doctrine-evolution')['d']
     doctrines = {d['id'] for d in BE.load('doctrines')['d']}
-    cases, docs, n_args = {}, {}, 0
+    docs, n_args, n_maps = {}, 0, 0
     for did, maps in AM.M.items():
         if did not in doctrines: problems.append(f'{did}: no such doctrine in doctrines.js')
-        out = []
+        out, cases, pend0 = [], {}, len(BE.pending)
         for m in maps:
             where = f'{did}/{m["id"]}'
             if m['c'] not in BE.S: problems.append(f'{where}: no case {m["c"]}'); continue
@@ -94,16 +99,20 @@ def main():
                 sides.append({'id': s['id'], 't': s['t'], 'who': s['who'], 's': s['s'], 'args': args})
             later = None
             if m['later']:
-                step, txt = m['later']
+                step, txt = m['later'][:2]
+                also = list(m['later'][2]) if len(m['later']) > 2 else []
                 st = next((x for x in (ev.get(did) or {}).get('steps', []) if x['id'] == step), None)
-                if not st: problems.append(f'{where}: later step {step} is not in doctrine-evolution.js for {did}')
-                later = [step, st['t'] if st else '', txt]
+                if step and not st: problems.append(f'{where}: later step {step} is not in doctrine-evolution.js for {did}')
+                later = [step or '', st['t'] if st else '', txt, also]
             out.append({'id': m['id'], 't': m['t'], 'c': m['c'], 's': m['s'], 'held': m['held'], 'sides': sides, 'later': later})
-            used = {m['c']} | {q[0] for s in sides for a in s['args'] for q in a['q']}
+            used = {m['c']} | {q[0] for s in sides for a in s['args'] for q in a['q']} | set(later[3] if later else ())
             for cid in used:
+                if cid not in BE.S: problems.append(f'{where}: no case {cid}'); continue
                 c = BE.S[cid]
                 cases[cid] = [c['n'], c.get('cit') or '', c.get('y') or 0, BE.holding(cid), cid in BE.LOCAL or cid in BE.R2]
-        docs[did] = out
+            n_maps += 1
+        docs[did] = {'generated': datetime.date.today().isoformat(), 'pending': len(BE.pending) - pend0, 'kinds': AM.KINDS,
+                     'cases': cases, 'maps': out}
 
     # the app shows the tab only for doctrines in its ARGMAPS list; keep the two in step
     m = re.search(r'const ARGMAPS = new Set\(\[([^\]]*)\]\)', open(BE.APP, encoding='utf-8').read())
@@ -121,12 +130,24 @@ def main():
     if BE.pending and not ALLOW_PENDING:
         print('pending quotations: nothing written (run where the opinion text is reachable, or pass --allow-pending)'); sys.exit(1)
     if PROBE: print('probe: nothing written'); sys.exit(0)
-    doc = {'generated': datetime.date.today().isoformat(), 'pending': len(BE.pending),
-           'src': 'Opinion text: Caselaw Access Project (Harvard Law School Library) and supremecourt.gov; holdings: supremecourt.gov or Oyez',
-           'kinds': AM.KINDS, 'cases': cases, 'd': docs}
-    open(OUT, 'w', encoding='utf-8').write('window.ARGUMENT_MAPS=' + json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + ';')
-    print(f'wrote {os.path.relpath(OUT, ROOT)} ({os.path.getsize(OUT):,} bytes): {len(docs)} doctrines, '
-          f'{sum(len(v) for v in docs.values())} maps, {sum(BE.checked.values())} quotations')
+    os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT):   # a doctrine taken out of the picks
+        if f[:-3] not in docs: os.remove(os.path.join(OUT, f))
+    total = changed = 0
+    for did, doc in docs.items():
+        p = os.path.join(OUT, did + '.js')
+        var = 'ARGMAP_' + did.replace('-', '_')
+        # an unchanged map keeps its file and its "Updated" date
+        if os.path.exists(p):
+            t = open(p, encoding='utf-8').read()
+            old = json.loads(t[t.index('=') + 1:].rstrip(';'))
+            if dict(old, generated='') == json.loads(json.dumps(dict(doc, generated=''))): doc['generated'] = old['generated']
+        t = f'window.{var}=' + json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + ';'
+        if not os.path.exists(p) or open(p, encoding='utf-8').read() != t:
+            open(p, 'w', encoding='utf-8').write(t); changed += 1
+        total += len(t.encode('utf-8'))
+    print(f'wrote {os.path.relpath(OUT, ROOT)}/: {len(docs)} doctrines ({changed} changed, {total:,} bytes), '
+          f'{n_maps} maps, {sum(BE.checked.values())} quotations')
 
 
 if __name__ == '__main__':

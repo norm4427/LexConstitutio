@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1932-8"]=[{"id":"wvlr-2012","t":"Constitutional Law--Zoning Board of Appeals--Dispensing Power","a":["Donald M. Hutton"],"j":"wvlr","v":38,"i":4},{"id":"wvlr-2027","t":"Constitutional Law--Income Tax--Husband and Wife as Taxable Unit","a":["Bernard Sclove"],"j":"wvlr","v":38,"i":3}];

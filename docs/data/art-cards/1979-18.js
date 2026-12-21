@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1979-18"]=[{"id":"arklr-2209","t":"Administrative Searches and the Fourth Amendment's Warrant Requirement.","a":["John McKay"],"j":"arklr","v":32,"i":4},{"id":"connlr-2442","t":"Immunity Under 42 U.S.C Section 1983: A Benefit to the Public? \"Sparks v. Duval County Ranch Co.\".","a":["Robert D'Angelo"],"j":"connlr","v":12,"i":1}];
