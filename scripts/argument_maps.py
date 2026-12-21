@@ -29,7 +29,7 @@ of the Justices who joined it.
 """
 
 from argmaps.parts import KINDS, PDF_CASES, Q, A, SIDE, MAP   # noqa: F401 (KINDS and PDF_CASES are read by the build)
-from argmaps import structure, rights, first_amendment, criminal
+from argmaps import structure, rights, first_amendment, criminal, federalism
 
 
 M = {}
@@ -525,6 +525,6 @@ M['affirmative-action'] = [MAP(
 )]
 
 # ---------------------------------------------------------------------------------------------------------------
-for _mod in (structure, rights, first_amendment, criminal):
+for _mod in (structure, rights, first_amendment, criminal, federalism):
     for _did, _maps in _mod.M.items():
         M.setdefault(_did, []).extend(_maps)
