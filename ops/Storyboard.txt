@@ -120,7 +120,7 @@ Items 26-28 come from the Dec 21 "Making existing features work better" doc (ide
    both directions agree. Small, sharded per-doctrine files. Status: ready to start
 28. Doctrines on statute and U.S. Code pages (antigravity/statute-doctrines): docs/data/doctrine-statutes.js ties 25
    doctrines to statutes (42 U.S.C. § 1983 under State action), but only doctrine pages read it. Add a Doctrines panel
-   to the statute page and the U.S. Code section page that item 6 (one statute page, live) joined. Status: ready to start
+   to the statute page and the U.S. Code section page that item 6 (one statute page, live) joined. Status: implemented on branch antigravity/statute-doctrines (ready for PR)
 
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; added Dec 21 from the

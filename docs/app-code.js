@@ -722,8 +722,10 @@
           ${cr || J ? '' : `<li><a class="t" href="https://www.ecfr.gov/search?search%5Bquery%5D=${encodeURIComponent(t + ' U.S.C. ' + k)}" target="_blank" rel="noopener">Search the eCFR for it ↗</a></li>`}
         </ul></div>
         ${J || cr ? '' : '<div class="panel code-splits" id="code-splits" hidden></div>'}
+        ${statPage && !J && !cr ? '<div class="panel" id="code-doctrines" hidden></div>' : ''}
       </aside></div></div>`;
     if (!J && !cr) mountSplits(document.getElementById('code-splits'), t, k);
+    if (statPage && !J && !cr) mountDoctrines(document.getElementById('code-doctrines'), statPage.id);
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
     mountCurated(t, k, gov, cr, J);
     if (!cr && !J) {
@@ -765,6 +767,24 @@
   /* Circuit splits about this section (data/split-links.js, scripts/build_split_links.py): splits whose question or sides
      cite the section ("28 U.S.C. § 2254", "§ 1983"), and splits about a major statute (#/statutes) whose page leads with
      this section ("Title IX" on 20 U.S.C. § 1681). Unresolved first, newest first; the rest are a link away. */
+  function mountDoctrines(el, sid) {
+    if (!el || !sid) return;
+    const here = location.hash;
+    Promise.all([C.loadData('doctrine-statutes', 'DOCTRINE_STATUTES'), C.loadData('doctrines-index', 'DOCTRINES_INDEX')]).then(([DS, DI]) => {
+      if (location.hash !== here || !el.isConnected || !DS || !DS.d || !DI || !DI.d) return;
+      const dname = new Map(DI.d.map(r => [r[0], r[1]]));
+      const hits = [];
+      for (const [did, rows] of Object.entries(DS.d)) {
+        const m = rows.find(r => r[0] === sid);
+        if (m && dname.has(did)) hits.push([did, dname.get(did), (m[3] || []).length]);
+      }
+      if (!hits.length) return;
+      hits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
+      el.hidden = false;
+      el.innerHTML = `<h4>Doctrines</h4><div class="tags" style="margin-bottom:6px">${hits.map(([did, nm]) => `<a class="tag" href="#/doctrines/${esc(did)}">${esc(nm)}</a>`).join('')}</div>
+        <p class="attrib" style="margin:6px 0 0">Constitutional doctrines whose landmark cases construe this statute.</p>`;
+    }).catch(() => {});
+  }
   function mountSplits(el, t, k) {
     if (!el) return;
     const key = `${t}/${k}`;
