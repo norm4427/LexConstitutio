@@ -623,25 +623,33 @@
      its citation percentile and more by its first author, so the page is drawn at once. viewArticle draws it again with
      related articles when the list arrives. The file is picked by the FNV-1a hash of the id, as in the build script. */
   const articleShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
+  // resolves true once the page is drawn from the small file; false sends the router to the full list
   function articlePreview(id, token) {
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading the article…</p></div>';
     const k = articleShard(id);
-    loadData('art/' + k, 'ART_S_' + k).then(D => {
+    return loadData('art/' + k, 'ART_S_' + k).then(D => {
       const r = D && D[id];
-      if (!r || token !== routeToken || haveArticles) return;
+      if (!r || token !== routeToken || haveArticles) return !!r && token !== routeToken;
       const a = Object.assign({ a: [], tp: [], kw: [] }, r);
       a._t = a.t.toLowerCase();
       viewArticle(id, a);
-    }).catch(() => {});   // no small file: the spinner stays until the full list arrives
+      return !!a._x;   // an older file without related articles: draw again in full when the list arrives
+    }).catch(() => false);
+  }
+  // the related articles worked out ahead of time (scripts/article_related.py), drawn as LexResearch.relatedArticles does
+  function relatedFromShard(rel) {
+    if (!rel.length) return '';
+    return `<h2>Related articles</h2><ul class="mini-list rc-rel">${rel.map(([id, t, au, j, y, c, why]) => `<li><a class="t" href="#/article/${encodeURIComponent(id)}">${esc(t)}</a><div class="m">${esc(au || 'Author not listed')} · ${esc(journalById[j]?.name || '')}${y ? ' · ' + y : ''}${c != null ? ' · ' + fmt(c) + ' citations' : ''}</div><div class="m rc-why">${esc(why)}</div></li>`).join('')}</ul>
+        <p class="muted-line" style="font-size:12px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index.</p>`;
   }
   function viewArticle(id, pre) {
     const a = pre || byId.get(id);
     if (!a) return viewNotFound();
     const j = journalById[a.j];
-    const rel = pre ? [] : related(a);
+    const rel = pre || a._rel ? [] : related(a);
     const moreBy = pre ? (a._mb || []).map(([bid, t, bj, y]) => ({ id: bid, t, j: bj, y }))
       : a.a.length ? (authorIndex.get(normName(a.a[0]))?.items || []).filter(b => b !== a).slice(0, 4) : [];
-    app.innerHTML = `<div class="${pre ? '' : 'fade-in'}"><div class="article"${pre ? ' id="art-preview" aria-busy="true"' : ''}>
+    app.innerHTML = `<div class="${pre ? '' : 'fade-in'}"><div class="article"${pre ? ` id="art-preview"${a._x ? '' : ' aria-busy="true"'}` : ''}>
       <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="${hashFor('search', { j: a.j })}">${esc(j?.name)}</a>${a.y ? `<span>/</span><span>${a.y}</span>` : ''}</div>
         <h1>${esc(a.t)}</h1>
@@ -665,7 +673,7 @@
         ${a.kw.length ? `<h2>Keywords</h2><div class="tags">${a.kw.map(k => `<a class="tag" href="${hashFor('search', { q: '"' + k + '"' })}">${esc(k)}</a>`).join('')}</div>` : ''}
         ${a.dj?.length ? '<div id="article-doctrines" hidden></div>' : ''}
         <div id="art-ai" hidden></div>
-        <div id="art-related">${rel.length ? `<h2>Related articles</h2><div class="cards">${rel.map(b => card(b)).join('')}</div>` : ''}</div>
+        <div id="art-related">${a._rel ? relatedFromShard(a._rel) : rel.length ? `<h2>Related articles</h2><div class="cards">${rel.map(b => card(b)).join('')}</div>` : ''}</div>
         </div>
         <div class="tab-pane" data-pane="cit" hidden>
         <div id="art-ftcites" hidden></div>
@@ -713,7 +721,7 @@
         el.hidden = false;
       }).catch(() => {});
     }
-    if (window.LexResearch && !pre) LexResearch.relatedArticles(a, document.getElementById('art-related'));   // shared cases, topics and citers (app-research.js)
+    if (window.LexResearch && !pre && !a._rel) LexResearch.relatedArticles(a, document.getElementById('art-related'));   // shared cases, topics and citers (app-research.js)
     document.getElementById('article-csl').onclick = () => LexResearch.downloadArticles([a]);
     let mode = 'bb';
     app.querySelectorAll('[data-cite]').forEach(b => b.addEventListener('click', () => {
@@ -732,15 +740,19 @@
     app.querySelectorAll('.art-tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
       app.querySelectorAll('.art-tabs [data-tab]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
       app.querySelectorAll('.article .tab-pane').forEach(x => { x.hidden = x.dataset.pane !== b.dataset.tab; });
+      if (b.dataset.tab === 'cit') citations();
     }));
     // articles with no real abstract get a local-model summary (scripts/local_llm_abstracts.py), labelled as such
-    loadData('ab-ai', 'AB_AI').then(M => {
+    // a record from the article's small file (data/art/, _x) carries its AI abstract and enrich entry, so the two
+    // site-wide files are not downloaded
+    const abAi = () => a._x ? Promise.resolve({ [a.id]: a._ai }) : loadData('ab-ai', 'AB_AI');
+    abAi().then(M => {
       const t = M && M[a.id], el = document.getElementById('ab-ai');
       if (!t || !el) return;
       el.innerHTML = `<section class="ai-brief" aria-label="AI-generated summary"><div class="ai-warn" role="note"><b>AI-generated summary</b><span>May contain errors; not the author's abstract. Checked against the article's text. Rely on the article itself.</span></div><p>${esc(t)}</p></section>`;
       el.hidden = false; const n = document.getElementById('no-abs'); if (n) n.hidden = true;
     }).catch(() => {});
-    Promise.all([loadData('enrich', 'ENRICH'), loadData('ab-ai', 'AB_AI').catch(() => null)]).then(([E, M]) => {
+    Promise.all([a._x ? { [a.id]: a._en } : loadData('enrich', 'ENRICH'), abAi().catch(() => null)]).then(([E, M]) => {
       const r = E && E[a.id], el = document.getElementById('art-ai');
       if (!r || !el) return;
       // the article's own abstract (or an AI summary above) is shown: only the tags remain here, so the summary isn't repeated
@@ -752,15 +764,31 @@
       el.hidden = false;
     }).catch(() => {});
     const tok = routeToken;
-    // nearest neighbours by shared citations and what they cite (app-scholar-map.js; loads when the Citations tab opens)
-    loadScriptOnce('app-scholar-map.js').then(() => tok === routeToken && window.LexScholarMap.mountArticle(document.getElementById('art-nbrs'), a)).catch(() => {});
-    // code sections the article's full text cites (scripts/article_statutes.py, rendered by app-code.js)
-    const artStat = loadScriptOnce('app-code.js').then(() => tok === routeToken && window.LexCode.mountArticle(document.getElementById('art-statutes'), a)).catch(() => {});
-    Promise.all([articleMentions(a), articleWorksCited(a), articleRefLinks(a), artStat]).then(() => {
-      if (tok !== routeToken) return;
-      const e1 = document.getElementById('art-mentions'), e2 = document.getElementById('art-ftcites'), e3 = document.getElementById('art-statutes'), e4 = document.getElementById('art-oarefs'), em = document.getElementById('cit-empty');
-      if (em && e1 && e2 && e1.hidden && e2.hidden && (!e3 || e3.hidden) && (!e4 || e4.hidden)) em.hidden = false;
-    });
+    // The Citations tab names other articles and cases, so it needs the article list and the case list. A page drawn
+    // from the article's small file (data/art/) loads them only when the tab is opened.
+    let citDone = false;
+    function citations() {
+      if (citDone) return;
+      citDone = true;
+      const pane = app.querySelector('.article [data-pane="cit"]');
+      let wait = null;
+      if (!haveArticles && pane) { wait = document.createElement('p'); wait.className = 'muted-line'; wait.setAttribute('role', 'status'); wait.textContent = 'Loading citations…'; pane.prepend(wait); }
+      ensureArticles(true).then(() => {
+        if (wait) wait.remove();
+        if (tok !== routeToken) return;
+        const A = byId.get(a.id) || a;
+        // nearest neighbours by shared citations and what they cite (app-scholar-map.js; loads when the Citations tab opens)
+        loadScriptOnce('app-scholar-map.js').then(() => tok === routeToken && window.LexScholarMap.mountArticle(document.getElementById('art-nbrs'), A)).catch(() => {});
+        // code sections the article's full text cites (scripts/article_statutes.py, rendered by app-code.js)
+        const artStat = loadScriptOnce('app-code.js').then(() => tok === routeToken && window.LexCode.mountArticle(document.getElementById('art-statutes'), A)).catch(() => {});
+        Promise.all([articleMentions(A), articleWorksCited(A), articleRefLinks(A), artStat]).then(() => {
+          if (tok !== routeToken) return;
+          const e1 = document.getElementById('art-mentions'), e2 = document.getElementById('art-ftcites'), e3 = document.getElementById('art-statutes'), e4 = document.getElementById('art-oarefs'), em = document.getElementById('cit-empty');
+          if (em && e1 && e2 && e1.hidden && e2.hidden && (!e3 || e3.hidden) && (!e4 || e4.hidden)) em.hidden = false;
+        });
+      }).catch(() => { if (wait) wait.textContent = 'Citations could not load. Open the tab again to retry.'; citDone = false; });
+    }
+    if (haveArticles) citations();
   }
   // Supreme Court cases and indexed articles named in an article's title, abstract and keywords (the full text sits behind
   // the repositories' download protection, so it is not scanned)
@@ -5110,8 +5138,7 @@
     // an article page draws at once from its own small file and is drawn again in full when the article list arrives
     if (seg[0] === 'article' && !haveArticles) {
       const token = routeToken, id = decodeURIComponent(seg.slice(1).join('/'));
-      articlePreview(id, token);
-      ensureArticles(true).then(() => { if (token === routeToken) viewArticle(id); }).catch(() => {
+      articlePreview(id, token).then(done => done || ensureArticles(true).then(() => { if (token === routeToken) viewArticle(id); })).catch(() => {
         if (token !== routeToken || document.getElementById('art-preview')) return;
         app.innerHTML = '<div class="prose"><h1>Could not load articles</h1><button class="btn btn-primary" id="retry-load">Try again</button></div>';
         document.getElementById('retry-load').onclick = route;

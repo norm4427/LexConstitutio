@@ -4,7 +4,9 @@ An article page needs data/articles.js (about 11 MB gzipped, about a minute on a
 draw anything. This writes each article's own record from docs/data/articles.js, with its citation percentile for its
 decade (as app.js ensureArticles computes it) and a few more articles by its first author, into 256 small files,
 docs/data/art/<xx>.js, picked by the FNV-1a hash of the article id (the same function as build_case_shards.py and app.js
-articleShard). app.js draws the article page from it at once and fills in related articles when articles.js arrives.
+articleShard). app.js draws the whole Summary tab from it: the record also carries its related articles (_rel, from
+article_related.py, with the few fields the list shows), its AI tags and summary from data/enrich.js (_en) and its
+AI abstract from data/ab-ai.js (_ai). _x marks a record built this way. Only the Citations tab still needs articles.js.
 
 Each file is one line, window.ART_S_<xx> = {"<article id>": {...}, ...}; values are copied unchanged from articles.js
 (no new text). Writes only files whose content changed. scripts/stamp.sh runs it, so it follows every change to
@@ -12,6 +14,8 @@ articles.js:
     python scripts/build_article_shards.py
 """
 import collections, json, os, re
+
+from article_related import compute as related_articles
 
 SRC, OUT, N = 'docs/data/articles.js', 'docs/data/art', 256
 
@@ -49,9 +53,31 @@ def main():
     for a in A:
         for n in a.get('a') or []:
             by_author[norm_name(n)].append(a)
+    def window_obj(path):
+        try:
+            t = open(path, encoding='utf-8').read()
+        except FileNotFoundError:
+            return {}
+        return json.loads(t[t.index('=') + 1:].rstrip().rstrip(';'))
+    enrich, ab_ai = window_obj('docs/data/enrich.js'), window_obj('docs/data/ab-ai.js')
+    by_id = {a['id']: a for a in A}
+    rel = related_articles(A)
     shards = {format(i, '02x'): {} for i in range(N)}
     for a in A:
         rec = dict(a)
+        if rel is not None:
+            rec['_x'] = 1
+        if a['id'] in enrich:
+            rec['_en'] = enrich[a['id']]
+        if a['id'] in ab_ai:
+            rec['_ai'] = ab_ai[a['id']]
+        rl = []
+        for bid, why in (rel or {}).get(a['id'], []):
+            b = by_id[bid]
+            rl.append([bid, b['t'], ', '.join((b.get('a') or [])[:2]), b['j'], b.get('y'),
+                       b.get('c') if b.get('c') is not None and not b.get('rv') and not b.get('cx') else None, why])
+        if rl:
+            rec['_rel'] = rl
         if a['id'] in pct:
             rec['_pct'] = pct[a['id']]
         if a.get('a'):
