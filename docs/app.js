@@ -434,7 +434,7 @@
     const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Topics</span></div>
-        <h1>Topics</h1><p>Five areas and ${topics.filter(t => t.parent).length} subtopics. Browse by area, then narrow to a subtopic. An article can appear under more than one.</p>${articleTabs('topics')}</div>
+        <h1>Topics</h1><p>Five areas and ${topics.filter(t => t.parent).length} subtopics. Browse by area, then narrow to a subtopic. An article can appear under more than one. Also see <a href="#/working-papers">new SSRN working papers →</a></p>${articleTabs('topics')}</div>
       <section class="section" style="padding-top:28px"><div class="topic-grid">${parents.map(p => topicCard(p, maxChild)).join('')}</div></section>
     </div>`;
   }
@@ -730,7 +730,7 @@
     document.getElementById('save-article').addEventListener('click', e => { toggleSave(a.id); e.currentTarget.textContent = saved.has(a.id) ? '★ Saved' : '☆ Save to my list'; });
     document.getElementById('read-article').addEventListener('click', e => { toggleRead(a.id); e.currentTarget.textContent = readSet.has(a.id) ? '✓ Read' : 'Mark as read'; });
     app.querySelectorAll('.art-tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
-      app.querySelectorAll('.art-tabs [data-tab]').forEach(x => x.classList.toggle('on', x === b));
+      app.querySelectorAll('.art-tabs [data-tab]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
       app.querySelectorAll('.article .tab-pane').forEach(x => { x.hidden = x.dataset.pane !== b.dataset.tab; });
     }));
     // articles with no real abstract get a local-model summary (scripts/local_llm_abstracts.py), labelled as such
@@ -933,6 +933,7 @@
       </aside>
     </div></div>`;
     bindPager(n => { location.hash = '#/author/' + key + '?page=' + n; });
+    mountFollow(app.querySelector('.author-card .author-head'), 'a', key, entry.name);
     const token = routeToken;
     loadData('author-info', 'AUTHOR_INFO').then(AI => {
       if (token !== routeToken) return;
@@ -1094,7 +1095,7 @@
   let routeToken = 0;
   function withData(specs, fn) {
     const token = routeToken;
-    if (!specs.every(([, g]) => window[g])) app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!specs.every(([, g]) => window[g])) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     Promise.all(specs.map(([n, g]) => loadData(n, g)))
       .then(ds => { if (token === routeToken) { fn(...ds); if (pendingScroll != null) { const yy = pendingScroll; pendingScroll = null; requestAnimationFrame(() => window.scrollTo({ top: Math.min(yy, document.documentElement.scrollHeight - innerHeight) })); } } })
       .catch(e => {
@@ -1293,10 +1294,11 @@
   /* ---- current docket */
   /* Cases: Supreme Court | Circuit courts (the circuit pages live in app-circuits.js) | State courts (app-state-courts.js) */
   function courtSwitch(active) {
-    return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a><a role="tab" href="#/circuits/compare" class="${active === 'compare' ? 'on' : ''}">Compare circuits</a><a role="tab" href="#/state-courts" class="${active === 'states' ? 'on' : ''}">State courts</a></div>`;
+    return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" aria-selected="${active === 'scotus'}" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" aria-selected="${active === 'circuits'}" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" aria-selected="${active === 'splits'}" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a><a role="tab" aria-selected="${active === 'compare'}" href="#/circuits/compare" class="${active === 'compare' ? 'on' : ''}">Compare circuits</a><a role="tab" aria-selected="${active === 'states'}" href="#/state-courts" class="${active === 'states' ? 'on' : ''}">State courts</a></div>`;
   }
   function scotusTabs(active) {
-    return courtSwitch('scotus') + `<div class="subtabs"><a href="#/docket" class="${active === 'docket' ? 'on' : ''}">Current docket</a><a href="#/emergency" class="${active === 'emergency' ? 'on' : ''}">Emergency docket</a><a href="#/petitions" class="${active === 'petitions' ? 'on' : ''}">Petitions</a><a href="#/scotus" class="${active === 'decided' ? 'on' : ''}">Decided cases</a><a href="#/overruled" class="${active === 'overruled' ? 'on' : ''}">Overruled</a><a href="#/search?type=mention&amp;court=scotus">Opinion search</a><a href="#/finder" class="${active === 'finder' ? 'on' : ''}">Case finder</a><a href="#/justices" class="${active === 'justices' ? 'on' : ''}">Justices</a><a href="#/stats" class="${active === 'stats' ? 'on' : ''}">Statistics</a><a href="#/arguments" class="${active === 'arguments' ? 'on' : ''}">Oral argument</a><a href="#/forecasts" class="${active === 'forecasts' ? 'on' : ''}">Forecast record</a><a href="#/library/court" class="${active === 'court' ? 'on' : ''}">Rules &amp; guides</a></div>`;
+    const t = (k, h, l) => `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${l}</a>`;
+    return courtSwitch('scotus') + `<nav class="subtabs" aria-label="Supreme Court">${t('docket', '#/docket', 'Current docket')}${t('emergency', '#/emergency', 'Emergency docket')}${t('petitions', '#/petitions', 'Petitions')}${t('decided', '#/scotus', 'Decided cases')}${t('overruled', '#/overruled', 'Overruled')}<a href="#/search?type=mention&amp;court=scotus">Opinion search</a>${t('finder', '#/finder', 'Case finder')}${t('justices', '#/justices', 'Justices')}${t('stats', '#/stats', 'Statistics')}${t('arguments', '#/arguments', 'Oral argument')}${t('forecasts', '#/forecasts', 'Forecast record')}${t('court', '#/library/court', 'Rules &amp; guides')}</nav>`;
   }
   const todayIso = () => new Date().toISOString().slice(0, 10);
   function docketStatus(e) {
@@ -1331,6 +1333,7 @@
           </div>`; }).join('')}</div>
         </div>`).join('') || '<div class="empty"><h3>No calendar published yet</h3></div>'}</div>
       </section>
+      <section class="section" style="padding-top:30px" id="oa-assignments"></section>
       <section class="section" style="padding-top:36px">
         <div class="section-head"><div><h2 style="font-size:26px">Cases</h2></div></div>
         <div class="suggest" style="margin:0 0 18px">${filters.map(([k, label, p]) => `<a class="chip ${f === k ? 'on' : ''}" href="${hashFor('docket', { f: k })}">${label} · ${K.cases.filter(p).length}</a>`).join('')}</div>
@@ -1342,6 +1345,73 @@
         </article>`; }).join('') || '<div class="empty"><h3>No cases in this group</h3></div>'}</div>
       </section>
     </div>`;
+    mountOpinionAssignments(document.getElementById('oa-assignments'), K, today);
+  }
+  function mountOpinionAssignments(el, K, today) {
+    if (!el || !K || !K.sittings || !K.sittings.length) return;
+    el.innerHTML = `<div class="section-head"><div><h2 style="font-size:26px">Who may be writing each opinion</h2><p>Per-sitting tally of decided majority authors and justices with no majority opinion from that sitting yet.</p></div></div><div class="loading" role="status"><span class="spinner"></span> Checking decided cases and votes…</div>`;
+    Promise.all([loadData('scotus', 'SCOTUS'), loadData('votes', 'VOTES'), loadData('justices', 'JUSTICES')]).then(([S, V, J]) => {
+      if (!el.isConnected) return;
+      const byDkPending = new Map((K.cases || []).map(e => [e.d, e]));
+      const byDkDecided = new Map((S.cases || []).filter(c => String(c.t) === String(K.term) && c.d).map(c => [c.d, c]));
+      const bench = (J.justices || []).filter(x => (x.roles || []).some(r => !r.end));
+      const authorOf = c => {
+        const vr = V && V.c && V.c[c.id];
+        if (!vr || !vr[2]) return null;
+        const maj = vr[2].find(([, role]) => role === 1);
+        if (!maj || !V.j || !V.j[maj[0]]) return null;
+        const [name, slug] = V.j[maj[0]];
+        return { name, slug, last: name.split(' ').pop(), vote: (vr[0] || vr[1]) ? `${vr[0]}–${vr[1]}` : '' };
+      };
+      const cards = K.sittings.map(s => {
+        const rows = [];
+        s.days.forEach(d => d.cases.forEach(dk => {
+          const dec = byDkDecided.get(dk), pend = byDkPending.get(dk);
+          const au = dec ? authorOf(dec) : null;
+          rows.push({ dk, date: d.date, dec, pend, au, argued: !!dec || !!(pend && pend.argued) || d.date <= today });
+        }));
+        const started = rows.some(r => r.argued);
+        const decidedRows = rows.filter(r => r.dec);
+        const authorCounts = new Map();
+        decidedRows.forEach(r => { if (r.au) authorCounts.set(r.au.slug, { ...r.au, n: ((authorCounts.get(r.au.slug) || {}).n || 0) + 1 }); });
+        const pendingCount = rows.filter(r => !r.dec).length;
+        const authorsList = [...authorCounts.values()].sort((a, b) => b.n - a.n || a.last.localeCompare(b.last));
+        const noMaj = started ? bench.filter(j => !authorCounts.has(j.id)) : [];
+        const badge = !started ? 'Upcoming' : `${rows.length} case${rows.length === 1 ? '' : 's'} · ${decidedRows.length} decided · ${pendingCount} awaiting`;
+        return `<div class="panel" style="margin:0 0 16px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px">
+            <h3 style="margin:0">${esc(s.label)} sitting</h3>
+            <span style="font-size:13px;color:var(--ink-3)">${esc(badge)}</span>
+          </div>
+          ${started ? `<div style="display:grid;gap:8px;margin-bottom:12px">
+            <div><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Majority authors so far</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">${authorsList.length ? authorsList.map(a => `<a class="chip on" href="#/justice/${encodeURIComponent(a.slug)}" style="white-space:normal">${esc(a.last)} · ${a.n}</a>`).join('') : '<span style="font-size:13px;color:var(--ink-3)">None decided yet</span>'}</div></div>
+            <div><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">No majority opinion from this sitting yet <span style="text-transform:none;letter-spacing:0">(inference)</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">${noMaj.length ? noMaj.map(j => `<a class="chip" href="#/justice/${encodeURIComponent(j.id)}" style="white-space:normal">${esc(j.last || j.name)}</a>`).join('') : '<span style="font-size:13px;color:var(--ink-3)">All sitting justices have written a majority opinion</span>'}</div></div>
+          </div>` : ''}
+          <div class="st-scroll"><table class="st-table">
+            <thead><tr><th style="text-align:left">Case</th><th>Argued</th><th style="text-align:left">Status / Majority author</th></tr></thead>
+            <tbody>${rows.map(r => {
+              const nm = (r.dec && r.dec.n) || (r.pend && r.pend.n) || `No. ${r.dk}`;
+              const href = r.dec ? `#/case/${esc(r.dec.id)}` : (r.pend ? `#/case/${esc(r.pend.id)}` : '');
+              const st = r.dec
+                ? `Decided ${esc(fmtDate(r.dec.dec))}${r.au ? ` · <a href="#/justice/${encodeURIComponent(r.au.slug)}">${esc(r.au.name)}</a>${r.au.vote ? ` (${esc(r.au.vote)})` : ''}` : ' · per curiam / author not listed'}`
+                : (r.argued ? 'Awaiting opinion' : 'Scheduled');
+              return `<tr>
+                <td style="text-align:left;min-width:180px">${href ? `<a href="${href}"><i>${esc(nm)}</i></a>` : esc(nm)} <span style="font-size:12px;color:var(--ink-3)">No. ${esc(r.dk)}</span></td>
+                <td style="white-space:nowrap">${esc(fmtDate(r.date))}</td>
+                <td style="text-align:left">${st}</td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table></div>
+        </div>`;
+      }).join('');
+      el.innerHTML = `<div class="section-head"><div><h2 style="font-size:26px">Who may be writing each opinion</h2><p>Per-sitting tally of decided majority opinions and active justices without one yet.</p></div></div>
+        <p style="display:block;color:var(--ink-3);font-size:13px;margin:-4px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2, var(--bg-2, transparent))"><strong>Inference from usual practice:</strong> The Court does not announce opinion assignments before a decision issues. In most sittings, the Chief Justice (or senior justice in the majority) assigns roughly one majority opinion to each justice before assigning a second, so justices listed as having no majority opinion yet are candidates to be writing one of the sitting’s remaining cases. Recusals, reassignments, per curiam decisions, and uneven sitting sizes mean this is an informal guide, not an official record or prediction.</p>
+        ${cards}`;
+    }).catch(() => {
+      if (el.isConnected) el.innerHTML = `<div class="empty"><h3>Opinion assignments unavailable</h3><p>Could not load decided cases and votes right now.</p></div>`;
+    });
   }
 
   /* ---- precedents: cases named in the Oyez summary, Oyez's related cases, and textual similarity */
@@ -1410,7 +1480,7 @@
     withData([['scotus', 'SCOTUS'], ['docket', 'DOCKET'], ['case_impact', 'CASE_IMPACT']], (S, K, I) => {
       // the Authorities index is optional: the case page renders without it
       const tk = routeToken;
-      Promise.all([loadData('auth-index', 'AUTH_INDEX').catch(() => null), loadData('parties-index', 'PARTIES_INDEX').catch(() => null), loadData('media-index', 'MEDIA_INDEX').catch(() => null), loadData('op-index', 'OPINION_INDEX').catch(() => null)])
+      Promise.all([loadData('auth-index', 'AUTH_INDEX').catch(() => null), loadData('parties-index', 'PARTIES_INDEX').catch(() => null), loadData('op-index', 'OPINION_INDEX').catch(() => null)])
         .then(([AI]) => { if (tk === routeToken) renderCase(S, id, K, I, AI, params); });
     });
     if (!full) casePreview(id, params);
@@ -1421,11 +1491,11 @@
      needs it (related decisions for a case the citation graph has none for), or by the next page that uses it. */
   function viewCaseLite(id, params) {
     const tk = routeToken, k = caseShard(id);
-    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     casePreview(id, params);
     const opt = (n, g) => loadData(n, g).catch(() => null);
     Promise.all([loadData('scotus-lite', 'SCOTUS_LITE'), loadData('docket', 'DOCKET'), opt('case/' + k, 'CASE_S_' + k),
-      opt('auth-index', 'AUTH_INDEX'), opt('parties-index', 'PARTIES_INDEX'), opt('media-index', 'MEDIA_INDEX'), opt('op-index', 'OPINION_INDEX')])
+      opt('auth-index', 'AUTH_INDEX'), opt('parties-index', 'PARTIES_INDEX'), opt('op-index', 'OPINION_INDEX')])
       .then(([L, K, D, AI]) => {
         if (tk !== routeToken) return;
         if (window.SCOTUS) return viewCase(id, params);   // another page brought the full list meanwhile
@@ -1674,14 +1744,25 @@
     el.innerHTML = `<section class="pa">
       ${parties.length ? `<h2>The parties</h2>${parties.map(([src, h]) => `${h}<p class="attrib">From ${src}.</p>`).join('')}` : ''}
       <h2>Argued by</h2>
-      ${argued.length ? `<ul class="pa-argued">${argued.map(a => `<li class="pa-${esc(a.side)}"><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></li>`).join('')}</ul>
+      ${argued.length ? `<ul class="pa-argued">${argued.map(a => { const sid = +c.t >= 2004 ? String(a.name || '').replace(/^\s*(?:by|general|mr\.?|ms\.?|mrs\.?|miss|dr\.?|prof\.?|hon\.?)\s+/i, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : ''; return `<li class="pa-${esc(a.side)}"><b>${sid ? `<a href="#/advocate/${esc(sid)}">${esc(a.name)}</a>` : esc(a.name)}</b><span>${esc(a.desc)}</span></li>`; }).join('')}</ul>
         <p class="attrib">${argued[0].src === 'tr' ? 'From the appearances page of the official argument transcript (supremecourt.gov).' : `From <a href="https://www.oyez.org/cases/${esc(c.id)}" target="_blank" rel="noopener">Oyez</a>.`}</p>`
         : `<p class="muted-line">${pend && !pend.argued ? 'Not yet argued.' : 'No record of the advocates for this case in the sources used here.'}</p>`}
       ${counsel.length ? `<h2>Counsel on the briefs</h2>
         <div class="pa-cols">${['pet', 'res'].map(k => bySide(k).length ? `<div><h3>${SIDE[k]}</h3><ul class="pa-counsel">${bySide(k).map(person).join('')}</ul></div>` : '').join('')}</div>
-        ${bySide('other').length ? `<details class="amici"><summary>${bySide('other').length} lawyer${bySide('other').length === 1 ? '' : 's'} for amici curiae and others</summary><ul class="pa-counsel">${bySide('other').map(person).join('')}</ul></details>` : ''}
+        ${bySide('other').length ? `<details class="amici"><summary>${bySide('other').length} lawyer${bySide('other').length === 1 ? '' : 's'} for amici curiae and others</summary><p style="margin:.4rem 0 .6rem;font-size:.86rem"><a class="link-arrow" href="#/amici">Browse frequent amicus filers →</a></p><ul class="pa-counsel">${bySide('other').map(person).join('')}</ul></details>` : ''}
         <p class="attrib">Counsel listed on the <a href="${esc(P.docket)}" target="_blank" rel="noopener">Supreme Court docket for No. ${esc(P.d)}</a>${P.also ? ` (and No. ${P.also.map(esc).join(', ')})` : ''}, with the firm or office the docket gives. Contact details are left out.</p>` : ''}
     </section>`;
+    if (bySide('other').length) {
+      Promise.all([loadScriptOnce('app-amici.js'), loadData('amici-index', 'AMICI_INDEX')]).then(([, ix]) => {
+        if (!el.isConnected || !window.LexAmici || !ix || !ix.list) return;
+        const known = new Set(ix.list.map(r => r[0]));
+        el.querySelectorAll('.amici .pa-counsel li em').forEach(em => {
+          const raw = em.textContent.replace(/^for\s+/i, '').trim();
+          const sl = window.LexAmici.slugFromParty(raw);
+          if (sl && known.has(sl)) em.innerHTML = `for <a href="#/amicus/${encodeURIComponent(sl)}">${esc(raw)}</a>`;
+        });
+      }).catch(() => {});
+    }
   }
   /* The table of authorities read from the opinion text (app-toa.js), at the top of the Authorities tab */
   function mountTOA(el, c, S, alive) {
@@ -1927,6 +2008,7 @@
           <p class="justice-years">${esc(j.born || '')}${j.died ? '–' + esc(j.died) : j.born ? ' (born)' : ''}</p>
           <dl class="kv">${j.roles.map(r => `<dt>${esc(r.pos)}</dt><dd>${esc(r.start || '')} – ${esc(r.end || 'present')}${r.appointer ? `<br><span class="muted-line" style="font-size:13px">Appointed by ${esc(r.appointer)}</span>` : ''}${apptLine(r)}</dd>`).join('')}${fjcRows(j)}
             <dt>Opinions written</dt><dd>${fmt(wrote.maj.length)} for the Court · ${fmt(wrote.con.length)} concurrence${wrote.con.length === 1 ? '' : 's'} · ${fmt(wrote.dis.length)} dissent${wrote.dis.length === 1 ? '' : 's'}<br><span class="muted-line" style="font-size:12px">Among the cases indexed on this site</span></dd></dl>
+          <div id="j-hearing" hidden></div>
           ${j.bio ? `<div class="prose-sm"><p>${esc(j.bio)}</p></div><p class="attrib">From Wikipedia${j.wiki ? ` (<a href="${esc(j.wiki)}" target="_blank" rel="noopener">full article</a>)` : ''}, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>` : ''}
         </div>
       </div>
@@ -1935,6 +2017,7 @@
         <div class="panel"><h4>Most-cited dissents</h4>${dis.length ? `<ol class="mini-list ranked">${dis.slice(0, 8).map(item).join('')}</ol>` : '<p class="muted-line">No written dissents among the cases indexed here.</p>'}</div>
       </div>
       <p class="attrib">Authorship from the Supreme Court Database (Spaeth et al.) and the Court's opinions. Ranked by later Supreme Court citations from the Caselaw Access Project (Harvard Law School Library), whose data runs to about 2020, and from CourtListener (Free Law Project) for later decisions.</p>
+      <div id="justice-doctrines"></div>
       <div id="justice-profile"></div>
       <div id="justice-argument"></div>
       <div id="justice-ratings"><p class="muted-line"><span class="spinner sm"></span> Loading ratings…</p></div>
@@ -1942,6 +2025,38 @@
     const tk = routeToken;
     /* words, questions and cut-ins at oral argument, Term by Term, October Term 2004 on (app-argument.js, data/argstats-terms.js) */
     { const el = document.getElementById('justice-argument'); loadScriptOnce('app-argument.js').then(() => { if (tk === routeToken && el.isConnected) window.LexArgument.mountJustice(el, j); }).catch(() => el.remove()); }
+    /* opinions by doctrine (computed live from wrote.maj/wrote.dis and docs/data/doctrines.js so every justice is covered) */
+    if (wrote.maj.length || wrote.dis.length) {
+      const del = document.getElementById('justice-doctrines');
+      const majSet = new Set(wrote.maj), disSet = new Set(wrote.dis);
+      loadData('doctrines', 'DOCTRINES').then(D => {
+        if (tk !== routeToken || !del || !del.isConnected || !D || !D.d) return;
+        const majHits = [], disHits = [];
+        for (const d of D.d) {
+          let nm = 0, nd = 0;
+          for (const [cid] of (d.cases || [])) { if (majSet.has(cid)) nm++; if (disSet.has(cid)) nd++; }
+          if (nm) majHits.push([d.id, d.name, nm]);
+          if (nd) disHits.push([d.id, d.name, nd]);
+        }
+        majHits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
+        disHits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
+        if (!majHits.length && !disHits.length) return;
+        const chips = arr => `<div class="chip-row" style="display:flex;flex-wrap:wrap;gap:6px">${arr.map(([did, dnm, cnt]) => `<a class="chip" style="white-space:normal;max-width:100%;line-height:1.3" href="#/doctrines/${esc(did)}">${esc(dnm)} <span class="muted-line" style="font-size:12px">${fmt(cnt)}</span></a>`).join('')}</div>`;
+        del.innerHTML = `<div class="panel"><h4>Opinions by doctrine</h4>
+          ${majHits.length ? `<div style="margin-bottom:${disHits.length ? '14px' : '0'}"><div class="muted-line" style="font-size:13px;font-weight:600;margin-bottom:6px">Wrote for the Court (${fmt(majHits.length)} doctrine${majHits.length === 1 ? '' : 's'})</div>${chips(majHits)}</div>` : ''}
+          ${disHits.length ? `<div><div class="muted-line" style="font-size:13px;font-weight:600;margin-bottom:6px">Wrote in dissent (${fmt(disHits.length)} doctrine${disHits.length === 1 ? '' : 's'})</div>${chips(disHits)}</div>` : ''}
+          <p class="attrib" style="margin:10px 0 0">Matched across the site’s doctrine pages. Select a doctrine to explore its leading cases, scholarship, and competing viewpoints.</p>
+        </div>`;
+      }).catch(() => {});
+    }
+    mountFollow(app.querySelector('.justice-head .justice-years'), 'j', j.id, j.name);
+    loadData('nomination-hearings', 'NOM_HEARINGS').then(H => {
+      const slot = document.getElementById('j-hearing');
+      const list = H && H.justices && H.justices[j.id];
+      if (tk !== routeToken || !slot || !list || !list.length) return;
+      slot.innerHTML = `<p style="display:block;font-size:13.5px;margin:8px 0 12px"><b>Confirmation hearing${list.length === 1 ? '' : 's'}:</b> ${list.map(h => `<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.label)} ↗</a>`).join(' · ')}<br><span style="font-size:12px;color:var(--ink-3)">Official transcript from the <a href="${esc(H.src)}" target="_blank" rel="noopener">GovInfo Supreme Court Nomination Hearings collection</a> (U.S. Government Publishing Office).</span></p>`;
+      slot.hidden = false;
+    }).catch(() => {});
     /* positions by doctrine, most-quoted passages, later treatment (app-justice-profile.js, data/justice-profiles/) */
     { const el = document.getElementById('justice-profile'); loadScriptOnce('app-justice-profile.js').then(() => { if (tk === routeToken && el.isConnected) window.LexJusticeProfile.mount(el, j, { V, S, I }); }).catch(() => el.remove()); }
     Promise.all([ext(), loadData('ratings', 'RATINGS'), isSitting(j) ? loadData('models', 'MODELS').catch(() => null) : Promise.resolve(null)])
@@ -2058,10 +2173,11 @@
         <div class="publine">${c.cit ? esc(c.cit) + ' · ' : ''}${c.dec ? 'Decided ' + esc(fmtDate(c.dec)) : 'October Term ' + esc(c.t)}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}${pend && pend.lower ? ' · from the ' + esc(pend.lower) : ''}</div>
         <div class="case-acts"><div id="case-cb" class="cb-case-row"></div><div id="case-cite"></div></div>
         <div id="case-overruled"></div>
+        <div id="case-override"></div>
         <div id="case-citator"></div>
         <div id="case-issues" class="cit-issues-row"></div>
         ${pend ? `<div class="pending-banner status-${docketStatus(pend).k}"><b>Pending</b><span>${esc(docketStatus(pend).label)}</span></div>` : ''}
-        ${TABS.length > 1 ? `<div class="subtabs case-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(tabHref(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>` : ''}
+        ${TABS.length > 1 ? `<div class="subtabs case-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(tabHref(k))}" data-tab="${k}" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>` : ''}
         ${adk || hasOp ? `<div class="case-panel" data-panel="authorities"${tab === 'authorities' ? '' : ' hidden'}>${hasOp ? '<div id="case-toa"><p class="muted-line"><span class="spinner sm"></span> Reading the opinion’s citations…</p></div>' : ''}${adk ? `<div id="case-au">${hasOp ? '<h2 class="au-h">In the merits briefs</h2>' : ''}<p class="muted-line"><span class="spinner sm"></span> Loading the authorities…</p></div>` : ''}</div>` : ''}
         ${hasMedia ? `<div class="case-panel" data-panel="media"${tab === 'media' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div>` : ''}
         ${hasParties ? `<div class="case-panel" data-panel="parties"${tab === 'parties' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Loading the parties and advocates…</p></div>` : ''}
@@ -2124,6 +2240,7 @@
         </dl><div id="case-below" hidden></div><div id="case-usc" hidden></div><div id="case-subj" hidden></div><div id="case-vote"></div></div>
         <div class="panel lrn-panel" id="case-doctrines" hidden></div>
         <div class="panel lrn-panel" id="case-learn" hidden></div>
+        <div class="panel" id="case-papers" hidden></div>
         <div class="panel" id="case-opinions" hidden><h4>Opinions</h4><ul class="mini-list"></ul></div>
         <div class="panel"><h4>Find articles</h4><a class="link-arrow" href="${hashFor('search', { q: '"' + c.n.replace(/\s*\(\d\)$/, '') + '"' })}">Search the index for this case →</a></div>
         <div class="panel lrn-panel" id="case-analogues" hidden></div>
@@ -2159,6 +2276,20 @@
     }
     mountCaseDoctrines(document.getElementById('case-doctrines'), c.id);   // doctrine pages that list the case (data/case-doctrines/)
     mountCaseLearn(document.getElementById('case-learn'), c.id);   // where the case is studied in Learning (data/learn-links.js)
+    if (+c.t >= 1970 && +c.t <= 1994) {
+      const slot = document.getElementById('case-papers');
+      loadData('justice-papers', 'JUSTICE_PAPERS').then(JP => {
+        if (!slot || !slot.isConnected || !JP) return;
+        const hit = JP.cases && JP.cases[c.id];
+        const inBlackmun = +c.t >= 1986 && +c.t <= 1993 && JP.blackmun && JP.blackmun.url;
+        if (!hit && !inBlackmun) return;
+        const links = [];
+        if (hit && hit.powell) links.push(`<li><a href="${esc(hit.powell[0])}" target="_blank" rel="noopener">Powell Papers case file ↗</a><div style="font-size:12px;color:var(--ink-3)">Washington &amp; Lee Univ. School of Law</div></li>`);
+        if (inBlackmun) links.push(`<li><a href="${esc(JP.blackmun.url)}" target="_blank" rel="noopener">Blackmun Papers archive (OT1986–1993) ↗</a><div style="font-size:12px;color:var(--ink-3)">Landing page only; legacy per-case PDF index links currently return 404.</div></li>`);
+        slot.innerHTML = `<h4>Justices’ papers</h4><ul class="mini-list">${links.join('')}</ul><p style="display:block;color:var(--ink-3);font-size:11.5px;margin:8px 0 0">External links only; neither archive states reuse terms.</p>`;
+        slot.hidden = false;
+      }).catch(() => {});
+    }
     if (+c.t >= 2021 && c.dec) {
       const slot = document.getElementById('case-revisions');
       loadData('opinion-revisions', 'OPINION_REVISIONS').then(records => {
@@ -2233,6 +2364,18 @@
     const ovPairs = () => { const ix = OVX ? ovIndex(OVX) : null; return { ob: (ix && ix.ob.get(c.id)) || [], ov: (ix && ix.ov.get(c.id)) || [] }; };
     function drawOvBanner() {
       const flag = document.getElementById('case-overruled');
+      loadData('overrides', 'OVERRIDES').then(OV => {
+        const el = document.getElementById('case-override');
+        const r = OV && OV.cases && OV.cases[c.id];
+        if (!el || !r || token !== routeToken) return;
+        const [law, cite, dt, url, uscs, summary, scope] = r;
+        const uLinks = (uscs || []).map(u => { const [t, k] = u.split('/'); return `<a href="#/code/${esc(t)}/${esc(k)}">${esc(t)} U.S.C. § ${esc(k)}</a>`; }).join(', ');
+        el.innerHTML = `<div class="code-hold" role="note" aria-label="Congressional response">
+          <h4>${esc(scope)} · <a href="${esc(url)}" target="_blank" rel="noopener">${esc(law)} ↗</a> <small>(${esc(cite)}, enacted ${esc(fmtDate(dt))})</small></h4>
+          <p>${esc(summary)}</p>
+          <p style="display:block;color:var(--ink-3);font-size:12.5px;margin:4px 0 0;line-height:1.45">${uLinks ? `Affected U.S. Code: ${uLinks} · ` : ''}Source: <a href="${esc(url)}" target="_blank" rel="noopener">GovInfo public law text ↗</a> (seed list: Christiansen &amp; Eskridge, 92 Tex. L. Rev. 1317 (2014)).</p>
+        </div>`;
+      }).catch(() => {});
       if (!flag || token !== routeToken || !OVX) return;
       const { ob, ov } = ovPairs();
       const more = ' <a class="ov-all" href="#/overruled">All overruled precedents →</a>';
@@ -2280,7 +2423,7 @@
     const oyezP = c.s === 1 ? Promise.resolve(null) : fetch(`https://api.oyez.org/cases/${c.id}`).then(r => r.ok ? r.json() : null).catch(() => null);
     const loaded = {};
     const showTab = k => {
-      app.querySelectorAll('.case-tabs [data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
+      app.querySelectorAll('.case-tabs [data-tab]').forEach(a => { const on = a.dataset.tab === k; a.classList.toggle('on', on); a.setAttribute('aria-selected', String(on)); });
       app.querySelectorAll('.case-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
       document.getElementById('case-article').classList.toggle('article-wide', !!k);
       document.getElementById('case-aside').hidden = !!k;
@@ -2313,8 +2456,11 @@
         // cases in the media index load their term's file; every case gets its case pages row regardless (and a file
         // that fails to load just leaves that row)
         const draw = M => { if (token === routeToken) renderMedia(el, M, c); };
-        if ((window.MEDIA_INDEX || []).includes(c.id)) loadScriptOnce(`data/media/${c.t}.js`).then(() => draw((window.MEDIA || {})[c.id])).catch(() => draw(null));
-        else draw(null);
+        loadData('media-index', 'MEDIA_INDEX').catch(() => []).then(MI => {
+          if (token !== routeToken) return;
+          if ((MI || []).includes(c.id)) loadScriptOnce(`data/media/${c.t}.js`).then(() => draw((window.MEDIA || {})[c.id])).catch(() => draw(null));
+          else draw(null);
+        });
       } else if (k === 'parties') {
         const el = app.querySelector('[data-panel="parties"]');
         const pp = (window.PARTIES_INDEX || []).includes(String(c.t)) ? loadScriptOnce(`data/parties/${c.t}.js`).then(() => (window.PARTIES || {})[c.id] || null).catch(() => null) : Promise.resolve(null);
@@ -3195,12 +3341,18 @@
   }
   /* A statute's legislative history: the enacting bill, its sponsor, and the key actions with the recorded votes
      (Congress.gov for laws since 1973, the Wikipedia infobox for older ones), and the public law as enacted. */
+  function cleanBillRef(bill, url) {
+    const m = /^\[(https?:\/\/\S+)\s+(.+)\]$/.exec(String(bill || '').trim());
+    if (m) return { label: m[2].trim(), url: url || m[1].trim() };
+    return { label: String(bill || '').trim(), url: url || '' };
+  }
   function statuteHistory(s) {
     const L = s.leg;
     if (!L || (!L.actions?.length && !L.plaw)) return '';
     const fromCg = L.src === 'congress';
+    const b = cleanBillRef(L.bill, L.url);
     const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
-    const head = [L.bill && (L.url ? `<a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.bill)}</a>` : esc(L.bill)) + (L.congress ? `, ${ord(L.congress)} Congress` : ''),
+    const head = [b.label && (b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.label)}</a>` : esc(b.label)) + (L.congress ? `, ${ord(L.congress)} Congress` : ''),
       L.sponsor && `sponsored by ${esc(L.sponsor)}`, L.title && fromCg && `“${esc(L.title)}”`].filter(Boolean).join(' · ');
     const rows = (L.actions || []).map(a => `<dt>${esc(fmtDate(a.d))}</dt><dd>${esc(a.t)}${a.v ? ` <b>${esc(a.v)}</b>` : ''}${a.url ? ` · <a href="${esc(a.url)}" target="_blank" rel="noopener">${/govtrack/.test(a.url) ? 'vote' : 'roll call'} ↗</a>` : ''}${a.cr ? ` · <a href="${esc(a.cr.url)}" target="_blank" rel="noopener" title="Congressional Record, daily edition">Cong. Rec. ${esc(a.cr.pages)} ↗</a>` : ''}</dd>`).join('');
     return `<h2>Legislative history</h2>
@@ -3231,6 +3383,7 @@
         <div class="prose-sm stat-body">${body}</div>
         <p class="attrib">Text adapted from the Wikipedia article <a href="${esc(s.wiki.url)}" target="_blank" rel="noopener">“${esc(s.wiki.title)}”</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.${s.link ? ` Statute text: ${esc(s.link.label)}.` : ''}</p>
         ${statuteHistory(s)}
+        <div id="st-landmark-leghist"></div>
         <h2>Notes of decisions <small>(${fmt(cs.length)} Supreme Court cases)</small></h2>
         ${cs.length ? `<p class="muted-line" style="margin-top:-6px">Ranked by later citations. ${s.coded ? `${fmt(s.coded)} turned on this statute according to the Supreme Court Database; the rest name it in their summaries.` : 'Cases whose summaries name this statute.'}</p>
           <ul class="stat-cases">${shown.map(c => { const m = I.c[c.id]; return `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a>${c.ds ? `<p>${esc(c.ds.length > 220 ? c.ds.slice(0, 220).replace(/\s+\S*$/, '') + '…' : c.ds)}</p>` : ''}${m ? `<em>${fmt(m[2])} later citations</em>` : ''}</li>`; }).join('')}</ul>
@@ -3243,7 +3396,7 @@
           ${s.publaw ? `<dt>Public law</dt><dd>${esc(s.publaw)}</dd>` : ''}
           ${s.stat ? `<dt>Statutes at Large</dt><dd>${esc(s.stat)}</dd>` : ''}
           ${s.link ? `<dt>Text</dt><dd><a href="${esc(s.link.url)}" target="_blank" rel="noopener">${esc(s.link.label)}</a></dd>` : ''}
-          ${s.leg && s.leg.bill ? `<dt>Bill</dt><dd>${s.leg.url ? `<a href="${esc(s.leg.url)}" target="_blank" rel="noopener">${esc(s.leg.bill)}</a>` : esc(s.leg.bill)}</dd>` : ''}
+          ${s.leg && s.leg.bill ? (() => { const b = cleanBillRef(s.leg.bill, s.leg.url); return `<dt>Bill</dt><dd>${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.label)}</a>` : esc(b.label)}</dd>`; })() : ''}
           ${s.leg && s.leg.plaw && (!s.link || s.leg.plaw.url !== s.link.url) ? `<dt>As enacted</dt><dd><a href="${esc(s.leg.plaw.url)}" target="_blank" rel="noopener">${esc(s.leg.plaw.label)}</a></dd>` : ''}
           <dt>Areas</dt><dd>${s.tags.map(t => `<a class="tag" href="${hashFor('statutes', { tag: t })}">${esc(statTagName(t))}</a>`).join(' ')}</dd>
         </dl></div>
@@ -3258,6 +3411,22 @@
       host.innerHTML = `<h3>Also naming this statute in the opinion <small>(${fmt(rows.length)} more Supreme Court cases)</small></h3>
         <p class="muted-line">Found by reading the opinion text: the majority opinion names the statute at least twice. Ranked by how often it does.</p>
         <ul class="stat-cases">${rows.slice(0, 15).map(([c, k]) => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a><em>names it ${k} times</em></li>`).join('')}</ul>`;
+    }).catch(() => {});
+    // pre-1994 GovInfo legislative history links (Public Papers, Statutes at Large, Serial Set finding aid)
+    loadData('landmark-leghist', 'LANDMARK_LEGHIST').then(LH => {
+      const host = document.getElementById('st-landmark-leghist');
+      const rec = host && LH && LH.statutes && LH.statutes[s.id];
+      if (!rec) return;
+      const items = [];
+      if (rec.bill && !(s.leg && s.leg.url)) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Bill</div><div><a href="${esc(rec.bill.url)}" target="_blank" rel="noopener">${esc(rec.bill.label)} ↗</a></div></div>`);
+      if (rec.stat && !(s.leg && s.leg.plaw)) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">As enacted</div><div><a href="${esc(rec.stat.url)}" target="_blank" rel="noopener">${esc(rec.stat.label)} ↗</a></div></div>`);
+      if (rec.ppp && rec.ppp.length) items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Presidential papers (${rec.yr})</div><div>${rec.ppp.map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)} ↗</a>`).join(' · ')}<div style="font-size:12px;color:var(--ink-3)">Signing and veto statements in the <i>Public Papers of the Presidents</i> (GovInfo).</div></div></div>`);
+      items.push(`<div style="margin:6px 0"><div style="font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em">Committee reports</div><div><a href="https://www.govinfo.gov/app/collection/serialset" target="_blank" rel="noopener">Congressional Serial Set (1817–1998, GovInfo) ↗</a></div></div>`);
+      host.innerHTML = `<div class="panel" style="margin:12px 0 18px">
+        <h3 style="margin-top:0">Pre-1994 official sources <span style="font-weight:400;font-size:13px;color:var(--ink-3)">(enacted ${rec.yr})</span></h3>
+        ${items.join('')}
+        <p style="display:block;color:var(--ink-3);font-size:12px;margin:8px 0 0">Links verified against GovInfo official sitemaps (<code>PPP</code>, <code>STATUTE</code>). Bound Congressional Record (<code>CRECB</code>) links are omitted because GovInfo currently indexes 1999–2018 only.</p>
+      </div>`;
     }).catch(() => {});
   }
   // hover blurbs: wrap the first mention of each statute in a link to its page with a two-sentence tooltip
@@ -3680,6 +3849,7 @@
       app.querySelectorAll('[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-' + a.dataset.sec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
       loadScriptOnce('app-clause-history.js').then(() => window.LexClauseHistory && LexClauseHistory.mount(clause.id)).catch(() => {});   // Drafting history section (1787 Convention)
       loadScriptOnce('app-clause-hub.js').then(() => window.LexClauseHub && LexClauseHub.mount(clause.id)).catch(() => {});   // Connected: doctrines, splits, pending cases, early laws
+      mountFollow(app.querySelector('#ac-panel .ac-panel-head'), 'k', clause.id, clause.name);
     }
     if (mode === 'dict') mountWordInspector(K);
   }
@@ -3885,7 +4055,7 @@
     return (window.LIB_CHS || {})[k] ? Promise.resolve(window.LIB_CHS[k]) : loadScriptOnce(`data/lib/${k}.js`).then(() => (window.LIB_CHS || {})[k]);
   }
   function viewLibBook(id, n) {
-    app.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div></div>';
     const tk = routeToken;
     loadLibBook(id).then(B => {
       if (tk !== routeToken) return;
@@ -3896,7 +4066,7 @@
   }
   // a Constitution Annotated essay by its id: open the part that holds it and scroll to the essay
   function viewLibEssay(id, essay) {
-    app.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div></div>';
     loadLibBook(id).then(B => {
       const n = B && B.essays && B.essays[essay];
       if (!n) return viewNotFound();
@@ -3948,12 +4118,17 @@
       <article class="bk-page">
         <div class="bk-chead"><span>Part ${n} of ${N} · ${readMins(words)} min read</span><h1>${esc(C.t)}</h1></div>
         <div class="bk-text">${C.b.map((x, i) => x[0] === 'h' ? `<h3 id="bk-${i}">${esc(x[1])}</h3>` : `<p id="bk-${i}">${esc(x[1])}</p>`).join('')}</div>
+        <div id="fc-box" hidden></div>
         <nav class="bk-nav">${n > 1 ? `<a href="${chHref(n - 1)}"><small>← Previous</small>${esc(B.toc[n - 2][0])}</a>` : '<span></span>'}${n < N ? `<a class="next" href="${chHref(n + 1)}"><small>Next →</small>${esc(B.toc[n][0])}</a>` : `<a class="next" href="#/library/book/${esc(B.id)}"><small>The end</small>Back to the contents</a>`}</nav>
         <p class="attrib">${esc(B.license)}. Source: ${C.src ? `<a href="${esc(C.src.url)}" target="_blank" rel="noopener">${esc(C.src.name)}</a> (PDF), ` : ''}<a href="${esc(B.src)}" target="_blank" rel="noopener">${esc(B.srcName)}</a>.</p>
       </article>
     </div>`;
     const root = app.querySelector('.bk-read'), drawer = document.getElementById('bk-drawer'), tb = document.getElementById('bk-toc-btn');
     const hdr = document.querySelector('header'); if (hdr && getComputedStyle(hdr).position === 'sticky') root.style.setProperty('--bk-top', hdr.getBoundingClientRect().height + 'px');
+    if (['blackstone', 'story', 'farrand-1-2', 'farrand-3', 'elliot-debates'].includes(B.id)) {
+      const fcb = document.getElementById('fc-box');
+      loadScriptOnce('app-founding-cites.js').then(() => window.LexFoundingCites && LexFoundingCites.mountBook(fcb, B.id, C.t)).catch(() => {});
+    }
     tb.addEventListener('click', () => { drawer.hidden = !drawer.hidden; tb.setAttribute('aria-expanded', String(!drawer.hidden)); });
     drawer.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (!j) return; e.preventDefault(); drawer.hidden = true; document.getElementById('bk-' + j.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     root.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
@@ -4151,9 +4326,10 @@
     if (!f) return viewNotFound();
     const prev = F[i - 1], next = F[i + 1];
     readerPage('<a href="#/library/federalist">The Federalist</a>', `The Federalist No. ${f.n}`, `${esc(f.title)}${f.author ? ' · ' + esc(f.author) : ''}`, f.paras,
-      `<div class="guide-nav">${prev ? `<a href="#/library/federalist/${prev.n}"><small>← No. ${prev.n}</small>${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#/library/federalist/${next.n}" style="text-align:right"><small>No. ${next.n} →</small>${esc(next.title)}</a>` : '<span></span>'}</div>`,
+      `<div id="fc-box" hidden></div><div class="guide-nav">${prev ? `<a href="#/library/federalist/${prev.n}"><small>← No. ${prev.n}</small>${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#/library/federalist/${next.n}" style="text-align:right"><small>No. ${next.n} →</small>${esc(next.title)}</a>` : '<span></span>'}</div>`,
       '<p class="attrib">Text: Project Gutenberg eBook #1404 (public domain).</p>',
       { doc: 'federalist', ch: String(f.n), chLabel: `No. ${f.n}. ${f.title}`, cite: `${f.author ? f.author + ', ' : ''}The Federalist No. ${f.n}`, title: 'The Federalist', author: 'Hamilton, Madison & Jay', href: k => `#/library/federalist/${k}` });
+    { const fcb = document.getElementById('fc-box'); if (fcb) loadScriptOnce('app-founding-cites.js').then(() => window.LexFoundingCites && LexFoundingCites.mountFederalist(fcb, f.n)).catch(() => {}); }
   }
   function renderLibDoc(D, id) {
     const d = D.find(x => x.id === id);
@@ -4926,8 +5102,9 @@
       || (seg[0] === 'ask' && !!params.get('q')?.trim())
       || (seg[0] === 'saved' && !['trail', 'recent'].includes(params.get('tab')));
     // These pages show bibliographic links or selected cards without searching abstracts.
+    // Doctrine pages render immediately and load article-refs.js in the background (app-doctrines.js).
     const refs = seg[0] === 'book' || seg[0] === 'doctrine'
-      || (seg[1] && ['guide', 'doctrines'].includes(seg[0]))
+      || (seg[1] && seg[0] === 'guide')
       || (seg[0] === 'syllabi' && parseInt(seg[2], 10) > 0)
       || (path === 'corner/constitution' && params.get('c'));
     // an article page draws at once from its own small file and is drawn again in full when the article list arrives
@@ -4962,6 +5139,7 @@
     switch (seg[0]) {
       case '': case undefined: viewHome(); break;
       case 'topics': viewTopics(); break;
+      case 'working-papers': { const tk = routeToken; loadScriptOnce('app-working-papers.js').then(() => { if (tk === routeToken) window.LexWorkingPapers.view(params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'search': if (window.LexSmart && LexSmart.wants(params)) LexSmart.view(params); else viewSearch(params); break;
       case 'article': viewArticle(decodeURIComponent(seg.slice(1).join('/'))); break;
       case 'author': viewAuthor(seg.slice(1).join('/'), params); break;
@@ -4994,6 +5172,8 @@
       case 'docket': viewDocket(params); break;
       case 'petitions': { const tk = routeToken; loadScriptOnce('app-petitions.js').then(() => { if (tk === routeToken) window.LexPetitions.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'arguments': { const tk = routeToken; loadScriptOnce('app-argument.js').then(() => { if (tk === routeToken) window.LexArgument.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'advocates': case 'advocate': { const tk = routeToken; loadScriptOnce('app-advocates.js').then(() => { if (tk === routeToken) window.LexAdvocates.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'amici': case 'amicus': { const tk = routeToken; loadScriptOnce('app-amici.js').then(() => { if (tk === routeToken) window.LexAmici.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'emergency': { const tk = routeToken; loadScriptOnce('app-emergency.js').then(() => { if (tk === routeToken) window.LexEmergency.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'forecasts': { const tk = routeToken; loadScriptOnce('app-forecasts.js').then(() => { if (tk === routeToken) window.LexForecasts.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'justices': viewJustices(); break;
@@ -5094,7 +5274,7 @@
         </div>
       </div>
       ${mode === 'js' ? `<form class="pdf-find" id="pdf-find" hidden role="search"><input type="search" id="pdf-q" placeholder="Search this PDF" aria-label="Search this PDF" autocomplete="off"><span id="pdf-hits" class="pdf-hits" aria-live="polite"></span><button type="button" class="btn btn-ghost btn-sm" data-f="-1" aria-label="Previous match">↑</button><button type="button" class="btn btn-ghost btn-sm" data-f="1" aria-label="Next match">↓</button><button type="button" class="btn btn-ghost btn-sm" data-f="0" aria-label="Close search">✕</button></form>
-        <div class="pdf-pages" id="pdf-pages"><div class="loading"><div class="spinner"></div><p>Loading the PDF…</p></div></div>`
+        <div class="pdf-pages" id="pdf-pages"><div class="loading" role="status"><div class="spinner"></div><p>Loading the PDF…</p></div></div>`
       : mode === 'frame' ? `<p class="pdf-note">${esc(host)} doesn’t let other sites read its PDFs, so this one is shown in your browser’s own PDF viewer. <a href="${esc(u)}" target="_blank" rel="noopener" data-pdf-orig>Open it in a new tab ↗</a></p>
         <iframe class="pdf-frame" src="${esc(u)}" title="${esc(t)}"></iframe>`
       : `<div class="pdf-pages"><div class="pdf-fail"><b>This PDF can’t be shown inside the site.</b><p>${esc(host)} doesn’t let other sites display its files.</p>${orig.replace('btn-ghost btn-sm', 'btn-primary')}</div></div>`}
@@ -5394,8 +5574,10 @@
   }
   // helpers for the smart search (app-search.js)
   window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, articleList: () => articles, follow: mountFollow };
-  // Back arrow (top left; hidden on the home page), accessible dropdown menus, and mobile drawer
+  // Back arrow (top left; hidden on the home page), skip link, accessible dropdown menus, and mobile drawer
   {
+    const sl = document.querySelector('.skip-link');
+    if (sl) sl.addEventListener('click', e => { e.preventDefault(); app.focus(); app.scrollIntoView({ behavior: 'auto', block: 'start' }); });
     const bb = document.getElementById('back-btn');
     const sync = () => { if (bb) bb.hidden = !/^#\/.+/.test(location.hash); };
     if (bb) bb.addEventListener('click', () => { if (window.LexSplit && LexSplit.state.on) return LexSplit.back(); if (history.length > 1) history.back(); else location.hash = '#/'; });
@@ -5434,6 +5616,7 @@
       }
       dd.addEventListener('mouseenter', () => { dd.classList.remove('dd-shut'); openDD(dd); });
       dd.addEventListener('mouseleave', () => { closeDD(dd); dd.classList.remove('dd-shut'); });
+      dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) closeDD(dd); });
       dd.addEventListener('keydown', e => {
         if (e.key === 'Escape') { closeDD(dd); if (btn) btn.focus(); return; }
         if (e.target.closest('.nav-dd-menu') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {

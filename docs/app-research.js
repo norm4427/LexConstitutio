@@ -221,7 +221,7 @@
     let busy = 0;
     function run() {
       const text = ta.value; if (!text.trim()) { out.innerHTML = '<p class="muted-line">Paste some text first.</p>'; return; }
-      const tok = ++busy; out.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading the case index…</p></div>';
+      const tok = ++busy; out.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading the case index…</p></div>';
       Promise.all([loadGlobal('caseindex', 'CASE_INDEX'), loadGlobal('overruled', 'OVERRULED'), loadGlobal('precedents-index', 'PRECEDENTS_INDEX').catch(() => [])]).then(([ix, O, PI]) => {
         if (tok !== busy || !$('rc-out')) return;
         const I = caseIndex(ix), OV = ovIndex(O), R = extract(text, I);
@@ -285,7 +285,7 @@
   ];
   const kb = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1000)) + ' KB';
   function viewData() {
-    app().innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    app().innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     Promise.all([loadGlobal('downloads', 'DOWNLOADS').catch(() => ({})), loadGlobal('feeds', 'FEEDS').catch(() => null)]).then(([D, F]) => {
       if (!/^#\/data/.test(location.hash)) return;
       const DF = D.files || D, ver = D.version || '', vdate = D.date ? new Date(D.date + 'T12:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';

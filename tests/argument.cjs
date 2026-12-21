@@ -31,8 +31,8 @@ const html = session(s, { t: '2024', d: '99-123' }, 0);
 assert.match(html, /about 58 minutes/);
 assert.match(html, /oral_arguments\/audio\/2024\/99-123/);
 assert.match(html, /99-123_abcd\.pdf#page=4/);                       // turns link to their PDF page
-assert.match(html, /<td>Jane Q\. Doe<\/td><td>Petitioner<\/td><td>Argument<\/td>/);
-assert.match(html, /<td>John McRae<\/td><td>Respondent<\/td>/);
+assert.match(html, /<td><a href=\"#\/advocate\/jane-q-doe\">Jane Q\. Doe<\/a><\/td><td>Petitioner<\/td><td>Argument<\/td>/);
+assert.match(html, /<td><a href=\"#\/advocate\/john-mcrae\">John McRae<\/a><\/td><td>Respondent<\/td>/);
 assert.match(html, /Justice Kagan/);
 assert.match(html, /Chief Justice Roberts spoke only to call the case or thank counsel/);
 assert.doesNotMatch(html, /statute plainly/);                        // text comes from its own file, after the counts

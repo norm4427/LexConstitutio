@@ -26,7 +26,7 @@
 
   function view(params) {
     const here = location.hash, still = () => location.hash === here;
-    if (!window.CERTWATCH) app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!window.CERTWATCH) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     loadData('certwatch', 'CERTWATCH').then(W => { if (still()) render(W, params, still); }).catch(() => {
       if (still()) app.innerHTML = `<div class="fade-in">${head(null)}<section class="section"><p>The petitions list isn’t available right now. Please try again later.</p></section></div>`;
     });
@@ -95,7 +95,7 @@
     const shell = body => `<div class="fade-in">${head(W)}<section class="section em-wrap">${top}${body}${method(W)}</section></div>`;
     if (v === 'all' || v === 'orders') {
       const t = params.get('t') || cur;
-      app.innerHTML = shell('<div class="loading"><div class="spinner"></div></div>');
+      app.innerHTML = shell('<div class="loading" role="status"><div class="spinner"></div></div>');
       loadData('certwatch-' + t, 'CERTWATCH_' + t).then(L => { if (still()) app.innerHTML = shell(v === 'all' ? allView(W, L, params, t, terms) : ordersView(W, L, params, t, terms)); bindSearch(params); })
         .catch(() => { if (still()) app.innerHTML = shell('<p class="muted-line">This list isn’t available right now.</p>'); });
       return;

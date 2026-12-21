@@ -42,8 +42,8 @@
     bar.className = 'lc-find';
     bar.setAttribute('role', 'search');
     bar.innerHTML = '<input type="search" placeholder="Find in this document" aria-label="Find in this document">' +
-      '<output aria-live="polite"></output><button aria-label="Previous match">↑</button>' +
-      '<button aria-label="Next match">↓</button><button aria-label="Close find">×</button>';
+      '<output aria-live="polite"></output><button type="button" aria-label="Previous match">↑</button>' +
+      '<button type="button" aria-label="Next match">↓</button><button type="button" aria-label="Close find">×</button>';
     document.body.append(bar);
     const input = bar.querySelector('input'), count = bar.querySelector('output');
     const [prev, next, close] = bar.querySelectorAll('button');
@@ -99,6 +99,7 @@
   function mount(root) {
     if (root.previousElementSibling?.classList.contains('lc-find-open')) return;
     const button = document.createElement('button');
+    button.type = 'button';
     button.className = 'btn btn-ghost btn-sm lc-find-open';
     button.textContent = 'Find in this document';
     button.onclick = () => openFind(root, button);
@@ -121,7 +122,7 @@
     '<p><kbd>/</kbd> Focus site search</p><p><kbd>[</kbd> <kbd>]</kbd> Previous or next tab</p>' +
     '<p><kbd>J</kbd> <kbd>K</kbd> Next or previous search result</p><p><kbd>Enter</kbd> Open focused result</p>' +
     '<p><kbd>F</kbd> Find in the open reader</p><p><kbd>Enter</kbd> Next match · <kbd>Shift + Enter</kbd> Previous</p>' +
-    '<p><kbd>?</kbd> Shortcuts · <kbd>Esc</kbd> Close</p><button class="btn btn-ghost">Close</button>';
+    '<p><kbd>?</kbd> Shortcuts · <kbd>Esc</kbd> Close</p><button type="button" class="btn btn-ghost">Close</button>';
   document.body.append(help);
   help.querySelector('button').onclick = () => help.close();
   document.getElementById('lc-key-help').onclick = () => help.showModal();

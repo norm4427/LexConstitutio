@@ -34,6 +34,7 @@
   const clock = hm => { if (!hm) return ''; const [h, m] = hm.split(':').map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
   const minutes = s => { if (!s.st || !s.en) return null; const t = x => +x.slice(0, 2) * 60 + +x.slice(3); const d = t(s.en) - t(s.st); return d > 0 && d < 400 ? d : null; };
   const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+  const slug = s => String(s || '').replace(/^\s*(?:by|general|mr\.?|ms\.?|mrs\.?|miss|dr\.?|prof\.?|hon\.?)\s+/i, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const rx = q => new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
   const mark = (text, re) => { re.lastIndex = 0; let out = '', last = 0, m; while ((m = re.exec(text))) { if (!m[0]) { re.lastIndex++; continue; } out += esc(text.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; last = m.index + m[0].length; } return out + esc(text.slice(last)); };
   function snippet(text, re, width = 110) {
@@ -106,10 +107,11 @@
       ${tile(fmt(bi), 'times a justice cut in', 'counsel’s turn ended mid-sentence')}
       ${s.lg ? tile(fmt(s.lg), s.lg === 1 ? 'laugh' : 'laughs', 'marked “(Laughter.)”') : ''}</div>`;
 
-    const segRows = s.a.map(a => `<tr><td>${esc(who(s.sp[a[0]]))}</td><td>${a[1] >= 0 ? SIDE[a[1]] : '—'}</td><td>${a[2] === 'r' ? 'Rebuttal' : 'Argument'}</td>
-      <td><a href="${esc(pageUrl(s, a[3]))}" target="_blank" rel="noopener">pp. ${a[3]}${a[4] !== a[3] ? '–' + a[4] : ''}</a></td><td>${fmt(a[5])}</td><td>${fmt(a[6])}</td></tr>`).join('');
+  const advLink = name => { const id = slug(name); return id ? `<a href="#/advocate/${esc(id)}">${esc(name)}</a>` : esc(name); };
+  const segRows = s.a.map(a => { const nm = who(s.sp[a[0]]); return `<tr><td>${s.sp[a[0]].startsWith('A:') ? advLink(nm) : esc(nm)}</td><td>${a[1] >= 0 ? SIDE[a[1]] : '—'}</td><td>${a[2] === 'r' ? 'Rebuttal' : 'Argument'}</td>
+      <td><a href="${esc(pageUrl(s, a[3]))}" target="_blank" rel="noopener">pp. ${a[3]}${a[4] !== a[3] ? '–' + a[4] : ''}</a></td><td>${fmt(a[5])}</td><td>${fmt(a[6])}</td></tr>`; }).join('');
     const segs = `<h3 class="arg-h">At the lectern</h3>
-      <table class="st-table st-num arg-table"><thead><tr><th>Advocate</th><th>Side</th><th></th><th>Pages</th><th>Advocate’s words</th><th>Justices’ turns</th></tr></thead><tbody>${segRows}</tbody></table>`;
+      <div class="st-scroll"><table class="st-table st-num arg-table"><thead><tr><th>Advocate</th><th>Side</th><th></th><th>Pages</th><th>Advocate’s words</th><th>Justices’ turns</th></tr></thead><tbody>${segRows}</tbody></table></div>`;
 
     const order = Object.keys(s.j).sort((a, b) => (s.j[b][0] + s.j[b][1]) - (s.j[a][0] + s.j[a][1]));
     const jkey = name => s.sp.find(k => isBench(k) && k.endsWith(':' + name)) || 'J:' + name;
@@ -120,7 +122,7 @@
     }).join('');
     const silent = s.sp.filter(k => isBench(k) && !s.j[k.split(':')[1]]);
     const benchT = `<h3 class="arg-h">The bench</h3>
-      <table class="st-table st-num arg-table"><thead><tr><th>Justice</th><th>Words</th><th>Turns<br><small>pet. / resp.</small></th><th>Question marks<br><small>pet. / resp.</small></th><th>Cut-ins<br><small>pet. / resp.</small></th><th>Hypo&shy;theticals<br><small>turns saying suppose, imagine…</small></th><th>Share of words<br><small>during the petitioner’s side</small></th></tr></thead><tbody>${benchRows}</tbody></table>
+      <div class="st-scroll"><table class="st-table st-num arg-table"><thead><tr><th>Justice</th><th>Words</th><th>Turns<br><small>pet. / resp.</small></th><th>Question marks<br><small>pet. / resp.</small></th><th>Cut-ins<br><small>pet. / resp.</small></th><th>Hypo&shy;theticals<br><small>turns saying suppose, imagine…</small></th><th>Share of words<br><small>during the petitioner’s side</small></th></tr></thead><tbody>${benchRows}</tbody></table></div>
       ${silent.length ? `<p class="muted-line">${silent.map(k => esc(who(k))).join(', ')} spoke only to call the case or thank counsel.</p>` : ''}
       <p class="muted-line">A side’s time includes amicus counsel supporting it. Studies of argument find that justices tend to direct more questions and words at the side they go on to vote against (Epstein, Landes &amp; Posner, J. Legal Analysis 2010); the site’s vote models use these counts.</p>`;
 
@@ -169,9 +171,9 @@
   /* ------------------------------------------------------------ #/arguments */
   function view(params) {
     const here = location.hash, still = () => location.hash === here;
-    if (!window.ARGSTATS_TERMS) app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!window.ARGSTATS_TERMS) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     loadData('argstats-terms', 'ARGSTATS_TERMS').then(T => { if (still()) render(T, params); }).catch(() => {
-      if (still()) app.innerHTML = `<div class="fade-in">${headHtml()}<section class="section"><p>The argument statistics aren’t available yet.</p></section></div>`;
+      if (still()) app.innerHTML = `<div class="fade-in">${headHtml()}<section class="section"><div class="empty"><h3>Not available yet</h3><p>The argument statistics aren’t published yet.</p></div></section></div>`;
     });
   }
 
@@ -184,25 +186,25 @@
 
   function render(T, params) {
     const terms = Object.keys(T).filter(k => /^\d{4}$/.test(k)).sort();
-    if (!terms.length) { app.innerHTML = `<div class="fade-in">${headHtml()}<section class="section"><p>The argument statistics aren’t available yet.</p></section></div>`; return; }
+    if (!terms.length) { app.innerHTML = `<div class="fade-in">${headHtml()}<section class="section"><div class="empty"><h3>Not available yet</h3><p>The argument statistics aren’t published yet.</p></div></section></div>`; return; }
     const term = terms.includes(params.get('term')) ? params.get('term') : terms[terms.length - 1];
     const R = T[term], n = R.n;
     const rows = Object.entries(R.j).filter(([, a]) => a[0] > 0)
       .sort((x, y) => y[1][5] - x[1][5] || (y[1][1] / Math.max(y[1][0], 1)) - (x[1][1] / Math.max(x[1][0], 1)));
     const benchWords = rows.reduce((a, [, r]) => a + r[1], 0);
     const per = (v, k) => k ? (v / k).toFixed(1) : '—';
-    const table = `<table class="st-table st-num arg-table"><thead><tr><th>Justice</th><th>Spoke in</th><th>Words per argument<br><small>where the justice spoke</small></th><th>Turns per argument</th><th>Question marks per argument</th><th>Cut-ins per argument</th><th>Hypotheticals per argument</th><th>Share of the bench’s words</th></tr></thead><tbody>
+    const table = `<div class="st-scroll"><table class="st-table st-num arg-table"><thead><tr><th>Justice</th><th>Spoke in</th><th>Words per argument<br><small>where the justice spoke</small></th><th>Turns per argument</th><th>Question marks per argument</th><th>Cut-ins per argument</th><th>Hypotheticals per argument</th><th>Share of the bench’s words</th></tr></thead><tbody>
       ${rows.map(([name, a]) => `<tr><td>${a[5] ? 'Chief Justice ' : 'Justice '}${esc(cap(name))}</td><td>${fmt(a[0])} of ${fmt(n)}</td><td>${fmt(Math.round(a[1] / Math.max(a[0], 1)))}</td><td>${per(a[2], a[0])}</td><td>${per(a[3], a[0])}</td><td>${per(a[4], a[0])}</td><td>${a.length > 6 ? per(a[6], a[0]) : '—'}</td>
-        <td><span class="arg-lean solo" title="${pct(a[1], benchWords)}%"><i style="width:${pct(a[1], benchWords)}%"></i></span> ${pct(a[1], benchWords)}%</td></tr>`).join('')}</tbody></table>
+        <td><span class="arg-lean solo" title="${pct(a[1], benchWords)}%"><i style="width:${pct(a[1], benchWords)}%"></i></span> ${pct(a[1], benchWords)}%</td></tr>`).join('')}</tbody></table></div>
       <p class="muted-line">“Spoke in” counts the arguments where the justice said something beyond calling the case or thanking counsel, so a justice who sat silently (or was recused, or joined the Court mid-Term) has a lower count. Per-argument figures are over the arguments the justice spoke in.</p>`;
     const kw = R.kw && Object.keys(R.kw).length ? `<h2 class="section-h">Words each justice used most, October Term ${esc(term)}</h2>
-      <table class="st-table arg-table"><tbody>${rows.filter(([name]) => (R.kw[name] || []).length).map(([name, a]) => `<tr><td>${a[5] ? 'Chief Justice ' : 'Justice '}${esc(cap(name))}</td><td>${R.kw[name].map(w => `<a href="${C.hashFor('arguments', { term, q: w })}">${esc(w)}</a>`).join(', ')}</td></tr>`).join('')}</tbody></table>
+      <div class="st-scroll"><table class="st-table arg-table"><tbody>${rows.filter(([name]) => (R.kw[name] || []).length).map(([name, a]) => `<tr><td>${a[5] ? 'Chief Justice ' : 'Justice '}${esc(cap(name))}</td><td>${R.kw[name].map(w => `<a href="${C.hashFor('arguments', { term, q: w })}">${esc(w)}</a>`).join(', ')}</td></tr>`).join('')}</tbody></table></div>
       <p class="muted-line">Words a justice said much more often than the rest of the bench that Term (weighted log-odds; Monroe, Colaresi &amp; Quinn 2008), leaving out common words and calling the case. Click a word to see where it was said.</p>` : '';
     const search = `<h2 class="section-h">Search what was said at argument, October Term ${esc(term)}</h2>
       <form id="arg-search" class="arg-controls"><input type="search" id="arg-sq" placeholder="a word or phrase, e.g. original meaning" value="${esc(params.get('q') || '')}"> <label class="arg-filter">Spoken by <select id="arg-sw"><option value="">anyone</option><option value="bench">the justices</option><option value="adv">counsel</option>${rows.map(([name, a]) => `<option value="${esc(name)}">${a[5] ? 'Chief Justice ' : 'Justice '}${esc(cap(name))}</option>`).join('')}</select></label> <button type="submit">Search</button></form>
       <div id="arg-sr"></div>`;
-    const advT = (list, withTerms) => `<table class="st-table st-num arg-table"><thead><tr><th>Advocate</th><th>Arguments</th>${withTerms ? '<th>Terms</th>' : ''}</tr></thead><tbody>
-      ${list.map(r => `<tr><td>${esc(r[0])}</td><td>${fmt(r[1])}</td>${withTerms ? `<td>${esc(r[2])}–${esc(r[3])}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+    const advT = (list, withTerms) => `<div class="st-scroll"><table class="st-table st-num arg-table"><thead><tr><th>Advocate</th><th>Arguments</th>${withTerms ? '<th>Terms</th>' : ''}</tr></thead><tbody>
+      ${list.map(r => `<tr><td><a href="#/advocate/${esc(slug(r[0]))}">${esc(r[0])}</a></td><td>${fmt(r[1])}</td>${withTerms ? `<td>${esc(r[2])}–${esc(r[3])}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
     const sel = `<label class="arg-filter">October Term <select id="arg-term">${terms.slice().reverse().map(t => `<option${t === term ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
     app.innerHTML = `<div class="fade-in">${headHtml()}<section class="section">${sel}
       <div class="em-tiles">${tile(fmt(n), 'arguments counted')}${tile(fmt(Math.round(benchWords / Math.max(n, 1))), 'words from the bench per argument')}</div>
@@ -210,6 +212,7 @@
       <h2 class="section-h">The bench, October Term ${esc(term)}</h2>${table}${kw}
       <h2 class="section-h">Advocates who argued most, October Term ${esc(term)}</h2>${advT(R.adv, false)}
       ${T._adv && T._adv.length ? `<h2 class="section-h">Most arguments since 2004</h2>${advT(T._adv, true)}` : ''}
+      <p class="muted-line" style="margin-top:8px"><a class="link-arrow" href="#/advocates">Browse all advocates →</a></p>
       <p class="attrib">${CREDIT}, as posted on supremecourt.gov. Counts are computed automatically; advocates are counted once per argument session and matched by the name printed in the transcript, so a name printed two ways counts twice.</p></section></div>`;
     document.getElementById('arg-term').addEventListener('change', e => { location.hash = C.hashFor('arguments', { term: e.target.value }); });
     const form = document.getElementById('arg-search');

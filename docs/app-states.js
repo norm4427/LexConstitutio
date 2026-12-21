@@ -26,7 +26,7 @@
 
   function view(seg, params) {
     const here = location.hash, still = () => location.hash === here;
-    if (!window.STATE_ISSUES) app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!window.STATE_ISSUES) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     loadData('state-issues', 'STATE_ISSUES').then(D => {
       if (!still()) return;
       const id = decodeURIComponent(seg[1] || '');
@@ -98,6 +98,7 @@
     <section class="section"><p class="attrib">How states were sorted: ${esc(I.how || '')} States are placed only on the wording of the sections quoted; where the text didn’t settle a stance, the state is left unclassified. A court may have blocked a law, and codes change, so check the current code. Appeals decisions come from CourtListener (Free Law Project).</p></section></div>`;
     if (tab === 'map') wireMap(D, I);
     else wireTable(D, I);
+    if (window.LexCore && LexCore.follow) LexCore.follow(app.querySelector('.page-head .seg'), 'i', id, I.n);
     if (sel && tab === 'map') requestAnimationFrame(() => { const p = document.getElementById('si-panel'); if (p && innerWidth < 900) p.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   }
 
@@ -158,7 +159,7 @@
   }
   function tableView(D, I) {
     const rows = tableRows(D, I);
-    return `<div class="si-tbar"><input type="search" id="si-filter" class="input" placeholder="Filter states or stances" aria-label="Filter the table"><button class="btn btn-ghost" id="si-csv" type="button">Download CSV</button></div>
+    return `<div class="si-tbar"><input type="search" id="si-filter" class="input" placeholder="Filter states or stances" aria-label="Filter the table"><button class="btn btn-ghost btn-sm" id="si-csv" type="button">Download CSV</button></div>
       <div class="si-table-wrap"><table class="si-table"><thead><tr><th>State</th><th>Stance</th><th>Sections</th><th>Appeals decisions</th></tr></thead><tbody>
       ${rows.map(x => `<tr data-q="${esc((x.S.n + ' ' + x.label + ' ' + x.secs).toLowerCase())}"><td><a href="#/states/${esc(I.id)}?st=${x.a}">${esc(x.S.n)}</a></td><td><span class="si-sw si-s${x.st ? slot(I, x.st.id) : x.S.key ? 'u' : 'z'}"></span>${esc(x.label)}</td>
         <td>${x.r && x.r[1] ? x.r[1].map(s => `<a href="#/code/${esc(s[0])}/${encodeURIComponent(s[1]).replace(/%2F/g, '/')}">${esc(s[2])}</a>`).join('<br>') : ''}</td><td>${fmt(((I.cc || {})[x.a] || []).length)}</td></tr>`).join('')}

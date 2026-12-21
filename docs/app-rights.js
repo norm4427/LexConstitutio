@@ -8,7 +8,7 @@
 
   function view(params) {
     const here = location.hash, still = () => location.hash === here;
-    if (!window.RIGHTS) app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!window.RIGHTS) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     loadData('rights', 'RIGHTS').then(R => { if (still()) render(R, params.get('q') || ''); })
       .catch(() => { if (still()) app.innerHTML = '<div class="prose"><h1>Your rights</h1><p>This page isn’t available right now. Please try again later.</p></div>'; });
   }

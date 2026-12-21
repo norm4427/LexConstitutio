@@ -54,8 +54,12 @@
   const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', B64I = new Int16Array(128).fill(-1);
   for (let i = 0; i < 64; i++) B64I[B64.charCodeAt(i)] = i;
   const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
-  const TYPE_LIST = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article'];
-  const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/', clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/', author: '#/author/', article: '#/article/' };
+  const TYPE_LIST = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article',
+                     'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal'];
+  const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/',
+                 clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/',
+                 doctrine: '#/doctrines/', issue: '#/issue/', split: '#/split/', stateconst: '#/state-constitution/',
+                 cfr: '#/code/cfr/', fedreg: '#/code/fedreg', analogue: '#/analogues?s=', journal: '#/search?j=', author: '#/author/', article: '#/article/' };
   let M = null, metaP = null, CP = null, ciP = null;
   const base = () => window.SX_BASE || 'data/sx/';
   const ld = f => core().loadScriptOnce(base() + f);
@@ -533,8 +537,8 @@
   }
 
   /* ------------------------------------------------------------ one query -> every kind of hit */
-  const ORDER = ['case', 'circuit', 'justice', 'judge', 'author', 'book', 'statute', 'clause', 'guide', 'corner', 'work', 'mention', 'code', 'article'];
-  const SHOW = { case: 6, circuit: 6, justice: 4, judge: 4, author: 5, book: 5, statute: 5, clause: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, article: 6 };
+  const ORDER = ['case', 'circuit', 'doctrine', 'issue', 'split', 'statute', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'article'];
+  const SHOW = { case: 6, circuit: 6, doctrine: 5, issue: 4, split: 4, statute: 5, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, article: 6 };
   // text searches: their own page with filters, no count in the tab, never the best guess
   const TEXT = new Set(['mention', 'code']);
   const FULL = 100;
@@ -681,14 +685,25 @@
     work: { label: 'Library text', plural: 'Library', icon: SVG('<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>') },
     mention: { label: 'In opinion text', plural: 'In opinion text', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5"/>') },
     code: { label: 'In the U.S. Code', plural: 'In the U.S. Code', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><text x="10.5" y="14" text-anchor="middle" font-size="9" font-family="serif" stroke="none" fill="currentColor">§</text>') },
-    article: { label: 'Article', plural: 'Articles', icon: SVG('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>') }
+    article: { label: 'Article', plural: 'Articles', icon: SVG('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>') },
+    doctrine: { label: 'Doctrine', plural: 'Doctrines', icon: SVG('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>') },
+    issue: { label: 'Legal issue', plural: 'Legal issues', icon: SVG('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>') },
+    split: { label: 'Circuit split', plural: 'Circuit splits', icon: SVG('<circle cx="18" cy="18" r="2.5"/><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5V15.5M18 15.5c0-4-6-3-12-7"/>') },
+    stateconst: { label: 'State constitution', plural: 'State constitutions', icon: SVG('<path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M12 3l9 5H3zM3 21h18"/>') },
+    cfr: { label: 'CFR part', plural: 'Federal regulations', icon: SVG('<path d="M4 6h16M4 12h16M4 18h10"/>') },
+    fedreg: { label: 'Federal Register', plural: 'Federal Register', icon: SVG('<path d="M4 5h16v14H4zM8 9h8M8 13h8M8 16h5"/>') },
+    analogue: { label: 'Historical analogue', plural: 'Historical analogues', icon: SVG('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>') },
+    journal: { label: 'Journal', plural: 'Journals', icon: SVG('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/>') }
   };
 
   const KIND = {
     case: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note && /citation|page/.test(c.note) ? 'a case citation' : 'a Supreme Court case',
     circuit: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note === 'citation' ? 'a case citation' : 'a federal court of appeals decision',
     justice: () => 'a justice', judge: () => 'a federal appeals judge', author: () => 'an author', book: () => 'a book',
-    statute: () => 'a statute', clause: () => 'a constitutional clause', guide: () => 'a Guide topic', corner: () => 'an Originalist’s Corner topic', work: () => 'a library text'
+    statute: () => 'a statute', clause: () => 'a constitutional clause', guide: () => 'a Guide topic', corner: () => 'an Originalist’s Corner topic', work: () => 'a library text',
+    doctrine: () => 'a constitutional doctrine', issue: () => 'a legal issue', split: () => 'a circuit split',
+    stateconst: () => 'a state constitution section', cfr: () => 'a federal regulation (CFR)', fedreg: () => 'a Federal Register document',
+    analogue: () => 'a historical analogue subject', journal: () => 'a law journal'
   };
   function interpretation(R) {
     if (!R.best) return R.q ? 'Showing everything that matches, closest first.' : '';
