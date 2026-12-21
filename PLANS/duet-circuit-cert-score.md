@@ -6,12 +6,11 @@ watchlist (PLANS/circuit-courts.md, phase 4 and "Likelihood scoring"). Built in 
 
 ## What it adds
 
-- **`#/circuits/watchlist`** ("Likely to reach the Supreme Court"): published decisions of the last 400 days, scored on inputs
-  known the day the court ruled, shown as a multiple of the usual rate (never a bare probability) with the inputs that raise
+- **`#/circuits/watchlist`** ("Supreme Court decision watchlist"): published decisions of the last 400 days, scored on case and opinion features, shown as a multiple of the usual rate (never a bare probability) with the inputs that raise
   it. Lists decisions at least twice the usual rate plus any with a petition pending or granted; tabs for no petition yet /
   petition pending / granted, court filter, constitutional-only box. A closed "How the score works" panel gives the backtest.
   Linked from the circuit courts home page and the Cases menus (index.html).
-- **Case-page panel**: a circuit decision on the watchlist shows "Likely to reach the Supreme Court" with its multiple, its
+- **Case-page panel**: a circuit decision on the watchlist shows "Supreme Court decision watchlist" with its multiple, its
   percentile among recent decisions and the reasons, under the petition panel.
 - **Daily rescoring**: the circuit refresh workflow runs `build_cert_score.py --score` after it adds new opinions (pure Python,
   reads new opinions' text from their shards or the R2 mirror, caches it in the Actions cache) and commits
@@ -19,7 +18,7 @@ watchlist (PLANS/circuit-courts.md, phase 4 and "Likelihood scoring"). Built in 
 
 ## Model
 
-- Outcome: the Supreme Court decided the case within 730 days of the circuit decision (`rv` from scotus_lower.py; the same
+- Outcome: a linked Supreme Court decision within two years (730 days) of the circuit decision (`rv` from scotus_lower.py; the same
   outcome as the unused Dec 12 draft `circuit_forecasts.py`, which this replaces).
 - Population: published decisions 2010 on with a reporter cite outside the Federal Appendix. scotus_lower.py finds the decision
   below by its reporter cite, so decisions with no cite (9,415) and Federal Appendix decisions (22,084) had zero hits for a
@@ -28,7 +27,7 @@ watchlist (PLANS/circuit-courts.md, phase 4 and "Likelihood scoring"). Built in 
 - Inputs (all known on the decision date): court; constitutional flag, clause families and number of clauses; Supreme Court
   cases relied on (only those decided before the decision; count and recent count); kind of parties from the caption
   (federal prosecution, case against the United States, immigration, habeas, federal agency, state, company, In re); panel of
-  six or more judges (en banc); listed in a split on this site; and phrases in the decision's own text read from the R2
+  six or more judges (en banc); and phrases in the decision's own text read from the R2
   mirror: a dissent or concurrence, split language, disagreeing with or joining other circuits, first impression, "the Supreme
   Court has not decided", a law held unconstitutional, en banc discussion, certiorari, the Solicitor General, qualified
   immunity, capital case, number of other circuits named, length.
@@ -39,33 +38,25 @@ watchlist (PLANS/circuit-courts.md, phase 4 and "Likelihood scoring"). Built in 
   checked on 2020-2023. The intercept is reset to the rate of the latest three closed years, because the Court takes fewer
   cases than in 2010.
 
-## Checks (December 20, 2026)
+## Checks
 
-Rolling backtest: each year 2016-2023 is scored by a model fitted only on decisions whose window closed before that year
-(years up to T-3); 31,449 decisions, 218 decided by the Court. Full table: `data/raw/circuits/certscore/backtest.md` (PC copy).
+Reproduced the original fit and reran with the same cached opinion features, annual folds and penalty (300).
+The outcome requires a linked decision. Granting certiorari alone does not count.
+The present-day split directory can incorporate later cases, so both fitting and daily scoring now exclude it.
+Split language in each opinion remains. Archived texts may incorporate amendments or rehearings.
 
-| | AUC | Avg. precision | Log loss | Brier | Hits in top 5% | Hits in top 10% |
-|---|---|---|---|---|---|---|
-| This model | 0.799 | 0.031 | 0.0375 | 0.00682 | 66 (30%) | 105 (48%) |
-| Dec 12 draft (constitutional x SC cases cited) | 0.712 | 0.017 | 0.0392 | 0.00685 | 29 | 62 |
-| Dissent or not | 0.696 | 0.017 | 0.0393 | 0.00685 | 35 | 67 |
-| Base rate | 0.544 | 0.008 | 0.0413 | 0.00688 | 6 | 15 |
 
-- Beats every baseline on every measure; `--fit` refuses to write if it doesn't. Penalty chosen on 2016-2019 (AUC 0.81), then
-  2020-2023 alone: AUC 0.79 (the draft scores 0.71 on all years). Year by year AUC 0.71-0.87.
-- Opinion text adds about 0.05 AUC over the same model without it (0.75 to 0.80, same years and penalty) and 20 more hits
-  in the top 10% (85 to 105), mostly from dissents, split language and the number of circuits discussed.
-- Sanity check on the current list: of the 10 decisions from the last 13 months the Court has already granted, 5 score in the
-  top 10% (two at the very top: the New Jersey rifle clubs en banc case and Goldman Sachs v. Brown), without any petition
-  input. 3,449 recent decisions scored; 490 listed (273 with no petition yet, 207 pending, 10 granted).
-- Strongest inputs (per SD): Supreme Court cases relied on, other circuits named, a dissent, federal prosecution (down),
-  split language, en banc. Calibration: expected 247 hits against 218 actual on the held-out years.
-- The pages were rendered in jsdom (watchlist, filters, method panel, a case page with the panel, the circuits home page) with
-  no script errors. No real browser here, so layout at 1200px and 360px, light and dark, is not verified.
+Held-out years 2016-2023: 31449 published decisions, 218 with a linked Supreme Court decision within 730 days.
+Each year is predicted by a model fitted only on decisions whose window had closed before that year began (years up to T-3).
+Opinion text read for 100.0% of decisions.
 
-Known limits: a decision amended after rehearing has the amended text on R2, so a dissent from denial of rehearing en banc can
-count for an older decision (it is known before any petition is due). Decisions whose petition was denied, dismissed or
-GVR'd drop off the list; decisions with no petition found may simply be past their deadline (the list keeps 400 days).
+| | AUC | Avg. precision | Log loss | Brier | Expected hits | Hits in top 1% | top 5% | top 10% | top 100 a year |
+|---|---|---|---|---|---|---|---|---|---|
+| Original with directory | 0.7985 | 0.0311 | 0.03753 | 0.006824 | 247.4 | 16 | 66 | 105 | 34 |
+| Without directory | 0.7972 | 0.0306 | 0.03757 | 0.006825 | 248.3 | 17 | 62 | 104 | 37 |
+| Dec 12 draft (constitutional x SC cites) | 0.7121 | 0.0174 | 0.03922 | 0.006847 | 246.9 | 10 | 29 | 62 | 15 |
+| Dissent or not | 0.6964 | 0.0172 | 0.0393 | 0.006846 | 230.2 | 10 | 35 | 67 | 19 |
+| Base rate | 0.5443 | 0.0077 | 0.04131 | 0.006883 | 226.5 | 0 | 6 | 15 | 2 |
 
 ## Files
 

@@ -13,12 +13,11 @@ PLANS/duet-circuit-cert-score.md).
         decisions). The daily circuit refresh runs this after it adds new opinions.
   python scripts/build_cert_score.py --test   unit checks
 
-Outcome: the Supreme Court decided the case (scripts/scotus_lower.py links the decision below; circuit index "rv") within 730 days
+Outcome: a linked Supreme Court decision (scripts/scotus_lower.py links the decision below; circuit index "rv") within 730 days
 of the circuit decision. Only decisions with a reporter cite outside the Federal Appendix are scored: scotus_lower.py finds the
 decision below by its reporter cite, so unpublished decisions and decisions still without a cite can't be labelled reliably.
-Every input is known on the day of the decision: the court, the clauses and Supreme Court cases the opinion relies on (only cases
-decided before it), the parties' kind (from the caption), the panel size (en banc), whether a split was found in it
-(data/splits.js) and phrases in its own text (a dissent, split language, "first impression", a law held unconstitutional).
+Inputs (the archived opinion can include later amendments): the court, the clauses and Supreme Court cases the opinion relies on (only cases
+decided before it), the parties' kind (from the caption), the panel size (en banc), and phrases in its own text (a dissent, split language, "first impression", a law held unconstitutional).
 CourtListener stopped separating dissents into their own opinion records from 2020, so dissents come from the text, not the
 index's "op" list. Shown as a multiple of the usual rate, with the inputs that raise it, never as a bare probability.
 """
@@ -36,7 +35,7 @@ DAYS = 730
 WINDOW = 400          # watchlist: decisions from the last 400 days (90 days to petition, extensions, rehearing)
 MIN_MULT = 2.0        # watchlist: at least twice the usual rate, or a petition pending or granted
 MAX_LIST = 600
-LAMBDA = 300.0        # ridge penalty on standardized inputs: best on 2016-2019 (AUC 0.81), then reported on 2020-2023 (PLANS/duet-circuit-cert-score.md)
+LAMBDA = 300.0        # ridge penalty on standardized inputs: held fixed for the directory-free rerun (PLANS/duet-circuit-cert-score.md)
 TEXT_V = 1
 
 # ---------------------------------------------------------------- inputs
@@ -76,7 +75,7 @@ COURTS = sorted(COURT_NAME)
 # reason shown for an input that raises the score (inputs that lower it are not listed)
 LABEL = {
     'enbanc': 'Decided by the full court (en banc)', 'dissent': 'A judge dissented', 'concur': 'A judge wrote separately',
-    'split': 'Part of a circuit split on this site', 'split_txt': 'The opinion says the circuits are split',
+    'split_txt': 'The opinion says the circuits are split',
     'disagree': 'Disagrees with another circuit', 'join': 'Joins one side of other circuits', 'first_imp': 'A question of first impression',
     'scnot': 'Says the Supreme Court has not decided the question', 'unconst': 'Holds a law or action unconstitutional',
     'enbanc_txt': 'Discusses rehearing by the full court', 'qi': 'Qualified immunity', 'sg': 'Mentions the Solicitor General',
@@ -113,7 +112,7 @@ def text_signals(shard):
     return rec
 
 
-def features(e, court, sc_dates, split_ids, t):
+def features(e, court, sc_dates, t):
     """Inputs for one index entry e (as of its decision date) and its text signals t (None when the text is missing)."""
     n, d = e['n'].lower(), e['d']
     y = int(d[:4])
@@ -138,7 +137,6 @@ def features(e, court, sc_dates, split_ids, t):
     v['state_party'] = int(bool(re.search(r'\b(state of|commonwealth of|people of the state)\b', n)) or bool(re.match(r'(state|commonwealth)\b', n)))
     v['inre'] = int(n.startswith('in re') or n.startswith('in the matter'))
     v['corp'] = int(bool(re.search(r'\b(inc|llc|corp|corporation|company|l\.l\.c|ltd|l\.p)\b', n)))
-    v['split'] = int(str(e['i']) in split_ids)
     # text (the index's op list carries dissents only before 2020, so take either)
     v['dissent'] = int('dissent' in op or 'part' in op or t.get('dissent', 0) > 0)
     v['concur'] = int('concurrence' in op or t.get('concur', 0) > 0)
@@ -179,7 +177,6 @@ def outcome(e, sc_dates, asof):
 def load_inputs():
     ci = read_js(os.path.join(DATA, 'circuits.js'))
     sc_dates = {c['id']: c.get('dec') for c in read_js(os.path.join(DATA, 'scotus.js'))['cases']}
-    split_ids = {str(d[0]) for s in read_js(os.path.join(DATA, 'splits.js'))['s'] for d in s['ds']}
     entries = []
     for path in sorted(glob.glob(os.path.join(DATA, 'circuit-index', '*.js'))):
         court, y = os.path.basename(path)[:-3].rsplit('-', 1)
@@ -187,7 +184,7 @@ def load_inputs():
             continue
         for e in read_js(path):
             entries.append((court, e))
-    return ci, sc_dates, split_ids, entries
+    return ci, sc_dates, entries
 
 
 def load_cache():
@@ -351,31 +348,31 @@ def draft_group(v):
     return (3 if v['cn'] else 0) + (n >= 5) + (n >= 10)
 
 
-def build_rows(entries, sc_dates, split_ids, cache, asof):
+def build_rows(entries, sc_dates, cache, asof):
     rows = []
     for court, e in entries:
         if not scorable(e) or e['d'] > asof.isoformat():
             continue
         t = cache.get(f'{court}/{e["i"]}')
         t = None if not t or 'miss' in t else t
-        rows.append(dict(court=court, e=e, y=int(e['d'][:4]), v=features(e, court, sc_dates, split_ids, t),
+        rows.append(dict(court=court, e=e, y=int(e['d'][:4]), v=features(e, court, sc_dates, t),
                          hit=outcome(e, sc_dates, asof), text=bool(t)))
     return rows
 
 
 def do_fit(args):
     import numpy as np
-    ci, sc_dates, split_ids, entries = load_inputs()
+    ci, sc_dates, entries = load_inputs()
     asof = dt.date.fromisoformat(ci['updated'])
     cache = load_cache()
-    rows = build_rows(entries, sc_dates, split_ids, cache, asof)
+    rows = build_rows(entries, sc_dates, cache, asof)
     names = list(rows[0]['v'])
     X = np.array([[r['v'][k] for k in names] for r in rows], float)
     Y = np.array([-1 if r['hit'] is None else r['hit'] for r in rows])
     YR = np.array([r['y'] for r in rows])
     lab = Y >= 0
     text_share = sum(r['text'] for r in rows) / len(rows)
-    print(f'{len(rows)} scorable decisions, {int(lab.sum())} with a closed window, {int((Y == 1).sum())} decided by the Court; text for {text_share:.1%}')
+    print(f'{len(rows)} scorable decisions, {int(lab.sum())} with a closed window, {int((Y == 1).sum())} with linked Supreme Court decisions within 730 days, text for {text_share:.1%}')
     last_closed = asof.year - 3         # decisions of this year had their whole window by January 1 of the year before last
     years = list(range(2016, last_closed + 1))
     res = {k: ([], []) for k in ('model', 'draft', 'dissent', 'base')}
@@ -417,14 +414,14 @@ def do_fit(args):
     recent = (YR == asof.year - 1)
     model['usual'] = round(float(predict(m, X[recent]).mean()), 6)
     write_md(test, model, asof, text_share)
-    result = dict(updated=ci['updated'], days=DAYS, model=model, test=test)
-    finish(result, ci, entries, sc_dates, split_ids, cache, asof)
+    result = dict(outcome="linked Supreme Court decision within 730 days", updated=ci['updated'], days=DAYS, model=model, test=test)
+    finish(result, ci, entries, sc_dates, cache, asof)
 
 
 def write_md(test, model, asof, text_share):
     os.makedirs(RAW, exist_ok=True)
     L = [f'# Supreme Court review score: backtest ({asof})', '',
-         f'Held-out years {test["first"]}-{test["last"]}: {test["n"]} published decisions, {test["hits"]} decided by the Supreme Court within {DAYS} days.',
+         f'Held-out years {test["first"]}-{test["last"]}: {test["n"]} published decisions, {test["hits"]} with a linked Supreme Court decision within {DAYS} days.',
          'Each year is predicted by a model fitted only on decisions whose window had closed before that year began (years up to T-3).',
          f'Opinion text read for {text_share:.1%} of decisions.', '',
          '| | AUC | Avg. precision | Log loss | Brier | Expected hits | Hits in top 1% | top 5% | top 10% | top 100 a year |', '|---|---|---|---|---|---|---|---|---|---|']
@@ -447,7 +444,7 @@ def score_one(model, v):
     return 1 / (1 + math.exp(-z)), [k for c, k in contrib if c >= 0.1 and k in LABEL][:4]
 
 
-def finish(result, ci, entries, sc_dates, split_ids, cache, asof, shards=None, workers=8):
+def finish(result, ci, entries, sc_dates, cache, asof, shards=None, workers=8):
     """Score the decisions of the last WINDOW days and write docs/data/cert-score.js."""
     model = result['model']
     links = read_js(os.path.join(DATA, 'certwatch-links.js'))
@@ -463,7 +460,7 @@ def finish(result, ci, entries, sc_dates, split_ids, cache, asof, shards=None, w
         t = cache.get(f'{c}/{e["i"]}')
         t = None if not t or 'miss' in t else t
         notext += not t
-        p, why = score_one(model, features(e, c, sc_dates, split_ids, t))
+        p, why = score_one(model, features(e, c, sc_dates, t))
         allp.append(p)
         pet = links.get(str(e['i']))
         if pet and pet[1] in ('D', 'X', 'V', 'R'):
@@ -489,12 +486,12 @@ def do_score(args):
     if not os.path.exists(OUT):
         sys.exit('No model yet: run --fit first.')
     result = read_js(OUT)
-    ci, sc_dates, split_ids, entries = load_inputs()
-    finish(result, ci, entries, sc_dates, split_ids, load_cache(), dt.date.fromisoformat(ci['updated']), args.shards, args.workers)
+    ci, sc_dates, entries = load_inputs()
+    finish(result, ci, entries, sc_dates, load_cache(), dt.date.fromisoformat(ci['updated']), args.shards, args.workers)
 
 
 def do_text(args):
-    ci, sc_dates, split_ids, entries = load_inputs()
+    ci, sc_dates, entries = load_inputs()
     cache = load_cache()
     todo = [(c, e['i'], e['d']) for c, e in entries if int(e['d'][:4]) >= args.since and scorable(e) and f'{c}/{e["i"]}' not in cache]
     print(f'text: {len(todo)} decisions to read')
@@ -511,7 +508,9 @@ def selftest():
     t = text_signals(shard)
     assert t['join'] == 1 and t['split'] == 1 and t['first_imp'] == 1 and t['dissent'] >= 2 and t['ncirc'] == 1, t
     e = {'i': 1, 'n': 'United States v. Doe', 'd': '2021-05-01', 'c': '1 F.4th 1', 'j': 'A, B, and C', 'k': ['am4'], 'sc': ['x', 'y'], 'op': ['majority']}
-    v = features(e, 'ca9', {'x': '2020-01-01', 'y': '2022-01-01'}, set(), t)
+    v = features(e, 'ca9', {'x': '2020-01-01', 'y': '2022-01-01'}, t)
+    assert 'split' not in v and v['split_txt'] == 1
+    assert features(e, 'ca9', {}, {})['split_txt'] == 0
     assert v['us_crim'] == 1 and v['court_ca9'] == 1 and v['k_am4'] == 1 and v['dissent'] == 1 and v['enbanc'] == 0
     assert abs(v['nsc'] - math.log(2)) < 1e-9          # the 2022 case decided after the circuit decision is not counted
     assert not scorable({'c': "500 F. App'x 1"}) and scorable({'c': '1 F.4th 1'}) and scorable({'c': ''})
@@ -521,6 +520,9 @@ def selftest():
     assert outcome(dict(e, c=''), {}, asof) is None
     assert outcome(dict(e, d='2023-01-01'), {}, asof) is None
     assert outcome(e, {}, asof) == 0
+    for days, hit in [(730, 1), (731, 0)]:
+        linked = dt.date.fromisoformat(e['d']) + dt.timedelta(days=days)
+        assert outcome(dict(e, rv=['s', 3]), {'s': linked.isoformat()}, asof) == hit
     model = {'b0': -5.0, 'f': [['dissent', 0.5, 0.1, 0.3], ['corp', -0.2, 0.2, 0.4]]}
     p, why = score_one(model, {'dissent': 1, 'corp': 1})
     assert why == ['dissent'] and 0 < p < 1
