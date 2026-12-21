@@ -328,7 +328,9 @@
     const mem = (rec.m || []).filter(x => !slug || x[1] === slug || x[1].startsWith(slug + '/'));
     const groups = new Map();
     for (const x of mem) { const g = x[1] || ''; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
-    const row = (sec, tk, extra) => `<tr><td>${sec ? '§ ' + esc(sec) : ''}</td><td><a href="${tkHref(tk)}">${esc(tkCite(tk))}</a>${H[tk] ? ' ' + esc(H[tk]) : ''}${extra || ''}</td></tr>`;
+    // sections whose earlier printed text is on the site (the Earlier versions tab of the section page)
+    const HV = new Set([...(rec.hv || []), ...Object.values(rec.p || {}).flatMap(P => P.hv || [])]);
+    const row = (sec, tk, extra) => `<tr><td>${sec ? '§ ' + esc(sec) : ''}</td><td><a href="${tkHref(tk)}">${esc(tkCite(tk))}</a>${H[tk] ? ' ' + esc(H[tk]) : ''}${HV.has(tk) ? ` <a class="tag" href="${tkHref(tk, 'versions')}" title="Earlier printed text of this section, and a compare view">earlier text</a>` : ''}${extra || ''}</td></tr>`;
     const dvNote = x => x[4] && x[4].length ? `<div class="m">${x[4].map(d => `${/^rs /.test(d[1]) ? 'R.S. § ' + esc(d[1].slice(3)) + ' from ' : 'from '}<a href="${actHref(d[0])}">${esc(lnName(rec, d[0]))}</a>${d[2] ? ' § ' + esc(d[2]) : ''}`).join('; ')}</div>` : '';
     pane.innerHTML = `${mem.length ? `<h2>The act's sections in the Code <small>${fmt(mem.length)}</small></h2>
       <p class="muted-line">Each section of ${slug ? 'this part of ' : ''}the law, by its own number in the act, and where the Code puts it. From the Code's source credits${rec.id === 'rs' ? ' (“R.S. §”)' : ''}.</p>
