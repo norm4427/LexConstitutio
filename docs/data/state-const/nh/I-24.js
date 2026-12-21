@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nh/I-24"]=[["2400476","1976-09-30","State v. Sanne","116 N.H. 583",1,1,0,"New Hampshire has no constitutional provision granting a right to bear arms. See N.H. Const, pt. I, art. 24."]];

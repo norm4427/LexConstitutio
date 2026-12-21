@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/VIII-10"]=[["1241567","1972-09-01","Miller v. Ayres","213 Va. 251",1,1,3,"After that decision Section 141 was amended in 1956 and it was later readopted, as amended, as Section 10 of Article VIII of the Virginia Constitution of 1971."]];

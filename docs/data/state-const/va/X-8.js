@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/X-8"]=[["1339807","1980-11-26","Infants v. Virginia Housing Development Authority","221 Va. 659",2,1,5,"Under article X, § 8 of the Constitution, public funds must be used for a public purpose."]];

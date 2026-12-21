@@ -125,7 +125,6 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 
 
 NEW FEATURE IDEAS (ranked; not yet scheduled)
-- state constitutions for the eight other states with court data (M to L).
 - from the Dec 20 data brainstorm, not yet assigned: a shared "Connected" panel on every record page (idea 10, L); a
   subject crosswalk across doctrines, issues, topics and tags (idea 11, M to L, needs the owner's check); timelines for a
   clause or doctrine (idea 13, M); state provisions mapped to federal clauses (idea 14, M); the rulemaking chain on Code

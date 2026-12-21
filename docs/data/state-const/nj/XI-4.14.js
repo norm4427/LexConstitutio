@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/XI-4.14"]=[["1963802","1977-05-16","Passaic County Probation Officers' Ass'n v. County of Passaic","73 N.J. 247",2,1,15,"It first appeared in the Judicial Article of the Constitution of 1947 and became effective September 15, 1948. N.J. Const., Art. 11, § 4, ¶ 14."]];

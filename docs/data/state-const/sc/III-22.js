@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/III-22"]=[["4124797","1915-03-09","State Ex Rel. Lindsey v. Tollison","100 S.C. 165",1,4,0,"The Constitution of 1895, article III, section 22, provides: “Each house shall keep a Journal of its own proceedings and cause the same to be published immediately after its adjournment,” etc."]];

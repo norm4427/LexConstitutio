@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nh/II-23"]=[["8091249","1993-12-30","Seabrook Police Ass'n v. Town of Seabrook","138 N.H. 177",1,1,5,"In 1982, the town adopted a home rule charter pursuant to RSA chapter 49-B. As amended in 1983, part II, article 23 of the charter states:"]];

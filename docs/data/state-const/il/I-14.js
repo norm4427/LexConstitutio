@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["il/I-14"]=[["2059799","1975-03-24","People v. Richardson","60 Ill. 2d 189",2,1,3,"The defendant's final contention is that section 6 of article I of the Illinois Constitution of 1970 renders section 14-2 of the eavesdropping statute unconstitutional."]];

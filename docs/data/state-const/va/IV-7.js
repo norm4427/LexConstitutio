@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/IV-7"]=[["10856262","2026-05-08","Scott v. McDougle","",1,1,0,"Moreover, Article IV, § 7 of the Virginia Constitution explicitly gives the Senate and the House each the authority to “settle its rules of procedure.”"]];

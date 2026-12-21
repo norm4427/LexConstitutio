@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ma/P2C1S2-1"]=[["6570188","1941-03-31","Opinion of the Justices to the House of Representatives","308 Mass. 619",1,1,7,"See Amendments, art. 16. Compare Constitution, Part II, c. 1, § 2, art. 1."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/VII-3.2"]=[["5748239","2003-06-30","Campbell v. State Road & Tollway Authority","276 Ga. 714",1,1,1,"Ga. Const. art. VII, sec. III, para. II (a); see also Gregory v. Hamilton, 215 Ga. at 737 (interpreting similar provision in 1945 Constitution)."]];

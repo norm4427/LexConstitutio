@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ma/AM-67"]=[["6566182","1931-05-02","Yont v. Secretary of Commonwealth","275 Mass. 365",1,1,23,"Emergency Measures.” Art. 67 of the Amendments to the Constitution."]];

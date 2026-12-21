@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/VI-4"]=[["1058473","2008-06-06","Porter v. Com.","276 Va. 203",2,1,33,"[10] Porter does not address and we do not reach the constitutional authority of the Chief Justice of Virginia to assign judges for the administration of justice. Va. Const. art. VI, § 4."]];

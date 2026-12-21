@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/VIII-3"]=[["9451980","2023-12-14","Vlaming v. West Point School Board","",1,1,0,"Id. Accordingly, children of school age in Virginia are constitutionally compelled to attend secondary school. See Va. Const. art. VIII, § 3; Code § 22.1254."]];

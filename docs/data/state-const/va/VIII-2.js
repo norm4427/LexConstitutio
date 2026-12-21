@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/VIII-2"]=[["1334148","1994-04-15","Scott v. Commonwealth","247 Va. 379",1,1,1,"The Board of Education determines and prescribes the standards of quality, subject to revision by the General Assembly. Va. Const, art. VIII, § 2."]];

@@ -26,6 +26,21 @@ session law pages were checked with Iowa only.
 
 Local preview only: acts records load from `docs/data/usc/acts/` when `window.USC_ACTS_LOCAL` is set to that path.
 
+## Dec 21, 2026 · State constitutions: citing decisions (Claude)
+
+The nine constitutions with state court data (IL MA NH VT NJ VA GA SC DE) list the state high court's decisions on each
+section: a "State court decisions" tab and a short list under the text, with the citing sentence
+(`build_state_const_cites.py`, `docs/data/state-const/`, 11,237 decisions, 16,463 section citations). State case pages link
+the provisions they name to those sections. Section numbers change meaning over time, so citations of older constitutions
+and of articles renumbered since are left out (`FROM`, `CUTS`, `GRACE` in the script).
+
+Open, needs the PC:
+- South Carolina art. XVII in the reader (`sccons`, from the Tocqueville dataset) shows the wrong text under §§ 1, 2, 3, 7,
+  8 and 9 (paragraphs of local amendments took the section numbers). Fix from scstatehouse.gov's article XVII page, then
+  rebuild `sc` and sync. The same rebuild drops "| PDF | Word" from its article headings (`clean_head`).
+- Georgia provision tags on case pages: scanned "Par. Ill" had been read as ¶ I. Fixed in `build_state_cases.py` and in the
+  published index (368 decisions); `flags.json` on the PC still has the old values until `--flag ga` runs again.
+
 ## Dec 21, 2026 · Duet PC steps run (Claude, on the PC)
 
 Done and pushed:
@@ -34,7 +49,7 @@ Done and pushed:
   `r2:opinions/state/op/`, citing lists on `r2:opinions/state/cite/` (`r2_opinions_sync.py state-cite`, gitignored);
   decade indexes in `docs/data/state-court-index/`. Fixed after hand checks: federal "art. I, § 8" read as the state's;
   CourtListener's duplicate records of one decision (about 10,300) merged. Illinois Constitution text re-checked against
-  ilga.gov (all pages same); `il-cites.js` built.
+  ilga.gov (all pages same).
 - #54 U.S. Code search: index on R2, merged, data branch deleted. #44 Federal Register on R2, data branch deleted, eCFR
   status from the real CFR date (11 parts pending: `ecfr_refresh.py --update --publish` not run).
 - #58 statute history pilot on R2 (data branch deleted); the full Code run is not started.

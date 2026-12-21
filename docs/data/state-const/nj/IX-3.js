@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/IX-3"]=[["1945933","2001-07-19","Cambria v. Soaries","169 N.J. 1",1,1,0,"The Legislature is required to enter the proposal and the votes thereon in the journal of each house, N.J. Const. art. IX, ¶ 2, and to publish it prior to submission to the public, N.J. Const. art. IX, ¶ 3."]];

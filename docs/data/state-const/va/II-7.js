@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/II-7"]=[["4761973","2020-06-18","Townes v. Virginia State Board of Elections","",4,1,0,"Prior to taking their seats on the Board, Appellants both signed the following oath pursuant to Code § 24.2-120 and Article II, Section 7 of the Constitution of Virginia:"]];
