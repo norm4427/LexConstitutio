@@ -15,14 +15,10 @@ On main now:
   marijuana survey review (not published: it waits for the PC quote check).
 - Duet #141-#145: acts of Congress, state session laws (35 state codes), the 29 U.S.C. 701-718 outline fix and the shorter storyboard.
 
-**The Acts of Congress pages are hidden on the live site** until their data is on the statutes mirror. On the main PC:
-1. `python scripts/build_uscode.py`, then its usual upload; check `#/code/29/701`.
-2. `python scripts/build_acts.py --strict`, then `--upload`.
-3. `python scripts/build_state_acts.py --check`, then `--upload`.
-4. `python scripts/state_session_laws.py --check`, then `--upload`, then `python scripts/r2_statutes_sync.py data`.
-5. In `docs/app.js` set `window.LEX_ACTS_OFF = false`, stamp, fix_text, push, and look at `#/acts`, `#/act/pl-92-318/title-ix`, `#/acts/states`, `#/state-laws/tx`.
-The federal pages were checked at 1280 and 375 px with data built from the site's own Code text. The state acts and
-session law pages were checked with Iowa only.
+The Acts of Congress, state acts and session law pages are live (turned on Dec 21 from the PC): Code rebuilt, data on
+`r2:statutes/usc/`, all 21 `main` names in `data/acts/aliases.json` checked against the Popular Name Table
+(uscode.house.gov/popularnames/popularnames.pdf). Session laws read history lines in 35 states; a citation with a misprinted year
+is skipped. Coverage is thin for West Virginia (12% of sections) and Pennsylvania (33%), which each page says.
 
 Local preview only: acts records load from `docs/data/usc/acts/` when `window.USC_ACTS_LOCAL` is set to that path.
 
@@ -69,11 +65,8 @@ Done and pushed:
 - Found and fixed: a rebase left half-done on Dec 19 had the checkout on a detached HEAD, so the daily circuit and media
   jobs committed there and nothing was pushed for two days. Its autostash is kept as a stash entry.
 
-Journals (#42/#60): harvested the 16 own-site journals; Wayne, NYU JLPP and Kansas JLPP gave 0 pages, Federal Courts
-L. Rev. 0 articles. `merge_new.py` added what is checked so far; 345 articles wait for the local-model relevance check
-(`local_llm_relevance.py`, log `data/raw/lrc/relevance_wave2.log`); when it finishes, run `merge_new.py`,
-`build_crosslinks.py`, `fulltext_cites.py build`, `site_stats.py`, `build_seo.py`, stamp, fix_text, commit, and delete
-`duet/journals-wave2-data`. 671 new articles have no citation count yet (`cite_lookup.py`).
+Journals (#42/#60): the wave 2 relevance check finished; 209 articles added with citation counts (43,342 in the index).
+Wayne, NYU JLPP and Kansas JLPP gave 0 pages, Federal Courts L. Rev. 0 articles. `merge_new.py` now replaces dead Questia links.
 
 ## Dec 15, 2026: the owner is away from the PC for a few weeks (from Dec 16)
 

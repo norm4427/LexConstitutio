@@ -5,7 +5,7 @@ Inputs
   SCDB justice-centered data (see scdb_lib.py), decision types 1, 2, 6 and 7 (cases decided with an opinion).
   Martin-Quinn scores, data/raw/mq/justices.csv: Andrew D. Martin and Kevin M. Quinn, "Dynamic Ideal Point Estimation
   via Markov Chain Monte Carlo for the U.S. Supreme Court, 1953-1999," Political Analysis 10 (2002): 134-153;
-  2021 release (terms 1937-2021), https://mqscores.quantitative.emory.edu/media/2021/justices.csv
+  2024 release (terms 1937-2024), https://sites.law.wustl.edu/mqscores/ (fetch_mq_scores.py)
 
 Method (all computed; nothing hand-coded)
   Ideology
@@ -130,8 +130,9 @@ def main():
     withmq = sorted([j for j in out if 'mq' in out[j]], key=lambda j: out[j]['mq'])
     for i, j in enumerate(withmq):
         out[j]['mqRank'] = i + 1
-    data = {'src': SRC, 'mqSrc': 'Martin-Quinn scores, 2021 release (terms 1937-2021), Andrew D. Martin and Kevin M. Quinn',
-            'mqUrl': 'https://mqscores.quantitative.emory.edu/measures.php', 'minVotes': MIN_VOTES, 'nElig': len(elig),
+    mqlast = max(t[0] for r in out.values() for t in r.get('mqTerms', []))
+    data = {'src': SRC, 'mqSrc': f'Martin-Quinn scores, {mqlast} release (terms 1937-{mqlast}), Andrew D. Martin and Kevin M. Quinn', 'mqLast': mqlast,
+            'mqUrl': 'https://sites.law.wustl.edu/mqscores/measures/', 'minVotes': MIN_VOTES, 'nElig': len(elig),
             'nMq': len(withmq), 'shrink': SHRINK, 'j': out}
     kb = write_js('ratings', 'RATINGS', data) / 1024
     print(f'ratings for {len(out)} justices ({len(elig)} with >= {MIN_VOTES} votes); {kb:.0f} KB')

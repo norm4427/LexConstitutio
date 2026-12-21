@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["2020-39"]=[{"id":"ct-95bd95e6","t":"Preference and Administrative Law","a":["Candeub"],"j":"x-adminlrev","v":72},{"id":"ct-0db343dd","t":"Delegating or Divesting?","a":["Hamburger"],"j":"x-nwlrevonline","v":115}];

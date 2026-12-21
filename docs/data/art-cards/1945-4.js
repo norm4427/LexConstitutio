@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1945-4"]=[{"id":"kylj-7912","t":"The Free Speech Safeguard for Labor Picketing: Part Two","a":["Ira Schlusselberg"],"j":"kylj","v":34,"i":1}];
+(window.ART_CARDS=window.ART_CARDS||{})["1945-4"]=[{"id":"ct-5cd8e1b1","t":"Functions of the Federal Power Commission in Relation to the Securities and Exchange Commission","a":["Welch"],"j":"x-geowashlrev","v":14}];
