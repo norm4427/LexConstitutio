@@ -68,8 +68,10 @@ const REC = { id: 'pl-92-318', l: 'Pub. L. 92–318', d: '1972-06-23', c: 92, s:
   p: { 'title-ix': { rg: [['20', '1681', '1682', 2]], n: 2, w: 900, cfr: [['34', '106', 2, 'Nondiscrimination on the Basis of Sex in Education Programs', 'Office for Civil Rights']], cfrN: 1,
     top: [['20/1681', 30, 323]], cc: [30, 323], tl: [['pl-100-259', '1988-03-22', 2]] } },
   tl: [['pl-100-259', '1988-03-22', 2]], ln: { 'pl-100-259': ['Civil Rights Restoration Act of 1987', 'Pub. L. 100–259', '1988-03-22'], '1936-01-01-ch1': ['', 'Act of Jan. 1, 1936, ch. 1', '1936-01-01'] },
-  mjp: { 'title-ix': 'title9' } };
+  mjp: { 'title-ix': 'title9' }, dfN: 2, rfN: 1, rf: [['pl-88-352', 'title-vi', 2, '20/1681']], rbN: 1, rb: [['pl-100-259', 1, '20/1687']] };
 window.USC_ACTS = { 78: { 'pl-92-318': REC } };
+window.USC_ACT_TERMS = { 78: { 'pl-92-318': { df: [['program or activity', '20/1687', '', 'chapter', 'For the purposes of this chapter, the term “program or activity” …'],
+  ['educational institution', '20/1681', 'c', 'chapter', '(c) “Educational institution” defined …']], du: { '20/1681': [0] } } } };
 window.USC_C = { '20/1681': { rows: [['sc', '1992/90-918', '1992-02-26', 'Franklin v. Gwinnett County Public Schools', '503 U.S. 60', 9, [], 1, 0]] } };
 const tick = () => new Promise(r => setTimeout(r, 0));
 const show = async (route, q) => {
@@ -127,5 +129,15 @@ const show = async (route, q) => {
   assert.match(el.innerHTML, /href="#\/act\/pl-92-318">Education Amendments of 1972<\/a>/);
   assert.match(el.innerHTML, /§ 901, Title IX/);
   assert.match(el.innerHTML, /href="#\/act\/pl-92-318\/title-ix">Title IX of the Education Amendments of 1972/);
+  // defined terms: the tab, and the terms a section uses on its page
+  h = await show('act/pl-92-318', 'tab=terms');
+  assert.match(h, /Defined terms <small>2<\/small>/);
+  assert.match(h, /<dt>program or activity<\/dt><dd><a href="#\/code\/20\/1687">20 U\.S\.C\. § 1687<\/a>, for this chapter · used in 1 other section/);
+  assert.match(h, /href="#\/code\/20\/1681\/c">20 U\.S\.C\. § 1681\(c\)<\/a>/);
+  assert.match(el.innerHTML, /Defined terms used here.*program or activity/s);
+  // related acts
+  h = await show('act/pl-92-318', 'tab=related');
+  assert.match(h, /Title VI of Civil Rights Restoration Act of 1987|Title VI of Pub\. L\. 88–352/);
+  assert.match(h, /Laws that name this act <small>1<\/small>/);
   console.log('acts: all checks passed');
 })().catch(e => { console.error(e); process.exit(1); });

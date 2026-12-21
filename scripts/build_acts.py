@@ -38,6 +38,7 @@ import usc_credits as U
 SHARDS = os.path.join(ROOT, 'data', 'raw', 'uscode', 'shards')
 USC = os.path.join(ROOT, 'docs', 'data', 'usc')
 OUT = os.path.join(ROOT, 'data', 'raw', 'uscode', 'acts')
+OUT_TERMS = os.path.join(ROOT, 'data', 'raw', 'uscode', 'acts-terms')
 ALIASES = os.path.join(ROOT, 'data', 'acts', 'aliases.json')
 NB = 256
 GONE = {'repealed', 'omitted', 'transferred', 'reserved', 'vacant', 'renumbered'}
@@ -70,6 +71,86 @@ def write_js(path, var, obj, key=None):
 def us_titles():
     T = load_js(os.path.join(USC, 'titles.js'))
     return T, [x['t'] for x in T['titles']]
+
+
+def defined_terms(recs, defs_at, base_of, paths, status, titles, sort_key):
+    """rec['df'] = [[term, section, paragraph, scope, definition]] (A-Z) and rec['du'] = {section: [df index, ...]}: the
+    terms a section's text uses that a definition elsewhere in its act covers. A definition "for purposes of this
+    subchapter" covers the sections under the same subchapter of the Code outline; "this title" the act's own title when
+    the section is in one; "this Act" or no stated scope the whole act; "this section" only its own section."""
+    UNITS = ('chapter', 'subchapter', 'part', 'subpart', 'division', 'subtitle')
+    part_of = {}
+    for law, rec in recs.items():
+        for x in rec.get('m', []):
+            part_of[x[0]] = x[1]
+
+    big = {law for law, rec in recs.items() if law == 'rs' or rec.get('pos')}
+
+    def cover(tk, scope, law):
+        path = paths.get(tk) or []
+        # a definition with no stated scope, or for its own section, is not carried to other sections; in the Revised
+        # Statutes and the positive-law titles "this title" or "this Act" means the Code title, so stay in the chapter
+        if scope in ('section', 'subsection', '') or (law in big and scope in ('title', 'act')):
+            if scope in ('title', 'act'):
+                scope = 'chapter'
+            else:
+                return ('s', tk)
+        if scope in UNITS:
+            for i in range(len(path) - 1, -1, -1):
+                if path[i][0] == scope:
+                    return ('o', tk.split('/')[0], tuple(tuple(n[:2]) for n in path[:i + 1]))
+        if scope == 'title':
+            top = (part_of.get(tk) or '').split('/')[0]
+            if top.startswith('title-'):
+                return ('p', top)
+        return ('a',)
+
+    def covers(c, tk):
+        if c[0] == 's':
+            return False
+        if c[0] == 'o':
+            path = paths.get(tk) or []
+            return tk.split('/')[0] == c[1] and tuple(tuple(n[:2]) for n in path[:len(c[2])]) == c[2]
+        if c[0] == 'p':
+            top = (part_of.get(tk) or '').split('/')[0]
+            return top == c[1]
+        return True
+
+    by_law = collections.defaultdict(list)
+    for tk, ds in defs_at.items():
+        law = base_of.get(tk)
+        if law in recs:
+            for term, anchor, scope, text in ds:
+                by_law[law].append([term, tk, anchor, scope, (text[:157] + '…') if len(text) > 160 else text, cover(tk, scope, law)])
+    pats = {}
+    for law, D in by_law.items():
+        D.sort(key=lambda d: (d[0].casefold(), sort_key(d[1])))
+        recs[law]['df'] = [d[:5] for d in D]
+        pats[law] = [(i, re.compile(r'(?<![\w-])' + re.escape(d[0]) + r'(?:s|es)?(?![\w-])', 0 if d[0][:1].isupper() and not d[0].isupper() and ' ' not in d[0] else re.I), d[5], d[1]) for i, d in enumerate(D)]
+    n = 0
+    for t, k, sec in sections(titles):
+        tk = f'{t}/{k}'
+        law = base_of.get(tk)
+        if law not in pats or not sec.get('b') or status.get(tk, '') in GONE:
+            continue
+        text = ' '.join(re.sub(r'<[^>]+>', ' ', b[2]) for b in sec['b'])
+        low = text.lower()
+        hit, best = [], {}
+        for i, rx, c, at in pats[law]:
+            if at == tk or not covers(c, tk):
+                continue
+            term = recs[law]['df'][i][0]
+            if term.lower() in low and rx.search(text):
+                # one definition per term: the one whose unit is closest to this section
+                rank = (2 if c[0] == 'o' else 1 if c[0] == 'p' else 0, len(c[2]) if c[0] == 'o' else 0)
+                k = term.lower()
+                if k not in best or rank > best[k][0]:
+                    best[k] = (rank, i)
+        hit = sorted(i for _, i in best.values())[:30]
+        if hit:
+            recs[law].setdefault('du', {})[tk] = hit
+            n += 1
+    print(f'{sum(len(D) for D in by_law.values())} defined terms in {len(by_law)} acts; {n} sections use one defined elsewhere in their act', flush=True)
 
 
 def outline_order(titles):
@@ -206,6 +287,7 @@ def main():
                                          'dates': collections.Counter(), 'stats': collections.Counter()})
     names = []                      # (name, law, parts, kind, src, at)
     refs = []                       # (section, law its text names, part, the name the text uses)
+    defs_at = {}                    # section -> [(term, anchor, scope, definition text)]
     base_of, status = {}, {}
     nsec = 0
     t0 = time.time()
@@ -247,6 +329,14 @@ def main():
                     r['dates'][x['date']] += 1
                 if x['stat']:
                     r['stats'][x['stat']] += 1
+        if sec.get('b') and st not in GONE:
+            ds, seen_t = [], set()
+            for term, anchor, scope, text in U.definitions(sec['b']):
+                if term.lower() not in seen_t:
+                    seen_t.add(term.lower())
+                    ds.append((term, anchor, scope, text))
+            if ds:
+                defs_at[tk] = ds
         for nt in sec.get('notes') or []:
             topic, head, body = nt[0], nt[1] or '', nt[2]
             if topic in ('shortTitle', 'shortTitleOfAmendment') or head.startswith('Short Title'):
@@ -645,6 +735,10 @@ def main():
         pt = [t for t, n in per.items() if t in pos_titles and n >= 0.3 * max(1, live_in[t])]
         if pt:
             rec['pos'] = sorted(pt, key=lambda t: B_sort(t))
+    # defined terms: each act's definitions ("The term “employer” means ..."), and for each of its sections the terms
+    # defined elsewhere in the act, for the part the definition covers, that its text uses
+    if '--no-terms' not in sys.argv:
+        defined_terms(recs, defs_at, base_of, paths, status, titles, sort_key)
     # headings of the sections a record lists (its own, added, restated), so its pages need no outline files
     for law, rec in recs.items():
         h = {}
@@ -674,11 +768,23 @@ def main():
     import shutil
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
+    # defined terms in files of their own (the act page's Defined terms tab and the Code section page read them)
+    if os.path.isdir(OUT_TERMS):
+        shutil.rmtree(OUT_TERMS)
+    tb = collections.defaultdict(dict)
+    for law, rec in recs.items():
+        if rec.get('df'):
+            tb[bucket(law)][law] = {'df': rec.pop('df'), 'du': rec.pop('du', {})}
+            rec['dfN'] = len(tb[bucket(law)][law]['df'])
+    for b, d in tb.items():
+        write_js(os.path.join(OUT_TERMS, f'{b}.js'), 'USC_ACT_TERMS', d, str(b))
     buckets = collections.defaultdict(dict)
     for law, rec in recs.items():
         buckets[bucket(law)][law] = rec
     for b, d in buckets.items():
         write_js(os.path.join(OUT, f'{b}.js'), 'USC_ACTS', d, str(b))
+    tsz = sum(os.path.getsize(os.path.join(OUT_TERMS, f)) for f in os.listdir(OUT_TERMS)) if tb else 0
+    print(f'defined terms: {len(tb)} files ({tsz / 1e6:.1f} MB)')
     rows.sort(key=lambda r: (-r[4], r[0].lower()))
     built = time.strftime('%Y%m%d%H%M')
     write_js(os.path.join(USC, 'acts-find.js'), 'USC_ACTS_FIND', {'v': built, 'rp': T.get('rp'), 'nb': NB, 'rows': rows})
@@ -711,6 +817,6 @@ def check(recs, rows):
 if __name__ == '__main__':
     if '--upload' in sys.argv:
         import r2_statutes_sync
-        r2_statutes_sync.main(['acts', 'data'])
+        r2_statutes_sync.main(['acts', 'acts-terms', 'data'])
     else:
         main()

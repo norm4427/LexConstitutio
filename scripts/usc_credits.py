@@ -363,3 +363,36 @@ def ref_names(note_html):
             continue
         out.append((name, law, label, dt or _date_after(rest[lm.end():]), _stat(rest[lm.end():])[0], parts))
     return out
+
+
+# Defined terms: "(b) The term “employer” means ...", "the terms “State” and “United States” include ...",
+# "“Commission” means ...". The quoted word is the term; the paragraph is its definition.
+DEF_RE = re.compile(r'^(?:\([0-9A-Za-z]{1,6}\)\s*)*(?:[A-Z][\w ,’\'()-]{0,60}?\.?[—–-]?\s+)??(?:(?:In|For(?: the)? purposes? of|As used in)[^“]{0,120}?,?\s*)?'
+                    r'(?:the\s+terms?\s+|term\s+)?(“[^”]{1,80}”(?:\s*(?:,|,?\s*and|,?\s*or)\s*“[^”]{1,80}”){0,5})'
+                    r'(?:\s*(?:,\s*)?\([^)]{0,80}\))?\s*(?:,\s*)?(?:means|mean|includes|include|has the meaning|have the meaning|shall mean|shall include|refers to|does not include|is defined)\b', re.I)
+SCOPE_DEF_RE = re.compile(r'\b(?:for (?:the )?purposes? of|as used in|in)\s+this\s+(section|subsection|part|subpart|subchapter|chapter|title|Act|division|subtitle)\b', re.I)
+
+
+def definitions(blocks):
+    """A section's text blocks [[depth, anchor, html], ...] -> [(term, anchor, scope, text)]. scope is the unit the
+    section's own lead-in or the paragraph says the definition is for ('subchapter', 'act', ...), or ''."""
+    out, leads = [], {}            # paragraph -> the unit its lead-in names ("(i) Definitions. In this subsection:")
+    for depth, anchor, h in blocks or []:
+        t = ' '.join(plain(h).split())
+        m = DEF_RE.match(t)
+        sm = SCOPE_DEF_RE.search(t[:m.start(1)] if m else t[:200])
+        if not m:
+            if sm:
+                leads[anchor] = sm.group(1).lower()
+            continue
+        if sm:
+            scope = sm.group(1).lower()
+        else:
+            # the nearest lead-in above this paragraph: its own parents first, then the section's opening words
+            up = anchor.split('/') if anchor else []
+            scope = next((leads[k] for k in ('/'.join(up[:i]) for i in range(len(up) - 1, -1, -1)) if k in leads), '')
+        for term in re.findall(r'“([^”]{1,80})”', m.group(1)):
+            term = term.strip().rstrip(',.;')
+            if 1 < len(term) <= 80 and not re.match(r'^(?:section|subsection|paragraph)\b', term, re.I):
+                out.append((term, anchor, scope, t))
+    return out

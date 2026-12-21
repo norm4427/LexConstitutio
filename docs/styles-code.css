@@ -321,3 +321,9 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .code-act .mini-list li { margin-bottom: 8px; }
 .code-act .m { font-size: 12px; color: var(--ink-3); }
 a.act-ref { text-decoration-style: dotted; }
+/* act pages: defined terms */
+.act-letters { display: flex; flex-wrap: wrap; gap: .35rem .6rem; font-weight: 600; }
+.act-terms dt { font-weight: 600; margin-top: .7rem; }
+.act-terms dd { margin: .1rem 0 0; }
+.act-terms .m { color: var(--muted, #666); font-size: .92em; margin-top: .15rem; }
+.code-act-line { margin: -.35rem 0 .6rem; }

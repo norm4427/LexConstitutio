@@ -124,6 +124,25 @@ class References(unittest.TestCase):
         self.assertEqual(R('The Disaster Relief and Emergency Assistance Act and the Robert T. Stafford Disaster Relief and Emergency Assistance Act, referred to in text, are Pub. L. 93–288, May 22, 1974, 88 Stat. 143.'), [])
 
 
+class Definitions(unittest.TestCase):
+    def test_terms_and_scope(self):
+        b = [[0, '', 'For the purposes of this subchapter—'],
+             [1, 'a', '<b>(a)</b> The term “person” includes one or more individuals'],
+             [1, 'k', '<b>(k)</b> The terms “because of sex” or “on the basis of sex” include, but are not limited to'],
+             [1, 'e', '<b>(e)</b> A labor organization shall be deemed to be engaged in an industry affecting commerce if']]
+        self.assertEqual([(x[0], x[1], x[2]) for x in U.definitions(b)],
+                         [('person', 'a', 'subchapter'), ('because of sex', 'k', 'subchapter'), ('on the basis of sex', 'k', 'subchapter')])
+
+    def test_heading_and_nested_lead(self):
+        b = [[0, '', 'As used in this chapter:'],
+             [1, '1', '(1) Disability The term “disability” means, with respect to an individual—'],
+             [1, 'i', '(i) Definitions In this subsection:'],
+             [2, 'i/3', '(3) Access software The term “access software” means software'],
+             [0, '', 'For the purposes of this chapter, the term “program or activity” and “program” mean all of the operations of—']]
+        self.assertEqual([(x[0], x[1], x[2]) for x in U.definitions(b)],
+                         [('disability', '1', 'chapter'), ('access software', 'i/3', 'subsection'), ('program or activity', '', 'chapter'), ('program', '', 'chapter')])
+
+
 class Build(unittest.TestCase):
     def test_derivations(self):
         d = B.derivations('<p>Historical and Revision Notes Derivation U.S. Code Revised Statutes and Statutes at Large 5 U.S.C. 1009(e). June 11, 1946, ch. 324, § 10(e), 60 Stat. 243.</p><p>Standard changes are made.</p>')

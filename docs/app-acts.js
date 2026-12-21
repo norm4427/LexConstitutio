@@ -47,6 +47,10 @@
     ? script(`${window.USC_ACTS_LOCAL}${b}.js?${V()}`, () => (window.USC_ACTS || {})[b])
     : script(`${base()}acts/${b}.js?${V()}`, () => (window.USC_ACTS || {})[b]);
   const law = id => bucket(bucketOf(id)).then(B => B[id] || null);
+  // an act's defined terms (usc/acts-terms/<n>.js, same file numbers): {df: [[term, section, paragraph, scope, text]],
+  // du: {section: [df index]}}
+  const termsOf = id => script(`${base()}acts-terms/${bucketOf(id)}.js?${V()}`, () => (window.USC_ACT_TERMS || {})[bucketOf(id)])
+    .then(B => B[id] || null).catch(() => null);
   let FIND = null;
   const finder = () => FIND ? Promise.resolve(FIND) : local('acts-find', () => window.USC_ACTS_FIND).then(F => (FIND = prepFind(F)));
 
@@ -210,7 +214,7 @@
   }
 
   /* ------------------------------------------------------------ #/act/<id>[/<part>] */
-  const TABS = [['overview', 'Overview'], ['sections', 'Code sections'], ['amendments', 'Amendments'], ['regs', 'Regulations'], ['cases', 'Decisions'], ['articles', 'Articles'], ['related', 'Related acts']];
+  const TABS = [['overview', 'Overview'], ['sections', 'Code sections'], ['amendments', 'Amendments'], ['regs', 'Regulations'], ['cases', 'Decisions'], ['articles', 'Articles'], ['terms', 'Defined terms'], ['related', 'Related acts']];
   function viewAct(seg, params) {
     const app = C.app, id = decodeURIComponent(seg[1] || ''), slug = seg.slice(2).map(decodeURIComponent).join('/');
     const tab = params.get('tab') || 'overview', here = location.hash;
@@ -235,7 +239,7 @@
     document.title = `${title} · Lex Constitutio`;
     const names = (rec.nm || []).filter(n => n[1] === (slug || ''));
     const parts = Object.entries(rec.p || {}).filter(([s]) => !s.includes('/'));
-    const counts = { sections: slug ? S.n : (rec.m || []).length + (rec.a || []).length + (rec.dv || []).length + (rec.n || []).length, amendments: (S.tl || []).length + (slug ? 0 : (rec.am || []).length), regs: S.cfrN || 0, cases: S.cc ? S.cc[0] + S.cc[1] : 0, articles: S.arN || 0, related: slug ? 0 : (rec.rfN || 0) + (rec.rbN || 0) };
+    const counts = { sections: slug ? S.n : (rec.m || []).length + (rec.a || []).length + (rec.dv || []).length + (rec.n || []).length, amendments: (S.tl || []).length + (slug ? 0 : (rec.am || []).length), regs: S.cfrN || 0, cases: S.cc ? S.cc[0] + S.cc[1] : 0, articles: S.arN || 0, related: slug ? 0 : (rec.rfN || 0) + (rec.rbN || 0), terms: rec.dfN || 0 };
     const showN = t => t !== 'overview' && t !== 'cases' && counts[t];
     const mj = slug ? (rec.mjp || {})[slug] : rec.mj;
     const publine = [slug ? `${partLabel(slug)} of ${rec.l}` : rec.l, rec.s, rec.d && (rec.id === 'rs' ? 'enacted ' : 'approved ') + dateStr(rec.d), rec.c && `${ord(rec.c)} Congress`].filter(Boolean).map(esc).join(' · ');
@@ -261,7 +265,7 @@
         ${slug ? `<div class="panel"><h4>The whole act</h4><ul class="mini-list"><li><a class="t" href="${actHref(id)}">${esc(nameOf(rec))}</a></li></ul></div>` : ''}
       </aside></div></div>`;
     const pane = document.getElementById('act-pane');
-    ({ overview: paneOverview, sections: paneSections, amendments: paneAmend, regs: paneRegs, cases: paneCases, articles: paneArticles, related: paneRelated }[tab] || paneOverview)(pane, rec, slug, S, names, params);
+    ({ overview: paneOverview, sections: paneSections, amendments: paneAmend, regs: paneRegs, cases: paneCases, articles: paneArticles, related: paneRelated, terms: paneTerms }[tab] || paneOverview)(pane, rec, slug, S, names, params);
   }
 
   function paneOverview(pane, rec, slug, S, names) {
@@ -408,6 +412,29 @@
     }).catch(e => { pane.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
   }
 
+  // the act's definitions, A-Z: the term, where it is defined and for what, and the start of the definition
+  const SCOPE_W = { subchapter: 'this subchapter', chapter: 'this chapter', part: 'this part', subpart: 'this subpart', title: 'this title', act: 'this Act', section: 'its own section', subsection: 'its own subsection', division: 'this division', subtitle: 'this subtitle' };
+  const defHref = d => tkHref(d[1]).replace(/(\?|$)/, d[2] ? '/' + d[2].split('/').map(encodeURIComponent).join('/') + '$1' : '$1');
+  const defCite = d => tkCite(d[1]) + (d[2] ? d[2].split('/').map(x => `(${x})`).join('') : '');
+  function paneTerms(pane, rec, slug) {
+    pane.innerHTML = '<div class="loading" role="status"><div class="spinner"></div></div>';
+    termsOf(rec.id).then(T => {
+      if (!pane.isConnected) return;
+      const mine = slug ? new Set((rec.m || []).filter(x => x[1] === slug || x[1].startsWith(slug + '/')).map(x => x[0])) : null;
+      const D = ((T && T.df) || []).map((d, i) => [d, i]).filter(([d]) => !mine || mine.has(d[1]));
+      if (!D.length) { pane.innerHTML = `<p class="muted-line">No definitions found in ${slug ? 'this part' : 'this act'}'s Code sections.</p>`; return; }
+      const used = new Map();
+      for (const [tk, L] of Object.entries((T && T.du) || {})) for (const i of L) used.set(i, (used.get(i) || 0) + 1);
+      const letters = new Map();
+      for (const x of D) { const L = (/[a-z]/i.exec(x[0][0]) ? x[0][0][0] : '#').toUpperCase(); if (!letters.has(L)) letters.set(L, []); letters.get(L).push(x); }
+      pane.innerHTML = `<h2>Defined terms <small>${fmt(D.length)}</small></h2>
+        <p class="muted-line">Words this ${slug ? 'part' : 'act'} defines in its Code sections, as the Code prints them now. A definition covers the unit its own words name (“for purposes of this subchapter”); check the section before relying on it elsewhere.</p>
+        <p class="act-letters">${[...letters.keys()].map(L => `<a href="#" data-l="${esc(L)}">${esc(L)}</a>`).join(' ')}</p>
+        ${[...letters].map(([L, xs]) => `<h3 id="act-t-${esc(L)}">${esc(L)}</h3><dl class="act-terms">${xs.map(([d, i]) => `<dt>${esc(d[0])}</dt><dd><a href="${defHref(d)}">${esc(defCite(d))}</a>${d[3] && SCOPE_W[d[3]] ? `, for ${SCOPE_W[d[3]]}` : ''}${used.get(i) ? ` · used in ${fmt(used.get(i))} other section${used.get(i) === 1 ? '' : 's'}` : ''}<div class="m">${esc(d[4])}</div></dd>`).join('')}</dl>`).join('')}
+        <p class="muted-line">Found by the wording of the Code's text (“the term … means”), not by hand: a definition worded another way is missing.</p>`;
+      pane.querySelectorAll && pane.querySelectorAll('.act-letters a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const h = document.getElementById('act-t-' + a.dataset.l); if (h) h.scrollIntoView({ block: 'start' }); }));
+    });
+  }
   // laws this act's sections name, and laws whose sections name this act (the Code's References in Text notes)
   function paneRelated(pane, rec) {
     const row = (law, slug2, n, tk) => `<tr><td><a href="${actHref(law, slug2 || '')}">${esc((slug2 ? partLabel(slug2) + ' of ' : '') + lnName(rec, law))}</a>${ln(rec, law) && ln(rec, law)[0] ? ` <span class="muted">${esc(ln(rec, law)[1])}</span>` : ''}</td><td>${fmt(n)}</td><td><a href="${tkHref(tk)}">${esc(tkCite(tk))}</a></td></tr>`;
@@ -462,8 +489,15 @@
       if (!items.length) return;
       el.innerHTML = `<h4>Part of</h4><ul class="mini-list">${items.join('')}</ul>`;
       el.hidden = false;
+      // terms this section uses that its act defines elsewhere
+      if (B.dfN) termsOf(B.id).then(T => {
+        const L = T && T.du && T.du[tk];
+        if (!el.isConnected || !L || !L.length) return;
+        el.insertAdjacentHTML ? el.insertAdjacentHTML('beforeend', termsList(T, L)) : (el.innerHTML += termsList(T, L));
+      });
     }).catch(() => {});
   }
+  const termsList = (T, L) => `<h4>Defined terms used here</h4><ul class="mini-list act-used">${L.slice(0, 15).map(i => T.df[i]).filter(Boolean).map(d => `<li><a class="t" href="${defHref(d)}">${esc(d[0])}</a><div class="m">${esc(defCite(d))}${d[3] && SCOPE_W[d[3]] ? ', for ' + SCOPE_W[d[3]] : ''}</div></li>`).join('')}</ul>${L.length > 15 ? `<p class="muted-line">and ${fmt(L.length - 15)} more</p>` : ''}`;
   // the Pub. L. citations in a source credit or note: each linked to its act page (internal) next to GovInfo's
   function linkLaws(html) {
     let depth = 0;
