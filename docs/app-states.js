@@ -66,6 +66,7 @@
       <h1>50-state surveys</h1>
       <p>Compare how the states handle ${nIss} contested issues. Each map shows where every state stands under its own code; choose a state to read the sections behind its color and the federal appeals decisions that apply them.</p>
       <div class="si-pick"><label for="si-state">Or see one state on every issue</label><select id="si-state" class="input"><option value="">Choose a state…</option>${opts}</select></div>
+      ${C.codeTabs ? C.codeTabs() : ''}
     </div>
     <section class="section si-cats si-first">${D.cats.map(g => `<div class="si-cat"><h2>${esc(g.n)}</h2><div class="si-cards">${g.issues.map(id => {
       const I = D.issues[id]; if (!I) return '';

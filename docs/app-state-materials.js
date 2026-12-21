@@ -37,7 +37,7 @@
     const local = rows.filter(s => Object.keys(labels).some(k => index[s][k]));
     app.innerHTML = `<div class="page-head"><div class="crumbs"><a href="#/code">Statutes</a> / <a href="#/code/states">State codes</a></div>
       <h1>State court rules and attorney general opinions</h1>
-      <p>Read selected editions and constitutional opinions here. Official sources below cover additional states and updates.</p></div>
+      <p>Read selected editions and constitutional opinions here. Official sources below cover additional states and updates.</p>${window.LexCore?.codeTabs ? LexCore.codeTabs() : ''}</div>
       <section class="section code-home"><h2>Available in the reader</h2>
       ${local.map(s => `<h3>${esc(states[s])}</h3><div class="code-titles">${cards(s,index[s])}</div>`).join('')}
       <h2>Official sources</h2><div class="code-titles">${rows.map(s => `<div class="code-title"><b>${s.toUpperCase()}</b><span>${esc(states[s])}</span><div>${external(s,index[s])}</div></div>`).join('')}</div></section>`;
