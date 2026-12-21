@@ -277,3 +277,8 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 [data-theme="dark"] .cfrh-sec del { background: #ff6b6b30; }
 .code-case-cfr { margin-top: 4px; }
 @media (max-width: 560px) { .cfrh-count { margin: 0; flex-basis: 100%; } .cfrh-form label { flex: 1 1 140px; } .cfrh-form .input { flex: 1 1 auto; } }
+
+/* Circuit splits about a section (data/split-links.js) in the section page's side column */
+.code-splits .mini-list li { margin-bottom: 8px; }
+.code-splits .m { font-size: 12px; }
+.code-splits-src { font-size: 12px; margin: 8px 0 0; }

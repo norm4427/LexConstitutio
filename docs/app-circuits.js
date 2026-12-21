@@ -312,6 +312,7 @@
     if (!l) return '';
     return `<div class="sp-about">${l[0].length ? `<span class="sp-about-h">Constitution</span>${l[0].map(c => `<a class="tag" href="${esc(hashFor('corner/constitution', { c }))}">${esc(clauseLabel(c))}</a>`).join('')}` : ''}
       ${l[1].length ? `<span class="sp-about-h">Doctrine</span>${l[1].map(d => `<a class="tag" href="#/doctrines/${esc(d)}">${esc(doctrineName(d))}</a>`).join('')}` : ''}
+      ${(l[6] || []).length || (l[7] || []).length ? `<span class="sp-about-h">Statute</span>${(l[6] || []).map(u => `<a class="tag" href="#/code/${esc(u)}">${esc(u.replace('/', ' U.S.C. § '))}</a>`).join('')}${(l[7] || []).filter(a => !(l[6] || []).includes((LK().acts[a] || [])[1])).map(a => `<a class="tag" href="#/statutes/${esc(a)}">${esc((LK().acts[a] || [a])[0])}</a>`).join('')}` : ''}
       <span class="sp-about-src" title="Matched from the words of the question and sides, which name the clause or doctrine. Splits that don't name one are left untagged.">From the question's wording</span></div>`;
   }
   /* scripts/build_split_signals.py -> data/split-signals.js: s: split id -> {v points, i inputs, t each side's test}. A count of signals
@@ -353,12 +354,15 @@
       const q = (params.get('q') || '').trim(), kind = params.get('kind') || '', stf = params.get('st') || '', cf = params.get('c') || '';
       // ?d=<doctrine> and ?cl=<clause slug or key>: the splits tagged with it (a doctrine takes in its narrower doctrines;
       // a key takes in the clauses under it), from the doctrine and clause pages
-      const df = LK() ? params.get('d') || '' : '', clf = LK() ? params.get('cl') || '' : '';
+      const df = LK() ? params.get('d') || '' : '', clf = LK() ? params.get('cl') || '' : '', uf = LK() ? params.get('u') || '' : '';
+      // ?u=<title>/<section>: splits citing the section, or about a major statute whose page leads with it (as on the Code page)
+      const uActs = uf ? Object.keys(LK().acts || {}).filter(a => LK().acts[a][1] === uf) : [];
       const kids = df ? new Set([df, ...window.DOCTRINES_INDEX.d.filter(r => r[6] === df).map(r => r[0])]) : null;
       const X = window.CLAUSE_XWALK, under = clf && X ? new Set([clf, ...(X.u[clf] || []), ...(X.c[clf] ? [X.c[clf][0]] : [])]) : null;
-      const tagged = x => { const l = linksOf(x); return (!kids || (l && l[1].some(d => kids.has(d)))) && (!under || (l && l[0].some(c => under.has(c)))); };
+      const tagged = x => { const l = linksOf(x); return (!kids || (l && l[1].some(d => kids.has(d)))) && (!under || (l && l[0].some(c => under.has(c))))
+        && (!uf || (l && ((l[6] || []).includes(uf) || (l[7] || []).some(a => uActs.includes(a))))); };
       const sort = params.get('sort') === 'sig' && SG() ? 'sig' : '';
-      const here = over => hashFor('splits', Object.assign({ q: q || undefined, kind: kind || undefined, st: stf || undefined, c: cf || undefined, d: df || undefined, cl: clf || undefined, sort: sort || undefined }, over));
+      const here = over => hashFor('splits', Object.assign({ q: q || undefined, kind: kind || undefined, st: stf || undefined, c: cf || undefined, d: df || undefined, cl: clf || undefined, u: uf || undefined, sort: sort || undefined }, over));
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
       const list = D.s.filter(x => tagged(x) && (!kind || x.kind === kind) && (!stf || spSt(x) === stf) &&
         (!cf || x.sides.some(sd => sd.c.includes(cf))) && words.every(w => [x.q, ...x.sides.map(sd => sd.p), ...x.ds.map(d => d[3])].join(' ').toLowerCase().includes(w)));
@@ -370,7 +374,7 @@
           <div class="cc-tools"><form id="sp-form" class="cc-search"><input class="input" id="sp-q" type="search" value="${esc(q)}" placeholder="Search the questions, sides and cases…" aria-label="Search the splits"></form>
             <div class="seg" role="group" aria-label="Status">${[['', 'All'], ['open', 'Open'], ['petition', 'Petition pending'], ['pending', 'Before the Court'], ['resolved', 'Resolved']].map(([v, l]) => `<a href="${here({ st: v || undefined })}" class="${v === stf ? 'on' : ''}">${l}</a>`).join('')}</div>
             <select class="input sp-court" id="sp-c" aria-label="Circuit"><option value="">Any circuit</option>${ORDER.map(k => `<option value="${k}"${k === cf ? ' selected' : ''}>${esc(courtName(k))}</option>`).join('')}</select></div>
-          ${df || clf ? `<div class="sp-about sp-filter"><span class="sp-about-h">Tagged</span>${df ? `<a class="tag on" href="${here({ d: undefined })}" title="Show all splits">${esc(doctrineName(df))} ✕</a>` : ''}${clf ? `<a class="tag on" href="${here({ cl: undefined })}" title="Show all splits">${esc(clauseLabel(clf))} ✕</a>` : ''}<span class="sp-about-src">Only splits whose question or sides name it</span></div>` : ''}
+          ${df || clf || uf ? `<div class="sp-about sp-filter"><span class="sp-about-h">Tagged</span>${df ? `<a class="tag on" href="${here({ d: undefined })}" title="Show all splits">${esc(doctrineName(df))} ✕</a>` : ''}${clf ? `<a class="tag on" href="${here({ cl: undefined })}" title="Show all splits">${esc(clauseLabel(clf))} ✕</a>` : ''}${uf ? `<a class="tag on" href="${here({ u: undefined })}" title="Show all splits">${esc(uf.replace('/', ' U.S.C. § '))} ✕</a>` : ''}<span class="sp-about-src">Only splits whose question or sides name it</span></div>` : ''}
           <div class="cc-clauses">${Object.keys(KIND).filter(k => kc[k]).map(k => `<a class="tag${k === kind ? ' on' : ''}" href="${here({ kind: k === kind ? undefined : k })}">${KIND[k]} <span class="n">${fmt(kc[k])}</span></a>`).join('')}</div>
           <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> split${list.length === 1 ? '' : 's'}</div>${SG() ? `<div class="seg sp-sort" role="group" aria-label="Order">${[['', 'Latest'], ['sig', 'Most review signals']].map(([v, l]) => `<a href="${here({ sort: v || undefined })}" class="${v === sort ? 'on' : ''}">${l}</a>`).join('')}</div>` : ''}</div>
           ${list.length ? `<div class="sp-list">${list.slice(0, 200).map(x => `<a class="sp-row" href="#/split/${esc(x.id)}">

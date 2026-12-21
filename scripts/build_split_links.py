@@ -15,7 +15,10 @@ immunity", "AEDPA", "Batson"), plus the curated list. Ids are checked against do
 
 Output, single line:
   window.SPLIT_LINKS = {v, built, src, s: {split id: [[clause slugs or keys], [doctrine ids], question, circuits on each
-                        side ("3 to 2"), latest year, 1 if the Supreme Court resolved it]}}
+                        side ("3 to 2"), latest year, 1 if the Supreme Court resolved it, [U.S. Code sections "28/2254"],
+                        [major statute ids]]}, acts: {statute id: [name, its lead Code section]}}
+U.S. Code sections: "N U.S.C. § X" in the question or sides, and a short list of sections opinions name bare ("§ 1983").
+Acts: the popular-name patterns of the major federal statutes (docs/data/statutes.js, the #/statutes pages).
 Splits with nothing matched are left out. The question and counts are copied so doctrine and clause pages can list the
 splits without loading the 800 KB splits.js.
 
@@ -134,6 +137,34 @@ DOCTRINES = [
 ]
 
 
+# U.S. Code sections named in a split's question or sides ("28 U.S.C. § 2254(d)"), and a few sections so well known that
+# opinions name them without the title ("§ 1983", "§ 2255"). Subsections are dropped: the section page is the target.
+RX_USC = re.compile(r'\b(\d{1,2})\s*U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?\s*(?:§§?|[Ss]ec(?:tion|s?\.)?)\s*(\d+[a-zA-Z]?(?:-\d+[a-zA-Z]?)?)')
+RX_BARE = re.compile(r'(?:§|\b[Ss]ection)\s*(\d+[A-Z]?)(?=[\s(),.;:\'’]|$)')
+BARE = {'1981': '42', '1982': '42', '1983': '42', '1985': '42', '1988': '42', '2241': '28', '2244': '28', '2254': '28',
+        '2255': '28', '1291': '28', '1292': '28', '1331': '28', '1332': '28', '1367': '28', '1441': '28', '1446': '28',
+        '1447': '28', '1915': '28', '1915A': '28', '922': '18', '924': '18', '1326': '8', '3553': '18', '3582': '18',
+        '3583': '18', '2250': '18'}
+
+
+def usc_secs(t):
+    out = []
+    for m in RX_USC.finditer(t):
+        k = f'{int(m.group(1))}/{m.group(2)}'
+        if k not in out:
+            out.append(k)
+    titled = {k.split('/')[1] for k in out}
+    for m in RX_BARE.finditer(t):
+        if re.search(r'(?:U\.?S\.?C\.?A?|U\.S\.S\.G\.|C\.F\.R\.|Stat\.|Rule|Act|Code)\s*$', t[max(0, m.start() - 14):m.start()]):
+            continue                            # a section of another code or act, or one with its title already read
+        n = m.group(1)
+        if n in BARE and n not in titled:
+            k = f'{BARE[n]}/{n}'
+            if k not in out:
+                out.append(k)
+    return out
+
+
 def norm(t):
     return t.replace('\u2019', "'").replace('\u00a0', ' ')
 
@@ -203,25 +234,43 @@ def build(sample=False):
         assert c in X['c'], 'unknown clause ' + c
     for d in list(MAIN.values()) + [d for _, d in DOCTRINES]:
         assert d in dids, 'unknown doctrine ' + d
-    out, n_c, n_d = {}, 0, 0
+    # the major federal statutes (#/statutes) by popular name, each with the Code section its page leads with
+    ST = [(a['id'], a['n'], re.compile(a['rx']), re.search(r'uscode/(\d+a?)/(\w+)', (a.get('link') or {}).get('url', '')))
+          for a in load('statutes')['statutes'] if a.get('rx')]
+    acts = {}
+    out, n_c, n_d, n_u = {}, 0, 0, 0
     for x in S:
         cl, ds, why = match(x, X)
+        t = norm(' '.join([x['q']] + [sd['p'] for sd in x['sides']]))
+        secs = usc_secs(t)
+        why += [('usc ' + k, '') for k in secs]
+        hits = [(aid, an, lead, m) for aid, an, rx, lead in ST for m in [rx.search(t)] if m]
+        # "Communications Act" inside "Stored Communications Act" is the longer name's match only
+        hits = [h for h in hits if not any(o is not h and o[3].start() <= h[3].start() and h[3].end() <= o[3].end()
+                                           and (o[3].end() - o[3].start()) > (h[3].end() - h[3].start()) for o in hits)]
+        act = []
+        for aid, an, lead, m in hits:
+            act.append(aid)
+            acts[aid] = [an, f'{lead.group(1)}/{lead.group(2)}' if lead else '']
+            why.append(('act ' + aid, m.group(0)))
         for d in (cur.get(x['id']) or {}).get('d', []):
             if d in dids and d not in ds:
                 ds.append(d)
                 why.append(('d:' + d, 'curated (data/pending_doctrines.json)'))
         ds = drop_parents(ds, parent)
-        if cl or ds:
+        if cl or ds or secs or act:
+            n_u += bool(secs or act)
             score = ' to '.join(str(len(sd['c'])) for sd in x['sides'] if sd['c'])
-            out[x['id']] = [cl, ds, x['q'], score, x.get('d', ''), 1 if x['sc'] else 0]
+            out[x['id']] = [cl, ds, x['q'], score, x.get('d', ''), 1 if x['sc'] else 0, secs, act]
             n_c += bool(cl)
             n_d += bool(ds)
             if sample:
-                print(f'{x["id"]} [{x["kind"]}] {x["q"][:150]}\n    clauses {cl} doctrines {ds}\n    ' + '; '.join(f'{a} <- "{b}"' for a, b in why))
+                print(f'{x["id"]} [{x["kind"]}] {x["q"][:150]}\n    clauses {cl} doctrines {ds} usc {secs} acts {act}\n    ' + '; '.join(f'{a} <- "{b}"' for a, b in why))
     doc = {'v': 1, 'built': time.strftime('%Y-%m-%d'),
            'src': 'Matched from the words of each split\'s question and sides, which name the clause or doctrine (scripts/build_split_links.py)',
-           's': out}
-    print(f'split-links: {len(out)} of {len(S)} splits linked; {n_c} to a clause, {n_d} to a doctrine')
+           's': out, 'acts': acts}
+    print(f'split-links: {len(out)} of {len(S)} splits linked; {n_c} to a clause, {n_d} to a doctrine, {n_u} to the U.S. Code '
+          f'({sum(len(r[6]) for r in out.values())} section links, {len(acts)} Acts)')
     return doc
 
 
