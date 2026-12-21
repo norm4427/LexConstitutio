@@ -1936,6 +1936,7 @@
         <div class="panel"><h4>Most-cited dissents</h4>${dis.length ? `<ol class="mini-list ranked">${dis.slice(0, 8).map(item).join('')}</ol>` : '<p class="muted-line">No written dissents among the cases indexed here.</p>'}</div>
       </div>
       <p class="attrib">Authorship from the Supreme Court Database (Spaeth et al.) and the Court's opinions. Ranked by later Supreme Court citations from the Caselaw Access Project (Harvard Law School Library), whose data runs to about 2020, and from CourtListener (Free Law Project) for later decisions.</p>
+      <div id="justice-doctrines"></div>
       <div id="justice-profile"></div>
       <div id="justice-argument"></div>
       <div id="justice-ratings"><p class="muted-line"><span class="spinner sm"></span> Loading ratings…</p></div>
@@ -1943,6 +1944,30 @@
     const tk = routeToken;
     /* words, questions and cut-ins at oral argument, Term by Term, October Term 2004 on (app-argument.js, data/argstats-terms.js) */
     { const el = document.getElementById('justice-argument'); loadScriptOnce('app-argument.js').then(() => { if (tk === routeToken && el.isConnected) window.LexArgument.mountJustice(el, j); }).catch(() => el.remove()); }
+    /* opinions by doctrine (computed live from wrote.maj/wrote.dis and docs/data/doctrines.js so every justice is covered) */
+    if (wrote.maj.length || wrote.dis.length) {
+      const del = document.getElementById('justice-doctrines');
+      const majSet = new Set(wrote.maj), disSet = new Set(wrote.dis);
+      loadData('doctrines', 'DOCTRINES').then(D => {
+        if (tk !== routeToken || !del || !del.isConnected || !D || !D.d) return;
+        const majHits = [], disHits = [];
+        for (const d of D.d) {
+          let nm = 0, nd = 0;
+          for (const [cid] of (d.cases || [])) { if (majSet.has(cid)) nm++; if (disSet.has(cid)) nd++; }
+          if (nm) majHits.push([d.id, d.name, nm]);
+          if (nd) disHits.push([d.id, d.name, nd]);
+        }
+        majHits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
+        disHits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
+        if (!majHits.length && !disHits.length) return;
+        const chips = arr => `<div class="chip-row" style="display:flex;flex-wrap:wrap;gap:6px">${arr.map(([did, dnm, cnt]) => `<a class="chip" style="white-space:normal;max-width:100%;line-height:1.3" href="#/doctrines/${esc(did)}">${esc(dnm)} <span class="muted-line" style="font-size:12px">${fmt(cnt)}</span></a>`).join('')}</div>`;
+        del.innerHTML = `<div class="panel"><h4>Opinions by doctrine</h4>
+          ${majHits.length ? `<div style="margin-bottom:${disHits.length ? '14px' : '0'}"><div class="muted-line" style="font-size:13px;font-weight:600;margin-bottom:6px">Wrote for the Court (${fmt(majHits.length)} doctrine${majHits.length === 1 ? '' : 's'})</div>${chips(majHits)}</div>` : ''}
+          ${disHits.length ? `<div><div class="muted-line" style="font-size:13px;font-weight:600;margin-bottom:6px">Wrote in dissent (${fmt(disHits.length)} doctrine${disHits.length === 1 ? '' : 's'})</div>${chips(disHits)}</div>` : ''}
+          <p class="attrib" style="margin:10px 0 0">Matched across the site’s doctrine pages. Select a doctrine to explore its leading cases, scholarship, and competing viewpoints.</p>
+        </div>`;
+      }).catch(() => {});
+    }
     /* positions by doctrine, most-quoted passages, later treatment (app-justice-profile.js, data/justice-profiles/) */
     { const el = document.getElementById('justice-profile'); loadScriptOnce('app-justice-profile.js').then(() => { if (tk === routeToken && el.isConnected) window.LexJusticeProfile.mount(el, j, { V, S, I }); }).catch(() => el.remove()); }
     Promise.all([ext(), loadData('ratings', 'RATINGS'), isSitting(j) ? loadData('models', 'MODELS').catch(() => null) : Promise.resolve(null)])

@@ -79,7 +79,7 @@
           ${topc.length ? `<h4>Concurring</h4><ul class="mini-list">${topc.map(c => caseLi(c)).join('')}</ul>` : ''}
           ${topd.length ? `<h4>Dissenting</h4><ul class="mini-list">${topd.map(c => caseLi(c)).join('')}</ul>` : ''}
           ${!top.length && !topc.length && !topd.length ? `<p class="muted-line">${esc(name)} wrote no opinion in this doctrine's cases; the votes joined others' opinions.</p>` : ''}
-          <p><a href="${esc(hashFor('doctrines/' + id, { by: 'justices' }))}">Every justice's votes on ${esc(meta[0])} →</a></p>
+          <p><a href="#/doctrines/${esc(id)}">${esc(meta[0])} doctrine page →</a> · <a href="${esc(hashFor('doctrines/' + id, { by: 'justices' }))}">Every justice's votes on ${esc(meta[0])} →</a></p>
         </div></details>`;
     };
     const head = `<div class="dj-row dj-head" role="row"><span role="columnheader">Doctrine</span><span role="columnheader">Votes</span><span role="columnheader">In dissent</span><span role="columnheader">Wrote</span>${anyCamp ? `<span role="columnheader">Camp ${AI}</span>` : ''}</div>`;
