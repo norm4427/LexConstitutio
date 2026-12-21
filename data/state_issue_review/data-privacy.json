@@ -1,0 +1,13 @@
+{
+  "issue": "data-privacy",
+  "rows": [
+    {
+      "state": "TX",
+      "cite": "541.051",
+      "stance": "law",
+      "quote": "confirm whether a controller is processing the consumer's personal data and to access the personal data",
+      "note": "Verify all three elements in (b)(1), (3) and (5)(B), then scope and exclusions in § 541.002.",
+      "url": "https://tcss.legis.texas.gov/docs/BC/htm/BC.541.htm"
+    }
+  ]
+}

@@ -15,11 +15,12 @@
     }
    ],
    "none": "",
-   "pattern": "carry(?:ing)? (?:a |any )?(?:concealed (?:handgun|pistol|weapon|firearm)|(?:handgun|pistol|firearm|weapon)s? concealed)|concealed (?:carry|handgun|pistol|weapons?|firearms?) (?:permit|license|licence)|license to carry|permit to carry|without a (?:permit|license) .{0,60}(?:concealed|handgun|pistol)|carry(?:ing)? (?:a |any )?(?:concealed )?(?:pistol|handgun|firearm).{0,90}(?:license|permit)|(?:license|permit) to carry (?:a )?(?:handgun|firearm|pistol)",
+   "pattern": "carry(?:ing)? (?:a |any )?(?:concealed (?:handgun|pistol|weapon|firearm)|(?:handgun|pistol|firearm|weapon)s? concealed)|concealed (?:carry|handgun|pistol|weapons?|firearms?) (?:permit|license|licence)|license to carry|permit to carry|without a (?:permit|license) .{0,60}(?:concealed|handgun|pistol)|carry(?:ing)? (?:a |any )?(?:concealed )?(?:pistol|handgun|firearm).{0,90}(?:license|permit)|(?:license|permit) to carry (?:a )?(?:handgun|firearm|pistol)|carrying weapons|weapons misconduct|misconduct involving weapons|carry a concealed weapon or concealed firearm",
    "rank": "without (?:a |obtaining a )?(?:permit|license)|need not (?:obtain|have)|is not required to (?:obtain|have|possess) a (?:permit|license)",
    "kw": [
     "concealed",
-    "carry"
+    "carry",
+    "weapons"
    ]
   },
   "stand-your-ground": {
@@ -69,7 +70,7 @@
     }
    ],
    "none": "none",
-   "pattern": "medical (?:marijuana|cannabis)|adult[- ]use (?:marijuana|cannabis)|recreational (?:marijuana|cannabis)|(?:marijuana|cannabis) (?:establishment|dispensary|retailer|regulation and control)|registered qualifying patient|low[- ]thc|personal use of (?:marijuana|cannabis)|lawful for (?:a )?persons? (?:twenty-one|21) years",
+   "pattern": "medical (?:marijuana|cannabis)|adult[- ]use (?:marijuana|cannabis)|recreational (?:marijuana|cannabis)|(?:marijuana|cannabis) (?:establishment|dispensary|retailer|regulation and control)|registered qualifying patient|low[- ]thc|personal use of (?:marijuana|cannabis)|lawful for (?:a )?persons? (?:twenty-one|21) years|personal use of (?:marijuana|cannabis)|(?:marijuana|cannabis) (?:possession|for personal use)|(?:possession|possess(?:es|ing)?).{0,100}(?:marijuana|cannabis)|(?:marijuana|cannabis).{0,80}(?:twenty-one|21) years of age",
    "rank": "qualifying patient|twenty-one|21 years|possess(?:ion)? of .{0,40}(?:ounce|gram)",
    "kw": [
     "marijuana",
@@ -92,14 +93,15 @@
     }
    ],
    "none": "none",
-   "pattern": "opt out of the (?:sale|processing) of (?:personal|their) (?:data|information)|consumer (?:data )?privacy act|right to (?:delete|correct) (?:personal|their)|\\bcontroller\\b.{0,80}\\bprocessor\\b",
+   "pattern": "opt out of the (?:sale|processing) of (?:personal|their) (?:data|information)|consumer (?:data )?privacy act|right to (?:delete|correct) (?:personal|their)|\\bcontroller\\b.{0,80}\\bprocessor\\b|confirm whether a controller is processing|delete personal data|opt out of the processing of .{0,25}personal data",
    "rank": "\\bcontroller\\b|opt out|consumer",
    "kw": [
     "opt out",
     "privacy",
     "controller",
     "right to delete",
-    "right to correct"
+    "right to correct",
+    "delete personal data"
    ]
   },
   "age-verification": {
@@ -145,7 +147,7 @@
     }
    ],
    "none": "none",
-   "pattern": "(?:news[ -]?media|newspaper|journalist|reporter|newsperson|news gatherer|news-gatherer).{0,400}(?:source of (?:any )?information|privilege|compel|required to disclose)|shield law|reporter['’]s privilege|news reporters|connected with,? news media",
+   "pattern": "(?:news[ -]?media|newspaper|journalist|reporter|newsperson|news gatherer|news-gatherer).{0,400}(?:source of (?:any )?information|privilege|compel|required to disclose)|shield law|reporter['’]s privilege|news reporters|connected with,? news media|confidential news|identity of the source of any such news",
    "rank": "privilege|source",
    "kw": [
     "privilege",
@@ -155,7 +157,8 @@
     "news media",
     "compel",
     "required to disclose",
-    "news-media"
+    "news-media",
+    "confidential news"
    ]
   },
   "sogi": {

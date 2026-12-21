@@ -91,6 +91,39 @@ class SurveyReview(unittest.TestCase):
         self.assertIn('review Vermont by hand', report)
         self.assertNotIn('| matched |', report)
 
+    def test_failed_spot_checks(self):
+        # Stances recorded by the PC review in ops/Storyboard.txt on Dec 21.
+        bad = {
+            'permitless-carry': dict.fromkeys(['AZ', 'TX', 'FL'], 'permit'),
+            ID: {'NY': 'syg'},
+            'marijuana': {'CO': 'medical', 'IL': 'medical', 'MI': 'medical',
+                          'AZ': 'medical', 'VT': 'medical', 'CA': 'none'},
+            'data-privacy': {'TX': 'none'},
+        }
+        results = {(iid, st): dict(ok=True, stance=v, quote='Real but irrelevant section')
+                   for iid, states in bad.items() for st, v in states.items()}
+        out = self.tmp / 'review.md'
+        with patch.object(review, 'REVIEW', out), patch.object(review, 'load_results', return_value=results):
+            review.report(ISSUES)
+        text = out.read_text(encoding='utf8')
+        self.assertEqual(text.count('stance conflict'), 11)
+        self.assertNotIn('| matched |', text)
+
+    def test_look_beyond_the_model_choices(self):
+        iid = 'data-privacy'
+        lead = review.research(iid)['TX']
+        with gzip.open(self.tmp / 'txbc.2.jsonl.gz', 'wt', encoding='utf8') as f:
+            for key, status in [('541.051', ''), ('541.052', 'repealed')]:
+                row = dict(t='txbc', k=key, h='Rights', x=lead['quote'], st=status)
+                f.write(json.dumps(row) + '\n')
+        matches = review.find_sources(self.tmp, {'txbc':'tx'}, ISSUES)
+        self.assertEqual([r[2] for r in matches[iid]['tx']], ['541.051'])
+        out = self.tmp / 'review.md'
+        results = {(iid, 'TX'): dict(ok=True, stance='law', quote='Other section', t='txbc', key='541.099')}
+        with patch.object(review, 'REVIEW', out), patch.object(review, 'load_results', return_value=results):
+            review.report(ISSUES, matches)
+        self.assertIn('different section', out.read_text(encoding='utf8'))
+
     def test_incomplete_download(self):
         with patch.object(build, 'fetch', return_value=None):
             with self.assertRaisesRegex(RuntimeError, 'Incomplete corpus'):

@@ -1,0 +1,53 @@
+{
+  "issue": "marijuana",
+  "rows": [
+    {
+      "state": "AZ",
+      "cite": "36-2852",
+      "stance": "adult",
+      "quote": "the following acts by an individual who is at least twenty-one years of age are lawful",
+      "note": "Check the list of personal uses and exclusions.",
+      "url": "https://www.azleg.gov/viewdocument/?docName=https%3A%2F%2Fwww.azleg.gov%2Fars%2F36%2F02852.htm"
+    },
+    {
+      "state": "CA",
+      "cite": "11362.1",
+      "stance": "adult",
+      "quote": "it shall be lawful under state and local law, and shall not be a violation of state or local law",
+      "note": "Check the age condition and the list of acts in subsection (a).",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=11362.1"
+    },
+    {
+      "state": "CO",
+      "cite": "Art. XVIII § 16(3)",
+      "stance": "adult",
+      "quote": "the following acts are not unlawful and shall not be an offense under Colorado law",
+      "note": "Use the state constitution and review later amendments. Search beyond the medical code.",
+      "url": "https://olls.info/crs/crs2025-title-00.htm"
+    },
+    {
+      "state": "IL",
+      "cite": "410 ILCS 705/10-5",
+      "stance": "adult",
+      "quote": "the following acts are not a violation of this Act and shall not be a criminal or civil offense",
+      "note": "Read the personal use provision with § 10-10. Separate the cultivation limits.",
+      "url": "https://ilga.gov/legislation/ilcs/fulltext?DocName=041007050K10-5"
+    },
+    {
+      "state": "MI",
+      "cite": "333.27955",
+      "stance": "adult",
+      "quote": "by a person 21 years of age or older are not unlawful",
+      "note": "Check the covered acts and the quantity restrictions.",
+      "url": "https://www.legislature.mi.gov/Laws/MCL?highlight=51&objectName=mcl-333-27955"
+    },
+    {
+      "state": "VT",
+      "cite": "18 V.S.A. § 4230a",
+      "stance": "adult",
+      "quote": "a person 21 years of age or older who possesses two ounces or less of cannabis",
+      "note": "Match possession to the edition and read the separate restrictions on consumption.",
+      "url": "https://legislature.vermont.gov/statutes/section/18/084/04230a"
+    }
+  ]
+}

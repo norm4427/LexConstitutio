@@ -286,6 +286,37 @@ def research(iid):
     return rows
 
 
+def find_sources(cdir, t2s, issues):
+    """Offline independent search. Scan by jurisdiction and verbatim excerpt,
+    including sections missed by the model's keyword search and top-six cutoff.
+    """
+    wanted = defaultdict(list)
+    found = {i: defaultdict(list) for i in issues}
+    for iid in issues:
+        for state, lead in research(iid).items():
+            if lead.get('quote'):
+                wanted[state.lower()].append((iid, bsi.norm(lead['quote'])))
+    for name in sorted(os.listdir(cdir)):
+        if not name.endswith('.jsonl.gz'):
+            continue
+        title = name.rsplit('.', 3)[0]
+        state = t2s.get(title)
+        if not wanted.get(state):
+            continue
+        with gzip.open(os.path.join(cdir, name), 'rt', encoding='utf-8') as f:
+            for line in f:
+                record = json.loads(line)
+                if record['t'] != title:
+                    raise ValueError(f'Wrong title in {name}')
+                if record.get('st'):
+                    continue
+                body = bsi.norm(record['x'])
+                for iid, q in wanted[state]:
+                    if q in body:
+                        found[iid][state].append((0, title, record['k'], record['h'], record['x']))
+    return found
+
+
 def evidence(lead, candidates):
     """Report matching sections even if they fell outside the model prompt."""
     q = bsi.norm(lead.get('quote', ''))
@@ -323,16 +354,25 @@ def report(issues, found=None):
             lead = leads.get(state)
             ref = ''
             if lead:
-                if lead['stance'] == 'hold' or (stance and stance != lead['stance']):
-                    caution = ' / '.join(filter(None, [caution, 'check independent lead']))
+                if lead['stance'] == 'hold':
+                    caution = ' / '.join(filter(None, [caution, 'hold for manual review']))
+                elif stance and stance != lead['stance']:
+                    caution = ' / '.join(filter(None, [caution, 'stance conflict']))
                 ref = f"[{lead['cite']}]({lead['url']}) · {lead['stance']} · {lead['note']}"
+                if lead.get('context'):
+                    ref += f" [Context]({lead['context']})"
                 if lead.get('quote'):
                     ref += ' “' + lead['quote'] + '”'
                     if found is not None:
-                        result = evidence(lead, found[iid].get(state.lower(), []))
+                        candidates = found[iid].get(state.lower(), [])
+                        result = evidence(lead, candidates)
                         ref += ' · ' + result
                         if not result.startswith('quote found in '):
                             caution = ' / '.join(filter(None, [caution, 'check match']))
+                        elif r.get('ok') and not any(
+                                c[1] == r.get('t') and c[2] == (r.get('key') or '').strip('[]§ ')
+                                and bsi.norm(lead['quote']) in bsi.norm(c[4]) for c in candidates):
+                            caution = ' / '.join(filter(None, [caution, 'different section']))
             why = ' / '.join(filter(None, [why, caution]))
             status = 'matched' if r.get('ok') and q and not why else 'review'
             out.append(f"| {state} | {stance} | {status} | {r.get('t', '')} {r.get('key', '')} | "
@@ -365,16 +405,14 @@ def main():
         with open(os.path.join(bsi.CACHE, 'data', 'states.js'), encoding='utf-8') as f:
             ST = bsi.js_obj(f.read())
         t2s = {t['t']: key for key, j in ST.items() for t in j.get('titles', [])}
-    else:
-        ST, t2s = title_states()
+        report(issues, find_sources(opt('--corpus-dir'), t2s, issues))
+        return
+    ST, t2s = title_states()
     cdir = opt('--corpus-dir', os.path.join(OUT, 'corpus'))
     if not opt('--corpus-dir'):
         build_corpus(cdir, t2s)
     log('scanning the corpus for candidate sections')
     found = scan(cdir, t2s, issues)
-    if '--report' in args:
-        report(issues, found)
-        return
     states = sorted(ST)
     if opt('--state'):
         states = [opt('--state').lower()]
