@@ -18,7 +18,7 @@ RAW = os.path.join(ROOT, 'data', 'raw', 'uscode')
 STAGE = os.path.join(RAW, 'gz')
 RCLONE = os.path.join(os.path.dirname(ROOT), 'rclone-v1.76.0-windows-amd64', 'rclone-v1.76.0-windows-amd64', 'rclone.exe')
 REMOTE = 'r2:statutes/usc/'
-PARTS = {'text': 'shards', 'cites': 'cites', 'bycase': 'bycase', 'data': '../../../docs/data/usc'}
+PARTS = {'text': 'shards', 'cites': 'cites', 'bycase': 'bycase', 'acts': 'acts', 'acts-terms': 'acts-terms', 'data': '../../../docs/data/usc'}
 
 
 def stage(part):

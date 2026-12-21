@@ -308,3 +308,24 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .code-splits .m { font-size: 12px; }
 .code-splits-src { font-size: 12px; margin: 8px 0 0; }
 .fr-h .fr-num { white-space: normal; overflow-wrap: anywhere; min-width: 0; }   /* GAO decisions can carry ten file numbers */
+
+/* Acts of Congress (app-acts.js): the act pages, the name finder and the "Part of" panel on section pages */
+.act-names { list-style: none; padding: 0; margin: 6px 0 14px; }
+.act-names li { padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.act-names .muted { color: var(--ink-3); font-size: 12.5px; margin-left: 6px; }
+.act-rg { line-height: 1.8; margin: 6px 0 14px; }
+.act-rg .muted, .act-page .muted { color: var(--ink-3); font-size: 12.5px; }
+.act-hits li.best { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.act-xwalk td:first-child { white-space: nowrap; width: 7em; color: var(--ink-2); }
+.act-xwalk .m, .act-page .mini-list .m { font-size: 12.5px; color: var(--ink-3); }
+.act-links li { margin-bottom: 6px; }
+.act-leg dt { min-width: 9em; }
+.code-act .mini-list li { margin-bottom: 8px; }
+.code-act .m { font-size: 12px; color: var(--ink-3); }
+a.act-ref { text-decoration-style: dotted; }
+/* act pages: defined terms */
+.act-letters { display: flex; flex-wrap: wrap; gap: .35rem .6rem; font-weight: 600; }
+.act-terms dt { font-weight: 600; margin-top: .7rem; }
+.act-terms dd { margin: .1rem 0 0; }
+.act-terms .m { color: var(--muted, #666); font-size: .92em; margin-top: .15rem; }
+.code-act-line { margin: -.35rem 0 .6rem; }

@@ -130,6 +130,8 @@
   const artIndex = () => script(`data/stat-art/index.js?v=${window.LC_VER || ''}`, () => window.STAT_ART_INDEX).catch(() => ({ t: {} }));
   const artCites = t => artIndex().then(I => I.t && I.t[t] ? script(`data/stat-art/t-${encodeURIComponent(t)}.js?v=${window.LC_VER || ''}`, () => (window.STAT_ART || {})[t]) : {}).catch(() => ({}));
   const byCase = g => script(`${R2}bycase/${encodeURIComponent(g)}.js?cv=${CV()}`, () => (window.USC_BC || {})[g]);
+  // acts of Congress: names, act pages and the act each section belongs to (app-acts.js)
+  const acts = () => window.LEX_ACTS_OFF ? Promise.reject(new Error('Acts of Congress data is not published yet')) : C.loadScriptOnce('app-acts.js').then(() => window.LexActs);
 
   /* ------------------------------------------------------------ labels */
   const rule = k => /^(App|Civil|Evid|Crim)-(.+)$/.exec(k);
@@ -207,7 +209,7 @@
 
   /* ------------------------------------------------------------ #/code */
   function head(crumbs, h1, intro, extra) {
-    const tabs = C.codeTabs ? C.codeTabs() : `<div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|(?!cfr|fedreg|agency|materials)[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal rules</a><a href="#/code/cfr" class="${/^#\/code\/cfr/.test(location.hash) ? 'on' : ''}">Regulations (CFR)</a><a href="#/code/fedreg" class="${/^#\/code\/fedreg/.test(location.hash) ? 'on' : ''}">Federal Register</a><a href="#/code/agency" class="${/^#\/code\/agency/.test(location.hash) ? 'on' : ''}">Agency decisions</a><a href="#/code/materials" class="${/^#\/code\/materials/.test(location.hash) ? 'on' : ''}">State rules &amp; AG</a><a href="#/states" class="${/^#\/states/.test(location.hash) ? 'on' : ''}">50-state surveys</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major statutes</a></div>`;
+    const tabs = C.codeTabs ? C.codeTabs() : `<div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|(?!cfr|fedreg|agency|materials)[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal rules</a><a href="#/code/cfr" class="${/^#\/code\/cfr/.test(location.hash) ? 'on' : ''}">Regulations (CFR)</a><a href="#/code/fedreg" class="${/^#\/code\/fedreg/.test(location.hash) ? 'on' : ''}">Federal Register</a><a href="#/code/agency" class="${/^#\/code\/agency/.test(location.hash) ? 'on' : ''}">Agency decisions</a><a href="#/code/materials" class="${/^#\/code\/materials/.test(location.hash) ? 'on' : ''}">State rules &amp; AG</a><a href="#/states" class="${/^#\/states/.test(location.hash) ? 'on' : ''}">50-state surveys</a><a href="#/acts" class="${/^#\/acts?(\/|\?|$)/.test(location.hash) ? 'on' : ''}">Acts of Congress</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major statutes</a></div>`;
     return `<div class="page-head">
       <div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       <h1>${h1}</h1>${intro ? `<p>${intro}</p>` : ''}${extra || ''}
@@ -239,6 +241,9 @@
 
   /* citations typed into the search box: "42 USC 1983", "42 U.S.C. § 2000e-2(a)(1)", "FRCP 12(b)(6)", "Fed. R. Evid. 403", "FRE 403" */
   function parseCite(v) {
+    // a public law: its act page (app-acts.js)
+    const pl = /^(?:pub(?:lic)?\.?\s*l(?:aw)?\.?|p\.?\s?l\.?)\s*(?:no\.?\s*)?(\d{2,3})\s*[-–‑]\s*(\d{1,4})$/i.exec(String(v || '').trim());
+    if (pl && !window.LEX_ACTS_OFF) return `#/act/pl-${+pl[1]}-${+pl[2]}`;
     let m = /^(\d{1,2}[aA]?)\s*(?:U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?|USC|usc)\s*(?:§+|sec(?:tion|\.)?)?\s*(\d+[a-zA-Z]*(?:[-–]\d+[a-zA-Z]*)*)((?:\s?\(\w{1,6}\))*)\s*$/i.exec(v);
     if (m) return secHref(m[1].toLowerCase(), m[2].replace('–', '-'), (m[3].match(/\w+/g) || []).join('/'));
     const la = /^(?:La\.?|Louisiana)\s*(?:(C\.?\s*C\.?|Civ(?:il)?\.?\s*Code)|(C\.?\s*C\.?\s*P\.?|Code\s*(?:of\s*)?Civ(?:il)?\.?\s*Proc(?:edure)?\.?)|(C\.?\s*Cr\.?\s*P\.?|Code\s*(?:of\s*)?Crim(?:inal)?\.?\s*Proc(?:edure)?\.?)|(C\.?\s*E\.?|Code\s*(?:of\s*)?Evid(?:ence)?\.?)|(Ch\.?\s*C\.?|Child(?:ren['’]s)?\.?\s*Code))(?:\s*Ann\.?)?,?\s*art(?:icle)?s?\.?\s*(201-300|\d+(?:\.\d+)*)(?![\w–‑-]|\.\d)((?:\s?\(\w{1,6}\))*)$/i.exec(v);
@@ -492,7 +497,7 @@
 
   function search(q, host) {
     host.innerHTML = '<p class="muted-line">Searching…</p>';
-    local('find', () => window.USC_FIND).then(F => {
+    Promise.all([local('find', () => window.USC_FIND), acts().then(A => A.lookup(q, 12)).catch(() => [])]).then(([F, AC]) => {
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
       const bare = /^§?\s*(\d+[a-z]*(?:-\d+[a-z]*)*)$/i.exec(q.trim());
       const names = [], heads = [], nums = [];
@@ -506,7 +511,9 @@
       names.sort((a, b) => a[3] - b[3] || score(b) - score(a));
       heads.sort((a, b) => score(b) - score(a));
       const row = r => { const c = cc[`${r[1]}/${r[2]}`]; return `<li><a href="${secHref(r[1], r[2])}"><b>${esc(cite(r[1], r[2]))}</b> <span>${esc(r[0])}</span></a>${c ? `<em>cited by ${fmt(c[0] + c[1])}</em>` : ''}</li>`; };
-      host.innerHTML = (nums.length ? `<h3>Sections numbered ${esc(bare[1])}</h3><ul class="code-hits">${nums.slice(0, 60).map(row).join('')}</ul>` : '')
+      const acRows = AC.filter(a => a.exact || a.score >= 55);
+      host.innerHTML = (acRows.length ? `<h3>Acts of Congress <small>(${fmt(acRows.length)})</small></h3><p class="muted-line">By short title, popular name or initials; the act's page shows every section it put in the Code. <a href="#/acts?q=${encodeURIComponent(q)}">More acts →</a></p><ul class="code-hits">${acRows.slice(0, 8).map(a => `<li><a href="${a.href}"><b>${esc(a.name)}</b> <span>${esc(a.meta)}</span></a></li>`).join('')}</ul>` : '')
+        + (nums.length ? `<h3>Sections numbered ${esc(bare[1])}</h3><ul class="code-hits">${nums.slice(0, 60).map(row).join('')}</ul>` : '')
         + (names.length ? `<h3>Acts by name <small>(${fmt(names.length)})</small></h3><p class="muted-line">From the Code's "Short title" notes; the link goes to the section where the note sits, usually the act's first section.</p><ul class="code-hits">${names.slice(0, 40).map(row).join('')}</ul>` : '')
         + (heads.length ? `<h3>Section headings <small>(${fmt(heads.length)})</small></h3><ul class="code-hits">${heads.slice(0, 100).map(row).join('')}</ul>${heads.length > 100 ? '<p class="muted-line">Showing the 100 most cited; add a word to narrow the search.</p>' : ''}` : '')
         || '<p class="muted-line">Nothing matches. Try fewer words, or a citation such as 42 USC 1983.</p>';
@@ -689,6 +696,7 @@
       <div>
         <div class="crumbs"><button type="button" class="code-toc-btn" id="code-toc-btn" aria-controls="code-toc" aria-expanded="false" title="Browse nearby sections">☰ Contents</button>${crumbs}</div>
         <h1><span class="code-cite">${esc(cite(t, k))}</span> ${esc(s.h)}</h1>
+        ${J || cr ? '' : '<div class="code-act-line muted-line" id="code-act-line" hidden></div>'}
         ${J?.historical ? `<div class="code-status">Historical edition · ${esc(J.edition)}. Check the current state code for later changes.</div>` : J?.key === 'co' ? `<div class="muted-line">${esc(J.law)}</div>` : ''}
         ${s.editionNote ? `<p class="muted-line">${esc(s.editionNote)}</p>` : ''}
         ${s.versions?.length ? '<p class="muted-line">Compare the versions below and check their effective dates.</p>' : ''}
@@ -714,6 +722,7 @@
           <dt>Cited by</dt><dd>${ncite ? `<a href="${secHref(t, k, '', 'citing')}">${cnt[0] ? `${fmt(cnt[0])} Supreme Court` : ''}${cnt[0] && cnt[1] ? ', ' : ''}${cnt[1] ? `${fmt(cnt[1])} circuit` : ''} decision${ncite === 1 ? '' : 's'}</a>` : 'No decision on this site'}${s._arts.length ? `<br><a href="${secHref(t, k, '', 'articles')}">${fmt(s._arts.length)} law review article${s._arts.length === 1 ? '' : 's'}</a>` : ''}</dd>
           ${meta.pos !== undefined && !cr && !J ? `<dt>Positive law</dt><dd>${meta.pos ? 'Yes' : 'No'}</dd>` : ''}
         </dl></div>
+        ${J || cr ? '' : '<div class="panel code-act" id="code-act" hidden></div>'}
         <div class="panel"><h4>Elsewhere</h4><ul class="mini-list">
           ${statPage ? `<li><a class="t" href="#/statutes/${esc(statPage.id)}">${esc(statPage.n)}: summary and Supreme Court cases</a></li>` : ''}
           ${gov ? `<li><a class="t" href="${esc(gov)}" target="_blank" rel="noopener">Official text at GovInfo ↗</a></li>` : ''}
@@ -726,6 +735,8 @@
       </aside></div></div>`;
     if (!J && !cr) mountSplits(document.getElementById('code-splits'), t, k);
     if (statPage && !J && !cr) mountDoctrines(document.getElementById('code-doctrines'), statPage.id);
+    // the act this section is part of, and the law that added it (app-acts.js, scripts/build_acts.py)
+    if (!J && !cr) acts().then(A => A.mountSection(document.getElementById('code-act'), t, k, s, document.getElementById('code-act-line'))).catch(() => {});
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
     mountCurated(t, k, gov, cr, J);
     if (!cr && !J) {
@@ -752,7 +763,7 @@
     }
     const pane = document.getElementById('code-pane');
     if (tab === 'citing' || tab === 'notes-of-decisions') return paneCites(pane, t, k, s, cnt, tab, params);
-    if (tab === 'history') return paneHistory(pane, t, k, s);
+    if (tab === 'history') { if (!jur(t) && !window.LexActs) acts().then(() => { if (pane.isConnected) paneHistory(pane, t, k, s); }).catch(() => {}); return paneHistory(pane, t, k, s); }
     if (tab === 'xref') return paneXref(pane, t, k, s);
     if (tab === 'regs') return paneRegs(pane, t, k, s);
     if (tab === 'articles') return paneArticles(pane, t, k, s, params);
@@ -931,6 +942,7 @@
     });
     const hit = pane.querySelector('.usc-b.hit');
     if (hit) setTimeout(() => hit.scrollIntoView({ block: 'center' }), 50);
+    if (!jur(t)) acts().then(A => A.relinkLaws(pane)).catch(() => {});
     if (cnt[0] + cnt[1]) cites(t, k).then(D => {
       const host = document.getElementById('code-nod-preview'); if (!host) return;
       const rows = D.rows.map((r, i) => [r, i]).slice(0, 5);
@@ -1007,8 +1019,8 @@
     const HLp = !!(jur(t) && jur(t).histLast);
     pane.innerHTML = `<h2>${HLp ? 'Latest action' : 'Enactment and amendments'}</h2>
       ${hist.length ? `<div class="usc-table-wrap" tabindex="0"><table class="usc-hist"><thead><tr><th>Date</th><th>Law</th>${jur(t) ? '' : '<th>Statutes at Large</th>'}</tr></thead><tbody>${hist.map((h, j) => `<tr><td>${h[1] ? esc(hDate(h[1])) : '—'}</td><td>${h[3] ? `<a href="${esc(h[3])}" target="_blank" rel="noopener">${esc(h[0])} ↗</a>` : esc(h[0])}${j === 0 && !HLp ? ` <span class="tag">${jur(t) ? 'earliest' : 'enacted'}</span>` : ''}</td>${jur(t) ? '' : `<td>${h[2] ? `<a href="https://www.govinfo.gov/link/statute/${esc(h[2].replace(/\s*Stat\.\s*/, '/'))}" target="_blank" rel="noopener">${esc(h[2])} ↗</a>` : '—'}</td>`}</tr>`).join('')}</tbody></table></div>` : '<p class="muted-line">No source credit.</p>'}
-      ${s.src ? `<p class="usc-src"><b>Source credit, as printed:</b> ${s.src}</p>` : ''}
-      ${notes.length ? `<h2>Notes</h2><p class="muted-line">${jur(t) ? 'The official notes published with the code.' : "The Law Revision Counsel's editorial and statutory notes: amendments, effective dates, short titles, codification and related provisions."}</p>${notes.map(n => `<details class="usc-note"${/amendments|shortTitle$|effectiveDate$/.test(n[0]) ? ' open' : ''}><summary>${esc(n[1] || n[0])}</summary><div>${n[2]}</div></details>`).join('')}` : ''}
+      ${s.src ? `<p class="usc-src"><b>Source credit, as printed:</b> ${jur(t) || !window.LexActs ? s.src : LexActs.linkLaws(s.src)}</p>` : ''}
+      ${notes.length ? `<h2>Notes</h2><p class="muted-line">${jur(t) ? 'The official notes published with the code.' : "The Law Revision Counsel's editorial and statutory notes: amendments, effective dates, short titles, codification and related provisions."}</p>${notes.map(n => `<details class="usc-note"${/amendments|shortTitle$|effectiveDate$/.test(n[0]) ? ' open' : ''}><summary>${esc(n[1] || n[0])}</summary><div>${jur(t) || !window.LexActs ? n[2] : LexActs.linkLaws(n[2])}</div></details>`).join('')}` : ''}
       ${s._hist ? `<p class="ush-links"><a class="link-arrow" href="${secHref(t, k, '', 'versions')}">Earlier versions and compare →</a> <a class="link-arrow" href="${secHref(t, k, '', 'leghist')}">Legislative history of each law →</a></p>` : ''}
       <p class="attrib">${jur(t) ? esc(jur(t).src) : 'Source credits and notes: United States Code (Office of the Law Revision Counsel); public laws and the Statutes at Large on GovInfo (U.S. Government Publishing Office). Public domain.'}</p>`;
   }

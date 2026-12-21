@@ -1,0 +1,632 @@
+{
+  "about": "Names people use for federal acts and Code sections that the U.S. Code's own short-title notes do not give (nicknames, acronyms, 'Title IX', 'Section 1983'), and the few acts whose short title is printed only in the Statutes at Large. Read by scripts/build_acts.py. Each entry is checked against the Code data when the build runs: a law or section that is not there stops the build. 'law' is a law id from scripts/usc_credits.py (pl-92-318, 1946-06-11-ch324); 'part' narrows it to a title or subtitle of the law as the Code's source credits print it ('title IX'); 'code' points at one Code section instead ('42/1983'). 'src' says where the name comes from, shown on the page. Add entries here, not in code.",
+  "acts": [
+    {
+      "law": "1946-06-11-ch324",
+      "names": [
+        "Administrative Procedure Act"
+      ],
+      "src": "Act of June 11, 1946, ch. 324, §1, 60 Stat. 237: “That this Act may be cited as the ‘Administrative Procedure Act’.” Title 5 was enacted as positive law in 1966 (Pub. L. 89–554), so the Code prints the name only in its revision notes."
+    },
+    {
+      "law": "1871-04-20-ch22",
+      "names": [
+        "Civil Rights Act of 1871",
+        "Ku Klux Klan Act",
+        "Enforcement Act of 1871",
+        "Third Enforcement Act"
+      ],
+      "src": "Act of Apr. 20, 1871, ch. 22, 17 Stat. 13, “An Act to enforce the Provisions of the Fourteenth Amendment”; its popular names are not in the statute."
+    },
+    {
+      "law": "1866-04-09-ch31",
+      "names": [
+        "Civil Rights Act of 1866"
+      ],
+      "src": "Act of Apr. 9, 1866, ch. 31, 14 Stat. 27; the Code's notes cite it by date and chapter (R.S. §§ 1977, 1978)."
+    },
+    {
+      "law": "1870-05-31-ch114",
+      "names": [
+        "Enforcement Act of 1870",
+        "Civil Rights Act of 1870"
+      ],
+      "src": "Act of May 31, 1870, ch. 114, 16 Stat. 140; popular names, not in the statute."
+    },
+    {
+      "law": "1914-10-15-ch323",
+      "names": [
+        "Clayton Act",
+        "Clayton Antitrust Act"
+      ],
+      "src": "Act of Oct. 15, 1914, ch. 323, 38 Stat. 730. The Code's notes print “Clayton Act” for it; listed here so it is found by both names."
+    },
+    {
+      "law": "1934-06-06-ch404",
+      "names": [
+        "Securities Exchange Act of 1934",
+        "Exchange Act"
+      ],
+      "src": "Act of June 6, 1934, ch. 404, 48 Stat. 881; “Exchange Act” is the usual short form."
+    },
+    {
+      "law": "1933-05-27-ch38",
+      "names": [
+        "Securities Act of 1933"
+      ],
+      "src": "Act of May 27, 1933, ch. 38, 48 Stat. 74."
+    },
+    {
+      "law": "1934-06-19-ch652",
+      "names": [
+        "Communications Act of 1934"
+      ],
+      "src": "Act of June 19, 1934, ch. 652, 48 Stat. 1064."
+    },
+    {
+      "law": "1935-08-14-ch531",
+      "names": [
+        "Social Security Act"
+      ],
+      "src": "Act of Aug. 14, 1935, ch. 531, 49 Stat. 620."
+    },
+    {
+      "law": "1944-07-01-ch373",
+      "names": [
+        "Public Health Service Act"
+      ],
+      "src": "Act of July 1, 1944, ch. 373, 58 Stat. 682."
+    },
+    {
+      "law": "1938-06-25-ch675",
+      "names": [
+        "Federal Food, Drug, and Cosmetic Act"
+      ],
+      "src": "Act of June 25, 1938, ch. 675, 52 Stat. 1040."
+    },
+    {
+      "law": "1935-07-05-ch372",
+      "names": [
+        "National Labor Relations Act",
+        "Wagner Act"
+      ],
+      "src": "Act of July 5, 1935, ch. 372, 49 Stat. 449."
+    },
+    {
+      "law": "1938-06-25-ch676",
+      "names": [
+        "Fair Labor Standards Act of 1938",
+        "FLSA"
+      ],
+      "src": "Act of June 25, 1938, ch. 676, 52 Stat. 1060."
+    },
+    {
+      "law": "1952-06-27-ch477",
+      "names": [
+        "Immigration and Nationality Act",
+        "INA"
+      ],
+      "src": "Act of June 27, 1952, ch. 477, 66 Stat. 163."
+    },
+    {
+      "law": "1947-06-23-ch120",
+      "names": [
+        "Labor Management Relations Act, 1947",
+        "Taft-Hartley Act"
+      ],
+      "src": "Act of June 23, 1947, ch. 120, 61 Stat. 136."
+    },
+    {
+      "law": "1946-07-05-ch540",
+      "names": [
+        "Lanham Act",
+        "Trademark Act of 1946"
+      ],
+      "src": "Act of July 5, 1946, ch. 540, 60 Stat. 427."
+    },
+    {
+      "law": "1926-05-20-ch347",
+      "names": [
+        "Railway Labor Act"
+      ],
+      "src": "Act of May 20, 1926, ch. 347, 44 Stat. 577."
+    },
+    {
+      "law": "1925-02-12-ch213",
+      "names": [
+        "Federal Arbitration Act"
+      ],
+      "src": "Act of Feb. 12, 1925, ch. 213, 43 Stat. 883, the United States Arbitration Act; reenacted as title 9 by Act of July 30, 1947, ch. 392, 61 Stat. 669. The Code's derivation notes under title 9 cite it."
+    },
+    {
+      "law": "rs",
+      "names": [
+        "Revised Statutes of the United States",
+        "Revised Statutes of 1874"
+      ],
+      "src": "The Revised Statutes of the United States (1874), 18 Stat. pt. 1, enacted June 22, 1874; the Code cites its sections as “R.S. §”."
+    },
+    {
+      "law": "pl-90-284",
+      "names": [
+        "Civil Rights Act of 1968"
+      ],
+      "src": "Popular name of Pub. L. 90–284 (Apr. 11, 1968, 82 Stat. 73); the act's titles have their own short titles (Fair Housing Act, Indian Civil Rights Act)."
+    },
+    {
+      "law": "pl-93-112",
+      "names": [
+        "Rehabilitation Act of 1973"
+      ],
+      "src": "Pub. L. 93–112, § 1, 87 Stat. 355: “This Act may be cited as the ‘Rehabilitation Act of 1973’.” The site's copy of the Code lacks 29 U.S.C. 701, where the Code prints that note."
+    }
+  ],
+  "parts": [
+    {
+      "law": "pl-92-318",
+      "part": "title IX",
+      "names": [
+        "Title IX",
+        "Title IX of the Education Amendments of 1972"
+      ],
+      "src": "Title IX of Pub. L. 92–318 (the Education Amendments of 1972), 20 U.S.C. 1681 et seq.; the Code's notes call it “title IX of the Education Amendments of 1972”."
+    },
+    {
+      "law": "pl-88-352",
+      "part": "title VII",
+      "names": [
+        "Title VII",
+        "Title VII of the Civil Rights Act of 1964"
+      ],
+      "src": "Title VII of Pub. L. 88–352 (the Civil Rights Act of 1964), 42 U.S.C. 2000e et seq."
+    },
+    {
+      "law": "pl-88-352",
+      "part": "title VI",
+      "names": [
+        "Title VI",
+        "Title VI of the Civil Rights Act of 1964"
+      ],
+      "src": "Title VI of Pub. L. 88–352, 42 U.S.C. 2000d et seq."
+    },
+    {
+      "law": "pl-88-352",
+      "part": "title II",
+      "names": [
+        "Title II of the Civil Rights Act of 1964"
+      ],
+      "src": "Title II of Pub. L. 88–352 (public accommodations), 42 U.S.C. 2000a et seq."
+    },
+    {
+      "law": "pl-101-336",
+      "part": "title I",
+      "names": [
+        "Title I of the ADA",
+        "ADA Title I"
+      ],
+      "src": "Title I of Pub. L. 101–336 (employment), 42 U.S.C. 12111 et seq."
+    },
+    {
+      "law": "pl-101-336",
+      "part": "title II",
+      "names": [
+        "Title II of the ADA",
+        "ADA Title II"
+      ],
+      "src": "Title II of Pub. L. 101–336 (public services), 42 U.S.C. 12131 et seq."
+    },
+    {
+      "law": "pl-101-336",
+      "part": "title III",
+      "names": [
+        "Title III of the ADA",
+        "ADA Title III"
+      ],
+      "src": "Title III of Pub. L. 101–336 (public accommodations), 42 U.S.C. 12181 et seq."
+    }
+  ],
+  "nicknames": [
+    {
+      "law": "pl-111-148",
+      "names": [
+        "Affordable Care Act",
+        "Obamacare",
+        "ACA",
+        "PPACA"
+      ],
+      "src": "Common names for the Patient Protection and Affordable Care Act (Pub. L. 111–148); “Affordable Care Act” is also the name Pub. L. 111–152 and later laws use for it."
+    },
+    {
+      "law": "pl-104-191",
+      "names": [
+        "HIPAA"
+      ],
+      "src": "Acronym of the Health Insurance Portability and Accountability Act of 1996."
+    },
+    {
+      "law": "pl-101-336",
+      "names": [
+        "ADA",
+        "Americans with Disabilities Act"
+      ],
+      "src": "Usual short form of the Americans with Disabilities Act of 1990."
+    },
+    {
+      "law": "pl-89-110",
+      "names": [
+        "Voting Rights Act",
+        "VRA"
+      ],
+      "src": "Usual short form of the Voting Rights Act of 1965."
+    },
+    {
+      "law": "pl-103-141",
+      "names": [
+        "RFRA",
+        "Religious Freedom Restoration Act"
+      ],
+      "src": "Usual short form of the Religious Freedom Restoration Act of 1993."
+    },
+    {
+      "law": "pl-106-274",
+      "names": [
+        "RLUIPA"
+      ],
+      "src": "Acronym of the Religious Land Use and Institutionalized Persons Act of 2000."
+    },
+    {
+      "law": "1946-06-11-ch324",
+      "names": [
+        "APA"
+      ],
+      "src": "Acronym of the Administrative Procedure Act."
+    },
+    {
+      "law": "pl-107-204",
+      "names": [
+        "Sarbanes-Oxley",
+        "SOX",
+        "Sarbox"
+      ],
+      "src": "Usual short forms of the Sarbanes-Oxley Act of 2002."
+    },
+    {
+      "law": "pl-111-203",
+      "names": [
+        "Dodd-Frank",
+        "Dodd-Frank Act"
+      ],
+      "src": "Usual short form of the Dodd-Frank Wall Street Reform and Consumer Protection Act."
+    },
+    {
+      "law": "1890-07-02-ch647",
+      "names": [
+        "Sherman Antitrust Act",
+        "Sherman Act"
+      ],
+      "src": "The Code's short-title note gives “Sherman Act”; “Sherman Antitrust Act” is the common long form."
+    },
+    {
+      "law": "pl-88-352",
+      "names": [
+        "Civil Rights Act"
+      ],
+      "src": "“The Civil Rights Act” most often means the Civil Rights Act of 1964; other civil rights acts are listed under their own names."
+    },
+    {
+      "law": "pl-104-104",
+      "part": "title V",
+      "names": [
+        "CDA"
+      ],
+      "src": "Acronym of the Communications Decency Act of 1996 (title V of the Telecommunications Act of 1996)."
+    },
+    {
+      "law": "pl-93-406",
+      "names": [
+        "ERISA"
+      ],
+      "src": "Acronym of the Employee Retirement Income Security Act of 1974."
+    },
+    {
+      "law": "pl-90-202",
+      "names": [
+        "ADEA"
+      ],
+      "src": "Acronym of the Age Discrimination in Employment Act of 1967."
+    },
+    {
+      "law": "pl-103-3",
+      "names": [
+        "FMLA"
+      ],
+      "src": "Acronym of the Family and Medical Leave Act of 1993."
+    },
+    {
+      "law": "pl-104-132",
+      "names": [
+        "AEDPA"
+      ],
+      "src": "Acronym of the Antiterrorism and Effective Death Penalty Act of 1996."
+    },
+    {
+      "law": "pl-91-452",
+      "part": "title IX",
+      "names": [
+        "RICO"
+      ],
+      "src": "Racketeer Influenced and Corrupt Organizations, title IX of the Organized Crime Control Act of 1970 (Pub. L. 91–452)."
+    },
+    {
+      "law": "pl-91-513",
+      "part": "title II",
+      "names": [
+        "CSA",
+        "Controlled Substances Act"
+      ],
+      "src": "Title II of the Comprehensive Drug Abuse Prevention and Control Act of 1970 (Pub. L. 91–513), whose short-title note calls it the Controlled Substances Act."
+    },
+    {
+      "law": "pl-91-190",
+      "names": [
+        "NEPA"
+      ],
+      "src": "Acronym of the National Environmental Policy Act of 1969."
+    },
+    {
+      "law": "pl-93-205",
+      "names": [
+        "ESA"
+      ],
+      "src": "Acronym of the Endangered Species Act of 1973."
+    },
+    {
+      "law": "pl-95-511",
+      "names": [
+        "FISA"
+      ],
+      "src": "Acronym of the Foreign Intelligence Surveillance Act of 1978."
+    },
+    {
+      "law": "pl-93-579",
+      "names": [
+        "Privacy Act"
+      ],
+      "src": "Short form of the Privacy Act of 1974."
+    },
+    {
+      "law": "pl-90-321",
+      "part": "title VI",
+      "names": [
+        "FCRA"
+      ],
+      "src": "Acronym of the Fair Credit Reporting Act, title VI of the Consumer Credit Protection Act (Pub. L. 90–321), added by Pub. L. 91–508."
+    },
+    {
+      "law": "pl-94-553",
+      "names": [
+        "Copyright Act",
+        "Copyright Act of 1976"
+      ],
+      "src": "The general revision of the copyright law, Pub. L. 94–553, enacted title 17 as it stands."
+    },
+    {
+      "law": "pl-95-598",
+      "names": [
+        "Bankruptcy Code",
+        "Bankruptcy Reform Act of 1978"
+      ],
+      "src": "Pub. L. 95–598 enacted title 11, the Bankruptcy Code."
+    },
+    {
+      "law": "pl-115-97",
+      "names": [
+        "Tax Cuts and Jobs Act",
+        "TCJA"
+      ],
+      "src": "Popular name of Pub. L. 115–97; its long title is “An Act to provide for reconciliation pursuant to titles II and V of the concurrent resolution on the budget for fiscal year 2018”."
+    },
+    {
+      "law": "pl-107-56",
+      "names": [
+        "USA PATRIOT Act",
+        "Patriot Act"
+      ],
+      "src": "Short forms of the Uniting and Strengthening America by Providing Appropriate Tools Required to Intercept and Obstruct Terrorism (USA PATRIOT ACT) Act of 2001."
+    },
+    {
+      "law": "pl-107-110",
+      "names": [
+        "No Child Left Behind",
+        "NCLB"
+      ],
+      "src": "Short forms of the No Child Left Behind Act of 2001."
+    },
+    {
+      "law": "pl-114-95",
+      "names": [
+        "ESSA"
+      ],
+      "src": "Acronym of the Every Student Succeeds Act."
+    },
+    {
+      "law": "pl-94-142",
+      "names": [
+        "Education for All Handicapped Children Act"
+      ],
+      "src": "Pub. L. 94–142, the predecessor of the Individuals with Disabilities Education Act."
+    },
+    {
+      "law": "pl-93-112",
+      "names": [
+        "Rehabilitation Act",
+        "Section 504"
+      ],
+      "src": "The Rehabilitation Act of 1973; “Section 504” is its anti-discrimination section, 29 U.S.C. 794."
+    },
+    {
+      "law": "pl-90-284",
+      "part": "title VIII",
+      "names": [
+        "Fair Housing Act",
+        "FHA"
+      ],
+      "src": "Title VIII of the Civil Rights Act of 1968 (Pub. L. 90–284), 42 U.S.C. 3601 et seq."
+    },
+    {
+      "law": "pl-90-284",
+      "part": "title II",
+      "names": [
+        "Indian Civil Rights Act",
+        "ICRA"
+      ],
+      "src": "Titles II to VII of the Civil Rights Act of 1968 (Pub. L. 90–284), 25 U.S.C. 1301 et seq."
+    },
+    {
+      "law": "pl-102-166",
+      "names": [
+        "Civil Rights Act of 1991"
+      ],
+      "src": "Short title of Pub. L. 102–166."
+    },
+    {
+      "law": "pl-95-555",
+      "names": [
+        "Pregnancy Discrimination Act",
+        "PDA"
+      ],
+      "src": "The Code's note: Pub. L. 95–555 “is popularly known as the ‘Pregnancy Discrimination Act’”."
+    }
+  ],
+  "sections": [
+    {
+      "code": "42/1983",
+      "names": [
+        "Section 1983",
+        "§ 1983"
+      ],
+      "src": "Civil action for deprivation of rights, 42 U.S.C. 1983 (R.S. § 1979; from § 1 of the Civil Rights Act of 1871)."
+    },
+    {
+      "code": "42/1981",
+      "names": [
+        "Section 1981",
+        "§ 1981"
+      ],
+      "src": "Equal rights under the law, 42 U.S.C. 1981."
+    },
+    {
+      "code": "42/1982",
+      "names": [
+        "Section 1982"
+      ],
+      "src": "Property rights of citizens, 42 U.S.C. 1982."
+    },
+    {
+      "code": "42/1985",
+      "names": [
+        "Section 1985",
+        "§ 1985"
+      ],
+      "src": "Conspiracy to interfere with civil rights, 42 U.S.C. 1985."
+    },
+    {
+      "code": "42/1988",
+      "names": [
+        "Section 1988",
+        "§ 1988"
+      ],
+      "src": "Proceedings in vindication of civil rights; attorney's fees, 42 U.S.C. 1988."
+    },
+    {
+      "code": "47/230",
+      "names": [
+        "Section 230",
+        "§ 230"
+      ],
+      "src": "Protection for private blocking and screening of offensive material, 47 U.S.C. 230, added to the Communications Act of 1934 by § 509 of the Communications Decency Act of 1996."
+    },
+    {
+      "code": "28/2254",
+      "names": [
+        "Section 2254",
+        "§ 2254"
+      ],
+      "src": "State custody; remedies in Federal courts (habeas corpus), 28 U.S.C. 2254."
+    },
+    {
+      "code": "28/2255",
+      "names": [
+        "Section 2255",
+        "§ 2255"
+      ],
+      "src": "Federal custody; remedies on motion attacking sentence, 28 U.S.C. 2255."
+    },
+    {
+      "code": "28/1331",
+      "names": [
+        "Section 1331",
+        "federal question jurisdiction"
+      ],
+      "src": "Federal question, 28 U.S.C. 1331."
+    },
+    {
+      "code": "28/1332",
+      "names": [
+        "Section 1332",
+        "diversity jurisdiction"
+      ],
+      "src": "Diversity of citizenship, 28 U.S.C. 1332."
+    },
+    {
+      "code": "18/1001",
+      "names": [
+        "Section 1001"
+      ],
+      "src": "False statements, 18 U.S.C. 1001."
+    },
+    {
+      "code": "18/922",
+      "names": [
+        "Section 922(g)"
+      ],
+      "src": "Unlawful acts (firearms), 18 U.S.C. 922; subsection (g) is the felon-in-possession provision."
+    },
+    {
+      "code": "29/794",
+      "names": [
+        "Section 504 of the Rehabilitation Act"
+      ],
+      "src": "Nondiscrimination under Federal grants and programs, 29 U.S.C. 794 (§ 504 of the Rehabilitation Act of 1973)."
+    },
+    {
+      "code": "15/78j",
+      "names": [
+        "Section 10(b)"
+      ],
+      "src": "Manipulative and deceptive devices, 15 U.S.C. 78j (§ 10 of the Securities Exchange Act of 1934)."
+    },
+    {
+      "code": "26/501",
+      "names": [
+        "Section 501(c)(3)",
+        "501(c)(3)"
+      ],
+      "src": "Exemption from tax on corporations, certain trusts, etc., 26 U.S.C. 501."
+    },
+    {
+      "code": "8/1182",
+      "names": [
+        "Section 212(f)"
+      ],
+      "src": "Inadmissible aliens, 8 U.S.C. 1182 (§ 212 of the Immigration and Nationality Act); subsection (f) is the President's suspension power."
+    },
+    {
+      "code": "50/1702",
+      "names": [
+        "IEEPA"
+      ],
+      "src": "Presidential authorities under the International Emergency Economic Powers Act, 50 U.S.C. 1702."
+    }
+  ]
+}

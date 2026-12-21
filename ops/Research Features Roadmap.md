@@ -48,6 +48,19 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
 11. **Research assistant phase 3 (L).** Approved Dec 11-14 (incl. the in-browser model test); check its status in
     PLANS/research-assistant.md before starting. Synthesis across sources, searching only a chosen project or casebook.
 
+12. **Connected statutes: acts of Congress (M).** Built Dec 21 in the cloud (Duet, branch duet/statutory-research, notes in
+    PLANS/duet-statutory-research.md): 13,153 federal laws with names from the Code's short-title notes plus a sourced
+    nickname list; act and part pages (`#/act/pl-92-318/title-ix`) with the Code sections each law enacted, added or
+    amended, the Statutes at Large cite and enacted-text link, amendment timeline, CFR parts and live Federal Register
+    documents labelled by legal effect, citing cases and articles; a "Part of" panel on every Code section; Pub. L.
+    numbers linked across the Code pages; acts in site and Code search (Title IX, Obamacare, RFRA, Section 1983,
+    Pub. L. 92-318). Round 2 (Dec 21): names from References in Text notes, Related acts, defined terms, an act line
+    on each Code section, state act names from 48 state codes (#/acts/states), 29 U.S.C. 701-718 outline fix. Left,
+    highest value first: PC builds and uploads, then the weekly job (S); the Popular Name Table on the PC (S); act
+    names in citing lists (S); defined terms highlighted in the text (S); state session laws, Illinois P.A. first (M);
+    classification tables for full act-to-Code crosswalks (M, PC); the rulemaking chain with vacated rules (M);
+    enacted text beside today's Code text (L); bill numbers and sponsors (M, PC); private laws (S, low value).
+
 ## C. New free sources (from the Dec 18 Westlaw inventory check)
 
 The owner's two Westlaw title lists (4,278 legal titles) were sorted by whether a free, reusable copy exists: about 19% have a
