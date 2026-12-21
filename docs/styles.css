@@ -281,9 +281,10 @@ mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: in
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .panel { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 16px; }
 .panel h4 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-3); margin: 0 0 12px; font-weight: 700; }
-.kv { display: grid; grid-template-columns: 90px 1fr; gap: 8px 12px; font-size: 14px; margin: 0; }
+.kv { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px 12px; font-size: 14px; margin: 0; }
 .kv dt { color: var(--ink-3); }
 .kv dd { margin: 0; color: var(--ink); }
+.cards > *, .cards-2 > *, .article > *, .fi-layout > * { min-width: 0; }   /* a long unbroken tag shortens instead of widening the page */
 .kv dd:has(> .tag) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .kv dd:has(> .tag) > .muted-line { flex-basis: 100%; }
 .cite-box { position: relative; font: 400 14.5px/1.5 var(--serif); background: var(--bg-sunk); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; color: var(--ink); word-break: break-word; }

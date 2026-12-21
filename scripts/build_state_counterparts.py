@@ -54,7 +54,7 @@ RULES = [
     ('double-jeopardy', [r'twice (?:be )?(?:put )?(?:in|into) jeopardy', r'twice put in jeopardy', r'jeopardy of (?:life|punishment)' + G(40) + 'twice', r'jeopardy' + G(40) + 'same offen[cs]e', r'acquit\w*' + G(40) + r'(?:tried|trial)' + G(40) + r'same (?:offen[cs]e|crime)',
                          r'liable to be tried after an acquittal', r'jeopardy of life or liberty more than once'], None),
     ('self-incrimination', [r'(?:evidence|witness|testify)' + G(20) + r'against (?:him|them)sel', r'accuse' + G(25) + r'himself'], None),
-    ('due-process-5', [r'due (?:process|course) of (?:the )?law', r'laws? of the land'], r'impeach|remedy|selectmen|warned|continued until|supreme law|common law of england|shall be the'),
+    ('due-process-5', [r'due (?:process|course) of (?:the )?law', r'laws? of the land'], r'impeach|found guilty|remedy|selectmen|warned|continued until|supreme law|common law of england|shall be the'),
     ('takings', [r'(?:taken|appropriated|applied|property|required)' + G(60) + r'public (?:uses?|service|exigenc\w+)' + G(160) + r'compensation', r'property' + G(80) + r'(?:taken|applied)' + G(80) + r'(?:compensation|consent)',
                  r'compensation' + G(60) + r'property' + G(40) + 'taken', r'subservient to public uses' + G(120) + r'equivalent'], r'privilege of taking|improvements in cities'),
     ('sixth-trial', [r'speedy' + G(25) + r'trial', r'(?:trial|tried|verdict)' + G(20) + r'(?:by|of) (?:an? )?(?:impartial )?jury' + G(80) + r'(?:vicinage|county|crim|unanimous)', r'(?:criminal|capital|crime)' + G(100) + r'(?:impartial jury|trial by jury|jury of)',

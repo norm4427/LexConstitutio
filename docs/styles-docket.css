@@ -16,7 +16,7 @@
 .cal-day li a:hover { color: var(--accent); }
 .cal-day li span { font-size: 11.5px; color: var(--ink-3); }
 
-.status { display: inline-block; font-weight: 700; font-size: 11.5px; letter-spacing: .03em; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+.status { display: inline-block; font-weight: 700; font-size: 11.5px; letter-spacing: .03em; padding: 2px 8px; border-radius: 6px; }   /* can be a full sentence, so it may wrap */
 .status-argued { background: var(--accent-soft); color: var(--accent); }
 .status-scheduled { background: color-mix(in srgb, #3a7bd5 16%, transparent); color: #3a6fc0; }
 [data-theme="dark"] .status-scheduled { color: #8fb4f0; }

@@ -307,3 +307,4 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .code-splits .mini-list li { margin-bottom: 8px; }
 .code-splits .m { font-size: 12px; }
 .code-splits-src { font-size: 12px; margin: 8px 0 0; }
+.fr-h .fr-num { white-space: normal; overflow-wrap: anywhere; min-width: 0; }   /* GAO decisions can carry ten file numbers */
