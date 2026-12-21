@@ -1,55 +1,38 @@
-LEX CONSTITUTIO STORYBOARD (owner's to-do list; rewritten Dec 18, 2026; completed items cleared Dec 21)
-Combines: the outside review's "Development Priorities" (trimmed to what is left), the Dec 18 Westlaw inventory check (which
-Westlaw databases have free, reusable equivalents) and the earlier storyboard. Detail for every item: "Research Features
-Roadmap.md" in this folder. Remove items once they are live. S = a day or two, M = about a week, L = several weeks.
+LEX CONSTITUTIO STORYBOARD (owner's to-do list; rewritten Dec 18, 2026; tidied Dec 21 evening: finished items removed)
+What is still to do. Detail for each item: "Research Features Roadmap.md" in this folder and the PLANS/ notes it names.
+Remove items once they are live. S = a day or two, M = about a week, L = several weeks. PC = needs the owner's PC
+(R2 uploads, data under data/raw, the local model); cloud = Claude Duet can build it.
 
 
 CODEX TASKS (the owner runs these in Codex; CLAUDE: DO NOT TOUCH)
 Claude sessions must not start, edit or "finish" these items or their files. The owner will say when one is done; then
 Claude reviews it (rules, licensing, preview at desktop and phone width) and moves it to the done list.
-Live Dec 18 and reviewed: find in this document, recently viewed, keyboard shortcuts, CSL-JSON and folder/casebook export,
-Code of Federal Regulations reader (all 49 titles); Texas civil and appellate rules and 12 more California AG opinions
-(Dec 20); Dec 21: doctrine gaps filled from citations (PR #128, 183 links on 65 doctrines, "Matched by citations")
-and circuit split doctrine suggestions from cited cases (PR #122, 23 splits), merged via PR #129. Dec 21, live via PR #131: historical state constitutions (61 editions,
-#/historic), CRS legal reports (176, #/library/crs) and crawlable record links with /browse/ (PR #89; the lex-seo
-Worker change deploys with it). Still open:
-- [Codex] state court rules, more states. Iowa, Maine, Minnesota, Ohio, Rhode Island and West Virginia have all four sets.
-  Texas has evidence, civil and appellate rules. Criminal procedure is a separate code. Continue with additional states in
-  PLANS/rules-a.md and PLANS/rules-z.md where reuse is permitted.
-- [Codex] state attorney general opinions, more states. California has 20 and Ohio has two historical opinions. Continue
-  with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida and New York need clearance.
-Coverage branch update (see PLANS/codex-coverage.md). The five items below await review. Historical and CRS
-readers are ready to check. OLC still needs the gap after volume 44, AG has mostly introductions, and 32 of 35
-reviewed decisions below link directly. More lower courts remain to be matched.
-- [Codex] Office of Legal Counsel opinions (added Dec 20 from the coverage research). The executive branch's constitutional
-  opinions (removal, appointments, war powers, recess appointments) from justice.gov/olc: Op. O.L.C. volumes 1-35
-  (1977-2011) and Supplemental volume 1 (from the 1930s) as PDFs, then opinions posted since. U.S. government works,
-  public domain. Same shape as the AG opinions: constitutional opinions first, each linked to the cases, U.S. Code
-  sections and clauses it cites. Status: first part live Dec 21 via PR #87 (46 DOJ PDFs, 10 recent postings; coverage after volume 44
-  partial).
-- [Codex] historical opinions of the U.S. Attorneys General, 1789-1974 (added Dec 20; after the OLC item). The 43 volumes
-  of the Official Opinions of the Attorneys General (public domain; partly on archive.org, all on HathiTrust).
-  Constitutional opinions first, OCR cleaned and checked the same way as the library's scanned books.
-  Status: first part live Dec 21 via PR #87 (278 selections across 43 volumes, mostly printed introductions with source scans).
-- [Codex] decision below for Supreme Court cases from state courts and district courts (added Dec 20).
-  docs/data/sc-lower.js links only courts of appeals, so cases such as Mapp, Miranda and Gideon and the direct appeals
-  from three-judge district courts have no decision below. Match each to its CourtListener opinion (the owner's API key)
-  and link out, or to the site's state case page where one exists. Store matches in a new file; don't edit
-  sc-lower.js's circuit entries. Status: first part live Dec 21 via PR #87 (32 links so far, a sample).
-- [Codex] 50-state surveys, hand review of six issues (added Dec 21 by the owner). Duet's sourced answers
-  (data/state_issue_review/<issue>.json, PR #130) passed the PC quote check: every quote is word for word in the site's
-  code text (data/state_issue_review/check-dec21.md). Permitless carry is live. Still to settle by hand, one issue at a
-  time, in this order: marijuana (7 holds: KS MS NC PA SC TN WI; 3 "none": ID IN WY), reporter shield (4 holds: AR MO MS
-  TN; 5 "none": IA MA NH UT WY), stand your ground (9 holds: AR MA MO MS PA RI TN WI WV; 11 "none": CA CO DC IL MD MN NM OR
-  VA VT WA), LGBTQ nondiscrimination (5 holds: AR GA MS PA TN; 21 "none"), age verification (5 holds: AR MS OK PA TN;
-  24 "none"), data privacy (10 holds: AL AR FL GA LA MO MS PA TN VT; 23 "none"). For each hold, read the official current
-  code and either classify it (cite, stance, short word-for-word quote from the operative section) or leave it on hold
-  with a reader-facing reason (many are states whose code on the site is an old edition: AR, MS, TN). For each "none",
-  confirm against the official code that no such law exists as of Dec 2026, note where you searched, and flag any law
-  passed but not yet in effect, enjoined or struck down. Official legislature sites only; a 403 means stop for that state.
-  Edit only the data/state_issue_review/*.json files and PLANS/state-survey-review.md; run the tests
-  (python -m unittest discover -s tests -p test_state_survey.py). Don't edit data/state_issues.json or docs/: a Claude
-  session on the PC runs the quote check against the site's code text and publishes each finished issue.
+Live so far: the CFR reader, find in page, recently viewed, shortcuts, exports; court rules (all four sets for IA, ME,
+MN, OH, RI, WV; three Texas sets; Wyoming evidence); 31 California and 2 Ohio AG opinions; doctrine matches (PR #129);
+historical state constitutions, CRS reports, crawlable record links and the first OLC, AG and decision-below records
+(PRs #87, #89). Still open:
+- [Codex] state court rules, more states. Next: Wyoming civil, criminal and appellate; Texas criminal procedure (a
+  separate code); then the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
+- [Codex] state attorney general opinions, more states. Large states next, after confirming reuse terms (PLANS/ag.md);
+  Texas, Florida and New York need clearance.
+- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ PDFs and 29 postings from 2021-2026. Left:
+  the gap after volume 44 (needs a source that allows automated access) and the rest of volumes 1-35.
+- [Codex] Attorney General opinions, 1789-1974 (43 volumes). Live: 278 selections, six with opinion text, the rest
+  printed introductions with source scans. Left: transcription, page identification and proofreading, constitutional
+  opinions first.
+- [Codex] decision below for Supreme Court cases from state and district courts. Live: 64 reviewed decisions, 57 direct
+  links (data/decision-below.tsv). Left: the rest of the docket; Mapp, T.L.O. and Blakely need hand matching. Don't edit
+  sc-lower.js's circuit entries.
+- [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
+  carry is live. Marijuana reviewed Dec 21 (25 adult, 18 medical, 2 none, 6 holds) and waits on the PC quote check. Still
+  to review, in this order: reporter shield, stand your ground, LGBTQ nondiscrimination, age verification, data privacy.
+  For each hold, read the official current code and classify it (cite, stance, short word-for-word quote) or keep it on
+  hold with a reader-facing reason (AR, MS and TN codes on the site are old editions). For each "none", confirm against
+  the official code that no such law exists as of Dec 2026, say where you searched, and flag laws passed but not yet in
+  effect, enjoined or struck down. Official legislature sites only; a 403 means stop for that state. Edit only
+  data/state_issue_review/*.json and PLANS/state-survey-review.md; run python -m unittest discover -s tests -p
+  test_state_survey.py. Don't edit data/state_issues.json or docs/: a Claude session on the PC checks and publishes each
+  finished issue.
 
 
 ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
@@ -63,221 +46,129 @@ Rules for Antigravity:
 - Don't edit anything else in ops/Storyboard.txt or HANDOFF.md. You may only change the Status of your own items below
   (for example "Status: PR #n open").
 - Don't touch the Codex items above (state court rules, AG opinions) or their files.
-- Never commit .keys.env or any other secrets. Keep generated indexes small and sharded: the repo is over GitHub Pages'
+- Never commit .keys.env or any other secrets. Keep generated indexes small and sharded: the repo is near GitHub Pages'
   1 GB limit.
-- Ideas 1 to 6, 8 and 9 of the data-integration brainstorm (among them doctrines on case pages, oral argument figures on
-  justice pages, learning and research doctrine pages linked both ways, historical laws on doctrine and case pages, the
-  clause crosswalk) were built by Duet and are on main since Dec 21 (PRs #75-#82, including the clause crosswalk #75 and
-  clause hubs #81), so the items below that waited on #75/#81 can start. Pull main before each item.
-- Live Dec 21 (PRs #96-#114, merged through #115), so removed below: accessibility and phone layout, page speed,
-  consistent page layout, search for every kind of record, advocate pages, one statute page, justice opinions by
-  doctrine, circuit decision context, follow more kinds of records, every authority linked in the opinion reader,
-  founding-era sources cited by the Court, Congress's responses to decisions, amicus filer pages, emergency docket
-  across Terms, who is writing which opinion, pre-1994 legislative history for landmark statutes, justices' papers,
-  confirmation hearings, new working papers. PC steps they leave: rebuild the follow digest (follow more); run the
-  founding-sources citing scan and publish; emergency_fetch.py --terms 2017-2025 (1 request a second); put the
-  Martin-Quinn file in data/raw/mq and rerun build_ratings.py. PR #88 (navigation menus, home page, cross-section tabs)
-  is live too (merged through #118). Item 10, drafting history for the Bill of Rights, went live Dec 21 as well.
-Items 11, 15, 20, 23 and 25 come from the Dec 20 coverage research (owner's findings doc) and add to clause pages:
-build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
-11. Reconstruction Amendments: debates and commentary (antigravity/reconstruction): the 13th-15th Amendment panels have
-   no historical sources. Add to the library (scripts/library_books.py) the Congressional Globe debates on the
-   Thirteenth (1864-65), Fourteenth and the Civil Rights Act (1866) and Fifteenth (1869) Amendments, Cooley's
-   Constitutional Limitations (1868) and Pomeroy's Introduction to Constitutional Law (1868), from archive.org scans
-   (public domain), then show their drafting history and commentary on those clause panels like item 10. Keep the
-   existing Reconstruction selections. Status: ready to start (#75 and #81 are on main since Dec 21)
-15. Proposed amendments and the ratification record (antigravity/proposed-amendments): NARA's Amending America data
-   (more than 11,000 proposals, 1787-2014, CC0) on each clause panel: proposals by decade and those that passed
-   Congress; and for each amendment, the date each state ratified (National Archives and Constitution Annotated
-   tables). Status: ready to start (#75 and #81 are on main since Dec 21)
-20. Clauses Congress cites as its authority (antigravity/authority-statements): since 2011 every House bill carries a
-   constitutional authority statement (constitutionalAuthorityStatementText in GovInfo's BILLSTATUS bulk XML). On each
-   clause page: how often the clause is cited, by Congress, and the enacted laws that relied on it. Keep the output
-   small and sharded. Status: ready to start (#75 and #81 are on main since Dec 21)
-23. Outside commentary links on clause panels (antigravity/clause-commentary-links): link each clause to its section of
-   The Founders' Constitution and to the National Constitution Center's Interactive Constitution essays. Link only;
-   check every link opens. Status: ready to start (#75 and #81 are on main since Dec 21)
-25. State constitutions in 1791 and 1868 (antigravity/state-counterparts-1868; starts after the Codex harvest of
-   historical state constitutions lands): on each Bill of Rights clause and Fourteenth Amendment panel, which states had
-   a comparable guarantee in 1791 and in 1868, with the text. Matches by keyword rules, each pair checked by sample and
-   labelled as the site's matching. Not brainstorm idea 14 (today's constitutions). Status: the Codex historical state constitutions are on main (PR #87, Dec 21; docs/data/historic/), so this can start; #75/#81 are on main
-Items 26-28 come from the Dec 21 "Making existing features work better" doc (ideas 1, 6 and 7).
-26. Topic searches that find cases (antigravity/topic-search): item 4 made doctrines, issues and splits searchable, so
-   "qualified immunity" and "abortion" now lead with the doctrine. Cases still don't come up by subject: "excessive
-   force" lists four splits and no Graham v. Connor, "steel seizure", "pentagon papers" and "insular cases" find the
-   wrong cases, and "Lemon test" or "strict scrutiny" find no test. In scripts/build_search_v2.py and docs/app-search.js:
-   a low-weight "about" field on Supreme Court case records (question presented, description, case topic tags and the
-   names of the doctrine pages that list the case); test names as alternate names on doctrine records ("Lemon test",
-   "strict scrutiny", "Chevron deference", "Miranda warnings", "exclusionary rule"); a small hand-checked nickname table
-   (Steel Seizure Case, Pentagon Papers, Insular Cases, Civil Rights Cases, Legal Tender Cases and the like); and no
-   best-guess card for a split question unless the query quotes it. Add 40-60 topic and nickname queries to
-   scripts/search_eval_queries.json and the held-out set; the PR gives node scripts/search_eval.js before and after for
-   both sets (name results must not drop) and the docs/data/sx size before and after. Status: ready to start
-27. Appeals decisions on doctrine pages (antigravity/doctrine-appeals): the reverse of item 8 (circuit decision context,
-   live). 11,185 appeals decisions cite two or more leading cases of the same doctrine (Standing 1,506, Qualified
-   immunity 1,303, Free speech 781, Chevron 461), but doctrine pages show only circuit splits. Add "Appeals decisions
-   applying this doctrine" with Newest and Most cited views and a circuit filter, using the same matching as item 8 so
-   both directions agree. Small, sharded per-doctrine files. Status: ready to start
-28. Doctrines on statute and U.S. Code pages (antigravity/statute-doctrines): docs/data/doctrine-statutes.js ties 25
-   doctrines to statutes (42 U.S.C. § 1983 under State action), but only doctrine pages read it. Add a Doctrines panel
-   to the statute page and the U.S. Code section page that item 6 (one statute page, live) joined. Status: ready to start
+Items 1-28 are all live (the last eight merged Dec 21). No items are open; new ones start at 29.
 
 
-DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; added Dec 21 from the
-"Making existing features work better" doc; Antigravity and Codex: don't start these)
-- doctrine lists (duet/doctrine-lists; ideas 2, 3 and 4, one PR): build_doctrines.py cuts each doctrine at 400 cases and
-  300 articles (2,457 case rows and 11,870 article rows hidden; Free speech shows 2 of 287 title-matching articles from
-  2020 on), so write full membership to small per-doctrine files, add a Newest sort and an "All N" link on doctrine
-  pages, and build the case-page Doctrines panel from the full lists; add a Doctrines panel to article pages (12,444
-  articles are on doctrine lists, but the page names a doctrine for only 6); and carry data/pending_doctrines.json
-  assignments into the case lists once a case is decided (12 of 65 decisions from 2025 are on any doctrine page).
-- doctrine sides (duet/doctrine-camps; idea 9): 34 of 125 doctrines have camps and only 129 cases a sourced side. Claude
-  drafts camps for about ten major doctrines without them and labels the top 20 cases of each, as data/doctrine_labels.json
-  was first built; the owner reviews the camp definitions before they go live.
-- connected statutes (duet/statutory-research; owner's Dec 21 request): acts of Congress as records with every name they
-  go by, act and part pages (sections enacted, added, amended; Statutes at Large; amendments; CFR parts and Federal
-  Register documents labelled binding or not; cases; articles), a "Part of" panel on Code sections, Pub. L. links and act
-  search. Built and tested in the cloud; waits on review, the PC build and upload (build_acts.py --upload) and a browser
-  check. Touches app-search.js (an act group; Antigravity item 26 also edits it) and the Code section page aside (Antigravity
-  item 28 adds a Doctrines panel there). Next steps ranked in PLANS/duet-statutory-research.md and roadmap B12.
-  Round 2 (duet/statutory-research-2, stacked on #141; duet/usc-outline-groups separate): names from the Code's
-  References in Text notes, a Related acts tab, defined terms, an act line under each Code section heading, state act
-  names from 48 state codes (#/acts/states), and the 29 U.S.C. 701-718 outline fix. Waits on review and PC rebuilds.
+DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
+start these)
+- connected statutes (owner's Dec 21 request; PLANS/duet-statutory-research.md, roadmap B12): acts of Congress as records
+  with every name they go by, act and part pages, a "Part of" panel and act line on Code sections, Pub. L. links, act
+  search, related acts, defined terms and state act names from 48 state codes. Built in PRs #141, then #142 (stacked on
+  #141), and #143 (29 U.S.C. 701-718 outline fix, separate). Waits on: the owner's review and merge, the PC builds below
+  and a browser check. Next: state session laws (Illinois P.A. first; running), act names in citing lists, defined terms
+  highlighted in the text, then the ranked list in the PLANS file.
+
+
+PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
+- statutes, after #141/#142/#143 merge: build_uscode.py, build_acts.py --upload, build_state_acts.py --upload, stamp;
+  then a weekly job for acts; the Popular Name Table (the cloud can't reach it).
+- article writer: first_page_backfill.py apply, then rebuild and stamp the article shards (PLANS/duet-article-writer-cites.md).
+- Illinois code rebuild for the Transition Schedule relabel (PR #86).
+- 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.
+- journals: finish the local relevance check on 345 articles, then merge_new.py, build_crosslinks.py, fulltext_cites.py
+  build, site_stats.py, build_seo.py, stamp, fix_text; cite_lookup.py for the 671 newest; delete duet/journals-wave2-data.
+- eCFR: ecfr_refresh.py --update --publish (11 parts in 7 titles are behind) and a weekly schedule for it and
+  build_fedreg.py.
+- left by Antigravity items (check whether already run): rebuild the follow digest; run the founding-sources citing scan
+  and publish; emergency_fetch.py --terms 2017-2025 (1 request a second); put the Martin-Quinn file in data/raw/mq and
+  rerun build_ratings.py.
+- clean-up: delete the merged antigravity/*, duet/* and codex/* branches; optional: unpack text.jsonl.gz from
+  duet/circuit-cert-score-data for later refits, then delete that branch.
+
+
+OWNER STEPS
+- R2 upload route: add R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT as GitHub secrets (the circuit and Supreme
+  Court refresh workflows already use them), or keep using rclone on the PC.
+- check: the 20 clause-mapping judgment calls in PR #75 (PLANS/duet-clause-xwalk.md) and the hand-picked pairs in PR #82,
+  if not already settled.
+- prediction model: say whether build_models.py may rebuild models.js with the Dec 11 unanimity change (PLANS/
+  prediction-text-features.md).
+
 
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
 
 Features track
-1. findable by search engines: live for cases, doctrines, statutes and articles (Dec 18); case pages now show their
-   header and Overview before the case list arrives (Dec 19). Owner: submit https://lexconstitutio.com/sitemap.xml in
-   Google Search Console
-1b. move bulk files to R2 behind Cloudflare: R2 custom domains live Dec 19 (opinions., statutes. and
-   audio.lexconstitutio.com); case pages load a small per-case file (Dec 19) and article pages a small per-article file
-   (Dec 21); case and article URLs come from a Cloudflare Worker (Dec 19). docs/ is about 0.9 GB (Dec 21), just under
-   GitHub Pages' 1 GB limit. Left: an upload route for bulk data (rclone on the PC or R2 secrets in GitHub Actions), then
-   move the biggest data files (articles.js, the in-browser search model) to R2 (M)
-2. finish full-text search: core done; U.S. Code text search and articles and authors in the header search live Dec 21.
-   Left: article texts only where licensed (M)
-4. opinion reader coverage: 14,001 of 29,116 cases have text (Dec 21). The Caselaw Access Project download stays skipped
-   (robots.txt), so about 14,600 older opinions stay without text for now
-6. circuit courts phase 4: review signals, labels and quoted tests from the full opinions live Dec 21. The likelihood score
-   does not predict which splits the Court takes (backtest AUC 0.51): rethink it. Then older years (Major Project below)
-7. then, in order: argument maps for more doctrines (L; pilot live Dec 21 for Heller, Lopez, Jones, Grutter; "How the
-   test changed" is live for 12 doctrines);
-   structured article summaries (M, local model); interpretive-method tags (L, local model); statute history (pilot titles
-   live Dec 21; left: the full Code run on the PC); oral argument transcripts (live Dec 21; vote models still use the old
-   extraction); research assistant phase 3 (L, approved Dec 11-14). Scholarship map
-   (rerun its script when article citation data is rebuilt) and justice profiles live Dec 19
+1. move bulk files to R2 (M): docs/ is about 0.9 GB of GitHub Pages' 1 GB. Left: the upload route (owner step above),
+   then move the biggest files (articles.js, the in-browser search model) to R2.
+2. circuit split likelihood score (M, cloud): live, but the backtest AUC is 0.51, so it doesn't predict which splits the
+   Court takes. Rethink it, or label it as experimental until it beats chance.
+3. argument maps for more doctrines (L, cloud): live for Heller, Lopez, Jones and Grutter.
+4. statute history and legislative history: full Code run (L, PC; pilot titles live).
+5. oral argument: move the vote models to the new transcript extraction (S to M, PC).
+6. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
+7. full-text search over article texts, only where reuse is licensed (M).
+8. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
+   another free source turns up.
 
-8. 50-state surveys, more issues (M; local model, then a Claude spot-check). Only the first six issues are live (anti-SLAPP,
-   RFRA, red flag, assault weapons, death penalty, aid in dying). Seven more are queued in data/state_issues_queue.json:
-   permitless carry, stand your ground, marijuana, consumer data privacy, age verification, reporter shield and SOGI
-   anti-discrimination. How to do it:
-   Dec 21 (Codex). PLANS/state-survey-review.md describes the independent-law review option. 65 leads across
-   all seven issues, including every state and DC for retreat. The report flags all 11 named errors below in a
-   regression test. The original PC review store still needs comparison. No model rerun or publication.
-   a. The PC's local model sorts every state on each queued issue (scripts/local_llm_state_issues.py, worker item 17b; it
-      runs after the article abstracts and tags, before the AI briefs). Results go to a review store only
-      (data/raw/state_issues_llm/results.jsonl; --report writes review.md). Nothing goes live from this step.
-   b. Check the review store: spot-check about 10 states per issue against the quoted statute text; hand-review every
-      "no matching section" row and every state whose code on the site is incomplete (for example MO, LA, PA, and
-      2025 laws in CO and RI), where "none" may be wrong. Permitless carry has no "none" stance; classify Vermont (no
-      carry statute at all) by hand.
-   c. Move the checked rows into data/state_issues.json with each issue's details (stance descriptions, how it was
-      sorted, what may be missed, short names, related Supreme Court cases), then run build_state_issues.py, which
-      checks every quote word for word against the state text. Stamp, fix_text, preview at desktop and phone width.
-   d. Publish issue by issue as each passes the check. Add further issues to the queue file; the same steps apply.
-   Status Dec 21: the local-model answers failed the spot-check (right quotes, wrong stances; 79 disagreements with the
-   sourced answers), so the model is retired for these issues. Duet built sourced answers for all 51 jurisdictions on
-   every issue (PR #130); all 277 quotes passed the PC check against the site's code text. Permitless carry is live
-   (26 permitless, 22 permit required; AR, MS, TN not classified because the site's copies of their codes predate the
-   change). The other six wait on the Codex hand review above; a Claude session then checks and publishes each one.
-
-Content track: free sources that Westlaw sells (Dec 18 check: about 19% of Westlaw's 4,278 legal titles have free
-public-domain equivalents and about 28% are journals we can only index and link; per-title list in
-ops/westlaw-free-sources.csv)
-1. state appellate case law: state supreme and appellate court opinions from CourtListener bulk data, constitutional
-   cases first, in the circuit-case format with citing references; no West headnotes (L; the biggest free gap, covers about
-   50 Westlaw databases). Live Dec 21: nine state supreme courts (IL, MA, NH, VT, NJ, VA, GA, SC, DE; 37,483
-   constitutional decisions) and the Illinois Constitution with its citing decisions. Next: more states, intermediate
-   appellate courts. static.case.law is off limits (robots.txt)
-2. federal bills, public laws, Statutes at Large and legislative history (committee reports, Congressional Record) from
-   govinfo and congress.gov, linked to U.S. Code sections: pilot titles live Dec 21; the full Code run is left (M to L; PC)
-3. more constitutional-law journals: gap list of 215 missing journals done (ops/journal-gap.csv); wave 1 added 1,544
-   articles from 16 journals, wave 2 added 768 from 7 journals (Dec 19), and 671 more came from the journals' own sites
-   and OpenAlex (Dec 21; 43,155 articles in all). Left (PC): 345 articles still in the local relevance check, then
-   merge_new.py, build_crosslinks.py, fulltext_cites.py build, build_seo.py; citation counts for the 671 new articles
-   (cite_lookup.py); waves 3 to 8 after that (M per wave)
-- not worth it for now: state trial filings and dockets (no comprehensive free source), federal trial filings beyond RECAP
-  (quota), West editorial material (never free), foreign law. Administrative codes and agency decisions are reconsidered
-  in the expansion backlog below.
+Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
+1. state appellate case law (L): nine state supreme courts live (IL, MA, NH, VT, NJ, VA, GA, SC, DE; 37,483 decisions).
+   Next: more states, then intermediate appellate courts, from CourtListener bulk data (PC build). static.case.law is off
+   limits (robots.txt); no West headnotes.
+2. more constitutional-law journals (M per wave): 43,155 articles. Next: waves 3 to 8, high-impact journals first, the
+   rest later (owner, Dec 18). Index and link only.
+- not worth it for now: state trial filings and dockets, federal trial filings beyond RECAP, West editorial material,
+  foreign law.
 
 
 MAJOR PROJECTS (each waits for the owner's go-ahead)
-- do more intense analysis on court cases, parsing the text of documents. use the gathered data to refine the prediction model
-	-> prediction model is still leaning heavily towards 6-3 reverse splits and does not do a good job at ruling out either 9-0 option. focus on the last 25 years of cases, hold out a test set, only implement a new model if it improves predictions
-	-> plan: LexConstitutio/PLANS/prediction-text-features.md. GO (owner, Dec 11): start now, bulk work on the local model
-		+ I am guessing that the liberal vs. conservative labels applied to cases could be improved this way, but presumably new information could also be gathered
-- circuit courts, still to do: older years (the Supreme Court likelihood score and watchlist went live Dec 21) (plan: LexConstitutio/PLANS/circuit-courts.md)
-- add constitutional law articles from other journals, with every feature the existing articles have (citation counts, cited-by links, case and doctrine links, summaries, free-copy links, author pages, search)
-	-> added Dec 13 (owner). only sourced, free-to-reuse copies; link out where the license is unclear, never re-host in-copyright articles.
-	-> GO (owner, Dec 14). plan: LexConstitutio/PLANS/more-journals.md (39 journals already harvested first, then wave 2). waiting on the owner: all con-law articles or high-impact only
+- prediction model from case text (GO Dec 11; PLANS/prediction-text-features.md): the model still leans to 6-3 reversals
+  and calls 9-0 in about 75% of test cases (45% actual). Next: fix the headline rule, then text features from the local
+  model, last 25 years, held-out test set; adopt only if it predicts better.
+- circuit courts, older years (PLANS/circuit-courts.md).
 
 
 NEW FEATURE IDEAS (ranked; not yet scheduled)
-- state constitutions: Illinois live Dec 21; next the other eight states with court data (M to L)
+- state constitutions for the eight other states with court data (M to L).
+- from the Dec 20 data brainstorm, not yet assigned: a shared "Connected" panel on every record page (idea 10, L); a
+  subject crosswalk across doctrines, issues, topics and tags (idea 11, M to L, needs the owner's check); timelines for a
+  clause or doctrine (idea 13, M); state provisions mapped to federal clauses (idea 14, M); the rulemaking chain on Code
+  pages (idea 19, M, overlaps the statutes stream).
 
 
-BACKGROUND JOBS (set up Dec 15 for the owner's time away; a Windows task restarts any dead job every 30 minutes)
-- local model, in this order: AI abstracts for articles without one (about 8,400 queued), then article subject tags, then AI case briefs (about 19,800 cases left; review store only, not published)
-- doctrine camp sorting (local model): PAUSED at 3,450 of 6,753 items for low precision
-- daily media and the Supreme Court refresh run as Windows tasks (no Claude usage, no permission prompts)
-- CourtListener summaries: about 1,000 cases left at 50-60 a day, so late December
+BACKGROUND JOBS (Windows tasks on the PC; a task restarts any dead job every 30 minutes)
+- local model, in this order: AI abstracts for articles without one, then article subject tags, then AI case briefs
+  (review store only, not published).
+- doctrine camp sorting (local model): PAUSED for low precision.
+- daily media and the Supreme Court refresh.
+- CourtListener summaries: about 1,000 cases left at 50-60 a day.
 
 
 PARKED / LATER
-- quotation and brief-to-opinion tracing; constitutional hypotheticals; reader prediction game
-- usage measurement: GoatCounter code is on the site but off; it starts when the owner opens a free GoatCounter account
-  and sets GOATCOUNTER_CODE in docs/app-count.js
-- reader error reports: LEFT FOR NOW (owner, Dec 11)
-- AI briefs: the 332 unreviewed local briefs are off the site; Claude review stopped for usage; a local-only checker is being tested instead. New briefs keep being written to the review store (owner, Dec 15) but are not published until reviewed
+- research assistant phase 3 (owner, Dec 18: keep it off).
+- quotation and brief-to-opinion tracing; constitutional hypotheticals; reader prediction game.
+- usage measurement: GoatCounter code is on the site but off until the owner opens a free account and sets
+  GOATCOUNTER_CODE in docs/app-count.js.
+- reader error reports: left for now (owner, Dec 11).
+- AI briefs: 332 unreviewed local briefs are off the site; new ones go to the review store until a reviewer exists.
 
-ADMINISTRATIVE LAW EXPANSION (owner requested Dec 18; ranked by research value within effort groups; backlog, not a runner instruction)
-Current federal CFR reader is already live (PLANS/cfr.md); extend it rather than rebuilding. Preserve existing priorities and
-Codex task ownership. Start with constitutional and administrative-law relevance, then broaden coverage. No proprietary
-Westlaw annotations or AI-agent work.
+
+ADMINISTRATIVE LAW EXPANSION (owner requested Dec 18; backlog, ranked by research value within effort groups)
+Live: the CFR reader, current eCFR with version comparison since 2017, annual CFR editions 1996-2016, the Federal Register
+tab, GAO decisions with a directory of adjudicating agencies, and a 50-state administrative code inventory (PR #72).
+Extend these rather than rebuilding. No proprietary Westlaw annotations.
 
 Lower effort / higher value first
-2. Keep eCFR current (status from the real CFR text date Dec 21: 11 parts in 7 titles amended since our text; left:
-   ecfr_refresh.py --update --publish, and a weekly schedule for it and build_fedreg.py) using official bulk data and the eCFR API (https://www.ecfr.gov/developers/documentation/api/v1);
-   retain dated snapshots, source links and update status. Add historical annual CFR editions from
-   https://www.govinfo.gov/bulkdata/CFR; account for staggered revision dates and historical schema differences.
-4. Regulatory version comparison, effective-date filtering, change history and alerts: live Dec 19 since 2017 (eCFR).
-   Left: annual-edition text before 2017 (PC download of GovInfo's yearly zips).
-   Distinguish publication, effective, compliance and revision dates; do not imply complete point-in-time coverage from
-   annual snapshots alone.
+1. Keep eCFR current: the PC steps above (refresh and a weekly schedule). Keep dated snapshots, source links and status.
 
 Higher effort / higher value first
-1. Current state administrative codes and registers: 50-state inventory done Dec 21 (PR #72, written without opening
-   state sites, so check each source before building); next prioritize official reusable structured sources,
-   then state-specific adapters; include proposed/adopted rules, historical editions where available and source coverage dates.
-2. Federal administrative adjudications: prioritize NLRB, SEC, FTC, BIA/EOIR, HHS DAB, FCC, MSPB, EPA EAB, FLRA,
-   OSHRC, SSA rulings, PTAB and GAO bid protests. Capture agency, docket, date, decision type, precedential status and
-   subsequent review; distinguish selected published decisions from complete coverage.
-3. Federal rulemaking histories and dockets: connect CFR sections to proposed/final rules, amendments, agency explanations
-   and Regulations.gov docket metadata (https://open.gsa.gov/api/regulationsgov/); link to private comments unless reuse is clear.
-4. Agency guidance and interpretive materials: agency-specific collections (CMS manuals, coverage decisions and memoranda;
-   IRS rulings/procedures; SEC no-action letters; FDA guidance; DOL/OSHA, EPA, USCIS, CFPB and EEOC guidance).
-   Distinguish binding regulations, adjudications, interpretive guidance, enforcement orders and nonbinding policy.
-5. Unified administrative search and citation network across statutes, regulations, rulemaking, agency decisions, guidance,
-   court opinions and scholarship; filters for jurisdiction, agency, document type, date and legal status. Extend citator
-   treatment to regulations and agency decisions, with verified evidence for invalidation, amendment, repeal, supersession
-   and judicial treatment; no unsupported validity assurances.
-6. State agency decisions, enforcement orders and guidance; historical state regulations and local administrative materials
-   as source availability and research value justify. Expand existing AG opinion coverage without duplicating Codex tasks.
-7. Comparative state regulatory surveys and regulatory monitoring; derive from verified primary sources, not Westlaw editorial data.
+1. State administrative codes and registers: check each source in the PR #72 inventory (it was written without opening
+   state sites), then build from official reusable structured sources first; state legislature sites refuse the cloud,
+   so this is PC or Antigravity work.
+2. Federal administrative adjudications beyond GAO: NLRB, SEC, FTC, BIA/EOIR, HHS DAB, FCC, MSPB, EPA EAB, FLRA, OSHRC,
+   SSA rulings, PTAB. Capture agency, docket, date, decision type, precedential status and later review; say when
+   coverage is a selection.
+3. Federal rulemaking histories and dockets: connect CFR sections to proposed and final rules and Regulations.gov
+   dockets (the cloud can't reach regulations.gov); link to private comments unless reuse is clear.
+4. Agency guidance and interpretive materials (CMS, IRS, SEC no-action letters, FDA, DOL/OSHA, EPA, USCIS, CFPB, EEOC),
+   labelled binding or not.
+5. Unified administrative search and citation network across statutes, regulations, rulemaking, agency decisions,
+   guidance, opinions and scholarship; citator treatment for regulations with verified evidence only.
+6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified.
+7. Comparative state regulatory surveys and monitoring, from verified primary sources.
 
 All collections: record provenance, official source, coverage limits, version dates, reuse review and stable identifiers.
-Federal official employee-authored works are generally reusable; check third-party attachments, private standards/comments,
-state guidance and publisher-added content separately. Respect source access restrictions. Use link-only records where
-redistribution is unclear. Reuse existing R2 delivery and search infrastructure where appropriate; validate representative
-documents, citation links and desktop/mobile views before publishing.
+Federal employee-authored works are generally reusable; check third-party attachments, private standards and comments,
+state guidance and publisher-added content separately. Use link-only records where redistribution is unclear. Validate
+sample documents, citation links and desktop and phone views before publishing.
