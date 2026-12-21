@@ -139,5 +139,20 @@ const show = async (route, q) => {
   h = await show('act/pl-92-318', 'tab=related');
   assert.match(h, /Title VI of Civil Rights Restoration Act of 1987|Title VI of Pub\. L\. 88–352/);
   assert.match(h, /Laws that name this act <small>1<\/small>/);
+  // state acts: a query that names a state looks in that state's own short titles
+  assert.deepEqual(A.stateOf('Illinois Human Rights Act'), ['il', 'human rights act']);
+  assert.deepEqual(A.stateOf('West Virginia Consumer Credit and Protection Act'), ['wv', 'consumer credit and protection act']);
+  assert.equal(A.stateOf('Title IX'), null);
+  window.USC_STATE_ACTS = { rows: [['Illinois Human Rights Act', 'il', 'il775', '5/1-101', 'act', '.0', '5/1-101', '5/10-104', 98, 's'],
+    ['Penal Code', 'tx', 'txpe', '1.01', 'code', '*', '1.01', '71.05', 464, 's'], ['Human Rights Commission Act', 'ny', 'nyexc', '290', 'article', '.15', '290', '301', 12, 's']] };
+  window.USC_STATES = { il: { short: 'ILCS', titles: [{ t: 'il775', num: '775', h: 'Human Rights' }] }, tx: { short: 'Texas', titles: [{ t: 'txpe', num: 'PE', h: 'Penal Code' }] } };
+  let S = await A.lookupState('Illinois Human Rights Act', 3);
+  assert.equal(S.length, 1);
+  assert.equal(S[0].exact, true);
+  assert.equal(S[0].href, '#/code/il775?open=.0');
+  assert.match(S[0].meta, /^Illinois · ILCS 775: Human Rights · the act, 98 sections$/);
+  S = await A.lookupState('Texas Penal Code', 3);
+  assert.equal(S[0].href, '#/code/txpe');
+  assert.match(S[0].meta, /the whole code, 464 sections/);
   console.log('acts: all checks passed');
 })().catch(e => { console.error(e); process.exit(1); });

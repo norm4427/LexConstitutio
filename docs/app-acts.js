@@ -190,6 +190,7 @@
         <section class="section">
           <form class="code-search" data-acts-search><input type="search" name="q" class="input" value="${esc(q)}" placeholder="An act's name, initials or public law number" aria-label="Find an act"><button class="btn btn-primary">Find</button></form>
           <div class="suggest" data-keep-scroll style="margin:12px 0">${letters.map(ch => `<a class="chip ${letter === ch ? 'on' : ''}" href="#/acts?l=${ch}">${ch}</a>`).join('')}</div>
+          <p class="muted-line"><a class="link-arrow" href="#/acts/states">State acts by name →</a></p>
           ${body}
           <p class="attrib">Names: the short-title notes in the United States Code (Office of the Law Revision Counsel, release point ${esc(FX.F.rp || '')}; public domain), the titled parts of named acts as the Code's source credits print them, and a short hand-kept list of popular names with their sources (data/acts/aliases.json). Initials are made from short titles and marked as such.</p>
         </section></div>`;
@@ -536,11 +537,81 @@
     }).catch(() => (go ? [{ name: q.trim(), href: go, kind: 'pl', score: 200, exact: true, meta: 'Public law' }] : []));
   }
 
+  /* ------------------------------------------------------------ state acts (scripts/build_state_acts.py) */
+  // names that the state codes' own short-title sections give ("This Act may be cited as the Criminal Code of 2012"),
+  // each with the unit of the code it covers. Loaded for the Acts finder's state list and for searches that name a state.
+  const STATE_WORDS = { alabama: 'al', alaska: 'ak', arizona: 'az', arkansas: 'ar', california: 'ca', colorado: 'co', connecticut: 'ct', delaware: 'de',
+    'district of columbia': 'dc', florida: 'fl', georgia: 'ga', hawaii: 'hi', idaho: 'id', illinois: 'il', indiana: 'in', iowa: 'ia', kansas: 'ks',
+    kentucky: 'ky', louisiana: 'la', maine: 'me', maryland: 'md', massachusetts: 'ma', michigan: 'mi', minnesota: 'mn', mississippi: 'ms', missouri: 'mo',
+    montana: 'mt', nebraska: 'ne', nevada: 'nv', 'new hampshire': 'nh', 'new jersey': 'nj', 'new mexico': 'nm', 'new york': 'ny', 'north carolina': 'nc',
+    'north dakota': 'nd', ohio: 'oh', oklahoma: 'ok', oregon: 'or', pennsylvania: 'pa', 'rhode island': 'ri', 'south carolina': 'sc', 'south dakota': 'sd',
+    tennessee: 'tn', texas: 'tx', utah: 'ut', vermont: 'vt', virginia: 'va', washington: 'wa', 'west virginia': 'wv', wisconsin: 'wi', wyoming: 'wy' };
+  const STATE_NAME = Object.fromEntries(Object.entries(STATE_WORDS).map(([n, a]) => [a, n.replace(/\b\w/g, c => c.toUpperCase()).replace(' Of ', ' of ')]));
+  // "Illinois Human Rights Act" -> ['il', 'human rights act'] (the longest state name first: "West Virginia" before "Virginia")
+  function stateOf(q) {
+    const nq = norm(q);
+    for (const w of Object.keys(STATE_WORDS).sort((a, b) => b.length - a.length)) {
+      const m = new RegExp(`(^| )${w}( |$)`).exec(nq);
+      if (m) return [STATE_WORDS[w], (nq.slice(0, m.index) + ' ' + nq.slice(m.index + m[0].length)).trim()];
+    }
+    return null;
+  }
+  let SFX = null;
+  const stateFinder = () => SFX ? Promise.resolve(SFX) : Promise.all([local('state-acts', () => window.USC_STATE_ACTS), local('states', () => window.USC_STATES).catch(() => ({}))])
+    .then(([F, J]) => (SFX = { rows: F.rows, toks: F.rows.map(r => norm(r[0]).split(' ')), J }));
+  // [name, state, key, short-title section, unit, outline path, first, last, count, kind]
+  const stateHref = r => r[5] === '*' ? `#/code/${encodeURIComponent(r[2])}` : r[5] ? `#/code/${encodeURIComponent(r[2])}?open=${encodeURIComponent(r[5])}` : `#/code/${encodeURIComponent(r[2])}/${encodeURIComponent(r[3])}`;
+  function stateMeta(SF, r) {
+    const J = (SF.J || {})[r[1]] || {}, T = (J.titles || []).find(x => x.t === r[2]);
+    return [STATE_NAME[r[1]] || r[1].toUpperCase(), T ? [J.short, T.num].filter(Boolean).join(' ') + (T.h ? ': ' + T.h : '') : J.short, r[5] === '*' ? `the whole code, ${fmt(r[8])} sections` : r[4] && r[4] !== 'section' ? `the ${r[4]}, ${fmt(r[8])} section${r[8] === 1 ? '' : 's'}` : 'one section'].filter(Boolean).join(' · ');
+  }
+  function lookupState(q, n) {
+    const st = stateOf(q);
+    if (!st) return Promise.resolve([]);
+    return stateFinder().then(SF => {
+      const [abbr, rest] = st, nq = norm(q), out = [];
+      const qt = rest.split(' ').filter(w => w && !['of', 'the', 'act', 'and', 'state', 'code'].includes(w));
+      SF.rows.forEach((r, i) => {
+        if (r[1] !== abbr) return;
+        const nn = norm(r[0]);
+        let score = 0;
+        if (nn === nq || nn === rest) score = 100;
+        else if (qt.length && qt.every(w => SF.toks[i].some(t => t.startsWith(w)))) score = 40 + 30 * qt.length / Math.max(qt.length, SF.toks[i].filter(t => !['of', 'the', 'and', 'act'].includes(t)).length) + Math.min(10, r[8] / 20);
+        if (score) out.push({ name: r[0], href: stateHref(r), state: r[1], score, exact: score >= 100, meta: stateMeta(SF, r) });
+      });
+      return out.sort((a, b) => b.score - a.score).slice(0, n || 8);
+    }).catch(() => []);
+  }
+  function viewStates(params) {
+    const app = C.app, abbr = (params.get('st') || '').toLowerCase(), q = (params.get('q') || '').trim();
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
+    stateFinder().then(SF => {
+      document.title = 'State acts by name · Lex Constitutio';
+      const per = new Map();
+      for (const r of SF.rows) per.set(r[1], (per.get(r[1]) || 0) + 1);
+      const states = [...per.keys()].sort((a, b) => (STATE_NAME[a] || a).localeCompare(STATE_NAME[b] || b));
+      let list = abbr ? SF.rows.filter(r => r[1] === abbr) : [];
+      if (q) { const qt = norm(q).split(' ').filter(Boolean); list = (abbr ? list : SF.rows).filter(r => { const n = norm(r[0]); return qt.every(w => n.split(' ').some(t => t.startsWith(w))); }); }
+      const body = abbr || q ? (list.length ? `<h2>${esc(abbr ? STATE_NAME[abbr] || abbr : 'All states')} <small>${fmt(list.length)}</small></h2><ul class="code-hits act-hits">${list.slice(0, 600).map(r => `<li><a href="${stateHref(r)}"><b>${esc(r[0])}</b> <span>${esc(stateMeta(SF, r))}</span></a></li>`).join('')}</ul>${list.length > 600 ? '<p class="muted-line">The first 600; type a few words to narrow the list.</p>' : ''}` : '<p class="muted-line">No state act by that name here.</p>') : '<p class="muted-line">Pick a state, or type part of a name.</p>';
+      app.innerHTML = `<div class="fade-in">${head('<a href="#/acts">Acts of Congress</a><span>/</span><span>State acts</span>', 'State acts by name',
+        `The names that the state codes on this site give their own acts, chapters and articles in their short-title sections (“This Act may be cited as the Criminal Code of 2012”), with the part of the code each name covers. ${fmt(SF.rows.length)} names in ${fmt(states.length)} codes.`)}
+        <section class="section">
+          <form class="code-search" data-state-acts><select name="st" class="input" aria-label="State"><option value="">All states</option>${states.map(a => `<option value="${a}"${a === abbr ? ' selected' : ''}>${esc(STATE_NAME[a] || a)} (${fmt(per.get(a))})</option>`).join('')}</select><input type="search" name="q" class="input" value="${esc(q)}" placeholder="Part of an act's name" aria-label="Find a state act"><button class="btn btn-primary">Find</button></form>
+          ${body}
+          <p class="attrib">From each state code's own text (short-title and citation sections), as published by the state sources listed on the State codes page. Session laws and their numbers are not linked yet. California's codes give few short titles in their section headings, so few California names are here.</p>
+        </section></div>`;
+      const f = app.querySelector('[data-state-acts]');
+      f.addEventListener('submit', e => { e.preventDefault(); const p = new URLSearchParams(); if (f.st.value) p.set('st', f.st.value); if (f.q.value.trim()) p.set('q', f.q.value.trim()); location.hash = '#/acts/states' + (p.toString() ? '?' + p : ''); });
+      f.st.addEventListener('change', () => f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit')));
+    }).catch(fail);
+  }
+
   function fail(e) {
     C.app.innerHTML = `<div class="ui-error-card"><h1>The act couldn’t load</h1><p>${esc((e && e.message) || 'Please try again.')}</p><div class="ui-error-actions"><button type="button" class="btn btn-primary" onclick="location.reload()">Try again</button><a class="btn btn-ghost" href="#/acts">Acts of Congress</a></div></div>`;
   }
   function view(seg, params) {
+    if (seg[0] === 'acts' && seg[1] === 'states') return viewStates(params);
     return seg[0] === 'acts' || !seg[1] ? viewIndex(params) : viewAct(seg, params);
   }
-  window.LexActs = { view, lookup, mountSection, linkLaws, relinkLaws, creditLaws, lawIdOf, match, norm, bucketOf, _test: { fnv, partLabel, prepFind, citeHref } };
+  window.LexActs = { view, lookup, lookupState, stateOf, mountSection, linkLaws, relinkLaws, creditLaws, lawIdOf, match, norm, bucketOf, _test: { fnv, partLabel, prepFind, citeHref } };
 })();

@@ -39,7 +39,10 @@ function makeEnv(file) {
   // acts of Congress (app-acts.js) read their names from docs/data/usc/acts-find.js (scripts/build_acts.py); without the
   // file the act results are left out, as when the mirror cannot be reached
   const af = path.join(DOCS, 'data/usc/acts-find.js');
-  if (fs.existsSync(af) && !has('--no-acts')) { ctx.LexCore.loadScriptOnce('app-acts.js'); run(af); }
+  if (fs.existsSync(af) && !has('--no-acts')) {
+    ctx.LexCore.loadScriptOnce('app-acts.js'); run(af);
+    for (const f of ['state-acts.js', 'states.js']) if (fs.existsSync(path.join(DOCS, 'data/usc', f))) run(path.join(DOCS, 'data/usc', f));
+  }
   run(file);
   return ctx;
 }

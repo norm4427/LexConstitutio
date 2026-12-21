@@ -540,8 +540,8 @@
   }
 
   /* ------------------------------------------------------------ one query -> every kind of hit */
-  const ORDER = ['case', 'circuit', 'doctrine', 'issue', 'split', 'statute', 'act', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'article'];
-  const SHOW = { case: 6, circuit: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, article: 6 };
+  const ORDER = ['case', 'circuit', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'article'];
+  const SHOW = { case: 6, circuit: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, article: 6 };
   // text searches: their own page with filters, no count in the tab, never the best guess
   const TEXT = new Set(['mention', 'code']);
   const FULL = 100;
@@ -623,13 +623,21 @@
       add(null, { type: 'act', title: `${m[1]} U.S.C. § ${m[2]}`, meta: 'The section in the U.S. Code: text, history, citing decisions', href: `#/code/${m[1]}/${encodeURIComponent(m[2])}`, score: 96, s: 0.96, key: true, all: true, whole: true, exact: true });
     }
     if (raw.length < 2 || keyKinds.has('cite') || keyKinds.has('docket') || /\sv\.?\s/i.test(raw) || opts.noActs) return Promise.resolve();
-    return core().loadScriptOnce('app-acts.js').then(() => window.LexActs.lookup(raw, opts.type === 'act' ? 60 : 8)).then(list => {
+    return core().loadScriptOnce('app-acts.js').then(() => Promise.all([window.LexActs.lookup(raw, opts.type === 'act' ? 60 : 8),
+      // a state's own acts, when the query names a state ("Illinois Human Rights Act", "Texas Penal Code")
+      window.LexActs.stateOf && window.LexActs.stateOf(raw) ? window.LexActs.lookupState(raw, opts.type === 'stateact' ? 60 : 6) : []])).then(([list, slist]) => {
       for (const a of list) {
         if (!a.exact && a.score < 62) continue;
         if ((R.groups.act || []).some(x => x.href === a.href)) continue;
         // an exact name is a confident match, just below a Major statutes record of the same name (that page leads to the act)
         const sc = a.exact ? 97 : Math.min(58, Math.round(a.score * 0.6));
         add(null, { type: 'act', title: a.name, meta: a.meta, href: a.href, score: sc, s: sc / 100, key: a.exact, all: true, whole: a.exact, exact: a.exact });
+      }
+      for (const a of slist) {
+        if (!a.exact && a.score < 55) continue;
+        const sc = a.exact ? 96 : Math.min(57, Math.round(a.score * 0.6));
+        (R.groups.stateact || (R.groups.stateact = [])).push({ type: 'stateact', title: a.name, meta: a.meta, href: a.href, score: sc, s: sc / 100, key: a.exact, all: true, whole: a.exact, exact: a.exact });
+        R.counts.stateact = R.groups.stateact.length;
       }
     }).catch(() => {});
   }
@@ -708,6 +716,7 @@
     judge: { label: 'Appeals judge', plural: 'Appeals judges', icon: PERSON },
     author: { label: 'Author', plural: 'Authors', icon: SVG('<path d="M4 20l1-4L16.5 4.5l3 3L8 19zM14 7l3 3"/>') },
     book: { label: 'Book', plural: 'Books', icon: SVG('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>') },
+    stateact: { label: 'State act', plural: 'State acts', icon: SVG('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4"/>') },
     act: { label: 'Act of Congress', plural: 'Acts of Congress', icon: SVG('<path d="M6 3h9l4 4v14H6zM14 3v5h5"/><text x="12.5" y="17" text-anchor="middle" font-size="8" font-family="serif" stroke="none" fill="currentColor">§</text>') },
     statute: { label: 'Statute', plural: 'Statutes', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18" text-anchor="middle" font-size="18" font-family="serif" fill="currentColor">§</text></svg>' },
     clause: { label: 'Constitutional clause', plural: 'Clauses', icon: SVG('<path d="M3 9l9-5 9 5zM5 11v7M10 11v7M14 11v7M19 11v7M3 20h18"/>') },
@@ -731,7 +740,7 @@
     case: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note && /citation|page/.test(c.note) ? 'a case citation' : 'a Supreme Court case',
     circuit: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note === 'citation' ? 'a case citation' : 'a federal court of appeals decision',
     justice: () => 'a justice', judge: () => 'a federal appeals judge', author: () => 'an author', book: () => 'a book',
-    statute: () => 'a statute', act: c => /U\.S\.C\./.test(c.title) ? 'a section of the U.S. Code' : 'an act of Congress', clause: () => 'a constitutional clause', guide: () => 'a Guide topic', corner: () => 'an Originalist’s Corner topic', work: () => 'a library text',
+    statute: () => 'a statute', act: c => /U\.S\.C\./.test(c.title) ? 'a section of the U.S. Code' : 'an act of Congress', stateact: () => 'a state act', clause: () => 'a constitutional clause', guide: () => 'a Guide topic', corner: () => 'an Originalist’s Corner topic', work: () => 'a library text',
     doctrine: () => 'a constitutional doctrine', issue: () => 'a legal issue', split: () => 'a circuit split',
     stateconst: () => 'a state constitution section', cfr: () => 'a federal regulation (CFR)', fedreg: () => 'a Federal Register document',
     analogue: () => 'a historical analogue subject', journal: () => 'a law journal'
