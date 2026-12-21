@@ -35,8 +35,8 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
 5. **Circuit courts phase 4 and older years (L).** Review signals, en banc and unpublished labels, quoted tests, the
    likelihood score and watchlist are live (Dec 21). Left: the split likelihood score does not beat chance (backtest AUC
    0.51) and needs rethinking; older years (Major Project on the Storyboard).
-6. **Doctrine evolution and argument maps (L).** "How the test changed" is live for 12 doctrines and argument maps for four
-   (Heller, Lopez, Jones, Grutter). Left: argument maps for more doctrines.
+6. **Doctrine evolution and argument maps (L).** "How the test changed" is live for 12 doctrines and argument maps for nine
+   (batches in progress since Dec 21). Left: argument maps for the other doctrines.
 7. **Structured article summaries (M, local model).** Thesis, arguments, method, key authorities, criticisms, each line
     linked to its source passage. Comes after the current abstracts and tags jobs.
 8. **Interpretive-method tags (L, local model).** Mark opinion passages as text, history, structure, precedent,

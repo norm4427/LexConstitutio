@@ -80,7 +80,7 @@
   // Selected opinions, independent of keyword matches and the material list's ranking cutoff.
   // Use decision dates (not docket terms), U.S. Reports pinpoints and the Court's own words.
   // doctrines with an Evolution view (data/doctrine-evolution.js; scripts/build_doctrine_evolution.py checks this list)
-  const ARGMAPS = new Set(['second-amendment', 'commerce-clause', 'fourth-amendment', 'affirmative-action']);   // data/argument-maps.js (build_argument_maps.py checks this list)
+  const ARGMAPS = new Set(['second-amendment', 'commerce-clause', 'fourth-amendment', 'affirmative-action', 'separation-of-powers', 'presidential-immunity', 'voting', 'takings', 'campaign-finance']);   // data/argument-maps/<id>.js (build_argument_maps.py checks this list)
   const EVOLUTION = new Set(['second-amendment', 'establishment', 'free-exercise', 'commerce-clause', 'incitement', 'fourth-amendment', 'economic-liberty', 'abortion', 'sex-discrimination', 'affirmative-action', 'chevron', 'confrontation']);
   const timelines = new Map([
     ['chevron', [
@@ -370,7 +370,7 @@
   const dvQuote = (cs, [id, k, a, t, oi, oid, pg, chk, pdf]) => {
     const read = oi !== null && oi !== undefined ? hashFor('case/' + id, { tab: 'opinion', op: oi, oid, quote: t }) : '';
     return `<figure class="dv-q${k === 'court' ? '' : ' dv-sep'}"><blockquote>“${esc(t)}”</blockquote>
-      <figcaption>${dvCaseLink(cs, id)}, ${dvCite(cs, id, pg)} · ${esc((DV_WHO[k] || DV_WHO.court)(a))}${chk === 'block' ? ' <span class="dv-note" title="The scanned text of this case runs all its opinions together; the words are checked against the whole case.">(whole-case text)</span>' : ''}${chk === 'pdf' && /^https:\/\/www\.supremecourt\.gov\//.test(pdf || '') ? ` <span class="dv-note" title="The site’s text of this case is incomplete; the words and the opinion they come from are checked against the Court’s own PDF.">(checked against the Court’s PDF)</span> · <a href="${esc(pdf)}" target="_blank" rel="noopener">Read in the Court’s PDF</a>` : ''}${read ? ` · <a href="${esc(read)}">Read in the opinion</a>` : ''}</figcaption></figure>`;
+      <figcaption>${dvCaseLink(cs, id)}, ${dvCite(cs, id, pg)} · ${esc((DV_WHO[k] || DV_WHO.court)(a))}${chk === 'block' ? ' <span class="dv-note" title="The scanned text of this case runs all its opinions together; the words are checked against the whole case.">(whole-case text)</span>' : ''}${chk === 'pdf' && /^https:\/\/www\.supremecourt\.gov\//.test(pdf || '') ? ` <span class="dv-note" title="The site’s text of this case is incomplete; the words and the opinion they come from are checked against the Court’s own PDF.">(checked against the Court’s PDF)</span> · <a href="${esc(pdf)}" target="_blank" rel="noopener">Read in the Court’s PDF</a>` : ''}${chk === 'pdf' && /^https:\/\/tile\.loc\.gov\//.test(pdf || '') ? ` <span class="dv-note" title="The words and the opinion they come from are checked against the U.S. Reports, as scanned by the Library of Congress.">(checked against the U.S. Reports)</span> · <a href="${esc(pdf)}" target="_blank" rel="noopener">Read in the U.S. Reports</a>` : ''}${read ? ` · <a href="${esc(read)}">Read in the opinion</a>` : ''}</figcaption></figure>`;
   };
   const dvFlash = el => { if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.remove('dc-flash'); void el.offsetWidth; el.classList.add('dc-flash'); };
   function renderEvolution(body, d, params) {
@@ -408,7 +408,7 @@
     }).catch(() => { if (location.hash === tk) body.innerHTML = '<p class="dc-pending">The evolution map could not be loaded. Check your connection and reload.</p>'; });
   }
 
-  /* Argument map (data/argument-maps.js, scripts/build_argument_maps.py; picks in argument_maps.py): for one landmark
+  /* Argument map (data/argument-maps/<id>.js, scripts/build_argument_maps.py; picks in argument_maps.py and argmaps/): for one landmark
      decision, the competing answers side by side, each side's arguments sorted by kind (text, history, structure,
      precedent, facts, consequences), and which argument answers which. Claims and summaries are Claude's (labelled AI);
      quotations are the opinions' own words, checked by the build, in the same cards as How the test changed. */
@@ -416,9 +416,9 @@
   function renderArguments(body, d, params) {
     const tk = location.hash;
     body.innerHTML = '<p class="dc-pending">Loading…</p>';
-    loadData('argument-maps', 'ARGUMENT_MAPS').then(X => {
+    loadData('argument-maps/' + d.id, 'ARGMAP_' + d.id.replace(/-/g, '_')).then(X => {
       if (location.hash !== tk) return;
-      const maps = X.d[d.id];
+      const maps = X.maps;
       if (!maps || !maps.length) { body.innerHTML = '<p class="dc-pending">No argument map for this doctrine yet.</p>'; return; }
       const cs = X.cases, kinds = X.kinds, kname = Object.fromEntries(kinds);
       const map = m => {
@@ -439,7 +439,7 @@
         const tally = `<table class="am-tally"><thead><tr><th scope="col"><span class="am-sr">Side</span></th>${used.map(([k, l]) => `<th scope="col"><button type="button" class="am-kbtn" data-k="${esc(k)}" title="Show only ${esc(l)}">${esc(l)}</button></th>`).join('')}</tr></thead>
           <tbody>${m.sides.map((s, i) => `<tr style="--am:${hue(i)}"><th scope="row"><span class="am-dot"></span>${esc(s.who)}</th>${used.map(([k]) => { const n = s.args.filter(a => a.k === k).length; return `<td>${n ? `<span class="am-pips" aria-label="${n} argument${n > 1 ? 's' : ''}">${'<i></i>'.repeat(n)}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
         const c = cs[m.c] || [m.c, '', 0, null];
-        const later = m.later ? `<p class="am-later"><b>What came next.</b> ${esc(m.later[2])} ${AI_NOTE} <a href="${hashFor('doctrines/' + d.id, { by: 'evolution', step: m.later[0] })}">How the test changed: ${esc(m.later[1])} →</a></p>` : '';
+        const later = m.later ? `<p class="am-later"><b>What came next.</b> ${esc(m.later[2])} ${AI_NOTE}${(m.later[3] || []).length ? ` <span class="am-next">${m.later[3].map(x => dvCaseLink(cs, x) + (cs[x] && cs[x][2] ? ` (${cs[x][2]})` : '')).join(' · ')}</span>` : ''}${m.later[0] ? ` <a href="${hashFor('doctrines/' + d.id, { by: 'evolution', step: m.later[0] })}">How the test changed: ${esc(m.later[1])} →</a>` : ''}</p>` : '';
         return `<article class="am-map" id="am-${esc(m.id)}" style="--n:${m.sides.length}">
           <h2 class="dv-h">${esc(m.t)}</h2>
           <p class="am-case">${dvCaseLink(cs, m.c)}${c[1] ? `, ${esc(c[1])}` : ''}${c[2] ? ` (${c[2]})` : ''}</p>
