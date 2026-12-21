@@ -14,6 +14,9 @@ Code of Federal Regulations reader (all 49 titles). Still open:
   PLANS/rules-a.md and PLANS/rules-z.md where reuse is permitted.
 - [Codex] state attorney general opinions, more states. California has 20 and Ohio has two historical opinions. Continue
   with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida and New York need clearance.
+Coverage branch update (see PLANS/codex-coverage.md). The five items below await review. Historical and CRS
+readers are ready to check. OLC still needs the gap after volume 44, AG has mostly introductions, and 32 of 35
+reviewed decisions below link directly. More lower courts remain to be matched.
 - [Codex] Office of Legal Counsel opinions (added Dec 20 from the coverage research). The executive branch's constitutional
   opinions (removal, appointments, war powers, recess appointments) from justice.gov/olc: Op. O.L.C. volumes 1-35
   (1977-2011) and Supplemental volume 1 (from the 1930s) as PDFs, then opinions posted since. U.S. government works,
