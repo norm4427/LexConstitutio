@@ -33,13 +33,14 @@
     const yr = m[1] ? (st === 'il' ? ` ${m[1]},` : ` of ${m[1]},`) : '';
     return `${bb} Const.${yr} ${as ? `art. ${roman(as[1])}, § ${as[2]}` : m[2]}`;
   }
-  // the state constitution's page for a provision (app-state-const.js): the year the opinion names, else the one in force on the decision date
-  const CONS = { il: [['1818', '1818-08-26'], ['1848', '1848-04-01'], ['1870', '1870-08-08'], ['1970', '1971-07-01']] };
+  // a provision's section in the state code reader (#/code/<st>cons/<art>-<sec>): the year the opinion names, else the constitution
+  // in force on the decision date; only the current constitution is in the reader, so earlier ones stay unlinked
+  const CONS = { il: { cur: '1970', from: '1971-07-01' } };
   function provHref(st, p, d) {
-    const m = /^(?:(\d{4}) )?(\d+)\.(\d+)$/.exec(p), L = CONS[st];
-    if (!m || !L) return '';
-    const y = m[1] || L.reduce((c, [yy, from]) => ((d || '') >= from ? yy : c), L[0][0]);
-    return `#/state-constitution/${st}/${y}/${m[2]}.${m[3]}`;
+    const m = /^(?:(\d{4}) )?(\d+)\.(\d+)$/.exec(p), K = CONS[st];
+    if (!m || !K) return '';
+    if (m[1] ? m[1] !== K.cur : (d || '') < K.from) return '';
+    return `#/code/${st}cons/${roman(m[2])}-${m[3]}`;
   }
   const OPN = { majority: 'Opinion of the court', percuriam: 'Per curiam', plurality: 'Plurality', concurrence: 'Concurrence', part: 'Concurring in part, dissenting in part', dissent: 'Dissent' };
 
@@ -113,7 +114,7 @@
       const base = only ? 'state-courts' : 'state-court/' + st;
       const here = over => hashFor(base, Object.assign({ d: d === ds[0] ? undefined : d, q: q || undefined, k: kf || undefined, fed: fed ? '1' : undefined }, over));
       const crumbs = `<a href="#/scotus">Cases</a><span>/</span>${only ? '' : '<a href="#/state-courts">State courts</a><span>/</span>'}<span>${esc(o.state)}</span>`;
-      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${only ? 'More states will follow.' : ''} ${SRC}${CONS[st] ? ` <a href="#/state-constitution/${st}">Read the ${esc(o.state)} Constitution →</a>` : ''}`)}
+      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${only ? 'More states will follow.' : ''} ${SRC}${CONS[st] ? ` <a href="#/code/${st}cons">Read the ${esc(o.state)} Constitution →</a>` : ''}`)}
         <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Decade" data-keep-scroll>${ds.map(v => `<a href="${hashFor(base, { d: v === ds[0] ? undefined : v, q: q || undefined, fed: fed ? '1' : undefined })}" class="${v === d ? 'on' : ''}">${v}s</a>`).join('')}</div>
           <form id="sc-form" class="cc-search"><input class="input" id="sc-q" type="search" value="${esc(q)}" placeholder="Case name, justice, citation…" aria-label="Search this decade"></form>
           <div class="cc-checks"><label class="check"><input type="checkbox" id="sc-fed" ${fed ? 'checked' : ''}> U.S. Constitution only</label></div></div>
@@ -226,6 +227,6 @@
       if (seg[3]) return viewCase(seg[1], seg[2], seg[3], params);
       return viewCourt(seg[1], params);
     },
-    _test: { prov, citeParts, courtBase, setCourts: D => { SC = D; } }    // tests/state-courts.cjs
+    _test: { prov, provHref, citeParts, courtBase, setCourts: D => { SC = D; } }    // tests/state-courts.cjs
   };
 })();
