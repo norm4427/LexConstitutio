@@ -143,6 +143,8 @@ DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and 
   Round 2 (duet/statutory-research-2, stacked on #141; duet/usc-outline-groups separate): names from the Code's
   References in Text notes, a Related acts tab, defined terms, an act line under each Code section heading, state act
   names from 48 state codes (#/acts/states), and the 29 U.S.C. 701-718 outline fix. Waits on review and PC rebuilds.
+  Round 3 (duet/state-session-laws, stacked on round 2): state session laws read from the history lines of 35 state
+  codes (#/state-laws), linked from each state section and its history tab, and tied to the state act names.
 
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
 
