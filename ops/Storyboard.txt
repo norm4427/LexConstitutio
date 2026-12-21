@@ -126,8 +126,8 @@ PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks
 Features track
 1. move bulk files to R2 (M): docs/ is about 0.9 GB of GitHub Pages' 1 GB. Left: the upload route (owner step above),
    then move the biggest files (articles.js, the in-browser search model) to R2.
-2. argument maps for more doctrines (L, cloud): live for Heller, Lopez, Jones and Grutter. Candidates are listed in
-   PLANS/duet-argument-maps.md.
+2. argument maps for more doctrines (L, cloud): in progress since Dec 21, published in batches; the live list is
+   ARGMAPS in docs/app-doctrines.js.
 3. statute history and legislative history: full Code run (L, PC; pilot titles live).
 4. oral argument: move the vote models to the new transcript extraction (S to M, PC).
 5. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
