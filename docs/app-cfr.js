@@ -80,7 +80,7 @@
       const groups = O.map((g, i) => `<details class="code-node"${O.length === 1 ? ' open' : ''}><summary><span class="k">${esc(g[0] || 'Parts')}</span> <span class="h">${esc(g[1])}</span><em>${fmt(g[2].filter(r => r[3] === 0).length)} parts</em></summary><div class="code-kids"><ul class="code-leaves">${g[2].map(leaf).join('')}</ul></div></details>`).join('');
       app.innerHTML = `<div class="fade-in">${head(`<a href="#/code">Statutes</a><span>/</span><a href="${ROOT}">Federal regulations</a><span>/</span><span>Title ${esc(t)}</span>`, `Title ${esc(t)} CFR: ${esc(meta.h)}`, '')}
         <section class="section code-body">
-          <div class="code-tools"><input type="search" class="input" id="cfr-filter" placeholder="Filter parts by heading or number" aria-label="Filter parts"><button class="btn btn-ghost" id="cfr-expand">Expand all</button></div>
+          <div class="code-tools"><input type="search" class="input" id="cfr-filter" placeholder="Filter parts by heading or number" aria-label="Filter parts"><button type="button" class="btn btn-ghost" id="cfr-expand">Expand all</button></div>
           <div id="cfr-tree">${groups}</div>
           ${credit(T, date)}
         </section></div>`;
@@ -107,7 +107,7 @@
   function render(items, p) {
     const out = [], re = SECRE(p);
     let rows = [];
-    const flush = () => { if (rows.length) { out.push(`<div class="usc-table-wrap"><table class="usc-statute-table"><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); rows = []; } };
+    const flush = () => { if (rows.length) { out.push(`<div class="usc-table-wrap" tabindex="0"><table class="usc-statute-table"><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); rows = []; } };
     for (const [k, v] of items) {
       if (k === 'row') { rows.push(Array.isArray(v) ? v : [v]); continue; }
       flush();

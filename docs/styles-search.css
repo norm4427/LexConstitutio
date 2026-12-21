@@ -51,7 +51,7 @@
 .sx-gh h3 small { font: 500 13px var(--sans); color: var(--ink-3); }
 .sx-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 4px 20px; }
 .sx-list.sx-full { grid-template-columns: 1fr; }
-.sx-row { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-radius: 10px; text-decoration: none; color: var(--ink); }
+.sx-row { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-radius: 10px; text-decoration: none; color: var(--ink); min-width: 0; max-width: 100%; }
 .sx-row:hover { background: rgba(127,127,127,.1); }
 .sx-row .sx-tx b { white-space: normal; overflow-wrap: anywhere; }
 .sx-list > li, .sx-row .sx-tx { min-width: 0; }

@@ -686,7 +686,7 @@
     const statPage = (window.STATUTES ? window.STATUTES.statutes : []).find(x => x.link && x.link.url === gov);
     app.innerHTML = `<div class="fade-in">${tocShell(J, t, meta)}<div class="article code-sec">
       <div>
-        <div class="crumbs"><button class="code-toc-btn" id="code-toc-btn" aria-controls="code-toc" title="Browse nearby sections">☰ Contents</button>${crumbs}</div>
+        <div class="crumbs"><button type="button" class="code-toc-btn" id="code-toc-btn" aria-controls="code-toc" aria-expanded="false" title="Browse nearby sections">☰ Contents</button>${crumbs}</div>
         <h1><span class="code-cite">${esc(cite(t, k))}</span> ${esc(s.h)}</h1>
         ${J?.historical ? `<div class="code-status">Historical edition · ${esc(J.edition)}. Check the current state code for later changes.</div>` : J?.key === 'co' ? `<div class="muted-line">${esc(J.law)}</div>` : ''}
         ${s.editionNote ? `<p class="muted-line">${esc(s.editionNote)}</p>` : ''}
@@ -695,7 +695,7 @@
         ${flagHtml(UNC(t, k))}
         ${tab === 'text' ? holdHtml((window.USC_HOLD || {})[`${t}/${k}`]) : ''}
         <div class="publine">${[cr ? RULES[cr[1]][1] : J ? (J.codes ? ((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + (meta.h || '')) : /cons$/.test(t) ? (meta.h || '') : `${J.name}, ${J.tl || 'Title'} ${J.num}, ${meta.h || ''}`) : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${hDate(enacted[1])}`, lastAm && lastAm[1] && `${HL ? 'latest action' : 'last amended'} ${hDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}${tab === 'text' && window.LexFocus ? LexFocus.button() : ''}</div>
-        <div class="seg code-tabs" role="tablist">${tabs.map(([id, lab]) => `<a role="tab" class="${tab === id ? 'on' : ''}" href="${secHref(t, k, sub, id === 'text' ? undefined : id)}">${lab}</a>`).join('')}</div>
+        <div class="seg code-tabs" role="tablist">${tabs.map(([id, lab]) => `<a role="tab" aria-selected="${tab === id}" class="${tab === id ? 'on' : ''}" href="${secHref(t, k, sub, id === 'text' ? undefined : id)}">${lab}</a>`).join('')}</div>
         <div id="code-pane"></div>
         <div class="code-pn">${prev ? `<a class="btn btn-ghost" href="${secHref(t, prev.k)}">← ${esc(label(t, prev.k))}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${secHref(t, next.k)}">${esc(label(t, next.k))} →</a>` : ''}</div>
       </div>
@@ -765,7 +765,7 @@
   const TOC_KEY = 'lc-code-toc';
   function tocShell(J, t, meta) {
     const name = J ? `${J.short} · ${tlab(J, t)}${!J.codes && !/cons$/.test(t) && meta.h ? ', ' + tcase(meta.h) : ''}` : `Title ${t.replace(/a$/, ' App.')}, ${tcase(meta.h || '')}`;
-    return `<aside class="code-toc" id="code-toc" aria-label="Contents"><div class="code-toc-top"><div class="code-toc-h"><a href="#/code/${esc(t)}">${esc(name)}</a><button class="code-toc-x" id="code-toc-x" title="Close contents" aria-label="Close contents">×</button></div>
+    return `<aside class="code-toc" id="code-toc" aria-label="Contents"><div class="code-toc-top"><div class="code-toc-h"><a href="#/code/${esc(t)}">${esc(name)}</a><button type="button" class="code-toc-x" id="code-toc-x" title="Close contents" aria-label="Close contents">×</button></div>
       <input class="code-toc-q" id="code-toc-q" type="search" placeholder="Filter this ${J && J.codes ? 'code' : 'title'} by number or words" aria-label="Filter sections"></div>
       <div class="code-toc-list" id="code-toc-list"></div></aside><div class="code-toc-shade" id="code-toc-shade"></div>`;
   }
@@ -803,6 +803,8 @@
     });
     const set = (open, remember = true) => {
       document.body.classList.toggle('code-toc-open', open);
+      const tbtn = document.getElementById('code-toc-btn');
+      if (tbtn) tbtn.setAttribute('aria-expanded', String(open));
       if (remember) {
         try { localStorage.setItem(TOC_KEY, open ? '1' : '0'); } catch (e) {}
       }
@@ -812,10 +814,11 @@
     // Below 1280px the contents drawer overlays the statute. Only open it on request.
     set(window.innerWidth >= 1280 && saved !== '0', false);
     document.getElementById('code-toc-btn').addEventListener('click', () => set(!document.body.classList.contains('code-toc-open')));
-    document.getElementById('code-toc-x').addEventListener('click', () => set(false));
+    document.getElementById('code-toc-x').addEventListener('click', () => { set(false); const b = document.getElementById('code-toc-btn'); if (b) b.focus(); });
     document.getElementById('code-toc-shade').addEventListener('click', () => set(false));
-    // leaving the section pages closes the panel's page shift
-    const off = () => { if (!/^#\/code\/[^/]+\/./.test(location.hash)) { document.body.classList.remove('code-toc-open'); document.querySelectorAll('body > .code-toc, body > .code-toc-shade').forEach(x => x.remove()); } };
+    box.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('code-toc-open')) { set(false); const b = document.getElementById('code-toc-btn'); if (b) b.focus(); } });
+    // leaving the section pages closes the panel's page shift (including CFR, Federal Register, materials and states)
+    const off = () => { if (!/^#\/code\/(?!cfr(?:\/|$)|fedreg(?:\/|$)|materials(?:\/|$)|states(?:\/|$))[^/]+\/./.test(location.hash)) { document.body.classList.remove('code-toc-open'); document.querySelectorAll('body > .code-toc, body > .code-toc-shade').forEach(x => x.remove()); } };
     if (!window._lcTocOff) { window._lcTocOff = 1; window.addEventListener('hashchange', off); }
   }
   function pathIdx(O, chain) {
@@ -925,7 +928,7 @@
     const notes = (s.notes || []).slice().sort((a, b) => { const ia = NOTE_ORDER.indexOf(a[0]), ib = NOTE_ORDER.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     const HLp = !!(jur(t) && jur(t).histLast);
     pane.innerHTML = `<h2>${HLp ? 'Latest action' : 'Enactment and amendments'}</h2>
-      ${hist.length ? `<table class="usc-hist"><thead><tr><th>Date</th><th>Law</th>${jur(t) ? '' : '<th>Statutes at Large</th>'}</tr></thead><tbody>${hist.map((h, j) => `<tr><td>${h[1] ? esc(hDate(h[1])) : '—'}</td><td>${h[3] ? `<a href="${esc(h[3])}" target="_blank" rel="noopener">${esc(h[0])} ↗</a>` : esc(h[0])}${j === 0 && !HLp ? ` <span class="tag">${jur(t) ? 'earliest' : 'enacted'}</span>` : ''}</td>${jur(t) ? '' : `<td>${h[2] ? `<a href="https://www.govinfo.gov/link/statute/${esc(h[2].replace(/\s*Stat\.\s*/, '/'))}" target="_blank" rel="noopener">${esc(h[2])} ↗</a>` : '—'}</td>`}</tr>`).join('')}</tbody></table>` : '<p class="muted-line">No source credit.</p>'}
+      ${hist.length ? `<div class="usc-table-wrap" tabindex="0"><table class="usc-hist"><thead><tr><th>Date</th><th>Law</th>${jur(t) ? '' : '<th>Statutes at Large</th>'}</tr></thead><tbody>${hist.map((h, j) => `<tr><td>${h[1] ? esc(hDate(h[1])) : '—'}</td><td>${h[3] ? `<a href="${esc(h[3])}" target="_blank" rel="noopener">${esc(h[0])} ↗</a>` : esc(h[0])}${j === 0 && !HLp ? ` <span class="tag">${jur(t) ? 'earliest' : 'enacted'}</span>` : ''}</td>${jur(t) ? '' : `<td>${h[2] ? `<a href="https://www.govinfo.gov/link/statute/${esc(h[2].replace(/\s*Stat\.\s*/, '/'))}" target="_blank" rel="noopener">${esc(h[2])} ↗</a>` : '—'}</td>`}</tr>`).join('')}</tbody></table></div>` : '<p class="muted-line">No source credit.</p>'}
       ${s.src ? `<p class="usc-src"><b>Source credit, as printed:</b> ${s.src}</p>` : ''}
       ${notes.length ? `<h2>Notes</h2><p class="muted-line">${jur(t) ? 'The official notes published with the code.' : "The Law Revision Counsel's editorial and statutory notes: amendments, effective dates, short titles, codification and related provisions."}</p>${notes.map(n => `<details class="usc-note"${/amendments|shortTitle$|effectiveDate$/.test(n[0]) ? ' open' : ''}><summary>${esc(n[1] || n[0])}</summary><div>${n[2]}</div></details>`).join('')}` : ''}
       ${s._hist ? `<p class="ush-links"><a class="link-arrow" href="${secHref(t, k, '', 'versions')}">Earlier versions and compare →</a> <a class="link-arrow" href="${secHref(t, k, '', 'leghist')}">Legislative history of each law →</a></p>` : ''}

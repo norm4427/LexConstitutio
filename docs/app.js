@@ -5394,8 +5394,10 @@
   }
   // helpers for the smart search (app-search.js)
   window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, articleList: () => articles, follow: mountFollow };
-  // Back arrow (top left; hidden on the home page), accessible dropdown menus, and mobile drawer
+  // Back arrow (top left; hidden on the home page), skip link, accessible dropdown menus, and mobile drawer
   {
+    const sl = document.querySelector('.skip-link');
+    if (sl) sl.addEventListener('click', e => { e.preventDefault(); app.focus(); app.scrollIntoView({ behavior: 'auto', block: 'start' }); });
     const bb = document.getElementById('back-btn');
     const sync = () => { if (bb) bb.hidden = !/^#\/.+/.test(location.hash); };
     if (bb) bb.addEventListener('click', () => { if (window.LexSplit && LexSplit.state.on) return LexSplit.back(); if (history.length > 1) history.back(); else location.hash = '#/'; });
@@ -5434,6 +5436,7 @@
       }
       dd.addEventListener('mouseenter', () => { dd.classList.remove('dd-shut'); openDD(dd); });
       dd.addEventListener('mouseleave', () => { closeDD(dd); dd.classList.remove('dd-shut'); });
+      dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) closeDD(dd); });
       dd.addEventListener('keydown', e => {
         if (e.key === 'Escape') { closeDD(dd); if (btn) btn.focus(); return; }
         if (e.target.closest('.nav-dd-menu') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
