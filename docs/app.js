@@ -3980,12 +3980,17 @@
       <article class="bk-page">
         <div class="bk-chead"><span>Part ${n} of ${N} · ${readMins(words)} min read</span><h1>${esc(C.t)}</h1></div>
         <div class="bk-text">${C.b.map((x, i) => x[0] === 'h' ? `<h3 id="bk-${i}">${esc(x[1])}</h3>` : `<p id="bk-${i}">${esc(x[1])}</p>`).join('')}</div>
+        <div id="fc-box" hidden></div>
         <nav class="bk-nav">${n > 1 ? `<a href="${chHref(n - 1)}"><small>← Previous</small>${esc(B.toc[n - 2][0])}</a>` : '<span></span>'}${n < N ? `<a class="next" href="${chHref(n + 1)}"><small>Next →</small>${esc(B.toc[n][0])}</a>` : `<a class="next" href="#/library/book/${esc(B.id)}"><small>The end</small>Back to the contents</a>`}</nav>
         <p class="attrib">${esc(B.license)}. Source: ${C.src ? `<a href="${esc(C.src.url)}" target="_blank" rel="noopener">${esc(C.src.name)}</a> (PDF), ` : ''}<a href="${esc(B.src)}" target="_blank" rel="noopener">${esc(B.srcName)}</a>.</p>
       </article>
     </div>`;
     const root = app.querySelector('.bk-read'), drawer = document.getElementById('bk-drawer'), tb = document.getElementById('bk-toc-btn');
     const hdr = document.querySelector('header'); if (hdr && getComputedStyle(hdr).position === 'sticky') root.style.setProperty('--bk-top', hdr.getBoundingClientRect().height + 'px');
+    if (['blackstone', 'story', 'farrand-1-2', 'farrand-3', 'elliot-debates'].includes(B.id)) {
+      const fcb = document.getElementById('fc-box');
+      loadScriptOnce('app-founding-cites.js').then(() => window.LexFoundingCites && LexFoundingCites.mountBook(fcb, B.id, C.t)).catch(() => {});
+    }
     tb.addEventListener('click', () => { drawer.hidden = !drawer.hidden; tb.setAttribute('aria-expanded', String(!drawer.hidden)); });
     drawer.addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (!j) return; e.preventDefault(); drawer.hidden = true; document.getElementById('bk-' + j.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     root.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
@@ -4183,9 +4188,10 @@
     if (!f) return viewNotFound();
     const prev = F[i - 1], next = F[i + 1];
     readerPage('<a href="#/library/federalist">The Federalist</a>', `The Federalist No. ${f.n}`, `${esc(f.title)}${f.author ? ' · ' + esc(f.author) : ''}`, f.paras,
-      `<div class="guide-nav">${prev ? `<a href="#/library/federalist/${prev.n}"><small>← No. ${prev.n}</small>${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#/library/federalist/${next.n}" style="text-align:right"><small>No. ${next.n} →</small>${esc(next.title)}</a>` : '<span></span>'}</div>`,
+      `<div id="fc-box" hidden></div><div class="guide-nav">${prev ? `<a href="#/library/federalist/${prev.n}"><small>← No. ${prev.n}</small>${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#/library/federalist/${next.n}" style="text-align:right"><small>No. ${next.n} →</small>${esc(next.title)}</a>` : '<span></span>'}</div>`,
       '<p class="attrib">Text: Project Gutenberg eBook #1404 (public domain).</p>',
       { doc: 'federalist', ch: String(f.n), chLabel: `No. ${f.n}. ${f.title}`, cite: `${f.author ? f.author + ', ' : ''}The Federalist No. ${f.n}`, title: 'The Federalist', author: 'Hamilton, Madison & Jay', href: k => `#/library/federalist/${k}` });
+    { const fcb = document.getElementById('fc-box'); if (fcb) loadScriptOnce('app-founding-cites.js').then(() => window.LexFoundingCites && LexFoundingCites.mountFederalist(fcb, f.n)).catch(() => {}); }
   }
   function renderLibDoc(D, id) {
     const d = D.find(x => x.id === id);

@@ -1,0 +1,1 @@
+window.FOUNDING_CITES_INDEX={"built":"2026-12-20","cases":71,"counts":{"blackstone":43,"elliot":7,"farrand":2,"federalist":90,"story":16},"src":"Full Supreme Court opinion corpus"};
