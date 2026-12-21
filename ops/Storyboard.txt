@@ -53,8 +53,8 @@ Rules for Antigravity:
   1 GB limit.
 - Ideas 1 to 6, 8 and 9 of the data-integration brainstorm (among them doctrines on case pages, oral argument figures on
   justice pages, learning and research doctrine pages linked both ways, historical laws on doctrine and case pages, the
-  clause crosswalk) are being built by Duet's cloud sessions. Don't build them, and pull main before each item to pick up
-  their merged work.
+  clause crosswalk) were built by Duet and are on main since Dec 21 (PRs #75-#82, including the clause crosswalk #75 and
+  clause hubs #81), so the items below that waited on #75/#81 can start. Pull main before each item.
 1. Accessibility and phone layout (antigravity/a11y): go through home, a case, a doctrine, a justice, a circuit case, a
    U.S. Code section, a CFR part, an article and search. Fix missing labels, poor contrast, keyboard traps, focus order,
    and text or tables overflowing on phones. Small changes in the existing style; the PR lists each fix with before and
@@ -174,7 +174,8 @@ Features track
    so about 14,600 older opinions stay without text for now
 6. circuit courts phase 4: review signals, unpublished and en banc labels, quoted tests live Dec 19. Left: run
    build_split_signals.py on the PC (shards), then older years (Major Project below)
-7. then, in order: argument maps (L; "How the test changed" is live for 12 doctrines, all quotes checked, Dec 19);
+7. then, in order: argument maps for more doctrines (L; pilot live Dec 21 for Heller, Lopez, Jones, Grutter; "How the
+   test changed" is live for 12 doctrines);
    structured article summaries (M, local model); interpretive-method tags (L, local model); statute history (code live
    Dec 19, tabs appear once data is on R2; PC uploads the pilot titles from duet/statute-history-data, then the full Code
    run); oral argument transcripts (code live Dec 19; PC builds the text and uploads 101 MB to R2, then set TEXT_BASE;
@@ -206,7 +207,7 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 	-> prediction model is still leaning heavily towards 6-3 reverse splits and does not do a good job at ruling out either 9-0 option. focus on the last 25 years of cases, hold out a test set, only implement a new model if it improves predictions
 	-> plan: LexConstitutio/PLANS/prediction-text-features.md. GO (owner, Dec 11): start now, bulk work on the local model
 		+ I am guessing that the liberal vs. conservative labels applied to cases could be improved this way, but presumably new information could also be gathered
-- circuit courts, still to do: phase 4 "likely to go to the Supreme Court" score, watchlist and older years (plan: LexConstitutio/PLANS/circuit-courts.md)
+- circuit courts, still to do: older years (the Supreme Court likelihood score and watchlist went live Dec 21) (plan: LexConstitutio/PLANS/circuit-courts.md)
 - add constitutional law articles from other journals, with every feature the existing articles have (citation counts, cited-by links, case and doctrine links, summaries, free-copy links, author pages, search)
 	-> added Dec 13 (owner). only sourced, free-to-reuse copies; link out where the license is unclear, never re-host in-copyright articles.
 	-> GO (owner, Dec 14). plan: LexConstitutio/PLANS/more-journals.md (39 journals already harvested first, then wave 2). waiting on the owner: all con-law articles or high-impact only
@@ -255,7 +256,8 @@ Lower effort / higher value first
    annual snapshots alone.
 
 Higher effort / higher value first
-1. Current state administrative codes and registers: inventory all 50 states, prioritize official reusable structured sources,
+1. Current state administrative codes and registers: 50-state inventory done Dec 21 (PR #72, written without opening
+   state sites, so check each source before building); next prioritize official reusable structured sources,
    then state-specific adapters; include proposed/adopted rules, historical editions where available and source coverage dates.
 2. Federal administrative adjudications: prioritize NLRB, SEC, FTC, BIA/EOIR, HHS DAB, FCC, MSPB, EPA EAB, FLRA,
    OSHRC, SSA rulings, PTAB and GAO bid protests. Capture agency, docket, date, decision type, precedential status and

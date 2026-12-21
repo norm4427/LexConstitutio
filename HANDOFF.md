@@ -1,5 +1,20 @@
 # Handoff
 
+## Dec 21, 2026 · Duet round 3 merged (Claude)
+
+Merged: #71 docket calendar-name fix, #72 50-state administrative code inventory, #73 argument maps (Heller, Lopez,
+Jones, Grutter), #75 clause crosswalk, #77 splits tied to clauses and doctrines, #79 statutory splits on U.S. Code pages,
+#81 clause hubs, #76 doctrines on case pages, #78 oral argument figures on justice pages, #80 learning pages linked to
+doctrine pages, #82 historical laws on doctrine and case pages, #84 circuit Supreme Court likelihood score and watchlist
+(#/circuits/watchlist; also adds a --score step to the circuit refresh workflow). One conflict fixed in
+styles-circuits.css. Tests pass except `test_revisions.py::test_edits` (needs a PC-only cache). Checked in Chromium at
+1280 and 390 px, light and dark: no script errors; `?c=am4` opens the Fourth Amendment.
+
+Held: #74 GAO agency decisions (upload duet/agency-decisions-data to R2 first) and #83 CFR annual editions 1996-2016
+(upload the 501 MB duet/cfr-annual-editions-data to R2 first). Open for the owner: the 20 clause-mapping judgment calls
+listed in PR #75 (PLANS/duet-clause-xwalk.md). Optional PC step for #84: unpack text.jsonl.gz from
+duet/circuit-cert-score-data for future refits.
+
 ## Dec 20, 2026 · Texas and California
 
 Added 636 Texas civil entries and 81 appellate entries from the Texas Judicial Branch, plus 12 California AG opinions. The reader now has 2,718 rule entries across seven states and 22 opinions (20 California, two Ohio). Counts include labeled repeal and abolition entries.
