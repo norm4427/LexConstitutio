@@ -764,6 +764,8 @@
       search(q, { typeahead: true }).then(R => { if (my !== token || (document.activeElement !== input && box.hidden)) return; render(R, q); }).catch(() => {});
     }
     input.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(update, 90); });
+    // start the word list (sx/vocab.js) while the first letters are typed
+    input.addEventListener('focus', () => { ensureIndex().catch(() => {}); }, { once: true });
     input.addEventListener('focus', () => { if (input.value.trim().length >= 2 && location.hash.indexOf('#/search') !== 0) update(); });
     input.addEventListener('keydown', e => {
       const n = items.length + 1;   // the last row is "All results"
