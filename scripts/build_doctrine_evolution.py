@@ -28,7 +28,7 @@ Run:  python scripts/build_doctrine_evolution.py [--allow-pending] [--probe]
   --probe          check and list every result, write nothing
   --allow-pending  write the page without quotations whose opinion text could not be read (cloud runs)
 """
-import glob, gzip, json, os, re, sys, datetime, urllib.request
+import difflib, glob, gzip, json, os, re, sys, datetime, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 import doctrine_evolution as DE
 
@@ -209,12 +209,22 @@ def pdf_pages(url):
     return PDF_TXT.get(url)
 
 
+def named(want, a):
+    """Is this Justice named in an opinion's heading? Scans misread letters: "MAESHALL", "MARSALL" for Marshall."""
+    want, a = plain(want).replace('’', "'"), plain(a).replace('’', "'")
+    return want in a or any(difflib.SequenceMatcher(None, want, w).ratio() >= .85 for w in re.findall(r"[a-z']+", a))
+
+
+# where an opinion opens part-way down a page of the U.S. Reports: "JUSTICE STEVENS, with whom ... join, dissenting."
+OPENS = re.compile(rf"(?:CHIEF )?JUSTICE ({NAME})(?:, with whom [^.]{{5,300}}?joins?(?: [^.]{{0,120}}?)?)?, "
+                   r"(concurring in part and dissenting in part|concurring in (?:the )?(?:judgment|result)|concurring|dissenting)", re.I)
+
+
 def lab_ok(lab, want_k, want_a):
     k, a = lab
-    a, want_a = a.lower().replace('’', "'"), want_a.lower().replace('’', "'")
     if not want_k: return k == 'court'
-    if want_k in ('plurality', 'own'): return k in ('plurality', 'court') and want_a in a
-    return k in (want_k, 'part', 'plurality') and want_a in a
+    if want_k in ('plurality', 'own'): return k in ('plurality', 'court') and named(want_a, a)
+    return k in (want_k, 'part', 'plurality') and named(want_a, a)
 
 
 def check_usrep(pages, text, want_k, want_a):
@@ -230,6 +240,11 @@ def check_usrep(pages, text, want_k, want_a):
             r = find(re.sub(r'(\w)-[ \t]*\n\s*(?=[a-z])', r'\1', v), q) or find(re.sub(r'(\w)-[ \t]*\n\s*', r'\1-', v), q)
             if r: break
         if not r: continue
+        m = OPENS.search(v, 60)
+        if m:   # the running head names only one of the two opinions on this page
+            k = m.group(2).lower()
+            lab = (pages[i - 1][0] if i else lab) if r[0] < m.start() else \
+                ('dissent' if k == 'dissenting' else 'part' if 'dissenting' in k else 'concurrence', m.group(1).title())
         seen.append(lab)
         if lab_ok(lab, want_k, want_a): return (text, pg), None
     return None, (f'in the PDF but in {seen[0][0]} {seen[0][1]}' if seen else 'not in the PDF either')
@@ -311,8 +326,8 @@ def who_ok(o, want_k, want_a):
     k, a = o.get('k', ''), plain(o.get('a') or '')
     want_a = plain(want_a)
     if not want_k: return k in COURT
-    if want_k in ('plurality', 'own'): return k in ('plurality', 'majority') and want_a.lower() in a
-    return k in (want_k, 'part') and want_a.lower().replace('’', "'") in a.replace('’', "'")
+    if want_k in ('plurality', 'own'): return k in ('plurality', 'majority') and named(want_a, a)
+    return k in (want_k, 'part') and named(want_a, a)
 
 
 problems, pending, checked = [], [], {'opinion': 0, 'block': 0, 'pdf': 0, 'doctrine-texts': 0, 'key-passages': 0}
