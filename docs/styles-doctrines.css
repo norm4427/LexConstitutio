@@ -233,3 +233,59 @@
   .dv-yr { text-align: left; line-height: 1.4; }
   .dv h2.dv-h { font-size: 21px; }
 }
+
+/* Argument map (#/doctrines/<id>?by=arguments, renderArguments in app-doctrines.js). Side colours are the camp palette
+   (--ck0..2), which is stepped per theme above, so light and dark follow. Quote cards are the evolution view's .dv-q. */
+.dv-see { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+.dv-see a { color: var(--accent); }
+.am-map { margin: 0 0 44px; }
+.am-map.dc-flash > h2 { animation: dc-flash 1.6s ease-out; }
+.am-case { margin: -6px 0 8px; font-size: 14px; color: var(--ink-2); }
+.am-held { margin: 0 0 18px; }
+.am-held h3 { font: 600 14px/1.3 var(--sans); margin: 0 0 4px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.am-held .dv-hold { margin-top: 8px; }
+.am-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--am, var(--ink-3)); margin-right: 6px; vertical-align: 1px; flex: none; }
+.am-sides { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
+.am-side { padding: 12px 14px; border: 1px solid var(--line); border-top: 4px solid var(--am); border-radius: 10px; background: var(--bg); min-width: 0; overflow-wrap: anywhere; }
+.am-side h3 { font: 500 18px/1.3 var(--serif); margin: 0 0 3px; }
+.am-by { font: 600 12.5px/1.4 var(--sans); color: var(--ink-3); margin: 0 0 6px; }
+.am-side > p:last-child { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin: 0; }
+.am-glance { margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); overflow-x: auto; }
+.am-glance h3 { font: 600 14px/1.3 var(--sans); margin: 0 0 8px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.am-tally { border-collapse: collapse; font-size: 13px; width: 100%; }
+.am-tally th, .am-tally td { padding: 5px 6px; text-align: center; border-bottom: 1px solid var(--line); }
+.am-tally tbody th { text-align: left; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.am-tally tbody tr:last-child > * { border-bottom: 0; }
+.am-kbtn { padding: 3px 6px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg); color: var(--ink-2); font: 600 11.5px/1.25 var(--sans); cursor: pointer; }
+.am-kbtn:hover, .am-kbtn[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
+.am-kbtn[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.am-pips { display: inline-flex; gap: 3px; }
+.am-pips i { width: 10px; height: 10px; border-radius: 50%; background: var(--am); }
+.am-filter { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+.am-all { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.am-row { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 0 12px; padding: 0 0 6px; }
+.am-kind { grid-column: 1 / -1; font: 600 13px/1.3 var(--sans); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); margin: 14px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--line-2); }
+.am-cell { min-width: 0; display: grid; gap: 10px; align-content: start; }
+.am-empty { color: var(--ink-3); text-align: center; padding-top: 10px; }
+.am-arg { padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--am); border-radius: 8px; background: var(--bg); min-width: 0; overflow-wrap: anywhere; scroll-margin-top: 80px; }
+.am-arg.dc-flash { animation: dc-flash 1.6s ease-out; }
+.am-who { display: none; margin: 0 0 4px; font: 600 12px/1.3 var(--sans); color: var(--ink-3); }
+.am-claim { margin: 0; font: 500 15.5px/1.4 var(--serif); color: var(--ink); }
+.am-arg .dv-q { padding: 7px 10px; border-left-color: var(--am); }
+.am-arg .dv-q blockquote { font-size: 15px; }
+.am-links { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; font-size: 12.5px; }
+.am-links > span { font: 600 11px/1 var(--sans); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); margin-right: 2px; }
+.am-jump { display: inline-flex; align-items: baseline; text-align: left; padding: 3px 7px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-elev); color: var(--ink-2); font: 400 12.5px/1.35 var(--sans); cursor: pointer; }
+.am-jump .am-dot { width: 7px; height: 7px; }
+.am-jump:hover { border-color: var(--am); color: var(--ink); }
+.am-later { margin: 18px 0 0; padding: 10px 14px; border-left: 3px solid var(--line-2); font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.am-later a { color: var(--accent); white-space: nowrap; }
+.am-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 760px) {
+  .am-sides, .am-row { grid-template-columns: 1fr; }
+  .am-cell { gap: 8px; }
+  .am-cell + .am-cell { margin-top: 8px; }
+  .am-empty { display: none; }
+  .am-who { display: block; }
+  .am-tally tbody th { white-space: normal; }
+}
