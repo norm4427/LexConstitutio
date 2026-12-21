@@ -134,6 +134,12 @@ DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and 
 - doctrine sides (duet/doctrine-camps; idea 9): 34 of 125 doctrines have camps and only 129 cases a sourced side. Claude
   drafts camps for about ten major doctrines without them and labels the top 20 cases of each, as data/doctrine_labels.json
   was first built; the owner reviews the camp definitions before they go live.
+- connected statutes (duet/statutory-research; owner's Dec 21 request): acts of Congress as records with every name they
+  go by, act and part pages (sections enacted, added, amended; Statutes at Large; amendments; CFR parts and Federal
+  Register documents labelled binding or not; cases; articles), a "Part of" panel on Code sections, Pub. L. links and act
+  search. Built and tested in the cloud; waits on review, the PC build and upload (build_acts.py --upload) and a browser
+  check. Touches app-search.js (an act group; Antigravity item 26 also edits it) and the Code section page aside (Antigravity
+  item 28 adds a Doctrines panel there). Next steps ranked in PLANS/duet-statutory-research.md and roadmap B12.
 
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
 

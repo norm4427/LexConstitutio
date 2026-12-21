@@ -36,6 +36,10 @@ function makeEnv(file) {
   for (const a of articles) for (const n of (a.a || [])) { const k = nn(n); if (!authorIndex.has(k)) authorIndex.set(k, { name: n, items: [] }); authorIndex.get(k).items.push(a); }
   ctx.LexCore = { app: {}, hashFor: (r, p) => '#/' + r + '?' + new URLSearchParams(p || {}), authorIndex, authorHref: n => '#/author/' + encodeURIComponent(n),
     articleHref: a => '#/article/' + a.id, articles, runSearch: () => ({ results: [] }), parseQuery: () => ({}), card: () => '', loadData, loadScriptOnce };
+  // acts of Congress (app-acts.js) read their names from docs/data/usc/acts-find.js (scripts/build_acts.py); without the
+  // file the act results are left out, as when the mirror cannot be reached
+  const af = path.join(DOCS, 'data/usc/acts-find.js');
+  if (fs.existsSync(af) && !has('--no-acts')) { ctx.LexCore.loadScriptOnce('app-acts.js'); run(af); }
   run(file);
   return ctx;
 }

@@ -1395,6 +1395,7 @@
       ['#/code/agency', 'Agency decisions', 'Comptroller General (GAO) decisions', on(/^#\/code\/agency/)],
       ['#/code/materials', 'State rules &amp; AG', 'State court rules and attorney general opinions', on(/^#\/code\/materials/)],
       ['#/states', '50-state surveys', '', on(/^#\/states/)],
+      ['#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', on(/^#\/acts?(\/|\?|$)/)],
       ['#/statutes', 'Major statutes', 'Major federal statutes', on(/^#\/statutes/)]
     ];
     return `<nav class="subtabs code-subtabs" aria-label="Statutes">${items.map(([href, label, title, active]) =>
@@ -5340,6 +5341,7 @@
       case 'states': { const tk = routeToken; loadScriptOnce('app-states.js').then(() => { if (tk === routeToken) window.LexStates.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'historic': { const tk = routeToken; loadScriptOnce('app-historic.js').then(() => { if (tk === routeToken) window.LexHistoric.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'executive': { const tk = routeToken; loadScriptOnce('app-executive.js').then(() => { if (tk === routeToken) window.LexExecutive.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'act': case 'acts': { const tk = routeToken; loadScriptOnce('app-acts.js').then(() => { if (tk === routeToken) window.LexActs.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }   // acts of Congress (app-acts.js)
       case 'code': { const tk = routeToken; loadScriptOnce('app-code.js').then(() => { if (tk === routeToken) window.LexCode.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'analytics': { const tk = routeToken; loadScriptOnce('app-analytics.js').then(() => { if (tk === routeToken) window.LexAnalytics.view(app, params, { esc, fmt, hashFor, loadData, scotusTabs }); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'stats': { const tk = routeToken; ext().then(X => { if (tk === routeToken) X.viewStats(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
