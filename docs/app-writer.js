@@ -819,7 +819,7 @@
       goNote, goMarker, noteText, caseIndex, opinion, srcHref, toast, schedule };
   }
 
-  const EXTRAS = ['app-writer-check.js'];   // the cite and quote check; each adds a view through LexWriter.extend
+  const EXTRAS = ['app-writer-check.js', 'app-writer-export.js'];   // the cite and quote check and the export; each adds a view through LexWriter.extend
   function view(app, seg) {
     if (!window.LexWriterCite || !view.extras) {
       return Promise.all([C().loadScriptOnce('app-writer-cite.js'), ...EXTRAS.map(f => C().loadScriptOnce(f).catch(() => null))])
