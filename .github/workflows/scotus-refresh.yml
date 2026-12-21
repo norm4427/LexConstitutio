@@ -79,7 +79,14 @@ jobs:
         run: |
           [ -f data/raw/certwatch/WALK_DONE ] || export LC_CERTWATCH_READY=0   # Petitions page waits for a complete first walk
           if [ "$COMMIT" = yes ]; then
-            python -u scripts/scotus_daily.py
+            git pull -q --ff-only origin main   # a long petition walk leaves the checkout hours behind
+            python -u scripts/scotus_daily.py | tee /tmp/refresh.txt
+            if grep -q 'PUSH FAILED' /tmp/refresh.txt; then   # main moved under this run's generated files: start over from it once
+              git rebase --abort 2>/dev/null || true
+              git fetch -q origin main && git reset -q --hard origin/main
+              echo "retrying from the latest main"
+              python -u scripts/scotus_daily.py
+            fi
           else
             echo "Test mode: building without committing or uploading"
             LC_NO_UPLOAD=1 python -u scripts/scotus_daily.py --no-commit || true
