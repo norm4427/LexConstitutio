@@ -17,55 +17,35 @@ All done (Dec 18).
 
 ## B. Bigger projects (in priority order)
 
-1. **Findable by search engines (M).** Live Dec 18 for Supreme Court cases, doctrines, statute pages and articles
-   (scripts/build_seo.py: static pages, sitemap, robots.txt; old #/ links unchanged). Narration audio moved to R2 to stay
-   under GitHub Pages' 1 GB limit. Phone load time measured Dec 18 on a slow 4G profile (1.6 Mbps): home 4.5 s, a case page
-   or the case list about 14 s, almost all spent downloading data/scotus.js (1.4 MB gzipped), which every Supreme Court page
-   waits for; a preload hint now starts it at once (small gain). Still to do: let a case page render from a small per-case
-   file before the full list arrives (needs care: the Precedents panel and lists read the whole list). Owner: submit the
-   sitemap in Google Search Console.
-1b. **Move bulk files to R2 behind Cloudflare (M).** Since Dec 19 lexconstitutio.com runs through Cloudflare (GitHub Pages
-   stays the host; Cloudflare caches .js/.css near each reader, Always Use HTTPS on, browser cache follows GitHub's headers).
-   The tracked docs/ folder is about 1.1 GB, over GitHub Pages' 1 GB limit. Give an R2 bucket a custom domain on the zone
-   (e.g. data.lexconstitutio.com, edge-cached, CORS for lexconstitutio.com), move the biggest data files and folders there
-   (gitignored, synced by script like the statute and opinion buckets), and point the site at them. Public-domain or
-   site-built data only; never re-host in-copyright articles. Do it after the per-case files above. Workers (server code)
-   are not needed for this; keep them for later server features.
-2. **Finish full-text search (M).** Done (checked Dec 18): the full index is on R2 (120,292 opinions), results show checked
-   passages, filters cover court, author, opinion type and dates, and scripts/search_eval.js keeps fixed test queries.
-   Still to do: the same search over U.S. Code text (PC build), and over article texts only where reuse is licensed.
-3. **Citator gaps (M).** Circuit "questioned / limited" flags (waiting on the local-model checks, launcher items 29 and 31); a hand-checked sample
-   aimed at missed negative treatment. (Binding vs persuasive labels on circuit pages: done Dec 18; unpublished
-   dispositions are left out of the circuit data altogether.)
-4. **Opinion reader coverage (M).** Put the remaining Supreme Court opinions into the reader from R2. (Shareable passage
-   and paragraph links were already there; "cited N×" marks on the most pin-cited pages added Dec 18.)
-5. **Research projects (M).** Outline and Markdown/HTML export added Dec 18; backup and re-import were already there.
-   "+ Project" in the opinion reader's selection bar keeps a quotation with its pin cite and passage link (Dec 18).
-   Still to do: the same button in the library and article readers, and tags/labels across saved items.
-6. **Circuit courts phase 4 and older years (L).** Already on the Storyboard as a Major Project: the "likely to go to the
-   Supreme Court" score, the watchlist, older years; add en banc and unpublished labels, and on split pages each side's test
-   with a quote.
-7. **Follow and alerts (M).** Follow a case, doctrine, statute or split; a notice when a saved case is cited by a new
-   decision; a feed per saved search (saved searches already count new matches; author and topic feeds exist).
-8. **Scholarship maps (L).** Article-to-article citation links and a graph mixing cases, articles, scholars and clauses (the
-   network shows cases only); "articles your neighbours cite that you don't"; cases that discuss an article, with the passage.
-   Mark matches from full text apart from title/abstract matches.
-9. **Doctrine evolution and argument maps (L).** Doctrine timelines exist; add which test replaced which, current vs
-   historical standard, open questions, and competing positions side by side with quotes. Start with 2-3 doctrines.
-10. **Structured article summaries (M, local model).** Thesis, arguments, method, key authorities, criticisms, each line
+Updated Dec 21: items that went live were moved to the done list at the end; each item below says only what is left.
+
+1. **Findable by search engines (M).** Live for cases, doctrines, statutes and articles (Dec 18); case pages render from a
+   small per-case file (Dec 19) and case and article URLs are served by the lex-seo Cloudflare Worker (Dec 19). Left: the
+   owner submits the sitemap in Google Search Console; Codex PR #89 (crawlable links to every record) waits for review.
+1b. **Move bulk files to R2 behind Cloudflare (M).** R2 custom domains are live (opinions., statutes. and
+   audio.lexconstitutio.com, Dec 19). docs/ is about 0.9 GB (Dec 21), just under GitHub Pages' 1 GB limit. Left: an upload
+   route for bulk data (rclone on the PC, or R2 secrets in GitHub Actions), then move the biggest data files there
+   (articles.js, the in-browser search model). Public-domain or site-built data only; never re-host in-copyright articles.
+2. **Finish full-text search (M).** Opinion text, U.S. Code text (Dec 21) and articles and authors in the header search
+   (Dec 21) are live. Left: search over article texts, only where reuse is licensed.
+3. **Citator gaps (M).** Hand-checked sample for missed negative treatment done and the circuit citator rescanned (Dec 19-21).
+   Left: circuit "questioned / limited" flags, waiting on the local-model checks.
+4. **Opinion reader coverage (M).** 14,001 of 29,116 cases have text (Dec 21). The Caselaw Access Project download stays
+   skipped (robots.txt), so about 14,600 older opinions have no text for now.
+5. **Circuit courts phase 4 and older years (L).** Review signals, en banc and unpublished labels, quoted tests, the
+   likelihood score and watchlist are live (Dec 21). Left: the split likelihood score does not beat chance (backtest AUC
+   0.51) and needs rethinking; older years (Major Project on the Storyboard).
+6. **Doctrine evolution and argument maps (L).** "How the test changed" is live for 12 doctrines and argument maps for four
+   (Heller, Lopez, Jones, Grutter). Left: argument maps for more doctrines.
+7. **Structured article summaries (M, local model).** Thesis, arguments, method, key authorities, criticisms, each line
     linked to its source passage. Comes after the current abstracts and tags jobs.
-11. **Interpretive-method tags (L, local model).** Mark opinion passages as text, history, structure, precedent,
-    consequences; then method over time and by justice. Feeds item 12.
-12. **Justice profiles (M).** Extend justice pages with positions by doctrine, key opinions and method over time, each with
-    its source. Depends on item 11.
-13. **Statute history (L, PC only).** Older versions of U.S. Code sections with dates and a compare view, and the version in
-    force when a case was decided. The release points are public domain but sit on sites the cloud can't reach.
-14. **Oral argument analysis (M).** Speaker turns and question counts from the Court's own transcripts, the transcript
-    text turn by turn with search, cases named at argument and each justice's distinctive words. The owner decided on
-    Dec 18 2026 that the site may use the transcript text (PLANS/duet-oral-argument.md); Oyez transcripts still can't be
-    mirrored (CC BY-NC), only linked. Built on branch duet/oral-argument.
-15. **Legal analytics (M).** Opinion length and citation patterns over time.
-16. **Research assistant phase 3 (L).** Approved Dec 11-14 (incl. the in-browser model test); check its status in
+8. **Interpretive-method tags (L, local model).** Mark opinion passages as text, history, structure, precedent,
+    consequences; then method over time and by justice on the justice profiles.
+9. **Statute history (L, PC only).** Pilot titles live Dec 21 (earlier versions, compare view, each law's bill, reports
+   and Record). Left: the full Code run on the PC.
+10. **Oral argument analysis.** Live Dec 21 (transcript text, search, analysis OT2004-2026). Left: the vote models still
+    use the old extraction.
+11. **Research assistant phase 3 (L).** Approved Dec 11-14 (incl. the in-browser model test); check its status in
     PLANS/research-assistant.md before starting. Synthesis across sources, searching only a chosen project or casebook.
 
 ## C. New free sources (from the Dec 18 Westlaw inventory check)
@@ -75,22 +55,22 @@ free public-domain equivalent, about 28% are in-copyright journals we can only i
 about 35% are West's own editorial material (never usable) and about 7% are foreign or out of scope. Per-title verdicts:
 `ops/westlaw-free-sources.csv`. In priority order:
 
-1. **State appellate case law (L).** State supreme and appellate court opinions from CourtListener bulk data and the
-   Caselaw Access Project (CC0), constitutional cases first, in the circuit-case format with citing references; never West
-   headnotes or synopses. The biggest free gap (about 50 Westlaw databases).
-2. **Federal bills and legislative history (M to L, PC only).** Bills, public laws, Statutes at Large, committee reports and
-   the Congressional Record from govinfo and congress.gov, linked to U.S. Code sections. Shares work with statute history (B13).
-3. **More constitutional-law journals (M per wave).** About 100 con-law journals Westlaw carries are not in
-   `scripts/sources.tsv` or `sources_new.tsv`; check them against every journal on the site, then add in waves of about 30
-   under the more-journals Major Project. Index and link only.
-4. **[Codex] State court rules, more states (M).** Live for IA, ME, OH, RI, WV and TX evidence (Dec 18). Civil, criminal, appellate and evidence rules from state court sites; skip any state
-   whose terms forbid reuse.
-5. **[Codex] State attorney general opinions, more states (M).** Live for CA and OH (Dec 18). Constitutional opinions from AG sites, largest states first, linked to
-   the statutes and cases they cite; skip any state whose terms forbid reuse.
+1. **State appellate case law (L).** Live Dec 21: nine state supreme courts (IL, MA, NH, VT, NJ, VA, GA, SC, DE; 37,483
+   constitutional decisions) from CourtListener bulk data, with citing lists, and the Illinois Constitution with its citing
+   decisions. Left: more states, then intermediate appellate courts. static.case.law is off limits (robots.txt); never
+   West headnotes or synopses.
+2. **Federal bills and legislative history (M to L, PC only).** Pilot titles live Dec 21. Left: the full Code run.
+3. **More constitutional-law journals (M per wave).** Gap list of 215 journals done; waves 1 and 2 plus the journals' own
+   sites added about 3,000 articles (43,155 in all, Dec 21). Left: 345 articles in the local relevance check, citation
+   counts for the 671 newest, then waves 3 to 8. Index and link only.
+4. **[Codex] State court rules, more states (M).** Live: all four sets for IA, ME, MN, OH, RI and WV; Texas evidence,
+   civil and appellate rules (Dec 20). Skip any state whose terms forbid reuse.
+5. **[Codex] State attorney general opinions, more states (M).** Live: 20 California and two Ohio opinions (Dec 20).
+   Largest states next, after confirming reuse terms.
 
-Not worth doing: state administrative codes (low constitutional value, many states restrict reuse), agency decisions, state
-trial filings and dockets (no free source), federal trial filings beyond RECAP (CourtListener quota), West editorial material,
-foreign law.
+Not worth doing: state trial filings and dockets (no free source), federal trial filings beyond RECAP (CourtListener
+quota), West editorial material, foreign law. Administrative codes and agency decisions moved to the Storyboard's
+Administrative Law Expansion backlog (owner, Dec 18).
 
 ## D. Parked (keep the idea, don't start)
 
@@ -112,4 +92,9 @@ foreign law.
 - RSS feeds (authors, topics, new, decided, overruled); data downloads with CITATION.cff.
 - Founding-era word search and the Companion dictionary; course outlines, class syllabi, flashcards, quizzes.
 - Doctrine pages with camps and timelines; related articles; citation trends; forecasts and the Forecast record.
+- Live Dec 19-21: research projects with tags and "+ Project" in the library and PDF readers; follow doctrines, statutes and
+  splits with alerts and feeds; scholarship map and article-to-article links; justice profiles (positions by doctrine,
+  most-quoted passages, later treatment); legal analytics (opinion length and citation patterns); clause drafting history,
+  clause crosswalk and clause hubs; doctrines on case pages; historical analogue finder; opinion revisions (slip vs
+  print); Federal Register, current eCFR and CFR version comparison since 2017; circuit likelihood score and watchlist.
 - Dropped: a reader error-report form (owner, Dec 11); cross-device sync and email digests (the site has no server or accounts).

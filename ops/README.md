@@ -9,7 +9,6 @@ Nothing here is served by the site (only `docs/` is) and nothing here is secret:
 | `skill/SKILL.md`, `skill/briefing.md` | The owner's standing rules (the `lex-constitutio` skill). Read SKILL.md before any work. | `../.claude/skills/lex-constitutio/` |
 | `Research Features Roadmap.md` | Research features still to build (Storyboard's RESEARCH FEATURES list in detail). | `../` |
 | `memory/*.md` | Claude's project memory from the PC (decisions, scope, setup facts). | `~/.claude/projects/.../memory/` |
-| `scheduled-tasks/*.md` | The old Claude app scheduled-task prompts (retired Dec 15; see below). | `~/.claude/scheduled-tasks/` |
 | `workspace-CLAUDE.md`, `workspace-launch.json` | The workspace CLAUDE.md and preview config (port 8090). | `../` and `../.claude/` |
 | `State-statute-downloads.csv` | State statute download sources list. | `../` |
 | `westlaw-free-sources.csv` | Dec 18 check of Westlaw's 4,278 legal titles: whether each has a free, reusable source. | none |

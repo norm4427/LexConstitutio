@@ -121,6 +121,7 @@ python scripts/author_photos.py         # author pages: Wikipedia portraits from
 python scripts/build_authors.py         # author pages: writes docs/data/author-info.js (photo, affiliation "per OpenAlex" with year, OpenAlex topics, amicus briefs from the Parties & advocates data); run after merge_authors.py and build_parties.py
 perl scripts/build_extras.pl            # writes scotus.js, lectures.js, guide.js, books.js
 python scripts/guide_lectures.py           # adds a "Lectures and debates" shelf to each guide topic (after build_extras.pl)
+python scripts/guide_cases.py              # adds hand-picked landmark cases to each guide topic, looked up in scotus.js (after guide_lectures.py, before fix_text.py)
 bash scripts/corner.sh && bash scripts/wikisource_retry.sh   # founding-era sources (Wikisource rate-limits; the retry script backs off)
 perl scripts/build_corner.pl           # writes corner.js and library-*.js
 python scripts/corner_curated.py       # then adds the hand-picked passages in scripts/corner_curated.json (from the library's full texts)
@@ -196,7 +197,7 @@ python scripts/build_circuit_citator.py [--fetch [--rescan]] [--sample N]  # goo
 python scripts/local_llm_ccit.py [--count]  # local model checks the circuit good-law candidate sentences (data/raw/citator_circuit/candidates.jsonl -> llm_verdicts.json, resumable); confirmed ones become AI-checked orange/yellow signals at the next build; PC launcher item 29
 python scripts/build_circuit_sc_citator.py [--fetch] [--sample N]  # courts of appeals decisions citing each Supreme Court case, with depth and treatment (followed, distinguished; questioned/limited only once the local model confirms): --fetch reads new opinions from the R2 mirror into data/raw/citator_csc/ (resumable); without it writes docs/data/csc/<year>.js + csc-index.js and candidates.jsonl; PC: circuit_daily.ps1 Mondays
 python scripts/build_split_signals.py [--shards data/raw/circuits/shards] [--check]   # split pages: signals for Supreme Court review (circuits on each side, petitions and the Solicitor General's part from the cert watch data, a federal statute held unconstitutional, en banc dissents; a count shown with its inputs, never a probability), each side's test in a court's own words (verbatim-checked), and docs/data/circuit-flags.js (en banc labels on circuit case pages; unpublished labels come from the Federal Appendix cite). build_splits.py --group runs it; rerun after cert_watch.py/build_pending.py. --check writes a backtest and hand-check sample to data/raw/splits/signals.md. Test: python -m unittest tests.test_split_signals
-python scripts/build_cert_score.py --text | --fit | --score   # linked Supreme Court decision within 730 days of a circuit decision (#/circuits/watchlist and a panel on circuit case pages): --text reads phrase signals from each decision's opinion text (local shards, else the public R2 mirror) into data/raw/circuits/certscore/text.jsonl; --fit fits a ridge logistic model on decisions whose two-year window closed, backtests it on held-out years (refuses to write if it doesn't beat the simple baselines) and writes docs/data/cert-score.js plus data/raw/circuits/certscore/backtest.md; --score rescores the last 400 days with the saved model (no numpy; the daily circuit refresh runs it). Test: python scripts/build_cert_score.py --test. Supersedes the unused circuit_forecasts.py draft.
+python scripts/build_cert_score.py --text | --fit | --score   # linked Supreme Court decision within 730 days of a circuit decision (#/circuits/watchlist and a panel on circuit case pages): --text reads phrase signals from each decision's opinion text (local shards, else the public R2 mirror) into data/raw/circuits/certscore/text.jsonl; --fit fits a ridge logistic model on decisions whose two-year window closed, backtests it on held-out years (refuses to write if it doesn't beat the simple baselines) and writes docs/data/cert-score.js plus data/raw/circuits/certscore/backtest.md; --score rescores the last 400 days with the saved model (no numpy; the daily circuit refresh runs it). Test: python scripts/build_cert_score.py --test. Replaces the Dec 12 circuit_forecasts.py draft (deleted Dec 21).
 python scripts/local_llm_csc.py [--count]  # local model checks the questioned/limited candidate sentences (data/raw/citator_csc/candidates.jsonl -> llm_verdicts.json, resumable); PC launcher item 31
 python scripts/local_llm_citator.py --strict  # second, stricter pass plus a mechanical proximity/agent check; the export keeps a flag only if both passes agree
 python scripts/build_statute_notes.py      # docs/data/statute-notes.js: cases whose majority opinion names a statute 2+ times (statute pages, 'Also naming this statute')
@@ -307,6 +308,8 @@ bash scripts/harvest_recent.sh           # repository/WordPress journals: record
 powershell -File scripts/build.ps1 -SourcesFile data/raw/recent_sources.tsv -OutFile data/raw/recent_articles.js   # (recent_sources.tsv = the oai/wp rows of sources.tsv)
 python scripts/merge_recent.py           #   adds the pieces the index doesn't have yet
 python scripts/refresh_cites.py          # citation counts: every DOI article, then title searches newest first (re-run daily; cached 30 days)
+python scripts/abstracts_fetch.py lookup|apply|stats   # abstracts and citation counts the article index lacks, from OpenAlex, Crossref, landing pages and COCI (cached in data/raw/abstracts/; lookup never writes articles.js, apply does)
+python scripts/fill_meta.py              # fills missing article authors, volumes and cut-off abstracts from Crossref, OpenAlex and the journal's own page (cached in data/raw/fill_meta/; strict title/year match, leaves gaps rather than guessing)
 python scripts/open_copies.py            # free repository copies for JSTOR-only articles (OpenAlex; ~1,000 lookups a day without an account, cached)
 python scripts/lcp_copies.py             # free copies at Duke for Law and Contemporary Problems articles (run after open_copies.py)
 python scripts/free_copies.py lookup 2000   # free copies for the most-cited JSTOR-only articles: Unpaywall + journal/author repositories, SSRN checked via Crossref (run after open_copies.py; then `python scripts/free_copies.py apply`)
@@ -449,10 +452,6 @@ Run `node tests/analogues.cjs` after `build_analogues.py` or a change to docs/ap
 ### Research projects and tags
 
 Run `node tests/research-projects.cjs` after changing docs/app-projects.js: it checks the tag rules (the same as highlight tags), where tags are stored (cl-tags, and on highlights in cl-hl:<doc>) and that the research backup check refuses links outside the site and malformed tags.
-
-### Circuit forecasts
-
-Run `python scripts/circuit_forecasts.py` after rebuilding the circuit index or updating Supreme Court links, then `python scripts/test_circuit_forecasts.py`. The 730-day outcome is an indexed Supreme Court decision. Rolling annual tests compare predictions with the historical rate.
 
 ### Scholarly citation trends
 

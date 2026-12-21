@@ -1,4 +1,4 @@
-LEX CONSTITUTIO STORYBOARD (owner's to-do list; rewritten Dec 18, 2026)
+LEX CONSTITUTIO STORYBOARD (owner's to-do list; rewritten Dec 18, 2026; completed items cleared Dec 21)
 Combines: the outside review's "Development Priorities" (trimmed to what is left), the Dec 18 Westlaw inventory check (which
 Westlaw databases have free, reusable equivalents) and the earlier storyboard. Detail for every item: "Research Features
 Roadmap.md" in this folder. Remove items once they are live. S = a day or two, M = about a week, L = several weeks.
@@ -8,7 +8,10 @@ CODEX TASKS (the owner runs these in Codex; CLAUDE: DO NOT TOUCH)
 Claude sessions must not start, edit or "finish" these items or their files. The owner will say when one is done; then
 Claude reviews it (rules, licensing, preview at desktop and phone width) and moves it to the done list.
 Live Dec 18 and reviewed: find in this document, recently viewed, keyboard shortcuts, CSL-JSON and folder/casebook export,
-Code of Federal Regulations reader (all 49 titles). Still open:
+Code of Federal Regulations reader (all 49 titles); Texas civil and appellate rules and 12 more California AG opinions
+(Dec 20). Waiting for the owner to say they are finished, then Claude's review: PR #87 (historical state constitutions,
+CRS reports, OLC and historical Attorney General opinions, decision-below links; opened Dec 21) and PR #89 (crawlable
+links to every record for search engines; opened Dec 21). Still open:
 - [Codex] state court rules, more states. Iowa, Maine, Minnesota, Ohio, Rhode Island and West Virginia have all four sets.
   Texas has evidence, civil and appellate rules. Criminal procedure is a separate code. Continue with additional states in
   PLANS/rules-a.md and PLANS/rules-z.md where reuse is permitted.
@@ -18,24 +21,27 @@ Code of Federal Regulations reader (all 49 titles). Still open:
   opinions (removal, appointments, war powers, recess appointments) from justice.gov/olc: Op. O.L.C. volumes 1-35
   (1977-2011) and Supplemental volume 1 (from the 1930s) as PDFs, then opinions posted since. U.S. government works,
   public domain. Same shape as the AG opinions: constitutional opinions first, each linked to the cases, U.S. Code
-  sections and clauses it cites.
+  sections and clauses it cites. Status: first part in PR #87 (46 DOJ PDFs, 10 recent postings; coverage after volume 44
+  partial).
 - [Codex] historical state constitutions, 1776-1868 (added Dec 20). Every constitution in force in each state in 1791 and
   in 1868, plus the 1776-1800 originals, from Thorpe's Federal and State Constitutions (1909, all seven volumes on
   archive.org), the Avalon Project and Wikisource (public domain), as text with article and section numbers and the
   dates each was in force. Keep them apart from the current-constitution readers. Antigravity item 25 builds the
   1791/1868 comparison on clause pages from these files, so say in the PR where they are and in what format.
+  Status: in PR #87 (61 editions; format described in the PR).
 - [Codex] CRS legal reports on constitutional subjects (added Dec 20). crs_fetch.py keeps only Legal Sidebars and
   Supreme-Court-titled reports. Add the longer CRS legal reports on constitutional and separation-of-powers subjects
   (EveryCRSReport and crsreports.congress.gov; U.S. government works), indexed to doctrines, clauses and U.S. Code
-  sections, newest edition of each report only.
+  sections, newest edition of each report only. Status: in PR #87 (176 reports).
 - [Codex] historical opinions of the U.S. Attorneys General, 1789-1974 (added Dec 20; after the OLC item). The 43 volumes
   of the Official Opinions of the Attorneys General (public domain; partly on archive.org, all on HathiTrust).
   Constitutional opinions first, OCR cleaned and checked the same way as the library's scanned books.
+  Status: in PR #87 (278 selections across 43 volumes, mostly printed introductions with source scans).
 - [Codex] decision below for Supreme Court cases from state courts and district courts (added Dec 20).
   docs/data/sc-lower.js links only courts of appeals, so cases such as Mapp, Miranda and Gideon and the direct appeals
   from three-judge district courts have no decision below. Match each to its CourtListener opinion (the owner's API key)
   and link out, or to the site's state case page where one exists. Store matches in a new file; don't edit
-  sc-lower.js's circuit entries.
+  sc-lower.js's circuit entries. Status: in PR #87 (32 links so far, a sample).
 
 
 ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
@@ -55,6 +61,8 @@ Rules for Antigravity:
   justice pages, learning and research doctrine pages linked both ways, historical laws on doctrine and case pages, the
   clause crosswalk) were built by Duet and are on main since Dec 21 (PRs #75-#82, including the clause crosswalk #75 and
   clause hubs #81), so the items below that waited on #75/#81 can start. Pull main before each item.
+- Note (Dec 21): items marked "done" below are pushed branches with no pull request yet, so none of them is live. PR #88
+  (navigation menus, home page, cross-section tabs) is open and not on this list.
 1. Accessibility and phone layout (antigravity/a11y): go through home, a case, a doctrine, a justice, a circuit case, a
    U.S. Code section, a CFR part, an article and search. Fix missing labels, poor contrast, keyboard traps, focus order,
    and text or tables overflowing on phones. Small changes in the existing style; the PR lists each fix with before and
@@ -92,13 +100,13 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
    1789 proposals, the House select committee's report, each House and Senate change, and the state ratifying
    conventions' proposed amendments, from the Annals of Congress 1789-90 and Elliot's Debates already in docs/data/lib
    and the Senate Journal (archive.org). Every quotation checked word for word as build_clause_history.py does;
-   one-line notes labelled AI. Status: deferred — waiting for PRs #75 and #81 (clause crosswalk / clause hubs) to merge into main
+   one-line notes labelled AI. Status: ready to start (#75 and #81 are on main since Dec 21)
 11. Reconstruction Amendments: debates and commentary (antigravity/reconstruction): the 13th-15th Amendment panels have
    no historical sources. Add to the library (scripts/library_books.py) the Congressional Globe debates on the
    Thirteenth (1864-65), Fourteenth and the Civil Rights Act (1866) and Fifteenth (1869) Amendments, Cooley's
    Constitutional Limitations (1868) and Pomeroy's Introduction to Constitutional Law (1868), from archive.org scans
    (public domain), then show their drafting history and commentary on those clause panels like item 10. Keep the
-   existing Reconstruction selections. Status: deferred — waiting for PRs #75 and #81 (clause crosswalk / clause hubs) to merge into main
+   existing Reconstruction selections. Status: ready to start (#75 and #81 are on main since Dec 21)
 12. Every authority linked in the opinion reader (antigravity/opinion-links): opinions link cases, articles, Constitution
    clauses and only the U.S. Code sections of the 137 curated statutes. In docs/app-opinion.js, add a pass that links
    every other U.S.C. section (#/code), C.F.R. (#/code/cfr), Stat. and Fed. Reg. cites (www.govinfo.gov/link/statute/
@@ -116,7 +124,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
 15. Proposed amendments and the ratification record (antigravity/proposed-amendments): NARA's Amending America data
    (more than 11,000 proposals, 1787-2014, CC0) on each clause panel: proposals by decade and those that passed
    Congress; and for each amendment, the date each state ratified (National Archives and Constitution Annotated
-   tables). Status: deferred — waiting for PRs #75 and #81 (clause crosswalk / clause hubs) to merge into main
+   tables). Status: ready to start (#75 and #81 are on main since Dec 21)
 16. Amicus filer pages (antigravity/amicus-filers): docs/data/parties already names every amicus and its counsel since
    2004. Add a page per organization (briefs filed, side, outcome) and an index of the most frequent filers, linked
    from case pages. Normalize names carefully (state coalitions, "et al."). Not the advocate pages of item 5.
@@ -135,7 +143,7 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
 20. Clauses Congress cites as its authority (antigravity/authority-statements): since 2011 every House bill carries a
    constitutional authority statement (constitutionalAuthorityStatementText in GovInfo's BILLSTATUS bulk XML). On each
    clause page: how often the clause is cited, by Congress, and the enacted laws that relied on it. Keep the output
-   small and sharded. Status: deferred — waiting for PRs #75 and #81 (clause crosswalk / clause hubs) to merge into main
+   small and sharded. Status: ready to start (#75 and #81 are on main since Dec 21)
 21. Justices' papers on case pages (antigravity/justice-papers): link, never copy, Justice Powell's case files at
    Washington and Lee (scholarlycommons.law.wlu.edu) and the Blackmun pool memos and docket sheets for OT1986-1993
    (epstein.wustl.edu/blackmun) from the matching case pages. Neither states reuse terms, so links only.
@@ -146,14 +154,14 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
    scripts/build_ratings.py; say so in the PR. Status: done — branch antigravity/justice-updates pushed, ready for PR (bf7806d43)
 23. Outside commentary links on clause panels (antigravity/clause-commentary-links): link each clause to its section of
    The Founders' Constitution and to the National Constitution Center's Interactive Constitution essays. Link only;
-   check every link opens. Status: deferred — waiting for PRs #75 and #81 (clause crosswalk / clause hubs) to merge into main
+   check every link opens. Status: ready to start (#75 and #81 are on main since Dec 21)
 24. New constitutional-law working papers (antigravity/working-papers): recent SSRN papers on constitutional law from
    OpenAlex (metadata CC0), shown as a "New working papers" list and a feed per topic, metadata and links only, using
    the articles' topic rules for relevance. Say in the PR which daily job should refresh it. Status: done — branch antigravity/working-papers pushed, ready for PR (3cd0085c6)
 25. State constitutions in 1791 and 1868 (antigravity/state-counterparts-1868; starts after the Codex harvest of
    historical state constitutions lands): on each Bill of Rights clause and Fourteenth Amendment panel, which states had
    a comparable guarantee in 1791 and in 1868, with the text. Matches by keyword rules, each pair checked by sample and
-   labelled as the site's matching. Not brainstorm idea 14 (today's constitutions). Status: deferred — waiting for PRs #75/#81 and Codex historical state constitutions harvest
+   labelled as the site's matching. Not brainstorm idea 14 (today's constitutions). Status: waiting for the Codex historical state constitutions (PR #87, open); #75/#81 are on main
 
 
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
@@ -162,10 +170,13 @@ Features track
 1. findable by search engines: live for cases, doctrines, statutes and articles (Dec 18); case pages now show their
    header and Overview before the case list arrives (Dec 19). Owner: submit https://lexconstitutio.com/sitemap.xml in
    Google Search Console
-1b. move bulk files to R2 behind Cloudflare: the site is about 1.1 GB, over GitHub Pages' 1 GB limit. Cloudflare is in
-   front of the site since Dec 19; next give an R2 bucket a custom domain (data.lexconstitutio.com) and serve the biggest
-   data files from it. After the per-case files (M)
-2. finish full-text search: core done; U.S. Code text search live Dec 21. Left: article texts only where licensed (M)
+1b. move bulk files to R2 behind Cloudflare: R2 custom domains live Dec 19 (opinions., statutes. and
+   audio.lexconstitutio.com); case pages load a small per-case file (Dec 19) and article pages a small per-article file
+   (Dec 21); case and article URLs come from a Cloudflare Worker (Dec 19). docs/ is about 0.9 GB (Dec 21), just under
+   GitHub Pages' 1 GB limit. Left: an upload route for bulk data (rclone on the PC or R2 secrets in GitHub Actions), then
+   move the biggest data files (articles.js, the in-browser search model) to R2 (M)
+2. finish full-text search: core done; U.S. Code text search and articles and authors in the header search live Dec 21.
+   Left: article texts only where licensed (M)
 4. opinion reader coverage: 14,001 of 29,116 cases have text (Dec 21). The Caselaw Access Project download stays skipped
    (robots.txt), so about 14,600 older opinions stay without text for now
 6. circuit courts phase 4: review signals, labels and quoted tests from the full opinions live Dec 21. The likelihood score
@@ -188,9 +199,10 @@ ops/westlaw-free-sources.csv)
 2. federal bills, public laws, Statutes at Large and legislative history (committee reports, Congressional Record) from
    govinfo and congress.gov, linked to U.S. Code sections: pilot titles live Dec 21; the full Code run is left (M to L; PC)
 3. more constitutional-law journals: gap list of 215 missing journals done (ops/journal-gap.csv); wave 1 added 1,544
-   articles from 16 journals, wave 2 added 768 from 7 journals (Dec 19). Left (PC): journal_gap.py for GWU, Temple, Wayne
-   and Alabama; harvest of 12 wave-2 journals with their own sites; relevance check on 901 + 160 waiting articles; then
-   build_crosslinks.py, fulltext_cites.py build, build_seo.py; waves 3 to 8 after that (M per wave)
+   articles from 16 journals, wave 2 added 768 from 7 journals (Dec 19), and 671 more came from the journals' own sites
+   and OpenAlex (Dec 21; 43,155 articles in all). Left (PC): 345 articles still in the local relevance check, then
+   merge_new.py, build_crosslinks.py, fulltext_cites.py build, build_seo.py; citation counts for the 671 new articles
+   (cite_lookup.py); waves 3 to 8 after that (M per wave)
 - not worth it for now: state trial filings and dockets (no comprehensive free source), federal trial filings beyond RECAP
   (quota), West editorial material (never free), foreign law. Administrative codes and agency decisions are reconsidered
   in the expansion backlog below.
@@ -209,10 +221,6 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 
 NEW FEATURE IDEAS (ranked; not yet scheduled)
 - state constitutions: Illinois live Dec 21; next the other eight states with court data (M to L)
-
-
-IN PROGRESS
-- state statutes: 23 more states about to go live; AR, MS, TN, AZ, CO and GA skipped for now
 
 
 BACKGROUND JOBS (set up Dec 15 for the owner's time away; a Windows task restarts any dead job every 30 minutes)
