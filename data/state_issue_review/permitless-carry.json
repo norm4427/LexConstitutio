@@ -1,39 +1,432 @@
 {
   "issue": "permitless-carry",
+  "category": "Firearms",
+  "question": "Can an adult carry a concealed handgun in public without a state permit?",
+  "description": "Most states that allow carrying without a permit still issue permits, for travel to other states and for places where only permit holders may carry. A permit program alone therefore does not show that a permit is required.",
+  "how": "Find the offense that makes concealed carry unlawful and read its exceptions. A state is \"yes\" when an adult who may lawfully have a handgun commits no offense by carrying it concealed without a permit. Age limits (often 21) and place restrictions do not change the answer.",
+  "miss": "Check effective dates and later amendments, age thresholds, and whether an exception covers only the home, a vehicle or a place of business. A licensing section alone answers nothing.",
+  "related": [
+    [
+      "2021/20-843",
+      "New York State Rifle & Pistol Association Inc. v. Bruen",
+      "The Court held that a state may not condition a license to carry a handgun in public on a showing of special need.",
+      "https://www.law.cornell.edu/supremecourt/text/20-843"
+    ],
+    [
+      "2007/07-290",
+      "District of Columbia v. Heller",
+      "The Court held that the Second Amendment protects an individual right to keep a handgun in the home for self-defense.",
+      "https://www.law.cornell.edu/supremecourt/text/07-290"
+    ]
+  ],
   "rows": [
     {
-      "state": "AZ",
-      "cite": "13-3102",
+      "state": "AK",
+      "cite": "Alaska Stat. § 11.61.220",
       "stance": "yes",
-      "quote": "if the person is under twenty-one years of age",
-      "note": "Read the prohibited conduct and exceptions with the Arizona Senate brief. A licensing procedure alone cannot establish a requirement.",
-      "url": "https://www.azleg.gov/ars/13/03102.htm",
-      "context": "https://azleg.gov/Briefs/Senate/ARIZONA%27S%20CONCEALED%20CARRY%20LAWS%202022.PDF#page=1"
+      "quote": "that is concealed on the person, and, when contacted by a peace officer, the person fails to (i) immediately inform the peace officer of that possession",
+      "note": "Concealed carry by a person 21 or older is an offense only in the listed situations, such as failing to tell an officer. Check (a)(1) as a whole and the separate rules for people under 21.",
+      "url": "https://www.akleg.gov/basis/statutes.asp#11.61.220"
+    },
+    {
+      "state": "AL",
+      "cite": "Ala. Code § 13A-11-74.1",
+      "stance": "yes",
+      "quote": "does not impose a general prohibition on the carrying of a pistol without a permit",
+      "note": "Effective January 1, 2023. Read with § 13A-11-73 and the place restrictions.",
+      "url": "https://alison.legislature.state.al.us/code-of-alabama?section=13A-11-74.1"
+    },
+    {
+      "state": "AR",
+      "cite": "Ark. Code Ann. § 5-73-120",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the November 2020 historical edition (not the official code). That edition makes carrying a handgun an offense only \"with a purpose to attempt to unlawfully employ\" it; check the current official code and Act 1173 of 2021 before classifying.",
+      "url": "https://www.arkleg.state.ar.us/"
+    },
+    {
+      "state": "AZ",
+      "cite": "Ariz. Rev. Stat. § 13-3102(A)(2)",
+      "stance": "yes",
+      "quote": "Carrying a deadly weapon except a pocket knife concealed on his person or concealed within his immediate control in or on a means of transportation if the person is under twenty-one years of age",
+      "note": "Concealed carry is an offense for adults only in the situations in (A)(1), such as a serious offense or failing to answer an officer. The site now holds the Arizona code (2026 compilation).",
+      "url": "https://www.azleg.gov/ars/13/03102.htm"
+    },
+    {
+      "state": "CA",
+      "cite": "Cal. Penal Code § 25400",
+      "stance": "permit",
+      "quote": "A person is guilty of carrying a concealed firearm when the person does any of the following",
+      "note": "Exception for license holders in § 25655; licenses under § 26150 and following. Licensing was revised after Bruen (2023). Latest history entry on the site: …by Stats. 2011, Ch. 39, Sec. 68. Section operative January 1, 2012, pursuant to Stats. 2010, Ch. 711, Sec. 10.",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PEN&sectionNum=25400"
+    },
+    {
+      "state": "CO",
+      "cite": "Colo. Rev. Stat. § 18-12-105",
+      "stance": "permit",
+      "quote": "Carries a firearm concealed on or about his or her person",
+      "note": "Subsection (2) exempts the home, a private vehicle and permit holders. Site copy is the August 2026 OLLS data export.",
+      "url": "https://leg.colorado.gov/colorado-revised-statutes"
+    },
+    {
+      "state": "CT",
+      "cite": "Conn. Gen. Stat. § 29-35",
+      "stance": "permit",
+      "quote": "without a permit to carry the same issued as provided in section 29-28",
+      "note": "Site copy is revised to Jan 1, 2025; check the 2026 supplement. Latest history entry on the site: 1963, P.A. 437.",
+      "url": "https://www.cga.ct.gov/current/pub/chap_529.htm#sec_29-35"
+    },
+    {
+      "state": "DC",
+      "cite": "D.C. Code § 22-4504",
+      "stance": "permit",
+      "quote": "No person shall carry within the District of Columbia either openly or concealed on or about their person, a pistol, without a license issued pursuant to District of Columbia law",
+      "note": "Latest history entry on the site: June 16, 2015, D.C. Law 20-279, § 3(a), 62 DCR 1944.",
+      "url": "https://code.dccouncil.gov/us/dc/council/code/sections/22-4504"
+    },
+    {
+      "state": "DE",
+      "cite": "Del. Code Ann. tit. 11, § 1442",
+      "stance": "permit",
+      "quote": "carries concealed a deadly weapon upon or about the person without a license to do so as provided by § 1441 of this title",
+      "note": "Latest history entry on the site: 11 Del. C. 1953, § 1442.",
+      "url": "https://delcode.delaware.gov/title11/c005/index.html"
     },
     {
       "state": "FL",
-      "cite": "790.01",
+      "cite": "Fla. Stat. § 790.01(1)(b)",
       "stance": "yes",
       "quote": "Is not licensed under s. 790.06, but otherwise satisfies the criteria for receiving and maintaining such a license",
-      "note": "Read paragraph (1)(b) alongside (1)(a) and the eligibility provisions.",
+      "note": "Effective July 1, 2023 (ch. 2023-18). Read (1)(a) and (1)(b) together; the license remains available. Latest history entry on the site: s. 5, ch. 2023-18.",
       "url": "https://www.flsenate.gov/Laws/Statutes/2026/790.01"
     },
     {
+      "state": "GA",
+      "cite": "Ga. Code Ann. § 16-11-125.1(2.1); § 16-11-126(g)",
+      "stance": "yes",
+      "quote": "means any person who is licensed or eligible for a license pursuant to Code Section 16-11-129 and who is not otherwise prohibited by law",
+      "note": "Section 16-11-126(g) bars carrying a weapon only by someone who is not a \"lawful weapons carrier\". Site copy is the 2025 historical edition (through the 2025 session); 2026 changes not checked.",
+      "url": "https://www.legis.ga.gov/"
+    },
+    {
+      "state": "HI",
+      "cite": "Haw. Rev. Stat. § 134-25",
+      "stance": "permit",
+      "quote": "Except as provided in sections 134-5 and 134-9, all firearms shall be confined to the possessor's place of business, residence, or sojourn",
+      "note": "Licenses to carry are issued under § 134-9 (revised 2023 after Bruen). Latest history entry on the site: L 2006, c 66, pt of §1.",
+      "url": "https://data.capitol.hawaii.gov/hrscurrent/"
+    },
+    {
+      "state": "IA",
+      "cite": "Iowa Code § 724.5",
+      "stance": "yes",
+      "quote": "shall not be construed to impose a general prohibition on the otherwise lawful unlicensed carrying",
+      "note": "Added by 2021 Acts, ch 35. Read with § 724.4 and the age rules. Latest history entry on the site: 2021 Acts, ch 35, §13.",
+      "url": "https://www.legis.iowa.gov/docs/code/724.5.pdf"
+    },
+    {
+      "state": "ID",
+      "cite": "Idaho Code § 18-3302(4)(f)",
+      "stance": "yes",
+      "quote": "Any deadly weapon concealed by a person who: (i) Is over eighteen (18) years of age",
+      "note": "Subsection (3) requires a license only as limited by subsection (4); (4)(f) also requires citizenship or service and eligibility for a license. Last amended 2026 (ch. 79). Latest history entry on the site: am. 2026, ch. 79, sec. 16, p. 401.].",
+      "url": "https://legislature.idaho.gov/statutesrules/idstat/Title18/T18CH33/SECT18-3302/"
+    },
+    {
+      "state": "IL",
+      "cite": "720 ILCS 5/24-1.6",
+      "stance": "permit",
+      "quote": "has not been issued a currently valid license under the Firearm Concealed Carry Act",
+      "note": "Licenses under 430 ILCS 66.",
+      "url": "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=072000050K24-1.6"
+    },
+    {
+      "state": "IN",
+      "cite": "Ind. Code § 35-47-2-1.5(b)",
+      "stance": "yes",
+      "quote": "the following persons may not knowingly or intentionally carry a handgun",
+      "note": "Effective July 1, 2022. The offense reaches only the prohibited persons listed in (b); § 35-47-2-1 keeps the license optional. Latest history entry on the site: As added by P.L.175-2022, SEC.9.",
+      "url": "https://iga.in.gov/ic/2026/Title_35/Article_47/Chapter_2.pdf"
+    },
+    {
+      "state": "KS",
+      "cite": "Kan. Stat. Ann. § 75-7c03",
+      "stance": "yes",
+      "quote": "shall not be construed to impose a general prohibition on the carrying of handguns without such license, whether carried openly or concealed",
+      "note": "Amended to this text in 2015 (L. 2015, ch. 16). Check the age limit in § 21-6302. Latest history entry on the site: L. 2021, ch. 94, § 9.",
+      "url": "https://www.ksrevisor.gov/statutes/chapters/ch75/075_007c_0003.html"
+    },
+    {
+      "state": "KY",
+      "cite": "KRS 237.109",
+      "stance": "yes",
+      "quote": "may carry concealed firearms or other concealed deadly weapons without a license in the same locations as persons with valid licenses",
+      "note": "Effective June 27, 2019; applies at age 21.",
+      "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=48601"
+    },
+    {
+      "state": "LA",
+      "cite": "La. Rev. Stat. § 14:95(M)",
+      "stance": "yes",
+      "quote": "shall not apply to any person who is eighteen years of age or older and is not prohibited from possessing a firearm",
+      "note": "Effective July 4, 2024 (Acts 2024, 2nd Ex. Sess., No. 1); amended again by Acts 2025, No. 420 and Acts 2026, No. 410. Louisiana code on the site is partial. Latest history entry on the site: Acts 2026, No. 410, §1.",
+      "url": "https://legis.la.gov/Legis/LawSearch.aspx"
+    },
+    {
+      "state": "MA",
+      "cite": "Mass. Gen. Laws ch. 269, § 10(a)",
+      "stance": "permit",
+      "quote": "having in effect a license to carry firearms issued under section one hundred and thirty-one of chapter one hundred and forty",
+      "note": "Chapter 140 was rewritten by St. 2024, c. 135; check the current text.",
+      "url": "https://malegislature.gov/Laws/GeneralLaws/Chapter269/Section10"
+    },
+    {
+      "state": "MD",
+      "cite": "Md. Code Ann., Crim. Law § 4-203",
+      "stance": "permit",
+      "quote": "wear, carry, or transport a handgun, whether concealed or open, on or about the person",
+      "note": "Permit holders are excepted in (b); permits under Public Safety § 5-301 and following.",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcr&section=4-203&enactments=false"
+    },
+    {
+      "state": "ME",
+      "cite": "Me. Rev. Stat. tit. 25, § 2001-A(2)(A-1)",
+      "stance": "yes",
+      "quote": "A handgun carried by a person who is 21 years of age or older and is not otherwise prohibited from carrying a firearm",
+      "note": "Paragraph A-1 added by PL 2015, c. 327. Latest history entry on the site: …396, §§1-3 (AMD). PL 2011, c. 691, Pt. A, §24 (AMD). PL 2015, c. 144, §1 (AMD). PL 2015, c. 327, §§2, 3 (AMD).",
+      "url": "https://legislature.maine.gov/legis/statutes/25/title25sec2001-A.html"
+    },
+    {
+      "state": "MI",
+      "cite": "Mich. Comp. Laws § 750.227(2)",
+      "stance": "permit",
+      "quote": "without a license to carry the pistol as provided by law",
+      "note": "Latest history entry on the site: Am. 1986, Act 8, Eff. July 1, 1986.",
+      "url": "https://legislature.mi.gov/Laws/MCL?objectName=mcl-750-227"
+    },
+    {
+      "state": "MN",
+      "cite": "Minn. Stat. § 624.714, subd. 1a",
+      "stance": "permit",
+      "quote": "without first having obtained a permit to carry the pistol is guilty of a gross misdemeanor",
+      "note": "Latest history entry on the site: 2025 c 38 art 3 s 83,84.",
+      "url": "https://www.revisor.mn.gov/statutes/cite/624.714"
+    },
+    {
+      "state": "MO",
+      "cite": "Mo. Rev. Stat. § 571.030.1(1)",
+      "stance": "yes",
+      "quote": "Carries concealed upon or about his or her person a knife, a firearm, a blackjack or any other weapon readily capable of lethal use into any area where firearms are restricted under section 571.107",
+      "note": "Since January 1, 2017, concealed carry is an offense only in restricted areas. Missouri code on the site is incomplete.",
+      "url": "https://revisor.mo.gov/main/OneSection.aspx?section=571.030"
+    },
+    {
+      "state": "MS",
+      "cite": "Miss. Code Ann. § 45-9-101(24); § 97-37-1",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the July 2020 historical edition (not the official code). That edition says a license is not required for a pistol carried in a holster, purse or bag; check the current official code before classifying.",
+      "url": "https://www.legislature.ms.gov/"
+    },
+    {
+      "state": "MT",
+      "cite": "Mont. Code Ann. § 45-8-316(3)",
+      "stance": "yes",
+      "quote": "This section does not apply to a person eligible to possess a firearm under state or federal law.",
+      "note": "Subsection (3) added by Ch. 3, L. 2021. Check place restrictions in § 45-8-328. Latest history entry on the site: amd. Sec. 9, Ch. 3, L. 2021.",
+      "url": "https://mca.legmt.gov/bills/mca/title_0450/chapter_0080/part_0030/section_0160/0450-0080-0030-0160.html"
+    },
+    {
+      "state": "NC",
+      "cite": "N.C. Gen. Stat. § 14-269(a1)",
+      "stance": "permit",
+      "quote": "It shall be unlawful for any person willfully and intentionally to carry concealed about his or her person any pistol or gun except in the following circumstances",
+      "note": "The exceptions require a concealed handgun permit outside the person's own premises. Site copy is through the 2026 session. Latest history entry on the site: 2023-121, s. 7(a).",
+      "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_14/GS_14-269.html"
+    },
+    {
+      "state": "ND",
+      "cite": "N.D. Cent. Code § 62.1-04-02(2)",
+      "stance": "yes",
+      "quote": "who possesses a valid driver's license or nondriver identification card issued by the department of transportation or by the individual's state or territory of residence may carry a firearm concealed under this chapter",
+      "note": "Subsection 2 lets an adult eligible for a class 2 license carry concealed without one. Check the age limit for class 2 licenses in § 62.1-04-03.",
+      "url": "https://ndlegis.gov/cencode/t62-1c04.pdf"
+    },
+    {
+      "state": "NE",
+      "cite": "Neb. Rev. Stat. § 28-1202.01",
+      "stance": "yes",
+      "quote": "may carry a concealed handgun anywhere in Nebraska, with or without a permit under the Concealed Handgun Permit Act",
+      "note": "Added by LB 77 (2023); amended by LB 1237, effective July 18, 2026. Latest history entry on the site: Laws 2026, LB1237, § 3. Effective Date: July 18, 2026.",
+      "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=28-1202.01"
+    },
+    {
+      "state": "NH",
+      "cite": "N.H. Rev. Stat. Ann. § 159:6(III)",
+      "stance": "yes",
+      "quote": "shall not be construed to impose a prohibition on the unlicensed transport or carry of a firearm in a vehicle, or on or about one's person, whether openly or concealed",
+      "note": "Since Feb. 22, 2017 (2017, 1:1). A 2026 amendment (2026, 325) takes effect in part on Jan. 1, 2027; check whether it touches paragraph III. Latest history entry on the site: 325:2, eff. Jan. 1, 2027.",
+      "url": "https://gc.nh.gov/rsa/html/XII/159/159-6.htm"
+    },
+    {
+      "state": "NJ",
+      "cite": "N.J. Stat. Ann. § 2C:39-5(b)",
+      "stance": "permit",
+      "quote": "without first having obtained a permit to carry the same as provided in N.J.S.2C:58-4",
+      "note": "Permits under § 2C:58-4 (revised 2022). Latest history entry on the site: 2025, c.363, s.4.",
+      "url": "https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip"
+    },
+    {
+      "state": "NM",
+      "cite": "N.M. Stat. Ann. § 30-7-2",
+      "stance": "permit",
+      "quote": "Unlawful carrying of a deadly weapon consists of carrying a concealed loaded firearm or any other type of deadly weapon anywhere, except in the following cases",
+      "note": "The exceptions cover the home, a private vehicle and license holders. Latest history entry on the site: 2001, ch. 219, § 13.",
+      "url": "https://nmonesource.com/nmos/nmsa-unanno/en/nav_date.do"
+    },
+    {
+      "state": "NV",
+      "cite": "Nev. Rev. Stat. § 202.350(1)(d)",
+      "stance": "permit",
+      "quote": "Carry concealed upon his or her person any: (1) Explosive substance, other than ammunition or any components thereof; (2) Machete; or (3) Pistol, revolver or other firearm",
+      "note": "Permit holders are excepted; permits under §§ 202.3653 to 202.369. Latest history entry on the site: 2019, 4182.",
+      "url": "https://www.leg.state.nv.us/NRS/NRS-202.html#NRS202Sec350"
+    },
+    {
+      "state": "NY",
+      "cite": "N.Y. Penal Law § 265.03(3)",
+      "stance": "permit",
+      "quote": "constitute a violation of this subdivision if such possession takes place in such person's home or place of business",
+      "note": "Read with § 265.20(a)(3) (license holders) and § 400.00 (licensing).",
+      "url": "https://www.nysenate.gov/legislation/laws/PEN/265.03"
+    },
+    {
+      "state": "OH",
+      "cite": "Ohio Rev. Code Ann. § 2923.111(B)(1)",
+      "stance": "yes",
+      "quote": "A person who is a qualifying adult shall not be required to obtain a concealed handgun license in order to carry in this state",
+      "note": "Effective June 13, 2022. \"Qualifying adult\" is defined in (A)(2). Latest history entry on the site: Effective: June 13, 2022.",
+      "url": "https://codes.ohio.gov/ohio-revised-code/section-2923.111"
+    },
+    {
+      "state": "OK",
+      "cite": "Okla. Stat. tit. 21, § 1290.4",
+      "stance": "yes",
+      "quote": "it shall be lawful for a citizen or lawful permanent resident, who can lawfully purchase or possess a firearm under state law, to carry or transport a concealed or unconcealed firearm",
+      "note": "Last amended 2023 (c. 160, eff. Nov. 1, 2023). Check the age limit and § 1272. Latest history entry on the site: Laws 2023, c. 160, § 2, eff. Nov. 1, 2023.",
+      "url": "https://www.oklegislature.gov/osStatuesTitle.aspx"
+    },
+    {
+      "state": "OR",
+      "cite": "Or. Rev. Stat. § 166.250(1)(a)",
+      "stance": "permit",
+      "quote": "Carries any firearm concealed upon the person",
+      "note": "Licensees are excepted under § 166.250(2)(b); licenses under § 166.291. Latest history entry on the site: 2023 c.229 §6.",
+      "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors166.html"
+    },
+    {
+      "state": "PA",
+      "cite": "18 Pa.C.S. § 6106(a)(1)",
+      "stance": "permit",
+      "quote": "carries a firearm concealed on or about his person, except in his place of abode or fixed place of business, without a valid and lawfully issued license",
+      "note": "Pennsylvania code on the site covers the consolidated titles only. Latest history entry on the site: Oct. 17, 2008, P.L.1628, No.131, eff. 60 days.",
+      "url": "https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=18&sctn=6106"
+    },
+    {
+      "state": "RI",
+      "cite": "R.I. Gen. Laws § 11-47-8(a)",
+      "stance": "permit",
+      "quote": "No person shall, without a license or permit issued as provided in §§ 11-47-11, 11-47-12, and 11-47-18, carry a pistol or revolver",
+      "note": "Amended by P.L. 2023, ch. 395, effective June 27, 2023.",
+      "url": "https://webserver.rilegislature.gov/Statutes/TITLE11/11-47/11-47-8.htm"
+    },
+    {
+      "state": "SC",
+      "cite": "S.C. Code Ann. § 23-31-215(P)(2)",
+      "stance": "yes",
+      "quote": "must not be construed to prohibit the permitless transport or carrying of a firearm in a vehicle or on or about one's person, whether openly or concealed",
+      "note": "Effective March 7, 2024 (2024 Act No. 111). Read with § 16-23-20. Latest history entry on the site: 2024 Act No. 111 (H.3594), SECTIONS 9, 21, and 23 eff March 7, 2024.",
+      "url": "https://www.scstatehouse.gov/code/t23c031.php"
+    },
+    {
+      "state": "SD",
+      "cite": "S.D. Codified Laws § 23-7-7",
+      "stance": "yes",
+      "quote": "does not impose a general prohibition on the carrying of a pistol without a permit",
+      "note": "Effective July 1, 2019. Latest history entry on the site: SL 2022, ch 69, § 2.",
+      "url": "https://sdlegislature.gov/Statutes/23-7-7"
+    },
+    {
+      "state": "TN",
+      "cite": "Tenn. Code Ann. § 39-17-1307",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the May 2021 historical edition (not the official code), which predates 2021 Pub. Ch. 108 (effective July 1, 2021). Check the current official code before classifying.",
+      "url": "https://www.capitol.tn.gov/"
+    },
+    {
       "state": "TX",
-      "cite": "46.02",
+      "cite": "Tex. Penal Code § 46.02(a)",
       "stance": "yes",
       "quote": "at the time of the offense: (A) is younger than 21 years of age",
-      "note": "Review the full offense and exceptions with the DPS summary. Do not infer a universal age rule or permission from this clause alone.",
-      "url": "https://tcss.legis.texas.gov/resources/PE/pdf/PE.46.pdf#page=5",
-      "context": "https://www.dps.texas.gov/section/training-operations-tod/firearm-carry-act"
+      "note": "Effective September 1, 2021 (HB 1927). The offense applies to adults only in the listed situations. Latest history entry on the site: …eff. September 1, 2021. Acts 2021, 87th Leg., R.S., Ch. 809 (H.B. 1927), Sec. 26(8), eff. September 1, 2021.",
+      "url": "https://statutes.capitol.texas.gov/Docs/PE/htm/PE.46.htm#46.02"
+    },
+    {
+      "state": "UT",
+      "cite": "Utah Code Ann. § 76-11-202",
+      "stance": "yes",
+      "quote": "An actor commits unlawful carrying of a concealed firearm by an individual under 21 years old if: (a) the actor is younger than 21 years old",
+      "note": "Permitless carry for adults since May 5, 2021; the 2025 recodification left only this under-21 offense. Check related sections in chapter 11. Latest history entry on the site: Renumbered and Amended by Chapter 208, 2025 General Session.",
+      "url": "https://le.utah.gov/xcode/Title76/Chapter11/76-11-S202.html"
+    },
+    {
+      "state": "VA",
+      "cite": "Va. Code § 18.2-308(A)",
+      "stance": "permit",
+      "quote": "If any person carries about his person, hidden from common observation, (i) any pistol, revolver",
+      "note": "Permit exception in § 18.2-308.01. Latest history entry on the site: 2023, c. 611.",
+      "url": "https://law.lis.virginia.gov/vacode/18.2-308/"
     },
     {
       "state": "VT",
+      "cite": "Vt. Stat. Ann. tit. 13, § 4003",
       "stance": "yes",
-      "cite": "Vermont legislative research, common firearms questions",
-      "quote": "",
-      "url": "https://legislature.vermont.gov/Documents/2018/WorkGroups/Senate%20Judiciary/Bills/S.221/S.221~Erik%20Fitzpatrick~Common%20Gun%20and%20Firearms%20Questions~2-22-2018.pdf#page=2",
-      "note": "Manual lead only. The legislative research answers the permit question for Vermont. Recheck amendments and restrictions before publication. Silence in a keyword search cannot establish this result."
+      "quote": "A person who carries a dangerous or deadly weapon with the intent to injure another shall be imprisoned",
+      "note": "Vermont issues no carry permits; carrying is an offense only with intent to injure or in listed places. A \"none\" stance does not exist for this issue, so the absence of a permit law is read as yes.",
+      "url": "https://legislature.vermont.gov/statutes/fullchapter/13/085"
+    },
+    {
+      "state": "WA",
+      "cite": "Wash. Rev. Code § 9.41.050(1)(a)",
+      "stance": "permit",
+      "quote": "a person shall not carry a pistol concealed on his or her person without a license to carry a concealed pistol",
+      "note": "Latest history entry on the site: 1935 c 172 § 5.",
+      "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=9.41.050"
+    },
+    {
+      "state": "WI",
+      "cite": "Wis. Stat. § 941.23(2)",
+      "stance": "permit",
+      "quote": "who carries a concealed and dangerous weapon is guilty of a Class A misdemeanor",
+      "note": "Licensees and out-of-state licensees are excepted in (2)(d). Latest history entry on the site: 2023 a. 218.",
+      "url": "https://docs.legis.wisconsin.gov/document/statutes/941.23"
+    },
+    {
+      "state": "WV",
+      "cite": "W. Va. Code § 61-7-7(c)",
+      "stance": "yes",
+      "quote": "Any person may carry a concealed deadly weapon without a license therefor who is: (1) At least 18 years of age",
+      "note": "Since 2016; age lowered from 21 to 18 later. Confirm the current age text.",
+      "url": "https://code.wvlegislature.gov/61-7-7/"
+    },
+    {
+      "state": "WY",
+      "cite": "Wyo. Stat. § 6-8-104(a)(iv)",
+      "stance": "yes",
+      "quote": "The person does not possess a permit issued under this section, but is a resident of the United States and otherwise meets the requirements",
+      "note": "Since July 1, 2011. Read with the requirements in (b).",
+      "url": "https://wyoleg.gov/statutes/compress/Title06.pdf#page=184"
     }
   ]
 }
