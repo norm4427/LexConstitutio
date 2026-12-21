@@ -1,5 +1,15 @@
 # 50-state surveys · review progress
 
+## December 21, 2026 follow-up on marijuana
+
+The review file now has 25 adult, 18 medical, two none and six holds. The earlier table below describes the initial review. These changes await the PC quote check and publication review.
+
+- [North Carolina](https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_90/GS_90-94.1.html) and [South Carolina](https://www.scstatehouse.gov/code/t44c053) count as medical under the survey's low-THC rule. North Carolina expressly protects qualifying caregivers. South Carolina excludes specified preparations for certified patients and caregivers in section 44-53-110(27)(b)(vi), independently of clinical trials. Check both new quotes against the local code.
+- [Kansas](https://www.ksrevisor.gov/statutes/chapters/ch21/021_057_0006.html) remains on hold. Section 21-5706(d) provides an affirmative defense. Confirm separate authorization before counting it as medical.
+- The earlier full-code searches for Idaho and Wyoming were cross-checked against [Idaho's definition](https://legislature.idaho.gov/statutesrules/idstat/title37/t37ch27/sect37-2701/), [possession penalties](https://legislature.idaho.gov/statutesrules/idstat/title37/t37ch27/sect37-2732/) and [Wyoming Title 35](https://wyoleg.gov/statutes/compress/title35.pdf#page=334) including the hemp and overdose exceptions on page 374. No qualifying program was identified in those sections. Idaho moved to hold because [SCR 127](https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/SCR127.pdf) describes a potential 2026 medical cannabis initiative. The legislature materials reviewed establish neither ballot qualification nor the outcome. A separate check of recent enactments, effective dates and litigation remains open.
+- Indiana remains none after checking the official 2026 [possession statute](https://iga.in.gov/ic/2026/Title_35/Article_48.pdf#page=49) and [low-THC retail chapter](https://iga.in.gov/ic/2026/Title_24/Article_4/Chapter_22.pdf). Neither provided a medical exception.
+- Mississippi and Pennsylvania returned HTTP 403, so checks stopped for those states. Wisconsin's certificate failed validation. Tennessee's legislative materials did not establish the current text. Leave all four on hold pending current-code verification.
+
 ## December 21, 2026: sourced answer lists for the seven queued issues
 
 Each file under [data/state_issue_review](../data/state_issue_review/) now has 51 rows (50 states and D.C.). Every row with a quote was matched word for word against the site's own copy of that state's code (the R2 statutes bucket), and its link follows the official site's address pattern. No state legislature site could be opened from the cloud, so no link was clicked and nothing was checked against a live official page. "Disagrees with the model" lists only rows where the Dec 18 model gave a different stance; rows where it gave none or "unclear" are counted separately.

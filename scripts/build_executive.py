@@ -1,18 +1,19 @@
 """Build the public executive opinion catalog and citation links from DOJ and IA."""
+import argparse
 import json
 import re
 from statistics import median
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urljoin
 
 import pymupdf
 from build_state_materials import case_map, REPORTER
-from executive_sources import BASE, CACHE, BeautifulSoup, get, volumes
+from executive_sources import BASE, CACHE, get, volumes
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs/data"
 OUT = DATA / "executive"
+REVIEW = ROOT / "data/executive"
 IA = "https://archive.org/download/op-atty-gen/"
 pymupdf.TOOLS.mupdf_display_errors(False)
 
@@ -117,13 +118,30 @@ def olc(key, url):
 
 
 def recent():
-    soup = BeautifulSoup(get(BASE + "/olc/opinions", "recent"), "html.parser")
-    for a in soup.select('main a[href*="/dl"]'):
-        url = urljoin(BASE, a["href"])
+    # The landing page rotates. Pin each reviewed DOJ posting independently.
+    for path, date, title in json.loads((REVIEW / "posted.json").read_text(encoding="utf8")):
+        url = BASE + path
         key = "recent-" + url.split("/")[-2]
         get(url, key + ".pdf")
-        date = a.parent.parent.select_one("time")["datetime"][:10]
-        yield key, a.get_text(strip=True), date, url, list(map(clean, pages(key))), "Posted opinion"
+        body = list(map(clean, pages(key)))
+        printed_date = datetime.fromisoformat(date).strftime("%B %d, %Y").replace(" 0", " ")
+        if not body or printed_date not in body[0]:
+            raise ValueError(f"Check first page and date: {url}")
+        yield key, title, date, url, body, "Posted opinion"
+
+
+# Reviewed against the scan. Keep the introduction IDs for existing bookmarks.
+TRANSCRIPTS = {
+    "ag-1-486828": (228, "The Power to Cause an Arrest"),
+    "ag-1-1086536": (481, "Conditional Pardons"),
+    "ag-1-1592371": (695, "Tenure of the Office of a Judge in Michigan"),
+}
+
+
+def transcription(key):
+    page, title = TRANSCRIPTS[key]
+    text = (REVIEW / (key + ".txt")).read_text(encoding="utf8").strip()
+    return title, IA + f"001.pdf#page={page}", text.split("\n\n")
 
 
 def historical(i):
@@ -177,7 +195,7 @@ def historical(i):
                 yield row
 
 
-def build():
+def build(supplement=False):
     OUT.mkdir(exist_ok=True, parents=True)
     cases = case_map(load("caseindex.js")["n"])
     units = {x["id"]: x["label"] for x in load("constitution.js")["units"]}
@@ -186,11 +204,40 @@ def build():
         books[book] = url
         parts = {}
         for key, title, date, href, body, kind in rows:
+            if key in parts:
+                raise ValueError(f"Duplicate opinion: {key}")
+            if key in TRANSCRIPTS:
+                title, href, body = transcription(key)
+                kind = "Opinion"
             full = title + " " + " ".join(body)
             parts[key] = dict(url=href, text=body, kind=kind, links=references(full, cases, units))
             index.append(dict(id=key, book=book, title=title, date=date, topic=bool(TOPIC.search(full))))
         if parts:
             save(book, parts)
+    def finish():
+        missing = TRANSCRIPTS.keys() - {r["id"] for r in index}
+        if missing:
+            raise ValueError(f"Missing reviewed AG entries: {missing}")
+        index.sort(key=lambda x:(x["topic"], x["date"]), reverse=True)
+        save("index", dict(books=books, rows=index))
+        print(len(index), "entries")
+
+    if supplement:
+        # Rebuild only the reviewed additions without downloading 89 volumes.
+        def existing(name):
+            raw = (OUT / (name + ".js")).read_text(encoding="utf8")
+            return json.loads(raw.split("=", 2)[2].strip().rstrip(";"))
+        catalog = existing("index")
+        books = catalog["books"]
+        original = existing("ag-1")
+        index = [r for r in catalog["rows"] if r["book"] not in ("recent", "ag-1")]
+        add("recent", BASE+"/olc/opinions", recent())
+        add("ag-1", books["ag-1"], (
+            (r["id"], r["title"], r["date"], entry["url"], entry["text"], entry["kind"])
+            for r in catalog["rows"] if r["book"] == "ag-1"
+            for entry in [original[r["id"]]]
+        ))
+        return finish()
     for k, url in volumes().items():
         add("olc-"+k, url, olc(k, url))
         book = pages("olc-"+k)
@@ -203,9 +250,7 @@ def build():
     add("recent", BASE+"/olc/opinions", recent())
     for i in range(1,44):
         add(f"ag-{i}", IA+f"{i:03}.pdf", historical(i))
-    index.sort(key=lambda x:(x["topic"], x["date"]), reverse=True)
-    save("index", dict(books=books, rows=index))
-    print(len(index), "entries")
+    finish()
 
 
 def save(name, obj):
@@ -214,4 +259,6 @@ def save(name, obj):
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--supplement", action="store_true", help="Refresh posted OLC opinions and AG volume 1 only")
+    build(parser.parse_args().supplement)

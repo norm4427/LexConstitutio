@@ -1,0 +1,1 @@
+window.DOC_APPEALS_D=window.DOC_APPEALS_D||{};window.DOC_APPEALS_D["guarantee-clause"]={"id":"guarantee-clause","n":3,"rows":[["ca10",2021,5305867,"Kerr v. Polis","2021-12-13","20 F.4th 686",0,2],["ca6",2016,8442927,"Phillips v. Snyder","2016-09-12","836 F.3d 707",0,2],["ca10",2014,3062236,"Kerr v. Hickenlooper","2014-07-22","759 F.3d 1186",0,2]]};

@@ -1,5 +1,13 @@
 # State court rules from Montana through Wyoming
 
+## Dec 21, 2026 · Wyoming evidence
+
+The [Wyoming Judicial Branch](https://www.wyocourts.gov/court-rules/wyoming-rules-of-evidence/) lists an August 1, 2019 amendment to rules 701–705, 803 and 902. The [court PDF](https://www.wyocourts.gov/app/uploads/2025/01/WYOMING-RULES-OF-EVIDENCE-1.pdf) prints both versions. The reader keeps the later text of those seven and includes 64 rules in all. Dates record snapshot review, not individual effective dates.
+
+Reuse review follows the government edicts basis below. The court's rule page displayed no separate restriction on copying promulgated text. The public PDF path is outside the protected paths in robots.txt. The adapter selects bold 10-point headings and 9-point rule text, excluding the 8-point contents and editorial notes, running heads and amendment history. It checks the PDF hash, both lists of revised numbers and the full rule sequence. Text and page boundaries were spot-checked. Check the original for formatting.
+
+Run `python scripts/fetch_rules_z_wy.py` with PyMuPDF and Beautiful Soup, then the common builder below and `python -m unittest discover -s tests -p test_rules_wy.py`. Recheck the source and amendments before changing the pinned edition.
+
 ## Dec 20, 2026 · Texas and California
 
 [Texas Judicial Branch editions](https://www.txcourts.gov/rules-forms/rules-standards/) now include civil procedure (October 1, 2026, 636 entries) and appellate procedure (February 6, 2026, 81 entries). The existing 75 evidence entries are unchanged. The Texas criminal procedure code remains separate.
@@ -38,4 +46,4 @@ Checked counts, duplicated identifiers, section boundaries, multiline titles, PD
 
 `data/rules-z-links.json` lists 22 judiciary resources. Some are narrower than a full rule collection, including the New York trial rules, Pennsylvania rules committees, South Dakota hearings and Vermont promulgation pages. Tennessee may require browser validation. New Hampshire, New Jersey and New Mexico need verified directory links. No local text was taken from blocked sites.
 
-Wyoming PDFs interleave annotations and require a reliable separator. North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Montana, Nebraska, Nevada, New York, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.
+Wyoming civil, criminal and appellate PDFs still need annotation and edition checks. North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Montana, Nebraska, Nevada, New York, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.

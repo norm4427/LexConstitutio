@@ -36,6 +36,17 @@ OPINIONS = {
     "82-1003_0": ("1982-12-30", "Effective date of California Proposition 6 of June 1982", "California Constitution"),
     "92-201": ("1992-10-06", "School metal detectors and individualized suspicion", "Fourth Amendment"),
     "01-213": ("2001-11-16", "Local police questioning and enforcement of federal immigration laws", "Fourth Amendment"),
+    "90-938": ("1991-08-06", "Political signs in mobilehome windows", "First Amendment"),
+    "16-603_0": ("2017-07-11", "Voter participation requirements for charter cities and school districts", "California Constitution"),
+    "12-301_0": ("2012-05-03", "Police discretion to release impounded vehicles before 30 days", "Fourth Amendment"),
+    "93-205": ("1994-01-13", "Race, ethnicity and gender in California State University faculty hiring", "equal protection"),
+    "97-809": ("1998-06-02", "Religious admission criteria at private schools", "Establishment Clause"),
+    "87-301": ("1987-12-22", "Campaign advertising and Penal Code section 556", "First Amendment"),
+    "80-511": ("1980-07-03", "Executive authority to prohibit sexual orientation discrimination in state employment", "equal protection"),
+    "17-702_0": ("2018-04-27", "Referendum power over a city’s sale of redevelopment property", "California Constitution"),
+    "94-206": ("1994-06-06", "Newsracks and a ban on vending machines on public property", "First Amendment"),
+    "11-601_0": ("2013-06-12", "Legislative authority to redirect Off-Highway Vehicle Trust Fund revenues", "California Constitution"),
+    "84-902_1": ("1984-11-08", "Sobriety checkpoints and intrusion on motorists", "Fourth Amendment"),
 }
 HASHES = {
     "01-307": "ecc1905d340b4dc6daa0147c68758443c9da88d6d7f3bcfeca061a988a4027e7",
@@ -58,6 +69,17 @@ HASHES = {
     "82-1003_0": "243b977e19fe03db879dadd3cc8883ce80add10798f49302f85dc5486fa499f0",
     "92-201": "82f8ee5ca05f348ee4c7fa3b0b0555d72b84c508d46367db58b5b02a42fffced",
     "01-213": "977337c18c6f39552acf2c01fbdf27fdca1fd06481303bcea2018102987d293f",
+    "90-938": "e98671c9852a0ce1f09ade1b68783e757657e96b8a630bbb19ec6ec273af7eb5",
+    "16-603_0": "9a1fc052d0b761f6afc1b3dc02b6cb66d36d2f62c731231d019268866ea193e8",
+    "12-301_0": "c5e9bacdea97e4be06fa6f53ff15cacc8b8afb6edfd7c130c72fe4d7ebef3cd0",
+    "93-205": "2f3c9104ffd9dcd394bccd221f97436b226b2a845f920c1a9d28cf7f894e1c87",
+    "97-809": "62f3b8722e7b2ee918b060510e79e0100794a2b0fb40f7b264707908e2fd1a82",
+    "87-301": "c45380e6905d4fa549807d0d7b364271de6339cf9f5b8d473dc0f2e4dc423fe3",
+    "80-511": "45b3c769e1b311ba5bf2779f2fb724b2fcb69a0ffec143d99325b249590dc863",
+    "17-702_0": "5f6fb66d980064bec6d500837b00d67ed2528698ea89b1c7aabc5e7ddc38ff76",
+    "94-206": "d90509164fc40674f7236faced952290b33038571a6d1b1e9d65cf3d00d5d4ad",
+    "11-601_0": "3c5d318101800d0ebca4727c962df03eb6c4a2b0cf941a5daec519e0963397c0",
+    "84-902_1": "baf9198f13cc65bf049eefd46a804695212ce9eeef85a4c0f4e9040590c9bd6e",
 }
 
 
@@ -84,9 +106,11 @@ def read_pdf(path, number):
                 j = lines.index(number)
                 if lines[j:j+2] == [number, str(i)]:
                     del lines[j:j+2]
+                elif j and lines[j-1] == str(i):
+                    del lines[j-1:j+1]
             if number == "92-201" and lines[-1:] == [str(i)]:
                 lines.pop()
-            pages.append("\n".join(line for line in lines if not re.fullmatch(r"[_: ]+", line)))
+            pages.append("\n".join(line for line in lines if not re.fullmatch(r"[_: ]+|[-]{20,}\u00ad?|`", line)))
     return "\n\n".join(pages)
 
 
@@ -132,7 +156,7 @@ def main():
                               constitutional=True, links=references(body), url=url))
     batch = dict(state="ca", kind="ag", site=SITE, official=True, terms=SITE + "/conditions",
                  credit="California Department of Justice · Original PDF (check extracted text against the PDF)",
-                 reuse="approved", reviewed="2026-12-20", documents=documents)
+                 reuse="approved", reviewed="2026-12-21", documents=documents)
     DEST.parent.mkdir(exist_ok=True)
     DEST.write_text(json.dumps(batch, ensure_ascii=False), encoding="utf8")
     print(f"{len(documents)} reviewed California opinions")

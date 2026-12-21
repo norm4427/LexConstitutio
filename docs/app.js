@@ -3517,8 +3517,25 @@
           <dt>Areas</dt><dd>${s.tags.map(t => `<a class="tag" href="${hashFor('statutes', { tag: t })}">${esc(statTagName(t))}</a>`).join(' ')}</dd>
         </dl></div>
         ${related.length ? `<div class="panel"><h4>Related statutes</h4><ul class="mini-list">${related.map(x => `<li><a class="t" href="#/statutes/${esc(x.id)}">${esc(x.n)}</a><div class="m">${fmt(x.cases.length)} cases</div></li>`).join('')}</ul></div>` : ''}
+        <div class="panel" id="stat-doctrines" hidden></div>
       </aside></div></div>`;
     mountFollow(app.querySelector('.article .actions'), 's', s.id, s.n);
+    // Doctrines whose cases construe this statute (docs/data/doctrine-statutes.js, reverse of doctrine pages)
+    Promise.all([loadData('doctrine-statutes', 'DOCTRINE_STATUTES'), loadData('doctrines-index', 'DOCTRINES_INDEX')]).then(([DS, DI]) => {
+      const host = document.getElementById('stat-doctrines');
+      if (!host || !DS || !DS.d || !DI || !DI.d) return;
+      const dname = new Map(DI.d.map(r => [r[0], r[1]]));
+      const hits = [];
+      for (const [did, rows] of Object.entries(DS.d)) {
+        const m = rows.find(r => r[0] === s.id);
+        if (m && dname.has(did)) hits.push([did, dname.get(did), (m[3] || []).length]);
+      }
+      if (!hits.length) return;
+      hits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
+      host.hidden = false;
+      host.innerHTML = `<h4>Doctrines</h4><div class="tags" style="margin-bottom:6px">${hits.map(([did, nm]) => `<a class="tag" href="#/doctrines/${esc(did)}">${esc(nm)}</a>`).join('')}</div>
+        <p class="attrib" style="margin:6px 0 0">Constitutional doctrines whose landmark cases construe this statute.</p>`;
+    }).catch(() => {});
     // more notes of decisions: opinions whose text names the statute (statute-notes.js, found by string matching)
     loadData('statute-notes', 'STATUTE_NOTES').then(N => {
       const rows = (N.s[s.id] || []).map(([cid, k]) => [caseById.get(cid), k]).filter(r => r[0]);
@@ -3968,6 +3985,7 @@
       loadScriptOnce('app-clause-commentary.js').then(() => window.LexClauseCommentary && LexClauseCommentary.mount(clause.id)).catch(() => {});   // Outside commentary links (Founders' Constitution & NCC)
       loadScriptOnce('app-authority-statements.js').then(() => window.LexAuthorityStatements && LexAuthorityStatements.mount(clause.id)).catch(() => {});   // House constitutional authority statements (since 2011)
       loadScriptOnce('app-proposed-amendments.js').then(() => window.LexProposedAmendments && LexProposedAmendments.mount(clause.id, clause.unit)).catch(() => {});   // Proposed amendments & state ratification dates
+      loadScriptOnce('app-state-counterparts.js').then(() => window.LexStateCounterparts && LexStateCounterparts.mount(clause.id)).catch(() => {});   // State constitutions in 1791 & 1868
       loadScriptOnce('app-clause-hub.js').then(() => window.LexClauseHub && LexClauseHub.mount(clause.id)).catch(() => {});   // Connected: doctrines, splits, pending cases, early laws
       mountFollow(app.querySelector('#ac-panel .ac-panel-head'), 'k', clause.id, clause.name);
     }

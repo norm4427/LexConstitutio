@@ -17,14 +17,14 @@
 .cit-note { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--ink-2); line-height: 1.5; }
 #case-citing { margin-bottom: 18px; }
 .cit-sort { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 12.5px; color: var(--ink-2); }
-.cit-sort button { font: inherit; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink); cursor: pointer; }
+.cit-sort button { font: inherit; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink); cursor: pointer; white-space: nowrap; }
 .cit-sort button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .cit-list { list-style: none; margin: 0; padding: 0; }
 .cit-row { padding: 8px 0; border-top: 1px solid var(--line); }
 .cit-row-h { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .cit-row-h .t { font-weight: 600; }
 .cit-cite { font-size: 12.5px; color: var(--ink-2); }
-.cit-lab { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 5px; background: var(--bg-sunk); color: var(--ink-2); }
+.cit-lab { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 5px; background: var(--bg-sunk); color: var(--ink-2); white-space: nowrap; }
 .cit-l-o, .cit-l-l { background: #d9730d1f; color: #a85509; } .cit-l-q { background: #c9a4002b; color: #7d6500; } .cit-l-f { background: #2e7d3220; color: #2e7d32; }
 .cit-dp { font-size: 12px; color: var(--ink-2); margin-left: auto; }
 .cit-det summary { cursor: pointer; font-size: 12.5px; color: var(--accent); margin-top: 3px; }
