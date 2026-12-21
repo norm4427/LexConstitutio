@@ -10,6 +10,7 @@ global.window = { addEventListener() {} };
 global.document = undefined;
 require('../docs/app-writer-cite.js');
 require('../docs/app-writer.js');
+require('../docs/app-writer-check.js');
 const W = window.LexWriterCite, T = window.LexWriter._test;
 
 const src = {
@@ -95,4 +96,29 @@ assert.equal(T.loadDraft(d.id).title, 'A Note');
 T.removeDraft(d.id);
 assert.equal(T.listDrafts().length, 0);
 assert.equal(store.has('cl-draft:' + d.id), false);
+// journal names in Bluebook form (T13): the site's table first, then the hand list, then words and spacing (rule 6.1(a))
+const J = (id, n, ab) => W.journal(id, n, ab).jn;
+assert.equal(J('hlr', 'Harvard Law Review', 'Harv. L. Rev.'), 'Harv. L. Rev.');
+assert.equal(J('pajcl', 'University of Pennsylvania Journal of Constitutional Law'), 'U. Pa. J. Const. L.');
+assert.equal(J('x-bulrev', 'B.U.L. Rev.'), 'B.U. L. Rev.');
+assert.equal(J('x-cathulrev', 'Cath. U.L. Rev.'), 'Cath. U. L. Rev.');
+assert.equal(J('x-geowashlrev', 'Geo. Wash. L.Rev.'), 'Geo. Wash. L. Rev.');
+assert.equal(J('x-hastingslj', 'Hastings law journal'), 'Hastings L.J.');
+assert.equal(J('x-amjlegalhist', 'The American Journal of Legal History'), 'Am. J. Legal Hist.');
+assert.equal(J('x-lawsocrev', 'Law &amp; Society Review'), "Law & Soc'y Rev.");
+assert.equal(W.journal('x-arizlrev', 'The William & Mary Law School Scholarship Repository (William & Mary)').warn, 'journal');
+
+// the check: pin ranges, pins outside the case, quotations before a marker
+const K = window.LexWriterCheck._test;
+assert.deepEqual(K.pinPages('560-61'), [560, 561]);
+assert.deepEqual(K.pinPages('518–519'), [518, 519]);
+assert.equal(K.pinPages('slip op. at 5'), null);
+const V = K.volumes({ n: [['a', 'A v. B', '549 U.S. 497', 2007], ['b', 'C v. D', '549 U.S. 561', 2007], ['c', 'E v. F', '549 U.S. 1', 2006]] });
+assert.deepEqual(V.get('549'), [1, 497, 561]);
+assert.equal(K.pinOutside('549 U.S. 497', '518', V), '');
+assert.equal(K.pinOutside('549 U.S. 497', '561', V), '');   // the next case may begin on the page this one ends
+assert.match(K.pinOutside('549 U.S. 497', '570', V), /past where the case ends/);
+assert.match(K.pinOutside('549 U.S. 497', '490', V), /before the case begins/);
+assert.equal(K.quotesBefore('States are, as the Court put it, \u201cnot normal litigants.\u201d'), 'not normal litigants.');
+assert.equal(K.quotesBefore('No quotation here.'), '');
 console.log('article-writer: ok');

@@ -108,3 +108,18 @@
   .wr-pane { position: static; max-height: none; max-width: none; }
   .wr-ed p { text-align: left; }
 }
+
+/* Check view (app-writer-check.js) */
+.wr-ck { max-width: 880px; margin: 0 auto; padding: 8px 0 48px; display: flex; flex-direction: column; gap: 18px; }
+.wr-ck h2 { font: 600 20px var(--serif); margin: 0 0 8px; }
+.wr-ck-sum { margin: 0; font: 600 16px var(--sans); border-radius: 10px; padding: 10px 14px; }
+.wr-ck-sum.bad { background: var(--wr-warn-bg); color: var(--wr-warn); }
+.wr-ck-sum.ok { background: var(--bg-sunk); color: var(--ink); }
+.wr-ck-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.wr-ck-list li { background: var(--bg-elev); border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.wr-ck-list li.bad { border-left-color: var(--wr-warn); }
+.wr-ck-list .t { font: 15px/1.45 var(--serif); }
+.wr-ck-list .m { font-size: 13px; color: var(--ink-2); }
+.wr-ck-list .a { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 2px; }
+.wr-ck-list label { font-size: 12.5px; color: var(--ink-3); display: inline-flex; gap: 6px; align-items: center; }
+.wr-ck-list input { width: 80px; font: 14px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px; min-height: 32px; padding: 0 8px; }

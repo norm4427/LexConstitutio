@@ -476,7 +476,7 @@ Run `node tests/analogues.cjs` after `build_analogues.py` or a change to docs/ap
 
 Run `node tests/research-projects.cjs` after changing docs/app-projects.js: it checks the tag rules (the same as highlight tags), where tags are stored (cl-tags, and on highlights in cl-hl:<doc>) and that the research backup check refuses links outside the site and malformed tags.
 
-Run `node tests/article-writer.cjs` after changing docs/app-writer.js or docs/app-writer-cite.js (the article writer, #/write): it checks the Bluebook forms in footnotes (full, Id., short case form within five footnotes, supra for articles, slip opinions, signals), the parentheticals and pin pages taken from opinion text, and the draft store.
+Run `node tests/article-writer.cjs` after changing docs/app-writer.js or docs/app-writer-cite.js (the article writer, #/write): it checks the Bluebook forms in footnotes (full, Id., short case form within five footnotes, supra for articles, slip opinions, signals), the parentheticals and pin pages taken from opinion text, the draft store, Bluebook journal names (T13) and the Check view's pin and quotation helpers.
 
 ### Scholarly citation trends
 
