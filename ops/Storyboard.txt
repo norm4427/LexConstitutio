@@ -61,7 +61,7 @@ files. Claude Code also has the state administrative code builds queued, so item
    laws (analogues.js), Supreme Court decisions and overrulings (overruled.js), test changes (doctrine-evolution.js),
    splits opened and closed (splits.js) and article counts. Read only; one small sharded file per clause or doctrine.
    Show it as a Timeline panel on the clause hub (app-clause-hub.js) and the doctrine page (app-doctrines.js), each entry
-   linking to its record. Status: ready to start
+   linking to its record. Status: branch antigravity/timelines pushed (ready for PR)
 31. Subject crosswalk, first draft (antigravity/subject-crosswalk): the site's subject systems don't know about each other:
    Supreme Court Database issues (issues.js), the 125 research doctrines, learning doctrine and Guide topics, Corner topics,
    case tags, article topics, state issues (state-issues.js) and rights questions (rights.js). Write a machine-suggested
