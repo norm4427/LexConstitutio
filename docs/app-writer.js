@@ -163,9 +163,17 @@
     const k = fnv(id);
     return loadData('art/' + k, 'ART_S_' + k).then(S => (S && S[id]) || null).catch(() => null);
   }
+  // journal names in Bluebook form: the site's table for the main journals, else app-writer-cite.js (T13 words and spacing)
   function articleSource(a) {
-    return { k: 'a', id: a.id, au: a.a || [], t: a.t || '', v: a.v || '', j: a.j || '', jn: (C().journalAbbr && C().journalAbbr(a.j)) || C().journalName(a.j) || '', fp: a.fp || '', y: a.y || '' };
+    const J = CITE().journal(a.j, C().journalName(a.j), C().journalAbbr && C().journalAbbr(a.j));
+    const x = { k: 'a', id: a.id, au: a.a || [], t: a.t || '', v: a.v || '', j: a.j || '', jn: J.jn, fp: a.fp || '', y: a.y || '' };
+    if (J.warn) x.jwarn = 1;
+    // a first page found later in OpenAlex (scripts/first_page_backfill.py) for an article whose record has none
+    const F = window.FIRST_PAGES && FIRST_PAGES.fp;
+    if (!x.fp && F && F[a.id]) { x.fp = F[a.id]; x.fpFrom = 'openalex'; }
+    return x;
   }
+  const firstPages = () => window.FIRST_PAGES ? Promise.resolve(window.FIRST_PAGES) : loadData('first-pages', 'FIRST_PAGES').catch(() => null);
   const srcKey = x => (x.k === 'c' ? 'c:' : 'a:') + x.id;
   const srcHref = x => x.k === 'c' ? '#/case/' + x.id : '#/article/' + encodeURIComponent(x.id);
 
@@ -657,6 +665,7 @@
           const texts = LexAsk._texts ? await LexAsk._texts(hits.map(r => r.pid)).catch(() => ({})) : {};
           if (tok !== searchTok) return;
           const arts = await Promise.all(hits.map(r => r.d.k === 'a' ? articleRecord(r.d.r[0]) : null));
+          if (arts.some(a => a && !a.fp)) await firstPages();
           hits.forEach((r, i) => {
             if (r.d.k === 'c') { const row = r.c || rows.find(x => x[0] === r.d.r[0]); if (row) add({ row, sum: texts[r.pid], lab: window.RS_META ? RS_META.labels[RS_META.L[r.pid]] : '' }); }
             else if (arts[i]) add({ art: arts[i] });
@@ -688,7 +697,8 @@
           if (x.k === 'c') body = (r.sum ? `<p class="wr-info"><b>${esc(r.lab || 'Summary')}</b>${esc(r.sum.length > 700 ? r.sum.slice(0, 699) + '…' : r.sum)}</p>` : '')
             + `<div class="wr-pas-box" data-pas="${esc(x.id)}"><p class="wr-muted">Looking for passages in the opinion…</p></div>`;
           else body = (r.art.ab ? `<p class="wr-info"><b>${r.art.abx ? 'Summary' : 'Abstract'}</b>${esc(r.art.ab.length > 900 ? r.art.ab.slice(0, 899) + '…' : r.art.ab)}</p>` : '')
-            + (!x.fp ? '<p class="wr-wbox">The site’s record has no first page for this article, so its footnote leaves a blank to fill in before you export.</p>' : '')
+            + (!x.fp ? '<p class="wr-wbox">The site’s record has no first page for this article, so its footnote leaves a blank to fill in before you export.</p>'
+              : x.fpFrom ? '<p class="wr-muted">The first page comes from OpenAlex, not the journal: the Check view lists it so you can confirm it against the article.</p>' : '')
             + (r.art.pdf ? `<p class="wr-muted">To quote the article itself, <a href="#/pdf?u=${encodeURIComponent(r.art.pdf)}&t=${encodeURIComponent(x.t)}" target="_blank" rel="noopener">open its PDF</a>: select a passage there and choose Copy quote, which keeps the page.</p>` : '');
         }
         return `<article class="wr-card" data-i="${i}"><div class="wr-kind"><span>${x.k === 'c' ? 'Supreme Court' : 'Article'}${x.year || x.y ? ' · ' + esc(x.year || x.y) : ''}</span>${nums ? `<span class="wr-badge">Cited · ${nums.length > 1 ? 'nn.' : 'n.'} ${nums.join(', ')}</span>` : ''}</div>
@@ -803,12 +813,17 @@
     drawResults('');
     addEventListener('beforeunload', save);
     addEventListener('hashchange', function leave() { removeEventListener('beforeunload', save); clearTimeout(saveTimer); save(); }, { once: true });
-    return { st, ed, notesEl, sync, save, insert, undoIns, search, drawCites, addView, show, onShow, citeOrder: () => citeOrder, order: () => order, projectData, app };
+    function goNote(fid) { show('write'); const n = noteEl(fid); if (!n) return; n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1400); const f = n.querySelector('.wr-ntext'); if (f) f.focus({ preventScroll: true }); }
+    function goMarker(fid) { show('write'); backTo(fid); }
+    return { st, ed, notesEl, sync, save, insert, undoIns, search, drawCites, addView, show, onShow, citeOrder: () => citeOrder, order: () => order, projectData, app,
+      goNote, goMarker, noteText, caseIndex, opinion, srcHref, toast, schedule };
   }
 
+  const EXTRAS = ['app-writer-check.js'];   // the cite and quote check; each adds a view through LexWriter.extend
   function view(app, seg) {
-    if (!window.LexWriterCite) {
-      return C().loadScriptOnce('app-writer-cite.js').then(() => view(app, seg));
+    if (!window.LexWriterCite || !view.extras) {
+      return Promise.all([C().loadScriptOnce('app-writer-cite.js'), ...EXTRAS.map(f => C().loadScriptOnce(f).catch(() => null))])
+        .then(() => { view.extras = true; return view(app, seg); });
     }
     if (live) { try { live.save(); } catch (e) { /* page already gone */ } live = null; }
     if (seg && seg[1]) viewDraft(app, decodeURIComponent(seg[1])); else viewList(app);

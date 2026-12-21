@@ -144,5 +144,62 @@
     const role = { dissent: 'dissenting', concurrence: 'concurring', part: 'concurring in part and dissenting in part' }[k];
     return role ? `(${last}, ${title}, ${role})` : '';
   }
-  window.LexWriterCite = { SIGNALS, render, plain, html, text, tidy, caseShort, articleShort, authorList, opinionParen, repOf };
+  /* Journal names in Bluebook form (table T13) for the journals the site's ABBR table (app.js) doesn't cover. HAND holds the
+     harvested journals, checked against T13; other names (mostly journals of cited works, many already abbreviated, in
+     different hands) go through the word table and the spacing rule (6.1(a)): adjacent single capitals close up, except
+     that a capital standing for a place or institution stays apart from J., L. and Q. ("B.U. L. Rev.", "Cath. U. L. Rev."). */
+  const HAND = {
+    pajcl: 'U. Pa. J. Const. L.', falr: 'First Amend. L. Rev.', bclr: 'B.C. L. Rev.', depaullr: 'DePaul L. Rev.', villlr: 'Vill. L. Rev.',
+    hastlj: 'Hastings L.J.', neblr: 'Neb. L. Rev.', gwlr: 'Geo. Wash. L. Rev.', wvlr: 'W. Va. L. Rev.', alblr: 'Alb. L. Rev.',
+    cplpej: "Cardozo Pub. L. Pol'y & Ethics J.", naalj: "J. Nat'l Ass'n Admin. L. Judges", shlj: 'Seton Hall Legis. J.',
+    ajj: 'Am. J. Juris.', slupl: 'St. Louis U. Pub. L. Rev.', pittlr: 'U. Pitt. L. Rev.', buflr: 'Buff. L. Rev.', cinlr: 'U. Cin. L. Rev.',
+    trolp: 'Tex. Rev. L. & Pol.', kanlr: 'U. Kan. L. Rev.', arklr: 'Ark. L. Rev.', bulr: 'B.U. L. Rev.', stjlpp: "U. St. Thomas J.L. & Pub. Pol'y",
+    houslr: 'Hous. L. Rev.', hjl: 'Harv. J. on Legis.', scer: 'Sup. Ct. Econ. Rev.', connlr: 'Conn. L. Rev.', hamjpl: 'Hamline J. Pub. L.',
+    jlpol: 'J.L. & Pol.', adminlr: 'Admin. L. Rev.', gjlpp: "Geo. J.L. & Pub. Pol'y", templr: 'Temp. L. Rev.'
+  };
+  const WORDS = {
+    Law: 'L.', Review: 'Rev.', Journal: 'J.', Quarterly: 'Q.', University: 'U.', American: 'Am.', Political: 'Pol.', Politics: 'Pol.',
+    Science: 'Sci.', Social: 'Soc.', Society: "Soc'y", Historical: 'Hist.', History: 'Hist.', Economic: 'Econ.', Economics: 'Econ.',
+    Administrative: 'Admin.', Constitutional: 'Const.', Criminal: 'Crim.', Public: 'Pub.', Policy: "Pol'y", International: "Int'l",
+    Comparative: 'Compar.', Business: 'Bus.', Technology: 'Tech.', Environmental: "Env't", Human: 'Hum.', Rights: 'Rts.', Civil: 'Civ.',
+    Commentary: 'Comment.', Legislation: 'Legis.', Legislative: 'Legis.', Education: 'Educ.', Educational: 'Educ.', Annual: 'Ann.',
+    Bulletin: 'Bull.', Labor: 'Lab.', Psychology: 'Psych.', Medical: 'Med.', Research: 'Rsch.', Modern: 'Mod.', State: 'St.', Federal: 'Fed.',
+    Jurisprudence: 'Juris.', Association: "Ass'n", National: "Nat'l", Municipal: 'Mun.', Legal: 'Legal', Institute: 'Inst.',
+    Boston: 'B.', Michigan: 'Mich.', Columbia: 'Colum.', Chicago: 'Chi.', Pennsylvania: 'Pa.', Virginia: 'Va.', Minnesota: 'Minn.',
+    Harvard: 'Harv.', Stanford: 'Stan.', Georgetown: 'Geo.', Nebraska: 'Neb.', Kentucky: 'Ky.', Maryland: 'Md.', Marquette: 'Marq.',
+    Villanova: 'Vill.', Buffalo: 'Buff.', Wyoming: 'Wyo.', Pacific: 'Pac.', Texas: 'Tex.', Carolina: 'C.', North: 'N.', South: 'S.',
+    West: 'W.', Southern: 'S.', Western: 'W.', Indiana: 'Ind.', Iowa: 'Iowa', Ohio: 'Ohio', Pittsburgh: 'Pitt.', Cincinnati: 'Cin.',
+    Washington: 'Wash.', George: 'Geo.', Florida: 'Fla.', Georgia: 'Ga.', California: 'Calif.', Southwestern: 'Sw.', Northwestern: 'Nw.',
+    Supreme: 'Sup.', Court: 'Ct.', Catholic: 'Cath.', Missouri: 'Mo.', Louisiana: 'La.', Arkansas: 'Ark.', Kansas: 'Kan.', Albany: 'Alb.',
+    Houston: 'Hous.', Temple: 'Temp.', Hastings: 'Hastings'
+  };
+  const NONENTITY = new Set(['J.', 'L.', 'Q.']);
+  function spaceAbbr(s) {
+    s = String(s || '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    s = s.replace(/\.(?=[A-Z][a-z'])/g, '. ').replace(/\b([A-Z])\.(?=[A-Z]\.)/g, '$1. ');   // "L.Rev." -> "L. Rev."; "U.L." -> "U. L."
+    const tk = s.split(' '), out = [];
+    for (const t of tk) {
+      const p = out[out.length - 1];
+      const single = x => /^(?:[A-Z]\.)+$/.test(x);
+      if (p && single(t) && single(p)) {
+        const pEnt = !NONENTITY.has(p.slice(-2)), tEnt = !NONENTITY.has(t);
+        if (pEnt === tEnt) { out[out.length - 1] = p + t; continue; }
+      }
+      out.push(t);
+    }
+    return out.join(' ').replace(/ L\. Rev$/, ' L. Rev.');
+  }
+  function journal(id, name, siteAbbr) {
+    if (siteAbbr) return { jn: siteAbbr, warn: '' };
+    if (HAND[id]) return { jn: HAND[id], warn: '' };
+    let n = String(name || '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    if (!n) return { jn: '', warn: 'journal' };
+    // names that are a repository's or another publication's, not this journal's
+    const odd = /Repository|eCommons|bepress|Revista|Ecolog|Physics/i.test(n);
+    n = n.replace(/^The /, '').replace(/:.*$/, '');
+    // T13 keeps "Law" whole when it opens the name ("Law & Soc'y Rev.")
+    const words = n.split(' ').map((w, i) => { const c = w[0] ? w[0].toUpperCase() + w.slice(1) : w; if (i === 0 && c === 'Law') return c; return WORDS[c] || (/^(of|on|and|for|the)$/i.test(w) ? (/^and$/i.test(w) ? '&' : '') : w); }).filter(Boolean);
+    return { jn: spaceAbbr(words.join(' ')), warn: odd ? 'journal' : '' };
+  }
+  window.LexWriterCite = { SIGNALS, render, plain, html, text, tidy, caseShort, articleShort, authorList, opinionParen, repOf, journal, spaceAbbr };
 })();
