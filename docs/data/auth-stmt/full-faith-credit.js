@@ -1,0 +1,1 @@
+window.AUTH_STMT_C=window.AUTH_STMT_C||{};window.AUTH_STMT_C["full-faith-credit"]={"id":"full-faith-credit","total":1,"laws":[[117,"H.R. 8404","Pub. L. 117-228","2022-12-13","Respect for Marriage Act"]]};

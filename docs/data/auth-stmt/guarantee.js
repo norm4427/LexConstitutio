@@ -1,0 +1,1 @@
+window.AUTH_STMT_C=window.AUTH_STMT_C||{};window.AUTH_STMT_C["guarantee"]={"id":"guarantee","total":1,"laws":[[118,"H.R. 4467","Pub. L. 118-171","2024-12-23","DHS Border Services Contracts Review Act"]]};

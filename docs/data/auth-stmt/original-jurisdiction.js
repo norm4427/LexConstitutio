@@ -1,0 +1,1 @@
+window.AUTH_STMT_C=window.AUTH_STMT_C||{};window.AUTH_STMT_C["original-jurisdiction"]={"id":"original-jurisdiction","total":2,"laws":[[114,"H.R. 6130","Pub. L. 114-308","2016-12-16","Holocaust Expropriated Art Recovery Act of 2016"],[114,"H.R. 6477","Pub. L. 114-319","2016-12-16","Foreign Cultural Exchange Jurisdictional Immunity Clarification Act"]]};

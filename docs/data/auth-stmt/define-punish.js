@@ -1,0 +1,1 @@
+window.AUTH_STMT_C=window.AUTH_STMT_C||{};window.AUTH_STMT_C["define-punish"]={"id":"define-punish","total":1,"laws":[[112,"H.R. 1560","Pub. L. 112-157","2012-08-10","To amend the Ysleta del Sur Pueblo and Alabama and Coushatta Indian Tribes of Texas Restoration Act to allow the Ysleta del Sur Pueblo Tribe to…"]]};
