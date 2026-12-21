@@ -127,6 +127,11 @@ a.code-title:hover { border-color: var(--accent); }
 .code-hold h4 { margin: 0 0 4px; font-size: 14px; }
 .code-hold h4 small { font-weight: 400; color: var(--ink-3); }
 .code-hold p { margin: 4px 0; }
+.code-curated { margin: 12px 0; padding: 14px 16px; }
+.code-curated-blurb { margin: 0 0 8px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.code-curated-cases summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); }
+.code-curated-cases ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.55; }
+.code-curated-cases li { margin-bottom: 3px; }
 
 /* Contents side panel on section pages */
 .code-toc-btn { font: 600 13px var(--sans, inherit); color: var(--ink-2); background: var(--paper-2, transparent); border: 1px solid var(--line-2); border-radius: 6px; padding: 3px 9px; margin-right: 10px; cursor: pointer; }

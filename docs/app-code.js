@@ -694,6 +694,7 @@
         ${s.st ? `<div class="code-status">${esc({ repealed: 'Repealed', transferred: 'Transferred', omitted: 'Omitted', renumbered: 'Renumbered', reserved: 'Reserved', vacant: 'Vacant' }[s.st] || s.st)}${s.st === 'transferred' || s.st === 'renumbered' ? ': see the note below for where it went' : ''}</div>` : ''}
         ${flagHtml(UNC(t, k))}
         ${tab === 'text' ? holdHtml((window.USC_HOLD || {})[`${t}/${k}`]) : ''}
+        <div id="code-curated"></div>
         <div class="publine">${[cr ? RULES[cr[1]][1] : J ? (J.codes ? ((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + (meta.h || '')) : /cons$/.test(t) ? (meta.h || '') : `${J.name}, ${J.tl || 'Title'} ${J.num}, ${meta.h || ''}`) : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${hDate(enacted[1])}`, lastAm && lastAm[1] && `${HL ? 'latest action' : 'last amended'} ${hDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}${tab === 'text' && window.LexFocus ? LexFocus.button() : ''}</div>
         <div class="seg code-tabs" role="tablist">${tabs.map(([id, lab]) => `<a role="tab" aria-selected="${tab === id}" class="${tab === id ? 'on' : ''}" href="${secHref(t, k, sub, id === 'text' ? undefined : id)}">${lab}</a>`).join('')}</div>
         <div id="code-pane"></div>
@@ -722,6 +723,7 @@
       </aside></div></div>`;
     if (!J && !cr) mountSplits(document.getElementById('code-splits'), t, k);
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
+    mountCurated(t, k, gov, cr, J);
     mountToc(O, f, t, k, L);
     if (tab === 'text' && window.LexFocus) {
       const col = app.querySelector('.code-sec > div');
@@ -758,6 +760,44 @@
         ${rows.length > 5 ? `<a class="link-arrow" href="${hashFor('splits', { u: key })}">All ${fmt(rows.length)} →</a>` : ''}
         <p class="muted-line code-splits-src">Courts of appeals that disagree on a question ${acts.length ? 'citing this section or about the Act it begins' : 'citing this section'}, from their published opinions; questions summarized by AI.</p>`;
       el.hidden = false;
+    }).catch(() => {});
+  }
+  function mountCurated(t, k, gov, cr, J) {
+    if (cr || J || !gov) return;
+    const host = document.getElementById('code-curated');
+    if (!host) return;
+    const here = location.hash;
+    C.loadData('statutes', 'STATUTES').then(ST => {
+      if (location.hash !== here || !host.isConnected) return;
+      const list = (ST && ST.statutes) || [];
+      const sp = list.find(x => x.link && x.link.url === gov);
+      if (!sp) return;
+      const cids = sp.cases || [];
+      const draw = cmap => {
+        if (location.hash !== here || !host.isConnected) return;
+        const top = cids.slice(0, 8).map(cid => {
+          const r = cmap.get(cid);
+          return `<li><a href="#/case/${esc(cid)}">${esc(r ? r[1] : cid)}</a>${r && r[2] ? ` <span class="muted-line">${esc(r[2])}${r[3] ? ` (${esc(r[3])})` : ''}</span>` : ''}</li>`;
+        }).join('');
+        const src = sp.wiki && sp.wiki.url
+          ? `Summary from Wikipedia (<a href="${esc(sp.wiki.url)}" target="_blank" rel="noopener">${esc(sp.wiki.title || sp.n)}</a>, CC BY-SA 4.0). `
+          : '';
+        host.innerHTML = `<section class="code-curated panel" aria-label="Curated statute overview">
+          <h4>${esc(sp.n)} · Overview &amp; landmark cases</h4>
+          ${sp.blurb ? `<p class="code-curated-blurb">${esc(sp.blurb)}</p>` : ''}
+          ${cids.length ? `<details class="code-curated-cases"><summary>Landmark Supreme Court cases (${fmt(cids.length)})</summary><ul>${top}</ul>${cids.length > 8 ? `<p class="muted-line" style="margin:6px 0 0"><a href="#/statutes/${esc(sp.id)}">See all ${fmt(cids.length)} cases →</a></p>` : ''}</details>` : ''}
+          <p class="attrib" style="margin:8px 0 0">${src}<a href="#/statutes/${esc(sp.id)}">Full curated statute page →</a></p>
+        </section>`;
+      };
+      if (!cids.length) return draw(new Map());
+      const fromLite = window.SCOTUS_LITE || window.SCOTUS;
+      if (fromLite && fromLite.cases) {
+        const m = new Map(fromLite.cases.map(c => [c.id, [c.id, c.n, c.cit || '', c.y || '']]));
+        return draw(m);
+      }
+      C.loadData('caseindex', 'CASE_INDEX').then(CI => {
+        draw(new Map(((CI && CI.n) || []).map(r => [r[0], r])));
+      }).catch(() => draw(new Map()));
     }).catch(() => {});
   }
   /* Contents side panel on section pages: the title's outline, opened at the current section. Open/closed is remembered;
