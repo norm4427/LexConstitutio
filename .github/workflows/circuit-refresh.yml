@@ -48,6 +48,7 @@ jobs:
           path: |
             data/raw/circuits/daily
             data/raw/circuits/shards
+            data/raw/circuits/certscore
           key: circuit-raw-${{ github.run_id }}
           restore-keys: circuit-raw-
       - name: Read the feeds
@@ -63,10 +64,13 @@ jobs:
             sh scripts/stamp.sh && python scripts/fix_text.py
           fi
           echo "---- changed:"; git status --porcelain | head -40
+      - name: Supreme Court review score
+        run: |   # rescore #/circuits/watchlist with the model in docs/data/cert-score.js (scripts/build_cert_score.py; the fit runs on the PC)
+          python -u scripts/build_cert_score.py --score || echo "cert score skipped"
       - name: Commit and push
         if: env.COMMIT == 'yes'
         run: |
-          P="docs/index.html docs/data/asof.js docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/sx"
+          P="docs/index.html docs/data/asof.js docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/sx docs/data/cert-score.js"
           git add -- $P
           if git diff --cached --quiet; then echo "no index changes"; exit 0; fi
           git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds" -- $P
@@ -79,6 +83,7 @@ jobs:
           path: |
             data/raw/circuits/daily
             data/raw/circuits/shards
+            data/raw/circuits/certscore
           key: circuit-raw-${{ github.run_id }}
       - name: Drop older caches
         if: always() && env.COMMIT == 'yes'
