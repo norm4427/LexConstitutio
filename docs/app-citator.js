@@ -130,7 +130,7 @@
           <input type="search" class="input cit-q" data-q placeholder="Words in the case name or passage" value="${esc(st.q || '')}" aria-label="Words in the case name or passage"></div>
       </div>
       <div class="cit-sort"><span>Sort by</span>${btn('depth', 'Depth of discussion')}${btn('date', 'Newest')}${btn('old', 'Oldest')}
-        <span class="cit-tools"><button type="button" data-view="grid" aria-expanded="${st.view === 'grid'}">${st.view === 'grid' ? 'Hide grid' : 'Grid by court and decade'}</button><button type="button" data-csv>Download CSV</button></span></div>
+        <span class="cit-tools"><button type="button" class="btn btn-ghost btn-sm" data-view="grid" aria-expanded="${st.view === 'grid'}">${st.view === 'grid' ? 'Hide grid' : 'Grid by court and decade'}</button><button type="button" class="btn btn-ghost btn-sm" data-csv>Download CSV</button></span></div>
       <div class="cit-grid-box"${st.view === 'grid' ? '' : ' hidden'}></div>
       <p class="cit-count" role="status">${filtered ? `${fmt(shown.length)} of ${fmt(rows.length)} listed decisions match. <button type="button" class="linklike" data-clear>Clear filters</button>` : ''}</p>
       <ul class="cit-list">${shown.map(r => {

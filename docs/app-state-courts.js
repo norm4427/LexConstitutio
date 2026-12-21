@@ -136,7 +136,7 @@
 
   /* #/state-court/<st>/<year>/<id>?tab=opinion|cited|authorities */
   function viewCase(st, y, id, params) {
-    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     const dec = decOf(y);
     Promise.all([loadCourts(), loadDecade(st, dec), loadCite(st, dec), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] }))]).then(([, L, CT, S]) => {
       const o = court(st), e = L.find(x => String(x.i) === String(id));
@@ -158,7 +158,7 @@
         <h1>${esc(e.n)}</h1>
         <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(o.name)} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · No. ' + esc(e.no) : ''}</div>
         <div class="case-acts" id="sc-cite"></div>
-        <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
+        <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
           <dl class="kv cc-meta">
             ${e.a && e.a !== 'Per curiam' ? `<dt>Opinion by</dt><dd>${esc(e.a)}</dd>` : ''}
@@ -200,7 +200,7 @@
       let opShown = false;
       const showTab = k => {
         app.querySelectorAll('.case-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
-        app.querySelectorAll('.case-tabs [data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
+        app.querySelectorAll('.case-tabs [data-tab]').forEach(a => { const on = a.dataset.tab === k; a.classList.toggle('on', on); a.setAttribute('aria-selected', String(on)); });
         app.querySelector('.article').classList.toggle('article-wide', !!k);
         if (k === 'opinion' && !opShown) {
           opShown = true;

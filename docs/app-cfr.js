@@ -186,7 +186,7 @@
           <div id="cfr-more"></div>
           <p class="code-hold" id="cfr-stale" hidden></p>
           ${secList}${pager}
-          <div class="usc-text" id="cfr-text"><p class="muted-line">Loading…</p></div>
+          <div class="usc-text" id="cfr-text"><p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p></div>
           ${pager}
           <div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${partHref(t, prev[0])}">← Part ${esc(prev[0])}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${partHref(t, next[0])}">Part ${esc(next[0])} →</a>` : '<span></span>'}</div>
           <div class="cfr-links" id="cfr-links"></div>

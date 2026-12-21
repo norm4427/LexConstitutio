@@ -196,7 +196,7 @@
 
   function viewCase(court, y, id, params) {
     if (!COURTS[court]) return viewNF();
-    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     Promise.all([loadYear(court, y), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({})),
       loadScriptOnce(`data/ccit/${court}-${y}.js`).catch(() => {}), loadFlags()]).then(([L, S, JD]) => {
       const e = L.find(x => String(x.i) === String(id));
@@ -220,7 +220,7 @@
         ${up || ebf ? `<div class="tags cc-flags">${flagTags(e, ebf)}</div>` : ''}
         <div class="case-acts" id="cc-cite"></div>
         ${ccitFlag(rec, byId, href('later'))}
-        <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
+        <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
           <dl class="kv cc-meta">
             ${(e.pi || []).some(i => JD[i]) ? `<dt>Panel</dt><dd>${e.pi.map(judge).filter(Boolean).join(', ')}</dd>` : e.j ? `<dt>Panel</dt><dd>${esc(e.j)}</dd>` : ''}
@@ -263,7 +263,7 @@
       let opShown = false, toaShown = false;
       const showTab = k => {
         app.querySelectorAll('.case-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
-        app.querySelectorAll('.case-tabs [data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
+        app.querySelectorAll('.case-tabs [data-tab]').forEach(a => { const on = a.dataset.tab === k; a.classList.toggle('on', on); a.setAttribute('aria-selected', String(on)); });
         app.querySelector('.article').classList.toggle('article-wide', !!k);
         if (k === 'authorities' && !toaShown) {
           toaShown = true;
@@ -351,7 +351,7 @@
 
   /* #/splits?q=&kind=&st=&c= */
   function viewSplits(params) {
-    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     loadSplits().then(D => {
       const q = (params.get('q') || '').trim(), kind = params.get('kind') || '', stf = params.get('st') || '', cf = params.get('c') || '';
       // ?d=<doctrine> and ?cl=<clause slug or key>: the splits tagged with it (a doctrine takes in its narrower doctrines;
@@ -424,7 +424,7 @@
 
   /* #/split/<id> */
   function viewSplit(id) {
-    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     Promise.all([loadSplits(), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] }))]).then(([D, S]) => {
       const x = D.s.find(v => v.id === id);
       if (!x) return viewNF();
@@ -602,7 +602,7 @@
 
   /* #/circuits/judge/<personId>?con=1&rv=1: biography, service, counts and every opinion they wrote */
   function viewJudge(id, params) {
-    app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     Promise.all([loadJudges(), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({}))]).then(([JI, JD]) => {
       const r = JI.j[id];
       if (!r) return viewNF();

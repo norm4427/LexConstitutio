@@ -374,7 +374,7 @@
   const dvFlash = el => { if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.remove('dc-flash'); void el.offsetWidth; el.classList.add('dc-flash'); };
   function renderEvolution(body, d, params) {
     const tk = location.hash;
-    body.innerHTML = '<p class="dc-pending">Loading…</p>';
+    body.innerHTML = '<p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p>';
     loadData('doctrine-evolution', 'DOCTRINE_EVOLUTION').then(X => {
       if (location.hash !== tk) return;
       const r = X.d[d.id];
@@ -583,7 +583,7 @@
   }
 
   function renderJustices(body, D, d) {
-    body.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading the votes…</p></div>';
+    body.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading the votes…</p></div>';
     loadData('votes', 'VOTES').then(V => {
       if (!body.isConnected) return;
       const L = d.lab || {}, camps = d.camps;
