@@ -2873,6 +2873,12 @@
   }
 
   /* ------------------------------------------------------------ advanced doctrine */
+  /* Learning to the research doctrine pages (#/doctrines/<id>) that draw on a Guide topic or an Advanced doctrine section:
+     data/doctrine-learn.js (scripts/build_doctrine_learn.py, the doctrine pages' own Guide and section lists turned
+     around) with names and counts from data/doctrines-index.js. Resolves to [null, null] when either is missing. */
+  const doctrineLearn = () => Promise.all([loadData('doctrine-learn', 'DOCTRINE_LEARN'), loadData('doctrines-index', 'DOCTRINES_INDEX')]).catch(() => [null, null]);
+  const researchLinks = (ids, X) => (ids || []).map(id => X.d.find(d => d[0] === id)).filter(Boolean)
+    .map(d => `<a href="#/doctrines/${esc(d[0])}">${esc(d[1])}</a> <span class="muted">${fmt(d[4])} cases · ${fmt(d[5])} articles</span>`).join(' · ');
   function viewDoctrine(partId, secId) { withData([['advanced', 'ADVANCED'], ['quizzes', 'QUIZZES'], ['commentary', 'COMMENTARY']], (A, Q, C) => renderDoctrine(A, partId, secId, Q, C)); }
   // In-depth commentary from the Constitution Annotated (CRS, Library of Congress; public domain)
   function commentaryHtml(C, secId) {
@@ -2934,6 +2940,16 @@
     </div></div>`;
     const go = id => { const el = document.getElementById('sec-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     app.querySelectorAll('[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); history.replaceState(null, '', `#/doctrine/${p.id}/${a.dataset.sec}`); go(a.dataset.sec); }));
+    // the research doctrine pages that draw on each section (data/doctrine-learn.js, scripts/build_doctrine_learn.py)
+    doctrineLearn().then(([DL, X]) => {
+      if (!DL || !X) return;
+      for (const sec of p.sections) {
+        const ids = DL.a[`${p.id}/${sec.id}`], h = ids && app.querySelector(`#sec-${sec.id} .doc-h`);
+        if (!h || !h.isConnected || h.nextElementSibling?.classList.contains('doc-research')) continue;
+        const links = researchLinks(ids, X);
+        if (links) h.insertAdjacentHTML('afterend', `<p class="doc-research">Research page${ids.length > 1 ? 's' : ''}: ${links}</p>`);
+      }
+    });
     app.querySelector('[data-adv]').addEventListener('click', e => { e.preventDefault(); location.hash = '#/guide'; setTimeout(() => document.getElementById('advanced')?.scrollIntoView(), 300); });
     // case names in the doctrine text link to their case pages, as scripts/build_learn_links.py matched them (data/learn-links.js)
     { const tk = routeToken; loadData('learn-links', 'LEARN_LINKS').then(L => {
@@ -3042,6 +3058,7 @@
           <li><a class="t" href="${hashFor('impact', { topic: t.topics[0] })}">Most cited in this area</a><div class="m">Ranked by citations</div></li>
           ${t.wex ? `<li><a class="t" href="${esc(t.wex)}" target="_blank" rel="noopener">Cornell LII Wex entry ↗</a><div class="m">Legal encyclopedia</div></li>` : ''}
         </ul></div>
+        <div class="panel" id="guide-doctrines" hidden></div>
         <div class="panel"><h4>All beginner topics</h4><ul class="mini-list toc">${G.topics.map(x => `<li><a class="t ${x.id === id ? 'cur' : ''}" href="#/guide/${x.id}">${esc(x.title)}</a></li>`).join('')}</ul></div>
       </aside>
     </div></div>`;
@@ -3049,6 +3066,16 @@
     mountCarousel(t.videos, t.id);
     glossify(app.querySelectorAll('.glossable p, .guide-tagline'));
     mountGuideNarration(id);
+    { const el = document.getElementById('guide-doctrines'), tk = routeToken;   // research doctrine pages on this topic
+      doctrineLearn().then(([DL, X]) => {
+        const ids = DL && X && DL.g[t.id];
+        if (!ids || tk !== routeToken || !el || !el.isConnected) return;
+        const items = ids.map(id => X.d.find(d => d[0] === id)).filter(Boolean);
+        if (!items.length) return;
+        el.innerHTML = `<h4>Research page${items.length > 1 ? 's' : ''}</h4><ul class="mini-list">${items.map(d => `<li><a class="t" href="#/doctrines/${esc(d[0])}">${esc(d[1])}</a><div class="m">${fmt(d[4])} cases · ${fmt(d[5])} articles</div></li>`).join('')}</ul>`;
+        el.hidden = false;
+      });
+    }
   }
 
   /* ------------------------------------------------------------ glossary: hover definitions for legal terms */
