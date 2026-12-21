@@ -14,7 +14,7 @@ Run `python scripts/build_historic.py --download` for pinned OCR. These are prin
 
 ## Executive opinions
 
-Run `python scripts/executive_sources.py` and `python scripts/build_executive.py` with Beautiful Soup and PyMuPDF installed. The build caches public documents in `data/raw/executive`. The reader at `#/executive` searches titles and years in `docs/data/executive/index.js` and loads only the selected volume and page group.
+Run `python scripts/executive_sources.py` and `python scripts/build_executive.py` with Beautiful Soup and PyMuPDF installed. The build caches public documents in `data/raw/executive`. The reader at `#/executive` searches titles and years in `site-data/executive/index.js` and loads only the selected volume and page group.
 
 - [DOJ volumes](https://www.justice.gov/olc/opinions-volume) 1–44, including both parts of volume 4 and supplemental volume 1, provide 1,155 indexed openings. All 46 PDFs have searchable browser text in 32-page groups. Opening pages require title overlap with the contents entry. The page controls navigate the entire volume because some headings could not be matched. Verify dates and page boundaries against the PDF.
 - The local build includes 29 [DOJ postings](https://www.justice.gov/olc/opinions) spanning 2021–2026. The 19 additions include 436 PDF pages. The list remains selective. The rotating landing page omits older documents and automated pagination is disallowed. Record reviewed direct PDF paths, dates and titles in `data/executive/posted.json`. Run `python scripts/build_executive.py --supplement` to rebuild posted opinions and AG volume 1 against the existing catalog. The same additions are included in a full build.

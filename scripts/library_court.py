@@ -12,7 +12,7 @@ PDFs are downloaded once into data/raw/court/ (gitignored) from supremecourt.gov
 every 2 seconds; a document that fails to download, or whose text does not contain its expected title, is skipped and
 reported. Text comes from PyMuPDF (pip install pymupdf): running headers and page numbers dropped, paragraphs rejoined,
 bold or large lines kept as headings, footnotes (smaller type) gathered under "Notes" at the end of each part.
-Writes docs/data/lib/<id>.js and <id>-<n>.js (scripts/library_books.py's write_book) and adds the books to
+Writes site-data/lib/<id>.js and <id>-<n>.js (scripts/library_books.py's write_book) and adds the books to
 docs/data/lib-index.js with shelf "court".
 Run from the repo root:  python scripts/library_court.py [scotus-rules] [scotus-guides] [judicial-conduct] [year-end-reports]
   --check   print each part's words, headings and notes, and the first lines of every part, without writing anything

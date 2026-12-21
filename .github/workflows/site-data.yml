@@ -19,10 +19,6 @@ jobs:
         with:
           sparse-checkout: |
             site-data
-            docs/data/auth
-            docs/data/lib
-            docs/data/executive
-            docs/vendor/models
             scripts
           filter: blob:none
       - run: pip install -q boto3

@@ -98,7 +98,7 @@
     if (!embP) embP = import(TJS).then(T => {
       T.env.allowRemoteModels = false;
       T.env.allowLocalModels = true;
-      T.env.localModelPath = new URL('vendor/models/', location.href).href;
+      T.env.localModelPath = window.LexCore.bulkUrl('models/');
       T.env.useBrowserCache = false;
       return T.pipeline('feature-extraction', 'bge-small-en-v1.5', { quantized: true });
     }).then(p => (EMB = p)).catch(e => { embP = null; throw e; });

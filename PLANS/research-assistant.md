@@ -100,7 +100,7 @@ approval at the computer over Remote Control), so checks used headless Edge agai
 
 ## Update (Dec 5, later): matching by meaning shipped
 Owner allowed the install ("Yes, allow it"). `pip install onnxruntime tokenizers numpy`; model bge-small-en-v1.5 (BAAI, MIT),
-quantised ONNX from Xenova at a pinned revision, vendored in `docs/vendor/models/bge-small-en-v1.5/` (34 MB, NOTICE.txt) so the
+quantised ONNX from Xenova at a pinned revision, vendored in `site-data/models/bge-small-en-v1.5/` (34 MB, NOTICE.txt) so the
 offline build and the browser run the identical file.
 - `scripts/build_research_vectors.py --embed` embeds all 67,475 passages (title + text, 256 tokens, CLS pooling) on the CPU with
   8 threads (about 150-200 passages a second, 7-8 minutes; resumable cache in `data/raw/research/`, restarted automatically when
