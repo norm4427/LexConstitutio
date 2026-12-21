@@ -10,9 +10,9 @@
   const C = window.LexCore;
   const { app, esc, fmt, loadData, loadScriptOnce, fmtDate } = C;
   const SIDE = ['Petitioner', 'Respondent'];
-  // Turn texts are large (about 100 KB an argument). They're built into docs/data/argtext/; if they move to the R2
-  // mirror, set window.ARGTEXT_BASE (or this default) to the mirror's argtext/ folder, ending in a slash.
-  const TEXT_BASE = () => window.ARGTEXT_BASE || 'data/argtext/';
+  // Turn texts are large (about 100 KB an argument): built into docs/data/argtext/ (gitignored) and served from the R2
+  // mirror's argtext/ folder (scripts/r2_opinions_sync.py argtext). window.ARGTEXT_BASE overrides it (e.g. 'data/argtext/').
+  const TEXT_BASE = () => window.ARGTEXT_BASE || 'https://opinions.lexconstitutio.com/argtext/';
   const loadText = key => key ? loadScriptOnce(`${TEXT_BASE()}${key}.js`).then(() => (window.ARGTEXT || {})[key] || null) : Promise.resolve(null);
   const CREDIT = 'Transcripts: Supreme Court of the United States, prepared by its official reporters (Heritage Reporting Corporation from October Term 2017, Alderson Reporting before)';
 

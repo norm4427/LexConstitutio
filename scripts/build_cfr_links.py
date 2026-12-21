@@ -75,6 +75,8 @@ def js_obj(raw):
 def load_local_js(path):
     with open(path, encoding='utf-8') as f:
         s = f.read()
+    if re.match(r'\s*window\.\w+\s*=\s*window\.\w+\s*\|\|', s):   # 'window.X = window.X || {}; window.X["k"] = [...]' (circuit-index)
+        return js_obj(s)
     i = s.index('{') if s.find('{') >= 0 and (s.find('[') < 0 or s.find('{') < s.find('[')) else s.index('[')
     return json.loads(s[i:s.rstrip().rstrip(';').rindex(s[i] == '{' and '}' or ']') + 1])
 
@@ -329,12 +331,35 @@ def cases(with_circuits):
     print(f'cases: {len(rows)} decision-part links, {sum(len(p) for p in per.values())} parts, {len(bycase)} decisions')
 
 
+def upload_cites():
+    """docs/data/cfr/cites/*.json (gitignored; about 10 MB with the circuits) -> r2:opinions/cfr/cites/ (the opinions bucket has the CORS rule fetch() needs), gzip-encoded."""
+    import subprocess
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import r2_opinions_sync as R
+    src = os.path.join(ROOT, 'docs', 'data', 'cfr', 'cites')
+    dst = os.path.join(R.STAGE, 'cfr-cites')
+    os.makedirs(dst, exist_ok=True)
+    n = 0
+    for fn in os.listdir(src):
+        if fn.endswith('.json'):
+            with open(os.path.join(src, fn), 'rb') as f, gzip.GzipFile(os.path.join(dst, fn), 'wb', mtime=0) as g:
+                g.write(f.read())
+            n += 1
+    print(f'{n} files gzipped', flush=True)
+    subprocess.run([R.RCLONE, 'copy', dst, 'r2:opinions/cfr/cites/', '--include', '*.json', '--checksum', *R.FLAGS,
+                    '--header-upload', 'Content-Encoding: gzip',
+                    '--header-upload', 'Content-Type: application/json; charset=utf-8'], check=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--statutes', action='store_true')
     ap.add_argument('--cases', action='store_true')
     ap.add_argument('--circuits', action='store_true', help='also scan circuit decisions (needs data/raw/circuits/op)')
+    ap.add_argument('--upload', action='store_true', help='only upload docs/data/cfr/cites/ to the R2 mirror (opinions/cfr/cites/)')
     a = ap.parse_args()
+    if a.upload:
+        return upload_cites()
     if not (a.statutes or a.cases):
         a.statutes = a.cases = True
     if a.statutes:

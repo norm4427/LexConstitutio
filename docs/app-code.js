@@ -999,11 +999,14 @@
     }).catch(() => {});
   }
 
-  /* the CFR parts a Supreme Court decision cites (scripts/build_cfr_links.py -> docs/data/cfr/cites/bycase.json), in a
+  // CFR citing lists (scripts/build_cfr_links.py, about 10 MB with the circuits) are served from the R2 mirror
+  // (build_cfr_links.py --upload -> opinions/cfr/cites/, the bucket with a CORS rule); the other CFR data files stay in docs/data/cfr/.
+  const cfrData = name => /^cfr\/cites\//.test(name) ? `https://opinions.lexconstitutio.com/${name}.json` : `data/${name}.json`;
+  /* the CFR parts a Supreme Court decision cites (scripts/build_cfr_links.py -> R2 cfr/cites/bycase.json), in a
      block of its own after the statutes */
   let cfrByCase = null;
   function cfrCited(el, id) {
-    (cfrByCase || (cfrByCase = fetch(`data/cfr/cites/bycase.json?v=${window.LC_VER || ''}`).then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(B => {
+    (cfrByCase || (cfrByCase = fetch(`${cfrData('cfr/cites/bycase')}?v=${window.LC_VER || ''}`).then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(B => {
       const rows = B[id];
       if (!rows || !rows.length || !el.isConnected || el.parentNode.querySelector('.code-case-cfr')) return;
       const chip = ([t, p, m, secs]) => secs && secs.length
@@ -1038,7 +1041,7 @@
       const hash = location.hash;
       return script('app-cfr.js?v=' + (window.LC_VER || ''), () => window.LexCFR)
         .then(viewCFR => location.hash === hash && viewCFR(seg, CFR, head, name =>
-          fetch('data/' + name + '.json?v=' + window.LC_VER).then(r => r.json())))
+          fetch(cfrData(name) + '?v=' + window.LC_VER).then(r => r.json())))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Reader unavailable. <a href="https://www.ecfr.gov/current">Browse the eCFR ↗</a></p>'; });
     }
     if (t === 'fedreg') {

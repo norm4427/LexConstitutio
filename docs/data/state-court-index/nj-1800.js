@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["nj-1800"]=[{"i":"8094420","n":"Curtis v. Gibbs","c":"3 N.J.L. 399","d":"1805-02-15","no":"","a":"","op":["majority","concurrence"]},{"i":"8094230","n":"Curtis v. Martin","c":"2 N.J.L. 399","d":"1805-02-15","no":"","a":"","op":["majority"]}];
