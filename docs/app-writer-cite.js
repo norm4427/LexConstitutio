@@ -1,0 +1,205 @@
+/* Footnote citations for the article writer (window.LexWriterCite). Pure functions, no page access, so tests run them in node.
+   A source is a small record kept in the draft (st.src): a case {k:'c', id, name, cite, docket, date, year, short} or an article
+   {k:'a', id, au:[names], t, v, j, jn (journal abbreviation), fp, y}. A citation in a footnote is {s: source key, pin, sig, paren}.
+   render() walks the draft's citations in footnote order and picks the Bluebook form for each one:
+     - Id. (rule 4.1): the same authority as the citation just before it, in the same footnote, or in the previous footnote
+       when that footnote cites only one authority;
+     - cases (rule 10.9): the short form "Name, 549 U.S. at 518" when the case was cited in full earlier and is cited in the same
+       footnote or one of the five before it; otherwise the full citation again;
+     - articles (rule 16.9): "Author, supra note N, at 1900" after the first full citation (with a short title when the same
+       author has two cited works);
+     - signals (rule 1.2) in italics, capitalised when they open a citation sentence.
+   Output is a list of runs [{t, i (italic), sc (small caps)}] so the editor (HTML), the PDF and the Word export share one result. */
+(function () {
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SIGNALS = ['', 'See', 'See also', 'Cf.', 'Compare', 'But see', 'But cf.', 'See generally', 'E.g.,', 'See, e.g.,', 'Accord', 'Contra'];
+  const lowerFirst = s => s ? s[0].toLowerCase() + s.slice(1) : s;
+  const authorList = au => {
+    const a = (au || []).filter(Boolean);
+    if (!a.length) return '';
+    if (a.length === 1) return a[0];
+    if (a.length === 2) return a[0] + ' & ' + a[1];
+    return a[0] + ' et al.';
+  };
+  const surname = n => {
+    const s = String(n || '').replace(/,?\s+(Jr\.|Sr\.|II|III|IV)$/, '').trim().split(/\s+/);
+    return s[s.length - 1] || '';
+  };
+  // the name a later citation uses: surnames joined as in the full citation; a student Note keeps "Note"
+  function articleShort(x) {
+    const a = (x.au || []).filter(Boolean);
+    if (!a.length) return '';
+    if (/^(Note|Comment|Recent Case|Recent Development)$/i.test(a[0])) return a[0];
+    if (a.length === 1) return surname(a[0]);
+    if (a.length === 2) return surname(a[0]) + ' & ' + surname(a[1]);
+    return surname(a[0]) + ' et al.';
+  }
+  /* A case's short name (rule 10.9): the first party, unless that party is the United States or another government that
+     many cases share, then the other side ("United States v. Texas" -> "Texas"). The writer lets the author change it. */
+  const GOV = /^(United States|U\.S\.|State|People|Commonwealth|District of Columbia)$/;
+  function caseShort(name) {
+    const n = String(name || '').replace(/^In re\s+/i, '').trim();
+    const m = /^(.*?)\s+v\.\s+(.*)$/.exec(n);
+    if (!m) return n.replace(/,.*$/, '');
+    const pick = GOV.test(m[1].trim()) ? m[2] : m[1];
+    return pick.replace(/\s+ex rel\..*$/, '').replace(/,.*$/, '').trim();
+  }
+  // "549 U.S. 497" -> {vol, rep, page}
+  const repOf = cite => { const m = /^(\d+) (.+?) (\d+)$/.exec(String(cite || '').trim()); return m ? { vol: m[1], rep: m[2], page: m[3] } : null; };
+  const MON = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+  const fullDate = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? `${MON[+m[2] - 1]} ${+m[3]}, ${m[1]}` : ''; };
+
+  // runs helpers
+  const R = (t, o) => Object.assign({ t }, o || {});
+  function tidy(runs) {   // joins neighbours with the same style and drops empty runs
+    const out = [];
+    for (const r of runs) {
+      if (!r.t) continue;
+      const p = out[out.length - 1];
+      if (p && !!p.i === !!r.i && !!p.sc === !!r.sc) p.t += r.t; else out.push({ t: r.t, i: !!r.i, sc: !!r.sc });
+    }
+    return out;
+  }
+  const html = runs => runs.map(r => { let h = esc(r.t); if (r.sc) h = `<span class="sc">${h}</span>`; if (r.i) h = `<i>${h}</i>`; return h; }).join('');
+  const text = runs => runs.map(r => r.t).join('');
+
+  // the citation itself, without signal
+  function fullCase(x, c) {
+    const r = repOf(x.cite), pin = String(c.pin || '').trim();
+    const name = x.name || '';
+    if (r) return [R(name, { i: true }), R(`, ${r.vol} ${r.rep} ${r.page}${pin && pin !== r.page ? ', ' + pin : ''} (${x.year || ''})`)];
+    // no reporter yet: the slip-opinion form (rule 10.8.1)
+    const dt = fullDate(x.date);
+    return [R(name, { i: true }), R(`, No. ${x.docket || '___'}${pin ? ', slip op. at ' + pin : ''} (U.S. ${dt || x.year || ''})`)];
+  }
+  function shortCase(x, c) {
+    const r = repOf(x.cite), pin = String(c.pin || '').trim(), sn = x.short || caseShort(x.name);
+    if (r) return [R(sn, { i: true }), R(`, ${r.vol} ${r.rep} ${pin ? 'at ' + pin : r.page}`)];
+    return [R(sn, { i: true }), R(pin ? `, slip op. at ${pin}` : `, No. ${x.docket || '___'}`)];
+  }
+  function fullArticle(x, c) {
+    const pin = String(c.pin || '').trim(), au = authorList(x.au);
+    return [R(au ? au + ', ' : ''), R(x.t || '', { i: true }), R(`, ${x.v ? x.v + ' ' : ''}`), R(x.jn || '', { sc: true }),
+      R(` ${x.fp || '___'}${pin && String(pin) !== String(x.fp) ? ', ' + pin : ''} (${x.y || ''})`)];
+  }
+  function shortArticle(x, c, firstNote, withTitle) {
+    const pin = String(c.pin || '').trim();
+    const t = withTitle ? [R(', '), R(x.t || '', { i: true })] : [];
+    return [R(articleShort(x)), ...t, R(', '), R('supra', { i: true }), R(` note ${firstNote}${pin ? ', at ' + pin : ''}`)];
+  }
+
+  /* render(items, src): items in reading order, each {id (citation id), fn (footnote number), s, pin, sig, paren, cap}.
+     cap: true when the citation opens a sentence (start of the footnote, or after a full stop), which sets the case of
+     the signal and of "Id.". Returns {[id]: {runs, form ('full' | 'short' | 'id' | 'supra'), warn: [...]}}. */
+  function render(items, src) {
+    const out = {}, firstFull = {}, lastSeen = {};
+    const byFn = new Map();
+    for (const c of items) { if (!byFn.has(c.fn)) byFn.set(c.fn, []); byFn.get(c.fn).push(c); }
+    // authors with more than one cited article need a short title in "supra" forms
+    const perAuthor = {};
+    for (const c of items) { const x = src[c.s]; if (x && x.k === 'a') (perAuthor[articleShort(x)] = perAuthor[articleShort(x)] || new Set()).add(c.s); }
+    items.forEach((c, k) => {
+      const x = src[c.s];
+      if (!x) { out[c.id] = { runs: [R('[source missing]')], form: 'full', warn: ['missing'] }; return; }
+      const prev = k ? items[k - 1] : null;
+      let form;
+      const prevFnCites = byFn.get(c.fn - 1) || [];
+      const sameNotePrev = prev && prev.fn === c.fn ? prev : null;
+      if (sameNotePrev && sameNotePrev.s === c.s) form = 'id';
+      else if (!sameNotePrev && prev && prev.fn === c.fn - 1 && prevFnCites.length === 1 && prevFnCites[0].s === c.s) form = 'id';
+      else if (firstFull[c.s] == null) form = 'full';
+      else if (x.k === 'c') form = lastSeen[c.s] != null && c.fn - lastSeen[c.s] <= 5 ? 'short' : 'full';
+      else form = 'supra';
+      let body;
+      const pin = String(c.pin || '').trim();
+      if (form === 'id') body = [R(c.cap && !c.sig ? 'Id.' : 'id.', { i: true }), R(pin ? ' at ' + pin : '')];
+      else if (form === 'full') body = x.k === 'c' ? fullCase(x, c) : fullArticle(x, c);
+      else if (form === 'short') body = shortCase(x, c);
+      else body = shortArticle(x, c, firstFull[c.s], perAuthor[articleShort(x)] && perAuthor[articleShort(x)].size > 1);
+      const sig = c.sig ? (c.cap ? c.sig : lowerFirst(c.sig)) : '';
+      const runs = tidy([...(sig ? [R(sig, { i: true }), R(sig.endsWith(',') ? ' ' : ' ')] : []), ...body, R(c.paren ? ' ' + String(c.paren).trim() : '')]);
+      const warn = [];
+      if (x.k === 'a' && !x.fp && form === 'full') warn.push('first-page');
+      if (x.k === 'c' && !repOf(x.cite) && !x.docket) warn.push('no-cite');
+      out[c.id] = { runs, form, warn };
+      if (form === 'full' && firstFull[c.s] == null) firstFull[c.s] = c.fn;
+      lastSeen[c.s] = c.fn;
+    });
+    return out;
+  }
+  // the plain citation used in the research project and the cite check
+  function plain(x, pin) {
+    if (!x) return '';
+    return text(tidy(x.k === 'c' ? fullCase(x, { pin }) : fullArticle(x, { pin })));
+  }
+  /* "(Roberts, C.J., dissenting)" from an opinion record's author and kind (data/op: "Chief Justice Roberts", "dissent").
+     The majority gets none. Older records say "Mr. Justice Holmes"; scanning errors ("Me.", "Mb.") are dropped with the title. */
+  function opinionParen(a, k) {
+    if (!k || k === 'majority') return '';
+    const nm = String(a || '').replace(/^(?:Mr|Me|Mb|MR|Mu)\.\s*/, '').trim();
+    const last = surname(nm.replace(/^(?:Chief )?Justice\s+/i, ''));
+    if (!last || /^per$/i.test(last)) return '';
+    const title = /Chief Justice/i.test(nm) ? 'C.J.' : 'J.';
+    const role = { dissent: 'dissenting', concurrence: 'concurring', part: 'concurring in part and dissenting in part' }[k];
+    return role ? `(${last}, ${title}, ${role})` : '';
+  }
+  /* Journal names in Bluebook form (table T13) for the journals the site's ABBR table (app.js) doesn't cover. HAND holds the
+     harvested journals, checked against T13; other names (mostly journals of cited works, many already abbreviated, in
+     different hands) go through the word table and the spacing rule (6.1(a)): adjacent single capitals close up, except
+     that a capital standing for a place or institution stays apart from J., L. and Q. ("B.U. L. Rev.", "Cath. U. L. Rev."). */
+  const HAND = {
+    pajcl: 'U. Pa. J. Const. L.', falr: 'First Amend. L. Rev.', bclr: 'B.C. L. Rev.', depaullr: 'DePaul L. Rev.', villlr: 'Vill. L. Rev.',
+    hastlj: 'Hastings L.J.', neblr: 'Neb. L. Rev.', gwlr: 'Geo. Wash. L. Rev.', wvlr: 'W. Va. L. Rev.', alblr: 'Alb. L. Rev.',
+    cplpej: "Cardozo Pub. L. Pol'y & Ethics J.", naalj: "J. Nat'l Ass'n Admin. L. Judges", shlj: 'Seton Hall Legis. J.',
+    ajj: 'Am. J. Juris.', slupl: 'St. Louis U. Pub. L. Rev.', pittlr: 'U. Pitt. L. Rev.', buflr: 'Buff. L. Rev.', cinlr: 'U. Cin. L. Rev.',
+    trolp: 'Tex. Rev. L. & Pol.', kanlr: 'U. Kan. L. Rev.', arklr: 'Ark. L. Rev.', bulr: 'B.U. L. Rev.', stjlpp: "U. St. Thomas J.L. & Pub. Pol'y",
+    houslr: 'Hous. L. Rev.', hjl: 'Harv. J. on Legis.', scer: 'Sup. Ct. Econ. Rev.', connlr: 'Conn. L. Rev.', hamjpl: 'Hamline J. Pub. L.',
+    jlpol: 'J.L. & Pol.', adminlr: 'Admin. L. Rev.', gjlpp: "Geo. J.L. & Pub. Pol'y", templr: 'Temp. L. Rev.'
+  };
+  const WORDS = {
+    Law: 'L.', Review: 'Rev.', Journal: 'J.', Quarterly: 'Q.', University: 'U.', American: 'Am.', Political: 'Pol.', Politics: 'Pol.',
+    Science: 'Sci.', Social: 'Soc.', Society: "Soc'y", Historical: 'Hist.', History: 'Hist.', Economic: 'Econ.', Economics: 'Econ.',
+    Administrative: 'Admin.', Constitutional: 'Const.', Criminal: 'Crim.', Public: 'Pub.', Policy: "Pol'y", International: "Int'l",
+    Comparative: 'Compar.', Business: 'Bus.', Technology: 'Tech.', Environmental: "Env't", Human: 'Hum.', Rights: 'Rts.', Civil: 'Civ.',
+    Commentary: 'Comment.', Legislation: 'Legis.', Legislative: 'Legis.', Education: 'Educ.', Educational: 'Educ.', Annual: 'Ann.',
+    Bulletin: 'Bull.', Labor: 'Lab.', Psychology: 'Psych.', Medical: 'Med.', Research: 'Rsch.', Modern: 'Mod.', State: 'St.', Federal: 'Fed.',
+    Jurisprudence: 'Juris.', Association: "Ass'n", National: "Nat'l", Municipal: 'Mun.', Legal: 'Legal', Institute: 'Inst.',
+    Boston: 'B.', Michigan: 'Mich.', Columbia: 'Colum.', Chicago: 'Chi.', Pennsylvania: 'Pa.', Virginia: 'Va.', Minnesota: 'Minn.',
+    Harvard: 'Harv.', Stanford: 'Stan.', Georgetown: 'Geo.', Nebraska: 'Neb.', Kentucky: 'Ky.', Maryland: 'Md.', Marquette: 'Marq.',
+    Villanova: 'Vill.', Buffalo: 'Buff.', Wyoming: 'Wyo.', Pacific: 'Pac.', Texas: 'Tex.', Carolina: 'C.', North: 'N.', South: 'S.',
+    West: 'W.', Southern: 'S.', Western: 'W.', Indiana: 'Ind.', Iowa: 'Iowa', Ohio: 'Ohio', Pittsburgh: 'Pitt.', Cincinnati: 'Cin.',
+    Washington: 'Wash.', George: 'Geo.', Florida: 'Fla.', Georgia: 'Ga.', California: 'Calif.', Southwestern: 'Sw.', Northwestern: 'Nw.',
+    Supreme: 'Sup.', Court: 'Ct.', Catholic: 'Cath.', Missouri: 'Mo.', Louisiana: 'La.', Arkansas: 'Ark.', Kansas: 'Kan.', Albany: 'Alb.',
+    Houston: 'Hous.', Temple: 'Temp.', Hastings: 'Hastings'
+  };
+  const NONENTITY = new Set(['J.', 'L.', 'Q.']);
+  function spaceAbbr(s) {
+    s = String(s || '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    s = s.replace(/\.(?=[A-Z][a-z'])/g, '. ').replace(/\b([A-Z])\.(?=[A-Z]\.)/g, '$1. ');   // "L.Rev." -> "L. Rev."; "U.L." -> "U. L."
+    const tk = s.split(' '), out = [];
+    for (const t of tk) {
+      const p = out[out.length - 1];
+      const single = x => /^(?:[A-Z]\.)+$/.test(x);
+      if (p && single(t) && single(p)) {
+        const pEnt = !NONENTITY.has(p.slice(-2)), tEnt = !NONENTITY.has(t);
+        if (pEnt === tEnt) { out[out.length - 1] = p + t; continue; }
+      }
+      out.push(t);
+    }
+    return out.join(' ').replace(/ L\. Rev$/, ' L. Rev.');
+  }
+  function journal(id, name, siteAbbr) {
+    if (siteAbbr) return { jn: siteAbbr, warn: '' };
+    if (HAND[id]) return { jn: HAND[id], warn: '' };
+    let n = String(name || '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    if (!n) return { jn: '', warn: 'journal' };
+    // names that are a repository's or another publication's, not this journal's
+    const odd = /Repository|eCommons|bepress|Revista|Ecolog|Physics/i.test(n);
+    n = n.replace(/^The /, '').replace(/:.*$/, '');
+    // T13 keeps "Law" whole when it opens the name ("Law & Soc'y Rev.")
+    const words = n.split(' ').map((w, i) => { const c = w[0] ? w[0].toUpperCase() + w.slice(1) : w; if (i === 0 && c === 'Law') return c; return WORDS[c] || (/^(of|on|and|for|the)$/i.test(w) ? (/^and$/i.test(w) ? '&' : '') : w); }).filter(Boolean);
+    return { jn: spaceAbbr(words.join(' ')), warn: odd ? 'journal' : '' };
+  }
+  window.LexWriterCite = { SIGNALS, render, plain, html, text, tidy, caseShort, articleShort, authorList, opinionParen, repOf, journal, spaceAbbr };
+})();
