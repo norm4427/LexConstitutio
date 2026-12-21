@@ -4,7 +4,10 @@
    cl-tags = {v: 1, of: {"<kind>:<id>": ["tag", ...]}} and included in the research backup; highlight tags stay on the
    highlights themselves (cl-hl:<doc>, app-annot.js) and are shown and edited here too.
    API for the readers: LexProjects.pick({rect, t, c, h}) shows "Add this quotation to" beside a selection (t = the quoted
-   text, c = its citation, h = a #/ link to the passage); LexProjects.tags = {get, set, parse}. */
+   text, c = its citation, h = a #/ link to the passage); LexProjects.tags = {get, set, parse};
+   LexProjects.syncDraft(draft) keeps the research project of an article-writer draft (app-writer.js): the sources it cites
+   (p.cites, with their footnote numbers), the quotations in its text (quotes marked d: <draft id>) and a link back to the
+   draft (p.draft). Drafts (cl-draft:<id>, listed in cl-drafts) are in the backup too. */
 (function () {
   'use strict';
   if (window.LexProjects) return;   // app-research.js and LexCore keep separate script caches, so this file can load twice
@@ -105,6 +108,29 @@
     try { localStorage.setItem(FK, JSON.stringify(f)); } catch (e) { return null; }
     return p;
   }
+  /* the research project of an article-writer draft: made on its first citation, named after the draft until renamed here.
+     d: {id, title, proj, cites: [{c, h, k, n}], quotes: [{t, c, h}]}. Returns the project id, or null. */
+  function syncDraft(d) {
+    let f;
+    try { f = read(FK, null) || { names: [], of: {} }; } catch (e) { return null; }
+    f.projects = Array.isArray(f.projects) ? f.projects : [];
+    const link = h => typeof h === 'string' && h.startsWith('#/') ? h : '';
+    let p = (d.proj && f.projects.find(x => x.id === d.proj)) || f.projects.find(x => x.draft === d.id);
+    if (!p) {
+      if (!(d.cites || []).length && !(d.quotes || []).length) return null;
+      p = { id: crypto.randomUUID(), name: d.title, memo: `Made from the draft “${d.title}” in the article writer.`, outline: '', quotes: [], folders: [], articles: [], searches: [], notes: [], books: [] };
+      f.projects.unshift(p);
+    }
+    if (!p.draftTitle || p.name === p.draftTitle) p.name = d.title;
+    p.draftTitle = d.title;
+    p.draft = d.id;
+    p.cites = (d.cites || []).filter(c => link(c.h)).map(c => ({ c: String(c.c), h: c.h, k: c.k === 'c' ? 'c' : 'a', n: (c.n || []).filter(Number.isFinite) }));
+    const old = new Map((p.quotes || []).filter(q => q.d === d.id).map(q => [q.t + '|' + q.h, q.at]));
+    const mine = (d.quotes || []).filter(q => q.t && link(q.h)).map(q => ({ t: String(q.t).slice(0, 4000), c: String(q.c || ''), h: q.h, d: d.id, at: old.get(q.t + '|' + q.h) || Date.now() }));
+    p.quotes = [...mine, ...(p.quotes || []).filter(q => q.d !== d.id)].slice(0, 300);
+    try { localStorage.setItem(FK, JSON.stringify(f)); } catch (e) { return null; }
+    return p.id;
+  }
   let picker = null;
   function closePick() {
     if (!picker) return;
@@ -162,6 +188,17 @@
   }
 
   /* ---------------------------------------------------------------- backup */
+  const DK = 'cl-draft:';
+  function drafts() {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k?.startsWith(DK)) continue;
+      const x = safeRead(k, null);
+      if (x && x.v === 1 && x.id === k.slice(DK.length)) out.push(x);
+    }
+    return out.sort((a, b) => (b.up || 0) - (a.up || 0));
+  }
   function snapshot() {
     const notes = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -177,7 +214,8 @@
       saved: read('cl-saved', []), searches: read('cl-searches', []),
       books: read('cl-casebooks', { v: 1, books: [] }).books,
       notes: notes.sort((a, b) => b.at - a.at),
-      tags: tagStore().of
+      tags: tagStore().of,
+      drafts: drafts()
     };
   }
 
@@ -194,7 +232,9 @@
         !Array.isArray(f.projects ?? []) || !(f.projects ?? []).every(p =>
           validId(p?.id) && str(p.name) && str(p.memo) && str(p.outline ?? '') && keys.every(k => strings(p[k])) &&
           Array.isArray(p.quotes ?? []) && (p.quotes ?? []).every(q => str(q?.t) && str(q.c ?? '') &&
-            (q.h == null || q.h === '' || (str(q.h) && q.h.startsWith('#/'))) && (q.at == null || Number.isFinite(q.at)))) ||
+            (q.h == null || q.h === '' || (str(q.h) && q.h.startsWith('#/'))) && (q.at == null || Number.isFinite(q.at))) &&
+          (p.draft == null || validId(p.draft)) && (p.draftTitle == null || str(p.draftTitle)) &&
+          (p.cites == null || (Array.isArray(p.cites) && p.cites.every(c => str(c?.c) && str(c.h) && c.h.startsWith('#/'))))) ||
         !Array.isArray(d.searches) || !d.searches.every(s => str(s?.h) && /^#\/search(?:\?|$)/.test(s.h) &&
           str(s.t) && str(s.d) && (s.n == null || Number.isFinite(s.n))) ||
         !Array.isArray(d.books) || !d.books.every(b => validId(b?.id) && str(b.name) && str(b.desc ?? '') &&
@@ -202,7 +242,9 @@
             str(x?.h) || (str(x?.c) && str(x.n) && str(x.note ?? '') && str(x.cit ?? '') && (str(x.y ?? '') || Number.isFinite(x.y))))) ||
         !Array.isArray(d.notes) || !d.notes.every(n => str(n?.doc) && str(n.ch) && str(n.h) && str(n.title) &&
           str(n.chLabel ?? '') && str(n.author ?? '') && str(n.href) && n.href.startsWith('#/') && Number.isFinite(n.at)) ||
-        !(d.tags == null || (obj(d.tags) && Object.entries(d.tags).every(([k, v]) => tagKeyRe.test(k) && k.length <= 600 && validTags(v))))) {
+        !(d.tags == null || (obj(d.tags) && Object.entries(d.tags).every(([k, v]) => tagKeyRe.test(k) && k.length <= 600 && validTags(v)))) ||
+        !(d.drafts == null || (Array.isArray(d.drafts) && d.drafts.length <= 500 && d.drafts.every(x => x?.v === 1 && validId(x.id) && str(x.title) && str(x.html) &&
+          obj(x.fns) && obj(x.cites) && obj(x.src))))) {
       throw new Error('Choose a valid Lex Constitutio research backup.');
     }
   }
@@ -241,6 +283,13 @@
     }
     try {
       for (const [key, note] of additions) put(key, note, true);
+      // drafts: only those missing from this browser are added (the writer cleans their markup when it opens them)
+      const newDrafts = (data.drafts || []).filter(x => localStorage.getItem(DK + x.id) == null);
+      for (const x of newDrafts) put(DK + x.id, x, true);
+      if (newDrafts.length) {
+        const ix = safeRead('cl-drafts', null), list = ix && Array.isArray(ix.d) ? ix.d : [];
+        put('cl-drafts', { v: 1, d: [...list, ...newDrafts.map(x => ({ id: x.id, t: x.title, up: x.up || 0, w: x.w || 0, f: x.f || 0 }))] });
+      }
       put('cl-casebooks', books);
       put('cl-searches', searches);
       put('cl-saved', merge(current.saved, data.saved));
@@ -415,6 +464,8 @@
         </div>
         ${project ? `<h2>${esc(project.name)}</h2>${project.memo ? `<p class="rp-memo">${esc(project.memo)}</p>` : ''}
           ${project.outline ? `<section class="rp-group rp-outline"><h3>Outline</h3><p class="rp-memo">${esc(project.outline)}</p></section>` : ''}
+          ${project.draft ? `<p class="rp-draft"><a class="btn btn-ghost btn-sm" href="#/write/${esc(encodeURIComponent(project.draft))}">Open the draft in the article writer</a></p>` : ''}
+          ${!cur && (project.cites || []).length ? `<section class="rp-group rp-cites"><h3>Cited in the draft <small>${project.cites.length}</small></h3><ul>${project.cites.map(c => `<li><a href="${esc(c.h)}"><span>${esc(c.c)}<small>${(c.n || []).length > 1 ? 'Footnotes' : 'Footnote'} ${esc((c.n || []).join(', '))}</small></span></a></li>`).join('')}</ul></section>` : ''}
           ${all.length ? filterBar(all, cur, tagUrl, 0) : ''}
           ${shownQuotes.length ? `<section class="rp-group rp-quotes"><h3>Quotations <small>${shownQuotes.length}</small></h3><ul>${shownQuotes.map(({ q, i, tags }) =>
             item('quotes', { id: quoteId(project, q) }, tags, `<blockquote>“${esc(q.t)}”</blockquote><small>${esc(q.c)}${q.h ? ` · <a href="${esc(q.h)}">Open the passage</a>` : ''} · <button type="button" class="linklike" data-rmq="${i}">Remove</button></small>`)).join('')}</ul></section>` : ''}
@@ -426,7 +477,7 @@
            In the opinion and library readers and the PDF reader, select a passage and choose <b>+ Project</b> to keep it here as a quotation with its citation.</p>`}
         <div class="rp-links">Browse ${[['Saved items', '#/saved'], types.notes, types.books].map(([label, url]) => `<a href="${url}">${label}</a>`).join(' · ')}</div>
         <details class="rp-backup"><summary>Back up or restore research</summary>
-          <p>The file includes <b>all</b> projects, folders, saved articles and searches, notes, casebooks and tags in this browser. Keep it private. Reading history and highlights are excluded.</p>
+          <p>The file includes <b>all</b> projects, folders, saved articles and searches, notes, casebooks, tags and article-writer drafts in this browser. Keep it private. Reading history and highlights are excluded.</p>
           <div class="rp-bar"><button class="btn btn-ghost btn-sm" id="rp-download">Download backup</button>
           <button class="btn btn-ghost btn-sm" id="rp-restore">Restore backup</button><input type="file" accept=".json,application/json" hidden></div>
           <p role="status"></p>
@@ -440,7 +491,8 @@
     const abs = u => u && u.startsWith('#/') ? location.origin + location.pathname + u : u || '';
     const fname = ext => 'lex-project-' + (project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled') + '.' + ext;
     const quoteItems = () => quotes.map(({ q, tags }) => ({ label: `“${q.t}”`, detail: q.c, url: q.h, tags }));
-    const parts = () => [['Quotations', quoteItems()], ...keys.map(k => [types[k][0], chosen(k)])].filter(([, xs]) => xs.length);
+    const citeItems = () => (project.cites || []).map(c => ({ label: c.c, detail: ((c.n || []).length > 1 ? 'Footnotes ' : 'Footnote ') + (c.n || []).join(', '), url: c.h }));
+    const parts = () => [['Quotations', quoteItems()], ['Cited in the draft', citeItems()], ...keys.map(k => [types[k][0], chosen(k)])].filter(([, xs]) => xs.length);
     if (project) root.querySelectorAll('[data-rmq]').forEach(b => b.onclick = () => {
       const gone = project.quotes[+b.dataset.rmq];
       const list = projects.map(x => x === project ? { ...x, quotes: x.quotes.filter((_, i) => i !== +b.dataset.rmq) } : x);
@@ -480,7 +532,7 @@
         dialog.innerHTML = `<h2 id="rp-title">Restore research?</h2>
           <p>This backup contains ${quantity(data.folders.projects?.length || 0, 'project')}, ${quantity(data.folders.names.length, 'folder')},
           ${quantity(data.saved.length, 'article')}, ${quantity(data.searches.length, 'search', 'searches')},
-          ${quantity(data.notes.length, 'note')}, ${quantity(data.books.length, 'casebook')} and ${quantity(Object.keys(data.tags || {}).length, 'tagged item')}.</p>
+          ${quantity(data.notes.length, 'note')}, ${quantity(data.books.length, 'casebook')}, ${quantity(Object.keys(data.tags || {}).length, 'tagged item')} and ${quantity((data.drafts || []).length, 'draft')}.</p>
           <p>Only missing items will be added. Existing versions and article filing take priority.
           Folders with the same name are combined, and so are the tags on the same item.</p>
           <div class="rp-bar"><button class="btn btn-ghost btn-sm" id="rp-cancel">Cancel</button>
@@ -547,6 +599,7 @@
         const form = new FormData(e.target), name = form.get('title').trim();
         if (!name) { $('input[name=title]').focus(); return; }
         const updated = { id: p?.id || crypto.randomUUID(), name, memo: form.get('memo').trim(), outline: form.get('outline').replace(/\s+$/, ''), quotes: p?.quotes || [] };
+        if (p?.draft) Object.assign(updated, { draft: p.draft, draftTitle: p.draftTitle, cites: p.cites || [] });
         for (const k of keys) updated[k] = form.getAll(k);
         save(p ? projects.map(x => x === p ? updated : x) : [updated, ...projects], updated.id);
       };
@@ -554,5 +607,5 @@
     }
   }
 
-  window.LexProjects = { view, pick, tags: { get: getTags, set: setTags, parse: parseTags }, _test: { validate, parseTags } };
+  window.LexProjects = { view, pick, syncDraft, tags: { get: getTags, set: setTags, parse: parseTags }, _test: { validate, parseTags } };
 })();

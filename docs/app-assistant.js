@@ -659,5 +659,6 @@
     return `<p class="ra-banner${isQ ? ' strong' : ''}"><a href="#/ask?q=${encodeURIComponent(q)}">${isQ ? 'This looks like a question: ask the research assistant →' : 'Ask the research assistant instead →'}</a> <small>Quoted answers from the site's sources</small></p>`;
   }
 
-  window.LexAsk = { view, searchBanner, _search: q => ready().then(() => search(q)) };
+  // _search and _texts also serve the article writer's research pane (app-writer.js)
+  window.LexAsk = { view, searchBanner, _search: q => ready().then(() => search(q)), _texts: pids => ready().then(() => texts(pids)) };
 })();
