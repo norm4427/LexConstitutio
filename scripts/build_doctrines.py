@@ -3,7 +3,7 @@
 Reads the taxonomy in doctrine_taxonomy.py and joins material already on the site:
   cases     the guide topic and advanced-section case lists (curated), the local model's case topic tags
             (case-tags.js) and Supreme Court Database issue codes (issues.js); ranked curated first, then
-            by citation PageRank (case_impact.js)
+            by citation PageRank (case_impact.js). Reviewed citations use bit 128 (data/doctrine_citations.json).
   articles  the guide/advanced reading lists, then articles whose title (or abstract, when the article
             carries one of the doctrine's topics) matches the doctrine's pattern; ranked by citations
   stances   camp descriptions and leading opinions from the taxonomy; AI-assigned camp labels for cases
@@ -120,6 +120,15 @@ qpBy = collections.defaultdict(dict)   # doctrine id -> {case id: bit}
 for cid, m in qp.items():
     for did, b in m.items(): qpBy[did][cid] = b
 
+# Only reviewed pairs enter the lists. Do not expand a narrow match to its parent.
+cited = collections.defaultdict(dict)
+with open(os.path.join(ROOT, 'data', 'doctrine_citations.json'), encoding='utf-8') as f:
+    for cid, matches in json.load(f).items():
+        for did, leads in matches.items():
+            if cid not in byId or did not in _known or len(set(leads)) < 2 or cid in leads:
+                raise ValueError(f'Invalid citation match: {cid} / {did}')
+            cited[did][cid] = leads
+
 out_cases = {}   # case id -> compact record, shared across doctrines
 def keep_case(cid):
     c = byId[cid]
@@ -139,7 +148,7 @@ problems = []
 docs = []
 full = {}      # doctrine id -> (every case [id, bits], every article [id, bits]), before the caps
 def src_counts(rows):
-    n = collections.Counter(b for _, s in rows for b in (1, 2, 4, 8, 32, 64) if s & b)
+    n = collections.Counter(b for _, s in rows for b in (1, 2, 4, 8, 32, 64, 128) if s & b)
     return {str(b): n[b] for b in sorted(n)}
 fullSrc = {}   # every case a major doctrine collected, before the cap (minor doctrines draw their extra cases from it)
 for d in T.D:
@@ -176,6 +185,7 @@ for d in T.D:
     for cid, (_, issue) in ISS.items():
         if issue in scdb and cid in byId: src[cid] |= 4
     for cid, b in qpBy.get(d['id'], {}).items(): src[cid] |= b
+    for cid in cited.get(d['id'], {}): src[cid] |= 128
     ranked = sorted(src, key=lambda c: (-(src[c] & 1), -imp(c)))
     fullSrc[d['id']] = set(src)
     total_cases = len(ranked)
@@ -248,6 +258,7 @@ for mn in MN.M:
             # 8: the summary names the doctrine; kept only for cases already in the parent's area, or flagged constitutional
             if crx.search(t) and (cid in fullSrc[mn['parent']] or byId[cid].get('con')): src[cid] |= 8
     for cid, b in qpBy.get(mn['id'], {}).items(): src[cid] |= b
+    for cid in cited.get(mn['id'], {}): src[cid] |= 128
     ranked = sorted(src, key=lambda c: (-(src[c] & 1), -imp(c)))
     fullCases = [[c, src[c]] for c in ranked]
     total_cases = len(ranked); ranked = ranked[:MAX_CASES]
@@ -267,13 +278,22 @@ for mn in MN.M:
                  'lab': lab_with_ops(mn['id'], mcamps, DRAFT.get(mn['id'], {}).get('lab', {})) if mcamps else {}, 'nSrc': src_counts(fullCases)})
     print(f"  minor {mn['id']:28} cases {total_cases:4} (leading {sum(1 for c in src if src[c] & 1)})  articles {len(alist):4}")
 
+for doc in docs:
+    did = doc['id']
+    if did in cited:
+        leaders = {cid for cid, bits in full[did][0] if bits & 1}
+        for cid, leads in cited[did].items():
+            if not set(leads) <= leaders:
+                problems.append(f'{did}: recheck citations for {cid}, leading cases changed')
+        doc['cited'] = cited[did]
+
 if problems:
     print('\n'.join(problems)); sys.exit(1)
 
 out = {
     'generated': __import__('datetime').date.today().isoformat(),
     'groups': T.GROUPS, 'd': docs, 'cases': out_cases,
-    'src': 'Cases: the Guide and Advanced doctrine lists, case topic tags (local AI model) and Supreme Court Database issue codes (Spaeth et al.); ranked by citation PageRank (Caselaw Access Project, CourtListener). Articles: the Guide reading lists, reviewed journal additions and title/abstract matching.',
+    'src': 'Cases: the Guide and Advanced doctrine lists, case topic tags (local AI model), reviewed citations and Supreme Court Database issue codes (Spaeth et al.); ranked by citation PageRank (Caselaw Access Project, CourtListener). Articles: the Guide reading lists, reviewed journal additions and title/abstract matching.',
 }
 with open(os.path.join(DATA, 'doctrines.js'), 'w', encoding='utf-8', newline='\n') as f:
     f.write('window.DOCTRINES=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';')

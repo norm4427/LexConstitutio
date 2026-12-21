@@ -13,7 +13,7 @@ Sides come from two places, both already shown on the doctrine pages:
 Output: docs/data/case-doctrines/<x>.js, 16 one-line files, window.CASE_DOC_<x> = {"<case id>": [[doctrine id, source
 bits, [[camp id, camp name, opinion note, "lead" | "ai"], ...]], ...]}. Source bits as in doctrines.js: 1 Guide or leading
 opinion, 2 topic tag (AI), 4 Supreme Court Database issue, 8 named in the summary, 32 assigned at grant from the question
-presented (AI), 64 the question presented names the doctrine; plus 16, set here in place of 1 when
+presented (AI), 64 the question presented names the doctrine, 128 reviewed citations; plus 16, set here in place of 1 when
 the case's only claim to "Guide or leading opinion" is being a key case in an Advanced doctrine section that several doctrine
 pages share (e.g. "C. Other fundamental-rights domains" lists Heller, Saenz and Reynolds v. Sims, so every page using the
 section lists all three). The case page shows those rows, like topic tags and SCDB issues, under "Also listed on". A case goes to the file named by the
@@ -68,7 +68,7 @@ def build(src=SRC, out=OUT, lists=LISTS):
     shards = {format(i, 'x'): {} for i in range(16)}
     for cid, rows in per.items():
         # the leading-case and named-in-summary rows first, then those with a side, then topic tags and SCDB issues
-        rows.sort(key=lambda r: (0 if r[1] & 1 else 1 if len(r) > 2 else 2 if r[1] & (8 | 32 | 64) else 3 if r[1] & 16 else 4))
+        rows.sort(key=lambda r: (0 if r[1] & 1 else 1 if len(r) > 2 else 2 if r[1] & (8 | 32 | 64 | 128) else 3 if r[1] & 16 else 4))
         shards[bucket(cid)[0]][cid] = rows
     os.makedirs(out, exist_ok=True)
     total = 0

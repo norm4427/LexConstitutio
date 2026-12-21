@@ -2210,7 +2210,7 @@
      first; rows that rest only on a topic tag, a Supreme Court Database issue, a name in the summary, the question presented
      (doctrines matched when review was granted) or a broad Advanced doctrine section shared by several pages go under
      "Also listed on". Hidden when no doctrine page lists the case. */
-  const DOC_WHY = [[1, 'Leading case'], [8, 'Named in the summary'], [32, 'Question presented (AI)'], [64, 'Question presented names it'], [16, 'Key case in a broader study section'], [2, 'Topic tag (AI)'], [4, 'Supreme Court Database issue']];
+  const DOC_WHY = [[1, 'Leading case'], [8, 'Named in the summary'], [32, 'Question presented (AI)'], [64, 'Question presented names it'], [128, 'Matched by citations'], [16, 'Key case in a broader study section'], [2, 'Topic tag (AI)'], [4, 'Supreme Court Database issue']];
   function mountCaseDoctrines(el, id) {
     if (!el) return;
     const tk = routeToken, k = caseShard(id)[0];
