@@ -696,6 +696,7 @@
       <div>
         <div class="crumbs"><button type="button" class="code-toc-btn" id="code-toc-btn" aria-controls="code-toc" aria-expanded="false" title="Browse nearby sections">☰ Contents</button>${crumbs}</div>
         <h1><span class="code-cite">${esc(cite(t, k))}</span> ${esc(s.h)}</h1>
+        ${J || cr ? '' : '<div class="code-act-line muted-line" id="code-act-line" hidden></div>'}
         ${J?.historical ? `<div class="code-status">Historical edition · ${esc(J.edition)}. Check the current state code for later changes.</div>` : J?.key === 'co' ? `<div class="muted-line">${esc(J.law)}</div>` : ''}
         ${s.editionNote ? `<p class="muted-line">${esc(s.editionNote)}</p>` : ''}
         ${s.versions?.length ? '<p class="muted-line">Compare the versions below and check their effective dates.</p>' : ''}
@@ -733,7 +734,7 @@
       </aside></div></div>`;
     if (!J && !cr) mountSplits(document.getElementById('code-splits'), t, k);
     // the act this section is part of, and the law that added it (app-acts.js, scripts/build_acts.py)
-    if (!J && !cr) acts().then(A => A.mountSection(document.getElementById('code-act'), t, k, s)).catch(() => {});
+    if (!J && !cr) acts().then(A => A.mountSection(document.getElementById('code-act'), t, k, s, document.getElementById('code-act-line'))).catch(() => {});
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
     mountCurated(t, k, gov, cr, J);
     if (!cr && !J) {

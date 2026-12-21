@@ -67,7 +67,7 @@
     return { F, rows, exact, toks: rows.map(r => norm(r[0]).split(' ')) };
   }
   // the kinds of name, as the page explains them
-  const KINDS = { s: 'Short title (the Code’s notes)', c: 'Popular name', p: 'Titled part (from the source credits)', a: 'Initials of the short title', x: 'Popular name of a Code section' };
+  const KINDS = { s: 'Short title (the Code’s notes)', c: 'Popular name', p: 'Titled part (from the source credits)', a: 'Initials of the short title', x: 'Popular name of a Code section', r: 'Name the Code’s text uses' };
   /* Names for a query, best first: [{row, score, how}]. Exact names and hand-kept aliases first ("Title IX", "Obamacare",
      "RFRA", "Section 1983"), then names holding every word of the query as the start of one of their words. */
   function match(FX, q, n) {
@@ -75,13 +75,13 @@
     if (!nq) return [];
     const out = [], seen = new Set();
     const add = (i, score, how) => {
-      const r = FX.rows[i], key = r[1] + '|' + r[2];
-      if (seen.has(key)) return;
-      seen.add(key); out.push({ row: r, score, how });
+      const r = FX.rows[i], key = r[1] + '|' + r[2], same = r[1] + '|=' + norm(r[0]);
+      if (seen.has(key) || seen.has(same)) return;   // one row per law and part, and one per name of a law
+      seen.add(key); seen.add(same); out.push({ row: r, score, how });
     };
     // the full name before its short form ("Civil Rights Act of 1964" before every "Civil Rights Act of ..."), hand-kept
     // names and short titles before initials
-    const KB = { c: 3, s: 2, x: 2, p: 1, a: 0 };
+    const KB = { c: 3, s: 2, x: 2, p: 1, r: 1, a: 0 };
     for (const i of FX.exact.get(nq) || []) if (norm(FX.rows[i][0]) === nq) add(i, 110 + KB[FX.rows[i][3]] + FX.rows[i][4] / 100, 'exact');
     for (const k of [nq, short(nq)]) for (const i of FX.exact.get(k) || []) add(i, 100 + KB[FX.rows[i][3]] + FX.rows[i][4] / 100, 'exact');
     const qt = nq.split(' ').filter(w => w && !['of', 'the', 'act', 'and'].includes(w) || nq.split(' ').length === 1);
@@ -210,7 +210,7 @@
   }
 
   /* ------------------------------------------------------------ #/act/<id>[/<part>] */
-  const TABS = [['overview', 'Overview'], ['sections', 'Code sections'], ['amendments', 'Amendments'], ['regs', 'Regulations'], ['cases', 'Decisions'], ['articles', 'Articles']];
+  const TABS = [['overview', 'Overview'], ['sections', 'Code sections'], ['amendments', 'Amendments'], ['regs', 'Regulations'], ['cases', 'Decisions'], ['articles', 'Articles'], ['related', 'Related acts']];
   function viewAct(seg, params) {
     const app = C.app, id = decodeURIComponent(seg[1] || ''), slug = seg.slice(2).map(decodeURIComponent).join('/');
     const tab = params.get('tab') || 'overview', here = location.hash;
@@ -235,7 +235,7 @@
     document.title = `${title} · Lex Constitutio`;
     const names = (rec.nm || []).filter(n => n[1] === (slug || ''));
     const parts = Object.entries(rec.p || {}).filter(([s]) => !s.includes('/'));
-    const counts = { sections: slug ? S.n : (rec.m || []).length + (rec.a || []).length + (rec.dv || []).length + (rec.n || []).length, amendments: (S.tl || []).length + (slug ? 0 : (rec.am || []).length), regs: S.cfrN || 0, cases: S.cc ? S.cc[0] + S.cc[1] : 0, articles: S.arN || 0 };
+    const counts = { sections: slug ? S.n : (rec.m || []).length + (rec.a || []).length + (rec.dv || []).length + (rec.n || []).length, amendments: (S.tl || []).length + (slug ? 0 : (rec.am || []).length), regs: S.cfrN || 0, cases: S.cc ? S.cc[0] + S.cc[1] : 0, articles: S.arN || 0, related: slug ? 0 : (rec.rfN || 0) + (rec.rbN || 0) };
     const showN = t => t !== 'overview' && t !== 'cases' && counts[t];
     const mj = slug ? (rec.mjp || {})[slug] : rec.mj;
     const publine = [slug ? `${partLabel(slug)} of ${rec.l}` : rec.l, rec.s, rec.d && (rec.id === 'rs' ? 'enacted ' : 'approved ') + dateStr(rec.d), rec.c && `${ord(rec.c)} Congress`].filter(Boolean).map(esc).join(' · ');
@@ -261,17 +261,17 @@
         ${slug ? `<div class="panel"><h4>The whole act</h4><ul class="mini-list"><li><a class="t" href="${actHref(id)}">${esc(nameOf(rec))}</a></li></ul></div>` : ''}
       </aside></div></div>`;
     const pane = document.getElementById('act-pane');
-    ({ overview: paneOverview, sections: paneSections, amendments: paneAmend, regs: paneRegs, cases: paneCases, articles: paneArticles }[tab] || paneOverview)(pane, rec, slug, S, names, params);
+    ({ overview: paneOverview, sections: paneSections, amendments: paneAmend, regs: paneRegs, cases: paneCases, articles: paneArticles, related: paneRelated }[tab] || paneOverview)(pane, rec, slug, S, names, params);
   }
 
   function paneOverview(pane, rec, slug, S, names) {
     const id = rec.id;
-    const kindNote = n => n[2] === 'a' ? 'initials of the short title (not an official name)' : n[2] === 's' ? (n[4] ? `short title, from the Code's note “${n[4]}”${n[5] ? ` under ${tkCite(n[5])}` : ''}` : 'short title') : n[2] === 'p' ? 'the act’s own title number with its short title' : (n[4] || 'popular name');
+    const kindNote = n => n[2] === 'r' ? `the name the Code's text uses (${n[4] || ''}${n[5] ? `, e.g. under ${tkCite(n[5])}` : ''})` : n[2] === 'a' ? 'initials of the short title (not an official name)' : n[2] === 's' ? (n[4] ? `short title, from the Code's note “${n[4]}”${n[5] ? ` under ${tkCite(n[5])}` : ''}` : 'short title') : n[2] === 'p' ? 'the act’s own title number with its short title' : (n[4] || 'popular name');
     // other names: hand-kept ones, then the act's own short titles; names of a part of the act (a subtitle or a section
     // with a short title of its own) are listed apart, and titled parts are in the side panel
     const own = nameOf(rec, slug);
     const scopeNames = slug ? [] : (rec.nm || []).filter(n => n[2] === 's' && n[3] && n[3] !== 'act' && !n[1]);
-    const KO = { c: 0, s: 1, p: 2, a: 3 };
+    const KO = { c: 0, s: 1, p: 2, r: 3, a: 4 };
     const nm = names.filter(n => n[0] !== own && !scopeNames.includes(n) && !(n[2] === 'p' && !slug)).sort((a, b) => KO[a[2]] - KO[b[2]]);
     const groups = [];
     for (const n of nm) { const g = groups.find(x => x.note === kindNote(n)); if (g) g.names.push(n[0]); else groups.push({ note: kindNote(n), names: [n[0]] }); }
@@ -408,6 +408,18 @@
     }).catch(e => { pane.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
   }
 
+  // laws this act's sections name, and laws whose sections name this act (the Code's References in Text notes)
+  function paneRelated(pane, rec) {
+    const row = (law, slug2, n, tk) => `<tr><td><a href="${actHref(law, slug2 || '')}">${esc((slug2 ? partLabel(slug2) + ' of ' : '') + lnName(rec, law))}</a>${ln(rec, law) && ln(rec, law)[0] ? ` <span class="muted">${esc(ln(rec, law)[1])}</span>` : ''}</td><td>${fmt(n)}</td><td><a href="${tkHref(tk)}">${esc(tkCite(tk))}</a></td></tr>`;
+    const table = (rows, more, head) => rows.length ? `<div class="usc-table-wrap" tabindex="0"><table class="usc-hist"><thead><tr><th>Law</th><th>${head}</th><th>For example</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>${more > rows.length ? `<p class="muted-line">The ${fmt(rows.length)} named most often, of ${fmt(more)}.</p>` : ''}` : '<p class="muted-line">None.</p>';
+    pane.innerHTML = `<h2>Laws this act names <small>${fmt(rec.rfN || 0)}</small></h2>
+      <p class="muted-line">Other laws that this act's sections refer to by name.</p>
+      ${table((rec.rf || []).map(x => row(x[0], x[1], x[2], x[3])), rec.rfN || 0, 'Sections naming it')}
+      <h2>Laws that name this act <small>${fmt(rec.rbN || 0)}</small></h2>
+      <p class="muted-line">Laws whose sections refer to this act by name: often laws that build on it, fund it or carve out from it.</p>
+      ${table((rec.rb || []).map(x => row(x[0], '', x[1], x[2])), rec.rbN || 0, 'Sections naming this act')}
+      <p class="muted-line">From the Code's References in Text notes, which identify each law a section's text names. A reference to a single section by number is in the section's own cross-references.</p>`;
+  }
   function paneArticles(pane, rec, slug, S) {
     pane.innerHTML = '<p class="muted-line">Loading articles…</p>';
     C.ensureArticles(false).then(() => {
@@ -423,7 +435,7 @@
 
   /* ------------------------------------------------------------ on a Code section page */
   // "Part of" panel: the act a section comes from, its number in the act, the law that added it, the law it was restated from
-  function mountSection(el, t, k, s) {
+  function mountSection(el, t, k, s, line) {
     if (!el || !s || !s.src) return;
     const tk = `${t}/${k}`, L = creditLaws(s.src);
     if (!L.base) return;
@@ -439,6 +451,13 @@
       if (A) {
         const a = (A.a || []).find(x => x[0] === tk);
         items.push(`<li><a class="t" href="${actHref(A.id)}">${esc(nameOf(A))}</a><div class="m">added this section${a ? ` (${esc([partLabel(a[4]), a[5] && '§ ' + a[5]].filter(Boolean).join(', '))})` : ''}</div></li>`);
+      }
+      // one line under the section's heading: the act it is part of, in the words a lawyer would cite it
+      if (line && m && (B.nm0 || B.id === 'rs' || (B.pos || []).length)) {
+        const top = m[1] && m[1].split('/')[0], partName = top && (B.p || {})[top] && (B.nm || []).some(x => x[1] === top) ? nameOf(B, top) : '';
+        const own = /^Title [IVXLC]+ of the /.test(partName) ? partName : nameOf(B);
+        line.innerHTML = `Part of <a href="${actHref(B.id, own === partName ? top : '')}">${esc(own)}</a>${m[2] ? `, ${B.id === 'rs' ? 'R.S. § ' : '§ '}${esc(m[2])}` : ''}${(m[4] || []).slice(0, 1).map(d => ` · ${/^rs /.test(d[1]) ? 'derived' : 'restated'} from <a href="${actHref(d[0])}">${esc(lnName(B, d[0]))}</a>${d[2] ? ', § ' + esc(d[2]) : ''}`).join('')}${A ? ` · added by <a href="${actHref(A.id)}">${esc(nameOf(A))}</a>` : ''}`;
+        line.hidden = false;
       }
       if (!items.length) return;
       el.innerHTML = `<h4>Part of</h4><ul class="mini-list">${items.join('')}</ul>`;

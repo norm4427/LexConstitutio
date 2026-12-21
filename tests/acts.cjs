@@ -118,10 +118,12 @@ const show = async (route, q) => {
   assert.match(h, /names no section as coming from this law/);
 
   // the "Part of" panel on 20 U.S.C. § 1681
-  const el = { innerHTML: '', isConnected: true, hidden: true };
-  A.mountSection(el, '20', '1681', { src: '(Pub. L. 92–318, title IX, § 901, June 23, 1972, 86 Stat. 373)' });
+  const el = { innerHTML: '', isConnected: true, hidden: true }, line = { innerHTML: '', hidden: true };
+  A.mountSection(el, '20', '1681', { src: '(Pub. L. 92–318, title IX, § 901, June 23, 1972, 86 Stat. 373)' }, line);
   for (let i = 0; i < 4; i++) await tick();
   assert.equal(el.hidden, false);
+  assert.equal(line.hidden, false);
+  assert.match(line.innerHTML, /Part of <a href="#\/act\/pl-92-318\/title-ix">Title IX of the Education Amendments of 1972<\/a>, § 901/);
   assert.match(el.innerHTML, /href="#\/act\/pl-92-318">Education Amendments of 1972<\/a>/);
   assert.match(el.innerHTML, /§ 901, Title IX/);
   assert.match(el.innerHTML, /href="#\/act\/pl-92-318\/title-ix">Title IX of the Education Amendments of 1972/);

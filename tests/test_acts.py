@@ -99,6 +99,30 @@ class ShortTitles(unittest.TestCase):
         r = self.one('Pub. L. 95–555, Oct. 31, 1978, 92 Stat. 2076, which enacted subsec. (k) of this section and notes set out below, is popularly known as the “Pregnancy Discrimination Act”.')
         self.assertEqual((r['law'], r['names']), ('pl-95-555', ['Pregnancy Discrimination Act']))
 
+    def test_section_of_a_dated_act(self):
+        r = self.one('Section 77, formerly § 78, of act Aug. 27, 1894, as added by Pub. L. 94–435, title III, § 305(d), Sept. 30, 1976, 90 Stat. 1397; renumbered § 77 and amended Pub. L. 107–273, div. C, title IV, § 14102(c)(1)(B), Nov. 2, 2002, 116 Stat. 1921, provided that: “Sections 73, 74, 75, and 76 of this Act [enacting sections 8 to 11 of this title] may be cited as the ‘Wilson Tariff Act’.”')
+        self.assertEqual((r['law'], r['names']), ('date:1894-08-27', ['Wilson Tariff Act']))
+
+
+class References(unittest.TestCase):
+    def test_names_the_text_uses(self):
+        R = lambda t: [(x[0], x[1], x[5]) for x in U.ref_names('<p>' + t + '</p>')]
+        self.assertEqual(R('The Civil Rights Act of 1964, referred to in subsec. (a), is Pub. L. 88–352, July 2, 1964, 78 Stat. 241, as amended.'),
+                         [('Civil Rights Act of 1964', 'pl-88-352', [])])
+        self.assertEqual(R('Title VII of the Civil Rights Act of 1964, referred to in subsec. (b), is title VII of Pub. L. 88–352, July 2, 1964, 78 Stat. 253.'),
+                         [('Civil Rights Act of 1964', 'pl-88-352', ['title VII'])])
+        self.assertEqual(R('The Sherman Act (15 U.S.C. 1 et seq.), referred to in text, is act July 2, 1890, ch. 647, 26 Stat. 209, as amended.'),
+                         [('Sherman Act', '1890-07-02-ch647', [])])
+        self.assertEqual(R('The Fair Labor Standards Act of 1938, as amended, referred to in subsec. (a), is act June 25, 1938, ch. 676, 52 Stat. 1060.'),
+                         [('Fair Labor Standards Act of 1938', '1938-06-25-ch676', [])])
+
+    def test_not_names(self):
+        R = lambda t: U.ref_names('<p>' + t + '</p>')
+        self.assertEqual(R('Act of March 28, 1958, referred to in subsec. (a), is act Mar. 28, 1958, Pub. L. 85–357, 72 Stat. 68.'), [])
+        self.assertEqual(R('Section 76r of this title, referred to in subsec. (d), was in the original a reference to section 12 of Pub. L. 85–874.'), [])
+        self.assertEqual(R('Section 504 of the Rehabilitation Act of 1973, referred to in subsec. (c), is section 504 of Pub. L. 93–112.'), [])
+        self.assertEqual(R('The Disaster Relief and Emergency Assistance Act and the Robert T. Stafford Disaster Relief and Emergency Assistance Act, referred to in text, are Pub. L. 93–288, May 22, 1974, 88 Stat. 143.'), [])
+
 
 class Build(unittest.TestCase):
     def test_derivations(self):

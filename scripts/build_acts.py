@@ -205,6 +205,7 @@ def main():
     L = collections.defaultdict(lambda: {'m': [], 'a': [], 'am': [], 'n': [], 'dv': [], 'nm': [], 'labels': collections.Counter(),
                                          'dates': collections.Counter(), 'stats': collections.Counter()})
     names = []                      # (name, law, parts, kind, src, at)
+    refs = []                       # (section, law its text names, part, the name the text uses)
     base_of, status = {}, {}
     nsec = 0
     t0 = time.time()
@@ -283,7 +284,17 @@ def main():
                         L[law]['dates'][dt] += 1
                     if stat:
                         L[law]['stats'][stat] += 1
-            elif topic not in ('amendments', 'referencesInText', 'priorProvisions'):
+            elif topic == 'referencesInText':
+                # the law this section's text names: a reference from the section's own act to that law, and the name the
+                # text uses for it
+                for nm, law, label, dt, stat, parts in U.ref_names(body):
+                    refs.append((tk, law, U.part_slug(parts), nm))
+                    L[law]['labels'][label] += 1
+                    if dt:
+                        L[law]['dates'][dt] += 1
+                    if stat:
+                        L[law]['stats'][stat] += 1
+            elif topic not in ('amendments', 'priorProvisions'):
                 for law, label, parts, s2, dt, stat in U.note_laws(body):
                     L[law]['n'].append([tk, U.part_slug(parts), s2, head])
                     L[law]['labels'][label] += 1
@@ -318,6 +329,29 @@ def main():
         print('aliases.json problems:\n  ' + '\n  '.join(problems))
         if '--strict' in sys.argv:
             sys.exit(1)
+
+    # ---------------------------------------------------------------- names the Code's text uses
+    # "The Sherman Act, referred to in ..., is act July 2, 1890, ch. 647": a name counts when at least two notes use it
+    # for the same law (or one note, for a law with no other name) and no other law takes more than a fifth of its uses
+    use = collections.defaultdict(collections.Counter)
+    spell = collections.defaultdict(collections.Counter)
+    first_at = {}
+    for tk, law, slug, nm in refs:
+        use[nm.lower()][(law, slug)] += 1
+        spell[(nm.lower(), law, slug)][nm] += 1
+        first_at.setdefault((nm.lower(), law, slug), tk)
+    known = {law for _, law, *_ in names}
+    nref = 0
+    for key, c in use.items():
+        ((law, slug), n), total = c.most_common(1)[0], sum(c.values())
+        if law not in L or n < total * 0.8 or (n < 2 and law in known):
+            continue
+        nm = spell[(key, law, slug)].most_common(1)[0][0]
+        parts = [p.replace('-', ' ', 1) for p in slug.split('/')] if slug else []
+        names.append((nm, law, parts, 'r', f'used for this {"part" if slug else "law"} in {n} References in Text note{"s" if n > 1 else ""}',
+                      first_at[(key, law, slug)], 'part' if slug else 'act', ''))
+        nref += 1
+    print(f'{nref} names from References in Text notes', flush=True)
 
     # ---------------------------------------------------------------- the Major statutes pages
     major = {}
@@ -357,6 +391,10 @@ def main():
     for e in A['acts']:
         if e['law'] in L and e['law'] not in name_of:
             name_of[e['law']] = (e['names'][0], 'c')
+    # a law with no short title or hand-kept name takes the name the Code's text uses most for it ("Sherman Act")
+    for nm, law, parts, kind, src, at, scope, head in sorted((x for x in names if x[3] == 'r'), key=lambda x: -int(re.search(r'\d+', x[4]).group())):
+        if law not in name_of:
+            name_of[law] = (nm, 'r')
 
     def label_of(law, r):
         if law == 'rs':
@@ -569,10 +607,29 @@ def main():
         for slug, P in (rec.get('p') or {}).items():
             agg(law, [x[0] for x in rec.get('m', []) if x[1] == slug or x[1].startswith(slug + '/')], P)
     # names of the other laws a record mentions, so a page can label them without loading their files
+    # references between acts, from References in Text notes: a section of act A names act B ("the Civil Rights Act of
+    # 1964, referred to in subsec. (a)") -> A refers to B, and B is referred to by A
+    rf = collections.defaultdict(lambda: collections.defaultdict(list))
+    for tk, law, slug, nm in refs:
+        a = base_of.get(tk)
+        if a and a != law and a in recs and law in recs:
+            rf[a][(law, slug)].append(tk)
+    rb = collections.defaultdict(lambda: collections.defaultdict(list))
+    for a, outs in rf.items():
+        for (b, slug), tks in outs.items():
+            rb[b][a].extend(tks)
+    for a, outs in rf.items():
+        rows_ = sorted(outs.items(), key=lambda x: (-len(x[1]), x[0][0]))
+        recs[a]['rf'] = [[b, slug, len(tks), sorted(tks, key=sort_key)[0]] for (b, slug), tks in rows_[:60]]
+        recs[a]['rfN'] = len({b for b, _ in outs})
+    for b, ins in rb.items():
+        rows_ = sorted(ins.items(), key=lambda x: (-len(x[1]), x[0]))
+        recs[b]['rb'] = [[a, len(tks), sorted(tks, key=sort_key)[0]] for a, tks in rows_[:60]]
+        recs[b]['rbN'] = len(ins)
+
     for law, rec in recs.items():
         others = {x[1] for x in rec.get('a', [])} | {x[0] for x in rec.get('tl', [])} | {x[0] for P in (rec.get('p') or {}).values() for x in P.get('tl', [])}
-        for x in rec.get('m', []):
-            pass
+        others |= {x[0] for x in rec.get('rf', [])} | {x[0] for x in rec.get('rb', [])}
         ln = {}
         for o in others:
             if o in recs:

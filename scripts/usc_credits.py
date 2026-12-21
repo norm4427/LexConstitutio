@@ -213,6 +213,9 @@ def short_titles(note_html, heading=''):
     for para in re.findall(r'<p>(.*?)</p>', note_html or '', re.S) or [note_html or '']:
         t = plain(para)
         segs = segments(t, outside_only=True)
+        om = re.match(r'(?:Section|Sections|Secs?\.)\s+([\w().–-]{1,20})(?:,\s*formerly\s+[^,]{1,20},)?\s+of\s+act\s+', t)
+        od = om and not LAW_RE.match(t, om.end()) and DATE_RE.match(t, om.end())
+        own_dm, own_sec = (iso(*od.groups()), om.group(1)) if od else ('', '')
         # "Pub. L. 90-321, title VI, §601, as added by Pub. L. 91-508 ..., provided that: 'This title may be cited as ...'":
         # a law cited after "as added/amended by" is not the one the name belongs to
         merged = []
@@ -237,6 +240,12 @@ def short_titles(note_html, heading=''):
             law, label, dt = law_of(m)
             stop = re.search(DATE + r'|\d+[A-Z]?\s+Stat\.|provided|\bas (?:added|amended)', body)
             parts, sec = parts_of(body[:stop.start()] if stop else body)
+            # "Section 77 ... of act Aug. 27, 1894, as added by Pub. L. 94-435 ...; amended Pub. L. 107-273, provided that:
+            # 'Sections 73 ... of this Act may be cited as the Wilson Tariff Act'": the name is the dated act's, not the
+            # amending law's (the caller resolves the date to the law the note's section comes from)
+            if own_dm:
+                law, label, dt = 'date:' + own_dm, '', own_dm
+                parts, sec = [], own_sec
             first_name = NAME_RE.search(body)
             quoted = re.sub(r'\[[^\]]*\]|\([^)]*\)', ' ', body[:first_name.start()] if first_name else body)
             # a note that names another law ("That title IX of the Education Amendments of 1972 (...; Public Law 92-318)
@@ -295,4 +304,62 @@ def note_laws(note_html):
         rest = t[m.end():t.find('provided')]
         parts, sec = parts_of(rest)
         out.append((law, label, parts, sec, dt or _date_after(rest), _stat(rest)[0]))
+    return out
+
+
+# "The Civil Rights Act of 1964, referred to in subsec. (a), is Pub. L. 88–352, July 2, 1964, 78 Stat. 241." The Law
+# Revision Counsel's References in Text notes name the law the section's text names, in the words the text uses: a
+# second, authoritative source of popular names (the Popular Name Table is not reachable from the cloud).
+REF_RE = re.compile(r'^(?P<name>.{3,160}?),\s+(?:as\s+)?referred\s+to\s+in\s+(?P<loc>.{1,200}?),\s+(?:is|are|was|were)\s+(?P<rest>.*)$', re.S)
+NOT_A_NAME = re.compile(r'^(?:the\s+)?(?:section|sections|secs?\.|subsection|subsec|subsecs|paragraph|par|pars|subparagraph|subpar|'
+                        r'clause|cl|chapter|ch\.|subchapter|part|subpart|subtitle|title\s+[0-9]|division|this|such|that|said|'
+                        r'the\s+date|date|act\s+(?:of|approved|entitled)\b|act\s+[A-Z][a-z]+\.?\s+\d|an?\s+act\b|the\s+act\b|'
+                        r'the\s+amendments?\b|amendments?\s+made|provisions?\b|any\s|each\s|which\b|public\s+law|pub\.)', re.I)
+PART_OF_RE = re.compile(r'^(?P<part>(?:title|subtitle|part|division|div\.)\s+[IVXLC0-9A-Z]{1,6})\s+of\s+(?:the\s+)?(?P<act>.+)$', re.I)
+
+
+def ref_names(note_html):
+    """References in Text note -> [(name, law, label, date, stat, parts)], one for each paragraph whose subject is a
+    named law ("The Civil Rights Act of 1964", "title VII of the Civil Rights Act of 1964"). A name for a part comes back
+    as the act's name with the part in parts; a paragraph about a section or an act known only by date is skipped."""
+    out = []
+    for para in re.findall(r'<p>(.*?)</p>', note_html or '', re.S):
+        t = ' '.join(plain(para).split())
+        m = REF_RE.match(t)
+        if not m:
+            continue
+        name = re.sub(r'\s*[\[(][^\])]*[\])]', '', m.group('name'))          # "(15 U.S.C. 1 et seq.)", "[42 U.S.C. ...]"
+        name = re.sub(r'^the\s+', '', ' '.join(name.split()), flags=re.I).strip(' ,;“”"')
+        name = re.sub(r',?\s+as\s+amended\b.*$|\s+and\s+(?:that|said|such|this)\s+Act\b.*$|,?\s+approved\s+[A-Z][a-z]+\.?\s+\d.*$', '', name).strip(' ,;')
+        if NOT_A_NAME.match(name) or not re.search(r'\b(?:Act|Code|Amendments|Resolution|Law|Statute)\b', name) or len(name) > 120:
+            continue
+        rest = m.group('rest')
+        lm = LAW_RE.search(rest, 0, 220)
+        if not lm:
+            continue
+        before = rest[:lm.start()]
+        # "section 5 of Pub. L. ...", "subchapter I of chapter 81 of title 5, enacted by Pub. L. 89-554": a section or a
+        # piece of another law, not the law itself; only "title VII of" (a part the name can carry) may come first
+        left = re.sub(r'\b(?:of|the|and|act|as)\b|[\s,;]', '', PART_RE.sub('', before), flags=re.I)
+        if left:
+            continue
+        law, label, dt = law_of(lm)
+        parts = []
+        pm = PART_OF_RE.match(name)
+        if pm:
+            kind, num = pm.group('part').split(None, 1)
+            kind = {'division': 'div.'}.get(kind.lower(), kind.lower())
+            parts = [f'{kind} {num.upper() if kind != "part" else num}']
+            name = re.sub(r'^the\s+', '', pm.group('act'), flags=re.I).strip()
+        else:
+            p2, _ = parts_of(before)
+            parts = p2
+        # two laws in one subject ("the X Act and the Y Act", 'the X Act, and “such Act”') name neither alone
+        AC = r'\b(?:Act|Code)\b'
+        if '“' in name or '"' in name or any(re.search(AC, name[:x.start()]) and re.search(AC, name[x.end():])
+                                             for x in re.finditer(r',?\s+and\s+(?:the\s+)?', name)):
+            continue
+        if not re.match(r'[A-Z0-9]', name) or NOT_A_NAME.match(name) or not re.search(r'\b(?:Act|Code|Amendments|Resolution|Law|Statute)\b', name):
+            continue
+        out.append((name, law, label, dt or _date_after(rest[lm.end():]), _stat(rest[lm.end():])[0], parts))
     return out
