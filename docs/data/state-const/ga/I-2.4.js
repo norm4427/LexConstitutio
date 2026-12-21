@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/I-2.4"]=[["1239538","1987-11-24","Minor v. Minor","257 Ga. 706",1,1,2,"If a prohibition exists it is because of the constitutional and statutory limits put on the power of the courts to punish for criminal contempt. 1983 Ga. Const., Art. I, Sec. II, Par. IV.; OCGA § 15-6-8."]];

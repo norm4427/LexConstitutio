@@ -60,26 +60,5 @@ class Parse(unittest.TestCase):
         self.assertTrue(all(u['p'] and all(p.strip() for p in u['p']) for u in K['units']))
 
 
-class Cites(unittest.TestCase):
-    def test_year(self):
-        self.assertEqual(bsc.con_year('il', '1985-05-02', None), '1970')
-        self.assertEqual(bsc.con_year('il', '1971-06-30', None), '1870')
-        self.assertEqual(bsc.con_year('il', '1850-01-01', None), '1848')
-        self.assertEqual(bsc.con_year('il', '1820-01-01', None), '1818')
-        self.assertEqual(bsc.con_year('il', '1985-05-02', '1870'), '1870')
-
-    def test_cites(self):
-        with tempfile.TemporaryDirectory() as ix, tempfile.TemporaryDirectory() as out:
-            ents = [{'i': 1, 'n': 'A v. B', 'd': '1985-05-02', 'c': '1 Ill. 2d 1', 'ik': ['1.6', '1870 2.2', 'junk']},
-                    {'i': 2, 'n': 'C v. D', 'd': '2015-01-01', 'c': '2015 IL 1', 'ik': ['1970 1.6']}]
-            with open(os.path.join(ix, 'il-1980.js'), 'w', encoding='utf-8') as f:
-                f.write('window.STATE_IX=window.STATE_IX||{};window.STATE_IX["il-1980"]=' + json.dumps(ents) + ';')
-            bsc.cites('il', ix, out)
-            s = open(os.path.join(out, 'il-cites.js'), encoding='utf-8').read()
-        by = json.loads(re.search(r'\]=(\{.*\});$', s).group(1))
-        self.assertEqual([r[0] for r in by['1970']['1.6']], [2, 1])
-        self.assertEqual(by['1870']['2.2'][0][2], 'A v. B')
-
-
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/X-3"]=[["5124538","1966-01-28","Opinion of the Justices","59 Del. 196",4,1,0,"Your letter refers to Article 10, Section 3 of the Delaware Constitution, Del.C. Ann., which provides:"]];

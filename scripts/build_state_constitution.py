@@ -7,17 +7,14 @@ schedule; conampro.tsv = the amendments proposed since 1970 and the votes), with
 each section starting "SECTION n. TITLE" and ending with the bureau's "(Source: ...)" note.
 
     python scripts/build_state_constitution.py --build          # data/state-const/ -> docs/data/state-const/il-1970.js
-    python scripts/build_state_constitution.py --cites          # docs/data/state-court-index/il-*.js -> docs/data/state-const/il-cites.js
-    python scripts/build_state_constitution.py --all            # both
     python scripts/build_state_constitution.py --check il       # fetch the official pages again and report any text that differs
     python scripts/build_state_constitution.py --fetch il       # same, and overwrite data/state-const/ with the fresh text
 
---cites needs the state court index that scripts/build_state_cases.py --index writes (PR #50's PC run); without it the
-constitution pages say that the decisions have not been added yet. --check and --fetch make web requests (16 pages, 10 s
-apart as ilga.gov's robots.txt asks); the rest work offline.
+The site reads the constitution in the state code reader (#/code/ilcons) and does not publish il-1970.js; --check is the use
+left for this script. The decisions citing each section come from scripts/build_state_const_cites.py. --check and --fetch
+make web requests (16 pages, 10 s apart as ilga.gov's robots.txt asks); --build works offline.
 """
 import argparse
-import glob
 import html
 import json
 import os
@@ -29,7 +26,6 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(ROOT, 'data', 'state-const')
 OUT_DIR = os.path.join(ROOT, 'docs', 'data', 'state-const')
-IX_DIR = os.path.join(ROOT, 'docs', 'data', 'state-court-index')
 
 ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV']
 
@@ -199,50 +195,6 @@ def build(st, year):
     print(f'{st}-{year}: {len(units)} units ({n_am} as amended), {len(amend)} proposed amendments -> docs/data/state-const/{st}-{year}.js')
 
 
-# ---------------------------------------------------------------- decisions citing each section
-
-def con_year(st, date, given):
-    """The constitution a provision refers to: the year the opinion names, else the one in force on the decision date."""
-    if given:
-        return given
-    cur = STATES[st]['cons'][0][0]
-    for y, frm, _ in STATES[st]['cons']:
-        if (date or '') >= frm:
-            cur = y
-    return cur
-
-
-def cites(st, ix_dir=IX_DIR, out_dir=OUT_DIR):
-    files = sorted(glob.glob(os.path.join(ix_dir, f'{st}-*.js')))
-    if not files:
-        print(f'{st}: no state court index in docs/data/state-court-index/ yet (scripts/build_state_cases.py --index {st}); nothing written')
-        return
-    by = {}
-    n = 0
-    for fn in files:
-        with open(fn, encoding='utf-8') as f:
-            s = f.read()
-        m = re.search(r'\]=(\[.*\]);\s*$', s, re.S)
-        if not m:
-            print(f'  skipped {os.path.basename(fn)}: unexpected format')
-            continue
-        for e in json.loads(m.group(1)):
-            for p in e.get('ik') or []:
-                pm = re.match(r'^(?:(\d{4}) )?(\d+)\.(\d+)$', p)
-                if not pm:
-                    continue
-                y = con_year(st, e.get('d'), pm.group(1))
-                key = f'{pm.group(2)}.{pm.group(3)}'
-                by.setdefault(y, {}).setdefault(key, []).append([e.get('i'), (e.get('d') or '')[:10], e.get('n'), e.get('c') or ''])
-                n += 1
-    for y in by:
-        for key in by[y]:
-            by[y][key].sort(key=lambda r: r[1], reverse=True)
-    atomic_write(os.path.join(out_dir, f'{st}-cites.js'), js_assign('STATE_CONST_CITES', st, by))
-    print(f'{st}: {n} section citations from {len(files)} index files -> docs/data/state-const/{st}-cites.js '
-          + ', '.join(f'{y}: {sum(len(v) for v in by[y].values())}' for y in sorted(by)))
-
-
 # ---------------------------------------------------------------- compare with the official pages
 
 def page_text(raw):
@@ -293,25 +245,18 @@ def fetch(st, write):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--build', action='store_true')
-    ap.add_argument('--cites', action='store_true')
-    ap.add_argument('--all', action='store_true')
     ap.add_argument('--check', metavar='ST')
     ap.add_argument('--fetch', metavar='ST')
-    ap.add_argument('--ix', default=IX_DIR, help='state court index folder for --cites (default docs/data/state-court-index; for tests)')
-    ap.add_argument('--out', default=OUT_DIR, help='output folder for --cites (default docs/data/state-const; for tests)')
     a = ap.parse_args()
     if a.check or a.fetch:
         return fetch(a.check or a.fetch, bool(a.fetch))
-    if not (a.build or a.cites or a.all):
+    if not a.build:
         ap.print_help()
         return
     for st, S in STATES.items():
-        if a.build or a.all:
-            for y, _, has in S['cons']:
-                if has:
-                    build(st, y)
-        if a.cites or a.all:
-            cites(st, a.ix, a.out)
+        for y, _, has in S['cons']:
+            if has:
+                build(st, y)
 
 
 if __name__ == '__main__':

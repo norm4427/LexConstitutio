@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/II-7"]=[["6678685","1963-10-30","Opinion of the Justices Supreme Court","57 Del. 19",2,1,4,"“(2) Whether Section 7, Article II of the Constitution of the State of Delaware has been amended by the enactment of Chapter 12, Volume 54, Laws of Delaware.”"]];

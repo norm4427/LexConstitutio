@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/VIII-11"]=[["5129615","1990-04-20","In re Opinion of the Justices","575 A.2d 1186",1,1,1,"In 1980 and 1981, the Constitutional provisions which are the subject of your request, Article VIII, Section 10(a) and Article VIII, Section 11, were enacted."]];

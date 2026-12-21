@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ma/P1-28"]=[["6540368","1864-09-15","Tyler v. Pomeroy","90 Mass. 480",1,1,0,"Fisher v. McGirr, 1 Gray, 45. Massachusetts Declaration of Rights, art. 28."]];

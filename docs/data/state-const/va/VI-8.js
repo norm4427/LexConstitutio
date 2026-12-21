@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/VI-8"]=[["3214023","2016-06-16","Parrish v. Fed. Nat'l Mortg. Ass'n","292 Va. 44",2,1,7,"As courts not of record, general district courts are creations of the General Assembly. Va. Const. art. VI, § 8; Code § 16.1-69.7."]];

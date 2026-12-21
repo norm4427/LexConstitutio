@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/IV-33"]=[["1494582","1965-04-20","Nardo v. Nardo","58 Del. 400",2,1,26,"Until 1951, the predecessor of Sec. 31 was Del. Const. Art. 4, Sec. 33 which provided: “Appeals may be taken from a Register’s Court to the Superior Court, whose decision shall be final.”"]];

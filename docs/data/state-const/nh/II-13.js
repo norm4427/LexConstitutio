@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nh/II-13"]=[["8088638","1973-04-24","Opinion of the Justices","113 N.H. 149",1,1,1,"The latter method is not enshrined in the constitution. Part II, article 13 of the constitution provides as follows: “[Qualifications of Electors.]"]];

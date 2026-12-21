@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nh/I-31"]=[["10271740","2022-07-06","Daniel Richard v. Speaker of the House of Representatives & a.","",26,1,0,"He argues that Part I, Article 32 must be read together with Part I, Article 31 and Part I, Article 30, and that, collectively, these provisions establish that right."]];

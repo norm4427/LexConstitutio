@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["il/VIII-4"]=[["2017744","2003-06-19","City of Chicago v. Holland","206 Ill. 2d 480",2,5,5,"These systems shall be used by all units of local government and school districts.\" Ill. Const. 1970, art. VIII, § 4."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nh/II-33"]=[["8088921","1977-04-15","Opinion of the Justices","117 N.H. 310",5,1,0,"In addition, part II, article 33 was also amended by adoption of the same resolution to change the date of meeting of the senators biennially from the first Wednesday in January to the first Wednesday of December."]];

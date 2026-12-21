@@ -153,7 +153,6 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 
 
 NEW FEATURE IDEAS (ranked; not yet scheduled)
-- state constitutions for the eight other states with court data (M to L).
 - from the Dec 20 data brainstorm, not yet assigned: a shared "Connected" panel on every record page (idea 10, L); the
   rulemaking chain on Code pages (idea 19, M, overlaps the statutes stream). Ideas 11, 13 and 14 are Antigravity items
   30-32.

@@ -146,6 +146,7 @@ _OC = lambda h: h   # set to build_state_codes.or_case by build()
 def clean_head(h):
     h = fix(h or '')
     h = re.sub(r'^[|\s]+', '', h)
+    h = re.sub(r'(?:\s*\|\s*(?:PDF|Word))+\s*$', '', h)      # South Carolina's article headings carry the page's download links
     h = re.sub(r'\s+', ' ', h).strip().rstrip('.').strip()
     if h and not re.search('[a-z]', h):
         h = _OC(re.sub(r'([A-Z]{2,})- ([A-Z]{2,})', r'\1\2', h))     # PDF line-break hyphens in capitals headings
