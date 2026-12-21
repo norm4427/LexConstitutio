@@ -582,6 +582,11 @@
       return out.sort((a, b) => b.score - a.score).slice(0, n || 8);
     }).catch(() => []);
   }
+  // the named state acts a state code section sits in: its title key and outline path ('.0.3'), outermost first
+  function stateActsAt(t, pidx) {
+    return stateFinder().then(SF => SF.rows.filter(r => r[2] === t && (r[5] === '*' || (r[5] && (pidx === r[5] || String(pidx).startsWith(r[5] + '.')))))
+      .sort((a, b) => (a[5] === '*' ? 0 : a[5].length) - (b[5] === '*' ? 0 : b[5].length)).map(r => ({ name: r[0], href: stateHref(r) })));
+  }
   function viewStates(params) {
     const app = C.app, abbr = (params.get('st') || '').toLowerCase(), q = (params.get('q') || '').trim();
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
@@ -592,7 +597,7 @@
       const states = [...per.keys()].sort((a, b) => (STATE_NAME[a] || a).localeCompare(STATE_NAME[b] || b));
       let list = abbr ? SF.rows.filter(r => r[1] === abbr) : [];
       if (q) { const qt = norm(q).split(' ').filter(Boolean); list = (abbr ? list : SF.rows).filter(r => { const n = norm(r[0]); return qt.every(w => n.split(' ').some(t => t.startsWith(w))); }); }
-      const body = abbr || q ? (list.length ? `<h2>${esc(abbr ? STATE_NAME[abbr] || abbr : 'All states')} <small>${fmt(list.length)}</small></h2><ul class="code-hits act-hits">${list.slice(0, 600).map(r => `<li><a href="${stateHref(r)}"><b>${esc(r[0])}</b> <span>${esc(stateMeta(SF, r))}</span></a></li>`).join('')}</ul>${list.length > 600 ? '<p class="muted-line">The first 600; type a few words to narrow the list.</p>' : ''}` : '<p class="muted-line">No state act by that name here.</p>') : '<p class="muted-line">Pick a state, or type part of a name.</p>';
+      const body = abbr || q ? (list.length ? `<h2>${esc(abbr ? STATE_NAME[abbr] || abbr : 'All states')} <small>${fmt(list.length)}</small></h2><ul class="code-hits act-hits">${list.slice(0, 600).map(r => `<li><a href="${stateHref(r)}"><b>${esc(r[0])}</b> <span>${esc(stateMeta(SF, r))}</span></a>${r[10] ? ` <span class="m">Enacted by <a href="#/state-law/${esc(r[1])}/${encodeURIComponent(r[10])}">${esc(r[11] || r[10])}</a></span>` : ''}</li>`).join('')}</ul>${list.length > 600 ? '<p class="muted-line">The first 600; type a few words to narrow the list.</p>' : ''}` : '<p class="muted-line">No state act by that name here.</p>') : '<p class="muted-line">Pick a state, or type part of a name.</p>';
       app.innerHTML = `<div class="fade-in">${head('<a href="#/acts">Acts of Congress</a><span>/</span><span>State acts</span>', 'State acts by name',
         `The names that the state codes on this site give their own acts, chapters and articles in their short-title sections (“This Act may be cited as the Criminal Code of 2012”), with the part of the code each name covers. ${fmt(SF.rows.length)} names in ${fmt(states.length)} codes.`)}
         <section class="section">
@@ -613,5 +618,5 @@
     if (seg[0] === 'acts' && seg[1] === 'states') return viewStates(params);
     return seg[0] === 'acts' || !seg[1] ? viewIndex(params) : viewAct(seg, params);
   }
-  window.LexActs = { view, lookup, lookupState, stateOf, mountSection, linkLaws, relinkLaws, creditLaws, lawIdOf, match, norm, bucketOf, _test: { fnv, partLabel, prepFind, citeHref } };
+  window.LexActs = { view, lookup, lookupState, stateOf, stateActsAt, mountSection, linkLaws, relinkLaws, creditLaws, lawIdOf, match, norm, bucketOf, _test: { fnv, partLabel, prepFind, citeHref } };
 })();

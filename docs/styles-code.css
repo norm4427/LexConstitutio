@@ -330,3 +330,4 @@ a.act-ref { text-decoration-style: dotted; }
 .act-terms .m { color: var(--muted, #666); font-size: .92em; margin-top: .15rem; }
 .code-act-line { margin: -.35rem 0 .6rem; }
 .code-hits.act-hits li, .code-hits.act-hits a, .code-hits.act-hits a b, .code-hits.act-hits span { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 560px) { .code-hits a b { white-space: normal; overflow-wrap: anywhere; } }

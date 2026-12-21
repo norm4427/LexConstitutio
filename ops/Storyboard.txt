@@ -58,15 +58,16 @@ DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and 
 start these)
 - connected statutes (owner's Dec 21 request; PLANS/duet-statutory-research.md, roadmap B12): acts of Congress as records
   with every name they go by, act and part pages, a "Part of" panel on Code sections, act search, related acts, defined
-  terms and state act names. Merged Dec 21 (#141-#143) but hidden on the site until the PC builds below are uploaded.
-  Next: state session laws (Illinois P.A. first; running), act names in citing lists, defined terms highlighted in the
+  terms and state act names. Merged Dec 21 (#141-#143, #145 for state session laws) but hidden on the
+  site until the PC builds below are uploaded.
+  Next: act names in citing lists, defined terms highlighted in the
   text, then the ranked list in the PLANS file.
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
 - statutes (turns on the Acts of Congress pages; steps in HANDOFF.md): build_uscode.py, build_acts.py --upload,
-  build_state_acts.py --upload, set LEX_ACTS_OFF to false in docs/app.js, stamp, check #/acts and
-  #/acts/states; then a weekly job for acts; the Popular Name Table (the cloud can't reach it).
+  build_state_acts.py --upload, state_session_laws.py --upload, set LEX_ACTS_OFF to
+  false in docs/app.js, stamp, check #/acts, #/acts/states and #/state-laws; then a weekly job for acts; the Popular Name Table (the cloud can't reach it).
 - article writer: first_page_backfill.py apply, then rebuild and stamp the article shards (PLANS/duet-article-writer-cites.md).
 - Illinois code rebuild for the Transition Schedule relabel (PR #86).
 - 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.

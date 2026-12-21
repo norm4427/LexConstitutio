@@ -56,7 +56,8 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
     Pub. L. 92-318). Round 2 (Dec 21): names from References in Text notes, Related acts, defined terms, an act line
     on each Code section, state act names from 48 state codes (#/acts/states), 29 U.S.C. 701-718 outline fix. Left,
     highest value first: PC builds and uploads, then the weekly job (S); the Popular Name Table on the PC (S); act
-    names in citing lists (S); defined terms highlighted in the text (S); state session laws, Illinois P.A. first (M);
+    names in citing lists (S); defined terms highlighted in the text (S); state session laws (round 3, Dec 21: 35 codes,
+    #/state-laws; left: official text links for more states, codes printed without history lines) (M);
     classification tables for full act-to-Code crosswalks (M, PC); the rulemaking chain with vacated rules (M);
     enacted text beside today's Code text (L); bill numbers and sponsors (M, PC); private laws (S, low value).
 

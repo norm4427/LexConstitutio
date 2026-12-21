@@ -22,10 +22,10 @@ const artById = new Map(ARTS.map(a => [a.id, a]));
 const C = { articleList: () => ARTS, journalName: j => j };
 const els = {};
 const document = { getElementById: id => els[id] || (els[id] = { id, innerHTML: '', isConnected: true }) };
-const make = new Function('C', 'esc', 'fmt', 'hashFor', 'loadData', 'window', 'document', 'location', 'renderPending', 'renderSplits',
+const make = new Function('C', 'esc', 'fmt', 'hashFor', 'loadData', 'window', 'document', 'location', 'renderPending', 'renderSplits', 'renderAppeals',
   `${helpers}\n${matText}\nreturn { renderMaterial };`);
 const location = { hash: '' };
-const { renderMaterial } = make(C, esc, fmt, hashFor, loadData, win, document, location, () => {}, () => {});
+const { renderMaterial } = make(C, esc, fmt, hashFor, loadData, win, document, location, () => {}, () => {}, () => {});
 const body = () => ({ innerHTML: '', isConnected: true, addEventListener() {} });
 const names = html => [...html.matchAll(/<a class="t" href="#\/(case|article)\/([^"]+)">/g)].map(m => decodeURIComponent(m[2]));
 const section = (html, h) => html.split('<h2>' + h + '</h2>')[1] || '';
@@ -84,7 +84,7 @@ const section = (html, h) => html.split('<h2>' + h + '</h2>')[1] || '';
   console.log(`doctrine page: ok (Free speech: ${fmt(newOnFirst)} articles from 2020 on in the first view, ${fmt(newAll)} in the full list; ${fmt(fsp.cases.length)} of ${fmt(fsp.nCases)} cases first)`);
 
   // ---------------------------------------------------------------- the article page's Doctrines section
-  const src = fs.readFileSync('docs/app.js', 'utf8');
+  const src = fs.readFileSync('docs/app.js', 'utf8').replace(/\r\n/g, '\n');
   const grab = re => { const m = src.match(re); assert(m, 'missing ' + re); return m[0]; };
   const fnText = grab(/  const ART_DOC_WHY = [\s\S]*?\n  function mountArticleDoctrines[\s\S]*?\n  }\n/);
   const shardText = grab(/  const articleShard = id => \{[^\n]*\};/);

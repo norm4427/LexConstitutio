@@ -696,7 +696,7 @@
       <div>
         <div class="crumbs"><button type="button" class="code-toc-btn" id="code-toc-btn" aria-controls="code-toc" aria-expanded="false" title="Browse nearby sections">☰ Contents</button>${crumbs}</div>
         <h1><span class="code-cite">${esc(cite(t, k))}</span> ${esc(s.h)}</h1>
-        ${J || cr ? '' : '<div class="code-act-line muted-line" id="code-act-line" hidden></div>'}
+        ${cr ? '' : '<div class="code-act-line muted-line" id="code-act-line" hidden></div>'}
         ${J?.historical ? `<div class="code-status">Historical edition · ${esc(J.edition)}. Check the current state code for later changes.</div>` : J?.key === 'co' ? `<div class="muted-line">${esc(J.law)}</div>` : ''}
         ${s.editionNote ? `<p class="muted-line">${esc(s.editionNote)}</p>` : ''}
         ${s.versions?.length ? '<p class="muted-line">Compare the versions below and check their effective dates.</p>' : ''}
@@ -737,6 +737,9 @@
     if (statPage && !J && !cr) mountDoctrines(document.getElementById('code-doctrines'), statPage.id);
     // the act this section is part of, and the law that added it (app-acts.js, scripts/build_acts.py)
     if (!J && !cr) acts().then(A => A.mountSection(document.getElementById('code-act'), t, k, s, document.getElementById('code-act-line'))).catch(() => {});
+    // a state section: the session law that enacted it and the named state act it is part of (app-state-laws.js)
+    if (J && !cr && !J.historical && !window.LEX_ACTS_OFF) Promise.all([C.loadScriptOnce('app-state-laws.js'), acts().catch(() => null)])
+      .then(() => window.LexStateLaws.mountSection(document.getElementById('code-act-line'), J.key, t, k, s, '.' + pathIdx(O, L.path))).catch(() => {});
     document.getElementById('code-copy').addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(cite(t, k, sub)); e.target.textContent = 'copied'; });
     mountCurated(t, k, gov, cr, J);
     if (!cr && !J) {
@@ -763,7 +766,11 @@
     }
     const pane = document.getElementById('code-pane');
     if (tab === 'citing' || tab === 'notes-of-decisions') return paneCites(pane, t, k, s, cnt, tab, params);
-    if (tab === 'history') { if (!jur(t) && !window.LexActs) acts().then(() => { if (pane.isConnected) paneHistory(pane, t, k, s); }).catch(() => {}); return paneHistory(pane, t, k, s); }
+    if (tab === 'history') {
+      if (!jur(t) && !window.LexActs) acts().then(() => { if (pane.isConnected) paneHistory(pane, t, k, s); }).catch(() => {});
+      if (jur(t) && !window.LexStateLaws && !window.LEX_ACTS_OFF) C.loadScriptOnce('app-state-laws.js').then(() => window.LexStateLaws.ready()).then(() => { if (pane.isConnected) paneHistory(pane, t, k, s); }).catch(() => {});
+      return paneHistory(pane, t, k, s);
+    }
     if (tab === 'xref') return paneXref(pane, t, k, s);
     if (tab === 'regs') return paneRegs(pane, t, k, s);
     if (tab === 'articles') return paneArticles(pane, t, k, s, params);
@@ -1013,13 +1020,16 @@
     if (f) f.addEventListener('submit', e => { e.preventDefault(); location.hash = H({ q: f.q.value.trim() || undefined, p: undefined }); });
   }
 
+  // a state's history line with its session laws linked (app-state-laws.js), once that file is loaded
+  const SL = (t, html) => window.LexStateLaws && jur(t) ? window.LexStateLaws.linkHist(jur(t).key, html) : html;
   function paneHistory(pane, t, k, s) {
     const hist = s.hist || [];
     const notes = (s.notes || []).slice().sort((a, b) => { const ia = NOTE_ORDER.indexOf(a[0]), ib = NOTE_ORDER.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     const HLp = !!(jur(t) && jur(t).histLast);
     pane.innerHTML = `<h2>${HLp ? 'Latest action' : 'Enactment and amendments'}</h2>
-      ${hist.length ? `<div class="usc-table-wrap" tabindex="0"><table class="usc-hist"><thead><tr><th>Date</th><th>Law</th>${jur(t) ? '' : '<th>Statutes at Large</th>'}</tr></thead><tbody>${hist.map((h, j) => `<tr><td>${h[1] ? esc(hDate(h[1])) : '—'}</td><td>${h[3] ? `<a href="${esc(h[3])}" target="_blank" rel="noopener">${esc(h[0])} ↗</a>` : esc(h[0])}${j === 0 && !HLp ? ` <span class="tag">${jur(t) ? 'earliest' : 'enacted'}</span>` : ''}</td>${jur(t) ? '' : `<td>${h[2] ? `<a href="https://www.govinfo.gov/link/statute/${esc(h[2].replace(/\s*Stat\.\s*/, '/'))}" target="_blank" rel="noopener">${esc(h[2])} ↗</a>` : '—'}</td>`}</tr>`).join('')}</tbody></table></div>` : '<p class="muted-line">No source credit.</p>'}
-      ${s.src ? `<p class="usc-src"><b>Source credit, as printed:</b> ${jur(t) || !window.LexActs ? s.src : LexActs.linkLaws(s.src)}</p>` : ''}
+      ${hist.length ? `<div class="usc-table-wrap" tabindex="0"><table class="usc-hist"><thead><tr><th>Date</th><th>Law</th>${jur(t) ? '' : '<th>Statutes at Large</th>'}</tr></thead><tbody>${hist.map((h, j) => `<tr><td>${h[1] ? esc(hDate(h[1])) : '—'}</td><td>${h[3] ? `<a href="${esc(h[3])}" target="_blank" rel="noopener">${esc(h[0])} ↗</a>` : SL(t, esc(h[0]))}${j === 0 && !HLp ? ` <span class="tag">${jur(t) ? 'earliest' : 'enacted'}</span>` : ''}</td>${jur(t) ? '' : `<td>${h[2] ? `<a href="https://www.govinfo.gov/link/statute/${esc(h[2].replace(/\s*Stat\.\s*/, '/'))}" target="_blank" rel="noopener">${esc(h[2])} ↗</a>` : '—'}</td>`}</tr>`).join('')}</tbody></table></div>` : '<p class="muted-line">No source credit.</p>'}
+      ${s.src ? `<p class="usc-src"><b>Source credit, as printed:</b> ${jur(t) ? SL(t, s.src) : !window.LexActs ? s.src : LexActs.linkLaws(s.src)}</p>` : ''}
+      ${jur(t) && window.LexStateLaws ? `<p class="muted-line"><span>Each session law in the line links to a page of the sections it changed (<a href="#/state-laws/${esc(jur(t).key)}">all ${esc(jur(t).short || '')} session laws</a>).</span></p>` : ''}
       ${notes.length ? `<h2>Notes</h2><p class="muted-line">${jur(t) ? 'The official notes published with the code.' : "The Law Revision Counsel's editorial and statutory notes: amendments, effective dates, short titles, codification and related provisions."}</p>${notes.map(n => `<details class="usc-note"${/amendments|shortTitle$|effectiveDate$/.test(n[0]) ? ' open' : ''}><summary>${esc(n[1] || n[0])}</summary><div>${jur(t) || !window.LexActs ? n[2] : LexActs.linkLaws(n[2])}</div></details>`).join('')}` : ''}
       ${s._hist ? `<p class="ush-links"><a class="link-arrow" href="${secHref(t, k, '', 'versions')}">Earlier versions and compare →</a> <a class="link-arrow" href="${secHref(t, k, '', 'leghist')}">Legislative history of each law →</a></p>` : ''}
       <p class="attrib">${jur(t) ? esc(jur(t).src) : 'Source credits and notes: United States Code (Office of the Law Revision Counsel); public laws and the Statutes at Large on GovInfo (U.S. Government Publishing Office). Public domain.'}</p>`;

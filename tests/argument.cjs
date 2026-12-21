@@ -81,7 +81,7 @@ console.log('argument page ok');
   const st = window.LexArgument._test.searchTerm;
   const out = {};
   await st('2024', 'the history', '', out);
-  assert.ok(loaded.includes('data/argtext/2024/99-123_abcd.js'));
+  assert.ok(loaded.some(u => u.endsWith('argtext/2024/99-123_abcd.js')));   // on the opinions mirror
   assert.match(out.innerHTML, /3 turns in 1 case/);
   assert.match(out.innerHTML, /href="#\/case\/2024\/99-123\?tab=argument">Alpha Corp\. v\. Beta LLC/);
   assert.match(out.innerHTML, /<mark>the history<\/mark>/);

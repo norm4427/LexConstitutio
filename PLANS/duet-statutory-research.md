@@ -239,6 +239,57 @@ Round 2 PC steps (after #141 and the round 2 PR merge; the outline PR can merge 
 3. `python scripts/build_state_acts.py --check` then `--upload` (reads every state shard; a few minutes).
 4. Stamp and push.
 
+## Round 3 (Dec 21, the owner asked for state session laws): PR on duet/state-session-laws, stacked on #142
+
+- **Session laws from history lines.** `scripts/state_session_laws.py` reads each state section's history line (its
+  source credit as printed) with patterns kept as data in `data/state_laws/rules.json`, one or more per state: Illinois
+  "P.A. 97-1108" (and the bare "; 103-605" after it), Texas "Acts 2023, 88th Leg., R.S., Ch. 765", Minnesota
+  "1990 c 391", Florida "ch. 81-142", Maine "PL 1989, c. 536 (NEW)", Ohio "House Bill 195 - 136th General Assembly",
+  California "Stats. 2006, Ch. 254", and 28 more. Each law gets an id within its state (`tx:88-ch765` is
+  `#/state-law/tx/88-ch765`), its citation as the code prints it, a year and the sections it enacted or added, amended
+  or repealed. The verb comes from the line ("Added by", "am.", "Repealed", "(NEW)"); otherwise the first law in a line
+  enacted the section and later ones amended it, except in Illinois, Ohio and California, whose lines list only the
+  latest laws.
+- **The same parser in the browser.** `docs/app-state-laws.js` applies the same rules file (served as
+  `usc/state-laws/rules.js`); `tests/state-laws.cjs` checks it gives exactly what the Python gives on 412 real history
+  lines from every state (`tests/fixtures/state_law_lines.json`, made by the Python parser from the mirror's text).
+- **Pages:** `#/state-laws` (states), `#/state-laws/<st>` (laws by year, filter by citation or act name),
+  `#/state-law/<st>/<id>` (the sections a law enacted, amended or repealed, grouped by code, with the state act names it
+  enacted and, for Minnesota, Texas and Virginia, the official link the history line carries).
+- **State code section pages:** a line under the heading, "Part of the Colorado Consumer Protection Act" or "Enacted
+  by Acts 2023, 88th Leg., R.S., ch. 765, amended by 2 later laws" (in Illinois, Ohio and California, "Latest change:
+  P.A. 103-605"), and the History tab's lines link each session law.
+- **State acts tied to their laws:** each state act name gets the session law that enacted its short-title section
+  (7,488 of 14,680 in the cloud run), shown in the state acts finder.
+- Data: `usc/state-laws/<st>/<n>.js` (64 files per state, FNV-1a of the law id), `usc/state-laws/<st>/index.js`
+  and `rules.js`; 85 MB for the cloud run. `r2_statutes_sync.py` has a `state-laws` part.
+
+Cloud run (the 6,900 shards fetched for short titles, which hold most sections of most codes): Texas 62,546 of 62,599
+sections' lines read (100%), Florida 100%, Illinois 99%, Indiana 99%, Ohio 99%, Kansas, Maine, Utah, New Mexico,
+Idaho, Rhode Island, Oregon, Washington, South Dakota, Hawaii, Michigan 92-96%, California 86% (two codes fetched to
+test it), Connecticut 80%, North Carolina 82%. Lower: Minnesota 51% (many sections print only Revised Laws section
+numbers), Oklahoma 57% (pre-1961 lines cite pages of the session laws), Nebraska 66% (Revised Statutes numbers),
+Pennsylvania 34% (most of Purdon's titles print no history here), West Virginia 10% (most of its sections have no
+history line in the site's copy). Unread parts of a line are compilations (Code 1950, R.S. 1913, Iowa's C51/C73)
+rather than session laws, and are skipped on purpose.
+
+Left out (no history lines in the site's copies of these codes): Alabama, Alaska, Arizona, Arkansas, Colorado,
+Georgia, Kentucky, Maryland, Massachusetts, Mississippi, Missouri, New York, North Dakota, Tennessee, Wyoming. Nevada is
+left out because its lines cite pages of the Statutes of Nevada, not chapters, so a page does not name a law. Delaware
+laws have no year (its lines cite "70 Del. Laws, c. 186" by volume).
+
+Decisions made without asking (round 3): the first law in a line counts as enacting the section unless the line says
+otherwise (in Virginia and Iowa the first item can be a code compilation, which is skipped, so the first session law
+named is the earliest the code prints, not always the original enactment; the page says "Enacted or added" and the
+attribution line says how it is read); Illinois and Ohio years are the first year of the General Assembly; one PR,
+no subagents (the per-state work is one rules file and the parser must match in Python and JavaScript, so splitting
+it across sessions would not have been faster).
+
+Round 3 PC steps (after #141 and #142):
+1. `python scripts/build_state_acts.py --upload` (its rows are rewritten by the next step, so run it first).
+2. `python scripts/state_session_laws.py --check`, then `--upload` (reads every state shard).
+3. `python scripts/r2_statutes_sync.py data` (the updated state-acts.js), stamp and push.
+
 ## What is left, ranked by value
 
 Done in round 2: the 29 U.S.C. 701–718 outline gap, the act name under each Code section heading, defined terms,
@@ -254,8 +305,8 @@ High value, lower effort:
 5. Highlight defined terms inside the section text (now listed beside it).
 
 High value, higher effort:
-6. State session laws: per-state parsers of the history lines (Illinois P.A. numbers first), giving state act pages
-   like the federal ones.
+6. State session laws: done in round 3 for 35 codes; next, the official text links for more states (each state's
+   session-law site address pattern), and history lines for the 15 codes printed without them here.
 7. Classification tables (GovInfo has none; uscode.house.gov on the PC): exact Pub. L. section → Code section for every
    law since 1957, including uncodified and repealed sections, so amending laws get full crosswalks too.
 8. Rulemaking chain: Federal Register final rules → the CFR parts → the statute, with effective dates, and court

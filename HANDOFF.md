@@ -13,14 +13,16 @@ On main now:
   searches matched by citation, one row per appeals opinion, phone widths.
 - Codex: Wyoming evidence rules, 31 California AG opinions, 29 recent OLC postings, more decisions below, and the
   marijuana survey review (not published: it waits for the PC quote check).
-- Duet #141-#144: acts of Congress, the 29 U.S.C. 701-718 outline fix and the shorter storyboard.
+- Duet #141-#145: acts of Congress, state session laws (35 state codes), the 29 U.S.C. 701-718 outline fix and the shorter storyboard.
 
 **The Acts of Congress pages are hidden on the live site** until their data is on the statutes mirror. On the main PC:
 1. `python scripts/build_uscode.py`, then its usual upload; check `#/code/29/701`.
 2. `python scripts/build_acts.py --strict`, then `--upload`.
 3. `python scripts/build_state_acts.py --check`, then `--upload`.
-4. In `docs/app.js` set `window.LEX_ACTS_OFF = false`, stamp, fix_text, push, and look at `#/acts` and `#/act/pl-92-318/title-ix`.
-The federal pages were checked at 1280 and 375 px with data built from the site's own Code text. The state acts page was not.
+4. `python scripts/state_session_laws.py --check`, then `--upload`, then `python scripts/r2_statutes_sync.py data`.
+5. In `docs/app.js` set `window.LEX_ACTS_OFF = false`, stamp, fix_text, push, and look at `#/acts`, `#/act/pl-92-318/title-ix`, `#/acts/states`, `#/state-laws/tx`.
+The federal pages were checked at 1280 and 375 px with data built from the site's own Code text. The state acts and
+session law pages were checked with Iowa only.
 
 Local preview only: acts records load from `docs/data/usc/acts/` when `window.USC_ACTS_LOCAL` is set to that path.
 

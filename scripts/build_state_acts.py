@@ -13,7 +13,8 @@ skipped (a cloud run fetches only the shards that hold short-title sections).
     python scripts/build_state_acts.py --upload   copy usc/data/ to the statutes mirror (r2_statutes_sync.py data)
 
 Output rows: [name, state, key, short-title section, unit kind, unit outline path ('.0.3'), first section, last section,
-sections in the unit, kind] where kind is 's' (the code's short-title section) and the rows are sorted by state and
+sections in the unit, kind, and (added by scripts/state_session_laws.py) the session law that enacted the
+short-title section and its citation] where kind is 's' (the code's short-title section) and the rows are sorted by state and
 name. The app (docs/app-acts.js) loads the file for the Acts finder's state list and for searches that name a state.
 """
 import collections

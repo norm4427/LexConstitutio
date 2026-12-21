@@ -1,0 +1,329 @@
+{
+ "about": "How each state code on the site prints the session laws in its history lines, as patterns that scripts/state_session_laws.py (Python) and docs/app-state-laws.js (JavaScript) both read. Patterns are JavaScript regular expressions with named groups; Python converts (?<name> to (?P<name>. 'id' and 'label' fill {group} from the match; 'year' names how to get the year: a group (y), a two-digit year (yy), a Florida chapter number (fl), or a legislature number (ga:<first year of the 1st>). 'carry': true means the pattern has no year and takes the one before it in the same line. A state not listed here prints no history lines on the site. 'lastOnly' names the states whose lines list only the latest laws to change a section (Illinois' Source note, Ohio's Latest Legislation, California's latest action), where the first law in a line is not the one that enacted it. Nevada is left out: its lines cite pages of the Statutes of Nevada, not chapters, so they do not name a law.",
+ "states": {
+  "ct": [
+   {
+    "re": "P\\.A\\. (?<yy>\\d{2})-(?<n>\\d+)",
+    "id": "pa-{yy}-{n}",
+    "label": "P.A. {yy}-{n}",
+    "year": "yy"
+   }
+  ],
+  "dc": [
+   {
+    "re": "(?:(?<mon>[A-Z][a-z]{2,4}\\.?) (?<d>\\d{1,2}), (?<y>\\d{4}), )?D\\.C\\. Law (?<p>\\d+)-(?<n>\\d+)",
+    "id": "law-{p}-{n}",
+    "label": "D.C. Law {p}-{n}",
+    "year": "y"
+   }
+  ],
+  "de": [
+   {
+    "re": "(?<v>\\d{1,3}) Del\\. Laws,? c\\. (?<n>\\d+)",
+    "id": "v{v}-c{n}",
+    "label": "{v} Del. Laws, c. {n}",
+    "year": ""
+   }
+  ],
+  "fl": [
+   {
+    "re": "ch\\. (?<n>(?:\\d{2}|\\d{4})-\\d+|\\d+)(?:, (?<y>\\d{4}))?",
+    "id": "ch-{n}",
+    "label": "ch. {n}, Laws of Florida",
+    "year": "fl"
+   }
+  ],
+  "hi": [
+   {
+    "re": "\\b(?<sp>Sp )?L (?<y>\\d{4})(?:, \\d(?:st|nd|rd|th) Sp Sess)?, c (?<n>\\d+)",
+    "id": "{y}-c{n}",
+    "label": "L {y}, c {n}",
+    "year": "y"
+   }
+  ],
+  "ia": [
+   {
+    "re": "\\b(?<y>\\d{2}|\\d{4}) Acts, ch (?<n>\\d+)",
+    "id": "{Y}-ch{n}",
+    "label": "{Y} Acts, ch {n}",
+    "year": "y"
+   }
+  ],
+  "id": [
+   {
+    "re": "\\b(?<y>1[89]\\d\\d|20\\d\\d), ch\\. (?<n>\\d+)",
+    "id": "{y}-ch{n}",
+    "label": "{y} Idaho Sess. Laws ch. {n}",
+    "year": "y"
+   }
+  ],
+  "il": [
+   {
+    "re": "P\\.A\\. (?<ga>\\d{2,3})-(?<n>\\d+)",
+    "id": "pa-{ga}-{n}",
+    "label": "P.A. {ga}-{n}",
+    "year": "ga:1817"
+   },
+   {
+    "re": "(?<=; )(?<ga>\\d{2,3})-(?<n>\\d+)\\b",
+    "id": "pa-{ga}-{n}",
+    "label": "P.A. {ga}-{n}",
+    "year": "ga:1817",
+    "carry": true
+   },
+   {
+    "re": "Laws (?<y>\\d{4}), p\\. (?<p>\\d+)",
+    "id": "{y}-p{p}",
+    "label": "Laws {y}, p. {p}",
+    "year": "y"
+   }
+  ],
+  "in": [
+   {
+    "re": "P\\.L\\.\\s?(?<n>\\d+)-(?<y>\\d{4})",
+    "id": "pl-{n}-{y}",
+    "label": "P.L. {n}-{y}",
+    "year": "y"
+   },
+   {
+    "re": "Acts (?<y>\\d{4}), P\\.L\\.\\s?(?<n>\\d+)(?![\\d-])",
+    "id": "pl-{n}-{y}",
+    "label": "P.L. {n}-{y}",
+    "year": "y"
+   }
+  ],
+  "ks": [
+   {
+    "re": "L\\. (?<y>\\d{4}),(?: [A-Za-z.]+ Sess\\.,)? ch\\. (?<n>\\d+)",
+    "id": "{y}-ch{n}",
+    "label": "L. {y}, ch. {n}",
+    "year": "y"
+   }
+  ],
+  "la": [
+   {
+    "re": "Acts (?<y>\\d{4}),(?: (?:(?<x>\\d(?:st|nd|rd|th)) )?(?<ex>Ex\\.|E\\.)\\s?S(?:ess)?\\.,)? No\\. (?<n>\\d+)",
+    "id": "{y}{s}-no{n}",
+    "label": "Acts {y}, {xl}No. {n}",
+    "year": "y"
+   }
+  ],
+  "me": [
+   {
+    "re": "(?<k>P&SL|PL) (?<y>\\d{4}), c\\. (?<n>\\d+)",
+    "id": "{k}-{y}-c{n}",
+    "label": "{k} {y}, c. {n}",
+    "year": "y",
+    "verbAfter": true
+   }
+  ],
+  "mi": [
+   {
+    "re": "\\b(?<y>\\d{4}), Act (?<n>\\d+)",
+    "id": "{y}-act{n}",
+    "label": "{y} PA {n}",
+    "year": "y"
+   }
+  ],
+  "mn": [
+   {
+    "re": "\\b(?<sp>\\d?Sp|Ex)?(?<y>\\d{4}) c (?<n>\\d+)",
+    "id": "{sp}{y}-c{n}",
+    "label": "{sp}{y} c {n}",
+    "year": "y"
+   }
+  ],
+  "mt": [
+   {
+    "re": "Ch\\. (?<n>\\d+), (?:Sp\\. )?L\\. (?<y>\\d{4})",
+    "id": "{y}-ch{n}",
+    "label": "Ch. {n}, L. {y}",
+    "year": "y"
+   }
+  ],
+  "nc": [
+   {
+    "re": "\\b(?<y>\\d{4})-(?<n>\\d+)\\b",
+    "id": "sl-{y}-{n}",
+    "label": "S.L. {y}-{n}",
+    "year": "y"
+   },
+   {
+    "re": "\\b(?<y>\\d{4})(?: \\((?:Ex|Extra|Reg)\\. Sess\\.?\\))?, c\\. (?<n>\\d+)",
+    "id": "{y}-c{n}",
+    "label": "{y} N.C. Sess. Laws c. {n}",
+    "year": "y"
+   },
+   {
+    "re": "(?<![\\w.])c\\. (?<n>\\d+)",
+    "id": "{y}-c{n}",
+    "label": "{y} N.C. Sess. Laws c. {n}",
+    "year": "y",
+    "carry": true
+   }
+  ],
+  "ne": [
+   {
+    "re": "Laws (?<y>\\d{4}),(?: (?:First|Second|Third) Spec\\. Sess\\.,)? (?:c\\. (?<n>\\d+)|LB ?(?<lb>\\d+[A-Z]?))",
+    "id": "{y}-{c}",
+    "label": "Laws {y}, {cl}",
+    "year": "y"
+   }
+  ],
+  "nh": [
+   {
+    "re": "\\b(?<y>\\d{4}), (?<n>\\d+):\\d+",
+    "id": "{y}-{n}",
+    "label": "Laws {y}, ch. {n}",
+    "year": "y"
+   }
+  ],
+  "nj": [
+   {
+    "re": "L\\.\\s?(?<y>\\d{4}),\\s?(?:JR\\s?\\d+|c\\.\\s?(?<n>\\d+))",
+    "id": "{y}-c{n}",
+    "label": "L.{y}, c.{n}",
+    "year": "y"
+   },
+   {
+    "re": "(?:(?<=amended )|(?<=; ))(?<y>\\d{4}),\\s?c\\.\\s?(?<n>\\d+)",
+    "id": "{y}-c{n}",
+    "label": "L.{y}, c.{n}",
+    "year": "y"
+   }
+  ],
+  "nm": [
+   {
+    "re": "(?:Laws )?\\b(?<y>\\d{4}), ch\\. (?<n>\\d+)",
+    "id": "{y}-ch{n}",
+    "label": "Laws {y}, ch. {n}",
+    "year": "y"
+   }
+  ],
+  "oh": [
+   {
+    "re": "(?<k>House|Senate) Bill (?<n>\\d+) - (?<ga>\\d+)(?:st|nd|rd|th) General Assembly",
+    "id": "ga{ga}-{kb}{n}",
+    "label": "{k} Bill {n}, {ga}th General Assembly",
+    "year": "ga:1753"
+   }
+  ],
+  "ok": [
+   {
+    "re": "Laws (?<y>\\d{4}), (?:[SH]B \\d+, )?c\\. (?<n>\\d+)",
+    "id": "{y}-c{n}",
+    "label": "Laws {y}, c. {n}",
+    "year": "y"
+   }
+  ],
+  "or": [
+   {
+    "re": "\\b(?<y>\\d{4}) c\\.(?<n>\\d+)",
+    "id": "{y}-c{n}",
+    "label": "Or. Laws {y}, ch. {n}",
+    "year": "y"
+   }
+  ],
+  "pa": [
+   {
+    "re": "(?<mon>[A-Z][a-z]+\\.?) (?<d>\\d{1,2}), (?<y>\\d{4}), P\\.L\\.\\s?(?<p>\\d+), No\\.\\s?(?<n>\\d+)",
+    "id": "{y}-act{n}",
+    "label": "Act {n} of {y}",
+    "year": "y"
+   }
+  ],
+  "ri": [
+   {
+    "re": "P\\.L\\. (?<y>\\d{4}), ch\\. (?<n>\\d+)",
+    "id": "{y}-ch{n}",
+    "label": "P.L. {y}, ch. {n}",
+    "year": "y"
+   }
+  ],
+  "sc": [
+   {
+    "re": "\\b(?<y>\\d{4}) Act No\\. (?<n>\\d+)",
+    "id": "{y}-act{n}",
+    "label": "{y} Act No. {n}",
+    "year": "y"
+   }
+  ],
+  "sd": [
+   {
+    "re": "SL (?<y>\\d{4}), ch (?<n>\\d+)",
+    "id": "{y}-ch{n}",
+    "label": "SL {y}, ch {n}",
+    "year": "y"
+   }
+  ],
+  "tx": [
+   {
+    "re": "Acts (?<y>\\d{4}), (?<leg>\\d+)(?:st|nd|rd|th) Leg\\., (?:(?<ses>R\\.S\\.|\\d(?:st|nd|rd|th) C\\.S\\.), )?(?:p\\. \\d+, )?[Cc]h\\. (?<n>\\d+)",
+    "id": "{leg}{s}-ch{n}",
+    "label": "Acts {y}, {leg}th Leg., {ses}ch. {n}",
+    "year": "y"
+   }
+  ],
+  "ut": [
+   {
+    "re": "Chapter (?<n>\\d+), (?<y>\\d{4}) (?<ses>General Session|(?:First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth) Special Session)",
+    "id": "{y}{s}-ch{n}",
+    "label": "Laws of Utah {y}, {ses}, ch. {n}",
+    "year": "y"
+   }
+  ],
+  "va": [
+   {
+    "re": "\\b(?<y>\\d{4}),(?: Sp\\. Sess\\. (?<sp>[IVX]+),)?(?: cc?\\.) (?<n>\\d+)",
+    "id": "{y}{s}-c{n}",
+    "label": "Acts {y}, c. {n}",
+    "year": "y"
+   }
+  ],
+  "vt": [
+   {
+    "re": "\\b(?<y>\\d{4}), No\\. (?<n>\\d+)(?<adj> \\(Adj\\. Sess\\.\\))?",
+    "id": "{y}-no{n}",
+    "label": "{y}, No. {n}{adj}",
+    "year": "y"
+   }
+  ],
+  "wa": [
+   {
+    "re": "\\b(?<y>\\d{4})(?<sp> (?:\\d(?:st|nd|rd) )?(?:ex\\.|sp\\.) s\\.)? c (?<n>\\d+)",
+    "id": "{y}{s}-c{n}",
+    "label": "Laws of {y}{sp}, ch. {n}",
+    "year": "y"
+   }
+  ],
+  "wi": [
+   {
+    "re": "\\b(?<y>\\d{4}) (?<k>a|c)\\. (?<n>\\d+)",
+    "id": "{y}-{k}{n}",
+    "label": "{y} Wis. {K} {n}",
+    "year": "y"
+   }
+  ],
+  "wv": [
+   {
+    "re": "Acts,? (?<y>\\d{4}),? (?<ses>Reg\\. Sess\\.|(?:\\d\\^?(?:st|nd|rd|th) )?Ex\\. Sess\\.), Ch\\. (?<n>\\d+)",
+    "id": "{y}{s}-ch{n}",
+    "label": "Acts {y} {ses}, Ch. {n}",
+    "year": "y"
+   }
+  ],
+  "ca": [
+   {
+    "re": "Stats\\. (?<y>\\d{4})(?:, (?<x>\\d(?:st|nd|rd|th)) Ex\\. Sess\\.)?, Ch\\. (?<n>\\d+)",
+    "id": "{y}{s}-ch{n}",
+    "label": "Stats. {y}, {xl}Ch. {n}",
+    "year": "y"
+   }
+  ]
+ },
+ "lastOnly": [
+  "il",
+  "oh",
+  "ca"
+ ]
+}
