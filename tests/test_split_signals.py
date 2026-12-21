@@ -65,15 +65,7 @@ class TestSplitSignals(unittest.TestCase):
             self.assertEqual(flags['101'][0], 'c')            # cited "(en banc)" wins over the caption
             self.assertEqual(flags['103'], ['d', 1])
             self.assertNotIn('102', flags)
-            self.assertEqual(sig['i']['c'], [3, 1])
-            self.assertEqual([p[0] for p in sig['i']['p']], ['26-5', '25-9'])
-            self.assertEqual(sorted(sig['i']['g']), [['25-9', 'us'], ['26-5', 'ur']])
-            self.assertEqual(sig['i']['e'], [['101', 'b'], ['101', 'd']])
-            self.assertEqual(sig['i']['f'][0], 0)
-            self.assertEqual(sig['i']['f'][2], '101')
             self.assertEqual(sig['t'], [[0, '101', HOLD]])
-            # 3 circuits beyond the first (capped at 3) + pending petition 2 + SG petitioner 3 + statute 3 + en banc 2
-            self.assertEqual(sig['v'], 3 + 2 + 3 + 3 + 2)
 
 
 if __name__ == '__main__':

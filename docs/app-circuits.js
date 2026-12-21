@@ -330,11 +330,9 @@
       ${(l[6] || []).length || (l[7] || []).length ? `<span class="sp-about-h">Statute</span>${(l[6] || []).map(u => `<a class="tag" href="#/code/${esc(u)}">${esc(u.replace('/', ' U.S.C. § '))}</a>`).join('')}${(l[7] || []).filter(a => !(l[6] || []).includes((LK().acts[a] || [])[1])).map(a => `<a class="tag" href="#/statutes/${esc(a)}">${esc((LK().acts[a] || [a])[0])}</a>`).join('')}` : ''}
       <span class="sp-about-src">From the question and sides</span></div>`;
   }
-  /* scripts/build_split_signals.py -> data/split-signals.js: s: split id -> {v points, i inputs, t each side's test}. A count of signals
-     with its inputs shown, never a probability (PLANS/circuit-courts.md, "Likelihood scoring"; PLANS/duet-circuit-phase4.md). */
+  /* scripts/build_split_signals.py -> data/split-signals.js: s: split id -> {t: each side's test}. */
   const SG = () => window.SPLIT_SIGNALS || null;
   const sigOf = x => (SG() && SG().s[x.id]) || null;
-  const sigOpen = x => ['open', 'petition'].includes(spSt(x));
   const pendOf = x => ((window.PENDING || {}).s || {})[x.id] || [];
   const spSt = x => x.sc.length ? 'resolved' : (x.pd || []).length || pendOf(x).some(r => r[2] === 'granted' || r[2] === 'argued') ? 'pending'
     : pendOf(x).some(r => r[2] === 'petition') ? 'petition' : 'open';
@@ -377,12 +375,10 @@
       const direct = r => r[1].some(d => kids.has(d));
       const tagged = x => { const l = linksOf(x); return (!kids || (l && (direct(l) || Object.keys(citedDoctrines(x)).some(d => kids.has(d))))) && (!under || (l && l[0].some(c => under.has(c))))
         && (!uf || (l && ((l[6] || []).includes(uf) || (l[7] || []).some(a => uActs.includes(a))))); };
-      const sort = params.get('sort') === 'sig' && SG() ? 'sig' : '';
-      const here = over => hashFor('splits', Object.assign({ q: q || undefined, kind: kind || undefined, st: stf || undefined, c: cf || undefined, d: df || undefined, cl: clf || undefined, u: uf || undefined, sort: sort || undefined }, over));
+      const here = over => hashFor('splits', Object.assign({ q: q || undefined, kind: kind || undefined, st: stf || undefined, c: cf || undefined, d: df || undefined, cl: clf || undefined, u: uf || undefined }, over));
       const words = q.toLowerCase().split(/\s+/).filter(Boolean);
       const list = D.s.filter(x => tagged(x) && (!kind || x.kind === kind) && (!stf || spSt(x) === stf) &&
         (!cf || x.sides.some(sd => sd.c.includes(cf))) && words.every(w => [x.q, ...x.sides.map(sd => sd.p), ...x.ds.map(d => d[3])].join(' ').toLowerCase().includes(w)));
-      if (sort) list.sort((a, b) => (sigOpen(b) ? (sigOf(b) || {}).v || 0 : -1) - (sigOpen(a) ? (sigOf(a) || {}).v || 0 : -1));
       const kc = {}; D.s.forEach(x => { kc[x.kind] = (kc[x.kind] || 0) + 1; });
       const sc = { open: 0, petition: 0, pending: 0, resolved: 0 }; D.s.forEach(x => { sc[spSt(x)]++; });
       app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', `${fmt(D.n)} questions on which the federal courts of appeals disagree, found in their published opinions: ${fmt(sc.open + sc.petition)} still open${sc.petition ? ` (${fmt(sc.petition)} with a petition pending)` : ''}, ${sc.pending ? fmt(sc.pending) + ' now before the Supreme Court, ' : ''}${fmt(sc.resolved)} later resolved by the Supreme Court.`)}
@@ -392,9 +388,9 @@
             <select class="input sp-court" id="sp-c" aria-label="Circuit"><option value="">Any circuit</option>${ORDER.map(k => `<option value="${k}"${k === cf ? ' selected' : ''}>${esc(courtName(k))}</option>`).join('')}</select></div>
           ${df || clf || uf ? `<div class="sp-about sp-filter"><span class="sp-about-h">Tagged</span>${df ? `<a class="tag on" href="${here({ d: undefined })}" title="Show all splits">${esc(doctrineName(df))} ✕</a>` : ''}${clf ? `<a class="tag on" href="${here({ cl: undefined })}" title="Show all splits">${esc(clauseLabel(clf))} ✕</a>` : ''}${uf ? `<a class="tag on" href="${here({ u: undefined })}" title="Show all splits">${esc(uf.replace('/', ' U.S.C. § '))} ✕</a>` : ''}<span class="sp-about-src">${df ? 'Doctrine matches can include suggestions from citations' : 'From the question and sides'}</span></div>` : ''}
           <div class="cc-clauses">${Object.keys(KIND).filter(k => kc[k]).map(k => `<a class="tag${k === kind ? ' on' : ''}" href="${here({ kind: k === kind ? undefined : k })}">${KIND[k]} <span class="n">${fmt(kc[k])}</span></a>`).join('')}</div>
-          <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> split${list.length === 1 ? '' : 's'}</div>${SG() ? `<div class="seg sp-sort" role="group" aria-label="Order">${[['', 'Latest'], ['sig', 'Most review signals']].map(([v, l]) => `<a href="${here({ sort: v || undefined })}" class="${v === sort ? 'on' : ''}">${l}</a>`).join('')}</div>` : ''}</div>
+          <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> split${list.length === 1 ? '' : 's'}</div></div>
           ${list.length ? `<div class="sp-list">${list.slice(0, 200).map(x => `<a class="sp-row" href="#/split/${esc(x.id)}">
-              <div class="sp-row-top">${badge(x, 'Open')}${sigOpen(x) && sigOf(x) ? `<span class="sp-sig-n" title="Signals for Supreme Court review: a count, not a probability">${sigOf(x).v} of ${SG().max} signals</span>` : ''}<span class="muted">${esc(KIND[x.kind] || '')} · latest ${esc(x.d)} · ${x.ds.length} decision${x.ds.length === 1 ? '' : 's'}${kids && !direct(linksOf(x)) ? ' · Doctrine suggested by citations' : ''}</span></div>
+              <div class="sp-row-top">${badge(x, 'Open')}<span class="muted">${esc(KIND[x.kind] || '')} · latest ${esc(x.d)} · ${x.ds.length} decision${x.ds.length === 1 ? '' : 's'}${kids && !direct(linksOf(x)) ? ' · Doctrine suggested by citations' : ''}</span></div>
               <b>${esc(x.q)}</b>
               <div class="sp-chips">${x.sides.filter(sd => sd.c.length).map((sd, i) => `<span class="sp-side">${sd.c.map(k => `<span class="sp-chip sp-s${i % 4}">${esc(short(k))}</span>`).join('')}</span>`).join('<span class="sp-vs">vs.</span>')}</div></a>`).join('')}</div>
             ${list.length > 200 ? `<p class="muted-line">Showing the first 200. Search or filter to narrow the list.</p>` : ''}` : '<div class="empty"><h3>No splits found</h3><p>Try fewer words or another filter.</p></div>'}
@@ -413,29 +409,6 @@
     return `<div class="sp-test"><span class="sp-test-h">The test, in the court's words</span><blockquote>“${esc(t[2])}”</blockquote>
       <span class="sp-test-src">${decRef(x, t[1])}. Sentence picked automatically from the opinion; read it in context.</span></div>`;
   }
-  /* signals for Supreme Court review: each input with its points, the total as "N of 13", and what the count does and doesn't mean */
-  const SG_ROLE = { us: 'The Solicitor General filed the petition for the United States', cv: 'The Court invited the Solicitor General to file a brief giving the government\'s views', ur: 'The Solicitor General responded for the United States' };
-  function sigPanel(x) {
-    const S = SG(), g = sigOf(x);
-    if (!S || !g || !sigOpen(x)) return '';
-    const P = S.pts, i = g.i, rows = [];
-    const row = (pts, max, label, body) => rows.push(`<li class="sp-sig-row${pts ? '' : ' off'}"><span class="sp-sig-pts">${pts ? '+' + pts : '0'}<small> of ${max}</small></span><div><b>${label}</b>${body ? `<div class="sp-sig-body">${body}</div>` : ''}</div></li>`);
-    const c = i.c || [], nc = c.reduce((a, b) => a + b, 0), cp = Math.min(P.c, Math.max(0, nc - 1));
-    row(cp, P.c, 'Circuits on each side', `${c.map((n, k) => `${n} on side ${k + 1}`).join(', ')}: ${fmt(nc)} circuit${nc === 1 ? '' : 's'} in all. The Court looks for a real conflict among the courts of appeals (Supreme Court Rule 10(a)); more circuits make it harder to call shallow.`);
-    const p = i.p || [], pp = p.some(r => r[1] === 'P') ? P.p : p.length ? 1 : 0;
-    row(pp, P.p, 'Petitions on the question', p.length ? `<ul class="cc-sclist">${p.map(r => `<li><a href="https://www.supremecourt.gov/docket/docketfiles/html/public/${esc(r[0])}.html" target="_blank" rel="noopener">No. ${esc(r[0])}</a> <span class="ext">↗</span> <span class="muted">${esc(CERT_ST[r[1]] || '')}${r[2] ? ' · ' + esc(fmtDate(r[2])) : ''}</span>${decRef(x, r[3]) ? ' · from ' + decRef(x, r[3]) : ''}</li>`).join('')}</ul>` : 'No petition to the Supreme Court found from a decision listed here.');
-    const sg = i.g || [], gp = Math.min(P.g, Math.max(0, ...sg.map(r => ({ us: 3, cv: 2, ur: 1 })[r[1]] || 0)));
-    row(gp, P.g, 'The Solicitor General', sg.length ? sg.map(r => `${SG_ROLE[r[1]] || ''} (No. ${esc(r[0])}).`).join(' ') : 'The Supreme Court\'s docket shows no part for the Solicitor General in those petitions.');
-    const f = i.f;
-    row(f ? P.f : 0, P.f, 'A federal statute held unconstitutional', f ? `Side ${f[0] + 1}: “${esc(f[1])}”${f[2] ? ' ' + decRef(x, f[2]) : ' <span class="muted">(from the AI-written side label; check the opinions)</span>'}. The Court usually reviews a decision striking down an Act of Congress.` : 'No side holds a federal statute unconstitutional, as far as the side labels and opinions show.');
-    const e = i.e || [];
-    row(Math.min(P.e, e.length), P.e, 'En banc dissents', e.length ? `<ul class="cc-sclist">${e.map(r => `<li>${decRef(x, r[0])} · ${r[1] === 'b' ? 'decided en banc, with a dissent' : 'rehearing en banc denied, with a dissent from the denial'}</li>`).join('')}</ul>` : 'None found. En banc decisions are found from later opinions that cite them as en banc, so some are missed.');
-    return `<div class="panel sp-sig"><div class="sp-sig-top"><h3>Signals for Supreme Court review</h3><span class="sp-sig-total"><b>${g.v}</b> of ${S.max}</span></div>
-      <p class="sp-sig-what">A count of the things the Court's rules and practice point to when it decides whether to hear a case. It is not a probability.</p>
-      <ul class="sp-sig-list">${rows.join('')}</ul>
-      <p class="muted-line sp-sig-note">Checked against the ${fmt(Object.keys(S.s).length)} splits on this site, the circuit, statute and en banc signals were about as common among splits the Court later took up as among splits still open, so a higher count is not a forecast. Petitions and the Solicitor General's role come from the Supreme Court's docket. ${esc(S.src)}. Updated ${esc(S.updated)}.</p></div>`;
-  }
-
   /* #/split/<id> */
   function viewSplit(id) {
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
@@ -459,7 +432,6 @@
             ${ds.length ? `<ul class="cc-sclist">${ds.map(dec).join('')}</ul>` : ''}</section>`; }).join('')}</div>
           ${other.length ? `<h2 class="cc-h2">Also discussing this split</h2><ul class="cc-sclist">${other.map(dec).join('')}</ul>` : ''}
           <h2 class="cc-h2">Supreme Court review</h2>
-          ${sigPanel(x)}
           <div id="sp-cert"></div>
           ${pend.length ? `<p>${pend.map(p => `The Supreme Court agreed to hear <a href="#/case/${esc(p[0])}"><i>${esc(p[1])}</i></a> on ${esc(fmtDate(p[2]))}. It is the same case as ${x.ds.length === 1 ? 'the decision' : 'a decision'} listed here, and the Court has not decided it yet.`).join(' ')}</p>` : ''}
           ${pendRows(x)}

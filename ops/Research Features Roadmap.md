@@ -32,11 +32,9 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
    Left: circuit "questioned / limited" flags, waiting on the local-model checks.
 4. **Opinion reader coverage (M).** 14,001 of 29,116 cases have text (Dec 21). The Caselaw Access Project download stays
    skipped (robots.txt), so about 14,600 older opinions have no text for now.
-5. **Circuit courts phase 4 and older years (L).** Review signals, en banc and unpublished labels, quoted tests, the
-   likelihood score and watchlist are live (Dec 21). Left: the split likelihood score does not beat chance (backtest AUC
-   0.51) and needs rethinking; older years (Major Project on the Storyboard).
-6. **Doctrine evolution and argument maps (L).** "How the test changed" is live for 12 doctrines and argument maps for nine
-   (batches in progress since Dec 21). Left: argument maps for the other doctrines.
+5. **Circuit courts phase 4 and older years (L).** En banc and unpublished labels, quoted tests and the decision watchlist are live (Dec 21). The split "likelihood" score was removed Dec 21 (backtest AUC 0.51, no better than chance). Left: older years (Major Project on the Storyboard).
+6. **Doctrine evolution and argument maps (L).** "How the test changed" is live for 12 doctrines and argument maps are
+   being added in batches (Dec 21; live list: ARGMAPS in docs/app-doctrines.js). Left: argument maps for the other doctrines.
 7. **Structured article summaries (M, local model).** Thesis, arguments, method, key authorities, criticisms, each line
     linked to its source passage. Comes after the current abstracts and tags jobs.
 8. **Interpretive-method tags (L, local model).** Mark opinion passages as text, history, structure, precedent,
@@ -109,5 +107,5 @@ Administrative Law Expansion backlog (owner, Dec 18).
   splits with alerts and feeds; scholarship map and article-to-article links; justice profiles (positions by doctrine,
   most-quoted passages, later treatment); legal analytics (opinion length and citation patterns); clause drafting history,
   clause crosswalk and clause hubs; doctrines on case pages; historical analogue finder; opinion revisions (slip vs
-  print); Federal Register, current eCFR and CFR version comparison since 2017; circuit likelihood score and watchlist.
+  print); Federal Register, current eCFR and CFR version comparison since 2017; circuit decision watchlist.
 - Dropped: a reader error-report form (owner, Dec 11); cross-device sync and email digests (the site has no server or accounts).
