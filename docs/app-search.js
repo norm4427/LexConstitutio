@@ -718,21 +718,21 @@
     if (!needles.length) return h;
     return h.replace(new RegExp('\\b(' + needles.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi'), '<mark>$1</mark>');
   };
-  function setupDropdown() {
-    const input = document.getElementById('topsearch-input'), form = document.getElementById('topsearch');
+  function attachTypeahead(input, form, boxId) {
     if (!input || !form || form.dataset.sx) return;
     form.dataset.sx = '1';
     form.classList.add('sx-host');
+    const id = boxId || 'sx-dd';
     const box = document.createElement('div');
-    box.className = 'sx-dd'; box.id = 'sx-dd'; box.setAttribute('role', 'listbox'); box.hidden = true;
+    box.className = 'sx-dd'; box.id = id; box.setAttribute('role', 'listbox'); box.hidden = true;
     form.appendChild(box);
-    input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-controls', 'sx-dd'); input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-controls', id); input.setAttribute('aria-autocomplete', 'list');
     let items = [], act = -1, tmr = 0, token = 0;
     const close = () => { box.hidden = true; input.setAttribute('aria-expanded', 'false'); act = -1; input.removeAttribute('aria-activedescendant'); };
     const setAct = i => {
       act = i;
-      box.querySelectorAll('.sx-item').forEach((el, k) => { el.classList.toggle('on', k === i); el.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
-      if (i >= 0) { input.setAttribute('aria-activedescendant', 'sx-i' + i); const el = document.getElementById('sx-i' + i); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+      box.querySelectorAll('.sx-item, .sx-all').forEach((el, k) => { el.classList.toggle('on', k === i); el.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      if (i >= 0) { input.setAttribute('aria-activedescendant', id + '-i' + i); const el = document.getElementById(id + '-i' + i); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
     };
     function render(R, q) {
       const picks = [];
@@ -749,12 +749,12 @@
       }
       for (const a of (R.groups.article || []).slice(0, picks.length < 4 ? 3 : 1)) picks.push(a);
       items = picks.slice(0, 8);
-      const rows = items.map((c, i) => `<a class="sx-item${i === 0 && R.best === c ? ' best' : ''}" id="sx-i${i}" role="option" aria-selected="false" href="${esc(c.href)}" data-i="${i}">
+      const rows = items.map((c, i) => `<a class="sx-item${i === 0 && R.best === c ? ' best' : ''}" id="${id}-i${i}" role="option" aria-selected="false" href="${esc(c.href)}" data-i="${i}">
         <span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span>
         <span class="sx-tx"><b>${hl(c.title, R.ws)}</b><small>${esc(c.meta || '')}</small></span>
         <span class="sx-kind">${TYPES[c.type].label}</span></a>`).join('');
       const ask = window.LexAsk && q.trim().split(/\s+/).length >= 2 ? `<a class="sx-ask" href="#/ask?q=${encodeURIComponent(q)}">Ask the research assistant: “${esc(q)}” →</a>` : '';
-      box.innerHTML = rows + ask + `<a class="sx-all" id="sx-all" role="option" href="#/search?q=${encodeURIComponent(q)}">All results for “${esc(q)}” <kbd>↵</kbd></a>`;
+      box.innerHTML = rows + ask + `<a class="sx-all" id="${id}-i${items.length}" role="option" aria-selected="false" href="#/search?q=${encodeURIComponent(q)}">All results for “${esc(q)}” <kbd>↵</kbd></a>`;
       box.hidden = false; input.setAttribute('aria-expanded', 'true'); act = -1;
     }
     function update() {
@@ -774,16 +774,21 @@
       else if (e.key === 'Escape') { if (!box.hidden) { e.preventDefault(); close(); } }
       else if (e.key === 'Enter' && !box.hidden && act >= 0) {
         e.preventDefault();
-        const el = document.getElementById(act < items.length ? 'sx-i' + act : 'sx-all');
+        const el = document.getElementById(id + '-i' + act);
         if (el) { close(); input.blur(); location.hash = el.getAttribute('href'); }
       }
     });
     form.addEventListener('submit', () => { clearTimeout(tmr); token++; close(); });
     box.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the field while choosing
     box.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { close(); input.blur(); } });
-    document.addEventListener('click', e => { if (!form.contains(e.target)) close(); });
-    window.addEventListener('hashchange', () => { token++; close(); });
+    const onDocClick = e => { if (!form.isConnected) { document.removeEventListener('click', onDocClick); return; } if (!form.contains(e.target)) close(); };
+    const onHash = () => { if (!form.isConnected) { window.removeEventListener('hashchange', onHash); return; } token++; close(); };
+    document.addEventListener('click', onDocClick);
+    window.addEventListener('hashchange', onHash);
     input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) close(); }, 150));
+  }
+  function setupDropdown() {
+    attachTypeahead(document.getElementById('topsearch-input'), document.getElementById('topsearch'), 'sx-dd');
   }
 
   /* ------------------------------------------------------------ results page */
@@ -1034,7 +1039,7 @@
     }).catch(e => { if (active()) C.app.innerHTML = `<div class="prose"><h1>Search could not load</h1><p>${esc(e.message)}. <a href="${C.hashFor('search', { q, type: 'articles' })}">Search the articles only</a>.</p></div>`; });
   }
 
-  window.LexSmart = { wants, view, search, analyze, ensureIndex, ensureCases, TYPES, _norm: norm, _toks: toks, _parse: parse,
+  window.LexSmart = { wants, view, search, analyze, ensureIndex, ensureCases, attachTypeahead, TYPES, _norm: norm, _toks: toks, _parse: parse,
     _debug: { get M() { return M; }, T, W_F, B_F, COV_F } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupDropdown); else setupDropdown();
 })();

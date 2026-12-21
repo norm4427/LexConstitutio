@@ -368,22 +368,38 @@
   }
 
   /* ------------------------------------------------------------ views */
+  function homeContinueHtml() {
+    let items = [];
+    try {
+      if (window.LexResearch?.recentItems) items = LexResearch.recentItems().slice(0, 4);
+    } catch (e) {}
+    if (!items.length) return '';
+    return `<section class="section home-continue" aria-label="Recently viewed"><div class="hc-inner">
+      <span class="hc-label">Continue reading</span>
+      <div class="hc-links">${items.map(x => `<a class="hc-link" href="${esc(x.h)}" title="${esc(x.t)}">${esc(x.t)}</a>`).join('')}</div>
+      <a class="hc-all" href="#/saved?tab=recent">All recent →</a>
+    </div></section>`;
+  }
   function viewHome() {
     const maxChild = Math.max(...topics.filter(t => t.parent).map(t => topicCount[t.id] || 0), 1);
     const recent = preview.recent;
     const specialists = journals.filter(j => j.specialist);
     const general = journals.filter(j => !j.specialist);
+    const portal = (icon, href, title, desc, cta, links) => `<article class="feature feature-portal">
+      <a class="feature-head" href="${href}"><span class="f-icon" aria-hidden="true">${icon}</span><b>${title}</b><p>${desc}</p><em>${cta} →</em></a>
+      <div class="feature-links">${links.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>
+    </article>`;
     app.innerHTML = `<div class="fade-in">
       <section class="hero"><div class="hero-inner">
         <span class="eyebrow">Constitutional law, from the founding to today</span>
         <h1>The Constitution, its cases and its scholars, <em>in one place.</em></h1>
         <p class="lede">Search ${fmt(preview.count)} law review articles from ${journals.length} journals, read ${fmt(stat('cases', 29000))} Supreme Court decisions with summaries, opinions and argument audio, learn the doctrine topic by topic, and go back to what the founding generation actually said.</p>
-        <form class="bigsearch" id="bigsearch">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <form class="bigsearch" id="bigsearch" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="bigsearch-input" type="search" placeholder='Try "unitary executive", Roe v. Wade, or 42 U.S.C. 1983' autocomplete="off" aria-label="Search Lex Constitutio">
           <button class="btn btn-primary" type="submit">Search</button>
         </form>
-        <div class="suggest"><span>Popular:</span>${SUGGESTIONS.map(s => `<a class="chip" href="${hashFor('search', { q: s })}">${esc(s)}</a>`).join('')}</div>
+        <div class="suggest"><span>Popular:</span>${SUGGESTIONS.map(s => `<a class="chip" href="${hashFor('search', { q: s })}">${esc(s)}</a>`).join('')}<a class="chip hero-ask-link" href="#/ask">Ask the research assistant →</a></div>
         <div class="stats">
           <div class="stat"><b>${fmt(preview.count)}</b><span>Articles</span></div>
           <div class="stat"><b>${fmt(stat('cases', 0))}</b><span>Supreme Court cases</span></div>
@@ -392,14 +408,28 @@
         </div>
       </div></section>
 
+      ${homeContinueHtml()}
+
       <section class="section">
         <div class="features">
-          <a class="feature" href="#/search"><span class="f-icon" aria-hidden="true">⌕</span><b>Articles</b><span>${fmt(preview.count)} articles from ${journals.length} law reviews, tagged by topic and constitutional clause, with citation counts.</span><em>Search articles →</em></a>
-          <a class="feature" href="#/scotus"><span class="f-icon" aria-hidden="true">⚖</span><b>Cases</b><span>${fmt(stat('cases', 29000))} Supreme Court decisions since ${stat('firstYear', 1791)}, plus circuit and state courts, oral arguments, briefs, and forecasts.</span><em>Browse cases →</em></a>
-          <a class="feature" href="#/code"><span class="f-icon" aria-hidden="true">§</span><b>Statutes</b><span>The U.S. Code, state codes, federal court rules, regulations, and the Federal Register—linked to the decisions that cite them.</span><em>Browse statutes →</em></a>
-          <a class="feature" href="#/corner"><span class="f-icon" aria-hidden="true">❦</span><b>Originalist's Corner</b><span>Founding-era sources on every part of the Constitution: Convention debates, <i>The Federalist</i>, early statutes, and treatises side by side.</span><em>Read the sources →</em></a>
-          <a class="feature" href="#/books"><span class="f-icon" aria-hidden="true">❐</span><b>Books</b><span>${fmt(stat('books', 290))} books on constitutional law, history, and the Court—${fmt(stat('essentialBooks', 73))} essential—with law review reviews.</span><em>Browse books →</em></a>
-          <a class="feature" href="#/learn"><span class="f-icon" aria-hidden="true">✎</span><b>Learning</b><span>A plain-English guide (${stat('guideTopics', 20)} topics), ${stat('doctrineSections', 50)} advanced doctrine sections, week-by-week course outlines, syllabi, and flashcards.</span><em>Start studying →</em></a>
+          ${portal('⌕', '#/search', 'Articles', `${fmt(preview.count)} articles from ${journals.length} law reviews, tagged by topic and constitutional clause, with citation counts.`, 'Search articles', [
+            ['#/impact', 'Most influential'], ['#/impact?view=trends', 'Citation trends'], ['#/topics', 'Topics'], ['#/journals', 'Journals']
+          ])}
+          ${portal('⚖', '#/scotus', 'Cases', `${fmt(stat('cases', 29000))} Supreme Court decisions since ${stat('firstYear', 1791)}, plus circuit and state courts, oral arguments, briefs, and forecasts.`, 'Browse cases', [
+            ['#/docket', 'Current docket'], ['#/emergency', 'Emergency docket'], ['#/petitions', 'Petitions'], ['#/splits', 'Circuit splits'], ['#/state-courts', 'State courts'], ['#/ask', 'Research assistant']
+          ])}
+          ${portal('§', '#/code', 'Statutes', 'The U.S. Code, state codes, federal court rules, regulations, and the Federal Register—linked to the decisions that cite them.', 'Browse statutes', [
+            ['#/code', 'U.S. Code'], ['#/code/cfr', 'Regulations'], ['#/code/fedreg', 'Federal Register'], ['#/code/states', 'State codes'], ['#/states', '50-state surveys']
+          ])}
+          ${portal('❦', '#/corner', "Originalist's Corner", 'Founding-era sources on every part of the Constitution: Convention debates, <i>The Federalist</i>, early statutes, and treatises side by side.', 'Read the sources', [
+            ['#/corner/constitution', 'Annotated Constitution'], ['#/corner/constitution?mode=dict', 'Dictionaries'], ['#/words', 'Word search'], ['#/library', 'Library'], ['#/analogues', 'Analogues']
+          ])}
+          ${portal('❐', '#/books', 'Books', `${fmt(stat('books', 290))} books on constitutional law, history, and the Court—${fmt(stat('essentialBooks', 73))} essential—with law review reviews.`, 'Browse books', [
+            ['#/books', 'Essential books'], ['#/books?set=all', 'Full catalog'], ['#/books?sort=cited', 'Most cited'], ['#/books?sort=rating', 'Top rated']
+          ])}
+          ${portal('✎', '#/learn', 'Learning', `A plain-English guide (${stat('guideTopics', 20)} topics), ${stat('doctrineSections', 50)} advanced doctrine sections, week-by-week course outlines, syllabi, and flashcards.`, 'Start studying', [
+            ['#/doctrines', 'Doctrines'], ['#/guide', 'Guide'], ['#/syllabi', 'Course outlines'], ['#/quiz', 'Flashcards'], ['#/rights', 'Your rights']
+          ])}
         </div>
       </section>
 
@@ -426,8 +456,9 @@
       </section>
     </div>`;
     { const el = document.getElementById('home-doctrines'), tk = routeToken; loadScriptOnce('app-doctrines.js').then(() => { if (tk === routeToken && el.isConnected) LexDoctrines.mountHome(el); }).catch(() => el.remove()); }
-    const f = document.getElementById('bigsearch');
-    f.addEventListener('submit', e => { e.preventDefault(); location.hash = hashFor('search', { q: document.getElementById('bigsearch-input').value.trim() }); });
+    const f = document.getElementById('bigsearch'), inp = document.getElementById('bigsearch-input');
+    f.addEventListener('submit', e => { e.preventDefault(); location.hash = hashFor('search', { q: inp.value.trim() }); });
+    if (window.LexSmart?.attachTypeahead) LexSmart.attachTypeahead(inp, f, 'sx-dd-home');
   }
 
   function viewTopics() {
@@ -1151,13 +1182,15 @@
 
   /* ------------------------------------------------------------ impact (a view within Articles) */
   function articleTabs(active, topic) {
-    return `<div class="subtabs">
-      <a href="${hashFor('search', topic ? { topic } : {})}" class="${active === 'all' ? 'on' : ''}">All articles</a>
-      <a href="${hashFor('impact', topic ? { topic } : {})}" class="${active === 'impact' ? 'on' : ''}">Most influential</a>
-      <a href="#/impact?view=trends" class="${active === 'trends' ? 'on' : ''}">Citation trends</a>
-      <a href="#/topics" class="${active === 'topics' ? 'on' : ''}">Topics</a>
-      <a href="#/journals" class="${active === 'journals' ? 'on' : ''}">Journals</a>
-    </div>`;
+    const items = [
+      ['all', hashFor('search', topic ? { topic } : {}), 'All articles'],
+      ['impact', hashFor('impact', topic ? { topic } : {}), 'Most influential'],
+      ['trends', '#/impact?view=trends', 'Citation trends'],
+      ['topics', '#/topics', 'Topics'],
+      ['journals', '#/journals', 'Journals']
+    ];
+    return `<nav class="subtabs" aria-label="Articles">${items.map(([k, h, t]) =>
+      `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   }
   function viewImpact(params) {
     if (params.get('view') === 'trends') {
@@ -1325,8 +1358,50 @@
     return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" aria-selected="${active === 'scotus'}" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" aria-selected="${active === 'circuits'}" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" aria-selected="${active === 'splits'}" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a><a role="tab" aria-selected="${active === 'compare'}" href="#/circuits/compare" class="${active === 'compare' ? 'on' : ''}">Compare circuits</a><a role="tab" aria-selected="${active === 'states'}" href="#/state-courts" class="${active === 'states' ? 'on' : ''}">State courts</a></div>`;
   }
   function scotusTabs(active) {
-    const t = (k, h, l) => `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${l}</a>`;
-    return courtSwitch('scotus') + `<nav class="subtabs" aria-label="Supreme Court">${t('docket', '#/docket', 'Current docket')}${t('emergency', '#/emergency', 'Emergency docket')}${t('petitions', '#/petitions', 'Petitions')}${t('decided', '#/scotus', 'Decided cases')}${t('overruled', '#/overruled', 'Overruled')}<a href="#/search?type=mention&amp;court=scotus">Opinion search</a>${t('finder', '#/finder', 'Case finder')}${t('justices', '#/justices', 'Justices')}${t('stats', '#/stats', 'Statistics')}${t('arguments', '#/arguments', 'Oral argument')}${t('forecasts', '#/forecasts', 'Forecast record')}${t('court', '#/library/court', 'Rules &amp; guides')}</nav>`;
+    const items = [
+      ['docket', '#/docket', 'Current docket'],
+      ['emergency', '#/emergency', 'Emergency docket'],
+      ['petitions', '#/petitions', 'Petitions'],
+      ['decided', '#/scotus', 'Decided cases'],
+      ['overruled', '#/overruled', 'Overruled'],
+      ['opinion-search', '#/search?type=mention&amp;court=scotus', 'Opinion search'],
+      ['finder', '#/finder', 'Case finder'],
+      ['justices', '#/justices', 'Justices'],
+      ['stats', '#/stats', 'Statistics'],
+      ['arguments', '#/arguments', 'Oral argument'],
+      ['forecasts', '#/forecasts', 'Forecast record'],
+      ['court', '#/library/court', 'Rules &amp; guides']
+    ];
+    return courtSwitch('scotus') + `<nav class="subtabs" aria-label="Supreme Court">${items.map(([k, h, t]) =>
+      `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+  }
+  function codeTabs() {
+    const h = location.hash;
+    const on = re => re.test(h);
+    const items = [
+      ['#/code', 'U.S. Code', '', on(/^#\/code(\?|$|\/\d+(\/|\?|$))/)],
+      ['#/code/states', 'State codes', '', on(/^#\/code\/(states|(?!cfr|fedreg|materials)[a-z]{2})/)],
+      ['#/code/28a', 'Federal rules', 'Federal court rules', on(/^#\/code\/(28a|18a)/)],
+      ['#/code/cfr', 'Regulations (CFR)', 'Code of Federal Regulations', on(/^#\/code\/cfr/)],
+      ['#/code/fedreg', 'Federal Register', '', on(/^#\/code\/fedreg/)],
+      ['#/code/materials', 'State rules &amp; AG', 'State court rules and attorney general opinions', on(/^#\/code\/materials/)],
+      ['#/states', '50-state surveys', '', on(/^#\/states/)],
+      ['#/statutes', 'Major statutes', 'Major federal statutes', on(/^#\/statutes/)]
+    ];
+    return `<nav class="subtabs code-subtabs" aria-label="Statutes">${items.map(([href, label, title, active]) =>
+      `<a href="${href}"${title ? ` title="${title}"` : ''} class="${active ? 'on' : ''}"${active ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
+  }
+  function cornerTabs(active) {
+    const items = [
+      ['corner', '#/corner', 'Topics &amp; sources'],
+      ['constitution', '#/corner/constitution', 'Annotated Constitution'],
+      ['words', '#/words', 'Word search'],
+      ['library', '#/library', 'Library'],
+      ['analogues', '#/analogues', 'Historical analogues'],
+      ['incorp', '#/incorporation', 'Incorporation chart']
+    ];
+    return `<nav class="subtabs" aria-label="Originalist's Corner">${items.map(([k, h, t]) =>
+      `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   }
   const todayIso = () => new Date().toISOString().slice(0, 10);
   function docketStatus(e) {
@@ -2875,6 +2950,8 @@
         ${lw ? `<a class="learn-resume" href="#/syllabi/${esc(lc.id)}/${last.w}"><span class="lr-k">Continue</span><span class="lr-t"><b>${esc(lc.title.split(':')[0])}</b> · Week ${last.w}: ${esc(lw.t)}</span><span aria-hidden="true">→</span></a>` : ''}
       </div>
       <section class="learn-opts">
+        ${opt('#/doctrines', coverArt({ icon: 'equal-protection', a: '37 125 224', b: '106 76 226', kicker: 'Doctrines', title: 'Doctrine map', sub: 'Cases, tests and camps' }), 'Doctrines',
+          'Major constitutional doctrines mapped by group, each linking its leading cases, articles, foundational texts, timelines, and competing viewpoints.', 'Explore by topic', 'Browse doctrines')}
         ${opt('#/guide', coverArt({ icon: 'judicial-review', a: '194 86 47', b: '64 92 140', kicker: 'Guide', title: "The beginner's guide", sub: 'Topics and advanced doctrine' }), 'Guide',
           `${stat('guideTopics', 20)} core topics in plain English, each with explainer videos, landmark cases and readings, then ${stat('doctrineSections', 50)} sections of advanced doctrine.`, 'Read at your own pace', 'Open the Guide')}
         ${opt('#/syllabi', coverArt({ icon: 'syllabi', a: '46 150 125', b: '120 70 150', kicker: 'Course outlines', title: 'Law school courses', sub: `${Y.courses.length} courses · ${weeks} weeks` }), 'Course outlines',
@@ -3357,7 +3434,7 @@
     app.innerHTML = `<div class="fade-in"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/code">Statutes</a><span>/</span><span>Major federal statutes</span></div>
         <h1>Major federal statutes</h1>
-        <p>${ST.statutes.length} federal statutes the Supreme Court has interpreted or reviewed, each with a summary, a link to its text, and the cases on this site that turned on it or discuss it. Hover over a statute's name in a case summary to see a short description. For every section of federal law, with its history and the decisions that cite it, see <a href="#/code">the U.S. Code</a>.</p><div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$)/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal court rules</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major federal statutes</a></div></div>
+        <p>${ST.statutes.length} federal statutes the Supreme Court has interpreted or reviewed, each with a summary, a link to its text, and the cases on this site that turned on it or discuss it. Hover over a statute's name in a case summary to see a short description. For every section of federal law, with its history and the decisions that cite it, see <a href="#/code">the U.S. Code</a>.</p>${codeTabs()}</div>
       <section class="section" style="padding-top:22px">
         <form class="stat-search" data-stat-search><input type="search" name="q" value="${esc(params.get('q') || '')}" placeholder="Find a statute, e.g. Voting Rights Act" aria-label="Find a statute"></form>
         <div class="suggest" data-keep-scroll style="margin:14px 0 6px"><a class="chip ${!tag ? 'on' : ''}" href="${hashFor('statutes', { sort, q: q || undefined })}">All · ${ST.statutes.length}</a>${tags.map(t => `<a class="chip ${tag === t ? 'on' : ''}" href="${hashFor('statutes', { tag: t, sort, q: q || undefined })}">${esc(statTagName(t))} · ${ST.statutes.filter(s => s.tags.includes(t)).length}</a>`).join('')}</div>
@@ -3857,7 +3934,8 @@
           <div class="seg" role="group" aria-label="Mode"><button data-mode="clauses" class="${mode === 'clauses' ? 'on' : ''}">Clauses</button><button data-mode="dict" class="${mode === 'dict' ? 'on' : ''}">Read with period dictionaries</button></div>
           ${mode === 'clauses' ? `<select id="ac-jump" class="input" aria-label="Jump to a clause"><option value="">Jump to a clause…</option>${K.clauses.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}
           ${window.LexFocus ? LexFocus.button() : ''}
-        </div></div>
+        </div>
+        ${cornerTabs('constitution')}</div>
       <div class="ac-layout ${clause ? 'open' : ''}">
         <div class="ac-text ${mode === 'dict' ? 'dict' : ''}">${textHtml}<p class="attrib">Text: National Archives transcription, with original spelling and punctuation, checked word for word against Cornell LII and Wikisource's transcription of the 1787 printing. Passages in [brackets] were changed by later amendments. Signatures appear as written on the parchment, with full names from the National Archives' Founding Fathers pages.</p></div>
         ${clause ? `<aside class="ac-panel" id="ac-panel">${clausePanel(clause, I)}</aside>` : ''}
@@ -3957,6 +4035,7 @@
         <h1 style="max-width:16ch">What the founding generation <em>actually said.</em></h1>
         <p class="lede">Choose a topic and read what Blackstone, the Convention debates, <i>The Federalist</i> and the Anti-Federalists, the acts of the first Congresses, Tucker, Story, Rawle, Kent, Cooley, Vattel and Locke said about it, side by side. The ${fmt(Object.keys(C.passages).length)} passages are drawn from the full texts of ${srcs.length} bodies of founding-era material.</p>
         <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/corner/constitution">The Annotated Constitution →</a><a class="chip" href="#/corner/constitution?mode=dict">Read with period dictionaries →</a><a class="chip" href="#/library">Browse the library →</a><a class="chip" href="#/words">Search founding-era words →</a></div>
+        ${cornerTabs('corner')}
       </div></section>
       <section class="section" style="padding-top:28px">
         <div class="section-head"><div><h2>Topics</h2><p>Each topic gathers the most relevant passages from every source.</p></div></div>
@@ -4263,7 +4342,7 @@
       <div class="jgrid${cards.length > 3 ? ' one-row' : ''}">${cards.join('')}</div></div>` : '';
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Library</span></div>
-        <h1>The library</h1><p>Full texts you can read here, highlight and take notes on: the founding era’s philosophy, law, pamphlets, debates and early practice; later documents of American constitutional history; the Supreme Court&rsquo;s Rules, practice guides and Year-End Reports; and the Library of Congress&rsquo;s <i>Constitution Annotated</i> and CRS Legal Sidebars. Everything here is in the public domain or freely licensed.</p></div>
+        <h1>The library</h1><p>Full texts you can read here, highlight and take notes on: the founding era’s philosophy, law, pamphlets, debates and early practice; later documents of American constitutional history; the Supreme Court&rsquo;s Rules, practice guides and Year-End Reports; and the Library of Congress&rsquo;s <i>Constitution Annotated</i> and CRS Legal Sidebars. Everything here is in the public domain or freely licensed.</p>${cornerTabs('library')}</div>
       <section class="section" style="padding-top:28px"><div class="section-head"><div><h2>The founding era</h2><p>The sources behind the <a href="#/corner">Originalist's Corner</a> and the works that shaped the founders’ thinking, grouped as on the Corner.</p></div></div>
         ${groups.map(group).join('')}</section>
       ${later.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>Later historical documents</h2><p>Speeches, proclamations, declarations and executive orders from the nineteenth and twentieth centuries, and Tocqueville’s account of American democracy.</p></div></div><div class="jgrid">${later.map(card).join('')}</div></section>` : ''}
@@ -5120,8 +5199,9 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', scholarship: 'search', check: 'scotus', finder: 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'scotus', finder: 'scotus', 'state-courts': 'scotus', 'state-court': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
+    syncNavCurrent(location.hash || '#/', navKey);
     document.querySelectorAll('audio').forEach(a => a.pause());
     const top = document.getElementById('topsearch-input');
     if (navKey === 'search') top.value = params.get('q') || ''; else if (navKey !== 'search') top.value = '';
@@ -5600,7 +5680,22 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, articleList: () => articles, follow: mountFollow };
+  window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleList: () => articles, follow: mountFollow };
+  function syncNavCurrent(rawHash, navKey) {
+    const h = (rawHash || '#/').replace(/&amp;/g, '&');
+    document.querySelectorAll('.nav-dd-menu a, .mobile-nav a').forEach(a => {
+      const target = a.getAttribute('href') || '';
+      const exact = target === h;
+      a.classList.toggle('on', exact);
+      if (exact) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.mobile-nav details[data-mnav]').forEach(d => {
+      const match = d.dataset.mnav === navKey;
+      d.classList.toggle('on', match);
+      d.open = match;
+    });
+  }
   // Back arrow (top left; hidden on the home page), skip link, accessible dropdown menus, and mobile drawer
   {
     const sl = document.querySelector('.skip-link');
@@ -5627,33 +5722,46 @@
     dds.forEach(dd => {
       const btn = dd.querySelector('.nav-dd-toggle');
       const items = () => [...dd.querySelectorAll('.nav-dd-menu a')];
+      let hoverAt = 0;
       if (btn) {
         btn.addEventListener('click', e => {
           e.preventDefault(); e.stopPropagation();
-          if (dd.classList.contains('dd-open')) closeDD(dd); else openDD(dd);
+          if (dd.classList.contains('dd-open') && Date.now() - hoverAt > 250) {
+            closeDD(dd);
+            dd.classList.add('dd-shut');
+            btn.blur();
+          } else {
+            openDD(dd);
+          }
         });
         btn.addEventListener('keydown', e => {
           if (e.key === 'ArrowDown') {
             e.preventDefault(); openDD(dd);
             const first = items()[0]; if (first) first.focus();
           } else if (e.key === 'Escape') {
-            closeDD(dd); btn.focus();
+            closeDD(dd); dd.classList.add('dd-shut'); btn.focus();
           }
         });
       }
-      dd.addEventListener('mouseenter', () => { dd.classList.remove('dd-shut'); openDD(dd); });
+      dd.addEventListener('mouseenter', () => { hoverAt = Date.now(); dd.classList.remove('dd-shut'); openDD(dd); });
       dd.addEventListener('mouseleave', () => { closeDD(dd); dd.classList.remove('dd-shut'); });
       dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) closeDD(dd); });
       dd.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { closeDD(dd); if (btn) btn.focus(); return; }
-        if (e.target.closest('.nav-dd-menu') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        if (e.key === 'Escape') { closeDD(dd); dd.classList.add('dd-shut'); if (btn) btn.focus(); return; }
+        if (e.target.closest('.nav-dd-menu') && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End')) {
           const list = items(), idx = list.indexOf(document.activeElement);
-          if (idx >= 0) {
-            e.preventDefault();
-            list[(idx + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length].focus();
-          }
+          if (!list.length) return;
+          e.preventDefault();
+          if (e.key === 'Home') list[0].focus();
+          else if (e.key === 'End') list[list.length - 1].focus();
+          else if (idx >= 0) list[(idx + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length].focus();
         }
       });
+    });
+    addEventListener('hashchange', () => {
+      closeAllDD();
+      dds.forEach(d => d.classList.add('dd-shut'));
+      if (document.activeElement?.closest?.('.nav-dd')) document.activeElement.blur();
     });
     document.addEventListener('click', e => {
       const a = e.target.closest && e.target.closest('.nav-dd a');

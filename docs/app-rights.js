@@ -31,6 +31,7 @@
       <p>Everyday questions about your constitutional rights, answered with the Supreme Court’s own words. Open a question to read what the Court said in its leading cases, with a link to each passage in the opinion.</p>
       <p class="muted-line">General information, not legal advice. Your state’s constitution and laws may give you more protection, and the details of a situation matter.</p>
       <div class="rq-find"><input type="search" id="rq-find" placeholder="Filter the ${n} questions, e.g. phone, school, jury" aria-label="Filter the questions"></div>
+      ${C.learnTabs ? C.learnTabs('rights') : ''}
     </div>
     <section class="section rq-wrap">
       ${R.groups.map(g => `<div class="rq-group"><h2>${esc(g.g)}</h2>
