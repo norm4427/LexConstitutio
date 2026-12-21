@@ -26,11 +26,11 @@
     const filters = Object.keys(kinds).map(k => `<label>${kinds[k]} <select class="select" name="${k}" style="max-width:100%"><option value="">All</option>${Object.entries(names[k]).map(([v,title]) =>
       `<option value="${v}"${params.get(k) === v ? ' selected' : ''}>${esc(title)}</option>`).join('')}</select></label>`).join('');
     app.innerHTML = `<div class="page-head">${crumb}<h1>CRS legal reports</h1>
-      <p>Longer reports on constitutional law and separation of powers. The most recent edition per report number in this selection appears first. Source: Congressional Research Service via EveryCRSReport.</p></div>
+      <p>Longer reports on constitutional law and separation of powers. The most recent edition per report number in this selection appears first.</p></div>
       <section class="section code-home"><form id="crs-filters">
       <input type="search" class="input" name="q" aria-label="Filter by report number, title or summary" placeholder="Report number, title or summary" value="${esc(params.get('q') || '')}">
       <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:12px">${filters}<a href="#/library/crs">Reset</a></div></form>
-      <p aria-live="polite" class="muted-line" id="crs-count"></p><div class="jgrid" id="crs-results"></div></section>`;
+      <p aria-live="polite" class="muted-line" id="crs-count"></p><div class="jgrid" id="crs-results"></div><p class="muted-line">Source: Congressional Research Service, via EveryCRSReport.</p></section>`;
     const form = app.querySelector('#crs-filters');
     function draw(update) {
       const values = Object.fromEntries(new FormData(form));

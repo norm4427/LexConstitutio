@@ -18,18 +18,18 @@
         document.title = 'Executive opinions · Lex Constitutio';
         app.innerHTML = `<div class="page-head">${crumb}<h1>Executive opinions</h1>
           <p>Explore the Office of Legal Counsel and historical opinions of the Attorneys General. Constitutional topics appear first. This selective index includes OCR excerpts and links to the volumes. Check the scans for errors and later developments.</p>
-          <p><label>Source <select class="select" id="ex-book"><option value="">All sources</option>
+          <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:12px"><label>Source <select class="select" id="ex-book"><option value="">All sources</option>
           <option value="ag">Attorneys General</option><option value="olc">Office of Legal Counsel</option>
           ${Object.keys(books).map(k => `<option value="${k}">${label(k)}</option>`).join('')}</select></label>
-          <label>Title or year <input class="input" type="search" id="ex-search"></label></p></div>
-          <div id="ex-list"></div>`;
+          <label>Title or year <input class="input" type="search" id="ex-search"></label></div></div>
+          <section class="section" style="padding-top:20px"><div id="ex-list"></div></section>`;
         const select = document.getElementById('ex-book'), query = document.getElementById('ex-search');
         const render = () => {
           const k = select.value, q = query.value.trim().toLowerCase();
           const list = rows.filter(r => (!k || r.book === k || r.book.startsWith(k+'-') || (k === 'olc' && r.book === 'recent')) &&
             (r.title+' '+r.date).toLowerCase().includes(q));
-          document.getElementById('ex-list').innerHTML = `<p>${list.length} indexed entries ${books[k] ? ' · <a href="'+esc(books[k])+'">Open source ↗</a>' : ''}</p>
-            <ul>${list.map(r => `<li style="margin-bottom:1em"><a href="${root}/${r.id}">${esc(r.title)}</a><div class="muted-line">${label(r.book)} · ${r.date}</div></li>`).join('')}</ul>`;
+          document.getElementById('ex-list').innerHTML = `<p class="muted-line">${list.length} indexed entries ${books[k] ? ' · <a href="'+esc(books[k])+'">Open source ↗</a>' : ''}</p>
+            <ul class="mini-list">${list.map(r => `<li><a class="t" href="${root}/${r.id}">${esc(r.title)}</a><div class="m">${label(r.book)} · ${r.date}</div></li>`).join('')}</ul>`;
         };
         select.onchange = query.oninput = render;
         render();
