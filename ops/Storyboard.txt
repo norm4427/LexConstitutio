@@ -89,7 +89,7 @@ build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
 15. Proposed amendments and the ratification record (antigravity/proposed-amendments): NARA's Amending America data
    (more than 11,000 proposals, 1787-2014, CC0) on each clause panel: proposals by decade and those that passed
    Congress; and for each amendment, the date each state ratified (National Archives and Constitution Annotated
-   tables). Status: ready to start (#75 and #81 are on main since Dec 21)
+   tables). Status: implemented on branch antigravity/proposed-amendments (ready for PR)
 20. Clauses Congress cites as its authority (antigravity/authority-statements): since 2011 every House bill carries a
    constitutional authority statement (constitutionalAuthorityStatementText in GovInfo's BILLSTATUS bulk XML). On each
    clause page: how often the clause is cited, by Congress, and the enacted laws that relied on it. Keep the output

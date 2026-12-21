@@ -3964,6 +3964,7 @@
       if (el) setTimeout(() => { const r = el.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center' }); }, 180);   // after the router restores scroll
       app.querySelectorAll('[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-' + a.dataset.sec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
       loadScriptOnce('app-clause-history.js').then(() => window.LexClauseHistory && LexClauseHistory.mount(clause.id)).catch(() => {});   // Drafting history section (1787 Convention)
+      loadScriptOnce('app-proposed-amendments.js').then(() => window.LexProposedAmendments && LexProposedAmendments.mount(clause.id, clause.unit)).catch(() => {});   // Proposed amendments & state ratification dates
       loadScriptOnce('app-clause-hub.js').then(() => window.LexClauseHub && LexClauseHub.mount(clause.id)).catch(() => {});   // Connected: doctrines, splits, pending cases, early laws
       mountFollow(app.querySelector('#ac-panel .ac-panel-head'), 'k', clause.id, clause.name);
     }
