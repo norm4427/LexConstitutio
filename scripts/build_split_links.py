@@ -2,7 +2,7 @@
 
 A split's clause keys in splits.js ('k') are every provision its decisions mention anywhere in the opinion, so a Title IX
 split carries the Fourth Amendment because one opinion cited it in passing. They are not used here. Instead a split is
-tied to a clause or doctrine only when its question or a side's position names it (rules below), or when the curated
+directly tied to a clause or doctrine when its question or a side's position names it (rules below), or when the curated
 data/pending_doctrines.json "splits" list assigns it. Matching is strict on purpose: no clause rather than a wrong one.
 
 Clause rules name the provision ("Fourth Amendment", "Confrontation Clause"). "First Amendment", "Fifth Amendment" and
@@ -16,7 +16,8 @@ immunity", "AEDPA", "Batson"), plus the curated list. Ids are checked against do
 Output, single line:
   window.SPLIT_LINKS = {v, built, src, s: {split id: [[clause slugs or keys], [doctrine ids], question, circuits on each
                         side ("3 to 2"), latest year, 1 if the Supreme Court resolved it, [U.S. Code sections "28/2254"],
-                        [major statute ids]]}, acts: {statute id: [name, its lead Code section]}}
+                        [major statute ids]]}, acts: {statute id: [name, its lead Code section]},
+                        cited: {split id: {suggested doctrine id: [cited Supreme Court case ids]}}}
 U.S. Code sections: "N U.S.C. § X" in the question or sides, and a short list of sections opinions name bare ("§ 1983").
 Acts: the popular-name patterns of the major federal statutes (docs/data/statutes.js, the #/statutes pages).
 Splits with nothing matched are left out. The question and counts are copied so doctrine and clause pages can list the
@@ -24,6 +25,8 @@ splits without loading the 800 KB splits.js.
 
     python scripts/build_split_links.py           # write
     python scripts/build_split_links.py --sample  # also print every match with the phrase that made it, for checking
+    python scripts/build_split_links.py --candidates  # print proposals without writing. Review question, sides and
+        # evidence before copying accepted entries to data/split_citations.json. A case can lead several doctrines.
 Run after build_splits.py and build_clause_xwalk.py; then node tests/split-links.cjs.
 """
 import json
@@ -31,6 +34,8 @@ import os
 import re
 import sys
 import time
+from collections import defaultdict
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'docs', 'data')
@@ -223,12 +228,48 @@ def drop_parents(ds, parent):
     return [d for d in ds if not any(parent.get(o) == d for o in ds)]
 
 
-def build(sample=False):
+def split_precedents(splits):
+    """Read each relevant circuit/year once. Keep only citations of decisions listed in ds."""
+    shards = defaultdict(set)
+    for x in splits:
+        if x['kind'] in ('constitutional', 'procedural'):
+            for i, court, date, *_ in x['ds']:
+                shards[f'{court}-{date[:4]}'].add(i)
+    index = {}
+    for key, ids in shards.items():
+        path = Path(DATA, 'circuit-index', key + '.js')
+        # window.CIRCUIT_IX=window.CIRCUIT_IX||{};window.CIRCUIT_IX["ca1-2020"]=[...];
+        records = json.loads(path.read_text(encoding='utf-8').split('=', 2)[2].strip().rstrip(';'))
+        for r in records:
+            if r['i'] in ids:
+                index[r['i']] = r['sc']
+    return index
+
+
+def citation_candidates(x, direct, index, leading):
+    hits = defaultdict(set)
+    for i, *_ in x['ds']:
+        for case in index.get(i, ()):
+            for doctrine in leading.get(case, ()):
+                if doctrine not in direct:
+                    hits[doctrine].add(case)
+    return {d: sorted(keys) for d, keys in sorted(hits.items()) if len(keys) >= 2}
+
+
+def build(sample=False, candidates=False):
     S = load('splits')['s']
     X = load('clause-xwalk')
     DOC = load('doctrines')['d']
     dids = {d['id'] for d in DOC}
     parent = {d['id']: d.get('parent') for d in DOC}
+    leading = defaultdict(set)
+    for d in DOC:
+        for case, source in d['cases']:
+            if source & 1:  # curated cases only (build_doctrines.py)
+                leading[case].add(d['id'])
+    index = split_precedents(S)
+    reviewed = json.loads(Path(ROOT, 'data', 'split_citations.json').read_text(encoding='utf-8'))
+    cited = {}
     cur = json.load(open(os.path.join(ROOT, 'data', 'pending_doctrines.json'), encoding='utf-8')).get('splits', {})
     for c in list(MAIN) + [s for _, s in CLAUSES] + [s for _, (_, sub) in AMEND.items() for _, s in sub if s]:
         assert c in X['c'], 'unknown clause ' + c
@@ -258,23 +299,39 @@ def build(sample=False):
                 ds.append(d)
                 why.append(('d:' + d, 'curated (data/pending_doctrines.json)'))
         ds = drop_parents(ds, parent)
-        if cl or ds or secs or act:
+        if x['kind'] in ('constitutional', 'procedural'):
+            proposals = citation_candidates(x, ds, index, leading)
+            if candidates and proposals:
+                print(x['q'], *(sd['p'] for sd in x['sides']), json.dumps({x['id']: proposals}), sep='\n')
+            # Recheck each reviewed precedent on every rebuild. Never substitute new evidence silently.
+            for d, cases in reviewed.get(x['id'], {}).items():
+                if len(set(cases)) >= 2 and set(cases) <= set(proposals.get(d, [])):
+                    cited.setdefault(x['id'], {})[d] = cases
+                    why.append(('d:' + d, 'cites ' + ', '.join(cases)))
+        if cl or ds or secs or act or x['id'] in cited:
             n_u += bool(secs or act)
             score = ' to '.join(str(len(sd['c'])) for sd in x['sides'] if sd['c'])
             out[x['id']] = [cl, ds, x['q'], score, x.get('d', ''), 1 if x['sc'] else 0, secs, act]
             n_c += bool(cl)
-            n_d += bool(ds)
+            n_d += bool(ds or x['id'] in cited)
             if sample:
                 print(f'{x["id"]} [{x["kind"]}] {x["q"][:150]}\n    clauses {cl} doctrines {ds} usc {secs} acts {act}\n    ' + '; '.join(f'{a} <- "{b}"' for a, b in why))
     doc = {'v': 1, 'built': time.strftime('%Y-%m-%d'),
-           'src': 'Matched from the words of each split\'s question and sides, which name the clause or doctrine (scripts/build_split_links.py)',
-           's': out, 'acts': acts}
+           'src': 'Question, sides and curated tags. Separate suggestions from reviewed citations to leading cases.',
+           's': out, 'acts': acts, 'cited': cited}
+    print(f'{len(cited)} splits with citation suggestions, {sum(not out[i][1] for i in cited)} newly tagged')
+    for i, tags in reviewed.items():
+        if tags != cited.get(i):
+            print(f'Recheck stale citation evidence for {i}', file=sys.stderr)
     print(f'split-links: {len(out)} of {len(S)} splits linked; {n_c} to a clause, {n_d} to a doctrine, {n_u} to the U.S. Code '
           f'({sum(len(r[6]) for r in out.values())} section links, {len(acts)} Acts)')
     return doc
 
 
 def main():
+    if '--candidates' in sys.argv:
+        build(candidates=True)
+        return
     doc = build('--sample' in sys.argv)
     s = 'window.SPLIT_LINKS=' + json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + ';'
     with open(os.path.join(DATA, 'split-links.js'), 'w', encoding='utf-8', newline='') as f:

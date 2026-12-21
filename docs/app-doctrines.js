@@ -507,21 +507,22 @@
     });
   }
 
-  /* Circuit splits on the doctrine or a narrower one (data/split-links.js, scripts/build_split_links.py): splits whose
-     question or sides name the doctrine or its clause. Open splits first, newest first; the rest are a link away. */
+  /* Circuit splits on the doctrine or a narrower one (data/split-links.js, scripts/build_split_links.py): label matches
+     based only on citations. Open splits first, newest first; the rest are a link away. */
   function renderSplits(el, D, d) {
     if (!el) return;
     loadData('split-links', 'SPLIT_LINKS').then(L => {
       const ids = new Set([d.id, ...D.d.filter(x => x.parent === d.id).map(x => x.id)]);
-      const rows = Object.entries(L.s).filter(([, r]) => r[1].some(x => ids.has(x)))
+      const direct = r => r[1].some(x => ids.has(x));
+      const rows = Object.entries(L.s).filter(([id, r]) => direct(r) || Object.keys(L.cited?.[id] || {}).some(x => ids.has(x)))
         .sort((a, b) => a[1][5] - b[1][5] || String(b[1][4]).localeCompare(String(a[1][4])));
       if (!rows.length || !el.isConnected) return;
       const open = rows.filter(([, r]) => !r[5]).length;
       el.innerHTML = `<section class="dc-pend dc-splits"><h2>Circuit splits</h2>
         <p class="dc-pend-intro">Questions on which the federal courts of appeals disagree, ${open === rows.length ? 'none yet resolved by the Supreme Court' : `${fmt(open)} not yet resolved by the Supreme Court`}. ${AI_NOTE}</p>
-        <ul class="mini-list">${rows.slice(0, 6).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · circuits split ${esc(r[3])}${r[4] ? ' · latest ' + esc(r[4]) : ''}</div></li>`).join('')}</ul>
+        <ul class="mini-list">${rows.slice(0, 6).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · circuits split ${esc(r[3])}${r[4] ? ' · latest ' + esc(r[4]) : ''}${direct(r) ? '' : ' · Doctrine suggested by citations'}</div></li>`).join('')}</ul>
         ${rows.length > 6 ? `<a class="link-arrow" href="${hashFor('splits', { d: d.id })}">All ${fmt(rows.length)} splits on ${esc(d.name)} →</a>` : ''}
-        <p class="attrib">Splits found in the courts of appeals' published opinions (CourtListener); questions summarized by AI. A split is listed when its question or a side names this doctrine or its clause. Updated ${esc(C.fmtDate(L.built))}.</p></section>`;
+        <p class="attrib">Splits found in the courts of appeals' published opinions (CourtListener); questions summarized by AI. Matches include narrower doctrines. For a suggested match, open the split to see which Supreme Court cases the circuit courts cited. Updated ${esc(C.fmtDate(L.built))}.</p></section>`;
       el.hidden = false;
     }).catch(() => {});
   }
