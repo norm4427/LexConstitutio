@@ -62,6 +62,19 @@ labels = {}
 lp = os.path.join(ROOT, 'data', 'doctrine_labels.json')
 if os.path.exists(lp): labels = json.load(open(lp, encoding='utf-8'))['labels']
 
+# Draft camps for narrower doctrines: data/doctrine_camps_draft.json (Claude, Dec 21 2026). A doctrine's camps and labels go
+# live only once its "status" is "approved" (the owner reviews the definitions first). DOCTRINE_CAMPS_PREVIEW=1 builds all
+# drafts, for a local look only; never commit a preview build.
+DRAFT = {}
+dp = os.path.join(ROOT, 'data', 'doctrine_camps_draft.json')
+if os.path.exists(dp):
+    _dj = json.load(open(dp, encoding='utf-8'))
+    _preview = os.environ.get('DOCTRINE_CAMPS_PREVIEW') == '1'
+    for _id, _d in _dj['doctrines'].items():
+        if _d.get('status') == 'approved' or _preview:
+            DRAFT[_id] = {'camps': _d['camps'], 'lab': _dj['labels'].get(_id, {})}
+    if _preview: print('PREVIEW: building every draft camp set; do not commit this build')
+
 def imp(cid): return (IMP.get(cid) or [0, 0])[1]
 
 # ---------------- doctrines from the question presented, for decided cases (bits 32 and 64)
@@ -114,9 +127,9 @@ def keep_case(cid):
         out_cases[cid] = [c['n'], c.get('cit') or '', c.get('y') or 0, round(imp(cid), 4), 1 if cid in votes else 0]
     return cid
 
-def lab_with_ops(did, camps):
+def lab_with_ops(did, camps, base=None):
     # a leading opinion that is the Court's own (no note naming a dissent or concurrence) is a sourced camp label for its case
-    L = json.loads(json.dumps(labels.get(did, {})))
+    L = json.loads(json.dumps(labels.get(did, {}) if base is None else base))
     for cp in camps:
         for cid, note in cp['ops']:
             if not note: L.setdefault('c', {}).setdefault(cid, cp['id'])
@@ -220,6 +233,15 @@ for mn in MN.M:
         cid = byCit.get(cit)
         if not cid: problems.append(f"{mn['id']}: no case for {cit}"); continue
         src[cid] |= 1
+    mcamps = []   # approved draft camps (data/doctrine_camps_draft.json); their leading opinions count as leading cases
+    for cp in DRAFT.get(mn['id'], {}).get('camps', []):
+        ops = []
+        for o in cp['ops']:
+            cit, _, note = o.partition('|')
+            cid = byCit.get(cit)
+            if not cid: problems.append(f"{mn['id']}/{cp['id']}: no case for {cit}"); continue
+            src[cid] |= 1; ops.append([cid, note])
+        mcamps.append({'id': cp['id'], 'name': cp['name'], 'desc': cp['desc'], 'ops': ops, 'who': cp['who']})
     if mn.get('case_re'):
         crx = re.compile(mn['case_re'], re.I)
         for cid, t in caseText.items():
@@ -239,10 +261,10 @@ for mn in MN.M:
     alist = [h[1]['id'] for h in hits]
     full[mn['id']] = (fullCases, [[h[1]['id'], 2 if h[0] == 0 else 4] for h in hits])
     docs.append({'id': mn['id'], 'name': mn['name'], 'group': par['group'], 'parent': mn['parent'], 'minor': 1, 'blurb': mn['blurb'],
-                 'guide': [], 'adv': [], 'corner': [], 'camps': [], 'cases': [[c, src[c]] for c in ranked], 'nCases': total_cases,
+                 'guide': [], 'adv': [], 'corner': [], 'camps': mcamps, 'cases': [[c, src[c]] for c in ranked], 'nCases': total_cases,
                  'articles': alist[:MAX_ARTICLES], 'nArticles': len(alist), 'nCurArt': 0,
                  'method': {a: [t for t in artById[a].get('tp', []) if t in ('originalism', 'living')] for a in alist[:MAX_ARTICLES] if any(t in ('originalism', 'living') for t in artById[a].get('tp', []))},
-                 'lab': {}, 'nSrc': src_counts(fullCases)})
+                 'lab': lab_with_ops(mn['id'], mcamps, DRAFT.get(mn['id'], {}).get('lab', {})) if mcamps else {}, 'nSrc': src_counts(fullCases)})
     print(f"  minor {mn['id']:28} cases {total_cases:4} (leading {sum(1 for c in src if src[c] & 1)})  articles {len(alist):4}")
 
 if problems:
