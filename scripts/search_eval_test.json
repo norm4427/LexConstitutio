@@ -62,6 +62,21 @@
     {"q": "Necessary and Proper Clause", "want": [["clause", "^Necessary and Proper Clause$"]], "best": true, "tag": "clause"},
     {"q": "Leavitt Ateba", "want": [["circuit", "Ateba v\\. Karoline Leavitt"]], "best": true, "tag": "name"},
     {"q": "Budowich", "want": [["circuit", "^Associated Press v\\. Taylor Budowich"]], "tag": "name"},
-    {"q": "Donziger", "want": [["circuit", "Donziger"]], "tag": "name"}
+    {"q": "Donziger", "want": [["circuit", "Donziger"]], "tag": "name"},
+    {"q": "youngstown framework", "want": [["case", "Youngstown Sheet"]], "ok": [["doctrine", "Executive|Separation"]], "tag": "topic"},
+    {"q": "deadly force", "want": [["case", "Tennessee v\\. Garner"]], "tag": "topic"},
+    {"q": "fleeing felon", "want": [["case", "Tennessee v\\. Garner"]], "tag": "topic"},
+    {"q": "school bible reading", "want": [["case", "Schempp"]], "tag": "nickname"},
+    {"q": "compelled flag salute", "want": [["case", "Barnette"]], "tag": "nickname"},
+    {"q": "public defender", "want": [["case", "Gideon v\\. Wainwright"]], "tag": "topic"},
+    {"q": "imminent lawless action", "want": [["case", "Brandenburg v\\. Ohio"]], "ok": [["doctrine", "Incitement|Speech"]], "tag": "topic"},
+    {"q": "endorsement test", "want": [["doctrine", "Establishment"]], "tag": "test"},
+    {"q": "coercion test", "want": [["doctrine", "Establishment"]], "tag": "test"},
+    {"q": "selective incorporation", "want": [["doctrine", "Incorporation"]], "tag": "topic"},
+    {"q": "nondelegation doctrine", "want": [["doctrine", "Separation|Nondelegation"]], "tag": "topic"},
+    {"q": "fruit of the poisonous tree", "want": [["doctrine", "Exclusionary"]], "tag": "topic"},
+    {"q": "void for vagueness", "want": [["doctrine", "Speech|Due Process"]], "tag": "topic"},
+    {"q": "lochner era", "want": [["doctrine", "Economic|Substantive"]], "tag": "topic"},
+    {"q": "clearly established law", "want": [["doctrine", "Qualified Immunity"]], "tag": "topic"}
   ]
 }

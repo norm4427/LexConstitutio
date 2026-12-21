@@ -44,7 +44,7 @@ function makeEnv(file) {
 function allRecords(ctx) {
   const meta = ctx.SX_META, recs = [], types = Object.entries(meta.types);
   const typeAt = d => types.find(([, [a, b]]) => d >= a && d < b)[0];
-  const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/', clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/' };
+  const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/', clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/', doctrine: '#/doctrines/', issue: '#/issue/', split: '#/split/' };
   for (let b = 0; b * meta.block < meta.N; b++) {
     vm.runInContext(fs.readFileSync(path.join(DOCS, 'data/sx/d-' + b + '.js'), 'utf8'), ctx);
     ctx.SX_D[b].forEach((r, i) => { const d = b * meta.block + i, t = typeAt(d); recs.push({ type: t, title: r[0], meta: r[1], href: r[2].charAt(0) === '#' ? r[2] : HREF[t] + r[2] }); });
