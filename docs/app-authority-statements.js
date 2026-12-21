@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const C = window.LexCore;
-  const { esc, fmt, loadData } = C;
+  const { esc, fmt, loadData, fmtDate } = C;
   const open = () => new URLSearchParams(location.hash.split('?')[1] || '').get('c') || '';
 
   const billLink = (cg, bill) => `<a href="https://www.congress.gov/bill/${cg}th-congress/house-bill/${encodeURIComponent(bill.replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(bill)}</a>`;
@@ -14,7 +14,7 @@
   function byCongressChart(by) {
     if (!by || by.length < 2) return '';
     const maxV = Math.max(1, ...by.map(x => x[1]));
-    const W = 440, H = 88, padL = 34, padR = 8, padT = 10, padB = 22;
+    const W = 270, H = 100, padL = 36, padR = 8, padT = 10, padB = 22;
     const iw = W - padL - padR, ih = H - padT - padB;
     const bw = Math.max(10, Math.min(34, iw / by.length - 6));
     const bars = by.map(([cg, v], i) => {
@@ -22,9 +22,9 @@
       const x = padL + i * (iw / by.length) + (iw / by.length - bw) / 2;
       const y = padT + ih - h;
       return `<rect x="${x.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${Math.max(v ? 2 : 0, h)}" rx="1" fill="var(--accent)" stroke="none"><title>${cg}th Congress: ${fmt(v)} bill${v === 1 ? '' : 's'}</title></rect>`
-        + `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink-2)" stroke="none">${cg}th</text>`;
+        + `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink-2)" stroke="none">${cg}</text>`;
     }).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:8px 0" role="img" aria-label="House bills citing this clause by Congress">`
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-width:340px;display:block;margin:8px 0" role="img" aria-label="House bills citing this clause by Congress">`
       + `<text x="${padL - 4}" y="${padT + 9}" text-anchor="end" font-size="11" fill="var(--ink-2)" stroke="none">${fmt(maxV)}</text>`
       + `<text x="${padL - 4}" y="${padT + ih}" text-anchor="end" font-size="11" fill="var(--ink-2)" stroke="none">0</text>`
       + `<line x1="${padL}" y1="${padT + ih}" x2="${W - padR}" y2="${padT + ih}" stroke="var(--line)" stroke-width="1"/>${bars}</svg>`;
@@ -47,9 +47,9 @@
       const panel = document.getElementById('ac-panel');
       const info = (D.c || {})[id];
       if (!panel || !info || !info.n || open() !== id || panel.querySelector('#acs-congress')) return;
-      const html = `<section class="ac-sec" id="acs-congress"><h4>Cited by Congress <small>${fmt(info.n)} House bills${info.e ? ` · ${fmt(info.e)} enacted laws` : ''}</small></h4>
+      const html = `<section class="ac-sec" id="acs-congress"><h4>Cited by Congress <small>${fmt(info.n)} House bill${info.n === 1 ? '' : 's'}${info.e ? ` · ${fmt(info.e)} enacted law${info.e === 1 ? '' : 's'}` : ''}</small></h4>
         <p class="ac-intro">Since 2011, House bills carry a constitutional authority statement naming the clause(s) the sponsor relies on.</p>
-        ${byCongressChart(info.by)}
+        ${info.by && info.by.length > 1 ? '<div class="m">Bills by Congress</div>' : ''}${byCongressChart(info.by)}
         <div id="acs-congress-laws"></div>
         <p class="attrib">Source: <a href="${esc(D.src)}" target="_blank" rel="noopener">GovInfo BILLSTATUS bulk XML ↗</a> (${D.congresses[0]}th–${D.congresses[D.congresses.length - 1]}th Congresses, ${fmt(D.totals.withStmt)} statements), public domain. Counts statements that name this clause by number; many bills name only Article I, Section 8, and are not counted.</p></section>`;
       const before = panel.querySelector('#acs-founding, #acs-statutes, #acs-usc');
@@ -66,12 +66,12 @@
           const box = document.getElementById('acs-congress-laws');
           if (!box || !sh || !sh.laws || !sh.laws.length || open() !== id) return;
           const items = sh.laws.slice(0, 12).map(([cg, bill, pl, dt, title]) =>
-            `<li><strong>${esc(pl)}</strong> (${billLink(cg, bill)}, ${cg}th Cong.)${dt ? ` · ${esc(dt)}` : ''}<div class="m">${esc(title)}</div></li>`
+            `<li><strong>${esc(pl)}</strong> (${billLink(cg, bill)}, ${cg}th Cong.)${dt ? ` · ${esc(fmtDate(dt))}` : ''}<div class="m">${esc(title)}</div></li>`
           ).join('');
           const more = sh.laws.length > 12 ? sh.laws.slice(12).map(([cg, bill, pl, dt, title]) =>
-            `<li><strong>${esc(pl)}</strong> (${billLink(cg, bill)}, ${cg}th Cong.)${dt ? ` · ${esc(dt)}` : ''}<div class="m">${esc(title)}</div></li>`
+            `<li><strong>${esc(pl)}</strong> (${billLink(cg, bill)}, ${cg}th Cong.)${dt ? ` · ${esc(fmtDate(dt))}` : ''}<div class="m">${esc(title)}</div></li>`
           ).join('') : '';
-          box.innerHTML = `<h5>Enacted laws citing this clause <small>${fmt(sh.total)}${sh.total > sh.laws.length ? ` (showing ${sh.laws.length} most recent)` : ''}</small></h5>
+          box.innerHTML = `<h5 style="margin:12px 0 4px">Enacted laws citing this clause <small>${fmt(sh.total)}${sh.total > sh.laws.length ? ` (showing ${sh.laws.length} most recent)` : ''}</small></h5>
             <ul class="mini-list">${items}</ul>
             ${more ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:.92rem">More enacted laws (${sh.laws.length - 12})</summary><ul class="mini-list" style="margin-top:6px">${more}</ul></details>` : ''}`;
         }).catch(() => {});

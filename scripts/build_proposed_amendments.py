@@ -48,7 +48,7 @@ ITEM_RE = re.compile(
     rf'between\s+(?P<m1>{MON_ALT})\s+(?P<d1>\d{{1,2}})(?:,\s+(?P<y1>\d{{4}}))?\s+and\s+(?:(?P<m2>{MON_ALT})\s+)?(?P<d2>\d{{1,2}}),\s+(?P<y2>\d{{4}})'
     rf'|(?P<m>{MON_ALT})\s+(?P<d>\d{{1,2}})(?:\s+or\s+(?P<dd>\d{{1,2}}))?,\s+(?P<y>\d{{4}})'
     rf'|(?P<mm>{MON_ALT})\s+(?P<yy>\d{{4}}))\b', re.I)
-# Misprints in the 2016 edition, corrected from the order of its own lists (North Dakota's month from the National Archives' record)
+# Misprints in the 2016 edition, corrected from the order of its own lists (North Dakota's month from the House Manual's ratification notes)
 MISPRINTS = [
     ('Nebraska, March 14, 193;', 'Nebraska, March 14, 1913;'), ('Tennessee, April 1, 193;', 'Tennessee, April 1, 1913;'),
     ('Nebraska, August 2. 1919', 'Nebraska, August 2, 1919'), ('Georgia, February 17, 1915', 'Georgia, February 17, 1951'),

@@ -24,28 +24,28 @@
     const bars = [];
     for (let d = minD; d <= maxD; d += 10) bars.push([d, map.get(d) || 0]);
     const maxV = Math.max(1, ...bars.map(b => b[1]));
-    const W = 520, H = 96, padL = 28, padR = 8, padT = 10, padB = 22;
+    const W = 270, H = 100, padL = 26, padR = 8, padT = 10, padB = 22;
     const iw = W - padL - padR, ih = H - padT - padB;
-    const bw = Math.max(4, iw / bars.length - 2);
-    const step = bars.length > 18 ? 4 : bars.length > 10 ? 2 : 1;
+    const bw = Math.min(26, Math.max(4, iw / bars.length - 2));
+    const step = bars.length > 18 ? 5 : Math.ceil(bars.length / 6);
     const rects = bars.map(([d, v], i) => {
       const h = Math.round((v / maxV) * ih);
       const x = padL + i * (iw / bars.length) + 1;
       const y = padT + ih - h;
-      const lbl = (i % step === 0 || i === bars.length - 1)
+      const lbl = (i % step === 0)
         ? `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink-2)" stroke="none">${d}s</text>`
         : '';
       return `<rect x="${x.toFixed(1)}" y="${y}" width="${bw.toFixed(1)}" height="${Math.max(v ? 2 : 0, h)}" rx="1" fill="var(--accent)" stroke="none"><title>${d}s: ${v} proposal${v === 1 ? '' : 's'}</title></rect>${lbl}`;
     }).join('');
     const yTicks = `<text x="${padL - 4}" y="${padT + 9}" text-anchor="end" font-size="11" fill="var(--ink-2)" stroke="none">${maxV}</text>`
       + `<text x="${padL - 4}" y="${padT + ih}" text-anchor="end" font-size="11" fill="var(--ink-2)" stroke="none">0</text>`;
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:8px 0" role="img" aria-label="Proposed amendments by decade">${yTicks}<line x1="${padL}" y1="${padT + ih}" x2="${W - padR}" y2="${padT + ih}" stroke="var(--line)" stroke-width="1"/>${rects}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-width:340px;display:block;margin:8px 0" role="img" aria-label="Proposed amendments by decade">${yTicks}<line x1="${padL}" y1="${padT + ih}" x2="${W - padR}" y2="${padT + ih}" stroke="var(--line)" stroke-width="1"/>${rects}</svg>`;
   }
 
   function renderRatification(am) {
     if (!am) return '';
     const rows = (am.s || []).map(([st, dt, shown], i) =>
-      `<tr><td style="padding:3px 10px 3px 0;color:var(--ink-2)">${i + 1}</td><td style="padding:3px 12px 3px 0">${esc(st)}</td><td style="padding:3px 0;white-space:nowrap">${esc(shown || fmtDate(dt))}</td></tr>`
+      `<tr><td style="padding:3px 10px 3px 0;color:var(--ink-2)">${i + 1}</td><td style="padding:3px 12px 3px 0">${esc(st)}</td><td style="padding:3px 0">${esc(shown || fmtDate(dt))}</td></tr>`
     ).join('');
     return `<p class="ac-intro">Proposed by Congress <strong>${esc(fmtDate(am.p))}</strong> · Ratified <strong>${esc(fmtDate(am.r))}</strong>${am.s && am.s.length ? ` · ${am.s.length} states` : ''}.</p>`
       + (rows ? `<details style="margin:8px 0 12px"><summary style="cursor:pointer;font-size:.95rem">State-by-state ratification dates (${am.s.length} states)</summary>
@@ -62,12 +62,12 @@
     const parts = [];
     if (am) parts.push(renderRatification(am));
     if (unrat.length) {
-      parts.push(`<h5>Unratified amendments passed by Congress</h5><ul class="mini-list">${unrat.map(([d, name, note]) =>
+      parts.push(`<h5 style="margin:14px 0 4px">Unratified amendments passed by Congress</h5><ul class="mini-list">${unrat.map(([d, name, note]) =>
         `<li><strong>${esc(name)}</strong> <small>(${esc(fmtDate(d))})</small><div class="m">${esc(note)}</div></li>`
       ).join('')}</ul>`);
     }
     if (pc && pc.n) {
-      parts.push(`<h5>Proposed amendments in Congress <small>${fmt(pc.n)} matched, 1787–2014</small></h5>
+      parts.push(`<h5 style="margin:14px 0 4px">Proposed amendments in Congress <small>${fmt(pc.n)} matched, 1787–2014</small></h5>
         ${decadeChart(pc.d)}
         ${pc.e && pc.e.length ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:.92rem">Sample proposals (${pc.e.length})</summary>
           <ul class="mini-list" style="margin-top:6px">${pc.e.map(([y, t, r]) =>

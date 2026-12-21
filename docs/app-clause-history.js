@@ -82,14 +82,15 @@
     const y0 = yearOf(rows[0].d), y1 = yearOf(rows[rows.length - 1].d);
     const multiYear = y0 !== y1;
     const isRecon = rows.some(r => r.src && /^(globe|cooley|pomeroy|final1[345])/.test(r.src));
+    const has1868 = rows.some(r => /^(cooley|pomeroy)$/.test(r.src || ''));
     const isBor = !isRecon && rows.some(r => r.src && r.src !== 'madison');
     const span = multiYear ? `${day(rows[0].d, true)} to ${day(rows[rows.length - 1].d, true)}` : `${day(rows[0].d, false)} to ${day(rows[rows.length - 1].d, false)}, ${y0}`;
     const intro = isRecon
-      ? 'How this Reconstruction provision took shape in the Congressional Globe (1864–1869), through ratification, alongside contemporaneous 1868 commentary by Thomas M. Cooley and John Norton Pomeroy.'
+      ? `How this provision took shape in Congress, in the words of the Congressional Globe, through ratification${has1868 ? ', with commentary from 1868' : ''}.`
       : isBor
         ? 'How this provision took shape from state ratifying convention proposals through the First Congress (1789) to ratification in 1791.'
         : 'How this clause took shape at the Constitutional Convention, from the first proposals through committee drafts and votes to the signed text, in the words of Madison’s notes.';
-    return `<section class="ac-sec" id="acs-drafting"><h4>${isRecon ? 'Drafting history &amp; 1868 commentary' : 'Drafting history'} <small>${rows.length} steps, ${span}</small></h4>
+    return `<section class="ac-sec" id="acs-drafting"><h4>${has1868 ? 'Drafting history &amp; 1868 commentary' : 'Drafting history'} <small>${rows.length} steps, ${span}</small></h4>
       <p class="ac-intro">${intro}</p>
       <ol class="ch-tl">${timeline(rows, multiYear)}</ol>
       ${attrib(H.src, rows)}</section>`;
