@@ -6,7 +6,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 global.window = { LexCore: { app: {}, esc, fmt: n => String(n), fmtDate: d => d } };
 global.location = { hash: '' };
 require('../docs/app-cfr-history.js');
-const { changes, compare, lcs, wordDiff, paraDiff, editionRows, sectionsOf } = window.LexCFRMore._test;
+const { changes, compare, lcs, wordDiff, paraDiff, editionRows, sectionsOf, edFor, edDiff, norm, normSecs, annSections } = window.LexCFRMore._test;
 
 // versions: the first version of each section dated before 2017 is the text in force when the history begins;
 // later versions group by effective (amendment) date, with the earliest publication date and editorial-only marks
@@ -59,6 +59,29 @@ assert.deepEqual(editionRows(E, '40', '52').map(r => [r.y, r.vols.map(v => v[0])
 assert.deepEqual(editionRows(E, '40', '1065').map(r => r.y), ['2020']);
 assert.deepEqual(editionRows(E, '40', 'Appendix'), []);
 
+// annual editions' text (scripts/build_cfr_annual.py): the edition for a date, what changed between two, typography
+const AN = { t: '29', p: '541', ed: [['1997', '1997-07-01', [3], 0], ['1998', '1997-07-01', [3], 0], ['1999', '1999-07-01', [3], 1], ['2000', '2000-07-01', [3], 2]],
+  v: [[[0, 1], []], [[0, 2, 3], []], [[0, 2, 3], ['Link to an amendment published at 65 FR 100, Jan. 3, 2000.']]],
+  s: [['Authority', 'Authority', ['29 U.S.C. 213.']], ['541.1', '§ 541.1 Terms.', ['(a) Old—text.']], ['541.1', '§ 541.1 Terms.', ['(a) New “text.”']], ['541.2', '§ 541.2 Scope.', ['(a) Scope.']]] };
+assert.equal(edFor(AN, '1996-12-31'), null, 'no edition before the first');
+assert.deepEqual(edFor(AN, '1998-03-01'), AN.ed[0], 'a reprint (same "as of" date) gives way to the first printing');
+assert.deepEqual(edFor(AN, '1999-07-01'), AN.ed[2]);
+assert.deepEqual(edFor(AN, '2016-01-01'), AN.ed[3]);
+assert.deepEqual(edDiff(AN, 0, 1), { changed: ['541.1'], added: ['541.2'], removed: [] });
+assert.deepEqual(edDiff(AN, 1, 2), { changed: [], added: [], removed: [] });
+assert.equal(norm('Powers—(1) “In general.” Note:For  it'), 'Powers - (1) "In general." Note: For it');
+assert.equal(norm('Powers - (1)'), norm('Powers—(1)'));
+annSections('29', '541', AN, AN.ed[3]).then(S => {
+  assert.deepEqual(S.map(x => x.id), ['Authority', '541.1', '541.2']);
+  assert.deepEqual(S.pending, ['Link to an amendment published at 65 FR 100, Jan. 3, 2000.']);
+  const N = normSecs(S);
+  assert.deepEqual(N[1].paras, ['(a) New "text."']);
+  return annSections('29', '541', AN, AN.ed[0], '541.1');
+}).then(S => assert.deepEqual(S.map(x => x.paras[0]), ['(a) Old—text.']));
+// a long part keeps headings in sh and loads only the chunk of the section asked for
+const LG = { ed: [['2000', '2000-07-01', [1], 0]], v: [[[0, 1], []]], sh: [['1.1', '§ 1.1 A.'], ['1.2', '§ 1.2 B.']], c: [0, 3] };
+annSections('26', '1', LG, LG.ed[0]).then(() => assert.fail('a long part needs a section'), e => assert.equal(e.message, 'big'));
+
 // eCFR XML -> sections (needs a DOMParser: jsdom when it is installed)
 let JSDOM = null;
 try { ({ JSDOM } = require('jsdom')); } catch (e) { console.log('jsdom not installed: XML reading not checked'); }
@@ -80,6 +103,9 @@ if (JSDOM) {
   assert.deepEqual(P.map(s => s.id), []);
   assert.deepEqual(P.pending, ['Link to an amendment published at 89 FR 16380, Mar. 6, 2024.']);
   assert.deepEqual(compare(P, [{ id: '50.20', h: '§ 50.20 PM2.5.', paras: ['(a) text'] }]).rows.map(r => r.k), ['added']);
+  // the eCFR wraps a table in a DIV with its title; header rows are left out, as in the annual editions
+  const TB = sectionsOf('<DIV8 N="541.3" TYPE="SECTION"><HEAD>§ 541.3 Acts.</HEAD><P>(a) Text.</P><DIV><DIV class="table_head"><P class="gpotbl_title">Table 1 - Acts</P></DIV><TABLE><TR><TH>Code</TH><TH>Act</TH></TR><TR><TD>100</TD><TD>Killing.</TD></TR></TABLE></DIV></DIV8>');
+  assert.deepEqual(TB[0].paras, ['(a) Text.', 'Table 1 - Acts', '100 | Killing.']);
   // one section asked for alone: the section is the root element
   assert.deepEqual(sectionsOf('<DIV8 N="50.1" TYPE="SECTION"><HEAD>§ 50.1 Definitions.</HEAD><P>text</P></DIV8>').map(s => s.id), ['50.1']);
 }

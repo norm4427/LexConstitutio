@@ -8,9 +8,12 @@
           each change took effect (and the day the eCFR posted it, when that differs), filters and "compare with the
           day before";
        2. a comparison of the part (or one section) on any two dates since January 3, 2017 (the eCFR's point-in-time
-          text, fetched live), section by section with words added and removed;
+          text, fetched live), section by section with words added and removed; or of an annual edition from 1996 to
+          2016 (its text from the R2 mirror, cfr/annual/, scripts/build_cfr_annual.py) with another edition or an eCFR
+          date. A date before 2017 means the newest edition "as of" that date or earlier, and the page says so;
        3. the annual editions on GovInfo since 1996 (docs/data/cfr/editions/<title>.json, scripts/build_cfr_editions.py),
-          with each volume's "revised as of" date and links to the part's PDF and XML that year.
+          with each volume's "revised as of" date and links to the part's PDF and XML that year, and for the years
+          whose text is on the site (docs/data/cfr/annual/<title>.json) whether it changed since the edition before.
    Data on the site: docs/data/cfr/auth/<title>.json (statutes, scripts/build_cfr_links.py --statutes) and
    docs/data/cfr/cites/<title>.json (decisions, --cases). */
 (function () {
@@ -22,7 +25,22 @@
   const FIRST = '2017-01-03';        // the eCFR's point-in-time text starts here
   const BIG = 600;                   // sections: past this, compare one section at a time
   const GI = 'https://www.govinfo.gov/';
-  const fd = x => esc(x ? (C.fmtDate ? C.fmtDate(x) : x) : '');
+  // text of the annual editions 1996 to 2016, part by part (scripts/build_cfr_annual.py), on the R2 mirror
+  const ANN = () => window.CFR_ANNUAL_BASE || 'https://statutes.lexconstitutio.com/cfr/annual/';
+  const V = () => 'v=' + (window.LC_VER || '');
+  const pendS = {};
+  function script(url, get) {
+    const v = get();
+    if (v) return Promise.resolve(v);
+    if (!pendS[url]) pendS[url] = new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = url;
+      s.onload = () => { const x = get(); if (x) res(x); else { delete pendS[url]; rej(new Error('Empty data file')); } };
+      s.onerror = () => { delete pendS[url]; rej(new Error('annual')); };
+      document.body.appendChild(s);
+    });
+    return pendS[url];
+  }
+  const fd =x => esc(x ? (C.fmtDate ? C.fmtDate(x) : x) : '');
   const today = () => new Date().toISOString().slice(0, 10);
   const dayBefore = d => new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
   const partHref = (t, p, s) => `${ROOT}/${t}/${encodeURIComponent(p)}${s ? '?s=' + encodeURIComponent(s) : ''}`;
@@ -84,8 +102,12 @@
       const paras = [];
       for (const ch of d.children) {
         if (ch.tagName === 'HEAD' || ch.tagName === 'XREF' || /^DIV\d$/.test(ch.tagName)) continue;
-        if (ch.tagName === 'GPOTABLE' || ch.tagName === 'TABLE') {
-          [...ch.getElementsByTagName('ROW'), ...ch.getElementsByTagName('TR')].forEach(r => paras.push(clean([...r.children].map(c => c.textContent).join(' | '))));
+        // a table, bare or (in the eCFR's XML) inside a DIV with its title: the title, then row by row, header rows
+        // (TH cells only) left out, as the annual editions' tables are read (scripts/build_cfr_annual.py)
+        const rows = ch.tagName === 'P' ? [] : [...ch.getElementsByTagName('ROW'), ...ch.getElementsByTagName('TR')];
+        if (rows.length) {
+          [...ch.getElementsByTagName('TTITLE'), ...ch.getElementsByTagName('P')].filter(x => x.tagName === 'TTITLE' || /gpotbl_title/.test(x.getAttribute('class') || '')).forEach(x => { const tx = clean(x.textContent); if (tx) paras.push(tx); });
+          rows.filter(r => ![...r.children].every(c => c.tagName === 'TH')).forEach(r => { const tx = [...r.children].map(c => clean(c.textContent)).filter(Boolean).join(' | '); if (tx) paras.push(tx); });
           continue;
         }
         const tx = clean(ch.textContent);
@@ -167,6 +189,47 @@
   }
   const pkg = (t, y, v) => `CFR-${y}-title${t}-vol${v}`;
 
+  /* ------------------------------------------------------------ the annual editions' text, 1996 to 2016 */
+  // docs/data/cfr/annual/<title>.json: {p: {part: [first year, last year, editions, distinct texts, long]}};
+  // R2 cfr/annual/<title>/<part>.js: CFR_A["t/p"] = {ed: [[year, as of, [volumes], version]], v: [[[section
+  // indexes], [pending notes]]], s: [[id, heading, [paragraphs]]]} or, for a long part, c (chunk per section) and sh
+  const annIndex = t => data(`cfr/annual/${t}`).catch(() => null);
+  const annPart = (t, p) => script(`${ANN()}${t}/${encodeURIComponent(p)}.js?${V()}`, () => (window.CFR_A || {})[`${t}/${p}`]);
+  const annChunk = (t, p, i) => script(`${ANN()}${t}/${encodeURIComponent(p)}.${i}.js?${V()}`, () => (window.CFR_AS || {})[`${t}/${p}/${i}`]);
+  const secOf = (A, i) => A.s ? A.s[i] : A.sh[i];
+  // the printed edition's XML and the eCFR's differ in typography (an em dash or " - ", curly or straight quotes, no
+  // space after "Note:"); comparisons that involve an annual edition read both alike
+  const norm = s => String(s).replace(/\s*[—–]\s*|\s+-\s+/g, ' - ').replace(/[“”″]/g, '"').replace(/[‘’′]/g, "'").replace(/([a-z]):(?=[A-Z])/g, '$1: ').replace(/\s+/g, ' ').trim();
+  const normSecs = S => { const o = S.map(x => ({ id: x.id, h: norm(x.h), paras: x.paras.map(norm).filter(Boolean) })); o.pending = S.pending || []; return o; };
+  // the edition in force on a date: the newest "as of" that date or earlier; a reprint (same date, later year) gives
+  // way to the edition that first printed the text
+  function edFor(A, d) {
+    let e = null;
+    for (const x of A.ed) if (x[1] && x[1] <= d && (!e || x[1] > e[1])) e = x;
+    return e;
+  }
+  const edLabel = e => `the ${esc(e[0])} edition (as of ${fd(e[1])})`;
+  // one edition's sections as the compare reads them; a long part only for one section (its chunk is loaded)
+  function annSections(t, p, A, e, s) {
+    const [idx, pend] = A.v[e[3]];
+    const pick = s ? idx.filter(i => secOf(A, i)[0] === s) : idx;
+    // pending-amendment notes are kept for the whole part, so a one-section comparison leaves them out
+    const mk = L => { const o = L.filter(Boolean).map(x => ({ id: x[0], h: x[1], paras: x[2] })); o.pending = s ? [] : pend; return o; };
+    if (A.s) return Promise.resolve(mk(pick.map(i => A.s[i])));
+    if (!s) return Promise.reject(new Error('big'));
+    return Promise.all(pick.map(i => annChunk(t, p, A.c[i]).then(C => C[i]))).then(mk);
+  }
+  // which sections differ between two of a part's texts, from the section lists alone
+  function edDiff(A, va, vb) {
+    const key = i => secOf(A, i)[0];
+    const a = new Map(A.v[va][0].map(i => [key(i), i])), b = new Map(A.v[vb][0].map(i => [key(i), i]));
+    const out = { changed: [], added: [], removed: [] };
+    for (const [k, i] of b) { if (!a.has(k)) out.added.push(k); else if (a.get(k) !== i) out.changed.push(k); }
+    for (const k of a.keys()) if (!b.has(k)) out.removed.push(k);
+    return out;
+  }
+  const diffText = d => [[d.changed.length, 'changed'], [d.added.length, 'added'], [d.removed.length, 'removed']].filter(x => x[0]).map(x => `${fmt(x[0])} ${x[1]}`).join(', ');
+
   /* ------------------------------------------------------------ on the part page */
   function statutesBlock(t, p) {
     return data(`cfr/auth/${t}`).then(A => {
@@ -238,7 +301,7 @@
           <li><b>Revised as of</b>: the date an annual printed edition states its text as of (January 1 for titles 1 to 16, April 1 for 17 to 27, July 1 for 28 to 41, October 1 for 42 to 50).</li></ul></details>
         <div class="cfrh-block" id="cfrh-changes"><h2>Changes since January 2017</h2><p class="muted-line">Asking the eCFR…</p></div>
         <div class="cfrh-block" id="cfrh-compare"><h2>Compare two versions</h2>
-          <p class="muted-line">Pick any two dates from January 3, 2017 on. The eCFR's text for each date is fetched and compared section by section.</p>
+          <p class="muted-line" id="cfrh-cmp-intro">Pick any two dates from January 3, 2017 on. The eCFR's text for each date is fetched and compared section by section.</p>
           <form class="code-tools cfrh-form" id="cfrh-form">
             <label>Earlier <input type="date" class="input" name="a" min="${FIRST}" value="${esc(a0)}" required></label>
             <label>Later <input type="date" class="input" name="b" min="${FIRST}" value="${esc(b0)}" required></label>
@@ -246,7 +309,7 @@
             <button class="btn btn-ghost">Compare</button></form>
           <div id="cfrh-diff"></div></div>
         <div class="cfrh-block" id="cfrh-editions"><h2>Annual editions, 1996 on</h2><p class="muted-line">Loading…</p></div>
-        <p class="attrib">Change history and dated text: the eCFR's version history (ecfr.gov, Office of the Federal Register; an editorial compilation, not the official edition), fetched when you open this page. Annual editions: the official Code of Federal Regulations on GovInfo (Office of the Federal Register and Government Publishing Office; public domain). Between two annual editions a part may have changed several times; between January 2017 and today the eCFR shows every change, but nothing here shows the text on a date before 2017 except the annual editions.</p>
+        <p class="attrib">Change history and dated text: the eCFR's version history (ecfr.gov, Office of the Federal Register; an editorial compilation, not the official edition), fetched when you open this page. Annual editions: the official Code of Federal Regulations on GovInfo (Office of the Federal Register and Government Publishing Office; public domain). Between two annual editions a part may have changed several times; between January 2017 and today the eCFR shows every change, but nothing here shows the text on a date before 2017 except the annual editions, each as of its one date.</p>
       </section></div>`;
 
     /* 1. change history */
@@ -300,34 +363,89 @@
       if (el && still()) el.innerHTML = `<h2>Changes since January 2017</h2><p class="muted-line">${e.message === 'not found' ? "The eCFR has no history for this part (it may have been added or renumbered recently)." : "Couldn't reach the eCFR just now."} <a href="https://www.ecfr.gov/recent-changes?search%5Btitle%5D=${esc(t)}" target="_blank" rel="noopener">Recent changes on ecfr.gov ↗</a></p>`;
     });
 
-    /* 2. compare */
+    /* 2. compare: two eCFR dates (2017 on), or an annual edition (1996 to 2016) with another edition or an eCFR date */
+    const frLink = x => esc(x).replace(/(\d+) FR (\d+)/, (m, v, pg) => `<a href="https://www.govinfo.gov/link/fr/${v}/${pg}" target="_blank" rel="noopener">${m}</a>`);
+    const lab = { added: 'Added', removed: 'Removed', changed: 'Changed' };
+    // la, lb: how each side is named ("January 3, 2017", "the 2009 edition (as of July 1, 2009)")
+    function show(out, SA, SB, la, lb, s, ext, pre) {
+      if (!still()) return;
+      const { rows, same, pending } = compare(SA, SB);
+      const nh = l => /^the /.test(l) ? 'T' + l.slice(1) + ' notes' : `On ${l} the eCFR noted`;
+      const note = (l, xs) => xs.length ? `<p class="code-hold">${nh(l)} ${xs.length === 1 ? 'an amendment' : 'amendments'} not yet in effect: ${xs.map(x => frLink(x.replace(/^Link to an? /i, '').replace(/\.$/, ''))).join('; ')}.</p>` : '';
+      out.innerHTML = `${pre || ''}<p class="muted-line"><b>${la.replace(/^the /, 'The ')}</b> to <b>${lb}</b>${s ? `, § ${esc(s)}` : ''}: ${rows.length ? `${fmt(rows.filter(r => r.k === 'changed').length)} changed, ${fmt(rows.filter(r => r.k === 'added').length)} added, ${fmt(rows.filter(r => r.k === 'removed').length)} removed` : 'no difference in the text'}${same ? `; ${fmt(same)} unchanged` : ''}. ${ext}</p>
+        ${note(la, pending[0])}${note(lb, pending[1])}
+        ${rows.map(r => `<div class="cfrh-sec cfrh-${r.k}"><h3><span class="fr-chip ${r.k === 'changed' ? 'final' : 'end'}">${lab[r.k]}</span> ${esc((r.y || r.x).h || r.id)}</h3>
+          ${r.k === 'changed' ? (r.x.h !== r.y.h ? `<p class="cfrh-head">Heading: ${wordDiff(r.x.h, r.y.h)}</p>` : '') + paraDiff(r.x.paras, r.y.paras)
+            : r.k === 'added' ? r.y.paras.slice(0, 40).map(x => `<p class="cfrh-ins"><ins>${esc(x)}</ins></p>`).join('') + (r.y.paras.length > 40 ? `<p class="cfrh-same">and ${fmt(r.y.paras.length - 40)} more paragraphs</p>` : '')
+            : `<p class="muted-line">Not in the part ${/^the /.test(lb) ? 'in' : 'on'} ${lb}.</p>`}</div>`).join('')}
+        <p class="attrib">Tables are compared row by row; figures and formulas appear only on ecfr.gov and in the editions' PDFs on GovInfo.</p>`;
+    }
+    const failText = (e, s) => e.message === 'big' ? '<p class="code-status">This part has too many sections to compare whole in the browser. Type a section number and compare again.</p>'
+      : e.message === 'noann' ? `<p class="code-status">The text of this part's annual editions before 2017 isn't on this site yet. The eCFR has dated text from January 3, 2017 on; for earlier years, use the editions' PDFs below.</p>`
+      : e.message === 'before' ? `<p class="code-status">The earliest annual edition of this part on this site is later than that date. Pick a later date or an edition from the list.</p>`
+      : e.message === 'annual' ? `<p class="code-status">Couldn't load the annual edition's text just now. Try again, or use the edition's PDF below.</p>`
+      : `<p class="code-status">${e.message === 'not found' ? `The eCFR has no text for ${s ? '§ ' + esc(s) : 'this part'} on one of those dates.` : "Couldn't get the text from the eCFR just now. Try again, or use ecfr.gov's own comparison."}</p>`;
+    const giPart = e => { const v = e[2][0]; return `${GI}app/details/${pkg(t, e[0], v)}/${pkg(t, e[0], v)}-part${encodeURIComponent(p)}`; };
     const runCompare = (a, b, s) => {
       const out = document.getElementById('cfrh-diff');
       if (!out) return;
       if (!a || !b) { out.innerHTML = ''; return; }
-      if (a < FIRST || b < FIRST) { out.innerHTML = '<p class="code-status">The eCFR has dated text from January 3, 2017 on. For earlier years, use the annual editions below.</p>'; return; }
       if (a > b) [a, b] = [b, a];
-      out.innerHTML = '<p class="muted-line">Fetching both versions from the eCFR…</p>';
-      // a very long part (26 CFR Part 1, 40 CFR Part 52 ...) is compared one section at a time
-      const size = s ? Promise.resolve(0) : versions(t, p).then(vs => new Set(vs.map(v => v.identifier)).size).catch(() => 0);
-      size.then(n => {
-        if (n > BIG) throw new Error('big');
-        return Promise.all([fullText(t, p, a, s), fullText(t, p, b, s)]);
-      }).then(([xa, xb]) => {
-        if (!still()) return;
-        if (xa.length + xb.length > 9e6) { out.innerHTML = `<p class="code-status">This part is too long to compare whole in the browser. Type a section number and compare again.</p>`; return; }
-        const { rows, same, pending } = compare(sectionsOf(xa), sectionsOf(xb));
-        const frLink = x => esc(x).replace(/(\d+) FR (\d+)/, (m, v, pg) => `<a href="https://www.govinfo.gov/link/fr/${v}/${pg}" target="_blank" rel="noopener">${m}</a>`);
-        const note = (d, xs) => xs.length ? `<p class="code-hold">On ${fd(d)} the eCFR noted ${xs.length === 1 ? 'an amendment' : 'amendments'} not yet in effect: ${xs.map(x => frLink(x.replace(/^Link to an? /i, '').replace(/\.$/, ''))).join('; ')}.</p>` : '';
-        const lab = { added: 'Added', removed: 'Removed', changed: 'Changed' };
-        out.innerHTML = `<p class="muted-line"><b>${fd(a)}</b> to <b>${fd(b)}</b>${s ? `, § ${esc(s)}` : ''}: ${rows.length ? `${fmt(rows.filter(r => r.k === 'changed').length)} changed, ${fmt(rows.filter(r => r.k === 'added').length)} added, ${fmt(rows.filter(r => r.k === 'removed').length)} removed` : 'no difference in the text'}${same ? `; ${fmt(same)} unchanged` : ''}. <a href="https://www.ecfr.gov/compare/${esc(b)}/to/${esc(a)}/title-${esc(t)}/${s ? 'section-' + encodeURIComponent(s) : 'part-' + encodeURIComponent(p)}" target="_blank" rel="noopener">The same comparison on ecfr.gov ↗</a></p>
-          ${note(a, pending[0])}${note(b, pending[1])}
-          ${rows.map(r => `<div class="cfrh-sec cfrh-${r.k}"><h3><span class="fr-chip ${r.k === 'changed' ? 'final' : 'end'}">${lab[r.k]}</span> ${esc((r.y || r.x).h || r.id)}</h3>
-            ${r.k === 'changed' ? (r.x.h !== r.y.h ? `<p class="cfrh-head">Heading: ${wordDiff(r.x.h, r.y.h)}</p>` : '') + paraDiff(r.x.paras, r.y.paras)
-              : r.k === 'added' ? r.y.paras.slice(0, 40).map(x => `<p class="cfrh-ins"><ins>${esc(x)}</ins></p>`).join('') + (r.y.paras.length > 40 ? `<p class="cfrh-same">and ${fmt(r.y.paras.length - 40)} more paragraphs</p>` : '')
-              : `<p class="muted-line">Not in the part on ${fd(b)}.</p>`}</div>`).join('')}
-          <p class="attrib">Tables are compared row by row; figures and formulas appear only on ecfr.gov.</p>`;
-      }).catch(e => { if (still()) out.innerHTML = e.message === 'big' ? '<p class="code-status">This part has too many sections to compare whole in the browser. Type a section number and compare again.</p>' : `<p class="code-status">${e.message === 'not found' ? `The eCFR has no text for ${s ? '§ ' + esc(s) : 'this part'} on one of those dates.` : "Couldn't get the text from the eCFR just now. Try again, or use ecfr.gov's own comparison."}</p>`; });
+      if (a >= FIRST) {
+        out.innerHTML = '<p class="muted-line">Fetching both versions from the eCFR…</p>';
+        // a very long part (26 CFR Part 1, 40 CFR Part 52 ...) is compared one section at a time
+        const size = s ? Promise.resolve(0) : versions(t, p).then(vs => new Set(vs.map(v => v.identifier)).size).catch(() => 0);
+        size.then(n => {
+          if (n > BIG) throw new Error('big');
+          return Promise.all([fullText(t, p, a, s), fullText(t, p, b, s)]);
+        }).then(([xa, xb]) => {
+          if (!still()) return;
+          if (xa.length + xb.length > 9e6) { out.innerHTML = `<p class="code-status">This part is too long to compare whole in the browser. Type a section number and compare again.</p>`; return; }
+          show(out, sectionsOf(xa), sectionsOf(xb), fd(a), fd(b), s, `<a href="https://www.ecfr.gov/compare/${esc(b)}/to/${esc(a)}/title-${esc(t)}/${s ? 'section-' + encodeURIComponent(s) : 'part-' + encodeURIComponent(p)}" target="_blank" rel="noopener">The same comparison on ecfr.gov ↗</a>`);
+        }).catch(e => { if (still()) out.innerHTML = failText(e, s); });
+        return;
+      }
+      // an annual edition on one side or both
+      out.innerHTML = '<p class="muted-line">Loading the annual edition…</p>';
+      annIndex(t).then(J => {
+        if (!J || !J.p || !J.p[p]) throw new Error('noann');
+        return annPart(t, p);
+      }).then(A => {
+        const ea = edFor(A, a), eb = b < FIRST ? edFor(A, b) : null;
+        if (!ea || (b < FIRST && !eb)) throw new Error('before');
+        const la = edLabel(ea), lb = eb ? edLabel(eb) : fd(b);
+        const gap = (d, e) => e && d !== e[1] ? `<p class="code-hold">No text is dated ${fd(d)}: the nearest earlier annual edition is ${edLabel(e)}. The part may have changed between those dates.</p>` : '';
+        const pre = gap(a, ea) + (eb ? gap(b, eb) : '') + `<p class="muted-line">An annual edition shows the part on one date a year, so a change made and undone between two editions doesn't appear.${eb ? '' : ' The annual edition is the official printed text and the eCFR an editorial compilation; a difference in punctuation or a table\'s layout may not be a change in the rule.'} Dashes and quotation marks are compared as plain characters.</p>`;
+        const ext = [ea, eb].filter(Boolean).map(e => `<a href="${giPart(e)}" target="_blank" rel="noopener">The ${esc(e[0])} edition on GovInfo ↗</a>`).join(' · ');
+        // a long part, both sides annual, whole part: the sections that differ, each linked to its own comparison
+        if (!A.s && !s) {
+          if (!eb) throw new Error('big');
+          if (!still()) return;
+          const d = edDiff(A, ea[3], eb[3]);
+          const head = i => { const r = A.v[eb[3]][0].concat(A.v[ea[3]][0]).map(j => A.sh[j]).find(x => x[0] === i); return r ? r[1] : i; };
+          const li = (k, ids) => ids.slice(0, 200).map(i => `<li><span class="fr-chip ${k === 'changed' ? 'final' : 'end'}">${lab[k]}</span> <a href="${histHref(t, p, { a: ea[1], b: eb[1], s: i })}" data-sec="${esc(i)}">${esc(head(i))}</a></li>`).join('');
+          out.innerHTML = `${pre}<p class="muted-line"><b>${la.replace(/^the /, 'The ')}</b> to <b>${lb}</b>: ${diffText(d) || 'no difference in the text'}. This part is long, so pick a section to see its words. ${ext}</p>
+            <ul class="mini-list cfrh-list cfrh-secs">${li('changed', d.changed)}${li('added', d.added)}${li('removed', d.removed)}</ul>
+            ${d.changed.length + d.added.length + d.removed.length > 600 ? '<p class="muted-line">The first sections of each kind are listed.</p>' : ''}`;
+          out.querySelectorAll('[data-sec]').forEach(x => x.addEventListener('click', ev => {
+            ev.preventDefault();
+            const f = document.getElementById('cfrh-form');
+            if (f) f.elements.s.value = x.dataset.sec;
+            history_replace(x.getAttribute('href'));
+            runCompare(ea[1], eb[1], x.dataset.sec);
+          }));
+          return;
+        }
+        if (!eb && !s) {
+          // an edition against the eCFR: the same size limits as two eCFR dates
+          return versions(t, p).then(vs => new Set(vs.map(v => v.identifier)).size).catch(() => 0).then(n => {
+            if (n > BIG) throw new Error('big');
+            return Promise.all([annSections(t, p, A, ea, s), fullText(t, p, b, s).then(sectionsOf)]);
+          }).then(([SA, SB]) => show(out, normSecs(SA), normSecs(SB), la, lb, s, ext, pre));
+        }
+        return Promise.all([annSections(t, p, A, ea, s), eb ? annSections(t, p, A, eb, s) : fullText(t, p, b, s).then(sectionsOf)])
+          .then(([SA, SB]) => show(out, normSecs(SA), normSecs(SB), la, lb, s, ext, pre));
+      }).catch(e => { if (still()) out.innerHTML = failText(e, s); });
     };
     document.getElementById('cfrh-form').addEventListener('submit', e => {
       e.preventDefault();
@@ -336,30 +454,76 @@
       history_replace(`${histHref(t, p)}?${q}`);
       runCompare(f.a.value, f.b.value, sec);
     });
-    // links from the change list set ?a=&b= and land here again: compare at once
+    // links from the change list and the editions set ?a=&b= and land here again: compare at once
     if (a0 && b0) runCompare(a0, b0, s0);
+    const toCompare = () => setTimeout(() => document.getElementById('cfrh-compare')?.scrollIntoView(), 50);
 
-    /* 3. annual editions */
-    data(`cfr/editions/${t}`).then(E => {
+    /* 3. annual editions: GovInfo's volumes (links), and the text when this site has it */
+    const annP = annIndex(t).then(J => J && J.p && J.p[p] ? annPart(t, p).then(A => [J, A]).catch(() => [J, null]) : [J, null]);
+    // the compare form: pick an edition instead of a date
+    annP.then(([J, A]) => {
+      const form = document.getElementById('cfrh-form');
+      if (!A || !form || !still()) return;
+      const eds = A.ed.filter((e, i) => !i || A.ed[i - 1][1] !== e[1]);
+      form.elements.a.min = form.elements.b.min = eds[0][1];
+      const opts = `<option value="">an edition…</option>${eds.slice().reverse().map(e => `<option value="${esc(e[1])}">${esc(e[0])} (as of ${fd(e[1])})</option>`).join('')}`;
+      ['a', 'b'].forEach(k => {
+        const sel = document.createElement('select');
+        sel.className = 'input cfrh-ed'; sel.setAttribute('aria-label', `${k === 'a' ? 'Earlier' : 'Later'}: an annual edition`);
+        sel.innerHTML = opts;
+        sel.addEventListener('change', () => { if (sel.value) form.elements[k].value = sel.value; });
+        form.elements[k].parentNode.after(sel);
+      });
+      const intro = document.getElementById('cfrh-cmp-intro');
+      if (intro) intro.textContent = `Pick two dates from January 3, 2017 on (the eCFR's dated text), or an annual edition from ${eds[0][0]} to ${eds[eds.length - 1][0]} on either side. Each version's text is compared section by section.`;
+    });
+    Promise.all([data(`cfr/editions/${t}`), annP]).then(([E, [J, A]]) => {
       const el = document.getElementById('cfrh-editions');
       if (!el || !still()) return;
       const rows = editionRows(E, t, p), years = Object.keys(E.y || {});
+      // the text on this site, edition by edition: same as the edition before, or what changed, with a compare link
+      const annRow = y => {
+        if (!A) return '';
+        const i = A.ed.findIndex(e => e[0] === y);
+        if (i < 0) return '';
+        const e = A.ed[i], prev = A.ed[i - 1], last = i === A.ed.length - 1;
+        let out = '';
+        if (!prev) out = `<span class="fr-chip end">earliest text on this site</span>`;
+        else if (prev[3] === e[3]) out = `<span class="fr-chip end">same text as the ${esc(prev[0])} edition</span>`;
+        else if (prev[1] !== e[1]) out = `<a href="${histHref(t, p, { a: prev[1], b: e[1] })}" data-cmp>Compare with the ${esc(prev[0])} edition</a> <span>(${esc(diffText(edDiff(A, prev[3], e[3])) || 'text edited')})</span>`;
+        if (last && +y < 2017) out += `${out ? ' · ' : ''}<a href="${histHref(t, p, { a: e[1], b: FIRST })}" data-cmp>Compare with the eCFR on ${fd(FIRST)}</a>`;
+        return out ? `<div class="m cfrh-ann">${out}</div>` : '';
+      };
       const li = r => {
         const reprint = r.vols.every(v => v[3] && v[3].slice(0, 4) < r.y);
         const rev = r.vols.map(v => v[3]).filter(Boolean).sort().pop() || '';
         return `<li><div class="cfrh-when"><b>${esc(r.y)} edition</b> <span>revised as of ${rev ? fd(rev) : esc(NOMINAL_TXT(t) + ', ' + r.y)}</span>${reprint ? ` <span class="fr-chip end">reprint of the ${esc(rev.slice(0, 4))} text</span>` : ''}</div>
-          <div class="m">${r.vols.map(v => `${r.vols.length > 1 ? `Volume ${esc(v[0])} (${esc(v[1].replace(/\s+/g, ' '))}): ` : ''}<a href="${GI}content/pkg/${pkg(t, r.y, v[0])}/pdf/${pkg(t, r.y, v[0])}-part${encodeURIComponent(p)}.pdf" target="_blank" rel="noopener">PDF ↗</a> · <a href="${GI}content/pkg/${pkg(t, r.y, v[0])}/xml/${pkg(t, r.y, v[0])}-part${encodeURIComponent(p)}.xml" target="_blank" rel="noopener">XML ↗</a> · <a href="${GI}app/details/${pkg(t, r.y, v[0])}/${pkg(t, r.y, v[0])}-part${encodeURIComponent(p)}" target="_blank" rel="noopener">GovInfo page ↗</a>`).join('<br>')}</div></li>`;
+          <div class="m">${r.vols.map(v => `${r.vols.length > 1 ? `Volume ${esc(v[0])} (${esc(v[1].replace(/\s+/g, ' '))}): ` : ''}<a href="${GI}content/pkg/${pkg(t, r.y, v[0])}/pdf/${pkg(t, r.y, v[0])}-part${encodeURIComponent(p)}.pdf" target="_blank" rel="noopener">PDF ↗</a> · <a href="${GI}content/pkg/${pkg(t, r.y, v[0])}/xml/${pkg(t, r.y, v[0])}-part${encodeURIComponent(p)}.xml" target="_blank" rel="noopener">XML ↗</a> · <a href="${GI}app/details/${pkg(t, r.y, v[0])}/${pkg(t, r.y, v[0])}-part${encodeURIComponent(p)}" target="_blank" rel="noopener">GovInfo page ↗</a>`).join('<br>')}</div>${annRow(r.y)}</li>`;
       };
       const missing = years.length ? [] : ['all'];
       const SHOW = 12;
+      const ap = A ? A.ed : [];
+      const annNote = A ? `<p class="muted-line">The text of ${fmt(ap.length)} edition${ap.length === 1 ? '' : 's'}, ${esc(ap[0][0])} to ${esc(ap[ap.length - 1][0])}, is on this site: ${fmt(A.v.length)} different version${A.v.length === 1 ? '' : 's'} of the part. Compare any two of them, or one with an eCFR date, above. Each edition is the part on its "as of" date only, not every version in between.</p>`
+        : J && J.years && J.years.length && +years[0] < 2017 ? `<p class="muted-line">The text of Title ${esc(t)}'s editions ${esc(J.years[0])} to ${esc(J.years[J.years.length - 1])} is on this site, but not for this part (GovInfo's XML doesn't have it under this number).</p>` : '';
       el.innerHTML = `<h2>Annual editions, ${esc(years[0] || '1996')} on</h2>
         <p class="muted-line">${rows.length ? `The official printed CFR, revised once a year as of ${esc(NOMINAL_TXT(t))} for Title ${esc(t)}. ${fmt(rows.length)} edition${rows.length === 1 ? '' : 's'} on GovInfo hold this part. When nobody amended a volume during a year, the next edition reprints it with the old date; those are marked.` : `GovInfo's annual editions don't show which volume holds Part ${esc(p)}${missing.length ? '' : ` (Title ${esc(t)} is on GovInfo for ${esc(years[0])} to ${esc(years[years.length - 1])})`}. <a href="${GI}app/collection/cfr" target="_blank" rel="noopener">Browse the editions on GovInfo ↗</a>`}</p>
+        ${annNote}
         ${rows.length ? `<ul class="mini-list cfrh-list">${rows.slice(0, SHOW).map(li).join('')}</ul>${rows.length > SHOW ? `<button class="linkish" data-more-ed>Show all ${fmt(rows.length)} editions</button>` : ''}` : ''}
         ${rows.length && years[0] === '1996' && !rows.some(r => r.y === '1996') ? `<p class="muted-line">GovInfo's 1996 edition covers only some titles.</p>` : ''}
         ${rows.length && years[years.length - 1] < String(new Date().getFullYear()) ? `<p class="muted-line">The ${new Date().getFullYear()} edition of Title ${esc(t)} is not on GovInfo yet; the changes list above covers the time since.</p>` : ''}
-        <p class="attrib">Volumes and their "revised as of" dates from GovInfo's CFR bulk data, read ${fd(E.built)}. A part's page in an older edition may carry a different heading if the part was renumbered since.</p>`;
+        <p class="attrib">Volumes and their "revised as of" dates from GovInfo's CFR bulk data, read ${fd(E.built)}.${A ? ` Text of the editions from GovInfo's CFR bulk XML, read ${fd(A.built)}; tables row by row, without figures, formulas or text under an "Effective Date Note".` : ''} A part's page in an older edition may carry a different heading if the part was renumbered since.</p>`;
+      const wire = () => el.querySelectorAll('[data-cmp]').forEach(x => x.addEventListener('click', ev => {
+        ev.preventDefault();
+        const q = new URLSearchParams(x.getAttribute('href').split('?')[1]);
+        const f = document.getElementById('cfrh-form');
+        if (f) { f.elements.a.value = q.get('a'); f.elements.b.value = q.get('b'); f.elements.s.value = ''; }
+        history_replace(x.getAttribute('href'));
+        runCompare(q.get('a'), q.get('b'), '');
+        toCompare();
+      }));
+      wire();
       const m = el.querySelector('[data-more-ed]');
-      if (m) m.addEventListener('click', () => { el.querySelector('.cfrh-list').innerHTML = rows.map(li).join(''); m.remove(); });
+      if (m) m.addEventListener('click', () => { el.querySelector('.cfrh-list').innerHTML = rows.map(li).join(''); m.remove(); wire(); });
     }).catch(() => {
       const el = document.getElementById('cfrh-editions');
       if (el && still()) el.innerHTML = `<h2>Annual editions</h2><p class="muted-line">The list of annual editions isn't available. <a href="${GI}app/collection/cfr" target="_blank" rel="noopener">Browse them on GovInfo ↗</a></p>`;
@@ -379,5 +543,5 @@
     });
   }
 
-  window.LexCFRMore = { part, history, signature, _test: { changes, sectionsOf, compare, lcs, wordDiff, paraDiff, editionRows } };
+  window.LexCFRMore = { part, history, signature, _test: { changes, sectionsOf, compare, lcs, wordDiff, paraDiff, editionRows, edFor, edDiff, norm, normSecs, annSections } };
 })();
