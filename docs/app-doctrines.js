@@ -80,7 +80,7 @@
   // Selected opinions, independent of keyword matches and the material list's ranking cutoff.
   // Use decision dates (not docket terms), U.S. Reports pinpoints and the Court's own words.
   // doctrines with an Evolution view (data/doctrine-evolution.js; scripts/build_doctrine_evolution.py checks this list)
-  const ARGMAPS = new Set(['second-amendment', 'commerce-clause', 'fourth-amendment', 'affirmative-action', 'separation-of-powers', 'presidential-immunity', 'voting', 'takings', 'campaign-finance']);   // data/argument-maps/<id>.js (build_argument_maps.py checks this list)
+  const ARGMAPS = new Set(['commerce-clause', 'separation-of-powers', 'presidential-immunity', 'equal-protection', 'affirmative-action', 'substantive-due-process', 'procedural-due-process', 'economic-liberty', 'takings', 'second-amendment', 'voting', 'campaign-finance', 'fourth-amendment', 'sex-discrimination', 'abortion']);   // data/argument-maps/<id>.js (build_argument_maps.py checks this list)
   const EVOLUTION = new Set(['second-amendment', 'establishment', 'free-exercise', 'commerce-clause', 'incitement', 'fourth-amendment', 'economic-liberty', 'abortion', 'sex-discrimination', 'affirmative-action', 'chevron', 'confrontation']);
   const timelines = new Map([
     ['chevron', [

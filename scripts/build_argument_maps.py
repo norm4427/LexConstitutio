@@ -42,7 +42,7 @@ def author_ok(cid, text, want_k, want_a):
     d = BE.opinion(cid)
     if not d or len(d['ops']) == 1: return True
     for o in d['ops']:
-        if not BE.who_ok(o, want_k, want_a) or BE.plain(want_a) not in first_author(o): continue
+        if not BE.who_ok(o, want_k, want_a) or not BE.named(want_a, first_author(o)): continue
         joined = '\n'.join(p[0] for p in o['p'] if isinstance(p, list) and p and isinstance(p[0], str))
         if BE.find(joined, text): return True
     return False
