@@ -59,9 +59,9 @@ function resolve(spec, recs, byType) {
 }
 
 /* ---- metrics */
-function ranked(R) {
+function ranked(R, includeArticles = false) {
   const all = [];
-  for (const t in R.groups) if (t !== 'article' && t !== 'mention') for (const c of R.groups[t]) all.push(c);
+  for (const t in R.groups) if ((includeArticles || t !== 'article') && t !== 'mention') for (const c of R.groups[t]) all.push(c);
   all.sort((a, b) => b.score - a.score || (b.s || 0) - (a.s || 0));
   if (R.best) all.unshift(R.best);   // the page shows the best guess first
   const seen = new Set();
@@ -150,9 +150,9 @@ print(json.dumps([b.words(s) for s in json.load(sys.stdin)]))`], { input: JSON.s
   await L.ensureIndex();
   if (has('--check')) return check(L);
   if (val('-q')) {
-    const R = await L.search(val('-q'), { noArticles: true });
+    const R = await L.search(val('-q'), {});
     console.log('best:', R.best ? R.best.title : '(none)');
-    for (const c of ranked(R).slice(0, +(val('-k') || 15))) console.log(c.type.padEnd(8), c.score.toFixed(1).padStart(6), c.title, '|', c.meta, c.note ? '[' + c.note + ']' : '');
+    for (const c of ranked(R, true).slice(0, +(val('-k') || 15))) console.log(c.type.padEnd(8), c.score.toFixed(1).padStart(6), c.title, '|', c.meta, c.note ? '[' + c.note + ']' : '');
     return;
   }
   if (val('--selftest')) return selftest(ctx, +val('--selftest'));
@@ -218,8 +218,15 @@ async function tune(ctx, queries, S0) {
 }
 
 /* ---- the page and the builder must split text the same way, or words will not be found */
-function check(L) {
-  const samples = ['Simon Ateba v. Karoline Leavitt', 'Chevron U. S. A. Inc. v. Natural Resources Defense Council, Inc.', 'U.S. v. Smith', 'United States ex rel. O’Brien',
+async function check(L) {
+  const assert = require('node:assert/strict');
+  for (const q of ['AR-15', 'AR15', 'AR 15', 'AR‑15s', 'AR–15']) {
+    const results = await L.search(q, {});
+    assert.ok(results.groups.article?.some(a => /Short-Barrel Firearms/.test(a.title)), q);
+    assert.equal(results.parsed.ws.join(','), 'ar15', q);
+    assert.ok(!results.groups.circuit?.some(c => /AR State Conference/.test(c.title)), q);
+  }
+  const samples = ['AR-15', 'AR 15', 'AR‑15s', 'K–12', 'AK-47', 'M-16', 'B-52', '15 U.S.C.', 'Simon Ateba v. Karoline Leavitt', 'Chevron U. S. A. Inc. v. Natural Resources Defense Council, Inc.', 'U.S. v. Smith', 'United States ex rel. O’Brien',
     'Brown v. Bd. of Educ. of Topeka', 'José Álvarez-Machaín', 'N.L.R.B. v. Jones & Laughlin Steel Corp.', 'Fed. Appx. 123', '42 U.S.C. § 1983', 'In re Gault', "Humphrey's Executor v. U. S."];
   const py = cp.execFileSync('python3', ['-c', `import sys, json, importlib.util
 spec = importlib.util.spec_from_file_location('b', ${JSON.stringify(path.join(__dirname, 'build_search_v2.py'))}); b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)

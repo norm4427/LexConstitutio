@@ -18,7 +18,9 @@ Court Database rows in data/stcases-*.js, or for newer cases from the opinion's 
 Needs the local Oyez cache (data/raw/oyez/cases) for conclusions and facts; without it those two are skipped.
 Run from the repo root:  python scripts/build_case_index.py
 """
-import glob, html, json, os, re, collections
+import glob, html, json, os, re, sys, collections
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ocr_filter as of  # noqa: E402
 
 OUT = 'docs/data/casesum'
 CAP = 550
@@ -117,14 +119,16 @@ def main():
             n = notes.get(cid) or {}
             src = n.get('src')
             if src in ('loc', 'gpo', 'cl', None) and not (src == 'cl' and n.get('kind') in ('opening', 'order')) and n.get('h'):
-                t = ws(held_part(n['h']))
-                if len(t) >= 160:
+                h_clean = of.drop_noise_lines(of.strip_counsel(n['h']))
+                t = ws(held_part(h_clean))
+                if len(t) >= 160 and not of.is_garbled(t):
                     lab = 'Syllabus' if src in ('loc', 'gpo') or (src == 'cl' and n.get('kind') == 'syllabus') else 'Headnotes'
                     blocks.append([lab, 'U.S. Reports' + (' (via CourtListener)' if src == 'cl' else ''), cut(t)])
                     ruled = True
         if not ruled and cid in syl:   # syllabus / reporter headnotes from the opinion text (build_opinions.py --syllabi)
-            t = ws(held_part(syl[cid]['t']))
-            if len(t) >= 160:
+            h_clean = of.drop_noise_lines(of.strip_counsel(syl[cid]['t']))
+            t = ws(held_part(h_clean))
+            if len(t) >= 160 and not of.is_garbled(t):
                 blocks.append([syl[cid]['k'], 'U.S. Reports (via Caselaw Access Project)', cut(t)])
                 ruled = True
         b = ai.get(cid) or {}

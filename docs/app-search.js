@@ -43,7 +43,10 @@
     mut: 'mutual', tel: 'telephone', transp: 'transportation', auth: 'authority', agcy: 'agency', ctr: 'center',
     cmty: 'community', pub: 'public', prods: 'products', indus: 'industries', elec: 'electric'
   });
-  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  // Keep model numbers together before the query parser splits on whitespace.
+  const models = s => s.replace(/\b(ar[ \u2010-\u2013\u2212-]15|ak[ \u2010-\u2013\u2212-]47|m[ \u2010-\u2013\u2212-]16|b[ \u2010-\u2013\u2212-]52|k[ \u2010-\u2013\u2212-]12)s?\b/gi,
+    (_, id) => id.slice(0, -3) + id.slice(-2));
+  const norm = s => models(String(s || '').toLowerCase().normalize('NFD')).replace(/[̀-ͯ]/g, '')
     .replace(/\bu\.\s?s\.\s?a\./g, ' usa ').replace(/\bu\.\s?s\.(?!\s?c\b)/g, ' united states ').replace(/[’']/g, '').replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, ' ').trim();
   const toks = s => norm(s).split(' ').filter(Boolean).map(t => ABBR[t] || t);
@@ -210,7 +213,7 @@
     return '#c' + (+vol) + r + (+page);
   }
   function parse(q0, typeahead) {
-    let s = ' ' + String(q0 || '').replace(/[“”„]/g, '"').replace(/\s+/g, ' ') + ' ';
+    let s = ' ' + models(String(q0 || '')).replace(/[“”„]/g, '"').replace(/\s+/g, ' ') + ' ';
     const P = { raw: String(q0 || '').trim(), keys: [], words: [], opt: [], info: {}, pref: '', typeahead };
     const cut = m => { s = s.replace(m, ' '); };
     let m;
@@ -314,7 +317,7 @@
       for (const v of c.slice(0, t.length <= 2 ? 6 : 12)) add(v, 0.6 + 0.3 * t.length / v.length, 2);
     }
     // a typo: one edit for words of 4-7 letters, two for 8 or more; not for words the index has many times
-    if (!isNum && t.length >= 4 && df0 < 400) {
+    if (!isNum && !/^[a-z]+\d+$/.test(t) && t.length >= 4 && df0 < 400) {
       const max = t.length >= 8 ? 2 : 1, c = [], tm = lmask(t);
       for (let L = t.length - max; L <= t.length + max; L++) for (const i of M.byLen[L] || []) {
         if (pop(M.mask[i] ^ tm) > 2 * max) continue;
@@ -562,8 +565,11 @@
         for (const c of r.C) for (const a of c.alts) if (c.kind === 'word' && a.w >= 0.6 && a.df && !R.ws.includes(a.term)) R.ws.push(a.term);
         // what to show: the best of each kind
         const take = {}, list = [], floor = r.C.length > 1 ? 0.34 : 0.5;
+        // A model number may appear only in the abstract. Allow an exact
+        // match there without admitting fuzzy matches for ordinary words.
+        const modelQuery = r.C.length === 1 && /^(?:ar15|ak47|m16|b52|k12)$/.test(r.C[0].q);
         for (const h of r.hits) {
-          if (h.cov < floor) continue;
+          if (h.cov < floor && !(modelQuery && h.tp === 'article' && h.cov >= COV_F[5] - 1e-6)) continue;
           const n = take[h.tp] || 0;
           const cap = opts.type ? (h.tp === opts.type ? FULL : 1) : opts.typeahead ? 4 : SHOW[h.tp] + 1;
           if (n >= cap) continue;

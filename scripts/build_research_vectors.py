@@ -10,7 +10,7 @@ vectors match. CLS pooling, normalised. Runs on the CPU (onnxruntime), 8 threads
     python scripts/build_research_vectors.py --eval      hybrid ranking on scripts/research_questions.json
 
 Run --embed and --pack after build_research_index.py (passage ids change when the index is rebuilt; --embed notices and
-starts over). Needs: pip install onnxruntime tokenizers numpy
+starts over). Needs: pip install onnxruntime "tokenizers<1" numpy
 """
 import glob, hashlib, json, os, sys, time
 import numpy as np

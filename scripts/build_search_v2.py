@@ -50,11 +50,15 @@ _US = re.compile(r'\bu\.\s?s\.(?!\s?c\b)')
 _NONW = re.compile(r'[^a-z0-9]+')
 
 
+_MODEL = re.compile(r'\b(ar[ \u2010-\u2013\u2212-]15|ak[ \u2010-\u2013\u2212-]47|m[ \u2010-\u2013\u2212-]16|b[ \u2010-\u2013\u2212-]52|k[ \u2010-\u2013\u2212-]12)s?\b')
+
+
 def norm(s):
     s = unicodedata.normalize('NFD', str(s or '').lower())
     s = _MARKS.sub('', s)
     s = _US.sub(' united states ', _USA.sub(' usa ', s))
     s = s.replace('\u2019', '').replace("'", '').replace('&', ' and ')
+    s = _MODEL.sub(lambda m: m[1][:-3] + m[1][-2:], s)
     return _NONW.sub(' ', s).strip()
 
 
