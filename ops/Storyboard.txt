@@ -112,7 +112,7 @@ Items 26-28 come from the Dec 21 "Making existing features work better" doc (ide
    (Steel Seizure Case, Pentagon Papers, Insular Cases, Civil Rights Cases, Legal Tender Cases and the like); and no
    best-guess card for a split question unless the query quotes it. Add 40-60 topic and nickname queries to
    scripts/search_eval_queries.json and the held-out set; the PR gives node scripts/search_eval.js before and after for
-   both sets (name results must not drop) and the docs/data/sx size before and after. Status: ready to start
+   both sets (name results must not drop) and the docs/data/sx size before and after. Status: implemented on branch antigravity/topic-search (ready for PR; run node scripts/search_eval.js on a host with Node)
 27. Appeals decisions on doctrine pages (antigravity/doctrine-appeals): the reverse of item 8 (circuit decision context,
    live). 11,185 appeals decisions cite two or more leading cases of the same doctrine (Standing 1,506, Qualified
    immunity 1,303, Free speech 781, Chevron 461), but doctrine pages show only circuit splits. Add "Appeals decisions

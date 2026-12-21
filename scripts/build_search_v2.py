@@ -127,7 +127,86 @@ HREF = {'case': '#/case/', 'circuit': '#/circuit/', 'justice': '#/justice/', 'ju
         'cfr': '#/code/cfr/', 'fedreg': '#/code/fedreg', 'analogue': '#/analogues?s=', 'journal': '#/search?j=', 'author': '#/author/', 'article': '#/article/'}
 TYPES = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article',
          'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal']
-F_KW, F_AB = 4, 5   # articles: keywords and published heading; abstract
+F_KW, F_AB, F_ABOUT = 4, 5, 6   # articles: keywords, abstract; Supreme Court cases: low-weight about (tags, doctrines, question/summary)
+
+# Hand-checked landmark case nicknames -> exact regex matching (case name, optional citation substring)
+CASE_NICKNAMES = [
+    (r'^Youngstown Sheet\s*&\s*Tube Co\. v\. Sawyer', '343 U.S. 579', ['Steel Seizure Case', 'Steel Seizure', 'Youngstown framework']),
+    (r'^New York Times Co\. v\. United States', '403 U.S. 713', ['Pentagon Papers Case', 'Pentagon Papers']),
+    (r'^Downes v\. Bidwell', '182 U.S. 244', ['Insular Cases']),
+    (r'^De Lima v\. Bidwell', '182 U.S. 1', ['Insular Cases']),
+    (r'^Balzac v\. Porto Rico', '258 U.S. 298', ['Insular Cases']),
+    (r'^Civil Rights Cases', '109 U.S. 3', ['Civil Rights Cases']),
+    (r'^Knox v\. Lee', '79 U.S. 457', ['Legal Tender Cases']),
+    (r'^Juilliard v\. Greenman', '110 U.S. 421', ['Legal Tender Cases']),
+    (r'^A\.?\s*L\.?\s*A\.?\s*Schechter Poultry', '295 U.S. 495', ['Sick Chicken Case', 'Sick Chicken']),
+    (r'^West Virginia State Board of Education v\. Barnette', '319 U.S. 624', ['Flag Salute Case', 'compelled flag salute']),
+    (r'^Minersville School District v\. Gobitis', '310 U.S. 586', ['Flag Salute Case']),
+    (r'^Korematsu v\. United States', '323 U.S. 214', ['Japanese Internment Case', 'internment case']),
+    (r'^Engel v\. Vitale', '370 U.S. 421', ['School Prayer Case', 'school prayer']),
+    (r'^Abington School District v\. Schempp', '374 U.S. 203', ['School Prayer Case', 'school bible reading']),
+    (r'^Griswold v\. Connecticut', '381 U.S. 479', ['contraception case', 'right to privacy', 'penumbras']),
+    (r'^United States v\. Nixon', '418 U.S. 683', ['Watergate Tapes Case', 'Watergate tapes']),
+    (r'^Graham v\. Connor', '490 U.S. 386', ['excessive force', 'objective reasonableness']),
+    (r'^Tennessee v\. Garner', '471 U.S. 1', ['excessive force', 'deadly force', 'fleeing felon']),
+    (r'^Terry v\. Ohio', '392 U.S. 1', ['Terry stop', 'stop and frisk']),
+    (r'^Miranda v\. Arizona', '384 U.S. 436', ['Miranda warnings', 'Miranda rights', 'right to remain silent']),
+    (r'^Mapp v\. Ohio', '367 U.S. 643', ['exclusionary rule']),
+    (r'^Gideon v\. Wainwright', '372 U.S. 335', ['right to counsel', 'public defender']),
+    (r'^Reynolds v\. Sims', '377 U.S. 533', ['one person one vote', 'malapportionment']),
+    (r'^Baker v\. Carr', '369 U.S. 186', ['one person one vote', 'political question']),
+    (r'^West Coast Hotel Co\. v\. Parrish', '300 U.S. 379', ['switch in time', 'minimum wage']),
+    (r'^National Federation of Independent Business v\. Sebelius', '567 U.S. 519', ['Obamacare case', 'Affordable Care Act']),
+    (r'^Lemon v\. Kurtzman', '403 U.S. 602', ['Lemon test']),
+    (r'^Chevron U\.\s?S\.\s?A\. Inc\. v\. Natural Resources', '467 U.S. 837', ['Chevron deference']),
+    (r'^Loper Bright Enterprises v\. Raimondo', '', ['Chevron overruled', 'end of Chevron deference']),
+    (r'^Obergefell v\. Hodges', '576 U.S. 644', ['same-sex marriage', 'marriage equality']),
+    (r'^Loving v\. Virginia', '388 U.S. 1', ['interracial marriage']),
+    (r'^Brown v\. Board of Education of Topeka \(1\)', '347 U.S. 483', ['school desegregation', 'separate but equal']),
+    (r'^Plessy v\. Ferguson', '163 U.S. 537', ['separate but equal']),
+    (r'^New York Times Co\. v\. Sullivan', '376 U.S. 254', ['actual malice', 'libel']),
+    (r'^Brandenburg v\. Ohio', '395 U.S. 444', ['Brandenburg test', 'imminent lawless action']),
+    (r'^Schenck v\. United States', '249 U.S. 47', ['clear and present danger', 'fire in a crowded theater']),
+    (r'^United States v\. Carolene Products', '304 U.S. 144', ['Footnote Four', 'Carolene Products']),
+    (r'^Slaughter[- ]House Cases', '83 U.S. 36', ['Slaughterhouse Cases']),
+    (r'^Fletcher v\. Peck', '10 U.S. 87', ['Yazoo Land']),
+    (r'^Trustees of Dartmouth College v\. Woodward', '17 U.S. 518', ['Dartmouth College Case']),
+    (r'^Trump v\. Hawaii', '585 U.S. 667', ['Travel Ban Case', 'travel ban']),
+    (r'^Batson v\. Kentucky', '476 U.S. 79', ['Batson challenge', 'peremptory strikes']),
+    (r'^Brady v\. Maryland', '373 U.S. 83', ['Brady rule', 'Brady material']),
+    (r'^Kelo v\.', '545 U.S. 469', ['eminent domain', 'economic development takings']),
+    (r'^Penn Central Transportation Co\. v\. New York City', '438 U.S. 104', ['Penn Central test']),
+    (r'^Mathews v\. Eldridge', '424 U.S. 319', ['Mathews balancing', 'Mathews test']),
+    (r'^Dobbs v\. Jackson Women', '597 U.S. 215', ['overruled Roe']),
+    (r'^Katz v\. United States', '389 U.S. 347', ['reasonable expectation of privacy', 'Katz test']),
+]
+_COMPILED_NICKS = [(re.compile(pat, re.I), cite_sub, nicks) for pat, cite_sub, nicks in CASE_NICKNAMES]
+
+# Test / framework alternate names on doctrine records (keyed by doctrine id)
+DOCTRINE_ALTS = {
+    'establishment': ['Lemon test', 'endorsement test', 'coercion test', 'wall of separation'],
+    'equal-protection': ['strict scrutiny', 'intermediate scrutiny', 'rational basis', 'tiers of scrutiny', 'suspect class'],
+    'tiers-of-scrutiny': ['strict scrutiny', 'intermediate scrutiny', 'rational basis'],
+    'substantive-due-process': ['strict scrutiny', 'rational basis', 'fundamental rights', 'Glucksberg test'],
+    'administrative-state': ['Chevron deference', 'Skidmore deference', 'Auer deference', 'major questions doctrine'],
+    'major-questions': ['major questions doctrine', 'Chevron deference'],
+    'miranda': ['Miranda warnings', 'Miranda rights', 'right to remain silent', 'custodial interrogation'],
+    'exclusionary-rule': ['exclusionary rule', 'fruit of the poisonous tree', 'good faith exception'],
+    'fourth-amendment': ['reasonable expectation of privacy', 'Katz test', 'Terry stop', 'stop and frisk', 'excessive force'],
+    'free-speech': ['strict scrutiny', 'actual malice', 'Brandenburg test', 'clear and present danger', 'prior restraint', 'overbreadth', 'void for vagueness'],
+    'defamation': ['actual malice', 'New York Times v. Sullivan'],
+    'incitement': ['Brandenburg test', 'imminent lawless action', 'clear and present danger'],
+    'regulatory-takings': ['Penn Central test', 'Lucas rule', 'total taking'],
+    'procedural-due-process': ['Mathews balancing', 'Mathews test', 'notice and hearing'],
+    'incorporation': ['incorporation doctrine', 'selective incorporation', 'total incorporation'],
+    'executive-power': ['Youngstown framework', 'Steel Seizure', 'Jackson concurrence', 'unitary executive'],
+    'qualified-immunity': ['clearly established law', 'excessive force'],
+    'jury-selection': ['Batson challenge', 'peremptory strikes'],
+    'counsel': ['Strickland test', 'ineffective assistance of counsel', 'Gideon'],
+    'criminal-procedure': ['Brady rule', 'Miranda warnings', 'exclusionary rule', 'Terry stop'],
+    'separation-of-powers': ['Youngstown framework', 'nondelegation doctrine'],
+    'economic-liberty': ['Lochner era', 'rational basis', 'Carolene Products'],
+}
 
 
 def initials(text):
@@ -161,6 +240,38 @@ def main():
         s = open(f, encoding='utf-8').read()
         i = s.index('(window.PARTIES,') + len('(window.PARTIES,') if '(window.PARTIES,' in s else s.index('=') + 1
         parties.update(json.loads(s[i:].rstrip().rstrip(';').rstrip(')')))
+    # Case topic tags (docs/data/case-tags.js)
+    case_tags = {}
+    ct_path = os.path.join(D, 'case-tags.js')
+    if os.path.exists(ct_path):
+        try:
+            case_tags = load(ct_path)
+        except Exception:
+            case_tags = {}
+    # Doctrine names (docs/data/doctrines-index.js + case-doctrines/*.js)
+    doc_names = {}
+    di_pre = os.path.join(D, 'doctrines-index.js')
+    if os.path.exists(di_pre):
+        try:
+            doc_names = {r[0]: r[1] for r in (load(di_pre).get('d') or [])}
+        except Exception:
+            doc_names = {}
+    case_docs = {}
+    for f in glob.glob(os.path.join(D, 'case-doctrines', '*.js')):
+        try:
+            cd_obj = load(f)
+            for k, v in cd_obj.items():
+                case_docs[k] = [doc_names[x[0]] for x in v if x and x[0] in doc_names][:8]
+        except Exception:
+            pass
+    # Pending/recent docket questions presented
+    dk_qp = {}
+    try:
+        for c in load(os.path.join(D, 'docket.js')).get('cases') or []:
+            if c.get('id') and c.get('q'):
+                dk_qp[c['id']] = c['q']
+    except Exception:
+        pass
     for r in CI['n']:
         cid, name, cite, yr, vote, impact, flag = (list(r) + [0] * 7)[:7]
         imp = max(impact or 0, 3000) if (yr or 0) >= 2012 else (impact or 0)
@@ -169,6 +280,27 @@ def main():
         f = {F_NAME: [ps[0]]}
         if len(ps) > 1:
             f[F_PARTY2] = [ps[1]]
+        # Hand-checked landmark case nicknames -> F_ALT
+        nicks = []
+        for rx, cite_sub, ns in _COMPILED_NICKS:
+            if rx.search(name) and (not cite_sub or cite_sub in (cite or '')):
+                nicks.extend(ns)
+        if nicks:
+            f[F_ALT] = list(dict.fromkeys(nicks))
+        # Low-weight F_ABOUT: tags, doctrine names, question presented
+        about = []
+        for tag in (case_tags.get(cid) or [])[:6]:
+            if isinstance(tag, list):
+                about.extend(str(x) for x in tag if x)
+            elif tag:
+                about.append(str(tag))
+        for dn in (case_docs.get(cid) or []):
+            if dn:
+                about.append(dn)
+        if cid in dk_qp:
+            about.append(str(dk_qp[cid])[:220])
+        if about:
+            f[F_ABOUT] = [' '.join(about)[:300]]
         keys = set()
         if yr:
             keys.add('#y%d' % yr)
@@ -382,8 +514,9 @@ def main():
         for r in DI.get('d') or []:
             did, name, gid, desc, nc, na = (list(r) + [0] * 6)[:6]
             meta = ' · '.join(x for x in [gmap.get(gid, ''), '%d cases' % nc if nc else '', '%d articles' % na if na else ''] if x)
+            alts = ([desc] if desc else []) + DOCTRINE_ALTS.get(did, [])
             recs.append({'t': 'doctrine', 'prior': min(0.9, 0.62 + (nc or 0) / 1000),
-                         'f': {F_NAME: [name], F_ALT: [desc or '']}, 'k': set(),
+                         'f': {F_NAME: [name], **({F_ALT: alts} if alts else {})}, 'k': set(),
                          'show': [name, meta, '#/doctrines/' + did, 0], 'sort': -(nc or 0)})
             added['doctrine'] += 1
 
