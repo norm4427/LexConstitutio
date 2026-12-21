@@ -256,9 +256,9 @@ Round 2 PC steps (after #141 and the round 2 PR merge; the outline PR can merge 
 - **Pages:** `#/state-laws` (states), `#/state-laws/<st>` (laws by year, filter by citation or act name),
   `#/state-law/<st>/<id>` (the sections a law enacted, amended or repealed, grouped by code, with the state act names it
   enacted and, for Minnesota, Texas and Virginia, the official link the history line carries).
-- **State code section pages:** a line under the heading, "Part of the Illinois Human Rights Act · enacted by P.A.
-  81-1216" (or "latest change: P.A. 103-605" where the code lists only the latest laws), and the History tab's lines
-  link each session law.
+- **State code section pages:** a line under the heading, "Part of the Colorado Consumer Protection Act" or "Enacted
+  by Acts 2023, 88th Leg., R.S., ch. 765, amended by 2 later laws" (in Illinois, Ohio and California, "Latest change:
+  P.A. 103-605"), and the History tab's lines link each session law.
 - **State acts tied to their laws:** each state act name gets the session law that enacted its short-title section
   (7,488 of 14,680 in the cloud run), shown in the state acts finder.
 - Data: `usc/state-laws/<st>/<n>.js` (64 files per state, FNV-1a of the law id), `usc/state-laws/<st>/index.js`
