@@ -5,7 +5,7 @@
    (/data/seo/c/<xx>.json for cases, /data/seo/a/<xx>.json for articles, picked by the FNV-1a hash of the id). For
    /case/<id>/ this Worker reads the right file, takes the app's own index.html and puts the page's title, description,
    canonical link and text into it, so search engines see a real page and readers get the app at once (no second load).
-   A small script at the top of the page moves the address to the matching #/ route, as docs/stub.js did.
+   The app reads the record from the pathname. Keep that address and resolve assets from the root.
    Anything it does not know goes to GitHub Pages unchanged. Deployed from the Cloudflare dashboard (Workers & Pages >
    lex-seo); keep this file and the deployed code the same. */
 const ORIGIN = 'https://lexconstitutio.com';
@@ -28,7 +28,9 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD' || !m) return fetch(request);
     let id;
     try { id = decodeURIComponent(m[2]); } catch (e) { return fetch(request); }
-    if (!url.pathname.endsWith('/')) return Response.redirect(ORIGIN + url.pathname + '/' + url.search, 301);
+    if (!/^[\w.-]+(?:\/[\w.-]+)*$/.test(id) || id.split('/').some(p => p === '.' || p === '..')) return fetch(request);
+    const path = '/' + m[1] + '/' + id + '/';
+    if (url.pathname !== path) return Response.redirect(ORIGIN + path + url.search, 301);
 
     const cache = caches.default, key = new Request(ORIGIN + url.pathname, { method: 'GET' });
     const hit = await cache.match(key);
@@ -37,20 +39,23 @@ export default {
     let rec, page;
     try {
       const [shard, html] = await Promise.all([get(`/data/seo/${KINDS[m[1]]}/${bucket(id)}.json`, 'json'), get('/index.html', 'text')]);
-      rec = shard[id]; page = html;
-    } catch (e) { return fetch(request); }
+      rec = Object.hasOwn(shard, id) ? shard[id] : null; page = html;
+    } catch (e) {
+      // A temporary shard failure must not become a permanent GitHub Pages 404.
+      return new Response(request.method === 'HEAD' ? null : 'Please try again shortly.', {
+        status: 503, headers: { 'Retry-After': '120', 'Cache-Control': 'no-store' }
+      });
+    }
     if (!rec) return fetch(request);   // not a page the site has: GitHub Pages answers (404)
 
-    const [title, desc, body] = rec, route = `#/${m[1]}/${id}`, canon = `${ORIGIN}/${m[1]}/${m[2]}/`;
+    const [title, desc, body] = rec, canon = ORIGIN + path;
     const keep = `<link rel="canonical" href="${esc(canon)}"><meta name="description" content="${esc(desc)}">`
-      + `<meta property="og:title" content="${esc(title)}"><meta property="og:url" content="${esc(canon)}">`;
-    // before anything else runs: relative addresses resolve from the site root, and the address becomes the #/ route
-    const boot = `<base href="/"><script>(function(){var h=/^#\\//.test(location.hash)?location.hash:${JSON.stringify(route)};`
-      + `try{history.replaceState(null,"","/"+h)}catch(e){location.replace("/"+h)}`
-      + `addEventListener("hashchange",function f(){removeEventListener("hashchange",f);var c=document.querySelector('link[rel="canonical"]');if(c)c.remove();});})();</script>`;
+      + `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canon)}">`;
+    const boot = '<base href="/">';
     // replacements are functions, so a "$" in a title or description is kept as written
     page = page
       .replace('<head>', () => '<head>' + boot)
+      .replace(/<link rel="canonical"[^>]*>/g, '')
       .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
       .replace(/<meta name="description"[^>]*>/, '').replace(/<meta property="og:(title|description|url)"[^>]*>/g, '')
       .replace('</head>', () => keep + '</head>')

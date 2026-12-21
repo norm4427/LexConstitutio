@@ -4319,6 +4319,12 @@
   function viewLibrary(seg, params) {
     const kind = seg[1] || '';
     if (!kind) return renderLibraryHome();
+    if (kind === 'crs') {
+      const token = routeToken;
+      return loadScriptOnce('app-crs.js').then(() => {
+        if (token === routeToken) window.LexCRS(seg[2], params);
+      }).catch(() => { if (token === routeToken) viewNotFound(); });
+    }
     if (kind === 'court') return renderCourtShelf();
     if (kind === 'federalist') return withData([['library-federalist', 'LIB_FEDERALIST']], F => seg[2] ? renderFederalist(F, +seg[2]) : renderLibraryList('federalist', F, params));
     if (kind === 'documents' || kind === 'doc') return withData([['library-documents', 'LIB_DOCUMENTS']], D => seg[2] ? renderLibDoc(D, seg[2]) : renderLibraryList('documents', D, params));
@@ -4356,7 +4362,7 @@
         ${groups.map(group).join('')}</section>
       ${later.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>Later historical documents</h2><p>Speeches, proclamations, declarations and executive orders from the nineteenth and twentieth centuries, and Tocqueville’s account of American democracy.</p></div></div><div class="jgrid">${later.map(card).join('')}</div></section>` : ''}
       ${court.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>The Supreme Court at work</h2><p>The Court&rsquo;s own Rules, the Clerk&rsquo;s Office guides to filing and arguing a case, the judicial codes of conduct and the Chief Justice&rsquo;s Year-End Reports. Also under <a href="#/library/court">Supreme Court &rsaquo; Rules &amp; guides</a>.</p></div></div><div class="jgrid">${court.map(card).join('')}</div></section>` : ''}
-      ${gov.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>Congress&rsquo;s legal research</h2><p>U.S. government works from the Congressional Research Service at the Library of Congress: the annotated Constitution and the short legal analyses CRS writes for Congress.</p></div></div><div class="jgrid">${gov.map(card).join('')}</div></section>` : ''}
+      ${gov.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>Congress&rsquo;s legal research</h2><p>U.S. government works from the Congressional Research Service at the Library of Congress: the annotated Constitution, Legal Sidebars and longer reports.</p></div></div><div class="jgrid"><a class="jcard" href="#/library/crs"><div class="abbr">Congressional Research Service</div><h3>CRS legal reports</h3><p>Constitutional law and separation of powers, indexed by doctrine, clause and U.S. Code section.</p></a>${gov.map(card).join('')}</div></section>` : ''}
     </div>`;
     app.querySelectorAll('.src-more').forEach(b => b.addEventListener('click', () => {
       const g = b.closest('.src-group').querySelector('.jgrid'), open = g.classList.toggle('one-row');
@@ -5199,8 +5205,26 @@
     return (params.get('page') || '1') === (lastRoute.params.get('page') || '1');
   }
   async function route() {
-    const raw = location.hash.replace(/^#\/?/, '');
+    // Preserve the sitemap address on load. A hash navigation can change the
+    // record without fetching a document, including via Back and Forward.
+    const current = window.lcRoute();
+    const raw = current.replace(/^#\/?/, '');
     const [path, qs] = raw.split('?');
+    // Legacy links sometimes encode the separator inside a case ID.
+    const cleanPath = path.replace(/^(case\/[\w.-]+)%2f/i, '$1/');
+    const record = /^(?:case\/[\w.-]+\/[\w.-]+|(?:article|statutes|doctrines)\/[\w.-]+)$/.test(cleanPath);
+    const target = record ? '/' + cleanPath + '/' : (path ? null : '/');
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!target) {
+      if (canonical) canonical.remove();
+    } else {
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        document.head.appendChild(canonical);
+      }
+      canonical.href = 'https://lexconstitutio.com' + target;
+    }
     const params = new URLSearchParams(qs || '');
     const keepScroll = !forceTopOnce && (keepScrollOnce || sameViewToggle(path, params));
     forceTopOnce = false;
@@ -5208,7 +5232,7 @@
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'scotus', finder: 'scotus', 'state-courts': 'scotus', 'state-court': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'scotus', finder: 'scotus', 'state-courts': 'scotus', 'state-court': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     syncNavCurrent(location.hash || '#/', navKey);
     document.querySelectorAll('audio').forEach(a => a.pause());
@@ -5236,7 +5260,8 @@
     }
     if ((full && !haveArticles) || (refs && !haveRefs)) {
       const token = routeToken;
-      app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading articles…</p></div>';
+      const preview = target === location.pathname && app.querySelector('#stub');
+      if (!preview) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading articles…</p></div>';
       if (!keepScroll) window.scrollTo(0, 0);
       if (seg[0] === 'search' && window.LexSmart?.wants(params)) {
         // Start the search metadata and vocabulary in parallel. LexSmart.view handles errors and retries.
@@ -5246,7 +5271,11 @@
         await ensureArticles(full);
       } catch {
         if (token !== routeToken) return;
-        app.innerHTML = '<div class="prose"><h1>Could not load articles</h1><button class="btn btn-primary" id="retry-load">Try again</button></div>';
+        const failure = '<div class="prose"><h1>Could not load articles</h1><button class="btn btn-primary" id="retry-load">Try again</button></div>';
+        if (preview) {
+          preview.querySelector('.loading, .prose')?.remove();
+          preview.insertAdjacentHTML('beforeend', failure);
+        } else app.innerHTML = failure;
         document.getElementById('retry-load').onclick = route;
         return;
       }
@@ -5307,6 +5336,8 @@
       case 'justice': viewJustice(decodeURIComponent(seg[1] || '')); break;
       case 'statutes': viewStatutes(seg[1], params); break;
       case 'states': { const tk = routeToken; loadScriptOnce('app-states.js').then(() => { if (tk === routeToken) window.LexStates.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'historic': { const tk = routeToken; loadScriptOnce('app-historic.js').then(() => { if (tk === routeToken) window.LexHistoric.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'executive': { const tk = routeToken; loadScriptOnce('app-executive.js').then(() => { if (tk === routeToken) window.LexExecutive.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'code': { const tk = routeToken; loadScriptOnce('app-code.js').then(() => { if (tk === routeToken) window.LexCode.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'analytics': { const tk = routeToken; loadScriptOnce('app-analytics.js').then(() => { if (tk === routeToken) window.LexAnalytics.view(app, params, { esc, fmt, hashFor, loadData, scotusTabs }); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'stats': { const tk = routeToken; ext().then(X => { if (tk === routeToken) X.viewStats(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
@@ -5710,7 +5741,7 @@
     const sl = document.querySelector('.skip-link');
     if (sl) sl.addEventListener('click', e => { e.preventDefault(); app.focus(); app.scrollIntoView({ behavior: 'auto', block: 'start' }); });
     const bb = document.getElementById('back-btn');
-    const sync = () => { if (bb) bb.hidden = !/^#\/.+/.test(location.hash); };
+    const sync = () => { if (bb) bb.hidden = !/^#\/.+/.test(window.lcRoute()); };
     if (bb) bb.addEventListener('click', () => { if (window.LexSplit && LexSplit.state.on) return LexSplit.back(); if (history.length > 1) history.back(); else location.hash = '#/'; });
     addEventListener('hashchange', sync); sync();
 

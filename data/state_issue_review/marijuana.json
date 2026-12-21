@@ -1,53 +1,426 @@
 {
   "issue": "marijuana",
+  "category": "Drug policy",
+  "question": "Does state law allow adult use of marijuana, medical use only, or neither?",
+  "description": "Federal law still lists marijuana as a controlled substance. This survey records state law only: whether adults generally may possess and use marijuana, whether only qualifying patients may, or neither.",
+  "how": "Find the provision that makes possession lawful (a statute or, in some states, the constitution) and read who it covers. A medical program does not make adult use illegal, and decriminalization (a fine instead of a crime) is not legalization. Programs limited to low-THC oil count as medical.",
+  "miss": "Check constitutional amendments as well as statutes, effective dates, and whether a CBD-only exemption is a medical program. Search beyond the health code.",
+  "related": [
+    [
+      "2004/03-1454",
+      "Gonzales v. Raich",
+      "The Court held that Congress may ban the local cultivation and use of marijuana even where state law allows it for medical purposes.",
+      "https://www.law.cornell.edu/supremecourt/text/03-1454"
+    ]
+  ],
   "rows": [
     {
+      "state": "AK",
+      "cite": "Alaska Stat. § 17.38.020",
+      "stance": "adult",
+      "quote": "the following acts, by persons 21 years of age or older, are lawful and are not criminal or civil offenses under state law",
+      "note": "Ballot Measure 2 (2014).",
+      "url": "https://www.akleg.gov/basis/statutes.asp#17.38.020"
+    },
+    {
+      "state": "AL",
+      "cite": "Ala. Code § 20-2A-30",
+      "stance": "medical",
+      "quote": "may purchase, possess, or use medical cannabis",
+      "note": "Darren Wesley \"Ato\" Hall Compassion Act (2021). Check whether licensed dispensaries are operating; licensing was litigated.",
+      "url": "https://alison.legislature.state.al.us/code-of-alabama?section=20-2A-30"
+    },
+    {
+      "state": "AR",
+      "cite": "Ark. Const. amend. 98, § 3",
+      "stance": "medical",
+      "quote": "A qualifying patient or designated caregiver in actual possession of a registry identification card shall not be subject to arrest, prosecution, or penalty",
+      "note": "The amendment (2016) is on the site from the official constitution; the statutes are a 2020 historical edition and were not used.",
+      "url": "https://www.arkleg.state.ar.us/"
+    },
+    {
       "state": "AZ",
-      "cite": "36-2852",
+      "cite": "Ariz. Rev. Stat. § 36-2852",
       "stance": "adult",
       "quote": "the following acts by an individual who is at least twenty-one years of age are lawful",
-      "note": "Check the list of personal uses and exclusions.",
-      "url": "https://www.azleg.gov/viewdocument/?docName=https%3A%2F%2Fwww.azleg.gov%2Fars%2F36%2F02852.htm"
+      "note": "Proposition 207 (2020). Check the list of personal uses and exclusions.",
+      "url": "https://www.azleg.gov/ars/36/02852.htm"
     },
     {
       "state": "CA",
-      "cite": "11362.1",
+      "cite": "Cal. Health & Safety Code § 11362.1",
       "stance": "adult",
-      "quote": "it shall be lawful under state and local law, and shall not be a violation of state or local law",
-      "note": "Check the age condition and the list of acts in subsection (a).",
+      "quote": "it shall be lawful under state and local law, and shall not be a violation of state or local law, for persons 21 years of age or older to",
+      "note": "Proposition 64 (2016). Latest history entry on the site: …129. (SB 94) Effective June 27, 2017. Note: This section was added on Nov. 8, 2016, by initiative Prop. 64.",
       "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=11362.1"
     },
     {
       "state": "CO",
-      "cite": "Art. XVIII § 16(3)",
+      "cite": "Colo. Const. art. XVIII, § 16(3)",
       "stance": "adult",
       "quote": "the following acts are not unlawful and shall not be an offense under Colorado law",
-      "note": "Use the state constitution and review later amendments. Search beyond the medical code.",
-      "url": "https://olls.info/crs/crs2025-title-00.htm"
+      "note": "Amendment 64 (2012). The adult-use rule is in the constitution, not the statutes. Latest history entry on the site: …X, p. 3081, effective upon proclamation of the Governor, see p. 718, December 19, 2018. See L. 2019, p. 4541.",
+      "url": "https://leg.colorado.gov/colorado-constitution"
+    },
+    {
+      "state": "CT",
+      "cite": "Conn. Gen. Stat. § 21a-279a(a)",
+      "stance": "adult",
+      "quote": "Any person twenty-one years of age or older may possess, use and otherwise consume cannabis",
+      "note": "Effective July 1, 2021. Site copy is revised to Jan. 1, 2025.",
+      "url": "https://www.cga.ct.gov/current/pub/chap_420b.htm#sec_21a-279a"
+    },
+    {
+      "state": "DC",
+      "cite": "D.C. Code § 48-904.01(a)(1)",
+      "stance": "adult",
+      "quote": "it shall be lawful, and shall not be an offense under District of Columbia law, for any person 21 years of age or older to",
+      "note": "Initiative 71 (2015). Sales remain barred by a congressional rider; possession is lawful. Latest history entry on the site: Feb. 26, 2015, D.C. Law 20-153, § 2, 62 DCR 880.",
+      "url": "https://code.dccouncil.gov/us/dc/council/code/sections/48-904.01"
+    },
+    {
+      "state": "DE",
+      "cite": "Del. Code Ann. tit. 16, § 4764A",
+      "stance": "adult",
+      "quote": "no civil or criminal penalty may be imposed, nor may criminal or civil asset forfeiture be pursued, for any of the following activities by an individual 21 years of age or older",
+      "note": "Delaware Marijuana Control Act (2023). The site shows two versions of this section, one effective Oct. 21, 2026; check the current one.",
+      "url": "https://delcode.delaware.gov/title16/c047/index.html"
+    },
+    {
+      "state": "FL",
+      "cite": "Fla. Const. art. X, § 29(a)(1)",
+      "stance": "medical",
+      "quote": "The medical use of marijuana by a qualifying patient or caregiver in compliance with this section is not subject to criminal or civil liability or sanctions under Florida law",
+      "note": "Amendment 2 (2016); statute at § 381.986. The 2024 adult-use amendment failed. Latest history entry on the site: adopted 2016.",
+      "url": "https://www.flsenate.gov/Laws/Constitution"
+    },
+    {
+      "state": "GA",
+      "cite": "Ga. Code Ann. § 16-12-191(a)",
+      "stance": "medical",
+      "quote": "lawful for any person to possess, purchase, or have under his or her control 20 fluid ounces or less of low THC oil",
+      "note": "Low-THC oil only, for registered patients (see § 31-2A-18). Site copy is the 2025 historical edition.",
+      "url": "https://www.legis.ga.gov/"
+    },
+    {
+      "state": "HI",
+      "cite": "Haw. Rev. Stat. § 329-122(a)",
+      "stance": "medical",
+      "quote": "the medical use of cannabis by a qualifying patient eighteen years of age or older shall be permitted only if",
+      "note": "Possession by others was decriminalized in 2019, not legalized. Latest history entry on the site: am L 2025, c 241, §4.",
+      "url": "https://data.capitol.hawaii.gov/hrscurrent/"
+    },
+    {
+      "state": "IA",
+      "cite": "Iowa Code § 124E.4",
+      "stance": "medical",
+      "quote": "the department may issue a medical cannabidiol registration card to a patient who",
+      "note": "Medical cannabidiol program with a THC cap. Latest history entry on the site: 2020 Acts, ch 1116, §6 – 16.",
+      "url": "https://www.legis.iowa.gov/docs/code/124E.4.pdf"
+    },
+    {
+      "state": "ID",
+      "cite": "Idaho Code",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Idaho Code (chapter PDFs saved Oct. 17, 2026) for medical or adult-use marijuana or cannabis, low-THC and cannabidiol programs; found none. Latest history entry on the site: am. 2024, ch. 68, sec. 1, p. 334.] ARTICLE &lt.",
+      "url": "https://legislature.idaho.gov/statutesrules/idstat/"
     },
     {
       "state": "IL",
       "cite": "410 ILCS 705/10-5",
       "stance": "adult",
-      "quote": "the following acts are not a violation of this Act and shall not be a criminal or civil offense",
-      "note": "Read the personal use provision with § 10-10. Separate the cultivation limits.",
-      "url": "https://ilga.gov/legislation/ilcs/fulltext?DocName=041007050K10-5"
+      "quote": "the following acts are not a violation of this Act and shall not be a criminal or civil offense under State law",
+      "note": "Cannabis Regulation and Tax Act, effective Jan. 1, 2020. Read with § 10-10.",
+      "url": "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=041007050K10-5"
+    },
+    {
+      "state": "IN",
+      "cite": "Ind. Code",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Indiana Code (2026) for medical or adult-use marijuana or cannabis, low-THC and cannabidiol programs; found none. Low-THC hemp extract (IC 24-4-22) is sold to anyone and is not a medical program.",
+      "url": "https://iga.in.gov/laws/ic/downloads"
+    },
+    {
+      "state": "KS",
+      "cite": "Kan. Stat. Ann. § 21-5706(d)",
+      "stance": "hold",
+      "quote": "It shall be an affirmative defense to prosecution under this section arising out of a person's possession of any cannabidiol treatment preparation",
+      "note": "Only an affirmative defense for cannabidiol preparations with limited THC, not a program. Decide whether this counts as a low-THC medical program. Latest history entry on the site: L. 2019, ch. 67, § 2.",
+      "url": "https://www.ksrevisor.gov/statutes/chapters/ch21/021_057_0006.html"
+    },
+    {
+      "state": "KY",
+      "cite": "KRS 218B.025(1)",
+      "stance": "medical",
+      "quote": "A registered qualified patient, except as provided in subsection (2) of this section and KRS 218B.035, shall not be subject, under the laws of the Commonwealth, to arrest",
+      "note": "Medicinal cannabis program effective Jan. 1, 2025.",
+      "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54279"
+    },
+    {
+      "state": "LA",
+      "cite": "La. Rev. Stat. § 40:1046",
+      "stance": "medical",
+      "quote": "for therapeutic use by any patient clinically diagnosed as suffering from a debilitating medical condition",
+      "note": "Louisiana code on the site is partial. Latest history entry on the site: Acts 2025, No. 514, §1, eff. July 1, 2025.",
+      "url": "https://legis.la.gov/Legis/LawSearch.aspx"
+    },
+    {
+      "state": "MA",
+      "cite": "Mass. Gen. Laws ch. 94G, § 7",
+      "stance": "adult",
+      "quote": "a person 21 years of age or older shall not be arrested, prosecuted, penalized, sanctioned or disqualified",
+      "note": "Question 4 (2016).",
+      "url": "https://malegislature.gov/Laws/GeneralLaws/Chapter94G/Section7"
+    },
+    {
+      "state": "MD",
+      "cite": "Md. Code Ann., Crim. Law § 5-601(a)(1)",
+      "stance": "adult",
+      "quote": "the controlled dangerous substance is cannabis, the individual is at least 21 years old, and the amount possessed is the personal use amount",
+      "note": "Effective July 1, 2023, after the 2022 constitutional amendment (Const. art. XX).",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcr&section=5-601&enactments=false"
+    },
+    {
+      "state": "ME",
+      "cite": "Me. Rev. Stat. tit. 28-B, § 1501",
+      "stance": "adult",
+      "quote": "a person 21 years of age or older may: A. Use, possess or transport cannabis paraphernalia",
+      "note": "Adult Use Cannabis Act; read the possession limits in subsection 1. Latest history entry on the site: …c. 409, Pt. A, §6 (NEW). PL 2021, c. 669, §5 (REV). PL 2023, c. 220, §1 (AMD). PL 2023, c. 396, §§20-22 (AMD).",
+      "url": "https://legislature.maine.gov/legis/statutes/28-B/title28-Bsec1501.html"
     },
     {
       "state": "MI",
-      "cite": "333.27955",
+      "cite": "Mich. Comp. Laws § 333.27955",
       "stance": "adult",
-      "quote": "by a person 21 years of age or older are not unlawful",
-      "note": "Check the covered acts and the quantity restrictions.",
-      "url": "https://www.legislature.mi.gov/Laws/MCL?highlight=51&objectName=mcl-333-27955"
+      "quote": "the following acts by a person 21 years of age or older are not unlawful, are not an offense",
+      "note": "Michigan Regulation and Taxation of Marihuana Act (2018). Latest history entry on the site: 2018, Initiated Law 1, Eff. Dec. 6, 2018.",
+      "url": "https://legislature.mi.gov/Laws/MCL?objectName=mcl-333-27955"
+    },
+    {
+      "state": "MN",
+      "cite": "Minn. Stat. § 342.09",
+      "stance": "adult",
+      "quote": "An individual 21 years of age or older may: (1) use, possess, or transport cannabis paraphernalia",
+      "note": "Effective Aug. 1, 2023. Latest history entry on the site: 2026 c 123 s 11.",
+      "url": "https://www.revisor.mn.gov/statutes/cite/342.09"
+    },
+    {
+      "state": "MO",
+      "cite": "Mo. Const. art. XIV, § 2",
+      "stance": "adult",
+      "quote": "The purpose of this section is to make marijuana legal under state and local law for adults twenty-one years of age or older",
+      "note": "Amendment 3 (2022). The rule is in the constitution.",
+      "url": "https://revisor.mo.gov/main/Home.aspx?constit=y"
+    },
+    {
+      "state": "MS",
+      "cite": "Miss. Code Ann. § 41-137-1 et seq.",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the July 2020 historical edition (not the official code), which predates the Mississippi Medical Cannabis Act (2022). Check the official code; the expected answer is medical.",
+      "url": "https://www.legislature.ms.gov/"
+    },
+    {
+      "state": "MT",
+      "cite": "Mont. Code Ann. § 16-12-106",
+      "stance": "adult",
+      "quote": "for a person who is 21 years of age or older or a registered cardholder",
+      "note": "Initiative 190 (2020), as amended by HB 701 (2021). Latest history entry on the site: amd. Sec. 6, Ch. 155, L. 2025.",
+      "url": "https://mca.legmt.gov/bills/mca/title_0160/chapter_0120/part_0010/section_0060/0160-0120-0010-0060.html"
+    },
+    {
+      "state": "NC",
+      "cite": "N.C. Gen. Stat. § 90-94.1",
+      "stance": "hold",
+      "quote": "",
+      "note": "Only a hemp-extract exemption for intractable epilepsy (less than 0.9% THC). Decide whether this counts as a low-THC medical program. Latest history entry on the site: 2018-36, s. 1.",
+      "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_90/GS_90-94.1.html"
+    },
+    {
+      "state": "ND",
+      "cite": "N.D. Cent. Code § 19-24.1-02",
+      "stance": "medical",
+      "quote": "The department shall establish and implement a medical marijuana program under this chapter",
+      "note": "Measure 5 (2016).",
+      "url": "https://ndlegis.gov/cencode/t19c24.1.pdf"
+    },
+    {
+      "state": "NE",
+      "cite": "Neb. Rev. Stat. § 71-24,105",
+      "stance": "medical",
+      "quote": "it shall not be an offense under state or local law for: (a) A qualified patient to use, possess, and acquire an allowable amount of cannabis",
+      "note": "Initiative of Nov. 2024 (Medical Cannabis Patient Protection Act). Check later amendments and court rulings on the initiative. Latest history entry on the site: Initiative Law 2024, No. 437, § 3.",
+      "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=71-24,105"
+    },
+    {
+      "state": "NH",
+      "cite": "N.H. Rev. Stat. Ann. § 126-X:2",
+      "stance": "medical",
+      "quote": "A qualifying patient shall not be subject to arrest by state or local law enforcement, prosecution or penalty",
+      "note": "Possession by others is a violation under § 318-B:2-c, not legal. Latest history entry on the site: 193:11, eff. Sept. 7, 2021 at 12:01 a.m. 2024, 334:2, eff. Oct. 1, 2024.",
+      "url": "https://gc.nh.gov/rsa/html/X/126-X/126-X-2.htm"
+    },
+    {
+      "state": "NJ",
+      "cite": "N.J. Const. art. IV, § 7, ¶ 13",
+      "stance": "adult",
+      "quote": "by persons 21 years of age or older, and not by persons under 21 years of age, shall be lawful and subject to regulation",
+      "note": "Approved Nov. 2020; implemented by P.L. 2021, c. 16 (N.J.S.A. 24:6I-31 et seq.).",
+      "url": "https://www.njleg.state.nj.us/"
+    },
+    {
+      "state": "NM",
+      "cite": "N.M. Stat. Ann. § 26-2C-25",
+      "stance": "adult",
+      "quote": "The following conduct is lawful for a person who is twenty-one years of age or older",
+      "note": "Cannabis Regulation Act, effective June 29, 2021. Latest history entry on the site: Laws 2021 (1st S.S.), ch. 4, § 25.",
+      "url": "https://nmonesource.com/nmos/nmsa-unanno/en/nav_date.do"
+    },
+    {
+      "state": "NV",
+      "cite": "Nev. Rev. Stat. § 678D.200",
+      "stance": "adult",
+      "quote": "a person who is 21 years of age or older is exempt from state prosecution for: (a) The possession, delivery or production of cannabis",
+      "note": "Question 2 (2016); recodified in chapter 678D. Latest history entry on the site: 2023, 2570.",
+      "url": "https://www.leg.state.nv.us/NRS/NRS-678D.html#NRS678DSec200"
+    },
+    {
+      "state": "NY",
+      "cite": "N.Y. Penal Law § 222.05",
+      "stance": "adult",
+      "quote": "The following acts are lawful for persons twenty-one years of age or older",
+      "note": "Marihuana Regulation and Taxation Act (2021).",
+      "url": "https://www.nysenate.gov/legislation/laws/PEN/222.05"
+    },
+    {
+      "state": "OH",
+      "cite": "Ohio Rev. Code Ann. § 3796.04(A)",
+      "stance": "adult",
+      "quote": "Notwithstanding any conflicting provision of the Revised Code, an adult-use consumer may do all of the following",
+      "note": "Issue 2 (2023) adult-use law, now in chapter 3796. Read the possession limits with § 3796.20. Latest history entry on the site: Effective: March 20, 2026.",
+      "url": "https://codes.ohio.gov/ohio-revised-code/section-3796.04"
+    },
+    {
+      "state": "OK",
+      "cite": "Okla. Stat. tit. 63, § 420(A)",
+      "stance": "medical",
+      "quote": "A person in possession of a state-issued medical marijuana patient license shall be able to: 1. Consume marijuana legally",
+      "note": "State Question 788 (2018). State Question 820 (adult use) failed in 2023.",
+      "url": "https://www.oklegislature.gov/osStatuesTitle.aspx"
+    },
+    {
+      "state": "OR",
+      "cite": "Or. Rev. Stat. § 475C.305(2)",
+      "stance": "adult",
+      "quote": "To the possession or storage of usable marijuana items at a household by one or more persons 21 years of age or older",
+      "note": "Measure 91 (2014).",
+      "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors475C.html"
+    },
+    {
+      "state": "PA",
+      "cite": "35 P.S. § 10231.101 et seq.",
+      "stance": "hold",
+      "quote": "",
+      "note": "The Medical Marijuana Act is unconsolidated and is not in the site's Pennsylvania code. Check the official text; the expected answer is medical.",
+      "url": "https://www.palegis.us/statutes/unconsolidated"
+    },
+    {
+      "state": "RI",
+      "cite": "R.I. Gen. Laws § 21-28.11-22",
+      "stance": "adult",
+      "quote": "a person twenty-one (21) years of age or older shall not be arrested, prosecuted, penalized, sanctioned or disqualified",
+      "note": "Rhode Island Cannabis Act (2022).",
+      "url": "https://webserver.rilegislature.gov/Statutes/TITLE21/21-28.11/21-28.11-22.htm"
+    },
+    {
+      "state": "SC",
+      "cite": "S.C. Code Ann. §§ 44-53-1810 to -1840",
+      "stance": "hold",
+      "quote": "",
+      "note": "Only cannabidiol for certain epilepsy patients and clinical trials. Decide whether this counts as a low-THC medical program. Latest history entry on the site: 2014 Act No. 221 (S.1035), SECTION 2, eff June 2, 2014.",
+      "url": "https://www.scstatehouse.gov/code/t44c053.php"
+    },
+    {
+      "state": "SD",
+      "cite": "S.D. Codified Laws § 34-20G-4",
+      "stance": "medical",
+      "quote": "There is a presumption that a qualifying patient or designated caregiver is engaged in the medical use of cannabis in accordance with this chapter",
+      "note": "Measure 26 (2020). The site's constitution still shows Amendment A (adult use), which the state supreme court struck down in 2021. Latest history entry on the site: Initiated Measure No. 26, approved Nov. 3, 2020, eff. Jul. 1, 2021.",
+      "url": "https://sdlegislature.gov/Statutes/34-20G-4"
+    },
+    {
+      "state": "TN",
+      "cite": "Tenn. Code Ann. § 39-17-402",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the May 2021 historical edition (not the official code). Tennessee allows only limited cannabis oil; check the current official code.",
+      "url": "https://www.capitol.tn.gov/"
+    },
+    {
+      "state": "TX",
+      "cite": "Tex. Occ. Code § 169.003",
+      "stance": "medical",
+      "quote": "A physician described by Section 169.002 may prescribe low-THC cannabis to a patient if",
+      "note": "Compassionate Use Program (low-THC only). Read with Health & Safety Code ch. 487. Latest history entry on the site: …4, eff. September 1, 2021. Acts 2025, 89th Leg., R.S., Ch. 710 (H.B. 46), Sec. 15, eff. September 1, 2025.",
+      "url": "https://statutes.capitol.texas.gov/Docs/OC/htm/OC.169.htm#169.003"
+    },
+    {
+      "state": "UT",
+      "cite": "Utah Code Ann. § 26B-4-216",
+      "stance": "medical",
+      "quote": "may possess up to the legal dosage limit of: (A) unprocessed cannabis in medicinal dosage form",
+      "note": "Utah Medical Cannabis Act (2018). Latest history entry on the site: Amended by Chapter 362, 2026 General Session.",
+      "url": "https://le.utah.gov/xcode/Title26B/Chapter4/26B-4-S216.html"
+    },
+    {
+      "state": "VA",
+      "cite": "Va. Code § 4.1-1100(A)",
+      "stance": "adult",
+      "quote": "a person 21 years of age or older may lawfully possess on his person or in any public place not more than one ounce of marijuana",
+      "note": "Effective July 1, 2021. Latest history entry on the site: 2023, Sp. Sess. I, c. 1.",
+      "url": "https://law.lis.virginia.gov/vacode/4.1-1100/"
     },
     {
       "state": "VT",
-      "cite": "18 V.S.A. § 4230a",
+      "cite": "Vt. Stat. Ann. tit. 18, § 4230a",
       "stance": "adult",
       "quote": "a person 21 years of age or older who possesses two ounces or less of cannabis",
-      "note": "Match possession to the edition and read the separate restrictions on consumption.",
-      "url": "https://legislature.vermont.gov/statutes/section/18/084/04230a"
+      "note": "Effective July 1, 2018. Read the separate restrictions on public consumption.",
+      "url": "https://legislature.vermont.gov/statutes/fullchapter/18/084"
+    },
+    {
+      "state": "WA",
+      "cite": "Wash. Rev. Code § 69.50.4013(3)",
+      "stance": "adult",
+      "quote": "The possession, by a person 21 years of age or older, of useable cannabis",
+      "note": "Initiative 502 (2012). Latest history entry on the site: 2003 c 53 § 334.",
+      "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=69.50.4013"
+    },
+    {
+      "state": "WI",
+      "cite": "Wis. Stat. § 961.32(2m)(b)",
+      "stance": "hold",
+      "quote": "An individual may possess a cannabidiol product if the individual has certification stating that the individual possesses a cannabidiol product to treat a medical condition",
+      "note": "Cannabidiol only, with a physician certification. Decide whether this counts as a low-THC medical program. Latest history entry on the site: 2019 a. 68.",
+      "url": "https://docs.legis.wisconsin.gov/document/statutes/961.32"
+    },
+    {
+      "state": "WV",
+      "cite": "W. Va. Code § 16A-3-2",
+      "stance": "medical",
+      "quote": "the use or possession of medical cannabis as set forth in this act is lawful within this state",
+      "note": "Medical Cannabis Act (2017).",
+      "url": "https://code.wvlegislature.gov/16A-3-2/"
+    },
+    {
+      "state": "WY",
+      "cite": "Wyo. Stat.",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Wyoming Statutes (2026 Budget Session) for medical or adult-use marijuana or cannabis, low-THC and cannabidiol programs; found none.",
+      "url": "https://www.wyoleg.gov/stateStatutes/StatutesDownload"
     }
   ]
 }

@@ -22,411 +22,411 @@
   "rows": [
     {
       "state": "AK",
-      "cite": "11.81.335",
+      "cite": "Alaska Stat. § 11.81.335(b)(5)",
       "stance": "syg",
       "quote": "in any other place where the person has a right to be",
-      "note": "Verify subsection (b)(5) and the opening limitation against the official text.",
-      "url": "https://codes.findlaw.com/ak/title-11-criminal-law/ak-st-sect-11-81-335/"
+      "note": "Read subsection (b) as a whole, including its opening conditions.",
+      "url": "https://www.akleg.gov/basis/statutes.asp#11.81.335"
     },
     {
       "state": "AL",
-      "cite": "13A-3-23",
+      "cite": "Ala. Code § 13A-3-23(b)",
       "stance": "syg",
-      "quote": "has no duty to retreat and has the right to stand his or her ground",
-      "note": "Check subsection (b) against the court's quotation. The unlawful activity and location limits matter.",
-      "url": "https://judicial.alabama.gov/docs/library/docs/13A-3-23.pdf#page=4"
+      "quote": "who is in any place where he or she has the right to be has no duty to retreat and has the right to stand his or her ground",
+      "note": "The unlawful-activity and other limits in (b) and (d) apply.",
+      "url": "https://alison.legislature.state.al.us/code-of-alabama?section=13A-3-23"
     },
     {
       "state": "AR",
-      "cite": "5-2-607",
-      "stance": "syg",
-      "quote": "A person is not required to retreat before using deadly physical force if the person",
-      "note": "Review all conditions in subsection (b).",
-      "url": "https://arkleg.state.ar.us/Home/FTPDocument?path=%2FAssembly%2FMeeting+Attachments%2F008%2F26545%2FExhibit+C2.pdf#page=44"
+      "cite": "Ark. Code Ann. § 5-2-607(b)",
+      "stance": "hold",
+      "quote": "knows that he or she can avoid the necessity of using deadly physical force: (1) (A) By retreating",
+      "note": "Site has only the November 2020 historical edition (not the official code), which still requires retreat. Act 250 of 2021 is reported to remove the duty; check the current official text.",
+      "url": "https://www.arkleg.state.ar.us/"
     },
     {
       "state": "AZ",
-      "cite": "13-405",
-      "stance": "hold",
-      "quote": "A person has no duty to retreat before threatening or using deadly physical force pursuant to this section",
-      "note": "Site index has no Arizona code. Keep unclassified.",
+      "cite": "Ariz. Rev. Stat. § 13-405(B)",
+      "stance": "syg",
+      "quote": "A person has no duty to retreat before threatening or using deadly physical force pursuant to this section if the person is in a place where the person may legally be",
+      "note": "The site now holds the Arizona code (2026 compilation).",
       "url": "https://www.azleg.gov/ars/13/00405.htm"
     },
     {
       "state": "CA",
-      "cite": "CALCRIM 505",
-      "stance": "hold",
+      "cite": "Cal. Penal Code §§ 197-199",
+      "stance": "none",
       "quote": "",
-      "note": "Check the Penal Code separately from the jury instruction.",
-      "url": "https://courts.ca.gov/sites/default/files/courts/default/2024-12/calcrim_2023_edition.pdf#page=294"
+      "note": "Searched the site's full copy of the California codes (through Dec. 5, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The justifiable homicide sections, §§ 197-199, is silent, so court decisions supply the rule. Latest history entry on the site: Amended by Stats. 2016, Ch. 50, Sec. 67. (SB 1005) Effective January 1, 2017.",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PEN&sectionNum=197"
     },
     {
       "state": "CO",
-      "cite": "People v. Monroe",
-      "stance": "hold",
+      "cite": "Colo. Rev. Stat. § 18-1-704",
+      "stance": "none",
       "quote": "",
-      "note": "Check post-2024 legislation against the court's treatment of the doctrine.",
-      "url": "https://www.coloradojudicial.gov/sites/default/files/2024-05/18SC708.pdf#page=1"
+      "note": "Searched the site's full copy of the Colorado Revised Statutes (August 2026 OLLS data export) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. § 18-1-704 is silent, so court decisions supply the rule.",
+      "url": "https://leg.colorado.gov/colorado-revised-statutes"
     },
     {
       "state": "CT",
-      "cite": "53a-19",
+      "cite": "Conn. Gen. Stat. § 53a-19(b)",
       "stance": "home",
-      "quote": "complete safety (1) by retreating, except that the actor shall not be required to retreat",
-      "note": "Check the dwelling and workplace exceptions and initial aggression.",
-      "url": "https://www.cga.ct.gov/2025/pub/chap_951.htm"
+      "quote": "knows that he or she can avoid the necessity of using such force with complete safety (1) by retreating",
+      "note": "Retreat is not required in the dwelling or place of work. Site copy is revised to Jan. 1, 2025; check the 2026 supplement. Latest history entry on the site: 1971, P.A. 871, S. 5.",
+      "url": "https://www.cga.ct.gov/current/pub/chap_951.htm#sec_53a-19"
     },
     {
       "state": "DC",
-      "cite": "Higgenbottom v. United States",
-      "stance": "hold",
+      "cite": "D.C. Code",
+      "stance": "none",
       "quote": "",
-      "note": "Read the local instruction and check for later legislation.",
-      "url": "https://www.dccourts.gov/sites/default/files/pdf-opinions/03-CF-1187.PDF#page=13"
+      "note": "Searched the site's full copy of the D.C. Code (through Nov. 9, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The Code is silent, so court decisions supply the rule.",
+      "url": "https://code.dccouncil.gov/us/dc/council/code"
     },
     {
       "state": "DE",
-      "cite": "464",
+      "cite": "Del. Code Ann. tit. 11, § 464(e)(2)",
       "stance": "home",
-      "quote": "of using deadly force can be avoided with complete safety by retreating",
-      "note": "Use the self-protection section, distinct from defense of others in § 465.",
-      "url": "https://delcode.delaware.gov/title11/c004/"
+      "quote": "The defendant knows that the necessity of using deadly force can be avoided with complete safety by retreating",
+      "note": "The dwelling and workplace exceptions follow in (e)(2). Use § 465 for defense of others. Latest history entry on the site: 11 Del. C. 1953, § 464.",
+      "url": "https://delcode.delaware.gov/title11/c004/index.html"
     },
     {
       "state": "FL",
-      "cite": "776.012",
+      "cite": "Fla. Stat. § 776.012(2)",
       "stance": "syg",
       "quote": "does not have a duty to retreat and has the right to stand his or her ground",
-      "note": "Check subsection (2), including the location and criminal activity limits.",
+      "note": "The criminal-activity and lawful-presence conditions in (2) apply. Latest history entry on the site: s. 3, ch. 2014-195.",
       "url": "https://www.flsenate.gov/Laws/Statutes/2026/776.012"
     },
     {
       "state": "GA",
-      "cite": "16-3-23.1",
+      "cite": "Ga. Code Ann. § 16-3-23.1",
       "stance": "syg",
-      "quote": "has no duty to retreat and has the right to stand his or her ground",
-      "note": "Check the cross-references to the justification statutes.",
-      "url": "https://georgiacommons.org/state/legislative/code/16-3-23.1"
+      "quote": "has no duty to retreat and has the right to stand his or her ground and use force as provided in said Code sections, including deadly force",
+      "note": "Site copy is the 2025 historical edition; 2026 changes not checked.",
+      "url": "https://www.legis.ga.gov/"
     },
     {
       "state": "HI",
-      "cite": "703-304",
+      "cite": "Haw. Rev. Stat. § 703-304(5)(b)",
       "stance": "home",
-      "quote": "avoid the necessity of using such force with complete safety by retreating",
-      "note": "Read subsection (5)(b) and the dwelling and work exceptions.",
-      "url": "https://data.capitol.hawaii.gov/hrscurrent/Vol14_Ch0701-0853/HRS0703/HRS_0703-0304.htm"
+      "quote": "The actor knows that he can avoid the necessity of using such force with complete safety by retreating",
+      "note": "Read with the dwelling and work exceptions in (5)(b)(i)-(ii). Latest history entry on the site: am L 2001, c 91, §4.",
+      "url": "https://data.capitol.hawaii.gov/hrscurrent/"
     },
     {
       "state": "IA",
-      "cite": "704.1",
+      "cite": "Iowa Code § 704.1(3)",
       "stance": "syg",
-      "quote": "A person who is not engaged in illegal activity has no duty to retreat from any place where the person is lawfully present",
-      "note": "Check subsection 3.",
-      "url": "https://www.legis.iowa.gov/docs/code/704.1.pdf#page=1"
+      "quote": "A person who is not engaged in illegal activity has no duty to retreat from any place where the person is lawfully present before using force",
+      "note": "Latest history entry on the site: 2017 Acts, ch 69, §37.",
+      "url": "https://www.legis.iowa.gov/docs/code/704.1.pdf"
     },
     {
       "state": "ID",
-      "cite": "19-202A",
+      "cite": "Idaho Code § 19-202A(3)",
       "stance": "syg",
       "quote": "a person need not retreat from any place that person has a right to be",
-      "note": "Check the cross-reference to justified force.",
+      "note": "Read with the justified-force sections it cross-references. Latest history entry on the site: am. 2018, ch. 222, sec. 5, p. 502.].",
       "url": "https://legislature.idaho.gov/statutesrules/idstat/Title19/T19CH2/SECT19-202A/"
     },
     {
       "state": "IL",
       "cite": "720 ILCS 5/7-1",
-      "stance": "hold",
+      "stance": "none",
       "quote": "",
-      "note": "Search the rest of Article 7 for retreat language.",
-      "url": "https://www.ilga.gov/documents/legislation/ilcs/documents/072000050K7-1.htm"
+      "note": "Searched the site's full copy of the Illinois Compiled Statutes (saved Oct. 16, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. Article 7 of the Criminal Code is silent, so court decisions supply the rule.",
+      "url": "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=072000050K7-1"
     },
     {
       "state": "IN",
-      "cite": "35-41-3-2",
+      "cite": "Ind. Code § 35-41-3-2(c)",
       "stance": "syg",
-      "quote": "does not have a duty to retreat; if the person reasonably believes that that force is necessary",
-      "note": "Use subsection (c), not the separate vehicle provision.",
-      "url": "https://iga.in.gov/ic/2026/Title_35/Article_41/Chapter_3.pdf#page=1"
+      "quote": "is justified in using deadly force; and (2) does not have a duty to retreat",
+      "note": "Use subsection (c), not the separate dwelling and vehicle provisions. Latest history entry on the site: P.L.9-2024, SEC.536.",
+      "url": "https://iga.in.gov/ic/2026/Title_35/Article_41/Chapter_3.pdf"
     },
     {
       "state": "KS",
-      "cite": "21-5230",
+      "cite": "Kan. Stat. Ann. § 21-5230",
       "stance": "syg",
-      "quote": "in a place where such person has a right to be has no duty to retreat",
-      "note": "Check the incorporated justification provisions.",
-      "url": "https://www.kslegislature.gov/b2025_26/laws/////021_000_0000_chapter/021_052_0000_article/021_052_0030_section/021_052_0030_k/"
+      "quote": "who is attacked in a place where such person has a right to be has no duty to retreat",
+      "note": "Read with the justification provisions in article 32. Latest history entry on the site: L. 2011, ch. 30, § 13.",
+      "url": "https://www.ksrevisor.gov/statutes/chapters/ch21/021_052_0030.html"
     },
     {
       "state": "KY",
-      "cite": "503.055",
+      "cite": "KRS 503.055(3)",
       "stance": "syg",
-      "quote": "is attacked in any other place where he or she has a right to be has no duty to retreat",
-      "note": "Read subsection (3) with the unlawful activity limitation.",
-      "url": "https://apps.legislature.ky.gov/law/Statutes/statute.aspx?id=19670#page=1"
+      "quote": "who is attacked in any other place where he or she has a right to be has no duty to retreat and has the right to stand his or her ground",
+      "note": "The unlawful-activity limit applies.",
+      "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=19670"
     },
     {
       "state": "LA",
-      "cite": "14:20",
+      "cite": "La. Rev. Stat. § 14:20(C)",
       "stance": "syg",
-      "quote": "shall have no duty to retreat before using deadly force as provided for in this Section",
-      "note": "Partial code. Compare subsections C and D against the legislature.",
-      "url": "https://legis.la.gov/legis/LawPrint.aspx?d=149987"
+      "quote": "who is in a place where he or she has a right to be shall have no duty to retreat before using deadly force",
+      "note": "Louisiana code on the site is partial; confirm subsections C and D. Latest history entry on the site: Acts 2014, No. 163, §1.",
+      "url": "https://legis.la.gov/Legis/LawSearch.aspx"
     },
     {
       "state": "MA",
-      "cite": "278 § 8A",
+      "cite": "Mass. Gen. Laws ch. 278, § 8A",
       "stance": "hold",
-      "quote": "There shall be no duty on said occupant to retreat from such person unlawfully in said dwelling",
-      "note": "A dwelling defense alone does not resolve the rule outside.",
-      "url": "https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter278/Section8A"
+      "quote": "There shall be no duty on said occupant to retreat from such person unlawfully in said dwelling.",
+      "note": "This is a dwelling-only defense; the code is otherwise silent and courts set the rule in public places. Mixed: keep unclassified.",
+      "url": "https://malegislature.gov/Laws/GeneralLaws/Chapter278/Section8A"
     },
     {
       "state": "MD",
-      "cite": "Maryland Court of Appeals, 88/2016",
-      "stance": "hold",
+      "cite": "Md. Code",
+      "stance": "none",
       "quote": "",
-      "note": "Distinguish perfect from imperfect self-defense and review current statutes.",
-      "url": "https://www.mdcourts.gov/data/opinions/coa/2017/88a16.pdf#page=13"
+      "note": "Searched the site's full copy of the Annotated Code of Maryland (through the 2026 session) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The Criminal Law article is silent, so court decisions supply the rule.",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText"
     },
     {
       "state": "ME",
-      "cite": "17-A § 108",
+      "cite": "Me. Rev. Stat. tit. 17-A, § 108(2)(C)(3)",
       "stance": "home",
-      "quote": "Retreat from the encounter, except that the person or the 3rd person is not required to retreat",
-      "note": "Read with the complete safety condition.",
-      "url": "https://www.legislature.maine.gov/legis/statutes/17-A/title17-Asec108.html"
+      "quote": "The person knows that the person or a 3rd person can, with complete safety: (a) Retreat from the encounter",
+      "note": "Retreat is not required in the dwelling. Latest history entry on the site: …PL 1989, c. 878, §B15 (AMD). PL 1997, c. 351, §1 (AMD). PL 2007, c. 173, §24 (AMD). PL 2019, c. 462, §2 (AMD).",
+      "url": "https://legislature.maine.gov/legis/statutes/17-A/title17-Asec108.html"
     },
     {
       "state": "MI",
-      "cite": "780.972",
+      "cite": "Mich. Comp. Laws § 780.972(1)",
       "stance": "syg",
-      "quote": "anywhere he or she has the legal right to be with no duty to retreat",
-      "note": "Check subsection (1) for deadly force.",
-      "url": "https://www.legislature.mi.gov/documents/mcl/pdf/mcl-780-972-new.pdf#page=1"
+      "quote": "may use deadly force against another individual anywhere he or she has the legal right to be with no duty to retreat",
+      "note": "Read with § 780.973. Latest history entry on the site: 2006, Act 309, Eff. Oct. 1, 2006.",
+      "url": "https://legislature.mi.gov/Laws/MCL?objectName=mcl-780-972"
     },
     {
       "state": "MN",
-      "cite": "609.065",
-      "stance": "hold",
+      "cite": "Minn. Stat. § 609.065",
+      "stance": "none",
       "quote": "",
-      "note": "Compare the homicide provision with the cases on retreat and threats of force.",
+      "note": "Searched the site's full copy of the Minnesota Statutes (2026 edition) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. § 609.065 is silent, so court decisions supply the rule. Latest history entry on the site: 1986 c 444.",
       "url": "https://www.revisor.mn.gov/statutes/cite/609.065"
     },
     {
       "state": "MO",
-      "cite": "563.031",
-      "stance": "syg",
-      "quote": "If the person is in any other location such person has the right to be",
-      "note": "Partial code. Verify the introductory language of subsection 3 and paragraph (3) together.",
-      "url": "https://revisor.mo.gov/main/OneSection.aspx?bid=33873&section=563.031"
+      "cite": "Mo. Rev. Stat. § 563.031",
+      "stance": "hold",
+      "quote": "",
+      "note": "The site's Missouri code lacks § 563.031, and the official text could not be reached from the cloud. Check subsection 3 on the revisor's site.",
+      "url": "https://revisor.mo.gov/main/OneSection.aspx?section=563.031"
     },
     {
       "state": "MS",
-      "cite": "97-3-15",
-      "stance": "syg",
-      "quote": "is not engaged in unlawful activity shall have no duty to retreat before using deadly force",
-      "note": "Check subsection (4) against the court's quotation.",
-      "url": "https://courts.ms.gov/images/Opinions/CO162587.pdf#page=5"
+      "cite": "Miss. Code Ann. § 97-3-15(4)",
+      "stance": "hold",
+      "quote": "shall have no duty to retreat before using deadly force under subsection (1)(e) or (f) of this section if the person is in a place where the person has a right",
+      "note": "Site has only the July 2020 historical edition (not the official code). That edition shows no duty to retreat; confirm the current official text.",
+      "url": "https://www.legislature.ms.gov/"
     },
     {
       "state": "MT",
-      "cite": "45-3-110",
+      "cite": "Mont. Code Ann. § 45-3-110",
       "stance": "syg",
-      "quote": "threatened with bodily injury or loss of life has no duty to retreat",
-      "note": "Confirm the full operative section, including the threatened injury requirement.",
-      "url": "https://mca.legmt.gov/bills/2025/mca/title_0450/chapter_0030/part_0010/section_0100/0450-0030-0010-0100.html"
+      "quote": "who is lawfully in a place or location and who is threatened with bodily injury or loss of life has no duty to retreat",
+      "note": "Latest history entry on the site: En. Sec. 1, Ch. 332, L. 2009.",
+      "url": "https://mca.legmt.gov/bills/mca/title_0450/chapter_0030/part_0010/section_0100/0450-0030-0010-0100.html"
     },
     {
       "state": "NC",
-      "cite": "14-51.3",
+      "cite": "N.C. Gen. Stat. § 14-51.3(a)",
       "stance": "syg",
-      "quote": "a person is justified in the use of deadly force and does not have a duty to retreat in any place",
-      "note": "Review the exceptions in § 14-51.4.",
-      "url": "https://library.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_14/GS_14-51.3.html"
+      "quote": "does not have a duty to retreat in any place he or she has the lawful right to be",
+      "note": "Exceptions in § 14-51.4. Latest history entry on the site: 2011-268, s. 1.",
+      "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_14/GS_14-51.3.html"
     },
     {
       "state": "ND",
-      "cite": "12.1-05-07",
+      "cite": "N.D. Cent. Code § 12.1-05-07(2)(b)",
       "stance": "syg",
       "quote": "is not required to retreat within or from any place the individual otherwise is legally allowed to be",
-      "note": "Read the cross-referenced exclusions and the general safe avoidance provision.",
-      "url": "https://ndlegis.gov/prod/cencode/t12-1c05.pdf#page=3"
+      "note": "The section still states a general duty to retreat; subsection 2(b) removes it for an individual who has not provoked the attack. Read the whole section.",
+      "url": "https://ndlegis.gov/cencode/t12-1c05.pdf"
     },
     {
       "state": "NE",
-      "cite": "28-1409",
+      "cite": "Neb. Rev. Stat. § 28-1409(4)(b)",
       "stance": "home",
-      "quote": "avoid the necessity of using such force with complete safety by retreating",
-      "note": "Check the dwelling and workplace exceptions.",
-      "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=s2814009000"
+      "quote": "The actor knows that he can avoid the necessity of using such force with complete safety by retreating",
+      "note": "Retreat is not required in the dwelling or place of work. Latest history entry on the site: R.R.S.1943, § 28-836, (1975).",
+      "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=28-1409"
     },
     {
       "state": "NH",
-      "cite": "627:4",
+      "cite": "N.H. Rev. Stat. Ann. § 627:4(III)(a)",
       "stance": "syg",
-      "quote": "its curtilage, or anywhere he or she has a right to be, and was not the initial aggressor",
-      "note": "Confirm the effective version and the initial aggressor qualification.",
-      "url": "https://gc.nh.gov/rsa/html/lxii/627/627-4.htm"
+      "quote": "he or she is not required to retreat if he or she is within his or her dwelling, its curtilage, or anywhere he or she has a right to be",
+      "note": "The initial-aggressor limit applies. Amended in 2026 (2026, 323:1), effective Jan. 1, 2027; check that change before publishing. Latest history entry on the site: 1971, 518:1. 1981, 347:1, 2. 2010, 361:1. 2011, 268:1, eff. Nov. 13, 2011. 2026, 323:1, eff. Jan. 1, 2027.",
+      "url": "https://gc.nh.gov/rsa/html/LXII/627/627-4.htm"
     },
     {
       "state": "NJ",
-      "cite": "2C:3-4",
+      "cite": "N.J. Stat. Ann. § 2C:3-4(b)(2)(b)",
       "stance": "home",
-      "quote": "the necessity of using such force with complete safety by retreating",
-      "note": "Check the dwelling and public officer exceptions.",
-      "url": "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/2785/2815"
+      "quote": "The actor knows that he can avoid the necessity of using such force with complete safety by retreating",
+      "note": "Dwelling and public-officer exceptions follow. Latest history entry on the site: 1999, c.73.",
+      "url": "https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip"
     },
     {
       "state": "NM",
-      "cite": "UJI 14-5190",
-      "stance": "hold",
+      "cite": "N.M. Stat. Ann. § 30-2-7",
+      "stance": "none",
       "quote": "",
-      "note": "Compare the jury instruction with the homicide statutes.",
-      "url": "https://supremecourt.nmcourts.gov/wp-content/uploads/sites/2/2025/10/UJI-14-5190-NMRA.pdf#page=1"
+      "note": "Searched the site's full copy of the New Mexico Statutes (chapter PDFs saved Oct. 16, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The justifiable homicide section, § 30-2-7, is silent, so court decisions supply the rule. Latest history entry on the site: 1953 Comp., § 40A-2-8, enacted by Laws 1963, ch. 303, § 2-8.",
+      "url": "https://nmonesource.com/nmos/nmsa-unanno/en/nav_date.do"
     },
     {
       "state": "NV",
-      "cite": "200.120",
+      "cite": "Nev. Rev. Stat. § 200.120(2)",
       "stance": "syg",
-      "quote": "A person is not required to retreat before using deadly force as provided in subsection 1",
-      "note": "Check the three statutory conditions.",
-      "url": "https://www.leg.state.nv.us/division/legal/lawlibrary/nrs/NRS-200.html"
+      "quote": "A person is not required to retreat before using deadly force as provided in subsection 1 if the person",
+      "note": "All three conditions in (2)(a)-(c) apply. Latest history entry on the site: 2015, 1781.",
+      "url": "https://www.leg.state.nv.us/NRS/NRS-200.html#NRS200Sec120"
     },
     {
       "state": "NY",
-      "cite": "35.15",
+      "cite": "N.Y. Penal Law § 35.15(2)(a)",
       "stance": "home",
       "quote": "he or she may avoid the necessity of so doing by retreating",
-      "note": "Read the exceptions and the separate rules for enumerated crimes.",
+      "note": "No duty to retreat in the dwelling; separate rules for listed crimes.",
       "url": "https://www.nysenate.gov/legislation/laws/PEN/35.15"
     },
     {
       "state": "OH",
-      "cite": "2901.09",
+      "cite": "Ohio Rev. Code Ann. § 2901.09(B)",
       "stance": "syg",
       "quote": "a person has no duty to retreat before using force in self-defense",
-      "note": "Read the amended text despite the narrower section heading.",
+      "note": "Effective April 6, 2021, despite the section heading. Latest history entry on the site: Effective: April 6, 2021.",
       "url": "https://codes.ohio.gov/ohio-revised-code/section-2901.09"
     },
     {
       "state": "OK",
-      "cite": "21 § 1289.25",
+      "cite": "Okla. Stat. tit. 21, § 1289.25(D)",
       "stance": "syg",
-      "quote": "other place where he or she has a right to be has no duty to retreat",
-      "note": "Check subsection D in the current code.",
-      "url": "https://oklahoma.gov/content/dam/ok/en/osbi/documents/self-defense-act-documents/law-books/OKLAHOMA%20SELF-DEFENSE%20ACT.pdf#page=48"
+      "quote": "who is attacked in any other place where he or she has a right to be has no duty to retreat",
+      "note": "The unlawful-activity limit applies. Latest history entry on the site: Laws 2025, c. 261, § 4, emerg. eff. May 14, 2025.",
+      "url": "https://www.oklegislature.gov/osStatuesTitle.aspx"
     },
     {
       "state": "OR",
-      "cite": "161.219",
-      "stance": "hold",
+      "cite": "Or. Rev. Stat. § 161.219",
+      "stance": "none",
       "quote": "",
-      "note": "Review the related justification sections and Oregon decisions.",
+      "note": "Searched the site's full copy of the Oregon Revised Statutes (2025 edition, current through the 2026 session) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. § 161.219 is silent, so court decisions supply the rule. Latest history entry on the site: 1971 c.743 §23.",
       "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors161.html"
     },
     {
       "state": "PA",
-      "cite": "18 § 505",
+      "cite": "18 Pa.C.S. § 505(b)(2)(ii), (2.3)",
       "stance": "hold",
-      "quote": "no duty to retreat and has the right to stand his ground and use force, including deadly force",
-      "note": "Partial code. Subsection (b)(2.3) is narrower than a general rule. Check the weapon requirement alongside the safe retreat provision.",
-      "url": "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/18/00.005.005.000..HTM"
+      "quote": "the actor knows that he can avoid the necessity of using such force with complete safety by retreating",
+      "note": "Mixed rule: (b)(2)(ii) requires retreat outside the dwelling and workplace, while (b)(2.3) removes it in narrow armed-attack cases. Keep unclassified. Latest history entry on the site: June 28, 2011, P.L.48, No.10, eff. 60 days.",
+      "url": "https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=18&sctn=505"
     },
     {
       "state": "RI",
-      "cite": "11-8-8",
+      "cite": "R.I. Gen. Laws § 11-8-8",
       "stance": "hold",
-      "quote": "no duty on the part of an owner, tenant, or occupier to retreat",
-      "note": "Check changes after 2024. The premises exception does not itself establish the public rule.",
+      "quote": "There shall be no duty on the part of an owner, tenant, or occupier to retreat",
+      "note": "A premises-only rule; the code is otherwise silent and courts set the rule in public places.",
       "url": "https://webserver.rilegislature.gov/Statutes/TITLE11/11-8/11-8-8.htm"
     },
     {
       "state": "SC",
-      "cite": "16-11-440",
+      "cite": "S.C. Code Ann. § 16-11-440(C)",
       "stance": "syg",
-      "quote": "his place of business, has no duty to retreat and has the right to stand his ground",
-      "note": "Confirm the attack and lawful presence requirements.",
-      "url": "https://www.scstatehouse.gov/code/t16c011"
+      "quote": "who is attacked in another place where he has a right to be, including, but not limited to, his place of business, has no duty to retreat",
+      "note": "Latest history entry on the site: 2006 Act No. 379, SECTION 1, eff June 9, 2006.",
+      "url": "https://www.scstatehouse.gov/code/t16c011.php"
     },
     {
       "state": "SD",
-      "cite": "22-18-4.1",
+      "cite": "S.D. Codified Laws § 22-18-4.1",
       "stance": "syg",
       "quote": "does not have a duty to retreat and has the right to stand his or her ground",
-      "note": "Check the location and unlawful activity conditions.",
-      "url": "https://sdlegislature.gov/api/Statutes/22-18-4.1.html"
+      "note": "Check the location and unlawful-activity conditions. Latest history entry on the site: SL 2021, ch 93, § 3.",
+      "url": "https://sdlegislature.gov/Statutes/22-18-4.1"
     },
     {
       "state": "TN",
-      "cite": "39-11-611",
-      "stance": "syg",
-      "quote": "in a place where the person has a right to be has no duty to retreat before threatening or using force",
-      "note": "Verify the current offense exclusions before using the court’s quotation.",
-      "url": "https://old.tncourts.gov/sites/default/files/OpinionsPDFVersion/Majority%20Opinion%20-%20M2024-00446-CCA-R3-CD.pdf#page=17"
+      "cite": "Tenn. Code Ann. § 39-11-611(b)",
+      "stance": "hold",
+      "quote": "is in a place where the person has a right to be has no duty to retreat before threatening or using force",
+      "note": "Site has only the May 2021 historical edition (not the official code). That edition shows no duty to retreat; confirm the current official text.",
+      "url": "https://www.capitol.tn.gov/"
     },
     {
       "state": "TX",
-      "cite": "9.32",
+      "cite": "Tex. Penal Code § 9.32(c)",
       "stance": "syg",
-      "quote": "not required to retreat before using deadly force as described by this section",
-      "note": "Read subsection (c) with the provocation and criminal activity conditions.",
-      "url": "https://tcss.legis.texas.gov/resources/PE/htm/PE.9.htm"
+      "quote": "is not required to retreat before using deadly force as described by this section",
+      "note": "Read with the provocation and criminal-activity conditions. Latest history entry on the site: …235, Sec. 1, eff. Sept. 1, 1995. Acts 2007, 80th Leg., R.S., Ch. 1 (S.B. 378), Sec. 3, eff. September 1, 2007.",
+      "url": "https://statutes.capitol.texas.gov/Docs/PE/htm/PE.9.htm#9.32"
     },
     {
       "state": "UT",
-      "cite": "76-2-402",
+      "cite": "Utah Code Ann. § 76-2-402(4)(a)",
       "stance": "syg",
-      "quote": "an individual does not have a duty to retreat from the force or threatened force described in Subsection",
-      "note": "Check the edition and the lawful presence condition.",
-      "url": "https://le.utah.gov/xcode/Title76/Chapter2/C76-2_1800010118000101.pdf#page=9"
+      "quote": "an individual does not have a duty to retreat from the force or threatened force described in Subsection (2) in a place where that individual has lawfully entered or remained",
+      "note": "Latest history entry on the site: Amended by Chapter 181, 2022 General Session.",
+      "url": "https://le.utah.gov/xcode/Title76/Chapter2/76-2-S402.html"
     },
     {
       "state": "VA",
-      "cite": "Court of Appeals, 0186-09-1",
-      "stance": "hold",
+      "cite": "Va. Code",
+      "stance": "none",
       "quote": "",
-      "note": "Separate defenses with and without fault and check for intervening legislation.",
-      "url": "https://www.vacourts.gov/static/opinions/opncavwp/0186091.pdf#page=5"
+      "note": "Searched the site's full copy of the Code of Virginia (as posted Dec. 7, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The Code is silent, so court decisions supply the rule.",
+      "url": "https://law.lis.virginia.gov/vacode/"
     },
     {
       "state": "VT",
-      "cite": "13 V.S.A. § 2305",
-      "stance": "hold",
+      "cite": "Vt. Stat. Ann. tit. 13, § 2305",
+      "stance": "none",
       "quote": "",
-      "note": "Check the full chapter and decisions before drawing a conclusion from silence.",
-      "url": "https://legislature.vermont.gov/statutes/section/13/053/02305"
+      "note": "Searched the site's full copy of the Vermont Statutes (2026 session) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The justifiable homicide section, § 2305, is silent, so court decisions supply the rule.",
+      "url": "https://legislature.vermont.gov/statutes/fullchapter/13/053"
     },
     {
       "state": "WA",
-      "cite": "9A.16.050",
-      "stance": "hold",
+      "cite": "Wash. Rev. Code § 9A.16.050",
+      "stance": "none",
       "quote": "",
-      "note": "Check related provisions and case law. The homicide statute alone is insufficient.",
+      "note": "Searched the site's full copy of the Revised Code of Washington (current through Dec. 4, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. § 9A.16.050 is silent, so court decisions supply the rule. Latest history entry on the site: 1975 1st ex.s. c 260 § 9A.16.050.",
       "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=9A.16.050"
     },
     {
       "state": "WI",
-      "cite": "939.48",
+      "cite": "Wis. Stat. § 939.48(1m)(ar)",
       "stance": "hold",
-      "quote": "",
-      "note": "Check later changes to the rule on considering retreat at specified premises.",
-      "url": "https://www.wicourts.gov/ca/opinion/DisplayDocument.pdf?content=pdf&seqNo=14164#page=8"
+      "quote": "the court may not consider whether the actor had an opportunity to flee or retreat before he or she used force",
+      "note": "Applies only in the actor's dwelling, vehicle or place of business; the code is otherwise silent. Mixed: keep unclassified. Latest history entry on the site: 2011 a. 94.",
+      "url": "https://docs.legis.wisconsin.gov/document/statutes/939.48"
     },
     {
       "state": "WV",
-      "cite": "55-7-22",
+      "cite": "W. Va. Code § 55-7-22(c)",
       "stance": "hold",
-      "quote": "in a place that is not his or her residence without a duty to retreat",
-      "note": "Check the civil remedy provision against the criminal rule before classifying.",
+      "quote": "A lawful occupant within a home or other place of residence does not have a duty to retreat",
+      "note": "A civil-remedy section; it does not state the criminal rule. Courts set the criminal rule.",
       "url": "https://code.wvlegislature.gov/55-7-22/"
     },
     {
       "state": "WY",
-      "cite": "6-2-602",
+      "cite": "Wyo. Stat. § 6-2-602(e)",
       "stance": "syg",
-      "quote": "in any place where the person is lawfully present shall not have a duty to retreat",
-      "note": "Read the initial aggressor restriction.",
-      "url": "https://statutes.wyoleg.gov/NXT/gateway.dll/2026%20Wyoming%20Statutes/2026%20Titles/261/266/272?f=templates&fn=document-frameset.htm"
+      "quote": "A person who is attacked in any place where the person is lawfully present shall not have a duty to retreat before using reasonable defensive force",
+      "note": "The initial-aggressor limit applies.",
+      "url": "https://wyoleg.gov/statutes/compress/Title06.pdf#page=57"
     }
   ]
 }

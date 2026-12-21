@@ -1,13 +1,432 @@
 {
   "issue": "sogi",
+  "category": "Civil rights",
+  "question": "Does state law bar discrimination based on sexual orientation and gender identity?",
+  "description": "State civil rights acts list the traits on which employers (and usually landlords and businesses open to the public) may not discriminate. Federal law (Bostock v. Clayton County) already bars employment discrimination for both traits; this survey records the state's own code.",
+  "how": "Read the employment provision of the state civil rights act and its definitions. Some states fold gender identity into the definition of sexual orientation (Illinois, Washington) or of sex (Hawaii). A trait named only in a hate-crime or school statute does not count.",
+  "miss": "Check definitions and recent amendments, including removals. Executive orders, agency rules and court readings of \"sex\" are not code text.",
+  "related": [
+    [
+      "2019/17-1618",
+      "Bostock v. Clayton County",
+      "The Court held that firing someone for being gay or transgender is discrimination because of sex under Title VII.",
+      "https://www.law.cornell.edu/supremecourt/text/17-1618"
+    ],
+    [
+      "1995/94-1039",
+      "Romer v. Evans",
+      "The Court struck down a Colorado constitutional amendment that barred laws protecting gay, lesbian and bisexual people from discrimination.",
+      "https://www.law.cornell.edu/supremecourt/text/94-1039"
+    ]
+  ],
   "rows": [
     {
-      "state": "MI",
-      "cite": "37.2202",
+      "state": "AK",
+      "cite": "Alaska Stat. § 18.80.220",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Alaska Statutes (saved Oct. 15, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 18.80.220,, does not name either trait. The state commission reads \"sex\" to include both, but that is not code text.",
+      "url": "https://www.akleg.gov/basis/statutes.asp#18.80.220"
+    },
+    {
+      "state": "AL",
+      "cite": "Ala. Code",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Code of Alabama (read Oct. 16, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, Alabama has no general employment civil rights act; its age-discrimination act, does not name either trait.",
+      "url": "https://alison.legislature.state.al.us/code-of-alabama?section=25-1-21"
+    },
+    {
+      "state": "AR",
+      "cite": "Ark. Code Ann. § 16-123-107",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the November 2020 historical edition (not the official code). That edition does not name either trait; confirm against the official code before marking none.",
+      "url": "https://www.arkleg.state.ar.us/"
+    },
+    {
+      "state": "AZ",
+      "cite": "Ariz. Rev. Stat. § 41-1463",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Arizona Revised Statutes (2026 compilation) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 41-1463,, does not name either trait.",
+      "url": "https://www.azleg.gov/ars/41/01463.htm"
+    },
+    {
+      "state": "CA",
+      "cite": "Cal. Gov. Code § 12940(a)",
       "stance": "both",
-      "quote": "sexual orientation, gender identity or expression, height, weight, or marital status",
-      "note": "Check the employment provision and the definitions separately.",
-      "url": "https://legislature.mi.gov/Laws/MCL?objectName=MCL-37-2202"
+      "quote": "sex, gender, gender identity, gender expression, age, sexual orientation",
+      "note": "Fair Employment and Housing Act. Latest history entry on the site: Amended by Stats. 2024, Ch. 877, Sec. 1. (SB 1100) Effective January 1, 2025.",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=12940"
+    },
+    {
+      "state": "CO",
+      "cite": "Colo. Rev. Stat. § 24-34-402",
+      "stance": "both",
+      "quote": "sex, sexual orientation, gender identity, gender expression",
+      "note": "Colorado Anti-Discrimination Act.",
+      "url": "https://leg.colorado.gov/colorado-revised-statutes"
+    },
+    {
+      "state": "CT",
+      "cite": "Conn. Gen. Stat. §§ 46a-60, 46a-81c",
+      "stance": "both",
+      "quote": "because of the individual's race, color, religious creed, age, sex, gender identity or expression",
+      "note": "Sexual orientation is covered in the separate employment section § 46a-81c. Site copy is revised to Jan. 1, 2025. Latest history entry on the site: 1967, P.A. 426, S. 2.",
+      "url": "https://www.cga.ct.gov/current/pub/chap_814c.htm#sec_46a-60"
+    },
+    {
+      "state": "DC",
+      "cite": "D.C. Code § 2-1402.11",
+      "stance": "both",
+      "quote": "personal appearance, sexual orientation, gender identity or expression",
+      "note": "D.C. Human Rights Act. Latest history entry on the site: Mar. 8, 2006, D.C. Law 16-58, § 2(c), 53 DCR 14.",
+      "url": "https://code.dccouncil.gov/us/dc/council/code/sections/2-1402.11"
+    },
+    {
+      "state": "DE",
+      "cite": "Del. Code Ann. tit. 19, § 711",
+      "stance": "both",
+      "quote": "sex (including pregnancy), sexual orientation, gender identity",
+      "note": "Latest history entry on the site: 19 Del. C. 1953, § 711.",
+      "url": "https://delcode.delaware.gov/title19/c007/index.html"
+    },
+    {
+      "state": "FL",
+      "cite": "Fla. Stat. § 760.10",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Florida Statutes (2026, downloaded Dec. 9, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 760.10,, does not name either trait. Latest history entry on the site: s. 1, ch. 2022-72.",
+      "url": "https://www.flsenate.gov/Laws/Statutes/2026/760.10"
+    },
+    {
+      "state": "GA",
+      "cite": "Ga. Code Ann.",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the 2025 historical edition. No such law appears there, but a 2026 enactment cannot be ruled out.",
+      "url": "https://www.legis.ga.gov/"
+    },
+    {
+      "state": "HI",
+      "cite": "Haw. Rev. Stat. § 378-2(a)(1)",
+      "stance": "both",
+      "quote": "Because of race, sex including gender identity or expression, sexual orientation, age",
+      "note": "Gender identity is folded into \"sex\". Latest history entry on the site: am L 2020, c 19, §6.",
+      "url": "https://data.capitol.hawaii.gov/hrscurrent/"
+    },
+    {
+      "state": "IA",
+      "cite": "Iowa Code § 216.6",
+      "stance": "so",
+      "quote": "because of the age, race, creed, color, sex, sexual orientation, national origin, religion, or disability",
+      "note": "Gender identity was removed from the Iowa Civil Rights Act in 2025 (effective July 1, 2025). Check the definitions in § 216.2. Latest history entry on the site: 2025 Acts, ch 1, §8, 9.",
+      "url": "https://www.legis.iowa.gov/docs/code/216.6.pdf"
+    },
+    {
+      "state": "ID",
+      "cite": "Idaho Code § 67-5909",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Idaho Code (saved Oct. 17, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 67-5909,, does not name either trait. Latest history entry on the site: am. 2005, ch. 278, sec. 4, p. 872.].",
+      "url": "https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH59/SECT67-5909/"
+    },
+    {
+      "state": "IL",
+      "cite": "775 ILCS 5/1-103(O-1)",
+      "stance": "both",
+      "quote": "\"Sexual orientation\" means actual or perceived heterosexuality, homosexuality, bisexuality, or gender-related identity",
+      "note": "The Human Rights Act defines sexual orientation to include gender-related identity; employment is in § 2-102. Latest history entry on the site: …\"Reproductive health decisions\" means a person's decisions regarding the person's use of: contraception.",
+      "url": "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=077500050K1-103"
+    },
+    {
+      "state": "IN",
+      "cite": "Ind. Code § 22-9-1-2",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Indiana Code (2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 22-9-1-2,, does not name either trait. Latest history entry on the site: P.L.83-2026, SEC.1.",
+      "url": "https://iga.in.gov/ic/2026/Title_22/Article_9/Chapter_1.pdf"
+    },
+    {
+      "state": "KS",
+      "cite": "Kan. Stat. Ann. § 44-1009",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Kansas Statutes (saved Dec. 14-15, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 44-1009,, does not name either trait. The state commission reads \"sex\" to include both, but that is not code text. Latest history entry on the site: L. 1999, ch. 32, § 2.",
+      "url": "https://www.ksrevisor.gov/statutes/chapters/ch44/044_010_0009.html"
+    },
+    {
+      "state": "KY",
+      "cite": "KRS 344.040",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Kentucky Revised Statutes (December 12, 2026 edition) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, KRS 344.040,, does not name either trait.",
+      "url": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49405"
+    },
+    {
+      "state": "LA",
+      "cite": "La. Rev. Stat. § 23:332",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Louisiana Revised Statutes (partial; fetched by Nov. 11, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 23:332,, does not name either trait. The code on the site is partial, but the employment provision is present. Latest history entry on the site: Acts 2025, No. 100, §2.",
+      "url": "https://legis.la.gov/Legis/LawSearch.aspx"
+    },
+    {
+      "state": "MA",
+      "cite": "Mass. Gen. Laws ch. 151B, § 4(1)",
+      "stance": "both",
+      "quote": "because of the race, color, religious creed, national origin, sex, gender identity, sexual orientation",
+      "note": "",
+      "url": "https://malegislature.gov/Laws/GeneralLaws/Chapter151B/Section4"
+    },
+    {
+      "state": "MD",
+      "cite": "Md. Code Ann., State Gov't § 20-606",
+      "stance": "both",
+      "quote": "marital status, sexual orientation, gender identity, genetic information",
+      "note": "",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsg&section=20-606&enactments=false"
+    },
+    {
+      "state": "ME",
+      "cite": "Me. Rev. Stat. tit. 5, § 4572(1)(A)",
+      "stance": "both",
+      "quote": "because of race or color, sex, sexual orientation or gender identity",
+      "note": "Maine Human Rights Act. Latest history entry on the site: …c. 293, Pt. B, §2 (AMD). PL 2021, c. 366, §5 (AMD). PL 2021, c. 476, §1 (AMD). PL 2025, c. 269, §1 (AMD).",
+      "url": "https://legislature.maine.gov/legis/statutes/5/title5sec4572.html"
+    },
+    {
+      "state": "MI",
+      "cite": "Mich. Comp. Laws § 37.2202",
+      "stance": "both",
+      "quote": "sexual orientation, gender identity or expression, height, weight",
+      "note": "Elliott-Larsen Civil Rights Act, amended 2023. Latest history entry on the site: Am. 2023, Act 31, Eff. Feb. 13, 2024.",
+      "url": "https://legislature.mi.gov/Laws/MCL?objectName=mcl-37-2202"
+    },
+    {
+      "state": "MN",
+      "cite": "Minn. Stat. § 363A.08",
+      "stance": "both",
+      "quote": "because of race, color, creed, religion, national origin, sex, gender identity, marital status",
+      "note": "Sexual orientation appears in the same list. Gender identity was listed separately in 2023. Latest history entry on the site: 2026 c 88 art 1 s 196.",
+      "url": "https://www.revisor.mn.gov/statutes/cite/363A.08"
+    },
+    {
+      "state": "MO",
+      "cite": "Mo. Rev. Stat. § 213.055",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Revised Statutes of Missouri (downloaded Dec. 12-13, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 213.055,, does not name either trait. The Missouri code on the site is incomplete, but chapter 213 is present.",
+      "url": "https://revisor.mo.gov/main/OneSection.aspx?section=213.055"
+    },
+    {
+      "state": "MS",
+      "cite": "Miss. Code Ann.",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the July 2020 historical edition (not the official code). No such law appears there; confirm against the official code before marking none.",
+      "url": "https://www.legislature.ms.gov/"
+    },
+    {
+      "state": "MT",
+      "cite": "Mont. Code Ann. § 49-2-303",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Montana Code Annotated (2025, saved Oct. and Dec. 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 49-2-303,, does not name either trait. Latest history entry on the site: amd. Sec. 2, Ch. 205, L. 2011.",
+      "url": "https://mca.legmt.gov/bills/mca/title_0490/chapter_0020/part_0030/section_0030/0490-0020-0030-0030.html"
+    },
+    {
+      "state": "NC",
+      "cite": "N.C. Gen. Stat. § 143-422.2",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the North Carolina General Statutes (through the 2026 session) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, the Equal Employment Practices Act policy in § 143-422.2,, does not name either trait. Latest history entry on the site: 2017-4, s. 1.",
+      "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_143/GS_143-422.2.html"
+    },
+    {
+      "state": "ND",
+      "cite": "N.D. Cent. Code § 14-02.4-03",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the North Dakota Century Code (updated Sept. 15, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 14-02.4-03,, does not name either trait.",
+      "url": "https://ndlegis.gov/cencode/t14c02.4.pdf"
+    },
+    {
+      "state": "NE",
+      "cite": "Neb. Rev. Stat. § 48-1104",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Nebraska Revised Statutes (retrieved Dec. 14, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 48-1104,, does not name either trait. Latest history entry on the site: Laws 2025, LB150, § 79.",
+      "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=48-1104"
+    },
+    {
+      "state": "NH",
+      "cite": "N.H. Rev. Stat. Ann. § 354-A:7(I)",
+      "stance": "both",
+      "quote": "For an employer, because of the age, sex, gender identity, race, color, marital status",
+      "note": "Paragraph I also bars denial of these rights on account of sexual orientation. Latest history entry on the site: …108:12. 2006, 181:2, eff. Jan. 1, 2007. 2018, 176:5, eff. July 8, 2018. 2019, 332:22, eff. Oct. 15, 2019.",
+      "url": "https://gc.nh.gov/rsa/html/XXXI/354-A/354-A-7.htm"
+    },
+    {
+      "state": "NJ",
+      "cite": "N.J. Stat. Ann. § 10:5-12(a)",
+      "stance": "both",
+      "quote": "affectional or sexual orientation, gender identity or expression",
+      "note": "Law Against Discrimination. Latest history entry on the site: 2025, c.307, s.7.",
+      "url": "https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip"
+    },
+    {
+      "state": "NM",
+      "cite": "N.M. Stat. Ann. § 28-1-7(A)",
+      "stance": "both",
+      "quote": "sex, sexual orientation, gender, gender identity",
+      "note": "Human Rights Act. Latest history entry on the site: 2024, ch. 21, § 5.",
+      "url": "https://nmonesource.com/nmos/nmsa-unanno/en/nav_date.do"
+    },
+    {
+      "state": "NV",
+      "cite": "Nev. Rev. Stat. § 613.330",
+      "stance": "both",
+      "quote": "sex, sexual orientation, gender identity or expression",
+      "note": "Latest history entry on the site: 2017, 1862, 2103.",
+      "url": "https://www.leg.state.nv.us/NRS/NRS-613.html#NRS613Sec330"
+    },
+    {
+      "state": "NY",
+      "cite": "N.Y. Exec. Law § 296(1)(a)",
+      "stance": "both",
+      "quote": "citizenship or immigration status, sexual orientation, gender identity or expression",
+      "note": "Human Rights Law.",
+      "url": "https://www.nysenate.gov/legislation/laws/EXC/296"
+    },
+    {
+      "state": "OH",
+      "cite": "Ohio Rev. Code Ann. § 4112.02",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Ohio Revised Code (saved Oct. 15, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 4112.02,, does not name either trait. Latest history entry on the site: Effective: April 6, 2023.",
+      "url": "https://codes.ohio.gov/ohio-revised-code/section-4112.02"
+    },
+    {
+      "state": "OK",
+      "cite": "Okla. Stat. tit. 25, § 1302",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Oklahoma Statutes (saved Oct. 15, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 1302,, does not name either trait. Latest history entry on the site: Laws 2011, c. 270, § 3, eff. Nov. 1, 2011.",
+      "url": "https://www.oklegislature.gov/osStatuesTitle.aspx"
+    },
+    {
+      "state": "OR",
+      "cite": "Or. Rev. Stat. § 659A.030(1)(a)",
+      "stance": "both",
+      "quote": "because of an individual’s race, color, religion, sex, sexual orientation, gender identity",
+      "note": "Latest history entry on the site: 2025 c.125 §1.",
+      "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors659A.html"
+    },
+    {
+      "state": "PA",
+      "cite": "43 P.S. § 955",
+      "stance": "hold",
+      "quote": "",
+      "note": "The Pennsylvania Human Relations Act is unconsolidated and is not in the site's Pennsylvania code. Its text is not known to name either trait (the commission reads \"sex\" to include both by regulation), but check the official text.",
+      "url": "https://www.palegis.us/statutes/unconsolidated"
+    },
+    {
+      "state": "RI",
+      "cite": "R.I. Gen. Laws § 28-5-7(1)(i)",
+      "stance": "both",
+      "quote": "To refuse to hire any applicant for employment because of his or her race or color, religion, sex, sexual orientation, gender identity or expression",
+      "note": "",
+      "url": "https://webserver.rilegislature.gov/Statutes/TITLE28/28-5/28-5-7.htm"
+    },
+    {
+      "state": "SC",
+      "cite": "S.C. Code Ann. § 1-13-80",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the South Carolina Code (saved Oct. 14, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 1-13-80,, does not name either trait. Latest history entry on the site: 2018 Act No. 244 (H.3865), SECTION 4, eff May 17, 2018.",
+      "url": "https://www.scstatehouse.gov/code/t1c013.php"
+    },
+    {
+      "state": "SD",
+      "cite": "S.D. Codified Laws § 20-13-10",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the South Dakota Codified Laws (saved Oct. 14, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 20-13-10,, does not name either trait. Latest history entry on the site: SL 2020, ch 70, § 2.",
+      "url": "https://sdlegislature.gov/Statutes/20-13-10"
+    },
+    {
+      "state": "TN",
+      "cite": "Tenn. Code Ann. § 4-21-401",
+      "stance": "hold",
+      "quote": "",
+      "note": "Site has only the May 2021 historical edition (not the official code). No such law appears there; confirm against the official code before marking none.",
+      "url": "https://www.capitol.tn.gov/"
+    },
+    {
+      "state": "TX",
+      "cite": "Tex. Lab. Code § 21.051",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Texas statutes (downloaded Dec. 7, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, Labor Code § 21.051,, does not name either trait. Latest history entry on the site: Acts 1993, 73rd Leg., ch. 269, Sec. 1, eff. Sept. 1, 1993.",
+      "url": "https://statutes.capitol.texas.gov/Docs/LA/htm/LA.21.htm#21.051"
+    },
+    {
+      "state": "UT",
+      "cite": "Utah Code Ann. § 34A-5-106",
+      "stance": "both",
+      "quote": "sexual orientation, or gender identity",
+      "note": "Utah Antidiscrimination Act (2015). Read the religious exemptions. Latest history entry on the site: Amended by Chapter 330, 2016 General Session.",
+      "url": "https://le.utah.gov/xcode/Title34A/Chapter5/34A-5-S106.html"
+    },
+    {
+      "state": "VA",
+      "cite": "Va. Code § 2.2-3905",
+      "stance": "both",
+      "quote": "sex, sexual orientation, gender identity, marital status",
+      "note": "Virginia Values Act, effective July 1, 2020. Latest history entry on the site: 2024, cc. 266, 334.",
+      "url": "https://law.lis.virginia.gov/vacode/2.2-3905/"
+    },
+    {
+      "state": "VT",
+      "cite": "Vt. Stat. Ann. tit. 21, § 495",
+      "stance": "both",
+      "quote": "sex, sexual orientation, gender identity, ancestry",
+      "note": "",
+      "url": "https://legislature.vermont.gov/statutes/fullchapter/21/005"
+    },
+    {
+      "state": "WA",
+      "cite": "Wash. Rev. Code § 49.60.040(29)",
+      "stance": "both",
+      "quote": "\"Sexual orientation\" means heterosexuality, homosexuality, bisexuality, and gender expression or identity",
+      "note": "Employment is in § 49.60.180, which lists sexual orientation as defined here. Latest history entry on the site: Rem. Supp. 1949 § 7614-22.",
+      "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=49.60.040"
+    },
+    {
+      "state": "WI",
+      "cite": "Wis. Stat. § 111.36(1)(d)",
+      "stance": "so",
+      "quote": "because of the individual’s sexual orientation",
+      "note": "Wisconsin's act names sexual orientation but not gender identity. Latest history entry on the site: 1993 a. 427.",
+      "url": "https://docs.legis.wisconsin.gov/document/statutes/111.36"
+    },
+    {
+      "state": "WV",
+      "cite": "W. Va. Code § 16B-17-9",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the West Virginia Code (saved Oct. 14, 2026) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 16B-17-9,, does not name either trait.",
+      "url": "https://code.wvlegislature.gov/16B-17-9/"
+    },
+    {
+      "state": "WY",
+      "cite": "Wyo. Stat. § 27-9-105",
+      "stance": "none",
+      "quote": "",
+      "note": "Searched the site's full copy of the Wyoming Statutes (2026 Budget Session) for \"sexual orientation\" and \"gender identity\"; the terms appear only in hate-crime, education or similar laws. The employment provision, § 27-9-105,, does not name either trait.",
+      "url": "https://wyoleg.gov/statutes/compress/Title27.pdf#page=141"
     }
   ]
 }

@@ -287,7 +287,7 @@
   function viewData() {
     app().innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     Promise.all([loadGlobal('downloads', 'DOWNLOADS').catch(() => ({})), loadGlobal('feeds', 'FEEDS').catch(() => null)]).then(([D, F]) => {
-      if (!/^#\/data/.test(location.hash)) return;
+      if (!/^#\/data/.test(window.lcRoute())) return;
       const DF = D.files || D, ver = D.version || '', vdate = D.date ? new Date(D.date + 'T12:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
       const ttl = 'Lex Constitutio open data: Supreme Court cases, overruled precedents, Term trends and constitutional law article metadata';
       const cite = `Lex Constitutio, ${ttl} (version ${ver}, ${vdate}), https://lexconstitutio.com/#/data`;
@@ -512,11 +512,11 @@
   let trailTimer = 0;
   function recordTrail() {
     clearTimeout(trailTimer);
-    const h = location.hash, seg = h.replace(/^#\/?/, '').split('?')[0].split('/')[0];
+    const h = window.lcRoute(), seg = h.replace(/^#\/?/, '').split('?')[0].split('/')[0];
     if (!seg || !Object.hasOwn(KINDS, seg) || (['code', 'circuit'].includes(seg) && !documentKey(h)) || store.get(TOFF, false)) return;
     let tries = 0;
     const attempt = () => {
-      if (location.hash !== h || store.get(TOFF, false)) return;
+      if (window.lcRoute() !== h || store.get(TOFF, false)) return;
       const t = document.querySelector('#app .bk-home b')?.textContent || document.querySelector('#app h1')?.textContent;
       if (!t || /^loading/i.test(t.trim())) { if (++tries < 8) trailTimer = setTimeout(attempt, 400); return; }
       if (seg === 'search' && !/[?&](q|topic|j)=/.test(h)) return;   // an unfiltered article list is not worth remembering
@@ -531,11 +531,11 @@
   const BASE_TITLE = document.title;
   function zoteroMeta() {
     document.querySelectorAll('[data-zt]').forEach(n => n.remove());
-    const h = location.hash, m = /^#\/(article|case|book)\/([^?]+)/.exec(h);
+    const h = window.lcRoute(), m = /^#\/(article|case|book)\/([^?]+)/.exec(h);
     if (!m) { if (!/^#\/(doctrines|statutes)\/[^?]/.test(h)) document.title = BASE_TITLE; return; }   // doctrine and statute pages set their own
     let tries = 0;
     const attempt = () => {
-      if (location.hash !== h) return;
+      if (window.lcRoute() !== h) return;
       const id = decodeURIComponent(m[2]), D = window.CL_DATA;
       const rec = m[1] === 'article' ? D && D.articles.find(x => x.id === id) : m[1] === 'book' ? window.BOOKS && window.BOOKS.books.find(x => x.id === id) : window.SCOTUS && window.SCOTUS.cases.find(x => x.id === id);
       if (!rec) { if (++tries < 12) setTimeout(attempt, 400); return; }
@@ -598,7 +598,7 @@
 
   /* ---------------------------------------------------------------- feed links on list pages */
   function decorateFeeds() {
-    const h = location.hash.replace(/^#\/?/, ''), seg = h.split('?')[0].split('/')[0];
+    const h = window.lcRoute().replace(/^#\/?/, ''), seg = h.split('?')[0].split('/')[0];
     const head = document.querySelector('#app .page-head') || (seg === 'author' ? document.querySelector('#app .article h1') : null);   // author pages have no page-head
     if (!head || document.querySelector('#app .rc-feedlink')) return;
     let f = null, label = '';
@@ -668,9 +668,9 @@
         <p class="muted-line" style="font-size:12px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index${stage < 2 ? '…' : '.'}</p>`;
     };
     draw(0);
-    const tok = location.hash;
+    const tok = window.lcRoute();
     loadXL().then(X => {
-      if (location.hash !== tok) return;
+      if (window.lcRoute() !== tok) return;
       const mine = X.caseOf.get(a.id);
       if (mine && mine.size) {
         const shared = new Map();
@@ -679,7 +679,7 @@
       }
       draw(1);
       return ftDecade(decadeOf(a)).then(F => {
-        if (location.hash !== tok) return;
+        if (window.lcRoute() !== tok) return;
         const r = F[a.id]; if (!r) return;
         const mineCited = new Set((r.a || []).map(x => x[0])), mineBy = new Set(r.b || []);
         for (const id of mineCited) bump(id, 5, 'cites');
@@ -688,7 +688,7 @@
         const top = [...cand].sort((x, y) => y[1].s - x[1].s).slice(0, 40).map(x => A.get(x[0]));
         const decs = [...new Set(top.map(decadeOf))].slice(0, 3);
         return Promise.all(decs.map(ftDecade)).then(() => {
-          if (location.hash !== tok) return;
+          if (window.lcRoute() !== tok) return;
           const FT = window.FT_ART || {};
           if (mineBy.size) for (const b of top) { const rb = FT[b.id]; if (!rb) continue; let n = 0; for (const x of rb.b || []) if (mineBy.has(x)) n++; if (n) { bump(b.id, Math.min(6, n * 2), 'citer'); cand.get(b.id).why.citer = n; } }
         });
@@ -728,10 +728,10 @@
   // article pages: cases often cited with the ones this article's footnotes cite, that it does not cite itself
   function alsoForArticle(el, caseIds) {
     if (!el || !caseIds.length) return;
-    const route = location.hash;
+    const route = window.lcRoute();
     Promise.all([loadGlobal('caseindex', 'CASE_INDEX'), loadGlobal('overruled', 'OVERRULED'), loadGlobal('precedents-index', 'PRECEDENTS_INDEX').catch(() => [])]).then(([ix, O, PI]) => {
-      if (location.hash !== route) return;
-      alsoInto(el, caseIds, caseIndex(ix), ovIndex(O), PI || [], () => location.hash !== route || !document.body.contains(el),
+      if (window.lcRoute() !== route) return;
+      alsoInto(el, caseIds, caseIndex(ix), ovIndex(O), PI || [], () => window.lcRoute() !== route || !document.body.contains(el),
         { who: 'the cases it cites', hClass: '', max: 10, intro: 'Supreme Court cases that the cases this article cites also cite, are cited with, or are cited by, and that the article itself does not cite. Leads for further reading, not omissions.' });
     }).catch(() => {});
   }

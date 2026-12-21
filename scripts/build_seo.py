@@ -1,10 +1,8 @@
-"""Real URLs for search engines (roadmap B1): static stub pages, sitemaps and robots.txt.
+"""Build crawler-visible records, an HTML directory, sitemaps and robots.txt.
 
-Every page of the app lives under a #/ hash route, so search engines see one page. This writes a small static page for
-each Supreme Court case (docs/case/<id>/index.html), doctrine (docs/doctrines/<id>/), statute page (docs/statutes/<id>/)
-and law review article (docs/article/<id>/; title, authors, journal and year only, never the abstract) with its own
-title, description, canonical link and a short visible text, then hands the reader to the app: docs/stub.js moves the
-address to the matching #/ route and loads the app in place. Old #/ links keep working unchanged.
+Serve doctrine and statute pages as static HTML. The Worker renders case and
+article records from JSON shards. Both load the app at the original pathname.
+Use --stubs only when replacing the Worker with static files.
 
 Descriptions use public-domain text only (the Court's own holding on supremecourt.gov, or the U.S. Reports syllabus or
 headnotes); cases without one get a plain description from the name, citation and year. Oyez text (CC BY-NC) and
@@ -77,6 +75,43 @@ def bucket(cid, n=256):
     return format(h % n, '02x')
 
 
+def directory(groups, keep):
+    """Give every record a stable, ordinary link within two hops of /browse/."""
+    e = html.escape
+    def emit(path, title, body):
+        markup = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                  '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                  f'<title>{e(title)} | Lex Constitutio</title>'
+                  f'<link rel="canonical" href="{SITE}/{path}/">'
+                  '<link rel="stylesheet" href="/browse.css"></head><body><main>'
+                  '<nav><a href="/">Lex Constitutio</a> / <a href="/browse/">Browse the index</a></nav>'
+                  f'<h1>{e(title)}</h1>{body}</main></body></html>\n')
+        write(f'{DOCS}/{path}/index.html', markup, keep)
+
+    sections = []
+    for key, label, rows in groups:
+        links = []
+        rows.sort(key=lambda row: (row[1].casefold(), row[0]))
+        for start in range(0, len(rows), 250):
+            chunk = rows[start:start+250]
+            number = start // 250 + 1
+            path = f'browse/{key}/{number}'
+            span = f'{cut(chunk[0][1], 36)} – {cut(chunk[-1][1], 36)}'
+            links.append(f'<li><a href="/{path}/">{e(span)}</a></li>')
+            items = ''.join(f'<li><a href="/{url}/">{e(name)}</a></li>' for url, name in chunk)
+            pager = []
+            if start:
+                pager.append(f'<a href="/browse/{key}/{number-1}/">← Previous</a>')
+            if start+250 < len(rows):
+                pager.append(f'<a href="/browse/{key}/{number+1}/">Next →</a>')
+            emit(path, f'{label} · {number}', f'<p>{e(span)}</p><ol start="{start+1}">{items}</ol><nav>{" · ".join(pager)}</nav>')
+        sections.append(f'<section><h2>{label} ({len(rows):,})</h2><ol>{"".join(links)}</ol></section>')
+    emit('browse', 'Browse the index', '<p>Choose an alphabetical range to open a list of records.</p>' + ''.join(sections))
+    for p in glob.glob(f'{DOCS}/browse/*/*/index.html'):
+        if os.path.normpath(p) not in keep:
+            os.remove(p)
+
+
 def main():
     e = html.escape
     stubs = '--stubs' in sys.argv
@@ -87,6 +122,7 @@ def main():
         sums.update(load_assign(p))
     keep, urls, changed = set(), {'cases': [], 'doctrines': [], 'statutes': [], 'articles': []}, 0
 
+    case_names = {}
     for cid, name, cit, year, *_ in CI['n']:
         blocks = sums.get(cid) or []
         pd = None
@@ -96,6 +132,7 @@ def main():
                 break
         when = f' ({year})' if year else ''
         title = f'{name}, {cit}{when}' if cit else f'{name}{when}'
+        case_names[cid] = title
         lead = f'{name}, {cit + ", " if cit else ""}a Supreme Court decision{" of " + str(year) if year else ""}.'
         desc = cut(pd[2], 155) if pd else cut(lead + ' Summary, opinion text, citing decisions and related scholarship.', 155)
         body = (f'<h1>{e(name)}</h1><p>Supreme Court of the United States{", " + e(cit) if cit else ""}{", " + str(year) if year else ""}.</p>'
@@ -106,10 +143,17 @@ def main():
             changed += write(f'{DOCS}/{path}/index.html', page(path, title + ' | Lex Constitutio', desc, f'#/case/{cid}', body), keep)
         urls['cases'].append(path)
 
+    def related(ids):
+        links = [f'<li><a href="/case/{cid}/">{e(case_names[cid])}</a></li>'
+                 for cid in ids if cid in case_names][:12]
+        return '<h2>Related Supreme Court cases</h2><ul>' + ''.join(links) + '</ul>' if links else ''
+
+    details = {d['id']: d for d in load_js('docs/data/doctrines.js')['d']}
     D = load_js('docs/data/doctrines-index.js')
     for did, name, _g, _desc, ncases, narts, *_ in D["d"]:
         desc = f'{name}: the leading Supreme Court cases ({ncases:,}) and law review articles ({narts:,}) on this doctrine, with its timeline and camps.'
         body = f'<h1>{e(name)}</h1><p>{ncases:,} Supreme Court cases and {narts:,} law review articles.</p>'
+        body += f'<p>{e(_desc)}</p>' + related(row[0] for row in details[did]['cases'])
         path = f'doctrines/{did}'
         changed += write(f'{DOCS}/{path}/index.html', page(path, f'{name} | Lex Constitutio', desc, f'#/doctrines/{did}', body), keep)
         urls['doctrines'].append(path)
@@ -119,6 +163,10 @@ def main():
         n = len(st.get('cases') or [])
         desc = f'{st["n"]}: what it provides, a link to its text, and the {n:,} Supreme Court case{"" if n == 1 else "s"} on this site that turned on it.'
         body = f'<h1>{e(st["n"])}</h1><p>A federal statute, with {n:,} Supreme Court case{"" if n == 1 else "s"} that interpreted or reviewed it.</p>'
+        source = st.get('link') or {}
+        if (source.get('url') or '').startswith('https://'):
+            body += f'<p><a href="{e(source["url"])}">{e(source.get("label") or "Read the statute")}</a></p>'
+        body += related(st.get('cases') or [])
         path = f'statutes/{st["id"]}'
         changed += write(f'{DOCS}/{path}/index.html', page(path, f'{st["n"]} | Lex Constitutio', desc, f'#/statutes/{st["id"]}', body), keep)
         urls['statutes'].append(path)
@@ -142,6 +190,12 @@ def main():
             changed += write(f'{DOCS}/{path}/index.html', page(path, f'{title} | Lex Constitutio', desc, f'#/article/{a["id"]}', body), keep)
         urls['articles'].append(path)
 
+    directory([
+        ('doctrines', 'Constitutional doctrines', [('doctrines/' + d[0], d[1]) for d in D['d']]),
+        ('statutes', 'Federal statutes', [('statutes/' + st['id'], st['n']) for st in ST['statutes']]),
+        ('cases', 'Supreme Court cases', [('case/' + cid, title) for cid, title in case_names.items()]),
+        ('articles', 'Law review articles', [('article/' + a['id'], a['t']) for a in A['articles']])
+    ], keep)
     for kind, shards in seo.items():
         os.makedirs(f'{DOCS}/data/seo/{kind}', exist_ok=True)
         for k, recs in shards.items():
@@ -158,7 +212,7 @@ def main():
     os.makedirs(f'{DOCS}/sitemaps', exist_ok=True)
     files = []
     head = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    main_urls = [f'{SITE}/']
+    main_urls = [f'{SITE}/', f'{SITE}/browse/']
     for kind, paths in urls.items():
         allu = (main_urls if kind == 'doctrines' else []) + [f'{SITE}/{p}/' for p in paths]
         for k in range(0, len(allu), 45000):
