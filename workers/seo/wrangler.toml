@@ -1,0 +1,11 @@
+# Deployed by .github/workflows/workers-deploy.yml when this folder changes on main (needs the CLOUDFLARE_API_TOKEN
+# repository secret). Keep the routes in step with the dashboard (Settings > Domains & Routes).
+name = "lex-seo"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+account_id = "5d339fcdb789be4d924f0d7dfc5ef5eb"
+workers_dev = false
+routes = [
+  { pattern = "lexconstitutio.com/case/*", zone_name = "lexconstitutio.com" },
+  { pattern = "lexconstitutio.com/article/*", zone_name = "lexconstitutio.com" },
+]

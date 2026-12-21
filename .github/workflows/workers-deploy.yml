@@ -1,0 +1,48 @@
+# Deploys the Cloudflare Workers in workers/<name>/ (each folder has its own wrangler.toml) when they change on main,
+# or by hand (Actions > Deploy Workers > Run workflow). Needs the repository secret CLOUDFLARE_API_TOKEN (a token made
+# from the "Edit Cloudflare Workers" template, plus Account > D1 > Edit); without it the job only reports that it skipped.
+name: Deploy Workers
+on:
+  push:
+    branches: [main]
+    paths: ['workers/**', '.github/workflows/workers-deploy.yml']
+  workflow_dispatch:
+    inputs:
+      worker:
+        description: 'Folder under workers/ to deploy (blank: all)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: workers-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAVE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && 'yes' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: No token yet
+        if: env.HAVE_TOKEN != 'yes'
+        run: echo "CLOUDFLARE_API_TOKEN is not set; nothing deployed."
+      - uses: actions/setup-node@v4
+        if: env.HAVE_TOKEN == 'yes'
+        with:
+          node-version: '22'
+      - name: Deploy
+        if: env.HAVE_TOKEN == 'yes'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ONLY: ${{ github.event.inputs.worker }}
+        run: |
+          set -e
+          for d in workers/*/; do
+            n=$(basename "$d")
+            [ -f "$d/wrangler.toml" ] || continue
+            if [ -n "$ONLY" ] && [ "$ONLY" != "$n" ]; then continue; fi
+            echo "::group::deploy $n"
+            (cd "$d" && npx --yes wrangler@4 deploy)
+            echo "::endgroup::"
+          done

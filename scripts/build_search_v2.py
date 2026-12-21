@@ -27,7 +27,7 @@ import collections, glob, json, os, re, shutil, sys, unicodedata
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 D = os.path.join(ROOT, 'docs', 'data')
 OUT = os.path.join(D, 'sx')
-SHARDS = 512
+SHARDS = 4096
 BLOCK = 64
 
 # ---------------------------------------------------------------- text (mirror of app-search.js)
