@@ -212,9 +212,12 @@
     const root = panel.querySelector('.op-reader');
     // "cited at this page": the pages later Supreme Court decisions pin-cite most (data/key-passages, build_key_passages.py)
     const dec = Math.floor((parseInt(String(c.y || '').slice(0, 4), 10) || 0) / 10) * 10;
-    if (dec && ctx.loadScriptOnce && /^(\d{4}|scdb)\//.test(c.id || '')) ctx.loadScriptOnce(`data/key-passages/${dec}.js`).catch(() => {}).then(() => {
+    if (dec && ctx.loadScriptOnce && /^(\d{4}(-\d{4})?|scdb)\//.test(c.id || '')) ctx.loadScriptOnce(`data/key-passages/${dec}.js`).catch(() => {}).then(() => {
       const k = (window.KEY_PASSAGES || {})[c.id];
-      if (!k || !k.g || !k.g.length || !root.isConnected) return;
+      if (!k || !root.isConnected) return;
+      // the most-cited pages and passages box (app-flags.js) sits just above the text, closed so the opinion starts near the top
+      if (window.LexFlags && LexFlags.keyPassagesEl && !document.getElementById('case-keyp')) root.insertBefore(LexFlags.keyPassagesEl(c, k), root.querySelector('.rev-wrap') || root.querySelector('.op-text'));
+      if (!k.g || !k.g.length) return;
       const by = new Map(k.g.map(([p, n]) => [String(p), n]));
       root.querySelectorAll('.op-text .op-pg').forEach(el => {
         const n = by.get(el.dataset.pg);

@@ -208,7 +208,12 @@
       };
       draw();
     });
-    keyPassages(c, box, alive);
+    // the most-cited passages sit with the opinion (app-opinion.js); a case with no Opinion tab shows them at the top of
+    // its Citations tab instead, so the Overview opens on the summary
+    if (!(window.LC_OPINION && window.LC_OPINION.has(c.id))) {
+      const cp = document.querySelector('#case-article [data-panel="citations"]');
+      if (cp) keyPassages(c, cp, alive);
+    }
   }
 
   /* Key pages and passages (data/key-passages.js, scripts/build_key_passages.py): the pages of this decision that later
@@ -216,25 +221,32 @@
   // [kind, justice] of the opinion a quotation comes from (build_key_passages.py)
   const who = ([k, j]) => k === 'majority' ? 'Opinion of the Court' : k === 'dissent' ? (j ? `Justice ${j}, dissenting` : 'A dissent')
     : k === 'concurrence' ? (j ? `Justice ${j}, concurring` : 'A concurrence') : (j ? `Justice ${j}, concurring or dissenting in part` : 'An opinion concurring or dissenting in part');
-  function keyPassages(c, after, alive) {
+  // the box itself, for a case and its KEY_PASSAGES record (also drawn in the opinion reader, app-opinion.js)
+  function keyPassagesEl(c, k) {
+    const el = document.createElement('details');
+    el.id = 'case-keyp'; el.className = 'lcf-keyp';
+    // page numbers link into the Opinion tab; a case with no opinion text on the site has nowhere to link them to
+    const linked = !!(window.LC_OPINION && window.LC_OPINION.has(c.id));
+    const page = p => linked ? `<a href="#/case/${c.id}?tab=opinion&pg=${p}">page ${p}</a>` : `page ${p}`;
+    const many = n => `${n} later decision${n === 1 ? '' : 's'}`;
+    const nq = (k.q || []).length, ng = (k.g || []).length;
+    const count = [nq ? `${nq} passage${nq === 1 ? '' : 's'}` : '', ng ? `${ng} page${ng === 1 ? '' : 's'}` : ''].filter(Boolean).join(', ');
+    el.innerHTML = `<summary><h3>Most-cited pages and passages</h3>${count ? `<span class="m">${count}</span>` : ''}</summary>
+        ${ng ? `<p class="lcf-keyp-pages">Later Supreme Court decisions pin-cite ${k.g.map(([p, n]) => `${page(p)} <span class="m" title="${esc(many(n))}">(${n})</span>`).join(', ')}.</p>` : ''}
+        ${nq ? `<ol class="lcf-keyp-q">${k.q.map(([q, n, p, , w]) => `<li><blockquote>“${esc(q)}”</blockquote><div class="m">${w ? `<b class="lcf-keyp-who${w[0] === 'majority' ? '' : ' sep'}">${esc(who(w))}</b> · ` : ''}Quoted in ${esc(many(n))}${p ? ` · ${page(p)}` : ''}</div></li>`).join('')}</ol>` : ''}
+        <p class="m">Counted from later majority opinions that cite this case. Each passage is labelled with the opinion it comes from; read it in context before relying on it.</p>`;
+    return el;
+  }
+  // into: element the box goes at the top of (the Citations tab of a case with no opinion text)
+  function keyPassages(c, into, alive) {
     // one file per decade of decisions (data/key-passages/<decade>.js), so a case page loads only its own decade
     const dec = Math.floor((+c.y || 0) / 10) * 10;
     const loaded = keyPassages.done || (keyPassages.done = new Set());
     (!dec ? Promise.resolve() : loaded.has(dec) ? Promise.resolve() : loadScript(`data/key-passages/${dec}.js`).then(() => loaded.add(dec)))
       .catch(() => {}).then(() => window.KEY_PASSAGES || {}).then(K => {
       const k = (K || {})[c.id];
-      if (!alive() || !k || document.getElementById('case-keyp')) return;
-      // a details box, closed on phones so the case tabs stay near the top of the page
-      const el = document.createElement('details');
-      el.id = 'case-keyp'; el.className = 'lcf-keyp';
-      el.open = !matchMedia('(max-width: 720px)').matches;
-      const pg = p => `#/case/${c.id}?tab=opinion&pg=${p}`;
-      const many = n => `${n} later decision${n === 1 ? '' : 's'}`;
-      el.innerHTML = `<summary><h3>Most-cited pages and passages</h3></summary>
-        ${k.g.length ? `<p class="lcf-keyp-pages">Later Supreme Court decisions pin-cite ${k.g.map(([p, n]) => `<a href="${pg(p)}" title="${esc(many(n))}">page ${p}</a> <span class="m">(${n})</span>`).join(', ')}.</p>` : ''}
-        ${k.q.length ? `<ol class="lcf-keyp-q">${k.q.map(([q, n, p, , w]) => `<li><blockquote>“${esc(q)}”</blockquote><div class="m">${w ? `<b class="lcf-keyp-who${w[0] === 'majority' ? '' : ' sep'}">${esc(who(w))}</b> · ` : ''}Quoted in ${esc(many(n))}${p ? ` · <a href="${pg(p)}">page ${p}</a>` : ''}</div></li>`).join('')}</ol>` : ''}
-        <p class="m">Counted from later majority opinions that cite this case. Each passage is labelled with the opinion it comes from; read it in context before relying on it.</p>`;
-      after.insertAdjacentElement('afterend', el);
+      if (!alive() || !k || !into.isConnected || document.getElementById('case-keyp')) return;
+      into.insertBefore(keyPassagesEl(c, k), into.firstChild);
     });
   }
 
@@ -345,6 +357,6 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
   const ccFlagOf = id => ccMap ? ccMap.get(String(id)) || '' : '';
-  window.LexFlags = { flags, flagOf, badge, decorate, mountCase, keyPassages, viewFollowing, report, followCount, FLAG, ccFlags, ccFlagOf, CC_FLAG,
+  window.LexFlags = { flags, flagOf, badge, decorate, mountCase, keyPassages, keyPassagesEl, viewFollowing, report, followCount, FLAG, ccFlags, ccFlagOf, CC_FLAG,
     _test: { changes, snapshot, atRiskHtml } };
 })();

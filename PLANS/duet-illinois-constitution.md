@@ -1,5 +1,8 @@
 # Illinois Constitution, linked to the Illinois Supreme Court decisions
 
+> Retired 2026-12-21: the separate `#/state-constitution` page and its menu item are gone; the Illinois Constitution is read in
+> the state code reader (`#/code/ilcons`) and the old links redirect there. See `PLANS/duet-il-constitution-dedupe.md`.
+
 Storyboard state-constitutions item, Illinois first. Built in Claude Duet on 2026-12-19; branch `duet/illinois-constitution`,
 stacked on `duet/state-cases-pilot` (PR #50), so it merges after #50.
 
