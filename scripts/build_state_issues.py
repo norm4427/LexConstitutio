@@ -3,7 +3,7 @@
 Each state's stance in data/state_issues.json names the code sections it rests on and a short quotation from each.
 This script checks every one against the statute text the site serves (R2 bucket "statutes"): the section must exist,
 must not be repealed, and the quotation must appear in its text word for word (spacing and curly quotes aside).
-A state whose sections fail the check is dropped from the map (left unclassified) and reported.
+If a check fails, report the problems and preserve the last successful map.
 
 It then adds, for each classified state, the federal court of appeals decisions that cite those sections (the
 citing references built by build_usc_cites.py), and for each circuit the decisions in docs/data/circuit-index that
@@ -12,7 +12,7 @@ cite the issue's leading Supreme Court cases ("anchors").
 Usage:  python scripts/build_state_issues.py            (cache under data/raw/state_issues/)
         python scripts/build_state_issues.py --check    (verify only, write nothing)
 """
-import gzip, html, json, os, re, sys, time, urllib.request, glob, datetime
+import gzip, html, json, os, re, sys, time, urllib.request, urllib.parse, glob, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'data', 'state_issues.json')
@@ -58,6 +58,8 @@ def fetch(path):
                 f.write(b)
             return b.decode('utf-8')
         except urllib.error.HTTPError as e:
+            if e.code == 403:
+                raise
             if e.code == 404:
                 return None
             err = e
@@ -177,8 +179,16 @@ def main():
             if not J:
                 problems.append(f'{iid} {a}: no code on the site')
                 continue
+            none = any(st['id'] == sid and st.get('none') for st in I['st'])
+            if not secs and not none:
+                problems.append(f'{iid} {a}: positive stance without statutory evidence')
+                continue
             rows, ok = [], True
             for t, k, q in secs:
+                if not norm(q) or t not in {title['t'] for title in J.get('titles', [])}:
+                    problems.append(f'{iid} {a}: missing quote or wrong title {t}/{k}')
+                    ok = False
+                    break
                 s = section(t, k)
                 if not s:
                     problems.append(f'{iid} {a}: {t}/{k} not found'); ok = False; break
@@ -232,6 +242,8 @@ def main():
         print(f'{iid}: {len(o["s"])} states classified; ' + ', '.join(f'{x["id"]} {sum(1 for v in o["s"].values() if v[0] == x["id"])}' for x in I['st']))
     for p in problems:
         print('  !', p)
+    if problems:
+        raise SystemExit(f'{len(problems)} survey check(s) failed. No output written.')
     if check:
         return
     D = {'built': datetime.date.today().isoformat(), 'cats': S['cats'], 'issues': out_issues, 'states': states, 'circuits': CIR_STATES}
@@ -241,5 +253,4 @@ def main():
 
 
 if __name__ == '__main__':
-    import urllib.parse
     main()

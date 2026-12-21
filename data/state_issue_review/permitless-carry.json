@@ -1,0 +1,39 @@
+{
+  "issue": "permitless-carry",
+  "rows": [
+    {
+      "state": "AZ",
+      "cite": "13-3102",
+      "stance": "yes",
+      "quote": "if the person is under twenty-one years of age",
+      "note": "Read the prohibited conduct and exceptions with the Arizona Senate brief. A licensing procedure alone cannot establish a requirement.",
+      "url": "https://www.azleg.gov/ars/13/03102.htm",
+      "context": "https://azleg.gov/Briefs/Senate/ARIZONA%27S%20CONCEALED%20CARRY%20LAWS%202022.PDF#page=1"
+    },
+    {
+      "state": "FL",
+      "cite": "790.01",
+      "stance": "yes",
+      "quote": "Is not licensed under s. 790.06, but otherwise satisfies the criteria for receiving and maintaining such a license",
+      "note": "Read paragraph (1)(b) alongside (1)(a) and the eligibility provisions.",
+      "url": "https://www.flsenate.gov/Laws/Statutes/2026/790.01"
+    },
+    {
+      "state": "TX",
+      "cite": "46.02",
+      "stance": "yes",
+      "quote": "at the time of the offense: (A) is younger than 21 years of age",
+      "note": "Review the full offense and exceptions with the DPS summary. Do not infer a universal age rule or permission from this clause alone.",
+      "url": "https://tcss.legis.texas.gov/resources/PE/pdf/PE.46.pdf#page=5",
+      "context": "https://www.dps.texas.gov/section/training-operations-tod/firearm-carry-act"
+    },
+    {
+      "state": "VT",
+      "stance": "yes",
+      "cite": "Vermont legislative research, common firearms questions",
+      "quote": "",
+      "url": "https://legislature.vermont.gov/Documents/2018/WorkGroups/Senate%20Judiciary/Bills/S.221/S.221~Erik%20Fitzpatrick~Common%20Gun%20and%20Firearms%20Questions~2-22-2018.pdf#page=2",
+      "note": "Manual lead only. The legislative research answers the permit question for Vermont. Recheck amendments and restrictions before publication. Silence in a keyword search cannot establish this result."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "issue": "age-verification",
+  "rows": [
+    {
+      "state": "TX",
+      "cite": "129B.002",
+      "stance": "law",
+      "quote": "shall use reasonable age verification methods as described by Section 129B.003",
+      "note": "Check the threshold and which entities are covered. Do not infer current enforceability.",
+      "url": "https://statutes.capitol.texas.gov/Docs/CP/htm/CP.129B.htm"
+    }
+  ]
+}
