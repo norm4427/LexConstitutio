@@ -618,13 +618,30 @@
     return `${au ? au + ', ' : ''}${a.t}, ${a.v ? a.v + ' ' : ''}${ABBR[a.j] || journalById[a.j]?.name || ''} ${a.fp ? a.fp + ' ' : ''}${a.y ? '(' + a.y + ')' : ''}.`.replace(/\s+\./, '.');
   }
 
-  function viewArticle(id) {
-    const a = byId.get(id);
+  /* Fast first view of an article page. The full page waits for data/articles.js (about 11 MB gzipped, a minute on a slow
+     phone connection); a small file, data/art/<xx>.js (scripts/build_article_shards.py), holds the article's own record,
+     its citation percentile and more by its first author, so the page is drawn at once. viewArticle draws it again with
+     related articles when the list arrives. The file is picked by the FNV-1a hash of the id, as in the build script. */
+  const articleShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
+  function articlePreview(id, token) {
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading the article…</p></div>';
+    const k = articleShard(id);
+    loadData('art/' + k, 'ART_S_' + k).then(D => {
+      const r = D && D[id];
+      if (!r || token !== routeToken || haveArticles) return;
+      const a = Object.assign({ a: [], tp: [], kw: [] }, r);
+      a._t = a.t.toLowerCase();
+      viewArticle(id, a);
+    }).catch(() => {});   // no small file: the spinner stays until the full list arrives
+  }
+  function viewArticle(id, pre) {
+    const a = pre || byId.get(id);
     if (!a) return viewNotFound();
     const j = journalById[a.j];
-    const rel = related(a);
-    const moreBy = a.a.length ? (authorIndex.get(normName(a.a[0]))?.items || []).filter(b => b !== a).slice(0, 4) : [];
-    app.innerHTML = `<div class="fade-in"><div class="article">
+    const rel = pre ? [] : related(a);
+    const moreBy = pre ? (a._mb || []).map(([bid, t, bj, y]) => ({ id: bid, t, j: bj, y }))
+      : a.a.length ? (authorIndex.get(normName(a.a[0]))?.items || []).filter(b => b !== a).slice(0, 4) : [];
+    app.innerHTML = `<div class="${pre ? '' : 'fade-in'}"><div class="article"${pre ? ' id="art-preview" aria-busy="true"' : ''}>
       <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="${hashFor('search', { j: a.j })}">${esc(j?.name)}</a>${a.y ? `<span>/</span><span>${a.y}</span>` : ''}</div>
         <h1>${esc(a.t)}</h1>
@@ -696,7 +713,7 @@
         el.hidden = false;
       }).catch(() => {});
     }
-    if (window.LexResearch) LexResearch.relatedArticles(a, document.getElementById('art-related'));   // shared cases, topics and citers (app-research.js)
+    if (window.LexResearch && !pre) LexResearch.relatedArticles(a, document.getElementById('art-related'));   // shared cases, topics and citers (app-research.js)
     document.getElementById('article-csl').onclick = () => LexResearch.downloadArticles([a]);
     let mode = 'bb';
     app.querySelectorAll('[data-cite]').forEach(b => b.addEventListener('click', () => {
@@ -4912,6 +4929,17 @@
       || (seg[1] && ['guide', 'doctrines'].includes(seg[0]))
       || (seg[0] === 'syllabi' && parseInt(seg[2], 10) > 0)
       || (path === 'corner/constitution' && params.get('c'));
+    // an article page draws at once from its own small file and is drawn again in full when the article list arrives
+    if (seg[0] === 'article' && !haveArticles) {
+      const token = routeToken, id = decodeURIComponent(seg.slice(1).join('/'));
+      articlePreview(id, token);
+      ensureArticles(true).then(() => { if (token === routeToken) viewArticle(id); }).catch(() => {
+        if (token !== routeToken || document.getElementById('art-preview')) return;
+        app.innerHTML = '<div class="prose"><h1>Could not load articles</h1><button class="btn btn-primary" id="retry-load">Try again</button></div>';
+        document.getElementById('retry-load').onclick = route;
+      });
+      return;
+    }
     if ((full && !haveArticles) || (refs && !haveRefs)) {
       const token = routeToken;
       app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading articles…</p></div>';
