@@ -12,7 +12,7 @@ from executive_sources import BASE, CACHE, get, volumes
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs/data"
-OUT = DATA / "executive"
+OUT = ROOT / "site-data/executive"
 REVIEW = ROOT / "data/executive"
 IA = "https://archive.org/download/op-atty-gen/"
 pymupdf.TOOLS.mupdf_display_errors(False)

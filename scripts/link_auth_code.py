@@ -1,6 +1,6 @@
 """Points the U.S. Code sections and federal court rules on case pages' Authorities tabs at the site's own statute pages
 (#/code/<title>/<section>) instead of Cornell LII. Adds "code": "<title>/<section>" to each usc / rule item in
-docs/data/auth/<docket>.js whose section is in the current Code outlines; items that are not (repealed or renumbered
+site-data/auth/<docket>.js whose section is in the current Code outlines; items that are not (repealed or renumbered
 sections, ranges such as "42 U.S.C. § 1395-1395lll", misprints) keep their Cornell link. Idempotent.
 
     python scripts/link_auth_code.py                 # outlines from docs/data/usc/t*.js (the PC's local copy)
@@ -11,7 +11,7 @@ build_authorities.py runs it after writing the files.
 import glob, json, os, re, sys, collections
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-AUTH = os.path.join(ROOT, 'docs', 'data', 'auth')
+AUTH = os.path.join(ROOT, 'site-data', 'auth')
 USC = sys.argv[sys.argv.index('--usc') + 1] if '--usc' in sys.argv else os.path.join(ROOT, 'docs', 'data', 'usc')
 # Cornell rule set -> the site's title and key prefix (scripts/build_uscode.py: 28a holds App, Civil, Evid; 18a Crim)
 RULES = {'frap': '28a/App-', 'frcp': '28a/Civil-', 'fre': '28a/Evid-', 'frcrmp': '18a/Crim-'}

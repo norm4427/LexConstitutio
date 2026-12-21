@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1977-20"]=[{"id":"ct-76673781","t":"A Decade of Nondegradation Policy in Congress and the Courts: The Erratic Pursuit of Clean Air and Clean Water","a":["Hines"],"j":"x-iowalrev","v":62}];

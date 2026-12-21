@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/IV-2.4"]=[["2366442","1974-05-23","Davenport v. Apportionment Commission","65 N.J. 125",2,1,3,"Under Art. IV, § 2, ¶ 4 two members of the General Assembly shall be elected in each Assembly district."]];

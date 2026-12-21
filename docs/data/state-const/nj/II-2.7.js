@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/II-2.7"]=[["6250264","2022-02-03","In the Matter of Establishment of Congressional Districts by the New Jersey Redistricting Commission (086587)","",2,1,0,"Plaintiffs filed their complaint directly with this Court, pursuant to Article II, Section 2, Paragraph 7 of the Constitution."]];

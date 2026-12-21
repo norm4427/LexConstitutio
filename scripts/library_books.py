@@ -14,8 +14,8 @@ Text Creation Partnership's Evans collection (Evans-TCP, Phase I, released under
 repositories on GitHub and cached in data/raw/library/tcp/; letters the transcribers could not read are shown as ◊) and
 single Wikisource pages.
 Output, one small file per part so the reader loads only what is read:
-  docs/data/lib/<id>.js        window.LIB_BOOKS[id] = {id, title, author, year, src, srcName, license, toc: [[title, words], ...]}
-  docs/data/lib/<id>-<n>.js    window.LIB_CHS['<id>-<n>'] = {id, n, t, b: [[kind, text], ...]}  kind: 'h' heading, 'p' paragraph
+  site-data/lib/<id>.js        window.LIB_BOOKS[id] = {id, title, author, year, src, srcName, license, toc: [[title, words], ...]}
+  site-data/lib/<id>-<n>.js    window.LIB_CHS['<id>-<n>'] = {id, n, t, b: [[kind, text], ...]}  kind: 'h' heading, 'p' paragraph
   docs/data/lib-index.js       window.LIB_INDEX = [{id, title, author, year, corner, chapters, words, srcName}, ...]
 Run from the repo root:  python scripts/library_books.py [book id ...]
 """
@@ -23,7 +23,7 @@ import html, json, os, re, sys, time, urllib.parse, urllib.request
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
 RAW = 'data/raw/library'
-OUT = 'docs/data/lib'
+OUT = 'site-data/lib'
 WIKISOURCE = [
     # id, title, author, year, Wikisource root page, Originalist's Corner source id it stands for ('' if none)
     ('story', 'Commentaries on the Constitution of the United States', 'Joseph Story', '1833',

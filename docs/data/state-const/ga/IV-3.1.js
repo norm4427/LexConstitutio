@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/IV-3.1"]=[["5748447","2006-03-27","Service Employees International Union v. Perdue","280 Ga. 379",13,5,4,"They alleged that the amendments to OCGA § 45-20-2 (15) violate Art. IV, Sec. Ill, Par. I (b) of the Ga. Const, of 1983, which provides, in its entirety, that"]];

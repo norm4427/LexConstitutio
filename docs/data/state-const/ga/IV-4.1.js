@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/IV-4.1"]=[["1329953","1998-09-14","Smith v. Farm & Home Life Insurance","269 Ga. 709",1,1,0,"Id., Art. IV, Sec. IV, Par. I (emphasis supplied)."]];

@@ -1,9 +1,9 @@
 """Clause drafting history: Articles I-VII (1787 Convention) and Amendments I-X (Bill of Rights, 1788-1791).
 
 Reads:
-  - scripts/clause_history.json: curated 1787 Convention events citing Madison's notes in docs/data/lib/madison-<part>.js
-    and cross-linked to the same day in Farrand's Records (docs/data/lib/farrand-1-2.js).
-  - scripts/bor_history.json: curated Bill of Rights events citing Elliot's Debates (docs/data/lib/elliot-debates-<n>.js),
+  - scripts/clause_history.json: curated 1787 Convention events citing Madison's notes in site-data/lib/madison-<part>.js
+    and cross-linked to the same day in Farrand's Records (site-data/lib/farrand-1-2.js).
+  - scripts/bor_history.json: curated Bill of Rights events citing Elliot's Debates (site-data/lib/elliot-debates-<n>.js),
     Annals of Congress Vol. 1 (data/raw/bor/annals_00gale.txt, IA debatesandproce00galegoog), Journal of the First Session
     of the Senate (data/raw/bor/senate_journal_1789.txt, IA journalfirstses00senagoog; 1789 long s matched character for
     character), and the ratified text in docs/data/constitution.js.
@@ -15,7 +15,7 @@ Run from the repo root:  python scripts/build_clause_history.py          (add --
 import json, os, re, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIB = os.path.join(ROOT, 'docs', 'data', 'lib')
+LIB = os.path.join(ROOT, 'site-data', 'lib')
 RAW_BOR = os.path.join(ROOT, 'data', 'raw', 'bor')
 RAW_IA = os.path.join(ROOT, 'data', 'raw', 'library', 'ia')
 QMAX = 480          # longer excerpts are verified whole, then shown cut at a word with an ellipsis

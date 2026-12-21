@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/I-6"]=[["1378507","1975-09-26","Ravenel v. Dekle","265 S.C. 364",1,1,2,"Ravenel relies in part on Article I, section 6 of the State Constitution that provides, inter alia, “(temporary absence from the State shall not forfeit a residence once obtained.”"]];

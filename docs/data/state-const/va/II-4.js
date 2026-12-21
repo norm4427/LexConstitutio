@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/II-4"]=[["10856262","2026-05-08","Scott v. McDougle","",3,1,0,"The express recognition of the General Assembly’s power to determine the time and manner of conducting elections is found in Article II, Section 4 of the Virginia Constitution."]];

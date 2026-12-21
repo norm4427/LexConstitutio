@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/XII-2"]=[["1225443","1978-07-25","Coleman v. Pross","219 Va. 143",1,1,5,"Section 2 of Article XII of the 1971 Constitution has eliminated voter approval as a prerequisite to a constitutional convention."]];

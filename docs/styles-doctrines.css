@@ -281,7 +281,7 @@
 .am-jump .am-dot { width: 7px; height: 7px; }
 .am-jump:hover { border-color: var(--am); color: var(--ink); }
 .am-later { margin: 18px 0 0; padding: 10px 14px; border-left: 3px solid var(--line-2); font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
-.am-later a { color: var(--accent); white-space: nowrap; }
+.am-later a { color: var(--accent); }
 .am-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @media (max-width: 760px) {
   .am-sides, .am-row { grid-template-columns: 1fr; }

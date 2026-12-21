@@ -10,7 +10,7 @@ Records already on the site keep every field added since (free copies, abstracts
 WordPress excerpts that share no distinctive word with the title are dropped (some sites' excerpts belong to another post).
 Re-runnable. Run from the repo root:  python scripts/merge_new.py   (then build_court_articles.py, retopic.py, ...)
 """
-import collections, json, os, re, sys
+import collections, json, os, re, sys, urllib.parse
 
 sys.path.insert(0, 'scripts')
 from titlecase import titlecase
@@ -70,6 +70,18 @@ def fix_years(arts):
     return fixed
 
 
+def unlink_questia(arts):
+    """Questia closed in December 2020, so its links are dead: such an article keeps its record but links to a Google Scholar
+    search for its title (the page then hides the "View at" button), or to its PDF when it has one."""
+    n = 0
+    for a in arts:
+        if 'questia.com' in (a.get('u') or ''):
+            last = (a.get('a') or [''])[0].split()
+            a['u'] = 'https://scholar.google.com/scholar?q=' + urllib.parse.quote(f'"{a["t"]}" ' + (last[-1] if last else ''))
+            n += 1
+    return n
+
+
 def main():
     head, d = load('docs/data/articles.js')
     _, n = load('data/raw/new_articles.js')
@@ -117,6 +129,7 @@ def main():
     # it (a rebuild can number the ids differently: build_new_openalex.py in the cloud, build.ps1 on the PC)
     kept += [a for a in prev.values() if (a['j'], a['t'].lower()) not in seen]
     print(f'years corrected from the volume: {fix_years(kept)}')
+    print(f'dead Questia links replaced: {unlink_questia(base + kept)}')
     counts = collections.Counter(a['j'] for a in kept)
     journals = [j for j in d['journals'] if j['id'] not in new_ids]
     for j in n['journals']:

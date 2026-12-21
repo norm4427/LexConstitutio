@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1979-18"]=[{"id":"ct-4ef13b8c","t":"Federal Courts & Federal Rights","a":["Young"],"j":"x-brooklynlrev","v":45},{"id":"ct-ce7afae9","t":"The Fraud Exception to Discharge Under the New Bankruptcy Code","a":["Zaretsky"],"j":"x-ambankruptcylj","v":53}];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/I-21"]=[["9434922","2023-10-24","Garnett v. State","",2,1,0,"For 22 Article I, § 20, the Delaware right to bear arms, and Article I, § 21, the Delaware Equal Rights Amendment, are the later additions."]];

@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1978-18"]=[{"id":"ct-5715779d","t":"Negotiable Instruments: The Bank Customer's Ability to Prevent Payment on Various Forms of Checks","a":["George Wallach"],"j":"x-indlrev","v":11},{"id":"ct-a52cdfd7","t":"Article I, Section 5: Congress' Power to Expel—An Exercise in Self-Restraint","a":["Bowman","Bowman"],"j":"x-syracuselrev","v":29}];

@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1931-9"]=[{"id":"ct-fc322947","t":"Damages in Contract at Common Law","a":["Washington"],"j":"x-lqrev","v":47},{"id":"ct-288f5bac","t":"The Treasury, 1660–1714","a":["Gill"],"j":"x-enghistrev","v":46}];

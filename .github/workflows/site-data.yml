@@ -1,0 +1,29 @@
+# Copies the big public-domain folders of the site to Cloudflare R2 when they change on main (scripts/r2_site_data.py).
+# Uses the repository secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT. Can also be run by hand.
+name: Site data to R2
+on:
+  push:
+    branches: [main]
+    paths: ['site-data/**', 'scripts/r2_site_data.py', '.github/workflows/site-data.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-data
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            site-data
+            scripts
+          filter: blob:none
+      - run: pip install -q boto3
+      - run: python scripts/r2_site_data.py
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

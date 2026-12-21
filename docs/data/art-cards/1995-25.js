@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1995-25"]=[{"id":"ct-59b62eb8","t":"The Dormant Indian Commerce Clause","a":["Clinton"],"j":"x-connlrev","v":27},{"id":"ct-e19eb5ec","t":"The Maryland Mill Act, 1669-1766: Economic Policy and the Confiscatory Redistribution of Private Property","a":["John F. Hart"],"j":"x-amjlegalhist","v":39}];

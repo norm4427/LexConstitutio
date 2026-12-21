@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/V-7"]=[["1282476","1995-11-15","Joint Legislative Committee for Judicial Screening Ex Rel. McConnell v. Huff","320 S.C. 241",2,1,3,"The Court of Appeals became a constitutional court in 1985. S.C. Const. article V, § 7."]];

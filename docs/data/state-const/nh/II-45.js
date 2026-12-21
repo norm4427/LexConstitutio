@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nh/II-45"]=[["8089244","1981-06-23","Opinion of the Justices","121 N.H. 552",1,1,15,"Under our constitution, all bills, N.H. CONST, pt. 2, art. 44, or resolutions, N.H. CONST, pt. 2, art. 45, must be presented to the executive for his approval and are therefore subject to his veto."]];

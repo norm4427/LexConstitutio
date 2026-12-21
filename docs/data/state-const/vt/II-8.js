@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["vt/II-8"]=[["2314828","1991-08-09","Rowe v. Brown","157 Vt. 373",2,1,23,"An examination of the legislative history of the statutory scheme in question reveals an intention by the legislature to give meaning to Chapter I, Article 6 and Chapter II, § 8 of the Vermont Constitution."]];

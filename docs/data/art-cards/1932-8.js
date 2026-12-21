@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1932-8"]=[{"id":"ct-7e87107c","t":"The Right to a Public Trial","a":["Radin"],"j":"x-templq","v":6},{"id":"ct-6742e6c5","t":"The Exposure of Children and Greek Ethics.","a":["A. Cameron"],"j":"x-classicalrev","v":46}];

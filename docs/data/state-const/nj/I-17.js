@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/I-17"]=[["2061165","1971-03-01","Perlmutter v. DeRowe","58 N.J. 5",1,1,1,"Eor our purposes, however, we need not go back of our Constitution of 1844 which prohibited such imprisonment “in any action, or-on any judgment founded upon contract, unless in cases of fraud; * * Art. I, par. 17."]];

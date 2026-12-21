@@ -15,16 +15,31 @@ On main now:
   marijuana survey review (not published: it waits for the PC quote check).
 - Duet #141-#145: acts of Congress, state session laws (35 state codes), the 29 U.S.C. 701-718 outline fix and the shorter storyboard.
 
-**The Acts of Congress pages are hidden on the live site** until their data is on the statutes mirror. On the main PC:
-1. `python scripts/build_uscode.py`, then its usual upload; check `#/code/29/701`.
-2. `python scripts/build_acts.py --strict`, then `--upload`.
-3. `python scripts/build_state_acts.py --check`, then `--upload`.
-4. `python scripts/state_session_laws.py --check`, then `--upload`, then `python scripts/r2_statutes_sync.py data`.
-5. In `docs/app.js` set `window.LEX_ACTS_OFF = false`, stamp, fix_text, push, and look at `#/acts`, `#/act/pl-92-318/title-ix`, `#/acts/states`, `#/state-laws/tx`.
-The federal pages were checked at 1280 and 375 px with data built from the site's own Code text. The state acts and
-session law pages were checked with Iowa only.
+The Acts of Congress, state acts and session law pages are live (turned on Dec 21 from the PC): Code rebuilt, data on
+`r2:statutes/usc/`, all 21 `main` names in `data/acts/aliases.json` checked against the Popular Name Table
+(uscode.house.gov/popularnames/popularnames.pdf). Session laws read history lines in 35 states; a citation with a misprinted year
+is skipped. Coverage is thin for West Virginia (12% of sections) and Pennsylvania (33%), which each page says.
 
 Local preview only: acts records load from `docs/data/usc/acts/` when `window.USC_ACTS_LOCAL` is set to that path.
+
+## Dec 21, 2026 · State constitutions: citing decisions (Claude)
+
+The nine constitutions with state court data (IL MA NH VT NJ VA GA SC DE) list the state high court's decisions on each
+section: a "State court decisions" tab and a short list under the text, with the citing sentence
+(`build_state_const_cites.py`, `docs/data/state-const/`, 11,237 decisions, 16,463 section citations). State case pages link
+the provisions they name to those sections. Section numbers change meaning over time, so citations of older constitutions
+and of articles renumbered since are left out (`FROM`, `CUTS`, `GRACE` in the script).
+
+Open, needs the PC:
+- South Carolina arts. VI and XVII in the reader (`sccons`) are wrong: the Tocqueville dataset files most of article VI under
+  article XVII and gives several sections the text of local amendments. `tocqueville_adapter.py` now takes both articles
+  from the legislature's own copy (`data/state-const/sc-1895.json`). To publish: `build_state_codes.py sc`, then
+  `build_uscode.py --refresh-headings`, `build_usc_cites.py --add-states sc`, `check_code_release.py`,
+  `r2_statutes_sync.py`; check `#/code/sccons/XVII-3` ("Divorces") and `VI-3` ("Dual office holding"). Then
+  `build_state_const_cites.py --keys --build sc`, so article VI's decisions appear, and commit. The rebuild also drops
+  "| PDF | Word" from article headings.
+- Georgia provision tags on case pages: scanned "Par. Ill" had been read as ¶ I. Fixed in `build_state_cases.py` and in the
+  published index (368 decisions); `flags.json` on the PC still has the old values until `--flag ga` runs again.
 
 ## Dec 21, 2026 · Duet PC steps run (Claude, on the PC)
 
@@ -34,7 +49,7 @@ Done and pushed:
   `r2:opinions/state/op/`, citing lists on `r2:opinions/state/cite/` (`r2_opinions_sync.py state-cite`, gitignored);
   decade indexes in `docs/data/state-court-index/`. Fixed after hand checks: federal "art. I, § 8" read as the state's;
   CourtListener's duplicate records of one decision (about 10,300) merged. Illinois Constitution text re-checked against
-  ilga.gov (all pages same); `il-cites.js` built.
+  ilga.gov (all pages same).
 - #54 U.S. Code search: index on R2, merged, data branch deleted. #44 Federal Register on R2, data branch deleted, eCFR
   status from the real CFR date (11 parts pending: `ecfr_refresh.py --update --publish` not run).
 - #58 statute history pilot on R2 (data branch deleted); the full Code run is not started.
@@ -50,11 +65,8 @@ Done and pushed:
 - Found and fixed: a rebase left half-done on Dec 19 had the checkout on a detached HEAD, so the daily circuit and media
   jobs committed there and nothing was pushed for two days. Its autostash is kept as a stash entry.
 
-Journals (#42/#60): harvested the 16 own-site journals; Wayne, NYU JLPP and Kansas JLPP gave 0 pages, Federal Courts
-L. Rev. 0 articles. `merge_new.py` added what is checked so far; 345 articles wait for the local-model relevance check
-(`local_llm_relevance.py`, log `data/raw/lrc/relevance_wave2.log`); when it finishes, run `merge_new.py`,
-`build_crosslinks.py`, `fulltext_cites.py build`, `site_stats.py`, `build_seo.py`, stamp, fix_text, commit, and delete
-`duet/journals-wave2-data`. 671 new articles have no citation count yet (`cite_lookup.py`).
+Journals (#42/#60): the wave 2 relevance check finished; 209 articles added with citation counts (43,342 in the index).
+Wayne, NYU JLPP and Kansas JLPP gave 0 pages, Federal Courts L. Rev. 0 articles. `merge_new.py` now replaces dead Questia links.
 
 ## Dec 15, 2026: the owner is away from the PC for a few weeks (from Dec 16)
 

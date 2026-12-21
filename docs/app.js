@@ -48,8 +48,10 @@
   /* ------------------------------------------------------------ indexes */
   const topicCount = preview.topicCount;
   const byDecade = {};
-  let articles = [], minYear = 9999, maxYear = 0, HISTO_START;
+  let articles = [], minYear = 9999, maxYear = 0;
   const byId = new Map(), authorIndex = new Map();
+  // big folders of public-domain files that are too large for GitHub Pages (site-data/ in the repo, scripts/r2_site_data.py)
+  const bulkUrl = path => 'https://opinions.lexconstitutio.com/site/' + path;
   const normName = s => s.toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim();
   let haveRefs = false, haveArticles = false;
 
@@ -98,14 +100,76 @@
     haveRefs = true;
     if (!full) return;
     window.CL_DATA = source;
-    HISTO_START = Math.max(minYear, 1950);
     // impact: citation percentile among articles from the same decade that have citation data
     for (const a of articles) if (a.c != null && a.y) (byDecade[Math.floor(a.y / 10) * 10] ||= []).push(a);
-    for (const list of Object.values(byDecade)) {
+    rankDecades(byDecade);
+    haveArticles = true;
+  }
+  /* Browsing without data/articles.js (11 MB gzipped). data/art-browse.js holds each article's journal, year, topics and
+     citations, enough to filter, count and sort all of them; what a card shows comes from data/art-cards/<year>-<n>.js,
+     loaded for the articles on screen; data/art-authors.js adds the authors (scripts/build_browse.py). The three views that
+     use it (viewSearch, viewAuthor, viewImpact) read index(), which is the full list once that has loaded. A search by
+     words, clause or unread articles needs the full list. */
+  let browse = null;
+  const index = () => haveArticles || !browse ? { articles, minYear, maxYear, byDecade, authorIndex, aliases: window.CL_DATA?.authorAliases || {} } : browse;
+  function canBrowse(seg, params) {
+    if (seg === 'search') return !['q', 'clause'].some(k => params.get(k)) && params.get('unread') !== '1';
+    return seg === 'author' || (seg === 'impact' && params.get('view') !== 'trends');
+  }
+  async function ensureBrowse(authors) {
+    const [B, N] = await Promise.all([loadData('art-browse', 'ART_BROWSE'), authors ? loadData('art-authors', 'ART_AUTHORS') : null]);
+    if (!browse) {
+      const seen = {}, dec = {}, b = { articles: [], minYear: 9999, maxYear: 0, byDecade: dec, authorIndex: new Map(), aliases: {} };
+      for (let i = 0; i < B.n; i++) {
+        const y = B.y[i], n = seen[y] = (seen[y] ?? -1) + 1;
+        const a = { j: B.js[B.j[i]], tp: B.tps[B.tp[i]], _f: y + '-' + Math.floor(n / B.per), _n: n % B.per };
+        if (B.c[i] >= 0) a.c = B.c[i];
+        if (y) {
+          a.y = y;
+          if (y < b.minYear) b.minYear = y;
+          if (y > b.maxYear) b.maxYear = y;
+          if (a.c != null) (dec[Math.floor(y / 10) * 10] ||= []).push(a);
+        }
+        b.articles.push(a);
+      }
+      for (const i of B.x) b.articles[i].cx = 1;
+      rankDecades(dec);
+      browse = b;
+    }
+    if (N && !browse.authorIndex.size) {
+      browse.aliases = N.aliases;
+      const keys = N.names.map(normName);
+      browse.articles.forEach((a, i) => {
+        a.a = N.a[i].map(k => N.names[k]);
+        for (const k of N.a[i]) {
+          if (!browse.authorIndex.has(keys[k])) browse.authorIndex.set(keys[k], { name: N.names[k], items: [] });
+          browse.authorIndex.get(keys[k]).items.push(a);
+        }
+      });
+    }
+  }
+  // the title, authors and abstract of the articles about to be shown
+  async function ensureCards(list) {
+    const need = list.filter(a => a.t == null);
+    await Promise.all([...new Set(need.map(a => a._f))].map(f => loadScriptOnce(`data/art-cards/${f}.js`)));
+    for (const a of need) {
+      const r = window.ART_CARDS[a._f][a._n];
+      if (!r || r.j !== a.j) throw new Error('Article files are from different versions');   // the router then loads the full list
+      Object.assign(a, r);
+      a.a ||= [];
+    }
+  }
+  async function prepareBrowse(seg, params) {
+    await ensureBrowse(seg[0] !== 'search');
+    if (haveArticles) return;
+    await ensureCards(seg[0] === 'search' ? searchPage(readSearchState(params)).slice
+      : seg[0] === 'impact' ? impactPage(params).slice : authorPage(seg.slice(1).join('/'), params).slice);
+  }
+  function rankDecades(decades) {
+    for (const list of Object.values(decades)) {
       list.sort((x, y) => x.c - y.c);
       list.forEach((a, i) => { a._pct = list.length > 1 ? Math.round(100 * i / (list.length - 1)) : 50; });
     }
-    haveArticles = true;
   }
   function impactLabel(a) {
     if (a._pct == null) return '';
@@ -299,7 +363,7 @@
     const tset = st.topic ? new Set(isParent ? [st.topic, ...childrenOf(st.topic).map(c => c.id)] : [st.topic]) : null;
     const cset = st.clause && window.CLAUSE_ARTS ? new Set(window.CLAUSE_ARTS.ids[st.clause] || []) : null;
     const out = [];
-    for (const a of articles) {
+    for (const a of hasQ ? articles : index().articles) {
       if (st.unread && readSet.has(a.id)) continue;
       if (jset && !jset.has(a.j)) continue;
       if (cset && !cset.has(a.id)) continue;
@@ -484,14 +548,18 @@
       type: params.get('type') === 'articles' ? 'articles' : ''
     };
   }
+  function searchPage(st) {
+    const { results, pq, sort } = runSearch(st);
+    const page = Math.min(st.page, Math.max(1, Math.ceil(results.length / PAGE_SIZE)));
+    return { results, pq, sort, page, slice: results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) };
+  }
   function viewSearch(params) {
     const st = readSearchState(params);
+    const { articles, minYear, maxYear } = index(), HISTO_START = Math.max(minYear, 1950);
     // filtering by a constitutional clause needs the clause tags (loaded on first use)
     if (st.clause && !window.CLAUSE_ARTS) return loadData('clause-articles', 'CLAUSE_ARTS').then(() => viewSearch(params)).catch(() => toast('The clause filter could not be loaded.'));
     const clauseName = st.clause && window.CLAUSE_ARTS ? window.CLAUSE_ARTS.names[st.clause] : '';
-    const { results, pq, sort } = runSearch(st);
-    const page = Math.min(st.page, Math.max(1, Math.ceil(results.length / PAGE_SIZE)));
-    const slice = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    const { results, pq, sort, page, slice } = searchPage(st);
     const go = patch => { location.hash = hashFor('search', Object.assign({}, st, { page: 1 }, patch)); };
     const t = topicById[st.topic];
     const hasQ = pqActive(pq);
@@ -957,16 +1025,21 @@
     }).catch(() => {});
   }
 
+  function authorPage(key, params) {
+    const items = (index().authorIndex.get(decodeURIComponent(key))?.items || []).slice().sort((x, y) => (y.y || 0) - (x.y || 0));
+    const page = Math.max(1, +params.get('page') || 1);
+    return { items, page, slice: items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) };
+  }
   function viewAuthor(key, params) {
-    let entry = authorIndex.get(decodeURIComponent(key));
+    const { authorIndex, aliases } = index();
+    const entry = authorIndex.get(decodeURIComponent(key));
     if (!entry) {
       /* an old spelling of an author scripts/merge_authors.py folded into one page: send it to the canonical page */
-      const to = (window.CL_DATA.authorAliases || {})[decodeURIComponent(key)];
+      const to = aliases[decodeURIComponent(key)];
       if (to && authorIndex.has(to)) { location.replace('#/author/' + encodeURIComponent(to) + location.hash.replace(/^[^?]*/, '')); return; }
       return viewNotFound();
     }
-    const items = entry.items.slice().sort((x, y) => (y.y || 0) - (x.y || 0));
-    const page = Math.max(1, +params.get('page') || 1);
+    const { items, page, slice } = authorPage(key, params);
     const coauthors = new Map();
     const tcount = {};
     for (const a of items) {
@@ -991,7 +1064,7 @@
         </div>
         <div id="author-amicus"></div>
         <h2>Articles</h2>
-        <div class="cards">${items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(a => card(a)).join('')}</div>
+        <div class="cards">${slice.map(a => card(a)).join('')}</div>
         ${pager(items.length, page, 'author')}
       </div>
       <aside>
@@ -1200,6 +1273,13 @@
     return `<nav class="subtabs" aria-label="Articles">${items.map(([k, h, t]) =>
       `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   }
+  function impactPage(params) {
+    const topic = params.get('topic') || '', dec = +params.get('dec') || 0, j = params.get('j') || '';
+    const page = Math.max(1, +params.get('page') || 1), tset = topicSet(topic);
+    const list = index().articles.filter(a => a.c != null && (!dec || Math.floor((a.y || 0) / 10) * 10 === dec) && (!j || a.j === j) && (!tset || a.tp.some(t => tset.has(t))))
+      .sort((x, y) => y.c - x.c);
+    return { topic, dec, j, page, list, slice: list.slice((page - 1) * 25, page * 25) };
+  }
   function viewImpact(params) {
     if (params.get('view') === 'trends') {
       app.innerHTML = `<div class="fade-in"><div class="page-head">
@@ -1213,18 +1293,13 @@
       }).catch(() => { el.textContent = 'Citation trends could not load. Refresh the page to try again.'; });
       return;
     }
-    const topic = params.get('topic') || '', dec = +params.get('dec') || 0, j = params.get('j') || '';
-    const page = Math.max(1, +params.get('page') || 1);
-    const tset = topicSet(topic);
-    const list = articles.filter(a => a.c != null && (!dec || Math.floor((a.y || 0) / 10) * 10 === dec) && (!j || a.j === j) && (!tset || a.tp.some(t => tset.has(t))))
-      .sort((x, y) => y.c - x.c);
+    const { topic, dec, j, page, list, slice } = impactPage(params), { articles, byDecade } = index();
     const max = list[0]?.c || 1;
     const authorTotals = new Map();
     for (const a of list) for (const n of a.a) { const k = normName(n); const e = authorTotals.get(k) || { name: n, c: 0, n: 0 }; e.c += a.c; e.n++; authorTotals.set(k, e); }
     const topAuthors = [...authorTotals.values()].sort((x, y) => y.c - x.c).slice(0, 12);
     const decades = Object.keys(byDecade).map(Number).filter(d => d >= 1900).sort((a, b) => b - a);
     const go = patch => { location.hash = hashFor('impact', Object.assign({ topic, dec, j }, { page: 1 }, patch)); };
-    const slice = list.slice((page - 1) * 25, page * 25);
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/search">Articles</a><span>/</span><span>Most influential</span></div>
         <h1>Most influential articles</h1>
@@ -1275,8 +1350,19 @@
     if (!caseById || caseByIdOf !== S.cases) { caseById = new Map(S.cases.map(c => [c.id, c])); caseByIdOf = S.cases; }
     return caseById;
   }
-  function viewScotus(params) { withData([['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (S, I) => loadData('case-tags', 'CASE_TAGS').catch(() => ({})).then(CT => renderScotus(S, params, I, CT))); }
-  function renderScotus(S, params, I, CT) {
+  function viewScotus(params) {
+    const full = () => withData([['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (S, I) => loadData('case-tags', 'CASE_TAGS').catch(() => ({})).then(CT => renderScotus(S, params, I, CT)));
+    // the plain list opens from its first page (data/scotus-first.js, scripts/build_browse.py); the whole list follows for filters and paging
+    if (window.SCOTUS || [...params].some(([k, v]) => v && !(k === 'page' && v === '1'))) return full();
+    const token = routeToken;
+    app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
+    loadData('scotus-first', 'SCOTUS_FIRST').then(F => {
+      if (token !== routeToken) return;
+      renderScotus({ cases: F.cases }, params, { c: F.imp }, {}, F);
+      for (const [n, g] of [['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT'], ['case-tags', 'CASE_TAGS']]) loadData(n, g).catch(() => {});
+    }).catch(() => { if (token === routeToken) full(); });
+  }
+  function renderScotus(S, params, I, CT, first) {   // first: totals for the whole list when S holds only its first page
     CT = CT || {};
     const st = { q: params.get('q') || '', tag: params.get('tag') || '', sub: params.get('sub') || '', era: params.get('era') || '', audio: params.get('audio') === '1', con: params.get('con') === '1', sort: params.get('sort') || 'newest', page: Math.max(1, +params.get('page') || 1) };
     const pq = parseQuery(st.q);
@@ -1299,14 +1385,16 @@
     else if (st.sort === 'cited') list.sort((a, b) => ((imp(b.id) || [0, 0, -1])[2] - (imp(a.id) || [0, 0, -1])[2]) || ((imp(b.id) || [0])[0] - (imp(a.id) || [0])[0]));
     const tagCounts = {}; for (const c of filt(true)) for (const t of c.tg || []) tagCounts[t] = (tagCounts[t] || 0) + 1;
     const subCounts = {}; for (const c of filt(true)) for (const x of CT[c.id] || []) subCounts[x[0]] = (subCounts[x[0]] || 0) + 1;
-    const page = Math.min(st.page, Math.max(1, Math.ceil(list.length / PAGE_SIZE)));
+    if (first) { Object.assign(tagCounts, first.tags); Object.assign(subCounts, first.subs); }
+    const total = first ? first.n : list.length;
+    const page = Math.min(st.page, Math.max(1, Math.ceil(total / PAGE_SIZE)));
     const slice = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     const go = patch => { const s = Object.assign({}, st, { page: 1 }, patch); location.hash = hashFor('scotus', { q: s.q, tag: s.tag, sub: s.sub, era: s.era, audio: s.audio ? 1 : '', con: s.con ? 1 : '', sort: s.sort !== 'newest' ? s.sort : '', page: s.page > 1 ? s.page : '', v: s.v }); };
     const tagName = t => topicById[t]?.name || t;
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Supreme Court</span></div>
         <h1>Supreme Court decisions</h1>
-        <p>${fmt(S.cases.length)} decisions since ${stat('firstYear', 1791)}. Search, filter and sort them, then open a case for its summary, opinion, argument audio and the cases it relies on. <span style="display:block;margin-top:6px;font-size:13px;color:var(--ink-3)">Sources: <a href="https://www.oyez.org" target="_blank" rel="noopener" style="color:var(--accent)">Oyez</a>, the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener" style="color:var(--accent)">Supreme Court Database</a>, supremecourt.gov and the Library of Congress. AI-written case briefs are labeled.</span></p>${scotusTabs('decided')}</div>
+        <p>${fmt(first ? first.n : S.cases.length)} decisions since ${stat('firstYear', 1791)}. Search, filter and sort them, then open a case for its summary, opinion, argument audio and the cases it relies on. <span style="display:block;margin-top:6px;font-size:13px;color:var(--ink-3)">Sources: <a href="https://www.oyez.org" target="_blank" rel="noopener" style="color:var(--accent)">Oyez</a>, the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener" style="color:var(--accent)">Supreme Court Database</a>, supremecourt.gov and the Library of Congress. AI-written case briefs are labeled.</span></p>${scotusTabs('decided')}</div>
       <div class="layout">
         <aside class="sidebar" id="sidebar">
           <div class="side-block"><h4>Search cases</h4><form id="sc-form"><input class="input" id="sc-q" type="search" value="${esc(st.q)}" placeholder="Case name, issue, docket…"></form></div>
@@ -1328,7 +1416,7 @@
           </ul></div>` : ''}
         </aside>
         <div>
-          <div class="toolbar"><div class="count"><button class="btn btn-ghost btn-sm filter-toggle" id="filter-toggle">Filters</button> <span id="sc-count"><b>${fmt(list.length)}</b> case${list.length === 1 ? '' : 's'}</span></div>
+          <div class="toolbar"><div class="count"><button class="btn btn-ghost btn-sm filter-toggle" id="filter-toggle">Filters</button> <span id="sc-count"><b>${fmt(total)}</b> case${total === 1 ? '' : 's'}</span></div>
             <div class="sc-tools"><div class="seg" role="group" aria-label="Sort">
               <button data-sort="newest" class="${st.sort === 'newest' ? 'on' : ''}">Newest</button>
               <button data-sort="oldest" class="${st.sort === 'oldest' ? 'on' : ''}">Oldest</button>
@@ -1336,7 +1424,7 @@
             </div></div></div>
           ${st.sort === 'cited' ? '<p class="muted-line" style="margin:-4px 0 12px">Ranked by how many later Supreme Court opinions cite each case (Caselaw Access Project, Harvard Law School Library; its data runs to about 2020). Decisions since October 2019 are counted from <a href="https://www.courtlistener.com/" target="_blank" rel="noopener" style="color:var(--accent)">CourtListener</a> (Free Law Project).</p>' : ''}
           ${slice.length ? `<div class="cards">${slice.map(c => caseCard(c, imp(c.id))).join('')}</div>` : '<div class="empty"><h3>No cases found</h3><p>Try fewer keywords or another era.</p></div>'}
-          ${pager(list.length, page, 'scotus')}
+          ${pager(total, page, 'scotus')}
         </div>
       </div></div>`;
     document.getElementById('sc-form').addEventListener('submit', e => { e.preventDefault(); go({ q: document.getElementById('sc-q').value.trim() }); });
@@ -1385,7 +1473,7 @@
   }
   // Acts of Congress stay hidden until their data is on the statutes mirror (build_acts.py --upload and
   // build_state_acts.py --upload, on the PC); then set this to false. Always on in a local preview.
-  window.LEX_ACTS_OFF = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  window.LEX_ACTS_OFF = false;
   function codeTabs() {
     const h = location.hash;
     const on = re => re.test(h);
@@ -1679,7 +1767,7 @@
     window.AUTH = window.AUTH || {};
     if (window.AUTH[dk]) return Promise.resolve(window.AUTH[dk]);
     if (!authLoading[dk]) authLoading[dk] = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = `data/auth/${encodeURIComponent(dk)}.js?v=${window.LC_VER || ''}`;
+      const s = document.createElement('script'); s.src = `${bulkUrl('auth/' + encodeURIComponent(dk))}.js?v=${window.LC_VER || ''}`;
       s.onload = () => window.AUTH[dk] ? res(window.AUTH[dk]) : rej(new Error('No authorities data'));
       s.onerror = () => { delete authLoading[dk]; rej(new Error(`Couldn't load the authorities for No. ${dk}`)); };
       document.body.appendChild(s);
@@ -4190,11 +4278,11 @@
   const libPos = id => { try { return JSON.parse(localStorage.getItem(libPosKey(id)) || 'null'); } catch (e) { return null; } };
   const readerSize = () => +(localStorage.getItem('cl-reader-size') || 0);
   function loadLibBook(id) {
-    return (window.LIB_BOOKS || {})[id] ? Promise.resolve(window.LIB_BOOKS[id]) : loadScriptOnce(`data/lib/${id}.js`).then(() => (window.LIB_BOOKS || {})[id]);
+    return (window.LIB_BOOKS || {})[id] ? Promise.resolve(window.LIB_BOOKS[id]) : loadScriptOnce(bulkUrl(`lib/${id}.js`)).then(() => (window.LIB_BOOKS || {})[id]);
   }
   function loadLibChapter(id, n) {
     const k = id + '-' + n;
-    return (window.LIB_CHS || {})[k] ? Promise.resolve(window.LIB_CHS[k]) : loadScriptOnce(`data/lib/${k}.js`).then(() => (window.LIB_CHS || {})[k]);
+    return (window.LIB_CHS || {})[k] ? Promise.resolve(window.LIB_CHS[k]) : loadScriptOnce(bulkUrl(`lib/${k}.js`)).then(() => (window.LIB_CHS || {})[k]);
   }
   function viewLibBook(id, n) {
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div></div>';
@@ -5284,7 +5372,14 @@
       });
       return;
     }
-    if ((full && !haveArticles) || (refs && !haveRefs)) {
+    let browsing = false;
+    if (full && !haveArticles && canBrowse(seg[0], params)) {
+      const token = routeToken;
+      if (!browse) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading articles…</p></div>';
+      try { await prepareBrowse(seg, params); browsing = true; } catch (e) { browse = null; }   // the full list below still works
+      if (token !== routeToken) return;
+    }
+    if ((full && !haveArticles && !browsing) || (refs && !haveRefs)) {
       const token = routeToken;
       const preview = target === location.pathname && app.querySelector('#stub');
       if (!preview) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading articles…</p></div>';
@@ -5749,7 +5844,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleList: () => articles, follow: mountFollow };
+  window.LexCore = { bulkUrl, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     document.querySelectorAll('.nav-dd-menu a, .mobile-nav a').forEach(a => {

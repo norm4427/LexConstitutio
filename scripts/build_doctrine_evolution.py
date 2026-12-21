@@ -14,6 +14,9 @@ Court's own PDF in doctrine_evolution.PDF; the quotation is then checked against
 pdftotext where pypdf is missing), and the opinion that holds it is read from the slip opinion's running heads
 ("Opinion of the Court", "THOMAS, J., dissenting"). Such a quote is marked chk "pdf", carries the PDF's address, and
 gets no passage link. The PDF is cached in data/raw/doctrine_evolution/.
+A PDF may also be the Library of Congress copy of the U.S. Reports (tile.loc.gov, public domain), which prints the same
+running heads and the page number. Its text loses the ligatures ("effcacious", "ft"), so there the comparison ignores the
+letters a ligature drops and the page shows the pick's spelling.
 When the opinion text cannot be read (no network to R2), two second-hand checks are accepted, both built from the same
 opinion text: a passage of the same case in docs/data/doctrine-texts.js (build_doctrine_texts.py) or
 docs/data/key-passages/ (build_key_passages.py) that contains the quotation. Anything else is "pending": with
@@ -25,7 +28,7 @@ Run:  python scripts/build_doctrine_evolution.py [--allow-pending] [--probe]
   --probe          check and list every result, write nothing
   --allow-pending  write the page without quotations whose opinion text could not be read (cloud runs)
 """
-import glob, gzip, json, os, re, sys, datetime, urllib.request
+import difflib, glob, gzip, json, os, re, sys, datetime, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 import doctrine_evolution as DE
 
@@ -135,6 +138,35 @@ HEAD = re.compile(r"(Opinion of the Court|Per Curiam|Syllabus|Opinion of (?:the 
                   r"(concurring in part and dissenting in part|concurring in (?:the )?judgment|concurring|dissenting))")
 
 
+# running heads of the bound U.S. Reports: "Ginsburg, J., dissenting", "Opinion of Kennedy, J."
+NAME = r"[A-Z][A-Za-z’'`]+"
+USREP_HEAD = re.compile(rf"(?i:(opinion of the court|per curiam|syllabus|argument for|counsel))|Opinion of ({NAME}), (?:C\. ?)?J\.|"
+                        rf"({NAME})(?:(?:, (?:and )?| and ){NAME})*, (?:C\. ?)?JJ?\., "
+                        r"(concurring in part and dissenting in part|concurring in (?:the )?(?:judgment|result)|concurring|dissenting)")
+LIG = re.compile(r'ffi|ffl|fi|fl|ﬁ|ﬂ|ﬀ|ﬃ|ﬄ')
+
+
+def is_usrep(url): return url.startswith('https://tile.loc.gov/')
+
+
+def unlig(s): return LIG.sub(lambda m: 'ff' if m.group(0) in ('ffi', 'ffl', 'ﬀ', 'ﬃ', 'ﬄ') else 'f', s)
+
+
+def usrep_label(t):
+    """The opinion a page of the bound volume belongs to, from its running head; None where it has none."""
+    top = ' '.join(t[:260].split())
+    m = USREP_HEAD.search(top[:170])
+    if not m: lab = None
+    elif m.group(1):
+        g = m.group(1).lower()
+        lab = ('court', '') if g in ('opinion of the court', 'per curiam') else ('syllabus', '')
+    elif m.group(2): lab = ('plurality', m.group(2).title())
+    else:
+        k = m.group(4)
+        lab = ('dissent' if k == 'dissenting' else 'part' if 'dissenting' in k else 'concurrence', m.group(3).title())
+    return lab
+
+
 def pdf_pages(url):
     """[(label, text)] for each page of a slip opinion PDF: label is ('court'|'plurality'|'concurrence'|'dissent'|
     'part'|'syllabus', author) from the page's running head, carried forward where a page has none."""
@@ -155,7 +187,11 @@ def pdf_pages(url):
             import pypdf
             pages = [pg.extract_text() or '' for pg in pypdf.PdfReader(p).pages]
         out, lab = [], ('syllabus', '')
-        for t in pages:
+        first = int(re.search(r'usrep\d{3}(\d+)\.pdf$', url).group(1)) if is_usrep(url) else 0   # one file per case, page for page
+        for i, t in enumerate(pages):
+            if is_usrep(url):
+                lab = usrep_label(t) or lab
+                out.append((lab, t, first + i)); continue
             m = HEAD.search(t[:400])
             if m:
                 g = m.group(0)
@@ -172,10 +208,58 @@ def pdf_pages(url):
     return PDF_TXT.get(url)
 
 
+def named(want, a):
+    """Is this Justice named in an opinion's heading? Scans misread letters: "MAESHALL", "MARSALL" for Marshall."""
+    want, a = plain(want).replace('’', "'"), plain(a).replace('’', "'")
+    return want in a or any(difflib.SequenceMatcher(None, want, w).ratio() >= .85 for w in re.findall(r"[a-z']+", a))
+
+
+# where an opinion opens part-way down a page of the U.S. Reports: "JUSTICE STEVENS, with whom ... join, dissenting."
+OPENS = re.compile(rf"(?:CHIEF )?JUSTICE ({NAME})(?:, with whom [^.]{{5,300}}?joins?(?: [^.]{{0,120}}?)?)?, "
+                   r"(concurring in part and dissenting in part|concurring in (?:the )?(?:judgment|result)|concurring|dissenting)", re.I)
+OPENS_BROKEN = re.compile(r'\n[^\n]{0,80}\b(?:concurring|dissenting)(?: in [^\n.]{3,40})?\.[ \t]*\n')
+
+
+def lab_ok(lab, want_k, want_a):
+    k, a = lab
+    if not want_k: return k == 'court'
+    if want_k in ('plurality', 'own'): return k in ('plurality', 'court') and named(want_a, a)
+    return k in (want_k, 'part', 'plurality') and named(want_a, a)
+
+
+def check_usrep(pages, text, want_k, want_a):
+    """As check_pdf, for a bound-volume PDF: (the pick's words, page) when a page of the named opinion prints them."""
+    seen = []
+    q = unlig(text)
+    for i, (lab, t, pg) in enumerate(pages):
+        if lab[0] == 'syllabus': continue
+        nxt = pages[i + 1][1] if i + 1 < len(pages) else ''
+        nxt = nxt.split('\n\n', 3)[-1] if nxt else ''   # drop the next page's running head
+        def look(v): return find(re.sub(r'(\w)-[ \t]*\n\s*(?=[a-z])', r'\1', v), q) or find(re.sub(r'(\w)-[ \t]*\n\s*', r'\1-', v), q)
+        v = unlig(t)
+        r = look(v)
+        if not r and not look(unlig(nxt[:1500])):   # it may run onto the next page; one wholly on that page is found there
+            v = unlig(t.rstrip() + '\n' + nxt[:1500])
+            r = look(v)
+        if not r: continue
+        m = OPENS.search(v, 60)
+        if m:   # the running head names only one of the two opinions on this page
+            k = m.group(2).lower()
+            lab = (pages[i - 1][0] if i else lab) if r[0] < m.start() else \
+                ('dissent' if k == 'dissenting' else 'part' if 'dissenting' in k else 'concurrence', m.group(1).title())
+        elif i and pages[i - 1][0] != lab:   # the head changed, and the scan broke up the line that opens the new opinion
+            m = OPENS_BROKEN.search(v, 60)
+            if m and r[0] < m.start(): lab = pages[i - 1][0]
+        seen.append(lab)
+        if lab_ok(lab, want_k, want_a): return (text, pg), None
+    return None, (f'in the PDF but in {seen[0][0]} {seen[0][1]}' if seen else 'not in the PDF either')
+
+
 def check_pdf(cid, text, want_k, want_a):
     """The quotation as the Court's PDF prints it, with the opinion that holds it; None if not found there."""
     pages = pdf_pages(DE.PDF[cid])
     if not pages: return None, f'PDF not readable: {PDF_ERR.get(DE.PDF[cid])}'
+    if is_usrep(DE.PDF[cid]): return check_usrep(pages, text, want_k, want_a)
     seen = []
     for i, (lab, t) in enumerate(pages):
         # a quote may run onto the next page: check this page joined to the start of the next one
@@ -230,6 +314,13 @@ def page_at(d, oi, pi, pos):
     return pg if pg is not None else d.get('first')
 
 
+def us_page(c, pg):
+    """pg if it can be a page of the case's U.S. Reports citation, else None: some texts mark Supreme Court Reporter pages."""
+    m = re.match(r'\d+ U\. ?S\. (\d+)$', c.get('cit') or '')
+    if not m: return pg   # no U.S. Reports citation yet: the page shows no page number
+    return pg if str(pg or '').isdigit() and 0 <= int(pg) - int(m.group(1)) <= 500 else None
+
+
 def plain(x):
     """Lower case without accents: scans print "Brandéis"."""
     import unicodedata
@@ -240,8 +331,8 @@ def who_ok(o, want_k, want_a):
     k, a = o.get('k', ''), plain(o.get('a') or '')
     want_a = plain(want_a)
     if not want_k: return k in COURT
-    if want_k in ('plurality', 'own'): return k in ('plurality', 'majority') and want_a.lower() in a
-    return k in (want_k, 'part') and want_a.lower().replace('’', "'") in a.replace('’', "'")
+    if want_k in ('plurality', 'own'): return k in ('plurality', 'majority') and named(want_a, a)
+    return k in (want_k, 'part') and named(want_a, a)
 
 
 problems, pending, checked = [], [], {'opinion': 0, 'block': 0, 'pdf': 0, 'doctrine-texts': 0, 'key-passages': 0}
@@ -256,13 +347,22 @@ def check(did, q):
     if cid in getattr(DE, 'PDF', {}):
         # the site's text first (it gives a passage link); the Court's PDF for what that text lacks or misattributes
         n_p, n_w = len(problems), len(pending)
+        n_c = dict(checked)
         r = check_site(did, q, c, want_k, want_a, out)
-        if r: return r
+        # a scan that runs every opinion together can't show whose words these are: the PDF's running heads can
+        merged = cid not in OP_ERR and len((opinion(cid) or {'ops': []})['ops']) == 1
+        if r and not merged: return r
+        checked.update(n_c)
         del problems[n_p:], pending[n_w:]
         txt, why = check_pdf(cid, text, want_k, want_a)
+        if txt and r:   # words in the site's text (so the passage link works), author and page from the PDF
+            checked['opinion'] += 1
+            return r[:6] + [txt[1] if isinstance(txt, tuple) else r[6], 'opinion']
         if txt:
+            pg = None
+            if isinstance(txt, tuple): txt, pg = txt
             checked['pdf'] += 1
-            return out(txt, None, None, None, 'pdf') + [DE.PDF[cid]]
+            return out(txt, None, None, pg, 'pdf') + [DE.PDF[cid]]
         problems.append(f'{did}: {c["n"]}: {why}: {text[:60]}…'); return None
     return check_site(did, q, c, want_k, want_a, out)
 
@@ -283,14 +383,14 @@ def check_site(did, q, c, want_k, want_a, out):
             # the reader refuses a passage link whose words occur more than once in the case: link only a unique passage
             whole = ' '.join(spaces(p[0]) for op in d['ops'] for p in op['p'] if isinstance(p, list) and p and isinstance(p[0], str))
             uniq = whole.count(spaces(txt)) == 1
-            return out(txt, oi if uniq else None, oid(o) if uniq else None, page_at(d, oi, pi, a), 'opinion')
+            return out(txt, oi if uniq else None, oid(o) if uniq else None, us_page(c, page_at(d, oi, pi, a)), 'opinion')
         if hits:
             o = d['ops'][hits[0][0]]
             if len(d['ops']) == 1 and want_k:
                 # the scan runs every opinion together: the words are checked, the author is the pick's
                 oi, pi, a, b = hits[0]
                 checked['block'] += 1
-                return out(o['p'][pi][0][a:b], None, None, page_at(d, oi, pi, a), 'block')
+                return out(o['p'][pi][0][a:b], None, None, us_page(c, page_at(d, oi, pi, a)), 'block')
             problems.append(f'{did}: {c["n"]}: found in {o.get("k")} {o.get("a")}, not {who or "the Court"}: {text[:60]}…')
             return None
         # across paragraph breaks: verify, but no passage link

@@ -21,6 +21,8 @@ Writes only files whose content changed. Run from the repo root after scotus.js 
 """
 import json, os
 
+from build_browse import cases_first
+
 SRC, IMPACT, OUT, N = 'docs/data/scotus.js', 'docs/data/case_impact.js', 'docs/data/case', 256
 KEYS = ('n', 'cit', 'dec', 't', 'd', 'y', 'ds', 'h', 'q', 'pdf', 'tr', 'ju', 's', 'tg', 'con', 'arg', 'citUS')
 # what scotus-lite.js keeps of each case (the rest comes from the case's own small file)
@@ -77,6 +79,7 @@ def main():
         same = False
     if not same:
         open(LITE, 'w', encoding='utf-8', newline='\n').write(text)
+    cases_first()   # docs/data/scotus-first.js, the first page of the Cases list
     print(f'scotus-lite.js: {len(text.encode("utf-8")) / 1e6:.1f} MB{"" if same else " (written)"}')
     print(f'case shards: {len(S["cases"])} cases in {N} files, {total / 1e6:.1f} MB; {changed} files changed')
 

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nh/II-14"]=[["8088638","1973-04-24","Opinion of the Justices","113 N.H. 149",1,1,1,"Part II, article 28 specifies the persons qualified to vote in the election of senators, and part II, article 14 provides that members of the house shall be “chosen by ballot”."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/III-11"]=[["2502158","2011-08-29","Board of Trustees v. State","395 S.C. 276",1,1,4,"The South Carolina Constitution provides \"a majority of each house shall constitute a quorum to do business....\" S.C. Const. art. III, § 11."]];

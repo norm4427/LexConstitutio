@@ -7,7 +7,8 @@ DATA = Path(__file__).resolve().parents[1] / "docs/data"
 
 
 def read(name):
-    raw = (DATA / (name + ".js")).read_text(encoding="utf8")
+    base = DATA.parents[1] / "site-data" if name.startswith("executive/") else DATA
+    raw = (base / (name + ".js")).read_text(encoding="utf8")
     n = 2 if name.startswith("executive/") else 1
     return json.loads(raw.split("=", n)[n].strip().rstrip(";"))
 

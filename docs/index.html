@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>window.LC_VER='202612211708'</script>
+  <script>window.LC_VER='202612212217'</script>
   <script>
     // Direct record URLs and existing hash links share the same router.
     window.lcRoute = function () {
@@ -43,11 +43,15 @@
       const sq = /^#\/?search\?(.*)$/.exec(window.lcRoute()), sp = sq && new URLSearchParams(sq[1]);
       const smart = sp && sp.get('q') && sp.get('type') !== 'articles' && !['topic', 'clause', 'j', 'from', 'to', 'sort', 'unread', 'page'].some(k => sp.get(k));
       // an article page draws in full from its small file and loads the list only for its Citations tab
-      if (!smart && !am) {
+      // browsing reads the small lists that scripts/build_browse.py writes (app.js canBrowse); a word search in the Articles tab,
+      // a clause and the citation trends need the full list
+      const route = window.lcRoute(), rp = new URLSearchParams(route.split('?')[1] || ''), kind = (/^#\/?(\w+)/.exec(route) || [])[1];
+      const lite = kind === 'author' || (kind === 'impact' && rp.get('view') !== 'trends') || (kind === 'search' && !rp.get('q') && !rp.get('clause') && rp.get('unread') !== '1');
+      if (!smart && !am) for (const name of lite ? (kind === 'search' ? ['art-browse'] : ['art-browse', 'art-authors']) : ['articles']) {
       const preload = document.createElement('link');
       preload.rel = 'preload';
       preload.as = 'script';
-      preload.href = 'data/articles.js?v=' + window.LC_VER;
+      preload.href = 'data/' + name + '.js?v=' + window.LC_VER;
       document.head.appendChild(preload);
       }
     }
@@ -102,38 +106,38 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="styles.css?v=202612211708">
-  <link rel="stylesheet" href="styles-v2.css?v=202612211708">
-  <link rel="stylesheet" href="styles-books.css?v=202612211708" media="print" onload="this.media='all'" data-r="book">
-  <link rel="stylesheet" href="styles-v3.css?v=202612211708">
-  <link rel="stylesheet" href="styles-docket.css?v=202612211708" media="print" onload="this.media='all'" data-r="case|docket|scotus|justice|overruled">
-  <link rel="stylesheet" href="styles-quiz.css?v=202612211708" media="print" onload="this.media='all'" data-r="quiz|learn">
-  <link rel="stylesheet" href="styles-flashcards.css?v=202612211708" media="print" onload="this.media='all'" data-r="quiz|learn">
-  <link rel="stylesheet" href="styles-constitution.css?v=202612211708" media="print" onload="this.media='all'" data-r="corner|constitution|state-constitution">
-  <link rel="stylesheet" href="styles-learn.css?v=202612211708" media="print" onload="this.media='all'" data-r="learn|guide|syllabi|class-syllabi|rights|doctrine">
-  <link rel="stylesheet" href="vendor/pdfjs/text_layer.css?v=202612211708" media="print" onload="this.media='all'" data-r="pdf">
-  <link rel="stylesheet" href="styles-pdf.css?v=202612211708" media="print" onload="this.media='all'" data-r="pdf">
-  <link rel="stylesheet" href="styles-search.css?v=202612211708">
-  <link rel="stylesheet" href="styles-research.css?v=202612211708" media="print" onload="this.media='all'" data-r="saved|following|check|data">
-  <link rel="stylesheet" href="styles-network.css?v=202612211708" media="print" onload="this.media='all'" data-r="case|scholarship">
-  <link rel="stylesheet" href="styles-citator.css?v=202612211708" media="print" onload="this.media='all'" data-r="case|circuit|overruled">
-  <link rel="stylesheet" href="styles-follow.css?v=202612211708" media="print" onload="this.media='all'" data-r="following|saved|case|doctrines|split">
+  <link rel="stylesheet" href="styles.css?v=202612212217">
+  <link rel="stylesheet" href="styles-v2.css?v=202612212217">
+  <link rel="stylesheet" href="styles-books.css?v=202612212217" media="print" onload="this.media='all'" data-r="book">
+  <link rel="stylesheet" href="styles-v3.css?v=202612212217">
+  <link rel="stylesheet" href="styles-docket.css?v=202612212217" media="print" onload="this.media='all'" data-r="case|docket|scotus|justice|overruled">
+  <link rel="stylesheet" href="styles-quiz.css?v=202612212217" media="print" onload="this.media='all'" data-r="quiz|learn">
+  <link rel="stylesheet" href="styles-flashcards.css?v=202612212217" media="print" onload="this.media='all'" data-r="quiz|learn">
+  <link rel="stylesheet" href="styles-constitution.css?v=202612212217" media="print" onload="this.media='all'" data-r="corner|constitution|state-constitution">
+  <link rel="stylesheet" href="styles-learn.css?v=202612212217" media="print" onload="this.media='all'" data-r="learn|guide|syllabi|class-syllabi|rights|doctrine">
+  <link rel="stylesheet" href="vendor/pdfjs/text_layer.css?v=202612212217" media="print" onload="this.media='all'" data-r="pdf">
+  <link rel="stylesheet" href="styles-pdf.css?v=202612212217" media="print" onload="this.media='all'" data-r="pdf">
+  <link rel="stylesheet" href="styles-search.css?v=202612212217">
+  <link rel="stylesheet" href="styles-research.css?v=202612212217" media="print" onload="this.media='all'" data-r="saved|following|check|data">
+  <link rel="stylesheet" href="styles-network.css?v=202612212217" media="print" onload="this.media='all'" data-r="case|scholarship">
+  <link rel="stylesheet" href="styles-citator.css?v=202612212217" media="print" onload="this.media='all'" data-r="case|circuit|overruled">
+  <link rel="stylesheet" href="styles-follow.css?v=202612212217" media="print" onload="this.media='all'" data-r="following|saved|case|doctrines|split">
   <link rel="alternate" type="application/atom+xml" title="Lex Constitutio: new articles" href="feeds/new-articles.xml">
   <link rel="alternate" type="application/atom+xml" title="Lex Constitutio: newly decided cases" href="feeds/decided-cases.xml">
-  <link rel="stylesheet" href="styles-opinion.css?v=202612211708" media="print" onload="this.media='all'" data-r="case|circuit|state-court">
-  <link rel="stylesheet" href="styles-stats.css?v=202612211708" media="print" onload="this.media='all'" data-r="stats|justice|case|analytics|forecasts">
-  <link rel="stylesheet" href="styles-assistant.css?v=202612211708" media="print" onload="this.media='all'" data-r="ask">
-  <link rel="stylesheet" href="styles-circuits.css?v=202612211708" media="print" onload="this.media='all'" data-r="circuit|split|state-court">
-  <link rel="stylesheet" href="styles-code.css?v=202612211708" media="print" onload="this.media='all'" data-r="code|statutes">
-  <link rel="stylesheet" href="styles-doctrines.css?v=202612211708" media="print" onload="this.media='all'" data-r="doctrines|justice">
-  <link rel="stylesheet" href="styles-justice.css?v=202612211708" media="print" onload="this.media='all'" data-r="justice">
-  <link rel="stylesheet" href="styles-casebooks.css?v=202612211708" media="print" onload="this.media='all'" data-r="casebooks|saved|notes">
-  <link rel="stylesheet" href="styles-forecasts.css?v=202612211708" media="print" onload="this.media='all'" data-r="forecasts|case">
-  <link rel="stylesheet" href="styles-emergency.css?v=202612211708" media="print" onload="this.media='all'" data-r="emergency|argument">
-  <link rel="stylesheet" href="styles-petitions.css?v=202612211708" media="print" onload="this.media='all'" data-r="petitions">
-  <link rel="stylesheet" href="styles-words.css?v=202612211708" media="print" onload="this.media='all'" data-r="words">
-  <link rel="stylesheet" href="styles-states.css?v=202612211708" media="print" onload="this.media='all'" data-r="states|state-constitution">
-  <link rel="stylesheet" href="styles-ui.css?v=202612211708">
+  <link rel="stylesheet" href="styles-opinion.css?v=202612212217" media="print" onload="this.media='all'" data-r="case|circuit|state-court">
+  <link rel="stylesheet" href="styles-stats.css?v=202612212217" media="print" onload="this.media='all'" data-r="stats|justice|case|analytics|forecasts">
+  <link rel="stylesheet" href="styles-assistant.css?v=202612212217" media="print" onload="this.media='all'" data-r="ask">
+  <link rel="stylesheet" href="styles-circuits.css?v=202612212217" media="print" onload="this.media='all'" data-r="circuit|split|state-court">
+  <link rel="stylesheet" href="styles-code.css?v=202612212217" media="print" onload="this.media='all'" data-r="code|statutes">
+  <link rel="stylesheet" href="styles-doctrines.css?v=202612212217" media="print" onload="this.media='all'" data-r="doctrines|justice">
+  <link rel="stylesheet" href="styles-justice.css?v=202612212217" media="print" onload="this.media='all'" data-r="justice">
+  <link rel="stylesheet" href="styles-casebooks.css?v=202612212217" media="print" onload="this.media='all'" data-r="casebooks|saved|notes">
+  <link rel="stylesheet" href="styles-forecasts.css?v=202612212217" media="print" onload="this.media='all'" data-r="forecasts|case">
+  <link rel="stylesheet" href="styles-emergency.css?v=202612212217" media="print" onload="this.media='all'" data-r="emergency|argument">
+  <link rel="stylesheet" href="styles-petitions.css?v=202612212217" media="print" onload="this.media='all'" data-r="petitions">
+  <link rel="stylesheet" href="styles-words.css?v=202612212217" media="print" onload="this.media='all'" data-r="words">
+  <link rel="stylesheet" href="styles-states.css?v=202612212217" media="print" onload="this.media='all'" data-r="states|state-constitution">
+  <link rel="stylesheet" href="styles-ui.css?v=202612212217">
   <script>
     (function () {
       var h = (window.lcRoute().replace(/^#\/?/, '').split(/[/?]/)[0]) || 'home';
@@ -146,7 +150,7 @@
       if (window.self !== window.top) document.documentElement.classList.add('embed');   // a side-by-side tab (app-split.js)
     })();
   </script>
-  <link rel="stylesheet" href="styles-reading.css?v=202612211708">
+  <link rel="stylesheet" href="styles-reading.css?v=202612212217">
 </head>
 <body>
   <a class="skip-link" href="#app">Skip to main content</a>
@@ -412,28 +416,28 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script defer src="data/article-preview.js?v=202612211708"></script>
-  <script defer src="data/site-stats.js?v=202612211708"></script>
-  <script defer src="data/asof.js?v=202612211708"></script>
-  <script defer src="app-split.js?v=202612211708"></script>
-  <script defer src="app-companion.js?v=202612211708"></script>
-  <script defer src="app-research.js?v=202612211708"></script>
-  <script defer src="app-casebooks.js?v=202612211708"></script>
-  <script defer src="app-bluebook.js?v=202612211708"></script>
-  <script defer src="app-opinion.js?v=202612211708"></script>
-  <script defer src="app-focus.js?v=202612211708"></script>
-  <script defer src="app-annot.js?v=202612211708"></script>
-  <script defer src="app-network.js?v=202612211708"></script>
-  <script defer src="app-citator.js?v=202612211708"></script>
-  <script defer src="app-flags.js?v=202612211708"></script>
-  <script defer src="app-preview.js?v=202612211708"></script>
-  <script defer src="app-toa.js?v=202612211708"></script>
-  <script defer src="app-assistant.js?v=202612211708"></script>
-  <script defer src="app-search.js?v=202612211708"></script>
-  <script defer src="app-search-text.js?v=202612211708"></script>
-  <script defer src="app-boolean.js?v=202612211708"></script>
-  <script defer src="app-reading.js?v=202612211708"></script>
-  <script defer src="app.js?v=202612211708"></script>
-  <script defer src="app-count.js?v=202612211708"></script>
+  <script defer src="data/article-preview.js?v=202612212217"></script>
+  <script defer src="data/site-stats.js?v=202612212217"></script>
+  <script defer src="data/asof.js?v=202612212217"></script>
+  <script defer src="app-split.js?v=202612212217"></script>
+  <script defer src="app-companion.js?v=202612212217"></script>
+  <script defer src="app-research.js?v=202612212217"></script>
+  <script defer src="app-casebooks.js?v=202612212217"></script>
+  <script defer src="app-bluebook.js?v=202612212217"></script>
+  <script defer src="app-opinion.js?v=202612212217"></script>
+  <script defer src="app-focus.js?v=202612212217"></script>
+  <script defer src="app-annot.js?v=202612212217"></script>
+  <script defer src="app-network.js?v=202612212217"></script>
+  <script defer src="app-citator.js?v=202612212217"></script>
+  <script defer src="app-flags.js?v=202612212217"></script>
+  <script defer src="app-preview.js?v=202612212217"></script>
+  <script defer src="app-toa.js?v=202612212217"></script>
+  <script defer src="app-assistant.js?v=202612212217"></script>
+  <script defer src="app-search.js?v=202612212217"></script>
+  <script defer src="app-search-text.js?v=202612212217"></script>
+  <script defer src="app-boolean.js?v=202612212217"></script>
+  <script defer src="app-reading.js?v=202612212217"></script>
+  <script defer src="app.js?v=202612212217"></script>
+  <script defer src="app-count.js?v=202612212217"></script>
 </body>
 </html>

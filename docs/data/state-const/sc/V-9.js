@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/V-9"]=[["8328284","2017-06-21","City of Columbia v. Assa'ad-Faltas","420 S.C. 28",1,1,0,"State v. Cheeks, 400 S.C. 329, 733 S.E.2d 611 (Ct. App. 2012) (citing S.C. Const. art. V, § 9) (noting decisions of this Court are binding precedents)."]];

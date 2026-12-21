@@ -1,4 +1,4 @@
-"""Build the Authorities tab of the Supreme Court case pages: docs/data/auth/<docket>.js (one per case) and
+"""Build the Authorities tab of the Supreme Court case pages: site-data/auth/<docket>.js (one per case) and
 docs/data/auth-index.js.
 
 Inputs
@@ -36,7 +36,7 @@ Run from the repo root (after briefs_fetch.py):  python scripts/build_authoritie
 import collections, glob, html, json, os, re, sys, time, urllib.parse, urllib.request
 
 RAW = 'data/raw/briefs'
-OUT = 'docs/data/auth'
+OUT = 'site-data/auth'
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
 FETCH = '--no-fetch' not in sys.argv
 

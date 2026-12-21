@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/V-2.2"]=[["2170692","1964-03-16","State v. Maxey","42 N.J. 62",2,5,6,"This comports with the philosophy of the constitutional provision that \"A system for parole shall be provided by law.\" Art. V, § 2, par. 2."]];

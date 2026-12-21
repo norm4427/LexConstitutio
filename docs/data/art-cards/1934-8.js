@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1934-8"]=[{"id":"ct-ebe6b4af","t":"Russian-American Relations, 1917–1933: An Interpretation","a":["Malbone W. Graham"],"j":"x-ampolscrev","v":28},{"id":"ct-8672579f","t":"The Interpretation of Statutes","a":["Maurice Sheldon Amos"],"j":"x-camblj","v":5}];

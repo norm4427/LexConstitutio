@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/VII-3.1"]=[["1223410","1990-12-03","Parrish v. Employees' Retirement System","260 Ga. 613",2,5,4,"Art. VII, Sec. III, Par. I, provides that the power of taxation may be for any purpose authorized by law."]];
