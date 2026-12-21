@@ -42,6 +42,20 @@ links to every record for search engines; opened Dec 21). Still open:
   from three-judge district courts have no decision below. Match each to its CourtListener opinion (the owner's API key)
   and link out, or to the site's state case page where one exists. Store matches in a new file; don't edit
   sc-lower.js's circuit entries. Status: in PR #87 (32 links so far, a sample).
+- [Codex] doctrine gaps filled from citations (added Dec 21 from the "Making existing features work better" doc, idea 5;
+  start after the Duet doctrine-lists stream below is on main, since both change scripts/build_doctrines.py). 864 of the
+  2,364 Supreme Court cases marked constitutional are on no doctrine page (Graham v. Connor, NLRB v. Jones & Laughlin,
+  Munn v. Illinois, Paul v. Davis, Yakus), and the narrower doctrines are thin (Recess appointments and Impeachment one
+  case each, Chevron 8, Bivens 8, Qualified immunity 25). From the citator (docs/data/citator), a case that cites two or
+  more of a doctrine's leading cases is a candidate; check each candidate against its question presented and summary
+  (the raw rule also proposes City of Mobile v. Bolden for the Second Amendment), keep the checked ones in a committed
+  file, and add them in build_doctrines.py under a source bit of their own, shown on the page as matched by citations.
+  The PR gives counts per doctrine and a 30-row random sample for the owner to read before it merges.
+- [Codex] circuit split doctrine tags from the cases cited (added Dec 21, same doc, idea 8). 110 of the 224
+  constitutional and procedural splits name a doctrine; scripts/build_split_links.py tags only from the words of the
+  question and sides. Propose more tags from the leading cases the split's decisions cite (each decision in a split's
+  "ds" list has an "sc" list in docs/data/circuit-index), keep them apart from the word matches in data/split-links.js, and label them on the split
+  page. The PR gives a 20-row sample for the owner to read.
 
 
 ANTIGRAVITY TASKS (the owner runs these in Antigravity in his local clone; other Claude sessions: don't start these items)
@@ -99,7 +113,39 @@ build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
    historical state constitutions lands): on each Bill of Rights clause and Fourteenth Amendment panel, which states had
    a comparable guarantee in 1791 and in 1868, with the text. Matches by keyword rules, each pair checked by sample and
    labelled as the site's matching. Not brainstorm idea 14 (today's constitutions). Status: waiting for the Codex historical state constitutions (PR #87, open); #75/#81 are on main
+Items 26-28 come from the Dec 21 "Making existing features work better" doc (ideas 1, 6 and 7).
+26. Topic searches that find cases (antigravity/topic-search): item 4 made doctrines, issues and splits searchable, so
+   "qualified immunity" and "abortion" now lead with the doctrine. Cases still don't come up by subject: "excessive
+   force" lists four splits and no Graham v. Connor, "steel seizure", "pentagon papers" and "insular cases" find the
+   wrong cases, and "Lemon test" or "strict scrutiny" find no test. In scripts/build_search_v2.py and docs/app-search.js:
+   a low-weight "about" field on Supreme Court case records (question presented, description, case topic tags and the
+   names of the doctrine pages that list the case); test names as alternate names on doctrine records ("Lemon test",
+   "strict scrutiny", "Chevron deference", "Miranda warnings", "exclusionary rule"); a small hand-checked nickname table
+   (Steel Seizure Case, Pentagon Papers, Insular Cases, Civil Rights Cases, Legal Tender Cases and the like); and no
+   best-guess card for a split question unless the query quotes it. Add 40-60 topic and nickname queries to
+   scripts/search_eval_queries.json and the held-out set; the PR gives node scripts/search_eval.js before and after for
+   both sets (name results must not drop) and the docs/data/sx size before and after. Status: ready to start
+27. Appeals decisions on doctrine pages (antigravity/doctrine-appeals): the reverse of item 8 (circuit decision context,
+   live). 11,185 appeals decisions cite two or more leading cases of the same doctrine (Standing 1,506, Qualified
+   immunity 1,303, Free speech 781, Chevron 461), but doctrine pages show only circuit splits. Add "Appeals decisions
+   applying this doctrine" with Newest and Most cited views and a circuit filter, using the same matching as item 8 so
+   both directions agree. Small, sharded per-doctrine files. Status: ready to start
+28. Doctrines on statute and U.S. Code pages (antigravity/statute-doctrines): docs/data/doctrine-statutes.js ties 25
+   doctrines to statutes (42 U.S.C. § 1983 under State action), but only doctrine pages read it. Add a Doctrines panel
+   to the statute page and the U.S. Code section page that item 6 (one statute page, live) joined. Status: ready to start
 
+
+DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; added Dec 21 from the
+"Making existing features work better" doc; Antigravity and Codex: don't start these)
+- doctrine lists (duet/doctrine-lists; ideas 2, 3 and 4, one PR): build_doctrines.py cuts each doctrine at 400 cases and
+  300 articles (2,457 case rows and 11,870 article rows hidden; Free speech shows 2 of 287 title-matching articles from
+  2020 on), so write full membership to small per-doctrine files, add a Newest sort and an "All N" link on doctrine
+  pages, and build the case-page Doctrines panel from the full lists; add a Doctrines panel to article pages (12,444
+  articles are on doctrine lists, but the page names a doctrine for only 6); and carry data/pending_doctrines.json
+  assignments into the case lists once a case is decided (12 of 65 decisions from 2025 are on any doctrine page).
+- doctrine sides (duet/doctrine-camps; idea 9): 34 of 125 doctrines have camps and only 129 cases a sourced side. Claude
+  drafts camps for about ten major doctrines without them and labels the top 20 cases of each, as data/doctrine_labels.json
+  was first built; the owner reviews the camp definitions before they go live.
 
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
 
