@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ma/P2C2S4-2"]=[["2130058","1977-08-04","Secretary of the Commonwealth v. City Clerk of Lowell","373 Mass. 178",2,1,6,"The Secretary of State is charged by the Constitution with responsibility for keeping the records of the Commonwealth. Mass. Const. Part II, c. 2, § 4, art. 2."]];

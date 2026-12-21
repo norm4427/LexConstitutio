@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/VIII-2.4"]=[["1945933","2001-07-19","Cambria v. Soaries","169 N.J. 1",3,1,0,"It called for a proposed amendment to Article VIII, Section 2, Paragraph 4 of the New Jersey Constitution to be placed on the November 2, 2000 ballot."]];

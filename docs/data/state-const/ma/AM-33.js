@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ma/AM-33"]=[["6569830","1940-04-23","Kay Jewelry Co. v. Board of Registration in Optometry","305 Mass. 581",1,1,7,"A majority of the members constitute a quorum. Art. 33 of the Amendments to the Constitution."]];

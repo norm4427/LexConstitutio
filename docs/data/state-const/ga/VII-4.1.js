@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/VII-4.1"]=[["1337995","2006-02-27","Hill v. Watkins","280 Ga. 278",2,1,1,"The legal authority for the 1994 Act was a local amendment to Art. VII, Sec. IV, Para. I of the Georgia Constitution, proposed by 1963 House Resolution 50 (Ga.L.1963, p. 681), and ratified at the general election in 1964."]];

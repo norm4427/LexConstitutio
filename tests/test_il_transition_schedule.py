@@ -71,5 +71,22 @@ class Schedule(unittest.TestCase):
         self.check(article_xiv(False))
 
 
+class SouthCarolina(unittest.TestCase):
+    def test_official_articles(self):
+        """Articles VI and XVII come from the official copy, whatever the dataset files under them."""
+        r = 'us-sc/constitution'
+        rows = [node(f'{r}/vi', ROOT, 'article', 'VI', 'OFFICERS | PDF | Word', o=1), node(f'{r}/vi/1', f'{r}/vi', 'section', '1', 'Eligibility', 'x', 2),
+                node(f'{r}/xvii', ROOT, 'article', 'XVII', 'MISCELLANEOUS MATTERS', o=3), node(f'{r}/xvii/3', f'{r}/xvii', 'section', '3', 'Dual office holding', 'Wrong.', 4)]
+        _, tree, secs = T.build_cons('sc', dict(T.CFG['sc']), FakeDB(rows), lambda s: s, None, lambda *a: None)
+        S = dict(secs)
+        self.assertEqual(len([k for k in S if k.startswith('VI-')]), 9)
+        self.assertEqual((S['XVII-3']['h'], S['VI-3']['h']), ('Divorces', 'Dual office holding'))
+        self.assertIn('Divorces from the bonds of matrimony', str(S['XVII-3']['b']))
+        self.assertIn('XVII-1a', S)
+        self.assertNotIn('1868', str(S['XVII-3']['b']))
+        self.assertIn('1868', str(S['XVII-3']['notes']))
+        self.assertNotIn('PDF', tree[0][2])
+
+
 if __name__ == '__main__':
     unittest.main()

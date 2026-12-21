@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/II-1.4"]=[["1524156","1957-07-09","Gangemi v. Berry","25 N.J. 1",2,1,45,"The contention is that this purposed exercise of the legislative function is in excess of the “grant of power” contained in Article II, paragraph 4 of the 1947 8late Constitution, and therefore void."]];

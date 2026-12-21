@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/V-18"]=[["2806752","2015-06-10","State v. Simms","412 S.C. 590",2,5,0,"conduct. See also 1895 S.C. Const. art. V, § 18 recognizing concurrent jurisdiction"]];

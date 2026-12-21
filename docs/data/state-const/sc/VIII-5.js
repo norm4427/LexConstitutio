@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/VIII-5"]=[["1247475","2001-11-13","Sloan v. City of Conway","347 S.C. 324",1,1,2,"1895 S.C. Const, art. VIII, § 5."]];

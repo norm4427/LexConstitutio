@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/IX-5"]=[["1945933","2001-07-19","Cambria v. Soaries","169 N.J. 1",16,1,0,"We have been asked for the first time to interpret the requirement set forth in Article IX, Paragraph 5 that the Legislature must present “more than one amendment” to the people “separately and distinctly.”"]];

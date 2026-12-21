@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["va/II-5"]=[["1059711","1999-11-05","Bray v. Brown","258 Va. 618",1,1,0,"Article II, § 5(c) Constitution of Virginia."]];

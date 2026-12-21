@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/VI-7.3"]=[["2821943","2015-07-30","State v. James Buckner (074390)","223 N.J. 1",1,1,7,"Similarly, “[t]he Clerk of the Supreme Court and the Clerk of the Superior Court shall be appointed by the Supreme Court.” N.J. Const. art. VI, § 7, ¶ 3 (emphasis added)."]];

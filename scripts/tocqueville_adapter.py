@@ -146,6 +146,7 @@ _OC = lambda h: h   # set to build_state_codes.or_case by build()
 def clean_head(h):
     h = fix(h or '')
     h = re.sub(r'^[|\s]+', '', h)
+    h = re.sub(r'(?:\s*\|\s*(?:PDF|Word))+\s*$', '', h)      # South Carolina's article headings carry the page's download links
     h = re.sub(r'\s+', ' ', h).strip().rstrip('.').strip()
     if h and not re.search('[a-z]', h):
         h = _OC(re.sub(r'([A-Z]{2,})- ([A-Z]{2,})', r'\1\2', h))     # PDF line-break hyphens in capitals headings
@@ -764,6 +765,12 @@ def cons_leaf(st, cfg, node, key, label, fixed_head=None):
     return sec
 
 
+def SC_OFFICIAL():
+    """{article: sections} of South Carolina's articles VI and XVII from the legislature's own copy (data/state-const/sc-1895.json)."""
+    p = Path(__file__).resolve().parents[1] / 'data' / 'state-const' / 'sc-1895.json'
+    return json.loads(p.read_text(encoding='utf-8'))['articles']
+
+
 def build_cons(st, cfg, db, or_case, U, write_jur):
     cid = db.execute("select code_id from codes where kind='constitution'").fetchone()[0]
     tree = Tree(db, cid)
@@ -810,6 +817,10 @@ def build_cons(st, cfg, db, or_case, U, write_jur):
                     elif leaf_ok(c):
                         leaves.append((c, chain))
             walk(top, [])
+            if st == 'sc' and a in SC_OFFICIAL():
+                # the dataset files most of article VI's sections under article XVII and gives §§ 1-9 the text of local amendments
+                leaves = [(dict(top, id=f'sc-{a}-{x["n"]}', level='section', number=x['n'], heading=x['h'], text=x['text']), []) for x in SC_OFFICIAL()[a]]
+                print(f'sc: article {a} from the official copy, {len(leaves)} sections')
             in_sched, last = False, 0
             for c, chain in leaves:
                 v = num_of(c)

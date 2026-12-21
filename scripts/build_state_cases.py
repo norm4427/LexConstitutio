@@ -287,7 +287,7 @@ def _num(x):
 _ART = r"(?:[Aa]rt(?:icle|s?\.)?|ART(?:ICLE|\.)?)"
 _SEC = r"(?:§|[Ss]ec(?:tion|s?\.)?|SEC(?:TION|\.)?)"
 _PAR = r"(?:¶|[Pp]ar(?:agraph|a?\.)|PAR(?:AGRAPH|A?\.)|[Pp]ars?\.)"
-_N = r"([IVX]{1,6}|\d{1,3})"
+_N = r"([IVX]{1,6}|\d{1,3})(?![A-Za-z0-9])"
 # Constitutions not numbered by article and section: the provision forms their courts use, with a label in the state's citation
 # form (the site prints "<bb> Const. <label>"). Each match also counts as a named reference: these forms are not federal ones.
 STPROV = {
@@ -352,6 +352,14 @@ def federal_prov(win, pm, hs, he):
     return False
 
 
+# scanned Roman numerals in Georgia's three-part cites: "Par. Ill" is Par. III (same length, so positions hold)
+RX_OCR = re.compile(r"(?<=\b(?:Art|Sec|Par|art|sec|par)\. )[IVXl1]*[IVX][IVXl1]*\b|(?<=\bpara\. )[IVXl1]*[IVX][IVXl1]*\b|(?<=[§¶] )[IVXl1]*[IVX][IVXl1]*\b")
+
+
+def fix_numerals(text):
+    return RX_OCR.sub(lambda m: re.sub('[l1]', 'I', m.group(0)), text)
+
+
 def st_analyze(st, t):
     """State-constitution tally: named references (and provisions cited to an unnamed "constitution"), the articles and
     sections they cite ('1970 1.2' = 1970 constitution, art. I, sec. 2; or a label such as 'pt. 1, art. 12' where the state's
@@ -360,6 +368,8 @@ def st_analyze(st, t):
     cfg = STATES[st]
     cur = cfg.get('current')
     ry = rx_year(st)
+    if st == 'ga':
+        t = fix_numerals(t)
     n = 0
     prov = collections.Counter()
 
