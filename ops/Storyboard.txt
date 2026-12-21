@@ -83,15 +83,9 @@ Rules for Antigravity:
   confirmation hearings, new working papers. PC steps they leave: rebuild the follow digest (follow more); run the
   founding-sources citing scan and publish; emergency_fetch.py --terms 2017-2025 (1 request a second); put the
   Martin-Quinn file in data/raw/mq and rerun build_ratings.py. PR #88 (navigation menus, home page, cross-section tabs)
-  is live too (merged through #118).
-Items 10, 11, 15, 20, 23 and 25 come from the Dec 20 coverage research (owner's findings doc) and add to clause pages:
+  is live too (merged through #118). Item 10, drafting history for the Bill of Rights, went live Dec 21 as well.
+Items 11, 15, 20, 23 and 25 come from the Dec 20 coverage research (owner's findings doc) and add to clause pages:
 build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
-10. Drafting history for the Bill of Rights (antigravity/bor-history): clause panels show the 1787 Convention for Articles
-   I-VII only (scripts/build_clause_history.py skips the amendments). Add, for the first ten amendments: Madison's June 8,
-   1789 proposals, the House select committee's report, each House and Senate change, and the state ratifying
-   conventions' proposed amendments, from the Annals of Congress 1789-90 and Elliot's Debates already in docs/data/lib
-   and the Senate Journal (archive.org). Every quotation checked word for word as build_clause_history.py does;
-   one-line notes labelled AI. Status: branch antigravity/bor-history pushed (ready for PR)
 11. Reconstruction Amendments: debates and commentary (antigravity/reconstruction): the 13th-15th Amendment panels have
    no historical sources. Add to the library (scripts/library_books.py) the Congressional Globe debates on the
    Thirteenth (1864-65), Fourteenth and the Civil Rights Act (1866) and Fifteenth (1869) Amendments, Cooley's
