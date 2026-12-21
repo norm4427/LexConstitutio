@@ -83,7 +83,7 @@ Rules for Antigravity:
   confirmation hearings, new working papers. PC steps they leave: rebuild the follow digest (follow more); run the
   founding-sources citing scan and publish; emergency_fetch.py --terms 2017-2025 (1 request a second); put the
   Martin-Quinn file in data/raw/mq and rerun build_ratings.py. PR #88 (navigation menus, home page, cross-section tabs)
-  is still open.
+  is live too (merged through #118).
 Items 10, 11, 15, 20, 23 and 25 come from the Dec 20 coverage research (owner's findings doc) and add to clause pages:
 build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
 10. Drafting history for the Bill of Rights (antigravity/bor-history): clause panels show the 1787 Convention for Articles
