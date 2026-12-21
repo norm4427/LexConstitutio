@@ -198,6 +198,9 @@ svg text, svg tspan { stroke: none; fill: currentColor; }
 .card .authors a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .card .abs { color: var(--ink-2); font-size: 14px; margin: 0 0 12px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+/* article page Doctrines: one row per kind of match, its label first (app.js mountArticleDoctrines) */
+.art-doc { align-items: center; margin-bottom: 8px; }
+.art-doc-l { font-size: 13px; color: var(--ink-3); min-width: 9.5em; }
 .tag { font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 6px; background: var(--bg-sunk); color: var(--ink-2); border: 1px solid transparent; transition: all .15s; }
 a.tag:hover { border-color: var(--accent); color: var(--accent); }
 .save-btn {
