@@ -1919,9 +1919,12 @@
       </div>
       <p class="attrib">Authorship from the Supreme Court Database (Spaeth et al.) and the Court's opinions. Ranked by later Supreme Court citations from the Caselaw Access Project (Harvard Law School Library), whose data runs to about 2020, and from CourtListener (Free Law Project) for later decisions.</p>
       <div id="justice-profile"></div>
+      <div id="justice-argument"></div>
       <div id="justice-ratings"><p class="muted-line"><span class="spinner sm"></span> Loading ratings…</p></div>
     </div></div>`;
     const tk = routeToken;
+    /* words, questions and cut-ins at oral argument, Term by Term, October Term 2004 on (app-argument.js, data/argstats-terms.js) */
+    { const el = document.getElementById('justice-argument'); loadScriptOnce('app-argument.js').then(() => { if (tk === routeToken && el.isConnected) window.LexArgument.mountJustice(el, j); }).catch(() => el.remove()); }
     /* positions by doctrine, most-quoted passages, later treatment (app-justice-profile.js, data/justice-profiles/) */
     { const el = document.getElementById('justice-profile'); loadScriptOnce('app-justice-profile.js').then(() => { if (tk === routeToken && el.isConnected) window.LexJusticeProfile.mount(el, j, { V, S, I }); }).catch(() => el.remove()); }
     Promise.all([ext(), loadData('ratings', 'RATINGS'), isSitting(j) ? loadData('models', 'MODELS').catch(() => null) : Promise.resolve(null)])
