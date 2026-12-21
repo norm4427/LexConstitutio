@@ -52,6 +52,34 @@ Items 1-28 are all live (the last eight merged Dec 21). New ones start at 29. Op
 29. Clean text for Cooley, Pomeroy and the Reconstruction debates (antigravity/reconstruction-text): item 11 shipped without
    Cooley's Constitutional Limitations (1868), Pomeroy's Introduction to Constitutional Law (1868) and Reconstruction parts
    7-13 because the scans' text was garbled. Find a cleaner scan or transcription and proofread it against page images.
+Items 30-33 come from the Dec 20 data brainstorm (ideas 13, 14 and 11) and the Dec 21 storyboard review (owner's go-ahead
+Dec 21). Claude Code is working on page speed (articles.js loading and the search model), argument maps
+(docs/data/argument-maps.js) and the state constitution reader for MA, NH, VT, NJ, VA, GA, SC and DE: don't edit those
+files. Claude Code also has the state administrative code builds queued, so item 33 checks sources only.
+30. Timelines for a clause or doctrine (antigravity/timelines): one timeline per clause and per doctrine that merges, by
+   year, what the site already has: drafting history (clause-history.js), proposed amendments and ratification, historical
+   laws (analogues.js), Supreme Court decisions and overrulings (overruled.js), test changes (doctrine-evolution.js),
+   splits opened and closed (splits.js) and article counts. Read only; one small sharded file per clause or doctrine.
+   Show it as a Timeline panel on the clause hub (app-clause-hub.js) and the doctrine page (app-doctrines.js), each entry
+   linking to its record. Status: ready to start
+31. Subject crosswalk, first draft (antigravity/subject-crosswalk): the site's subject systems don't know about each other:
+   Supreme Court Database issues (issues.js), the 125 research doctrines, learning doctrine and Guide topics, Corner topics,
+   case tags, article topics, state issues (state-issues.js) and rights questions (rights.js). Write a machine-suggested
+   map between them to data/subject_crosswalk_draft.json, each pair with its reason and a confidence, and a review list in
+   PLANS/subject-crosswalk.md with every low-confidence pair. Don't show anything on the site: the owner checks the draft
+   first, then a later item adds "Also see" links. Status: ready to start
+32. State provisions mapped to federal clauses (antigravity/state-federal-clauses): for each state constitution on the site,
+   map each provision to its federal counterpart clause (keys from clause-xwalk.js), with today's text. Not item 25 (1791
+   and 1868 texts). Keyword rules plus hand checks; check a sample of each state and label the matches as the site's
+   own. Show "How the states word this" on the clause hub only; don't edit the state constitution reader. Start with
+   Illinois; add the other eight states once Claude Code's state constitutions for them are on main. Status: ready to
+   start (Illinois)
+33. State administrative code sources, checked (antigravity/state-admin-sources): the 50-state inventory from PR #72 was
+   written without opening state sites, which refuse the cloud. For each state, open the official code and register
+   and record in PLANS/duet-state-admin-codes.md: the address, format (bulk XML, HTML, PDF), whether terms and robots.txt
+   allow reuse and automated download, how current it is, and a rank for building. Check only: no adapters, downloads
+   or site changes (Claude Code builds them next). A 403 or a ban on automated access means note it and move on.
+   Status: ready to start
 
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
@@ -98,15 +126,13 @@ PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks
 Features track
 1. move bulk files to R2 (M): docs/ is about 0.9 GB of GitHub Pages' 1 GB. Left: the upload route (owner step above),
    then move the biggest files (articles.js, the in-browser search model) to R2.
-2. circuit split likelihood score (M, cloud): live, but the backtest AUC is 0.51, so it doesn't predict which splits the
-   Court takes. Rethink it, or label it as experimental until it beats chance.
-3. argument maps for more doctrines (L, cloud): live for Heller, Lopez, Jones and Grutter. Candidates are listed in
+2. argument maps for more doctrines (L, cloud): live for Heller, Lopez, Jones and Grutter. Candidates are listed in
    PLANS/duet-argument-maps.md.
-4. statute history and legislative history: full Code run (L, PC; pilot titles live).
-5. oral argument: move the vote models to the new transcript extraction (S to M, PC).
-6. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
-7. full-text search over article texts, only where reuse is licensed (M).
-8. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
+3. statute history and legislative history: full Code run (L, PC; pilot titles live).
+4. oral argument: move the vote models to the new transcript extraction (S to M, PC).
+5. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
+6. full-text search over article texts, only where reuse is licensed (M).
+7. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
    another free source turns up.
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
@@ -128,10 +154,9 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 
 NEW FEATURE IDEAS (ranked; not yet scheduled)
 - state constitutions for the eight other states with court data (M to L).
-- from the Dec 20 data brainstorm, not yet assigned: a shared "Connected" panel on every record page (idea 10, L); a
-  subject crosswalk across doctrines, issues, topics and tags (idea 11, M to L, needs the owner's check); timelines for a
-  clause or doctrine (idea 13, M); state provisions mapped to federal clauses (idea 14, M); the rulemaking chain on Code
-  pages (idea 19, M, overlaps the statutes stream).
+- from the Dec 20 data brainstorm, not yet assigned: a shared "Connected" panel on every record page (idea 10, L); the
+  rulemaking chain on Code pages (idea 19, M, overlaps the statutes stream). Ideas 11, 13 and 14 are Antigravity items
+  30-32.
 
 
 BACKGROUND JOBS (Windows tasks on the PC; a task restarts any dead job every 30 minutes)
