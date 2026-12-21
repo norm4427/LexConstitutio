@@ -294,6 +294,7 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .cfrh-sec h3 { font-size: 15px; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .cfrh-sec p { font-size: 14px; line-height: 1.55; margin: 0 0 8px; overflow-wrap: anywhere; }
 .cfrh-same { color: var(--ink-3); font-style: italic; font-size: 13px !important; }
+#cfrh-diff .muted-line { display: block; }
 .cfrh-sec ins { background: #2e9e4a26; color: inherit; text-decoration: none; border-radius: 3px; padding: 0 1px; }
 .cfrh-sec del { background: #d9534f26; color: var(--ink-2); text-decoration: line-through; border-radius: 3px; padding: 0 1px; }
 [data-theme="dark"] .cfrh-sec ins { background: #3fb95033; }

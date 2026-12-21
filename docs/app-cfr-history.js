@@ -262,7 +262,7 @@
   }
   function part(t, p, loc) {
     local = loc;
-    const here = location.hash, still = () => location.hash === here;
+    const here = location.hash.split('?')[0], still = () => location.hash.split('?')[0] === here;
     const top = document.getElementById('cfr-more');
     if (top && still()) {
       top.innerHTML = `<p class="muted-line cfrh-hist-link"><a href="${histHref(t, p)}">History, earlier versions and annual editions of this part →</a></p>`;
@@ -287,7 +287,7 @@
   /* ------------------------------------------------------------ #/code/cfr/<title>/<part>/history */
   function history(t, p, params, head, loc) {
     local = loc;
-    const here = location.hash, still = () => location.hash === here;
+    const here = location.hash.split('?')[0], still = () => location.hash.split('?')[0] === here;
     const a0 = params.get('a') || '', b0 = params.get('b') || '', s0 = params.get('s') || '';
     const from = params.get('from') || '', to = params.get('to') || '', all = params.get('all') === '1';
     app.innerHTML = `<div class="fade-in code-sec">${head(`<a href="#/code">Statutes</a><span>/</span><a href="${ROOT}">Federal regulations</a><span>/</span><a href="${ROOT}/${esc(t)}">Title ${esc(t)}</a><span>/</span><a href="${partHref(t, p)}">Part ${esc(p)}</a>`,
