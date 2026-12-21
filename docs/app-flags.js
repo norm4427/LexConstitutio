@@ -176,7 +176,7 @@
     const F = store.get(), old = F[c.id];
     const ch = old ? changes(old, snap) : [];
     return `<div class="lcf-follow">${old
-      ? `<button type="button" class="btn btn-ghost btn-sm" data-follow="off" aria-pressed="true">Following</button>
+      ? `<button type="button" class="btn btn-ghost btn-sm" data-follow="off" aria-pressed="true" title="Stop following this case">Following</button>
          ${ch.length ? `<span class="lcf-follow-new">Since you last looked (${esc(new Date(old.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}):</span>${changeHtml(ch)}<button type="button" class="btn btn-ghost btn-sm" data-follow="seen">Mark as seen</button>`
            : '<span class="muted-line lcf-follow-note">No change in its citator record since you last looked.</span>'}`
       : `<button type="button" class="btn btn-ghost btn-sm" data-follow="on" aria-pressed="false" title="Keep a note of this case's citator record in this browser and show what changes">Follow this case</button>`}

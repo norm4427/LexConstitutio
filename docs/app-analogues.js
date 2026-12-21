@@ -23,7 +23,7 @@
   function view(params) {
     css();
     const here = location.hash, still = () => location.hash === here;
-    if (!window.ANALOGUES) app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!window.ANALOGUES) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     loadData('analogues', 'ANALOGUES').then(A => {
       if (!still()) return;
       const s = params.get('s'), q = (params.get('q') || '').trim();
@@ -136,7 +136,7 @@
   function viewSearch(A, q, params, still) {
     app.innerHTML = `<div class="fade-in an-wrap"><div class="page-head">${crumbs(`<a href="#/${ROOT}">Historical analogues</a><span>/</span><span>Search</span>`)}
       <h1>Search the early enactments</h1>${searchForm(q)}</div>
-      <section class="section an-body"><div class="an-main" id="an-res"><div class="loading"><div class="spinner"></div><p>Searching…</p></div></div>${dukeBox(A, null)}</section></div>`;
+      <section class="section an-body"><div class="an-main" id="an-res"><div class="loading" role="status"><div class="spinner"></div><p>Searching…</p></div></div>${dukeBox(A, null)}</section></div>`;
     bindSearch();
     Promise.all([loadData('library-statutes', 'LIB_STATUTES'), loadData('library-documents', 'LIB_DOCUMENTS')]).then(([ST, DOCS]) => {
       if (!still()) return;

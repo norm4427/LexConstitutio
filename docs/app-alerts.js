@@ -247,7 +247,11 @@
     d: { one: 'doctrine', href: id => `#/doctrines/${id}`, feed: id => 'doctrine-' + id },
     s: { one: 'statute', href: id => `#/statutes/${id}` },
     p: { one: 'circuit split', href: id => `#/split/${id}`, feed: () => 'circuit-splits' },
-    r: { one: 'regulation', href: id => `#/code/cfr/${id}` }
+    r: { one: 'regulation', href: id => `#/code/cfr/${id}` },
+    j: { one: 'justice', href: id => `#/justice/${id}` },
+    k: { one: 'clause', href: id => `#/corner/constitution?c=${id}`, feed: id => 'clause-' + id },
+    i: { one: 'state issue', href: id => `#/states/${id}` },
+    a: { one: 'author', href: id => `#/author/${id}` }
   };
   const FLAGS = { r: 'Overruled', p: 'Overruled in part', o: 'Limited', y: 'Questioned' };
   const CERT = { P: 'is pending', D: 'was denied', G: 'was granted', R: 'was granted and decided without argument', V: 'was granted; the judgment was vacated and sent back', X: 'was dismissed' };
@@ -299,6 +303,7 @@
     if (!was) return out;
     if (!now && kind === 'c') now = [0, 0, ''];   // the digest leaves out cases nothing cites or flags
     if (!now && kind === 'r') return out;          // the eCFR couldn't be asked this time
+    if (!now && (kind === 'j' || kind === 'k' || kind === 'i' || kind === 'a')) return out;   // awaiting PC follow-data rebuild
     if (!now) return [{ k: 'neg', t: 'No longer in the site’s data' }];
     if (kind === 'c') {
       if (now[0] > was[0]) out.push({ k: 'new', t: `${plural(now[0] - was[0], 'more Supreme Court decision')} cite${now[0] - was[0] === 1 ? 's' : ''} it` });
@@ -319,6 +324,22 @@
         const n = Math.max(1, now[2] - was[2]);
         out.push({ k: 'new', t: `${n > 1 ? plural(n, 'new change') + ' in the eCFR' : 'Changed in the eCFR'}; ${soon ? 'the latest takes effect' : 'latest effective'} ${day(now[0] + 'T12:00:00')}`, href: `#/code/cfr/${k.slice(2)}/history` });
       }
+    } else if (kind === 'j') {
+      // [nMajority, nDissents, newestCaseId, newestCaseName, newestCaseYear]
+      if (now[0] > was[0]) out.push({ k: 'new', t: `${plural(now[0] - was[0], 'more opinion')} for the Court${now[2] && now[2] !== was[2] ? `, newest ${now[3]} (${now[4]})` : ''}`, href: now[2] && `#/case/${now[2]}` });
+      if (now[1] > was[1]) out.push({ k: 'new', t: `${plural(now[1] - was[1], 'more dissent')}` });
+    } else if (kind === 'k') {
+      // [nCases, nArticles, newestCase, newestArticle]
+      if (now[0] > was[0]) out.push({ k: 'new', t: `${plural(now[0] - was[0], 'more case')}${now[2] && (!was[2] || now[2][0] !== was[2][0]) ? `, newest ${now[2][1]} (${now[2][2]})` : ''}`, href: now[2] && `#/case/${now[2][0]}` });
+      if (now[1] > was[1]) out.push({ k: 'new', t: `${plural(now[1] - was[1], 'more article')}${now[3] && (!was[3] || now[3][0] !== was[3][0]) ? `, newest “${now[3][1]}”` : ''}`, href: now[3] && `#/article/${now[3][0]}` });
+    } else if (kind === 'i') {
+      // [nStatesClassified, nCircuitDecisions, newestDate]
+      if (now[0] !== was[0]) out.push({ k: 'new', t: `State classifications updated (${fmt(was[0])} → ${fmt(now[0])})` });
+      if (now[1] > was[1]) out.push({ k: 'new', t: `${plural(now[1] - was[1], 'more appeals decision')} linked` });
+    } else if (kind === 'a') {
+      // [nArticles, totalCites, newestArticleId, newestArticleTitle, newestArticleYear]
+      if (now[0] > was[0]) out.push({ k: 'new', t: `${plural(now[0] - was[0], 'more article')}${now[2] && now[2] !== was[2] ? `, newest “${now[3]}” (${now[4]})` : ''}`, href: now[2] && `#/article/${now[2]}` });
+      if (now[1] > was[1]) out.push({ k: 'new', t: `${plural(now[1] - was[1], 'more citation')} to indexed articles` });
     } else if (kind === 'p') {
       if (now[0] !== was[0]) out.push({ k: 'new', t: `Circuits on each side now ${side(now[0]).join(' to ')} (was ${side(was[0]).join(' to ')})` });
       if (now[1] > was[1]) out.push({ k: 'new', t: `${plural(now[1] - was[1], 'more decision')} note${now[1] - was[1] === 1 ? 's' : ''} the split${now[2] ? `; latest ${now[2][2]} (${COURT(now[2][1])}, ${day(now[2][0] + 'T12:00:00')})` : ''}` });
@@ -466,7 +487,7 @@
       // the case list above already shows Supreme Court changes; add only what it doesn't say
       const caseNews = rows.filter(r => r.key[0] === 'c').map(r => Object.assign({}, r, { ch: r.ch.filter(x => x.cc) })).filter(r => r.ch.length);
       const nCh = others.filter(r => r.ch.length).length + caseNews.length;
-      const groups = [['d', 'Doctrines'], ['s', 'Statutes'], ['r', 'Regulations'], ['p', 'Circuit splits']];
+      const groups = [['d', 'Doctrines'], ['j', 'Justices'], ['k', 'Clauses'], ['a', 'Authors'], ['s', 'Statutes'], ['i', 'State issues'], ['r', 'Regulations'], ['p', 'Circuit splits']];
       const row = r => {
         const K = KINDS[r.key[0]], id = r.key.slice(2);
         const feed = K.feed && window.FEEDS && window.FEEDS.feeds.some(f => f.id === K.feed(id)) ? K.feed(id) : '';
@@ -476,9 +497,9 @@
       host.innerHTML = `<section class="lfw-section">
         ${caseNews.length ? `<h2>Courts of appeals news for followed cases</h2><ul class="mini-list lcf-following">${caseNews.map(r => `<li><a class="t" href="${esc(KINDS.c.href(r.key.slice(2)))}">${esc(r.l)}</a>${changeHtml(r.ch)}</li>`).join('')}</ul>` : ''}
         ${groups.map(([k, h]) => { const rs = others.filter(r => r.key[0] === k); return rs.length ? `<h2>${h}</h2><ul class="mini-list lcf-following">${rs.map(row).join('')}</ul>` : ''; }).join('')}
-        ${others.length || caseNews.length ? `<div class="toolbar"><div class="count"><b>${fmt(others.length)}</b> doctrines, statutes, regulations and splits followed · <b>${fmt(nCh)}</b> with changes</div>
-          ${nCh ? '<button class="btn btn-ghost btn-sm" id="lfw-seen-all">Mark these as seen</button>' : ''}</div>` : ''}
-        <p class="attrib">${others.length ? '' : 'You can also follow a doctrine, a major federal statute, a part of the Code of Federal Regulations or a circuit split from the “Follow” button on its page. '}Changes are worked out from the site’s data (cases and articles in each doctrine, cases on each statute, the circuits on each side of a split, decisions noting it and petitions to the Supreme Court, courts of appeals decisions citing followed cases, and the eCFR's record of changes to followed regulations), compared with what it held when you followed each one or last marked it seen. Nothing is sent anywhere. For alerts outside the site, use the <a href="#/data">feeds</a>.</p>
+        ${others.length || caseNews.length ? `<div class="toolbar"><div class="count"><b>${fmt(others.length)}</b> item${others.length === 1 ? '' : 's'} followed · <b>${fmt(nCh)}</b> with changes</div>
+          ${nCh ? '<button type="button" class="btn btn-ghost btn-sm" id="lfw-seen-all">Mark these as seen</button>' : ''}</div>` : ''}
+        <p class="attrib">${others.length ? '' : 'You can also follow a doctrine, a justice, a constitutional clause, an author, a major federal statute, a state-survey issue, a part of the Code of Federal Regulations or a circuit split from the “Follow” button on its page. '}Changes are worked out from the site’s data (cases and articles in each doctrine, cases on each statute, the circuits on each side of a split, decisions noting it and petitions to the Supreme Court, courts of appeals decisions citing followed cases, and the eCFR's record of changes to followed regulations; change detection for justices, clauses, state issues and authors starts once the follow digest is rebuilt), compared with what it held when you followed each one or last marked it seen. Nothing is sent anywhere. For alerts outside the site, use the <a href="#/data">feeds</a>.</p>
       </section>`;
       host.querySelectorAll('[data-lfw-x]').forEach(b => b.addEventListener('click', () => { const G = read(KEY); delete G[b.dataset.lfwX]; write(KEY, G); section(host); check(true); }));
       const all = host.querySelector('#lfw-seen-all');

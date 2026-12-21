@@ -1,0 +1,1 @@
+(window.SX_D=window.SX_D||{})[3424]=[["Temple Law Review","1 indexed article","templr"],["Georgetown Journal of Law & Public Policy","1 indexed article","gjlpp"]];

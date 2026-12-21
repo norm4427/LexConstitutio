@@ -102,6 +102,8 @@ jobs:
             docs/data/docket.js
             docs/data/scotus.js
             docs/data/emergency.js
+            docs/data/emergency-index.js
+            docs/data/emergency/
             docs/data/forecasts.js
             docs/data/pending.js
             docs/data/op-index.js

@@ -74,7 +74,7 @@
   function view(params) {
     const here = location.hash, still = () => location.hash === here;
     const q = (params.get('q') || '').trim();
-    if (!M) app.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading…</p></div>';
+    if (!M) app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     loadData('fws-meta', 'FWS_META').then(meta => {
       M = meta; chStart = chStart || M.ch.map(c => c[3]);
       if (!still()) return;
@@ -84,7 +84,7 @@
         <p>Find every use of a word or phrase in ${(M.total / 1e6).toFixed(1)} million words written between ${firstDecade()} and 1840: read each use in context, see how often it appears decade by decade, and which words tend to appear near it.</p>
         <form class="fw-form" role="search"><input type="search" name="q" value="${esc(q)}" placeholder="A word or phrase, e.g. general welfare" aria-label="Word or phrase" autocomplete="off"><button class="btn" type="submit">Search</button></form>
         <div class="suggest fw-ex">${EXAMPLES.map(x => `<a class="chip${x === q.toLowerCase() ? ' on' : ''}" href="#/words?q=${encodeURIComponent(x)}">${esc(x)}</a>`).join('')}</div>
-      </div><section class="section fw-body" id="fw-body">${q ? '<div class="loading"><div class="spinner"></div><p>Searching…</p></div>' : intro()}</section></div>`;
+      </div><section class="section fw-body" id="fw-body">${q ? '<div class="loading" role="status"><div class="spinner"></div><p>Searching…</p></div>' : intro()}</section></div>`;
       app.querySelector('.fw-form').onsubmit = e => { e.preventDefault(); const v = e.target.q.value.trim(); if (v) location.hash = '#/words?q=' + encodeURIComponent(v); };
       if (q) run(q, still);
     }).catch(() => { if (still()) app.innerHTML = '<div class="prose"><h1>Word search</h1><p>The word search isn’t available right now. Please try again later.</p></div>'; });
@@ -160,7 +160,7 @@
     const el = document.getElementById('fw-uses'); if (!el) return;
     const list = st.work == null ? st.H : st.H.filter(h => h.w === st.work);
     const page = list.slice(st.page * PAGE, (st.page + 1) * PAGE);
-    el.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    el.innerHTML = '<div class="loading" role="status"><div class="spinner"></div></div>';
     const need = [...new Set(page.map(h => h.ci))];
     const texts = new Map(await Promise.all(need.map(ci => chapterText(ci).then(t => [ci, t]).catch(() => [ci, null]))));
     if (!still() || !el.isConnected) return;
@@ -184,7 +184,7 @@
 
   async function near(st, still) {
     const box = document.getElementById('fw-near');
-    box.innerHTML = '<div class="loading"><div class="spinner"></div><p>Reading the passages…</p></div>';
+    box.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Reading the passages…</p></div>';
     // a sample of up to 40 chapters, spread across the uses in date order, so long runs in one work don't dominate
     const chs = [...new Set(st.H.map(h => h.ci))];
     const pick = chs.length <= 40 ? chs : Array.from({ length: 40 }, (_, i) => chs[Math.floor(i * chs.length / 40)]);

@@ -79,7 +79,8 @@
 .dc-axis span:not(.dc-lane-n) { position: absolute; top: 5px; transform: translateX(-50%); font: 500 12px/1 var(--sans); color: var(--ink-2); white-space: nowrap; }
 .dc-mark { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; padding: 0; border: 2px solid var(--bg-elev); border-radius: 50%; cursor: pointer; background: var(--hue, var(--g)); opacity: .9; }
 .dc-mark::before { content: ""; position: absolute; inset: -8px; }   /* bigger tap target */
-.dc-mark:hover, .dc-mark:focus-visible { opacity: 1; transform: scale(1.35); z-index: 2; outline: none; }
+.dc-mark:hover, .dc-mark:focus-visible { opacity: 1; transform: scale(1.35); z-index: 2; }
+.dc-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dc-m-statute { background: var(--navy); border-radius: 2px; transform: rotate(45deg); }
 .dc-m-statute:hover, .dc-m-statute:focus-visible { transform: rotate(45deg) scale(1.35); }
 .dc-m-article { background: var(--ink-3); border-radius: 2px; }

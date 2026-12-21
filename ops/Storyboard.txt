@@ -61,40 +61,17 @@ Rules for Antigravity:
   justice pages, learning and research doctrine pages linked both ways, historical laws on doctrine and case pages, the
   clause crosswalk) were built by Duet and are on main since Dec 21 (PRs #75-#82, including the clause crosswalk #75 and
   clause hubs #81), so the items below that waited on #75/#81 can start. Pull main before each item.
-- Note (Dec 21): items marked "done" below are pushed branches with no pull request yet, so none of them is live. PR #88
-  (navigation menus, home page, cross-section tabs) is open and not on this list.
-1. Accessibility and phone layout (antigravity/a11y): go through home, a case, a doctrine, a justice, a circuit case, a
-   U.S. Code section, a CFR part, an article and search. Fix missing labels, poor contrast, keyboard traps, focus order,
-   and text or tables overflowing on phones. Small changes in the existing style; the PR lists each fix with before and
-   after. Status: done — branch antigravity/a11y pushed, ready for PR (b4f7c6e71)
-2. Page speed (antigravity/speed): on a throttled phone profile, time the home page, a large case page, search and a
-   doctrine page. Fix the biggest causes you can without changing what pages show (data loaded up front, render-blocking
-   scripts, repeated fetches; e.g. lazy-load data a tab needs only when opened). The PR gives before and after timings.
-   Status: done — branch antigravity/speed pushed, ready for PR (8d065c0e0)
-3. Consistent page layout (antigravity/ui-consistency): tabs, headers, empty states ("not published yet", loading, no
-   results) and buttons such as Follow and Export differ from page to page. List the differences and make them match the
-   most common existing pattern. No new features and no data changes; the PR has screenshots. Status: done — branch antigravity/ui-consistency pushed, ready for PR (6fcbc192c)
-4. Search for every kind of record (antigravity/search-all-records; from the data-integration brainstorm): add doctrines,
-   legal issues, circuit splits, state constitution sections and state cases, CFR parts, Federal Register documents,
-   historical analogue subjects and journals to the search index builder, from the existing files in docs/data (CFR and
-   Federal Register records come from the site's R2 data; skip a type whose data isn't published yet and say so in the
-   PR). Add type filters on the results page. The PR gives index sizes before and after. Status: done — branch antigravity/search-all-records pushed, ready for PR (6e64da46a)
-5. Advocate pages (antigravity/advocate-pages; from the data-integration brainstorm): lawyers who argued before the
-   Supreme Court are already named in the oral argument data. Add a page per advocate listing cases argued, the side they
-   argued for and the outcome, and their time at the lectern, limited to the public court record. Link advocates' names
-   to it from case and oral argument pages. Status: done — branch antigravity/advocate-pages pushed, ready for PR (b66a35cee)
-6. One statute page, not two (antigravity/one-statute-page; brainstorm idea 7): show the curated #/statutes summary and
-   its landmark cases on the matching U.S. Code section page, so a reader finds both in one place. Status: done — branch antigravity/one-statute-page pushed, ready for PR (f587227e6)
-7. Justice opinions by doctrine (antigravity/justice-doctrines; brainstorm idea 16): on each justice page, list the
-   doctrines where the justice wrote for the Court or in dissent, linked to the doctrine pages. Status: done — branch antigravity/justice-doctrines pushed, ready for PR (48065892a)
-8. Circuit decision context (antigravity/circuit-context; brainstorm idea 18): on each circuit decision page, show the
-   doctrines it reaches through the Supreme Court cases it cites, the CFR sections it cites and the articles that discuss
-   it. Status: done — branch antigravity/circuit-context pushed, ready for PR (dc6fe9438)
-9. Follow more kinds of records (antigravity/follow-more; brainstorm idea 17): page code so readers can follow justices,
-   clauses, state issues and authors. The follow-data rebuild runs on the owner's PC, so write the page side and say in
-   the PR what the PC run needs. Status: done — branch antigravity/follow-more pushed, ready for PR (f45b0a547)
-Items 10-25 come from the Dec 20 coverage research (owner's findings doc). Items 10, 11, 15, 20, 23 and 25 add
-to clause pages: pull main first and build on the clause crosswalk and clause hubs (PRs #75 and #81) once they merge.
+- Live Dec 21 (PRs #96-#114, merged through #115), so removed below: accessibility and phone layout, page speed,
+  consistent page layout, search for every kind of record, advocate pages, one statute page, justice opinions by
+  doctrine, circuit decision context, follow more kinds of records, every authority linked in the opinion reader,
+  founding-era sources cited by the Court, Congress's responses to decisions, amicus filer pages, emergency docket
+  across Terms, who is writing which opinion, pre-1994 legislative history for landmark statutes, justices' papers,
+  confirmation hearings, new working papers. PC steps they leave: rebuild the follow digest (follow more); run the
+  founding-sources citing scan and publish; emergency_fetch.py --terms 2017-2025 (1 request a second); put the
+  Martin-Quinn file in data/raw/mq and rerun build_ratings.py. PR #88 (navigation menus, home page, cross-section tabs)
+  is still open.
+Items 10, 11, 15, 20, 23 and 25 come from the Dec 20 coverage research (owner's findings doc) and add to clause pages:
+build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
 10. Drafting history for the Bill of Rights (antigravity/bor-history): clause panels show the 1787 Convention for Articles
    I-VII only (scripts/build_clause_history.py skips the amendments). Add, for the first ten amendments: Madison's June 8,
    1789 proposals, the House select committee's report, each House and Senate change, and the state ratifying
@@ -107,57 +84,17 @@ to clause pages: pull main first and build on the clause crosswalk and clause hu
    Constitutional Limitations (1868) and Pomeroy's Introduction to Constitutional Law (1868), from archive.org scans
    (public domain), then show their drafting history and commentary on those clause panels like item 10. Keep the
    existing Reconstruction selections. Status: ready to start (#75 and #81 are on main since Dec 21)
-12. Every authority linked in the opinion reader (antigravity/opinion-links): opinions link cases, articles, Constitution
-   clauses and only the U.S. Code sections of the 137 curated statutes. In docs/app-opinion.js, add a pass that links
-   every other U.S.C. section (#/code), C.F.R. (#/code/cfr), Stat. and Fed. Reg. cites (www.govinfo.gov/link/statute/
-   and /link/fr/), F., F.2d, F.3d and F.4th cites (the site's circuit page when docs/data/circuit-index has the cite,
-   else CourtListener) and The Federalist (#/library). No data rebuild; test on a dozen opinions. Status: done — branch antigravity/opinion-links pushed, ready for PR (98938c2ac)
-13. Founding-era sources cited by the Court (antigravity/founding-cites): on each Federalist paper, Blackstone chapter,
-   Story section, Farrand day and Elliot volume in the library, list the Supreme Court opinions that cite it with the
-   citing sentence and pin cite, plus counts by justice and decade. Write the scanner in the style of
-   scripts/article_statutes.py and the page code; the opinion text is on the owner's PC, so the PC runs the scan and
-   publishes (say how in the PR). Status: done — branch antigravity/founding-cites pushed, ready for PR (6c74fffce)
-14. Congress's responses to decisions (antigravity/overrides): mark Supreme Court statutory decisions that Congress
-   overrode (Grove City College, Ledbetter) on the case page and the U.S. Code section. Seed list: Christiansen and
-   Eskridge, 92 Tex. L. Rev. 1317 (2014), 1967-2011, plus later ones; show an override only after checking it against
-   the public law's text, findings or committee report on GovInfo, and cite that source on the page. Status: done — branch antigravity/overrides pushed, ready for PR (02b9600c7)
 15. Proposed amendments and the ratification record (antigravity/proposed-amendments): NARA's Amending America data
    (more than 11,000 proposals, 1787-2014, CC0) on each clause panel: proposals by decade and those that passed
    Congress; and for each amendment, the date each state ratified (National Archives and Constitution Annotated
    tables). Status: ready to start (#75 and #81 are on main since Dec 21)
-16. Amicus filer pages (antigravity/amicus-filers): docs/data/parties already names every amicus and its counsel since
-   2004. Add a page per organization (briefs filed, side, outcome) and an index of the most frequent filers, linked
-   from case pages. Normalize names carefully (state coalitions, "et al."). Not the advocate pages of item 5.
-   Status: done — branch antigravity/amicus-filers pushed, ready for PR (bddf6a766)
-17. Emergency docket across Terms (antigravity/emergency-history): the page shows this Term only. Run
-   scripts/emergency_fetch.py --term for OT2017 on (older application dockets aren't online), write one small file per
-   Term, and add a Term selector and trends (applications decided, grants, federal government applications, noted
-   dissents by justice). The PC's daily job keeps updating only the current Term. Status: done — branch antigravity/emergency-history pushed, ready for PR (e082708bf; OT2017-2025 backfill pending PC run at 1 req/s)
-18. Who is writing which opinion (antigravity/opinion-assignments): on the current docket, for each sitting, the argued
-   cases, the majority authors so far, and the justices with no majority opinion from that sitting yet, labelled as an
-   inference from the Court's usual practice. Status: done — branch antigravity/opinion-assignments pushed, ready for PR (148f2e8a6)
-19. Legislative history before 1994 for the landmark statutes (antigravity/landmark-leghist): statute history starts in
-   1994, but most of the 137 curated statutes are older. On each #/statutes page, link the bill, committee reports,
-   floor debates and signing or veto message where GovInfo or the Library of Congress has them (link only; find a
-   stable address for the bound Congressional Record or leave it out). Status: done — branch antigravity/landmark-leghist pushed, ready for PR (0852bdee5)
 20. Clauses Congress cites as its authority (antigravity/authority-statements): since 2011 every House bill carries a
    constitutional authority statement (constitutionalAuthorityStatementText in GovInfo's BILLSTATUS bulk XML). On each
    clause page: how often the clause is cited, by Congress, and the enacted laws that relied on it. Keep the output
    small and sharded. Status: ready to start (#75 and #81 are on main since Dec 21)
-21. Justices' papers on case pages (antigravity/justice-papers): link, never copy, Justice Powell's case files at
-   Washington and Lee (scholarlycommons.law.wlu.edu) and the Blackmun pool memos and docket sheets for OT1986-1993
-   (epstein.wustl.edu/blackmun) from the matching case pages. Neither states reuse terms, so links only.
-   Status: done — branch antigravity/justice-papers pushed, ready for PR (15229bd2c)
-22. Justice pages: confirmation hearings and newer Martin-Quinn scores (antigravity/justice-updates): link each justice's
-   hearing from GovInfo's Supreme Court nomination hearings collection (1971 on), and add a fetch script for the
-   Martin-Quinn release covering 1937-2024 (the site stops at 2021). The PC then puts the file in data/raw/mq and reruns
-   scripts/build_ratings.py; say so in the PR. Status: done — branch antigravity/justice-updates pushed, ready for PR (bf7806d43)
 23. Outside commentary links on clause panels (antigravity/clause-commentary-links): link each clause to its section of
    The Founders' Constitution and to the National Constitution Center's Interactive Constitution essays. Link only;
    check every link opens. Status: ready to start (#75 and #81 are on main since Dec 21)
-24. New constitutional-law working papers (antigravity/working-papers): recent SSRN papers on constitutional law from
-   OpenAlex (metadata CC0), shown as a "New working papers" list and a feed per topic, metadata and links only, using
-   the articles' topic rules for relevance. Say in the PR which daily job should refresh it. Status: done — branch antigravity/working-papers pushed, ready for PR (3cd0085c6)
 25. State constitutions in 1791 and 1868 (antigravity/state-counterparts-1868; starts after the Codex harvest of
    historical state constitutions lands): on each Bill of Rights clause and Fourteenth Amendment panel, which states had
    a comparable guarantee in 1791 and in 1868, with the text. Matches by keyword rules, each pair checked by sample and
@@ -187,6 +124,27 @@ Features track
    live Dec 21; left: the full Code run on the PC); oral argument transcripts (live Dec 21; vote models still use the old
    extraction); research assistant phase 3 (L, approved Dec 11-14). Scholarship map
    (rerun its script when article citation data is rebuilt) and justice profiles live Dec 19
+
+8. 50-state surveys, more issues (M; local model, then a Claude spot-check). Only the first six issues are live (anti-SLAPP,
+   RFRA, red flag, assault weapons, death penalty, aid in dying). Seven more are queued in data/state_issues_queue.json:
+   permitless carry, stand your ground, marijuana, consumer data privacy, age verification, reporter shield and SOGI
+   anti-discrimination. How to do it:
+   a. The PC's local model sorts every state on each queued issue (scripts/local_llm_state_issues.py, worker item 17b; it
+      runs after the article abstracts and tags, before the AI briefs). Results go to a review store only
+      (data/raw/state_issues_llm/results.jsonl; --report writes review.md). Nothing goes live from this step.
+   b. Check the review store: spot-check about 10 states per issue against the quoted statute text; hand-review every
+      "no matching section" row and every state whose code on the site is incomplete (for example MO, LA, PA, and
+      2025 laws in CO and RI), where "none" may be wrong. Permitless carry has no "none" stance; classify Vermont (no
+      carry statute at all) by hand.
+   c. Move the checked rows into data/state_issues.json with each issue's details (stance descriptions, how it was
+      sorted, what may be missed, short names, related Supreme Court cases), then run build_state_issues.py, which
+      checks every quote word for word against the state text. Stamp, fix_text, preview at desktop and phone width.
+   d. Publish issue by issue as each passes the check. Add further issues to the queue file; the same steps apply.
+   Status Dec 21: step a finished Dec 18 (357 answers, 242 passed the quote check), but the spot-check of 10 states (AZ CA CO
+   FL IL MI NY TX VT WA) failed: about a third of the "ok" answers had the wrong stance even with real quotes (permitless
+   carry marked "permit" for AZ, TX, FL; marijuana "medical" for CO, IL, MI, AZ, VT and "none" for CA; NY "stand your ground";
+   TX "no privacy law"). The model picks a section that mentions the topic, not the one that decides it. Nothing published;
+   waiting on the owner to choose a better method (per-issue known-law lists or a stricter question) before rerunning.
 
 Content track: free sources that Westlaw sells (Dec 18 check: about 19% of Westlaw's 4,278 legal titles have free
 public-domain equivalents and about 28% are journals we can only index and link; per-title list in
