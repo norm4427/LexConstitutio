@@ -129,6 +129,9 @@ Features track
    RFRA, red flag, assault weapons, death penalty, aid in dying). Seven more are queued in data/state_issues_queue.json:
    permitless carry, stand your ground, marijuana, consumer data privacy, age verification, reporter shield and SOGI
    anti-discrimination. How to do it:
+   Dec 21 progress (Codex, review only). See PLANS/state-survey-review.md. Duty to retreat has 51 research
+   leads and 39 excerpts, with a separate Vermont carry lead. Local model results and site quote checks are
+   pending. No additional issues are live.
    a. The PC's local model sorts every state on each queued issue (scripts/local_llm_state_issues.py, worker item 17b; it
       runs after the article abstracts and tags, before the AI briefs). Results go to a review store only
       (data/raw/state_issues_llm/results.jsonl; --report writes review.md). Nothing goes live from this step.

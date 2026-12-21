@@ -13,7 +13,7 @@ Steps (all resumable):
 Mechanical checks before a result counts as "ok": the stance is one of the issue's stances; for any stance other than the
 issue's "none" stance, the section must be one of the candidates and the quote (at least 30 characters) must appear in that
 section's full text word for word (spacing, case and curly quotes aside). Anything else is kept with ok=false and a reason,
-so it is not asked again; --retry-failed asks those again.
+so it is not asked again; --retry-failed asks those again. A proposed absence always needs human review.
 
 Output (review store, NOT live): data/raw/state_issues_llm/results.jsonl, one row per issue and state. Nothing reaches the
 site from here: a session spot-checks the review (--report writes data/raw/state_issues_llm/review.md) and moves checked rows
@@ -103,10 +103,11 @@ def corpus_job(cdir, t, n):
 
 def build_corpus(cdir, t2s):
     os.makedirs(cdir, exist_ok=True)
-    jobs = []
+    jobs, missing_titles = [], []
     for t in t2s:
         src = bsi.fetch(f'data/t{t}.js')
         if not src:
+            missing_titles.append(t)
             continue
         jobs += sorted({(t, x[-1]) for x in bsi.leaves(bsi.assign(src)['tree'], [])})
     todo = [j for j in jobs if not os.path.exists(os.path.join(cdir, f'{j[0]}.{j[1]}.jsonl.gz'))]
@@ -118,6 +119,9 @@ def build_corpus(cdir, t2s):
             done += r
             if done % 1000 == 0:
                 log(f'corpus: {done} of {len(todo)} fetched')
+    missing = [j for j in jobs if not os.path.exists(os.path.join(cdir, f'{j[0]}.{j[1]}.jsonl.gz'))]
+    if missing or missing_titles:
+        raise RuntimeError(f'Incomplete corpus: {len(missing_titles)} missing outlines and {len(missing)} missing shards. Resume before classifying.')
     log(f'corpus ready: {len(jobs)} shards')
 
 
@@ -228,14 +232,17 @@ def check(I, res, used):
     if s not in ids:
         return False, f'unknown stance {s!r}'
     if I.get('none') and s == I['none']:
-        return True, ''
+        return False, 'absence needs review of the full code'
     cs = matching(res, used)
     if not cs:
         return False, 'section not among the excerpts'
     q = bsi.norm(res.get('quote') or '').strip(' .…"')
     if len(q) < 30:
         return False, 'quote too short'
-    if not any(q in bsi.norm(c[4]) for c in cs):
+    hits = [c for c in cs if q in bsi.norm(c[4])]
+    if len({c[1] for c in hits}) > 1:
+        return False, 'quote and section match multiple titles'
+    if not hits:
         return False, 'quote not word for word'
     return True, ''
 
@@ -260,24 +267,76 @@ def load_results():
     return R
 
 
-def report(issues, ST_names):
+REVIEW_FLAGS = {
+    'MO': 'partial code', 'LA': 'partial code', 'PA': 'partial code',
+    'CO': 'check 2025 changes', 'RI': 'check 2025 changes', 'AZ': 'check code coverage',
+}
+
+
+def research(iid):
+    """Independent research leads. Never send these answers to the model."""
+    path = os.path.join(ROOT, 'data', 'state_issue_review', iid + '.json')
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    rows = {row['state']: row for row in data['rows']}
+    if data['issue'] != iid or len(rows) != len(data['rows']) or not rows.keys() <= bsi.STATES.keys():
+        raise ValueError(f'Invalid research file: {path}')
+    return rows
+
+
+def evidence(lead, candidates):
+    """Report matching sections even if they fell outside the model prompt."""
+    q = bsi.norm(lead.get('quote', ''))
+    if not q:
+        return ''
+    hits = sorted({(c[1], c[2]) for c in candidates if q in bsi.norm(c[4])})
+    if not hits:
+        return 'check section manually (no candidate quote match)'
+    links = ', '.join(f'{t} § {k}' for t, k in hits)
+    return ('ambiguous matches ' if len(hits) > 1 else 'quote found in ') + links
+
+
+def report(issues, found=None):
     R = load_results()
-    out = ['# Local-model sort of queued 50-state issues (review store, not live)', '',
-           'ok = stance is valid and the quote is word for word in the named section. Spot-check before publishing.', '']
+    out = ['# Local-model review of queued state issues', '',
+           'These rows are unpublished. A text match checks wording only. Review the full section and effective date before assigning a stance.',
+           'A missing row, an unsuccessful search or a suggested absence requires a manual check.', '']
     for iid, I in issues.items():
-        rows = [r for (i, _), r in sorted(R.items()) if i == iid]
-        if not rows:
-            continue
-        cnt = defaultdict(int)
-        for r in rows:
-            cnt[(r.get('stance') or '-') + ('' if r.get('ok') else ' (not ok)')] += 1
-        out += [f'## {I["n"]} ({iid})', '', I['q'], '', ', '.join(f'{k}: {v}' for k, v in sorted(cnt.items())), '',
-                '| State | Stance | ok | Section | Quote / reason |', '|---|---|---|---|---|']
-        for r in rows:
-            q = (r.get('quote') or '').replace('|', '/')[:220]
+        leads = research(iid)
+        rows = {st: row for (i, st), row in R.items() if i == iid}
+        out += [f'## {I["n"]} ({iid})', '', I['q'], '',
+                f'{len(rows)} model records for {len(bsi.STATES)} jurisdictions. {len(leads)} independent research leads.', '',
+                '| State | Model | Check | Section | Quote or reason | Independent review |',
+                '|---|---|---|---|---|---|']
+        for state in sorted(bsi.STATES):
+            r = rows.get(state, {'reason': 'not run'})
+            q = ' '.join((r.get('quote') or '').replace('|', '/').split())
             why = r.get('reason') or ''
-            out.append(f"| {r['state']} | {r.get('stance', '')} | {'yes' if r.get('ok') else 'no'} | {r.get('t', '')} {r.get('key', '')} | "
-                       f"{q}{' — ' + why if why else ''} |")
+            stance = '' if why == 'no matching section' else r.get('stance', '')
+            if stance and stance == I.get('none'):
+                why = 'absence needs review of the full code'
+            caution = REVIEW_FLAGS.get(state, '')
+            if state == 'VT' and iid == 'permitless-carry':
+                caution = 'review Vermont by hand'
+            lead = leads.get(state)
+            ref = ''
+            if lead:
+                if lead['stance'] == 'hold' or (stance and stance != lead['stance']):
+                    caution = ' / '.join(filter(None, [caution, 'check independent lead']))
+                ref = f"[{lead['cite']}]({lead['url']}) · {lead['stance']} · {lead['note']}"
+                if lead.get('quote'):
+                    ref += ' “' + lead['quote'] + '”'
+                    if found is not None:
+                        result = evidence(lead, found[iid].get(state.lower(), []))
+                        ref += ' · ' + result
+                        if not result.startswith('quote found in '):
+                            caution = ' / '.join(filter(None, [caution, 'check match']))
+            why = ' / '.join(filter(None, [why, caution]))
+            status = 'matched' if r.get('ok') and q and not why else 'review'
+            out.append(f"| {state} | {stance} | {status} | {r.get('t', '')} {r.get('key', '')} | "
+                       f"{q}{' — ' + why if why else ''} | {ref} |")
         out.append('')
     with open(REVIEW, 'w', encoding='utf-8') as f:
         f.write('\n'.join(out))
@@ -295,18 +354,27 @@ def main():
     if opt('--issue'):
         issues = {opt('--issue'): issues[opt('--issue')]}
     names = {a.lower(): n for a, n in bsi.STATES.items()}
-    if '--report' in args:
-        report(issues, names)
+    if '--report' in args and not opt('--corpus-dir'):
+        report(issues)
         return
-    if os.path.exists(PAUSED):
+    if os.path.exists(PAUSED) and '--report' not in args:
         log('paused by flag', PAUSED)
         return
-    ST, t2s = title_states()
+    if '--report' in args:
+        # Recheck a local corpus without downloading anything or starting Ollama.
+        with open(os.path.join(bsi.CACHE, 'data', 'states.js'), encoding='utf-8') as f:
+            ST = bsi.js_obj(f.read())
+        t2s = {t['t']: key for key, j in ST.items() for t in j.get('titles', [])}
+    else:
+        ST, t2s = title_states()
     cdir = opt('--corpus-dir', os.path.join(OUT, 'corpus'))
     if not opt('--corpus-dir'):
         build_corpus(cdir, t2s)
     log('scanning the corpus for candidate sections')
     found = scan(cdir, t2s, issues)
+    if '--report' in args:
+        report(issues, found)
+        return
     states = sorted(ST)
     if opt('--state'):
         states = [opt('--state').lower()]
@@ -324,8 +392,12 @@ def main():
         P = re.compile(I['pattern'], re.I)
         for st in states:
             key = (iid, st.upper())
-            if key in R and (R[key].get('ok') or not retry or R[key].get('reason') == 'no matching section'):
-                continue
+            if key in R:
+                previous = R[key]
+                positive = previous.get('ok') and previous.get('stance') != I.get('none')
+                still_empty = previous.get('reason') == 'no matching section' and not found[iid].get(st)
+                if not retry or positive or still_empty:
+                    continue
             if n >= limit:
                 log(f'stopped at --limit {limit}')
                 return
@@ -335,20 +407,20 @@ def main():
             cands = found[iid].get(st, [])
             row = {'issue': iid, 'state': st.upper(), 'ncand': len(cands), 'at': time.strftime('%Y-%m-%d')}
             if not cands:
-                row.update(stance=I.get('none') or '', ok=False, reason='no matching section')
+                row.update(stance='', ok=False, reason='no matching section')
             else:
                 text, used = prompt(I, names.get(st, st.upper()), P, cands)
                 res = ask(I, text)
                 ok, why = check(I, res, used)
                 c = (matching(res, used) or [None])[0]
-                row.update(stance=res.get('stance', ''), key=res.get('key', ''), t=c[1] if c else '', quote=res.get('quote', ''),
+                row.update(stance=res.get('stance', ''), key=c[2] if c else res.get('key', ''), t=c[1] if c else '', quote=res.get('quote', ''),
                            why=res.get('why', ''), ok=ok, reason=why, cands=[[x[1], x[2]] for x in used])
             with open(RES, 'a', encoding='utf-8') as f:
                 f.write(json.dumps(row, ensure_ascii=False) + '\n')
             R[key] = row
             n += 1
             log(f"{iid} {st.upper()}: {row['stance'] or '-'} {'ok' if row['ok'] else 'NOT OK: ' + row['reason']}")
-    report(issues, names)
+    report(issues, found)
     log(f'finished all issues ({n} answers this run)')
 
 

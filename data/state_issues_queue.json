@@ -15,7 +15,7 @@
     }
    ],
    "none": "",
-   "pattern": "carry(?:ing)? (?:a |any )?(?:concealed (?:handgun|pistol|weapon|firearm)|(?:handgun|pistol|firearm|weapon)s? concealed)|concealed (?:carry|handgun|pistol|weapons?|firearms?) (?:permit|license|licence)|license to carry|permit to carry|without a (?:permit|license) .{0,60}(?:concealed|handgun|pistol)",
+   "pattern": "carry(?:ing)? (?:a |any )?(?:concealed (?:handgun|pistol|weapon|firearm)|(?:handgun|pistol|firearm|weapon)s? concealed)|concealed (?:carry|handgun|pistol|weapons?|firearms?) (?:permit|license|licence)|license to carry|permit to carry|without a (?:permit|license) .{0,60}(?:concealed|handgun|pistol)|carry(?:ing)? (?:a |any )?(?:concealed )?(?:pistol|handgun|firearm).{0,90}(?:license|permit)|(?:license|permit) to carry (?:a )?(?:handgun|firearm|pistol)",
    "rank": "without (?:a |obtaining a )?(?:permit|license)|need not (?:obtain|have)|is not required to (?:obtain|have|possess) a (?:permit|license)",
    "kw": [
     "concealed",
@@ -32,7 +32,7 @@
     },
     {
      "id": "home",
-     "d": "The code removes the duty to retreat only in the home (and sometimes a vehicle or workplace), or says a person must retreat when it is safely possible before using deadly force elsewhere."
+     "d": "Outside a dwelling or other specified places, the code requires retreat if the person knows the danger can be avoided safely. A dwelling-only defense alone does not establish this. Use unclear for mixed rules."
     },
     {
      "id": "none",
@@ -41,16 +41,18 @@
     }
    ],
    "none": "none",
-   "pattern": "\\bretreat(?:ing)?\\b|stand (?:his|her|their|one's) ground|right to stand",
-   "rank": "deadly force|self-defense|justif",
+   "pattern": "\\bretreat(?:s|ing|ed)?\\b|stand (?:his(?: or her)?|her(?: or his)?|their|(?:such person|one)['’]s) ground|right to stand|\\bavoid (?:the necessity of )?using (?:such |deadly )?force with complete safety|(?:any other (?:location|place)|anywhere) .{0,32}right to be",
+   "rank": "deadly (?:physical )?force|self[- ]defense|justif|defen[cs]e of (?:self|a person|person)|duty to retreat",
    "kw": [
     "retreat",
-    "stand "
+    "stand ",
+    "avoid ",
+    "right to be"
    ]
   },
   "marijuana": {
    "n": "Marijuana",
-   "q": "May adults buy and use marijuana under state law?",
+   "q": "Does state law allow adult use of marijuana, medical use only, or neither?",
    "st": [
     {
      "id": "adult",
@@ -95,7 +97,9 @@
    "kw": [
     "opt out",
     "privacy",
-    "controller"
+    "controller",
+    "right to delete",
+    "right to correct"
    ]
   },
   "age-verification": {
@@ -113,7 +117,7 @@
     }
    ],
    "none": "none",
-   "pattern": "(?:reasonable|commercially reasonable) (?:age verification|method of age verification)|verify (?:the )?age of|age[- ]verif.{0,200}(?:harmful to minors|sexual material|pornograph)|(?:harmful to minors|sexual material|pornograph).{0,200}age[- ]verif",
+   "pattern": "(?:reasonable|commercially reasonable) (?:age[- ]verification|method of age[- ]verification)|verify (?:the )?age of|age[- ]verif.{0,200}(?:harmful to minors|sexual material|pornograph)|(?:harmful to minors|sexual material|pornograph).{0,200}age[- ]verif",
    "rank": "harmful to minors|minor",
    "kw": [
     "age verif",
@@ -141,7 +145,7 @@
     }
    ],
    "none": "none",
-   "pattern": "(?:news ?media|newspaper|journalist|reporter|newsperson|news gatherer|news-gatherer).{0,400}(?:source of (?:any )?information|privilege|compel|required to disclose)|shield law|reporter's privilege|news reporters|connected with,? news media",
+   "pattern": "(?:news[ -]?media|newspaper|journalist|reporter|newsperson|news gatherer|news-gatherer).{0,400}(?:source of (?:any )?information|privilege|compel|required to disclose)|shield law|reporter['’]s privilege|news reporters|connected with,? news media",
    "rank": "privilege|source",
    "kw": [
     "privilege",
@@ -149,7 +153,9 @@
     "source of",
     "news reporters",
     "news media",
-    "compel"
+    "compel",
+    "required to disclose",
+    "news-media"
    ]
   },
   "sogi": {
@@ -172,7 +178,7 @@
    ],
    "none": "none",
    "pattern": "sexual orientation|gender identity",
-   "rank": "unlawful (?:employment|discriminatory) practice|unfair (?:employment )?practice|discriminat",
+   "rank": "unlawful (?:employment|discriminatory) practice|unfair (?:employment )?practice|employment discrimination|unlawful discrimination|discrimination in employment",
    "kw": [
     "sexual orientation",
     "gender identity"
