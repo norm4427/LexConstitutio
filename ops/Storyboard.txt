@@ -100,7 +100,7 @@ build on the clause crosswalk and clause hubs (PRs #75 and #81, on main).
 25. State constitutions in 1791 and 1868 (antigravity/state-counterparts-1868; starts after the Codex harvest of
    historical state constitutions lands): on each Bill of Rights clause and Fourteenth Amendment panel, which states had
    a comparable guarantee in 1791 and in 1868, with the text. Matches by keyword rules, each pair checked by sample and
-   labelled as the site's matching. Not brainstorm idea 14 (today's constitutions). Status: the Codex historical state constitutions are on main (PR #87, Dec 21; docs/data/historic/), so this can start; #75/#81 are on main
+   labelled as the site's matching. Not brainstorm idea 14 (today's constitutions). Status: implemented on branch antigravity/state-counterparts-1868 (ready for PR)
 Items 26-28 come from the Dec 21 "Making existing features work better" doc (ideas 1, 6 and 7).
 26. Topic searches that find cases (antigravity/topic-search): item 4 made doctrines, issues and splits searchable, so
    "qualified immunity" and "abortion" now lead with the doctrine. Cases still don't come up by subject: "excessive
