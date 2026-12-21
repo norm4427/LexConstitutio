@@ -87,7 +87,7 @@ m('major-questions', 'Major questions doctrine', 'administrative-state',
   ['529 U.S. 120', '573 U.S. 302', '142 S. Ct. 2587', '600 U.S. 477'], r'major questions?', r'major question')
 m('chevron', 'Chevron deference and its end', 'administrative-state',
   'Courts deferred to reasonable agency readings of ambiguous statutes from 1984 until Loper Bright overruled Chevron in 2024.',
-  ['467 U.S. 837', '533 U.S. 218', '139 S. Ct. 2400', '144 S. Ct. 2244'], r'chevron|auer|skidmore|agency deference', r'chevron|auer|seminole rock|deference to (the )?agenc')
+  ['467 U.S. 837', '533 U.S. 218', '139 S. Ct. 2400', '144 S. Ct. 2244'], r'\bchevron\b|\bauer\b|\bskidmore\b|agency deference', r'\bchevron\b|\bauer\b|seminole rock|deference to (the )?agenc')
 m('legislative-veto', 'Legislative veto and presentment', 'separation-of-powers',
   'Congress must legislate by bicameralism and presentment; it cannot veto executive action by resolution or let the President cancel parts of laws.',
   ['462 U.S. 919', '524 U.S. 417'], r'legislative veto|presentment|line.item veto', r'legislative veto|presentment|line item veto')
