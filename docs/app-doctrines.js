@@ -490,7 +490,7 @@
       const open = rows.filter(([, r]) => !r[5]).length;
       el.innerHTML = `<section class="dc-pend dc-splits"><h2>Circuit splits</h2>
         <p class="dc-pend-intro">Questions on which the federal courts of appeals disagree, ${open === rows.length ? 'none yet resolved by the Supreme Court' : `${fmt(open)} not yet resolved by the Supreme Court`}. ${AI_NOTE}</p>
-        <ul class="mini-list">${rows.slice(0, 6).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · ${esc(r[3])} circuits${r[4] ? ' · latest ' + esc(r[4]) : ''}</div></li>`).join('')}</ul>
+        <ul class="mini-list">${rows.slice(0, 6).map(([id, r]) => `<li><a class="t" href="#/split/${esc(id)}">${esc(r[2])}</a><div class="m">${r[5] ? 'Resolved by the Supreme Court' : 'Unresolved'} · circuits split ${esc(r[3])}${r[4] ? ' · latest ' + esc(r[4]) : ''}</div></li>`).join('')}</ul>
         ${rows.length > 6 ? `<a class="link-arrow" href="${hashFor('splits', { d: d.id })}">All ${fmt(rows.length)} splits on ${esc(d.name)} →</a>` : ''}
         <p class="attrib">Splits found in the courts of appeals' published opinions (CourtListener); questions summarized by AI. A split is listed when its question or a side names this doctrine or its clause. Updated ${esc(C.fmtDate(L.built))}.</p></section>`;
       el.hidden = false;
