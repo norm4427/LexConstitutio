@@ -236,7 +236,7 @@ def do_extract(sts, dumps=None, stream=False):
                 by_dec[decade(c['date'])].append(c)
         for old in glob.glob(os.path.join(cl_dir(st), 'cases-*.jsonl.gz')):
             os.remove(old)
-        total = 0
+        total = empty = 0
         for dec, cs in sorted(by_dec.items()):
             sp = os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz')
             if os.path.exists(sp):
@@ -256,9 +256,11 @@ def do_extract(sts, dumps=None, stream=False):
                     c['cites'] = [x[0] for x in c['cites']]
                     c['ops'].sort(key=lambda o: (0 if o.get('type') in bc().LEAD else 1, o.get('type') or ''))
                     f.write(json.dumps(c, ensure_ascii=False) + '\n')
+                    empty += not c['ops']
+                    c['ops'], c['to'] = [], {}       # the text of every state at once would not fit in memory
             os.replace(out + '.tmp', out)
             total += len(cs)
-        log(f'extract done {st}: {total} decisions in {len(by_dec)} decade files, {sum(1 for c in cl.values() if c["id"] in cl_st and cl_st[c["id"]] == st and not c["ops"])} without opinion text')
+        log(f'extract done {st}: {total} decisions in {len(by_dec)} decade files, {empty} without opinion text')
 
 
 def case_files(st):
