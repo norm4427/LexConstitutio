@@ -30,8 +30,8 @@ The CFR text is current as of Dec 21 (12 changed parts published). The Windows t
 (Sundays 5 AM, `run_scheduled.ps1 cfr`) keeps it and the Federal Register section up to date; log `data/raw/cfr_weekly.log`.
 
 Local model queue (`local_llm_worker.ps1`, step 17c): `local_llm_summaries.py` (5,000 most-cited articles), then
-`local_llm_methods.py` (1,500 cases), then the AI briefs, which are held by `PAUSED` + `PAUSED_FOR_ARTICLES` in
-`data/raw/aibriefs/` until both logs say finished. Everything stays in review stores; spot-check before using any of it.
+`local_llm_methods.py` (1,500 cases), then the AI briefs, which stay off (`PAUSED` in `data/raw/aibriefs/`,
+set Dec 21) until the brief review has a new method; delete that file to start them. Everything stays in review stores; spot-check before using any of it.
 
 Local preview only: acts records load from `docs/data/usc/acts/` when `window.USC_ACTS_LOCAL` is set to that path.
 

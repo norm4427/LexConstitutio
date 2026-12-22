@@ -229,8 +229,8 @@ All additions need source/reuse review, coverage labels, small sharded data, tes
 
 BACKGROUND JOBS (Windows tasks on the PC; a task restarts any dead job every 30 minutes)
 - local model, in this order: AI abstracts for articles without one, then article subject tags, then structured summaries of
-  the 5,000 most-cited articles, then interpretive-method tags on 1,500 cases, then AI case briefs (they wait for the
-  first two and restart by themselves). All of these stay in review stores until spot-checked; nothing is published.
+  the 5,000 most-cited articles, then interpretive-method tags on 1,500 cases, then AI case briefs (PAUSED Dec 21
+  until the brief review has a new method). All of these stay in review stores until spot-checked; nothing is published.
 - weekly CFR and Federal Register refresh (Sundays, 5 AM).
 - doctrine camp sorting (local model): PAUSED for low precision.
 - daily media and the Supreme Court refresh.
