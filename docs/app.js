@@ -731,6 +731,7 @@
           ${chips.length ? '<div id="review-bar"></div>' : ''}
           ${slice.length ? `<div class="cards">${slice.map(a => card(a, hasQ ? pq : null)).join('')}</div>` : `<div class="empty"><h3>No articles found</h3><p>Try fewer keywords or remove a filter.</p></div>`}
           ${pager(results.length, page, 'search')}
+          ${hasQ ? `<p class="muted-line" style="font-size:14px;margin-top:14px">Looking for a phrase inside an article? <a href="${hashFor('search', { q: st.q, type: 'arttext' })}">Search the full texts whose license allows it</a>.</p>` : ''}
         </div>
       </div></div>`;
 

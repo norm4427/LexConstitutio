@@ -124,8 +124,7 @@ Features track
 1. site size: articles.js, the library, the briefs' authorities, OLC opinions and the search model are served from R2 (Dec 21-22;
    uploads run from GitHub). docs/ is about 0.87 GB of GitHub Pages' 1 GB. Next if space runs short: the article word index.
 2. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
-3. full-text search over article texts, only where reuse is licensed (M).
-4. opinion text for the 14,948 older cases without it (building Dec 22): about 14,290 come from CourtListener's public bulk files.
+3. opinion text for the 14,948 older cases without it (building Dec 22): about 14,290 come from CourtListener's public bulk files.
    About 650 stay without text (very short orders, no page-numbered text, or a scan that can't be read).
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
