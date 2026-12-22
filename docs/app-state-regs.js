@@ -11,7 +11,7 @@
   const got = {};
   const json = url => got[url] || (got[url] = fetch(url).then(r => { if (!r.ok) throw new Error(r.status === 404 ? 'missing' : 'The regulations could not be loaded right now.'); return r.json(); })
     .catch(e => { delete got[url]; throw e; }));
-  const index = () => json(`data/state-regs.json?${V()}`);
+  const index = () => json(window.lcUrl('data/state-regs.json'));
   // the text changes with each download, so its date is part of the address
   const data = (st, I, name) => json(`${R2}${st}/${name}.json?d=${I.got}`);
   const file = c => encodeURIComponent(c.replace(/:/g, '-'));

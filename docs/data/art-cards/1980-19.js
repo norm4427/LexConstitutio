@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1980-19"]=[{"id":"ct-6bb5d204","t":"The District of Columbia Courts: A Judicial Anomaly","a":["Voorhees"],"j":"x-cathulrev","v":29}];
+(window.ART_CARDS=window.ART_CARDS||{})["1980-19"]=[{"id":"ct-6bb5d204","t":"The District of Columbia Courts: A Judicial Anomaly","a":["Voorhees"],"j":"x-cathulrev","v":29,"u":"https://scholar.google.com/scholar?q=%22The%20District%20of%20Columbia%20Courts%3A%20A%20Judicial%20Anomaly%22%20Voorhees","fp":917}];

@@ -19,7 +19,7 @@
   // styles for this module only, added once
   if (!document.querySelector('link[data-arg-css]')) {
     const l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = `styles-argument.css?v=${window.LC_VER || ''}`; l.dataset.argCss = '1';
+    l.rel = 'stylesheet'; l.href = window.lcUrl(`styles-argument.css`); l.dataset.argCss = '1';
     document.head.appendChild(l);
   }
 
@@ -231,7 +231,7 @@
     try {
       await loadScriptOnce(`data/argstats/${term}.js`);
       const S = window.ARGSTATS || {}, names = new Map();
-      try { (await loadData('scotus', 'SCOTUS')).cases.forEach(c => names.set(c.id, c.n)); } catch (e) { /* names are optional */ }
+      try { (await C.caseNames()).cases.forEach(c => names.set(c.id, c.n)); } catch (e) { /* names are optional */ }
       const sessions = [], seen = new Set();
       Object.keys(S).filter(id => id.startsWith(term + '/')).forEach(id => S[id].forEach(s => { if (s.x && !seen.has(s.x)) { seen.add(s.x); sessions.push([id, s]); } }));
       const hits = []; let done = 0, i = 0;

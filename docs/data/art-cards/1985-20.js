@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1985-20"]=[{"id":"ct-61bba840","t":"Note, Voting by Mail","a":["Moreton"],"j":"x-scallrev","v":58}];
+(window.ART_CARDS=window.ART_CARDS||{})["1985-20"]=[{"id":"ct-61bba840","t":"Note, Voting by Mail","a":["Moreton"],"j":"x-scallrev","v":58,"u":"https://scholar.google.com/scholar?q=%22Note%2C%20Voting%20by%20Mail%22%20Moreton","fp":1261}];

@@ -8,7 +8,6 @@
    The scoring here is mirrored in scripts/research_eval.py (offline checks); keep the two in step. */
 (function () {
   'use strict';
-  const V = window.LC_VER || '';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Number(n).toLocaleString('en-US');
@@ -20,7 +19,7 @@
   const pending = {};
   function loadScript(src) {
     if (!pending[src]) pending[src] = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = src + '?v=' + V; s.async = true;
+      const s = document.createElement('script'); s.src = window.lcUrl(src); s.async = true;
       s.onload = () => res(); s.onerror = () => { delete pending[src]; rej(new Error("Couldn't load " + src)); };
       document.body.appendChild(s);
     });
@@ -83,7 +82,7 @@
     if (VEC) return Promise.resolve(VEC);
     if (!vecP) vecP = loadScript('data/rs/vec.js').then(() => {
       const I = window.RS_VEC, files = [];
-      for (let i = 0; i < I.files; i++) files.push(fetch('data/rs/v-' + i + '.bin?v=' + V).then(r => { if (!r.ok) throw new Error('vectors ' + r.status); return r.arrayBuffer(); }));
+      for (let i = 0; i < I.files; i++) files.push(fetch(window.lcUrl('data/rs/v-' + i + '.bin')).then(r => { if (!r.ok) throw new Error('vectors ' + r.status); return r.arrayBuffer(); }));
       return Promise.all(files).then(bufs => {
         const Q = new Int8Array(I.n * I.dim);
         let o = 0; for (const b of bufs) { Q.set(new Int8Array(b), o); o += b.byteLength; }

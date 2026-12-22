@@ -58,7 +58,7 @@
     if (!state) return directory(index, states);
     if (!Object.hasOwn(labels, kind) || !Object.hasOwn(index, state) || !Object.hasOwn(index[state], kind) || seg.length > 5)
       throw new Error('Collection unavailable.');
-    const docs = await script(`data/state-materials/${state}-${kind}.js?v=${window.LC_VER}`,
+    const docs = await script(window.lcUrl(`data/state-materials/${state}-${kind}.js`),
       () => window['STATE_DOCS_' + state + '_' + kind]);
     if (route !== location.hash) return;
     const base = '#/code/materials/' + state + '/' + kind;

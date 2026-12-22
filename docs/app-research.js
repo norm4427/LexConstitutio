@@ -3,7 +3,6 @@
    uploaded. app.js calls LexResearch from its router, My list and article views. */
 (function () {
   'use strict';
-  const V = window.LC_VER || '';
   const $ = id => document.getElementById(id);
   const app = () => $('app');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,7 +21,7 @@
   const pending = {};
   function loadScript(src) {
     if (!pending[src]) pending[src] = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = src + (src.includes('?') ? '&' : '?') + 'v=' + V;
+      const s = document.createElement('script'); s.src = src.includes('?') ? src + '&v=' + (window.LC_VER || '') : window.lcUrl(src);
       s.onload = () => res(); s.onerror = () => { delete pending[src]; rej(new Error("Couldn't load " + src)); };
       document.body.appendChild(s);
     });
@@ -332,8 +331,8 @@
   /* ---------------------------------------------------------------- articles lookup */
   let ART = null;
   const arts = () => ART || (window.CL_DATA ? (ART = new Map(window.CL_DATA.articles.map(a => [a.id, a]))) : new Map());
-  const journals = () => new Map(((window.CL_DATA && window.CL_DATA.journals) || []).map(j => [j.id, j.name]));
-  const topicNames = () => new Map(((window.CL_DATA && window.CL_DATA.topics) || []).map(t => [t.id, t.name]));
+  const journals = () => new Map(((window.CL_DATA || window.ARTICLE_PREVIEW || {}).journals || []).map(j => [j.id, j.name]));
+  const topicNames = () => new Map(((window.CL_DATA || window.ARTICLE_PREVIEW || {}).topics || []).map(t => [t.id, t.name]));
   const csvCell = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
 
   /* ---------------------------------------------------------------- My list: folders and exports */
