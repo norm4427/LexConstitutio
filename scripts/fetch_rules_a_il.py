@@ -88,7 +88,7 @@ def build():
         raise ValueError(f"Review Illinois sources: {len(rows)} rules, {digest.hexdigest()}")
     return dict(state="il", kind="evidence", site=SITE, terms=INDEX, official=True,
                 reviewed=DATE, reuse="approved", documents=rows,
-                credit="Illinois Supreme Court Â· Illinois Rules of Evidence Â· PDF snapshot")
+                credit="Illinois Supreme Court · Illinois Rules of Evidence · PDF snapshot")
 
 
 if __name__ == "__main__":
