@@ -21,7 +21,7 @@
    "what": "Cases each Supreme Court opinion cites",
    "files": 256,
    "address": "data/cited/",
-   "bytes": 12332067
+   "bytes": 12346181
   },
   {
    "name": "art",
@@ -106,7 +106,7 @@
    "what": "Doctrine reading orders",
    "files": 72,
    "address": "data/doctrine-paths/",
-   "bytes": 164409
+   "bytes": 164733
   },
   {
    "name": "site-search",
@@ -136,16 +136,16 @@
    "name": "opinion-words",
    "what": "Words of opinion search",
    "files": 1306,
-   "records": 763766,
+   "records": 751560,
    "address": "data/optext-words/",
-   "bytes": 4353758
+   "bytes": 4283171
   },
   {
    "name": "opinion-search",
    "what": "Opinion text search",
-   "files": 8719,
-   "records": 134743,
-   "address": "https://opinions.lexconstitutio.com/search/optext-20261222-2055/"
+   "files": 8720,
+   "records": 134971,
+   "address": "https://opinions.lexconstitutio.com/search/optext-20261222-2226/"
   },
   {
    "name": "code-search",
