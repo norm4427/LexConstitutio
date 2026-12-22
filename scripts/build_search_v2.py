@@ -127,7 +127,7 @@ HREF = {'case': '#/case/', 'circuit': '#/circuit/', 'justice': '#/justice/', 'ju
         'cfr': '#/code/cfr/', 'fedreg': '#/code/fedreg', 'analogue': '#/analogues?s=', 'journal': '#/search?j=', 'author': '#/author/', 'article': '#/article/'}
 TYPES = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article',
          'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal']
-F_KW, F_AB, F_ABOUT = 4, 5, 6   # articles: keywords, abstract; Supreme Court cases: low-weight about (tags, doctrines, question/summary)
+F_KW, F_AB, F_ABOUT = 4, 5, 6   # articles: keywords, abstract; Supreme Court cases: subject words (5) and low-weight about (tags, doctrines, question/summary)
 
 # Hand-checked landmark case nicknames. A case is found by its citation when one is given (the index writes party names in
 # full, so names alone miss), otherwise by name. The build stops if a row finds no case.
@@ -233,6 +233,66 @@ def split_parties(name):
     return parts if len(parts) == 2 else [n]
 
 
+# words that say nothing about a case's subject, in headnotes, questions and article titles
+SUBJ_STOP = set('''court courts supreme case cases held holding holds hold whether under that this with from have which state states united federal
+their there were been when what does not was are his her him they them than then such any all may must shall upon within without against between where
+other others only also but has had did does who whom whose into over after before because while during would could should can will being more most
+some same each either neither both these those one two three first second third petitioner petitioners respondent respondents appellant appellants appellee
+appellees plaintiff plaintiffs defendant defendants judgment judgments affirmed reversed remanded certiorari question questions law laws act acts section
+statute statutes congress constitutional constitution unconstitutional amendment amendments justice opinion decision decisions review note comment
+article articles essay part per see supra infra id ante post pp made make makes use used using rule rules ruled right rights
+violate violates violated violation allow allows require requires required permit prohibit prohibits person persons people new york district circuit
+appeals appeal trial jury party parties action actions suit suits claim claims general public private power powers time times term
+or if it is be by as an no so up out off own per cent such said thereof therein herein wherein whereof thereby hereby respect respecting pursuant
+provided provides provide providing based basis effect issue issues sought seek seeks brought bring filed found given give gives'''.split())
+
+
+def subject_words(data):
+    """What each Supreme Court case is about, in words that need not be in its name: the 40 words that stand out in its questions, holdings,
+    summaries, syllabus and headnotes, and in the titles of the articles that discuss it. {case id: [(word, strength 1-15)]}"""
+    import math
+    tf = collections.defaultdict(collections.Counter)
+
+    def put(cid, text, weight, cap=6000):
+        for t, n in collections.Counter(w for w in toks(text[:cap]) if len(w) > 2 and w not in STOP and w not in SUBJ_STOP and not w.isdigit()).items():
+            tf[cid][t] += weight * math.sqrt(n)
+
+    def assign(path):
+        s = open(path, encoding='utf-8').read()
+        s = s[s.index('Object.assign('):]
+        return json.loads(s[s.index(',') + 1:].rstrip().rstrip(';').rstrip(')'))
+    for f in glob.glob(os.path.join(D, 'casesum', '*.js')):
+        for cid, rows in assign(f).items():
+            for r in rows:
+                if len(r) > 2 and isinstance(r[2], str) and not r[1].startswith('AI'):
+                    put(cid, r[2], 1 if r[0] in ('Headnotes', 'Syllabus') else 2.5)
+    for d in ('headnotes', 'summaries', 'syllabi'):
+        for f in glob.glob(os.path.join(D, d, '*.js')):
+            for cid, r in assign(f).items():
+                if isinstance(r, dict) and isinstance(r.get('h'), str):
+                    put(cid, r['h'], 0.7, 12000)
+    arts = {a['id']: a for a in data}
+    for f in glob.glob(os.path.join(D, 'xl', 'case', '*.js')):
+        for cid, r in assign(f).items():
+            hits, linked = collections.Counter(), 0
+            for aid, n in r.get('a') or []:
+                a = arts.get(aid)
+                if a and n >= 2:
+                    linked += 1
+                    hits.update({w for w in toks(a.get('t') or '') if len(w) > 2 and w not in STOP and w not in SUBJ_STOP and not w.isdigit()})
+            for w, n in hits.items():
+                if n >= 2 or linked <= 3:
+                    tf[cid][w] += 2 * math.sqrt(n)
+    df = collections.Counter(w for c in tf.values() for w in c)
+    N, out = len(tf), {}
+    for cid, c in tf.items():
+        top = sorted(((v * math.log(1 + N / df[w]), w) for w, v in c.items() if df[w] > 1), reverse=True)[:40]
+        if not top:
+            continue
+        out[cid] = [(w, max(1, min(15, round(15 * v / top[0][0])))) for v, w in top]
+    return out
+
+
 def main():
     t0 = __import__('time').time()
     recs = []   # dicts: type, prior (0..1), fields {f: [text, ...]}, keys [..], show [title, meta, href, extra]
@@ -277,6 +337,7 @@ def main():
                 dk_qp[c['id']] = c['q']
     except Exception:
         pass
+    subjects = subject_words(load(os.path.join(D, '..', '..', 'site-data', 'articles', 'articles.js'))['articles'])
     for r in CI['n']:
         cid, name, cite, yr, vote, impact, flag = (list(r) + [0] * 7)[:7]
         imp = max(impact or 0, 3000) if (yr or 0) >= 2012 else (impact or 0)
@@ -327,7 +388,7 @@ def main():
                 f[F_PEOPLE] = people
         meta = ' · '.join(x for x in [cite, str(yr or ''), ('vote ' + vote) if vote else ''] if x)
         recs.append({'t': 'case', 'prior': prior, 'f': f, 'k': keys, 'show': [name, meta, '#/case/' + cid, 1 if flag else 0],
-                     'sort': -imp})
+                     'subj': subjects.get(cid) or [], 'sort': -imp})
 
     missing = [rx.pattern for rx, _, _ in _COMPILED_NICKS if rx.pattern not in nick_used]
     if missing:
@@ -723,6 +784,10 @@ def main():
             if tot:
                 flen[fld][0] += tot
                 flen[fld][1] += 1
+        # subject words of a Supreme Court case: no position (31), and the word's strength where other fields have the length
+        for t, v in r.get('subj') or []:
+            post[t].append((d, (F_AB << 9) | (31 << 4) | v))
+            seen.add(t)
         # initials of each party, so "AP v. Budowich" finds Associated Press v. Budowich and "NLRB" the Labor Board:
         # a word of that party's field with no position (31) and length 0, which marks it as standing for the whole party
         if r['t'] in ('case', 'circuit'):

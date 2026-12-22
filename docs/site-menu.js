@@ -103,6 +103,7 @@
         ['write', '#/write', 'Article writer', 'Draft with citations from the site', { words: 'editor paper footnotes' }],
         ['check', '#/check', 'Check a brief', 'List the cases a text cites and flag the overruled ones', { words: 'table of authorities' }]] },
       { label: 'The site', pages: [
+        ['coverage', '#/coverage', 'What’s covered', 'How much of each court and journal is here, by decade', { words: 'coverage gaps scope completeness years' }],
         ['data', '#/data', 'Data & feeds', 'Downloads and feeds of new cases and articles', { words: 'rss download' }],
         ['pages', '#/pages', 'All pages', 'Everything on the site, in one list', { words: 'site map index' }]] }] },
 

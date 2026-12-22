@@ -101,3 +101,5 @@
   .sx-op-filters :is(input, select), .sx-refine input.input { font-size: 16px; padding: 8px; }
   .sx-op-filters input::placeholder { font-size: 12px; }
 }
+
+.sx-why { display: block; font-size: 12px; color: var(--ink-3); margin-top: 1px; } .sx-why i { font-style: normal; font-weight: 600; color: var(--ink-2); } .sx-why s { text-decoration-color: var(--accent); }
