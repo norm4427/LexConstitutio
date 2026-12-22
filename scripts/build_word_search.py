@@ -3,7 +3,7 @@
 Corpus: the public-domain library texts written 1600-1840 (site-data/lib/*.js chapters, the Federalist, the founding documents
 and the Acts of the first Congresses). A chapter is dated by a year in its title when it has one (collections such as
 "Charters and Declarations of Liberty"), otherwise by its work's first year. Left out: later translations of older works
-(Grotius, Rousseau, Machiavelli, Aristotle), later commentary (McKechnie on Magna Carta, Kent in the 1889 revision) and
+(Grotius, Rousseau, Machiavelli, Aristotle, Beccaria, Cicero, Glanvill), later commentary (McKechnie on Magna Carta, Kent in the 1889 revision) and
 anything after 1840.
 
 Every block (heading or paragraph) of every chapter is one "passage", numbered in order, so passage p of a chapter that starts
@@ -15,7 +15,8 @@ Outputs
   data/raw/fws/<shard>.js window.FWS = window.FWS || {}; FWS["<shard>"] = {"word": "postings", ...}
       postings: entries joined by ";", each "<passage delta base36>:<pos>,<pos delta>..." (positions in base36, the first
       absolute within the passage, the rest as deltas)
-  uploaded gzipped to r2:opinions/founding/words/ by r2_opinions_sync.py words (public base in FWS_META.base)
+  uploaded gzipped to r2:opinions/site/words/ (public base in FWS_META.base) by the "Site data to R2" workflow after a push
+  (r2_site_data.py rebuilds the shards there when fws-meta.js is newer than the stored ones), or from the PC with --upload
 
 Tokens: lower case, long s -> s, accents folded, letters and digits (apostrophes inside words kept). Old spellings stay as
 printed ("publick", "perswade").
@@ -28,13 +29,13 @@ from collections import Counter, defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'docs', 'data')
 OUT = os.path.join(ROOT, 'data', 'raw', 'fws')
-BASE = 'https://opinions.lexconstitutio.com/founding/words/'
+BASE = 'https://opinions.lexconstitutio.com/site/words/'
 NSHARD = 512
 NTOP = 80
 LO, HI = 1600, 1840
 SKIP = {'grotius', 'rousseau-social-contract', 'machiavelli-discourses', 'aristotle-politics', 'mckechnie-magna-carta',
         'kent-commentaries-1', 'foreign-constitutions', 'conan', 'crs-sidebars', 'scotus-rules', 'scotus-guides',
-        'judicial-conduct', 'year-end-reports', 'twentieth-century'}
+        'judicial-conduct', 'year-end-reports', 'twentieth-century', 'cicero-republic', 'beccaria', 'glanville'}
 STOP = set('''a an and are as at be been but by for from had has have he her his i if in into is it its may might more must
 no nor not of on or our shall should so such than that the their them then there these they this those to under upon was we
 were which who whom will with would you your all any can could do does did him me my one other same some only own very also

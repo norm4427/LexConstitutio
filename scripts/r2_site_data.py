@@ -14,7 +14,7 @@ deleted. Needs boto3 and the environment variables R2_ACCESS_KEY_ID, R2_SECRET_A
     python scripts/r2_site_data.py            # upload what changed
     python scripts/r2_site_data.py --check    # only list the differences
 """
-import concurrent.futures, gzip, hashlib, os, sys
+import concurrent.futures, gzip, hashlib, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUCKET, PREFIX = 'opinions', 'site/'
@@ -25,6 +25,45 @@ TYPES = {'.js': 'application/javascript; charset=utf-8', '.json': 'application/j
 def body(path):
     data = open(path, 'rb').read()
     return gzip.compress(data, 9, mtime=0) if path.endswith(('.js', '.json')) else data
+
+
+def words_meta():
+    s = open(os.path.join(ROOT, 'docs', 'data', 'fws-meta.js'), encoding='utf-8').read()
+    return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
+
+
+def sync_words(s3):
+    """The founding-era word index (#/words): its 57 MB of shards are not in git, so they are built here from the library texts
+    whenever docs/data/fws-meta.js names a version other than the stored one. Returns the number of failed uploads."""
+    meta = words_meta()
+    v = meta['v']
+    try:
+        stored = s3.get_object(Bucket=BUCKET, Key=f'{PREFIX}words/version.txt')['Body'].read().decode()
+    except s3.exceptions.NoSuchKey:
+        stored = ''
+    if stored == v or '--check' in sys.argv:
+        print(f'words: version {v}, stored {stored or "none"}')
+        return 0
+    subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'build_word_search.py')], check=True)
+    if {**words_meta(), 'v': v} != meta:      # the page's index and the shards must number the same passages
+        sys.exit('words: the library texts have changed since fws-meta.js was built: run build_word_search.py and commit fws-meta.js')
+    out, failed = os.path.join(ROOT, 'data', 'raw', 'fws'), 0
+
+    def put(f):
+        s3.put_object(Bucket=BUCKET, Key=f'{PREFIX}words/{f}', Body=body(os.path.join(out, f)), CacheControl='public, max-age=600',
+                      ContentType=TYPES['.js'], ContentEncoding='gzip')
+    files = [f for f in os.listdir(out) if f.endswith('.js')]
+    with concurrent.futures.ThreadPoolExecutor(24) as ex:
+        for job in [ex.submit(put, f) for f in files]:
+            try:
+                job.result()
+            except Exception as e:
+                failed += 1
+                print('  failed:', type(e).__name__, str(e)[:200])
+    if not failed:
+        s3.put_object(Bucket=BUCKET, Key=f'{PREFIX}words/version.txt', Body=v.encode(), ContentType=TYPES['.txt'])
+    print(f'words: {len(files) - failed} shards uploaded, version {v}', flush=True)
+    return failed
 
 
 def main():
@@ -63,6 +102,7 @@ def main():
                     print('  failed:', type(e).__name__, str(e)[:200])
         gone = sorted(set(have) - set(files))
         print(f'{name}: {len(files)} files, {sent} {"differ" if "--check" in sys.argv else "uploaded"}, {len(gone)} stored but no longer in the repo', gone[:5], flush=True)
+    failed += sync_words(s3)
     if failed:
         sys.exit(f'{failed} uploads failed')
 

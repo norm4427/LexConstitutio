@@ -1,0 +1,618 @@
+# Everyday words for constitutional questions, and where the answer starts. Read by scripts/build_plain_topics.py.
+# Topic line:  = label | doctrine ids (first is the page to open) | legal words for the same thing
+# Pattern:     ~ word groups; every group must appear in the search, in any order; / separates choices; * is any ending
+# Cases:       > leading decisions, most useful first: name words @ year (the builder stops if one isn't found; a docket id also works)
+
+= The President’s power to remove officials | appointments-removal, separation-of-powers | removal power for-cause protection independent agency
+~ president*/potus/trump/executive fire*/firing/remov*/dismiss*/terminat* agenc*/commission*/official*/officer*/head*/director*/fed/chair*/member*/board*/staff/anyone/ftc/nlrb
+~ fire*/firing/remov* powell/fed/ftc/nlrb/commissioner*/inspector*
+~ removal power
+~ unitary executive
+~ independent agenc*
+> Trump v. Slaughter @ 2026; Seila Law @ 2020; Humphrey's Executor @ 1935; Myers v. United States @ 1926; Morrison v. Olson @ 1988
+
+= Appointing federal officers | officers, appointments-removal | Appointments Clause principal officer inferior officer
+~ appoint* officer*/official*/judge*/prosecutor*/cabinet
+~ acting officer*/official*/secretar*/director*
+~ appointments clause
+> Lucia v. Securities @ 2018; United States v. Arthrex @ 2021; Edmond v. United States @ 1997; Buckley v. Valeo @ 1976
+
+= Recess appointments | recess-appointments | Recess Appointments Clause pro forma sessions
+~ recess appoint*
+> National Labor Relations Board v. Noel Canning @ 2014
+
+= Executive orders and the limits of presidential power | separation-of-powers, major-questions | executive order Youngstown inherent power
+~ executive order*
+~ president* power* limit*/exceed*/overreach*/without
+~ president* ignore*/bypass*/override* congress/law*
+~ president* seize*/seizure
+~ president* emergenc*
+> Youngstown Sheet @ 1952; Learning Resources @ 2026; Biden v. Nebraska @ 2023; Dames & Moore @ 1981
+
+= Suing or prosecuting the President | presidential-immunity | presidential immunity official acts
+~ president*/potus/trump sue*/suing/sued/lawsuit*/prosecut*/charge*/indict*/jail/arrest*/crime*/subpoena*/immun*/criminal*
+~ presidential immunity
+> Trump v. United States @ 2024; Nixon v. Fitzgerald @ 1982; Clinton v. Jones @ 1997; Trump v. Vance @ 2020; United States v. Nixon @ 1974
+
+= Impeachment | impeachment | high crimes and misdemeanors Senate trial
+~ impeach*
+> Nixon v. United States @ 1993
+
+= Nationwide injunctions | federal-jurisdiction | universal injunction
+~ nationwide/universal injunction*
+~ one/single judge/judges block*/stop* policy/policies/law*/president
+> Trump v. CASA @ 2025
+
+= Birthright citizenship | interpretation | Citizenship Clause subject to the jurisdiction
+~ birthright
+~ born citizen*
+~ anchor bab*
+> United States v. Wong Kim Ark @ 1898; Trump v. Barbara @ 2026; Elk v. Wilkins @ 1884
+
+= War powers | war-foreign-affairs | Declare War Clause commander in chief
+~ war power*
+~ president* war/troops/military/bomb*/strike*
+~ national guard
+> Youngstown Sheet @ 1952; Hamdi v. Rumsfeld @ 2004; Hamdan v. Rumsfeld @ 2006
+
+= Holding people without charge | suspension-clause, war-foreign-affairs | habeas corpus enemy combatant detention
+~ enemy combatant*
+~ guantanamo
+~ detain*/detention/jail*/hold without/indefinite* charge*/trial/hearing/detain*/detention
+~ habeas suspend*/suspension
+> Boumediene v. Bush @ 2008; Hamdi v. Rumsfeld @ 2004; Ex parte Milligan @ 1866; Zadvydas v. Davis @ 2001
+
+= Deportation and the rights of noncitizens | alienage, procedural-due-process | removal proceedings due process alien
+~ deport*
+~ undocumented/illegal/migrant*/immigrant*/noncitizen*/non-citizen*/alien* right*/school*/hearing*/constitution*/lawyer*
+~ travel ban
+~ asylum
+> Plyler v. Doe @ 1982; Zadvydas v. Davis @ 2001; Trump v. Hawaii @ 2018; Department of Homeland Security v. Thuraissigiam @ 2020
+
+= Tariffs and taxes set by the President | major-questions, spending-taxing | IEEPA tariff taxing power
+~ tariff*
+~ president*/congress/trump/impose*/refund* tariff*
+> Learning Resources @ 2026; J. W. Hampton @ 1928
+
+= How much power agencies have | chevron, administrative-state | agency deference Administrative Procedure Act
+~ chevron
+~ agenc* interpret*/deference/deferr*/regulat*/power*/rule*
+~ administrative state
+~ deference agenc*/court*
+> Loper Bright @ 2024; Chevron U. S. A. Inc. v. Natural Resources @ 1984; West Virginia v. Environmental Protection @ 2022; Skidmore v. Swift @ 1944
+
+= Major questions doctrine | major-questions | clear congressional authorization
+~ major question*
+~ student loan*/debt forgive*/cancel*
+> West Virginia v. Environmental Protection @ 2022; Biden v. Nebraska @ 2023; Learning Resources @ 2026
+
+= Congress handing its power to agencies | administrative-state | nondelegation intelligible principle
+~ nondelegation
+~ congress delegat*/give*/hand* power*/authority
+> Gundy v. United States @ 2019; Federal Communications Commission v. Consumers' Research @ 2025; Schechter @ 1935; Whitman v. American Trucking @ 2001
+
+= What Congress can regulate | commerce-clause | Commerce Clause substantial effects
+~ congress/federal regulat*/ban*/control*/power* commerce/business*/economy/crime*/marijuana/weed/guns/insurance/growing/wheat
+~ interstate commerce
+~ commerce clause
+~ obamacare/aca mandate/constitution*/upheld
+~ individual mandate
+> United States v. Lopez @ 1995; Gonzales v. Raich @ 2005; National Federation of Independent Business v. Sebelius @ 2012; Wickard v. Filburn @ 1942; Gibbons v. Ogden @ 1824
+
+= Federal money with strings attached | spending-taxing, unconstitutional-conditions | Spending Clause conditions on grants
+~ federal/government money/funding/funds/grant*/fund* strings/condition*/withhold*/cut/cutting/coerc*
+~ withhold*/cut funding/funds sanctuary/state*/universit*/college*/school*
+~ spending clause
+> South Dakota v. Dole @ 1987; National Federation of Independent Business v. Sebelius @ 2012; Agency for International Development @ 2013
+
+= Sanctuary cities and orders to the states | anticommandeering | anticommandeering Tenth Amendment
+~ sanctuary cit*/state*/jurisdiction*
+~ commandeer*
+~ federal/congress/government force*/order*/make states/state/sheriff*/police/local
+> Printz v. United States @ 1997; New York v. United States @ 1992; Murphy v. National Collegiate @ 2018
+
+= Federal law against state law | preemption, judicial-review | Supremacy Clause preemption
+~ state* ignore*/nullif*/override*/conflict*/defy*/disobey* federal
+~ federal law trump*/beat*/override*/supersede*/preempt* state*
+~ nullification
+~ supremacy clause
+~ preempt*
+> McCulloch v. Maryland @ 1819; Arizona v. United States @ 2012; 1957/1_misc @ 1958; Wyeth v. Levine @ 2009
+
+= State laws that burden other states’ businesses | dormant-commerce | dormant Commerce Clause discrimination
+~ dormant commerce clause
+~ dormant commerce
+~ state* discriminat*/burden*/tax* out/interstate business*/compan*/seller*/commerce
+~ pork/bacon california
+> National Pork Producers @ 2023; South Dakota v. Wayfair @ 2018; Pike v. Bruce Church @ 1970; Philadelphia v. New Jersey @ 1978
+
+= Suing a state | sovereign-immunity, abrogation, ex-parte-young | sovereign immunity Eleventh Amendment
+~ sue*/suing/sued/lawsuit* state/states/governor
+~ sovereign immunity
+~ eleventh amendment
+> Ex parte Young @ 1908; Seminole Tribe @ 1996; Alden v. Maine @ 1999; Hans v. Louisiana @ 1890
+
+= Who can bring a case to federal court | standing, organizational-standing, taxpayer-standing | Article III standing injury in fact
+~ who can sue
+~ right/able standing sue
+~ standing sue/lawsuit/court/federal/case/requirement*/test/article
+~ taxpayer* sue*/standing/challenge*
+> TransUnion @ 2021; Lujan v. Defenders of Wildlife @ 1992; Massachusetts v. Environmental Protection @ 2007; Food and Drug Administration v. Alliance for Hippocratic @ 2024
+
+= Can courts strike down laws? | judicial-review | judicial review
+~ court* strike/striking/overturn/overturns/void/invalidate/cancel law/laws/act/statute*
+~ who decides/interpret* constitution*
+~ judicial review
+> Marbury v. Madison @ 1803; 1957/1_misc @ 1958; Martin v. Hunter's Lessee @ 1816
+
+= Questions courts will not decide | political-question | political question nonjusticiable
+~ political question*
+> Baker v. Carr @ 1962; Rucho v. Common Cause @ 2019; Nixon v. United States @ 1993
+
+= Suing the police and other officials | qualified-immunity, section-1983 | qualified immunity section 1983
+~ sue*/suing/sued/lawsuit* police/cop/cops/officer*/official*/government/city/sheriff*/guard*/teacher*/prosecutor*/judge
+~ immunity police/cop/cops/officer*/official*
+~ qualified immunity
+> Harlow v. Fitzgerald @ 1982; Pearson v. Callahan @ 2009; Monell @ 1978; Monroe v. Pape @ 1961
+
+= Suing federal officers | bivens | Bivens implied damages remedy
+~ sue*/suing/sued fbi/ice/federal/border agent*/officer*/patrol
+~ bivens
+> Bivens @ 1971; Egbert v. Boule @ 2022; Ziglar v. Abbasi @ 2017; Martin v. United States @ 2025
+
+= Police use of force | fourth-amendment, qualified-immunity | excessive force objective reasonableness
+~ police/cop/cops/officer* shoot*/shot/kill*/beat*/brutality/force/deadly/taser*/chok*
+~ excessive force
+~ deadly force
+> Graham v. Connor @ 1989; Tennessee v. Garner @ 1985; Barnes v. Felix @ 2025; Scott v. Harris @ 2007
+
+= Police searches of a phone | digital-privacy | cell phone search warrant incident to arrest
+~ search*/look*/unlock*/take*/seize*/warrant*/police/cop/cops/passcode/password phone*/cellphone*/iphone*/laptop*/computer*
+> Riley v. California @ 2014; Carpenter v. United States @ 2018; Chatrie @ 2026
+
+= Tracking and surveillance | digital-privacy | location data third-party doctrine reasonable expectation of privacy
+~ track*/surveil*/spy*/monitor*/wiretap*/geofence* police/government/fbi/nsa/location/phone*/gps/car/online/warrant*/email*/me
+~ geofence*
+~ location/gps/email*/internet data/privacy/history/warrant*/track*
+~ facial recognition
+~ drone*/camera* search*/warrant*/police/surveil*
+~ third party doctrine
+~ government/police/fbi/nsa/cops listen*/tap*/record* phone*/calls/conversation*
+> Carpenter v. United States @ 2018; Chatrie @ 2026; United States v. Jones @ 2012; Katz v. United States @ 1967; Kyllo v. United States @ 2001
+
+= Police searches of a car | automobile-exception, terry-stops | automobile exception vehicle search probable cause
+~ search*/pull*/stop*/look*/dog* car/cars/vehicle*/truck*/trunk*
+~ traffic stop*
+~ pulled over
+~ checkpoint*/roadblock*
+> Carroll v. United States @ 1925; Arizona v. Gant @ 2009; Rodriguez v. United States @ 2015; Whren v. United States @ 1996
+
+= Police searches of a home | home-searches | warrantless entry curtilage knock and announce
+~ police/cop/cops/search*/enter*/warrant*/fbi/ice home*/house*/apartment*/door*/yard*/porch*
+~ knock/noknock
+~ trash/garbage private/police/search*/collection
+> Payton v. New York @ 1980; Florida v. Jardines @ 2013; Lange v. California @ 2021; Caniglia v. Strom @ 2021
+
+= Stop and frisk | terry-stops | reasonable suspicion investigative stop
+~ stop* frisk*
+~ frisk*/pat street/police/cop/cops/down
+~ reasonable suspicion
+~ racial/race profil*
+~ police stop* me/street/people/someone
+> Terry v. Ohio @ 1968; Illinois v. Wardlow @ 2000; Navarette v. California @ 2014
+
+= Evidence from an illegal search | exclusionary-exceptions | exclusionary rule good faith attenuation
+~ illegal*/illegally/unlawful*/unconstitutional* evidence/search*/seized/obtained
+~ evidence thrown/throw/suppress*/exclud*
+~ exclusionary rule
+~ poisonous tree
+> Mapp v. Ohio @ 1961; Herring v. United States @ 2009; Utah v. Strieff @ 2016; United States v. Leon @ 1984
+
+= The right to remain silent | self-incrimination, miranda-exceptions | privilege against self-incrimination custodial interrogation
+~ miranda warning*/rights/rule/violation*/waiv*/doctrine/law
+~ remain/stay/right silent/silence
+~ plead*/take/taking fifth
+~ answer*/talk* police/cop/cops
+~ police read rights
+~ confession*/interrogat*
+> Miranda v. Arizona @ 1966; Dickerson v. United States @ 2000; Berghuis v. Thompkins @ 2010; Vega v. Tekoh @ 2022; Salinas v. Texas @ 2013
+
+= The right to a lawyer | ineffective-assistance, trial-rights | right to counsel Sixth Amendment
+~ right/free/afford/appoint*/get/public lawyer*/attorney/counsel/defender*
+~ bad/incompetent/ineffective lawyer*/attorney/counsel
+> Gideon v. Wainwright @ 1963; Strickland v. Washington @ 1984; Argersinger v. Hamlin @ 1972; Padilla v. Kentucky @ 2010
+
+= Being tried twice | double-jeopardy | Double Jeopardy Clause same offense separate sovereigns
+~ tried/try/trial/charged/prosecut*/punished twice/again/both
+~ double jeopardy
+> Gamble v. United States @ 2019; Blockburger @ 1932; Benton v. Maryland @ 1969
+
+= Jury trials | trial-rights, apprendi | jury trial right unanimous verdict
+~ jury/juries unanim*/right/trial*/size/twelve/six
+~ non-unanimous/nonunanimous
+> Ramos v. Louisiana @ 2020; Duncan v. Louisiana @ 1968; Apprendi v. New Jersey @ 2000; Securities and Exchange Commission v. Jarkesy @ 2024
+
+= Race and jury selection | batson | peremptory strike Batson challenge
+~ jury/juror*/juries race/racial*/black/exclud*/strik*/struck/discriminat*
+> Batson v. Kentucky @ 1986; Flowers v. Mississippi @ 2019; Miller-El v. Dretke @ 2005
+
+= Facing your accuser | confrontation | Confrontation Clause testimonial statements
+~ confront*/face/cross-examin* witness*/accuser*
+~ hearsay constitution*/confront*
+> Crawford v. Washington @ 2004; Smith v. Arizona @ 2024; Melendez-Diaz @ 2009
+
+= Evidence the prosecution hides | brady | Brady material suppression of favorable evidence
+~ prosecutor*/prosecution/police hid/hide*/withh*/suppress*/conceal* evidence
+~ brady material/violation*/rule/evidence/disclosure
+> Brady v. Maryland @ 1963; Kyles v. Whitley @ 1995; Glossip v. Oklahoma @ 2025
+
+= The death penalty | punishment, death-penalty-procedure | capital punishment Eighth Amendment
+~ death penalty
+~ capital punishment
+~ execution*/execute*/executed prisoner*/inmate*/method*/lethal/nitrogen/innocent/cruel/disab*
+~ lethal injection
+> Gregg v. Georgia @ 1976; Furman v. Georgia @ 1972; Bucklew v. Precythe @ 2019; Atkins v. Virginia @ 2002; Kennedy v. Louisiana @ 2008
+
+= Harsh sentences for minors | juvenile-sentencing, punishment | juvenile life without parole
+~ minor*/juvenile*/teen*/child*/kid*/under18 death/execut*/life/sentenc*/parole/prison
+~ teenager*/juvenile*/minor* sentenced death life parole
+~ minor*/juvenile*/teen*/child*/kid* death penalty/sentence*
+~ sixteen/seventeen/fifteen/fourteen/16/17/15/14 death/execut*/life/sentenc*/parole/prison
+> Roper v. Simmons @ 2005; Miller v. Alabama @ 2012; Graham v. Florida @ 2010; Jones v. Mississippi @ 2021
+
+= Prison conditions and long sentences | punishment | deliberate indifference proportionality
+~ prison*/jail*/inmate* condition*/medical/crowd*/solitary/treatment/right*/abuse*
+~ solitary confinement
+~ three strikes
+~ sentence* long/harsh/disproportionate/excessive
+~ cruel unusual
+> Estelle v. Gamble @ 1976; Brown v. Plata @ 2011; Farmer v. Brennan @ 1994; Ewing v. California @ 2003; City of Grants Pass @ 2024
+
+= Fines and taking property for crimes | excessive-fines, procedural-due-process | Excessive Fines Clause civil forfeiture
+~ civil/asset forfeit*
+~ excessive/huge/enormous fine*
+~ police/cop/cops take*/seize*/keep*/kept money/cash/car/property
+~ state/government/police/city take car charge/fine*/fee*
+~ police/cop/cops took/taken cash/money/car/property
+> Timbs v. Indiana @ 2019; Culley v. Marshall @ 2024; Bajakajian @ 1998; Tyler v. Hennepin @ 2023
+
+= Homelessness and public camping | punishment | status crime Eighth Amendment camping ban
+~ homeless* camp*/sleep*/ban*/arrest*/ticket*/crime/illegal/law*/right*
+~ camping ban
+> City of Grants Pass @ 2024; Robinson v. California @ 1962; Powell v. Texas @ 1968
+
+= Gun rights | second-amendment, sensitive-places | right to keep and bear arms
+~ gun/guns/firearm*/handgun*/rifle*/pistol*
+~ concealed/open carry
+~ second amendment
+~ assault weapon*
+~ ar15
+~ red flag law*
+~ bear arms
+~ own/carry/buy gun/guns/firearm* home/right/outside/public/felon*
+~ ban*/law*/own*/buy*/carry*/control/regulat*/restrict*/permit*/licens*/register* gun/guns/firearm*/handgun*
+> District of Columbia v. Heller @ 2008; New York State Rifle @ 2022; United States v. Rahimi @ 2024; McDonald v. Chicago @ 2010
+
+= Where guns can be banned | sensitive-places, second-amendment | sensitive places doctrine
+~ gun/guns/firearm*/carry* school*/church*/subway*/park*/hospital*/airport*/bar/bars/private/campus*/polling
+~ ban*/carry*/bring*/take/law*/allow* gun/guns/firearm* school*/church*/subway*/park*/hospital*/airport*/bar/bars/campus*/polling/bus/buses/library/libraries
+> New York State Rifle @ 2022; Wolford v. Lopez @ 2026; District of Columbia v. Heller @ 2008
+
+= Abortion | abortion, substantive-due-process | abortion Dobbs undue burden
+~ abortion*
+~ roe wade overturn*/overrul*/legal
+~ mifepristone
+> Dobbs v. Jackson @ 2022; Planned Parenthood of Southeastern @ 1992; Roe v. Wade @ 1973; Food and Drug Administration v. Alliance for Hippocratic @ 2024
+
+= Same-sex marriage | right-to-marry, sexual-intimacy | same-sex marriage Obergefell
+~ gay/same-sex/samesex/lgbt*/homosexual* marr*/wedding*
+~ same sex marr*/couple*
+~ two men/women marry/married/marriage
+> Obergefell v. Hodges @ 2015; United States v. Windsor @ 2013; 303 Creative @ 2023; Masterpiece @ 2018
+
+= Gay rights | sexual-intimacy, rational-basis-bite | sexual orientation Lawrence animus
+~ gay/lesbian/lgbt*/homosexual*/sodomy right*/law*/discriminat*/sex/ban*/illegal/fired/job/work
+~ sodomy
+~ sexual orientation
+> Lawrence v. Texas @ 2003; Bostock v. Clayton @ 2020; Romer v. Evans @ 1996; Obergefell v. Hodges @ 2015
+
+= Transgender rights | sex-discrimination, equal-protection | gender identity intermediate scrutiny
+~ transgender*/trans/gender-affirming
+~ gender affirming/identity
+~ puberty blocker*
+> United States v. Skrmetti @ 2025; Bostock v. Clayton @ 2020; West Virginia v. B. P. J. @ 2026
+
+= Interracial marriage and the right to marry | right-to-marry | fundamental right to marry
+~ interracial
+~ right marry
+> Loving v. Virginia @ 1967; Zablocki v. Redhail @ 1978; Obergefell v. Hodges @ 2015
+
+= Birth control and privacy | substantive-due-process | contraception right to privacy penumbra
+~ birth control
+~ contracepti*
+~ right privacy
+~ privacy constitution*
+> Griswold v. Connecticut @ 1965; Eisenstadt v. Baird @ 1972; Whalen v. Roe @ 1977; Lawrence v. Texas @ 2003
+
+= The right to die | right-to-die | assisted suicide refusing treatment
+~ assisted suicide/dying
+~ right die
+~ euthanasia
+~ refuse/refusing treatment/medical
+> Washington v. Glucksberg @ 1997; Cruzan @ 1990; Vacco v. Quill @ 1997
+
+= Parents’ rights | parental-rights | parental rights upbringing of children
+~ parent*/parental right*/school*/child*/custody/opt/control/homeschool*
+~ homeschool*
+~ grandparent* visit*
+> Troxel v. Granville @ 2000; Pierce v. Society of Sisters @ 1925; Mahmoud v. Taylor @ 2025; Wisconsin v. Yoder @ 1972
+
+= Required vaccines | substantive-due-process, free-exercise | compulsory vaccination police power
+~ vaccin*
+~ mask mandate*
+~ quarantine*
+~ covid restrict*/church*/mandate*/lockdown*
+> Jacobson v. Massachusetts @ 1905; Roman Catholic Diocese of Brooklyn @ 2020; National Federation of Independent Business v. Department of Labor @ 2022
+
+= Segregation and school integration | equal-protection, discriminatory-purpose | desegregation separate but equal
+~ segregat*
+~ desegregat*
+~ separate equal
+~ busing
+~ jim crow
+> Brown v. Board of Education @ 1954; Plessy v. Ferguson @ 1896; 1970/281 @ 1971; Parents Involved @ 2007
+
+= Affirmative action | affirmative-action | race-conscious admissions strict scrutiny
+~ affirmative action
+~ race/racial*/black/diversity admission*/college*/universit*/hiring/contract*
+~ dei
+~ reverse discriminat*
+> Students for Fair Admissions v. President @ 2023; Grutter v. Bollinger @ 2003; Regents @ 1978; Richmond v. J. A. Croson @ 1989
+
+= Discrimination by race | equal-protection, discriminatory-purpose | equal protection strict scrutiny disparate impact
+~ race/racial*/racism/racist discriminat*/law*/equal*/bias*/government
+~ disparate impact
+~ equal protection
+~ japanese intern*
+> Brown v. Board of Education @ 1954; Washington v. Davis @ 1976; Loving v. Virginia @ 1967; Yick Wo @ 1886; Korematsu @ 1944
+
+= Discrimination by sex | sex-discrimination | intermediate scrutiny gender classification
+~ sex/gender/women*/woman/men discriminat*/equal*/draft/unequal/school*/military
+> United States v. Virginia @ 1996; Craig v. Boren @ 1976; Reed v. Reed @ 1971; Sessions v. Morales-Santana @ 2017
+
+= Voting rights | voting | Voting Rights Act right to vote
+~ vote/voting/voter*/ballot* right*/id/ban*/law*/felon*/mail*/deadline*/citizen*/purge*
+~ voting rights act
+~ poll tax*
+~ felon* vote/voting
+~ literacy test*
+> Shelby County @ 2013; Louisiana v. Callais @ 2026; Crawford v. Marion County @ 2008; Harper v. Virginia @ 1966; Allen v. Milligan @ 2023
+
+= Gerrymandering | racial-gerrymandering, political-question | redistricting racial gerrymander partisan gerrymander
+~ gerrymander*
+~ redistrict*
+~ district* map*/line*/drawn/drawing
+> Rucho v. Common Cause @ 2019; Shaw v. Reno @ 1993; Alexander v. South Carolina @ 2024; Louisiana v. Callais @ 2026
+
+= One person, one vote | one-person-one-vote, voting | malapportionment equal population
+~ one person vote
+~ district*/state* population equal*/size
+> Reynolds v. Sims @ 1964; Baker v. Carr @ 1962; Evenwel v. Abbott @ 2016
+
+= Who can be on the ballot, and presidential elections | voting | Electors Clause Section 3 disqualification
+~ kick*/remove*/disqualif*/insurrection* ballot/office/candidate*/president*
+~ insurrection
+~ electoral college
+~ faithless elector*
+~ president* third term
+~ election* overturn*/recount*/certif*
+> Trump v. Anderson @ 2024; Chiafalo v. Washington @ 2020; Bush v. Gore @ 2000; Moore v. Harper @ 2023
+
+= Money in politics | campaign-finance | campaign finance independent expenditures
+~ money politic*/election*/campaign*/speech
+~ campaign finance/contribution*/donat*/spending
+~ corporation*/billionaire*/compan* politic*/election*/donat*/campaign*
+~ super pac*
+> Citizens United @ 2010; Buckley v. Valeo @ 1976; McCutcheon @ 2014; National Republican Senatorial Committee @ 2026
+
+= Hate speech and offensive speech | fighting-words, free-speech | viewpoint discrimination offensive speech
+~ hate speech
+~ offensive/racist/insult*/swear*/curse*/profan* speech/word*/say*/illegal/legal/police/trademark*
+~ cross burning
+~ fighting words
+> Matal v. Tam @ 2017; R. A. V. @ 1992; Snyder v. Phelps @ 2011; Chaplinsky @ 1942; Virginia v. Black @ 2003
+
+= Threats and calls to violence | incitement | incitement imminent lawless action true threats
+~ incit*
+~ true threat*
+~ threat* online/speech/facebook/post/violence/illegal
+~ yell*/shout* fire theater/crowded
+~ clear present danger
+~ speech crime incit*/threat*
+> Brandenburg v. Ohio @ 1969; Counterman v. Colorado @ 2023; Schenck @ 1919; Watts v. United States @ 1969
+
+= Protest | public-forum, prior-restraint | time place and manner restrictions traditional public forum
+~ protest*
+~ demonstrat*/march/rally permit*/right*/street*/police/park*
+~ burn* flag/draft
+~ flag desecrat*
+~ picket*
+~ burn* flag protest*/offensive say*/things
+> Texas v. Johnson @ 1989; 1964/24 @ 1965; Hill v. Colorado @ 2000; McCullen v. Coakley @ 2014; United States v. O'Brien @ 1968
+
+= Social media and free speech | free-speech, government-speech | content moderation platforms state action
+~ social/facebook/twitter/tiktok/youtube/instagram/online/internet media/speech/censor*/ban*/block*/delet*/moderat*/free/account*
+~ jawbon*
+~ online/internet age/porn*/verification
+> Moody v. NetChoice @ 2024; Murthy v. Missouri @ 2024; TikTok @ 2025; Lindke v. Freed @ 2024; Free Speech Coalition @ 2025; Packingham @ 2017
+
+= Speech at school | school-speech | student speech substantial disruption
+~ student*/school*/teacher*/campus*/college speech/protest*/shirt*/snapchat/speak*/newspaper*/punish*/suspend*/flag/armband*
+~ book* ban*/remov* school*/librar*
+~ book* ban/bans/banned/banning
+~ remov*/challenge* book*/books librar*/school*
+> Tinker v. Des Moines @ 1969; Mahanoy @ 2021; Morse v. Frederick @ 2007; Hazelwood @ 1988; Board of Education, Island Trees @ 1982
+
+= Speech by government employees | public-employee-speech | matter of public concern Pickering balancing
+~ fire*/firing/fired/punish*/disciplin* employee*/worker*/teacher*/job speech/say*/said/post*/facebook/politic*/speak*
+~ government/public employee* speech/speak*/politic*
+> Pickering v. Board @ 1968; Connick v. Myers @ 1983; Garcetti v. Ceballos @ 2006; Kennedy v. Bremerton @ 2022
+
+= Being made to speak | compelled-speech | compelled speech pledge
+~ pledge allegiance
+~ salute flag
+~ compel*/force*/forced/made/make speech/speak/say
+~ wedding/cake/baker*/website* gay/refus*/design*/same-sex
+> West Virginia State Board @ 1943; 303 Creative @ 2023; Wooley v. Maynard @ 1977; National Institute of Family @ 2018; Janus @ 2018
+
+= Libel and defamation | defamation | actual malice public figure
+~ libel*
+~ defam*
+~ slander*
+~ sue*/suing newspaper*/press/media/journalist*
+> New York Times Company v. Sullivan @ 1964; Gertz @ 1974; Hustler @ 1988; Milkovich @ 1990
+
+= Freedom of the press | press-freedom, prior-restraint | prior restraint publication of classified information
+~ press/newspaper*/journalist*/reporter*/media freedom/free/publish*/source*/leak*/classified/censor*
+~ pentagon papers
+~ prior restraint*
+> New York Times Company v. United States @ 1971; Near v. Minnesota @ 1931; Branzburg @ 1972; Bartnicki @ 2001
+
+= Obscenity and pornography | obscenity | Miller test prurient interest
+~ obscen*
+~ porn*
+~ indecen*
+> Miller v. California @ 1973; Reno v. ACLU @ 1997; Free Speech Coalition @ 2025; Ashcroft v. American Civil Liberties @ 2004
+
+= Advertising and commercial speech | commercial-speech | commercial speech Central Hudson
+~ advertis*/ads ban*/speech/right*/constitution*/tobacco/alcohol/drug*/lawyer*
+~ commercial speech
+> Central Hudson @ 1980; Virginia State Board of Pharmacy @ 1976; Sorrell @ 2011; Zauderer @ 1985
+
+= Prayer and religion in public schools | religious-displays, establishment | Establishment Clause coercion history and tradition
+~ prayer*/pray/praying school*/coach*/football/graduation/teacher*/class*
+~ ten commandments
+~ bible school*/read*
+~ evolution/creationism teach*/school*/class*
+~ nativity
+> Kennedy v. Bremerton @ 2022; Engel v. Vitale @ 1962; School District of Abington @ 1963; Lee v. Weisman @ 1992; Stone v. Graham @ 1980
+
+= Church and state | establishment, religious-funding | Establishment Clause
+~ church state/tax*/government
+~ religion/religious government/state/public funding/money/endors*/tax*
+~ separation church
+~ religious school* fund*/voucher*/money/tuition
+~ establishment clause
+> Kennedy v. Bremerton @ 2022; Lemon v. Kurtzman @ 1971; Carson v. Makin @ 2022; Everson @ 1947; American Legion @ 2019
+
+= Religious exemptions | free-exercise, rfra | Free Exercise Clause generally applicable law
+~ religio* exempt*/object*/accommodat*/belief*/freedom/refus*/discriminat*
+~ freedom religion
+~ free exercise
+~ religious freedom/liberty
+~ peyote
+> Employment Division @ 1990; Fulton v. City of Philadelphia @ 2021; Sherbert v. Verner @ 1963; Burwell v. Hobby Lobby @ 2014
+
+= Eminent domain | public-use, takings | Takings Clause public use just compensation
+~ eminent domain
+~ government/city/state take*/taking/took/seize* land/property/house*/home*
+~ just compensation
+> Kelo v. New London @ 2005; Hawaii Housing @ 1984; Berman v. Parker @ 1954; Knick @ 2019
+
+= When a regulation takes property | regulatory-takings, exactions | regulatory taking investment-backed expectations
+~ regulatory taking*
+~ zoning/regulation*/environmental property/land/value/taking*
+~ rent control
+~ permit*/build* fee*/condition* property/land/house*/develop*
+~ eviction moratorium
+> Penn Central @ 1978; Lucas @ 1992; Cedar Point @ 2021; Sheetz @ 2024; Nollan @ 1987; Dolan @ 1994
+
+= A fair hearing | procedural-due-process | notice and opportunity to be heard Mathews balancing
+~ fair hearing/process
+~ due process
+~ benefit*/welfare/license* cut/taken/terminat*/hearing/revok*/suspend*
+~ suspended/expelled school/hearing
+> Mathews v. Eldridge @ 1976; Goldberg v. Kelly @ 1970; Goss v. Lopez @ 1975; Mullane @ 1950
+
+= Laws too unclear to follow | vagueness | void for vagueness fair notice
+~ vague*
+~ law* unclear/ambiguous
+~ loiter*
+> Johnson v. United States @ 2015; Sessions v. Dimaya @ 2018; Chicago v. Morales @ 1999; Papachristou @ 1972
+
+= Punishing past conduct | ex-post-facto | Ex Post Facto Clause retroactive
+~ ex post facto
+~ retroactive* law*/punish*/crime*/tax*
+~ sex offender* regist*
+> Calder v. Bull @ 1798; Smith v. Doe @ 2003; Stogner @ 2003
+
+= Which rights apply to the states | incorporation | incorporation Fourteenth Amendment Bill of Rights
+~ incorporat* right*/bill/amendment/doctrine/state*
+~ bill rights apply/states
+~ constitution* apply states/private/compan*/business*
+> McDonald v. Chicago @ 2010; Duncan v. Louisiana @ 1968; Timbs v. Indiana @ 2019; Barron @ 1833; Gitlow @ 1925
+
+= When private companies must follow the Constitution | state-action | state action doctrine private actor
+~ state action
+~ private compan*/business*/actor*/employer*/school*/platform* constitution*/speech/amendment/rights
+~ first amendment apply/applies private/compan*/business*/facebook/employer*
+> Manhattan Community Access @ 2019; Shelley v. Kraemer @ 1948; Civil Rights Cases @ 1883; Lindke v. Freed @ 2024; Marsh v. Alabama @ 1945
+
+= Secession and the Union | guarantee-clause | indestructible Union secession
+~ seced*
+~ secession
+~ state*/texas/california leave union
+> Texas v. White @ 1869; Luther v. Borden @ 1849
+
+= Moving between states and equal treatment | right-to-travel, article-iv-privileges | right to travel Privileges and Immunities
+~ right travel
+~ new/move* resident*/state* welfare/benefit*/wait*
+> Saenz v. Roe @ 1999; Shapiro v. Thompson @ 1969; Supreme Court of New Hampshire v. Piper @ 1985
+
+= Slavery and the Reconstruction Amendments | section-five, equal-protection | Thirteenth Amendment badges of slavery
+~ slave*
+~ thirteenth amendment
+~ involuntary servitude
+~ dred scott
+> Dred Scott @ 1857; Jones v. Alfred H. Mayer @ 1968; Civil Rights Cases @ 1883; Slaughter-House @ 1873
+
+= How judges read the Constitution | interpretation | originalism living constitutionalism textualism
+~ originalis*
+~ living constitution*
+~ textualis*
+~ original meaning/intent
+~ history tradition test
+> District of Columbia v. Heller @ 2008; Dobbs v. Jackson @ 2022; New York State Rifle @ 2022; McCulloch v. Maryland @ 1819
+
+= Overruling precedent | interpretation | stare decisis
+~ stare decisis
+~ overrul*/overturn*/reverse precedent*/own/decision*
+~ precedent* follow*/bind*/overrul*
+> Dobbs v. Jackson @ 2022; Planned Parenthood of Southeastern @ 1992; Janus @ 2018; Ramos v. Louisiana @ 2020
+
+= Lawsuits in the wrong state | personal-jurisdiction | personal jurisdiction minimum contacts
+~ personal jurisdiction
+~ sue*/suing/sued state/states other/another/different/out/where
+> International Shoe @ 1945; Ford Motor @ 2021; Mallory @ 2023; Daimler @ 2014
+
+= Congress investigating and its members’ protections | speech-or-debate, separation-of-powers | congressional subpoena legislative privilege
+~ congress* subpoena*/investigat*/contempt
+~ speech debate
+~ senator*/congressm* immun*/sue*/arrest*/prosecut*
+> Trump v. Mazars @ 2020; McGrain @ 1927; Watkins v. United States @ 1957; Gravel v. United States @ 1972
+
+= Executive privilege | separation-of-powers, presidential-immunity | executive privilege confidential communications
+~ executive privilege
+~ president* secret*/document*/tapes/confidential
+> United States v. Nixon @ 1974; Nixon v. Administrator @ 1977; Trump v. Mazars @ 2020
+
+= Workers, unions and the Constitution | economic-liberty, compelled-speech | liberty of contract union fees
+~ union* fee*/dues/public/join/right*
+~ minimum wage constitution*
+~ freedom liberty contract
+~ lochner*
+> Janus @ 2018; Lochner v. New York @ 1905; West Coast Hotel @ 1937; Abood @ 1977
+
+= Tribal nations | war-foreign-affairs | tribal sovereignty Indian law
+~ tribe*/tribal/native/indian* land*/sovereign*/law/right*/jurisdiction/court*/child*/treat*
+> McGirt v. Oklahoma @ 2020; Haaland v. Brackeen @ 2023; Worcester v. Georgia @ 1832; Oklahoma v. Castro-Huerta @ 2022

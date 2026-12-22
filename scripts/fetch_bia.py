@@ -14,7 +14,7 @@ import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'agency', 'bia')
 HOST = 'https://www.justice.gov'
-UA = {'User-Agent': 'LexConstitutio-build/1.0 (non-commercial legal-text index; 1 request every 10 seconds)'}
+UA = {'User-Agent': 'legal-research-index/1.0 (non-commercial legal-text index; 1 request every 10 seconds)'}
 _last = [0.0]
 
 

@@ -299,10 +299,10 @@ High value, lower effort:
 1. Add `build_acts.py --upload` and `build_state_acts.py --upload` to the weekly U.S. Code job (PC).
 2. Popular Name Table on the PC (uscode.house.gov serves it as XML/HTML in the release download); feed it into
    `aliases.json`-style rows with source "Popular Name Table", which would name most of the remaining unnamed laws.
-3. Act names in citing-case lists ("Title VII" next to 42 U.S.C. 2000e-2 in a case's statutes cited).
+3. Done Dec 22: act names beside the sections a decision cites (`build_act_names.py`).
 4. Doctrines on act pages, once Antigravity item 28 (doctrines on statute and Code pages) is live: same data, one more
    panel.
-5. Highlight defined terms inside the section text (now listed beside it).
+5. Done Dec 22: defined terms marked inside the section text (`LexActs.markTerms`).
 
 High value, higher effort:
 6. State session laws: done in round 3 for 35 codes; next, the official text links for more states (each state's

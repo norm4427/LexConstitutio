@@ -65,7 +65,7 @@ def fetch():
 
     def get(url):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'LexConstitutio/1.0 (legal research site)'}), timeout=180) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'legal-research-index/1.0'}), timeout=180) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
