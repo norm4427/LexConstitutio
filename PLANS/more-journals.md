@@ -135,6 +135,11 @@ OpenAlex coverage are left out; `ops/journal-gap.csv` gives the reason for each.
 
 - Wave 3 (Dec 22): 20 journals, 3,650 articles added, 1,320 waiting for the relevance check.
 - Waves 4 and 5 (Dec 22): 39 journals, 7,485 articles added, 2,599 waiting. Touro's unsigned yearly case digests are left out.
+- Waves 6 to 8 (Dec 22): 33 journals, 3,054 articles added, 898 waiting.
 
-Waves 3 to 8 (156 journals) are in `ops/journal-gap.csv`. To run a later wave: check its routes and add them to `ROUTES` in
+On the PC, to finish (ids = the wave 3 to 8 rows of `sources_new.tsv`): `journal_harvest.py --cites`, `build_new_openalex.py`,
+`local_llm_relevance.py`, `cite_lookup.py`, `merge_new.py`, `merge_authors.py --apply`, `fix_text.py`, then the README chain with
+`build_court_articles.py`, `fulltext_cites.py build` and `build_authors.py`, which need the PC's caches.
+
+All 156 journals of waves 3 to 8 are in `ops/journal-gap.csv`. To add one later: check its routes and add them to `ROUTES` in
 the script, then `python scripts/journal_gap.py --openalex --apply N` and the chain in README "Additional journals".

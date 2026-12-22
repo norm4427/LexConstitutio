@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"cjrl-24":{"c":[["1974/74-114",2]]},"cjrl-15":{"c":[["1969/190",2]]},"cjrl-9":{"c":[["2015/15-233",2]]}});

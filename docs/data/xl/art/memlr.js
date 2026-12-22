@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"memlr-o1254":{"c":[["2014/13-1499",3]]}});
