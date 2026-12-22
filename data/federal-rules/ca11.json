@@ -1,0 +1,63 @@
+{
+ "court": "ca11",
+ "checked": "2026-12-22",
+ "sources": {
+  "home": "https://www.ca11.uscourts.gov/pattern-jury-instructions",
+  "rules_home": "https://www.ca11.uscourts.gov/rules-procedures",
+  "civil": "https://www.ca11.uscourts.gov/sites/default/files/courtdocs/clk/FormCivilPatternJuryInstructionsRevisedOCT26.pdf",
+  "criminal": "https://www.ca11.uscourts.gov/sites/default/files/courtdocs/clk/FormCriminalPatternJuryInstructionsRevisedOCT26.pdf",
+  "rules": "https://www.ca11.uscourts.gov/sites/default/files/courtdocs/clk/Rules%20Bookmarked.DEC26.pdf"
+ },
+ "rules_effective": "2026-12-01",
+ "link_only": {
+  "why": "The 2013 preface thanks practicing lawyers and professors who helped draft these chapters (copyright, employment, Jones Act, RICO, securities, trademark), and chapters 11 and 12 came later with no drafters named. Their reuse status isn't clear, so the site lists them and links to the court's copy.",
+  "civil": ["1.6", "4", "6", "7", "8", "9", "10", "11", "12"]
+ },
+ "rule_names": {
+  "3": "Appeal as of Right—How Taken",
+  "13": "Appeals from the Tax Court",
+  "14": "Applicability of Other Rules to Appeals from the Tax Court",
+  "15": "Review or Enforcement of an Agency Order—How Obtained; Intervention",
+  "15.1": "Briefs and Oral Argument in a National Labor Relations Board Proceeding",
+  "20": "Applicability of Rules to the Review or Enforcement of an Agency Order",
+  "21": "Writs of Mandamus and Prohibition, and Other Extraordinary Writs",
+  "22": "Habeas Corpus and Section 2255 Proceedings",
+  "25": "Filing and Service",
+  "33": "Appeal Conferences",
+  "38": "Frivolous Appeal—Damages and Costs"
+ },
+ "history_note": "Dates the Judicial Council approved each change, from the resolutions and memoranda at the front of the court's published revisions (the memoranda of September 5, 2025 list every earlier one). 3.6.1 is dated from the table of contents. An id is the instruction's number when the change was made; O83.2 is now O83.2A and O98 is now O98.1 and O98.2.",
+ "history": {
+  "civil": {
+   "edition": ["2013-05-29", "2013 edition"],
+   "changes": [
+    ["2017-07-19", {"rev": "9.1 9.3 9.4 9.5 9.7 9.8 9.9 9.10 9.11 9.12 9.14 9.15 9.16 9.18 9.19 9.20 9.21 9.22 9.23 9.24 9.25 9.26 9.27 9.28 9.29 9.30 9.31 9.32 10.1 10.2 10.3 10.4 10.5 10.6 10.7 10.8", "new": "9.33 11.1 11.2 11.3 11.4 11.5"}],
+    ["2018-01-02", {"rev": "5.2 5.3 5.6 5.8 5.9 5.10 5.11 5.12", "new": "5.1 5.4 5.5 5.7 5.13"}],
+    ["2019-01-24", {"rev": "4.1 4.2 4.6 4.7"}],
+    ["2019-12-10", {"rev": "1.1"}],
+    ["2021-10-04", {"rev": "1.6.2 4.14 4.22 10.3", "gone": "4.21"}],
+    ["2023-11-27", {"rev": "4.14 4.22 10.7", "new": "5.14 5.15"}],
+    ["2025-06-17", {"rev": "1.1 3.3 3.6.1 4.1 4.2 4.11 4.14 4.15 4.16 4.19 4.22 5.13", "new": "3.5.3 12.1 12.2 12.3 12.4 12.5 12.6 12.7 12.8 12.9"}],
+    ["2025-12-15", {"rev": "4.5 4.9 4.10 4.18 5.5"}],
+    ["2026-10-02", {"rev": "4.11 4.12"}]
+   ]
+  },
+  "criminal": {
+   "edition": ["2016-04-06", "2016 edition"],
+   "changes": [
+    ["2016-12-09", {"rev": "O5.1 O5.2 O24.2 O50.2 O70.2 O40.3 O49 O82", "new": "O117.1 O117.2 S19"}],
+    ["2017-09-07", {"new": "O92.3"}],
+    ["2019-01-24", {"rev": "O50.1 O50.2 O50.3 O50.4 O51 O52 O53.1 O98 O106.1", "new": "O53.2"}],
+    ["2019-12-10", {"rev": "P1 O13.1 O24.2 O75.2 O92.3 O98 O117.1", "new": "B8.1 O24.3 O60.1 O82.1 O96.4 O120"}],
+    ["2021-05-12", {"rev": "O34.6"}],
+    ["2021-10-04", {"rev": "O98 O100 O103 O112 O117.1 O117.2"}],
+    ["2022-03-02", {"rev": "O104"}],
+    ["2023-11-27", {"rev": "B2.2 B6.1 B6.2 B6.3 B6.4 B6.5 B6.6 B9.1A B9.1B B9.2 B10.2 B10.3 B10.4 S4.1 S4.2 S6 S19 O111"}],
+    ["2025-06-17", {"rev": "P1 B6.7 B9.1B S10.1 S10.2 O21 O46.2 O75.1 O75.2 O103 O104 O107.1 O117.1 O117.2 T3", "new": "O98.1 O98.2"}],
+    ["2025-12-15", {"rev": "O40.3 O49 O100"}],
+    ["2026-07-21", {"rev": "O82 O82.1 O83.1 O83.2A O83.3A O83.3B O83.4A O83.4B", "new": "O83.2B O83.2C O83.2D O83.5A O83.5B"}],
+    ["2026-10-02", {"rev": "O34.5 O34.6"}]
+   ]
+  }
+ }
+}
