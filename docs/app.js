@@ -728,6 +728,7 @@
             </div>
           </div>
           ${chips.length ? `<div class="active-filters">${chips.join('')}<a class="chip" href="#/search">Clear all</a>${ssButton}</div>` : ''}
+          ${chips.length ? '<div id="review-bar"></div>' : ''}
           ${slice.length ? `<div class="cards">${slice.map(a => card(a, hasQ ? pq : null)).join('')}</div>` : `<div class="empty"><h3>No articles found</h3><p>Try fewer keywords or remove a filter.</p></div>`}
           ${pager(results.length, page, 'search')}
         </div>
@@ -743,6 +744,9 @@
       const k = b.dataset.clear; go(k === 'years' ? { from: 0, to: 0 } : k === 'unread' ? { unread: 0 } : { [k]: '' });
     }));
     app.querySelectorAll('[data-clear-j]').forEach(b => b.addEventListener('click', () => go({ j: st.j.filter(x => x !== b.dataset.clearJ) })));
+    if (chips.length) review({ label: 'Articles: ' + ssLabel, total: results.length, rows: slice.map(a => [articleHref(a), a.t]),
+      // for a search the reader records: titles of the first 100, ids of up to 1,000
+      load: async () => { await ensureIds(); await ensureCards(results.slice(0, 100)); return results.slice(0, 1000).map((a, i) => [articleHref(a), i < 100 ? a.t : '']); } });
     const ssb = document.getElementById('ss-save');
     if (ssb) ssb.addEventListener('click', () => {
       const l = loadSearches(), i = l.findIndex(x => x.h === ssHash);
@@ -766,6 +770,8 @@
     document.getElementById('refine-q').addEventListener('focus', () => { if (!haveArticles) loadScriptOnce('app-artsearch.js').then(() => window.LexArtSearch.warm()).catch(() => {}); }, { once: true });
   }
 
+  // keep or rule out search results in a research project (app-review.js); rows: [[address, title], ...], in order
+  const review = o => { const tk = routeToken; loadScriptOnce('app-review.js').then(() => { if (tk === routeToken) window.LexReview.results(o); }).catch(() => {}); };
   function related(a, n = 6) {
     const words = new Set(a._t.split(/[^a-z0-9]+/).filter(w => w.length > 3 && !STOP.has(w)));
     const tp = new Set(a.tp), kw = new Set(a.kw.map(k => k.toLowerCase()));
@@ -2511,6 +2517,8 @@
         </div>
         <div id="case-ftcites"></div>
         <div id="case-circuit"></div>
+        <div id="case-together"></div>
+        <a class="btn btn-ghost btn-sm cc-compare-link" href="${esc(hashFor('compare', { a: c.id }))}">Compare with another case</a>
         <a class="btn btn-ghost btn-sm cc-compare-link" href="${esc(hashFor('circuits/compare', { case: c.id }))}">Compare circuits citing this case</a>
         <a class="btn btn-ghost btn-sm cc-compare-link" href="#/scholarship?f=${encodeURIComponent('c:' + c.id)}">Scholarship map: articles and scholars on this case</a>
         <div id="case-articles"></div>
@@ -2752,6 +2760,7 @@
       loaded[k] = true;
       if (k === 'citations') {
         showScholarship();
+        loadScriptOnce('app-compare.js').then(() => { if (token === routeToken) window.LexCompare.mount(document.getElementById('case-together'), c.id); }).catch(() => {});
         loadScriptOnce('app-circuits.js').then(() => { if (token === routeToken) window.LexCircuits.mountCited(document.getElementById('case-circuit'), c.id); }).catch(() => {});
       }
       if (k === 'network') {
@@ -2761,8 +2770,8 @@
           const panel = app.querySelector('[data-panel="opinion"]');
           panel.innerHTML = '<p class="muted-line">Loading the opinion…</p>';
           // A failed bibliography request should not prevent reading the opinion.
-          ensureArticles(false).catch(() => {}).then(() => {
-            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, caseById: id => caseById.get(id), articles, loadScriptOnce, loadData, citeFor, toaHref: tabHref('authorities') });
+          loadScriptOnce('data/op-articles.js').catch(() => {}).then(() => {   // the articles opinions cite (build_article_shortrefs.py)
+            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, caseById: id => caseById.get(id), articles: window.ARTICLE_SUB?.op || [], loadScriptOnce, loadData, citeFor, toaHref: tabHref('authorities') });
           });
         }
       } else if (k === 'authorities') {
@@ -3343,7 +3352,7 @@
         <span class="eyebrow">Beginner's Guide</span>
         <h1 style="max-width:18ch">The essential guide to <em>constitutional law.</em></h1>
         <p class="lede">Start with ${G.topics.length} core topics, each with a plain-English overview, short explainer videos and longer lectures from law schools, the landmark cases, and readable articles. Then go deeper in the <a href="#/guide" data-jump="advanced" style="color:var(--accent)">advanced doctrine</a> below: every major doctrine, test and case, with excerpts from the opinions themselves.</p>
-        <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/guide" data-jump="beginner">Beginner topics</a><a class="chip" href="#/guide" data-jump="advanced">Advanced doctrine</a><a class="chip" href="#/corner">Originalist's Corner</a></div>
+        <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/guide" data-jump="beginner">Beginner topics</a><a class="chip" href="#/guide" data-jump="advanced">Advanced doctrine</a><a class="chip" href="#/research-guides">Research guides</a><a class="chip" href="#/corner">Originalist's Corner</a></div>
       </div></section>
       <div id="beginner"></div>
       ${groups.map(g => `<section class="section" style="padding-top:44px">
@@ -5513,9 +5522,29 @@
     mountTips(app);
   }
 
+  /* An address that leads nowhere: the case its citation names, pages with a similar name, and a search for its words. */
   function viewNotFound() {
-    app.innerHTML = `<div class="prose fade-in"><h1>Not found</h1><p>That page doesn't exist in the index. <a href="#/">Return home</a>.</p></div>`;
+    const tk = routeToken, tidy = x => x.replace(/[^\p{L}\p{N}.§&' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    let path = window.lcRoute().replace(/^#\/?/, '').split('?')[0];
+    try { path = decodeURIComponent(path); } catch (e) { /* keep it as typed */ }
+    const seg = path.split('/').map(tidy).filter(Boolean), q = seg.slice(seg.length > 1 ? 1 : 0).join(' ');
+    const words = seg.join(' ').toLowerCase().split(' ').filter(w => w.length > 2), near = [];
+    for (const w of words) for (const x of window.LexMenu ? LexMenu.find(w.replace(/s$/, '')) : []) { const r = near.find(n => n[0] === x.page); if (r) r[1]++; else near.push([x.page, 1]); }
+    near.sort((a, b) => b[1] - a[1]);
+    app.innerHTML = `<div class="prose fade-in"><h1>Not found</h1><p>Nothing here has the address <b>${esc(path.slice(0, 80))}</b>.</p>
+      <div id="nf-case"></div>
+      ${q ? `<p><a class="btn btn-primary" href="${esc(hashFor('search', { q }))}">Search for “${esc(q.slice(0, 60))}”</a></p>` : ''}
+      ${near.length ? `<h2>Similar pages</h2><ul>${near.slice(0, 5).map(([p]) => `<li><a href="${esc(p[1])}">${esc(p[2])}</a>: ${esc(p[3])}</li>`).join('')}</ul>` : ''}
+      <p><a href="#/pages">All pages</a> · <a href="#/">Home</a></p></div>`;
+    const m = /(\d{1,3})[^\d]{0,3}u\.?[^\d]?s\.?[^\d]{0,3}(\d{1,4})\b/i.exec(path);
+    if (m) caseNames().then(S => {
+      const cit = `${+m[1]} U.S. ${+m[2]}`, hits = S.cases.filter(c => c.cit === cit).slice(0, 3), el = document.getElementById('nf-case');
+      if (tk === routeToken && el && hits.length) el.innerHTML = `<p>${cit} is ${hits.map(c => `<a href="#/case/${esc(c.id)}">${esc(c.n)}</a>${c.y ? ` (${c.y})` : ''}`).join(' or ')}.</p>`;
+    }).catch(() => {});
   }
+
+  // the line under a printed page (styles-print.css): the name of the site, the address and the day
+  addEventListener('beforeprint', () => { app.dataset.print = `Lex Constitutio · ${location.origin}/${window.lcRoute()} · printed ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`; });
 
   function bindPager(fn) {
     app.querySelectorAll('.pager button[data-page]').forEach(b => b.addEventListener('click', () => { if (!b.disabled) fn(+b.dataset.page); }));
@@ -5563,7 +5592,7 @@
     const seg = path.split('/');
     if (seg[0] === 'article' && MOVED_ARTICLES[seg[1]]) { location.replace('#/article/' + MOVED_ARTICLES[seg[1]]); return; }
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', 'federal-claims': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', 'federal-claims': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', 'research-guides': 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     syncNavCurrent(location.hash || '#/', navKey);
     document.querySelectorAll('audio').forEach(a => a.pause());
@@ -5660,8 +5689,10 @@
       case 'amici': case 'amicus': { const tk = routeToken; loadScriptOnce('app-amici.js').then(() => { if (tk === routeToken) window.LexAmici.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'emergency': { const tk = routeToken; loadScriptOnce('app-emergency.js').then(() => { if (tk === routeToken) window.LexEmergency.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'survival': { const tk = routeToken; loadScriptOnce('app-survival.js').then(() => { if (tk === routeToken) window.LexSurvival.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'compare': { const tk = routeToken; loadScriptOnce('app-compare.js').then(() => { if (tk === routeToken) window.LexCompare.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'forecasts': { const tk = routeToken; loadScriptOnce('app-forecasts.js').then(() => { if (tk === routeToken) window.LexForecasts.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'justices': viewJustices(); break;
+      case 'spotter': { const tk = routeToken; loadScriptOnce('app-issues.js').then(() => { if (tk === routeToken) window.LexIssues.view(); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'coverage': { const tk = routeToken; loadScriptOnce('app-coverage.js').then(() => { if (tk === routeToken) window.LexCoverage.view(); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'overruled': viewOverruled(params); break;
       case 'incorporation': window.LexResearch ? LexResearch.viewIncorp(params) : viewNotFound(); break;
@@ -5691,7 +5722,7 @@
       case 'books': viewBooks(params); break;
       case 'book': viewBook(decodeURIComponent(seg[1] || '')); break;
       case 'guide': seg[1] ? viewGuideTopic(seg[1]) : viewGuide(); break;
-      case 'research-guides': { const tk = routeToken; loadScriptOnce('app-practice-guides.js').then(() => { if (tk === routeToken) window.LexPracticeGuides.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }   // practice research guides, drafts only with ?preview=1 (app-practice-guides.js)
+      case 'research-guides': { const tk = routeToken; loadScriptOnce('app-practice-guides.js').then(() => { if (tk === routeToken) window.LexPracticeGuides.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }   // practice research guides; a draft shows only with ?preview=1 (app-practice-guides.js)
       case 'learn': viewLearn(); break;
       case 'syllabi': viewSyllabi(seg[1], seg[2]); break;
       case 'class-syllabi': viewClassSyllabi(); break;
@@ -6038,10 +6069,10 @@
      was last refreshed; once a page has drawn its heading, a line naming that date goes under it, unless the heading already
      says when its data is from (the docket's "Updated", the overruled list's "Built" and the like). */
   {
-    const ASOF_ROUTE = { scotus: 'scotus', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled', survival: 'overruled',
+    const ASOF_ROUTE = { scotus: 'scotus', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled', survival: 'overruled', compare: 'scotus',
       circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', 'state-courts': 'state-courts', 'state-court': 'state-courts', doctrines: 'doctrines', doctrine: 'doctrines',
       search: 'articles', topics: 'articles', journals: 'articles', author: 'articles', impact: 'case_impact', statutes: 'statutes',
-      issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch' };
+      issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch', spotter: 'doctrines' };
     const asofKey = () => {
       const seg = location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[0];
       if (seg === 'case' && app.querySelector('.crumbs a[href="#/docket"]')) return 'docket';
@@ -6066,7 +6097,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { articlesFor, casePart, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  window.LexCore = { review, articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.menuAt(navKey, h)?.[1] || h;
@@ -6092,7 +6123,6 @@
     addEventListener('hashchange', sync); sync();
 
     const dds = [...document.querySelectorAll('.nav-dd')];
-    let hoverTimer = 0;
     const closeDD = dd => {
       dd.classList.remove('dd-open');
       const btn = dd.querySelector('.nav-dd-toggle');
@@ -6130,18 +6160,14 @@
           }
         });
       }
-      // A pointer on its way down to an open menu crosses other section names and the gaps between them:
-      // wait a moment before switching or closing.
+      // One menu at a time: it opens and closes with the pointer, with no delay. (A tap uses the arrow button.)
       dd.addEventListener('pointerenter', e => {
-        if (e.pointerType !== 'mouse') return;   // a tap opens the menu with its arrow, below
-        clearTimeout(hoverTimer);
-        const show = () => { hoverAt = Date.now(); dd.classList.remove('dd-shut'); openDD(dd); };
-        if (dds.some(d => d !== dd && d.classList.contains('dd-open'))) hoverTimer = setTimeout(show, 110); else show();
+        if (e.pointerType !== 'mouse') return;
+        hoverAt = Date.now(); dd.classList.remove('dd-shut'); openDD(dd);
       });
       dd.addEventListener('pointerleave', e => {
         if (e.pointerType !== 'mouse') return;
-        clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(() => { closeAllDD(); dds.forEach(d => d.classList.remove('dd-shut')); }, 220);
+        closeDD(dd); dd.classList.remove('dd-shut');
       });
       dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) closeDD(dd); });
       dd.addEventListener('keydown', e => {
@@ -6157,7 +6183,6 @@
       });
     });
     addEventListener('hashchange', () => {
-      clearTimeout(hoverTimer);
       closeAllDD();
       dds.forEach(d => d.classList.add('dd-shut'));
       if (document.activeElement?.closest?.('.nav-dd')) document.activeElement.blur();

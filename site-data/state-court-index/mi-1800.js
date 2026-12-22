@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["mi-1800"]=[{"i":"6742394","n":"Askin v. Elliot","c":"2 Blume Sup. Ct. Trans. 152","d":"1807-10-13","no":"","a":"","op":["majority"]}];

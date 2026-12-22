@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["ri-1830"]=[{"i":"4108837","n":"Indictment, State v. Abner Peckham","c":"3 R.I. 289","d":"1838-09-06","no":"","a":"","op":["majority"]},{"i":"4107755","n":"Rathbone v. Terry","c":"1 R.I. 73","d":"1837-11-06","no":"","a":"","op":["majority"],"cb":1}];

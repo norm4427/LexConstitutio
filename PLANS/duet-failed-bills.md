@@ -5,7 +5,10 @@ versions, amendments, committee reports and hearings by topic, linked to the act
 go-ahead Dec 22. Code on `duet/failed-bills` (merged to main by Duet on the owner's word, Dec 22); the built data on
 `duet/failed-bills-data` for the PC to upload to R2.
 
-## What a reader sees (once the PC upload has run)
+**Live since Dec 22:** the PC uploaded the data, compared a random sample with GovInfo's own records, and checked the pages
+at desktop and phone width.
+
+## What a reader sees
 
 - **Bills that did not become law** (`#/bills`, Statutes menu after Acts of Congress; docs/app-failed-bills.js). Every
   bill (H.R., S.) and joint resolution (H.J.Res., S.J.Res.) of the 108th to 119th Congresses, 2003-2026, that never

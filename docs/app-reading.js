@@ -119,13 +119,21 @@
   help.className = 'lc-keys';
   help.setAttribute('aria-labelledby', 'lc-key-title');
   help.innerHTML = '<h2 id="lc-key-title">Keyboard shortcuts</h2>' +
-    '<p><kbd>/</kbd> Focus site search</p><p><kbd>[</kbd> <kbd>]</kbd> Previous or next tab</p>' +
+    '<p><kbd>/</kbd> or <kbd>Ctrl + K</kbd> Search: pages, cases, code sections</p><p><kbd>[</kbd> <kbd>]</kbd> Previous or next tab</p>' +
     '<p><kbd>J</kbd> <kbd>K</kbd> Next or previous search result</p><p><kbd>Enter</kbd> Open focused result</p>' +
     '<p><kbd>F</kbd> Find in the open reader</p><p><kbd>Enter</kbd> Next match · <kbd>Shift + Enter</kbd> Previous</p>' +
     '<p><kbd>?</kbd> Shortcuts · <kbd>Esc</kbd> Close</p><button type="button" class="btn btn-ghost">Close</button>';
   document.body.append(help);
   help.querySelector('button').onclick = () => help.close();
   document.getElementById('lc-key-help').onclick = () => help.showModal();
+
+  // Ctrl+K (Cmd+K on a Mac) goes to the search box from anywhere, a text box included; editors that use it for links keep it
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey ||
+        e.target.isContentEditable || document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])')) return;
+    const search = document.getElementById('topsearch-input');
+    if (visible(search)) { e.preventDefault(); search.focus(); search.select(); }
+  });
 
   document.addEventListener('keydown', e => {
     if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||

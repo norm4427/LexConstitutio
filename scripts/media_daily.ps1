@@ -43,6 +43,11 @@ git diff --cached --quiet -- $paths
 if ($LASTEXITCODE -ne 0) {
   git commit -q -m "Media: daily reads ($(Get-Date -Format yyyy-MM-dd))" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" -- $paths 2>&1 | Out-String | Add-Content $log -Encoding utf8
   git pull -q --rebase --autostash 2>&1 | Out-String | Add-Content $log -Encoding utf8
+  if ($LASTEXITCODE -ne 0) {   # nearly always the version stamps in index.html: take the pulled copy; anything else is undone, never left half-merged
+    git checkout --ours docs/index.html 2>&1 | Out-Null; git add docs/index.html 2>&1 | Out-Null
+    git -c core.editor=true rebase --continue 2>&1 | Out-String | Add-Content $log -Encoding utf8
+    if ($LASTEXITCODE -ne 0) { git rebase --abort 2>&1 | Out-Null; Log 'pull failed: the commit stays local until the next run' }
+  }
   git push -q 2>&1 | Out-String | Add-Content $log -Encoding utf8
   Log ('pushed ' + (git log --oneline -1))
 } else { Log 'no media changes' }

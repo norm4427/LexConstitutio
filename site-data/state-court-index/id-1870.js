@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["id-1870"]=[{"i":"5336274","n":"People v. Maxon","c":"1 Idaho 330","d":"1870-01-15","no":"","a":"","op":["majority","other"]}];

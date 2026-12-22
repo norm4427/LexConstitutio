@@ -343,14 +343,15 @@
   }
 
   function view(id, params) {
-    const specs = [['doctrines', 'DOCTRINES']];
+    const specs = [['doctrines', 'DOCTRINES'], ['doctrine-paths/index', 'DOCTRINE_PATHS_INDEX']];
     if (params.get('by') === 'timeline') specs.push(['scotus', 'SCOTUS'], ['overruled', 'OVERRULED'], ['doctrine-statutes', 'DOCTRINE_STATUTES']);
-    withData(specs, (D, S, O, ST) => {
+    withData(specs, (D, PATHS, S, O, ST) => {
       const d = D.d.find(x => x.id === id);
       if (!d) { app.innerHTML = '<div class="prose"><h1>Doctrine not found</h1><p><a href="#/doctrines">All doctrines →</a></p></div>'; return; }
       document.title = `${d.name} · Lex Constitutio`;
       const events = timelines.has(d.id) || d.cases.some(([, s]) => s & 1) || !d.minor;
       const tabs = [['', 'Material']];
+      if (PATHS.includes(d.id)) tabs.push(['path', 'Reading order']);
       if (events) tabs.push(['timeline', 'Timeline']);
       if (EVOLUTION.has(d.id)) tabs.push(['evolution', 'How the test changed']);
       if (ARGMAPS.has(d.id)) tabs.push(['arguments', 'Argument map']);
@@ -359,8 +360,11 @@
       const by = tabs.some(([k]) => k === params.get('by')) ? params.get('by') : '';
       const parent = d.parent && D.d.find(x => x.id === d.parent), minors = D.d.filter(x => x.parent === d.id);
       const gname = (D.groups.find(g => g[0] === d.group) || [0, ''])[1];
-      const artLoaded = C.articleList().length > 0;
-      const artById = artLoaded ? (C.articleById || (C.articleById = new Map(C.articleList().map(a => [a.id, a])))) : new Map();
+      // the articles this page opens with come in a small file; the whole list only for "All articles", a filter or "Newest"
+      const whole = !by && (params.get('src') || params.get('sort') === 'new' || params.get('all') === '1');
+      const small = !whole && window.ARTICLE_SUB?.['d/' + d.id];
+      const artLoaded = small || C.articleList().length > 0;
+      const artById = small ? new Map(small.map(a => [a.id, a])) : artLoaded ? (C.articleById || (C.articleById = new Map(C.articleList().map(a => [a.id, a])))) : new Map();
       const tab = (k, t) => `<a href="${hashFor('doctrines/' + d.id, k ? { by: k } : {})}" class="${by === k ? 'on' : ''}"${by === k ? ' aria-current="page"' : ''}>${t}</a>`;
       const cornerNames = C.CORNER_NAMES || {};
       const study = [
@@ -388,18 +392,21 @@
         Promise.all([loadData('pending', 'PENDING').catch(() => null), loadTimelineShard(d.id).catch(() => null)])
           .then(([P, TL]) => { if (location.hash === tk) renderTimeline(body, d, S, O, artById, ST, P, TL); });
       }
+      else if (by === 'path') renderPath(body, d);
       else if (by === 'evolution') renderEvolution(body, d, params);
       else if (by === 'arguments') renderArguments(body, d, params);
       else if (by === 'camps') renderCamps(body, D, d, artById);
       else if (by === 'method') renderMethod(body, D, d, artById);
       else if (by === 'justices') renderJustices(body, D, d);
       else renderMaterial(body, D, d, artById, params);
-      if (!artLoaded && C.ensureArticles) {
+      if (!artLoaded && C.ensureArticles && !['path', 'evolution', 'arguments', 'justices'].includes(by)) {
         const tk = location.hash;
-        C.ensureArticles(false).then(() => {
-          if (location.hash !== tk || !C.articleList().length) return;
-          delete C.articleById;
-          const map = C.articleById = new Map(C.articleList().map(a => [a.id, a]));
+        const rows = () => window.ARTICLE_SUB?.['d/' + d.id];
+        const all = () => C.ensureArticles(false).then(() => { delete C.articleById; return C.articleList(); });
+        (whole ? all() : C.loadScriptOnce(`data/doctrine-arts/${d.id}.js`).then(rows).catch(all)).then(list => {
+          if (location.hash !== tk || !list || !list.length) return;
+          const map = new Map(list.map(a => [a.id, a]));
+          if (whole) C.articleById = map;
           if (by === 'timeline') Promise.all([loadData('pending', 'PENDING').catch(() => null), loadTimelineShard(d.id).catch(() => null)])
             .then(([P, TL]) => { if (location.hash === tk) renderTimeline(body, d, S, O, map, ST, P, TL); });
           else if (by === 'camps') renderCamps(body, D, d, map);
@@ -408,6 +415,34 @@
         }).catch(() => {});
       }
     });
+  }
+
+  /* Reading order: a short set of the key cases, oldest first, with a counted reason for each (data/doctrine-paths/,
+     scripts/build_reading_paths.py). */
+  function renderPath(el, d) {
+    const tk = location.hash;
+    el.innerHTML = '<p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p>';
+    C.loadScriptOnce(`data/doctrine-paths/${d.id}.js`).then(() => {
+      if (location.hash !== tk || !el.isConnected) return;
+      const P = window.DOCTRINE_PATHS[d.id], at = new Map(P.s.map((s, i) => [s.i, i])), top = Math.max(...P.s.map(s => s.by || 0));
+      const name = (id, n) => `<a href="#/case/${esc(id)}"><i>${esc(n.replace(/\s*\(\d\)$/, ''))}</i></a>`;
+      const why = (s, k) => {
+        const w = [];
+        if (!k) w.push('The earliest of the key cases to start from.');
+        for (const [o, n, part] of s.ov || []) w.push(`Overruled ${name(o, n)}${part ? ' in part' : ''}.`);
+        for (const [g, n, y, part] of s.ob || []) w.push(`<b>Overruled${part ? ' in part' : ''}</b> by ${name(g, n)} (${y}): read it to see what changed.`);
+        if (s.by > 1) w.push(`${fmt(s.by)} other cases on this doctrine cite it${s.by === top ? ', more than any other here' : ''}.`);
+        if (s.on) w.push(`Cites step${s.on.length > 1 ? 's' : ''} ${s.on.map(i => at.get(i) + 1).sort((a, b) => a - b).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`);
+        if (k === P.s.length - 1) w.push('The latest of the key cases.');
+        return w.join(' ');
+      };
+      el.innerHTML = `<p class="dc-path-in">${P.s.length} key cases that take you through the doctrine, oldest first.</p>
+        <ol class="dc-path">${P.s.map((s, k) => `<li><span class="dc-path-n" aria-hidden="true">${k + 1}</span><div>
+          <h3><a href="#/case/${esc(s.i)}">${esc(s.n)}</a> <small>${esc([s.c, s.y].filter(Boolean).join(' · '))}</small></h3>
+          ${s.h ? `<p>${esc(s.h[2])} <small>${esc(/AI/.test(s.h[1]) ? 'AI-generated brief, may contain errors' : s.h[1])}</small></p>` : ''}
+          <p class="dc-path-w">${why(s, k)}</p></div></li>`).join('')}</ol>
+        <p class="attrib">Chosen from this page’s key cases by how often the other cases here cite them, with the earliest, the latest and any that overruled another. Citations are counted in the opinions on the site.</p>`;
+    }).catch(() => { el.innerHTML = '<p class="muted-line">The reading order could not be loaded.</p>'; });
   }
 
   /* Historical laws: the historical analogue finder's subjects (#/analogues) tied to this doctrine page, as study-row

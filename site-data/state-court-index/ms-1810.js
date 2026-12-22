@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["ms-1810"]=[{"i":"7463415","n":"Harry v. Decker","c":"1 Miss. 36","d":"1818-06-15","no":"","a":"","op":["majority"]}];

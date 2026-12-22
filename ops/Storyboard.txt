@@ -25,7 +25,7 @@ historical state constitutions, CRS reports, crawlable record links and the firs
   links (data/decision-below.tsv). Ten need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
   sc-lower.js's circuit entries.
 - [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
-  carry is live. Marijuana reviewed Dec 21 (25 adult, 18 medical, 2 none, 6 holds) and waits on the PC quote check.
+  carry and marijuana are live (marijuana Dec 22: 25 adult, 18 medical, 3 neither; KS, MS, PA, TN, WI not classified).
   Reporter shield, stand your ground and LGBTQ employment reviews covered 9, 20 and 26 flagged entries
   respectively. The age verification and data privacy reviews are partial. Continue checking negative
   findings and holds in PLANS/state-survey-review.md. Check recent enactments, effective dates, court
@@ -91,34 +91,26 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - everything else the owner asked for on Dec 21 (search, assistant, article writer, connections, speed, look): 41 ranked
   items in PLANS/research-features.md, built top to bottom and published as each one passes its checks.
 - additions from ChatGPT's Dec 21 audit of main, folded into that list (#n = item n there; add each when you reach it):
-  #2 common words: exact terms-and-connectors results, labelled exact or approximate, with recall tests in search_eval.js.
+  #2 common words: exact terms-and-connectors results, labelled exact or approximate, with recall tests in search_eval.js
+  (the index with every common word was uploaded Dec 22; labels and tests are left).
   #7 coverage page: a machine-readable manifest and a check that fails on missing or failed shards.
   #13 subsection links: also exceptions, definitions, and repealed or renumbered sections; resolve only with evidence.
   #16 cited together: also cases that cite the same authorities; test on held-out research questions.
-  #20 reviewed results: also compare two searches, and save a search as it ran (query, filters, corpus date, IDs).
   #30 check a brief, next: which part of an opinion a quote comes from (majority, concurrence, dissent), and "text not
   on the site" shown apart from "check failed".
-  new, after #20: project exports carry a manifest (stable IDs, source links, edition dates, filters, passage anchors)
-  and import back, with a note when a version is gone.
   #11, #39, #40 and #41 already cover the audit's notes of decisions, elements directory, passage citator and as-of date:
   pilot one act for #11; #39 reuses argument maps and the subject crosswalk once the owner approves it; #40 starts from a
   reviewed benchmark; #41 keeps enactment, effective, publication and decision dates apart.
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
-- acts of Congress: a weekly job that rebuilds them with the Code.
-- article writer: first_page_backfill.py apply, then rebuild and stamp the article shards (PLANS/duet-article-writer-cites.md).
-- Illinois code rebuild for the Transition Schedule relabel (PR #86).
-- 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.
-- after articles or splits change: build_timelines.py and build_article_doctrines.py (if articles.js moves to R2, point
-  build_timelines.py at the new list).
+- 50-state surveys: quote check and publish each issue Codex finishes (permitless carry and marijuana are live).
+- after articles or splits change: build_timelines.py and build_article_doctrines.py (articles.js is now site-data/articles/articles.js).
 - clean-up: delete the merged antigravity/*, duet/* and codex/* branches; optional: unpack text.jsonl.gz from
   duet/circuit-cert-score-data for later refits, then delete that branch.
 
 
 OWNER STEPS
-- R2 upload route: add R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT as GitHub secrets (the circuit and Supreme
-  Court refresh workflows already use them), or keep using rclone on the PC.
 - check: the 20 clause-mapping judgment calls in PR #75 (PLANS/duet-clause-xwalk.md) and the hand-picked pairs in PR #82,
   if not already settled.
 - doctrine pages: say whether the phrase rules may cover decisions before 2025. It would add about 196 cases, such as
@@ -130,17 +122,17 @@ OWNER STEPS
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
 
 Features track
-1. move bulk files to R2 (M): docs/ is about 0.9 GB of GitHub Pages' 1 GB. Left: the upload route (owner step above),
-   then move the biggest files (articles.js, the in-browser search model) to R2.
+1. site size: articles.js, the library, the briefs' authorities, OLC opinions and the search model are served from R2 (Dec 21-22;
+   uploads run from GitHub). docs/ is about 0.87 GB of GitHub Pages' 1 GB. Next if space runs short: the article word index.
 2. oral argument: move the vote models to the new transcript extraction (S to M, PC).
 3. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
 4. full-text search over article texts, only where reuse is licensed (M).
-5. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
-   another free source turns up.
+5. opinion text for the 14,948 older cases without it (building Dec 22): about 14,290 come from CourtListener's public bulk files.
+   About 650 stay without text (very short orders, no page-numbered text, or a scan that can't be read).
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
-1. state appellate case law (L): nine state supreme courts live (IL, MA, NH, VT, NJ, VA, GA, SC, DE; 37,483 decisions).
-   Next: more states, then intermediate appellate courts, from CourtListener bulk data (PC build). static.case.law is off
+1. state appellate case law (L): every state's high court and DC's (53 courts, 221,215 constitutional decisions, Dec 22).
+   Next: 45 intermediate appellate courts, built on GitHub Actions (PLANS/state-courts-all.md). static.case.law is off
    limits (robots.txt); no West headnotes.
 2. more constitutional-law journals (M per wave): 59,719 articles; waves 1 to 8 live and finished on the PC (Dec 22).
    Index and link only.
@@ -173,13 +165,12 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
    (circuit citator) not yet.
 3. bills that did not become law (M-L, Duet build from GovInfo bulk, PC upload): bill versions, amendments, committee
    reports and hearings by topic, linked to the act pages, marked as proposals.
-   Status: built by Duet Dec 22 (PLANS/duet-failed-bills.md; 142,570 bills, 108th-119th Congress; no hearings yet). Code
-   on main, hidden until the PC uploads the data from duet/failed-bills-data (PC steps in the PLANS file).
+   Status: live at #/bills since Dec 22 (PLANS/duet-failed-bills.md; 142,570 bills, 108th-119th Congress). Left: hearings.
 4. practical research guides (M-L, Duet): original, cited checklists added to the Guide (federal constitutional
    litigation, appellate jurisdiction, exhaustion, preservation), linking rules, statutes, cases and official forms.
    Education, not advice; the owner reads each before it goes live.
-   Status: four drafts on main Dec 22, hidden; preview at #/research-guides?preview=1 (PLANS/duet-research-guides.md).
-   Waiting on the owner's read; approve a guide by setting its status in data/practice_guides.json.
+   Status: live at #/research-guides since Dec 22 (owner approved all four; PLANS/duet-research-guides.md):
+   constitutional suits, appeals and Supreme Court review, exhaustion, preserving issues. More guides only on request.
 5. federal local rules and model jury instructions (M-L, Claude Code: court sites): list official sources and reuse
    terms, then pilot one district or circuit with effective dates; link only where reuse is unclear. Not Codex's state
    court rules.
@@ -233,7 +224,8 @@ Higher effort / higher value first
 5. Unified administrative search and citation network across statutes, regulations, rulemaking, agency decisions,
    guidance, opinions and scholarship; citator treatment for regulations with verified evidence only.
 6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified.
-7. Comparative state regulatory surveys and monitoring, from verified primary sources.
+7. Comparative state regulations: side-by-side reading on 26 subjects is live at #/code/regs/compare. Changes
+   between monthly downloads are recorded from Dec 22 on, with the earlier words kept; first real results after the Jan 1 run.
 
 All collections: record provenance, official source, coverage limits, version dates, reuse review and stable identifiers.
 Federal employee-authored works are generally reusable; check third-party attachments, private standards and comments,

@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["ct-1810"]=[{"i":"6693483","n":"State v. Danforth","c":"3 Conn. 112","d":"1819-06-21","no":"","a":"","op":["majority"],"cb":8}];

@@ -1,0 +1,152 @@
+# Facts that raise a doctrine, for the issue spotter (#/issues). Hand-kept; built by scripts/build_issue_facts.py.
+# doctrine id: pattern | pattern ...   A pattern is words that must all appear close together; / separates alternatives, * ends a stem.
+automobile-exception: police*/officer*/trooper*/deput*/detective* car*/truck*/vehicle*/trunk/glovebox/van search*/open*/look*/found/dog/sniff* | pulled/pull/stopped/traffic over/stop/car*/truck*/speeding/light/vehicle* search*/trunk/dog/open*/found/drugs/consent*
+terry-stops: police*/officer*/trooper*/deput* frisk*/pat*/patted | pulled/traffic over/stop | police*/officer*/deput* stopped/detained sidewalk/street/walking/pedestrian*/driver*/suspicio*
+fourth-amendment: police*/officer*/agent*/detective*/trooper* without warrant* | police*/officer*/agent*/detective* search*/seiz* | drone*/camera*/gps/wiretap*/tracker* police*/officer*/agent*/detective*/warrant* | trash/garbage/backpack*/luggage/purse search*/police*/officer*
+digital-privacy: phone*/cellphone*/smartphone*/laptop*/email*/messages/icloud search*/seiz*/unlock*/warrant*/police*/agent*/detective* | location data/history/records/phone*/carrier* | geofence*/geolocation | cell tower*/site* | gps track*/car*/phone*/vehicle*
+home-searches: police*/officer*/agent*/deput* home*/house*/apartment*/bedroom*/porch/door*/residence*/backyard enter*/search*/broke/knock*/barg*/raid*/force* | warrant* home*/house*/apartment*/residence*/address*
+exclusionary-exceptions: warrant* wrong/expired/invalid/mistake*/defective/error* | evidence/drugs/gun*/confession* suppress* | good faith warrant*/officer*
+qualified-immunity: officer*/police*/guard*/deput*/official* shot/shoot*/kill*/beat*/taser*/tased/kneel*/force sue*/suit/damages/lawsuit/unarmed/running/fled | clearly established/unlawful
+section-1983: 1983 | sue*/suit/lawsuit/damages police*/officer*/guard*/warden*/sheriff*/city/county/official* rights/shot/force/beat*/arrest*
+bivens: sue*/suit/damages federal agent*/officer*/guard* | border patrol sue*/shot/suit
+state-created-danger: child*/woman/victim protect*/restraining/custody/abus* police*/caseworker*/social/county fail*/ignored/nothing
+self-incrimination: confess*/interrogat*/questioned/questioning/statement* police*/detective*/officer*/custody/station/lawyer/attorney | miranda | refus*/silent/silence testify/answer/silent/silence police*/trial/prosecutor*/jury | compel*/order* password*/passcode*/testif*
+miranda-exceptions: asked/wanted/request* lawyer/attorney question*/confess*/detective*/interrogat* | warnings miranda/rights confess*/question*/statement*
+trial-rights: judge*/court denied/refus* jury/lawyer/counsel/speedy | jury trial denied/waive*/six/unanimous* | waited/delay* years/months trial/jail
+ineffective-assistance: lawyer/attorney/counsel failed/never/missed/slept/ignored/forgot/drunk trial/witness*/plea/deadline*/investigat*/alibi/evidence | bad/wrong advice plea/deport*/guilty
+confrontation: testif*/testify/witness*/analyst* cross-examin*/absent/unavailable/certificate/recording/statement* trial/jury/prosecutor*/court | lab report*/analyst*/certificate* testif*/testify | 911 call* trial/testif*/jury | codefendant*/co-defendant*/accomplice* confess*/statement*
+brady: prosecut*/state/police*/detective* never/withheld/hid/fail*/undisclosed/concealed turned/disclos*/tell/told/evidence/statement*/report* | withheld/undisclosed/hid evidence/statement*/report*/witness*
+batson: juror*/jury strike*/struck/remov*/excus*/challeng* black/race/women/hispanic/latino/asian/african/female/male/gay
+apprendi: judge*/sentenc* found/finding/enhanc*/increas* maximum/fact*/jury | sentenc* judge* longer/enhanc*/increas* fact*/maximum/drug*
+double-jeopardy: acquit*/convicted/tried/mistrial again/second/twice/retr* | charged/tried/prosecut* again/twice same/offense/fire/crime/conduct
+juvenile-sentencing: sixteen/seventeen/fifteen/fourteen/16/17/15/14/teen*/juvenile*/minor* life/parole/sentenc*/murder/prison
+punishment: prison*/inmate*/jail medical/doctor/beat*/heat/cell/solitary/insulin/treatment | prison*/inmate* refus*/denied/ignored medical/treatment/care/insulin/doctor/surgery | iq/disab*/mental* death/execut* | life/years sentenc*/prison shoplift*/minor/petty/stealing | homeless* sleep*/camp*/fin*/arrest*
+death-penalty-procedure: death row/penalty/sentence*/sentenced | capital jury/sentenc*/murder | execut*/lethal inject*/drug*/inmate*/nitrogen/date
+excessive-fines: seiz*/forfeit*/confiscat* car*/truck*/house*/home/cash/money/boat/property drug*/marijuana/police*/crime/convict*/caught | fine*/fined thousand*/daily/day/million* ordinance*/violation*/grass/city/county
+ex-post-facto: legislat*/law/statute*/congress/parole after sentenc*/convict*/crime/offense/conduct retroactiv*/already/lengthen*/increas*/applied/changed/longer | retroactiv* punish*/crim*/sentenc*/registr*/parole
+vagueness: ordinance*/law/statute* annoy*/loiter*/unclear/vague*/indecent/suspicious/offensive | officers decide/discretion/judgment who/what/when | crime/ordinance* reasonable/suitable/immoral/disorder* conduct/behavior/manner
+habeas-procedural-default: habeas deadline*/fail*/state/exhaust*/default*/late | convict* federal petition*/habeas state/appeal*
+suspension-clause: detain*/held/imprison* without trial/charge*/hearing military/indefinite*/guantanamo/noncitizen*/years/base
+free-speech: arrest*/ban*/fin*/punish*/prohibit* sign*/speech/protest*/criticiz*/flag/message/insult*/profan* | law/ordinance*/statute* ban*/forbid*/prohibit* sign*/speech/posting/books/videos/websites/drag/performance*
+public-forum: permit*/city/police*/park*/sidewalk*/plaza/library march*/protest*/rally/demonstrat*/leaflet*/parade*/speaker* | city/transit/bus/library/school/university refus*/reject*/denied ad/ads/advertis*/group*/speaker*/meeting*/flag
+prior-restraint: judge*/court/injunction/permit*/license* order*/forb*/block*/before/advance/den*/requir* publish*/publication/march*/article/newspaper*/film*/parade*/speech/broadcast*/book
+incitement: crowd/speech/speaker*/rally/post*/speaker violence/riot*/kill*/attack*/burn/overthrow/storm* told/urg*/call*/shout*/encourag* | threat*/threaten* post*/facebook/message*/rap/online/email*
+fighting-words: insult*/slur*/curs*/epithet*/swore face/officer*/arrest*/crowd/fight | cross burn* | burn* cross
+defamation: wrote/post*/article/newspaper/blog*/broadcast*/tweet*/said false*/lie*/lied/bribe*/check*/accus*/untrue/wrong sue*/sued/suit/libel*/reputation | libel*/defam*/slander*
+commercial-speech: advertis*/ads/label* ban*/prohibit*/restrict*/forb*/requir*/warning*/disclos* | pharmac*/lawyer*/casino*/tobacco/liquor/vap* advertis*/ads
+compelled-speech: require*/forc*/order*/compel*/mandat* pledge/salute/slogan/speech/message*/website*/statement*/say/pronoun*/display/create/speak/celebrat*/cake* | union* fee*/dues public/teacher*/government/nonmember*
+school-speech: student*/sophomore/junior/senior/teen*/pupil* suspend*/expel*/disciplin*/punish* post*/shirt*/snapchat/speech/armband*/wore/newspaper/online/banner/wearing/instagram/hair
+public-employee-speech: teacher*/clerk*/officer*/employee*/firefighter*/professor*/nurse*/worker*/deput*/trooper* fired/demot*/disciplin*/terminat*/suspend*/transfer*/reprimand* wrote/complain*/letter/post*/testif*/criticiz*/speech/spoke/facebook/editor/tweet*/whistle*
+expressive-association: club*/group*/organization*/association*/fraternit* member*/leader*/donor* exclu*/require*/disclos*/admit*/reveal/names/list*
+obscenity: porn*/obscen*/nude*/sexually/explicit* minor*/sell*/book*/website*/video*/theater*/internet/age/verif*
+press-freedom: reporter*/journalist*/newspaper*/press source*/subpoena*/closed/barred/trial/courtroom/leak*/classified/excluded | broadcaster*/network*/station* license*/fcc/coverage
+government-speech: license plate*/monument*/flag*/statue* city/state/refus*/reject* | government/official*/agency/mayor/governor delet*/block*/remov*/pressur* comment*/twitter/facebook/post*/platform*/critic*
+free-exercise: religio*/church*/sikh/muslim/jewish/christian/amish/mosque/synagogue/faith/worship/sabbath/hijab/turban/beard/prayer/catholic refus*/den*/forb*/ban*/fired/clos*/exempt*/deni*/exclu*/requir*/penal* | belief* vaccin*/exempt*/work/requir*/contradict*/violat*
+rfra: prison*/inmate* beard/religio*/sikh/muslim/prayer/diet/kosher/halal/turban/hair | federal*/hhs/congress religio*/church*/belief*/faith/tribe burden*/requir*/ban*/forb*/contracepti*/sacred
+establishment: school*/teacher*/principal*/coach*/board pray*/bible/commandments/creationis*/religio*/chapel | cross/nativity/creche/commandments/menorah city/county/court*/public/park/state/government/classroom* | legislat*/council/meeting* pray*/chaplain*
+religious-displays: cross/nativity/creche/commandments/menorah city/county/court*/public/park/state/government/classroom*/school* | pray* school*/principal*/coach*/graduation/football
+religious-funding: tuition/voucher*/fund*/grant*/scholarship*/money/pays religio*/church*/parochial/catholic/christian
+ministerial-exception: church*/religious/catholic/synagogue/diocese/parish fired/employ*/terminat*/discriminat*/dismiss* teacher*/minister*/organist/pastor/principal/rabbi/priest*
+second-amendment: gun*/handgun*/firearm*/rifle*/pistol*/ar-15/magazine*/silencer* law/ban*/license*/permit*/forb*/prohibit*/ordinance*/felon*/carry*/arrest*/restraining/possess*
+sensitive-places: gun*/handgun*/firearm*/pistol* park*/bus/subway/school*/church*/restaurant*/courthouse*/hospital*/stadium*/bar/airport*
+takings: city/county/state/government/agency condemn*/took/take/seiz*/flood* land/house*/property/farm/beach/building/lot/pipeline | landlord*/owner* occupy/access/easement*/cable/rent
+public-use: condemn*/eminent/took/take develop*/hotel/mall/private/pipeline/stadium/revenue/blight*
+regulatory-takings: zoning/regulation*/moratorium/wetland*/ordinance*/rule*/preservation value/worthless/build*/develop*/lost/percent/lot | landlord*/rent control*/evict*/cap*/moratorium
+exactions: permit* only/unless/condition*/exchange/requir* path/easement*/land/fee*/access/dedicat*/pay*/strip/beach
+procedural-due-process: hearing* without/no/never/before/denied/offered benefit*/license*/job/fired/school/expel*/custody/disab*/terminat*/suspend*/student*/revok*/registry | cut/stop*/terminat*/revok*/suspend* benefit*/license*/welfare/disability/permit* letter/notice/hearing*/without
+economic-liberty: license*/permit* requir*/hours/compet* braid*/occupation*/casket*/florist*/business*/barber*/beaut*/trade | wage*/hours/contract* law/legislat*/state limit*/minimum/maximum/impair*/cap*
+substantive-due-process: law/state/statute*/ban* contracepti*/birth/sterili*/vaccin*/bodily/intimate/ivf | forc*/order*/requir* vaccin*/medication/surgery/sterili*/treatment
+parental-rights: parent*/mother*/father* custody/visit*/grandparent*/objection/homeschool*/curriculum/unfit/school*/decid* court/state/judge*/school*/law/board
+abortion: abortion*/mifepristone | pregnan* terminat*/clinic*/weeks/doctor*/ban*
+right-to-marry: marry/marriage* refus*/den*/ban*/license*/prison*/same-sex/couple*/recogni*/clerk*
+sexual-intimacy: sodomy | gay/lesbian/homosexual*/same-sex law/arrest*/ban*/discriminat*/crime
+right-to-die: suicide/euthanasia/feeding/ventilator/life-support doctor*/patient*/assist*/hospital/family/withdraw*/refus*
+equal-protection: discriminat*/race/racial*/segregat*/ethnic*/black/hispanic/latino/asian/white school*/hir*/city/state/housing/law/job*/exam/test/police*/admission*/applicant* | treats/treat*/different*/unequal* class*/group*/law
+discriminatory-purpose: exam/test/policy/law/rule/practice/zoning/polic* black/hispanic/minorit*/latino/asian/racial*/race/women intent*/dispropor*/most/screen*/impact/effect/exclud*
+affirmative-action: admission*/scholarship*/hir*/contract*/university/college/promot* race/racial*/diversity/minorit*/preference*/black/asian/hispanic plus/preference*/diversity/factor/consider*/set-aside*/quota*/goal*
+sex-discrimination: women/woman/girl*/female*/men/man/male/boys/sex/gender/pregnan*/transgender only/exclu*/admits/barred/bar/ban*/den*/refus*/separate/different/pay/draft/older/fired/bathroom*/team* | transgender school*/ban*/prison*/military/sport*/bathroom*/care/treatment/youth
+alienage: noncitizen*/immigrant*/alien*/undocumented/refugee*/green benefit*/den*/deport*/detain*/school*/job*/state/license*/removal/citizen*/bar*
+rational-basis-bite: disab*/hippie*/gay/animus/unpopular/disability/dislik* zoning/permit*/law/den*/deni*/home/housing/benefit*
+voting: vote*/voter*/ballot*/poll*/election* id/identification/register*/registration/purge*/close*/felon*/mail/deadline*/fee*/tax/reject*/requir*/lines/candidate*/signature*
+racial-gerrymandering: district*/map*/redistrict* black/race/racial*/minorit*/hispanic/latino/voters draw*/drew/drawn/pack*/crack*/voters/seat*
+one-person-one-vote: district* population*/equal*/unequal/times/larger/smaller/census | district* residents/people/voters twice/more/fewer
+campaign-finance: campaign*/candidate*/election*/pac/super donat*/contribut*/spend*/ads/money/limit*/disclos*/corporation*
+political-question: impeach*/war/treaty/troops/gerrymander*/recogni* sue*/court*/suit/challeng*/lawsuit partisan/senate/congress/president/foreign
+standing: sue*/sued/suit/challeng*/plaintiff*/lawsuit never/no/none/fear*/might/worried/future/injur*/harm*/generalized/concern*/visited | taxpayer*/citizen* sue*/sued/suit/challeng* spending/program/law/statute
+organizational-standing: group*/organization*/association*/club/union* sue*/sued/suit/challeng* member*/mission/behalf/environment*
+taxpayer-standing: taxpayer* sue*/sued/suit/challeng*/object*
+third-party-standing: behalf patient*/customer*/client*/student*/juror* sue*/challeng*/suit/doctor*/seller*/assert*
+ripeness: not yet/enforced/taken/final sue*/challeng*/suit/agency/permit*
+capable-of-repetition: pregnan*/election*/graduated/expired/over sue*/suit/case/court/lawsuit moot/over/ended/before/finished
+voluntary-cessation: repeal*/stopped/withdr*/rescind*/changed/ended lawsuit/sued/suit/challeng*/filed policy/law/ordinance*/rule/practice/order
+sovereign-immunity: sue*/sued/suit/lawsuit state/university/tribe/tribal damages/back/pay/money/federal/statute | sue*/sued state agency/university/department/hospital
+ex-parte-young: sue*/sued/suit state/governor/attorney/commissioner/official* injunction/stop/enforc*/order/block*/official*
+abrogation: sue*/sued/suit state federal statute*/act/congress/law damages/pay/disab*/age/patent*
+younger-abstention: federal court pending/state/prosecut*/ongoing criminal/prosecut*/proceeding*/charges enjoin/stop/block*/halt/dismiss*
+personal-jurisdiction: sue*/sued/suit/lawsuit office*/based/headquarter*/incorporated/website/sold/distributor*/manufacturer*/foreign/german/japanese/company/there texas/california/state/forum/there/ohio/florida/illinois/here
+full-faith-and-credit: judgment*/divorce*/custody/adoption another/state/other/moved/recogni*/enforc*/refus*
+right-to-travel: moved/new/recent*/newcomer*/residen* state year/months/day*/waiting/durational benefit*/welfare/vote*/lower/tuition/licens*
+article-iv-privileges: nonresident*/out-of-state/out-of-staters license*/fee*/tax*/pay*/job*/bar/work*/fishing/hunting/residents
+dormant-commerce: out-of-state/interstate/neighboring/imported wineries/seller*/trucks/waste/ship*/milk/tax*/company/companies/producers/retail*/products/goods/residents/business*/bar*/ban*
+market-participant: state-owned/city-owned/state/city cement/timber/sell*/buy*/plant residents/own/prefer*/only/first
+commerce-clause: congress/federal crime/law/ban*/statute/regulat* sold/local/grow*/possess*/private/noncommercial/home/interstate/insect/school*/violence/land
+spending-taxing: congress/federal money/fund*/grant*/highway/medicaid condition*/withh*/unless/threaten*/cut/requir*/lose | congress/federal tax*/penalty requir*/insur*/regulat*/punish*
+anticommandeering: federal/congress sheriff*/police*/state/states/legislatur*/local order*/requir*/direct*/command*/forc*/must check*/enforce*/immigration/enact*/regulat*/background/detain*/program/agents
+preemption: federal state law/standard*/statute/tort/label*/agency/fda conflict*/allow*/different/forbid*/already/approved/stricter/approv*
+section-five: congress fourteenth/enforc*/rights/discriminat* states/state remedy/legislation/act/statute
+unconstitutional-conditions: fund*/grant*/benefit*/permit*/contract*/money only/condition*/unless/requir*/lose/if speech/say/pledge/policy/rights/advocat*/agree*/waive
+intergovernmental-immunity: state/county/city tax*/regulat* federal contractor*/employee*/bank/base/agency/property/detention
+appointments-removal: president*/governor remov*/fire*/dismiss*/terminat* commission*/member*/director*/inspector*/board/head/officer*/chair* | removal cause/neglect/term
+officers: judge*/official*/officer*/examiner*/attorney appoint* secretary/president/senate/confirm*/staff/department/acting/without
+separation-of-powers: president*/executive order* congress/statute*/law/authority/without | president* impound*/refus*/withh*/seiz* money/funds/spend*/appropriat*/congress/steel/factories
+presidential-immunity: president*/former prosecut*/indict*/sue*/subpoena*/damages/charged official/office/immun*/acts/records
+administrative-state: agency/department/administration rule*/regulat*/order*/statute*/interpret* congress/authority/ambiguous/broad/power/statute*/vague | congress delegat*/lets/gave/authoriz* agency/secretary/commission standards/power/decide
+major-questions: agency/epa/osha/secretary/administration nationwide/billion*/industry/million*/economy/sweeping/power rule*/statute*/congress/order*/old/program/authority/regulat*
+chevron: agency interpret*/reading/definition/reads ambiguous/statute*/court/defer*/law
+legislative-veto: congress/house/senate/committee veto*/disapprov*/block* resolution/agency/rule*/without
+recess-appointments: president* appoint* recess/break/senate
+war-foreign-affairs: president* troops/war/strike*/bomb*/treaty/embargo/tariff*/embassy/military congress/without/declar*/order*/foreign/authoriz* | military tribunal*/commission* citizen*/combatant*/tr*
+treaty-power: treaty state/congress/senate/president*/law/implement*
+speech-or-debate: senator*/congressman/congresswoman/representative*/legislator*/member* office/floor/speech/search*/vote*/aide*/prosecut*/bribe*/subpoena*/subpoenaed
+state-action: private*/privately company/mall*/owned/club/utility/platform*/school*/prison*/restaurant*/association first/amendment/rights/remov*/due/constitution*/sue*/refus*/censor* | facebook/youtube/twitter/tiktok/platform* delet*/ban*/remov*/suspend* post*/account*/user*/video*
+incorporation: state unanimous*/jury/grand/indict*/applies bill/right*/apply/states/fourteenth
+punitive-damages: punitive | jury awarded/award million*/billion* compensatory/times/actual/punish*
+guarantee-clause: republican/initiative/referendum government/state/legislature/voters guarantee*/power/invalid*
+overbreadth: law/ordinance*/statute* broad*/any/all/every speech/words/sign*/expression/picture*/image*/posting/material*/protected
+brady: witness* deal/leniency/paid/promis*/immunity mention*/disclos*/tell/told/know/revealed/lawyer/defense | defense learned/discovered/found later/after/years evidence/witness*/report*/recanted/test*
+confrontation: jury/judge/trial hear/heard/played/read record*/statement*/interview*/transcript/video died/dead/absent/refused/neighbor/witness*/victim | witness* video/screen/remote/zoom testif*/testify
+trial-rights: jury/juror* six/eleven/unanimous*/bias*/news/publicity/outside | represent himself/herself/themselves
+compelled-speech: must/order*/requir*/forc* sign*/pledge*/swear/oath/affirm*/recite*/post*/read*/fund* statement*/loyalty/supporting/message*/notice*/policy/speech/views/oath | refus* salute/pledge/pronoun*/print/bake/design/photograph*
+prior-restraint: judge*/court/injunction/gag order*/barr*/block*/forb*/stop* newspaper*/station*/reporter*/network/blog*/website*/book*/report/article/story/documents | permit*/license* before/advance/denied parade*/rally/march*/demonstrat*/film*/leaflet*/protest*
+press-freedom: newspaper*/station*/reporter*/journalist*/network*/blogger* order*/jail*/subpoena*/source*/leak*/barred/raid*/publish*/air/classified/excluded
+public-forum: ad/ads/advertis*/banner*/sign*/leaflet*/flyer* bus/buses/transit/subway/airport*/park*/library/plaza reject*/refus*/remov*/den*/controversial/ban*
+takings: water/flood*/dam/army/highway/airport/planes/flights farm/land/home*/owner*/property | government/city/county/state/agency/army keep*/took/use*/using/took/taken property/land/farm/crop*/truck/house*/surplus without/compensat*/paid/pay
+regulatory-takings: rent* cap*/control*/freeze/limit* owner*/landlord*/building | rule*/regulation*/ordinance*/law/ban*/listing owner*/landowner*/developer* loses/lost/worthless/nothing/build/value/use
+procedural-due-process: expel*/suspend*/fired/revok*/evict*/terminat*/remov*/listed without/chance/no/never/five-minute/letter/phone/email hearing*/answer*/respond/notice/explanation/evidence/appeal | student* expel*/suspend* cheat*/misconduct/accus*/assault | property/car/house/child* taken/seized/removed/sold/tow* notice/hearing*/warning/told
+dormant-commerce: oregon/washington/ohio/michigan/york/texas/state/county/another other/another/out-of-state/comes/neighboring garbage/waste/trash/milk/wine/beer/trucks/goods/products/cattle/eggs higher/fee*/tax*/ban*/bar*/surcharge | tax*/fee* out-of-state/interstate/nonresident* compan*/seller*/business*/trucker*/driver* 
+standing: worri*/fear*/might/someday/possib*/maybe sue*/court/suit/lawsuit/order program/policy/law/record*/surveillance/harm*/rule | suffered/injur*/harm* no/not/none sue*/lawsuit/challeng*/group/court | read/heard/learned about sue*/wants/court/lawsuit program/policy/spending/law
+substantive-due-process: doctor*/treat*/care/medical/surgery ban*/forbid*/prohibit*/bar*/illegal state/law/legislat* patient*/teen*/child*/transgender/woman/women/parent*
+parental-rights: parent*/mother*/father* agree*/consent*/want*/refus*/object*/told/informed/know child*/son/daughter/teenager/treatment/school*/care/doctor* | child* taken/removed/foster/adopt* parent*/mother*/father*/state
+right-to-travel: moved/arriv*/newcomer*/move years/months/year/waiting/recently job*/vote*/benefit*/preference/welfare/licens*/tuition | leave/travel* state/abortion/passport/quarantine ban*/bar*/crime/forbid*/refus*
+personal-jurisdiction: hurt/injur*/killed/crash* made/maker/manufactur*/built/sold turkey/japan*/germany/german/china/chinese/taiwan*/foreign/abroad/elsewhere/overseas | never/no/not business/office*/employees/stores/sales/contacts sue*/court*/state/there texas/florida/california/ohio/state/website
+affirmative-action: extra/points/plus/bonus/reserved/seats/quota*/percent racial*/race/black/minorit*/hispanic/asian/native applicant*/admission*/school/university/contract*/students/hir*
+free-exercise: closed/clos* churches/church/worship/mosque*/synagogue* open/allow*/stores/casinos/businesses | fired/disciplin*/denied/refused sabbath/saturday/religio*/headscarf/hijab/prayer/faith | sacred/peyote/animal*/ritual* ban*/sacrific*/use*/crime/road/logging
+establishment: county/city/town/state/public land/pays/park/building/school*/seal cross/bible/prayer/chapel/nativity/commandments
+preemption: approved/licens*/permit*/regulat* fda/federal/epa/faa/agency sue*/sued/state/tort/label*/law | federal law/labor/immigration/aviation/drug state law/ordinance*/rule*/claim*/tort own/also/stricter/conflict*/different/adds
+equal-protection: pay/pays/tax*/treat*/hire*/admit*/rule* more/less/only/differently/higher/lower than/women/men/black/immigrants/group/residents
+sex-discrimination: women/woman/girls/female/men/male/boys/father*/mother*/wives/husband* more/less/lower/higher/only/cannot/may pay*/guard*/benefit*/shift/drink*/work*/inherit*/school*/sport*
+self-incrimination: handcuff*/arrest*/custody/patrol/cell asked/question*/told/said rights/read/warn*/lawyer/silent/gun/body | cellmate/informant/undercover asked/told/record*/confess*/admit*
+fourth-amendment: blood/urine/dna/breath/drug test*/draw*/sample*/swab* driver*/police*/student*/employee*/officer*/arrest*/warrant* | border/airport agent*/officer* search*/laptop*/phone*/bag*/copied | arrest* without/probable cause/warrant*/reason
+digital-privacy: laptop*/phone*/computer*/hard/files/tablet* agent*/police*/officer*/border/customs copied/search*/took/download*/kept/read/seiz* | surveillance/facial/camera*/license-plate/recognition police*/city/government/agency/track*
+section-1983: guard*/officer*/deput*/police*/sheriff*/jailer* inmate*/prisoner*/detainee*/arrestee*/man/woman/family sue*/damages/money/lawsuit
+qualified-immunity: guard*/officer*/deput*/police*/official*/teacher* unsettled/reasonable/knew/clear*/unclear law/rule/precedent/unlawful/right*
+punishment: guard*/jail/prison* tied/chained/shackled/starv*/cold/naked/restraint*/beat* | sentenc*/life/years minor/small/theft/shoplift*/bicycle/check/marijuana third/three/repeat/prior*/disproportion*/prison
+double-jeopardy: hung/mistrial/acquit*/dismiss* second/again/new/another trial/charge*/tr* | state/federal both/also/then/later charged/convict* same
+juvenile-sentencing: he/she/was/old/aged fifteen/sixteen/fourteen/seventeen/13/14/15/16/17/thirteen life/parole/adult/prison/mandatory
+second-amendment: felon*/convict*/check/misdemeanor/marijuana own*/possess*/buy*/bar*/ban* gun*/rifle*/firearm*/weapon*/pistol*/handgun*
+voting: polling/polls/precinct*/ballot* clos*/moved/fewer/hours/wait*/lines/county | photo/id voter*/vote*/election/polling
+spending-taxing: congress/federal highway/medicaid/education/money/fund*/grant* percent/take/away/lose/cut/unless state*/states/city/schools
+unconstitutional-conditions: lose/away/cut/withh* money/fund*/grant*/benefit*/job unless/if/refus* state/speech/school*/group*/university
+administrative-state: secretary/agency/department/bureau/commission old/statute*/law/act read*/used/claim*/says cancel*/forgiv*/ban*/order*/require*/power/authority
+major-questions: billion*/trillion*/nationwide/million*/entire secretary/agency/department/epa/osha/president* cancel*/forgiv*/order*/ban*/require*/rule*/mandat*
+appointments-removal: white/president* told/out/removed/fired/dismiss* head/director/commissioner*/chair*/member*/board independent/agency/bureau/policy/cause/commission

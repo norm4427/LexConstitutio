@@ -37,7 +37,8 @@
       { label: 'Supreme Court', short: 'Decisions', pages: [
         ['decided', '#/scotus', 'Decided cases', 'Every Supreme Court decision, with summaries and opinions', { words: 'supreme court scotus opinions' }],
         ['overruled', '#/overruled', 'Overruled precedents', 'Decisions the Court has overruled', { tab: 'Overruled' }],
-        ['survival', '#/survival', 'Precedent survival', 'How long decisions stand before being overruled', { tab: 'Survival', words: 'lifespan overruled limited' }]] },
+        ['survival', '#/survival', 'Precedent survival', 'How long decisions stand before being overruled', { tab: 'Survival', words: 'lifespan overruled limited' }],
+        ['pair', '#/compare', 'Compare two cases', 'Two decisions side by side, and the later ones that cite both', { tab: 'Compare', words: 'side by side versus' }]] },
       { label: 'Before the Court', pages: [
         ['docket', '#/docket', 'Current docket', 'Cases waiting for a decision this Term', { words: 'pending argument calendar' }],
         ['emergency', '#/emergency', 'Emergency docket', 'Applications for stays and injunctions', { words: 'shadow docket' }],
@@ -65,6 +66,7 @@
       { label: 'Federal statutes', pages: [
         ['usc', '#/code', 'U.S. Code', 'Every title and section, with the decisions that cite it', { on: /^#\/code(\?|$|\/\d+(\/|\?|$))/, words: 'usc united states code' }],
         ['acts', '#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', { on: /^#\/acts?(\/|\?|$)/ }],
+        ['bills', '#/bills', 'Bills that did not pass', 'Proposals that never became law, since 2003', { on: /^#\/bills?(\/|\?|$)/, words: 'failed bills proposals legislation congress' }],
         ['major', '#/statutes', 'Major statutes', 'Key federal statutes and the cases on them', { on: /^#\/statutes/ }],
         ['rules', '#/code/28a', 'Federal court rules', 'Civil, criminal and appellate procedure, and evidence', { on: /^#\/code\/(28a|18a)/, words: 'frcp frcrp evidence' }]] },
       { label: 'Federal agencies', pages: [
@@ -101,7 +103,8 @@
         ['home', '#/learn', 'Learning home', 'Where to start, and where you left off'],
         ['guide', '#/guide', 'Guide', 'Constitutional law in plain English'],
         ['doctrines', '#/doctrines', 'Doctrines', 'Each doctrine’s cases, articles and competing views'],
-        ['rights', '#/rights', 'Your rights', 'Everyday questions, answered from the Court’s opinions']] },
+        ['rights', '#/rights', 'Your rights', 'Everyday questions, answered from the Court’s opinions'],
+        ['research-guides', '#/research-guides', 'Research guides', 'Checklists for suits, appeals, exhaustion and preserving issues', { tab: 'Research guides', words: 'practice litigation appeal exhaustion preservation checklist how to' }]] },
       { label: 'Courses', pages: [
         ['syllabi', '#/syllabi', 'Course outlines', 'Law school courses week by week'],
         ['class', '#/class-syllabi', 'Class syllabi', 'Syllabi that professors have posted']] },
@@ -114,6 +117,7 @@
       groups: [
       { label: 'Find', pages: [
         ['ask', '#/ask', 'Research assistant', 'Ask a question and get passages that answer it', { words: 'ai question' }],
+        ['spotter', '#/spotter', 'Issue spotter', 'Paste facts and see the doctrines they may raise', { words: 'fact pattern exam problem hypothetical issues' }],
         ['opinion-search', '#/search?type=mention&court=scotus', 'Opinion search', 'Search the full text of opinions', { words: 'full text' }],
         ['finder', '#/finder', 'Case finder', 'Find cases by vote, issue, author or outcome', { words: 'advanced search' }]] },
       { label: 'Write', pages: [

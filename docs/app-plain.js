@@ -56,5 +56,5 @@
       <h3 class="sx-lead">Leading cases</h3><ul class="sx-leadl">${cases}</ul>
       <div class="sx-rel"><a class="btn btn-primary btn-sm" href="#/doctrines/${esc(d[0])}">Open ${esc(d[1])} →</a>${more.join('')}</div></div></section>`;
   }
-  window.LexPlain = { match, card, ready, _find: find };
+  window.LexPlain = { match, card, ready, _find: find, _tokens: tokens };
 })();

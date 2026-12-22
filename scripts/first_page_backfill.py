@@ -177,6 +177,23 @@ def index(works):
     return full, head
 
 
+def is_sequence(a, fp):
+    """True when the "first page" is really the article's place in the issue: Digital Commons repositories number the articles
+    of an issue in their addresses (.../vol66/iss1/7), and OpenAlex and Crossref often carry that number as the first page.
+    A second or later issue that starts before page 20 is the same mistake. Page 1 stands for the first article of issue 1.
+    Record numbers sent as pages (35 Ga. St. U. L. Rev. "15544") are caught by size, or by standing in the article's address."""
+    n = int(fp) if str(fp).isdigit() else 0
+    if n >= 5000 or (n >= 2000 and (a.get('j') in ('galr', 'gastlr') or f'/{n}-' in (a.get('u') or ''))):
+        return True
+    m = re.search(r'/(?:vol[^/]*/)?iss(\d+)[^/]*/(\d+)/?$', a.get('u') or '')
+    if not m or not str(fp).isdigit():
+        return False
+    iss, pos, fp = int(m[1]), int(m[2]), int(fp)
+    if iss == 1 and pos == 1 and fp == 1:
+        return False
+    return fp == pos or (iss > 1 and fp <= 20)
+
+
 def match_one(a, ix):
     t = norm(a.get('t'))
     if len(t) < 8:
@@ -192,6 +209,8 @@ def match_one(a, ix):
         if a.get('y') and year and abs(int(year) - int(a['y'])) > 1:
             continue
         if not page_ok(fp, vol, year):
+            continue
+        if is_sequence(a, fp):
             continue
         hits.append((int(fp), wid))
     pages = {p for p, _ in hits}
@@ -241,15 +260,22 @@ def cmd_apply():
     if head + '=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';' != raw.rstrip('\n'):
         sys.exit('articles.js does not round-trip with this serialization: nothing written')
     s = state()
-    n = 0
+    n = bad = 0
     for a in d['articles']:
+        if a.get('fp') and is_sequence(a, a['fp']):
+            del a['fp']
+            bad += 1
         m = s['pages'].get(a['id'])
+        if m and is_sequence(a, m['fp']):
+            del s['pages'][a['id']]
+            m = None
         if m and not a.get('fp'):
             a['fp'] = m['fp']
             n += 1
     open(ART, 'w', encoding='utf-8').write(head + '=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
+    save_state(s)
     write_js(s['pages'], d)
-    print('first pages written:', n, '; now rebuild the article shards (scripts/build_article_shards.py) and stamp')
+    print('article numbers taken out:', bad, '; first pages written:', n, '; now rebuild the article shards (scripts/build_article_shards.py) and stamp')
 
 
 if __name__ == '__main__':

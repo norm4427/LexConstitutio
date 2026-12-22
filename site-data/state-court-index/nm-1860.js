@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["nm-1860"]=[{"i":"6591792","n":"United States v. Lucero","c":"1 N.M. 422","d":"1869-01-15","no":"","a":"","op":["majority"],"cb":2},{"i":"6591790","n":"Garcia v. Territory","c":"1 N.M. 415","d":"1869-01-15","no":"","a":"","op":["majority"],"k":["am8"],"cb":1}];

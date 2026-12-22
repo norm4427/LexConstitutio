@@ -57,6 +57,15 @@ Open, needs the PC:
 - Georgia provision tags on case pages: scanned "Par. Ill" had been read as ¶ I. Fixed in `build_state_cases.py` and in the
   published index (368 decisions); `flags.json` on the PC still has the old values until `--flag ga` runs again.
 
+## Dec 22, 2026 · State high courts, all 53
+
+- #/state-courts covers every state's high court (Texas and Oklahoma have two) and DC's: 221,215 constitutional decisions of
+  2,396,919 read. Built on GitHub Actions (`state-courts.yml`), not the PC. Steps and rules: PLANS/state-courts-all.md.
+- Filter rules 4: jurisdiction recitals don't count; a decision older than the current constitution is tagged with the one in force
+  then ("1875 art. 4, § 28"); a state provision cited right after the U.S. Constitution is kept.
+- Next: the 45 intermediate courts, then the constitution pages' "State court decisions" tab for the new states (each needs its
+  dates in `build_state_const_cites.py`).
+
 ## Dec 21, 2026 · Duet PC steps run (Claude, on the PC)
 
 Done and pushed:
@@ -138,7 +147,7 @@ Wayne, NYU JLPP and Kansas JLPP gave 0 pages, Federal Courts L. Rev. 0 articles.
 ## Rules that still apply
 
 - Commit and push every change, committing only your own files. Other sessions share this checkout.
-- Right before merging or pushing to main, run `sh scripts/wait_publish.sh`, and put related changes in one merge: a push cancels a publish in progress.
+- A push to main no longer cancels a publish in progress (publish.yml, Dec 22); still put related changes in one merge. `sh scripts/wait_publish.sh` is safe to run and normally returns at once.
 - After any change in `docs/`, run `sh scripts/stamp.sh`, then `python scripts/fix_text.py` last.
 - Data files stay single-line `window.X = {json};`. Write escapes into `docs/app.js` with Python.
 - Sources must be free to reuse.
