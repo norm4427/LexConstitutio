@@ -5569,7 +5569,9 @@
     // record without fetching a document, including via Back and Forward.
     const current = window.lcRoute();
     const raw = current.replace(/^#\/?/, '');
-    const [path, qs] = raw.split('?');
+    let [path, qs] = raw.split('?');
+    // a stray "%" in the address (#/author/50%) would make every decodeURIComponent below, and in the app-*.js views, throw
+    try { decodeURIComponent(path); } catch (e) { path = path.replace(/%/g, '%25'); }
     // Legacy links sometimes encode the separator inside a case ID.
     const cleanPath = path.replace(/^(case\/[\w.-]+)%2f/i, '$1/');
     const record = /^(?:case\/[\w.-]+\/[\w.-]+|(?:article|statutes|doctrines)\/[\w.-]+)$/.test(cleanPath);

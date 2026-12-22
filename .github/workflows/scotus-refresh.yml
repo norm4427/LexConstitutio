@@ -67,7 +67,10 @@ jobs:
           for f in SCDB_2026_01_justiceCentered_Citation SCDB_2026_01_justiceCentered_Docket SCDB_Legacy_07_justiceCentered_Citation SCDB_Legacy_07_justiceCentered_Docket; do
             [ -s "$d/$f.csv" ] && continue
             rel=${f#SCDB_}; rel=${rel%_justiceCentered_*}
-            curl -sSf -m 300 -o /tmp/$f.zip "http://scdb.wustl.edu/_brickFiles/$rel/$f.csv.zip" && unzip -oq /tmp/$f.zip -d $d && echo "fetched $f"
+            curl -sSf -m 300 -o /tmp/$f.zip "http://scdb.wustl.edu/_brickFiles/$rel/$f.csv.zip"
+            unzip -oq /tmp/$f.zip -d $d
+            [ -s "$d/$f.csv" ]   # without these files the vote pages would be built nearly empty
+            echo "fetched $f"
           done
           ls -la $d
       - name: Petition dockets walk (manual runs that ask for it)
@@ -77,16 +80,18 @@ jobs:
           if timeout 230m python -u scripts/cert_watch.py --orders --fetch --terms $((y - 2)) $((y - 1)) $y; then date -u +%F > data/raw/certwatch/WALK_DONE; fi
       - name: Refresh
         run: |
+          set -o pipefail
           [ -f data/raw/certwatch/WALK_DONE ] || export LC_CERTWATCH_READY=0   # Petitions page waits for a complete first walk
           if [ "$COMMIT" = yes ]; then
             git pull -q --ff-only origin main   # a long petition walk leaves the checkout hours behind
-            python -u scripts/scotus_daily.py | tee /tmp/refresh.txt
+            ok=1; python -u scripts/scotus_daily.py | tee /tmp/refresh.txt || ok=0
             if grep -q 'PUSH FAILED' /tmp/refresh.txt; then   # main moved under this run's generated files: start over from it once
               git rebase --abort 2>/dev/null || true
               git fetch -q origin main && git reset -q --hard origin/main
               echo "retrying from the latest main"
-              python -u scripts/scotus_daily.py
+              ok=1; python -u scripts/scotus_daily.py | tee /tmp/refresh.txt || ok=0
             fi
+            [ $ok = 1 ]   # the script says what failed; what did work is already pushed
           else
             echo "Test mode: building without committing or uploading"
             LC_NO_UPLOAD=1 python -u scripts/scotus_daily.py --no-commit || true

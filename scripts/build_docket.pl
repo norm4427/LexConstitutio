@@ -99,7 +99,7 @@ for my $dk (@dockets) {
     $st{granted} //= $when if $desc =~ /Petition GRANTED|GRANTED\./;
     $st{set} = $1 if $desc =~ /SET FOR ARGUMENT on (\w+, \w+ \d{1,2}, \d{4}|\w+ \d{1,2}, \d{4})/i;
     $st{argued} = $when if $desc =~ /^Argued\./;
-    push @{$main::why{$dk}}, "$when $desc" if $desc =~ /JUDGMENT ISSUED|delivered the opinion|Opinion per curiam|denied by the Court.|(?:AFFIRMED|REVERSED|VACATED)|Adjudged to be|DISMISSED (?:as improvidently granted|per Rule)/; $st{decided} //= $when if $desc =~ /JUDGMENT ISSUED|delivered the opinion|Opinion per curiam|denied by the Court\.|(?:AFFIRMED|REVERSED|VACATED)|Adjudged to be|DISMISSED (?:as improvidently granted|per Rule)/;
+    push @{$main::why{$dk}}, "$when $desc" if $desc =~ /JUDGMENT ISSUED|delivered the opinion|Opinion per curiam|denied by the Court.|\b[Jj]udgments?\b[^.]{0,120}\b(?:AFFIRMED|REVERSED|VACATED)\b|Adjudged to be|DISMISSED (?:as improvidently granted|per Rule)/; $st{decided} //= $when if $desc =~ /JUDGMENT ISSUED|delivered the opinion|Opinion per curiam|denied by the Court\.|\b[Jj]udgments?\b[^.]{0,120}\b(?:AFFIRMED|REVERSED|VACATED)\b|Adjudged to be|DISMISSED (?:as improvidently granted|per Rule)/;
     next unless $main;
     my $kind = $desc =~ /amic(?:us|i) curiae/i ? 'amicus'
       : $desc =~ /Petition for a writ of certiorari filed/i ? 'petition'

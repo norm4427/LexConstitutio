@@ -8,6 +8,7 @@ global.window = global;
 global.location = { hash: '' };
 global.matchMedia = () => ({ matches: true });
 require('../docs/data/doctrines.js');
+require('../docs/data/doctrine-paths/index.js');
 const nodes = {};
 const node = id => nodes[id] || (nodes[id] = { id, innerHTML: '', querySelector: () => null, querySelectorAll: () => [], addEventListener() {} });
 global.document = { getElementById: node };
