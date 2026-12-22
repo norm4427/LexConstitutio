@@ -57,13 +57,28 @@ def robots(site):
     return rp
 
 
-def get(url, tries=4):
+def allowed(url):
     if not robots('/'.join(url.split('/')[:3])).can_fetch(UA['User-Agent'], url):
         raise PermissionError('robots.txt bars ' + url)
+
+
+class Redirects(urllib.request.HTTPRedirectHandler):       # a DOI or an old address can lead to a site that bars scripts
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        allowed(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(Redirects)
+
+
+def get(url, tries=4):
+    allowed(url)
     for n in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+            with OPENER.open(urllib.request.Request(url, headers=UA), timeout=90) as r:
                 return r.read()
+        except PermissionError:
+            raise
         except urllib.error.HTTPError as e:
             if e.code in (401, 403, 404):       # refused or gone: never work around it
                 raise
