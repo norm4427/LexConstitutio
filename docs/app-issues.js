@@ -85,12 +85,26 @@
 
   const meaningOn = () => { try { const v = localStorage.getItem(MKEY); if (v) return v === '1'; } catch (e) { /* storage blocked */ } return innerWidth > 760 && !navigator.connection?.saveData; };
   const mark = (s, words) => esc(s).replace(/[A-Za-z0-9’'-]+/g, w => window.LexPlain._tokens(w).some(([x]) => words.has(x)) ? `<mark>${w}</mark>` : w);
+  const topicsOf = d => (window.PLAIN_TOPICS || []).filter(t => t.d[0][0] === d);
+  const broad = d => topicsOf(d).length > 1 || (window.ISSUE_FACTS.n[d] || 0) >= 400;
+  function leading(x) {
+    return topicsOf(x.d).flatMap(t => t.c).filter(c => !c[4] && (!broad(x.d) || x.seen.has(c[0]))).slice(0, 3);
+  }
+  const ready = () => Promise.all([C.loadData('doctrines-index', 'DOCTRINES_INDEX'), C.loadData('issue-facts', 'ISSUE_FACTS'),
+    C.loadScriptOnce('app-assistant.js'), C.loadScriptOnce('app-plain.js').then(() => window.LexPlain.ready())]).then(([X]) => new Map(X.d.map(d => [d[0], d])));
+  /* for the article writer: the doctrines a passage may raise, from its own words first: [{id, name, blurb, why, cases}] */
+  async function spot(t) {
+    const names = await ready(), ss = sentences(t);
+    return (await rank(t, false)).filter(x => names.has(x.d)).map(x => {
+      const d = names.get(x.d), lead = leading(x), at = x.f ? Object.keys(x.f.at).map(Number).sort((a, b) => a - b)[0] : null;
+      return { id: x.d, name: d[1], blurb: d[3], why: at == null ? '' : mark(ss[at], x.f.at[at]), cases: lead.concat(x.near.filter(c => !lead.some(l => l[0] === c[0]))).slice(0, 3) };
+    });
+  }
   function issueHtml(x, i, ss, names) {
     const d = names.get(x.d);
     if (!d) return '';
     // a broad doctrine has several everyday topics (searches of a car, use of force): only leading cases near these facts then
-    const topics = (window.PLAIN_TOPICS || []).filter(t => t.d[0][0] === x.d);
-    const lead = topics.flatMap(t => t.c).filter(c => !c[4] && (topics.length < 2 || x.seen.has(c[0]))).slice(0, 3);
+    const lead = leading(x);
     const link = (id, n, cite, y) => `<li><a href="#/case/${esc(id)}">${esc(n)}</a> <small>${[cite, y].filter(Boolean).map(esc).join(' · ')}</small></li>`;
     const near = x.near.filter(c => !lead.some(l => l[0] === c[0]));
     const at = x.f ? Object.keys(x.f.at).map(Number).sort((a, b) => a - b).slice(0, 3) : [];
@@ -134,9 +148,7 @@
       };
       let names;
       try {
-        const X = (await Promise.all([C.loadData('doctrines-index', 'DOCTRINES_INDEX'), C.loadData('issue-facts', 'ISSUE_FACTS'),
-          C.loadScriptOnce('app-assistant.js'), C.loadScriptOnce('app-plain.js').then(() => window.LexPlain.ready())]))[0];
-        names = new Map(X.d.map(d => [d[0], d]));
+        names = await ready();
         const words = await rank(t, false);
         if (!live()) return;
         const mean = $('is-mean').checked;
@@ -148,5 +160,5 @@
     }
     if (text.trim()) run();
   }
-  window.LexIssues = { view, rank, facts, sentences };
+  window.LexIssues = { view, spot, rank, facts, sentences };
 })();

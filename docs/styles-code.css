@@ -84,7 +84,17 @@ a.code-title:hover { border-color: var(--accent); }
 .usc-depth i { display: block; width: 4px; background: var(--line-2); border-radius: 1px; }
 .usc-depth i:nth-child(1) { height: 5px; } .usc-depth i:nth-child(2) { height: 8px; } .usc-depth i:nth-child(3) { height: 12px; } .usc-depth i:nth-child(4) { height: 16px; }
 .usc-depth.d1 i:nth-child(-n+1), .usc-depth.d2 i:nth-child(-n+2), .usc-depth.d3 i:nth-child(-n+3), .usc-depth.d4 i { background: var(--accent); }
-.usc-nod h3 { font-size: 17px; margin: 22px 0 4px; }
+.usc-nod h3 { font-size: 17px; margin: 22px 0 4px; scroll-margin-top: 130px; }
+.usc-ndseg { margin: 16px 0 4px; }
+.usc-iss { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.usc-iss .chip { font: inherit; white-space: normal; max-width: 100%; font-size: 13px; cursor: pointer; text-align: left; }
+.usc-iss small { color: var(--ink-3); }
+.usc-ilist { list-style: none; margin: 4px 0; padding: 0; }
+.usc-ilist > li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.usc-ilist a b { color: var(--ink); font-weight: 600; }
+.usc-ilist .m { font-size: 13px; color: var(--ink-3); }
+.usc-pg { font-family: var(--sans, inherit); font-size: 12.5px; white-space: nowrap; }
+.usc-nod summary { cursor: pointer; font-size: 14px; color: var(--accent); padding: 8px 0; }
 .usc-nod h3 small, .code-sec h2 small { color: var(--ink-3); font-weight: 400; font-size: 13px; }
 .code-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; justify-content: center; margin: 18px 0; font-size: 13.5px; color: var(--ink-2); }
 .usc-hist { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 14px; }
@@ -348,6 +358,7 @@ a.act-ref { text-decoration-style: dotted; }
 .act-terms dd { margin: .1rem 0 0; }
 .act-terms .m { color: var(--muted, #666); font-size: .92em; margin-top: .15rem; }
 .code-act-line { margin: -.35rem 0 .6rem; }
+.code-act-line:not([hidden]) { display: block; }
 .code-hits.act-hits li, .code-hits.act-hits a, .code-hits.act-hits a b, .code-hits.act-hits span { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
 @media (max-width: 560px) { .code-hits a b { white-space: normal; overflow-wrap: anywhere; } }
 /* Rulemakings (app-rulemaking.js) */

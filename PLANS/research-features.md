@@ -36,7 +36,8 @@ Search and assistant accuracy
 7. SHIPPED Dec 22 (`#/coverage`; data/manifest.json lists every collection, and scripts/check_shards.py fails when a file is missing here or on R2). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
-11. ALREADY THERE: the Code pages' "Notes of decisions" tab groups decisions by subsection.
+11. SHIPPED Dec 22 for 42 U.S.C. § 1983, Title VII and 28 U.S.C. § 2254: notes of decisions by issue (scripts/build_issue_notes.py; 165 of 182
+    known cases land under the expected issue). Other sections group by subsection. Next sections: Voting Rights Act § 2, 5 U.S.C. § 706.
 12. WITH the administrative law thread since Dec 22. Court decisions that set aside a rule, on the rule's history.
 13. SHIPPED Dec 22 (app-code-refs.js: a section's references to its own parts, ranges, "of subsection (a)", and "Limited by" notes; linked
     only when the part exists). Subsection links and ranges ("subsections (b) through (d)") checked and fixed across the Code.
@@ -54,7 +55,7 @@ Case research
 20. SHIPPED Dec 22 (app-review.js: keep or rule out, New since the last recorded run, compare two searches; project files with a manifest
     that open in another browser). Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
 21. SHIPPED Dec 22 as the "Reading order" tab on doctrine pages. Reading list from any page: the shortest path through a doctrine, in order, with why each case matters.
-22. SHIPPED Dec 22 (#/spotter): paste facts, get the doctrines they may raise, the words that raise them, and cases. 34 of 40 fresh
+22. SHIPPED Dec 22 (#/spotter, and a button in the article writer's Research tab): paste facts, get the doctrines they may raise, the words that raise them, and cases. 34 of 40 fresh
     test problems have the main issue in the first five with meaning on. Next: more patterns, a link from the article writer.
 
 Article writer
