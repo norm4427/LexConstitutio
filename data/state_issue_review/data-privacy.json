@@ -88,10 +88,10 @@
     },
     {
       "state": "FL",
-      "cite": "Fla. Stat. § 501.705",
-      "stance": "hold",
+      "cite": "Fla. Stat. § 501.705(2)(a), (c), (e)2.",
+      "stance": "law",
       "quote": "To confirm whether a controller is processing the consumer’s personal data and to access the personal data",
-      "note": "Florida Digital Bill of Rights (effective July 1, 2024) reaches only controllers with more than $1 billion in revenue and other traits (§ 501.702). Decide whether that counts as businesses generally. Latest history entry on the site: s. 8, ch. 2023-201.",
+      "note": "Effective July 1, 2024. Section 501.702 narrowly limits coverage to certain businesses with over $1 billion in global annual revenue and specified advertising, smart speaker or app distribution activities, plus related entities.",
       "url": "https://www.flsenate.gov/Laws/Statutes/2026/501.705"
     },
     {
@@ -160,11 +160,11 @@
     },
     {
       "state": "LA",
-      "cite": "La. Rev. Stat.",
+      "cite": "La. Acts 2026, No. 502, § 1",
       "stance": "hold",
       "quote": "",
-      "note": "No comprehensive law appears in the site's Louisiana code, but that code is partial, so one cannot be ruled out.",
-      "url": "https://legis.la.gov/Legis/LawSearch.aspx"
+      "note": "The governor signed SB 386 on May 29, 2026. The Louisiana Data Privacy Act takes effect January 1, 2027. Check coverage and exemptions before classifying it.",
+      "url": "https://www.legis.la.gov/Legis/BillInfo.aspx?s=26RS&b=SB386&sbi=y"
     },
     {
       "state": "MA",
@@ -212,7 +212,7 @@
       "stance": "hold",
       "quote": "",
       "note": "No comprehensive law appears in the site's Missouri code, but that code is incomplete, so one cannot be ruled out.",
-      "url": ""
+      "url": "https://revisor.mo.gov/main/Home.aspx"
     },
     {
       "state": "MS",
@@ -304,11 +304,11 @@
     },
     {
       "state": "OK",
-      "cite": "Okla. Stat.",
-      "stance": "none",
+      "cite": "Okla. SB 546 (2025–2026)",
+      "stance": "hold",
       "quote": "",
-      "note": "Searched the site's full copy of the Oklahoma Statutes (title PDFs saved Oct. 15, 2026) for consumer privacy acts and for \"controller\", \"opt out of the sale\" and \"right to delete\" language; found no comprehensive law. A 2026 enactment after that date would not appear.",
-      "url": "https://www.oklegislature.gov/osStatuesTitle.aspx"
+      "note": "The governor approved SB 546 on March 20, 2026. The previous code search missed the enactment. The effective date, thresholds and complete consumer rights need verification.",
+      "url": "https://www.oklegislature.gov/Billinfo.aspx?Bill=SB546&Session=2500"
     },
     {
       "state": "OR",
@@ -352,11 +352,11 @@
     },
     {
       "state": "TN",
-      "cite": "Tenn. Code Ann. § 47-18-3201 et seq.",
+      "cite": "Tenn. Code Ann. § 47-18-3304",
       "stance": "hold",
       "quote": "",
-      "note": "Site has only the May 2021 historical edition, which predates the Tennessee Information Protection Act (2023, effective July 1, 2025). Check the official code; the expected answer is law.",
-      "url": "https://www.capitol.tn.gov/"
+      "note": "The legislative compilation places consumer rights in § 47-18-3304, effective July 1, 2025. The available local code predates the act. Current thresholds and amendments need checking.",
+      "url": "https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf#page=1097"
     },
     {
       "state": "TX",

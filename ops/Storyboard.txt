@@ -11,23 +11,28 @@ Live so far: the CFR reader, find in page, recently viewed, shortcuts, exports; 
 MN, OH, RI, WV; three Texas sets; Wyoming evidence); 31 California and 2 Ohio AG opinions; doctrine matches (PR #129);
 historical state constitutions, CRS reports, crawlable record links and the first OLC, AG and decision-below records
 (PRs #87, #89). Still open:
-- [Codex] state court rules, more states. The local build adds 110 Wyoming appellate rules. Next, Wyoming civil and
-  criminal rules, Texas criminal procedure (a separate code), then the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
-- [Codex] state attorney general opinions, more states. The local build adds 10 California opinions (41 total). Continue with
-  large states after confirming reuse terms (PLANS/ag.md). Texas, Florida and New York need clearance.
-- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ PDFs and 29 postings from 2021-2026. Left:
-  fill gaps after volume 44 and check the rest of volumes 1-35. Local build adds seven DOJ postings (36 total).
-- [Codex] Attorney General opinions, 1789-1974 (43 volumes). Live: 278 selections, six with opinion text, the rest
-  printed introductions with source scans. The local build adds the 1823 opinion on filling vacancies (seven full
-  texts in total). Continue transcribing and proofreading constitutional opinions against the scans.
+- [Codex] state court rules, more states. Wyoming now has all four sets locally (97 civil, 75 criminal,
+  110 appellate and 64 evidence). Review for publication. Continue with Texas criminal procedure (a separate
+  code) and the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
+- [Codex] state attorney general opinions, more states. Local totals are 41 California, two Ohio and two
+  Montana opinions. Continue with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida
+  and New York need clearance.
+- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live coverage includes 46 DOJ volume PDFs
+  and 29 postings. Local coverage now includes 44 postings from 2021–2026. Fill gaps after volume 44
+  and check the remaining openings in volumes 1–35.
+- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 11 have opinion text
+  locally, including all ten indexed selections in volume 1. Continue transcribing constitutional opinions
+  from the remaining volumes and checking page boundaries and OCR against the scans.
 - [Codex] decision below for Supreme Court cases from state and district courts. Live: 64 reviewed decisions, 57 direct
-  links (data/decision-below.tsv). Left: the rest of the docket; Mapp and Blakely need hand matching. Don't edit
+  links (data/decision-below.tsv). The local build adds eight direct appeals (72 reviewed, 65 direct links).
+  Seven need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
   sc-lower.js's circuit entries.
 - [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
   carry is live. Marijuana reviewed Dec 21 (25 adult, 18 medical, 2 none, 6 holds) and waits on the PC quote check.
-  Reporter shield review covered nine flagged entries. Four remain on hold. Check recent enactments, litigation
-  and local quotes before publication. Next in order are stand your ground, LGBTQ nondiscrimination, age verification
-  and data privacy.
+  Reporter shield, stand your ground and LGBTQ employment reviews covered 9, 20 and 26 flagged entries
+  respectively. The age verification and data privacy reviews are partial. Continue checking negative
+  findings and holds in PLANS/state-survey-review.md. Check recent enactments, effective dates, court
+  orders and local quotes before publication. Missouri, Iowa and Florida changes are draft only.
   For each hold, read the official current code and classify it (cite, stance, short word-for-word quote) or keep it on
   hold with a reader-facing reason (AR, MS and TN codes on the site are old editions). For each "none", confirm against
   the official code that no such law exists as of Dec 2026, say where you searched, and flag laws passed but not yet in

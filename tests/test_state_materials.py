@@ -1,4 +1,6 @@
-"""Synthetic records only. No downloads or reader writes."""
+"""Offline checks for state materials and reviewed reader records."""
+import json
+from pathlib import Path
 import unittest
 from scripts.build_state_materials import case_map, collect
 
@@ -33,3 +35,21 @@ class StateMaterials(unittest.TestCase):
                        dict(documents=[dict(self.row, links={"Absent": "#/code/1/1"})])]:
             with self.assertRaises(ValueError):
                 collect([dict(self.source, **change)], {})
+
+
+class HistoricalMontana(unittest.TestCase):
+    def test_volume_12(self):
+        base = Path(__file__).resolve().parents[1] / "docs/data/state-materials"
+
+        def read(name):
+            raw = (base / (name + ".js")).read_text(encoding="utf8")
+            return json.loads(raw.split("=", 1)[1].strip().rstrip(";"))
+
+        opinions = read("mt-ag")
+        self.assertEqual(read("index")["mt"]["ag"], len(opinions))
+        for number in ("27", "30"):
+            row = opinions["12-" + number]
+            self.assertEqual(row["url"], "https://courts.mt.gov/external/ag-opinions/12/" + number + ".pdf")
+            self.assertTrue(row["date"].startswith("1927-"))
+            self.assertIn("constitution", row["text"].lower())
+        self.assertEqual(opinions["12-27"]["cites"]["253 U. S. 221"], "#/case/1900-1940/253us221")

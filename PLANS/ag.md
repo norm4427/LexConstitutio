@@ -24,6 +24,12 @@ Two opinions concern Toledo municipal court funding and conflicting appellate ru
 
 Run `python scripts/fetch_ag_oh.py` with PyMuPDF before the common build. The script pins the two Ohio Attorney General PDFs, excludes neighboring opinions and applies OCR corrections checked against all five scanned pages. Four citations link to Ohio constitution sections in the available edition. The historical General Code and state court decisions lack matching reader entries. The reader starts at `#/code/materials/oh/ag`.
 
+## Historical Montana opinions
+
+The [Montana State Law Library volume index](https://courts.mt.gov/library/mr/agopinions) dates [volume 12](https://courts.mt.gov/library/mr/agopinions/vol12) to 1926–1928. Its [library guide](https://courts.mt.gov/external/library/guides/QuickGuide.pdf) confirms hardbound publication. These original published opinions predate the [Copyright Office public domain cutoff](https://www.copyright.gov/what-is-copyright/). Only the historical texts are included.
+
+Run `python scripts/fetch_ag_mt.py` with PyMuPDF before the common build. The importer pins [pages 27–28](https://courts.mt.gov/external/ag-opinions/12/27.pdf) on federal ratification and [pages 30–31](https://courts.mt.gov/external/ag-opinions/12/30.pdf) on publication of proposed state amendments. All four pages were checked against the scans. The text runs from the syllabus through L. A. Foot’s signature. Volume and opening page identify each opinion. The ratification opinion retains the printed “Liser” for Leser v. Garnett. Its three U.S. Reports citations link to local cases. See `#/code/materials/mt/ag`.
+
 ## Still open
 
 Expand the selected California collection and continue with other populous states. Initial review did not establish affirmative republication terms for Texas, Florida or New York. No texts from those states were imported. Record permission and check automated access before adding another state.

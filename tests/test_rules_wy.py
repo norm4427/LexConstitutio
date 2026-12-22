@@ -39,3 +39,24 @@ class WyomingRules(unittest.TestCase):
         self.assertIn("original exhibits and transcripts", rules["3.09"]["text"])
         self.assertTrue(rules["11.01"]["text"].endswith("Rule 13."))
         self.assertTrue(rules["29"]["text"].endswith("order of the Supreme Court."))
+
+    def test_procedure(self):
+        index = read("index")["wy"]
+        for kind, count in (("civil", 97), ("criminal", 75)):
+            rules = read("wy-" + kind)
+            self.assertEqual(len(rules), count)
+            self.assertEqual(index[kind], count)
+            for key, rule in rules.items():
+                self.assertEqual(rule["number"], "Rule " + key)
+                self.assertNotRegex(rule["title"] + rule["text"],
+                                    r"\[Effective|History:|Editor’s notes|LEXIS|WYOMING COURT RULES")
+                self.assertRegex(rule["url"], r"^https://www\.wyocourts\.gov/.+#page=\d+$")
+        civil = read("wy-civil")
+        self.assertNotIn("3.1", civil)
+        self.assertIn("Removal to Chancery Court", civil["3.2"]["text"])
+        self.assertTrue(civil["4"]["url"].endswith("#page=16"))
+        self.assertTrue(civil["41"]["url"].endswith("#page=129"))
+        criminal = read("wy-criminal")
+        self.assertFalse({"7", "19", "22", "27", "37", "40", "46.5"} & criminal.keys())
+        self.assertIn("MUST APPEAR", criminal["3.1"]["text"])
+        self.assertTrue(criminal["61"]["text"].endswith("7-13-407 through 7-13-409"))

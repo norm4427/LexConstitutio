@@ -133,8 +133,12 @@ def recent():
 # Reviewed against the scan. Keep the introduction IDs for existing bookmarks.
 TRANSCRIPTS = {
     "ag-1-486828": (228, "The Power to Cause an Arrest"),
+    "ag-1-837575": (377, "Redemptions of Lands Sold for Taxes"),
+    "ag-1-899830": (403, "Removal of Prisoners"),
+    "ag-1-1068307": (474, "Removal of Intruders on Public Lands"),
     "ag-1-1086536": (481, "Conditional Pardons"),
     "ag-1-1439052": (630, "Executive Authority to Fill Vacancies"),
+    "ag-1-1556439": (680, "The Judiciary and the Executive"),
     "ag-1-1592371": (695, "Tenure of the Office of a Judge in Michigan"),
 }
 
