@@ -63,7 +63,7 @@ Open, needs the PC:
   2,396,919 read. Built on GitHub Actions (`state-courts.yml`), not the PC. Steps and rules: PLANS/state-courts-all.md.
 - Filter rules 4: jurisdiction recitals don't count; a decision older than the current constitution is tagged with the one in force
   then ("1875 art. 4, § 28"); a state provision cited right after the U.S. Constitution is kept.
-- The 45 intermediate appeals courts are built the same way: 480,000 constitutional decisions in all, of 5.4 million read.
+- The 45 intermediate appeals courts are built the same way: about 480,000 constitutional decisions in all, of 5.4 million read.
   Not in CourtListener's bulk files or left out on purpose: trial courts and North Dakota's Court of Appeals.
 - Next: the constitution pages' "State court decisions" tab for the new states (each needs its dates in
   `build_state_const_cites.py`).
