@@ -2,6 +2,7 @@
    Routes: #/code/admin[?q=<words>&in=<collection>&k=<kind>&from=<year>&to=<year>&sort=new|cited]
            #/code/admin/cited/<key>     every court opinion, agency decision and state regulation on the site that cites one record;
                                         keys as in scripts/build_admin_cites.py: ag/bia/27-316, fr/2024-08988, cfr/40/98, usc/42/7411, case/<id>
+           #/code/admin/validity        regulations that courts struck down or upheld (app-reg-treatment.js)
    Data on the R2 mirror, adminlaw/: latest.json names the newest build's folder, which has x/<index>/ (word indexes,
    scripts/build_admin_search.py) and c/ (citation lists, scripts/build_admin_cites.py). The ranking is the opinion search's
    (app-search-text.js, LexText.engine). The U.S. Code, court opinions and articles come from the site's own searches.
@@ -88,7 +89,8 @@
     const known = R.W.filter(x => !x.none);
     if (!list.length && known.length > 1 && !P.tests.length) list = R.list.filter(x => x.cov > 0.6 && sp.some(([a, b]) => x.d >= a && x.d < b));
     const whole = R.W.every(x => x.none || !x.cut), n = list.length;
-    const top = list.slice(0, 600);
+    // in another order than best first, weak matches would come out on top: only the closer ones are sorted
+    const top = list.slice(0, 600).filter(x => !o.sort || x.score >= list[0].score * 0.45);
     let rows = null, at = 0;
     async function order() {
       const D = await X.rows(top.map(x => x.d));
@@ -97,9 +99,9 @@
       else if (o.sort === 'cited') rows.sort((a, b) => b.row[6] - a.row[6] || b.score - a.score);
       else rows.sort((a, b) => b.score - a.score);
     }
-    return { n, whole, P, left: () => (rows || top).length - at, async next(count) {
+    return { n, whole, P, sorted: top.length, left: () => (rows || top).length - at, async next(count) {
       if (!rows) {
-        if (!o.sort) top.splice(Math.max(120, count * 4));       // enough to re-rank with how often each is cited
+        if (!o.sort) top.splice(o.few ? 24 : Math.max(120, count * 4));       // enough to re-rank with how often each is cited
         await order();
       }
       const out = [];
@@ -256,7 +258,7 @@
         c.innerHTML = [['#/code/cfr', 'Federal regulations', n('cfr'), 'sections'], ['#/code/fedreg/rules', 'Rules and proposed rules', n('rules'), 'since 1994'], ['#/code/agency', 'Agency decisions', n('dec') + n('nlrb'), 'from seven agencies'],
           ['#/code/guidance', 'Agency guidance', n('docs', 'g'), 'documents'], ['#/code/fedreg', 'Presidential documents', n('docs', 'p'), 'since 1994'], ['#/code/regs', 'State regulations', n('regs'), `sections, ${Object.keys(L.x.regs.ranges).length} states`]]
           .map(([h, t, k, w]) => `<a class="code-title" href="${h}"><b>${fmt(k)}</b><span>${esc(t)}</span><em>${esc(w)}</em></a>`).join('');
-        el.insertAdjacentHTML('beforeend', credit(L));
+        el.insertAdjacentHTML('beforeend', `<p><a class="link-arrow" href="${ROOT}/validity">Regulations that courts struck down or upheld →</a></p>${credit(L)}`);
       }).catch(() => {});
       return;
     }
@@ -275,7 +277,7 @@
         let html = '', n = 0, whole = true, more = href({ in: id });
         try {
           if (COL[id].own) { const R = await other(id, o.q, 3); if (R) { n = R.n; html = R.html; more = R.more; whole = id === 'articles'; } }
-          else { const R = await find(id, o.q, {}), rows = await R.next(3); n = rows.length ? R.n : 0; whole = R.whole && !(R.P && R.P.tests.length); html = rows.map(draw).join(''); }
+          else { const R = await find(id, o.q, { few: 1 }), rows = await R.next(3); n = rows.length ? R.n : 0; whole = R.whole && !(R.P && R.P.tests.length); html = rows.map(draw).join(''); }
         } catch (e) { html = `<li class="muted-line">${esc(COL[id].label)} could not be searched just now.</li>`; }
         const b = box(id);
         left--;
@@ -318,7 +320,7 @@
       tally(o.in, first ? R.n : 0, R.whole && !R.P?.tests.length);
       const phrase = R.P && R.P.tests.length;
       msg.textContent = !first ? 'Nothing matches. Try fewer words, other years, or take the quotation marks off.'
-        : phrase ? 'Every result shown has the exact phrase.' : `${R.whole ? '' : 'At least '}${fmt(R.n)} match${R.n === 1 ? 'es' : ''}${o.sort && R.n > 600 ? `; the best 600 are shown ${o.sort === 'new' ? 'newest' : 'most cited'} first` : ''}.`;
+        : phrase ? 'Every result shown has the exact phrase.' : `${R.whole ? '' : 'At least '}${fmt(R.n)} match${R.n === 1 ? 'es' : ''}${o.sort && R.n > R.sorted ? `; the closest ${fmt(R.sorted)}, ${o.sort === 'new' ? 'newest' : 'most cited'} first` : ''}.`;
     }
   }
   const credit = L => `<p class="attrib">Regulations, rules, guidance and decisions are government works, each linked to its official source. Search index and citation lists built ${esc(day(L.built))}. Labor board decisions can be found by name and number, not by their text.</p>`;
@@ -404,6 +406,7 @@
 
   function view(seg, params, head) {
     if (seg[2] === 'cited' && seg[3]) viewCited(seg.slice(3).map(decodeURIComponent).join('/').split('?')[0], params, head);
+    else if ((seg[2] || '').split('?')[0] === 'validity') C.loadScriptOnce(window.lcUrl('app-reg-treatment.js')).then(() => window.LexRegTreatment.view(params, head));
     else viewSearch(params, head);
   }
   window.LexAdmin = { view, cited, counts, badges, mount, connected, citedHref, _test: { goTo, spans, draw, courtRow, court, COL } };

@@ -478,3 +478,7 @@ a.act-ref { text-decoration-style: dotted; }
 .rm-sup summary { cursor: pointer; font-size: 13px; color: var(--accent); }
 [data-cites] a, .fr-meta [data-cites] a { color: var(--accent); }
 @media (max-width: 640px) { .rm-dockets { margin-left: 0; } }
+.rt-what { font-weight: 600; }
+.cfr-sec .fr-chip { vertical-align: middle; font-family: var(--sans, inherit); }
+.muted-line .spinner.sm { flex: none; }
+#cfr-court .fr-list { margin-top: 8px; }
