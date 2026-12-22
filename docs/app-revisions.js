@@ -12,7 +12,7 @@
 
   if (typeof document !== 'undefined' && !document.querySelector('link[data-rev-css]')) {
     const l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = `styles-revisions.css?v=${window.LC_VER || ''}`; l.dataset.revCss = '1';
+    l.rel = 'stylesheet'; l.href = window.lcUrl(`styles-revisions.css`); l.dataset.revCss = '1';
     document.head.appendChild(l);
   }
 

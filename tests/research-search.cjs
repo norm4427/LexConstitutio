@@ -14,11 +14,11 @@ const ctx = vm.createContext({
     } },
   },
 });
-ctx.window = ctx;
+ctx.window = ctx; ctx.lcUrl = p => p;
 function load(name) {
   vm.runInContext(fs.readFileSync(path.join(docs, name), 'utf8'), ctx, { filename: name });
 }
-load('data/articles.js');
+load('../site-data/articles/articles.js');
 load('app-assistant.js');
 
 (async () => {

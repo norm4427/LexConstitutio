@@ -136,7 +136,7 @@ def clean_vocab():
     if os.path.exists(stat_p):
         for s in _load_js(stat_p).get('statutes', []):
             add(s.get('blurb'))
-    art_p = os.path.join(DATA, 'articles.js')
+    art_p = os.path.join(DATA, '../../site-data/articles/articles.js')
     if os.path.exists(art_p):
         for a in _load_js(art_p).get('articles', []):
             ab = a.get('ab') or ''

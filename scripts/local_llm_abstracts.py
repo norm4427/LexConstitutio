@@ -1,6 +1,6 @@
 """Local model (Ollama, qwen3:8b) writes a 2-4 sentence abstract for articles that have no real one, from the article's own text.
 
-Which articles: docs/data/articles.js `ab` is empty, a citation/review header, JSTOR boilerplate or under 150 characters
+Which articles: site-data/articles/articles.js `ab` is empty, a citation/review header, JSTOR boilerplate or under 150 characters
 (scripts/abstract_quality.py), and the full text is in the CORE text cache data/raw/core/txt/<id>.txt. Most-cited first.
 Review store (not live): data/raw/abstracts/local_abstracts.json {id: {"ab": text, "model", "date"} | {"skip": reason}}.
 Mechanical checks before an abstract is kept: 2-7 sentences, 35-130 words, no first person or "the text/excerpt" talk, every

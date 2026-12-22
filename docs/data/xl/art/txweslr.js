@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"txweslr-o1389":{"c":[["1968/1107_misc",2]]},"txweslr-o1333":{"c":[["1981/80-689",2]]},"txweslr-o1275":{"c":[["1983/82-1005",5],["2005/04-1034",2]]},"txweslr-o1110":{"c":[["2000/00-949",5]]},"txweslr-o1113":{"c":[["2000/99-1702",3]]},"txweslr-o1011":{"c":[["scdb/1909-139",2]]}});

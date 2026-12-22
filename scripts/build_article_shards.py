@@ -1,7 +1,7 @@
 """Small per-article data files so an article page shows before the full article list arrives.
 
 An article page needs data/articles.js (about 11 MB gzipped, about a minute on a slow phone connection) before it can
-draw anything. This writes each article's own record from docs/data/articles.js, with its citation percentile for its
+draw anything. This writes each article's own record from site-data/articles/articles.js, with its citation percentile for its
 decade (as app.js ensureArticles computes it) and a few more articles by its first author, into 256 small files,
 docs/data/art/<xx>.js, picked by the FNV-1a hash of the article id (the same function as build_case_shards.py and app.js
 articleShard). app.js draws the whole Summary tab from it: the record also carries its related articles (_rel, from
@@ -17,7 +17,7 @@ import collections, json, os, re
 
 from article_related import compute as related_articles
 
-SRC, OUT, N = 'docs/data/articles.js', 'docs/data/art', 256
+SRC, OUT, N = 'site-data/articles/articles.js', 'docs/data/art', 256
 
 
 def bucket(aid):

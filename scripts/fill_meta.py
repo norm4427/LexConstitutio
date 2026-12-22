@@ -1,4 +1,4 @@
-"""Fill metadata gaps in docs/data/articles.js: missing authors (`a`), missing volumes (`v`) and abstracts cut off with an ellipsis.
+"""Fill metadata gaps in site-data/articles/articles.js: missing authors (`a`), missing volumes (`v`) and abstracts cut off with an ellipsis.
 
 Sources, cached in data/raw/fill_meta/ (crossref/, openalex/, pages/):
   crossref  Crossref work records for our DOIs (the article link, or the DOI a repository record gives for it), 50 a request
@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import local_keys  # noqa: F401  (loads OPENALEX_KEY into the environment)
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build; mailto:lexconstitutio-build@example.org)'}
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 RAW = 'data/raw/fill_meta'
 REPO = 'data/raw/repo_copies'
 _last, _lock = {}, threading.Lock()

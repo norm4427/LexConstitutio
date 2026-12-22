@@ -4,7 +4,7 @@ curated values (scripts/books.json) are never replaced.
   publisher   Open Library: the publisher of the earliest dated edition of the book's work (the `ol` link)
   cover       Open Library: the work's cover, or the cover of its earliest edition that has one
   note        scripts/books_notes.tsv: a short neutral note written for the site (id <TAB> note)
-  reviews     law-review book reviews in the article index (docs/data/articles.js, read only): an article flagged as a
+  reviews     law-review book reviews in the article index (site-data/articles/articles.js, read only): an article flagged as a
               review (rv) whose title is the book's title, or that names the book in its title or abstract with the
               author's surname; added to the reviews build_books.pl matched
   oaReviews   reviews outside the index, from OpenAlex: journal articles published within six years of the book, titled
@@ -213,7 +213,7 @@ def main():
             b.pop('publisher', None)
         if not curated.get(b['id'], {}).get('note'):
             b.pop('note', None)
-    arts = load_js('docs/data/articles.js')['articles']
+    arts = load_js('site-data/articles/articles.js')['articles']
     notes = {}
     if os.path.exists('scripts/books_notes.tsv'):
         for line in open('scripts/books_notes.tsv', encoding='utf-8'):

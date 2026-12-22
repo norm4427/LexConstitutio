@@ -1,0 +1,45 @@
+# Index of National Labor Relations Board decisions (#/code/agency/nlrb): reads the Board's own list at one request a second,
+# builds the index files and uploads them to R2 (bucket "opinions", agency/nlrb/). The first run reads every volume (about 90
+# minutes); later ones read the two newest. Runs weekly, or by hand.
+name: NLRB decisions
+on:
+  schedule:
+    - cron: '20 9 * * 1'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'Read every volume again (true/false)'
+        default: 'false'
+permissions:
+  contents: read
+concurrency:
+  group: nlrb-decisions
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: scripts, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/agency/nlrb
+          key: nlrb-${{ github.run_id }}
+          restore-keys: nlrb-
+      - name: Read the Board's list
+        run: python -u scripts/nlrb_decisions.py --fetch ${{ inputs.all == 'true' && '--all' || '' }}
+      - uses: actions/cache/save@v4
+        if: always()   # an interrupted read goes on from here
+        with:
+          path: data/raw/agency/nlrb
+          key: nlrb-${{ github.run_id }}
+      - run: python -u scripts/nlrb_decisions.py
+      - name: Upload
+        run: |
+          pip install -q boto3
+          python -u scripts/nlrb_decisions.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

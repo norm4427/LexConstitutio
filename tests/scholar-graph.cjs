@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 global.window = {};
-require('../docs/data/articles.js');
+require('../site-data/articles/articles.js');
 require('../docs/data/oa-refs.js');
 require('../docs/data/snb-index.js');
 require('../docs/data/snb-clauses.js');

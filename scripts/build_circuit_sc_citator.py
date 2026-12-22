@@ -30,6 +30,10 @@ import build_circuit_citator as bcc   # noqa: E402  (load_index, paras, get, R2,
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 RAW = os.path.join(ROOT, 'data', 'raw', 'citator_csc')
 CACHE = os.path.join(RAW, 'mentions.jsonl.gz')
+# The local model's yes is not enough for a questioned/limited label: read by hand on Dec 21, 2026, 42 of its 43 yeses were wrong, mostly
+# sentences where the cited case casts doubt on something else. Only the keys listed here (read and agreed) are shown; the build prints
+# how many yeses are not on the list.
+REVIEWED = {'1967/63|810123|84fe99d8'}   # Sibron v. New York, D.C. Cir.
 CANDS = os.path.join(RAW, 'candidates.jsonl')
 VERDICTS = os.path.join(RAW, 'llm_verdicts.json')
 OUT = os.path.join(ROOT, 'docs', 'data', 'csc')
@@ -49,6 +53,10 @@ US = re.compile(r"\b(\d{1,3}) U\. ?S\. (\d{1,4})\b(?! ?\(\d)")
 SCT = re.compile(r"\b(\d{2,3}) S\. ?Ct\. (\d{1,5})\b")
 US_AT = re.compile(r"\b(\d{1,3}) U\. ?S\.,? at (\d{1,4})\b")
 SCT_AT = re.compile(r"\b(\d{2,3}) S\. ?Ct\.,? at (\d{1,5})\b")
+# a sentence that is mostly a citation: an optional signal, a short name, then a Supreme Court cite. The pattern the first full read used was
+# never committed (every later read failed on the missing name); this one was fitted to that read's saved output, Dec 21, 2026.
+CITE_SENT = re.compile(r"\s*(?:(?:See|Cf\.|But|Accord|Compare|E\.g\.|see|cf\.)(?:,? (?:also|generally|see|cf\.))?,? ?(?:e\.g\.,? )?)?"
+                       r"[^.;]{0,150}(?: v\. [^;]{0,200}?)?\d{1,3} (?:U\. ?S\.|S\. ?Ct\.)", re.S)
 # sentences worth keeping for treatment (and for a later model pass): the classifier's words plus a court of appeals'
 # usual ways of applying a Supreme Court holding
 KEEP = re.compile(bcc.BROAD.pattern + r"|inapposite|unlike|differ|control|govern|bound|binding|foreclos|compel|dictat|instruct|"
@@ -197,6 +205,8 @@ def fetch_one(job):
                 return i, None
             d = json.loads(s[s.index('={') + 1:].rstrip().rstrip(';'))
             return i, read_opinion(d, W['cites'], W['by_vol'])
+        except (NameError, AttributeError, TypeError):   # a bug in this script, not the network: stop at once
+            raise
         except Exception as ex:   # retry network errors; a timeout is never recorded as "no text"
             if attempt == 5:
                 print('fail', i, ex, flush=True)
@@ -289,7 +299,7 @@ def label_pair(cid, gid, items, verdicts, cands, case, ccase):
             if v is None:
                 cands.append({'vk': k, 'case': case.get('n', ''), 'cite': case.get('cit', ''), 'court': ccase, 'rule': lab, 'sent': sent})
                 lab = 'c'
-            elif v.get('ok') and v.get('t') in ('q', 'l'):
+            elif v.get('ok') and v.get('t') in ('q', 'l') and k in REVIEWED:
                 lab = v['t']
             else:
                 lab = 'c'
@@ -310,6 +320,10 @@ def build(args):
         nrows += 1
         for cid, v in (r['m'] or {}).items():
             cited[cid][r['i']] = v
+    # a missing or cut-off cache must never replace the published lists with fewer (circuit_daily.ps1 commits what is written here)
+    old = re.search(r'"opinions":(\d+)', open(INDEX, encoding='utf-8').read()) if os.path.exists(INDEX) else None
+    if old and nrows < 0.95 * int(old.group(1)):
+        sys.exit(f'only {nrows} opinions in {CACHE}, the published lists used {old.group(1)}: nothing written; run --fetch to the end first')
     out, cands, tot = collections.defaultdict(dict), [], collections.Counter()
     samples = []
     for cid, citers in cited.items():
@@ -379,7 +393,8 @@ def build(args):
         for x in cands:
             f.write(json.dumps(x, ensure_ascii=False) + '\n')
     print(f'{nrows} citing opinions read; {sum(len(v) for v in out.values())} Supreme Court cases cited; labels {dict(tot)}; '
-          f'{len(cands)} q/l sentences for the model ({sum(1 for v in verdicts.values() if v.get("ok"))} confirmed); {size / 1e6:.1f} MB in {len(out)} files')
+          f'{len(cands)} q/l sentences for the model ({sum(1 for v in verdicts.values() if v.get("ok"))} confirmed by the model, '
+          f'{sum(1 for k, v in verdicts.items() if v.get("ok") and k not in REVIEWED)} of them not shown: read by hand and rejected, or unread); {size / 1e6:.1f} MB in {len(out)} files')
     if args.sample:
         random.seed(args.sample)
         for name, r in random.sample(samples, min(args.sample, len(samples))):

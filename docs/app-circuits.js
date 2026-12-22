@@ -197,7 +197,7 @@
   function viewCase(court, y, id, params) {
     if (!COURTS[court]) return viewNF();
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
-    Promise.all([loadYear(court, y), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({})),
+    Promise.all([loadYear(court, y), C.caseNames().catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({})),
       loadScriptOnce(`data/ccit/${court}-${y}.js`).catch(() => {}), loadFlags()]).then(([L, S, JD]) => {
       const e = L.find(x => String(x.i) === String(id));
       if (!e) return viewNF();
@@ -412,7 +412,7 @@
   /* #/split/<id> */
   function viewSplit(id) {
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
-    Promise.all([loadSplits(), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] }))]).then(([D, S]) => {
+    Promise.all([loadSplits(), C.caseNames().catch(() => ({ cases: [] }))]).then(([D, S]) => {
       const x = D.s.find(v => v.id === id);
       if (!x) return viewNF();
       const byId = new Map(S.cases.map(c => [c.id, c]));

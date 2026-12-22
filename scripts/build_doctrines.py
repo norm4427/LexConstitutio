@@ -51,7 +51,7 @@ G = {t['id']: t for t in load('guide')['topics']}
 ADV = {}
 for p in load('advanced')['parts']:
     for s in p['sections']: ADV[p['id'] + '/' + s['id']] = (p, s)
-ART = load('articles')
+ART = load('../../site-data/articles/articles')
 arts = ART['articles']
 artById = {a['id']: a for a in arts}
 votes = load('votes')['c']

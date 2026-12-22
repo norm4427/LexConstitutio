@@ -21,39 +21,43 @@ Output: window.USC_LEG["104-186"] = {id, pl, date, title, short: [...], stat: ["
   number]], cr: [[date, text]], lh: "printed legislative history", secs: ["2/2a", ...]}. Links are built in the page
 (docs/app-leghist.js) from these fields. Any 403 or 429 stops the run.
 """
-import gzip, html, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import gzip, html, json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'usc-history')
 CACHE = os.path.join(RAW, 'leg')
 OUT = os.path.join(ROOT, 'data', 'raw', 'uscode', 'leg')
-UA = 'Mozilla/5.0 (compatible; LexConstitutio legislative history builder)'
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import build_usc_history as H
 PAUSE = 0.4
 M = '{http://www.loc.gov/mods/v3}'
 
 
-def fetch(url, path):
+failed = []
+
+
+def fetch(url, path, recent=False):
+    """Save url to path once. GovInfo's "not there" (400, 404, its error page) is remembered in <path>.missing, except for
+    recent laws, whose records are still coming; a timeout or server error is only counted, so the next run asks again."""
     if os.path.exists(path):
         return True
-    if os.path.exists(path + '.missing'):
+    if os.path.exists(path + '.missing') and not recent:
         return False
-    req = urllib.request.Request(url, headers={'User-Agent': UA})
-    try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            body, code = r.read(), r.status
-    except urllib.error.HTTPError as e:
-        body, code = b'', e.code
+    code, body = H.fetch(url)
     time.sleep(PAUSE)
-    if code in (403, 429):
-        sys.exit(f'Stopped: GovInfo answered {code} for {url}. Do not retry around a block; report it.')
+    H.stop_if_blocked(code, url)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    if code == 200 and body.lstrip().startswith(b'<?xml') or (code == 200 and b'<mods' in body[:2000]) or (code == 200 and b'<billStatus' in body[:2000]):
-        with open(path, 'wb') as f:
+    if code == 200 and (body.lstrip().startswith(b'<?xml') or b'<mods' in body[:2000] or b'<billStatus' in body[:2000]):
+        with open(path + '.part', 'wb') as f:
             f.write(body)
+        os.replace(path + '.part', path)
         return True
-    with open(path + '.missing', 'w') as f:
-        f.write(str(code))
+    if code in (200, 400, 404):
+        with open(path + '.missing', 'w') as f:
+            f.write(str(code))
+    else:
+        failed.append(url)
     return False
 
 
@@ -79,11 +83,14 @@ def stat_parts(cite):
 def fetch_all():
     mp = load_map()
     vols, n = set(), 0
+    newest = max((p[0] for p in map(pl_parts, mp['laws']) if p), default=0)
     for lid, e in sorted(mp['laws'].items()):
         p = pl_parts(lid)
         if p and p[0] >= 104:
-            fetch(f'https://www.govinfo.gov/metadata/pkg/PLAW-{p[0]}publ{p[1]}/mods.xml', os.path.join(CACHE, 'plaw', f'{p[0]}-{p[1]}.xml'))
+            fetch(f'https://www.govinfo.gov/metadata/pkg/PLAW-{p[0]}publ{p[1]}/mods.xml', os.path.join(CACHE, 'plaw', f'{p[0]}-{p[1]}.xml'), p[0] >= newest - 1)
             n += 1
+            if n % 500 == 0:
+                print(f'  {n} public laws', flush=True)
         for s in e['stat'][:1]:
             sp = stat_parts(s)
             if sp:
@@ -97,9 +104,13 @@ def fetch_all():
         b = law_record(lid, mp['laws'][lid]).get('bill')
         if b and b['c'] >= 108:
             bills.add((b['c'], b['type'], b['n']))
-    for c, ty, num in sorted(bills):
-        fetch(f'https://www.govinfo.gov/bulkdata/BILLSTATUS/{c}/{ty}/BILLSTATUS-{c}{ty}{num}.xml', os.path.join(CACHE, 'billstatus', f'{c}{ty}{num}.xml'))
+    for i, (c, ty, num) in enumerate(sorted(bills)):
+        if i % 500 == 0:
+            print(f'  {i} of {len(bills)} bills', flush=True)
+        fetch(f'https://www.govinfo.gov/bulkdata/BILLSTATUS/{c}/{ty}/BILLSTATUS-{c}{ty}{num}.xml', os.path.join(CACHE, 'billstatus', f'{c}{ty}{num}.xml'), c >= newest - 1)
     print(f'bill status files: {len(bills)}')
+    if failed:
+        sys.exit(f'{len(failed)} records not downloaded, run --fetch again: ' + ', '.join(failed[:10]))
 
 
 # ------------------------------------------------------------------ parse

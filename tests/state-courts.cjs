@@ -73,4 +73,17 @@ assert.equal(cite('Doe v. Roe', '700 S.E.2d 1', '2010-01-01', 'Ga.'), 'Doe v. Ro
 assert.equal(cite('State v. Hill', '160 N.H. 1', '2010-01-01', ''), 'State v. Hill, 160 N.H. 1 (2010)');
 assert.equal(cite('State v. Bauer', '420 S.C. 1', '2017-01-01', ''), 'State v. Bauer, 420 S.C. 1 (2017)');
 assert.equal(cite('People v. Later', '78 Ill. 2d 511', '1979-01-01', ''), 'People v. Later, 78 Ill. 2d 511 (1979)');
+setCourts({ courts: { nm: { bb: 'N.M.', rep: ['N.M.'], hyphen: 'NMSC' }, sd: { bb: 'S.D.', rep: ['S.D.'], pd: 'S.D.' }, tx: { bb: 'Tex.', rep: ['Tex.'] },
+  txcr: { bb: 'Tex. Crim. App.', cbb: 'Tex.', base: 'tx', rep: ['Tex. Crim.'] }, ky: { bb: 'Ky.', rep: ['Ky.'] }, ak: { bb: 'Alaska', rep: [] } } });
+assert.deepEqual(citeParts('nm', '2013-NMSC-009'), { pd: true, court: '' });
+assert.deepEqual(citeParts('sd', '2011 S.D. 82'), { pd: true, court: '' });
+assert.deepEqual(citeParts('ak', '951 P.2d 851'), { pd: false, court: 'Alaska' });
+assert.deepEqual(citeParts('txcr', '101 S.W.2d 247'), { pd: false, court: 'Tex. Crim. App.' });
+assert.equal(prov('txcr', '5.3-b'), 'Tex. Const. art. V, § 3-b');
+assert.equal(prov('ky', '§ 171'), 'Ky. Const. § 171');
+setCourts({ courts: { txapp: { bb: 'Tex. App.', cbb: 'Tex.', base: 'tx', level: 'app', rep: ['Tex. Civ. App.'], bbold: ['1981-09-01', 'Tex. Civ. App.'] },
+  ilapp: { bb: 'Ill. App. Ct.', cbb: 'Ill.', base: 'il', level: 'app', rep: ['Ill. App. 3d'], pdrx: 'IL App \\(\\d\\w+\\)' } } });
+assert.deepEqual(citeParts('txapp', '700 S.W.2d 1', { d: '1985-01-01', x: 'Tex. App.—Dallas' }), { pd: false, court: 'Tex. App.—Dallas' });
+assert.deepEqual(citeParts('txapp', '300 S.W.2d 1', { d: '1955-01-01' }), { pd: false, court: 'Tex. Civ. App.' });
+assert.deepEqual(citeParts('ilapp', '2025 IL App (1st) 240088'), { pd: true, court: '' });
 console.log('state-courts: ok');

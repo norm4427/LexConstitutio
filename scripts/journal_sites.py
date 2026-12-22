@@ -336,7 +336,7 @@ def main():
     os.makedirs('data/raw/journal_sites', exist_ok=True)
     json.dump(results, open('data/raw/journal_sites/pieces.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
-    path = 'docs/data/articles.js'
+    path = 'site-data/articles/articles.js'
     raw = open(path, encoding='utf-8').read()
     d = json.loads(raw.split('=', 1)[1].rstrip().rstrip(';'))
     prefix = {j: f'{j}s-' for j in want}

@@ -251,7 +251,7 @@ def main():
     sc = load_js('scotus')['cases']
     case_text = {c['id']: ' '.join(str(c.get(k) or '') for k in ('n', 'q', 'ds', 'h')) for c in sc}
     con = {c['id']: c.get('con') for c in sc}
-    arts = load_js('articles')['articles']
+    arts = load_js('../../site-data/articles/articles')['articles']
     clause_arts = {}
     corner = load_js('corner')
     stat_names = {s['id']: s['n'] for s in load_js('statutes')['statutes']}

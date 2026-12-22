@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1942-9"]=[{"id":"stjohnlr-o5338","t":"Constitutional Law--Due Process and Equal Protection--License for Massage Operators (Wormsen, et al. v. Moss, 177 Misc. 19 (1941))","j":"stjohnlr","v":16,"i":2,"u":"https://scholarship.law.stjohns.edu/lawreview/vol16/iss2/8"}];

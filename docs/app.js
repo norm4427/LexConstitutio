@@ -1,10 +1,12 @@
 /* Lex Constitutio: client-side index of constitutional law review articles.
    scripts/site_stats.py builds the home cards and linked readings. Searches and article pages
-   load data/articles.js (window.CL_DATA), built by scripts/build.ps1. */
+   load the full article index (window.CL_DATA; site-data/articles/articles.js, built by scripts/build.ps1, served from R2). */
 (function () {
   'use strict';
 
   const app = document.getElementById('app');
+  // index.html defines lcUrl; a page cached before it did still needs one
+  window.lcUrl ||= p => p + '?v=' + (window.LC_VER || '');
   const preview = window.ARTICLE_PREVIEW;
   if (!preview) {
     app.innerHTML = '<div class="prose"><h1>Could not load the site</h1><button class="btn btn-primary">Reload</button></div>';
@@ -108,13 +110,15 @@
   /* Browsing without data/articles.js (11 MB gzipped). data/art-browse.js holds each article's journal, year, topics and
      citations, enough to filter, count and sort all of them; what a card shows comes from data/art-cards/<year>-<n>.js,
      loaded for the articles on screen; data/art-authors.js adds the authors (scripts/build_browse.py). The three views that
-     use it (viewSearch, viewAuthor, viewImpact) read index(), which is the full list once that has loaded. A search by
-     words, clause or unread articles needs the full list. */
+     use it (viewSearch, viewAuthor, viewImpact, viewSaved, the article page's Citations tab) read index(), which is the full
+     list once that has loaded. data/as/ids.js adds the article ids (clause and unread filters, My list), and a word search
+     reads the split index in data/as/ (app-artsearch.js); when that can't answer, the full list is loaded. */
   let browse = null;
   const index = () => haveArticles || !browse ? { articles, minYear, maxYear, byDecade, authorIndex, aliases: window.CL_DATA?.authorAliases || {} } : browse;
   function canBrowse(seg, params) {
-    if (seg === 'search') return !['q', 'clause'].some(k => params.get(k)) && params.get('unread') !== '1';
-    return seg === 'author' || (seg === 'impact' && params.get('view') !== 'trends');
+    // research alerts compare every article with the saved searches, so My list with alerts on needs the full list
+    if (seg === 'saved') return params.get('tab') !== 'projects' && !localStorage.getItem('cl-research-alerts-enabled');
+    return ['search', 'author', 'impact'].includes(seg);
   }
   async function ensureBrowse(authors) {
     const [B, N] = await Promise.all([loadData('art-browse', 'ART_BROWSE'), authors ? loadData('art-authors', 'ART_AUTHORS') : null]);
@@ -148,6 +152,23 @@
       });
     }
   }
+  async function ensureIds() {
+    const [ids] = await Promise.all([loadData('as/ids', 'ART_IDS'), ensureBrowse()]);
+    if (browse.byId) return;
+    if (ids.length !== browse.articles.length) throw new Error('Article files are from different versions');
+    browse.byId = new Map(ids.map((id, i) => { browse.articles[i].id = id; return [id, browse.articles[i]]; }));
+  }
+  const articleById = id => (index().byId || byId).get(id);
+  // word searches answered by the split index: query -> function (place in the list) -> score, 0 for no match
+  const wordScores = new Map();
+  async function ensureWords(q) {
+    const pq = parseQuery(q || '');
+    if (!pqActive(pq) || wordScores.has(q)) return;
+    // the header search's list and this index are separate files, so check that they number the same articles
+    const [score] = await Promise.all([loadScriptOnce('app-artsearch.js').then(() => window.LexArtSearch.prepare(pq)), ensureBrowse()]);
+    if (window.AS_INDEX.n !== browse.articles.length) throw new Error('Article files are from different versions');
+    wordScores.set(q, score);
+  }
   // the title, authors and abstract of the articles about to be shown
   async function ensureCards(list) {
     const need = list.filter(a => a.t == null);
@@ -155,15 +176,56 @@
     for (const a of need) {
       const r = window.ART_CARDS[a._f][a._n];
       if (!r || r.j !== a.j) throw new Error('Article files are from different versions');   // the router then loads the full list
+      if (a.id && a.id !== r.id) throw new Error('Article files are from different versions');
       Object.assign(a, r);
       a.a ||= [];
+      a._t = a.t.toLowerCase();
     }
   }
+  /* Loading ahead, unless the reader's browser asks to save data: the cards of the next page once this one is drawn, and
+     the small file of an article or case when the pointer rests on its link or a finger touches it. */
+  const mayPreload = () => !navigator.connection?.saveData;
+  const whenIdle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300);
+  function preloadCards(list) {
+    if (haveArticles || !list.length || !mayPreload()) return;
+    const token = routeToken;
+    whenIdle(() => { if (token === routeToken && !haveArticles) ensureCards(list).catch(() => {}); });
+  }
+  function preloadLink(e) {
+    const m = /^#\/(article|case)\/([^/?]+)$/.exec(e.target.closest?.('a[href^="#/"]')?.getAttribute('href') || '');
+    if (!m || !mayPreload()) return;
+    const go = () => { try { const k = articleShard(decodeURIComponent(m[2])); (m[1] === 'case' ? loadData('case/' + k, 'CASE_S_' + k) : loadData('art/' + k, 'ART_S_' + k)).catch(() => {}); } catch (x) {} };
+    if (e.type === 'touchstart') return go();
+    clearTimeout(preloadLink.t);
+    preloadLink.t = setTimeout(go, 80);
+    e.target.addEventListener('pointerout', () => clearTimeout(preloadLink.t), { once: true });
+  }
+  document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') preloadLink(e); }, { passive: true });
+  document.addEventListener('touchstart', preloadLink, { passive: true });
   async function prepareBrowse(seg, params) {
-    await ensureBrowse(seg[0] !== 'search');
+    const kind = seg[0], st = readSearchState(params), trends = kind === 'impact' && params.get('view') === 'trends';
+    if (kind === 'saved') {
+      const mine = params.get('tab') === 'read' ? readList : [...saved];
+      // the counts beside saved searches; one that can't be worked out is left blank
+      await Promise.all([ensureIds(), ...(params.get('tab') === 'read' ? [] : loadSearches()).map(s => ensureWords(new URLSearchParams(s.h.split('?')[1] || '').get('q')).catch(() => {}))]);
+      if (!haveArticles) await ensureCards(mine.map(id => browse.byId.get(id)).filter(Boolean));
+      return;
+    }
+    if (trends) {
+      // the first tab shows one page of articles; the others name articles from the whole list, without abstracts
+      if (['paper', 'scholar'].some(k => params.get(k)) || params.get('tab') === 'scholars') return ensureArticles(false);
+      const [T] = await Promise.all([loadData('scholar-trends', 'SCHOLAR_TRENDS'), ensureIds()]);
+      const last = Math.ceil(T.rising.length / 20), page = Math.max(1, Math.min(last, parseInt(params.get('page'), 10) || 1));
+      if (!haveArticles && params.get('tab') !== 'years') await ensureCards(T.rising.slice((page - 1) * 20, page * 20).map(([i]) => browse.byId.get(T.ids[i])));
+      return;
+    }
+    await Promise.all([ensureBrowse(kind !== 'search'), ...(kind !== 'search' ? [] : [
+      ensureWords(st.q),
+      st.clause || (st.unread && readSet.size) ? ensureIds() : null,
+      st.clause ? loadData('clause-articles', 'CLAUSE_ARTS') : null])]);
     if (haveArticles) return;
-    await ensureCards(seg[0] === 'search' ? searchPage(readSearchState(params)).slice
-      : seg[0] === 'impact' ? impactPage(params).slice : authorPage(seg.slice(1).join('/'), params).slice);
+    await ensureCards(kind === 'search' ? searchPage(st).slice
+      : kind === 'impact' ? impactPage(params).slice : authorPage(seg.slice(1).join('/'), params).slice);
   }
   function rankDecades(decades) {
     for (const list of Object.values(decades)) {
@@ -362,8 +424,10 @@
     const isParent = st.topic && !topicById[st.topic]?.parent;
     const tset = st.topic ? new Set(isParent ? [st.topic, ...childrenOf(st.topic).map(c => c.id)] : [st.topic]) : null;
     const cset = st.clause && window.CLAUSE_ARTS ? new Set(window.CLAUSE_ARTS.ids[st.clause] || []) : null;
-    const out = [];
-    for (const a of hasQ ? articles : index().articles) {
+    const out = [], list = index().articles, words = hasQ && list !== articles ? wordScores.get(st.q) : null;
+    if (hasQ && list !== articles && !words) throw new Error('Word search not loaded');
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
       if (st.unread && readSet.has(a.id)) continue;
       if (jset && !jset.has(a.j)) continue;
       if (cset && !cset.has(a.id)) continue;
@@ -371,7 +435,7 @@
       if (st.from && (!a.y || a.y < st.from)) continue;
       if (st.to && (!a.y || a.y > st.to)) continue;
       let s = 1;
-      if (hasQ) { s = scoreArticle(a, pq); if (!s) continue; }
+      if (hasQ) { s = words ? words(i) : scoreArticle(a, pq); if (!s) continue; }
       out.push({ a, s });
     }
     const sort = st.sort || (hasQ ? 'relevance' : 'newest');
@@ -681,6 +745,9 @@
     document.getElementById('filter-toggle').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
     document.getElementById('unread-only').addEventListener('change', e => go({ unread: e.target.checked ? 1 : 0 }));
     bindPager(n => { location.hash = hashFor('search', Object.assign({}, st, { page: n })); });
+    preloadCards(results.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE));
+    // the word index's own list, ready before the search is typed
+    document.getElementById('refine-q').addEventListener('focus', () => { if (!haveArticles) loadScriptOnce('app-artsearch.js').then(() => window.LexArtSearch.warm()).catch(() => {}); }, { once: true });
   }
 
   function related(a, n = 6) {
@@ -873,7 +940,7 @@
       el.hidden = false;
     }).catch(() => {});
     const tok = routeToken;
-    // The Citations tab names other articles and cases, so it needs the article list and the case list. A page drawn
+    // The Citations tab names other articles and cases, so it needs the list of article titles and the case list. A page drawn
     // from the article's small file (data/art/) loads them only when the tab is opened.
     let citDone = false;
     function citations() {
@@ -882,10 +949,10 @@
       const pane = app.querySelector('.article [data-pane="cit"]');
       let wait = null;
       if (!haveArticles && pane) { wait = document.createElement('p'); wait.className = 'muted-line'; wait.setAttribute('role', 'status'); wait.textContent = 'Loading citations…'; pane.prepend(wait); }
-      ensureArticles(true).then(() => {
+      Promise.all([ensureArticles(false), haveArticles ? null : ensureIds()]).catch(() => ensureArticles(true)).then(() => {
         if (wait) wait.remove();
         if (tok !== routeToken) return;
-        const A = byId.get(a.id) || a;
+        const A = haveArticles && byId.get(a.id) || a;   // a page drawn from its small file already has the whole record
         // nearest neighbours by shared citations and what they cite (app-scholar-map.js; loads when the Citations tab opens)
         loadScriptOnce('app-scholar-map.js').then(() => tok === routeToken && window.LexScholarMap.mountArticle(document.getElementById('art-nbrs'), A)).catch(() => {});
         // code sections the article's full text cites (scripts/article_statutes.py, rendered by app-code.js)
@@ -911,26 +978,47 @@
   const loadFT = (kind, key) => loadData('ft-index', 'FT_INDEX').catch(() => null)
     .then(ix => ix && (ix[kind] || []).includes(String(key)) ? loadScriptOnce(`data/ft/${kind}-${key}.js`).catch(() => {}) : null)
     .then(r => r === null ? null : (window[kind === 'art' ? 'FT_ART' : 'FT_CASE'] || {}));
+  /* A list of article cards on the Citations tab: the first six, and a button for the rest. The cards' files
+     (ensureCards) are loaded for the articles shown. xs: [article, times cited]. */
+  const CIT_SHOWN = 6;
+  const citCards = xs => xs.map(([b, n]) => n > 1 ? `<div>${card(b)}<div class="muted-line" style="font-size:12px;margin:4px 2px 0">Cited ${n} times</div></div>` : card(b)).join('');
+  const citList = (xs, id) => `<div class="cards">${citCards(xs.slice(0, CIT_SHOWN))}</div><div class="cards" id="${id}-rest" hidden></div>`
+    + (xs.length > CIT_SHOWN ? `<p class="muted-line" style="font-size:13px"><button class="btn btn-ghost btn-sm" data-more="${id}">Show ${fmt(xs.length - CIT_SHOWN)} more</button></p>` : '');
+  const citReady = (...lists) => haveArticles ? null : ensureCards(lists.flatMap(xs => xs.slice(0, CIT_SHOWN).map(([b]) => b)));
+  // lists: { id: xs }; an id not among them already holds its rows
+  function bindCitMore(el, lists) {
+    el.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', async () => {
+      const x = document.getElementById(b.dataset.more + '-rest'), xs = lists[b.dataset.more]?.slice(CIT_SHOWN);
+      if (!x) return;
+      if (xs) {
+        b.disabled = true;
+        try { if (!haveArticles) await ensureCards(xs.map(([a]) => a)); } catch (e) { b.disabled = false; toast('The list could not be loaded. Try again.'); return; }
+        x.innerHTML = citCards(xs);
+      }
+      x.hidden = false; b.closest('p').remove();
+    }));
+  }
   function articleWorksCited(a) {
     const token = routeToken;
-    return Promise.all([loadFT('art', Math.floor((a.y || 0) / 10) * 10), loadData('scotus', 'SCOTUS')]).then(([F, S]) => {
+    return Promise.all([loadFT('art', Math.floor((a.y || 0) / 10) * 10), loadData('scotus', 'SCOTUS')]).then(async ([F, S]) => {
       const r = F && F[a.id], el = document.getElementById('art-ftcites');
       if (!r || !el || token !== routeToken) return;
       caseMap(S);
-      const cited = (r.a || []).map(([id, n]) => [byId.get(id), n]).filter(([b]) => b && b !== a);
+      const cited = (r.a || []).map(([id, n]) => [articleById(id), n]).filter(([b]) => b && b.id !== a.id);
       const cases = (r.c || []).map(([id, n]) => [caseById.get(id), n]).filter(([c]) => c);
-      const by = (r.b || []).map(id => byId.get(id)).filter(b => b && b !== a);
+      const by = (r.b || []).map(id => articleById(id)).filter(b => b && b.id !== a.id);
       if (!cited.length && !cases.length && !by.length) return;
-      const times = n => `<div class="muted-line" style="font-size:12px;margin:4px 2px 0">Cited ${n} times</div>`;
+      const byRows = by.map(b => [b, 0]);
+      await citReady(cited, byRows);
+      if (token !== routeToken) return;
       const more = (id, n) => n > 0 ? `<p class="muted-line" style="font-size:13px"><button class="btn btn-ghost btn-sm" data-more="${id}">Show ${fmt(n)} more</button></p>` : '';
-      const cardsOf = (xs, id, max) => `<div class="cards">${xs.slice(0, max).map(([b, n]) => n > 1 ? `<div>${card(b)}${times(n)}</div>` : card(b)).join('')}</div><div id="${id}-rest" hidden><div class="cards">${xs.slice(max).map(([b, n]) => n > 1 ? `<div>${card(b)}${times(n)}</div>` : card(b)).join('')}</div></div>` + more(id, xs.length - max);
       el.hidden = false;
       const citationScope = a.license ? '.' : `, of ${fmt(r.n || 0)} law review citation${r.n === 1 ? '' : 's'} in the footnotes.`;
-      el.innerHTML = (cited.length ? `<h2>Works cited</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(cited.length)} article${cited.length === 1 ? '' : 's'} in this index${citationScope}</p>${cardsOf(cited, 'ft-cited', 6)}` : '')
+      el.innerHTML = (cited.length ? `<h2>Works cited</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(cited.length)} article${cited.length === 1 ? '' : 's'} in this index${citationScope}</p>${citList(cited, 'ft-cited')}` : '')
         + (cases.length ? `<h2>Cases cited</h2><ul class="mini-list">${cases.slice(0, 15).map(([c]) => precedentItem(c)).join('')}</ul>${cases.length > 15 ? `<div id="ft-cases-rest" hidden><ul class="mini-list">${cases.slice(15).map(([c]) => precedentItem(c)).join('')}</ul></div>${more('ft-cases', cases.length - 15)}` : ''}` : '')
-        + (by.length ? `<h2>Cited by</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(by.length)} article${by.length === 1 ? '' : 's'} in this index cite${by.length === 1 ? 's' : ''} this one.</p>${cardsOf(by.map(b => [b, 0]), 'ft-by', 6)}` : '')
+        + (by.length ? `<h2>Cited by</h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(by.length)} article${by.length === 1 ? '' : 's'} in this index cite${by.length === 1 ? 's' : ''} this one.</p>${citList(byRows, 'ft-by')}` : '')
         + `<p class="attrib">From the free full texts linked on this site, including footnotes and reference lists.</p>`;
-      el.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => { const x = document.getElementById(b.dataset.more + '-rest'); if (x) x.hidden = false; b.closest('p').remove(); }));
+      bindCitMore(el, { 'ft-cited': cited, 'ft-by': byRows });
       if (a.y && !a.rv && !a.cx && by.some(b => b.y >= a.y && !b.rv && !b.cx)) {
         el.insertAdjacentHTML('afterbegin', `<p><a class="link-arrow" href="${hashFor('impact', { view: 'trends', paper: a.id })}">Citations by year →</a></p>`);
       }
@@ -947,7 +1035,7 @@
   let oaCitedBy = null;
   function articleRefLinks(a) {
     const token = routeToken;
-    return Promise.all([loadData('oa-refs', 'OA_REFS'), loadFT('art', Math.floor((a.y || 0) / 10) * 10)]).then(([O, F]) => {
+    return Promise.all([loadData('oa-refs', 'OA_REFS'), loadFT('art', Math.floor((a.y || 0) / 10) * 10)]).then(async ([O, F]) => {
       const el = document.getElementById('art-oarefs');
       if (token !== routeToken || !el || !O || !O.r) return;
       if (!oaCitedBy) {
@@ -956,17 +1044,17 @@
       }
       const ft = (F && F[a.id]) || {};
       const inFt = new Set([...(ft.a || []).map(x => x[0]), ...(ft.b || [])]);
-      const pick = ids => (ids || []).filter(id => !inFt.has(id)).map(id => byId.get(id)).filter(b => b && b !== a);
-      const cites = pick(O.r[a.id]).sort((x, y) => (y.c || 0) - (x.c || 0) || (y.y || 0) - (x.y || 0));
-      const by = pick(oaCitedBy.get(a.id)).sort((x, y) => (y.y || 0) - (x.y || 0) || (y.c || 0) - (x.c || 0));
+      const pick = ids => (ids || []).filter(id => !inFt.has(id)).map(id => articleById(id)).filter(b => b && b.id !== a.id);
+      const cites = pick(O.r[a.id]).sort((x, y) => (y.c || 0) - (x.c || 0) || (y.y || 0) - (x.y || 0)).map(b => [b, 0]);
+      const by = pick(oaCitedBy.get(a.id)).sort((x, y) => (y.y || 0) - (x.y || 0) || (y.c || 0) - (x.c || 0)).map(b => [b, 0]);
       if (!cites.length && !by.length) return;
+      await citReady(cites, by);
+      if (token !== routeToken) return;
       const also = inFt.size ? ' besides those found in the footnotes' : '';
-      const list = (xs, id) => `<div class="cards">${xs.slice(0, 6).map(b => card(b)).join('')}</div>`
-        + (xs.length > 6 ? `<div id="${id}-rest" hidden><div class="cards">${xs.slice(6).map(b => card(b)).join('')}</div></div><p class="muted-line" style="font-size:13px"><button class="btn btn-ghost btn-sm" data-more="${id}">Show ${fmt(xs.length - 6)} more</button></p>` : '');
-      el.innerHTML = (cites.length ? `<h2>Cites <small>(from its reference list)</small></h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(cites.length)} article${cites.length === 1 ? '' : 's'} in this index${also}.</p>${list(cites, 'oa-cites')}` : '')
-        + (by.length ? `<h2>Cited by <small>(from reference lists)</small></h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(by.length)} article${by.length === 1 ? '' : 's'} in this index${also}.</p>${list(by, 'oa-by')}` : '')
+      el.innerHTML = (cites.length ? `<h2>Cites <small>(from its reference list)</small></h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(cites.length)} article${cites.length === 1 ? '' : 's'} in this index${also}.</p>${citList(cites, 'oa-cites')}` : '')
+        + (by.length ? `<h2>Cited by <small>(from reference lists)</small></h2><p class="muted-line" style="font-size:13px;margin:-4px 0 10px">${fmt(by.length)} article${by.length === 1 ? '' : 's'} in this index${also}.</p>${citList(by, 'oa-by')}` : '')
         + `<p class="attrib">From the reference lists that <a href="https://openalex.org" target="_blank" rel="noopener">OpenAlex</a> holds (deposited by publishers and JSTOR)${O.asof ? ', as of ' + esc(O.asof) : ''}, matched to this index by journal, title and year. Many law reviews deposit no reference lists, so these lists are incomplete.</p>`;
-      el.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => { const x = document.getElementById(b.dataset.more + '-rest'); if (x) x.hidden = false; b.closest('p').remove(); }));
+      bindCitMore(el, { 'oa-cites': cites, 'oa-by': by });
       el.hidden = false;
     }).catch(() => {});
   }
@@ -1013,9 +1101,9 @@
         }
       }
       const words = normWords(a.ab || ''), arts = new Map();
-      for (let i = 0; i + 4 <= words.length; i++) for (const [w, b] of artTitleIdx.get(words.slice(i, i + 4).join(' ')) || []) if (b !== a && w.every((x, k) => words[i + k] === x)) arts.set(b.id, b);
+      for (let i = 0; i + 4 <= words.length; i++) for (const [w, b] of artTitleIdx.get(words.slice(i, i + 4).join(' ')) || []) if (b.id !== a.id && w.every((x, k) => words[i + k] === x)) arts.set(b.id, b);
       if (XA) { cases.clear(); for (const [cid] of xl.c || []) { const c = caseById.get(cid); if (c) cases.set(c.id, c); } }   // the index (every article was read), strongest first; the regex matching above only when it cannot load
-      for (const bid of xl.aa || []) { const b = byId.get(bid); if (b && b !== a) arts.set(b.id, b); }
+      for (const bid of xl.aa || []) { const b = byId.get(bid); if (b && b.id !== a.id) arts.set(b.id, b); }
       const court = (xl.cb || []).map(([cid, k]) => [caseById.get(cid), k]).filter(([c]) => c);
       const el = document.getElementById('art-mentions');
       if (!el || (!cases.size && !arts.size && !court.length)) return;
@@ -1132,7 +1220,7 @@
     const head = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>My list</span></div>
         <h1>My list</h1><p>${tab === 'read' ? 'Articles you have marked as read, most recent first.' : 'Your saved articles, searches, projects, casebooks, notes, and reading history.'} Stored privately in this browser only.</p>${tabs}</div>`;
     if (tab === 'read') {
-      const items = readList.map(id => byId.get(id)).filter(Boolean);
+      const items = readList.map(id => articleById(id)).filter(Boolean);
       app.innerHTML = `<div class="fade-in">${head}
         <div class="layout" style="grid-template-columns:1fr"><div>
           ${items.length ? `<div class="toolbar"><div class="count"><b>${items.length}</b> article${items.length === 1 ? '' : 's'} read</div>
@@ -1144,7 +1232,7 @@
       if (c) c.addEventListener('click', () => { if (!confirm('Clear your read history?')) return; readList = []; persistRead(); viewSaved(params); });
       return;
     }
-    const items = [...saved].map(id => byId.get(id)).filter(Boolean);
+    const items = [...saved].map(id => articleById(id)).filter(Boolean);
     const searches = loadSearches();
     // Live count for the saved filters.
     const ssCount = s => {
@@ -1203,12 +1291,22 @@
   function loadData(name, globalName) {
     if (window[globalName]) return Promise.resolve(window[globalName]);
     if (!loading[name]) loading[name] = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = `data/${name}.js?v=${window.LC_VER || ""}`;
-      s.onload = () => res(globalName === 'SCOTUS' ? scdbLinks(window[globalName]) : window[globalName]); s.onerror = () => { delete loading[name]; rej(new Error(`Couldn't load data/${name}.js`)); };
+      const s = document.createElement('script'); s.src = window.lcUrl((name === 'articles' ? bulkUrl('articles/articles') : 'data/' + name) + '.js');
+      s.onload = () => res(globalName === 'SCOTUS' ? scdbLinks(window[globalName]) : globalName === 'SCOTUS_LITE' ? liteCases(window[globalName]) : window[globalName]); s.onerror = () => { delete loading[name]; rej(new Error(`Couldn't load data/${name}.js`)); };
       document.body.appendChild(s);
     });
     return loading[name];
   }
+  // data/scotus-lite.js holds one list per field (scripts/build_case_shards.py); the pages read one record per case
+  function liteCases(L) {
+    if (L.cases) return L;
+    const keys = Object.keys(L.cols);
+    L.cases = L.cols.id.map((_, i) => { const c = {}; for (const k of keys) if (L.cols[k][i]) c[k] = L.cols[k][i]; return c; });
+    delete L.cols;
+    return L;
+  }
+  // the cases for a page that only names and cites them: the full list if it is here, else the lighter one
+  const caseNames = () => window.SCOTUS ? loadData('scotus', 'SCOTUS') : loadData('scotus-lite', 'SCOTUS_LITE');
   /* Cases added from the Supreme Court Database (s: 1, scripts/add_scdb_cases.py) carry only the citation; the
      Library of Congress U.S. Reports PDF (vols. 1-576) and Justia links follow from it, as in build_extras.pl. */
   function scdbLinks(S) {
@@ -1228,7 +1326,7 @@
     window.LC_API = window.LC_API || { esc, fmt, hashFor, withData, loadData, scotusTabs };
     if (window.LCX) return Promise.resolve(window.LCX);
     if (!extLoading) extLoading = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = `app-stats.js?v=${window.LC_VER || ''}`;
+      const s = document.createElement('script'); s.src = window.lcUrl(`app-stats.js`);
       s.onload = () => res(window.LCX); s.onerror = () => { extLoading = null; rej(new Error("Couldn't load app-stats.js")); };
       document.body.appendChild(s);
     });
@@ -1290,7 +1388,7 @@
         ${articleTabs('trends')}</div><div id="scholar-trends" aria-live="polite">Loading citation trends…</div></div>`;
       const el = document.getElementById('scholar-trends');
       Promise.all([loadData('scholar-trends', 'SCHOLAR_TRENDS'), loadScriptOnce('app-scholar-trends.js')]).then(([data]) => {
-        if (el.isConnected) window.LexScholarTrends(el, data, params, { esc, fmt, hashFor, articleHref, authorHref, byId, normName, pager, bindPager });
+        if (el.isConnected) window.LexScholarTrends(el, data, params, { esc, fmt, hashFor, articleHref, authorHref, byId: haveRefs ? byId : index().byId, normName, pager, bindPager });
         el.insertAdjacentHTML('beforeend', '<p class="attrib">Counted from the footnotes of the free full texts linked on this site; each citing article counts once. Coverage varies by journal and year. Book reviews are left out.</p>');
       }).catch(() => { el.textContent = 'Citation trends could not load. Refresh the page to try again.'; });
       return;
@@ -1331,6 +1429,7 @@
     document.getElementById('imp-j').addEventListener('change', e => go({ j: e.target.value }));
     app.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => go({ dec: +b.dataset.dec })));
     bindPager(n => { location.hash = hashFor('impact', { topic, dec, j, page: n }); });
+    preloadCards(list.slice(page * 25, (page + 1) * 25));
   }
 
   /* ------------------------------------------------------------ supreme court */
@@ -1481,11 +1580,12 @@
     const on = re => re.test(h);
     const items = [
       ['#/code', 'U.S. Code', '', on(/^#\/code(\?|$|\/\d+(\/|\?|$))/)],
-      ['#/code/states', 'State codes', '', on(/^#\/code\/(states|(?!cfr|fedreg|agency|materials)[a-z]{2})/)],
+      ['#/code/states', 'State codes', '', on(/^#\/code\/(states|(?!cfr|fedreg|agency|materials|regs)[a-z]{2})/)],
       ['#/code/28a', 'Federal rules', 'Federal court rules', on(/^#\/code\/(28a|18a)/)],
       ['#/code/cfr', 'Regulations (CFR)', 'Code of Federal Regulations', on(/^#\/code\/cfr/)],
       ['#/code/fedreg', 'Federal Register', '', on(/^#\/code\/fedreg/)],
       ['#/code/agency', 'Agency decisions', 'Comptroller General (GAO) decisions', on(/^#\/code\/agency/)],
+      ['#/code/regs', 'State regulations', 'State administrative codes', on(/^#\/code\/regs/)],
       ['#/code/materials', 'State rules &amp; AG', 'State court rules and attorney general opinions', on(/^#\/code\/materials/)],
       ['#/states', '50-state surveys', '', on(/^#\/states/)],
       ...(window.LEX_ACTS_OFF ? [] : [['#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', on(/^#\/acts?(\/|\?|$)/)]]),
@@ -1769,7 +1869,7 @@
     window.AUTH = window.AUTH || {};
     if (window.AUTH[dk]) return Promise.resolve(window.AUTH[dk]);
     if (!authLoading[dk]) authLoading[dk] = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = `${bulkUrl('auth/' + encodeURIComponent(dk))}.js?v=${window.LC_VER || ''}`;
+      const s = document.createElement('script'); s.src = window.lcUrl(bulkUrl('auth/' + encodeURIComponent(dk)) + '.js');
       s.onload = () => window.AUTH[dk] ? res(window.AUTH[dk]) : rej(new Error('No authorities data'));
       s.onerror = () => { delete authLoading[dk]; rej(new Error(`Couldn't load the authorities for No. ${dk}`)); };
       document.body.appendChild(s);
@@ -1926,7 +2026,7 @@
   const scriptLoading = {};
   function loadScriptOnce(src) {
     if (!scriptLoading[src]) scriptLoading[src] = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = `${src}?v=${window.LC_VER || ''}`;
+      const s = document.createElement('script'); s.src = window.lcUrl(src);
       s.onload = res; s.onerror = () => { delete scriptLoading[src]; rej(new Error(`Couldn't load ${src}`)); };
       document.body.appendChild(s);
     });
@@ -2094,7 +2194,7 @@
     });
   }
   function viewOverruled(params) {
-    withData([['overruled', 'OVERRULED'], ['scotus', 'SCOTUS']], (O, S) => {
+    withData([['overruled', 'OVERRULED'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE']], (O, S) => {
       caseMap(S);
       renderOverruled(O, params);
     });
@@ -3146,7 +3246,7 @@
       <details class="fc-peeks"><summary>Preview the cards</summary>${gs.length ? `<h3>Guide cards</h3>${gs.map(cardHtml).join('')}` : ''}${cs.length ? `<h3>Case cards</h3>${cs.map(cardHtml).join('')}` : ''}</details>`;
   }
   function viewSyllabi(cid, wk) {
-    withData([['syllabi', 'SYLLABI'], ['scotus', 'SCOTUS'], ['guide', 'GUIDE'], ['books', 'BOOKS']], (Y, S, G, B) => {
+    withData([['syllabi', 'SYLLABI'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['guide', 'GUIDE'], ['books', 'BOOKS']], (Y, S, G, B) => {
       caseMap(S);
       const course = cid && Y.courses.find(c => c.id === cid);
       const done = lsJson(SYL_DONE) || {};
@@ -3994,7 +4094,7 @@
     madison: "Madison's Notes of Debates", kent: "Kent's Commentaries", cooley: "Cooley's General Principles", antifederalist: 'The Anti-Federalists', blackstone: "Blackstone's Commentaries",
     documents: 'Founding documents', vattel: "Vattel's Law of Nations", locke: 'Locke, Two Treatises' };
   function viewConstitution(params) {
-    withData([['constitution', 'CONSTITUTION'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (K, S, I) => renderConstitution(K, S, I, params));
+    withData([['constitution', 'CONSTITUTION'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (K, S, I) => renderConstitution(K, S, I, params));
   }
   function renderConstitution(K, S, I, params) {
     caseMap(S);
@@ -5503,7 +5603,7 @@
   const pdfHost = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
   // supremecourt.gov PDFs copied to the site's bucket (scripts/mirror_pdfs.py; public domain), which PDF.js can read;
   // the list is fetched when the browser is idle
-  const loadMirror = () => { if (window.PDF_MIRROR || document.getElementById('pdf-mirror-js')) return; const sc = document.createElement('script'); sc.id = 'pdf-mirror-js'; sc.src = `data/pdf_mirror.js?v=${window.LC_VER || ''}`; document.head.appendChild(sc); };
+  const loadMirror = () => { if (window.PDF_MIRROR || document.getElementById('pdf-mirror-js')) return; const sc = document.createElement('script'); sc.id = 'pdf-mirror-js'; sc.src = window.lcUrl(`data/pdf_mirror.js`); document.head.appendChild(sc); };
   (window.requestIdleCallback || (f => setTimeout(f, 1500)))(loadMirror);
   function mirrorOf(u) {
     const M = window.PDF_MIRROR, m = /^https?:\/\/(?:www\.)?supremecourt\.gov\/(.+\.pdf)$/i.exec(u || '');
@@ -5521,8 +5621,8 @@
     return null;
   }
   let pdfLib = null;
-  const loadPdfJs = () => pdfLib || (pdfLib = import(`./vendor/pdfjs/pdf.min.js?v=${window.LC_VER || ''}`).then(m => {
-    m.GlobalWorkerOptions.workerSrc = `vendor/pdfjs/pdf.worker.min.js?v=${window.LC_VER || ''}`;
+  const loadPdfJs = () => pdfLib || (pdfLib = import(window.lcUrl(`./vendor/pdfjs/pdf.min.js`)).then(m => {
+    m.GlobalWorkerOptions.workerSrc = window.lcUrl(`vendor/pdfjs/pdf.worker.min.js`);
     return m;
   }).catch(e => { pdfLib = null; throw e; }));
   const PDF_INV = 'cl-pdf-dark';
@@ -5847,7 +5947,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { bulkUrl, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleList: () => articles, follow: mountFollow };
+  window.LexCore = { bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     document.querySelectorAll('.nav-dd-menu a, .mobile-nav a').forEach(a => {

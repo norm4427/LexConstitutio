@@ -54,7 +54,7 @@ def meta():
                 p2d += [len(docs) - 1] * np
         m['docs'], m['p2d'] = docs, p2d
         m['ci'] = {r[0]: r for r in B.load(os.path.join(D, 'caseindex.js'))['n']}
-        m['art'] = {a['id']: a for a in B.load(os.path.join(D, 'articles.js'))['articles']}
+        m['art'] = {a['id']: a for a in B.load(os.path.join(D, '../../site-data/articles/articles.js'))['articles']}
         _meta = m
     return _meta
 

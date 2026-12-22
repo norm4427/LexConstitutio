@@ -192,6 +192,12 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .cfr-h { margin-top: 14px; }
 .cfr-toc { margin: 8px 0; border-bottom: 1px solid var(--line); }
 .code-pager > span:empty { display: none; }
+/* state regulations (app-state-regs.js) */
+.sr-d1 { margin-left: 1.4em; } .sr-d2 { margin-left: 2.8em; } .sr-d3 { margin-left: 4.2em; } .sr-d4 { margin-left: 5.6em; }
+.sr-note { font-size: 13.5px; color: var(--ink-2); }
+.sr-gone { color: var(--ink-3); font-weight: 500; }
+.code-leaves .sr-group { font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-top: 10px; }
+@media (max-width: 640px) { .sr-d1 { margin-left: 1em; } .sr-d2 { margin-left: 1.7em; } .sr-d3, .sr-d4 { margin-left: 2.4em; } }
 @media (max-width: 640px) { .code-pager { flex-wrap: wrap; } .cfr-sec { font-size: 16px; } }
 
 /* Federal Register (#/code/fedreg, app-fedreg.js) and rulemaking on CFR part pages (app-cfr.js) */
@@ -230,6 +236,11 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .ag-cov summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .ag-cov ul { margin: 8px 0 0; padding-left: 20px; line-height: 1.5; }
 .ag-cov ul.fr-mini { padding-left: 0; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.bia-h { text-align: center; font-weight: 600; }
+.bia-pg { font-family: var(--sans); font-size: 12px; color: var(--ink-3); }
+.bia-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 20px; margin: 0 0 12px; font-size: 14.5px; }
+.bia-later { margin: 8px 0 14px; padding: 10px 14px; border-radius: 8px; background: var(--accent-soft); font-size: 14.5px; }
+.bia-later ul { margin: 4px 0 0; padding-left: 18px; }
 @media (max-width: 560px) { .fr-h { font-size: 14px; } .fr-tools .input { flex: 1 1 140px; } }
 
 /* Earlier versions and Legislative history tabs (app-usc-history.js, app-leghist.js) */
@@ -251,6 +262,11 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .ush-diff .usc-b, .ush-two .usc-b, .ush-tl ~ .usc-b { font-family: var(--serif); font-size: 16px; line-height: 1.6; }
 .ush-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .ush-two h3 { font-size: 14px; margin: 0 0 6px; color: var(--ink-3); }
+.ush-diff .ush-row, .ush-two .ush-row { font-family: var(--sans); font-size: 13.5px; margin: 0; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.muted-line.ush-key { display: block; line-height: 1.8; }
+.ush-diff p.ush-h { font-family: var(--sans); font-size: 14px; font-weight: 700; }
+.ush-same { margin: 10px 0; }
+.ush-same summary { cursor: pointer; color: var(--ink-3); font-size: 13px; padding: 8px 0; }
 .ush-h b { font-family: var(--sans); font-size: 14px; }
 @media (max-width: 640px) { .ush-two { grid-template-columns: 1fr; } .ush-act { white-space: normal; } }
 .lh-law > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-weight: 400; }

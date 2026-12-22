@@ -17,7 +17,7 @@
     if (window[global]) return Promise.resolve(window[global]);
     if (!loaded[name]) loaded[name] = new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = `data/${name}.js?v=${window.LC_VER || ''}`;
+      s.src = window.lcUrl(`data/${name}.js`);
       s.onload = () => res(window[global]);
       s.onerror = () => { delete loaded[name]; rej(new Error(`Couldn't load ${name}`)); };
       document.body.appendChild(s);
@@ -256,7 +256,7 @@
     if (!(cases.decs || []).includes(d)) return Promise.resolve(null);
     if (!loaded[key]) loaded[key] = new Promise((res, rej) => {   // every decade fills the same window.CASESUM
       const s = document.createElement('script');
-      s.src = `data/${key}.js?v=${window.LC_VER || ''}`;
+      s.src = window.lcUrl(`data/${key}.js`);
       s.onload = () => res(window.CASESUM);
       s.onerror = () => { delete loaded[key]; rej(new Error("Couldn't load the case summaries")); };
       document.body.appendChild(s);

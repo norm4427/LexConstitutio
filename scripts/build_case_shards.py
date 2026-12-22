@@ -71,7 +71,10 @@ def main():
     for f in os.listdir(OUT):
         if f.endswith('.js') and f not in keep:
             os.remove(os.path.join(OUT, f))
-    lite = {'generated': S.get('generated'), 'cases': [{k: c[k] for k in LITE_KEYS if k in c} for c in S['cases']]}
+    # one list per field, which downloads about a quarter smaller than one record per case; 0 where a case has no value
+    # (no field holds a real 0). app.js liteCases turns them back into records.
+    cols = {k: [c.get(k) or 0 for c in S['cases']] for k in LITE_KEYS}
+    lite = {'generated': S.get('generated'), 'cols': cols}
     text = 'window.SCOTUS_LITE=' + json.dumps(lite, ensure_ascii=False, separators=(',', ':')) + ';\n'
     try:
         same = open(LITE, encoding='utf-8').read() == text
