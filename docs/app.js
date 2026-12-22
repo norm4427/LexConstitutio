@@ -1846,6 +1846,13 @@
   /* AI-generated case briefs (scripts/build_ai_briefs.py) for cases with no Oyez summary: the one place the site shows
      generated text, always under an unmistakable notice; quotations in them were checked against the opinion. */
   /* The reporter's headnotes from the U.S. Reports (Caselaw Access Project scan), for cases with no Oyez summary. */
+  // a syllabus states the facts, then "Held:" and the holding: shown as two parts under their own headings
+  const syllabusHtml = t => {
+    const para = x => x.split('\n').filter(p => p.trim()).map(p => `<p>${esc(p)}</p>`).join('');
+    const m = /\n\W{0,2}Held\b(?=[ :,.;-])/.exec(t);
+    if (!m || m.index < 60 || t.length - m.index < 40) return para(t);
+    return `<h3>Facts and proceedings</h3>${para(t.slice(0, m.index))}<h3>Holding</h3>${para(t.slice(m.index))}`;
+  };
   function headnotes(el, c) {
     const slot = document.createElement('div');
     el.appendChild(slot);
@@ -1862,7 +1869,7 @@
       }
       if (h.src === 'gpo') {
         slot.innerHTML = `<section class="headnotes" aria-label="Syllabus"><h2>Syllabus <small>from the United States Reports</small></h2>
-          <div class="prose-sm">${h.h.split('\n').map(p => `<p>${esc(p)}</p>`).join('')}</div>
+          <div class="prose-sm">${syllabusHtml(h.h)}</div>
           <p class="attrib">The syllabus prepared by the Reporter of Decisions and printed with the opinion${h.cite ? ' at ' + esc(h.cite) : ''} (public domain; it is not part of the Court's opinion), from the <a href="${esc(h.url || 'https://www.govinfo.gov/app/collection/usreports')}" target="_blank" rel="noopener">U.S. Reports on GovInfo</a> (U.S. Government Publishing Office).</p></section>`;
         return;
       }
@@ -1881,7 +1888,7 @@
       }
       const syl = h.src === 'loc';
       slot.innerHTML = `<section class="headnotes" aria-label="${syl ? 'Syllabus' : "Reporter's headnotes"}"><h2>${syl ? 'Syllabus' : 'Headnotes'} <small>from the United States Reports</small></h2>
-        <div class="prose-sm">${h.h.split('\n').map(p => `<p>${esc(p)}</p>`).join('')}</div>
+        <div class="prose-sm">${syllabusHtml(h.h)}</div>
         ${syl ? `<p class="attrib">The syllabus prepared by the Reporter of Decisions and printed with the opinion${h.cite ? ' at ' + esc(h.cite) : ''} (public domain; it is not part of the Court's opinion), read by OCR from the <a href="${esc(c.pdf || 'https://www.loc.gov/collections/united-states-reports/')}" target="_blank" rel="noopener">Library of Congress scan</a>, so it may contain scanning errors.</p>` : `<p class="attrib">The reporter's headnotes and statement of the case printed with the opinion${h.cite ? ' at ' + esc(h.cite) : ''} (public domain), from the <a href="https://case.law/" target="_blank" rel="noopener">Caselaw Access Project</a> (Harvard Law School Library). The text was read from page scans by OCR and may contain scanning errors.</p>`}</section>`;
     }).catch(() => {});
   }
@@ -1894,11 +1901,32 @@
       const d = document.createElement('details');
       d.className = 'headnotes syl-beside';
       d.innerHTML = `<summary><b>Official syllabus</b> <small>from the United States Reports</small></summary>
-        <div class="prose-sm">${h.h.split('\n').map(p => `<p>${esc(p)}</p>`).join('')}</div>
+        <div class="prose-sm">${syllabusHtml(h.h)}</div>
         <p class="attrib">The syllabus prepared by the Reporter of Decisions and printed with the opinion${h.cite ? ' at ' + esc(h.cite) : ''} (public domain; it is not part of the Court's opinion), read by OCR from the <a href="${esc(c.pdf || 'https://www.loc.gov/collections/united-states-reports/')}" target="_blank" rel="noopener">Library of Congress scan</a>, so it may contain scanning errors. The summary above is Oyez's.</p>`;
       const at = el.querySelector(':scope > .attrib');
       at ? at.before(d) : el.appendChild(d);
     }).catch(() => {});
+  }
+  /* "In the Court's words" (data/passages/<decade>.js, scripts/build_case_passages.py): the question, an express holding, the
+     judgment and the separate opinions as sentences copied from the opinion, each with its page. */
+  function courtWords(el, c) {
+    const slot = document.createElement('div'), tk = routeToken;
+    el.appendChild(slot);
+    const dec = String(Math.floor((+c.y || 0) / 10) * 10);
+    loadScriptOnce(`data/passages/${dec}.js`).catch(() => {}).then(() => {
+      const b = (window.CASE_PASSAGES || {})[c.id];
+      if (!b || tk !== routeToken || !slot.isConnected) return;
+      const linked = !!(window.LC_OPINION && window.LC_OPINION.has(c.id));
+      const pg = r => !r[3] ? '' : linked ? ` <a class="cw-pg" href="#/case/${esc(c.id)}?tab=opinion&pg=${r[3]}">p. ${r[3]}</a>` : ` <span class="cw-pg">p. ${r[3]}</span>`;
+      const quote = r => `<blockquote class="cw-q">${esc(r[0])}${pg(r)}</blockquote>`;
+      const part = (h, rows) => rows && rows.length ? `<h3>${h}</h3>${rows.map(quote).join('')}` : '';
+      const KIND = { concurrence: 'Concurrence', dissent: 'Dissent', part: 'Concurring and dissenting in part' };
+      const who = a => a.replace(/^\W+/, '').replace(/\bMe\. (?=Justice)/, 'Mr. ');
+      const sep = (b.s || []).map(([a, k, rows]) => `<li><b>${esc(who(a) || 'A justice')}</b>${/dissent|concur/i.test(a) || !KIND[k] ? '' : ` <span class="cw-kind">${KIND[k]}</span>`}${rows.map(quote).join('')}</li>`).join('');
+      slot.innerHTML = `<section class="court-words" aria-label="In the Court’s words"><h2>In the Court’s words <small>quoted from the opinion</small></h2>
+        <div class="prose-sm">${part('The question', b.q)}${part('The holding', b.h)}${part('The judgment', (b.j || []).filter((r, i) => !i || !/^It is so ordered/.test(r[0])))}${sep ? `<h3>Separate opinions</h3><ul class="cw-sep">${sep}</ul>` : ''}</div>
+        <p class="attrib">Sentences copied word for word from the opinion and chosen automatically; read them in context before relying on them. Text: Caselaw Access Project and supremecourt.gov (public domain).</p></section>`;
+    });
   }
   function aiBrief(el, c) {
     const dec = String(Math.floor((c.y || 0) / 10) * 10);
@@ -2758,6 +2786,7 @@
     if (c.s === 1) {   // listed from the Supreme Court Database only; Oyez has no record of it
       document.getElementById('case-live').innerHTML = `<p class="muted-line">This case is listed from the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener">Supreme Court Database</a> (Spaeth et al.), which records its name, citation, date and votes. No summary is available; read the opinion ${c.pdf ? 'in the <i>United States Reports</i> (Library of Congress) or ' : ''}on Justia.</p>`;
       headnotes(document.getElementById('case-live'), c);
+      courtWords(document.getElementById('case-live'), c);
       aiBrief(document.getElementById('case-live'), c);
       if (c.arg && !hasArgAudio(c)) document.getElementById('case-audio').innerHTML = '<p class="muted-line">No argument recording exists: the Court began recording oral arguments in October 1955.</p>';
       else if (hasArgAudio(c)) clAudio();
@@ -2780,8 +2809,8 @@
         d.question ? `<h2>Question</h2><div class="prose-sm">${htmlParas(d.question)}</div>` : '',
         d.conclusion ? `<h2>Conclusion</h2><div class="prose-sm">${htmlParas(d.conclusion)}</div>` : ''
       ].join('') || '<p class="muted-line">Oyez has no written summary for this case.</p>';
-      if (!d.facts_of_the_case && !d.conclusion) { headnotes(live, c); aiBrief(live, c); }
-      if (d.facts_of_the_case || d.conclusion) syllabusBeside(live, c);
+      if (!d.facts_of_the_case && !d.conclusion) { headnotes(live, c); courtWords(live, c); aiBrief(live, c); }
+      if (d.facts_of_the_case || d.conclusion) { syllabusBeside(live, c); courtWords(live, c); }
       live.insertAdjacentHTML('beforeend', '<p class="attrib">Summary text © Oyez (oyez.org), used under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>.</p>');
       statutify([app.querySelector('.article .abstract'), app.querySelector('.article .callout'), live]);
       // precedents named in Oyez's summary, plus Oyez's own related-case links

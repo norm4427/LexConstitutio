@@ -131,11 +131,90 @@ def check(res, text):
     return {'tags': out[:5]} if out else None
 
 
+# Third check, at publishing (Dec 22, 2026). A hand check of the live tags found the keyword too loose for constitutional doctrines:
+# "breach of contract" gave "contract clause", "district court" gave "apportionment", "removing a case" gave "removal power". For
+# these tags the case's sourced text must use the language of the doctrine itself, not just the keyword.
+STRICT = {
+    'contract clause': r"impair\w*.{0,60}(?:contract|obligation)|(?:obligation|contract).{0,60}impair|contracts? clause|obligations? of (?:a |the |such |any )?contracts?|article (?:i|1),? (?:§|section) ?10",
+    'confrontation clause': r'confrontation (?:clause|right|guarantee)|right (?:of|to) confront|(?:confront|confronted with)\b.{0,40}(?:witness|accuser)|sixth amendment.{0,120}(?:confront|cross-examin)',
+    'commerce clause': r'commerce clause|(?:interstate|foreign|regulat\w+(?: of)?) (?:and foreign |or foreign |and interstate )?commerce|commerce (?:among|between|with)|commerce power',
+    'taxing and spending': r'(?:power|authority|right) (?:of congress |of the united states )?(?:to|of) (?:lay |levy |impose )?(?:and collect )?tax|taxing power|spending (?:power|clause)|general welfare|direct tax|uniform throughout|apportion\w*.{0,40}(?:among the (?:several )?states|population)|apportionment|sixteenth amendment|conditions? (?:on|to) (?:the )?(?:receipt|grant)|excise',
+    'war powers': r"war powers?|power to (?:declare|wage|make) war|declaration of war|declare war|war[- ]?time|martial law|enemy (?:property|alien|national)|(?:conduct|prosecution|exigencies|emergency) of (?:the )?war|raise (?:and support )?armies",
+    'impeachment': r'impeachment (?:of|proceeding|trial|power|clause|by|and)|impeached (?:by|judge|president)|articles of impeachment',
+    'apportionment and redistricting': r"redistrict|gerrymander|reapportion|legislative district|congressional district|one[- ]person|(?:legislative|congressional|legislature|senate|house|seats|representat\w*).{0,60}apportion|apportion\w*.{0,60}(?:legislat|congressional|seats|representat|senate|population of the)",
+    'preemption and supremacy clause': r'pre-?empt|supremacy clause|supreme law of the land|supersed\w+.{0,60}state|state.{0,80}supersed|conflict\w* with (?:the )?(?:federal|act of congress)|occup\w+ the field',
+    'federalism and state sovereignty': r"federalis|sovereignty|sovereign (?:state|power|right|capacity)|powers? of the states?|state sovereign|reserved (?:to|powers)|dual sovereign|police power|state'?s? (?:police )?power",
+    'eleventh amendment and sovereign immunity': r'eleventh amendment|sovereign immunity|suits? against (?:a|the) (?:state|united states|sovereign)|immun\w+ from suit|consent(?:ed)? to be sued|sovereign is exempt',
+    'separation of powers': r'separation of powers|separate (?:branches|powers)|(?:legislative|executive|judicial) (?:power|function|branch|department)|encroach|co-?ordinate (?:branch|department)|delegat\w+.{0,40}(?:legislative|power)|article iii (?:court|judge)',
+    'nondelegation': r'delegat\w+.{0,80}(?:legislative|power|authority|congress)|(?:legislative|power|authority).{0,60}delegat|intelligible principle',
+    'appointments and removal power': r"appointments? clause|(?:inferior|principal) officer|officers? of the united states|removal (?:power|from office|of (?:an? |the )?(?:officer|commissioner|official))|power (?:to|of) (?:remov|appoint)\w*|remov\w+ (?:from|him from) office|removable (?:at|only|by)|advice and consent|removed .{0,40}by the president",
+    'executive power': r"executive (?:power|order|authority|branch|department|discretion|action)|(?:power|authority|discretion|order|proclamation) of the president|president'?s? (?:power|authority|proclamation|order)|presidential (?:power|authority|proclamation|order)s?|president (?:has|had|may|is|was|cannot|directed|ordered|proclaimed)",
+    'presidential immunity and privilege': r"(?:president\w*).{0,60}(?:immun|privilege)|(?:immun|privilege).{0,60}president|executive privilege",
+    'treaties and foreign affairs': r'treat(?:y|ies)\b(?! rock)|foreign (?:affairs|relations|policy|sovereign|state|nation|government|power)|international (?:law|agreement|convention)|law of nations|executive agreement',
+    'immigration and citizenship': r'immigra|citizenship|naturaliz|deport|expatriat|\baliens?\b|removal proceeding|noncitizen|chinese exclusion|asylum',
+    'judicial review': r"judicial review|review(?:able)? (?:by|in) (?:the )?courts?|power of (?:the |this |federal )?courts? to (?:review|declare|determine)|(?:court|courts|judiciary).{0,60}(?:declare|pronounce|hold|adjudge).{0,60}(?:unconstitutional|void|invalid)|standard of review|repugnant to the constitution",
+    'standing': r'\bstanding\b(?! (?:in|on|by|at|timber|committee|order|rule|master|near|there|upon|trees|army|alone|water|beside|over|between))|injury in fact|redressab|case or controversy',
+    'free speech': r"free(?:dom)? (?:of |of the )?(?:speech|expression)|first amendment|free speech|liberty of (?:speech|expression)|(?:abridg\w+).{0,40}speech|(?:symbolic|commercial|political|protected|hate) speech|picket",
+    'free press': r"(?:freedom|liberty) of (?:the |speech and of the |speech or of the |speech and )?press|free press|newspaper|prior restraint|\bpublish\w*|broadcast|the press\b|reporter'?s? privilege|libel",
+    'freedom of assembly and association': r'(?:freedom|right|rights|liberty|free) (?:of |to )?(?:peaceabl[ey] (?:to )?)?(?:assembl|associat)|associational|peaceabl[ey] (?:to )?assembl|expressive association|speech(?:,)? (?:and )?assembly',
+    'establishment clause': r'establishment clause|establishment of religion|establish\w* (?:a )?religion|excessive entanglement|church and state|anti-?establishment|religion clauses|religious (?:school|instruction|exercise|display|organization)',
+    'free exercise of religion': r'free exercise|religious (?:freedom|liberty|belief|practice|exercise|worship|land use|accommodation|objection)|freedom of (?:religion|worship|conscience)|conscientious object|religion clauses|exercise of (?:his |their |one\'s )?religio',
+    'second amendment': r'second amendment|(?:keep and )?bear arms|right to (?:keep|possess|carry) .{0,20}(?:arms|firearm|handgun)',
+    'exclusionary rule': r'exclusionary rule|(?:suppress\w*|exclu\w+|inadmissib\w+|admiss\w+|admitted).{0,120}(?:illegal|unlawful|unreasonable|search|seiz|fourth amendment|warrant)|(?:illegal|unlawful|unreasonable|search|seiz|fourth amendment|warrant).{0,120}(?:suppress|exclu|inadmissib)|fruits? of (?:the |an )?(?:poisonous|unlawful|illegal)',
+    'self-incrimination and miranda': r'self-?incriminat|incriminat|miranda|confession|interrogat|witness against himself|right to remain silent',
+    'right to counsel': r"right to (?:the )?(?:effective |appointed |assistance of |have (?:the )?(?:assistance of )?)?counsel|assistance of (?:\w+ )?counsel|sixth amendment|(?:without|denied|appoint\w*|waiv\w*|absence of|benefit of|effective|ineffective|no) (?:\w+ ){0,3}counsel|indigent.{0,60}counsel|gideon",
+    'jury trial': r"(?:trial by|right (?:to|of)(?: a)?(?: trial by)?|impartial|petit|grand) jury|jury trial|seventh amendment|juror|jury (?:selection|service|verdict|instruction)|waive\w* (?:a )?jury|submit\w* to (?:the|a) jury|question (?:of fact )?for the jury|exclu\w+ .{0,40}jur",
+    'cruel and unusual punishment': r'cruel (?:and|or) unusual|eighth amendment',
+    'death penalty': r'death (?:penalty|sentence)|capital (?:punishment|case|sentenc|murder|offense|crime)|sentence[d]? (?:him |them |petitioner )?to death|execution of (?:the )?(?:sentence of death|prisoner|petitioner)|sentence of death|punish\w* .{0,30}(?:by|with) death|electrocut|lethal injection',
+    'plea bargaining and sentencing': r'plea (?:bargain|agreement|of guilty|colloquy)|guilty plea|plead(?:s|ed|ing)? guilty|sentencing|pleas? of (?:guilty|nolo)|sentence[ds]? (?:to|imposed|of|was|for)|nolo contendere',
+    'substantive due process': r'due process|fundamental right|liberty (?:interest|of contract)|freedom (?:of|to) contract|liberty (?:secured|guaranteed|protected)',
+    'procedural due process': r'due process',
+    'incorporation of the bill of rights': r"incorporat\w+.{0,80}(?:fourteenth|bill of rights|amendment|against the states|doctrine)|(?:fourteenth amendment|bill of rights).{0,120}(?:incorporat|applicable to the states|applies to the states|against the states|enforceable)|(?:applicable|appl\w+|enforceable|made obligatory) (?:to|against|on|upon) the states (?:through|by|under|via)",
+    'race discrimination': r"\brac(?:e|ial|ially)\b|negro|\bcolored\b|african[- ]american|segregat",
+    'sex discrimination': r"sex (?:discrimination|stereotyp|classif)|gender|(?:basis|because|account|based on|reason) (?:of |on )?(?:\w+ )?sex\b|(?:women|female|male|men)\b.{0,120}(?:discriminat|equal|exclu|classif|differen)|(?:discriminat|equal|exclu|classif|differen)\w*.{0,120}(?:women|female|males?\b)|sexual harass|title ix",
+    'affirmative action': r'affirmative[- ]action|racial (?:preference|quota)|race[- ]conscious|preferential treatment|minority (?:set-aside|business)',
+    'school desegregation': r'desegregat|segregat\w*.{0,100}school|school.{0,100}segregat|dual school|unitary (?:school )?system',
+    'privacy and reproductive rights': r'right (?:to|of) (?:personal |marital )?privacy|abortion|contracept|reproductive|birth control|privacy (?:interest|right)',
+    'marriage and family': r'right to marry|marriage|parental|custody of|divorce|adoption|family (?:relation|law|integrity|life|court)|illegitima|child support|parent and child',
+    'takings clause': r'just compensation|eminent domain|condemnation|condemn(?:ed|ing)? .{0,40}(?:land|property|segment|tract)|takings?\b.{0,30}(?:clause|of (?:private )?property|without|of land)|private property.{0,40}(?:taken|taking)|inverse condemnation|regulatory taking|(?:taken|taking|property|land)\b.{0,60}public use',
+    'economic regulation': r'(?:rate|price|wage|economic|maximum|minimum|railroad|utility|utilities|commission).{0,40}(?:regulat|fix|order|rate|prescri|schedule)|regulat\w+.{0,60}(?:rate|price|wage|business|industry|charges|trade|utilit|economic)|interstate commerce commission|hours of labor|minimum wage|usury|rate[- ]making|reasonable(?:ness of)? rates|joint rates',
+    'antitrust': r'anti-?trust|sherman|clayton act|restraint of trade|monopol|price[- ]fixing|unfair competition',
+    'labor and unions': r"labor (?:union|relations|dispute|organization|practice|board|controversy|agreement|act|law)|trade union|unions?\b(?! pacific| of| soldier| forces| army| trust| bank| station| passenger| street| railway| ry| tank| oil| stock| canal)|collective[- ]bargaining|\bstrikes?\b|picket|bargain collectively",
+    'intellectual property': r'letters[- ]patent (?:no|for an? (?:new|improve)|granted to .{0,60}(?:invent|improve))|patent(?:ee|able|ability|ed (?:invention|article|process|machine|device|combination))|invention|infring|copyright|trade-?mark|reissue',
+    'civil rights statutes': r'civil rights|title (?:vii|ix|vi)\b|voting rights act|§+ ?198[1358]|americans with disabilities|fair housing|age discrimination in employment|42 u\. ?s\. ?c\. ?§+ ?(?:198|2000)',
+    'qualified immunity and section 1983': r'(?:qualified|good[- ]faith|official) immunity|§+ ?1983|section 1983|bivens',
+    'class actions and civil procedure': r'class[- ](?:action|certif|suit)|rules? of civil procedure|fed\. ?rules? ?civ|summary judgment|representative suit',
+    'campaign finance': r'campaign (?:finance|contribution|expend|expense|reform)|election campaign|political (?:contribution|expenditure|committee|action committee)|expenditure limit|(?:contribut|expend)\w+.{0,80}(?:campaign|candidate|election)|(?:campaign|candidate).{0,80}(?:contribut|expend)',
+    'public schools': r'public (?:\w+ ){0,3}schools?|school (?:district|board|official|authorit|prayer|children|teacher)|(?:students?|pupils?|teachers?).{0,80}school',
+    'slavery': r'\bslaves?\b|slavery|slave[- ]trade|emancipat|manumi|thirteenth amendment|fugitive (?:from (?:labor|service)|slave)|peonage|involuntary servitude',
+    'native american law': r"\bindians?\b(?! ?(?:ocean|corn|territory v))(?!apolis)|tribal|\btribes?\b",
+    'territories': r"territor(?:y|ies) (?:of|court|government|legislat|acquired|annexed|belonging)|territorial (?:court|government|legislature|supreme court|law|statute)|puerto rico|porto rico|philippine|hawaii|insular|(?:legislature|laws|court|courts|government) of the territory|ceded",
+    'admiralty and maritime': r'admiralty|maritime|\blibel(?:ed|ant|lant)?\b.{0,80}(?:vessel|ship|cargo|steam)|collision.{0,60}(?:vessel|ship|steam|schooner|barge|tug)|seam[ae]n|charter-?party|salvage|bottomry|jones act|prize',
+    'military and national security': r'court[s]?[- ]martial|military (?:service|tribunal|commission|personnel|court|justice|officer|reservation|base|occupation|authorit|law|installation)|armed (?:forces|services)|national security|selective service|draft(?:ee| board|ed into)|classified information|subversive|espionage|enlist|\barmy\b|\bnavy\b|communist',
+}
+STRICT = {k: re.compile(v, re.I | re.S) for k, v in STRICT.items()}
+
+
+def fits(tag, text):
+    """True when the case's sourced text uses the language of the tag's doctrine."""
+    return tag not in STRICT or bool(STRICT[tag].search(re.sub(r'\s+', ' ', (text or '').replace('’', "'"))))
+
+
 def publish():
     st = json.load(open(P, encoding='utf-8')) if os.path.exists(P) else {}
-    out = {k: v['tags'] for k, v in st.items() if v and len(v.get('tags', [])) >= 2}
-    open('docs/data/case-tags.js', 'w', encoding='utf-8').write('window.CASE_TAGS=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';')
-    print(len(out), 'cases published of', len(st), 'tagged')
+    C = {c['id']: c for c in load_js('docs/data/scotus.js')['cases']}
+    out, dropped = {}, 0
+    for k, v in st.items():
+        tags = (v or {}).get('tags', [])
+        if len(tags) < 2 or k not in C:          # one lone tag is not published: too often a passing mention
+            continue
+        text = case_text(C[k])
+        keep = [t for t in tags if fits(t[0], text)]
+        dropped += len(tags) - len(keep)
+        if keep:
+            out[k] = keep
+    open('docs/data/case-tags.js', 'w', encoding='utf-8', newline='\n').write('window.CASE_TAGS=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';')
+    print(len(out), 'cases published of', len(st), 'tagged;', dropped, 'tags dropped by STRICT')
 
 
 def main():

@@ -470,6 +470,9 @@ def do_group(a):
         out.append({'id': 'sp' + str(rep['id']), 'q': rep['v']['q'], 'kind': kinds.most_common(1)[0][0], 'sides': sides,
                     'sc': sorted(sc), 'how': {x: how[x] for x in sorted(sc) if x in how}, 'pd': pd, 'd': max(ys) if ys else '', 'k': sorted({k for s in g for k in s['r'].get('k', [])}),
                     'cn': int(any(s['r'].get('cn') for s in g)), 'ds': ds})
+    with open(os.path.join(ROOT, 'data', 'split_exclude.json'), encoding='utf-8') as f:   # entries read by hand
+        hand = json.load(f)
+    out = [{**x, **hand['fix'].get(x['id'], {})} for x in out if x['id'] not in hand['ids']]
     out.sort(key=lambda x: (bool(x['sc']), not x['pd'], -int(x['d'] or 0), -len(x['ds'])))
     doc = {'updated': time.strftime('%Y-%m-%d'), 'n': len(out), 'read': len(llm), 'flagged': len(rows),
            'src': 'Computed from the published opinions of the federal courts of appeals (CourtListener bulk data, Free Law Project); '

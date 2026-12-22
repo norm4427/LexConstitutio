@@ -21,7 +21,7 @@ const WANT = [
   ['yelling fire in a crowded theater', 'Threats'], ['flag burning', 'Protest'], ['is tiktok ban legal', 'Social media'], ['can the government censor social media', 'Social media'],
   ['eminent domain', 'Eminent domain'], ['civil forfeiture', 'Fines and taking'], ['police took my cash', 'Fines and taking'], ['double jeopardy', 'tried twice'],
   ['right to remain silent', 'remain silent'], ['pleading the fifth', 'remain silent'], ['right to a lawyer', 'right to a lawyer'], ['transgender athletes', 'Transgender'],
-  ['nationwide injunctions', 'Nationwide'], ['student loan forgiveness', 'Major questions'], ['obamacare mandate', 'Congress can regulate'],
+  ['nationwide injunctions', 'Nationwide'], ['student loan forgiveness', 'Major questions'], ['obamacare mandate', 'health insurance mandate'], ['can they force me to buy health insurance', 'health insurance mandate'],
   ['sanctuary cities', 'Sanctuary'], ['can states ignore federal law', 'Federal law against'], ['can Texas secede', 'Secession'], ['Citizens United money in politics', 'Money in politics'],
   ['gerrymandering', 'Gerrymandering'], ['can felons vote', 'Voting'], ['voter ID laws', 'Voting'], ['stop and frisk', 'Stop and frisk'], ['geofence warrants', 'Tracking'],
   ['vaccine mandates', 'vaccines'], ['book bans', 'Speech at school'], ['teacher fired for facebook post', 'government employees'], ['separation of church and state', 'Church and state'],

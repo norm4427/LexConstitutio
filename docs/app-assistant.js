@@ -184,12 +184,14 @@
     return out;
   }
   const TOPIC = { w: 0.3, floor: 0.6, lift: 1.6 };
-  const topic = q => { const b = window.LexPlain && window.PLAIN_TOPICS ? LexPlain._find(PLAIN_TOPICS, q) : null; return b && b.t; };
+  // a model name on its own ("AR-15") asks for the passages that name it, so it brings in no topic words
+  const lone = q => { const t = tok(q); return t.length === 1 && MODEL_TERMS.has(t[0]); };
+  const topic = q => { const b = !lone(q) && window.LexPlain && window.PLAIN_TOPICS ? LexPlain._find(PLAIN_TOPICS, q) : null; return b && b.t; };
   const GENERIC = new Set('united states state america american people city county board commission department co inc company corp corporation ex rel parte re matter of v'.split(' '));
   const NAME_IDF = 4.5;
-  const KIND_W = { c: 1.0, n: 1.15, k: 1.1, f: 0.8, o: 0.75, s: 0.95, a: 0.85 };
-  const GROUP = { c: 'cases', n: 'commentary', k: 'commentary', a: 'articles', f: 'founding', o: 'founding', s: 'statutes' };
-  const GROUPS = [['', 'All'], ['cases', 'Cases'], ['commentary', 'Commentary'], ['articles', 'Articles'], ['founding', 'Founding'], ['statutes', 'Statutes']];
+  const KIND_W = { c: 1.0, n: 1.15, k: 1.1, f: 0.8, o: 0.75, s: 0.95, a: 0.85, r: 0.85, p: 0.75 };
+  const GROUP = { c: 'cases', n: 'commentary', k: 'commentary', a: 'articles', f: 'founding', o: 'founding', s: 'statutes', r: 'commentary', p: 'splits' };
+  const GROUPS = [['', 'All'], ['cases', 'Cases'], ['commentary', 'Commentary'], ['splits', 'Circuit splits'], ['articles', 'Articles'], ['founding', 'Founding'], ['statutes', 'Statutes']];
   const HOLD_RX = /\b(hold|held|holding|holdings|rule|ruled|ruling|decide|decided|decision)\b/i;
   const RECENT_RX = /\b(back|still|today|now|current(ly)?|recent(ly)?|modern|revived?|revival|good law)\b/i;
   const FOUND_RX = /\b(original|originalism|originalist|founders?|framers?|founding|ratifi\w*|federalist|madison|hamilton|1787|1791)\b/i;
@@ -279,12 +281,15 @@
           byDoc.set(di, lst);
         });
       }
+      const askSplit = /\b(circuits?|appeals courts?|courts of appeals)\b.*\b(split|disagree\w*|divided?|conflict\w*|differ\w*)\b|\b(circuit )?split (on|over|about|among|between)\b/i.test(q);
       const res = [];
       for (const [di, lst] of byDoc) {
         const d = M.docs[di];
         let s = base.get(di);
         s *= KIND_W[d.k] * (lead.get(di) || 1);
         if ((d.k === 'f' || d.k === 'o') && founding) s *= 1.35;
+        if (d.k === 'p' && askSplit) s *= 3;
+        if (d.k === 'r' && d.r[3] < THIS_YEAR - 7) s *= 0.8;   // the law in an old report may have moved on
         let c = null;
         if (d.k === 'c') {
           c = M.cases.get(d.r[0]);
@@ -330,7 +335,7 @@
         res.splice(i + 1, 0, r);
         i++;
       }
-      return { q, terms, found, res, hold, recent, founding, n: touched.length, bestCase, sem: sem || null, lead: tp && !bestCase ? tp.c.filter(c => !c[4]).map(c => M.caseDi.get(c[0])).filter(x => x != null) : [] };
+      return { q, terms, found, res, askSplit, hold, recent, founding, n: touched.length, bestCase, sem: sem || null, lead: tp && !bestCase ? tp.c.filter(c => !c[4]).map(c => M.caseDi.get(c[0])).filter(x => x != null) : [] };
     });
   }
 
@@ -350,6 +355,8 @@
     if (k === 'k') return { title: d.r[1], meta: 'The Constitution and the Constitution Annotated', href: '#/corner/constitution?c=' + encodeURIComponent(d.r[0]), kind: 'Clause' };
     if (k === 'f') return { title: d.r[1], meta: [d.r[2], d.r[3]].filter(Boolean).join(' · '), href: '#/library/federalist/' + d.r[0], kind: 'Founding' };
     if (k === 'o') return { title: d.r[1], meta: "Originalist's Corner" + (d.r[3] ? ' · ' + d.r[3] : ''), href: '#/corner/' + d.r[0].split('|')[0], kind: 'Founding' };
+    if (k === 'r') return { title: d.r[1], meta: ['Congressional Research Service', d.r[2] && core().fmtDate(d.r[2])].filter(Boolean).join(' · '), href: '#/library/crs/' + d.r[0], kind: 'Report', year: d.r[3] };
+    if (k === 'p') return { title: d.r[1], meta: '', href: '#/split/' + d.r[0], kind: 'Circuit split' };
     if (k === 's') return { title: d.r[1], meta: 'Statute', href: '#/statutes/' + d.r[0], kind: 'Statute' };
     return { title: d.r[0], meta: '', href: '#/', kind: '' };
   }
@@ -392,14 +399,18 @@
   }
 
   /* ------------------------------------------------------------ "What the sources say": quoted sentences only */
-  function authority(lab, S) {
+  const THIS_YEAR = new Date().getFullYear();
+  function authority(lab, S, d) {
+    if (d && d.k === 'r' && d.r[3] < THIS_YEAR - 5) return 0;   // an older report is listed with its date, not quoted as the answer
     if (isAI(lab)) return 0;                       // the answer quotes only human-written sources
     if (/^The question|^The facts|^Title|^Abstract/.test(lab)) return 0;   // questions aren't answers; scholars' abstracts are listed, not quoted
     if (/^Holding · supremecourt/.test(lab)) return 1.35;
+    if (/^(Holding|Judgment|Key passage) · Opinion of the Court/.test(lab)) return 1.25;
     if (/^Summary · Oyez/.test(lab)) return 1.3;
     if (/^Ruling/.test(lab)) return 1.2;
     if (/^Syllabus/.test(lab)) return 1.1;
     if (/Constitution Annotated/.test(lab)) return 1.15;
+    if (/^CRS report/.test(lab)) return 1.0;
     if (/^Text · Constitution/.test(lab)) return 1.0;
     if (/^Headnotes/.test(lab)) return 0.6;
     if (/Federalist|Originalist/.test(lab)) return S.founding ? 0.9 : 0.35;
@@ -407,7 +418,9 @@
     return 0.6;
   }
   const SKIP_SENT = /\b(writing for|delivered the|opinion of the court)\b.{0,60}\b(reversed|affirmed|vacated|remanded)\.?$/i;
-  const okSentence = s => !(s.length < 40 || s.length > 700 || /\?$/.test(s) || SKIP_SENT.test(s));
+  // headnotes scanned from old volumes can hold stray marks; a passage with them is listed but not quoted as the answer
+  const garbled = s => /[a-z]['’](?!(?:s|t|re|ve|ll|d|m)\b)[A-Za-z]{2}|['’] ?\. ?-|,,|[a-z]-[a-z]+ ['’]|\s-\.|[a-z][A-Z][a-z]+ [a-z]+ [A-Z]?[a-z]*’ \./.test(s) && !/\b[DO]['’][A-Z]/.test(s);
+  const okSentence = s => !(garbled(s) || s.length < 40 || s.length > 700 || /\?$/.test(s) || SKIP_SENT.test(s));
   function answer(S, top, T) {
     const want = new Map(S.found.map(([t, w, idf]) => [t, w * idf]));
     const totalW = [...want.values()].reduce((a, b) => a + b, 0) || 1;
@@ -419,7 +432,7 @@
       // a sentence about the top document (or the case the query names, or the case that overruled it) need not repeat its name
       const tw = rank === 0 || r.via != null || (S.bestCase && r.d.r[0] === S.bestCase) ? new Set(tok(info(r).title)) : new Set();
       for (const pid of r.pids) {
-        const lab = M.labels[M.L[pid]], au = authority(lab, S);
+        const lab = M.labels[M.L[pid]], au = authority(lab, S, r.d);
         if (!au || !T[pid]) continue;
         for (const s of sentences(T[pid])) {
           if (!okSentence(s)) continue;
@@ -450,7 +463,7 @@
       let b = null;
       for (const pid of r.pids) {
         const lab = M.labels[M.L[pid]], au = authority(lab, S);
-        if (au < 1.2 || !T[pid]) continue;
+        if (au < 1.1 || !T[pid]) continue;
         for (const s of sentences(T[pid])) {
           if (!okSentence(s)) continue;
           const ws = new Set(tok(s));
@@ -517,7 +530,7 @@
   function head(q) {
     return `<div class="page-head ra-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Research assistant</span></div>
       <h1>Research assistant</h1>
-      <p class="ra-sub">Ask a question about constitutional law. The answer is built only from this site's sources (Supreme Court summaries, the <i>Constitution Annotated</i>, law review abstracts, founding-era texts), quoted and linked. It does not chat or write text of its own. Not legal advice.</p>
+      <p class="ra-sub">Ask a question about constitutional law. The answer is built only from this site's sources (Supreme Court summaries, the <i>Constitution Annotated</i>, law review abstracts, CRS reports, circuit splits, founding-era texts), quoted and linked. It does not chat or write text of its own. Not legal advice.</p>
       <form class="ra-form" id="ra-form" role="search"><input class="input" id="ra-q" type="search" value="${esc(q)}" placeholder="e.g. Can the president fire agency heads?" aria-label="Your question" autocomplete="off" enterkeyhint="search"><button class="btn btn-primary" type="submit">Ask</button></form>${modeSwitch()}</div>`;
   }
   function bind() {
@@ -687,9 +700,13 @@
           <ol class="ra-quotes">${ans.map((a, i) => {
             const I = info(a.r), n = num.get(a.r.di);
             const check = a.r.d.k === 'c' ? `<span class="ra-cite" data-ra-check="${i}"></span>` : '';
-            return `<li><q>${marker(a.s, S.terms)}</q> <span class="ra-cite"><a href="#ra-r${n}" data-jump="${n}">[${n}]</a> <a href="${esc(I.href)}">${esc(I.title)}</a>${I.year && a.r.d.k === 'c' ? ' (' + esc(I.year) + ')' : ''} · ${esc(a.lab)}</span>${check}${a.r.d.k === 'c' ? '' : overNames(a.s).map(o => `<p class="ra-flag sm">⚠ ${esc(o[2])}: ${overNote({ r: [o[1]] })}</p>`).join('')}</li>`;
+            return `<li><q>${marker(a.s, S.terms)}</q> <span class="ra-cite"><a href="#ra-r${n}" data-jump="${n}">[${n}]</a> <a href="${esc(I.href)}">${esc(I.title)}</a>${I.year && (a.r.d.k === 'c' || a.r.d.k === 'r') ? ' (' + esc(I.year) + ')' : ''} · ${esc(a.lab)}</span>${check}${a.r.d.k === 'c' ? '' : overNames(a.s).map(o => `<p class="ra-flag sm">⚠ ${esc(o[2])}: ${overNote({ r: [o[1]] })}</p>`).join('')}</li>`;
           }).join('')}</ol>
           <p class="ra-fine">Quoted word for word from the numbered sources below and picked by matching your words; read them in context before relying on them. Not legal advice.</p></section>`;
+      } else if (S.askSplit && S.res.length && S.res[0].d.k === 'p') {
+        const I = info(S.res[0]);
+        ansHtml = `<section class="ra-answer"><h2>What the sources say</h2><p>The closest circuit split on the site: ${esc(I.title)}</p><p>${esc(T[S.res[0].pid] || '')}</p><p><a class="btn btn-ghost btn-sm" href="${esc(I.href)}">Open the split</a></p>
+          <p class="ra-fine"><span class="ra-ai">AI-generated</span> The question and sides were written by a language model from the opinions. The split’s page quotes them.</p></section>`;
       } else if (S.res.length) {
         ansHtml = `<section class="ra-answer ra-none"><h2>What the sources say</h2><p>None of the site's sources answers this directly. The closest passages are below; try other words, or a case or clause name.</p></section>`;
       }

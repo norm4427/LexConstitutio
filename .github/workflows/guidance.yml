@@ -1,0 +1,54 @@
+# Agency guidance (#/code/guidance): every Tuesday, asks the Federal Register API for the documents of this year and last,
+# rebuilds docs/data/guidance/ and commits it when something changed. Earlier years come from the Actions cache.
+name: Agency guidance
+on:
+  schedule:
+    - cron: '35 11 * * 2'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: guidance
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/guidance
+          key: guidance-raw-${{ github.run_id }}
+          restore-keys: guidance-raw-
+      - name: Build
+        run: |
+          python -m unittest tests.test_guidance
+          before=$(python -c "import json;s=open('docs/data/guidance/index.js',encoding='utf-8').read();print(len(json.loads(s[s.index('=')+1:].rstrip().rstrip(';'))['rows']))")
+          python -u scripts/build_guidance.py
+          # a short answer from the API must not empty the page
+          python -c "import json,sys;s=open('docs/data/guidance/index.js',encoding='utf-8').read();n=len(json.loads(s[s.index('=')+1:].rstrip().rstrip(';'))['rows']);print(n,'documents, was',$before);sys.exit(n<$before*0.99)"
+      - uses: actions/cache/save@v4      # also after a failure, so the next run goes on from the years already read
+        if: always()
+        with:
+          path: data/raw/guidance
+          key: guidance-raw-${{ github.run_id }}
+      - name: Publish
+        run: |
+          git config user.name 'Lex Constitutio refresh'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cp -r docs/data/guidance /tmp/guidance
+          for try in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            rm -rf docs/data/guidance && cp -r /tmp/guidance docs/data/guidance
+            [ -n "$(git status --porcelain docs/data/guidance)" ] || { echo "Nothing new"; exit 0; }
+            sh scripts/stamp.sh code
+            git add docs/data/guidance docs/index.html
+            git commit -qm "Agency guidance: weekly refresh"
+            git push -q origin HEAD:main && exit 0
+            sleep 20
+          done
+          exit 1

@@ -34,7 +34,7 @@
     return (window.CASE_INDEX ? Promise.resolve() : loadScript('data/caseindex.js')).then(fromIndex);
   }
   // the summary with its source, strongest first: the Court's own holding, Oyez, the reporter's syllabus or headnotes, an AI brief
-  const RANK = [['Holding', 'supremecourt.gov'], ['Summary', 'Oyez'], ['Ruling', 'Oyez'], ['Syllabus'], ['Headnotes'], ['Holding', 'AI-generated brief'], ['The question']];
+  const RANK = [['Holding', 'supremecourt.gov'], ['Summary', 'Oyez'], ['Ruling', 'Oyez'], ['Syllabus'], ['Headnotes'], ['Holding', 'Opinion of the Court (its own words)'], ['Judgment'], ['Holding', 'AI-generated brief'], ['The question']];
   function summary(id, y) {
     const d = Math.floor(y / 10) * 10;
     if (!y) return Promise.resolve(null);

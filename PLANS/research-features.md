@@ -13,6 +13,10 @@ Out of scope: anything marked Codex, Antigravity or Duet in ops/Storyboard.txt, 
   58 of 60 questions get a good source in the top five (was 50); a few of the patterns were added after seeing misses: Dec 22.
 - Connected statutes: act names beside the Code sections a decision cites, defined terms marked in section text with
   their definitions, and 60 more names in act search (FOIA, Clean Water Act, Hobbs Act): Dec 22.
+- Agency guidance: 9,700 documents since 1994, each labelled by what it says about its own force
+  (`#/code/guidance`, PLANS/agency-guidance.md): Dec 22.
+- Assistant sources: 868 circuit splits (labelled AI-generated), 176 CRS reports with dates (older than five years: listed,
+  not quoted) and whole sentences that later opinions quote. Headnotes with scanning slips are no longer quoted: Dec 22.
 
 ## To build, ranked
 Search and assistant accuracy
@@ -21,12 +25,12 @@ Search and assistant accuracy
 3. Terms and connectors typed in the main search box go to opinion search with their meaning explained.
 4. Assistant test set. Fifty graded questions, a score per change, and fixes for the misses (recent decisions first,
    overruled law labelled, a plain "nothing on the site answers this").
-5. Assistant sources: circuit splits, CRS reports, act and U.S. Code sections as things it can quote.
+5. Assistant sources, second round: act and U.S. Code sections, agency guidance, and key passages completed to whole
+   sentences from the opinion (only 340 are whole now; a clause cut from a sentence can say the opposite of the holding).
 6. "Why this result": which words matched and where, on tap.
 7. Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
-10. Agency guidance, each document labelled binding or not.
 11. Notes of decisions by subsection for the most-cited sections.
 12. Court decisions that set aside a rule, on the rule's history.
 13. Subsection links and ranges ("subsections (b) through (d)") checked and fixed across the Code.

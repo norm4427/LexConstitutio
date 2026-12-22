@@ -7,7 +7,10 @@ Everything comes from data already on the site, each passage keeping the source 
              clause texts in docs/data/constitution.js
   articles   site-data/articles/articles.js titles + abstracts (real abstracts; else the labelled AI abstract or AI "argues" line)
   founding   docs/data/library-federalist.js paragraphs, docs/data/corner.js passages (Originalist's Corner)
+             docs/data/key-passages/*.js adds the sentences of majority opinions that later decisions quote most
   statutes   docs/data/statutes.js summaries (Wikipedia)
+  reports    docs/data/crs-legal.js, the summaries of CRS legal reports (public domain)
+  splits     docs/data/splits.js, each circuit split's question and sides (written by a model from the opinions: labelled)
 
 Output (lazy-loaded by the page; a query downloads only what it needs):
   rs/meta.js        window.RS_META: documents, passage labels, overruled flags, tokenizer lists
@@ -96,6 +99,10 @@ def fnv(s):
     return h
 
 
+WHOLE = re.compile(r'^[“"]?[A-Z].*[.?!][”"]?$', re.S)   # a quotation that is a sentence, not a clause cut from one
+SCAN = re.compile(r"[a-z]-(on|a|the|of|in)\b|\s-\w|\w'(?!s\b|t\b|re\b|ve\b|ll\b|d\b)[a-z]{2}|\ban' ")   # scanning slips
+
+
 def strip_tags(s):
     s = re.sub(r'<[^>]+>', '', s or '')
     return re.sub(r'\s+', ' ', s.replace('&amp;', '&').replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"')
@@ -168,6 +175,10 @@ def main():
         if c and c[0] not in overruled:
             by = (r.get('by') or [[None, '', '', 0]])[0]
             overruled[c[0]] = [by[0], by[1], by[2], by[3], r.get('k') or 'Repudiated']
+    kp = {}
+    for f in glob.glob(os.path.join(D, 'key-passages', '*.js')):
+        t = open(f, encoding='utf-8').read()
+        kp.update(json.JSONDecoder().raw_decode(t[t.index(',{') + 1:])[0])
     ncase = 0
     for cid in sorted(set(cs) | set(ab), key=lambda k: (-(cinfo.get(k, [0] * 6)[5] or 0), k)):
         r = cinfo.get(cid)
@@ -188,6 +199,9 @@ def main():
                 ps.append(('Holding · AI-generated brief', b['holding'].strip(), None, None))
             for c in chunks(b.get('reasoning') or '', most=2):
                 ps.append(('Reasoning · AI-generated brief', c, None, None))
+        # only the Court's own opinion, and only whole sentences: a clause cut from one can say the opposite of what the Court held
+        for q in [q for q in (kp.get(cid) or {}).get('q', []) if q[4][0] == 'majority' and len(q[0]) >= 60 and WHOLE.match(q[0].strip()) and not SCAN.search(q[0])][:4]:
+            ps.append(('Key passage · Opinion of the Court (its own words)', q[0].strip(), None, None))
         add_doc('c', cid, r[1], r[3], [r[2], pct(r[5]), overruled.get(cid)], ps)
         ncase += 1
 
@@ -256,6 +270,19 @@ def main():
         if (s.get('blurb') or '').strip():
             add_doc('s', s['id'], s['n'] + ((' (' + s['wiki']['title'] + ')') if (s.get('wiki') or {}).get('title') else ''),
                     0, None, [('Summary · Wikipedia', s['blurb'].strip(), None, None)])
+
+    # ---------------------------------------------------------------- CRS reports and circuit splits
+    for r in load(os.path.join(D, 'crs-legal.js'))['reports']:
+        ps = []
+        for para in r.get('summary') or []:
+            for c in chunks(strip_tags(para), cap=1000, most=3):
+                ps.append(('CRS report · Congressional Research Service', c, None, None))
+        add_doc('r', r['id'], r['title'], int(r['date'][:4]), r['date'], ps)
+    AND = lambda a: a[0] if len(a) == 1 else ', '.join(a[:-1]) + ' and ' + a[-1]
+    court = lambda c: {'cadc': 'D.C.', 'cafc': 'Federal'}.get(c) or {'1': '1st', '2': '2d', '3': '3d'}.get(c[2:], c[2:] + 'th')
+    for x in load(os.path.join(D, 'splits.js'))['s']:
+        sides = ['%s Circuit%s: %s' % (AND([court(c) for c in v['c']]), '' if len(v['c']) == 1 else 's', v['p'].strip()) for v in x['sides'] if v.get('c')]
+        add_doc('p', x['id'], x['q'], int(x['d'][:4]) if x.get('d') else 0, None, [('Circuit split · AI-generated from the opinions', ' '.join(sides), None, None)])
 
     # ---------------------------------------------------------------- articles (title and journal come from articles.js in memory)
     arts = load(os.path.join(ROOT, 'site-data', 'articles', 'articles.js'))['articles']
@@ -328,7 +355,7 @@ def main():
         write('t-%d.js' % (k // PER_TEXT), 'window.RST=window.RST||{};RST[%d]=%s;' % (k // PER_TEXT, json.dumps(texts[k:k + PER_TEXT], ensure_ascii=False, separators=(',', ':'))))
     # documents by kind, in passage order; case names, citations and years come from caseindex.js, article titles from
     # articles.js (both already loaded by the site's search), so only keys and passage counts are stored for them
-    G = collections.OrderedDict((k, []) for k in 'cnkfosa')
+    G = collections.OrderedDict((k, []) for k in 'cnkfosrpa')
     O = {}
     for d in docs:
         kind, key, title, year, p0, np = d[:6]
@@ -337,7 +364,7 @@ def main():
             G['c'].append([key, np])
             if extra and extra[2]:
                 O[key] = extra[2]
-        elif kind in 'nfo':
+        elif kind in 'nfor':
             G[kind].append([key, title, extra or '', year, np])
         elif kind == 'a':
             G['a'].append([key, np])

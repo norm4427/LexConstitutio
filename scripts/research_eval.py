@@ -7,6 +7,7 @@ Mirrors the scoring in docs/app-assistant.js (keep the two in step) so ranking c
 import collections, glob, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_research_index as B
+import time
 import build_plain_topics as PT
 
 D = B.D
@@ -39,7 +40,7 @@ EXPAND = {'fire': ['removal', 'remove'], 'fired': ['removal'], 'firing': ['remov
           'child': ['juvenile', 'minor'], 'children': ['juvenile', 'minor'], 'teen': ['juvenile'], 'teenager': ['juvenile'],
           'sixteen': ['juvenile'], 'seventeen': ['juvenile'], 'kid': ['juvenile', 'minor'], 'insurance': ['mandate'],
           'sex': ['gender'], 'women': ['gender', 'sex'], 'woman': ['gender', 'sex'], 'cruel': ['punishment']}
-KIND_W = {'c': 1.0, 'n': 1.15, 'k': 1.1, 'f': 0.8, 'o': 0.75, 's': 0.95, 'a': 0.85}
+KIND_W = {'c': 1.0, 'n': 1.15, 'k': 1.1, 'f': 0.8, 'o': 0.75, 's': 0.95, 'a': 0.85, 'r': 0.85, 'p': 0.75}
 _meta = None
 
 
@@ -107,7 +108,7 @@ TOPIC_W, TOPIC_FLOOR, TOPIC_LIFT = 0.3, 0.6, 1.6
 _tp = None
 def topic(q):
     global _tp
-    if '--no-topics' in sys.argv:
+    if '--no-topics' in sys.argv or B.tok(q) in (['ar15'], ['ak47'], ['m16'], ['b52'], ['k12']):   # a model name on its own
         return None
     if _tp is None:
         _tp = PT.load('plain-topics.js')
@@ -193,6 +194,8 @@ def search(q, k=10, sem=None, beta=0.6):
     for di, (s, pid) in base.items():
         kind, r, p0, np = m['docs'][di]
         s *= KIND_W[kind] * lead.get(di, 1)
+        if kind == 'r' and r[3] < int(time.strftime('%Y')) - 7:
+            s *= 0.8
         if kind == 'c':
             c = m['ci'].get(r[0])
             pc = 0.7 if c and not c[5] and c[3] >= 2018 else pctl((c[5] if c else 0) or 0)   # impact data stops about 2020
