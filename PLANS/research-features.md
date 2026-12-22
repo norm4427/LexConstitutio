@@ -44,7 +44,8 @@ Statutes and agencies
 Connections
 14. DONE (Dec 22): split, circuit and doctrine pages list their cases, statutes and doctrines themselves; each CRS report page lists the Supreme Court cases it cites (docs/data/crs-cases.js, from build_connected.py).
 15. WITH the administrative law thread since Dec 22. Agency decisions (GAO, immigration, labor) as sources in the panel and on Code sections.
-16. SHIPPED Dec 22 (Citations tab). "Cases cited together with this one", ranked so that famous cases don't drown the rest.
+16. SHIPPED Dec 22 (Citations tab), with "Cites the same cases" beside it: of 13,642 suggested pairs 74% share a hand-made doctrine page
+    (cited together: 76%), and it covers 212 of the 232 decisions since 2023, against 34. "Cases cited together with this one", ranked so that famous cases don't drown the rest.
 17. SHIPPED Dec 22 for the 2,437 most-cited Code sections, clauses and doctrines (left: regulations). Hover previews for statutes, regulations, clauses and splits, as cases have now.
 
 Case research
