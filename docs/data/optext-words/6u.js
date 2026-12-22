@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["6u"]="06u 3,257,28z,2ch,2d3 2,2hf,3pryhg06iurpwkh9lvwd,3vlghqwldosodfhphqwlqwkhorfnhg9lvwd,2ing,3t,2m,2nder,3ited 2,3just,2p8,3on,2qk,2r 3,2s6,2u,2z6 4";

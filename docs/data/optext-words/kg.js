@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["kg"]="0kg cr,22 2,3mm,52,245,288,2a,3a 10,3inst,2b 10,2cc,4c,2e,2f,2g b,39,2l,33ekge,3a 2,3hjd,2m,3m,2n,2o 2,2pa,3f,2ree,3o,4un,6d,2s g,3g,2ta,3m,2v,2w8,3b";

@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["bx"]="0bx q,219,220,23,24 2,26,3y,27,2act,3tcheobd,2c,2d,2iefs,3ii 2,3rden 2,4eau,2l 2,2ndge,2qite,2v7,2xrden,3t 2,2ycontin";

@@ -14,9 +14,10 @@
    Order, tightest first: OR, /n, /s, /p, AND, NOT (as Westlaw orders them). Upper-case AND, OR and NOT are operators; in
    lower case they are ordinary words.
 
-   Retrieval still runs through the ranked index (LexText.search) on the terms the query needs, and every candidate's text is
-   then checked against the whole expression here (match()), so only true matches are shown. The checked set is the ranked
-   candidates, so a match far down the ranking can be missed; the results page says how many opinions were checked.
+   Which opinions to read: plan() intersects and joins the index's word lists the way the expression says, which gives every
+   opinion that can match (LexText.bool, app-search-text.js). A list is cut at 2,500 opinions for the 1 word in 170 that is very
+   common, so an expression that rests only on such words has no complete set; then the ranked candidates are read instead
+   and the results page says so. Every candidate's text is checked against the whole expression (locate()).
    Pure functions; exported as window.LexBool. */
 (function () {
   'use strict';
@@ -141,7 +142,7 @@
       }
       const w = fold(t).replace(/[^a-z0-9]/g, '');
       prev = w;
-      if (w) out.push([w, sent]);
+      if (w) out.push([w, sent, m.index, m.index + t.length]);
     }
     return out;
   }
@@ -197,7 +198,71 @@
     }
     return [];
   }
+  // the expression's terms outside any NOT
+  function positive(ast) {
+    const out = [];
+    (function walk(n, neg) { if (n.t === 'term') { if (!neg) out.push(n); return; } walk(n.a, neg); walk(n.b, neg || n.t === 'not'); })(ast, false);
+    return out;
+  }
+  /* The paragraph (of texts) that shows the match best and the places to mark in it: {at, marks: [[start, end], ...]}, or null
+     when the opinion doesn't match. */
+  function locate(ast, texts) {
+    const D = texts.map(paragraph), H = hits(ast, D);
+    if (!H.length) return null;
+    const T = positive(ast).map(n => termHits(n, D));
+    const inside = (h, whole) => T.map(l => l.filter(x => x[0] === h[0] && (whole || x[2] >= h[2] && x[3] <= h[3]))).filter(l => l.length);
+    let best = null;
+    const seen = new Map();
+    for (const h of H) {
+      if (!seen.has(h[0])) seen.set(h[0], inside(h, true).length);
+      const near = h[3] > h[2] && T.length > 1 ? inside(h).length : 0;
+      const v = [near, seen.get(h[0]), -(h[3] - h[2])];
+      if (!best || v[0] > best.v[0] || v[0] === best.v[0] && (v[1] > best.v[1] || v[1] === best.v[1] && v[2] > best.v[2])) best = { h, v };
+    }
+    const P = D[best.h[0]];
+    let sets = inside(best.h);
+    if (sets.length < 2) sets = inside(best.h, true);
+    const marks = sets.flatMap(l => l.slice(0, 4)).map(x => [P[x[2]][2], P[x[3]][3]]).sort((a, b) => a[0] - b[0]);
+    return { at: best.h[0], marks: marks.filter((m, i) => !i || m[0] >= marks[i - 1][1]).slice(0, 8) };
+  }
+
+  /* ------------------------------------------------------------ every opinion that can match */
+  // the words of the index a term with ! or * stands for: rows are [word, opinions]
+  function expand(n, rows) {
+    const last = n.w[n.w.length - 1];
+    const rx = new RegExp('^' + last.replace(/\*/g, '[a-z0-9]') + (n.root ? '[a-z0-9]*' : '') + '$');
+    return rows.filter(r => rx.test(r[0]));
+  }
+  /* plan(ast, words): words(term) -> [{docs: Set, whole: bool} or null (a word the index leaves out)] for each word of the term.
+     Returns {docs: Set or null, exact}: docs holds every opinion that can match (null: no complete list limits it);
+     exact means that being in docs is itself a match, so no text has to be read to count. */
+  function plan(ast, words) {
+    const and = (a, b) => { if (!a) return b; if (!b) return a; const [s, l] = a.size < b.size ? [a, b] : [b, a], o = new Set(); for (const d of s) if (l.has(d)) o.add(d); return o; };
+    return (function walk(n) {
+      if (n.t === 'term') {
+        const L = words(n);
+        let docs = null;
+        for (const x of L) if (x && x.whole) docs = and(docs, x.docs);
+        return { docs, exact: L.length === 1 && !!L[0] && L[0].whole };
+      }
+      const a = walk(n.a), b = walk(n.b);
+      if (n.t === 'or') {
+        if (!a.docs || !b.docs) return { docs: null, exact: false };
+        return { docs: new Set([...a.docs, ...b.docs]), exact: a.exact && b.exact };
+      }
+      if (n.t === 'not') {
+        if (a.docs && b.exact) return { docs: new Set([...a.docs].filter(d => !b.docs.has(d))), exact: a.exact };
+        return { docs: a.docs, exact: false };
+      }
+      const docs = and(a.docs, b.docs);
+      return { docs, exact: n.t === 'and' && a.exact && b.exact };
+    })(ast);
+  }
+
+  // a search that is plainly written with connectors, not a name such as "Smith & Wesson" or a year in parentheses
+  const strong = q => /(?:^|\s)(?:AND|OR|NOT|BUT NOT|%)(?=\s|$)|(?:^|\s)[/+](?:s|p|\d{1,3})(?=\s|$)|\w{3,}!(?=\s|\)|$)|\w\*\w/i.test(String(q || '').replace(/\b(and|or|not|but not)\b/g, ''));
+
   function match(ast, d, filters) { return hits(ast, doc(d, filters)).length > 0; }
 
-  window.LexBool = { detect, parse, retrieval, explain, match, _test: { lex, paragraph, doc, hits } };
+  window.LexBool = { detect, strong, parse, positive, locate, expand, plan, retrieval, explain, match, _test: { lex, paragraph, doc, hits } };
 })();

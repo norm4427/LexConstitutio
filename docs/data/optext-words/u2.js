@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["u2"]="0u2 e,200,21h,22c,235,268,29,2ks,2qr,2verd9,2yb";

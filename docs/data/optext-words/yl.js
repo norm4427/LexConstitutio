@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["yl"]="0yl r,23,376ym6,26m68ghyn6,2achs,3nd 2,3ria,2dwlrq,2e 2,3ah,3ga,3ne 2,3w,2gg,3hqfh,7ppd,7uhfhlsw,2hzhg,4riwkhodzdvfkrroglvwulfwzrxogdfwxdoo,2idene,3et 2,3lily,3ndrical,2k34gcxbo,2l e,3as,3i 4,4ni,3lth,2m,3mxyny,2olation,3nda,4en 2,3ok,3sis,3ur,5e 2,2rodwlrq,9riwkh,4hqfh,6w,2s,3t 7k,3w,2thio,2wg,2yn 2";

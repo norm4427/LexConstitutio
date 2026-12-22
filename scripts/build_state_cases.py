@@ -567,6 +567,11 @@ def st_analyze(st, t):
         full = next((q for q in prov if q.endswith('.' + p.split('§ ')[1]) and q[:5].strip().isdigit() == p[:5].strip().isdigit()), None)
         if full:
             prov[full] += prov.pop(p)
+    for p in state_court_settings.JURIS.get(cfg.get('base', st), ()):
+        if 0 < prov[p] < 3:
+            n = max(0, n - prov[p])
+        if prov[p] < 3:
+            del prov[p]
     weak = len(RX_STWEAK.findall(t))
     neg = bool(RX_STNEG.search(t))
     return n, prov, weak, neg

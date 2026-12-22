@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["fg"]="0fg 23,23,3s,24c,28q,2a 3,3p,3s 2,2b,2c 4,3aa 4,3r 2,3u,4s,3y,2d 9,38,3c 2,3i 2,2endnyc,3o,2fcts,2g 3,3ert,2h 2,3e,3gihg,3i,3s,3y,2i 2,3c 7,4rehabi,alitation,2j 3,2ks,2l 2,2m y,3c,3ent,3ga,3ilial,3k 2,2pa 2,2r 6,3agher,2s 8,2t,3l,2ua,3p,2y944y68yy";
