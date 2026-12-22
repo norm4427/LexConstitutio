@@ -371,6 +371,15 @@ def main():
             else:
                 mine.append(r)
         kept += mine
+    # and some a second time without a docket number
+    named = collections.defaultdict(list)
+    for r in kept:
+        if r['nos']:
+            named[squash(r['name'])].append(r)
+    again = {id(r) for r in kept if not r['nos'] and r['set'] and any(
+        len(r['set'] & k['set']) > 0.6 * min(len(r['set']), len(k['set'])) for k in named[squash(r['name'])])}
+    twice += len(again)
+    kept = [r for r in kept if id(r) not in again]
     undated = [r for r in kept if 'y' not in r]
     rows = [r for r in kept if 'y' in r]
     for r in rows:
