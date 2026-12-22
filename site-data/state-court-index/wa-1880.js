@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["wa-1880"]=[{"i":"4912268","n":"Dacres v. Oregon Railway & Navigation Co.","c":"1 Wash. 525","d":"1889-01-29","no":"599","a":"","op":["majority"],"sc":["scdb/1885-036"],"cb":4}];

@@ -54,7 +54,7 @@ STATES = {
            'rep': ['N.J.'], 'years': ['1776', '1844', '1947'], 'current': '1947'},
     'va': {'name': 'Virginia', 'court': 'Supreme Court of Virginia', 'short': 'Virginia Supreme Court', 'bb': 'Va.', 'cl_court': ['va', ('vactapp', '', '1985-01-01')],
            'rep': ['Va.'], 'years': ['1776', '1830', '1851', '1864', '1870', '1902', '1971'], 'current': '1971', 'polity': 'Commonwealth'},
-    'ga': {'name': 'Georgia', 'court': 'Supreme Court of Georgia', 'short': 'Georgia Supreme Court', 'bb': 'Ga.', 'cl_court': 'ga',
+    'ga': {'name': 'Georgia', 'since': '1845-01-01', 'court': 'Supreme Court of Georgia', 'short': 'Georgia Supreme Court', 'bb': 'Ga.', 'cl_court': 'ga',
            'rep': ['Ga.'], 'years': ['1777', '1789', '1798', '1861', '1865', '1868', '1877', '1945', '1976', '1983'], 'current': '1983'},
     'sc': {'name': 'South Carolina', 'court': 'Supreme Court of South Carolina', 'short': 'South Carolina Supreme Court', 'bb': 'S.C.', 'cl_court': 'sc',
            'rep': ['S.C.'], 'years': ['1776', '1778', '1790', '1861', '1865', '1868', '1895'], 'current': '1895'},
@@ -272,6 +272,8 @@ def read_cases(path):
     with gzip.open(path, 'rt', encoding='utf-8') as f:
         for line in f:
             r = json.loads(line)
+            if (r.get('date') or '9') < cfg.get('since', ''):
+                continue
             if 'ct' in r:                 # extracts made before Dec 22, 2026 hold the chosen citation only
                 if wrong_court(cfg, r['cites']):
                     continue
@@ -450,7 +452,7 @@ def recital(t, a, b):
     return bool(RX_RECITAL.search(before) or re.match(r"[^.;]{0,40}(?:gives|grants|vests|confers)[^.;]{0,25} jurisdiction", t[b:b + 90]))
 
 
-_ARTS = {}
+_ARTS, _SERIES = {}, {}
 
 
 def known_article(st, art):
@@ -460,9 +462,17 @@ def known_article(st, art):
         d = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
         for k, v in d.items():
             _ARTS[k] = {x.split('-')[0] for x in v}
+            if k in state_court_settings.SERIES:
+                _SERIES[k] = {s: bc().roman(r) for r, _, s in (x.partition('-') for x in v) if s and RX_ROM.match(r)}
         _ARTS[''] = {}
     a = _ARTS.get(STATES[st].get('base', st))
     return not a or not str(art).isdigit() or to_roman(art) in a
+
+
+def series_article(st, sec):
+    """The article number that holds a section of the current constitution (states in SERIES), or None."""
+    known_article(st, 1)
+    return _SERIES.get(STATES[st].get('base', st), {}).get(sec)
 
 
 class _Shift:
@@ -477,9 +487,15 @@ class _Shift:
         return self.b
 
 
+RX_OFTHE = re.compile(r"(?: ?\(\w{1,3}\))*,? (?:of|to|in|under) (?:the |our |this )?(?:state |present |current )?$", re.I)
+
+
 def federal_prov(win, pm, own):
     """Is the provision pm cited to the U.S. Constitution, named within 40 characters in the same clause? Not when a reference
-    to the state's constitution (a span in `own`) stands between them."""
+    to the state's constitution (a span in `own`) stands between them, or takes the provision itself: "the United States
+    Constitution and Article I, § 6 of the Delaware Constitution"."""
+    if any(0 <= s - pm.end() <= 30 and RX_OFTHE.match(win[pm.end():s]) for s, _ in own):
+        return False
     for f in RX_FEDCONST.finditer(win):
         after = f.start() >= pm.end()
         a, b = (pm.end(), f.start()) if after else (f.end(), pm.start())
@@ -499,22 +515,36 @@ def fix_numerals(text):
     return RX_OCR.sub(lambda m: re.sub('[l1]', 'I', m.group(0)), text)
 
 
-def st_analyze(st, t):
+def era(st, year):
+    """The state's constitution in force when the decision came down, if it was not the current one: '1875' for a Missouri
+    decision of 1914, '' for one decided after the current constitution's first year. An unnamed "Constitution, art. 4,
+    § 28" is that one."""
+    cfg = STATES[st]
+    cur = cfg.get('same') or cfg.get('current')
+    if not year or not cur or int(year) > int(cur):
+        return ''
+    old = [y for y in cfg['years'] if y < cur and int(y) < int(year)]
+    return max(old) if old else ''
+
+
+def st_analyze(st, t, year=None):
     """State-constitution tally: named references (and provisions cited to an unnamed "constitution"), the articles and
     sections they cite ('1970 1.2' = 1970 constitution, art. I, sec. 2; or a label such as 'pt. 1, art. 12' where the state's
     constitution is not numbered by article and section), extra weak signals, and the no-constitutional-question transfer
     language. The year of an old constitution is kept; the current one's is left off (except Illinois: "Ill. Const. 1970")."""
     cfg = STATES[st]
     cur = cfg.get('current')
+    now = (cur, cfg.get('same'))      # 'same': an older constitution whose sections keep their numbers in the current one
     ry = rx_year(st)
     if cfg.get('base', st) == 'ga':
         t = fix_numerals(t)
     n = 0
     prov = collections.Counter()
+    old = era(st, year)
 
     def pre(lo, hi):
         y = ry.search(t, max(0, lo), hi)
-        return y.group(1) + ' ' if y and y.group(1) != cur else ''
+        return y.group(1) + ' ' if y and y.group(1) not in now else ''
     # the state's own provision forms first; their text is blanked so the article-and-section search doesn't count it again
     spans = []
     for rx, fmt in STPROV.get(st, ()):
@@ -530,7 +560,7 @@ def st_analyze(st, t):
             n += 1
             ys = [(max(y.start() - m.end(), m.start() - y.end(), 0), y.group(1)) for y in ry.finditer(t, max(0, m.start() - 60), m.end() + 30)]
             y = min(ys)[1] if ys else cur
-            prov[(y + ' ' if y and y != cur else '') + label] += 1
+            prov[(y + ' ' if y and y not in now else '') + label] += 1
     if spans:
         tl = list(t)
         for a, b in spans:
@@ -560,13 +590,19 @@ def st_analyze(st, t):
                 continue
             a = pm.group(ia).upper()
             a = str(bc().roman(a)) if RX_ROM.match(a) else a
-            if not known_article(st, a) and not pre(h.start(), h.end() + 20):
+            if not old and not known_article(st, a) and not pre(h.start(), h.end() + 20):
                 continue
             prov[f"{pre(h.start(), h.end() + 20)}{a}.{pm.group(isec)}"] += 1
     for p in [p for p in prov if re.search(r'(?:^|\d{4} )§ ', p)]:      # "§ 14" is the "art. 3, § 14" named elsewhere in the opinion
         full = next((q for q in prov if q.endswith('.' + p.split('§ ')[1]) and q[:5].strip().isdigit() == p[:5].strip().isdigit()), None)
         if full:
             prov[full] += prov.pop(p)
+    if old:
+        for p in [p for p in prov if not re.match(r'\d{4} ', p)]:
+            prov[f'{old} {p}'] += prov.pop(p)
+    if cfg.get('base', st) in state_court_settings.SERIES:
+        for p in [p for p in prov if p.startswith('§ ') and series_article(st, p[2:])]:
+            prov[f'{series_article(st, p[2:])}.{p[2:]}'] += prov.pop(p)
     for p in state_court_settings.JURIS.get(cfg.get('base', st), ()):
         if 0 < prov[p] < 3:
             n = max(0, n - prov[p])
@@ -586,7 +622,7 @@ def flag_case(st, r):
     t = op_text(r)
     a = B.analyze(t)
     fed = B.finalize(a)
-    n_st, prov, w_st, neg = st_analyze(st, t)
+    n_st, prov, w_st, neg = st_analyze(st, t, (r.get('date') or '')[:4])
     weak = min(a['w'] + 0.5 * w_st, 2.5)
     st_score = round(n_st + weak, 1)
     yes = fed[0] or (n_st >= 1 and st_score >= B.THRESH) or weak >= 2.5

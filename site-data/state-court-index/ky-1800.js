@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["ky-1800"]=[{"i":"7460057","n":"Morgan v. Register","c":"3 Ky. 609","d":"1808-07-08","no":"","a":"","op":["majority"],"cb":1},{"i":"7460000","n":"Rogers v. Coleman","c":"3 Ky. 413","d":"1808-05-19","no":"","a":"","op":["majority"]}];

@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["mi-1830"]=[{"i":"6747331","n":"Henretty v. City of Detroit","c":"1 Blume Unrep. Op. 36","d":"1839-09-28","no":"","a":"","op":["majority"]},{"i":"6746946","n":"Labadie v. Richard","c":"5 Blume Sup. Ct. Trans. 474","d":"1835-08-03","no":"N° 22","a":"","op":["majority"]}];
