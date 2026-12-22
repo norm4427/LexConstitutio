@@ -125,9 +125,12 @@ their words on recent transcripts (in the Loper Bright transcript, 40 of 210 tur
 landed in the next turn). That is tolerable for rough counts but not for showing turns, so `transcripts_fetch.py
 --layout` now writes a second cache, `data/raw/transcripts-layout/`, with `pdftotext -layout`, which keeps labels and
 words together (0 empty turns in the same transcript), and `build_argument_analysis.py` reads it when it exists.
-**Worth a look later:** `build_arguments.py` (the vote models' argument features) still reads the plain cache, so its
-per-justice word and question counts on recent Terms are probably off by the same shuffling; switching it to the
-layout cache and re-checking the models is a separate change, not made here.
+**Done Dec 22 2026:** `build_arguments.py` (the vote models' argument features) reads the layout cache too. The two
+copies differ little: word counts match within 0.6% in every Term to 2024, and the layout copy has 1.6% more words and
+1.9% more turns in October Term 2025. Development runs of the vote models on 2022-2025 cases (vote log loss, share of
+votes right): stored November counts 0.5787, 71.2%; plain copy, all twelve measures 0.5718, 72.3%; layout copy 0.5694,
+72.2%. The gains are small and not tested for significance. `models.js` was not rebuilt; the next build uses the new
+counts.
 
 **Data build (Dec 18, in the cloud).** 1,516 transcripts, October Term 2004 to the arguments posted so far in October
 Term 2026, all parsed: 1,519 case pages (consolidated arguments count for each case), 392,000 turns, 1,496 rebuttals.
