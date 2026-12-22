@@ -37,6 +37,9 @@
         <div class="table-wrap" tabindex="0" role="region" aria-label="Courts of appeals decisions by decade"><table class="cv-t cv-grid"><thead><tr><th scope="col">Court</th>${early.length ? '<th scope="col" class="num">Before 1950</th>' : ''}${late.map(d => `<th scope="col" class="num">${d}s</th>`).join('')}<th scope="col" class="num">All</th></tr></thead><tbody>
           ${Object.keys(CIR).filter(k => D.ca[k]).map(k => { const m = D.ca[k]; return `<tr><th scope="row"><a href="#/circuits/${k}">${CIR[k]}</a></th>${early.length ? cell(early.reduce((a, d) => a + (m[d] || 0), 0)) : ''}${late.map(d => cell(m[d] || 0)).join('')}<td class="num"><b>${fmt(tot(m))}</b></td></tr>`; }).join('')}</tbody></table></div>
 
+        <h2>Court of Federal Claims</h2>
+        <p class="muted-line">Every <a href="#/federal-claims">opinion in a civil case</a> since 2014, and most of those published before then, back to the Court of Claims in 1863. Vaccine injury cases and one-line orders are left out. Before 2014, subjects are marked only for takings, tax and tribal cases.</p>
+
         <h2>State courts</h2>
         <p class="muted-line">${D.st.length} courts. Every decision was read, and those on a constitutional question are here.${when('state-courts') ? ` Updated ${esc(when('state-courts'))}.` : ''}</p>
         <div class="table-wrap" tabindex="0"><table class="cv-t"><thead><tr><th scope="col">Court</th><th scope="col">Years</th><th scope="col" class="num">Read</th><th scope="col" class="num">Here</th></tr></thead><tbody>
@@ -51,6 +54,7 @@
         <h2>Statutes, regulations and agencies</h2>
         <ul class="cv-l">
           <li><a href="#/code">U.S. Code</a><span>All titles: ${fmt(D.n.usc)} sections, with earlier versions.</span></li>
+          <li><a href="#/code/local-rules">Court rules</a><span>The national rules, links to every federal court’s local rules, and the Eleventh Circuit’s rules and <a href="#/code/jury">jury instructions</a>.</span></li>
           <li><a href="#/code/cfr">Code of Federal Regulations</a><span>All titles, current text.</span></li>
           <li><a href="#/code/regs">State regulations</a><span>${D.n.regs.map(r => esc(r[1])).join(', ')}. ${fmt(D.n.regs.reduce((a, r) => a + r[2], 0))} rules.</span></li>
           <li><a href="#/code/guidance">Agency guidance</a><span>${fmt(D.n.guidance)} documents announced in the Federal Register since 1994.</span></li>

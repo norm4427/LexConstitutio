@@ -248,6 +248,15 @@ APPEALS = {
 }
 
 
+# the same for the intermediate courts that don't say so above
+for _k, _y in {'nyapp': 1896, 'flapp': 1957, 'laapp': 1880, 'txapp': 1892, 'caapp': 1905, 'ilapp': 1877, 'moapp': 1876, 'inapp': 1891, 'gaapp': 1907,
+               'waapp': 1969, 'wiapp': 1978, 'njapp': 1948, 'pasup': 1895, 'pacw': 1970, 'orapp': 1969, 'azapp': 1965, 'coapp': 1891, 'mnapp': 1983,
+               'miapp': 1965, 'mdapp': 1967, 'maapp': 1972, 'alapp': 1911, 'alcv': 1969, 'alcr': 1969, 'iaapp': 1977, 'ksapp': 1895, 'idapp': 1982,
+               'utapp': 1987, 'hiapp': 1980, 'akapp': 1980, 'neapp': 1991, 'nvapp': 2015, 'nmapp': 1966, 'tnapp': 1925, 'tncr': 1967, 'arapp': 1979,
+               'okcv': 1968, 'ohapp': 1885, 'wvapp': 2022}.items():
+    APPEALS[_k] = (*APPEALS[_k][:5], {'since': f'{_y}-01-01', **APPEALS[_k][5]})
+
+
 def appeals(states):
     """STATES entries for APPEALS, each with its state's constitution settings."""
     out = {}

@@ -138,7 +138,7 @@
       const h = d && (d.querySelector('.bk-chead h1') || d.querySelector('#app h1'));
       s = h ? h.textContent.trim().replace(/\s+/g, ' ') : '';
     } catch (e) { /* not loaded */ }
-    s = s || t.route.split('?')[0].split('/').filter(Boolean).map(decodeURIComponent).join(' · ') || 'Home';
+    s = s || t.route.split('?')[0].split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } }).join(' · ') || 'Home';
     if (s !== t.title) {
       t.title = s;
       if (t.el) { t.el.querySelector('span').textContent = s; t.el.title = s; }

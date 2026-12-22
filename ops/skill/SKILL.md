@@ -28,7 +28,7 @@ rules without being reminded. When a rule here conflicts with a newer instructio
 - PowerShell 5.1 pitfalls: `Set-Content -Encoding utf8` adds a BOM (it broke a scheduled task's SKILL.md), so write files that
   other tools parse with `[IO.File]::WriteAllText($p, $s, (New-Object Text.UTF8Encoding $false))`; `*>>` writes UTF-16 logs
   (read them with `Select-String`, not a UTF-8 reader).
-- Local preview: `.claude/launch.json` config `lexconstitutio`, port 8090. Verify every visible change there (desktop and,
+- Local preview: `.claude/launch.json` config `docs`, port 8090. Verify every visible change there (desktop and,
   for layout, phone width) before reporting it done; use `read_page`/`javascript_tool` checks, screenshots when visual.
 - Pitfall that has bitten repeatedly: bash heredocs turn `\b`, `\1` and similar escapes inside Python strings into control
   characters. Write patch scripts with the Write tool, or check the result for `chr(8)` / `chr(1)` before running.
@@ -77,6 +77,7 @@ rules without being reminded. When a rule here conflicts with a newer instructio
   local-model order is article abstracts, then article tags, then AI briefs), "Lex Constitutio daily media" (7 AM,
   `scripts/run_scheduled.ps1 media`) and "Lex Constitutio Supreme Court refresh" (weekdays 10:20 AM and 4:20 PM Eastern,
   `scripts/run_scheduled.ps1 scotus`). The Claude app tasks `lex-daily-media` and `lex-scotus-refresh` are switched off.
+  "Lex Constitutio weekly U.S. Code refresh" (Saturdays 5 AM, `scripts/run_scheduled.ps1 uscode`) rebuilds the Code and act pages.
   Prefer a Windows task for any recurring job that only runs a script. The daily media task owns the news APIs' daily
   quotas: nothing else runs `media_fetch.py` or `media_daily.ps1`. Publishing stays with the session that owns each job.
 - **Ask only real decisions**, one at a time, with a recommendation. Otherwise act. When something is blocked (site refuses

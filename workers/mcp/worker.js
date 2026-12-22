@@ -75,6 +75,7 @@ function hash(s) {
   return h;
 }
 const fnv = id => (hash(id) % 256).toString(16).padStart(2, '0');   // the site's 256 small files per kind
+const MAX_FLAG_IDS = 40;   // each id can need its own small file, and a Worker may read 50 files per request on the free plan
 const BUCKETS = 128, CHUNK = 250;                                   // as scripts/build_mcp_data.py
 const termFile = t => (hash(t) % BUCKETS).toString(16).padStart(2, '0');
 const caseFile = id => load(ENV, `case/${fnv(id)}.js`).then(D => (D && Object.hasOwn(D, id) ? D[id] : null));
@@ -126,12 +127,14 @@ const TREAT = { o: 'Overruling language', l: 'Limited or superseded', q: 'Questi
 
 async function flagOf(id) {
   const F = await load(ENV, 'citator-flags.js');
+  if (!F) throw new Error('citator flags missing');   // never answer "no flag" when the list could not be read
   for (const k of FLAG_ORDER) if (F && (F[k] || []).includes(id)) return { code: k, label: FLAGS[k] };
   return null;
 }
 
 async function citatorRecord(id, year) {
-  const ix = (await load(ENV, 'citator-index.js')) || [];
+  const ix = await load(ENV, 'citator-index.js');
+  if (!ix) throw new Error('citator index missing');
   for (const y of year ? [year, year - 1, year + 1] : []) {
     if (!ix.includes(String(y))) continue;
     const C = await load(ENV, `citator/${y}.js`);
@@ -198,8 +201,8 @@ const TOOLS = [
   {
     name: 'check_citator_flags',
     title: 'Check citator flags for several cases',
-    description: 'For up to 50 case ids, whether each has a citator flag (overruled, overruled in part, repudiated, possibly limited, questioned, or relies on overruled precedent). Cases with no flag have no known negative treatment on the site.',
-    inputSchema: { type: 'object', properties: { case_ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 50 } }, required: ['case_ids'], additionalProperties: false },
+    description: 'For up to 40 case ids, whether each has a citator flag (overruled, overruled in part, repudiated, possibly limited, questioned, or relies on overruled precedent). A case found with no flag has no known negative treatment on the site; an id that is not on the site is marked found: false.',
+    inputSchema: { type: 'object', properties: { case_ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: MAX_FLAG_IDS } }, required: ['case_ids'], additionalProperties: false },
     annotations: { title: 'Check citator flags', ...RO },
     run: checkFlags
   },
@@ -357,12 +360,18 @@ async function citingDecisions(a) {
 }
 
 async function checkFlags(a) {
-  const ids = [...new Set((Array.isArray(a.case_ids) ? a.case_ids : []).map(caseId))].slice(0, 50);
+  const all = [...new Set((Array.isArray(a.case_ids) ? a.case_ids : []).map(caseId))], ids = all.slice(0, MAX_FLAG_IDS);
   if (!ids.length) throw new UserError('case_ids is empty.');
-  const flags = await Promise.all(ids.map(flagOf));
+  const rows = await Promise.all(ids.map(async id => {
+    const c = await caseFile(id);
+    if (!c) return { id, found: false, error: 'No such case on Lex Constitutio, so nothing is known about its treatment. Use search_cases to find its id.' };
+    const flag = await flagOf(id);
+    return { id, found: true, name: c.n, flag: flag ? flag.label : null, url: caseUrl(id) };
+  }));
   return {
-    note: 'No flag means the site knows of no negative treatment. "Possibly limited", "Questioned" and "Relies on overruled precedent" are computed and can be wrong.',
-    cases: ids.map((id, i) => ({ id, flag: flags[i] ? flags[i].label : null, url: caseUrl(id) }))
+    note: 'For a case that was found, no flag means the site knows of no negative treatment. "Possibly limited", "Questioned" and "Relies on overruled precedent" are computed and can be wrong.',
+    ...(all.length > ids.length ? { not_checked: all.slice(MAX_FLAG_IDS), warning: `Only the first ${MAX_FLAG_IDS} ids were checked. Ask again for those in not_checked.` } : {}),
+    cases: rows
   };
 }
 

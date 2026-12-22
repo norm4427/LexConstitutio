@@ -1,0 +1,49 @@
+# Decisions of California's Public Employment Relations Board (#/code/state-agency/caperb): the Board's table and descriptions and
+# the PDFs from perb.ca.gov, then the reader files to R2 (bucket "opinions", agency/caperb/). Weekly, or by hand. The site asks for
+# ten seconds between requests, so the first download takes three runs; each goes on from the last one's cache.
+name: California PERB decisions
+on:
+  schedule:
+    - cron: '50 11 * * 1'
+  workflow_dispatch:
+    inputs:
+      minutes: {description: 'Minutes to spend downloading (at most 290)', default: '290'}
+permissions:
+  contents: read
+concurrency:
+  group: ca-perb
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/agency/caperb
+          key: caperb-${{ github.run_id }}
+          restore-keys: caperb-
+      - name: Download
+        run: |
+          sudo apt-get update -q && sudo apt-get install -q -y poppler-utils tesseract-ocr
+          pip install -q lxml
+          python -u scripts/ca_perb.py --fetch --minutes ${MINUTES:-290}
+        env:
+          MINUTES: ${{ inputs.minutes }}
+      - uses: actions/cache/save@v4
+        if: always()   # an interrupted download goes on from here
+        with:
+          path: data/raw/agency/caperb
+          key: caperb-${{ github.run_id }}
+      - name: Build
+        run: python -u scripts/ca_perb.py
+      - name: Upload
+        run: |
+          pip install -q boto3
+          python -u scripts/ca_perb.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

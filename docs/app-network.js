@@ -24,7 +24,7 @@
     const [ix, glob, dir] = kind === 'c' ? ['citator-index', 'CITATOR_INDEX', 'citator'] : ['precedents-index', 'PRECEDENTS_INDEX', 'precedents'];
     return files[k] = data(ix, glob).catch(() => []).then(list => (list || []).includes(String(y)) ? loadScript(window.lcUrl(`data/${dir}/${y}.js`)).catch(() => {}) : null);
   }
-  const ctxP = () => Promise.all([data('scotus', 'SCOTUS'), data('case_impact', 'CASE_IMPACT').catch(() => null), data('overruled', 'OVERRULED').catch(() => null)])
+  const ctxP = () => Promise.all([window.LexCore.caseNames(), data('case_impact', 'CASE_IMPACT').catch(() => null), data('overruled', 'OVERRULED').catch(() => null)])
     .then(([S, I, O]) => ({ byId: new Map(S.cases.map(c => [c.id, c])), I, O }));
 
   // ---- graph data

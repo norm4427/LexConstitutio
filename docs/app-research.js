@@ -538,7 +538,9 @@
     let tries = 0;
     const attempt = () => {
       if (window.lcRoute() !== h) return;
-      const id = decodeURIComponent(m[2]), D = window.CL_DATA;
+      let id = m[2];
+      try { id = decodeURIComponent(id); } catch (e) { return; }   // a stray "%": no such record
+      const D = window.CL_DATA;
       const rec = m[1] === 'article' ? D && D.articles.find(x => x.id === id) : m[1] === 'book' ? window.BOOKS && window.BOOKS.books.find(x => x.id === id) : window.SCOTUS && window.SCOTUS.cases.find(x => x.id === id);
       if (!rec) { if (++tries < 12) setTimeout(attempt, 400); return; }
       document.querySelectorAll('[data-zt]').forEach(n => n.remove());
@@ -609,7 +611,11 @@
     else if (seg === 'search') { const t = q.get('topic'); f = t ? 'topic-' + t : 'new-articles'; label = t ? 'this topic' : 'new articles'; }
     else if (seg === 'scotus' && !q.get('q')) { f = 'decided-cases'; label = 'newly decided cases'; }
     else if (seg === 'overruled') { f = 'overruled'; label = 'new overrulings'; }
-    else if (seg === 'author' && h.split('?')[0].split('/')[1]) { f = 'author-' + decodeURIComponent(h.split('?')[0].split('/')[1]).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); label = 'new articles by this author'; }
+    else if (seg === 'author' && h.split('?')[0].split('/')[1]) {
+      let who = h.split('?')[0].split('/')[1];
+      try { who = decodeURIComponent(who); } catch (e) { /* a stray "%": keep it as typed */ }
+      f = 'author-' + who.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); label = 'new articles by this author';
+    }
     if (!f) return;
     loadGlobal('feeds', 'FEEDS').then(F => {
       if (!F || !F.feeds.some(x => x.id === f) || document.querySelector('#app .rc-feedlink')) return;

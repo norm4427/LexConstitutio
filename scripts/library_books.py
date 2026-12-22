@@ -2273,7 +2273,7 @@ MONTESQUIEU_BOOKS = {
 def montesquieu_vol2():
     """Books XX-XXXI (the Wikisource transcription stops at Book XIX) from the Colonial Press edition's two volumes,
     each read up to its index."""
-    opt = {'head_re': r'^BOOK\s+[XVIL]{2,6}\.?\s*$', 'note_re': r'^(?:\d{1,3}|[a-z]|[*†‡§])\s+(?:[A-Z"“‘(\[]|ibid|see)'}
+    opt = {'head_re': r'^BOOK\s+[XVIL]{2,6}\.?\s*$', 'note_re': r'^(?:\d{1,3}|[a-z]|[*†‡§])\s+(?:[A-Z"“‘(\[]|ibid|see\b)'}
     blocks = []
     for ident in ('spiritoflawsincl01mont', 'spiritoflawsincl02montuoft'):
         txt = ia_text(ident)

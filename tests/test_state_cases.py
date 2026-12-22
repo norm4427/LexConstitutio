@@ -107,6 +107,18 @@ class Settings(unittest.TestCase):
         self.assertEqual([list(S.st_analyze('mo', t, y)[1]) for y in ('1914', '1960', None)], [['1875 4.28'], ['4.28'], ['4.28']])
         self.assertEqual([S.era(s, y) for s, y in (('al', '1950'), ('al', '1890'), ('ak', '1900'), ('fl', '1934'), ('il', '1900'))], ['', '1875', '', '1885', ''])
 
+    def test_docket_label(self):
+        self.assertEqual(S.docket_label('Ind 74413/24|74413/24|Appeal 7068|Case 2024-1'), 'Ind 74413/24, Appeal 7068')
+        self.assertEqual(S.docket_label('No. 399, 1999'), '399, 1999')
+        self.assertEqual(S.docket_label('17530; 17531; 17532; 17533; 17534; 17535; 17536'), '17530; 17531; 17532; 17533; 17534 …')
+        self.assertEqual(S.docket_label("4. The appellant's right to an appeal in this case"), '')
+
+    def test_texas_miranda(self):
+        B = S.bc()
+        t = "Tex. Dep't of Parks & Wildlife v. Miranda, 133 S.W.3d 217, 226 (Tex. 2004). We review de novo. Miranda, 133 S.W.3d at 228."
+        self.assertEqual(B.analyze(t)['w'], 0)
+        self.assertGreater(B.analyze('He was read his Miranda rights.')['w'], 0)
+
     def test_state_provision_after_federal(self):
         for t in ('the Fourth Amendment to the United States Constitution and Article I, § 6 of the Delaware Constitution',
                   'the Constitution of the United States, as well as Art. 1 § 6 of the Delaware Constitution'):
@@ -245,6 +257,17 @@ class Pipeline(unittest.TestCase):
         ct = load_js(os.path.join(S.DOCS, 'state-court-cite', 'ma-1990.js'))
         self.assertEqual(ct['101']['l'], [['102', 1]])
         self.assertEqual(ct['_g']['102'][:2], ['2012', 'Commonwealth v. Later'])
+
+    def test_twins_keep_constitutional_text(self):
+        a = {'id': '1', 'name': 'State v. Doe', 'date': '1999-07-13', 'cite': '1999 ND 1', 'cites': ['1999 ND 1'], 'ops': [{'type': 'majority'}, {'type': 'x'}]}
+        b = {'id': '2', 'name': 'State v. Doe', 'date': '1999-07-13', 'cite': '1999 ND 1', 'cites': ['1999 ND 1'], 'ops': [{'type': 'dissent'}]}
+        cases, flags, n = S.merge_twins([a, b], {'1': [0, 0.5], '2': [1, 9]})
+        self.assertEqual((n, [r['id'] for r in cases], flags['1'][0], cases[0]['text_from'], cases[0]['ops'][0]['type']), (1, ['1'], 1, '2', 'dissent'))
+
+    def test_every_listed_decision_has_its_file(self):
+        for f in os.listdir(S.INDEX):
+            for e in load_js(os.path.join(S.INDEX, f)):
+                self.assertTrue(os.path.exists(S.shard_path(f.split('-')[0], e['d'][:4], e['i'])), e['i'])
 
     def test_shards(self):
         p = S.shard_path('ma', '1999', '101')

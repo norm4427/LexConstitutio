@@ -1,0 +1,10 @@
+# Python packages the scripts and tests import (Python 3.12). Every one is optional for most single scripts.
+# The tests need these:
+beautifulsoup4
+lxml
+numpy
+pymupdf
+pypdf
+rapidfuzz
+# Only some builders need these, so install them when a script asks: scipy, scikit-learn, pandas (vote models, forecasts),
+# boto3 (R2 uploads from GitHub Actions), onnxruntime, tokenizers (meaning search), selenium (scripts/browser_smoke.py).

@@ -91,10 +91,7 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - everything else the owner asked for on Dec 21 (search, assistant, article writer, connections, speed, look): 41 ranked
   items in PLANS/research-features.md, built top to bottom and published as each one passes its checks.
 - additions from ChatGPT's Dec 21 audit of main, folded into that list (#n = item n there; add each when you reach it):
-  #2 common words: exact terms-and-connectors results, labelled exact or approximate, with recall tests in search_eval.js
-  (the index with every common word was uploaded Dec 22; labels and tests are left).
   #7 coverage page: a machine-readable manifest and a check that fails on missing or failed shards.
-  #13 subsection links: also exceptions, definitions, and repealed or renumbered sections; resolve only with evidence.
   #16 cited together: also cases that cite the same authorities; test on held-out research questions.
   #30 check a brief, next: which part of an opinion a quote comes from (majority, concurrence, dissent), and "text not
   on the site" shown apart from "check failed".
@@ -124,10 +121,8 @@ PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks
 Features track
 1. site size: articles.js, the library, the briefs' authorities, OLC opinions and the search model are served from R2 (Dec 21-22;
    uploads run from GitHub). docs/ is about 0.87 GB of GitHub Pages' 1 GB. Next if space runs short: the article word index.
-2. oral argument: move the vote models to the new transcript extraction (S to M, PC).
-3. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
-4. full-text search over article texts, only where reuse is licensed (M).
-5. opinion text for the 14,948 older cases without it (building Dec 22): about 14,290 come from CourtListener's public bulk files.
+2. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
+3. opinion text for the 14,948 older cases without it (building Dec 22): about 14,290 come from CourtListener's public bulk files.
    About 650 stay without text (very short orders, no page-numbered text, or a scan that can't be read).
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
@@ -156,7 +151,10 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
 1. federal specialty courts (M-L): Duet lists which Tax Court, Court of Federal Claims, Court of International Trade
    and bankruptcy opinions are reusable (CourtListener), with citation forms and appeal paths; Claude Code then pilots
    the one court the owner picks. Keep apart from agency decisions. Status: source list merged Dec 22
-   (PLANS/duet-specialty-courts.md). Owner picked the Court of Federal Claims (takings cases first); Claude Code pilots it.
+   (PLANS/duet-specialty-courts.md). Owner picked the Court of Federal Claims. Live at
+   #/federal-claims (Dec 22): every civil opinion since 2014 from GovInfo, rebuilt weekly, and the published opinions
+   of 1863-2013 from CourtListener, takings cases marked, linked to each other and to Federal Circuit appeals.
+   Next, if the owner wants it: the next court on Duet's list.
 2. precedent survival (M-L, Duet): survival curves by court and doctrine from the citator's treatment events, with
    censoring and coverage notes. Describes patterns only; says nothing about whether one case is still good law.
    Status: live at #/survival (Duet, Dec 22, PR #227). Supreme Court only; courts of appeals
@@ -169,9 +167,9 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
    Education, not advice; the owner reads each before it goes live.
    Status: live at #/research-guides since Dec 22 (owner approved all four; PLANS/duet-research-guides.md):
    constitutional suits, appeals and Supreme Court review, exhaustion, preserving issues. More guides only on request.
-5. federal local rules and model jury instructions (M-L, Claude Code: court sites): list official sources and reuse
-   terms, then pilot one district or circuit with effective dates; link only where reuse is unclear. Not Codex's state
-   court rules.
+5. federal local rules and model jury instructions (M per court, Claude Code: court sites): the source list and the
+   Eleventh Circuit pilot are live (Dec 22, PLANS/federal-local-rules.md). Left: more circuits, then the busiest
+   districts, one at a time. Not Codex's state court rules.
 6. where scholars disagree (M-L, Duet): open questions and competing positions, with evidence, from the scholar map,
    trends and doctrine camps. Waits on the owner approving the doctrine camps (sorting is paused for low precision).
 Don't re-add: Boolean syntax, the basic brief checker, citation risk flags, statute and act hubs, state surveys, CRS,
@@ -223,7 +221,7 @@ Higher effort / higher value first
 5. Unified administrative search (#/code/admin), citing lists and court rulings on regulations (#/code/admin/validity,
    hand-checked, data/reg_treatment.json) are live since Dec 22; see PLANS/admin-law-search.md. Left: article citations
    to CFR sections (needs a scan on the PC), West Virginia grievance decisions in the search, more rulings.
-6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified.
+6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Under way: West Virginia public employee grievances (#/code/state-agency), texts filling in as the PDFs download, and New York Tax Appeals Tribunal decisions. Next to check: California PERB, North Carolina OAH. Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
 7. Comparative state regulations: side-by-side reading on 26 subjects is live at #/code/regs/compare. Changes
    between monthly downloads are recorded from Dec 22 on, with the earlier words kept; first real results after the Jan 1 run.
 
