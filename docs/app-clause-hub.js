@@ -174,10 +174,38 @@
       <p class="attrib">Doctrines: the clauses each doctrine page names under "The text". Circuit splits: found in the courts of appeals' published opinions (CourtListener) and listed when their question or a side names this clause; questions summarized by AI. Pending cases: supremecourt.gov dockets matched to the doctrines by AI. Early laws: the historical analogue finder's subjects for this clause.</p></section>`;
   }
 
+  function statesTodayBody(id, SFC) {
+    if (!SFC || !SFC.clauses || !SFC.clauses[id] || !SFC.clauses[id].length) return '';
+    const rows = SFC.clauses[id];
+    const stMeta = SFC.states || {};
+    const cards = rows.map(r => {
+      const st = stMeta[r.st] || { name: r.st.toUpperCase(), code: '' };
+      const href = st.code ? `#/code/${encodeURIComponent(st.code)}/${encodeURIComponent(r.k)}` : '';
+      const cite = href ? `<a class="t" href="${href}">${esc(st.name)} · ${esc(r.loc)}</a>` : `<b>${esc(st.name)} · ${esc(r.loc)}</b>`;
+      const methodBadge = r.m === 'rule'
+        ? '<span class="ach-st-m" title="Matched by keyword rule against the official text">keyword match</span>'
+        : '<span class="ach-st-m" title="Site\'s own match, checked by hand">hand-checked</span>';
+      return `<article class="ach-st-card">
+        <header>${cite} ${methodBadge}<div class="m">${esc(r.t)}</div></header>
+        <blockquote class="ac-q"><p>${esc(r.q)}</p></blockquote>
+        ${r.n ? `<p class="ach-st-note">${esc(r.n)}</p>` : ''}
+        ${href ? `<a class="link-arrow" href="${href}">Read section &amp; state cases →</a>` : ''}
+      </article>`;
+    }).join('');
+    const stateNames = [...new Set(rows.map(r => (stMeta[r.st] || { name: r.st }).name))].join(', ');
+    const credits = [...new Set(rows.map(r => (stMeta[r.st] || {}).credit).filter(Boolean))].join('; ');
+    return `<section class="ac-sec ach ach-states" id="acs-states-today">
+      <h4>How the states word this <small>${esc(stateNames)} · today’s text</small></h4>
+      <p class="ac-intro">Modern state constitution provisions matched to this federal clause (the site’s own matches; keyword rules checked by hand). Separate from the 1791 &amp; 1868 historical counterparts below.</p>
+      <div class="ach-st-list">${cards}</div>
+      <p class="attrib">Official current text: ${esc(credits || 'state legislature')}. Matches are Lex Constitutio’s own (keyword rules plus hand checks, not an official table of counterparts). More states will be added once their constitutions are built. Updated ${esc(SFC.built || '')}.</p>
+    </section>`;
+  }
+
   function mount(id) {
     const opt = (n, g) => loadData(n, g).catch(() => null);
     return Promise.all([loadData('clause-xwalk', 'CLAUSE_XWALK'), opt('doctrines-index', 'DOCTRINES_INDEX'), opt('split-links', 'SPLIT_LINKS'),
-      opt('pending', 'PENDING'), opt('analogues', 'ANALOGUES'), loadTimelineShard(id).catch(() => null)]).then(([X, DI, L, P, A, TL]) => {
+      opt('pending', 'PENDING'), opt('analogues', 'ANALOGUES'), opt('state-federal-clauses', 'STATE_FED_CLAUSES'), loadTimelineShard(id).catch(() => null)]).then(([X, DI, L, P, A, SFC, TL]) => {
       const panel = document.getElementById('ac-panel');
       if (!panel || open() !== id) return;
       const before = panel.querySelector('#acs-drafting, #acs-founding, #acs-statutes, #acs-usc');
@@ -204,8 +232,16 @@
           wireTimeline(panel.querySelector('#acs-timeline'));
         }
       }
+      if (SFC && !panel.querySelector('#acs-states-today')) {
+        const stHtml = statesTodayBody(id, SFC);
+        if (stHtml) {
+          const stBefore = panel.querySelector('#acs-statecp, #acs-counterparts, #acs-drafting, #acs-founding, #acs-statutes, #acs-usc');
+          if (stBefore) stBefore.insertAdjacentHTML('beforebegin', stHtml); else panel.insertAdjacentHTML('beforeend', stHtml);
+          addNav('states-today', 'States today', stBefore);
+        }
+      }
     }).catch(() => { /* the panel works without this section */ });
   }
 
-  window.LexClauseHub = { mount, body, timelineBody, artBarsHtml };
+  window.LexClauseHub = { mount, body, timelineBody, artBarsHtml, statesTodayBody };
 })();
