@@ -59,7 +59,7 @@ def byline(a, year):
     tail = a[n.end():].strip()
     if re.match(r'\W*[A-Z]?[a-z]*\W*$', tail) and not re.search(r'[a-z]{4}', tail):
         tail = ''                                     # stray marks after the name
-    out = ('Mr. ' if m['mr'] else '') + ('Chief Justice ' if chief else 'Justice ') + best[0][1]
+    out = ('Mr. ' if m['mr'] else '') + ('Chief Justice ' if chief else 'Justice ') + best[0][1].replace("'", '’')
     return out + (tail if tail[:1] in ',;:.' else ' ' + tail if tail else '')
 
 

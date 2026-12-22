@@ -107,8 +107,6 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
 - acts of Congress: a weekly job that rebuilds them with the Code.
-- article writer: first_page_backfill.py apply, then rebuild and stamp the article shards (PLANS/duet-article-writer-cites.md).
-- Illinois code rebuild for the Transition Schedule relabel (PR #86).
 - 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.
 - after articles or splits change: build_timelines.py and build_article_doctrines.py (if articles.js moves to R2, point
   build_timelines.py at the new list).
@@ -171,8 +169,7 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
    (circuit citator) not yet.
 3. bills that did not become law (M-L, Duet build from GovInfo bulk, PC upload): bill versions, amendments, committee
    reports and hearings by topic, linked to the act pages, marked as proposals.
-   Status: built by Duet Dec 22 (PLANS/duet-failed-bills.md; 142,570 bills, 108th-119th Congress; no hearings yet). Code
-   on main, hidden until the PC uploads the data from duet/failed-bills-data (PC steps in the PLANS file).
+   Status: live at #/bills since Dec 22 (PLANS/duet-failed-bills.md; 142,570 bills, 108th-119th Congress). Left: hearings.
 4. practical research guides (M-L, Duet): original, cited checklists added to the Guide (federal constitutional
    litigation, appellate jurisdiction, exhaustion, preservation), linking rules, statutes, cases and official forms.
    Education, not advice; the owner reads each before it goes live.

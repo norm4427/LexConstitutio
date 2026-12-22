@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["5"]="05 1kx1";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["5"]="05 1kxy";

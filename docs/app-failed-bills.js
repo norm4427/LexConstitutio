@@ -22,7 +22,7 @@
   const CITE = { hr: 'H.R.', s: 'S.', hjres: 'H.J.Res.', sjres: 'S.J.Res.', hres: 'H.Res.', sres: 'S.Res.', hconres: 'H.Con.Res.', sconres: 'S.Con.Res.' };
   const CG = { hr: 'house-bill', s: 'senate-bill', hjres: 'house-joint-resolution', sjres: 'senate-joint-resolution', hres: 'house-resolution', sres: 'senate-resolution', hconres: 'house-concurrent-resolution', sconres: 'senate-concurrent-resolution' };
   const OWN = new Set(['hr', 's', 'hjres', 'sjres']);
-  const STAGE_LONG = ['Introduced and referred to committee; went no further', 'A committee acted on it (hearing, markup or report)', 'Passed one chamber', 'Passed both chambers, but not in the same form or not signed', 'Passed both chambers and was vetoed'];
+  const STAGE_LONG = ['Introduced and referred to committee; went no further', 'A committee acted on it (hearing, markup or report)', 'The House or the Senate passed it, but not both', 'Not in the same form, or not signed', 'The President vetoed it after both chambers passed it'];
   const STAGE_TAG = ['Introduced', 'Committee action', 'Passed one chamber', 'Passed both chambers', 'Vetoed'];
   const MIN_STAGE = [['', 'Any stage'], ['1', 'At least committee action'], ['2', 'Passed at least one chamber'], ['3', 'Passed both chambers'], ['4', 'Vetoed']];
   const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
@@ -112,7 +112,7 @@
       const clauses = Object.keys(S.clause).slice(0, 40);
       const paOpts = Object.keys(S.pa).sort();
       app.innerHTML = `<div class="fade-in">${head('<span>Bills that did not become law</span>', 'Bills that did not become law',
-        `Every bill and joint resolution introduced in the 108th through 119th Congresses (${years(108).slice(0, 4)}–${years(119).slice(5)}) that never became law: ${fmt(total)} proposals. Each page says what the bill would have done (in the Congressional Research Service's summary), how far it got, its text as introduced and as changed, the amendments offered, committee reports, cost estimates, the constitutional power its sponsor cited, and, where a related or identical bill did pass, the law it became. These are proposals, not law.`)}
+        `Every bill and joint resolution introduced in the 108th through 119th Congresses (${years(108).slice(0, 4)}–${years(119).slice(5)}) that never became law: ${fmt(total)} proposals. See what each would have done, how far it got, and the law a related bill became. These are proposals, not law.`)}
         <section class="section">
           <form class="code-search fb-form" data-fb-search>
             <input type="search" name="q" class="input" value="${esc(f.q)}" placeholder="Words in the title, a bill number (H.R. 21) or a sponsor" aria-label="Search bills">

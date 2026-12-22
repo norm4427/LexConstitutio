@@ -718,6 +718,10 @@ DATE_LINE = re.compile(r'^(?:Effective:\s*)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|S
 def cons_leaf(st, cfg, node, key, label, fixed_head=None):
     node = dict(node)
     x = CONS_X.get(st, {})
+    if st == 'il' and node['heading']:   # a heading that wraps goes on in all capitals on the first lines of the text
+        m = re.match(r"(?:[A-Z][A-Z ,.;'’-]*[A-Z.](?:\n|$))+", node['text'] or '')
+        if m:
+            node['heading'], node['text'] = f"{node['heading']} {' '.join(m[0].split())}", node['text'][m.end():]
     text = fix(node['text'])
     heading = clean_head(node['heading'])
     if st == 'oh':        # "Heading Effective: September 1, 1851 text"
