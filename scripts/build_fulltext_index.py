@@ -17,6 +17,9 @@ Outputs (OUT, default data/raw/optext/; --local writes docs/data/optext/ for a t
   p-<n>.js   window.LT_P=window.LT_P||{};LT_P[n]={"word":[df,"postings"],...}   terms hashed (FNV-1a) into meta.shards files
              postings: impact groups, highest first, joined by ";": "<impact b36>:<entry>,<entry>..."
              entry: <doc delta b36> then "/<ref>" per place; ref = <para b36> or "~<footnote b36>", with "_<part>" when part > 0
+  f/<word>.js window.LT_F=window.LT_F||{};LT_F["word"]="..."   for each word whose list was cut: every opinion that holds it, so a
+             terms-and-connectors search can be complete. "b" + base64 of a bitmap (opinion n is bit n%8 of byte n>>3), or
+             "v" + base64 of variable-length gaps (7 bits a byte, low first, high bit = more), whichever is shorter
   d-<n>.js   window.LT_D=window.LT_D||{};LT_D[n]=[[title, meta, kind, loc, prior], ...]  (DOCBLOCK documents per file)
              kind 0 = Supreme Court (loc = case id, e.g. "1900-1940/188us321"), 1 = court of appeals (loc = "ca1/2019/123")
   docs/data/optext-meta.js  window.OPTEXT_META = {v, N, avgdl, cap, shards, block, base, cbase, built, counts}
@@ -30,7 +33,7 @@ Run from the repo root:
 Memory stays bounded: tokenizing runs in worker processes and postings go to bucket files on disk (TMP) before each bucket
 is sorted and written. A full run reads several GB of text; expect tens of minutes.
 """
-import argparse, collections, glob, gzip, json, math, os, re, shutil, sys, time, unicodedata
+import argparse, base64, collections, glob, gzip, json, math, os, re, shutil, sys, time, unicodedata
 from multiprocessing import Pool
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -268,6 +271,25 @@ def _init_fin(dls, avgdl, cap, tmp, out):
     _FIN.update(norm=[K1 * (1 - B + B * dl / avgdl) for dl in dls], cap=cap, tmp=tmp, out=out)
 
 
+def enc_docs(ns, N):
+    """Every opinion number of a word (sorted), as f/<word>.js stores it."""
+    gaps, prev = bytearray(), 0
+    for n in ns:
+        g = n - prev
+        prev = n
+        while g > 127:
+            gaps.append(g & 127 | 128)
+            g >>= 7
+        gaps.append(g)
+    size = (N + 7) // 8
+    if len(gaps) <= size:
+        return 'v' + base64.b64encode(gaps).decode()
+    bits = bytearray(size)
+    for n in ns:
+        bits[n >> 3] |= 1 << (n & 7)
+    return 'b' + base64.b64encode(bits).decode()
+
+
 def finalize_bucket(k):
     """One hash bucket: impacts, sort by impact, cut at cap, encode, write p-<k>.js. Returns (terms, pairs, kept, bytes)."""
     norm, cap = _FIN['norm'], _FIN['cap']
@@ -288,6 +310,9 @@ def finalize_bucket(k):
         df = len(L)
         nterms += 1
         npairs += df
+        if df > cap:
+            with open(os.path.join(_FIN['out'], 'f', t + '.js'), 'w', encoding='utf-8', newline='') as f:
+                f.write('window.LT_F=window.LT_F||{};LT_F[%s]=%s;' % (json.dumps(t), json.dumps(enc_docs(sorted(x[1] for x in L), len(norm)))))
         L.sort(key=lambda x: (-x[0], x[1]))
         L = L[:cap]
         kept += len(L)
@@ -315,11 +340,14 @@ def clear_out(out):
     """Empty the output folder of this script's own files only (p-<n>.js, d-<n>.js); refuse a folder holding anything else."""
     os.makedirs(out, exist_ok=True)
     mine = re.compile(r'^[pd]-\d+\.js$')
-    other = [f for f in os.listdir(out) if not mine.match(f)]
+    full = os.path.join(out, 'f')
+    other = [f for f in os.listdir(out) if f != 'f' and not mine.match(f)] + [f for f in (os.listdir(full) if os.path.isdir(full) else []) if not f.endswith('.js')]
     if other:
         sys.exit('%s holds other files (%s ...); choose another --out' % (out, other[0]))
+    shutil.rmtree(full, ignore_errors=True)
     for f in os.listdir(out):
         os.remove(os.path.join(out, f))
+    os.makedirs(full)
 
 
 def main():
@@ -404,7 +432,7 @@ def main():
             f.write(s)
         dbytes += len(s)
     meta = {'v': 1, 'N': N, 'avgdl': round(avgdl, 1), 'cap': cap, 'shards': nb, 'block': DOCBLOCK, 'levels': LEVELS,
-            'k1': K1, 'b': B, 'base': base, 'cbase': 'https://opinions.lexconstitutio.com/circuit/op/', 'built': time.strftime('%Y-%m-%d'),
+            'k1': K1, 'b': B, 'base': base, 'cbase': 'https://opinions.lexconstitutio.com/circuit/op/', 'built': time.strftime('%Y-%m-%d'), 'full': 1,
             'counts': {'scotus': sum(1 for d in docs if d[3] == 0), 'circuit': sum(1 for d in docs if d[3] == 1), 'phrases': len(bi)}}
     with open(os.path.join(D, 'optext-meta.js'), 'w', encoding='utf-8', newline='') as f:
         f.write('window.OPTEXT_META=' + json.dumps(meta, separators=(',', ':')) + ';')

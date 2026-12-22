@@ -1,0 +1,79 @@
+"""Rebuild the opinion-text index on GitHub Actions (.github/workflows/opinion-index.yml), so new decisions become searchable.
+
+  1. Copies every opinion the site shows from R2 (circuit/op, scotus/op) and unpacks it where build_fulltext_index.py looks.
+  2. Builds the index with its address set to a folder of its own, search/optext-<date>/, and the word list
+     (build_optext_vocab.py), so pages open on the old index keep working until they reload.
+  3. Uploads the folder and reads a few files back from the public address.
+  4. Deletes index folders older than the two newest. The first index, search/optext/, is left alone.
+The workflow then commits docs/data/optext-meta.js and docs/data/optext-words/.
+
+    python scripts/optext_job.py [--no-upload]
+Needs rclone with a remote "r2" (RCLONE_CONFIG_R2_* variables). About 15 GB of disk.
+"""
+import concurrent.futures, datetime, gzip, json, os, re, shutil, subprocess, sys, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = os.path.join(ROOT, 'data', 'raw')
+OUT = os.path.join(RAW, 'optext')
+PUBLIC = 'https://opinions.lexconstitutio.com/'
+FLAGS = ['--s3-no-check-bucket', '--transfers', '64', '--checkers', '64', '--stats', '60s', '--stats-one-line']
+HEAD = ['--header-upload', 'Content-Encoding: gzip', '--header-upload', 'Content-Type: application/javascript; charset=utf-8',
+        '--header-upload', 'Cache-Control: public, max-age=86400']
+
+
+def run(*a, **k):
+    print('$', ' '.join(a[:6]), flush=True)
+    return subprocess.run(a, check=True, **k)
+
+
+def files(d):
+    return [os.path.join(p, f) for p, _, fs in os.walk(d) for f in fs if f.endswith('.js')]
+
+
+def unpack(p):
+    b = open(p, 'rb').read()
+    if b[:2] == b'\x1f\x8b':
+        open(p, 'wb').write(gzip.decompress(b))
+
+
+def pack(p):
+    b = gzip.compress(open(p, 'rb').read(), 9, mtime=0)
+    open(p, 'wb').write(b)
+
+
+def each(f, paths):
+    with concurrent.futures.ProcessPoolExecutor() as ex:
+        for _ in ex.map(f, paths, chunksize=200):
+            pass
+
+
+def main():
+    up = '--no-upload' not in sys.argv
+    old = json.loads(open(os.path.join(ROOT, 'docs', 'data', 'optext-meta.js'), encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
+    for src, dst in (('circuit/op', os.path.join(RAW, 'circuits', 'shards')), ('scotus/op', os.path.join(RAW, 'op_r2'))):
+        run('rclone', 'copy', 'r2:opinions/' + src, dst, '--include', '*.js', '--size-only', *FLAGS)
+        each(unpack, files(dst))
+        print(src, len(files(dst)), 'opinions', flush=True)
+    name = 'optext-' + datetime.date.today().strftime('%Y%m%d')
+    base = f'{PUBLIC}search/{name}/'
+    run(sys.executable, '-u', os.path.join(ROOT, 'scripts', 'build_fulltext_index.py'), '--base', base, '--workers', str(os.cpu_count() or 2))
+    new = json.loads(open(os.path.join(ROOT, 'docs', 'data', 'optext-meta.js'), encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
+    if new['N'] < old['N'] * 0.995:
+        sys.exit(f"only {new['N']} opinions, the published index has {old['N']}: stopping")
+    run(sys.executable, os.path.join(ROOT, 'scripts', 'build_optext_vocab.py'))
+    if not up:
+        return
+    each(pack, files(OUT))
+    run('rclone', 'copy', OUT, f'r2:opinions/search/{name}', '--ignore-times', *HEAD, *FLAGS)
+    for f in ('p-0.js', f"p-{new['shards'] - 1}.js", 'd-0.js', 'f/liberty.js'):
+        with urllib.request.urlopen(urllib.request.Request(base + f, headers={'User-Agent': 'LexConstitutio-build/1.0'}), timeout=60) as r:
+            b = r.read()
+            assert r.headers.get('Content-Encoding') == 'gzip' or not b.startswith(b'\x1f\x8b'), f
+        print('read back', f, len(b), flush=True)
+    dirs = subprocess.run(['rclone', 'lsf', '--dirs-only', 'r2:opinions/search/'], check=True, capture_output=True, text=True).stdout.split()
+    for d in sorted(x.strip('/') for x in dirs if re.fullmatch(r'optext-\d{8}/', x))[:-2]:
+        run('rclone', 'purge', f'r2:opinions/search/{d}')
+
+
+if __name__ == '__main__':
+    main()

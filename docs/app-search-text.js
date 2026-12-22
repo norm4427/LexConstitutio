@@ -89,6 +89,19 @@
     }
     return L;
   }
+  // every opinion that holds a word whose list was cut (f/<word>.js; indexes built from Dec 22, 2026 on): a Set, or null
+  const fulls = new Map();
+  function fullList(w) {
+    if (!FT.full) return Promise.resolve(null);
+    if (!fulls.has(w)) fulls.set(w, ld('f/' + w + '.js').then(() => {
+      const s = window.LT_F[w], b = atob(s.slice(1)), out = new Set();
+      if (s[0] === 'b') { for (let i = 0; i < b.length; i++) for (let v = b.charCodeAt(i), k = 0; v; v >>= 1, k++) if (v & 1) out.add(i * 8 + k); }
+      else for (let i = 0, d = 0; i < b.length;) { let g = 0, k = 0, c; do { c = b.charCodeAt(i++); g += (c & 127) * 2 ** k; k += 7; } while (c & 128); d += g; out.add(d); }
+      delete window.LT_F[w];
+      return out;
+    }).catch(() => { fulls.delete(w); return null; }));
+    return fulls.get(w);
+  }
   function loadDocs(ds) {
     const need = [...new Set(ds.map(d => Math.floor(d / FT.block)))].filter(b => !(window.LT_D && window.LT_D[b]));
     return Promise.all(need.map(b => ld('d-' + b + '.js')));
@@ -390,10 +403,21 @@
       seen.set(n, W);
     }
     await loadShards([...seen.values()].flat(2).filter(Boolean).concat(terms.flatMap(n => n.pairs)));
+    const every = new Map();
+    await Promise.all([...new Set([...seen.values()].flat(2).filter(Boolean).concat(terms.flatMap(n => n.pairs)))].map(async w => {
+      const L = list(w);
+      if (L && L.n < L.df) { const F = await fullList(w); if (F) every.set(w, F); }
+    }));
     const join = ws => {        // one set for all the words a place in a term can stand for
+      if (ws.length === 1 && every.has(ws[0])) return { docs: every.get(ws[0]), whole: true };
       const docs = new Set();
       let whole = true;
-      for (const w of ws) { const L = list(w); if (!L) continue; if (L.n < L.df) whole = false; for (const d of L.doc) docs.add(d); }
+      for (const w of ws) {
+        const L = list(w);
+        if (!L) continue;
+        if (L.n < L.df && !every.has(w)) whole = false;
+        for (const d of every.get(w) || L.doc) docs.add(d);
+      }
       return { docs, whole };
     };
     const S = new Map(terms.map(n => [n, seen.get(n).map(ws => ws && join(ws))]));
