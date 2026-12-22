@@ -1,5 +1,5 @@
 {
- "about": "U.S. Reports citations that were wrong or missing in the site's first sources, checked against the Supreme Court Database and CourtListener: case id -> [what was recorded, the right citation]. Applied by scripts/fix_citations.py.",
+ "about": "U.S. Reports citations that were wrong or missing in the site's first sources, checked against the Supreme Court Database and CourtListener: case id -> [what was recorded, the right citation]. Applied by scripts/fix_citations.py. dec: decision dates that were the argument date, a later decision or a misprint, from the Supreme Court Database.",
  "cit": {
   "1972/71-1476": [
    "412 U.S. 772",
@@ -48,10 +48,6 @@
   "1993/92-8346": [
    "512 U.S. 374",
    "512 U.S. 573"
-  ],
-  "1997/97-288": [
-   "523 U.S. 1114",
-   "523 U.S. 1113"
   ],
   "2002/02-258": [
    "53 U.S. 456",
@@ -104,6 +100,27 @@
   "2014/126-orig": [
    "574 U.S. ___",
    "574 U.S. 445"
+  ],
+  "1990/109-orig": [
+   "510 U.S. 126",
+   "501 U.S. 221"
+  ],
+  "scdb/2017-053": [
+   "138 S. Ct. 443",
+   "583 U.S. 29"
   ]
+ },
+ "dec": {
+  "1940-1955/326us501": "1946-01-07",
+  "1959/549": "1960-06-20",
+  "1960/43": "1960-11-21",
+  "1962/46": "1962-11-05",
+  "1963/55": "1963-12-16",
+  "1966/391": "1967-04-10",
+  "1968/49": "1969-05-19",
+  "1969/31": "1969-11-24",
+  "1969/39": "1969-11-24",
+  "1987/87-107": "1988-04-25",
+  "1989/88-1640": "1989-11-13"
  }
 }

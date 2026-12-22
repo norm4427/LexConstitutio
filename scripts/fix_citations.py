@@ -499,10 +499,13 @@ def fill_links(cases, siblings):
 
 
 def known_fixes(cases):
-    """Apply data/cite_fixes.json (citations recorded wrongly at the source), with the links that followed from them."""
-    fixes = json.load(open('data/cite_fixes.json', encoding='utf-8'))['cit']
-    n = 0
+    """Apply data/cite_fixes.json (citations and decision dates recorded wrongly at the source), with the links that followed from them."""
+    F = json.load(open('data/cite_fixes.json', encoding='utf-8'))
+    fixes, n = F['cit'], 0
     for c in cases:
+        if c['id'] in F['dec']:
+            c['dec'] = F['dec'][c['id']]
+            c['y'] = int(c['dec'][:4])
         was, now = fixes.get(c['id'], (None, None))
         if not now or c.get('cit') == now or (c.get('cit') or '') != was:
             continue

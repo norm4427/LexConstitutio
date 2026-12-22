@@ -47,6 +47,8 @@ def mark_shared(cases, shared):
         if c['id'] in shared['pdf']:
             k = shared['pdf'][c['id']]
             c['pdf'] = f'{loc}{k[:8]}/{k}/{k}.pdf'
+        elif c['id'] in shared['link']:
+            c['pdf'] = shared['link'][c['id']]
         if re.fullmatch(r'\d+ U\.S\. [0-9a-z]+', c.get('cit') or ''):
             by.setdefault(c['cit'], []).append(c)
     n = 0
