@@ -1,0 +1,1 @@
+window.CX_usc_24={"24/1465c":{"doj":[["#/executive/olc-24-34?page=36","Authority of the Advisory Board for Cuba Broadcasting to Act in the Absence of a Presidentially Designated Chairperson","Office of Legal Counsel, 2000"]]}};

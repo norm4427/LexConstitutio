@@ -727,6 +727,7 @@
         <div class="publine">${[cr ? RULES[cr[1]][1] : J ? (J.codes ? ((meta.h || '').startsWith(J.short) ? meta.h : J.short + ' ' + (meta.h || '')) : /cons$/.test(t) ? (meta.h || '') : `${J.name}, ${J.tl || 'Title'} ${J.num}, ${meta.h || ''}`) : `Title ${t}, ${tcase(meta.h || '')}`, enacted && enacted[1] && `enacted ${hDate(enacted[1])}`, lastAm && lastAm[1] && `${HL ? 'latest action' : 'last amended'} ${hDate(lastAm[1])}`].filter(Boolean).map(esc).join(' · ')}${tab === 'text' && window.LexFocus ? LexFocus.button() : ''}</div>
         <div class="seg code-tabs" role="tablist">${tabs.map(([id, lab]) => `<a role="tab" aria-selected="${tab === id}" class="${tab === id ? 'on' : ''}" href="${secHref(t, k, sub, id === 'text' ? undefined : id)}">${lab}</a>`).join('')}</div>
         <div id="code-pane"></div>
+        ${J || cr || tab !== 'text' ? '' : '<section id="code-connected" hidden></section>'}
         <div class="code-pn">${prev ? `<a class="btn btn-ghost" href="${secHref(t, prev.k)}">← ${esc(label(t, prev.k))}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${secHref(t, next.k)}">${esc(label(t, next.k))} →</a>` : ''}</div>
       </div>
       <aside>
@@ -753,6 +754,7 @@
         ${statPage && !J && !cr ? '<div class="panel" id="code-doctrines" hidden></div>' : ''}
       </aside></div></div>`;
     if (!J && !cr) mountSplits(document.getElementById('code-splits'), t, k);
+    if (C.mountConnected) C.mountConnected(document.getElementById('code-connected'), 'usc', `${t}/${k}`, { skip: ['split'] });   // the splits have their own panel
     if (statPage && !J && !cr) mountDoctrines(document.getElementById('code-doctrines'), statPage.id);
     // the act this section is part of, and the law that added it (app-acts.js, scripts/build_acts.py)
     if (!J && !cr) acts().then(A => A.mountSection(document.getElementById('code-act'), t, k, s, document.getElementById('code-act-line'))).catch(() => {});

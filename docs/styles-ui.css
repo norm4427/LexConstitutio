@@ -477,3 +477,11 @@ select:not([multiple]):not([size]):focus { border-color: var(--accent); box-shad
 /* ---- Clickable disclosures look obviously interactive */
 details > summary { cursor: pointer; }
 button:not(:disabled) { cursor: pointer; }
+/* "Connected" panel on record pages (app-connected.js) */
+.cx { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); }
+.cx > h2 { font-size: 20px; margin: 0 0 12px; }
+.cx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 22px 28px; align-items: start; }
+.cx-k { min-width: 0; overflow-wrap: anywhere; }
+.cx-k h3 { font-family: var(--sans); font-size: 13px; font-weight: 600; margin: 0 0 6px; color: var(--ink-2); }
+.cx-k h3 small { font-weight: 400; color: var(--ink-3); }
+.cx-more summary { cursor: pointer; color: var(--accent); font-size: 13.5px; padding: 6px 0; }
