@@ -99,6 +99,9 @@ def fetch():
     while since <= today:
         till = min(since + datetime.timedelta(days=60), today)
         s = get(FORM, urllib.parse.urlencode({'DocketNum': '', 'FirstName': '', 'LastName': '', 'StartDateRange': since.isoformat(), 'EndDateRange': till.isoformat()}).encode()).decode('utf-8', 'replace')
+        if 'No results found' in s:
+            since = till + datetime.timedelta(days=1)
+            continue
         if 'Decision Date' not in s:
             raise SystemExit('the search form answered with something else; stopping')
         found = {}
