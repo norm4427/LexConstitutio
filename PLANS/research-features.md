@@ -33,7 +33,7 @@ Search and assistant accuracy
 5. SHIPPED Dec 22: agency guidance, 2,437 most-cited U.S. Code sections (a section named in the question is quoted first), and 2,607 key
    passages as whole sentences from the opinion.
 6. SHIPPED Dec 22, with subject words for cases (search by subject: 38% to 92% in the top five). "Why this result": which words matched and where, on tap.
-7. SHIPPED Dec 22 (`#/coverage`). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
+7. SHIPPED Dec 22 (`#/coverage`; data/manifest.json lists every collection, and scripts/check_shards.py fails when a file is missing here or on R2). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
 11. ALREADY THERE: the Code pages' "Notes of decisions" tab groups decisions by subsection.
@@ -66,7 +66,8 @@ Article writer
 29. SHIPPED Dec 22. Table of authorities for the draft.
 
 Check a brief
-30. SHIPPED Dec 22. State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.
+30. SHIPPED Dec 22 (and says which opinion a quotation comes from, warns when a dissent isn't labelled, and keeps "text not on the site"
+    apart from "the opinion didn't load"). State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.
 
 Speed
 31. SHIPPED Dec 22 (alerts on still load the full list; case pages also load 1.2 MB less). Research assistant, projects and research alerts without the full article list.
@@ -86,3 +87,6 @@ Bigger, after the above
     tied to the passage that states it.
 40. Passage-level citator pilot: which holding of a case later cases affected, on a small reviewed set.
 41. "As of" date: a statute, regulation and the case law as they stood on one day.
+
+Added Dec 22: U.S. Reports cites for 437 recent decisions the site had only by S. Ct. cite or none (us_cites.py), so "597 U.S. 215" opens Dobbs in
+search, Check a brief and the writer. 92 stay without one: later opinions give no page yet.

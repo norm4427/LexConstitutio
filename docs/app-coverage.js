@@ -46,7 +46,7 @@
           ${D.st.map(([k, n, all, nc, a, z]) => `<tr><th scope="row"><a href="#/state-court/${esc(k)}">${esc(n)}</a></th><td>${a}–${z}</td><td class="num">${fmt(all)}</td><td class="num">${fmt(nc)}</td></tr>`).join('')}</tbody></table></div>
 
         <h2>Law review articles</h2>
-        <p class="muted-line">${fmt(A)} articles from ${fmt(D.jn)} journals. Search reads titles, authors and abstracts, not the full text of the articles.${when('articles') ? ` Updated ${esc(when('articles'))}.` : ''}</p>
+        <p class="muted-line">${fmt(A)} articles from ${fmt(D.jn)} journals. Search reads titles, authors and abstracts, and the <a href="#/search?type=arttext">full text of ${fmt(D.n.arttext)}</a> whose license allows it.${when('articles') ? ` Updated ${esc(when('articles'))}.` : ''}</p>
         <div class="table-wrap" tabindex="0"><table class="cv-t"><thead><tr><th scope="col">Decade</th><th scope="col" class="num">Articles</th><th scope="col" class="num">With an abstract</th><th scope="col">Share</th></tr></thead><tbody>
           ${Object.entries(D.ar).filter(([d]) => +d >= 1950).reverse().map(([d, [n, t]]) => `<tr><th scope="row">${d}s</th><td class="num">${fmt(n)}</td><td class="num">${fmt(t)}</td>${bar(t, n)}</tr>`).join('')}
           ${aN[0] ? `<tr><th scope="row">Before 1950</th><td class="num">${fmt(aN[0])}</td><td class="num">${fmt(aN[1])}</td>${bar(aN[1], aN[0])}</tr>` : ''}</tbody></table></div>
@@ -60,6 +60,7 @@
           <li><a href="#/code/guidance">Agency guidance</a><span>${fmt(D.n.guidance)} documents announced in the Federal Register since 1994.</span></li>
           <li><a href="#/code/agency/all">Agency decisions</a><span>Which agencies are here, and which are not.</span></li>
         </ul>
+        <p class="muted-line"><a href="data/manifest.json" download="lex-constitutio-coverage.json">Download the list of collections</a>, with the number of files and records in each (JSON).</p>
       </section></div>`;
   }
   window.LexCoverage = { view };

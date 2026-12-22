@@ -79,7 +79,7 @@
   function prepCases(CIx) {
     const byCite = new Map(), vols = new Map();
     for (const r of CIx.n) {
-      const m = /^(\d+) U\.S\. (\d+)$/.exec(r[2] || '');
+      const m = /^(\d+) U\.S\. (\d+)$/.exec(r[7] || r[2] || '');
       if (!m) continue;
       const o = { r, vol: +m[1], pg: +m[2] };
       byCite.set(o.vol + ' ' + o.pg, o);
@@ -656,7 +656,7 @@
   function usFallback(P, R) {
     const add = (o, score, note) => {
       const r = o.r;
-      (R.groups.case || (R.groups.case = [])).push({ type: 'case', id: r[0], title: r[1], meta: [r[2], r[3], r[4] && 'vote ' + r[4]].filter(Boolean).join(' · '), href: '#/case/' + r[0], score, note, flag: r[6] ? 1 : 0, key: true });
+      (R.groups.case || (R.groups.case = [])).push({ type: 'case', id: r[0], title: r[1], meta: [[r[7], r[2]].filter(Boolean).join(', '), r[3], r[4] && 'vote ' + r[4]].filter(Boolean).join(' · '), href: '#/case/' + r[0], score, note, flag: r[6] ? 1 : 0, key: true });
     };
     if (P.usCite) {
       const [vol, pg] = P.usCite, list = CP.vols.get(vol) || [];

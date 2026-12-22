@@ -1,0 +1,219 @@
+{
+ "note": "Every collection the site reads, with the number of files and records it should hold. Counts by court and decade: data/coverage.js.",
+ "collections": [
+  {
+   "name": "case",
+   "what": "Case pages: header and overview",
+   "files": 256,
+   "records": 29116,
+   "address": "data/case/",
+   "bytes": 7996307
+  },
+  {
+   "name": "casex",
+   "what": "Case pages: citation data",
+   "files": 256,
+   "address": "data/casex/",
+   "bytes": 11702524
+  },
+  {
+   "name": "cited",
+   "what": "Cases each Supreme Court opinion cites",
+   "files": 256,
+   "address": "data/cited/",
+   "bytes": 10600844
+  },
+  {
+   "name": "art",
+   "what": "Article pages",
+   "files": 256,
+   "address": "data/art/",
+   "bytes": 112846586
+  },
+  {
+   "name": "op",
+   "what": "Supreme Court opinions kept with the site",
+   "files": 763,
+   "records": 763,
+   "address": "data/op/",
+   "bytes": 55044792
+  },
+  {
+   "name": "op-r2",
+   "what": "Other Supreme Court opinions",
+   "files": 27524,
+   "records": 27524,
+   "address": "https://opinions.lexconstitutio.com/scotus/op/"
+  },
+  {
+   "name": "citator",
+   "what": "Later decisions citing each case",
+   "files": 234,
+   "address": "data/citator/",
+   "bytes": 19335018
+  },
+  {
+   "name": "headnotes",
+   "what": "Headnotes",
+   "files": 213,
+   "address": "data/headnotes/",
+   "bytes": 39356149
+  },
+  {
+   "name": "precedents",
+   "what": "Precedents",
+   "files": 233,
+   "address": "data/precedents/",
+   "bytes": 7256958
+  },
+  {
+   "name": "summaries",
+   "what": "Case summaries",
+   "files": 154,
+   "address": "data/summaries/",
+   "bytes": 2040190
+  },
+  {
+   "name": "aibriefs",
+   "what": "AI-generated briefs",
+   "files": 23,
+   "address": "data/aibriefs/",
+   "bytes": 1843634
+  },
+  {
+   "name": "parties",
+   "what": "Parties",
+   "files": 23,
+   "address": "data/parties/",
+   "bytes": 4196874
+  },
+  {
+   "name": "argstats",
+   "what": "Oral argument statistics",
+   "files": 23,
+   "address": "data/argstats/",
+   "bytes": 6695659
+  },
+  {
+   "name": "snb",
+   "what": "Similar articles",
+   "files": 15,
+   "address": "data/snb/",
+   "bytes": 3057772
+  },
+  {
+   "name": "doctrine-paths",
+   "what": "Doctrine reading orders",
+   "files": 72,
+   "address": "data/doctrine-paths/",
+   "bytes": 164409
+  },
+  {
+   "name": "site-search",
+   "what": "Site search",
+   "files": 7972,
+   "records": 248050,
+   "address": "data/sx/",
+   "bytes": 59953580
+  },
+  {
+   "name": "article-words",
+   "what": "Article word search",
+   "files": 2048,
+   "records": 59719,
+   "address": "data/as/",
+   "bytes": 31006069
+  },
+  {
+   "name": "assistant",
+   "what": "Research assistant passages",
+   "files": 2113,
+   "records": 118808,
+   "address": "data/rs/",
+   "bytes": 52677096
+  },
+  {
+   "name": "opinion-words",
+   "what": "Words of opinion search",
+   "files": 1306,
+   "records": 718156,
+   "address": "data/optext-words/",
+   "bytes": 4102672
+  },
+  {
+   "name": "opinion-search",
+   "what": "Opinion text search",
+   "files": 8663,
+   "records": 120427,
+   "address": "https://opinions.lexconstitutio.com/search/optext-20261222-1506/"
+  },
+  {
+   "name": "code-search",
+   "what": "U.S. Code text search",
+   "files": 750,
+   "records": 60689,
+   "address": "https://opinions.lexconstitutio.com/search/usctext/"
+  },
+  {
+   "name": "article-search",
+   "what": "Article text search",
+   "files": 522,
+   "records": 2533,
+   "address": "https://opinions.lexconstitutio.com/site/article-text/ix/"
+  },
+  {
+   "name": "site/article-text",
+   "what": "Files served from storage: article-text",
+   "files": 3055,
+   "address": "https://opinions.lexconstitutio.com/site/article-text/"
+  },
+  {
+   "name": "site/articles",
+   "what": "Files served from storage: articles",
+   "files": 1,
+   "address": "https://opinions.lexconstitutio.com/site/articles/"
+  },
+  {
+   "name": "site/auth",
+   "what": "Files served from storage: auth",
+   "files": 2227,
+   "address": "https://opinions.lexconstitutio.com/site/auth/"
+  },
+  {
+   "name": "site/ccit",
+   "what": "Files served from storage: ccit",
+   "files": 1032,
+   "address": "https://opinions.lexconstitutio.com/site/ccit/"
+  },
+  {
+   "name": "site/csc",
+   "what": "Files served from storage: csc",
+   "files": 232,
+   "address": "https://opinions.lexconstitutio.com/site/csc/"
+  },
+  {
+   "name": "site/executive",
+   "what": "Files served from storage: executive",
+   "files": 528,
+   "address": "https://opinions.lexconstitutio.com/site/executive/"
+  },
+  {
+   "name": "site/lib",
+   "what": "Files served from storage: lib",
+   "files": 6286,
+   "address": "https://opinions.lexconstitutio.com/site/lib/"
+  },
+  {
+   "name": "site/models",
+   "what": "Files served from storage: models",
+   "files": 7,
+   "address": "https://opinions.lexconstitutio.com/site/models/"
+  },
+  {
+   "name": "site/state-court-index",
+   "what": "Files served from storage: state-court-index",
+   "files": 1012,
+   "address": "https://opinions.lexconstitutio.com/site/state-court-index/"
+  }
+ ]
+}

@@ -15,6 +15,7 @@ for p in python3 python py; do if $p -c 'import sys' >/dev/null 2>&1; then PY=$p
 [ "$1" = code ] || for s in build_asof build_article_shards build_browse build_article_search build_coverage build_case_extras build_article_shortrefs; do
   $PY scripts/$s.py || FAILED="$FAILED $s.py"
 done
+[ "$1" = code ] || $PY scripts/check_shards.py --write || FAILED="$FAILED check_shards.py"
 V=$(date +%Y%m%d%H%M)
 sed -i -E "s#(href|src)=\"([^\"?]+\.(css|js))(\?v=[0-9a-z]+)?\"#\1=\"\2?v=$V\"#g; s#window\.LC_VER='[^']*'#window.LC_VER='$V'#" docs/index.html
 grep -q "window.LC_VER" docs/index.html || sed -i "s#<script src=\"data/articles.js#<script>window.LC_VER='$V'</script>\n  &#" docs/index.html
