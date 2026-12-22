@@ -86,7 +86,6 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - connected statutes, next round (PLANS/duet-statutory-research.md, roadmap B12). Live Dec 21: acts of Congress, state
   acts by name and state session laws. Next: act names in citing lists, defined terms highlighted in the text, then the
   ranked list in the PLANS file.
-- a shared "Connected" panel on every record page (Dec 20 brainstorm idea 10, L).
 - agency guidance, each document labelled binding or not (administrative law item 4 below).
 
 

@@ -2384,6 +2384,8 @@
       el.hidden = false;
     }).catch(() => {});
   }
+  // the shared "Connected" panel (app-connected.js): id is a record's id, or an act's list of Code sections
+  const mountConnected = (el, kind, id, opt) => el && loadScriptOnce('app-connected.js').then(() => el.isConnected && (kind === 'act' ? LexConnected.act(el, id, opt) : LexConnected.mount(el, kind, id, opt))).catch(() => {});
   function mountCaseLearn(el, id) {
     if (!el) return;
     const tk = routeToken;
@@ -2488,6 +2490,7 @@
         <div id="case-revisions" hidden></div>
         <div id="case-live"><h2>Case summary</h2><p class="muted-line"><span class="spinner sm"></span> Loading facts, question and conclusion from Oyez…</p></div>
         <div id="case-audio"></div>
+        <section id="case-connected" hidden></section>
         </div>
       </div>
       <aside id="case-aside"${tab ? ' hidden' : ''}>
@@ -2536,6 +2539,7 @@
       }
     }
     mountCaseDoctrines(document.getElementById('case-doctrines'), c.id);   // doctrine pages that list the case (data/case-doctrines/)
+    mountConnected(document.getElementById('case-connected'), 'case', c.id);   // splits, clauses, reports and opinions that turn on it (data/cx/)
     mountCaseLearn(document.getElementById('case-learn'), c.id);   // where the case is studied in Learning (data/learn-links.js)
     if (+c.t >= 1970 && +c.t <= 1994) {
       const slot = document.getElementById('case-papers');
@@ -5901,7 +5905,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  window.LexCore = { mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.pageAt(navKey, h)?.[1] || h;
