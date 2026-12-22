@@ -21,16 +21,19 @@
   const href = (st, c, s) => `${ROOT}/${st}/${encodeURIComponent(c)}${s ? '?s=' + encodeURIComponent(s) : ''}`;
   const cite = (I, s) => `${I.cite} ${I.sec}${s}`;
   // {c} the chapter, {c3} the chapter with its number padded to three digits (Nevada's file names)
-  const official = (I, c) => I.url.replace('{c}', encodeURIComponent(c).replace(/%3A/g, ':')).replace('{c3}', c.replace(/^\d+/, n => n.padStart(3, '0')));
+  const official = (I, c) => I.url.replace('{c}', encodeURIComponent(c).replace(/%3A/g, ':')).replace('{c3}', c.replace(/^\d+/, n => n.padStart(3, '0'))).replace('{ky}', c.split(' KAR ').map(n => n.padStart(3, '0')).join('/'));
   const credit = I => `<p class="attrib">Text: <a href="${esc(I.home)}" target="_blank" rel="noopener">${esc(I.by)} ↗</a>, as published on ${esc(day(I.got))}. This is not the official edition: check the official source before relying on a rule. Pictures and some forms appear only there.</p>`;
   const fail = e => { app.innerHTML = `<div class="prose"><h1>Couldn't load the regulations</h1><p>${esc(e.message === 'missing' ? 'That chapter is not here.' : e.message)}</p><p><a href="${ROOT}">All states</a></p></div>`; };
   const crumbs = (...x) => ['<a href="#/code">Statutes</a>', ...x].join('<span>/</span>');
 
   // which chapter a section number belongs to, for "go to a citation"
-  const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sc: s => s.split('-')[0], sd: s => s.split(':').slice(0, 3).join(':') };
+  const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sc: s => s.split('-')[0], sd: s => s.split(':').slice(0, 3).join(':'),
+    ia: s => s.replace(/\.[^.]*$/, ''), ky: s => s.split(':')[0] };
   function sectionOf(st, q) {
+    if (st === 'ky') { const m = /^\D*(\d{1,3})\s*(?:KAR|Ky\.?\s*Admin\.?\s*Regs?\.?)\s*(\d{1,3}):(\d{1,3})(E?)/i.exec(q); return m ? `${+m[1]} KAR ${+m[2]}:${m[3].padStart(3, '0')}${m[4].toUpperCase()}` : null; }
     const s = q.replace(/^[^0-9]*(?:§+\s*)?/, '').replace(/\(.*$/, '').trim().toUpperCase();
     if (st === 'sd') return /^\d+:\d+:\d+:\d+(\.\d+)*$/.test(s) ? s.replace(/^(\d):/, '0$1:') : null;
+    if (st === 'ia') { const t = s.replace(/[\u2013\u2014]/, '-'); return /^\d+-\d+[A-Z]?\.\d+[A-Z]*$/.test(t) ? t : null; }
     if (st === 'sc') return /^\d+-\d+[0-9A-Z.-]*$/.test(s) ? s : null;
     return /^\d+[A-Z]*\.\d+[A-Z]?$/.test(s) ? s : null;
   }
