@@ -213,12 +213,14 @@ Higher effort / higher value first
    the method (GitHub Actions "State regulations"). NM's rule pages answer 403 and CT's site has bot protection.
 2. Federal agency decisions beyond GAO, immigration, NLRB, MSPB, PTAB, OSHRC and EPA EAB. FLRA is on hold: its reader and downloader are written, but flra.gov refuses GitHub's machines (403).
    Out: SEC, FCC, DOL, HHS DAB, SSA and FTC refuse automated readers, CFTC names Claude.
-3. Federal rulemaking histories and dockets: connect CFR sections to proposed and final rules and Regulations.gov
-   dockets (the cloud can't reach regulations.gov); link to private comments unless reuse is clear.
+3. Rulemaking dockets: comment counts and supporting documents show on rule pages, #/code/fedreg/docket/<id> and each
+   part's rulemaking history (Dec 22, from the Federal Register's API; FCC dockets link to ECFS). Left: nothing planned;
+   comments stay on Regulations.gov.
 4. Agency guidance and interpretive materials (CMS, IRS, SEC no-action letters, FDA, DOL/OSHA, EPA, USCIS, CFPB, EEOC),
    labelled binding or not. In the Claude Code queue.
-5. Unified administrative search and citation network across statutes, regulations, rulemaking, agency decisions,
-   guidance, opinions and scholarship; citator treatment for regulations with verified evidence only.
+5. Unified administrative search (#/code/admin), citing lists and court rulings on regulations (#/code/admin/validity,
+   hand-checked, data/reg_treatment.json) are live since Dec 22; see PLANS/admin-law-search.md. Left: article citations
+   to CFR sections (needs a scan on the PC), West Virginia grievance decisions in the search, more rulings.
 6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Under way: West Virginia public employee grievances (#/code/state-agency), texts filling in as the PDFs download, and New York Tax Appeals Tribunal decisions. Next to check: California PERB, North Carolina OAH. Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
 7. Comparative state regulations: side-by-side reading on 26 subjects is live at #/code/regs/compare. Changes
    between monthly downloads are recorded from Dec 22 on, with the earlier words kept; first real results after the Jan 1 run.

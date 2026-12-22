@@ -20,7 +20,7 @@
   function row(r) {
     const [cite, date, name, cases, id] = r, k = kindOf(r);
     return `<li class="fr-row"><div class="fr-h"><b class="fr-num">${esc(cite)}</b><a href="${esc(doc(id))}" target="_blank" rel="noopener">${esc(name)} ↗</a></div>
-      <div class="fr-meta">${[date && esc(day(date)), k && esc(KIND[k][0]), cases.slice(0, 4).map(c => `<a href="https://www.nlrb.gov/case/${encodeURIComponent(c)}" target="_blank" rel="noopener" title="The case's page at nlrb.gov">${esc(c)}</a>`).join(', ') + (cases.length > 4 ? ` and ${fmt(cases.length - 4)} more` : '')].filter(Boolean).join(' · ')}</div></li>`;
+      <div class="fr-meta">${[date && esc(day(date)), k && esc(KIND[k][0]), cases.slice(0, 4).map(c => `<a href="https://www.nlrb.gov/case/${encodeURIComponent(c)}" target="_blank" rel="noopener" title="The case's page at nlrb.gov">${esc(c)}</a>`).join(', ') + (cases.length > 4 ? ` and ${fmt(cases.length - 4)} more` : '')].filter(Boolean).join(' · ')}<span data-cites="ag/nlrb/${esc(cite.replace(' NLRB No. ', '-n').replace(' NLRB ', '-'))}"></span></div></li>`;
   }
   window.LexAgencyNLRB = (seg, params, head, tabs) => {
     const crumbs = '<a href="#/code">Statutes</a><span>/</span><a href="#/code/agency">Agency decisions</a><span>/</span><span>Labor</span>';
@@ -63,6 +63,7 @@
         let n = 100;
         const draw = () => {
           el.innerHTML = rows.slice(0, n).map(row).join('') + (n < rows.length ? `<li><button class="btn btn-ghost" id="nl-more">Show ${fmt(Math.min(100, rows.length - n))} more</button></li>` : '');
+          C.citeCounts(el);
           const b = document.getElementById('nl-more');
           if (b) b.addEventListener('click', () => { n += 100; draw(); });
         };
