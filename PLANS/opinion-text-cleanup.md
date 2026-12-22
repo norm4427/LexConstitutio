@@ -106,3 +106,8 @@ guessing words. Ambiguous "x- y" cases with no evidence either way are left as t
 - Still poor: 196 of 411,410 paragraphs in the older opinions, most in 2, 3 and 16 U.S. (3 Wheaton, where side notes are mixed
   into the text). They stay in the reader and are left out of the opinion search. law.resource.org refuses crawlers by
   robots.txt, so it is not a source.
+- The 14,286 older opinions added the same day (CourtListener's copies of the Harvard scans) were compared with the Library of
+  Congress scans too: 109,420 repairs in 11,788 of them (`data/ocr/fixes-cl-*.jsonl`, `ocr_repair.py --compare DIR cl`). Reading
+  samples showed that the second scan's line ends and capitals had also made about 1,100 of the earlier repairs worse
+  ("common-law" into "com-mon-law", "Stenberg" into "Sten berg", "Brandeis" into capitals). `settle()` now stops those, the lists
+  were cleaned, and the opinions, headnotes and summaries put right.
