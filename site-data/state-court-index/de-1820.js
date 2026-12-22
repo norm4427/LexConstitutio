@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["de-1820"]=[{"i":"7925830","n":"Douglass v. Stephens","c":"1 Del. Ch. 465","d":"1821-06-15","no":"","a":"","op":["majority"]},{"i":"8515122","n":"State v. Lowber","c":"2 Del. Cas. 557","d":"1820-06-08","no":"","a":"","op":["majority"]}];

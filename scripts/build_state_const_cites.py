@@ -5,7 +5,7 @@ section, with the sentence that cites it. Covers the nine states in scripts/buil
                                                               # outlines (R2) -> data/state-const/reader-keys.json; rerun after
                                                               # a constitution is rebuilt
     python scripts/build_state_const_cites.py --fetch [ST..]  # opinions of the decisions that name a provision ("ik" in
-                                                              # docs/data/state-court-index/) from the site's R2 mirror into
+                                                              # site-data/state-court-index/) from the site's R2 mirror into
                                                               # data/raw/statecourts/shards/ (skips files already there, so it
                                                               # does nothing on the PC that built them)
     python scripts/build_state_const_cites.py --build [ST..]  # -> docs/data/state-const/<st>/<key>.js and index.js
@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_state_cases as sc  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-IX_DIR = os.path.join(ROOT, 'docs', 'data', 'state-court-index')
+IX_DIR = os.path.join(ROOT, 'site-data', 'state-court-index')
 OUT_DIR = os.path.join(ROOT, 'docs', 'data', 'state-const')
 KEYS = os.path.join(ROOT, 'data', 'state-const', 'reader-keys.json')
 SHARDS = os.path.join(ROOT, 'data', 'raw', 'statecourts', 'shards')
