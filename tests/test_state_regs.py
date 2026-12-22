@@ -31,6 +31,10 @@ class Text(unittest.TestCase):
         got = B.nd_links('See chapter 23-3-42, section 2-02-01-01.1 and North Dakota Century Code section 23-3-42 or chapter 23-3-42.', Codes())
         self.assertEqual(got, ['See chapter 23-3-42, section ', ['@2-02-01-01.1', '2-02-01-01.1'], ' and North Dakota Century Code section ', ['sd23/23-3-42', '23-3-42'], ' or chapter 23-3-42.'])
 
+    def test_wv_links(self):
+        got = B.wv_links('W. Va. Code §23-3-42 and rule §64-12-5; see §64-12-6.', '64-12', Codes())
+        self.assertEqual(got, ['W. Va. Code §', ['sd23/23-3-42', '23-3-42'], ' and rule §', ['@64-12-5', '64-12-5'], '; see §', ['@64-12-6', '64-12-6'], '.'])
+
     def test_table_spans(self):
         t = lxml.html.fromstring('<table><tr><td colspan="2">A<br>B</td><td>C</td></tr><tr><td></td></tr></table>')
         self.assertEqual(B.rows(t), [['row', [['A B', 2, 1], 'C']]])
