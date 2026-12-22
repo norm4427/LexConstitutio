@@ -147,7 +147,7 @@ Wayne, NYU JLPP and Kansas JLPP gave 0 pages, Federal Courts L. Rev. 0 articles.
 ## Rules that still apply
 
 - Commit and push every change, committing only your own files. Other sessions share this checkout.
-- Right before merging or pushing to main, run `sh scripts/wait_publish.sh`, and put related changes in one merge: a push cancels a publish in progress.
+- A push to main no longer cancels a publish in progress (publish.yml, Dec 22); still put related changes in one merge. `sh scripts/wait_publish.sh` is safe to run and normally returns at once.
 - After any change in `docs/`, run `sh scripts/stamp.sh`, then `python scripts/fix_text.py` last.
 - Data files stay single-line `window.X = {json};`. Write escapes into `docs/app.js` with Python.
 - Sources must be free to reuse.

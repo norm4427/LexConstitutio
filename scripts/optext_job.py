@@ -10,7 +10,7 @@ The workflow then commits docs/data/optext-meta.js and docs/data/optext-words/.
     python scripts/optext_job.py [--no-upload]
 Needs rclone with a remote "r2" (RCLONE_CONFIG_R2_* variables). About 15 GB of disk.
 """
-import concurrent.futures, datetime, gzip, json, os, re, shutil, subprocess, sys, urllib.request
+import concurrent.futures, datetime, gzip, hashlib, json, os, re, shutil, subprocess, sys, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw')
@@ -47,6 +47,26 @@ def each(f, paths):
             pass
 
 
+def put(d, remote):
+    """upload d. The runner's rclone reports "501 Not Implemented" for files that R2 has in fact stored, so what counts is the listing
+    afterwards; files that are missing or differ are sent again"""
+    want = {os.path.relpath(p, d).replace(os.sep, '/'): hashlib.md5(open(p, 'rb').read()).hexdigest() for p in files(d)}
+    todo = os.path.join(RAW, 'optext-todo.txt')
+    for attempt in range(4):
+        with open(todo, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(sorted(want)) + '\n')
+        subprocess.run(['rclone', 'copy', d, remote, '--ignore-times', '--files-from', todo, '--retries', '1', '--low-level-retries', '3', '-q', *HEAD, *FLAGS],
+                       stderr=subprocess.DEVNULL)
+        out = subprocess.run(['rclone', 'lsf', '-R', '--files-only', remote, '--format', 'hp', '--hash', 'MD5', '--separator', ' ', '--checkers', '48'],
+                             capture_output=True, text=True, check=True).stdout
+        have = dict(reversed(line.split(' ', 1)) for line in out.splitlines() if ' ' in line)
+        want = {k: v for k, v in want.items() if have.get(k) != v}
+        print('upload', attempt + 1, '-', len(want), 'files not there yet', flush=True)
+        if not want:
+            return
+    sys.exit(f'{len(want)} files were not stored: {sorted(want)[:10]}')
+
+
 def main():
     up = '--no-upload' not in sys.argv
     old = json.loads(open(os.path.join(ROOT, 'docs', 'data', 'optext-meta.js'), encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
@@ -64,7 +84,7 @@ def main():
     if not up:
         return
     each(pack, files(OUT))
-    run('rclone', 'copy', OUT, f'r2:opinions/search/{name}', '--ignore-times', *HEAD, *FLAGS)
+    put(OUT, f'r2:opinions/search/{name}')
     for f in ('p-0.js', f"p-{new['shards'] - 1}.js", 'd-0.js', 'f/liberty.js'):
         with urllib.request.urlopen(urllib.request.Request(base + f, headers={'User-Agent': 'LexConstitutio-build/1.0'}), timeout=60) as r:
             b = r.read()

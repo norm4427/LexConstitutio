@@ -40,8 +40,20 @@ EXPAND = {'fire': ['removal', 'remove'], 'fired': ['removal'], 'firing': ['remov
           'child': ['juvenile', 'minor'], 'children': ['juvenile', 'minor'], 'teen': ['juvenile'], 'teenager': ['juvenile'],
           'sixteen': ['juvenile'], 'seventeen': ['juvenile'], 'kid': ['juvenile', 'minor'], 'insurance': ['mandate'],
           'sex': ['gender'], 'women': ['gender', 'sex'], 'woman': ['gender', 'sex'], 'cruel': ['punishment']}
-KIND_W = {'c': 1.0, 'n': 1.15, 'k': 1.1, 'f': 0.8, 'o': 0.75, 's': 0.95, 'a': 0.85, 'r': 0.85, 'p': 0.75}
+KIND_W = {'c': 1.0, 'n': 1.15, 'k': 1.1, 'f': 0.8, 'o': 0.75, 's': 0.95, 'u': 0.9, 'a': 0.85, 'r': 0.85, 'p': 0.75}
+SECTION = re.compile(r'(?:\b(\d{1,2})\s*U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?\s*(?:§+|sec(?:tion|\.)?)?|§+|\bsec(?:tion|\.))\s*(\d+[a-z]*(?:-\d+[a-z]*)?)\b', re.I)
 _meta = None
+
+
+def named_sections(q, m):
+    if 'sections' not in m:
+        m['sections'] = {}
+        for i, d in enumerate(m['docs']):
+            if d[0] == 'u':
+                k = d[1][0].lower()
+                m['sections'].setdefault(k, i)
+                m['sections'].setdefault(k.split('/')[1], i)
+    return [i for i in (m['sections'].get((a[0] + '/' if a[0] else '') + a[1].lower()) for a in SECTION.findall(q)) if i is not None][:3]
 
 
 def meta():
@@ -190,6 +202,12 @@ def search(q, k=10, sem=None, beta=0.6):
                 lead[di] = TOPIC_LIFT - 0.08 * i
                 base.setdefault(di, [0, m['docs'][di][2]])
                 base[di][0] = max(base[di][0], floor)
+    # a section named in the question leads (namedSections in app-assistant.js)
+    if base:
+        most = max(v[0] for v in base.values())
+        for i, di in enumerate(named_sections(q, m)):
+            base[di] = [most, base.get(di, [0, m['docs'][di][2]])[1]]
+            lead[di] = 3.4 - 0.2 * i
     res = []
     for di, (s, pid) in base.items():
         kind, r, p0, np = m['docs'][di]
