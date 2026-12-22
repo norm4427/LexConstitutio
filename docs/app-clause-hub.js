@@ -183,12 +183,12 @@
       const href = st.code ? `#/code/${encodeURIComponent(st.code)}/${encodeURIComponent(r.k)}` : '';
       const cite = href ? `<a class="t" href="${href}">${esc(st.name)} · ${esc(r.loc)}</a>` : `<b>${esc(st.name)} · ${esc(r.loc)}</b>`;
       const methodBadge = r.m === 'rule'
-        ? '<span class="ach-st-m" title="Matched by keyword rule against the official text">keyword match</span>'
-        : '<span class="ach-st-m" title="Site\'s own match, checked by hand">hand-checked</span>';
+        ? '<span class="ach-st-m" title="Matched by a keyword rule against the official text">keyword match</span>'
+        : '<span class="ach-st-m" title="Matched by an AI model and checked against the official text; may contain errors">AI-checked</span>';
       return `<article class="ach-st-card">
         <header>${cite} ${methodBadge}<div class="m">${esc(r.t)}</div></header>
         <blockquote class="ac-q"><p>${esc(r.q)}</p></blockquote>
-        ${r.n ? `<p class="ach-st-note">${esc(r.n)}</p>` : ''}
+        ${r.n ? `<p class="ach-st-note">${esc(r.n)} ${TL_AI}</p>` : ''}
         ${href ? `<a class="link-arrow" href="${href}">Read section &amp; state cases →</a>` : ''}
       </article>`;
     }).join('');
@@ -196,9 +196,9 @@
     const credits = [...new Set(rows.map(r => (stMeta[r.st] || {}).credit).filter(Boolean))].join('; ');
     return `<section class="ac-sec ach ach-states" id="acs-states-today">
       <h4>How the states word this <small>${esc(stateNames)} · today’s text</small></h4>
-      <p class="ac-intro">Modern state constitution provisions matched to this federal clause (the site’s own matches; keyword rules checked by hand). Separate from the 1791 &amp; 1868 historical counterparts below.</p>
+      <p class="ac-intro">Today’s state constitution provisions matched to this federal clause. The matches and the one-line notes are the site’s own, made by an AI model and checked against the official text. The 1791 and 1868 counterparts are a separate section.</p>
       <div class="ach-st-list">${cards}</div>
-      <p class="attrib">Official current text: ${esc(credits || 'state legislature')}. Matches are Lex Constitutio’s own (keyword rules plus hand checks, not an official table of counterparts). More states will be added once their constitutions are built. Updated ${esc(SFC.built || '')}.</p>
+      <p class="attrib">Official current text: ${esc(credits || 'state legislature')}. Matches are Lex Constitutio’s own (AI-made and checked, plus keyword rules), not an official table of counterparts. More states will be added once their constitutions are built. Updated ${esc(SFC.built || '')}.</p>
     </section>`;
   }
 

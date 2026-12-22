@@ -30,7 +30,8 @@ OUT_JS = os.path.join(DATA, 'state-federal-clauses.js')
 
 ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV']
 
-# Hand-checked Illinois (1970) -> federal clause slugs (each verified against clause-xwalk.js)
+# Checked Illinois (1970) -> federal clause slugs (each verified against clause-xwalk.js). The pairs and the notes were
+# written by an AI model (Antigravity, Dec 21) and reviewed by another (Claude, Dec 22): the page labels them as such.
 # Tuple: (il_key, [federal_slugs], brief comparative note)
 IL_HAND_CHECKED = [
     ('I-2', ['due-process-14', 'equal-protection'], 'Combines due process and equal protection in one clause.'),
@@ -68,6 +69,11 @@ IL_HAND_CHECKED = [
     ('XIV-2', ['article-v'], 'Provides for constitutional amendments proposed by the General Assembly.'),
 ]
 
+# Where the matching words are not at the start of the section, quote from here instead
+IL_QUOTE_FROM = {
+    'VIII-2': '(b)',   # (a) is the budget; (b) is the appropriations requirement
+}
+
 # General keyword rules (for cross-checking and catching any unmapped future state provisions)
 KEYWORD_RULES = [
     ('due-process-14', re.compile(r'\bdue process of law\b', re.I)),
@@ -81,7 +87,8 @@ KEYWORD_RULES = [
     ('grand-jury', re.compile(r'\bindictment of a grand jury\b|\bgrand jury\b', re.I)),
     ('self-incrimination', re.compile(r'\bcompelled in any criminal case to give evidence against himself\b|\bself-incrimination\b', re.I)),
     ('double-jeopardy', re.compile(r'\btwice put in jeopardy\b|\bdouble jeopardy\b', re.I)),
-    ('habeas', re.compile(r'\bwrit of habeas corpus\b|\bhabeas corpus\b', re.I)),
+    # the Suspension Clause, not a court's jurisdiction over habeas cases (IL Art. VI, § 4)
+    ('habeas', re.compile(r'\bhabeas corpus shall not be suspended\b|\bprivilege of the writ of habeas corpus\b', re.I)),
     ('takings', re.compile(r'\btaken (?:or damaged )?for public use without just compensation\b|\beminent domain\b', re.I)),
     ('contract-clause', re.compile(r'\bimpairing the obligation of contracts\b', re.I)),
     ('attainder-ex-post-facto', re.compile(r'\bex post facto law\b|\bbill of attainder\b', re.I)),
@@ -170,7 +177,10 @@ def main():
         title, body = il_secs[k]
         art, snum = k.split('-', 1)
         loc = f'Art. {art}, § {snum}'
-        q = excerpt(body, 340)
+        start = body.find(IL_QUOTE_FROM[k]) if k in IL_QUOTE_FROM else 0
+        if start < 0:
+            raise ValueError(f'IL section {k}: quote start {IL_QUOTE_FROM[k]!r} not in the text')
+        q = excerpt(body[start:], 340)
         for slug in fed_slugs:
             if slug not in cx:
                 raise ValueError(f'Federal slug {slug} not in clause-xwalk.js')
@@ -244,7 +254,7 @@ def main():
 
     action = 'Checked' if check else 'Wrote'
     print(f'{action} {len(out_clauses)} federal clauses mapped to {sample_checked + rule_added} IL provisions '
-          f'({sample_checked} hand-checked, {rule_added} keyword-only), {len(js.encode("utf-8")):,} B')
+          f'({sample_checked} checked, {rule_added} keyword-only), {len(js.encode("utf-8")):,} B')
     if rule_added:
         print('Keyword-only additions:')
         for slug, rows in out_clauses.items():
