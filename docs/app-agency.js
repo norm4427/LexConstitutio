@@ -75,7 +75,7 @@
     if (far.length) links.push(`<span class="ag-lab">FAR</span> ` + far.map(s => `<a class="tag" href="${farHref(s)}" title="48 CFR ${esc(s)}, current text">${esc(s)}</a>`).join(' '));
     if (cg.length) links.push(`<span class="ag-lab">Comp. Gen.</span> ` + cg.map(c => cgLink(c, G.volumes)).join(' '));
     return `<li class="fr-row" id="${esc(id)}"><div class="fr-h"><b class="fr-num">${esc(bn.join('; '))}</b><a href="${esc(textLink(pkg, html))}" target="_blank" rel="noopener">${esc(party || 'Untitled')}</a>${outc}${redacted ? '<span class="fr-chip end" title="The decision was issued under a GAO protective order; this is the redacted public version">Redacted version</span>' : ''}</div>
-      <div class="fr-meta">${meta}${html ? ` · <a href="${esc(pdfLink(pkg))}" target="_blank" rel="noopener">PDF</a>` : ' · PDF only'}</div>${dig}${links.length ? `<div class="ag-links">${links.join('<br>')}</div>` : ''}</li>`;
+      <div class="fr-meta">${meta}${html ? ` · <a href="${esc(pdfLink(pkg))}" target="_blank" rel="noopener">PDF</a>` : ' · PDF only'}<span data-cites="ag/gao/${esc(pkg)}"></span></div>${dig}${links.length ? `<div class="ag-links">${links.join('<br>')}</div>` : ''}</li>`;
   }
 
   /* ------------------------------------------------------------ the GAO list */
@@ -149,6 +149,7 @@
           const draw = () => {
             el.innerHTML = rows.length ? rows.slice(0, shown).map(r => row(r, I)).join('') + (shown < rows.length ? `<li><button class="btn btn-ghost" id="ag-more">Show ${fmt(Math.min(SHOW, rows.length - shown))} more</button></li>` : '')
               : '<li class="muted-line">Nothing matches. Try another year, kind or fewer words.</li>';
+            C.citeCounts(el);
             const more = document.getElementById('ag-more');
             if (more) more.addEventListener('click', () => { shown += SHOW; draw(); });
             el.querySelectorAll('[data-full]').forEach(btn => btn.addEventListener('click', () => { const p = btn.parentNode; p.textContent = p.lastElementChild.textContent; }));

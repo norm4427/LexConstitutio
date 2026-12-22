@@ -61,7 +61,7 @@
   };
   // boards of the states, at #/code/state-agency/<set>
   Object.assign(SETS, {
-    wvgb: { tab: 'West Virginia public employees', state: true, title: 'West Virginia public employee grievances', years: true, home: 'https://pegb.wv.gov/pages/database.aspx', by: 'West Virginia Public Employees Grievance Board',
+    wvgb: { tab: 'West Virginia public employees', state: true, wait: true, title: 'West Virginia public employee grievances', years: true, home: 'https://pegb.wv.gov/pages/database.aspx', by: 'West Virginia Public Employees Grievance Board',
       intro: n => `Find and read ${n} decisions of the West Virginia Public Employees Grievance Board, which hears state, school and university workers' disputes over dismissal, discipline, hiring, pay and transfers.`,
       hint: 'A name, a docket number, or words such as suspension', rx: /(?!)/, name: n => n, who: b => b, paren: r => `W. Va. Pub. Employees Grievance Bd. ${r[3]}`,
       no: () => '', site: 'pegb.wv.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the Board's PDF.",
@@ -211,12 +211,13 @@
             ${T.later && T.later.length ? `<div class="agd-later"><b>${K.past || 'Court review'}</b><ul>${T.later.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
             ${r[14] || K.rep !== 'E.A.D.' && !K.state ? '' : `<p class="muted-line"><span>${esc(notes[0] || '')}</span></p>${K.state && notes[1] ? `<p class="ag-dig agd-note" style="margin-bottom:14px"><b>${K.sum || "Board's summary"}:</b> ${esc(notes[1])}</p>` : ''}`}
             ${T.scan === 4 ? '<p class="muted-line"><span>This text comes from a scan of the printed reports and can have misread letters. Check a quotation against the printed volume.</span></p>' : T.scan === 3 ? `<p class="muted-line"><span>${K.scan}</span></p>` : T.scan ? `<p class="muted-line"><span>${T.scan === 2 ? 'The paragraph breaks here are not the original ones, and older decisions have some misread letters.' : 'This text was read by software from a scan of the printed page and has some misread letters.'} Quote from the official PDF.</span></p>` : ''}
-            ${T.same && T.same.length ? list('Other opinions in this case', T.same) : ''}${list('Decisions that cite this one', T.by.slice().reverse())}${list('Decisions this one cites', T.cites)}
+            <div id="agd-courts" hidden></div>${T.same && T.same.length ? list('Other opinions in this case', T.same) : ''}${list('Decisions that cite this one', T.by.slice().reverse())}${list('Decisions this one cites', T.cites)}
             ${r[14] ? `${r[14].length ? `<p class="muted-line"><span>${r[14].map(x => `<a href="${ROOT}?s=${encodeURIComponent(x)}">${esc(x)}</a>`).join(' · ')}</span></p>` : ''}${has ? notes.map(x => `<p class="ag-dig agd-note">${esc(x)}</p>`).join('') : ''}` : ''}
             <div class="usc-text">${has ? body(T.p) : `${notes.map(x => `<p class="usc-b">${esc(x)}</p>`).join('')}<p class="usc-b"><a href="${esc(url)}" target="_blank" rel="noopener">Read the full decision at ${o ? o.site : K.site} ↗</a></p>`}
             ${T.f.length ? `<h2 class="cfr-sub">Footnotes</h2>${T.f.map(x => `<p class="usc-b sr-note">${say(x)}</p>`).join('')}` : ''}</div>
             <div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${href(prev[0])}">← ${esc(cite(prev[0], prev[13]))}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${href(next[0])}">${esc(cite(next[0], next[13]))} →</a>` : '<span></span>'}</div>
             ${credit(I)}</section></div>`;
+        C.loadScriptOnce(window.lcUrl('app-admin-search.js')).then(() => window.LexAdmin.mount(document.getElementById('agd-courts'), `ag/${K.id}/${id}`)).catch(() => {});
         const p = +params.get('p');
         if (p) {
           const h = [...app.querySelectorAll('.agd-pg')].filter(x => +x.id.slice(2) <= p).pop();

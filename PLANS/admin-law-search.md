@@ -8,6 +8,15 @@ Storyboard: Administrative law expansion, higher effort items 3 (rulemaking hist
 - `admin_corpus.py` only reads what other builds publish. The Federal Register list (every final and proposed rule since 1994) is its own.
 - `build_admin_cites.py` links a citation only when it names one record. The rules are in its first lines; tests in tests/test_admin_law.py.
 - `build_admin_search.py`: six indexes in the format of the opinion search, so the browser ranks them with the same code.
+- Rulemaking pages (`app-rulemaking.js`) read dockets, comment counts and supporting documents from the Federal Register API's `dockets`
+  field, because Regulations.gov refuses the cloud. Comments are linked, never copied. FCC dockets link to the FCC's own system.
+
+## Rulings on regulations (verified by hand)
+- The workflow's artifact `admin-cites` holds `treatment.json`: every passage in which a court's own opinion seems to decide a
+  regulation's validity. Read it, open the opinion where the passage is not plain, and add only real rulings to `data/reg_treatment.json`.
+- Leave out: arguments of the parties, dissents, stays and injunctions pending appeal, rulings on one person's case, state regulations,
+  and rulings later reversed or vacated. When Congress or a later court changed the result, say so in `later`.
+- Then `python scripts/reg_treatment.py build`, which refuses a quotation that is not in the opinion.
 
 ## Known gaps
 - Labor board decisions can be found by name only (the Board closes its PDFs to scripts).

@@ -1249,8 +1249,8 @@
         .then(viewFR => location.hash === hash && viewFR(seg, params, head))
         .catch(e => { if (location.hash === hash) fail(e); });
     }
-    if (t === 'state-agency') {   // opens on the largest collection
-      const hash = location.hash, at = (seg[2] || '').split('?')[0] || 'wvgb';
+    if (t === 'state-agency') {
+      const hash = location.hash, at = (seg[2] || '').split('?')[0] || 'nytax';
       return script(window.lcUrl('app-agency-text.js'), () => window.LexAgencyText)
         .then(f => location.hash === hash && f(at, seg, params, head))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">State agency decisions couldn\'t be loaded. Try again in a moment.</p>'; });
@@ -1259,6 +1259,11 @@
       const hash = location.hash;
       return guidance().then(G => location.hash === hash && G.view(seg, head))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Agency guidance couldn\'t be loaded. <a href="https://www.federalregister.gov/">Open federalregister.gov ↗</a></p>'; });
+    }
+    if (t === 'admin') {
+      const hash = location.hash;
+      return script(window.lcUrl('app-admin-search.js'), () => window.LexAdmin)
+        .then(X => location.hash === hash && X.view(seg, params, head)).catch(e => { if (location.hash === hash) fail(e); });
     }
     if (!t) return viewHome(params);
     if (t === 'states' && !seg[2]) return viewStates();

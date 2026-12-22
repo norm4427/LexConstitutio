@@ -2,10 +2,14 @@
    Routes: #/code/cfr/<title>/<part>/rules[?s=<section>&k=final|open|withdrawn&q=<words>]  every rulemaking that touched the
              part since 1994, each from first notice to final rule; with ?s= the rules behind one section's current text
            #/code/fedreg/rin/<RIN>  one rulemaking, by its Regulation Identifier Number
+           #/code/fedreg/docket/<id>  the documents filed under one agency docket
    Data: the Federal Register API, live (Office of the Federal Register; public domain; it allows cross-site reading).
    Documents are joined into a rulemaking by shared RIN or docket number, never by title. An identifier an agency reuses for
    unrelated rules (2120-AA64, every airworthiness directive) is not used to join. A section's rules are the Federal
-   Register pages its own amendment note cites. */
+   Register pages its own amendment note cites.
+   An open card also shows its dockets on Regulations.gov (comment counts, supporting documents), as the Federal Register's API
+   reports them, and how many court decisions cite each step (app-admin-search.js). Comments are linked, never copied: private
+   people write them. */
 (function () {
   'use strict';
   const C = window.LexCore;
@@ -23,6 +27,7 @@
     const q = Object.entries(o || {}).filter(([, v]) => v).map(([k, v]) => `${k}=${enc(v)}`).join('&');
     return `#/code/cfr/${t}/${enc(p)}/rules${q ? '?' + q : ''}`;
   };
+  const docketHref = d => `#/code/fedreg/docket/${enc(d)}`;
   const rinHref = r => `#/code/fedreg/rin/${enc(r)}`;
   const frLink = d => `https://www.federalregister.gov/d/${enc(d)}`;
 
@@ -33,6 +38,16 @@
       const ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), 30000);
       const p = fetch(url, ctl ? { signal: ctl.signal } : {}).then(r => { if (!r.ok) throw new Error('federalregister.gov answered ' + r.status); return r.json(); })
         .then(J => ({ n: J.count || 0, rows: J.results || [] })).finally(() => clearTimeout(tm));
+      p.catch(() => cache.delete(url));
+      cache.set(url, p);
+    }
+    return cache.get(url);
+  }
+  // the dockets behind some documents, by document number
+  function askDockets(nums) {
+    const url = `https://www.federalregister.gov/api/v1/documents/${nums.map(enc).join(',')}.json?${['document_number', 'type', 'docket_ids', 'dockets', 'regulations_dot_gov_info'].map(f => `fields%5B%5D=${f}`).join('&')}`;
+    if (!cache.has(url)) {
+      const p = fetch(url).then(r => { if (!r.ok) throw new Error('federalregister.gov answered ' + r.status); return r.json(); }).then(J => J.results || [J]);
       p.catch(() => cache.delete(url));
       cache.set(url, p);
     }
@@ -138,23 +153,64 @@
       k === 'prop' || k === 'advance' || k === 'comment' ? (d.comments_close_on ? `comments ${d.comments_close_on < now ? 'closed' : 'due'} ${fd(d.comments_close_on)}` : '') : ''].filter(Boolean);
     return `<li class="rm-step rm-${k}${hit ? ' rm-hit' : ''}"><div class="rm-when">${fd(d.publication_date)}</div>
       <div class="rm-what"><b>${esc(label)}</b>${same ? '' : `<a class="rm-t" href="${frLink(d.document_number)}" target="_blank" rel="noopener">${esc(d.title || 'Untitled')}</a>`}
-      <div class="fr-meta">${[same ? `<a href="${frLink(d.document_number)}" target="_blank" rel="noopener">${esc(d.citation || 'Read it')} ↗</a>` : esc(d.citation || ''), ...dates, cmp].filter(Boolean).join(' · ')}</div></div></li>`;
+      <div class="fr-meta">${[same ? `<a href="${frLink(d.document_number)}" target="_blank" rel="noopener">${esc(d.citation || 'Read it')} ↗</a>` : esc(d.citation || ''), ...dates, cmp].filter(Boolean).join(' · ')}<span data-cites="fr/${esc(d.document_number)}"></span></div></div></li>`;
   }
   function card(g, t, p, sec, hits, open) {
     const n = g.docs.length, agencies = [...new Set(g.docs.flatMap(d => (d.agencies || []).map(a => a.name).filter(Boolean)))];
     const span = g.proposed && g.final && g.final.publication_date > g.proposed.publication_date ? months(g.proposed.publication_date, g.final.publication_date) : '';
     const noProp = g.state === 'final' && !g.proposed;
-    return `<details class="rm-card"${open ? ' open' : ''}><summary><span class="rm-title">${esc(g.lead.title || 'Untitled')}</span>
+    return `<details class="rm-card"${open ? ' open' : ''} data-docs="${esc(g.docs.slice(-60).map(d => d.document_number).join(','))}"><summary><span class="rm-title">${esc(g.lead.title || 'Untitled')}</span>
         <span class="rm-sum">${STATE[g.state](g)}<span class="fr-meta">${fmt(n)} document${n === 1 ? '' : 's'}, ${n > 1 && g.docs[0].publication_date.slice(0, 4) !== g.last.slice(0, 4) ? g.docs[0].publication_date.slice(0, 4) + ' to ' : ''}${g.last.slice(0, 4)}${span ? ` · ${span} from proposal to final rule` : ''}</span></span></summary>
       <ol class="rm-line">${g.docs.map(d => stepLi(d, t, p, sec, hits && hits.has(d.document_number), g.lead.title || '')).join('')}</ol>
+      <div class="rm-dockets"></div>
       ${noProp ? '<p class="fr-meta">No proposed rule shares this rule\'s RIN or docket number. Some rules are issued without one; an older proposal may have carried a different number.</p>' : ''}
       <p class="fr-meta">${[agencies.slice(0, 3).map(esc).join('; '), ...g.rins.slice(0, 3).map(r => `<a href="${rinHref(r)}">RIN ${esc(r)}</a>`)].filter(Boolean).join(' · ')}</p></details>`;
+  }
+  /* the dockets of a card's documents: [{id, title, docs: [{id, type, n, open, close, url}], nsup, sup: [[id, title]]}] */
+  function dockets(rows) {
+    const by = new Map();
+    const at = (id, title) => { if (!by.has(id)) by.set(id, { id, title: '', docs: [], nsup: 0, sup: new Map() }); const o = by.get(id); if (title && !o.title) o.title = title; return o; };
+    rows.forEach(r => {
+      (r.dockets || []).forEach(k => {
+        const o = at(k.id, k.title);
+        o.nsup = Math.max(o.nsup, k.supporting_documents_count || 0);
+        (k.supporting_documents || []).forEach(s => o.sup.set(s.document_id, s.title));
+        (k.documents || []).forEach(d => { if (!o.docs.some(x => x.id === d.id)) o.docs.push({ id: d.id, type: r.type, n: d.comment_count || 0, open: !!d.regulations_dot_gov_open_for_comment, close: (d.comment_end_date || '').slice(0, 10), url: d.comment_url || '' }); });
+      });
+      // the FCC takes comments in its own system, so a count from Regulations.gov would mislead
+      const i = r.regulations_dot_gov_info || {};
+      if (i.agency_id === 'FCC') docketKeys(r.docket_ids).filter(x => /^\d\d-\d{1,3}$/.test(x)).forEach(x => { at(x, '').fcc = true; });
+    });
+    return [...by.values()].map(o => ({ ...o, sup: [...o.sup] }));
+  }
+  const GOV = 'https://www.regulations.gov/', out = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
+  function docketHtml(list) {
+    const fcc = list.filter(k => k.fcc && !k.docs.length);
+    list = list.filter(k => !fcc.includes(k));
+    return (fcc.length ? `<div class="rm-dk"><b>FCC docket${fcc.length === 1 ? '' : 's'}</b> ${fcc.slice(0, 8).map(k => `<a href="${docketHref(k.id)}">${esc(k.id)}</a> (${out('https://www.fcc.gov/ecfs/search/docket-detail/' + enc(k.id), 'comments and filings')})`).join(', ')}</div>` : '') + list.slice(0, 6).map(k => {
+      const line = k.docs.filter(d => d.n || d.open).map(d => `${d.n ? out(`${GOV}document/${enc(d.id)}/comment`, `${fmt(d.n)} comment${d.n === 1 ? '' : 's'}`) + ` on the ${d.type === 'Proposed Rule' ? 'proposal' : d.type === 'Rule' ? 'rule' : 'notice'}` : ''}${d.open && !(d.close && d.close < today()) && d.url ? `${d.n ? ', ' : ''}${out(d.url, 'Send a comment')}${d.close ? ` by ${fd(d.close)}` : ''}` : ''}`).filter(Boolean);
+      const sup = k.nsup ? `<details class="rm-sup"><summary>${fmt(k.nsup)} supporting document${k.nsup === 1 ? '' : 's'}</summary><ul class="fr-mini">${k.sup.slice(0, 12).map(([id, t]) => `<li>${out(`${GOV}document/${enc(id)}`, t || id)}</li>`).join('')}${k.nsup > Math.min(12, k.sup.length) ? `<li>${out(`${GOV}docket/${enc(k.id)}/document`, 'The rest of the docket')}</li>` : ''}</ul></details>` : '';
+      return `<div class="rm-dk"><b>Docket <a href="${docketHref(k.id)}">${esc(k.id)}</a></b>${k.title ? ` ${esc(k.title)}` : ''}
+        <div class="fr-meta">${[...line, out(`${GOV}docket/${enc(k.id)}`, 'Open on Regulations.gov')].join(' · ')}</div>${sup}</div>`;
+    }).join('') + (list.length > 6 ? `<p class="fr-meta">And ${fmt(list.length - 6)} more dockets.</p>` : '');
+  }
+  function fill(c) {
+    if (!c.open || c.dataset.done) return;
+    c.dataset.done = '1';
+    const box = c.querySelector('.rm-dockets');
+    askDockets(c.dataset.docs.split(',')).then(rows => { box.innerHTML = docketHtml(dockets(rows)); }).catch(() => { delete c.dataset.done; });
+    C.citeCounts(c);
+  }
+  // open cards now, the others when a reader opens them
+  function watch(el) {
+    if (!el.dataset.watch) { el.dataset.watch = '1'; el.addEventListener('toggle', e => { if (e.target.matches('.rm-card')) fill(e.target); }, true); }
+    el.querySelectorAll('.rm-card[open]').forEach(fill);
   }
   function months(a, b) {
     const m = Math.round((new Date(b) - new Date(a)) / 2629800000);
     return m < 1 ? 'under a month' : m < 24 ? `${m} month${m === 1 ? '' : 's'}` : `${Math.round(m / 12 * 10) / 10} years`;
   }
-  const credit = '<p class="attrib">From the Federal Register API (Office of the Federal Register, National Archives; public domain), read when you open this page; it starts in 1994. Documents are joined when they share a Regulation Identifier Number or docket number. A final rule may since have been amended, stayed or set aside by a court.</p>';
+  const credit = '<p class="attrib">From the Federal Register API (Office of the Federal Register, National Archives; public domain), read when you open this page; it starts in 1994. Documents are joined when they share a Regulation Identifier Number or docket number. Comment counts and supporting documents are those Regulations.gov last reported to it; some agencies take comments on their own sites. A final rule may since have been amended, stayed or set aside by a court.</p>';
   const failed = (e, url) => `<div class="empty"><h3>Couldn't reach the Federal Register</h3><p>${esc(e.name === 'AbortError' ? 'It took too long to answer.' : e.message)} <a href="${url}" target="_blank" rel="noopener">See the documents on federalregister.gov ↗</a></p></div>`;
 
   /* ------------------------------------------------------------ one section's rules */
@@ -229,6 +285,7 @@
         const list = document.getElementById('rm-list');
         list.innerHTML = (rows.slice(0, shown).map((g, i) => card(g, t, p, '', null, i === 0)).join('') || '<p class="muted-line">Nothing matches.</p>')
           + (rows.length > shown ? `<p><button class="btn btn-ghost" id="rm-more">Show ${fmt(Math.min(20, rows.length - shown))} more</button></p>` : '');
+        watch(el);
         const b = document.getElementById('rm-more'); if (b) b.onclick = () => { shown += 20; draw(); };
       };
       const keep = () => { history.replaceState(history.state, '', rulesHref(t, p, st)); };
@@ -269,33 +326,53 @@
       });
       el.innerHTML = `${top}<p>${N.own ? 'The rules this section\'s own note cites as its source and amendments' : 'This section has no note of its own, so these are the rules its part or subpart names as its source'}, newest first. The marked step is the rule cited.</p>
         <p class="muted-line rm-note">${esc(N.note)}</p>${parts.join('')}`;
+      watch(el);
     } catch (e) { if (el.isConnected) el.innerHTML = failed(e, alt); }
   }
 
-  /* ------------------------------------------------------------ one rulemaking by RIN */
-  function viewRin(rin, head) {
-    rin = rin.toUpperCase();
-    const more = `https://www.federalregister.gov/documents/search?conditions%5Bregulation_id_number%5D=${enc(rin)}`;
-    app.innerHTML = `<div class="fade-in code-sec">${head('<a href="#/code">Statutes</a><span>/</span><a href="#/code/fedreg">Federal Register</a><span>/</span><a href="#/code/fedreg/rules">Rules</a>', `<span class="code-cite">RIN ${esc(rin)}</span><span id="rm-h">Rulemaking</span>`, '')}
+  /* ------------------------------------------------------------ one rulemaking, by RIN or by docket */
+  function shellId(cite, head) {
+    app.innerHTML = `<div class="fade-in code-sec">${head('<a href="#/code">Statutes</a><span>/</span><a href="#/code/fedreg">Federal Register</a><span>/</span><a href="#/code/fedreg/rules">Rules</a>', `<span class="code-cite">${esc(cite)}</span><span id="rm-h">Rulemaking</span>`, '')}
       <section class="section"><div id="rm-body"><p class="muted-line" role="status"><span class="spinner sm"></span> Asking the Federal Register…</p></div>${credit}</section></div>`;
-    const el = document.getElementById('rm-body');
-    if (!/^\d{4}-[A-Z]{2}\d{2}$/.test(rin)) { el.innerHTML = '<div class="empty"><h3>Not a RIN</h3><p>A Regulation Identifier Number looks like 1870-AA16.</p></div>'; return; }
-    ask(`conditions[regulation_id_number]=${enc(rin)}`).then(J => {
+    return document.getElementById('rm-body');
+  }
+  // o: {query, more, reused(docs), many, none}
+  function viewId(el, o) {
+    ask(o.query).then(J => {
       if (!el.isConnected) return;
-      const docs = J.rows.filter(d => ['Rule', 'Proposed Rule', 'Correction', 'Notice', 'Uncategorized Document'].includes(d.type));
-      if (!docs.length) { el.innerHTML = '<div class="empty"><h3>Nothing under this number</h3><p>The Federal Register has no document with this RIN since 1994. An agency gets the number before it publishes anything.</p></div>'; return; }
-      const reused = generic(docs, rinsOf, d => docketKeys(d.docket_ids)).has(rin), gs = reused ? group(docs) : [{ docs: docs.slice().reverse(), rins: [], ...outcome(docs.slice().reverse()) }];
+      const docs = J.rows.filter(d => ['Rule', 'Proposed Rule', 'Correction', 'Notice', 'Uncategorized Document'].includes(d.type) && (!o.has || o.has(d)));
+      if (!docs.length) { el.innerHTML = `<div class="empty"><h3>Nothing under this number</h3><p>${o.none}</p></div>`; return; }
+      const reused = o.reused(docs), gs = reused ? group(docs) : [{ docs: docs.slice().reverse(), rins: [...new Set(docs.flatMap(rinsOf))].filter(r => r !== o.rin), ...outcome(docs.slice().reverse()) }];
       const cfr = new Map();
       docs.forEach(d => (d.cfr_references || []).forEach(r => { if (r.title && r.part) cfr.set(`${r.title}/${r.part}`, [r.title, r.part]); }));
       const parts = [...cfr.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       if (!reused) document.getElementById('rm-h').textContent = gs[0].lead.title;
-      const one = parts.length === 1 ? parts[0] : ['', ''];
-      el.innerHTML = `${reused ? `<p>The agency uses this number for many separate rules: ${fmt(J.n)}${J.n >= 10000 ? ' or more' : ''} documents since 1994. ${J.n > docs.length ? `The newest ${fmt(docs.length)} are` : 'They are'} grouped by docket below.</p>` : ''}
+      const one = parts.length === 1 ? parts[0] : ['', ''], total = o.has ? docs.length : J.n, rest = J.n > J.rows.length;
+      el.innerHTML = `${reused ? `<p>${o.many}: ${fmt(total)}${rest && (o.has || J.n >= 10000) ? ' or more' : ''} documents since 1994. ${total > docs.length ? `The newest ${fmt(docs.length)} are` : 'They are'} grouped by ${o.rin ? 'docket' : 'rulemaking'} below.</p>` : ''}
         ${gs.slice(0, 40).map((g, i) => card(g, String(one[0]), String(one[1]), '', null, !reused || !i)).join('')}
-        ${gs.length > 40 || J.n > docs.length ? `<p><a href="${more}" target="_blank" rel="noopener">All of them on federalregister.gov ↗</a></p>` : ''}
-        <h2>Regulations it touches</h2><div class="code-regs">${parts.slice(0, 60).map(([t, p]) => `<a class="tag" href="${partHref(t, p)}">${esc(t)} CFR Part ${esc(p)}</a>`).join(' ') || '<p class="muted-line">None listed.</p>'}</div>`;
-    }).catch(e => { if (el.isConnected) el.innerHTML = failed(e, more); });
+        ${gs.length > 40 || rest ? `<p><a href="${o.more}" target="_blank" rel="noopener">All of them on federalregister.gov ↗</a></p>` : ''}
+        ${parts.length ? `<h2>Regulations it touches</h2><div class="code-regs">${parts.slice(0, 60).map(([t, p]) => `<a class="tag" href="${partHref(t, p)}">${esc(t)} CFR Part ${esc(p)}</a>`).join(' ')}</div>` : ''}`;
+      watch(el);
+    }).catch(e => { if (el.isConnected) el.innerHTML = failed(e, o.more); });
+  }
+  const search = (k, v) => `https://www.federalregister.gov/documents/search?conditions%5B${k}%5D=${enc(v)}`;
+  function viewRin(rin, head) {
+    rin = rin.toUpperCase();
+    const el = shellId('RIN ' + rin, head);
+    if (!/^\d{4}-[A-Z]{2}\d{2}$/.test(rin)) { el.innerHTML = '<div class="empty"><h3>Not a RIN</h3><p>A Regulation Identifier Number looks like 1870-AA16.</p></div>'; return; }
+    viewId(el, { rin, query: `conditions[regulation_id_number]=${enc(rin)}`, more: search('regulation_id_number', rin),
+      reused: docs => generic(docs, rinsOf, d => docketKeys(d.docket_ids)).has(rin), many: 'The agency uses this number for many separate rules',
+      none: 'The Federal Register has no document with this RIN since 1994. An agency gets the number before it publishes anything.' });
+  }
+  function viewDocket(id, head) {
+    id = id.trim().toUpperCase();
+    const el = shellId('Docket ' + id, head);
+    if (!/^[A-Z0-9][A-Z0-9_.-]{3,60}$/.test(id) || !/\d/.test(id)) { el.innerHTML = '<div class="empty"><h3>Not a docket number</h3><p>A docket number looks like EPA-HQ-OAR-2023-0234.</p></div>'; return; }
+    // the API also answers with longer numbers that contain this one
+    viewId(el, { query: `conditions[docket_id]=${enc(id)}`, more: search('docket_id', id), has: d => docketKeys(d.docket_ids).includes(id),
+      reused: docs => generic(docs, d => docketKeys(d.docket_ids), rinsOf).has(id), many: 'The agency files many separate actions under this docket',
+      none: `The Federal Register has no document filed under this docket since 1994. ${/^[A-Z]+-.*\d{4}-/.test(id) ? out(`${GOV}docket/${enc(id)}`, 'Look for it on Regulations.gov') : ''}` });
   }
 
-  window.LexRulemaking = { part: viewPart, rin: viewRin, rulesHref, rinHref, _test: { docketKeys, group, step, outcome, noteCites, sectionNote, holds, months } };
+  window.LexRulemaking = { part: viewPart, rin: viewRin, docket: viewDocket, rulesHref, rinHref, _test: { dockets, docketHtml, docketKeys, group, step, outcome, noteCites, sectionNote, holds, months } };
 })();

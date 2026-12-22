@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # on main a run finishes, or a busy day would never see one complete
 jobs:
   tests:
     runs-on: ubuntu-latest
