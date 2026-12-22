@@ -1,0 +1,44 @@
+# Decisions of the Occupational Safety and Health Review Commission (#/code/agency/oshrc): the open data interface of
+# www.oshrc.gov (10 seconds a request), then the reader files to R2 (bucket "opinions", agency/oshrc/). Weekly, or by hand.
+name: OSHRC decisions
+on:
+  schedule:
+    - cron: '5 10 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: oshrc-decisions
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/agency/oshrc
+          key: oshrc-${{ github.run_id }}
+          restore-keys: oshrc-
+      - name: Download
+        run: python -u scripts/oshrc_decisions.py --fetch
+      - uses: actions/cache/save@v4
+        if: always()   # an interrupted read goes on from here
+        with:
+          path: data/raw/agency/oshrc
+          key: oshrc-${{ github.run_id }}
+      - name: Build
+        run: |
+          sudo apt-get update -q && sudo apt-get install -q -y wamerican-large
+          sudo ln -sf /usr/share/dict/american-english-large /usr/share/dict/words
+          python -u scripts/oshrc_decisions.py
+      - name: Upload
+        run: |
+          pip install -q boto3
+          python -u scripts/oshrc_decisions.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
