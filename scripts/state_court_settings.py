@@ -13,6 +13,7 @@ COURTS holds one entry per court, with the fields STATES in build_state_cases.py
   share      reporters that print the court's decisions beside a higher court's, so the cite must still name the court
   since      decisions before this date are left out (the court didn't exist: CourtListener has filed a higher court's there)
   sub        CourtListener court -> its name in citations, for courts that sit in districts
+  since, until  decisions before `since`, or from `until` on, are misdated and left out
   bbold      [date, abbreviation] the court was cited by until that date
 A cl_court may be written (court, from, before) to take only the decisions of those years.
 Constitution years are the years each was adopted by its convention or voters, as courts name them.
@@ -195,7 +196,7 @@ J = {'bench': 'Judge'}
 APPEALS = {
     'alcv': ('al', 'Alabama Court of Civil Appeals', 'Ala. Civ. App.', 'alacivapp', ['Ala. App.'], {'share': ['Ala. App.'], **J}),
     'alcr': ('al', 'Alabama Court of Criminal Appeals', 'Ala. Crim. App.', 'alacrimapp', ['Ala. App.'], {'share': ['Ala. App.'], **J}),
-    'alapp': ('al', 'Alabama Court of Appeals (1911–1969)', 'Ala. Ct. App.', 'alactapp', ['Ala. App.'], J),
+    'alapp': ('al', 'Alabama Court of Appeals (1911–1969)', 'Ala. Ct. App.', 'alactapp', ['Ala. App.'], {'until': '1970-01-01', **J}),
     'akapp': ('ak', 'Alaska Court of Appeals', 'Alaska Ct. App.', 'alaskactapp', [], J),
     'azapp': ('az', 'Arizona Court of Appeals', 'Ariz. Ct. App.', 'arizctapp', ['Ariz. App.', 'Ariz.'], {'share': ['Ariz.'], **J}),
     'arapp': ('ar', 'Arkansas Court of Appeals', 'Ark. Ct. App.', 'arkctapp', ['Ark. App.'], {'pd': 'Ark. App.', **J}),
