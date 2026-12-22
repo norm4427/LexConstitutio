@@ -31,7 +31,7 @@ def write_csv(name, header, rows):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    D = load_js('articles.js')
+    D = load_js('../../site-data/articles/articles.js')
     jn = {j['id']: j['name'] for j in D['journals']}
     tn = {t['id']: t['name'] for t in D['topics']}
     info = {}

@@ -1,7 +1,7 @@
 // Cross-check the built data against the original directional footnote shards.
 const assert = require('node:assert/strict');
 global.window = {};
-require('../docs/data/articles.js');
+require('../site-data/articles/articles.js');
 require('../docs/data/ft-index.js');
 for (const era of window.FT_INDEX.art) require('../docs/data/ft/art-' + era + '.js');
 require('../docs/data/scholar-trends.js');

@@ -1,4 +1,4 @@
-"""Merge variant spellings of the same author in docs/data/articles.js (e.g. "Cass R. Sunstein" and "Cass Robert Sunstein").
+"""Merge variant spellings of the same author in site-data/articles/articles.js (e.g. "Cass R. Sunstein" and "Cass Robert Sunstein").
 
 Usage:
   python scripts/merge_authors.py            # report only: prints counts and writes data/raw/authors/merge_report.json
@@ -26,7 +26,7 @@ data/raw/authors/ holds the report; the map is recomputed from the data each run
 """
 import json, os, re, sys, unicodedata, collections, itertools
 
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 OUT = 'data/raw/authors'
 SUFFIXES = {'jr', 'sr', 'ii', 'iii', 'iv', 'v'}
 PARTICLES = {'van', 'von', 'de', 'del', 'della', 'der', 'den', 'di', 'da', 'du', 'la', 'le', 'ter', 'ten', 'bin', 'al', 'el', 'dos', 'das', 'st'}
@@ -251,8 +251,12 @@ def main():
         def score(rn):
             r, n = rn
             g = parse(r)[0]
-            return (n, len(g), r.count('.'), r)
+            tidy = not re.search(r'(^| )[A-Z]( |$)', r)          # "David A. Hyman", never "David A Hyman"
+            return (tidy, n, len(g), r.count('.'), r)
         canon = max(pool, key=score)[0]
+        # of the spellings that differ only in capitals, the one that keeps them ("LoMonte", not "Lomonte")
+        canon = max((r for r in allraws if r.lower() == canon.lower() and not r.isupper()),
+                    key=lambda r: (sum(ch.isupper() for ch in r), r == canon), default=canon)
         # keep a suffix if any variant has one
         sufs = [parse(r)[2] for r in allraws if parse(r)[2]]
         if sufs and not parse(canon)[2]:

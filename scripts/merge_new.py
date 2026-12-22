@@ -1,4 +1,4 @@
-"""Merge the additional journals' constitutional-law articles (scripts/sources_new.tsv) into docs/data/articles.js.
+"""Merge the additional journals' constitutional-law articles (scripts/sources_new.tsv) into site-data/articles/articles.js.
 
 Input: data/raw/new_articles.js (build.ps1 -SourcesFile scripts/sources_new.tsv -OutFile data/raw/new_articles.js)
        data/raw/lrc/cites.json      (cite_lookup.py: OpenAlex citation counts by title)
@@ -10,7 +10,7 @@ Records already on the site keep every field added since (free copies, abstracts
 WordPress excerpts that share no distinctive word with the title are dropped (some sites' excerpts belong to another post).
 Re-runnable. Run from the repo root:  python scripts/merge_new.py   (then build_court_articles.py, retopic.py, ...)
 """
-import collections, json, os, re, sys, urllib.parse
+import collections, json, os, re, sys, urllib.parse, datetime
 
 sys.path.insert(0, 'scripts')
 from titlecase import titlecase
@@ -83,14 +83,24 @@ def unlink_questia(arts):
 
 
 def main():
-    head, d = load('docs/data/articles.js')
+    head, d = load('site-data/articles/articles.js')
     _, n = load('data/raw/new_articles.js')
     cites = json.load(open('data/raw/lrc/cites.json', encoding='utf-8')) if os.path.exists('data/raw/lrc/cites.json') else {}
     rel = load_store()
     wp = {line.split('\t')[0] for line in open('scripts/sources_new.tsv', encoding='utf-8') if '\twp\t' in line}
     new_ids = {j['id'] for j in n['journals']}
     base = [a for a in d['articles'] if a['j'] not in new_ids]
-    prev = {a['id']: a for a in d['articles'] if a['j'] in new_ids}
+    # An article already on the site keeps its record and its id (links, citation lists and readers' saved lists use it). It is
+    # found by journal and title, never by the build's own id, which a rebuild can give to a different article.
+    prev, by_title = {}, {}
+    for a in d['articles']:
+        if a['j'] in new_ids:
+            prev[a['id']] = a
+            for x in (a['t'], a.get('tf')):
+                if x:
+                    by_title.setdefault((a['j'], x.lower()), a['id'])
+    before = {a['id'] for a in d['articles']}
+    used = set(before)
     seen = {(a['j'], x.lower()) for a in base for x in (a['t'], a.get('tf')) if x}
     kept, waiting, dropped, nocount, badex = [], 0, 0, 0, 0
     for a in n['articles']:
@@ -103,15 +113,19 @@ def main():
         c = a.get('c')
         if c is None:
             c = cites.get(a['id'])
-        if a['id'] in prev:
-            old = prev.pop(a['id'])
-            if old.get('c') is None and c is not None and not old.get('rv') and not old.get('cx'):
-                old = dict(old, c=c)
-            kept.append(old); continue
         a = dict(a, t=titlecase(demojibake(a['t'])), ab=demojibake(a.get('ab') or ''))
         ct = clean_title(a['t'])          # drop digest headings and case citations (title_clean.py); tf keeps the title as published
         if ct:
             a['tf'], a['t'] = a['t'], ct
+        oid = next((by_title[k] for k in ((a['j'], x.lower()) for x in (a['t'], a.get('tf')) if x) if k in by_title), None)
+        if oid:
+            if oid in prev:
+                old = prev.pop(oid)
+                if old.get('c') is None and c is not None and not old.get('rv') and not old.get('cx'):
+                    old = dict(old, c=c)
+                kept.append(old)
+                seen.update((old['j'], x.lower()) for x in (old['t'], old.get('tf')) if x)
+            continue
         if a['j'] in wp and a['ab'] and not excerpt_ok(a):
             a['ab'] = ''; badex += 1
         if a.get('rv') or a.get('cx'):
@@ -124,10 +138,13 @@ def main():
         if key in seen:
             continue
         seen.add(key)
+        n_, base_id = 1, a['id']
+        while a['id'] in used:            # the id belongs to another article already on the site
+            n_ += 1
+            a['id'] = f'{base_id}-{n_}'
+        used.add(a['id'])
         kept.append(a)
-    # anything merged earlier that the harvest no longer has stays, unless a record with the same journal and title replaced
-    # it (a rebuild can number the ids differently: build_new_openalex.py in the cloud, build.ps1 on the PC)
-    kept += [a for a in prev.values() if (a['j'], a['t'].lower()) not in seen]
+    kept += prev.values()                 # anything merged earlier that this build no longer has stays
     print(f'years corrected from the volume: {fix_years(kept)}')
     print(f'dead Questia links replaced: {unlink_questia(base + kept)}')
     counts = collections.Counter(a['j'] for a in kept)
@@ -137,7 +154,14 @@ def main():
             journals.append(dict(j, count=counts[j['id']], added=1))
     d['journals'] = journals
     d['articles'] = sorted(base + kept, key=lambda a: -(a.get('y') or 0))
-    open('docs/data/articles.js', 'w', encoding='utf-8').write(head + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
+    after = [a['id'] for a in d['articles']]
+    lost = before - set(after)
+    if lost or len(after) != len(set(after)):
+        sys.exit(f'STOPPED, nothing written: {len(lost)} articles would lose their id, {len(after) - len(set(after))} ids repeat')
+    if 'generated' in d:
+        d['generated'] = datetime.date.today().isoformat()   # the "Data as of" date on the article pages
+    print(f'all {len(before)} earlier articles keep their id; {len(after) - len(before)} added')
+    open('site-data/articles/articles.js', 'w', encoding='utf-8').write(head + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
     print(f'{len(kept)} articles from {len(counts)} additional journals ({nocount} without a citation count yet); '
           f'{waiting} wait for the relevance check; {dropped} judged not constitutional law; {badex} mismatched excerpts dropped')
     print('  ' + '; '.join(f'{j["name"]} {counts[j["id"]]}' for j in n['journals'] if counts[j['id']]))

@@ -23,16 +23,18 @@ Downloads (public-domain government works; robots.txt allows /content and /link)
 Outputs
   data/raw/uscode/hist/<t>/<section>.js   window.USC_HIST["42/1983"] = {
       t, k, ed: [[year, currentthrough], ...]  editions that print the section (with the date each is current through),
-      v: [{y: [first year, last year], ct: [first currentthrough, last currentthrough], h: heading, p: [[style, text]],
-           src: source credit, st: "" or "repealed"/"omitted"/"transferred", k: section number if printed under another}],
+      pool: [[style, text], ...] every different paragraph once (style: indent digit, "h" heading, "t" table row),
+      v: [{y: [first year, last year], ct: [first currentthrough, last currentthrough], h: heading, p: [index into pool],
+           src: source credit, st: "" or "repealed"/"omitted"/"transferred", k, ku: the earlier number it was printed under, and the last year it was}],
       laws: [[pl, date, stat, provision]] every public law (or older chapter) its source credits name, oldest first,
       am: {"104-186": ["1996—Subsec. (b). Pub. L. 104–186 struck out ..."]} what each law did, from the Amendments notes,
       from: "42/1973" when the section was renumbered from another (its older editions are folded in)}
   docs/data/usc/hist-index.js             window.USC_HIST_INDEX = {eds: [[year, currentthrough]], t: {"42": ["1983", ...]}}
+  docs/data/usc/h<t>.js                   window.USC_H["42"] = ["1983", ...]  the same list for one title, for section pages
   data/raw/usc-history/pl-map.json        {"laws": {"104-186": {"date", "stat": [...], "secs": ["2/2a", ...]}},
                                            "secs": {"2/2a": ["104-186", ...]}}  (older chapter laws keyed "1929-06-18 ch. 28")
 """
-import gzip, html, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import concurrent.futures, gzip, html, http.client, json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'usc-history')
@@ -42,6 +44,7 @@ INDEX = os.path.join(ROOT, 'docs', 'data', 'usc', 'hist-index.js')
 UA = 'Mozilla/5.0 (compatible; LexConstitutio statute history builder)'
 FIRST_YEAR = 1994
 PAUSE = 0.4
+ALL_TITLES = [str(t) for t in range(1, 55) if t != 53]      # 53 is reserved; the title appendices are not on GovInfo as HTML
 
 # sections the cloud pilot fetches one by one (titles 2 and 3 come whole): constitutional litigation and civil rights,
 # federal jurisdiction and habeas, speech online, records, criminal civil-rights law, the Voting Rights Act (renumbered
@@ -54,13 +57,28 @@ PILOT_SECTIONS = ('42:1971 42:1973 42:1973c 52:10101 52:10301 52:10304 42:1981 4
 
 
 # ------------------------------------------------------------------ download
-def fetch(url):
-    req = urllib.request.Request(url, headers={'User-Agent': UA})
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            return r.status, r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read()
+def fetch(url, tries=4):
+    """(status, body). GovInfo sends an address it does not have to /error, which counts as a 404 here. A timeout, a cut
+    connection or a 5xx answer is tried again and finally returned as 0 or the code: never as "not published"."""
+    code = 0
+    for i in range(tries):
+        req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Encoding': 'gzip'})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                body = r.read()
+                if r.headers.get('Content-Encoding') == 'gzip':
+                    body = gzip.decompress(body)
+                if urllib.parse.urlparse(r.url).path == '/error':
+                    return 404, b''
+                return r.status, body
+        except urllib.error.HTTPError as e:
+            code = e.code
+            if code < 500:
+                return code, e.read()
+        except (OSError, EOFError, http.client.HTTPException):      # timeouts and cut connections
+            code = 0
+        time.sleep(5 * (i + 1))
+    return code, b''
 
 
 def stop_if_blocked(code, url):
@@ -88,12 +106,14 @@ def list_arg(name):
 
 
 def download(titles, sections, years):
+    if titles == ['all']:
+        titles = ALL_TITLES
     absent_path = os.path.join(RAW, 'absent.json')
     absent = {}
     if os.path.exists(absent_path):
         with open(absent_path) as f:
             absent = json.load(f)
-    n = 0
+    n, failed = 0, []
     for y in years:
         d = os.path.join(HTMLDIR, str(y))
         os.makedirs(d, exist_ok=True)
@@ -104,33 +124,43 @@ def download(titles, sections, years):
         for label, path, url in jobs:
             key = f'{y} {label}'
             # GovInfo publishes a new edition title by title over a year or more, so a missing recent edition is asked again
-            if os.path.exists(path) or (key in absent and y < time.gmtime().tm_year - 1):
+            parsed = os.path.join(RAW, 'parsed', str(y), os.path.basename(path)[:-4] + f'.v{PARSED}.json.gz')
+            if os.path.exists(path + '.gz') or os.path.exists(path) or os.path.exists(parsed) or (key in absent and y < time.gmtime().tm_year - 1):
                 continue
             code, body = fetch(url)
             n += 1
             stop_if_blocked(code, url)
             if code == 200 and b'documentid:' in body:
-                with open(path, 'wb') as f:
-                    f.write(body)
+                with open(path + '.part', 'wb') as f:
+                    f.write(gzip.compress(body, 6, mtime=0))
+                os.replace(path + '.part', path + '.gz')
             elif code in (400, 404) or (code == 200 and b'Link Service Error' in body):
                 absent[key] = code
                 with open(absent_path, 'w') as f:
                     json.dump(absent, f, indent=0, sort_keys=True)
             else:
-                print(f'  {key}: HTTP {code}, skipped for now')
+                failed.append(key)
+                print(f'  {key}: HTTP {code}, left for the next run', flush=True)
             time.sleep(PAUSE)
         print(f'{y}: done ({n} requests so far)', flush=True)
+    if failed:
+        sys.exit(f'{len(failed)} files not downloaded, run --download again: ' + ', '.join(failed))
 
 
 # ------------------------------------------------------------------ parse
 DOC = re.compile(r'<!-- documentid:(\S+)\s[^>]*?currentthrough:(\d{8})[^>]*-->')
+FOOTMARK = re.compile(r'<sup>\s*<a\b[^>]*>.*?</a>\s*</sup>', re.S)      # footnote numbers shift from edition to edition
 FIELD = re.compile(r'<!-- field-start:([a-z-]+) -->(.*?)<!-- field-end:\1 -->', re.S)
 PARA = re.compile(r'<(p|h[3-6])\b(?:[^>]*?\bclass="([^"]*)")?[^>]*>(.*?)</\1>', re.S)
+# paragraphs, table rows, and the cells of the tables that editions before 2016 or so set as <div class="...-left">,
+# "...-center", "...-right"
+BLOCK = re.compile(PARA.pattern + r'|<(tr|caption)\b[^>]*>(.*?)</\4>|<div class="[^"]*-(left|center|right)">(.*?)</div>', re.S)
+CELL = re.compile(r'<t([dh])\b[^>]*>(.*?)</t\1>', re.S)
 TAG = re.compile(r'<[^>]+>')
 
 
 def clean(s):
-    s = TAG.sub('', s.replace('<br />', ' ').replace('<br/>', ' '))
+    s = TAG.sub('', FOOTMARK.sub('', s).replace('<br />', ' ').replace('<br/>', ' '))
     s = html.unescape(s).replace('\xa0', ' ')
     return re.sub(r'\s+', ' ', s).strip()
 
@@ -141,6 +171,12 @@ def norm(s):
     s = re.sub(r' of this (?:section|subsection|paragraph)\b', '', s)
     s = s.replace('“', '"').replace('”', '"').replace('‘', "'").replace('’', "'").replace('—', '-').replace('–', '-')
     return re.sub(r'\s+', ' ', re.sub(r'\s*([,;:.)])', r'\1', s)).strip().lower()
+
+
+def loose(s):
+    """norm() without "of this chapter" and the like after a named part ("title XVIII of this chapter"), which the 2013
+    edition also stopped printing: used only when no new law is in the source credit."""
+    return re.sub(r' of this (?:chapter|subchapter|part|subpart|subparagraph|clause)\b', '', s)
 
 
 def style(cls, tag):
@@ -155,20 +191,58 @@ def style(cls, tag):
 
 
 def keys_of(docid, t):
-    """'2_2a' -> ['2a']; '2_3,_4' -> ['3', '4']; '2_44_to_46' -> ['44 to 46', '44', '46']; structural '2_-ch1' -> []."""
-    k = docid.split('_', 1)[1] if '_' in docid else ''
+    """'2_2a' -> ['2a']; '28_[1392' (repealed) -> ['1392']; '2_3,_4' -> ['3', '4']; '2_44_to_46' -> ['44 to 46', '44', '46'];
+    '42_729_to_729a,_731' -> ['729 to 729a', '729', '729a', '731']; structural '2_-ch1' -> []."""
+    k = html.unescape(docid).replace('–', '-').split('_', 1)[1] if '_' in docid else ''
     if not k or k.startswith('-'):
         return []
     ok = lambda x: re.match(r'^\d[0-9A-Za-z.\-]*$', x)       # GovInfo sometimes marks a stray heading ('2_&nbsp;')
-    if '_to_' in k:
-        a, b = k.split('_to_', 1)
-        return [f'{a} to {b}', a, b] if ok(a) and ok(b) else []
-    return [x for x in (y.strip('_') for y in k.split(',_')) if ok(x)]
+    out = []
+    for x in (y.strip('_[]') for y in k.split(',')):
+        if '_to_' in x:
+            a, b = x.split('_to_', 1)
+            if ok(a) and ok(b):
+                out += [f'{a} to {b}', a, b]
+        elif ok(x):
+            out.append(x)
+    return out
 
 
-def parse_file(path, t):
-    with open(path, encoding='utf-8', errors='replace') as f:
-        s = f.read()
+def sort_key(k):
+    """The Code's own order: 78 < 78a < 78z < 78aa < 78aa-1 < 79."""
+    return [(0, int(x), '') if x.isdigit() else (1, len(x), x.lower()) for x in re.findall(r'\d+|[A-Za-z]+', k)]
+
+
+def blocks(s):
+    """The statute's paragraphs and table rows, in order: [[style, text]]; a row's cells are joined with ' | '."""
+    out = []
+    row = None
+    for m in BLOCK.finditer(s):
+        if m.group(6):
+            txt = clean(m.group(7))
+            if m.group(6) == 'left' or row is None:
+                row = ['t', txt]
+                out.append(row)
+            elif txt:
+                row[1] = f'{row[1]} | {txt}' if row[1] else txt
+            continue
+        row = None
+        if m.group(4) == 'tr':
+            out.append(['t', ' | '.join(x for x in (clean(c.group(2)) for c in CELL.finditer(m.group(5))) if x)])
+        elif m.group(4):
+            out.append(['t', clean(m.group(5))])
+        else:
+            out.append([style(m.group(2), m.group(1)), clean(m.group(3))])
+    return [x for x in out if x[1]]
+
+
+def about(paras, k):
+    """The paragraphs of a combined entry (§§ 5010 to 5026) that describe section k, or all of them if none names it."""
+    own = [p for p in paras if re.match(r'Sections? ' + re.escape(k.replace('-', '–')) + r'\b(?![–-])', p[1])]
+    return own or paras
+
+
+def parse_text(s, t):
     marks = list(DOC.finditer(s))
     out = []
     for i, m in enumerate(marks):
@@ -179,32 +253,36 @@ def parse_file(path, t):
         f = {}
         for fm in FIELD.finditer(body):
             f.setdefault(fm.group(1), fm.group(2))
-        head = f.get('head') or f.get('repealedhead') or f.get('omittedhead') or ''
-        h = clean(head)
-        h = re.sub(r'^§§?\s*[\w.,\- ]+?\.\s+', '', h)
-        paras = []
-        for pm in PARA.finditer(f.get('statute', '')):
-            txt = clean(pm.group(3))
-            if txt:
-                paras.append([style(pm.group(2), pm.group(1)), txt])
+        h = clean(f.get('head') or f.get('repealedhead') or f.get('omittedhead') or '')
+        if h.startswith('['):
+            h = h[1:].rstrip(']').strip()
+        h = re.sub(r'^§§?\s*[\w.,\-– ]+?\.\s+', '', h)
+        notes = f.get('notes', '')
+        cods = [clean(p.group(3)) for nm in re.finditer(r'<!-- field-start:codification-note -->(.*?)<!-- field-end:codification-note -->', notes, re.S)
+                for p in PARA.finditer(nm.group(1)) if 'note-body' in (p.group(2) or '')]
+        paras = blocks(f.get('statute', ''))
         st = ''
         if 'repealedhead' in f:
             st = 'repealed'
         elif 'omittedhead' in f:
             st = 'omitted'
-        if not paras and 'repealsummary' in f:
-            paras = [['0', clean(f['repealsummary'])]]
-        if re.match(r'(?i)transferred\b', h):
-            st = 'transferred'
-        notes = f.get('notes', '')
+        elif not paras:
+            w = re.match(r'(?i)(repealed|omitted|transferred|renumbered|vacant|reserved)\b', h)
+            st = w.group(1).lower() if w else ''
+        if st and not paras:
+            paras = [['0', x] for x in ([clean(p.group(3)) for p in PARA.finditer(f.get('repealsummary', ''))] or cods) if x]
         am = []
         for nm in re.finditer(r'<!-- field-start:amendment-note -->(.*?)<!-- field-end:amendment-note -->', notes, re.S):
             am += [clean(p.group(3)) for p in PARA.finditer(nm.group(1)) if 'note-body' in (p.group(2) or '')]
-        cod = ' '.join(clean(nm.group(1)) for nm in re.finditer(r'<!-- field-start:codification-note -->(.*?)<!-- field-end:codification-note -->', notes, re.S))
-        rec = {'ct': m.group(2), 'h': h, 'p': paras, 'src': clean(f.get('sourcecredit', '')), 'st': st, 'am': am, 'cod': cod}
+        rec = {'ct': m.group(2), 'h': h, 'p': paras, 'src': clean(f.get('sourcecredit', '')), 'st': st, 'am': am, 'cod': ' '.join(cods)}
         for k in keys:
-            out.append((k, rec))
+            out.append((k, dict(rec, p=about(paras, k)) if st and len(keys) > 1 else rec))
     return out
+
+
+def parse_file(path, t):
+    with (gzip.open if path.endswith('.gz') else open)(path, 'rt', encoding='utf-8', errors='replace') as f:
+        return parse_text(f.read(), t)
 
 
 # ------------------------------------------------------------------ source credits -> laws
@@ -273,32 +351,97 @@ def file_key(k):
     return k.replace('~', '~~').replace(':', '~3A').replace(' ', '_')
 
 
-def collect():
-    """{(t, k): {year: rec}} from every downloaded edition; whole titles win over single-section files."""
-    data = {}
-    eds = {}
-    for y in sorted(os.listdir(HTMLDIR)) if os.path.isdir(HTMLDIR) else []:
-        d = os.path.join(HTMLDIR, y)
-        for fn in sorted(os.listdir(d), key=lambda x: (x[0] != 't', x)):
-            m = re.match(r'(t|s)(\w+?)(?:-(.+))?\.htm$', fn)
-            if not m:
-                continue
-            t = m.group(2)
-            for k, rec in parse_file(os.path.join(d, fn), t):
-                if m.group(1) == 's' and k != m.group(3):
+PARSED = 4      # raise when parse_text changes, so cached editions are read again
+
+
+def parse_one(job):
+    """One downloaded file -> data/raw/usc-history/parsed/<year>/<name>.json.gz, unless it is there already."""
+    y, fn = job
+    m = re.match(r'(t|s)(\w+?)(?:-(.+))?\.htm(?:\.gz)?$', fn)
+    if not m:
+        return
+    out = os.path.join(RAW, 'parsed', y, f'{m.group(1)}{m.group(2)}{"-" + m.group(3) if m.group(3) else ""}.v{PARSED}.json.gz')
+    if os.path.exists(out):
+        return
+    recs = parse_file(os.path.join(HTMLDIR, y, fn), m.group(2))
+    if m.group(1) == 's':
+        recs = [(k, r) for k, r in recs if k == m.group(3)]
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with gzip.open(out + '.part', 'wt', encoding='utf-8', compresslevel=5) as f:
+        json.dump(recs, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(out + '.part', out)
+
+
+def parsed_files():
+    """{title: [(year, path)]}, whole titles before single-section files of the same year."""
+    out, base = {}, os.path.join(RAW, 'parsed')
+    for y in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        for fn in sorted(os.listdir(os.path.join(base, y)), key=lambda x: (x[0] != 't', x)):
+            m = re.match(r'[ts](\w+?)(?:-.+)?\.v(\d+)\.json\.gz$', fn)
+            if m and int(m.group(2)) == PARSED:
+                out.setdefault(m.group(1), []).append((int(y), os.path.join(base, y, fn)))
+    return out
+
+
+def join_recs(a, b):
+    """Two sections printed under one number (28 U.S.C. 1932): one record with both, the second under its own heading."""
+    return dict(a, p=a['p'] + [['h', b['h']]] + b['p'], src=(a['src'] + ' ' + b['src']).strip(), am=a['am'] + b['am'], cod=(a['cod'] + ' ' + b['cod']).strip())
+
+
+def load_title(files, only=None):
+    """{section: {year: rec}} of one title. Equal strings are kept once (most text repeats in every edition). An entry
+    for a run of sections ("§§ 5010 to 5026. Repealed") also counts for the sections inside the run that other editions
+    print and this one does not."""
+    data, runs, same = {}, [], {}
+    one = lambda x: same.setdefault(x, x)
+    for y, path in files:
+        whole = {}
+        with gzip.open(path, 'rt', encoding='utf-8') as f:
+            for k, r in json.load(f):
+                if ' to ' in k:
+                    runs.append((y, k.split(' to '), r))
                     continue
-                data.setdefault((t, k), {}).setdefault(int(y), rec)
-                eds.setdefault(int(y), set()).add(rec['ct'])
-    return data, {y: max(v) for y, v in eds.items()}
+                if only is not None and k not in only:
+                    continue
+                r = {'ct': one(r['ct']), 'h': one(r['h']), 'p': [[one(a), one(b)] for a, b in r['p']], 'src': one(r['src']),
+                     'st': r['st'], 'am': [one(x) for x in r['am']], 'cod': one(r['cod'])}
+                if k not in whole:
+                    whole[k] = r
+                elif whole[k]['st'] and not r['st']:
+                    whole[k] = r
+                elif not r['st']:
+                    whole[k] = join_recs(whole[k], r)
+        for k, r in whole.items():
+            data.setdefault(k, {}).setdefault(y, r)
+    order = {k: sort_key(k) for k in data}
+    for y, (a, b), r in runs:
+        lo, hi = sort_key(a), sort_key(b)
+        for k, sk in order.items():
+            if lo < sk < hi and y not in data[k]:
+                data[k][y] = dict(r, p=about(r['p'], k)) if r['st'] else r
+    return data
 
 
-def versions(by_year):
+def versions(by_year, memo=None):
+    memo = {} if memo is None else memo
+
+    def nm(x):
+        if x not in memo:
+            memo[x] = norm(x).replace(' ', ''), norm(loose(x)).replace(' ', '')
+        return memo[x]
     vs = []
     for y in sorted(by_year):
         r = by_year[y]
-        sig = norm(r['h']) + '|' + '|'.join(norm(p[1]) for p in r['p']) + '|' + r['st']
-        if vs and vs[-1]['_sig'] == sig:
-            v = vs[-1]
+        # where a repealed or moved section stood there is only a note, reworded now and then; the status is the version
+        # [as printed, loosely]: loosely, a table is its words, since its layout and row breaks changed over the editions
+        sig = r['st'] or [''.join([nm(r['h'])[0], '|'] + [nm(p[1])[0] for p in r['p']]),
+                          ''.join([nm(r['h'])[1], '|'] + [nm(p[1])[1] for p in r['p'] if p[0] != 't']
+                                  + sorted(w for p in r['p'] if p[0] == 't' for w in re.findall(r'[\w.,%$]+', norm(p[1]))))]
+        v = vs[-1] if vs else None
+        if v and not r['st'] and not v['st'] and sig != v['_sig'] and sig[1] == v['_sig'][1]:
+            if not {L[0] for L in laws_from_credit(r['src'])} - {L[0] for L in laws_from_credit(v['src'])}:
+                v['_sig'] = sig
+        if v and v['_sig'] == sig:
             v['y'][1], v['ct'][1] = y, r['ct']
             v.update(h=r['h'], p=r['p'], src=r['src'])     # display the newest printing of an unchanged text
         else:
@@ -306,77 +449,142 @@ def versions(by_year):
     return vs
 
 
-FORMER = re.compile(r'(?:formerly classified to|was formerly classified to|transferred to this title from) section (\S+?) of (?:Title (\d+)|this title)', re.I)
+FORMER = re.compile(r'formerly classified to section (\S+?)(?: of (?:Title (\d+)\b|this title))(?!, Appendix)', re.I)
+
+
+def former(rec, t):
+    """Every (title, section) the Codification note says this section was printed as before."""
+    return [(m.group(2) or t, m.group(1).rstrip('.,').replace('–', '-')) for m in FORMER.finditer(rec['cod'])]
+
+
+def same_section(old, new):
+    """The old and the new printing share most of their words: a renumbered section, not another one under a reused number."""
+    a, b = (set(re.findall(r'[a-z]{4,}', ' '.join(p[1] for p in r['p']).lower())) for r in (old, new))
+    return bool(a and b) and len(a & b) >= 0.6 * min(len(a), len(b))
+
+
+def with_earlier(by_year, olds):
+    """Put the editions of the old number (olds: [(title, section, {year: rec})]) in front, if they end where the new
+    number starts: (by_year, 'title/section' or None)."""
+    first = min(y for y in by_year if not by_year[y]['st'])
+    for ot, ok, old in olds:
+        live = {y: r for y, r in old.items() if not r['st']}
+        if not live or min(by_year) < first or not 0 < first - max(live) <= 2 or not same_section(live[max(live)], by_year[first]):
+            continue
+        return {**{y: dict(r, k=f'{ot} U.S.C. {ok}') for y, r in live.items()}, **by_year}, f'{ot}/{ok}'
+    return by_year, None
+
+
+def build_title(job):
+    """Write the section files of one title; returns (title, sections, {law: [date, stat, sections]}, {year: ct}, counts)."""
+    t, files = job
+    data = load_title(files[t])
+    want = {}
+    for k, by_year in data.items():
+        live = [y for y in by_year if not by_year[y]['st']]
+        if live:
+            for ot, ok in former(by_year[max(live)], t):
+                if (ot, ok) != (t, k):
+                    want.setdefault(ot, set()).add(ok)
+    old = {ot: data if ot == t else load_title(files[ot], ks) for ot, ks in want.items() if ot in files}
+    laws_out, eds, memo, index, stats = {}, {}, {}, [], {'versions': 0, 'moved': 0, 'nolaw': 0}
+    for k, by_year in sorted(data.items(), key=lambda x: (sort_key(x[0]), x[0])):
+        frm = None
+        for y, r in by_year.items():
+            eds[y] = max(eds.get(y, ''), r['ct'])
+        live = [y for y in by_year if not by_year[y]['st']]
+        if live:
+            by_year, frm = with_earlier(by_year, [(ot, ok, old[ot][ok]) for ot, ok in former(by_year[max(live)], t)
+                                                  if (ot, ok) != (t, k) and ok in old.get(ot, {})])
+        obj = section(t, k, by_year, frm, memo)
+        write_js(os.path.join(OUT, t, file_key(k) + '.js'), 'USC_HIST', f'{t}/{k}', obj)
+        index.append(k)
+        stats['versions'] += len(obj['v'])
+        stats['moved'] += bool(frm)
+        for L in obj['laws']:
+            e = laws_out.setdefault(L[0], {'date': L[1], 'stat': [], 'secs': []})
+            if L[2] and L[2] not in e['stat']:
+                e['stat'].append(L[2])
+            e['secs'].append(f'{t}/{k}')
+    return t, index, laws_out, eds, stats
+
+
+def section(t, k, by_year, frm=None, memo=None):
+    """The object one section file holds."""
+    vs = versions(by_year, memo)
+    laws, seen = [], set()
+    for y in sorted(by_year):
+        r = by_year[y]
+        found = laws_from_credit(r['src'])
+        if r['st']:     # "Repealed. Pub. L. 104–186, ..., 110 Stat. 1724" in the heading
+            found += [L[:3] + [(L[3] + ' ' if L[3] else '') + '(' + r['st'] + ')'] for L in laws_from_credit(r['h'].split('.', 1)[-1])]
+        for L in found:
+            if L[0] not in seen:
+                seen.add(L[0])
+                laws.append(L)
+    laws.sort(key=lambda L: L[1] or '9999')
+    am, seen_am = {}, set()
+    for y in sorted(by_year, reverse=True):          # the newest wording of each note; older printings of it are skipped
+        for pl, notes in am_by_law(by_year[y]['am']).items():
+            for n in notes:
+                if (pl, norm(n)) not in seen_am:
+                    seen_am.add((pl, norm(n)))
+                    am.setdefault(pl, []).append(n)
+    pool, at = [], {}
+    for v in vs:
+        v.pop('_sig')
+        if 'k' in by_year[v['y'][0]]:
+            v['k'] = by_year[v['y'][0]]['k']
+            v['ku'] = max(y for y in by_year if v['y'][0] <= y <= v['y'][1] and 'k' in by_year[y])
+        ids = []
+        for p in v['p']:          # most paragraphs are the same in every version: each is stored once
+            if tuple(p) not in at:
+                at[tuple(p)] = len(pool)
+                pool.append(p)
+            ids.append(at[tuple(p)])
+        v['p'] = ids
+    obj = {'t': t, 'k': k, 'ed': [[y, by_year[y]['ct']] for y in sorted(by_year)], 'pool': pool, 'v': vs, 'laws': laws, 'am': am}
+    if frm:
+        obj['from'] = frm
+    return obj
 
 
 def build():
-    data, eds = collect()
-    if not data:
-        sys.exit('Nothing downloaded yet: run --download (or --pilot) first.')
-    pl_laws, pl_secs = {}, {}
-    index = {}
-    written = 0
-    for (t, k), by_year in sorted(data.items()):
-        if ' to ' in k:
-            continue
-        frm = None
-        newest = by_year[max(by_year)]
-        for fm in FORMER.finditer(newest['cod']):
-            ot, ok = fm.group(2) or t, fm.group(1).rstrip('.,')
-            old = data.get((ot, ok))
-            if old and (ot, ok) != (t, k):
-                first = min(by_year)
-                earlier = {y: dict(r, k=f'{ot} U.S.C. {ok}') for y, r in old.items() if y < first and not r['st']}
-                if earlier:
-                    by_year = {**earlier, **by_year}
-                    frm = f'{ot}/{ok}'
-                    break
-        vs = versions(by_year)
-        laws, seen = [], set()
-        for y in sorted(by_year):
-            r = by_year[y]
-            found = laws_from_credit(r['src'])
-            if r['st'] in ('repealed', 'transferred', 'omitted'):     # "Repealed. Pub. L. 104–186, ..., 110 Stat. 1724" in the heading
-                found += [L[:3] + [(L[3] + ' ' if L[3] else '') + '(' + r['st'] + ')'] for L in laws_from_credit(r['h'].split('.', 1)[-1])]
-            for L in found:
-                if L[0] not in seen:
-                    seen.add(L[0])
-                    laws.append(L)
-        laws.sort(key=lambda L: L[1] or '9999')
-        am, seen_am = {}, set()
-        for y in sorted(by_year, reverse=True):          # the newest wording of each note; older printings of it are skipped
-            for pl, notes in am_by_law(by_year[y]['am']).items():
-                for n in notes:
-                    if (pl, norm(n)) not in seen_am:
-                        seen_am.add((pl, norm(n)))
-                        am.setdefault(pl, []).append(n)
-        for v in vs:
-            v.pop('_sig')
-            if 'k' in by_year[v['y'][0]]:
-                v['k'] = by_year[v['y'][0]]['k']
-        sid = f'{t}/{k}'
-        obj = {'t': t, 'k': k, 'ed': [[y, by_year[y]['ct']] for y in sorted(by_year)], 'v': vs, 'laws': laws, 'am': am}
-        if frm:
-            obj['from'] = frm
-        write_js(os.path.join(OUT, t, file_key(k) + '.js'), 'USC_HIST', sid, obj)
-        written += 1
-        index.setdefault(t, []).append(k)
-        for L in laws:
-            e = pl_laws.setdefault(L[0], {'date': L[1], 'stat': [], 'secs': []})
-            if L[2] and L[2] not in e['stat']:
-                e['stat'].append(L[2])
-            if sid not in e['secs']:
-                e['secs'].append(sid)
-            pl_secs.setdefault(sid, []).append(L[0])
+    jobs = [(y, fn) for y in sorted(os.listdir(HTMLDIR)) for fn in sorted(os.listdir(os.path.join(HTMLDIR, y)))] if os.path.isdir(HTMLDIR) else []
+    workers = min(4, os.cpu_count() or 1)
+    with concurrent.futures.ProcessPoolExecutor(workers) as ex:
+        list(ex.map(parse_one, jobs, chunksize=2))
+        files = parsed_files()
+        if not files:
+            sys.exit('Nothing downloaded yet: run --download (or --pilot) first.')
+        print(f'{sum(map(len, files.values()))} parsed files, {len(files)} titles', flush=True)
+        big = sorted(files, key=lambda t: -sum(os.path.getsize(p) for _, p in files[t]))
+        done = {}
+        for r in ex.map(build_title, [(t, files) for t in big]):
+            done[r[0]] = r
+            print(f'  title {r[0]}: {len(r[1])} sections, {r[4]["versions"]} versions, {r[4]["moved"]} followed to an earlier number', flush=True)
+    pl_laws, pl_secs, index, eds = {}, {}, {}, {}
+    for t in sorted(done, key=sort_key):
+        _, index[t], laws, ed, _ = done[t]
+        for y, ct in ed.items():
+            eds[y] = max(eds.get(y, ''), ct)
+        for lid, e in laws.items():
+            x = pl_laws.setdefault(lid, {'date': e['date'], 'stat': [], 'secs': []})
+            x['date'] = x['date'] or e['date']
+            x['stat'] += [c for c in e['stat'] if c not in x['stat']]
+            x['secs'] += e['secs']
+            for sid in e['secs']:
+                pl_secs.setdefault(sid, []).append(lid)
+    head = [[y, eds[y]] for y in sorted(eds)]
     os.makedirs(os.path.dirname(INDEX), exist_ok=True)
     with open(INDEX, 'w', encoding='utf-8', newline='\n') as f:
-        f.write('window.USC_HIST_INDEX=' + json.dumps({'eds': [[y, eds[y]] for y in sorted(eds)], 't': index},
-                                                      ensure_ascii=False, separators=(',', ':')) + ';')
-    os.makedirs(RAW, exist_ok=True)
+        f.write('window.USC_HIST_INDEX=' + json.dumps({'eds': head, 't': index}, ensure_ascii=False, separators=(',', ':')) + ';')
+    for t, ks in index.items():          # what a section page loads: its own title only
+        write_js(os.path.join(os.path.dirname(INDEX), f'h{t}.js'), 'USC_H', t, ks)
     with open(os.path.join(RAW, 'pl-map.json'), 'w', encoding='utf-8') as f:
         json.dump({'laws': pl_laws, 'secs': pl_secs}, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
-    nv = sum(1 for (t, k) in data if ' to ' not in k)
-    print(f'{written} section files in {OUT}; {len(pl_laws)} laws in pl-map.json; editions {min(eds)}–{max(eds)}; {nv} sections')
+    print(f'{sum(map(len, index.values()))} section files in {OUT}; {sum(r[4]["versions"] for r in done.values())} versions; '
+          f'{len(pl_laws)} laws in pl-map.json; editions {min(eds)}–{max(eds)}')
 
 
 def upload():

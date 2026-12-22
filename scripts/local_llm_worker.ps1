@@ -67,10 +67,10 @@ Start-Job2 'core_repo_urls\.py' 'scripts/core_repo_urls.py' 'data/raw/core/repo_
 #   b2. 50-state survey issues (17b below)
 #   c. AI case briefs (review store data/raw/aibriefs/local_briefs.json ONLY: nothing reaches the site until the briefs are
 #      reviewed). No per-run cap that matters (100000); the job stops for good only when a pass writes 0 briefs.
-# A finished article job runs again when docs/data/articles.js is newer than its log (new journals or articles were added), so
+# A finished article job runs again when site-data/articles/articles.js is newer than its log (new journals or articles were added), so
 # new articles get abstracts and tags before more briefs are written; a rerun skips everything already in its store.
 # Flags that stop a step: data/raw/abstracts/PAUSED, data/raw/enrich/TAGS_PAUSED, data/raw/aibriefs/PAUSED.
-$artJs = "$repo\docs\data\articles.js"
+$artJs = "$repo\site-data\articles\articles.js"
 function Get-DonePat($log, $pat) {
   if ((Test-Path "$repo\$log") -and (Test-Path $artJs) -and ((Get-Item $artJs).LastWriteTime -gt (Get-Item "$repo\$log").LastWriteTime)) { '' } else { $pat }
 }
@@ -89,6 +89,29 @@ if (Test-Path "$repo\data\raw\state_issues_llm\PAUSED") { 'paused by flag: local
 elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py') { 'waiting for article work: local_llm_state_issues.py' }
 else { New-Item -ItemType Directory -Force "$repo\data\raw\state_issues_llm" | Out-Null
   Start-Job2 'local_llm_state_issues\.py' 'scripts/local_llm_state_issues.py' 'data/raw/state_issues_llm/run.log' 'finished all issues' }
+Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+# 17c. (owner, Dec 21 2026) structured article summaries (scripts/local_llm_summaries.py), then interpretive-method tags on
+# opinions (scripts/local_llm_methods.py), both ahead of the AI briefs. Review stores only, NOT live: data/raw/summaries,
+# data/raw/methods. While either is unfinished the briefs are held with PAUSED + PAUSED_FOR_ARTICLES in data/raw/aibriefs; both
+# flags are lifted here when the two logs say finished, and the briefs start again. A PAUSED flag set by hand (without
+# PAUSED_FOR_ARTICLES) is never touched. data/raw/summaries/PAUSED or data/raw/methods/PAUSED stops a step and lets the next go.
+New-Item -ItemType Directory -Force "$repo\data\raw\summaries", "$repo\data\raw\methods", "$repo\data\raw\aibriefs" | Out-Null
+$bp = "$repo\data\raw\aibriefs\PAUSED"; $bm = "$repo\data\raw\aibriefs\PAUSED_FOR_ARTICLES"
+$held = $false
+# the new journals' relevance check (25) goes first: delete data/raw/lrc/relevance.log to run it again after build_new_openalex.py
+if (Test-Path "$repo\data\raw\lrc\PAUSED") { 'paused by flag: local_llm_relevance.py' }
+else { Start-Job2 'local_llm_relevance\.py' 'scripts/local_llm_relevance.py' 'data/raw/lrc/relevance.log' 'finished \d+' }
+Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+if ($running -match 'local_llm_relevance\.py|local_llm_abstracts\.py|enrich_tags\.py|local_llm_state_issues\.py') { 'waiting for article work: local_llm_summaries.py, local_llm_methods.py'; $held = $true }
+else {
+  if (Test-Path "$repo\data\raw\summaries\PAUSED") { 'paused by flag: local_llm_summaries.py' }
+  else { $r = Start-Job2 'local_llm_summaries\.py' 'scripts/local_llm_summaries.py --generate 100000' 'data/raw/summaries/run.log' 'finished \d+ summaries'; $r; if ($r -notmatch '^finished') { $held = $true } }
+  if ($held) { 'waiting for the summaries: local_llm_methods.py' }
+  elseif (Test-Path "$repo\data\raw\methods\PAUSED") { 'paused by flag: local_llm_methods.py' }
+  else { $r = Start-Job2 'local_llm_methods\.py' 'scripts/local_llm_methods.py --generate 100000' 'data/raw/methods/run.log' 'finished \d+ cases'; $r; if ($r -notmatch '^finished') { $held = $true } }
+}
+if ($held) { if (-not (Test-Path $bp)) { New-Item -ItemType File $bp, $bm | Out-Null } }
+elseif (Test-Path $bm) { Remove-Item $bp, $bm -Force -ErrorAction SilentlyContinue }
 Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
 if (Test-Path "$repo\data\raw\aibriefs\PAUSED") { 'paused by flag: local_llm_briefs.py' }
 elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py|local_llm_state_issues\.py') { 'waiting for article work and state issues: local_llm_briefs.py' }
@@ -167,8 +190,7 @@ else {
 # 25. More journals (PLANS/more-journals.md): the local model checks whether each additional-journal article that matched
 # only on abstract keywords is really about constitutional law (review store data/raw/lrc/relevance.json; merge_new.py adds
 # only "yes" answers). data/raw/lrc/PAUSED stops it.
-if (Test-Path "$repo\data\raw\lrc\PAUSED") { 'paused by flag: local_llm_relevance.py' }
-else { Start-Job2 'local_llm_relevance\.py' 'scripts/local_llm_relevance.py' 'data/raw/lrc/relevance.log' 'finished \d+' }
+# (started at 17c, before the summaries)
 # The owner paused the briefs job (1) on Dec 14 until this check is done: once relevance.log says finished, lift the pause.
 if ((Test-Path "$repo\data\raw\lrc\BRIEFS_PAUSED_FOR_RELEVANCE") -and (Test-Path "$repo\data\raw\lrc\relevance.log")) {
   $rt = ''

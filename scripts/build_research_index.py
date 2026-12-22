@@ -5,7 +5,7 @@ Everything comes from data already on the site, each passage keeping the source 
              syllabus/headnotes, AI briefs) + docs/data/aibriefs/*.js (holding and reasoning, labelled AI-generated)
   commentary docs/data/commentary.js (Constitution Annotated essays, CRS, public domain) and the clause overviews and
              clause texts in docs/data/constitution.js
-  articles   docs/data/articles.js titles + abstracts (real abstracts; else the labelled AI abstract or AI "argues" line)
+  articles   site-data/articles/articles.js titles + abstracts (real abstracts; else the labelled AI abstract or AI "argues" line)
   founding   docs/data/library-federalist.js paragraphs, docs/data/corner.js passages (Originalist's Corner)
   statutes   docs/data/statutes.js summaries (Wikipedia)
 
@@ -258,7 +258,7 @@ def main():
                     0, None, [('Summary · Wikipedia', s['blurb'].strip(), None, None)])
 
     # ---------------------------------------------------------------- articles (title and journal come from articles.js in memory)
-    arts = load(os.path.join(D, 'articles.js'))['articles']
+    arts = load(os.path.join(ROOT, 'site-data', 'articles', 'articles.js'))['articles']
     abai = load(os.path.join(D, 'ab-ai.js'))
     enr = load(os.path.join(D, 'enrich.js'))
     nart = 0

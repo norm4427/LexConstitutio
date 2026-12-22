@@ -4,7 +4,7 @@
 # a "most cited article". For every item with >= 10 citations, look the title up in Open Library:
 # if a book with the same title, by one of the listed authors (or, for exact long titles, by anyone),
 # was published no later than the item, it is a review.
-# Writes data/review_flags.tsv (journal|normalized title -> book) and patches docs/data/articles.js.
+# Writes data/review_flags.tsv (journal|normalized title -> book) and patches site-data/articles/articles.js.
 # Usage: perl scripts/flag_reviews.pl   (cached in data/raw/reviewcheck/)
 use strict; use warnings; use utf8;
 use JSON::PP;
@@ -15,7 +15,7 @@ sub nt { my $s = lc(shift // ''); $s =~ s/^(the|a|an)\s+//; $s =~ s/[^a-z0-9]//g
 sub last_name { my $n = shift // ''; $n =~ s/,?\s+(jr|sr|ii|iii)\.?$//i; my @p = split /\s+/, $n; lc($p[-1] // '') =~ s/[^a-z]//gr }
 mkdir 'data/raw/reviewcheck' unless -d 'data/raw/reviewcheck';
 
-my $src = slurp(-s 'data/articles.orig.js' ? 'data/articles.orig.js' : 'docs/data/articles.js');   # always start from unflagged data
+my $src = slurp(-s 'data/articles.orig.js' ? 'data/articles.orig.js' : 'site-data/articles/articles.js');   # always start from unflagged data
 $src =~ s/^window\.CL_DATA=//; $src =~ s/;\s*$//;
 my $data = decode_json($src);
 my @cand = grep { defined $_->{c} && $_->{c} >= 10 && !$_->{rv} } @{ $data->{articles} };
@@ -84,5 +84,5 @@ for my $a (@{ $data->{articles} }) {
   }
 }
 open my $o, '>:encoding(UTF-8)', 'data/review_flags.tsv'; print $o "$_\t$flag{$_}\n" for sort keys %flag; close $o;
-open my $w, '>:raw', 'docs/data/articles.js'; print $w 'window.CL_DATA=', $J->encode($data), ';'; close $w;
-printf "flagged %d reviews; wrote data/review_flags.tsv and updated docs/data/articles.js\n", $n // 0;
+open my $w, '>:raw', 'site-data/articles/articles.js'; print $w 'window.CL_DATA=', $J->encode($data), ';'; close $w;
+printf "flagged %d reviews; wrote data/review_flags.tsv and updated site-data/articles/articles.js\n", $n // 0;

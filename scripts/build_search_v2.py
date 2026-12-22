@@ -488,7 +488,7 @@ def main():
                      'show': [r[1], ' · '.join(x for x in [r[2], r[3]] if x), '#/library/book/' + r[0], 0], 'sort': 0})
 
     # ---- law review articles and their authors (articles.js); authors grouped by name as app.js authorIndex does
-    A = load(os.path.join(D, 'articles.js'))
+    A = load(os.path.join(ROOT, 'site-data', 'articles', 'articles.js'))
     jname = {j['id']: j['name'] for j in A['journals']}
     nname = lambda n: re.sub(r'\s+', ' ', re.sub(r'[.,]', '', n.lower())).strip()
     authors = {}

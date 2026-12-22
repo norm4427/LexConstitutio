@@ -106,7 +106,7 @@
       const key = 'c:' + id;
       if (window.TIMELINES_D[key]) return resolve(window.TIMELINES_D[key]);
       const s = document.createElement('script');
-      s.src = `data/timelines/c/${encodeURIComponent(id)}.js?v=${window.LC_VER || ''}`;
+      s.src = window.lcUrl(`data/timelines/c/${encodeURIComponent(id)}.js`);
       s.onload = () => resolve(window.TIMELINES_D[key] || null);
       s.onerror = () => reject(new Error('no shard'));
       document.head.appendChild(s);

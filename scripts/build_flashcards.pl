@@ -14,7 +14,7 @@ my @cases = @{ load('docs/data/scotus.js')->{cases} };
 my %byId = map { $_->{id} => $_ } @cases;
 my $G = load('docs/data/guide.js');
 my $A = load('docs/data/advanced.js');
-my @arts = @{ load('docs/data/articles.js')->{articles} };
+my @arts = @{ load('site-data/articles/articles.js')->{articles} };
 
 # ---- decks = beginner topics
 my @decks = map { { id => $_->{id}, title => $_->{title}, group => $_->{group} } } @{ $G->{topics} };

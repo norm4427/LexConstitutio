@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1928-7"]=[{"id":"ndaklr-o4787","t":"The Constitution","a":["Richard E Wenzel"],"j":"ndaklr","v":5,"i":9,"u":"https://commons.und.edu/ndlr/vol5/iss9/1"},{"id":"ndaklr-o4794","t":"Constitution Week","a":["Richard E Wenzel"],"j":"ndaklr","v":5,"i":10,"u":"https://commons.und.edu/ndlr/vol5/iss10/1"}];

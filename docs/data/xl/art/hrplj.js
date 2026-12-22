@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"hrplj-o1112":{"c":[["2011/10-9646",2]]}});

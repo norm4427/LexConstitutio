@@ -27,7 +27,7 @@ CR = 'data/raw/crossref_ssrn'
 AUTH = {}
 EMAIL = 'lexconstitutio-build@example.org'     # generic contact address; the site owner's address is never sent
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 
 # journal id -> host fragments for the journal's own school, publisher or archive
 JOURNAL_HOSTS = {

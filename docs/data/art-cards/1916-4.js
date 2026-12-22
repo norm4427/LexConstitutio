@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1916-4"]=[{"id":"ct-497a950e","t":"The Attacks on the Courts and Legal Procedure","a":["William Howard Taft"],"j":"x-kyljno","v":5}];
+(window.ART_CARDS=window.ART_CARDS||{})["1916-4"]=[{"id":"ct-497a950e","t":"The Attacks on the Courts and Legal Procedure","a":["William H. Taft, IV"],"j":"x-kyljno","v":5,"u":"https://scholar.google.com/scholar?q=%22The%20Attacks%20on%20the%20Courts%20and%20Legal%20Procedure%22%20William%20Howard%20Taft","fp":2}];

@@ -10,7 +10,7 @@ Merges, by year, what the site already has (read-only; no network):
   - Federal statutes construed (docs/data/doctrine-statutes.js)
   - Circuit splits opened and closed (docs/data/splits.js, docs/data/split-links.js)
   - Scholarship counts by year (docs/data/clause-articles.js, docs/data/doctrine-lists/*.js,
-    docs/data/articles.js read-only)
+    site-data/articles/articles.js read-only)
 
 Outputs:
   docs/data/timelines/c/<clause-id>.js     (window.TIMELINES_D["c:<id>"] = {...})
@@ -498,7 +498,7 @@ def main():
     doc_data = load_js('doctrines.js')
     sc_list = load_js('scotus.js').get('cases', [])
     ca_ids = (load_js_opt('clause-articles.js') or {}).get('ids', {})
-    art_list = load_js('articles.js').get('articles', [])
+    art_list = load_js('../../site-data/articles/articles.js').get('articles', [])
 
     sc = {c['id']: c for c in sc_list}
     sp_by_id = {s['id']: s for s in splits}

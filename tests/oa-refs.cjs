@@ -3,7 +3,7 @@
 // Run from the repo root:  node tests/oa-refs.cjs
 const assert = require('node:assert/strict');
 global.window = {};
-require('../docs/data/articles.js');
+require('../site-data/articles/articles.js');
 require('../docs/data/oa-refs.js');
 const byId = new Map(window.CL_DATA.articles.map(a => [a.id, a]));
 const O = window.OA_REFS;

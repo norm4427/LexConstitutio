@@ -55,7 +55,7 @@ def passages():
     """(title + text) per passage, in passage order, as the index stores them"""
     m = B.load(os.path.join(RS, 'meta.js'))
     ci = {r[0]: r for r in B.load(os.path.join(B.D, 'caseindex.js'))['n']}
-    arts = {a['id']: a for a in B.load(os.path.join(B.D, 'articles.js'))['articles']}
+    arts = {a['id']: a for a in B.load(os.path.join(B.ROOT, 'site-data', 'articles', 'articles.js'))['articles']}
     texts = []
     for k in range((m['n'] + m['per'] - 1) // m['per']):
         s = open(os.path.join(RS, 't-%d.js' % k), encoding='utf-8').read()

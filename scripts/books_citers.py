@@ -52,7 +52,7 @@ def fetch_citers(b, recs):
 def main():
     limit = int(sys.argv[sys.argv.index('--fetch') + 1]) if '--fetch' in sys.argv else 10 ** 9
     B = load_js('docs/data/books.js')
-    arts = load_js('docs/data/articles.js')['articles']
+    arts = load_js('site-data/articles/articles.js')['articles']
     by_title = {}
     for a in arts:
         if a.get('rv') or a.get('cx'):

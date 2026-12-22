@@ -14,7 +14,7 @@
       window.STATE_CP_C = window.STATE_CP_C || {};
       if (window.STATE_CP_C[id]) return resolve(window.STATE_CP_C[id]);
       const s = document.createElement('script');
-      s.src = `data/state-cp/${encodeURIComponent(id)}.js?v=${window.LC_VER || ''}`;
+      s.src = window.lcUrl(`data/state-cp/${encodeURIComponent(id)}.js`);
       s.onload = () => resolve(window.STATE_CP_C[id] || null);
       s.onerror = () => reject(new Error('no shard'));
       document.head.appendChild(s);

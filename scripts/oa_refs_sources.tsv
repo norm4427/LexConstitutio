@@ -1,4 +1,4 @@
-# journal id (docs/data/articles.js)	OpenAlex source id	wave (1 = Dec 18, 2026: the journals scripts/openalex.sh already maps)
+# journal id (site-data/articles/articles.js)	OpenAlex source id	wave (1 = Dec 18, 2026: the journals scripts/openalex.sh already maps)
 scr	S94195887	1
 hjlpp	S1110361	1
 uwlr	S109420025	1

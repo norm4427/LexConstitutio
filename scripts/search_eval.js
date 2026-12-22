@@ -30,7 +30,7 @@ function makeEnv(file) {
     run(f); return Promise.resolve();
   };
   const loadData = (name, g) => ctx[g] ? Promise.resolve(ctx[g]) : loadScriptOnce(`data/${name}.js`).then(() => ctx[g]);
-  run(path.join(DOCS, 'data/articles.js'));
+  run(path.join(DOCS, '../site-data/articles/articles.js'));
   const articles = ctx.CL_DATA.articles, authorIndex = new Map();
   const nn = s => s.toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim();
   for (const a of articles) for (const n of (a.a || [])) { const k = nn(n); if (!authorIndex.has(k)) authorIndex.set(k, { name: n, items: [] }); authorIndex.get(k).items.push(a); }

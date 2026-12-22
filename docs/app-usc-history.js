@@ -24,7 +24,12 @@
   }
   // same file names as build_usc_history.file_key and build_usc_cites.cite_path
   const fileKey = k => String(k).split('/').map(x => encodeURIComponent(x.replace(/~/g, '~~').replace(/:/g, '~3A').replace(/ /g, '_'))).join('/');
-  const load = (t, k) => script(`${base()}hist/${t}/${fileKey(k)}.js?v=${window.LC_VER || ''}`, () => (window.USC_HIST || {})[`${t}/${k}`]);
+  const load = (t, k) => script(`${base()}hist/${t}/${fileKey(k)}.js?v=${window.LC_VER || ''}`, () => (window.USC_HIST || {})[`${t}/${k}`]).then(unpool);
+  // each different paragraph is stored once (pool) and a version lists the numbers of its paragraphs
+  function unpool(H) {
+    if (H.pool) { H.v.forEach(v => { v.p = v.p.map(i => H.pool[i]); }); delete H.pool; }
+    return H;
+  }
   const loadCites = (t, k) => script(`${base()}cites/${t}/${fileKey(k)}.js?cv=${window.USC_CV || ''}`, () => (window.USC_C || {})[`${t}/${k}`]);
 
   /* ------------------------------------------------------------ dates and versions */
@@ -90,42 +95,78 @@
     (v.p || []).forEach((p, i) => { if (i) out.push('\n'); out.push(...p[1].split(/(\s+)/).filter(Boolean)); });
     return out;
   }
+  // straight and curly quotes and the kinds of dash are the same mark: editions print them differently
+  const plain = s => s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—−]/g, '-');
   function diff(a, b) {
+    const pa = a.map(plain), pb = b.map(plain);
     const N = a.length, M = b.length, MAX = N + M;
-    if (MAX > 120000) return null;
     const off = MAX + 1, V = new Int32Array(2 * MAX + 3), trace = [];
     let found = false;
     for (let d = 0; d <= MAX && !found; d++) {
-      trace.push(V.slice());
+      if (d > 3000) return null;      // too different to show word by word
+      trace.push(V.slice(off - d - 1, off + d + 2));      // the only part step d reads
       for (let k = -d; k <= d; k += 2) {
         let x = k === -d || (k !== d && V[off + k - 1] < V[off + k + 1]) ? V[off + k + 1] : V[off + k - 1] + 1;
         let y = x - k;
-        while (x < N && y < M && a[x] === b[y]) { x++; y++; }
+        while (x < N && y < M && pa[x] === pb[y]) { x++; y++; }
         V[off + k] = x;
         if (x >= N && y >= M) { found = true; break; }
       }
-      if (d > 4000) return null;      // too different to show word by word
     }
     const ops = [];
     let x = N, y = M;
     for (let d = trace.length - 1; d >= 0; d--) {
-      const Vd = trace[d], k = x - y;
-      const pk = k === -d || (k !== d && Vd[off + k - 1] < Vd[off + k + 1]) ? k + 1 : k - 1;
-      const px = Vd[off + pk], py = px - pk;
-      while (x > px && y > py) { ops.push(['=', a[x - 1]]); x--; y--; }
+      const Vd = trace[d], at = i => Vd[i + d + 1], k = x - y;
+      const pk = k === -d || (k !== d && at(k - 1) < at(k + 1)) ? k + 1 : k - 1;
+      const px = at(pk), py = px - pk;
+      while (x > px && y > py && x > 0 && y > 0) { ops.push(['=', b[y - 1]]); x--; y--; }
       if (d > 0) { if (x === px) { ops.push(['+', b[y - 1]]); y--; } else { ops.push(['-', a[x - 1]]); x--; } }
     }
     return ops.reverse();
   }
+  // paragraphs first, then the words inside each group of changed paragraphs; long unchanged runs are folded away
   function diffHtml(A, B) {
-    const ops = diff(tokens(A), tokens(B));
+    const ops = diff((A.p || []).map(p => p[1]), (B.p || []).map(p => p[1]));
     if (!ops) return null;
-    let html = '<p class="usc-b">', cur = '', buf = '', nIns = 0, nDel = 0;
+    const KEEP = 2;
+    let html = '', nIns = 0, nDel = 0, ia = 0, ib = 0, same = [], dels = [], adds = [];
+    const words = ps => ps.reduce((n, p) => n + p[1].split(/\s+/).filter(Boolean).length, 0);
+    const mark = (ps, tag) => paras({ p: ps }, tag);
+    const flushSame = end => {
+      const head = html ? KEEP : 0, tail = end ? 0 : KEEP;
+      if (same.length > head + tail + 3) {
+        const mid = same.slice(head, same.length - tail);
+        html += `${paras({ p: same.slice(0, head) })}<details class="ush-same"><summary>${fmt(mid.length)} unchanged paragraphs</summary>${paras({ p: mid })}</details>${tail ? paras({ p: same.slice(-tail) }) : ''}`;
+      } else html += paras({ p: same });
+      same = [];
+    };
+    const flushChange = () => {
+      if (!dels.length && !adds.length) return;
+      const w = dels.length && adds.length ? diff(tokens({ p: dels }), tokens({ p: adds })) : null;
+      const kept = w ? w.filter(o => o[0] === '=' && /\S/.test(o[1])).length : 0;
+      if (w && kept >= 0.3 * Math.min(words(dels), words(adds))) {
+        const r = wordHtml(w, adds); html += r.html; nIns += r.nIns; nDel += r.nDel;
+      } else { html += mark(dels, 'del') + mark(adds, 'ins'); nDel += words(dels); nIns += words(adds); }
+      dels = []; adds = [];
+    };
+    for (const [op] of ops) {
+      if (op === '=') { flushChange(); same.push(B.p[ib]); ia++; ib++; }
+      else { if (same.length) flushSame(false); if (op === '-') dels.push(A.p[ia++]); else adds.push(B.p[ib++]); }
+    }
+    flushChange();
+    if (same.length) flushSame(true);
+    return { html, nIns, nDel };
+  }
+  // ps: the new paragraphs, for their indents
+  function wordHtml(ops, ps) {
+    let n = 0;
+    const open = () => { const st = (ps[n++] || ['0'])[0]; return `<p class="usc-b ${st === 'h' ? 'ush-h' : st === 't' ? 'ush-row' : 'd' + Math.min(6, +st + 1)}">`; };
+    let html = open(), cur = '', buf = '', nIns = 0, nDel = 0;
     const flush = () => { if (!buf) return; html += cur === '+' ? `<ins>${esc(buf)}</ins>` : cur === '-' ? `<del>${esc(buf)}</del>` : esc(buf); buf = ''; };
     for (const [op, w] of ops) {
       if (w === '\n') {
         if (op === '-') { flush(); cur = '-'; buf = ' ¶ '; flush(); continue; }
-        flush(); html += '</p><p class="usc-b">'; cur = ''; continue;
+        flush(); html += '</p>' + open(); cur = ''; continue;
       }
       if (op !== cur) { flush(); cur = op; }
       if (op === '+' && /\S/.test(w)) nIns++;
@@ -137,7 +178,11 @@
   }
 
   /* ------------------------------------------------------------ rendering */
-  const paras = v => (v.p || []).map(p => p[0] === 'h' ? `<p class="usc-b ush-h"><b>${esc(p[1])}</b></p>` : `<p class="usc-b d${Math.min(6, +p[0] + 1)}">${esc(p[1])}</p>`).join('');
+  // a version's paragraphs; 'h' is a heading, 't' a table row, a digit the indent; tag marks them all struck or added
+  const paras = (v, tag) => (v.p || []).map(p => {
+    const x = tag ? `<${tag}>${esc(p[1])}</${tag}>` : esc(p[1]);
+    return p[0] === 'h' ? `<p class="usc-b ush-h"><b>${x}</b></p>` : p[0] === 't' ? `<p class="usc-b ush-row">${x}</p>` : `<p class="usc-b d${Math.min(6, +p[0] + 1)}">${x}</p>`;
+  }).join('');
   const lawList = (t, k, laws) => laws.map(L => `<a href="${lawHref(t, k, L[0])}">${esc(plCite(L[0]))}</a>${L[1] ? ` <span class="m">(${esc(day(L[1]))})</span>` : ''}`).join(', ');
 
   function mount(pane, t, k, params, o) {
@@ -159,9 +204,9 @@
     const opt = sel => vs.map((v, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(edLabel(v))}${v.st ? ` (${esc(v.st)})` : ''}</option>`).join('');
     const rows = vs.map((v, i) => {
       const ch = changedBy(H, i);
-      return `<tr${on && versionAt(H, on) && versionAt(H, on).i === i ? ' class="on"' : ''}><td><b>${esc(edLabel(v))}</b>${v.k ? `<br><span class="m">printed as ${esc(v.k)}</span>` : ''}${v.st ? ` <span class="tag">${esc(v.st)}</span>` : ''}</td>
+      return `<tr${on && versionAt(H, on) && versionAt(H, on).i === i ? ' class="on"' : ''}><td><b>${esc(edLabel(v))}</b>${v.k ? `<br><span class="m">printed as ${esc(v.k)}${v.ku && v.ku < v.y[1] ? ` through the ${v.ku} edition` : ''}</span>` : ''}${v.st ? ` <span class="tag">${esc(v.st)}</span>` : ''}</td>
         <td>${esc(day(ct2iso(v.ct[0])))}${v.ct[1] !== v.ct[0] ? ` to ${esc(day(ct2iso(v.ct[1])))}` : ''}</td>
-        <td>${i === 0 ? (ch.length ? `Text as of the earliest edition; last changed by ${lawList(t, k, ch)}` : 'Text as of the earliest edition') : ch.length ? lawList(t, k, ch) : '<span class="m">No law in the source credit falls between these editions (an editorial or classification change)</span>'}</td>
+        <td>${i === 0 ? (ch.length ? `Text as of the earliest edition; last changed by ${lawList(t, k, ch)}` : 'Text as of the earliest edition') : ch.length ? lawList(t, k, ch) : '<span class="m">No new law in the source credit: an editorial change, or an earlier law taking effect</span>'}</td>
         <td class="ush-act">${i > 0 ? `<a href="${H_({ a: i - 1, b: i })}">Compare with earlier</a>` : ''}</td></tr>`;
     }).join('');
     const at = on ? versionAt(H, on) : null;
@@ -210,5 +255,5 @@
     }).catch(() => { el.innerHTML = '<p class="muted-line">No decision on this site cites this section.</p>'; });
   }
 
-  window.LexUSCHistory = { mount, versionAt, load, _test: { diff, tokens, changedBy, creditIds, ct2iso, fileKey } };
+  window.LexUSCHistory = { mount, versionAt, load, _test: { diff, diffHtml, unpool, tokens, changedBy, creditIds, ct2iso, fileKey } };
 })();

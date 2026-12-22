@@ -123,5 +123,23 @@ harvestable route yet (OpenAlex too thin and no OAI or WordPress site).
 
 Constitutional law journal, The American journal of jurisprudence, Supreme Court Economic Review, University of Pennsylvania journal of constitutional law, Saint Louis University public law review, Texas Journal on Civil Liberties & Civil Rights, Washington University jurisprudence review, Texas Review of Law & Politics, University of St. Thomas Journal of Law & Public Policy, First Amendment Law Review, Harvard journal on legislation, Stanford Journal of Civil Rights & Civil Liberties, Administrative law journal, The Journal of law & politics, Journal of the National Association of Administrative Law Judges, George Mason University civil rights law journal, Seton Hall legislative journal, New York University journal of legislation and public policy, Alabama civil rights & civil liberties law review, Cardozo public law, policy, and ethics journal, Cato Supreme Court review, Hamline journal of public law, Mid-Atlantic Journal on Law and Public Policy, Syracuse Journal of Legislation and Policy, Temple political & civil rights law review, Texas administrative law journal, The federal courts law review, The Georgetown journal of law & public policy, The Kansas journal of law & public policy.
 
-Waves 3 to 8 (156 journals) are in `ops/journal-gap.csv`. To run a later wave: check its routes and add them to `ROUTES` in
+### Waves 3 to 8 (from Dec 22)
+
+Harvested in the cloud with `scripts/journal_harvest.py` from the journals' own Digital Commons repositories (full back files,
+better metadata than OpenAlex), with OpenAlex only for citation counts matched by title, year and volume. Clear matches (title
+or subject names a constitutional subject) are added at once; the rest wait for the PC's relevance check. Predecessor titles
+with their own volume numbering are separate journals (Dickinson and Penn State; Land & Water, Wyoming L.J. and Wyoming L. Rev.;
+Texas Wesleyan and Texas A&M; Antioch and UDC). Repositories that date old issues by upload day get the year from the volume
+(`VOL0` in `build_new_openalex.py`). Journals whose site refuses automated requests (403) or has no repository, feed or
+OpenAlex coverage are left out; `ops/journal-gap.csv` gives the reason for each.
+
+- Wave 3 (Dec 22): 20 journals, 3,650 articles added, 1,320 waiting for the relevance check.
+- Waves 4 and 5 (Dec 22): 39 journals, 7,485 articles added, 2,599 waiting. Touro's unsigned yearly case digests are left out.
+- Waves 6 to 8 (Dec 22): 33 journals, 3,054 articles added, 898 waiting.
+
+On the PC, to finish (ids = the wave 3 to 8 rows of `sources_new.tsv`): `journal_harvest.py --cites`, `build_new_openalex.py`,
+`local_llm_relevance.py`, `cite_lookup.py`, `merge_new.py`, `merge_authors.py --apply`, `fix_text.py`, then the README chain with
+`build_court_articles.py`, `fulltext_cites.py build` and `build_authors.py`, which need the PC's caches.
+
+All 156 journals of waves 3 to 8 are in `ops/journal-gap.csv`. To add one later: check its routes and add them to `ROUTES` in
 the script, then `python scripts/journal_gap.py --openalex --apply N` and the chain in README "Additional journals".

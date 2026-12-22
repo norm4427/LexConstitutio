@@ -57,7 +57,7 @@ def reason(why):
 def compute(A, data_dir='docs/data'):
     xl_files = sorted(glob.glob(os.path.join(data_dir, 'xl/art/*.js')))
     ft_files = sorted(glob.glob(os.path.join(data_dir, 'ft/art-*.js')))
-    sig = _signature([os.path.join(data_dir, 'articles.js')] + xl_files + ft_files + [__file__])
+    sig = _signature([os.path.join(data_dir, '../../site-data/articles/articles.js')] + xl_files + ft_files + [__file__])
     try:
         c = json.load(open(CACHE, encoding='utf-8'))
         if c.get('sig') == sig:

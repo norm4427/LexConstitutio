@@ -274,7 +274,7 @@
   const shardP = {};
   function loadShard(i) {
     return shardP[i] || (shardP[i] = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = `data/follow/${i}.js?v=${window.LC_VER || ''}`;
+      const s = document.createElement('script'); s.src = window.lcUrl(`data/follow/${i}.js`);
       s.onload = res; s.onerror = () => { delete shardP[i]; rej(new Error('follow data')); };
       document.body.appendChild(s);
     }));
@@ -513,7 +513,7 @@
   function loadFeeds() {
     if (window.FEEDS) return Promise.resolve(window.FEEDS);
     return feedsP || (feedsP = new Promise(res => {
-      const s = document.createElement('script'); s.src = `data/feeds.js?v=${window.LC_VER || ''}`;
+      const s = document.createElement('script'); s.src = window.lcUrl(`data/feeds.js`);
       s.onload = () => res(window.FEEDS); s.onerror = () => { feedsP = null; res(null); };
       document.body.appendChild(s);
     }));
