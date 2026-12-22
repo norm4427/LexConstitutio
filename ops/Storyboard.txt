@@ -162,8 +162,8 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the rest of which is placed above)
 1. federal specialty courts (M-L): Duet lists which Tax Court, Court of Federal Claims, Court of International Trade
    and bankruptcy opinions are reusable (CourtListener), with citation forms and appeal paths; Claude Code then pilots
-   the one court the owner picks. Keep apart from agency decisions. Status: source list PR #226 open
-   (PLANS/duet-specialty-courts.md, recommends Court of Federal Claims takings cases); waiting on the owner's pick
+   the one court the owner picks. Keep apart from agency decisions. Status: source list merged Dec 22
+   (PLANS/duet-specialty-courts.md). Owner picked the Court of Federal Claims (takings cases first); Claude Code pilots it.
 2. precedent survival (M-L, Duet): survival curves by court and doctrine from the citator's treatment events, with
    censoring and coverage notes. Describes patterns only; says nothing about whether one case is still good law.
 3. bills that did not become law (M-L, Duet build from GovInfo bulk, PC upload): bill versions, amendments, committee

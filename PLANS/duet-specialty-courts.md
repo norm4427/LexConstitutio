@@ -68,7 +68,7 @@ certiorari to the Supreme Court), but it is CourtListener or the court's own sit
 Third: **FISC and FISCR** (Fourth Amendment, about 350 public filings), small but redacted PDFs with no bulk source.
 Tax Court has the most opinions but the least constitutional law.
 
-## What the pilot would do (Claude Code; not started, waits on the owner's pick)
+## What the pilot would do (Claude Code; owner picked the Court of Federal Claims on Dec 22)
 
 For Federal Claims: read the GovInfo `cofc` sitemaps, keep `cv` packages, read each MODS record, keep the "Taking"
 nature-of-suit codes first; fetch the PDFs once into `data/raw/`; extract text; link each case to its Federal Circuit
