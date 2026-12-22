@@ -61,8 +61,7 @@ body { transition: none; }
 }
 .nav-dd-toggle svg { width: 13px; height: 13px; transition: transform .18s ease; }
 .nav-dd:hover,
-.nav-dd.dd-open,
-.nav-dd:focus-within:not(.dd-shut) { background: var(--bg-sunk); }
+.nav-dd.dd-open { background: var(--bg-sunk); }
 .nav-dd:hover > a,
 .nav-dd.dd-open > a,
 .nav-dd > a.active,
@@ -91,7 +90,8 @@ body { transition: none; }
 }
 .topactions .nav-dd-menu { right: 0; left: auto; }
 /* keeps the menu open while the pointer crosses the gap below the header */
-.nav-dd.dd-open::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px; z-index: 59; }
+.nav-dd.dd-open::after { content: ''; position: absolute; left: 0; width: max(100%, 210px); top: 100%; height: 8px; z-index: 59; }
+.topactions .nav-dd.dd-open::after { left: auto; right: 0; }
 .nav-dd.dd-open .nav-dd-menu { display: block; animation: ddIn .12s ease-out; }
 @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 .nav-dd-menu a, .mobile-nav .mnav-links a {
@@ -188,6 +188,7 @@ body { transition: none; }
   /* the search box takes a second row, so the menus and buttons stay on the first */
   .topsearch { order: 3; flex: 1 1 100%; max-width: none; }
   .topnav .nav-dd:last-child .nav-dd-menu { left: auto; right: 0; }
+  .topnav .nav-dd:last-child.dd-open::after { left: auto; right: 0; }
 }
 @media (max-width: 1040px) {
   .topbar-inner { flex-wrap: wrap; row-gap: 8px; }
