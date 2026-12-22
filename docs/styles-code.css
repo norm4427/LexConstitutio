@@ -376,3 +376,10 @@ a.act-ref { text-decoration-style: dotted; }
 .rm-note { font-size: 13px; max-width: 90ch; }
 .rm-old { border-top: 1px solid var(--line); margin: 0; padding: 12px 0; }
 @media (max-width: 640px) { .rm-step { grid-template-columns: 1fr; } .rm-line { margin-left: 6px; } .rm-card > p { margin-left: 0; } .cfr-rules { white-space: normal; } }
+/* agency guidance: what a document says about its own force */
+.gd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 5px 0 1px; }
+.gd-f.staff { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.gd-f.part { border-color: var(--accent); color: var(--accent); }
+.gd-f.none { font-weight: 500; color: var(--ink-3); background: var(--bg-sunk); border-color: transparent; }
+.gd-q { font-size: 14px; line-height: 1.5; margin: 6px 0 0; max-width: 72ch; }
+.gd-q b { font-weight: 600; }

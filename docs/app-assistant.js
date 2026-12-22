@@ -184,7 +184,9 @@
     return out;
   }
   const TOPIC = { w: 0.3, floor: 0.6, lift: 1.6 };
-  const topic = q => { const b = window.LexPlain && window.PLAIN_TOPICS ? LexPlain._find(PLAIN_TOPICS, q) : null; return b && b.t; };
+  // a model name on its own ("AR-15") asks for the passages that name it, so it brings in no topic words
+  const lone = q => { const t = tok(q); return t.length === 1 && MODEL_TERMS.has(t[0]); };
+  const topic = q => { const b = !lone(q) && window.LexPlain && window.PLAIN_TOPICS ? LexPlain._find(PLAIN_TOPICS, q) : null; return b && b.t; };
   const GENERIC = new Set('united states state america american people city county board commission department co inc company corp corporation ex rel parte re matter of v'.split(' '));
   const NAME_IDF = 4.5;
   const KIND_W = { c: 1.0, n: 1.15, k: 1.1, f: 0.8, o: 0.75, s: 0.95, a: 0.85 };
