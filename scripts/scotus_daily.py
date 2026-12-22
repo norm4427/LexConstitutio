@@ -230,10 +230,13 @@ for t in TERMS:
         cid, dkt = m.group(1), (c.get('docket_number') or '').lower()
         ev = {e['event']: e['dates'][-1] for e in c.get('timeline') or [] if e and e.get('dates')}
         s = slip.get(dkt)
-        dec = datetime.datetime.fromtimestamp(ev['Decided'], datetime.timezone.utc).date().isoformat() if ev.get('Decided') else (s or {}).get('dec')
+        dec = datetime.datetime.fromtimestamp(ev['Decided'], datetime.timezone.utc).date().isoformat() if ev.get('Decided') else None
+        dec = (s or {}).get('dec') or dec   # the Court's own date first: Oyez had Trump v. Slaughter a month late
         old = by_id.get(cid)
-        if old:   # fill what a later run can now supply; never overwrite
+        if old:   # fill what a later run can now supply; never overwrite, except a date the Court's own list contradicts
             ch = [k for k, v in (('dec', dec), ('pdf', s and s['pdf']), ('h', s and s['h']), ('tr', tr.get(dkt))) if v and not old.get(k)]
+            if s and s['dec'] and old.get('dec') and old['dec'] != s['dec']:
+                ch.append('dec')
             for k in ch:
                 old[k] = {'dec': dec, 'pdf': s and s['pdf'], 'h': s and s['h'], 'tr': tr.get(dkt)}[k]
             if 'dec' in ch:

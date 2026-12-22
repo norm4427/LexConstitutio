@@ -23,7 +23,7 @@ def load_js(name):
 
 def write_csv(name, header, rows):
     with open(os.path.join(OUT, name), 'w', encoding='utf-8-sig', newline='') as f:   # BOM: opens correctly in Excel
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator='\n')
         w.writerow(header)
         w.writerows(rows)
     return len(rows)
