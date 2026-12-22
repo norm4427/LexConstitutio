@@ -465,8 +465,16 @@ a.act-ref { text-decoration-style: dotted; }
 .adm-foot a { color: var(--accent); }
 .adm-y { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); }
 .adm-y .input { width: 72px; flex: 0 0 72px !important; }
-.adm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 18px 0; }
+.adm-in + #adm-go + #adm-out { margin-top: 12px; }
+.adm-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
 .adm-h { font-size: 22px; margin: 0 0 4px; }
-@media (max-width: 640px) { .adm-in { flex-wrap: nowrap; overflow-x: auto; margin-inline: -4px; padding: 0 4px 6px; } }
+@media (max-width: 640px) { .adm-cards { grid-template-columns: 1fr 1fr; } .adm-in { flex-wrap: nowrap; overflow-x: auto; margin-inline: -4px; padding: 0 4px 6px; } }
 .adm-cards .code-title { grid-template-columns: 1fr; grid-template-rows: none; gap: 2px; }
 .adm-cards .code-title b { grid-row: auto; }
+.rm-dockets { margin: 0 0 0 20px; }
+.rm-dk { margin: 4px 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; overflow-wrap: anywhere; }
+.rm-dk > b a { color: var(--accent); }
+.rm-sup { margin-top: 6px; }
+.rm-sup summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+[data-cites] a, .fr-meta [data-cites] a { color: var(--accent); }
+@media (max-width: 640px) { .rm-dockets { margin-left: 0; } }

@@ -25,7 +25,7 @@ n-fr.json, n-nlrb.json, n-gao.json: {document number or id: court decisions citi
 counts.json {key: [courts, agency decisions, state regulations]} and meta.json are for the search build.
 
     python scripts/build_admin_cites.py [--sample DIR] [--show N]      # DIR: opinions as <court>/<year>/<id>.js
-Tests: python -m unittest tests.test_admin_cites
+Tests: python -m unittest tests.test_admin_law
 """
 import argparse, bisect, collections, glob, json, os, random, re, sys, time
 from multiprocessing import Pool

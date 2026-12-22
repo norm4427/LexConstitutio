@@ -225,6 +225,7 @@
       if ((m = rx.exec(s))) out.push([`#/code/agency/${set}?q=${enc(m[0])}`, m[0]]);
     if ((m = /\b(\d{4}-[A-Z]{2}\d{2})\b/i.exec(s))) out.push([`#/code/fedreg/rin/${m[1].toUpperCase()}`, `Rulemaking RIN ${m[1].toUpperCase()}`]);
     if ((m = /^(?:docket\s*(?:id|no\.?)?\s*)?([A-Z][A-Z0-9_]*(?:-[A-Z0-9_]+)*-(?:19|20)\d{2}-[A-Z]*-?\d{3,5})$/i.exec(s))) out.push([`#/code/fedreg/docket/${m[1].toUpperCase()}`, `Docket ${m[1].toUpperCase()}`]);
+    if ((m = /^(?:wc|gn|cc|cg|mb|mm|wt|ib|et|ps|ws)\s+docket\s*(?:no\.?)?\s*(\d\d-\d{1,3})$/i.exec(s))) out.push([`#/code/fedreg/docket/${m[1]}`, `Docket ${m[1]}`]);
     if ((m = /^(?:E\.?\s?O\.?|exec(?:utive|\.)\s*order)\s*(?:no\.?\s*)?(1[2-9],?\d{3})$/i.exec(s))) out.push([`#/code/fedreg?eo=${m[1].replace(',', '')}`, `Executive Order ${m[1].replace(',', '')}`]);
     if ((m = /^(B-\d{6}(?:\.\d+)?)$/i.exec(s))) out.push([`#/code/agency?b=${m[1].toUpperCase()}`, `Comptroller General ${m[1].toUpperCase()}`]);
     return out;
@@ -325,6 +326,14 @@
   /* ------------------------------------------------------------ who cites one record */
   const cited = key => latest().then(L => engine().then(x => { E = x; return file(`c/${E.fnv(key) % L.c.shards}`); })).then(J => J[key] || null);
   const counts = name => file('c/n-' + name);
+  // C.citeCounts: "Cited in 12 court decisions" beside each row of another page's list
+  function badges(el) {
+    const by = {};
+    el.querySelectorAll('[data-cites]:empty').forEach(x => { const m = /^(fr|ag\/nlrb|ag\/gao)\/(.+)$/.exec(x.dataset.cites); if (m) (by[m[1]] = by[m[1]] || []).push([x, m[2]]); });
+    return Promise.all(Object.entries(by).map(([set, list]) => counts(set.replace('ag/', '')).then(N => list.forEach(([x, id]) => {
+      if (Object.hasOwn(N, id) && !x.firstChild) x.innerHTML = ` · <a href="${citedHref(x.dataset.cites)}">Cited in ${nth(N[id], 'court decision', 'court decisions')}</a>`;
+    }))));
+  }
   const COURT = { sc: 'Supreme Court', cadc: 'D.C. Cir.', cafc: 'Fed. Cir.' };
   const court = c => COURT[c] || (/^ca\d+$/.test(c) ? c.slice(2).replace(/^(\d+)$/, n => n + (n === '1' ? 'st' : n === '2' ? 'd' : n === '3' ? 'd' : 'th')) + ' Cir.' : c);
   const caseHref = r => r[0] === 'sc' ? `#/case/${r[1]}` : `#/circuit/${r[0]}/${r[2].slice(0, 4)}/${r[1]}`;
@@ -397,5 +406,5 @@
     if (seg[2] === 'cited' && seg[3]) viewCited(seg.slice(3).map(decodeURIComponent).join('/').split('?')[0], params, head);
     else viewSearch(params, head);
   }
-  window.LexAdmin = { view, cited, counts, mount, connected, citedHref, _test: { goTo, spans, draw, courtRow, court, COL } };
+  window.LexAdmin = { view, cited, counts, badges, mount, connected, citedHref, _test: { goTo, spans, draw, courtRow, court, COL } };
 })();

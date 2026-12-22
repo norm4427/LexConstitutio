@@ -36,7 +36,7 @@
     const gone = s === 'w' ? '<span class="fr-chip end">Withdrawal notice</span>' : s === 'd' ? '<span class="fr-chip prop">Draft or proposed</span>' : '';
     return `<li class="fr-row" id="gd-${esc(doc)}"><div class="fr-h"><a href="${frLink(doc)}" target="_blank" rel="noopener">${esc(title)}</a></div>
       <div class="gd-chips">${CHIP[f] ? `<span class="fr-chip gd-f ${CHIP[f][1]}" title="${esc(TIP[f])}">${CHIP[f][0]}</span>` : ''}${gone}</div>
-      <div class="fr-meta">${[esc(I.agencies[a][0]), esc(I.kinds[k]), esc(fmtDate(date)), esc(cite)].filter(Boolean).join(' · ')}${L ? ` · <a href="${href({ d: L[0] })}">Issued ${esc(fmtDate(L[3]))}</a>` : ''}</div>
+      <div class="fr-meta">${[esc(I.agencies[a][0]), esc(I.kinds[k]), esc(fmtDate(date)), esc(cite)].filter(Boolean).join(' · ')}${L ? ` · <a href="${href({ d: L[0] })}">Issued ${esc(fmtDate(L[3]))}</a>` : ''}<span data-cites="fr/${esc(doc)}"></span></div>
       <div class="gd-more" data-doc="${esc(doc)}" data-y="${date.slice(0, 4)}"></div></li>`;
   }
   function fill(el) {
@@ -105,6 +105,7 @@
           document.getElementById('gd-more').addEventListener('click', more);
         }
         fill(el);
+        C.citeCounts(el);
       };
       if (rows.length) more(); else el.innerHTML = '<li class="muted-line">Nothing matches. Try fewer words or another agency.</li>';
     });
