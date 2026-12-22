@@ -450,7 +450,7 @@ def recital(t, a, b):
     return bool(RX_RECITAL.search(before) or re.match(r"[^.;]{0,40}(?:gives|grants|vests|confers)[^.;]{0,25} jurisdiction", t[b:b + 90]))
 
 
-_ARTS = {}
+_ARTS, _SERIES = {}, {}
 
 
 def known_article(st, art):
@@ -460,9 +460,17 @@ def known_article(st, art):
         d = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
         for k, v in d.items():
             _ARTS[k] = {x.split('-')[0] for x in v}
+            if k in state_court_settings.SERIES:
+                _SERIES[k] = {s: bc().roman(r) for r, _, s in (x.partition('-') for x in v) if s and RX_ROM.match(r)}
         _ARTS[''] = {}
     a = _ARTS.get(STATES[st].get('base', st))
     return not a or not str(art).isdigit() or to_roman(art) in a
+
+
+def series_article(st, sec):
+    """The article number that holds a section of the current constitution (states in SERIES), or None."""
+    known_article(st, 1)
+    return _SERIES.get(STATES[st].get('base', st), {}).get(sec)
 
 
 class _Shift:
@@ -477,9 +485,15 @@ class _Shift:
         return self.b
 
 
+RX_OFTHE = re.compile(r"(?: ?\(\w{1,3}\))*,? (?:of|to|in|under) (?:the |our |this )?(?:state |present |current )?$", re.I)
+
+
 def federal_prov(win, pm, own):
     """Is the provision pm cited to the U.S. Constitution, named within 40 characters in the same clause? Not when a reference
-    to the state's constitution (a span in `own`) stands between them."""
+    to the state's constitution (a span in `own`) stands between them, or takes the provision itself: "the United States
+    Constitution and Article I, § 6 of the Delaware Constitution"."""
+    if any(0 <= s - pm.end() <= 30 and RX_OFTHE.match(win[pm.end():s]) for s, _ in own):
+        return False
     for f in RX_FEDCONST.finditer(win):
         after = f.start() >= pm.end()
         a, b = (pm.end(), f.start()) if after else (f.end(), pm.start())
@@ -506,6 +520,7 @@ def st_analyze(st, t):
     language. The year of an old constitution is kept; the current one's is left off (except Illinois: "Ill. Const. 1970")."""
     cfg = STATES[st]
     cur = cfg.get('current')
+    now = (cur, cfg.get('same'))      # 'same': an older constitution whose sections keep their numbers in the current one
     ry = rx_year(st)
     if cfg.get('base', st) == 'ga':
         t = fix_numerals(t)
@@ -514,7 +529,7 @@ def st_analyze(st, t):
 
     def pre(lo, hi):
         y = ry.search(t, max(0, lo), hi)
-        return y.group(1) + ' ' if y and y.group(1) != cur else ''
+        return y.group(1) + ' ' if y and y.group(1) not in now else ''
     # the state's own provision forms first; their text is blanked so the article-and-section search doesn't count it again
     spans = []
     for rx, fmt in STPROV.get(st, ()):
@@ -530,7 +545,7 @@ def st_analyze(st, t):
             n += 1
             ys = [(max(y.start() - m.end(), m.start() - y.end(), 0), y.group(1)) for y in ry.finditer(t, max(0, m.start() - 60), m.end() + 30)]
             y = min(ys)[1] if ys else cur
-            prov[(y + ' ' if y and y != cur else '') + label] += 1
+            prov[(y + ' ' if y and y not in now else '') + label] += 1
     if spans:
         tl = list(t)
         for a, b in spans:
@@ -567,6 +582,9 @@ def st_analyze(st, t):
         full = next((q for q in prov if q.endswith('.' + p.split('§ ')[1]) and q[:5].strip().isdigit() == p[:5].strip().isdigit()), None)
         if full:
             prov[full] += prov.pop(p)
+    if cfg.get('base', st) in state_court_settings.SERIES:
+        for p in [p for p in prov if p.startswith('§ ') and series_article(st, p[2:])]:
+            prov[f'{series_article(st, p[2:])}.{p[2:]}'] += prov.pop(p)
     for p in state_court_settings.JURIS.get(cfg.get('base', st), ()):
         if 0 < prov[p] < 3:
             n = max(0, n - prov[p])
