@@ -92,6 +92,10 @@ class Settings(unittest.TestCase):
         n, prov, _, _ = S.st_analyze('ky', 'He now appeals as a matter of right. Ky. Const. § 110(2)(b). The search violated Section 10 of the Kentucky Constitution.')
         self.assertEqual((n, list(prov)), (1, ['§ 10']))
 
+    def test_jurisdiction_provision(self):
+        n, prov, _, _ = S.st_analyze('fl', 'We review the sentence of death. Art. V, § 3(b)(1), Fla. Const. Appellant was indicted for the first degree murder.')
+        self.assertEqual((n, dict(prov)), (0, {}))
+
     def test_federal_article_not_state(self):
         # "Art. I, § 8" with no state reference is the U.S. Constitution's: no state provision, no state reference
         for st in ('va', 'nj', 'ga'):
