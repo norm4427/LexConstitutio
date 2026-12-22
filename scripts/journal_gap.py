@@ -40,6 +40,10 @@ OA_MIN = 100      # OpenAlex works needed to harvest a journal from OpenAlex rat
 # OpenAlex sources the name search misses (checked by hand: the journal's ISSN and works)
 OPENALEX_IDS = {'Boston College. Law School. Boston College Law Review': 'S48599909',
                 'University of Kansas law review': 'S4210222763',
+                'Tulsa law review': 'S2764891088', "Saint Mary's Law Journal": 'S4306530911',
+                'Pierce law review': 'S2764862096', 'New York City Law Review': 'S2764546946',
+                'Washington and Lee race and ethnic ancestry law journal': 'S2764689073',
+                'New York Law School law review': 'S4306521265',
                 'Seton Hall legislative journal': 'S5407042570'}    # renamed Seton Hall J. Legis. & Pub. Pol'y (wave 2)
 # OpenAlex sources the name search matches wrongly (another journal of the same name): no OpenAlex route
 NOT_OPENALEX = {'Administrative law journal'}   # S4210218795 is the Korea Administrative Law and Practice Association's
@@ -195,10 +199,36 @@ def openalex(name):
 def display_name(title):
     """Westlaw's title as the site shows journal names: "Boston College. Law School. Boston College Law Review" ->
     "Boston College Law Review", "The George Washington law review" -> "George Washington Law Review"."""
+    if title in NAMES:
+        return NAMES[title]
     t = re.sub(r'^The\s+', '', re.sub(r'^.*Law School\.\s*', '', title))
     small = {'of', 'and', 'on', 'for', 'the', 'in', 'at', '&'}
     words = [w if (i and w.lower() in small) or w[:1].isupper() else w[:1].upper() + w[1:] for i, w in enumerate(t.split())]
     return ' '.join(words).replace('Depaul', 'DePaul')
+
+
+# Names for journals whose Westlaw title is an old or partial one, or covers successive titles in the repository
+NAMES = {
+    'McGeorge law review': 'McGeorge Law Review / University of the Pacific Law Review',
+    'The John Marshall law review': 'John Marshall Law Review / UIC Law Review',
+    'Denver University law review': 'Denver Law Review', 'UMKC law review': 'UMKC Law Review',
+    'Widener law journal': 'Widener Commonwealth Law Review',
+    'William & Mary journal of women and the law': 'William & Mary Journal of Race, Gender, and Social Justice',
+    "Hastings women's law journal": "Hastings Women's Law Journal", "UCLA women's law journal": "UCLA Women's Law Journal",
+    'William Mitchell law review': 'William Mitchell Law Review / Mitchell Hamline Law Review',
+    'Loyola University of Chicago law journal': 'Loyola University Chicago Law Journal',
+    'New York Law School journal of human rights': 'NYLS Journal of Human Rights',
+    'North Carolina Central law journal': 'North Carolina Central Law Review',
+    "Cardozo women's law journal": 'Cardozo Journal of Equal Rights & Social Justice',
+    "The Buffalo women's law journal": 'Buffalo Journal of Gender, Law & Social Policy',
+    'Washington and Lee race and ethnic ancestry law journal': 'Washington and Lee Journal of Civil Rights and Social Justice',
+    'New York City Law Review': 'CUNY Law Review', 'New York Law School law review': 'New York Law School Law Review',
+    'Pierce law review': 'University of New Hampshire Law Review', "Saint Mary's Law Journal": "St. Mary's Law Journal",
+    'Texas Wesleyan law review': 'Texas Wesleyan Law Review',
+    'The University of the District of Columbia law review': 'University of the District of Columbia Law Review',
+    'Constitutional law journal': 'Seton Hall Constitutional Law Journal',
+    'Florida A & M University law review': 'Florida A&M University Law Review',
+}
 
 
 def openalex_id(sid):
@@ -309,7 +339,7 @@ def main():
             r.update(id=rt[0], route=rt[1], host=rt[2], set=rt[3], licence=rt[4], checked=rt[5])
             site = f'{rt[1]} {rt[2]} {rt[3]}'.strip() if rt[1] in ('oai', 'wp') else f'own site {rt[2]} (no OAI or WordPress)'
             works = int(r.get('openalex_works') or 0)
-            if works >= OA_MIN and r['openalex_id']:
+            if works >= OA_MIN and r['openalex_id'] and r['title'] not in OWN_SITE:
                 r.update(route='openalex', set=r['openalex_id'], site_route=site)
             elif rt[1] == 'openalex':      # OpenAlex holds too little and the own site has no route the scripts can harvest
                 r.update(route='none', site_route=site)
@@ -467,6 +497,113 @@ for _t, _id, _route, _host, _set in [
     ('The Kansas journal of law & public policy', 'kjlpp', 'wp', 'lawjournal.ku.edu', 'posts'),
 ]:
     ROUTES[_t] = (_id, _route, _host, _set, _LIC + _host, _C2)
+
+# Waves 3 to 8 (checked 2026-12-22 from a cloud session that can open the repositories): every `oai` row answered
+# ListRecords for its set, so the journal's own repository is the harvest route whatever OpenAlex holds (it covers the
+# whole run, with subjects and PDFs; OpenAlex then only supplies citation counts, scripts/journal_harvest.py). Several sets
+# joined by commas are one journal under successive titles whose volume numbers run on (merge_new.py's year check needs
+# that); a predecessor with its own numbering is a journal of its own (dicklr, lwlr, wyolj, tamulr, antiochlj in sources_new.tsv). `openalex` rows have no repository that answers scripts.
+_C3 = '2026-12-22 OAI ListRecords'
+OWN_SITE = set()          # titles whose own repository beats OpenAlex
+for _t, _id, _route, _host, _set in [
+    # wave 3
+    ('San Diego law review', 'sdlr', 'oai', 'digital.sandiego.edu', 'sdlr'),
+    ('University of Richmond law review', 'urichlr', 'oai', 'scholarship.richmond.edu', 'lawreview'),
+    ('Oklahoma law review', 'oklr', 'oai', 'digitalcommons.law.ou.edu', 'olr'),
+    ('Penn State law review', 'pslr', 'oai', 'insight.dickinsonlaw.psu.edu', 'pslr'),
+    ('Tulsa law review', 'tulsalr', 'oai', 'digitalcommons.law.utulsa.edu', 'tlr'),
+    ('Cleveland State law review', 'clevlr', 'oai', 'engagedscholarship.csuohio.edu', 'clevstlrev'),
+    ('South Carolina law review', 'sclr', 'oai', 'scholarcommons.sc.edu', 'sclr'),
+    ('Saint Louis University law journal', 'slulj', 'oai', 'scholarship.law.slu.edu', 'lj'),
+    ('Mercer law review', 'mercerlr', 'oai', 'digitalcommons.law.mercer.edu', 'jour_mlr'),
+    ('Wyoming law review', 'wyolr', 'oai', 'scholarship.law.uwyo.edu', 'wlr'),
+    ('South Dakota Law Review', 'sdaklr', 'oai', 'red.library.usd.edu', 'sdlrev'),
+    ('Denver University law review', 'denvlr', 'oai', 'digitalcommons.du.edu', 'dlr'),
+    ('Campbell law review', 'camplr', 'oai', 'scholarship.law.campbell.edu', 'clr'),
+    ('UMKC law review', 'umkclr', 'oai', 'irlaw.umkc.edu', 'lawreview'),
+    ('Lewis & Clark law review', 'lclr', 'oai', 'lawcommons.lclark.edu', 'lclr'),
+    ('Loyola University of Chicago law journal', 'luclj', 'oai', 'lawecommons.luc.edu', 'luclj'),
+    ('University of St. Thomas law journal', 'ustlj', 'openalex', 'researchonline.stthomas.edu', ''),
+    # wave 4
+    ('Akron law review', 'akronlr', 'oai', 'ideaexchange.uakron.edu', 'akronlawreview'),
+    ('McGeorge law review', 'mcgeorgelr', 'oai', 'scholarlycommons.pacific.edu', 'mlr,uoplawreview'),
+    ('The John Marshall law review', 'jmarlr', 'oai', 'repository.law.uic.edu', 'lawreview'),
+    ('Montana law review', 'montlr', 'oai', 'scholarworks.umt.edu', 'mlr'),
+    ('Seattle University law review', 'seattlelr', 'oai', 'digitalcommons.law.seattleu.edu', 'sulr'),
+    ('Santa Clara law review', 'sclaralr', 'oai', 'digitalcommons.law.scu.edu', 'lawreview'),
+    ('Maine law review', 'mainelr', 'oai', 'digitalcommons.mainelaw.maine.edu', 'mlr'),
+    ('Idaho law review', 'idaholr', 'oai', 'digitalcommons.law.uidaho.edu', 'idaho-law-review'),
+    ('University of Baltimore law review', 'baltlr', 'oai', 'scholarworks.law.ubalt.edu', 'ublr'),
+    ('Pace law review', 'pacelr', 'oai', 'digitalcommons.pace.edu', 'plr'),
+    ('Nevada law journal', 'nevlj', 'oai', 'scholars.law.unlv.edu', 'nlj'),
+    ('Georgia State University law review', 'gastlr', 'oai', 'readingroom.law.gsu.edu', 'gsulr'),
+    ('Chapman Law Review', 'chaplr', 'oai', 'digitalcommons.chapman.edu', 'chapman-law-review'),
+    ('University of Arkansas at Little Rock law review', 'ualrlr', 'oai', 'research.ualr.edu', 'bowen_lawreview'),
+    ('Wisconsin law review', 'wislr', 'openalex', 'wlr.law.wisc.edu', ''),
+    ('Nova law review', 'novalr', 'oai', 'nsuworks.nova.edu', 'nlr'),
+    # wave 5
+    ('Southern Illinois University law journal', 'siulj', 'oai', 'opensiuc.lib.siu.edu', 'siulj'),
+    ('Widener law journal', 'widlj', 'oai', 'cwldc.widener.edu', 'wclr'),
+    ('Chicago-Kent law review', 'cklr', 'oai', 'scholarship.kentlaw.iit.edu', 'cklawreview'),
+    ('Washington University law review', 'washulr', 'oai', 'repository.library.washu.edu', 'law_lawreview'),
+    ('FIU Law Review', 'fiulr', 'oai', 'ecollections.law.fiu.edu', 'lawreview'),
+    ('Duke Journal of Gender Law and Policy', 'djglp', 'oai', 'scholarship.law.duke.edu', 'djglp'),
+    ('Michigan Journal of Gender & Law', 'mjgl', 'oai', 'repository.law.umich.edu', 'mjgl'),
+    ('The American University Journal of Gender, Social Policy & the Law', 'jgspl', 'oai', 'digitalcommons.wcl.american.edu', 'jgspl'),
+    ('William & Mary journal of women and the law', 'wmjowl', 'oai', 'scholarship.law.wm.edu', 'wmjowl'),
+    ('Boston College Third World law journal', 'bctwlj', 'openalex', 'lira.bc.edu', ''),
+    ("Hastings women's law journal", 'hwlj', 'oai', 'repository.uclawsf.edu', 'hwlj'),
+    ("UCLA women's law journal", 'uclawlj', 'openalex', 'escholarship.org', ''),
+    ('Valparaiso University law review', 'valpolr', 'oai', 'scholar.valpo.edu', 'vulr'),
+    ('Columbia Journal of Gender and Law', 'cjgl', 'openalex', 'journals.library.columbia.edu', ''),
+    ("St. John's Law Review", 'stjohnlr', 'oai', 'scholarship.law.stjohns.edu', 'lawreview'),
+    ('University of San Francisco law review', 'usflr', 'oai', 'repository.usfca.edu', 'usflawreview'),
+    ('William Mitchell law review', 'wmitlr', 'oai', 'open.mitchellhamline.edu', 'wmlr,mhlr'),
+    ('Golden Gate University Law Review', 'ggulr', 'openalex', 'digitalcommons.law.ggu.edu', ''),
+    ('North Dakota law review', 'ndaklr', 'oai', 'commons.und.edu', 'ndlr'),
+    ('California western law review', 'calwlr', 'oai', 'scholarlycommons.law.cwsl.edu', 'cwlr'),
+    ('Duquesne law review', 'duqlr', 'oai', 'dsc.duq.edu', 'dlr'),
+    ('University of Maryland law journal of race, religion, gender, and class', 'rrgc', 'oai', 'digitalcommons.law.umaryland.edu', 'rrgc'),
+    ('Touro law review', 'tourolr', 'oai', 'digitalcommons.tourolaw.edu', 'lawreview'),
+    # wave 6
+    ('Columbia journal of race and law', 'cjrl', 'openalex', 'journals.library.columbia.edu', ''),
+    ('Roger Williams University law review', 'rwulr', 'oai', 'docs.rwu.edu', 'rwu_LR'),
+    ('Hastings race and poverty law journal', 'hrplj', 'oai', 'repository.uclawsf.edu', 'hastings_race_poverty_law_journal'),
+    ('Berkeley Journal of Criminal Law', 'bjcl', 'openalex', 'lawcat.berkeley.edu', ''),
+    ('Western New England law review', 'wnelr', 'oai', 'digitalcommons.wne.edu', 'lawreview'),
+    ('Alaska Law Review', 'aklr', 'oai', 'scholarship.law.duke.edu', 'alr'),
+    ('National Black Law Journal', 'nblj', 'openalex', 'escholarship.org', ''),
+    ('Florida A & M University law review', 'famulr', 'oai', 'commons.law.famu.edu', 'famulawreview'),
+    ('UMass Law Review', 'umasslr', 'openalex', 'scholarship.law.umassd.edu', ''),
+    ('St. Thomas Law Review', 'stthlr', 'oai', 'scholarship.stu.edu', 'stlr'),
+    ('The University of Memphis Law Review', 'memlr', 'oai', 'digitalcommons.memphis.edu', 'um-law-review'),
+    ('Barry Law Review', 'barrylr', 'oai', 'lawpublications.barry.edu', 'barrylrev'),
+    ('Hamline law review', 'hamlr', 'oai', 'digitalcommons.hamline.edu', 'hlr'),
+    ('Liberty University law review', 'liblr', 'oai', 'digitalcommons.liberty.edu', 'lu_law_review'),
+    ('Mississippi College law review', 'mclr', 'oai', 'dc.law.mc.edu', 'lawreview'),
+    ('Ohio Northern University law review', 'onulr', 'oai', 'digitalcommons.onu.edu', 'onu_law_review'),
+    ('Northern Illinois University law review', 'niulr', 'oai', 'huskiecommons.lib.niu.edu', 'niulr'),
+    # wave 7
+    ('New York Law School journal of human rights', 'nylsjhr', 'oai', 'digitalcommons.nyls.edu', 'journal_of_human_rights'),
+    ('North Carolina Central law journal', 'nccelr', 'oai', 'archives.law.nccu.edu', 'ncclr'),
+    ('University of Dayton law review', 'daylr', 'oai', 'ecommons.udayton.edu', 'udlr'),
+    ("Cardozo women's law journal", 'cardwlj', 'oai', 'larc.cardozo.yu.edu', 'cardozoersj'),
+    ("The Buffalo women's law journal", 'bufwlj', 'oai', 'digitalcommons.law.buffalo.edu', 'bwlj,circles,bjglsp'),
+    ('Washington and Lee race and ethnic ancestry law journal', 'wlcrsj', 'oai', 'scholarlycommons.law.wlu.edu', 'crsj'),
+    ('New York City Law Review', 'cunylr', 'oai', 'academicworks.cuny.edu', 'clr'),
+    ('New York Law School law review', 'nylslr', 'oai', 'digitalcommons.nyls.edu', 'nyls_law_review'),
+    # wave 8
+    ('Pierce law review', 'unhlr', 'oai', 'scholars.unh.edu', 'unh_lr'),
+    ("Saint Mary's Law Journal", 'stmarylj', 'oai', 'commons.stmarytx.edu', 'thestmaryslawjournal'),
+    ('Texas Wesleyan law review', 'txweslr', 'oai', 'scholarship.law.tamu.edu', 'txwes-lr'),
+    ('The University of the District of Columbia law review', 'udclr', 'oai', 'digitalcommons.law.udc.edu', 'udclr'),
+    # earlier waves' journals that had no route until the repositories could be opened
+    ('Constitutional law journal', 'conlj', 'oai', 'scholarship.shu.edu', 'con_law'),
+    ('Tennessee law review', 'tennlr', 'oai', 'ir.law.utk.edu', 'tennesseelawreview'),
+]:
+    ROUTES[_t] = (_id, _route, _host, _set, _LIC + _host, _C3)
+    if _route == 'oai':
+        OWN_SITE.add(_t)
 
 if __name__ == '__main__':
     main()

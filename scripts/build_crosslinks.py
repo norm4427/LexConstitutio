@@ -81,6 +81,36 @@ ABBR = {
     'setonhalllegisj': 'shlj', 'setonhalljlegispubpoly': 'shlj', 'nyujlegispubpoly': 'nyujlpp', 'alacrcllrev': 'acrcl',
     'cardozopublpolyethicsj': 'cplpej', 'hamlinejpubl': 'hamjpl', 'hamlinejpublpoly': 'hamjpl', 'fedctslrev': 'fclr',
     'geojlpubpoly': 'gjlpp', 'kanjlpubpoly': 'kjlpp',
+    # waves 3 to 8 (scripts/journal_gap.py). Left out: abbreviations another journal shares
+    'sandiegolrev': 'sdlr', 'urichlrev': 'urichlr', 'oklalrev': 'oklr', 'dicklrev': 'dicklr', 'dickinsonlrev': 'dicklr',
+    'pennstlrev': 'pslr', 'tulsalrev': 'tulsalr', 'tulsalj': 'tulsalr', 'clevstlrev': 'clevlr', 'clevestlrev': 'clevlr',
+    'clevmarlrev': 'clevlr', 'sclrev': 'sclr', 'stlouisulj': 'slulj', 'stlouisulawj': 'slulj', 'mercerlrev': 'mercerlr',
+    'wyolrev': 'wyolr', 'landwaterlrev': 'lwlr', 'wyolj': 'wyolj', 'sdlrev': 'sdaklr', 'denvulrev': 'denvlr', 'denvlrev': 'denvlr',
+    'denvlj': 'denvlr', 'denverulrev': 'denvlr', 'campbelllrev': 'camplr', 'umkclrev': 'umkclr', 'lewisclarklrev': 'lclr',
+    'loyuchilj': 'luclj', 'loyolauchilj': 'luclj', 'ustthomaslj': 'ustlj',
+    'akronlrev': 'akronlr', 'mcgeorgelrev': 'mcgeorgelr', 'paclj': 'mcgeorgelr', 'upaclrev': 'mcgeorgelr', 'jmarshalllrev': 'jmarlr',
+    'johnmarshalllrev': 'jmarlr', 'uiclrev': 'jmarlr', 'montlrev': 'montlr', 'seattleulrev': 'seattlelr', 'upugetsoundlrev': 'seattlelr',
+    'santaclaralrev': 'sclaralr', 'santaclaralaw': 'sclaralr', 'melrev': 'mainelr', 'mainelrev': 'mainelr', 'idaholrev': 'idaholr',
+    'ubaltlrev': 'baltlr', 'pacelrev': 'pacelr', 'nevlj': 'nevlj', 'gastulrev': 'gastlr', 'gastlrev': 'gastlr', 'chaplrev': 'chaplr',
+    'chapmanlrev': 'chaplr', 'uarklittlerocklrev': 'ualrlr', 'ualrlj': 'ualrlr', 'ualrlrev': 'ualrlr', 'wislrev': 'wislr',
+    'novalrev': 'novalr', 'novalj': 'novalr',
+    'silulj': 'siulj', 'widenercommwlrev': 'widlj', 'chikentlrev': 'cklr', 'chicagokentlrev': 'cklr',
+    'chi-kentlrev': 'cklr', 'washulrev': 'washulr', 'washulq': 'washulr', 'fiulrev': 'fiulr', 'dukejgenderlpoly': 'djglp',
+    'michjgenderl': 'mjgl', 'amujgendersocpolyl': 'jgspl', 'amujgenderl': 'jgspl', 'wmmaryjwomenl': 'wmjowl', 'bcthirdworldlj': 'bctwlj',
+    'hastingswomenslj': 'hwlj', 'uclawomenslj': 'uclawlj', 'valulrev': 'valpolr', 'columjgenderl': 'cjgl',
+    'stjohnslrev': 'stjohnlr', 'usflrev': 'usflr', 'wmmitchelllrev': 'wmitlr', 'mitchellhamlinelrev': 'wmitlr',
+    'goldengateulrev': 'ggulr', 'ndlrev': 'ndaklr', 'calwlrev': 'calwlr', 'duqlrev': 'duqlr', 'duquesnelrev': 'duqlr',
+    'mdljraceligiongenderclass': 'rrgc', 'umdljracereligiongenderclass': 'rrgc', 'tourolrev': 'tourolr',
+    'columjracel': 'cjrl', 'rogerwilliamsulrev': 'rwulr', 'hastingsracepovertylj': 'hrplj', 'berkeleyjcriml': 'bjcl',
+    'wnewenglrev': 'wnelr', 'wnewengllrev': 'wnelr', 'alaskalrev': 'aklr', 'natlblacklj': 'nblj', 'famulrev': 'famulr', 'flaamulrev': 'famulr',
+    'umasslrev': 'umasslr', 'stthomaslrev': 'stthlr', 'umemlrev': 'memlr', 'memstulrev': 'memlr', 'barrylrev': 'barrylr',
+    'hamlinelrev': 'hamlr', 'libertyulrev': 'liblr', 'misscolllrev': 'mclr', 'misscolllawrev': 'mclr', 'mclrev': 'mclr',
+    'ohionulrev': 'onulr', 'nillulrev': 'niulr',
+    'nylschjhumrts': 'nylsjhr', 'nccentlrev': 'nccelr', 'nccentlj': 'nccelr', 'udaytonlrev': 'daylr', 'cardozowomenslj': 'cardwlj',
+    'cardozojlgender': 'cardwlj', 'buffwomenslj': 'bufwlj', 'buffjgenderlsocpoly': 'bufwlj', 'washleejcivrtssocjust': 'wlcrsj',
+    'washleeraceethnicanclj': 'wlcrsj', 'cunylrev': 'cunylr', 'nycitylrev': 'cunylr', 'nylschlrev': 'nylslr',
+    'unhlrev': 'unhlr', 'piercelrev': 'unhlr', 'stmaryslj': 'stmarylj', 'texwesleyanlrev': 'txweslr', 'texamlrev': 'tamulr',
+    'udclrev': 'udclr', 'antiochlj': 'antiochlj', 'setonhallconstlj': 'conlj',
 }
 CITE = re.compile(r"\b(\d{1,3}) ((?:[A-Z][A-Za-z'&]*\.?|&)(?:\s?(?:[A-Z][A-Za-z'&]*\.?|&|of)){0,7}) (\d{1,4})\b")
 STOPW = set('the and for with from that this into upon what when after over under about between against their there which its are was were has have'.split())
@@ -258,8 +288,13 @@ def main():
             a2c[a['id']] = found
 
     # ---- 2. the Court citing articles (opinion texts)
+    # The opinion texts are on the PC only. Without them (the cloud), the links already published are kept as they are; a new
+    # article's own links from the opinions wait for the next run on the PC.
+    have_ops = bool(glob.glob('data/raw/cap/text/*.json.gz'))
+    if not have_ops:
+        print('no opinion texts here: keeping the published Court-cites-article links')
     am = ArticleMatcher(arts)
-    capm = bci.match(cases, bci.load_cap())
+    capm = bci.match(cases, bci.load_cap()) if have_ops else {}
     site_of = {}
     for cid, r in capm.items():
         site_of.setdefault(r['id'], cid)
@@ -283,6 +318,14 @@ def main():
                         prev = court[cid].get(a['id'])
                         if prev in (None, 'opinion', 'separate') or (prev != 'majority' and kind == 'majority'):
                             court[cid][a['id']] = kind
+
+    if not have_ops:
+        for f in glob.glob(f'{OUT}/case/*.js'):
+            t = open(f, encoding='utf-8').read()
+            for cid, x in json.loads(t[t.index(',') + 1:t.rindex(')')]).items():
+                for aid, kind in x.get('ct') or []:
+                    if aid in art_by_id and cid in by_id:
+                        court[cid][aid] = kind
 
     # Court-cited articles missing from the index, added by build_court_articles.py (ct- ids)
     if os.path.exists('data/raw/casecites/court_articles.json'):
@@ -353,7 +396,8 @@ def main():
                 case_side += len(names[n])
         return case_side
     print(f'{nvol} opinion-text volumes read')
-    print(f'cases with linked articles: {sum(1 for d in xc.values() if d.get("a"))}  (old full-name substring rule: {before()})')
+    print(f'cases with linked articles: {sum(1 for d in xc.values() if d.get("a"))}'
+          + (f'  (old full-name substring rule: {before()})' if '--compare' in sys.argv else ''))      # --compare takes several minutes
     print(f'articles naming cases: {len(a2c)} of {len(arts)}')
     print(f'Court-cited articles: {len({a for d in court.values() for a in d})} cited in {len(court)} cases; '
           f'{sum(len(d) for d in court.values())} case-article citations; by opinion: {dict(collections.Counter(k for d in court.values() for k in d.values()))}')
