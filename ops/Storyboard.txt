@@ -48,7 +48,8 @@ Rules for Antigravity:
 - Don't touch the Codex items above (state court rules, AG opinions) or their files.
 - Never commit .keys.env or any other secrets. Keep generated indexes small and sharded: the repo is near GitHub Pages'
   1 GB limit.
-Items 1-28 and 30 are all live (the last nine merged Dec 21). New ones start at 29. Open:
+Items 1-28 and 30-33 are merged (30 and 32 live on clause panels; 31 is a draft for the owner; 33 is a source check).
+New ones start at 34. Open:
 29. Clean text for Cooley, Pomeroy and the Reconstruction debates (antigravity/reconstruction-text): item 11 shipped without
    Cooley's Constitutional Limitations (1868), Pomeroy's Introduction to Constitutional Law (1868) and Reconstruction parts
    7-13 because the scans' text was garbled. Find a cleaner scan or transcription and proofread it against page images.
