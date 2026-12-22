@@ -1246,6 +1246,11 @@
       return guidance().then(G => location.hash === hash && G.view(seg, head))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Agency guidance couldn\'t be loaded. <a href="https://www.federalregister.gov/">Open federalregister.gov ↗</a></p>'; });
     }
+    if (t === 'admin') {
+      const hash = location.hash;
+      return script(window.lcUrl('app-admin-search.js'), () => window.LexAdmin)
+        .then(X => location.hash === hash && X.view(seg, params, head)).catch(e => { if (location.hash === hash) fail(e); });
+    }
     if (!t) return viewHome(params);
     if (t === 'states' && !seg[2]) return viewStates();
     if (t === 'materials') {

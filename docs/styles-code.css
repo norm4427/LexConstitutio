@@ -435,3 +435,27 @@ a.act-ref { text-decoration-style: dotted; }
   .rc-states, .rc-states tbody, .rc-states tr, .rc-states th, .rc-states td { display: block; width: auto; }
   .rc-states th { padding-bottom: 2px; } .rc-states td { border: 0; padding-top: 0; }
 }
+
+/* Search administrative law (#/code/admin, app-admin-search.js) */
+.adm-form .input { flex: 1 1 260px; }
+.adm-form .btn { flex: 0 0 auto; }
+.adm-in { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; }
+.adm-in a { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.adm-in a:hover { border-color: var(--accent); }
+.adm-in a.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+.adm-in a.none { color: var(--ink-3); border-style: dashed; }
+.adm-in small, .adm-g h2 small { font-weight: 500; color: var(--ink-3); font-size: 12.5px; }
+.adm-go { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--accent-soft); }
+.adm-g { margin-top: 26px; padding: 0; }
+.adm-g h2 { font-size: 19px; margin: 0 0 2px; }
+.adm-g .link-arrow { font-size: 14px; }
+.adm-snip { max-width: 80ch; overflow-wrap: anywhere; }
+.adm-snip mark { background: color-mix(in srgb, var(--accent) 16%, transparent); color: inherit; font-weight: 600; border-radius: 2px; padding: 0 1px; }
+.adm-foot a { color: var(--accent); }
+.adm-y { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); }
+.adm-y .input { width: 72px; flex: 0 0 72px !important; }
+.adm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 18px 0; }
+.adm-h { font-size: 22px; margin: 0 0 4px; }
+@media (max-width: 640px) { .adm-in { flex-wrap: nowrap; overflow-x: auto; margin-inline: -4px; padding: 0 4px 6px; } }
+.adm-cards .code-title { grid-template-columns: 1fr; grid-template-rows: none; gap: 2px; }
+.adm-cards .code-title b { grid-row: auto; }

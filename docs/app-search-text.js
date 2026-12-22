@@ -753,6 +753,7 @@
     return items;
   }
 
-  window.LexText = { types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list, get UC() { return UC; }, ulist },
+  // engine: for other indexes in the same format (app-admin-search.js)
+  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list, get UC() { return UC; }, ulist },
     code: { search: codeSearch, snippets: codeSnippets, ensure: codeEnsure } };
 })();

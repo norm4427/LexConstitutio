@@ -20,7 +20,9 @@ Output: data/raw/admin/out/cites/<n>.json (n = FNV-1a of the key mod SHARDS): {k
   c   courts:   [court, id, date, name, cite, mentions, opinion bits (1 majority, 2 concurrence, 4 dissent), sentence]
   a   agency decisions: [set, id, date, name, cite, mentions, [sections]]
   s   state regulations: [state, chapter, section, heading]
-and counts.json {key: [courts, agency decisions, state regulations]}, meta.json.
+  i   for agency decisions and Federal Register documents, what they are: [name, date, citation, kind, RIN or link]
+n-fr.json, n-nlrb.json, n-gao.json: {document number or id: court decisions citing it}, for lists that show the count beside a row;
+counts.json {key: [courts, agency decisions, state regulations]} and meta.json are for the search build.
 
     python scripts/build_admin_cites.py [--sample DIR] [--show N]      # DIR: opinions as <court>/<year>/<id>.js
 Tests: python -m unittest tests.test_admin_cites
@@ -65,6 +67,7 @@ ANY = re.compile(r'Dec\.|M\. ?S\. ?P|MSPB|E\. ?A\. ?D|N\. ?L\. ?R\. ?B|NLRB|O\.?
 class Records:
     def __init__(self):
         self.info = {}                                    # key -> (name, year)
+        self.about = {}                                   # key -> [name, date, citation, kind, RIN or link]
         self.start = {k: collections.defaultdict(dict) for k in VOL}   # reporter -> volume -> page -> [keys]
         self.docket, self.ptab, self.bnum = collections.defaultdict(set), {}, {}
         self.pages, self.first = collections.defaultdict(list), collections.defaultdict(list)
@@ -78,6 +81,8 @@ class Records:
             for i, n in A.read(f'agency/{s}/names.json').items():
                 k = f'ag/{s}/{i}'
                 self.info[k] = (n[0], int(n[2] or 0))
+                cite = n[3] if len(n) > 3 and n[3] else re.sub(r'^(\d+)-(\d+)[a-z]?$', lambda m: f'{m.group(1)} {"I&N Dec." if s == "bia" else "E.A.D."} {m.group(2)}', i)
+                self.about[k] = [n[0], str(n[2] or ''), cite, s, '']
                 if s in ('bia', 'eab'):
                     v, p = re.sub(r'[a-z]$', '', i).split('-')
                     self.add(s, v, p, k)
@@ -96,29 +101,34 @@ class Records:
                 num = r[0].startswith('No. ')
                 k = f'ag/nlrb/{v}-{"n" if num else ""}{r[0].replace("No. ", "")}'
                 self.info[k] = (r[2], int(r[1][:4]) if r[1] else 0)
+                self.about[k] = [r[2], r[1], f'{v} NLRB {r[0]}', 'nlrb', r[4]]
                 self.start['nlrb'][('n', int(v)) if num else int(v)].setdefault(int(r[0].replace('No. ', '')), []).append(k)
         for y in A.read('agency/gao/index.js')['gao']['years']:
             for r in A.read(f'agency/gao/{y}.js'):
                 k = 'ag/gao/' + r[0]
                 self.info[k] = (r[2], int(r[3][:4]))
+                self.about[k] = [r[2], r[3], ', '.join(r[1][:2]), 'gao', r[1][0] if r[1] else '']
                 for b in r[1]:
                     self.bnum[b] = None if b in self.bnum else k      # a file number two decisions share names neither
         for d in A.rules():
             k, m = 'fr/' + d['document_number'], re.match(r'(\d+) FR', d['citation'] or '')
             self.info[k] = (d['title'] or '', int(d['publication_date'][:4]))
+            rin = [x for x in d['regulation_id_numbers'] or [] if re.match(r'\d{4}-[A-Z]{2}\d\d$', x)]
+            self.about[k] = [d['title'] or '', d['publication_date'], d['citation'] or '', 'P' if d['type'] == 'Proposed Rule' else 'R', rin[0] if rin else '']
             if m and d['start_page']:
                 self.pages[int(m.group(1))].append((d['start_page'], d['end_page'] or d['start_page'], k))
         for L in self.pages.values():
             L.sort()
-        other = [(r[0], r[1], r[3], r[7]) for r in A.guidance()[0]['rows']]
+        other = [(r[0], r[1], r[3], r[7], 'g', '') for r in A.guidance()[0]['rows']]
         for y in A.read('pres/index.js')['pres']:
             for r in A.read(f'pres/{y}.js'):
-                other.append((r[0], r[3], r[5] or r[4], r[6]))
+                other.append((r[0], r[3], r[5] or r[4], r[6], 'p', f'EO {r[2]}' if r[1] == 'eo' else ''))
                 if r[1] == 'eo' and r[2]:
                     self.eo[int(r[2])] = 'fr/' + r[0]
-        for doc, title, date, cite in other:
+        for doc, title, date, cite, kind, more in other:
             k, m = 'fr/' + doc, re.match(r'(\d+) FR (\d+)', cite or '')
             self.info.setdefault(k, (title, int(date[:4])))
+            self.about.setdefault(k, [title, date, cite or '', kind, more])
             if m:
                 self.first[int(m.group(1)), int(m.group(2))].append(k)
         for r in A.guidance()[0]['rows']:
@@ -360,6 +370,8 @@ def main():
             g['a'].sort(key=lambda r: -r[5])
         if 's' in g:
             g['s'].sort()
+        if k in REC.about:
+            rec['i'] = REC.about[k]
         for x in 'cas':
             if x in g:
                 rec[x] = {'n': len(g[x]), 'rows': g[x][:CAP[x]]}
@@ -373,6 +385,9 @@ def main():
             json.dump(files.get(n, {}), f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(OUT, 'counts.json'), 'w', encoding='utf-8') as f:
         json.dump(counts, f, separators=(',', ':'))
+    for name, start_ in (('fr', 'fr/'), ('nlrb', 'ag/nlrb/'), ('gao', 'ag/gao/')):
+        with open(os.path.join(OUT, f'n-{name}.json'), 'w', encoding='utf-8') as f:
+            json.dump({k[len(start_):]: v[0] for k, v in counts.items() if k.startswith(start_) and v[0]}, f, separators=(',', ':'))
     meta = {'built': time.strftime('%Y-%m-%d'), 'shards': SHARDS, 'opinions': len(jobs), 'cited': dict(tally)}
     with open(os.path.join(OUT, 'meta.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, separators=(',', ':'))

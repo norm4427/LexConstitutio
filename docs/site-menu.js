@@ -69,12 +69,13 @@
         ['major', '#/statutes', 'Major statutes', 'Key federal statutes and the cases on them', { on: /^#\/statutes/ }],
         ['rules', '#/code/28a', 'Federal court rules', 'Civil, criminal and appellate procedure, and evidence', { on: /^#\/code\/(28a|18a)/, words: 'frcp frcrp evidence' }]] },
       { label: 'Federal agencies', pages: [
+        ['admin', '#/code/admin', 'Search administrative law', 'Regulations, rules, guidance and agency decisions in one search', { tab: 'Search all', on: /^#\/code\/admin/, words: 'agency regulation rulemaking decisions cited by' }],
         ['cfr', '#/code/cfr', 'Regulations (CFR)', 'The Code of Federal Regulations', { on: /^#\/code\/cfr/, words: 'federal regulations' }],
         ['fedreg', '#/code/fedreg', 'Federal Register', 'Presidential documents, rules and notices', { on: /^#\/code\/fedreg/, words: 'executive orders' }],
         ['agency', '#/code/agency', 'Agency decisions', 'Decisions of federal agencies', { on: /^#\/code\/agency/, words: 'gao immigration bia labor nlrb' }],
         ['guidance', '#/code/guidance', 'Agency guidance', 'How agencies read the law, marked binding or not', { tab: 'Guidance', on: /^#\/code\/guidance/, words: 'policy statement interpretive rule circular bulletin social security ruling fda' }]] },
       { label: 'State law', pages: [
-        ['state', '#/code/states', 'State codes & constitutions', 'Statutes and constitutions by state', { tab: 'Codes & constitutions', on: /^#\/(code\/(states|(?!cfr|fedreg|agency|guidance|materials|regs)[a-z]{2})|state-(laws?|constitution))/ }],
+        ['state', '#/code/states', 'State codes & constitutions', 'Statutes and constitutions by state', { tab: 'Codes & constitutions', on: /^#\/(code\/(states|(?!cfr|fedreg|admin|agency|guidance|materials|regs)[a-z]{2})|state-(laws?|constitution))/ }],
         ['regs', '#/code/regs', 'State regulations', 'State administrative codes', { tab: 'Regulations', on: /^#\/code\/regs/ }],
         ['materials', '#/code/materials', 'State rules & AG opinions', 'State court rules and attorney general opinions', { tab: 'Rules & AG opinions', on: /^#\/code\/materials/ }],
         ['surveys', '#/states', '50-state surveys', 'One issue compared across every state', { on: /^#\/states/ }]] }] },
