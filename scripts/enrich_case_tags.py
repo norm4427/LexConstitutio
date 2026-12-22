@@ -2,7 +2,7 @@
 for a Supreme Court case from the FIXED doctrine vocabulary below, each with a supporting word/phrase quoted from the input.
 
 Input (all sourced text the site already shows, ~3,500 characters max): the case's syllabus / reporter's headnotes /
-summary (docs/data/headnotes, summaries, syllabi), the Court's "holding" and question presented (scotus.js h, q) and the
+summary (docs/data/headnotes and summaries, data/syllabi), the Court's "holding" and question presented (scotus.js h, q) and the
 Oyez-style description (ds). No AI summary is written: this only classifies text that already has a named source.
 Mechanical checks before a tag is kept: the tag must be in VOCAB, and its support phrase (>= 4 characters) must occur
 verbatim (case/whitespace-insensitive) in the input text and must itself match a keyword pattern for that tag (TRIG). A case with fewer than 300 characters of input is skipped,
@@ -107,7 +107,7 @@ def case_text(c):
         h = keyed(p).get(c['id'])
         if h and h.get('h'): parts.append(h['h']); break
     else:
-        h = keyed(f'docs/data/syllabi/{dec}.js').get(c['id'])
+        h = keyed(f'data/syllabi/{dec}.js').get(c['id'])
         if h and h.get('h'): parts.append(h['h'])
     for k in ('q', 'h', 'ds'):
         if c.get(k): parts.append(c[k])

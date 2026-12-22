@@ -48,6 +48,43 @@ class Readers(unittest.TestCase):
             else:
                 self.assertIn("WM. WIRT", entry["text"][-1])
 
+    def test_reviewed_volume_openings(self):
+        source = DATA.parents[1] / "data/executive"
+        catalog = {r["id"]: r for r in read("executive/index")["rows"]}
+        counts = {"1": 73, "2": 99, "3": 91, "4A": 36, "4B": 73, "5": 67, "6": 80}
+        for volume, count in counts.items():
+            name = "olc-" + volume
+            entries = read("executive/" + name)
+            rows = json.loads((source / (name + ".json")).read_text(encoding="utf8"))
+            self.assertEqual(len(entries), count)
+            self.assertEqual(len(rows), count)
+            by_page = {int(e["url"].split("#page=")[1]): k for k, e in entries.items()}
+            self.assertEqual(len(by_page), count)
+            for _, page, date, title in rows:
+                record = catalog[by_page[page]]
+                self.assertEqual((record["date"], record["title"]), (date, title))
+        # The old link must open the real swearing-in opinion, not PDF page 513.
+        self.assertTrue(read("executive/olc-6")["olc-6-513"]["url"].endswith("#page=524"))
+        self.assertTrue(read("executive/olc-24")["olc-24-233"]["url"].endswith("#page=232"))
+        self.assertEqual(len(catalog), len({(r["book"], r["title"], r["date"]) for r in catalog.values()}))
+        for volume, _, page, date, title in json.loads((source / "olc-additions.json").read_text(encoding="utf8")):
+            entries = read("executive/olc-" + volume)
+            ids = [k for k, e in entries.items() if e["url"].endswith(f"#page={page}")]
+            self.assertEqual(len(ids), 1)
+            record = catalog[ids[0]]
+            self.assertEqual((record["date"], record["title"]), (date, title))
+
+    def test_second_ag_volume(self):
+        source = DATA.parents[1] / "data/executive"
+        entries = read("executive/ag-2")
+        for suffix, page in (("459641", 200), ("785503", 340), ("793277", 344)):
+            key = "ag-2-" + suffix
+            row = entries[key]
+            self.assertEqual(row["kind"], "Opinion")
+            self.assertTrue(row["url"].endswith(f"002.pdf#page={page}"))
+            self.assertEqual("\n\n".join(row["text"]), (source / (key + ".txt")).read_text(encoding="utf8").strip())
+            self.assertIn("WIRT" if page == 200 else "BERRIEN", row["text"][-1])
+
     def test_reviewed_decisions_match_reader(self):
         from scripts.decision_below import canon, reviewed
 

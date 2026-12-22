@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1952-7"]={"15":" in the Senate coupled with representation according to population in the House of Representatives.However, the history of apportionment in the House of Representatives up to the present day clearly indicates that the solution of our founding fathers was just a compromise and not a real solution."};

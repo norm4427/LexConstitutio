@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["2010-13"]={"9":" VRA. This Article examines the data from the 2008 primary and general elections to assess the geographic patterns of racial differences in voting behavior.","13":" Eleventh Amendment made sense as written when understood in its full historical context."};

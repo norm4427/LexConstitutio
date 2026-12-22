@@ -23,16 +23,16 @@ jobs:
           key: eab-${{ github.run_id }}
           restore-keys: eab-
       - name: Download
-        run: python -u scripts/eab_decisions.py --fetch
+        run: |
+          sudo apt-get update -q && sudo apt-get install -q -y poppler-utils tesseract-ocr
+          python -u scripts/eab_decisions.py --fetch
       - uses: actions/cache/save@v4
         if: always()   # an interrupted read goes on from here
         with:
           path: data/raw/agency/eab
           key: eab-${{ github.run_id }}
       - name: Build
-        run: |
-          sudo apt-get update -q && sudo apt-get install -q -y poppler-utils
-          python -u scripts/eab_decisions.py
+        run: python -u scripts/eab_decisions.py
       - name: Upload
         run: |
           pip install -q boto3

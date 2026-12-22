@@ -112,7 +112,8 @@
       const n = order.indexOf(sup.dataset.id) + 1, c = cites.find(x => x.fn === n), x = c && st.src[c.s];
       work.push({ q, n, fid: sup.dataset.id, c, x });
     });
-    await Promise.all([...new Set(work.filter(w => w.x && w.x.k === 'c').map(w => w.x))].map(x => L.opinion(x.id, x.ct)));
+    const ops = new Map();
+    await Promise.all([...new Set(work.filter(w => w.x && w.x.k === 'c').map(w => w.x))].map(async x => ops.set(x.id, await L.opinion(x.id, x.ct))));
     const provisions = new Map();
     for (const w of work) if (w.x && w.x.k === 'u' && !provisions.has(w.x.id)) provisions.set(w.x.id, await S.constText(w.x));
     for (const w of work) {
@@ -127,7 +128,7 @@
       }
       if (/^[srbwo]$/.test(w.x.k)) { rows.quote.push(Object.assign({ t: `“${short}”`, m: `From ${S.title(w.x)}: check this one by hand.` }, at)); continue; }
       if (w.x.k !== 'c') { rows.quote.push(Object.assign({ t: `“${short}”`, m: `From ${w.x.t}: articles can’t be checked here. Compare it with the PDF.` }, at)); continue; }
-      const d = (window.OPINIONS || {})[w.x.ct ? 'c/' + w.x.id.split('/').pop() : w.x.id];
+      const d = ops.get(w.x.id);
       if (!d || !window.LexBriefCheck) { rows.quote.push(Object.assign({ t: `“${short}”`, m: `The opinion text for ${w.x.name} isn’t on this site, so check it by hand.` }, at)); continue; }
       const r = LexBriefCheck._test.matchQuote(d, w.q), pin = pinPages(w.c.pin);
       const who = r.k && r.k !== 'majority' ? ` (in ${r.a ? r.a.replace(/[,.]+$/, '') + '’s ' : 'a '}${r.k === 'dissent' ? 'dissent' : r.k === 'concurrence' ? 'concurrence' : 'separate opinion'})` : '';
@@ -145,18 +146,20 @@
       (function walk(n) { for (const c of n.childNodes) { if (c.nodeType === 3) parts.push({ t: c.data }); else if (c.nodeType === 1) { if (c.matches('sup.fn')) parts.push({ fn: 1 }); else walk(c); } } })(b);
       for (const q of unfooted(parts)) rows.bare.push({ bad: true, el: b, t: `“${q.length > 140 ? q.slice(0, 137) + '…' : q}”`, m: 'No footnote follows this quotation in its paragraph.' });
     });
+    // notes to yourself, [[like this]]
+    if (window.LexWriterTools) for (const t of LexWriterTools.selfNotes(L.ed.textContent + ' ' + L.notesEl.textContent)) rows.note.push({ bad: true, plain: true, t: `[[${t}]]`, m: 'A note to yourself. Take it out before the draft goes out.' });
     // empty footnotes
     order.forEach((fid, k) => { const b = L.noteText(fid); if (b && !b.textContent.replace(/[\s\u200B]/g, '')) rows.note.push({ bad: true, fn: k + 1, fid, t: `Footnote ${k + 1} is empty.`, m: 'Type it, or delete its marker in the text.' }); });
     const bad = [...rows.cite, ...rows.quote, ...rows.bare, ...rows.note].filter(r => r.bad).length;
     for (const l of Object.values(rows)) for (const r of l) r.m = r.m.replace(/([^.])\.\.(?=\s|$)/g, '$1.');   // a name that ends in "Inc." at the end of a sentence
     const list = (h, xs, none) => `<section><h2>${h}</h2>${xs.length ? `<ul class="wr-ck-list">${xs.map((r, i) => `<li class="${r.bad ? 'bad' : ''}"><div class="t">${esc(r.t)}</div><div class="m">${esc(r.m)}</div>
-        <div class="a">${r.fpIn ? `<label>First page <input inputmode="numeric" data-fp="${esc(r.fpIn)}" value="${esc(st.src[r.fpIn].fp || '')}" aria-label="First page"></label>` : ''}${r.el ? `<button type="button" class="btn btn-ghost btn-sm" data-bare="${rows.bare.indexOf(r)}">Go to the quotation</button>` : `<button type="button" class="btn btn-ghost btn-sm" data-go="${esc(r.fid)}" data-mk="${r.marker ? 1 : ''}">${r.marker ? 'Go to the quotation' : 'Go to footnote ' + r.fn}</button>`}</div></li>`).join('')}</ul>` : `<p class="wr-muted">${none}</p>`}</section>`;
+        <div class="a">${r.fpIn ? `<label>First page <input inputmode="numeric" data-fp="${esc(r.fpIn)}" value="${esc(st.src[r.fpIn].fp || '')}" aria-label="First page"></label>` : ''}${r.plain ? '' : r.el ? `<button type="button" class="btn btn-ghost btn-sm" data-bare="${rows.bare.indexOf(r)}">Go to the quotation</button>` : `<button type="button" class="btn btn-ghost btn-sm" data-go="${esc(r.fid)}" data-mk="${r.marker ? 1 : ''}">${r.marker ? 'Go to the quotation' : 'Go to footnote ' + r.fn}</button>`}</div></li>`).join('')}</ul>` : `<p class="wr-muted">${none}</p>`}</section>`;
     el.innerHTML = `<div class="wr-ck">
       <p class="wr-ck-sum ${bad ? 'bad' : 'ok'}">${bad ? `${bad} thing${bad === 1 ? '' : 's'} to fix before the draft goes out.` : 'Nothing to fix: every citation is complete and every quotation that could be checked matches.'}</p>
       ${list('Citations', rows.cite, `All ${cites.length} citation${cites.length === 1 ? ' is' : 's are'} complete, and every case pin falls within its case.`)}
       ${list('Quotations', rows.quote, 'No quotations in the text are followed by a footnote.')}
       ${rows.bare.length ? list('Quotations with no footnote', rows.bare, '') : ''}
-      ${rows.note.length ? list('Footnotes', rows.note, '') : ''}
+      ${rows.note.length ? list('Loose ends', rows.note, '') : ''}
       <p class="wr-muted">The forms themselves (Id., supra, short case names, signals) are set as you write and follow Bluebook rules 4.1, 10.9, 12.10, 15.10 and 16.9. Quotations are matched to the site’s opinion text with punctuation and capital letters ignored.</p></div>`;
     el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => b.dataset.mk ? L.goMarker(b.dataset.go) : L.goNote(b.dataset.go));
     el.querySelectorAll('[data-bare]').forEach(b => b.onclick = () => { const t = rows.bare[+b.dataset.bare].el; L.show('write'); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); });

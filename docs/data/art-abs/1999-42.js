@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1999-42"]={"10":" of the Catholic identity movement, including the risks of a reemerging Jewish quota. Last, the Article will utilize the educational philosophy reflected in Rosenberger v. Rector and Visitors of University of Virginia to respond to the problems facing Catholic law schools and Jewish law professors."};

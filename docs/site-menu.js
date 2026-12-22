@@ -29,7 +29,8 @@
     { key: 'scotus', label: 'Cases', href: '#/scotus', about: 'The Supreme Court, the federal courts of appeals and state courts', groups: [
       { label: 'Supreme Court', short: 'Decisions', pages: [
         ['decided', '#/scotus', 'Decided cases', 'Every Supreme Court decision, with summaries and opinions', { words: 'supreme court scotus opinions' }],
-        ['overruled', '#/overruled', 'Overruled precedents', 'Decisions the Court has overruled', { tab: 'Overruled' }]] },
+        ['overruled', '#/overruled', 'Overruled precedents', 'Decisions the Court has overruled', { tab: 'Overruled' }],
+        ['survival', '#/survival', 'Precedent survival', 'How long decisions stand before being overruled', { tab: 'Survival', words: 'lifespan overruled limited' }]] },
       { label: 'Before the Court', pages: [
         ['docket', '#/docket', 'Current docket', 'Cases waiting for a decision this Term', { words: 'pending argument calendar' }],
         ['emergency', '#/emergency', 'Emergency docket', 'Applications for stays and injunctions', { words: 'shadow docket' }],
@@ -103,6 +104,7 @@
         ['write', '#/write', 'Article writer', 'Draft with citations from the site', { words: 'editor paper footnotes' }],
         ['check', '#/check', 'Check a brief', 'List the cases a text cites and flag the overruled ones', { words: 'table of authorities' }]] },
       { label: 'The site', pages: [
+        ['coverage', '#/coverage', 'What’s covered', 'How much of each court and journal is here, by decade', { words: 'coverage gaps scope completeness years' }],
         ['data', '#/data', 'Data & feeds', 'Downloads and feeds of new cases and articles', { words: 'rss download' }],
         ['pages', '#/pages', 'All pages', 'Everything on the site, in one list', { words: 'site map index' }]] }] },
 
@@ -147,7 +149,7 @@
     }).join('')}</nav>`;
     if (n <= 8) return row(s.groups.flatMap(g => g.pages));
     const cur = s.groups.find(g => g.pages.some(p => p[0] === active));
-    return `<nav class="seg sec-groups" aria-label="${esc(s.label)}">${s.groups.map(g =>
+    return `<nav class="seg sec-groups" aria-label="${esc(s.label)} sections">${s.groups.map(g =>
       `<a href="${esc(g.pages[0][1])}"${g === cur ? ' class="on" aria-current="true"' : ''}>${esc(g.short || g.label)}</a>`).join('')}</nav>`
       + (cur && cur.pages.filter(shown).length > 1 ? row(cur.pages) : '');
   }

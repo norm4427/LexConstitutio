@@ -86,3 +86,23 @@ guessing words. Ambiguous "x- y" cases with no evidence either way are left as t
 - Two passes over all circuit shards (the second added the restart rule): 28,666 then 6,724 rewritten; lines that are only a number 186,412 -> 73,697 (most of the rest are
   real section numbers or the numbered paragraphs of older CourtListener texts); footnotes 568,144 -> 655,390. Uploaded to R2.
 - Copies of the shards as they were before this pass: `data/raw/opclean/backup_dec13/`.
+
+## Third pass (Dec 22, owner: "a general review of opinions and other text to ensure there is no garbled nonsense")
+
+- `scripts/text_check.py PATH` measures how much of any data file cannot be read; it knows Latin, French and early spelling. Run it
+  on new text before publishing (`--fail 0.5` stops a job when more than half a percent of paragraphs fail).
+- Opinions of 2014 on: 413 read again from the Court's PDFs by page layout (`pdf_layout.py`), which restored missing separate
+  opinions and footnotes. Older opinions: 11,726 repaired with 194,855 word fixes (`ocr_repair.py`, lists in `data/ocr/`), each
+  one confirmed by the Library of Congress's scan of the same page. A third reading of 60 fixes found 52 right, 4 wrong,
+  1 unlike either and 3 not found; the 450 weakest fixes were then dropped. No second scan: 465 cases; lined up poorly: 147.
+- Opinions of the 1790s: the long s and joined letters read back (`long_s.py`), 32 opinions, 8,317 words.
+- Courts of appeals: bracketed letters split from their words ("[t] he") and cut words (`circuit_text_fix.py`).
+- Justice Department opinions and abstracts: lost and stray spaces (`word_spacing.py`; "per se" and lists such as "A, B and C"
+  must never be joined, see tests/test_opinion_text.py). Library: 350 passages that cannot be read are marked for the reader
+  (`mark_unclear.py`). Headnotes and case summaries: about 6,800 repaired.
+- Publishing: the "Opinion text repair" Action, then "Opinion-text index". Replaced files are kept on R2 under
+  `opinions/backup/<name>/<time>/`; to put a whole backup back, start the Action with
+  `restore` set to `<name>/<time>`. Repairs can be run again safely: a second run changes nothing. The PC's `data/raw/op_r2` is older than R2 now.
+- Still poor: 196 of 411,410 paragraphs in the older opinions, most in 2, 3 and 16 U.S. (3 Wheaton, where side notes are mixed
+  into the text). They stay in the reader and are left out of the opinion search. law.resource.org refuses crawlers by
+  robots.txt, so it is not a source.

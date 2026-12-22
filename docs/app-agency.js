@@ -45,7 +45,7 @@
   const OUT_CLASS = { sustained: 'win', mixed: 'mixed', denied: '', dismissed: 'end', costs: 'win' };
 
   function tabs(on) {
-    return `<div class="seg fr-tabs"><a href="${ROOT}" class="${on === 'gao' ? 'on' : ''}">GAO decisions</a><a href="${ROOT}/bia" class="${on === 'bia' ? 'on' : ''}">Immigration</a><a href="${ROOT}/nlrb" class="${on === 'nlrb' ? 'on' : ''}">Labor</a><a href="${ROOT}/mspb" class="${on === 'mspb' ? 'on' : ''}">Federal jobs</a><a href="${ROOT}/ptab" class="${on === 'ptab' ? 'on' : ''}">Patents</a><a href="${ROOT}/all" class="${on === 'all' ? 'on' : ''}">All agencies</a></div>`;
+    return `<div class="seg fr-tabs"><a href="${ROOT}" class="${on === 'gao' ? 'on' : ''}">GAO decisions</a><a href="${ROOT}/bia" class="${on === 'bia' ? 'on' : ''}">Immigration</a><a href="${ROOT}/nlrb" class="${on === 'nlrb' ? 'on' : ''}">Labor</a><a href="${ROOT}/mspb" class="${on === 'mspb' ? 'on' : ''}">Federal jobs</a><a href="${ROOT}/ptab" class="${on === 'ptab' ? 'on' : ''}">Patents</a><a href="${ROOT}/oshrc" class="${on === 'oshrc' ? 'on' : ''}">Workplace safety</a><a href="${ROOT}/eab" class="${on === 'eab' ? 'on' : ''}">Environment</a><a href="${ROOT}/all" class="${on === 'all' ? 'on' : ''}">All agencies</a></div>`;
   }
   function credit(I) {
     return `<p class="attrib">Decisions of the Comptroller General of the United States (Government Accountability Office), from GovInfo (U.S. Government Publishing Office; public domain)${I && I.built ? `, as listed ${esc(fmtDate(I.built))}` : ''}. Each decision opens GovInfo's copy. Type and outcome are read from the decision's own words by a script and can be wrong for an unusual decision; the decision itself governs. FAR links open today's text of the Federal Acquisition Regulation, which may differ from the version the decision applied.</p>`;
@@ -166,7 +166,7 @@
   /* ------------------------------------------------------------ every agency */
   function dirRow(d) {
     const [id, name, what, url, , state] = d;
-    const own = { eoir: ['bia', 'Precedent decisions here'], nlrb: ['nlrb', 'Index here'], mspb: ['mspb', 'Precedential decisions here'], ptab: ['ptab', 'Precedential and informative decisions here'] }[id];
+    const own = { eoir: ['bia', 'Precedent decisions here'], nlrb: ['nlrb', 'Index here'], mspb: ['mspb', 'Precedential decisions here'], ptab: ['ptab', 'Precedential and informative decisions here'], oshrc: ['oshrc', 'Commission decisions here'], eab: ['eab', 'Published decisions here'] }[id];
     const chip = state === 'partial' ? `<a class="fr-chip final" href="${ROOT}">Decisions 1995 to 2008 here</a>` : own ? `<a class="fr-chip final" href="${ROOT}/${own[0]}">${own[1]}</a>` : '<span class="fr-chip end">Link only</span>';
     return `<li class="fr-row" id="ag-${esc(id)}"><div class="fr-h"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>${chip}</div><div class="fr-meta">${esc(what)}</div></li>`;
   }
@@ -185,7 +185,7 @@
     const at = (seg[2] || '').split('?')[0];
     if (at === 'all') viewAll(head);
     else if (at === 'nlrb') script(`app-agency-nlrb.js?${V()}`, () => window.LexAgencyNLRB).then(f => f(seg, params, head, tabs)).catch(() => unavailable(head));
-    else if (at === 'bia' || at === 'mspb' || at === 'ptab') script(`app-agency-text.js?${V()}`, () => window.LexAgencyText).then(f => f(at, seg, params, head, tabs)).catch(() => unavailable(head));
+    else if (at === 'bia' || at === 'mspb' || at === 'ptab' || at === 'oshrc' || at === 'eab') script(`app-agency-text.js?${V()}`, () => window.LexAgencyText).then(f => f(at, seg, params, head, tabs)).catch(() => unavailable(head));
     else viewGAO(head, params);
   }
   window.LexAgency = view;

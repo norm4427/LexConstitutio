@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["2008-16"]={"4":" accepting a prosecutor's justification of a peremptory challenge. Snyder is the latest step in the historical pattern of trying to create a more enforceable standard to prevent racial discrimination injury selection and in keeping with this pattern should be broadly interpreted going forward."};

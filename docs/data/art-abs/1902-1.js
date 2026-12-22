@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1902-1"]={"10":" consider what was alleged to be a grave breach of the privileges of the Senate, and the following order was adopted by a vote of sixty-one yeas; no votes being recorded in the negative: \"FEBRUARY 22, 1902."};

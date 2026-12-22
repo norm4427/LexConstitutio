@@ -117,13 +117,13 @@
   const index = () => haveArticles || !browse ? { articles, minYear, maxYear, byDecade, authorIndex, aliases: window.CL_DATA?.authorAliases || {} } : browse;
   function canBrowse(seg, params) {
     // research alerts compare every article with the saved searches, so My list with alerts on needs the full list
-    if (seg === 'saved') return params.get('tab') !== 'projects' && !localStorage.getItem('cl-research-alerts-enabled');
+    if (seg === 'saved') return params.get('tab') === 'projects' || !localStorage.getItem('cl-research-alerts-enabled');
     return ['search', 'author', 'impact'].includes(seg);
   }
   async function ensureBrowse(authors) {
     const [B, N] = await Promise.all([loadData('art-browse', 'ART_BROWSE'), authors ? loadData('art-authors', 'ART_AUTHORS') : null]);
     if (!browse) {
-      const seen = {}, dec = {}, b = { articles: [], minYear: 9999, maxYear: 0, byDecade: dec, authorIndex: new Map(), aliases: {} };
+      const seen = {}, dec = {}, b = { articles: [], minYear: 9999, maxYear: 0, byDecade: dec, authorIndex: new Map(), aliases: {}, long: new Set(B.long) };
       for (let i = 0; i < B.n; i++) {
         const y = B.y[i], n = seen[y] = (seen[y] ?? -1) + 1;
         const a = { j: B.js[B.j[i]], tp: B.tps[B.tp[i]], _f: y + '-' + Math.floor(n / B.per), _n: n % B.per };
@@ -182,6 +182,21 @@
       a._t = a.t.toLowerCase();
     }
   }
+  /* The records of some articles by id, without the full list: Map of id -> article. With `abstracts`, up to 1,400 characters
+     of each abstract rather than the 560 a card holds (data/art-abs/). An id the list doesn't have is left out. */
+  async function articlesFor(ids, abstracts) {
+    if (haveArticles) return new Map(ids.filter(id => byId.has(id)).map(id => [id, byId.get(id)]));
+    await ensureIds();
+    const list = ids.map(id => index().byId?.get(id) || byId.get(id)).filter(Boolean);
+    const cut = abstracts ? list.filter(a => !a._long && a._f) : [];
+    const more = [...new Set(cut.map(a => a._f))].filter(f => browse.long.has(f));
+    await Promise.all([ensureCards(list), ...more.map(f => loadScriptOnce(`data/art-abs/${f}.js`))]);
+    for (const a of cut) {
+      const rest = window.ART_ABS?.[a._f]?.[a._n];
+      a._long = rest && a.ab ? a.ab.replace(/…$/, '') + rest : a.ab || ' ';
+    }
+    return new Map(list.map(a => [a.id, a]));
+  }
   /* Loading ahead, unless the reader's browser asks to save data: the cards of the next page once this one is drawn, and
      the small file of an article or case when the pointer rests on its link or a finger touches it. */
   const mayPreload = () => !navigator.connection?.saveData;
@@ -204,6 +219,7 @@
   document.addEventListener('touchstart', preloadLink, { passive: true });
   async function prepareBrowse(seg, params) {
     const kind = seg[0], st = readSearchState(params), trends = kind === 'impact' && params.get('view') === 'trends';
+    if (kind === 'saved' && params.get('tab') === 'projects') return ensureIds();
     if (kind === 'saved') {
       const mine = params.get('tab') === 'read' ? readList : [...saved];
       // the counts beside saved searches; one that can't be worked out is left blank
@@ -1778,6 +1794,18 @@
      tabs, Precedents, citing decisions and lists. The file is picked by the FNV-1a hash of the case id, as in the build
      script and the preload in index.html. Cases only on the current docket have no entry and keep the spinner. */
   const caseShard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0'); };
+  /* One case's row of a site-wide file (votes, case-tags, sc-lower, issues, syllabi) in the shape of that file, from the
+     case's own small file data/casex/<xx>.js (scripts/build_case_extras.py). The whole file is used when it is already
+     loaded or when the small one can't be. */
+  const CASE_PARTS = { votes: ['VOTES', 'v'], 'case-tags': ['CASE_TAGS', 't'], 'sc-lower': ['SC_LOWER', 'w'], issues: ['ISSUES', 'i'], syllabi: ['', 's'] };
+  function casePart(name, id) {
+    const [global, key] = CASE_PARTS[name], k = caseShard(id);
+    if (global && window[global]) return loadData(name, global);
+    return Promise.all([loadData('casex/' + k, 'CASEX_' + k), loadData('casex/t', 'CASEX_T')]).then(([X, T]) => {
+      const row = X[id] && X[id][key], rows = row === undefined ? {} : { [id]: row };
+      return T[name] ? { ...T[name], c: rows } : rows;
+    }).catch(e => { if (!global) throw e; return loadData(name, global); });
+  }
   function casePreview(id, params) {
     const tk = routeToken, k = caseShard(id);
     loadData('case/' + k, 'CASE_S_' + k).then(D => {
@@ -1892,11 +1920,11 @@
         ${syl ? `<p class="attrib">The syllabus prepared by the Reporter of Decisions and printed with the opinion${h.cite ? ' at ' + esc(h.cite) : ''} (public domain; it is not part of the Court's opinion), read by OCR from the <a href="${esc(c.pdf || 'https://www.loc.gov/collections/united-states-reports/')}" target="_blank" rel="noopener">Library of Congress scan</a>, so it may contain scanning errors.</p>` : `<p class="attrib">The reporter's headnotes and statement of the case printed with the opinion${h.cite ? ' at ' + esc(h.cite) : ''} (public domain), from the <a href="https://case.law/" target="_blank" rel="noopener">Caselaw Access Project</a> (Harvard Law School Library). The text was read from page scans by OCR and may contain scanning errors.</p>`}</section>`;
     }).catch(() => {});
   }
-  /* The official U.S. Reports syllabus beside an Oyez summary (data/syllabi/<decade>.js, scripts/syllabi_both.py), as a
+  /* The official U.S. Reports syllabus beside an Oyez summary (scripts/syllabi_both.py), as a
      collapsed block under the Oyez text, each labelled with its source. */
   function syllabusBeside(el, c) {
-    const dec = String(Math.floor((c.y || 0) / 10) * 10), tk = routeToken;
-    loadData('syllabi-index', 'SYLLABI_INDEX').catch(() => []).then(ix => (ix || []).includes(dec) ? loadScriptOnce(`data/syllabi/${dec}.js`).then(() => (window.SYL_HEADNOTES || {})[c.id]) : null).then(h => {
+    const tk = routeToken;
+    casePart('syllabi', c.id).then(S => S[c.id]).then(h => {
       if (!h || tk !== routeToken || !el.isConnected) return;
       const d = document.createElement('details');
       d.className = 'headnotes syl-beside';
@@ -2207,7 +2235,7 @@
     app.innerHTML = `<div class="fade-in"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Overruled precedents</span></div>
         <h1>Overruled precedents</h1>
-        <p>${fmt(P.length)} overrulings of ${fmt(distinctOld)} Supreme Court decisions, from the early nineteenth century to the present. Find the decision that was overruled, the decision that overruled it, and whether the opinion says so in its own words. ${fmt(partN)} are overrulings “in part”. Every case that was overruled carries an “Overruled by” note on its page, and the overruling case lists what it overruled.</p>${scotusTabs('overruled')}</div>
+        <p>${fmt(P.length)} overrulings of ${fmt(distinctOld)} Supreme Court decisions, from the early nineteenth century to the present. Find the decision that was overruled, the decision that overruled it, and whether the opinion says so in its own words. ${fmt(partN)} are overrulings “in part”. Every case that was overruled carries an “Overruled by” note on its page, and the overruling case lists what it overruled. <a href="#/survival">How long precedents stand before they are overruled →</a></p>${scotusTabs('overruled')}</div>
       <section class="section" style="padding-top:18px">
         <form class="stat-search" data-ov-search><input type="search" name="q" value="${esc(params.get('q') || '')}" placeholder="Find a case, e.g. Plessy or Commerce Clause" aria-label="Find an overruled or overruling case"></form>
         <div class="ov-filters">
@@ -2601,7 +2629,7 @@
     { const tk = routeToken; loadScriptOnce('app-circuits.js').then(() => { if (tk === routeToken) window.LexCircuits.mountBelow(document.getElementById('case-below'), c.id); }).catch(() => {}); }
     // U.S. Code sections and federal rules the opinion cites (app-code.js, usc/bycase on the R2 mirror)
     { const tk = routeToken; loadScriptOnce('app-code.js').then(() => { if (tk === routeToken) window.LexCode.mountCase(document.getElementById('case-usc'), 'sc-' + c.id.split('/')[0], c.id); }).catch(() => {}); }
-    loadData('case-tags', 'CASE_TAGS').catch(() => null).then(CT => {
+    casePart('case-tags', c.id).catch(() => null).then(CT => {
       const r = CT && CT[c.id], el = document.getElementById('case-subj');
       if (!r || !el) return;
       el.innerHTML = `<div class="subj-note" role="note"><b>AI-tagged</b> subjects from this case's summary; may contain errors.</div>
@@ -2705,7 +2733,7 @@
     loadData('overruled', 'OVERRULED').then(O => { OVX = O; drawOvBanner(); drawPrecedents(); }).catch(() => {});
     if (window.LexCitator) LexCitator.mountCase(c, caseById, () => token === routeToken, topicById);   // treatment flag, citing list, legal-issue chips (app-citator.js)
     if (window.LexFlags) LexFlags.mountCase(c, caseById, () => token === routeToken);   // relies on overruled precedent, follow this case (app-flags.js)
-    loadData('votes', 'VOTES').then(V => {
+    casePart('votes', c.id).then(V => {
       const ve = document.getElementById('case-vote'); const r = V && V.c[c.id];
       if (token !== routeToken || !ve || !r || ve.dataset.src) return;
       ve.dataset.src = 'scdb';
@@ -2867,7 +2895,7 @@
         const who = turns.map(t => t.speaker && t.speaker.name).find(Boolean);
         if (!who || !tabs[i]) return;
         const last = who.replace(/,?\s+(Jr|Sr)\.?$/, '').split(' ').pop().toLowerCase();
-        return loadData('votes', 'VOTES').catch(() => null).then(V => {
+        return (c ? casePart('votes', c.id) : Promise.resolve(null)).catch(() => null).then(V => {
           const r = V && c && V.c[c.id];
           const inMinority = r && r[3].some(([j]) => (V.j[j][0] || '').toLowerCase().split(' ').pop() === last);
           const label = inMinority ? 'Dissent read from the bench' : 'Statement from the bench';
@@ -2899,7 +2927,7 @@
               <a class="link-arrow" href="${esc(file.href)}" target="_blank" rel="noopener">Download MP3</a>
             </div>
           </div>
-          ${turns.length ? `<div class="transcript" id="transcript">${turns.map((t, i) => `<div class="turn ${t.j ? 'justice' : ''}" data-i="${i}" data-s="${t.s}"><div class="turn-h"><b>${esc(t.sp)}</b><span>${fmtTime(t.s)}</span></div><p>${esc(t.tx)}</p></div>`).join('')}</div>` : `<p class="muted-line" style="padding:0 18px 18px">${m.direct ? 'Audio from supremecourt.gov. A synchronized transcript will appear once Oyez publishes this argument.' : 'No synchronized transcript for this recording.'}${m.trPdf ? ` <a href="${esc(m.trPdf)}" target="_blank" rel="noopener">Read the official transcript (PDF) ↗</a>` : ''}</p>`}`;
+          ${turns.length ? `<div class="transcript" id="transcript" tabindex="0" role="region" aria-label="Transcript">${turns.map((t, i) => `<div class="turn ${t.j ? 'justice' : ''}" data-i="${i}" data-s="${t.s}"><div class="turn-h"><b>${esc(t.sp)}</b><span>${fmtTime(t.s)}</span></div><p>${esc(t.tx)}</p></div>`).join('')}</div>` : `<p class="muted-line" style="padding:0 18px 18px">${m.direct ? 'Audio from supremecourt.gov. A synchronized transcript will appear once Oyez publishes this argument.' : 'No synchronized transcript for this recording.'}${m.trPdf ? ` <a href="${esc(m.trPdf)}" target="_blank" rel="noopener">Read the official transcript (PDF) ↗</a>` : ''}</p>`}`;
         const audio = body.querySelector('audio');
         body.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { audio.playbackRate = +b.dataset.speed; body.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x === b)); }));
         if (!turns.length) return;
@@ -5543,7 +5571,6 @@
     if (navKey === 'search') top.value = params.get('q') || ''; else if (navKey !== 'search') top.value = '';
     // the site-wide search (app-search.js) has articles in its own index; only the Articles page needs the full list
     const full = (['search', 'article', 'author', 'impact'].includes(seg[0]) && !(seg[0] === 'search' && window.LexSmart?.wants(params)))
-      || (seg[0] === 'ask' && !!params.get('q')?.trim())
       || (seg[0] === 'saved' && !['trail', 'recent'].includes(params.get('tab')));
     // These pages show bibliographic links or selected cards without searching abstracts.
     // Doctrine pages render immediately and load article-refs.js in the background (app-doctrines.js).
@@ -5631,8 +5658,10 @@
       case 'advocates': case 'advocate': { const tk = routeToken; loadScriptOnce('app-advocates.js').then(() => { if (tk === routeToken) window.LexAdvocates.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'amici': case 'amicus': { const tk = routeToken; loadScriptOnce('app-amici.js').then(() => { if (tk === routeToken) window.LexAmici.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'emergency': { const tk = routeToken; loadScriptOnce('app-emergency.js').then(() => { if (tk === routeToken) window.LexEmergency.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'survival': { const tk = routeToken; loadScriptOnce('app-survival.js').then(() => { if (tk === routeToken) window.LexSurvival.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'forecasts': { const tk = routeToken; loadScriptOnce('app-forecasts.js').then(() => { if (tk === routeToken) window.LexForecasts.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'justices': viewJustices(); break;
+      case 'coverage': { const tk = routeToken; loadScriptOnce('app-coverage.js').then(() => { if (tk === routeToken) window.LexCoverage.view(); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'overruled': viewOverruled(params); break;
       case 'incorporation': window.LexResearch ? LexResearch.viewIncorp(params) : viewNotFound(); break;
       case 'rights': { const tk = routeToken; loadScriptOnce('app-rights.js').then(() => { if (tk === routeToken) window.LexRights.view(params); }).catch(() => { app.innerHTML = '<div class="prose"><h1>Couldn\'t load this section</h1><p>Please reload the page.</p></div>'; }); break; }
@@ -5651,6 +5680,7 @@
       case 'historic': { const tk = routeToken; loadScriptOnce('app-historic.js').then(() => { if (tk === routeToken) window.LexHistoric.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'executive': { const tk = routeToken; loadScriptOnce('app-executive.js').then(() => { if (tk === routeToken) window.LexExecutive.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'state-law': case 'state-laws': { const tk = routeToken; loadScriptOnce('app-state-laws.js').then(() => { if (tk === routeToken) window.LexStateLaws.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }   // state session laws (app-state-laws.js)
+      case 'bill': case 'bills': { const tk = routeToken; loadScriptOnce('app-failed-bills.js').then(() => { if (tk === routeToken) window.LexFailedBills.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }   // bills that did not become law (app-failed-bills.js)
       case 'act': case 'acts': { const tk = routeToken; loadScriptOnce('app-acts.js').then(() => { if (tk === routeToken) window.LexActs.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }   // acts of Congress (app-acts.js)
       case 'code': { const tk = routeToken; loadScriptOnce('app-code.js').then(() => { if (tk === routeToken) window.LexCode.view(seg, params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'analytics': { const tk = routeToken; loadScriptOnce('app-analytics.js').then(() => { if (tk === routeToken) window.LexAnalytics.view(app, params, { esc, fmt, hashFor, loadData, scotusTabs }); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
@@ -5660,6 +5690,7 @@
       case 'books': viewBooks(params); break;
       case 'book': viewBook(decodeURIComponent(seg[1] || '')); break;
       case 'guide': seg[1] ? viewGuideTopic(seg[1]) : viewGuide(); break;
+      case 'research-guides': { const tk = routeToken; loadScriptOnce('app-practice-guides.js').then(() => { if (tk === routeToken) window.LexPracticeGuides.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }   // practice research guides, drafts only with ?preview=1 (app-practice-guides.js)
       case 'learn': viewLearn(); break;
       case 'syllabi': viewSyllabi(seg[1], seg[2]); break;
       case 'class-syllabi': viewClassSyllabi(); break;
@@ -6006,7 +6037,7 @@
      was last refreshed; once a page has drawn its heading, a line naming that date goes under it, unless the heading already
      says when its data is from (the docket's "Updated", the overruled list's "Built" and the like). */
   {
-    const ASOF_ROUTE = { scotus: 'scotus', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled',
+    const ASOF_ROUTE = { scotus: 'scotus', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled', survival: 'overruled',
       circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', 'state-courts': 'state-courts', 'state-court': 'state-courts', doctrines: 'doctrines', doctrine: 'doctrines',
       search: 'articles', topics: 'articles', journals: 'articles', author: 'articles', impact: 'case_impact', statutes: 'statutes',
       issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch' };
@@ -6034,7 +6065,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  window.LexCore = { articlesFor, casePart, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.pageAt(navKey, h)?.[1] || h;

@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["0-0"]={"1":" fiduciary duties of professionals such as lawyers and doctors. Balkin defines an information fiduciary as “a person or business who, because of their relationship with another, has taken on special duties with respect to the information they obtain in the course of the relationship.”"};

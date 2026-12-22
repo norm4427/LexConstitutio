@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["2000-41"]={"12":" denial of injunctive relief does not moot a civil penalties claim on appeal. Friends of the Earth, Inc. v. Laidlaw Environmental Services (TOC), Inc., 120 S. Ct. 693 (2000).","16":" impending demise."};

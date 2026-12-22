@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1933-4"]={"17":" operation of this provision?LAW (1931) 246-60, contains an excellent brief discussion.An outline of the subject is supplied in HOLLAND, JURISPRUDENCE (I3th ed.1924) Ch.XVIII, where the designation \"assimilation of…"};

@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1904-1"]={"0":" Islands and Isle of Man. And \"United Kingdom\" of course means Great Britain and Ireland. But I give early notice that I shall use every variety of term commonly understood to be the equivalent of \"United Kingdom\" in order to avoid the tedious though more exact repetition of that expression."};

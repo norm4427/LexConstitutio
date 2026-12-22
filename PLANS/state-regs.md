@@ -24,3 +24,15 @@ North Carolina (Dec 22): one page a chapter with Word's paragraph styles as clas
 Louisiana (Dec 22): 153 Word files, one for each title or range of parts, with a named style for every kind of paragraph. The reader's chapter is title, part and chapter (33:III.5). Where a file repeats its title page without naming the part, the table of contents does. Checked: every part in the tables of contents was found.
 
 These two read files that hold several chapters (WHOLE in build_state_regs.py), and their links carry the chapter, since it can't be told from the number.
+
+North Dakota (Dec 22): one PDF a chapter, read with PyMuPDF: bold lines that start with the chapter's number are the sections, ruled tables become rows. Checked against each chapter's own contents list. A chapter repealed as a whole keeps only its note.
+
+Missouri (Dec 22): one PDF a chapter, typeset in two columns (three in older chapters). Words broken at a line's end are joined unless the code writes them with a hyphen elsewhere. Forms set in other type show as a picture note. The site answered 429 after 116 files at one a second, and again after about 285 at one in eight seconds, so its pace is one in twenty. If it refuses again, leave Missouri out.
+
+Indiana (Dec 22): the JSON the state's own page loads, one article at a time, with a class for each depth. The reader's chapter is the article (410 IAC 1), and the rule is the subheading. Articles repealed as a whole are left out.
+
+Michigan (Dec 22): one PDF for each rule set, listed by department. The statutes in the opening "By authority" note stand as the authority of every rule in the set, leaving out those after an executive reorganization order. R 285.641.1 to 285.641.18 is listed but its file is missing on the state's site.
+
+West Virginia (Dec 22): one search lists the active rules; each rule's page lists its filings, newest first. The reader takes the Word file of the latest final filing or technical amendment. LibreOffice converts the older files. Section signs and quotation marks set in WordPerfect's symbol fonts are put back, and Word's automatic numbers are worked out. Rules that exist only as scans are listed with a link to the official copy. The statutes in the "Authority" paragraph stand for every section of the rule. Pace: one request in two seconds.
+
+Connecticut (Dec 22): not used. Its site runs a bot-protection script on every page.

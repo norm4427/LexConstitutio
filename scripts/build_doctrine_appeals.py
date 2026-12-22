@@ -7,7 +7,7 @@ tangential single-case mentions (matching the Storyboard's description: 11,185 d
 Reads:
   - docs/data/doctrines.js         (d.id, d.cases)
   - docs/data/circuit-index/*.js   (106,000+ federal court of appeals decisions)
-  - docs/data/ccit/*.js            (incoming citation counts `n` for "Most cited" sorting)
+  - site-data/ccit/*.js            (incoming citation counts `n` for "Most cited" sorting)
 
 Outputs (small & sharded):
   - docs/data/doctrine-appeals.js        summary counts per doctrine (window.DOC_APPEALS)
@@ -38,7 +38,7 @@ def load_assign(path):
 def load_ccit_counts():
     counts = {}
     rx = re.compile(r'Object\.assign\(window\.CCIT,d\);\}\)\((\{.*\})\);', re.S)
-    for fp in glob.glob(os.path.join(D, 'ccit', '*.js')):
+    for fp in glob.glob(os.path.join(D, '..', '..', 'site-data', 'ccit', '*.js')):
         s = open(fp, encoding='utf-8').read()
         m = rx.search(s)
         if not m:

@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1938-8"]={"14":" striking inadequacy of the case finders. This article proceeds upon the hypothesis that a more intensive study of the law of one jurisdiction is preferable to a less intensive examination of the general law, even though no assurance can be given that West Virginia is typical."};

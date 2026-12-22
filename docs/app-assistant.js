@@ -45,12 +45,8 @@
       const cases = new Map();
       for (const r of (window.CASE_INDEX || { n: [] }).n) cases.set(r[0], r);
       const imps = Float64Array.from([...cases.values()].map(r => r[5] || 0)).sort();
-      const arts = new Map();
-      for (const a of (window.CL_DATA && CL_DATA.articles) || []) arts.set(a.id, a);
-      const jn = {};
-      const J = window.CL_DATA && CL_DATA.journals;
-      if (Array.isArray(J)) J.forEach(j => { jn[j.id] = j.name; }); else if (J) for (const k in J) jn[k] = J[k].name || J[k];
-      M = { R, docs, p2d, caseDi, cases, imps, arts, jn, stop: new Set(R.stop), canon: R.canon, labels: R.labels, L: R.L };
+      const arts = new Map();   // filled by texts() with the articles among the results
+      M = { R, docs, p2d, caseDi, cases, imps, arts, stop: new Set(R.stop), canon: R.canon, labels: R.labels, L: R.L };
       return M;
     });
   }
@@ -65,11 +61,13 @@
   const textShard = k => window.RST && RST[k] ? Promise.resolve(RST[k]) : loadScript('data/rs/t-' + k + '.js').then(() => RST[k]);
   function texts(pids) {
     const ks = [...new Set(pids.map(p => Math.floor(p / M.R.per)))];
-    return Promise.all(ks.map(textShard)).then(() => {
+    const ids = [...new Set(pids.map(p => M.docs[M.p2d[p]]).filter(d => d.k === 'a').map(d => d.r[0]))];
+    const found = ids.length ? core().articlesFor(ids, true).then(A => { for (const [id, a] of A) M.arts.set(id, a); }) : null;
+    return Promise.all([found, ...ks.map(textShard)]).then(() => {
       const out = {};
       for (const p of pids) {
         let t = RST[Math.floor(p / M.R.per)][p % M.R.per];
-        if (t === '') { const d = M.docs[M.p2d[p]], a = M.arts.get(d.r[0]); t = a ? (a.ab || a.t || '').slice(0, 1400) : ''; }
+        if (t === '') { const d = M.docs[M.p2d[p]], a = M.arts.get(d.r[0]); t = a ? (a._long?.trim() || a.ab || a.t || '').slice(0, 1400) : ''; }
         out[p] = unent(t);
       }
       return out;
@@ -349,7 +347,7 @@
     if (k === 'a') {
       const a = M.arts.get(d.r[0]) || {};
       const au = (a.a || []).slice(0, 2).join(', ') + ((a.a || []).length > 2 ? ' et al.' : '');
-      return { title: a.t || d.r[0], meta: [au, M.jn[a.j], a.y].filter(Boolean).join(' · '), href: '#/article/' + encodeURIComponent(d.r[0]), kind: 'Article', year: a.y };
+      return { title: a.t || d.r[0], meta: [au, a.j && core().journalName(a.j), a.y].filter(Boolean).join(' · '), href: '#/article/' + encodeURIComponent(d.r[0]), kind: 'Article', year: a.y };
     }
     if (k === 'n') { const [ps] = d.r[0].split('#'); return { title: d.r[1], meta: 'Constitution Annotated' + (d.r[2] ? ' · ' + d.r[2] : ''), href: '#/doctrine/' + ps, kind: 'Commentary' }; }
     if (k === 'k') return { title: d.r[1], meta: 'The Constitution and the Constitution Annotated', href: '#/corner/constitution?c=' + encodeURIComponent(d.r[0]), kind: 'Clause' };
@@ -549,7 +547,7 @@
     document.title = (q ? q + ' · ' : '') + 'Research assistant · Lex Constitutio';
     if (!q) {
       app.innerHTML = head('') + `<div class="ra-wrap"><p class="ra-try">Try:</p><div class="ra-examples">${EXAMPLES.map(e => `<a class="chip" href="#/ask?q=${encodeURIComponent(e)}">${esc(e)}</a>`).join('')}</div>${how(null)}</div>`;
-      bind(); return;   // Build the source lookup on the first question, after the article index is ready.
+      bind(); return;   // Build the source lookup on the first question.
     }
     const useSem = meaningOn();
     if (last && last.S.q === q && last.semWanted === useSem && (last.S.sem || !useSem || last.semFailed)) { render(app, last, g); return; }

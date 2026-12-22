@@ -138,7 +138,7 @@
   }
 
   /* #/circuit/<court>/<year>/<id>?tab=opinion|sc */
-  /* Good-law status (scripts/build_circuit_citator.py -> data/ccit/<court>-<year>.js): the Supreme Court's review of the decision
+  /* Good-law status (scripts/build_circuit_citator.py -> site-data/ccit/<court>-<year>.js, read from R2): the Supreme Court's review of the decision
      and what later decisions of the courts of appeals on this site record about it in their own words. f: the reasons, strongest
      first, each [status, in part, label, citing decision [id, court, date, name, cite] or null, quote, source (v review, h history
      note in a later citation, s the same court overruling it), decided by: ['s', Supreme Court id] or ['c', id, court, date, name, cite]];
@@ -198,7 +198,7 @@
     if (!COURTS[court]) return viewNF();
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     Promise.all([loadYear(court, y), C.caseNames().catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({})),
-      loadScriptOnce(`data/ccit/${court}-${y}.js`).catch(() => {}), loadFlags()]).then(([L, S, JD]) => {
+      loadScriptOnce(window.LexCore.bulkUrl(`ccit/${court}-${y}.js`)).catch(() => {}), loadFlags()]).then(([L, S, JD]) => {
       const e = L.find(x => String(x.i) === String(id));
       if (!e) return viewNF();
       const ebf = ebOf(id), up = unpub(e.c), eb = ebf && ebf[0] !== 'd';
@@ -732,7 +732,7 @@
   /* Supreme Court case page, Details panel: the court of appeals decision the Court reviewed (data/sc-lower.js, scripts/scotus_lower.py) */
   function mountBelow(el, scId) {
     if (!el) return;
-    loadData('sc-lower', 'SC_LOWER').then(M => {
+    LexCore.casePart('sc-lower', scId).then(M => {
       const r = M && M.c[scId];
       if (!el.isConnected) return;
       if (!r) return loadData('sc-below', 'SC_BELOW').then(rows => {

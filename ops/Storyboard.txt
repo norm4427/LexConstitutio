@@ -1,4 +1,4 @@
-LEX CONSTITUTIO STORYBOARD (owner's to-do list; rewritten Dec 18, 2026; tidied Dec 21 evening: finished items removed)
+LEX CONSTITUTIO STORYBOARD (owner's to-do list; rewritten Dec 18, 2026; tidied Dec 21; audit folded in Dec 22)
 What is still to do. Detail for each item: "Research Features Roadmap.md" in this folder and the PLANS/ notes it names.
 Remove items once they are live. S = a day or two, M = about a week, L = several weeks. PC = needs the owner's PC
 (R2 uploads, data under data/raw, the local model); cloud = Claude Duet can build it.
@@ -11,17 +11,18 @@ Live so far: the CFR reader, find in page, recently viewed, shortcuts, exports; 
 MN, OH, RI, WV, WY; three Texas sets); 41 California, 2 Ohio and 2 Montana AG opinions; doctrine matches (PR #129);
 historical state constitutions, CRS reports, crawlable record links and the first OLC, AG and decision-below records
 (PRs #87, #89). Still open:
-- [Codex] state court rules, more states. Next: Texas criminal procedure (a separate code) and the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
+- [Codex] state court rules, more states. Illinois evidence (61 rules) is ready in duet/codex-b691982eaf; review it for publication.
+  Next: Texas criminal procedure (a separate code) and the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
 - [Codex] state attorney general opinions, more states. Continue with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida
   and New York need clearance.
-- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ volume PDFs
-  and 44 postings from 2021–2026. Left: fill gaps after volume 44
-  and check the remaining openings in volumes 1–35.
-- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 11 have opinion text,
-  including all ten indexed selections in volume 1. Continue transcribing constitutional opinions
+- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ volume PDFs and 44 postings from 2021–2026;
+  1,360 volume records, volumes 1–6 with reviewed indexes (PLANS/codex-coverage.md). Left: check outstanding openings
+  in volumes 7–35 and fill gaps after volume 44.
+- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 14 have opinion text,
+  including ten selections in volume 1 and three in volume 2. Continue transcribing constitutional opinions
   from the remaining volumes and checking page boundaries and OCR against the scans.
-- [Codex] decision below for Supreme Court cases from state and district courts. Live: 72 reviewed decisions, 65 direct
-  links (data/decision-below.tsv). Seven need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
+- [Codex] decision below for Supreme Court cases from state and district courts. 104 reviewed decisions, 94 direct
+  links (data/decision-below.tsv). Ten need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
   sc-lower.js's circuit entries.
 - [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
   carry is live. Marijuana reviewed Dec 21 (25 adult, 18 medical, 2 none, 6 holds) and waits on the PC quote check.
@@ -88,8 +89,20 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - agency guidance, labelled by what each document says about its own force: live Dec 22 (PLANS/agency-guidance.md). Left:
   agencies' own lists, and court decisions that set guidance aside (administrative law item 4 below).
 - everything else the owner asked for on Dec 21 (search, assistant, article writer, connections, speed, look): 41 ranked
-  items in PLANS/research-features.md, built top to bottom and published as each one passes its checks. It takes in the smaller
-  items of the second audit below (1-7, 11).
+  items in PLANS/research-features.md, built top to bottom and published as each one passes its checks.
+- additions from ChatGPT's Dec 21 audit of main, folded into that list (#n = item n there; add each when you reach it):
+  #2 common words: exact terms-and-connectors results, labelled exact or approximate, with recall tests in search_eval.js.
+  #7 coverage page: a machine-readable manifest and a check that fails on missing or failed shards.
+  #13 subsection links: also exceptions, definitions, and repealed or renumbered sections; resolve only with evidence.
+  #16 cited together: also cases that cite the same authorities; test on held-out research questions.
+  #20 reviewed results: also compare two searches, and save a search as it ran (query, filters, corpus date, IDs).
+  #30 check a brief, next: which part of an opinion a quote comes from (majority, concurrence, dissent), and "text not
+  on the site" shown apart from "check failed".
+  new, after #20: project exports carry a manifest (stable IDs, source links, edition dates, filters, passage anchors)
+  and import back, with a note when a version is gone.
+  #11, #39, #40 and #41 already cover the audit's notes of decisions, elements directory, passage citator and as-of date:
+  pilot one act for #11; #39 reuses argument maps and the subject crosswalk once the owner approves it; #40 starts from a
+  reviewed benchmark; #41 keeps enactment, effective, publication and decision dates apart.
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
@@ -140,90 +153,39 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
   and calls 9-0 in about 75% of test cases (45% actual). Next: fix the headline rule, then text features from the local
   model, last 25 years, held-out test set; adopt only if it predicts better.
 - circuit courts, older years (PLANS/circuit-courts.md).
+- federal district court opinions, pilot (L, PC; Dec 21 audit): constitutional opinions from one district from
+  CourtListener bulk files, linked to their appeals and labelled for precedential weight. Check storage cost first;
+  no PACER. Not the parked trial filings.
+- lower-court litigation analytics, pilot (L, local model; Dec 21 audit): motion type, disposition, standard of review
+  and remedy taken from opinions with the passage as evidence; show denominators and missing data. No judge win rates.
 
 
-NEW FEATURE IDEAS (ranked; not yet scheduled)
-- none unassigned. From the Dec 20 data brainstorm: ideas 10 and 19 are in the Claude Code queue, idea 13 is live, and
-  ideas 11 and 14 are Antigravity items 31-32.
-
-
-NEW FEATURE IDEAS — SECOND REPOSITORY AUDIT (Dec 21/22, 2026; ranked, unassigned)
-ChatGPT review of main: Storyboard, HANDOFF, ROADMAP, Research Features Roadmap, statutory research plan,
-README, docs/ and scripts/ inventories, and selected implementations. These are incremental gaps, not a request
-to rebuild existing tools. Owner approval before major projects; do not touch assigned Codex/Antigravity/Claude
-Code streams. Cloud work should use fixtures and existing published data; PC-only bulk builds remain separate.
-
-Lower effort / high value
-1. Exact Boolean retrieval (M): app-boolean.js currently verifies only ranked candidates and explicitly can miss
-   matches. Add exhaustive postings intersection/union and positional verification for supported connectors,
-   with corpus coverage, truncation and exact/approximate mode labels. Extend search_eval.js with recall tests.
-2. Research result comparison and review state (S-M): extend existing saved searches, research trail and
-   circuit compare with two-query result differences, per-project reviewed/excluded results and reasons, and
-   reproducible search snapshots (query, filters, corpus date, IDs). No accounts or sync.
-3. Authority checker next pass (M): app-briefcheck.js already checks SCOTUS pin cites/quotes, circuit citation
-   metadata and USC links. Extend to circuit quotation/pin verification where page markers exist, state and CFR
-   citations, short-form/Id. resolution and opinion-part attribution; distinguish missing text from failed checks.
-   Local browser processing only; use fixtures for confidential-document handling.
-4. Citation context filters (S-M): extend existing citing lists and citator with majority/concurrence/dissent,
-   court hierarchy, publication status, date, treatment and depth filters where evidence supports them. Expose
-   denominators and unknowns; no automatic good-law guarantee.
-5. Search coverage and freshness diagnostics (S-M): extend build_asof.py and existing coverage notes into a
-   corpus-by-jurisdiction/year matrix showing metadata vs full text vs searchable text vs citator coverage,
-   failed shards and source dates. Include machine-readable manifest and regression checks; not another date badge.
-6. Statutory reference navigation audit (S-M): test internal references to subsections, ranges, exceptions,
-   definitions and repealed/renumbered provisions across representative codes; resolve ambiguous references only
-   with evidence. Coordinate with connected-statutes queue; do not duplicate defined-term highlighting.
-7. Research reproducibility export (S): add a manifest to existing project/folder exports with stable IDs,
-   source URLs, edition dates, query filters and selected passage anchors; test import and missing-version handling.
-
-Higher effort / high value
-8. Proposition-level citator pilot (L): build on build_citator.py, build_citator_extras.py and existing partial
-   overruling flags. Identify a small reviewed set of individual holdings, affected passages and later treatment,
-   separating majority holdings, dicta and separate opinions. Show exact evidence and uncertainty; no inference
-   that unaffected propositions are good law. Use a reviewed benchmark before expanding; local model for bulk.
-9. Legal elements and standards directory (M-L): extend doctrine evolution/argument maps rather than create a
-   competing taxonomy. Structured elements, burdens, exceptions, remedies and procedural posture for selected
-   claims/defenses (e.g. section 1983, standing, qualified immunity); each element tied to controlling passages,
-   jurisdiction and dates. Reuse subject crosswalk once approved; do not edit its assigned draft.
-10. Granular statutory notes of decisions (M-L): build_statute_notes.py currently uses mention counts for major
-    statutes; existing USC holdings and citation files should be reused. Group verified interpretations by
-    subsection, legal issue and outcome, with quoted reasoning and applicable historical version when known.
-    Pilot one act; coordinate with connected-statutes work and avoid duplicating its existing links.
-11. Co-citation and authority discovery audit (M): inspect existing app-network.js, build_precedents.py and
-    related-case builders first; only add missing joint-citation ranking, bibliographic coupling or evidence-based
-    related authorities. Normalize for ubiquitous citations and court/date; test on held-out research queries.
-12. Federal district opinion pilot (L, PC): distinct from parked trial filings/dockets. Assess CourtListener bulk
-    opinion coverage and storage cost; pilot constitutional opinions from one district, with appellate links,
-    procedural posture and precedential-weight labels. Reuse state/circuit adapters; no PACER scraping.
-13. Federal specialty courts (M-L): inventory reusable opinions of Tax Court, Court of Federal Claims,
-    Court of International Trade and bankruptcy courts; pilot one only after source/access review. Include
-    jurisdiction, citation formats and appeal paths; do not conflate with agency adjudications.
-14. Local federal rules and model jury instructions (M-L): inventory official reusable sources, then pilot a
-    district/circuit with effective dates, rule crosswalks and source links. Keep distinct from assigned state
-    court rules; link-only if licensing unclear.
-15. Historical legal research workspace (L): after full Code history run, allow a date cutoff across existing
-    historical statute/CFR versions and judicial decisions, showing unknown coverage and later history separately.
-    Distinguish enactment, effective, publication and decision dates; do not claim a complete historical snapshot.
-16. Legislative research beyond enacted acts (M-L): after existing full-Code legislative history, assess
-    standalone discovery of unenacted bills, competing bill versions and amendment lineage, committee reports
-    and hearings by legal topic. Reuse GovInfo data and act IDs; distinguish proposals from law.
-17. Lower-court litigation analytics pilot (L): use available opinion metadata, not a claim of complete docket
-    coverage. Extract motion type, disposition, standard of review and remedy with source evidence; publish
-    denominators, missingness and selection bias. No judge win-rate estimates from incomplete samples.
-18. Precedent survival research (M-L): extend existing at-risk signals and analytics with descriptive survival
-    curves by court/doctrine and competing treatment events, censoring and coverage caveats. Validate temporal
-    leakage; not a prediction of whether a particular precedent remains valid.
-19. Scholarly disagreement and research frontier (M-L): build on existing scholar map, trends, working papers,
-    doctrine camps and structured summary queue. Pilot evidence-backed unresolved questions and competing
-    scholarly positions; no automatic stance publication while camp sorting is paused for low precision.
-20. Practical research guides (M-L): original, cited checklists for federal constitutional litigation, appellate
-    jurisdiction, exhaustion and preservation; link rules, statutes, controlling cases and official forms.
-    Distinguish general educational guidance from advice; no proprietary treatise or form copying.
-
-Do not re-add: Boolean syntax itself, basic brief checker, citation risk flags, statute/act hubs, state surveys,
-CRS, OLC expansion, follow/alerts/RSS, scholar maps, research projects, SEO landing pages, shared Connected panel,
-rulemaking chain, existing agency guidance queue, or already assigned content expansion. Parked items remain parked.
-All additions need source/reuse review, coverage labels, small sharded data, tests and desktop/mobile checks.
+NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the rest of which is placed above)
+1. federal specialty courts (M-L): Duet lists which Tax Court, Court of Federal Claims, Court of International Trade
+   and bankruptcy opinions are reusable (CourtListener), with citation forms and appeal paths; Claude Code then pilots
+   the one court the owner picks. Keep apart from agency decisions. Status: source list merged Dec 22
+   (PLANS/duet-specialty-courts.md). Owner picked the Court of Federal Claims (takings cases first); Claude Code pilots it.
+2. precedent survival (M-L, Duet): survival curves by court and doctrine from the citator's treatment events, with
+   censoring and coverage notes. Describes patterns only; says nothing about whether one case is still good law.
+   Status: live at #/survival (Duet, Dec 22, PR #227). Supreme Court only; courts of appeals
+   (circuit citator) not yet.
+3. bills that did not become law (M-L, Duet build from GovInfo bulk, PC upload): bill versions, amendments, committee
+   reports and hearings by topic, linked to the act pages, marked as proposals.
+   Status: built by Duet Dec 22 (PLANS/duet-failed-bills.md; 142,570 bills, 108th-119th Congress; no hearings yet). Code
+   on main, hidden until the PC uploads the data from duet/failed-bills-data (PC steps in the PLANS file).
+4. practical research guides (M-L, Duet): original, cited checklists added to the Guide (federal constitutional
+   litigation, appellate jurisdiction, exhaustion, preservation), linking rules, statutes, cases and official forms.
+   Education, not advice; the owner reads each before it goes live.
+   Status: four drafts on main Dec 22, hidden; preview at #/research-guides?preview=1 (PLANS/duet-research-guides.md).
+   Waiting on the owner's read; approve a guide by setting its status in data/practice_guides.json.
+5. federal local rules and model jury instructions (M-L, Claude Code: court sites): list official sources and reuse
+   terms, then pilot one district or circuit with effective dates; link only where reuse is unclear. Not Codex's state
+   court rules.
+6. where scholars disagree (M-L, Duet): open questions and competing positions, with evidence, from the scholar map,
+   trends and doctrine camps. Waits on the owner approving the doctrine camps (sorting is paused for low precision).
+Don't re-add: Boolean syntax, the basic brief checker, citation risk flags, statute and act hubs, state surveys, CRS,
+OLC, follow/alerts/RSS, scholar maps, research projects, SEO pages, the Connected panel, rulemaking chain, agency
+guidance. Every addition needs a source and reuse check, coverage labels, small sharded data, tests and phone checks.
 
 
 BACKGROUND JOBS (Windows tasks on the PC; a task restarts any dead job every 30 minutes)
@@ -247,10 +209,11 @@ PARKED / LATER
 ADMINISTRATIVE LAW EXPANSION (owner requested Dec 18; backlog, ranked by research value within effort groups)
 Live: the CFR reader, current eCFR with version comparison since 2017, annual CFR editions 1996-2016, the Federal Register
 tab, GAO decisions with a directory of adjudicating agencies, a 50-state administrative code inventory (PR #72), state
-regulations at #/code/regs (NV, MN, SC, LA, SD, IA, NC; KY building), immigration precedent decisions at
+regulations at #/code/regs (NV, MN, SC, LA, SD, IA, NC, ND; KY, MO, IN, MI, WV building), immigration precedent decisions at
 #/code/agency/bia (every decision listed; text fills in as justice.gov's PDFs download, ten seconds apart), and an index of
 66,000 labor board decisions at #/code/agency/nlrb, and 16,000 federal employment appeals with full text at
-#/code/agency/mspb, and the patent board's 288 precedential and informative decisions at #/code/agency/ptab.
+#/code/agency/mspb, and the patent board's 288 precedential and informative decisions at #/code/agency/ptab, and 2,727 workplace safety
+decisions at #/code/agency/oshrc.
 Extend these rather than rebuilding. No proprietary Westlaw annotations.
 
 Lower effort / higher value first
@@ -258,9 +221,9 @@ Lower effort / higher value first
 
 Higher effort / higher value first
 1. More state administrative codes. ops/state-admin-codes.csv says which state sites allow it; PLANS/state-regs.md has
-   the method (GitHub Actions "State regulations"). Next: MI, CT, IN, MO, ND, WV, NM, which need PDF or app work.
-2. Federal agency decisions beyond GAO, immigration, NLRB, MSPB and PTAB. Next: OSHRC (being built), FTC, EPA EAB. FLRA is on hold: its reader and downloader are written, but flra.gov refuses GitHub's machines (403).
-   Out: SEC, FCC, DOL, HHS DAB and SSA refuse automated readers, CFTC names Claude.
+   the method (GitHub Actions "State regulations"). NM's rule pages answer 403 and CT's site has bot protection.
+2. Federal agency decisions beyond GAO, immigration, NLRB, MSPB, PTAB, OSHRC and EPA EAB. FLRA is on hold: its reader and downloader are written, but flra.gov refuses GitHub's machines (403).
+   Out: SEC, FCC, DOL, HHS DAB, SSA and FTC refuse automated readers, CFTC names Claude.
 3. Federal rulemaking histories and dockets: connect CFR sections to proposed and final rules and Regulations.gov
    dockets (the cloud can't reach regulations.gov); link to private comments unless reuse is clear.
 4. Agency guidance and interpretive materials (CMS, IRS, SEC no-action letters, FDA, DOL/OSHA, EPA, USCIS, CFPB, EEOC),

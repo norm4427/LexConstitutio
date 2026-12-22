@@ -126,11 +126,11 @@ svg text, svg tspan { stroke: none; fill: currentColor; }
 .bigsearch input { flex: 1; border: 0; outline: none; background: none; font-size: 17px; padding: 12px 0; min-width: 0; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border: 1px solid transparent; border-radius: 12px; padding: 11px 20px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 12px; padding: 11px 20px; cursor: pointer; background: var(--bg-elev); color: var(--ink);
   font-weight: 600; font-size: 14.5px; transition: transform .1s, background .15s, border-color .15s, color .15s;
 }
 .btn:active { transform: translateY(1px); }
-.btn-primary { background: var(--ink); color: var(--bg); }
+.btn-primary { background: var(--ink); color: var(--bg); border-color: transparent; }
 .btn-primary:hover { background: var(--accent); color: #fff; }
 .btn-ghost { background: var(--bg-elev); border-color: var(--line); color: var(--ink-2); }
 .btn-ghost:hover { border-color: var(--line-2); color: var(--ink); }
@@ -231,7 +231,7 @@ mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: in
 .tree a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; font-size: 14px; color: var(--ink-2); transition: background .12s, color .12s; }
 .tree a:hover { background: var(--bg-sunk); color: var(--ink); }
 .tree a.on { background: var(--ink); color: var(--bg); }
-.tree a.on .n { color: inherit; opacity: .7; }
+.tree a.on .n { color: inherit; opacity: .92; }
 .tree .parent > a { font-weight: 600; color: var(--ink); }
 .tree ul { list-style: none; margin: 2px 0 8px 10px; padding: 0 0 0 8px; border-left: 1px solid var(--line); }
 .tree .n { color: var(--ink-3); font-size: 12.5px; font-variant-numeric: tabular-nums; }

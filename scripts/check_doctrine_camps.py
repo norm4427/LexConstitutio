@@ -2,7 +2,7 @@
 
 Every case placed in a camp by quote must have that quote, word for word, in the text the site holds for the case:
 the opinion text (docs/data/op/ or the R2 mirror named in op-index.js) or the official syllabus or headnote
-(docs/data/syllabi/, docs/data/summaries/). Whitespace, curly quotes, soft hyphens and fi/fl ligatures are normalized;
+(data/syllabi/, docs/data/summaries/). Whitespace, curly quotes, soft hyphens and fi/fl ligatures are normalized;
 nothing else. Also checks that every camp's leading opinion resolves to a case and that every label names a camp.
 Run:  python scripts/check_doctrine_camps.py      (reads opinions from the R2 mirror; caches them in data/raw/op_cache/;
       set OPINIONS_BASE to the bucket's r2.dev address where opinions.lexconstitutio.com is unreachable)
@@ -28,7 +28,7 @@ def norm(t):
 OPIX = load('op-index')
 LOCAL, R2 = set(OPIX['ids']), set(OPIX.get('r2', []))
 HEAD = {}
-for d in ('syllabi', 'summaries'):
+for d in ('../../data/syllabi', 'summaries'):
     for f in glob.glob(os.path.join(DATA, d, '*.js')):
         s = open(f, encoding='utf-8').read(); s = s[s.index('Object.assign(') + len('Object.assign('):]
         for k, v in json.JSONDecoder().raw_decode(s[s.index(',') + 1:])[0].items():

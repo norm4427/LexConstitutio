@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1986-5"]={"2":" governments.Article I, section 8 of the Constitution grants Congress the power to issue commissions known in the eighteenth century as \"letters of marque and reprisal,\" 3 which permit private individuals to use force against foreign nations.'This power has lain dormant for over 150 years, and has not…"};

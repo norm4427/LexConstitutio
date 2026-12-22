@@ -205,7 +205,7 @@
     app().innerHTML = `<div class="fade-in"><div class="page-head">
       <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/ask">Tools</a><span>/</span><span>Check a brief</span></div>
       <h1>Check a brief</h1>
-      <p>Paste the text of a brief, memo or paper. The checker finds the Supreme Court cases it cites, lists them in a table of authorities with links, shows which have been overruled, and suggests cases that are often cited together with yours. It runs entirely in your browser: nothing you paste is uploaded or stored.</p>${window.LexCore?.toolTabs ? LexCore.toolTabs('check') : ''}</div>
+      <p>Paste the text of a brief, memo or paper. The checker lists the cases, statutes and regulations it cites, shows which cases have been overruled, compares quotations and page numbers with the opinions, and suggests cases that are often cited together with yours. It runs entirely in your browser: nothing you paste is uploaded or stored.</p>${window.LexCore?.toolTabs ? LexCore.toolTabs('check') : ''}</div>
       <section class="section" style="padding-top:12px">
         <label for="rc-text" class="rc-lab">Text to check</label>
         <textarea id="rc-text" class="rc-text" rows="10" spellcheck="false" placeholder="Paste text with citations such as “Marbury v. Madison, 5 U.S. 137 (1803)” or “410 U.S. at 153”…"></textarea>
@@ -262,6 +262,9 @@
       loadScript('app-briefcheck.js').then(() => {
         const el = $('rc-more'); if (tok !== busy || !el || !window.LexBriefCheck) return;
         LexBriefCheck.mount(el, text, R, I, { loadScript, caseHref, alive: () => tok === busy && !!$('rc-more') });
+        // Third pass (app-briefcheck-more.js): quotations from other sources, section lookups, state court cites
+        const box = document.createElement('div'); el.append(box);
+        Promise.all([loadScript('app-writer-sources.js'), loadScript('app-briefcheck-more.js')]).then(() => { if (tok === busy && $('rc-more')) window.LexBriefMore.mount(box, text, I, { alive: () => tok === busy && !!$('rc-more') }); }).catch(() => {});
       }).catch(() => {});
     }
     // "Also consider": cases the pasted authorities cite, are cited with, or are cited by (alsoInto, below)
@@ -414,8 +417,8 @@
   function viewProjects(params) {
     app().innerHTML = '<div id="rc-projects" class="fade-in">Loading projects...</div>';
     const root = $('rc-projects');
-    loadScript('app-projects.js').then(() => {
-      if (root.isConnected) window.LexProjects.view(root, params, { esc, download, trailTabs, arts, toast });
+    Promise.all([window.LexCore.articlesFor(store.get('cl-saved', [])), loadScript('app-projects.js')]).then(([found]) => {
+      if (root.isConnected) window.LexProjects.view(root, params, { esc, download, trailTabs, arts: () => found, toast });
     }).catch(() => {
       root.textContent = 'Could not open projects. Check your connection and browser storage, then reload.';
     });

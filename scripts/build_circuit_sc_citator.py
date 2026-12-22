@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Courts of appeals citing references for Supreme Court cases: docs/data/csc/<year>.js and docs/data/csc-index.js.
+"""Courts of appeals citing references for Supreme Court cases: site-data/csc/<year>.js and docs/data/csc-index.js.
 
 For each Supreme Court case on the site, every decision of the federal courts of appeals on the site (docs/data/circuit-index)
 that cites it, how deeply it discusses the case (distinct sentences that mention it by U.S. Reports or S. Ct. citation, full or
@@ -15,7 +15,7 @@ Phases (resumable; only opinions not yet cached are read)
   python scripts/build_circuit_sc_citator.py --fetch [--limit N] [--workers 8]
       reads the circuit opinions from the public R2 mirror (public-domain federal opinions; r2.dev rate-limits, keep workers <= 8)
       and appends their Supreme Court mentions to data/raw/citator_csc/mentions.jsonl.gz.
-  python scripts/build_circuit_sc_citator.py            builds docs/data/csc/ from the cache (and candidates.jsonl for the model).
+  python scripts/build_circuit_sc_citator.py            builds site-data/csc/ from the cache (and candidates.jsonl for the model).
   python scripts/build_circuit_sc_citator.py --sample K prints K random labelled rows, for spot checks.
 Output: window.CSC (Object.assign per year file) = {caseId: {n, g: {court: {decade: count}}, t: {label: count},
   l: [[court, year, entryId, depth, label, snippet|0, name, cite], ...]}}  (questioned or limited rows, distinguished ones,
@@ -36,7 +36,7 @@ CACHE = os.path.join(RAW, 'mentions.jsonl.gz')
 REVIEWED = {'1967/63|810123|84fe99d8'}   # Sibron v. New York, D.C. Cir.
 CANDS = os.path.join(RAW, 'candidates.jsonl')
 VERDICTS = os.path.join(RAW, 'llm_verdicts.json')
-OUT = os.path.join(ROOT, 'docs', 'data', 'csc')
+OUT = os.path.join(ROOT, 'site-data', 'csc')
 INDEX = os.path.join(ROOT, 'docs', 'data', 'csc-index.js')
 MAXROWS = 40
 # Bluebook case-name abbreviations (T6) that end in a period: not sentence ends ("Kamen v. Kemper Fin. Servs., Inc., 500 U.S. 90")

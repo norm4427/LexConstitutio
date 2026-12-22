@@ -5,7 +5,9 @@ A word is changed only when it is no word as it stands and the substitutions bel
 ("fame", "found") changes only when the words on both sides call for the other reading in the Court's own usage. Latin and French passages
 are left alone.
 
-    python scripts/long_s.py [DIR ...] [--write]      default docs/data/op data/raw/op_r2; without --write counts and samples only
+    python scripts/long_s.py [DIR ...] [--write] [--context]     default docs/data/op data/raw/op_r2; without --write counts and samples only
+--context saves the usage counts that decide real words (they come from ocr_repair.py's large local table) to data/ocr/long_s_context.json,
+so that the Actions run decides the same way.
 """
 import collections
 import glob
@@ -26,7 +28,18 @@ SWAPS = (('f', 's'), ('dt', 'ct'), ('ft', 'ct'), ('dl', 'ct'), ('jl', 'st'), ('j
          ('fe', 'sc'), ('lt', 'st'), ('il', 'st'), ('j', 's'))
 WORD = re.compile(r"(?<![\w’'-])[A-Za-z]{2,}(?![\w’'])")
 SKIP = {'ihe', 'ft', 'fa', 'fe', 'fu', 'fc', 'jl', 'jh', 'ih', 'il', 'ef', 'if', 'of', 'mr', 'ch', 'fait', 'fur', 'jur', 'ift'}
-_C = {}
+CONTEXT = 'data/ocr/long_s_context.json'
+_C, _F = {}, {}
+
+
+def fits(a, w, b):
+    """how often the Court's opinions have w after a, and before b"""
+    if not _F and not os.path.exists(R.NGRAMS):
+        _F.update(json.load(open(CONTEXT, encoding='utf-8')))
+    k = f'{a} {w} {b}'
+    if k not in _F:
+        _F[k] = R.fits(a, w, b)
+    return _F[k]
 
 
 def readings(w):
@@ -77,8 +90,8 @@ def edits(t):
             for x in {w[:k] + 's' + w[k + 1:] for k, c in enumerate(w) if c == 'f'}:
                 if x in words():
                     a, b = now[i - 1].lower(), now[i + 1].lower()
-                    n1, n2 = R.fits(a, x, b)
-                    o1, o2 = R.fits(a, w, b)
+                    n1, n2 = fits(a, x, b)
+                    o1, o2 = fits(a, w, b)
                     if min(n1, n2) >= 10 and max(o1, o2) * 10 <= max(n1, n2) and min(o1, o2) * 20 <= min(n1, n2):
                         new = x
         if new != w:
@@ -109,6 +122,9 @@ def main():
             if k and '--write' in sys.argv:
                 with open(path, 'w', encoding='utf-8', newline='') as f:
                     f.write(head + json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + ';')
+    if '--context' in sys.argv and os.path.exists(R.NGRAMS):
+        with open(CONTEXT, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump({k: v for k, v in sorted(_F.items()) if any(v)}, f, ensure_ascii=False, separators=(',', ':'))
     print(files, 'opinions,', n['words'], 'words read again')
     random.seed(3)
     print(' '.join(f'{a}>{b}' for a, b in random.sample(sorted(ex), min(60, len(ex)))))

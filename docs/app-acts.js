@@ -266,8 +266,11 @@
         </dl></div>
         ${mj ? `<div class="panel"><h4>Summary and history</h4><ul class="mini-list"><li><a class="t" href="#/statutes/${esc(mj)}">Major statutes page: summary, legislative history and Supreme Court cases</a></li></ul></div>` : ''}
         ${!slug && parts.length ? `<div class="panel"><h4>Parts of this act in the Code</h4><ul class="mini-list">${parts.map(([s, p]) => `<li><a class="t" href="${actHref(id, s)}">${esc(partLabel(s))}${(rec.nm || []).some(x => x[1] === s) ? ': ' + esc(nameOf(rec, s)) : ''}</a><div class="m">${fmt(p.n)} section${p.n === 1 ? '' : 's'}</div></li>`).join('')}</ul></div>` : ''}
+        ${!slug && /^pl-/.test(id) ? '<div id="act-bills"></div>' : ''}
         ${slug ? `<div class="panel"><h4>The whole act</h4><ul class="mini-list"><li><a class="t" href="${actHref(id)}">${esc(nameOf(rec))}</a></li></ul></div>` : ''}
       </aside></div></div>`;
+    const billsEl = document.getElementById('act-bills');   // bills related to this law that did not pass (app-failed-bills.js)
+    if (billsEl && C.loadScriptOnce) C.loadScriptOnce('app-failed-bills.js').then(() => window.LexFailedBills && LexFailedBills.actPanel(billsEl, id)).catch(() => {});
     const pane = document.getElementById('act-pane');
     ({ overview: paneOverview, sections: paneSections, amendments: paneAmend, regs: paneRegs, cases: paneCases, articles: paneArticles, related: paneRelated, terms: paneTerms }[tab] || paneOverview)(pane, rec, slug, S, names, params);
   }

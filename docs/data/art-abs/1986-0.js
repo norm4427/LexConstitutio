@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1986-0"]={"17":" implicate several different values; and that constitutional analysis does and should depend on which functions (and hence which values) the challenged governmental practice implicates.Parts II through V build on Part I, developing and evaluating several theoreti…"};

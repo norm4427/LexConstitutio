@@ -72,7 +72,8 @@
 .st-matrix th { font-weight: 600; padding: 4px 6px; color: var(--ink-2); white-space: nowrap; }
 .st-matrix thead th { font-size: 11px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; height: 84px; }
 .st-matrix tbody th { text-align: right; }
-.st-matrix td { width: 38px; height: 30px; text-align: center; border: 2px solid var(--bg); background: color-mix(in srgb, var(--accent) calc(var(--a, 0) * 100%), var(--bg-elev)); color: var(--ink); }
+[data-theme="dark"] .st-matrix td { --k: 52%; }
+.st-matrix td { width: 38px; height: 30px; text-align: center; border: 2px solid var(--bg); background: color-mix(in srgb, var(--accent) calc(var(--a, 0) * var(--k, 100%)), var(--bg-elev)); color: var(--ink); }
 .st-matrix td.self { background: var(--bg-sunk); color: var(--ink-3); }
 .st-dir { font-size: 12px; font-weight: 600; }
 .st-dir.d-L { color: #2f5d9a; }
@@ -257,3 +258,36 @@ a.tr-row:hover span { text-decoration: underline; }
 .st-au-row .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .st-au-row.rest .nm { color: var(--ink-2); }
 a.st-au-row:hover .nm { text-decoration: underline; }
+
+/* Precedent survival (#/survival, app-survival.js) */
+.sv-caveat { font-size: 13.5px; color: var(--ink-2); border-left: 3px solid var(--line-2); padding-left: 10px; }
+.sv-controls { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 4px 0 10px; }
+.sv-lab { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 700; margin-bottom: 4px; }
+.sv-chart { margin: 6px 0 14px; max-width: 760px; }
+.sv-chart svg { width: 100%; height: auto; display: block; color: var(--ink-2); }
+.sv-tl { font-size: 11px; fill: var(--ink-2); }
+.sv-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+.sv-line.sv-base { stroke: var(--ink-3); stroke-dasharray: 5 4; stroke-width: 1.8; }
+.sv-band { stroke: none; opacity: .16; }
+.sv-c0 { --sv: #2f6fde; } .sv-c1 { --sv: #d0632b; } .sv-c2 { --sv: #22936b; } .sv-c3 { --sv: #9b46b5; }
+[data-theme="dark"] .sv-c0 { --sv: #6f9ff2; } [data-theme="dark"] .sv-c1 { --sv: #f0915c; } [data-theme="dark"] .sv-c2 { --sv: #4cc396; } [data-theme="dark"] .sv-c3 { --sv: #c784e0; }
+.sv-line[class*="sv-c"] { stroke: var(--sv); } .sv-band[class*="sv-c"] { fill: var(--sv); }
+.sv-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--ink-2); margin-top: 4px; }
+.sv-key { display: inline-block; width: 16px; height: 0; border-top: 3px solid var(--sv, var(--ink-3)); vertical-align: middle; margin-right: 6px; }
+.sv-key.sv-base { border-top: 2px dashed var(--ink-3); }
+.sv-tick { display: inline-block; width: 16px; height: 16px; border: 1.5px solid var(--line-2); border-radius: 4px; vertical-align: middle; text-decoration: none; }
+.sv-tick.on { background: var(--sv); border-color: var(--sv); }
+.sv-tick.on::after { content: '✓'; color: #fff; font-size: 12px; line-height: 14px; display: block; text-align: center; }
+.sv-tick.off { opacity: .35; }
+.sv-table td:nth-child(2) { white-space: nowrap; }
+.sv-table td .m { display: inline; }
+.sv-ai { font-size: 11px; font-weight: 700; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
+.sv-list { list-style: none; padding: 0; margin: 0 0 8px; }
+.sv-list li { display: flex; gap: 12px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.sv-list .m { font-size: 12.5px; color: var(--ink-3); }
+.sv-yrs { min-width: 34px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.sv-kind { font-weight: 600; color: var(--ink-2); }
+.sv-k-r, .sv-k-p { color: #b3261e; } .sv-k-d { color: var(--ink-2); } .sv-k-l { color: #a15c00; }
+[data-theme="dark"] .sv-k-r, [data-theme="dark"] .sv-k-p { color: #f08a80; } [data-theme="dark"] .sv-k-l { color: #e8a54a; }
+.sv-more summary { cursor: pointer; color: var(--accent); margin: 6px 0; }
+@media (max-width: 600px) { .sv-controls .seg { flex-wrap: wrap; } .sv-table th, .sv-table td { padding: 6px 6px; } }

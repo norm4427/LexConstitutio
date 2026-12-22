@@ -60,4 +60,10 @@ def cfix(t):
 assert cfix('“[tjhe court exam ined” the pro se claim, makfing] it plain [Plaintiff] and [Elmore] en suite') == '“[t]he court examined” the pro se claim, mak[ing] it plain [Plaintiff] and [Elmore] en suite'
 import long_s as Q  # noqa: E402
 assert [Q.read(w) for w in ('fubjedt', 'ihall', 'Conjlitution', 'neceflary', 'found', 'Mr', 'of', 'Jefferson')] == ['subject', 'shall', 'Constitution', 'necessary', None, None, None, None]
+# repairs applied a second time change nothing, also when the misread word begins the right one
+import ocr_repair
+rows = [['x', '0', 0, 4, 'tha', 'that', ''], ['x', '0', 0, 8, 'tbe', 'the', '']]
+doc = {'ops': [{'p': [['and tha tbe court', [], [], [], []]]}]}
+if [ocr_repair.apply_fixes(doc, rows) for _ in range(2)] != [2, 0] or doc['ops'][0]['p'][0][0] != 'and that the court':
+    sys.exit('repairs applied twice: ' + doc['ops'][0]['p'][0][0])
 print('ok')

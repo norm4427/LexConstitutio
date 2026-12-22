@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1975-1"]={"15":" allows agencies to make many important policy decisions without any public participation.","19":" specific promises about to be broken and the intent of Congress to break them."};
