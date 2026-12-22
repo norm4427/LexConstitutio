@@ -1,0 +1,53 @@
+# Immigration precedent decisions (#/code/agency/bia): downloads the volume lists and any decision not here yet from
+# www.justice.gov at the ten seconds between requests its robots.txt asks for, builds the reader files and uploads them to
+# R2 (bucket "opinions", agency/bia/). The first full download takes two or three runs; each goes on from the last one's
+# cache. After that a run takes a few minutes. Runs weekly, or by hand.
+name: Immigration decisions
+on:
+  schedule:
+    - cron: '40 8 * * 1'
+  workflow_dispatch:
+    inputs:
+      max:
+        description: 'Most new PDFs to download in this run (10 seconds each)'
+        default: '1850'
+permissions:
+  contents: read
+concurrency:
+  group: immigration-decisions
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/agency/bia
+          key: bia-${{ github.run_id }}
+          restore-keys: bia-
+      - name: Download
+        run: python -u scripts/fetch_bia.py --max "${MAX:-1850}"
+        env:
+          MAX: ${{ inputs.max }}
+      - uses: actions/cache/save@v4
+        if: always()   # an interrupted download goes on from here
+        with:
+          path: data/raw/agency/bia
+          key: bia-${{ github.run_id }}
+      - name: Build
+        if: hashFiles('scripts/build_bia.py') != ''
+        run: |
+          sudo apt-get update -q && sudo apt-get install -q -y poppler-utils
+          python -u scripts/build_bia.py
+      - name: Upload
+        if: hashFiles('scripts/build_bia.py') != ''
+        run: |
+          pip install -q boto3
+          python -u scripts/build_bia.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
