@@ -2,6 +2,12 @@
 
 Where the work stands. Older entries are in this file's git history; what is left to do is in `ops/Storyboard.txt`.
 
+## Dec 22, 2026 · Journal waves 3 to 8 (Claude)
+
+Wave 3 is live: 20 law reviews, 3,650 articles (46,992 in all). Notes: `PLANS/more-journals.md`.
+Owed on the PC after the last wave: rerun the harvest and build there, the relevance check on the waiting articles
+(1,320 from wave 3), citation counts (1,810 from wave 3 have none yet), and the scan of full opinions for citations to the new articles.
+
 ## Dec 21, 2026, evening · Codex, Antigravity and Duet work merged (Claude, second PC)
 
 On main now:

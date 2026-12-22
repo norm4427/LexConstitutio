@@ -10,7 +10,7 @@ Records already on the site keep every field added since (free copies, abstracts
 WordPress excerpts that share no distinctive word with the title are dropped (some sites' excerpts belong to another post).
 Re-runnable. Run from the repo root:  python scripts/merge_new.py   (then build_court_articles.py, retopic.py, ...)
 """
-import collections, json, os, re, sys, urllib.parse
+import collections, json, os, re, sys, urllib.parse, datetime
 
 sys.path.insert(0, 'scripts')
 from titlecase import titlecase
@@ -158,6 +158,8 @@ def main():
     lost = before - set(after)
     if lost or len(after) != len(set(after)):
         sys.exit(f'STOPPED, nothing written: {len(lost)} articles would lose their id, {len(after) - len(set(after))} ids repeat')
+    if 'generated' in d:
+        d['generated'] = datetime.date.today().isoformat()   # the "Data as of" date on the article pages
     print(f'all {len(before)} earlier articles keep their id; {len(after) - len(before)} added')
     open('docs/data/articles.js', 'w', encoding='utf-8').write(head + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
     print(f'{len(kept)} articles from {len(counts)} additional journals ({nocount} without a citation count yet); '
