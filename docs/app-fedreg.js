@@ -49,7 +49,7 @@
   const today = () => new Date().toISOString().slice(0, 10);
 
   function tabs(on) {
-    return `<div class="subtabs fr-tabs"><a href="${ROOT}" class="${on === 'pres' ? 'on' : ''}"${on === 'pres' ? ' aria-current="page"' : ''}>Presidential documents</a><a href="${ROOT}/rules" class="${on === 'rules' ? 'on' : ''}"${on === 'rules' ? ' aria-current="page"' : ''}>Significant rules</a></div>`;
+    return `<div class="seg fr-tabs"><a href="${ROOT}" class="${on === 'pres' ? 'on' : ''}"${on === 'pres' ? ' aria-current="page"' : ''}>Presidential documents</a><a href="${ROOT}/rules" class="${on === 'rules' ? 'on' : ''}"${on === 'rules' ? ' aria-current="page"' : ''}>Significant rules</a></div>`;
   }
   function credit(I) {
     return `<p class="attrib">From the Federal Register API (Office of the Federal Register, National Archives; public domain)${I && I.built ? `, as of ${esc(fmtDate(I.built))}` : ''}. Each title links to the document on federalregister.gov, where the official PDF is. Relations between executive orders come from the Federal Register's disposition notes and may not list every later change. A rule may have been changed or withdrawn since it was published; check the current Code of Federal Regulations.</p>`;

@@ -1,5 +1,4 @@
 /* Statutes > United States Code (app-code.js) */
-.code-subtabs { margin-top: 14px; }
 .code-home, .code-body { padding-top: 22px; padding-bottom: 40px; }
 .code-search { display: flex; gap: 8px; max-width: 720px; }
 .code-search .input { flex: 1; min-width: 0; }
@@ -160,8 +159,6 @@ a.code-title:hover { border-color: var(--accent); }
 @media (max-width: 1279px) { .code-toc-open .code-toc-shade { display: block; position: fixed; inset: var(--code-toc-top, 64px) 0 0 0; background: rgba(0,0,0,.25); z-index: 44; } }
 @media (max-width: 640px) { .code-toc { width: 86vw; } .code-toc-btn { display: block; margin: 0 0 8px; } }
 
-.code-subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-.code-subtabs a { white-space: nowrap; }
 
 /* State codes: tile map */
 .code-map { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; max-width: 640px; margin: 18px 0 6px; }
@@ -201,7 +198,7 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 @media (max-width: 640px) { .code-pager { flex-wrap: wrap; } .cfr-sec { font-size: 16px; } }
 
 /* Federal Register (#/code/fedreg, app-fedreg.js) and rulemaking on CFR part pages (app-cfr.js) */
-.fr-tabs { margin: 0 0 14px; }
+.fr-tabs { width: max-content; max-width: 100%; margin: 0 0 14px; }
 .fr-tools .input { flex: 0 1 200px; }
 .fr-tools input.input { flex: 1 1 220px; }
 .fr-list { list-style: none; padding: 0; margin: 8px 0 0; }
