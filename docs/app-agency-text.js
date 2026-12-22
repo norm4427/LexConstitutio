@@ -71,7 +71,7 @@
       hint: 'A name, a DTA number, or words such as sales tax', rx: /(?!)/, name: n => n, who: b => b, paren: r => `N.Y. Tax App. Trib. ${r[3]}`,
       no: r => r[4], site: 'dta.ny.gov', file: "Tribunal's PDF",
       later: "This page doesn't show court review, so check whether a court confirmed or annulled a decision before relying on it." },
-    caperb: { tab: 'California public employment', state: true, wait: true, title: 'California public employment relations', years: true, home: 'https://perb.ca.gov/decisions/decision-search-browse-by-decision/', by: 'California Public Employment Relations Board', sum: 'Disposition', past: 'Later history',
+    caperb: { tab: 'California public employment', state: true, title: 'California public employment relations', years: true, home: 'https://perb.ca.gov/decisions/decision-search-browse-by-decision/', by: 'California Public Employment Relations Board', sum: 'Disposition', past: 'Later history',
       intro: n => `Find and read ${n} decisions of the California Public Employment Relations Board on unions, bargaining and unfair practices in schools, universities, cities, counties and state offices.`,
       hint: 'A name, a case number, or words such as retaliation', rx: /(?!)/, name: n => n, who: b => b, paren: r => `Cal. P.E.R.B. ${r[3]}`,
       no: r => r[4], site: 'perb.ca.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the Board's PDF.",
