@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs every test in tests/ (Python 3.12 and Node 22; pip install -r requirements.txt first), a few at a time.
+# Runs every test in tests/ (Python 3.12 and Node 22; pip install -r requirements.txt first; page-size.cjs also needs Playwright's Chromium), a few at a time.
 # Usage, from the repository root: sh scripts/run_tests.sh [how many at once, default 4]. Prints the failures; exit code 1 if any.
 PY=$(command -v python3.12 || command -v python3 || command -v python)
 export PY PYTHONIOENCODING=utf-8

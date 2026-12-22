@@ -26,4 +26,6 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -q -r requirements.txt
+      - name: Browser for tests/page-size.cjs
+        run: npm install --silent --no-save --no-package-lock playwright && npx playwright install --with-deps chromium >/dev/null
       - run: sh scripts/run_tests.sh
