@@ -165,7 +165,7 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
    the one court the owner picks. Keep apart from agency decisions.
 2. precedent survival (M-L, Duet): survival curves by court and doctrine from the citator's treatment events, with
    censoring and coverage notes. Describes patterns only; says nothing about whether one case is still good law.
-   Status: live at #/survival (Duet, Dec 22, branch duet/precedent-lifespan). Supreme Court only; courts of appeals
+   Status: live at #/survival (Duet, Dec 22, PR #227). Supreme Court only; courts of appeals
    (circuit citator) not yet.
 3. bills that did not become law (M-L, Duet build from GovInfo bulk, PC upload): bill versions, amendments, committee
    reports and hearings by topic, linked to the act pages, marked as proposals.
