@@ -1,0 +1,69 @@
+# Statute history (#/code/<title>/<section>?tab=versions and ?tab=leghist): downloads every annual edition of the U.S. Code
+# from GovInfo, one request at a time, builds one file per section and one per public law, and uploads what changed to R2
+# (bucket "statutes", usc/hist, usc/leg, usc/data). Nothing is committed. Runs on the 5th of January, April, July and
+# October, because GovInfo publishes a new edition title by title over a year or more, or by hand.
+# A 403 or 429 from GovInfo stops the run. An interrupted run goes on from the cache.
+name: Statute history
+on:
+  schedule:
+    - cron: '40 8 5 1,4,7,10 *'
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Upload to R2 (no: only build and count what would change)'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: statute-history
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: scripts, filter: 'blob:none'}
+      - run: pip install -q boto3
+      - name: Check access to the bucket
+        env: &r2
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: |
+          python - <<'PY'
+          import boto3, os
+          s3 = boto3.client('s3', endpoint_url=os.environ['R2_ENDPOINT'], aws_access_key_id=os.environ['R2_ACCESS_KEY_ID'],
+                            aws_secret_access_key=os.environ['R2_SECRET_ACCESS_KEY'], region_name='auto')
+          print(s3.list_objects_v2(Bucket='statutes', Prefix='usc/hist/', MaxKeys=3).get('KeyCount'), 'objects listed')
+          PY
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw/usc-history/parsed
+            data/raw/usc-history/leg
+            data/raw/usc-history/absent.json
+          key: statute-history-${{ github.run_id }}
+          restore-keys: statute-history-
+      - name: Download the annual editions
+        run: python -u scripts/build_usc_history.py --download --titles all
+      - name: Build the section files
+        run: python -u scripts/build_usc_history.py --build
+      - name: Download the public law, Statutes at Large and bill records
+        run: python -u scripts/build_leg_history.py --fetch
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            data/raw/usc-history/parsed
+            data/raw/usc-history/leg
+            data/raw/usc-history/absent.json
+          key: statute-history-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Build the law files
+        run: python -u scripts/build_leg_history.py --build
+      - name: Upload
+        env: *r2
+        run: python -u scripts/r2_statute_history.py ${{ github.event_name == 'workflow_dispatch' && !inputs.upload && '--check' || '' }}

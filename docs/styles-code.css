@@ -257,6 +257,11 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .ush-diff .usc-b, .ush-two .usc-b, .ush-tl ~ .usc-b { font-family: var(--serif); font-size: 16px; line-height: 1.6; }
 .ush-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .ush-two h3 { font-size: 14px; margin: 0 0 6px; color: var(--ink-3); }
+.ush-diff .ush-row, .ush-two .ush-row { font-family: var(--sans); font-size: 13.5px; margin: 0; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.muted-line.ush-key { display: block; line-height: 1.8; }
+.ush-diff p.ush-h { font-family: var(--sans); font-size: 14px; font-weight: 700; }
+.ush-same { margin: 10px 0; }
+.ush-same summary { cursor: pointer; color: var(--ink-3); font-size: 13px; padding: 8px 0; }
 .ush-h b { font-family: var(--sans); font-size: 14px; }
 @media (max-width: 640px) { .ush-two { grid-template-columns: 1fr; } .ush-act { white-space: normal; } }
 .lh-law > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-weight: 400; }
