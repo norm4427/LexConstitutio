@@ -54,7 +54,7 @@ STATES = {
            'rep': ['N.J.'], 'years': ['1776', '1844', '1947'], 'current': '1947'},
     'va': {'name': 'Virginia', 'court': 'Supreme Court of Virginia', 'short': 'Virginia Supreme Court', 'bb': 'Va.', 'cl_court': ['va', ('vactapp', '', '1985-01-01')],
            'rep': ['Va.'], 'years': ['1776', '1830', '1851', '1864', '1870', '1902', '1971'], 'current': '1971', 'polity': 'Commonwealth'},
-    'ga': {'name': 'Georgia', 'court': 'Supreme Court of Georgia', 'short': 'Georgia Supreme Court', 'bb': 'Ga.', 'cl_court': 'ga',
+    'ga': {'name': 'Georgia', 'since': '1845-01-01', 'court': 'Supreme Court of Georgia', 'short': 'Georgia Supreme Court', 'bb': 'Ga.', 'cl_court': 'ga',
            'rep': ['Ga.'], 'years': ['1777', '1789', '1798', '1861', '1865', '1868', '1877', '1945', '1976', '1983'], 'current': '1983'},
     'sc': {'name': 'South Carolina', 'court': 'Supreme Court of South Carolina', 'short': 'South Carolina Supreme Court', 'bb': 'S.C.', 'cl_court': 'sc',
            'rep': ['S.C.'], 'years': ['1776', '1778', '1790', '1861', '1865', '1868', '1895'], 'current': '1895'},
@@ -272,6 +272,8 @@ def read_cases(path):
     with gzip.open(path, 'rt', encoding='utf-8') as f:
         for line in f:
             r = json.loads(line)
+            if (r.get('date') or '9') < cfg.get('since', ''):
+                continue
             if 'ct' in r:                 # extracts made before Dec 22, 2026 hold the chosen citation only
                 if wrong_court(cfg, r['cites']):
                     continue

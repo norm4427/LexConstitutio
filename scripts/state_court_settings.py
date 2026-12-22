@@ -183,6 +183,11 @@ def _rom(n):
     return r
 
 
+# The first year of each of these courts: CourtListener files a few misdated decisions, or an earlier court's, before it.
+for _k, _y in {'az': 1864, 'ca': 1850, 'dc': 1942, 'fl': 1845, 'ky': 1785, 'md': 1776, 'mn': 1849, 'mo': 1820, 'ny': 1847, 'or': 1844, 'pa': 1722}.items():
+    COURTS[_k]['since'] = f'{_y}-01-01'
+
+
 # ---------------------------------------------------------------- intermediate appeals courts
 # key: (state, court, bb, CourtListener courts, official reporters, options). Everything about the constitution comes from the state.
 # Left out: trial courts, and North Dakota's Court of Appeals (81 decisions).
