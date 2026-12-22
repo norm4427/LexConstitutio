@@ -73,7 +73,7 @@ files. Claude Code also has the state administrative code builds queued, so item
    and record in PLANS/duet-state-admin-codes.md: the address, format (bulk XML, HTML, PDF), whether terms and robots.txt
    allow reuse and automated download, how current it is, and a rank for building. Check only: no adapters, downloads
    or site changes (Claude Code builds them next). A 403 or a ban on automated access means note it and move on.
-   Status: ready to start
+   Status: branch antigravity/state-admin-sources pushed (all 50 states checked; PR ready)
 
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't

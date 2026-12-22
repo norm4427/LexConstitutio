@@ -1,68 +1,89 @@
-# State administrative codes and registers: 50-state inventory (Duet stream duet/state-admin-codes)
+# State administrative codes and registers: 50-state inventory (checked Dec 21, 2026)
 
-Dec 20, 2026. Storyboard: ADMINISTRATIVE LAW EXPANSION, "Higher effort" item 1 (current state administrative codes and
-registers: inventory all 50 states, prioritize official reusable structured sources, then state-specific adapters).
-Jack's go-ahead: Dec 20, 01:56 UTC ("yes" to starting the bigger admin-law items).
+Item 33 (`antigravity/state-admin-sources`). Check only: no adapters, no bulk downloads, no site changes.
+Original PR #72 inventory (`ops/state-admin-codes.csv`) was written without opening state sites; this update records
+direct HTTP / `robots.txt` checks run from the owner's PC on **Dec 21, 2026** (honest User-Agent, 1 request per host,
+immediate stop on every 403 or `Disallow: /`).
 
-## What is here
+## Key findings & discrepancies vs Dec 20–21 cloud notes
 
-`ops/state-admin-codes.csv`: one row per state with
+- **OH (`codes.ohio.gov`)** returned a **single-line** `robots.txt`: `User-agent: * Disallow: /` — **do not fetch**.
+- **PA (`www.pacodeandbulletin.gov`)** confirms `User-agent: * Disallow: /` — **do not fetch**.
+- **NV, MN, SD** already have download/build/upload pipelines on `main` (commit `22b5150ac2`, Dec 22).
+- **FL (`www.flrules.org`)** answered `HTTP 200` with `robots.txt` allowing all from the PC (cloud got 403).
+- **HTTP 403 (stopped):** AZ, ME, MS, NY (Westlaw code), OK, TN (plus `IL` register `ilsos.gov`, `WV` register, and `app.leg.wa.gov/robots.txt`).
+- **SSL / DNS / connection errors:** IL (`www.ilga.gov` SSL cert), WI (`docs.legis.wisconsin.gov` SSL cert), TX (`texreg.sos.state.tx.us` DNS failed; `www.sos.state.tx.us` register answered 200), WY (`rules.wyo.gov` closed connection).
+- **HTTP 404 (URL moved):** NC code, UT code & register, VT code.
+- **RI (`rules.sos.ri.gov`)** loaded a page titled `RICR Log in - Rhode Island Department of State` — check in browser before building.
+- **MD (`regs.maryland.gov`)**, **OK**, and **AK** carry `content-signal` lines in `robots.txt` — owner policy call before automated download.
+- **Crawl-delay headers to honor:** **VA** (`10s`), **NH** (`11s`).
 
-- the code's official name and publisher, and its URL;
-- the register (where proposed and adopted rules are published) and its URL, or a note that the state has none;
-- format, whether a structured or bulk source is known, reuse terms, coverage dates, a priority and notes;
-- `Checked`: how far the row was verified.
+## Build ranking (all 50 states)
 
-## How far it was checked (read this before relying on a row)
+Tiers: `0-Built` (pipeline on main) · `1-Ready (high)` (official, reachable, structured/high value) · `2-Ready / PDF` (reachable, review terms/format) · `3-Needs URL/SSL/check` · `4-Blocked` (403 or `robots.txt` ban) · `5-Link only` (commercial vendor or sold compilation).
 
-The cloud session could not reach any state host: every state site, and law.cornell.edu, is outside the session's allowed
-hosts (the proxy refused them on Dec 20). `www.ilga.gov` was added to the allowed hosts on Dec 19 but did not answer from
-this session. So **every row comes from the session's own knowledge of these sites, not from a fetch**. URLs can have
-moved and the "Reuse" column says "Not reviewed" wherever no terms page was read. The only reuse calls made are the ones
-that don't depend on reading terms:
+| Rank | ST | State | Code (URL / HTTP) | Register (HTTP) | `robots.txt` | Format hints | Years seen | Reuse / terms | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-Built | **MN** | Minnesota | [200](https://www.revisor.mn.gov/rules/) | [200](https://mn.gov/admin/bookstore/register.jsp) | allows path (disallows 5 other) | PDF | 2024, 2025, 2026 | Not reviewed (no terms link on landing page) | Built / pipeline live (Dec 22) (prev: Read Dec 21 2026: /rules/<chapter>/full gives a whole chapter as HTML (832 chapters); robots.txt allows /rules/) |
+| 0-Built | **NV** | Nevada | [200](https://www.leg.state.nv.us/NAC/) | [200](https://www.leg.state.nv.us/Register/) | allows path (disallows 9 other) | HTML by chapter; register by | 2024, 2025, 2026 | Reviewed (built Dec 22) | Built / pipeline live (Dec 22) (prev: Read Dec 21 2026: one HTML page per chapter (412); robots.txt allows /NAC/) |
+| 0-Built | **SD** | South Dakota | [200](https://sdlegislature.gov/Rules/Administrative) | [200](https://sdlegislature.gov/Rules/Register) | allows path (disallows 6 other) | HTML with a JSON API behind  | not shown in header | Not reviewed (no terms link on landing page) | Built / pipeline live (Dec 22) (prev: Read Dec 21 2026: /api/Rules lists articles, /api/Rules/<chapter>.html?all=true gives whole chapters; robots.txt lists a sitemap of the rules) |
+| 1-Ready (high) | **FL** | Florida | [200](https://www.flrules.org/) | same-as-code | allows all | HTML rule pages with Word/PD | not shown in header | Link found on page (review terms) | Official, reachable, structured/rich history (prev: Dec 21 2026: HTTP 403. Stopped) |
+| 1-Ready (high) | **IA** | Iowa | [200](https://www.legis.iowa.gov/law/administrativeRules) | [200](https://www.legis.iowa.gov/law/administrativeRules/bulletinSupplementListings) | allows path (disallows 1 other) | PDF | 2024, 2025, 2026 | Link found on page (review terms) | Official, reachable, structured/rich history (prev: Read Dec 21 2026: robots.txt closes only /chambers/) |
+| 1-Ready (high) | **IN** | Indiana | [200](https://iar.iga.in.gov/code/current) | [200](https://iar.iga.in.gov/) | allows all | API/JSON | not shown in header | Not reviewed (no terms link on landing page) | Official, reachable, structured/rich history |
+| 1-Ready (high) | **VA** | Virginia | [200](https://law.lis.virginia.gov/admincode/) | [200](https://register.dls.virginia.gov/) | allows all; crawl-delay 10s | CSV | 2025, 2026 | Not reviewed (no terms link on landing page) | Official, reachable, structured/rich history (prev: Read Dec 21 2026: JSON web service (law.lis.virginia.gov/developers); robots.txt allows it at one request every 10 seconds) |
+| 1-Ready (high) | **WA** | Washington | [200](https://app.leg.wa.gov/wac/) | [200](https://lawfilesext.leg.wa.gov/law/wsr/) | HTTP 403 | HTML and PDF per section; re | 2024, 2025, 2026 | Link found on page (review terms) | Official, reachable, structured/rich history (prev: Read Dec 21 2026: lawfilesext /law/wac/ has a page per section and /law/WACPDF/ a PDF per chapter (title files are only contents pages); no robots.txt; app.leg.wa.gov robots answers 403) |
+| 2-PDF/other | **AK** | Alaska | [200](https://www.akleg.gov/basis/aac.asp) | [200](https://aws.state.ak.us/OnlinePublicNotices/) | allows path (disallows 46 other); content-signal present | HTML by title and chapter | 2026 | Content-signal in `robots.txt` — review | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **AR** | Arkansas | [200](https://sos.arkansas.gov/rules-regulations/) | [200](https://sos.arkansas.gov/rules-regulations/arkansas-register/) | allows path (disallows 5 other); crawl-delay 5s | PDF | 2024, 2025, 2026 | Not reviewed (no terms link on landing page) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **GA** | Georgia | [200](https://rules.sos.ga.gov/) | none | allows path (disallows 15 other); crawl-delay 2s | HTML by department and chapt | 2026 | Not reviewed (no terms link on landing page) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **HI** | Hawaii | [200](https://ltgov.hawaii.gov/the-office/administrative-rules/) | none | allows path (disallows 1 other) | API/JSON | 2023, 2026 | Link found on page (review terms) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **ID** | Idaho | [200](https://adminrules.idaho.gov/rules/current/) | [HTTP 404](https://adminrules.idaho.gov/bulletin/) | HTTP 404 | API/JSON, PDF | 2025, 2026 | Link found on page (review terms) | Official, reachable (PDF/Word or smaller scope) (prev: Dec 21 2026: site answers; no robots.txt (404). PDFs by chapter) |
+| 2-PDF/other | **KS** | Kansas | [200](https://sos.ks.gov/publications/kansas-administrative-regulations.html) | [200](https://sos.ks.gov/publications/kansas-register.html) | allows path (disallows 14 other) | PDF | 2025 | Link found on page (review terms) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **LA** | Louisiana | [200](https://www.doa.la.gov/doa/osr/louisiana-administrative-code/) | [200](https://www.doa.la.gov/doa/osr/louisiana-register/) | HTTP 404 | Word/RTF | 2024, 2025, 2026 | Link found on page (review terms) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **MI** | Michigan | [200](https://ars.apps.lara.state.mi.us/AdminCode/AdminCode) | [200](https://ars.apps.lara.state.mi.us/MiRegister/Issues) | HTTP 404 | Word/PDF per rule set; regis | not shown in header | Not reviewed (no terms link on landing page) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **MO** | Missouri | [200](https://www.sos.mo.gov/adrules/csr/csr) | [200](https://www.sos.mo.gov/adrules/moreg/moreg) | allows path (disallows 3 other) | PDF | 2024, 2025, 2026 | Link found on page (review terms) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **ND** | North Dakota | [200](https://www.ndlegis.gov/agency-rules/north-dakota-administrative-code) | [HTTP 404](https://www.ndlegis.gov/agency-rules/administrative-code-supplements) | allows path (disallows 35 other) | PDF | 2023, 2025 | Link found on page (review terms) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **NE** | Nebraska | [200](https://rules.nebraska.gov/) | none | allows all | API/JSON | not shown in header | Not reviewed (no terms link on landing page) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **NH** | New Hampshire | [200](https://gc.nh.gov/rules/) | same-as-code | allows all; crawl-delay 11s | PDF | 2023, 2026 | Link found on page (review terms) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **NM** | New Mexico | [200](https://www.srca.nm.gov/nmac-home/) | [200](https://www.srca.nm.gov/new-mexico-register/) | allows all | API/JSON | 2025, 2026 | Not reviewed (no terms link on landing page) | Official, reachable (PDF/Word or smaller scope) |
+| 2-PDF/other | **WV** | West Virginia | [200](https://apps.sos.wv.gov/adlaw/csr/) | [HTTP 403](https://apps.sos.wv.gov/adlaw/register/) | allows all | PDF per rule; weekly registe | not shown in header | Not reviewed (no terms link on landing page) | Official, reachable (PDF/Word or smaller scope) |
+| 2-Ready (med) | **AL** | Alabama | [200](https://admincode.legislature.state.al.us/) | same-as-code | allows all | HTML and PDF by chapter | not shown in header | Not reviewed (no terms link on landing page) | Official, reachable |
+| 2-Ready (med) | **CO** | Colorado | [200](https://www.sos.state.co.us/CCR/Welcome.do) | [200](https://www.sos.state.co.us/CCR/RegisterHome.do) | allows path (disallows 24 other); content-signal present | PDF and Word per rule; eDock | 2024, 2025, 2026 | Link found on page (review terms) | Official, reachable |
+| 2-Ready (med) | **CT** | Connecticut | [200](https://eregulations.ct.gov/eRegsPortal/) | same-as-code | HTTP 404 | API/JSON | not shown in header | Link found on page (review terms) | Official, reachable |
+| 2-Ready (med) | **DE** | Delaware | [200](https://regulations.delaware.gov/AdminCode/) | [200](https://regulations.delaware.gov/register/) | allows all | HTML by title and regulation | not shown in header | Not reviewed (no terms link on landing page) | Official, reachable |
+| 2-Ready (med) | **KY** | Kentucky | [200](https://apps.legislature.ky.gov/law/kar/titles.htm) | [HTTP 404](https://apps.legislature.ky.gov/law/kar/registertoc.htm) | HTTP 404 | PDF | 2024 | Link found on page (review terms) | Official, reachable (prev: Dec 21 2026: site answers; no robots.txt (404)) |
+| 2-Ready (med) | **OR** | Oregon | [200](https://secure.sos.state.or.us/oard/ruleSearch.action) | [HTTP 404](https://sos.oregon.gov/archives/Pages/oregon_bulletin.aspx) | allows all | HTML per rule with history;  | 2026 | Link found on page (review terms) | Official, reachable |
+| 2-Ready (med) | **SC** | South Carolina | [200](https://www.scstatehouse.gov/coderegs/statmast.php) | [200](https://www.scstatehouse.gov/state_register.php) | allows path (disallows 9 other) | PDF | 2024, 2025, 2026 | Link found on page (review terms) | Official, reachable (prev: Read Dec 21 2026: site answers; robots.txt allows /coderegs/) |
+| 2-Ready (review) | **MD** | Maryland | [200](https://dsd.maryland.gov/Pages/COMARHome.aspx) | [HTTP 404](https://dsd.maryland.gov/Pages/MarylandRegister.aspx) | allows path (disallows 3 other) | API/JSON, PDF | 2024, 2026 | Not reviewed (no terms link on landing page) | Check content-signal (MD) / SPA API (MT) (prev: Read Dec 21 2026: regs.maryland.gov (Library of Maryland Regulations) has the structured text; robots.txt carries content signals (search, ai-input, ai-train) that need a decision before use) |
+| 2-Ready (review) | **MT** | Montana | [200](https://rules.mt.gov/) | same-as-code | allows all | HTML rules and notices in on | not shown in header | Not reviewed (no terms link on landing page) | Check content-signal (MD) / SPA API (MT) (prev: Read Dec 21 2026: robots.txt allows everything; the site is a script app, its data service still to be found) |
+| 3-Needs URL | **NC** | North Carolina | [HTTP 404](https://www.oah.nc.gov/rules-division/north-carolina-administrative-code) | [200](https://www.oah.nc.gov/rules-division/north-carolina-register) | allows path (disallows 24 other) | PDF per subchapter; biweekly | not shown in header | Not reviewed (no terms link on landing page) | HTTP 404 — locate moved URL |
+| 3-Needs URL | **UT** | Utah | [HTTP 404](https://adminrules.utah.gov/public/home) | [HTTP 404](https://adminrules.utah.gov/public/bulletins) | HTTP 404 | HTML per rule with history;  | not shown in header | Not reviewed (no terms link on landing page) | HTTP 404 — locate moved URL |
+| 3-Needs check | **RI** | Rhode Island | [200](https://rules.sos.ri.gov/) | same-as-code | HTTP 404 | HTML and PDF per part | not shown in header | Not reviewed (no terms link on landing page) | Page title shows login gate — check manually |
+| 3-Net/SSL | **IL** | Illinois | [URLError: <urlopen error [SSL: CERTI](https://www.ilga.gov/commission/jcar/admincode/titles.html) | [HTTP 403](https://www.ilsos.gov/departments/index/register/home.html) | URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unabl | HTML by title part and secti | not shown in header | Not reviewed (no terms link on landing page) | SSL/DNS/connection error — check manually (prev: Dec 21 2026: site did not answer) |
+| 3-Net/SSL | **TX** | Texas | [URLError: <urlopen error [Errno 1100](https://texreg.sos.state.tx.us/public/readtac$ext.viewtac) | [200](https://www.sos.state.tx.us/texreg/index.shtml) | URLError: <urlopen error [Errno 11001] getaddrinfo failed> | HTML per section; weekly reg | 2026 | Not reviewed (no terms link on landing page) | SSL/DNS/connection error — check manually |
+| 3-Net/SSL | **WI** | Wisconsin | [URLError: <urlopen error [SSL: CERTI](https://docs.legis.wisconsin.gov/code) | [URLError: <urlopen error [SS](https://docs.legis.wisconsin.gov/code/register) | URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self- | HTML and PDF per chapter; re | not shown in header | Not reviewed (no terms link on landing page) | SSL/DNS/connection error — check manually (prev: Dec 21 2026: site did not answer) |
+| 3-Net/SSL | **WY** | Wyoming | [RemoteDisconnected: Remote end close](https://rules.wyo.gov/) | none | RemoteDisconnected: Remote end closed connection without response | PDF per chapter | not shown in header | Not reviewed (no terms link on landing page) | SSL/DNS/connection error — check manually |
+| 4-Blocked | **AZ** | Arizona | [HTTP 403](https://azsos.gov/rules/arizona-administrative-code) | [HTTP 403](https://azsos.gov/rules/arizona-administrative-register) | HTTP 403 | PDF by chapter; weekly regis | not shown in header | Not reviewed (no terms link on landing page) | HTTP 403 from PC — stopped |
+| 4-Blocked | **ME** | Maine | [HTTP 403](https://www.maine.gov/sos/cec/rules/rules.html) | [HTTP 403](https://www.maine.gov/sos/cec/rules/notices.html) | HTTP 403 | Word and PDF per chapter | not shown in header | Not reviewed (no terms link on landing page) | HTTP 403 from PC — stopped |
+| 4-Blocked | **MS** | Mississippi | [HTTP 403](https://www.sos.ms.gov/regulation-enforcement/administrative-procedures) | same-as-code | allows path (disallows 34 other) | PDF per filing | not shown in header | Not reviewed (no terms link on landing page) | HTTP 403 from PC — stopped |
+| 4-Blocked | **OH** | Ohio | [Do not fetch (`robots.txt` closed)](https://codes.ohio.gov/ohio-administrative-code) | [200](https://www.registerofohio.state.oh.us/) | DISALLOW ALL (`User-agent: * Disallow: /` single-line!) | HTML rule pages with effecti | 2026 | Link found on page (review terms) | Do not fetch (`robots.txt` `Disallow: /`) (prev: Read Dec 21 2026: robots.txt closes the whole site to automated reading. Do not fetch) |
+| 4-Blocked | **OK** | Oklahoma | [HTTP 403](https://rules.ok.gov/code) | [HTTP 403](https://rules.ok.gov/registers) | allows all; content-signal present | HTML rules and register in o | not shown in header | Content-signal in `robots.txt` — review | HTTP 403 from PC — stopped (prev: Dec 21 2026: HTTP 403. Stopped) |
+| 4-Blocked | **PA** | Pennsylvania | [Skipped (`robots.txt` closed)](https://www.pacodeandbulletin.gov/) | skipped-robots | DISALLOW ALL (`User-agent: * Disallow: /`) | HTML by title chapter and se | not shown in header | Not reviewed (no terms link on landing page) | Do not fetch (`robots.txt` `Disallow: /`) (prev: Read Dec 21 2026: robots.txt closes the whole site to automated reading. Do not fetch) |
+| 4-Blocked | **TN** | Tennessee | [HTTP 403](https://sos.tn.gov/publications/services/rules-and-regulations) | [HTTP 403](https://sos.tn.gov/publications/services/tennessee-administrative-register) | HTTP 403 | PDF per chapter | not shown in header | Not reviewed (no terms link on landing page) | HTTP 403 from PC — stopped |
+| 5-Link only | **CA** | California | [200](https://oal.ca.gov/publications/ccr/) | [200](https://oal.ca.gov/publications/notice_register/) | allows path (disallows 2 other); crawl-delay 10s | API/JSON | 2023, 2026 | Vendor / sold — link only | Commercial vendor / sold official text |
+| 5-Link only | **MA** | Massachusetts | [200](https://www.sec.state.ma.us/divisions/regulations/) | same-as-code | allows path (disallows 46 other) | Official text sold; agencies | not shown in header | Vendor / sold — link only | Commercial vendor / sold official text |
+| 5-Link only | **NJ** | New Jersey | [200](https://www.nj.gov/oal/rules/accessp/) | same-as-code | allows path (disallows 8 other) | PDF | 2026 | Vendor / sold — link only | Commercial vendor / sold official text |
+| 5-Link only | **NY** | New York | [HTTP 403](https://govt.westlaw.com/nycrr/) | [200](https://dos.ny.gov/state-register) | HTTP 403 | Code on a commercial vendor' | 2024, 2025, 2026 | Vendor / sold — link only | Commercial vendor / sold official text |
+| 5-Link only | **VT** | Vermont | [HTTP 404](https://sos.vermont.gov/vermont-state-archives-records-administration-vsara/administrative-rules/) | [200](https://secure.vermont.gov/SOS/rules/) | allows path (disallows 42 other) | Official compilation through | 2026 | Vendor / sold — link only | Commercial vendor / sold official text |
 
-- **Link only** (official text served by a commercial publisher or sold): California and New York codes (official
-  compilations on a vendor's free site), New Jersey and Vermont (vendor public-access sites), Massachusetts (official CMR
-  sold by the State Bookstore; agency copies on mass.gov are unofficial). The California and New York registers are state
-  PDFs and may still be usable.
-- Everywhere else the source is a state agency or legislative office. That makes reuse likely but not settled: each state's
-  terms page and robots rules still need reading before an adapter runs (the storyboard's provenance rule).
+## Recommended next wave for Claude Code
 
-## Priority (how the "High" rows were picked)
+1. **Virginia (`law.lis.virginia.gov`)** — JSON web service, `robots.txt` allows all with `crawl-delay: 10s`.
+2. **Iowa (`www.legis.iowa.gov`)** — PDF/RTF by chapter, `robots.txt` allows rules, shows 2026.
+3. **Indiana (`iar.iga.in.gov`)** — `robots.txt` allows all, stable DIN document IDs, API/JSON hint.
+4. **Florida (`www.flrules.org`)** — reachable from PC (`200`, `robots.txt` allows all), check terms page before building.
+5. **Washington (`lawfilesext.leg.wa.gov`)** — per-section HTML and per-chapter PDF (note `app.leg.wa.gov/robots.txt` returned 403).
+6. **Delaware (`regulations.delaware.gov`)**, **Oregon (`secure.sos.state.or.us`)**, **Colorado**, **South Carolina**, **Idaho**, **Kentucky**, **Alabama** — all reachable `200`, clean official sites.
 
-Official, structured, same host as a source the site already uses, and useful for constitutional and administrative-law
-research. Best first adapters, in order:
+## Reuse & provenance reminder
 
-1. **Minnesota** (revisor.mn.gov/rules): the Revisor's site already passed review for the Minnesota court rules.
-2. **Ohio** (codes.ohio.gov): the same system as the Ohio Revised Code already on the site; Register of Ohio has filings.
-3. **Washington** (app.leg.wa.gov/wac, lawfilesext.leg.wa.gov): whole-code files, same host family as the RCW.
-4. **Virginia** (law.lis.virginia.gov/admincode) with the Regulatory Town Hall's stage-by-stage history.
-5. **Illinois** (ilga.gov JCAR admin code): host already allowed on Dec 19; try again from a fresh session.
-6. **Wisconsin** (docs.legis.wisconsin.gov/code): past code editions by register number (historical versions).
-7. **Texas** (TAC and Texas Register; historical register on the Portal to Texas History).
-8. **Pennsylvania** (pacodeandbulletin.gov), **Florida** (flrules.org), **South Dakota** (sdlegislature.gov API),
-   **Nevada** (same layout as the NRS), **Indiana**, **Iowa**, **Montana**, **Oregon**, **Maryland**, **North Carolina**.
-
-## Adapters: not built yet
-
-The coordinator's brief said to build adapters for the best few states if the sources were reachable. None was, so no
-adapter code is in this PR: code written blind against sites nobody could load would only look finished. Each adapter
-should follow the existing state-statutes pattern (one script per state under `scripts/`, cache under `data/raw/`,
-output to R2) and record, per collection: official source, terms URL and review date, coverage start and end, version
-date, and stable identifiers (state code citation, register volume and page or document number).
-
-## Hosts to add for the first wave (in priority order)
-
-`www.revisor.mn.gov`, `codes.ohio.gov`, `www.registerofohio.state.oh.us`, `app.leg.wa.gov`, `lawfilesext.leg.wa.gov`,
-`law.lis.virginia.gov`, `register.dls.virginia.gov`, `townhall.virginia.gov`, `docs.legis.wisconsin.gov`,
-`texreg.sos.state.tx.us`, `www.sos.state.tx.us`, `www.pacodeandbulletin.gov`, `www.flrules.org`, `sdlegislature.gov`,
-`www.leg.state.nv.us`, `iar.iga.in.gov`, `www.legis.iowa.gov`, `rules.mt.gov`. `www.ilga.gov` is already on the list.
-Alternatively these adapters can run on the PC, where no host list applies.
-
-## Next steps
-
-1. With hosts added (or on the PC): open each High row's site, read its terms and robots rules, and correct the CSV
-   (`Checked` becomes the date and what was read).
-2. Build Minnesota, Ohio and Washington adapters first; then a "State regulations" tab beside "State codes", reusing the
-   state reader. Registers come second (proposed and adopted rules with dates), historical editions third.
-3. Keep Codex-owned work separate: state court rules and AG opinions stay in `#/code/materials`.
+Before writing an adapter for any state above, open its terms/disclaimer page in a browser to verify reuse permission and record the review date, official source URL, edition/version date, and stable citation identifiers. Do not fetch OH, PA, or any HTTP 403 host; keep CA, NY, NJ, VT, and MA link-only.
