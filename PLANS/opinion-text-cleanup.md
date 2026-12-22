@@ -101,7 +101,8 @@ guessing words. Ambiguous "x- y" cases with no evidence either way are left as t
   must never be joined, see tests/test_opinion_text.py). Library: 350 passages that cannot be read are marked for the reader
   (`mark_unclear.py`). Headnotes and case summaries: about 6,800 repaired.
 - Publishing: the "Opinion text repair" Action, then "Opinion-text index". Replaced files are kept on R2 under
-  `opinions/backup/<name>/<time>/`; to undo one, copy it back to the same key. The PC's `data/raw/op_r2` is older than R2 now.
+  `opinions/backup/<name>/<time>/`; to put a whole backup back, start the Action with
+  `restore` set to `<name>/<time>`. Repairs can be run again safely: a second run changes nothing. The PC's `data/raw/op_r2` is older than R2 now.
 - Still poor: 196 of 411,410 paragraphs in the older opinions, most in 2, 3 and 16 U.S. (3 Wheaton, where side notes are mixed
   into the text). They stay in the reader and are left out of the opinion search. law.resource.org refuses crawlers by
   robots.txt, so it is not a source.
