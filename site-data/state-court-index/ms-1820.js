@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["ms-1820"]=[{"i":"7463444","n":"Runnells v. State","c":"1 Miss. 146","d":"1823-12-15","no":"","a":"","op":["majority"],"cb":1}];

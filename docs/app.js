@@ -5661,6 +5661,7 @@
       case 'survival': { const tk = routeToken; loadScriptOnce('app-survival.js').then(() => { if (tk === routeToken) window.LexSurvival.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'forecasts': { const tk = routeToken; loadScriptOnce('app-forecasts.js').then(() => { if (tk === routeToken) window.LexForecasts.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'justices': viewJustices(); break;
+      case 'spotter': { const tk = routeToken; loadScriptOnce('app-issues.js').then(() => { if (tk === routeToken) window.LexIssues.view(); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'coverage': { const tk = routeToken; loadScriptOnce('app-coverage.js').then(() => { if (tk === routeToken) window.LexCoverage.view(); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'overruled': viewOverruled(params); break;
       case 'incorporation': window.LexResearch ? LexResearch.viewIncorp(params) : viewNotFound(); break;
@@ -6040,7 +6041,7 @@
     const ASOF_ROUTE = { scotus: 'scotus', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled', survival: 'overruled',
       circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', 'state-courts': 'state-courts', 'state-court': 'state-courts', doctrines: 'doctrines', doctrine: 'doctrines',
       search: 'articles', topics: 'articles', journals: 'articles', author: 'articles', impact: 'case_impact', statutes: 'statutes',
-      issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch' };
+      issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch', spotter: 'doctrines' };
     const asofKey = () => {
       const seg = location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[0];
       if (seg === 'case' && app.querySelector('.crumbs a[href="#/docket"]')) return 'docket';
@@ -6068,7 +6069,7 @@
   window.LexCore = { articlesFor, casePart, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
-    const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.pageAt(navKey, h)?.[1] || h;
+    const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.menuAt(navKey, h)?.[1] || h;
     document.querySelectorAll('.nav-dd-menu a, .mobile-nav a').forEach(a => {
       const exact = a.getAttribute('href') === here;
       a.classList.toggle('on', exact);

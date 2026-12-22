@@ -7,8 +7,10 @@ Everything comes from data already on the site, each passage keeping the source 
              clause texts in docs/data/constitution.js
   articles   site-data/articles/articles.js titles + abstracts (real abstracts; else the labelled AI abstract or AI "argues" line)
   founding   docs/data/library-federalist.js paragraphs, docs/data/corner.js passages (Originalist's Corner)
-             docs/data/key-passages/*.js adds the sentences of majority opinions that later decisions quote most
-  statutes   docs/data/statutes.js summaries (Wikipedia)
+             docs/data/key-passages/*.js adds the sentences of majority opinions that later decisions quote most, whole
+             (data/key_sentences.json, key_passage_sentences.py)
+  statutes   docs/data/statutes.js summaries (Wikipedia); data/assistant_sections.json, the text of the most-cited U.S. Code
+             sections (build_assistant_sections.py)
   reports    docs/data/crs-legal.js, the summaries of CRS legal reports (public domain)
   splits     docs/data/splits.js, each circuit split's question and sides (written by a model from the opinions: labelled)
 
@@ -179,6 +181,7 @@ def main():
     for f in glob.glob(os.path.join(D, 'key-passages', '*.js')):
         t = open(f, encoding='utf-8').read()
         kp.update(json.JSONDecoder().raw_decode(t[t.index(',{') + 1:])[0])
+    ks = json.load(open(os.path.join(ROOT, 'data', 'key_sentences.json'), encoding='utf-8'))
     ncase = 0
     for cid in sorted(set(cs) | set(ab), key=lambda k: (-(cinfo.get(k, [0] * 6)[5] or 0), k)):
         r = cinfo.get(cid)
@@ -200,7 +203,11 @@ def main():
             for c in chunks(b.get('reasoning') or '', most=2):
                 ps.append(('Reasoning · AI-generated brief', c, None, None))
         # only the Court's own opinion, and only whole sentences: a clause cut from one can say the opposite of what the Court held
-        for q in [q for q in (kp.get(cid) or {}).get('q', []) if q[4][0] == 'majority' and len(q[0]) >= 60 and WHOLE.match(q[0].strip()) and not SCAN.search(q[0])][:4]:
+        own = ks.get(cid, [])
+        for q, _ in own[:4]:
+            ps.append(('Key passage · Opinion of the Court (its own words)', q, None, None))
+        for q in [q for q in (kp.get(cid) or {}).get('q', []) if q[4][0] == 'majority' and len(q[0]) >= 60 and WHOLE.match(q[0].strip()) and not SCAN.search(q[0])
+                  and not any(re.sub(r'\W', '', q[0]) in re.sub(r'\W', '', x[0]) for x in own)][:max(0, 4 - len(own))]:
             ps.append(('Key passage · Opinion of the Court (its own words)', q[0].strip(), None, None))
         add_doc('c', cid, r[1], r[3], [r[2], pct(r[5]), overruled.get(cid)], ps)
         ncase += 1
@@ -270,6 +277,12 @@ def main():
         if (s.get('blurb') or '').strip():
             add_doc('s', s['id'], s['n'] + ((' (' + s['wiki']['title'] + ')') if (s.get('wiki') or {}).get('title') else ''),
                     0, None, [('Summary · Wikipedia', s['blurb'].strip(), None, None)])
+
+    # the most-cited sections of the U.S. Code, in their own words
+    for k, (h, act, ps) in json.load(open(os.path.join(ROOT, 'data', 'assistant_sections.json'), encoding='utf-8')).items():
+        t, s = k.split('/', 1)
+        cite = f'{t} U.S.C. § {s}'
+        add_doc('u', k, f'{cite} · {h}', 0, act, [('Text · United States Code', p, f'section {s} {act} {p}', None) for p in ps])
 
     # ---------------------------------------------------------------- CRS reports and circuit splits
     for r in load(os.path.join(D, 'crs-legal.js'))['reports']:
@@ -355,7 +368,7 @@ def main():
         write('t-%d.js' % (k // PER_TEXT), 'window.RST=window.RST||{};RST[%d]=%s;' % (k // PER_TEXT, json.dumps(texts[k:k + PER_TEXT], ensure_ascii=False, separators=(',', ':'))))
     # documents by kind, in passage order; case names, citations and years come from caseindex.js, article titles from
     # articles.js (both already loaded by the site's search), so only keys and passage counts are stored for them
-    G = collections.OrderedDict((k, []) for k in 'cnkfosrpa')
+    G = collections.OrderedDict((k, []) for k in 'cnkfosurpa')
     O = {}
     for d in docs:
         kind, key, title, year, p0, np = d[:6]
@@ -364,7 +377,7 @@ def main():
             G['c'].append([key, np])
             if extra and extra[2]:
                 O[key] = extra[2]
-        elif kind in 'nfor':
+        elif kind in 'nforu':
             G[kind].append([key, title, extra or '', year, np])
         elif kind == 'a':
             G['a'].append([key, np])

@@ -23,7 +23,7 @@ SAMPLES = {
     'de': ("Del. Const. art. I, § 6 forbids the search, as the Delaware Constitution has long been read.", ['1.6'], True),
 }
 SAMPLES.update({
-    'al': ("Section 111 of the Constitution of 1901 governs. Later, § 13 of the Alabama Constitution of 2022 was raised.", ['1901 § 111', '§ 13'], True),
+    'al': ("Section 111 of the Constitution of 1901 governs. Later, § 13 of the Alabama Constitution of 2022 was raised.", ['4.111', '1.13'], True),
     'ar': ("Ark. Const. art. 2, § 15, bars the sentence. The rule rests on Ark. Const. amend. 80, § 3.", ['2.15', 'amend. 80, § 3'], True),
     'ca': ("The search violated article I, section 13 of the California Constitution. See Cal. Const., art. I, § 28.5.", ['1.13', '1.28.5'], True),
     'co': ("Colo. Const. art. XXVIII, § 3, limits contributions.", ['28.3'], True),
@@ -101,6 +101,16 @@ class Settings(unittest.TestCase):
         for st in ('va', 'nj', 'ga'):
             n, prov, _, _ = S.st_analyze(st, 'Congress acted under Art. I, § 8, cl. 3 of the United States Constitution.')
             self.assertEqual((n, dict(prov)), (0, {}), st)
+
+    def test_era(self):
+        t = 'The act violates article 4, section 28, of the Constitution of Missouri.'
+        self.assertEqual([list(S.st_analyze('mo', t, y)[1]) for y in ('1914', '1960', None)], [['1875 4.28'], ['4.28'], ['4.28']])
+        self.assertEqual([S.era(s, y) for s, y in (('al', '1950'), ('al', '1890'), ('ak', '1900'), ('fl', '1934'), ('il', '1900'))], ['', '1875', '', '1885', ''])
+
+    def test_state_provision_after_federal(self):
+        for t in ('the Fourth Amendment to the United States Constitution and Article I, § 6 of the Delaware Constitution',
+                  'the Constitution of the United States, as well as Art. 1 § 6 of the Delaware Constitution'):
+            self.assertEqual(list(S.st_analyze('de', t)[1]), ['1.6'], t)
 
     def test_best_cite(self):
         self.assertEqual(S.best_cite([['189 Vt. 345', '2'], ['2011 VT 12', '8'], ['17 A.3d 1', '3']], ['Vt.'], 'VT'), '2011 VT 12')
