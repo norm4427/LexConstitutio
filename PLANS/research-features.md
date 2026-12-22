@@ -21,8 +21,8 @@ Out of scope: anything marked Codex, Antigravity or Duet in ops/Storyboard.txt, 
   how many were read of how many; `word!` and `wo*d` look up every word; connectors work in the main search box: Dec 22.
 
 ## In progress
-- Text for the ~14,600 Supreme Court opinions the site lacks, from CourtListener's bulk files (build_opinions_cl.py), then: word index,
-  citator-parts, connector search, assistant index.
+- DONE (Dec 22): text for 14,286 Supreme Court opinions the site lacked, from CourtListener's bulk files (build_opinions_cl.py); citing lists,
+  quoted passages, "Often cited together" and reading orders rebuilt with them. Then: word index and assistant index.
 
 ## To build, ranked
 Search and assistant accuracy
