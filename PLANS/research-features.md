@@ -29,8 +29,8 @@ Search and assistant accuracy
 2. Full lists for the very common words (over 2,500 opinions), so an expression made only of them is complete too.
 4. Assistant test set. Fifty graded questions, a score per change, and fixes for the misses (recent decisions first,
    overruled law labelled, a plain "nothing on the site answers this").
-5. Assistant sources, second round: act and U.S. Code sections, agency guidance, and key passages completed to whole
-   sentences from the opinion (only 340 are whole now; a clause cut from a sentence can say the opposite of the holding).
+5. SHIPPED Dec 22: agency guidance, 2,437 most-cited U.S. Code sections (a section named in the question is quoted first), and 2,607 key
+   passages as whole sentences from the opinion.
 6. SHIPPED Dec 22, with subject words for cases (search by subject: 38% to 92% in the top five). "Why this result": which words matched and where, on tap.
 7. SHIPPED Dec 22 (`#/coverage`). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
@@ -50,7 +50,8 @@ Case research
 19. Compare two cases side by side: votes, holdings, tests, cases cited by both.
 20. Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
 21. Reading list from any page: the shortest path through a doctrine, in order, with why each case matters.
-22. Issue spotter: paste facts or a paragraph, get the doctrines and leading cases it raises (in the browser, nothing sent).
+22. SHIPPED Dec 22 (#/spotter): paste facts, get the doctrines they may raise, the words that raise them, and cases. 34 of 40 fresh
+    test problems have the main issue in the first five with meaning on. Next: more patterns, a link from the article writer.
 
 Article writer
 23. SHIPPED Dec 22: statute, regulation, constitution, circuit decision, book, web and typed-in citations in Bluebook form.

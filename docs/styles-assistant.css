@@ -73,3 +73,28 @@
 .ra-semnote.warn { color: #9a6700; }
 [data-theme="dark"] .ra-semnote.warn { color: #f5d584; }
 .ra-semnote .spinner.sm { width: 14px; height: 14px; border-width: 2px; margin: 0; flex: none; }
+
+/* Issue spotter (#/spotter, app-issues.js) */
+.is-page { max-width: 860px; }
+.section:has(> .is-page) { padding-top: 22px; }
+.is-page textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); font-size: 16px; line-height: 1.5; resize: vertical; }
+.is-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 10px 0; }
+.is-bar small { color: var(--ink-3); }
+.is-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); }
+.is-note { margin: 14px 0; color: var(--ink-3); font-size: 14px; }
+#is-out h2 { margin: 26px 0 4px; }
+.is-list { list-style: none; margin: 0; padding: 0; }
+.is-item { display: flex; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.is-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--bg-sunk); border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+.is-body { min-width: 0; flex: 1; }
+.is-body h3 { margin: 0 0 2px; font-family: var(--serif); font-size: 19px; }
+.is-blurb { margin: 0 0 8px; color: var(--ink-2); font-size: 14.5px; }
+.is-why { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
+.is-why b { display: block; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.is-why q { display: block; margin: 4px 0; padding-left: 10px; border-left: 3px solid var(--line); font-family: var(--serif); font-size: 15.5px; color: var(--ink); }
+.is-cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; }
+.is-cases h4 { margin: 0 0 2px; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.is-cases ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.is-cases li { padding: 3px 0; }
+.is-cases small { color: var(--ink-3); }
+@media (max-width: 560px) { .is-item { gap: 10px; } }
