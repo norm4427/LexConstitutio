@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1989-32"]=[{"id":"tourolr-o2080","t":"Fourth Amendment","a":["William E. Hellerstein"],"j":"tourolr","v":6,"i":1,"u":"https://digitalcommons.tourolaw.edu/lawreview/vol6/iss1/4"},{"id":"tourolr-o2091","t":"First Amendment","a":["Burt Neuborne"],"j":"tourolr","v":6,"i":1,"u":"https://digitalcommons.tourolaw.edu/lawreview/vol6/iss1/6"}];

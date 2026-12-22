@@ -155,7 +155,28 @@
     ajj: 'Am. J. Juris.', slupl: 'St. Louis U. Pub. L. Rev.', pittlr: 'U. Pitt. L. Rev.', buflr: 'Buff. L. Rev.', cinlr: 'U. Cin. L. Rev.',
     trolp: 'Tex. Rev. L. & Pol.', kanlr: 'U. Kan. L. Rev.', arklr: 'Ark. L. Rev.', bulr: 'B.U. L. Rev.', stjlpp: "U. St. Thomas J.L. & Pub. Pol'y",
     houslr: 'Hous. L. Rev.', hjl: 'Harv. J. on Legis.', scer: 'Sup. Ct. Econ. Rev.', connlr: 'Conn. L. Rev.', hamjpl: 'Hamline J. Pub. L.',
-    jlpol: 'J.L. & Pol.', adminlr: 'Admin. L. Rev.', gjlpp: "Geo. J.L. & Pub. Pol'y", templr: 'Temp. L. Rev.'
+    jlpol: 'J.L. & Pol.', adminlr: 'Admin. L. Rev.', gjlpp: "Geo. J.L. & Pub. Pol'y", templr: 'Temp. L. Rev.',
+    sdlr: 'San Diego L. Rev.', urichlr: 'U. Rich. L. Rev.', oklr: 'Okla. L. Rev.', tulsalr: 'Tulsa L. Rev.', clevlr: 'Clev. St. L. Rev.',
+    sclr: 'S.C. L. Rev.', slulj: 'St. Louis U. L.J.', mercerlr: 'Mercer L. Rev.', wyolr: 'Wyo. L. Rev.', lwlr: 'Land & Water L. Rev.',
+    wyolj: 'Wyo. L.J.', sdaklr: 'S.D. L. Rev.', denvlr: 'Denv. L. Rev.', camplr: 'Campbell L. Rev.', umkclr: 'UMKC L. Rev.',
+    pslr: 'Penn St. L. Rev.', dicklr: 'Dick. L. Rev.',
+    lclr: 'Lewis & Clark L. Rev.', luclj: 'Loy. U. Chi. L.J.', ustlj: 'U. St. Thomas L.J.',
+    akronlr: 'Akron L. Rev.', montlr: 'Mont. L. Rev.', seattlelr: 'Seattle U. L. Rev.', sclaralr: 'Santa Clara L. Rev.', mainelr: 'Me. L. Rev.',
+    idaholr: 'Idaho L. Rev.', baltlr: 'U. Balt. L. Rev.', pacelr: 'Pace L. Rev.', nevlj: 'Nev. L.J.', gastlr: 'Ga. St. U. L. Rev.',
+    chaplr: 'Chap. L. Rev.', ualrlr: 'U. Ark. Little Rock L. Rev.', wislr: 'Wis. L. Rev.', novalr: 'Nova L. Rev.',
+    siulj: 'S. Ill. U. L.J.', widlj: 'Widener Commw. L. Rev.', cklr: 'Chi.-Kent L. Rev.', washulr: 'Wash. U. L. Rev.', fiulr: 'FIU L. Rev.', djglp: "Duke J. Gender L. & Pol'y",
+    mjgl: 'Mich. J. Gender & L.', jgspl: "Am. U. J. Gender Soc. Pol'y & L.", wmjowl: 'Wm. & Mary J. Race Gender & Soc. Just.',
+    bctwlj: 'B.C. Third World L.J.', hwlj: "Hastings Women's L.J.", uclawlj: "UCLA Women's L.J.", valpolr: 'Val. U. L. Rev.',
+    cjgl: 'Colum. J. Gender & L.', stjohnlr: "St. John's L. Rev.", usflr: 'U.S.F. L. Rev.', ggulr: 'Golden Gate U. L. Rev.',
+    ndaklr: 'N.D. L. Rev.', calwlr: 'Cal. W. L. Rev.', duqlr: 'Duq. L. Rev.', rrgc: 'U. Md. L.J. Race Religion Gender & Class',
+    tourolr: 'Touro L. Rev.', cjrl: 'Colum. J. Race & L.', rwulr: 'Roger Williams U. L. Rev.', hrplj: 'Hastings Race & Poverty L.J.',
+    bjcl: 'Berkeley J. Crim. L.', wnelr: 'W. New Eng. L. Rev.', aklr: 'Alaska L. Rev.', nblj: "Nat'l Black L.J.", famulr: 'Fla. A&M U. L. Rev.',
+    umasslr: 'UMass L. Rev.', stthlr: 'St. Thomas L. Rev.', memlr: 'U. Mem. L. Rev.', barrylr: 'Barry L. Rev.', hamlr: 'Hamline L. Rev.',
+    liblr: 'Liberty U. L. Rev.', mclr: 'Miss. Coll. L. Rev.', onulr: 'Ohio N.U. L. Rev.', niulr: 'N. Ill. U. L. Rev.',
+    nylsjhr: 'N.Y.L. Sch. J. Hum. Rts.', nccelr: 'N.C. Cent. L. Rev.', daylr: 'U. Dayton L. Rev.', cardwlj: 'Cardozo J. Equal Rts. & Soc. Just.',
+    bufwlj: "Buff. J. Gender L. & Soc. Pol'y", wlcrsj: 'Wash. & Lee J.C.R. & Soc. Just.', cunylr: 'CUNY L. Rev.', nylslr: 'N.Y.L. Sch. L. Rev.',
+    unhlr: 'U.N.H. L. Rev.', stmarylj: "St. Mary's L.J.", txweslr: 'Tex. Wesleyan L. Rev.', tamulr: 'Tex. A&M L. Rev.', udclr: 'UDC L. Rev.',
+    antiochlj: 'Antioch L.J.', conlj: 'Seton Hall Const. L.J.', tennlr: 'Tenn. L. Rev.'
   };
   const WORDS = {
     Law: 'L.', Review: 'Rev.', Journal: 'J.', Quarterly: 'Q.', University: 'U.', American: 'Am.', Political: 'Pol.', Politics: 'Pol.',
@@ -189,8 +210,14 @@
     }
     return out.join(' ').replace(/ L\. Rev$/, ' L. Rev.');
   }
-  function journal(id, name, siteAbbr) {
+  /* One journal under successive names: [first volume of the name, name]. A third entry asks the reader to check the name. */
+  const BY_VOL = {
+    mcgeorgelr: [[47, 'U. Pac. L. Rev.'], [0, 'McGeorge L. Rev.']], wmitlr: [[42, 'Mitchell Hamline L. Rev.'], [0, 'Wm. Mitchell L. Rev.']],
+    jmarlr: [[53, 'UIC L. Rev.', 1], [0, 'J. Marshall L. Rev.']]
+  };
+  function journal(id, name, siteAbbr, vol) {
     if (siteAbbr) return { jn: siteAbbr, warn: '' };
+    if (BY_VOL[id]) { const r = BY_VOL[id].find(x => (+vol || 0) >= x[0]); return { jn: r[1], warn: r[2] || !+vol ? 'journal' : '' }; }
     if (HAND[id]) return { jn: HAND[id], warn: '' };
     let n = String(name || '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
     if (!n) return { jn: '', warn: 'journal' };
