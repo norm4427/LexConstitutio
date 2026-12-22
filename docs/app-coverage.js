@@ -38,7 +38,7 @@
           ${Object.keys(CIR).filter(k => D.ca[k]).map(k => { const m = D.ca[k]; return `<tr><th scope="row"><a href="#/circuits/${k}">${CIR[k]}</a></th>${early.length ? cell(early.reduce((a, d) => a + (m[d] || 0), 0)) : ''}${late.map(d => cell(m[d] || 0)).join('')}<td class="num"><b>${fmt(tot(m))}</b></td></tr>`; }).join('')}</tbody></table></div>
 
         <h2>Court of Federal Claims</h2>
-        <p class="muted-line">Every <a href="#/federal-claims">opinion in a civil case</a> since 2014, without the vaccine injury cases. A few that were filed as poor scans open the official PDF instead.</p>
+        <p class="muted-line">Every <a href="#/federal-claims">opinion in a civil case</a> since 2014, and most of those published before then, back to the Court of Claims in 1863. Vaccine injury cases and one-line orders are left out. Before 2014, subjects are marked only for takings, tax and tribal cases.</p>
 
         <h2>State courts</h2>
         <p class="muted-line">${D.st.length} courts. Every decision was read, and those on a constitutional question are here.${when('state-courts') ? ` Updated ${esc(when('state-courts'))}.` : ''}</p>

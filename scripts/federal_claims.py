@@ -9,7 +9,7 @@ Source: GovInfo's USCOURTS collection, court "cofc", 2014 on (U.S. government wo
 and /profiles/). The vaccine cases (case type "vv", mostly awards by special masters) are left out. Kept in data/raw/claims/:
     records.json          {package: [last changed, suit code, suit, title, docket, [[part, docket entry, date]]]}
     read/<package>-<part>.json.gz   {p: items, f: footnotes, s: scanned} as build_bia.parse gives them
-    appeals.json          {Federal Circuit id: [[this court's dockets], how it ended]}
+    appealed.json         {Federal Circuit id: [[this court's dockets], how it ended, [the citations of this court in it]]}
 Needs poppler and, for the few opinions filed as pictures, tesseract. .github/workflows/federal-claims.yml runs all of it every week.
 
 Output, data/raw/claims-out/: the files scripts/build_bia.py describes, with an id "<year>-<docket>-<part>" and years in place of
@@ -17,18 +17,20 @@ volumes. Rows end with the citation and [subjects]; a text also has ap: [[addres
 other opinions). The subject is the "nature of suit" the plaintiff chose when filing, so a takings question can also come up in a
 contract or "other" case: those whose text discusses one at length are marked "Takings > Raised in another kind of case".
 """
-import collections, datetime, glob, gzip, html, json, multiprocessing, os, re, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
+import collections, datetime, glob, gzip, html, json, multiprocessing, os, re, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from build_bia import Links, parse, squash, supreme, title, upload
+from claims_older import party
 from text_check import check as measure
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'claims')
 OUT = os.path.join(ROOT, 'data', 'raw', 'claims-out')
+OLDER = os.path.join(ROOT, 'data', 'raw', 'claims-older')
 GOV = 'https://www.govinfo.gov/'
 R2 = 'https://opinions.lexconstitutio.com/circuit/op/cafc/'
-CITE = r'(?<![\d-])(\d{1,3})\s*(Fed\.\s?Cl\.\s*\d{1,4})(?!\d)'
+CITE = r'(?<![\d-])(\d{1,3})\s*((?:Fed\.\s?Cl\.|Cl\.\s?Ct\.|Ct\.\s?Cl\.|C\.\s?Cls\.)\s*\d{1,4})(?!\d)'
 HEAD = re.compile(r'^\s*Case:? \d:\d\d-\w\w-\d+')        # the filing stamp at the top of every page
 
 
@@ -163,10 +165,10 @@ def fetch(limit=330 * 60):
 
 
 def circuit():
-    """The Federal Circuit's decisions on this site since 2014 with the United States as a party."""
+    """The Federal Circuit's decisions on this site since 2010 with the United States as a party."""
     out = []
     for p in sorted(glob.glob(os.path.join(ROOT, 'docs', 'data', 'circuit-index', 'cafc-20[12]*.js'))):
-        if p[-7:-3] < '2014':
+        if p[-7:-3] < '2010':
             continue
         with open(p, encoding='utf-8') as f:
             s = f.read()
@@ -180,7 +182,7 @@ END = re.compile(r'\b(AFFIRMED|REVERSED|VACATED|DISMISSED|REMANDED)\b')
 def appeals():
     """What each of those decisions says it reviews ("Appeal from the United States Court of Federal Claims in No. 1:18-cv-00178-PEC")
     and the ending printed in capitals after its last paragraph."""
-    got = load('appeals.json', {})
+    got = load('appealed.json', {})
     todo = [r for r in circuit() if str(r['i']) not in got]
 
     def one(r):
@@ -192,16 +194,18 @@ def appeals():
         ops = json.loads(s)['ops']
         text = [p[0] for p in ops[0]['p']] if ops else []
         m = re.search(r'Court\s+of\s+Federal\s+Claims\s+in\s+Nos?\.\s*([^·]{5,900}?)(?:,?\s+(?:Senior |Chief )*Judge|$)', ' '.join(text[:14]))
-        dk = sorted({f'{int(a):02d}-{int(b)}' for a, b in re.findall(r'\b\d:(\d\d)-[a-z]{2}-(\d{3,5})', m.group(1))}) if m else []
+        dk = sorted({f'{int(a):02d}-{int(b)}' for a, b in re.findall(r'\b(\d\d)-[a-z]{2}-(\d{1,5})', m.group(1), re.I)}) if m else []
         loud = [t for t in text[-12:] if t.upper() == t and re.search('[A-Z]{3}', t) and len(t) < 160 and not re.search(r'\bCOSTS?\b', t)]
         how = ' '.join(loud) if any(END.search(t) for t in loud) and len(loud) < 4 else ''
         k = END.search(how)
-        return str(r['i']), [dk, squash(how[k.start():].split('APPENDIX')[0].replace('·', ' ')).rstrip('.') if k else '']
+        whole = ' '.join(text)
+        below = sorted({squash(f'{a} Fed. Cl. {b}') for a, b in re.findall(r'(?<![\d-])(\d{1,3})\s*Fed\.\s?Cl\.\s*(\d{1,4})(?!\d)', whole)}) if re.search(r'Court\s+of\s+Federal\s+Claims', whole[:5000]) else []
+        return str(r['i']), [dk, squash(how[k.start():].split('APPENDIX')[0].replace('·', ' ')).rstrip('.') if k else '', below]
     with ThreadPoolExecutor(8) as ex:
         for x in ex.map(one, todo):
             if x:
                 got[x[0]] = x[1]
-    dump(os.path.join(RAW, 'appeals.json'), got)
+    dump(os.path.join(RAW, 'appealed.json'), got)
     print(len(todo), 'Federal Circuit decisions read;', sum(bool(v[0]) for v in got.values()), 'review this court')
 
 
@@ -391,7 +395,56 @@ TAKING = re.compile(r'\b(?:just compensation|[Tt]akings? (?:[Cc]lause|claims?|ca
 class Own(Links):
     """Only a citation to an opinion's first page is linked: a page in between may belong to an opinion that isn't here."""
     def place(self, v, p):
-        return self.dec(int(v), int(re.search(r'(\d+)$', p).group(1)), True)
+        return self.dec(volume(v, p), int(re.search(r'(\d+)$', p).group(1)), True)
+
+
+def volume(v, series):
+    """One number for a volume of any of the court's three reporters"""
+    return int(v) + (0 if series[0] == 'F' else 1000 if re.match(r'Cl', series) else 2000)
+
+
+KEPT = {5: 1970, 10: 1960, 26: 1955, 28: 1950, 37: 1965, 42: 1970}      # titles whose section numbers have held since then
+
+
+def finish_older(year):
+    """Writes the texts of a year before 2014 -> {id: the opinions it cites}, [those too garbled to show]"""
+    with open(os.path.join(OLDER, 't', year + '.json'), encoding='utf-8') as f:
+        T = json.load(f)
+    L, y, got, poor = _L[0], int(year), {}, []
+    for k, t in T.items():
+        full = ' '.join(plain(x[1]) for x in t['p'])
+        if measure(full[:20000])['rate'] > 7:
+            poor.append(k)
+            continue
+        cited, out, last = [], [], 0
+
+        def mark(runs):
+            return [p[1] if p[0].startswith('c:') and y < KEPT.get(int(p[0][2:].split('/')[0]), 1995) else p for p in L.mark(runs, y, k, cited)]
+        for kind, runs, page in t['p']:
+            pcs = mark(runs)
+            if pcs:
+                out.append(['h', pcs] if kind == 'h' else ['p', pcs, page if page != last else 0, 1 if kind == 'q' else 0])
+                last = page if kind != 'h' else last
+        got[k] = list(dict.fromkeys(cited))
+        write(f'tx/{k}.json', {'p': out, 'f': [n for n in map(mark, t['f']) if n], 'cites': got[k], 'scan': 4})
+    return got, poor
+
+
+def write(name, obj):
+    p = os.path.join(OUT, name)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
+
+
+def complete(a):
+    """Adds to an opinion's file what the others say of it"""
+    key, more = a
+    p = os.path.join(OUT, 'tx', key + '.json')
+    with open(p, encoding='utf-8') as f:
+        t = json.load(f)
+    t.update(more)
+    write(f'tx/{key}.json', t)
 
 
 _L = []
@@ -421,8 +474,11 @@ def finish(a):
 
 def main():
     check = '--check' in sys.argv
-    recs, ap = load('records.json', {}), load('appeals.json', {})
-    cites = load('cites.json', {})                       # {"<docket>|<date>": "126 Fed. Cl. 1"}, from CourtListener
+    recs, ap = load('records.json', {}), load('appealed.json', {})
+    with open(os.path.join(OLDER, 'rows.json'), encoding='utf-8') as f:
+        before = [dict(zip(('id', 'name', 'by', 'day', 'dk', 'cites', 'sub'), r)) for r in json.load(f)]
+    with open(os.path.join(OLDER, 'cites.json'), encoding='utf-8') as f:
+        cites = json.load(f)
     rows, none, away = [], [], 0
     for k, (_, code, suit, name, docket, parts) in sorted(recs.items()):
         m = re.match(r'\d+:(\d\d)-([a-z]+)-(\d+)', docket)
@@ -453,7 +509,12 @@ def main():
     for r in rows:
         m = re.match(r'(\d+) Fed\. Cl\. (\d+)$', r['cite'])
         r['v'], r['p'] = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
-    L = Own([r for r in rows if r['v']], supreme(), CITE, 2013)
+    for r in before:
+        m = re.match(r'(\d+) (\D+) (\d+)$', r['cites'][0])
+        r['v'], r['p'] = (volume(m.group(1), m.group(2)), int(m.group(3))) if m else (0, 0)
+        r.update(y=int(r['day'][:4]), show=r['cites'][0] or r['cites'][1] or 'No. ' + r['dk'], did='', after=None, rep=None)
+    pages = collections.Counter((r['v'], r['p']) for r in rows + before)       # two short decisions can start on one page
+    L = Own([r for r in rows + before if r['v'] and pages[r['v'], r['p']] == 1], supreme(), CITE, 2013)
     texts, by, scans, uncut = {}, collections.defaultdict(list), 0, 0
     case = collections.defaultdict(list)
     for r in rows:
@@ -481,50 +542,86 @@ def main():
             texts[r['id']] = t
             for c in t['cites']:
                 by[c].append(r['id'])
-    up = collections.defaultdict(list)
+        shutil.rmtree(os.path.join(OUT, 'tx'), ignore_errors=True)
+        got = {}
+        for g, poor in pool.imap_unordered(finish_older, sorted({r['id'][:4] for r in before}, reverse=True)):
+            got.update(g)
+            none += poor
+    for r in before:
+        for c in got.get(r['id'], []):
+            by[c].append(r['id'])
+    days = {r['id']: r['day'] for r in rows + before}
+    for c in by:
+        by[c].sort(key=lambda k: days[k])
+    # a case's other opinions: the same docket and the same first party
+    group = collections.defaultdict(list)
+    for r in before + rows:
+        for d in set(re.findall(r'\b(?:\d{1,3}-\d{1,4}|\d{4,6}|[A-Z]-\d{1,4})', r['dk'])):
+            group['-'.join(str(int(x)) if x.isdigit() else x for x in d.split('-')), party(r['name'])].append(r)
+    same = collections.defaultdict(set)
+    for rs in group.values():
+        for r in rs:
+            same[r['id']].update(x['id'] for x in rs if x is not r and abs(x['y'] - r['y']) < 25)
+    up, starts = collections.defaultdict(list), collections.defaultdict(list)
+    for r in before + rows:
+        if r['v']:
+            starts[r['show'] if 'cites' in r else r['cite']].append(r)
     for c in sorted(circuit(), key=lambda c: c['d']):
-        dks, how = ap.get(str(c['i']), [[], ''])
+        dks, how, below = ap.get(str(c['i']), [[], '', []])
+        x = [f"#/circuit/cafc/{c['d'][:4]}/{c['i']}", c['n'], c['c'], c['d'], how.capitalize()]
         for d in dks:
-            up[d].append([f"#/circuit/cafc/{c['d'][:4]}/{c['i']}", c['n'], c['c'], c['d'], how.capitalize()])
+            up[d].append(x)
+        for r in (r for b in below for r in starts[b]):       # the same party, and a citation of the opinion it appealed from
+            if party(r['name']) == party(c['n']) and 0 <= int(c['d'][:4]) - r['y'] < 4 and r['day'] < c['d'] and r['dk'] not in dks:
+                up[r['id']].append(x)
     print(len(rows), 'opinions in', len(case), 'cases;', len(texts), 'with text,', scans, 'of them scans;', len(none), 'without;', uncut, 'with the caption left in;',
           sum(r['rep'] is None for r in rows), 'not marked reported or unreported;', sum(not r['by'] for r in rows), 'without a judge;', sum(bool(r['v']) for r in rows), 'with a reporter citation;',
           sum(len(t['cites']) for t in texts.values()), 'links between opinions;', sum(d in up for d in case), 'cases with an appeal here;', sum(bool(r['after']) for r in rows), 'marked reversed, vacated or affirmed by the clerk;', away, 'orders of other courts left out')
-    print(collections.Counter(s for r in rows for s in r['sub'][-1:] if s.startswith('Takings')))
+    print(len(before), 'older opinions;', len(got), 'with text;', sum(map(len, got.values())), 'links from them;', sum(r['id'] in up for r in before), 'with an appeal here;', sum(map(bool, same.values())), 'with others in the same case')
+    print(collections.Counter(s for r in rows + before for s in r['sub'] if s.startswith('Takings')))
     if check:
         return rows, texts, none
-    if len(rows) < 5700 or len(texts) < 0.93 * len(rows):
+    if len(rows) < 5700 or len(texts) < 0.93 * len(rows) or len(before) < 22000 or len(got) < 0.98 * len(before):
         raise SystemExit('fewer opinions than expected: not publishing')
 
-    def write(name, obj):
-        p = os.path.join(OUT, name)
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, 'w', encoding='utf-8', newline='\n') as f:
-            json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
     kind = {1: 'Reported', 0: 'Unreported', None: ''}
     years, order = collections.defaultdict(list), []
     for r in rows:
         years[r['y']].append(r)
         r['show'] = r['cite'] or 'No. ' + r['dk']
         order += r['sub']
-    for y, rs in years.items():
-        write(f'v/{y}.json', [[r['id'], r['name'], r['by'], y, r['dk'], r['url'], [r['did']] if r['did'] else [], [[r['after'][0], '']] if r['after'] else [], len(by[r['id']]), 1 if r['id'] in texts else 0,
-                              r['day'], kind[r['rep']], '', r['show'], r['sub']] for r in rs])
+    for r in before:
+        years[r['y']].append(r)
+        order += r['sub']
+    whole = []
+    for y, rs in sorted(years.items()):                      # an older opinion's address on CourtListener follows from its id
+        rs.sort(key=lambda r: (r['day'], r['id']))
+        whole.append([[r['id'], r['name'], r['by'], y, r['dk'], r.get('url', ''), [r['did']] if r['did'] else [], [[r['after'][0], '']] if r['after'] else [], len(by[r['id']]), 1 if r['id'] in texts or r['id'] in got else 0,
+                       r['day'], r['cites'][1] if 'cites' in r and r['cites'][0] else kind[r['rep']], '', r['show'], r['sub']] for r in rs])
+        write(f'v/{y}.json', whole[-1])
+    write('v/all.json', [r for rs in whole for r in rs])
+    names = {r['id']: [r['name'], r['by'], r['day'], r['show'], ''] for r in rows + before}
+
+    def ties(r, cited):
+        kin = sorted(same[r['id']] | {x['id'] for x in case.get(r['dk'], []) if x['id'] != r['id']}, key=lambda k: (days[k], k))
+        return {'by': by[r['id']], 'ap': up.get(r['id'], []) + (up.get(r['dk'], []) if 'cites' not in r or r['y'] > 2005 else []), 'same': kin, 'n': {k: names[k] for k in [*by[r['id']], *cited, *kin]}}
     for r in rows:
         t = texts.get(r['id'])
         if t:
             if r['after']:
                 t['later'] = [f"{r['after'][0].capitalize()} by the Federal Circuit" + (f", mandate of {r['after'][1]}" if r['after'][1] else '')]
-            t['by'] = by[r['id']]
-            t['ap'] = up.get(r['dk'], [])
-            t['same'] = [x['id'] for x in case[r['dk']] if x['id'] != r['id']]
+            t.update(ties(r, t['cites']))
             write(f"tx/{r['id']}.json", t)
-    write('names.json', {r['id']: [r['name'], r['by'], r['day'], r['show'], ''] for r in rows})
+    with multiprocessing.get_context('fork').Pool() as pool:
+        for _ in pool.imap_unordered(complete, ((r['id'], ties(r, got[r['id']])) for r in before if r['id'] in got), 100):
+            pass
+    write('names.json', names)
     n = collections.Counter(order)
     first = ['Takings', 'Bid protests', 'Contracts', 'Tax', 'Military pay', 'Civilian pay', 'Tribal claims', 'Patents and copyright', 'Unjust conviction', 'Spent nuclear fuel', 'Other claims']
     with open(os.path.join(RAW, 'got.txt')) as f:
-        write('index.json', {'got': f.read().strip(), 'total': len(rows), 'texts': len(texts), 'vols': [[y, len(rs), y, y] for y, rs in sorted(years.items())],
+        write('index.json', {'got': f.read().strip(), 'total': len(rows) + len(before), 'texts': len(texts) + len(got), 'all': 1, 'vols': [[y, len(rs), y, y] for y, rs in sorted(years.items())],
                              'subjects': sorted(n, key=lambda s: (first.index(s.split(' › ')[0]), s.endswith('Other'), 'another kind' in s, -n[s])),
-                             'takings': sum(any(s.startswith('Takings') for s in r['sub']) for r in rows)})
+                             'takings': sum(any(s.startswith('Takings') for s in r['sub']) for r in rows + before)})
 
 
 if __name__ == '__main__':
