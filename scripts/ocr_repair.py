@@ -571,8 +571,18 @@ def apply_fixes(doc, rows):
         rs = at.get((part, pi))
         if not rs:
             continue
+        rs = sorted(rs, key=lambda r: r[3])
+        done = fresh = shift = 0                 # a repaired paragraph can hold an old spelling again by chance ("tha" in "that"): leave it
+        for r in rs:
+            was, now = p[0].startswith(r[4], r[3]), p[0].startswith(r[5], r[3] + shift)
+            if was and now:                      # the longer spelling is the one that is there
+                was, now = len(r[4]) > len(r[5]), len(r[5]) > len(r[4])
+            fresh, done = fresh + was, done + now
+            shift += len(r[5]) - len(r[4])
+        if done > fresh or not fresh:
+            continue
         ed, end = [], -1
-        for r in sorted(rs, key=lambda r: r[3]):
+        for r in rs:
             s, old, new = r[3], r[4], r[5]
             if s < end or p[0][s:s + len(old)] != old:
                 continue

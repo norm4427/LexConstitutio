@@ -1,13 +1,14 @@
 """Rebuild or repair the Supreme Court opinion files on R2, from GitHub Actions (.github/workflows/opinion-text.yml), which holds the
 upload keys. Only files whose text changed are uploaded.
 
-    python scripts/opinion_text_job.py [--slip] [--repair] [--circuit] [--upload]
+    python scripts/opinion_text_job.py [--slip] [--repair] [--circuit] [--upload] [--restore NAME/TIME]
 
   --slip     read the 2014-on opinions again from the Court's PDFs (build_opinions_slip.py, pdf_layout.py)
   --repair   apply the checked scan repairs in data/ocr/ (ocr_repair.py) to the older opinions, read the long s of the 1790s (long_s.py), and take
              the Supreme Court Reporter's page numbers out of U.S. Reports paging (page_marks.py)
   --circuit  repair bracketed letters and cut words in the courts of appeals opinions (circuit_text_fix.py)
   --upload   copy the files it replaces to backup/scotus-op/<time>/ on R2, then put the changed files up; without it the run only reports and leaves samples in data/raw/changed
+  --restore  first put back the files of one backup, e.g. scotus-op/20261222-110512
 
 The search inside opinions follows with the "Opinion-text index" workflow (optext_job.py).
 """
@@ -107,6 +108,12 @@ def main():
     os.chdir(ROOT)
     shutil.rmtree(CHANGED, ignore_errors=True)
     os.makedirs(CHANGED)
+    if '--restore' in sys.argv and '--upload' in sys.argv:
+        name = sys.argv[sys.argv.index('--restore') + 1]
+        remote = {'scotus-op': REMOTE, 'circuit-op': CIRCUIT_REMOTE}[name.split('/')[0]]
+        if name.count('/') != 1 or not name.split('/')[1]:
+            sys.exit('--restore takes one backup, such as scotus-op/20261222-110512')
+        run('rclone', 'copy', f'r2:opinions/backup/{name}', remote, '--ignore-times', '--s3-no-check-bucket', '--transfers', '48', '--checkers', '48')
     if {'--slip', '--repair'} & set(sys.argv):
         before = pull(REMOTE, OPS, 13000)
         if '--slip' in sys.argv:
