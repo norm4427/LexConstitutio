@@ -8,6 +8,8 @@
      node scripts/search_eval.js --tune          look for better ranking weights (coordinate ascent; prints, changes nothing)
      node scripts/search_eval.js --check         check that the page and the builder split text into the same words
      node scripts/search_eval.js -q "some query" print the results for one query
+     node scripts/search_eval.js --recall        connector searches of opinion text against reading the opinions themselves:
+                                                 none that matches may be missing (reads the published word index; needs the network)
 
    Metrics: MRR and success at 1 and 5 for the record each query means, nDCG at 10 with the other good answers, how
    often the best guess is that record, and how often a best guess is wrong. Runs in Node with no packages. */
@@ -151,7 +153,58 @@ print(json.dumps([b.words(s) for s in json.load(sys.stdin)]))`], { input: JSON.s
   console.log(`full text: ${n} queries  MRR ${(rr / n).toFixed(3)}  S@1 ${(s1 / n).toFixed(3)}  S@5 ${(s5 / n).toFixed(3)}`);
 }
 
+/* ---- recall of connector searches (LexText.bool): scripts/search_recall_queries.json, checked by reading every Supreme Court
+   opinion here (docs/data/op, and every fifth of data/raw/op_cache when the build left it) with the page's own reader.
+   A search the page calls exact may not miss an opinion; one whose list is exact may not hold a wrong one either. */
+async function recall() {
+  const cache = path.join(ROOT, 'data/raw/search_recall');
+  fs.mkdirSync(cache, { recursive: true });
+  const ctx = makeEnv(path.join(DOCS, 'app-search.js')), local = ctx.LexCore.loadScriptOnce;
+  ctx.atob = atob;
+  ctx.LexCore.loadScriptOnce = src => {
+    if (!/^https:/.test(src)) return local(src);
+    const f = path.join(cache, src.split('/').slice(-2).join('_').replace(/[^\w.-]/g, '_') + '-' + src.split('/').slice(-3)[0].slice(-13));
+    if (!fs.existsSync(f)) try { cp.execFileSync('curl', ['-sSf', '--compressed', '--retry', '3', '-o', f, src]); } catch (e) { return Promise.reject(new Error('load ' + src)); }
+    vm.runInContext(fs.readFileSync(f, 'utf8'), ctx); return Promise.resolve();
+  };
+  ctx.lcUrl = p => p;
+  for (const f of ['app-boolean.js', 'app-search-text.js']) vm.runInContext(fs.readFileSync(path.join(DOCS, f), 'utf8'), ctx, { filename: f });
+  const X = ctx.LexText, B = ctx.LexBool, dirs = [[path.join(DOCS, 'data/op'), 1], [path.join(ROOT, 'data/raw/op_cache'), 5]], texts = new Map(), heads = new Map();
+  for (const [dir, step] of dirs) if (fs.existsSync(dir)) fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort().forEach((f, i) => {
+    if (i % step) return;
+    const id = f.slice(0, -3).replace('_', '/');
+    if (texts.has(id)) return;
+    ctx.OPINIONS = {};
+    vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx);
+    if (!ctx.OPINIONS[id]) return;
+    texts.set(id, X._debug.units(ctx.OPINIONS[id], {}).map(u => u.t));
+    heads.set(id, ctx.OPINIONS[id].ops.flatMap(o => [o.a || '', ...o.p.slice(0, 2).map(x => x[0])]));
+  });
+  await X.ensure();
+  const built = new Set();   // the opinions the index holds: a newer file isn't a miss
+  for (let b = 0; b * ctx.OPTEXT_META.block < ctx.OPTEXT_META.counts.scotus; b++) {
+    await ctx.LexCore.loadScriptOnce(ctx.OPTEXT_META.base + 'd-' + b + '.js');
+    for (const r of ctx.LT_D[b]) if (r && r[2] === 0) built.add(r[3]);
+  }
+  for (const id of [...texts.keys()]) if (!built.has(id)) texts.delete(id);
+  console.log(`${texts.size} opinions read; index of ${ctx.OPTEXT_META.built}`);
+  let bad = 0;
+  for (const q of JSON.parse(fs.readFileSync(path.join(__dirname, 'search_recall_queries.json'), 'utf8')).queries) {
+    const ast = B.parse(q), want = [...texts].filter(([, us]) => B.locate(ast, us)).map(([id]) => id), t0 = Date.now();
+    const H = await X.bool(ast, { limit: 500, filters: { court: 'scotus' } }), got = new Set((H.list || []).map(c => c.id));
+    while (H.more && H.more()) for (const c of await H.next()) got.add(c.id);
+    const missed = want.filter(id => !got.has(id)), extra = [];
+    // the index also holds the words of an opinion's heading ("delivered the opinion of the Court"), which the reader leaves out
+    if (H.exact) for (const id of got) if (texts.has(id) && !want.includes(id) && !B.locate(ast, heads.get(id).concat(texts.get(id)))) extra.push(id);
+    const label = !H.list ? 'no list' : H.exact ? 'exact' : H.whole ? 'complete' : 'approximate', fail = extra.length || missed.length && H.whole;
+    if (fail || !H.list) bad++;
+    console.log(`${fail || !H.list ? 'FAIL' : 'ok  '} ${q.padEnd(44)} ${label.padEnd(11)} found ${want.length - missed.length} of ${want.length}${extra.length ? `, ${extra.length} that don't match` : ''}  ${Date.now() - t0} ms${fail ? '  ' + missed.concat(extra).slice(0, 4).join(' ') : ''}`);
+  }
+  if (bad) { console.log(`${bad} failed`); process.exit(1); }
+}
+
 (async () => {
+  if (has('--recall')) return recall();
   if (has('--ft') || has('--ftcheck') || has('--ftset')) return fulltext();
   const file = val('--file') || path.join(DOCS, 'app-search.js');
   const ctx = makeEnv(file), L = ctx.LexSmart;

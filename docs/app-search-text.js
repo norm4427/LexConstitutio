@@ -753,6 +753,6 @@
     return items;
   }
 
-  window.LexText = { types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list, get UC() { return UC; }, ulist },
+  window.LexText = { types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, units, get FT() { return FT; }, list, get UC() { return UC; }, ulist },
     code: { search: codeSearch, snippets: codeSnippets, ensure: codeEnsure } };
 })();
