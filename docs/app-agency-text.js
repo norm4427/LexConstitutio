@@ -1,11 +1,14 @@
 /* Statutes > Agency decisions, the collections with full text. Called by app-agency.js.
      bia   Immigration: precedent decisions of the Board of Immigration Appeals and the Attorney General (I&N Dec.)
      flra  Federal employees: decisions of the Federal Labor Relations Authority (on hold: no tab leads to it yet)
-   Routes: #/code/agency/<bia|flra|mspb|ptab>[?v=<volume>&q=<name, citation or words>], #/code/agency/<bia|flra|mspb|ptab>/<volume>-<page>[?p=<printed page>]
+   Routes: #/code/agency/<bia|flra|mspb|ptab|oshrc|eab>[?v=<volume>&q=<name, citation or words>], #/code/agency/<bia|flra|mspb|ptab|oshrc|eab>/<volume>-<page>[?p=<printed page>]
      ptab  Patents: precedential and informative decisions of the Patent Trial and Appeal Board, all in v/all.json, with subjects
+     eab   Environment: published decisions of the EPA's Environmental Appeals Board (E.A.D.), with court review
+     oshrc Workplace safety: decisions of the Occupational Safety and Health Review Commission, by year
      mspb  Federal jobs: precedential decisions of the Merit Systems Protection Board, by year; an id is <year>-<document number>
-   Data on the R2 mirror, agency/<bia|flra|mspb|ptab>/: index.json, names.json, v/<volume>.json, tx/<id>.json, built by scripts/build_bia.py,
-   scripts/build_flra.py, scripts/mspb_decisions.py and scripts/ptab_decisions.py. */
+   Data on the R2 mirror, agency/<bia|flra|mspb|ptab|oshrc|eab>/: index.json, names.json, v/<volume>.json, tx/<id>.json, built by scripts/build_bia.py,
+   scripts/build_flra.py, scripts/mspb_decisions.py, scripts/ptab_decisions.py, scripts/oshrc_decisions.py and
+   scripts/eab_decisions.py. */
 (function () {
   'use strict';
   const C = window.LexCore;
@@ -31,7 +34,17 @@
       intro: n => `Find and read the ${n} decisions the Patent Trial and Appeal Board has marked precedential or informative, by subject, party or case number. Precedential decisions bind the Board.`,
       hint: 'A party, a case number, or words', rx: /(?!)/, name: n => n, who: b => b, paren: r => `P.T.A.B. ${r[3]}`,
       no: r => r[11] ? `designated ${day(r[11])}` : '', site: 'uspto.gov', file: 'Official PDF',
-      later: "The descriptions are the Office's own. This page doesn't show later history: the Federal Circuit may have reviewed a decision, and the Office can withdraw a designation." }
+      later: "The descriptions are the Office's own. This page doesn't show later history: the Federal Circuit may have reviewed a decision, and the Office can withdraw a designation." },
+    eab: { tab: 'Environment', title: 'Environmental appeals decisions', rep: 'E.A.D.', home: 'https://yosemite.epa.gov/oa/EAB_Web_Docket.nsf/Board+Decisions?OpenPage', by: 'U.S. Environmental Protection Agency, Environmental Appeals Board',
+      intro: n => `Find and read ${n} published decisions of the EPA's Environmental Appeals Board on permits and penalties under the Clean Air Act, the Clean Water Act and other environmental laws.`,
+      hint: 'A name, 19 E.A.D. 231, or a statute', rx: /(\d{1,2})\s*E\.?\s?A\.?\s?D\.?\s*(?:at\s*)?(\d{1,4})/i, name: n => n, who: b => b, paren: r => `E.A.B. ${r[3]}`,
+      no: r => r[4] ? 'Appeal ' + r[4] : '', site: 'epa.gov', file: "Board's page and PDF",
+      later: "Court review is shown as the Board lists it. This page doesn't show whether the Board later changed course." },
+    oshrc: { tab: 'Workplace safety', title: 'Workplace safety decisions', years: true, home: 'https://www.oshrc.gov/decisions/', by: 'U.S. Occupational Safety and Health Review Commission',
+      intro: n => `Find and read ${n} decisions of the Occupational Safety and Health Review Commission, which hears employers' challenges to OSHA citations. Most date from 1972 to 1992.`,
+      hint: 'A company or a docket number', rx: /(?!)/, name: n => n, who: b => b === 'Judge' ? 'Administrative law judge' : b, paren: r => `O.S.H.R.C. ${r[3]}`,
+      no: () => '', site: 'oshrc.gov', file: "Commission's copy", scan: "The Commission's web copy lost its line breaks and some punctuation. Spaces, marks and paragraphs were restored here by software and can be wrong, so check a quotation against the Commission's copy.",
+      later: "This page doesn't show later history: a court of appeals may have reviewed a decision, and the Commission may have overruled it." }
   };
   let K = SETS.bia, ROOT, R2, HOME;   // the collection being shown
   const got = {};
@@ -68,7 +81,7 @@
   function viewList(head, tabs, params) {
     index().then(I => {
       const vols = I.vols.slice().sort((a, b) => b[0] - a[0]), q = (params.get('q') || '').trim();
-      const v = +params.get('v') || (q || K.one ? 0 : vols[0][0]), sub = I.subjects ? params.get('s') || '' : '';
+      const v = +params.get('v') || (q || K.one ? 0 : (vols.find(x => x[1] >= 20) || vols[0])[0]), sub = I.subjects ? params.get('s') || '' : '';
       app.innerHTML = `<div class="fade-in">${head(crumbs(`<span>${K.tab}</span>`), K.title,
           K.intro(fmt(I.total)))}
         <section class="section fr-wrap">${tabs(K.id)}
@@ -149,7 +162,9 @@
           <section class="section" style="padding-top:20px">
             <p class="muted-line"><span>${by ? esc(who(by)) + ' · ' : ''}${esc(r[10] ? day(r[10]) : y)}${no ? ` · ${esc(no)}` : ''} · <a href="${esc(url)}" target="_blank" rel="noopener">${K.file} ↗</a>${r[12] ? ` · <a href="${esc(r[12])}" target="_blank" rel="noopener">Digest ↗</a>` : ''}</span></p>
             ${treat.length ? `<div class="agd-later"><b>Later treatment</b><ul>${later(treat, N)}</ul></div>` : ''}
-            ${T.scan ? `<p class="muted-line"><span>${T.scan === 2 ? 'The paragraph breaks here are not the original ones, and older decisions have some misread letters.' : 'This text was read by software from a scan of the printed page and has some misread letters.'} Quote from the official PDF.</span></p>` : ''}
+            ${T.later && T.later.length ? `<div class="agd-later"><b>Court review</b><ul>${T.later.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+            ${r[14] || K.rep !== 'E.A.D.' ? '' : `<p class="muted-line"><span>${esc(notes[0] || '')}</span></p>`}
+            ${T.scan === 3 ? `<p class="muted-line"><span>${K.scan}</span></p>` : T.scan ? `<p class="muted-line"><span>${T.scan === 2 ? 'The paragraph breaks here are not the original ones, and older decisions have some misread letters.' : 'This text was read by software from a scan of the printed page and has some misread letters.'} Quote from the official PDF.</span></p>` : ''}
             ${list('Decisions that cite this one', T.by.slice().reverse())}${list('Decisions this one cites', T.cites)}
             ${r[14] ? `${r[14].length ? `<p class="muted-line"><span>${r[14].map(x => `<a href="${ROOT}?s=${encodeURIComponent(x)}">${esc(x)}</a>`).join(' · ')}</span></p>` : ''}${has ? notes.map(x => `<p class="ag-dig agd-note">${esc(x)}</p>`).join('') : ''}` : ''}
             <div class="usc-text">${has ? body(T.p) : `${notes.map(x => `<p class="usc-b">${esc(x)}</p>`).join('')}<p class="usc-b"><a href="${esc(url)}" target="_blank" rel="noopener">Read the full decision at ${K.site} ↗</a></p>`}
