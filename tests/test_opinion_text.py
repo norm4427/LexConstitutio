@@ -48,4 +48,14 @@ assert S.open_runs('equality ofthe states under theConstitution in thecourts and
 import text_check as T  # noqa: E402
 assert not T.is_garbled('Nullus liber homo capiatur vel imprisonetur aut disseisiatur aut utlagetur aut exuletur nisi per legale judicium parium suorum')
 assert T.is_garbled('But why, Mr. Chi^r should we hasten on this business of fuii ^^e our debts ascertaiov? The report C^ ^^^ Secretary froin untu awume payi')
+import circuit_text_fix as C  # noqa: E402
+
+
+def cfix(t):
+    for a, b, r, _ in reversed(C.edits(t)):
+        t = t[:a] + r + t[b:]
+    return t
+
+
+assert cfix('“[tjhe court exam ined” the pro se claim, makfing] it plain [Plaintiff] and [Elmore] en suite') == '“[t]he court examined” the pro se claim, mak[ing] it plain [Plaintiff] and [Elmore] en suite'
 print('ok')
