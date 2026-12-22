@@ -22,7 +22,7 @@ import re
 
 COURTS = {
     'al': dict(name='Alabama', court='Supreme Court of Alabama', bb='Ala.', cl_court='ala', rep=['Ala.'],
-               years=['1819', '1861', '1865', '1868', '1875', '1901', '2022'], current='2022'),
+               years=['1819', '1861', '1865', '1868', '1875', '1901', '2022'], current='2022', same='1901'),    # the 2022 text recompiles 1901's and keeps its section numbers
     'ak': dict(name='Alaska', court='Alaska Supreme Court', bb='Alaska', cl_court='alaska', rep=[], years=['1956'], current='1956'),
     'az': dict(name='Arizona', court='Arizona Supreme Court', bb='Ariz.', cl_court='ariz', rep=['Ariz.'], years=['1910'], current='1910'),
     'ar': dict(name='Arkansas', court='Supreme Court of Arkansas', bb='Ark.', cl_court='ark', rep=['Ark.'], pd='Ark.',
@@ -160,12 +160,19 @@ PROV = {
 # Provisions that give the state's appellate courts their power to hear cases. Opinions cite them in passing ("Art. V, § 3(b)(3), Fla.
 # Const.", nothing more), so they count only when an opinion comes back to them (three or more references).
 JURIS = {k: set(v.split()) for k, v in {
-    'ak': '4.2', 'az': '6.5 6.9', 'ca': '6.10 6.11 6.12', 'co': '6.2 6.3', 'fl': '5.3 5.4 5.12', 'id': '5.9', 'in': '7.4 7.6', 'ia': '5.4',
-    'ks': '3.3', 'la': '5.5 5.10', 'mi': '6.4', 'mn': '6.2', 'mo': '5.3 5.10', 'mt': '7.2', 'ne': '5.2', 'nv': '6.4', 'nm': '6.2 6.3',
+    'ak': '4.2', 'az': '6.5 6.9', 'ca': '6.4 6.10 6.11 6.12 6.13', 'co': '6.2 6.3', 'fl': '5.3 5.4 5.12', 'de': '4.11', 'id': '5.9', 'in': '7.4 7.6', 'ia': '5.4',
+    'ks': '3.3', 'la': '5.5 5.10', 'mi': '6.4 6.28', 'mn': '6.2', 'mo': '5.3 5.10', 'mt': '7.2', 'ne': '5.2', 'nv': '6.4', 'nm': '6.2 6.3',
     'ny': '6.3 6.5', 'nc': '4.12', 'nd': '6.2 6.6', 'oh': '4.2 4.3', 'ok': '7.4', 'ri': '10.2', 'sd': '5.5', 'tn': '6.2', 'tx': '5.3 5.5 5.6',
-    'ut': '8.3 8.5', 'va': '6.1', 'wa': '4.4', 'wv': '8.3', 'wi': '7.3', 'wy': '5.2 5.3'}.items()}
+    'ut': '8.3 8.5', 'va': '6.1', 'wa': '4.2 4.4', 'wv': '8.3', 'wi': '7.3', 'wy': '5.2 5.3'}.items()}
+# articles, but one run of section numbers through all of them: "§ 14" alone is art. I, § 14
+SERIES = {'al', 'ms'}
+JURIS['ar'] = {'amend. 80', 'amend. 80, § 2'}
 JURIS['ky'] = {'§ 110', '§ 111', '§ 115'}
 JURIS['la'].add('1921 7.10')
+JURIS['fl'] |= {'1885 5.4', '1885 5.5'}
+JURIS['mo'].add('1875 6.12')
+JURIS['ga'] = {f'art. VI, § {s}' for s in ('V, ¶ III', 'VI, ¶ I', 'VI, ¶ II', 'VI, ¶ III', 'VI, ¶ V')}
+JURIS['nj'] = {'art. VI, § 2, ¶ 2', 'art. VI, § 5, ¶ 1'}
 
 
 def _rom(n):
@@ -174,6 +181,11 @@ def _rom(n):
         while n >= v:
             r, n = r + s, n - v
     return r
+
+
+# The first year of each of these courts: CourtListener files a few misdated decisions, or an earlier court's, before it.
+for _k, _y in {'az': 1864, 'ca': 1850, 'dc': 1942, 'fl': 1845, 'ky': 1785, 'md': 1776, 'mn': 1849, 'mo': 1820, 'ny': 1847, 'or': 1844, 'pa': 1722}.items():
+    COURTS[_k]['since'] = f'{_y}-01-01'
 
 
 # ---------------------------------------------------------------- intermediate appeals courts
@@ -243,5 +255,5 @@ def appeals(states):
         b = states[st]
         out[k] = {'name': b['name'], 'court': court, 'short': court, 'bb': bb, 'cbb': b.get('cbb') or b['bb'], 'base': st, 'level': 'app',
                   'cl_court': cl, 'rep': rep, 'anycourt': True,
-                  **{f: b[f] for f in ('years', 'current', 'polity', 'named') if f in b}, **more}
+                  **{f: b[f] for f in ('years', 'current', 'same', 'polity', 'named') if f in b}, **more}
     return out

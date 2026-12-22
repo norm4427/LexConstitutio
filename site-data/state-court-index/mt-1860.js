@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["mt-1860"]=[{"i":"6754701","n":"Kleinschmidt v. Dunphy","c":"1 Mont. 118","d":"1869-08-15","no":"","a":"","op":["majority"],"cb":8}];

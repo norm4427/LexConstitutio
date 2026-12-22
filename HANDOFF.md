@@ -57,6 +57,15 @@ Open, needs the PC:
 - Georgia provision tags on case pages: scanned "Par. Ill" had been read as ¶ I. Fixed in `build_state_cases.py` and in the
   published index (368 decisions); `flags.json` on the PC still has the old values until `--flag ga` runs again.
 
+## Dec 22, 2026 · State high courts, all 53
+
+- #/state-courts covers every state's high court (Texas and Oklahoma have two) and DC's: 221,215 constitutional decisions of
+  2,396,919 read. Built on GitHub Actions (`state-courts.yml`), not the PC. Steps and rules: PLANS/state-courts-all.md.
+- Filter rules 4: jurisdiction recitals don't count; a decision older than the current constitution is tagged with the one in force
+  then ("1875 art. 4, § 28"); a state provision cited right after the U.S. Constitution is kept.
+- Next: the 45 intermediate courts, then the constitution pages' "State court decisions" tab for the new states (each needs its
+  dates in `build_state_const_cites.py`).
+
 ## Dec 21, 2026 · Duet PC steps run (Claude, on the PC)
 
 Done and pushed:

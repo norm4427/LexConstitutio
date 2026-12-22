@@ -139,8 +139,8 @@ Features track
    another free source turns up.
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
-1. state appellate case law (L): nine state supreme courts live (IL, MA, NH, VT, NJ, VA, GA, SC, DE; 37,483 decisions).
-   Next: more states, then intermediate appellate courts, from CourtListener bulk data (PC build). static.case.law is off
+1. state appellate case law (L): every state's high court and DC's (53 courts, 221,215 constitutional decisions, Dec 22).
+   Next: 45 intermediate appellate courts, built on GitHub Actions (PLANS/state-courts-all.md). static.case.law is off
    limits (robots.txt); no West headnotes.
 2. more constitutional-law journals (M per wave): 59,719 articles; waves 1 to 8 live and finished on the PC (Dec 22).
    Index and link only.

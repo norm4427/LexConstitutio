@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["or-1840"]=[{"i":"6995625","n":"Knighton v. Burns","c":"10 Or. 549","d":"1847-06-15","no":"","a":"","op":["majority"],"cb":2}];

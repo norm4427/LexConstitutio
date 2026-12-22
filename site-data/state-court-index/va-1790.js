@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["va-1790"]=[{"i":"6908708","n":"Jones v. Commonwealth","c":"5 Va. 482","d":"1799-04-22","no":"","a":"","op":["majority"],"k":["am8"],"cb":4},{"i":"7737083","n":"Claiborne v. Parrish","c":"2 Va. 146","d":"1795-10-15","no":"","a":"","op":["majority","concurrence"]}];

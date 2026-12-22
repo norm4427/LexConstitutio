@@ -1,0 +1,45 @@
+# Opinions of the Court of Federal Claims (#/federal-claims) from GovInfo, with the Federal Circuit's decisions on them, then the
+# reader files to R2 (bucket "opinions", claims/). Weekly, or by hand. The first run reads about 5,800 PDFs; later ones only what
+# GovInfo changed. Only the text is kept in the cache, never the PDFs. scripts/federal_claims.py explains the steps.
+name: Federal Claims opinions
+on:
+  schedule:
+    - cron: '5 10 * * 2'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: federal-claims
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js\n/docs/data/circuit-index/cafc-*\n/data/federal-claims", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/claims
+          key: claims-${{ github.run_id }}
+          restore-keys: claims-
+      - run: sudo apt-get update -q && sudo apt-get install -q -y poppler-utils tesseract-ocr
+      - name: Download and read
+        run: python -u scripts/federal_claims.py --fetch
+      - name: Federal Circuit decisions
+        run: python -u scripts/federal_claims.py --appeals
+      - uses: actions/cache/save@v4
+        if: always()   # an interrupted read goes on from here
+        with:
+          path: data/raw/claims
+          key: claims-${{ github.run_id }}
+      - name: Build
+        run: python -u scripts/federal_claims.py
+      - name: Upload
+        run: |
+          pip install -q boto3
+          python -u scripts/federal_claims.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

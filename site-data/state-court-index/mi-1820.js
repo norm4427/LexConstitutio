@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["mi-1820"]=[{"i":"6746804","n":"United States v. Sheldon","c":"5 Blume Sup. Ct. Trans. 337","d":"1829-03-05","no":"","a":"","op":["majority"],"k":["am1"]}];
