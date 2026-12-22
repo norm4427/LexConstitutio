@@ -82,7 +82,7 @@
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/corner">Originalist's Corner</a><span>/</span><span>Word search</span></div>
         <h1>Founding-era word search</h1>
         <p>Find every use of a word or phrase in ${(M.total / 1e6).toFixed(1)} million words written between ${firstDecade()} and 1840: read each use in context, see how often it appears decade by decade, and which words tend to appear near it.</p>
-        <form class="fw-form" role="search"><input type="search" name="q" value="${esc(q)}" placeholder="A word or phrase, e.g. general welfare" aria-label="Word or phrase" autocomplete="off"><button class="btn" type="submit">Search</button></form>
+        <form class="fw-form" role="search"><input type="search" name="q" value="${esc(q)}" placeholder="A word or phrase, e.g. general welfare" aria-label="Word or phrase" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
         <div class="suggest fw-ex">${EXAMPLES.map(x => `<a class="chip${x === q.toLowerCase() ? ' on' : ''}" href="#/words?q=${encodeURIComponent(x)}">${esc(x)}</a>`).join('')}</div>
         ${C.cornerTabs ? C.cornerTabs('words') : ''}
       </div><section class="section fw-body" id="fw-body">${q ? '<div class="loading" role="status"><div class="spinner"></div><p>Searching…</p></div>' : intro()}</section></div>`;

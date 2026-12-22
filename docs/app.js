@@ -4215,7 +4215,7 @@
         <div class="crumbs"><a href="#/">Home</a><span>/</span><span>Originalist's Corner</span></div>
         <span class="eyebrow">Originalist's Corner</span>
         <h1 style="max-width:16ch">What the founding generation <em>actually said.</em></h1>
-        <p class="lede">Choose a topic and read what Blackstone, the Convention debates, <i>The Federalist</i> and the Anti-Federalists, the acts of the first Congresses, Tucker, Story, Rawle, Kent, Cooley, Vattel and Locke said about it, side by side. The ${fmt(Object.keys(C.passages).length)} passages are drawn from the full texts of ${srcs.length} bodies of founding-era material.</p>
+        <p class="lede">Choose a topic and read what Blackstone, the Convention debates, <i>The Federalist</i> and the Anti-Federalists, the acts of the first Congresses, Tucker, Story, Rawle, Kent, Cooley, Vattel and Locke said about it, side by side. The ${fmt(Object.keys(C.passages).length)} passages are drawn from the full texts of ${fmt(C.sources.length)} sources.</p>
         <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/corner/constitution">The Annotated Constitution →</a><a class="chip" href="#/corner/constitution?mode=dict">Read with period dictionaries →</a><a class="chip" href="#/library">Browse the library →</a><a class="chip" href="#/words">Search founding-era words →</a></div>
         ${cornerTabs('corner')}
       </div></section>
@@ -4266,15 +4266,15 @@
   // in the library (lib-index.js), shown with a Read link, so more works can be added without crowding the legal sources.
   const SOURCE_SECTIONS = [
     ['philosophy', 'Philosophical foundations', 'The political philosophy the founders read: natural rights and the social contract, mixed government, the separation of powers and the law of nations.',
-      ['locke', 'lib:spirit-of-laws', 'lib:aristotle-politics', 'lib:machiavelli-discourses', 'lib:hobbes-leviathan', 'lib:rousseau-social-contract', 'lib:sidney', 'lib:oceana', 'lib:grotius', 'vattel', 'lib:cato', 'lib:hume-political', 'lib:milton-areopagitica', 'lib:paine-rights', 'lib:religious-liberty']],
+      ['locke', 'lib:spirit-of-laws', 'lib:aristotle-politics', 'lib:machiavelli-discourses', 'lib:hobbes-leviathan', 'lib:rousseau-social-contract', 'lib:sidney', 'lib:oceana', 'lib:grotius', 'vattel', 'lib:cato', 'lib:hume-political', 'lib:milton-areopagitica', 'lib:paine-rights', 'lib:religious-liberty', 'lib:cicero-republic', 'lib:bloudy-tenent', 'lib:milton-commonwealth', 'lib:english-toleration', 'lib:dissenters-conscience', 'lib:beccaria', 'lib:burgh-disquisitions', 'lib:burke-reflections']],
     ['precedents', 'English law and colonial precedents', 'The common law, charters and declarations of rights the founders inherited, and the first state constitutions built on them.',
-      ['blackstone', 'documents', 'lib:charters-liberty', 'lib:state-constitutions', 'lib:mckechnie-magna-carta', 'lib:hallam-constitutional']],
+      ['blackstone', 'documents', 'lib:charters-liberty', 'lib:state-constitutions', 'lib:mckechnie-magna-carta', 'lib:hallam-constitutional', 'lib:glanville', 'lib:five-knights', 'lib:penn-mead-trial', 'lib:care-english-liberties', 'lib:jury-tracts', 'lib:sidney-trial', 'lib:sullivan-lectures']],
     ['revolution', 'The Revolutionary argument', 'The pamphlets of the imperial crisis and independence, where the colonists worked out their constitutional claims.',
-      ['lib:otis', 'lib:farmer-letters', 'lib:summary-view', 'lib:novanglus', 'lib:common-sense', 'lib:thoughts-government', 'lib:notes-virginia', 'lib:burke-america', 'lib:price-civil-liberty', 'lib:paine-crisis']],
+      ['lib:otis', 'lib:farmer-letters', 'lib:summary-view', 'lib:novanglus', 'lib:common-sense', 'lib:thoughts-government', 'lib:notes-virginia', 'lib:burke-america', 'lib:price-civil-liberty', 'lib:paine-crisis', 'lib:wilson-considerations', 'lib:colonial-rights', 'lib:samuel-adams', 'lib:sharp-militia']],
     ['framing', 'Framing and ratification', 'The Convention’s debates and the public argument over ratification, for and against.',
       ['madison', 'federalist', 'antifederalist', 'lib:brutus', 'lib:antifederalist-letters', 'lib:convention-plans', 'lib:farrand-1-2', 'lib:farrand-3', 'lib:elliot-debates', 'lib:federalist-pamphlets', 'lib:ford-pamphlets', 'lib:ford-essays', 'lib:founding-letters', 'lib:curtis-history']],
     ['practice', 'Early practice and commentary', 'How the first Congresses, the Virginia and Kentucky Resolutions and the early commentators applied and explained the Constitution.',
-      ['statutes', 'lib:state-papers', 'lib:early-republic', 'lib:pacificus-helvidius', 'tucker', 'rawle', 'story', 'kent', 'cooley', 'lib:annals-1', 'lib:wilson-lectures', 'lib:annual-messages', 'lib:marshall-washington', 'lib:tucker-slavery']],
+      ['statutes', 'lib:state-papers', 'lib:early-republic', 'lib:pacificus-helvidius', 'tucker', 'rawle', 'story', 'kent', 'cooley', 'lib:annals-1', 'lib:wilson-lectures', 'lib:annual-messages', 'lib:marshall-washington', 'lib:tucker-slavery', 'lib:early-cases', 'lib:republic-pamphlets', 'lib:founding-antislavery', 'lib:debates-congress', 'lib:presidents-early', 'lib:chipman-sketches', 'lib:pennsylvania-impeachments', 'lib:sedition-act', 'lib:fries-trials']],
   ];
   const LIB_DESC = {
     'spirit-of-laws': 'Montesquieu’s comparative study of laws and governments, the source of the founders’ separation of powers.',
@@ -4324,7 +4324,72 @@
     'pacificus-helvidius': 'Hamilton and Madison’s 1793 debate over the Neutrality Proclamation and the extent of the President’s power in foreign affairs.',
     'early-republic': 'Bank opinions, vetoes, statutes and early cases, 1782–1832: Hamilton and Jefferson on the Bank, the Judiciary Act, the Sedition Act, Jackson’s vetoes and nullification.',
     'religious-liberty': 'Locke’s Letter Concerning Toleration, Madison’s Memorial and Remonstrance and Washington’s letter to the Hebrew Congregation at Newport.',
+    'wilson-considerations': 'James Wilson’s argument that Parliament has no authority over the colonies, because all lawful government rests on consent.',
     'wilson-lectures': 'Justice James Wilson’s Philadelphia lectures of 1790–91, by a framer and signer: natural law, the Constitution, judicial review, juries and crimes.',
+    'cicero-republic': 'Cicero’s dialogue on the best state: a commonwealth as a people joined by law, and the mixed constitution of Rome. The surviving parts, in an American translation of 1829.',
+    'bloudy-tenent': 'Roger Williams’s attack on state-enforced religion, answering John Cotton: the civil sword has no power over conscience.',
+    'milton-commonwealth': 'Milton’s two republican tracts: that kings hold power in trust from the people, and his last plea for a commonwealth on the eve of the Restoration.',
+    'english-toleration': 'William Walwyn’s plea for the Separatists and William Penn’s two arguments that conscience is beyond the magistrate’s power.',
+    'dissenters-conscience': 'Elisha Williams, Isaac Backus, Isaac Foster and John Leland: the New England dissenters’ case against religious taxes and established churches.',
+    'beccaria': 'The essay that remade criminal law: certain and proportionate punishments, and the case against torture and the death penalty. Quoted by the founders on both.',
+    'burgh-disquisitions': 'Burgh’s three volumes on representation, corruption, free speech and standing armies, in the Philadelphia edition the founders subscribed to.',
+    'burke-reflections': 'Burke’s defense of inherited rights and settled institutions against revolutionary theory, the book Paine’s Rights of Man answers.',
+    'glanville': 'The earliest treatise on the common law: writs, juries of recognition and the king’s courts under Henry II.',
+    'five-knights': 'The 1627 habeas corpus arguments over men jailed by the king’s command without a stated cause, which led to the Petition of Right.',
+    'penn-mead-trial': 'The 1670 trial for preaching in a London street, where the jury was locked up for refusing to convict and jury independence was won.',
+    'care-english-liberties': 'Magna Carta and the liberty statutes explained for ordinary readers; reprinted in the colonies and used by the revolutionaries.',
+    'jury-tracts': 'John Hawles’s dialogue on the jury’s right to judge law and fact, and a 1699 guide to a juror’s duties.',
+    'sidney-trial': 'The treason trial that used Sidney’s own unpublished writings against him, a case the founders cited on treason and the press.',
+    'sullivan-lectures': 'Forty-three Dublin lectures on the feudal origins of English law, ending in a commentary on Magna Carta.',
+    'colonial-rights': 'Seven pamphlets from the Stamp Act to independence: Fitch, Hopkins, Dulany, Bland, Quincy and Hamilton for the colonies, and Galloway’s plan of union.',
+    'samuel-adams': 'Letters, newspaper essays and state papers, with the 1772 Rights of the Colonists and his doubts about the Constitution. Volume I (1764–1769) is not included.',
+    'sharp-militia': 'Granville Sharp on the common-law right of the people to arm and associate in defense of the peace, and against standing armies.',
+    'early-cases': 'Judicial review before Marbury: Rutgers v. Waddington, Trevett v. Weeden, Kamper v. Hawkins and VanHorne’s Lessee v. Dorrance, with the 1764 jury case Forsey v. Cunningham.',
+    'republic-pamphlets': 'Seven constitutional arguments, 1784–1797: Hamilton on due process, Taylor on the Bank, Madison on war powers, Addison on treaties and Harper on contracts.',
+    'founding-antislavery': 'David Cooper, Zephaniah Swift and Noah Webster hold the new nation to the words of the Declaration.',
+    'debates-congress': 'Thomas Hart Benton’s abridgment of the debates of the first twelve Congresses, by House, Senate and date.',
+    'presidents-early': 'The messages, vetoes and proclamations of the first four presidents, with the Farewell Address and Madison’s war message.',
+    'chipman-sketches': 'A Vermont judge’s 1793 treatise on natural rights, equality and the government of the United States.',
+    'pennsylvania-impeachments': 'The records of two early impeachments, of Judge Francis Hopkinson and Comptroller-General John Nicholson.',
+    'sedition-act': 'Both sides of the free-press debate: George Hay’s essay for an absolute freedom, Alexander Addison’s defense of the Act, and Thomas Cooper’s trial.',
+    'fries-trials': 'The two federal treason trials that followed a tax revolt in Pennsylvania, including the rulings that led to Justice Chase’s impeachment.',
+    'crandall-trial': 'A doctor is tried in Washington for possessing abolitionist papers. The prosecutor is Francis Scott Key.',
+    'spooner-slavery': 'The abolitionist argument that the Constitution, read by its words, never sanctioned slavery.',
+    'hanway-trial': 'The largest treason indictment in American history, after resistance to the Fugitive Slave Act at Christiana, Pennsylvania.',
+    'parker-defence': 'The defense Theodore Parker prepared after his indictment for speaking against the return of Anthony Burns, on the powers of judges and juries.',
+    'mcdougall-fugitive-slaves': 'A documented history of the fugitive slave clause, the statutes that enforced it and the cases that tested it.',
+    'peace-conference-1861': 'The debates of the last conference called to avert the Civil War, and the constitutional amendments it proposed.',
+    'lieber-code': 'The Union army’s 1863 code of the laws of war, on martial law, prisoners and civilians.',
+    'thirty-ninth-congress': 'An 1868 history, with long quotations from the debates, of the Congress that passed the Civil Rights Act of 1866 and the Fourteenth Amendment.',
+    'wells-lynching': 'Ida B. Wells’s two investigations of lynching: the facts of the cases, the false justifications and the failure of the law.',
+    'smalls-speeches': 'Robert Smalls, once enslaved and later a congressman, speaks against the disfranchisement of Black voters in South Carolina.',
+    'race-distinctions': 'A 1910 survey of state laws and decisions on schools, travel, juries, marriage and voting. It reports the law of segregation in the terms of its time.',
+    'indian-nullification': 'William Apess and the Mashpee tribe’s case for self-government, with the letters, petitions and press debate of 1833–34.',
+    'century-dishonor': 'Helen Hunt Jackson’s indictment of broken treaties, tribe by tribe, with the Ponca habeas case and other documents.',
+    'anthony-trial': 'The 1873 prosecution of Susan B. Anthony for voting: the argument for the Fourteenth Amendment, the directed verdict and her reply to the judge.',
+    'woman-suffrage-2': 'The movement’s own record of the Reconstruction years: the split over the Fifteenth Amendment, the New Departure and Minor v. Happersett.',
+    'senate-suffrage-debate': 'The first full Senate debate and vote on a woman suffrage amendment, with the speeches for and against.',
+    'catt-suffrage': 'Why suffragists turned from state referenda to a federal amendment, on the eve of the Nineteenth.',
+    'field-electoral-votes': 'David Dudley Field on who counts disputed electoral votes, before and after the Hayes–Tilden contest.',
+    'presidents-monroe-jackson': 'The Monroe Doctrine, Jackson’s Bank veto, the Nullification Proclamation and the protest against his censure, in the full run of messages.',
+    'presidents-lincoln-johnson': 'Lincoln’s war messages, the suspension of habeas corpus and the Emancipation Proclamation, and Johnson’s vetoes and impeachment.',
+    'inaugural-addresses': 'Every inaugural address from Washington’s first to Obama’s second.',
+    'jubilee-constitution': 'John Quincy Adams’s address on the fiftieth anniversary of Washington’s inauguration, tying the Constitution to the Declaration.',
+    'wilson-congressional': 'Woodrow Wilson’s study of how committees came to govern and how power moved among the branches.',
+    'cleveland-problems': 'Grover Cleveland on his fight with the Senate over removals, the Pullman strike and the bond issues.',
+    'mill-representative': 'Mill on what representative government is for: voting, minorities, second chambers and the limits of assemblies.',
+    'spooner-jury': 'Spooner’s argument from Magna Carta that juries may judge the justice of the law itself.',
+    'holmes-common-law': '“The life of the law has not been logic: it has been experience.” Holmes’s history of liability, crime, contract and property.',
+    'holmes-path': 'The 1897 address on law as prediction and the separation of law from morals.',
+    'right-to-privacy': 'Warren and Brandeis’s 1890 article, the origin of the American right to privacy.',
+    'sharswood-ethics': 'The lectures behind the first American codes of legal ethics.',
+    'cooley-limitations-1868': 'Selections from the most cited treatise of its day, published the year the Fourteenth Amendment was ratified: due process and unequal laws.',
+    'pomeroy-constitutional-1868': 'Selections from an 1868 treatise on whom the Bill of Rights binds and what the Fourteenth Amendment would change.',
+    'baldwin-judiciary': 'A Connecticut chief justice’s account of how American courts grew and worked, including judicial review.',
+    'thayer-marshall': 'A short life of the Chief Justice by the scholar who argued that courts should strike down only clear mistakes.',
+    'corwin-marshall': 'The Marshall Court’s great cases and its conflicts with Jefferson, told by a leading constitutional scholar.',
+    'beard-economic': 'The 1913 thesis that the framers’ property interests shaped the Constitution. Influential, and much disputed by later historians.',
+    'chafee-speech': 'The 1920 book on the wartime Espionage Act cases that shaped modern First Amendment law.',
   };
   function libraryLink(sid) {
     const fixed = { federalist: '#/library/federalist', documents: '#/library/documents', statutes: '#/library/statutes' }[sid];
@@ -4371,7 +4436,7 @@
     app.innerHTML = `<div class="fade-in"><div class="bk-cover">
       <div class="crumbs">${libCrumbs(B)}<span>/</span><span>${esc(B.title)}</span></div>
       <div class="bk-title"><span class="eyebrow">${esc(B.author)} · ${esc(B.year)}</span><h1>${esc(B.title)}</h1>
-        <p class="muted-line">${B.toc.length} parts · ${fmtWords(total)} · about ${Math.round(readMins(total) / 60)} hours of reading</p>
+        <p class="muted-line">${B.toc.length} part${B.toc.length === 1 ? '' : 's'} · ${fmtWords(total)} · about ${readMins(total) < 90 ? readMins(total) + ' minutes' : Math.round(readMins(total) / 60) + ' hours'} of reading</p>
         <div class="bk-actions">${pos ? `<a class="btn btn-primary" href="#/library/book/${esc(B.id)}/${pos.n}">Continue reading · ${esc((B.toc[pos.n - 1] || [''])[0])}</a><a class="btn btn-ghost" href="#/library/book/${esc(B.id)}/1">Start from the beginning</a>` : `<a class="btn btn-primary" href="#/library/book/${esc(B.id)}/1">Start reading</a>`}</div></div>
       <h2>Contents</h2>
       ${B.toc.length > 40 ? `<form class="lec-search bk-filter" onsubmit="return false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bk-filter" type="search" placeholder="Filter the ${B.toc.length} parts…" aria-label="Filter the contents"></form>` : ''}
@@ -4507,7 +4572,38 @@
     viewNotFound();
   }
   // later-period texts: listed apart from the founding era
-  const LATER_IDS = ['tocqueville', 'union-slavery-war', 'lincoln-speeches', 'twentieth-century', 'webster-speeches', 'lincoln-douglas', 'douglass-writings', 'dred-scott', 'ross-impeachment', 'lynch-reconstruction', 'blaine-congress-2', 'slavery-reconstruction', 'mill-liberty', 'bagehot', 'lincoln-constitution', 'reconstruction-congress', 'cooley-limitations-1868', 'pomeroy-constitutional-1868', 'later-essays', 'foreign-constitutions'];
+  // the later works, grouped like the Corner's sources (library ids; the founding-era groups are SOURCE_SECTIONS)
+  const LATER_SECTIONS = [
+    ['union', 'Slavery, union and the Civil War', 'Nullification, the fugitive slave cases, the constitutional argument over slavery and the war powers.',
+      ['webster-speeches', 'crandall-trial', 'spooner-slavery', 'union-slavery-war', 'hanway-trial', 'douglass-writings', 'parker-defence', 'dred-scott', 'lincoln-douglas', 'lincoln-speeches', 'lincoln-constitution', 'peace-conference-1861', 'lieber-code', 'mcdougall-fugitive-slaves']],
+    ['reconstruction', 'Reconstruction and civil rights', 'The Thirteenth, Fourteenth and Fifteenth Amendments, how Congress wrote them and what became of them.',
+      ['slavery-reconstruction', 'thirty-ninth-congress', 'reconstruction-congress', 'cooley-limitations-1868', 'pomeroy-constitutional-1868', 'ross-impeachment', 'blaine-congress-2', 'lynch-reconstruction', 'wells-lynching', 'smalls-speeches', 'race-distinctions']],
+    ['suffrage', 'Woman suffrage and elections', 'From Susan B. Anthony’s trial to the federal amendment, and the disputed count of 1876.',
+      ['anthony-trial', 'woman-suffrage-2', 'senate-suffrage-debate', 'catt-suffrage', 'field-electoral-votes']],
+    ['nations', 'Indian nations', 'Treaties, self-government and broken promises.', ['indian-nullification', 'century-dishonor']],
+    ['presidents', 'Presidents and Congress', 'Messages, vetoes and addresses, and two presidents’ books on the office and the legislature.',
+      ['presidents-monroe-jackson', 'jubilee-constitution', 'presidents-lincoln-johnson', 'inaugural-addresses', 'wilson-congressional', 'cleveland-problems', 'twentieth-century']],
+    ['theory', 'Courts, lawyers and constitutional theory', 'Books and essays on judging, juries, liberty and the Constitution, from Tocqueville to the First Amendment cases of 1919.',
+      ['tocqueville', 'spooner-jury', 'sharswood-ethics', 'mill-liberty', 'mill-representative', 'bagehot', 'holmes-common-law', 'right-to-privacy', 'holmes-path', 'later-essays', 'thayer-marshall', 'baldwin-judiciary', 'beard-economic', 'corwin-marshall', 'chafee-speech', 'foreign-constitutions']],
+  ];
+  const LATER_IDS = LATER_SECTIONS.flatMap(g => g[3]);
+  // the find box on the library page: matching works in place of the shelves while it holds two letters or more
+  function wireLibraryFind(idx, card) {
+    const box = document.getElementById('lib-find'), out = document.getElementById('lib-found'), shelves = document.getElementById('lib-shelves');
+    const section = {};
+    [...SOURCE_SECTIONS, ...LATER_SECTIONS].forEach(([, name, , ids]) => ids.forEach(id => { section[id.replace('lib:', '')] = name; }));
+    const plain = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").toLowerCase();
+    const all = idx.map(b => ({ b, t: plain(b.title + ' ' + b.author), s: plain([b.title, b.author, b.year, LIB_DESC[b.id] || '', section[b.id] || section[b.corner] || ''].join(' ')) }));
+    const run = () => {
+      const q = plain(box.value.trim()), words = q.split(/\s+/).filter(Boolean);
+      const on = q.length > 1;
+      shelves.hidden = on;
+      if (!on) { out.innerHTML = ''; return; }
+      const hits = all.filter(x => words.every(w => x.s.includes(w))).sort((x, y) => words.every(w => y.t.includes(w)) - words.every(w => x.t.includes(w)));
+      out.innerHTML = `<p class="muted-line">${hits.length ? `${fmt(hits.length)} work${hits.length === 1 ? '' : 's'}` : 'No work matches.'} <a class="link-arrow" href="#/words?q=${encodeURIComponent(box.value.trim())}">Find the words inside founding-era texts →</a></p>${hits.length ? `<div class="jgrid">${hits.map(x => card(x.b)).join('')}</div>` : ''}`;
+    };
+    box.addEventListener('input', run);
+  }
   function renderLibraryHome() {
     const idx = window.LIB_INDEX || [], yr = b => +((String(b.year).match(/\d{4}/) || [9999])[0]);
     const card = b => `<a class="jcard" href="#/library/book/${esc(b.id)}"><div class="abbr">${esc(b.author)} · ${esc(b.year)}</div><h3>${esc(b.title)}</h3><div class="foot"><span>${fmt(b.chapters)} part${b.chapters === 1 ? "" : "s"} · ${fmtWords(b.words)}</span><b>Read →</b></div></a>`;
@@ -4518,6 +4614,7 @@
     };
     const gov = idx.filter(b => b.shelf === 'gov'), court = idx.filter(b => b.shelf === 'court').sort((a, b) => COURT_ORDER.indexOf(a.id) - COURT_ORDER.indexOf(b.id)), later = idx.filter(b => LATER_IDS.includes(b.id)).sort((a, b) => yr(a) - yr(b));
     const placed = new Set([...gov, ...court, ...later].map(b => b.id));
+    const laterGroups = LATER_SECTIONS.map(([key, name, desc, ids]) => [key, name, desc, later.filter(b => ids.includes(b.id)).map(card)]);
     const groups = SOURCE_SECTIONS.map(([key, name, desc, ids]) => {
       const books = idx.filter(b => !placed.has(b.id) && (ids.includes('lib:' + b.id) || (b.corner && ids.includes(b.corner))));
       books.forEach(b => placed.add(b.id));
@@ -4531,12 +4628,15 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Library</span></div>
         <h1>The library</h1><p>Full texts you can read here, highlight and take notes on: the founding era’s philosophy, law, pamphlets, debates and early practice; later documents of American constitutional history; the Supreme Court&rsquo;s Rules, practice guides and Year-End Reports; and the Library of Congress&rsquo;s <i>Constitution Annotated</i> and CRS Legal Sidebars. Everything here is in the public domain or freely licensed.</p>${cornerTabs('library')}</div>
+      <div class="wrap lib-find"><form class="lec-search" role="search" onsubmit="return false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lib-find" type="search" placeholder="Find a work by title, author or subject" aria-label="Find a work in the library"></form><div id="lib-found" aria-live="polite"></div></div>
+      <div id="lib-shelves">
       <section class="section" style="padding-top:28px"><div class="section-head"><div><h2>The founding era</h2><p>The sources behind the <a href="#/corner">Originalist's Corner</a> and the works that shaped the founders’ thinking, grouped as on the Corner.</p></div></div>
         ${groups.map(group).join('')}</section>
-      ${later.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>Later historical documents</h2><p>Speeches, proclamations, declarations and executive orders from the nineteenth and twentieth centuries, and Tocqueville’s account of American democracy.</p></div></div><div class="jgrid">${later.map(card).join('')}</div></section>` : ''}
+      ${later.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>Later American history</h2><p>Trials, debates, state papers and books from the 1830s on, by subject.</p></div></div>${laterGroups.map(group).join('')}</section>` : ''}
       ${court.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>The Supreme Court at work</h2><p>The Court&rsquo;s own Rules, the Clerk&rsquo;s Office guides to filing and arguing a case, the judicial codes of conduct and the Chief Justice&rsquo;s Year-End Reports. Also under <a href="#/library/court">Supreme Court &rsaquo; Rules &amp; guides</a>.</p></div></div><div class="jgrid">${court.map(card).join('')}</div></section>` : ''}
       ${gov.length ? `<section class="section" style="padding-top:8px"><div class="section-head"><div><h2>Congress&rsquo;s legal research</h2><p>U.S. government works from the Congressional Research Service at the Library of Congress: the annotated Constitution, Legal Sidebars and longer reports.</p></div></div><div class="jgrid"><a class="jcard" href="#/library/crs"><div class="abbr">Congressional Research Service</div><h3>CRS legal reports</h3><p>Constitutional law and separation of powers, indexed by doctrine, clause and U.S. Code section.</p></a>${gov.map(card).join('')}</div></section>` : ''}
-    </div>`;
+      </div></div>`;
+    wireLibraryFind(idx, card);
     app.querySelectorAll('.src-more').forEach(b => b.addEventListener('click', () => {
       const g = b.closest('.src-group').querySelector('.jgrid'), open = g.classList.toggle('one-row');
       b.textContent = open ? `View all ${b.dataset.more} →` : 'Show fewer ↑';

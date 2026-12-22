@@ -1,0 +1,1 @@
+window.LIB_BOOKS=window.LIB_BOOKS||{};window.LIB_BOOKS["holmes-path"]={"id":"holmes-path","title":"The Path of the Law","author":"Oliver Wendell Holmes Jr.","year":"1897","src":"https://www.gutenberg.org/ebooks/2373","srcName":"Project Gutenberg","license":"Public-domain text from Project Gutenberg (eBook #2373)","corner":"","toc":[["The Path of the Law",9881]]};
