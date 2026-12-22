@@ -96,11 +96,8 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
   #7 coverage page: a machine-readable manifest and a check that fails on missing or failed shards.
   #13 subsection links: also exceptions, definitions, and repealed or renumbered sections; resolve only with evidence.
   #16 cited together: also cases that cite the same authorities; test on held-out research questions.
-  #20 reviewed results: also compare two searches, and save a search as it ran (query, filters, corpus date, IDs).
   #30 check a brief, next: which part of an opinion a quote comes from (majority, concurrence, dissent), and "text not
   on the site" shown apart from "check failed".
-  new, after #20: project exports carry a manifest (stable IDs, source links, edition dates, filters, passage anchors)
-  and import back, with a note when a version is gone.
   #11, #39, #40 and #41 already cover the audit's notes of decisions, elements directory, passage citator and as-of date:
   pilot one act for #11; #39 reuses argument maps and the subject crosswalk once the owner approves it; #40 starts from a
   reviewed benchmark; #41 keeps enactment, effective, publication and decision dates apart.

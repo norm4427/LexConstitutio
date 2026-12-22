@@ -728,6 +728,7 @@
             </div>
           </div>
           ${chips.length ? `<div class="active-filters">${chips.join('')}<a class="chip" href="#/search">Clear all</a>${ssButton}</div>` : ''}
+          ${chips.length ? '<div id="review-bar"></div>' : ''}
           ${slice.length ? `<div class="cards">${slice.map(a => card(a, hasQ ? pq : null)).join('')}</div>` : `<div class="empty"><h3>No articles found</h3><p>Try fewer keywords or remove a filter.</p></div>`}
           ${pager(results.length, page, 'search')}
         </div>
@@ -743,6 +744,9 @@
       const k = b.dataset.clear; go(k === 'years' ? { from: 0, to: 0 } : k === 'unread' ? { unread: 0 } : { [k]: '' });
     }));
     app.querySelectorAll('[data-clear-j]').forEach(b => b.addEventListener('click', () => go({ j: st.j.filter(x => x !== b.dataset.clearJ) })));
+    if (chips.length) review({ label: 'Articles: ' + ssLabel, total: results.length, rows: slice.map(a => [articleHref(a), a.t]),
+      // for a search the reader records: titles of the first 100, ids of up to 1,000
+      load: async () => { await ensureIds(); await ensureCards(results.slice(0, 100)); return results.slice(0, 1000).map((a, i) => [articleHref(a), i < 100 ? a.t : '']); } });
     const ssb = document.getElementById('ss-save');
     if (ssb) ssb.addEventListener('click', () => {
       const l = loadSearches(), i = l.findIndex(x => x.h === ssHash);
@@ -766,6 +770,8 @@
     document.getElementById('refine-q').addEventListener('focus', () => { if (!haveArticles) loadScriptOnce('app-artsearch.js').then(() => window.LexArtSearch.warm()).catch(() => {}); }, { once: true });
   }
 
+  // keep or rule out search results in a research project (app-review.js); rows: [[address, title], ...], in order
+  const review = o => { const tk = routeToken; loadScriptOnce('app-review.js').then(() => { if (tk === routeToken) window.LexReview.results(o); }).catch(() => {}); };
   function related(a, n = 6) {
     const words = new Set(a._t.split(/[^a-z0-9]+/).filter(w => w.length > 3 && !STOP.has(w)));
     const tp = new Set(a.tp), kw = new Set(a.kw.map(k => k.toLowerCase()));
@@ -6090,7 +6096,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  window.LexCore = { review, articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.menuAt(navKey, h)?.[1] || h;
