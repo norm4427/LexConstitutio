@@ -188,3 +188,4 @@
 .wr-toa li { font: 15.5px/1.5 var(--serif); padding: 6px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .wr-toa .n { color: var(--ink-3); font: 13px var(--sans); white-space: nowrap; }
 #wr-toa h2 { margin-top: 18px; }
+.wr-muted a { color: var(--accent); }

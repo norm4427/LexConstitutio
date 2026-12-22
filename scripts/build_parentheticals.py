@@ -6,6 +6,10 @@
 
   python scripts/build_parentheticals.py --build [--show ID]   from data/raw/paren (the workflow's artifact): site-data/described/<0-511>.js
 
+  python scripts/build_parentheticals.py --circuit-list       (GitHub Actions) the appeals decisions described, data/raw/paren/circuit-files.txt
+  python scripts/build_parentheticals.py --circuits DIR       (GitHub Actions) the same for them, from their opinion files in DIR
+                                      -> data/raw/paren/points-circuits.json
+
 The dumps are read as they download; no copy is kept. The text of the opinions is not kept either.
 
 What is kept of a decision's descriptions: a sentence that opens with a verb such as "holding" or "explaining"; every quotation in it
@@ -277,16 +281,36 @@ def write(folder, var, data):
             f.write(f'window.{var}=window.{var}||{{}};window.{var}[{n}]=' + json.dumps(shards.get(n, {}), ensure_ascii=False, separators=(',', ':')) + ';')
 
 
-def do_build(show=''):
+def described(circuits):
+    """{decision: [(description, describing cluster, score)]} for the site's Supreme Court cases, or its appeals decisions."""
     load()
     circ = circuit_ids()
     _G['link'].update({k: f'{v}/{k}' for k, v in circ.items() if k in _G['clusters']})
     cl = {r[0]: r[1] for r in table('opinions')}
     rows = collections.defaultdict(list)
-    for described, by, score, text in table('paren'):
-        a, b = cl.get(described), cl.get(by)
-        if a in _G['link'] and '/' in _G['link'][a] and a not in circ and b and a != b and OPENS.match(text):
+    for to, by, score, text in table('paren'):
+        a, b = cl.get(to), cl.get(by)
+        if a in _G['link'] and (a in circ) == circuits and b and a != b and OPENS.match(text):
             rows[_G['link'][a]].append((text, b, float(score or 0)))
+    return rows
+
+
+def do_circuits(where, only_list):
+    rows = described(True)
+    if only_list:
+        with open(RAW + '/circuit-files.txt', 'w', encoding='utf-8') as f:
+            f.writelines(k + '.js\n' for k in sorted(rows))
+        return print(f'{len(rows):,} appeals decisions described, {sum(map(len, rows.values())):,} descriptions')
+    jobs = [(i, f'{where}/{i}.js', v) for i, v in rows.items() if os.path.exists(f'{where}/{i}.js')]
+    with Pool() as p:
+        got = {i: [n, out] for i, n, out in p.imap_unordered(one, sorted(jobs, key=lambda j: -len(j[2])), 32) if out}
+    with open(RAW + '/points-circuits.json', 'w', encoding='utf-8') as f:
+        json.dump(got, f, ensure_ascii=False)
+    print(f'{len(jobs):,} of {len(rows):,} with text; {len(got):,} decisions, {sum(len(v[1]) for v in got.values()):,} descriptions, {sum(v[0] for v in got.values()):,} kept')
+
+
+def do_build(show=''):
+    rows = described(False)
     path = lambda i: next((d + i.replace('/', '_') + '.js' for d in ('docs/data/op/', 'data/raw/op_cache/')  # noqa: E731
                            if os.path.exists(d + i.replace('/', '_') + '.js')), None)
     jobs = [(i, path(i), v) for i, v in rows.items() if path(i) and (not show or i == show)]
@@ -305,6 +329,8 @@ def do_build(show=''):
 if __name__ == '__main__':
     if '--extract' in sys.argv:
         do_extract()
+    elif '--circuit-list' in sys.argv or '--circuits' in sys.argv:
+        do_circuits(sys.argv[-1], '--circuit-list' in sys.argv)
     elif '--build' in sys.argv:
         do_build(sys.argv[sys.argv.index('--show') + 1] if '--show' in sys.argv else '')
     else:
