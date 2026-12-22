@@ -83,26 +83,31 @@ Results are under "Pilot results" below.
   so the tabs were rendered with Node only. Check at 1200 and 360 px, light and dark, on `#/code/42/1983?tab=versions`,
   `?tab=versions&on=1996-10-01`, `?tab=versions&a=0&b=1`, `#/code/2/2a?tab=leghist` and `#/code/42/1983?tab=leghist`.
 
-## PC steps (Claude Code)
+## Full Code (Dec 22, 2026)
 
-1. Merge `duet/statute-history` after the browser check above.
-2. Pilot data: `git fetch origin duet/statute-history-data` and copy its `data/raw/uscode/hist`, `data/raw/uscode/leg`,
-   `data/raw/usc-history/pl-map.json` and `docs/data/usc/hist-index.js` into the working tree (all gitignored on main),
-   then `python scripts/build_usc_history.py --upload`, `python scripts/build_leg_history.py --upload` and
-   `python scripts/r2_statutes_sync.py data` (for hist-index.js), then `sh scripts/stamp.sh` and
-   `python3 scripts/fix_text.py`. Delete the data branch once uploaded.
-3. Full run, when wanted: `python scripts/build_usc_history.py --download --titles <all 54 and the appendices>
-   --years 1994-2025`, then `--build`, then `python scripts/build_leg_history.py --fetch --build`, then the uploads as in
-   step 2. The whole-title HTML is large (title 2 alone is 4 to 6 MB an edition; the whole Code is likely around 1 GB an
-   edition, not measured), so download a few editions at a time and delete `data/raw/usc-history/html/<year>` after
-   each build if space runs short: the build needs every year present, so keep the HTML until the last build, or keep
-   only the parsed files (a later change could cache parsed editions). Fetching is one request at a time with a pause; a
-   403 or 429 stops the script.
-4. Data branch size: the pilot data is small (see below). Don't commit full-run data to git; it goes straight to R2.
+The "Statute history" workflow (`.github/workflows/statute-history.yml`) builds everything on GitHub Actions; no PC step is
+left. It runs on the 5th of January, April, July and October, or by hand (`upload: false` only counts what would change).
+A first run takes about 75 minutes (1,700 title files, 2,800 law records, 1,900 bills, one request at a time); later runs
+start from the Actions cache if it is still there. Upload: `scripts/r2_statute_history.py`, index files last.
+
+- Result: 69,528 sections, 127,386 versions, 11,953 laws (11,459 with a GovInfo title). 1,697 sections continue under an
+  earlier number (Title 34 from 42, Title 52 from 42, Title 25, Title 2). About 128 MB on R2.
+- Not on GovInfo as HTML: 1994 titles 7, 28, 39; 1995 title 18; 1996 title 28; 1998 title 11; 2001 title 5; 2002 title 10;
+  2003 title 50; 2004 titles 10, 26, 46; 2005 title 46; 2010 titles 12, 13, 14, 51 (PDF only). The neighbouring editions
+  cover them. The 2025 edition has titles 1 to 9 so far. The title appendices (5a, 11a, 18a, 28a, 50a) are not there at
+  all, so former Title 50 Appendix sections start with the 2015 edition or so.
+- Parser traps: a repealed section's id has a bracket (`28_[1392`); a combined entry ("§§ 5010 to 5026. Repealed") counts
+  for the sections inside the run; tables are `<div>` cells before 2016 or so and `<table>` after; footnote numbers are
+  not text; old editions carry printer's codes for accents (`untypeset`).
+- Versions: "of this chapter" and table layout differences are folded only when the source credit names no new law. About
+  one change in ten still has no new law: corrections, renumbered cross-references, or an earlier law taking effect.
+- Checked: the newest version of over 400 sampled sections, eight per title, against the current text built from
+  uscode.house.gov. They match apart from footnotes and sections a newer law changed.
+- Each different paragraph is stored once per section (`pool`), and section pages load the index of their own title
+  (`h<t>.js`). The compare view compares paragraphs, then words, so 42 U.S.C. 1395ww opens in about 30 ms.
 
 ## Left to do
 
-- Run the full Code on the PC (above).
 - Revised Statutes sections (`R.S. §1979`, 61 in the pilot) have no GovInfo record of their own; the tab lists them
   without links. Volume 18 of the Statutes at Large (the Revised Statutes of 1874) could be linked by page later.
 - Sections moved between titles other than by a "formerly classified" note, and combined repeal entries
