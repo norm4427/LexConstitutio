@@ -251,7 +251,7 @@
           const el = app.querySelector('[data-panel="opinion"]');
           const fb = 'The opinion text could not be loaded. CourtListener\'s copy is linked on the Overview tab.';
           const go = () => window.LC_OPINION.show(el, { id: `s/${st}/${id}`, n: e.n }, {
-            file: `${R2}${st}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: cp.pd ? '' : `(${cp.court ? cp.court + ' ' : ''}${(e.d || '').slice(0, 4)})`, citeFor, hashFor, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData, fallback: fb
+            file: `${R2}${st}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: cp.pd ? '' : `(${cp.court ? cp.court + ' ' : ''}${(e.d || '').slice(0, 4)})`, citeFor, hashFor, cases: S.cases, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData, fallback: fb
           });
           if (window.LC_OPINION) go();
           else loadScriptOnce('app-opinion.js').then(go).catch(() => { el.innerHTML = `<p class="muted-line">${esc(fb)}</p>`; });

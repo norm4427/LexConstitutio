@@ -31,7 +31,7 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
    Nothing left.
 3. **Citator gaps (M).** Hand-checked sample for missed negative treatment done and the circuit citator rescanned (Dec 19-21).
    Left: circuit "questioned / limited" flags, waiting on the local-model checks.
-4. **Opinion reader coverage (M).** Done Dec 22: 28,287 of 29,116 cases have text, the older ones from CourtListener's bulk
+4. **Opinion reader coverage (M).** Done Dec 22: 28,481 of 29,392 cases have text, the older ones from CourtListener's bulk
    files (the Caselaw Access Project download stays skipped).
 5. **Circuit courts phase 4 and older years (L).** En banc and unpublished labels, quoted tests and the decision watchlist are live (Dec 21). The split "likelihood" score was removed Dec 21 (backtest AUC 0.51, no better than chance). Left: older years (Major Project on the Storyboard).
 6. **Doctrine evolution (L).** "How the test changed" is live for 12 doctrines. Argument maps are live for all 34 main
