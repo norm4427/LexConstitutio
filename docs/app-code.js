@@ -51,7 +51,6 @@
   // one list per title (h<title>.js)
   const histIndex = t => jur(t) || !/^\d+$/.test(t) ? Promise.resolve({ _s: new Set() })
     : local('h' + t, () => (window.USC_H || {})[t])
-      .catch(() => local('hist-index', () => window.USC_HIST_INDEX).then(I => (I.t || {})[t] || []))      // until the per-title lists are uploaded
       .then(ks => ({ _s: new Set(ks.map(k => `${t}/${k}`)) })).catch(() => ({ _s: new Set() }));
   // constitution key "I-7" -> [, article label, section]; Oregon keys carry suffixes: XIF1-3 is Art. XI-F(1), § 3
   function CK(t, k) {
