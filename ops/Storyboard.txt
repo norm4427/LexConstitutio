@@ -8,24 +8,20 @@ CODEX TASKS (the owner runs these in Codex; CLAUDE: DO NOT TOUCH)
 Claude sessions must not start, edit or "finish" these items or their files. The owner will say when one is done; then
 Claude reviews it (rules, licensing, preview at desktop and phone width) and moves it to the done list.
 Live so far: the CFR reader, find in page, recently viewed, shortcuts, exports; court rules (all four sets for IA, ME,
-MN, OH, RI, WV; three Texas sets; Wyoming evidence); 31 California and 2 Ohio AG opinions; doctrine matches (PR #129);
+MN, OH, RI, WV, WY; three Texas sets); 41 California, 2 Ohio and 2 Montana AG opinions; doctrine matches (PR #129);
 historical state constitutions, CRS reports, crawlable record links and the first OLC, AG and decision-below records
 (PRs #87, #89). Still open:
-- [Codex] state court rules, more states. Wyoming now has all four sets locally (97 civil, 75 criminal,
-  110 appellate and 64 evidence). Review for publication. Continue with Texas criminal procedure (a separate
-  code) and the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
-- [Codex] state attorney general opinions, more states. Local totals are 41 California, two Ohio and two
-  Montana opinions. Continue with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida
+- [Codex] state court rules, more states. Next: Texas criminal procedure (a separate code) and the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
+- [Codex] state attorney general opinions, more states. Continue with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida
   and New York need clearance.
-- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live coverage includes 46 DOJ volume PDFs
-  and 29 postings. Local coverage now includes 44 postings from 2021–2026. Fill gaps after volume 44
+- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ volume PDFs
+  and 44 postings from 2021–2026. Left: fill gaps after volume 44
   and check the remaining openings in volumes 1–35.
-- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 11 have opinion text
-  locally, including all ten indexed selections in volume 1. Continue transcribing constitutional opinions
+- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 11 have opinion text,
+  including all ten indexed selections in volume 1. Continue transcribing constitutional opinions
   from the remaining volumes and checking page boundaries and OCR against the scans.
-- [Codex] decision below for Supreme Court cases from state and district courts. Live: 64 reviewed decisions, 57 direct
-  links (data/decision-below.tsv). The local build adds eight direct appeals (72 reviewed, 65 direct links).
-  Seven need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
+- [Codex] decision below for Supreme Court cases from state and district courts. Live: 72 reviewed decisions, 65 direct
+  links (data/decision-below.tsv). Seven need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
   sc-lower.js's circuit entries.
 - [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
   carry is live. Marijuana reviewed Dec 21 (25 adult, 18 medical, 2 none, 6 holds) and waits on the PC quote check.
@@ -55,12 +51,8 @@ Rules for Antigravity:
 - Don't touch the Codex items above (state court rules, AG opinions) or their files.
 - Never commit .keys.env or any other secrets. Keep generated indexes small and sharded: the repo is near GitHub Pages'
   1 GB limit.
-Items 1-28 and 30-33 are merged (30 and 32 live on clause panels; 31 is a draft for the owner; 33 is a source check).
+Items 1-33 are merged (30 and 32 live on clause panels; 31 is a draft for the owner; 33 is a source check).
 New ones start at 34. Open:
-29. Clean text for Cooley, Pomeroy and the Reconstruction debates (antigravity/reconstruction-text): item 11 shipped without
-   Cooley's Constitutional Limitations (1868), Pomeroy's Introduction to Constitutional Law (1868) and Reconstruction parts
-   7-13 because the scans' text was garbled. Find a cleaner scan or transcription and proofread it against page images.
-   Status: PR #179 open (Duet, duet/reconstruction-text): proofread from the scans' OCR against second scans and later editions; page images refused from the cloud (PLANS/duet-reconstruction-text.md)
 Items 31-33 come from the Dec 20 data brainstorm (ideas 14 and 11) and the Dec 21 storyboard review (owner's go-ahead
 Dec 21). Claude Code is working on page speed (articles.js loading and the search model) and the state constitution
 reader for MA, NH, VT, NJ, VA, GA, SC and DE: don't edit those

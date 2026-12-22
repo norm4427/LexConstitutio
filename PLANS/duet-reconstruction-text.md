@@ -92,9 +92,10 @@ Raw OCR error rates, for comparison: the 1868 scans needed about 1 correction pe
 
 ## What is left
 
-- Page-image checks: if `ia*.us.archive.org` (or HathiTrust's `babel.hathitrust.org`, which also holds the 1868
-  editions) were allowed, the seven Cooley words above, part 13's two readings and a sample of part 9 could be checked
-  against the page images in an hour or two. HathiTrust's own OCR would also give a true second 1868 transcription.
+- Page images: archive.org's page images open from the PC (`https://archive.org/download/<scan>/page/n<leaf>_w1100.jpg`).
+  Checked there on Dec 22: all seven Cooley readings above and "waved their hats" (part 8) are as printed. Part 13 prints
+  "previous condition or servitude", a misprint in the Globe, now shown as "or [of] servitude"; the period before "And
+  Congress" is as printed. Part 9 has not been compared with its page images; two slips found by reading were fixed.
 - The rest of each treatise is not in the library; only the passages tied to the Reconstruction Amendments are.
 - Clause history: the seven Cooley and Pomeroy rows in `scripts/reconstruction_history.json` (and the built
   `docs/data/clause-history.js`) now carry `n`, so the 13th-15th Amendment panels show "Cooley (1868) in library" /
