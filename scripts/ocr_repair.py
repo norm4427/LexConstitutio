@@ -14,6 +14,9 @@ A word (or a run of up to four) between matching words is replaced by the Librar
     python scripts/ocr_repair.py --compare            writes data/ocr/fixes-<volume>.jsonl from data/raw/usrep_loc (needs the PDFs' text)
     python scripts/ocr_repair.py --apply [DIR ...]    applies data/ocr/*.jsonl to the opinion files (docs/data/op, data/raw/op_r2)
 
+    python scripts/ocr_repair.py --compare-notes  the same for the headnotes and syllabi used as case summaries -> data/ocr/headnotes.jsonl
+    python scripts/ocr_repair.py --apply-notes    applies those to docs/data/headnotes, syllabi, summaries and casesum
+
 A fix line is [case id, part, paragraph, start, old, new, kind]; part is the opinion's number, or "1.f3" for its fourth footnote. A fix is
 applied only where the old text still stands at that place, so a rebuilt opinion is never damaged and running twice does nothing.
 """
@@ -367,6 +370,38 @@ def parts(doc):
                 yield f'{oi}.f{fi}', pi, p
 
 
+_NEAR = {}
+LATIN = {'annum', 'officio', 'faire', 'pari', 'modo', 'populi', 'generis'}
+
+
+def doubtful(old, new):
+    """the second scan's reading is itself suspect: a stray letter, a piece that is no word, or a rare word one letter away from a
+    common one that fits the first scan as well ("divideg": divides or divided?). Such a fix is left out."""
+    from rapidfuzz.distance import Levenshtein
+    from text_check import known
+    if not _NEAR:
+        for w in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'text_common.txt'), encoding='utf-8').read().split():
+            if len(w) > 4:
+                for i in range(len(w)):
+                    _NEAR.setdefault(w[:i] + w[i + 1:], set()).add(w)
+                _NEAR.setdefault(w, set()).update({w, '='})
+    let = lambda x: re.sub(r'[^a-z]', '', x.lower())
+    o, n, toks = let(old), let(new), new.split()
+    for i, t in enumerate(toks):
+        k = let(t)
+        if len(k) == 1 and k not in 'aio' and not (k == 'v' and re.search(r'\bv\.', t)) \
+                and not (re.fullmatch(r'[A-Z]\.,?', t) and o == n and i and len(let(toks[i - 1])) > 2):
+            return True
+        if len(k) > 1 and k not in LATIN and t.strip('.,;:?!”“"’‘\'()[]*-—').isalpha() and not known(k) and (o == n and len(toks) > 1 or t.islower()):
+            return True
+        if len(k) > 4 and k not in LATIN and '=' not in _NEAR.get(k, ()) and t.islower():
+            near = set(_NEAR.get(k, ())) | {w for j in range(len(k)) for w in _NEAR.get(k[:j] + k[j + 1:], ())}
+            for w in near - {'=', k}:
+                if Levenshtein.distance(w, k) == 1 and Levenshtein.distance(o, n.replace(k, w)) <= Levenshtein.distance(o, n):
+                    return True
+    return False
+
+
 def compare_file(path):
     _, doc, s = read_shard(path)
     m = re.match(r'(\d+) U\.S\. (\d+)$', doc.get('cite') or '')
@@ -381,7 +416,7 @@ def compare_file(path):
         fx, a, n = compare_para(p[0], W, idx)
         same += a
         total += n
-        out += [[cid, part, pi, *x] for x in fx]
+        out += [[cid, part, pi, *x] for x in fx if x[-1] == 'marks' or not doubtful(x[1], x[2])]
     return cid, int(m[1]), out, same, total
 
 
@@ -420,6 +455,113 @@ def do_compare():
     print(dict(st), 'poorly lined up:', len(low))
 
 
+# ---------------------------------------------------------------- headnotes and syllabi (the same scans, shown as case summaries)
+NOTES = ('headnotes', 'syllabi', 'summaries')
+NOTE_FIXES = f'{OUT}/headnotes.jsonl'
+
+
+def load_notes():
+    """{case id: headnote text} from the data files the case pages read"""
+    out = collections.defaultdict(list)
+    for d in NOTES:
+        for f in glob.glob(f'docs/data/{d}/*.js'):
+            s = open(f, encoding='utf-8').read()
+            i = s.index('{', s.index('Object.assign('))
+            for cid, r in json.JSONDecoder().raw_decode(s, i)[0].items():
+                if isinstance(r, dict) and r.get('h') and r['h'] not in out[cid]:
+                    out[cid].append(r['h'])
+    return out
+
+
+def compare_notes(arg):
+    cid, texts, cite = arg
+    f = f'{LOC}/usrep{cite[0]:03d}{cite[1]:03d}.txt.gz'
+    if not os.path.exists(f):
+        return []
+    W = witness(gzip.open(f, 'rt', encoding='utf-8', errors='replace').read())
+    idx, out = index(W), []
+    for t in texts:
+        for m in re.finditer(r'[^\n]+', t):
+            for s, old, new, kind in compare_para(m.group(0), W, idx)[0]:
+                if kind != 'marks' and doubtful(old, new):
+                    continue
+                a = m.start() + s
+                before, after = t[max(m.start(), a - 24):a], t[a + len(old):min(m.end(), a + len(old) + 24)]
+                out.append([cid, before, old, new, after, kind])
+    return out
+
+
+def do_compare_notes():
+    from multiprocessing import Pool
+    lexicon()
+    cites = {}
+    for c in load_js('docs/data/scotus.js')['cases']:
+        m = re.match(r'(\d+) U\. ?S\. (\d+)$', c.get('cit') or '')
+        if m:
+            cites[c['id']] = (int(m[1]), int(m[2]))
+    jobs = [(cid, t, cites[cid]) for cid, t in load_notes().items() if cid in cites and cites[cid][0] <= 572]
+    st = collections.Counter()
+    with Pool(max(1, (os.cpu_count() or 2) - 1)) as pool, open(NOTE_FIXES, 'w', encoding='utf-8', newline='\n') as f:
+        for rows in pool.imap(compare_notes, jobs, chunksize=30):
+            for r in rows:
+                st[r[-1]] += 1
+                f.write(json.dumps(r, ensure_ascii=False, separators=(',', ':')) + '\n')
+    print(len(jobs), 'cases', dict(st))
+
+
+def load_js(path):
+    s = open(path, encoding='utf-8').read()
+    return json.JSONDecoder().raw_decode(s, re.search(r'=\s*(?=[\[{])', s).end())[0]
+
+
+_N = {}
+
+
+def fix_note(cid, text):
+    """the headnote or syllabus text of a case with its checked repairs; the summary builders call this on new text"""
+    if not _N:
+        _N[None] = []
+        if os.path.exists(NOTE_FIXES):
+            for line in open(NOTE_FIXES, encoding='utf-8'):
+                r = json.loads(line)
+                _N.setdefault(r[0], []).append(r[1:])
+    rows = _N.get(cid, ())
+    for _ in range(2):                               # a neighbour's own repair can change the words a row is found by
+        for before, old, new, after, kind in rows:
+            if before + old + after in text:
+                text = text.replace(before + old + after, before + new + after, 1)
+            elif before[-10:] + old + after[:10] in text and len(before) >= 10 and len(after) >= 10:
+                text = text.replace(before[-10:] + old + after[:10], before[-10:] + new + after[:10], 1)
+    return text
+
+
+def do_apply_notes():
+    st = collections.Counter()
+    for d in NOTES + ('casesum',):
+        for path in glob.glob(f'docs/data/{d}/*.js'):
+            with open(path, encoding='utf-8', newline='') as f:
+                s = f.read()
+            i = s.index('{', s.index('Object.assign('))
+            data, end = json.JSONDecoder().raw_decode(s, i)
+            n = 0
+            for cid, r in data.items():
+                if isinstance(r, dict) and r.get('h'):
+                    t = fix_note(cid, r['h'])
+                    n += t != r['h']
+                    r['h'] = t
+                elif isinstance(r, list):
+                    for b in r:                       # [label, source, text]
+                        if len(b) > 2 and b[1] == 'U.S. Reports' and isinstance(b[2], str):
+                            t = fix_note(cid, b[2])
+                            n += t != b[2]
+                            b[2] = t
+            if n:
+                st[d] += n
+                with open(path, 'w', encoding='utf-8', newline='') as f:
+                    f.write(s[:i] + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + s[end:])
+    print('summaries changed:', dict(st))
+
+
 def apply_fixes(doc, rows):
     """apply fix rows to a shard; returns how many held. Offsets of notes, italics, page marks and links move with the text."""
     at, n = collections.defaultdict(list), 0
@@ -451,7 +593,7 @@ def apply_fixes(doc, rows):
 
 def load_fixes():
     by = collections.defaultdict(list)
-    for f in sorted(glob.glob(f'{OUT}/*.jsonl')):
+    for f in sorted(glob.glob(f'{OUT}/fixes-*.jsonl')):
         for line in open(f, encoding='utf-8'):
             r = json.loads(line)
             by[r[0]].append(r)
@@ -479,6 +621,10 @@ def do_apply(dirs):
 if __name__ == '__main__':
     if '--compare' in sys.argv:
         do_compare()
+    elif '--compare-notes' in sys.argv:
+        do_compare_notes()
+    elif '--apply-notes' in sys.argv:
+        do_apply_notes()
     elif '--apply' in sys.argv:
         do_apply([a for a in sys.argv[2:] if not a.startswith('-')] or ['docs/data/op', 'data/raw/op_r2'])
     else:
