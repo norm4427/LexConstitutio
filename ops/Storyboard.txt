@@ -78,11 +78,17 @@ files. Claude Code also has the state administrative code builds queued, so item
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
 start these)
-- connected statutes (owner's Dec 21 request; PLANS/duet-statutory-research.md, roadmap B12): acts of Congress as records
-  with every name they go by, act and part pages, a "Part of" panel on Code sections, act search, related acts, defined
-  terms and state act names. Live Dec 21, with state session laws.
-  Next: act names in citing lists, defined terms highlighted in the
-  text, then the ranked list in the PLANS file.
+- none open.
+
+
+CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
+- connected statutes, next round (PLANS/duet-statutory-research.md, roadmap B12). Live Dec 21: acts of Congress, state
+  acts by name and state session laws. Next: act names in citing lists, defined terms highlighted in the text, then the
+  ranked list in the PLANS file.
+- rulemaking chain on Code pages (Dec 20 brainstorm idea 19, M): link CFR sections to their proposed and final rules.
+  Overlaps connected statutes and administrative law item 3.
+- a shared "Connected" panel on every record page (Dec 20 brainstorm idea 10, L).
+- agency guidance, each document labelled binding or not (administrative law item 4 below).
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
@@ -138,9 +144,8 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 
 
 NEW FEATURE IDEAS (ranked; not yet scheduled)
-- from the Dec 20 data brainstorm, not yet assigned: a shared "Connected" panel on every record page (idea 10, L); the
-  rulemaking chain on Code pages (idea 19, M, overlaps the statutes stream). Idea 13 is live; ideas 11 and 14 are Antigravity
-  items 31-32.
+- none unassigned. From the Dec 20 data brainstorm: ideas 10 and 19 are in the Claude Code queue, idea 13 is live, and
+  ideas 11 and 14 are Antigravity items 31-32.
 
 
 BACKGROUND JOBS (Windows tasks on the PC; a task restarts any dead job every 30 minutes)
@@ -181,7 +186,7 @@ Higher effort / higher value first
 3. Federal rulemaking histories and dockets: connect CFR sections to proposed and final rules and Regulations.gov
    dockets (the cloud can't reach regulations.gov); link to private comments unless reuse is clear.
 4. Agency guidance and interpretive materials (CMS, IRS, SEC no-action letters, FDA, DOL/OSHA, EPA, USCIS, CFPB, EEOC),
-   labelled binding or not.
+   labelled binding or not. In the Claude Code queue.
 5. Unified administrative search and citation network across statutes, regulations, rulemaking, agency decisions,
    guidance, opinions and scholarship; citator treatment for regulations with verified evidence only.
 6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified.
