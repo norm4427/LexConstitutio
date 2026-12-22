@@ -8,7 +8,7 @@
   const C = window.LexCore;
   const { app, esc, fmt } = C;
   const ROOT = '#/code/admin/validity', enc = encodeURIComponent;
-  const OUT = { v: ['Struck down', 'end'], p: ['Struck down in part', 'end'], u: ['Upheld', 'final'] };
+  const OUT = { v: ['Struck down', 'rt-v'], p: ['Struck down in part', 'rt-p'], u: ['Upheld', 'rt-u'] };
   const COURT = { sc: 'Supreme Court', cadc: 'D.C. Cir.', cafc: 'Fed. Cir.', ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.' };
   const court = c => COURT[c] || c.slice(2) + 'th Cir.';
   const load = () => C.loadData('reg-treatment', 'REG_TREATMENT');

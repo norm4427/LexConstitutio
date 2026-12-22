@@ -479,6 +479,12 @@ a.act-ref { text-decoration-style: dotted; }
 [data-cites] a, .fr-meta [data-cites] a { color: var(--accent); }
 @media (max-width: 640px) { .rm-dockets { margin-left: 0; } }
 .rt-what { font-weight: 600; }
+.fr-chip.rt-v { color: #8c1d18; background: #fdeceb; }
+.fr-chip.rt-p { color: #7a4a00; background: #fdf1dc; }
+.fr-chip.rt-u { color: #1c5b33; background: #e6f4ea; }
+[data-theme="dark"] .fr-chip.rt-v { color: #ffb4ab; background: #3b1a18; }
+[data-theme="dark"] .fr-chip.rt-p { color: #f3c77b; background: #362810; }
+[data-theme="dark"] .fr-chip.rt-u { color: #9fdcb2; background: #16301f; }
 .cfr-sec .fr-chip { vertical-align: middle; font-family: var(--sans, inherit); }
 .muted-line .spinner.sm { flex: none; }
 #cfr-court .fr-list { margin-top: 8px; }
