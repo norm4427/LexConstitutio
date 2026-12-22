@@ -61,7 +61,7 @@ files. Claude Code also has the state administrative code builds queued, so item
    case tags, article topics, state issues (state-issues.js) and rights questions (rights.js). Write a machine-suggested
    map between them to data/subject_crosswalk_draft.json, each pair with its reason and a confidence, and a review list in
    PLANS/subject-crosswalk.md with every low-confidence pair. Don't show anything on the site: the owner checks the draft
-   first, then a later item adds "Also see" links. Status: ready to start
+   first, then a later item adds "Also see" links. Status: branch antigravity/subject-crosswalk pushed (ready for PR)
 32. State provisions mapped to federal clauses (antigravity/state-federal-clauses): for each state constitution on the site,
    map each provision to its federal counterpart clause (keys from clause-xwalk.js), with today's text. Not item 25 (1791
    and 1868 texts). Keyword rules plus hand checks; check a sample of each state and label the matches as the site's
