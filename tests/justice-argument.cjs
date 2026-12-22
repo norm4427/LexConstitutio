@@ -8,7 +8,7 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;
 const load = (file, name) => { const w = {}; new Function('window', fs.readFileSync(file, 'utf8'))(w); return w[name]; };
 const T = load('docs/data/argstats-terms.js', 'ARGSTATS_TERMS');
 const J = load('docs/data/justices.js', 'JUSTICES');
-global.window = { LexCore: { app: {}, esc, fmt: n => Number(n).toLocaleString('en-US'), loadData: () => Promise.resolve(T), loadScriptOnce() {}, fmtDate: d => d,
+global.window = { lcUrl: p => p, LexCore: { app: {}, esc, fmt: n => Number(n).toLocaleString('en-US'), loadData: () => Promise.resolve(T), loadScriptOnce() {}, fmtDate: d => d,
   hashFor: (r, p) => '#/' + r + '?' + new URLSearchParams(p) } };
 require('../docs/app-argument.js');
 const { mountJustice, _test: { justiceRows } } = window.LexArgument;

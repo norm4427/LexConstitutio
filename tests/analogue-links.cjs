@@ -5,7 +5,7 @@ const fs = require('fs'), assert = require('assert');
 const load = (f, n) => { const w = {}; new Function('window', fs.readFileSync(f, 'utf8'))(w); return w[n]; };
 const L = load('docs/data/analogue-links.js', 'ANALOGUE_LINKS'), A = load('docs/data/analogues.js', 'ANALOGUES');
 const X = load('docs/data/doctrines-index.js', 'DOCTRINES_INDEX'), S = load('docs/data/scotus-lite.js', 'SCOTUS_LITE');
-const docs = new Set(X.d.map(d => d[0])), cases = new Set(S.cases.map(c => c.id)), subj = new Map(A.subjects.map(s => [s.id, s]));
+const docs = new Set(X.d.map(d => d[0])), cases = new Set(S.cols.id), subj = new Map(A.subjects.map(s => [s.id, s]));
 for (const [k, [name, n]] of Object.entries(L.s)) { assert(subj.has(k), k); assert.strictEqual(name, subj.get(k).name); assert.strictEqual(n, subj.get(k).n); }
 for (const [d, ks] of Object.entries(L.d)) { assert(docs.has(d), 'doctrine ' + d); ks.forEach(k => assert(L.s[k], k)); }
 for (const [c, ks] of Object.entries(L.c)) { assert(cases.has(c), 'case ' + c); ks.forEach(k => assert(subj.get(k).cases.some(x => x[3] === c), c + ' in ' + k)); }

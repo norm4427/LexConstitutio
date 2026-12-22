@@ -13,7 +13,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const scripts = {};
   const loadScript = src => scripts[src] || (scripts[src] = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = `${src}?v=${window.LC_VER || ''}`;
+    const s = document.createElement('script'); s.src = window.lcUrl(src);
     s.onload = () => res(); s.onerror = () => { delete scripts[src]; rej(new Error('load ' + src)); };
     document.body.appendChild(s);
   }));

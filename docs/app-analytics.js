@@ -10,7 +10,7 @@
   function css() {
     if (document.querySelector('link[data-an-css]')) return;
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-an-css', '1');
-    l.href = `styles-analytics.css?v=${window.LC_VER || ''}`; document.head.appendChild(l);
+    l.href = window.lcUrl(`styles-analytics.css`); document.head.appendChild(l);
   }
   const num = (v, d = 1) => v == null ? '—' : (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('en-US', { maximumFractionDigits: d });
   const pg = v => v == null ? '—' : `${num(v)} ${v === 1 ? 'page' : 'pages'}`;

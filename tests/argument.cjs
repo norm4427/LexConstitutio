@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 global.document = { querySelector: () => null, createElement: () => ({ dataset: {} }), head: { appendChild() {} } };
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-global.window = { LexCore: { app: {}, esc, fmt: n => Number(n).toLocaleString('en-US'), loadData() {}, loadScriptOnce() {}, fmtDate: d => d, hashFor: () => '#/' } };
+global.window = { lcUrl: p => p, LexCore: { app: {}, esc, fmt: n => Number(n).toLocaleString('en-US'), loadData() {}, loadScriptOnce() {}, fmtDate: d => d, hashFor: () => '#/' } };
 require('../docs/app-argument.js');
 const { session, render, who, clock, minutes } = window.LexArgument._test;
 
@@ -74,7 +74,7 @@ console.log('argument page ok');
     if (src === 'data/argstats/2024.js') window.ARGSTATS = { '2024/99-123': [s] };
     if (src.endsWith('2024/99-123_abcd.js')) window.ARGTEXT = { '2024/99-123_abcd': TX };
     return Promise.resolve(); };
-  window.LexCore.loadData = () => Promise.resolve({ cases: [{ id: '2024/99-123', n: 'Alpha Corp. v. Beta LLC' }] });
+  window.LexCore.caseNames = () => Promise.resolve({ cases: [{ id: '2024/99-123', n: 'Alpha Corp. v. Beta LLC' }] });
   // the module captured the stubs it was loaded with, so reload it
   delete require.cache[require.resolve('../docs/app-argument.js')];
   require('../docs/app-argument.js');

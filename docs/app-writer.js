@@ -30,7 +30,7 @@
 
   (function css() {
     if (typeof document === 'undefined' || !document.head || document.getElementById('wr-css')) return;
-    const l = document.createElement('link'); l.id = 'wr-css'; l.rel = 'stylesheet'; l.href = `styles-writer.css?v=${V()}`;
+    const l = document.createElement('link'); l.id = 'wr-css'; l.rel = 'stylesheet'; l.href = window.lcUrl(`styles-writer.css`);
     document.head.appendChild(l);
   })();
 

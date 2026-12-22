@@ -14,7 +14,7 @@ const ctx = vm.createContext({
     } },
   },
 });
-ctx.window = ctx;
+ctx.window = ctx; ctx.lcUrl = p => p;
 function load(name) {
   vm.runInContext(fs.readFileSync(path.join(docs, name), 'utf8'), ctx, { filename: name });
 }

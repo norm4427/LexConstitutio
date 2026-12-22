@@ -682,15 +682,81 @@ def bold(r):
     return b is not None and b.get(W + 'val') not in ('false', '0')
 
 
+def rtfblocks(path):
+    """The paragraphs of an RTF file as iowa() reads them: [text, the bold words it opens with, centred, False]."""
+    with open(path, 'rb') as f:
+        t = f.read().decode('cp1252', 'replace')
+    out, stack = [], []
+    now = {'b': False, 'skip': False, 'qc': False}
+    runs, uc, eat = [], 1, 0
+
+    def put(ch):
+        nonlocal eat
+        if eat:
+            eat -= 1
+        elif not now['skip']:
+            runs.append((ch, now['b']))
+    for m in re.finditer(r"\\([a-z]+)(-?\d+)? ?|\\'([0-9a-f]{2})|\\([^a-z])|([{}])|([^\\{}\r\n]+)", t):
+        word, n, hexa, sign, brace, plain_ = m.groups()
+        if brace == '{':
+            stack.append(dict(now))
+        elif brace:
+            now = stack.pop() if stack else now
+        elif hexa:
+            put(bytes([int(hexa, 16)]).decode('cp1252', 'replace'))
+        elif sign:
+            if sign == '*':
+                now['skip'] = True
+            elif sign in '{}\\':
+                put(sign)
+            elif sign == '~':
+                put('\xa0')
+            elif sign == '_':
+                put('-')
+        elif plain_:
+            for ch in plain_:
+                put(ch)
+        elif word in ('fonttbl', 'colortbl', 'stylesheet', 'info', 'header', 'headerl', 'headerr', 'headerf', 'footer', 'footerl', 'footerr', 'footerf', 'pict'):
+            now['skip'] = True
+        elif word in ('b', 'qc'):
+            now[word] = n != '0'
+        elif word == 'plain':
+            now['b'] = False
+        elif word in ('ql', 'qj', 'qr', 'pard'):
+            now['qc'] = False
+        elif word == 'uc':
+            uc = int(n)
+        elif word == 'u':
+            put(chr(int(n) % 65536))
+            eat = uc
+        elif word in ('tab', 'line'):
+            put(' ')
+        elif word in ('emdash', 'endash', 'lquote', 'rquote', 'ldblquote', 'rdblquote'):
+            put({'emdash': '—', 'endash': '–', 'lquote': '‘', 'rquote': '’', 'ldblquote': '“', 'rdblquote': '”'}[word])
+        elif word == 'par' and not now['skip']:
+            lead = ''
+            for ch, b in runs:
+                if ch.strip() and not b:
+                    break
+                lead += ch
+            out.append([''.join(ch for ch, _ in runs), lead, now['qc'], False])
+            runs = []
+    return out
+
+
 def iowa(c, codes):
     import zipfile
     from lxml import etree
     ag, ch = c.split('-', 1)
-    with zipfile.ZipFile(os.path.join(RAW, 'ia', 'ch', c + '.docx')) as z:
-        root = etree.fromstring(z.read('word/document.xml'), etree.XMLParser(resolve_entities=False, huge_tree=True))
-    # a line broken after "8 a.m." goes on in a paragraph with no left margin
+    path = os.path.join(RAW, 'ia', 'ch', c + '.docx')
     blocks = []
-    for el in root.find(W + 'body').iterchildren(W + 'p', W + 'tbl'):
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as z:
+            body = etree.fromstring(z.read('word/document.xml'), etree.XMLParser(resolve_entities=False, huge_tree=True)).find(W + 'body')
+    else:   # a few chapters come as RTF
+        body, blocks = etree.Element('none'), rtfblocks(path)
+    # a line broken after "8 a.m." goes on in a paragraph with no left margin
+    for el in body.iterchildren(W + 'p', W + 'tbl'):
         if el.tag == W + 'tbl':
             blocks.append([docrows(el), '', False, False])
             continue
