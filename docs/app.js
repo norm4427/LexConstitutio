@@ -6116,7 +6116,6 @@
     addEventListener('hashchange', sync); sync();
 
     const dds = [...document.querySelectorAll('.nav-dd')];
-    let hoverTimer = 0;
     const closeDD = dd => {
       dd.classList.remove('dd-open');
       const btn = dd.querySelector('.nav-dd-toggle');
@@ -6154,18 +6153,14 @@
           }
         });
       }
-      // A pointer on its way down to an open menu crosses other section names and the gaps between them:
-      // wait a moment before switching or closing.
+      // One menu at a time: it opens and closes with the pointer, with no delay. (A tap uses the arrow button.)
       dd.addEventListener('pointerenter', e => {
-        if (e.pointerType !== 'mouse') return;   // a tap opens the menu with its arrow, below
-        clearTimeout(hoverTimer);
-        const show = () => { hoverAt = Date.now(); dd.classList.remove('dd-shut'); openDD(dd); };
-        if (dds.some(d => d !== dd && d.classList.contains('dd-open'))) hoverTimer = setTimeout(show, 110); else show();
+        if (e.pointerType !== 'mouse') return;
+        hoverAt = Date.now(); dd.classList.remove('dd-shut'); openDD(dd);
       });
       dd.addEventListener('pointerleave', e => {
         if (e.pointerType !== 'mouse') return;
-        clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(() => { closeAllDD(); dds.forEach(d => d.classList.remove('dd-shut')); }, 220);
+        closeDD(dd); dd.classList.remove('dd-shut');
       });
       dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) closeDD(dd); });
       dd.addEventListener('keydown', e => {
@@ -6181,7 +6176,6 @@
       });
     });
     addEventListener('hashchange', () => {
-      clearTimeout(hoverTimer);
       closeAllDD();
       dds.forEach(d => d.classList.add('dd-shut'));
       if (document.activeElement?.closest?.('.nav-dd')) document.activeElement.blur();
