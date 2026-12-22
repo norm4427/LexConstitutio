@@ -61,7 +61,8 @@
   const R2I = r => { let n = 0, p = 0; for (const ch of r.split('').reverse()) { const v = { I: 1, V: 5, X: 10, L: 50 }[ch] || 0; n += v < p ? -v : v; p = Math.max(p, v); } return n; };
   // [label, citation] of a constitution section: N.H. "Pt. I, Art. 15", Vt. "Ch. II, § 28", N.J. "Art. IV, § 7, ¶ 2", Ind./Kan. Arabic articles
   function consRef(J, c) {
-    const a = c[1], k = c[2], m = J && J.cmode;
+    const a = c[1], m = J && J.cmode;
+    const k = J && J.key === 'mt' ? c[2].replace(/^(\d+)0$/, '$1') : c[2];      // filed as 170, as the Montana Code numbers § 17
     if (m === 'nh') return [`Pt. ${a}, Art. ${k}`, `pt. ${a}, art. ${k}`];
     if (m === 'vt') return a === 'I' ? [`Ch. I, Art. ${k}`, `ch. I, art. ${k}`] : [`Ch. ${a}, § ${k}`, `ch. ${a}, § ${k}`];
     if (m === 'nj') {

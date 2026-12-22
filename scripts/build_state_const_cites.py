@@ -108,10 +108,10 @@ def foreign_rx(st):
 
 
 def own_rx(st):
-    return RX_CALIF if st == 'ca' else sc.RX_STCONST[st]
+    return RX_OWN_MORE.get(st) or sc.RX_STCONST[st]
 
 
-RX_CALIF = re.compile(sc.RX_STCONST['ca'].pattern + r'|\bCalif\. ?Const\b\.?', sc.RX_STCONST['ca'].flags)
+RX_OWN_MORE = {st: re.compile(sc.RX_STCONST[st].pattern + rf'|\b{w}\. ?Const\b\.?', sc.RX_STCONST[st].flags) for st, w in (('ca', 'Calif'), ('or', 'Ore'))}
 
 
 ROM = {sc.to_roman(i): i for i in range(1, 60)}
