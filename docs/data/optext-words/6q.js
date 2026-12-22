@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["6q"]="06q 6,22,259,2b2,2c,3x,2e4,2jc,2nj,2rn,3y,2sa,2uinquies 3,2zr";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["6q"]="06q 7,20,22,259,2b2,2c,3x,2e4,2jc,2nj,2rn,3y,2sa,2uinquies 3,2zr";

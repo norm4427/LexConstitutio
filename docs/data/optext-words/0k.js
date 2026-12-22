@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["0k"]="00k 2,223,24,2a,2g,2k,2n";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["0k"]="00k 2,223,24,2a,2g,2k,2l,3a,2n";
