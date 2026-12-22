@@ -20,6 +20,10 @@ Out of scope: anything marked Codex, Antigravity or Duet in ops/Storyboard.txt, 
 - Terms and connectors: every opinion that can match is found from the index, not only the top-ranked ones; the page says
   how many were read of how many; `word!` and `wo*d` look up every word; connectors work in the main search box: Dec 22.
 
+## In progress
+- Text for the ~14,600 Supreme Court opinions the site lacks, from CourtListener's bulk files (build_opinions_cl.py), then: word index,
+  citator-parts, connector search, assistant index.
+
 ## To build, ranked
 Search and assistant accuracy
 2. Full lists for the very common words (over 2,500 opinions), so an expression made only of them is complete too.
@@ -42,7 +46,7 @@ Connections
 17. Hover previews for statutes, regulations, clauses and splits, as cases have now.
 
 Case research
-18. Filters on citing lists: majority or dissent, court, years, depth of discussion.
+18. SHIPPED Dec 22 (depth, treatment and years were there; added court, and majority, concurrence or dissent). Filters on citing lists: majority or dissent, court, years, depth of discussion.
 19. Compare two cases side by side: votes, holdings, tests, cases cited by both.
 20. Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
 21. Reading list from any page: the shortest path through a doctrine, in order, with why each case matters.
@@ -58,7 +62,7 @@ Article writer
 29. SHIPPED Dec 22. Table of authorities for the draft.
 
 Check a brief
-30. State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.
+30. SHIPPED Dec 22. State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.
 
 Speed
 31. Research assistant, projects and research alerts without the full article list.

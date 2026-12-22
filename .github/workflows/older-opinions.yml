@@ -1,0 +1,31 @@
+# Text for the older Supreme Court opinions the site has none for (scripts/build_opinions_cl.py), read from CourtListener's public bulk
+# files on GitHub's runners as they download. Run by hand.
+name: Older Supreme Court opinions
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y lbzip2 >/dev/null
+      - name: Read the bulk files
+        run: python -u scripts/build_opinions_cl.py --extract --stream
+      - run: ls -la data/raw/scotus_cl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scotus-cl
+          path: data/raw/scotus_cl
+          compression-level: 0
+          retention-days: 30
