@@ -170,6 +170,14 @@ python scripts/circuit_bulk.py all          # filter them to published courts of
 python scripts/build_circuits.py --all      # every published decision (WIDE; the constitutional filter only marks cn), reader shards, docs/data/circuit-index/ + circuits.js, upload to r2:lex-audio/circuit/op/
 python scripts/opinion_cleanup.py --vocab   # word counts (plain and hyphenated) over every opinion shard -> data/raw/opclean/vocab.json (used by the cleaner and pdftext.py)
 python scripts/opinion_cleanup.py --test    # rule tests for the opinion text cleaner (line-break hyphens, stray OCR hyphens, star pages, spacing, ligatures)
+python scripts/pdf_layout.py FILE.pdf        # read one U.S. Reports PDF by its page layout (needs pip install pymupdf); used by build_opinions_slip.py
+python scripts/ocr_repair.py --compare       # older Supreme Court opinions: misread words, checked against the Library of Congress's scan -> data/ocr/
+python scripts/ocr_repair.py --apply         # put those repairs into the local opinion files (Actions does R2: "Opinion text repair")
+python scripts/ocr_repair.py --compare-notes   # the same for case headnotes, syllabi and summaries (--apply-notes puts the repairs in)
+python scripts/word_spacing.py FILE.js [--write]   # close gaps inside words ("o f th e") left by some PDFs
+python scripts/opinion_text_job.py --slip --repair   # what that workflow runs; add --upload to publish
+python scripts/text_check.py PATH ...        # find garbled text in any data file (run it on new text before publishing)
+python tests/test_opinion_text.py            # rules of both readers and the check
 python scripts/opinion_cleanup.py --audit [--sample N] | --preview N | --rebuild-preview N   # counts of formatting artifacts; sample fixes; old vs rebuilt PDF-text circuit opinions (data/raw/opclean/)
 python scripts/opinion_cleanup.py --apply scotus|circuit [--write]   # clean every shard (dry run without --write; originals to data/raw/opclean/backup/, changed list in changed_<kind>.txt); circuit PDF-text opinions are re-read with pdftext.py. See PLANS/opinion-text-cleanup.md
 # scripts/pdftext.py: paragraph rebuild for court PDF text (page headers, running heads, footnotes, line-end hyphens); build_circuits.py uses it with LC_PDF_REBUILD=1
