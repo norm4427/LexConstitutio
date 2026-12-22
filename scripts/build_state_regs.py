@@ -41,6 +41,9 @@ INFO = {
     'sd': {'state': 'South Dakota', 'name': 'Administrative Rules of South Dakota', 'cite': 'S.D. Admin. R.', 'sec': '', 'ch': 'Chapter',
            'by': 'South Dakota Legislative Research Council', 'home': 'https://sdlegislature.gov/Rules/Administrative',
            'url': 'https://sdlegislature.gov/Rules?Rule={c}', 'short': 'ARSD', 'min': [1000, 8000]},
+    'sc': {'state': 'South Carolina', 'name': 'South Carolina Code of State Regulations', 'cite': 'S.C. Code Ann. Regs.', 'sec': '', 'ch': 'Chapter',
+           'by': 'South Carolina Legislative Council', 'home': 'https://www.scstatehouse.gov/coderegs/statmast.php',
+           'url': 'https://www.scstatehouse.gov/coderegs/statmast.php', 'short': 'S.C. Regs.', 'min': [100, 5500]},
 }
 
 
@@ -401,6 +404,7 @@ def minnesota(c, codes):
             if 'repealed' in (h1.get('class') if h1 is not None and h1.get('class') else ''):
                 cur['st'] = 'gone'
                 cur['h'] = cur['h'] or squash(' '.join(plain(b[1]) for b in cur['b'] if b[0] == 'p')).strip('[]')
+                cur['b'] = []
             secs.append(cur)
         elif cur and i.startswith('rule.') and cls in ('stat_auth', 'history', 'published'):
             ps = []
@@ -511,7 +515,133 @@ def cited(ps, codes):
     return tidy([x for x in res if x])
 
 
-PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota}
+# ---------------------------------------------------------------- South Carolina: Word files, tabs for depth
+W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+
+
+def wtext(p):
+    out = []
+    for e in p.iter(W + 't', W + 'tab', W + 'br', W + 'noBreakHyphen', W + 'r'):
+        if e.tag == W + 'r':
+            v = e.find(W + 'rPr/' + W + 'vertAlign')
+            raised = v is not None and v.get(W + 'val') == 'superscript'
+        elif e.tag == W + 't':
+            t = e.text or ''
+            k = t.strip()
+            if raised and k and k.lower() not in ('st', 'nd', 'rd', 'th', '®', '™', '*'):
+                up = ''.join(SUP.get(ch, '\0') for ch in k if ch not in ', ')
+                t = '^(' + k + ')' if '\0' in up else up
+            out.append(t)
+        elif e.tag == W + 'tab':
+            if e.getparent().tag == W + 'r':   # not a tab stop in the paragraph's settings
+                out.append('\t')
+        else:
+            out.append('-' if e.tag == W + 'noBreakHyphen' else ' ')
+    return ''.join(out)
+
+
+def carolina(c, codes):
+    import glob, zipfile
+    from lxml import etree
+    files = [os.path.join(RAW, 'sc', 'ch', c + '.docx')]
+    if c == '61':
+        files = sorted(glob.glob(os.path.join(RAW, 'sc', 'ch', '61.*.docx')))
+    secs, pre, cur, sub, fresh, note, chap = [], [], None, [], [], '', []
+    start = re.compile(r'(?:R\.\s?)?(%s[-–][0-9]+(?:[-–.][0-9A-Z]+)*)(?:\.\s+|\s+(?=[A-Z“"]))(\S.*)$|(?:R\.\s?)?(%s[-–][0-9]+(?:[-–.][0-9A-Z]+)*)\.?$' % (re.escape(c), re.escape(c)))
+    for f in files:
+        with zipfile.ZipFile(f) as z:
+            root = etree.fromstring(z.read('word/document.xml'), etree.XMLParser(resolve_entities=False, huge_tree=True))
+        for el in root.find(W + 'body'):
+            if el.tag == W + 'tbl':
+                got = []
+                for tr in el.iter(W + 'tr'):
+                    cells = []
+                    for tc in tr.findall(W + 'tc'):
+                        g = tc.find(W + 'tcPr/' + W + 'gridSpan')
+                        t = squash(' '.join(wtext(p) for p in tc.iter(W + 'p')))
+                        n = int(g.get(W + 'val')) if g is not None else 1
+                        cells.append([t, n, 1] if n > 1 else t)
+                    if any(x if isinstance(x, str) else x[0] for x in cells):
+                        got.append(['row', cells])
+                (cur['b'] if cur else pre).extend(got)
+                continue
+            if el.tag != W + 'p':
+                continue
+            if el.find('.//' + W + 'drawing') is not None or el.find('.//' + W + 'pict') is not None:
+                if cur:
+                    cur['b'].append(['fig'])
+            raw = wtext(el)
+            t = squash(raw)
+            if not t:
+                continue
+            depth = len(re.match(r'[ \t]*', raw).group(0).replace('    ', '\t').replace(' ', ''))
+            m = start.match(t) if not depth else None
+            if m and len(t) < 400:
+                n = (m.group(1) or m.group(3)).replace('–', '-')
+                if cur and cur['n'] == n:   # the same number again: a division of the rule ("61-36 Sections II. ...")
+                    cur['b'].append(['h', m.group(2) or t])
+                    note = ''
+                    continue
+                cur, note = section(n, (m.group(2) or '').rstrip('.')), ''
+                if re.match(r'[\[(]?(Deleted|Repealed|Reserved|Transferred|Rescinded|Omitted|Expired)\b', cur['h'], re.I) or re.search(r'[\[(.]\s*(Deleted|Repealed|Reserved)\b[^a-z]*$', cur['h'], re.I):
+                    cur['st'] = 'gone'
+                cur['g'], fresh = ' · '.join(fresh), []
+                secs.append(cur)
+                continue
+            if re.match(r'(ARTICLE|SUBARTICLE|PART|SUBPART|CHAPTER)\s+[0-9IVXA-Z]+\.?$', t) and not depth:
+                fresh = [] if t.startswith('CHAPTER') else (fresh if fresh and len(fresh) % 2 == 0 else []) + [t]
+                note = 'head' if fresh else 'chap'
+                continue
+            if note == 'head':   # the line after "ARTICLE 1" is its name
+                note = ''
+                if not t.startswith('('):
+                    fresh[-1] += ': ' + t
+                    continue
+            if note == 'chap':
+                note = ''
+                continue
+            if re.match(r'\(?Statutory Authority\s*:', t):
+                ps = scode([re.sub(r'^\(?Statutory Authority\s*:\s*', '', t).rstrip(')') if t[0] == '(' else re.sub(r'^Statutory Authority\s*:\s*', '', t)], codes)
+                if cur and not fresh and not cur['b']:
+                    cur['a'] = ps
+                elif not cur or fresh:
+                    pre.append(['p', ['Statutory authority: '] + ps, 0]) if not cur else None
+                    chap = ps
+                else:
+                    cur['x'].append(['Statutory authority: '] + ps)
+                continue
+            if re.match(r'(HISTORY\s*:|Editor.s Note|Code Commissioner.s Note|Cross References?|Effect of Amendment)', t):
+                note = '' if t.startswith('HISTORY') else 'x'
+                if cur:
+                    cur['x'].append(scode([t], codes))
+                continue
+            if note == 'x' and (depth or re.match(r'(SECTION|PART|APPENDIX|TABLE|\d+\.|[IVXA-Z]+\.)\s*', t)):   # the rule's own text goes on after a note
+                note = ''
+            if note == 'x' and cur:
+                cur['x'].append(scode([t], codes))
+                continue
+            if cur and not cur['h'] and not cur['b'] and not depth and len(t) < 200:   # "61-62.5." with its name on the next line
+                cur['h'] = t.rstrip('.')
+                continue
+            (cur['b'] if cur else pre).append(['p', scode([t], codes), max(0, min(depth, 5) - 1)])
+    return '', pre, secs
+
+
+def scode(ps, codes):
+    """South Carolina: "1976 Code Sections 40-1-70 and 40-2-70" and "S.C. Code Section 44-7-260" link to the statutes."""
+    res = []
+    for p in ps:
+        at = 0
+        for m in re.finditer(r'(?<![\d.-])(\d{1,2}-\d{1,3}-\d{1,4}(?:\.\d+)?)(?![\d-])', p):
+            to = codes.key(m.group(1))
+            if to and re.search(r'(?:Code|Sections?|§+|Act|and|et seq\.|,|;|to|through|or|\([A-Za-z0-9]+\))[\s(]*(?:Ann\.\s*)?(?:(?:Sections?|§+)\s*)?$', p[at:m.start()] or 'and'):
+                res += [p[at:m.start()], [to, m.group(1)]]
+                at = m.end()
+        res.append(p[at:])
+    return tidy([x for x in res if x])
+
+
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina}
 
 
 # ---------------------------------------------------------------- shared output
@@ -533,7 +663,8 @@ def build(st):
         listed = json.load(f)
     chapters, problems = [], []
     for c, h, d, g in listed:
-        if not os.path.exists(os.path.join(RAW, st, 'ch', c.replace(':', '-') + '.html')):
+        p = os.path.join(RAW, st, 'ch', c.replace(':', '-'))
+        if not any(os.path.exists(p + x) and os.path.getsize(p + x) > 200 for x in ('.html', '.docx', '.00.docx')):
             problems.append(f'{c}: no page')
             continue
         title, pre, secs = PARSE[st](c, codes)
@@ -611,7 +742,7 @@ def build(st):
         toc[-1][1].append([c, h, sum(1 for s in secs if not s['st']), d])
         if not CHECK:
             f = c.replace(':', '-')
-            write(os.path.join(out, 'ch', f + '.json'), {'h': h, 'g': g, 'd': d, 'n': len(pages), 'pre': [[x[0], settle(x[1]), x[2]] for x in pre], 's': listing})
+            write(os.path.join(out, 'ch', f + '.json'), {'h': h, 'g': g, 'd': d, 'n': len(pages), 'pre': [[x[0], settle(x[1]), x[2]] if x[0] == 'p' else x for x in pre], 's': listing})
             for i, p in enumerate(pages):
                 write(os.path.join(out, 'tx', f'{f}.{i}.json'), p)
     print(f'{st}: {len(chapters)} chapters, {len(known)} sections ({live} in force), {chars / 1e6:.1f} MB; {good} links, '

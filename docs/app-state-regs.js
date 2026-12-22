@@ -27,10 +27,11 @@
   const crumbs = (...x) => ['<a href="#/code">Statutes</a>', ...x].join('<span>/</span>');
 
   // which chapter a section number belongs to, for "go to a citation"
-  const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sd: s => s.split(':').slice(0, 3).join(':') };
+  const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sc: s => s.split('-')[0], sd: s => s.split(':').slice(0, 3).join(':') };
   function sectionOf(st, q) {
     const s = q.replace(/^[^0-9]*(?:§+\s*)?/, '').replace(/\(.*$/, '').trim().toUpperCase();
     if (st === 'sd') return /^\d+:\d+:\d+:\d+(\.\d+)*$/.test(s) ? s.replace(/^(\d):/, '0$1:') : null;
+    if (st === 'sc') return /^\d+-\d+[0-9A-Z.-]*$/.test(s) ? s : null;
     return /^\d+[A-Z]*\.\d+[A-Z]?$/.test(s) ? s : null;
   }
 
@@ -128,7 +129,7 @@
         el.innerHTML = (pg ? '' : items(st, I, c, M.pre)) + P.map(([n, a, b, notes]) => {
           const m = meta.get(n) || [n, '', 0, 0, ''];
           return `${m[4] ? `<h2 class="cfr-sub">${esc(m[4])}</h2>` : ''}<h3 class="cfr-sec${m[3] ? ' sr-gone' : ''}" id="s-${esc(n)}"><a href="${href(st, c, n)}" data-s="${esc(n)}" class="cfr-anchor" title="Link to this section">${esc(I.sec)}${esc(n)}</a> ${esc(m[1])}</h3>`
-            + (m[3] ? '' : items(st, I, c, b)) + (a.length ? `<p class="usc-b sr-note"><b>Authority:</b> ${say(st, a)}</p>` : '')
+            + items(st, I, c, b) + (a.length ? `<p class="usc-b sr-note"><b>Authority:</b> ${say(st, a)}</p>` : '')
             + notes.map(x => `<p class="usc-b sr-note">${say(st, x)}</p>`).join('');
         }).join('');
         el.addEventListener('click', e => {
