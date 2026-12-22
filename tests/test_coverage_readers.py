@@ -22,13 +22,17 @@ class Readers(unittest.TestCase):
         self.assertEqual(set(entries), set(rows))
         self.assertEqual(len(entries), len(posted))
         for path, date, title in posted:
-            key = "recent-" + path.split("/")[-2]
+            key = "recent-" + (Path(path).stem if path.endswith(".pdf") else path.split("/")[-2])
             self.assertEqual(entries[key]["url"], "https://www.justice.gov" + path)
             self.assertEqual((rows[key]["date"], rows[key]["title"]), (date, title))
             self.assertTrue(all(entries[key]["text"]))
         self.assertIn("#/corner/constitution?c=a2s2c2", entries["recent-1385406"]["links"].values())
+        # DOJ's attachment filename says February, but the opinion is dated January.
+        era = "recent-2022-02-26-era"
+        self.assertEqual(rows[era]["date"], "2022-01-26")
+        self.assertIn("January 26, 2022", entries[era]["text"][0])
         volume = read("executive/ag-1")
-        for suffix, page in (("486828", 228), ("1086536", 481), ("1592371", 695)):
+        for suffix, page in (("486828", 228), ("1086536", 481), ("1439052", 630), ("1592371", 695)):
             key = "ag-1-" + suffix
             entry = volume[key]
             self.assertEqual(entry["kind"], "Opinion")

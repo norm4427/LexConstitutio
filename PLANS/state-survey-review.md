@@ -1,5 +1,14 @@
 # 50-state surveys · review progress
 
+## December 21, 2026 follow-up on reporter shields
+
+The nine flagged rows retain their review classifications. The draft has 19 absolute, 23 qualified, five with no statute identified and four holds. This counts statutes only. A negative search does not rule out court rules or constitutional protection.
+
+- The earlier statewide searches used reporter, journalist, news media and shield terms. I cross-checked [Iowa chapter 622](https://www.legis.iowa.gov/docs/code/2026/622.pdf), [New Hampshire chapter 516](https://gc.nh.gov/rsa/html/LIII/516/516-mrg.htm), [Utah witness provisions](https://le.utah.gov/xcode/Title78B/Chapter1/C78B-1-P1_1800010118000101.pdf#page=10) and [Wyoming § 1-12-101](https://wyoleg.gov/statutes/compress/title01.pdf#page=64). The [Wyoming 2023 bill list](https://wyoleg.gov/Legislation/2023) records no Committee of the Whole consideration for HB 91.
+- [Massachusetts chapter 233](https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleII/Chapter233) goes from § 20O to § 21. [S.3244 § 6](https://malegislature.gov/Bills/194/S3244.Html) proposed § 20P, but [H.5469 history](https://malegislature.gov/Bills/194/H5469/BillHistory) ends with conference appointments. Recheck before publication.
+- [Arkansas Act 799](https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2011%2FPublic%2FACT799.pdf) shows historical wording. [Missouri § 491.060](https://revisor.mo.gov/main/OneSection.aspx?section=491.060) is insufficient to rule out a separate law. [Tennessee HB 226](https://capitol.tn.gov/Bills/108/Bill/HB0226.pdf) is proposal text. Mississippi was left alone following the earlier 403. All four need current statewide verification.
+- No newly enacted delayed or enjoined shield was identified in the legislative materials checked. Legislative sources alone did not conclusively settle litigation or late enactments. Keep the review unpublished pending those checks and the local quote check.
+
 ## December 21, 2026 follow-up on marijuana
 
 The review file now has 25 adult, 18 medical, two none and six holds. The earlier table below describes the initial review. These changes await the PC quote check and publication review.
