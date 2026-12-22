@@ -53,6 +53,7 @@ New ones start at 34. Open:
 29. Clean text for Cooley, Pomeroy and the Reconstruction debates (antigravity/reconstruction-text): item 11 shipped without
    Cooley's Constitutional Limitations (1868), Pomeroy's Introduction to Constitutional Law (1868) and Reconstruction parts
    7-13 because the scans' text was garbled. Find a cleaner scan or transcription and proofread it against page images.
+   Status: done by Duet (branch duet/reconstruction-text, PR open): proofread from the scans' OCR against second scans and later editions; page images refused from the cloud (PLANS/duet-reconstruction-text.md)
 Items 31-33 come from the Dec 20 data brainstorm (ideas 14 and 11) and the Dec 21 storyboard review (owner's go-ahead
 Dec 21). Claude Code is working on page speed (articles.js loading and the search model) and the state constitution
 reader for MA, NH, VT, NJ, VA, GA, SC and DE: don't edit those
