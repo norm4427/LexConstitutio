@@ -198,6 +198,7 @@
           <div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${partHref(t, prev[0])}">← Part ${esc(prev[0])}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${partHref(t, next[0])}">Part ${esc(next[0])} →</a>` : '<span></span>'}</div>
           <div class="cfr-links" id="cfr-links"></div>
           <div class="cfr-fr" id="cfr-fr"></div>
+          <section id="cfr-connected" hidden></section>
           ${credit(T, date)}
         </section></div>`;
       const toc = app.querySelector('.cfr-toc');
@@ -206,6 +207,7 @@
         ul.innerHTML = M.s.map(x => `<li><a href="${partHref(t, p, x[0])}"><b>§ ${esc(x[0])}</b> <span>${esc(x[1])}</span></a></li>`).join(''); ul.dataset.done = 1;
       });
       partExtras(t, p);
+      if (C.mountConnected) C.mountConnected(document.getElementById('cfr-connected'), 'cfr', `${t}/${p}`);
       more().then(X => location.hash.split('?')[0] === `${ROOT}/${t}/${encodeURIComponent(p)}` && X.part(t, p, local)).catch(() => {});
       chunk(t, p, ci).then(X => {
         const el = document.getElementById('cfr-text'); if (!el) return;

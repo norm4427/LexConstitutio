@@ -47,6 +47,16 @@ OPINIONS = {
     "94-206": ("1994-06-06", "Newsracks and a ban on vending machines on public property", "First Amendment"),
     "11-601_0": ("2013-06-12", "Legislative authority to redirect Off-Highway Vehicle Trust Fund revenues", "California Constitution"),
     "84-902_1": ("1984-11-08", "Sobriety checkpoints and intrusion on motorists", "Fourth Amendment"),
+    "99-316": ("1999-09-14", "Charter cities and counties and state public works accounting requirements", "California Constitution"),
+    "93-903": ("1994-05-03", "County supervisors’ authority over an elected sheriff’s budget and staffing", "California Constitution"),
+    "04-710": ("2005-10-04", "City charter limits on a municipal pension board’s funding decisions", "California Constitution"),
+    "90-908": ("1991-01-03", "Fees for government services on public retirement system property", "constitutional"),
+    "79-809": ("1979-10-31", "County taxing authority under the Military and Veterans Code and Proposition 13", "California Constitution"),
+    "80-1003": ("1981-02-06", "Resource conservation district assessments and constitutional property tax limits", "California Constitution"),
+    "79-712": ("1979-11-01", "Subdivision Map Act fees and voter approval for special taxes", "Constitution"),
+    "80-1206": ("1981-07-02", "Due process in removal from a court interpreter list", "due process"),
+    "80-812": ("1981-09-18", "Hearing rights for minors in private psychiatric facilities", "due process"),
+    "88-892": ("1989-01-13", "Quo warranto challenge over an Irvine city council vacancy", "due process"),
 }
 HASHES = {
     "01-307": "ecc1905d340b4dc6daa0147c68758443c9da88d6d7f3bcfeca061a988a4027e7",
@@ -80,6 +90,16 @@ HASHES = {
     "94-206": "d90509164fc40674f7236faced952290b33038571a6d1b1e9d65cf3d00d5d4ad",
     "11-601_0": "3c5d318101800d0ebca4727c962df03eb6c4a2b0cf941a5daec519e0963397c0",
     "84-902_1": "baf9198f13cc65bf049eefd46a804695212ce9eeef85a4c0f4e9040590c9bd6e",
+    "99-316": "545bbff3978213359aebeeff753f26502e765b97958eccbfe85d39161f248288",
+    "93-903": "c056c5fc7ca00316aac2dd4342903aca9e9183e15e98d6a97fcce23ca6f1089a",
+    "04-710": "20a968e6d3eb2cb52725ba2dd3552dc3b994386cedbfaae12db79f9d9caeefa9",
+    "90-908": "fa9862e5c43625fbd8113943b1ce98fd05c8cc9b696b104577ba8f179a0dadde",
+    "79-809": "59abfc369c36f015cba96c5a82f714552d16f88a066f70e2c3fc75773875b0f6",
+    "80-1003": "007649e6f72b6601241647cab1eb4e3b5405537eec08a8e5887c3cdf6eaa7031",
+    "79-712": "f01a53c42499f2f220c5b1330a565ba0c5fb006ec6c7f5ce691ac457ee79ddd7",
+    "80-1206": "7062a39fd7924944c0402a66aec5a787ff80b8c5ed1d860686882f5e2b5e02ac",
+    "80-812": "c7c8f07c6fc77936d680b4a8c70f11ef9e3b74541b1fa78f4667575f163c4dc4",
+    "88-892": "58326899f9b04db1bc5fdfd7e48c7a127cca6a5a07cf4bfd75a1d5f4f9b2236b",
 }
 
 

@@ -8,24 +8,27 @@ CODEX TASKS (the owner runs these in Codex; CLAUDE: DO NOT TOUCH)
 Claude sessions must not start, edit or "finish" these items or their files. The owner will say when one is done; then
 Claude reviews it (rules, licensing, preview at desktop and phone width) and moves it to the done list.
 Live so far: the CFR reader, find in page, recently viewed, shortcuts, exports; court rules (all four sets for IA, ME,
-MN, OH, RI, WV; three Texas sets; Wyoming evidence); 31 California and 2 Ohio AG opinions; doctrine matches (PR #129);
+MN, OH, RI, WV, WY; three Texas sets); 41 California, 2 Ohio and 2 Montana AG opinions; doctrine matches (PR #129);
 historical state constitutions, CRS reports, crawlable record links and the first OLC, AG and decision-below records
 (PRs #87, #89). Still open:
-- [Codex] state court rules, more states. Next: Wyoming civil, criminal and appellate; Texas criminal procedure (a
-  separate code); then the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
-- [Codex] state attorney general opinions, more states. Large states next, after confirming reuse terms (PLANS/ag.md);
-  Texas, Florida and New York need clearance.
-- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ PDFs and 29 postings from 2021-2026. Left:
-  the gap after volume 44 (needs a source that allows automated access) and the rest of volumes 1-35.
-- [Codex] Attorney General opinions, 1789-1974 (43 volumes). Live: 278 selections, six with opinion text, the rest
-  printed introductions with source scans. Left: transcription, page identification and proofreading, constitutional
-  opinions first.
-- [Codex] decision below for Supreme Court cases from state and district courts. Live: 64 reviewed decisions, 57 direct
-  links (data/decision-below.tsv). Left: the rest of the docket; Mapp, T.L.O. and Blakely need hand matching. Don't edit
+- [Codex] state court rules, more states. Next: Texas criminal procedure (a separate code) and the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
+- [Codex] state attorney general opinions, more states. Continue with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida
+  and New York need clearance.
+- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ volume PDFs
+  and 44 postings from 2021–2026. Left: fill gaps after volume 44
+  and check the remaining openings in volumes 1–35.
+- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 11 have opinion text,
+  including all ten indexed selections in volume 1. Continue transcribing constitutional opinions
+  from the remaining volumes and checking page boundaries and OCR against the scans.
+- [Codex] decision below for Supreme Court cases from state and district courts. Live: 72 reviewed decisions, 65 direct
+  links (data/decision-below.tsv). Seven need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
   sc-lower.js's circuit entries.
 - [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
-  carry is live. Marijuana reviewed Dec 21 (25 adult, 18 medical, 2 none, 6 holds) and waits on the PC quote check. Still
-  to review, in this order: reporter shield, stand your ground, LGBTQ nondiscrimination, age verification, data privacy.
+  carry is live. Marijuana reviewed Dec 21 (25 adult, 18 medical, 2 none, 6 holds) and waits on the PC quote check.
+  Reporter shield, stand your ground and LGBTQ employment reviews covered 9, 20 and 26 flagged entries
+  respectively. The age verification and data privacy reviews are partial. Continue checking negative
+  findings and holds in PLANS/state-survey-review.md. Check recent enactments, effective dates, court
+  orders and local quotes before publication. Missouri, Iowa and Florida changes are draft only.
   For each hold, read the official current code and classify it (cite, stance, short word-for-word quote) or keep it on
   hold with a reader-facing reason (AR, MS and TN codes on the site are old editions). For each "none", confirm against
   the official code that no such law exists as of Dec 2026, say where you searched, and flag laws passed but not yet in
@@ -48,11 +51,8 @@ Rules for Antigravity:
 - Don't touch the Codex items above (state court rules, AG opinions) or their files.
 - Never commit .keys.env or any other secrets. Keep generated indexes small and sharded: the repo is near GitHub Pages'
   1 GB limit.
-Items 1-28 and 30-33 are merged (30 and 32 live on clause panels; 31 is a draft for the owner; 33 is a source check).
+Items 1-33 are merged (30 and 32 live on clause panels; 31 is a draft for the owner; 33 is a source check).
 New ones start at 34. Open:
-29. Clean text for Cooley, Pomeroy and the Reconstruction debates (antigravity/reconstruction-text): item 11 shipped without
-   Cooley's Constitutional Limitations (1868), Pomeroy's Introduction to Constitutional Law (1868) and Reconstruction parts
-   7-13 because the scans' text was garbled. Find a cleaner scan or transcription and proofread it against page images.
 Items 31-33 come from the Dec 20 data brainstorm (ideas 14 and 11) and the Dec 21 storyboard review (owner's go-ahead
 Dec 21). Claude Code is working on page speed (articles.js loading and the search model) and the state constitution
 reader for MA, NH, VT, NJ, VA, GA, SC and DE: don't edit those
@@ -86,7 +86,6 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - connected statutes, next round (PLANS/duet-statutory-research.md, roadmap B12). Live Dec 21: acts of Congress, state
   acts by name and state session laws. Next: act names in citing lists, defined terms highlighted in the text, then the
   ranked list in the PLANS file.
-- a shared "Connected" panel on every record page (Dec 20 brainstorm idea 10, L).
 - agency guidance, each document labelled binding or not (administrative law item 4 below).
 
 
@@ -117,11 +116,10 @@ PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks
 Features track
 1. move bulk files to R2 (M): docs/ is about 0.9 GB of GitHub Pages' 1 GB. Left: the upload route (owner step above),
    then move the biggest files (articles.js, the in-browser search model) to R2.
-2. statute history and legislative history: full Code run (L, PC; pilot titles live).
-3. oral argument: move the vote models to the new transcript extraction (S to M, PC).
-4. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
-5. full-text search over article texts, only where reuse is licensed (M).
-6. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
+2. oral argument: move the vote models to the new transcript extraction (S to M, PC).
+3. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
+4. full-text search over article texts, only where reuse is licensed (M).
+5. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
    another free source turns up.
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
