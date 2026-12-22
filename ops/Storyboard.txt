@@ -25,7 +25,7 @@ historical state constitutions, CRS reports, crawlable record links and the firs
   links (data/decision-below.tsv). Ten need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
   sc-lower.js's circuit entries.
 - [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
-  carry is live. Marijuana reviewed Dec 21 (25 adult, 18 medical, 2 none, 6 holds) and waits on the PC quote check.
+  carry and marijuana are live (marijuana Dec 22: 25 adult, 18 medical, 3 neither; KS, MS, PA, TN, WI not classified).
   Reporter shield, stand your ground and LGBTQ employment reviews covered 9, 20 and 26 flagged entries
   respectively. The age verification and data privacy reviews are partial. Continue checking negative
   findings and holds in PLANS/state-survey-review.md. Check recent enactments, effective dates, court
@@ -104,8 +104,7 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
-- acts of Congress: a weekly job that rebuilds them with the Code.
-- 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.
+- 50-state surveys: quote check and publish each issue Codex finishes (permitless carry and marijuana are live).
 - after articles or splits change: build_timelines.py and build_article_doctrines.py (articles.js is now site-data/articles/articles.js).
 - clean-up: delete the merged antigravity/*, duet/* and codex/* branches; optional: unpack text.jsonl.gz from
   duet/circuit-cert-score-data for later refits, then delete that branch.
@@ -168,8 +167,8 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
 4. practical research guides (M-L, Duet): original, cited checklists added to the Guide (federal constitutional
    litigation, appellate jurisdiction, exhaustion, preservation), linking rules, statutes, cases and official forms.
    Education, not advice; the owner reads each before it goes live.
-   Status: four drafts on main Dec 22, hidden; preview at #/research-guides?preview=1 (PLANS/duet-research-guides.md).
-   Waiting on the owner's read; approve a guide by setting its status in data/practice_guides.json.
+   Status: live at #/research-guides since Dec 22 (owner approved all four; PLANS/duet-research-guides.md):
+   constitutional suits, appeals and Supreme Court review, exhaustion, preserving issues. More guides only on request.
 5. federal local rules and model jury instructions (M-L, Claude Code: court sites): list official sources and reuse
    terms, then pilot one district or circuit with effective dates; link only where reuse is unclear. Not Codex's state
    court rules.
@@ -223,7 +222,8 @@ Higher effort / higher value first
 5. Unified administrative search and citation network across statutes, regulations, rulemaking, agency decisions,
    guidance, opinions and scholarship; citator treatment for regulations with verified evidence only.
 6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified.
-7. Comparative state regulatory surveys and monitoring, from verified primary sources.
+7. Comparative state regulations: side-by-side reading on 26 subjects is live at #/code/regs/compare. Changes
+   between monthly downloads are recorded from Dec 22 on, with the earlier words kept; first real results after the Jan 1 run.
 
 All collections: record provenance, official source, coverage limits, version dates, reuse review and stable identifiers.
 Federal employee-authored works are generally reusable; check third-party attachments, private standards and comments,

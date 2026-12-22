@@ -409,3 +409,39 @@ a.act-ref { text-decoration-style: dotted; }
 .fb-about summary { cursor: pointer; font-weight: 600; }
 .fb-act .mini-list li { margin-bottom: 6px; }
 @media (max-width: 640px) { .fb-form .fb-filters select { flex-basis: 100%; } }
+/* state regulations: one topic across states (app-regs-compare.js) */
+.rc-states { width: 100%; border-collapse: collapse; margin: 0 0 8px; font-size: 14.5px; }
+.rc-states th { width: 150px; text-align: left; font-weight: 600; vertical-align: top; padding: 9px 12px 9px 0; border-top: 1px solid var(--line); }
+.rc-states td { padding: 9px 0; border-top: 1px solid var(--line); }
+.rc-states ul { list-style: none; margin: 0; padding: 0; }
+.rc-states li { margin: 0 0 4px; line-height: 1.4; }
+.rc-states li b { font-weight: 600; margin-right: 4px; }
+.rc-states em, .rc-none { font-style: normal; font-size: 12.5px; color: var(--ink-3); }
+.rc-states summary { font-size: 13px; color: var(--accent); cursor: pointer; margin: 2px 0 4px; }
+.rc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.rc-col { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); display: flex; flex-direction: column; }
+.rc-pick { display: grid; gap: 6px; padding: 12px; border-bottom: 1px solid var(--line); }
+.rc-pick select { width: 100%; min-width: 0; }
+.rc-pick a { font-size: 13px; color: var(--accent); }
+.rc-topics .code-title { grid-template-columns: 1fr; }
+.rc-text.usc-text { height: 68vh; max-height: none; resize: none; border: 0; background: none; box-shadow: none; overflow: auto; padding: 4px 16px 16px; overscroll-behavior: contain; }
+.rc-text h3 { font-size: 16px; }
+.rc-text .btn { margin: 12px 0; }
+.rc-side { display: none; }
+@media (max-width: 760px) {
+  .rc-two { grid-template-columns: 1fr; }
+  .rc-side { display: inline-flex; margin: 0 0 10px; }
+  .rc-two[data-on="0"] .rc-col:nth-child(2), .rc-two[data-on="1"] .rc-col:nth-child(1) { display: none; }
+  .rc-states, .rc-states tbody, .rc-states tr, .rc-states th, .rc-states td { display: block; width: auto; }
+  .rc-states th { padding-bottom: 2px; } .rc-states td { border: 0; padding-top: 0; }
+}
+/* what changed in a state's regulations (app-regs-changes.js) */
+.rc-when { flex-wrap: wrap; margin-bottom: 12px; }
+.rc-log button { border: 0; background: none; padding: 0; margin-left: 6px; font: inherit; font-size: 13px; color: var(--accent); cursor: pointer; }
+.code-leaves.rc-log li { flex-wrap: wrap; justify-content: flex-start; gap: 2px 8px; }
+.code-leaves.rc-log li > a[data-to] { flex: none; color: var(--accent); }
+.rc-old { flex: 0 0 100%; margin: 6px 0 12px; padding: 4px 16px; }
+.rc-was { margin: 4px 0 16px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-elev); }
+.rc-was ins { background: color-mix(in srgb, #2e9d5b 22%, transparent); text-decoration: none; border-radius: 2px; }
+.rc-was del { background: color-mix(in srgb, #d04040 20%, transparent); text-decoration-thickness: 1px; border-radius: 2px; }
+.rc-was summary { cursor: pointer; font-size: 13.5px; color: var(--accent); }
