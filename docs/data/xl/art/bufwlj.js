@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"bufwlj-o1106":{"c":[["1997/96-1866",2]]},"bufwlj-o1056-1":{"c":[["1997/96-568",3]]}});

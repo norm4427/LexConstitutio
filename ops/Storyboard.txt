@@ -130,8 +130,8 @@ Content track: free sources that Westlaw sells (per-title list in ops/westlaw-fr
 1. state appellate case law (L): nine state supreme courts live (IL, MA, NH, VT, NJ, VA, GA, SC, DE; 37,483 decisions).
    Next: more states, then intermediate appellate courts, from CourtListener bulk data (PC build). static.case.law is off
    limits (robots.txt); no West headnotes.
-2. more constitutional-law journals (M per wave): 54,477 articles; waves 3 to 5 live Dec 22. Next: waves 6 to 8, then the PC's
-   relevance check and citation counts for what they add. Index and link only.
+2. more constitutional-law journals (M per wave): 57,531 articles; waves 1 to 8 live (Dec 22). Next, on the PC: the
+   relevance check on 4,817 waiting articles and citation counts for the newest 6,677. Index and link only.
 - not worth it for now: state trial filings and dockets, federal trial filings beyond RECAP, West editorial material,
   foreign law.
 

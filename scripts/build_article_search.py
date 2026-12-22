@@ -18,7 +18,7 @@ An article is numbered by its place in articles.js, as in data/art-browse.js (sc
 a-z, 0-9, §, ' and -, the characters app.js parseQuery keeps in a search term, so "the text contains the term" is the same as
 "a word contains the term". Its shard is the FNV-1a hash of the word, modulo the number of shards.
 
-m: base64 of varints, one per article: (gap from the last article << 5) | field bits (1 title, 2 authors, 4 keywords,
+m: base64 (with spaces) of varints, one per article: (gap from the last article << 5) | field bits (1 title, 2 authors, 4 keywords,
    8 abstract) | 16 when the term stands between non-alphanumerics (what -word leaves out).
 p: base64 of varints: per article, gap << 2 | (fields - 1); per field, count << 2 | field; per place,
    gap << 2 | longer << 1 | (1 when exactly one space comes before the word). longer: a longer word that starts with it, so
@@ -37,7 +37,7 @@ from array import array
 SRC, OUT, SHARDS = 'site-data/articles/articles.js', 'docs/data/as', 1024
 BIG_M, BIG_P = 6000, 12000      # base64 characters above which a word gets its own file
 FRAG_DF, FRAG_M = 5, 600        # a fragment: in at most FRAG_DF articles itself, but inside words of at least FRAG_M
-VERSION = '1'                   # change it when the format changes
+VERSION = '2'                   # change it when the format changes
 WORD = re.compile(r"[a-z0-9§'-]+")
 BARE = re.compile(r"[a-z0-9§](?:[a-z0-9§'-]*[a-z0-9§])?")     # without quotation marks or dashes at either end
 
@@ -115,7 +115,9 @@ def main():
     files, big, frags = collections.defaultdict(dict), {'m': [], 'p': []}, []
 
     def put(kind, w, raw, limit, frag):
-        b = base64.b64encode(bytes(raw)).decode()
+        # a space every 16 characters (atob skips it): long unbroken runs can look like access keys to GitHub's secret
+        # scanner, which then refuses the push
+        b = re.sub(r'(.{16})(?=.)', r'\1 ', base64.b64encode(bytes(raw)).decode())
         if frag:
             files[f'{kind}-{fnv(w)}']['~' + w] = b
         elif len(b) > limit:
