@@ -187,8 +187,8 @@
   const topic = q => { const b = !lone(q) && window.LexPlain && window.PLAIN_TOPICS ? LexPlain._find(PLAIN_TOPICS, q) : null; return b && b.t; };
   const GENERIC = new Set('united states state america american people city county board commission department co inc company corp corporation ex rel parte re matter of v'.split(' '));
   const NAME_IDF = 4.5;
-  const KIND_W = { c: 1.0, n: 1.15, k: 1.1, f: 0.8, o: 0.75, s: 0.95, a: 0.85, r: 0.85, p: 0.75 };
-  const GROUP = { c: 'cases', n: 'commentary', k: 'commentary', a: 'articles', f: 'founding', o: 'founding', s: 'statutes', r: 'commentary', p: 'splits' };
+  const KIND_W = { c: 1.0, n: 1.15, k: 1.1, f: 0.8, o: 0.75, s: 0.95, u: 0.9, a: 0.85, r: 0.85, p: 0.75 };
+  const GROUP = { c: 'cases', n: 'commentary', k: 'commentary', a: 'articles', f: 'founding', o: 'founding', s: 'statutes', u: 'statutes', r: 'commentary', p: 'splits' };
   const GROUPS = [['', 'All'], ['cases', 'Cases'], ['commentary', 'Commentary'], ['splits', 'Circuit splits'], ['articles', 'Articles'], ['founding', 'Founding'], ['statutes', 'Statutes']];
   const HOLD_RX = /\b(hold|held|holding|holdings|rule|ruled|ruling|decide|decided|decision)\b/i;
   const RECENT_RX = /\b(back|still|today|now|current(ly)?|recent(ly)?|modern|revived?|revival|good law)\b/i;
@@ -215,6 +215,20 @@
       if (nq.includes(ph) && (!best || nw > best[1] || (nw === best[1] && pc > best[3]))) best = [ph, nw, r, pc];
     }
     return best && best[1] >= 2 ? { type: 'case', id: best[2][0], title: best[2][1], meta: [best[2][2], best[2][3]].filter(Boolean).join(' · '), href: '#/case/' + best[2][0], score: 75 } : null;
+  }
+
+  /* the U.S. Code section a question names ("42 U.S.C. § 1983", "section 1983", "§ 706"): its place in M.docs. Without a
+     title it is the most-cited section of that number, which comes first in the index. */
+  const SECTION_RX = /(?:\b(\d{1,2})\s*U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?\s*(?:§+|sec(?:tion|\.)?)?|§+|\bsec(?:tion|\.))\s*(\d+[a-z]*(?:-\d+[a-z]*)?)\b/gi;
+  function namedSections(q) {
+    if (!M.sections) {
+      M.sections = new Map();
+      M.docs.forEach((d, i) => { if (d.k === 'u') { const [t, s] = d.r[0].toLowerCase().split('/'); for (const k of [t + '/' + s, s]) if (!M.sections.has(k)) M.sections.set(k, i); } });
+    }
+    return [...q.matchAll(SECTION_RX)].map(m => {
+      const di = M.sections.get((m[1] ? m[1] + '/' : '') + m[2].toLowerCase()), sub = /^\s*\(([a-z]{1,2})\)/.exec(q.slice(m.index + m[0].length));
+      return di == null ? null : { di, sub: sub && sub[1] };
+    }).filter(Boolean).slice(0, 3);
   }
 
   /* ------------------------------------------------------------ search */
@@ -279,6 +293,12 @@
           byDoc.set(di, lst);
         });
       }
+      // a section named in the question leads, in its own words
+      const secs = namedSections(q);
+      if (secs.length) {
+        const top = [...base.values()].reduce((m, v) => Math.max(m, v), 0) || 1;
+        secs.forEach(({ di }, i) => { base.set(di, top); lead.set(di, 3.4 - 0.2 * i); if (!byDoc.has(di)) byDoc.set(di, [[1e-6, M.docs[di].p0]]); });
+      }
       const askSplit = /\b(circuits?|appeals courts?|courts of appeals)\b.*\b(split|disagree\w*|divided?|conflict\w*|differ\w*)\b|\b(circuit )?split (on|over|about|among|between)\b/i.test(q);
       const res = [];
       for (const [di, lst] of byDoc) {
@@ -333,7 +353,7 @@
         res.splice(i + 1, 0, r);
         i++;
       }
-      return { q, terms, found, res, askSplit, hold, recent, founding, n: touched.length, bestCase, sem: sem || null, lead: tp && !bestCase ? tp.c.filter(c => !c[4]).map(c => M.caseDi.get(c[0])).filter(x => x != null) : [] };
+      return { q, terms, found, res, secs, askSplit, hold, recent, founding, n: touched.length, bestCase, sem: sem || null, lead: tp && !bestCase ? tp.c.filter(c => !c[4]).map(c => M.caseDi.get(c[0])).filter(x => x != null) : [] };
     });
   }
 
@@ -355,6 +375,7 @@
     if (k === 'o') return { title: d.r[1], meta: "Originalist's Corner" + (d.r[3] ? ' · ' + d.r[3] : ''), href: '#/corner/' + d.r[0].split('|')[0], kind: 'Founding' };
     if (k === 'r') return { title: d.r[1], meta: ['Congressional Research Service', d.r[2] && core().fmtDate(d.r[2])].filter(Boolean).join(' · '), href: '#/library/crs/' + d.r[0], kind: 'Report', year: d.r[3] };
     if (k === 'p') return { title: d.r[1], meta: '', href: '#/split/' + d.r[0], kind: 'Circuit split' };
+    if (k === 'u') return { title: d.r[1], meta: d.r[2] || 'United States Code', href: '#/code/' + d.r[0].split('/').map(encodeURIComponent).join('/'), kind: 'Statute' };
     if (k === 's') return { title: d.r[1], meta: 'Statute', href: '#/statutes/' + d.r[0], kind: 'Statute' };
     return { title: d.r[0], meta: '', href: '#/', kind: '' };
   }
@@ -409,7 +430,7 @@
     if (/^Syllabus/.test(lab)) return 1.1;
     if (/Constitution Annotated/.test(lab)) return 1.15;
     if (/^CRS report/.test(lab)) return 1.0;
-    if (/^Text · Constitution/.test(lab)) return 1.0;
+    if (/^Text · (Constitution|United States Code)/.test(lab)) return 1.0;
     if (/^Headnotes/.test(lab)) return 0.6;
     if (/Federalist|Originalist/.test(lab)) return S.founding ? 0.9 : 0.35;
     if (/^Summary · Wikipedia/.test(lab)) return 0.7;
@@ -418,7 +439,19 @@
   const SKIP_SENT = /\b(writing for|delivered the|opinion of the court)\b.{0,60}\b(reversed|affirmed|vacated|remanded)\.?$/i;
   // headnotes scanned from old volumes can hold stray marks; a passage with them is listed but not quoted as the answer
   const garbled = s => /[a-z]['’](?!(?:s|t|re|ve|ll|d|m)\b)[A-Za-z]{2}|['’] ?\. ?-|,,|[a-z]-[a-z]+ ['’]|\s-\.|[a-z][A-Z][a-z]+ [a-z]+ [A-Z]?[a-z]*’ \./.test(s) && !/\b[DO]['’][A-Z]/.test(s);
-  const okSentence = s => !(garbled(s) || s.length < 40 || s.length > 700 || /\?$/.test(s) || SKIP_SENT.test(s));
+  const okSentence = (s, max = 700) => !(garbled(s) || s.length < 40 || s.length > max || /\?$/.test(s) || SKIP_SENT.test(s));
+  // the passages of the sections a question names, and the one of each to show: the subsection asked for, else the opening
+  const sectionPids = S => S.secs.flatMap(({ di }) => { const d = M.docs[di]; return Array.from({ length: d.np }, (x, i) => d.p0 + i); });
+  function sectionWords(S, T) {
+    for (const { di, sub } of S.secs) {
+      const r = S.res.find(x => x.di === di), d = M.docs[di];
+      if (!r) continue;
+      let at = d.p0;
+      if (sub) for (let p = d.p0; p < d.p0 + d.np; p++) if ((T[p] || '').startsWith('(' + sub + ') ')) { at = p; break; }
+      r.pid = at; r.pids = at + 1 < d.p0 + d.np ? [at, at + 1] : [at];
+    }
+    return T;
+  }
   function answer(S, top, T) {
     const want = new Map(S.found.map(([t, w, idf]) => [t, w * idf]));
     const totalW = [...want.values()].reduce((a, b) => a + b, 0) || 1;
@@ -433,7 +466,7 @@
         const lab = M.labels[M.L[pid]], au = authority(lab, S, r.d);
         if (!au || !T[pid]) continue;
         for (const s of sentences(T[pid])) {
-          if (!okSentence(s)) continue;
+          if (!okSentence(s, r.d.k === 'u' ? 1100 : 700)) continue;   // a section's one sentence can run long
           const ws = new Set(tok(s));
           let w = 0, ownHit = false;
           for (const [t, v] of want) if (ws.has(t) || tw.has(t)) { w += v; if (own.has(t)) ownHit = true; }
@@ -455,7 +488,16 @@
     const pick = [], perDoc = new Map();
     // an everyday question on a known topic: the controlling decision speaks first, in the words of its holding or summary
     // ("What is the dormant commerce clause?" wants the explanation, so there the ordinary order stands)
-    for (const di of /^\s*(what('s| is| are| was| were| does)|define|explain|describe|how do(es)?)\b/i.test(S.q) ? [] : S.lead || []) {
+    // a section named in the question is quoted first: its opening words, or the subsection asked for
+    for (const { di, sub } of S.secs) {
+      const r = top.find(x => x.di === di), text = r && T[r.pid];
+      if (!text) continue;
+      const s = text.length <= 1000 ? text : text.slice(0, 900).replace(/[^—;.]*$/, '') || text.slice(0, 900).replace(/\s+\S*$/, '');
+      pick.push({ s: s === text ? s : s + ' …', score: (cands[0] || { score: 1 }).score, cov: 1, r, rank: 0, lab: M.labels[M.L[r.pid]], ws: new Set(tok(s)), sub });
+      perDoc.set(di, 2);
+      break;
+    }
+    for (const di of S.secs.length || /^\s*(what('s| is| are| was| were| does)|define|explain|describe|how do(es)?)\b/i.test(S.q) ? [] : S.lead || []) {
       const r = top.find(x => x.di === di);
       if (!r) continue;
       let b = null;
@@ -565,11 +607,11 @@
       if (tok0 !== viewTok) return;
       S.ms = Math.round(performance.now() - t0);
       const top = S.res.slice(0, 12);
-      const need = [...new Set(S.res.slice(0, 20).map(r => r.pid).concat(...top.map(r => r.pids)))];
+      const need = [...new Set(S.res.slice(0, 20).map(r => r.pid).concat(...top.map(r => r.pids), sectionPids(S)))];
       return texts(need).then(T => {
         if (tok0 !== viewTok) return;
         S.msAll = Math.round(performance.now() - t0);
-        last = { S, best, T, ans: answer(S, top, T), semWanted: useSem, pendingSem: useSem };
+        last = { S, best, T, ans: answer(S, top, sectionWords(S, T)), semWanted: useSem, pendingSem: useSem };
         render(app, last, g);
         window.scrollTo(0, 0);
         if (useSem) return refine(q, best, T, g, tok0);
@@ -588,13 +630,13 @@
       return search(q, best && best.type === 'case' ? best.id : null, sem.docs).then(S => {
         S.msSem = Math.round(performance.now() - t1);
         const top = S.res.slice(0, 12);
-        const need = [...new Set(S.res.slice(0, 20).map(r => r.pid).concat(...top.map(r => r.pids)))].filter(p => T[p] == null);
+        const need = [...new Set(S.res.slice(0, 20).map(r => r.pid).concat(...top.map(r => r.pids), sectionPids(S)))].filter(p => T[p] == null);
         return texts(need).then(X => {
           Object.assign(T, X);
           if (tok0 !== viewTok) return;
           S.msSemAll = Math.round(performance.now() - t1);
           S.msAll = last ? last.S.msAll : 0; S.ms = last ? last.S.ms : 0;
-          last = { S, best, T, ans: answer(S, top, T), semWanted: true };
+          last = { S, best, T, ans: answer(S, top, sectionWords(S, T)), semWanted: true };
           const y = window.scrollY;
           render(app0(), last, g);
           window.scrollTo(0, y);
@@ -749,5 +791,6 @@
   }
 
   // _search and _texts also serve the article writer's research pane (app-writer.js)
-  window.LexAsk = { view, searchBanner, _search: q => ready().then(() => search(q)), _texts: pids => ready().then(() => texts(pids)) };
+  window.LexAsk = { view, searchBanner, _search: q => ready().then(() => search(q)),
+    _find: (q, meaning) => ready().then(() => meaning ? semantic(q).then(s => search(q, null, s.docs)) : search(q)), _texts: pids => ready().then(() => texts(pids)) };
 })();

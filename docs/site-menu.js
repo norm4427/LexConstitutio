@@ -97,6 +97,7 @@
     { key: 'tools', label: 'Tools', href: '#/ask', about: 'Research and writing tools that work across the site', groups: [
       { label: 'Find', pages: [
         ['ask', '#/ask', 'Research assistant', 'Ask a question and get passages that answer it', { words: 'ai question' }],
+        ['spotter', '#/spotter', 'Issue spotter', 'Paste facts and see the doctrines they may raise', { words: 'fact pattern exam problem hypothetical issues' }],
         ['opinion-search', '#/search?type=mention&court=scotus', 'Opinion search', 'Search the full text of opinions', { words: 'full text' }],
         ['finder', '#/finder', 'Case finder', 'Find cases by vote, issue, author or outcome', { words: 'advanced search' }]] },
       { label: 'Write', pages: [
