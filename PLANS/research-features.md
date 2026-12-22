@@ -31,7 +31,7 @@ Search and assistant accuracy
    overruled law labelled, a plain "nothing on the site answers this").
 5. Assistant sources, second round: act and U.S. Code sections, agency guidance, and key passages completed to whole
    sentences from the opinion (only 340 are whole now; a clause cut from a sentence can say the opposite of the holding).
-6. SHIPPED Dec 22, with subject words for cases (search by subject: 35% to 95% in the top five). "Why this result": which words matched and where, on tap.
+6. SHIPPED Dec 22, with subject words for cases (search by subject: 38% to 92% in the top five). "Why this result": which words matched and where, on tap.
 7. SHIPPED Dec 22 (`#/coverage`). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
@@ -70,7 +70,7 @@ Speed
 33. A size budget test, so a page that grows past its limit fails a check.
 
 Look and ease
-34. Accessibility and phone pass against public checklists (WCAG 2.2; Vercel's web interface guidelines, read for reference):
+34. FIRST PASS SHIPPED Dec 22 (axe-core on 30 pages: about 290 findings to about 20; left: some heading levels). Accessibility and phone pass against public checklists (WCAG 2.2; Vercel's web interface guidelines, read for reference):
     focus order, labels, contrast, tap targets, motion.
 35. Print and PDF styles for case, statute, doctrine and split pages.
 36. One results row style across search, lists and panels.

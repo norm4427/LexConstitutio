@@ -148,7 +148,7 @@
     }).join('')}</nav>`;
     if (n <= 8) return row(s.groups.flatMap(g => g.pages));
     const cur = s.groups.find(g => g.pages.some(p => p[0] === active));
-    return `<nav class="seg sec-groups" aria-label="${esc(s.label)}">${s.groups.map(g =>
+    return `<nav class="seg sec-groups" aria-label="${esc(s.label)} sections">${s.groups.map(g =>
       `<a href="${esc(g.pages[0][1])}"${g === cur ? ' class="on" aria-current="true"' : ''}>${esc(g.short || g.label)}</a>`).join('')}</nav>`
       + (cur && cur.pages.filter(shown).length > 1 ? row(cur.pages) : '');
   }

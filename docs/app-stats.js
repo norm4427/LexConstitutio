@@ -229,7 +229,7 @@
     const matrix = (B, cap) => {
       const vals = B.flat().filter(Boolean).filter(c => c[1]).map(c => 100 * c[0] / c[1]);
       const lo = Math.min(...vals, 100);
-      return `<div class="st-scroll"><table class="st-matrix"><caption>${cap}</caption><thead><tr><th></th>${R.map((r, i) => `<th>${esc(nm(i))}</th>`).join('')}</tr></thead><tbody>
+      return `<div class="st-scroll"><table class="st-matrix"><caption>${cap}</caption><thead><tr><td></td>${R.map((r, i) => `<th>${esc(nm(i))}</th>`).join('')}</tr></thead><tbody>
         ${R.map((r, i) => `<tr><th>${jlink(i)}</th>${R.map((s, k) => { const c = B[i][k]; if (i === k || !c) return '<td class="self">—</td>'; if (!c[1]) return '<td></td>'; const p = 100 * c[0] / c[1]; const a = (p - lo) / ((100 - lo) || 1); return `<td style="--a:${(0.08 + 0.72 * a).toFixed(2)}" title="${esc(nm(i))} and ${esc(nm(k))}: same side in ${c[0]} of ${c[1]} cases">${Math.round(p)}</td>`; }).join('')}</tr>`).join('')}
       </tbody></table></div>`;
     };
