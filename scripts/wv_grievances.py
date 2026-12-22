@@ -159,10 +159,15 @@ def read_all():
     d = os.path.join(RAW, 'pdf')
     paths = [os.path.join(d, x) for x in sorted(os.listdir(d)) if x.endswith('.pdf') and not x.endswith('.ocr.pdf') and os.path.getsize(os.path.join(d, x))]
     with multiprocessing.Pool() as pool:
-        print(sum(pool.imap_unordered(safe, paths)), 'decisions read by software', flush=True)
+        print(sum(pool.imap_unordered(safe, paths[::-1])), 'decisions read by software', flush=True)   # newest first
+
+
+STOP = time.time() + 60 * float(os.environ.get('OCR_MINUTES') or 1e6)   # the rest are read by the next run
 
 
 def safe(p):
+    if time.time() > STOP:
+        return 0
     try:
         return ocr(p)
     except subprocess.CalledProcessError as e:

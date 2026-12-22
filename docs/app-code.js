@@ -1249,8 +1249,8 @@
         .then(viewFR => location.hash === hash && viewFR(seg, params, head))
         .catch(e => { if (location.hash === hash) fail(e); });
     }
-    if (t === 'state-agency') {   // opens on the largest collection
-      const hash = location.hash, at = (seg[2] || '').split('?')[0] || 'wvgb';
+    if (t === 'state-agency') {
+      const hash = location.hash, at = (seg[2] || '').split('?')[0] || 'nytax';
       return script(window.lcUrl('app-agency-text.js'), () => window.LexAgencyText)
         .then(f => location.hash === hash && f(at, seg, params, head))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">State agency decisions couldn\'t be loaded. Try again in a moment.</p>'; });
