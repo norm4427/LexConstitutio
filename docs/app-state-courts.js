@@ -1,6 +1,6 @@
 /* Cases > State courts (PLANS/duet-state-cases.md): state supreme court decisions on constitutional questions
    (from CourtListener's bulk data). Loaded on first visit to #/state-courts or #/state-court/... by app.js.
-   Data (scripts/build_state_cases.py): data/state-courts.js (counts per court and decade), data/state-court-index/<st>-<decade>.js
+   Data (scripts/build_state_cases.py): data/state-courts.js (counts per court and decade), on the R2 mirror: site/state-court-index/<st>-<decade>.js
    (one entry per constitutional decision), state/cite/<st>-<decade>.js on the R2 mirror (citing and cited decisions of the same court),
    opinion text on the R2 mirror (state/op/<st>/<year>/<id>.js) shown with the opinion reader (app-opinion.js). */
 (function () {
@@ -29,8 +29,8 @@
   function prov(st, p) {
     const m = /^(?:(\d{4}) )?(.+)$/.exec(p);
     if (!m) return p;
-    const bb = (court(st) || {}).bb || st.toUpperCase();
-    const as = /^(\d+)\.(\d+)$/.exec(m[2]);
+    const o = court(st) || {}, bb = o.cbb || o.bb || st.toUpperCase();
+    const as = /^(\d+)\.(\d+(?:\.\d+)?(?:-?[A-Za-z])?)$/.exec(m[2]);
     const yr = m[1] ? (st === 'il' ? ` ${m[1]},` : ` of ${m[1]},`) : '';
     return `${bb} Const.${yr} ${as ? `art. ${roman(as[1])}, § ${as[2]}` : m[2]}`;
   }
@@ -42,7 +42,7 @@
   const arab = r => /^\d+$/.test(r) ? +r : [...r].reduce((n, c, i, a) => { const V = { I: 1, V: 5, X: 10, L: 50 }; return n + (V[c] < (V[a[i + 1]] || 0) ? -V[c] : V[c]); }, 0);
   function provKey(st, p) {
     let m;
-    if ((m = /^(\d+)\.(\d+)$/.exec(p))) return `${roman(m[1])}-${m[2]}`;
+    if ((m = /^(\d+)\.(\d+(?:\.\d+)?(?:-?[A-Za-z])?)$/.exec(p))) return `${roman(m[1])}-${m[2]}`;
     if ((m = /^pt\. (\w+), art\. (\d+(?:-[a-z])?)$/.exec(p))) return st === 'ma' ? `P1-${m[2]}` : `${m[1]}-${m[2]}`;
     if ((m = /^pt\. 2, c\. (\d+), § (\d+), art\. (\d+)$/.exec(p))) return `P2C${m[1]}S${m[2]}-${m[3]}`;
     if ((m = /^amend\. art\. (\d+)$/.exec(p))) return `AM-${m[1]}`;
@@ -54,6 +54,7 @@
     return '';
   }
   function provHref(st, p, d) {
+    st = baseOf(st);
     const m = /^(?:(\d{4}) )?(.+)$/.exec(p), K = CIX[st];
     if (!m || !K || (m[1] && m[1] !== K.year)) return '';
     const k = provKey(st, m[2]);
@@ -65,13 +66,17 @@
 
   let SC = null;
   const court = st => SC && SC.courts[st];
+  // the state whose constitution and code pages apply: Texas and Oklahoma have two high courts (keys txcr and okcr)
+  const baseOf = st => (court(st) || {}).base || st;
+  const highest = st => { const o = court(st) || {}, two = Object.values((SC && SC.courts) || {}).some(x => x.base === st && x.level !== 'app');
+    return o.base ? "the state's highest court for criminal cases" : two ? "the state's highest court for civil cases" : o.nocon ? "the District's highest court" : "the state's highest court"; };
   const loadCourts = () => loadData('state-courts', 'STATE_COURTS').then(D => (SC = D)).catch(() => null);
   const decOf = y => String(y).slice(0, 3) + '0';
   function loadDecade(st, dec) {
     const key = `${st}-${dec}`;
     window.STATE_IX = window.STATE_IX || {};
     if (window.STATE_IX[key]) return Promise.resolve(window.STATE_IX[key]);
-    return loadScriptOnce(`data/state-court-index/${key}.js`).then(() => window.STATE_IX[key] || []);
+    return loadScriptOnce(`${C.bulkUrl('state-court-index/' + key + '.js')}?v=${window.LC_VER || ''}`).then(() => window.STATE_IX[key] || []);
   }
   function loadCite(st, dec) {
     const key = `${st}-${dec}`;
@@ -84,15 +89,19 @@
   const courtBase = st => (SC && Object.keys(SC.courts || {}).length > 1 ? 'state-court/' + st : 'state-courts');
   // Bluebook: the official reporter names the court ("78 Ill. 2d 511 (1979)"); a regional reporter needs it ("700 A.2d 1 (Del. 1997)").
   // Courts built before rep/pd were written default to Illinois's.
-  function citeParts(st, cite) {
+  // e: the index entry, for a court that sits in districts (e.x) or was cited by another name before a date (bbold)
+  function citeParts(st, cite, e = {}) {
     const o = court(st) || {};
     const rep = o.rep || (st === 'il' ? ['Ill.', 'Ill. 2d'] : []), pd = o.pd ?? (st === 'il' ? 'IL' : '');
     const m = /^\S+ (.+) \S+$/.exec(cite || '');
-    const isPd = !!pd && new RegExp(`^\\d{4} ${pd} \\d+$`).test(cite || '');
-    return { pd: isPd, court: !isPd && m && !rep.includes(m[1]) ? (o.bb || '') : '' };
+    const bb = e.x || (o.bbold && (e.d || '9') < o.bbold[0] ? o.bbold[1] : o.bb) || '';
+    const rx = x => x.replace(/[.]/g, '\\.');
+    const isPd = !!pd && new RegExp(`^\\d{4} ${rx(pd)} \\d+$`).test(cite || '') || !!o.pdrx && new RegExp(`^\\d{4} ${o.pdrx} `).test(cite || '') || !!o.hyphen && new RegExp(`^\\d{4}-${rx(o.hyphen)}-\\d+$`).test(cite || '');
+    return { pd: isPd, court: !isPd && m && !rep.includes(m[1]) ? bb : '' };
   }
   const caseHref = (st, e) => `#/state-court/${st}/${(e.d || '').slice(0, 4)}/${e.i}`;
 
+  const PAGE = 100;     // cards shown at a time: some courts have thousands of decisions in a decade
   function head(crumbs, title, blurb) {
     return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       ${courtSwitch('states')}<h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`;
@@ -114,11 +123,17 @@
   /* #/state-courts: the states covered so far */
   function viewHome(params) {
     loadCourts().then(D => {
-      const sts = Object.keys((D && D.courts) || {});
+      const nm = st => D.courts[st].state + (D.courts[st].base ? ' ~' : '');
+      const sts = Object.keys((D && D.courts) || {}).sort((a, b) => nm(a).localeCompare(nm(b)));
+      const apps = sts.filter(st => D.courts[st].level === 'app');
+      const two = st => sts.some(x => D.courts[x].base === st && D.courts[x].level !== 'app');
+      const grid = L => `<div class="cc-grid">${L.map(st => { const o = D.courts[st];
+        const title = o.level === 'app' ? o.name : o.base ? `${o.state} (criminal cases)` : two(st) ? `${o.state} (civil cases)` : o.state;
+        return `<a class="cc-court" href="#/state-court/${st}"><b>${esc(title)}</b><span>${o.level === 'app' ? '' : esc(o.name) + ', '}${esc(o.from)}–${esc(o.to)}</span><em>${fmt(o.nc)} constitutional decisions</em></a>`; }).join('')}</div>`;
       if (sts.length === 1) return viewCourt(sts[0], params || new URLSearchParams(), true);
-      app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>State courts</span>', 'State supreme courts',
-        sts.length ? 'Constitutional decisions of the state supreme courts, one state at a time.' : 'No state has been added yet.')}
-        <div class="wrap cc-body"><p class="muted-line" style="margin:12px 0 0">${SRC}</p><div class="cc-grid">${sts.map(st => { const o = D.courts[st]; return `<a class="cc-court" href="#/state-court/${st}"><b>${esc(o.state)}</b><span>${esc(o.name)}, ${esc(o.from)}–${esc(o.to)}</span><em>${fmt(o.nc)} constitutional decisions</em></a>`; }).join('')}</div></div></div>`;
+      app.innerHTML = `<div class="fade-in">${head('<a href="#/scotus">Cases</a><span>/</span><span>State courts</span>', apps.length ? 'State courts' : 'State supreme courts',
+        apps.length ? 'Read what state courts have decided on the U.S. Constitution and their own.' : sts.length ? 'Read what each state\'s highest court has decided on the U.S. Constitution and its own.' : 'No state has been added yet.')}
+        <div class="wrap cc-body"><p class="muted-line" style="margin:12px 0 0">${SRC}</p>${grid(sts.filter(st => D.courts[st].level !== 'app'))}${apps.length ? `<h2 class="cc-h2">Intermediate appeals courts</h2>${grid(apps)}` : ''}</div></div>`;
     });
   }
 
@@ -133,7 +148,7 @@
       const base = only ? 'state-courts' : 'state-court/' + st;
       const here = over => hashFor(base, Object.assign({ d: d === ds[0] ? undefined : d, q: q || undefined, k: kf || undefined, fed: fed ? '1' : undefined }, over));
       const crumbs = `<a href="#/scotus">Cases</a><span>/</span>${only ? '' : '<a href="#/state-courts">State courts</a><span>/</span>'}<span>${esc(o.state)}</span>`;
-      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${only ? 'More states will follow.' : ''} ${SRC} <a href="#/code/${st}cons">Read the ${esc(o.state)} Constitution →</a>`)}
+      app.innerHTML = `<div class="fade-in">${head(crumbs, esc(o.name), `${blurb(st)} ${SRC}${o.nocon ? '' : ` <a href="#/code/${baseOf(st)}cons">Read the ${esc(o.state)} Constitution →</a>`}`)}
         <div class="wrap cc-body"><div class="cc-tools"><div class="seg cc-years" role="group" aria-label="Decade" data-keep-scroll>${ds.map(v => `<a href="${hashFor(base, { d: v === ds[0] ? undefined : v, q: q || undefined, fed: fed ? '1' : undefined })}" class="${v === d ? 'on' : ''}">${v}s</a>`).join('')}</div>
           <form id="sc-form" class="cc-search"><input class="input" id="sc-q" type="search" value="${esc(q)}" placeholder="Case name, justice, citation…" aria-label="Search this decade"></form>
           <div class="cc-checks"><label class="check"><input type="checkbox" id="sc-fed" ${fed ? 'checked' : ''}> U.S. Constitution only</label></div></div>
@@ -147,7 +162,18 @@
         const el = document.getElementById('sc-list'); if (!el) return;
         el.innerHTML = `<div class="cc-clauses">${Object.entries(kc).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => `<a class="tag${k === kf ? ' on' : ''}" href="${here({ k: k === kf ? undefined : k })}">U.S. ${esc(clause(k))} <span class="n">${fmt(n)}</span></a>`).join('')}</div>
           <div class="toolbar"><div class="count"><b>${fmt(list.length)}</b> decision${list.length === 1 ? '' : 's'} in the ${esc(d)}s</div></div>
-          ${list.length ? `<div class="cards">${list.map(e => card(st, e)).join('')}</div>` : '<div class="empty"><h3>No decisions found</h3><p>Try another decade or fewer words.</p></div>'}`;
+          ${list.length ? `<div class="cards" id="sc-cards">${list.slice(0, PAGE).map(e => card(st, e)).join('')}</div>${list.length > PAGE ? '<div class="cc-more"><button class="btn" id="sc-more" type="button"></button></div>' : ''}` : '<div class="empty"><h3>No decisions found</h3><p>Try another decade or fewer words.</p></div>'}`;
+        const more = document.getElementById('sc-more');
+        if (more) {
+          let shown = PAGE;
+          const label = () => { more.textContent = `Show ${fmt(Math.min(PAGE, list.length - shown))} more of ${fmt(list.length - shown)}`; };
+          label();
+          more.addEventListener('click', () => {
+            document.getElementById('sc-cards').insertAdjacentHTML('beforeend', list.slice(shown, shown + PAGE).map(e => card(st, e)).join(''));
+            shown += PAGE;
+            if (shown >= list.length) more.parentNode.remove(); else label();
+          });
+        }
       }).catch(e => { const el = document.getElementById('sc-list'); if (el) el.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
     });
   }
@@ -180,7 +206,7 @@
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
           <dl class="kv cc-meta">
             ${e.a && e.a !== 'Per curiam' ? `<dt>Opinion by</dt><dd>${esc(e.a)}</dd>` : ''}
-            <dt>Authority</dt><dd>Decision of the state's highest court: binding on the courts of ${esc(o.state)} on questions of ${esc(o.state)} law. On the U.S. Constitution it binds only until the U.S. Supreme Court decides otherwise, and other courts treat it as persuasive. This site has not checked whether later decisions overruled it.</dd>
+            <dt>Authority</dt><dd>${o.level === 'app' ? `Decision of an intermediate appeals court of ${esc(o.state)}: the state's highest court can review it, and other states' courts treat it as persuasive. This site has not checked whether later decisions reversed or overruled it.` : `Decision of ${highest(st)}: binding on the courts of ${o.nocon ? 'the ' : ''}${esc(o.state)} on questions of ${o.nocon ? 'District' : esc(o.state)} law. On the U.S. Constitution it binds only until the U.S. Supreme Court decides otherwise, and other courts treat it as persuasive. This site has not checked whether later decisions overruled it.`}</dd>
             ${opNames.length ? `<dt>Opinions</dt><dd>${opNames.map(esc).join(', ')}</dd>` : ''}
             ${(e.k || []).length ? `<dt>U.S. Constitution</dt><dd>${e.k.map(k => `<a class="tag" href="${esc(hashFor('corner/constitution', { c: k }))}">${esc(clause(k))}</a>`).join(' ')}</dd>` : ''}
             ${(e.ik || []).length ? `<dt>${esc(o.state)} Constitution</dt><dd>${e.ik.map(p => { const h = provHref(st, p, e.d); return h ? `<a class="tag" href="${esc(h)}">${esc(prov(st, p))}</a>` : `<span class="tag">${esc(prov(st, p))}</span>`; }).join(' ')}<span class="muted-line" style="font-size:12px;display:block">Provisions the opinion names, found by a word search</span></dd>` : ''}
@@ -206,7 +232,7 @@
         </div></div></div>`;
       // Bluebook: "People v. X, 78 Ill. 2d 511 (1979)", "Smith v. Jones, 700 A.2d 1 (Del. 1997)"; public-domain citations carry no
       // year: "People v. X, 2015 IL 117000, ¶ 12", "State v. X, 2011 VT 12, ¶ 5"
-      const cp = citeParts(st, e.c);
+      const cp = citeParts(st, e.c, e);
       const citeFor = pin => {
         if (!cp.pd) return window.LexCite && LexCite.build({ name: e.n, cite: e.c, date: e.d, court: cp.court, pin });
         const b = window.LexCite && LexCite.build({ name: e.n, cite: '1 Ill. 1', date: e.d, court: '' });

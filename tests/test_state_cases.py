@@ -22,6 +22,28 @@ SAMPLES = {
     'sc': ("S.C. Const. art. I, § 10 guarantees the right of privacy, and the statute is unconstitutional.", ['1.10'], True),
     'de': ("Del. Const. art. I, § 6 forbids the search, as the Delaware Constitution has long been read.", ['1.6'], True),
 }
+SAMPLES.update({
+    'al': ("Section 111 of the Constitution of 1901 governs. Later, § 13 of the Alabama Constitution of 2022 was raised.", ['1901 § 111', '§ 13'], True),
+    'ar': ("Ark. Const. art. 2, § 15, bars the sentence. The rule rests on Ark. Const. amend. 80, § 3.", ['2.15', 'amend. 80, § 3'], True),
+    'ca': ("The search violated article I, section 13 of the California Constitution. See Cal. Const., art. I, § 28.5.", ['1.13', '1.28.5'], True),
+    'co': ("Colo. Const. art. XXVIII, § 3, limits contributions.", ['28.3'], True),
+    'ct': ("The claim arises under article first, § 8, of the constitution of Connecticut and article seventeen of the amendments to the constitution of Connecticut.",
+           ['1.8', 'amend. art. XVII'], True),
+    'hi': ("Article I, section 7 of the Hawai‘i Constitution protects privacy.", ['1.7'], True),
+    'ks': ("Section 5 of the Kansas Constitution Bill of Rights guards the jury. Kan. Const. art. 2, § 16, sets one subject.", ['Bill of Rts. § 5', '2.16'], True),
+    'ky': ("Section 171 of our Constitution requires uniform taxes; see Ky. Const. § 2. Section 1 of the Constitution of the United States is not at issue.",
+           ['§ 171', '§ 2'], True),
+    'la': ("La. Const. art. I, § 5, applies; compare Article 1, § 2 of the Constitution of 1921.", ['1.5', '1921 1.2'], True),
+    'md': ("Article 24 of the Maryland Declaration of Rights guarantees due process. Md. Const. art. III, § 33.", ['Decl. of Rts. art. 24', '3.33'], True),
+    'me': ("Me. Const. art. IV, pt. 3, § 18, reserves the referendum. Me. Const. art. I, § 6-A.", ['art. IV, pt. 3, § 18', '1.6-A'], True),
+    'mi': ("Const 1963, art 1, § 17; Const 1908, art 2, § 10.", ['1.17', '1908 2.10'], True),
+    'ms': ("Article 3, Section 14 of the Mississippi Constitution controls. Section 14 of the Constitution was violated.", ['3.14'], True),
+    'oh': ("Section 14, Article I of the Ohio Constitution bars the search. OHIO CONST. art. II, § 26.", ['1.14', '2.26'], True),
+    'or': ("Article I, section 9, of the Oregon Constitution applies. Or Const, Art I, § 20.", ['1.9', '1.20'], True),
+    'tx': ("TEX. CONST. art. V, § 3-b allows a direct appeal; Tex. Const. art. I, § 19.", ['5.3-b', '1.19'], True),
+    'wa': ("Const. art. I, § 7 is more protective. Compare U.S. Const. art. I, § 9.", ['1.7'], True),
+    'wv': ("Section 10, Article III of the West Virginia Constitution was invoked. W.Va. Const. art. VI, § 51.", ['3.10', '6.51'], True),
+})
 CONTRACT = "The parties dispute whether the lease was renewed. The lessee gave notice late, so the renewal clause did not operate. Affirmed."
 
 
@@ -29,11 +51,16 @@ class Settings(unittest.TestCase):
     def test_states(self):
         for st, cfg in S.STATES.items():
             for k in ('name', 'court', 'short', 'bb', 'cl_court', 'rep', 'years'):
-                self.assertTrue(cfg.get(k), f'{st}: {k}')
+                if not (k == 'rep' and (st in ('ak', 'dc') or cfg.get('level')) or k == 'years' and cfg.get('nocon')):     # no official reporter; no constitution
+                    self.assertTrue(cfg.get(k), f'{st}: {k}')
             self.assertIn(st, S.RX_STCONST)
             if cfg.get('current'):
                 self.assertIn(cfg['current'], cfg['years'])
-        self.assertEqual(len({c['cl_court'] for c in S.STATES.values()}), len(S.STATES))
+        courts = [c for st in S.STATES for c in S.cl_courts(st)]
+        self.assertEqual(sorted(c for c in set(courts) if courts.count(c) > 1), ['kyctapp', 'vactapp'])      # split by date below
+        for date, want in (('1950-01-01', ['ky']), ('1990-01-01', ['kyapp'])):
+            self.assertEqual([st for st in S.STATES if S.takes(st, 'kyctapp', date)], want)
+        self.assertFalse(S.takes('vaapp', 'vactapp', '1840-01-01'))
 
     def test_named_references(self):
         for st, ref in [('ma', 'Mass. Const.'), ('ma', 'constitution of the Commonwealth'), ('nh', 'N.H. CONST.'), ('vt', 'Vermont Constitution'),
@@ -63,11 +90,34 @@ class Settings(unittest.TestCase):
             self.assertEqual((n, dict(prov)), (0, {}), st)
 
     def test_best_cite(self):
-        self.assertEqual(S.best_cite([['189 Vt. 345', '2'], ['2011 VT 12', '8'], ['17 A.3d 1', '3']], ['Vt.']), '2011 VT 12')
+        self.assertEqual(S.best_cite([['189 Vt. 345', '2'], ['2011 VT 12', '8'], ['17 A.3d 1', '3']], ['Vt.'], 'VT'), '2011 VT 12')
         self.assertEqual(S.best_cite([['4 Pick. 1', '2'], ['21 Mass. 1', '2']], ['Mass.']), '21 Mass. 1')
         self.assertEqual(S.best_cite([['21 Mass. 1', '2'], ['4 Pick. 1', '2']], ['Mass.']), '21 Mass. 1')
         self.assertEqual(S.best_cite([['700 A.2d 1', '3']], ['Del.']), '700 A.2d 1')
+        self.assertEqual(S.best_cite([['2001 Del. LEXIS 5', '2'], ['700 A.2d 1', '3'], ['2001 WL 12', '7']], ['Del.']), '700 A.2d 1')
+        self.assertEqual(S.best_cite([['2001 Del. LEXIS 5', '2'], ['2001 WL 12', '7']], ['Del.']), '')
+        self.assertEqual(S.best_cite([['2013 NMSC 009', '8'], ['300 P.3d 1', '3']], ['N.M.'], hyphen='NMSC'), '2013-NMSC-009')
+        self.assertEqual(S.best_cite([['2011 SD 82', '8'], ['800 N.W.2d 1', '3']], ['S.D.'], 'S.D.'), '2011 S.D. 82')
+        self.assertEqual(S.best_cite([['12 Cal. Rptr. 762', '2'], ['360 P.2d 1', '3'], ['55 Cal. 2d 1', '2']], ['Cal.', 'Cal. 2d']), '55 Cal. 2d 1')
+        self.assertEqual(S.best_cite([['91 Ohio St. (N.S.) 376', '2']], ['Ohio St.'], alias={'Ohio St. (N.S.)': 'Ohio St.'}), '91 Ohio St. 376')
         self.assertEqual(S.best_cite([['78 Ill. 2d 511', '2'], ['387 N.E.2d 1', '3']]), '78 Ill. 2d 511')
+
+
+    def test_appeals_courts(self):
+        c = S.STATES['ilapp']
+        self.assertEqual(S.best_cite([['2025 IL App (1st) 240088', '8'], ['300 N.E.3d 1', '3']], c['rep'], pdrx=c['pdrx']), '2025 IL App (1st) 240088')
+        c = S.STATES['pasup']
+        self.assertEqual(S.best_cite([['2006 Pa. Super. 263', '2'], ['900 A.2d 1', '3']], c['rep'], c['pd'], pdalias=c['pdalias']), '2006 PA Super 263')
+        self.assertEqual(list(S.st_analyze('kyapp', 'Section 2 of the Kentucky Constitution bars it.')[1]), ['§ 2'])
+        self.assertEqual(list(S.st_analyze('txapp', 'Tex. Const. art. I, § 19 applies.')[1]), ['1.19'])
+        self.assertEqual(list(S.st_analyze('gaapp', 'Ga. Const. 1983, Art. I, Sec. I, Par. Ill.')[1]), ['art. I, § I, ¶ III'])
+        self.assertEqual(S.author_label('SMITH, C.J.', S.bench_title(S.STATES['kyapp'], '1990-01-01')), 'Chief Judge Smith')
+
+    def test_wrong_court(self):
+        pa = {'rep': ['Pa.']}
+        self.assertTrue(S.wrong_court(pa, ['200 Pa. Super. 1', '1960 Pa. Super. LEXIS 5', '180 A.2d 1']))
+        self.assertFalse(S.wrong_court(pa, ['200 Pa. Super. 1', '400 Pa. 12']))
+        self.assertFalse(S.wrong_court(pa, ['180 A.2d 1']))
 
 
 # ---------------------------------------------------------------- the pipeline on hand-written dumps
@@ -102,9 +152,10 @@ class Pipeline(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp(prefix='state-cases-')
         cls.dumps = os.path.join(cls.tmp, 'dumps')
         os.makedirs(cls.dumps)
-        cls.saved = (S.ROOT, S.DOCS)
+        cls.saved = (S.ROOT, S.DOCS, S.INDEX)
         S.ROOT = os.path.join(cls.tmp, 'raw')
         S.DOCS = os.path.join(cls.tmp, 'docs')
+        S.INDEX = os.path.join(cls.tmp, 'index')
         os.makedirs(S.DOCS)
         long = 'The court considered the record at length and the arguments of both parties with care. ' * 4
         write_dump(cls.dumps, 'dockets', [
@@ -143,7 +194,7 @@ class Pipeline(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        S.ROOT, S.DOCS = cls.saved
+        S.ROOT, S.DOCS, S.INDEX = cls.saved
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def test_courts(self):
@@ -155,16 +206,16 @@ class Pipeline(unittest.TestCase):
         self.assertEqual((de['n'], de['nc'], de['cl']), (1, 1, 'del'))
 
     def test_index(self):
-        ix = load_js(os.path.join(S.DOCS, 'state-court-index', 'ma-1990.js'))
+        ix = load_js(os.path.join(S.INDEX, 'ma-1990.js'))
         self.assertEqual([e['i'] for e in ix], ['101'])
         e = ix[0]
         self.assertEqual((e['c'], e['no'], e['a']), ('429 Mass. 1', 'SJC-11111', 'Chief Justice Gants'))
         self.assertIn('pt. 1, art. 14', e['ik'])
         self.assertEqual(e.get('cb'), 1)
-        later = load_js(os.path.join(S.DOCS, 'state-court-index', 'ma-2010.js'))
+        later = load_js(os.path.join(S.INDEX, 'ma-2010.js'))
         self.assertEqual([x['i'] for x in later], ['102'])        # the contract case is not constitutional
         self.assertIn('am4', later[0].get('k', []))
-        de = load_js(os.path.join(S.DOCS, 'state-court-index', 'de-1990.js'))[0]
+        de = load_js(os.path.join(S.INDEX, 'de-1990.js'))[0]
         self.assertEqual((de['c'], de['ik']), ('700 A.2d 1', ['1.6']))
 
     def test_cited_by(self):

@@ -72,7 +72,7 @@ def lookup(path, wanted):
 
 def state_routes():
     routes = {}
-    for file in (DATA / 'state-court-index').glob('*.js'):
+    for file in (DATA.parent.parent / 'site-data' / 'state-court-index').glob('*.js'):
         st = file.stem.split('-')[0]
         entries = js(file)
         for entry in entries if isinstance(entries, list) else entries.get('cases', []):
