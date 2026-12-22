@@ -4500,7 +4500,7 @@
       </div></aside>
       <article class="bk-page">
         <div class="bk-chead"><span>Part ${n} of ${N} · ${readMins(words)} min read</span><h1>${esc(C.t)}</h1></div>
-        <div class="bk-text">${C.b.map((x, i) => x[0] === 'h' ? `<h3 id="bk-${i}">${esc(x[1])}</h3>` : `<p id="bk-${i}">${esc(x[1])}</p>`).join('')}</div>
+        <div class="bk-text">${C.b.map((x, i) => x[0] === 'h' ? `<h3 id="bk-${i}">${esc(x[1])}</h3>` : `<p id="bk-${i}"${x[2] ? ` class="bk-unclear${(C.b[i - 1] || [])[2] ? '' : ' first'}"` : ''}>${esc(x[1])}</p>`).join('')}</div>
         <div id="fc-box" hidden></div>
         <nav class="bk-nav">${n > 1 ? `<a href="${chHref(n - 1)}"><small>← Previous</small>${esc(B.toc[n - 2][0])}</a>` : '<span></span>'}${n < N ? `<a class="next" href="${chHref(n + 1)}"><small>Next →</small>${esc(B.toc[n][0])}</a>` : `<a class="next" href="#/library/book/${esc(B.id)}"><small>The end</small>Back to the contents</a>`}</nav>
         <p class="attrib">${esc(B.license)}. Source: ${C.src ? `<a href="${esc(C.src.url)}" target="_blank" rel="noopener">${esc(C.src.name)}</a> (PDF), ` : ''}<a href="${esc(B.src)}" target="_blank" rel="noopener">${esc(B.srcName)}</a>.</p>

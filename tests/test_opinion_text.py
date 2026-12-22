@@ -40,4 +40,12 @@ assert R.compare_para('the several States 1892 with foreign nations of this case
 doc = {'ops': [{'p': [[ours, [], [[30, 0]], [], [], 0]], 'fn': []}]}
 rows = [['x', '0', 0, x[0], x[1], x[2], x[3]] for x in fx]
 assert R.apply_fixes(doc, rows) == 3 and 'this case was' in doc['ops'][0]['p'][0][0] and R.apply_fixes(doc, rows[:2]) == 0
+# gaps inside words close; phrases and lettered lists stay apart
+import word_spacing as S  # noqa: E402
+assert S.close_gaps('o f th e P ocket V eto C lause is a per se rule under Exhibits A, B and C') == 'of the Pocket Veto Clause is a per se rule under Exhibits A, B and C'
+assert S.open_runs('equality ofthe states under theConstitution in thecourts and forthe people; Levinson said Levinson') == \
+    'equality of the states under the Constitution in the courts and for the people; Levinson said Levinson'
+import text_check as T  # noqa: E402
+assert not T.is_garbled('Nullus liber homo capiatur vel imprisonetur aut disseisiatur aut utlagetur aut exuletur nisi per legale judicium parium suorum')
+assert T.is_garbled('But why, Mr. Chi^r should we hasten on this business of fuii ^^e our debts ascertaiov? The report C^ ^^^ Secretary froin untu awume payi')
 print('ok')

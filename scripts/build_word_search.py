@@ -104,7 +104,8 @@ def corpus():
             if not (LO <= y <= HI):
                 continue
             ch = load_assign(os.path.join(ROOT, 'site-data', 'lib', f'{w["id"]}-{n}.js'), f'LIB_CHS["{w["id"]}-{n}"]')
-            chs.append((n, y, ch['t'], [x[1] for x in ch['b']]))
+            # a passage that mark_unclear.py marks as unreadable keeps its number but not its words
+            chs.append((n, y, ch['t'], ['' if len(x) > 2 and x[2] else x[1] for x in ch['b']]))
         if chs:
             works.append(({'id': w['id'], 't': w['title'], 'a': w.get('author', ''), 'y': w.get('year', ''), 'k': 'book'}, chs))
     fed = load_js(os.path.join(DATA, 'library-federalist.js'))
