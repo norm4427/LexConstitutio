@@ -24,7 +24,7 @@ function Start-Job2($match, $pyargs, $log, $donePat) {
   "started: $match"
 }
 
-# 1. AI case briefs: moved into the local-model chain at 17 (article work first, then briefs).
+# 1. AI case briefs: retired Dec 22 2026 (see 17c).
 # 2. Full-text fetch for "Works cited": direct hosts, then Digital Commons PDFs through the Wayback Machine
 Start-Job2 'fulltext_cites.py fetch\s*$' 'scripts/fulltext_cites.py fetch' 'data/raw/fulltext/fetch.log' '(?<!\d)0 articles to read'
 # 3. Re-read the texts fetched before the OCR-snippet capture existed (ids in data/raw/fulltext/_reread.txt)
@@ -60,13 +60,11 @@ Start-Job2 'books_verify\.py' 'scripts/books_verify.py' 'data/raw/books_cands/ve
 # 15. Local-model tags for articles with CORE texts: moved into the local-model chain at 17.
 # 16. CORE repository identity per hit, for free-copy landing URLs (phase 4); then build free-copy links from repo_urls.jsonl
 Start-Job2 'core_repo_urls\.py' 'scripts/core_repo_urls.py' 'data/raw/core/repo_urls.log' 'finished'
-# 17. Local-model chain (owner, Dec 15 2026): article work first, then the AI case briefs, so the GPU never sits idle at a cap.
+# 17. Local-model chain (owner, Dec 15 2026): article work first, so the GPU never sits idle at a cap.
 #   a. abstracts for articles with no real abstract (review store data/raw/abstracts/local_abstracts.json, not live;
 #      publish with local_llm_abstracts.py --publish after a spot-check)
 #   b. subject tags for articles with CORE texts (review store data/raw/enrich/tags.json, not live)
 #   b2. 50-state survey issues (17b below)
-#   c. AI case briefs (review store data/raw/aibriefs/local_briefs.json ONLY: nothing reaches the site until the briefs are
-#      reviewed). No per-run cap that matters (100000); the job stops for good only when a pass writes 0 briefs.
 # A finished article job runs again when site-data/articles/articles.js is newer than its log (new journals or articles were added), so
 # new articles get abstracts and tags before more briefs are written; a rerun skips everything already in its store.
 # Flags that stop a step: data/raw/abstracts/PAUSED, data/raw/enrich/TAGS_PAUSED, data/raw/aibriefs/PAUSED.
@@ -113,10 +111,8 @@ else {
 if ($held) { if (-not (Test-Path $bp)) { New-Item -ItemType File $bp, $bm | Out-Null } }
 elseif (Test-Path $bm) { Remove-Item $bp, $bm -Force -ErrorAction SilentlyContinue }
 Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
-if (Test-Path "$repo\data\raw\aibriefs\PAUSED") { 'paused by flag: local_llm_briefs.py' }
-elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py|local_llm_state_issues\.py') { 'waiting for article work and state issues: local_llm_briefs.py' }
-else { New-Item -ItemType Directory -Force "$repo\data\raw\aibriefs" | Out-Null
-  Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 100000' 'data/raw/aibriefs/local_llm.log' 'DONE 0 briefs this run' }
+# Local-model case briefs are retired (Dec 22 2026): 182 of the 269 that were checked had an error. Case pages quote the opinion instead
+# (scripts/build_case_passages.py, no model). local_llm_briefs.py is not started any more.
 # 18. Local-model tags for Supreme Court cases (phase 5 for cases; review store data/raw/enrich/case_tags.json, not live). Starts only
 # after the abstracts job (17) is no longer running; data/raw/enrich/CASE_TAGS_PAUSED stops it at the next case and keeps it from starting.
 # re-read the process list: job 17 may have been started a moment ago by this same run
@@ -191,16 +187,6 @@ else {
 # only on abstract keywords is really about constitutional law (review store data/raw/lrc/relevance.json; merge_new.py adds
 # only "yes" answers). data/raw/lrc/PAUSED stops it.
 # (started at 17c, before the summaries)
-# The owner paused the briefs job (1) on Dec 14 until this check is done: once relevance.log says finished, lift the pause.
-if ((Test-Path "$repo\data\raw\lrc\BRIEFS_PAUSED_FOR_RELEVANCE") -and (Test-Path "$repo\data\raw\lrc\relevance.log")) {
-  $rt = ''
-  try { $fs = [IO.File]::Open("$repo\data\raw\lrc\relevance.log", 'Open', 'Read', 'ReadWrite'); $sr = New-Object IO.StreamReader($fs, [Text.Encoding]::Unicode); $rt = $sr.ReadToEnd() -replace "`0", ''; $sr.Close() } catch { $rt = '' }
-  if ($rt -match 'finished \d+ articles') {
-    Remove-Item "$repo\data\raw\aibriefs\PAUSED", "$repo\data\raw\lrc\BRIEFS_PAUSED_FOR_RELEVANCE" -Force
-    Start-Job2 'local_llm_briefs\.py' 'scripts/local_llm_briefs.py --generate 100000' 'data/raw/aibriefs/local_llm.log' 'DONE 0 briefs this run'
-  }
-}
-
 # 26. Cert watch (scripts/cert_watch.py, PLANS/circuit-courts.md phase 4): first walk of every Supreme Court docket page for
 # October Terms 2024-2026 plus the order lists, at most one request every 1.5 s. No GPU. Daily top-ups run from scotus_daily.py.
 New-Item -ItemType Directory -Force "$repo\data\raw\certwatch" | Out-Null

@@ -116,9 +116,18 @@ def generate(n, model, ids=None):
     print('finished', done, 'abstracts this run', flush=True)
 
 
+FIX = {'clr-3645': [("the New York Supreme Court's decision", "the New York Court of Appeals' decision")]}     # errors found by hand
+
+
+def tidy(k, t):
+    for a, b in FIX.get(k, []):
+        t = t.replace(a, b)
+    return re.sub(r'\*+(?=\S)([^*]+?)\*+', r'\1', t).strip()          # the page shows plain text, so *Roe v. Wade* showed its asterisks
+
+
 def publish():
     st = load(); A = {a['id']: a for a in Q.load()}
-    out = {k: v['ab'] for k, v in st.items() if 'ab' in v and k in A and Q.kind(A[k].get('ab')) != 'real'}
+    out = {k: tidy(k, v['ab']) for k, v in st.items() if 'ab' in v and k in A and Q.kind(A[k].get('ab')) != 'real'}
     open('docs/data/ab-ai.js', 'w', encoding='utf-8').write('window.AB_AI=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';')
     print(len(out), 'abstracts -> docs/data/ab-ai.js')
 

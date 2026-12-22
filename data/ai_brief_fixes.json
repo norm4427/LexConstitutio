@@ -1,0 +1,41 @@
+{
+ "_drop": [
+  "scdb/1792-004"
+ ],
+ "scdb/1915-106": {
+  "disposition": [
+   "The Supreme Court remanded the case with instructions to dismiss the bill, holding that the statute does not offend any constitutional provisions under consideration.",
+   "The order was reversed and the case remanded with directions to dismiss the bill."
+  ]
+ },
+ "scdb/1921-035": {
+  "separate": [
+   "Justice Brandeis and Justice Clark dissented",
+   "Justice Brandeis and Justice Clarke dissented"
+  ]
+ },
+ "scdb/1807-009": {
+  "separate": [
+   "Chief Justice Marshall's opinion for the Court is the opinion in the report. The brief's description of separate opinions by Justices Chase and Story is not supported; Story was not yet on the Court. The excerpt shows Chase and Johnson doubting the Court's jurisdiction at the opening motion, and Johnson dissented.",
+   "Justice Johnson dissented on the Court's jurisdiction, and Justice Chase also doubted it when the motion was made."
+  ]
+ },
+ "scdb/1877-095": {
+  "separate": [
+   "Justice Clifford concurred in the judgment but dissented in the earlier case of Gilman v. Philadelphia.",
+   ""
+  ]
+ },
+ "1956/28": {
+  "separate": [
+   "The text provided shows that Justice Burton concurred in the result and Justice Reed would have affirmed the Missouri Supreme Court. It also refers to a dissenting opinion by Justice Frankfurter and an opinion by Justice Harlan dissenting in this case, but those opinions appear later in the U.S. Reports and are not included in the text provided, so their reasoning cannot be briefed here.",
+   "Justice Burton concurred in the result and Justice Reed would have affirmed the Missouri Supreme Court. Justices Frankfurter and Harlan dissented in opinions printed later in the U.S. Reports."
+  ]
+ },
+ "1958/10": {
+  "disposition": [
+   " The author line of the opinion of the Court is garbled in the text provided; no vote count is stated.",
+   ""
+  ]
+ }
+}

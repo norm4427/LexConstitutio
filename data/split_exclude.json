@@ -1,0 +1,89 @@
+{
+ "_": "Entries read by hand on Dec 22, 2026. ids: not splits between circuits, left out. fix: real splits whose sides were read wrongly. build_splits.py applies both.",
+ "ids": [
+  "sp10761170",
+  "sp10676186",
+  "sp10647117",
+  "sp10330221",
+  "sp9878958",
+  "sp4725404",
+  "sp4695135",
+  "sp8442871",
+  "sp3207951",
+  "sp2670134",
+  "sp1042115",
+  "sp858792",
+  "sp770693"
+ ],
+ "fix": {
+  "sp10656726": {
+   "q": "Whether being subjected to a proceeding before an agency official alleged to be unconstitutionally shielded from removal is, by itself, irreparable harm supporting a preliminary injunction.",
+   "kind": "constitutional",
+   "sides": [
+    {
+     "p": "Being put through a proceeding before an unconstitutionally insulated decision-maker is itself irreparable harm.",
+     "c": [
+      "ca5"
+     ]
+    },
+    {
+     "p": "Axon concerned jurisdiction only; the challenger must show that the removal restriction causes it harm.",
+     "c": [
+      "ca2",
+      "ca6",
+      "ca10"
+     ]
+    }
+   ]
+  },
+  "sp8442677": {
+   "q": "Whether corporations can be sued under the Alien Tort Statute.",
+   "sides": [
+    {
+     "p": "Corporations can be liable under the Alien Tort Statute.",
+     "c": [
+      "ca7",
+      "cadc"
+     ]
+    },
+    {
+     "p": "The Alien Tort Statute does not reach corporations.",
+     "c": [
+      "ca2"
+     ]
+    }
+   ],
+   "sc": [
+    "2017/16-499"
+   ],
+   "how": {
+    "2017/16-499": "r"
+   }
+  },
+  "sp612846": {
+   "q": "Whether 18 U.S.C. § 3582(a) bars a court from relying on rehabilitation to set the length of a prison term.",
+   "sides": [
+    {
+     "p": "A court may consider rehabilitation in setting how long a prison term lasts.",
+     "c": [
+      "ca8",
+      "ca9"
+     ]
+    },
+    {
+     "p": "A court may not impose or lengthen a prison term to promote rehabilitation.",
+     "c": [
+      "ca3",
+      "cadc"
+     ]
+    }
+   ],
+   "sc": [
+    "2010/10-5400"
+   ],
+   "how": {
+    "2010/10-5400": "k"
+   }
+  }
+ }
+}
