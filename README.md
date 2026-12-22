@@ -147,6 +147,7 @@ For an offline browser smoke test, serve the repository on an isolated loopback 
 Run these from the project root with Python 3.12 (some scripts do not run on older versions). The shell and Perl steps need Git Bash, and `build.ps1` needs Windows PowerShell.
 
 ```bash
+python scripts/robots_ok.py <url> <user agent>   # robots.txt check the harvest scripts share; every Digital Commons record feed (/do/oai/) is barred, so those journals are skipped (Dec 22, 2026)
 bash scripts/harvest.sh                 # repository and WordPress journals (about 15 min)
 bash scripts/openalex.sh                # OpenAlex journals and citation counts (about 250 requests)
 perl scripts/openalex_flatten.pl

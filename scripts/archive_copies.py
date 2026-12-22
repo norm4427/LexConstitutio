@@ -24,6 +24,7 @@ publishedVersion and nothing else, and keeps articles.js's serialization. Matche
 data/raw/archive_copies/found.json. Run after open_copies.py (which clears `oa`).
 """
 import glob, hashlib, html, json, os, random, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import robots_ok
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
 ART = 'site-data/articles/articles.js'
@@ -39,8 +40,11 @@ def fetch(url, data=None):
     for t in range(3):
         try:
             _last[0] = time.time()
-            r = urllib.request.urlopen(urllib.request.Request(url, headers=UA, data=data), timeout=120)
+            r = robots_ok.open_url(url, UA['User-Agent'], 120, data)
             return r.read().decode('utf-8', 'ignore')
+        except PermissionError as e:
+            print(f'  skipped: {e}')
+            return ''
         except urllib.error.HTTPError as e:
             if e.code in (404, 410):
                 return ''

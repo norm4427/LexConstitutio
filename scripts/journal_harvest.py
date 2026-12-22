@@ -6,6 +6,7 @@ For journals in scripts/sources_new.tsv (added by journal_gap.py --apply):
             token; otherwise the journal is reported and its manifest is not written, so the build skips it.
   openalex  every work OpenAlex holds for the journal -> data/raw/openalex/<id>/works.json. For an `oai` journal these only
             supply citation counts and first pages (the OpenAlex source id comes from ops/journal-gap.csv).
+A repository whose robots.txt bars its record feed is reported and skipped (robots_ok.py; every Digital Commons one, Dec 22, 2026).
 Requests are one a second per host; different hosts run side by side. A manifest (data/raw/<id>/manifest.json) lists the
 pages of the last complete harvest, and nothing is deleted: a rerun overwrites pages and the manifest says which count.
 
@@ -13,6 +14,7 @@ Usage (repo root):  python scripts/journal_harvest.py <id> [<id> ...]     (--cit
 Then: python scripts/build_new_openalex.py <ids>, python scripts/merge_new.py.
 """
 import collections, concurrent.futures, csv, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import robots_ok
 
 UA = 'ConLawIndex/1.0 (academic metadata harvester)'
 # predecessors and successors of a listed journal, which ops/journal-gap.csv does not have
@@ -20,11 +22,13 @@ MORE_OA = {'dicklr': 'S4306507967', 'lwlr': 'S4306518098', 'wyolj': 'S4306535041
 SEL = 'id,doi,title,publication_year,cited_by_count,authorships,biblio,primary_location,abstract_inverted_index,primary_topic'
 
 
-def get(url, tries=4):
+def get(url, tries=4, feed=False):
     for n in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=120) as r:
+            with (robots_ok.open_url(url, UA, 120) if feed else urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=120)) as r:
                 return r.read().decode('utf-8', 'replace')
+        except PermissionError:                     # robots.txt bars it
+            raise
         except urllib.error.HTTPError as e:
             if e.code in (401, 403, 404):          # refused or gone: stop, never work around it
                 raise
@@ -41,7 +45,7 @@ def harvest_oai(j):
     for st in j['set'].split(','):
         url = f'https://{j["host"]}/do/oai/?verb=ListRecords&metadataPrefix=oai_dc&set=publication:{st}'
         while url:
-            x = get(url)
+            x = get(url, feed=True)
             if '</OAI-PMH>' not in x:
                 raise IOError(f'{st}: incomplete page')
             if '<record>' not in x:

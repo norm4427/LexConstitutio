@@ -21,11 +21,12 @@ A scan starts and ends on whole pages, so it can hold the end of the piece befor
 article is cut out at its own title and at the next piece's title (from the volume's full list of pieces). When a page is
 shared and the title can't be found, the article is left out rather than credited with someone else's words.
 """
-import collections, concurrent.futures as cf, difflib, functools, glob, json, os, random, re, sys, time, unicodedata
-import subprocess, tempfile, urllib.error, urllib.parse, urllib.request, urllib.robotparser
+import collections, concurrent.futures as cf, difflib, glob, json, os, random, re, sys, time, unicodedata
+import subprocess, tempfile, urllib.error, urllib.parse, urllib.request
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import robots_ok  # noqa: E402
 import text_check  # noqa: E402
 
 ART = 'site-data/articles/articles.js'
@@ -46,36 +47,10 @@ def load_js(p):
     return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
 
 
-@functools.lru_cache(None)
-def robots(site):
-    rp = urllib.robotparser.RobotFileParser()
-    try:
-        with urllib.request.urlopen(urllib.request.Request(site + '/robots.txt', headers=UA), timeout=30) as r:
-            rp.parse(r.read().decode('utf-8', 'replace').splitlines())
-    except urllib.error.HTTPError as e:
-        rp.disallow_all, rp.allow_all = e.code in (401, 403) or e.code >= 500, 404 <= e.code < 500
-    return rp
-
-
-def allowed(url):
-    if not robots('/'.join(url.split('/')[:3])).can_fetch(UA['User-Agent'], url):
-        raise PermissionError('robots.txt bars ' + url)
-
-
-class Redirects(urllib.request.HTTPRedirectHandler):       # a DOI or an old address can lead to a site that bars scripts
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        allowed(newurl)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-OPENER = urllib.request.build_opener(Redirects)
-
-
 def get(url, tries=4):
-    allowed(url)
     for n in range(tries):
         try:
-            with OPENER.open(urllib.request.Request(url, headers=UA), timeout=90) as r:
+            with robots_ok.open_url(url, UA['User-Agent'], 90) as r:
                 return r.read()
         except PermissionError:
             raise
