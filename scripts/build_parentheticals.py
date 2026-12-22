@@ -80,7 +80,7 @@ STOP = set(('the a an of to in on for and or that by with as is are was were be 
             'which who whom not no nor never when where whether if than then there such any all may must can could would should will shall '
             'has have had do does did but under upon into only also so because while court courts supreme case held one other').split())
 NEG = re.compile(r"\b(?:not|no|never|cannot|nor|neither|without|un(?:constitutional|lawful|reasonable)|invalid|\w+n[’']t|violat\w+)\b", re.I)
-SHARDS, MOST, LONG = 512, 10, 330
+SHARDS, MOST, SHOW, LONG = 512, 40, 10, 330
 _G = {}
 
 
@@ -123,7 +123,9 @@ def supported(t, text, stems):
                 return False
     if any(d not in text for d in re.findall(r'\d+', t)):
         return False
-    if any(f' {d} {w} ' not in text for d, w in re.findall(r'(?<=[a-z] )(\d{1,2}) ([a-z]+)\b', t)):      # a line number of the page
+    if any(f' {d} {w.lower()} ' not in text for d, w in re.findall(r'(?<=[A-Za-z] )(\d{1,2}) ([A-Za-z]+)\b', t)):      # a line number of the page
+        return False
+    if any(a + b in stems or stem(a + b) in stems for a, b in re.findall(r'\b([a-z]{2,})-([a-z]{2,})\b', t)):        # "corpo-rator", broken at a line's end
         return False
     w = content(OPENS.sub('', t))
     return len(set(w)) >= 4 and sum(x in stems for x in w) / len(w) >= .7
@@ -294,7 +296,9 @@ def do_build(show=''):
         return
     with Pool() as p:
         got = {i: [n, out] for i, n, out in p.imap_unordered(one, sorted(jobs, key=lambda j: -len(j[2])), 8) if out}
-    write('site-data/described', 'DESCRIBED', got)
+    with open(RAW + '/points.json', 'w', encoding='utf-8') as f:             # all of them, for scripts/build_points_index.py
+        json.dump(got, f, ensure_ascii=False)
+    write('site-data/described', 'DESCRIBED', {i: [n, out[:SHOW]] for i, (n, out) in got.items()})
     print(f'{len(got):,} decisions, {sum(len(v[1]) for v in got.values()):,} descriptions shown of {sum(v[0] for v in got.values()):,} kept and {sum(map(len, rows.values())):,} read')
 
 
