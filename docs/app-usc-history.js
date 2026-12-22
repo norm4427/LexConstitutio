@@ -213,7 +213,7 @@
     const atHtml = at ? `<div class="ush-at" role="status"><p><b>${esc(day(on))}:</b> ${at.before ? `before the earliest edition on GovInfo (${esc(edLabel(at.v))}, current through ${esc(day(ct2iso(at.v.ct[0])))}).` : `${at.v.st ? `listed as ${esc(at.v.st)} in the` : 'the text printed in the'} ${esc(edLabel(at.v))}; the edition for this date is current through ${esc(day(ct2iso(at.ct)))}.`}</p>
       ${at.laws.length ? `<p>${at.before ? 'That text already includes changes made after this date by ' : 'Changed after that edition and by this date: '}${lawList(t, k, at.laws)}. ${at.before ? 'The earlier wording is in those laws and in the Amendments notes on the History &amp; notes tab.' : 'A change can take effect later than the day the law was approved; its effective-date note says when.'}</p>` : ''}
       ${at.after ? `<p>Laws after ${esc(day(ct2iso(at.v.ct[1])))} are not in these editions; the current text on the Text tab is newer.</p>` : ''}
-      <a class="link-arrow" href="${H_({ a: at.i, b: n - 1, on: undefined })}#ush-cmp">Compare with the latest edition →</a></div>` : '';
+      <a class="link-arrow" href="${H_({ a: at.i, b: n - 1, on: undefined })}#ush-cmp">Compare with the latest edition →</a> &nbsp; <a class="link-arrow" href="${hashFor('asof', { c: cite, on })}">Decisions as of this date →</a></div>` : '';
     const A = vs[ia], B = vs[ib];
     const d = ia !== ib ? diffHtml(A, B) : null;
     pane.innerHTML = `<h2>Earlier versions <small>${fmt(n)} version${n === 1 ? '' : 's'} in ${fmt(eds.length)} edition${eds.length === 1 ? '' : 's'}</small></h2>
@@ -255,5 +255,5 @@
     }).catch(() => { el.innerHTML = '<p class="muted-line">No decision on this site cites this section.</p>'; });
   }
 
-  window.LexUSCHistory = { mount, versionAt, load, _test: { diff, diffHtml, unpool, tokens, changedBy, creditIds, ct2iso, fileKey } };
+  window.LexUSCHistory = { mount, versionAt, load, loadCites, paras, edLabel, plCite, ct2iso, _test: { diff, diffHtml, unpool, tokens, changedBy, creditIds, ct2iso, fileKey } };
 })();
