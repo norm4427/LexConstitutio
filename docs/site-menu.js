@@ -29,7 +29,8 @@
     { key: 'scotus', label: 'Cases', href: '#/scotus', about: 'The Supreme Court, the federal courts of appeals and state courts', groups: [
       { label: 'Supreme Court', short: 'Decisions', pages: [
         ['decided', '#/scotus', 'Decided cases', 'Every Supreme Court decision, with summaries and opinions', { words: 'supreme court scotus opinions' }],
-        ['overruled', '#/overruled', 'Overruled precedents', 'Decisions the Court has overruled', { tab: 'Overruled' }]] },
+        ['overruled', '#/overruled', 'Overruled precedents', 'Decisions the Court has overruled', { tab: 'Overruled' }],
+        ['survival', '#/survival', 'Precedent survival', 'How long decisions stand before being overruled', { tab: 'Survival', words: 'lifespan overruled limited' }]] },
       { label: 'Before the Court', pages: [
         ['docket', '#/docket', 'Current docket', 'Cases waiting for a decision this Term', { words: 'pending argument calendar' }],
         ['emergency', '#/emergency', 'Emergency docket', 'Applications for stays and injunctions', { words: 'shadow docket' }],
