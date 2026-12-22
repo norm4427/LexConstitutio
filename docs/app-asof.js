@@ -23,7 +23,7 @@
     if (m) return { k: 'cfr', t: m[1], p: m[2], s: m[3] || '' };
     m = /(\d{1,3})\s*U\.?\s?S\.?\s*(\d{1,4})/i.exec(v);
     const plain = s => s.toLowerCase().replace(/[’']/g, "'").replace(/\bvs?\.? /g, 'v. ').replace(/[^a-z0-9 ]/g, '').trim();
-    const c = m ? cases.find(x => new RegExp(`^${m[1]} U\\.S\\. ${m[2]}$`).test(C.usCit(x) || x.cit || ''))
+    const c = m ? cases.find(x => !x.sp && new RegExp(`^${m[1]} U\\.S\\. ${m[2]}$`).test(C.usCit(x) || x.cit || ''))
       : plain(v).length > 5 ? cases.filter(x => plain(x.n) === plain(v)).pop() || cases.filter(x => plain(x.n).startsWith(plain(v)))[0] : null;
     return c ? { k: 'case', c } : null;
   }

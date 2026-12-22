@@ -2622,6 +2622,15 @@
     }
     mountCaseDoctrines(document.getElementById('case-doctrines'), c.id);   // doctrine pages that list the case (data/case-doctrines/)
     mountConnected(document.getElementById('case-connected'), 'case', c.id);   // splits, clauses, reports and opinions that turn on it (data/cx/)
+    // the Opinions box: every opinion, its author and first page, opening on the Opinion tab (data/op-who/, build_opinion_authors.py)
+    const ownOpinions = !hasOp || !c.y ? Promise.resolve(false) : loadScriptOnce(`data/op-who/${Math.floor(+c.y / 10) * 10}.js`).then(() => {
+      const W = (window.OP_WHO || {})[c.id], p = document.getElementById('case-opinions');
+      if (!W || !p || !p.isConnected) return false;
+      const KIND = { majority: 'Opinion of the Court', joint: 'Joint opinion', plurality: 'Plurality opinion', concurrence: 'Concurrence', dissent: 'Dissent', part: 'Concurring in part, dissenting in part' };
+      p.querySelector('ul').innerHTML = W.map(([k, a, pg], i) => `<li><a class="t" href="${esc(tabHref('opinion'))}${i ? '&op=' + i : ''}">${esc(a || KIND[k] || 'Opinion')}</a><div class="m">${a ? esc(KIND[k] || 'Opinion') : ''}${pg ? `${a ? ' · ' : ''}p. ${pg}` : ''}</div></li>`).join('');
+      p.hidden = false;
+      return true;
+    }).catch(() => false);
     mountCaseLearn(document.getElementById('case-learn'), c.id);   // where the case is studied in Learning (data/learn-links.js)
     if (+c.t >= 1970 && +c.t <= 1994) {
       const slot = document.getElementById('case-papers');
@@ -2882,10 +2891,12 @@
         else { ve.dataset.src = 'oyez'; ve.innerHTML = voteHtml(oyezVote(dec), `<a href="https://www.oyez.org/cases/${esc(c.id)}" target="_blank" rel="noopener">Oyez</a>`); }
       }
       const ops = (d.written_opinion || []).filter(o => o && o.type);
-      if (ops.length) {
-        const p = document.getElementById('case-opinions'); p.hidden = false;
+      if (ops.length) ownOpinions.then(own => {
+        const p = document.getElementById('case-opinions');
+        if (own || !p) return;
+        p.hidden = false;
         p.querySelector('ul').innerHTML = ops.map(o => `<li><a class="t" href="${esc(o.justia_opinion_url || c.ju || '#')}" target="_blank" rel="noopener">${esc(o.type.label)}</a><div class="m">${esc(o.judge_full_name || 'Per curiam')}</div></li>`).join('');
-      }
+      });
       const media = [...(d.oral_argument_audio || []).map(m => ({ ...m, kind: 'Oral argument' })), ...(d.opinion_announcement || []).map(m => ({ ...m, kind: 'Opinion announcement' }))].filter(m => m && m.href && !m.unavailable);
       if (media.length) mountAudio(document.getElementById('case-audio'), media, c);
       else courtAudioFallback();

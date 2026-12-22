@@ -80,14 +80,17 @@ Look and ease
 34. FIRST PASS SHIPPED Dec 22 (axe-core on 30 pages: about 290 findings to about 20; left: some heading levels). Accessibility and phone pass against public checklists (WCAG 2.2; Vercel's web interface guidelines, read for reference):
     focus order, labels, contrast, tap targets, motion.
 35. SHIPPED Dec 22 (styles-print.css, all pages; 31 pages of Miranda became 21). Print and PDF styles for case, statute, doctrine and split pages.
-36. One results row style across search, lists and panels.
+36. LOOKED AT Dec 22: search, opinion search, code search, finder and citing lists already share one pattern (name, then a small line of facts, then
+    a quotation); no rewrite needed.
 37. **Done Dec 22:** Ctrl+K opens the header search from anywhere; it finds pages, cases and sections.
 38. SHIPPED Dec 22 (not-found page). Better empty and "not found" pages that suggest the nearest record.
 
 Bigger, after the above
 39. Elements and standards directory (section 1983, standing, qualified immunity, preliminary injunctions), each element
     tied to the passage that states it.
-40. Passage-level citator pilot: which holding of a case later cases affected, on a small reviewed set.
+40. SHIPPED Dec 22 as a page-by-page citator for every decision (scripts/build_page_citator.py: 226,075 page cites of 17,519 decisions; where the
+    citing sentence quotes the case, the quotation is on the cited page 92% of the time). Not shipped: labels such as "limited" or "overruled" per
+    passage; a word search for them was right about one time in six on 45 read by hand.
 41. SHIPPED Dec 22 (#/asof, "The law on a date"): a statute's text, the decisions citing it by then, a case's status and a regulation's
     official text on one day, with approval, edition, decision and revision dates named apart.
 

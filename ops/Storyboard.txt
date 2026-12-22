@@ -91,9 +91,8 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - everything else the owner asked for on Dec 21 (search, assistant, article writer, connections, speed, look): 41 ranked
   items in PLANS/research-features.md, built top to bottom and published as each one passes its checks.
 - additions from ChatGPT's Dec 21 audit of main, folded into that list (#n = item n there; add each when you reach it):
-  #39 and #40 already cover the audit's elements directory and passage citator (#11, notes of decisions by issue,
-  and #41, the law on a date, are live): #39 reuses argument maps and the subject crosswalk once the owner approves it; #40 starts from a
-  reviewed benchmark.
+  #39 already covers the audit's elements directory (#11, notes of decisions by issue; #40, a page-by-page citator; and
+  #41, the law on a date, are live). #39 reuses argument maps and the subject crosswalk once the owner approves it.
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)

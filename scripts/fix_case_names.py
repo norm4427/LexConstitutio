@@ -66,7 +66,7 @@ def find():
                     said[v, p][w] += 1
     for c in P.load_js('docs/data/scotus.js')['cases']:
         m = re.match(r'(\d+) U\.S\. (\d+)', c.get('citUS') or c.get('cit') or '')
-        W = said.get((int(m[1]), int(m[2]))) if m else None
+        W = said.get((int(m[1]), int(m[2]))) if m and not c.get('sp') else None
         if not W:
             continue
         mine = {w.lower() for w in re.findall(r"[A-Z][A-Za-z'-]{3,}", c['n'].replace('’', "'"))}

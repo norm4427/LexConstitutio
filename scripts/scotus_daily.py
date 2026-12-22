@@ -427,6 +427,11 @@ if SCOTUS in changed:
     say('  build_case_shards.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
     if not r.returncode:
         derived += ['docs/data/case', 'docs/data/scotus-lite.js', 'docs/data/scotus-first.js']
+if op_changed or SCOTUS in changed:      # the Opinions box on case pages
+    r = step('build_opinion_authors.py', ['docs/data/op-who'])
+    say('  build_opinion_authors.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else r.stdout.strip())
+    if not r.returncode:
+        derived.append('docs/data/op-who')
 # pending cases by doctrine and circuit split (scripts/build_pending.py): from docket.js, scotus.js and the petitions
 PENDING = 'docs/data/pending.js'
 if changed or cw_changed:
