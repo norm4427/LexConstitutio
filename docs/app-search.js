@@ -1076,6 +1076,7 @@
         if (!list.length) continue;
         body += group(t, R, q, list, counts[t]);
       }
+      if (body && (counts.cfr || counts.fedreg || counts.code || counts.statute)) body += `<p><a class="link-arrow" href="#/code/admin?q=${encodeURIComponent(q)}">Search regulations, rulemaking and agency decisions →</a></p>`;
       if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
     } else if (type === 'mention') {
       body = `<section aria-label="Opinion results" class="sx-group" data-sx-group="mention">
