@@ -38,11 +38,11 @@
     },
     {
       "state": "AR",
-      "cite": "Ark. Code Ann. § 4-88-1101 et seq.",
+      "cite": "Ark. Code Ann. § 4-88-1105(a)(1)",
       "stance": "hold",
-      "quote": "",
-      "note": "Site has only the November 2020 historical edition, which predates Arkansas's 2023 age-verification act (Act 612). Check the official code; the expected answer is law.",
-      "url": "https://www.arkleg.state.ar.us/"
+      "quote": "is liable if the commercial entity fails to perform reasonable age verification",
+      "note": "Act 612 of 2023 sets liability for covered sites. The available code predates the act. Current amendments and enforcement status remain unverified.",
+      "url": "https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT612.pdf#page=4"
     },
     {
       "state": "AZ",
@@ -89,8 +89,8 @@
       "cite": "Del. Code Ann.",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Delaware Code (through 85 Del. Laws c. 518) for age-verification duties tied to material harmful to minors; found none.",
-      "url": "https://delcode.delaware.gov/"
+      "note": "Searched the site's full copy of the Delaware Code (through 85 Del. Laws c. 518) for age-verification duties tied to material harmful to minors; found none. HB 265 ended the 152nd General Assembly in Senate committee.",
+      "url": "https://www.legis.delaware.gov/BillDetail?legislationId=140798"
     },
     {
       "state": "FL",
@@ -118,11 +118,11 @@
     },
     {
       "state": "IA",
-      "cite": "Iowa Code",
-      "stance": "none",
-      "quote": "",
-      "note": "Searched the site's full copy of the Iowa Code (2026 edition) for age-verification duties tied to material harmful to minors; found none.",
-      "url": "https://www.legis.iowa.gov/law/iowaCode"
+      "cite": "Iowa Code § 554J.2(1)",
+      "stance": "law",
+      "quote": "unless the person uses reasonable age verification to prevent minors from accessing such content",
+      "note": "Effective July 1, 2026. The law covers sites, applications and segments meeting the 33 percent threshold. See chapter 1143 for the exceptions.",
+      "url": "https://www.legis.iowa.gov/docs/publications/iactc/91.2/CH1143.pdf#page=2"
     },
     {
       "state": "ID",
@@ -185,8 +185,8 @@
       "cite": "Md. Code",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Annotated Code of Maryland (through the 2026 session) for age-verification duties tied to material harmful to minors; found none.",
-      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText"
+      "note": "Searched the site's full copy of the Annotated Code of Maryland (through the 2026 session) for age-verification duties tied to material harmful to minors; found none. The history for HB 908 shows a March 2026 hearing.",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Legislation/Details/hb0908?ys=2026rs"
     },
     {
       "state": "ME",
@@ -209,8 +209,8 @@
       "cite": "Minn. Stat.",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Minnesota Statutes (2026 edition) for age-verification duties tied to material harmful to minors; found none.",
-      "url": "https://www.revisor.mn.gov/statutes/"
+      "note": "Searched the site's full copy of the Minnesota Statutes (2026 edition) for age-verification duties tied to material harmful to minors; found none. The Senate lists SF 2105 as introduced.",
+      "url": "https://www.revisor.mn.gov/bills/94/2025/0/SF/2105/"
     },
     {
       "state": "MO",
@@ -225,7 +225,7 @@
       "cite": "Miss. Code Ann. § 11-77-1 et seq.",
       "stance": "hold",
       "quote": "",
-      "note": "Site has only the July 2020 historical edition, which predates Mississippi's 2023 age-verification act. Check the official code; the expected answer is law.",
+      "note": "The available 2020 code predates the 2023 age verification legislation. Current legislative text was unavailable for verification.",
       "url": "https://www.legislature.ms.gov/"
     },
     {
@@ -265,8 +265,8 @@
       "cite": "N.H. Rev. Stat. Ann.",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the New Hampshire Revised Statutes (saved Oct. 14-15, 2026) for age-verification duties tied to material harmful to minors; found none.",
-      "url": "https://gc.nh.gov/rsa/html/nhtoc.htm"
+      "note": "Searched the site's full copy of the New Hampshire Revised Statutes (saved Oct. 14-15, 2026) for age-verification duties tied to material harmful to minors; found none. The House recorded SB 648 as inexpedient to legislate.",
+      "url": "https://gc.nh.gov/bill_Status/billinfo.aspx?id=1271"
     },
     {
       "state": "NJ",
@@ -313,7 +313,7 @@
       "cite": "Okla. Stat. tit. 15, § 791.2(G)",
       "stance": "hold",
       "quote": "A commercial entity shall not be held liable for allowing access to its website if the entity performs reasonable age verification methods",
-      "note": "Oklahoma's law makes sites liable for failing to offer blocking to internet and phone subscribers; age verification is a defense, not a stated duty. Decide whether this counts. Latest history entry on the site: Added by Laws 2024, c. 181, § 3, eff. Nov. 1, 2024.",
+      "note": "Subsection (G) describes a defense to liability. The survey excludes defenses alone. A current check for a separate affirmative duty is outstanding.",
       "url": "https://www.oklegislature.gov/osStatuesTitle.aspx"
     },
     {
@@ -358,11 +358,11 @@
     },
     {
       "state": "TN",
-      "cite": "Tenn. Code Ann. § 39-17-2001 et seq.",
+      "cite": "Tenn. Code Ann. § 39-17-912",
       "stance": "hold",
       "quote": "",
-      "note": "Site has only the May 2021 historical edition, which predates the Protect Tennessee Minors Act (2024). Check the official code; the expected answer is law.",
-      "url": "https://www.capitol.tn.gov/"
+      "note": "The legislative compilation places the Protect Tennessee Minors Act in § 39-17-912, effective January 1, 2025. Later amendments and court orders need checking.",
+      "url": "https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf#page=820"
     },
     {
       "state": "TX",
@@ -409,8 +409,8 @@
       "cite": "Wis. Stat.",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Wisconsin Statutes (updated through 2025 Wis. Act 247) for age-verification duties tied to material harmful to minors; found none. A 2026 act after Act 247 would not appear.",
-      "url": "https://docs.legis.wisconsin.gov/statutes/statutes"
+      "note": "Searched the site's full copy of the Wisconsin Statutes (updated through 2025 Wis. Act 247) for age-verification duties tied to material harmful to minors; found none. A 2026 act after Act 247 would not appear. The governor vetoed AB 105 on April 3, 2026.",
+      "url": "https://legis.wisconsin.gov/lrb/media/qgrnfmc3/executive-vetoes-of-bills-passed-by-the-2025-legislature-excluding-the-executive-budget-act.pdf#page=17"
     },
     {
       "state": "WV",
