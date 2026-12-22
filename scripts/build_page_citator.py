@@ -127,7 +127,7 @@ def main():
     by, starts = {}, collections.defaultdict(list)
     for c in S:
         m = re.match(r'^(\d+) U\.S\. (\d+)$', c.get('citUS') or c.get('cit') or '')
-        if m:
+        if m and not c.get('sp'):   # sp: a second case that begins on the same page, which a bare cite does not mean
             by[int(m[1]), int(m[2])] = c['id']
     for v, p in by:
         starts[v].append(p)
