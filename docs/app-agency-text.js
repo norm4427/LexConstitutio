@@ -10,7 +10,8 @@
            data in claims/, built by scripts/federal_claims.py
    Data on the R2 mirror, agency/<bia|flra|mspb|ptab|oshrc|eab>/: index.json, names.json, v/<volume>.json, tx/<id>.json, built by scripts/build_bia.py,
    scripts/build_flra.py, scripts/mspb_decisions.py, scripts/ptab_decisions.py, scripts/oshrc_decisions.py and
-   scripts/eab_decisions.py. */
+   scripts/eab_decisions.py. The state boards' (#/code/state-agency/<wvgb|nytax|caperb>) have the same files, from scripts/wv_grievances.py,
+   scripts/ny_tax_appeals.py and scripts/ca_perb.py. */
 (function () {
   'use strict';
   const C = window.LexCore;
@@ -58,6 +59,25 @@
       also: ' Before 2014: <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener ↗</a>, Free Law Project (public domain).',
       later: 'Vaccine injury cases and one-line orders are not included, and before 2014 most opinions here are those the court published. Subjects since 2014 are the ones plaintiffs chose on filing; before that only takings, tax and tribal cases are marked. Appeals are shown only when the Federal Circuit’s decision is on this site, so check later history before relying on an opinion.' }
   };
+  // boards of the states, at #/code/state-agency/<set>
+  Object.assign(SETS, {
+    wvgb: { tab: 'West Virginia public employees', state: true, wait: true, title: 'West Virginia public employee grievances', years: true, home: 'https://pegb.wv.gov/pages/database.aspx', by: 'West Virginia Public Employees Grievance Board',
+      intro: n => `Find and read ${n} decisions of the West Virginia Public Employees Grievance Board, which hears state, school and university workers' disputes over dismissal, discipline, hiring, pay and transfers.`,
+      hint: 'A name, a docket number, or words such as suspension', rx: /(?!)/, name: n => n, who: b => b, paren: r => `W. Va. Pub. Employees Grievance Bd. ${r[3]}`,
+      no: () => '', site: 'pegb.wv.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the Board's PDF.",
+      later: "Outcomes, topics, summaries and court review are the Board's own notes, and court review may be incomplete." },
+    nytax: { tab: 'New York tax appeals', state: true, title: 'New York tax appeals', years: true, home: 'https://www.dta.ny.gov/decisions/', by: 'New York State Tax Appeals Tribunal', sum: 'Issue',
+      intro: n => `Find and read ${n} decisions of the New York State Tax Appeals Tribunal, which hears appeals over state income, sales, corporation and other taxes.`,
+      hint: 'A name, a DTA number, or words such as sales tax', rx: /(?!)/, name: n => n, who: b => b, paren: r => `N.Y. Tax App. Trib. ${r[3]}`,
+      no: r => r[4], site: 'dta.ny.gov', file: "Tribunal's PDF",
+      later: "This page doesn't show court review, so check whether a court confirmed or annulled a decision before relying on it." },
+    caperb: { tab: 'California public employment', state: true, wait: true, title: 'California public employment relations', years: true, home: 'https://perb.ca.gov/decisions/decision-search-browse-by-decision/', by: 'California Public Employment Relations Board', sum: 'Disposition', past: 'Later history',
+      intro: n => `Find and read ${n} decisions of the California Public Employment Relations Board on unions, bargaining and unfair practices in schools, universities, cities, counties and state offices.`,
+      hint: 'A name, a case number, or words such as retaliation', rx: /(?!)/, name: n => n, who: b => b, paren: r => `Cal. P.E.R.B. ${r[3]}`,
+      no: r => r[4], site: 'perb.ca.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the Board's PDF.",
+      later: "Descriptions and later history are the Board's own notes. Decisions marked not precedential, and some others, are only listed." }
+  });
+  const stateTabs = on => `<div class="seg fr-tabs">${Object.keys(SETS).filter(k => SETS[k].state && !SETS[k].wait).map(k => `<a href="#/code/state-agency/${k}" class="${k === on ? 'on' : ''}">${SETS[k].tab}</a>`).join('')}</div>`;
   let K = SETS.bia, ROOT, R2, HOME;   // the collection being shown
   const got = {};
   const json = url => got[url] || (got[url] = fetch(url).then(r => { if (!r.ok) throw new Error('missing'); return r.json(); }).catch(e => { delete got[url]; throw e; }));
@@ -71,8 +91,8 @@
   const href = (id, p) => `${ROOT}/${id}${p ? '?p=' + p : ''}`;
   const name = n => K.name(n);
   const away = id => K.other && K.other.rx.test(id) ? K.other : null;   // a decision whose source is not the collection's usual one
-  const crumbs = (...x) => [...(K.crumbs || ['<a href="#/code">Statutes</a>', '<a href="#/code/agency">Agency decisions</a>']), ...x].join('<span>/</span>');
-  const credit = I => `<p class="attrib">Decisions: <a href="${HOME}" target="_blank" rel="noopener">${esc(K.by)} ↗</a> (public domain), as listed on ${esc(day(I.got))}.${K.also || ''} ${esc(K.later)}</p>`;
+  const crumbs = (...x) => [...(K.crumbs || ['<a href="#/code">Statutes</a>', K.state ? '<a href="#/code/state-agency">State agency decisions</a>' : '<a href="#/code/agency">Agency decisions</a>']), ...x].join('<span>/</span>');
+  const credit = I => `<p class="attrib">Decisions: <a href="${HOME}" target="_blank" rel="noopener">${esc(K.by)} ↗</a> ${K.state ? '(official state decisions)' : '(public domain)'}, as listed on ${esc(day(I.got))}.${K.also || ''} ${esc(K.later)}</p>`;
   const fail = (head, tabs) => { app.innerHTML = `<div class="fade-in">${head(crumbs(`<span>${K.tab}</span>`), K.title, '')}<section class="section">${tabs(K.id)}<p>That page couldn't be loaded. ${K.root ? 'GovInfo' : 'The agency'} has <a href="${HOME}" target="_blank" rel="noopener">its own copies ↗</a>.</p></section></div>`; };
 
   const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -81,7 +101,7 @@
   function row(r) {
     const [id, n, by, y, , , notes, treat, cited, has] = r, o = away(id), url = o ? o.url(id) : r[5], site = o ? o.site : K.site;
     const all = notes.join(' '), short = all.length > 420 ? all.slice(0, all.lastIndexOf(' ', 400)) + '…' : all;
-    const chip = [...new Set(treat.map(t => t[0]))].map(t => `<span class="fr-chip ag-out ${BAD.test(t) ? 'win' : 'mixed'}">${esc(cap(t))}</span>`).join('');
+    const chip = [...new Set(treat.map(t => t[0]))].map(t => `<span class="fr-chip ag-out ${BAD.test(t) && !/in part$/.test(t) ? 'win' : 'mixed'}">${esc(cap(t))}</span>`).join('');
     return `<li class="fr-row"><div class="fr-h"><b class="fr-num">${esc(cite(id, r[13]))}</b><a href="${has ? href(id) : esc(url)}"${has ? '' : ' target="_blank" rel="noopener"'}>${esc(name(n))}${has ? '' : ' ↗'}</a>${chip}</div>
       <div class="fr-meta">${by ? esc(who(by)) + ' · ' : ''}${esc(r[10] ? day(r[10]) : y)}${r[10] && r[4] && r[13] !== 'No. ' + r[4] ? ' · ' + esc(r[4]) : ''}${cited ? ` · cited by ${fmt(cited)} decision${cited === 1 ? '' : 's'} here` : ''}${has ? '' : ` · at ${site}`}</div>${short ? `<p class="ag-dig">${esc(short)}</p>` : ''}</li>`;
   }
@@ -95,7 +115,7 @@
     index().then(I => {
       const vols = I.vols.slice().sort((a, b) => b[0] - a[0]), q = (params.get('q') || '').trim();
       const sub = I.subjects ? params.get('s') || '' : '';
-      const v = +params.get('v') || (q || sub || K.one ? 0 : (vols.find(x => x[1] >= 20) || vols[0])[0]);
+      const v = +params.get('v') || (q || sub || K.one ? 0 : (vols.find(x => x[1] >= (K.state ? 10 : 20)) || vols[0])[0]);
       app.innerHTML = `<div class="fade-in">${head(crumbs(`<span>${K.tab}</span>`), K.title,
           K.intro(fmt(I.total)))}
         <section class="section fr-wrap">${tabs(K.id, I, sub)}
@@ -188,8 +208,8 @@
             <p class="muted-line"><span>${by ? esc(who(by)) + ' · ' : ''}${esc(r[10] ? day(r[10]) : y)}${no ? ` · ${esc(no)}` : ''} · <a href="${esc(url)}" target="_blank" rel="noopener">${o ? o.file : K.file} ↗</a>${r[12] ? ` · <a href="${esc(r[12])}" target="_blank" rel="noopener">Digest ↗</a>` : ''}</span></p>
             ${treat.some(t => t[1]) ? `<div class="agd-later"><b>Later treatment</b><ul>${later(treat, N)}</ul></div>` : ''}
             ${T.ap && T.ap.length ? `<div class="agd-later"><b>Appeals in this case</b><ul>${T.ap.map(x => `<li><a href="${esc(x[0])}"><i>${esc(x[1])}</i>${x[2] ? ', ' + esc(x[2]) : ''}</a> (Fed. Cir. ${esc(day(x[3]))})${x[4] ? ': ' + esc(x[4].toLowerCase()) : ''}</li>`).join('')}</ul></div>` : ''}
-            ${T.later && T.later.length ? `<div class="agd-later"><b>Court review</b><ul>${T.later.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-            ${r[14] || K.rep !== 'E.A.D.' ? '' : `<p class="muted-line"><span>${esc(notes[0] || '')}</span></p>`}
+            ${T.later && T.later.length ? `<div class="agd-later"><b>${K.past || 'Court review'}</b><ul>${T.later.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+            ${r[14] || K.rep !== 'E.A.D.' && !K.state ? '' : `<p class="muted-line"><span>${esc(notes[0] || '')}</span></p>${K.state && notes[1] ? `<p class="ag-dig agd-note" style="margin-bottom:14px"><b>${K.sum || "Board's summary"}:</b> ${esc(notes[1])}</p>` : ''}`}
             ${T.scan === 4 ? '<p class="muted-line"><span>This text comes from a scan of the printed reports and can have misread letters. Check a quotation against the printed volume.</span></p>' : T.scan === 3 ? `<p class="muted-line"><span>${K.scan}</span></p>` : T.scan ? `<p class="muted-line"><span>${T.scan === 2 ? 'The paragraph breaks here are not the original ones, and older decisions have some misread letters.' : 'This text was read by software from a scan of the printed page and has some misread letters.'} Quote from the official PDF.</span></p>` : ''}
             ${T.same && T.same.length ? list('Other opinions in this case', T.same) : ''}${list('Decisions that cite this one', T.by.slice().reverse())}${list('Decisions this one cites', T.cites)}
             ${r[14] ? `${r[14].length ? `<p class="muted-line"><span>${r[14].map(x => `<a href="${ROOT}?s=${encodeURIComponent(x)}">${esc(x)}</a>`).join(' · ')}</span></p>` : ''}${has ? notes.map(x => `<p class="ag-dig agd-note">${esc(x)}</p>`).join('') : ''}` : ''}
@@ -207,7 +227,8 @@
   }
   window.LexAgencyText = (set, seg, params, head, tabs) => {
     K = SETS[set]; K.id = set;
-    ROOT = K.root || '#/code/agency/' + set; R2 = K.r2 || `https://opinions.lexconstitutio.com/agency/${set}/`; HOME = K.home;
+    ROOT = K.root || (K.state ? '#/code/state-agency/' : '#/code/agency/') + set; R2 = K.r2 || `https://opinions.lexconstitutio.com/agency/${set}/`; HOME = K.home;
+    if (K.state) tabs = stateTabs;
     const id = (seg[K.root ? 1 : 3] || '').split('?')[0];
     if (id) viewOne(id, params, head, tabs); else viewList(head, tabs, params);
   };

@@ -1,13 +1,13 @@
 # Decisions of the West Virginia Public Employees Grievance Board (#/code/state-agency/wvgb): the Board's own database file, its
 # search page for later ones and the PDFs, then the reader files to R2 (bucket "opinions", agency/wvgb/). Weekly, or by hand.
-# The first download takes two runs: a run stops asking after five hours and the next goes on from its cache.
+# The first download takes two runs: a run stops asking after four hours and the next goes on from its cache.
 name: West Virginia grievance decisions
 on:
   schedule:
     - cron: '40 11 * * 1'
   workflow_dispatch:
     inputs:
-      minutes: {description: 'Minutes to spend downloading (at most 290)', default: '290'}
+      minutes: {description: 'Minutes to spend downloading (at most 240)', default: '240'}
 permissions:
   contents: read
 concurrency:
@@ -29,16 +29,18 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -q -y poppler-utils tesseract-ocr mdbtools
           pip install -q lxml
-          python -u scripts/wv_grievances.py --fetch --minutes ${MINUTES:-290}
+          python -u scripts/wv_grievances.py --fetch --minutes ${MINUTES:-240}
         env:
           MINUTES: ${{ inputs.minutes }}
-      - uses: actions/cache/save@v4
-        if: always()   # an interrupted download goes on from here
+      - name: Build
+        run: python -u scripts/wv_grievances.py
+        env:
+          OCR_MINUTES: 80
+      - uses: actions/cache/save@v4   # an interrupted run goes on from here
+        if: always()
         with:
           path: data/raw/agency/wvgb
           key: wvgb-${{ github.run_id }}
-      - name: Build
-        run: python -u scripts/wv_grievances.py
       - name: Upload
         run: |
           pip install -q boto3

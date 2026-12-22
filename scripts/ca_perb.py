@@ -137,10 +137,13 @@ def doubled(q):
     return len(w) > 200 and again > .05 * len(w)
 
 
+STOP = time.time() + 60 * float(os.environ.get('OCR_MINUTES') or 1e6)   # the rest are read by the next run
+
+
 def ocr(q):
     """Read a scan that has no text, or two layers of it, into <name>.ocr.pdf."""
     out = q[:-4] + '.ocr.pdf'
-    if os.path.exists(out) or not os.path.getsize(q):
+    if os.path.exists(out) or not os.path.getsize(q) or time.time() > STOP:
         return 0
     try:
         if len(subprocess.run(['pdftotext', q, '-'], capture_output=True).stdout) > 800 and not doubled(q):
