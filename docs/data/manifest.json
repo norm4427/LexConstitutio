@@ -7,7 +7,7 @@
    "files": 256,
    "records": 29116,
    "address": "data/case/",
-   "bytes": 7996307
+   "bytes": 7996410
   },
   {
    "name": "casex",
@@ -114,7 +114,7 @@
    "files": 7972,
    "records": 248050,
    "address": "data/sx/",
-   "bytes": 59953580
+   "bytes": 59952553
   },
   {
    "name": "article-words",

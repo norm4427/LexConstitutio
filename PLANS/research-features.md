@@ -92,3 +92,5 @@ Bigger, after the above
 
 Added Dec 22: U.S. Reports cites for 437 recent decisions the site had only by S. Ct. cite or none (us_cites.py), so "597 U.S. 215" opens Dobbs in
 search, Check a brief and the writer. 92 stay without one: later opinions give no page yet.
+42. SHIPPED Dec 22: 152 misspelled or cut-off case names corrected (scripts/fix_case_names.py; found by comparing each name with how later
+    opinions cite the case).
