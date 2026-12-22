@@ -6,7 +6,7 @@ global.document = {};
 require('../docs/app-usc-history.js');
 require('../docs/app-leghist.js');
 const { versionAt } = window.LexUSCHistory;
-const { diff, tokens, changedBy, creditIds, fileKey } = window.LexUSCHistory._test;
+const { diff, diffHtml, unpool, tokens, changedBy, creditIds, fileKey } = window.LexUSCHistory._test;
 const { lawFile, plCite, statHref } = window.LexLegHist._test;
 
 const H = {
@@ -39,8 +39,19 @@ assert.deepEqual([...creditIds(H.v[1].src)], ['1929-06-18 ch. 28', '104-186']);
 const A = tokens(H.v[0]), B = tokens(H.v[1]);
 const ops = diff(A, B);
 assert.equal(ops.filter(o => o[0] !== '+').map(o => o[1]).join(''), A.join(''));
+assert.ok(diff(['“a”', '1–2'], ['"a"', '1-2']).every(o => o[0] === '='));     // quote marks and dashes are not changes
 assert.equal(ops.filter(o => o[0] !== '-').map(o => o[1]).join(''), B.join(''));
 assert.deepEqual(ops.filter(o => o[0] === '-' && o[1].trim()).map(o => o[1]), ['or', 'the', 'Doorkeeper']);
+// long sections: only changed paragraphs are compared word by word, unchanged runs are folded, table rows keep their style
+const para = i => ['1', `(${i}) paragraph number ${i} of a long section`];
+const L1 = { p: Array.from({ length: 5000 }, (_, i) => para(i)).concat([['t', 'Not over $5 | 15%']]) };
+const L2 = { p: L1.p.map((p, i) => i === 2500 ? ['1', '(2500) paragraph number 2500 of a very long section'] : p) };
+const D = diffHtml(L1, L2);
+assert.equal(D.nIns, 1); assert.equal(D.nDel, 0);
+assert.match(D.html, /<ins>very <\/ins>/); assert.match(D.html, /2498 unchanged paragraphs/);
+const D2 = diffHtml({ p: [para(1)] }, { p: [para(1), ['t', 'Over $5 | 20%']] });
+assert.match(D2.html, /ush-row"><ins>Over \$5 \| 20%<\/ins>/);
+assert.deepEqual(unpool({ pool: [['0', 'x'], ['1', 'y']], v: [{ p: [0] }, { p: [0, 1] }] }).v.map(v => v.p.length), [1, 2]);
 // same as build_usc_history.file_key / build_leg_history.law_file
 assert.equal(fileKey('2000e-2'), '2000e-2');
 assert.equal(fileKey('44 to 46'), '44_to_46');
