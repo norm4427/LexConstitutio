@@ -1,0 +1,31 @@
+# The parentheticals of CourtListener's public bulk files, with the court, date and name behind each one (scripts/build_parentheticals.py).
+# Run by hand when a new quarterly dump is out: about three hours -> artifact parentheticals, kept 60 days. The site's files are then
+# built from it in a checkout.
+name: Parentheticals
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y lbzip2 >/dev/null
+      - name: Read the bulk files
+        run: python -u scripts/build_parentheticals.py --extract
+      - run: ls -la data/raw/paren
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parentheticals
+          path: data/raw/paren
+          compression-level: 0
+          retention-days: 60
