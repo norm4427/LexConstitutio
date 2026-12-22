@@ -9,11 +9,13 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
       /alpha/, /beta/ and three search scripts.
   sd  sdlegislature.gov/api/Rules (articles), /api/Rules/<article> (chapters), then /api/Rules/<ch>.html?all=true.
       robots.txt closes the PDF viewer and lists a sitemap of the rules.
+  sc  www.scstatehouse.gov/coderegs/statmast.php, then the Word file of each chapter (getfile.php). robots.txt closes other
+      folders. The page says the unannotated regulations "may be copied from this website ... without need for permission".
 
 One request a second to each site. Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
 """
-import html, json, os, re, sys, time, urllib.error, urllib.request
+import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'regs')
@@ -124,7 +126,39 @@ def sd():
     save('sd', rows)
 
 
+def sc():
+    host = 'https://www.scstatehouse.gov'
+    page = get(host + '/coderegs/statmast.php', os.path.join(RAW, 'sc', 'index.html'), REFRESH).decode('utf-8', 'replace')
+    rows, bad = [], []
+    for tr in re.findall(r'<tr>.*?</tr>', page, re.S):
+        m = re.search(r'getfile\.php\?TYPE=CODEOFREGS&(?:amp;)?CHAPTER=([^"]+)"', tr)
+        if not m:
+            continue
+        name = text(re.sub(r'<!--.*?-->', '', tr.split('</td>')[0], flags=re.S))
+        c = html.unescape(m.group(1)).strip()
+        path = os.path.join(RAW, 'sc', 'ch', c.replace(' ', '_') + '.docx')
+        d = get(f'{host}/getfile.php?TYPE=CODEOFREGS&CHAPTER={urllib.parse.quote(c)}', path, REFRESH)
+        if not d or d[:2] != b'PK':
+            bad.append(c)
+        rows.append([c, re.sub(r'^CHAPTER\s+\S+\s*-\s*', '', name), '', ''])
+    # chapter 61 is split over several Word files, listed on a page of its own; 61.<n>.docx keeps their order
+    if '61' not in [r[0] for r in rows]:
+        parts = get(host + '/coderegs/Chapter61Word.php', os.path.join(RAW, 'sc', 'ch61.html'), REFRESH).decode('utf-8', 'replace')
+        letters = re.findall(r'getfile\.php\?TYPE=CODEOFREGS&(?:amp;)?CHAPTER=61&(?:amp;)?LETTER=([^"]+)"', re.sub(r'<!--.*?-->', '', parts, flags=re.S))
+        for i, x in enumerate(letters):
+            d = get(f'{host}/getfile.php?TYPE=CODEOFREGS&CHAPTER=61&LETTER={urllib.parse.quote(html.unescape(x))}', os.path.join(RAW, 'sc', 'ch', f'61.{i:02d}.docx'), REFRESH)
+            if not d or d[:2] != b'PK':
+                bad.append('61 ' + x)
+        name = re.search(r'CHAPTER 61 - ([^<]+)', page)
+        rows.append(['61', text(name.group(1)) if name else 'Environmental Services', '', ''])
+        rows.sort(key=lambda r: int(re.match(r'\d+', r[0]).group(0)))
+    print('sc', len(rows), 'chapters; no Word file for', bad, flush=True)
+    m = re.search(r'Files are current through (State Register Volume \d+, Issue \d+, effective \w+ \d+, \d{4})', re.sub(r'<!--.*?-->', '', page, flags=re.S))
+    print('  current through', m.group(1) if m else '?')
+    save('sc', rows)
+
+
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc}[st]()
