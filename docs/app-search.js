@@ -957,6 +957,7 @@
       if (asof && meta.built) asof.textContent = 'Opinion index updated ' + core().fmtDate(meta.built);
     }).catch(() => {});
     let checked = 0, matched = 0, failed = 0, hits;
+    const found = [];
     const s1 = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
     // Terms and connectors (app-boolean.js): the index says which opinions can match, then each one is read against all of it.
     let ast = null, sq = q, all = false, weak = '';
@@ -988,7 +989,9 @@
       if (!root.isConnected) return;
       failed += batch.failed || 0;
       matched += batch.length;
+      found.push(...batch.map(c => [c.href, c.title]));
       root.querySelector('ul').insertAdjacentHTML('beforeend', batch.map(c => row(c, R.ws)).join(''));
+      core().review({ label: `${q} · in opinion text`, rows: found, total: found.length });
       const hasMore = !!hits.more?.(), left = all && hasMore ? hits.left() : 0;
       say();
       more.hidden = !hasMore;
@@ -998,7 +1001,7 @@
       seenAll.textContent = `Read all ${fmt(left)} left`;
       seenAll.disabled = false;
     }
-    // reading goes on until a screenful of matches turns up, or a hundred more opinions have been read
+    // reading goes on until a screenful of matches turns up (for a ranked search, the first one), or a hundred more opinions have been read
     async function some(upTo) {
       more.disabled = seenAll.disabled = true;
       const m0 = matched, c0 = checked;
@@ -1006,7 +1009,7 @@
         status.textContent = all ? `Reading opinions: ${fmt(checked)} of ${fmt(hits.n)}, ${fmt(matched)} match${matched === 1 ? '' : 'es'} so far…` : 'Checking more opinions…';
         await show(await hits.next());
         more.disabled = seenAll.disabled = true;
-      } while (root.isConnected && all && hits.more() && (upTo || matched - m0 < 10 && checked - c0 < 96));
+      } while (root.isConnected && hits.more() && (all && upTo || matched - m0 < (all ? 10 : 1) && checked - c0 < 96));
       more.disabled = seenAll.disabled = false;
     }
     more.onclick = () => some(false).catch(error);
@@ -1020,7 +1023,7 @@
       }
       if (!all) hits = await text.search(sq, { limit: ast ? 24 : 12, alts: ast ? [] : R.ws, filters });
       await show(hits.list);
-      if (all && hits.more() && matched < 10) await some(false);
+      if (hits.more?.() && matched < (all ? 10 : 1)) await some(false);
     } catch (e) { error(e); }
   }
   function renderView(q, type, R, params) {
@@ -1076,8 +1079,10 @@
       <h1>${type === 'mention' ? 'Search opinion text' : type === 'code' ? 'Search the U.S. Code' : `Results for “${esc(q)}”`}</h1>${type === 'mention' ? '<p class="asof" data-asof="optext"></p>' : type === 'code' ? '<p class="asof" data-asof="usctext"></p>' : ''}${interp && !type ? `<p class="sx-interp">${esc(interp)}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
       <form class="sx-refine" id="sx-refine"><input class="input" id="sx-refine-q" type="search" name="q" ${TEXT.has(type) ? 'placeholder="Words or a quoted phrase" required' : ''} value="${esc(q)}" aria-label="Search again" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
       ${type === 'mention' ? opinionFilters(params) : type === 'code' ? codeFilters(params) : ''}
-      ${chips}</div>
+      ${chips}${q ? '<div id="review-bar"></div>' : ''}</div>
       <div class="sx-wrap">${body}</div>`;
+    if (q && type !== 'mention' && type !== 'code') C.review({ label: `“${q}”${type ? ' · ' + TYPES[type].plural : ''}`, total: type ? counts[type] : total,
+      rows: (type ? [type] : ORDER).flatMap(t => (R.groups[t] || []).map(c => [c.href, c.title])) });
     const form = document.getElementById('sx-refine');
     const values = () => Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.trim()]));
     form.addEventListener('submit', e => {

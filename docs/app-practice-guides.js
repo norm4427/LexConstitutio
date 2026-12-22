@@ -2,7 +2,7 @@
    constitutional claim, appeals and Supreme Court review, exhaustion, preserving issues for appeal). Each step links the
    statutes, rules, cases and doctrine pages it rests on. Education, not legal advice.
    Route: #/research-guides[/<id>][?preview=1]. A guide whose status is "draft" shows only with ?preview=1, so the owner
-   can read drafts at their address while readers never see them; no menu or page links here until a guide is approved.
+   can read drafts at their address while readers never see them. Linked from the Learning menu (site-menu.js) and the Guide.
    Data: data/practice-guides.js (PRACTICE_GUIDES), built by scripts/build_practice_guides.py from data/practice_guides.json,
    which checks every case, section, rule and page link against the site's own data. */
 (function () {
@@ -54,6 +54,7 @@
     });
   }
 
+  const tabs = () => (C.learnTabs ? C.learnTabs('research-guides') : '');
   const crumbs = last => `<div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><a href="#/guide">Guide</a><span>/</span>${last}</div>`;
   const draftNote = '<p class="pg-draft"><b>Draft preview.</b> Readers can’t see this guide yet. It appears on the site once its status in data/practice_guides.json is set to “approved” and the data is rebuilt.</p>';
   const notice = G => `<p class="pg-note">Written for Lex Constitutio as a research aid: education, not legal advice. Rules and deadlines change, and local rules and the facts of a case matter, so read the current text of every rule and statute before relying on it. Statutes and Federal Rules were checked against the U.S. Code (2024 edition, GPO) and the Rules of the Supreme Court (2026) on ${esc(G.checked)}; the Court proposed further rule changes in December 2026.</p>`;
@@ -61,7 +62,7 @@
   function viewIndex(G, list, preview) {
     const q = preview ? '?preview=1' : '';
     app.innerHTML = `<div class="fade-in"><div class="page-head">${crumbs('<span>Research guides</span>')}
-      <h1>Research guides</h1><p>Step-by-step checklists for practical questions in constitutional litigation, each linking the statutes, rules, cases and doctrine pages behind every step.</p></div>
+      <h1>Research guides</h1><p>Step-by-step checklists for practical questions in constitutional litigation, each linking the statutes, rules, cases and doctrine pages behind every step.</p>${tabs()}</div>
       <div class="pg">${list.some(g => g.status !== 'approved') ? draftNote : ''}
       <div class="pg-cards">${list.map(g => `<a class="pg-card" href="${ROOT}/${g.id}${q}"><b>${esc(g.title)}</b><span>${esc(g.tagline)}</span><em>${g.steps.length} steps${g.status !== 'approved' ? ' · draft' : ''}</em></a>`).join('')}</div>
       ${notice(G)}</div></div>`;
@@ -73,7 +74,7 @@
       ${s.check.length ? `<ul class="pg-check">${s.check.map(c => `<li>${render(c, G, preview)}</li>`).join('')}</ul>` : ''}
       ${s.see.length ? `<div class="pg-see">On this site: ${s.see.map(x => render(x, G, preview)).join(' ')}</div>` : ''}</li>`;
     app.innerHTML = `<div class="fade-in"><div class="page-head">${crumbs(`<a href="${ROOT}${preview ? '?preview=1' : ''}">Research guides</a>`)}
-      <h1>${esc(g.title)}</h1><p>${esc(g.tagline)}</p></div>
+      <h1>${esc(g.title)}</h1><p>${esc(g.tagline)}</p>${tabs()}</div>
       <div class="pg">${g.status !== 'approved' ? draftNote : ''}<p class="pg-scope"><b>Covers:</b> ${render(g.scope, G, preview)}</p>
       <ol class="pg-steps">${g.steps.map(step).join('')}</ol>
       ${(g.more || []).length ? `<h3>Also useful</h3><ul class="pg-more">${g.more.map(m => `<li>${render(m, G, preview)}</li>`).join('')}</ul>` : ''}

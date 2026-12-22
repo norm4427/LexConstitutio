@@ -401,7 +401,7 @@ def sort_title(t):
 
 def download():
     page = urllib.request.urlopen(urllib.request.Request('https://uscode.house.gov/download.html', headers=UA), timeout=60).read().decode('utf-8', 'replace')
-    m = re.search(r'releasepoints/us/pl/(\d+)/(\d+)/xml_uscAll@([\w\-]+)\.zip', page)
+    m = re.search(r'releasepoints/us/pl/(\d+)/(\w+)/xml_uscAll@([\w\-]+)\.zip', page)
     if not m:
         sys.exit('no release point link found on uscode.house.gov/download.html')
     rp = m.group(3)

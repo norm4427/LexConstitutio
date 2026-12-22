@@ -1,0 +1,1 @@
+(window.ARTICLE_SUB=window.ARTICLE_SUB||{})["d/voluntary-cessation"]=[{"id":"byulr-10271","t":"The Constitutional Model of Mootness","y":2023,"j":"byulr","a":["Tyler B. Lindley"]},{"id":"wmlr-8799","t":"Manufacturing Sovereign State Mootness","y":2021,"j":"wmlr","a":["Daniel Bruce"]}];

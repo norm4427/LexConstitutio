@@ -279,7 +279,8 @@ a.st-au-row:hover .nm { text-decoration: underline; }
 .sv-tick.on { background: var(--sv); border-color: var(--sv); }
 .sv-tick.on::after { content: '✓'; color: #fff; font-size: 12px; line-height: 14px; display: block; text-align: center; }
 .sv-tick.off { opacity: .35; }
-.sv-table td:nth-child(2) { white-space: nowrap; }
+.sv-table td { white-space: nowrap; }
+.st-num.sv-table th:nth-child(2), .st-num.sv-table td:nth-child(2) { text-align: left; }
 .sv-table td .m { display: inline; }
 .sv-ai { font-size: 11px; font-weight: 700; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
 .sv-list { list-style: none; padding: 0; margin: 0 0 8px; }

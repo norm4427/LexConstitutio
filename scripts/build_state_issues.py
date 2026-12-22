@@ -117,6 +117,9 @@ def cite_label(J, t, k):
     if t.endswith('cons'):
         m = re.match(r'^([IVXL]+[A-Z]?\d?)-(.+)$', k)
         base = J.get('const') or tt.get('cite') or (J['name'] + ' Const.')
+        am = re.match(r'^AM(\d+)-(.+)$', k)   # Arkansas's amendments
+        if am:
+            return f'{base} amend. {am.group(1)}, § {am.group(2)}'
         return f'{base} art. {m.group(1)}, § {m.group(2)}' if m else f'{base} § {k}'
     if J.get('key') == 'me' or t.startswith('me') and J['short'] == 'M.R.S.':
         return f"{tt.get('num', '')} M.R.S. § {k}"

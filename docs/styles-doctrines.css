@@ -308,3 +308,17 @@
 .dc-timeline .tl-bars figcaption small { font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .dc-timeline .tl-bars svg { width: 100%; max-width: 560px; height: auto; display: block; }
 .dc-timeline .dc-kinds { flex-wrap: wrap; }
+
+/* Reading order tab */
+.dc-path-in { margin: 0 0 6px; color: var(--ink-2); }
+.dc-path { list-style: none; margin: 0; padding: 0; max-width: 780px; }
+.dc-path li { display: flex; gap: 16px; position: relative; padding: 14px 0 18px; }
+.dc-path li:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 50px; bottom: -10px; width: 1px; background: var(--line); }
+.dc-path-n { flex: none; width: 31px; height: 31px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg-elev); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.dc-path li > div { min-width: 0; }
+.dc-path h3 { margin: 3px 0 4px; font-size: 18px; line-height: 1.35; }
+.dc-path h3 small { font-weight: 400; color: var(--ink-3); font-size: 13px; }
+.dc-path p { margin: 0 0 5px; font-size: 15px; line-height: 1.55; }
+.dc-path p small { color: var(--ink-3); font-size: 12px; }
+.dc-path .dc-path-w { color: var(--ink-2); font-size: 14px; }
+.dc-path-w a { color: var(--accent); }

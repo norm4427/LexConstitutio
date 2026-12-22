@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["x4"]="0x4 8,22akrf4000000,3f,3k,250,42,346,2700,2990,2c2,2ey,2f7,2k2,2pu,2s,3n,2v3,2xt";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["x4"]="0x4 8,22akrf4000000,3f,3k 2,250,42,346,2700,2990,2c2,2ey,2f7,2k2,2pu,2s,3n,2v3,2xt";

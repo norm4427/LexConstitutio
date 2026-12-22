@@ -235,7 +235,7 @@
           Array.isArray(p.quotes ?? []) && (p.quotes ?? []).every(q => str(q?.t) && str(q.c ?? '') &&
             (q.h == null || q.h === '' || (str(q.h) && q.h.startsWith('#/'))) && (q.at == null || Number.isFinite(q.at))) &&
           (p.draft == null || validId(p.draft)) && (p.draftTitle == null || str(p.draftTitle)) &&
-          (p.cites == null || (Array.isArray(p.cites) && p.cites.every(c => str(c?.c) && str(c.h) && (!c.h || c.h.startsWith('#/') || /^https?:\/\//i.test(c.h)))))) ||
+          (!window.LexReview || LexReview.valid(p)) && (p.cites == null || (Array.isArray(p.cites) && p.cites.every(c => str(c?.c) && str(c.h) && (!c.h || c.h.startsWith('#/') || /^https?:\/\//i.test(c.h)))))) ||
         !Array.isArray(d.searches) || !d.searches.every(s => str(s?.h) && /^#\/search(?:\?|$)/.test(s.h) &&
           str(s.t) && str(s.d) && (s.n == null || Number.isFinite(s.n))) ||
         !Array.isArray(d.books) || !d.books.every(b => validId(b?.id) && str(b.name) && str(b.desc ?? '') &&
@@ -431,6 +431,11 @@
     const id = params.get('id');
     const project = id ? projects.find(p => p.id === id) : projects[0];
     const $ = selector => root.querySelector(selector);
+    if (project && params.get('runs') && window.LexReview) {
+      root.innerHTML = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/saved">My list</a><span>/</span><a href="${base}">Research projects</a></div>
+        ${trailTabs('projects')}</div><div class="rp-body">${LexReview.compare(project, params.get('runs').split(','))}</div>`;
+      return;
+    }
     const chosen = k => { const links = new Set(project[k]); return items[k].filter(x => links.has(x.id) || (k === 'articles' && project.folders.includes(x.folder))); };
     // tags: the project page can be narrowed to one tag (&tag=), and each item's tags are shown and edited in place
     for (const k of keys) for (const x of items[k]) x.tags = getTags(k, x.id);
@@ -470,20 +475,22 @@
           ${all.length ? filterBar(all, cur, tagUrl, 0) : ''}
           ${shownQuotes.length ? `<section class="rp-group rp-quotes"><h3>Quotations <small>${shownQuotes.length}</small></h3><ul>${shownQuotes.map(({ q, i, tags }) =>
             item('quotes', { id: quoteId(project, q) }, tags, `<blockquote>“${esc(q.t)}”</blockquote><small>${esc(q.c)}${q.h ? ` · <a href="${esc(q.h)}">Open the passage</a>` : ''} · <button type="button" class="linklike" data-rmq="${i}">Remove</button></small>`)).join('')}</ul></section>` : ''}
-          ${sections || (cur ? '' : '<p>Choose Edit project to link items from My list.</p>')}
+          ${!cur && window.LexReview ? LexReview.panel(project) : ''}
+          ${sections || (cur || project.rev || project.runs ? '' : '<p>Choose Edit project to link items from My list.</p>')}
           ${cur && !sections && !shownQuotes.length ? '<p>No items in this project have this tag.</p>' : ''}
-          <div class="rp-bar rp-export"><span>Export this project:</span><button class="btn btn-ghost btn-sm" id="rp-md">Markdown</button><button class="btn btn-ghost btn-sm" id="rp-html">Web page (HTML)</button></div>` :
+          <div class="rp-bar rp-export"><span>Export this project:</span><button class="btn btn-ghost btn-sm" id="rp-md">Markdown</button><button class="btn btn-ghost btn-sm" id="rp-html">Web page (HTML)</button><button class="btn btn-ghost btn-sm" id="rp-file" title="Everything in the project, to open in another browser or send to a colleague">Project file</button></div>` :
           `<h2>${id ? 'Project unavailable in this browser' : 'Start with a research question'}</h2>
            <p>Create a project and select the materials you want to keep together. Link a folder to include any articles you save there later.
            In the opinion and library readers and the PDF reader, select a passage and choose <b>+ Project</b> to keep it here as a quotation with its citation.</p>`}
         <div class="rp-links">Browse ${[['Saved items', '#/saved'], types.notes, types.books].map(([label, url]) => `<a href="${url}">${label}</a>`).join(' · ')}</div>
-        <details class="rp-backup"><summary>Back up or restore research</summary>
-          <p>The file includes <b>all</b> projects, folders, saved articles and searches, notes, casebooks, tags and article-writer drafts in this browser. Keep it private. Reading history and highlights are excluded.</p>
+        <details class="rp-backup"><summary>Back up, restore or open a project file</summary>
+          <p>The file includes <b>all</b> projects with their reviewed results, folders, saved articles and searches, notes, casebooks, tags and article-writer drafts in this browser. Keep it private. Reading history and highlights are excluded.</p>
           <div class="rp-bar"><button class="btn btn-ghost btn-sm" id="rp-download">Download backup</button>
-          <button class="btn btn-ghost btn-sm" id="rp-restore">Restore backup</button><input type="file" accept=".json,application/json" hidden></div>
+          <button class="btn btn-ghost btn-sm" id="rp-restore">Open a backup or project file</button><input type="file" accept=".json,application/json" hidden></div>
           <p role="status"></p>
         </details>
       </div><dialog id="rp-dialog" aria-labelledby="rp-title"></dialog>`;
+    if (project && window.LexReview) LexReview.bind(root, project, () => { const y = scrollY; view(root, params, helpers); scrollTo(0, y); });
     if (projects.length) $('#rp-select').onchange = e => { if (e.target.value) location.hash = href(e.target.value); };
     $('#rp-new').onclick = () => edit(null);
     if (project) $('#rp-edit').onclick = () => edit(project);
@@ -508,6 +515,22 @@
         `\n---\nExported from Lex Constitutio (${location.origin}) on ${new Date().toISOString().slice(0, 10)}.\n`];
       download(fname('md'), out.filter(Boolean).join('\n'), 'text/markdown');
     };
+    // the project alone as a restorable file: the same shape as a full backup, and a list of what it holds with links and ids
+    if (project) $('#rp-file').onclick = () => {
+      const has = k => new Set(chosen(k).map(x => x.id)), saved = has('articles'), S = has('searches'), N = has('notes'), B = has('books');
+      const at = window.LC_VER || '', site = at.length >= 8 ? `${at.slice(0, 4)}-${at.slice(4, 6)}-${at.slice(6, 8)}` : '';
+      const refs = [...parts().flatMap(([kind, xs]) => xs.map(x => ({ kind, id: x.id || x.url || '', title: x.label, link: abs(x.url) }))),
+        ...Object.entries(project.rev || {}).map(([k, r]) => ({ kind: r[0] ? 'Kept result' : 'Ruled-out result', id: k, title: r[2], link: abs(k) }))];
+      const mine = (k, i) => i.startsWith('highlights:') ? false : i.startsWith('quotes:') ? quotes.some(x => 'quotes:' + quoteId(project, x.q) === i) : k.has(i);
+      const tagged = new Set([...keys.flatMap(k => [...has(k)].map(i => k + ':' + i))]);
+      download(fname('json'), JSON.stringify({
+        lexconstitutio: 'research', v: 1,
+        about: { project: project.name, made: new Date().toISOString(), from: location.origin, site, items: refs },
+        folders: { names: f.names.filter(x => project.folders.includes(x)), of: Object.fromEntries(Object.entries(f.of).filter(([i, x]) => saved.has(i) && project.folders.includes(x))), projects: [project] },
+        saved: d.saved.filter(i => saved.has(i)), searches: d.searches.filter(s => S.has(s.h)), notes: d.notes.filter(n => N.has(noteKey(n))), books: d.books.filter(b => B.has(b.id)),
+        tags: Object.fromEntries(Object.entries(d.tags).filter(([i]) => mine(tagged, i))), drafts: d.drafts.filter(x => x.id === project.draft)
+      }, null, 1), 'application/json');
+    };
     if (project) $('#rp-html').onclick = () => {
       const body = `<h1>${esc(project.name)}</h1>${project.memo ? `<p style="white-space:pre-wrap">${esc(project.memo)}</p>` : ''}${project.outline ? `<h2>Outline</h2><p style="white-space:pre-wrap">${esc(project.outline)}</p>` : ''}`
         + parts().map(([name, xs]) => `<h2>${esc(name)}</h2><ul>${xs.map(x => `<li>${x.url ? `<a href="${esc(abs(x.url))}">${esc(x.label)}</a>` : esc(x.label)}${(x.full || x.detail) ? `<br><small>${esc(x.full || x.detail)}</small>` : ''}${x.tags?.length ? `<br><small>Tags: ${esc(x.tags.join(', '))}</small>` : ''}</li>`).join('')}</ul>`).join('')
@@ -530,8 +553,10 @@
         if (!root.isConnected) return;
         validate(data);
         const dialog = $('#rp-dialog');
-        dialog.innerHTML = `<h2 id="rp-title">Restore research?</h2>
-          <p>This backup contains ${quantity(data.folders.projects?.length || 0, 'project')}, ${quantity(data.folders.names.length, 'folder')},
+        const from = data.about && str(data.about.project) ? data.about : null, made = from && /^\d{4}-\d\d-\d\d$/.test(from.site) ? LexCore.fmtDate(from.site) : '';
+        dialog.innerHTML = `<h2 id="rp-title">${from ? 'Add this project?' : 'Restore research?'}</h2>
+          ${from ? `<p><b>${esc(from.project)}</b>${made ? `, from the site as it stood on ${esc(made)}. Links open today’s versions, and an article no longer listed shows as unavailable.` : ''}</p>` : ''}
+          <p>This ${from ? 'file' : 'backup'} contains ${quantity(data.folders.projects?.length || 0, 'project')}, ${quantity(data.folders.names.length, 'folder')},
           ${quantity(data.saved.length, 'article')}, ${quantity(data.searches.length, 'search', 'searches')},
           ${quantity(data.notes.length, 'note')}, ${quantity(data.books.length, 'casebook')}, ${quantity(Object.keys(data.tags || {}).length, 'tagged item')} and ${quantity((data.drafts || []).length, 'draft')}.</p>
           <p>Only missing items will be added. Existing versions and article filing take priority.
@@ -545,7 +570,7 @@
         };
         dialog.showModal();
       } catch (e) {
-        status.textContent = e instanceof SyntaxError ? 'This file is not a JSON backup.' : e.message;
+        status.textContent = e instanceof SyntaxError ? 'This file is not a backup or project file.' : e.message;
       }
     };
 
@@ -600,6 +625,7 @@
         const form = new FormData(e.target), name = form.get('title').trim();
         if (!name) { $('input[name=title]').focus(); return; }
         const updated = { id: p?.id || crypto.randomUUID(), name, memo: form.get('memo').trim(), outline: form.get('outline').replace(/\s+$/, ''), quotes: p?.quotes || [] };
+        for (const k of ['rev', 'runs']) if (p?.[k]) updated[k] = p[k];   // reviewed results (app-review.js)
         if (p?.draft) Object.assign(updated, { draft: p.draft, draftTitle: p.draftTitle, cites: p.cites || [] });
         for (const k of keys) updated[k] = form.getAll(k);
         save(p ? projects.map(x => x === p ? updated : x) : [updated, ...projects], updated.id);

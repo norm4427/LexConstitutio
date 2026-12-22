@@ -16,6 +16,7 @@ sys.path.insert(0, 'scripts')
 from titlecase import titlecase
 from title_clean import clean_title
 from local_llm_relevance import strong, load_store
+from first_page_backfill import is_sequence
 
 STOP = set('the and for with from that this into upon what when after over under about between against their there which '
            'its are was were has have does should would could why how law laws legal note comment case court courts'.split())
@@ -113,6 +114,8 @@ def main():
         c = a.get('c')
         if c is None:
             c = cites.get(a['id'])
+        if a.get('fp') and is_sequence(a, a['fp']):   # an article number, not a page
+            a = {k: v for k, v in a.items() if k != 'fp'}
         a = dict(a, t=titlecase(demojibake(a['t'])), ab=demojibake(a.get('ab') or ''))
         ct = clean_title(a['t'])          # drop digest headings and case citations (title_clean.py); tf keeps the title as published
         if ct:

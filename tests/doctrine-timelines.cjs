@@ -1,5 +1,6 @@
 // Run with node tests/doctrine-timelines.cjs. Exercise the public route against shipped data.
 const assert = require('node:assert/strict');
+global.DOCTRINE_PATHS_INDEX = [];
 global.window = global;
 global.location = { hash: '#/doctrines' };
 for (const file of ['articles', 'scotus', 'doctrines', 'overruled']) require(file === 'articles' ? '../site-data/articles/articles.js' : '../docs/data/' + file + '.js');

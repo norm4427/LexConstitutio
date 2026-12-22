@@ -24,6 +24,13 @@
     "death-penalty",
     "aid-in-dying"
    ]
+  },
+  {
+   "id": "drugs",
+   "n": "Drug policy",
+   "issues": [
+    "marijuana"
+   ]
   }
  ],
  "issues": {
@@ -3018,6 +3025,507 @@
        "The person does not possess a permit issued under this section, but is a resident of the United States and otherwise meets the requirements"
       ]
      ]
+    ]
+   }
+  },
+  "marijuana": {
+   "n": "Marijuana",
+   "q": "Does state law let adults use marijuana, only patients, or neither?",
+   "d": "Marijuana is still a controlled substance under federal law, whatever a state decides. This survey covers state law only: whether adults generally may possess and use it, whether only qualifying patients may, or neither. Programs limited to low-THC products count as medical.",
+   "how": "a state allows adult use when a statute or its constitution makes possession of a limited amount lawful, or free of any penalty, for adults 21 and older; it allows medical use only when the law protects qualifying patients but not adults generally. Lowering a crime to a fine is not counted as allowing it.",
+   "miss": "searched for medical cannabis, cannabidiol and low-THC programs",
+   "st": [
+    {
+     "id": "adult",
+     "n": "Adult use allowed",
+     "short": "allowing adult use",
+     "d": "Adults 21 and older may possess and use a limited amount of marijuana under state law."
+    },
+    {
+     "id": "medical",
+     "n": "Medical use only",
+     "short": "allowing medical use only",
+     "d": "Qualifying patients may use marijuana or a low-THC product under state law; adults generally may not."
+    },
+    {
+     "id": "none",
+     "n": "Neither",
+     "none": true,
+     "d": "No provision allowing adult use and no patient program was found in the state’s code on this site."
+    }
+   ],
+   "sc": [
+    [
+     "2004/03-1454",
+     "Held that Congress may ban growing and using marijuana at home even where state law allows it for medical use."
+    ],
+    [
+     "2000/00-151",
+     "Held that the federal Controlled Substances Act has no medical-necessity exception for making and distributing marijuana."
+    ]
+   ],
+   "anchors": [],
+   "anchorsLabel": "Raich",
+   "doc": [
+    "commerce-clause",
+    "Commerce Clause"
+   ],
+   "u": {
+    "KS": "Kansas gives some patients a defense to a possession charge for cannabidiol treatments, but whether its law allows the use itself hasn’t been settled here, so Kansas is left unclassified.",
+    "MS": "Mississippi’s code on this site is a July 2020 edition, before its 2022 medical cannabis law, so Mississippi is left unclassified.",
+    "PA": "Pennsylvania’s Medical Marijuana Act is not part of the consolidated statutes on this site, so its text couldn’t be checked and Pennsylvania is left unclassified.",
+    "TN": "Tennessee’s code on this site is a May 2021 edition, and later changes to its cannabis oil law aren’t reflected, so Tennessee is left unclassified.",
+    "WI": "Wisconsin lets a person with a doctor’s certification possess cannabidiol, but whether that reaches products containing THC hasn’t been settled here, so Wisconsin is left unclassified."
+   },
+   "s": {
+    "AK": [
+     "adult",
+     [
+      [
+       "ak17",
+       "17.38.020",
+       "the following acts, by persons 21 years of age or older, are lawful and are not criminal or civil offenses under state law"
+      ]
+     ]
+    ],
+    "AL": [
+     "medical",
+     [
+      [
+       "al20",
+       "20-2A-30",
+       "may purchase, possess, or use medical cannabis"
+      ]
+     ]
+    ],
+    "AR": [
+     "medical",
+     [
+      [
+       "arcons",
+       "AM98-3",
+       "A qualifying patient or designated caregiver in actual possession of a registry identification card shall not be subject to arrest, prosecution, or penalty"
+      ]
+     ]
+    ],
+    "AZ": [
+     "adult",
+     [
+      [
+       "az36",
+       "36-2852",
+       "the following acts by an individual who is at least twenty-one years of age are lawful"
+      ]
+     ]
+    ],
+    "CA": [
+     "adult",
+     [
+      [
+       "cahsc",
+       "11362.1",
+       "it shall be lawful under state and local law, and shall not be a violation of state or local law, for persons 21 years of age or older to"
+      ]
+     ]
+    ],
+    "CO": [
+     "adult",
+     [
+      [
+       "cocons",
+       "XVIII-16",
+       "the following acts are not unlawful and shall not be an offense under Colorado law"
+      ]
+     ]
+    ],
+    "CT": [
+     "adult",
+     [
+      [
+       "ct21a",
+       "21a-279a",
+       "Any person twenty-one years of age or older may possess, use and otherwise consume cannabis"
+      ]
+     ]
+    ],
+    "DC": [
+     "adult",
+     [
+      [
+       "dc48",
+       "48-904.01",
+       "it shall be lawful, and shall not be an offense under District of Columbia law, for any person 21 years of age or older to"
+      ]
+     ],
+     "A person 21 or older may possess, grow and give away limited amounts."
+    ],
+    "DE": [
+     "adult",
+     [
+      [
+       "de16",
+       "4764A",
+       "no civil or criminal penalty may be imposed, nor may criminal or civil asset forfeiture be pursued, for any of the following activities by an individual 21 years of age or older"
+      ]
+     ]
+    ],
+    "FL": [
+     "medical",
+     [
+      [
+       "flcons",
+       "X-29",
+       "The medical use of marijuana by a qualifying patient or caregiver in compliance with this section is not subject to criminal or civil liability or sanctions under Florida law"
+      ]
+     ]
+    ],
+    "GA": [
+     "medical",
+     [
+      [
+       "ga16",
+       "16-12-191",
+       "lawful for any person to possess, purchase, or have under his or her control 20 fluid ounces or less of low THC oil"
+      ]
+     ],
+     "Low-THC oil only, for registered patients."
+    ],
+    "HI": [
+     "medical",
+     [
+      [
+       "hi300",
+       "329-122",
+       "the medical use of cannabis by a qualifying patient eighteen years of age or older shall be permitted only if"
+      ]
+     ]
+    ],
+    "IA": [
+     "medical",
+     [
+      [
+       "iaiv",
+       "124E.4",
+       "the department may issue a medical cannabidiol registration card to a patient who"
+      ]
+     ],
+     "Cannabidiol products with a limit on THC, for registered patients."
+    ],
+    "ID": [
+     "none",
+     []
+    ],
+    "IL": [
+     "adult",
+     [
+      [
+       "il410",
+       "705/10-5",
+       "the following acts are not a violation of this Act and shall not be a criminal or civil offense under State law"
+      ]
+     ]
+    ],
+    "IN": [
+     "none",
+     []
+    ],
+    "KY": [
+     "medical",
+     [
+      [
+       "kyxviii",
+       "218B.025",
+       "A registered qualified patient, except as provided in subsection (2) of this section and KRS 218B.035, shall not be subject, under the laws of the Commonwealth, to arrest"
+      ]
+     ]
+    ],
+    "LA": [
+     "medical",
+     [
+      [
+       "la40",
+       "40:1046",
+       "for therapeutic use by any patient clinically diagnosed as suffering from a debilitating medical condition"
+      ]
+     ]
+    ],
+    "MA": [
+     "adult",
+     [
+      [
+       "ma94g",
+       "7",
+       "a person 21 years of age or older shall not be arrested, prosecuted, penalized, sanctioned or disqualified"
+      ]
+     ]
+    ],
+    "MD": [
+     "adult",
+     [
+      [
+       "mdcr",
+       "5-601",
+       "the controlled dangerous substance is cannabis, the individual is at least 21 years old, and the amount possessed is the personal use amount"
+      ]
+     ]
+    ],
+    "ME": [
+     "adult",
+     [
+      [
+       "me28b",
+       "1501",
+       "a person 21 years of age or older may: A. Use, possess or transport cannabis paraphernalia"
+      ]
+     ]
+    ],
+    "MI": [
+     "adult",
+     [
+      [
+       "mi333",
+       "333.27955",
+       "the following acts by a person 21 years of age or older are not unlawful, are not an offense"
+      ]
+     ]
+    ],
+    "MN": [
+     "adult",
+     [
+      [
+       "mn342",
+       "342.09",
+       "An individual 21 years of age or older may: (1) use, possess, or transport cannabis paraphernalia; (2) possess or transport two ounces or less of adult-use cannabis flower in a public place"
+      ]
+     ]
+    ],
+    "MO": [
+     "adult",
+     [
+      [
+       "mocons",
+       "XIV-2",
+       "The purpose of this section is to make marijuana legal under state and local law for adults twenty-one years of age or older"
+      ]
+     ]
+    ],
+    "MT": [
+     "adult",
+     [
+      [
+       "mt16",
+       "16-12-106",
+       "for a person who is 21 years of age or older or a registered cardholder: (a) possessing, purchasing, obtaining, using, ingesting, inhaling, or transporting 1 ounce or less of usable marijuana"
+      ]
+     ]
+    ],
+    "NC": [
+     "medical",
+     [
+      [
+       "nc90",
+       "90-94.1",
+       "an individual may possess or use hemp extract, and is not subject to the penalties described in this Chapter"
+      ]
+     ],
+     "Hemp extract with less than 0.9% THC only, for caregivers treating intractable epilepsy."
+    ],
+    "ND": [
+     "medical",
+     [
+      [
+       "nd19",
+       "19-24.1-02",
+       "The department shall establish and implement a medical marijuana program under this chapter"
+      ]
+     ]
+    ],
+    "NE": [
+     "medical",
+     [
+      [
+       "ne71",
+       "71-24,105",
+       "it shall not be an offense under state or local law for: (a) A qualified patient to use, possess, and acquire an allowable amount of cannabis"
+      ]
+     ]
+    ],
+    "NH": [
+     "medical",
+     [
+      [
+       "nhx",
+       "126-X:2",
+       "A qualifying patient shall not be subject to arrest by state or local law enforcement, prosecution or penalty"
+      ]
+     ]
+    ],
+    "NJ": [
+     "adult",
+     [
+      [
+       "njcons",
+       "IV-7.13",
+       "by persons 21 years of age or older, and not by persons under 21 years of age, shall be lawful and subject to regulation"
+      ]
+     ]
+    ],
+    "NM": [
+     "adult",
+     [
+      [
+       "nm26",
+       "26-2C-25",
+       "The following conduct is lawful for a person who is twenty-one years of age or older"
+      ]
+     ]
+    ],
+    "NV": [
+     "adult",
+     [
+      [
+       "nv56",
+       "678D.200",
+       "a person who is 21 years of age or older is exempt from state prosecution for: (a) The possession, delivery or production of cannabis"
+      ]
+     ]
+    ],
+    "NY": [
+     "adult",
+     [
+      [
+       "nypen",
+       "222.05",
+       "The following acts are lawful for persons twenty-one years of age or older"
+      ]
+     ]
+    ],
+    "OH": [
+     "adult",
+     [
+      [
+       "oh37",
+       "3796.221",
+       "an adult-use consumer who obtains adult-use marijuana from a licensed dispensary may do all of the following: (1) Use adult-use marijuana; (2) Possess adult-use marijuana"
+      ]
+     ]
+    ],
+    "OK": [
+     "medical",
+     [
+      [
+       "ok63",
+       "420",
+       "A person in possession of a state-issued medical marijuana patient license shall be able to: 1. Consume marijuana legally"
+      ]
+     ]
+    ],
+    "OR": [
+     "adult",
+     [
+      [
+       "or37",
+       "475C.305",
+       "To the possession or storage of usable marijuana items at a household by one or more persons 21 years of age or older"
+      ]
+     ]
+    ],
+    "RI": [
+     "adult",
+     [
+      [
+       "ri21",
+       "21-28.11-22",
+       "a person twenty-one (21) years of age or older shall not be arrested, prosecuted, penalized, sanctioned or disqualified"
+      ]
+     ]
+    ],
+    "SC": [
+     "medical",
+     [
+      [
+       "sc44",
+       "44-53-110",
+       "any plant of the genus cannabis that contains nine-tenths of one percent or less of tetrahydrocannabinol and more than fifteen percent of cannabidiol"
+      ]
+     ],
+     "Cannabidiol preparations with 0.9% THC or less only, for patients with severe epilepsy and their caregivers."
+    ],
+    "SD": [
+     "medical",
+     [
+      [
+       "sd34",
+       "34-20G-4",
+       "There is a presumption that a qualifying patient or designated caregiver is engaged in the medical use of cannabis in accordance with this chapter"
+      ]
+     ],
+     "Voters also approved adult use in 2020, but the state supreme court struck that measure down in 2021."
+    ],
+    "TX": [
+     "medical",
+     [
+      [
+       "txoc",
+       "169.003",
+       "A physician described by Section 169.002 may prescribe low-THC cannabis to a patient if"
+      ]
+     ],
+     "Low-THC cannabis only, prescribed by a registered physician."
+    ],
+    "UT": [
+     "medical",
+     [
+      [
+       "ut26b",
+       "26B-4-216",
+       "may possess up to the legal dosage limit of: (A) unprocessed cannabis in medicinal dosage form"
+      ]
+     ]
+    ],
+    "VA": [
+     "adult",
+     [
+      [
+       "va4.1",
+       "4.1-1100",
+       "a person 21 years of age or older may lawfully possess on his person or in any public place not more than one ounce of marijuana"
+      ]
+     ]
+    ],
+    "VT": [
+     "adult",
+     [
+      [
+       "vt18",
+       "4230a",
+       "a person 21 years of age or older who possesses two ounces or less of cannabis"
+      ]
+     ]
+    ],
+    "WA": [
+     "adult",
+     [
+      [
+       "wa69",
+       "69.50.4013",
+       "The possession, by a person 21 years of age or older, of useable cannabis, cannabis concentrates, or cannabis-infused products in amounts that do not exceed those set forth in RCW 69.50.360(3) is not a violation of this section"
+      ]
+     ]
+    ],
+    "WV": [
+     "medical",
+     [
+      [
+       "wv16a",
+       "16A-3-2",
+       "the use or possession of medical cannabis as set forth in this act is lawful within this state"
+      ]
+     ]
+    ],
+    "WY": [
+     "none",
+     []
     ]
    }
   }

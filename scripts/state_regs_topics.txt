@@ -1,0 +1,349 @@
+# Topics for "Compare states" (#/code/regs/compare). Read by scripts/build_state_regs_topics.py.
+# [id] Title | group      then one line per state:  st: rule; rule; ...
+# A rule is a chapter ("4626"), chapters with a shared beginning ("20:51:*"), or chosen sections of one
+# chapter ("444@^444\.007"), matched against "number heading". Every line was picked by reading the
+# states' own headings. Leave a state out when its code has no rule on the topic.
+
+[foster] Foster homes and child placing | Children and schools
+ia: 441-113; 441-108; 441-117
+in: 465 IAC 2@^465 IAC 2-1\.5-
+ky: 922 KAR 1@^922 KAR 1:(305|310|350|490|495)
+la: 67:V.73
+mi: R 400.9101*; R 400.12101*
+mn: 2960@^2960\.3[0-3]
+nc: 10A NCAC 70E; 10A NCAC 70B
+nd: 75-03-14; 75-03-36
+nv: 424
+sd: 67:42:05; 67:42:18
+wv: 78-2
+
+[childcare] Child care centers | Children and schools
+ia: 441-109
+in: 470 IAC 3@^470 IAC 3-4\.7-
+ky: 922 KAR 2@^922 KAR 2:(090|120|190)
+la: 28:CLXI.*
+mi: R 400.8101*
+mn: 9503
+nc: 10A NCAC 09
+nd: 75-03-10
+nv: 432A@^432A\.([0-4]|5[0-4])
+sc: 114@^114-50
+sd: 67:42:17
+wv: 78-1
+
+[immunize] School immunization | Children and schools
+ia: 641-7
+in: 410 IAC 1@^410 IAC 1-1-
+ky: 902 KAR 2@^902 KAR 2:060
+la: 51:II.7
+mi: R 325.171 *
+mn: 4604
+nc: 10A NCAC 41A@^10A NCAC 41A \.04
+nd: 33-06-05
+nv: 392@^392\.1[0-3]
+sc: 60@^60-8 
+sd: 44:81:*
+wv: 64-95
+
+[speced] Special education | Children and schools
+ia: 281-41
+in: 511 IAC 7
+ky: 707 KAR 1
+la: 28:XLIII.*
+mi: R 340.1701*
+mn: 3525
+nc: 16 NCAC 06H
+nd: 67-23-*
+nv: 388@^388\.(00|0[1-9]|1[0-6]|[2-3]|4[0-5])
+sc: 43@^43-243
+sd: 24:05:*
+wv: 126-16
+
+[teachers] Teacher licensing | Children and schools
+ia: 282-13; 282-27
+in: 511 IAC 14; 511 IAC 15; 511 IAC 16; 511 IAC 17
+ky: 16 KAR 2; 16 KAR 4
+la: 28:CXXXI.*
+mi: R 390.1101*
+mn: 8710
+nc: 16 NCAC 06C@icens
+nd: 67.1-02-*
+nv: 391@^391\.[0-4]
+sc: 43@^43-5[0-9]
+sd: 24:28:*
+wv: 126-136
+
+[hospitals] Hospital licensing | Health and food
+ia: 481-51
+in: 410 IAC 15
+ky: 902 KAR 20@^902 KAR 20:(009|016)
+la: 48:I.93
+mi: R 325.45101*
+mn: 4640
+nc: 10A NCAC 13B
+nd: 33-07-01.1
+nv: 449@^449\.(279|2[89]|3[0-8]|39[0-4])
+sc: 60@^60-16 
+sd: 44:75:*
+wv: 71-12
+
+[nursinghomes] Nursing homes | Health and food
+ia: 481-58; 481-61
+in: 410 IAC 16.2
+ky: 902 KAR 20@^902 KAR 20:(046|048|300)
+la: 48:I.97; 48:I.98; 48:I.99
+mi: R 325.45101*; R 330.11001*
+mn: 4658
+nc: 10A NCAC 13D
+nd: 33-07-03.2
+nv: 449@^449\.744
+sc: 60@^60-17 
+sd: 44:73:*
+wv: 71-15
+
+[food] Restaurants and retail food | Health and food
+ia: 481-31
+in: 410 IAC 7@^410 IAC 7-2[46]-
+ky: 902 KAR 45@^902 KAR 45:005
+la: 51:XXIII.*
+mn: 4626
+nc: 15A NCAC 18A@^15A NCAC 18A \.26
+nd: 33-33-04.1
+nv: 446
+sc: 61@Retail Food
+sd: 44:02:07
+wv: 64-17
+
+[tattoo] Tattooing and body piercing | Health and food
+ia: 481-492
+in: 410 IAC 1@^410 IAC 1-5-
+ky: 902 KAR 45@^902 KAR 45:0(65|70)
+la: 51:XXVIII.*
+mi: R 333.13101*
+nc: 15A NCAC 18A@^15A NCAC 18A \.32
+nd: 33-41-01
+nv: 444@^444\.00[789]
+sc: 60@Tattoo|Body Pierc
+sd: 44:12:01; 44:12:02
+wv: 64-80
+
+[pharmacy] Pharmacies and pharmacists | Licensed work
+ia: 481-552
+in: 856 IAC 1
+ky: 201 KAR 2
+la: 46:LIII.*
+mi: R 338.471*
+mn: 6800
+nc: 21 NCAC 46
+nd: 61-0*
+nv: 639
+sc: 99
+sd: 20:51:*
+wv: 15-1
+
+[cosmetology] Cosmetologists and barbers | Licensed work
+ia: 481-940; 481-941; 481-943
+in: 820 IAC 2; 820 IAC 3; 820 IAC 4; 820 IAC 7
+ky: 201 KAR 12; 201 KAR 14
+la: 46:XXXI.*; 46:VII.*
+mi: R 338.2101*; R 339.6001*
+mn: 2105; 2110; 2100
+nc: 21 NCAC 14*; 21 NCAC 06*
+nd: 32-0*; 14-0*
+nv: 644A; 643
+sc: 35; 17
+sd: 20:42:*; 20:39:*
+wv: 3-*
+
+[realestate] Real estate brokers and agents | Licensed work
+in: 876 IAC 5; 876 IAC 6; 876 IAC 7; 876 IAC 8
+ky: 201 KAR 11
+la: 46:LXVII.[1-9]; 46:LXVII.[1-5][0-9]
+mi: R 339.22101*
+nc: 21 NCAC 58A
+nd: 70-02-*
+nv: 645
+sc: 105
+sd: 20:69:0[1-4]; 20:69:1[1458]
+wv: 174-1
+
+[funeral] Funeral homes and embalmers | Licensed work
+ia: 481-900; 481-901
+in: 832 IAC *
+ky: 201 KAR 15
+la: 46:XXXVII.*
+mi: R 339.18901*
+mn: 4610
+nc: 21 NCAC 34B; 21 NCAC 34C
+nd: 25-0[1235]*
+nv: 642
+sc: 57
+sd: 20:45:*
+wv: 6-*
+
+[air] Air quality permits and limits | Environment
+ia: 567-2[1-4]; 567-3[013]
+in: 326 IAC 2; 326 IAC 1
+ky: 401 KAR 5[0-9]; 401 KAR 6[0135]
+la: 33:III.*
+mi: R 336.1201*; R 336.1101*
+mn: 7007; 7009; 7011
+nc: 15A NCAC 02Q; 15A NCAC 02D
+nd: 33.1-15-*
+nv: 445B
+sc: 61@Air Poll
+sd: 74:36:*
+wv: 45-*
+
+[solidwaste] Landfills and solid waste | Environment
+ia: 567-102
+in: 329 IAC 10
+ky: 401 KAR 47; 401 KAR 48
+la: 33:VII.*
+mi: R 299.4101*
+mn: 7035
+nc: 15A NCAC 13B
+nd: 33.1-20-*
+nv: 444@^444\.(5[7-9]|6|7[0-4])
+sc: 61@Solid Waste
+sd: 74:27:*
+wv: 33-1
+
+[water] Surface water quality standards | Environment
+ia: 567-61
+in: 327 IAC 2
+ky: 401 KAR 10
+la: 33:IX.11
+mi: R 323.1041*
+mn: 7050
+nc: 15A NCAC 02B
+nd: 33.1-16-02.1
+nv: 445A@^445A\.(117\d|118|1[2-9]|2[0-1]|22[0-3])
+sc: 61@^61-6[89]
+sd: 74:51:*
+wv: 47-2
+
+[drinking] Drinking water systems | Environment
+ia: 567-4*
+in: 327 IAC 8
+ky: 401 KAR 8
+la: 51:XII.*
+mi: R 325.10101*
+mn: 4720
+nc: 15A NCAC 18C
+nd: 33.1-17-01
+nv: 445A@^445A\.(45\d|4[6-9]|5|6[0-7])
+sc: 61@^61-58
+sd: 74:04:12
+wv: 64-3
+
+[tanks] Underground storage tanks | Environment
+ia: 567-135; 567-134; 567-136
+in: 329 IAC 9
+ky: 401 KAR 42
+la: 33:XI.*
+mi: R 29.2101*
+mn: 7150
+nc: 15A NCAC 02N; 15A NCAC 02O
+nd: 33.1-24-08
+nv: 459@^459\.99[2-9]
+sc: 61@^61-92
+sd: 74:56:01
+wv: 33-30
+
+[radiation] Radiation protection | Environment
+ia: 641-3[789]; 641-4[0-9]
+in: 410 IAC 5; 410 IAC 5.*
+ky: 902 KAR 100
+la: 33:XV.*
+mi: R 325.5001*; R 333.5001*
+mn: 4731; 4732
+nc: 10A NCAC 15
+nd: 33.1-10-*
+nv: 459@^459\.(0[1-9]|[1-7]|9[0-4]|8)
+sc: 61@^61-6[34]
+sd: 44:03:01
+wv: 64-23
+
+[hunting] Hunting seasons and rules | Outdoors and commerce
+ia: 571-106; 571-98; 571-96; 571-91; 571-108
+in: 312 IAC 9@^312 IAC 9-3-; 312 IAC 9@^312 IAC 9-4-
+ky: 301 KAR 2@hunt|elk|bear
+la: 76:XIX.1
+mn: 6230; 6232; 6234; 6236; 6240
+nc: 15A NCAC 10B
+nv: 503@^503\.(14[1-9]|1[5-9])
+sc: 123@unt|eer
+sd: 41:06:*
+wv: 58-4[5-9]; 58-5[0-7]
+
+[alcohol] Alcohol sales licenses | Outdoors and commerce
+ia: 701-10[0-9][0-9]
+in: 905 IAC 1
+ky: 804 KAR 4; 804 KAR 7
+la: 55:VII.*
+mi: R 436.1101*; R 436.1401*; R 436.1501*
+mn: 7515
+nc: 14B NCAC 15B
+nd: 10-08-*
+nv: 369
+sc: 7
+sd: 64:75:*
+wv: 175-2; 175-5; 176-1
+
+[securities] Securities, brokers and advisers | Outdoors and commerce
+ia: 191-50
+in: 710 IAC 4
+ky: 808 KAR 10
+la: 10:XIII.*
+mi: R 451.1.1*
+mn: 2876
+nc: 18 NCAC 06A
+nd: 73-02-*
+nv: 90
+sc: 13
+sd: 20:08:*
+wv: 111-1
+
+[claims] Insurance claim handling | Outdoors and commerce
+ia: 191-15@laim
+ky: 806 KAR 12@claims settlement
+nc: 11 NCAC 04@laim|Total Loss
+nv: 686A@^686A\.(28|29|30); 686A@^686A\.6[67]
+wv: 114-14
+
+[elevators] Elevator safety | Outdoors and commerce
+ia: 481-365; 481-37[123]
+in: 675 IAC 21
+ky: 815 KAR 4
+mi: R 408.7001*
+mn: 1307
+nc: 13 NCAC 15
+nd: 24.1-5*
+nv: 455C@levator
+sc: 71@levator
+wv: 42-21; 42-21A
+
+[hearings] Administrative hearings | Government
+ia: 7-2506; 481-10
+ky: 40 KAR 5
+la: 1:III.*
+mi: R 792.*
+mn: 1400
+nc: 26 NCAC 03
+nd: 98-02-*
+wv: 1-2
+
+[ethics] Government ethics, gifts and lobbying | Government
+ia: 351-6; 351-7; 351-8
+in: 42 IAC 1; 40 IAC 2; 25 IAC 6
+ky: 9 KAR 1; 2 KAR 2
+la: 52:I.*
+mi: R 4.411*; R 4.501*
+mn: 4511; 4512; 4501
+nc: 30 NCAC *; 18 NCAC 12
+nd: 115-*
+nv: 281A
+sc: 52
+sd: 05:04:07
+wv: 158-*

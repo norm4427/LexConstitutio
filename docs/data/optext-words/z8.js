@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["z8"]="0z85k,26n,28z 2,29e,2bl,2k,2mc,2nh,2pn 2,2sb,2ww";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["z8"]="0z85k,26nz2x6,28z 2,29e,2bl,2k,2mc,2nh,2pn 2,2sb,2ww";
