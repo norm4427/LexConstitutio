@@ -175,19 +175,23 @@ def score(s):
 
 
 # --------------------------------------------------------------- the API
-def get(params, tries=5):
+def get(params, tries=8):
     url = API + '?' + urllib.parse.urlencode(params)
     for i in range(tries):
+        wait = 3 * (i + 1)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             if e.code in (403, 404) or i == tries - 1:
                 raise
+            if e.code == 429:       # asked to slow down: wait as long as it says, at least a minute
+                after = e.headers.get('Retry-After') or ''
+                wait = max(60, min(600, int(after) if after.isdigit() else 0))
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             if i == tries - 1:
                 raise
-        time.sleep(3 * (i + 1))
+        time.sleep(wait)
 
 
 def query(term, start, end, fields):
@@ -282,10 +286,10 @@ def label(kind, excerpts, ssa_ruling=False):
     return ('t', '') if kind in 'pi' else ('u', '')
 
 
-def build(offline=False):
+def build(offline=False, workers=2):
     today = dt.date.today()
     years = range(FIRST, today.year + 1)
-    with concurrent.futures.ThreadPoolExecutor(5) as ex:
+    with concurrent.futures.ThreadPoolExecutor(workers) as ex:
         data = dict(zip(years, ex.map(lambda y: year_data(y, offline, y >= today.year - 1), years)))
     rows, text = [], collections.defaultdict(dict)
     for y in years:
