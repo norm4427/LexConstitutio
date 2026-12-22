@@ -22,4 +22,6 @@ Storyboard: Administrative law expansion, higher effort items 3 (rulemaking hist
 - Labor board decisions can be found by name only (the Board closes its PDFs to scripts).
 - OSHC reporter citations are matched by the docket number printed with them, because the Commission's list has no reporter pages.
 - Federal Register citations before 1994 are not linked: the API's lists start that year.
-- Law review articles are not in the citation lists: their text is on the owner's PC (see scripts/article_statutes.py).
+- Law review articles are listed for CFR parts only, from the 13,615 with a free full text on the owner's PC
+  (`article_statutes.py cfr`, run there; docs/data/stat-art/c-*.json). Agency decisions and Federal Register rules cited in
+  articles are not linked yet.

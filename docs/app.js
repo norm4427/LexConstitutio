@@ -983,7 +983,7 @@
         Promise.all([articleMentions(A), articleWorksCited(A), articleRefLinks(A), artStat]).then(() => {
           if (tok !== routeToken) return;
           const e1 = document.getElementById('art-mentions'), e2 = document.getElementById('art-ftcites'), e3 = document.getElementById('art-statutes'), e4 = document.getElementById('art-oarefs'), em = document.getElementById('cit-empty');
-          if (em && e1 && e2 && e1.hidden && e2.hidden && (!e3 || e3.hidden) && (!e4 || e4.hidden)) em.hidden = false;
+          if (em && !document.querySelector('.code-art-cfr') && e1 && e2 && e1.hidden && e2.hidden && (!e3 || e3.hidden) && (!e4 || e4.hidden)) em.hidden = false;
         });
       }).catch(() => { if (wait) wait.textContent = 'Citations could not load. Open the tab again to retry.'; citDone = false; });
     }
