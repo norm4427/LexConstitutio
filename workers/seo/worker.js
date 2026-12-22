@@ -6,8 +6,8 @@
    /case/<id>/ this Worker reads the right file, takes the app's own index.html and puts the page's title, description,
    canonical link and text into it, so search engines see a real page and readers get the app at once (no second load).
    The app reads the record from the pathname. Keep that address and resolve assets from the root.
-   Anything it does not know goes to GitHub Pages unchanged. Deployed from the Cloudflare dashboard (Workers & Pages >
-   lex-seo); keep this file and the deployed code the same. */
+   Anything it does not know goes to GitHub Pages unchanged. Deployed by .github/workflows/workers-deploy.yml when this
+   file changes on main; do not edit it in the Cloudflare dashboard. */
 const ORIGIN = 'https://lexconstitutio.com';
 const KINDS = { case: 'c', article: 'a' };
 const TTL = 600;   // seconds, as GitHub Pages

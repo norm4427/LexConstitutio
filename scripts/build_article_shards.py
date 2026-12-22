@@ -13,7 +13,7 @@ Each file is one line, window.ART_S_<xx> = {"<article id>": {...}, ...}; values 
 articles.js:
     python scripts/build_article_shards.py
 """
-import collections, json, os, re
+import collections, json, os, re, sys
 
 from article_related import compute as related_articles
 
@@ -62,17 +62,18 @@ def main():
     enrich, ab_ai = window_obj('docs/data/enrich.js'), window_obj('docs/data/ab-ai.js')
     by_id = {a['id']: a for a in A}
     rel = related_articles(A)
+    if rel is None:   # writing now would strip the related articles from every file
+        sys.exit('article shards: not rebuilt, because the related articles need numpy (pip install numpy)')
     shards = {format(i, '02x'): {} for i in range(N)}
     for a in A:
         rec = dict(a)
-        if rel is not None:
-            rec['_x'] = 1
+        rec['_x'] = 1
         if a['id'] in enrich:
             rec['_en'] = enrich[a['id']]
         if a['id'] in ab_ai:
             rec['_ai'] = ab_ai[a['id']]
         rl = []
-        for bid, why in (rel or {}).get(a['id'], []):
+        for bid, why in rel.get(a['id'], []):
             b = by_id[bid]
             rl.append([bid, b['t'], ', '.join((b.get('a') or [])[:2]), b['j'], b.get('y'),
                        b.get('c') if b.get('c') is not None and not b.get('rv') and not b.get('cx') else None, why])

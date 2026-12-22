@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["zv"]="0zv 3,22,238,257,2afefvants,2e,3rovich 9,3zdana,2hatfo,2i 25,3a,3th,2n,2olanek 2,3naric,4imir,3rnik 2,2pes,2qc,2rs 2,2ts,2unca 2,4ea,2v9,2zy 2";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["zv"]="0zv 3,22,238,257,2afefvants,2e,3rovich 9,3zdana,2hatfo,2i 26,3a,3th,2n,2olanek 2,3naric,4imir,3rnik 2,2pes 2,2qc,2rs 2,2ts,2unca 2,4ea,2v9,2z,3y 2";

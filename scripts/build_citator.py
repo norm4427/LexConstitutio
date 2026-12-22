@@ -28,19 +28,28 @@ Output: window.CITATOR (Object.assign per year file) = {caseId: {s, n, f, dp, p,
   (the strongest reasons, at most 3); p citing decisions with a positive majority treatment; l the citing list (the 40 deepest
   discussions, then the most recent), snippets kept for treated mentions and the top 12.
 Run from the repo root:  python scripts/build_citator.py [--no-cache]
+  --add FOLDER   only add the cases that have no citing list yet, from a folder of the site's opinion files (such as
+                 data/raw/op_cache, which build_citing_parts.py fills); needs no Caselaw Access Project cache
+Run scripts/us_cites.py first when there are new decisions: most since 2017 have no U.S. cite of their own on the site.
 """
 import collections, glob, gzip, json, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_case_impact as bci  # noqa: E402
+import us_cites  # noqa: E402
 
 TEXT = 'data/raw/cap/text'
-CACHE = 'data/raw/citator/mentions.json.gz'
+CACHE = 'data/raw/citator/mentions2.json.gz'   # 2: also reads S. Ct. cites and the U.S. cites in data/us-cites.json (the first cache lacks 2017-2022)
 OUT = 'docs/data/citator'
 MAXLIST, KEEP_SNIP = 20, 2
 
 SEPARATE = re.compile(r"\bI (?:respectfully |therefore |must |would )?(?:dissent|concur|join|write separately|agree with the Court)\b")
 CITE = re.compile(r'\b(\d{1,3}) U\. ?S\. (\d{1,4})\b(?!\s*\(\d+ [A-Z])')
+SCT = re.compile(r'\b(1[3-9]\d) S\. ?Ct\. (\d{1,4})\b')
+STATE_WORDS = set('alabama alaska arizona arkansas california colorado connecticut delaware florida georgia hawaii idaho illinois indiana iowa '
+                  'kansas kentucky louisiana maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada '
+                  'hampshire jersey mexico york north south carolina dakota ohio oklahoma oregon pennsylvania rhode island tennessee texas '
+                  'utah vermont virginia west washington wisconsin wyoming columbia puerto rico'.split())
 ABBR = {'v', 'co', 'inc', 'corp', 'no', 'nos', 'cir', 'ct', 'ed', 'l', 'stat', 'mr', 'mrs', 'ms', 'dr', 'jr', 'sr', 'st', 'cf', 'id',
         'ibid', 'cong', 'sess', 'rev', 'ann', 'dist', 'mass', 'pa', 'cal', 'ill', 'app', 'supp', 'f', 'reg', 'sec', 'art', 'amend',
         'cl', 'op', 'atty', 'gen', 'ch', 'div', 'rep', 'eds', 'vol', 'pp', 'p', 'para', 'et', 'al', 'seq', 'bros', 'ltd', 'ry', 'mfg',
@@ -119,12 +128,27 @@ NOM_OFF = {'Dall.': 0, 'Cranch': 4, 'Wheat.': 13, 'Pet.': 25, 'How.': 41, 'Black
 def cite_hits(full):
     for mm in CITE.finditer(full):
         yield mm.start(), mm.end(), norm_cite(mm.group(1), mm.group(2))
+    for mm in SCT.finditer(full):
+        yield mm.start(), mm.end(), f'{int(mm.group(1))} S. Ct. {int(mm.group(2))}'
     for mm in NOM.finditer(full):
         yield mm.start(), mm.end(), norm_cite(int(mm.group(1)) + NOM_OFF[mm.group(2)], mm.group(3))
 
 
 def norm_cite(v, p):
     return f'{int(v)} U.S. {int(p)}'
+
+
+def site_cites(cases):
+    """{case id: [the cites later opinions use for it]}: its own, and the U.S. cite learned for one filed under "S. Ct."."""
+    learned, out = us_cites.load(), {}
+    for c in cases:
+        own = c.get('cit') or ''
+        m = re.match(r'(\d+) U\.S\. (\d+)', own)
+        out[c['id']] = [norm_cite(*m.groups())] if m else [x for x in (learned.get(c['id']),) if x]
+        m = SCT.match(own)
+        if m:
+            out[c['id']].append(f'{int(m.group(1))} S. Ct. {int(m.group(2))}')
+    return out
 
 
 def clean(s):
@@ -194,19 +218,18 @@ def trim(sent, key_pos, limit=320):
     return ('… ' if a else '') + sent[a:b].strip() + (' …' if b < len(sent) else '')
 
 
-def extract(cases, cap):
-    """One pass over the cached opinion text. Returns {target: {citing: [depth, bestLabel, snippet, labelcounts]}}."""
-    m = bci.match(cases, cap)
+def extract(cases, cap, records=None):
+    """One pass over the cached opinion text. Returns {target: {citing: [depth, bestLabel, snippet, labelcounts]}}.
+    records: read these (file, site case id, record) instead of the text cache."""
+    m = bci.match(cases, cap) if records is None else {}
     cap_site = {}
     for sid, rec in m.items():
         cap_site.setdefault(rec['id'], sid)
     byid = {c['id']: c for c in cases}
     by_cite = collections.defaultdict(set)
-    for c in cases:
-        if c.get('cit') and '___' not in c['cit']:
-            mm = re.match(r'(\d+) U\.S\. (\d+)', c['cit'])
-            if mm:
-                by_cite[norm_cite(*mm.groups())].add(c['id'])
+    for cid, cites in site_cites(cases).items():
+        for x in cites:
+            by_cite[x].add(cid)
     keyof = {c['id']: party_key(c['n']) for c in cases}
     res = collections.defaultdict(dict)
     O = json.loads(open('docs/data/overruled.js', encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
@@ -217,28 +240,15 @@ def extract(cases, cap):
         # opinions of 2014-2025 read from the Court's own PDFs (build_opinions_slip.py), for cases the CAP text cache lacks
         have = set(cap_site.values())
         for fn in sorted(glob.glob('data/raw/op_r2/20*_*.js')):
-            t = open(fn, encoding='utf-8').read()
-            mm = re.search(r'\]=(\{.*\});?\s*$', t, re.S)
-            d = json.loads(mm.group(1))
-            sid = t[t.index('OPINIONS[') + 9:t.index(']=')].strip('"')
+            sid, d = opinion_file(fn)
             if not d.get('src', '').startswith('Supreme Court') or sid in have or sid not in byid:
                 continue
-            ops = []
-            for o in d['ops']:
-                paras = [q[0] for q in o['p']]
-                typ = o['k'] if o['k'] in ('majority', 'concurrence', 'dissent') else 'other'
-                if typ == 'majority':
-                    # the PDF parser leaves separate opinions inside the "majority" text without a heading: cut at the paragraph
-                    # holding the first "I dissent / I concur / I join / I write separately" (a majority opinion never says "I")
-                    cut = next((i for i, q in enumerate(paras) if SEPARATE.search(q)), None)
-                    if cut is not None:
-                        ops.append({'type': 'majority', 'text': '\n'.join(paras[:cut])})
-                        ops.append({'type': 'other', 'text': '\n'.join(paras[cut:])})
-                        continue
-                ops.append({'type': typ, 'text': '\n'.join(paras)})
-            yield sid, {'id': sid, 'ops': ops}
+            yield sid, {'id': sid, 'ops': slip_ops(d)}
 
     def all_records():
+        if records is not None:
+            yield from records
+            return
         for fn in files:
             for rec in json.load(gzip.open(fn, 'rt', encoding='utf-8')):
                 yield fn, cap_site.get(rec['id']), rec
@@ -286,7 +296,8 @@ def extract(cases, cap):
             kcount = collections.Counter(keyof[t] for t in hits if keyof.get(t))
             for tid in list(hits):
                 k = keyof.get(tid)
-                if k and kcount[k] == 1 and len(k) >= 4:
+                # not a State's name, nor a party of the citing case itself: the word is then mostly not about the cited case
+                if k and kcount[k] == 1 and len(k) >= 4 and k.lower() not in STATE_WORDS and not re.search(r'\b' + re.escape(k) + r'\b', byid[cid]['n']):
                     for mm in re.finditer(r"\b" + re.escape(k) + r"\b(?!\s+v\.)(?=,? (?:supra|at \d|\d+ U\.S)|'s|’s|,? (?:the Court|we|and|held|was|decided|in which)|\b)", full):
                         if not any(a <= mm.start() < b for a, b in hits[tid]):
                             if mm.group(0)[:1].isupper():
@@ -317,9 +328,37 @@ def extract(cases, cap):
     return res
 
 
+def opinion_file(fn):
+    """(site case id, opinion record) of one of the site's opinion files."""
+    t = open(fn, encoding='utf-8').read()
+    return t[t.index('OPINIONS[') + 9:t.index(']=')].strip('"'), json.loads(re.search(r'\]=(\{.*\});?\s*$', t, re.S).group(1))
+
+
+def slip_ops(d):
+    ops = []
+    for o in d['ops']:
+        paras = [q[0] for q in o['p']]
+        typ = o['k'] if o['k'] in ('majority', 'concurrence', 'dissent') else 'other'
+        if typ == 'majority':
+            # the PDF parser leaves separate opinions inside the "majority" text without a heading: cut at the paragraph
+            # holding the first "I dissent / I concur / I join / I write separately" (a majority opinion never says "I")
+            cut = next((i for i, q in enumerate(paras) if SEPARATE.search(q)), None)
+            if cut is not None:
+                ops.append({'type': 'majority', 'text': '\n'.join(paras[:cut])})
+                ops.append({'type': 'other', 'text': '\n'.join(paras[cut:])})
+                continue
+        ops.append({'type': typ, 'text': '\n'.join(paras)})
+    return ops
+
+
 def main():
     s = open('docs/data/scotus.js', encoding='utf-8').read()
     cases = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['cases']
+    if '--add' in sys.argv:
+        ids = {c['id'] for c in cases}
+        files = sorted(glob.glob(sys.argv[sys.argv.index('--add') + 1] + '/*.js'))
+        recs = ((fn, sid, {'id': sid, 'ops': slip_ops(d)}) for fn in files for sid, d in [opinion_file(fn)] if sid in ids)
+        return export(cases, extract(cases, None, recs), add=True)
     cap = bci.load_cap()
     if os.path.exists(CACHE) and '--no-cache' not in sys.argv:
         res = json.load(gzip.open(CACHE, 'rt', encoding='utf-8'))
@@ -331,7 +370,15 @@ def main():
     export(cases, res)
 
 
-def export(cases, res):
+def published(y):
+    p = f'{OUT}/{y}.js'
+    if not os.path.exists(p):
+        return {}
+    s = open(p, encoding='utf-8').read()
+    return json.loads(s[s.index('CITATOR,') + 8:].rstrip().rstrip(';').rstrip(')'))
+
+
+def export(cases, res, add=False):
     byid = {c['id']: c for c in cases}
     O = json.loads(open('docs/data/overruled.js', encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
     ovr = collections.defaultdict(list)
@@ -398,6 +445,14 @@ def export(cases, res):
             out[y][tid] = {'n': 0, 's': 'r'}
             stat['r'] += 1
     os.makedirs(OUT, exist_ok=True)
+    if add:   # published lists stay as they are; only cases without one are added
+        stat = collections.Counter()
+        for y in {str(c.get('y') or c['id'][:4]) for c in cases}:
+            old, new = published(y), out.pop(y, {})
+            new = {tid: r for tid, r in new.items() if not old.get(tid, {}).get('n') and r['n']}
+            stat['cases added'] += len(new)
+            if old or new:
+                out[y] = {**old, **new}
     for f in glob.glob(f'{OUT}/*.js'):
         os.remove(f)
     total = 0

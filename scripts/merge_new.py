@@ -17,6 +17,7 @@ from titlecase import titlecase
 from title_clean import clean_title
 from local_llm_relevance import strong, load_store
 from first_page_backfill import is_sequence
+import bc_links
 
 STOP = set('the and for with from that this into upon what when after over under about between against their there which '
            'its are was were has have does should would could why how law laws legal note comment case court courts'.split())
@@ -150,6 +151,7 @@ def main():
     kept += prev.values()                 # anything merged earlier that this build no longer has stays
     print(f'years corrected from the volume: {fix_years(kept)}')
     print(f'dead Questia links replaced: {unlink_questia(base + kept)}')
+    print(f'old Boston College links now to the article, to a title search: {bc_links.fix_articles(base + kept)}')
     counts = collections.Counter(a['j'] for a in kept)
     journals = [j for j in d['journals'] if j['id'] not in new_ids]
     for j in n['journals']:

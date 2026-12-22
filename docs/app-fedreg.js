@@ -4,7 +4,7 @@
    memoranda ...) and the rules the Federal Register marks significant (final and proposed).
    Routes: #/code/fedreg[?y=<year>&k=<type>&p=<president>&q=<words>&eo=<number>]
            #/code/fedreg/rules[?y=<year>&k=R|P&a=<agency>&q=<words>]
-           #/code/fedreg/rin/<RIN> (app-rulemaking.js)
+           #/code/fedreg/rin/<RIN> and #/code/fedreg/docket/<id> (app-rulemaking.js)
    Data: fedreg/index.js (FR_INDEX), fedreg/pres/<year>.js (FR_PRES), fedreg/rules/<year>.js (FR_RULES). */
 (function () {
   'use strict';
@@ -162,7 +162,7 @@
     const refs = (cfr || '').split(' ').filter(Boolean).map(x => { const [tt, p] = x.split(':'); return `<a class="tag" href="#/code/cfr/${esc(tt)}/${encodeURIComponent(p)}">${esc(tt)} CFR Part ${esc(p)}</a>`; }).join(' ');
     return `<li class="fr-row"><div class="fr-h">${status}<a href="${frLink(doc)}" target="_blank" rel="noopener">${esc(title || 'Untitled')}</a></div>
       <div class="fr-meta">${esc(aids.map(i => (ag[i] || [])[1]).filter(Boolean).join('; '))}</div>
-      <div class="fr-meta">${dates}${rin ? ` · <a href="#/code/fedreg/rin/${encodeURIComponent(rin)}">From proposal to final rule (RIN ${esc(rin)})</a>` : ''}</div>${refs ? `<div class="fr-rels">${refs}</div>` : ''}</li>`;
+      <div class="fr-meta">${dates}${rin ? ` · <a href="#/code/fedreg/rin/${encodeURIComponent(rin)}">From proposal to final rule (RIN ${esc(rin)})</a>` : ''}<span data-cites="fr/${esc(doc)}"></span></div>${refs ? `<div class="fr-rels">${refs}</div>` : ''}</li>`;
   }
   function viewRules(head, params) {
     index().then(I => {
@@ -205,6 +205,7 @@
         const draw = () => {
           el.innerHTML = list.length ? list.slice(0, shown).map(r => ruleRow(r, ag)).join('') + (shown < list.length ? `<li><button class="btn btn-ghost" id="fr-more">Show ${fmt(Math.min(SHOW, list.length - shown))} more</button></li>` : '')
             : '<li class="muted-line">Nothing matches.</li>';
+          C.citeCounts(el);
           const more = document.getElementById('fr-more');
           if (more) more.addEventListener('click', () => { shown += SHOW; draw(); });
         };
@@ -215,7 +216,7 @@
 
   function view(seg, head) {
     const params = new URLSearchParams((location.hash.split('?')[1]) || '');
-    if (seg[2] === 'rin') script(window.lcUrl('app-rulemaking.js'), () => window.LexRulemaking).then(X => X.rin(decodeURIComponent(seg[3] || ''), head)).catch(() => unavailable(head, 'rules'));
+    if (seg[2] === 'rin' || seg[2] === 'docket') script(window.lcUrl('app-rulemaking.js'), () => window.LexRulemaking).then(X => X[seg[2]](decodeURIComponent((seg[3] || '').split('?')[0]), head)).catch(() => unavailable(head, 'rules'));
     else if ((seg[2] || '').split('?')[0] === 'rules') viewRules(head, params);
     else viewPres(head, params);
   }

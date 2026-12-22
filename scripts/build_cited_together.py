@@ -7,19 +7,23 @@ already cited in full).
 
 Writes docs/data/cited/<xx>.js, 256 files named by the same hash of the case id as docs/data/case/:
   CITED_<xx> = {case id: {c: [ids it cites, most mentioned first], b: [ids of later decisions citing it, newest first],
-                          t: [[id, n], ...]}}
+                          t: [[id, n], ...], s: [[id, n], ...]}}
   t: cases cited in the same paragraph as this one, n the number of later decisions that do so (two at least), at most 20.
      Ranked by n against how often the other case is cited at all, so that cases cited everywhere don't fill the list.
+  s: opinions that cite the same cases as this one, n of them shared (three at least), at most 8: the cosine of the two lists, a
+     rarely cited case counting more than one cited everywhere. It finds neighbors of new decisions, which nothing cites yet.
 
 Also writes data/op_article_ids.json, the articles the opinions link to (for build_article_shortrefs.py).
 
-Run: python scripts/build_cited_together.py [folder of opinion files, or a cache to fill] [--show ID]
+Run: python scripts/build_cited_together.py [folder of opinion files, or a cache to fill] [--show ID] [--check]
+--check: of the first five cases in each list, how many share a hand-made doctrine page (docs/data/doctrines.js) with the case. The
+  doctrine pages are not used to make the lists. Dec 22, 2026: s 74%, t 76%; of 232 decisions since 2023, s has a list for 212, t for 34.
 (after new opinions are on R2; about 5 minutes the first time)
 """
-import collections, concurrent.futures, glob, json, os, re, sys
+import collections, concurrent.futures, glob, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_case_shards import N, bucket, load_js
-from build_citator import cite_hits
+from build_citator import cite_hits, site_cites
 from build_citing_parts import fetch
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -49,8 +53,9 @@ def read(job):
             for _, _, c in cite_hits(text):
                 if c != own:
                     got.add(c)
-                    v, p = c.split(' U.S. ')
-                    seen[v].append(int(p))
+                    if ' U.S. ' in c:                    # "133 S. Ct. 2321" has no short form here
+                        v, p = c.split(' U.S. ')
+                        seen[v].append(int(p))
             for m in SHORT.finditer(text):
                 before = [p for p in seen.get(m.group(1), ()) if p <= int(m.group(2))]
                 if before and int(m.group(2)) - max(before) < 300:
@@ -60,6 +65,35 @@ def read(job):
     return cid, paras, arts
 
 
+def same_authorities(cites, by):
+    n_ops = len(cites)
+    idf = {j: math.log(n_ops / len(v)) for j, v in by.items()}
+    norm = {i: math.sqrt(sum(idf[j] ** 2 for j in c)) + 3 for i, c in cites.items()}     # +3: a two-page opinion is not "like" another
+    out = {}
+    for i, c in cites.items():
+        n, w = collections.Counter(), collections.Counter()
+        for j in c:
+            if len(by[j]) <= 1500:
+                for x in by[j]:
+                    if x != i:
+                        n[x] += 1
+                        w[x] += idf[j] ** 2
+        top = sorted(((w[x] / norm[i] / norm[x], x) for x in n if n[x] >= 3), reverse=True)[:8]
+        out[i] = [[x, n[x]] for v, x in top if v >= 0.08]
+    return out
+
+
+def check(lists):
+    docs = load_js(os.path.join(DATA, 'doctrines.js'))['d']
+    on = collections.defaultdict(set)
+    for d in docs:
+        for i, _ in d['cases']:
+            on[i].add(d['id'])
+    for name, L in lists.items():
+        pairs = [(i, x[0]) for i in on for x in L.get(i, ())[:5] if x[0] in on]
+        print(f'{name}: {sum(bool(on[a] & on[b]) for a, b in pairs) / len(pairs):.0%} of {len(pairs)} share a doctrine page')
+
+
 def main():
     ix = load_js(os.path.join(DATA, 'op-index.js'))
     local, r2 = set(ix['ids']), set(ix['r2'])
@@ -67,9 +101,9 @@ def main():
     cases = cases if isinstance(cases, list) else cases['cases']
     byid = {c['id']: c for c in cases}
     bycite = collections.defaultdict(list)
-    for c in cases:
-        if re.match(r'\d+ U\.S\. \d+$', c.get('cit') or ''):
-            bycite[c['cit']].append(c['id'])
+    for i, cs in site_cites(cases).items():
+        for c in cs:
+            bycite[c].append(i)
     ids = {}
     for k, v in bycite.items():
         if len(v) > 1:                                   # several orders on one page: only when one of them has an opinion
@@ -107,11 +141,15 @@ def main():
         if n >= 2:
             near[a].append((b, n))
             near[b].append((a, n))
+    like, together_with = same_authorities(cites, by), {}
     shards = {format(i, '02x'): {} for i in range(N)}
     for i in sorted(set(cites) | set(by)):
         rank = sorted(near.get(i, ()), key=lambda x: (-x[1] / (len(by[x[0]]) + 10) ** 0.5, x[0]))[:TOP]
         shards[bucket(i)][i] = {k: v for k, v in (('c', cites.get(i)), ('b', sorted(by.get(i, ()), key=lambda x: (when(x), x), reverse=True)),
-                                                  ('t', [list(x) for x in rank])) if v}
+                                                  ('t', [list(x) for x in rank]), ('s', like.get(i))) if v}
+        together_with[i] = rank
+    if '--check' in sys.argv:
+        check({'cites the same cases': like, 'often cited together': together_with})
     os.makedirs(OUT, exist_ok=True)
     for k, recs in shards.items():
         with open(os.path.join(OUT, k + '.js'), 'w', encoding='utf-8', newline='\n') as f:

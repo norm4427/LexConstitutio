@@ -713,8 +713,8 @@ def main():
             for it in json.load(open(p_, encoding='utf-8')).get('items', []):
                 if not it.get('u') or not it.get('t'):
                     continue
-                # Article Search / Content API hit: kept only when a distinctive party name (not "United States", a state or a
-                # generic word) is in the headline, abstract/trail text or lead; or, failing that, when the headline names the
+                # Article Search / Content API hit: kept only when the whole case name, or a distinctive word from each side (not
+                # "United States", a state or a generic word), is in the headline, abstract/trail text or lead; or, failing that, when the headline names the
                 # Supreme Court and the article is dated the day of the decision (+-1 day)
                 txt = ' '.join([it['t'], it.get('sn', ''), it.get('lead', '')])
                 dw = {w for side in (m_sd.groups() if m_sd else ()) for w in re.findall(r"[A-Z][A-Za-z'’\-]{3,}", side)
@@ -725,7 +725,7 @@ def main():
                     both = len(ws) == 2 and all(w and w.lower() not in STATES and re.search(re.escape(w), txt) for w in ws)
                     ok = got < 3 and bool(full.search(txt) or both)
                 else:
-                  ok = got < (3 if src == 'guardian' else 5) and (any(re.search(r'' + re.escape(w) + r'', txt) for w in dw)
+                  ok = got < (3 if src == 'guardian' else 5) and (bool(full.search(txt)) or (len(ws) == 2 and all(w and w in dw and re.search(r'\b' + re.escape(w) + r'\b', txt) for w in ws))
                                                                or (dd <= 1 and (dec_count.get(every[cid]['dec'], 0) <= 1 or topic_overlap(every[cid], txt) >= 2) and re.search(r'supreme court|justices|high court', it['t'], re.I)))
                 u0 = it['u'].split('?')[0].rstrip('/')
                 if not ok or u0 in have:
@@ -771,7 +771,7 @@ def main():
             if not (lo <= it['d'] <= hi):
                 continue
             txt = ' '.join([it['t'], it.get('sn', ''), it.get('lead', '')])
-            ok = bool(full.search(txt)) or (len(ws) == 2 and all(ws) and all(re.search(r'' + re.escape(w) + r'', txt) for w in ws))
+            ok = bool(full.search(txt)) or (len(ws) == 2 and all(ws) and all(re.search(r'\b' + re.escape(w) + r'\b', txt) for w in ws))
             u0 = it['u'].split('?')[0].rstrip('/')
             if ok and u0 not in have:
                 have.add(u0)
@@ -834,6 +834,7 @@ def main():
                 if o.get(k) and not m.get(k):
                     m[k] = o[k]
     print('entries kept from the previous build:', dict(n_old))
+    print('old Boston College links replaced:', bc_links.fix_web(media.values()))
     # --- write by term
     tmap = {c['id']: str(c.get('t')) for c in S}          # every case, Supreme Court Database-only ones included
     tmap.update({c['id']: str(c.get('t')) for c in pend})

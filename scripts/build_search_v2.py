@@ -373,9 +373,10 @@ def main():
         keys = set()
         if yr:
             keys.add('#y%d' % yr)
-        ck = citekey(cite)
-        if ck:
-            keys.add(ck)
+        for one in (cite, r[7] if len(r) > 7 else ''):
+            ck = citekey(one) if one else ''
+            if ck:
+                keys.add(ck)
         keys |= docketkeys(cid.split('/')[-1])
         p = parties.get(cid)
         if p:
@@ -386,7 +387,7 @@ def main():
                     people.append(c['name'])
             if people:
                 f[F_PEOPLE] = people
-        meta = ' · '.join(x for x in [cite, str(yr or ''), ('vote ' + vote) if vote else ''] if x)
+        meta = ' · '.join(x for x in [', '.join(x for x in (r[7] if len(r) > 7 else '', cite) if x), str(yr or ''), ('vote ' + vote) if vote else ''] if x)
         recs.append({'t': 'case', 'prior': prior, 'f': f, 'k': keys, 'show': [name, meta, '#/case/' + cid, 1 if flag else 0],
                      'subj': subjects.get(cid) or [], 'sort': -imp})
 

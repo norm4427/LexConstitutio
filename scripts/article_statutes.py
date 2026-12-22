@@ -7,10 +7,19 @@ model, no network. The text itself is never copied; only section keys and counts
     python scripts/article_statutes.py scan [--limit N]   # resumable; appends to data/raw/statute_art/hits.jsonl
     python scripts/article_statutes.py check [N]           # print N random article-section pairs with the citing words
     python scripts/article_statutes.py build               # writes docs/data/stat-art/ (below)
+    python scripts/article_statutes.py cfr                 # Code of Federal Regulations cites, scanned and published (below)
+    python scripts/article_statutes.py cfr --check [N]     # print N random article-regulation pairs with the citing words
+
+Regulations are matched as in the opinions (build_cfr_links.scan): a citation counts when its title and part exist in today's
+CFR, a section only when today's part has it. Results are kept in data/raw/statute_art/cfr_hits.jsonl, so a rerun reads only
+new articles (--all reads every article again).
 
 Outputs (docs/data/stat-art/, loaded by app-code.js on statute pages and by app.js on article pages)
   t-<title>.js   window.STAT_ART["42"] = {"1983": [[article id, citations, [subsections]], ...]}  most citations first
   a-<j>.js       window.STAT_ART_A["<journal>"] = {"<article id>": [["42/1983", citations], ...]}  one file per journal
+  c-<title>.json   {"p": {"50": [[article id, citations, ["50.1", ...]], ...]}, "a": {"<article id>": [title, authors, journal, year]}}
+                   per CFR part, so a part's page need not load the whole article list
+  c-articles.json  {"<article id>": [["40/50", citations, ["50.1", ...]], ...]}
   index.js       window.STAT_ART_INDEX = {"t": {"42": sections cited, ...}, "j": [journals with a file], "n": articles}
 """
 import collections, glob, json, os, random, re, sys
@@ -103,7 +112,7 @@ def build():
     A = articles()
     H = load_hits()
     os.makedirs(OUT, exist_ok=True)
-    for p in glob.glob(f'{OUT}/*.js'):
+    for p in glob.glob(f'{OUT}/*.js'):   # the regulation files (c-*.json) are written by cfr()
         os.remove(p)
     by_title = collections.defaultdict(lambda: collections.defaultdict(list))
     by_j = collections.defaultdict(dict)
@@ -128,6 +137,76 @@ def build():
           f'{len(H)} articles scanned')
 
 
+CFR_HITS = f'{RAW}/cfr_hits.jsonl'
+
+
+def cfr(again):
+    import build_cfr_links as L
+    A, parts = articles(), L.cfr_outline()
+    if sum(map(len, parts.values())) < 7000:
+        sys.exit('the CFR outline is incomplete')
+    H = {}
+    if os.path.exists(CFR_HITS) and not again:
+        for line in open(CFR_HITS, encoding='utf-8'):
+            try:
+                x = json.loads(line)
+                H[x['id']] = x['h']
+            except Exception:
+                pass
+    todo = sorted(f[:-4] for f in os.listdir(TXT) if f.endswith('.txt') and f[:-4] in A and f[:-4] not in H)
+    print(f'{len(H)} articles already scanned, {len(todo)} to scan', flush=True)
+    for i, aid in enumerate(todo, 1):
+        h = {}
+        if int(A[aid].get('y') or 9999) >= 1938:      # the CFR's first edition
+            text = open(f'{TXT}/{aid}.txt', encoding='utf-8', errors='replace').read()
+            h = {k: [n, sorted(secs)] for k, (n, secs, _) in L.scan(text, parts).items()}
+        H[aid] = h
+        if i % 2000 == 0:
+            print(f'{i}/{len(todo)}', flush=True)
+    with open(CFR_HITS + '.tmp', 'w', encoding='utf-8') as f:
+        for aid, h in H.items():
+            f.write(json.dumps({'id': aid, 'h': h}, separators=(',', ':')) + '\n')
+    os.replace(CFR_HITS + '.tmp', CFR_HITS)
+    year = lambda aid: -(A[aid].get('y') or 0)
+    s = open('site-data/articles/articles.js', encoding='utf-8').read()
+    J = {j['id']: j['name'] for j in json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['journals']}
+    secs_of, by_title, by_art = {}, collections.defaultdict(lambda: collections.defaultdict(list)), {}
+    for aid, h in H.items():
+        if aid not in A:
+            continue
+        for k, (n, secs) in h.items():
+            t, p = k.split('/')
+            if k not in secs_of:
+                secs_of[k] = L.part_sections(t, p)
+            keep = [x for x in secs if x in secs_of[k]][:12]
+            by_title[t][p].append([aid, n, keep])
+            by_art.setdefault(aid, []).append([k, n, keep])
+    for p in glob.glob(f'{OUT}/c-*.json'):
+        os.remove(p)
+    for t, ps in by_title.items():
+        o = {p: sorted(rows, key=lambda r: (-r[1], year(r[0]), r[0])) for p, rows in sorted(ps.items())}
+        ids = {r[0] for rows in o.values() for r in rows}
+        names = {i: [A[i].get('t') or '', ', '.join((A[i].get('a') or [])[:2]) + (' and others' if len(A[i].get('a') or []) > 2 else ''),
+                     J.get(A[i]['j'], ''), A[i].get('y') or ''] for i in sorted(ids)}
+        write(f'{OUT}/c-{t}.json', json.dumps({'p': o, 'a': names}, ensure_ascii=False, separators=(',', ':')))
+    for rows in by_art.values():
+        rows.sort(key=lambda x: (-x[1], x[0]))
+    write(f'{OUT}/c-articles.json', json.dumps(by_art, separators=(',', ':'), sort_keys=True))
+    print(f'{len(by_art)} of {len(H)} articles cite {sum(map(len, by_title.values()))} CFR parts in {len(by_title)} titles '
+          f'({sum(map(len, by_art.values()))} article-part pairs)')
+
+
+def cfr_check(n):
+    import build_cfr_links as L
+    parts = L.cfr_outline()
+    pairs = [(x['id'], k) for x in map(json.loads, open(CFR_HITS, encoding='utf-8')) for k in x['h']]
+    random.seed(len(pairs))
+    for aid, k in random.sample(pairs, min(n, len(pairs))):
+        text = open(f'{TXT}/{aid}.txt', encoding='utf-8', errors='replace').read()
+        m, secs, (a, b) = L.scan(text, parts)[k]
+        print(f'{aid}  {k}  x{m} {sorted(secs)[:4]}\n    {" ".join(text[max(0, a - 90):b + 50].split())}')
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
     if cmd == 'scan':
@@ -136,5 +215,9 @@ if __name__ == '__main__':
         check(int(sys.argv[2]) if len(sys.argv) > 2 else 30)
     elif cmd == 'build':
         build()
+    elif cmd == 'cfr' and '--check' in sys.argv:
+        cfr_check(int(sys.argv[-1]) if sys.argv[-1].isdigit() else 30)
+    elif cmd == 'cfr':
+        cfr('--all' in sys.argv)
     else:
         sys.exit(__doc__)

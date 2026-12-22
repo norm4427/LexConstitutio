@@ -54,3 +54,12 @@ assert.deepEqual(sectionNote(items, '106.1', re), { note: '45 FR 30955, May 9, 1
 assert.equal(sectionNote(items, '106.4', re).note, '50 FR 1, Jan. 2, 1985.');
 assert.equal(sectionNote(items, '106.9', re).note, '');
 console.log('rulemaking: ok');
+
+// dockets: one entry however many documents name it, a count only for documents that drew comments, comments linked and not copied
+const { dockets, docketHtml } = window.LexRulemaking._test;
+const dk = (id, n, open) => ({ id: 'ED-2021-OCR-0166', title: 'Title IX', supporting_documents_count: 2, supporting_documents: [{ document_id: 'ED-2021-OCR-0166-0002', title: 'Impact analysis' }], documents: [{ id, comment_count: n, comment_url: 'https://www.regulations.gov/commenton/' + id, regulations_dot_gov_open_for_comment: open }] });
+const D = dockets([{ type: 'Proposed Rule', dockets: [dk('ED-2021-OCR-0166-0001', 240203, false)] }, { type: 'Rule', dockets: [dk('ED-2021-OCR-0166-238989', null, false)] },
+  { type: 'Rule', docket_ids: ['WC Docket Nos. 23-320, 17-108'], dockets: [], regulations_dot_gov_info: { agency_id: 'FCC', comments_count: 382 } }]);
+assert.deepEqual(D.map(x => x.id), ['ED-2021-OCR-0166', '23-320', '17-108']);
+const html = docketHtml(D);
+assert.ok(html.includes('240203 comments ↗</a> on the proposal') && !html.includes('on the rule') && !html.includes('382') && !html.includes('Send a comment'));

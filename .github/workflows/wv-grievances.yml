@@ -1,0 +1,51 @@
+# Decisions of the West Virginia Public Employees Grievance Board (#/code/state-agency/wvgb): the Board's own database file, its
+# search page for later ones and the PDFs, then the reader files to R2 (bucket "opinions", agency/wvgb/). Weekly, or by hand.
+# The first download takes two runs: a run stops asking after four hours and the next goes on from its cache.
+name: West Virginia grievance decisions
+on:
+  schedule:
+    - cron: '40 11 * * 1'
+  workflow_dispatch:
+    inputs:
+      minutes: {description: 'Minutes to spend downloading (at most 240)', default: '240'}
+permissions:
+  contents: read
+concurrency:
+  group: wv-grievances
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/agency/wvgb
+          key: wvgb-${{ github.run_id }}
+          restore-keys: wvgb-
+      - name: Download
+        run: |
+          sudo apt-get update -q && sudo apt-get install -q -y poppler-utils tesseract-ocr mdbtools
+          pip install -q lxml
+          python -u scripts/wv_grievances.py --fetch --minutes ${MINUTES:-240}
+        env:
+          MINUTES: ${{ inputs.minutes }}
+      - name: Build
+        run: python -u scripts/wv_grievances.py
+        env:
+          OCR_MINUTES: 80
+      - uses: actions/cache/save@v4   # an interrupted run goes on from here
+        if: always()
+        with:
+          path: data/raw/agency/wvgb
+          key: wvgb-${{ github.run_id }}
+      - name: Upload
+        run: |
+          pip install -q boto3
+          python -u scripts/wv_grievances.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

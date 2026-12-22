@@ -39,9 +39,9 @@
     const STOP = new Set(['the', 'of', 'in', 're', 'ex', 'rel', 'a', 'an', 'and', 'et', 'al']);
     const first = party => { for (const w of party.toLowerCase().replace(/’/g, "'").split(/\s+/)) { const s = sig(w.replace(/'s$/, '')); if (s && !STOP.has(s)) return s; } return ''; };
     for (const e of ix.n) {
-      const [id, name, cit] = e;
+      const [id, name] = e;
       byId.set(id, e);
-      if (cit) {
+      for (const cit of [e[2], e[7]]) if (cit) {   // 142 S. Ct. 2228 and 597 U.S. 215
         byCite.set(cit.replace(/\s+/g, ' '), e);
         const m = /^(\d+) U\.S\. (\d+)$/.exec(cit);
         if (m) { const v = +m[1]; if (!vol.has(v)) vol.set(v, []); vol.get(v).push([+m[2], e]); }
@@ -538,7 +538,9 @@
     let tries = 0;
     const attempt = () => {
       if (window.lcRoute() !== h) return;
-      const id = decodeURIComponent(m[2]), D = window.CL_DATA;
+      let id = m[2];
+      try { id = decodeURIComponent(id); } catch (e) { return; }   // a stray "%": no such record
+      const D = window.CL_DATA;
       const rec = m[1] === 'article' ? D && D.articles.find(x => x.id === id) : m[1] === 'book' ? window.BOOKS && window.BOOKS.books.find(x => x.id === id) : window.SCOTUS && window.SCOTUS.cases.find(x => x.id === id);
       if (!rec) { if (++tries < 12) setTimeout(attempt, 400); return; }
       document.querySelectorAll('[data-zt]').forEach(n => n.remove());
@@ -609,7 +611,11 @@
     else if (seg === 'search') { const t = q.get('topic'); f = t ? 'topic-' + t : 'new-articles'; label = t ? 'this topic' : 'new articles'; }
     else if (seg === 'scotus' && !q.get('q')) { f = 'decided-cases'; label = 'newly decided cases'; }
     else if (seg === 'overruled') { f = 'overruled'; label = 'new overrulings'; }
-    else if (seg === 'author' && h.split('?')[0].split('/')[1]) { f = 'author-' + decodeURIComponent(h.split('?')[0].split('/')[1]).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); label = 'new articles by this author'; }
+    else if (seg === 'author' && h.split('?')[0].split('/')[1]) {
+      let who = h.split('?')[0].split('/')[1];
+      try { who = decodeURIComponent(who); } catch (e) { /* a stray "%": keep it as typed */ }
+      f = 'author-' + who.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); label = 'new articles by this author';
+    }
     if (!f) return;
     loadGlobal('feeds', 'FEEDS').then(F => {
       if (!F || !F.feeds.some(x => x.id === f) || document.querySelector('#app .rc-feedlink')) return;

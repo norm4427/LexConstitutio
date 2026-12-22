@@ -731,6 +731,7 @@
           ${chips.length ? '<div id="review-bar"></div>' : ''}
           ${slice.length ? `<div class="cards">${slice.map(a => card(a, hasQ ? pq : null)).join('')}</div>` : `<div class="empty"><h3>No articles found</h3><p>Try fewer keywords or remove a filter.</p></div>`}
           ${pager(results.length, page, 'search')}
+          ${hasQ ? `<p class="muted-line" style="font-size:14px;margin-top:14px">Looking for a phrase inside an article? <a href="${hashFor('search', { q: st.q, type: 'arttext' })}">Search the full texts whose license allows it</a>.</p>` : ''}
         </div>
       </div></div>`;
 
@@ -982,7 +983,7 @@
         Promise.all([articleMentions(A), articleWorksCited(A), articleRefLinks(A), artStat]).then(() => {
           if (tok !== routeToken) return;
           const e1 = document.getElementById('art-mentions'), e2 = document.getElementById('art-ftcites'), e3 = document.getElementById('art-statutes'), e4 = document.getElementById('art-oarefs'), em = document.getElementById('cit-empty');
-          if (em && e1 && e2 && e1.hidden && e2.hidden && (!e3 || e3.hidden) && (!e4 || e4.hidden)) em.hidden = false;
+          if (em && !document.querySelector('.code-art-cfr') && e1 && e2 && e1.hidden && e2.hidden && (!e3 || e3.hidden) && (!e4 || e4.hidden)) em.hidden = false;
         });
       }).catch(() => { if (wait) wait.textContent = 'Citations could not load. Open the tab again to retry.'; citDone = false; });
     }
@@ -1328,6 +1329,9 @@
     return L;
   }
   // the cases for a page that only names and cites them: the full list if it is here, else the lighter one
+  // how a case is cited: the U.S. Reports page when it is known (citUS, scripts/us_cites.py), or both that and the S. Ct. one
+  const usCit = c => /^\d+ U\.S\. \d+$/.test(c.citUS || '') ? c.citUS : c.cit || '';
+  const bothCits = c => [...new Set([usCit(c), c.cit])].filter(Boolean).join(', ');
   const caseNames = () => window.SCOTUS ? loadData('scotus', 'SCOTUS') : loadData('scotus-lite', 'SCOTUS_LITE');
   /* Cases added from the Supreme Court Database (s: 1, scripts/add_scdb_cases.py) carry only the citation; the
      Library of Congress U.S. Reports PDF (vols. 1-576) and Justia links follow from it, as in build_extras.pl. */
@@ -1491,7 +1495,7 @@
       if (!skipTag && st.tag && !(c.tg || []).includes(st.tag)) return false;
       if (!skipTag && st.sub && !(CT[c.id] || []).some(x => x[0] === st.sub)) return false;
       if (pq.terms.length || pq.phrases.length) {
-        const hay = (c.n + ' ' + (c.q || '') + ' ' + (c.ds || '') + ' ' + (c.h || '') + ' ' + (c.d || '') + ' ' + (c.cit || '')).toLowerCase();
+        const hay = (c.n + ' ' + (c.q || '') + ' ' + (c.ds || '') + ' ' + (c.h || '') + ' ' + (c.d || '') + ' ' + bothCits(c)).toLowerCase();
         if (!pq.terms.every(t => hay.includes(t)) || !pq.phrases.every(p => hay.includes(p))) return false;
       }
       return true;
@@ -1559,7 +1563,7 @@
   function caseCard(c, m) {
     const summary = c.ds || c.h || c.q || '';
     return `<article class="card case-card">${window.LexCasebooks ? LexCasebooks.quickBtn(c) : ''}
-      <div class="card-meta">${c.cit ? `<span class="jn">${esc(c.cit)}</span>` : ''}${c.dec ? `<span>Decided ${esc(fmtDate(c.dec))}</span>` : `<span>Term ${esc(c.t)}</span>`}${c.d ? `<span>No. ${esc(c.d)}</span>` : ''}${m ? `<span class="cites" title="${esc(impactTitle(m))}">${citeIcon}${fmt(m[2])}</span>` : ''}</div>
+      <div class="card-meta">${usCit(c) ? `<span class="jn">${esc(usCit(c))}</span>` : ''}${c.dec ? `<span>Decided ${esc(fmtDate(c.dec))}</span>` : `<span>Term ${esc(c.t)}</span>`}${c.d ? `<span>No. ${esc(c.d)}</span>` : ''}${m ? `<span class="cites" title="${esc(impactTitle(m))}">${citeIcon}${fmt(m[2])}</span>` : ''}</div>
       <h3><a href="#/case/${esc(c.id)}">${esc(c.n)}</a></h3>
       ${summary ? `<p class="abs">${esc(summary)}</p>` : ''}
       <div class="tags">${hasArgAudio(c) ? '<span class="tag tag-audio">▶ Argument audio</span>' : ''}${c.pdf ? '<span class="tag">Opinion PDF</span>' : ''}${c.tr ? '<span class="tag">Transcript PDF</span>' : ''}${(c.tg || []).slice(0, 3).map(t => `<a class="tag" href="${hashFor('scotus', { tag: t })}">${esc(topicById[t]?.name || t)}</a>`).join('')}</div>
@@ -1632,7 +1636,7 @@
   function mountOpinionAssignments(el, K, today) {
     if (!el || !K || !K.sittings || !K.sittings.length) return;
     el.innerHTML = `<div class="section-head"><div><h2 style="font-size:26px">Who may be writing each opinion</h2><p>Per-sitting tally of decided majority authors and justices with no majority opinion from that sitting yet.</p></div></div><div class="loading" role="status"><span class="spinner"></span> Checking decided cases and votes…</div>`;
-    Promise.all([loadData('scotus', 'SCOTUS'), loadData('votes', 'VOTES'), loadData('justices', 'JUSTICES')]).then(([S, V, J]) => {
+    Promise.all([caseNames(), loadData('votes', 'VOTES'), loadData('justices', 'JUSTICES')]).then(([S, V, J]) => {
       if (!el.isConnected) return;
       const byDkPending = new Map((K.cases || []).map(e => [e.d, e]));
       const byDkDecided = new Map((S.cases || []).filter(c => String(c.t) === String(K.term) && c.d).map(c => [c.d, c]));
@@ -1753,13 +1757,13 @@
     return [...out.values()];
   }
   function precedentItem(x) {
-    return `<li><a class="t" href="#/case/${esc(x.id)}">${esc(x.n)}</a><div class="m">${x.cit ? esc(x.cit) + ' · ' : ''}${x.y || x.t || ''}</div></li>`;
+    return `<li><a class="t" href="#/case/${esc(x.id)}">${esc(x.n)}</a><div class="m">${usCit(x) ? esc(usCit(x)) + ' · ' : ''}${x.y || x.t || ''}</div></li>`;
   }
 
   function viewCase(id, params, fullList) {
     if (!window.SCOTUS && !fullList) return viewCaseLite(id, params);
     const full = window.SCOTUS && window.DOCKET && window.CASE_IMPACT;
-    withData([['scotus', 'SCOTUS'], ['docket', 'DOCKET'], ['case_impact', 'CASE_IMPACT']], (S, K, I) => {
+    withData([window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['docket', 'DOCKET'], ['case_impact', 'CASE_IMPACT']], (S, K, I) => {
       // the Authorities index is optional: the case page renders without it
       const tk = routeToken;
       Promise.all([loadData('auth-index', 'AUTH_INDEX').catch(() => null), loadData('parties-index', 'PARTIES_INDEX').catch(() => null), loadData('op-index', 'OPINION_INDEX').catch(() => null)])
@@ -1826,7 +1830,7 @@
       <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a>${c.y ? `<span>/</span><a href="${hashFor('scotus', { era })}">${c.y}</a>` : ''}</div>
         <h1>${esc(c.n)}</h1>
-        <div class="publine">${c.cit ? esc(c.cit) + ' · ' : ''}Decided ${esc(fmtDate(c.dec))}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}</div>
+        <div class="publine">${bothCits(c) ? esc(bothCits(c)) + ' · ' : ''}Decided ${esc(fmtDate(c.dec))}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}</div>
         <div class="case-acts"></div>
         <div class="subtabs case-tabs"><a class="on" aria-current="page">${tab ? 'Loading' : 'Overview'}</a><span class="muted-line" style="font-size:13px;padding:6px 10px"><span class="spinner sm"></span> Loading the rest of the case page…</span></div>
         ${tab ? '' : `${c.ds ? `<div class="abstract plain">${esc(c.ds)}</div>` : ''}
@@ -1840,7 +1844,7 @@
       </div>
       <aside${tab ? ' hidden' : ''}>
         <div class="panel"><h4>Details</h4><dl class="kv">
-          ${c.cit ? `<dt>Citation</dt><dd>${esc(c.cit)}</dd>` : ''}
+          ${c.cit ? `<dt>Citation</dt><dd>${esc(bothCits(c))}</dd>` : ''}
           <dt>Term</dt><dd>${esc(c.t)}</dd>
           ${c.d ? `<dt>Docket</dt><dd>${esc(c.d)}</dd>` : ''}
           <dt>Decided</dt><dd>${esc(fmtDate(c.dec))}</dd>
@@ -2204,7 +2208,7 @@
   const OV_DOT = { r: ['Overruled', 'Overruled by a later Supreme Court decision'], p: ['Overruled in part', 'Overruled in part by a later Supreme Court decision'], d: ['Repudiated, not expressly overruled', 'Later decisions repudiated or abandoned it without expressly overruling it'] };
   const ovDot = k => `<span class="lcf lcf-${k}" role="img" tabindex="0" aria-label="${esc(OV_DOT[k][0])}" title="${esc(OV_DOT[k][1])}"></span>`;
   function viewIssue(key, params) {   // lists of cases by Supreme Court Database issue (chips on case pages; app-citator.js)
-    withData([['issues', 'ISSUES'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (ISS, S, I) => {
+    withData([['issues', 'ISSUES'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (ISS, S, I) => {
       caseMap(S);
       if (window.LexCitator) LexCitator.renderIssue(app, key, params, S, I, ISS, caseById); else viewNotFound();
     });
@@ -2260,7 +2264,7 @@
         ${(O.rep || []).length ? `<div class="ov-rep"><h2>Repudiated or abandoned, not formally overruled</h2>
           <p class="muted-line">${O.rep.length} decisions that the Constitution Annotated, or a later opinion of the Court in its own words, describes as repudiated, abandoned, disavowed or no longer good law, without listing them as overruled. Each quotation is from the Constitution Annotated unless a later opinion is named as its source; this is the Court’s treatment as that source describes it, not a ruling on whether the decision can still be cited.</p>
           <ul class="mini-list">${O.rep.map(r => `<li>${r.k.startsWith('Overruled') ? ovDot('r') : ovDot('d')}<span class="ov-rep-k">${esc(r.k)}</span> ${ovCase(r.c)}${r.p ? ' <span class="ov-part">in part</span>' : ''}${r.by.length ? `<div class="m">By ${r.by.map(ovCase).join('; ')}</div>` : ''}<div class="m"><q>${esc(r.q)}</q>${r.s ? ` (${ovCase(r.s)})` : ''}</div></li>`).join('')}</ul></div>` : ''}
-        ${flagged.length ? `<details class="ov-flag"><summary>${flagged.length} decisions the Supreme Court Database codes as altering precedent, with no overruled case named in the source tables</summary><ul class="mini-list">${flagged.map(c => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${esc(c.cit || '')}${c.dec ? ' · ' + esc(c.dec.slice(0, 4)) : ''}</div></li>`).join('')}</ul></details>` : ''}
+        ${flagged.length ? `<details class="ov-flag"><summary>${flagged.length} decisions the Supreme Court Database codes as altering precedent, with no overruled case named in the source tables</summary><ul class="mini-list">${flagged.map(c => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${esc(usCit(c))}${c.dec ? ' · ' + esc(c.dec.slice(0, 4)) : ''}</div></li>`).join('')}</ul></details>` : ''}
         <div class="ov-src"><h2>Sources</h2>
           <p>Pairs: the Congress.gov <a href="https://constitution.congress.gov/resources/decisions-overruled/" target="_blank" rel="noopener">Constitution Annotated, Table of Supreme Court Decisions Overruled by Subsequent Decisions</a> (Congressional Research Service, a U.S. government work in the public domain; read from the 2022 GPO edition on <a href="https://www.govinfo.gov/app/collection/conan" target="_blank" rel="noopener">GovInfo</a>, so it runs through June 2022 and covers constitutional decisions only), merged with Wikipedia’s <a href="https://en.wikipedia.org/wiki/List_of_overruled_United_States_Supreme_Court_decisions" target="_blank" rel="noopener">List of overruled United States Supreme Court decisions</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>; names, citations and topic headings only), which adds statutory and recent overrulings.</p>
           <p>Cross-check: ${fmt(O.cross.both)} of the overruling decisions are coded “precedent altered” in the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener">Supreme Court Database</a>; ${fmt(O.cross.flagged)} coded decisions name no overruled case in the source tables, and ${fmt(O.cross.notflag)} overruling decisions are not coded. Opinion text: the Caselaw Access Project (Harvard Law School Library) and the Court’s own opinions. ${O.cross.unmatched} pairs name a decision without a dedicated case page on this site; they are listed as text. Updated ${esc(O.gen)}.</p></div>
@@ -2284,7 +2288,7 @@
       <p class="attrib" style="margin-top:28px">Portraits from Wikimedia Commons (credited on each justice's page). Names and dates from Wikipedia's list of justices.</p>
     </div></div>`;
   }
-  function viewJustice(id) { withData([['justices', 'JUSTICES'], ['votes', 'VOTES'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (J, V, S, I) => renderJustice(J, V, S, I, id)); }
+  function viewJustice(id) { withData([['justices', 'JUSTICES'], ['votes', 'VOTES'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (J, V, S, I) => renderJustice(J, V, S, I, id)); }
   /* appointment, education and career facts (scripts/justices_facts.py: Federal Judicial Center and senate.gov) */
   function apptLine(r) {
     const bits = [r.recess ? `recess appointment ${fmtDate(r.recess)}` : '', r.nom ? `nominated ${fmtDate(r.nom)}` : '',
@@ -2317,7 +2321,7 @@
     const rank = arr => arr.filter(cid => caseById.get(cid)).sort((a, b) => (n(b) - n(a)) || ((I.c[b] || [0])[0] - (I.c[a] || [0])[0]));
     const item = cid => {
       const c = caseById.get(cid), m = I.c[cid];
-      return `<li><a class="t" href="#/case/${esc(cid)}">${esc(c.n)}</a><div class="m">${esc(c.cit || '')}${c.y ? ' · ' + esc(c.y) : ''}${m ? ` · <span title="${esc(impactTitle(m))}">${fmt(m[2])} later Supreme Court citations</span>` : ''}</div></li>`;
+      return `<li><a class="t" href="#/case/${esc(cid)}">${esc(c.n)}</a><div class="m">${esc(usCit(c))}${c.y ? ' · ' + esc(c.y) : ''}${m ? ` · <span title="${esc(impactTitle(m))}">${fmt(m[2])} later Supreme Court citations</span>` : ''}</div></li>`;
     };
     const maj = rank(wrote.maj), dis = rank(wrote.dis);
     app.innerHTML = `<div class="fade-in">
@@ -2495,7 +2499,7 @@
       <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a>${pend ? '<span>/</span><a href="#/docket">Current docket</a>' : c.y ? `<span>/</span><a href="${hashFor('scotus', { era: (ERAS.find(e => c.y >= e.from && c.y < e.to) || {}).id })}">${c.y}</a>` : ''}</div>
         <h1>${esc(c.n)}</h1>
-        <div class="publine">${c.cit ? esc(c.cit) + ' · ' : ''}${c.dec ? 'Decided ' + esc(fmtDate(c.dec)) : 'October Term ' + esc(c.t)}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}${pend && pend.lower ? ' · from the ' + esc(pend.lower) : ''}</div>
+        <div class="publine">${bothCits(c) ? esc(bothCits(c)) + ' · ' : ''}${c.dec ? 'Decided ' + esc(fmtDate(c.dec)) : 'October Term ' + esc(c.t)}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}${pend && pend.lower ? ' · from the ' + esc(pend.lower) : ''}</div>
         <div class="case-acts"><div id="case-cb" class="cb-case-row"></div><div id="case-cite"></div></div>
         <div id="case-overruled"></div>
         <div id="case-override"></div>
@@ -2559,7 +2563,7 @@
       </div>
       <aside id="case-aside"${tab ? ' hidden' : ''}>
         <div class="panel"><h4>Details</h4><dl class="kv">
-          ${c.cit ? `<dt>Citation</dt><dd>${esc(c.cit)}</dd>` : ''}
+          ${c.cit ? `<dt>Citation</dt><dd>${esc(bothCits(c))}</dd>` : ''}
           <dt>Term</dt><dd>${esc(c.t)}</dd>
           ${c.d ? `<dt>Docket</dt><dd>${esc(c.d)}</dd>` : ''}
           ${c.dec ? `<dt>Decided</dt><dd>${esc(fmtDate(c.dec))}</dd>` : ''}
@@ -2589,12 +2593,12 @@
     }
     // "Copy citation" in Bluebook form (app-bluebook.js); a selection in the Opinion tab adds a pin cite. When the case list
     // has no U.S. Reports cite yet, the opinion file's cite (preliminary print) is used once it loads.
-    let usCite = '';
+    let usCite = usCit(c);
     const citeFor = (pin, rep) => window.LexCite && LexCite.scotus(c, { pin, cite: rep || usCite });
     if (window.LexCite) {
       if (window.LexCite.pinSource) LexCite.pinSource = null;
       LexCite.button(document.getElementById('case-cite'), pin => citeFor(pin));
-      if (!/^\d+ U\.S\. \d+$/.test(c.cit || '') && hasOp) {
+      if (!/^\d+ U\.S\. \d+$/.test(usCite) && hasOp) {
         const tk = routeToken;
         window.LC_OPINION.cite(c.id, { loadScriptOnce }).then(x => {
           if (tk !== routeToken || !/^\d+ U\.S\. \d+$/.test(x)) return;
@@ -3321,7 +3325,7 @@
           ${w.v.length ? `<section class="syl-sec"><h2>Watch</h2><div class="vgrid syl-vgrid">${w.v.map(v => `<button class="vtile" data-video="${esc(v.id)}" data-title="${esc(v.t)}" data-ch="${esc(v.ch || '')}" aria-label="Play ${esc(cleanTitle(v.t))}">${videoThumb({ t: v.t, ch: v.ch || '', len: v.len || '' }, icon)}</button>`).join('')}</div></section>` : ''}
           ${reads.length ? `<section class="syl-sec"><h2>Textbook</h2><ul class="syl-reads">${reads.map(r => `<li><a class="syl-rc" href="#/book/${esc(r.b.id)}" tabindex="-1" aria-hidden="true">${bookCover(r.b, 'sm')}</a><div><span class="syl-rk">Read</span><p class="syl-ch">${esc(r.ch)}</p><a class="syl-rb" href="#/book/${esc(r.b.id)}">${esc(r.b.title)}</a><span class="syl-ra">${esc(r.b.authors.join(', '))}</span></div></li>`).join('')}</ul></section>` : ''}
           ${(w.p || []).length ? `<section class="syl-sec"><h2>Primary sources</h2><p class="syl-note">Founding-era and historical texts, each opened in the site’s reader at the assigned section.</p><ol class="syl-cases syl-prims">${w.p.map(x => `<li><a href="#/${esc(x.h)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></a>${x.n ? `<p class="syl-pn-note">${esc(x.n)}</p>` : ''}${sylClauses(x)}</li>`).join('')}</ol>${w.p.some(x => x.cl) ? `<p class="attrib">Clause links: “Informs” names the clauses of the Constitution a text is tied to, each with its basis. The tie is drawn from the document listings in <i>The Founders’ Constitution</i> (Philip B. Kurland and Ralph Lerner, eds., University of Chicago Press and Liberty Fund), which is not free to reuse, so it is linked, not copied, and from the public-domain <i>Constitution Annotated</i> (Congressional Research Service).</p>` : ''}</section>` : ''}
-          ${cases.length ? `<section class="syl-sec"><h2>Cases</h2><ol class="syl-cases">${cases.map(c => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b><span>${[c.cit, String(c.y || '').slice(0, 4)].filter(Boolean).map(esc).join(' · ')}</span></a></li>`).join('')}</ol></section>` : ''}
+          ${cases.length ? `<section class="syl-sec"><h2>Cases</h2><ol class="syl-cases">${cases.map(c => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b><span>${[usCit(c), String(c.y || '').slice(0, 4)].filter(Boolean).map(esc).join(' · ')}</span></a></li>`).join('')}</ol></section>` : ''}
           ${classics.length ? `<section class="syl-sec"><h2>Classic readings</h2><p class="syl-note">Foundational, widely cited articles on this week’s topic.</p><div class="cards">${classics.map(a => card(a)).join('')}</div></section>` : ''}
           ${arts.length ? `<section class="syl-sec"><h2>${classics.length ? 'More articles' : 'Articles'}</h2><div class="cards">${arts.map(a => card(a)).join('')}</div></section>` : ''}
           <section class="syl-sec syl-fc" data-fc="${n}"><h2>Flashcards for this week</h2><p class="syl-note">Loading the cards…</p></section>
@@ -3646,7 +3650,7 @@
     education: 'Education', health: 'Health', tech: 'Technology & Communications', ip: 'Intellectual Property' };
   const statTagName = t => STAT_TAGS[t] || topicById[t]?.name || t;
   function viewStatutes(id, params) {
-    withData([['statutes', 'STATUTES'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (ST, S, I) => {
+    withData([['statutes', 'STATUTES'], id || window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (ST, S, I) => {
       caseMap(S);
       if (id) return renderStatutePage(ST, decodeURIComponent(id), I, params);
       renderStatuteIndex(ST, params);
@@ -3718,7 +3722,7 @@
         <div id="st-landmark-leghist"></div>
         <h2>Notes of decisions <small>(${fmt(cs.length)} Supreme Court cases)</small></h2>
         ${cs.length ? `<p class="muted-line" style="margin-top:-6px">Ranked by later citations. ${s.coded ? `${fmt(s.coded)} turned on this statute according to the Supreme Court Database; the rest name it in their summaries.` : 'Cases whose summaries name this statute.'}</p>
-          <ul class="stat-cases">${shown.map(c => { const m = I.c[c.id]; return `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a>${c.ds ? `<p>${esc(c.ds.length > 220 ? c.ds.slice(0, 220).replace(/\s+\S*$/, '') + '…' : c.ds)}</p>` : ''}${m ? `<em>${fmt(m[2])} later citations</em>` : ''}</li>`; }).join('')}</ul>
+          <ul class="stat-cases">${shown.map(c => { const m = I.c[c.id]; return `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(usCit(c))}${c.y ? ` (${c.y})` : ''}</span></a>${c.ds ? `<p>${esc(c.ds.length > 220 ? c.ds.slice(0, 220).replace(/\s+\S*$/, '') + '…' : c.ds)}</p>` : ''}${m ? `<em>${fmt(m[2])} later citations</em>` : ''}</li>`; }).join('')}</ul>
           ${!all && cs.length > 25 ? `<a class="btn btn-ghost" href="${hashFor('statutes/' + s.id, { all: 1 })}">Show all ${fmt(cs.length)} cases</a>` : ''}` : '<p class="muted-line">No indexed cases name this statute.</p>'}
         <div id="stat-opn"></div>
       </div>
@@ -3759,7 +3763,7 @@
       if (!host || !rows.length) return;
       host.innerHTML = `<h3>Also naming this statute in the opinion <small>(${fmt(rows.length)} more Supreme Court cases)</small></h3>
         <p class="muted-line">Found by reading the opinion text: the majority opinion names the statute at least twice. Ranked by how often it does.</p>
-        <ul class="stat-cases">${rows.slice(0, 15).map(([c, k]) => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(c.cit || '')}${c.y ? ` (${c.y})` : ''}</span></a><em>names it ${k} times</em></li>`).join('')}</ul>`;
+        <ul class="stat-cases">${rows.slice(0, 15).map(([c, k]) => `<li><a href="#/case/${esc(c.id)}"><b>${esc(c.n)}</b> <span>${esc(usCit(c))}${c.y ? ` (${c.y})` : ''}</span></a><em>names it ${k} times</em></li>`).join('')}</ul>`;
     }).catch(() => {});
     // pre-1994 GovInfo legislative history links (Public Papers, Statutes at Large, Serial Set finding aid)
     loadData('landmark-leghist', 'LANDMARK_LEGHIST').then(LH => {
@@ -5538,7 +5542,7 @@
       <p><a href="#/pages">All pages</a> · <a href="#/">Home</a></p></div>`;
     const m = /(\d{1,3})[^\d]{0,3}u\.?[^\d]?s\.?[^\d]{0,3}(\d{1,4})\b/i.exec(path);
     if (m) caseNames().then(S => {
-      const cit = `${+m[1]} U.S. ${+m[2]}`, hits = S.cases.filter(c => c.cit === cit).slice(0, 3), el = document.getElementById('nf-case');
+      const cit = `${+m[1]} U.S. ${+m[2]}`, hits = S.cases.filter(c => c.cit === cit || c.citUS === cit).slice(0, 3), el = document.getElementById('nf-case');
       if (tk === routeToken && el && hits.length) el.innerHTML = `<p>${cit} is ${hits.map(c => `<a href="#/case/${esc(c.id)}">${esc(c.n)}</a>${c.y ? ` (${c.y})` : ''}`).join(' or ')}.</p>`;
     }).catch(() => {});
   }
@@ -5568,7 +5572,9 @@
     // record without fetching a document, including via Back and Forward.
     const current = window.lcRoute();
     const raw = current.replace(/^#\/?/, '');
-    const [path, qs] = raw.split('?');
+    let [path, qs] = raw.split('?');
+    // a stray "%" in the address (#/author/50%) would make every decodeURIComponent below, and in the app-*.js views, throw
+    try { decodeURIComponent(path); } catch (e) { path = path.replace(/%/g, '%25'); }
     // Legacy links sometimes encode the separator inside a case ID.
     const cleanPath = path.replace(/^(case\/[\w.-]+)%2f/i, '$1/');
     const record = /^(?:case\/[\w.-]+\/[\w.-]+|(?:article|statutes|doctrines)\/[\w.-]+)$/.test(cleanPath);
@@ -5592,7 +5598,7 @@
     const seg = path.split('/');
     if (seg[0] === 'article' && MOVED_ARTICLES[seg[1]]) { location.replace('#/article/' + MOVED_ARTICLES[seg[1]]); return; }
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', 'research-guides': 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', 'federal-claims': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', 'research-guides': 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     syncNavCurrent(location.hash || '#/', navKey);
     document.querySelectorAll('audio').forEach(a => a.pause());
@@ -5681,6 +5687,7 @@
         return;
       }
       case 'state-courts': case 'state-court': { const tk = routeToken; loadScriptOnce('app-state-courts.js').then(() => { if (tk === routeToken) window.LexStateCourts.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'federal-claims': { const tk = routeToken; loadScriptOnce('app-agency-text.js').then(() => { if (tk === routeToken) window.LexFederalClaims(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'docket': viewDocket(params); break;
       case 'petitions': { const tk = routeToken; loadScriptOnce('app-petitions.js').then(() => { if (tk === routeToken) window.LexPetitions.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'arguments': { const tk = routeToken; loadScriptOnce('app-argument.js').then(() => { if (tk === routeToken) window.LexArgument.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
@@ -5970,7 +5977,7 @@
       const a = articles.find(x => x.pdf === u || x.oa === u);
       if (a) return plainCite(a).replace(/\.$/, '');
       const c = caseById && [...caseById.values()].find(x => x.pdf === u);
-      return c ? [c.n, c.cit].filter(Boolean).join(', ') : t;
+      return c ? [c.n, usCit(c)].filter(Boolean).join(', ') : t;
     };
     function qShow() {
       const sel = getSelection();
@@ -6096,7 +6103,11 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { review, articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  // fills [data-cites="fr/2024-08988"] in a list with how many court decisions cite that record
+  function citeCounts(el) {
+    if (el && el.querySelector('[data-cites]:empty')) loadScriptOnce(window.lcUrl('app-admin-search.js')).then(() => window.LexAdmin.badges(el)).catch(() => {});
+  }
+  window.LexCore = { usCit, citeCounts, review, articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.menuAt(navKey, h)?.[1] || h;

@@ -53,6 +53,8 @@ def stage(src, dst):
             with open(b + '.part', 'wb') as f:
                 f.write(data)
             os.replace(b + '.part', b)
+            st = os.stat(a)
+            os.utime(b, ns=(st.st_atime_ns, st.st_mtime_ns))   # keep the shard's own age: --update below compares it with the copy on R2
             n += 1
     return n
 
@@ -69,8 +71,12 @@ def main(parts=None):
             print(f'{p}: {stage(src, dst)} files gzipped', flush=True)
             if not os.path.isdir(dst):   # nothing built (a small new court has no citing lists yet)
                 continue
-            # opinion shards are also repaired on GitHub Actions (opinion-text.yml): never put an older copy back over a newer one
-            newer = ['--update'] if p == 'scotus-op' else ['--checksum']
+            # opinion shards are also repaired or built on GitHub Actions (opinion-text.yml, circuit-refresh.yml, state-courts.yml):
+            # never put an older copy back over a newer one. For the two big sets the upload time in the bucket listing is the
+            # copy's age, so rclone needs no request per file (and does not rewrite an
+            # identical file just to change its date).
+            newer = {'scotus-op': ['--update'], 'circuit': ['--update', '--use-server-modtime', '--no-update-modtime'],
+                     'state': ['--update', '--use-server-modtime', '--no-update-modtime']}.get(p, ['--checksum'])
             subprocess.run([RCLONE, 'copy', dst, remote, '--include', '*.js', *newer, *FLAGS,
                             '--header-upload', 'Content-Encoding: gzip',
                             '--header-upload', 'Content-Type: application/javascript; charset=utf-8'], check=True)

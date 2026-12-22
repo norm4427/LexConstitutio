@@ -60,6 +60,25 @@ def run(cmd, check=True):
     return r
 
 
+failed = []   # steps that did not finish; the run ends with exit code 1 when there are any, after publishing what did work
+
+
+def step(script, outputs, *args):
+    """Run one builder. If it fails, its files go back to the published copies, so half-built data is never committed."""
+    r = run([sys.executable, 'scripts/' + script, *args], check=False)
+    if r.returncode:
+        failed.append(script)
+        for p in outputs:   # one at a time: git refuses the whole list when one path is not tracked
+            run(['git', 'checkout', '--', p], check=False)
+    return r
+
+
+def finish():
+    if failed:
+        say('FAILED STEPS:', ', '.join(dict.fromkeys(failed)))
+    sys.exit(1 if failed else 0)
+
+
 def fetch(url, path):
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
@@ -78,7 +97,9 @@ def load_js(path):
 
 
 def save_js(path, head, data):
-    open(path, 'w', encoding='utf-8', newline='').write(head + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';')
+    with open(path + '.part', 'w', encoding='utf-8', newline='') as f:
+        f.write(head + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';')
+    os.replace(path + '.part', path)
 
 
 def digest(path):
@@ -209,10 +230,13 @@ for t in TERMS:
         cid, dkt = m.group(1), (c.get('docket_number') or '').lower()
         ev = {e['event']: e['dates'][-1] for e in c.get('timeline') or [] if e and e.get('dates')}
         s = slip.get(dkt)
-        dec = datetime.datetime.fromtimestamp(ev['Decided'], datetime.timezone.utc).date().isoformat() if ev.get('Decided') else (s or {}).get('dec')
+        dec = datetime.datetime.fromtimestamp(ev['Decided'], datetime.timezone.utc).date().isoformat() if ev.get('Decided') else None
+        dec = (s or {}).get('dec') or dec   # the Court's own date first: Oyez had Trump v. Slaughter a month late
         old = by_id.get(cid)
-        if old:   # fill what a later run can now supply; never overwrite
+        if old:   # fill what a later run can now supply; never overwrite, except a date the Court's own list contradicts
             ch = [k for k, v in (('dec', dec), ('pdf', s and s['pdf']), ('h', s and s['h']), ('tr', tr.get(dkt))) if v and not old.get(k)]
+            if s and s['dec'] and old.get('dec') and old['dec'] != s['dec']:
+                ch.append('dec')
             for k in ch:
                 old[k] = {'dec': dec, 'pdf': s and s['pdf'], 'h': s and s['h'], 'tr': tr.get(dkt)}[k]
             if 'dec' in ch:
@@ -261,7 +285,7 @@ FORECASTS = ['data/forecasts', 'docs/data/forecasts.js']
 
 
 def run_forecasts():
-    r = run([sys.executable, 'scripts/forecasts.py'], check=False)
+    r = step('forecasts.py', FORECASTS)
     say('  forecasts.py:', ' | '.join(r.stdout.strip().splitlines()[-2:]) if r.returncode == 0 else 'FAILED ' + (r.stderr or r.stdout).strip()[-300:])
     return bool(run(['git', 'status', '--porcelain', '--'] + FORECASTS).stdout.strip())
 
@@ -276,7 +300,7 @@ def emergency_files():
 
 
 def run_emergency():
-    r = run([sys.executable, 'scripts/emergency_fetch.py'], check=False)
+    r = step('emergency_fetch.py', emergency_files())
     say('  emergency_fetch.py:', ' | '.join(r.stdout.strip().splitlines()[-2:]) if r.returncode == 0 else 'FAILED ' + (r.stderr or r.stdout).strip()[-300:])
     return os.path.exists(EMERGENCY) and bool(run(['git', 'status', '--porcelain', '--'] + emergency_files()).stdout.strip())
 
@@ -295,7 +319,7 @@ def run_certwatch():
     if not os.path.exists('data/raw/certwatch/state.json') or os.environ.get('LC_CERTWATCH_READY') == '0':   # 0: the GitHub Actions walk is unfinished
         say('  cert_watch.py: first walk not run yet; skipped')
         return False
-    r = run([sys.executable, 'scripts/cert_watch.py', '--daily'], check=False)
+    r = step('cert_watch.py', certwatch_files(), '--daily')
     say('  cert_watch.py:', ' | '.join(r.stdout.strip().splitlines()[-2:]) if r.returncode == 0 else 'FAILED ' + (r.stderr or r.stdout).strip()[-300:])
     return bool(run(['git', 'status', '--porcelain', '--'] + certwatch_files()).stdout.strip())
 
@@ -336,18 +360,26 @@ if _cg2:
 op_changed = run_opinions()
 if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed:
     say('RESULT: no changes; nothing committed')
-    sys.exit(0)
+    finish()
 derived = []
 if digest(SCOTUS) != before[SCOTUS]:   # new decisions: refresh the Atom feeds and open-data downloads that list them (README: build_feeds.py, build_downloads.py)
     # build_votes.py first: each new opinion's lineup (who joined, wrote, dissented) comes from its PDF, then Oyez
     # then the doctrine pages' lists (build_doctrines.py; a new decision keeps the doctrines matched to it at grant, from
     # data/pending_doctrines.json or the question presented) and the case and article pages' Doctrines panels, before the
     # feeds, whose doctrine feeds and follow alerts read the full lists
-    for sc in ('build_votes.py', 'build_doctrines.py', 'build_case_doctrines.py', 'build_article_doctrines.py', 'build_feeds.py', 'build_downloads.py', 'build_author_forecast.py'):
-        r = run([sys.executable, 'scripts/' + sc], check=False)
+    for sc, out in (('build_votes.py', ['docs/data/votes.js']),
+                    ('build_doctrines.py', ['docs/data/doctrines.js', 'docs/data/doctrines-index.js', 'docs/data/doctrine-lists']),
+                    ('build_case_doctrines.py', ['docs/data/case-doctrines']),
+                    ('build_article_doctrines.py', ['docs/data/art-doctrines']),
+                    ('build_feeds.py', ['docs/feeds', 'docs/data/feeds.js', 'docs/data/follow']),
+                    ('build_downloads.py', ['docs/downloads', 'docs/data/downloads.js']),
+                    ('build_author_forecast.py', ['docs/data/authors.js'])):
+        r = step(sc, out)
+        if r.returncode:
+            say(f'  {sc}: FAILED, published files kept:', (r.stderr or r.stdout).strip()[-300:])
+            continue
         say(f'  {sc}:', ' | '.join(r.stdout.strip().splitlines()[-4:]) if sc == 'build_votes.py' else (r.stdout.strip().splitlines() or [''])[-1])
-    derived = ['docs/data/votes.js', 'docs/data/doctrines.js', 'docs/data/doctrines-index.js', 'docs/data/doctrine-lists',
-               'docs/data/case-doctrines', 'docs/data/art-doctrines', 'docs/feeds', 'docs/downloads', 'docs/data/feeds.js', 'docs/data/follow', 'docs/data/downloads.js', 'docs/data/authors.js']
+        derived += out
     vs = open('docs/data/votes.js', encoding='utf-8').read()
     vc = json.loads(vs[vs.index('=') + 1:].rstrip().rstrip(';'))['c']
     novote = [c['n'] for c in S['cases'] if c.get('dec', '') >= str(datetime.date.today() - datetime.timedelta(days=365)) and c['id'] not in vc]
@@ -361,7 +393,8 @@ if changed or cw_changed:
     if SCOTUS in changed and 'build_case_index.py' not in steps:
         say('  no Oyez cache: caseindex.js not rebuilt, so new decisions stay out of search')
     for sc in steps:
-        r = run([sys.executable, 'scripts/' + sc], check=False)
+        r = step(sc, ['docs/data/caseindex.js', 'docs/data/casesum'] if sc == 'build_case_index.py'
+                 else ['docs/case', 'docs/sitemaps', 'docs/sitemap.xml'] if sc == 'build_seo.py' else ['docs/data/sx'])
         say(f'  {sc}:', 'FAILED ' + r.stderr.strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
         if r.returncode:
             break
@@ -369,33 +402,36 @@ if changed or cw_changed:
                     else ['docs/case', 'docs/sitemaps', 'docs/sitemap.xml'] if sc == 'build_seo.py' else ['docs/data/sx'])   # build_seo.py: static case pages for search engines
     # the MCP server's case search (scripts/build_mcp_data.py, workers/mcp) is built from caseindex.js
     if 'docs/data/caseindex.js' in derived:
-        r = run([sys.executable, 'scripts/build_mcp_data.py'], check=False)
+        r = step('build_mcp_data.py', ['docs/data/mcp'])
         say('  build_mcp_data.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
         if not r.returncode:
             derived.append('docs/data/mcp')
 # small per-case files (scripts/build_case_shards.py): a case page's header and Overview show before scotus.js arrives
 if SCOTUS in changed:
-    r = run([sys.executable, 'scripts/build_case_shards.py'], check=False)
+    r = step('build_case_shards.py', ['docs/data/case', 'docs/data/scotus-lite.js', 'docs/data/scotus-first.js'])
     say('  build_case_shards.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
     if not r.returncode:
         derived += ['docs/data/case', 'docs/data/scotus-lite.js', 'docs/data/scotus-first.js']
 # pending cases by doctrine and circuit split (scripts/build_pending.py): from docket.js, scotus.js and the petitions
 PENDING = 'docs/data/pending.js'
 if changed or cw_changed:
-    r = run([sys.executable, 'scripts/build_pending.py'], check=False)
+    r = step('build_pending.py', [PENDING])
     say('  build_pending.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
     if not r.returncode and run(['git', 'status', '--porcelain', '--', PENDING]).stdout.strip():
         derived.append(PENDING)
-run([SH, 'scripts/stamp.sh'])
+st = run([SH, 'scripts/stamp.sh'], check=False)
+if st.returncode:   # a list for another page could not be rebuilt: say so, but still publish the Court's news
+    failed.append('stamp.sh')
+    say('  stamp.sh:', (st.stderr or st.stdout).strip()[-300:])
 run([sys.executable, 'scripts/fix_text.py'])
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
 cw_changed = cw_changed and bool(run(['git', 'status', '--porcelain', '--'] + certwatch_files()).stdout.strip())
 if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed:
     say('RESULT: no changes after fix_text; nothing committed')
-    sys.exit(0)
+    finish()
 if '--no-commit' in sys.argv:
     say('RESULT: built (not committed):', ', '.join(changed))
-    sys.exit(0)
+    finish()
 files = changed + derived + (FORECASTS if fc_changed else []) + ([OPINDEX] if op_changed else []) + ([f for f in emergency_files() if os.path.exists(f)] if em_changed else []) + (certwatch_files() if cw_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
 parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
         ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else []) + (['petitions' ] if cw_changed else []) + (['opinion text'] if op_changed else [])
@@ -408,3 +444,6 @@ if pull.returncode:
     say('  git pull --rebase failed (other sessions may have uncommitted edits):', (pull.stderr or pull.stdout).strip()[-300:])
 push = run(['git', 'push'], check=False)
 say('RESULT: committed', ', '.join(files), '|', 'pushed' if push.returncode == 0 else 'PUSH FAILED: ' + push.stderr.strip()[-300:])
+if push.returncode:
+    failed.append('git push')
+finish()

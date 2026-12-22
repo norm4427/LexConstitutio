@@ -1,0 +1,31 @@
+# Runs tests/ on every pull request and on pushes to main. It does not hold up publishing (publish.yml): a data refresh must be
+# able to reach readers while an unrelated test is being fixed. A red cross on a commit means a test needs a look.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # on main a run finishes, or a busy day would never see one complete
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -q -r requirements.txt
+      - name: Browser for tests/page-size.cjs
+        run: npm install --silent --no-save --no-package-lock playwright && npx playwright install --with-deps chromium >/dev/null
+      - run: sh scripts/run_tests.sh

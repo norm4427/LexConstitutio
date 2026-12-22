@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["vk"]="0vk a,282,3x,2as,2d,3oo,5iluvw,5uhpdlqlqfxvwrg,2e 2,2fb,2gs 4,2hzdvorfdwhgdqg,4urwh,2k g,2l,2n6572,2odqg,2riety,3xog 2,6ehsodfhglqd,6frqvhuyhmxglfldohqhujlhv,6qrwehxvhg,6uhvsrqgwrprwlrqvlqfdvhvlqzklfkwkh,3zlqj,4q,2s,2u 2,2xwgrzq,2y";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["vk"]="0vk d,282,3x,2as,2d,3oo,5iluvw,5uhpdlqlqfxvwrg,2e 2,2fb,2gs 4,2hzdvorfdwhgdqg,4urwh,2k g,2l,3ue,2n6572,2odqg,2riety,3xog 2,6ehsodfhglqd,6frqvhuyhmxglfldohqhujlhv,6qrwehxvhg,6uhvsrqgwrprwlrqvlqfdvhvlqzklfkwkh,3zlqj,4q,2s,2u 2,2xwgrzq,2y";

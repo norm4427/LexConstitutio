@@ -1,4 +1,8 @@
-"""Resolve reviewed state and district decisions against CourtListener's public citations dump."""
+"""Resolve reviewed state and district decisions against CourtListener's public citations dump.
+
+python scripts/decision_below.py             # everything (needs the dump)
+python scripts/decision_below.py --routes    # only the links to decisions on this site; run it after state courts are added
+"""
 import argparse
 import bz2
 import csv
@@ -106,10 +110,23 @@ def publish(hits):
     print(len(out), 'reviewed,', sum(bool(x[2]) for x in out.values()), 'unique clusters')
 
 
+def refresh_routes():
+    file = DATA / 'sc-below.js'
+    out, internal = js(file), state_routes()
+    for row in out.values():
+        row[3] = internal.get(str(row[2]))
+    file.write_text('window.SC_BELOW=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf8', newline='\n')
+    print(sum(bool(x[3]) for x in out.values()), 'of', len(out), 'decisions below open on this site')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dump', type=Path, default=ROOT / 'data/raw/cl-bulk' / DUMP)
+    parser.add_argument('--routes', action='store_true')
     args = parser.parse_args()
+    if args.routes:
+        refresh_routes()
+        raise SystemExit
     wanted = {}
     for _, _, cites, _ in reviewed():
         for cite in cites:

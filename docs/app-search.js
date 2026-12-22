@@ -79,7 +79,7 @@
   function prepCases(CIx) {
     const byCite = new Map(), vols = new Map();
     for (const r of CIx.n) {
-      const m = /^(\d+) U\.S\. (\d+)$/.exec(r[2] || '');
+      const m = /^(\d+) U\.S\. (\d+)$/.exec(r[7] || r[2] || '');
       if (!m) continue;
       const o = { r, vol: +m[1], pg: +m[2] };
       byCite.set(o.vol + ' ' + o.pg, o);
@@ -552,10 +552,10 @@
   }
 
   /* ------------------------------------------------------------ one query -> every kind of hit */
-  const ORDER = ['case', 'circuit', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'article'];
-  const SHOW = { case: 6, circuit: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, article: 6 };
+  const ORDER = ['case', 'circuit', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'arttext', 'article'];
+  const SHOW = { case: 6, circuit: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, arttext: 3, article: 6 };
   // text searches: their own page with filters, no count in the tab, never the best guess
-  const TEXT = new Set(['mention', 'code']);
+  const TEXT = new Set(['mention', 'code', 'arttext']);
   const FULL = 100;
 
   function search(q0, opts) {
@@ -656,7 +656,7 @@
   function usFallback(P, R) {
     const add = (o, score, note) => {
       const r = o.r;
-      (R.groups.case || (R.groups.case = [])).push({ type: 'case', id: r[0], title: r[1], meta: [r[2], r[3], r[4] && 'vote ' + r[4]].filter(Boolean).join(' · '), href: '#/case/' + r[0], score, note, flag: r[6] ? 1 : 0, key: true });
+      (R.groups.case || (R.groups.case = [])).push({ type: 'case', id: r[0], title: r[1], meta: [[r[7], r[2]].filter(Boolean).join(', '), r[3], r[4] && 'vote ' + r[4]].filter(Boolean).join(' · '), href: '#/case/' + r[0], score, note, flag: r[6] ? 1 : 0, key: true });
     };
     if (P.usCite) {
       const [vol, pg] = P.usCite, list = CP.vols.get(vol) || [];
@@ -739,6 +739,7 @@
     work: { label: 'Library text', plural: 'Library', icon: SVG('<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>') },
     mention: { label: 'In opinion text', plural: 'In opinion text', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 10.5h5"/>') },
     code: { label: 'In the U.S. Code', plural: 'In the U.S. Code', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><text x="10.5" y="14" text-anchor="middle" font-size="9" font-family="serif" stroke="none" fill="currentColor">§</text>') },
+    arttext: { label: 'In article text', plural: 'In article text', icon: SVG('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5M8 9h5M8 12h5"/>') },
     article: { label: 'Article', plural: 'Articles', icon: SVG('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>') },
     doctrine: { label: 'Doctrine', plural: 'Doctrines', icon: SVG('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>') },
     issue: { label: 'Legal issue', plural: 'Legal issues', icon: SVG('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>') },
@@ -888,7 +889,7 @@
   }
   function group(t, R, q, list, n) {
     const shown = list.slice(0, SHOW[t]);
-    const more = t === 'mention' ? 'Search and filter opinions' : t === 'code' ? 'Search the U.S. Code' : n > shown.length || list.length > shown.length ? `Show all ${fmt(n)}` : '';
+    const more = t === 'mention' ? 'Search and filter opinions' : t === 'code' ? 'Search the U.S. Code' : t === 'arttext' ? 'Search article texts' : n > shown.length || list.length > shown.length ? `Show all ${fmt(n)}` : '';
     return `<section class="sx-group" data-sx-group="${t}"><div class="sx-gh"><h3><span class="sx-ic sx-${t}">${TYPES[t].icon}</span>${TYPES[t].plural} <small>${fmt(n)}</small></h3>${more ? `<a class="link-arrow" href="${href(q, t)}">${more} →</a>` : ''}</div><ul class="sx-list">${shown.map(c => row(c, R.ws)).join('')}</ul></section>`;
   }
   // best guesses a "Start here" card says better: a subject, not one named record
@@ -912,19 +913,31 @@
       </div><div class="sx-op-help"><span>Use quotes for a phrase. NEAR/5 finds words up to five positions apart in one paragraph, in either order. Each section is searched by its heading and text; its notes and history are left out.</span>
         <a href="${href(params.get('q') || '', 'code')}">Clear filters</a></div>`;
   }
-  // As opinionResults: ranked sections, each shown only once its own text confirms the match.
-  async function codeResults(root, q, filters) {
-    const text = window.LexText && LexText.code, status = root.querySelector('[role=status]'), more = root.querySelector('button');
-    const asof = core().app.querySelector('[data-asof="usctext"]');
-    if (!text) { status.textContent = 'U.S. Code search couldn’t load. Try searching again.'; return; }
+  function artFilters(params) {
+    const field = (label, k) => `<label>${label}<input class="input" form="sx-refine" name="${k}" inputmode="numeric" placeholder="Year" value="${esc(params.get(k) || '')}"></label>`;
+    return `<div class="sx-op-filters">${field('Published from', 'from')}${field('Published to', 'to')}
+      </div><div class="sx-op-help"><span>Searches every word of the articles whose license allows it, not every article on the site. Use quotes for a phrase. NEAR/5 finds words up to five positions apart in one paragraph, in either order.</span>
+        <a href="${href(params.get('q') || '', 'arttext')}">Clear filters</a></div>`;
+  }
+  const SMALL = {
+    code: { index: () => window.LexText && LexText.code, name: 'The U.S. Code index', one: 'section', empty: 'Enter words or a phrase to search the text of the U.S. Code.', off: 'U.S. Code search',
+      asof: m => { const ed = Object.values(m.editions || {})[0]; return ed ? ed + '. ' : ''; } },
+    arttext: { index: () => window.LexText && LexText.art, name: 'The article texts', one: 'article', empty: 'Enter words or a phrase to search inside the articles.', off: 'Article text search',
+      asof: m => { const y = Object.keys(m.years); return `${fmt(m.N)} articles, ${y[0]} to ${y.at(-1)}. `; } }
+  };
+  // As opinionResults: ranked sections or articles, each shown only once its own text confirms the match.
+  async function smallResults(type, root, q, filters) {
+    const S = SMALL[type], text = S.index(), status = root.querySelector('[role=status]'), more = root.querySelector('button');
+    const asof = core().app.querySelector(`[data-asof="${type}text"]`);
+    if (!text) { status.textContent = S.off + ' couldn’t load. Try searching again.'; return; }
     text.ensure().then(meta => {
-      const ed = Object.values(meta.editions || {})[0];
-      if (asof && meta.built) asof.textContent = (ed ? ed + '. ' : '') + 'Index updated ' + core().fmtDate(meta.built) + '.';
+      if (asof && meta.built) asof.textContent = S.asof(meta) + 'Index updated ' + core().fmtDate(meta.built) + '.';
     }).catch(() => {});
-    if (!q) { status.textContent = 'Enter words or a phrase to search the text of the U.S. Code.'; return; }
+    if (!q) { status.textContent = S.empty; return; }
     if (window.LexBool && LexBool.detect(q)) { status.textContent = 'Terms and connectors work in opinion text. Here, use words, a quoted phrase or NEAR/5.'; return; }
     let checked = 0, matched = 0, failed = 0, hits;
-    const error = e => { status.textContent = /https?:\/\/|Failed to fetch|NetworkError|load/i.test(e.message) ? 'The U.S. Code index couldn’t load. Try searching again.' : e.message; };
+    const found = [];
+    const error = e => { status.textContent = /https?:\/\/|Failed to fetch|NetworkError|load/i.test(e.message) ? S.name + ' couldn’t load. Try searching again.' : e.message; };
     async function show(batch) {
       if (!root.isConnected) return;
       checked += batch.length;
@@ -932,20 +945,23 @@
       if (!root.isConnected) return;
       failed += batch.failed || 0;
       matched += batch.length;
+      if (type === 'arttext') { found.push(...batch.map(c => [c.href, c.title])); core().review({ label: `${q} · in article text`, rows: found, total: found.length }); }
       root.querySelector('ul').insertAdjacentHTML('beforeend', batch.map(c => row(c, [])).join(''));
-      status.textContent = (matched ? `${fmt(matched)} section${matched === 1 ? '' : 's'} match` : 'No verified matches') +
-        ` in ${fmt(checked - failed)} ranked section${checked - failed === 1 ? '' : 's'} checked.` + (failed ? ` ${fmt(failed)} could not be loaded.` : '');
+      status.textContent = (matched ? `${fmt(matched)} ${S.one}${matched === 1 ? '' : 's'} match` : 'No verified matches') +
+        ` in ${fmt(checked - failed)} ranked ${S.one}${checked - failed === 1 ? '' : 's'} checked.` + (failed ? ` ${fmt(failed)} could not be loaded.` : '');
       more.hidden = !hits.more?.();
       more.disabled = false;
     }
     more.onclick = async () => {
       more.disabled = true;
-      status.textContent = 'Checking more sections…';
+      status.textContent = `Checking more ${S.one}s…`;
       try { await show(await hits.next()); } catch (e) { error(e); }
     };
     try {
       hits = await text.search(q, { limit: 12, filters });
       await show(hits.list);
+      // a phrase may first turn up below the first dozen
+      while (root.isConnected && !matched && hits.more?.() && checked < 96) await show(await hits.next());
     } catch (e) { error(e); }
   }
   // Keep the ranked candidate count separate from the matches verified in the
@@ -969,17 +985,20 @@
       } catch (e) { status.textContent = e.message; return; }
     }
     const error = e => { status.textContent = /https?:\/\/|Failed to fetch|NetworkError|load/i.test(e.message) ? 'The opinion text couldn’t load. Try searching again.' : e.message; };
+    // whether the number of matches is every one there is
+    const label = (exact, why) => `<span class="sx-lab${exact ? ' on' : ''}" title="${esc(why)}">${exact ? 'Exact' : 'Approximate'}</span> `;
     function say() {
       const lost = failed ? ` ${fmt(failed)} could not be loaded.` : '';
       if (!all) {
-        status.textContent = (ast ? 'Terms and connectors: ' + LexBool.explain(ast) + '. ' : '') + (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
-          ` in ${s1(checked - failed, 'ranked opinion')} checked.` + lost + weak + (hits.fixed ? ' Searched for ' + Object.values(hits.fixed).join(', ') + '.' : '');
+        status.innerHTML = label(false, 'The opinions most likely to match were checked. Others may match too.') + esc((ast ? 'Terms and connectors: ' + LexBool.explain(ast) + '. ' : '') + (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
+          ` in ${s1(checked - failed, 'ranked opinion')} checked.` + lost + weak + (hits.fixed ? ' Searched for ' + Object.values(hits.fixed).join(', ') + '.' : ''));
         return;
       }
       const left = hits.left();
       const found = hits.exact ? `${s1(hits.n, 'opinion')} match${hits.n === 1 ? 'es' : ''}.` : !left ? `${matched ? s1(matched, 'opinion') + ' match' + (matched === 1 ? 'es' : '') : 'No opinion matches'}. Every one of the ${fmt(hits.n)} that could match was read.`
         : `${fmt(matched)} match${matched === 1 ? '' : 'es'} in the first ${fmt(checked)} opinions read, of ${fmt(hits.n)} that could match.`;
-      status.innerHTML = `<b>${found}</b> <span class="sx-tc">${esc(LexBool.explain(ast))}</span>${esc(lost)}${hits.note ? ' ' + esc(hits.note) : ''}`;
+      const why = failed ? 'Some opinions couldn’t be loaded.' : hits.note ? hits.note : !hits.exact && left ? 'More opinions could match and haven’t been read yet.' : '';
+      status.innerHTML = label(!why, why || (hits.exact ? 'The word index lists every opinion that matches.' : 'Every opinion that could match was read.')) + `<b>${found}</b> <span class="sx-tc">${esc(LexBool.explain(ast))}</span>${esc(lost)}${hits.note ? ' ' + esc(hits.note) : ''}`;
     }
     const seenAll = root.querySelector('[data-all]');
     async function show(batch) {
@@ -1057,6 +1076,7 @@
         if (!list.length) continue;
         body += group(t, R, q, list, counts[t]);
       }
+      if (body && (counts.cfr || counts.fedreg || counts.code || counts.statute)) body += `<p><a class="link-arrow" href="#/code/admin?q=${encodeURIComponent(q)}">Search regulations, rulemaking and agency decisions →</a></p>`;
       if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
     } else if (type === 'mention') {
       body = `<section aria-label="Opinion results" class="sx-group" data-sx-group="mention">
@@ -1070,18 +1090,25 @@
         <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more sections</button>
         <p class="sx-op-source">Ranked results may omit sections for very common words. Text: United States Code, Office of the Law Revision Counsel; public domain.</p>
         </section>`;
+    } else if (type === 'arttext') {
+      body = `<section aria-label="Article text results" class="sx-group" data-sx-group="arttext">
+        <p role="status">Checking the article texts…</p>
+        <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more articles</button>
+        <p class="sx-op-source">Looking for a newer or different article? <a href="${C.hashFor('search', { q, type: 'articles' })}">Search the titles, authors and abstracts of every article</a>.</p>
+        <p class="sx-op-source">Texts: Constitutional Commentary, University of Minnesota (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>); JSTOR Early Journal Content, through the Internet Archive (public domain); and single articles under the Creative Commons license shown with each. Excerpts come from scans and can hold reading errors.</p>
+        </section>`;
     } else {
       const list = (R.groups[type] || []);
       body += `<section class="sx-group" data-sx-group="${type}"><div class="sx-gh"><h3><span class="sx-ic sx-${type}">${TYPES[type].icon}</span>${TYPES[type].plural} <small>${fmt(counts[type])}</small></h3></div>${list.length ? `<ul class="sx-list sx-full">${list.slice(0, FULL).map(c => row(c, R.ws)).join('')}</ul>` : `<div class="empty"><h3>No ${TYPES[type].plural.toLowerCase()} match</h3><p>Try fewer words, or <a href="${href(q)}">see every kind of result</a>.</p></div>`}${counts[type] > list.length ? `<p class="muted-line" style="font-size:13px;margin-top:10px">Showing the closest ${list.length} of ${fmt(counts[type])}. Add another word to narrow it.</p>` : ''}</section>`;
     }
     const interp = interpretation(R);
     app.innerHTML = `<div class="page-head sx-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Search</span></div>
-      <h1>${type === 'mention' ? 'Search opinion text' : type === 'code' ? 'Search the U.S. Code' : `Results for “${esc(q)}”`}</h1>${type === 'mention' ? '<p class="asof" data-asof="optext"></p>' : type === 'code' ? '<p class="asof" data-asof="usctext"></p>' : ''}${interp && !type ? `<p class="sx-interp">${esc(interp)}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
+      <h1>${type === 'mention' ? 'Search opinion text' : type === 'code' ? 'Search the U.S. Code' : type === 'arttext' ? 'Search article texts' : `Results for “${esc(q)}”`}</h1>${type === 'mention' ? '<p class="asof" data-asof="optext"></p>' : SMALL[type] ? `<p class="asof" data-asof="${type}text"></p>` : ''}${interp && !type ? `<p class="sx-interp">${esc(interp)}</p>` : ''}${!type && window.LexAsk ? LexAsk.searchBanner(q) : ''}
       <form class="sx-refine" id="sx-refine"><input class="input" id="sx-refine-q" type="search" name="q" ${TEXT.has(type) ? 'placeholder="Words or a quoted phrase" required' : ''} value="${esc(q)}" aria-label="Search again" autocomplete="off"><button class="btn btn-primary" type="submit">Search</button></form>
-      ${type === 'mention' ? opinionFilters(params) : type === 'code' ? codeFilters(params) : ''}
+      ${type === 'mention' ? opinionFilters(params) : type === 'code' ? codeFilters(params) : type === 'arttext' ? artFilters(params) : ''}
       ${chips}${q ? '<div id="review-bar"></div>' : ''}</div>
       <div class="sx-wrap">${body}</div>`;
-    if (q && type !== 'mention' && type !== 'code') C.review({ label: `“${q}”${type ? ' · ' + TYPES[type].plural : ''}`, total: type ? counts[type] : total,
+    if (q && !TEXT.has(type)) C.review({ label: `“${q}”${type ? ' · ' + TYPES[type].plural : ''}`, total: type ? counts[type] : total,
       rows: (type ? [type] : ORDER).flatMap(t => (R.groups[t] || []).map(c => [c.href, c.title])) });
     const form = document.getElementById('sx-refine');
     const values = () => Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.trim()]));
@@ -1092,20 +1119,20 @@
       else location.hash = target;
     });
     if (type === 'mention') opinionResults(app.querySelector('[data-sx-group=mention]'), q, values(), R);
-    if (type === 'code') codeResults(app.querySelector('[data-sx-group=code]'), q, values());
+    if (SMALL[type]) smallResults(type, app.querySelector(`[data-sx-group=${type}]`), q, values());
   }
 
-  // The first few U.S. Code sections for the mixed results, verified in their text like the opinions.
-  async function codeMixed(q, R, active, redraw) {
+  // The first few U.S. Code sections or article passages for the mixed results, verified in their text like the opinions.
+  async function smallMixed(type, q, R, active, redraw) {
     try {
-      const hits = await LexText.code.search(q, { limit: SHOW.code });
+      const text = SMALL[type].index(), hits = await text.search(q, { limit: SHOW[type] });
       if (!active() || !hits.list.length) return;
-      await LexText.code.snippets(hits.list, q, { n: SHOW.code });
+      await text.snippets(hits.list, q, { n: SHOW[type] });
       if (!active() || !hits.list.length || document.getElementById('sx-refine-q')?.value !== q) return;
-      R.groups.code = hits.list;
-      R.counts.code = hits.list.length;
+      R.groups[type] = hits.list;
+      R.counts[type] = hits.list.length;
       redraw();
-    } catch { /* The U.S. Code tab reports index errors without obscuring record results. */ }
+    } catch { /* The tab itself reports index errors without obscuring record results. */ }
   }
 
   /* ------------------------------------------------------------ hooks for app.js */
@@ -1129,7 +1156,7 @@
       renderView(q, type, R, params);
       window.scrollTo(0, 0);
       if (type || !window.LexText) return;
-      if (LexText.code && !(window.LexBool && LexBool.detect(q))) codeMixed(q, R, active, () => {
+      if (!(window.LexBool && LexBool.detect(q))) for (const t of Object.keys(SMALL)) if (SMALL[t].index()) smallMixed(t, q, R, active, () => {
         const y = window.scrollY;
         renderView(q, type, R, params);
         window.scrollTo(0, y);

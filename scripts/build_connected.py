@@ -16,6 +16,7 @@ the index does not list every opinion in a volume; a citation on any other page 
 
 Output: docs/data/cx/case-<x>.js (16 files, by the first hex digit of the FNV-1a hash of the case id, as data/case/),
 usc-<title>.js, cfr.js: window.CX_<name> = {id: {group: [[href, label, note], ...]}}.
+docs/data/crs-cases.js: window.CRS_CASES = {report: [[case id, times cited], ...]}, for the report's page (app-crs.js).
 Run from the repo root:  python scripts/build_connected.py [--check]
 """
 import argparse, collections, glob, json, os, re, sys, time, urllib.request
@@ -198,8 +199,11 @@ def build():
             G.add('usc', k, 'split', href, q, state, 2)
 
     # Congressional Research Service reports, by the citations in their text
+    G.cited = {}
     for r in load('crs-legal')['reports']:
-        for (kind, k), n in refs(crs_text(r['path']), by_cite).items():
+        found = refs(crs_text(r['path']), by_cite)
+        G.cited[r['id']] = [[k, n] for (kind, k), n in sorted(found.items(), key=lambda x: (-x[1], x[0])) if kind == 'case']
+        for (kind, k), n in found.items():
             G.add(kind, k, 'crs', '#/library/crs/' + r['id'], r['title'], f'{r["id"]}, {r["date"][:4]}' + (f'; cites it {n} times' if n > 2 else ''), n)
 
     # Justice Department opinions
@@ -259,6 +263,9 @@ def write(G):
         body = json.dumps(dict(sorted(recs.items())), ensure_ascii=False, separators=(',', ':'))
         with open(os.path.join(OUT, name + '.js'), 'w', encoding='utf-8', newline='') as h:
             h.write(f'window.CX_{name.replace("-", "_")}={body};\n')
+    # the other way round, for the report's own page: the Supreme Court cases it cites, most cited first
+    with open(os.path.join(D, 'crs-cases.js'), 'w', encoding='utf-8', newline='') as h:
+        h.write('window.CRS_CASES=' + json.dumps(G.cited, separators=(',', ':')) + ';\n')
     return files
 
 

@@ -7,10 +7,19 @@
 # and the small lists the Articles, author, Most influential and Cases pages open with (scripts/build_browse.py),
 # and the Articles word search (scripts/build_article_search.py).
 # "sh scripts/stamp.sh code" skips those rebuilds (two minutes): for a change to scripts and stylesheets only.
-[ "$1" = code ] || for p in python3 python py; do if $p -c 'import sys' >/dev/null 2>&1; then $p scripts/build_asof.py; $p scripts/build_article_shards.py; $p scripts/build_browse.py; $p scripts/build_article_search.py; $p scripts/build_coverage.py; $p scripts/build_case_extras.py; $p scripts/build_article_shortrefs.py; break; fi; done
+# A step that fails is named at the end and the exit code is 1; the page versions are still stamped.
+FAILED=
+PY=
+for p in python3 python py; do if $p -c 'import sys' >/dev/null 2>&1; then PY=$p; break; fi; done
+[ -n "$PY" ] || { echo "stamp.sh: no Python found" >&2; exit 1; }
+[ "$1" = code ] || for s in build_asof build_article_shards build_browse build_article_search build_coverage build_case_extras build_article_shortrefs; do
+  $PY scripts/$s.py || FAILED="$FAILED $s.py"
+done
+[ "$1" = code ] || $PY scripts/check_shards.py --write || FAILED="$FAILED check_shards.py"
 V=$(date +%Y%m%d%H%M)
 sed -i -E "s#(href|src)=\"([^\"?]+\.(css|js))(\?v=[0-9a-z]+)?\"#\1=\"\2?v=$V\"#g; s#window\.LC_VER='[^']*'#window.LC_VER='$V'#" docs/index.html
 grep -q "window.LC_VER" docs/index.html || sed -i "s#<script src=\"data/articles.js#<script>window.LC_VER='$V'</script>\n  &#" docs/index.html
 # then each file its own version, so an unchanged file keeps its address (scripts/file_versions.py)
-for p in python3 python py; do if $p -c 'import sys' >/dev/null 2>&1; then $p scripts/file_versions.py; break; fi; done
+$PY scripts/file_versions.py || FAILED="$FAILED file_versions.py"
 echo "stamped v=$V"
+[ -z "$FAILED" ] || { echo "stamp.sh: FAILED:$FAILED" >&2; exit 1; }

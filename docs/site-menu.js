@@ -56,6 +56,7 @@
         ['splits', '#/splits', 'Circuit splits', 'Questions the circuits answer differently'],
         ['compare', '#/circuits/compare', 'Compare circuits', 'Two circuits on the same question'],
         ['watchlist', '#/circuits/watchlist', 'Decision watchlist', 'Circuit decisions likely to reach the Supreme Court']] },
+      { label: 'Specialty courts', pages: [['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }]] },
       { label: 'State courts', pages: [
         ['states', '#/state-courts', 'State court decisions', 'State appellate decisions by court']] }] },
 
@@ -66,16 +67,21 @@
         ['usc', '#/code', 'U.S. Code', 'Every title and section, with the decisions that cite it', { on: /^#\/code(\?|$|\/\d+(\/|\?|$))/, words: 'usc united states code' }],
         ['acts', '#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', { on: /^#\/acts?(\/|\?|$)/ }],
         ['bills', '#/bills', 'Bills that did not pass', 'Proposals that never became law, since 2003', { on: /^#\/bills?(\/|\?|$)/, words: 'failed bills proposals legislation congress' }],
-        ['major', '#/statutes', 'Major statutes', 'Key federal statutes and the cases on them', { on: /^#\/statutes/ }],
-        ['rules', '#/code/28a', 'Federal court rules', 'Civil, criminal and appellate procedure, and evidence', { on: /^#\/code\/(28a|18a)/, words: 'frcp frcrp evidence' }]] },
+        ['major', '#/statutes', 'Major statutes', 'Key federal statutes and the cases on them', { on: /^#\/statutes/ }]] },
+      { label: 'Court rules', pages: [
+        ['rules', '#/code/28a', 'Federal court rules', 'Civil, criminal and appellate procedure, and evidence', { on: /^#\/code\/(28a|18a)/, words: 'frcp frcrp evidence' }],
+        ['localrules', '#/code/local-rules', 'Federal local rules', 'Local rules of every federal circuit and district', { tab: 'Local rules', on: /^#\/code\/local-rules/, words: 'district court circuit rules eleventh' }],
+        ['jury', '#/code/jury', 'Federal jury instructions', 'Pattern instructions for civil and criminal trials', { tab: 'Jury instructions', on: /^#\/code\/jury/, words: 'pattern model charge eleventh circuit' }]] },
       { label: 'Federal agencies', pages: [
+        ['admin', '#/code/admin', 'Search administrative law', 'Regulations, rules, guidance and agency decisions in one search', { tab: 'Search all', on: /^#\/code\/admin/, words: 'agency regulation rulemaking decisions cited by' }],
         ['cfr', '#/code/cfr', 'Regulations (CFR)', 'The Code of Federal Regulations', { on: /^#\/code\/cfr/, words: 'federal regulations' }],
         ['fedreg', '#/code/fedreg', 'Federal Register', 'Presidential documents, rules and notices', { on: /^#\/code\/fedreg/, words: 'executive orders' }],
         ['agency', '#/code/agency', 'Agency decisions', 'Decisions of federal agencies', { on: /^#\/code\/agency/, words: 'gao immigration bia labor nlrb' }],
         ['guidance', '#/code/guidance', 'Agency guidance', 'How agencies read the law, marked binding or not', { tab: 'Guidance', on: /^#\/code\/guidance/, words: 'policy statement interpretive rule circular bulletin social security ruling fda' }]] },
       { label: 'State law', pages: [
-        ['state', '#/code/states', 'State codes & constitutions', 'Statutes and constitutions by state', { tab: 'Codes & constitutions', on: /^#\/(code\/(states|(?!cfr|fedreg|agency|guidance|materials|regs)[a-z]{2})|state-(laws?|constitution))/ }],
+        ['state', '#/code/states', 'State codes & constitutions', 'Statutes and constitutions by state', { tab: 'Codes & constitutions', on: /^#\/(code\/(states|(?!cfr|fedreg|admin|agency|guidance|materials|regs|local-rules|jury|state-agency)[a-z]{2})|state-(laws?|constitution))/ }],
         ['regs', '#/code/regs', 'State regulations', 'State administrative codes', { tab: 'Regulations', on: /^#\/code\/regs/ }],
+        ['stateagency', '#/code/state-agency', 'State agency decisions', 'Decisions of state boards and agencies', { tab: 'Agency decisions', on: /^#\/code\/state-agency/, words: 'west virginia grievance board public employees new york tax appeals tribunal' }],
         ['materials', '#/code/materials', 'State rules & AG opinions', 'State court rules and attorney general opinions', { tab: 'Rules & AG opinions', on: /^#\/code\/materials/ }],
         ['surveys', '#/states', '50-state surveys', 'One issue compared across every state', { on: /^#\/states/ }]] }] },
 

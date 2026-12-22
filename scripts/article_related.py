@@ -16,7 +16,7 @@ import glob, hashlib, json, math, os, re
 
 try:
     import numpy as np
-except ImportError:   # without numpy only a cached result can be used; the caller then leaves related articles to the browser
+except ImportError:   # without numpy only a cached result can be used; the caller then leaves its files as they are
     np = None
 
 CACHE = 'data/raw/art_related.json'
@@ -65,7 +65,7 @@ def compute(A, data_dir='docs/data'):
     except (OSError, ValueError):
         pass
     if np is None:
-        print('article_related: numpy is not installed; related articles left to the browser')
+        print('article_related: numpy is not installed')
         return None
 
     N = len(A)

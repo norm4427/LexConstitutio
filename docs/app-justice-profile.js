@@ -99,7 +99,7 @@
       const [id, kind, n, t, qs, qe, cut, pg, oi, oid, chk] = q;
       const c = CM.get(id) || { n: id };
       const m = /^(\d+) U\.S\. (\d+)$/.exec(c.cit || '');
-      const cite = esc(c.cit || '') + (m && pg && String(pg) !== m[2] ? `, ${esc(pg)}` : '') + (c.y ? ` (${esc(c.y)})` : '');
+      const cite = esc(window.LexCore.usCit(c)) + (m && pg && String(pg) !== m[2] ? `, ${esc(pg)}` : '') + (c.y ? ` (${esc(c.y)})` : '');
       const body = `${cut & 1 ? '… ' : ''}${esc(t.slice(0, qs))}<mark>${esc(t.slice(qs, qe))}</mark>${esc(t.slice(qe))}${cut & 2 ? ' …' : ''}`;
       const read = oi !== null && oi !== undefined ? hashFor('case/' + id, { tab: 'opinion', op: oi, oid, quote: t }) : '';
       return `<figure class="dv-q${kind === 'majority' ? '' : ' dv-sep'} jp-q"><blockquote>“${body}”</blockquote>

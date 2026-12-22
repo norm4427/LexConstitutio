@@ -311,7 +311,7 @@ def main():
     GEN = {'united', 'state', 'states', 'in', 'ex', 'the', 'people', 'commonwealth', 'matter', 'estate', 'city', 'county', 'board', 'department', 'commissioner'}
     VERB = re.compile(r'overrul|overturn|abrogat|disapprov|repudiat|no longer (?:good|control|bind|follow|be followed|stand|authorit|\w+ (?:good|controlling))|wrongly decided|cannot stand', re.I)
     NOTVERB = re.compile(r"overrul\w*\s+(?:the |an? |his |her |their |its )?(?:\w+[’']s |\w+ )?(?:objection|motion|demurrer|exception|request)", re.I)
-    HEDGE = re.compile(r"argue|urge|asks? |asked|invit|contend|suggest|declin|refus|need not|not|n[o’']t |no (?:need|occasion|reason)|neither|whether|should|would|could|might|if we|dissent|doubt|criticiz", re.I)
+    HEDGE = re.compile(r"argue|urge|asks? |asked|invit|contend|suggest|declin|refus|need not|\bnot\b|n[o’']t |no (?:need|occasion|reason)|neither|whether|should|would|could|might|if we|dissent|doubt|criticiz", re.I)
 
     def says_overruled(win):
         win = NOTVERB.sub('', win)

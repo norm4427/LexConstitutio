@@ -15,7 +15,7 @@
           with each volume's "revised as of" date and links to the part's PDF and XML that year, and for the years
           whose text is on the site (docs/data/cfr/annual/<title>.json) whether it changed since the edition before.
    Data on the site: docs/data/cfr/auth/<title>.json (statutes, scripts/build_cfr_links.py --statutes) and
-   docs/data/cfr/cites/<title>.json (decisions, --cases). */
+   docs/data/cfr/cites/<title>.json (decisions, --cases), and docs/data/stat-art/c-<title>.json (law review articles, scripts/article_statutes.py cfr). */
 (function () {
   'use strict';
   const C = window.LexCore;
@@ -260,6 +260,19 @@
         <p class="attrib">Citations found in the opinions' text (Supreme Court opinions since 1936${circ ? ' and courts of appeals decisions' : ''}); a section is listed only when today's part still has it.</p></div>`;
     }).catch(() => '');
   }
+  /* law review articles that cite the part (scripts/article_statutes.py cfr -> data/stat-art/c-<title>.json) */
+  const artLi = (t, p, A) => ([id, n, secs]) => { const a = A[id] || ['', '', '', '']; return `<li><a class="t" href="#/article/${encodeURIComponent(id)}">${esc(a[0])}</a><div class="m">${esc([a[1], [a[2], a[3]].filter(Boolean).join(' ')].filter(Boolean).join(' · '))} · cited ${fmt(n)} time${n === 1 ? '' : 's'}</div>
+        ${secs.length ? `<div class="code-regs">${secs.map(s => `<a class="tag" href="${partHref(t, p, s)}">§ ${esc(s)}</a>`).join(' ')}</div>` : ''}</li>`; };
+  function articlesBlock(t, p) {
+    return data(`stat-art/c-${t}`).then(X => {
+      const rows = (X.p || {})[p];
+      if (!rows || !rows.length) return '';
+      return `<div class="cfrh-block"><h2>Law review articles citing it <small>${fmt(rows.length)}</small></h2>
+        <p class="muted-line">Articles on this site that cite ${esc(t)} CFR Part ${esc(p)}, most citations first. An older article may cite an earlier version of the part.</p>
+        <ul class="mini-list cfrh-arts">${rows.slice(0, SHOW_CASES).map(artLi(t, p, X.a)).join('')}</ul>${rows.length > SHOW_CASES ? `<button class="linkish" data-more-arts>Show all ${fmt(rows.length)}</button>` : ''}
+        <p class="attrib">Citations found in the articles' free full texts (CORE). Articles with no free full text are not included; a section is listed only when today's part still has it.</p></div>`;
+    }).catch(() => '');
+  }
   function part(t, p, loc) {
     local = loc;
     const here = location.hash.split('?')[0], still = () => location.hash.split('?')[0] === here;
@@ -268,10 +281,10 @@
       top.innerHTML = `<p class="muted-line cfrh-hist-link"><a href="${histHref(t, p)}">History, earlier versions and annual editions of this part →</a> · <a href="${ROOT}/${esc(t)}/${encodeURIComponent(p)}/rules">Rulemaking history →</a></p>`;
       if (C.follow) C.follow(top.querySelector('.cfrh-hist-link'), 'r', `${t}/${p}`, `${t} CFR Part ${p}`);
     }
-    Promise.all([statutesBlock(t, p), casesBlock(t, p)]).then(([s, c]) => {
+    Promise.all([statutesBlock(t, p), casesBlock(t, p), articlesBlock(t, p)]).then(([s, c, r]) => {
       const el = document.getElementById('cfr-links');
-      if (!el || !still() || !(s || c)) return;
-      el.innerHTML = s + c;
+      if (!el || !still() || !(s || c || r)) return;
+      el.innerHTML = s + c + r;
       el.querySelectorAll('[data-more-auth]').forEach(b => b.addEventListener('click', () => data(`cfr/auth/${t}`).then(A => {
         const ut = b.dataset.moreAuth, secs = ((A.p[p] || []).find(r => r[0] === ut) || [, []])[1];
         b.parentNode.innerHTML = secs.map(s => `<a class="tag" href="#/code/${esc(ut)}/${esc(s)}">${esc(ut)} U.S.C. § ${esc(s)}</a>`).join(' ');
@@ -280,6 +293,11 @@
       if (mc) mc.addEventListener('click', () => data(`cfr/cites/${t}`).then(X => {
         el.querySelector('.cfrh-cases').innerHTML = (X.p[p] || []).map(caseLi(t, p)).join('');
         mc.remove();
+      }));
+      const ma = el.querySelector('[data-more-arts]');
+      if (ma) ma.addEventListener('click', () => data(`stat-art/c-${t}`).then(X => {
+        el.querySelector('.cfrh-arts').innerHTML = (X.p[p] || []).map(artLi(t, p, X.a)).join('');
+        ma.remove();
       }));
     });
   }
