@@ -543,5 +543,5 @@
     });
   }
 
-  window.LexCFRMore = { part, history, signature, _test: { changes, sectionsOf, compare, lcs, wordDiff, paraDiff, editionRows, edFor, edDiff, norm, normSecs, annSections } };
+  window.LexCFRMore = { part, history, signature, paraDiff, _test: { changes, sectionsOf, compare, lcs, wordDiff, paraDiff, editionRows, edFor, edDiff, norm, normSecs, annSections } };
 })();

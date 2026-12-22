@@ -1,5 +1,5 @@
 # State regulations (#/code/regs): downloads a state's administrative code from its official site at one request a second,
-# builds the reader files, uploads them to R2 (bucket "opinions", regs/<state>/) and commits docs/data/state-regs.json.
+# builds the reader files, notes what changed since the last copy (scripts/track_state_regs.py), uploads them to R2 (bucket "opinions", regs/<state>/) and commits docs/data/state-regs.json.
 # Runs on the first of each month for every state already on the site, or by hand for the states named.
 # A site that refuses (401, 403, 429) stops that state; nothing of it is published.
 name: State regulations
@@ -11,6 +11,10 @@ on:
       states:
         description: 'State codes, separated by spaces (nv mn sd)'
         required: true
+      refresh:
+        description: 'Download every page again instead of using the last copies'
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: read   # scripts/wait_publish.sh
@@ -57,7 +61,7 @@ jobs:
           key: regs-${{ matrix.st }}-${{ github.run_id }}
           restore-keys: regs-${{ matrix.st }}-
       - name: Download
-        run: python -u scripts/fetch_state_regs.py "$ST" ${{ github.event_name == 'schedule' && '--refresh' || '' }}
+        run: python -u scripts/fetch_state_regs.py "$ST" ${{ (github.event_name == 'schedule' || inputs.refresh) && '--refresh' || '' }}
       - uses: actions/cache/save@v4
         if: always()   # an interrupted download goes on from here
         with:
@@ -65,6 +69,12 @@ jobs:
           key: regs-${{ matrix.st }}-${{ github.run_id }}
       - name: Build
         run: python -u scripts/build_state_regs.py "$ST"
+      - name: Note what changed since the copy on the site
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: python -u scripts/track_state_regs.py "$ST"
       - name: Upload
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
