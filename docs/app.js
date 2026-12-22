@@ -5689,6 +5689,7 @@
       case 'books': viewBooks(params); break;
       case 'book': viewBook(decodeURIComponent(seg[1] || '')); break;
       case 'guide': seg[1] ? viewGuideTopic(seg[1]) : viewGuide(); break;
+      case 'research-guides': { const tk = routeToken; loadScriptOnce('app-practice-guides.js').then(() => { if (tk === routeToken) window.LexPracticeGuides.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }   // practice research guides, drafts only with ?preview=1 (app-practice-guides.js)
       case 'learn': viewLearn(); break;
       case 'syllabi': viewSyllabi(seg[1], seg[2]); break;
       case 'class-syllabi': viewClassSyllabi(); break;
