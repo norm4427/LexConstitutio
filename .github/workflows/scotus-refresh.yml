@@ -48,7 +48,7 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils rclone >/dev/null
-          pip install -q pypdf numpy   # numpy: cert_build.py (Petitions page model)
+          pip install -q pypdf numpy pymupdf   # numpy: cert_build.py (Petitions page model)
           git config user.name 'Lex Constitutio refresh'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - name: Restore caches

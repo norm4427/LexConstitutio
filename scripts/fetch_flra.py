@@ -19,7 +19,7 @@ def get(url):
     for n in range(4):
         time.sleep(max(0, last + 1 - time.time()))
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'LexConstitutio/1.0 (legal research site)'}), timeout=90) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'legal-research-index/1.0'}), timeout=90) as r:
                 return r.read().decode('utf-8', 'replace')
         except urllib.error.HTTPError as e:
             if e.code in (401, 403, 429):
