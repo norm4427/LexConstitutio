@@ -47,6 +47,12 @@
 .sx-best h2 a { color: var(--ink); text-decoration: none; }
 .sx-best h2 a:hover { color: var(--accent); }
 .sx-bm { color: var(--ink-2); font-size: 14px; }
+.sx-lead { font: 600 13px var(--sans); color: var(--ink-2); margin: 14px 0 6px; }
+.sx-leadl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 6px 24px; font-size: 15px; }
+.sx-leadl li { min-width: 0; overflow-wrap: anywhere; }
+.sx-leadl small { display: block; color: var(--ink-3); font-size: 13px; }
+.sx-over { color: #8c1d18; }
+[data-theme="dark"] .sx-over { color: #ffb4ab; }
 .sx-rel { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
 .sx-also { font-size: 13px; color: var(--ink-3); margin: 10px 0 0; }
 .sx-group { margin-bottom: 28px; }
