@@ -1,0 +1,91 @@
+# State regulations (#/code/regs): downloads a state's administrative code from its official site at one request a second,
+# builds the reader files, uploads them to R2 (bucket "opinions", regs/<state>/) and commits docs/data/state-regs.json.
+# Runs on the first of each month for every state already on the site, or by hand for the states named.
+# A site that refuses (401, 403, 429) stops that state; nothing of it is published.
+name: State regulations
+on:
+  schedule:
+    - cron: '20 7 1 * *'
+  workflow_dispatch:
+    inputs:
+      states:
+        description: 'State codes, separated by spaces (nv mn sd)'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: state-regs
+  cancel-in-progress: false
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      states: ${{ steps.s.outputs.states }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: docs/data/state-regs.json, sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - id: s
+        env:
+          ASKED: ${{ inputs.states }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os, re
+          asked = re.findall(r'\b[a-z]{2}\b', os.environ.get('ASKED') or '')
+          print('states=' + json.dumps(asked or sorted(json.load(open('docs/data/state-regs.json')))))
+          PY
+  build:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        st: ${{ fromJSON(needs.list.outputs.states) }}
+    env:
+      ST: ${{ matrix.st }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/state-regs.json", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - run: pip install -q boto3 lxml
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/regs/${{ matrix.st }}
+          key: regs-${{ matrix.st }}-${{ github.run_id }}
+          restore-keys: regs-${{ matrix.st }}-
+      - name: Download
+        run: python -u scripts/fetch_state_regs.py "$ST" ${{ github.event_name == 'schedule' && '--refresh' || '' }}
+      - uses: actions/cache/save@v4
+        if: always()   # an interrupted download goes on from here
+        with:
+          path: data/raw/regs/${{ matrix.st }}
+          key: regs-${{ matrix.st }}-${{ github.run_id }}
+      - name: Build
+        run: python -u scripts/build_state_regs.py "$ST"
+      - name: Upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: python -u scripts/r2_state_regs.py "$ST"
+      - name: Commit the index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp docs/data/state-regs.json /tmp/mine.json
+          for i in 1 2 3 4 5; do   # other states may have committed since: take main's index and put this state in it
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 - <<'PY'
+          import json, os
+          st, p = os.environ['ST'], 'docs/data/state-regs.json'
+          idx = json.load(open(p)) if os.path.exists(p) else {}
+          idx[st] = json.load(open('/tmp/mine.json'))[st]
+          with open(p, 'w', encoding='utf-8', newline='\n') as f:
+              json.dump(dict(sorted(idx.items())), f, ensure_ascii=False, separators=(',', ':'))
+          PY
+            git add docs/data/state-regs.json
+            if git diff --cached --quiet; then echo "no change"; exit 0; fi
+            git commit -q -m "State regulations: $ST" && git push -q origin HEAD:main && exit 0
+            sleep $((i * 7))
+          done
+          exit 1

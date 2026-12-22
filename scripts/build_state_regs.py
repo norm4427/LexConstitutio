@@ -1,0 +1,571 @@
+"""Build the state administrative code reader (#/code/regs, docs/app-state-regs.js; PLANS/state-regs.md).
+
+Input: the official chapter pages fetch_state_regs.py saved in data/raw/regs/<st>/. One small parser per state turns a
+chapter into the same shape; everything after that is shared.
+
+    python scripts/build_state_regs.py nv [mn sd ...] [--check]     # --check: parse and report, write nothing
+
+Output, data/raw/regs/out/<st>/ (uploaded gzipped to r2:opinions/regs/<st>/ by r2_state_regs.py), JSON:
+    toc.json           [[group, [[chapter, heading, sections in force, date]]]]
+    ch/<chapter>.json  {h, g: group, d: date, n: pages, pre: [items], s: [[section, heading, page, state, subheading]]}
+    tx/<chapter>.<page>.json   [[section, authority, [items], [notes]]]   about 120 KB a page, split between sections
+    find.json          [[section, heading, chapter]] for the heading search
+    auth/<title>.json  {statute section: [[section, heading, chapter]]}: regulations issued under each statute
+docs/data/state-regs.json gives each state's name, counts and dates, and the statute titles that have an auth file.
+
+Text is a list of pieces: a string, or [target, words] for a link. Targets are checked against the outlines of the
+state codes on the site ("nv18/233B.010") or this code's own sections ("@284.010"); anything else stays plain text.
+Items: ["p", pieces, depth], ["h", text], ["fig"] for a picture the page shows and the reader doesn't, and
+["row", [cells]]; a cell is its text, or [text, columns, rows] when it spans several.
+"""
+import html, json, os, re, shutil, sys, urllib.request
+from collections import Counter
+
+import lxml.html
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = os.path.join(ROOT, 'data', 'raw', 'regs')
+OUT = os.path.join(RAW, 'out')
+INDEX = os.path.join(ROOT, 'docs', 'data', 'state-regs.json')
+CODE = 'https://statutes.lexconstitutio.com/usc/data/'
+PAGE = 120_000
+CHECK = '--check' in sys.argv
+
+INFO = {
+    'nv': {'state': 'Nevada', 'name': 'Nevada Administrative Code', 'cite': 'Nev. Admin. Code', 'sec': '§ ', 'ch': 'Chapter',
+           'by': 'Nevada Legislative Counsel Bureau', 'home': 'https://www.leg.state.nv.us/NAC/CHAPTERS.html',
+           'url': 'https://www.leg.state.nv.us/NAC/NAC-{c3}.html', 'short': 'NAC', 'min': [380, 13000]},
+    'mn': {'state': 'Minnesota', 'name': 'Minnesota Rules', 'cite': 'Minn. R.', 'sec': '', 'ch': 'Chapter',
+           'by': 'Minnesota Office of the Revisor of Statutes', 'home': 'https://www.revisor.mn.gov/rules/',
+           'url': 'https://www.revisor.mn.gov/rules/{c}/', 'short': 'Minn. R.', 'min': [400, 9000]},
+    'sd': {'state': 'South Dakota', 'name': 'Administrative Rules of South Dakota', 'cite': 'S.D. Admin. R.', 'sec': '', 'ch': 'Chapter',
+           'by': 'South Dakota Legislative Research Council', 'home': 'https://sdlegislature.gov/Rules/Administrative',
+           'url': 'https://sdlegislature.gov/Rules?Rule={c}', 'short': 'ARSD', 'min': [1000, 8000]},
+}
+
+
+def squash(s):
+    return re.sub(r'\s+', ' ', s or '').strip()
+
+
+# ---------------------------------------------------------------- statute sections on the site, for links
+class Statutes:
+    """Which sections each state code on the site has: key(section) -> "nv18/233B.010" or None."""
+
+    def __init__(self, st):
+        self.st, self.keys = st, {}
+        d = os.path.join(RAW, 'codes')
+        os.makedirs(d, exist_ok=True)
+
+        def load(name):
+            p = os.path.join(d, name + '.js')
+            if not os.path.exists(p):
+                req = urllib.request.Request(CODE + name + '.js', headers={'User-Agent': 'LexConstitutio-build/1.0', 'Accept-Encoding': 'gzip'})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    data = r.read()
+                if data[:2] == b'\x1f\x8b':
+                    import gzip
+                    data = gzip.decompress(data)
+                with open(p, 'wb') as f:
+                    f.write(data)
+            with open(p, encoding='utf-8') as f:
+                return f.read()
+
+        s = load('states')
+        self.J = json.loads(s[s.index('=') + 1:].strip().rstrip(';'))[st]
+        for x in self.J['titles']:
+            if x['t'].endswith('cons'):
+                continue
+            s = load('t' + x['t'])
+            m = re.search(r'\["%s"\]\s*=\s*' % re.escape(x['t']), s)
+            tree = json.loads(s[m.end():].strip().rstrip(';'))['tree']
+            stack = list(tree)
+            while stack:
+                n = stack.pop()
+                if isinstance(n[3], list):
+                    stack.extend(n[3])
+                else:
+                    self.keys.setdefault(n[0], x['t'])
+
+    def key(self, sec):
+        sec = sec.replace('–', '-')
+        return f'{self.keys[sec]}/{sec}' if sec in self.keys else None
+
+
+# ---------------------------------------------------------------- text helpers
+SUP = dict(zip('0123456789+-−=()abcdefghijklmnoprstuvwxyz', '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻ'))
+
+
+def raise_sup(root):
+    """Superscripts as Unicode characters ("ft³", "Usesᵃ"), or "^(...)" when a character has no raised form, so that an
+    exponent or a footnote mark never runs into the number or word before it. Ordinals ("1st") stay as they are."""
+    for e in list(root.iter('sup')):
+        t = re.sub(r'\s+', ' ', e.text_content())
+        k = t.strip()
+        for c in list(e):
+            e.remove(c)
+        if k and k.lower() not in ('st', 'nd', 'rd', 'th', '®', '™', '*'):
+            up = ''.join(SUP.get(ch, '\0') for ch in k if ch not in ', ')
+            t = '^(' + k + ')' if '\0' in up else up
+        e.text = t
+
+
+def pieces(el, link, skip=()):
+    """The words of el as [string | [target, words]]. link(href, words) gives a target or None."""
+    out = []
+
+    def add(s):
+        if not s:
+            return
+        if out and isinstance(out[-1], str):
+            out[-1] += s
+        else:
+            out.append(s)
+
+    def walk(e):
+        if not isinstance(e.tag, str) or e in skip:
+            return
+        if e.tag == 'a' and e.get('href'):
+            words = squash(e.text_content())
+            to = link(e.get('href'), words) if words else None
+            if to:
+                raw = e.text_content()
+                add(' ' if raw[:1].isspace() else '')
+                out.append([to, words])
+                add(' ' if raw[-1:].isspace() else '')
+                return
+        if e.tag == 'br':
+            add('\n')
+        add(re.sub(r'\s+', ' ', e.text or ''))
+        for c in e:
+            walk(c)
+            add(re.sub(r'\s+', ' ', c.tail or ''))
+
+    walk(el)
+    return tidy(out)
+
+
+def tidy(ps):
+    """Single spaces, no space at either end, no empty strings."""
+    res = []
+    for p in ps:
+        if isinstance(p, str):
+            p = re.sub(r'[ \t\xa0\u2002\u2003]+', ' ', p)
+            p = re.sub(r' ?\n ?', '\n', p)
+            if res and isinstance(res[-1], str):
+                res[-1] = re.sub(r'  +', ' ', res[-1] + p)
+                continue
+        res.append(p)
+    if res and isinstance(res[0], str):
+        res[0] = res[0].lstrip()
+    if res and isinstance(res[-1], str):
+        res[-1] = res[-1].rstrip()
+    return [p for p in res if p]
+
+
+def plain(ps):
+    return ''.join(p if isinstance(p, str) else p[1] for p in ps)
+
+
+def cut(ps, n):
+    """ps without its first n characters."""
+    res = []
+    for p in ps:
+        w = p if isinstance(p, str) else p[1]
+        if n >= len(w):
+            n -= len(w)
+            continue
+        res.append(w[n:] if n else p)
+        n = 0
+    return tidy(res)
+
+
+def rows(table):
+    """The table's own rows as ["row", [cells]]; rows with nothing in them are left out."""
+    res = []
+    for tr in table.iter('tr'):
+        if next(tr.iterancestors('table')) is not table:
+            continue
+        cells = []
+        for td in tr:
+            if td.tag not in ('td', 'th'):
+                continue
+            for b in td.iter('br', 'p'):
+                b.tail = ' ' + (b.tail or '')
+            t = squash(td.text_content())
+            w, h = (int(td.get(k)) if (td.get(k) or '').isdigit() else 1 for k in ('colspan', 'rowspan'))
+            cells.append([t, w, h] if w > 1 or h > 1 else t)
+        if any(x if isinstance(x, str) else x[0] for x in cells):
+            res.append(['row', cells])
+    return res
+
+
+def section(n, h):
+    return {'n': n, 'h': squash(h), 'a': [], 'b': [], 'x': [], 'st': '', 'g': ''}
+
+
+def page(st, c, enc):
+    with open(os.path.join(RAW, st, 'ch', c.replace(':', '-') + '.html'), 'rb') as f:
+        data = f.read()
+    if enc == 'utf-16':
+        enc = 'utf-8' if data[1:2] != b'\0' else 'utf-16-le'
+    s = data.decode(enc, 'replace').lstrip('\ufeff')
+    s = re.sub(r'<\?xml[^>]*\?>', '', s)
+    doc = lxml.html.document_fromstring(s)
+    raise_sup(doc)
+    return doc
+
+
+# ---------------------------------------------------------------- Nevada: Word pages with a class per kind of paragraph
+def nevada(c, codes):
+    doc = page('nv', c, 'cp1252')
+
+    def link(href, words):
+        m = re.search(r'#(N[AR][CS])(\d+[A-Z]*)Sec([0-9A-Z]+)', href)
+        if not m:
+            return None
+        # "#NAC284Sec0525" -> 284.0525; chapter numbers are zero-padded in the anchors
+        sec = f"{m.group(2).lstrip('0') or '0'}.{m.group(3)}"
+        if m.group(1) == 'NAC':
+            return None if 'Repealed' in href else '@' + sec
+        return codes.key(sec)
+
+    secs, pre, cur, sub, started = [], [], None, [], False
+    fresh = []     # subheadings seen since the last section: they open the next one
+    head = ''
+    for el in doc.body.iter('p', 'table', 'img'):
+        if el.tag != 'table' and any(True for _ in el.iterancestors('table')):
+            continue
+        if el.tag == 'table':
+            if any(True for _ in el.iterancestors('table')):
+                continue
+            if started and cur:
+                cur['b'] += rows(el)
+                cur['b'] += [['fig']] * (1 if el.find('.//img') is not None else 0)
+            continue
+        if el.tag == 'img':
+            if cur:
+                cur['b'].append(['fig'])
+            continue
+        cls = (el.get('class') or '').lower()
+        t = squash(el.text_content())
+        if cls == 'chapter':
+            head = head or t
+            continue
+        if not t or cls.startswith('msotoc') or cls in ('tocnote', 'toc1', 'styletoc1before0pt'):
+            continue
+        mark = el.find('.//span[@class="NACSection"]')
+        name = next((a.get('name') for a in el.iter('a') if re.match(r'NAC\d+[A-Z]*Sec', a.get('name') or '')), None)
+        if mark is not None and name:
+            started = True
+            m = re.match(r'NAC\s*([0-9A-Z]+\.[0-9A-Z]+)', t)
+            if not m:
+                raise ValueError(f'NAC {c}: section line {t[:80]!r}')
+            lead = [x for x in el.iter('span') if x.get('class') == 'NACLead']
+            auth = [x for x in el.iter('span') if x.get('class') == 'NRSAuthority']
+            cur = section(m.group(1), ' '.join(plain(pieces(x, lambda *_: None, set(auth))) for x in lead))
+            q = re.search(r'\s*\(\s*(?:NRS|Const)\b[^()]*\)?\s*$', cur['h'])   # some headings run on into the authority
+            if q:
+                cur['h'] = cur['h'][:q.start()]
+                if not auth:
+                    a = [p for x in lead for p in pieces(x, link)]
+                    cur['a'] += cut(a, plain(a).rfind('('))
+            for x in auth:
+                cur['a'] += pieces(x, link)
+            cur['a'] = tidy([p if not isinstance(p, str) else re.sub(r'[()]', '', p) for p in cur['a']])
+            body = pieces(el, link, set(lead) | set(auth))
+            n = re.match(r'\s*NAC\s*[0-9A-Z]+\.[0-9A-Z]+\s*', plain(body))
+            body = cut(body, n.end())
+            if body:
+                cur['b'].append(['p', body, 0])
+            cur['g'] = ' · '.join(sub) if fresh else ''
+            fresh = []
+            secs.append(cur)
+            continue
+        if cls in ('docheading', 'docheading2'):
+            if cls == 'docheading':
+                sub = [t]
+            else:
+                sub = (sub[:1] if sub and not (len(sub) == 1 and sub[0] == t) else []) + [t]
+            fresh = sub
+            continue
+        ps = pieces(el, link)
+        if not started:
+            if cls in ('nacbody', 'nacreview', 'nactable') and not re.match(r'\[(Rev\.|NAC-)', t):
+                pre.append(['p', ps, 0])
+            continue
+        if cls in ('nacsource', 'nacreview', 'sourcenote'):
+            cur['x'].append(ps)
+        else:
+            m = re.match(r'(?:\d+\.\s*)?\((\w{1,4})\)', t)
+            depth = 0 if not m else 2 if m.group(1).isdigit() else 1
+            cur['b'].append(['p', ps, depth])
+    m = re.match(r'CHAPTER\s+[0-9A-Z]+\s*[-–—]\s*(.*)', head)
+    for s in secs:
+        if not s['b'] and re.search(r'\b(Repealed|Replaced|Reserved)\b', s['h']):
+            s['st'] = 'gone'
+    return m.group(1) if m else head, pre, secs
+
+
+# ---------------------------------------------------------------- Minnesota: a div per part, subpart and item
+def minnesota(c, codes):
+    doc = page('mn', c, 'utf-8')
+
+    def link(href, words):
+        m = re.search(r'/rules/(\d{4}[A-Z]?\.\d+)', href)
+        if m:
+            return '@' + m.group(1)
+        m = re.search(r'/statutes/(?:cite/|\?id=)([0-9A-Z]+\.[0-9A-Z]+)', href)
+        return codes.key(m.group(1)) if m else None
+
+    secs, cur, sub = [], None, ''
+    title = ''
+
+    def body(el, depth, into, lead=''):
+        """Paragraphs of a part, subpart or item; its number ("A.", "Subpart 1.") opens the first one."""
+        for k in el:
+            if not isinstance(k.tag, str) or (k.tag == 'a' and 'permalink' in (k.get('class') or '')):
+                continue
+            kc = k.get('class') or ''
+            if k.tag == 'h1':
+                continue
+            if k.tag in ('h2', 'h3', 'h4', 'h5', 'h6') and (kc.endswith('_no') or kc.startswith('headnote')):
+                lead = squash(lead + ' ' + k.text_content())
+            elif k.tag == 'div':
+                if lead:
+                    into.append(['p', [lead], depth])
+                    lead = ''
+                deeper = kc.split(' ')[0] in ('item', 'subitem', 'unit', 'subunit')
+                body(k, depth + 1 if deeper else depth, into)
+            elif k.tag == 'table':
+                if lead:
+                    into.append(['p', [lead], depth])
+                    lead = ''
+                into += rows(k)
+                if k.find('.//img') is not None:
+                    into.append(['fig'])
+            elif k.tag == 'img':
+                into.append(['fig'])
+            elif k.tag in ('ul', 'ol', 'dl', 'center', 'blockquote'):
+                body(k, depth, into)
+            else:
+                ps = pieces(k, link)
+                if lead:
+                    ps = tidy([lead + ' '] + ps)
+                    lead = ''
+                if ps:
+                    into.append(['h', plain(ps)] if k.tag in ('h2', 'h3', 'h4', 'h5', 'h6') else ['p', ps, depth])
+                if k.find('.//img') is not None:
+                    into.append(['fig'])
+        if lead:
+            into.append(['p', [lead], depth])
+
+    for el in doc.iter('div', 'h1'):
+        cls = el.get('class') or ''
+        if el.tag == 'h1':
+            if cls == 'fgh':
+                sub = squash(el.text_content())
+            continue
+        i = el.get('id') or ''
+        if cls.split(' ')[0] == 'part' and i.startswith('rule.'):
+            n = i[5:]
+            h1 = el.find('h1')
+            h = squash(h1.text_content()) if h1 is not None else ''
+            cur = section(n, re.sub(r'^%s\s*' % re.escape(n), '', h).rstrip('.'))
+            body(el, 0, cur['b'])
+            cur['g'], sub = sub, ''
+            if 'repealed' in (h1.get('class') if h1 is not None and h1.get('class') else ''):
+                cur['st'] = 'gone'
+                cur['h'] = cur['h'] or squash(' '.join(plain(b[1]) for b in cur['b'] if b[0] == 'p')).strip('[]')
+            secs.append(cur)
+        elif cur and i.startswith('rule.') and cls in ('stat_auth', 'history', 'published'):
+            ps = []
+            for p in el.findall('p'):
+                ps += pieces(p, link)
+            if cls == 'stat_auth':
+                cur['a'] = tidy(ps)
+            elif ps:
+                cur['x'].append(tidy([{'history': 'History: ', 'published': 'Published electronically: '}[cls]] + ps))
+    return title, [], secs
+
+
+# ---------------------------------------------------------------- South Dakota: two generations of Word export
+def dakota(c, codes):
+    doc = page('sd', c, 'utf-16')
+
+    def link(href, words):
+        m = re.search(r'Rule=(\d+:\d+:\d+:\d+(?:\.\d+)*)', href)
+        if m:
+            return '@' + m.group(1)
+        m = re.search(r'Statute=([0-9A-Z]+-[0-9A-Z]+-[0-9.]+)', href)
+        return codes.key(m.group(1).rstrip('.')) if m else None
+
+    want = re.compile(r'0?(\d+:\d+:\d+:\d+(?:\.\d+)*)\.\s*(.*)', re.S)
+    art = c.lstrip('0')
+    title, secs, cur, note = '', [], None, False
+    for el in doc.body.iter('p', 'table', 'img'):
+        if el.tag != 'table' and any(True for _ in el.iterancestors('table')):
+            continue
+        if el.tag == 'table':
+            if cur and not any(True for _ in el.iterancestors('table')):
+                cur['b'] += rows(el)
+            continue
+        if el.tag == 'img':
+            if cur:
+                cur['b'].append(['fig'])
+            continue
+        ps = pieces(el, link)
+        t = squash(plain(ps))
+        if not t:
+            continue
+        m = want.match(t)
+        if m and m.group(1).startswith(art + ':'):
+            n = m.group(1)
+            rest = m.group(2)
+            # the heading runs to the first full stop that ends a sentence ("Felons to be rejected -- Misdemeanants to be reviewed.")
+            e = re.search(r'(?<!\bU\.S)(?<!\b[A-Z])(?<!\bNo)(?<!\bSt)\.(?=\s|$)', rest)
+            h = rest[:e.start()] if e else rest
+            cur, note = section('%s:%s' % (c, n[len(art) + 1:]), h), False
+            words = plain(ps)
+            at = words.find(h, words.find(n[-3:])) + len(h) + 1 if e else len(words)
+            b = cut(ps, at)
+            if b:
+                cur['b'].append(['p', b, 0])
+            if re.match(r'(Repealed|Transferred|Reserved|Superseded)\b', h) or re.search(r'\b(Repealed|Transferred|Superseded)$', h):
+                cur['st'] = 'gone'
+            secs.append(cur)
+            continue
+        if not cur:
+            if not re.match(r'(CHAPTER\b|Section$|\d+:\d+)', t) and not title:
+                title = t
+            continue
+        k = re.match(r'(Source|General Authority|Law Implemented|Authority|Note|Cross-References?|Reference|References)\s*:\s*', t)
+        if k:
+            note = True
+            if k.group(1) in ('General Authority', 'Authority'):
+                cur['a'] = tidy(cur['a'] + cut(ps, len(k.group(0))))
+            else:
+                cur['x'].append(ps)
+        elif note and not re.match(r'\s*(Appendix|APPENDIX)', t):
+            cur['x'].append(ps)
+        else:
+            m = re.match(r'\((\w{1,4})\)', t)
+            cur['b'].append(['p', ps, 0 if not m else 1 if m.group(1).isdigit() else 2])
+    return title, [], secs
+
+
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota}
+
+
+# ---------------------------------------------------------------- shared output
+def write(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
+
+
+def monthly(d):
+    """Nevada's "10-26" revision dates -> "2026-10"."""
+    m = re.match(r'(\d{1,2})-(\d{2})$', d or '')
+    return f"{'19' if int(m.group(2)) > 60 else '20'}{m.group(2)}-{int(m.group(1)):02d}" if m else ''
+
+
+def build(st):
+    I, codes = INFO[st], Statutes(st)
+    with open(os.path.join(RAW, st, 'chapters.json'), encoding='utf-8') as f:
+        listed = json.load(f)
+    chapters, problems = [], []
+    for c, h, d, g in listed:
+        if not os.path.exists(os.path.join(RAW, st, 'ch', c.replace(':', '-') + '.html')):
+            problems.append(f'{c}: no page')
+            continue
+        title, pre, secs = PARSE[st](c, codes)
+        if st == 'nv':   # the file names pad chapter numbers (NAC-038.html); citations don't (NAC 38.010)
+            c = c.lstrip('0')
+        if not secs:
+            problems.append(f'{c}: no sections ({h or title})')
+        for s in secs:   # a heading left inside brackets, or a section with no words at all
+            if not s['b'] and not s['h']:
+                problems.append(f"{s['n']}: empty")
+        chapters.append([c, h or title, monthly(d) if st == 'nv' else d, g, pre, secs])
+    known = {s['n']: c[0] for c in chapters for s in c[5]}
+    dup = [n for n, k in Counter(s['n'] for c in chapters for s in c[5]).items() if k > 1]
+    lost, good = Counter(), 0
+
+    def settle(ps):
+        """Keep links to this code's sections only where the section is here."""
+        nonlocal good
+        res = []
+        for p in ps:
+            if not isinstance(p, str) and p[0][0] == '@':
+                if p[0][1:] not in known:
+                    lost[p[0]] += 1
+                    p = p[1]
+            good += not isinstance(p, str)
+            res.append(p)
+        return tidy(res)
+
+    out = os.path.join(OUT, st)
+    if not CHECK:
+        shutil.rmtree(out, ignore_errors=True)
+    toc, find, auth, live, chars = [], [], {}, 0, 0
+    for c, h, d, g, pre, secs in chapters:
+        pages, cur, size, listing = [], [], 0, []
+        for s in secs:
+            a = settle(s['a'])
+            b = [[x[0], settle(x[1]), x[2]] if x[0] == 'p' else x for x in s['b']]
+            row = [s['n'], a, b, [settle(x) for x in s['x']]]
+            n = len(json.dumps(row, ensure_ascii=False))
+            if cur and size + n > PAGE:
+                pages.append(cur)
+                cur, size = [], 0
+            cur.append(row)
+            size += n
+            chars += n
+            listing.append([s['n'], s['h'], len(pages), 1 if s['st'] else 0, s['g']])
+            if not s['st']:
+                live += 1
+                find.append([s['n'], s['h'], c])
+                for p in a:
+                    if not isinstance(p, str) and p[0][0] != '@':
+                        t, k = p[0].split('/', 1)
+                        r = auth.setdefault(t, {}).setdefault(k, [])
+                        if not r or r[-1][0] != s['n']:
+                            r.append([s['n'], s['h'], c])
+        if cur:
+            pages.append(cur)
+        if not toc or toc[-1][0] != g:
+            toc.append([g, []])
+        toc[-1][1].append([c, h, sum(1 for s in secs if not s['st']), d])
+        if not CHECK:
+            f = c.replace(':', '-')
+            write(os.path.join(out, 'ch', f + '.json'), {'h': h, 'g': g, 'd': d, 'n': len(pages), 'pre': [[x[0], settle(x[1]), x[2]] for x in pre], 's': listing})
+            for i, p in enumerate(pages):
+                write(os.path.join(out, 'tx', f'{f}.{i}.json'), p)
+    print(f'{st}: {len(chapters)} chapters, {len(known)} sections ({live} in force), {chars / 1e6:.1f} MB; {good} links, '
+          f'{sum(lost.values())} to sections not here; authority for {sum(len(v) for v in auth.values())} statute sections')
+    print('  repeated section numbers:', len(dup), dup[:8])
+    print('  problems:', len(problems), problems[:12])
+    print('  links left as text, most common:', lost.most_common(5))
+    if len(chapters) < I['min'][0] or live < I['min'][1]:
+        sys.exit(f"{st}: fewer than the expected {I['min']} chapters and sections; nothing published")
+    if CHECK:
+        return
+    write(os.path.join(out, 'toc.json'), toc)
+    write(os.path.join(out, 'find.json'), find)
+    for t, m in auth.items():
+        write(os.path.join(out, 'auth', t + '.json'), m)
+    with open(os.path.join(RAW, st, 'got.txt')) as f:
+        got = f.read().strip()
+    idx = {}
+    if os.path.exists(INDEX):
+        with open(INDEX, encoding='utf-8') as f:
+            idx = json.load(f)
+    idx[st] = {k: I[k] for k in ('state', 'name', 'cite', 'sec', 'ch', 'by', 'home', 'url', 'short')}
+    idx[st].update({'got': got, 'chapters': len(chapters), 'live': live, 'auth': sorted(auth), 'ex': find[len(find) // 3][0]})
+    write(INDEX, dict(sorted(idx.items())))
+
+
+if __name__ == '__main__':
+    for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
+        build(st)

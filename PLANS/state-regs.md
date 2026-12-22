@@ -1,0 +1,14 @@
+# State regulations (state administrative codes)
+
+Reader: `#/code/regs` (states), `#/code/regs/<st>` (chapters, heading search, go to a citation), `#/code/regs/<st>/<chapter>?s=<section>`. State statute pages get a Regulations tab listing the rules issued under the section. Code: `docs/app-state-regs.js`, wired in `docs/app-code.js`.
+
+- `scripts/fetch_state_regs.py` downloads chapter pages from the official site (one request a second; stops on 401, 403 or 429).
+- `scripts/build_state_regs.py` parses them (one small parser per state) and writes `data/raw/regs/out/<st>/` and the state's entry in `docs/data/state-regs.json`. Links go only to sections that exist on the site. It refuses to publish when a state has fewer chapters or sections than its `min`.
+- `scripts/r2_state_regs.py` uploads to R2 `opinions/regs/<st>/`. No text goes in `docs/`.
+- `.github/workflows/state-regs.yml` does all of this on GitHub, by hand for a new state (Actions > State regulations > Run workflow, e.g. `nv`) and on the first of each month for every state already published.
+
+Reuse basis: regulations have the force of law, and the sources are the states' own publishers, the same ones the state statutes here come from. Nevada's site carries a State of Nevada copyright line, as the NRS site does. Each page names the source and says it is not the official edition.
+
+To add a state: check robots.txt and terms, record both in `ops/state-admin-codes.csv`, add a fetch function, an INFO entry and a parser, a CHAPTER rule and citation shape in the app, then run `--check` and compare the parsed sections with the source's own contents list before publishing.
+
+Checks for Nevada (Dec 22, 2026): every section in each chapter's own contents list was parsed (all 412 chapters compared); 412 chapters, 30,786 sections; chapters 377 and 437 have no sections.

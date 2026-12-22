@@ -1,0 +1,130 @@
+"""Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
+
+    python scripts/fetch_state_regs.py nv mn sd [--refresh]     # -> data/raw/regs/<st>/
+
+Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
+  nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
+      /App/Opinions and two fiscal-note folders.
+  mn  www.revisor.mn.gov/rules/ (agencies), /rules/agency/<n> (chapters), then /rules/<ch>/full. robots.txt closes
+      /alpha/, /beta/ and three search scripts.
+  sd  sdlegislature.gov/api/Rules (articles), /api/Rules/<article> (chapters), then /api/Rules/<ch>.html?all=true.
+      robots.txt closes the PDF viewer and lists a sitemap of the rules.
+
+One request a second to each site. Pages are cached as served; --refresh downloads the lists again and any chapter whose
+date in the list changed (Nevada) or every chapter (the others, which give no dates).
+"""
+import html, json, os, re, sys, time, urllib.error, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = os.path.join(ROOT, 'data', 'raw', 'regs')
+UA = {'User-Agent': 'LexConstitutio-build/1.0 (non-commercial legal-text index; 1 request/second)'}
+REFRESH = '--refresh' in sys.argv
+_last = [0.0]
+
+
+def get(url, path, force=False):
+    """The page at url, cached at path; None for a real 404. Timeouts are retried, never recorded as gaps."""
+    if not force and os.path.exists(path):
+        with open(path, 'rb') as f:
+            return f.read()
+    if not force and os.path.exists(path + '.404'):
+        return None
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    for attempt in range(7):
+        time.sleep(max(0, 1.0 - (time.time() - _last[0])))
+        _last[0] = time.time()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+                data = r.read()
+            with open(path + '.part', 'wb') as f:
+                f.write(data)
+            os.replace(path + '.part', path)
+            return data
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                with open(path + '.404', 'w') as f:
+                    f.write(url)
+                return None
+            if e.code in (401, 403, 429):
+                sys.exit(f'STOP: HTTP {e.code} from {url}')
+            print('  retry', e, url, flush=True)
+        except OSError as e:
+            print('  retry', e, url, flush=True)
+        time.sleep(5 * (attempt + 1))
+    sys.exit('giving up on ' + url)
+
+
+def save(st, chapters):
+    """chapters.json: [[chapter, heading, date shown in the list or '', group heading]] in reading order."""
+    with open(os.path.join(RAW, st, 'chapters.json'), 'w', encoding='utf-8') as f:
+        json.dump(chapters, f, ensure_ascii=False, indent=0)
+    with open(os.path.join(RAW, st, 'got.txt'), 'w') as f:   # the reader's "as downloaded on" date
+        f.write(time.strftime('%Y-%m-%d', time.gmtime()))
+
+
+def text(s):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
+
+
+def pages(st, rows, url, stale=lambda c: REFRESH):
+    gone = []
+    for i, c in enumerate(rows, 1):
+        if get(url(c), os.path.join(RAW, st, 'ch', c.replace(':', '-') + '.html'), stale(c)) is None:
+            gone.append(c)
+        if i % 100 == 0:
+            print(st, i, 'of', len(rows), flush=True)
+    print(st, len(rows), 'chapters;', len(gone), 'not found', gone[:10], flush=True)
+
+
+def nv():
+    base, lp = 'https://www.leg.state.nv.us/NAC/', os.path.join(RAW, 'nv', 'chapters.json')
+    old = {}
+    if os.path.exists(lp):
+        with open(lp, encoding='utf-8') as f:
+            old = {r[0]: r[2] for r in json.load(f)}
+    page = get(base + 'CHAPTERS.html', os.path.join(RAW, 'nv', 'index.html'), REFRESH).decode('cp1252', 'replace')
+    rows = []
+    for tr in re.findall(r'<tr[ >].*?</tr>', page, re.S):
+        m = re.search(r'href="NAC-([0-9A-Z]+)\.html"', tr)
+        cells = [text(c) for c in re.findall(r'<td.*?</td>', tr, re.S)]
+        if m and len(cells) == 3:
+            rows.append([m.group(1), cells[1], cells[2], ''])
+    now = {r[0]: r[2] for r in rows}
+    pages('nv', list(now), lambda c: f'{base}NAC-{c}.html', lambda c: c in old and old[c] != now[c])
+    save('nv', rows)
+
+
+def mn():
+    base = 'https://www.revisor.mn.gov/rules/'
+    page = get(base, os.path.join(RAW, 'mn', 'index.html'), REFRESH).decode('utf-8', 'replace')
+    rows, seen = [], set()
+    for n, name in re.findall(r'<a[^>]*href="/rules/agency/(\d+)"[^>]*>(.*?)</a>', page, re.S):
+        a = get(f'{base}agency/{n}', os.path.join(RAW, 'mn', 'agency', n + '.html'), REFRESH)
+        if a is None:
+            continue
+        for c, h in re.findall(r'href="/rules/(\d{4}[A-Z]?)/?"[^>]*>.*?</a>(.*?)</tr>', a.decode('utf-8', 'replace'), re.S):
+            if c not in seen:
+                seen.add(c)
+                rows.append([c, text(h), '', text(name)])
+    pages('mn', [r[0] for r in rows], lambda c: f'{base}{c}/full')
+    save('mn', rows)
+
+
+def sd():
+    base, rows = 'https://sdlegislature.gov/api/Rules', []
+    arts = json.loads(get(base, os.path.join(RAW, 'sd', 'index.json'), REFRESH))
+    for a in arts:
+        if a['Status'] != 'Active':
+            continue
+        n = a['RuleNumber']
+        d = json.loads(get(f'{base}/{n}', os.path.join(RAW, 'sd', 'art', n.replace(':', '-') + '.json'), REFRESH))
+        for c in dict.fromkeys(re.findall(r'Rule=(%s:\d+[A-Z]?)"' % re.escape(n), d['Html'])):
+            rows.append([c, '', '', f"{n} {a['Catchline']}" + (f" ({a['Agency']})" if a['Agency'] else '')])
+    pages('sd', [r[0] for r in rows], lambda c: f'{base}/{c}.html?all=true')
+    save('sd', rows)
+
+
+if __name__ == '__main__':
+    for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
+        os.makedirs(os.path.join(RAW, st), exist_ok=True)
+        {'nv': nv, 'mn': mn, 'sd': sd}[st]()
