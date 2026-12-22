@@ -51,6 +51,7 @@
         <h2>Statutes, regulations and agencies</h2>
         <ul class="cv-l">
           <li><a href="#/code">U.S. Code</a><span>All titles: ${fmt(D.n.usc)} sections, with earlier versions.</span></li>
+          <li><a href="#/code/local-rules">Court rules</a><span>The national rules, links to every federal court’s local rules, and the Eleventh Circuit’s rules and <a href="#/code/jury">jury instructions</a>.</span></li>
           <li><a href="#/code/cfr">Code of Federal Regulations</a><span>All titles, current text.</span></li>
           <li><a href="#/code/regs">State regulations</a><span>${D.n.regs.map(r => esc(r[1])).join(', ')}. ${fmt(D.n.regs.reduce((a, r) => a + r[2], 0))} rules.</span></li>
           <li><a href="#/code/guidance">Agency guidance</a><span>${fmt(D.n.guidance)} documents announced in the Federal Register since 1994.</span></li>

@@ -1241,6 +1241,12 @@
         .then(viewAG => location.hash === hash && viewAG(seg, head))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Agency decisions couldn\'t be loaded. <a href="https://www.gao.gov/legal">Open GAO\'s legal decisions ↗</a></p>'; });
     }
+    if (t === 'local-rules' || t === 'jury') {
+      const hash = location.hash;
+      return script(window.lcUrl('app-fed-rules.js'), () => window.LexFedRules)
+        .then(viewFR => location.hash === hash && viewFR(seg, params, head))
+        .catch(e => { if (location.hash === hash) fail(e); });
+    }
     if (t === 'guidance') {
       const hash = location.hash;
       return guidance().then(G => location.hash === hash && G.view(seg, head))
