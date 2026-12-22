@@ -11,17 +11,18 @@ Live so far: the CFR reader, find in page, recently viewed, shortcuts, exports; 
 MN, OH, RI, WV, WY; three Texas sets); 41 California, 2 Ohio and 2 Montana AG opinions; doctrine matches (PR #129);
 historical state constitutions, CRS reports, crawlable record links and the first OLC, AG and decision-below records
 (PRs #87, #89). Still open:
-- [Codex] state court rules, more states. Next: Texas criminal procedure (a separate code) and the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
+- [Codex] state court rules, more states. Illinois evidence (61 rules) is ready in duet/codex-b691982eaf; review it for publication.
+  Next: Texas criminal procedure (a separate code) and the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
 - [Codex] state attorney general opinions, more states. Continue with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida
   and New York need clearance.
-- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ volume PDFs
-  and 44 postings from 2021–2026. Left: fill gaps after volume 44
-  and check the remaining openings in volumes 1–35.
-- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 11 have opinion text,
-  including all ten indexed selections in volume 1. Continue transcribing constitutional opinions
+- [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ volume PDFs and 44 postings from 2021–2026;
+  1,360 volume records, volumes 1–6 with reviewed indexes (PLANS/codex-coverage.md). Left: check outstanding openings
+  in volumes 7–35 and fill gaps after volume 44.
+- [Codex] Attorney General opinions, 1789–1974. Of 278 selections across 43 volumes, 14 have opinion text,
+  including ten selections in volume 1 and three in volume 2. Continue transcribing constitutional opinions
   from the remaining volumes and checking page boundaries and OCR against the scans.
-- [Codex] decision below for Supreme Court cases from state and district courts. Live: 72 reviewed decisions, 65 direct
-  links (data/decision-below.tsv). Seven need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
+- [Codex] decision below for Supreme Court cases from state and district courts. 104 reviewed decisions, 94 direct
+  links (data/decision-below.tsv). Ten need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
   sc-lower.js's circuit entries.
 - [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
   carry is live. Marijuana reviewed Dec 21 (25 adult, 18 medical, 2 none, 6 holds) and waits on the PC quote check.
