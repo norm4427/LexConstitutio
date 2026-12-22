@@ -67,6 +67,8 @@ def main(parts=None):
         if gz:
             dst = os.path.join(STAGE, p)
             print(f'{p}: {stage(src, dst)} files gzipped', flush=True)
+            if not os.path.isdir(dst):   # nothing built (a small new court has no citing lists yet)
+                continue
             # opinion shards are also repaired on GitHub Actions (opinion-text.yml): never put an older copy back over a newer one
             newer = ['--update'] if p == 'scotus-op' else ['--checksum']
             subprocess.run([RCLONE, 'copy', dst, remote, '--include', '*.js', *newer, *FLAGS,
