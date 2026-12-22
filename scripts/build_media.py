@@ -834,6 +834,7 @@ def main():
                 if o.get(k) and not m.get(k):
                     m[k] = o[k]
     print('entries kept from the previous build:', dict(n_old))
+    print('old Boston College links replaced:', bc_links.fix_web(media.values()))
     # --- write by term
     tmap = {c['id']: str(c.get('t')) for c in S}          # every case, Supreme Court Database-only ones included
     tmap.update({c['id']: str(c.get('t')) for c in pend})
