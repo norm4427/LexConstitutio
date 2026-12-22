@@ -1,0 +1,20 @@
+// The law on a date (docs/app-asof.js): citations are read right, and a case's later history keeps its dates. Run: node tests/asof.cjs
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const D = path.join(__dirname, '..', 'docs');
+const LexCore = { app: {}, esc: String, fmt: String, hashFor: String, fmtDate: String, usCit: c => c.cit };
+const w = { LexCore }; w.window = w; vm.createContext(w);
+for (const f of ['app-asof.js', 'data/overruled.js', 'data/overrides.js']) vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), w);
+const { read, later } = w.LexAsOf._test, plain = x => JSON.parse(JSON.stringify(x));
+const roe = { id: '1971/70-18', n: 'Roe v. Wade', cit: '410 U.S. 113', dec: '1973-01-22' }, dobbs = { id: '2021/19-1392', n: "Dobbs v. Jackson Women's Health Organization", cit: '597 U.S. 215', dec: '2022-06-24' };
+const S = [roe, dobbs];
+assert.deepEqual(plain(read('42 U.S.C. § 2000e-2(a)', S)), { k: 'usc', t: '42', s: '2000e-2' });
+assert.deepEqual(plain(read('42 usc 1983', S)), { k: 'usc', t: '42', s: '1983' });
+assert.deepEqual(plain(read('8 CFR § 103.3', S)), { k: 'cfr', t: '8', p: '103', s: '3' });
+assert.deepEqual(plain(read('40 C.F.R. part 52', S)), { k: 'cfr', t: '40', p: '52', s: '' });
+assert.equal(read('Roe v. Wade, 410 U.S. 113 (1973)', S).c.id, roe.id);
+assert.equal(read('roe vs wade', S).c.id, roe.id);
+assert.equal(read('nothing here', S), null);
+const byId = new Map(S.map(c => [c.id, c])), roeEv = later(roe.id, byId, w.OVERRULED, w.OVERRIDES);
+assert.ok(roeEv.some(e => e.id === dobbs.id && e.on === '2022-06-24' && e.how === 'overruled'));
+assert.ok(later('1975/74-1589', byId, w.OVERRULED, w.OVERRIDES).some(e => e.on === '1978-10-31' && e.law));
+console.log('asof: ok');

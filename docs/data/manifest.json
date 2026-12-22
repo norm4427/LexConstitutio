@@ -36,7 +36,7 @@
    "files": 763,
    "records": 763,
    "address": "data/op/",
-   "bytes": 55044792
+   "bytes": 55044656
   },
   {
    "name": "op-r2",
@@ -57,7 +57,7 @@
    "what": "Headnotes",
    "files": 213,
    "address": "data/headnotes/",
-   "bytes": 39356149
+   "bytes": 39356045
   },
   {
    "name": "precedents",
@@ -71,7 +71,7 @@
    "what": "Case summaries",
    "files": 154,
    "address": "data/summaries/",
-   "bytes": 2040190
+   "bytes": 2040187
   },
   {
    "name": "aibriefs",
