@@ -28,7 +28,7 @@
    "what": "Article pages",
    "files": 256,
    "address": "data/art/",
-   "bytes": 112828720
+   "bytes": 112846586
   },
   {
    "name": "op",
@@ -158,13 +158,13 @@
    "name": "article-search",
    "what": "Article text search",
    "files": 522,
-   "records": 2550,
+   "records": 2533,
    "address": "https://opinions.lexconstitutio.com/site/article-text/ix/"
   },
   {
    "name": "site/article-text",
    "what": "Files served from storage: article-text",
-   "files": 3072,
+   "files": 3055,
    "address": "https://opinions.lexconstitutio.com/site/article-text/"
   },
   {
