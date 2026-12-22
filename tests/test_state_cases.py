@@ -51,13 +51,16 @@ class Settings(unittest.TestCase):
     def test_states(self):
         for st, cfg in S.STATES.items():
             for k in ('name', 'court', 'short', 'bb', 'cl_court', 'rep', 'years'):
-                if not (k == 'rep' and st in ('ak', 'dc') or k == 'years' and cfg.get('nocon')):     # no official reporter; no constitution
+                if not (k == 'rep' and (st in ('ak', 'dc') or cfg.get('level')) or k == 'years' and cfg.get('nocon')):     # no official reporter; no constitution
                     self.assertTrue(cfg.get(k), f'{st}: {k}')
             self.assertIn(st, S.RX_STCONST)
             if cfg.get('current'):
                 self.assertIn(cfg['current'], cfg['years'])
         courts = [c for st in S.STATES for c in S.cl_courts(st)]
-        self.assertEqual(len(set(courts)), len(courts))
+        self.assertEqual(sorted(c for c in set(courts) if courts.count(c) > 1), ['kyctapp', 'vactapp'])      # split by date below
+        for date, want in (('1950-01-01', ['ky']), ('1990-01-01', ['kyapp'])):
+            self.assertEqual([st for st in S.STATES if S.takes(st, 'kyctapp', date)], want)
+        self.assertFalse(S.takes('vaapp', 'vactapp', '1840-01-01'))
 
     def test_named_references(self):
         for st, ref in [('ma', 'Mass. Const.'), ('ma', 'constitution of the Commonwealth'), ('nh', 'N.H. CONST.'), ('vt', 'Vermont Constitution'),
@@ -99,6 +102,16 @@ class Settings(unittest.TestCase):
         self.assertEqual(S.best_cite([['91 Ohio St. (N.S.) 376', '2']], ['Ohio St.'], alias={'Ohio St. (N.S.)': 'Ohio St.'}), '91 Ohio St. 376')
         self.assertEqual(S.best_cite([['78 Ill. 2d 511', '2'], ['387 N.E.2d 1', '3']]), '78 Ill. 2d 511')
 
+
+    def test_appeals_courts(self):
+        c = S.STATES['ilapp']
+        self.assertEqual(S.best_cite([['2025 IL App (1st) 240088', '8'], ['300 N.E.3d 1', '3']], c['rep'], pdrx=c['pdrx']), '2025 IL App (1st) 240088')
+        c = S.STATES['pasup']
+        self.assertEqual(S.best_cite([['2006 Pa. Super. 263', '2'], ['900 A.2d 1', '3']], c['rep'], c['pd'], pdalias=c['pdalias']), '2006 PA Super 263')
+        self.assertEqual(list(S.st_analyze('kyapp', 'Section 2 of the Kentucky Constitution bars it.')[1]), ['§ 2'])
+        self.assertEqual(list(S.st_analyze('txapp', 'Tex. Const. art. I, § 19 applies.')[1]), ['1.19'])
+        self.assertEqual(list(S.st_analyze('gaapp', 'Ga. Const. 1983, Art. I, Sec. I, Par. Ill.')[1]), ['art. I, § I, ¶ III'])
+        self.assertEqual(S.author_label('SMITH, C.J.', S.bench_title(S.STATES['kyapp'], '1990-01-01')), 'Chief Judge Smith')
 
     def test_wrong_court(self):
         pa = {'rep': ['Pa.']}

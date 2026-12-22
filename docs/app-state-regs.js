@@ -27,10 +27,11 @@
   const crumbs = (...x) => ['<a href="#/code">Statutes</a>', ...x].join('<span>/</span>');
 
   // which chapter a section number belongs to, for "go to a citation"
-  const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sd: s => s.split(':').slice(0, 3).join(':') };
+  const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sc: s => s.split('-')[0], sd: s => s.split(':').slice(0, 3).join(':') };
   function sectionOf(st, q) {
     const s = q.replace(/^[^0-9]*(?:§+\s*)?/, '').replace(/\(.*$/, '').trim().toUpperCase();
     if (st === 'sd') return /^\d+:\d+:\d+:\d+(\.\d+)*$/.test(s) ? s.replace(/^(\d):/, '0$1:') : null;
+    if (st === 'sc') return /^\d+-\d+[0-9A-Z.-]*$/.test(s) ? s : null;
     return /^\d+[A-Z]*\.\d+[A-Z]?$/.test(s) ? s : null;
   }
 
@@ -108,7 +109,7 @@
       const pager = M.n > 1 ? `<div class="code-pager"><span>${pg ? `<a class="btn btn-ghost" href="${to(pg - 1)}">← Earlier sections</a>` : ''}</span><span>${esc(here[0][0])}–${esc(here[here.length - 1][0])} · page ${pg + 1} of ${M.n}</span><span>${pg < M.n - 1 ? `<a class="btn btn-ghost" href="${to(pg + 1)}">Later sections →</a>` : ''}</span></div>` : '';
       app.innerHTML = `<div class="fade-in code-sec">${head(crumbs(`<a href="${ROOT}">State regulations</a>`, `<a href="${ROOT}/${st}">${esc(I.state)}</a>`, `<span>${esc(I.ch)} ${esc(c)}</span>`),
           `<span class="code-cite">${esc(I.cite)} ${esc(I.ch.toLowerCase())} ${esc(c)}</span>${esc(M.h)}`, '')}
-        <section class="section">
+        <section class="section" style="padding-top:20px">
           <p class="muted-line"><span>${M.g ? esc(M.g) + ' · ' : ''}${fmt(live)} section${live === 1 ? '' : 's'} in force${month(M.d) ? ` · chapter revised ${month(M.d)}` : ''} · <a href="${esc(official(I, c))}" target="_blank" rel="noopener">Official text ↗</a></span></p>
           ${M.s.length > 1 ? `<details class="code-node cfr-toc"><summary><span class="k">Sections</span> <span class="h">${fmt(M.s.length)} in this chapter</span></summary><div class="code-kids"><ul class="code-leaves" id="sr-secs"></ul></div></details>` : ''}${pager}
           <div class="usc-text" id="sr-text"><p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p></div>${pager}
@@ -128,7 +129,7 @@
         el.innerHTML = (pg ? '' : items(st, I, c, M.pre)) + P.map(([n, a, b, notes]) => {
           const m = meta.get(n) || [n, '', 0, 0, ''];
           return `${m[4] ? `<h2 class="cfr-sub">${esc(m[4])}</h2>` : ''}<h3 class="cfr-sec${m[3] ? ' sr-gone' : ''}" id="s-${esc(n)}"><a href="${href(st, c, n)}" data-s="${esc(n)}" class="cfr-anchor" title="Link to this section">${esc(I.sec)}${esc(n)}</a> ${esc(m[1])}</h3>`
-            + (m[3] ? '' : items(st, I, c, b)) + (a.length ? `<p class="usc-b sr-note"><b>Authority:</b> ${say(st, a)}</p>` : '')
+            + items(st, I, c, b) + (a.length ? `<p class="usc-b sr-note"><b>Authority:</b> ${say(st, a)}</p>` : '')
             + notes.map(x => `<p class="usc-b sr-note">${say(st, x)}</p>`).join('');
         }).join('');
         el.addEventListener('click', e => {

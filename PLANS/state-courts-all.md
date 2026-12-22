@@ -26,3 +26,11 @@ courts, so the criminal ones are `txcr` and `okcr`. The District of Columbia has
 - CourtListener files some lower court decisions under the high court (about 4,700 in Pennsylvania). A record whose reporters are
   only a lower court's is left out.
 - The decade indexes are in `site-data/state-court-index/` and served from R2: all states together would add about 40 MB to GitHub Pages.
+- CourtListener files Kentucky's Court of Appeals under one id (`kyctapp`) for its years as the high court (to 1975) and as the
+  intermediate court (since 1976), and some old Virginia high court decisions under the 1985 Court of Appeals. `cl_court` entries
+  with years split them by date.
+
+## Intermediate appeals courts
+
+`APPEALS` in `state_court_settings.py`: 45 courts, constitutional decisions only, each with its state's constitution settings. Texas and
+Florida cite the district ("Tex. App.—Dallas"). Trial courts are left out.
