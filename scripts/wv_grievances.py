@@ -193,14 +193,14 @@ def cut(runs, n):
     return out
 
 
-def shape(items):
+def shape(items, caption=True):
     """Leave out the letterhead and the caption, join sentences the page layout broke, and start numbered findings on their own line."""
-    for n, x in enumerate(items[:16]):
+    for n, x in enumerate(items[:16] if caption else []):
         if x[0] != 'row' and START.match(text(x[1])):
             items = items[n:]
             break
     else:   # the word is inside a paragraph with the caption
-        for n, x in enumerate(items[:16]):
+        for n, x in enumerate(items[:16] if caption else []):
             m = x[0] != 'row' and INSIDE.search(text(x[1]))
             if m:
                 items = [['h', [(m.group(1), False)], x[2]], ['p', cut(x[1], m.end()), x[2]]] + list(items[n + 1:])
