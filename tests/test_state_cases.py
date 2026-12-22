@@ -246,6 +246,17 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(ct['101']['l'], [['102', 1]])
         self.assertEqual(ct['_g']['102'][:2], ['2012', 'Commonwealth v. Later'])
 
+    def test_twins_keep_constitutional_text(self):
+        a = {'id': '1', 'name': 'State v. Doe', 'date': '1999-07-13', 'cite': '1999 ND 1', 'cites': ['1999 ND 1'], 'ops': [{'type': 'majority'}, {'type': 'x'}]}
+        b = {'id': '2', 'name': 'State v. Doe', 'date': '1999-07-13', 'cite': '1999 ND 1', 'cites': ['1999 ND 1'], 'ops': [{'type': 'dissent'}]}
+        cases, flags, n = S.merge_twins([a, b], {'1': [0, 0.5], '2': [1, 9]})
+        self.assertEqual((n, [r['id'] for r in cases], flags['1'][0], cases[0]['text_from'], cases[0]['ops'][0]['type']), (1, ['1'], 1, '2', 'dissent'))
+
+    def test_every_listed_decision_has_its_file(self):
+        for f in os.listdir(S.INDEX):
+            for e in load_js(os.path.join(S.INDEX, f)):
+                self.assertTrue(os.path.exists(S.shard_path(f.split('-')[0], e['d'][:4], e['i'])), e['i'])
+
     def test_shards(self):
         p = S.shard_path('ma', '1999', '101')
         with open(p, encoding="utf-8") as f:

@@ -714,16 +714,20 @@ def do_shards(st, force=False):
     """Reader shards with build_circuits' CourtListener opinion parser; the lead opinion's author goes to meta.json for the index."""
     B = bc()
     lk = B.get_linker()
-    flags = load_flags(st)
+    cases, flags, _ = merge_twins(load_cases(st), load_flags(st))        # one file per decision the index lists, under its id there
+    want = {str(r.get('text_from') or r['id']): r for r in cases if (flags.get(str(r['id'])) or [0])[0]}
+    del cases
     meta_p = os.path.join(ROOT, st, 'meta.json')
     meta = json.load(open(meta_p, encoding='utf-8')) if os.path.exists(meta_p) else {}
     n = nbytes = skipped = 0
     for path in case_files(st):
         for r in read_cases(path):
-            cid = str(r['id'])
-            if not (flags.get(cid) or [0])[0]:
+            kept = want.get(str(r['id']))
+            if not kept:
                 continue
-            year = (r.get('date') or '0000')[:4]
+            cid = str(kept['id'])
+            r['cite'] = kept.get('cite') or ''
+            year = (kept.get('date') or '0000')[:4]
             out = shard_path(st, year, cid)
             if os.path.exists(out) and cid in meta and not force:
                 continue
@@ -831,7 +835,8 @@ def merge_twins(cases, flags):
     ("90263" and "90263 Rel"), or the same reporter page in two scans. Two records are one decision when they share the
     date and the full case name and also a reporter citation or a docket number, or when one has no citation and no
     docket number disagrees. The record
-    with a citation (then more opinion text) is kept; the other's citation links and constitutional flag move to it."""
+    with a citation (then more opinion text) is kept; the other's citation links and constitutional flag move to it, and
+    then its opinions too (`text_from`)."""
     groups = collections.defaultdict(list)
     for r in cases:
         groups[(r.get('date') or '', _name_key(r.get('name')))].append(r)
@@ -864,6 +869,8 @@ def merge_twins(cases, flags):
         ft, fk = flags.get(t), flags.get(k)
         if ft and ft[0] and not (fk and fk[0]):
             flags[k] = ft
+            byid[k]['text_from'] = t          # its record is the one with the constitutional text (often the dissent too)
+            byid[k]['ops'] = byid[t]['ops']
     out = []
     for r in cases:
         if str(r['id']) in twin:
