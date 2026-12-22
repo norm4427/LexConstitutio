@@ -107,8 +107,6 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
 - acts of Congress: a weekly job that rebuilds them with the Code.
-- article writer: first_page_backfill.py apply, then rebuild and stamp the article shards (PLANS/duet-article-writer-cites.md).
-- Illinois code rebuild for the Transition Schedule relabel (PR #86).
 - 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.
 - after articles or splits change: build_timelines.py and build_article_doctrines.py (if articles.js moves to R2, point
   build_timelines.py at the new list).
