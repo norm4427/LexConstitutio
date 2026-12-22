@@ -506,6 +506,11 @@ def known_fixes(cases):
         if c['id'] in F['dec']:
             c['dec'] = F['dec'][c['id']]
             c['y'] = int(c['dec'][:4])
+        for k, v in F.get('set', {}).get(c['id'], {}).items():      # a record corrected by hand; null takes the field away
+            if v is None:
+                c.pop(k, None)
+            else:
+                c[k] = v
         was, now = fixes.get(c['id'], (None, None))
         if not now or c.get('cit') == now or (c.get('cit') or '') != was:
             continue

@@ -1,5 +1,5 @@
 {
- "about": "U.S. Reports citations that were wrong or missing in the site's first sources, checked against the Supreme Court Database and CourtListener: case id -> [what was recorded, the right citation]. Applied by scripts/fix_citations.py. dec: decision dates that were the argument date, a later decision or a misprint, from the Supreme Court Database.",
+ "about": "U.S. Reports citations that were wrong or missing in the site's first sources, checked against the Supreme Court Database and CourtListener: case id -> [what was recorded, the right citation]. Applied by scripts/fix_citations.py. dec: decision dates that were the argument date, a later decision or a misprint, from the Supreme Court Database. set: other fields of a record corrected by hand (Sharp v. Murphy was argued as Carpenter v. Murphy and still read as undecided).",
  "cit": {
   "1972/71-1476": [
    "412 U.S. 772",
@@ -122,5 +122,17 @@
   "1969/39": "1969-11-24",
   "1987/87-107": "1988-04-25",
   "1989/88-1640": "1989-11-13"
+ },
+ "set": {
+  "2018/17-1107": {
+   "n": "Sharp v. Murphy",
+   "dec": "2020-07-09",
+   "y": 2020,
+   "cit": "591 U.S. 977",
+   "pdf": "https://www.supremecourt.gov/opinions/preliminaryprint/591US2PP_web.pdf#page=536",
+   "h": "The judgment of the Tenth Circuit is affirmed for the reasons stated in McGirt v. Oklahoma, 591 U. S. ___.",
+   "ds": null,
+   "ju": "https://supreme.justia.com/cases/federal/us/591/17-1107/"
+  }
  }
 }
