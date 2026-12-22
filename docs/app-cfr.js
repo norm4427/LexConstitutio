@@ -199,6 +199,7 @@
           <div class="cfr-links" id="cfr-links"></div>
           <div class="cfr-fr" id="cfr-fr"></div>
           <section id="cfr-connected" hidden></section>
+          <div id="cfr-guidance" hidden></div>
           ${credit(T, date)}
         </section></div>`;
       const toc = app.querySelector('.cfr-toc');
@@ -208,6 +209,7 @@
       });
       partExtras(t, p);
       if (C.mountConnected) C.mountConnected(document.getElementById('cfr-connected'), 'cfr', `${t}/${p}`);
+      script(window.lcUrl('app-guidance.js'), () => window.LexGuidance).then(G => G.mountRef(document.getElementById('cfr-guidance'), `c:${t}:${p}`)).catch(() => {});
       more().then(X => location.hash.split('?')[0] === `${ROOT}/${t}/${encodeURIComponent(p)}` && X.part(t, p, local)).catch(() => {});
       chunk(t, p, ci).then(X => {
         const el = document.getElementById('cfr-text'); if (!el) return;

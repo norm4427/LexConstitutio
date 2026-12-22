@@ -13,6 +13,8 @@ Out of scope: anything marked Codex, Antigravity or Duet in ops/Storyboard.txt, 
   58 of 60 questions get a good source in the top five (was 50); a few of the patterns were added after seeing misses: Dec 22.
 - Connected statutes: act names beside the Code sections a decision cites, defined terms marked in section text with
   their definitions, and 60 more names in act search (FOIA, Clean Water Act, Hobbs Act): Dec 22.
+- Agency guidance: 9,700 documents since 1994, each labelled by what it says about its own force
+  (`#/code/guidance`, PLANS/agency-guidance.md): Dec 22.
 
 ## To build, ranked
 Search and assistant accuracy
@@ -26,7 +28,6 @@ Search and assistant accuracy
 7. Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
-10. Agency guidance, each document labelled binding or not.
 11. Notes of decisions by subsection for the most-cited sections.
 12. Court decisions that set aside a rule, on the rule's history.
 13. Subsection links and ranges ("subsections (b) through (d)") checked and fixed across the Code.
