@@ -4,9 +4,10 @@ Where the work stands. Older entries are in this file's git history; what is lef
 
 ## Dec 22, 2026 · Journal waves 3 to 8 (Claude)
 
-Waves 3 to 8 are live: 92 journals, 14,189 articles (57,531 in all). Notes: `PLANS/more-journals.md`.
-Owed on the PC after the last wave: rerun the harvest and build there, the relevance check on the waiting articles
-(4,817), citation counts (6,677 new articles have none yet), and the scan of full opinions for citations to the new articles.
+Waves 3 to 8 are live and finished: 92 journals, 16,419 articles (59,719 in the index). Notes: `PLANS/more-journals.md`.
+Done on the PC (Dec 22): the relevance check on the 4,817 waiting articles (2,230 added after Claude read the 1,175 weakest
+yes answers and dropped 418), citation counts (679 articles still have none), and the links from opinions to articles.
+The local model says yes to any title naming the Supreme Court, so read those answers before merging another wave.
 
 ## Dec 21, 2026, evening · Codex, Antigravity and Duet work merged (Claude, second PC)
 

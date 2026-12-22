@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"widlj-o1008":{"c":[["1969/62",2]]},"widlj-o1001":{"c":[["1983/82-1005",5],["2023/22-451",5]]}});

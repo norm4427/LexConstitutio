@@ -137,7 +137,10 @@ OpenAlex coverage are left out; `ops/journal-gap.csv` gives the reason for each.
 - Waves 4 and 5 (Dec 22): 39 journals, 7,485 articles added, 2,599 waiting. Touro's unsigned yearly case digests are left out.
 - Waves 6 to 8 (Dec 22): 33 journals, 3,054 articles added, 898 waiting.
 
-On the PC, to finish (ids = the wave 3 to 8 rows of `sources_new.tsv`): `journal_harvest.py --cites`, `build_new_openalex.py`,
+- Finished on the PC (Dec 22): 2,230 of the 4,817 waiting articles added. Claude read the 1,175 yes answers whose title and
+  abstract named no constitutional subject and dropped 418 (mostly statutory cases passed for naming the Supreme Court).
+
+Steps on the PC after a wave (ids = its rows of `sources_new.tsv`): `journal_harvest.py --cites`, `build_new_openalex.py`,
 `local_llm_relevance.py`, `cite_lookup.py`, `merge_new.py`, `merge_authors.py --apply`, `fix_text.py`, then the README chain with
 `build_court_articles.py`, `fulltext_cites.py build` and `build_authors.py`, which need the PC's caches.
 

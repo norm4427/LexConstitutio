@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1931-10"]=[{"id":"ndaklr-o4532","t":"What about This Constitution?","a":["Richard E Wenzel"],"j":"ndaklr","v":8,"i":10,"u":"https://commons.und.edu/ndlr/vol8/iss10/1","fp":183}];
+(window.ART_CARDS=window.ART_CARDS||{})["1931-10"]=[{"id":"ct-288f5bac","t":"The Treasury, 1660–1714","a":["Gill"],"j":"x-enghistrev","v":46,"u":"https://scholar.google.com/scholar?q=%22The%20Treasury%2C%201660%E2%80%931714%22%20Gill","fp":600}];

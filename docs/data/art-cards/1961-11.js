@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1961-11"]=[{"id":"ndaklr-o3045","t":"Court Interpretation When Defendent Is Charged for Two or More Offenses Arising from the Same Act","a":["Miklos L. Lonkai"],"j":"ndaklr","v":37,"i":4,"u":"https://commons.und.edu/ndlr/vol37/iss4/7","fp":437}];
+(window.ART_CARDS=window.ART_CARDS||{})["1961-11"]=[{"id":"ct-e911daf3","t":"The Probative Force of Hearsay","a":["Weinstein"],"j":"x-iowalrev","v":46,"u":"https://scholar.google.com/scholar?q=%22The%20Probative%20Force%20of%20Hearsay%22%20Weinstein","fp":331}];
