@@ -6,7 +6,8 @@
 # and the per-article files (scripts/build_article_shards.py), so article pages follow every change to articles.js,
 # and the small lists the Articles, author, Most influential and Cases pages open with (scripts/build_browse.py),
 # and the Articles word search (scripts/build_article_search.py).
-for p in python3 python py; do if $p -c 'import sys' >/dev/null 2>&1; then $p scripts/build_asof.py; $p scripts/build_article_shards.py; $p scripts/build_browse.py; $p scripts/build_article_search.py; break; fi; done
+# "sh scripts/stamp.sh code" skips those rebuilds (two minutes): for a change to scripts and stylesheets only.
+[ "$1" = code ] || for p in python3 python py; do if $p -c 'import sys' >/dev/null 2>&1; then $p scripts/build_asof.py; $p scripts/build_article_shards.py; $p scripts/build_browse.py; $p scripts/build_article_search.py; break; fi; done
 V=$(date +%Y%m%d%H%M)
 sed -i -E "s#(href|src)=\"([^\"?]+\.(css|js))(\?v=[0-9a-z]+)?\"#\1=\"\2?v=$V\"#g; s#window\.LC_VER='[^']*'#window.LC_VER='$V'#" docs/index.html
 grep -q "window.LC_VER" docs/index.html || sed -i "s#<script src=\"data/articles.js#<script>window.LC_VER='$V'</script>\n  &#" docs/index.html

@@ -265,7 +265,7 @@
     const here = location.hash.split('?')[0], still = () => location.hash.split('?')[0] === here;
     const top = document.getElementById('cfr-more');
     if (top && still()) {
-      top.innerHTML = `<p class="muted-line cfrh-hist-link"><a href="${histHref(t, p)}">History, earlier versions and annual editions of this part →</a></p>`;
+      top.innerHTML = `<p class="muted-line cfrh-hist-link"><a href="${histHref(t, p)}">History, earlier versions and annual editions of this part →</a> · <a href="${ROOT}/${esc(t)}/${encodeURIComponent(p)}/rules">Rulemaking history →</a></p>`;
       if (C.follow) C.follow(top.querySelector('.cfrh-hist-link'), 'r', `${t}/${p}`, `${t} CFR Part ${p}`);
     }
     Promise.all([statutesBlock(t, p), casesBlock(t, p)]).then(([s, c]) => {
