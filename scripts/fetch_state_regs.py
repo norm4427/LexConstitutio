@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in [--refresh]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi [--refresh]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -26,6 +26,8 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
 
   in  the JSON that iar.iga.in.gov/code/current itself loads (drxya2s1hkmtl.cloudfront.net/api/): the tree of articles, then each
       article. robots.txt names three search engines and asks them for one request in five seconds; the same pace is kept here.
+  mi  ars.apps.lara.state.mi.us/AdminCode, the list for each department, then the PDF of each rule set. The host has no
+      robots.txt.
 
 One request a second to each site (Missouri: one in eight seconds; Indiana: one in five). Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
@@ -364,7 +366,33 @@ def indiana():
     save('in', rows)
 
 
+def mi():
+    host = 'https://ars.apps.lara.state.mi.us/AdminCode/'
+    top = get(host + 'AdminCode', os.path.join(RAW, 'mi', 'index.html'), REFRESH).decode('utf-8', 'replace')
+    rows, bad, seen = [], [], set()
+    for dep in re.findall(r'option value="([^"]*)"', re.search(r'id="DepartmentAdminCode".*?</select>', top, re.S).group(0)):
+        dep = html.unescape(dep)
+        if dep.startswith('Select'):
+            continue
+        t = get(f'{host}DeptBureauAdminCode?Department={urllib.parse.quote(dep)}&Bureau=All', os.path.join(RAW, 'mi', 'ls', dep + '.html'), REFRESH).decode('utf-8', 'replace')
+        for tr in re.findall(r'<tr>.*?</tr>', t, re.S):
+            m = re.search(r'DownloadAdminCodeFile\?FileName=([^"&]+\.pdf)"', tr, re.I)
+            cells = [text(c) for c in re.findall(r'<td.*?</td>', tr, re.S)]
+            if not m or len(cells) < 6 or m.group(1) in seen:
+                continue
+            seen.add(m.group(1))
+            c = urllib.parse.unquote(html.unescape(m.group(1)))[:-4].replace('/', '-')
+            d = get(host + 'DownloadAdminCodeFile?FileName=' + html.unescape(m.group(1)), os.path.join(RAW, 'mi', 'ch', c + '.pdf'), REFRESH)
+            if not d or d[:4] != b'%PDF':
+                bad.append(c)
+                continue
+            rows.append([c, cells[1], '', dep + (': ' + cells[0] if cells[0] and cells[0] != dep else '')])
+        print('mi', dep, len(rows), flush=True)
+    print('mi', len(rows), 'rule sets; no PDF for', bad, flush=True)
+    save('mi', rows)
+
+
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi}[st]()

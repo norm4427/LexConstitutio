@@ -62,6 +62,9 @@ INFO = {
     'in': {'state': 'Indiana', 'name': 'Indiana Administrative Code', 'cite': 'Ind. Admin. Code', 'sec': '', 'ch': '',
            'by': 'Indiana Legislative Services Agency', 'home': 'https://iar.iga.in.gov/code/current',
            'url': 'https://iar.iga.in.gov/code/current/{iac}', 'short': 'IAC', 'min': [700, 12000]},
+    'mi': {'state': 'Michigan', 'name': 'Michigan Administrative Code', 'cite': 'Mich. Admin. Code', 'sec': '', 'ch': '',
+           'by': 'Michigan Office of Administrative Hearings and Rules', 'home': 'https://ars.apps.lara.state.mi.us/AdminCode/AdminCode',
+           'url': 'https://ars.apps.lara.state.mi.us/AdminCode/AdminCode', 'short': 'Mich. Admin. Code', 'min': [900, 12000]},
     'mo': {'state': 'Missouri', 'name': 'Missouri Code of State Regulations', 'cite': 'Mo. Code Regs. Ann.', 'sec': '', 'ch': '',
            'by': 'Missouri Secretary of State', 'home': 'https://www.sos.mo.gov/adrules/csr/csr',
            'url': 'https://www.sos.mo.gov/adrules/csr/csr', 'short': 'CSR', 'min': [600, 5000]},
@@ -1616,7 +1619,134 @@ def ozark(codes, listed, problems):
     return done.values()
 
 
-WHOLE = {'nc': north, 'la': bayou, 'mo': ozark}   # these read files that hold several of the reader's chapters
+# ---------------------------------------------------------------- Michigan: one Word-made PDF a rule set, paragraphs marked by their indent
+_MCL = r'\d{1,3}\.\d+[a-z]*(?:\(\w+\))*'
+MI_LINK = re.compile(r'\bR ?(\d{1,3}\.\d+[a-z]*(?:\.\d+[a-z]*)?)(?![\d.]\d)|(MCLS?\s*|\bbeing (?:§+|[Ss]ections?)\s*)(%s(?:(?:,? (?:and|or|to|through) |, ?|[–-])(?:MCL )?%s)*)' % (_MCL, _MCL))
+
+
+def mi_links(t, codes):
+    t = re.sub(r'\bbeing (S{1,2}) ?(?=\d{1,3}\.\d)', lambda m: 'being ' + '§' * len(m.group(1)) + ' ', t)   # the section sign lost its font
+    res, at = [], 0
+    for m in MI_LINK.finditer(t):
+        if m.group(1):
+            res += [t[at:m.start()], ['@R ' + m.group(1), m.group(0)]]
+            at = m.end()
+            continue
+        for k in re.finditer(r'\d{1,3}\.\d+[a-z]*', m.group(3)):
+            to = codes.key(k.group(0))
+            if to:
+                b = m.start(3) + k.start()
+                res += [t[at:b], [to, k.group(0)]]
+                at = b + len(k.group(0))
+    return tidy([x for x in res + [t[at:]] if x])
+
+
+def mi_depth(t, seen):
+    """(1), (a), (i), (A), (1): "(i)" is a letter after "(h)" and a numeral anywhere else."""
+    m = re.match(r'(?:Rule \w+\.\s*)?\((\w{1,5})\)', t)
+    if not m:
+        return None
+    k = m.group(1)
+    if k.isdigit():
+        d = 4 if seen and seen[-1][0] >= 3 and k == '1' or any(q == 4 for q, _ in seen) and seen[-1][0] == 4 and int(k) == int(seen[-1][1]) + 1 else 0
+    elif k.isupper():
+        d = 3
+    else:
+        letter = next((v for q, v in reversed(seen) if q == 1), '')
+        after = {'h': 'i', 'u': 'v', 'w': 'x', 'hh': 'ii', 'uu': 'vv', 'ww': 'xx'}.get(letter)
+        d = 2 if re.fullmatch('[ivxl]+', k) and k != after else 1
+    seen[:] = [q for q in seen if q[0] < d] + [(d, k)]
+    return d
+
+
+def lakes(codes, listed, problems):
+    import pymupdf
+    done = []
+    for c, h, d, g in listed:
+        secs, cur, into, last, pre, group, seen = [], None, None, None, [], '', []
+        try:
+            L = nd_lines(os.path.join(RAW, 'mi', 'ch', c + '.pdf'))
+        except pymupdf.FileDataError:
+            problems.append(c + ': unreadable')
+            continue
+        for i, l in enumerate(L):
+            if len(l) == 3:
+                if cur:
+                    cur['b'] += [['fig']] if l[2] == 'fig' else [['row', q] for q in l[2]]
+                    into = last = None
+                continue
+            n, y, x, raw, bold = l
+            t = raw.strip()
+            if not t or re.fullmatch(r'Page \d+|Courtesy of Michigan Administrative Rules', t):
+                continue
+            m = re.match(r'R\.? ?(\d{1,3}\.\d+[a-z]*(?:\.\d+[a-z]*)?)\.?(?:\s+|$)(.*)', t)
+            if m and not bold:   # a few files have no bold: the rule's own first words follow its heading
+                m = m if re.match(r'\s*Rule \d', ' '.join(q[3] for q in L[i + 1:i + 4] if len(q) == 5 and 'Rule ' in q[3][:9])) and not (into and into[0] == 'p' and last and y - last[1] < 16 and n == last[0]) else None
+            near = last and (n == last[0] and 0 <= y - last[1] < 17)
+            old = isinstance(into, list)
+            if m:
+                cur, seen = section('R ' + m.group(1), ''), []
+                cur['h'], cur['g'], into = m.group(2), group, 'h'
+                secs.append(cur)
+            elif into == 'h' and near and not re.match(r'Rule \d', t) and (bold or not cur['h'].rstrip().endswith('.')):
+                cur['h'] += ' ' + t
+            elif re.match(r'(PART|Part|SUBPART|Subpart)\s+\w+\b', t) and (bold or t.isupper()) and x > 91:
+                group = t
+                into = 'g'
+            elif into == 'g' and near and (bold or t.isupper()):
+                group += ' ' + t
+            elif not cur:
+                if re.match(r'\(?(?:By (?:the )?|Under (?:the )?)?authority (?:conferred|of|vested)', t, re.I):
+                    into = ['pre', t]
+                    pre.append(into)
+                elif old and into[0] == 'pre' and (near or n != last[0]):
+                    into[1] += ' ' + t
+            elif re.match(r'(Editor|History)\W{0,3}', t) and re.match(r'(History|Editor.s? [Nn]ote)\s*:', t):
+                into = ['x', t]
+                cur.setdefault('raw', []).append(into)
+            elif old and into[0] == 'x' and near:
+                into[1] += ' ' + t
+            else:
+                turned = last and n == last[0] + 1
+                starts = raw[:1] == ' ' or x > 93 or re.match(r'\(\w{1,5}\)\s|Rule \d+\w*\.', t)
+                if old and into[0] == 'p' and (near or turned) and not (starts and (re.search(r'[.:;,?!]["”)]?$|\b(?:and|or)$', into[1]) or re.match(r'\(\w{1,5}\)\s', t))):
+                    into[1] += ('' if re.search(r'\w-$', into[1]) else ' ') + t
+                elif bold >= len(t) and mi_depth(t, seen[:]) is None:
+                    if old and into[0] == 'h' and near:
+                        into[1] += ' ' + t
+                    else:
+                        into = ['h', t]
+                        cur['b'].append(into)
+                else:
+                    k = mi_depth(t, seen)
+                    into = ['p', t, (seen[-1][0] if seen and x > 100 else 0) if k is None else k]
+                    cur['b'].append(into)
+            last = (n, y)
+        power = mi_links(squash(pre[0][1]), codes) if pre else []
+        # the statutes named as authority for the whole set stand for each of its rules; an executive order moves an agency and grants nothing
+        law, order = [], False
+        for p in power:
+            if isinstance(p, str):
+                order = bool(re.search(r'Reorgani[sz]ation|E\.?R\.?O\.?|Executive Order', p, re.I)) or order and not re.search(r'\bact\b|\bcode\b|\d+ PA \d+|public acts', p, re.I)
+            elif p[0][0] != '@' and not order and p not in law:
+                law.append(p)
+        for s in secs:
+            s['h'] = squash(s['h']).rstrip('.')
+            s['g'] = squash(s['g']).rstrip('.')
+            s['a'] = tidy([q for i, p in enumerate(law) for q in ([', '] if i else ['MCL ']) + [p]]) if law else []
+            for _, t in s.pop('raw', []):
+                s['x'].append(mi_links(squash(t), codes))
+            s['b'] = [['p', mi_links(squash(b[1]), codes), b[2]] if b[0] == 'p' else ['h', squash(b[1])] if b[0] == 'h' else b for b in s['b']]
+            if re.match(r'(Rescinded|Reserved|Repealed)\b', s['h'], re.I) or not s['b'] and re.search(r'rescinded', s['h'], re.I):
+                s['st'] = 'gone'
+        if not secs:
+            problems.append(f'{c}: no rules ({h})')
+            continue
+        done.append([re.sub(r' to R ?', ' to ', c), h, '', g, [['p', power, 0]] if power else [], secs])
+    return done
+
+
+WHOLE = {'nc': north, 'la': bayou, 'mo': ozark, 'mi': lakes}   # these read files that hold several of the reader's chapters
 PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier}
 
 

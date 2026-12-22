@@ -30,3 +30,5 @@ North Dakota (Dec 22): one PDF a chapter, read with PyMuPDF: bold lines that sta
 Missouri (Dec 22): one PDF a chapter, typeset in two columns (three in older chapters). Words broken at a line's end are joined unless the code writes them with a hyphen elsewhere. Forms set in other type show as a picture note. The site answered 429 after 116 files at one a second, so its pace is one in eight seconds.
 
 Indiana (Dec 22): the JSON the state's own page loads, one article at a time, with a class for each depth. The reader's chapter is the article (410 IAC 1), and the rule is the subheading. Articles repealed as a whole are left out.
+
+Michigan (Dec 22): one PDF for each rule set, listed by department. The statutes in the opening "By authority" note stand as the authority of every rule in the set, leaving out those after an executive reorganization order. R 285.641.1 to 285.641.18 is listed but its file is missing on the state's site.
