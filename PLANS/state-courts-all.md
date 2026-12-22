@@ -34,3 +34,16 @@ courts, so the criminal ones are `txcr` and `okcr`. The District of Columbia has
 
 `APPEALS` in `state_court_settings.py`: 45 courts, constitutional decisions only, each with its state's constitution settings. Texas and
 Florida cite the district ("Tex. App.—Dallas"). Trial courts are left out.
+
+## Filter rules added Dec 22 (rules 4)
+
+- "We have jurisdiction pursuant to Ariz. Const. art. 6, § 5(3)", naming a substitute judge, "as a matter of right": not counted
+  (`recital`). `JURIS` lists each state's appellate-jurisdiction provisions, counted only from three references up.
+- An unnamed constitution is the one in force when the decision came down (`era`), so a 1914 Missouri case shows the 1875 one.
+- Alabama and Mississippi number sections in one run through the articles (`SERIES`): "§ 14" becomes art. I, § 14.
+- Decisions dated before a court existed are misdated or another court's, and are left out (`since`).
+
+## Status
+
+- Dec 22: all 53 high courts built (run 51048765257): 221,215 constitutional decisions.
+- The 45 intermediate courts: runs 51087749471 and 51087767626.
