@@ -4,6 +4,13 @@ Goal (owner, Dec 13): constitutional law articles from journals beyond the ones 
 articles have: citation counts, cited-by links, case and doctrine links, summaries, free-copy links, author pages, search.
 Only sourced, free-to-reuse material; link out where a license is unclear; never re-host in-copyright articles.
 
+## Repository record feeds are off (Dec 22, 2026)
+
+robots.txt on every Digital Commons repository in our lists that answers bars `/do/`, which holds the OAI record feed the waves were built from.
+The harvest scripts now check robots.txt first (`scripts/robots_ok.py`) and skip those journals. Articles already listed stay. New
+articles come from OpenAlex, Crossref or a WordPress feed the site allows. Also barred: Yale's openyls feed and Southern
+California's WordPress feed. Still allowed: Harvard's DASH, Berkeley's lawcat, Penn's repository and 13 WordPress journals.
+
 ## What already exists (checked Dec 14)
 
 - **Nov 13 harvest.** `scripts/sources_new.tsv` lists 39 more journals (28 Digital Commons via OAI-PMH, 4 WordPress,
