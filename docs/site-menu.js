@@ -65,6 +65,7 @@
       { label: 'Federal statutes', pages: [
         ['usc', '#/code', 'U.S. Code', 'Every title and section, with the decisions that cite it', { on: /^#\/code(\?|$|\/\d+(\/|\?|$))/, words: 'usc united states code' }],
         ['acts', '#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', { on: /^#\/acts?(\/|\?|$)/ }],
+        ['bills', '#/bills', 'Bills that did not pass', 'Proposals that never became law, since 2003', { on: /^#\/bills?(\/|\?|$)/, words: 'failed bills proposals legislation congress' }],
         ['major', '#/statutes', 'Major statutes', 'Key federal statutes and the cases on them', { on: /^#\/statutes/ }],
         ['rules', '#/code/28a', 'Federal court rules', 'Civil, criminal and appellate procedure, and evidence', { on: /^#\/code\/(28a|18a)/, words: 'frcp frcrp evidence' }]] },
       { label: 'Federal agencies', pages: [
