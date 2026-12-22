@@ -325,7 +325,9 @@ def run(model, ids, first=None):
         with open(p, 'a', encoding='utf-8', newline='\n') as f:
             f.write(json.dumps(r, ensure_ascii=False, separators=(',', ':')) + '\n')
         print('ok', cid, f"{r['sec']}s", sum(not x[3] for x in r.get('s', [])), 'of', len(r.get('s', [])), 'sentences kept', flush=True)
-    print('finished this run', flush=True)
+    left = [c for c in ids or src if c not in load(p) and (not first or c in src)]
+    print(f'finished this run, {len(left)} left for later', flush=True)
+    return len(left)
 
 
 def recheck(model, r):
@@ -361,6 +363,6 @@ if __name__ == '__main__':
     if '--show' in a:
         show(path(opt('--show')), ids)
     elif '--model' in a and (ids or '--check' in a):
-        run(opt('--model'), ids, opt('--check'))
+        sys.exit(1 if run(opt('--model'), ids, opt('--check')) else 0)
     else:
         print(__doc__)

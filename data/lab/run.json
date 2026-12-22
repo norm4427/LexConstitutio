@@ -4,29 +4,29 @@
    "name": "qwen3-8b",
    "file": "Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf",
    "args": "--chat-template-kwargs '{\"enable_thinking\":false}' --reasoning-budget 0",
-   "cmd": "python3 scripts/lab_methods.py",
-   "tag": "methods"
+   "cmd": "run() { python3 scripts/lab_methods.py \"$@\"; python3 scripts/local_llm_casebrief.py --ids-file data/lab/brief_cases.json \"$@\"; }; run",
+   "tag": "both"
   },
   {
    "name": "qwen3.5-9b",
    "file": "unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf",
    "args": "--chat-template-kwargs '{\"enable_thinking\":false}' --reasoning-budget 0",
-   "cmd": "python3 scripts/lab_methods.py",
-   "tag": "methods"
+   "cmd": "run() { python3 scripts/lab_methods.py \"$@\"; python3 scripts/local_llm_casebrief.py --ids-file data/lab/brief_cases.json \"$@\"; }; run",
+   "tag": "both"
   },
   {
    "name": "gemma4-26b",
    "file": "unsloth/gemma-4-26B-A4B-it-GGUF/resolve/main/gemma-4-26B-A4B-it-UD-Q3_K_M.gguf",
    "args": "--chat-template-kwargs '{\"enable_thinking\":false}' --reasoning-budget 0",
-   "cmd": "python3 scripts/lab_methods.py",
-   "tag": "methods"
+   "cmd": "run() { python3 scripts/lab_methods.py \"$@\"; python3 scripts/local_llm_casebrief.py --ids-file data/lab/brief_cases.json \"$@\"; }; run",
+   "tag": "both"
   },
   {
    "name": "gpt-oss-20b",
    "file": "unsloth/gpt-oss-20b-GGUF/resolve/main/gpt-oss-20b-Q4_K_M.gguf",
    "args": "--chat-template-kwargs '{\"reasoning_effort\":\"low\"}'",
-   "cmd": "python3 scripts/lab_methods.py",
-   "tag": "methods"
+   "cmd": "run() { python3 scripts/lab_methods.py \"$@\"; python3 scripts/local_llm_casebrief.py --ids-file data/lab/brief_cases.json \"$@\"; }; run",
+   "tag": "both"
   }
  ],
  "part": [

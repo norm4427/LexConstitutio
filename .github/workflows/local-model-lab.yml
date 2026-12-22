@@ -44,12 +44,15 @@ jobs:
             docs/data/casesum
       - name: Model server
         run: |
+          set -euo pipefail
           mkdir -p /tmp/llama && cd /tmp/llama
-          gh release download -R ggml-org/llama.cpp -p 'llama-*-bin-ubuntu-x64.tar.gz' && tar xzf llama-*.tar.gz && rm llama-*.tar.gz
+          curl -sfL --retry 5 https://ollama.com/download/ollama-linux-amd64.tar.zst | tar -x --zstd --exclude='*cuda*' --exclude='*vulkan*' --exclude='*rocm*' --exclude='*mlx*'
           curl -sfL --retry 5 -o model.gguf "https://huggingface.co/${{ matrix.model.file }}"
-          nohup $(find . -name llama-server -type f) --model model.gguf --port 8099 --ctx-size 16384 --parallel 1 --no-repack --threads 4 \
-            --jinja --cache-ram 0 ${{ matrix.model.args }} > server.log 2>&1 &
-          for i in $(seq 60); do curl -sf http://127.0.0.1:8099/health && break; sleep 5; done
+          cd lib/ollama
+          nohup ./llama-server --model ../../model.gguf --port 8099 --ctx-size 16384 --parallel 1 --no-repack --threads 4 \
+            --jinja --cache-ram 0 ${{ matrix.model.args }} > ../../server.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8099/health && exit 0; sleep 5; done
+          echo 'the model server did not start'; exit 1
       - name: Supreme Court Database
         run: |
           mkdir -p data/raw/scdb/csv && cd data/raw/scdb/csv
