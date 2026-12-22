@@ -1,0 +1,50 @@
+# Publishes docs/ to GitHub Pages in a way a new push cannot cancel: a running publish finishes, and the newest push waits
+# behind it (older waiting ones are dropped, since the newest holds their changes too).
+# It does nothing until the repository's setting Settings > Pages > Build and deployment > Source is "GitHub Actions".
+# Until then GitHub's own build ("pages build and deployment") publishes, and scripts/wait_publish.sh keeps merges apart.
+# A commit made by another workflow does not start a push workflow, so those workflows are named under workflow_run.
+name: Publish the site
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [Circuit courts refresh, Supreme Court refresh, Agency guidance, State regulations, Opinion-text index]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.s.outputs.on }}
+    steps:
+      - id: s
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type || true)
+          echo "Pages source: ${T:-unknown}"
+          [ "$T" = workflow ] && echo "on=1" >> "$GITHUB_OUTPUT" || echo "on=0" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: check
+    if: needs.check.outputs.on == '1'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: docs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: d
+        uses: actions/deploy-pages@v4

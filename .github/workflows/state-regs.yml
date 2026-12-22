@@ -13,6 +13,7 @@ on:
         required: true
 permissions:
   contents: write
+  actions: read   # scripts/wait_publish.sh
 concurrency:
   group: state-regs-${{ inputs.states || 'all' }}   # one run at a time for the same states
   cancel-in-progress: false
@@ -69,10 +70,13 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
         run: python -u scripts/r2_state_regs.py "$ST"
       - name: Commit the index
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp docs/data/state-regs.json /tmp/mine.json
+          sh scripts/wait_publish.sh
           for i in 1 2 3 4 5; do   # other states may have committed since: take main's index and put this state in it
             git fetch -q origin main && git reset -q --hard origin/main
             python3 - <<'PY'

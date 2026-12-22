@@ -10,6 +10,7 @@ global.window = { addEventListener() {} };
 global.document = undefined;
 require('../docs/app-writer-cite.js');
 require('../docs/app-writer.js');
+require('../docs/app-writer-sources.js');
 require('../docs/app-writer-check.js');
 const W = window.LexWriterCite, T = window.LexWriter._test;
 
@@ -121,4 +122,35 @@ assert.match(K.pinOutside('549 U.S. 497', '570', V), /past where the case ends/)
 assert.match(K.pinOutside('549 U.S. 497', '490', V), /before the case begins/);
 assert.equal(K.quotesBefore('States are, as the Court put it, \u201cnot normal litigants.\u201d'), 'not normal litigants.');
 assert.equal(K.quotesBefore('No quotation here.'), '');
+assert.deepEqual(K.unfooted([{ t: 'He wrote “' }, { t: 'the power to tax involves the power to destroy the thing.” Then more.' }]), ['the power to tax involves the power to destroy the thing.']);
+assert.deepEqual(K.unfooted([{ t: 'He wrote “the power to tax involves the power to destroy the thing.”' }, { fn: 1 }]), []);
+assert.deepEqual(K.badLaw({ pairs: [{ o: ['a', 'A', '1 U.S. 1', 1900], g: ['b', 'B v. C', '2 U.S. 2', 1950], p: 1 }], rep: [] }).get('a'), { k: 'Overruled in part', by: [['B v. C', 1950]] });
+
+// statutes, regulations, the Constitution, books and web pages: the citation as typed, and its forms in footnotes
+const Q = window.LexWriterSources, ty = q => { const r = Q.typed(q); return r && [W.plain(Object.assign({ y: 2026 }, r.x), r.pin), r.x.id]; };
+assert.deepEqual(ty('42 usc 1983(b)'), ['42 U.S.C. § 1983(b)', '42/1983']);
+assert.deepEqual(ty('42 U.S.C. § 2000e-5(b)(1)'), ['42 U.S.C. § 2000e-5(b)(1)', '42/2000e-5']);
+assert.deepEqual(ty('29 CFR 1910.1'), ['29 C.F.R. § 1910.1 (2026)', '29/1910.1']);
+assert.deepEqual(ty('40 C.F.R. pt. 52'), ['40 C.F.R. pt. 52 (2026)', '40/52']);
+assert.deepEqual(ty('U.S. Const. art. I, § 8, cl. 3'), ['U.S. Const. art. I, § 8, cl. 3', 'a1s8c3']);
+assert.deepEqual(ty('Fourteenth Amendment, section 1'), ['U.S. Const. amend. XIV, § 1', 'am14s1']);
+assert.deepEqual(ty('4th amendment'), ['U.S. Const. amend. IV', 'am4']);
+assert.deepEqual(ty('amend. V'), ['U.S. Const. amend. V', 'am5']);
+for (const q of ['state standing', 'first amendment retaliation', 'amendment process', 'article writer', '549 U.S. 497', 'thirty amendment']) assert.equal(Q.typed(q), null, q);
+Object.assign(src, {
+  's:1983': { k: 's', tt: '42', s: '1983', nm: 'Civil Rights Act of 1871' }, 'r:x': { k: 'r', tt: '29', s: '1910.1', y: 2026 }, 'u:c': { k: 'u', loc: 'art. I, § 8, cl. 3' },
+  'b:amar': { k: 'b', au: ['Akhil Reed Amar'], t: 'America’s Constitution: A Biography', y: '2005' }, 'b:story': { k: 'b', au: ['Joseph Story'], t: 'Commentaries', vol: '1', ed: '2d ed.', y: '1851' },
+  'w:p': { k: 'w', au: ['Amy Howe'], t: 'Court Hears Argument', site: 'SCOTUSblog', d: 'Dec. 5, 2026', url: 'https://example.org/x' }, 'w:q': { k: 'w', au: [], t: 'About', site: 'Court', url: 'https://example.org/a', seen: 'Dec. 22, 2026' },
+  'o:h': { k: 'o', full: 'H.R. Rep. No. 88-914, pt. 1 (1963)', short: 'H.R. Rep. No. 88-914' }, 'c:hassan': { k: 'c', ct: '3d Cir.', name: 'Hassan v. City of New York', cite: '804 F.3d 277', year: '2015', short: 'Hassan' }
+});
+r = text([
+  { id: 'a', fn: 1, s: 's:1983', cap: true }, { id: 'b', fn: 2, s: 's:1983', cap: true, dot: true }, { id: 'c', fn: 3, s: 's:1983', pin: 'b', cap: true }, { id: 'd', fn: 4, s: 'b:amar', pin: '112', cap: true },
+  { id: 'e', fn: 5, s: 's:1983', cap: true }, { id: 'f', fn: 6, s: 'b:amar', pin: '115', cap: true }, { id: 'g', fn: 7, s: 'r:x', cap: true }, { id: 'h', fn: 8, s: 'u:c', cap: true }, { id: 'i', fn: 9, s: 'r:x', cap: true },
+  { id: 'j', fn: 10, s: 'u:c', cap: true }, { id: 'k', fn: 11, s: 'w:p', cap: true }, { id: 'l', fn: 12, s: 'w:q', cap: true }, { id: 'm', fn: 13, s: 'w:p', cap: true }, { id: 'n', fn: 14, s: 'w:q', cap: true }, { id: 'o', fn: 15, s: 'o:h', pin: '20', cap: true },
+  { id: 'p', fn: 16, s: 'c:hassan', pin: '290', cap: true }, { id: 'q', fn: 17, s: 'o:h', pin: '21', cap: true }, { id: 'r', fn: 18, s: 'c:hassan', pin: '291', cap: true }, { id: 's', fn: 19, s: 'b:story', pin: '§ 5', cap: true }
+]).map(x => x[0]);
+assert.deepEqual(r, ['Civil Rights Act of 1871, 42 U.S.C. § 1983', 'Id', 'Id. § 1983(b)', 'Akhil Reed Amar, America’s Constitution: A Biography 112 (2005)', '42 U.S.C. § 1983', 'Amar, supra note 4, at 115',
+  '29 C.F.R. § 1910.1 (2026)', 'U.S. Const. art. I, § 8, cl. 3', '29 C.F.R. § 1910.1', 'U.S. Const. art. I, § 8, cl. 3', 'Amy Howe, Court Hears Argument, SCOTUSblog (Dec. 5, 2026), https://example.org/x',
+  'About, Court, https://example.org/a (last visited Dec. 22, 2026)', 'Howe, supra note 11', 'About, supra note 12', 'H.R. Rep. No. 88-914, pt. 1, at 20 (1963)', 'Hassan v. City of New York, 804 F.3d 277, 290 (3d Cir. 2015)',
+  'H.R. Rep. No. 88-914, supra note 15, at 21', 'Hassan, 804 F.3d at 291', '1 Joseph Story, Commentaries § 5 (2d ed. 1851)']);
 console.log('article-writer: ok');

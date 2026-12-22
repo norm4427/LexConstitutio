@@ -69,11 +69,14 @@ jobs:
           python -u scripts/build_cert_score.py --score || echo "cert score skipped"
       - name: Commit and push
         if: env.COMMIT == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           P="docs/index.html docs/data/asof.js docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/sx docs/data/cert-score.js"
           git add -- $P
           if git diff --cached --quiet; then echo "no index changes"; exit 0; fi
           git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds" -- $P
+          sh scripts/wait_publish.sh
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 20; done
           git log --oneline -1
       - name: Save feed state
