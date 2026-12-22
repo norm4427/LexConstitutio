@@ -225,7 +225,8 @@ Higher effort / higher value first
 5. Unified administrative search and citation network across statutes, regulations, rulemaking, agency decisions,
    guidance, opinions and scholarship; citator treatment for regulations with verified evidence only.
 6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified.
-7. Comparative state regulatory surveys and monitoring, from verified primary sources.
+7. Comparative state regulations: side-by-side reading on 26 subjects is live at #/code/regs/compare. Left: tracking what
+   changes in each state's rules, with earlier versions kept.
 
 All collections: record provenance, official source, coverage limits, version dates, reuse review and stable identifiers.
 Federal employee-authored works are generally reusable; check third-party attachments, private standards and comments,
