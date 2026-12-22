@@ -144,6 +144,108 @@
       "author": "A. V. Dicey, Woodrow Wilson, James Bradley Thayer",
       "year": "1885–1893",
       "desc": "Parliamentary sovereignty and the rule of law, the study of administration, and the rule of clear mistake."
+    },
+    "early-cases": {
+      "name": "Early American Cases on Judicial Power",
+      "author": "The courts of New York, Rhode Island, Virginia and the federal Circuit Court",
+      "year": "1764–1795",
+      "desc": "Rulings and arguments on judicial review before Marbury v. Madison."
+    },
+    "republic-pamphlets": {
+      "name": "Constitutional Pamphlets of the Early Republic",
+      "author": "Hamilton, Taylor, Madison, Hay, Addison, Harper",
+      "year": "1784–1797",
+      "desc": "Arguments on due process, war powers, treaties and contracts by the founding generation."
+    },
+    "sedition-act": {
+      "name": "Liberty of the Press and the Sedition Act",
+      "author": "George Hay, Alexander Addison, Thomas Cooper",
+      "year": "1798–1800",
+      "desc": "Both sides of the first great dispute over the First Amendment."
+    },
+    "dissenters-conscience": {
+      "name": "Liberty of Conscience: The American Dissenters",
+      "author": "Elisha Williams, Isaac Backus, Isaac Foster, John Leland",
+      "year": "1744–1794",
+      "desc": "New England dissenters against religious taxes and establishments."
+    },
+    "jury-tracts": {
+      "name": "The Rights and Duties of Juries",
+      "author": "John Hawles and “A Person of Quality”",
+      "year": "1680–1699",
+      "desc": "Two English tracts on what a juror may decide."
+    },
+    "penn-mead-trial": {
+      "name": "The Trial of William Penn and William Mead",
+      "author": "William Penn",
+      "year": "1670",
+      "desc": "The London trial that led to the ruling that jurors may not be punished for a verdict."
+    },
+    "five-knights": {
+      "name": "The Five Knights’ Case",
+      "author": "Court of King’s Bench",
+      "year": "1627 (pub. 1649)",
+      "desc": "The habeas corpus arguments that led to the Petition of Right."
+    },
+    "care-english-liberties": {
+      "name": "Care, English Liberties",
+      "author": "Henry Care",
+      "year": "1680",
+      "desc": "A handbook of English rights reprinted and read in the colonies."
+    },
+    "beccaria": {
+      "name": "Beccaria, On Crimes and Punishments",
+      "author": "Cesare Beccaria",
+      "year": "1764 (Farrer trans., 1880)",
+      "desc": "The essay on proportionate punishment that the founders quoted."
+    },
+    "sharp-militia": {
+      "name": "Sharp, Tracts on a Free Militia",
+      "author": "Granville Sharp",
+      "year": "1781",
+      "desc": "An English argument for an armed people and against standing armies."
+    },
+    "colonial-rights": {
+      "name": "The Rights of the Colonies: Pamphlets",
+      "author": "Fitch, Hopkins, Dulany, Bland, Quincy, Hamilton, Galloway",
+      "year": "1764–1775",
+      "desc": "The constitutional case against Parliament’s taxes and armies."
+    },
+    "founding-antislavery": {
+      "name": "Against Slavery: Founding-Era Arguments",
+      "author": "David Cooper, Zephaniah Swift, Noah Webster",
+      "year": "1783–1793",
+      "desc": "Americans who turned the Declaration’s principles against slavery."
+    },
+    "pennsylvania-impeachments": {
+      "name": "The Pennsylvania State Trials",
+      "author": "Edmund Hogan (ed.)",
+      "year": "1780–1794",
+      "desc": "The impeachments of Judge Francis Hopkinson and Comptroller-General John Nicholson."
+    },
+    "bloudy-tenent": {
+      "name": "Williams, The Bloudy Tenent",
+      "author": "Roger Williams",
+      "year": "1644",
+      "desc": "The case against state enforcement of religion by the founder of Rhode Island."
+    },
+    "english-toleration": {
+      "name": "English Pleas for Toleration",
+      "author": "William Walwyn and William Penn",
+      "year": "1644–1687",
+      "desc": "Arguments for liberty of conscience by a Leveller and a Quaker."
+    },
+    "sullivan-lectures": {
+      "name": "Sullivan, Lectures on the Laws of England",
+      "author": "Francis Stoughton Sullivan",
+      "year": "1776 (2d ed.)",
+      "desc": "Dublin lectures with a commentary on Magna Carta."
+    },
+    "samuel-adams": {
+      "name": "The Writings of Samuel Adams",
+      "author": "Samuel Adams",
+      "year": "1770–1802",
+      "desc": "Letters, essays and state papers of the Boston revolutionary."
     }
   },
   "passages": [
@@ -1136,6 +1238,376 @@
       "block": 7,
       "loc": "Madison, Detached Memoranda (c. 1817)",
       "auto": 1
+    },
+    {
+      "topic": "judicial-review",
+      "s": "early-cases",
+      "book": "early-cases",
+      "part": 5,
+      "block": 82,
+      "from": "The true distinction lies in this",
+      "to": "against the constitution.",
+      "loc": "Trevett v. Weeden (Rhode Island, 1786), James Varnum’s argument"
+    },
+    {
+      "topic": "jury",
+      "s": "early-cases",
+      "book": "early-cases",
+      "part": 5,
+      "block": 111,
+      "loc": "Trevett v. Weeden (Rhode Island, 1786), James Varnum’s argument"
+    },
+    {
+      "topic": "judicial-review",
+      "s": "early-cases",
+      "book": "early-cases",
+      "part": 7,
+      "block": 83,
+      "from": "I now think that the judiciary",
+      "to": "thereof.",
+      "loc": "Kamper v. Hawkins (Virginia General Court, 1793), Judge Roane"
+    },
+    {
+      "topic": "judicial-review",
+      "s": "early-cases",
+      "book": "early-cases",
+      "part": 7,
+      "block": 62,
+      "loc": "Kamper v. Hawkins (Virginia General Court, 1793), Judge Nelson"
+    },
+    {
+      "topic": "separation",
+      "s": "early-cases",
+      "book": "early-cases",
+      "part": 7,
+      "block": 92,
+      "from": "The people of Virginia intended",
+      "to": "continued in office.",
+      "loc": "Kamper v. Hawkins (Virginia General Court, 1793), Judge Roane"
+    },
+    {
+      "topic": "judicial-review",
+      "s": "early-cases",
+      "book": "early-cases",
+      "part": 9,
+      "block": 38,
+      "loc": "VanHorne’s Lessee v. Dorrance (1795), Justice Paterson’s charge to the jury"
+    },
+    {
+      "topic": "amendment",
+      "s": "early-cases",
+      "book": "early-cases",
+      "part": 9,
+      "block": 38,
+      "from": "The constitution is certain and fixed",
+      "to": "the same hand.",
+      "loc": "VanHorne’s Lessee v. Dorrance (1795), Justice Paterson’s charge to the jury"
+    },
+    {
+      "topic": "property",
+      "s": "early-cases",
+      "book": "early-cases",
+      "part": 9,
+      "block": 45,
+      "from": "the right of acquiring and possessing property",
+      "to": "a recompence in value.",
+      "loc": "VanHorne’s Lessee v. Dorrance (1795), Justice Paterson’s charge to the jury"
+    },
+    {
+      "topic": "common-law",
+      "s": "early-cases",
+      "book": "early-cases",
+      "part": 4,
+      "block": 174,
+      "loc": "Rutgers v. Waddington (New York Mayor’s Court, 1784)"
+    },
+    {
+      "topic": "due-process",
+      "s": "republic-pamphlets",
+      "book": "republic-pamphlets",
+      "part": 1,
+      "block": 3,
+      "loc": "Hamilton, A Letter from Phocion (1784)"
+    },
+    {
+      "topic": "war",
+      "s": "republic-pamphlets",
+      "book": "republic-pamphlets",
+      "part": 6,
+      "block": 34,
+      "loc": "Madison, Political Observations (1795)"
+    },
+    {
+      "topic": "treaties",
+      "s": "republic-pamphlets",
+      "book": "republic-pamphlets",
+      "part": 8,
+      "block": 4,
+      "loc": "Alexander Addison, On the House of Representatives and Treaties (1796)"
+    },
+    {
+      "topic": "contracts",
+      "s": "republic-pamphlets",
+      "book": "republic-pamphlets",
+      "part": 9,
+      "block": 113,
+      "loc": "Robert Goodloe Harper, The Case of the Georgia Sales (1797)"
+    },
+    {
+      "topic": "contracts",
+      "s": "republic-pamphlets",
+      "book": "republic-pamphlets",
+      "part": 9,
+      "block": 117,
+      "from": "if a legislative body",
+      "to": "a court of justice.",
+      "loc": "Robert Goodloe Harper, The Case of the Georgia Sales (1797)"
+    },
+    {
+      "topic": "speech-press",
+      "s": "sedition-act",
+      "book": "sedition-act",
+      "part": 1,
+      "block": 27,
+      "from": "freedom of the press consists in this",
+      "to": "the public.",
+      "loc": "Alexander Addison, charge to the grand juries (1798)"
+    },
+    {
+      "topic": "speech-press",
+      "s": "sedition-act",
+      "book": "sedition-act",
+      "part": 2,
+      "block": 79,
+      "from": "the press, if I may personify it",
+      "to": "any individual.",
+      "loc": "George Hay (“Hortensius”), An Essay on the Liberty of the Press (1799)"
+    },
+    {
+      "topic": "speech-press",
+      "s": "sedition-act",
+      "book": "sedition-act",
+      "part": 2,
+      "block": 81,
+      "from": "if they used the freedom under the first definition",
+      "to": "precisely where it was before.",
+      "loc": "George Hay (“Hortensius”), An Essay on the Liberty of the Press (1799)"
+    },
+    {
+      "topic": "religion",
+      "s": "dissenters-conscience",
+      "book": "dissenters-conscience",
+      "part": 7,
+      "block": 12,
+      "loc": "John Leland, The Rights of Conscience Inalienable (1791)"
+    },
+    {
+      "topic": "religion",
+      "s": "dissenters-conscience",
+      "book": "dissenters-conscience",
+      "part": 7,
+      "block": 33,
+      "from": "Government has no more to do",
+      "to": "religious opinions.",
+      "loc": "John Leland, The Rights of Conscience Inalienable (1791)"
+    },
+    {
+      "topic": "religion",
+      "s": "dissenters-conscience",
+      "book": "dissenters-conscience",
+      "part": 2,
+      "block": 21,
+      "from": "The civil Authority's protecting",
+      "to": "in the Objection.",
+      "loc": "Elisha Williams, The Essential Rights and Liberties of Protestants (1744)"
+    },
+    {
+      "topic": "religion",
+      "s": "bloudy-tenent",
+      "book": "bloudy-tenent",
+      "part": 8,
+      "block": 158,
+      "from": "if the weeds be kept out",
+      "to": "the Civill State.",
+      "loc": "Roger Williams, A Reply to Mr. Cotton (1644)"
+    },
+    {
+      "topic": "religion",
+      "s": "english-toleration",
+      "book": "english-toleration",
+      "part": 2,
+      "block": 9,
+      "from": "By Liberty of Conscience",
+      "to": "divine Wrath",
+      "loc": "William Penn, The Great Case of Liberty of Conscience (1670)"
+    },
+    {
+      "topic": "natural-rights",
+      "s": "dissenters-conscience",
+      "book": "dissenters-conscience",
+      "part": 7,
+      "block": 9,
+      "from": "3. That all power is vested",
+      "to": "those purposes.",
+      "loc": "John Leland, The Rights of Conscience Inalienable (1791)"
+    },
+    {
+      "topic": "natural-rights",
+      "s": "samuel-adams",
+      "book": "samuel-adams",
+      "part": 36,
+      "block": 3,
+      "from": "Among the Natural Rights",
+      "to": "best manner they can",
+      "loc": "The Rights of the Colonists, report to the Town of Boston (November 20, 1772)"
+    },
+    {
+      "topic": "jury",
+      "s": "jury-tracts",
+      "book": "jury-tracts",
+      "part": 1,
+      "block": 48,
+      "loc": "John Hawles, The English-man’s Right (1680)"
+    },
+    {
+      "topic": "jury",
+      "s": "penn-mead-trial",
+      "book": "penn-mead-trial",
+      "part": 2,
+      "block": 167,
+      "loc": "William Penn to the court and the jury (1670)"
+    },
+    {
+      "topic": "habeas",
+      "s": "five-knights",
+      "book": "five-knights",
+      "part": 2,
+      "block": 17,
+      "from": "if this return shall be good",
+      "to": "no remedy for the Subject",
+      "loc": "Sergeant Bramston for the prisoners, November 22, 1627"
+    },
+    {
+      "topic": "habeas",
+      "s": "care-english-liberties",
+      "book": "care-english-liberties",
+      "part": 1,
+      "block": 166,
+      "from": "The Cause must be contained",
+      "to": "on the Return",
+      "loc": "On warrants of commitment"
+    },
+    {
+      "topic": "taxing",
+      "s": "colonial-rights",
+      "book": "colonial-rights",
+      "part": 1,
+      "block": 1,
+      "loc": "Thomas Fitch, Reasons Why the British Colonies Should Not Be Charged with Internal Taxes (1764)"
+    },
+    {
+      "topic": "taxing",
+      "s": "colonial-rights",
+      "book": "colonial-rights",
+      "part": 2,
+      "block": 4,
+      "from": "those who are governed",
+      "to": "at the will of his master",
+      "loc": "Stephen Hopkins, The Rights of Colonies Examined (1764)"
+    },
+    {
+      "topic": "elections",
+      "s": "colonial-rights",
+      "book": "colonial-rights",
+      "part": 3,
+      "block": 35,
+      "from": "I rely upon the fact",
+      "to": "severely imposed.",
+      "loc": "Daniel Dulany, Considerations on Imposing Taxes in the British Colonies (1765)"
+    },
+    {
+      "topic": "war",
+      "s": "colonial-rights",
+      "book": "colonial-rights",
+      "part": 5,
+      "block": 46,
+      "from": "Whenever, therefore, the profession of arms",
+      "to": "such an event.",
+      "loc": "Josiah Quincy Jr., Observations on the Boston Port-Bill (1774)"
+    },
+    {
+      "topic": "arms",
+      "s": "sharp-militia",
+      "book": "sharp-militia",
+      "part": 1,
+      "block": 12,
+      "loc": "Granville Sharp, The Ancient Common-Law Right of Associating (1781)"
+    },
+    {
+      "topic": "arms",
+      "s": "beccaria",
+      "book": "beccaria",
+      "part": 39,
+      "block": 1,
+      "from": "It is a false idea of utility which sacrifices",
+      "to": "the guilty deserve.",
+      "loc": "Ch. XXXVIII: False Ideas of Utility"
+    },
+    {
+      "topic": "punishment",
+      "s": "beccaria",
+      "book": "beccaria",
+      "part": 16,
+      "block": 3,
+      "from": "In order that a punishment may attain",
+      "to": "consequently tyrannical.",
+      "loc": "Ch. XV: The Mildness of Punishments"
+    },
+    {
+      "topic": "criminal-process",
+      "s": "beccaria",
+      "book": "beccaria",
+      "part": 13,
+      "block": 2,
+      "from": "either the crime is certain",
+      "to": "confession is useless.",
+      "loc": "Ch. XII: Torture"
+    },
+    {
+      "topic": "due-process",
+      "s": "sullivan-lectures",
+      "book": "sullivan-lectures",
+      "part": 40,
+      "block": 12,
+      "from": "All the proceedings of courts",
+      "to": "lex terræ.",
+      "loc": "Lecture XXXIX, on Magna Carta, ch. 29"
+    },
+    {
+      "topic": "impeachment",
+      "s": "pennsylvania-impeachments",
+      "book": "pennsylvania-impeachments",
+      "part": 12,
+      "block": 5,
+      "from": "An impeachment is an engine of State",
+      "to": "the use of it",
+      "loc": "The impeachment of John Nicholson (1794), argument in his defense"
+    },
+    {
+      "topic": "slavery",
+      "s": "founding-antislavery",
+      "book": "founding-antislavery",
+      "part": 1,
+      "block": 19,
+      "loc": "David Cooper, A Serious Address to the Rulers of America (1783)"
+    },
+    {
+      "topic": "slavery",
+      "s": "founding-antislavery",
+      "book": "founding-antislavery",
+      "part": 1,
+      "block": 36,
+      "loc": "David Cooper, A Serious Address to the Rulers of America (1783)"
     }
   ]
 }

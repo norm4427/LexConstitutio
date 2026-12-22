@@ -215,7 +215,7 @@ mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: in
 
 /* ------------------------------------------------------------ browse layout */
 .page-head { max-width: var(--maxw); margin: 0 auto; padding: 40px 24px 0; }
-.crumbs { font-size: 13px; color: var(--ink-3); display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.crumbs { font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .crumbs a:hover { color: var(--accent); }
 .page-head h1 { font: 400 clamp(32px, 4vw, 44px)/1.08 var(--serif); letter-spacing: -.02em; margin: 0 0 8px; }
 .page-head p { color: var(--ink-2); margin: 0; max-width: 70ch; }
@@ -402,8 +402,9 @@ mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: in
   background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .bk-home { display: flex; flex-direction: column; min-width: 0; color: var(--ink); }
 .bk-home b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bk-home span { font-size: 12px; color: var(--ink-3); }
+.bk-home span { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bk-tools { display: flex; gap: 6px; flex-shrink: 0; }
+@media (max-width: 640px) { .bk-bar:not(.pdf-bar) { flex-wrap: wrap; gap: 6px 12px; } .bk-bar:not(.pdf-bar) .bk-home { flex: 1 1 100%; } }
 .bk-drawer { position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); background: var(--bg-elev); border-left: 1px solid var(--line);
   box-shadow: -12px 0 32px rgba(0,0,0,.18); overflow-y: auto; }
 .bk-drawer-in { padding: 70px 14px 30px; }
@@ -554,6 +555,11 @@ body.ws-on #app, body.ws-on .footer, body.ws-on > .np, body.ws-on > .hl-pop { di
 .src-group .section-head p { margin: 0; font-size: 14px; color: var(--ink-2); max-width: 70ch; }
 .src-more { background: none; border: 0; cursor: pointer; font: inherit; white-space: nowrap; }
 .jgrid.one-row { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; }
+/* library page: the find box above the shelves */
+.lib-find { padding-top: 24px; }
+.lib-find .lec-search { max-width: 520px; }
+#lib-found:not(:empty) { padding: 14px 0 48px; }
+#lib-found .muted-line { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 14px; }
 /* top bar: section links, then the ★ list and theme toggle; on phones the sections become their own swipeable row */
 .topactions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .topactions .nav-dd > a { padding: 7px 12px; border-radius: 999px; color: var(--ink-2); font-weight: 500; font-size: 14px; display: flex; align-items: center; gap: 6px; }

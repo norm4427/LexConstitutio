@@ -104,8 +104,9 @@ def words(L):
 FURNITURE = re.compile(r'(Cite as \d+ I\s*&\s*N Dec|(?:Interim Decision|Interim Dec\.?)\s*[#*]?\s*\d{3,4}\s*$|^Cite as )', re.I)
 
 
-def parse(path, first, old):
-    """-> (items, footnotes, headnotes) with runs still as (text, italic)."""
+def parse(path, first, old, drop=None):
+    """-> (items, footnotes, headnotes) with runs still as (text, italic). drop: the running heads of another agency's typed
+    decisions; their footnotes are found by the raised number, since the type is the same size."""
     pages = read(path)
     chars = collections.Counter()
     for pg in pages:
@@ -143,7 +144,7 @@ def parse(path, first, old):
         for k, L in enumerate(pg):
             w = words(L)
             edge = k < 2 or k >= len(pg) - 2
-            if edge and FURNITURE.search(w) and len(w) < 90:
+            if edge and FURNITURE.search(w) and len(w) < 90 or drop and k < 5 and drop.search(w) and n:
                 continue
             m = re.fullmatch(r'[-–—\s]*(\d{1,4})[-–—\s.]*', w)
             if edge and m:
@@ -163,6 +164,8 @@ def parse(path, first, old):
                 cutat += 1
             if n == 0 and cutat < len(rows) and not any(r.size >= body for r in rows[:cutat]):
                 cutat = len(rows)
+        if drop and cutat == len(rows):
+            cutat = next((i for i, L in enumerate(rows) if i and re.match(r'[⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2}\s*[A-Z“"‘(§]', words(L))), cutat)
         foot, rows = rows[cutat:], rows[:cutat]
         infoot = bool(foot)
         for L in foot:
