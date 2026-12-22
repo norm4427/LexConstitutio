@@ -44,6 +44,12 @@ INFO = {
     'sc': {'state': 'South Carolina', 'name': 'South Carolina Code of State Regulations', 'cite': 'S.C. Code Ann. Regs.', 'sec': '', 'ch': 'Chapter',
            'by': 'South Carolina Legislative Council', 'home': 'https://www.scstatehouse.gov/coderegs/statmast.php',
            'url': 'https://www.scstatehouse.gov/coderegs/statmast.php', 'short': 'S.C. Regs.', 'min': [100, 5500]},
+    'ia': {'state': 'Iowa', 'name': 'Iowa Administrative Code', 'cite': 'Iowa Admin. Code', 'sec': 'r. ', 'ch': 'Chapter',
+           'by': 'Iowa Legislature', 'home': 'https://www.legis.iowa.gov/law/administrativeRules/agencies',
+           'url': 'https://www.legis.iowa.gov/law/administrativeRules/agencies', 'short': 'IAC', 'min': [1200, 7000]},
+    'ky': {'state': 'Kentucky', 'name': 'Kentucky Administrative Regulations', 'cite': 'Ky. Admin. Regs.', 'sec': '', 'ch': '',
+           'by': 'Kentucky Legislative Research Commission', 'home': 'https://apps.legislature.ky.gov/law/kar/titles',
+           'url': 'https://apps.legislature.ky.gov/law/kar/titles/{ky}', 'short': 'KAR', 'min': [400, 2000]},
 }
 
 
@@ -553,17 +559,7 @@ def carolina(c, codes):
             root = etree.fromstring(z.read('word/document.xml'), etree.XMLParser(resolve_entities=False, huge_tree=True))
         for el in root.find(W + 'body'):
             if el.tag == W + 'tbl':
-                got = []
-                for tr in el.iter(W + 'tr'):
-                    cells = []
-                    for tc in tr.findall(W + 'tc'):
-                        g = tc.find(W + 'tcPr/' + W + 'gridSpan')
-                        t = squash(' '.join(wtext(p) for p in tc.iter(W + 'p')))
-                        n = int(g.get(W + 'val')) if g is not None else 1
-                        cells.append([t, n, 1] if n > 1 else t)
-                    if any(x if isinstance(x, str) else x[0] for x in cells):
-                        got.append(['row', cells])
-                (cur['b'] if cur else pre).extend(got)
+                (cur['b'] if cur else pre).extend(docrows(el))
                 continue
             if el.tag != W + 'p':
                 continue
@@ -641,7 +637,243 @@ def scode(ps, codes):
     return tidy([x for x in res if x])
 
 
-PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina}
+def docrows(tbl):
+    res = []
+    for tr in tbl.iter(W + 'tr'):
+        cells = []
+        for tc in tr.findall(W + 'tc'):
+            g = tc.find(W + 'tcPr/' + W + 'gridSpan')
+            t = squash(' '.join(wtext(p) for p in tc.iter(W + 'p')))
+            n = int(g.get(W + 'val')) if g is not None else 1
+            cells.append([t, n, 1] if n > 1 else t)
+        if any(x if isinstance(x, str) else x[0] for x in cells):
+            res.append(['row', cells])
+    return res
+
+
+# ---------------------------------------------------------------- Iowa: one Word file a chapter, "11—1.4(8A) Title. Text"
+IA_LINK = re.compile(r'(?<![\d—-])(\d+)—(\d+[A-Z]?\.\d+)(?![\d—])|(?<![\d.A-Z—-])(\d+[A-Z]*\.\d+[A-Z]*)(?![\d—])')
+
+
+def iowa_links(t, codes):
+    """Rules ("441—75.1") link here; numbers in a list that starts "Iowa Code section" link to the statute."""
+    res, at = [], 0
+    for m in IA_LINK.finditer(t):
+        to = None
+        if m.group(1):
+            to = f'@{m.group(1)}-{m.group(2)}'
+        elif re.search(r'Iowa Code(?: Supplement)? (?:sections?|§+|chapters?)\s(?:[\dA-Z.,;()“”"\s]|and|or|to|through|sections?|chapters?|as amended by)*$', t[max(0, m.start() - 400):m.start()]):
+            to = codes.key(m.group(3))
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    res.append(t[at:])
+    return tidy([x for x in res if x])
+
+
+def bold(r):
+    b = r.find(W + 'rPr/' + W + 'b')
+    return b is not None and b.get(W + 'val') not in ('false', '0')
+
+
+def iowa(c, codes):
+    import zipfile
+    from lxml import etree
+    ag, ch = c.split('-', 1)
+    with zipfile.ZipFile(os.path.join(RAW, 'ia', 'ch', c + '.docx')) as z:
+        root = etree.fromstring(z.read('word/document.xml'), etree.XMLParser(resolve_entities=False, huge_tree=True))
+    # a line broken after "8 a.m." goes on in a paragraph with no left margin
+    blocks = []
+    for el in root.find(W + 'body').iterchildren(W + 'p', W + 'tbl'):
+        if el.tag == W + 'tbl':
+            blocks.append([docrows(el), '', False, False])
+            continue
+        ind, jc = el.find(W + 'pPr/' + W + 'ind'), el.find(W + 'pPr/' + W + 'jc')
+        fig = any(True for _ in el.iter(W + 'drawing', W + 'pict', W + 'object'))
+        raw, lead = wtext(el), ''
+        # the words set in bold after the rule's number are its name
+        runs = [(wtext(r), bold(r)) for r in el.iter(W + 'r')]
+        for t, b in runs:
+            if t.strip() and not b:
+                break
+            lead += t
+        if blocks and ind is not None and ind.get(W + 'left') == '0' and isinstance(blocks[-1][0], str) and blocks[-1][0].endswith('\xa0'):
+            blocks[-1][0] += raw
+            continue
+        blocks.append([raw, lead, jc is not None and jc.get(W + 'val') == 'center', fig])
+    secs, pre, cur, fresh, group, named = [], [], None, [], [], None
+    start = re.compile(r'%s—(%s\.\d+(?:[A-Z]+(?![a-z]))?)\s*(?:\(([^)]*)\))?\s*(.*)$' % (re.escape(ag), re.escape(ch)), re.S)
+    for raw, lead, mid, fig in blocks:
+        if not isinstance(raw, str):
+            (cur['b'] if cur else pre).extend(raw)
+            continue
+        if fig:
+            (cur['b'] if cur else pre).append(['fig'])
+        t = squash(raw)
+        if not t:
+            continue
+        m = start.match(t)
+        if m and (lead.strip() or 'Reserved' in t or 'Rescinded' in t):
+            span = re.match(r'(?:\s*(?:and|to|through|,)\s*(?:%s—)?%s\.\d+[A-Z]*)+' % (re.escape(ag), re.escape(ch)), t[t.index(m.group(1)) + len(m.group(1)):])
+            more = span.group(0) if span else ''
+            head = squash(lead)
+            k = start.match(head)
+            head = k.group(3) if k and not more else ''
+            words = t[len(squash(lead)):].strip() if head else (t[t.index(m.group(1)) + len(m.group(1)) + len(more):].strip() if more else m.group(3))
+            cur = section(f'{ag}-{m.group(1)}', head.strip().rstrip('.'))
+            if more:
+                cur['h'] = 'Reserved' if 'Reserved' in words else words[:120].rstrip('.')
+                cur['b'].append(['p', [t], 0])
+                cur['st'] = 'gone' if re.search('Reserved|Rescinded', t) else ''
+                words = ''
+            if not more and re.match(r'\W*(Reserved|Rescinded)\b', words or cur['h']):
+                cur['st'] = 'gone'
+                cur['h'] = cur['h'] or 'Reserved'
+            if m.group(2):
+                cur['law'] = m.group(2)
+            cur['g'], fresh = ' · '.join(fresh), []
+            secs.append(cur)
+            group.append(cur)
+            if words:
+                cur['b'].append(['p', iowa_links(words, codes), 0])
+            continue
+        if re.match(r'(These rules are|This rule is|This chapter is|These rules and .{0,60}are) intended to (implement|carry out)', t):
+            ps = iowa_links(re.sub(r'^.*?intended to (?:implement|carry out)\s*', '', t).rstrip('.'), codes)
+            for s in (group if t.startswith('These') or t.startswith('This chapter') else group[-1:]):
+                if not s['st'] and not s['a']:
+                    s['a'] = ps
+            group = []
+            continue
+        if re.match(r'\[(Filed|Editorial|Emergency)', t) or t.startswith('[Prior to') and not cur:
+            if t.startswith('[Prior'):
+                pre.append(['p', [t], 0])
+            continue
+        if re.match(r'\[?(ARC \d|IAB \d)', t):
+            if cur:
+                cur['x'].append([t.strip('[]')])
+            continue
+        if mid and t == t.upper() and re.search('[A-Z]{3}', t) and len(t) < 160:
+            if not cur and re.match(r'(TITLE|CHAPTER|CHAPTERS)\b', t):
+                named = not t.startswith('TITLE')
+                continue
+            if not cur and named is not None:   # the title's or the chapter's own name
+                pre += [['h', t]] if named else []
+                named = None
+                continue
+            fresh = (fresh if fresh and not re.match(r'(DIVISION|PART|SUBCHAPTER)\b', t) else []) + [t]
+            continue
+        if mid and t.startswith('Chapter rescission date'):
+            continue
+        if fresh and cur:   # capitals in the middle of a rule are a heading inside it (a form's title), not a new part
+            cur['b'] += [['h', x] for x in fresh]
+            fresh = []
+        k = re.match(r'(?:\d+[A-Z]?\.\d+\(\d+\)|([a-z]{1,2})\.|\((\d+)\)|(\d+)\.)\s', t)
+        depth = 0 if not k or not raw[:1].isspace() else 1 if k.group(1) else 2 if k.group(2) else 3 if k.group(3) else 0
+        (cur['b'] if cur else pre).append(['h' if mid and len(t) < 160 else 'p', t] if mid and len(t) < 160 else ['p', iowa_links(t, codes), depth])
+    for s in secs:
+        law = s.pop('law', '')
+        if not s['a'] and law and not s['st']:
+            s['a'] = iowa_links('Iowa Code ' + ('section ' if '.' in law else 'chapter ') + law, codes)
+    names = [x[1] for x in pre if x[0] == 'h']
+    pre = [x for x in pre if x[0] != 'h']
+    return names[0] if names else '', pre, secs
+
+
+# ---------------------------------------------------------------- Kentucky: a page a regulation, marked up part by part
+KY_LINK = re.compile(r'\b(\d{1,3}) KAR (\d{1,3}):(\d{3})(?!\d)|(?<![\d.A-Z:-])(\d+[A-Z]*\.\d+(?:-\d+)?)(?![\d])')
+
+
+def ky_links(t, codes):
+    res, at = [], 0
+    for m in KY_LINK.finditer(t):
+        to = None
+        if m.group(1):
+            to = f'@{int(m.group(1))} KAR {int(m.group(2))}:{m.group(3)}'
+        elif re.search(r'KRS(?: Chapters?)?\s(?:[\dA-Z.,;()\s-]|and|or|to|through|Chapters?|KRS)*$', t[max(0, m.start() - 600):m.start()]):
+            to = codes.key(m.group(4))
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    res.append(t[at:])
+    return tidy([x for x in res if x])
+
+
+_KY = {}
+
+
+def kentucky(c, codes):
+    if not _KY:
+        with open(os.path.join(RAW, 'ky', 'regs.json'), encoding='utf-8') as f:
+            _KY.update(json.load(f))
+    t, k = (int(x) for x in c.split(' KAR '))
+    secs = []
+    for g, name, status in _KY[c]:
+        n = f"{c}:{g.split('/')[0]}"
+        if status not in ('current', 'emergency'):
+            if status in ('repealed', 'recodified', 'expired'):
+                s = section(n, name.strip().rstrip('.'))
+                s['st'] = 'gone'
+                s['b'] = [['p', [status.capitalize() + '.'], 0]]
+                secs.append(s)
+            continue
+        if status == 'emergency' and not n.endswith('E'):
+            n += 'E'
+        with open(os.path.join(RAW, 'ky', 'ch', f"{t:03d}-{k:03d}-{g.replace('/', '-')}.html"), 'rb') as f:
+            root = lxml.html.fromstring(f.read().decode('utf-8', 'replace'))
+        root = root.get_element_by_id('regular-content')
+        raise_sup(root)
+        s = section(n, name.strip().rstrip('.'))
+        body = root.find_class('regulation-content')[0]
+        for e in body.xpath('./*'):
+            cl = (e.get('class') or '').split()
+            if 'citation' in cl:
+                continue
+            if 'metadata' in cl:
+                for m in e.find_class('metadata-item'):
+                    kind = m.get('data-metadata-item-type')
+                    words = squash(' '.join(x.text_content() for x in m.find_class('metadata-item-text')))
+                    if not words or words == 'Not available':
+                        continue
+                    if kind == 'statutory-authority':
+                        s['a'] = ky_links(words, codes)
+                    else:
+                        head = squash(' '.join(x.text_content() for x in m.find_class('metadata-item-header'))).capitalize()
+                        s['b'].append(['p', ky_links(head + ' ' + words, codes), 0])
+                continue
+            _ky_block(e, s, codes)
+        for h in root.find_class('history-body'):
+            s['x'].append([squash(h.text_content())])
+        secs.append(s)
+    return '', [], secs
+
+
+def _ky_block(e, s, codes):
+    if e.tag == 'table':
+        s['b'] += rows(e)
+        return
+    if any(True for _ in e.iter('img', 'svg')):
+        s['b'].append(['fig'])
+    tables = list(e.iter('table'))
+    if 'section' in (e.get('class') or '').split() or not tables:
+        for x in tables:
+            s['b_'] = s.get('b_', []) + rows(x)
+            x.drop_tree()
+        for b in e.iter('br', 'p'):
+            b.tail = ' ' + (b.tail or '')
+        for h in e.find_class('headers'):
+            h.tail = ' ' + (h.tail or '')
+        words = squash(e.text_content())
+        lv = int(e.get('data-level') or 0)
+        if words:
+            s['b'].append(['p', ky_links(words, codes), min(lv, 4)])
+        s['b'] += s.pop('b_', [])
+        return
+    for x in e:
+        if isinstance(x.tag, str):
+            _ky_block(x, s, codes)
+
+
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky}
 
 
 # ---------------------------------------------------------------- shared output
@@ -664,7 +896,7 @@ def build(st):
     chapters, problems = [], []
     for c, h, d, g in listed:
         p = os.path.join(RAW, st, 'ch', c.replace(':', '-'))
-        if not any(os.path.exists(p + x) and os.path.getsize(p + x) > 200 for x in ('.html', '.docx', '.00.docx')):
+        if st != 'ky' and not any(os.path.exists(p + x) and os.path.getsize(p + x) > 200 for x in ('.html', '.docx', '.00.docx')):
             problems.append(f'{c}: no page')
             continue
         title, pre, secs = PARSE[st](c, codes)
