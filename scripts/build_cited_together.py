@@ -19,7 +19,7 @@ Run: python scripts/build_cited_together.py [folder of opinion files, or a cache
 import collections, concurrent.futures, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_case_shards import N, bucket, load_js
-from build_citator import cite_hits
+from build_citator import cite_hits, site_cites
 from build_citing_parts import fetch
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -49,8 +49,9 @@ def read(job):
             for _, _, c in cite_hits(text):
                 if c != own:
                     got.add(c)
-                    v, p = c.split(' U.S. ')
-                    seen[v].append(int(p))
+                    if ' U.S. ' in c:                    # "133 S. Ct. 2321" has no short form here
+                        v, p = c.split(' U.S. ')
+                        seen[v].append(int(p))
             for m in SHORT.finditer(text):
                 before = [p for p in seen.get(m.group(1), ()) if p <= int(m.group(2))]
                 if before and int(m.group(2)) - max(before) < 300:
@@ -67,9 +68,9 @@ def main():
     cases = cases if isinstance(cases, list) else cases['cases']
     byid = {c['id']: c for c in cases}
     bycite = collections.defaultdict(list)
-    for c in cases:
-        if re.match(r'\d+ U\.S\. \d+$', c.get('cit') or ''):
-            bycite[c['cit']].append(c['id'])
+    for i, cs in site_cites(cases).items():
+        for c in cs:
+            bycite[c].append(i)
     ids = {}
     for k, v in bycite.items():
         if len(v) > 1:                                   # several orders on one page: only when one of them has an opinion
