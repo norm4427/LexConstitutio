@@ -52,15 +52,18 @@
   const termsOf = id => script(`${base()}acts-terms/${bucketOf(id)}.js?${V()}`, () => (window.USC_ACT_TERMS || {})[bucketOf(id)])
     .then(B => B[id] || null).catch(() => null);
   let FIND = null;
-  const finder = () => FIND ? Promise.resolve(FIND) : local('acts-find', () => window.USC_ACTS_FIND).then(F => (FIND = prepFind(F)));
+  const finder = () => FIND ? Promise.resolve(FIND) : Promise.all([local('acts-find', () => window.USC_ACTS_FIND), C.loadData('act-aliases', 'ACT_ALIASES').catch(() => [])])
+    .then(([F, more]) => (FIND = prepFind(F, more)));
 
   /* ------------------------------------------------------------ names and matching */
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'`]/g, '')
     .replace(/&/g, ' and ').replace(/§/g, ' section ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
   // "civil rights act of 1964" -> "civil rights act"; a section number ("section 1983") is not a year
   const short = s => s.replace(/ of (1[7-9]|20)\d\d$/, '').replace(/( act) (1[7-9]|20)\d\d$/, '$1');
-  function prepFind(F) {
-    const exact = new Map(), rows = F.rows;
+  // more: names of single sections kept in data/acts/aliases.json that the mirror's list may not have yet
+  function prepFind(F, more) {
+    const have = new Set(F.rows.map(r => r[0].toLowerCase() + '|' + r[1]));
+    const exact = new Map(), rows = F.rows.concat((more || []).filter(r => !have.has(r[0].toLowerCase() + '|' + r[1])));
     rows.forEach((r, i) => {
       for (const k of new Set([norm(r[0]), short(norm(r[0]))])) {
         if (!k) continue;
@@ -502,6 +505,78 @@
       });
     }).catch(() => {});
   }
+  /* the section's own text: words its act defines get a dotted underline, once a paragraph, with the definition on hover or tap */
+  function termSpans(text, terms) {   // [[start, end, term index]] of whole words, longest term first, singular or plural
+    if (!terms.length) return [];
+    const pat = terms.slice().sort((a, b) => b[0].length - a[0].length).map(x => x[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+')).join('|');
+    const rx = new RegExp('(?<![\\w-])(' + pat + ')(?:s|es)?(?![\\w-])', 'gi'), out = [], seen = new Set();
+    const by = new Map(terms.map(x => [x[0].toLowerCase(), x[1]]));
+    for (const m of text.matchAll(rx)) {
+      const i = by.get(m[1].toLowerCase().replace(/\s+/g, ' '));
+      // "State" and "Secretary" are defined words with a capital; "state of mind" is not one
+      if (i == null || seen.has(i)) continue;
+      const own = terms.find(x => x[1] === i)[0];
+      if (/^[A-Z]/.test(own) && !/^[A-Z]/.test(m[1])) continue;
+      seen.add(i); out.push([m.index, m.index + m[0].length, i]);
+    }
+    return out;
+  }
+  function markTerms(root, tk, src) {
+    const L = root && src ? creditLaws(src) : {};
+    if (!L.base) return;
+    law(L.base).then(B => B && B.dfN && termsOf(B.id)).then(T => {
+      if (!T || !root.isConnected) return;
+      const here = tk.split('/').slice(0, 2).join('/'), scoped = { section: 1, subsection: 1, paragraph: 1 };
+      const idx = new Set((T.du || {})[here] || []);
+      T.df.forEach((d, i) => { if (d[1] === here && !(d[3] in scoped && d[3] !== 'section')) idx.add(i); });
+      const terms = [...idx].map(i => [T.df[i] && T.df[i][0], i]).filter(x => x[0] && x[0].length > 2);
+      if (!terms.length) return;
+      let n = 0;
+      root.querySelectorAll('.usc-b').forEach(p => {
+        if (/\bterms?\s+[“"]/.test(p.textContent)) return;   // the definition itself
+        const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, { acceptNode: x => x.parentElement.closest('a, .gloss, .usc-num, h1, h2, h3, h4, b') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+        const nodes = [], seen = new Set();
+        while (w.nextNode()) nodes.push(w.currentNode);
+        for (const t of nodes) {
+          const spans = termSpans(t.nodeValue, terms.filter(x => !seen.has(x[1])));
+          if (!spans.length) continue;
+          const f = document.createDocumentFragment();
+          let last = 0;
+          for (const [a, b, i] of spans) {
+            seen.add(i); n++;
+            f.append(t.nodeValue.slice(last, a));
+            const el = document.createElement('span');
+            el.className = 'gloss act-df'; el.dataset.d = i; el.tabIndex = 0; el.textContent = t.nodeValue.slice(a, b);
+            f.append(el); last = b;
+          }
+          f.append(t.nodeValue.slice(last)); t.replaceWith(f);
+        }
+      });
+      if (!n) return;
+      const note = document.createElement('p');
+      note.className = 'attrib act-df-note'; note.textContent = 'Words with a dotted underline are defined in the same act. Hover over or tap one for its definition.';
+      root.querySelector('.usc-text').after(note);
+      let tip = document.getElementById('gloss-tip'), t0;
+      if (!tip) { tip = document.createElement('div'); tip.id = 'gloss-tip'; tip.className = 'gloss-tip'; tip.hidden = true; document.body.append(tip); }
+      const show = el => {
+        const d = T.df[+el.dataset.d];
+        clearTimeout(t0);
+        tip.innerHTML = `<b class="act-df-t">${esc(d[0])}</b><p>${esc(d[4])}</p><a href="${defHref(d)}">${esc(defCite(d))}</a><small>${d[3] && SCOPE_W[d[3]] ? 'Defined for ' + esc(SCOPE_W[d[3]]) : 'Defined in the same act'}</small>`;
+        tip.hidden = false;
+        const r = el.getBoundingClientRect();
+        tip.style.left = Math.min(Math.max(10, r.left + scrollX), document.documentElement.clientWidth - tip.offsetWidth - 10) + 'px';
+        tip.style.top = (r.bottom + scrollY + 6) + 'px';
+      };
+      const hide = () => { t0 = setTimeout(() => { tip.hidden = true; }, 200); };
+      root.addEventListener('mouseover', e => { const x = e.target.closest('.act-df'); if (x) show(x); });
+      root.addEventListener('mouseout', e => { if (e.target.closest('.act-df')) hide(); });
+      root.addEventListener('focusin', e => { const x = e.target.closest('.act-df'); if (x) show(x); });
+      root.addEventListener('focusout', e => { if (e.target.closest('.act-df')) hide(); });
+      tip.onmouseenter = () => clearTimeout(t0);
+      tip.onmouseleave = hide;
+      window.addEventListener('hashchange', () => { tip.hidden = true; }, { once: true });
+    }).catch(() => {});
+  }
   const termsList = (T, L) => `<h4>Defined terms used here</h4><ul class="mini-list act-used">${L.slice(0, 15).map(i => T.df[i]).filter(Boolean).map(d => `<li><a class="t" href="${defHref(d)}">${esc(d[0])}</a><div class="m">${esc(defCite(d))}${d[3] && SCOPE_W[d[3]] ? ', for ' + SCOPE_W[d[3]] : ''}</div></li>`).join('')}</ul>${L.length > 15 ? `<p class="muted-line">and ${fmt(L.length - 15)} more</p>` : ''}`;
   // the Pub. L. citations in a source credit or note: each linked to its act page (internal) next to GovInfo's
   function linkLaws(html) {
@@ -620,5 +695,5 @@
     if (seg[0] === 'acts' && seg[1] === 'states') return viewStates(params);
     return seg[0] === 'acts' || !seg[1] ? viewIndex(params) : viewAct(seg, params);
   }
-  window.LexActs = { view, lookup, lookupState, stateOf, stateActsAt, mountSection, linkLaws, relinkLaws, creditLaws, lawIdOf, match, norm, bucketOf, _test: { fnv, partLabel, prepFind, citeHref } };
+  window.LexActs = { markTerms, view, lookup, lookupState, stateOf, stateActsAt, mountSection, linkLaws, relinkLaws, creditLaws, lawIdOf, match, norm, bucketOf, _test: { termSpans, fnv, partLabel, prepFind, citeHref } };
 })();

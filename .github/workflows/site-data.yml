@@ -18,9 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            site-data
-            scripts
+            /site-data/
+            /scripts/
+            /docs/data/lib-index.js
+            /docs/data/fws-meta.js
+            /docs/data/library-*.js
           filter: blob:none
       - run: pip install -q boto3
       - run: python scripts/r2_site_data.py

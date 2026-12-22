@@ -83,10 +83,12 @@ start these)
 
 
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
-- connected statutes, next round (PLANS/duet-statutory-research.md, roadmap B12). Live Dec 21: acts of Congress, state
-  acts by name and state session laws. Next: act names in citing lists, defined terms highlighted in the text, then the
-  ranked list in the PLANS file.
+- connected statutes (PLANS/duet-statutory-research.md, roadmap B12): act names, defined terms and more popular names are live
+  Dec 22. Left: the ranked list in the PLANS file (weekly job and classification tables need the PC).
 - agency guidance, each document labelled binding or not (administrative law item 4 below).
+- everything else the owner asked for on Dec 21 (search, assistant, article writer, connections, speed, look): 41 ranked
+  items in PLANS/research-features.md, built top to bottom and published as each one passes its checks. It takes in the smaller
+  items of the second audit below (1-7, 11).
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)

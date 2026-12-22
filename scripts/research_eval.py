@@ -7,6 +7,7 @@ Mirrors the scoring in docs/app-assistant.js (keep the two in step) so ranking c
 import collections, glob, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_research_index as B
+import build_plain_topics as PT
 
 D = B.D
 RS = os.path.join(D, 'rs')
@@ -94,7 +95,23 @@ def qterms(q):
             if x not in seen:
                 seen[x] = 1
                 out.append([x, 0.45])
+    t = topic(q)
+    for x in B.tok(t['w']) if t else []:   # the legal words for an everyday question (data/plain_topics.txt)
+        if x not in seen:
+            seen[x] = 1
+            out.append([x, TOPIC_W])
     return out
+
+
+TOPIC_W, TOPIC_FLOOR, TOPIC_LIFT = 0.3, 0.6, 1.6
+_tp = None
+def topic(q):
+    global _tp
+    if '--no-topics' in sys.argv:
+        return None
+    if _tp is None:
+        _tp = PT.load('plain-topics.js')
+    return PT.match(_tp, q)
 
 
 _imps = None
@@ -161,10 +178,21 @@ def search(q, k=10, sem=None, beta=0.6):
                 base[di][0] += beta * ss
             else:
                 base[di] = [beta * ss, pid]
+    # the leading decisions on the topic the question means are always in the running, in the table's order
+    t, lead = topic(q), {}
+    if t and base:
+        floor = TOPIC_FLOOR * max(v[0] for v in base.values())
+        where = {d[1][0]: i for i, d in enumerate(m['docs']) if d[0] == 'c'}
+        for i, c in enumerate(t['c']):
+            di = where.get(c[0])
+            if di is not None:
+                lead[di] = TOPIC_LIFT - 0.08 * i
+                base.setdefault(di, [0, m['docs'][di][2]])
+                base[di][0] = max(base[di][0], floor)
     res = []
     for di, (s, pid) in base.items():
         kind, r, p0, np = m['docs'][di]
-        s *= KIND_W[kind]
+        s *= KIND_W[kind] * lead.get(di, 1)
         if kind == 'c':
             c = m['ci'].get(r[0])
             pc = 0.7 if c and not c[5] and c[3] >= 2018 else pctl((c[5] if c else 0) or 0)   # impact data stops about 2020

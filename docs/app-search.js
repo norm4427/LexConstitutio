@@ -874,6 +874,8 @@
     const more = t === 'mention' ? 'Search and filter opinions' : t === 'code' ? 'Search the U.S. Code' : n > shown.length || list.length > shown.length ? `Show all ${fmt(n)}` : '';
     return `<section class="sx-group" data-sx-group="${t}"><div class="sx-gh"><h3><span class="sx-ic sx-${t}">${TYPES[t].icon}</span>${TYPES[t].plural} <small>${fmt(n)}</small></h3>${more ? `<a class="link-arrow" href="${href(q, t)}">${more} →</a>` : ''}</div><ul class="sx-list">${shown.map(c => row(c, R.ws)).join('')}</ul></section>`;
   }
+  // best guesses a "Start here" card says better: a subject, not one named record
+  const START_OVER = new Set(['doctrine', 'clause', 'guide', 'corner', 'issue']);
   function opinionFilters(params) {
     const field = (label, k, placeholder) => `<label>${label}<input class="input" form="sx-refine" name="${k}" placeholder="${placeholder}" value="${esc(params.get(k) || '')}"></label>`;
     const select = (label, k, options) => `<label>${label}<select class="select" form="sx-refine" name="${k}">${Object.entries(options).map(([value, name]) =>
@@ -984,10 +986,15 @@
     const chips = !q ? '' : `<div class="sx-types" role="tablist" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All${TEXT.has(type) ? '' : ` <span>${fmt(total)}</span>`}</a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural}${TEXT.has(t) ? '' : ` <span>${fmt(counts[t])}</span>`}</a>`).join('')}</div>`;
     let body = '';
     if (!type) {
+      // an everyday question opens with its doctrine and leading cases, unless the search names one record outright
+      const start = R.plain && !(R.best && (R.best.key || R.best.whole) && !START_OVER.has(R.best.type)) ? R.plain : null;
+      if (start && R.best && START_OVER.has(R.best.type)) R.best = null;
       if (R.best) body += bestCard(R);
+      if (start) body += window.LexPlain.card(start);
       for (const t of ORDER) {
         if (!counts[t]) continue;
-        const list = (R.groups[t] || []).filter(c => c !== R.best);
+        // under a "Start here" card, leave out records that only share a stray word with the question
+        const list = (R.groups[t] || []).filter(c => c !== R.best && !(start && !TEXT.has(t) && c.score < 6));
         if (!list.length) continue;
         body += group(t, R, q, list, counts[t]);
       }
@@ -1054,7 +1061,9 @@
     const tok = ++viewTok;
     C.app.innerHTML = `<div class="page-head sx-head"><h1>Results for “${esc(q)}”</h1><p class="sx-interp">Searching…</p></div>`;
     const hash = location.hash, active = () => tok === viewTok && hash === location.hash;
+    const plain = type || !q ? Promise.resolve(null) : C.loadScriptOnce('app-plain.js').then(() => window.LexPlain.match(q)).catch(() => null);
     search(q, { type: TEXT.has(type) ? '' : type }).then(async R => {
+      R.plain = await plain;
       if (!active()) return;
       renderView(q, type, R, params);
       window.scrollTo(0, 0);

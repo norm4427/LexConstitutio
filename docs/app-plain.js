@@ -1,0 +1,60 @@
+/* Everyday words to the law (window.LexPlain): "can the president fire agency heads", "gay marriage", "cops searching my car".
+   match(q) gives the topic a search means, from data/plain-topics.js (scripts/build_plain_topics.py, hand-kept table in
+   data/plain_topics.txt), or null. The search page shows it as a "Start here" card (card()); the research assistant adds
+   the topic's legal words and lifts its leading cases (app-assistant.js). The matching rule is the builder's match():
+   every group of a pattern present, on different words, covering at least a third of the search (half for a pattern of one word). */
+(function () {
+  'use strict';
+  const STOP = new Set(('a an and any are am as at be been being but by can could cant did do does dont for from had has have he her his how i if in into is ' +
+    'it its may me might my not of on or our she should so than that the their them there they this to up us was we were what when where which ' +
+    'who why will with would you your about after again allowed allow law legal legally illegal constitutional constitutionality ' +
+    'unconstitutional constitution supreme court case cases rule rules ruling amendment right rights').split(' '));
+  const fold = s => String(s || '').toLowerCase().replace(/’/g, "'").replace(/'s/g, 's').replace(/'/g, '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '');
+  function tokens(q) {
+    const out = [];
+    (fold(q).match(/[a-z0-9]+(?:-[a-z0-9]+)*/g) || []).forEach((m, i) => {
+      const parts = m.split('-');
+      parts.forEach((p, k) => out.push([p, i + k / 10]));
+      if (parts.length > 1) out.push([parts.join(''), i]);
+    });
+    return out;
+  }
+  const fits = (w, a) => a.endsWith('*') ? w.startsWith(a.slice(0, -1)) : w === a;
+  function find(topics, q) {
+    const tk = tokens(q);
+    if (!tk.length || new Set(tk.map(x => Math.floor(x[1]))).size > 22 || /\sv\.?\s|\d\s+u\.?\s?s\.?\s/i.test(q)) return null;
+    const content = new Set(tk.filter(x => !STOP.has(x[0])).map(x => Math.floor(x[1])));
+    let best = null;
+    for (const t of topics) for (const pat of t.p) {
+      const used = new Set();
+      let ok = true;
+      for (const g of pat) {
+        const alts = g.split('/'), hit = tk.find(([w, p]) => !used.has(p) && alts.some(a => fits(w, a)));
+        if (!hit) { ok = false; break; }
+        used.add(hit[1]);
+      }
+      if (!ok) continue;
+      const places = new Set([...used].map(Math.floor)), cov = places.size / Math.max(1, new Set([...content, ...places]).size);
+      if (cov < (pat.length > 1 ? 0.34 : 0.5)) continue;   // one word alone ("tariffs") must be at least half of the search
+      const s = cov + 0.12 * pat.length;
+      if (!best || s > best.s + 1e-9) best = { s, cov, t };
+    }
+    return best;
+  }
+  const ready = () => window.PLAIN_TOPICS ? Promise.resolve(window.PLAIN_TOPICS) : window.LexCore.loadData('plain-topics', 'PLAIN_TOPICS');
+  const match = q => ready().then(T => { const b = find(T, q); return b && b.t; }).catch(() => null);
+
+  function card(t) {
+    const esc = window.LexCore.esc, d = t.d[0];
+    const cases = t.c.map(c => `<li><a href="#/case/${esc(c[0])}">${esc(c[1])}</a> <small>${[c[2], c[3]].filter(Boolean).map(esc).join(' · ')}${c[4] ? ` · <span class="sx-over">overruled by <a href="#/case/${esc(c[4][2])}">${esc(c[4][0])}</a> (${c[4][1]})</span>` : ''}</small></li>`).join('');
+    const more = t.d.slice(1).map(x => `<a class="chip" href="#/doctrines/${esc(x[0])}">Doctrine: ${esc(x[1])}</a>`)
+      .concat(t.g ? [`<a class="chip" href="#/guide/${esc(t.g[0])}">Guide: ${esc(t.g[1])}</a>`] : [])
+      .concat((t.r || []).slice(0, 1).map(r => `<a class="chip" href="#/rights?q=${esc(r[1])}">${esc(r[0])}</a>`));
+    return `<section class="sx-best sx-start" aria-label="Start here"><div class="sx-bt"><div class="sx-bk">Start here</div>
+      <h2><a href="#/doctrines/${esc(d[0])}">${esc(t.t)}</a></h2>
+      <p class="sx-bm">${esc(d[2])}</p>
+      <h3 class="sx-lead">Leading cases</h3><ul class="sx-leadl">${cases}</ul>
+      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="#/doctrines/${esc(d[0])}">Open ${esc(d[1])} →</a>${more.join('')}</div></div></section>`;
+  }
+  window.LexPlain = { match, card, ready, _find: find };
+})();

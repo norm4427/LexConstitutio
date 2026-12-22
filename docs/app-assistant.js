@@ -29,7 +29,9 @@
   function ready() {
     if (M) return Promise.resolve(M);
     const ci = window.CASE_INDEX ? Promise.resolve() : (window.LexSmart ? LexSmart.ensureCases() : loadScript('data/caseindex.js'));
-    return Promise.all([loadScript('data/rs/meta.js'), ci]).then(() => {
+    // the topic an everyday question means (app-plain.js); the assistant works without it if it can't load
+    const plain = loadScript('app-plain.js').then(() => loadScript('data/plain-topics.js')).catch(() => {});
+    return Promise.all([loadScript('data/rs/meta.js'), ci, plain]).then(() => {
       if (M) return M;
       const R = window.RS_META, docs = [], p2d = new Int32Array(R.n);
       let p = 0;
@@ -177,8 +179,12 @@
     const own = tok(q.replace(/\bgood law\b/gi, ' ')).filter(t => !QSTOP.has(t)), seen = new Set(), out = [];
     for (const t of own) if (!seen.has(t)) { seen.add(t); out.push([t, 1]); }
     for (const t of own) for (const x0 of EXPAND[t] || []) { const x = stem(x0); if (!seen.has(x)) { seen.add(x); out.push([x, 0.45]); } }
+    const t = topic(q);
+    for (const x of t ? tok(t.w) : []) if (!seen.has(x)) { seen.add(x); out.push([x, TOPIC.w]); }   // the legal words for an everyday question
     return out;
   }
+  const TOPIC = { w: 0.3, floor: 0.6, lift: 1.6 };
+  const topic = q => { const b = window.LexPlain && window.PLAIN_TOPICS ? LexPlain._find(PLAIN_TOPICS, q) : null; return b && b.t; };
   const GENERIC = new Set('united states state america american people city county board commission department co inc company corp corporation ex rel parte re matter of v'.split(' '));
   const NAME_IDF = 4.5;
   const KIND_W = { c: 1.0, n: 1.15, k: 1.1, f: 0.8, o: 0.75, s: 0.95, a: 0.85 };
@@ -257,11 +263,27 @@
           else if (!byDoc.get(di).some(x => x[1] === pid)) byDoc.get(di).push([0, pid]);
         }
       }
+      // the leading decisions on the topic the question means are always in the running, in the table's order
+      const tp = topic(q), lead = new Map();
+      if (tp && base.size) {
+        const floor = TOPIC.floor * [...base.values()].reduce((m, v) => Math.max(m, v), 0);
+        tp.c.forEach((c, i) => {
+          const di = M.caseDi.get(c[0]);
+          if (di == null) return;
+          lead.set(di, TOPIC.lift - 0.08 * i);
+          base.set(di, Math.max(base.get(di) || 0, floor));
+          // its own holding and summary go with it, whichever words matched
+          const d = M.docs[di], lst = byDoc.get(di) || [];
+          for (let p = d.p0; p < d.p0 + d.np; p++) if (/^(Holding|Summary · Oyez|Ruling)/.test(M.labels[M.L[p]]) && !lst.some(x => x[1] === p)) lst.push([1e-6, p]);
+          if (!lst.length) lst.push([1e-6, d.p0]);
+          byDoc.set(di, lst);
+        });
+      }
       const res = [];
       for (const [di, lst] of byDoc) {
         const d = M.docs[di];
         let s = base.get(di);
-        s *= KIND_W[d.k];
+        s *= KIND_W[d.k] * (lead.get(di) || 1);
         if ((d.k === 'f' || d.k === 'o') && founding) s *= 1.35;
         let c = null;
         if (d.k === 'c') {
@@ -287,7 +309,7 @@
           x[2] = x[0] * pref;
           if (x[2] > (show[2] || show[0])) show = x;
         }
-        res.push({ s, di, d, pid: show[1], pids: lst.slice(0, 3).map(x => x[1]), c });
+        res.push({ s, di, d, pid: show[1], pids: lst.slice(0, lead.has(di) ? 6 : 3).map(x => x[1]), c });
       }
       res.sort((a, b) => b.s - a.s);
       // a leading case that was overruled brings the case that overruled it along, right after it
@@ -308,7 +330,7 @@
         res.splice(i + 1, 0, r);
         i++;
       }
-      return { q, terms, found, res, hold, recent, founding, n: touched.length, bestCase, sem: sem || null };
+      return { q, terms, found, res, hold, recent, founding, n: touched.length, bestCase, sem: sem || null, lead: tp && !bestCase ? tp.c.filter(c => !c[4]).map(c => M.caseDi.get(c[0])).filter(x => x != null) : [] };
     });
   }
 
@@ -420,6 +442,27 @@
     });
     cands.sort((a, b) => b.score - a.score);
     const pick = [], perDoc = new Map();
+    // an everyday question on a known topic: the controlling decision speaks first, in the words of its holding or summary
+    // ("What is the dormant commerce clause?" wants the explanation, so there the ordinary order stands)
+    for (const di of /^\s*(what('s| is| are| was| were| does)|define|explain|describe|how do(es)?)\b/i.test(S.q) ? [] : S.lead || []) {
+      const r = top.find(x => x.di === di);
+      if (!r) continue;
+      let b = null;
+      for (const pid of r.pids) {
+        const lab = M.labels[M.L[pid]], au = authority(lab, S);
+        if (au < 1.2 || !T[pid]) continue;
+        for (const s of sentences(T[pid])) {
+          if (!okSentence(s)) continue;
+          const ws = new Set(tok(s));
+          let w = 0;
+          for (const [t, v] of want) if (ws.has(t)) w += v;
+          const score = au * (/^Ruling/.test(lab) ? 0.6 : 1) * (0.2 + w / totalW) * (/\b(held|holds|hold that|violates?|requires?|may|cannot|unconstitutional)\b/i.test(s) ? 1.2 : 1);
+          if (!b || score > b.score) b = { s, score, cov: 1, r, rank: 0, lab, ws };
+        }
+      }
+      if (b) { const m = cands[0] ? cands[0].score : 1; b.score = m; pick.push(b); perDoc.set(di, 1); }
+      break;
+    }
     for (const c of cands) {
       if (pick.length >= 5) break;
       if (c.cov < 0.45 || (pick.length && c.score < pick[0].score * 0.35)) continue;
@@ -429,6 +472,26 @@
       pick.push(c);
     }
     return pick;
+  }
+
+  /* a sentence from a book or an annotation may rest on a case that has since been overruled: name it */
+  let OVER = null;
+  function overNames(s) {
+    if (!OVER) {
+      OVER = [];
+      for (const id of Object.keys(M.R.O)) {
+        const c = M.cases.get(id); if (!c) continue;
+        const [a, b] = c[1].replace(/\s*\(\d\)$/, '').split(' v. ');
+        if (!b) continue;
+        const words = norm(a).split(' ').filter(w => w && !GENERIC.has(w) && !M.stop.has(w));
+        const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’]/g, '[\'’]');
+        // the first party alone only when it is distinctive ("Humphrey’s Executor", "Chevron"); otherwise "Roe v."
+        const alone = words.length && a.length >= 7 && a.split(' ').length <= 3 && !/^(state|city|county|board|national|united)\b/i.test(a);
+        const first = a.split(/[ ,]/)[0];
+        OVER.push([new RegExp(alone ? '\\b' + rx(a.replace(/,.*$| U\. ?S\. ?A\..*$/, '')) + '\\b' : '\\b' + rx(first) + '\\b[^.;]{0,40}\\bv\\.\\s+' + rx(b.split(/[ ,]/)[0]), ''), id, c[1]]);
+      }
+    }
+    return OVER.filter(x => x[0].test(s)).slice(0, 2);
   }
 
   /* ------------------------------------------------------------ the page */
@@ -624,7 +687,7 @@
           <ol class="ra-quotes">${ans.map((a, i) => {
             const I = info(a.r), n = num.get(a.r.di);
             const check = a.r.d.k === 'c' ? `<span class="ra-cite" data-ra-check="${i}"></span>` : '';
-            return `<li><q>${marker(a.s, S.terms)}</q> <span class="ra-cite"><a href="#ra-r${n}" data-jump="${n}">[${n}]</a> <a href="${esc(I.href)}">${esc(I.title)}</a>${I.year && a.r.d.k === 'c' ? ' (' + esc(I.year) + ')' : ''} · ${esc(a.lab)}</span>${check}</li>`;
+            return `<li><q>${marker(a.s, S.terms)}</q> <span class="ra-cite"><a href="#ra-r${n}" data-jump="${n}">[${n}]</a> <a href="${esc(I.href)}">${esc(I.title)}</a>${I.year && a.r.d.k === 'c' ? ' (' + esc(I.year) + ')' : ''} · ${esc(a.lab)}</span>${check}${a.r.d.k === 'c' ? '' : overNames(a.s).map(o => `<p class="ra-flag sm">⚠ ${esc(o[2])}: ${overNote({ r: [o[1]] })}</p>`).join('')}</li>`;
           }).join('')}</ol>
           <p class="ra-fine">Quoted word for word from the numbered sources below and picked by matching your words; read them in context before relying on them. Not legal advice.</p></section>`;
       } else if (S.res.length) {

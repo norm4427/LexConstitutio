@@ -1,0 +1,76 @@
+# Research features: the working list (Claude Code, from Dec 22, 2026)
+
+Jack (Dec 21): find ways to make the site more useful (speed, connections between parts, easier research, the article
+writer, the look, search and assistant accuracy), then build them without waiting for review. Top to bottom, one at a
+time, each published when its checks pass. Remove an item from "To build" and add a line to "Live" when it ships.
+Out of scope: anything marked Codex, Antigravity or Duet in ops/Storyboard.txt, and everything parked there.
+
+## Live
+- Rulemaking history on Code pages (`#/code/cfr/<t>/<p>/rules`, `#/code/fedreg/rin/<RIN>`): Dec 22.
+- One Connected panel on case, U.S. Code, act and regulation pages (`build_connected.py`): Dec 22.
+- Everyday words: a "Start here" card on search (96 topics, `data/plain_topics.txt`) and the same topics in the assistant,
+  which now opens with the controlling decision and marks passages that rest on an overruled case. Assistant test set:
+  58 of 60 questions get a good source in the top five (was 50); a few of the patterns were added after seeing misses: Dec 22.
+- Connected statutes: act names beside the Code sections a decision cites, defined terms marked in section text with
+  their definitions, and 60 more names in act search (FOIA, Clean Water Act, Hobbs Act): Dec 22.
+
+## To build, ranked
+Search and assistant accuracy
+2. Terms and connectors that miss nothing. Boolean search now checks only the top-ranked opinions. Intersect the word
+   lists instead, check every candidate, and say whether the count is complete.
+3. Terms and connectors typed in the main search box go to opinion search with their meaning explained.
+4. Assistant test set. Fifty graded questions, a score per change, and fixes for the misses (recent decisions first,
+   overruled law labelled, a plain "nothing on the site answers this").
+5. Assistant sources: circuit splits, CRS reports, act and U.S. Code sections as things it can quote.
+6. "Why this result": which words matched and where, on tap.
+7. Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
+
+Statutes and agencies
+10. Agency guidance, each document labelled binding or not.
+11. Notes of decisions by subsection for the most-cited sections.
+12. Court decisions that set aside a rule, on the rule's history.
+13. Subsection links and ranges ("subsections (b) through (d)") checked and fixed across the Code.
+
+Connections
+14. Connected panel on splits, circuit cases, state cases, doctrines and articles.
+15. Agency decisions (GAO, immigration, labor) as sources in the panel and on Code sections.
+16. "Cases cited together with this one", ranked so that famous cases don't drown the rest.
+17. Hover previews for statutes, regulations, clauses and splits, as cases have now.
+
+Case research
+18. Filters on citing lists: majority or dissent, court, years, depth of discussion.
+19. Compare two cases side by side: votes, holdings, tests, cases cited by both.
+20. Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
+21. Reading list from any page: the shortest path through a doctrine, in order, with why each case matters.
+22. Issue spotter: paste facts or a paragraph, get the doctrines and leading cases it raises (in the browser, nothing sent).
+
+Article writer
+23. Statute, regulation, constitution, book and web citations in Bluebook form (cases and articles only today).
+24. Check the draft: quotations against the opinions, pin cites, overruled cases, missing footnotes.
+25. Find support: select a sentence, get passages that back it or cut against it.
+26. Preemption check: articles on the site closest to the draft's title and abstract.
+27. Outline view, version history, find and replace, and comments to yourself.
+28. Import a Word file with its footnotes.
+29. Table of authorities for the draft.
+
+Check a brief
+30. State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.
+
+Speed
+31. Research assistant, projects and research alerts without the full article list.
+32. Justice pages, network and games without the full case list.
+33. A size budget test, so a page that grows past its limit fails a check.
+
+Look and ease
+34. Accessibility and phone pass against public checklists (WCAG 2.2; Vercel's web interface guidelines, read for reference):
+    focus order, labels, contrast, tap targets, motion.
+35. Print and PDF styles for case, statute, doctrine and split pages.
+36. One results row style across search, lists and panels.
+37. Keyboard command box: jump to any page, case or section from anywhere.
+38. Better empty and "not found" pages that suggest the nearest record.
+
+Bigger, after the above
+39. Elements and standards directory (section 1983, standing, qualified immunity, preliminary injunctions), each element
+    tied to the passage that states it.
+40. Passage-level citator pilot: which holding of a case later cases affected, on a small reviewed set.
+41. "As of" date: a statute, regulation and the case law as they stood on one day.
