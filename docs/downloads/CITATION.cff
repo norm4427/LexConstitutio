@@ -4,7 +4,7 @@ type: dataset
 title: "Lex Constitutio open data: Supreme Court cases, overruled precedents, Term trends and constitutional law article metadata"
 authors:
   - name: "Lex Constitutio"
-version: "2026.12.22.3"
+version: "2026.12.22.6"
 date-released: "2026-12-22"
 url: "https://lexconstitutio.com/#/data"
 repository-artifact: "https://lexconstitutio.com/downloads/"

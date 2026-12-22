@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["4k"]="04k 9,22 3,3l,264,27t,297,2azxxj,2be,2g 2,35,2ids,2j4,2lg,2t6,2ultahd";

@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["wv"]="0wv 2r,20093751,56920,762,59392,6520,3116815,21014684,56776,57225,59759,420889,51028,22k,27,3d,2a,37,3ng,3s,3v,2b5,2c,3cpa 8,3f,3ral,2da,3c 2,4r,3e,4p d,3nr 5,2e,3a,3ncyclopedia,2fl,2g i,2ha,3ile,3ra,2i 2,3deslrable,3s,3zhome,2minerals,2n,2o,2r310667,3e 2,3ja,2s,3ca 4,4i 2,3d,3u 2,3v,2t,3m,413,2u 8,3h 5,3s,3t,4pa,2wr,3vwww";

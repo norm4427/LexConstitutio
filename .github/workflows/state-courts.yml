@@ -104,6 +104,8 @@ jobs:
           sparse-checkout: |
             scripts
             docs/data
+            data/state-const
+            site-data/articles
           filter: blob:none
       - uses: actions/setup-python@v5
         with:

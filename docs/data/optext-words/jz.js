@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["jz"]="0jz 7,22u,237,3v,295,2aj,2b 6,2iort,2kjj,2one,2r,3nt,2sn,2t3,2w6";

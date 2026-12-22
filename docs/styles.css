@@ -418,6 +418,8 @@ mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: in
 .bk-text p { margin: 0 0 1.05em; text-align: justify; text-justify: inter-word; }
 .bk-text h3 { font-family: inherit; font-size: 1.05em; font-weight: 700; text-align: center; letter-spacing: .02em; margin: 2.2em 0 1em; scroll-margin-top: calc(var(--bk-top, 0px) + 70px); }
 .bk-text p { scroll-margin-top: calc(var(--bk-top, 0px) + 70px); }
+.bk-text .bk-unclear { color: var(--ink-3); text-align: left; }
+.bk-text .bk-unclear.first::before { content: "The scan of this passage is hard to read, so some words are wrong."; display: block; font: italic .82em/1.4 var(--sans, sans-serif); margin-bottom: .3em; }
 .bk-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 48px 0 18px; padding-top: 22px; border-top: 1px solid var(--line); }
 .bk-nav a { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font-size: 14.5px; }
 .bk-nav a:hover { border-color: var(--accent); }

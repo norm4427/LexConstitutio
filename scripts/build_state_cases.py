@@ -33,7 +33,7 @@ ROOT = 'data/raw/statecourts'
 DOCS = 'docs/data'
 INDEX = 'site-data/state-court-index'          # served from R2 (scripts/r2_site_data.py), not from GitHub Pages
 SRC = 'CourtListener (Free Law Project); opinions public domain'
-RULES = 3                     # bump when the filter changes (3: CourtListener text)
+RULES = 4                     # bump when the filter changes (3: CourtListener text; 4: jurisdiction recitals don't count)
 
 # One entry per state high court. cl_court: CourtListener court id (checked against www.courtlistener.com/api/rest/v4/courts/
 # on 2026-12-19). bb: Bluebook abbreviation, used for the constitution ("Mass. Const.") and, when a decision has only a regional
@@ -127,7 +127,7 @@ def best_cite(cs, rep=(), pd='', hyphen='', alias=None, pdrx='', pdalias=''):
         r = (alias or {}).get(r, r)
         if re.match(r'^(?:18|19|20)\d\d$', v) and typ in ('2', '8'):
             if hyphen and _flat(r) == _flat(hyphen):
-                out.append(((-1, 0), f'{v}-{hyphen}-{p}'))
+                out.append(((-1, 0), f'{v}-{hyphen}-{p.zfill(3)}'))
                 continue
             if pdrx and re.fullmatch(pdrx, r):
                 out.append(((-1, 0), f'{v} {r} {p}'))
@@ -439,6 +439,32 @@ RX_FEDCONST = re.compile(r"\b(?:Constitution of the United States|United States 
                          r"federal constitution|Constitution of the U\.\s?S\.)", re.I)
 
 
+# "We have jurisdiction pursuant to Ariz. Const. art. 6, § 5(3)", "Judge X was designated to sit under art. 6, § 3": a formal
+# recital, not a constitutional question. Arizona's and Florida's courts open most opinions with one.
+RX_RECITAL = re.compile(r"\b(?:jurisdiction(?:al)?|designated|assigned|sitting|authorized to sit|recus\w+|matter of right|retire(?:d|ment)|did not participate)\b", re.I)
+RX_NEWSENT = re.compile(r"\.[”\"’)]? +(?=(?!See\b|Under\b|Pursuant\b|Article\b|Section\b)[A-Z][a-z]+ [a-z])")
+
+
+def recital(t, a, b):
+    before = RX_NEWSENT.split(t[max(0, a - 130):a])[-1]
+    return bool(RX_RECITAL.search(before) or re.match(r"[^.;]{0,40}(?:gives|grants|vests|confers)[^.;]{0,25} jurisdiction", t[b:b + 90]))
+
+
+_ARTS = {}
+
+
+def known_article(st, art):
+    """Does the state's current constitution have this article? (data/state-const/reader-keys.json; True when not known.)"""
+    if not _ARTS:
+        p = 'data/state-const/reader-keys.json'
+        d = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+        for k, v in d.items():
+            _ARTS[k] = {x.split('-')[0] for x in v}
+        _ARTS[''] = {}
+    a = _ARTS.get(STATES[st].get('base', st))
+    return not a or not str(art).isdigit() or to_roman(art) in a
+
+
 class _Shift:
     """A match's position inside a window that starts at `by`."""
     def __init__(self, m, by):
@@ -499,6 +525,8 @@ def st_analyze(st, t):
             if label is None:             # the general search below reads it
                 continue
             spans.append((m.start(), m.end()))
+            if recital(t, m.start(), m.end()):
+                continue
             n += 1
             ys = [(max(y.start() - m.end(), m.start() - y.end(), 0), y.group(1)) for y in ry.finditer(t, max(0, m.start() - 60), m.end() + 30)]
             y = min(ys)[1] if ys else cur
@@ -511,6 +539,8 @@ def st_analyze(st, t):
     else:
         t2 = t
     hits = [m for m in RX_STCONST[st].finditer(t2)] + [m for m in RX_STCITE.finditer(t2)]
+    formal = [m for m in hits if recital(t2, m.start(), m.end())]
+    n -= len(formal)
     n += len(hits)
     own = [m.span() for m in hits]
     for rx, ia, isec in ((RX_STPROV, 1, 2), (RX_STPROV2, 2, 1)):
@@ -526,13 +556,22 @@ def st_analyze(st, t):
             if gap(h) > 90 or federal_prov(t2[max(0, pm.start() - 200):pm.end() + 200], _Shift(pm, max(0, pm.start() - 200)),
                                            [(a - max(0, pm.start() - 200), b) for a, b in own]):
                 continue
+            if h in formal or recital(t2, pm.start(), pm.end()):
+                continue
             a = pm.group(ia).upper()
             a = str(bc().roman(a)) if RX_ROM.match(a) else a
+            if not known_article(st, a) and not pre(h.start(), h.end() + 20):
+                continue
             prov[f"{pre(h.start(), h.end() + 20)}{a}.{pm.group(isec)}"] += 1
     for p in [p for p in prov if re.search(r'(?:^|\d{4} )§ ', p)]:      # "§ 14" is the "art. 3, § 14" named elsewhere in the opinion
         full = next((q for q in prov if q.endswith('.' + p.split('§ ')[1]) and q[:5].strip().isdigit() == p[:5].strip().isdigit()), None)
         if full:
             prov[full] += prov.pop(p)
+    for p in state_court_settings.JURIS.get(cfg.get('base', st), ()):
+        if 0 < prov[p] < 3:
+            n = max(0, n - prov[p])
+        if prov[p] < 3:
+            del prov[p]
     weak = len(RX_STWEAK.findall(t))
     neg = bool(RX_STNEG.search(t))
     return n, prov, weak, neg

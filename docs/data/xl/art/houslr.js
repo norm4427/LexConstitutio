@@ -1,1 +1,1 @@
-window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"houslr-1905":{"c":[["2018/17-6086",5]]},"houslr-1868":{"c":[["1850-1900/60us393",2]]},"houslr-1881":{"c":[["1970/89",2]]},"houslr-1871":{"c":[["1965/759",2],["1970/301",2]]}});
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"houslr-1905":{"c":[["2018/17-6086",5]]},"houslr-1868":{"c":[["1850-1900/60us393",2]]},"houslr-1881":{"c":[["1970/89",2]]},"houslr-1871":{"c":[["1970/301",2]]}});

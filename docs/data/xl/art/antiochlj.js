@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"antiochlj-o1054":{"c":[["1983/82-1554",2]]}});

@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["8e"]="08e e,202,21 4,229,235,24,26,27a,28e 2,3f,2a8,2bm,2cret,3tlon,2es,2fp6wck,2g2,2l 2,2ndless,3glish,2pc,3tembertide 2,2quivalent,2tj,2ven,3idence 2,3q,2wl,2xton";

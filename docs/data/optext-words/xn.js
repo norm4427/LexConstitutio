@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["xn"]="0xn 8,23b,25n 2,3q,29n,2achixxes,3de 4,3nd,4y,3rital,6ime,4ried,3t,3v,3y 2,2df,2e,3n,4t 2,5ioned,5s,3ws,2gk,2id,3ght,3t 2,4ted,2nb,2oist,3tives,3uld,6ing,3wn,3x,2prieys,2s,3wer,2tercede,2ulattoes,3mber,3st,2v,2w9,2x,3h,3x 2";

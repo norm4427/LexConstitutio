@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["i1"]="0i1 1i,20 2,30,31,33,340,5gi 2,5sb,6c,6d,21 2a,317702,33i,39,229f,23 2,24,30,4instr,3i,4i6361ihi,25,34,35,26,30607i,27,39,3f3170i,281a,29,30,2alc,2i 2,31,41,33,2l 2,31l,2owver,2rfl,2s,2t,2y";

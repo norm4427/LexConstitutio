@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["2w"]="02w 3,27nuir 2,5lr,28q,2a,3id,3r,2cel,2e 8,2ge,2hc,3ile 3,3jhzt3,2ire,2khu,5frxuwfdvhqxpehuv,2l,3od,2mb,3s,2um,2vr";
