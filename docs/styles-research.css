@@ -151,3 +151,18 @@
 .pdf-qbar button:hover { background: var(--bg-sunk); }
 @media (max-width: 600px) { .rp-pick-new .input { font-size: 16px; } .pdf-qbar button, .rp-pick li button { padding: 9px 11px; } }
 @media print { .rp-pick, .pdf-qbar { display: none !important; } }
+
+#rc-more .muted-line { display: block; }
+
+/* What's covered (#/coverage) */
+.cv h2 { font-size: 20px; margin: 34px 0 4px; } .cv h2:first-child { margin-top: 0; } .cv .muted-line { display: block; max-width: 74ch; margin: 0 0 12px; }
+.cv-t { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.cv-t th, .cv-t td { padding: 6px 12px; border-bottom: 1px solid var(--line); text-align: left; } .cv-t th:first-child { padding-left: 0; font-weight: 500; white-space: nowrap; }
+.cv-t thead th { font-size: 12px; font-weight: 600; color: var(--ink-3); white-space: nowrap; } .cv-t .num, .cv-t .cv-c { text-align: right; }
+.cv-bar { white-space: nowrap; } .cv-track { display: inline-block; width: 110px; height: 8px; border-radius: 4px; background: var(--bg-sunk); margin-right: 8px; overflow: hidden; vertical-align: middle; }
+.cv-track i { display: block; height: 100%; background: var(--accent); }
+.cv-c { background: color-mix(in srgb, var(--accent) calc(var(--a) * 100%), transparent); } .cv-0 { color: var(--ink-3); }
+.cv-grid th:first-child { position: sticky; left: 0; background: var(--bg); padding-right: 12px; }
+.cv-l { list-style: none; padding: 0; margin: 12px 0 0; } .cv-l li { display: grid; grid-template-columns: 230px 1fr; gap: 2px 16px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .cv-l span { color: var(--ink-2); }
+@media (max-width: 640px) { .cv-l li { grid-template-columns: 1fr; } .cv-track { width: 54px; } .cv-t th, .cv-t td { padding: 6px 8px; } }
+

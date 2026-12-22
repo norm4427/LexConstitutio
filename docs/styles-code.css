@@ -50,7 +50,7 @@ a.code-title:hover { border-color: var(--accent); }
 .code-status { display: inline-block; margin: 6px 0; padding: 3px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; }
 .code-tabs { display: flex; flex-wrap: nowrap; width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; margin: 16px 0 6px; }
 .code-tabs a { white-space: nowrap; flex: none; }
-.code-tabs small { opacity: .7; margin-left: 3px; font-size: 11.5px; }
+.code-tabs small { opacity: .92; margin-left: 3px; font-size: 11.5px; }
 .usc-text { font-family: var(--serif); font-size: 17.5px; line-height: 1.6; margin: 14px 0; }
 .usc-b { margin: 0 0 10px; overflow-wrap: anywhere; }
 .usc-table-wrap { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -103,7 +103,7 @@ a.code-title:hover { border-color: var(--accent); }
 a.code-act:hover { color: var(--accent); }
 .code-case-h small { color: var(--ink-3); font-weight: 400; }
 .code-case .tag { display: inline-block; white-space: nowrap; margin-bottom: 4px; }   /* never break inside a citation such as 42 U.S.C. § 1983 */
-.code-case .tag .n { opacity: .65; font-size: 11px; }
+.code-case .tag .n { opacity: .9; font-size: 11px; }
 @media (max-width: 900px) { .code-cols { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   .code-home, .code-body { padding-left: 16px; padding-right: 16px; }
@@ -157,7 +157,7 @@ a.code-act:hover { color: var(--accent); }
 .code-toc-s b { color: var(--ink); font-weight: 600; white-space: nowrap; }
 .code-toc-s:hover { background: var(--accent-soft); color: var(--ink); }
 .code-toc-s.on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); color: var(--ink); }
-.code-toc-s.gone { opacity: .55; }
+.code-toc-s.gone { color: var(--ink-3); text-decoration: line-through; }
 .code-toc-shade { display: none; }
 @media (min-width: 1280px) { .code-toc-open #app { padding-left: 330px; } }
 @media (min-width: 1280px) and (max-width: 1519px) { .code-toc-open .code-sec { grid-template-columns: minmax(0, 1fr); } }
@@ -183,7 +183,7 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .code-issue-h { color: var(--ink-2); }
 .code-issue .m { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-3); margin-top: 3px; }
 .code-issue .m a { color: var(--accent); }
-.code-issue-unc { color: #b03a2e; font-weight: 600; }
+.code-issue-unc { color: #b03a2e; font-weight: 600; } [data-theme="dark"] .code-issue-unc { color: #f0988c; }
 .code-issue-hold { color: var(--ink-2); font-weight: 600; }
 
 /* CFR reader (app-cfr.js) */

@@ -20,6 +20,10 @@ Out of scope: anything marked Codex, Antigravity or Duet in ops/Storyboard.txt, 
 - Terms and connectors: every opinion that can match is found from the index, not only the top-ranked ones; the page says
   how many were read of how many; `word!` and `wo*d` look up every word; connectors work in the main search box: Dec 22.
 
+## In progress
+- Text for the ~14,600 Supreme Court opinions the site lacks, from CourtListener's bulk files (build_opinions_cl.py), then: word index,
+  citator-parts, connector search, assistant index.
+
 ## To build, ranked
 Search and assistant accuracy
 2. Full lists for the very common words (over 2,500 opinions), so an expression made only of them is complete too.
@@ -27,8 +31,8 @@ Search and assistant accuracy
    overruled law labelled, a plain "nothing on the site answers this").
 5. Assistant sources, second round: act and U.S. Code sections, agency guidance, and key passages completed to whole
    sentences from the opinion (only 340 are whole now; a clause cut from a sentence can say the opposite of the holding).
-6. "Why this result": which words matched and where, on tap.
-7. Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
+6. SHIPPED Dec 22, with subject words for cases (search by subject: 38% to 92% in the top five). "Why this result": which words matched and where, on tap.
+7. SHIPPED Dec 22 (`#/coverage`). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
 11. Notes of decisions by subsection for the most-cited sections.
@@ -42,7 +46,7 @@ Connections
 17. Hover previews for statutes, regulations, clauses and splits, as cases have now.
 
 Case research
-18. Filters on citing lists: majority or dissent, court, years, depth of discussion.
+18. SHIPPED Dec 22 (depth, treatment and years were there; added court, and majority, concurrence or dissent). Filters on citing lists: majority or dissent, court, years, depth of discussion.
 19. Compare two cases side by side: votes, holdings, tests, cases cited by both.
 20. Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
 21. Reading list from any page: the shortest path through a doctrine, in order, with why each case matters.
@@ -58,7 +62,7 @@ Article writer
 29. SHIPPED Dec 22. Table of authorities for the draft.
 
 Check a brief
-30. State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.
+30. SHIPPED Dec 22. State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.
 
 Speed
 31. Research assistant, projects and research alerts without the full article list.
@@ -66,7 +70,7 @@ Speed
 33. A size budget test, so a page that grows past its limit fails a check.
 
 Look and ease
-34. Accessibility and phone pass against public checklists (WCAG 2.2; Vercel's web interface guidelines, read for reference):
+34. FIRST PASS SHIPPED Dec 22 (axe-core on 30 pages: about 290 findings to about 20; left: some heading levels). Accessibility and phone pass against public checklists (WCAG 2.2; Vercel's web interface guidelines, read for reference):
     focus order, labels, contrast, tap targets, motion.
 35. Print and PDF styles for case, statute, doctrine and split pages.
 36. One results row style across search, lists and panels.

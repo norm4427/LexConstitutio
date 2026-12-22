@@ -21,18 +21,22 @@
   const href = (st, c, s) => `${ROOT}/${st}/${encodeURIComponent(c)}${s ? '?s=' + encodeURIComponent(s) : ''}`;
   const cite = (I, s) => `${I.cite} ${I.sec}${s}`;
   // {c} the chapter, {c3} the chapter with its number padded to three digits (Nevada's file names)
-  const official = (I, c) => I.url.replace('{c}', encodeURIComponent(c).replace(/%3A/g, ':')).replace('{c3}', c.replace(/^\d+/, n => n.padStart(3, '0'))).replace('{ky}', c.split(' KAR ').map(n => n.padStart(3, '0')).join('/'));
+  const official = (I, c) => I.url.replace('{c}', encodeURIComponent(c).replace(/%3A/g, ':')).replace('{c3}', c.replace(/^\d+/, n => n.padStart(3, '0'))).replace('{ky}', c.split(' KAR ').map(n => n.padStart(3, '0')).join('/')).replace('{iac}', c.replace(' IAC ', '/'))
+    .replace('{wv}', c.replace(/-(\d+)/, (m, n) => '-' + n.padStart(/^126-/.test(c) ? 3 : 2, '0')));   // the state pads its series numbers
   const credit = I => `<p class="attrib">Text: <a href="${esc(I.home)}" target="_blank" rel="noopener">${esc(I.by)} ↗</a>, as published on ${esc(day(I.got))}. This is not the official edition: check the official source before relying on a rule. Pictures and some forms appear only there.</p>`;
   const fail = e => { app.innerHTML = `<div class="prose"><h1>Couldn't load the regulations</h1><p>${esc(e.message === 'missing' ? 'That chapter is not here.' : e.message)}</p><p><a href="${ROOT}">All states</a></p></div>`; };
   const crumbs = (...x) => ['<a href="#/code">Statutes</a>', ...x].join('<span>/</span>');
 
   // which chapter a section number belongs to, for "go to a citation"
   const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sc: s => s.split('-')[0], sd: s => s.split(':').slice(0, 3).join(':'),
-    ia: s => s.replace(/\.[^.]*$/, ''), ky: s => s.split(':')[0], nd: s => s.replace(/-[^-]*$/, '') };
+    ia: s => s.replace(/\.[^.]*$/, ''), ky: s => s.split(':')[0], nd: s => s.replace(/-[^-]*$/, ''), in: s => s.split('-')[0], wv: s => s.replace(/-[^-]*$/, '') };
   const own = (st, [s, c]) => href(st, c || CHAPTER[st](s), s);
   function sectionOf(st, q) {
     if (st === 'ky') { const m = /^\D*(\d{1,3})\s*(?:KAR|Ky\.?\s*Admin\.?\s*Regs?\.?)\s*(\d{1,3}):(\d{1,3})(E?)/i.exec(q); return m ? `${+m[1]} KAR ${+m[2]}:${m[3].padStart(3, '0')}${m[4].toUpperCase()}` : null; }
     if (st === 'nc') { const m = /^\D*(\d{1,2}[A-Z]?)\s*(?:NCAC|N\.?\s*C\.?\s*Admin\.?\s*Code)\s*(\d{1,2})([A-Z]?)\s*\.(\d{4})/i.exec(q); return m ? `${m[1].toUpperCase()} NCAC ${m[2].padStart(2, '0')}${m[3].toUpperCase()} .${m[4]}` : null; }
+    if (st === 'in') { const m = /^\D*([\d.]+)\s*(?:I\.?A\.?C\.?|Ind\.?\s*Admin\.?\s*Code)\s*([\d.]+)[-\u2013]([\d.]+)[-\u2013]([\d.]*\d)/i.exec(q); return m ? `${m[1]} IAC ${m[2]}-${m[3]}-${m[4]}` : null; }
+    if (st === 'mi') { const m = /^(?:Mich\.?\s*Admin\.?\s*Code,?\s*)?(?:R\.?|Rule)?\s*(\d{1,3}\.\d+[a-z]*(?:\.\d+[a-z]*)?)/i.exec(q); return m ? `R ${m[1].toLowerCase()}` : null; }
+    if (st === 'wv') { const m = /^\D*(\d{1,3})\s*(?:C\.?\s*S\.?\s*R\.?|[-\u2013])\s*0*(\d+[A-Z]*)[-\u2013](\d+[A-Z]?)/i.exec(q); return m ? `${+m[1]}-${m[2].toUpperCase()}-${m[3]}` : null; }
     if (st === 'mo') { const m = /^\D*(\d{1,2})\s*(?:C\.?S\.?R\.?|,?\s*§)\s*(\d+)[-\u2013](\d+[A-Z]?\.\d+)/i.exec(q); return m ? `${m[1]} CSR ${m[2]}-${m[3].toUpperCase()}` : null; }
     if (st === 'la') { const m = /^\D*(\d{1,2})\s*[:,]\s*(?:pt\.\s*)?([IVXLC]+)[.,]\s*(?:§\s*)?(\d+[A-Z]?)/i.exec(q); return m ? `${m[1]}:${m[2].toUpperCase()}.${m[3].toUpperCase()}` : null; }
     const s = q.replace(/^[^0-9]*(?:§+\s*)?/, '').replace(/\(.*$/, '').trim().toUpperCase();
@@ -57,7 +61,7 @@
   /* ------------------------------------------------------------ #/code/regs/<st> */
   function viewState(st, params, head) {
     index().then(X => { const I = X[st]; if (!I) throw new Error('Regulations for that state are not here yet.'); return data(st, I, 'toc').then(T => [I, T]); }).then(([I, T]) => {
-      const leaf = r => `<li class="${r[2] ? '' : 'gone'}"><a href="${href(st, r[0])}"><b>${esc(r[0])}</b> <span>${esc(r[1])}</span></a>${r[2] ? `<em>${fmt(r[2])} §</em>` : '<em>none in force</em>'}</li>`;
+      const leaf = r => `<li class="${r[2] || r[3] === 'scan' ? '' : 'gone'}"><a href="${href(st, r[0])}"><b>${esc(r[0])}</b> <span>${esc(r[1])}</span></a>${r[2] ? `<em>${fmt(r[2])} §</em>` : r[3] === 'scan' ? '<em>scan only</em>' : '<em>none in force</em>'}</li>`;
       const tree = T.length === 1 && !T[0][0] ? `<ul class="code-leaves">${T[0][1].map(leaf).join('')}</ul>`
         : T.map(g => `<details class="code-node"><summary><span class="h">${esc(g[0] || 'Other chapters')}</span><em>${fmt(g[1].length)} chapter${g[1].length === 1 ? '' : 's'}</em></summary><div class="code-kids"><ul class="code-leaves">${g[1].map(leaf).join('')}</ul></div></details>`).join('');
       app.innerHTML = `<div class="fade-in">${head(crumbs(`<a href="${ROOT}">State regulations</a>`, `<span>${esc(I.state)}</span>`), esc(I.name),
@@ -119,7 +123,7 @@
       app.innerHTML = `<div class="fade-in code-sec">${head(crumbs(`<a href="${ROOT}">State regulations</a>`, `<a href="${ROOT}/${st}">${esc(I.state)}</a>`, `<span>${esc(I.ch)} ${esc(c)}</span>`),
           `<span class="code-cite">${esc(I.cite)} ${esc(I.ch.toLowerCase())} ${esc(c)}</span>${esc(M.h)}`, '')}
         <section class="section" style="padding-top:20px">
-          <p class="muted-line"><span>${M.g ? esc(M.g) + ' · ' : ''}${fmt(live)} section${live === 1 ? '' : 's'} in force${month(M.d) ? ` · chapter revised ${month(M.d)}` : ''} · <a href="${esc(official(I, c))}" target="_blank" rel="noopener">Official text ↗</a></span></p>
+          <p class="muted-line"><span>${M.g ? esc(M.g) + ' · ' : ''}${M.d === 'scan' ? 'Scanned copy only' : `${fmt(live)} section${live === 1 ? '' : 's'} in force`}${month(M.d) ? ` · chapter revised ${month(M.d)}` : ''} · <a href="${esc(official(I, c))}" target="_blank" rel="noopener">Official text ↗</a></span></p>
           ${M.s.length > 1 ? `<details class="code-node cfr-toc"><summary><span class="k">Sections</span> <span class="h">${fmt(M.s.length)} in this chapter</span></summary><div class="code-kids"><ul class="code-leaves" id="sr-secs"></ul></div></details>` : ''}${pager}
           <div class="usc-text" id="sr-text"><p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p></div>${pager}
           <div class="code-pager">${prev ? `<a class="btn btn-ghost" href="${href(st, prev[0])}">← ${esc(I.ch)} ${esc(prev[0])}</a>` : '<span></span>'}${next ? `<a class="btn btn-ghost" href="${href(st, next[0])}">${esc(I.ch)} ${esc(next[0])} →</a>` : '<span></span>'}</div>
@@ -131,7 +135,7 @@
         ul.innerHTML = M.s.map(x => `${x[4] ? `<li class="sr-group">${esc(x[4])}</li>` : ''}<li class="${x[3] ? 'gone' : ''}"><a href="${href(st, c, x[0])}"><b>${esc(I.sec)}${esc(x[0])}</b> <span>${esc(x[1])}</span></a></li>`).join(''); ul.dataset.done = 1;
       });
       const el = document.getElementById('sr-text');
-      if (!M.n) { el.innerHTML = '<p class="muted-line">This chapter has no sections in force.</p>'; return; }
+      if (!M.n) { el.innerHTML = items(st, I, c, M.pre) || '<p class="muted-line">This chapter has no sections in force.</p>'; return; }
       return data(st, I, `tx/${file(c)}.${pg}`).then(P => {
         if (!el.isConnected) return;
         const meta = new Map(here.map(x => [x[0], x]));

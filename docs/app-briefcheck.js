@@ -212,7 +212,7 @@
     if (P.checked) q('#bc-pins').innerHTML = `<h2 class="rc-h">Pin cites</h2>` + (P.issues.length
       ? `<p class="muted-line">${P.issues.length} of ${fmt(P.checked)} pin cites look wrong for the case they point to. Page ranges come from where each case begins in the U.S. Reports.</p>
          <ul class="mini-list rc-un bc-list">${P.issues.map(x => `<li class="bc-bad"><span class="t">${esc(x.cite)}</span><div class="m">${esc(x.why)} <a href="${ctx.caseHref(x.e[0])}">Open ${esc(x.e[1])}</a></div></li>`).join('')}</ul>`
-      : `<p class="muted-line bc-ok">All ${fmt(P.checked)} pin cites fall within the pages of the case they cite.</p>`);
+      : `<p class="muted-line bc-ok">${P.checked > 1 ? `All ${fmt(P.checked)} pin cites fall within the pages of the case they cite.` : 'The one pin cite falls within the pages of the case it cites.'}</p>`);
     // U.S. Code
     if (U.length) q('#bc-usc').innerHTML = `<h2 class="rc-h">U.S. Code sections</h2><p class="muted-line">Linked to the code reader on this site. Check the version in force on the date that matters.</p>
       <ul class="mini-list rc-un bc-list">${U.map(u => `<li><a class="t" href="#/code/${esc(u.title)}/${esc(u.sec)}">${esc(u.title)} U.S.C. § ${esc(u.sec)}</a>${u.n > 1 ? ` <span class="m">×${u.n}</span>` : ''}</li>`).join('')}</ul>`;

@@ -8,7 +8,7 @@ A decision's page gives the statute, the kind of case, the result and the "signi
 courts that reviewed it. One decision may be listed under several appeal numbers; they are put together here.
 Output, data/raw/agency/eab-out/: the files scripts/build_bia.py describes. tx/<id>.json also has "later": [court review].
 """
-import collections, datetime, html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import collections, datetime, html, json, multiprocessing, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 from build_bia import Links, parse, squash, supreme, title, upload
 
@@ -95,6 +95,25 @@ def fetch():
             print(n, flush=True)
     with open(os.path.join(RAW, 'got.txt'), 'w') as f:
         f.write(datetime.date.today().isoformat())
+    d = os.path.join(RAW, 'pdf')
+    with multiprocessing.Pool() as pool:
+        n = sum(pool.imap_unordered(ocr, [os.path.join(d, x) for x in sorted(os.listdir(d)) if not x.endswith('.ocr.pdf')]))
+    print(n, 'page pictures read by software', flush=True)
+
+
+def ocr(path):
+    """Volumes 4 to 6 are pictures of the printed pages: read them with Tesseract into <name>.ocr.pdf beside the original."""
+    out = path[:-4] + '.ocr.pdf'
+    if os.path.exists(out) or len(subprocess.run(['pdftotext', path, '-'], capture_output=True).stdout) > 800:
+        return 0
+    with tempfile.TemporaryDirectory() as t:
+        subprocess.run(['pdftoppm', '-r', '300', '-gray', path, os.path.join(t, 'p')], check=True)
+        pages = sorted(x for x in os.listdir(t) if x.endswith('.pgm'))
+        with open(os.path.join(t, 'list'), 'w') as f:
+            f.write('\n'.join(os.path.join(t, x) for x in pages))
+        subprocess.run(['tesseract', os.path.join(t, 'list'), os.path.join(t, 'out'), '-l', 'eng', 'pdf'], check=True, capture_output=True, env={**os.environ, 'OMP_THREAD_LIMIT': '1'})
+        shutil.copy(os.path.join(t, 'out.pdf'), out)
+    return 1
 
 
 CITE = r'(?<![\d-])(\d{1,2}) E\.\s?A\.\s?D\.\s(?:at )?(\d{1,4})(?!\d)'
@@ -185,7 +204,10 @@ def main():
     L = Links(rows, supreme(), CITE, 2005)
     texts, by = {}, collections.defaultdict(list)
     for r in rows:
-        items, notes, scanned = parse(os.path.join(RAW, 'pdf', r['pdf'] + '.pdf'), r['p'], False, HEAD) if r['pdf'] else ([], [], False)
+        q = os.path.join(RAW, 'pdf', r['pdf'] + '.pdf')
+        read = os.path.exists(q[:-4] + '.ocr.pdf')
+        items, notes, scanned = parse(q[:-4] + '.ocr.pdf' if read else q, r['p'], read, HEAD) if r['pdf'] else ([], [], False)
+        scanned = scanned or read
         if sum(len(text(i[1])) for i in items if i[0] != 'row') < 800:
             continue
         cited, out, page = [], [], 0
@@ -204,7 +226,7 @@ def main():
     print(len(rows), 'decisions;', len(texts), 'with text;', sum(t['scan'] for t in texts.values()), 'scans;', sum(len(t['cites']) for t in texts.values()), 'links between decisions;', sum(bool(r['later']) for r in rows), 'reviewed by a court; without text:', [r['id'] for r in rows if r['id'] not in texts])
     if check:
         return rows, texts
-    if len(rows) < 380 or len(texts) < 350:
+    if len(rows) < 380 or len(texts) < 400:
         raise SystemExit('fewer decisions than expected: not publishing')
 
     def write(name, obj):

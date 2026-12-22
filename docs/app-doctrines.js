@@ -22,13 +22,13 @@
     const max = Math.max(...majors(X).map(d => d[4] + d[5]));
     return `<div class="dmap${big ? ' dmap-big' : ''}" role="list">${X.groups.map(([gid, gname]) => {
       const ds = majors(X).filter(d => d[2] === gid);
-      return `<section class="dmap-g" style="${groupStyle(X.groups, gid)}" role="listitem" aria-label="${esc(gname)}">
+      return `<div class="dmap-g" style="${groupStyle(X.groups, gid)}" role="listitem">
         <h3 class="dmap-gh"><i aria-hidden="true"></i>${esc(gname)}</h3>
         <div class="dmap-tiles">${ds.map(d => {
           const n = d[4] + d[5], k = Math.sqrt(n / max), w = Math.round(90 + 140 * k), h = Math.round(58 + 46 * k);
           return `<a class="dmap-t" href="#/doctrines/${esc(d[0])}" style="flex:${w} 1 ${w}px;min-height:${h}px" data-tip="${esc(d[3])}" data-n="${fmt(d[4])} cases · ${fmt(d[5])} articles">
             <b>${esc(d[1])}</b><span>${fmt(d[4])} cases · ${fmt(d[5])} articles</span></a>`;
-        }).join('')}</div></section>`;
+        }).join('')}</div></div>`;
     }).join('')}</div>`;
   }
   // a tooltip beside the pointer with the doctrine's one-line description (tiles already show the counts)

@@ -535,6 +535,14 @@ Run `node tests/analogues.cjs` after `build_analogues.py` or a change to docs/ap
 
 Run `node tests/research-projects.cjs` after changing docs/app-projects.js: it checks the tag rules (the same as highlight tags), where tags are stored (cl-tags, and on highlights in cl-hl:<doc>) and that the research backup check refuses links outside the site and malformed tags.
 
+`python scripts/build_citing_parts.py` finds which opinion of a later Supreme Court decision (the Court's, a concurrence, a dissent) cites a case, for the filter on citing lists (docs/data/citator-parts/; run it after build_citator.py or when more opinion text is added). `python scripts/build_opinions_cl.py --extract --stream` (workflow "Older Supreme Court opinions") reads CourtListener's public bulk files for the Supreme Court opinions the site has no text for.
+
+`python scripts/build_coverage.py` counts what each collection holds by court and decade (docs/data/coverage.js, the page at `#/coverage`); stamp.sh runs it.
+
+Site search: build_search_v2.py gives each Supreme Court case up to 40 subject words from its questions, holdings, syllabus, headnotes and the titles of articles that discuss it, so a search for a subject finds the case. `node scripts/search_eval.js --subjects` scores 40 such searches (Dec 22: the leading case is in the top five for 92%, was 38%).
+
+Check a brief (`#/check`) runs in three passes: cases and overrulings in docs/app-research.js; pin cites, Supreme Court quotations and court of appeals cites in docs/app-briefcheck.js; quotations from circuit opinions, the Constitution and "Id.", section lookups and state court cites in docs/app-briefcheck-more.js (test: `node tests/briefcheck-more.cjs`).
+
 The writer's statutes, regulations, constitutional provisions, circuit decisions, books, web pages and typed-in sources are in docs/app-writer-sources.js; its outline, versions, find and replace, find support, table of authorities, closest articles and Word import are in docs/app-writer-tools.js. Run `node tests/article-writer.cjs` after changing docs/app-writer.js or docs/app-writer-cite.js, docs/app-writer-sources.js or docs/app-writer-check.js (the article writer, #/write): it checks the Bluebook forms in footnotes (full, Id., short case form within five footnotes, supra for articles, slip opinions, signals), the parentheticals and pin pages taken from opinion text, the draft store, Bluebook journal names (T13) and the Check view's pin and quotation helpers. Run `node tests/article-writer-export.cjs` after changing docs/app-writer-export.js: it makes a PDF with the vendored pdf-lib and checks that every footnote starts on the page that cites it, long notes run on, headings stay with the next line, and that the Word file's parts and zip are sound.
 
 ### Scholarly citation trends

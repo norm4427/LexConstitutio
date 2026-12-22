@@ -13,7 +13,7 @@ a.cc-court:hover { border-color: var(--accent); }
 .cc-search .input { width: 100%; }
 .cc-clauses { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 .cc-clauses .tag.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-.cc-clauses .tag .n { opacity: .7; margin-left: 2px; }
+.cc-clauses .tag .n { opacity: .9; margin-left: 2px; }
 .cc-meta { margin: 18px 0; }
 .cc-sclist { list-style: none; padding: 0; margin: 10px 0; }
 .cc-sclist li { padding: 8px 0; border-bottom: 1px solid var(--line); }
