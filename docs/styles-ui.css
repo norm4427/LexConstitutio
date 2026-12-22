@@ -11,7 +11,7 @@ body { transition: none; }
 @media (max-width: 1300px) { .topbar-inner { padding-left: 20px; } }
 
 /* Compact search pill that stays on the same row at 1280px */
-.topsearch { flex: 1 1 200px; min-width: 170px; max-width: 340px; padding: 0 11px; gap: 7px; }
+.topsearch { flex: 1 1 200px; min-width: 160px; max-width: 340px; padding: 0 11px; gap: 7px; }
 .topsearch input { font-size: 13.5px; padding: 8px 0; }
 .topsearch input::placeholder { text-overflow: ellipsis; }
 
@@ -73,51 +73,46 @@ body { transition: none; }
 .nav-dd:has(> a.active) { background: var(--bg-sunk); }
 .nav-dd:has(> a.active) > a { color: var(--ink); background: transparent; }
 
-/* Every menu has the same shape: a few rows, each a group name and its pages (site-menu.js).
-   All of the section menus open in one place under the header, so nothing jumps as you move between them. */
-.topnav { position: relative; }
-.topnav .nav-dd { position: static; }
+/* Dropdowns: one short column under the section's name (site-menu.js) */
 .nav-dd-menu {
   display: none;
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 210px;
   max-height: calc(100vh - 84px);
   overflow-y: auto;
-  padding: 8px 14px;
+  padding: 6px;
   z-index: 60;
   background: var(--bg-elev);
   border: 1px solid var(--line-2);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: var(--shadow-lg);
 }
-.topnav .nav-dd-menu { left: 0; right: 0; min-width: 600px; }
-.topactions .nav-dd-menu { right: 0; left: auto; width: 460px; }
+.topactions .nav-dd-menu { right: 0; left: auto; }
 /* keeps the menu open while the pointer crosses the gap below the header */
-.nav-dd.dd-open::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 10px; z-index: 59; }
+.nav-dd.dd-open::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 8px; z-index: 59; }
 .nav-dd.dd-open .nav-dd-menu { display: block; animation: ddIn .12s ease-out; }
 @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-.menu-row { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 4px 10px; padding: 8px 0; }
-.menu-row + .menu-row { border-top: 1px solid var(--line); }
-.menu-label { padding: 7px 0; font-size: 12.5px; line-height: 20px; color: var(--ink-3); }
-.menu-links { display: flex; flex-wrap: wrap; gap: 2px; }
-.menu-links a {
-  display: inline-flex;
+.nav-dd-menu a, .mobile-nav .mnav-links a {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 9px;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 12px;
   border-radius: 8px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
-  color: var(--ink);
+  color: var(--ink-2);
   white-space: nowrap;
   transition: background .12s, color .12s;
 }
-.menu-links a:hover { background: var(--bg-sunk); }
-.menu-links a:focus-visible { background: var(--bg-sunk); outline: 2px solid var(--focus); outline-offset: -2px; }
-.menu-links a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.menu-links a span { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.menu-links a span:empty { display: none; }
+.nav-dd-menu a:hover, .mobile-nav .mnav-links a:hover { background: var(--bg-sunk); color: var(--ink); }
+.nav-dd-menu a:focus-visible { background: var(--bg-sunk); outline: 2px solid var(--focus); outline-offset: -2px; }
+.nav-dd-menu a[aria-current="page"], .mobile-nav .mnav-links a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav-dd-menu a span { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.menu-sep { height: 1px; background: var(--line); margin: 5px 10px; }
 
 /* Keep My list button clear and readable */
 .topactions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -178,10 +173,7 @@ body { transition: none; }
 }
 .mobile-nav details[open] summary::after { transform: rotate(-135deg); }
 .mobile-nav .mnav-links { padding: 0 0 10px 6px; }
-.mobile-nav .menu-row { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 0; }
-.mobile-nav .menu-label { padding: 0; }
-.mobile-nav .menu-links { gap: 0 4px; margin-left: -10px; }
-.mobile-nav .menu-links a { padding: 11px 10px; font-size: 15px; }
+.mobile-nav .mnav-links a { padding: 11px 12px; font-size: 15px; }
 .mobile-nav > .mobile-nav-inner > a { padding: 12px 6px; font-size: 15.5px; font-weight: 600; color: var(--ink); }
 .mobile-nav details[data-mnav].on > summary { color: var(--accent); }
 
@@ -192,14 +184,18 @@ body { transition: none; }
   .nav-dd-toggle { padding: 7px 6px 7px 2px; }
   .topsearch kbd { display: none; }
 }
-@media (max-width: 960px) {
-  .topbar-inner { flex-wrap: wrap; row-gap: 8px; position: relative; }
+@media (max-width: 1240px) {
+  /* the search box takes a second row, so the menus and buttons stay on the first */
+  .topsearch { order: 3; flex: 1 1 100%; max-width: none; }
+  .topnav .nav-dd:last-child .nav-dd-menu { left: auto; right: 0; }
+}
+@media (max-width: 1040px) {
+  .topbar-inner { flex-wrap: wrap; row-gap: 8px; }
   .topactions .nav-dd { position: static; }
-  .topactions .nav-dd-menu { right: 14px; width: min(460px, calc(100vw - 28px)); top: 56px; }
   .topactions .nav-dd.dd-open::after { content: none; }
   .brand { order: 1; }
   .back-btn { order: 0; }
-  .topactions { order: 2; margin-left: auto; }
+  .topactions { order: 2; margin-left: auto; position: relative; }
   .topsearch { order: 3; flex: 1 1 100%; max-width: none; }
   .topnav { display: none; }
   .nav-toggle { display: inline-flex; }
@@ -212,6 +208,15 @@ body { transition: none; }
   .nav-toggle span { display: none; }
   .nav-toggle { padding: 0; width: 36px; }
 }
+/* the narrowest phones: keep the brand and the buttons on one line */
+@media (max-width: 400px) {
+  .topbar-inner { column-gap: 6px; }
+  .brand { gap: 7px; }
+  .brand-text { font-size: 17.5px; }
+  .topactions { gap: 4px; }
+  .topactions .nav-dd > a { padding-left: 6px; }
+}
+@media (max-width: 375px) { .brand-text { font-size: 15.5px; } .brand-mark { width: 26px; height: 26px; font-size: 16px; } }
 html.embed .mobile-nav { display: none !important; }
 
 /* ---- Subtabs: clean single-line row with smooth horizontal scroll fade */
