@@ -122,6 +122,7 @@ _ROM = r"([IVX]{1,6}|\d{1,2})"
 
 def _me(m):
     a, p, s = m.group(1), m.group(2).lower(), m.group(3)
+    a = _rom(int(a)) if a.isdigit() else a
     return f"art. {a}, pt. {_ME_PT.get(p, p)}, § {s}"
 
 
