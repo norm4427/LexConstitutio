@@ -31,7 +31,7 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
   wv  apps.sos.wv.gov/adlaw/csr/: one search for the rules marked active, each rule's page of filings, then the Word file (or, without
       one, the PDF) of its latest final text. robots.txt closes other folders.
 
-One request a second to each site (Missouri: one in eight seconds; West Virginia: one in two; Indiana: one in five). Pages are cached as served; --refresh downloads the lists again and any chapter whose
+One request a second to each site (Missouri: one in twenty seconds; West Virginia: one in two; Indiana: one in five). Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
 """
 import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -320,7 +320,7 @@ def nd():
 
 
 def mo():
-    PACE[0] = 8.0   # at one a second the site asked for fewer requests (429) after about 80 files
+    PACE[0] = 20.0   # the site asked for fewer requests (429) at one a second, and again after some 285 files at one in eight
     host = 'https://www.sos.mo.gov'
     top = get(host + '/adrules/csr/csr', os.path.join(RAW, 'mo', 'index.html'), REFRESH).decode('utf-8', 'replace')
     rows, bad, seen = [], [], set()
@@ -330,7 +330,7 @@ def mo():
         seen.add(n)
         t = get(host + u, os.path.join(RAW, 'mo', 'ls', n + '.html'), REFRESH).decode('utf-8', 'replace')
         for f, label in dict((html.unescape(a), text(b)) for a, b in re.findall(
-                r'href="(?:https?://www\.sos\.mo\.gov)?(/[^"]*/current/[^"]*\.pdf)"(?:\s+aria-label="([^"]*)")?', t, re.I)).items():
+                r'href="(?:(?:https?:)?//www\.sos\.mo\.gov)?(/[^"]*/current/[^"]*\.pdf)"(?:\s+aria-label="([^"]*)")?', t, re.I)).items():
             c = f.rsplit('/', 1)[1][:-4].lower()
             d = get(host + urllib.parse.quote(f), os.path.join(RAW, 'mo', 'ch', c + '.pdf'), REFRESH)
             if not d or d[:4] != b'%PDF':
