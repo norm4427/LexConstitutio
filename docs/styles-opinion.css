@@ -93,7 +93,17 @@ a.toa-at:hover { text-decoration: underline; }
 .toa-flag.lcf-y { color: #2b2300; }
 .toa-flag.lcf-d { color: #fff; }
 [data-theme="dark"] .toa-flag.lcf-p { background: #4a1d1a; color: #f6c9c4; }
-.op-pgcit { font: 600 11px/1 var(--sans, system-ui); color: var(--accent); margin: 0 4px 0 0; cursor: help; white-space: nowrap; }
+.op-pgcit { font: 600 11px/1 var(--sans, system-ui); color: var(--accent); margin: 0 4px 0 0; padding: 2px 3px; background: none; border: 0; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.op-pgcit:hover, .op-pgcit[aria-expanded="true"] { background: var(--accent-soft); }
+.op-pgbox { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--bg-elev, var(--bg)); padding: 12px 14px; margin: 4px 0 18px; font-family: var(--sans, system-ui); font-size: 14px; }
+.op-pgh { display: flex; align-items: baseline; gap: 8px; }
+.op-pgh button { margin-left: auto; }
+.op-pgbox .m { color: var(--ink-3); font-size: 13px; }
+.op-pgbox p.m { margin: 8px 0 0; }
+.op-pgbox ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.op-pgbox li { padding: 9px 0; border-top: 1px solid var(--line); }
+.op-pgbox li b { color: var(--ink); font-weight: 600; }
+.op-pgbox blockquote { margin: 4px 0 0; padding: 0; border: 0; font: 15px/1.5 var(--serif); color: var(--ink-2); }
 .op-projs { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .op-projs button { text-align: left; font: inherit; font-size: 13.5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-elev); color: var(--ink); cursor: pointer; }
 .op-projs button:hover { border-color: var(--accent); color: var(--accent); }
