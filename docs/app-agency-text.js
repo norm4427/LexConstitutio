@@ -6,6 +6,8 @@
      eab   Environment: published decisions of the EPA's Environmental Appeals Board (E.A.D.), with court review
      oshrc Workplace safety: decisions of the Occupational Safety and Health Review Commission, by year
      mspb  Federal jobs: precedential decisions of the Merit Systems Protection Board, by year; an id is <year>-<document number>
+     claims  the Court of Federal Claims, a court and not an agency: its own page under Cases, #/federal-claims[/<year>-<docket>-<n>],
+           data in claims/, built by scripts/federal_claims.py
    Data on the R2 mirror, agency/<bia|flra|mspb|ptab|oshrc|eab>/: index.json, names.json, v/<volume>.json, tx/<id>.json, built by scripts/build_bia.py,
    scripts/build_flra.py, scripts/mspb_decisions.py, scripts/ptab_decisions.py, scripts/oshrc_decisions.py and
    scripts/eab_decisions.py. */
@@ -44,7 +46,13 @@
       intro: n => `Find and read ${n} decisions of the Occupational Safety and Health Review Commission, which hears employers' challenges to OSHA citations. Most date from 1972 to 1992.`,
       hint: 'A company or a docket number', rx: /(?!)/, name: n => n, who: b => b === 'Judge' ? 'Administrative law judge' : b, paren: r => `O.S.H.R.C. ${r[3]}`,
       no: () => '', site: 'oshrc.gov', file: "Commission's copy", scan: "The Commission's web copy lost its line breaks and some punctuation. Spaces, marks and paragraphs were restored here by software and can be wrong, so check a quotation against the Commission's copy.",
-      later: "This page doesn't show later history: a court of appeals may have reviewed a decision, and the Commission may have overruled it." }
+      later: "This page doesn't show later history: a court of appeals may have reviewed a decision, and the Commission may have overruled it." },
+    claims: { tab: 'Court of Federal Claims', title: 'Court of Federal Claims', years: true, exact: true, root: '#/federal-claims', r2: 'https://opinions.lexconstitutio.com/claims/',
+      crumbs: ['<a href="#/scotus">Cases</a>'], home: 'https://www.govinfo.gov/app/collection/uscourts/national/cofc', by: 'U.S. Government Publishing Office (GovInfo), from the court',
+      intro: n => `Find and read ${n} opinions of the court that hears money claims against the United States: takings of property, federal contracts and bid protests, pay and taxes.`,
+      hint: 'A name, 13-821, 126 Fed. Cl. 1, or a judge', rx: /(\d{1,3})\s*(Fed\.?\s*Cl\.?)\s*(?:at\s*)?(\d{1,4})/i, series: () => 'Fed. Cl.', name: n => n, who: b => 'Judge ' + b,
+      paren: r => /Fed\. Cl\./.test(r[13]) ? r[3] : `Fed. Cl. ${day(r[10])}`, no: r => [r[13].startsWith('No. ') ? '' : 'No. ' + r[4], r[11]].filter(Boolean).join(' · '), site: 'govinfo.gov', file: 'Official PDF',
+      later: 'Vaccine injury cases are not included. The subject is the one the plaintiff chose on filing. Appeals are shown only when the Federal Circuit’s decision is on this site, so check later history before relying on an opinion.' }
   };
   let K = SETS.bia, ROOT, R2, HOME;   // the collection being shown
   const got = {};
@@ -58,9 +66,9 @@
   const cite = (id, given) => { if (given) return given; const [v, p] = bare(id).split('-'); return `${v} ${K.rep} ${p}`; };
   const href = (id, p) => `${ROOT}/${id}${p ? '?p=' + p : ''}`;
   const name = n => K.name(n);
-  const crumbs = (...x) => ['<a href="#/code">Statutes</a>', '<a href="#/code/agency">Agency decisions</a>', ...x].join('<span>/</span>');
+  const crumbs = (...x) => [...(K.crumbs || ['<a href="#/code">Statutes</a>', '<a href="#/code/agency">Agency decisions</a>']), ...x].join('<span>/</span>');
   const credit = I => `<p class="attrib">Decisions: <a href="${HOME}" target="_blank" rel="noopener">${esc(K.by)} ↗</a> (public domain), as listed on ${esc(day(I.got))}. ${esc(K.later)}</p>`;
-  const fail = (head, tabs) => { app.innerHTML = `<div class="fade-in">${head(crumbs(`<span>${K.tab}</span>`), K.title, '')}<section class="section">${tabs(K.id)}<p>That page couldn't be loaded. The agency has <a href="${HOME}" target="_blank" rel="noopener">its own copies ↗</a>.</p></section></div>`; };
+  const fail = (head, tabs) => { app.innerHTML = `<div class="fade-in">${head(crumbs(`<span>${K.tab}</span>`), K.title, '')}<section class="section">${tabs(K.id)}<p>That page couldn't be loaded. ${K.root ? 'GovInfo' : 'The agency'} has <a href="${HOME}" target="_blank" rel="noopener">its own copies ↗</a>.</p></section></div>`; };
 
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const later = (t, N) => t.map(([what, id]) => { const n = N[id] || [id, '', '']; return `<li>${esc(cap(what))} by <a href="${href(id)}"><i>${esc(name(n[0]))}</i>, ${esc(cite(id, n[3]))}</a> (${esc(n[1])} ${esc(n[2])})</li>`; }).join('');
@@ -70,7 +78,7 @@
     const all = notes.join(' '), short = all.length > 420 ? all.slice(0, all.lastIndexOf(' ', 400)) + '…' : all;
     const chip = [...new Set(treat.map(t => t[0]))].map(t => `<span class="fr-chip ag-out ${BAD.test(t) ? 'win' : 'mixed'}">${esc(cap(t))}</span>`).join('');
     return `<li class="fr-row"><div class="fr-h"><b class="fr-num">${esc(cite(id, r[13]))}</b><a href="${has ? href(id) : esc(url)}"${has ? '' : ' target="_blank" rel="noopener"'}>${esc(name(n))}${has ? '' : ' ↗'}</a>${chip}</div>
-      <div class="fr-meta">${by ? esc(who(by)) + ' · ' : ''}${esc(r[10] ? day(r[10]) : y)}${r[10] && r[4] ? ' · ' + esc(r[4]) : ''}${cited ? ` · cited by ${fmt(cited)} decision${cited === 1 ? '' : 's'} here` : ''}${has ? '' : ` · at ${K.site}`}</div>${short ? `<p class="ag-dig">${esc(short)}</p>` : ''}</li>`;
+      <div class="fr-meta">${by ? esc(who(by)) + ' · ' : ''}${esc(r[10] ? day(r[10]) : y)}${r[10] && r[4] && r[13] !== 'No. ' + r[4] ? ' · ' + esc(r[4]) : ''}${cited ? ` · cited by ${fmt(cited)} decision${cited === 1 ? '' : 's'} here` : ''}${has ? '' : ` · at ${K.site}`}</div>${short ? `<p class="ag-dig">${esc(short)}</p>` : ''}</li>`;
   }
 
   // the first level of a subject is an option of its own when it has parts
@@ -81,10 +89,11 @@
   function viewList(head, tabs, params) {
     index().then(I => {
       const vols = I.vols.slice().sort((a, b) => b[0] - a[0]), q = (params.get('q') || '').trim();
-      const v = +params.get('v') || (q || K.one ? 0 : (vols.find(x => x[1] >= 20) || vols[0])[0]), sub = I.subjects ? params.get('s') || '' : '';
+      const sub = I.subjects ? params.get('s') || '' : '';
+      const v = +params.get('v') || (q || sub || K.one ? 0 : (vols.find(x => x[1] >= 20) || vols[0])[0]);
       app.innerHTML = `<div class="fade-in">${head(crumbs(`<span>${K.tab}</span>`), K.title,
           K.intro(fmt(I.total)))}
-        <section class="section fr-wrap">${tabs(K.id)}
+        <section class="section fr-wrap">${tabs(K.id, I, sub)}
           <form class="code-tools fr-tools" id="agd-f"><select class="input" name="v" aria-label="${K.years ? 'Year' : 'Volume'}"><option value="">${K.years ? 'All years' : 'All volumes'}</option>${vols.map(x => `<option value="${x[0]}"${x[0] === v ? ' selected' : ''}>${K.years ? `${x[0]} (${fmt(x[1])})` : `Volume ${x[0]} (${x[2] === x[3] ? x[2] : x[2] + '–' + x[3]})`}</option>`).join('')}</select>
             ${I.subjects ? `<select class="input" name="s" aria-label="Subject"><option value="">All subjects</option>${subjects(I.subjects, sub)}</select>` : ''}
             <input type="search" class="input" name="q" value="${esc(q)}" placeholder="${esc(K.hint)}" aria-label="Name, citation or words"><button class="btn btn-ghost">Show</button></form>
@@ -99,9 +108,9 @@
       if (m && K.years) {   // the citation is looked up in the list of names; a pin cite falls inside the decision before it
         return data(I, 'names').then(N => {
           if (location.hash !== here) return;
-          const rep = /R/i.test(m[2]) ? 'M.S.P.R.' : m[1].length === 4 ? 'MSPB' : 'M.S.P.B.', page = c => { const x = c && c.startsWith(`${+m[1]} ${rep} `) ? +c.slice(c.lastIndexOf(' ') + 1) : 0; return x <= +m[3] ? x : 0; };
+          const rep = K.series ? K.series(m) : /R/i.test(m[2]) ? 'M.S.P.R.' : m[1].length === 4 ? 'MSPB' : 'M.S.P.B.', page = c => { const x = c && c.startsWith(`${+m[1]} ${rep} `) ? +c.slice(c.lastIndexOf(' ') + 1) : 0; return x <= +m[3] ? x : 0; };
           const hit = Object.entries(N).map(([id, n]) => [Math.max(page(n[3]), page(n[4])), id]).filter(x => x[0]).sort((a, b) => b[0] - a[0])[0];
-          if (hit && (rep !== 'MSPB' || hit[0] === +m[3])) location.replace(href(hit[1]));
+          if (hit && (rep !== 'MSPB' && !K.exact || hit[0] === +m[3])) location.replace(href(hit[1]));
           else { el.innerHTML = ''; msg.textContent = 'No decision here has that citation. Check the number, or search for the name.'; }
         });
       }
@@ -109,7 +118,7 @@
       return Promise.all(K.one ? [data(I, file())] : want.map(x => data(I, file(x[0])))).then(L => {
         if (location.hash !== here) return;
         let rows = L.flat(), pin = '';
-        if (K.one) rows = rows.filter(r => (!v || r[3] === v) && (!sub || r[14].some(x => x === sub || x.startsWith(sub + ' › '))));
+        if (K.one || sub) rows = rows.filter(r => (!v || r[3] === v) && (!sub || r[14].some(x => x === sub || x.startsWith(sub + ' › '))));
         if (m) {   // a pin cite falls inside the decision that starts at or before it
           const p = +m[2], at = rows.filter(r => +bare(r[0]).split('-')[1] <= p), last = at.length && bare(at[at.length - 1][0]);
           rows = at.filter(r => bare(r[0]) === last);
@@ -119,7 +128,7 @@
           const w = q.toLowerCase().replace(/^(matter of|in re)\s+/, '').split(/\s+/).filter(Boolean);
           const score = r => { const n = r[1].toLowerCase(); return w.every(x => n.includes(x)) ? 2 : w.every(x => (n + ' ' + (r[13] || '') + ' ' + r[6].join(' ') + ' ' + r[4] + ' ' + r[2]).toLowerCase().includes(x)) ? 1 : 0; };
           rows = rows.map(r => [score(r), r]).filter(x => x[0]).sort((a, b) => b[0] - a[0] || b[1][3] - a[1][3]).map(x => x[1]);
-        } else rows = rows.slice().reverse();
+        } else rows = K.years && !K.one ? rows.slice().sort((a, b) => b[10].localeCompare(a[10])) : rows.slice().reverse();
         msg.textContent = pin || (rows.length ? `${fmt(rows.length)} decision${rows.length === 1 ? '' : 's'}${q ? ' matching, names first' : sub && !v ? ' on this subject, latest first' : v ? `${K.years ? ' in' : ' in volume'} ${v}, latest first` : ', latest first'}.` : 'Nothing matches. Try fewer words or another ' + (K.years ? 'year.' : 'volume.'));
         let n = 60;
         const draw = () => {
@@ -155,17 +164,18 @@
       if (at < 0) throw new Error('missing');
       const r = V[at], [, n, by, y, , url, notes, treat, , has] = r, no = K.no(r), prev = V[at - 1], next = V[at + 1];
       return (has ? data(I, 'tx/' + id) : Promise.resolve({ p: [], f: [], cites: [], by: [], scan: 0 })).then(T => {
-        const li = x => { const k = N[x] || [x, '', '']; return `<li><a href="${href(x)}"><b>${esc(cite(x, k[3]))}</b> <span>${esc(name(k[0]))}</span></a><em>${esc(k[1])} ${esc(k[2])}</em></li>`; };
+        const li = x => { const k = N[x] || [x, '', '']; return `<li><a href="${href(x)}"><b>${esc(cite(x, k[3]))}</b> <span>${esc(name(k[0]))}</span></a><em>${esc(k[1])} ${esc(/^\d+-/.test(k[2]) ? day(k[2]) : k[2])}</em></li>`; };
         const list = (label, ids) => ids.length ? `<details class="code-node"><summary><span class="h">${label}</span><em>${fmt(ids.length)}</em></summary><div class="code-kids"><ul class="code-leaves">${ids.map(li).join('')}</ul></div></details>` : '';
         app.innerHTML = `<div class="fade-in code-sec">${head(crumbs(`<a href="${ROOT}">${K.tab}</a>`, `<a href="${ROOT}?v=${K.one ? y : id.split('-')[0]}">${K.years ? '' : 'Volume '}${esc(K.one ? y : id.split('-')[0])}</a>`, `<span>${esc(cite(id, r[13]))}</span>`),
             `<span class="code-cite">${esc(cite(id, r[13]))} (${esc(K.paren(r))})</span>${esc(name(n))}`, '')}
           <section class="section" style="padding-top:20px">
             <p class="muted-line"><span>${by ? esc(who(by)) + ' · ' : ''}${esc(r[10] ? day(r[10]) : y)}${no ? ` · ${esc(no)}` : ''} · <a href="${esc(url)}" target="_blank" rel="noopener">${K.file} ↗</a>${r[12] ? ` · <a href="${esc(r[12])}" target="_blank" rel="noopener">Digest ↗</a>` : ''}</span></p>
-            ${treat.length ? `<div class="agd-later"><b>Later treatment</b><ul>${later(treat, N)}</ul></div>` : ''}
+            ${treat.some(t => t[1]) ? `<div class="agd-later"><b>Later treatment</b><ul>${later(treat, N)}</ul></div>` : ''}
+            ${T.ap && T.ap.length ? `<div class="agd-later"><b>Appeals in this case</b><ul>${T.ap.map(x => `<li><a href="${esc(x[0])}"><i>${esc(x[1])}</i>${x[2] ? ', ' + esc(x[2]) : ''}</a> (Fed. Cir. ${esc(day(x[3]))})${x[4] ? ': ' + esc(x[4].toLowerCase()) : ''}</li>`).join('')}</ul></div>` : ''}
             ${T.later && T.later.length ? `<div class="agd-later"><b>Court review</b><ul>${T.later.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
             ${r[14] || K.rep !== 'E.A.D.' ? '' : `<p class="muted-line"><span>${esc(notes[0] || '')}</span></p>`}
             ${T.scan === 3 ? `<p class="muted-line"><span>${K.scan}</span></p>` : T.scan ? `<p class="muted-line"><span>${T.scan === 2 ? 'The paragraph breaks here are not the original ones, and older decisions have some misread letters.' : 'This text was read by software from a scan of the printed page and has some misread letters.'} Quote from the official PDF.</span></p>` : ''}
-            ${list('Decisions that cite this one', T.by.slice().reverse())}${list('Decisions this one cites', T.cites)}
+            ${T.same && T.same.length ? list('Other opinions in this case', T.same) : ''}${list('Decisions that cite this one', T.by.slice().reverse())}${list('Decisions this one cites', T.cites)}
             ${r[14] ? `${r[14].length ? `<p class="muted-line"><span>${r[14].map(x => `<a href="${ROOT}?s=${encodeURIComponent(x)}">${esc(x)}</a>`).join(' · ')}</span></p>` : ''}${has ? notes.map(x => `<p class="ag-dig agd-note">${esc(x)}</p>`).join('') : ''}` : ''}
             <div class="usc-text">${has ? body(T.p) : `${notes.map(x => `<p class="usc-b">${esc(x)}</p>`).join('')}<p class="usc-b"><a href="${esc(url)}" target="_blank" rel="noopener">Read the full decision at ${K.site} ↗</a></p>`}
             ${T.f.length ? `<h2 class="cfr-sub">Footnotes</h2>${T.f.map(x => `<p class="usc-b sr-note">${say(x)}</p>`).join('')}` : ''}</div>
@@ -181,8 +191,12 @@
   }
   window.LexAgencyText = (set, seg, params, head, tabs) => {
     K = SETS[set]; K.id = set;
-    ROOT = '#/code/agency/' + set; R2 = `https://opinions.lexconstitutio.com/agency/${set}/`; HOME = K.home;
-    const id = (seg[3] || '').split('?')[0];
+    ROOT = K.root || '#/code/agency/' + set; R2 = K.r2 || `https://opinions.lexconstitutio.com/agency/${set}/`; HOME = K.home;
+    const id = (seg[K.root ? 1 : 3] || '').split('?')[0];
     if (id) viewOne(id, params, head, tabs); else viewList(head, tabs, params);
   };
+  // the page under Cases: everything, or the takings cases alone
+  window.LexFederalClaims = (seg, params) => window.LexAgencyText('claims', seg, params,
+    (c, title, blurb) => `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${c}</div>${C.courtSwitch('claims')}<h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`,
+    (id, I, sub) => I ? `<div class="seg fr-tabs"><a href="${ROOT}" class="${sub.startsWith('Takings') ? '' : 'on'}">All cases</a><a href="${ROOT}?s=Takings" class="${sub.startsWith('Takings') ? 'on' : ''}">Takings (${fmt(I.takings)})</a></div>` : '');
 })();

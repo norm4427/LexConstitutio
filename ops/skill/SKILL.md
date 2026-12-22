@@ -77,6 +77,7 @@ rules without being reminded. When a rule here conflicts with a newer instructio
   local-model order is article abstracts, then article tags, then AI briefs), "Lex Constitutio daily media" (7 AM,
   `scripts/run_scheduled.ps1 media`) and "Lex Constitutio Supreme Court refresh" (weekdays 10:20 AM and 4:20 PM Eastern,
   `scripts/run_scheduled.ps1 scotus`). The Claude app tasks `lex-daily-media` and `lex-scotus-refresh` are switched off.
+  "Lex Constitutio weekly U.S. Code refresh" (Saturdays 5 AM, `scripts/run_scheduled.ps1 uscode`) rebuilds the Code and act pages.
   Prefer a Windows task for any recurring job that only runs a script. The daily media task owns the news APIs' daily
   quotas: nothing else runs `media_fetch.py` or `media_daily.ps1`. Publishing stays with the session that owns each job.
 - **Ask only real decisions**, one at a time, with a recommendation. Otherwise act. When something is blocked (site refuses

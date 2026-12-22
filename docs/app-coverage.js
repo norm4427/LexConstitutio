@@ -37,6 +37,9 @@
         <div class="table-wrap" tabindex="0" role="region" aria-label="Courts of appeals decisions by decade"><table class="cv-t cv-grid"><thead><tr><th scope="col">Court</th>${early.length ? '<th scope="col" class="num">Before 1950</th>' : ''}${late.map(d => `<th scope="col" class="num">${d}s</th>`).join('')}<th scope="col" class="num">All</th></tr></thead><tbody>
           ${Object.keys(CIR).filter(k => D.ca[k]).map(k => { const m = D.ca[k]; return `<tr><th scope="row"><a href="#/circuits/${k}">${CIR[k]}</a></th>${early.length ? cell(early.reduce((a, d) => a + (m[d] || 0), 0)) : ''}${late.map(d => cell(m[d] || 0)).join('')}<td class="num"><b>${fmt(tot(m))}</b></td></tr>`; }).join('')}</tbody></table></div>
 
+        <h2>Court of Federal Claims</h2>
+        <p class="muted-line">Every <a href="#/federal-claims">opinion in a civil case</a> since 2014, without the vaccine injury cases. A few that were filed as poor scans open the official PDF instead.</p>
+
         <h2>State courts</h2>
         <p class="muted-line">${D.st.length} courts. Every decision was read, and those on a constitutional question are here.${when('state-courts') ? ` Updated ${esc(when('state-courts'))}.` : ''}</p>
         <div class="table-wrap" tabindex="0"><table class="cv-t"><thead><tr><th scope="col">Court</th><th scope="col">Years</th><th scope="col" class="num">Read</th><th scope="col" class="num">Here</th></tr></thead><tbody>

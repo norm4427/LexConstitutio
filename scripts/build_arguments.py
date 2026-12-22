@@ -1,6 +1,7 @@
 """Measure each justice's questioning of each side at oral argument, from the Court's official transcripts cached by
-transcripts_fetch.py (data/raw/transcripts/<term>/<docket>.txt, October Term 2004 on, when transcripts began naming
-the justice speaking).
+transcripts_fetch.py --layout (data/raw/transcripts-layout/<term>/<docket>.txt, October Term 2004 on, when transcripts began
+naming the justice speaking). That copy keeps each speaker's label with their words; the older plain copy
+(data/raw/transcripts/, --plain) separates them on recent transcripts and is used only when there is no layout copy.
 
 For every transcript: the body is split into the arguments of each advocate ("ORAL ARGUMENT OF ... ON BEHALF OF THE
 PETITIONERS", "... FOR THE UNITED STATES, AS AMICUS CURIAE, SUPPORTING RESPONDENT", rebuttals), each assigned to the
@@ -15,11 +16,12 @@ government lawyers are listed with "Department of Justice, Washington, D.C.; on 
 Studies of oral argument (e.g. Epstein, Landes & Posner, J. Legal Analysis 2010; Johnson et al., Law & Society Rev.
 2009) find that justices direct more questions and words at the side they vote against; build_models.py uses these
 counts as predictors.
-Run from the repo root:  python scripts/build_arguments.py
+Run from the repo root:  python scripts/build_arguments.py [--plain] [--out <file>]
 """
-import glob, json, os, re
+import glob, json, os, re, sys
 
-OUT = 'data/raw/transcripts/features.json'
+OUT = sys.argv[sys.argv.index('--out') + 1] if __name__ == '__main__' and '--out' in sys.argv else 'data/raw/transcripts/features.json'
+SRC = 'data/raw/transcripts-layout' if os.path.isdir('data/raw/transcripts-layout') and '--plain' not in sys.argv else 'data/raw/transcripts'
 SPK = re.compile(r'(?:^|\n)\s*((?:CHIEF )?JUSTICE [A-Z][A-Z\'-]+|M[RS]S?\. [A-Z][A-Z\'-]+|GENERAL [A-Z][A-Z\'-]+|[A-Z][A-Z\'-]+ [A-Z][A-Z\'-]+):', re.M)
 PROC = re.compile(r'^(We\'?ll hear argument|We will hear argument|Thank you,? counsel|Thank you,? (Mr|Ms|General)|The case is submitted|The case is now submitted|[A-Z][a-z]+\.? [A-Z][a-z]+\.?$)', re.I)
 
@@ -111,7 +113,7 @@ def parse(text):
 
 def main():
     feats = {}
-    for f in sorted(glob.glob('data/raw/transcripts/*/*.txt')):
+    for f in sorted(glob.glob(f'{SRC}/*/*.txt')):
         term = os.path.basename(os.path.dirname(f))
         dk = os.path.basename(f)[:-4]
         dk = re.sub(r'_[a-z0-9]+$', '', dk)       # newer file names carry a suffix, e.g. 25-332_7lhn
