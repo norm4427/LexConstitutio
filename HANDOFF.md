@@ -2,6 +2,12 @@
 
 Where the work stands. Older entries are in this file's git history; what is left to do is in `ops/Storyboard.txt`.
 
+## Dec 22, 2026 · Garbled text (Claude)
+
+Opinions, headnotes, summaries, Justice Department opinions, library books and abstracts checked and repaired:
+`PLANS/opinion-text-cleanup.md`, "Third pass". Run `scripts/text_check.py` on any new text before publishing it. Before rebuilding
+opinions on the PC, copy `scotus/op` and `circuit/op` down from R2: the PC's copies are older than what is live.
+
 ## Dec 22, 2026 · Journal waves 3 to 8 (Claude)
 
 Waves 3 to 8 are live and finished: 92 journals, 16,419 articles (59,719 in the index). Notes: `PLANS/more-journals.md`.
