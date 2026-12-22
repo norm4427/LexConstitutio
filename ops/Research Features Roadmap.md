@@ -71,9 +71,9 @@ about 35% are West's own editorial material (never usable) and about 7% are fore
    decisions. Left: more states, then intermediate appellate courts. static.case.law is off limits (robots.txt); never
    West headnotes or synopses.
 2. **Federal bills and legislative history (M to L, PC only).** Pilot titles live Dec 21. Left: the full Code run.
-3. **More constitutional-law journals (M per wave).** Gap list of 215 journals done; waves 1 and 2 plus the journals' own
-   sites added about 3,000 articles (43,155 in all, Dec 21). Left: 345 articles in the local relevance check, citation
-   counts for the 671 newest, then waves 3 to 8. Index and link only.
+3. **More constitutional-law journals (M per wave).** Gap list of 215 journals done; waves 1 to 8 live (57,531
+   articles, Dec 22). Left, on the PC: the relevance check on 4,817 waiting articles and citation counts for 6,677. Index
+   and link only.
 4. **[Codex] State court rules, more states (M).** Live: all four sets for IA, ME, MN, OH, RI and WV; Texas evidence,
    civil and appellate rules (Dec 20); Wyoming evidence rules (Dec 21). Skip any state whose terms forbid reuse.
 5. **[Codex] State attorney general opinions, more states (M).** Live: 31 California and two Ohio opinions (Dec 21).

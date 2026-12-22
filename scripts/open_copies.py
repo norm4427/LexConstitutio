@@ -11,7 +11,7 @@ these hold, erring toward leaving a link out:
     author; when the record gives an author no affiliation, the affiliations on that author's other records are used), so
     a copy attached to the record by mistake from an unrelated school is not used.
 Writes data/raw/open_copies.json {article id: {url, host, version}} (cached OpenAlex responses in data/raw/openalex_oa/),
-then sets `oa` (and `oav`, the version) on those articles in docs/data/articles.js.
+then sets `oa` (and `oav`, the version) on those articles in site-data/articles/articles.js.
 Run from the repo root after build.ps1 (and before fix_text.py):  python scripts/open_copies.py  [--cached]
 OpenAlex allows about 1,000 credits a day without an account; the lookups are cached, so the run can be repeated daily.
 """
@@ -109,7 +109,7 @@ def host_ok(host, toks):
 
 
 def main():
-    raw = open('docs/data/articles.js', encoding='utf-8').read()
+    raw = open('site-data/articles/articles.js', encoding='utf-8').read()
     data = json.loads(raw.split('=', 1)[1].rstrip().rstrip(';'))
     arts = data['articles']
     todo = [a for a in arts if (a.get('u') or '').startswith('https://doi.org/') and not a.get('pdf')]
@@ -161,7 +161,7 @@ def main():
             a['oa'] = found[a['id']]['url']
             if found[a['id']]['version']:
                 a['oav'] = found[a['id']]['version']
-    open('docs/data/articles.js', 'w', encoding='utf-8').write(raw.split('=', 1)[0] + '=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';')
+    open('site-data/articles/articles.js', 'w', encoding='utf-8').write(raw.split('=', 1)[0] + '=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';')
     print(f'{len(todo)} JSTOR/DOI-only articles; {checked} matched in OpenAlex; {len(found)} open copies kept; rejected {rejected}')
     top = sorted((a for a in todo if a['id'] in found), key=lambda a: -(a.get('c') or 0))[:5]
     for a in top:

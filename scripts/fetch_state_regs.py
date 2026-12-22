@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd [--refresh]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la [--refresh]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -9,11 +9,21 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
       /alpha/, /beta/ and three search scripts.
   sd  sdlegislature.gov/api/Rules (articles), /api/Rules/<article> (chapters), then /api/Rules/<ch>.html?all=true.
       robots.txt closes the PDF viewer and lists a sitemap of the rules.
+  sc  www.scstatehouse.gov/coderegs/statmast.php, then the Word file of each chapter (getfile.php). robots.txt closes other
+      folders. The page says the unannotated regulations "may be copied from this website ... without need for permission".
+  ia  www.legis.iowa.gov/law/administrativeRules/agencies, each agency's list of chapters, then the chapter's Word file
+      (named .rtf). robots.txt closes only /chambers/. The disclaimer page limits photographs, not the rules.
+  ky  apps.legislature.ky.gov/law/kar/titles, each title, each chapter, then a page for every regulation in force (the lists
+      mark repealed ones). The host has no robots.txt.
+  nc  reports.oah.state.nc.us/ncac.asp (titles, then chapters), then "chapter <n> rules.html", the whole chapter with its
+      subchapters. The host has no robots.txt.
+  la  www.doa.la.gov/doa/osr/louisiana-administrative-code/, then the Word files listed there, one for each title or range
+      of parts. The host has no robots.txt.
 
 One request a second to each site. Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
 """
-import html, json, os, re, sys, time, urllib.error, urllib.request
+import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'regs')
@@ -124,7 +134,158 @@ def sd():
     save('sd', rows)
 
 
+def sc():
+    host = 'https://www.scstatehouse.gov'
+    page = get(host + '/coderegs/statmast.php', os.path.join(RAW, 'sc', 'index.html'), REFRESH).decode('utf-8', 'replace')
+    rows, bad = [], []
+    for tr in re.findall(r'<tr>.*?</tr>', page, re.S):
+        m = re.search(r'getfile\.php\?TYPE=CODEOFREGS&(?:amp;)?CHAPTER=([^"]+)"', tr)
+        if not m:
+            continue
+        name = text(re.sub(r'<!--.*?-->', '', tr.split('</td>')[0], flags=re.S))
+        c = html.unescape(m.group(1)).strip()
+        path = os.path.join(RAW, 'sc', 'ch', c.replace(' ', '_') + '.docx')
+        d = get(f'{host}/getfile.php?TYPE=CODEOFREGS&CHAPTER={urllib.parse.quote(c)}', path, REFRESH)
+        if not d or d[:2] != b'PK':
+            bad.append(c)
+        rows.append([c, re.sub(r'^CHAPTER\s+\S+\s*-\s*', '', name), '', ''])
+    # chapter 61 is split over several Word files, listed on a page of its own; 61.<n>.docx keeps their order
+    if '61' not in [r[0] for r in rows]:
+        parts = get(host + '/coderegs/Chapter61Word.php', os.path.join(RAW, 'sc', 'ch61.html'), REFRESH).decode('utf-8', 'replace')
+        letters = re.findall(r'getfile\.php\?TYPE=CODEOFREGS&(?:amp;)?CHAPTER=61&(?:amp;)?LETTER=([^"]+)"', re.sub(r'<!--.*?-->', '', parts, flags=re.S))
+        for i, x in enumerate(letters):
+            d = get(f'{host}/getfile.php?TYPE=CODEOFREGS&CHAPTER=61&LETTER={urllib.parse.quote(html.unescape(x))}', os.path.join(RAW, 'sc', 'ch', f'61.{i:02d}.docx'), REFRESH)
+            if not d or d[:2] != b'PK':
+                bad.append('61 ' + x)
+        name = re.search(r'CHAPTER 61 - ([^<]+)', page)
+        rows.append(['61', text(name.group(1)) if name else 'Environmental Services', '', ''])
+        rows.sort(key=lambda r: int(re.match(r'\d+', r[0]).group(0)))
+    print('sc', len(rows), 'chapters; no Word file for', bad, flush=True)
+    m = re.search(r'Files are current through (State Register Volume \d+, Issue \d+, effective \w+ \d+, \d{4})', re.sub(r'<!--.*?-->', '', page, flags=re.S))
+    print('  current through', m.group(1) if m else '?')
+    save('sc', rows)
+
+
+def ia():
+    host = 'https://www.legis.iowa.gov'
+    page = get(host + '/law/administrativeRules/agencies', os.path.join(RAW, 'ia', 'index.html'), REFRESH).decode('utf-8', 'replace')
+    dates = os.path.join(RAW, 'ia', 'dates.json')   # chapter -> publication date its file was read at
+    had = json.load(open(dates)) if os.path.exists(dates) else {}
+    rows, bad, over = [], [], ''
+    for tr in re.findall(r'<tr>.*?</tr>', page, re.S):
+        a = re.search(r'class="level(\d)">([^<]+)</td>', tr)
+        if not a:
+            continue
+        name = text(a.group(2))
+        if a.group(1) == '0':
+            over = re.sub(r'\[\d+\]$', '', name)
+        k = re.search(r'chapters\?agency=(\d+)&(?:amp;)?pubDate=([\d-]+)', tr)
+        if not k:
+            continue
+        ag, day = k.groups()
+        lst = get(f'{host}/law/administrativeRules/chapters?agency={ag}&pubDate={day}', os.path.join(RAW, 'ia', 'ag', ag + '.html'), REFRESH).decode('utf-8', 'replace')
+        name = re.sub(r'\s*\[(\d+)\]$', r' [\1]', name)
+        group = name if a.group(1) == '0' or not over else over + ': ' + name
+        for x in re.findall(r'<tr\b.*?</tr>', lst, re.S):
+            m = re.search(r'/docs/iac/chapter/([\d-]+)\.(\d+)\.([\dA-Z]+)\.rtf', x)
+            if not m:
+                continue
+            c = f'{ag}-{m.group(3)}'
+            path = os.path.join(RAW, 'ia', 'ch', c + '.docx')
+            d = get(host + m.group(0), path, REFRESH and had.get(c) != m.group(1))
+            had[c] = m.group(1) if REFRESH or c not in had else had[c]
+            if not d or d[:2] != b'PK':
+                bad.append(c)
+            rows.append([c, re.sub(r'^Chapter\s+\S+\s*', '', text(re.search(r'<td>(.*?)</td>', x, re.S).group(1))), '', group])
+        with open(dates, 'w') as f:
+            json.dump(had, f)
+        print('ia', ag, len(rows), flush=True)
+    print('ia', len(rows), 'chapters; no Word file for', bad, flush=True)
+    save('ia', rows)
+
+
+def ky():
+    base = 'https://apps.legislature.ky.gov/law/kar/titles'
+    def items(url, name, pat):
+        t = get(url, os.path.join(RAW, 'ky', 'ls', name + '.html'), REFRESH).decode('utf-8', 'replace')
+        t = t[t.index('<main'):]
+        return [(m.group(1), text(m.group(2)), m.group(3) or '') for m in re.finditer(
+            r'<li><a href="' + pat + r'/?"><div>.*?class="kar-name">(.*?)</span>(?:</span>)?</div>(?:<div class="kar-status (\w+)")?', t, re.S)]
+    rows, regs = [], {}
+    titles = items(base + '/', 'titles', r'(\d+)')
+    for t, tn, _ in titles:
+        for c, cn, _ in items(f'{base}/{t}/', t, r'(\d+)'):
+            key = f'{int(t)} KAR {int(c)}'
+            got = items(f'{base}/{t}/{c}/', f'{t}-{c}', rf'/law/kar/titles/{t}/{c}/([\dA-Za-z]+(?:/[A-Z]+)?)')
+            regs[key] = got
+            rows.append([key, cn, '', f'Title {int(t)}: {tn}'])
+        print('ky', t, len(rows), sum(map(len, regs.values())), flush=True)
+    with open(os.path.join(RAW, 'ky', 'regs.json'), 'w', encoding='utf-8') as f:
+        json.dump(regs, f, ensure_ascii=False, indent=0)
+    n = 0
+    for key, got in regs.items():
+        t, c = (f'{int(x):03d}' for x in key.split(' KAR '))
+        for g, _, status in got:
+            if status in ('current', 'emergency'):
+                get(f'{base}/{t}/{c}/{g}/', os.path.join(RAW, 'ky', 'ch', f"{t}-{c}-{g.replace('/', '-')}.html"), REFRESH)
+                n += 1
+                if n % 100 == 0:
+                    print('ky', n, 'regulations', flush=True)
+    print('ky', len(rows), 'chapters', n, 'regulations in force', flush=True)
+    save('ky', rows)
+
+
+def nc():
+    host = 'http://reports.oah.state.nc.us'
+    def folder(name, file):
+        t = get(host + '/ncac.asp?folderName=' + urllib.parse.quote(name), os.path.join(RAW, 'nc', 'ls', file), REFRESH)
+        return html.unescape(t.decode('cp1252', 'replace'))
+    top = folder('\\', 'titles.html')
+    rows, bad = [], []
+    for title in dict.fromkeys(re.findall(r'folderName=\\(Title [^"\\]+)"', top)):
+        tn = re.match(r'Title (\w+) - (.*)', title)
+        if not tn or re.search('Transferred|Repealed', title):
+            continue
+        n = 0
+        for ch in dict.fromkeys(re.findall(r'folderName=\\Title ' + tn.group(1) + r' - [^"\\]*\\(Chapter [^"\\]+)"', folder('\\' + title, tn.group(1) + '.html'))):
+            m = re.match(r'Chapter (\w+) - (.*)', ch)
+            if not m:
+                bad.append(title + ' / ' + ch)
+                continue
+            key = f'{tn.group(1)}-{m.group(1)}'
+            lst = folder(f'\\{title}\\{ch}', key + '.html')
+            f = re.search(r'href="(/ncac/[^"]*/chapter [^"/]* rules\.html)"', lst, re.I)
+            if not f or not get(host + urllib.parse.quote(f.group(1)), os.path.join(RAW, 'nc', 'ch', key + '.html'), REFRESH):
+                if 'Repealed' not in ch:
+                    bad.append(key)
+                continue
+            rows.append([key, m.group(2), '', f'Title {tn.group(1)}: {tn.group(2)}'])
+            n += 1
+        print('nc', title, n, flush=True)
+    print('nc', len(rows), 'chapters; no page for', bad, flush=True)
+    save('nc', rows)
+
+
+def la():
+    host = 'https://www.doa.la.gov'
+    t = get(host + '/doa/osr/louisiana-administrative-code/', os.path.join(RAW, 'la', 'index.html'), REFRESH).decode('utf-8', 'replace')
+    names = {}
+    for u, n in re.findall(r'<a[^>]*href="(/media/[^"]+\.docx)"[^>]*>(.*?)</a>', t, re.S):
+        names[u] = names.get(u) or text(n)
+    rows, bad = [], []
+    for u, n in names.items():
+        f = u.rsplit('/', 1)[1][:-5]
+        d = get(host + u, os.path.join(RAW, 'la', 'ch', f + '.docx'), REFRESH)
+        if not d or d[:2] != b'PK':
+            bad.append(u)
+            continue
+        rows.append([f, n, '', ''])
+        print('la', f, n, len(d), flush=True)
+    print('la', len(rows), 'files; not Word files:', bad, flush=True)
+    save('la', rows)
+
+
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la}[st]()

@@ -34,7 +34,7 @@ SRC, STRUCT, UPD, HIST = (os.path.join(RAW, x) for x in ('src', 'structure', 'up
 STATUS = os.path.join(ROOT, 'docs', 'data', 'cfr', 'status.json')
 API = 'https://www.ecfr.gov/api/versioner/v1/'
 R2_TITLES = 'https://statutes.lexconstitutio.com/cfr/data/titles.js'
-UA = {'User-Agent': 'LexConstitutio-build/1.0'}
+UA = {'User-Agent': 'LexConstitutio-build/1.0', 'Accept-Encoding': 'gzip'}   # the full-text endpoint requires compression
 PART_ID = re.compile(r'[0-9A-Za-z][0-9A-Za-z._-]*')
 
 
@@ -42,7 +42,8 @@ def get(url, tries=4):
     for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r:
-                return r.read()
+                body = r.read()
+                return gzip.decompress(body) if body[:2] == b'\x1f\x8b' else body
         except urllib.error.HTTPError as e:
             if e.code in (400, 403, 404) or i == tries - 1:
                 raise

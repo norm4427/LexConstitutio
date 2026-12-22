@@ -4,8 +4,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 global.window = global;
+window.lcUrl = p => p;
 global.location = { hash: '#/doctrines' };
-for (const file of ['articles', 'scotus', 'doctrines', 'overruled']) require('../docs/data/' + file + '.js');
+for (const file of ['articles', 'scotus', 'doctrines', 'overruled']) require(file === 'articles' ? '../site-data/articles/articles.js' : '../docs/data/' + file + '.js');
 const list = {};
 const body = { querySelector(s) { if (s === 'ol') return list; return null; } };
 // The shard loader adds a <script>; run the shard file and fire onload, like the page.

@@ -9,7 +9,7 @@ Each doctrine says where its material already lives on the site:
   tag_scdb_in / tag_scdb_out   keep tagged cases only if their SCDB issue is (or is not) in the list; splits the
           one 'commerce clause' tag into Congress's power and the dormant Commerce Clause (state laws)
   re      regex (case-insensitive) that an article's title must match, or its abstract when the article
-          also carries one of the topics in atp (docs/data/articles.js topic ids)
+          also carries one of the topics in atp (site-data/articles/articles.js topic ids)
   camps   the positions people take on the doctrine. Descriptions are written by Claude (labelled AI on
           the site); "ops" are leading opinions by U.S. Reports citation, with the opinion meant; "who"
           names scholars or judges publicly associated with the position.

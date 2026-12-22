@@ -2,6 +2,12 @@
 
 Where the work stands. Older entries are in this file's git history; what is left to do is in `ops/Storyboard.txt`.
 
+## Dec 22, 2026 · Journal waves 3 to 8 (Claude)
+
+Waves 3 to 8 are live: 92 journals, 14,189 articles (57,531 in all). Notes: `PLANS/more-journals.md`.
+Owed on the PC after the last wave: rerun the harvest and build there, the relevance check on the waiting articles
+(4,817), citation counts (6,677 new articles have none yet), and the scan of full opinions for citations to the new articles.
+
 ## Dec 21, 2026, evening · Codex, Antigravity and Duet work merged (Claude, second PC)
 
 On main now:
@@ -20,6 +26,13 @@ The Acts of Congress, state acts and session law pages are live (turned on Dec 2
 (uscode.house.gov/popularnames/popularnames.pdf). Session laws read history lines in 35 states; a citation with a misprinted year
 is skipped. Coverage is thin for West Virginia (12% of sections) and Pennsylvania (33%), which each page says.
 
+The CFR text is current as of Dec 21 (12 changed parts published). The Windows task "Lex Constitutio weekly CFR refresh"
+(Sundays 5 AM, `run_scheduled.ps1 cfr`) keeps it and the Federal Register section up to date; log `data/raw/cfr_weekly.log`.
+
+Local model queue (`local_llm_worker.ps1`, step 17c): `local_llm_summaries.py` (5,000 most-cited articles), then
+`local_llm_methods.py` (1,500 cases), then the AI briefs, which are held by `PAUSED` + `PAUSED_FOR_ARTICLES` in
+`data/raw/aibriefs/` until both logs say finished. Everything stays in review stores; spot-check before using any of it.
+
 Local preview only: acts records load from `docs/data/usc/acts/` when `window.USC_ACTS_LOCAL` is set to that path.
 
 ## Dec 21, 2026 · State constitutions: citing decisions (Claude)
@@ -30,14 +43,10 @@ section: a "State court decisions" tab and a short list under the text, with the
 the provisions they name to those sections. Section numbers change meaning over time, so citations of older constitutions
 and of articles renumbered since are left out (`FROM`, `CUTS`, `GRACE` in the script).
 
+South Carolina arts. VI and XVII are corrected and live (Dec 21, on the PC): both come from the legislature's own copy
+(`data/state-const/sc-1895.json`), and article VI's decisions now appear.
+
 Open, needs the PC:
-- South Carolina arts. VI and XVII in the reader (`sccons`) are wrong: the Tocqueville dataset files most of article VI under
-  article XVII and gives several sections the text of local amendments. `tocqueville_adapter.py` now takes both articles
-  from the legislature's own copy (`data/state-const/sc-1895.json`). To publish: `build_state_codes.py sc`, then
-  `build_uscode.py --refresh-headings`, `build_usc_cites.py --add-states sc`, `check_code_release.py`,
-  `r2_statutes_sync.py`; check `#/code/sccons/XVII-3` ("Divorces") and `VI-3` ("Dual office holding"). Then
-  `build_state_const_cites.py --keys --build sc`, so article VI's decisions appear, and commit. The rebuild also drops
-  "| PDF | Word" from article headings.
 - Georgia provision tags on case pages: scanned "Par. Ill" had been read as ¶ I. Fixed in `build_state_cases.py` and in the
   published index (368 decisions); `flags.json` on the PC still has the old values until `--flag ga` runs again.
 
@@ -51,7 +60,7 @@ Done and pushed:
   CourtListener's duplicate records of one decision (about 10,300) merged. Illinois Constitution text re-checked against
   ilga.gov (all pages same).
 - #54 U.S. Code search: index on R2, merged, data branch deleted. #44 Federal Register on R2, data branch deleted, eCFR
-  status from the real CFR date (11 parts pending: `ecfr_refresh.py --update --publish` not run).
+  status from the real CFR date.
 - #58 statute history pilot on R2 (data branch deleted); the full Code run is not started.
 - #45 slip opinions rebuilt (409) and uploaded; coverage 14,001 of 29,116; opinion search index rebuilt and uploaded.
 - #38 circuit citator rescanned (106,238 opinions) and rebuilt; #40 split signals with shards. Rule fixes: "X, disapproved
@@ -77,7 +86,7 @@ Wayne, NYU JLPP and Kansas JLPP gave 0 pages, Federal Courts L. Rev. 0 articles.
 - **The PC stays on and runs by itself** (Windows Task Scheduler, no Claude usage, no permission prompts):
   - Local job watchdog, every 30 min and at sign-in: `scripts/local_llm_worker.ps1`. Local-model chain: article abstracts
     (about 8,400 in the queue on Dec 15), then article subject tags, then AI case briefs (about 19,800 cases left; the old
-    5,000-per-run cap is gone). Finished article jobs rerun when `docs/data/articles.js` changes, so new journals get
+    5,000-per-run cap is gone). Finished article jobs rerun when `site-data/articles/articles.js` changes, so new journals get
     abstracts and tags before more briefs. Briefs go to the review store only: nothing is published unreviewed.
   - Daily media 7:00 AM and the Supreme Court refresh weekdays 10:20 AM / 4:20 PM: `scripts/run_scheduled.ps1`. The Claude
     app tasks `lex-daily-media` and `lex-scotus-refresh` were switched off (they stalled on permission prompts).

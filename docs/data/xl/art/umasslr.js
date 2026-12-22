@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"umasslr-706":{"c":[["1940-1955/319us624",5]]},"umasslr-689":{"c":[["2004/03-1454",2]]},"umasslr-687":{"c":[["2011/11-393",2]]},"umasslr-708":{"c":[["1968/21",2]]},"umasslr-701":{"c":[["2004/04-495",3]]}});

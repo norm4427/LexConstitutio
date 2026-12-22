@@ -15,7 +15,7 @@
     s.onload = res; s.onerror = () => { delete scripts[src]; rej(new Error('load ' + src)); };
     document.body.appendChild(s);
   }));
-  const local = (p) => `${p}?v=${window.LC_VER || ''}`;
+  const local = p => window.lcUrl(p);
 
   /* ---- tokens: the same rules as build_word_search.py */
   const fold = s => s.replace(/ſ/g, 's').replace(/æ/g, 'ae').replace(/Æ/g, 'Ae').replace(/œ/g, 'oe').replace(/[’‘]/g, "'")

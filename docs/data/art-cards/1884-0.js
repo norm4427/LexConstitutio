@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1884-0"]=[{"id":"ct-6e483efd","t":"Citizenship of Children of Aliens Born in the United States","a":["Morse"],"j":"x-albanylj","v":30}];
+(window.ART_CARDS=window.ART_CARDS||{})["1884-0"]=[{"id":"ct-6e483efd","t":"Citizenship of Children of Aliens Born in the United States","a":["Morse"],"j":"x-albanylj","v":30,"u":"https://scholar.google.com/scholar?q=%22Citizenship%20of%20Children%20of%20Aliens%20Born%20in%20the%20United%20States%22%20Morse","fp":420}];

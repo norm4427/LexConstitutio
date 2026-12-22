@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"bjcl-253":{"c":[["1965/759",2],["1963/138",2],["1999/99-5525",2]]}});

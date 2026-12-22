@@ -1,7 +1,7 @@
 # Parses the raw harvest in data/raw/, keeps constitutional-law articles,
-# tags them with the topic taxonomy, and writes docs/data/articles.js.
-# Usage: powershell -ExecutionPolicy Bypass -File scripts/build.ps1 [-SourcesFile scripts/sources.tsv] [-OutFile docs/data/articles.js]
-param([string]$SourcesFile = 'scripts/sources.tsv', [string]$OutFile = 'docs/data/articles.js')
+# tags them with the topic taxonomy, and writes site-data/articles/articles.js.
+# Usage: powershell -ExecutionPolicy Bypass -File scripts/build.ps1 [-SourcesFile scripts/sources.tsv] [-OutFile site-data/articles/articles.js]
+param([string]$SourcesFile = 'scripts/sources.tsv', [string]$OutFile = 'site-data/articles/articles.js')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -58,7 +58,7 @@ foreach ($t in $taxonomy) { if ($t.re) { $t.rx = New-Rx $t.re } }
 $leaves = $taxonomy | Where-Object { $_.parent }
 
 $conlawRx = New-Rx ('constitution|first amendment|second amendment|fourth amendment|fifth amendment|sixth amendment|eighth amendment|ninth amendment|tenth amendment|eleventh amendment|thirteenth amendment|fourteenth amendment|fifteenth amendment|bill of rights|equal protection|due process|establishment clause|free exercise|commerce clause|spending clause|separation of powers|supreme court|judicial review|article iii|article ii\b|federalism|free speech|freedom of speech|takings clause|originalis|nondelegation|appointments clause|war powers|habeas|qualified immunity|section 1983|state action|gerrymander|voting rights|unitary executive|anticommandeering|sovereign immunity|justiciab|political question')
-$junkRx = New-Rx '^(front matter|back matter|table of contents|masthead|contents|index|issue information|editorial board|errata|erratum|in memoriam|dedication|foreword|preface|announcement|staff|cover|title page|annual index|board of editors|volume information|books received|notes on contributors|recent publications|books recently published)\b|^volume \d+.*(index|contents)'
+$junkRx = New-Rx '^(front matter|back matter|table of contents|masthead|contents|index|issue information|editorial board|errata|erratum|in memoriam|dedication|foreword|preface|announcement|staff|cover|title page|annual index|board of editors|volume information|books received|notes on contributors|recent publications|books recently published|acknowledge?ments?|in this issue|case index|table of cases)\b|^volume \d+.*(index|contents)'
 
 $conlawJournals = @('concomm','hclq','wmborj','djclpp','scr','pajcl','falr')
 

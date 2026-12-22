@@ -50,6 +50,8 @@ def generate(n, model):
     for c in q:
         if done >= n:
             break
+        if os.path.exists('data/raw/aibriefs/PAUSED'):      # set by hand, or by the launcher while article work runs
+            print('paused', flush=True); return
         if c['id'] in st or (c['id'] in live and 'skip' not in live[c['id']]):
             continue
         try:

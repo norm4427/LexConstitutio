@@ -1,0 +1,139 @@
+# State high courts' constitutional decisions (scripts/build_state_cases.py; PLANS/state-courts-all.md) built on GitHub's runners from
+# CourtListener's public bulk files, which are read as they download and never stored whole.
+#
+#   extract  one pass over the dumps for the listed courts -> one artifact per court (cl-<key>, kept 14 days)
+#   build    per court: the constitutional filter, a sample to check by hand, the reader files and the index -> artifact ix-<key>;
+#            with upload = true the opinions and citing lists also go to R2 (opinions/state/op/, opinions/state/cite/)
+#
+# Nothing is committed here: check the samples, then `python scripts/build_state_cases.py --collect DIR` with the downloaded ix-*
+# artifacts adds the courts to the site. build can be repeated from an earlier extract by giving its run id.
+name: State courts build
+on:
+  workflow_dispatch:
+    inputs:
+      courts:
+        description: Court keys, separated by commas (scripts/state_court_settings.py)
+        required: true
+      extract:
+        description: Read the bulk files (false = use the artifacts of extract_run)
+        type: boolean
+        default: true
+      extract_run:
+        description: Run id whose cl-* artifacts to build from (when extract is false)
+        default: ''
+      build:
+        description: Build after extracting
+        type: boolean
+        default: true
+      upload:
+        description: Upload opinions and citing lists to R2
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    if: inputs.extract
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PYTHONIOENCODING: utf-8
+      COURTS: ${{ inputs.courts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools and disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo apt-get -qq update && sudo apt-get -qq install -y lbzip2 >/dev/null
+          df -h . | tail -1
+      - name: Read the bulk files
+        run: python -u scripts/build_state_cases.py --extract "$COURTS" --stream
+      - name: Sizes
+        run: du -sh data/raw/statecourts/cl/* | sort -h; df -h . | tail -1
+      - run: npm install --no-save --prefix "$RUNNER_TEMP/a" @actions/artifact@2.3.2
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { DefaultArtifactClient } = require(process.env.RUNNER_TEMP + '/a/node_modules/@actions/artifact');
+            const fs = require('fs'), path = require('path');
+            const client = new DefaultArtifactClient();
+            for (const st of process.env.COURTS.split(',').map(s => s.trim()).filter(Boolean)) {
+              const dir = path.resolve('data/raw/statecourts/cl', st);
+              const files = fs.readdirSync(dir).map(f => path.join(dir, f));
+              if (!files.length) throw new Error('no decisions for ' + st);
+              await client.uploadArtifact('cl-' + st, files, dir, { compressionLevel: 0, retentionDays: 14 });
+            }
+  plan:
+    needs: extract
+    if: always() && inputs.build && (needs.extract.result == 'success' || needs.extract.result == 'skipped')
+    runs-on: ubuntu-latest
+    outputs:
+      courts: ${{ steps.l.outputs.courts }}
+    steps:
+      - id: l
+        env:
+          COURTS: ${{ inputs.courts }}
+        run: echo "courts=$(jq -cn --arg c "$COURTS" '$c | gsub(" "; "") | split(",")')" >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        court: ${{ fromJSON(needs.plan.outputs.courts) }}
+    env:
+      PYTHONIOENCODING: utf-8
+      ST: ${{ matrix.court }}
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs/data
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cl-${{ matrix.court }}
+          path: data/raw/statecourts/cl/${{ matrix.court }}
+          run-id: ${{ inputs.extract_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Filter and sample
+        run: |
+          python -u scripts/build_state_cases.py --flag "$ST" --workers 4
+          python -u scripts/build_state_cases.py --sample "$ST" 40
+      - name: Reader files and index
+        run: python -u scripts/build_state_cases.py --shards "$ST" --index "$ST"
+      - name: Upload to R2
+        if: inputs.upload
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          python -u scripts/r2_opinions_sync.py state state-cite
+      - name: Gather
+        run: |
+          mkdir -p out/index
+          cp site-data/state-court-index/"$ST"-*.js out/index/
+          cp data/raw/statecourts/"$ST"/court.json "out/court-$ST.json"
+          cp data/raw/statecourts/"$ST"/flag_sample.md "out/sample-$ST.md"
+          du -sh data/raw/statecourts/shards out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ix-${{ matrix.court }}
+          path: out
+          retention-days: 30

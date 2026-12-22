@@ -41,6 +41,21 @@ INFO = {
     'sd': {'state': 'South Dakota', 'name': 'Administrative Rules of South Dakota', 'cite': 'S.D. Admin. R.', 'sec': '', 'ch': 'Chapter',
            'by': 'South Dakota Legislative Research Council', 'home': 'https://sdlegislature.gov/Rules/Administrative',
            'url': 'https://sdlegislature.gov/Rules?Rule={c}', 'short': 'ARSD', 'min': [1000, 8000]},
+    'sc': {'state': 'South Carolina', 'name': 'South Carolina Code of State Regulations', 'cite': 'S.C. Code Ann. Regs.', 'sec': '', 'ch': 'Chapter',
+           'by': 'South Carolina Legislative Council', 'home': 'https://www.scstatehouse.gov/coderegs/statmast.php',
+           'url': 'https://www.scstatehouse.gov/coderegs/statmast.php', 'short': 'S.C. Regs.', 'min': [100, 5500]},
+    'ia': {'state': 'Iowa', 'name': 'Iowa Administrative Code', 'cite': 'Iowa Admin. Code', 'sec': 'r. ', 'ch': 'Chapter',
+           'by': 'Iowa Legislature', 'home': 'https://www.legis.iowa.gov/law/administrativeRules/agencies',
+           'url': 'https://www.legis.iowa.gov/law/administrativeRules/agencies', 'short': 'IAC', 'min': [1200, 7000]},
+    'ky': {'state': 'Kentucky', 'name': 'Kentucky Administrative Regulations', 'cite': 'Ky. Admin. Regs.', 'sec': '', 'ch': '',
+           'by': 'Kentucky Legislative Research Commission', 'home': 'https://apps.legislature.ky.gov/law/kar/titles',
+           'url': 'https://apps.legislature.ky.gov/law/kar/titles/{ky}', 'short': 'KAR', 'min': [400, 2000]},
+    'nc': {'state': 'North Carolina', 'name': 'North Carolina Administrative Code', 'cite': 'N.C. Admin. Code', 'sec': '', 'ch': '',
+           'by': 'North Carolina Office of Administrative Hearings', 'home': 'http://reports.oah.state.nc.us/ncac.asp',
+           'url': 'http://reports.oah.state.nc.us/ncac.asp', 'short': 'NCAC', 'min': [500, 8000]},
+    'la': {'state': 'Louisiana', 'name': 'Louisiana Administrative Code', 'cite': 'La. Admin. Code', 'sec': '', 'ch': 'Chapter',
+           'by': 'Louisiana Office of the State Register', 'home': 'https://www.doa.la.gov/doa/osr/louisiana-administrative-code/',
+           'url': 'https://www.doa.la.gov/doa/osr/louisiana-administrative-code/', 'short': 'LAC', 'min': [3000, 22000]},
 }
 
 
@@ -180,6 +195,27 @@ def cut(ps, n):
     return tidy(res)
 
 
+SMALL = {'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'into', 'nor', 'of', 'on', 'or', 'the', 'to', 'under', 'with', 'per', 'via'}
+
+ACRONYMS = {'APA', 'DNA', 'HIV', 'AIDS', 'PCB', 'EMS', 'DUI', 'DWI', 'LP', 'USDA', 'EPA', 'HMO', 'GED', 'UCC', 'OSHA'}
+
+def uncap(h, used=frozenset()):
+    """An all-capitals heading in title case. used: the words of the chapter's text. A word the text only ever writes in capitals ("PCB", "HIV") keeps them."""
+    if not h or h != h.upper() or not re.search('[A-Z]{3}', h):
+        return h
+    first = [True]
+
+    def word(m):
+        w, low = m.group(0), m.group(0).lower()
+        start, first[0] = first[0], False
+        if re.search(r'\d', w) or re.fullmatch(r'[IVX]{2,}', w):
+            return w
+        if w in ACRONYMS or len(w) > 1 and low not in SMALL and w in used and low not in used and low.capitalize() not in used:
+            return w
+        return low if low in SMALL and not start else low[0].upper() + low[1:]
+    return re.sub(r"[A-Z0-9][A-Z0-9'’]*", word, h)
+
+
 def rows(table):
     """The table's own rows as ["row", [cells]]; rows with nothing in them are left out."""
     res = []
@@ -211,6 +247,9 @@ def page(st, c, enc):
         enc = 'utf-8' if data[1:2] != b'\0' else 'utf-16-le'
     s = data.decode(enc, 'replace').lstrip('\ufeff')
     s = re.sub(r'<\?xml[^>]*\?>', '', s)
+    if st == 'sd':   # the chapter and each of its sections are whole HTML documents, one after another
+        s = re.sub(r'<head\b.*?</head>|<style\b.*?</style>|<!--.*?-->', '', s, flags=re.S | re.I)
+        s = '<html><body>' + re.sub(r'</?(?:html|body)\b[^>]*>|<!DOCTYPE[^>]*>', '', s, flags=re.I) + '</body></html>'
     doc = lxml.html.document_fromstring(s)
     raise_sup(doc)
     return doc
@@ -377,6 +416,7 @@ def minnesota(c, codes):
             if 'repealed' in (h1.get('class') if h1 is not None and h1.get('class') else ''):
                 cur['st'] = 'gone'
                 cur['h'] = cur['h'] or squash(' '.join(plain(b[1]) for b in cur['b'] if b[0] == 'p')).strip('[]')
+                cur['b'] = []
             secs.append(cur)
         elif cur and i.startswith('rule.') and cls in ('stat_auth', 'history', 'published'):
             ps = []
@@ -396,11 +436,11 @@ def dakota(c, codes):
     def link(href, words):
         m = re.search(r'Rule=(\d+:\d+:\d+:\d+(?:\.\d+)*)', href)
         if m:
-            return '@' + m.group(1)
+            return '@' + ('0' if m.group(1)[1] == ':' else '') + m.group(1)
         m = re.search(r'Statute=([0-9A-Z]+-[0-9A-Z]+-[0-9.]+)', href)
         return codes.key(m.group(1).rstrip('.')) if m else None
 
-    want = re.compile(r'0?(\d+:\d+:\d+:\d+(?:\.\d+)*)\.\s*(.*)', re.S)
+    want = re.compile(r'0?(\d+:\d+:\d+:\d+(?:\.\d+)*)\s*\.(?!\d)\s*(.*)', re.S)
     art = c.lstrip('0')
     title, secs, cur, note = '', [], None, False
     for el in doc.body.iter('p', 'table', 'img'):
@@ -423,15 +463,17 @@ def dakota(c, codes):
             n = m.group(1)
             rest = m.group(2)
             # the heading runs to the first full stop that ends a sentence ("Felons to be rejected -- Misdemeanants to be reviewed.")
-            e = re.search(r'(?<!\bU\.S)(?<!\b[A-Z])(?<!\bNo)(?<!\bSt)\.(?=\s|$)', rest)
-            h = rest[:e.start()] if e else rest
-            cur, note = section('%s:%s' % (c, n[len(art) + 1:]), h), False
-            words = plain(ps)
-            at = words.find(h, words.find(n[-3:])) + len(h) + 1 if e else len(words)
+            e = re.search(r'(?<!\bU\.S)(?<!\b[A-Z])(?<!\bNo)(?<!\bSt)\.["”]?(?=\s|$|[A-Z][a-z])', rest)
+            h = rest[:e.end()] if e else rest
+            cur, note = section('%s:%s' % (c, n[len(art) + 1:]), h.rstrip('.')), False
+            h, words = h.rstrip(), squash(plain(ps))
+            if h and words != plain(ps):   # a line break inside the heading
+                ps = tidy([re.sub(r'\s+', ' ', p) if isinstance(p, str) else p for p in ps])
+            at = plain(ps).find(h) + len(h) if h else len(words)
             b = cut(ps, at)
             if b:
                 cur['b'].append(['p', b, 0])
-            if re.match(r'(Repealed|Transferred|Reserved|Superseded)\b', h) or re.search(r'\b(Repealed|Transferred|Superseded)$', h):
+            if re.match(r'(Repealed|Transferred|Reserved|Superseded)\b', h) or re.search(r'\b(Repealed|Transferred|Superseded)\.?$', h):
                 cur['st'] = 'gone'
             secs.append(cur)
             continue
@@ -451,10 +493,706 @@ def dakota(c, codes):
         else:
             m = re.match(r'\((\w{1,4})\)', t)
             cur['b'].append(['p', ps, 0 if not m else 1 if m.group(1).isdigit() else 2])
+    for s in secs:
+        if [plain(b[1]) for b in s['b'] if b[0] == 'p'] in (['Repealed.'], ['Transferred.'], ['Reserved.']) and len(s['b']) == 1:
+            s['h'], s['b'], s['st'] = f"{s['h']}. {plain(s['b'][0][1]).rstrip('.')}", [], 'gone'
+        # older sections print their citations without links
+        s['a'] = cited(s['a'], codes)
+        s['b'] = [[b[0], cited(b[1], codes), b[2]] if b[0] == 'p' else b for b in s['b']]
+        s['x'] = [cited(x, codes) for x in s['x']]
     return title, [], secs
 
 
-PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota}
+def cited(ps, codes):
+    """South Dakota: "2:01:02:02" links to the rule; "SDCL 23-3-42" and the numbers listed after it to the statute."""
+    res, sdcl = [], False
+    for p in ps:
+        if not isinstance(p, str):
+            res.append(p)
+            sdcl = p[0][0] != '@'
+            continue
+        p = re.sub(r'^(Source|Law Implemented):(?=\S)', r'\1: ', p)
+        at = 0
+        for m in re.finditer(r'(SDCL\s+(?:§+\s*)?)|(?<![\d:.-])(\d+:\d+:\d+:\d+(?:\.\d+)*)(?![\d:])|(?<![\d:.-])(\d+[A-Z]?-\d+[A-Z]?-\d+(?:\.\d+)?)(?![\d-])|(;|\bchapters?\b)', p):
+            if m.group(1):
+                sdcl = True
+            elif m.group(4):
+                sdcl = False
+            else:
+                to = '@' + '0' * (m.group(2).index(':') == 1) + m.group(2) if m.group(2) else codes.key(m.group(3)) if sdcl else None
+                if to:
+                    res += [p[at:m.start()], [to, m.group(0)]]
+                    at = m.end()
+        res.append(p[at:])
+    return tidy([x for x in res if x])
+
+
+# ---------------------------------------------------------------- South Carolina: Word files, tabs for depth
+W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+
+
+def wtext(p):
+    out = []
+    for e in p.iter(W + 't', W + 'tab', W + 'br', W + 'noBreakHyphen', W + 'r'):
+        if e.tag == W + 'r':
+            v = e.find(W + 'rPr/' + W + 'vertAlign')
+            raised = v is not None and v.get(W + 'val') == 'superscript'
+        elif e.tag == W + 't':
+            t = e.text or ''
+            k = t.strip()
+            if raised and k and k.lower() not in ('st', 'nd', 'rd', 'th', '®', '™', '*'):
+                up = ''.join(SUP.get(ch, '\0') for ch in k if ch not in ', ')
+                t = '^(' + k + ')' if '\0' in up else up
+            out.append(t)
+        elif e.tag == W + 'tab':
+            if e.getparent().tag == W + 'r':   # not a tab stop in the paragraph's settings
+                out.append('\t')
+        else:
+            out.append('-' if e.tag == W + 'noBreakHyphen' else ' ')
+    return ''.join(out)
+
+
+def carolina(c, codes):
+    import glob, zipfile
+    from lxml import etree
+    files = [os.path.join(RAW, 'sc', 'ch', c + '.docx')]
+    if c == '61':
+        files = sorted(glob.glob(os.path.join(RAW, 'sc', 'ch', '61.*.docx')))
+    secs, pre, cur, sub, fresh, note, chap = [], [], None, [], [], '', []
+    start = re.compile(r'(?:R\.\s?)?(%s[-–][0-9]+(?:[-–.][0-9A-Z]+)*)(?:\.\s+|\s+(?=[A-Z“"]))(\S.*)$|(?:R\.\s?)?(%s[-–][0-9]+(?:[-–.][0-9A-Z]+)*)\.?$' % (re.escape(c), re.escape(c)))
+    for f in files:
+        with zipfile.ZipFile(f) as z:
+            root = etree.fromstring(z.read('word/document.xml'), etree.XMLParser(resolve_entities=False, huge_tree=True))
+        for el in root.find(W + 'body'):
+            if el.tag == W + 'tbl':
+                (cur['b'] if cur else pre).extend(docrows(el))
+                continue
+            if el.tag != W + 'p':
+                continue
+            if el.find('.//' + W + 'drawing') is not None or el.find('.//' + W + 'pict') is not None:
+                if cur:
+                    cur['b'].append(['fig'])
+            raw = wtext(el)
+            t = squash(raw)
+            if not t:
+                continue
+            depth = len(re.match(r'[ \t]*', raw).group(0).replace('    ', '\t').replace(' ', ''))
+            m = start.match(t) if not depth else None
+            if m and len(t) < 400:
+                n = (m.group(1) or m.group(3)).replace('–', '-')
+                if cur and cur['n'] == n:   # the same number again: a division of the rule ("61-36 Sections II. ...")
+                    cur['b'].append(['h', m.group(2) or t])
+                    note = ''
+                    continue
+                cur, note = section(n, (m.group(2) or '').rstrip('.')), ''
+                if re.match(r'[\[(]?(Deleted|Repealed|Reserved|Transferred|Rescinded|Omitted|Expired)\b', cur['h'], re.I) or re.search(r'[\[(.]\s*(Deleted|Repealed|Reserved)\b[^a-z]*$', cur['h'], re.I):
+                    cur['st'] = 'gone'
+                cur['g'], fresh = ' · '.join(fresh), []
+                secs.append(cur)
+                continue
+            if re.match(r'(ARTICLE|SUBARTICLE|PART|SUBPART|CHAPTER)\s+[0-9IVXA-Z]+\.?$', t) and not depth:
+                fresh = [] if t.startswith('CHAPTER') else (fresh if fresh and len(fresh) % 2 == 0 else []) + [t]
+                note = 'head' if fresh else 'chap'
+                continue
+            if note == 'head':   # the line after "ARTICLE 1" is its name
+                note = ''
+                if not t.startswith('('):
+                    fresh[-1] += ': ' + t
+                    continue
+            if note == 'chap':
+                note = ''
+                continue
+            if re.match(r'\(?Statutory Authority\s*:', t):
+                ps = scode([re.sub(r'^\(?Statutory Authority\s*:\s*', '', t).rstrip(')') if t[0] == '(' else re.sub(r'^Statutory Authority\s*:\s*', '', t)], codes)
+                if cur and not fresh and not cur['b']:
+                    cur['a'] = ps
+                elif not cur or fresh:
+                    pre.append(['p', ['Statutory authority: '] + ps, 0]) if not cur else None
+                    chap = ps
+                else:
+                    cur['x'].append(['Statutory authority: '] + ps)
+                continue
+            if re.match(r'(HISTORY\s*:|Editor.s Note|Code Commissioner.s Note|Cross References?|Effect of Amendment)', t):
+                note = '' if t.startswith('HISTORY') else 'x'
+                if cur:
+                    cur['x'].append(scode([t], codes))
+                continue
+            if note == 'x' and (depth or re.match(r'(SECTION|PART|APPENDIX|TABLE|\d+\.|[IVXA-Z]+\.)\s*', t)):   # the rule's own text goes on after a note
+                note = ''
+            if note == 'x' and cur:
+                cur['x'].append(scode([t], codes))
+                continue
+            if cur and not cur['h'] and not cur['b'] and not depth and len(t) < 200:   # "61-62.5." with its name on the next line
+                cur['h'] = t.rstrip('.')
+                continue
+            (cur['b'] if cur else pre).append(['p', scode([t], codes), max(0, min(depth, 5) - 1)])
+    return '', pre, secs
+
+
+def scode(ps, codes):
+    """South Carolina: "1976 Code Sections 40-1-70 and 40-2-70" and "S.C. Code Section 44-7-260" link to the statutes."""
+    res = []
+    for p in ps:
+        at = 0
+        for m in re.finditer(r'(?<![\d.-])(\d{1,2}-\d{1,3}-\d{1,4}(?:\.\d+)?)(?![\d-])', p):
+            to = codes.key(m.group(1))
+            if to and re.search(r'(?:Code|Sections?|§+|Act|and|et seq\.|,|;|to|through|or|\([A-Za-z0-9]+\))[\s(]*(?:Ann\.\s*)?(?:(?:Sections?|§+)\s*)?$', p[at:m.start()] or 'and'):
+                res += [p[at:m.start()], [to, m.group(1)]]
+                at = m.end()
+        res.append(p[at:])
+    return tidy([x for x in res if x])
+
+
+def docrows(tbl):
+    res = []
+    for tr in tbl.iter(W + 'tr'):
+        cells = []
+        for tc in tr.findall(W + 'tc'):
+            g = tc.find(W + 'tcPr/' + W + 'gridSpan')
+            t = squash(' '.join(wtext(p) for p in tc.iter(W + 'p')))
+            n = int(g.get(W + 'val')) if g is not None else 1
+            cells.append([t, n, 1] if n > 1 else t)
+        if any(x if isinstance(x, str) else x[0] for x in cells):
+            res.append(['row', cells])
+    return res
+
+
+# ---------------------------------------------------------------- Iowa: one Word file a chapter, "11—1.4(8A) Title. Text"
+IA_LINK = re.compile(r'(?<![\d—-])(\d+)—(\d+[A-Z]?\.\d+)(?![\d—])|(?<![\d.A-Z—-])(\d+[A-Z]*\.\d+[A-Z]*)(?![\d—])')
+
+
+def iowa_links(t, codes):
+    """Rules ("441—75.1") link here; numbers in a list that starts "Iowa Code section" link to the statute."""
+    res, at = [], 0
+    for m in IA_LINK.finditer(t):
+        to = None
+        if m.group(1):
+            to = f'@{m.group(1)}-{m.group(2)}'
+        elif re.search(r'Iowa Code(?: Supplement)? (?:sections?|§+|chapters?)\s(?:[\dA-Z.,;()“”"\s]|and|or|to|through|sections?|chapters?|as amended by)*$', t[max(0, m.start() - 400):m.start()]):
+            to = codes.key(m.group(3))
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    res.append(t[at:])
+    return tidy([x for x in res if x])
+
+
+def bold(r):
+    b = r.find(W + 'rPr/' + W + 'b')
+    return b is not None and b.get(W + 'val') not in ('false', '0')
+
+
+def rtfblocks(path):
+    """The paragraphs of an RTF file as iowa() reads them: [text, the bold words it opens with, centred, False]."""
+    with open(path, 'rb') as f:
+        t = f.read().decode('cp1252', 'replace')
+    out, stack = [], []
+    now = {'b': False, 'skip': False, 'qc': False}
+    runs, uc, eat = [], 1, 0
+
+    def put(ch):
+        nonlocal eat
+        if eat:
+            eat -= 1
+        elif not now['skip']:
+            runs.append((ch, now['b']))
+    for m in re.finditer(r"\\([a-z]+)(-?\d+)? ?|\\'([0-9a-f]{2})|\\([^a-z])|([{}])|([^\\{}\r\n]+)", t):
+        word, n, hexa, sign, brace, plain_ = m.groups()
+        if brace == '{':
+            stack.append(dict(now))
+        elif brace:
+            now = stack.pop() if stack else now
+        elif hexa:
+            put(bytes([int(hexa, 16)]).decode('cp1252', 'replace'))
+        elif sign:
+            if sign == '*':
+                now['skip'] = True
+            elif sign in '{}\\':
+                put(sign)
+            elif sign == '~':
+                put('\xa0')
+            elif sign == '_':
+                put('-')
+        elif plain_:
+            for ch in plain_:
+                put(ch)
+        elif word in ('fonttbl', 'colortbl', 'stylesheet', 'info', 'header', 'headerl', 'headerr', 'headerf', 'footer', 'footerl', 'footerr', 'footerf', 'pict'):
+            now['skip'] = True
+        elif word in ('b', 'qc'):
+            now[word] = n != '0'
+        elif word == 'plain':
+            now['b'] = False
+        elif word in ('ql', 'qj', 'qr', 'pard'):
+            now['qc'] = False
+        elif word == 'uc':
+            uc = int(n)
+        elif word == 'u':
+            put(chr(int(n) % 65536))
+            eat = uc
+        elif word in ('tab', 'line'):
+            put(' ')
+        elif word in ('emdash', 'endash', 'lquote', 'rquote', 'ldblquote', 'rdblquote'):
+            put({'emdash': '—', 'endash': '–', 'lquote': '‘', 'rquote': '’', 'ldblquote': '“', 'rdblquote': '”'}[word])
+        elif word == 'par' and not now['skip']:
+            lead = ''
+            for ch, b in runs:
+                if ch.strip() and not b:
+                    break
+                lead += ch
+            out.append([''.join(ch for ch, _ in runs), lead, now['qc'], False])
+            runs = []
+    return out
+
+
+def iowa(c, codes):
+    import zipfile
+    from lxml import etree
+    ag, ch = c.split('-', 1)
+    path = os.path.join(RAW, 'ia', 'ch', c + '.docx')
+    blocks = []
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path) as z:
+            body = etree.fromstring(z.read('word/document.xml'), etree.XMLParser(resolve_entities=False, huge_tree=True)).find(W + 'body')
+    else:   # a few chapters come as RTF
+        body, blocks = etree.Element('none'), rtfblocks(path)
+    # a line broken after "8 a.m." goes on in a paragraph with no left margin
+    for el in body.iterchildren(W + 'p', W + 'tbl'):
+        if el.tag == W + 'tbl':
+            blocks.append([docrows(el), '', False, False])
+            continue
+        ind, jc = el.find(W + 'pPr/' + W + 'ind'), el.find(W + 'pPr/' + W + 'jc')
+        fig = any(True for _ in el.iter(W + 'drawing', W + 'pict', W + 'object'))
+        raw, lead = wtext(el), ''
+        # the words set in bold after the rule's number are its name
+        runs = [(wtext(r), bold(r)) for r in el.iter(W + 'r')]
+        for t, b in runs:
+            if t.strip() and not b:
+                break
+            lead += t
+        if blocks and ind is not None and ind.get(W + 'left') == '0' and isinstance(blocks[-1][0], str) and blocks[-1][0].endswith('\xa0'):
+            blocks[-1][0] += raw
+            continue
+        blocks.append([raw, lead, jc is not None and jc.get(W + 'val') == 'center', fig])
+    secs, pre, cur, fresh, group, named = [], [], None, [], [], None
+    start = re.compile(r'%s—(%s\.\d+(?:[A-Z]+(?![a-z]))?)\s*(?:\(([^)]*)\))?\s*(.*)$' % (re.escape(ag), re.escape(ch)), re.S)
+    for raw, lead, mid, fig in blocks:
+        if not isinstance(raw, str):
+            (cur['b'] if cur else pre).extend(raw)
+            continue
+        if fig:
+            (cur['b'] if cur else pre).append(['fig'])
+        t = squash(raw)
+        if not t:
+            continue
+        m = start.match(t)
+        if m and (lead.strip() or 'Reserved' in t or 'Rescinded' in t):
+            span = re.match(r'(?:\s*(?:and|to|through|,)\s*(?:%s—)?%s\.\d+[A-Z]*)+' % (re.escape(ag), re.escape(ch)), t[t.index(m.group(1)) + len(m.group(1)):])
+            more = span.group(0) if span else ''
+            head = squash(lead)
+            k = start.match(head)
+            head = k.group(3) if k and not more else ''
+            words = t[len(squash(lead)):].strip() if head else (t[t.index(m.group(1)) + len(m.group(1)) + len(more):].strip() if more else m.group(3))
+            cur = section(f'{ag}-{m.group(1)}', head.strip().rstrip('.'))
+            if more:
+                cur['h'] = 'Reserved' if 'Reserved' in words else words[:120].rstrip('.')
+                cur['b'].append(['p', [t], 0])
+                cur['st'] = 'gone' if re.search('Reserved|Rescinded', t) else ''
+                words = ''
+            if not more and re.match(r'\W*(Reserved|Rescinded)\b', words or cur['h']):
+                cur['st'] = 'gone'
+                cur['h'] = cur['h'] or 'Reserved'
+            if m.group(2):
+                cur['law'] = m.group(2)
+            cur['g'], fresh = ' · '.join(fresh), []
+            secs.append(cur)
+            group.append(cur)
+            if words:
+                cur['b'].append(['p', iowa_links(words, codes), 0])
+            continue
+        if re.match(r'(These rules are|This rule is|This chapter is|These rules and .{0,60}are) intended to (implement|carry out)', t):
+            ps = iowa_links(re.sub(r'^.*?intended to (?:implement|carry out)\s*', '', t).rstrip('.'), codes)
+            for s in (group if t.startswith('These') or t.startswith('This chapter') else group[-1:]):
+                if not s['st'] and not s['a']:
+                    s['a'] = ps
+            group = []
+            continue
+        if re.match(r'\[(Filed|Editorial|Emergency)', t) or t.startswith('[Prior to') and not cur:
+            if t.startswith('[Prior'):
+                pre.append(['p', [t], 0])
+            continue
+        if re.match(r'\[?(ARC \d|IAB \d)', t):
+            if cur:
+                cur['x'].append([t.strip('[]')])
+            continue
+        if mid and t == t.upper() and re.search('[A-Z]{3}', t) and len(t) < 160:
+            if not cur and re.match(r'(TITLE|CHAPTER|CHAPTERS)\b', t):
+                named = not t.startswith('TITLE')
+                continue
+            if not cur and named is not None:   # the title's or the chapter's own name
+                pre += [['h', t]] if named else []
+                named = None
+                continue
+            fresh = (fresh if fresh and not re.match(r'(DIVISION|PART|SUBCHAPTER)\b', t) else []) + [t]
+            continue
+        if mid and t.startswith('Chapter rescission date'):
+            continue
+        if fresh and cur:   # capitals in the middle of a rule are a heading inside it (a form's title), not a new part
+            cur['b'] += [['h', x] for x in fresh]
+            fresh = []
+        k = re.match(r'(?:\d+[A-Z]?\.\d+\(\d+\)|([a-z]{1,2})\.|\((\d+)\)|(\d+)\.)\s', t)
+        depth = 0 if not k or not raw[:1].isspace() else 1 if k.group(1) else 2 if k.group(2) else 3 if k.group(3) else 0
+        (cur['b'] if cur else pre).append(['h' if mid and len(t) < 160 else 'p', t] if mid and len(t) < 160 else ['p', iowa_links(t, codes), depth])
+    for s in secs:
+        law = s.pop('law', '')
+        if not s['a'] and law and not s['st']:
+            s['a'] = iowa_links('Iowa Code ' + ('section ' if '.' in law else 'chapter ') + law, codes)
+    names = [x[1] for x in pre if x[0] == 'h']
+    pre = [x for x in pre if x[0] != 'h']
+    return names[0] if names else '', pre, secs
+
+
+# ---------------------------------------------------------------- Kentucky: a page a regulation, marked up part by part
+KY_LINK = re.compile(r'\b(\d{1,3}) KAR (\d{1,3}):(\d{3})(?!\d)|(?<![\d.A-Z:-])(\d+[A-Z]*\.\d+(?:-\d+)?)(?![\d])')
+
+
+def ky_links(t, codes):
+    res, at = [], 0
+    for m in KY_LINK.finditer(t):
+        to = None
+        if m.group(1):
+            to = f'@{int(m.group(1))} KAR {int(m.group(2))}:{m.group(3)}'
+        elif re.search(r'KRS(?: Chapters?)?\s(?:[\dA-Z.,;()\s-]|and|or|to|through|Chapters?|KRS)*$', t[max(0, m.start() - 600):m.start()]):
+            to = codes.key(m.group(4))
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    res.append(t[at:])
+    return tidy([x for x in res if x])
+
+
+_KY = {}
+
+
+def kentucky(c, codes):
+    if not _KY:
+        with open(os.path.join(RAW, 'ky', 'regs.json'), encoding='utf-8') as f:
+            _KY.update(json.load(f))
+    t, k = (int(x) for x in c.split(' KAR '))
+    secs = []
+    for g, name, status in _KY[c]:
+        n = f"{c}:{g.split('/')[0]}"
+        if status not in ('current', 'emergency'):
+            if status in ('repealed', 'recodified', 'expired'):
+                s = section(n, name.strip().rstrip('.'))
+                s['st'] = 'gone'
+                s['b'] = [['p', [status.capitalize() + '.'], 0]]
+                secs.append(s)
+            continue
+        if status == 'emergency' and not n.endswith('E'):
+            n += 'E'
+        with open(os.path.join(RAW, 'ky', 'ch', f"{t:03d}-{k:03d}-{g.replace('/', '-')}.html"), 'rb') as f:
+            root = lxml.html.fromstring(f.read().decode('utf-8', 'replace'))
+        root = root.get_element_by_id('regular-content')
+        raise_sup(root)
+        s = section(n, name.strip().rstrip('.'))
+        body = root.find_class('regulation-content')[0]
+        for e in body.xpath('./*'):
+            cl = (e.get('class') or '').split()
+            if 'citation' in cl:
+                continue
+            if 'metadata' in cl:
+                for m in e.find_class('metadata-item'):
+                    kind = m.get('data-metadata-item-type')
+                    words = squash(' '.join(x.text_content() for x in m.find_class('metadata-item-text')))
+                    if not words or words == 'Not available':
+                        continue
+                    if kind == 'statutory-authority':
+                        s['a'] = ky_links(words, codes)
+                    else:
+                        head = squash(' '.join(x.text_content() for x in m.find_class('metadata-item-header'))).capitalize()
+                        s['b'].append(['p', ky_links(head + ' ' + words, codes), 0])
+                continue
+            _ky_block(e, s, codes)
+        for h in root.find_class('history-body'):
+            s['x'].append([squash(h.text_content())])
+        secs.append(s)
+    return '', [], secs
+
+
+def _ky_block(e, s, codes):
+    if e.tag == 'table':
+        s['b'] += rows(e)
+        return
+    if any(True for _ in e.iter('img', 'svg')):
+        s['b'].append(['fig'])
+    tables = list(e.iter('table'))
+    if 'section' in (e.get('class') or '').split() or not tables:
+        for x in tables:
+            s['b_'] = s.get('b_', []) + rows(x)
+            x.drop_tree()
+        for b in e.iter('br', 'p'):
+            b.tail = ' ' + (b.tail or '')
+        for h in e.find_class('headers'):
+            h.tail = ' ' + (h.tail or '')
+        words = squash(e.text_content())
+        lv = int(e.get('data-level') or 0)
+        if words:
+            s['b'].append(['p', ky_links(words, codes), min(lv, 4)])
+        s['b'] += s.pop('b_', [])
+        return
+    for x in e:
+        if isinstance(x.tag, str):
+            _ky_block(x, s, codes)
+
+
+# ---------------------------------------------------------------- North Carolina: a page a chapter, Word paragraph styles as classes
+NC_LINK = re.compile(r'\b(\d{1,2}[A-Z]?) NCAC (\d{1,2}[A-Z]?) ?(\.\d{4})(?!\d)|(?<![\w.-])(\d+[A-Z]?-\d+[A-Z]?(?:\.\d+[A-Z]?)*)(?![\w-])|(?<=Rule )(\.\d{4})(?= of this (?:Section|Subchapter)\b)|(?<=Rules )(\.\d{4})(?= )')
+NC_DEPTH = {'SubParagraph': 1, 'Item': 1, 'Part': 2, 'SubItemLvl1': 2, 'SubPart': 3, 'SubItemLvl2': 3, 'SubItemLvl3': 4}
+
+
+def nc_links(t, codes, here=''):
+    res, at = [], 0
+    for m in NC_LINK.finditer(t):
+        to = None
+        if m.group(1):
+            to = f'@{m.group(1)} NCAC {m.group(2).zfill(3 if m.group(2)[-1:].isalpha() else 2)} {m.group(3)}'
+        elif m.group(4):
+            if re.search(r'(?:G\.S\.|General Statutes?|Authority)(?: Chapters?)?[\s§]*(?:[\w.,;()\[\]\s-]|G\.S\.)*$', t[max(0, m.start() - 500):m.start()]) and not re.search(r'(?:Eff|P\.L|U\.S\.C|C\.F\.R)\.?[^;]*$', t[max(0, m.start() - 60):m.start()]):
+                to = codes.key(m.group(4))
+        elif here and (m.group(5) or re.search(r'^[^;]{0,80}? of this (?:Section|Subchapter)\b', t[m.end():])):
+            to = f'@{here} {m.group(5) or m.group(6)}'
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    res.append(t[at:])
+    return tidy([x for x in res if x])
+
+
+def north(codes, listed, problems):
+    """A chapter of the reader is a chapter, or a subchapter where the chapter has them (15A NCAC 02B)."""
+    start = re.compile(r'(\d{1,2}[A-Z]?)\s*NCAC\s*(\d{1,2}[A-Z]?)\s*\.(\d{4})\s*(.*)$', re.S)
+    done = {}
+    for f, name, _, title in listed:
+        with open(os.path.join(RAW, 'nc', 'ch', f + '.html'), 'rb') as h:
+            root = lxml.html.fromstring(h.read().decode('cp1252', 'replace').replace('&#8209;', '-').replace('\u2011', '-').replace('\xad', ''))
+        raise_sup(root)
+        groups, order, sub, sec, run, cur, hist, last = {}, [], '', '', [], None, False, ''
+
+        def finish():
+            for s in run:
+                joined = squash(' '.join(s.pop('hist')))
+                joined = re.sub(r'^History Note:\s*', '', joined)
+                m = re.search(r'(?:Statutory )?Authority\s+(.*?)(?=;?\s*(?:(?:Temporary|Emergency|Legislative|Codifier|Pursuant|Filed|Recodified|Readopted|Transferred|Amended|Eff|ARRC|RRC|Repealed|Expired|CFR|This)\b|$))', joined)
+                if m:
+                    s['a'] = nc_links('G.S. ' + re.sub(r'^G\.S\.\s*', '', m.group(1).strip(' ;')), codes)
+                    joined = squash(joined[:m.start()] + joined[m.end():]).strip('; ')
+                if joined:
+                    s['x'].append([joined])
+                if not s['b']:
+                    s['st'] = 'gone'   # repealed, expired, moved, or a temporary rule that was never made permanent
+            run.clear()
+
+        for e in root.iter('p', 'table'):
+            if any(a.tag == 'table' for a in e.iterancestors()):
+                continue
+            if e.tag == 'table':
+                if cur:
+                    cur['b'] += rows(e)
+                continue
+            cl = (e.get('class') or '')
+            for b in e.iter('br'):
+                b.tail = ' ' + (b.tail or '')
+            t = squash(e.text_content())
+            if cur and any(True for _ in e.iter('img')):
+                cur['b'].append(['fig'])
+            if not t:
+                continue
+            m = start.match(t)
+            if m and (cl == 'Rule' or re.match(r'Rule|Mso', cl) and m.group(4) == m.group(4).upper()):
+                if cur and hist:
+                    finish()
+                hist = False
+                ch = m.group(2) if len(m.group(2)) > 1 and m.group(2)[:2].isdigit() else m.group(2).zfill(3 if m.group(2)[-1:].isalpha() else 2)
+                key = f'{m.group(1)} NCAC {ch}'
+                cur = section(f'{key} .{m.group(3)}', m.group(4).rstrip('.'))
+                cur['hist'] = []
+                if key not in groups:
+                    groups[key] = [sub if ch[-1:].isalpha() else '', []]
+                if sec:
+                    cur['g'], sec = sec, ''
+                groups[key][1].append(cur)
+                # numbers printed one under another share the text that follows
+                run.append(cur)
+                continue
+            if cl in ('SubChapter', 'Subchapter') or re.match(r'SUBCHAPTER \w+ ?[-–]', t):
+                if cur and hist:
+                    finish()
+                sub, last = re.sub(r'^SUBCHAPTER\s+\w+\s*[-–]+\s*', '', t, flags=re.I), 'sub'
+                cur, hist = None, False
+                continue
+            if cl == 'Section' or re.match(r'SECTION \.\d{4}', t):
+                if cur and hist:
+                    finish()
+                sec, cur, hist = ': '.join(uncap(x) for x in re.split(r'\s+[-–]+\s+', t.replace('SECTION', 'Section'), maxsplit=1)), None, False
+                continue
+            if cl == 'Chapter':
+                continue
+            if cur is None:
+                continue
+            if cl == 'History' or t.startswith('History Note'):
+                hist = True
+            if hist:
+                for s in run:
+                    s['hist'].append(t)
+                continue
+            d = NC_DEPTH.get(cl, 0)
+            cur['b'].append(['p', nc_links(t, codes, cur['n'].rsplit(' ', 1)[0]), d])
+        if run:
+            finish()
+        if not groups:
+            problems.append(f'{f}: no rules ({name})')
+        for key, (subname, secs) in groups.items():
+            if key in done:   # a subchapter filed under two chapters
+                done[key].extend(secs)
+                continue
+            done[key] = secs
+            yield [key, subname or name, '', title, [], secs]
+
+
+# ---------------------------------------------------------------- Louisiana: Word files by title, paragraph styles
+LA_LINK = re.compile(r'\bLAC (\d+):([IVXLC]+)\.(\d+[A-Z]?)(?![\d])|(?<![\d:.])(\d{1,2}:\d+(?:\.\d+)*)(?![\d:])|§ ?(\d{3,5})(?![\d.])')
+LA_DEPTH = {'1': 1, 'a0': 2, 'i0': 3, 'a1': 4, 'a00': 4, 'i': 4}
+
+
+def la_links(t, codes, here=''):
+    res, at = [], 0
+    for m in LA_LINK.finditer(t):
+        to, before = None, t[max(0, m.start() - 300):m.start()]
+        if m.group(1):
+            to = f'@{m.group(1)}:{m.group(2)}.{m.group(3)}'
+        elif m.group(4):
+            if re.search(r'R\.S\.\s*(?:[\d:.,;()A-Za-z\s§-]|R\.S\.|et seq\.)*$', before):
+                to = codes.key(m.group(4))
+        elif here and not re.search(r'(CFR|C\.F\.R\.|U\.?S\.?C\.?A?\.?|R\.S\.|Const\.|Act|Code|[A-Z]{3})[^.;]{0,40}$', before):
+            to = f'@{here}.{m.group(5)}'
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    res.append(t[at:])
+    return tidy([x for x in res if x])
+
+
+PART = re.compile(r'Part\.?\s+([IVXLC]+)(?:\.|\s|$)\s*(.*)', re.S)
+
+
+def roman(n):
+    out = ''
+    for v, r in ((100, 'C'), (90, 'XC'), (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')):
+        while n >= v:
+            out, n = out + r, n - v
+    return out
+
+
+def bayou(codes, listed, problems):
+    """A chapter of the reader is a chapter within a part: 33:III.5 holds LAC 33:III.501 and the sections after it."""
+    import zipfile
+    from lxml import etree
+    for f, name, _, _ in listed:
+        with zipfile.ZipFile(os.path.join(RAW, 'la', 'ch', f + '.docx')) as z:
+            root = etree.fromstring(z.read('word/document.xml'), etree.XMLParser(resolve_entities=False, huge_tree=True))
+        title, tname, part, pname, newtitle = str(int(re.match(r'\d+', f).group(0))), '', '', '', True
+        chap, cur, out, fresh, wait, inside = None, None, [], '', False, []
+        for el in root.find(W + 'body').iter(W + 'p', W + 'tbl'):
+            if any(a.tag == W + 'tbl' for a in el.iterancestors()):
+                continue
+            if el.tag == W + 'tbl':
+                if cur:
+                    cur['b'] += docrows(el)
+                continue
+            st = el.find(W + 'pPr/' + W + 'pStyle')
+            st = st.get(W + 'val') if st is not None else ''
+            if st.startswith('TOC'):
+                m = PART.match(squash(wtext(el)))
+                if m:
+                    inside.append([m.group(1), re.sub(r'\s*\d*$', '', m.group(2))])
+                continue
+            if cur and any(True for _ in el.iter(W + 'drawing', W + 'pict', W + 'object')):
+                cur['b'].append(['fig'])
+            t = squash(wtext(el))
+            if not t:
+                continue
+            if st == 'Title1':
+                m = re.match(r'Title (\d+)', t)
+                if m:
+                    title, tname, cur, newtitle = m.group(1), '', None, True
+                else:   # "INDEX" closes the file
+                    cur = None
+                continue
+            m = PART.match(t) if st in ('Part', 'Part1', 'Title', 'Title2', 'RegCodePart') or st.startswith('Heading') else None
+            if m:
+                part, pname, cur, chap, fresh, wait, newtitle = m.group(1), m.group(2), None, None, '', True, False
+                continue
+            if st == 'Title2':
+                tname, cur = (tname + ' ' + uncap(t)).strip(), None
+                continue
+            if wait and st in ('Part', 'Part1', 'RegCodePart') and not re.match(r'Subpart', t):   # the name goes on on the next line
+                pname += ' ' + t
+                continue
+            if st in ('Part', 'Part1') or st != 'Text' and re.match(r'Subpart \d', t):
+                fresh, cur = t, None
+                continue
+            if st == 'Chapter' or st == 'SubChapter' or re.match(r'(Chapter|Subchapter) [\dA-Z]+\.\s', t) and st in ('Text', ''):
+                wait = False
+                if newtitle:   # the title page came round again with no part on it: the table of contents names it
+                    at = next((i for i, x in enumerate(inside) if x[0] == part), -1)
+                    if at + 1 < len(inside):
+                        part, pname = inside[at + 1]
+                    elif not part and re.fullmatch(r'\d+v\d+', f):
+                        part, pname = roman(int(f.split('v')[1])), re.sub(r'^Title [^,]*,?\s*', '', name)
+                    newtitle = False
+                m = re.match(r'Chapter (\d+[A-Z]?)\.?\s*(.*)', t)
+                if m:
+                    chap = [f'{title}:{part}.{m.group(1)}', m.group(2), '', f'Title {title}' + (f': {tname}' if tname else '') + (f' · Part {part}: {pname}' if part else ''), [], []]
+                    out.append(chap)
+                else:
+                    fresh = t
+                cur = None
+                continue
+            m = re.match(r'§\s*(\d+[A-Z]?(?:\.\d+)?)\.?\s*(.*)', t) if st == 'Section' or not st and t.startswith('§') else None
+            if m:
+                wait = False
+                if chap is None:   # a part with no chapters
+                    chap = [f'{title}:{part}', pname, '', f'Title {title}' + (f': {tname}' if tname else ''), [], []]
+                    out.append(chap)
+                cur = section(f'{title}:{part}.{m.group(1)}', m.group(2))
+                if re.search(r'(^|[\[(―—-]\s*)(Reserved|Repealed)\b\W*$', cur['h'], re.I):
+                    cur['st'] = 'gone'
+                cur['g'], fresh = fresh, ''
+                chap[5].append(cur)
+                continue
+            if cur is None:
+                continue
+            here = f'{title}:{part}'
+            if st == 'AuthorityNote' or t.startswith('AUTHORITY NOTE'):
+                cur['a'] = la_links(re.sub(r'^AUTHORITY NOTE:?\s*(?:Promulgated|Adopted)?\s*(?:in accordance with|pursuant to|under)?\s*', '', t).rstrip('.'), codes)
+            elif st == 'HistoricalNote' or t.startswith('HISTORICAL NOTE'):
+                cur['x'].append([re.sub(r'^HISTORICAL NOTE:?\s*', '', t)])
+            else:
+                d = LA_DEPTH.get(st, 0)
+                if re.match(r'\((?:[ivx]+)\)', t) and st == 'i':
+                    d = 4
+                cur['b'].append(['p', la_links(re.sub(r'^((?:[A-Z]|\d+|[a-z]+|\([a-z]+\))\.)(?=\S)', r'\1 ', t), codes, here), d])
+        for c in out:
+            if not c[5]:
+                continue
+            for s in c[5]:
+                if not s['b'] and re.search(r'(?i)repealed', ' '.join(plain(x) for x in s['x']) + s['h']):
+                    s['st'] = 'gone'
+            yield c
+
+
+WHOLE = {'nc': north, 'la': bayou}   # these read files that hold several of the reader's chapters
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky}
 
 
 # ---------------------------------------------------------------- shared output
@@ -470,13 +1208,30 @@ def monthly(d):
     return f"{'19' if int(m.group(2)) > 60 else '20'}{m.group(2)}-{int(m.group(1)):02d}" if m else ''
 
 
+def once(secs):
+    """A number used again after a repeal is printed twice (Minnesota's "3300.3100 MR 1985 [Repealed]"): keep the rule in force."""
+    there = {s['n'] for s in secs if not s['st']}
+    seen, kept = set(), []
+    for s in secs:
+        if s['st'] and (s['n'] in there or s['n'] in seen):
+            continue
+        seen.add(s['n'])
+        kept.append(s)
+    return kept
+
+
 def build(st):
     I, codes = INFO[st], Statutes(st)
     with open(os.path.join(RAW, st, 'chapters.json'), encoding='utf-8') as f:
         listed = json.load(f)
     chapters, problems = [], []
+    if st in WHOLE:
+        for c, h, d, g, pre, secs in list(WHOLE[st](codes, listed, problems)):
+            chapters.append([c, h, d, g, pre, once(secs)])
+        listed = []
     for c, h, d, g in listed:
-        if not os.path.exists(os.path.join(RAW, st, 'ch', c.replace(':', '-') + '.html')):
+        p = os.path.join(RAW, st, 'ch', c.replace(':', '-'))
+        if st != 'ky' and not any(os.path.exists(p + x) and os.path.getsize(p + x) > 200 for x in ('.html', '.docx', '.00.docx')):
             problems.append(f'{c}: no page')
             continue
         title, pre, secs = PARSE[st](c, codes)
@@ -484,10 +1239,17 @@ def build(st):
             c = c.lstrip('0')
         if not secs:
             problems.append(f'{c}: no sections ({h or title})')
+        secs = once(secs)
         for s in secs:   # a heading left inside brackets, or a section with no words at all
             if not s['b'] and not s['h']:
                 problems.append(f"{s['n']}: empty")
         chapters.append([c, h or title, monthly(d) if st == 'nv' else d, g, pre, secs])
+    for c in chapters:
+        words = {w for s in c[5] for b in s['b'] if b[0] == 'p' for w in re.findall(r"[A-Za-z0-9'’]+", plain(b[1]))}
+        c[1], c[3] = uncap(c[1], words), uncap(c[3], words)
+        for s in c[5]:
+            s['h'] = uncap(s['h'], words)
+            s['g'] = ' · '.join(uncap(x, words) for x in s['g'].split(' · '))
     known = {s['n']: c[0] for c in chapters for s in c[5]}
     dup = [n for n, k in Counter(s['n'] for c in chapters for s in c[5]).items() if k > 1]
     lost, good = Counter(), 0
@@ -501,6 +1263,8 @@ def build(st):
                 if p[0][1:] not in known:
                     lost[p[0]] += 1
                     p = p[1]
+                elif st in WHOLE:   # the reader can't tell the chapter from the number
+                    p = [p[0] + '@' + known[p[0][1:]], p[1]]
             good += not isinstance(p, str)
             res.append(p)
         return tidy(res)
@@ -539,7 +1303,7 @@ def build(st):
         toc[-1][1].append([c, h, sum(1 for s in secs if not s['st']), d])
         if not CHECK:
             f = c.replace(':', '-')
-            write(os.path.join(out, 'ch', f + '.json'), {'h': h, 'g': g, 'd': d, 'n': len(pages), 'pre': [[x[0], settle(x[1]), x[2]] for x in pre], 's': listing})
+            write(os.path.join(out, 'ch', f + '.json'), {'h': h, 'g': g, 'd': d, 'n': len(pages), 'pre': [[x[0], settle(x[1]), x[2]] if x[0] == 'p' else x for x in pre], 's': listing})
             for i, p in enumerate(pages):
                 write(os.path.join(out, 'tx', f'{f}.{i}.json'), p)
     print(f'{st}: {len(chapters)} chapters, {len(known)} sections ({live} in force), {chars / 1e6:.1f} MB; {good} links, '

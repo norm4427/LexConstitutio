@@ -17,7 +17,7 @@ const helpers = [/  const SRC = \{[^\n]*\n  const QP_NOTE = [^\n]*\n/, /  const 
 const D = load('docs/data/doctrines.js', 'DOCTRINES');
 const win = {};
 const loadData = (name, g) => Promise.resolve(win[g] = load(`docs/data/${name}.js`, g));
-const ARTS = load('docs/data/articles.js', 'CL_DATA').articles;
+const ARTS = load('site-data/articles/articles.js', 'CL_DATA').articles;
 const artById = new Map(ARTS.map(a => [a.id, a]));
 const C = { articleList: () => ARTS, journalName: j => j };
 const els = {};

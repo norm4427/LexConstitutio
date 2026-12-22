@@ -97,7 +97,7 @@
   }
 
   function mount(id) {
-    if (!css) { css = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `styles-clause-history.css?v=${window.LC_VER || ''}`; document.head.appendChild(l); }
+    if (!css) { css = true; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = window.lcUrl(`styles-clause-history.css`); document.head.appendChild(l); }
     return loadData('clause-history', 'CLAUSE_HISTORY').then(H => {
       const panel = document.getElementById('ac-panel');
       const rows = (H.c || {})[id];

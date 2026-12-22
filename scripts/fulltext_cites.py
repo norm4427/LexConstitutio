@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_crosslinks as bc  # noqa: E402
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 RAW = 'data/raw/fulltext'
 OUT = 'docs/data/ft'
 TMP = os.path.join(RAW, '_tmp')

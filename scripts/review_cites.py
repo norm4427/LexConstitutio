@@ -22,7 +22,7 @@ Run from the repo root:  python scripts/review_cites.py   (then sh scripts/stamp
 """
 import json, os, re, sys, time, urllib.parse, urllib.request
 
-PATH = 'docs/data/articles.js'
+PATH = 'site-data/articles/articles.js'
 CACHE = 'data/raw/reviewcheck2'
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build script)'}
 os.makedirs(CACHE, exist_ok=True)

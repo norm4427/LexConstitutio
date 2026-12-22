@@ -9,8 +9,9 @@
   const KIND = { stay: 'Stay', injunction: 'Injunction', vacate: 'Vacate an order', bail: 'Bail', other: 'Other' };
   const OUT = {
     pending: ['Pending', ''], granted: ['Granted', 'ok'], partial: ['Granted in part', 'ok'], denied: ['Denied', 'no'],
-    withdrawn: ['Withdrawn', ''], dismissed: ['Dismissed', ''], moot: ['Denied as moot', '']
+    withdrawn: ['Withdrawn', ''], dismissed: ['Dismissed', ''], moot: ['Denied as moot', ''], closed: ['No ruling listed', '']
   };
+  const jus = n => n === 'Roberts' ? 'Chief Justice Roberts' : `Justice ${esc(n)}`;
   const FILTERS = [['', 'All'], ['pending', 'Pending'], ['granted', 'Granted'], ['denied', 'Denied'], ['us', 'Federal government applications']];
 
   function loadTerm(term, idx) {
@@ -84,7 +85,6 @@
         <thead><tr><th style="text-align:left">Term</th><th>Decided</th><th>Granted</th><th>U.S. granted</th><th style="text-align:left">Most noted dissents</th></tr></thead>
         <tbody>${termRows}</tbody>
       </table></div>` : ''}
-      ${terms.length < 2 ? `<p style="display:block;color:var(--ink-3);font-size:.84rem;margin:.6rem 0 0">Historical Terms (OT2017–2025) are added one compact file per Term by running <code>python scripts/emergency_fetch.py --terms 2017-2025</code> (respects supremecourt.gov’s 1 req/s crawl delay). Once published, every Term appears in the selector and comparison table above.</p>` : ''}
     </section>`;
   }
 
@@ -98,10 +98,10 @@
     const names = xs => xs.join(', ');
     const row = a => {
       const [lab, cls] = OUT[a.outcome] || [a.outcome, ''];
-      const who = a.by === 'court' ? 'by the full Court' : a.by === 'justice' && a.cj ? `by Justice ${esc(a.cj)}` : '';
+      const who = a.by === 'court' ? 'by the full Court' : a.by === 'justice' && a.cj ? `by ${jus(a.cj)}` : '';
       const bits = [
         `${esc(KIND[a.kind] || 'Other')}${a.lower ? ` · from the ${esc(a.lower)}` : ''}`,
-        `Filed ${esc(fmtDate(a.filed))}${a.cj ? ` with Justice ${esc(a.cj)}` : ''}${a.referred ? `, referred to the full Court ${esc(fmtDate(a.referred))}` : ''}`,
+        `Filed ${esc(fmtDate(a.filed))}${a.cj ? ` with ${jus(a.cj)}` : ''}${a.referred ? `, referred to the full Court ${esc(fmtDate(a.referred))}` : ''}`,
         a.adminStay ? `Temporary pause while the Court decides (administrative stay), ${esc(fmtDate(a.adminStay))}` : '',
         a.decided ? `${esc(lab)} ${who} ${esc(fmtDate(a.decided))}${a.days != null ? ` · ${fmt(a.days)} day${a.days === 1 ? '' : 's'} after filing` : ''}` : '',
         a.dissent && a.dissent.length ? `Noted disagreement: ${esc(names(a.dissent))}` : ''
@@ -129,7 +129,7 @@
         }).join('')}</div>
         ${list.length ? `<ul class="em-list">${list.map(row).join('')}</ul>` : '<div class="empty"><h3>No matching applications</h3><p>Try another filter above.</p></div>'}
         <details class="st-method"><summary>How this list is made</summary>
-          <p>Every application on the Court’s docket is read from its docket page on supremecourt.gov. Requests for more time to file a petition, which are most applications, and requests about filings (such as longer briefs) are counted but not listed. “Federal government applicant” means the applicant’s name includes the United States, the President, a federal department or a federal officer; it is read from the case name and can miss some. “Noted disagreement” lists justices the order says dissented or would have ruled the other way; justices can disagree without saying so.</p>
+          <p>Every application on the Court’s docket is read from its docket page on supremecourt.gov. Requests for more time to file a petition, which are most applications, and requests about filings (such as longer briefs) are counted but not listed. “Federal government applicant” means the applicant’s name includes the United States, the President, a federal department or a federal officer; it is read from the case name and can miss some. “Noted disagreement” lists justices the order says dissented or would have ruled the other way; justices can disagree without saying so. “No ruling listed” means the docket page closed, or went quiet, without recording a grant or denial.</p>
           <p class="attrib">Source: ${esc(E.src || 'supremecourt.gov docket pages')}. Docket entries are public records.</p>
         </details>
       </section></div>`;
