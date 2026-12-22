@@ -64,7 +64,7 @@ INFO = {
            'url': 'https://iar.iga.in.gov/code/current/{iac}', 'short': 'IAC', 'min': [700, 12000]},
     'mi': {'state': 'Michigan', 'name': 'Michigan Administrative Code', 'cite': 'Mich. Admin. Code', 'sec': '', 'ch': '',
            'by': 'Michigan Office of Administrative Hearings and Rules', 'home': 'https://ars.apps.lara.state.mi.us/AdminCode/AdminCode',
-           'url': 'https://ars.apps.lara.state.mi.us/AdminCode/AdminCode', 'short': 'Mich. Admin. Code', 'min': [900, 12000]},
+           'url': 'https://ars.apps.lara.state.mi.us/AdminCode/AdminCode', 'short': 'Mich. Admin. Code', 'min': [700, 12000]},
     'wv': {'state': 'West Virginia', 'name': 'West Virginia Code of State Rules', 'cite': 'W. Va. Code R.', 'sec': '§ ', 'ch': 'Series',
            'by': 'West Virginia Secretary of State', 'home': 'https://apps.sos.wv.gov/adlaw/csr/',
            'url': 'https://apps.sos.wv.gov/adlaw/csr/rule.aspx?rule={wv}', 'short': 'CSR', 'min': [1300, 9000]},
@@ -1682,7 +1682,7 @@ def lakes(codes, listed, problems):
             t = raw.strip()
             if not t or re.fullmatch(r'Page \d+|Courtesy of Michigan Administrative Rules', t):
                 continue
-            m = re.match(r'R\.? ?(\d{1,3}\.\d+[a-z]*(?:\.\d+[a-z]*)?)\.?(?:\s+|$)(.*)', t)
+            m = re.match(r'R\.?\s*(\d{1,3}\.\d+[a-z]*(?:\.\d+[a-z]*)?)\.?(?:\s+|$)(.*)', t)
             if m and not bold:   # a few files have no bold: the rule's own first words follow its heading
                 m = m if re.match(r'\s*Rule \d', ' '.join(q[3] for q in L[i + 1:i + 4] if len(q) == 5 and 'Rule ' in q[3][:9])) and not (into and into[0] == 'p' and last and y - last[1] < 16 and n == last[0]) else None
             near = last and (n == last[0] and 0 <= y - last[1] < 17)
