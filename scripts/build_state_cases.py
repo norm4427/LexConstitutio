@@ -64,6 +64,13 @@ STATES = {
 STATES.update({k: {'short': v['court'], **v} for k, v in state_court_settings.COURTS.items()})
 
 
+# Federal courts read with --extract only; scripts/federal_claims.py builds their pages. Not in STATES, which other scripts walk.
+FEDERAL = {
+    'uscfc': {'court': 'United States Court of Federal Claims', 'cl_court': 'uscfc', 'anycourt': True, 'rep': ['Fed. Cl.', 'Cl. Ct.']},
+    'cc': {'court': 'United States Court of Claims', 'cl_court': 'cc', 'anycourt': True, 'rep': ['Ct. Cl.', 'Cl. Ct.']},
+}
+
+
 def log(*a):
     print(time.strftime('%Y-%m-%d %H:%M:%S'), *a, flush=True)
 
@@ -1028,6 +1035,10 @@ def main():
     ap.add_argument('--collect', metavar='DIR', help='add the index files and counts of courts built on GitHub Actions')
     ap.add_argument('--workers', type=int, default=4)
     a = ap.parse_args()
+    if a.extract and set(a.extract.split(',')) <= set(FEDERAL):
+        STATES.update(FEDERAL)
+        return do_extract(a.extract.split(','), a.dumps, a.stream)
+
     def states(v):
         return [x for x in (v or '').split(',') if x]
     for v in (a.extract, a.flag, a.shards, a.index, a.all, a.sample and a.sample[0]):
