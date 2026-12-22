@@ -72,9 +72,23 @@ def main():
         if set(changed) - set(have):
             sys.exit(f'backup incomplete ({len(have)} of {len(changed)}): nothing replaced')
         print('backup of', len(have), 'files at', backup, flush=True)
-        run('rclone', 'copy', STAGE, REMOTE, '--ignore-times', '--include', '*.js', '--s3-no-check-bucket', '--transfers', '32', '--checkers', '32', '--retries', '5',
-            '--stats-one-line', '--stats', '60s', '--header-upload', 'Content-Encoding: gzip', '--header-upload',
-            'Content-Type: application/javascript; charset=utf-8')
+        # the runner's rclone reports "501 Not Implemented" for files that R2 has in fact stored, so what counts is the listing afterwards
+        want = {k: hashlib.md5(open(f'{STAGE}/{k}', 'rb').read()).hexdigest() for k in changed}
+        for attempt in range(4):
+            with open('data/raw/changed.txt', 'w') as f:
+                f.write('\n'.join(want) + '\n')
+            subprocess.run(['rclone', 'copy', STAGE, REMOTE, '--ignore-times', '--files-from', 'data/raw/changed.txt', '--s3-no-check-bucket', '--transfers', '32',
+                            '--checkers', '32', '--retries', '1', '--low-level-retries', '3', '-q', '--header-upload', 'Content-Encoding: gzip',
+                            '--header-upload', 'Content-Type: application/javascript; charset=utf-8'], stderr=subprocess.DEVNULL)
+            out = subprocess.run(['rclone', 'lsf', REMOTE, '--format', 'hp', '--hash', 'MD5', '--separator', ' ', '--checkers', '48'],
+                                 capture_output=True, text=True, check=True).stdout
+            have = dict(reversed(line.split(' ', 1)) for line in out.splitlines() if ' ' in line)
+            want = {k: v for k, v in want.items() if have.get(k) != v}
+            print('attempt', attempt + 1, '-', len(want), 'files not there yet', flush=True)
+            if not want:
+                break
+        else:
+            sys.exit(f'{len(want)} files were not stored: {sorted(want)[:10]}')
         print('uploaded', len(changed))
 
 
