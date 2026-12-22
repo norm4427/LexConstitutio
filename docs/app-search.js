@@ -795,8 +795,10 @@
         <span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span>
         <span class="sx-tx"><b>${hl(c.title, R.ws)}</b><small>${esc(c.meta || '')}</small></span>
         <span class="sx-kind">${TYPES[c.type].label}</span></a>`).join('');
+      // a page of the site with that name ("petitions", "flashcards")
+      const pages = (window.LexMenu ? LexMenu.find(q, true) : []).slice(0, 2).map(x => `<a class="sx-ask sx-page" href="${esc(x.page[1])}"><b>${esc(x.page[2])}</b> page in ${esc(x.section.label)} →</a>`).join('');
       const ask = window.LexAsk && q.trim().split(/\s+/).length >= 2 ? `<a class="sx-ask" href="#/ask?q=${encodeURIComponent(q)}">Ask the research assistant: “${esc(q)}” →</a>` : '';
-      box.innerHTML = rows + ask + `<a class="sx-all" id="${id}-i${items.length}" role="option" aria-selected="false" href="#/search?q=${encodeURIComponent(q)}">All results for “${esc(q)}” <kbd>↵</kbd></a>`;
+      box.innerHTML = pages + rows + ask + `<a class="sx-all" id="${id}-i${items.length}" role="option" aria-selected="false" href="#/search?q=${encodeURIComponent(q)}">All results for “${esc(q)}” <kbd>↵</kbd></a>`;
       box.hidden = false; input.setAttribute('aria-expanded', 'true'); act = -1;
     }
     function update() {

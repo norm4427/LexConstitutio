@@ -145,12 +145,14 @@
       <label><span>Issue area</span><select class="input" name="area">${opts(areas, st.area, 'Any area')}</select></label>
       ${st.area ? `<label class="fi-wide"><span>Issue</span><select class="input" name="issue">${opts(issues.map(([k, v]) => [k, cap1(v)]), st.issue, 'Any issue in this area')}</select></label>` : ''}
       <label><span>Vote</span><select class="input" name="vote">${opts([['u', 'Unanimous'], ['d', 'Any dissent'], ['c', 'Close (margin of 2 or less)'], ['54', '5–4']], st.vote, 'Any vote')}</select></label>
-      <label><span>Held unconstitutional</span><select class="input" name="unc">${opts([['y', 'Any law'], ['f', 'An act of Congress'], ['s', 'A state law'], ['l', 'A local law']], st.unc, 'Not a filter')}</select></label>
-      <label><span>Precedent</span><select class="input" name="alt">${opts([['1', 'Altered precedent']], st.alt, 'Not a filter')}</select></label>
-      <label><span>Direction</span><select class="input" name="dir">${opts(Object.entries(DIR), st.dir, 'Any direction')}</select></label>
       <label><span>Opinion of the Court by</span><select class="input" name="by"${ready ? '' : ' disabled'}>${opts(justices, st.by, ready ? 'Any justice' : 'Loading…')}</select></label>
-      <label><span>Court of appeals below</span><select class="input" name="below"${ready ? '' : ' disabled'}>${opts(Object.entries(COURTS), st.below, 'Any court')}</select></label>
-      <label><span>Result below</span><select class="input" name="res"${ready ? '' : ' disabled'}>${opts([['a', 'Affirmed'], ['r', 'Reversed or vacated']], st.res, 'Any result')}</select></label>
+      <details class="fi-more"${st.unc || st.alt || st.dir || st.below || st.res ? ' open' : ''}><summary>More filters</summary><div>
+        <label><span>Held unconstitutional</span><select class="input" name="unc">${opts([['y', 'Any law'], ['f', 'An act of Congress'], ['s', 'A state law'], ['l', 'A local law']], st.unc, 'Not a filter')}</select></label>
+        <label><span>Precedent</span><select class="input" name="alt">${opts([['1', 'Altered precedent']], st.alt, 'Not a filter')}</select></label>
+        <label><span>Direction</span><select class="input" name="dir">${opts(Object.entries(DIR), st.dir, 'Any direction')}</select></label>
+        <label><span>Court of appeals below</span><select class="input" name="below"${ready ? '' : ' disabled'}>${opts(Object.entries(COURTS), st.below, 'Any court')}</select></label>
+        <label><span>Result below</span><select class="input" name="res"${ready ? '' : ' disabled'}>${opts([['a', 'Affirmed'], ['r', 'Reversed or vacated']], st.res, 'Any result')}</select></label>
+      </div></details>
       <label><span>Sort</span><select class="input" name="sort">${opts([['old', 'Oldest first'], ['cited', 'Most cited'], ['vote', 'Closest vote']], st.sort === 'new' ? '' : st.sort, 'Newest first')}</select></label>
       <div class="fi-btns"><button class="btn btn-primary btn-sm" type="submit">Find cases</button> <a class="btn btn-ghost btn-sm" href="#/finder">Clear</a></div>
     </form>`;
@@ -197,7 +199,7 @@
   function render(params) {
     const app = core().app;
     const st = readState(params);
-    const head = `<div class="page-head">${core().scotusTabs ? core().scotusTabs('finder') : ''}<h1>Case finder</h1>
+    const head = `<div class="page-head">${core().toolTabs ? core().toolTabs('finder') : ''}<h1>Case finder</h1>
       <p>Find Supreme Court decisions by what they decided: the vote, the issue, whether a law fell, whether precedent changed, who wrote the opinion and what happened to the decision below. Codes from the Supreme Court Database.</p></div>`;
     if (!DB) app.innerHTML = `<div class="fade-in">${head}<div class="loading" role="status"><div class="spinner"></div><p>Loading every decision…</p></div></div>`;
     load().then(db => {
@@ -209,7 +211,7 @@
       const desc = describe(db, st);
       const pager = pages > 1 ? `<nav class="pager fi-pager" aria-label="Pages">${page > 1 ? `<a class="btn btn-ghost btn-sm" href="${toHash(st, { page: page - 1 })}">← Previous</a>` : ''}<span>Page ${page} of ${fmt(pages)}</span>${page < pages ? `<a class="btn btn-ghost btn-sm" href="${toHash(st, { page: page + 1 })}">Next →</a>` : ''}</nav>` : '';
       app.innerHTML = `<div class="fade-in">${head}
-        <div class="fi-layout"><aside class="fi-side">${formHtml(db, st)}
+        <div class="wrap fi-layout"><aside class="fi-side">${formHtml(db, st)}
           ${!st.area ? `<div class="fi-facet"><h4>By issue area</h4><ul>${[...ac].filter(([a]) => a && db.ISS && db.ISS.a[a]).sort((a, b) => b[1] - a[1]).map(([a, n]) => `<li><a href="${toHash(st, { area: a, issue: '', page: 1 })}">${esc(db.ISS.a[a])}</a> <small>${fmt(n)}</small></li>`).join('')}</ul></div>` : ''}
         </aside>
         <section class="fi-main" aria-live="polite">

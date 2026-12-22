@@ -20,7 +20,7 @@
         list.sort((a,b) => a.name.localeCompare(b.name) || a.edition-b.edition);
         app.innerHTML = `<div class="page-head">${crumbs}<h1>Historical state constitutions</h1>
           <p>Browse Francis Newton Thorpe’s 1909 collection. Year filters identify the governing instrument around the end of each year. They do not reconstruct its exact wording on that date. Connecticut and Rhode Island retained colonial charters after independence.</p>
-          <nav class="subtabs">${groups.map(([k,label]) => `<a class="${k === key ? 'on' : ''}" href="${base}?year=${k}">${label}</a>`).join('')}</nav>
+          ${window.LexCore.cornerTabs?.('historic') || ''}<nav class="seg" style="margin-top:16px" aria-label="Editions in force">${groups.map(([k,label]) => `<a class="${k === key ? 'on' : ''}" href="${base}?year=${k}">${label}</a>`).join('')}</nav>
           <p>${warning}</p></div><section class="section"><h2>${list.length} editions</h2>
           <div class="jgrid">${list.map(x => `<a class="jcard" href="${base}/${x.id}?year=${key}"><h3>${esc(title(x))}</h3><p>${years(x)}</p><div class="foot">Thorpe · Vol. ${x.volume} <b>Read →</b></div></a>`).join('')}</div></section>`;
         return;

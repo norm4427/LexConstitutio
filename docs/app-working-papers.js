@@ -21,12 +21,12 @@
       const activeTopics = [...tCounts.entries()].sort((a, b) => b[1] - a[1] || (tName.get(a[0]) || a[0]).localeCompare(tName.get(b[0]) || b[0]));
 
       app.innerHTML = `<div class="prose">
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/topics">Topics</a><span>/</span><span>Working papers</span></div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/search">Articles</a><span>/</span><span>Working papers</span></div>
         <h1>New working papers</h1>
-        <p class="lead">Recent constitutional-law preprints on SSRN indexed from OpenAlex (since ${esc(fmtDate(W.from))}). Metadata and links only, tagged with the same topic rules used for journal articles.</p>
+        <p class="lead">Recent constitutional-law preprints on SSRN indexed from OpenAlex (since ${esc(fmtDate(W.from))}). Metadata and links only, tagged with the same topic rules used for journal articles.</p>${C.articleTabs ? C.articleTabs('working') : ''}
         <div class="em-tiles" style="margin:1rem 0 1.2rem">
           <div class="em-tile"><b>${fmt(W.papers.length)}</b><span>working papers</span><small>updated ${esc(fmtDate(W.built))}</small></div>
-          <div class="em-tile"><b>${fmt(activeTopics.length)}</b><span>topics covered</span><small>reusing build.ps1 rules</small></div>
+          <div class="em-tile"><b>${fmt(activeTopics.length)}</b><span>topics covered</span><small>same topics as the articles</small></div>
           <div class="em-tile"><b>CC0</b><span>metadata license</span><small>OpenAlex · SSRN</small></div>
         </div>
         <div style="margin:0 0 1rem">

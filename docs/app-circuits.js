@@ -72,7 +72,7 @@
 
   function head(crumbs, title, blurb) {
     return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
-      ${courtSwitch('circuits')}<h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`;
+      ${courtSwitch(/^#\/circuits\/watchlist/.test(location.hash) ? 'watchlist' : 'circuits')}<h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`;
   }
   const caseHref = (court, e) => `#/circuit/${court}/${(e.d || '').slice(0, 4)}/${e.i}`;
   function card(court, e, showCourt) {
