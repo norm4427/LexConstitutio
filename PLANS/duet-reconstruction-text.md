@@ -95,7 +95,13 @@ Raw OCR error rates, for comparison: the 1868 scans needed about 1 correction pe
 - Page images: archive.org's page images open from the PC (`https://archive.org/download/<scan>/page/n<leaf>_w1100.jpg`).
   Checked there on Dec 22: all seven Cooley readings above and "waved their hats" (part 8) are as printed. Part 13 prints
   "previous condition or servitude", a misprint in the Globe, now shown as "or [of] servitude"; the period before "And
-  Congress" is as printed. Part 9 has not been compared with its page images; two slips found by reading were fixed.
+  Congress" is as printed. Part 9 was compared with its page images on Dec 22 from the cloud (archive.org's file servers now open): the
+  seven pages (leaves n609-n615, pp. 498-504) were read again with Tesseract 5.3 column by column, a second OCR
+  independent of archive.org's, and lined up word by word with the text (`scripts/proofread/wdiff.py`). Of 13,363
+  words, 134 places differed in letters; 132 were Tesseract misreadings, checked on the image where they mattered
+  ("lie upon it", "deprive him", "worked"). Two were errors in the text, now fixed: "any lesser estate" (was
+  "less") and Trumbull's broken-off "but——", which had run into Cowan's reply. Every correction made by reading
+  in the first pass agrees with the new OCR. The text now agrees with two independent OCRs of the page images.
 - The rest of each treatise is not in the library; only the passages tied to the Reconstruction Amendments are.
 - Clause history: the seven Cooley and Pomeroy rows in `scripts/reconstruction_history.json` (and the built
   `docs/data/clause-history.js`) now carry `n`, so the 13th-15th Amendment panels show "Cooley (1868) in library" /
