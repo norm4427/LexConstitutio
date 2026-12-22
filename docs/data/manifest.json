@@ -136,16 +136,16 @@
    "name": "opinion-words",
    "what": "Words of opinion search",
    "files": 1306,
-   "records": 718156,
+   "records": 763766,
    "address": "data/optext-words/",
-   "bytes": 4102672
+   "bytes": 4353758
   },
   {
    "name": "opinion-search",
    "what": "Opinion text search",
-   "files": 8663,
-   "records": 120427,
-   "address": "https://opinions.lexconstitutio.com/search/optext-20261222-1506/"
+   "files": 8719,
+   "records": 134743,
+   "address": "https://opinions.lexconstitutio.com/search/optext-20261222-2055/"
   },
   {
    "name": "code-search",

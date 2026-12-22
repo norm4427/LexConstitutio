@@ -36,7 +36,8 @@ Search and assistant accuracy
 7. SHIPPED Dec 22 (`#/coverage`; data/manifest.json lists every collection, and scripts/check_shards.py fails when a file is missing here or on R2). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
-11. ALREADY THERE: the Code pages' "Notes of decisions" tab groups decisions by subsection.
+11. SHIPPED Dec 22 for 42 U.S.C. § 1983, Title VII and 28 U.S.C. § 2254: notes of decisions by issue (scripts/build_issue_notes.py; 165 of 182
+    known cases land under the expected issue). Other sections group by subsection. Next sections: Voting Rights Act § 2, 5 U.S.C. § 706.
 12. WITH the administrative law thread since Dec 22. Court decisions that set aside a rule, on the rule's history.
 13. SHIPPED Dec 22 (app-code-refs.js: a section's references to its own parts, ranges, "of subsection (a)", and "Limited by" notes; linked
     only when the part exists). Subsection links and ranges ("subsections (b) through (d)") checked and fixed across the Code.
