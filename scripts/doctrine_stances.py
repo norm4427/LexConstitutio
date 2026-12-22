@@ -4,7 +4,7 @@ interpretive approach (originalist / living / other).
 
 Inputs: docs/data/doctrines.js (the cases and articles on each page; run build_doctrines.py first), the case's summary as the
 site shows it (supremecourt.gov holding, Oyez description and question; docs/data/scotus.js) and the article's title and
-abstract (docs/data/articles.js). Cases with none of those texts are skipped. Only those texts go to the model.
+abstract (site-data/articles/articles.js). Cases with none of those texts are skipped. Only those texts go to the model.
 
 Mechanical checks before a label is kept (otherwise the item is stored as "none" so it is not asked again):
   - camp must be one of the doctrine's camp ids, method one of originalism / living / other;
@@ -94,7 +94,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     D = load('doctrines')
     S = {c['id']: c for c in load('scotus')['cases']}
-    A = {a['id']: a for a in load('articles')['articles']}
+    A = {a['id']: a for a in load('../../site-data/articles/articles')['articles']}
     cache = json.load(open(CACHE, encoding='utf-8')) if os.path.exists(CACHE) else {}
     jobs = []
     for d in D['d']:

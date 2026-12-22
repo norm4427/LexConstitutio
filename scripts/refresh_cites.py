@@ -76,7 +76,7 @@ def fresh(entry):
 
 def main():
     cache = json.load(open(CACHE, encoding='utf-8')) if os.path.exists(CACHE) else {}
-    path = 'docs/data/articles.js'
+    path = 'site-data/articles/articles.js'
     raw = open(path, encoding='utf-8').read()
     d = json.loads(raw.split('=', 1)[1].rstrip().rstrip(';'))
     arts = sorted(d['articles'], key=lambda a: -(a.get('y') or 0))

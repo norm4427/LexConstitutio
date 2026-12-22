@@ -172,7 +172,7 @@ def main():
         urls['statutes'].append(path)
 
     # articles: title, authors, journal and year only (abstracts belong to their publishers)
-    A = load_js('docs/data/articles.js')
+    A = load_js('site-data/articles/articles.js')
     jname = {j['id']: j['name'] for j in A['journals']}
     for a in A['articles']:
         au = a.get('a') or []

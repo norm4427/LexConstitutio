@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # Builds docs/data/scotus.js, docs/data/lectures.js and docs/data/guide.js from the raw downloads
-# (scotus.sh, youtube.sh, wiki.sh) plus scripts/guide.json and docs/data/articles.js.
+# (scotus.sh, youtube.sh, wiki.sh) plus scripts/guide.json and site-data/articles/articles.js.
 # Usage: perl scripts/build_extras.pl   (run from the project root, after build.ps1)
 use strict; use warnings; use utf8;
 use JSON::PP;
@@ -125,7 +125,7 @@ write_js('docs/data/lectures.js', 'LECTURES', { categories => \@cats, channels =
 
 # ------------------------------------------------------------------ Beginner's guide
 my $guide = decode_json(slurp('scripts/guide.json'));
-my $artJs = slurp('docs/data/articles.js'); $artJs =~ s/^window\.CL_DATA=//; $artJs =~ s/;\s*$//;
+my $artJs = slurp('site-data/articles/articles.js'); $artJs =~ s/^window\.CL_DATA=//; $artJs =~ s/;\s*$//;
 my $arts = decode_json($artJs)->{articles};
 my %caseByName;
 for my $c (@cases) { push @{ $caseByName{norm($c->{n})} }, $c }

@@ -120,7 +120,7 @@ def walk(x, fn, key=None):
 
 def main():
     total = 0
-    for path in sorted(glob.glob('docs/data/*.js')):
+    for path in sorted(glob.glob('docs/data/*.js')) + ['site-data/articles/articles.js']:
         raw = open(path, encoding='utf-8').read()
         m = re.match(r'(window\.[A-Z_0-9]+=)(.*?)(;?\s*)$', raw, re.S)
         if not m:
@@ -165,7 +165,7 @@ def main():
                     cut = body[:ends[-1]] if ends and ends[-1] > 0.5 * len(body) else re.sub(r'\s+\S*$', '', body).rstrip(',;:—– ') + ' …'
                     if cut != bl:
                         b['blurb'] = cut; changed[0] += 1
-        if path.endswith('articles.js'):
+        if path.endswith('/articles.js'):
             for a in data.get('articles', []):
                 for k in ('u', 'pdf', 'oa'):
                     v = re.sub(r'^https?://', '', a.get(k) or '')

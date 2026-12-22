@@ -39,7 +39,7 @@ def api(q, limit=5):
     return None
 
 def main():
-    s = open(os.path.join(ROOT, 'docs/data/articles.js'), encoding='utf-8').read()
+    s = open(os.path.join(ROOT, 'site-data/articles/articles.js'), encoding='utf-8').read()
     arts = json.loads(s[s.index('{'):s.rindex('}') + 1])['articles']
     done = set()
     for fn in os.listdir(OUT):
