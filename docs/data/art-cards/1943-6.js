@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1943-6"]=[{"id":"ndaklr-o3902","t":"A Brief Survey of Court Decisions Construing the North Dakota Bill of Rights","j":"ndaklr","v":19,"i":8}];
+(window.ART_CARDS=window.ART_CARDS||{})["1943-6"]=[{"id":"ndaklr-o3902","t":"A Brief Survey of Court Decisions Construing the North Dakota Bill of Rights","j":"ndaklr","v":19,"i":8},{"id":"tennlr-o1523","t":"Cotton and the Constitution","a":["Robert S. Kessler"],"j":"tennlr","v":10,"i":4}];
