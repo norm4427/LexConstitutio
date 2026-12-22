@@ -1,0 +1,1 @@
+window.CITATOR_PARTS=window.CITATOR_PARTS||{};Object.assign(window.CITATOR_PARTS,{"scdb/1814-014":{"scdb/1924-088":"c"},"scdb/1814-039":{"scdb/1924-088":"c"},"scdb/1814-017":{"2022/22-227":"d","2025/24-345":"d","scdb/1925-166":"m","scdb/1925-210":"m"},"scdb/1814-024":{"scdb/1835-038":"m","scdb/1831-032":"m"},"scdb/1814-026":{"2025/25-365":"d","2002/01-1491":"x"}});

@@ -151,3 +151,5 @@
 .pdf-qbar button:hover { background: var(--bg-sunk); }
 @media (max-width: 600px) { .rp-pick-new .input { font-size: 16px; } .pdf-qbar button, .rp-pick li button { padding: 9px 11px; } }
 @media print { .rp-pick, .pdf-qbar { display: none !important; } }
+
+#rc-more .muted-line { display: block; }

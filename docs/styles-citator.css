@@ -126,3 +126,7 @@
 .lcf-keyp[open] > summary { margin-bottom: 6px; }
 .cit-lab.cc-auth { font-weight: 500; background: transparent; border: 1px solid var(--line); color: var(--ink-3); }
 .cit-lab.cc-auth-same { border-color: var(--accent); color: var(--accent); }
+
+.cit-part { font-weight: 500; background: transparent; border: 1px solid var(--line); }
+.cit-court { width: auto; padding: 3px 28px 3px 8px; font-size: 12.5px; height: auto; }
+.cit-unk { color: var(--ink-3); font-size: 12px; }

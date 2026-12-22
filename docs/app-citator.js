@@ -26,6 +26,11 @@
       .then(() => (window.CITATOR || {}));
   }
 
+  // which opinion of the later decision cites the case: {case id: {citing id: letters}} (scripts/build_citing_parts.py)
+  function loadParts(year) {
+    return loadScript(window.lcUrl(`data/citator-parts/${year}.js`)).catch(() => {}).then(() => window.CITATOR_PARTS || {});
+  }
+
   function loadCsc(year) {
     return data('csc-index', 'CSC_INDEX').catch(() => null).then(ix => ix && (ix.years || []).includes(String(year)) ? loadScript(window.lcUrl(window.LexCore.bulkUrl(`csc/${year}.js`))).catch(() => {}) : null)
       .then(() => (window.CSC || {}));
@@ -71,6 +76,10 @@
   const BANDS = [['x', 'In depth', '4 or more sentences', r => r[2] >= 4], ['d', 'Discussed', '2 or 3 sentences', r => r[2] >= 2 && r[2] < 4], ['m', 'Mentioned', '1 sentence', r => r[2] < 2]];
   // treatment groups for the filter: negative (overruling, limiting, questioning language), distinguished, followed, cited
   const TGROUPS = [['neg', 'Negative', r => 'olq'.includes(r[3])], ['d', 'Distinguished', r => r[3] === 'd'], ['f', 'Followed', r => r[3] === 'f'], ['c', 'Cited', r => r[3] === 'c']];
+  // where the citation is, for Supreme Court decisions: letters m, c, d, x (partly concurring, partly dissenting); '' when not known
+  const PARTS = [['m', 'Opinion of the Court', 'The opinion of the Court or a plurality cites it'], ['c', 'Concurrence', 'A concurring opinion cites it'], ['d', 'Dissent', 'A dissenting opinion cites it']];
+  const inPart = (r, k) => { const v = r[8] || ''; return v.includes(k) || (k !== 'm' && v.includes('x')); };
+  const partLabel = r => { const v = r[8] || ''; return !v || v.includes('m') ? '' : v === 'c' ? 'In a concurrence only' : v === 'd' ? 'In a dissent only' : 'In separate opinions only'; };
   const fold = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
   // st: { sort, tr: Set of treatment groups, band: Set of depth bands, from, to, q }
@@ -79,6 +88,8 @@
     return rows.filter(r => {
       if (st.tr.size && !TGROUPS.some(([k, , f]) => st.tr.has(k) && f(r))) return false;
       if (st.band.size && !BANDS.some(([k, , , f]) => st.band.has(k) && f(r))) return false;
+      if (st.part && st.part.size && !PARTS.some(([k]) => st.part.has(k) && inPart(r, k))) return false;
+      if (st.court && r[9] !== st.court) return false;
       if (st.from && r[1] < st.from) return false;
       if (st.to && r[1] > st.to) return false;
       if (words.length) { const hay = fold(r[5] + ' ' + (r[4] || '')); if (!words.every(w => hay.includes(w))) return false; }
@@ -86,12 +97,12 @@
     });
   }
 
-  // unified rows: [key, year, depth, label, passage, name, cite line, href]
-  function scRows(rec, byId) {
-    return ((rec && rec.l) || []).filter(r => byId.has(r[0])).map(r => { const k = byId.get(r[0]); return [r[0], r[1], r[2], r[3], r[4], k.n, `${k.cit || ''}${r[1] ? ` (${r[1]})` : ''}`, `#/case/${r[0]}`]; });
+  // unified rows: [key, year, depth, label, passage, name, cite line, href, parts, court]
+  function scRows(rec, byId, P) {
+    return ((rec && rec.l) || []).filter(r => byId.has(r[0])).map(r => { const k = byId.get(r[0]); return [r[0], r[1], r[2], r[3], r[4], k.n, `${k.cit || ''}${r[1] ? ` (${r[1]})` : ''}`, `#/case/${r[0]}`, (P && P[r[0]]) || '', 'scotus']; });
   }
   function caRows(cr) {
-    return ((cr && cr.l) || []).map(r => [r[0] + '/' + r[2], r[1], r[3], r[4], r[5], r[6], `${r[7] ? r[7] + ' ' : ''}(${CIRCUIT_NAMES[r[0]] || r[0]} ${r[1]})`, `#/circuit/${r[0]}/${r[1]}/${r[2]}`]);
+    return ((cr && cr.l) || []).map(r => [r[0] + '/' + r[2], r[1], r[3], r[4], r[5], r[6], `${r[7] ? r[7] + ' ' : ''}(${CIRCUIT_NAMES[r[0]] || r[0]} ${r[1]})`, `#/circuit/${r[0]}/${r[1]}/${r[2]}`, '', r[0]]);
   }
   const CA_LABELS = Object.assign({}, LABELS, { f: 'Followed or applied', q: 'Possibly questioned (AI-checked)', l: 'Possibly limited (AI-checked)' });
 
@@ -105,7 +116,7 @@
   }
   function citingHtml(c, rec, cr, byId, st) {
     const ca = st.scope === 'ca';
-    const rows = ca ? caRows(cr) : scRows(rec, byId);
+    const rows = ca ? caRows(cr) : scRows(rec, byId, st.parts);
     const nSc = scRows(rec, byId).length, nCa = cr ? cr.n : 0;
     if (!nSc && !nCa) return '';
     const L = ca ? CA_LABELS : LABELS;
@@ -113,9 +124,11 @@
     const cmp = sort === 'date' ? (a, b) => b[1] - a[1] || b[2] - a[2] : sort === 'old' ? (a, b) => a[1] - b[1] || b[2] - a[2] : (a, b) => b[2] - a[2] || b[1] - a[1];
     const shown = filterRows(rows, byId, st).sort(cmp);
     const btn = (k, l) => `<button type="button" data-sort="${k}" class="${sort === k ? 'on' : ''}">${l}</button>`;
-    const chip = (grp, k, l, n, title) => `<button type="button" data-${grp}="${k}" class="${(grp === 'tr' ? st.tr : st.band).has(k) ? 'on' : ''}"${title ? ` title="${esc(title)}"` : ''}${n ? '' : ' disabled'}>${l} <small>${n}</small></button>`;
+    const chip = (grp, k, l, n, title) => `<button type="button" data-${grp}="${k}" class="${st[grp].has(k) ? 'on' : ''}"${title ? ` title="${esc(title)}"` : ''}${n ? '' : ' disabled'}>${l} <small>${n}</small></button>`;
     const years = rows.map(r => r[1]).filter(Boolean), y0 = years.length ? Math.min(...years) : '', y1 = years.length ? Math.max(...years) : '';
-    const filtered = st.tr.size || st.band.size || st.from || st.to || st.q;
+    const known = ca ? 0 : rows.filter(r => r[8]).length;
+    const courts = !ca ? [] : Object.keys(CIRCUIT_NAMES).map(k => [k, rows.filter(r => r[9] === k).length]).filter(x => x[1]);
+    const filtered = st.tr.size || st.band.size || st.part.size || st.court || st.from || st.to || st.q;
     const scope = nCa ? `<div class="seg cit-scope" role="group" aria-label="Citing court"><button type="button" data-scope="sc" class="${ca ? '' : 'on'}"${nSc ? '' : ' disabled'}>Supreme Court <small>${fmt(rec ? rec.n : 0)}</small></button><button type="button" data-scope="ca" class="${ca ? 'on' : ''}">Courts of appeals <small>${fmt(nCa)}</small></button></div>` : '';
     const tcount = ca && cr.t ? ['f', 'd', 'q', 'l'].filter(k => cr.t[k]).map(k => `${fmt(cr.t[k])} ${L[k].replace(/ \(AI-checked\)$/, '').toLowerCase()}`).join(', ') : '';
     const intro = ca
@@ -126,6 +139,8 @@
       <div class="cit-filters" role="group" aria-label="Filter the citing decisions">
         <div class="cit-sort"><span>Treatment</span>${TGROUPS.map(([k, l, f]) => chip('tr', k, l, rows.filter(f).length)).join('')}</div>
         <div class="cit-sort"><span>Depth</span>${BANDS.map(([k, l, t, f]) => chip('band', k, l, rows.filter(f).length, t)).join('')}</div>
+        ${!ca && known ? `<div class="cit-sort"><span>Cited in</span>${PARTS.map(([k, l, t]) => chip('part', k, l, rows.filter(r => inPart(r, k)).length, t)).join('')}${known < rows.length ? `<small class="cit-unk">not known for ${fmt(rows.length - known)}</small>` : ''}</div>` : ''}
+        ${ca && courts.length > 1 ? `<div class="cit-sort"><span>Court</span><select class="select cit-court" data-court aria-label="Court"><option value="">All courts</option>${courts.map(([k, n]) => `<option value="${k}"${st.court === k ? ' selected' : ''}>${esc(CIRCUIT_NAMES[k] || k)} (${fmt(n)})</option>`).join('')}</select></div>` : ''}
         <div class="cit-sort cit-range"><span>Years</span><input type="number" inputmode="numeric" class="input" data-yr="from" min="${y0}" max="${y1}" placeholder="${y0}" value="${st.from || ''}" aria-label="From year"><span>to</span><input type="number" inputmode="numeric" class="input" data-yr="to" min="${y0}" max="${y1}" placeholder="${y1}" value="${st.to || ''}" aria-label="To year">
           <input type="search" class="input cit-q" data-q placeholder="Words in the case name or passage" value="${esc(st.q || '')}" aria-label="Words in the case name or passage"></div>
       </div>
@@ -135,17 +150,17 @@
       <p class="cit-count" role="status">${filtered ? `${fmt(shown.length)} of ${fmt(rows.length)} listed decisions match. <button type="button" class="linklike" data-clear>Clear filters</button>` : ''}</p>
       <ul class="cit-list">${shown.map(r => {
         const band = BANDS.find(b => b[3](r));
-        return `<li class="cit-row"><div class="cit-row-h"><a class="t" href="${esc(r[7])}">${esc(r[5])}</a> <span class="cit-cite">${esc(r[6])}</span><span class="cit-lab cit-l-${r[3]}">${L[r[3]]}</span><span class="cit-dp cit-band-${band[0]}" title="${esc(band[2])} mention this case"><i aria-hidden="true"></i>${band[1]} · ${r[2]} mention${r[2] === 1 ? '' : 's'}</span></div>${r[4] ? `<details class="cit-det"><summary>Show passage</summary>${quote(r[4])}</details>` : ''}</li>`;
+        return `<li class="cit-row"><div class="cit-row-h"><a class="t" href="${esc(r[7])}">${esc(r[5])}</a> <span class="cit-cite">${esc(r[6])}</span><span class="cit-lab cit-l-${r[3]}">${L[r[3]]}</span>${partLabel(r) ? `<span class="cit-lab cit-part">${partLabel(r)}</span>` : ''}<span class="cit-dp cit-band-${band[0]}" title="${esc(band[2])} mention this case"><i aria-hidden="true"></i>${band[1]} · ${r[2]} mention${r[2] === 1 ? '' : 's'}</span></div>${r[4] ? `<details class="cit-det"><summary>Show passage</summary>${quote(r[4])}</details>` : ''}</li>`;
       }).join('')}</ul>${coverNote(ca)}${ca ? '<p class="attrib">Courts of appeals opinions: public-domain federal opinions. Treatment labels are automated.</p>' : ''}`;
   }
 
   const cleanIssue = s => String(s || '').replace(/\s+Note:\s*prior to.*$/i, '').trim();
   function citingCsv(c, rec, cr, byId, st) {
     const ca = st.scope === 'ca', L = ca ? CA_LABELS : LABELS;
-    const rows = filterRows(ca ? caRows(cr) : scRows(rec, byId), byId, st);
+    const rows = filterRows(ca ? caRows(cr) : scRows(rec, byId, st.parts), byId, st);
     const cell = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v == null ? '' : v);
-    return '﻿citing case,citation,year,treatment,sentences mentioning,depth,passage\n' + rows.map(r =>
-      [r[5], r[6], r[1], L[r[3]], r[2], BANDS.find(b => b[3](r))[1], r[4] || ''].map(cell).join(',')).join('\n') + '\n';
+    return '﻿citing case,citation,year,treatment,cited in,sentences mentioning,depth,passage\n' + rows.map(r =>
+      [r[5], r[6], r[1], L[r[3]], PARTS.filter(([k]) => inPart(r, k)).map(x => x[1]).join('; '), r[2], BANDS.find(b => b[3](r))[1], r[4] || ''].map(cell).join(',')).join('\n') + '\n';
   }
 
   // Grid view (Shepard's Grid View, Graphical KeyCite): citing decisions by court and decade. Supreme Court rows come from
@@ -191,7 +206,7 @@
       const el = get('case-issues'); if (el && alive()) el.innerHTML = issuesHtml(c, null, topicById);
     });
     if (!year) return;
-    Promise.all([loadCitator(year), data('overruled', 'OVERRULED').catch(() => null), loadCsc(year).catch(() => ({}))]).then(([CT, O, CSC]) => {
+    Promise.all([loadCitator(year), data('overruled', 'OVERRULED').catch(() => null), loadCsc(year).catch(() => ({})), loadParts(year)]).then(([CT, O, CSC, PT]) => {
       if (!alive()) return;
       const rec = CT[c.id] || null;
       const fl = get('case-citator');
@@ -204,7 +219,7 @@
       const cr = (CSC && CSC[c.id]) || null;
       if (el && (rec || cr)) {
         const hasSc = !!(rec && rec.l && rec.l.some(r => byId.has(r[0])));
-        const st = { sort: 'depth', tr: new Set(), band: new Set(), from: 0, to: 0, q: '', view: '', scope: hasSc ? 'sc' : 'ca' };
+        const st = { sort: 'depth', tr: new Set(), band: new Set(), part: new Set(), court: '', parts: PT[c.id] || null, from: 0, to: 0, q: '', view: '', scope: hasSc ? 'sc' : 'ca' };
         let circ = null;
         const drawGrid = () => {
           const box = el.querySelector('.cit-grid-box');
@@ -216,15 +231,17 @@
         const draw = keepFocus => {
           const focus = keepFocus && document.activeElement && el.contains(document.activeElement) ? [document.activeElement.dataset.yr || (document.activeElement.hasAttribute('data-q') ? 'q' : ''), document.activeElement.selectionStart] : null;
           el.innerHTML = citingHtml(c, rec, cr, byId, st);
-          el.querySelectorAll('[data-scope]').forEach(x => x.addEventListener('click', () => { if (st.scope === x.dataset.scope) return; st.scope = x.dataset.scope; st.tr.clear(); st.band.clear(); st.from = st.to = 0; draw(); }));
+          el.querySelectorAll('[data-scope]').forEach(x => x.addEventListener('click', () => { if (st.scope === x.dataset.scope) return; st.scope = x.dataset.scope; st.tr.clear(); st.band.clear(); st.part.clear(); st.court = ''; st.from = st.to = 0; draw(); }));
           el.querySelectorAll('[data-sort]').forEach(x => x.addEventListener('click', () => { st.sort = x.dataset.sort; draw(); }));
           el.querySelectorAll('[data-tr]').forEach(x => x.addEventListener('click', () => { const k = x.dataset.tr; st.tr.has(k) ? st.tr.delete(k) : st.tr.add(k); draw(); }));
           el.querySelectorAll('[data-band]').forEach(x => x.addEventListener('click', () => { const k = x.dataset.band; st.band.has(k) ? st.band.delete(k) : st.band.add(k); draw(); }));
+          el.querySelectorAll('[data-part]').forEach(x => x.addEventListener('click', () => { const k = x.dataset.part; st.part.has(k) ? st.part.delete(k) : st.part.add(k); draw(); }));
+          const crt = el.querySelector('[data-court]'); if (crt) crt.addEventListener('change', () => { st.court = crt.value; draw(); });
           el.querySelectorAll('[data-yr]').forEach(x => x.addEventListener('change', () => { st[x.dataset.yr] = parseInt(x.value, 10) || 0; draw(true); }));
           const q = el.querySelector('[data-q]');
           if (q) { let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { st.q = q.value; draw(true); }, 200); }); }
           const clr = el.querySelector('[data-clear]');
-          if (clr) clr.addEventListener('click', () => { st.tr.clear(); st.band.clear(); st.from = st.to = 0; st.q = ''; draw(); });
+          if (clr) clr.addEventListener('click', () => { st.tr.clear(); st.band.clear(); st.part.clear(); st.court = ''; st.from = st.to = 0; st.q = ''; draw(); });
           const vw = el.querySelector('[data-view]'); if (vw) vw.addEventListener('click', () => { st.view = st.view === 'grid' ? '' : 'grid'; draw(); });
           const cv = el.querySelector('[data-csv]'); if (cv) cv.addEventListener('click', () => {
             const a = document.createElement('a');
