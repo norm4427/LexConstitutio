@@ -645,11 +645,14 @@ def smart_title(s):
     roman = re.compile(r'^(?=[ivxlc]+\W*$)(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})\W*$')
 
     def cap(x):      # first letter, letters after a hyphen and initials: "Hayes-Tilden", "B.K. Bruce", '"Negro'
-        return x if re.match(r'^\d', x) else re.sub(r'^([^a-z]*)([a-z])|(?<=[-.])([a-z])', lambda m: (m.group(1) or '') + (m.group(2) or m.group(3)).upper(), x)
+        return x if re.match(r'^\d', x) or x in ('v.', 'vs.', 'et', 'al', 'al.') else re.sub(r'^([^a-z]*)([a-z])|(?<=[-.—])([a-z])', lambda m: (m.group(1) or '') + (m.group(2) or m.group(3)).upper(), x)
     out = []
     for i, x in enumerate(w):
         after_break = i and re.search(r'[:.!?—]$', w[i - 1]) and ((roman.match(w[i - 1]) and x not in ('and', 'or', 'to')) or not re.fullmatch(r'(?:[a-z]\.)+|mr\.|st\.|no\.|vol\.', w[i - 1]))
-        out.append(x.upper() if roman.match(x) else x if i and x in small and not after_break and not x.startswith('(') else cap(x))
+        if x == 'v.' and i and w[i - 1] not in ('chapter', 'article', 'book', 'part', 'volume', 'section', 'title', 'appendix', 'lecture', 'no.'):
+            out.append(x)      # "Marbury v. Madison"
+            continue
+        out.append(x.upper() if roman.match(x) or (i and w[i - 1] in ('appendix', 'exhibit') and len(x.rstrip(':.')) == 1) else x if i and x in small and not after_break and not x.startswith('(') else cap(x))
     return ' '.join(out)
 
 
@@ -802,26 +805,74 @@ def drop_elements(h, tag, cls):
         h = h[:m.start()] + h[i:]
 
 
-def gutenberg_blocks(h):
+def drop_inline_notes(h):
+    """Remove footnotes printed inside the text, "[Footnote: ... [see] ...]", brackets within them included."""
+    out, i = [], 0
+    for m in re.finditer(r'\[Footnote\b', h):
+        if m.start() < i:
+            continue
+        depth, j = 0, m.start()
+        while j < len(h):
+            depth += (h[j] == '[') - (h[j] == ']')
+            j += 1
+            if not depth:
+                break
+        if depth or j - m.start() > 8000:      # never closed: leave the text alone
+            continue
+        out.append(h[i:m.start()])
+        i = j
+    return ''.join(out) + h[i:]
+
+
+NOTE_DIGIT = re.compile(r'(?<=[a-z][.,;:?!)"”’\'])\d{1,2}(?=\s|$)|(?<=[a-z]{3})\d{1,2}(?=[\s.,;]|$)')
+
+
+def drop_note_digits(blocks):
+    """The note numbers left in the text ("the aforesaid,2 and"), and the notes themselves ("1B. P. Poore, The Federal ...")."""
+    out = []
+    for k, t in blocks:
+        if k == 'p' and re.match(r'\d{1,2} ?[A-Z“"\'(](?!\w*day\b)', t) and not re.match(r'\d{1,2} (?:[A-Z][a-z]+ )?\d', t):
+            continue
+        t = NOTE_DIGIT.sub('', t) if k == 'p' else re.sub(r'(?<=[A-Za-z.,"”\]])\d{1,2}$', '', t)
+        out.append([k, t])
+    return out
+
+
+def table_lines(m):
+    """A table as paragraphs, one per row, cells joined by a middle dot; a table that only lays out the page is unwrapped."""
+    t = m.group(0)
+    if len(re.findall(r'<(?:p|h[1-6])\b', t, re.I)) >= 20:
+        return re.sub(r'</?(?:table|tbody|thead|tr|t[dh])\b[^>]*>', ' ', t, flags=re.I)
+    rows = []
+    for row in re.findall(r'<tr\b[^>]*>(.*?)(?=<tr\b|</tr>|</table>|$)', t, re.S | re.I):
+        cells = [clean(c) for c in re.findall(r'<t[dh]\b[^>]*>(.*?)(?=<t[dh]\b|</t[dh]>|$)', row, re.S | re.I)]
+        rows.append(' · '.join(c for c in cells if c))
+    return ''.join(f'<p>{html.escape(x)}</p>' for x in rows if x)
+
+
+def gutenberg_blocks(h, tables=False):
     a = re.search(r'\*\*\* ?START OF TH[^*]*\*\*\*', h)
     z = re.search(r'\*\*\* ?END OF TH[^*]*\*\*\*', h)
     h = h[a.end() if a else 0: z.start() if z else len(h)]
     h = re.sub(r'<(style|script)[^>]*>.*?</\1>', '', h, flags=re.S | re.I)
-    h = re.sub(r'<table[^>]*>.*?</table>', '', h, flags=re.S | re.I)
+    h = re.sub(r'<table[^>]*>.*?</table>', table_lines if tables else '', h, flags=re.S | re.I)
     for tag in ('div', 'p', 'span'):
         h = drop_elements(h, tag, 'footnotes?|pagenum|pageno|tei-pb|toc|transnote|tnotes?|figcenter|caption|blockquot-toc')
     h = re.sub(r'<a\b[^>]*(?:fnanchor|#Footnote|#FN|#fn|#note_)[^>]*>.*?</a>', '', h, flags=re.S | re.I)
-    h = re.sub(r'<br\s*/?>', ' ', h, flags=re.I)
+    # other note markers: a link or superscript that holds only a number, a letter in brackets or a mark
+    h = re.sub(r'<a\b[^>]*href=["\']?#[^>]*>\s*(?:<[^>]+>\s*)*(?:[\[(]?\d{1,4}[\])]?|\[\w{1,3}\]|[*†‡§]+)\s*(?:</[^a][^>]*>\s*)*</a>', '', h, flags=re.S | re.I)
+    h = re.sub(r'<sup\b[^>]*>\s*[\[(]?\d{1,3}[\])]?\s*</sup>', '', h, flags=re.S | re.I)
+    h = drop_inline_notes(re.sub(r'<br\s*/?>', ' ', h, flags=re.I))
     out = []
-    for m in re.finditer(r'<(h[1-4]|p)\b[^>]*>(.*?)</\1>', h, re.S | re.I):
+    for m in re.finditer(r'<(h[1-6]|p)\b[^>]*>(.*?)</\1>', h, re.S | re.I):
         t = clean(m.group(2)).replace('\xad', '').replace('​', '')
         t = re.sub(r'\s*\[(?:Footnote:? ?)?(?:\d+|[a-z])\]', '', t).strip()
         t = re.sub(r'\s*\[Footnote \w{1,3}: [^\]]*\]', '', t).strip()      # a footnote printed inline: [Footnote s: ...]
-        if not t or re.fullmatch(r'[\W\d]{0,4}', t):
+        if not t or re.fullmatch(r'[\W\d]{0,4}|[\W_]+', t) or re.fullmatch(r'\[Illustration[^\]]*\]', t):
             continue
         if re.match(r'^(?:E-text prepared by|Produced by)\b', t):      # the transcribers' credit line
             continue
-        if re.match(r'^The Project Gutenberg e-?Book,? ', t, re.I):      # the eBook's own title line
+        if re.match(r'^(?:End of )?(?:The )?Project Gutenberg(?:’s|\'s| e-?Book,?) ', t, re.I):      # the eBook's own title line
             continue
         out.append([m.group(1).lower(), t])
     return out
@@ -850,9 +901,9 @@ def part_title(t, opt):
     return t
 
 
-def split_long(parts):
+def split_long(parts, even=False):
     """A very long division (Oceana's "Model", 72,000 words) is read in pieces of about 12,000 words, cut at a heading
-    where there is one nearby, otherwise between paragraphs."""
+    where there is one nearby, otherwise between paragraphs. even: the length still to come is shared out again after every cut, so the last piece is not the longest."""
     split = []
     for n, b in parts:
         w = sum(len(x[1].split()) for x in b)
@@ -865,6 +916,9 @@ def split_long(parts):
             xw = len(x[1].split())
             if cur and cw >= target * (0.8 if x[0] == 'h' else 1.0) and len(pieces) < k - 1:
                 pieces.append(cur)
+                if even:
+                    w -= cw
+                    target = w / (k - len(pieces))
                 cur, cw = [], 0
             cur.append(x)
             cw += xw
@@ -897,6 +951,133 @@ def sub_title(name, b):
     return f'{name}: {sub}' + (f' ({date})' if date else '')
 
 
+MONTH = 'January|February|March|April|May|June|July|August|September|October|November|December'
+
+
+def group_label(names, parts):
+    """'March to May 1771: To Arthur Lee, Article Signed "Candidus," and 4 more', from the dates printed under the headings."""
+    dates = []
+    for b in parts:
+        head = ' '.join(x[1][:160] for x in b[1:7])
+        m = re.search(r'\b(%s|Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec)[a-z.]*,?(?: \d{1,2}(?:st|nd|rd|th|d)?)?[.,]* +(1[78]\d\d)\b' % MONTH, head, re.I)
+        if m:
+            dates.append((next(x for x in MONTH.split('|') if x.lower().startswith(m.group(1)[:3].lower())), m.group(2)))
+    seen = list(dict.fromkeys(re.sub(r'\.(?=["”]$)', '', re.sub(r'\[(.*)\]$', r'\1', n)) for n in names))
+    what = seen[0] if len(seen) == 1 else f'{seen[0]} and {seen[1]}' if len(seen) == 2 else f'{seen[0]}, {seen[1]}, and {len(seen) - 2} more'
+    if not dates:
+        return what
+    (m1, y1), (m2, y2) = dates[0], dates[-1]
+    when = f'{m1} {y1}' if (m1, y1) == (m2, y2) else f'{m1} to {m2} {y1}' if y1 == y2 else f'{m1} {y1} to {m2} {y2}'
+    return f'{when}: {what}'
+
+
+def group_small(vparts, size, skip):
+    """Runs of short letters and articles joined into parts of about `size` words, named from their dates and first titles."""
+    out, cur, names, own, w = [], [], [], [], 0
+    def flush():
+        if cur:
+            out.append((group_label(names, own), list(cur)))
+    for n, b in vparts:
+        if SKIP_PART.match(n) or (skip and skip.match(n)):
+            continue
+        bw = sum(len(x[1].split()) for x in b)
+        if cur and w + bw > size * 1.5:
+            flush()
+            cur, names, own, w = [], [], [], 0
+        cur.extend(b)
+        names.append(n)
+        own.append(b)
+        w += bw
+        if w >= size:
+            flush()
+            cur, names, own, w = [], [], [], 0
+    flush()
+    # a date later than the next part's came from a citation, not from the letter itself: leave it off
+    when = lambda n: (lambda m: m and (int(m.group(2)), MONTH.split('|').index(m.group(1))))(re.match(r'(%s)(?: \d{4})?(?: to \w+)? (\d{4})' % MONTH, n))
+    for i in range(len(out) - 1):
+        a, b = when(out[i][0]), when(out[i + 1][0])
+        if a and b and a > b:
+            out[i] = (out[i][0].split(': ', 1)[1], out[i][1])
+    return out
+
+
+DAY_HEAD = re.compile(r'^(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,? (?:evening, )?((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2})\b', re.I)
+
+
+CONGRESS_START = {  # the month and year each session of the first twelve Congresses opened
+    (1, 1): (3, 1789), (1, 2): (1, 1790), (1, 3): (12, 1790), (2, 1): (10, 1791), (2, 2): (11, 1792), (3, 1): (12, 1793), (3, 2): (11, 1794),
+    (4, 1): (12, 1795), (4, 2): (12, 1796), (5, 1): (5, 1797), (5, 2): (11, 1797), (5, 3): (12, 1798), (6, 1): (12, 1799), (6, 2): (11, 1800),
+    (7, 1): (12, 1801), (7, 2): (12, 1802), (8, 1): (10, 1803), (8, 2): (11, 1804), (9, 1): (12, 1805), (9, 2): (12, 1806), (10, 1): (10, 1807),
+    (10, 2): (11, 1808), (11, 1): (5, 1809), (11, 2): (11, 1809), (11, 3): (12, 1810), (12, 1): (11, 1811), (12, 2): (11, 1812)}
+ORDINAL = ['', '1st', '2d', '3d'] + [f'{n}th' for n in range(4, 13)]
+ORDINAL_WORDS = 'first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth'.split()
+
+
+def congress_titles(vparts):
+    """'FIRST CONGRESS.—FIRST SESSION.' -> '1st Congress, 1st Session · House' or '· Senate', from the lines under it."""
+    out, last = [], ''
+    for n, b in vparts:
+        m = re.match(r'(\w+) Congress\W+(\w+) Session', n, re.I)
+        if m:
+            last = '%s Congress, %s Session' % tuple(ORDINAL[ORDINAL_WORDS.index(x.lower()) + 1] for x in m.groups())
+            top = ' '.join(x[1] for x in b[:7] if len(x[1]) < 200)
+            n = last + (' · House' if re.search('HOUSE OF REPRESENTATIVES', top) else ' · Senate')
+        elif last and not re.match('Index', n):
+            n = f'{last} · {n}'
+        out.append((n, b))
+    return out
+
+
+def name_by_days(name, b):
+    """'1st Congress, 1st Session · House (3 of 12)' -> '1st Congress, 1st Session · House: April 21 to May 6, 1789'."""
+    m = re.match(r'(.*?) \(\d+ of \d+\)$', name)
+    days = [d.group(1) for d in (DAY_HEAD.match(t) for k, t in b if k == 'h') if d]
+    c = re.match(r'(\d+)\w+ Congress, (\d+)', name)
+    if not days or not c:
+        return name
+    month, year = CONGRESS_START[int(c.group(1)), int(c.group(2))]
+    ds = [d.title() for d in (days[0], days[-1])]
+    y = [year + (MONTH.split('|').index(d.split()[0]) + 1 < month) for d in ds]
+    when = f'{ds[0]}, {y[0]}' if ds[0] == ds[1] else f'{ds[0]} to {ds[1]}, {y[1]}' if y[0] == y[1] else f'{ds[0]}, {y[0]} to {ds[1]}, {y[1]}'
+    return f'{m.group(1) if m else name}: {when}'
+
+
+def name_dates(name, b, y1, y2):
+    """'Special Messages (2 of 3)' -> 'Special Messages (January to April 1802)', from the dates printed between y1 and y2 on
+    the short lines of the part (the date and place of each message)."""
+    found = []
+    for _, t in b:
+        if len(t) < 120:
+            found += [(m, int(y)) for m, y in re.findall(r'\b(%s) \d{1,2}, (1[78]\d\d)\b' % MONTH, t, re.I) if y1 <= int(y) <= y2]
+        # "Given under my hand ... this 22d day of April, A.D. 1793"
+        found += [(m, int(y)) for m, y in re.findall(r'^(?:Done|Given|In (?:testimony|witness)|By the President|\[SEAL).*\bday of (%s),?[^.]{0,40}?(?:A\. ?D\. ?)?(1[78]\d\d)\b' % MONTH, t, re.I) if y1 <= int(y) <= y2]
+    if not found or re.search('Impeachment', name):
+        return name
+    key = lambda d: (d[1], MONTH.lower().split('|').index(d[0].lower()))
+    (m1, a), (m2, z) = min(found, key=key), max(found, key=key)
+    m1, m2 = m1.title(), m2.title()
+    when = f'{m1} {a}' if (m1, a) == (m2, z) else f'{m1} to {m2} {a}' if a == z else f'{m1} {a} to {m2} {z}'
+    return f"{re.sub(r' [(][0-9]+ of [0-9]+[)]$', '', name)} ({when})"
+
+
+def cut_at(blocks, marks):
+    """[(regex, part title)]: a part opens at the first block after the last one that matches; what precedes the first is left
+    out. A title of None ends the book there."""
+    parts, i = [], 0
+    for pat, title in marks:
+        j = next((k for k in range(i, len(blocks)) if re.match(pat, blocks[k][1])), None)
+        if j is None:
+            raise RuntimeError(f'no block matches {pat!r}')
+        if parts:
+            parts[-1][1].extend(blocks[i:j])
+        if title is None:
+            return parts
+        parts.append((title, [['h', blocks[j][1]] if blocks[j][0] != 'p' or len(blocks[j][1]) < 90 else ['p', blocks[j][1]]]))
+        i = j + 1
+    parts[-1][1].extend(blocks[i:])
+    return parts
+
+
 def build_gutenberg(bid, title, author, year, nums, corner, opt):
     """opt: title_re (part title = its first group), smart (title-case every part title), invert_name, rename
     ({part title: new title}), nosplit_re (split-level headings that stay inside the part: "Mr. Lincoln's Rejoinder"),
@@ -909,7 +1090,11 @@ def build_gutenberg(bid, title, author, year, nums, corner, opt):
     kept), book_re (part titles that name a book: they prefix the parts that follow, "Book II · Chapter III"), sub_title
     (a bare "Chapter IV" takes the subtitle printed under it), resplit ({part-title regex: heading level}: such a part
     is split again at that level, "Magna Carta · Chapter Thirty-Nine"), head_text (a head_re paragraph is shown as its part
-    title: an editor's label such as "State of the Union Address George Washington ..."), vol_opt ({volume number: options for that eBook only})."""
+    title: an editor's label such as "State of the Union Address George Washington ..."), marks (the parts given one by one, see cut_at), note_digits (strip
+    note numbers left bare in the text), text_sub ([(regex, replacement)] for a transcription's own slips), tables (rows of a table
+    become lines of text), even (see split_long), congress and name_by_days (Benton's debates), name_dates ((first, last year):
+    see name_dates), min_part (a part shorter than this
+    many words joins the next; 120), vol_opt ({volume number: options for that eBook only})."""
     parts = []
     for v, num in enumerate(nums, 1):
         vo = dict(opt, **opt.get('vol_opt', {}).get(v, {}))
@@ -917,13 +1102,23 @@ def build_gutenberg(bid, title, author, year, nums, corner, opt):
         drop = re.compile(vo['drop_re'], re.I) if vo.get('drop_re') else None
         skip = re.compile(vo['skip_re'], re.I) if vo.get('skip_re') else None
         heads = re.compile(vo['head_re']) if vo.get('head_re') else None
-        blocks = gutenberg_blocks(gutenberg_html(num))
+        blocks = gutenberg_blocks(gutenberg_html(num), vo.get('tables'))
+        if vo.get('note_digits'):
+            blocks = drop_note_digits(blocks)
+        for pat, rep in vo.get('text_sub', []):
+            blocks = [[k, t] for k, t in ((k, re.sub(pat, rep, t).strip()) for k, t in blocks) if t]
+        if vo.get('marks'):
+            prefix = vo['vol_labels'][v - 1] + ' · ' if vo.get('vol_labels') and vo['vol_labels'][v - 1] else ''
+            parts.extend((prefix + n, [['p' if k == 'p' else 'h', t] for k, t in b]) for n, b in cut_at(blocks, vo['marks']))
+            continue
         levels = [x[0] for x in blocks if x[0] != 'p' and not (nosplit and nosplit.match(x[1]))]
         # split at the highest heading level used at least three times (h1 is usually only the title page)
         split = vo.get('split') or next((l for l in ('h1', 'h2', 'h3', 'h4') if levels.count(l) >= 3), None)
         if heads:
             blocks = [[split, part_title(t, vo) if vo.get('head_text') else t] if k == 'p' and heads.match(t) else [k, t] for k, t in blocks]
-        cur, name, vparts, dropping = [], 'Front matter', [], None
+        for pat, lvl in vo.get('h_to', {}).items():
+            blocks = [[lvl, t] if k != 'p' and re.match(pat, t) else [k, t] for k, t in blocks]
+        cur, name, vparts, dropping = [], vo.get('front_title', 'Front matter'), [], None
         for kind, t in blocks:
             if dropping and kind != 'p' and kind <= dropping:
                 dropping = None
@@ -973,6 +1168,8 @@ def build_gutenberg(bid, title, author, year, nums, corner, opt):
             vparts = out
         if vo.get('sub_title'):
             vparts = [(sub_title(n, b), b) for n, b in vparts]
+        if vo.get('group_small'):      # letters and articles too short to be parts of their own: several to a part
+            vparts = group_small(vparts, vo['group_small'], skip)
         bookre = re.compile(vo['book_re'], re.I) if vo.get('book_re') else None
         if bookre:
             book, named = '', []
@@ -983,13 +1180,15 @@ def build_gutenberg(bid, title, author, year, nums, corner, opt):
                     n = f'{book} · {n}'
                 named.append((n, b))
             vparts = named
+        if vo.get('congress'):
+            vparts = congress_titles(vparts)
         merged = []
         for name, b in vparts:
             w = sum(len(x[1].split()) for x in b)
             if SKIP_PART.match(name) or (skip and skip.match(name)) or not b:
                 continue
             # a part that is only headings or a few lines (a "Book I" divider, a half-title) joins the next one
-            if merged and merged[-1][2] < 120:
+            if merged and merged[-1][2] < vo.get('min_part', 120):
                 pn, pb, pw = merged.pop()
                 keep_prev = pn != 'Front matter' and not (bookre and bookre.match(pn))
                 name, b, w = (pn if keep_prev else name), pb + b, pw + w
@@ -1002,12 +1201,26 @@ def build_gutenberg(bid, title, author, year, nums, corner, opt):
         else:
             prefix = f'Vol. {["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][v - 1]} · ' if len(nums) > 1 else ''
         for name, b, w in merged:
+            while b and b[-1][0] != 'p':      # a heading whose text was left out ("NOTES")
+                b = b[:-1]
             if w < 60:
                 continue
             parts.append((prefix + name, [['p' if k == 'p' else 'h', t] for k, t in b]))
     if len(parts) == 1 and parts[0][0] == 'Front matter':      # a single essay or speech: the part is the work
         parts = [(title, parts[0][1])]
-    parts = split_long(parts)
+    parts = split_long(parts, opt.get('even'))
+    if opt.get('name_by_days'):
+        parts = [(name_by_days(n, b), b) for n, b in parts]
+    if opt.get('name_dates'):
+        parts = [(name_dates(n, b, *opt['name_dates']), b) for n, b in parts]
+    if opt.get('number_repeats'):      # "Special Messages" once for every session of Congress: "Special Messages (3)"
+        seen, total = {}, {}
+        for n, _ in parts:
+            total[n] = total.get(n, 0) + 1
+        for i, (n, b) in enumerate(parts):
+            if total[n] > 1:
+                seen[n] = seen.get(n, 0) + 1
+                parts[i] = (f'{n} ({seen[n]})', b)
     src = f'https://www.gutenberg.org/ebooks/{nums[0]}'
     lic = 'Public-domain text from Project Gutenberg (eBook' + ('s ' if len(nums) > 1 else ' ') + ', '.join(f'#{n}' for n in nums) + ')'
     return write_book({'id': bid, 'title': title, 'author': author, 'year': year, 'src': src, 'srcName': 'Project Gutenberg',
@@ -1055,7 +1268,7 @@ def tcp_blocks(div):
         tag = c.tag.replace(TEI, '')
         if tag in ('note', 'pb', 'figure', 'table'):
             continue
-        if tag == 'div':
+        if tag in ('div', 'floatingText', 'body', 'group', 'text'):
             blocks.extend(tcp_blocks(c))
         elif tag in ('opener', 'closer', 'list', 'lg', 'sp'):
             for k in c:
@@ -1070,14 +1283,21 @@ def tcp_blocks(div):
 
 
 def tcp_divs(n, sel):
-    body = tcp_xml(n).find(f'.//{TEI}text/{TEI}body')
+    whole = tcp_xml(n).find(f'{TEI}text')
+    if sel.get('text'):      # a volume that binds several texts
+        whole = whole.findall(f'{TEI}group/{TEI}text')[sel['text'] - 1]
+    body = whole.find(f"{TEI}{sel['zone']}") if sel.get('zone') else whole.find(f'{TEI}body')
+    if body is None:
+        body = whole.find(f'.//{TEI}body')
+    if sel.get('whole'):
+        return [('', body)]
     roots = [body]
     if sel.get('within'):
         w = sel['within']
         roots = [d for d in body.iter(f'{TEI}div') if d.get('type') == w.get('type') and (not w.get('n') or d.get('n') == w['n'])]
     out = []
-    for d in (x for r in roots for x in r.iter(f'{TEI}div')):
-        if sel.get('type') and d.get('type') != sel['type']:
+    for d in (x for r in roots for x in (r.findall(f'{TEI}div') if sel.get('top') else r.iter(f'{TEI}div'))):
+        if sel.get('type') and d.get('type') != sel['type'] or sel.get('n') and d.get('n') != sel['n']:
             continue
         h = d.find(f'{TEI}head')
         head = re.sub(r'\s+', ' ', tcp_text(h)).strip() if h is not None else ''
@@ -1089,7 +1309,8 @@ def tcp_divs(n, sel):
 
 def tidy_head(h):
     """'CHAP. III. Of  Adams  Title to Sovereignty' -> 'Chapter III: Of Adams Title to Sovereignty'"""
-    h = re.sub(r'\s+', ' ', h).strip().rstrip('.')
+    h = re.sub(r'\s+', ' ', h.replace('ſ', 's')).strip().rstrip('.')
+    h = re.sub(r'^SKETCH ([IVX]+)\.\s*', r'Sketch \1: ', h)
     h = re.sub(r'^(?:CHAP|Chap)\.?\s*([IVXLC]+)\.?\s*', r'Chapter \1: ', h)
     h = re.sub(r'^(?:SECTION|SECT|Sect)\.?\s*([IVXLC]+)\.?\s*', r'Section \1: ', h)
     h = re.sub(r'^(Chapter|Section) ([IVXLC]+): (?:INTRODUCTION)?$', r'\1 \2', h)
@@ -1593,11 +1814,11 @@ def build_collection(bid, title, author, year, corner, items):
                 srcs.append(f'Wikisource ({ref})')
     parts = [(n, tidy_blocks(b)) for n, b in parts]
     parts = [(n, b) for n, b in parts if sum(len(x[1].split()) for x in b) >= 60]
-    parts = split_long(parts)
+    parts = split_long(parts, bid in EVEN)
     names = ' and '.join(dict.fromkeys([s.split(' ')[0] + ' (CC0)' if '-TCP' in s else 'Wikisource (CC BY-SA 4.0)' if s.startswith('Wikisource') else s.split(' ')[0] for s in srcs]))
     host = next((s.split(' ')[0] for s in srcs if '-TCP' not in s and not s.startswith('Wikisource')), '')
     meta = {'id': bid, 'title': title, 'author': author, 'year': year, 'corner': corner,
-            'src': 'https://textcreationpartnership.org/tcp-texts/evans-tcp-evans-early-american-imprints/' if 'TCP' in names else 'https://en.wikisource.org/' if 'Wikisource' in names else f'https://{host}/',
+            'src': 'https://textcreationpartnership.org/tcp-texts/' + ('evans-tcp-evans-early-american-imprints/' if 'Evans' in names else 'eebo-tcp-early-english-books-online/') if 'TCP' in names else 'https://en.wikisource.org/' if 'Wikisource' in names else f'https://{host}/',
             'srcName': 'Text Creation Partnership' if 'TCP' in names else 'Wikisource' if 'Wikisource' in names else host,
             'license': f'Public-domain texts; transcriptions from {names}: ' + '; '.join(dict.fromkeys(srcs)) + '. Letters the transcribers could not read are shown as ◊'}
     entry = write_book(meta, parts)
@@ -2142,6 +2363,12 @@ ANNALS = [
     ('annals-1', 'Annals of Congress, Volume I: The First Congress, March 1789–February 1790 (with the Bill of Rights Debates)', 'Joseph Gales (comp.)',
      '1789–1790 (pub. 1834)', 'debatesandproce00galegoog', 1789),
 ]
+
+
+from library_additions import GUTENBERG as MORE_GUTENBERG, COLLECTIONS as MORE_COLLECTIONS      # noqa: E402
+EVEN = {b[0] for b in MORE_COLLECTIONS}      # long parts cut evenly (split_long); older works keep the cuts their links rely on
+GUTENBERG += MORE_GUTENBERG
+COLLECTIONS += MORE_COLLECTIONS
 
 
 def main():
