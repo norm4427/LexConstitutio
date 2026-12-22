@@ -169,9 +169,9 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
    Education, not advice; the owner reads each before it goes live.
    Status: live at #/research-guides since Dec 22 (owner approved all four; PLANS/duet-research-guides.md):
    constitutional suits, appeals and Supreme Court review, exhaustion, preserving issues. More guides only on request.
-5. federal local rules and model jury instructions (M-L, Claude Code: court sites): list official sources and reuse
-   terms, then pilot one district or circuit with effective dates; link only where reuse is unclear. Not Codex's state
-   court rules.
+5. federal local rules and model jury instructions (M per court, Claude Code: court sites): the source list and the
+   Eleventh Circuit pilot are live (Dec 22, PLANS/federal-local-rules.md). Left: more circuits, then the busiest
+   districts, one at a time. Not Codex's state court rules.
 6. where scholars disagree (M-L, Duet): open questions and competing positions, with evidence, from the scholar map,
    trends and doctrine camps. Waits on the owner approving the doctrine camps (sorting is paused for low precision).
 Don't re-add: Boolean syntax, the basic brief checker, citation risk flags, statute and act hubs, state surveys, CRS,
