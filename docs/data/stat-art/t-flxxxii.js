@@ -1,1 +1,1 @@
-window.STAT_ART=window.STAT_ART||{};window.STAT_ART["flxxxii"]={"456.072":[["ct-6eafff25",4,["2","l/nn"]]],"456.073":[["ct-6eafff25",1,[]]]};
+window.STAT_ART=window.STAT_ART||{};window.STAT_ART["flxxxii"]={"456.072":[["wvlr-1924",4,["2","l/nn"]]],"456.073":[["wvlr-1924",1,[]]]};

@@ -138,9 +138,83 @@
     return events.sort((a, b) => key(a).localeCompare(key(b)) || id(a).localeCompare(id(b)));
   }
 
-  const KINDS = [['case', 'Decisions', 'Decision'], ['statute', 'Statutes', 'Statute'], ['article', 'Articles', 'Article'], ['pending', 'Pending', 'Pending']];
-  const kindOf = e => e.article ? 'article' : e.statute ? 'statute' : e.pending ? 'pending' : 'case';
+  const KINDS = [
+    ['draft', 'Drafting', 'Drafting'],
+    ['amend', 'Amendments', 'Amendment'],
+    ['law', 'Early laws', 'Early law'],
+    ['statute', 'Statutes', 'Statute'],
+    ['case', 'Decisions', 'Decision'],
+    ['overrul', 'Overrulings', 'Overruled'],
+    ['test', 'Test changes', 'Test change'],
+    ['split', 'Splits', 'Circuit split'],
+    ['article', 'Articles', 'Article'],
+    ['pending', 'Pending', 'Pending'],
+  ];
+  const EXTRA_SHARD_KINDS = new Set(['draft', 'amend', 'ratif', 'law', 'overrul', 'test', 'split_open', 'split_close']);
+  const kindOf = e => {
+    if (e.article) return 'article';
+    if (e.statute) return 'statute';
+    if (e.pending) return 'pending';
+    if (e.shard) {
+      const sk = e.shard.k;
+      if (sk === 'ratif') return 'amend';
+      if (sk === 'split_open' || sk === 'split_close') return 'split';
+      return sk;
+    }
+    return 'case';
+  };
   const STAGE = { argued: 'Argued', granted: 'Cert granted', petition: 'Petition docketed' };
+
+  function loadTimelineShard(id) {
+    return new Promise((resolve, reject) => {
+      if (typeof document === 'undefined' || !document.head) return reject(new Error('no dom'));
+      window.TIMELINES_D = window.TIMELINES_D || {};
+      const key = 'd:' + id;
+      if (window.TIMELINES_D[key]) return resolve(window.TIMELINES_D[key]);
+      const s = document.createElement('script');
+      s.src = `data/timelines/d/${encodeURIComponent(id)}.js?v=${window.LC_VER || ''}`;
+      s.onload = () => resolve(window.TIMELINES_D[key] || null);
+      s.onerror = () => reject(new Error('no shard'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function artBarsHtml(art, artN) {
+    if (!art || !art.length) return '';
+    const byY = new Map(art);
+    const minY = art[0][0], maxY = art[art.length - 1][0];
+    const span = Math.max(1, maxY - minY + 1);
+    const binSize = span > 120 ? 10 : span > 45 ? 5 : 1;
+    const start = Math.floor(minY / binSize) * binSize;
+    const bins = [];
+    for (let y = start; y <= maxY; y += binSize) {
+      let sum = 0;
+      for (let k = y; k < y + binSize; k++) sum += byY.get(k) || 0;
+      bins.push([y, sum]);
+    }
+    const maxV = Math.max(1, ...bins.map(b => b[1]));
+    const W = 420, H = 96, padL = 32, padR = 10, padT = 8, padB = 22;
+    const iw = W - padL - padR, ih = H - padT - padB;
+    const stepW = iw / bins.length;
+    const bw = Math.max(2, stepW - (bins.length > 35 ? 0.5 : 1.5));
+    const lblEvery = Math.max(1, Math.ceil(bins.length / 6));
+    const minGap = Math.max(2, Math.ceil(lblEvery * 0.7));
+    const rects = bins.map(([y, v], i) => {
+      const h = v ? Math.max(2, Math.round((v / maxV) * ih)) : 0;
+      const x = padL + i * stepW;
+      const range = binSize > 1 ? `${y}–${Math.min(y + binSize - 1, maxY)}` : String(y);
+      const showLbl = i === 0 || i === bins.length - 1 || (i % lblEvery === 0 && i >= minGap && (bins.length - 1 - i) >= minGap);
+      const lbl = showLbl
+        ? `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === bins.length - 1 ? 'end' : 'middle'}" font-size="11" fill="var(--ink-2)" stroke="none">${y}</text>`
+        : '';
+      return (v ? `<rect x="${x.toFixed(1)}" y="${(padT + ih - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h}" rx="1" fill="var(--hue, var(--g))" stroke="none"><title>${range}: ${v} article${v === 1 ? '' : 's'}</title></rect>` : '') + lbl;
+    }).join('');
+    const yTicks = `<text x="${padL - 4}" y="${padT + 9}" text-anchor="end" font-size="11" fill="var(--ink-2)" stroke="none">${maxV}</text>`
+      + `<text x="${padL - 4}" y="${padT + ih}" text-anchor="end" font-size="11" fill="var(--ink-2)" stroke="none">0</text>`;
+    const unit = binSize > 1 ? `${binSize}-year periods` : 'year';
+    return `<figure class="tl-bars"><figcaption><span>Articles indexed by ${unit}</span><small>${fmt(artN)} total (${minY}–${maxY})</small></figcaption>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Articles indexed by year">${yTicks}<line x1="${padL}" y1="${padT + ih}" x2="${W - padR}" y2="${padT + ih}" stroke="var(--line)" stroke-width="1"/>${rects}</svg></figure>`;
+  }
 
   // A compact overview: one lane per kind, a mark per event at its date. Marks are HTML (not a scaled SVG), so labels keep
   // their size on phones. Hover or tap shows the event beside the pointer; a click jumps to it in the list below.
@@ -152,7 +226,7 @@
     const step = [10, 20, 25, 50, 100].find(x => span / x <= 6) || 100;
     const ticks = []; for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
     const x = v => ((v - lo + pad) / (span + 2 * pad) * 100).toFixed(2) + '%';
-    const label = e => e.article ? e.article.t : e.statute ? e.statute[1] : e.pending ? e.pending[1] : e.name;
+    const label = e => e.article ? e.article.t : e.statute ? e.statute[1] : e.pending ? e.pending[1] : e.shard ? e.shard.t : e.name;
     const lanes = kinds.map(([k, name]) => `<div class="dc-lane" data-k="${k}"><span class="dc-lane-n">${name}</span><div class="dc-lane-t">${
       events.map((e, i) => kindOf(e) === k ? `<button type="button" class="dc-mark dc-m-${k}" style="left:${x(yr(e))}" data-i="${i}" aria-label="${esc(label(e))}, ${esc(e.date.slice(0, 4))}"></button>` : '').join('')}</div></div>`).join('');
     return `<div class="dc-overview" aria-label="Timeline overview">${lanes}
@@ -160,16 +234,36 @@
       <div class="dc-tip" role="tooltip" hidden></div></div>`;
   }
 
-  function renderTimeline(body, d, S, O, artById, ST, P) {
+  function renderTimeline(body, d, S, O, artById, ST, P, TL) {
     const events = chronology(d, S, O, artById, ST, P);
+    if (TL && TL.events) {
+      // an overruling already shown under its decision ("changes" from the precedent table) is not listed twice
+      const shown = new Set(events.flatMap(e => (e.changes || []).map(p => `#/case/${p.g[0]}|#/case/${p.o[0]}`)));
+      for (const se of TL.events) {
+        if (!EXTRA_SHARD_KINDS.has(se.k)) continue;
+        if (se.k === 'overrul' && shown.has(`${se.h}|${se.r || ''}`)) continue;
+        events.push({ shard: se, date: se.d || String(se.y) });
+      }
+      const key = e => e.pending ? '9999' + e.date : e.article ? e.date + '-99' : (e.date.length === 4 ? e.date + '-98' : e.date);
+      const id = e => e.cid || (e.article && e.article.id) || (e.statute && e.statute[0]) || (e.pending && e.pending[0]) || (e.shard && (e.shard.h + e.shard.t)) || '';
+      events.sort((a, b) => key(a).localeCompare(key(b)) || id(a).localeCompare(id(b)));
+    }
     const format = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-    const fdate = iso => format.format(new Date(iso));
+    const fdate = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso) ? format.format(new Date(iso)) : iso;
     const cases = new Map(S.cases.map(c => [c.id, c]));
     const count = k => events.filter(e => kindOf(e) === k).length;
     const kinds = KINDS.filter(([k]) => count(k));
     const decisions = count('case');
+    const SHARD_LABEL = { draft: 'Drafting', amend: 'Amendment', ratif: 'Ratification', law: 'Early law', overrul: 'Overruled', test: 'Test change', split_open: 'Circuit split', split_close: 'Split resolved' };
     function row(e, i) {
-      const a = e.article, st = e.statute, pd = e.pending;
+      const a = e.article, st = e.statute, pd = e.pending, sh = e.shard;
+      if (sh) return `<li class="dc-shard dc-${esc(sh.k)}" id="dc-ev-${i}">
+        <time datetime="${esc(e.date)}">${esc(fdate(e.date))} · ${esc(SHARD_LABEL[sh.k] || sh.k)}</time>
+        <div><h2><a href="${esc(sh.h)}">${esc(sh.t)}</a>${sh.ai && /^split/.test(sh.k) ? ' ' + AI_NOTE : ''}</h2>
+          ${sh.m ? `<p class="dc-source">${esc(sh.m)}${sh.ai && !sh.s && !/^split/.test(sh.k) ? ' ' + AI_NOTE : ''}</p>` : ''}
+          ${sh.s ? `<p class="dc-summary">${esc(sh.s)}${sh.ai ? ' ' + AI_NOTE : ''}</p>` : ''}
+          ${sh.r ? `<p class="dc-source">Related: <a href="${esc(sh.r)}">${esc(sh.rt || 'view record')}</a></p>` : ''}
+        </div></li>`;
       if (a) return `<li class="dc-paper" id="dc-ev-${i}">
         <time datetime="${esc(e.date)}">${esc(e.date)} · Article</time>
         <div><h2><a href="#/article/${encodeURIComponent(a.id)}">${esc(a.t)}</a></h2>
@@ -200,17 +294,21 @@
         </div></li>`;
     }
     const n = (k, one, many) => count(k) ? `${count(k)} ${count(k) === 1 ? one : many}` : '';
-    const what = [n('case', 'Supreme Court decision', 'Supreme Court decisions') + (decisions ? (timelines.has(d.id) ? ' in the Court’s own words' : d.parent ? ' from the AI-selected leading cases' : ' from the Guide and leading opinions') : ''),
-      n('statute', 'federal statute the Court construed', 'federal statutes the Court construed'), n('article', 'most cited article', 'most cited articles'),
-      n('pending', 'case pending at the Supreme Court', 'cases pending at the Supreme Court')].filter(Boolean);
+    const what = [n('draft', 'drafting step', 'drafting steps'), n('amend', 'amendment milestone', 'amendment milestones'), n('law', 'early law entry', 'early law entries'),
+      n('case', 'Supreme Court decision', 'Supreme Court decisions') + (decisions ? (timelines.has(d.id) ? ' in the Court’s own words' : d.parent ? ' from the AI-selected leading cases' : ' from the Guide and leading opinions') : ''),
+      n('overrul', 'confirmed overruling', 'confirmed overrulings'), n('test', 'test change', 'test changes'),
+      n('statute', 'federal statute the Court construed', 'federal statutes the Court construed'), n('split', 'circuit split event', 'circuit split events'),
+      n('article', 'most cited article', 'most cited articles'), n('pending', 'case pending at the Supreme Court', 'cases pending at the Supreme Court')].filter(Boolean);
     const lede = (what.length > 1 ? what.slice(0, -1).join(', ') + ' and ' + what[what.length - 1] : what[0] || 'Nothing to show yet') + '. Statutes appear on the day they were enacted, articles at the end of their publication year. Tap a mark to jump to it.';
     const seg = kinds.length > 1 ? `<nav class="seg dc-kinds" aria-label="Show"><a href="#" data-k="" class="on" aria-current="true">All</a>${kinds.map(([k, n]) => `<a href="#" data-k="${k}">${n} · ${count(k)}</a>`).join('')}</nav>` : '';
+    const bars = TL && TL.art && TL.art.length ? artBarsHtml(TL.art, TL.artN || TL.art.reduce((s, x) => s + x[1], 0)) : '';
     body.innerHTML = `<section class="dc-timeline" aria-label="Doctrine timeline">
       <p class="dc-lede">${lede}</p>
+      ${bars}
       ${events.length ? overviewHtml(events, kinds) : ''}
       ${seg}
       <ol role="list">${events.map(row).join('')}</ol>
-      <p class="attrib">Decision dates and opinions from the Supreme Court case index. Oyez descriptions are CC BY-NC. Selected overrulings confirmed in opinion text come from the <a href="#/overruled">precedent table</a> (Constitution Annotated and Wikipedia, CC BY-SA). Statute enactment dates from Congress.gov and Wikipedia; statute–case links from the Supreme Court Database. ${count('pending') ? 'Pending cases from the Supreme Court docket. ' : ''}Article counts from OpenAlex. The timeline is selective and does not establish current law.</p>
+      <p class="attrib">Decision dates and opinions from the Supreme Court case index. Oyez descriptions are CC BY-NC. Selected overrulings confirmed in opinion text come from the <a href="#/overruled">precedent table</a> (Constitution Annotated and Wikipedia, CC BY-SA). Statute enactment dates from Congress.gov and Wikipedia; statute–case links from the Supreme Court Database. ${TL ? 'Drafting history from the founding-era debates; proposed amendments from the National Archives; circuit splits from CourtListener opinions. ' : ''}${count('pending') ? 'Pending cases from the Supreme Court docket. ' : ''}Article counts from OpenAlex. The timeline is selective and does not establish current law.</p>
     </section>`;
     let only = '';
     const draw = () => { body.querySelector('ol').innerHTML = events.map((e, i) => !only || kindOf(e) === only ? row(e, i) : '').join(''); };
@@ -223,7 +321,7 @@
     const ov = body.querySelector('.dc-overview'); if (!ov) return;
     const tip = ov.querySelector('.dc-tip');
     const tipText = e => { const k = kindOf(e); const when = e.article ? e.date : fdate(e.date);
-      const t = e.article ? e.article.t : e.statute ? e.statute[1] : e.pending ? e.pending[1] : e.name;
+      const t = e.article ? e.article.t : e.statute ? e.statute[1] : e.pending ? e.pending[1] : e.shard ? e.shard.t : e.name;
       return `<small>${esc(KINDS.find(x => x[0] === k)[2])} · ${esc(when)}</small><b>${esc(t)}</b>`; };
     const show = (m, cx, cy) => {
       tip.innerHTML = tipText(events[+m.dataset.i]); tip.hidden = false;
@@ -285,9 +383,10 @@
       if (C.follow) C.follow(app.querySelector('.dc-counts'), 'd', d.id, d.name);   // the follow box (app-alerts.js)
       const body = document.getElementById('dc-body');
       if (by === 'timeline') {
-        // pending cases are optional: the timeline draws without them if data/pending.js is missing or fails
+        // pending cases and the merged sharded timeline are optional: renders without them if missing or offline
         const tk = location.hash;
-        loadData('pending', 'PENDING').catch(() => null).then(P => { if (location.hash === tk) renderTimeline(body, d, S, O, artById, ST, P); });
+        Promise.all([loadData('pending', 'PENDING').catch(() => null), loadTimelineShard(d.id).catch(() => null)])
+          .then(([P, TL]) => { if (location.hash === tk) renderTimeline(body, d, S, O, artById, ST, P, TL); });
       }
       else if (by === 'evolution') renderEvolution(body, d, params);
       else if (by === 'arguments') renderArguments(body, d, params);
@@ -301,7 +400,8 @@
           if (location.hash !== tk || !C.articleList().length) return;
           delete C.articleById;
           const map = C.articleById = new Map(C.articleList().map(a => [a.id, a]));
-          if (by === 'timeline') loadData('pending', 'PENDING').catch(() => null).then(P => { if (location.hash === tk) renderTimeline(body, d, S, O, map, ST, P); });
+          if (by === 'timeline') Promise.all([loadData('pending', 'PENDING').catch(() => null), loadTimelineShard(d.id).catch(() => null)])
+            .then(([P, TL]) => { if (location.hash === tk) renderTimeline(body, d, S, O, map, ST, P, TL); });
           else if (by === 'camps') renderCamps(body, D, d, map);
           else if (by === 'method') renderMethod(body, D, d, map);
           else if (!by) renderMaterial(body, D, d, map, params);

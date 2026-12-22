@@ -13,6 +13,129 @@
   const { esc, fmt, hashFor, loadData, fmtDate } = C;
   const open = () => new URLSearchParams(location.hash.split('?')[1] || '').get('c') || '';
   const PSTAGE = { argued: 'Argued', granted: 'Review granted', petition: 'Petition filed' };
+  const TL_KIND = {
+    draft: 'Drafting', amend: 'Amendment', ratif: 'Ratification', law: 'Early laws',
+    statute: 'Statute', case: 'Decision', overrul: 'Overruled', test: 'Test change',
+    split_open: 'Split opened', split_close: 'Split resolved',
+  };
+  const TL_AI = '<span class="dc-ai" title="AI-generated summary; may contain errors.">AI</span>';
+  const isSplit = e => e.k === 'split_open' || e.k === 'split_close';   // the split question is AI-written: label it at the title
+  const MON = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+  const tlDate = e => {
+    const d = e.d || '';
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+    if (m) return `${MON[+m[2]]} ${+m[3]}, ${m[1]}`;
+    return String(e.y || d);
+  };
+
+  function artBarsHtml(art, artN, label) {
+    if (!art || !art.length) return '';
+    const byY = new Map(art);
+    const minY = art[0][0], maxY = art[art.length - 1][0];
+    const span = Math.max(1, maxY - minY + 1);
+    const binSize = span > 120 ? 10 : span > 45 ? 5 : 1;
+    const start = Math.floor(minY / binSize) * binSize;
+    const bins = [];
+    for (let y = start; y <= maxY; y += binSize) {
+      let sum = 0;
+      for (let k = y; k < y + binSize; k++) sum += byY.get(k) || 0;
+      bins.push([y, sum]);
+    }
+    const maxV = Math.max(1, ...bins.map(b => b[1]));
+    const W = 360, H = 92, padL = 28, padR = 8, padT = 8, padB = 22;
+    const iw = W - padL - padR, ih = H - padT - padB;
+    const stepW = iw / bins.length;
+    const bw = Math.max(2, stepW - (bins.length > 35 ? 0.5 : 1.5));
+    const lblEvery = Math.max(1, Math.ceil(bins.length / 5));
+    const minGap = Math.max(2, Math.ceil(lblEvery * 0.7));
+    const rects = bins.map(([y, v], i) => {
+      const h = v ? Math.max(2, Math.round((v / maxV) * ih)) : 0;
+      const x = padL + i * stepW;
+      const range = binSize > 1 ? `${y}–${Math.min(y + binSize - 1, maxY)}` : String(y);
+      const showLbl = i === 0 || i === bins.length - 1 || (i % lblEvery === 0 && i >= minGap && (bins.length - 1 - i) >= minGap);
+      const lbl = showLbl
+        ? `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === bins.length - 1 ? 'end' : 'middle'}" font-size="11" fill="var(--ink-2)" stroke="none">${y}</text>`
+        : '';
+      return (v ? `<rect x="${x.toFixed(1)}" y="${(padT + ih - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h}" rx="1" fill="var(--accent)" stroke="none"><title>${range}: ${v} ${label}${v === 1 ? '' : 's'}</title></rect>` : '') + lbl;
+    }).join('');
+    const yTicks = `<text x="${padL - 4}" y="${padT + 9}" text-anchor="end" font-size="11" fill="var(--ink-2)" stroke="none">${maxV}</text>`
+      + `<text x="${padL - 4}" y="${padT + ih}" text-anchor="end" font-size="11" fill="var(--ink-2)" stroke="none">0</text>`;
+    const unit = binSize > 1 ? `${binSize}-year periods` : 'year';
+    return `<figure class="tl-bars"><figcaption><span>${esc(label === 'article' ? 'Articles' : 'Proposed amendments')} by ${unit}</span><small>${fmt(artN)} total (${minY}–${maxY})</small></figcaption>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)} counts by year">${yTicks}<line x1="${padL}" y1="${padT + ih}" x2="${W - padR}" y2="${padT + ih}" stroke="var(--line)" stroke-width="1"/>${rects}</svg></figure>`;
+  }
+
+  function timelineBody(tl, opt) {
+    if (!tl) return '';
+    const evs = tl.events || [], art = tl.art || [];
+    if (!evs.length && !art.length) return '';
+    const limit = (opt && opt.limit) || 18;
+    const counts = {};
+    for (const e of evs) counts[e.k] = (counts[e.k] || 0) + 1;
+    const kinds = Object.keys(TL_KIND).filter(k => counts[k]);
+    const row = (e, idx) => `<li class="ach-tl-ev ach-tl-${esc(e.k)}" data-k="${esc(e.k)}"${idx >= limit ? ' data-extra="1" hidden' : ''}>
+      <span class="ach-tl-when">${esc(tlDate(e))}</span>
+      <div class="ach-tl-main">
+        <span class="ach-tl-k">${esc(TL_KIND[e.k] || e.k)}</span>
+        <a class="t" href="${esc(e.h)}">${esc(e.t)}</a>${e.ai && isSplit(e) ? ' ' + TL_AI : ''}
+        ${e.r ? `<div class="m">Related: <a href="${esc(e.r)}">${esc(e.rt || 'view record')}</a></div>` : ''}
+        ${e.m ? `<div class="m">${esc(e.m)}${e.ai && !e.s && !isSplit(e) ? ' ' + TL_AI : ''}</div>` : ''}
+        ${e.s ? `<div class="m">${esc(e.s)}${e.ai ? ' ' + TL_AI : ''}</div>` : ''}
+      </div></li>`;
+    const chips = kinds.length > 1
+      ? `<div class="ach-tl-chips" role="group" aria-label="Filter timeline"><button type="button" class="chip on" data-tlk="">All · ${fmt(evs.length)}</button>${kinds.map(k => `<button type="button" class="chip" data-tlk="${k}">${esc(TL_KIND[k])} · ${fmt(counts[k])}</button>`).join('')}</div>`
+      : '';
+    const showAll = evs.length > limit
+      ? `<button type="button" class="btn btn-ghost btn-sm ach-tl-more">Show all ${fmt(evs.length)} events</button>`
+      : '';
+    const years = evs.length ? `${evs[0].y}–${evs[evs.length - 1].y}` : '';
+    return `<section class="ac-sec ach ach-tl" id="acs-timeline">
+      <h4>Timeline${years ? ` <small>${esc(years)}</small>` : ''}</h4>
+      <p class="ac-intro">Drafting, amendments, early laws, leading decisions, overrulings, test changes and circuit splits for this clause, sorted by year.</p>
+      ${art.length ? artBarsHtml(art, tl.artN || art.reduce((a, b) => a + b[1], 0), 'article') : ''}
+      ${chips}
+      ${evs.length ? `<ol class="ach-tl-list">${evs.map(row).join('')}</ol>${showAll}` : ''}
+      <p class="attrib">Sources: Madison’s notes, Elliot’s Debates, Annals of Congress, Senate Journal, Constitution Annotated, NARA Amending America (CC0), early Congress acts, Supreme Court Database, confirmed overrulings, doctrine evolution maps, circuit splits (CourtListener) and OpenAlex article years.</p>
+    </section>`;
+  }
+
+  function loadTimelineShard(id) {
+    return new Promise((resolve, reject) => {
+      if (typeof document === 'undefined' || !document.head) return reject(new Error('no dom'));
+      window.TIMELINES_D = window.TIMELINES_D || {};
+      const key = 'c:' + id;
+      if (window.TIMELINES_D[key]) return resolve(window.TIMELINES_D[key]);
+      const s = document.createElement('script');
+      s.src = `data/timelines/c/${encodeURIComponent(id)}.js?v=${window.LC_VER || ''}`;
+      s.onload = () => resolve(window.TIMELINES_D[key] || null);
+      s.onerror = () => reject(new Error('no shard'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function wireTimeline(sec) {
+    if (!sec) return;
+    let active = '', expanded = false;
+    const sync = () => {
+      const more = sec.querySelector('.ach-tl-more');
+      sec.querySelectorAll('.ach-tl-ev').forEach(li => {
+        const match = !active || li.dataset.k === active;
+        const cap = !active && !expanded && li.dataset.extra === '1';
+        li.hidden = !match || cap;
+      });
+      if (more) more.hidden = !!active || expanded;
+    };
+    sec.addEventListener('click', e => {
+      const btn = e.target.closest('[data-tlk]');
+      if (btn) {
+        active = btn.dataset.tlk;
+        sec.querySelectorAll('[data-tlk]').forEach(b => b.classList.toggle('on', b === btn));
+        sync();
+        return;
+      }
+      if (e.target.closest('.ach-tl-more')) { expanded = true; sync(); }
+    });
+  }
 
   function body(id, X, DI, L, P, A) {
     const r = X.c[id];
@@ -54,22 +177,35 @@
   function mount(id) {
     const opt = (n, g) => loadData(n, g).catch(() => null);
     return Promise.all([loadData('clause-xwalk', 'CLAUSE_XWALK'), opt('doctrines-index', 'DOCTRINES_INDEX'), opt('split-links', 'SPLIT_LINKS'),
-      opt('pending', 'PENDING'), opt('analogues', 'ANALOGUES')]).then(([X, DI, L, P, A]) => {
+      opt('pending', 'PENDING'), opt('analogues', 'ANALOGUES'), loadTimelineShard(id).catch(() => null)]).then(([X, DI, L, P, A, TL]) => {
       const panel = document.getElementById('ac-panel');
-      if (!panel || open() !== id || panel.querySelector('#acs-connected')) return;
-      const html = body(id, X, DI, L, P, A);
-      if (!html) return;
-      // after the scholarship (or the cases), before the drafting history and founding-era material
+      if (!panel || open() !== id) return;
       const before = panel.querySelector('#acs-drafting, #acs-founding, #acs-statutes, #acs-usc');
-      if (before) before.insertAdjacentHTML('beforebegin', html); else panel.insertAdjacentHTML('beforeend', html);
       const nav = panel.querySelector('.ac-nav');
-      if (nav) {
-        const a = document.createElement('a'); a.href = '#'; a.dataset.sec = 'connected'; a.textContent = 'Connected';
-        nav.insertBefore(a, (before && nav.querySelector(`[data-sec="${before.id.slice(4)}"]`)) || null);
-        a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-connected')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      const addNav = (secId, label, beforeEl) => {
+        if (!nav || nav.querySelector(`[data-sec="${secId}"]`)) return;
+        const a = document.createElement('a'); a.href = '#'; a.dataset.sec = secId; a.textContent = label;
+        nav.insertBefore(a, (beforeEl && nav.querySelector(`[data-sec="${beforeEl.id.slice(4)}"]`)) || null);
+        a.addEventListener('click', e => { e.preventDefault(); document.getElementById('acs-' + secId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      };
+      if (!panel.querySelector('#acs-connected')) {
+        const html = body(id, X, DI, L, P, A);
+        if (html) {
+          if (before) before.insertAdjacentHTML('beforebegin', html); else panel.insertAdjacentHTML('beforeend', html);
+          addNav('connected', 'Connected', before);
+        }
+      }
+      if (TL && !panel.querySelector('#acs-timeline')) {
+        const tlHtml = timelineBody(TL);
+        if (tlHtml) {
+          const tlBefore = panel.querySelector('#acs-drafting, #acs-founding, #acs-statutes, #acs-usc');
+          if (tlBefore) tlBefore.insertAdjacentHTML('beforebegin', tlHtml); else panel.insertAdjacentHTML('beforeend', tlHtml);
+          addNav('timeline', 'Timeline', tlBefore);
+          wireTimeline(panel.querySelector('#acs-timeline'));
+        }
       }
     }).catch(() => { /* the panel works without this section */ });
   }
 
-  window.LexClauseHub = { mount, body };
+  window.LexClauseHub = { mount, body, timelineBody, artBarsHtml };
 })();

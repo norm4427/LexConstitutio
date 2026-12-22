@@ -760,6 +760,8 @@
     return `<h2>Related articles</h2><ul class="mini-list rc-rel">${rel.map(([id, t, au, j, y, c, why]) => `<li><a class="t" href="#/article/${encodeURIComponent(id)}">${esc(t)}</a><div class="m">${esc(au || 'Author not listed')} · ${esc(journalById[j]?.name || '')}${y ? ' · ' + y : ''}${c != null ? ' · ' + fmt(c) + ' citations' : ''}</div><div class="m rc-why">${esc(why)}</div></li>`).join('')}</ul>
         <p class="muted-line" style="font-size:12px">Matched from the articles’ footnotes, shared cases, topics and keywords in this index.</p>`;
   }
+  // records replaced under a new id (Dec 21 2026), so old links still open
+  const MOVED_ARTICLES = {'ct-6eafff25': 'wvlr-1924', 'ct-fd2c9e7b': 'bclr-1222', 'ct-4cb132c9': 'gwlr-14045', 'ct-f13a7b88': 'gwlr-14058', 'ct-084a3c13': 'gwlr-14085', 'ct-a2f5edcf': 'bclr-1218', 'ct-3fa1e6e1': 'gwlr-14102', 'ct-1255729b': 'bclr-1217', 'ct-2fd7ef31': 'gwlr-14111', 'ct-676ed4be': 'buflr-515', 'ct-bb7b76a4': 'villlr-1585', 'ct-65caab33': 'arklr-2162', 'ct-e24f30c8': 'bulr-0', 'ct-e89b76f7': 'hastlj-190', 'ct-7f9277dc': 'depaullr-692', 'ct-a12ec05b': 'depaullr-709', 'ct-94e8f018': 'neblr-902', 'ct-a4ccc1b7': 'hastlj-38', 'ct-3545764e': 'neblr-957', 'ct-318c9c81': 'hastlj-184', 'ct-9fb24ec5': 'depaullr-589'};
   function viewArticle(id, pre) {
     const a = pre || byId.get(id);
     if (!a) return viewNotFound();
@@ -5346,6 +5348,7 @@
     const y = window.scrollY;
     keepScrollOnce = false; lastRoute = { path, params };
     const seg = path.split('/');
+    if (seg[0] === 'article' && MOVED_ARTICLES[seg[1]]) { location.replace('#/article/' + MOVED_ARTICLES[seg[1]]); return; }
     routeToken++;
     const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'scotus', finder: 'scotus', 'state-courts': 'scotus', 'state-court': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved', write: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
