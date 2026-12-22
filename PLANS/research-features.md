@@ -41,7 +41,7 @@ Statutes and agencies
     only when the part exists). Subsection links and ranges ("subsections (b) through (d)") checked and fixed across the Code.
 
 Connections
-14. MOSTLY THERE: split, circuit and doctrine pages list their cases, statutes and doctrines themselves. Left: what a CRS report cites, on its page.
+14. DONE (Dec 22): split, circuit and doctrine pages list their cases, statutes and doctrines themselves; each CRS report page lists the Supreme Court cases it cites (docs/data/crs-cases.js, from build_connected.py).
 15. WITH the administrative law thread since Dec 22. Agency decisions (GAO, immigration, labor) as sources in the panel and on Code sections.
 16. SHIPPED Dec 22 (Citations tab). "Cases cited together with this one", ranked so that famous cases don't drown the rest.
 17. SHIPPED Dec 22 for the 2,437 most-cited Code sections, clauses and doctrines (left: regulations). Hover previews for statutes, regulations, clauses and splits, as cases have now.
@@ -69,7 +69,7 @@ Check a brief
 
 Speed
 31. SHIPPED Dec 22 (alerts on still load the full list; case pages also load 1.2 MB less). Research assistant, projects and research alerts without the full article list.
-32. Justice pages, network and games without the full case list.
+32. DONE (Dec 22) for justice pages, the docket, the network, issue lists and the statutes list (scotus-lite.js). Guide topics, single statute pages and the games still need the full list, for its summaries.
 33. **Done Dec 22:** a size budget test (`tests/page-size.cjs`), so a page that grows past its limit fails a check.
 
 Look and ease
