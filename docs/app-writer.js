@@ -165,7 +165,7 @@
   }
   // journal names in Bluebook form: the site's table for the main journals, else app-writer-cite.js (T13 words and spacing)
   function articleSource(a) {
-    const J = CITE().journal(a.j, C().journalName(a.j), C().journalAbbr && C().journalAbbr(a.j));
+    const J = CITE().journal(a.j, C().journalName(a.j), C().journalAbbr && C().journalAbbr(a.j), a.v);
     const x = { k: 'a', id: a.id, au: a.a || [], t: a.t || '', v: a.v || '', j: a.j || '', jn: J.jn, fp: a.fp || '', y: a.y || '' };
     if (J.warn) x.jwarn = 1;
     // a first page found later in OpenAlex (scripts/first_page_backfill.py) for an article whose record has none

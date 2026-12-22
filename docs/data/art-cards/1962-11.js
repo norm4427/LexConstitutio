@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1962-11"]=[{"id":"wyolj-o1659","t":"A Still Potent Concept in Wyoming","a":["M. E. Saltmarsh"],"j":"wyolj","v":16,"i":3},{"id":"wyolj-o1661","t":"Scope of Judicial Review","a":["Bobbie J. Baker"],"j":"wyolj","v":16,"i":3}];

@@ -423,7 +423,7 @@ python scripts/fix_citations.py        # "584 U.S. ___" -> real page (SCDB) or t
 
 ### Additional journals
 
-`scripts/sources_new.tsv` lists 78 more journals (Law Review Commons, WordPress sites, OpenAlex). Since Dec 14, 2026 every
+`scripts/sources_new.tsv` lists the other journals (Digital Commons repositories, Law Review Commons, WordPress sites, OpenAlex). Since Dec 14, 2026 every
 constitutional-law article is added (PLANS/more-journals.md): clear matches at once, the rest after the local model's
 relevance check (`scripts/local_llm_relevance.py`, worker job 25, review store `data/raw/lrc/relevance.json`).
 
@@ -453,7 +453,10 @@ rows from `sources_new.tsv`); then run the chain above. Where PowerShell is miss
 scripts/build_new_openalex.py [ids]` does `build.ps1`'s work for the OpenAlex rows only, using `build.ps1`'s own taxonomy and
 filters, and writes `data/raw/new_articles.js` for `merge_new.py`. Waves stay as first listed (a journal already added keeps
 its row); `--openalex --wave N` refreshes only wave N's OpenAlex figures. For the core specialist journals in `openalex.sh`'s
-`ALL` list every work is fetched, not only the con-law topics. Notes: PLANS/duet-journal-gap.md, PLANS/duet-journals-wave2.md.
+`ALL` list every work is fetched, not only the con-law topics. From wave 3 on, a journal's own repository comes first and
+OpenAlex only supplies citation counts: `python scripts/journal_harvest.py --cites <ids>` harvests both (resumable, cached in
+`data/raw/<id>/` and `data/raw/openalex/<id>/`), `python scripts/build_new_openalex.py <ids> [--out FILE]` builds either kind,
+and `merge_new.py` keeps every existing article's id (it stops without writing if one would change). Notes: PLANS/duet-journal-gap.md, PLANS/duet-journals-wave2.md.
 
 ### Books
 

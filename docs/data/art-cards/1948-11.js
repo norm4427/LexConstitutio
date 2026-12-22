@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1948-11"]=[{"id":"ct-e6e1f2f4","t":"State Power Over Liquor Under the Twenty-First Amendment","a":["Crabb"],"j":"x-udetlj","v":12}];
+(window.ART_CARDS=window.ART_CARDS||{})["1948-11"]=[{"id":"ct-e6e1f2f4","t":"State Power Over Liquor Under the Twenty-First Amendment","a":["Crabb"],"j":"x-udetlj","v":12},{"id":"dicklr-o1717","t":"A Study in the Unconstitutionality of the Proposed Federal Abolition of the Poll Tax","a":["Howard Newcomb Morse"],"j":"dicklr","v":52,"i":3}];
