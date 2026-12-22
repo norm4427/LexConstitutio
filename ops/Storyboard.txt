@@ -173,8 +173,8 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
 4. practical research guides (M-L, Duet): original, cited checklists added to the Guide (federal constitutional
    litigation, appellate jurisdiction, exhaustion, preservation), linking rules, statutes, cases and official forms.
    Education, not advice; the owner reads each before it goes live.
-   Status: four drafts on main Dec 22, hidden; preview at #/research-guides?preview=1 (PLANS/duet-research-guides.md).
-   Waiting on the owner's read; approve a guide by setting its status in data/practice_guides.json.
+   Status: live at #/research-guides since Dec 22 (owner approved all four; PLANS/duet-research-guides.md):
+   constitutional suits, appeals and Supreme Court review, exhaustion, preserving issues. More guides only on request.
 5. federal local rules and model jury instructions (M-L, Claude Code: court sites): list official sources and reuse
    terms, then pilot one district or circuit with effective dates; link only where reuse is unclear. Not Codex's state
    court rules.

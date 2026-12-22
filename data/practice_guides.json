@@ -4,7 +4,7 @@
   "guides": [
     {
       "id": "constitutional-litigation",
-      "status": "draft",
+      "status": "approved",
       "title": "Bringing a federal constitutional claim",
       "tagline": "Who to sue, under what law, in which court, and the defenses to expect.",
       "scope": "Civil suits in federal court that say a government official or body violated the Constitution. It doesn't cover criminal defense or state-court practice.",
@@ -152,7 +152,7 @@
     },
     {
       "id": "appellate-jurisdiction",
-      "status": "draft",
+      "status": "approved",
       "title": "Appeals and Supreme Court review",
       "tagline": "When a federal ruling can be appealed, how fast, and how a case reaches the Supreme Court.",
       "scope": "Appeals from federal district courts to the courts of appeals, and review in the Supreme Court of federal and state-court judgments.",
@@ -258,7 +258,7 @@
     },
     {
       "id": "exhaustion",
-      "status": "draft",
+      "status": "approved",
       "title": "Exhaustion: using other remedies first",
       "tagline": "When a court will make you go through another process before it hears a constitutional claim.",
       "scope": "Section 1983 suits, prisoners' suits, federal habeas petitions by state prisoners, and challenges to federal agency action.",
@@ -327,7 +327,7 @@
     },
     {
       "id": "preservation",
-      "status": "draft",
+      "status": "approved",
       "title": "Preserving issues for appeal",
       "tagline": "How to raise an argument so a higher court will hear it, and what happens if you didn't.",
       "scope": "Federal trials and appeals, and review of state-court judgments in the Supreme Court.",
