@@ -50,6 +50,12 @@ INFO = {
     'ky': {'state': 'Kentucky', 'name': 'Kentucky Administrative Regulations', 'cite': 'Ky. Admin. Regs.', 'sec': '', 'ch': '',
            'by': 'Kentucky Legislative Research Commission', 'home': 'https://apps.legislature.ky.gov/law/kar/titles',
            'url': 'https://apps.legislature.ky.gov/law/kar/titles/{ky}', 'short': 'KAR', 'min': [400, 2000]},
+    'nc': {'state': 'North Carolina', 'name': 'North Carolina Administrative Code', 'cite': 'N.C. Admin. Code', 'sec': '', 'ch': '',
+           'by': 'North Carolina Office of Administrative Hearings', 'home': 'http://reports.oah.state.nc.us/ncac.asp',
+           'url': 'http://reports.oah.state.nc.us/ncac.asp', 'short': 'NCAC', 'min': [500, 8000]},
+    'la': {'state': 'Louisiana', 'name': 'Louisiana Administrative Code', 'cite': 'La. Admin. Code', 'sec': '', 'ch': 'Chapter',
+           'by': 'Louisiana Office of the State Register', 'home': 'https://www.doa.la.gov/doa/osr/louisiana-administrative-code/',
+           'url': 'https://www.doa.la.gov/doa/osr/louisiana-administrative-code/', 'short': 'LAC', 'min': [3000, 22000]},
 }
 
 
@@ -873,6 +879,253 @@ def _ky_block(e, s, codes):
             _ky_block(x, s, codes)
 
 
+# ---------------------------------------------------------------- North Carolina: a page a chapter, Word paragraph styles as classes
+NC_LINK = re.compile(r'\b(\d{1,2}[A-Z]?) NCAC (\d{1,2}[A-Z]?) ?(\.\d{4})(?!\d)|(?<![\w.-])(\d+[A-Z]?-\d+[A-Z]?(?:\.\d+[A-Z]?)*)(?![\w-])|(?<=Rule )(\.\d{4})(?= of this (?:Section|Subchapter)\b)|(?<=Rules )(\.\d{4})(?= )')
+NC_DEPTH = {'SubParagraph': 1, 'Item': 1, 'Part': 2, 'SubItemLvl1': 2, 'SubPart': 3, 'SubItemLvl2': 3, 'SubItemLvl3': 4}
+
+
+def nc_links(t, codes, here=''):
+    res, at = [], 0
+    for m in NC_LINK.finditer(t):
+        to = None
+        if m.group(1):
+            to = f'@{m.group(1)} NCAC {m.group(2).zfill(3 if m.group(2)[-1:].isalpha() else 2)} {m.group(3)}'
+        elif m.group(4):
+            if re.search(r'(?:G\.S\.|General Statutes?|Authority)(?: Chapters?)?[\s§]*(?:[\w.,;()\[\]\s-]|G\.S\.)*$', t[max(0, m.start() - 500):m.start()]) and not re.search(r'(?:Eff|P\.L|U\.S\.C|C\.F\.R)\.?[^;]*$', t[max(0, m.start() - 60):m.start()]):
+                to = codes.key(m.group(4))
+        elif here and (m.group(5) or re.search(r'^[^;]{0,80}? of this (?:Section|Subchapter)\b', t[m.end():])):
+            to = f'@{here} {m.group(5) or m.group(6)}'
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    res.append(t[at:])
+    return tidy([x for x in res if x])
+
+
+def north(codes, listed, problems):
+    """A chapter of the reader is a chapter, or a subchapter where the chapter has them (15A NCAC 02B)."""
+    start = re.compile(r'(\d{1,2}[A-Z]?)\s*NCAC\s*(\d{1,2}[A-Z]?)\s*\.(\d{4})\s*(.*)$', re.S)
+    done = {}
+    for f, name, _, title in listed:
+        with open(os.path.join(RAW, 'nc', 'ch', f + '.html'), 'rb') as h:
+            root = lxml.html.fromstring(h.read().decode('cp1252', 'replace').replace('&#8209;', '-').replace('\u2011', '-').replace('\xad', ''))
+        raise_sup(root)
+        groups, order, sub, sec, run, cur, hist, last = {}, [], '', '', [], None, False, ''
+
+        def finish():
+            for s in run:
+                joined = squash(' '.join(s.pop('hist')))
+                joined = re.sub(r'^History Note:\s*', '', joined)
+                m = re.search(r'(?:Statutory )?Authority\s+(.*?)(?=;?\s*(?:(?:Temporary|Emergency|Legislative|Codifier|Pursuant|Filed|Recodified|Readopted|Transferred|Amended|Eff|ARRC|RRC|Repealed|Expired|CFR|This)\b|$))', joined)
+                if m:
+                    s['a'] = nc_links('G.S. ' + re.sub(r'^G\.S\.\s*', '', m.group(1).strip(' ;')), codes)
+                    joined = squash(joined[:m.start()] + joined[m.end():]).strip('; ')
+                if joined:
+                    s['x'].append([joined])
+                if not s['b']:
+                    s['st'] = 'gone'   # repealed, expired, moved, or a temporary rule that was never made permanent
+            run.clear()
+
+        for e in root.iter('p', 'table'):
+            if any(a.tag == 'table' for a in e.iterancestors()):
+                continue
+            if e.tag == 'table':
+                if cur:
+                    cur['b'] += rows(e)
+                continue
+            cl = (e.get('class') or '')
+            for b in e.iter('br'):
+                b.tail = ' ' + (b.tail or '')
+            t = squash(e.text_content())
+            if cur and any(True for _ in e.iter('img')):
+                cur['b'].append(['fig'])
+            if not t:
+                continue
+            m = start.match(t)
+            if m and (cl == 'Rule' or re.match(r'Rule|Mso', cl) and m.group(4) == m.group(4).upper()):
+                if cur and hist:
+                    finish()
+                hist = False
+                ch = m.group(2) if len(m.group(2)) > 1 and m.group(2)[:2].isdigit() else m.group(2).zfill(3 if m.group(2)[-1:].isalpha() else 2)
+                key = f'{m.group(1)} NCAC {ch}'
+                cur = section(f'{key} .{m.group(3)}', m.group(4).rstrip('.'))
+                cur['hist'] = []
+                if key not in groups:
+                    groups[key] = [sub if ch[-1:].isalpha() else '', []]
+                if sec:
+                    cur['g'], sec = sec, ''
+                groups[key][1].append(cur)
+                # numbers printed one under another share the text that follows
+                run.append(cur)
+                continue
+            if cl in ('SubChapter', 'Subchapter') or re.match(r'SUBCHAPTER \w+ ?[-–]', t):
+                if cur and hist:
+                    finish()
+                sub, last = re.sub(r'^SUBCHAPTER\s+\w+\s*[-–]+\s*', '', t, flags=re.I), 'sub'
+                cur, hist = None, False
+                continue
+            if cl == 'Section' or re.match(r'SECTION \.\d{4}', t):
+                if cur and hist:
+                    finish()
+                sec, cur, hist = ': '.join(uncap(x) for x in re.split(r'\s+[-–]+\s+', t.replace('SECTION', 'Section'), maxsplit=1)), None, False
+                continue
+            if cl == 'Chapter':
+                continue
+            if cur is None:
+                continue
+            if cl == 'History' or t.startswith('History Note'):
+                hist = True
+            if hist:
+                for s in run:
+                    s['hist'].append(t)
+                continue
+            d = NC_DEPTH.get(cl, 0)
+            cur['b'].append(['p', nc_links(t, codes, cur['n'].rsplit(' ', 1)[0]), d])
+        if run:
+            finish()
+        if not groups:
+            problems.append(f'{f}: no rules ({name})')
+        for key, (subname, secs) in groups.items():
+            if key in done:   # a subchapter filed under two chapters
+                done[key].extend(secs)
+                continue
+            done[key] = secs
+            yield [key, subname or name, '', title, [], secs]
+
+
+# ---------------------------------------------------------------- Louisiana: Word files by title, paragraph styles
+LA_LINK = re.compile(r'\bLAC (\d+):([IVXLC]+)\.(\d+[A-Z]?)(?![\d])|(?<![\d:.])(\d{1,2}:\d+(?:\.\d+)*)(?![\d:])|§ ?(\d{3,5})(?![\d.])')
+LA_DEPTH = {'1': 1, 'a0': 2, 'i0': 3, 'a1': 4, 'a00': 4, 'i': 4}
+
+
+def la_links(t, codes, here=''):
+    res, at = [], 0
+    for m in LA_LINK.finditer(t):
+        to, before = None, t[max(0, m.start() - 300):m.start()]
+        if m.group(1):
+            to = f'@{m.group(1)}:{m.group(2)}.{m.group(3)}'
+        elif m.group(4):
+            if re.search(r'R\.S\.\s*(?:[\d:.,;()A-Za-z\s§-]|R\.S\.|et seq\.)*$', before):
+                to = codes.key(m.group(4))
+        elif here and not re.search(r'(CFR|C\.F\.R\.|U\.?S\.?C\.?A?\.?|R\.S\.|Const\.|Act|Code|[A-Z]{3})[^.;]{0,40}$', before):
+            to = f'@{here}.{m.group(5)}'
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    res.append(t[at:])
+    return tidy([x for x in res if x])
+
+
+PART = re.compile(r'Part\.?\s+([IVXLC]+)(?:\.|\s|$)\s*(.*)', re.S)
+
+
+def roman(n):
+    out = ''
+    for v, r in ((100, 'C'), (90, 'XC'), (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')):
+        while n >= v:
+            out, n = out + r, n - v
+    return out
+
+
+def bayou(codes, listed, problems):
+    """A chapter of the reader is a chapter within a part: 33:III.5 holds LAC 33:III.501 and the sections after it."""
+    import zipfile
+    from lxml import etree
+    for f, name, _, _ in listed:
+        with zipfile.ZipFile(os.path.join(RAW, 'la', 'ch', f + '.docx')) as z:
+            root = etree.fromstring(z.read('word/document.xml'), etree.XMLParser(resolve_entities=False, huge_tree=True))
+        title, tname, part, pname, newtitle = str(int(re.match(r'\d+', f).group(0))), '', '', '', True
+        chap, cur, out, fresh, wait, inside = None, None, [], '', False, []
+        for el in root.find(W + 'body').iter(W + 'p', W + 'tbl'):
+            if any(a.tag == W + 'tbl' for a in el.iterancestors()):
+                continue
+            if el.tag == W + 'tbl':
+                if cur:
+                    cur['b'] += docrows(el)
+                continue
+            st = el.find(W + 'pPr/' + W + 'pStyle')
+            st = st.get(W + 'val') if st is not None else ''
+            if st.startswith('TOC'):
+                m = PART.match(squash(wtext(el)))
+                if m:
+                    inside.append([m.group(1), re.sub(r'\s*\d*$', '', m.group(2))])
+                continue
+            if cur and any(True for _ in el.iter(W + 'drawing', W + 'pict', W + 'object')):
+                cur['b'].append(['fig'])
+            t = squash(wtext(el))
+            if not t:
+                continue
+            if st == 'Title1':
+                m = re.match(r'Title (\d+)', t)
+                if m:
+                    title, tname, cur, newtitle = m.group(1), '', None, True
+                else:   # "INDEX" closes the file
+                    cur = None
+                continue
+            m = PART.match(t) if st in ('Part', 'Part1', 'Title', 'Title2', 'RegCodePart') or st.startswith('Heading') else None
+            if m:
+                part, pname, cur, chap, fresh, wait, newtitle = m.group(1), m.group(2), None, None, '', True, False
+                continue
+            if st == 'Title2':
+                tname, cur = (tname + ' ' + uncap(t)).strip(), None
+                continue
+            if wait and st in ('Part', 'Part1', 'RegCodePart') and not re.match(r'Subpart', t):   # the name goes on on the next line
+                pname += ' ' + t
+                continue
+            if st in ('Part', 'Part1') or st != 'Text' and re.match(r'Subpart \d', t):
+                fresh, cur = t, None
+                continue
+            if st == 'Chapter' or st == 'SubChapter' or re.match(r'(Chapter|Subchapter) [\dA-Z]+\.\s', t) and st in ('Text', ''):
+                wait = False
+                if newtitle:   # the title page came round again with no part on it: the table of contents names it
+                    at = next((i for i, x in enumerate(inside) if x[0] == part), -1)
+                    if at + 1 < len(inside):
+                        part, pname = inside[at + 1]
+                    elif not part and re.fullmatch(r'\d+v\d+', f):
+                        part, pname = roman(int(f.split('v')[1])), re.sub(r'^Title [^,]*,?\s*', '', name)
+                    newtitle = False
+                m = re.match(r'Chapter (\d+[A-Z]?)\.?\s*(.*)', t)
+                if m:
+                    chap = [f'{title}:{part}.{m.group(1)}', m.group(2), '', f'Title {title}' + (f': {tname}' if tname else '') + (f' · Part {part}: {pname}' if part else ''), [], []]
+                    out.append(chap)
+                else:
+                    fresh = t
+                cur = None
+                continue
+            m = re.match(r'§\s*(\d+[A-Z]?(?:\.\d+)?)\.?\s*(.*)', t) if st == 'Section' or not st and t.startswith('§') else None
+            if m:
+                wait = False
+                if chap is None:   # a part with no chapters
+                    chap = [f'{title}:{part}', pname, '', f'Title {title}' + (f': {tname}' if tname else ''), [], []]
+                    out.append(chap)
+                cur = section(f'{title}:{part}.{m.group(1)}', m.group(2))
+                if re.search(r'(^|[\[(―—-]\s*)(Reserved|Repealed)\b\W*$', cur['h'], re.I):
+                    cur['st'] = 'gone'
+                cur['g'], fresh = fresh, ''
+                chap[5].append(cur)
+                continue
+            if cur is None:
+                continue
+            here = f'{title}:{part}'
+            if st == 'AuthorityNote' or t.startswith('AUTHORITY NOTE'):
+                cur['a'] = la_links(re.sub(r'^AUTHORITY NOTE:?\s*(?:Promulgated|Adopted)?\s*(?:in accordance with|pursuant to|under)?\s*', '', t).rstrip('.'), codes)
+            elif st == 'HistoricalNote' or t.startswith('HISTORICAL NOTE'):
+                cur['x'].append([re.sub(r'^HISTORICAL NOTE:?\s*', '', t)])
+            else:
+                d = LA_DEPTH.get(st, 0)
+                if re.match(r'\((?:[ivx]+)\)', t) and st == 'i':
+                    d = 4
+                cur['b'].append(['p', la_links(re.sub(r'^((?:[A-Z]|\d+|[a-z]+|\([a-z]+\))\.)(?=\S)', r'\1 ', t), codes, here), d])
+        for c in out:
+            if not c[5]:
+                continue
+            for s in c[5]:
+                if not s['b'] and re.search(r'(?i)repealed', ' '.join(plain(x) for x in s['x']) + s['h']):
+                    s['st'] = 'gone'
+            yield c
+
+
+WHOLE = {'nc': north, 'la': bayou}   # these read files that hold several of the reader's chapters
 PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky}
 
 
@@ -889,11 +1142,27 @@ def monthly(d):
     return f"{'19' if int(m.group(2)) > 60 else '20'}{m.group(2)}-{int(m.group(1)):02d}" if m else ''
 
 
+def once(secs):
+    """A number used again after a repeal is printed twice (Minnesota's "3300.3100 MR 1985 [Repealed]"): keep the rule in force."""
+    there = {s['n'] for s in secs if not s['st']}
+    seen, kept = set(), []
+    for s in secs:
+        if s['st'] and (s['n'] in there or s['n'] in seen):
+            continue
+        seen.add(s['n'])
+        kept.append(s)
+    return kept
+
+
 def build(st):
     I, codes = INFO[st], Statutes(st)
     with open(os.path.join(RAW, st, 'chapters.json'), encoding='utf-8') as f:
         listed = json.load(f)
     chapters, problems = [], []
+    if st in WHOLE:
+        for c, h, d, g, pre, secs in list(WHOLE[st](codes, listed, problems)):
+            chapters.append([c, h, d, g, pre, once(secs)])
+        listed = []
     for c, h, d, g in listed:
         p = os.path.join(RAW, st, 'ch', c.replace(':', '-'))
         if st != 'ky' and not any(os.path.exists(p + x) and os.path.getsize(p + x) > 200 for x in ('.html', '.docx', '.00.docx')):
@@ -904,15 +1173,7 @@ def build(st):
             c = c.lstrip('0')
         if not secs:
             problems.append(f'{c}: no sections ({h or title})')
-        # a number used again after a repeal is printed twice (Minnesota's "3300.3100 MR 1985 [Repealed]"): keep the rule in force
-        there = {s['n'] for s in secs if not s['st']}
-        seen, kept = set(), []
-        for s in secs:
-            if s['st'] and (s['n'] in there or s['n'] in seen):
-                continue
-            seen.add(s['n'])
-            kept.append(s)
-        secs = kept
+        secs = once(secs)
         for s in secs:   # a heading left inside brackets, or a section with no words at all
             if not s['b'] and not s['h']:
                 problems.append(f"{s['n']}: empty")
@@ -936,6 +1197,8 @@ def build(st):
                 if p[0][1:] not in known:
                     lost[p[0]] += 1
                     p = p[1]
+                elif st in WHOLE:   # the reader can't tell the chapter from the number
+                    p = [p[0] + '@' + known[p[0][1:]], p[1]]
             good += not isinstance(p, str)
             res.append(p)
         return tidy(res)
