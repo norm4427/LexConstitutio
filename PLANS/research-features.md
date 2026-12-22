@@ -35,21 +35,21 @@ Search and assistant accuracy
 7. SHIPPED Dec 22 (`#/coverage`). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
-11. Notes of decisions by subsection for the most-cited sections.
+11. ALREADY THERE: the Code pages' "Notes of decisions" tab groups decisions by subsection.
 12. Court decisions that set aside a rule, on the rule's history.
 13. Subsection links and ranges ("subsections (b) through (d)") checked and fixed across the Code.
 
 Connections
-14. Connected panel on splits, circuit cases, state cases, doctrines and articles.
+14. MOSTLY THERE: split, circuit and doctrine pages list their cases, statutes and doctrines themselves. Left: what a CRS report cites, on its page.
 15. Agency decisions (GAO, immigration, labor) as sources in the panel and on Code sections.
-16. "Cases cited together with this one", ranked so that famous cases don't drown the rest.
-17. Hover previews for statutes, regulations, clauses and splits, as cases have now.
+16. SHIPPED Dec 22 (Citations tab). "Cases cited together with this one", ranked so that famous cases don't drown the rest.
+17. SHIPPED Dec 22 for the 2,437 most-cited Code sections, clauses and doctrines (left: regulations). Hover previews for statutes, regulations, clauses and splits, as cases have now.
 
 Case research
 18. SHIPPED Dec 22 (depth, treatment and years were there; added court, and majority, concurrence or dissent). Filters on citing lists: majority or dissent, court, years, depth of discussion.
-19. Compare two cases side by side: votes, holdings, tests, cases cited by both.
+19. SHIPPED Dec 22 (#/compare). Compare two cases side by side: votes, holdings, tests, cases cited by both.
 20. Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
-21. Reading list from any page: the shortest path through a doctrine, in order, with why each case matters.
+21. SHIPPED Dec 22 as the "Reading order" tab on doctrine pages. Reading list from any page: the shortest path through a doctrine, in order, with why each case matters.
 22. SHIPPED Dec 22 (#/spotter): paste facts, get the doctrines they may raise, the words that raise them, and cases. 34 of 40 fresh
     test problems have the main issue in the first five with meaning on. Next: more patterns, a link from the article writer.
 
@@ -73,10 +73,10 @@ Speed
 Look and ease
 34. FIRST PASS SHIPPED Dec 22 (axe-core on 30 pages: about 290 findings to about 20; left: some heading levels). Accessibility and phone pass against public checklists (WCAG 2.2; Vercel's web interface guidelines, read for reference):
     focus order, labels, contrast, tap targets, motion.
-35. Print and PDF styles for case, statute, doctrine and split pages.
+35. SHIPPED Dec 22 (styles-print.css, all pages; 31 pages of Miranda became 21). Print and PDF styles for case, statute, doctrine and split pages.
 36. One results row style across search, lists and panels.
 37. Keyboard command box: jump to any page, case or section from anywhere.
-38. Better empty and "not found" pages that suggest the nearest record.
+38. SHIPPED Dec 22 (not-found page). Better empty and "not found" pages that suggest the nearest record.
 
 Bigger, after the above
 39. Elements and standards directory (section 1983, standing, qualified immunity, preliminary injunctions), each element

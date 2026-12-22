@@ -4,7 +4,8 @@
    article pages) shows a small card: the case name, court, citation and year, a short statement of the holding with its
    source (supremecourt.gov, Oyez, the U.S. Reports syllabus or headnotes, or a labelled AI-generated brief), and the
    citator flag with a reminder that no flag does not mean good law. The opinion reader keeps its own cards
-   (app-opinion.js). Only on devices with a mouse: on touch screens a tap still opens the link.
+   (app-opinion.js). Links to a U.S. Code section, a clause of the Constitution or a doctrine page get a card too: what it is
+   and its opening words (data/prev/, scripts/build_link_previews.py: the most-cited sections; doctrines-index.js). Only on devices with a mouse: on touch screens a tap still opens the link.
    Data: the case list already in memory (data/scotus.js) or data/caseindex.js, then data/casesum/<decade>.js for the
    summary (scripts/build_case_index.py); flags from LexFlags (app-flags.js). */
 (function () {
@@ -71,6 +72,21 @@
     return p;
   }
 
+  // the other kinds: [address pattern, how to make the card, what the link at the foot says]
+  const once = (file, get) => (get() ? Promise.resolve(get()) : loadScript(`data/${file}.js`).then(get));
+  const card = (name, meta, body) => `<b class="cpv-n">${esc(name)}</b><div class="cpv-m">${esc(meta)}</div>${body ? `<p class="cpv-s">${esc(body)}</p>` : ''}`;
+  const OTHER = [
+    [/^#\/code\/(\d+a?)\/([^/?]+)(?:\/([^/?]+))?$/, (t, k, sub) => once('prev/usc-' + t, () => window['PREV_usc_' + t]).then(D => {
+      const r = D[k];
+      if (!r) return '';
+      const part = String(sub || '').replace(/[()]/g, ' ').trim().split(/[\s-]+/)[0], text = part && r[3] && r[3][part];
+      return card(r[0], `${t} U.S.C. § ${k}${text ? `(${part})` : ''}${r[1] ? ' · ' + r[1] : ''}`, text || r[2]);
+    }), 'Open the section'],
+    [/^#\/corner\/constitution\?c=([\w-]+)$/, id => once('prev/clause', () => window.PREV_clause).then(D => D[id] ? card(...D[id]) : ''), 'Open the clause'],
+    [/^#\/doctrines\/([\w-]+)$/, id => once('doctrines-index', () => window.DOCTRINES_INDEX).then(X => { const d = X.d.find(x => x[0] === id); return d ? card(d[1], 'Doctrine', d[3]) : ''; }), 'Open the doctrine page']
+  ];
+  const other = href => { for (const [re, make, go] of OTHER) { const m = re.exec(href); if (m) return { go, card: () => { if (!cache.has(href)) cache.set(href, make(...m.slice(1).map(x => x && decodeURIComponent(x))).catch(() => '')); return cache.get(href); } }; } return null; };
+
   let pop = null, showT = 0, hideT = 0, cur = null;
   function ensure() {
     if (pop) return pop;
@@ -94,8 +110,10 @@
   // links that get a card: any case link in the page body, except the opinion reader's own (it has its cards), tabs and
   // buttons, and links to the case already open
   function target(el) {
-    const a = el && el.closest && el.closest('a[href^="#/case/"]');
-    if (!a || !a.closest('#app') || a.closest('.op-reader, .op-pop, .subtabs, .seg, .case-tabs, [role="tablist"], .btn, nav, .cpv-off')) return null;
+    const a = el && el.closest && el.closest('a[href^="#/case/"], a[href^="#/code/"], a[href^="#/corner/constitution?c="], a[href^="#/doctrines/"]');
+    if (!a || !a.closest('#app') || a.closest('.op-reader, .op-pop, .subtabs, .seg, .case-tabs, [role="tablist"], .btn, nav, .cpv-off, .crumbs, .code-pn, .code-toc, .code-leaves')) return null;
+    const href = a.getAttribute('href');
+    if (!href.startsWith('#/case/')) return other(href) && !location.hash.startsWith(href) && a.textContent.length < 90 ? a : null;   // a long link already says it
     const id = idOf(a);
     return id && id !== here() ? a : null;
   }
@@ -105,12 +123,12 @@
     if (a === cur) { clearTimeout(hideT); return; }
     clearTimeout(showT);
     showT = setTimeout(() => {
-      const id = idOf(a);
+      const id = idOf(a), href = a.getAttribute('href'), o = other(href);
       cur = a;
-      cardHtml(id).then(h => {
+      (o ? o.card() : cardHtml(id)).then(h => {
         if (cur !== a || !h || !a.isConnected) return;
         ensure(); clearTimeout(hideT);
-        pop.innerHTML = h + `<a class="cpv-go" href="#/case/${esc(id)}">Open the case →</a>`;
+        pop.innerHTML = h + `<a class="cpv-go" href="${esc(o ? href : '#/case/' + id)}">${o ? o.go : 'Open the case'} →</a>`;
         pop.hidden = false; place(a);
       });
     }, 350);

@@ -1,0 +1,28 @@
+/* Printing and "Save as PDF", for every page: black on white whatever the theme, no menus, buttons or tabs, and the page's
+   address at the end. Loaded with media="print". The casebook and citing-report pages add their own rules. */
+:root, [data-theme="dark"] {
+  --bg: #fff; --bg-elev: #fff; --bg-sunk: #fff; --ink: #000; --ink-2: #222; --ink-3: #444; --line: #bbb; --line-2: #999;
+  --accent: #6b2612; --accent-2: #6b2612; --accent-soft: #fff; --shadow: none; --shadow-sm: none; --shadow-lg: none;
+}
+html, body { background: #fff !important; color: #000; }
+.skip-link, .topbar, .sitemap, .footer, .site-footer, .oc-btn, .oc-menu, .oc-panel, .audio-dock, .op-pop, .cit-pop,
+.page-head .subtabs, .subtabs, .seg, .case-tabs, .code-tabs, .dc-by, .toolbar, .filters, .pager, .chip-row, .dc-minors, .dc-studyrow,
+.case-acts, .op-tools, .op-find, .op-nav, .code-pn, .code-toc-btn, .code-toc, .cmp2-pick, .is-try, .is-bar, .lcf-follow, .lfw-box,
+.cc-compare-link, .player, #case-cb, #case-cite, form[role="search"],
+#app button:not(.t):not(.ov-note):not(.cit-flag), #app .btn, #app .spinner { display: none !important; }
+#app, .wrap, .section, .page-head, .article { max-width: none !important; width: auto !important; margin: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+.section { padding-top: 10px !important; padding-bottom: 6px !important; }
+.article { display: block !important; }
+.article > aside { margin-top: 18px; border-top: 1px solid #bbb; padding-top: 10px; }
+.panel, .callout, .card, .dc-txt { box-shadow: none !important; background: #fff !important; }
+body { font-size: 11pt; }
+.op-text, .usc-text, .reader-body, .bk-text { font-size: 11.5pt; line-height: 1.5; }
+.op-bar { position: static !important; }
+p, li, blockquote { orphans: 3; widows: 3; }
+h1, h2, h3, h4 { break-after: avoid; }
+blockquote, tr, figure, .card, .dc-path li, .cmp2-row, .is-item { break-inside: avoid; }
+table { width: 100%; }
+.table-wrap, .usc-table-wrap, .usc-table { overflow: visible !important; }
+#app a { color: inherit; }
+/* where it came from: app.js puts the address here just before printing */
+#app::after { content: attr(data-print); display: block; margin-top: 22px; padding-top: 8px; border-top: 1px solid #bbb; font: 9pt/1.4 var(--sans); color: #444; overflow-wrap: anywhere; }
