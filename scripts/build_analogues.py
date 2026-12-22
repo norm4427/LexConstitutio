@@ -265,6 +265,8 @@ def main():
 
     by_cite = {}
     for row in cindex['n']:
+        if len(row) > 7:      # the other case on a shared page
+            continue
         by_cite.setdefault(row[2], (row[0], row[3]))
 
     out_subjects, hits = [], {}

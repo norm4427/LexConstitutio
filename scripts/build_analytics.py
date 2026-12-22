@@ -84,7 +84,7 @@ def main():
             v, p = int(m[1]), int(m[2])
             starts[v][p] = starts[v].get(p, False) or cid in cohort
     for c in scotus:
-        add(c.get('cit'), c['id'])
+        add(None if c.get('sp') else c.get('cit'), c['id'])
     for r in rows:
         add(r[3], r[1])
     order = {v: sorted(d) for v, d in starts.items()}

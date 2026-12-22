@@ -23,6 +23,7 @@ The case page reads opinions, dissents and opinion-announcement audio live from 
 Run from anywhere:  python scripts/scotus_daily.py   (--no-commit to build only)
 """
 import datetime, hashlib, html, json, os, re, subprocess, sys, urllib.request
+import court_list   # the Court's own list of decisions
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -215,6 +216,7 @@ def area_tags(text):
 
 shead, S = load_js(SCOTUS)
 by_id = {c['id']: c for c in S['cases']}
+from_court = {((c.get('d') or '').lower(), c.get('dec')) for c in S['cases'] if c.get('s') == 1 and c['id'][:5] != 'scdb/'}   # added below, on an earlier run
 added, filled = [], []
 for t in TERMS:
     p = f'{D}/oyez-{t}.json'
@@ -246,6 +248,8 @@ for t in TERMS:
             continue
         if not dec:
             continue   # still pending: it is on the docket page
+        if (dkt, dec) in from_court:
+            continue   # listed already, under the other Term
         o = {'id': cid, 'n': strip(c.get('name')), 't': c.get('term'), 'd': c.get('docket_number'), 'dec': dec, 'y': int(dec[:4])}
         if c.get('question'):
             o['q'] = strip(c['question'])
@@ -272,7 +276,18 @@ for t in TERMS:
         S['cases'].insert(0, o)
         by_id[cid] = o
         added.append(f"{o['n']} ({dec})")
+for t in TERMS:     # unsigned decisions Oyez leaves out, from the Court's own list
+    p = f'data/raw/scotus/slip-{t % 100:02d}.html'
+    page = open(p, encoding='utf-8', errors='replace').read() if os.path.exists(p) else ''
+    hold = (today - datetime.timedelta(days=14)).isoformat()   # give Oyez two weeks: its record has the question and the argument
+    for o in court_list.missing(page, t % 100, S['cases']):
+        if o['dec'] <= hold:
+            S['cases'].insert(0, o)
+            by_id[o['id']] = o
+            added.append(f"{o['n']} ({o['dec']})")
+    filled += [by_id[i]['n'] for i in court_list.fill(page, t % 100, S['cases']) if i in by_id]
 if added or filled:
+    S['cases'].sort(key=lambda c: c.get('dec') or '', reverse=True)
     save_js(SCOTUS, shead, S)
 say('  new decisions added:', '; '.join(added) or 'none')
 say('  cases updated:', '; '.join(filled) or 'none')

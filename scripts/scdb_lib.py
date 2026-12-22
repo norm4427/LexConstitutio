@@ -73,23 +73,55 @@ def dk_norm(d):
     return f'{m.group(1)}-orig' if m else re.sub(r'^no\.\s*', '', d)
 
 
-def site_ids(d):
-    """SCDB caseId -> case id on the site (docs/data/scotus.js), matched by U.S. Reports citation, then term + docket."""
-    cases = load_js('scotus')['cases']
-    by_cite, by_dk = {}, {}
+def match(first, cases):
+    """SCDB caseId -> case id on the site, each case once. Several decisions can begin on one page of the U.S. Reports, and one
+    docket number can carry several decisions in a Term (Reid v. Covert, 351 U.S. 487 and 354 U.S. 1), so neither the cite nor
+    the docket is enough alone: the surest match goes first (own id, cite and party name, S. Ct. cite, cite and docket or date,
+    docket and date), and a case already matched is not used again. first: one row per caseId."""
+    import re
+    generic = set('the of and vs in re ex parte united states state co company inc corp corporation et al board commission commissioner city county'.split())
+    full = re.compile(r'^\d+ (?:U\.S\.|S\. Ct\.) \S+$')
+
+    def words(s):
+        return {w for w in re.findall(r'[a-z]{3,}', str(s).lower()) if w not in generic}
+
+    def iso(s):
+        m = re.match(r'(\d+)/(\d+)/(\d{4})', str(s))
+        return f'{m[3]}-{int(m[1]):02d}-{int(m[2]):02d}' if m else None
+    by_id, by_cite, by_dk = {c['id']: c for c in cases}, {}, {}
     for c in cases:
         if c.get('cit') and '___' not in c['cit']:
-            by_cite.setdefault(c['cit'], c['id'])
+            by_cite.setdefault(c['cit'], []).append(c)
         if c.get('d') and c.get('t'):
-            by_dk.setdefault((str(c['t']), dk_norm(c['d'])), c['id'])
-    out = {}
-    first = d.drop_duplicates('caseId')
+            by_dk.setdefault((str(c['t']), dk_norm(c['d'])), []).append(c)
+    R = []
     for r in first.itertuples():
-        cit = r.usCite.strip() if isinstance(r.usCite, str) else ''
-        sid = by_cite.get(cit) or by_dk.get((str(int(r.term)), dk_norm(r.docket)))
-        if sid:
-            out[r.caseId] = sid
+        us, sct = (x.strip() if isinstance(x, str) else '' for x in (r.usCite, r.sctCite))
+        dk = (str(int(r.term)), dk_norm(r.docket))
+        R.append((r.caseId, words(r.caseName), iso(r.dateDecision), by_cite.get(us, []) if us else [], by_cite.get(sct, []) if sct else [], by_dk.get(dk, []) if dk[1] else []))
+    steps = [lambda i, w, d, u, s, k: [by_id['scdb/' + i]] if 'scdb/' + i in by_id else [],
+             lambda i, w, d, u, s, k: [c for c in u if w & words(c['n'])],
+             lambda i, w, d, u, s, k: s,
+             lambda i, w, d, u, s, k: [c for c in u if c in k or (d and c.get('dec') == d and not str(c['id']).startswith('scdb/'))],
+             lambda i, w, d, u, s, k: [c for c in k if d and c.get('dec') == d],
+             lambda i, w, d, u, s, k: [c for c in k if not full.match(c.get('cit') or '') and (not c.get('dec') or c['dec'][:4] == (d or '')[:4])]]
+    same = json.load(open(path('data/same_page.json'), encoding='utf-8'))['same']
+    out = {k: v for k, v in same.items() if v in by_id}
+    used = set(out.values())
+    for f in steps:
+        for r in R:
+            if r[0] in out:
+                continue
+            c = next((c for c in f(*r) if c['id'] not in used), None)
+            if c:
+                out[r[0]] = c['id']
+                used.add(c['id'])
     return out
+
+
+def site_ids(d):
+    """SCDB caseId -> case id on the site (docs/data/scotus.js); see match()."""
+    return match(d.drop_duplicates('caseId'), load_js('scotus')['cases'])
 
 
 def source_group(code):

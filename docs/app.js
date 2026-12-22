@@ -1090,7 +1090,7 @@
       if (token !== routeToken) return;
       caseMap(S);
       const xl = (XA && XA[a.id]) || {};
-      const byCite = new Map(S.cases.filter(c => c.cit).map(c => [c.cit, c]));
+      const byCite = new Map(S.cases.filter(c => c.cit && !c.sp).map(c => [c.cit, c]));
       const cases = new Map();
       for (const m of text.matchAll(/\b(\d{1,3}) U\.\s?S\. (\d{1,4})\b/g)) { const c = byCite.get(`${m[1]} U.S. ${m[2]}`); if (c) cases.set(c.id, c); }
       citedCases(S, text, null).forEach(c => cases.set(c.id, c));
@@ -1338,8 +1338,8 @@
       const m = c.cit.match(/^(\d+) U\.S\. (\d+)$/);
       if (!m) continue;
       const v = +m[1], p = +m[2], k = `usrep${String(v).padStart(3, '0')}${String(p).padStart(3, '0')}`;
-      if (v <= 576) c.pdf = `https://tile.loc.gov/storage-services/service/ll/usrep/usrep${String(v).padStart(3, '0')}/${k}/${k}.pdf`;
-      c.ju = `https://supreme.justia.com/cases/federal/us/${v}/${p}/`;
+      if (v <= 576 && !c.pdf) c.pdf = `https://tile.loc.gov/storage-services/service/ll/usrep/usrep${String(v).padStart(3, '0')}/${k}/${k}.pdf`;
+      if (v < 584 && !c.sp) c.ju = `https://supreme.justia.com/cases/federal/us/${v}/${p}/`;   // Justia files newer cases by docket number; sp: the page is another case's there
     }
     return S;
   }

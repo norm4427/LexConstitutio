@@ -128,7 +128,7 @@ def build():
         for cid, c in json.JSONDecoder().raw_decode(s, s.index('={') + 1)[0].items():
             names[cid] = c['n']
             m = re.match(r'(\d+) U\.S\. (\d+)$', c.get('cit') or '')
-            if m:
+            if m and not c.get('sp'):
                 k = int(m[1]), int(m[2])
                 if k in by_cite:
                     clash.add(k)

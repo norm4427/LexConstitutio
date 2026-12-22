@@ -315,7 +315,7 @@ LINK_OVERRIDES = {
 
 def scdb_cases():
     cases = load_js('scotus')['cases']
-    by_cite = {c['cit']: c['id'] for c in cases if c.get('cit')}
+    by_cite = {c['cit']: c['id'] for c in cases if c.get('cit') and not c.get('sp')}
     by_dk = {(str(c['t']), (c.get('d') or '').lower()): c['id'] for c in cases}
     out = collections.defaultdict(set)
     for f in ('data/raw/scdb/csv/SCDB_Legacy_07_justiceCentered_Citation.csv', 'data/raw/scdb/csv/SCDB_2026_01_justiceCentered_Citation.csv',

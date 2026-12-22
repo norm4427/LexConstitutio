@@ -80,7 +80,7 @@
     const byCite = new Map(), vols = new Map();
     for (const r of CIx.n) {
       const m = /^(\d+) U\.S\. (\d+)$/.exec(r[2] || '');
-      if (!m) continue;
+      if (!m || r[7]) continue;   // r[7]: another case begins on that page, and the citation means that one
       const o = { r, vol: +m[1], pg: +m[2] };
       byCite.set(o.vol + ' ' + o.pg, o);
       if (!vols.has(o.vol)) vols.set(o.vol, []);

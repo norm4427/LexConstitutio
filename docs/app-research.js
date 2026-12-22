@@ -41,7 +41,7 @@
     for (const e of ix.n) {
       const [id, name, cit] = e;
       byId.set(id, e);
-      if (cit) {
+      if (cit && !e[7]) {   // e[7]: another case on the same page, which its citation alone does not mean
         byCite.set(cit.replace(/\s+/g, ' '), e);
         const m = /^(\d+) U\.S\. (\d+)$/.exec(cit);
         if (m) { const v = +m[1]; if (!vol.has(v)) vol.set(v, []); vol.get(v).push([+m[2], e]); }

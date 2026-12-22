@@ -197,7 +197,7 @@
     const d = opts.d;
     const items = collect(d).filter(x => !(x.t === 'c' && x.g === opts.selfId));
     const byCite = new Map();
-    for (const c of opts.cases || []) if (c.cit) byCite.set(c.cit.replace(/\s+/g, ' ').replace(/U\. S\./, 'U.S.'), c);
+    for (const c of opts.cases || []) if (c.cit && !c.sp) byCite.set(c.cit.replace(/\s+/g, ' ').replace(/U\. S\./, 'U.S.'), c);
     // U.S. Reports cites build_opinions.py could not link: try the site's cases again by citation
     for (const x of items) if (x.t === 'x') { const c = byCite.get(x.g.replace(/\s+/g, ' ')); if (c && c.id !== opts.selfId) { x.t = 'c'; x.g = c.id; } }
     // merge duplicates that the step above created

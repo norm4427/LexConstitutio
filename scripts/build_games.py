@@ -197,7 +197,7 @@ def main():
     by_key, by_cit = {}, {}
     for cid, c in S.items():
         by_key.setdefault(key(re.sub(r'\s*\(\d\)$', '', c['n'])), cid)
-        if c.get('cit'):
+        if c.get('cit') and not c.get('sp'):
             by_cit.setdefault(c['cit'], cid)
         if c.get('citUS'):
             by_cit.setdefault(c['citUS'], cid)

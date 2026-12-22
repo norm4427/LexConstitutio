@@ -148,7 +148,7 @@ def important(D):
     ids = set(D.by_id)
     by_cit = {}
     for c in D.cases:
-        if c.get('cit'):
+        if c.get('cit') and not c.get('sp'):
             by_cit.setdefault(c['cit'], c)
     idx = short_index(D.cases)
     raw_ids = lambda path: {m for m in re.findall(r'"([^"\s]{3,40})"', open(path, encoding='utf-8').read()) if m in ids}

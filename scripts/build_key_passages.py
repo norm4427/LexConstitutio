@@ -144,7 +144,8 @@ def main():
         m = re.match(r'^(\d+) U\.S\. (\d+)$', r[2] or '')
         if m:
             vol_of[r[0]] = (int(m.group(1)), int(m.group(2)))
-            by_cite[(int(m.group(1)), int(m.group(2)))] = r[0]
+            if len(r) < 8:      # an eighth value marks the other case on a shared page
+                by_cite[(int(m.group(1)), int(m.group(2)))] = r[0]
     starts = defaultdict(list)
     for v, p in by_cite:
         starts[v].append(p)

@@ -218,7 +218,7 @@ def main():
             blocks = with_words(blocks, words.get(cid) or {})
             ruled = ruled or any(x[1] == WORDS for x in blocks)
         imp = (impact.get(cid) or [0])[0]
-        rows.append([cid, c['n'], c.get('cit') or '', y, votes.get(cid, ''), imp, 1 if blocks else 0])
+        rows.append([cid, c['n'], c.get('cit') or '', y, votes.get(cid, ''), imp, 1 if blocks else 0] + ([1] if c.get('sp') else []))
         if blocks:
             by_dec[y // 10 * 10][cid] = blocks
         cov['ruling' if ruled else ('partial' if blocks else 'none')] += 1

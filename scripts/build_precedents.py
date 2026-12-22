@@ -47,7 +47,7 @@ def overruled(cases, imp):
     """Pairs ((overruled id or None, name, cite), (overruling id or None, name, cite)) from the Wikipedia list, matched by
     U.S. Reports citation, else by the parties' first words (the most cited case of that name: Brown I, not Brown II)."""
     import build_games
-    by_cit = {c['cit']: c['id'] for c in cases if c.get('cit')}
+    by_cit = {c['cit']: c['id'] for c in cases if c.get('cit') and not c.get('sp')}
     by_key = {}
     for c in cases:
         k = name_key(c['n'])
@@ -64,7 +64,7 @@ def overruled(cases, imp):
 
 def scdb_alteration(cases):
     """Site ids of decisions the Supreme Court Database codes as altering precedent."""
-    by_cit = {c['cit']: c['id'] for c in cases if c.get('cit')}
+    by_cit = {c['cit']: c['id'] for c in cases if c.get('cit') and not c.get('sp')}
     ids = {c['id'] for c in cases}
     out = set()
     for f in glob.glob('data/raw/scdb/csv/*Citation.csv'):
@@ -97,7 +97,7 @@ def courtlistener_edges(cases, ids_of_cap):
         by_dk.setdefault(((x.get('dk') or '').strip().lower(), x.get('date')), []).append(x['id'])
     site_of = {}
     for c in cases:
-        cl = (by_scdb.get(c['id'][5:]) if c['id'].startswith('scdb/') else None) or by_us.get(c.get('cit') or '')
+        cl = (by_scdb.get(c['id'][5:]) if c['id'].startswith('scdb/') else None) or (None if c.get('sp') else by_us.get(c.get('cit') or ''))
         if not cl:
             h = by_dk.get(((c.get('d') or '').strip().lower(), c.get('dec')), [])
             cl = h[0] if len(h) == 1 else None

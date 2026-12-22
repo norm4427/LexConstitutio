@@ -81,7 +81,7 @@ def site_ids():
     cases = load_js('docs/data/scotus.js')['cases']
     by_us, by_td = {}, {}
     for c in cases:
-        if c.get('cit'):
+        if c.get('cit') and not c.get('sp'):
             by_us.setdefault(c['cit'].replace('U. S.', 'U.S.'), []).append(c['id'])
         by_td.setdefault((str(c.get('t')), c.get('d')), []).append(c['id'])
     return by_us, by_td
