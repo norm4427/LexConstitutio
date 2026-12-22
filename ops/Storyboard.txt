@@ -117,11 +117,10 @@ PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks
 Features track
 1. move bulk files to R2 (M): docs/ is about 0.9 GB of GitHub Pages' 1 GB. Left: the upload route (owner step above),
    then move the biggest files (articles.js, the in-browser search model) to R2.
-2. statute history and legislative history: full Code run (L, PC; pilot titles live).
-3. oral argument: move the vote models to the new transcript extraction (S to M, PC).
-4. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
-5. full-text search over article texts, only where reuse is licensed (M).
-6. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
+2. oral argument: move the vote models to the new transcript extraction (S to M, PC).
+3. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
+4. full-text search over article texts, only where reuse is licensed (M).
+5. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
    another free source turns up.
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
