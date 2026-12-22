@@ -83,6 +83,15 @@ class Settings(unittest.TestCase):
         _, prov, _, _ = S.st_analyze('ga', 'Constitution of 1945, Art. I, Sec. I, Par. II.')
         self.assertEqual(list(prov), ['1945 art. I, § I, ¶ II'])
 
+    def test_recital(self):
+        n, prov, _, _ = S.st_analyze('az', 'We have jurisdiction pursuant to Ariz. Const. art. 6, § 5(3), and A.R.S. § 12-120.24.')
+        self.assertEqual((n, dict(prov)), (0, {}))
+        n, prov, _, _ = S.st_analyze('fl', 'We have jurisdiction. See art. V, § 3(b)(1), Fla. Const. The statute violates article I, section 23 of the Florida Constitution.')
+        self.assertEqual((n, list(prov)), (1, ['1.23']))
+
+        n, prov, _, _ = S.st_analyze('ky', 'He now appeals as a matter of right. Ky. Const. § 110(2)(b). The search violated Section 10 of the Kentucky Constitution.')
+        self.assertEqual((n, list(prov)), (1, ['§ 10']))
+
     def test_federal_article_not_state(self):
         # "Art. I, § 8" with no state reference is the U.S. Constitution's: no state provision, no state reference
         for st in ('va', 'nj', 'ga'):

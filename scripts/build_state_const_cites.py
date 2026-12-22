@@ -352,7 +352,9 @@ def get(url):
 
 def do_keys():
     out = {}
-    for st in sc.STATES:
+    for st, cfg in sc.STATES.items():
+        if cfg.get('base') or cfg.get('nocon'):
+            continue
         s = get(f'{R2_CODE}t{st}cons.js').decode('utf-8')
         O = json.loads(re.search(r'\]\s*=\s*(\{.*\});?\s*$', s, re.S).group(1))
         ks = []
