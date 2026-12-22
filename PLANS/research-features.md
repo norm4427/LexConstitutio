@@ -80,7 +80,8 @@ Look and ease
 34. FIRST PASS SHIPPED Dec 22 (axe-core on 30 pages: about 290 findings to about 20; left: some heading levels). Accessibility and phone pass against public checklists (WCAG 2.2; Vercel's web interface guidelines, read for reference):
     focus order, labels, contrast, tap targets, motion.
 35. SHIPPED Dec 22 (styles-print.css, all pages; 31 pages of Miranda became 21). Print and PDF styles for case, statute, doctrine and split pages.
-36. One results row style across search, lists and panels.
+36. LOOKED AT Dec 22: search, opinion search, code search, finder and citing lists already share one pattern (name, then a small line of facts, then
+    a quotation); no rewrite needed.
 37. **Done Dec 22:** Ctrl+K opens the header search from anywhere; it finds pages, cases and sections.
 38. SHIPPED Dec 22 (not-found page). Better empty and "not found" pages that suggest the nearest record.
 
