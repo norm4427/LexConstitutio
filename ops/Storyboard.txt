@@ -94,7 +94,6 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
   #2 common words: exact terms-and-connectors results, labelled exact or approximate, with recall tests in search_eval.js
   (the index with every common word was uploaded Dec 22; labels and tests are left).
   #7 coverage page: a machine-readable manifest and a check that fails on missing or failed shards.
-  #13 subsection links: also exceptions, definitions, and repealed or renumbered sections; resolve only with evidence.
   #16 cited together: also cases that cite the same authorities; test on held-out research questions.
   #30 check a brief, next: which part of an opinion a quote comes from (majority, concurrence, dissent), and "text not
   on the site" shown apart from "check failed".

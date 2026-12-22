@@ -1,0 +1,22 @@
+// References inside a Code section to its own parts (docs/app-code-refs.js). Run: node tests/code-refs.cjs
+const assert = require('node:assert/strict');
+const { find } = require('../docs/app-code-refs.js');
+const P = new Set(['a', 'a/1', 'a/1/A', 'a/1/B', 'a/2', 'b', 'b/1', 'b/2', 'b/3', 'b/3/A', 'c', 'd', 'd/2', 'd/2/A', 'd/2/A/i', 'd/2/A/ii', 'd/2/A/iii']);
+const at = (text, ctx = 'd/2') => find(text, ctx.split('/').filter(Boolean), p => P.has(p.join('/')), 0).map(r => text.slice(r.a, r.b) + '=' + r.path.join('/') + (r.limits ? '!' : ''));
+assert.deepEqual(at('as provided in subsection (b)(3)(A), the'), ['subsection (b)(3)(A)=b/3/A']);
+assert.deepEqual(at('under paragraph (2) of subsection (a)'), ['paragraph (2)=a/2', 'subsection (a)=a']);
+assert.deepEqual(at('under paragraph (2)', 'a/1'), ['paragraph (2)=a/2']);
+assert.deepEqual(at('clauses (i) through (iii)', 'd/2/A'), ['clauses (i)=d/2/A/i', '(iii)=d/2/A/iii']);
+assert.deepEqual(at('subsections (a), (b), and (c) apply'), ['subsections (a)=a', '(b)=b', '(c)=c']);
+assert.deepEqual(at('subsection (a)(1) or (2)'), ['subsection (a)(1)=a/1', '(2)=a/2']);
+assert.deepEqual(at('subsection (b) of section 552a of title 5'), []);
+assert.deepEqual(at('subsections (a) and (b) of the Clayton Act'), []);
+assert.deepEqual(at('paragraph (1) of subsection (a) of section 12'), []);
+assert.deepEqual(at('subsection (b) of this section'), ['subsection (b)=b']);
+assert.deepEqual(at('subsection (e) or (a)'), []);
+assert.deepEqual(at('former subsection (b)'), []);
+assert.deepEqual(at('Notwithstanding subsection (a), a State may'), ['subsection (a)=a!']);
+assert.deepEqual(at('Subsection (b) shall not apply to a State'), ['Subsection (b)=b!']);
+assert.deepEqual(at('a person described in subsection (b) shall not apply for'), ['subsection (b)=b']);
+assert.deepEqual(find('paragraph (2)', ['1'], p => ['1', '2'].includes(p.join('/')), 1).map(r => r.path.join('/')), ['2']);
+console.log('code-refs: ok');

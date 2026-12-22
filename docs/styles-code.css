@@ -445,3 +445,6 @@ a.act-ref { text-decoration-style: dotted; }
 .rc-was ins { background: color-mix(in srgb, #2e9d5b 22%, transparent); text-decoration: none; border-radius: 2px; }
 .rc-was del { background: color-mix(in srgb, #d04040 20%, transparent); text-decoration-thickness: 1px; border-radius: 2px; }
 .rc-was summary { cursor: pointer; font-size: 13.5px; color: var(--accent); }
+.usc-text a.usc-in { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 3px; }
+.usc-text a.usc-in:hover { color: var(--accent); text-decoration-color: currentColor; }
+.usc-lim { display: block; margin-top: 2px; font: 13px/1.5 var(--sans); color: var(--ink-2); }

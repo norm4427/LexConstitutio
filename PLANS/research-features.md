@@ -36,12 +36,13 @@ Search and assistant accuracy
 
 Statutes and agencies
 11. ALREADY THERE: the Code pages' "Notes of decisions" tab groups decisions by subsection.
-12. Court decisions that set aside a rule, on the rule's history.
-13. Subsection links and ranges ("subsections (b) through (d)") checked and fixed across the Code.
+12. WITH the administrative law thread since Dec 22. Court decisions that set aside a rule, on the rule's history.
+13. SHIPPED Dec 22 (app-code-refs.js: a section's references to its own parts, ranges, "of subsection (a)", and "Limited by" notes; linked
+    only when the part exists). Subsection links and ranges ("subsections (b) through (d)") checked and fixed across the Code.
 
 Connections
 14. MOSTLY THERE: split, circuit and doctrine pages list their cases, statutes and doctrines themselves. Left: what a CRS report cites, on its page.
-15. Agency decisions (GAO, immigration, labor) as sources in the panel and on Code sections.
+15. WITH the administrative law thread since Dec 22. Agency decisions (GAO, immigration, labor) as sources in the panel and on Code sections.
 16. SHIPPED Dec 22 (Citations tab). "Cases cited together with this one", ranked so that famous cases don't drown the rest.
 17. SHIPPED Dec 22 for the 2,437 most-cited Code sections, clauses and doctrines (left: regulations). Hover previews for statutes, regulations, clauses and splits, as cases have now.
 
