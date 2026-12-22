@@ -84,7 +84,7 @@ def en_banc_from_citations(docs, ents, by_cite):
     """{decision id: {'c': n sentences calling it en banc, 'd': n calling it a denial of rehearing en banc with a dissent}}"""
     files = []
     for sub in ('csc', 'ccit', 'op', 'citator'):
-        files += glob.glob(os.path.join(docs, sub, '*.js'))
+        files += glob.glob(os.path.join(docs, sub, '*.js')) + glob.glob(os.path.join(docs, '..', '..', 'site-data', sub, '*.js'))   # csc and ccit are served from R2
     files += [os.path.join(docs, 'splits.js')]
     found = collections.defaultdict(collections.Counter)
     found_ex = {}
