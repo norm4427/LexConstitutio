@@ -221,7 +221,7 @@ Higher effort / higher value first
    labelled binding or not. In the Claude Code queue.
 5. Unified administrative search and citation network across statutes, regulations, rulemaking, agency decisions,
    guidance, opinions and scholarship; citator treatment for regulations with verified evidence only.
-6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified.
+6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified. Under way: West Virginia public employee grievances (#/code/state-agency), texts filling in as the PDFs download, and New York Tax Appeals Tribunal decisions. Next to check: California PERB, North Carolina OAH. Closed to us: Nevada's boards (robots), New Jersey PERC and Ohio (403).
 7. Comparative state regulations: side-by-side reading on 26 subjects is live at #/code/regs/compare. Changes
    between monthly downloads are recorded from Dec 22 on, with the earlier words kept; first real results after the Jan 1 run.
 
