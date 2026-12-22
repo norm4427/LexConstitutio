@@ -972,7 +972,7 @@
     });
     const hit = pane.querySelector('.usc-b.hit');
     if (hit) setTimeout(() => hit.scrollIntoView({ block: 'center' }), 50);
-    if (!jur(t)) acts().then(A => A.relinkLaws(pane)).catch(() => {});
+    if (!jur(t)) acts().then(A => { A.relinkLaws(pane); A.markTerms(pane, `${t}/${k}`, s.src); }).catch(() => {});
     if (s._st) consCites(t, k).then(R => {
       const host = document.getElementById('code-st-preview'); if (!host) return;
       host.innerHTML = `<h2>${esc(s._st.court)} decisions citing ${esc(label(t, k))}</h2>${stateList(t, R.slice(0, 5))}<p><a class="btn btn-ghost" href="${secHref(t, k, '', 'state-decisions')}">${R.length > 5 ? `All ${fmt(R.length)} state court decisions` : 'State court decisions'}</a></p>`;
@@ -1147,20 +1147,31 @@
   function mountCase(el, group, id) {
     if (!el) return;
     cfrCited(el, id);
-    Promise.all([titles(), counts(), states()]).then(([, cc]) => Promise.all([byCase(group), group.startsWith('sc-') ? unconst() : {}, group.startsWith('sc-') ? holdings() : {}, cc])).then(([M, UN, HO, cc]) => {
+    Promise.all([titles(), counts(), states()]).then(([, cc]) => Promise.all([byCase(group), group.startsWith('sc-') ? unconst() : {}, group.startsWith('sc-') ? holdings() : {}, cc, C.loadData('act-names', 'ACT_NAMES').catch(() => null)])).then(([M, UN, HO, cc, AN]) => {
       const rows = M[id] || [];
       const issue = atIssue(rows, id, UN, HO);
       if (!rows.length && !issue.length) return;
       el.hidden = false;
       const chip = ([r, m]) => `<a class="tag" href="${refHref(r)}" title="Cited ${m} time${m === 1 ? '' : 's'}">${esc(refCite(r))}${m > 1 ? ` <span class="n">×${m}</span>` : ''}</a>`;
       const shown = rows.slice(0, 12);
+      // the act a section belongs to, as a lawyer would name it (scripts/build_act_names.py)
+      const actOf = r => { const i = r.indexOf('/'), x = AN && (AN.s[r.slice(0, i)] || {})[r.slice(i + 1)]; return x == null ? null : AN.n[x]; };
+      const actLink = a => !a[1] ? `<span class="code-act">${esc(a[0])}</span>` : `<a class="code-act" href="#/act/${encodeURIComponent(a[1])}${a[2] ? '/' + encodeURIComponent(a[2]) : ''}">${esc(a[0])}</a>`;
+      // chips grouped under their act, in the order the acts first come up; sections of no named act last
+      const chips = list => {
+        const g = new Map();
+        for (const x of list) { const a = actOf(x[0]), k = a ? a.join('|') : ''; if (!g.has(k)) g.set(k, { a, rows: [] }); g.get(k).rows.push(x); }
+        if (![...g.keys()].some(Boolean)) return list.map(chip).join(' ');
+        const none = g.get(''); g.delete('');
+        return [...g.values()].map(x => `<div class="code-actg">${actLink(x.a)} ${x.rows.map(chip).join(' ')}</div>`).join('') + (none ? `<div class="code-actg">${none.rows.map(chip).join(' ')}</div>` : '');
+      };
       el.innerHTML = (issue.length ? `<h3 class="code-case-h">Statutes at issue</h3><ul class="code-issue">${issue.map(([r, w]) => {
           const n = cc[r] ? cc[r][0] + cc[r][1] - (w.m ? 1 : 0) : 0, i = r.indexOf('/');
           return `<li data-r="${esc(r)}"><a href="${refHref(r)}"><b>${esc(refCite(r))}</b> <span class="code-issue-h"></span></a>
-            <div class="m">${w.unc ? `<span class="code-issue-unc" title="${esc(w.unc[4])}">⚑ Held unconstitutional here${w.unc[5] ? ' · ' + esc(w.unc[5]) : ''}</span>` : ''}${w.hold && !w.unc ? '<span class="code-issue-hold">Named in the holding</span>' : ''}${w.m ? `<span>Cited ${w.m} time${w.m === 1 ? '' : 's'} in the opinions</span>` : ''}${n > 0 ? `<a href="${secHref(r.slice(0, i), r.slice(i + 1), '', 'citing')}">${fmt(n)} other decision${n === 1 ? " cites" : "s cite"} it</a>` : ''}</div></li>`; }).join('')}</ul>` : '')
-        + (rows.length ? `<h3 class="code-case-h">${issue.length ? 'All statutes and rules cited' : 'Statutes and rules cited'} <small>${fmt(rows.length)}</small></h3><div class="code-case">${shown.map(chip).join(' ')}${rows.length > 12 ? ` <button class="linkish" data-more>and ${rows.length - 12} more</button>` : ''}</div>` : '');
+            <div class="m">${actOf(r) ? actLink(actOf(r)) : ''}${w.unc ? `<span class="code-issue-unc" title="${esc(w.unc[4])}">⚑ Held unconstitutional here${w.unc[5] ? ' · ' + esc(w.unc[5]) : ''}</span>` : ''}${w.hold && !w.unc ? '<span class="code-issue-hold">Named in the holding</span>' : ''}${w.m ? `<span>Cited ${w.m} time${w.m === 1 ? '' : 's'} in the opinions</span>` : ''}${n > 0 ? `<a href="${secHref(r.slice(0, i), r.slice(i + 1), '', 'citing')}">${fmt(n)} other decision${n === 1 ? " cites" : "s cite"} it</a>` : ''}</div></li>`; }).join('')}</ul>` : '')
+        + (rows.length ? `<h3 class="code-case-h">${issue.length ? 'All statutes and rules cited' : 'Statutes and rules cited'} <small>${fmt(rows.length)}</small></h3><div class="code-case">${chips(shown)}${rows.length > 12 ? ` <button class="linkish" data-more>and ${rows.length - 12} more</button>` : ''}</div>` : '');
       const b = el.querySelector('[data-more]');
-      if (b) b.addEventListener('click', () => { el.querySelector('.code-case').innerHTML = rows.map(chip).join(' '); });
+      if (b) b.addEventListener('click', () => { el.querySelector('.code-case').innerHTML = chips(rows); });
       // section headings from each title's outline
       issue.forEach(([r]) => { const i = r.indexOf('/'), t = r.slice(0, i), k = r.slice(i + 1);
         outline(t).then(O => { const L = flat(O).leaves[flat(O).at[k]]; const x = el.querySelector(`li[data-r="${CSS.escape(r)}"] .code-issue-h`); if (L && x) x.textContent = !L.st ? tcase(L.h) : /^\w+$/.test(L.h || '') ? `(${L.st} since)` : `${tcase(L.h)} (${L.st})`; }).catch(() => {}); });

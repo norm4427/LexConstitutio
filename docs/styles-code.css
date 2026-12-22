@@ -96,6 +96,11 @@ a.code-title:hover { border-color: var(--accent); }
 .usc-note > div { font-size: 14.5px; line-height: 1.55; padding: 0 0 10px; color: var(--ink-2); }
 .usc-note blockquote { margin: 6px 0 6px 12px; padding-left: 10px; border-left: 3px solid var(--line-2); }
 .code-case-h { font-size: 15px; margin: 14px 0 6px; }
+#gloss-tip .act-df-t { text-transform: none; }
+.act-df { border-bottom-width: 1px; }
+.code-actg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; padding: 3px 0; }
+.code-act { font-size: 13px; color: var(--ink-2); margin-right: 4px; overflow-wrap: anywhere; }
+a.code-act:hover { color: var(--accent); }
 .code-case-h small { color: var(--ink-3); font-weight: 400; }
 .code-case .tag { display: inline-block; white-space: nowrap; margin-bottom: 4px; }   /* never break inside a citation such as 42 U.S.C. § 1983 */
 .code-case .tag .n { opacity: .65; font-size: 11px; }
