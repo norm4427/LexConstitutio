@@ -1911,6 +1911,10 @@ def mountain(c, codes):
         if not law and len(secs) == 1 and re.match(r'(?:\d\.\d\.?\s*)?(?:Statutory )?Authority\b', t):
             law = [p for i, p in enumerate(ps) if not isinstance(p, str) and p[0][0] != '@' and p not in ps[:i]]
         cur['b'].append(['p', ps, d])
+    if not secs:   # a file that only says where the rule went
+        t = squash(' '.join(wtext(p) for p in root.iter(W + 'p')))
+        m = re.search(r'This rule (?:was|is|has been) (?:hereby )?(?:repealed|transferred|replaced).{0,300}', t, re.I)
+        return '', [['p', wv_links(m.group(0), c, codes), 0]] if m else [], []
     for s in secs:
         s['a'] = tidy([q for i, p in enumerate(law) for q in ([', '] if i else ['W. Va. Code §' + ('§' if len(law) > 1 else '')]) + [p]]) if law else []
     return '', [], secs
@@ -1949,6 +1953,9 @@ def build(st):
     I, codes = INFO[st], Statutes(st)
     with open(os.path.join(RAW, st, 'chapters.json'), encoding='utf-8') as f:
         listed = json.load(f)
+    if st == 'mi':   # the state's lists mix an agency's divisions; the reader keeps each one together
+        first = {}
+        listed.sort(key=lambda r: first.setdefault(r[3].split(': ')[0], len(first)) * 1000 + first.setdefault(r[3], len(first)))
     chapters, problems = [], []
     if st in WHOLE:
         for c, h, d, g, pre, secs in list(WHOLE[st](codes, listed, problems)):
@@ -1964,7 +1971,7 @@ def build(st):
             c = c.lstrip('0')
         if not secs:
             problems.append(f'{c}: no sections ({h or title})')
-            d = 'scan' if st == 'wv' and pre else d
+            d = 'scan' if st == 'wv' and pre and 'scanned copy' in pre[0][1][0] else d
         secs = once(secs)
         for s in secs:   # a heading left inside brackets, or a section with no words at all
             if not s['b'] and not s['h']:
