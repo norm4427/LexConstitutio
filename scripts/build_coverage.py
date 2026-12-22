@@ -58,7 +58,7 @@ def main():
     with open(os.path.join(DATA, 'coverage.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(s)
     print('coverage:', sum(v[0] for v in sc.values()), 'cases,', sum(v[1] for v in sc.values()), 'with text;', sum(sum(m.values()) for m in ca.values()),
-          'circuit decisions;', len(st), 'state courts;', sum(v[0] for v in ar.values()), 'articles;', n['guidance'], 'guidance;', n['splits'], 'splits')
+          'circuit decisions;', len(st), 'state courts;', sum(v[0] for v in ar.values()), 'articles;', n['guidance'], 'guidance')
 
 
 if __name__ == '__main__':

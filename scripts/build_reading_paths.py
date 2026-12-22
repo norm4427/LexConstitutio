@@ -66,7 +66,7 @@ def main():
         page = {i for i, _ in d['cases'] if i in case}
         key = [i for i, bits in d['cases'] if bits & 1 and i in case and case[i].get('dec')]
         # a case that belongs far more to an unrelated doctrine is only mentioned here (Gideon on the page about Miranda)
-        key = [i for i in key if not any(v > 2.5 * share[i, d['id']] and k not in kin[d['id']] for v, k in home[i])]
+        key = [i for i in key if not any(v > 2.5 * share[i, d['id']] + 0.03 and k not in kin[d['id']] for v, k in home[i])]
         if len(key) < LEAST:
             continue
         n = {i: sum(1 for j in cited.get(i, {}).get('b', ()) if j in page) for i in page}
