@@ -64,7 +64,7 @@ jobs:
       - name: Supreme Court Database files (first run only)
         run: |
           d=data/raw/scdb/csv; mkdir -p $d
-          for f in SCDB_2026_01_justiceCentered_Citation SCDB_2026_01_justiceCentered_Docket SCDB_Legacy_07_justiceCentered_Citation SCDB_Legacy_07_justiceCentered_Docket; do
+          for f in SCDB_2026_01_justiceCentered_Citation SCDB_2026_01_justiceCentered_Docket SCDB_Legacy_07_justiceCentered_Citation; do   # the Legacy release has no docket file
             [ -s "$d/$f.csv" ] && continue
             rel=${f#SCDB_}; rel=${rel%_justiceCentered_*}
             curl -sSf -m 300 -o /tmp/$f.zip "http://scdb.wustl.edu/_brickFiles/$rel/$f.csv.zip"
