@@ -53,7 +53,7 @@ def main():
     D = json.load(open(os.path.join(ROOT, 'data', 'doctrine_camps_draft.json'), encoding='utf-8'))
     byCit = {}
     for c in load('scotus')['cases']:
-        if c.get('cit'): byCit.setdefault(c['cit'], c['id'])
+        if c.get('cit') and not c.get('sp'): byCit.setdefault(c['cit'], c['id'])
     bad = 0
     for did, d in D['doctrines'].items():
         ids = {c['id'] for c in d['camps']}

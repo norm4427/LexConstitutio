@@ -41,7 +41,7 @@ def match(cases, cap):
     out = {}
     for c in cases:
         m = None
-        if c.get('cit') and '___' not in c['cit']:
+        if c.get('cit') and not c.get('sp') and '___' not in c['cit']:
             m = by_cite.get(norm_cite(c['cit']))
         if not m and c.get('d') and c.get('dec'):
             m = by_dk.get((c['d'].strip(), c['dec'][:4]))

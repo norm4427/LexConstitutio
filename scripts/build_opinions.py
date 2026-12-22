@@ -268,7 +268,7 @@ class Linker:
         self.case = {c['id']: c for c in cases}
         cit = collections.defaultdict(list)
         for c in cases:
-            if c.get('cit'):
+            if c.get('cit') and not c.get('sp'):
                 cit[norm_cite(c['cit'])].append(c['id'])
         self.by_cit = {k: v[0] for k, v in cit.items() if len(v) == 1 and not k.startswith('___')}
         self.parallel = {}

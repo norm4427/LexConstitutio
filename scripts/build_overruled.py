@@ -149,7 +149,7 @@ def stated_treatment(cs, term, area, chief):
     opinion's majority text stops the build."""
     by_cit = collections.defaultdict(list)
     for c in cs:
-        for k in (c.get('cit'), c.get('citUS')):
+        for k in () if c.get('sp') else (c.get('cit'), c.get('citUS')):
             if k:
                 by_cit[norm_cite(k) or k].append(c)
     cyear = lambda c: int(c['dec'][:4]) if c.get('dec') else (int(c['y']) if c.get('y') else None)
@@ -187,7 +187,7 @@ def main():
     by_dk = collections.defaultdict(list)
     by_key = collections.defaultdict(list)
     for c in cs:
-        for k in (c.get('cit'), c.get('citUS')):
+        for k in () if c.get('sp') else (c.get('cit'), c.get('citUS')):
             if k:
                 by_cit[norm_cite(k) or k].append(c)
         if c.get('d'):

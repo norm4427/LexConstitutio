@@ -349,7 +349,7 @@ def setup():
     S = load_js('docs/data/scotus.js')
     cases_by_cit = {}
     for c in S['cases']:
-        if c.get('cit'):
+        if c.get('cit') and not c.get('sp'):
             cases_by_cit[re.sub(r'\s+', ' ', c['cit'].replace('U. S.', 'U.S.').replace('S.Ct.', 'S. Ct.'))] = c['id']
     fps = collections.defaultdict(list)
     for a in arts:

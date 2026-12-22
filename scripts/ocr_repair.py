@@ -12,6 +12,7 @@ A word (or a run of up to four) between matching words is replaced by the Librar
   context    both are words, but theirs fits its neighbours in the Court's opinions and ours does not ("in tbe ease of" / "case")
 
     python scripts/ocr_repair.py --compare            writes data/ocr/fixes-<volume>.jsonl from data/raw/usrep_loc (needs the PDFs' text)
+    python scripts/ocr_repair.py --compare DIR NAME   the same for the opinions of one folder -> data/ocr/fixes-<NAME>-<volume>.jsonl
     python scripts/ocr_repair.py --apply [DIR ...]    applies data/ocr/*.jsonl to the opinion files (docs/data/op, data/raw/op_r2)
 
     python scripts/ocr_repair.py --compare-notes  the same for the headnotes and syllabi used as case summaries -> data/ocr/headnotes.jsonl
@@ -402,6 +403,64 @@ def doubtful(old, new):
     return False
 
 
+# in these the scan has run two words together, though the letters also make a word
+JOIN_OK = set('maybe tobe bean ina isa asa nota fora toa tome forthe weare courtis itis iam butin bylaw byname inequity casein aline betaken percent'.split())
+TAIL = set('v rev of from when was were had have by to is for with who which that and in at as has did are'.split())
+HEAD = set('and but where such for also except my the it in to by of we you i he that there they its on at a if is when while this no not all who'.split())
+FOREIGN_NAME = {'jose', 'senor', 'senora', 'jose’s', "jose's"}
+
+
+def recase(old, new):
+    """names set in small capitals come out of the second scan as capitals: "Brandéis" / "BRANDEIS" is still Brandeis"""
+    a, b = re.sub(r'[\W\d_]', '', old), re.sub(r'[\W\d_]', '', new)
+    if len(b) > 1 and len(a) > 2 and sum(c.islower() for c in a) * 2 >= len(a) and (b.isupper() or b[0].islower() and b[1:].isupper()):
+        if not a[0].isupper():
+            return new.lower()
+        new = re.sub(r"[^\W\d_]+", lambda m: m[0].capitalize(), new.lower())
+        new = re.sub(r"(['’])S\b", r'\1s', new)
+        return re.sub(r'\bMc([a-z])', lambda m: 'Mc' + m[1].upper(), new)
+    return new
+
+
+def settle(old, new):
+    """a last look at a repair: the reading to use, or None where the second scan's own line ends or capitals would make ours worse"""
+    from rapidfuzz.distance import Levenshtein
+    from word_spacing import rank
+    new = recase(old, new)
+    if new == old or '—' in old and '—' not in new:
+        return None
+    bare = re.sub(r'\W', '', new).lower()
+    if bare in FOREIGN_NAME and bare != re.sub(r'\W', '', old).lower():
+        return None
+    if new.count('-') > old.count('-'):          # "common-law" / "com-mon-law": hyphens from the ends of its lines
+        bits = lambda t: [x for x in re.split(r"[^\w'’]+", t) if x]
+        if not (all((rank(x.lower()) or 1e9) < 20000 for x in bits(new)) and (not all(map(good, bits(old))) or 'day-today' in old)):
+            while new.count('-') > old.count('-'):
+                c = [new[:m.start(2) - 1] + new[m.start(2):] for m in re.finditer(r"(?=(?<![^\W\d_])([^\W\d_]+)-([^\W\d_]+))", new) if good(m[1] + m[2])]
+                if not c:
+                    return None
+                new = min(c, key=lambda x: Levenshtein.distance(x, old))
+        if new == old:
+            return None
+    core, w = (re.sub(r"['’]s$", '', x.strip('“”‘’"\'.,;:()[]')) for x in (old, new))
+    if ' ' in new and core.isalpha():
+        w = w.split(' ')
+        if ''.join(w).lower() == core.lower():
+            if rank(core.lower()) is not None and core.lower() not in JOIN_OK:
+                return None
+            if core[0].isupper():
+                camel = re.fullmatch('[A-Z][a-z]{2,}(?:[A-Z][a-z]{2,})+', core) and core not in ('PruneYard',)
+                n, a, b = lexicon()['u'].get(core.lower(), 0), w[0].lower(), w[-1].lower()
+                plain = (n < 20 or core.lower() in JOIN_OK) and (len(b) == 1 and w[-1].isupper() and '.' in new and rank(a) is not None or b in TAIL and len(a) > 2 and (rank(a) is not None or lexicon()['u'].get(a, 0) > 20)
+                                    or a in HEAD and all(rank(x.lower()) is not None for x in w[1:]) and w[-1] != 'I'
+                                    or n < 3 and all(len(x) > 3 and (rank(x.lower()) or 1e9) < 20000 for x in w))
+                if not (camel and not re.match('De[A-Z]|Del[A-Z]|Mac[A-Z]', core) or plain):
+                    return None
+                if w[0][0].islower():
+                    new = new.replace(w[0], w[0].capitalize(), 1)
+    return new
+
+
 def compare_file(path):
     _, doc, s = read_shard(path)
     m = re.match(r'(\d+) U\.S\. (\d+)$', doc.get('cite') or '')
@@ -416,19 +475,38 @@ def compare_file(path):
         fx, a, n = compare_para(p[0], W, idx)
         same += a
         total += n
-        out += [[cid, part, pi, *x] for x in fx if x[-1] == 'marks' or not doubtful(x[1], x[2])]
+        fx = [[x[0], x[1], settle(x[1], x[2]), *x[3:]] for x in fx if x[-1] == 'marks' or not doubtful(x[1], x[2])]
+        out += [[cid, part, pi, *x] for x in fx if x[2]]
     return cid, int(m[1]), out, same, total
 
 
-def scan_files():
-    return [f for f in glob.glob('docs/data/op/*.js') + glob.glob('data/raw/op_r2/*.js')
-            if 'Caselaw Access' in open(f, encoding='utf-8').read(700)]
+def scan_files(dirs=('docs/data/op', 'data/raw/op_r2')):
+    return [f for d in dirs for f in glob.glob(d + '/*.js')
+            if re.search('Caselaw Access|Harvard Law School Library scans', open(f, encoding='utf-8').read(700))]
 
 
-def do_compare():
+def cut_words(path):
+    """the repairs of circuit_text_fix.py ("defen dants", "[tjhe"), which need no second scan, as fix rows"""
+    from circuit_text_fix import edits
+    _, doc, s = read_shard(path)
+    cid = json.loads(s[s.index('window.OPINIONS[') + 16:s.index(']=', s.index('window.OPINIONS['))])
+    m, rows = re.match(r'(\d+) U\.S\. ', doc.get('cite') or ''), []
+    for part, pi, p in parts(doc):
+        t = p[0]
+        for a, b, new, kind in edits(t):
+            lo, hi = t.rfind(' ', 0, a - (kind == 'two')) + 1, t.find(' ', b)
+            hi = len(t) if hi < 0 else hi
+            if rows and rows[-1][1:3] == [part, pi] and rows[-1][3] + len(rows[-1][4]) > lo:
+                continue
+            rows.append([cid, part, pi, lo, t[lo:hi], t[lo:a] + new + t[b:hi], kind])
+    return int(m[1]) if m else 0, rows
+
+
+def do_compare(folder='', name=''):
+    """folder and name: compare the files of one folder only, into fixes-<name>-<volume>.jsonl, and leave the other lists alone"""
     from multiprocessing import Pool
     lexicon()
-    files, vols, st = scan_files(), collections.defaultdict(list), collections.Counter()
+    files, vols, st = scan_files(*[[folder]] if folder else []), collections.defaultdict(list), collections.Counter()
     low = []
     with Pool(int(os.environ.get('LC_WORKERS', 0)) or max(1, (os.cpu_count() or 2) - 1)) as pool:
         for cid, vol, out, same, total in pool.imap_unordered(compare_file, files, chunksize=20):
@@ -445,13 +523,22 @@ def do_compare():
             vols[vol] += out
             for x in out:
                 st[x[-1]] += 1
+        if name:                                         # one folder: its cut words and brackets too, where the scan has not settled them
+            taken = collections.defaultdict(list)
+            for rows in vols.values():
+                for r in rows:
+                    taken[tuple(r[:3])].append((r[3], r[3] + len(r[4])))
+            for vol, rows in pool.imap_unordered(cut_words, files, chunksize=20):
+                rows = [r for r in rows if not any(a < r[3] + len(r[4]) and r[3] < b for a, b in taken[tuple(r[:3])])]
+                vols[vol] += rows
+                st.update(r[-1] for r in rows)
     os.makedirs(OUT, exist_ok=True)
     for vol, rows in vols.items():
         rows.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
         if rows:
-            with open(f'{OUT}/fixes-{vol:03d}.jsonl', 'w', encoding='utf-8', newline='\n') as f:
+            with open(f"{OUT}/fixes-{name + '-' if name else ''}{vol:03d}.jsonl", 'w', encoding='utf-8', newline='\n') as f:
                 f.writelines(json.dumps(r, ensure_ascii=False, separators=(',', ':')) + '\n' for r in rows)
-    json.dump(sorted(low), open('data/raw/ocr_low.json', 'w'))
+    json.dump(sorted(low), open(f"data/raw/ocr_low{'-' + name if name else ''}.json", 'w'))
     print(dict(st), 'poorly lined up:', len(low))
 
 
@@ -484,6 +571,9 @@ def compare_notes(arg):
         for m in re.finditer(r'[^\n]+', t):
             for s, old, new, kind in compare_para(m.group(0), W, idx)[0]:
                 if kind != 'marks' and doubtful(old, new):
+                    continue
+                new = settle(old, new)
+                if not new:
                     continue
                 a = m.start() + s
                 before, after = t[max(m.start(), a - 24):a], t[a + len(old):min(m.end(), a + len(old) + 24)]
@@ -630,7 +720,7 @@ def do_apply(dirs):
 
 if __name__ == '__main__':
     if '--compare' in sys.argv:
-        do_compare()
+        do_compare(*[a for a in sys.argv[2:] if not a.startswith('-')])
     elif '--compare-notes' in sys.argv:
         do_compare_notes()
     elif '--apply-notes' in sys.argv:

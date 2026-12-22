@@ -24,9 +24,9 @@ import json, os
 from build_browse import cases_first
 
 SRC, IMPACT, OUT, N = 'docs/data/scotus.js', 'docs/data/case_impact.js', 'docs/data/case', 256
-KEYS = ('n', 'cit', 'dec', 't', 'd', 'y', 'ds', 'h', 'q', 'pdf', 'tr', 'ju', 's', 'tg', 'con', 'arg', 'citUS')
+KEYS = ('n', 'cit', 'dec', 't', 'd', 'y', 'ds', 'h', 'q', 'pdf', 'tr', 'ju', 's', 'tg', 'con', 'arg', 'citUS', 'sp', 'eq')
 # what scotus-lite.js keeps of each case (the rest comes from the case's own small file)
-LITE_KEYS = ('id', 'n', 'cit', 'dec', 't', 'd', 'y', 's', 'tg', 'con', 'arg', 'citUS')
+LITE_KEYS = ('id', 'n', 'cit', 'dec', 't', 'd', 'y', 's', 'tg', 'con', 'arg', 'citUS', 'sp')
 LITE = 'docs/data/scotus-lite.js'
 
 

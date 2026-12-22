@@ -122,7 +122,7 @@ def sc_index():
     for c in S['cases']:
         cases[c['id']] = c
         m = re.fullmatch(r'(\d{1,3}) (U\.S\.|S\. Ct\.) (\d{1,5})', re.sub(r'\s+', ' ', c.get('cit') or '').strip())
-        if not m:
+        if not m or c.get('sp'):      # sp: later opinions mean the other case on that page
             continue
         k = norm(*m.groups())
         if k in cites and cites[k] != c['id']:

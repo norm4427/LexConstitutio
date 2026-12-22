@@ -84,7 +84,7 @@ def main():
         if c.get('d'):
             by_dock.setdefault(c['d'], []).append(c)
         m = re.match(r'(\d+) U\.\s?S\. (\d+)', c.get('cit') or '')
-        if m:
+        if m and not c.get('sp'):
             by_us[(m.group(1), m.group(2))] = c
     by_name = {}
     for c in sc:
