@@ -1,5 +1,21 @@
 # State court rules from Montana through Wyoming
 
+## Dec 21, 2026 · Wyoming civil and criminal procedure
+
+The [civil rules index](https://www.wyocourts.gov/court-rules/wyoming-rules-of-civil-procedure/) and [court PDF](https://www.wyocourts.gov/app/uploads/2025/01/WY-Rules-of-Civ.-Procedure-Eff.-9-21-26.pdf?v=1786719300) yield 97 rules, excluding repealed Rule 3.1. The reader uses the September 21, 2026 versions of Rules 4 and 41. For Rule 3.2 the index lists March 20, but the [signed order](https://www.wyocourts.gov/app/uploads/2026/01/Order-Amending-Rule-3.2-of-the-Wyoming-Rules-of-Civil-Procedure-effective-March-30-2026.pdf) and compilation give March 30, 2026.
+
+The [criminal rules index](https://www.wyocourts.gov/court-rules/wyoming-rules-of-criminal-procedure/) and [court PDF](https://www.wyocourts.gov/app/uploads/2026/06/Wyo-Rules-of-Criminal-Procedure-eff-9.22.26.pdf?v=1796399130) yield 75 rules, including Rules 3 and 3.1 as amended September 14, 2026. The separate September 22 bail schedule and forms are outside this collection. Deleted, abrogated, reserved and renumbered entries 7, 19, 22, 27, 37, 40 and 46.5 are excluded.
+
+The government edicts rationale below applies to the adopted text. The court pages showed no separate reuse restriction and the PDF paths passed robots checks. Only the 10-point rule text and headings are imported, omitting smaller history, annotations and running labels. Snapshot dates reflect review. Check original formatting and recheck both amendment pages before refreshing the pinned files. Run `python scripts/fetch_rules_z_wy_procedure.py`, the common build, then `python -m unittest discover -s tests -p test_rules_wy.py`.
+
+## Dec 21, 2026 · Wyoming appellate procedure
+
+The [court amendment index](https://www.wyocourts.gov/court-rules/wyoming-rules-of-appellate-procedure/) and [official compilation](https://www.wyocourts.gov/app/uploads/2025/01/WRAP-eff-Dec-1.pdf?v=1778425080) support 110 rules. Use the January 19, 2026 versions of 3.02 and 3.09. Rules 10.07 and 11.07 were repealed, and 22–26 are reserved. The court excludes the appendices from the adopted rules on page 103.
+
+Reuse follows the [government edicts doctrine](https://www.supremecourt.gov/opinions/19pdf/18-1150_7m58.pdf). The public court page showed no separate copying restriction for adopted text. The PDF path passed the robots check. Only promulgated text is included. The adapter omits the smaller editorial annotations and histories, running heads, and appendices. The inch marks in 1.01 were checked visually against page 5. Dates indicate the snapshot review.
+
+Run `python scripts/fetch_rules_z_wy_appellate.py` before the common build, then `python -m unittest discover -s tests -p test_rules_wy.py`. Recheck amendment orders and the PDF before updating its pin.
+
 ## Dec 21, 2026 · Wyoming evidence
 
 The [Wyoming Judicial Branch](https://www.wyocourts.gov/court-rules/wyoming-rules-of-evidence/) lists an August 1, 2019 amendment to rules 701–705, 803 and 902. The [court PDF](https://www.wyocourts.gov/app/uploads/2025/01/WYOMING-RULES-OF-EVIDENCE-1.pdf) prints both versions. The reader keeps the later text of those seven and includes 64 rules in all. Dates record snapshot review, not individual effective dates.
@@ -46,4 +62,4 @@ Checked counts, duplicated identifiers, section boundaries, multiline titles, PD
 
 `data/rules-z-links.json` lists 22 judiciary resources. Some are narrower than a full rule collection, including the New York trial rules, Pennsylvania rules committees, South Dakota hearings and Vermont promulgation pages. Tennessee may require browser validation. New Hampshire, New Jersey and New Mexico need verified directory links. No local text was taken from blocked sites.
 
-Wyoming civil, criminal and appellate PDFs still need annotation and edition checks. North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Montana, Nebraska, Nevada, New York, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.
+North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Montana, Nebraska, Nevada, New York, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.

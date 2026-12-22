@@ -35,8 +35,8 @@
       "cite": "Ark. Code Ann. § 16-85-510",
       "stance": "hold",
       "quote": "",
-      "note": "Site has only the November 2020 historical edition (not the official code). That edition has a qualified privilege in § 16-85-510; confirm the current text.",
-      "url": "https://www.arkleg.state.ar.us/"
+      "note": "The 2011 act requires a showing of bad faith, malice and lack of public interest before compelled disclosure. The available code copy dates to 2020. The current wording could not be verified.",
+      "url": "https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2011%2FPublic%2FACT799.pdf"
     },
     {
       "state": "AZ",
@@ -115,8 +115,8 @@
       "cite": "Iowa Code",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Iowa Code (2026 edition) for a reporter's or journalist's privilege and news-media shield provisions; found none. Iowa courts recognize a qualified privilege, but it is not in the code.",
-      "url": "https://www.legis.iowa.gov/law/iowaCode"
+      "note": "A search of the 2026 Iowa Code for reporter and journalist privileges and news shields found no statute. Chapter 622, including § 622.10 on professional communications, does not list a reporter shield.",
+      "url": "https://www.legis.iowa.gov/docs/code/2026/622.pdf"
     },
     {
       "state": "ID",
@@ -171,8 +171,8 @@
       "cite": "Mass. Gen. Laws",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Massachusetts General Laws (saved Oct. 14-17, 2026) for a reporter's or journalist's privilege and news-media shield provisions; found none. Courts apply a common-law balancing test.",
-      "url": "https://malegislature.gov/Laws/GeneralLaws"
+      "note": "The General Laws search and chapter 233 show no reporter shield. Senate amendment S.3244 proposed § 20P. The House disagreed and the July 31 conference appointments are the last actions shown for H.5469.",
+      "url": "https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleII/Chapter233"
     },
     {
       "state": "MD",
@@ -211,15 +211,15 @@
       "cite": "Mo. Rev. Stat.",
       "stance": "hold",
       "quote": "",
-      "note": "No shield statute appears in the site's Missouri code, but that code is incomplete, so one cannot be ruled out.",
-      "url": ""
+      "note": "The official witness chapter, including § 491.060, lists no journalist privilege. The available statewide code search was incomplete, so another chapter could still provide one.",
+      "url": "https://revisor.mo.gov/main/OneChapter.aspx?chapter=491"
     },
     {
       "state": "MS",
       "cite": "Miss. Code Ann.",
       "stance": "hold",
       "quote": "",
-      "note": "Site has only the July 2020 historical edition (not the official code); no shield statute appears there. Confirm against the official code before marking none.",
+      "note": "The available 2020 edition contains no reporter shield provision. The current legislative code was unavailable for verification.",
       "url": "https://www.legislature.ms.gov/"
     },
     {
@@ -259,8 +259,8 @@
       "cite": "N.H. Rev. Stat. Ann.",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the New Hampshire Revised Statutes (saved Oct. 14-15, 2026) for a reporter's or journalist's privilege and news-media shield provisions; found none. New Hampshire courts recognize a qualified privilege under the state constitution.",
-      "url": "https://gc.nh.gov/rsa/html/nhtoc.htm"
+      "note": "A search of the Revised Statutes for journalist and reporter privileges and news shields found no statute. The privileged communications provisions in chapter 516 do not list a news source privilege.",
+      "url": "https://gc.nh.gov/rsa/html/LIII/516/516-mrg.htm"
     },
     {
       "state": "NJ",
@@ -355,7 +355,7 @@
       "cite": "Tenn. Code Ann. § 24-1-208",
       "stance": "hold",
       "quote": "",
-      "note": "Site has only the May 2021 historical edition (not the official code). That edition has a qualified privilege in § 24-1-208; confirm the current text.",
+      "note": "The 2021 edition provides a qualified privilege. Legislative proposals alone do not establish the current wording of § 24-1-208.",
       "url": "https://www.capitol.tn.gov/"
     },
     {
@@ -371,8 +371,8 @@
       "cite": "Utah Code Ann.",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Utah Code (downloaded Dec. 7, 2026) for a reporter's or journalist's privilege and news-media shield provisions; found none. Utah has a privilege in its rules of evidence (Rule 509), not the code.",
-      "url": "https://le.utah.gov/xcode/code.html"
+      "note": "A search of the Utah Code for reporter and journalist privileges and news shields found no statute. The witness provisions in Title 78B, chapter 1 do not establish a reporter shield. Evidence rules are outside this survey.",
+      "url": "https://le.utah.gov/xcode/Title78B/Chapter1/C78B-1-P1_1800010118000101.pdf#page=10"
     },
     {
       "state": "VA",
@@ -419,8 +419,8 @@
       "cite": "Wyo. Stat.",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Wyoming Statutes (2026 Budget Session) for a reporter's or journalist's privilege and news-media shield provisions; found none.",
-      "url": "https://www.wyoleg.gov/stateStatutes/StatutesDownload"
+      "note": "The statewide code search and § 1-12-101 on privileged communications revealed no reporter shield. The House did not consider the proposed 2023 shield bill HB 91 in Committee of the Whole.",
+      "url": "https://wyoleg.gov/statutes/compress/title01.pdf#page=64"
     }
   ]
 }
