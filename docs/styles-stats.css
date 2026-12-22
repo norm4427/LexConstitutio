@@ -292,3 +292,7 @@ a.st-au-row:hover .nm { text-decoration: underline; }
 [data-theme="dark"] .sv-k-r, [data-theme="dark"] .sv-k-p { color: #f08a80; } [data-theme="dark"] .sv-k-l { color: #e8a54a; }
 .sv-more summary { cursor: pointer; color: var(--accent); margin: 6px 0; }
 @media (max-width: 600px) { .sv-controls .seg { flex-wrap: wrap; } .sv-table th, .sv-table td { padding: 6px 6px; } }
+.sv-whol { list-style: none; padding: 0; margin: 0 0 12px; max-width: 900px; }
+.sv-whol li { padding: 4px 0; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+.sv-whol .sv-n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sv-whol .m { font-size: 12.5px; color: var(--ink-3); }
