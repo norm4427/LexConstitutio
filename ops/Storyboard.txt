@@ -25,7 +25,7 @@ historical state constitutions, CRS reports, crawlable record links and the firs
   links (data/decision-below.tsv). Ten need hand matching, including Mapp and Blakely. Continue the remaining docket. Don't edit
   sc-lower.js's circuit entries.
 - [Codex] 50-state surveys, hand review of six issues (owner's Dec 21 item; PLANS/state-survey-review.md). Permitless
-  carry is live. Marijuana reviewed Dec 21 (25 adult, 18 medical, 2 none, 6 holds) and waits on the PC quote check.
+  carry and marijuana are live (marijuana Dec 22: 25 adult, 18 medical, 3 neither; KS, MS, PA, TN, WI not classified).
   Reporter shield, stand your ground and LGBTQ employment reviews covered 9, 20 and 26 flagged entries
   respectively. The age verification and data privacy reviews are partial. Continue checking negative
   findings and holds in PLANS/state-survey-review.md. Check recent enactments, effective dates, court
@@ -107,8 +107,7 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
-- acts of Congress: a weekly job that rebuilds them with the Code.
-- 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.
+- 50-state surveys: quote check and publish each issue Codex finishes (permitless carry and marijuana are live).
 - after articles or splits change: build_timelines.py and build_article_doctrines.py (articles.js is now site-data/articles/articles.js).
 - clean-up: delete the merged antigravity/*, duet/* and codex/* branches; optional: unpack text.jsonl.gz from
   duet/circuit-cert-score-data for later refits, then delete that branch.
