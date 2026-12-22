@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+from difflib import SequenceMatcher
 from statistics import median
 from datetime import datetime
 from pathlib import Path
@@ -99,12 +100,98 @@ def references(body, cases, units):
     return links
 
 
-def olc(key, url):
+# Volumes 1–3 have numbered memoranda. Repeated blocks in volumes 4B–6
+# shift the PDF page numbers relative to the printed contents.
+REVIEWED_VOLUMES = {"1", "2", "3", "4A", "4B", "5", "6"}
+
+
+# Bookmark IDs predate these page corrections. Keep links from the original
+# catalog even when the scan's running head was mistaken for the opening.
+BOOKMARKS = {
+    ("6", 524): 513, ("20", 14): 15, ("20", 320): 321,
+    ("20", 322): 323, ("20", 414): 415, ("24", 232): 233,
+}
+
+
+def opening_id(key, pdf):
+    return f"olc-{key}-{BOOKMARKS.get((key, pdf), pdf)}"
+
+
+def compact(text):
+    return re.sub("[^a-z0-9]", "", text.lower())
+
+
+def reviewed_openings(key, url, book):
+    rows = json.loads((REVIEW / f"olc-{key}.json").read_text(encoding="utf8"))
+    previous = 0
+    for printed, pdf, date, title in rows:
+        if pdf <= previous or pdf > len(book):
+            raise ValueError(f"Check order in OLC {key}, page {printed}")
+        previous = pdf
+        text = book[pdf-1]
+        # The water-rights memorandum starts with an editorial introduction.
+        dated = book[pdf] if (key, printed) == ("6", 328) else text
+        # The summary on printed page 11 refers to the dated text on 233.
+        if (key, printed) == ("4A", 11):
+            dated = book[246]
+        when = datetime.fromisoformat(date).strftime("%B %d, %Y").replace(" 0", " ")
+        # Part I's subtitle follows the editorial introduction.
+        heading = compact(title.split(": Part I—")[0])
+        if key in {"1", "2", "3"}:
+            # In the early volumes the date, addressee and memo number
+            # frequently precede the title. Match against the opening only.
+            start = compact(text[:720])
+            score = sum(m.size for m in SequenceMatcher(
+                None, heading, start, autojunk=False).get_matching_blocks()) / len(heading)
+            # 78-53 is dated in the contents only. The scanned 78-60 date
+            # reads November 16, 1978, misrecognized as "November IS".
+            if key == "2" and printed in (211, 259):
+                dated = " ".join(book[6:13]) + " " + dated
+        else:
+            start = compact(text[:400])[:len(heading)]
+            score = SequenceMatcher(None, heading, start).ratio()
+        # Three headings in volume 5 have heavy OCR damage.
+        minimum = .75 if key == "5" and printed in (264, 350, 444) else .90
+        if compact(when) not in compact(dated) or score < minimum:
+            raise ValueError(f"Check opening in OLC {key}, page {printed}")
+        # Missing or misrecognized footers, checked against adjacent pages.
+        unreadable = {"1": {7}, "2": {162, 189, 370}, "3": {111}, "4A": {1}, "4B": set(), "5": {1, 444}, "6": {1}}
+        if printed not in unreadable[key] and not text.endswith(" " + str(printed)):
+            raise ValueError(f"Check page number in OLC {key}, page {printed}")
+        kind = "Summary (full opinion on PDF page 247)" if (key, printed) == ("4A", 11) else "Opening page"
+        yield opening_id(key, pdf), title, date, url + f"#page={pdf}", [text], kind
+
+
+def additional_openings(key, url, book, rows):
+    # For badly damaged OCR headings, check the title in the contents and
+    # independently require the printed page number and date on the scan.
+    contents = compact(" ".join(book[6:9]))
+    for printed, pdf, date, title in rows:
+        text = book[pdf-1]
+        when = datetime.fromisoformat(date).strftime("%B %d, %Y").replace(" 0", " ")
+        if (key, printed) == ("14", 13):
+            when = "Febrary 5, 1990"  # as printed in the text layer
+        if (compact(title) not in contents or compact(when) not in compact(text)
+                or not (text.endswith(" " + str(printed)) or text.startswith(str(printed) + " "))):
+            raise ValueError(f"Recheck additional OLC opening {key}, page {printed}")
+        yield opening_id(key, pdf), title, date, url + f"#page={pdf}", [text], "Opening page"
+
+
+def olc(key, url, additions):
     get(url, f"olc-{key}.pdf")
     book = pages("olc-" + key)
+    if key in REVIEWED_VOLUMES:
+        yield from reviewed_openings(key, url, list(map(clean, book)))
+        return
     rows = sorted(toc(key, book))
-    seen = set()
+    reviewed_pages = {printed for printed, _, _, _ in additions}
+    seen = {pdf for _, pdf, _, _ in additions}
+    seen.update(old for (volume, _), old in BOOKMARKS.items() if volume == key)
+    if additions:
+        yield from additional_openings(key, url, list(map(clean, book)), additions)
     for n, pg, title, date in rows:
+        if pg in reviewed_pages:
+            continue
         words = set(re.findall("[a-z]{4,}", title.lower()))
         def score(page):
             head = clean(book[page-1][:550]).lower()
@@ -139,6 +226,9 @@ TRANSCRIPTS = {
     "ag-1-1086536": (481, "Conditional Pardons"),
     "ag-1-1439052": (630, "Executive Authority to Fill Vacancies"),
     "ag-1-1556439": (680, "The Judiciary and the Executive"),
+    "ag-2-459641": (200, "Power of the President to Refund Moneys"),
+    "ag-2-785503": (340, "Pardons and Remissions of Forfeitures"),
+    "ag-2-793277": (344, "Navy Agents—Appointment during Recess"),
     "ag-1-1592371": (695, "Tenure of the Office of a Judge in Michigan"),
 }
 
@@ -146,7 +236,8 @@ TRANSCRIPTS = {
 def transcription(key):
     page, title = TRANSCRIPTS[key]
     text = (REVIEW / (key + ".txt")).read_text(encoding="utf8").strip()
-    return title, IA + f"001.pdf#page={page}", text.split("\n\n")
+    volume = int(key.split("-")[1])
+    return title, IA + f"{volume:03}.pdf#page={page}", text.split("\n\n")
 
 
 def historical(i):
@@ -205,7 +296,10 @@ def build(supplement=False):
     cases = case_map(load("caseindex.js")["n"])
     units = {x["id"]: x["label"] for x in load("constitution.js")["units"]}
     index, books = [], {}
-    def add(book, url, rows):
+    additions = {}
+    for key, *row in json.loads((REVIEW / "olc-additions.json").read_text(encoding="utf8")):
+        additions.setdefault(key, []).append(row)
+    def add(book, url, rows, original=None):
         books[book] = url
         parts = {}
         for key, title, date, href, body, kind in rows:
@@ -218,7 +312,7 @@ def build(supplement=False):
             parts[key] = dict(url=href, text=body, kind=kind, links=references(full, cases, units))
             index.append(dict(id=key, book=book, title=title, date=date, topic=bool(TOPIC.search(full))))
         if parts:
-            save(book, parts)
+            save(book, {**(original or {}), **parts})
     def finish():
         missing = TRANSCRIPTS.keys() - {r["id"] for r in index}
         if missing:
@@ -234,17 +328,34 @@ def build(supplement=False):
             return json.loads(raw.split("=", 2)[2].strip().rstrip(";"))
         catalog = existing("index")
         books = catalog["books"]
-        original = existing("ag-1")
-        index = [r for r in catalog["rows"] if r["book"] not in ("recent", "ag-1")]
+        historical_books = sorted({key.rsplit("-", 1)[0] for key in TRANSCRIPTS})
+        refresh = {"recent", *historical_books, *("olc-" + k for k in REVIEWED_VOLUMES)}
+        index = [r for r in catalog["rows"] if r["book"] not in refresh]
         add("recent", BASE+"/olc/opinions", recent())
-        add("ag-1", books["ag-1"], (
-            (r["id"], r["title"], r["date"], entry["url"], entry["text"], entry["kind"])
-            for r in catalog["rows"] if r["book"] == "ag-1"
-            for entry in [original[r["id"]]]
-        ))
+        for name in historical_books:
+            original = existing(name)
+            add(name, books[name], (
+                (r["id"], r["title"], r["date"], entry["url"], entry["text"], entry["kind"])
+                for r in catalog["rows"] if r["book"] == name
+                for entry in [original[r["id"]]]
+            ))
+        for key in sorted(REVIEWED_VOLUMES | additions.keys()):
+            name = "olc-" + key
+            total = existing(name + "-pages-0")["total"]
+            book = [page["text"] for i in range((total + 31) // 32)
+                    for page in existing(f"{name}-pages-{i}")["pages"]]
+            if key in REVIEWED_VOLUMES:
+                add(name, books[name], reviewed_openings(key, books[name], book))
+            else:
+                # Keep all pre-existing entries untouched when adding later openings.
+                parts = existing(name)
+                extra = list(additional_openings(key, books[name], book, additions[key]))
+                ids = {row[0] for row in extra}
+                index = [row for row in index if row["id"] not in ids]
+                add(name, books[name], extra, parts)
         return finish()
     for k, url in volumes().items():
-        add("olc-"+k, url, olc(k, url))
+        add("olc-"+k, url, olc(k, url, additions.get(k, [])))
         book = pages("olc-"+k)
         for start in range(0, len(book), 32):
             chunk = []
@@ -265,5 +376,5 @@ def save(name, obj):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--supplement", action="store_true", help="Refresh posted OLC opinions and AG volume 1 only")
+    parser.add_argument("--supplement", action="store_true", help="Refresh posted opinions, reviewed OLC indexes and transcriptions")
     build(parser.parse_args().supplement)
