@@ -26,7 +26,8 @@ Out of scope: anything marked Codex, Antigravity or Duet in ops/Storyboard.txt, 
 
 ## To build, ranked
 Search and assistant accuracy
-2. Full lists for the very common words (over 2,500 opinions), so an expression made only of them is complete too.
+2. DONE (Dec 22): full lists for the very common words; results say Exact or Approximate; node scripts/search_eval.js --recall
+   checks 22 connector searches against 3,411 opinions (none missed).
 4. Assistant test set. Fifty graded questions, a score per change, and fixes for the misses (recent decisions first,
    overruled law labelled, a plain "nothing on the site answers this").
 5. SHIPPED Dec 22: agency guidance, 2,437 most-cited U.S. Code sections (a section named in the question is quoted first), and 2,607 key
