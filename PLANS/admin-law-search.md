@@ -11,6 +11,6 @@ Storyboard: Administrative law expansion, higher effort items 3 (rulemaking hist
 
 ## Known gaps
 - Labor board decisions can be found by name only (the Board closes its PDFs to scripts).
-- Volumes 4 to 8 of the BNA's OSHC reporter are matched by docket number, because the Commission's list has no reporter pages.
+- OSHC reporter citations are matched by the docket number printed with them, because the Commission's list has no reporter pages.
 - Federal Register citations before 1994 are not linked: the API's lists start that year.
 - Law review articles are not in the citation lists: their text is on the owner's PC (see scripts/article_statutes.py).
