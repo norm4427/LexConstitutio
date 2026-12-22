@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/105"]=[["3443428","1937-06-18","Stickler v. Higgins","269 Ky. 260",1,1,2,"2. The argument in support of attack (2) is rested upon a comparison of section 104 with section 105 of the Constitution."]];

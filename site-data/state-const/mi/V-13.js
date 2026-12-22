@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/V-13"]=[["1955973","1993-09-02","House Speaker v. Governor","443 Mich. 560",1,1,16,"Any such election shall be held in a manner prescribed by law. [Const 1963, art 5, § 13."]];

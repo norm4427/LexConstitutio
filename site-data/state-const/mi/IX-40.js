@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/IX-40"]=[["4600638","2019-03-15","William R Henderson v. Civil Service Commission","923 N.W.2d 595",2,1,0,"See MCL 168.471. See also Const 1963, art 2, § 9; Const 1963, art 9, § 31; Const 1963, art 9, § 40; Const 1963, art 9, § 41; and Const 1963, art 9, § 42."]];

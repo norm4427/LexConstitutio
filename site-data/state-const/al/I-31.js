@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/I-31"]=[["6643901","1904-11-15","Kendrick v. State","142 Ala. 43",1,1,4,": Appellant’s contention is that this act is violative of the XIV amende'ment to the Constitution of the United States, and also of § 31 of the Constitution of Alabama, providing that “emigration shall not be prohibited.”"]];

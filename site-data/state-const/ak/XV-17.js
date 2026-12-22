@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/XV-17"]=[["1353769","1973-03-05","City of Valdez v. Valdez Development Company","506 P.2d 1279",1,1,6,"Article XV, section 17, of the Constitution of the State of Alaska specifies in part:"]];

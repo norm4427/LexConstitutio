@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["vt/II-35"]=[["8208942","1988-02-12","Ketcham v. Lehner","149 Vt. 314",1,1,1,"The phrase “from time to time” also appears in Chapter II, § 35, of the Constitution giving the chief justice authority to appoint retired justices and judges to special service."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/AM62-1"]=[["7878609","1991-04-01","Keeton v. Barber","305 Ark. 147",1,1,1,"Amendment 17 allowed only one purpose for bond issuance to be presented to the voters. Amendment 62, § 1.(a), provides:"]];

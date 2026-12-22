@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tn/III-3"]=[["4427693","2017-09-20","William Thomas McFarland v. Michael S. Pemberton","530 S.W.3d 76",1,4,2,"This includes state representatives, state senators; the governor, Supreme Court justices, and judges. See Tenn. Const. art. II, §§ 9, 10; art. III, § 3; art. VI, §§ 3, 4."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/XXVIII-2"]=[["1119844","1991-12-03","J. Brotton Corp. v. Oklahoma Alcoholic Beverage Laws Enforcement Commission","1991 OK 126",4,5,4,"[15] The Okla.Const. art. 28, § 2 provides in pertinent part:"]];

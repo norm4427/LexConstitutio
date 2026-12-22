@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["oh/XI-10"]=[["2690611","2012-11-27","Wilson v. Kasich","2012-Ohio-5367",4,5,10,"{¶ 29} The Ohio Constitution, Article XI, Section 10, provides:"]];

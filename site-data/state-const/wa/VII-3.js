@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/VII-3"]=[["1199172","1992-04-16","Ski Acres, Inc. v. Kittitas County","118 Wash. 2d 852",2,1,24,"The state constitution was amended in 1946 to allow the State to tax federal property when Congress consents to such taxation. See Const. art. 7, § 3 (amend. 19)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/I-23"]=[["2746137","2014-10-28","MKB Management Corp. v. Burdick","2014 ND 197",4,3,2,"U.S. Const. art. 6, cl. 2. And this result obtains from the North Dakota Constitution acknowledging federal constitutional interpretations as “the supreme law of the land.” N.D. Const. art I, § 23."]];

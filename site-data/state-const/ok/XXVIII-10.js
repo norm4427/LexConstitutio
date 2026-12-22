@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/XXVIII-10"]=[["5327351","2012-06-28","In re Initiative Petition No. 396, State Question No. 763","2012 OK 67",1,4,0,"This measure adds a new Section 4.A and amends Section 10 of Article 28 of the State Constitution."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/III-64"]=[["2437815","1990-09-06","City of Weatherford v. Parker County","794 S.W.2d 33",1,1,1,"Article III, section 64(a) of the Texas Constitution states:"]];

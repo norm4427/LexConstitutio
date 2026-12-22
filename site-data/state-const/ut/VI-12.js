@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/VI-12"]=[["2516667","2002-08-26","Gallivan v. Walker","2002 UT 89",2,1,31,"The ability of \"[e]ach house [to] determine the rules of its proceedings\" may be constitutionally established, but the actual rules adopted for the operation of the legislature are not. Utah Const. art. VI, § 12."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/IV-2"]=[["1430068","1981-09-23","McCall v. Legislative Assembly","291 Or. 663",2,1,6,"[3] Or.Const. art. IV, § 2:"],["10160859","2021-11-22","Sheehan/Calderwood v. Legislative Assembly","368 Or. 739",1,1,0,"It follows that their petition must be dismissed. Or Const, Art IV, § 2(b)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wy/V-8"]=[["1159828","1984-05-15","State v. Heiner","683 P.2d 629",1,4,13,"The Constitution of the State of Wyoming, Art. 5, § 8, provides — with respect to writs of certiorari — as follows:"]];

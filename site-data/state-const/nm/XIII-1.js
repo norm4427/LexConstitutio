@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XIII-1"]=[["1118756","1954-04-21","Greene v. Esquibel","58 N.M. 429",4,1,19,"Are lands, title to which became vested in the State of New Mexico for nonpayment of taxes, \"public lands\" within the meaning of Section 1 of Article 13 of the Constitution of New Mexico, which reads as follows:"]];

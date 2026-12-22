@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/I-27"]=[["1128028","1957-05-23","State v. Wallis","50 Wash. 2d 350",1,1,2,"Washington State Constitution, Art. I, § 27."]];

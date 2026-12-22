@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["oh/V-2"]=[["6893150","2004-07-14","State v. Jackson","102 Ohio St. 3d 380",4,1,15,"Jackson’s motion relied on provisions in the Revised Code, Section 1, Article V of the Ohio Constitution (right to vote), and Section 2, Article V of the Ohio Constitution (all elections must be by ballot)."]];

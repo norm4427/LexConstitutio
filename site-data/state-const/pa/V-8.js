@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/V-8"]=[["4386162","2017-04-26","Villani v. Seibert Appeal of: Seibert","639 Pa. 58",1,4,12,"The General Assembly also has the power to \"establish additional courts or divisions of existing courts, as needed, or abolish any statutory court or division thereof.” Pa. Const. art V, § 8."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/IV-15"]=[["1175616","1976-06-22","Stanson v. Mott","17 Cal. 3d 206",1,1,14,"Code, §§ 50023, 53060.5, 82039, 86300, subd. (a); cf. Cal. Const., art. IV, § 15), no similar provision sanctions the use of public funds in election campaigns."]];

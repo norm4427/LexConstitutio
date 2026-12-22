@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/V-12"]=[["1259513","1983-10-31","Cole v. State","673 P.2d 345",3,1,3,"Colo. Const, art. V, § 12 provides in pertinent part: “Each house shall have power to determine the rules of its proceedings .... ” (Emphasis added.)"]];

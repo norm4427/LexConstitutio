@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/VII-8"]=[["2582584","2001-05-25","Mottl v. Miyahira","95 Haw. 381",2,1,26,"Haw. Const. art VII, § 8."],["1175215","1989-02-10","Board of Education v. Waihee","70 Haw. 253",1,1,5,"Haw. Const, art VII, § 8."]];

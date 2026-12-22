@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/XIII-21"]=[["1187981","1986-06-30","Stevens v. Geduldig","42 Cal. 3d 24",2,3,0,"\"Money may be drawn from the Treasury only through an appropriation made by law....\" (Cal. Const., art. XVI, § 7, formerly Cal. Const., art. XIII, § 21.)"]];

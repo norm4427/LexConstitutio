@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/III-39(a)"]=[["2444356","1994-02-22","Harris v. Missouri Gaming Commission","869 S.W.2d 58",2,1,16,"Under Article III, § 39(a), bingo is a lottery, unless it is conducted by an eligible organization under special restrictions, such as being conducted solely by volunteers."]];

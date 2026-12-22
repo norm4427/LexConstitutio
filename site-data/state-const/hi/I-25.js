@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/I-25"]=[["9510789","2024-06-04","State v. Tran.","",19,1,0,"(2014), and a *** FOR PUBLICATION IN WEST’S HAWAIʻI REPORTS AND PACIFIC REPORTER *** related provision of the Hawai‘i Constitution, article I, section 25, comport with the U.S. Constitution."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/30"]=[["1796368","2006-01-19","Stephenson v. Woodward","182 S.W.3d 162",2,1,15,"Rather, a Senator-elect only becomes a member of the Senate when his or her term commences \"upon the first day of January of the year succeeding [the] election.\" Ky. Const. Sec. 30."]];

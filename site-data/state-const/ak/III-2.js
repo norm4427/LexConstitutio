@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/III-2"]=[["1402125","1970-06-05","Baker v. City of Fairbanks","471 P.2d 386",1,1,83,"article III, section 2 of the Constitution."]];

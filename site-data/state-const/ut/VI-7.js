@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/VI-7"]=[["5326672","1981-07-07","Jenkins v. Jensen","632 P.2d 858",3,3,0,"Govemor/Secretary of State because his election to that office would violate Article VI, Section 7 of the Utah Constitution and he sought to have Senator Jensen’s name removed from the Primary Election ballot."]];

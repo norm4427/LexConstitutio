@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/III-11"]=[["10015113","2024-07-26","Planned Parenthood of the Heartland v. Hilgers","317 Neb. 217",2,1,1,"That language has been a part of the state constitution since its adoption in 1875. See Neb. Const. art. III, § 11 (1875)."]];

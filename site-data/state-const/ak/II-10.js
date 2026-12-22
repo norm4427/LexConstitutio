@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/II-10"]=[["1358826","1985-08-02","Abood v. Gorsuch","703 P.2d 1158",1,1,9,"Art. II, § 10 of the Alaska Constitution provides: \"Neither house may adjourn or recess for longer than three days unless the other concurs.”"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/219"]=[["7222869","1902-06-14","Walker v. Coulter","113 Ky. 814",1,1,3,"This is decisive of the question before us, even if we treat section 219 of the Constitution as inapplicable because of the decision of this court in the McDonald case, in which its existence was not referred to."]];

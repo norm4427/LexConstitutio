@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/IX-10"]=[["4066507","1922-10-03","City of Tulsa v. Corporation Commission","1922 OK 295",1,1,8,"This part of the order is in direct conflict with section 10 of article 9 of the Constitution of Oklahoma, which reads as follows:"]];

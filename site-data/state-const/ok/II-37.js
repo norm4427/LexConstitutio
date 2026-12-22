@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/II-37"]=[["5297497","2021-06-01","OKLAHOMA STATE MEDICAL ASSOCIATION v. CORBETT","2021 OK 30",3,1,2,"Finally, the Petitioners assert the SoonerSelect program will require mandatory enrollment in violation of article II, Section 37(B) of the Oklahoma Constitution."]];

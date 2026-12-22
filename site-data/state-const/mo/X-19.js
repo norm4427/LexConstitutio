@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/X-19"]=[["8062499","1950-02-13","Heinkel v. Toberman","360 Mo. 58",1,1,1,"“Section 19, article 10, of the Constitution of Missouri, expressly provides that no money shall'be paid out of the state treasury, except - in pursuance of an appropriation by law."]];

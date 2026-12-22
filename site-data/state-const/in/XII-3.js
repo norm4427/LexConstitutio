@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/XII-3"]=[["2075707","1967-12-07","State Ex Rel. v. Morgan Superior Court, Littell, Judge","249 Ind. 220",1,1,2,"“All militia officers shall be commissioned by the Governor, and shall hold their offices not longer than six years.” Art. 12, § 3, Ind. Const."]];

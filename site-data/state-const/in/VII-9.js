@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/VII-9"]=[["2031889","1996-03-21","Matter of McClain","662 N.E.2d 935",1,1,2,"Our state Constitution also creates a judicial qualifications commission (\"Commission\"). Ind. Const. art. 7, § 9."]];

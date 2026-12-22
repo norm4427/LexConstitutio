@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/VI-154"]=[["7598389","1983-08-12","State v. Taylor","437 So. 2d 482",2,1,1,"At that time, the qualifications for judges were contained in Article VI, § 154, Constitution of 1901:"]];

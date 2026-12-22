@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/VI-157"]=[["1658374","1977-11-04","Wright v. Turner","351 So. 2d 1",1,1,11,"The members of the Court of the Judiciary have the power to remove from office, suspend, or censure a state judge. Ala. Const. art. 6, § 157(a)."]];

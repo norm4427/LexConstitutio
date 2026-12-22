@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/III-29"]=[["10732758","2024-01-29","Idaho State Athletic Commission v. Office of the Administrative Rules Coordinator","",7,1,0,"Sess., 2016 Idaho Sess. Laws 1107–08 (ratified Nov. 8, 2016); Idaho Const. art. III, § 29."]];

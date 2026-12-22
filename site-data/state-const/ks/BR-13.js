@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ks/BR-13"]=[["7943439","1903-10-10","Cory v. Spencer","67 Kan. 648",1,1,2,"The framers of our constitution were not of this opinion. Section 13 of the Bill of Rights reads:"]];

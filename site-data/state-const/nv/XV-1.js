@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/XV-1"]=[["1149436","1963-07-03","Marlette Lake Company v. Sawyer","79 Nev. 334",2,3,8,"[3] The constitution requires the seat of government to be at Carson City, Nev. Const. art. 15, § 1."]];

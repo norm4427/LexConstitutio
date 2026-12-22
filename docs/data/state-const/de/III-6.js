@@ -1,1 +1,0 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/III-6"]=[["5124995","1972-04-05","Opinion of the Justices","1972 Del. LEXIS 250",2,1,6,"The constitutional qualifications for the office of Governor have to do with age, citizenship, and residence only. Del.Const. Art. 3, § 6."]];

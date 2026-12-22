@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ks/BR-8"]=[["1264462","1999-05-28","Battrick v. State","267 Kan. 389",3,1,5,"Kan. Const. Bill of Rights, § 8. “ 'The writ is not and never has been a static, narrow, formalistic remedy."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/VII-35"]=[["3266260","1939-02-13","Coulter v. Dodge, Chancellor","197 Ark. 812",2,1,6,"Section 35 of Art. VII of the Constitution of Arkansas is hereby amended to read as follows:"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/XIII-1"]=[["8227579","1914-12-11","State ex rel. Husting v. Board of State Canvassers","159 Wis. 216",1,4,15,"It is said that the statute under consideration cannot be enforced as written, because it would violate sec. 1 of art. XIII of the constitution."]];

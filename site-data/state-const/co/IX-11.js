@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/IX-11"]=[["7885438","1979-04-23","People ex rel. Y.D.M.","197 Colo. 403",3,7,1,"The Colorado Constitution, in Article IX, section 11, states:"]];

@@ -1,0 +1,23 @@
+# State constitutions: rights declarations. Adds Kansas's Bill of Rights and Maryland's Declaration of Rights
+# (data/state-const/rights.json) to those constitutions in the state code reader on R2 (bucket "statutes").
+# Run by hand after Kansas's or Maryland's constitution is rebuilt from the statutes data (scripts/cons_rights.py).
+name: State constitutions rights declarations
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\ndata/state-const", filter: 'blob:none'}
+      - run: pip install -q boto3
+      - run: python -u scripts/cons_rights.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

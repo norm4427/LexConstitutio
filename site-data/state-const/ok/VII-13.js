@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/VII-13"]=[["5327134","2012-02-07","Warren v. Stanfield","2012 OK 8",1,1,19,"Okla. Const. Art. 7 § 13, in effect at that time provided in part as follows:"]];

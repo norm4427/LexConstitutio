@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/I-16"]=[["2375339","1979-10-01","Commonwealth v. Mutnik","486 Pa. 428",2,1,1,"The two issues presented for our review are whether section 4105 requires a showing of intent to defraud, and if it does not, is article I, section 16 of our State Constitution violated."]];

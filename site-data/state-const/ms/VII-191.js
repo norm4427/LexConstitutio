@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/VII-191"]=[["10627876","2021-11-18","Brittany Spiers v. Oak Grove Credit, LLC, Columbia Credit, LLC and Pine Belt Credit, LLC","",3,1,0,"Spiers relies on article 7, section 191, of the Mississippi Constitution and Mississippi Code Section 79-1-9 (Rev. 2013) to support her argument."]];

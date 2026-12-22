@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/II-36"]=[["10797859","2021-09-30","Washington Bankers Ass'n v. Dep't of Revenue","",2,1,0,"Br. of Resp’ts at 39 (citing WASH. CONST. art. II, § 36)."]];

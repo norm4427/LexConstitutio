@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/VII-9"]=[["2219361","2003-07-10","Wagner v. Milwaukee County Election Commission","2003 WI 103",8,5,7,"This interpretation is consistent with the practices of the times and the earliest legislative acts, and finds support in Article VII, Section 9 of the Wisconsin Constitution."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/III-17"]=[["1803783","2005-01-19","Forum for Equality PAC v. McKeithen","893 So. 2d 715",1,1,6,"See La. Const. art. III, § 17(B) (\"No joint, concurrent, or other resolution shall require the signature or other action of the governor to become effective.\"); LAMONICA & JONES, supra."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["me/IVP3-4"]=[["5122719","1948-07-13","Farris ex rel. Dorsky v. Goss","143 Me. 227",1,4,22,"Our Constitution vests authority in the legislature to “determine the rules of its proceedings.” Article IV, Part Third, Sec. 4."]];

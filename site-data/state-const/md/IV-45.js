@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/IV-45"]=[["1973424","1964-06-11","Moser v. Board of County Commissioners","235 Md. 279",1,1,3,"Section 45 of Article IV of the Constitution of Maryland provides for the appointment of notaries public “in the manner, for the purpose, and with the powers” prescribed by law."]];

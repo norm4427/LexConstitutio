@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/III-31"]=[["4158761","1914-05-28","Dallas County v. Lively","106 Tex. 364",1,4,4,"Legislation of this character is in violation of article 3, section 31, of the Constitution,” quoting it, as above."]];

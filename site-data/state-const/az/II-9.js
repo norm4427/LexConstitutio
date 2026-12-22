@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/II-9"]=[["1168666","1981-12-08","Arizona Downs v. Arizona Horsemen's Foundation","130 Ariz. 550",2,1,26,"Nor is the preference statute the granting of an irrevocable privilege or franchise contrary to Article II, § 9 of the Arizona Constitution."]];

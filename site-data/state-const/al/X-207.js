@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/X-207"]=[["7443749","1908-12-17","Clark v. Bird","158 Ala. 278",1,1,12,"The only exception made for binding the homestead for a debt except as specially provided for, is under section 207 of the Constitution, in favor of laborers' and mechanics’ liens."]];

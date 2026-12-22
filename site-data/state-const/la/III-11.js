@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/III-11"]=[["1943838","1979-06-25","House of Representatives v. Bernard","373 So. 2d 188",1,1,1,"\"The broad and non-exclusive right to punish for contempt is provided in Article III, Section 11 of the Constitution of Louisiana.[[3]]..."]];

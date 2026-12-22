@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/VI-5"]=[["1961089","2000-02-09","Perez v. State","11 S.W.3d 218",2,1,7,"CONST. art. III, § 14 (Privilege from arrest); TEX. CONST. art. VI, § 5 (Privilege of voters from arrest).","txcr"]];

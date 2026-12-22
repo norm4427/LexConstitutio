@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/V-26"]=[["1879981","2004-04-13","Christeson v. State","131 S.W.3d 796",1,1,4,".Mo. Const, art. V, section 26."]];

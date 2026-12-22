@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/V-4"]=[["1187981","1986-06-30","Stevens v. Geduldig","42 Cal. 3d 24",10,3,0,"Article V, section 4 of the California Constitution provides that \"[t]he Governor may require executive officers and agencies and their employees to furnish information relating to their duties.\""]];

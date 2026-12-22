@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/XXIV-12"]=[["8206034","1967-07-10","Hansen v. Legal Services Committee of the Utah State Legislature","19 Utah 2d 231",1,1,1,"Art. 24, Sec. 12, Utah Constitution."]];

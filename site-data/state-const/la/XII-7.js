@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/XII-7"]=[["1830915","1983-10-17","Aguillard v. Treen","440 So. 2d 704",1,1,15,"[La. Const. art. XII, § 6 (1921)] and \"supervision of all other higher educational institutions, subject to such laws as the Legislature may enact.\" [La. Const. art. XII, § 7 B (1921)]"]];

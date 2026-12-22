@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/II-8"]=[["9378869","2023-02-22","Cordery v. Ige","",1,1,0,"Haw. Const. art. II, § 8 (emphasis added)."]];

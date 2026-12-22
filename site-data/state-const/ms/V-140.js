@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/V-140"]=[["8038581","1924-06-16","Broom v. Henry","136 Miss. 132",1,1,3,"Section 140 of our Constitution states how the Governor is chosen."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XII-1"]=[["1194949","1997-12-04","Winkle v. City of Tucson","190 Ariz. 413",1,1,7,"Nor do Appellees challenge the form of the initiative. See Ariz. Const. art. XII, § 1; A.R.S. §§ 19-101 to 19-144."]];

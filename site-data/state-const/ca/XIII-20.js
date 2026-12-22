@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/XIII-20"]=[["1187981","1986-06-30","Stevens v. Geduldig","42 Cal. 3d 24",2,3,0,"Thus, appropriation bills other than the budget bill are limited to \"one item of appropriation, and that for one certain, expressed purpose.\" (Cal. Const., art. IV, § 12, formerly Cal. Const., art. XIII, § 20.)"]];

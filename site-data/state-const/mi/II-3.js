@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/II-3"]=[["10094339","2024-07-29","Karen Carter v. Dtn Management Company","",3,1,0,"By holding otherwise, the majority disregards Const 1963, art 2, § 3 and our separation-of-powers jurisprudence."]];

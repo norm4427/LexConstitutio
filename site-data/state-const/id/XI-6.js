@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/XI-6"]=[["5338371","1912-12-03","Coeur d'Alene & St. Joe Transportation Co. v. Ferrell","22 Idaho 752",1,1,0,"Appellants rest this contention upon the facts disclosed in the case and the provisions of sec. 6 of art. 11 of the state constitution, which provides inter alia, as follows:"]];

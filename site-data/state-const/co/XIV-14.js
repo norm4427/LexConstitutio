@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/XIV-14"]=[["6687550","1919-01-15","Kirkpatrick v. People","66 Colo. 100",1,1,1,"It follows that it is not necessary to discuss, or to regard as in anywise applicable in the instant case, section 14 of article XIV of the Constitution, which is cited by plaintiffs in error."]];

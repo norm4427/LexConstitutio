@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/IX-4"]=[["3316729","1931-05-25","Craig v. People Ex Rel. Hazzard","89 Colo. 139",1,1,3,"By article 9, section 4, of the Constitution each county treasurer is required to collect all school funds belonging to his county and the several school districts therein."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/VI-27(b)"]=[["1762334","2006-12-19","StopAquila. Org v. City of Peculiar","208 S.W.3d 895",8,1,8,"Peculiar filed a counter-claim seeking a declaration that article VI, section 27(b) of the Missouri Constitution authorizes the issuance of the bonds upon approval by its board."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/II-9"]=[["4909349","2013-02-28","League of Education Voters v. State","176 Wash. 2d 808",1,1,5,"These circumstances included expelling a member of the legislature or overriding a veto. Wash. Const, art. II, § 9, art. Ill, § 12."]];

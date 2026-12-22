@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/I-1"]=[["1679672","1994-11-09","Weisbeck v. Hess","524 N.W.2d 363",1,1,9,"254 Cal.Rptr. at 27 (citing CALIF. CONST. art. I § 1)."]];

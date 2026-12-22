@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wy/XIV-5"]=[["1148712","1976-12-09","Pfister v. Niobrara County","557 P.2d 735",1,1,1,"Section 5, Article XIV, Wyoming Constitution, provides that:"]];

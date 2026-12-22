@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/X-13"]=[["1124765","1962-07-11","City of Juneau v. Hixson","373 P.2d 743",1,1,4,"Article X, § 13 of the Alaska Constitution states:"]];

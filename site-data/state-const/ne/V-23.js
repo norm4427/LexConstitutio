@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/V-23"]=[["6459919","2022-03-14","Nebraska Republican Party v. Shively - special release","311 Neb. 160",1,1,0,"Under Neb. Const. art. V, § 23, “The several judges of the courts of record shall have such jurisdiction at chambers as may be provided by law.”"]];

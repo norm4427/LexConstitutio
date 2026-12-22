@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/VI-152"]=[["7766308","1997-01-17","Mitchell v. Probate Court of Jefferson County","689 So. 2d 17",1,1,0,"Ala. Const., Art. VI, § 152 (repealed)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wy/III-41"]=[["2632131","2000-08-14","Geringer v. Bebout","10 P.3d 514",12,5,11,"That provision is similar in many respects with Article 3, § 41, and Article 4, § 8 of the Wyoming Constitution."]];

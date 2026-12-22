@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/I-1"]=[["6477654","2022-06-14","Hicks v. The 2021 Hawai'i Reapportionment Commission and Its Members.","",1,1,0,"Haw. Const. art. I, § 1."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/XIIIB-12"]=[["1379867","1991-04-01","Kennedy Wholesale, Inc. v. State Board of Equalization","53 Cal. 3d 245",2,1,21,"Proposition 99, which added a new provision to the state Constitution (Cal. Const., art. XIII B, § 12), qualified for the ballot under the stricter, 8 percent requirement."]];

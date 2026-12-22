@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/VI-160"]=[["5050432","2010-07-30","Tyson v. Jones","60 So. 3d 831",1,1,6,"“Like the Governor and the Attorney General, the office of District Attorney is a constitutional office. See Cole v. State, 337 So.2d 40, 46 (Ala.[Crim.App.] 1974); Ala. Const. Art. VI, § 160(a)."]];

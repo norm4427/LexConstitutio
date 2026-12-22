@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/VI-24"]=[["2103198","1988-04-13","Conaty v. Solem","422 N.W.2d 102",2,1,7,"Article VI, § 24 of the South Dakota Constitution also provides: “The right of the citizens to bear arms in defense of themselves and the State shall not be denied.”"]];

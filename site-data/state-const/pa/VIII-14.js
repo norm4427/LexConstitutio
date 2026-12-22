@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/VIII-14"]=[["1539753","2009-07-20","Stilp v. COM., GENERAL ASSEMBLY","601 Pa. 429",5,1,5,"He also contested the maintenance of legislative leadership accounts as being violative of Article VIII, Section 14 of the Pennsylvania Constitution."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/XV-4"]=[["1171742","1962-08-16","Starr v. Hagglund","374 P.2d 316",2,1,15,"[8] Alaska Const., art. XV, § 4."]];

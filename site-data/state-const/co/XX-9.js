@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/XX-9"]=[["1412213","1978-05-30","People v. Hizhniak","195 Colo. 427",1,1,3,"It is the further purpose of this section to facilitate adoption and amendment of home rule through such procedures as may hereafter be enacted by the general assembly.” Colo. Const. Art. XX, Sec. 9(4) (adopted Nov."]];

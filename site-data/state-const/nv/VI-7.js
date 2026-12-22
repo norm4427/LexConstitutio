@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/VI-7"]=[["1162526","1988-05-18","State Bar of Nevada v. Claiborne","104 Nev. 115",2,1,102,"[14] Since 1976, the constitution of this state has vested this court with the authority to conduct proceedings anywhere within the State of Nevada. See Nev. Const. art. 6, § 7."]];

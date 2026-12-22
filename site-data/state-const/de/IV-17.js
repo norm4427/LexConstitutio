@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/IV-17"]=[["5138796","2001-10-23","Alfred I. duPont Hospital for Children v. Guevara","794 A.2d 579",3,1,2,"The Court of Chancery’s jurisdiction is also addressed in Article IV, Section 17 of the Delaware Constitution of 1897."]];

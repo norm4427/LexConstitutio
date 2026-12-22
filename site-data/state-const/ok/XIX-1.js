@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/XIX-1"]=[["4064528","1944-11-21","Lincoln National Life Ins. v. Read, Ins. Commr.","1944 OK 318",2,1,4,"• Section 1, article 19, of the Constitution of the State of Oklahoma, provides:"]];

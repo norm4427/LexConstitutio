@@ -122,8 +122,8 @@ Features track
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
 1. state appellate case law (L): done Dec 22. Every state's high court and DC's (53 courts) and 45 intermediate appeals courts,
-   about 480,000 constitutional decisions of 5.4 million read. Next: the "State court decisions" tab on constitution pages for the
-   states that don't have it yet (PLANS/state-courts-all.md). static.case.law is off limits (robots.txt); no West headnotes.
+   about 480,000 constitutional decisions of 5.4 million read. All 50 state constitutions list the high court's decisions on
+   each section (Dec 22). static.case.law is off limits (robots.txt); no West headnotes.
 2. more constitutional-law journals (M per wave): 59,719 articles; waves 1 to 8 live and finished on the PC (Dec 22).
    Index and link only.
 - not worth it for now: state trial filings and dockets, federal trial filings beyond RECAP, West editorial material,

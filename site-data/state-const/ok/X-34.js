@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/X-34"]=[["1146953","1966-04-05","Application of State Building Bonds Commission","1966 OK 70",1,1,0,"There is a reference in this section of House Bill 1010 to Sec. 34, Art. X of the Constitution of Oklahoma."]];

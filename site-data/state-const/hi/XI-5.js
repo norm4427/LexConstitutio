@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/XI-5"]=[["2515085","2009-03-16","Sierra Club v. Department of Transportation of the State","120 Haw. 181",15,1,39,"Based on our analysis herein, we hold that Act 2 is unconstitutional as it is a special law in violation of Article XI, section 5 of the Hawai`i Constitution."]];

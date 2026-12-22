@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/III-30"]=[["10145663","2024-10-16","State ex rel. Spung v. Evnen","317 Neb. 800",3,1,3,"34 Indeed, article III, § 30, of the Nebraska Constitution expressly directs: “The Legislature shall pass all laws necessary to carry into effect the provisions of this constitution.”"]];

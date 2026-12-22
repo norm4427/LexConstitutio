@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/V-8"]=[["848685","2004-07-30","Taxpayers of Michigan Against Casinos v. State","471 Mich. 306",2,7,19,"[56] See Const. 1963, art. 5, § 8: \"The governor shall take care that the laws be faithfully executed.\""]];

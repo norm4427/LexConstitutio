@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/IV-7"]=[["4831914","2020-11-24","Burgum v. Jaeger","2020 ND 251",1,1,3,"The Legislative Assembly term of office commences on the first day of December. N.D. Const. art IV, § 7."]];

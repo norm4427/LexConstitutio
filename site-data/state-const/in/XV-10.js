@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/XV-10"]=[["853347","2001-07-18","State Board of Tax Commissioners v. Town of St. John","751 N.E.2d 657",1,1,5,"See, eg., Ind. Const. art. XV, § 10, which requires the General Assembly \"to provide lor the permanent enclosure and preservation of the Tippecanoe Batlle Ground.\""]];

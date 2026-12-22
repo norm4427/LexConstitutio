@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ny/VI-17"]=[["5682533","1977-06-30","People v. Skrynski","42 N.Y.2d 218",1,1,2,"On the first due process issue the State Constitution provides for the continuance of town and village courts as they existed in the past (NY Const, art VI, § 17, subd a)."]];

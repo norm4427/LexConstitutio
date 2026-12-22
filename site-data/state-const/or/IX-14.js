@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/IX-14"]=[["835787","2005-02-25","Bobo v. Kulongoski","338 Or. 111",2,1,7,"See Or Const, Art IX, § 14(7)(c) (stating that Article IX, section 14, does not apply “[t]o biennia beginning before July 1, 2001”)."]];

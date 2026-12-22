@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/II-11"]=[["2617396","1953-01-20","Derby Club, Inc. v. Becket","41 Wash. 2d 869",2,3,8,"The house and senate journals are public records. Art. II, § 11, Washington constitution."]];

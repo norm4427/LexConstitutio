@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/VII-19"]=[["1314001","1985-08-08","Hechler v. Casey","175 W. Va. 434",10,1,65,"7A C.J.S. Attorney General § 6.a. (1980); 7 Am.Jur.2d Attorney General § 4 (1980). W.Va. Const. art. VII, § 19 provides, in pertinent part:"]];

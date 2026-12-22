@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/IX-1"]=[["7928414","1991-03-19","State ex rel. Rayl v. Hettinger County","467 N.W.2d 98",1,1,2,"The North Dakota Constitution established a fund to be used for the support of the common schools in this State. N.D. Const, art IX, § 1."]];

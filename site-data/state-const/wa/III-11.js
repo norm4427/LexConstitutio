@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/III-11"]=[["2604162","1987-09-17","State v. Rupe","108 Wash. 2d 734",2,1,37,"Initially we note that, contrary to Rupe's assertion, under Const. art. 3, § 11 the Governor has the power to commute a sentence."]];

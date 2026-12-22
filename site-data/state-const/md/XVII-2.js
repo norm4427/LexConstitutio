@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/XVII-2"]=[["2343334","2006-12-11","Lamone v. Capozzi","396 Md. 53",4,1,8,"Other constitutional provisions, addressing specific elections, are consistent, e.g., Article XVII, § 2, Article II, § 2, and Article IV, § 3."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mn/XI-10"]=[["1281848","1977-05-27","Reserve Mining Co. v. Herbst","256 N.W.2d 808",1,1,76,"Minn.Const. art. 11, § 10, authorizes proceedings for the exchange of public land for private purposes with the unanimous approval of the governor, the attorney general, and the state auditor."]];

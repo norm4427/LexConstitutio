@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/125"]=[["7225496","1910-06-17","James v. Cammack","139 Ky. 223",1,1,13,"Section 125 of the Constitution provides that “a circuit court shall be established in each county now existing,'or which may hereafter-be created, in this commonwealth.”"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/XVI-27"]=[["2412007","1992-09-16","Wentworth v. Meyer","839 S.W.2d 766",2,5,3,"Indeed, some provide for filling \"unexpired terms.\" See, e.g., Tex. Const, art. XVI, § 27."]];

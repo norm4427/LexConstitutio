@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/XV-278"]=[["7446984","1914-11-07","Betty v. State","188 Ala. 211",1,1,0,"Section 278 of the Constitution provides that: “The officers and men of the militia and volunteer forces shall not be entitled to or receive any pay, rations, or emoluments when not in active service.”"]];

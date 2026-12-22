@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/IV-3"]=[["2396268","1992-04-01","Dawkins v. Meyer","825 S.W.2d 444",2,1,5,"The \"enumerated offices stand as the guide or standard for determining the kind of office intended to be included within the means [meaning] of section 3 of article IV of the constitution.\""]];

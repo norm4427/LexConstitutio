@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/I-18"]=[["2167851","1964-06-05","State Securities Company v. Ley","177 Neb. 251",1,1,5,"Article I, section 18, Constitution of Nebraska, prohibits the granting to any person any special or exclusive privileges or immunity."]];

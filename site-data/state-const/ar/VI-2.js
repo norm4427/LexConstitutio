@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/VI-2"]=[["1566225","1979-12-31","Wells v. Purcell","267 Ark. 456",1,2,16,"ARK. CONST., Art. IV, § 1 and Art. VI, § 2."]];

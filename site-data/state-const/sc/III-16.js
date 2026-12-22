@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sc/III-16"]=[["4115577","1903-09-10","Smith v. Jennings","67 S.C. 324",1,1,4,"2. Sec. 16, of article III., of the Constitution of the State of South Carolina, which provides that “The style of all laws shall be: ‘Be it enacted by the General Assembly of the State of South Carolina.’ ” And"]];

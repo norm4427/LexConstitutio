@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/X-14"]=[["1219675","1976-03-22","State v. Stump","547 P.2d 305",1,4,7,"The Alaska Constitution, art. X, § 14, provides:"],["2619173","1964-08-07","Walters v. Cease","394 P.2d 670",1,1,9,"Alaska Const, art. X, § 14 provides:"]];

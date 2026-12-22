@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/II-7"]=[["8212409","1900-12-08","Richmond v. Henderson","48 W. Va. 389",1,1,37,"The Constitution of ISIS, Article II, section 7, is the .same as section 7, Article II, of the Constitution of 1863, except that the former prohibited a jury before a justice in a civil case."]];

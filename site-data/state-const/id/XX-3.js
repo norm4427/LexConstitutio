@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/XX-3"]=[["1368063","1970-10-05","Smith v. Cenarrusa","93 Idaho 818",4,5,0,"Thus, the central question is whether Sec. 3 of Art. XX of the Idaho Constitution makes revision by a constitutional convention the exclusive method of revising the Idaho Constitution."]];

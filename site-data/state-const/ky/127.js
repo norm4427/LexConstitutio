@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/127"]=[["5197525","1956-05-11","Holcomb v. Mayes","290 S.W.2d 486",1,1,3,"In the exercise of that right, it may provide for appeals in certain cases or may fail to provide for an appeal. Kentucky Constitution, § 127; Morton v. Woodford, 99 Ky. 367, 35 S.W. 1112, 18 Ky.Law Rep."]];

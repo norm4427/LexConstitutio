@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/X-7"]=[["5339642","1922-06-01","Dumas v. Bryan","35 Idaho 557",1,1,5,"It is further contended that this act is in derogation of art. 10, sec. 7, of the constitution, which reads‘ ‘ Sec. 7."]];

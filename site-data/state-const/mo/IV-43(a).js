@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/IV-43(a)"]=[["2434148","1987-02-17","Norwin G. Heimos Greenhouse, Inc. v. Director of Revenue","724 S.W.2d 505",2,1,4,"Additionally, Missouri imposes a sales tax for conservation purposes upon sales at retail as defined in § 144.010.1(8). See Mo. Const. art. IV, § 43(a)."]];

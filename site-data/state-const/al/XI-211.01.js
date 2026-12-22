@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/XI-211.01"]=[["5052734","2011-05-24","Opinion of the Justices","69 So. 3d 847",2,1,2,"1. Does S.B. 373, or any part thereof, violate § 211.01 of the Alabama Constitution of 1901?"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/X-4"]=[["5244242","1987-07-15","Inwood North Homeowners' Ass'n v. Harris","736 S.W.2d 628",1,4,0,"FLA. CONST. Art. X, § 4 (1968, amended 1984)."]];

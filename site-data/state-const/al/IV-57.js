@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/IV-57"]=[["3232683","1942-03-19","Woodmen of the World Life Ins. Soc. v. Braden","242 Ala. 606",1,1,0,"Under a plea in short by consent, defendant offered in evidence Subsection 10, Section 57 of the constitution and by-laws of the society which reads:"]];

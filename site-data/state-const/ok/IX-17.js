@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/IX-17"]=[["1359416","1995-03-08","Nesbitt v. Apple","891 P.2d 1235",2,1,4,"CONST. art. 15, § 1, Corporation Commissioners are required to take and subscribe to another State constitutional oath before entering upon their duties as set out in OKLA. CONST. art. 9, § 17."]];

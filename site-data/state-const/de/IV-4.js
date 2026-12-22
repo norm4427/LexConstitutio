@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/IV-4"]=[["9474746","2024-02-13","McGuiness v. State","",1,1,0,"Del. Const. art. IV, § 4(1)(b)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/IV-49"]=[["1634702","1996-08-08","Miss. Com'n on Jud. Performance v. Dodds","680 So. 2d 180",1,1,32,"In fact, the Legislature retained its power of impeachment under Miss. Const. § 49 after the establishment of the Commission on Judicial Performance."]];

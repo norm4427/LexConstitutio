@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/X-5"]=[["2211776","2000-07-11","Vincent v. Voight","2000 WI 93",2,1,12,"Section 5 provides for the distribution of the income from the school fund \"in some just proportion to the number of children and youth resident therein between the ages of four and twenty years.\" Wis. Const. art. X, § 5."]];

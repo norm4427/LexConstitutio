@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/II-24"]=[["835553","2006-09-07","Meyer v. Bradbury","341 Or. 288",2,1,6,"\"Be it enacted by the People of the State of Oregon, there is added an Article II, Section 24, of the Constitution of Oregon, as follows:"]];

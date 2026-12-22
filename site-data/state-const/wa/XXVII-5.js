@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/XXVII-5"]=[["4642834","2019-07-25","Banowsky v. Backstrom","193 Wash. 2d 724",2,1,2,"Wash. Const, art. XXVII, § 5."]];

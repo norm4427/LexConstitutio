@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/III-17"]=[["2029434","2006-07-07","NE LEGISLATURE EX REL. STATE v. Hergert","271 Neb. 976",3,1,0,"Pursuant to Neb. Const. art. III, § 17, a special session of this court was called to try the articles of impeachment."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/XVI-55"]=[["4171410","1897-12-22","Ex Parte Jones","38 Tex. Crim. 482",1,1,8,"Under the provisions of our Constitution, no pension can be granted to any person, except as provided in article 16, section 55, of the Constitution, in favor of survivors, etc., of the Mexican War.","txcr"]];

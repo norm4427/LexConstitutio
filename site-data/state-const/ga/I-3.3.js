@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/I-3.3"]=[["1366180","1989-09-28","Harmon v. State","259 Ga. 444",1,1,3,"2. Harmon’s second enumeration of error is that Rule 31.3 of the Uniform Superior Court Rules violates the Separation of Powers Doctrine of Art. I, Sec. Ill, Par. Ill of the Constitution of the State of Georgia of 1983."]];

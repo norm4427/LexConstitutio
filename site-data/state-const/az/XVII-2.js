@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XVII-2"]=[["3254872","1927-03-07","Hancock v. State","31 Ariz. 389",1,1,12,"The last constitutional point raised is that the statute is in conflict with section 2, article 17, of the Constitution of Arizona, in that it denies appellant’s existing rights to the use of water within the state."]];

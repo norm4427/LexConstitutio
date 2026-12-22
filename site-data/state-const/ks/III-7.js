@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ks/III-7"]=[["1436068","1978-11-15","Sinclair v. Schroeder","225 Kan. 3",2,1,7,"The argument is plainly without merit. Article 3, § 7 of the Kansas Constitution (1977 Supp.) states thus:"]];

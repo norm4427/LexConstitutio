@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/XII-8"]=[["4229324","1928-12-04","Brown v. Board of Education","106 W. Va. 476",2,3,3,"Article 12, section 8, of the West Virginia Constitution proclaims that white and colored persons shall not be taught in the same schools."]];

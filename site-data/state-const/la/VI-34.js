@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/VI-34"]=[["1859359","1994-03-21","Roberts v. Sewerage and Water Bd.","634 So. 2d 341",1,1,16,"See Art. VI § 34 of the Louisiana Constitution of 1974, which gives the legislature the authority to impose limits on the bonded indebtedness of local governments."]];

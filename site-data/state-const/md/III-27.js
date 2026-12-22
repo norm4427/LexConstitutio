@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/III-27"]=[["2283933","1969-09-01","Heaton v. Mayor of Baltimore","254 Md. 605",1,1,4,"Article III, Section 27, of the Constitution of Maryland states that ‘Any bill may originate in either House of the General Assembly and be altered, amended or rejected by the other.’"]];

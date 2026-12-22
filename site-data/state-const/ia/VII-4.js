@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ia/VII-4"]=[["7204236","1913-12-05","Rowley v. Clarke","162 Iowa 732",1,1,12,"Then follows an exception in case of war, invasion, or insurrection, similar to section 4 of article 7 of our Constitution, and provisions for the creation of a debt exceeding that amount like section 5 of that article."]];

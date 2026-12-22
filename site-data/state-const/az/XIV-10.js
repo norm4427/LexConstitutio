@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XIV-10"]=[["1455209","1957-07-02","Bohannan v. Corporation Commission","82 Ariz. 299",1,1,14,"Article 14, Section 10, of the Arizona Constitution provides:"]];

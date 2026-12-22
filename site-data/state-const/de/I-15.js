@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/I-15"]=[["1535396","1975-04-02","Chesapeake Utilities Corporation v. Hopkins","340 A.2d 154",2,1,1,"In seeking reargument, Chesapeake points out that we failed to mention its arguments based upon Art. 1, Sec. 15 of the Delaware Constitution."]];

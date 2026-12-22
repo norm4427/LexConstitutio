@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/IV-18b"]=[["1537807","2007-03-13","Department of Human Resources v. Howard","397 Md. 353",1,1,6,"Md. Const, art. IV, § 18B(b), (c) (“[I]n no event shall any judge continue in office after his seventieth birthday.”)."]];

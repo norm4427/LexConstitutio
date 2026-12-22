@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/IX-1"]=[["2513964","2003-07-10","Governor v. Nevada State Legislature","119 Nev. 277",4,3,4,"[5] Nev. Const. art. 9, § 1."]];

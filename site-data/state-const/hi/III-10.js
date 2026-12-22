@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/III-10"]=[["2515085","2009-03-16","Sierra Club v. Department of Transportation of the State","120 Haw. 181",2,1,39,"Article III, section 10 of the Hawai'i Constitution provides, in relevant part:"]];

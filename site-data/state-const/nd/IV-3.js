@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/IV-3"]=[["896979","2002-03-28","Kelsh v. Jaeger","2002 ND 53",2,1,18,"The relator, a candidate for nomination in the 1910 primary election in the senator’s district, relied on Section 30 of the constitution, the predecessor to N.D. Const, art. IV, § 3, which provided:"]];

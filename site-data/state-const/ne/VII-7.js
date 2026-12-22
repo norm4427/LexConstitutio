@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/VII-7"]=[["1601393","1986-01-17","State v. Holmes","221 Neb. 629",2,1,9,"(2) Money shall be restored to the owner unless it was used in unlawful gambling or lotteries in which case it shall be forfeited and disposed of as required by Article VII, section 7, Constitution of Nebraska."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/II-4"]=[["3546870","1927-04-18","Freeman v. Barnett","146 Miss. 849",1,1,4,"Section 4 of the constitution and by-laws is as follows:"]];

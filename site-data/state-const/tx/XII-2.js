@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/XII-2"]=[["5079254","1885-07-01","Cassiano v. Ursuline Academy","64 Tex. 673",1,1,4,"Whether the building used exclusively for school purposes, which is exempted by the constitution from taxation, embraces the land necessary for that use depends upon construction. Art. 12, sec. 2, Const. 1876."]];

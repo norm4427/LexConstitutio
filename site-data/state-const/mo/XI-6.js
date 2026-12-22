@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/XI-6"]=[["1718644","1963-09-09","Shapiro v. Tropicana Lanes, Inc.","371 S.W.2d 237",4,1,2,"Further, is such a classification a violation of Article XI, Sec. 6, of the 1945 Constitution of Missouri, V.A.M.S.?"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/XV-8"]=[["6459280","2022-04-13","2022 Legislative Districting of the State","478 Md. 236",1,1,0,"ORDERED, that, in accordance with § 7 of Article XV of the Constitution of Maryland and EL § 8-301(a), a statewide general election will be held on November 8, 2022; and it is further"]];

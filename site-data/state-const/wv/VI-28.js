@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/VI-28"]=[["1394731","1981-06-15","State Ex Rel. Barker v. Manchin","167 W. Va. 155",1,1,53,"“Bills and resolutions may originate in either house, but may be passed, amended or rejected by the other.” W.Va. Const, art. VI, § 28."]];

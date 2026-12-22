@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mt/VIII-110"]=[["878536","1984-05-07","Grossman v. State, Dept. of Natural Resources","209 Mont. 427",1,1,34,"Money borrowed on behalf of the state must be used only for the purposes specified in the authorizing law. 1972 Mont. Const., Art. VIII, Section 11."]];

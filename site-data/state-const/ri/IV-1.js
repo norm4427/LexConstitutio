@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ri/IV-1"]=[["1915740","2008-12-18","Rhode Island Republican Party v. Daluz","961 A.2d 287",1,1,5,"See R.I. Const, art. 4, sec. 1 (\"No person shall serve consecutively in the same general office for more than two (2) full terms * * *■”)."]];

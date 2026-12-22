@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/XVI-33"]=[["5081906","1940-10-24","Carpenter v. Sheppard","135 Tex. 413",1,1,1,"That Section 33 of Article 16, of the Constitution of the State of Texas, be amended so as to read as follows:"]];

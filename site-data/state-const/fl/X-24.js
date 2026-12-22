@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["fl/X-24"]=[["4721242","2020-01-09","Advisory Opinion to the Attorney General Re: Raising Florida's Minimum Wage","",2,1,0,"The full text of the proposed amendment at issue, which would amend article X, section 24 of the Florida Constitution, is as follows:"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/III-6"]=[["1122588","1983-10-28","Acevedo v. City of North Pole","672 P.2d 130",2,1,4,"The same may be said of Alaska Const. art. III, § 6 with respect to the executive branch, and of Alaska Const. art. IV, §§ 8 and 14 with respect to the judiciary.[9]"]];

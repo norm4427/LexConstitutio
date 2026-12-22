@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/VI-6"]=[["3268505","1929-01-28","Baker v. Harris","178 Ark. 1001",1,1,0,"“The Governor shall be commander-in-chief of the military and naval forces of this State, except when they shall be called into the actual service of. the United States.” Art. 6, § 6, of the 'Constitution of Arkansas."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/V-11"]=[["1314925","1956-11-21","Brown v. Superior Court","81 Ariz. 236",1,1,4,"Reliance is had upon article 5, section 11, Constitution of Arizona, which reads:"]];

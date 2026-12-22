@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/VI-32(a)"]=[["5203670","1962-12-11","State v. Harris","363 S.W.2d 580",1,1,0,"Any new or revised charter is required to be “in harmony with the constitution and laws of the state.” Constitution of Missouri, 1945, Art. VI, § 32(a)."]];

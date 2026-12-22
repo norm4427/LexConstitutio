@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/XI-10"]=[["5234205","1983-05-31","Missouri Pacific Railroad v. Kirkpatrick","652 S.W.2d 128",2,1,3,"MoPac refused to pay the tax asserting that § 351.600.3 was not applicable to it by virtue of Mo. Const, art. XI, § 10 and that the tax was unconstitutional."]];

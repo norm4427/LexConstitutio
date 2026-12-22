@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/V-2"]=[["1310894","1996-04-17","Hirono v. Peabody","81 Haw. 230",5,1,17,"B. The Succession Order Prescribed in HRS § 26-2(a) (199S) Is Irrelevant to an Interpretation of Article V, Section 2 of the Hawai'i Constitution."]];

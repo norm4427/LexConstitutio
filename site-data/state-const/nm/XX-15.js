@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XX-15"]=[["1286553","1996-07-11","Benavidez v. Sierra Blanca Motors","122 N.M. 209",1,1,9,"Cf. N.M. Const. Art. XX, § 15 (requiring prisoner’s net earnings from employment in beneficial industry to be paid to dependent family for their support)."]];

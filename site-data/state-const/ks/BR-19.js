@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ks/BR-19"]=[["7951798","1916-02-12","Hicks v. Davis","97 Kan. 312",1,1,19,"(Bill of Rights, § 19.) (c) Restrictions on change of salaries of constitutional officers, members of the legislature and the judiciary."]];

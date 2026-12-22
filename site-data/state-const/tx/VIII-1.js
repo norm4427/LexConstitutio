@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/VIII-1"]=[["10856258","2026-05-08","Kelly Hancock, Acting Comptroller of Public Accounts of the State of Texas; The Office of the Comptroller of Public Accounts of the State…","",2,1,0,"TEX. CONST. art. VIII, § 1(a)."]];

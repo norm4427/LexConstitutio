@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["me/IX-12"]=[["5127715","1983-12-09","In re 1983 Legislative Apportionment of House, Senate, and Congressional Districts","469 A.2d 819",1,1,2,"Me. Const, art. IX, § 12; 21 M.R.S.A. § 1 et seq."]];

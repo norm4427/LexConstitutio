@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/VI-33"]=[["4320083","2016-11-10","Hall v. Elected Officials' Retirement Plan","241 Ariz. 33",4,3,6,"See Ariz. Const. art. 6, § 33 (providing that the Legislature cannot remove judges from office or reduce their salary)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/VI-20"]=[["4820960","2020-11-20","State ex rel. Justice v. The Honorable Charles E. King, Jr.","",1,1,0,"[1] The seat of government is Charleston. See W. Va. Const. art. VI, § 20."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/XI-2"]=[["2653521","2014-02-14","Pilaâ€˜a 400, LLC v. Board of Land and Natural Resources.","132 Haw. 247",2,1,2,"Haw. Const. art. XI, § 2."],["871236","2011-04-27","Corboy v. Louie.","128 Haw. 89",2,1,3,"See Haw. Const. art. XI, § 2 (1959) (renumbered art. XII, §§ 1-2 (1978))."]];

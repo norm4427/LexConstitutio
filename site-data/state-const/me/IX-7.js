@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["me/IX-7"]=[["1436117","2004-02-20","Delogu v. City of Portland","2004 ME 18",2,1,7,"[5] ME. CONST. art. IX, § 7."]];

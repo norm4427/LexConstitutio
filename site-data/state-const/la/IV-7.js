@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/IV-7"]=[["1803783","2005-01-19","Forum for Equality PAC v. McKeithen","893 So. 2d 715",1,1,6,"LAMONICA & JONES, supra, p. 14; see also, La. Const. art. IV, § 7 (including as a duty of the secretary of state to \"prepare and certify the ballots for all elections\")."]];

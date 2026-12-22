@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/V-123"]=[["3251287","1947-11-07","In Re Opinion of the Justices","249 Ala. 637",1,1,1,"Section 123 of the Constitution of Alabama of 1901 provides in pertinent part: “Sec. 123.."]];

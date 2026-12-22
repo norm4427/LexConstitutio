@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XX-11"]=[["1199647","1998-11-25","New Mexico Right to Choose/NARAL v. Johnson","1999-NMSC-005",1,1,17,"N.M. Const, art. XX, § 11; id. art. VII, § 2 (prior to 1921 amendment). ' In 1913, the Legislature provided that “women may hold any appointive office in the State of New Mexico.”"]];

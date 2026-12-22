@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/XI-1"]=[["3268505","1929-01-28","Baker v. Harris","178 Ark. 1001",1,1,0,"“The militia shall consist of * * * and shall be organized, officered, armed and equipped and trained in such manner as may be provided by law.” Art. 11, § 1, of the Constitution of Arkansas."]];

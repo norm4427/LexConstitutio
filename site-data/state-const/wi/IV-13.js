@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/IV-13"]=[["2219361","2003-07-10","Wagner v. Milwaukee County Election Commission","2003 WI 103",2,1,7,"Wis. Const. art. IV, § 13 (1848)."]];

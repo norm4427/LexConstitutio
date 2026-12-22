@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ri/X-6"]=[["2077983","2002-01-30","Pellegrino v. Rhode Island Ethics Commission","788 A.2d 1119",2,1,8,"R.I. Const., art. 10, sec. 6 (\"The judges of the supreme court shall receive a compensation for their services, which shall not be diminished during their continuance in office.\")."]];

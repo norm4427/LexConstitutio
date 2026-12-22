@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/VII-10.8"]=[["1715013","2003-06-06","East Baton Rouge Parish Sch. Bd. v. Foster","851 So. 2d 985",49,1,12,"This direct appeal presents the issue of whether certain appropriations from the Education Excellence Fund in Act No. 26 of 2002 violate the provisions of La. Const. art. VII, § 10.8."]];

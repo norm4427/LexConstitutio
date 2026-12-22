@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/V-17"]=[["4081590","1930-12-09","Putnam v. Norblad","134 Or. 433",1,1,10,"Prior to the adoption of the above-mentioned amendment, section 17 of article V of the Constitution provided as follows:"]];

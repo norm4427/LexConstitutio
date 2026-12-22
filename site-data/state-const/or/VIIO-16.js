@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/VIIO-16"]=[["1404439","1991-05-30","State v. Holmes","311 Or. 400",1,1,33,"Article VII (original), section 16, of the Oregon Constitution, provided:"]];

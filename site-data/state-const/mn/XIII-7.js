@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mn/XIII-7"]=[["1713689","2005-07-28","State v. Hartmann","700 N.W.2d 449",16,5,8,"Before the district court and the court of appeals, the Hartmanns argued that their conduct was statutorily exempt from prosecution and also protected by Article XIII, Section 7, of the Minnesota Constitution."]];

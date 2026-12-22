@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/V-29"]=[["2462089","2011-02-15","Fent v. Henry","2011 OK 10",1,1,5,"The Okla. Const. art 5, § 29 provides:"],["4045472","1931-12-08","Nation v. Chism","1931 OK 763",1,4,11,"Section 29 of article 5 of the Constitution of Oklahoma provides;"]];

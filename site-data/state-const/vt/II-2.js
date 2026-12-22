@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["vt/II-2"]=[["4547653","2018-10-26","Robert A. Skiff, Jr. v. South Burlington School District","2018 VT 117",1,1,2,"See Vt. Const. ch. II, § 2 (\"The Supreme Legislative power shall be exercised by a Senate and a House of Representatives.\")."]];

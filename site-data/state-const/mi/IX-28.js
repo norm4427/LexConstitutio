@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/IX-28"]=[["2172004","1986-02-11","Durant v. State Board of Education","424 Mich. 364",2,1,19,"[13] Const 1963, art 5, § 18. See also Const 1963, art 9, § 28."]];

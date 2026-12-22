@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/VIII-9"]=[["2312261","1980-09-22","Commonwealth v. Wadzinski","492 Pa. 35",2,1,4,"25 P.S. § 3553. See Pa.Const. art. 8, § 9."]];
