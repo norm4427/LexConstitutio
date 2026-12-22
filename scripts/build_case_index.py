@@ -13,6 +13,8 @@ sentence end (about 550 characters) and labelled with that source:
   Syllabus / Headnotes            the U.S. Reports (data/headnotes, data/summaries: loc, gpo, cap; CourtListener syllabus,
                                   headnotes or summary), the 'Held:' part where there is one; only if long enough to say something
   Holding (AI-generated brief)    data/aibriefs, labelled as AI-generated, only as a last resort for the ruling
+  Holding / Judgment              data/passages, the opinion's own sentences, ahead of an AI brief when nothing above has the ruling
+--patch refreshes only those last two from the files on the site.
 Wikipedia leads, CourtListener "opening of the opinion" and bare order texts are not used. The vote comes from the Supreme
 Court Database rows in data/stcases-*.js, or for newer cases from the opinion's lineup in data/votes.js. A case with none of these is listed with its citation and vote and says so.
 Needs the local Oyez cache (data/raw/oyez/cases) for conclusions and facts; without it those two are skipped.
@@ -63,6 +65,76 @@ def held_part(h):
     return re.sub(r'\s*Pp?\. ?\d+(?:[-–]\d+)?(?:, \d+(?:[-–]\d+)?)*\.?\s*(?=$|\s)', ' ', t)
 
 
+WORDS = "Opinion of the Court (its own words)"
+
+
+def court_words(p, ruling_only=False):
+    """Question, express holding and judgment sentences copied from the opinion (scripts/build_case_passages.py)."""
+    out = []
+    for k, lab in (('q', 'The question'), ('h', 'Holding'), ('j', 'Judgment')):
+        t = ' '.join(r[0] for r in p.get(k) or [] if r[0] != 'It is so ordered.')
+        if t and not (ruling_only and k == 'q'):
+            out.append([lab, WORDS, cut(t)])
+    return out
+
+
+def passages():
+    out = {}
+    for f in glob.glob('docs/data/passages/*.js'):
+        out.update(load_assign(f))
+    return out
+
+
+def with_words(blocks, p):
+    """A case with no published ruling: the Court's own words go ahead of (and instead of) an AI brief."""
+    if not (p.get('h') or p.get('j')):
+        return blocks
+    kept = [b for b in blocks if 'AI' not in b[1]]
+    return kept + court_words(p, ruling_only=any(b[0] == 'The question' for b in kept))
+
+
+def patch():
+    """--patch: only the Court's-words and AI-brief blocks of the files already on the site (needs no local cache)."""
+    s = open('docs/data/caseindex.js', encoding='utf-8').read()
+    ix = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
+    P, ai, sums, n = passages(), {}, {}, collections.Counter()
+    for f in glob.glob('docs/data/aibriefs/*.js'):
+        ai.update(load_assign(f))
+    for f in glob.glob(OUT + '/*.js'):
+        sums[int(re.search(r'(\d+)\.js$', f).group(1))] = load_assign(f)
+    for r in ix['n']:
+        cid, d = r[0], sums.setdefault(r[3] // 10 * 10, {})
+        old = d.get(cid) or []
+        if any(b[0] in ('Summary', 'Holding', 'Ruling', 'Syllabus', 'Headnotes') and 'AI' not in b[1] and b[1] != WORDS for b in old):
+            continue
+        new = [b for b in old if 'AI' not in b[1] and b[1] != WORDS]
+        b = ai.get(cid) or {}
+        if (b.get('holding') or '').strip():
+            if not new and (b.get('question') or b.get('facts') or '').strip():
+                new.append(['The question' if (b.get('question') or '').strip() else 'The facts', 'AI-generated brief', cut(b.get('question') or b['facts'])])
+            new.append(['Holding', 'AI-generated brief', cut(b['holding'])])
+        new = with_words(new, P.get(cid) or {})
+        if new != old:
+            n['changed' if old else 'added'] += 1
+            r[6] = 1 if new else 0
+            if new:
+                d[cid] = new
+            else:
+                d.pop(cid, None)
+    write(sums, ix['n'])
+    print(dict(n))
+
+
+def write(by_dec, rows):
+    os.makedirs(OUT, exist_ok=True)
+    for dec, d in sorted(by_dec.items()):
+        if d:
+            open(f'{OUT}/{dec}.js', 'w', encoding='utf-8').write(
+                'window.CASESUM=window.CASESUM||{};Object.assign(window.CASESUM,' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ');')
+    open('docs/data/caseindex.js', 'w', encoding='utf-8').write(
+        'window.CASE_INDEX=' + json.dumps({'v': 1, 'decs': sorted(d for d in by_dec if by_dec[d]), 'n': rows}, ensure_ascii=False, separators=(',', ':')) + ';')
+
+
 def main():
     S = load_js('docs/data/scotus.js')['cases']
     impact = load_js('docs/data/case_impact.js')['c']
@@ -84,6 +156,8 @@ def main():
     ai = {}
     for p in glob.glob('docs/data/aibriefs/*.js'):
         ai.update(load_assign(p))
+
+    words = passages()
 
     def oyez(cid):
         p = 'data/raw/oyez/cases/' + cid.replace('/', '_') + '.json'
@@ -140,6 +214,9 @@ def main():
                         break
             blocks.append(['Holding', 'AI-generated brief', cut(b['holding'])])
             ruled = True
+        if not ruled or any('AI' in x[1] for x in blocks):
+            blocks = with_words(blocks, words.get(cid) or {})
+            ruled = ruled or any(x[1] == WORDS for x in blocks)
         imp = (impact.get(cid) or [0])[0]
         rows.append([cid, c['n'], c.get('cit') or '', y, votes.get(cid, ''), imp, 1 if blocks else 0])
         if blocks:
@@ -149,11 +226,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for p in glob.glob(OUT + '/*.js'):
         os.remove(p)
-    for dec, d in sorted(by_dec.items()):
-        open(f'{OUT}/{dec}.js', 'w', encoding='utf-8').write(
-            'window.CASESUM=window.CASESUM||{};Object.assign(window.CASESUM,' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ');')
-    open('docs/data/caseindex.js', 'w', encoding='utf-8').write(
-        'window.CASE_INDEX=' + json.dumps({'v': 1, 'decs': sorted(by_dec), 'n': rows}, ensure_ascii=False, separators=(',', ':')) + ';')
+    write(by_dec, rows)
     tot = len(rows)
     print(f'{tot} cases: {cov["ruling"]} with a sourced ruling, {cov["partial"]} with only a question or facts, {cov["none"]} with nothing')
     sz = sum(os.path.getsize(p) for p in glob.glob(OUT + '/*.js'))
@@ -161,4 +234,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    patch() if '--patch' in sys.argv else main()

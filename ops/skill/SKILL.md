@@ -159,10 +159,9 @@ background subagents on a light model, about five cases each, following `briefin
 finished batch with `--import <file>` (fix or drop any rejected quotation, never invent one), then `--publish` happens on import;
 stamp, commit, push. Stop near the usage budget.
 
-Bulk briefs now come from the local model instead: `scripts/local_llm_briefs.py` writes to the review store
-`data/raw/aibriefs/local_briefs.json`, and `--export <file>` produces reviewed JSON for `build_ai_briefs.py --import`, which
-runs the same verbatim-quote check. Briefs are paused while `data/raw/aibriefs/PAUSED` exists. Per ROADMAP.md they resume after
-citation fixes.
+Do not use the local model for briefs: 182 of 269 checked local briefs had an error (Dec 2026), so that job is retired. Cases get "In the
+Court's words" instead: `scripts/build_case_passages.py` copies the question, express holding, judgment and separate opinions word for word from
+the opinion, with page numbers. `scripts/clean_ai_briefs.py` applies the hand fixes in `data/ai_brief_fixes.json` to the live briefs.
 
 ## Reporting to the owner
 

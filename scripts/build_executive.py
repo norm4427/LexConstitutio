@@ -9,6 +9,7 @@ from pathlib import Path
 import pymupdf
 from build_state_materials import case_map, REPORTER
 from executive_sources import BASE, CACHE, get, volumes
+from word_spacing import close_gaps
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs/data"
@@ -69,7 +70,7 @@ def load(name):
 
 def clean(text):
     text = re.sub(r"(?<=[a-z])[-\xad]\s*\n\s*(?=[a-z])", "", text)
-    return re.sub(r" +([,.;:])", r"\1", " ".join(text.split()))
+    return close_gaps(re.sub(r" +([,.;:])", r"\1", " ".join(text.split())))   # "o f the P ocket V eto C lause"
 
 
 TOPIC = re.compile(r"constitut(?:ion|ional)|amendment|appointments? clause|executive privilege|pardon|separation of powers|war powers|recess appointment|impeach|commander.in.chief|presidential (?:power|authority)|removal of|power of the president", re.I)

@@ -85,7 +85,8 @@ start these)
 CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
 - connected statutes (PLANS/duet-statutory-research.md, roadmap B12): act names, defined terms and more popular names are live
   Dec 22. Left: the ranked list in the PLANS file (weekly job and classification tables need the PC).
-- agency guidance, each document labelled binding or not (administrative law item 4 below).
+- agency guidance, labelled by what each document says about its own force: live Dec 22 (PLANS/agency-guidance.md). Left:
+  agencies' own lists, and court decisions that set guidance aside (administrative law item 4 below).
 - everything else the owner asked for on Dec 21 (search, assistant, article writer, connections, speed, look): 41 ranked
   items in PLANS/research-features.md, built top to bottom and published as each one passes its checks. It takes in the smaller
   items of the second audit below (1-7, 11).
@@ -227,8 +228,8 @@ All additions need source/reuse review, coverage labels, small sharded data, tes
 
 BACKGROUND JOBS (Windows tasks on the PC; a task restarts any dead job every 30 minutes)
 - local model, in this order: AI abstracts for articles without one, then article subject tags, then structured summaries of
-  the 5,000 most-cited articles, then interpretive-method tags on 1,500 cases, then AI case briefs (PAUSED Dec 21
-  until the brief review has a new method). All of these stay in review stores until spot-checked; nothing is published.
+  the 5,000 most-cited articles, then interpretive-method tags on 1,500 cases. AI case briefs by the local
+  model are retired (Dec 22: two in three had an error); case pages quote the opinion instead. All of these stay in review stores until spot-checked; nothing is published.
 - weekly CFR and Federal Register refresh (Sundays, 5 AM).
 - doctrine camp sorting (local model): PAUSED for low precision.
 - daily media and the Supreme Court refresh.
@@ -241,7 +242,6 @@ PARKED / LATER
 - usage measurement: GoatCounter code is on the site but off until the owner opens a free account and sets
   GOATCOUNTER_CODE in docs/app-count.js.
 - reader error reports: left for now (owner, Dec 11).
-- AI briefs: 332 unreviewed local briefs are off the site; new ones go to the review store until a reviewer exists.
 
 
 ADMINISTRATIVE LAW EXPANSION (owner requested Dec 18; backlog, ranked by research value within effort groups)

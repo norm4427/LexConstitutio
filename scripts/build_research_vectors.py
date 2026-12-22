@@ -7,6 +7,9 @@ vectors match. CLS pooling, normalised. Runs on the CPU (onnxruntime), 8 threads
 
     python scripts/build_research_vectors.py --embed     embed every passage (resumable; cache in data/raw/research/)
     python scripts/build_research_vectors.py --pack      PCA to DIM dimensions, int8, write docs/data/rs/v-*.bin + vec.js
+    python scripts/build_research_vectors.py --update D  after a small rebuild of the index: D is a checkout from before it (git worktree
+                                                         add D origin/main). Passages whose text did not change keep their packed
+                                                         vector; only the rest are embedded, with the same projection. Minutes, not hours
     python scripts/build_research_vectors.py --eval      hybrid ranking on scripts/research_questions.json
 
 Run --embed and --pack after build_research_index.py (passage ids change when the index is rebuilt; --embed notices and
@@ -32,7 +35,7 @@ def session():
     import onnxruntime as ort
     from tokenizers import Tokenizer
     so = ort.SessionOptions()
-    so.intra_op_num_threads = 8
+    so.intra_op_num_threads = min(8, os.cpu_count() or 8)
     so.inter_op_num_threads = 1
     sess = ort.InferenceSession(os.path.join(MODEL, 'onnx', 'model_quantized.onnx'), so, providers=['CPUExecutionProvider'])
     tk = Tokenizer.from_file(os.path.join(MODEL, 'tokenizer.json'))
@@ -51,11 +54,11 @@ def session():
     return embed
 
 
-def passages():
+def passages(RS=RS, D=B.D):
     """(title + text) per passage, in passage order, as the index stores them"""
     m = B.load(os.path.join(RS, 'meta.js'))
-    ci = {r[0]: r for r in B.load(os.path.join(B.D, 'caseindex.js'))['n']}
-    arts = {a['id']: a for a in B.load(os.path.join(B.ROOT, 'site-data', 'articles', 'articles.js'))['articles']}
+    ci = {r[0]: r for r in B.load(os.path.join(D, 'caseindex.js'))['n']}
+    arts = {a['id']: a for a in B.load(os.path.join(D, '..', '..', 'site-data', 'articles', 'articles.js'))['articles']}
     texts = []
     for k in range((m['n'] + m['per'] - 1) // m['per']):
         s = open(os.path.join(RS, 't-%d.js' % k), encoding='utf-8').read()
@@ -161,7 +164,52 @@ def pack():
         len(Q), DIM, nfiles, Q.nbytes / 1e6, float(np.mean(keep))))
 
 
+def update(old):
+    ors, od = os.path.join(old, 'docs', 'data', 'rs'), os.path.join(old, 'docs', 'data')
+    info = B.load(os.path.join(ors, 'vec.js'))
+    was, _ = passages(ors, od)
+    Q0 = np.concatenate([np.fromfile(os.path.join(ors, 'v-%d.bin' % i), dtype=np.int8) for i in range(info['files'])]).reshape(-1, info['dim'])
+    if not len(was) == len(Q0) == info['n']:
+        sys.exit('the old checkout has %d passages but %d vectors: use --embed and --pack' % (len(was), len(Q0)))
+    at = {t: i for i, t in enumerate(was)}
+    now, _ = passages()
+    new = sorted((i for i, t in enumerate(now) if t not in at), key=lambda i: len(now[i]))
+    print('%d passages, %d kept, %d to embed' % (len(now), len(now) - len(new), len(new)), flush=True)
+    if '--dry' in sys.argv:
+        return
+    Q = np.zeros((len(now), info['dim']), dtype=np.int8)
+    for i, t in enumerate(now):
+        if t in at:
+            Q[i] = Q0[at[t]]
+    mean, scale = np.array(info['mean'], dtype=np.float32), np.array(info['scale'], dtype=np.float32)
+    P = np.array(info['P'], dtype=np.float32).reshape(-1, info['dim'])
+    embed = session()
+
+    def project(texts):
+        Y = (embed(texts) - mean) @ P
+        Y /= np.linalg.norm(Y, axis=1, keepdims=True)
+        return np.clip(np.round(Y / scale), -127, 127).astype(np.int8)
+    pick = [i for i in range(0, len(now), max(1, len(now) // 32)) if now[i] in at][:32]      # the kept vectors must match this model
+    a, b = project([now[i] for i in pick]).astype(np.float32) * scale, Q[pick].astype(np.float32) * scale
+    cos = (a * b).sum(1) / np.linalg.norm(a, axis=1) / np.linalg.norm(b, axis=1)
+    print('kept vectors re-embedded as a check: median cosine %.3f, lowest %.3f' % (np.median(cos), cos.min()), flush=True)
+    if np.median(cos) < 0.97:
+        sys.exit('kept vectors do not match: use --embed and --pack')
+    for k in range(0, len(new), 32):
+        Q[new[k:k + 32]] = project([now[i] for i in new[k:k + 32]])
+    for f in glob.glob(os.path.join(RS, 'v-*.bin')):
+        os.remove(f)
+    info['n'], info['files'] = len(Q), (len(Q) + SHARD - 1) // SHARD
+    for i in range(info['files']):
+        Q[i * SHARD:(i + 1) * SHARD].tofile(os.path.join(RS, 'v-%d.bin' % i))
+    with open(os.path.join(RS, 'vec.js'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('window.RS_VEC=' + json.dumps(info, separators=(',', ':')) + ';')
+    print('wrote %d vectors in %d files' % (len(Q), info['files']))
+
+
 if __name__ == '__main__':
+    if '--update' in sys.argv:
+        update(sys.argv[sys.argv.index('--update') + 1])
     if '--embed' in sys.argv:
         embed_all()
     if '--pack' in sys.argv:

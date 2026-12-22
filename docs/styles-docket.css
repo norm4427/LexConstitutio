@@ -196,3 +196,12 @@
 button.tag.subj { font: inherit; cursor: pointer; border: 1px dashed #c98a1a; background: transparent; color: inherit; }
 button.tag.subj[aria-expanded="true"] { background: color-mix(in srgb, #e0a020 18%, transparent); }
 .subj-why { font-size: 13px; line-height: 1.45; margin: 8px 0 0; color: var(--ink-2); overflow-wrap: anywhere; }
+/* "In the Court's words": question, holding, judgment and separate opinions quoted from the opinion (app.js courtWords) */
+.court-words { margin-top: 22px; }
+.court-words h3, .headnotes h3 { font: 600 13px var(--sans, inherit); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 14px 0 4px; }
+.court-words .cw-q { margin: 6px 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--line); }
+.court-words .cw-pg { font: 500 12.5px var(--sans, inherit); white-space: nowrap; color: var(--ink-3); }
+.court-words a.cw-pg { color: var(--accent); }
+.court-words .cw-sep { list-style: none; padding: 0; margin: 0; }
+.court-words .cw-sep li { margin: 8px 0 12px; }
+.court-words .cw-kind { font: 500 12.5px var(--sans, inherit); color: var(--ink-3); margin-left: 6px; }
