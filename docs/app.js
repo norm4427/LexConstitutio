@@ -540,11 +540,11 @@
 
       <section class="section">
         <div class="features">
-          ${portal('⌕', '#/search', 'Articles', `${fmt(preview.count)} articles from ${journals.length} law reviews, tagged by topic and constitutional clause, with citation counts.`, 'Search articles', [
-            ['#/impact', 'Most influential'], ['#/impact?view=trends', 'Citation trends'], ['#/topics', 'Topics'], ['#/journals', 'Journals']
+          ${portal('⌕', '#/search', 'Scholarship', `${fmt(preview.count)} articles from ${journals.length} law reviews, tagged by topic and clause, and ${fmt(stat('books', 290))} books on constitutional law, history, and the Court.`, 'Search articles', [
+            ['#/impact', 'Most influential'], ['#/impact?view=trends', 'Citation trends'], ['#/topics', 'Topics'], ['#/journals', 'Journals'], ['#/books', 'Books']
           ])}
           ${portal('⚖', '#/scotus', 'Cases', `${fmt(stat('cases', 29000))} Supreme Court decisions since ${stat('firstYear', 1791)}, plus circuit and state courts, oral arguments, briefs, and forecasts.`, 'Browse cases', [
-            ['#/docket', 'Current docket'], ['#/emergency', 'Emergency docket'], ['#/petitions', 'Petitions'], ['#/splits', 'Circuit splits'], ['#/state-courts', 'State courts'], ['#/ask', 'Research assistant']
+            ['#/docket', 'Current docket'], ['#/emergency', 'Emergency docket'], ['#/petitions', 'Petitions'], ['#/splits', 'Circuit splits'], ['#/circuits', 'Circuit courts'], ['#/state-courts', 'State courts']
           ])}
           ${portal('§', '#/code', 'Statutes', 'The U.S. Code, state codes, federal court rules, regulations, and the Federal Register—linked to the decisions that cite them.', 'Browse statutes', [
             ['#/code', 'U.S. Code'], ['#/code/cfr', 'Regulations'], ['#/code/fedreg', 'Federal Register'], ['#/code/states', 'State codes'], ['#/states', '50-state surveys']
@@ -552,11 +552,11 @@
           ${portal('❦', '#/corner', "Originalist's Corner", 'Founding-era sources on every part of the Constitution: Convention debates, <i>The Federalist</i>, early statutes, and treatises side by side.', 'Read the sources', [
             ['#/corner/constitution', 'Annotated Constitution'], ['#/corner/constitution?mode=dict', 'Dictionaries'], ['#/words', 'Word search'], ['#/library', 'Library'], ['#/analogues', 'Analogues']
           ])}
-          ${portal('❐', '#/books', 'Books', `${fmt(stat('books', 290))} books on constitutional law, history, and the Court—${fmt(stat('essentialBooks', 73))} essential—with law review reviews.`, 'Browse books', [
-            ['#/books', 'Essential books'], ['#/books?set=all', 'Full catalog'], ['#/books?sort=cited', 'Most cited'], ['#/books?sort=rating', 'Top rated']
-          ])}
           ${portal('✎', '#/learn', 'Learning', `A plain-English guide (${stat('guideTopics', 20)} topics), ${stat('doctrineSections', 50)} advanced doctrine sections, week-by-week course outlines, syllabi, and flashcards.`, 'Start studying', [
             ['#/doctrines', 'Doctrines'], ['#/guide', 'Guide'], ['#/syllabi', 'Course outlines'], ['#/quiz', 'Flashcards'], ['#/rights', 'Your rights']
+          ])}
+          ${portal('⚒', '#/ask', 'Tools', 'Ask a question, search the full text of opinions, find cases by vote or outcome, draft an article, and check the cases a brief cites.', 'Ask a question', [
+            ['#/search?type=mention&court=scotus', 'Opinion search'], ['#/finder', 'Case finder'], ['#/write', 'Article writer'], ['#/check', 'Check a brief'], ['#/pages', 'All pages']
           ])}
         </div>
       </section>
@@ -1362,16 +1362,10 @@
   }
 
   /* ------------------------------------------------------------ impact (a view within Articles) */
+  // the tab rows of every section come from the site's menu (site-menu.js)
+  const menuTabs = (key, active, hrefs) => window.LexMenu ? LexMenu.tabs(key, active, hrefs) : '';
   function articleTabs(active, topic) {
-    const items = [
-      ['all', hashFor('search', topic ? { topic } : {}), 'All articles'],
-      ['impact', hashFor('impact', topic ? { topic } : {}), 'Most influential'],
-      ['trends', '#/impact?view=trends', 'Citation trends'],
-      ['topics', '#/topics', 'Topics'],
-      ['journals', '#/journals', 'Journals']
-    ];
-    return `<nav class="subtabs" aria-label="Articles">${items.map(([k, h, t]) =>
-      `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+    return menuTabs('search', active, topic ? { all: hashFor('search', { topic }), impact: hashFor('impact', { topic }) } : null);
   }
   function impactPage(params) {
     const topic = params.get('topic') || '', dec = +params.get('dec') || 0, j = params.get('j') || '';
@@ -1385,7 +1379,7 @@
       app.innerHTML = `<div class="fade-in"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/search">Articles</a><span>/</span><span>Citation trends</span></div>
         <h1>Citation trends</h1><p>See which articles are gaining citations, follow an article's citations year by year, and find which scholars cite each other.</p>
-        ${articleTabs('trends')}</div><div id="scholar-trends" aria-live="polite">Loading citation trends…</div></div>`;
+        ${articleTabs('trends')}</div><div id="scholar-trends" class="wrap" aria-live="polite">Loading citation trends…</div></div>`;
       const el = document.getElementById('scholar-trends');
       Promise.all([loadData('scholar-trends', 'SCHOLAR_TRENDS'), loadScriptOnce('app-scholar-trends.js')]).then(([data]) => {
         if (el.isConnected) window.LexScholarTrends(el, data, params, { esc, fmt, hashFor, articleHref, authorHref, byId: haveRefs ? byId : index().byId, normName, pager, bindPager });
@@ -1403,7 +1397,7 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/search">Articles</a><span>/</span><span>Most influential</span></div>
         <h1>Most influential articles</h1>
-        <p>Articles ranked by how often they are cited. The percentile badge compares each article with others from the same decade, so older work doesn't automatically dominate. Book reviews are excluded; for books, see the <a href="${hashFor('books', { sort: 'cited' })}" style="color:var(--accent)">Books</a> tab. <span style="display:block;margin-top:6px;font-size:13px;color:var(--ink-3)">Citation counts: <a href="https://openalex.org" target="_blank" rel="noopener" style="color:var(--accent)">OpenAlex</a>.</span></p>${articleTabs('impact')}</div>
+        <p>Articles ranked by how often they are cited. The percentile badge compares each article with others from the same decade, so older work doesn't automatically dominate. Book reviews are excluded; for books, see the <a href="${hashFor('books', { sort: 'cited' })}" style="color:var(--accent)">Books</a>. <span style="display:block;margin-top:6px;font-size:13px;color:var(--ink-3)">Citation counts: <a href="https://openalex.org" target="_blank" rel="noopener" style="color:var(--accent)">OpenAlex</a>.</span></p>${articleTabs('impact')}</div>
       <div class="layout">
         <aside class="sidebar">
           <div class="side-block"><h4>Topic</h4><select class="select" id="imp-topic">${topicOptions(topic)}</select></div>
@@ -1550,61 +1544,21 @@
     </article>`;
   }
   /* ---- current docket */
-  /* Cases: Supreme Court | Circuit courts (the circuit pages live in app-circuits.js) | State courts (app-state-courts.js) */
-  function courtSwitch(active) {
-    return `<div class="seg court-switch" role="tablist" aria-label="Court"><a role="tab" aria-selected="${active === 'scotus'}" href="#/scotus" class="${active === 'scotus' ? 'on' : ''}">Supreme Court</a><a role="tab" aria-selected="${active === 'circuits'}" href="#/circuits" class="${active === 'circuits' ? 'on' : ''}">Circuit courts</a><a role="tab" aria-selected="${active === 'splits'}" href="#/splits" class="${active === 'splits' ? 'on' : ''}">Circuit splits</a><a role="tab" aria-selected="${active === 'compare'}" href="#/circuits/compare" class="${active === 'compare' ? 'on' : ''}">Compare circuits</a><a role="tab" aria-selected="${active === 'states'}" href="#/state-courts" class="${active === 'states' ? 'on' : ''}">State courts</a></div>`;
+  /* The tabs on the Cases pages; the circuit pages live in app-circuits.js, the state ones in app-state-courts.js */
+  function courtSwitch(active) {   // circuits | splits | compare | watchlist | states
+    return menuTabs('scotus', active);
   }
   function scotusTabs(active) {
-    const items = [
-      ['docket', '#/docket', 'Current docket'],
-      ['emergency', '#/emergency', 'Emergency docket'],
-      ['petitions', '#/petitions', 'Petitions'],
-      ['decided', '#/scotus', 'Decided cases'],
-      ['overruled', '#/overruled', 'Overruled'],
-      ['opinion-search', '#/search?type=mention&amp;court=scotus', 'Opinion search'],
-      ['finder', '#/finder', 'Case finder'],
-      ['justices', '#/justices', 'Justices'],
-      ['stats', '#/stats', 'Statistics'],
-      ['arguments', '#/arguments', 'Oral argument'],
-      ['forecasts', '#/forecasts', 'Forecast record'],
-      ['court', '#/library/court', 'Rules &amp; guides']
-    ];
-    return courtSwitch('scotus') + `<nav class="subtabs" aria-label="Supreme Court">${items.map(([k, h, t]) =>
-      `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+    return menuTabs('scotus', active);
   }
   // Acts of Congress stay hidden until their data is on the statutes mirror (build_acts.py --upload and
   // build_state_acts.py --upload, on the PC); then set this to false. Always on in a local preview.
   window.LEX_ACTS_OFF = false;
   function codeTabs() {
-    const h = location.hash;
-    const on = re => re.test(h);
-    const items = [
-      ['#/code', 'U.S. Code', '', on(/^#\/code(\?|$|\/\d+(\/|\?|$))/)],
-      ['#/code/states', 'State codes', '', on(/^#\/code\/(states|(?!cfr|fedreg|agency|materials|regs)[a-z]{2})/)],
-      ['#/code/28a', 'Federal rules', 'Federal court rules', on(/^#\/code\/(28a|18a)/)],
-      ['#/code/cfr', 'Regulations (CFR)', 'Code of Federal Regulations', on(/^#\/code\/cfr/)],
-      ['#/code/fedreg', 'Federal Register', '', on(/^#\/code\/fedreg/)],
-      ['#/code/agency', 'Agency decisions', 'Comptroller General (GAO) decisions', on(/^#\/code\/agency/)],
-      ['#/code/regs', 'State regulations', 'State administrative codes', on(/^#\/code\/regs/)],
-      ['#/code/materials', 'State rules &amp; AG', 'State court rules and attorney general opinions', on(/^#\/code\/materials/)],
-      ['#/states', '50-state surveys', '', on(/^#\/states/)],
-      ...(window.LEX_ACTS_OFF ? [] : [['#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', on(/^#\/acts?(\/|\?|$)/)]]),
-      ['#/statutes', 'Major statutes', 'Major federal statutes', on(/^#\/statutes/)]
-    ];
-    return `<nav class="subtabs code-subtabs" aria-label="Statutes">${items.map(([href, label, title, active]) =>
-      `<a href="${href}"${title ? ` title="${title}"` : ''} class="${active ? 'on' : ''}"${active ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
+    return menuTabs('code', window.LexMenu?.pageAt('code', window.lcRoute())?.[0]);
   }
   function cornerTabs(active) {
-    const items = [
-      ['corner', '#/corner', 'Topics &amp; sources'],
-      ['constitution', '#/corner/constitution', 'Annotated Constitution'],
-      ['words', '#/words', 'Word search'],
-      ['library', '#/library', 'Library'],
-      ['analogues', '#/analogues', 'Historical analogues'],
-      ['incorp', '#/incorporation', 'Incorporation chart']
-    ];
-    return `<nav class="subtabs" aria-label="Originalist's Corner">${items.map(([k, h, t]) =>
-      `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+    return menuTabs('corner', active);
   }
   const todayIso = () => new Date().toISOString().slice(0, 10);
   function docketStatus(e) {
@@ -2225,7 +2179,7 @@
     app.innerHTML = `<div class="fade-in"><div class="page-head">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Overruled precedents</span></div>
         <h1>Overruled precedents</h1>
-        <p>${fmt(P.length)} overrulings of ${fmt(distinctOld)} Supreme Court decisions, from the early nineteenth century to the present. Find the decision that was overruled, the decision that overruled it, and whether the opinion says so in its own words. ${fmt(partN)} are overrulings “in part”. Every case that was overruled carries an “Overruled by” note on its page, and the overruling case lists what it overruled.</p></div>
+        <p>${fmt(P.length)} overrulings of ${fmt(distinctOld)} Supreme Court decisions, from the early nineteenth century to the present. Find the decision that was overruled, the decision that overruled it, and whether the opinion says so in its own words. ${fmt(partN)} are overrulings “in part”. Every case that was overruled carries an “Overruled by” note on its page, and the overruling case lists what it overruled.</p>${scotusTabs('overruled')}</div>
       <section class="section" style="padding-top:18px">
         <form class="stat-search" data-ov-search><input type="search" name="q" value="${esc(params.get('q') || '')}" placeholder="Find a case, e.g. Plessy or Commerce Clause" aria-label="Find an overruled or overruling case"></form>
         <div class="ov-filters">
@@ -2430,6 +2384,8 @@
       el.hidden = false;
     }).catch(() => {});
   }
+  // the shared "Connected" panel (app-connected.js): id is a record's id, or an act's list of Code sections
+  const mountConnected = (el, kind, id, opt) => el && loadScriptOnce('app-connected.js').then(() => el.isConnected && (kind === 'act' ? LexConnected.act(el, id, opt) : LexConnected.mount(el, kind, id, opt))).catch(() => {});
   function mountCaseLearn(el, id) {
     if (!el) return;
     const tk = routeToken;
@@ -2534,6 +2490,7 @@
         <div id="case-revisions" hidden></div>
         <div id="case-live"><h2>Case summary</h2><p class="muted-line"><span class="spinner sm"></span> Loading facts, question and conclusion from Oyez…</p></div>
         <div id="case-audio"></div>
+        <section id="case-connected" hidden></section>
         </div>
       </div>
       <aside id="case-aside"${tab ? ' hidden' : ''}>
@@ -2582,6 +2539,7 @@
       }
     }
     mountCaseDoctrines(document.getElementById('case-doctrines'), c.id);   // doctrine pages that list the case (data/case-doctrines/)
+    mountConnected(document.getElementById('case-connected'), 'case', c.id);   // splits, clauses, reports and opinions that turn on it (data/cx/)
     mountCaseLearn(document.getElementById('case-learn'), c.id);   // where the case is studied in Learning (data/learn-links.js)
     if (+c.t >= 1970 && +c.t <= 1994) {
       const slot = document.getElementById('case-papers');
@@ -3170,8 +3128,7 @@
     });
   }
   function learnTabs(active) {
-    return `<nav class="subtabs" aria-label="Learning">${[['doctrines', '#/doctrines', 'Doctrines'], ['guide', '#/guide', 'Guide'], ['syllabi', '#/syllabi', 'Course outlines'], ['class', '#/class-syllabi', 'Class syllabi'], ['flashcards', '#/quiz', 'Flashcards'], ['rights', '#/rights', 'Your rights']]
-      .map(([k, h, t]) => `<a href="${h}" class="${active === k ? 'on' : ''}"${active === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+    return menuTabs('quiz', active);
   }
 
   /* ------------------------------------------------------------ Class syllabi (Learning > Class syllabi; route #/class-syllabi): real syllabi
@@ -4001,7 +3958,7 @@
     app.innerHTML = `<div class="fade-in">
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Books</span></div>
         <h1>${st.set === 'all' ? 'Books' : 'Essential books'}</h1>
-        <p>${st.set === 'all' ? `${fmt(B.books.length)} influential books on American constitutional law, including the ${nEss} essentials.` : `${nEss} essential books on American constitutional law, from founding-era classics to today's debates.`} Each book page links to law review book reviews, the publisher, and reader ratings.</p></div>
+        <p>${st.set === 'all' ? `${fmt(B.books.length)} influential books on American constitutional law, including the ${nEss} essentials.` : `${nEss} essential books on American constitutional law, from founding-era classics to today's debates.`} Each book page links to law review book reviews, the publisher, and reader ratings.</p>${articleTabs('books')}</div>
       <div class="wrap" style="padding-top:22px">
         <div class="lec-filters">
           <form id="bk-form" class="lec-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bk-q" type="search" placeholder="Search books or authors…" value="${esc(st.q)}"></form>
@@ -4156,7 +4113,7 @@
           ${mode === 'clauses' ? `<select id="ac-jump" class="input" aria-label="Jump to a clause"><option value="">Jump to a clause…</option>${K.clauses.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>` : ''}
           ${window.LexFocus ? LexFocus.button() : ''}
         </div>
-        ${cornerTabs('constitution')}</div>
+        ${cornerTabs(mode === 'dict' ? 'dict' : 'constitution')}</div>
       <div class="ac-layout ${clause ? 'open' : ''}">
         <div class="ac-text ${mode === 'dict' ? 'dict' : ''}">${textHtml}<p class="attrib">Text: National Archives transcription, with original spelling and punctuation, checked word for word against Cornell LII and Wikisource's transcription of the 1787 printing. Passages in [brackets] were changed by later amendments. Signatures appear as written on the parchment, with full names from the National Archives' Founding Fathers pages.</p></div>
         ${clause ? `<aside class="ac-panel" id="ac-panel">${clausePanel(clause, I)}</aside>` : ''}
@@ -4550,7 +4507,7 @@
     viewNotFound();
   }
   // later-period texts: listed apart from the founding era
-  const LATER_IDS = ['tocqueville', 'union-slavery-war', 'lincoln-speeches', 'twentieth-century', 'webster-speeches', 'lincoln-douglas', 'douglass-writings', 'dred-scott', 'ross-impeachment', 'lynch-reconstruction', 'blaine-congress-2', 'slavery-reconstruction', 'mill-liberty', 'bagehot', 'lincoln-constitution', 'reconstruction-congress', 'later-essays', 'foreign-constitutions'];
+  const LATER_IDS = ['tocqueville', 'union-slavery-war', 'lincoln-speeches', 'twentieth-century', 'webster-speeches', 'lincoln-douglas', 'douglass-writings', 'dred-scott', 'ross-impeachment', 'lynch-reconstruction', 'blaine-congress-2', 'slavery-reconstruction', 'mill-liberty', 'bagehot', 'lincoln-constitution', 'reconstruction-congress', 'cooley-limitations-1868', 'pomeroy-constitutional-1868', 'later-essays', 'foreign-constitutions'];
   function renderLibraryHome() {
     const idx = window.LIB_INDEX || [], yr = b => +((String(b.year).match(/\d{4}/) || [9999])[0]);
     const card = b => `<a class="jcard" href="#/library/book/${esc(b.id)}"><div class="abbr">${esc(b.author)} · ${esc(b.year)}</div><h3>${esc(b.title)}</h3><div class="foot"><span>${fmt(b.chapters)} part${b.chapters === 1 ? "" : "s"} · ${fmtWords(b.words)}</span><b>Read →</b></div></a>`;
@@ -4897,7 +4854,7 @@
   }
   function quizHead(active, sub) {
     const p = fcProfiles();
-    return `<div class="learn-top">${learnTabs('flashcards')}</div><div class="page-head fc-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Flashcards</span></div>
+    return `<div class="learn-top">${learnTabs(/^#\/quiz\/games/.test(location.hash) ? 'games' : 'flashcards')}</div><div class="page-head fc-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/learn">Learning</a><span>/</span><span>Flashcards</span></div>
       <div class="qm-head"><h1>Flashcards</h1><a class="qm-profile" href="#/quiz/decks" title="A profile keeps its own flashcard progress and settings on this device. Tap to switch or add one." aria-label="Flashcard profile: ${esc(p.current)}. Switch or add a profile."><span>Profile:</span><b>${esc(p.current)} ▾</b></a></div>
       ${fcTabs(active)}<p>${sub}</p></div>`;
   }
@@ -5449,7 +5406,7 @@
     const seg = path.split('/');
     if (seg[0] === 'article' && MOVED_ARTICLES[seg[1]]) { location.replace('#/article/' + MOVED_ARTICLES[seg[1]]); return; }
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'scotus', finder: 'scotus', 'state-courts': 'scotus', 'state-court': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'home', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'books', notes: 'saved', casebooks: 'saved', write: 'saved' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'check' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     syncNavCurrent(location.hash || '#/', navKey);
     document.querySelectorAll('audio').forEach(a => a.pause());
@@ -5557,6 +5514,7 @@
       case 'issue': viewIssue(decodeURIComponent(seg[1] || ''), params); break;
       case 'check': window.LexResearch ? LexResearch.viewCheck() : viewNotFound(); break;
       case 'ask': window.LexAsk ? LexAsk.view(params) : viewNotFound(); break;
+      case 'pages': window.LexMenu ? LexMenu.viewAll(app, params) : viewNotFound(); break;
       case 'data': window.LexResearch ? LexResearch.viewData() : viewNotFound(); break;
       case 'justice': viewJustice(decodeURIComponent(seg[1] || '')); break;
       case 'statutes': viewStatutes(seg[1], params); break;
@@ -5947,12 +5905,12 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleList: () => articles, follow: mountFollow };
+  window.LexCore = { mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
+    const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.pageAt(navKey, h)?.[1] || h;
     document.querySelectorAll('.nav-dd-menu a, .mobile-nav a').forEach(a => {
-      const target = a.getAttribute('href') || '';
-      const exact = target === h;
+      const exact = a.getAttribute('href') === here;
       a.classList.toggle('on', exact);
       if (exact) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -5973,6 +5931,7 @@
     addEventListener('hashchange', sync); sync();
 
     const dds = [...document.querySelectorAll('.nav-dd')];
+    let hoverTimer = 0;
     const closeDD = dd => {
       dd.classList.remove('dd-open');
       const btn = dd.querySelector('.nav-dd-toggle');
@@ -6010,8 +5969,19 @@
           }
         });
       }
-      dd.addEventListener('mouseenter', () => { hoverAt = Date.now(); dd.classList.remove('dd-shut'); openDD(dd); });
-      dd.addEventListener('mouseleave', () => { closeDD(dd); dd.classList.remove('dd-shut'); });
+      // A pointer on its way down to an open menu crosses other section names and the gaps between them:
+      // wait a moment before switching or closing.
+      dd.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'mouse') return;   // a tap opens the menu with its arrow, below
+        clearTimeout(hoverTimer);
+        const show = () => { hoverAt = Date.now(); dd.classList.remove('dd-shut'); openDD(dd); };
+        if (dds.some(d => d !== dd && d.classList.contains('dd-open'))) hoverTimer = setTimeout(show, 110); else show();
+      });
+      dd.addEventListener('pointerleave', e => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => { closeAllDD(); dds.forEach(d => d.classList.remove('dd-shut')); }, 220);
+      });
       dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) closeDD(dd); });
       dd.addEventListener('keydown', e => {
         if (e.key === 'Escape') { closeDD(dd); dd.classList.add('dd-shut'); if (btn) btn.focus(); return; }
@@ -6026,6 +5996,7 @@
       });
     });
     addEventListener('hashchange', () => {
+      clearTimeout(hoverTimer);
       closeAllDD();
       dds.forEach(d => d.classList.add('dd-shut'));
       if (document.activeElement?.closest?.('.nav-dd')) document.activeElement.blur();

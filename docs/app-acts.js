@@ -299,11 +299,13 @@
         ${id === 'rs' ? '<li><a class="t" href="https://www.govinfo.gov/app/collection/statute" target="_blank" rel="noopener">Statutes at Large (GovInfo) ↗</a><div class="m">the Revised Statutes of 1874 are volume 18, part 1</div></li>' : ''}
       </ul>
       <div id="act-leg"></div>
+      <section id="act-connected" hidden></section>
       ${(S.tl || []).length ? `<h2>Amended since <small>${fmt(S.tl.length)} laws</small></h2><p class="muted-line">The latest laws that changed this ${slug ? 'part' : 'act'}'s sections:</p><ul class="mini-list">${S.tl.slice(-5).reverse().map(x => `<li><a class="t" href="${actHref(x[0])}">${esc(lnName(rec, x[0]))}</a><div class="m">${esc(dateStr(x[1]))} · ${fmt(x[2])} section${x[2] === 1 ? '' : 's'}</div></li>`).join('')}</ul><a class="link-arrow" href="${actHref(id, slug, 'amendments')}">All amendments →</a>` : ''}
       ${(S.cfr || []).length ? `<h2>Regulations</h2><ul class="mini-list">${S.cfr.slice(0, 5).map(r => cfrItem(r)).join('')}</ul><a class="link-arrow" href="${actHref(id, slug, 'regs')}">All ${fmt(S.cfrN)} CFR parts and recent rulemaking →</a>` : ''}
       ${(S.top || []).length ? `<h2>Most cited sections</h2><ul class="mini-list">${S.top.slice(0, 6).map(([tk, sc, ca]) => `<li><a class="t" href="${tkHref(tk, 'citing')}">${esc(tkCite(tk))}</a><div class="m">${sc ? fmt(sc) + ' Supreme Court · ' : ''}${fmt(ca)} circuit</div></li>`).join('')}</ul><a class="link-arrow" href="${actHref(id, slug, 'cases')}">Leading decisions →</a>` : ''}
       <p class="attrib">From the United States Code's source credits and notes (Office of the Law Revision Counsel; public domain): a section's credit names the law it comes from, the laws that added it and every law that amended it. Popular names that the Code does not print are hand-kept with their source. Statutes at Large and public laws: GovInfo (U.S. Government Publishing Office).</p>`;
     legHistory(document.getElementById('act-leg'), rec);
+    if (C.mountConnected) C.mountConnected(document.getElementById('act-connected'), 'act', (rec.m || []).filter(x => !slug || x[1] === slug || String(x[1] || '').startsWith(slug + '/')).map(x => x[0]));
   }
   // the legislative history file of build_leg_history.py, where it was built for this law (the Code section pages use it too)
   function legHistory(el, rec) {

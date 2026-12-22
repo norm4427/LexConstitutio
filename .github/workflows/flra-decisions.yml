@@ -1,10 +1,9 @@
 # Federal Labor Relations Authority decisions (#/code/agency/flra): reads the Authority's list and downloads any decision not
 # here yet from www.flra.gov at one request a second, builds the reader files and uploads them to R2 (bucket "opinions",
-# agency/flra/). The first full download takes two or three runs; each goes on from the last one's cache. Weekly, or by hand.
+# agency/flra/). The first full download takes two or three runs; each goes on from the last one's cache. By hand only, and on hold: on Dec 22, 2026
+# www.flra.gov refused GitHub's machines (403), so nothing runs this until the Authority's site or the owner says otherwise.
 name: FLRA decisions
 on:
-  schedule:
-    - cron: '50 9 * * 1'
   workflow_dispatch:
     inputs:
       minutes:
