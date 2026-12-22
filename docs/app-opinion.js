@@ -640,7 +640,7 @@
           if (!ix || !ix.cases || !ix.cases[c.id]) return;
           return ctx.loadScriptOnce('app-revisions.js').then(() => window.LexRevisions && window.LexRevisions.mount(panel.querySelector('.op-reader'), c, ctx));
         }).catch(() => {});
-      }).catch(e => { panel.innerHTML = `<p class="muted-line">${esc(e.message)}. ${esc(ctx.fallback || 'The opinion is on the Overview tab as a PDF.')}</p>`; });
+      }).catch(() => { panel.innerHTML = `<p class="muted-line">${esc(ctx.fallback || "The opinion couldn't be loaded. It is on the Overview tab as a PDF.")}</p>`; });
     }
   };
 })();
