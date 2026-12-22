@@ -370,6 +370,38 @@ def parts(doc):
                 yield f'{oi}.f{fi}', pi, p
 
 
+_NEAR = {}
+LATIN = {'annum', 'officio', 'faire', 'pari', 'modo', 'populi', 'generis'}
+
+
+def doubtful(old, new):
+    """the second scan's reading is itself suspect: a stray letter, a piece that is no word, or a rare word one letter away from a
+    common one that fits the first scan as well ("divideg": divides or divided?). Such a fix is left out."""
+    from rapidfuzz.distance import Levenshtein
+    from text_check import known
+    if not _NEAR:
+        for w in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'text_common.txt'), encoding='utf-8').read().split():
+            if len(w) > 4:
+                for i in range(len(w)):
+                    _NEAR.setdefault(w[:i] + w[i + 1:], set()).add(w)
+                _NEAR.setdefault(w, set()).update({w, '='})
+    let = lambda x: re.sub(r'[^a-z]', '', x.lower())
+    o, n, toks = let(old), let(new), new.split()
+    for i, t in enumerate(toks):
+        k = let(t)
+        if len(k) == 1 and k not in 'aio' and not (k == 'v' and re.search(r'\bv\.', t)) \
+                and not (re.fullmatch(r'[A-Z]\.,?', t) and o == n and i and len(let(toks[i - 1])) > 2):
+            return True
+        if len(k) > 1 and k not in LATIN and t.strip('.,;:?!”“"’‘\'()[]*-—').isalpha() and not known(k) and (o == n and len(toks) > 1 or t.islower()):
+            return True
+        if len(k) > 4 and k not in LATIN and '=' not in _NEAR.get(k, ()) and t.islower():
+            near = set(_NEAR.get(k, ())) | {w for j in range(len(k)) for w in _NEAR.get(k[:j] + k[j + 1:], ())}
+            for w in near - {'=', k}:
+                if Levenshtein.distance(w, k) == 1 and Levenshtein.distance(o, n.replace(k, w)) <= Levenshtein.distance(o, n):
+                    return True
+    return False
+
+
 def compare_file(path):
     _, doc, s = read_shard(path)
     m = re.match(r'(\d+) U\.S\. (\d+)$', doc.get('cite') or '')
@@ -384,7 +416,7 @@ def compare_file(path):
         fx, a, n = compare_para(p[0], W, idx)
         same += a
         total += n
-        out += [[cid, part, pi, *x] for x in fx]
+        out += [[cid, part, pi, *x] for x in fx if x[-1] == 'marks' or not doubtful(x[1], x[2])]
     return cid, int(m[1]), out, same, total
 
 
@@ -451,6 +483,8 @@ def compare_notes(arg):
     for t in texts:
         for m in re.finditer(r'[^\n]+', t):
             for s, old, new, kind in compare_para(m.group(0), W, idx)[0]:
+                if kind != 'marks' and doubtful(old, new):
+                    continue
                 a = m.start() + s
                 before, after = t[max(m.start(), a - 24):a], t[a + len(old):min(m.end(), a + len(old) + 24)]
                 out.append([cid, before, old, new, after, kind])

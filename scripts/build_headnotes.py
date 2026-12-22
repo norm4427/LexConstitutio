@@ -148,7 +148,10 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(f'{OUT}/*.js'):
         os.remove(f)
+    from ocr_repair import fix_note                 # misread words, checked against the Library of Congress's scans
     for y, recs in out.items():
+        for cid, r in recs.items():
+            r['h'] = fix_note(cid, r['h'])
         if recs:
             open(f'{OUT}/{y}.js', 'w', encoding='utf-8').write('window.HEADNOTES=window.HEADNOTES||{};Object.assign(window.HEADNOTES,' +
                                                                json.dumps(recs, ensure_ascii=False, separators=(',', ':')) + ');')
