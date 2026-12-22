@@ -48,7 +48,8 @@ Connections
 Case research
 18. SHIPPED Dec 22 (depth, treatment and years were there; added court, and majority, concurrence or dissent). Filters on citing lists: majority or dissent, court, years, depth of discussion.
 19. SHIPPED Dec 22 (#/compare). Compare two cases side by side: votes, holdings, tests, cases cited by both.
-20. Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
+20. SHIPPED Dec 22 (app-review.js: keep or rule out, New since the last recorded run, compare two searches; project files with a manifest
+    that open in another browser). Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
 21. SHIPPED Dec 22 as the "Reading order" tab on doctrine pages. Reading list from any page: the shortest path through a doctrine, in order, with why each case matters.
 22. SHIPPED Dec 22 (#/spotter): paste facts, get the doctrines they may raise, the words that raise them, and cases. 34 of 40 fresh
     test problems have the main issue in the first five with meaning on. Next: more patterns, a link from the article writer.
@@ -68,14 +69,14 @@ Check a brief
 Speed
 31. SHIPPED Dec 22 (alerts on still load the full list; case pages also load 1.2 MB less). Research assistant, projects and research alerts without the full article list.
 32. Justice pages, network and games without the full case list.
-33. A size budget test, so a page that grows past its limit fails a check.
+33. **Done Dec 22:** a size budget test (`tests/page-size.cjs`), so a page that grows past its limit fails a check.
 
 Look and ease
 34. FIRST PASS SHIPPED Dec 22 (axe-core on 30 pages: about 290 findings to about 20; left: some heading levels). Accessibility and phone pass against public checklists (WCAG 2.2; Vercel's web interface guidelines, read for reference):
     focus order, labels, contrast, tap targets, motion.
 35. SHIPPED Dec 22 (styles-print.css, all pages; 31 pages of Miranda became 21). Print and PDF styles for case, statute, doctrine and split pages.
 36. One results row style across search, lists and panels.
-37. Keyboard command box: jump to any page, case or section from anywhere.
+37. **Done Dec 22:** Ctrl+K opens the header search from anywhere; it finds pages, cases and sections.
 38. SHIPPED Dec 22 (not-found page). Better empty and "not found" pages that suggest the nearest record.
 
 Bigger, after the above

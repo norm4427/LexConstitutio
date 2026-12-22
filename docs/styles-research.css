@@ -166,3 +166,28 @@
 .cv-l { list-style: none; padding: 0; margin: 12px 0 0; } .cv-l li { display: grid; grid-template-columns: 230px 1fr; gap: 2px 16px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .cv-l span { color: var(--ink-2); }
 @media (max-width: 640px) { .cv-l li { grid-template-columns: 1fr; } .cv-track { width: 54px; } .cv-t th, .cv-t td { padding: 6px 8px; } }
 
+
+/* keep or rule out search results (app-review.js) */
+#review-bar { margin: 10px 0 2px; font-size: 14px; }
+#review-bar small { color: var(--ink-2); font-size: 13px; }
+.rv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); }
+.rv-bar label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rv-bar .select, .rv-bar .input { width: auto; max-width: 260px; min-width: 0; }
+.rv-bar input[type=checkbox] { accent-color: var(--accent); }
+.rv-act { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-left: auto; }
+.rv-note { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+.rv-note:empty { display: none; }
+.rv-b { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.sx-list .rv-b { padding-left: 48px; }
+.rv-b button { min-height: 28px; padding: 2px 11px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-2); font: 500 12.5px/1.4 var(--sans); cursor: pointer; }
+.rv-b button:hover { border-color: var(--accent); color: var(--accent); }
+.rv-b button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.rv-new { font: 600 12px/1.5 var(--sans); padding: 1px 9px; border-radius: 999px; background: var(--accent); color: var(--bg-elev); }
+.rv-out > a, .rv-out > :not(.rv-b) { opacity: .5; }
+.rv-hide { display: none; }
+.rv-list summary { cursor: pointer; }
+.rv-list summary h3, .rv-s { display: inline; }
+.rv-runs li { display: flex; gap: 10px; align-items: flex-start; }
+.rv-runs input { margin-top: 5px; accent-color: var(--accent); }
+.rv-cmp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 28px; }
+@media (max-width: 760px) { .rv-cmp { grid-template-columns: minmax(0, 1fr); } .rv-act { margin-left: 0; } .rv-b button { min-height: 36px; padding: 6px 14px; } .rv-bar .select, .rv-bar .input { font-size: 16px; } }

@@ -360,8 +360,11 @@
       const by = tabs.some(([k]) => k === params.get('by')) ? params.get('by') : '';
       const parent = d.parent && D.d.find(x => x.id === d.parent), minors = D.d.filter(x => x.parent === d.id);
       const gname = (D.groups.find(g => g[0] === d.group) || [0, ''])[1];
-      const artLoaded = C.articleList().length > 0;
-      const artById = artLoaded ? (C.articleById || (C.articleById = new Map(C.articleList().map(a => [a.id, a])))) : new Map();
+      // the articles this page opens with come in a small file; the whole list only for "All articles", a filter or "Newest"
+      const whole = !by && (params.get('src') || params.get('sort') === 'new' || params.get('all') === '1');
+      const small = !whole && window.ARTICLE_SUB?.['d/' + d.id];
+      const artLoaded = small || C.articleList().length > 0;
+      const artById = small ? new Map(small.map(a => [a.id, a])) : artLoaded ? (C.articleById || (C.articleById = new Map(C.articleList().map(a => [a.id, a])))) : new Map();
       const tab = (k, t) => `<a href="${hashFor('doctrines/' + d.id, k ? { by: k } : {})}" class="${by === k ? 'on' : ''}"${by === k ? ' aria-current="page"' : ''}>${t}</a>`;
       const cornerNames = C.CORNER_NAMES || {};
       const study = [
@@ -396,12 +399,14 @@
       else if (by === 'method') renderMethod(body, D, d, artById);
       else if (by === 'justices') renderJustices(body, D, d);
       else renderMaterial(body, D, d, artById, params);
-      if (!artLoaded && C.ensureArticles) {
+      if (!artLoaded && C.ensureArticles && !['path', 'evolution', 'arguments', 'justices'].includes(by)) {
         const tk = location.hash;
-        C.ensureArticles(false).then(() => {
-          if (location.hash !== tk || !C.articleList().length) return;
-          delete C.articleById;
-          const map = C.articleById = new Map(C.articleList().map(a => [a.id, a]));
+        const rows = () => window.ARTICLE_SUB?.['d/' + d.id];
+        const all = () => C.ensureArticles(false).then(() => { delete C.articleById; return C.articleList(); });
+        (whole ? all() : C.loadScriptOnce(`data/doctrine-arts/${d.id}.js`).then(rows).catch(all)).then(list => {
+          if (location.hash !== tk || !list || !list.length) return;
+          const map = new Map(list.map(a => [a.id, a]));
+          if (whole) C.articleById = map;
           if (by === 'timeline') Promise.all([loadData('pending', 'PENDING').catch(() => null), loadTimelineShard(d.id).catch(() => null)])
             .then(([P, TL]) => { if (location.hash === tk) renderTimeline(body, d, S, O, map, ST, P, TL); });
           else if (by === 'camps') renderCamps(body, D, d, map);

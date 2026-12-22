@@ -3,38 +3,23 @@
 Storyboard: new feature ideas 4. Owner's go-ahead Dec 22 ("yes you can start on those"); he reads each guide before it
 goes live.
 
-## What is on main
+## Live (Dec 22, 2026)
 
-- Four guides, all `"status": "draft"`:
-  1. `constitutional-litigation`: Bringing a federal constitutional claim (9 steps: the right and state action, the cause
-     of action, jurisdiction and standing, immunities, abstention and Heck, deadlines, pleading and Rule 5.1 notice,
-     preliminary injunctions, fees).
-  2. `appellate-jurisdiction`: Appeals and Supreme Court review (7 steps: finality, interlocutory routes, the notice of
-     appeal and its deadline, habeas certificates, the jurisdictional statement, sections 1254/1257, the cert petition).
-  3. `exhaustion`: Exhaustion (4 steps: none for ordinary section 1983 suits, the PLRA, habeas, federal agencies).
-  4. `preservation`: Preserving issues for appeal (8 steps: objections, evidence, instructions, Rule 50, plain error, the
-     opening brief, Supreme Court review of state judgments, defaults carried into habeas).
-- Text: `data/practice_guides.json` (written for the site, in plain words). Builder: `scripts/build_practice_guides.py`
-  writes `docs/data/practice-guides.js` (29 KB).
-- Page: `docs/app-practice-guides.js`, route `#/research-guides[/<id>]`, one line in `docs/app.js`'s router. Nothing on the
-  site links to it.
-- Tests: `node tests/practice-guides.cjs`, `python -m unittest tests/test_practice_guides.py`.
+The owner read the drafts and approved all four ("looks good, these can go live"). All four are `"status": "approved"`
+and show at `#/research-guides` without `?preview=1`. Links: a "Research guides" page in the Learning section's Read group
+(docs/site-menu.js; a tab and an All pages entry, not in the short dropdown), a chip on the Guide page's hero, and
+`'research-guides': 'quiz'` in app.js so the Learning tab lights up.
 
-## How the owner previews
+1. `constitutional-litigation`: Bringing a federal constitutional claim (9 steps).
+2. `appellate-jurisdiction`: Appeals and Supreme Court review (7 steps).
+3. `exhaustion`: Exhaustion (4 steps).
+4. `preservation`: Preserving issues for appeal (8 steps).
 
-- All four: https://lexconstitutio.com/#/research-guides?preview=1
-- One guide: https://lexconstitutio.com/#/research-guides/exhaustion?preview=1 (likewise `constitutional-litigation`,
-  `appellate-jurisdiction`, `preservation`).
-- Without `?preview=1` the page says "Page not found", so readers see nothing.
-
-## Going live
-
-1. Set a guide's `"status"` to `"approved"` in `data/practice_guides.json` and run `python scripts/build_practice_guides.py`.
-2. Add links once at least one guide is approved (not done, so nothing points at drafts): a "Research guides" chip on the
-   Guide page hero (`renderGuide` in app.js), a row in the Learning menu (site-menu.js), and a navKey entry
-   `'research-guides': 'quiz'` in app.js so the Learning tab lights up. Remove the "not linked" check at the end of
-   `tests/practice-guides.cjs` then.
-3. Browser check at desktop and phone width, light and dark (not done: the cloud session has no browser).
+- Text: `data/practice_guides.json`. Builder: `scripts/build_practice_guides.py` writes `docs/data/practice-guides.js`.
+- Page: `docs/app-practice-guides.js`, route `#/research-guides[/<id>]`.
+- A new guide added later starts as `"draft"` and shows only with `?preview=1` until the owner approves it.
+- Tests: `node tests/practice-guides.cjs`, `python -m unittest tests/test_practice_guides.py`, `node tests/site-menu.cjs`.
+- Not done: a browser check at desktop and phone width, light and dark (the cloud session has no browser).
 
 ## Sources and checks
 
@@ -54,8 +39,7 @@ goes live.
   official GPO text because the site doesn't show the forms. Supreme Court Rules link to the Rules book on the Rules &
   guides shelf (its chapters couldn't be read from the cloud, so the link goes to the book's cover).
 
-## For the owner to decide
+## Later
 
-- Read each guide; change wording in `data/practice_guides.json` or tell Duet what to change.
-- Whether to add more guides later (ideas: removal to federal court, Rule 11 and sanctions, the state-court route for
+- More guides only if the owner asks (ideas: removal to federal court, Rule 11 and sanctions, the state-court route for
   federal claims, amicus briefs).

@@ -123,6 +123,7 @@ def main():
             run(sys.executable, '-u', 'scripts/ocr_repair.py', '--apply', OPS)
             run(sys.executable, '-u', 'scripts/long_s.py', OPS, '--write')
             run(sys.executable, '-u', 'scripts/page_marks.py', OPS, '--write')
+            run(sys.executable, '-u', 'scripts/justice_names.py', OPS, '--write')
         publish(OPS, REMOTE, before, 'scotus-op')
     if '--circuit' in sys.argv:
         before = pull(CIRCUIT_REMOTE, CIRCUIT, 100000)

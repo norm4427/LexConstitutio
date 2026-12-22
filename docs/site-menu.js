@@ -105,7 +105,8 @@
         ['home', '#/learn', 'Learning home', 'Where to start, and where you left off'],
         ['guide', '#/guide', 'Guide', 'Constitutional law in plain English'],
         ['doctrines', '#/doctrines', 'Doctrines', 'Each doctrine’s cases, articles and competing views'],
-        ['rights', '#/rights', 'Your rights', 'Everyday questions, answered from the Court’s opinions']] },
+        ['rights', '#/rights', 'Your rights', 'Everyday questions, answered from the Court’s opinions'],
+        ['research-guides', '#/research-guides', 'Research guides', 'Checklists for suits, appeals, exhaustion and preserving issues', { tab: 'Research guides', words: 'practice litigation appeal exhaustion preservation checklist how to' }]] },
       { label: 'Courses', pages: [
         ['syllabi', '#/syllabi', 'Course outlines', 'Law school courses week by week'],
         ['class', '#/class-syllabi', 'Class syllabi', 'Syllabi that professors have posted']] },

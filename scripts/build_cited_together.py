@@ -11,6 +11,8 @@ Writes docs/data/cited/<xx>.js, 256 files named by the same hash of the case id 
   t: cases cited in the same paragraph as this one, n the number of later decisions that do so (two at least), at most 20.
      Ranked by n against how often the other case is cited at all, so that cases cited everywhere don't fill the list.
 
+Also writes data/op_article_ids.json, the articles the opinions link to (for build_article_shortrefs.py).
+
 Run: python scripts/build_cited_together.py [folder of opinion files, or a cache to fill] [--show ID]
 (after new opinions are on R2; about 5 minutes the first time)
 """
@@ -33,13 +35,15 @@ def fname(cid):
 
 
 def read(job):
-    """one opinion: (id, [set of cites per paragraph])"""
+    """one opinion: (id, [set of cites per paragraph], the law review articles it links to)"""
     cid, path, own = job
     with open(path, encoding='utf-8') as f:
         t = f.read()
     d = json.loads(re.search(r'\]\s*=\s*(\{.*\})\s*;?\s*$', t, re.S).group(1))
-    paras, seen = [], collections.defaultdict(list)
+    paras, seen, arts = [], collections.defaultdict(list), set()
     for o in d.get('ops') or []:
+        for p in (o.get('p') or []) + [q for n in o.get('fn') or [] for q in n[1]]:
+            arts |= {x[3] for x in (p[4] if len(p) > 4 else None) or () if x[2] == 'a'}
         for text in [p[0] for p in o.get('p') or []] + [q[0] for n in o.get('fn') or [] for q in n[1]]:
             got = set()
             for _, _, c in cite_hits(text):
@@ -53,7 +57,7 @@ def read(job):
                     got.add(f'{m.group(1)} U.S. {max(before)}')
             if got:
                 paras.append(sorted(got))
-    return cid, paras
+    return cid, paras, arts
 
 
 def main():
@@ -81,10 +85,12 @@ def main():
         if i in byid and os.path.exists(p):
             jobs.append((i, p, byid[i].get('cit')))
     print(len(jobs), 'opinions', flush=True)
+    linked = set()
     cites, by, pairs = {}, collections.defaultdict(list), collections.Counter()
     when = lambda i: byid[i].get('dec') or str(byid[i].get('y') or '')
     with concurrent.futures.ProcessPoolExecutor() as ex:
-        for cid, paras in ex.map(read, jobs, chunksize=100):
+        for cid, paras, arts in ex.map(read, jobs, chunksize=100):
+            linked |= arts
             n, together = collections.Counter(), set()
             for p in paras:
                 xs = sorted({ids[c] for c in p if c in ids and ids[c] != cid and when(ids[c]) <= when(cid)})
@@ -110,6 +116,8 @@ def main():
     for k, recs in shards.items():
         with open(os.path.join(OUT, k + '.js'), 'w', encoding='utf-8', newline='\n') as f:
             f.write(f'window.CITED_{k}=' + json.dumps(recs, separators=(',', ':')) + ';\n')
+    with open(os.path.join(ROOT, 'data', 'op_article_ids.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(sorted(linked), f, indent=0)
     print(sum(map(len, cites.values())), 'citations from', len(cites), 'opinions to', len(by), 'cases;',
           f'{sum(os.path.getsize(p) for p in glob.glob(OUT + "/*.js")) / 1e6:.1f} MB')
     if '--show' in sys.argv:

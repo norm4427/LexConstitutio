@@ -2,6 +2,8 @@
    Routes: #/code/regs (states), #/code/regs/<st> (chapters, heading search), #/code/regs/<st>/<chapter>[?s=<section>&c=<page>]
    Data: data/state-regs.json (states, counts, dates) and, on the R2 mirror, regs/<st>/toc.json, find.json, ch/<chapter>.json
    (sections), tx/<chapter>.<page>.json (text), auth/<title>.json (regulations by the statute they are issued under).
+   #/code/regs/compare is app-regs-compare.js; #/code/regs/<st>/changes and earlier versions are
+   app-regs-changes.js (files made by scripts/track_state_regs.py).
    Built by scripts/build_state_regs.py from the pages scripts/fetch_state_regs.py saves (PLANS/state-regs.md). */
 (function () {
   const C = window.LexCore;
@@ -52,7 +54,7 @@
     index().then(X => {
       const S = Object.entries(X).sort((a, b) => a[1].state.localeCompare(b[1].state));
       app.innerHTML = `<div class="fade-in">${head(crumbs('<span>State regulations</span>'), 'State regulations',
-        `Read state agencies' rules in full, search their headings, and move between a rule and the statute behind it. ${fmt(S.length)} state${S.length === 1 ? '' : 's'} and ${fmt(S.reduce((a, x) => a + x[1].live, 0))} sections so far.`)}
+        `Read state agencies' rules in full, search their headings, and move between a rule and the statute behind it. ${fmt(S.length)} state${S.length === 1 ? '' : 's'} and ${fmt(S.reduce((a, x) => a + x[1].live, 0))} sections so far. To read two states on one subject, such as foster homes or restaurants, <a href="${ROOT}/compare">compare states</a>.`)}
         <section class="section code-body"><div class="code-titles">${S.map(([st, I]) => `<a class="code-title" href="${ROOT}/${st}"><b>${st.toUpperCase()}</b><span>${esc(I.name)}</span><em>${fmt(I.chapters)} chapters · ${fmt(I.live)} sections</em></a>`).join('')}</div>
         <p class="muted-line"><span>For federal agencies, see <a href="#/code/cfr">federal regulations</a>.</span></p></section></div>`;
     }).catch(fail);
@@ -65,7 +67,7 @@
       const tree = T.length === 1 && !T[0][0] ? `<ul class="code-leaves">${T[0][1].map(leaf).join('')}</ul>`
         : T.map(g => `<details class="code-node"><summary><span class="h">${esc(g[0] || 'Other chapters')}</span><em>${fmt(g[1].length)} chapter${g[1].length === 1 ? '' : 's'}</em></summary><div class="code-kids"><ul class="code-leaves">${g[1].map(leaf).join('')}</ul></div></details>`).join('');
       app.innerHTML = `<div class="fade-in">${head(crumbs(`<a href="${ROOT}">State regulations</a>`, `<span>${esc(I.state)}</span>`), esc(I.name),
-        `Browse ${fmt(I.chapters)} chapters and ${fmt(I.live)} sections, or search the headings. The statutes are in the <a href="#/code/${st}">${esc(I.state)} code</a>.`)}
+        `Browse ${fmt(I.chapters)} chapters and ${fmt(I.live)} sections, or search the headings. The statutes are in the <a href="#/code/${st}">${esc(I.state)} code</a>.${I.changes ? ` See <a href="${ROOT}/${st}/changes">what has changed</a> since ${esc(day(I.since))}.` : ''}`)}
         <section class="section code-body">
           <form class="code-search" id="sr-go"><input type="search" class="input" id="sr-q" value="${esc(params.get('q') || '')}" placeholder="A citation (${esc(cite(I, I.ex))}) or words from a heading" aria-label="Search ${esc(I.name)}"><button class="btn btn-primary">Search</button></form>
           <div id="sr-hits" aria-live="polite"></div><div id="sr-tree">${tree}</div>${credit(I)}
@@ -151,6 +153,7 @@
           history.replaceState(null, '', href(st, c, k.dataset.s));
           if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(() => { k.title = 'Link copied'; }).catch(() => {});
         });
+        if (I.changes) C.loadScriptOnce('app-regs-changes.js').then(() => window.LexRegsChanges.earlier(el, st, I, c, P, meta)).catch(() => {});
         const h = hit && document.getElementById('s-' + hit[0]);
         if (h) { const off = (document.querySelector('header') || {}).offsetHeight || 0; window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - off - 12); h.classList.add('cfr-hit'); }
         else if (s) el.insertAdjacentHTML('afterbegin', `<p class="code-status">${esc(I.sec)}${esc(s)} is not in this chapter.</p>`);
@@ -174,8 +177,12 @@
   function view(seg, params, head) {
     const st = (seg[2] || '').toLowerCase(), c = seg[3] ? decodeURIComponent(seg[3]) : '';
     if (!st) viewHome(head);
+    else if (st === 'compare') more('app-regs-compare.js', () => window.LexRegsCompare(params, head));
+    else if (c === 'changes') more('app-regs-changes.js', () => window.LexRegsChanges.page(st, params, head));
     else if (!c) viewState(st, params, head);
     else viewChapter(st, c, params, head);
   }
-  window.LexStateRegs = { view, under, pane };
+  // pages in files of their own, loaded when asked for: compare states, and what changed in a state's code
+  const more = (file, run) => C.loadScriptOnce(file).then(run).catch(() => fail(new Error('The page could not be loaded right now.')));
+  window.LexStateRegs = { view, under, pane, kit: { ROOT, json, index, data, file, href, items, say, fail, crumbs, credit, official, day } };
 })();

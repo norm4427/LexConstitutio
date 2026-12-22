@@ -86,6 +86,12 @@ def as_cap(xml, kind):
     x = re.sub(r'</?opinion\b[^>]*>', '', xml)
     x = re.sub(r'<(headnotes|syllabus|summary|attorneys|judges|otherdate|decisiondate|docketnumber|parties|court|citation)\b.*?</\1>', '', x, flags=re.S)
     x = re.sub(r'<page-number\b[^>]*\blabel="([^"]*)"[^>]*>.*?</page-number>', lambda k: f'<a class="page-label" data-label="{k.group(1)}">*</a>', x, flags=re.S)
+    # the other markup these scans come in: pages as <span class="star-pagination">, notes as <div class="footnote"> at the end
+    x = re.sub(r'<span\b[^>]*\bclass="star-pagination"[^>]*\blabel="([^"]*)"[^>]*>.*?</span>', lambda k: f'<a class="page-label" data-label="{k.group(1)}">*</a>', x, flags=re.S)
+    x = re.sub(r'<a class="footnote" href="[^"]*_ref">.*?</a>', '', x, flags=re.S)
+    x = re.sub(r'<a class="footnote" href="[^"]*" id="[^"]*">(.*?)</a>', r'<footnotemark>\1</footnotemark>', x, flags=re.S)
+    x = re.sub(r'<div class="footnote"[^>]*?\blabel="([^"]*)"[^>]*>(.*?)</div>', r'<footnote label="\1">\2</footnote>', x, flags=re.S)
+    x = re.sub(r'<div class="footnotes">|</div>', '', x)
     # a mark goes with the note of the same label; when a label is used again ("*" on two pages), the first with the first
     n = collections.Counter()
 
@@ -109,7 +115,7 @@ def as_cap(xml, kind):
 
 
 def first_page(xml):
-    m = re.search(r'<page-number\b[^>]*\blabel="(\d+)"', xml)
+    m = re.search(r'<(?:page-number|span)\b[^>]*\blabel="(\d+)"', xml)
     return int(m.group(1)) if m else 10 ** 6
 
 
@@ -132,6 +138,7 @@ def pick(c, cands, ops):
 def do_build():
     global KINDS
     import build_opinions as b
+    import justice_names
     import opinion_cleanup
     import page_marks
     KINDS = set(b.OPTYPE)
@@ -183,6 +190,7 @@ def do_build():
         d = {'v': 1, 'cite': c['cit'], 'first': int(c['cit'].rsplit(' ', 1)[1]), 'src': SRC, 'ops': doc}
         opinion_cleanup.clean_doc(d, 'scotus')
         page_marks.fix(d)
+        justice_names.fix(d, int(str(c.get('dec') or c.get('y') or '0')[:4] or 0))
         s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(c['id']) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
         with open(f"{out}/{c['id'].replace('/', '_')}.js", 'w', encoding='utf-8', newline='') as f:
             f.write(s)
@@ -190,9 +198,25 @@ def do_build():
         chars += len(s)
         if len(built) % 1000 == 0:
             log(len(built), 'built')
+    built = hold_unreadable(out, built)
     with open(RAW + '/built.json', 'w', encoding='utf-8') as f:
         json.dump(built, f)
     log('built', len(built), 'of', len(want), f'({chars / 1e6:.0f} MB);', 'left:', dict(why.most_common()))
+
+
+def hold_unreadable(out, built):
+    """Read the long s of the 1790s (long_s.py), then leave out an opinion in which the scan of a page can't be read."""
+    import subprocess
+    import text_check as tc
+    subprocess.run([sys.executable, '-u', 'scripts/long_s.py', out, '--write'], check=True)
+    held = []
+    for i in built:
+        path = f"{out}/{i.replace('/', '_')}.js"
+        if any('.p[' in loc and r['garbled'] and r['marks'].get('scan marks', 0) >= 5 for _, _, loc, r, _ in tc._file(path)[2]):
+            os.remove(path)
+            held.append(i)
+    log('left out,', len(held), 'with unreadable pages:', ', '.join(held))
+    return [i for i in built if i not in held]
 
 
 def do_upload():

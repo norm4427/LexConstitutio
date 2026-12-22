@@ -1,0 +1,79 @@
+# Administrative law search (#/code/admin) and its citation lists: every Wednesday, reads back the agency decisions, regulations,
+# rules and opinions the site serves, works out who cites what, rebuilds the word indexes and puts them on R2
+# (bucket "opinions", adminlaw/). Nothing is committed: pages find the newest build through adminlaw/latest.json.
+name: Administrative law search
+on:
+  schedule:
+    - cron: '25 6 * * 3'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: admin-law
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PYTHONIOENCODING: utf-8
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+          pip install -q boto3
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h / | tail -1
+          python -m unittest tests.test_admin_law
+      - uses: actions/cache/restore@v4      # the Federal Register's past years
+        with:
+          path: data/raw/admin/fr
+          key: admin-fr-${{ github.run_id }}
+          restore-keys: admin-fr-
+      - name: Records
+        run: |
+          for w in agency "nlrb gao pres" cfr regs rules; do python -u scripts/admin_corpus.py $w & P="$P $!"; done
+          for p in $P; do wait $p; done
+      - uses: actions/cache/save@v4
+        with:
+          path: data/raw/admin/fr
+          key: admin-fr-${{ github.run_id }}
+      - name: Opinions
+        run: |
+          for x in "circuit/op circuits/shards" "scotus/op op_r2"; do
+            set -- $x
+            rclone copy r2:opinions/$1 data/raw/$2 --include '*.js' --s3-no-check-bucket --transfers 64 --checkers 64 --stats 60s --stats-one-line
+          done
+          python - <<'P'
+          import concurrent.futures, gzip, os
+          def open_up(p):
+              b = open(p, 'rb').read()
+              if b[:2] == b'\x1f\x8b':
+                  open(p, 'wb').write(gzip.decompress(b))
+          fs = [os.path.join(d, f) for r in ('data/raw/circuits/shards', 'data/raw/op_r2') for d, _, x in os.walk(r) for f in x]
+          with concurrent.futures.ProcessPoolExecutor() as ex:
+              list(ex.map(open_up, fs, chunksize=300))
+          print(len(fs), 'opinions')
+          P
+      - name: Citations
+        run: python -u scripts/build_admin_cites.py --show 60
+      - name: Indexes
+        run: python -u scripts/build_admin_search.py
+      - name: Upload
+        run: python -u scripts/r2_admin_law.py
+      - uses: actions/upload-artifact@v4     # for hand checks: the counts and the list of citing passages
+        with:
+          name: admin-cites
+          path: data/raw/admin/out/cites
+          retention-days: 14
