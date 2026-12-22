@@ -90,6 +90,25 @@ elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py') { 'waiting fo
 else { New-Item -ItemType Directory -Force "$repo\data\raw\state_issues_llm" | Out-Null
   Start-Job2 'local_llm_state_issues\.py' 'scripts/local_llm_state_issues.py' 'data/raw/state_issues_llm/run.log' 'finished all issues' }
 Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
+# 17c. (owner, Dec 21 2026) structured article summaries (scripts/local_llm_summaries.py), then interpretive-method tags on
+# opinions (scripts/local_llm_methods.py), both ahead of the AI briefs. Review stores only, NOT live: data/raw/summaries,
+# data/raw/methods. While either is unfinished the briefs are held with PAUSED + PAUSED_FOR_ARTICLES in data/raw/aibriefs; both
+# flags are lifted here when the two logs say finished, and the briefs start again. A PAUSED flag set by hand (without
+# PAUSED_FOR_ARTICLES) is never touched. data/raw/summaries/PAUSED or data/raw/methods/PAUSED stops a step and lets the next go.
+New-Item -ItemType Directory -Force "$repo\data\raw\summaries", "$repo\data\raw\methods", "$repo\data\raw\aibriefs" | Out-Null
+$bp = "$repo\data\raw\aibriefs\PAUSED"; $bm = "$repo\data\raw\aibriefs\PAUSED_FOR_ARTICLES"
+$held = $false
+if ($running -match 'local_llm_abstracts\.py|enrich_tags\.py|local_llm_state_issues\.py') { 'waiting for article work: local_llm_summaries.py, local_llm_methods.py'; $held = $true }
+else {
+  if (Test-Path "$repo\data\raw\summaries\PAUSED") { 'paused by flag: local_llm_summaries.py' }
+  else { $r = Start-Job2 'local_llm_summaries\.py' 'scripts/local_llm_summaries.py --generate 100000' 'data/raw/summaries/run.log' 'finished \d+ summaries'; $r; if ($r -notmatch '^finished') { $held = $true } }
+  if ($held) { 'waiting for the summaries: local_llm_methods.py' }
+  elseif (Test-Path "$repo\data\raw\methods\PAUSED") { 'paused by flag: local_llm_methods.py' }
+  else { $r = Start-Job2 'local_llm_methods\.py' 'scripts/local_llm_methods.py --generate 100000' 'data/raw/methods/run.log' 'finished \d+ cases'; $r; if ($r -notmatch '^finished') { $held = $true } }
+}
+if ($held) { if (-not (Test-Path $bp)) { New-Item -ItemType File $bp, $bm | Out-Null } }
+elseif (Test-Path $bm) { Remove-Item $bp, $bm -Force -ErrorAction SilentlyContinue }
+Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.exe'").CommandLine -join "`n"
 if (Test-Path "$repo\data\raw\aibriefs\PAUSED") { 'paused by flag: local_llm_briefs.py' }
 elseif ($running -match 'local_llm_abstracts\.py|enrich_tags\.py|local_llm_state_issues\.py') { 'waiting for article work and state issues: local_llm_briefs.py' }
 else { New-Item -ItemType Directory -Force "$repo\data\raw\aibriefs" | Out-Null

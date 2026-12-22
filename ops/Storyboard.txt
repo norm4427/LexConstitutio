@@ -90,8 +90,6 @@ PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
 - article writer: first_page_backfill.py apply, then rebuild and stamp the article shards (PLANS/duet-article-writer-cites.md).
 - Illinois code rebuild for the Transition Schedule relabel (PR #86).
 - 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.
-- eCFR: ecfr_refresh.py --update --publish (11 parts in 7 titles are behind) and a weekly schedule for it and
-  build_fedreg.py.
 - after articles or splits change: build_timelines.py and build_article_doctrines.py (if articles.js moves to R2, point
   build_timelines.py at the new list).
 - left by Antigravity items: emergency_fetch.py --terms 2017-2025 is running on the PC (started Dec 21).
@@ -146,8 +144,10 @@ NEW FEATURE IDEAS (ranked; not yet scheduled)
 
 
 BACKGROUND JOBS (Windows tasks on the PC; a task restarts any dead job every 30 minutes)
-- local model, in this order: AI abstracts for articles without one, then article subject tags, then AI case briefs
-  (review store only, not published).
+- local model, in this order: AI abstracts for articles without one, then article subject tags, then structured summaries of
+  the 5,000 most-cited articles, then interpretive-method tags on 1,500 cases, then AI case briefs (they wait for the
+  first two and restart by themselves). All of these stay in review stores until spot-checked; nothing is published.
+- weekly CFR and Federal Register refresh (Sundays, 5 AM).
 - doctrine camp sorting (local model): PAUSED for low precision.
 - daily media and the Supreme Court refresh.
 - CourtListener summaries: about 1,000 cases left at 50-60 a day.
@@ -168,7 +168,7 @@ tab, GAO decisions with a directory of adjudicating agencies, and a 50-state adm
 Extend these rather than rebuilding. No proprietary Westlaw annotations.
 
 Lower effort / higher value first
-1. Keep eCFR current: the PC steps above (refresh and a weekly schedule). Keep dated snapshots, source links and status.
+1. Keep eCFR current (weekly task on the PC, set up Dec 21). Keep dated snapshots, source links and status.
 
 Higher effort / higher value first
 1. State administrative codes and registers (PLANS/duet-state-admin-codes.md): check each source in the PR #72
