@@ -7,7 +7,7 @@ on:
     - cron: '50 11 * * 1'
   workflow_dispatch:
     inputs:
-      minutes: {description: 'Minutes to spend downloading (at most 290)', default: '290'}
+      minutes: {description: 'Minutes to spend downloading (at most 240)', default: '240'}
 permissions:
   contents: read
 concurrency:
@@ -29,16 +29,18 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -q -y poppler-utils tesseract-ocr
           pip install -q lxml
-          python -u scripts/ca_perb.py --fetch --minutes ${MINUTES:-290}
+          python -u scripts/ca_perb.py --fetch --minutes ${MINUTES:-240}
         env:
           MINUTES: ${{ inputs.minutes }}
-      - uses: actions/cache/save@v4
-        if: always()   # an interrupted download goes on from here
+      - name: Build
+        run: python -u scripts/ca_perb.py
+        env:
+          OCR_MINUTES: 80
+      - uses: actions/cache/save@v4   # an interrupted run goes on from here
+        if: always()
         with:
           path: data/raw/agency/caperb
           key: caperb-${{ github.run_id }}
-      - name: Build
-        run: python -u scripts/ca_perb.py
       - name: Upload
         run: |
           pip install -q boto3

@@ -61,7 +61,7 @@
   };
   // boards of the states, at #/code/state-agency/<set>
   Object.assign(SETS, {
-    wvgb: { tab: 'West Virginia public employees', state: true, title: 'West Virginia public employee grievances', years: true, home: 'https://pegb.wv.gov/pages/database.aspx', by: 'West Virginia Public Employees Grievance Board',
+    wvgb: { tab: 'West Virginia public employees', state: true, wait: true, title: 'West Virginia public employee grievances', years: true, home: 'https://pegb.wv.gov/pages/database.aspx', by: 'West Virginia Public Employees Grievance Board',
       intro: n => `Find and read ${n} decisions of the West Virginia Public Employees Grievance Board, which hears state, school and university workers' disputes over dismissal, discipline, hiring, pay and transfers.`,
       hint: 'A name, a docket number, or words such as suspension', rx: /(?!)/, name: n => n, who: b => b, paren: r => `W. Va. Pub. Employees Grievance Bd. ${r[3]}`,
       no: () => '', site: 'pegb.wv.gov', file: "Board's PDF", scan: "This text was read by software from a picture of the typed page and has some misread letters, so check a quotation against the Board's PDF.",
