@@ -23,7 +23,7 @@ Project's documented bulk-data host). Only the opinions are used: CourtListener'
 not read, so no reporter's or West editorial material reaches the site. Ids are CourtListener cluster ids. Run from the
 repo root.
 """
-import argparse, collections, glob, gzip, json, os, random, re, sys, time
+import argparse, collections, glob, gzip, html, json, os, random, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -893,6 +893,25 @@ def merge_twins(cases, flags):
     return out, flags, len(twin)
 
 
+def docket_label(d):
+    """A docket number short enough for a card: repeats dropped, cut between numbers, and no text that isn't a number
+    (a few old records hold a headnote there)."""
+    d = html.unescape(d or '').replace('No. ', '').replace('Nos. ', '')
+    if '|' in d:
+        ps = []
+        for p in (x.strip() for x in d.split('|')):
+            if p and not re.match(r'Case \d', p) and not any(q.endswith(p) for q in ps):
+                ps.append(p)
+        d = ', '.join(ps)
+    d = d.strip()
+    if re.search(r'\b(?:of|the|to|in|a|is|was) [a-z]{3,}\b.*\b[a-z]{3,}\b|SUPREME COURT OF|&?emdash', d) or not re.search(r'\d', d):
+        return ''
+    if len(d) <= 40:
+        return d
+    cut = max(d.rfind(s, 0, 38) for s in (', ', '; ', ' & '))
+    return (d[:cut] if cut > 4 else d[:38].rsplit(' ', 1)[0]).rstrip(' ,;') + ' …'
+
+
 def do_index(st):
     cfg = STATES[st]
     B = bc()
@@ -928,7 +947,7 @@ def do_index(st):
         if 'majority' in ops and any(str(o.get('per_curiam')).lower() in ('t', 'true', '1') for o in r['ops']):
             ops[ops.index('majority')] = 'percuriam'
         cb = cited_by.get(cid) or collections.Counter()
-        e = {'i': cid, 'n': short_name(r['name']), 'c': r.get('cite') or '', 'd': r.get('date') or '', 'no': (r.get('docket') or '').replace('No. ', '').replace('Nos. ', '')[:40],
+        e = {'i': cid, 'n': short_name(r['name']), 'c': r.get('cite') or '', 'd': r.get('date') or '', 'no': docket_label(r.get('docket')),
              'a': (smeta.get(cid) or {}).get('a') or author_of(r, '', cfg), 'op': ops}
         if r.get('crt'):
             e['x'] = cfg['sub'][r['crt']]
