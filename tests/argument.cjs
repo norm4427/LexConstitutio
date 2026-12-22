@@ -74,7 +74,7 @@ console.log('argument page ok');
     if (src === 'data/argstats/2024.js') window.ARGSTATS = { '2024/99-123': [s] };
     if (src.endsWith('2024/99-123_abcd.js')) window.ARGTEXT = { '2024/99-123_abcd': TX };
     return Promise.resolve(); };
-  window.LexCore.loadData = () => Promise.resolve({ cases: [{ id: '2024/99-123', n: 'Alpha Corp. v. Beta LLC' }] });
+  window.LexCore.caseNames = () => Promise.resolve({ cases: [{ id: '2024/99-123', n: 'Alpha Corp. v. Beta LLC' }] });
   // the module captured the stubs it was loaded with, so reload it
   delete require.cache[require.resolve('../docs/app-argument.js')];
   require('../docs/app-argument.js');

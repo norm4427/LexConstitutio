@@ -129,7 +129,7 @@
       if (!last && e) bits.push(`enacted by <a href="${lawHref(st, e[0])}">${esc(e[1])}</a>${P.length > 1 ? `, amended by ${fmt(P.filter(x => x[3] === 'a').length)} later law${P.filter(x => x[3] === 'a').length === 1 ? '' : 's'}` : ''}`);
       else if (z) bits.push(`${last ? 'latest change' : 'last named'}: <a href="${lawHref(st, z[0])}">${esc(z[1])}</a>`);
       if (!bits.length) return;
-      line.innerHTML = bits.join(' · ').replace(/^./, c => c.toUpperCase());
+      line.innerHTML = `<span>${bits.join(' · ').replace(/^./, c => c.toUpperCase())}</span>`;   // one child: the line is a flex row
       line.hidden = false;
     });
   }

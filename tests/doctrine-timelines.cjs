@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 global.window = global;
 global.location = { hash: '#/doctrines' };
-for (const file of ['articles', 'scotus', 'doctrines', 'overruled']) require('../docs/data/' + file + '.js');
+for (const file of ['articles', 'scotus', 'doctrines', 'overruled']) require(file === 'articles' ? '../site-data/articles/articles.js' : '../docs/data/' + file + '.js');
 let toggle;
 const list = {};
 const body = { querySelector(s) {
