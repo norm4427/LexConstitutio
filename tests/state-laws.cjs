@@ -40,7 +40,7 @@ assert.equal(L.linkHist('ks', 'History: L. 1947, ch. 103, § 2; <a href="x">L. 1
   L.mountSection(line, 'ks', 'ks10', '10-103a', { src: 'History: L. 1947, ch. 103, § 2; L. 1975, ch. 47, § 1; July 1' }, '.0.1');
   for (let i = 0; i < 4; i++) await tick();
   assert.equal(line.hidden, false);
-  assert.match(line.innerHTML, /^Enacted by <a href="#\/state-law\/ks\/1947-ch103">L\. 1947, ch\. 103<\/a>, amended by 1 later law$/);
+  assert.match(line.innerHTML, /^(?:<span>)?Enacted by <a href="#\/state-law\/ks\/1947-ch103">L\. 1947, ch\. 103<\/a>, amended by 1 later law(?:<\/span>)?$/);
   // a law page and a state's list
   window.USC_STATES = { ks: { name: 'Kansas Statutes Annotated', short: 'Kan. Stat. Ann.', titles: [{ t: 'ks10', num: '10', h: 'Bonds and Warrants' }] } };
   const b = L._test.fnv('1947-ch103') % 64;

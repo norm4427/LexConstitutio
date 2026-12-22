@@ -87,7 +87,7 @@ def build():
     vols, find, total, odd = [], {}, 0, 0
     for v in G['vols']:
         p = os.path.join(RAW, 'v', f'{v}.json')
-        if not os.path.exists(p):
+        if not v or not os.path.exists(p):   # "volume 0" is the list's place for decisions without a citation
             continue
         with open(p, encoding='utf-8') as f:
             listed = json.load(f)
@@ -102,8 +102,9 @@ def build():
                 continue
             seen[k] = [cite, day, name, list(cases), doc]
             keep.append(seen[k])
-        years = [r[1][:4] for r in keep if r[1]]
-        vols.append([v, len(keep), min(years), max(years)])
+        years = sorted(r[1][:4] for r in keep if r[1])   # a few dates in the list are mistyped: leave the stray ends out
+        cut = len(years) // 25
+        vols.append([v, len(keep), years[cut], years[-1 - cut]])
         find[v] = [[r[0].split('NLRB', 1)[1].strip()] + r[1:] for r in keep]
         total += len(keep)
         with open(os.path.join(OUT, 'v', f'{v}.json'), 'w', encoding='utf-8') as f:

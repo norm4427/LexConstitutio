@@ -92,7 +92,7 @@ Start-Sleep 3; $running = (Get-CimInstance Win32_Process -Filter "name='python.e
 # opinions (scripts/local_llm_methods.py), both ahead of the AI briefs. Review stores only, NOT live: data/raw/summaries,
 # data/raw/methods. While either is unfinished the briefs are held with PAUSED + PAUSED_FOR_ARTICLES in data/raw/aibriefs; both
 # flags are lifted here when the two logs say finished, and the briefs start again. A PAUSED flag set by hand (without
-# PAUSED_FOR_ARTICLES) is never touched. data/raw/summaries/PAUSED or data/raw/methods/PAUSED stops a step and lets the next go.
+# PAUSED_FOR_ARTICLES) is never touched. (Since Dec 21, 2026 the briefs are held that way until the brief review has a new method.) data/raw/summaries/PAUSED or data/raw/methods/PAUSED stops a step and lets the next go.
 New-Item -ItemType Directory -Force "$repo\data\raw\summaries", "$repo\data\raw\methods", "$repo\data\raw\aibriefs" | Out-Null
 $bp = "$repo\data\raw\aibriefs\PAUSED"; $bm = "$repo\data\raw\aibriefs\PAUSED_FOR_ARTICLES"
 $held = $false

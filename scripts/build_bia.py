@@ -257,7 +257,7 @@ class Links:
     def place(self, v, p):
         return self.dec(int(v), int(p))
 
-    REST = (r'|(\d{1,3}) U\.\s?S\.\s(\d{1,4})(?!\d)|(\d{1,2}) U\.\s?S\.\s?C\.\s?(?:§§?|[Ss]ec(?:tion|\.))\s?(\d+[a-z]{0,3}(?:-\d+)?)|(\d{1,2}) C\.\s?F\.\s?R\.\s?§§?\s?(\d+)\.(\d+[a-z]?)')
+    REST = (r'|(\d{1,3}) U\.\s?S\.\s(\d{1,4})(?!\d)|(\d{1,2}) U\.\s?S\.\s?C\.\s?(?:§§?|[Ss]ec(?:tion|\.))?\s?(\d+[a-z]{0,3}(?:-\d+)?)|(\d{1,2}) C\.\s?F\.\s?R\.\s?(?:§§?)?\s?(\d+)\.(\d+[a-z]?)')
 
     def mark(self, runs, year, here, cited):
         text = ''.join(t for t, _ in runs)

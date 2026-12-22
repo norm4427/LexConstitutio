@@ -4,6 +4,7 @@
    memoranda ...) and the rules the Federal Register marks significant (final and proposed).
    Routes: #/code/fedreg[?y=<year>&k=<type>&p=<president>&q=<words>&eo=<number>]
            #/code/fedreg/rules[?y=<year>&k=R|P&a=<agency>&q=<words>]
+           #/code/fedreg/rin/<RIN> (app-rulemaking.js)
    Data: fedreg/index.js (FR_INDEX), fedreg/pres/<year>.js (FR_PRES), fedreg/rules/<year>.js (FR_RULES). */
 (function () {
   'use strict';
@@ -48,7 +49,7 @@
   const today = () => new Date().toISOString().slice(0, 10);
 
   function tabs(on) {
-    return `<div class="subtabs fr-tabs"><a href="${ROOT}" class="${on === 'pres' ? 'on' : ''}"${on === 'pres' ? ' aria-current="page"' : ''}>Presidential documents</a><a href="${ROOT}/rules" class="${on === 'rules' ? 'on' : ''}"${on === 'rules' ? ' aria-current="page"' : ''}>Significant rules</a></div>`;
+    return `<div class="seg fr-tabs"><a href="${ROOT}" class="${on === 'pres' ? 'on' : ''}"${on === 'pres' ? ' aria-current="page"' : ''}>Presidential documents</a><a href="${ROOT}/rules" class="${on === 'rules' ? 'on' : ''}"${on === 'rules' ? ' aria-current="page"' : ''}>Significant rules</a></div>`;
   }
   function credit(I) {
     return `<p class="attrib">From the Federal Register API (Office of the Federal Register, National Archives; public domain)${I && I.built ? `, as of ${esc(fmtDate(I.built))}` : ''}. Each title links to the document on federalregister.gov, where the official PDF is. Relations between executive orders come from the Federal Register's disposition notes and may not list every later change. A rule may have been changed or withdrawn since it was published; check the current Code of Federal Regulations.</p>`;
@@ -161,7 +162,7 @@
     const refs = (cfr || '').split(' ').filter(Boolean).map(x => { const [tt, p] = x.split(':'); return `<a class="tag" href="#/code/cfr/${esc(tt)}/${encodeURIComponent(p)}">${esc(tt)} CFR Part ${esc(p)}</a>`; }).join(' ');
     return `<li class="fr-row"><div class="fr-h">${status}<a href="${frLink(doc)}" target="_blank" rel="noopener">${esc(title || 'Untitled')}</a></div>
       <div class="fr-meta">${esc(aids.map(i => (ag[i] || [])[1]).filter(Boolean).join('; '))}</div>
-      <div class="fr-meta">${dates}${rin ? ` · RIN ${esc(rin)}` : ''}</div>${refs ? `<div class="fr-rels">${refs}</div>` : ''}</li>`;
+      <div class="fr-meta">${dates}${rin ? ` · <a href="#/code/fedreg/rin/${encodeURIComponent(rin)}">From proposal to final rule (RIN ${esc(rin)})</a>` : ''}</div>${refs ? `<div class="fr-rels">${refs}</div>` : ''}</li>`;
   }
   function viewRules(head, params) {
     index().then(I => {
@@ -214,7 +215,8 @@
 
   function view(seg, head) {
     const params = new URLSearchParams((location.hash.split('?')[1]) || '');
-    if ((seg[2] || '').split('?')[0] === 'rules') viewRules(head, params);
+    if (seg[2] === 'rin') script(window.lcUrl('app-rulemaking.js'), () => window.LexRulemaking).then(X => X.rin(decodeURIComponent(seg[3] || ''), head)).catch(() => unavailable(head, 'rules'));
+    else if ((seg[2] || '').split('?')[0] === 'rules') viewRules(head, params);
     else viewPres(head, params);
   }
   window.LexFedReg = view;

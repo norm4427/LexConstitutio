@@ -1,0 +1,50 @@
+# Supreme Court opinion text: read the recent opinions again from the Court's PDFs, or apply the checked scan repairs in data/ocr/ to
+# the older ones (scripts/opinion_text_job.py; PLANS/opinion-text-cleanup.md). Without upload it only reports what would change.
+name: Opinion text repair
+on:
+  workflow_dispatch:
+    inputs:
+      slip:
+        description: Read the 2014-on opinions again from their PDFs
+        type: boolean
+        default: false
+      repair:
+        description: Apply the scan repairs in data/ocr
+        type: boolean
+        default: false
+      upload:
+        description: Put the changed files on R2
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: opinion-text
+  cancel-in-progress: false
+jobs:
+  text:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONIOENCODING: utf-8
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils rclone >/dev/null
+          pip install -q pymupdf
+      - name: Rebuild and repair
+        run: python -u scripts/opinion_text_job.py ${{ inputs.slip && '--slip' || '' }} ${{ inputs.repair && '--repair' || '' }} ${{ inputs.upload && '--upload' || '' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: changed-samples
+          path: data/raw/changed
+          retention-days: 7
