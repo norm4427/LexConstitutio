@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 global.document = { querySelector: () => null, createElement: () => ({ dataset: {} }), head: { appendChild() {} } };
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-global.window = { LexCore: { app: {}, esc, fmt: n => Number(n).toLocaleString('en-US'), loadData() {}, loadScriptOnce() {}, fmtDate: d => d, hashFor: () => '#/' } };
+global.window = { lcUrl: p => p, LexCore: { app: {}, esc, fmt: n => Number(n).toLocaleString('en-US'), loadData() {}, loadScriptOnce() {}, fmtDate: d => d, hashFor: () => '#/' } };
 require('../docs/app-argument.js');
 const { session, render, who, clock, minutes } = window.LexArgument._test;
 
