@@ -1479,11 +1479,12 @@
     const on = re => re.test(h);
     const items = [
       ['#/code', 'U.S. Code', '', on(/^#\/code(\?|$|\/\d+(\/|\?|$))/)],
-      ['#/code/states', 'State codes', '', on(/^#\/code\/(states|(?!cfr|fedreg|agency|materials)[a-z]{2})/)],
+      ['#/code/states', 'State codes', '', on(/^#\/code\/(states|(?!cfr|fedreg|agency|materials|regs)[a-z]{2})/)],
       ['#/code/28a', 'Federal rules', 'Federal court rules', on(/^#\/code\/(28a|18a)/)],
       ['#/code/cfr', 'Regulations (CFR)', 'Code of Federal Regulations', on(/^#\/code\/cfr/)],
       ['#/code/fedreg', 'Federal Register', '', on(/^#\/code\/fedreg/)],
       ['#/code/agency', 'Agency decisions', 'Comptroller General (GAO) decisions', on(/^#\/code\/agency/)],
+      ['#/code/regs', 'State regulations', 'State administrative codes', on(/^#\/code\/regs/)],
       ['#/code/materials', 'State rules &amp; AG', 'State court rules and attorney general opinions', on(/^#\/code\/materials/)],
       ['#/states', '50-state surveys', '', on(/^#\/states/)],
       ...(window.LEX_ACTS_OFF ? [] : [['#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', on(/^#\/acts?(\/|\?|$)/)]]),

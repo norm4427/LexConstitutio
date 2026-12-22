@@ -192,6 +192,12 @@ a.code-map-st:hover, a.code-map-st:focus-visible { filter: brightness(1.15); out
 .cfr-h { margin-top: 14px; }
 .cfr-toc { margin: 8px 0; border-bottom: 1px solid var(--line); }
 .code-pager > span:empty { display: none; }
+/* state regulations (app-state-regs.js) */
+.sr-d1 { margin-left: 1.4em; } .sr-d2 { margin-left: 2.8em; } .sr-d3 { margin-left: 4.2em; } .sr-d4 { margin-left: 5.6em; }
+.sr-note { font-size: 13.5px; color: var(--ink-2); }
+.sr-gone { color: var(--ink-3); font-weight: 500; }
+.code-leaves .sr-group { font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-top: 10px; }
+@media (max-width: 640px) { .sr-d1 { margin-left: 1em; } .sr-d2 { margin-left: 1.7em; } .sr-d3, .sr-d4 { margin-left: 2.4em; } }
 @media (max-width: 640px) { .code-pager { flex-wrap: wrap; } .cfr-sec { font-size: 16px; } }
 
 /* Federal Register (#/code/fedreg, app-fedreg.js) and rulemaking on CFR part pages (app-cfr.js) */
