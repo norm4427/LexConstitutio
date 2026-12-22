@@ -345,3 +345,29 @@ a.act-ref { text-decoration-style: dotted; }
 .code-act-line { margin: -.35rem 0 .6rem; }
 .code-hits.act-hits li, .code-hits.act-hits a, .code-hits.act-hits a b, .code-hits.act-hits span { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
 @media (max-width: 560px) { .code-hits a b { white-space: normal; overflow-wrap: anywhere; } }
+/* Rulemakings (app-rulemaking.js) */
+.cfr-rules { font-family: var(--sans); font-size: 13px; white-space: nowrap; }
+.rm-tools { flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.rm-card { border-top: 1px solid var(--line); padding: 12px 0; }
+.rm-card > summary { cursor: pointer; display: grid; gap: 6px; list-style: none; padding-left: 20px; position: relative; }
+.rm-card > summary::-webkit-details-marker { display: none; }
+.rm-card > summary::before { content: '▸'; position: absolute; left: 0; top: 1px; color: var(--ink-3); }
+.rm-card[open] > summary::before { content: '▾'; }
+.rm-title { font-weight: 600; line-height: 1.35; }
+.rm-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.rm-sum .fr-meta { margin: 0; }
+.rm-card > p { margin: 6px 0 0 20px; }
+.rm-line { list-style: none; margin: 14px 0 0 25px; padding: 0; border-left: 2px solid var(--line-2, var(--line)); }
+.rm-step { display: grid; grid-template-columns: 130px 1fr; gap: 2px 14px; padding: 0 0 14px 18px; position: relative; font-size: 14.5px; }
+.rm-step::before { content: ''; position: absolute; left: -6px; top: 6px; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink-3); }
+.rm-step.rm-final::before { background: var(--accent); border-color: var(--accent); }
+.rm-step.rm-withdrawn::before, .rm-step.rm-withdrawn-rule::before { border-radius: 0; }
+.rm-step.rm-hit .rm-what { background: var(--accent-soft); border-radius: 6px; padding: 6px 10px; margin: -6px 0 0 -10px; }
+.rm-when { color: var(--ink-3); font-size: 13px; padding-top: 1px; }
+.rm-what b { display: block; font-size: 13px; }
+.rm-final .rm-what b { color: var(--accent); }
+.rm-t { color: var(--ink); }
+.rm-card .fr-meta a { color: var(--accent); }
+.rm-note { font-size: 13px; max-width: 90ch; }
+.rm-old { border-top: 1px solid var(--line); margin: 0; padding: 12px 0; }
+@media (max-width: 640px) { .rm-step { grid-template-columns: 1fr; } .rm-line { margin-left: 6px; } .rm-card > p { margin-left: 0; } .cfr-rules { white-space: normal; } }
