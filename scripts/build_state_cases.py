@@ -747,7 +747,7 @@ def do_shards(st, force=False):
                     continue
                 if x and x['p']:
                     parsed.append(x)
-            if not parsed or sum(len(x['p']) for x in parsed) < 2:
+            if sum(len(q[0]) for x in parsed for q in x['p']) < 150:        # New York's memorandum decisions run to one paragraph
                 skipped += 1
                 continue
             parsed[0] = dict(parsed[0], p=B.compact_caption(parsed[0]['p']))
