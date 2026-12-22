@@ -203,9 +203,9 @@
 
   function viewCheck() {
     app().innerHTML = `<div class="fade-in"><div class="page-head">
-      <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Check a brief</span></div>
+      <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/ask">Tools</a><span>/</span><span>Check a brief</span></div>
       <h1>Check a brief</h1>
-      <p>Paste the text of a brief, memo or paper. The checker finds the Supreme Court cases it cites, lists them in a table of authorities with links, shows which have been overruled, and suggests cases that are often cited together with yours. It runs entirely in your browser: nothing you paste is uploaded or stored.</p></div>
+      <p>Paste the text of a brief, memo or paper. The checker finds the Supreme Court cases it cites, lists them in a table of authorities with links, shows which have been overruled, and suggests cases that are often cited together with yours. It runs entirely in your browser: nothing you paste is uploaded or stored.</p>${window.LexCore?.toolTabs ? LexCore.toolTabs('check') : ''}</div>
       <section class="section" style="padding-top:12px">
         <label for="rc-text" class="rc-lab">Text to check</label>
         <textarea id="rc-text" class="rc-text" rows="10" spellcheck="false" placeholder="Paste text with citations such as “Marbury v. Madison, 5 U.S. 137 (1803)” or “410 U.S. at 153”…"></textarea>
@@ -298,7 +298,7 @@
       app().innerHTML = `<div class="fade-in"><div class="prose">
         <div class="crumbs"><a href="#/">Home</a><span>/</span><span>Data &amp; feeds</span></div>
         <h1>Data &amp; feeds</h1>
-        <p>Free downloads of the site’s data, and feeds to follow new articles and decisions in a feed reader (no account or email needed).</p>
+        <p>Free downloads of the site’s data, and feeds to follow new articles and decisions in a feed reader (no account or email needed).</p>${window.LexCore?.toolTabs ? LexCore.toolTabs('data') : ''}
         <h2>Downloads</h2>
         <div class="st-scroll"><table class="st-table ov-table"><thead><tr><th>File</th><th>What it holds</th><th>Rows</th><th>Size</th><th>Sources</th></tr></thead><tbody>
         ${DL.map(([f, t, d, s]) => { const info = DF[f] || {}; return `<tr><td data-l="File"><a href="downloads/${f}" download>${esc(t)}</a><div class="m">${f}${info.v ? ` · version ${esc(info.v)}` : ''}</div></td><td data-l="Holds">${esc(d)}</td><td data-l="Rows">${info.rows != null ? fmt(info.rows) : '—'}</td><td data-l="Size">${info.bytes ? kb(info.bytes) : '—'}</td><td data-l="Sources">${esc(s)}</td></tr>`; }).join('')}

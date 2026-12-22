@@ -46,7 +46,7 @@
     const link = a => `<a class="t" href="${articleHref(a)}">${esc(a.t)}</a>`;
     const names = a => (a.a || []).map(n => `<a href="${authorHref(n)}">${esc(n)}</a>`).join(', ');
     const rate = (n, base) => 1000 * n / base;
-    const nav = `<nav class="subtabs" aria-label="Citation trends">${tabs.map(([k, label]) =>
+    const nav = `<nav class="seg" style="margin:16px 0" aria-label="Citation trends">${tabs.map(([k, label]) =>
       `<a class="${k === active ? 'on' : ''}" href="${href({tab:k})}">${label}</a>`).join('')}</nav>`;
     let content, navigate;
     const pageOf = n => Math.max(1, Math.min(Math.ceil(n / 20), parseInt(params.get('page'), 10) || 1));

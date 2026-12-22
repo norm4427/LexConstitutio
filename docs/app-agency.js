@@ -45,7 +45,7 @@
   const OUT_CLASS = { sustained: 'win', mixed: 'mixed', denied: '', dismissed: 'end', costs: 'win' };
 
   function tabs(on) {
-    return `<div class="subtabs fr-tabs"><a href="${ROOT}" class="${on === 'gao' ? 'on' : ''}">GAO decisions</a><a href="${ROOT}/bia" class="${on === 'bia' ? 'on' : ''}">Immigration</a><a href="${ROOT}/nlrb" class="${on === 'nlrb' ? 'on' : ''}">Labor</a><a href="${ROOT}/all" class="${on === 'all' ? 'on' : ''}">All agencies</a></div>`;
+    return `<div class="seg fr-tabs"><a href="${ROOT}" class="${on === 'gao' ? 'on' : ''}">GAO decisions</a><a href="${ROOT}/bia" class="${on === 'bia' ? 'on' : ''}">Immigration</a><a href="${ROOT}/nlrb" class="${on === 'nlrb' ? 'on' : ''}">Labor</a><a href="${ROOT}/all" class="${on === 'all' ? 'on' : ''}">All agencies</a></div>`;
   }
   function credit(I) {
     return `<p class="attrib">Decisions of the Comptroller General of the United States (Government Accountability Office), from GovInfo (U.S. Government Publishing Office; public domain)${I && I.built ? `, as listed ${esc(fmtDate(I.built))}` : ''}. Each decision opens GovInfo's copy. Type and outcome are read from the decision's own words by a script and can be wrong for an unusual decision; the decision itself governs. FAR links open today's text of the Federal Acquisition Regulation, which may differ from the version the decision applied.</p>`;

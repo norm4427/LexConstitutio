@@ -217,7 +217,7 @@
 
   /* ------------------------------------------------------------ #/code */
   function head(crumbs, h1, intro, extra) {
-    const tabs = C.codeTabs ? C.codeTabs() : `<div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|(?!cfr|fedreg|agency|materials|regs)[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal rules</a><a href="#/code/cfr" class="${/^#\/code\/cfr/.test(location.hash) ? 'on' : ''}">Regulations (CFR)</a><a href="#/code/fedreg" class="${/^#\/code\/fedreg/.test(location.hash) ? 'on' : ''}">Federal Register</a><a href="#/code/agency" class="${/^#\/code\/agency/.test(location.hash) ? 'on' : ''}">Agency decisions</a><a href="#/code/materials" class="${/^#\/code\/materials/.test(location.hash) ? 'on' : ''}">State rules &amp; AG</a><a href="#/states" class="${/^#\/states/.test(location.hash) ? 'on' : ''}">50-state surveys</a><a href="#/acts" class="${/^#\/acts?(\/|\?|$)/.test(location.hash) ? 'on' : ''}">Acts of Congress</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major statutes</a></div>`;
+    const tabs = C.codeTabs ? C.codeTabs() : '';
     return `<div class="page-head">
       <div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       <h1>${h1}</h1>${intro ? `<p>${intro}</p>` : ''}${extra || ''}
