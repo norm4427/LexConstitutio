@@ -2764,8 +2764,8 @@
           const panel = app.querySelector('[data-panel="opinion"]');
           panel.innerHTML = '<p class="muted-line">Loading the opinion…</p>';
           // A failed bibliography request should not prevent reading the opinion.
-          ensureArticles(false).catch(() => {}).then(() => {
-            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, caseById: id => caseById.get(id), articles, loadScriptOnce, loadData, citeFor, toaHref: tabHref('authorities') });
+          loadScriptOnce('data/op-articles.js').catch(() => {}).then(() => {   // the articles opinions cite (build_article_shortrefs.py)
+            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, caseById: id => caseById.get(id), articles: window.ARTICLE_SUB?.op || [], loadScriptOnce, loadData, citeFor, toaHref: tabHref('authorities') });
           });
         }
       } else if (k === 'authorities') {
