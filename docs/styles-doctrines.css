@@ -291,3 +291,20 @@
   .am-who { display: block; }
   .am-tally tbody th { white-space: normal; }
 }
+/* Sharded timeline entries & articles-by-year chart (docs/app-doctrines.js renderTimeline, docs/data/timelines/d/<id>.js) */
+.dc-timeline .dc-shard h2 { font-size: 19px; }
+.dc-timeline .dc-draft::after, .dc-m-draft { background: var(--ink-3); border-radius: 2px; }
+.dc-timeline .dc-amend::after, .dc-timeline .dc-ratif::after, .dc-m-amend { background: #b45309; }
+.dc-timeline .dc-law::after, .dc-m-law { background: var(--navy, #334155); border-radius: 2px; }
+.dc-timeline .dc-overrul::after, .dc-m-overrul { background: #dc2626; }
+.dc-timeline .dc-test::after, .dc-m-test { background: #6d28d9; }
+.dc-timeline .dc-split_open::after, .dc-timeline .dc-split_close::after, .dc-m-split { background: #047857; }
+.dc-timeline .dc-split_open::after { background: var(--bg); border: 2px solid #047857; box-sizing: border-box; }
+.dc-m-statute { background: var(--navy, #334155); border-radius: 2px; }
+.dc-m-article { background: var(--ink-3); border-radius: 2px; }
+.dc-m-pending { background: var(--bg-elev); border: 2px solid var(--accent); box-sizing: border-box; }
+.dc-timeline .tl-bars { margin: 12px 0 16px; padding: 12px 14px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-elev); max-width: 880px; }
+.dc-timeline .tl-bars figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font: 600 12.5px/1.3 var(--sans); color: var(--ink-2); margin-bottom: 6px; }
+.dc-timeline .tl-bars figcaption small { font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.dc-timeline .tl-bars svg { width: 100%; max-width: 560px; height: auto; display: block; }
+.dc-timeline .dc-kinds { flex-wrap: wrap; }
