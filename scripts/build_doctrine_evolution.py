@@ -149,7 +149,7 @@ LIG = re.compile(r'ffi|ffl|fi|fl|ﬁ|ﬂ|ﬀ|ﬃ|ﬄ')
 def is_usrep(url): return url.startswith('https://tile.loc.gov/')
 
 
-def unlig(s): return LIG.sub(lambda m: 'ff' if m.group(0) in ('ffi', 'ffl', 'ﬀ', 'ﬃ', 'ﬄ') else 'f', s)
+def unlig(s): return LIG.sub(lambda m: 'ff' if m.group(0) in ('ffi', 'ffl', 'ﬀ', 'ﬃ', 'ﬄ') else 'f', re.sub('\\u00ad\\s*', '', s))   # and drop soft hyphens, which mark line breaks
 
 
 def usrep_label(t):
@@ -209,9 +209,9 @@ def pdf_pages(url):
 
 
 def named(want, a):
-    """Is this Justice named in an opinion's heading? Scans misread letters: "MAESHALL", "MARSALL" for Marshall."""
+    """Is this Justice named in an opinion's heading? Scans misread letters: "MAESHALL", "MARSALL" for Marshall, "SCAUA" for Scalia."""
     want, a = plain(want).replace('’', "'"), plain(a).replace('’', "'")
-    return want in a or any(difflib.SequenceMatcher(None, want, w).ratio() >= .85 for w in re.findall(r"[a-z']+", a))
+    return want in a or want.replace('li', 'u') in a or any(difflib.SequenceMatcher(None, want, w).ratio() >= .85 for w in re.findall(r"[a-z']+", a))
 
 
 # where an opinion opens part-way down a page of the U.S. Reports: "JUSTICE STEVENS, with whom ... join, dissenting."
