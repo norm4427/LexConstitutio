@@ -2,7 +2,9 @@
 decisions from CourtListener's public bulk files (Free Law Project; data CC0, opinions public domain), in the circuit-case
 format: index entries per decade, a case page with the opinion in the site's reader, the Supreme Court cases and decisions of
 the same court it cites, and the later decisions of that court that cite it. Illinois first; Massachusetts, New Hampshire,
-Vermont, New Jersey, Virginia, Georgia, South Carolina and Delaware are set up in STATES (ST below: il ma nh vt nj va ga sc de).
+Vermont, New Jersey, Virginia, Georgia, South Carolina and Delaware are set up in STATES below, every other state in
+state_court_settings.py (ST is the key: il, ma, ... and txcr, okcr for the separate criminal high courts).
+.github/workflows/state-courts.yml runs all of this without the PC.
 
   python scripts/circuit_bulk.py download             the quarterly dumps (dockets, opinion-clusters, opinions; ~63 GB, resumable)
                                                       into data/raw/cl-bulk/, shared with the circuit pages; skip when present
@@ -11,7 +13,7 @@ Vermont, New Jersey, Virginia, Georgia, South Carolina and Delaware are set up i
   python scripts/build_state_cases.py --flag ST       constitutional filter -> data/raw/statecourts/ST/flags.json
   python scripts/build_state_cases.py --sample ST 60  random flagged / unflagged decisions with snippets -> data/raw/statecourts/ST/flag_sample.md
   python scripts/build_state_cases.py --shards ST     opinion reader shards for flagged decisions -> data/raw/statecourts/shards/ST/<year>/<id>.js
-  python scripts/build_state_cases.py --index ST      docs/data/state-courts.js, docs/data/state-court-index/ST-<decade>.js,
+  python scripts/build_state_cases.py --index ST      docs/data/state-courts.js, site-data/state-court-index/ST-<decade>.js,
                                                       docs/data/state-court-cite/ST-<decade>.js (cited-by lists)
   python scripts/build_state_cases.py --upload        gzip the shards to r2:opinions/state/op/ (r2_opinions_sync.py state; PC only)
   python scripts/build_state_cases.py --all ST        extract, flag, shards, index
@@ -25,8 +27,11 @@ import argparse, collections, glob, gzip, json, os, random, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import state_court_settings  # noqa: E402  (every state after the first nine)
+
 ROOT = 'data/raw/statecourts'
 DOCS = 'docs/data'
+INDEX = 'site-data/state-court-index'          # served from R2 (scripts/r2_site_data.py), not from GitHub Pages
 SRC = 'CourtListener (Free Law Project); opinions public domain'
 RULES = 3                     # bump when the filter changes (3: CourtListener text)
 
@@ -56,6 +61,7 @@ STATES = {
     'de': {'name': 'Delaware', 'court': 'Supreme Court of Delaware', 'short': 'Delaware Supreme Court', 'bb': 'Del.', 'cl_court': 'del',
            'rep': ['Del.'], 'years': ['1776', '1792', '1831', '1897'], 'current': '1897'},
 }
+STATES.update({k: {'short': v['court'], **v} for k, v in state_court_settings.COURTS.items()})
 
 
 def log(*a):
@@ -71,6 +77,12 @@ def atomic_write(path, s):
 
 # ---------------------------------------------------------------- extract from the CourtListener bulk files
 
+def cl_courts(st):
+    """The CourtListener courts that make up a state's high court (Kentucky's has two: before and since 1976)."""
+    c = STATES[st]['cl_court']
+    return [c] if isinstance(c, str) else list(c)
+
+
 def cl_dir(st):
     return os.path.join(ROOT, 'cl', st)
 
@@ -82,42 +94,81 @@ def decade(d):
 RX_CLLINK = re.compile(r'href="/opinion/(\d+)/')
 # CourtListener citation types: 1 federal, 2 state, 3 state regional, 4 specialty, 5 Supreme Court early, 6 Lexis, 7 West, 8 neutral
 CITE_ORDER = {'8': 0, '2': 1, '5': 2, '1': 3, '3': 4, '4': 5, '7': 6, '6': 7}
+RX_REPORTER = re.compile(r'^(\S+) (.+) (\S+)$')
 
 
-RX_REPORTER = re.compile(r'^\S+ (.+) \S+$')
+# reporters that only repeat a decision printed elsewhere: advance sheets, bar journals, unofficial series
+RX_SIDE = re.compile(r"Rptr|Adv\.|Weekly|O\.B\.A\.J|Law\. Abs|Slip Op|N\.Y\.S|St\. Rep|L\. ?R(?:ep)?\.|Digest|D\. Rep|Dec\.$|J\. ?C\.A\.R|Sup\. Ct\. J|Ohio Op|Discipl|Super\. Ct\. Jud")
+_flat = lambda x: re.sub(r'[ .]', '', x)  # noqa: E731
 
 
-def best_cite(cs, rep=()):
+def best_cite(cs, rep=(), pd='', hyphen='', alias=None):
     """The Bluebook-preferred citation: the public-domain one ("2011 IL 110000"), else the official state reporter (of several
-    of the same type, one named in the state's `rep`: "21 Mass. 1" before the nominative "4 Pick. 1"), else the regional one."""
-    def key(c):
-        m = RX_REPORTER.match(c[0])
-        return (CITE_ORDER.get(c[1], 9), 0 if m and m.group(1) in rep else 1)
-    return min(cs, key=key)[0] if cs else ''
+    of the same type, one named in the state's `rep`: "21 Mass. 1" before the nominative "4 Pick. 1"), else the regional one.
+    A LEXIS or WL number is never shown (they are the vendors' own), and side reporters only when there is nothing else.
+    pd: the public-domain code; hyphen: such a code written "2013-NMSC-009"; alias: CourtListener's spelling -> the usual one."""
+    out = []
+    for c, typ in cs:
+        m = RX_REPORTER.match(c)
+        if not m or re.search(r'\bLEXIS\b|\bWL\b', c):
+            continue
+        v, r, p = m.groups()
+        r = (alias or {}).get(r, r)
+        if re.match(r'^(?:18|19|20)\d\d$', v) and typ in ('2', '8'):
+            if hyphen and _flat(r) == _flat(hyphen):
+                out.append(((-1, 0), f'{v}-{hyphen}-{p}'))
+                continue
+            if pd and _flat(r) == _flat(pd):
+                out.append(((-1, 0), f'{v} {pd} {p}'))
+                continue
+        out.append(((8 if RX_SIDE.search(r) and r not in rep else CITE_ORDER.get(typ, 9), 0 if r in rep else 1), f'{v} {r} {p}'))
+    return min(out, key=lambda x: x[0])[1] if out else ''
 
 
-def do_extract(sts, dumps=None):
+# A few of CourtListener's records sit under the high court but were decided below it (its Pennsylvania Supreme Court holds
+# some 4,700 decisions reported only in "Pa. Super."). The reporters tell: a lower court's, and none of the high court's own.
+RX_LOWER = re.compile(r"\b(?:App|Super|Civ|Commw|Cir|Ch|Misc|C\.P|Co\. Ct|D\. & C)\b\.?|\bNMCA\b|\bUT App\b|\bCOA\b")
+
+
+def wrong_court(cfg, cites):
+    if cfg.get('anycourt'):
+        return False
+    low = own = False
+    for c in cites:
+        m = RX_REPORTER.match(c)
+        r = m.group(2) if m else ''
+        r = (cfg.get('alias') or {}).get(r, r)
+        if r in cfg.get('rep', ()) or r in (cfg.get('pd'), cfg.get('hyphen')):
+            own = True
+        elif 'Unpub' not in r and 'U.S. App.' not in r and RX_LOWER.search(r):
+            low = True
+        elif 'LEXIS' in r:
+            own = True
+    return low and not own
+
+
+def do_extract(sts, dumps=None, stream=False):
     """One pass over each dump for every state in `sts` (a key or a list of keys). Dockets of the courts -> their clusters
     (published) -> their citations -> their opinions. Opinion rows are spooled per state and decade, then joined to their
     cluster and written as one JSON line per decision. Reading several states at once saves a pass over the 55 GB opinions dump
-    for each extra state."""
+    for each extra state. stream: read the dumps from CourtListener's server as they download, keeping no copy."""
     import circuit_bulk as cb
     if dumps:
         cb.RAW = dumps
     if isinstance(sts, str):
         sts = [sts]
-    court_st = {STATES[st]['cl_court']: st for st in sts}
-    missing = [cb.fname(t) for t in ('dockets', 'opinion-clusters', 'citations', 'opinions') if not os.path.exists(os.path.join(cb.RAW, cb.fname(t)))]
+    court_st = {c: st for st in sts for c in cl_courts(st)}
+    missing = [] if stream else [cb.fname(t) for t in ('dockets', 'opinion-clusters', 'citations', 'opinions') if not os.path.exists(os.path.join(cb.RAW, cb.fname(t)))]
     if missing:
         sys.exit('missing in ' + cb.RAW + ': ' + ', '.join(missing) + '\n  python scripts/circuit_bulk.py download   (citations: the clusters stage of circuit_bulk.py fetches it)')
     dk = {}
-    for r in cb.rows('dockets'):
+    for r in cb.records('dockets', ('id', 'court_id', 'docket_number'), stream):
         st = court_st.get(r.get('court_id'))
         if st:
             dk[r['id']] = (st, r.get('docket_number') or '')
     log('extract: dockets', dict(collections.Counter(v[0] for v in dk.values())))
     cl, cl_st, skipped = {}, {}, collections.Counter()
-    for r in cb.rows('opinion-clusters'):
+    for r in cb.records('opinion-clusters', ('id', 'docket_id', 'precedential_status', 'date_filed', 'case_name', 'case_name_short', 'case_name_full', 'judges'), stream):
         d = dk.get(r.get('docket_id'))
         if d is None:
             continue
@@ -128,7 +179,7 @@ def do_extract(sts, dumps=None):
                        'full': r.get('case_name_full') or '', 'docket': d[1], 'judges': r.get('judges') or '', 'cites': [], 'ops': [], 'to': {}}
         cl_st[r['id']] = d[0]
     log('extract: published clusters', dict(collections.Counter(cl_st.values())), 'left out', dict(skipped))
-    for r in cb.rows('citations'):
+    for r in cb.records('citations', ('cluster_id', 'volume', 'reporter', 'page', 'type'), stream):
         c = cl.get(r.get('cluster_id'))
         if c is not None:
             c['cites'].append([f"{r.get('volume')} {r.get('reporter')} {r.get('page')}", str(r.get('type') or '')])
@@ -137,7 +188,7 @@ def do_extract(sts, dumps=None):
     spool = {}
     n = collections.Counter()
     try:
-        for r in cb.rows('opinions'):
+        for r in cb.records('opinions', ('id', 'cluster_id', 'type', 'author_str', 'per_curiam', 'joined_by_str', 'download_url') + cb.TEXT_FIELDS, stream):
             c = cl.get(r.get('cluster_id'))
             if c is None:
                 continue
@@ -148,7 +199,7 @@ def do_extract(sts, dumps=None):
                  'joined': r.get('joined_by_str') or '', 'url': r.get('download_url') or '', 'fmt': fld, 'text': r.get(fld) if fld else '', 'to': to}
             dec = decade(c['date'])
             if (st, dec) not in spool:
-                spool[st, dec] = gzip.open(os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz'), 'wt', encoding='utf-8')
+                spool[st, dec] = gzip.open(os.path.join(cl_dir(st), f'spool-{dec}.jsonl.gz'), 'wt', compresslevel=1, encoding='utf-8')
             spool[st, dec].write(json.dumps(o, ensure_ascii=False) + '\n')
             n[st] += 1
     finally:
@@ -176,9 +227,9 @@ def do_extract(sts, dumps=None):
                 os.remove(sp)
             cs.sort(key=lambda c: (c['date'], int(c['id']) if c['id'].isdigit() else 0))
             out = os.path.join(cl_dir(st), f'cases-{dec}.jsonl.gz')
-            with gzip.open(out + '.tmp', 'wt', encoding='utf-8') as f:
+            with gzip.open(out + '.tmp', 'wt', compresslevel=5, encoding='utf-8') as f:
                 for c in cs:
-                    c['cite'] = best_cite(c['cites'], STATES[st].get('rep', ()))
+                    c['ct'] = [x[1] for x in c['cites']]             # read_cases picks the citation, so the rule can change
                     c['cites'] = [x[0] for x in c['cites']]
                     c['ops'].sort(key=lambda o: (0 if o.get('type') in bc().LEAD else 1, o.get('type') or ''))
                     f.write(json.dumps(c, ensure_ascii=False) + '\n')
@@ -192,9 +243,15 @@ def case_files(st):
 
 
 def read_cases(path):
+    cfg = STATES[os.path.basename(os.path.dirname(path))]
     with gzip.open(path, 'rt', encoding='utf-8') as f:
         for line in f:
-            yield json.loads(line)
+            r = json.loads(line)
+            if 'ct' in r:                 # extracts made before Dec 22, 2026 hold the chosen citation only
+                if wrong_court(cfg, r['cites']):
+                    continue
+                r['cite'] = best_cite(list(zip(r['cites'], r['ct'])), cfg.get('rep', ()), cfg.get('pd', ''), cfg.get('hyphen', ''), cfg.get('alias'))
+            yield r
 
 
 def load_cases(st, text=False):
@@ -233,7 +290,11 @@ def const_rx(st):
     Constitution", "Constitution of the Commonwealth of Massachusetts", "constitution of this Commonwealth", "State Constitution",
     "1902 Constitution", "Constitution of 1902", "Const. 1970"."""
     cfg = STATES[st]
-    ab = r'\.? ?'.join(re.escape(x) for x in cfg['bb'].rstrip('.').split('.')) + r'\.?'
+    if cfg.get('nocon'):
+        return re.compile(r'(?!)')
+    bb = cfg.get('cbb') or cfg['bb']
+    ab = '|'.join(r'\.? ?'.join(re.escape(x.strip()) for x in b.rstrip('.').split('.')) for b in dict.fromkeys((bb, bb.upper())))
+    ab = rf'(?:{ab})\.?'
     nm = re.escape(cfg['name'])
     pol = 'State|' + cfg['polity'] if cfg.get('polity') else 'State'
     yr = '|'.join(cfg['years'])
@@ -263,6 +324,7 @@ STATES['ma']['named'] = [r"\bDeclaration of Rights\b", r"\b[Aa]mendments to the 
 STATES['nh']['named'] = [r"\bNew Hampshire Bill of Rights\b"]
 STATES['va']['named'] = [r"\bVirginia (?:Bill|Declaration) of Rights\b"]
 STATES['de']['named'] = [r"\bDelaware Declaration of Rights\b"]
+STPROV_MORE = state_court_settings.PROV
 for _st in STATES:
     RX_STCONST.setdefault(_st, const_rx(_st))
 
@@ -317,17 +379,21 @@ STPROV = {
          lambda m: f"art. {to_roman(_num(m.group(1)))}, § {to_roman(_num(m.group(2)))}, ¶ {to_roman(_num(m.group(3)))}"),
     ],
 }
-RX_ROM = re.compile(r"^[IVX]+$")
+STPROV.update(STPROV_MORE)
+RX_ROM = re.compile(r"^[IVXL]+$")
+# a section number with its suffix: 8.1, 3-b, 22a (Texas, California, Missouri)
+_SFX = r"(\d{1,3}(?:\.\d{1,2}(?!\d))?(?:-[A-Za-z](?![A-Za-z])|[A-Ea-e](?![A-Za-z]))?)(?!\d)"
+
 # "art. I, sec. 2" / "article II, section 6" / "Art. 4, § 22" within 90 characters after a reference to the state constitution
-RX_STPROV = re.compile(r"\bart(?:icle|s?\.)? ?([IVX]{1,5}|\d{1,2})\b,? (?:of the [^,.;]{0,40}?,? )?(?:§|sec(?:tion|s?\.)?) ?(\d{1,3})\b", re.I)
-# the older form: "section 2 of article 2 of the constitution"
-RX_STPROV2 = re.compile(r"\bsec(?:tion|\.)? ?(\d{1,3}) of art(?:icle|\.)? ?([IVX]{1,5}|\d{1,2})\b", re.I)
+RX_STPROV = re.compile(rf"\bart(?:icle|s?\.)?,? ?([IVX]{{1,6}}|\d{{1,2}})\b,? (?:of the [^,.;]{{0,40}}?,? )?(?:§|sec(?:tion|s?\.)?) ?{_SFX}", re.I)
+# the older form: "section 2 of article 2 of the constitution"; Ohio's and West Virginia's "Section 14, Article I"
+RX_STPROV2 = re.compile(rf"(?<![\w§])(?:sec(?:tion|\.)?|§) ?{_SFX},? (?:of )?art(?:icle|\.)? ?([IVX]{{1,6}}|\d{{1,2}})\b", re.I)
 _RX_YEAR = {}
 
 
 def rx_year(st):
     if st not in _RX_YEAR:
-        _RX_YEAR[st] = re.compile(r"\b(" + '|'.join(STATES[st]['years']) + r")\b")
+        _RX_YEAR[st] = re.compile(r"\b(" + ('|'.join(STATES[st]['years']) or '(?!)') + r")\b")
     return _RX_YEAR[st]
 # a provision cited to an unnamed "constitution" ("section 2 of article 2 of the constitution", "article IV, section 13, of our constitution")
 RX_STCITE = re.compile(r"\b(?:sec(?:tion|\.)? ?\d{1,3} of art(?:icle|\.)? ?(?:[IVX]{1,5}|\d{1,2})|art(?:icle|\.)? ?(?:[IVX]{1,5}|\d{1,2}),? (?:§|sec(?:tion|\.)?) ?\d{1,3}),? of (?:the |our |this |said )?(?:[Ss]tate |present |new |old )?[Cc]onstitution\b")
@@ -343,11 +409,28 @@ RX_FEDCONST = re.compile(r"\b(?:Constitution of the United States|United States 
                          r"federal constitution|Constitution of the U\.\s?S\.)", re.I)
 
 
-def federal_prov(win, pm, hs, he):
+class _Shift:
+    """A match's position inside a window that starts at `by`."""
+    def __init__(self, m, by):
+        self.a, self.b = m.start() - by, m.end() - by
+
+    def start(self):
+        return self.a
+
+    def end(self):
+        return self.b
+
+
+def federal_prov(win, pm, own):
+    """Is the provision pm cited to the U.S. Constitution, named within 40 characters in the same clause? Not when a reference
+    to the state's constitution (a span in `own`) stands between them."""
     for f in RX_FEDCONST.finditer(win):
-        if f.end() <= pm.start() and pm.start() - f.end() <= 40 and not (f.end() <= hs < pm.start()):
-            return True
-        if f.start() >= pm.end() and f.start() - pm.end() <= 40 and not (pm.end() <= hs < f.start()):
+        after = f.start() >= pm.end()
+        a, b = (pm.end(), f.start()) if after else (f.end(), pm.start())
+        # "§ 8, cl. 3, of the Constitution of the United States", but not "§ 7. Compare U.S. Const."
+        if after and not re.search(r'(?:\b(?:of|to|in|under) (?:the |our )?|^[, (]*)$', win[a:b]):
+            continue
+        if 0 <= b - a <= 40 and ';' not in win[a:b] and not any(a <= s < b for s, _ in own):
             return True
     return False
 
@@ -382,9 +465,14 @@ def st_analyze(st, t):
         for m in rx.finditer(t):
             if any(a < m.end() and m.start() < b for a, b in spans):
                 continue
+            label = fmt(m)
+            if label is None:             # the general search below reads it
+                continue
             spans.append((m.start(), m.end()))
             n += 1
-            prov[pre(m.start() - 60, m.end() + 20) + fmt(m)] += 1
+            ys = [(max(y.start() - m.end(), m.start() - y.end(), 0), y.group(1)) for y in ry.finditer(t, max(0, m.start() - 60), m.end() + 30)]
+            y = min(ys)[1] if ys else cur
+            prov[(y + ' ' if y and y != cur else '') + label] += 1
     if spans:
         tl = list(t)
         for a, b in spans:
@@ -393,24 +481,28 @@ def st_analyze(st, t):
     else:
         t2 = t
     hits = [m for m in RX_STCONST[st].finditer(t2)] + [m for m in RX_STCITE.finditer(t2)]
-    for m in hits:
-        n += 1
-        w0 = max(0, m.start() - 90)
-        win = t2[w0:m.end() + 90]
-        p = pre(m.start(), m.end() + 20)
-        hs, he = m.start() - w0, m.end() - w0
-        for pm in RX_STPROV.finditer(win):
-            if federal_prov(win, pm, hs, he):
+    n += len(hits)
+    own = [m.span() for m in hits]
+    for rx, ia, isec in ((RX_STPROV, 1, 2), (RX_STPROV2, 2, 1)):
+        for pm in rx.finditer(t2) if hits else ():
+            # the nearest reference to the state's constitution, at most 90 characters away, says which constitution it is
+            def gap(h):
+                return pm.start() - h.end() if h.end() <= pm.start() else h.start() - pm.end() if h.start() >= pm.end() else 0
+
+            def far(h):                      # a new citation in a string ("Const 1908, art 2, § 10; Const 1963, art 1, § 11") is farther
+                x, y = min(h.end(), pm.end()), max(h.start(), pm.start())
+                return gap(h) + (60 if x < y and ';' in t2[x:y] else 0)
+            h = min(hits, key=far)
+            if gap(h) > 90 or federal_prov(t2[max(0, pm.start() - 200):pm.end() + 200], _Shift(pm, max(0, pm.start() - 200)),
+                                           [(a - max(0, pm.start() - 200), b) for a, b in own]):
                 continue
-            a = pm.group(1).upper()
+            a = pm.group(ia).upper()
             a = str(bc().roman(a)) if RX_ROM.match(a) else a
-            prov[f"{p}{a}.{pm.group(2)}"] += 1
-        for pm in RX_STPROV2.finditer(win):
-            if federal_prov(win, pm, hs, he):
-                continue
-            a = pm.group(2).upper()
-            a = str(bc().roman(a)) if RX_ROM.match(a) else a
-            prov[f"{p}{a}.{pm.group(1)}"] += 1
+            prov[f"{pre(h.start(), h.end() + 20)}{a}.{pm.group(isec)}"] += 1
+    for p in [p for p in prov if re.search(r'(?:^|\d{4} )§ ', p)]:      # "§ 14" is the "art. 3, § 14" named elsewhere in the opinion
+        full = next((q for q in prov if q.endswith('.' + p.split('§ ')[1]) and q[:5].strip().isdigit() == p[:5].strip().isdigit()), None)
+        if full:
+            prov[full] += prov.pop(p)
     weak = len(RX_STWEAK.findall(t))
     neg = bool(RX_STNEG.search(t))
     return n, prov, weak, neg
@@ -554,7 +646,7 @@ def do_shards(st, force=False):
             s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(key) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
             atomic_write(out, s)
             head = ' '.join(p[0] for p in parsed[0]['p'][:12])[:3000]
-            meta[cid] = {'a': author_of(r, head)}
+            meta[cid] = {'a': author_of(r, head, STATES[st])}
             n += 1
             nbytes += len(s.encode('utf-8'))
     os.makedirs(os.path.dirname(meta_p), exist_ok=True)
@@ -574,19 +666,25 @@ def short_name(n):
     return n if len(n) <= 140 else n[:137].rstrip(' ,') + '…'
 
 
-RX_AUTHOR = re.compile(r"\b(Justice|Commissioner)[;,]?\s+\"?([A-Z][A-Za-z'’\-]+)", re.I)
-RX_AUTHOR2 = re.compile(r"^([A-Z][A-Za-z'’\-]+),\s+(C\.\s*)?(?:J\.|Justice)")
-RX_CHIEF = re.compile(r"\bCh\w{1,3}\s+Justice\b|\bC\.\s*J\.", re.I)
+RX_AUTHOR = re.compile(r"\b(Justice|Judge|Commissioner)[;,]?\s+\"?([A-Z][A-Za-z'’\-]+)", re.I)
+RX_AUTHOR2 = re.compile(r"^([A-Z][A-Za-z'’\-]+),\s+(C\.\s*)?(?:J\.|Justice|Judge)")
+RX_CHIEF = re.compile(r"\bCh\w{1,3}\s+(?:Justice|Judge)\b|\bC\.\s*J\.", re.I)
 
 
-def author_label(a):
+def bench_title(cfg, date):
+    """'Judge' or 'Justice': what the court's members were called on the date."""
+    b = cfg.get('bench', 'Justice')
+    return b if isinstance(b, str) else b[0] if (date or '') < b[1] else 'Justice'
+
+
+def author_label(a, title='Justice'):
     """'Justice Name' / 'Chief Justice Name' / 'Per curiam' from a caption or author string ("MR. CHIEF JUSTICE CLARK",
-    "Justice Thomas", "Carter, J.", OCR'd "Mr. Chiee Justice X"); '' when none is found."""
+    "Justice Thomas", "Carter, J.", OCR'd "Mr. Chiee Justice X"); '' when none is found. title: 'Judge' for a court of judges."""
     a = re.sub(r'\s+', ' ', a or '').strip()
     if re.search(r'per curiam', a, re.I):
         return 'Per curiam'
     m = RX_AUTHOR.search(a)
-    if m and m.group(2).lower() not in ('delivered', 'justice', 'chief', 'and', 'of'):
+    if m and m.group(2).lower() not in ('delivered', 'justice', 'judge', 'chief', 'and', 'of', 'the'):
         role, name = m.group(1).title(), m.group(2)
     else:
         m = RX_AUTHOR2.match(a)
@@ -595,27 +693,28 @@ def author_label(a):
         role, name = 'Justice', m.group(1)
     if name.isupper() or name.islower():
         name = name.title()
-    if role == 'Justice' and RX_CHIEF.search(a[:m.end()] if m else a):
-        role = 'Chief Justice'
+    if role != 'Commissioner':
+        role = ('Chief ' if RX_CHIEF.search(a[:m.end()]) else '') + title
     return f'{role} {name}'
 
 
-RX_DELIVERED = re.compile(r"((?:MR\.?|Mr\.?)? ?(?:CHIEF |Chief )?(?:JUSTICE|Justice) [A-Z][A-Za-z'’\-]+)(?:,)? (?:delivered|announced|filed)", re.I)
+RX_DELIVERED = re.compile(r"((?:MR\.?|Mr\.?)? ?(?:CHIEF |Chief )?(?:JUSTICE|Justice|JUDGE|Judge) [A-Z][A-Za-z'’\-]+)(?:,)? (?:delivered|announced|filed)", re.I)
 
 
-def author_of(r, text_head=''):
+def author_of(r, text_head='', cfg=None):
     """The lead opinion's author: CourtListener's author field, else the 'JUSTICE X delivered the opinion' line of the text."""
+    title = bench_title(cfg or {}, r.get('date'))
     for o in r['ops']:
         if o.get('type') not in bc().LEAD and o.get('type') != '025plurality':
             continue
         if str(o.get('per_curiam')).lower() in ('t', 'true', '1'):
             return 'Per curiam'
-        a = author_label(o.get('author'))
+        a = author_label(o.get('author'), title)
         if a:
             return a
         break
     m = RX_DELIVERED.search(text_head or '')
-    return author_label(m.group(1)) if m else ''
+    return author_label(m.group(1), title) if m else ''
 
 
 def _name_key(n):
@@ -711,7 +810,7 @@ def do_index(st):
             ops[ops.index('majority')] = 'percuriam'
         cb = cited_by.get(cid) or collections.Counter()
         e = {'i': cid, 'n': short_name(r['name']), 'c': r.get('cite') or '', 'd': r.get('date') or '', 'no': (r.get('docket') or '').replace('No. ', '').replace('Nos. ', '')[:40],
-             'a': (smeta.get(cid) or {}).get('a') or author_of(r), 'op': ops}
+             'a': (smeta.get(cid) or {}).get('a') or author_of(r, '', cfg), 'op': ops}
         if f[2]:
             e['k'] = f[2][:6]
         if f[4]:
@@ -743,7 +842,7 @@ def do_index(st):
                 if k not in g:
                     t = meta[k]
                     g[k] = [(t.get('date') or '')[:4], short_name(t['name']), t.get('cite') or '', (flags.get(k) or [0])[0]]
-    d_ix = os.path.join(DOCS, 'state-court-index')
+    d_ix = INDEX
     d_ct = os.path.join(DOCS, 'state-court-cite')
     for d in (d_ix, d_ct):
         for old in glob.glob(os.path.join(d, f'{st}-*.js')):
@@ -773,19 +872,45 @@ def do_index(st):
     fed = sum(1 for v in flags.values() if v[0] and v[6])
     first = min((y for y, v in years.items() if v[0]), default='')
     last = max((y for y, v in years.items() if v[0]), default='')
-    cur.setdefault('courts', {})[st] = {'name': cfg['court'], 'state': cfg['name'], 'bb': cfg['bb'], 'n': allc, 'nc': con, 'nf': fed,
+    entry = {'name': cfg['court'], 'state': cfg['name'], 'bb': cfg['bb'], 'n': allc, 'nc': con, 'nf': fed,
                                         'from': first, 'to': last, 'dec': {k: v for k, v in sorted(dec.items())},
-                                        'src': SRC, 'cl': cfg['cl_court'], 'rep': cfg.get('rep', []), 'pd': cfg.get('pd', '')}
+                                        'src': SRC, 'cl': cl_courts(st)[0], 'rep': cfg.get('rep', []), 'pd': cfg.get('pd', '')}
+    for k in ('cbb', 'base', 'hyphen', 'nocon'):
+        if cfg.get(k):
+            entry[k] = cfg[k]
+    cur.setdefault('courts', {})[st] = entry
+    atomic_write(os.path.join(ROOT, st, 'court.json'), json.dumps(entry, ensure_ascii=False, separators=(',', ':')))
     cur['updated'] = time.strftime('%Y-%m-%d')
     atomic_write(p, 'window.STATE_COURTS=' + json.dumps(cur, ensure_ascii=False, separators=(',', ':')) + ';')
     size += os.path.getsize(p)
     log(f'index: {con} constitutional decisions of {allc} ({fed} federal) in {len(ix)} decade files; site data {size / 1e6:.2f} MB')
 
 
+def do_collect(folder):
+    """Bring in courts built elsewhere (.github/workflows/state-courts.yml): folder/<any>/court-<st>.json and index files."""
+    p = os.path.join(DOCS, 'state-courts.js')
+    raw = open(p, encoding='utf-8').read()
+    cur = json.loads(raw[raw.index('=') + 1:].rstrip().rstrip(';'))
+    for c in sorted(glob.glob(os.path.join(folder, '**', 'court-*.json'), recursive=True)):
+        st = os.path.basename(c)[6:-5]
+        files = glob.glob(os.path.join(os.path.dirname(c), '**', f'{st}-*.js'), recursive=True)
+        if not files:
+            sys.exit(f'{st}: no index files beside {c}')
+        for old in glob.glob(os.path.join(INDEX, f'{st}-*.js')):
+            os.remove(old)
+        for f in files:
+            atomic_write(os.path.join(INDEX, os.path.basename(f)), open(f, encoding='utf-8').read())
+        cur['courts'][st] = json.load(open(c, encoding='utf-8'))
+        log(f"collect {st}: {len(files)} index files, {cur['courts'][st]['nc']} of {cur['courts'][st]['n']} decisions")
+    cur['updated'] = time.strftime('%Y-%m-%d')
+    atomic_write(p, 'window.STATE_COURTS=' + json.dumps(cur, ensure_ascii=False, separators=(',', ':')) + ';')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--extract', metavar='ST', help='a state key, or several separated by commas (one pass over the dumps)')
     ap.add_argument('--dumps', help='folder of the CourtListener bulk files (default data/raw/cl-bulk)')
+    ap.add_argument('--stream', action='store_true', help='with --extract: read the bulk files from the server without keeping them')
     ap.add_argument('--flag', metavar='ST')
     ap.add_argument('--sample', nargs=2, metavar=('ST', 'N'))
     ap.add_argument('--shards', metavar='ST')
@@ -793,6 +918,7 @@ def main():
     ap.add_argument('--index', metavar='ST')
     ap.add_argument('--upload', action='store_true')
     ap.add_argument('--all', metavar='ST', help='extract, flag, shards and index; several states separated by commas share one extract pass')
+    ap.add_argument('--collect', metavar='DIR', help='add the index files and counts of courts built on GitHub Actions')
     ap.add_argument('--workers', type=int, default=4)
     a = ap.parse_args()
     def states(v):
@@ -802,7 +928,7 @@ def main():
             if x not in STATES:
                 ap.error(f'unknown state {x!r}; known: {", ".join(STATES)}')
     if a.extract or a.all:
-        do_extract(states(a.extract or a.all), a.dumps)
+        do_extract(states(a.extract or a.all), a.dumps, a.stream)
     for st in states(a.flag or a.all):
         do_flag(st, a.workers)
     if a.sample:
@@ -811,9 +937,11 @@ def main():
         do_shards(st, a.force)
     for st in states(a.index or a.all):
         do_index(st)
+    if a.collect:
+        do_collect(a.collect)
     if a.upload:
         do_upload()
-    if not any([a.extract, a.flag, a.sample, a.shards, a.index, a.upload, a.all]):
+    if not any([a.extract, a.flag, a.sample, a.shards, a.index, a.collect, a.upload, a.all]):
         ap.print_help()
 
 

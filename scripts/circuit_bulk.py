@@ -11,7 +11,7 @@ No API requests (the CourtListener key's quota belongs to courtlistener_daily.py
 Run from the repo root, detached (scripts/local_llm_worker.ps1 starts it); log in data/raw/circuits/bulk.log.
 Each stage writes <output>.part and renames it when finished, so a killed stage simply reruns from the start of its dump.
 """
-import bz2, csv, io, json, os, sys, time, urllib.request
+import bz2, csv, io, json, os, shutil, subprocess, sys, threading, time, urllib.request
 
 DATE = '2026-09-30'                      # latest quarterly dump (probe storage.courtlistener.com for newer ones)
 BASE = 'https://storage.courtlistener.com/bulk-data/'
@@ -71,6 +71,72 @@ def rows(table):
     """CourtListener's dumps are Postgres CSV with backslash escapes (ESCAPE '\\')."""
     f = io.TextIOWrapper(bz2.open(os.path.join(RAW, fname(table)), 'rb'), encoding='utf-8', errors='replace', newline='')
     return csv.DictReader(f, escapechar='\\', doublequote=False)
+
+
+def ranged(url, w, block=64 << 20):
+    """Copy a URL to the file object w, asking again for the rest after a dropped connection (never skipping a byte)."""
+    total = int(urllib.request.urlopen(urllib.request.Request(url, method='HEAD'), timeout=60).headers['Content-Length'])
+    at, tries, mark = 0, 0, time.time()
+    while at < total:
+        try:
+            req = urllib.request.Request(url, headers={'Range': f'bytes={at}-', 'User-Agent': 'LexConstitutio-bulk/1.0'})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                if at and r.status != 206:
+                    raise OSError('server ignored the range request')
+                while True:
+                    b = r.read(1 << 20)
+                    if not b:
+                        break
+                    w.write(b)
+                    at += len(b)
+                    tries = 0
+                    if time.time() - mark > 300:
+                        mark = time.time()
+                        log(f'{url.rsplit("/", 1)[1]}: {at / 1e9:.1f}/{total / 1e9:.1f} GB')
+        except BrokenPipeError:              # the reader stopped early
+            raise
+        except Exception as e:
+            tries += 1
+            if tries > 20:
+                raise
+            log('retry at', at, repr(e)[:200])
+            time.sleep(min(300, 10 * tries))
+
+
+def records(table, cols, stream=False):
+    """Dicts of the named columns only: several times faster than rows(). Uses lbzip2 (all cores) when it is installed.
+    stream=True reads the dump from storage.courtlistener.com without keeping a copy (the GitHub Actions build)."""
+    path, tool, feed, failed = os.path.join(RAW, fname(table)), shutil.which('lbzip2'), None, []
+    if stream:
+        proc = subprocess.Popen([tool or 'bzip2', '-dc'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=1 << 20)
+
+        def pump():
+            try:
+                ranged(BASE + fname(table), proc.stdin)
+            except Exception as e:
+                failed.append(e)
+            finally:
+                try:
+                    proc.stdin.close()
+                except OSError:
+                    pass
+        feed = threading.Thread(target=pump, daemon=True)
+        feed.start()
+        raw = proc.stdout
+    elif tool:
+        proc = subprocess.Popen([tool, '-dc', path], stdout=subprocess.PIPE, bufsize=1 << 20)
+        raw = proc.stdout
+    else:
+        proc, raw = None, bz2.open(path, 'rb')
+    r = csv.reader(io.TextIOWrapper(raw, encoding='utf-8', errors='replace', newline=''), escapechar='\\', doublequote=False)
+    head = next(r)
+    ix = [(c, head.index(c)) for c in cols if c in head]
+    for x in r:
+        yield {c: x[i] for c, i in ix}
+    if feed:
+        feed.join()
+    if failed or (proc and proc.wait() != 0):          # a cut-off dump must not pass for a complete one
+        raise RuntimeError(f'{table}: dump not read to the end: {failed or proc.returncode}')
 
 
 def finish(part, n, kept):
