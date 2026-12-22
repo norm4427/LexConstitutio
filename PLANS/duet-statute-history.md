@@ -90,7 +90,7 @@ left. It runs on the 5th of January, April, July and October, or by hand (`uploa
 A first run takes about 75 minutes (1,700 title files, 2,800 law records, 1,900 bills, one request at a time); later runs
 start from the Actions cache if it is still there. Upload: `scripts/r2_statute_history.py`, index files last.
 
-- Result: 69,528 sections, 127,386 versions, 11,953 laws (11,459 with a GovInfo title). 1,697 sections continue under an
+- Result: 69,528 sections, 127,141 versions, 11,953 laws (11,459 with a GovInfo title). 1,697 sections continue under an
   earlier number (Title 34 from 42, Title 52 from 42, Title 25, Title 2). About 128 MB on R2.
 - Not on GovInfo as HTML: 1994 titles 7, 28, 39; 1995 title 18; 1996 title 28; 1998 title 11; 2001 title 5; 2002 title 10;
   2003 title 50; 2004 titles 10, 26, 46; 2005 title 46; 2010 titles 12, 13, 14, 51 (PDF only). The neighbouring editions
