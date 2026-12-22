@@ -91,7 +91,8 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - everything else the owner asked for on Dec 21 (search, assistant, article writer, connections, speed, look): 41 ranked
   items in PLANS/research-features.md, built top to bottom and published as each one passes its checks.
 - additions from ChatGPT's Dec 21 audit of main, folded into that list (#n = item n there; add each when you reach it):
-  #2 common words: exact terms-and-connectors results, labelled exact or approximate, with recall tests in search_eval.js.
+  #2 common words: exact terms-and-connectors results, labelled exact or approximate, with recall tests in search_eval.js
+  (the index with every common word was uploaded Dec 22; labels and tests are left).
   #7 coverage page: a machine-readable manifest and a check that fails on missing or failed shards.
   #13 subsection links: also exceptions, definitions, and repealed or renumbered sections; resolve only with evidence.
   #16 cited together: also cases that cite the same authorities; test on held-out research questions.
@@ -108,15 +109,12 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
 - acts of Congress: a weekly job that rebuilds them with the Code.
 - 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.
-- after articles or splits change: build_timelines.py and build_article_doctrines.py (if articles.js moves to R2, point
-  build_timelines.py at the new list).
+- after articles or splits change: build_timelines.py and build_article_doctrines.py (articles.js is now site-data/articles/articles.js).
 - clean-up: delete the merged antigravity/*, duet/* and codex/* branches; optional: unpack text.jsonl.gz from
   duet/circuit-cert-score-data for later refits, then delete that branch.
 
 
 OWNER STEPS
-- R2 upload route: add R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT as GitHub secrets (the circuit and Supreme
-  Court refresh workflows already use them), or keep using rclone on the PC.
 - check: the 20 clause-mapping judgment calls in PR #75 (PLANS/duet-clause-xwalk.md) and the hand-picked pairs in PR #82,
   if not already settled.
 - doctrine pages: say whether the phrase rules may cover decisions before 2025. It would add about 196 cases, such as
@@ -128,13 +126,13 @@ OWNER STEPS
 PRIORITIES (agreed with the owner Dec 18; Claude works top to bottom, two tracks side by side)
 
 Features track
-1. move bulk files to R2 (M): docs/ is about 0.9 GB of GitHub Pages' 1 GB. Left: the upload route (owner step above),
-   then move the biggest files (articles.js, the in-browser search model) to R2.
+1. site size: articles.js, the library, the briefs' authorities, OLC opinions and the search model are served from R2 (Dec 21-22;
+   uploads run from GitHub). docs/ is about 0.87 GB of GitHub Pages' 1 GB. Next if space runs short: the article word index.
 2. oral argument: move the vote models to the new transcript extraction (S to M, PC).
 3. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
 4. full-text search over article texts, only where reuse is licensed (M).
-5. opinion text for the 14,600 older cases without it stays blocked (Caselaw Access Project skipped for robots.txt) unless
-   another free source turns up.
+5. opinion text for the 14,948 older cases without it (building Dec 22): about 14,290 come from CourtListener's public bulk files.
+   About 650 stay without text (very short orders, no page-numbered text, or a scan that can't be read).
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
 1. state appellate case law (L): every state's high court and DC's (53 courts, 221,215 constitutional decisions, Dec 22).
@@ -173,8 +171,8 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
 4. practical research guides (M-L, Duet): original, cited checklists added to the Guide (federal constitutional
    litigation, appellate jurisdiction, exhaustion, preservation), linking rules, statutes, cases and official forms.
    Education, not advice; the owner reads each before it goes live.
-   Status: four drafts on main Dec 22, hidden; preview at #/research-guides?preview=1 (PLANS/duet-research-guides.md).
-   Waiting on the owner's read; approve a guide by setting its status in data/practice_guides.json.
+   Status: live at #/research-guides since Dec 22 (owner approved all four; PLANS/duet-research-guides.md):
+   constitutional suits, appeals and Supreme Court review, exhaustion, preserving issues. More guides only on request.
 5. federal local rules and model jury instructions (M-L, Claude Code: court sites): list official sources and reuse
    terms, then pilot one district or circuit with effective dates; link only where reuse is unclear. Not Codex's state
    court rules.
