@@ -27,7 +27,7 @@
   }
 
   function loadCsc(year) {
-    return data('csc-index', 'CSC_INDEX').catch(() => null).then(ix => ix && (ix.years || []).includes(String(year)) ? loadScript(window.lcUrl(`data/csc/${year}.js`)).catch(() => {}) : null)
+    return data('csc-index', 'CSC_INDEX').catch(() => null).then(ix => ix && (ix.years || []).includes(String(year)) ? loadScript(window.lcUrl(window.LexCore.bulkUrl(`csc/${year}.js`))).catch(() => {}) : null)
       .then(() => (window.CSC || {}));
   }
 

@@ -11,6 +11,7 @@ global.document = undefined;
 require('../docs/app-writer-cite.js');
 require('../docs/app-writer.js');
 require('../docs/app-writer-sources.js');
+require('../docs/app-writer-tools.js');
 require('../docs/app-writer-check.js');
 const W = window.LexWriterCite, T = window.LexWriter._test;
 
@@ -153,4 +154,29 @@ assert.deepEqual(r, ['Civil Rights Act of 1871, 42 U.S.C. § 1983', 'Id', 'Id. �
   '29 C.F.R. § 1910.1 (2026)', 'U.S. Const. art. I, § 8, cl. 3', '29 C.F.R. § 1910.1', 'U.S. Const. art. I, § 8, cl. 3', 'Amy Howe, Court Hears Argument, SCOTUSblog (Dec. 5, 2026), https://example.org/x',
   'About, Court, https://example.org/a (last visited Dec. 22, 2026)', 'Howe, supra note 11', 'About, supra note 12', 'H.R. Rep. No. 88-914, pt. 1, at 20 (1963)', 'Hassan v. City of New York, 804 F.3d 277, 290 (3d Cir. 2015)',
   'H.R. Rep. No. 88-914, supra note 15, at 21', 'Hassan, 804 F.3d at 291', '1 Joseph Story, Commentaries § 5 (2d ed. 1851)']);
+assert.equal(W.opinionParen('Chief Justice ROBERTS, dissenting', 'dissent'), '(Roberts, C.J., dissenting)');
+assert.equal(W.authorName('Justice ALITOdelivered the opinion of the Court'), 'Justice Alito');
+assert.equal(W.authorName("Justice O'CONNOR, with whom Justice KENNEDY joins, concurring"), "Justice O'Connor");
+assert.equal(W.authorName('Mr. Justice McReynolds'), 'Justice McReynolds');
+
+// tools: find, the sentence at the cursor, ranking of supporting sentences, notes to yourself, the table of authorities
+const X = window.LexWriterTools._test;
+assert.deepEqual(X.locate('The State and the state’s law', "state's", {}), [[18, 25]]);
+assert.deepEqual(X.locate('states state', 'state', { whole: true }), [[7, 12]]);
+assert.deepEqual(X.locate('a.b axb', 'a.b', {}), [[0, 3]]);
+const para = 'First point made in Doe v. Roe. Second point about the U.S. Navy follows.￼ Third.';
+assert.equal(X.sentenceAt(para, 40).t, 'Second point about the U.S. Navy follows.');
+assert.equal(para.slice(0, X.sentenceAt(para, 40).b).endsWith('follows.'), true);
+const rk = X.rank('A plaintiff must show a concrete injury traceable to the defendant.', [{ t: 'The weather was fine that day in the capital.', k: 'majority' }, { t: 'The plaintiff must have suffered an injury that is concrete and fairly traceable to the defendant.', k: 'majority' }]);
+assert.equal(rk.length, 1); assert.match(rk[0].t, /traceable/);
+assert.deepEqual(X.selfNotes('a [[check date]] b [[x]]'), ['check date', 'x']);
+const TA = X.authorities([{ s: 'c:mass', fn: 1 }, { s: 's:1983', fn: 2 }, { s: 'c:mass', fn: 4 }, { s: 'b:amar', fn: 3 }, { s: 'u:c', fn: 3 }], Object.assign({}, src, { 'u:c': Object.assign({ id: 'a1s8c3' }, src['u:c']) }));
+assert.deepEqual(TA.map(g => [g[0], g[1].map(a => [a.t, a.n])]), [['Cases', [['Massachusetts v. EPA, 549 U.S. 497 (2007)', [1, 4]]]], ['Constitutional provisions', [['U.S. Const. art. I, § 8, cl. 3', [3]]]],
+  ['Statutes', [['Civil Rights Act of 1871, 42 U.S.C. § 1983', [2]]]], ['Books', [['Akhil Reed Amar, America’s Constitution: A Biography (2005)', [3]]]]]);
+// pages: another reporter's numbers are left out, and a text paged by another reporter than the cite gives no pages
+const mixed = { cite: '570 U.S. 744', first: 744, ops: [{ k: 'majority', p: [['x', [[0, '749'], [5, '2683'], [9, '750']]]] }] };
+assert.deepEqual(T.fitPages(mixed, '570 U.S. 744').ops[0].p[0][1], [[0, '749'], [9, '750']]);
+assert.equal(mixed.ops[0].p[0][1].length, 3);
+const sct = T.fitPages({ cite: '136 S. Ct. 1540', first: 1540, ops: [{ k: 'majority', p: [['A sentence that is long enough to count here.', [[0, '1547']]]] }] }, '578 U.S. 330');
+assert.equal(T.sentences(sct)[0].pg, null);
 console.log('article-writer: ok');
