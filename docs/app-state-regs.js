@@ -2,6 +2,7 @@
    Routes: #/code/regs (states), #/code/regs/<st> (chapters, heading search), #/code/regs/<st>/<chapter>[?s=<section>&c=<page>]
    Data: data/state-regs.json (states, counts, dates) and, on the R2 mirror, regs/<st>/toc.json, find.json, ch/<chapter>.json
    (sections), tx/<chapter>.<page>.json (text), auth/<title>.json (regulations by the statute they are issued under).
+   #/code/regs/compare is app-regs-compare.js.
    Built by scripts/build_state_regs.py from the pages scripts/fetch_state_regs.py saves (PLANS/state-regs.md). */
 (function () {
   const C = window.LexCore;
@@ -52,7 +53,7 @@
     index().then(X => {
       const S = Object.entries(X).sort((a, b) => a[1].state.localeCompare(b[1].state));
       app.innerHTML = `<div class="fade-in">${head(crumbs('<span>State regulations</span>'), 'State regulations',
-        `Read state agencies' rules in full, search their headings, and move between a rule and the statute behind it. ${fmt(S.length)} state${S.length === 1 ? '' : 's'} and ${fmt(S.reduce((a, x) => a + x[1].live, 0))} sections so far.`)}
+        `Read state agencies' rules in full, search their headings, and move between a rule and the statute behind it. ${fmt(S.length)} state${S.length === 1 ? '' : 's'} and ${fmt(S.reduce((a, x) => a + x[1].live, 0))} sections so far. To read two states on one subject, such as foster homes or restaurants, <a href="${ROOT}/compare">compare states</a>.`)}
         <section class="section code-body"><div class="code-titles">${S.map(([st, I]) => `<a class="code-title" href="${ROOT}/${st}"><b>${st.toUpperCase()}</b><span>${esc(I.name)}</span><em>${fmt(I.chapters)} chapters · ${fmt(I.live)} sections</em></a>`).join('')}</div>
         <p class="muted-line"><span>For federal agencies, see <a href="#/code/cfr">federal regulations</a>.</span></p></section></div>`;
     }).catch(fail);
@@ -174,8 +175,18 @@
   function view(seg, params, head) {
     const st = (seg[2] || '').toLowerCase(), c = seg[3] ? decodeURIComponent(seg[3]) : '';
     if (!st) viewHome(head);
+    else if (st === 'compare') compare(params, head);
     else if (!c) viewState(st, params, head);
     else viewChapter(st, c, params, head);
   }
-  window.LexStateRegs = { view, under, pane };
+  // #/code/regs/compare, one topic across states, is in its own file
+  function compare(params, head) {
+    if (window.LexRegsCompare) { window.LexRegsCompare(params, head); return; }
+    const s = document.createElement('script');
+    s.src = window.lcUrl('app-regs-compare.js');
+    s.onload = () => { if (/^#\/code\/regs\/compare/.test(location.hash)) window.LexRegsCompare(params, head); };
+    s.onerror = () => fail(new Error('The page could not be loaded right now.'));
+    document.head.appendChild(s);
+  }
+  window.LexStateRegs = { view, under, pane, kit: { ROOT, json, index, data, file, href, items, say, fail, crumbs, credit, official } };
 })();
