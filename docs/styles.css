@@ -402,8 +402,9 @@ mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: in
   background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .bk-home { display: flex; flex-direction: column; min-width: 0; color: var(--ink); }
 .bk-home b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bk-home span { font-size: 12px; color: var(--ink-3); }
+.bk-home span { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bk-tools { display: flex; gap: 6px; flex-shrink: 0; }
+@media (max-width: 640px) { .bk-bar:not(.pdf-bar) { flex-wrap: wrap; gap: 6px 12px; } .bk-bar:not(.pdf-bar) .bk-home { flex: 1 1 100%; } }
 .bk-drawer { position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); background: var(--bg-elev); border-left: 1px solid var(--line);
   box-shadow: -12px 0 32px rgba(0,0,0,.18); overflow-y: auto; }
 .bk-drawer-in { padding: 70px 14px 30px; }
