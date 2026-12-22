@@ -2384,6 +2384,8 @@
       el.hidden = false;
     }).catch(() => {});
   }
+  // the shared "Connected" panel (app-connected.js): id is a record's id, or an act's list of Code sections
+  const mountConnected = (el, kind, id, opt) => el && loadScriptOnce('app-connected.js').then(() => el.isConnected && (kind === 'act' ? LexConnected.act(el, id, opt) : LexConnected.mount(el, kind, id, opt))).catch(() => {});
   function mountCaseLearn(el, id) {
     if (!el) return;
     const tk = routeToken;
@@ -2488,6 +2490,7 @@
         <div id="case-revisions" hidden></div>
         <div id="case-live"><h2>Case summary</h2><p class="muted-line"><span class="spinner sm"></span> Loading facts, question and conclusion from Oyez…</p></div>
         <div id="case-audio"></div>
+        <section id="case-connected" hidden></section>
         </div>
       </div>
       <aside id="case-aside"${tab ? ' hidden' : ''}>
@@ -2536,6 +2539,7 @@
       }
     }
     mountCaseDoctrines(document.getElementById('case-doctrines'), c.id);   // doctrine pages that list the case (data/case-doctrines/)
+    mountConnected(document.getElementById('case-connected'), 'case', c.id);   // splits, clauses, reports and opinions that turn on it (data/cx/)
     mountCaseLearn(document.getElementById('case-learn'), c.id);   // where the case is studied in Learning (data/learn-links.js)
     if (+c.t >= 1970 && +c.t <= 1994) {
       const slot = document.getElementById('case-papers');
@@ -4379,6 +4383,8 @@
     'holmes-path': 'The 1897 address on law as prediction and the separation of law from morals.',
     'right-to-privacy': 'Warren and Brandeis’s 1890 article, the origin of the American right to privacy.',
     'sharswood-ethics': 'The lectures behind the first American codes of legal ethics.',
+    'cooley-limitations-1868': 'Selections from the most cited treatise of its day, published the year the Fourteenth Amendment was ratified: due process and unequal laws.',
+    'pomeroy-constitutional-1868': 'Selections from an 1868 treatise on whom the Bill of Rights binds and what the Fourteenth Amendment would change.',
     'baldwin-judiciary': 'A Connecticut chief justice’s account of how American courts grew and worked, including judicial review.',
     'thayer-marshall': 'A short life of the Chief Justice by the scholar who argued that courts should strike down only clear mistakes.',
     'corwin-marshall': 'The Marshall Court’s great cases and its conflicts with Jefferson, told by a leading constitutional scholar.',
@@ -4430,7 +4436,7 @@
     app.innerHTML = `<div class="fade-in"><div class="bk-cover">
       <div class="crumbs">${libCrumbs(B)}<span>/</span><span>${esc(B.title)}</span></div>
       <div class="bk-title"><span class="eyebrow">${esc(B.author)} · ${esc(B.year)}</span><h1>${esc(B.title)}</h1>
-        <p class="muted-line">${B.toc.length} parts · ${fmtWords(total)} · about ${Math.round(readMins(total) / 60)} hours of reading</p>
+        <p class="muted-line">${B.toc.length} part${B.toc.length === 1 ? '' : 's'} · ${fmtWords(total)} · about ${readMins(total) < 90 ? readMins(total) + ' minutes' : Math.round(readMins(total) / 60) + ' hours'} of reading</p>
         <div class="bk-actions">${pos ? `<a class="btn btn-primary" href="#/library/book/${esc(B.id)}/${pos.n}">Continue reading · ${esc((B.toc[pos.n - 1] || [''])[0])}</a><a class="btn btn-ghost" href="#/library/book/${esc(B.id)}/1">Start from the beginning</a>` : `<a class="btn btn-primary" href="#/library/book/${esc(B.id)}/1">Start reading</a>`}</div></div>
       <h2>Contents</h2>
       ${B.toc.length > 40 ? `<form class="lec-search bk-filter" onsubmit="return false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bk-filter" type="search" placeholder="Filter the ${B.toc.length} parts…" aria-label="Filter the contents"></form>` : ''}
@@ -4571,7 +4577,7 @@
     ['union', 'Slavery, union and the Civil War', 'Nullification, the fugitive slave cases, the constitutional argument over slavery and the war powers.',
       ['webster-speeches', 'crandall-trial', 'spooner-slavery', 'union-slavery-war', 'hanway-trial', 'douglass-writings', 'parker-defence', 'dred-scott', 'lincoln-douglas', 'lincoln-speeches', 'lincoln-constitution', 'peace-conference-1861', 'lieber-code', 'mcdougall-fugitive-slaves']],
     ['reconstruction', 'Reconstruction and civil rights', 'The Thirteenth, Fourteenth and Fifteenth Amendments, how Congress wrote them and what became of them.',
-      ['slavery-reconstruction', 'thirty-ninth-congress', 'reconstruction-congress', 'ross-impeachment', 'blaine-congress-2', 'lynch-reconstruction', 'wells-lynching', 'smalls-speeches', 'race-distinctions']],
+      ['slavery-reconstruction', 'thirty-ninth-congress', 'reconstruction-congress', 'cooley-limitations-1868', 'pomeroy-constitutional-1868', 'ross-impeachment', 'blaine-congress-2', 'lynch-reconstruction', 'wells-lynching', 'smalls-speeches', 'race-distinctions']],
     ['suffrage', 'Woman suffrage and elections', 'From Susan B. Anthony’s trial to the federal amendment, and the disputed count of 1876.',
       ['anthony-trial', 'woman-suffrage-2', 'senate-suffrage-debate', 'catt-suffrage', 'field-electoral-votes']],
     ['nations', 'Indian nations', 'Treaties, self-government and broken promises.', ['indian-nullification', 'century-dishonor']],
@@ -5999,7 +6005,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  window.LexCore = { mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.pageAt(navKey, h)?.[1] || h;

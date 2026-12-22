@@ -10,9 +10,12 @@ linked PDF is the bound U.S. Reports volume's own per-case PDF
 the watermark; a tile.loc.gov link is fetched from GovInfo's copy of the same PDF. Each host is fetched at its robots.txt Crawl-delay (at least 1.5 s); a robots Disallow or a 401/403/429 stops the run.
 
   python scripts/build_opinions_slip.py --fetch   cache the PDFs (data/raw/slip_pdf/<id with / as _>.pdf), resumable
-  python scripts/build_opinions_slip.py --build   pdftotext -raw -> parse -> data/raw/op_r2/<id>.js (resumable; --force redoes)
+  python scripts/build_opinions_slip.py --build   read by page layout (pdf_layout.py, needs PyMuPDF; without it pdftotext -raw) -> data/raw/op_r2/<id>.js (resumable; --force redoes)
   python scripts/build_opinions_slip.py --all     fetch, build, then build_opinions_r2.py --upload; run it detached
 Run from the repo root.
+
+pdf_layout.py reads the page as printed (type size, indents, superscripts, glyph widths), so the notes below on ligatures, short
+lines and glued note numbers apply only to the older pdftotext reading, kept for PDFs it cannot read.
 
 The PDFs carry a diagonal "Page Proof Pending Publication" watermark that garbles one text line where it crosses a line in normal reading
 order; "-raw" (content-stream order) keeps every line intact. The PDF font drops the "i"/"l" of fi/fl ligatures ("frearm", "confict"):
@@ -100,6 +103,19 @@ def polite(u):
     return rp.can_fetch(UA, u), max(1.5, float(rp.crawl_delay(UA) or 0))
 
 
+MIRROR = 'https://opinions.lexconstitutio.com/scotus/'
+_mir = None
+
+
+def mirrored():
+    """paths of the supremecourt.gov PDFs already copied to R2 (mirror_pdfs.py)"""
+    global _mir
+    if _mir is None:
+        s = open('docs/data/pdf_mirror.js', encoding='utf-8').read()
+        _mir = set(json.loads(s[s.index('{'):s.rindex('}') + 1])['p'])
+    return _mir
+
+
 def do_fetch():
     os.makedirs(PDFS, exist_ok=True)
     tg = targets()
@@ -108,8 +124,12 @@ def do_fetch():
         dest = f"{PDFS}/{c['id'].replace('/', '_')}.pdf"
         if os.path.exists(dest) and os.path.getsize(dest) > 2000:
             continue
-        u = fetch_url(u)
-        ok, delay = polite(u)
+        m = re.match(r'https://www\.supremecourt\.gov/(.+)$', u)
+        if m and m.group(1) in mirrored():        # the site's own copy of the Court's PDF
+            u, ok, delay = MIRROR + m.group(1), True, 0
+        else:
+            u = fetch_url(u)
+            ok, delay = polite(u)
         if not ok:
             raise SystemExit(f'robots.txt disallows {u}; stopping (do not work around it)')
         try:
@@ -150,6 +170,38 @@ def vocab():
     return _vocab
 
 
+_hyph = None
+
+
+def hyphens():
+    """counts of hyphenated pairs ("self-incrimination") in the site's opinions"""
+    global _hyph
+    p = 'data/raw/op_vocab_hyphen.json'
+    if _hyph is None:
+        if os.path.exists(p):
+            _hyph = json.load(open(p))
+        else:
+            cnt = collections.Counter()
+            for f in glob.glob('docs/data/op/*.js') + glob.glob('data/raw/op_r2/*.js'):
+                cnt.update(re.findall(r"(?<![a-z-])[a-z]+-[a-z]+(?![a-z-])", open(f, encoding='utf-8').read().lower()))
+            _hyph = {w: n for w, n in cnt.items() if n >= 3}
+            json.dump(_hyph, open(p, 'w'))
+    return _hyph
+
+
+def join_break(w1, w2):
+    """'prop-' at a line end, 'erty' on the next line, in a PDF that prints both kinds of hyphen alike: True for a broken word,
+    False for a compound that keeps its hyphen ('self-' 'incrimination')."""
+    V, a, c = vocab(), w1.lower(), w2.lower()
+    j = V.get(a + c, 0) + V.get(a.capitalize() + c, 0)
+    h = hyphens().get(a + '-' + c, 0)
+    if h >= 3 and h * 3 >= j:
+        return False
+    if j >= 2:
+        return True
+    return not (V.get(a, 0) >= 50 and V.get(c, 0) >= 50)
+
+
 def fix_word(w):
     V = vocab()
     if w in V or len(w) < 2 or 'f' not in w.lower():
@@ -169,6 +221,39 @@ def fix_word(w):
         if n > bn:
             best, bn = cand, n
     return best or w
+
+
+_parts = {}
+
+
+def _part(s):
+    """how often words containing s occur (for half a word broken at a line end)"""
+    s = s.lower()
+    if s not in _parts:
+        _parts[s] = sum(n for w, n in vocab().items() if s in w.lower())
+    return _parts[s]
+
+
+def spell_ligatures(w, wide):
+    """w: a word as the PDF reports it, where the f at each index in `wide` is a ligature glyph (fi or fl; after another f, ffi
+    or ffl). Returns {index: 'i' or 'l'}: the spelling seen most often in the site's opinions; "fi" when neither is on record."""
+    V = vocab()
+    w0 = w.replace('\xad', '')
+    at = [i - w[:i].count('\xad') for i in wide]
+    half = w.endswith('\xad')
+    best, bn = None, 0
+    for mask in range(2 ** len(at)):
+        ch = list(w0)
+        for b_, i in enumerate(at):
+            ch[i] += 'l' if mask >> b_ & 1 else 'i'
+        cand = ''.join(ch)
+        n = _part(cand) if half else V.get(cand, 0) + V.get(cand.lower(), 0) + V.get(cand.capitalize(), 0)
+        if n > bn:
+            best, bn = mask, n
+    if best is None:
+        n = [_part(''.join(c + ('il'[k] if i in at else '') for i, c in enumerate(w0))) for k in (0, 1)]
+        best = (1 << len(at)) - 1 if n[1] > n[0] else 0
+    return {i: 'l' if best >> b_ & 1 else 'i' for b_, i in enumerate(wide)}
 
 
 FLED_NOT = {'from', 'to', 'the', 'after', 'when', 'before', 'into', 'across', 'in', 'with', 'for', 'and', 'as', 'at', 'on'}
@@ -436,6 +521,30 @@ def finish_text(p_lines, pend):
     return t, [[offs.get(i, 0), p] for i, p in pend]
 
 
+def build_layout(c, pdf, lk):
+    """The case read by page layout (pdf_layout.py): (volume, first page, shard opinions), or None when the PDF is set in a way it
+    does not know. Paragraphs, block quotes, italics, notes and page numbers come from the print."""
+    try:
+        import pdf_layout
+    except ImportError:
+        print('PyMuPDF is not installed (pip install pymupdf): reading the PDF without its layout', flush=True)
+        return None
+    uv = b.us_cite_of(c)
+    r = pdf_layout.parse(pdf, spell_ligatures, join_break, cite=(int(uv[0]), int(uv[1])) if uv and str(uv[1]).isdigit() else None)
+    if not r or r[0] is None:
+        return None
+    vol, first, ops = r
+    year = int((c.get('dec') or '0')[:4]) or None
+    out = []
+    for o in ops:
+        if not o['p']:
+            continue
+        ps = [[t, st, nn, it, lk.find(t, year, c['id']), fl] for t, st, nn, it, fl in o['p']]
+        fn = [[lab, [[t, [], [], it, lk.find(t, year, c['id']), fl] for t, it, fl in fps]] for lab, fps in o['fn']]
+        out.append({'k': o['k'], 'a': b.author_label(o['label']), 'p': ps, 'fn': fn})
+    return vol, first, out
+
+
 def build_case(c, vol, first, ops, lk):
     year = int((c.get('dec') or '0')[:4]) or None
     out = []
@@ -524,14 +633,21 @@ def do_build(force):
         if os.path.exists(dest) and not force:
             stats['done'] += 1
             continue
-        r = parse_pdf(pdf)
+        r = build_layout(c, pdf, lk)
+        layout = bool(r)
+        r = r or parse_pdf(pdf)
         if not r:
             stats['no parse'] += 1
             print('no parse', c['id'], flush=True)
             continue
         vol, first, ops = r
-        ops = build_case(c, vol, first, ops, lk)
-        if not ops or sum(len(q[0]) for o in ops for q in o['p']) < 1200 or one_line_ruling(ops):
+        if not layout:
+            stats['read without layout'] += 1
+            print('no layout', c['id'], flush=True)
+            ops = build_case(c, vol, first, ops, lk)
+        size = sum(len(q[0]) for o in ops for q in o['p'])
+        # a one-line ruling is not worth a page of its own, but one already on the site must show the ruling, not the counsel list
+        if not size or (size < 1200 or one_line_ruling(ops)) and not (layout and os.path.exists(dest)):
             stats['too short'] += 1
             continue
         d = {'v': 1, 'cite': f'{vol} U.S. {first}' if first else f'{vol} U.S.', 'first': first or 0, 'src': src_of(fetch_url(u)), 'ops': ops}

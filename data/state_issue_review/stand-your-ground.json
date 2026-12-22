@@ -40,9 +40,9 @@
       "state": "AR",
       "cite": "Ark. Code Ann. § 5-2-607(b)",
       "stance": "hold",
-      "quote": "knows that he or she can avoid the necessity of using deadly physical force: (1) (A) By retreating",
-      "note": "Site has only the November 2020 historical edition (not the official code), which still requires retreat. Act 250 of 2021 is reported to remove the duty; check the current official text.",
-      "url": "https://www.arkleg.state.ar.us/"
+      "quote": "",
+      "note": "Act 250 of 2021 replaced the earlier retreat language with a conditional exception. The available code predates the act and the latest consolidated wording remains unverified.",
+      "url": "https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2021R%2FPublic%2FACT250.pdf"
     },
     {
       "state": "AZ",
@@ -57,7 +57,7 @@
       "cite": "Cal. Penal Code §§ 197-199",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the California codes (through Dec. 5, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The justifiable homicide sections, §§ 197-199, is silent, so court decisions supply the rule. Latest history entry on the site: Amended by Stats. 2016, Ch. 50, Sec. 67. (SB 1005) Effective January 1, 2017.",
+      "note": "Section 197(3) requires an effort to end the fight for an assailant or mutual combatant. It does not impose a general retreat requirement on others. Searched the site's full copy of the California codes (through Dec. 5, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
       "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PEN&sectionNum=197"
     },
     {
@@ -65,7 +65,7 @@
       "cite": "Colo. Rev. Stat. § 18-1-704",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Colorado Revised Statutes (August 2026 OLLS data export) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. § 18-1-704 is silent, so court decisions supply the rule.",
+      "note": "The August 2026 code search found no general retreat rule in § 18-1-704. A final check against the current consolidated text is outstanding. Searched the site's full copy of the Colorado Revised Statutes (August 2026 OLLS data export) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
       "url": "https://leg.colorado.gov/colorado-revised-statutes"
     },
     {
@@ -81,7 +81,7 @@
       "cite": "D.C. Code",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the D.C. Code (through Nov. 9, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The Code is silent, so court decisions supply the rule.",
+      "note": "The available D.C. Code search identified no general statutory rule. The Council chapter page did not provide enough text to confirm the result independently. Searched the site's full copy of the D.C. Code (through Nov. 9, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
       "url": "https://code.dccouncil.gov/us/dc/council/code"
     },
     {
@@ -137,8 +137,8 @@
       "cite": "720 ILCS 5/7-1",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Illinois Compiled Statutes (saved Oct. 16, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. Article 7 of the Criminal Code is silent, so court decisions supply the rule.",
-      "url": "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=072000050K7-1"
+      "note": "Section 7-1 contains no general retreat language. Section 7-4 separately limits an aggressor’s defense, including an escape condition. Searched the site's full copy of the Illinois Compiled Statutes (saved Oct. 16, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
+      "url": "https://www.ilga.gov/documents/legislation/ilcs/documents/072000050K7-1.htm"
     },
     {
       "state": "IN",
@@ -177,16 +177,16 @@
       "cite": "Mass. Gen. Laws ch. 278, § 8A",
       "stance": "hold",
       "quote": "There shall be no duty on said occupant to retreat from such person unlawfully in said dwelling.",
-      "note": "This is a dwelling-only defense; the code is otherwise silent and courts set the rule in public places. Mixed: keep unclassified.",
-      "url": "https://malegislature.gov/Laws/GeneralLaws/Chapter278/Section8A"
+      "note": "Section 8A protects an occupant facing an unlawful intruder in a dwelling. It does not answer the public-place question.",
+      "url": "https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter278/Section8A"
     },
     {
       "state": "MD",
       "cite": "Md. Code",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Annotated Code of Maryland (through the 2026 session) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The Criminal Law article is silent, so court decisions supply the rule.",
-      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText"
+      "note": "The Criminal Law article search found no general statutory rule. A 2026 legislative analysis describes retreat as part of self-defense doctrine. Searched the site's full copy of the Annotated Code of Maryland (through the 2026 session) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
+      "url": "https://mgaleg.maryland.gov/2026RS/fnotes/bil_0006/hb1406.pdf#page=2"
     },
     {
       "state": "ME",
@@ -209,15 +209,15 @@
       "cite": "Minn. Stat. § 609.065",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Minnesota Statutes (2026 edition) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. § 609.065 is silent, so court decisions supply the rule. Latest history entry on the site: 1986 c 444.",
+      "note": "Section 609.065 addresses necessity and the circumstances of a justified killing without stating a general retreat rule. Searched the site's full copy of the Minnesota Statutes (2026 edition) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
       "url": "https://www.revisor.mn.gov/statutes/cite/609.065"
     },
     {
       "state": "MO",
-      "cite": "Mo. Rev. Stat. § 563.031",
-      "stance": "hold",
-      "quote": "",
-      "note": "The site's Missouri code lacks § 563.031, and the official text could not be reached from the cloud. Check subsection 3 on the revisor's site.",
+      "cite": "Mo. Rev. Stat. § 563.031.3(3)",
+      "stance": "syg",
+      "quote": "A person does not have a duty to retreat",
+      "note": "Subsection 3(3) extends the rule to any other location where the person has a right to be. Subsections 1 and 2 limit who may use force and when deadly force is justified.",
       "url": "https://revisor.mo.gov/main/OneSection.aspx?section=563.031"
     },
     {
@@ -225,7 +225,7 @@
       "cite": "Miss. Code Ann. § 97-3-15(4)",
       "stance": "hold",
       "quote": "shall have no duty to retreat before using deadly force under subsection (1)(e) or (f) of this section if the person is in a place where the person has a right",
-      "note": "Site has only the July 2020 historical edition (not the official code). That edition shows no duty to retreat; confirm the current official text.",
+      "note": "The 2020 edition includes a conditional no-retreat rule. Current legislative text was unavailable for verification.",
       "url": "https://www.legislature.ms.gov/"
     },
     {
@@ -281,7 +281,7 @@
       "cite": "N.M. Stat. Ann. § 30-2-7",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the New Mexico Statutes (chapter PDFs saved Oct. 16, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The justifiable homicide section, § 30-2-7, is silent, so court decisions supply the rule. Latest history entry on the site: 1953 Comp., § 40A-2-8, enacted by Laws 1963, ch. 303, § 2-8.",
+      "note": "The available edition of § 30-2-7 does not specify a general retreat rule. A current legislative text check is outstanding. Searched the site's full copy of the New Mexico Statutes (chapter PDFs saved Oct. 16, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
       "url": "https://nmonesource.com/nmos/nmsa-unanno/en/nav_date.do"
     },
     {
@@ -321,7 +321,7 @@
       "cite": "Or. Rev. Stat. § 161.219",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Oregon Revised Statutes (2025 edition, current through the 2026 session) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. § 161.219 is silent, so court decisions supply the rule. Latest history entry on the site: 1971 c.743 §23.",
+      "note": "Sections 161.209 through 161.219 address necessity, aggression and limits on deadly force without setting a general retreat rule. Searched the site's full copy of the Oregon Revised Statutes (2025 edition, current through the 2026 session) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
       "url": "https://www.oregonlegislature.gov/bills_laws/ors/ors161.html"
     },
     {
@@ -329,7 +329,7 @@
       "cite": "18 Pa.C.S. § 505(b)(2)(ii), (2.3)",
       "stance": "hold",
       "quote": "the actor knows that he can avoid the necessity of using such force with complete safety by retreating",
-      "note": "Mixed rule: (b)(2)(ii) requires retreat outside the dwelling and workplace, while (b)(2.3) removes it in narrow armed-attack cases. Keep unclassified. Latest history entry on the site: June 28, 2011, P.L.48, No.10, eff. 60 days.",
+      "note": "Subsection (b)(2)(ii) generally requires safe retreat outside the home and workplace. Subsection (b)(2.3) provides a narrower armed-attack exception. Current text needs verification.",
       "url": "https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=18&sctn=505"
     },
     {
@@ -337,7 +337,7 @@
       "cite": "R.I. Gen. Laws § 11-8-8",
       "stance": "hold",
       "quote": "There shall be no duty on the part of an owner, tenant, or occupier to retreat",
-      "note": "A premises-only rule; the code is otherwise silent and courts set the rule in public places.",
+      "note": "Section 11-8-8 covers owners, tenants and occupiers facing specified offenses. It does not establish a general public-place rule.",
       "url": "https://webserver.rilegislature.gov/Statutes/TITLE11/11-8/11-8-8.htm"
     },
     {
@@ -361,7 +361,7 @@
       "cite": "Tenn. Code Ann. § 39-11-611(b)",
       "stance": "hold",
       "quote": "is in a place where the person has a right to be has no duty to retreat before threatening or using force",
-      "note": "Site has only the May 2021 historical edition (not the official code). That edition shows no duty to retreat; confirm the current official text.",
+      "note": "The available 2021 edition contains a no-retreat provision. Current consolidated text is still needed to verify its conditions.",
       "url": "https://www.capitol.tn.gov/"
     },
     {
@@ -385,7 +385,7 @@
       "cite": "Va. Code",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Code of Virginia (as posted Dec. 7, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The Code is silent, so court decisions supply the rule.",
+      "note": "The homicide article and the statewide search did not identify a general statutory rule on retreat. Searched the site's full copy of the Code of Virginia (as posted Dec. 7, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
       "url": "https://law.lis.virginia.gov/vacode/"
     },
     {
@@ -393,15 +393,15 @@
       "cite": "Vt. Stat. Ann. tit. 13, § 2305",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Vermont Statutes (2026 session) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. The justifiable homicide section, § 2305, is silent, so court decisions supply the rule.",
-      "url": "https://legislature.vermont.gov/statutes/fullchapter/13/053"
+      "note": "Section 2305 lists circumstances for justifiable homicide without stating a general public-place retreat rule. Searched the site's full copy of the Vermont Statutes (2026 session) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
+      "url": "https://legislature.vermont.gov/statutes/section/13/053/02305"
     },
     {
       "state": "WA",
       "cite": "Wash. Rev. Code § 9A.16.050",
       "stance": "none",
       "quote": "",
-      "note": "Searched the site's full copy of the Revised Code of Washington (current through Dec. 4, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\"; no self-defense section mentions retreat. § 9A.16.050 is silent, so court decisions supply the rule. Latest history entry on the site: 1975 1st ex.s. c 260 § 9A.16.050.",
+      "note": "Section 9A.16.050 describes justifiable homicide without stating a general retreat rule. Searched the site's full copy of the Revised Code of Washington (current through Dec. 4, 2026) for \"retreat\", \"stand ... ground\" and \"avoid the necessity of using\".",
       "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=9A.16.050"
     },
     {
@@ -409,15 +409,15 @@
       "cite": "Wis. Stat. § 939.48(1m)(ar)",
       "stance": "hold",
       "quote": "the court may not consider whether the actor had an opportunity to flee or retreat before he or she used force",
-      "note": "Applies only in the actor's dwelling, vehicle or place of business; the code is otherwise silent. Mixed: keep unclassified. Latest history entry on the site: 2011 a. 94.",
+      "note": "The available text limits this protection to a dwelling, vehicle or place of business. The current text and any broader public-place rule remain unverified.",
       "url": "https://docs.legis.wisconsin.gov/document/statutes/939.48"
     },
     {
       "state": "WV",
       "cite": "W. Va. Code § 55-7-22(c)",
       "stance": "hold",
-      "quote": "A lawful occupant within a home or other place of residence does not have a duty to retreat",
-      "note": "A civil-remedy section; it does not state the criminal rule. Courts set the criminal rule.",
+      "quote": "may use deadly force against an intruder or attacker in a place that is not his or her residence without a duty to retreat",
+      "note": "This section expressly addresses attacks outside the home, but subsection (d) specifies a civil defense. Its effect on criminal prosecutions needs separate review.",
       "url": "https://code.wvlegislature.gov/55-7-22/"
     },
     {

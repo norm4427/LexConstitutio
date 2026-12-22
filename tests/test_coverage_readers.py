@@ -22,19 +22,31 @@ class Readers(unittest.TestCase):
         self.assertEqual(set(entries), set(rows))
         self.assertEqual(len(entries), len(posted))
         for path, date, title in posted:
-            key = "recent-" + path.split("/")[-2]
+            key = "recent-" + (Path(path).stem if path.endswith(".pdf") else path.split("/")[-2])
             self.assertEqual(entries[key]["url"], "https://www.justice.gov" + path)
             self.assertEqual((rows[key]["date"], rows[key]["title"]), (date, title))
             self.assertTrue(all(entries[key]["text"]))
         self.assertIn("#/corner/constitution?c=a2s2c2", entries["recent-1385406"]["links"].values())
+        # DOJ's attachment filename says February, but the opinion is dated January.
+        era = "recent-2022-02-26-era"
+        self.assertEqual(rows[era]["date"], "2022-01-26")
+        self.assertIn("January 26, 2022", entries[era]["text"][0])
         volume = read("executive/ag-1")
-        for suffix, page in (("486828", 228), ("1086536", 481), ("1592371", 695)):
+        reviewed = {
+            "486828": 228, "837575": 377, "899830": 403, "1068307": 474,
+            "1086536": 481, "1439052": 630, "1556439": 680, "1592371": 695,
+        }
+        for suffix, page in reviewed.items():
             key = "ag-1-" + suffix
             entry = volume[key]
             self.assertEqual(entry["kind"], "Opinion")
             self.assertTrue(entry["url"].endswith(f"001.pdf#page={page}"))
             self.assertEqual("\n\n".join(entry["text"]), (source / (key + ".txt")).read_text(encoding="utf8").strip())
-            self.assertIn("WM. WIRT", entry["text"][-1])
+            if suffix == "1556439":
+                self.assertIn("WM. WIRT", entry["text"][-2])
+                self.assertTrue(entry["text"][-1].startswith("JOSEPH ANDERSON"))
+            else:
+                self.assertIn("WM. WIRT", entry["text"][-1])
 
     def test_reviewed_decisions_match_reader(self):
         from scripts.decision_below import canon, reviewed
@@ -62,6 +74,7 @@ class Readers(unittest.TestCase):
         self.assertEqual(links["1962/155"][2], 4968043)
         self.assertEqual(links["1983/83-712"][3], "#/state-court/nj/1983/2372587")
         self.assertEqual(links["2004/03-923"][3], "#/state-court/il/2003/3134982")
+        self.assertEqual(links["2013/12-536"], ["D.D.C.", "893 F. Supp. 2d 133", 2661728, None])
         for court, citation, cluster, local in links.values():
             self.assertTrue(court and citation)
             self.assertTrue(cluster is None or isinstance(cluster, int) and cluster > 0)

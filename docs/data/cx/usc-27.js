@@ -1,0 +1,1 @@
+window.CX_usc_27={"27/205":{"crs":[["#/library/crs/RL31239","Prohibiting Television Advertising of Alcoholic Beverages: A Constitutional Analysis","RL31239, 2002"]]},"27/207":{"doj":[["#/executive/olc-supp-409?page=444","Opinions of the Office of Legal Counsel, supplemental volume, PDF page 444"]]}};

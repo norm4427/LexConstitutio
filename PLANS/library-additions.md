@@ -39,7 +39,8 @@ Other reasons:
 - The Virginia Company charters booklet (1957) and Smith's *Powers of the President* (1960): rights uncertain.
 - Corwin's 1952 annotated Constitution: superseded by the *Constitution Annotated*, already in the library.
 - State constitutions of 1797 (16 states): covered elsewhere on the site.
-- Cooley, Pomeroy and Reconstruction debates parts 7-13: another task already has these (Storyboard, Antigravity items).
+- Cooley, Pomeroy and Reconstruction debates parts 7-13: added separately at the same time, proofread by hand
+  (`PLANS/duet-reconstruction-text.md`).
 
 Sources not used: founders.archives.gov (bot check), the Liberty Fund and HathiTrust (refused with 403), Wikisource (rate limited
 during the review, not refused).

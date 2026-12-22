@@ -61,7 +61,7 @@ Done and pushed:
   ilga.gov (all pages same).
 - #54 U.S. Code search: index on R2, merged, data branch deleted. #44 Federal Register on R2, data branch deleted, eCFR
   status from the real CFR date.
-- #58 statute history pilot on R2 (data branch deleted); the full Code run is not started.
+- #58 statute history: the full Code is on R2 since Dec 22, built by the "Statute history" workflow on GitHub Actions.
 - #45 slip opinions rebuilt (409) and uploaded; coverage 14,001 of 29,116; opinion search index rebuilt and uploaded.
 - #38 circuit citator rescanned (106,238 opinions) and rebuilt; #40 split signals with shards. Rule fixes: "X, disapproved
   of ..." is not subsequent history; a hypothetical ("one could argue") is never a side's test. Backtest AUC 0.51: the

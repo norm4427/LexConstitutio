@@ -67,7 +67,9 @@ def main(parts=None):
         if gz:
             dst = os.path.join(STAGE, p)
             print(f'{p}: {stage(src, dst)} files gzipped', flush=True)
-            subprocess.run([RCLONE, 'copy', dst, remote, '--include', '*.js', '--checksum', *FLAGS,
+            # opinion shards are also repaired on GitHub Actions (opinion-text.yml): never put an older copy back over a newer one
+            newer = ['--update'] if p == 'scotus-op' else ['--checksum']
+            subprocess.run([RCLONE, 'copy', dst, remote, '--include', '*.js', *newer, *FLAGS,
                             '--header-upload', 'Content-Encoding: gzip',
                             '--header-upload', 'Content-Type: application/javascript; charset=utf-8'], check=True)
         else:

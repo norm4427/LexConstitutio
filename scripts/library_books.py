@@ -384,13 +384,21 @@ COLLECTIONS = [
         ('Message to Congress in Special Session (July 4, 1861)', 'txt', 'https://gutenberg.pglaf.org/2/6/5/2657/2657.txt', {'start': 'MESSAGE TO CONGRESS IN SPECIAL SESSION, JULY 4, 1861', 'end': 'go forward without fear and with manly hearts'}),
         ('Letter to Erastus Corning and Others (June 12, 1863)', 'txt', 'https://gutenberg.pglaf.org/2/6/5/2658/2658.txt', {'start': 'TO ERASTUS CORNING AND OTHERS', 'end': 'A. LINCOLN'}),
     ]),
-    ('reconstruction-congress', 'Reconstruction in Congress: Speeches, Reports and Statutes, 1865–1875', 'The Mississippi legislature, John Bingham, Jacob Howard, the Joint Committee on Reconstruction, Congress', '1865–1875', '', [
+    ('reconstruction-congress', 'Reconstruction in Congress: Speeches, Reports and Statutes, 1864–1875', 'The Mississippi legislature, John Bingham, Jacob Howard, the Joint Committee on Reconstruction, Congress', '1864–1875', '', [
         ('The Mississippi Black Code (1865), selected sections', 'ia', 'documentaryhisto01inflem', {'after': '(13) North Carolina', 'start': 'A Mississippi "Jim Crow" Law', 'until': 'North Carolina "Black Code', 'heads': r'^(?:A\s+)?Mississippi\s+.{0,30}Law$|^Civil\s+Rights\s+of\s+Freedmen.{0,20}$|^Certain\s+Offenses\s+of\s+Freedmen.{0,20}$|^(?:An\s+)?Act\s+to\s+.{0,80}$', 'fix': [('1SG5', '1865'), ('Sec. i.', 'Sec. 1.'), ('Sec. n.', 'Sec. 11.')]}),
         ('John A. Bingham, Speech on the Proposed Amendment, with the Debate on the Floor, House of Representatives (February 28, 1866)', 'ia', 'congressionalglo7392unit', {'start': 'Mr. BINGHAM. Mr. Speaker, I approach', 'end': 'attribute of the God of nations.', 'opt': {'furniture_re': r'CONGRESSIONAL GLOBE|^\d{3,4}$'}, 'fix': [('the care of the Public', 'the care of the Republic'), ('in its Effect', 'in its effect'), ('WooDDrviDGEJ', 'WOODBRIDGE]'), ('WooDDrviDGE', 'WOODBRIDGE]'), ('peo])le', 'people'), ("au}'", 'any'), ('froin', 'from'), ('wdto', 'who'), ('"Mr. PRO-Eis', 'Mr. ROGERS'), ("HALi'].", 'HALE.'), ('me»', 'men'), ('7\\.nd', 'And'), ('5igreeal)le', 'agreeable'), ('COXKLTNG', 'CONKLING'), ('COXKLING', 'CONKLING'), ('^Ir.', 'Mr.'), ('pooplo', 'people'), ('licsolved bji', 'Resolved by'), ('Ilnuae of Itenrenentativea', 'House of Representatives'), ('excuse ns from', 'excuse us from')]}),
         ('Jacob M. Howard, Speech Introducing the Fourteenth Amendment in the Senate (May 23, 1866): Sections 1 and 2', 'ia', 'congressionalglo7393unit', {'start': 'Mr. HOWARD. Mr. President, I regret that the state of the health of the honorable Senator from Maine', 'until': 'Mr. CLARK. If the Senator will pardon me', 'fix': [('the ! privileges', 'the privileges'), ('the j United', 'the United'), ('distinguished i from', 'distinguished from'), ('Uni- ted', 'United'), ('s ction', 'section'), ('tho3e', 'those'), ('the- ', 'the '), ('privileges and. immunities', 'privileges and immunities')]}),
         ('Report of the Joint Committee on Reconstruction (June 8, 1866)', 'ia', 'reportofjointcom00inunit', {'start': 'COMMITTEE ON RECONSTRUCTION. The Joint Committee', 'end': 'the provisions of this article.', 'opt': {'furniture_re': r'OF THE COMMITTEE\.? ?O?$|^\d+\. EECONSTEUCTION'}, 'fix': [('Looking these views, joint committee', 'Holding these views, your committee'), ('tioo', 'two'), ('t"hey', 'they'), ('GPtlMES', 'GRIMES'), ('Mr, EoGERS', 'Mr. ROGERS'), ('noAv', 'now'), ('th«', 'the'), ('<ind', 'and'), ('theUniied', 'the United'), ("direction '■to", 'direction to'), ('not foi* him', 'not for him'), ("country '^had", 'country had'), ('•worthy', 'worthy'), ('ordered ^by', 'ordered by'), ('(^bmraander-in-chief', 'commander-in-chief'), ('beloi^^s', 'belongs'), ('whole, ^hey', 'whole, they'), ("Union;^'", "Union;'"), ('■faithfully', 'faithfully'), ('cease •and', 'cease and'), ('FESSENDEX', 'FESSENDEN'), ('GEORGE II. WILLIAMS', 'GEORGE H. WILLIAMS'), ('HENRY T. BLOW. MOORITY REPORT.', 'HENRY T. BLOW.'), ('HOUSE OF EEPEESENTATIVES', 'HOUSE OF REPRESENTATIVES'), ('VIEWS OF THE MI]>^ORITY.', 'VIEWS OF THE MINORITY.'), ('EEPOET OF THE MINORITY.', 'REPORT OF THE MINORITY.'), ('REVERDT JOHNSON', 'REVERDY JOHNSON'), ('All persons bom or', 'All persons born or')], 'resub': [('HENRY T\\. BLOW\\.\\s*M\\S*ITY REPORT\\.', 'HENRY T. BLOW.')]}),
         ('The Ku Klux Klan Act (April 20, 1871)', 'ws', 'Ku Klux Klan Act of 1871', {'fix': [('An Actto', 'An Act to')]}),
         ('The Civil Rights Act of 1875', 'ws', 'Civil Rights Act of 1875', {'end': r'^18 Stat\.'}),
+        # parts 7-13: proofread by hand from two OCR layers where a second scan exists (PLANS/duet-reconstruction-text.md)
+        ('Thirteenth Amendment: Senate Passage (April 8, 1864)', 'proof', 'globe-1864-04-08-senate-13th', {'scan': 'congressionalglo7387unit', 'loc': 'Cong. Globe, 38th Cong., 1st Sess. 1490'}),
+        ('Thirteenth Amendment: House Passage (January 31, 1865)', 'proof', 'globe-1865-01-31-house-13th', {'scan': 'congressionalglo7390unit', 'loc': 'Cong. Globe, 38th Cong., 2d Sess. 531'}),
+        ('Civil Rights Bill: Senate Debate on Trumbull’s Citizenship Amendment (January 30, 1866)', 'proof', 'globe-1866-01-30-senate-citizenship', {'scan': 'congressionalg7391unit', 'loc': 'Cong. Globe, 39th Cong., 1st Sess. 498–504'}),
+        ('Civil Rights Act of 1866: House Veto Override (April 9, 1866)', 'proof', 'globe-1866-04-09-house-override', {'scan': 'congressionalglo7392unit', 'loc': 'Cong. Globe, 39th Cong., 1st Sess. 1861'}),
+        ('Fourteenth Amendment: Senate Passage (June 8, 1866)', 'proof', 'globe-1866-06-08-senate-14th', {'scan': 'congressionalglo00unit', 'loc': 'Cong. Globe, 39th Cong., 1st Sess. 3042'}),
+        ('Fourteenth Amendment: Final House Passage (June 13, 1866)', 'proof', 'globe-1866-06-13-house-14th', {'scan': 'congressionalglo00unit', 'loc': 'Cong. Globe, 39th Cong., 1st Sess. 3149'}),
+        ('Fifteenth Amendment: Senate Judiciary Committee Report (January 15, 1869)', 'proof', 'globe-1869-01-15-senate-15th', {'scan': 'sim_united-states-congress-congressional-globe_1868-12-07', 'loc': 'Cong. Globe, 40th Cong., 3d Sess. 379'}),
     ]),
     ('later-essays', 'Sovereignty, Administration and Judicial Review: Dicey, Wilson and Thayer, 1885–1893', 'A. V. Dicey, Woodrow Wilson, James Bradley Thayer', '1885–1893', '', [
         ('A. V. Dicey, Law of the Constitution, Chapter I: The Nature of Parliamentary Sovereignty (3d ed., 1889)', 'ia', 'introductiontos00dicegoog', {'text': 'dicey-col', 'start': 'THE sovereignty of Parliament is', 'until': 'PARLIAMENT AND NON-SOVEREIGN LAW-MAKING BODIES In my last chapter', 'fix': [('‘‘ Tt', '‘‘ It'), ('woman & man', 'woman a man'), ('inter alva', 'inter alia'), ('now 1s', 'now is'), ('“TI', '“I'), ('®*', ''), ('wrong.’,', 'wrong.’'), (' 1s ', ' is '), ('True itis,', 'True it is,'), ('House of Commons.” !', 'House of Commons.”'), ('«William', 'William'), ('the ~ “', 'the “')], 'opt': {'furniture_re': r'SOVEREIGNTY OF PARLIA|^19A&E|^CHAPTER [IVX]+$|^Part I\.?$|^[A-Z0-9&]{1,6}\.?$'}}),
@@ -423,6 +431,17 @@ COLLECTIONS = [
         ('Ex parte Merryman (Taney, C.J., in chambers, 1861)', 'ws', 'Ex parte Merryman', None),
         ('The Civil Rights Act of 1866', 'ws', 'Civil Rights Act of 1866', {'end': r'^(?:Presidential Veto|10 Presidential Veto)'}),
         ('Susan B. Anthony, Is It a Crime for a Citizen of the United States to Vote? (1873, excerpt)', 'ws', "On Women's Rights to Vote", None),
+    ]),
+    # 1868 treatises, selections proofread by hand against later editions' scans (PLANS/duet-reconstruction-text.md)
+    ('cooley-limitations-1868', 'A Treatise on the Constitutional Limitations (1868, selections)', 'Thomas M. Cooley', '1868', '', [
+        ('Chapter X: Personal Liberty, Slavery and the Thirteenth Amendment (pp. 295–299)', 'proof', 'cooley-1868-slavery', {'scan': 'atreatiseoncons03coolgoog'}),
+        ('Chapter XI: “The Law of the Land” and Due Process of Law (pp. 351–356)', 'proof', 'cooley-1868-law-of-the-land', {'scan': 'atreatiseoncons03coolgoog'}),
+        ('Chapter XI: Unequal and Partial Legislation (pp. 389–396)', 'proof', 'cooley-1868-unequal-legislation', {'scan': 'atreatiseoncons03coolgoog'}),
+    ]),
+    ('pomeroy-constitutional-1868', 'An Introduction to the Constitutional Law of the United States (1868, selections)', 'John Norton Pomeroy', '1868', '', [
+        ('§§ 116–118: Legality of the Amendment Abolishing Slavery (pp. 76–78)', 'proof', 'pomeroy-1868-s116-118', {'scan': 'introductiontoco00pome'}),
+        ('§§ 212–215: The Proposed Second Section of the Fourteenth Amendment and Congressional Suffrage (pp. 134–136)', 'proof', 'pomeroy-1868-s212-215', {'scan': 'introductiontoco00pome'}),
+        ('§§ 231–237: Whom the Bill of Rights Binds, and the Proposed Fourteenth Amendment (pp. 145–151)', 'proof', 'pomeroy-1868-s231-237', {'scan': 'introductiontoco00pome'}),
     ]),
 ]
 
@@ -1761,6 +1780,16 @@ def ocr_suspect(t):
     return False
 
 
+PROOF = 'data/library_proofread'
+
+
+def proof_blocks(ref):
+    """A proofread passage: paragraphs separated by blank lines, '## ' marks a heading. How each text was made (the
+    scans compared, the corrections and the checks) is in PLANS/duet-reconstruction-text.md."""
+    t = open(f'{PROOF}/{ref}.txt', encoding='utf-8').read()
+    return [['h', x[3:].strip()] if x.startswith('## ') else ['p', ' '.join(x.split())] for x in re.split(r'\n\s*\n', t) if x.strip()]
+
+
 def build_collection(bid, title, author, year, corner, items):
     parts, srcs = [], []
     for fmt, src, ref, sel in items:
@@ -1783,6 +1812,10 @@ def build_collection(bid, title, author, year, corner, items):
             if b:
                 parts.append((fmt, b))
                 srcs.append(f"gutenberg.org ({ref.split('/')[-1]})")
+        elif src == 'proof':     # a passage proofread by hand from scans' OCR (data/library_proofread/<ref>.txt)
+            b = proof_blocks(ref)
+            parts.append((fmt, ([['h', sel['loc']]] if sel.get('loc') else []) + b))      # a debate's citation heads it
+            srcs.append(f"archive.org ({sel['scan']}, proofread)")
         elif src == 'ia':        # a passage of an Internet Archive scan's OCR text, corrected by the local model
             b = ia_passage(ref, sel)
             if b:

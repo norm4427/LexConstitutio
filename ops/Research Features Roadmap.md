@@ -39,8 +39,6 @@ Updated Dec 21: items that went live were moved to the done list at the end; eac
     linked to its source passage. Comes after the current abstracts and tags jobs.
 8. **Interpretive-method tags (L, local model).** Mark opinion passages as text, history, structure, precedent,
     consequences; then method over time and by justice on the justice profiles.
-9. **Statute history (L, PC only).** Pilot titles live Dec 21 (earlier versions, compare view, each law's bill, reports
-   and Record). Left: the full Code run on the PC.
 10. **Oral argument analysis.** Live Dec 21 (transcript text, search, analysis OT2004-2026). Left: the vote models still
     use the old extraction.
 11. **Research assistant phase 3.** Kept off (owner, Dec 18); the trial is on branch ask-summary.
@@ -70,7 +68,6 @@ about 35% are West's own editorial material (never usable) and about 7% are fore
    constitutional decisions) from CourtListener bulk data, with citing lists, and the Illinois Constitution with its citing
    decisions. Left: more states, then intermediate appellate courts. static.case.law is off limits (robots.txt); never
    West headnotes or synopses.
-2. **Federal bills and legislative history (M to L, PC only).** Pilot titles live Dec 21. Left: the full Code run.
 3. **More constitutional-law journals (M per wave).** Gap list of 215 journals done; waves 1 to 8 live (57,531
    articles, Dec 22). Left, on the PC: the relevance check on 4,817 waiting articles and citation counts for 6,677. Index
    and link only.
@@ -108,4 +105,6 @@ Administrative Law Expansion backlog (owner, Dec 18).
   most-quoted passages, later treatment); legal analytics (opinion length and citation patterns); clause drafting history,
   clause crosswalk and clause hubs; doctrines on case pages; historical analogue finder; opinion revisions (slip vs
   print); Federal Register, current eCFR and CFR version comparison since 2017; circuit decision watchlist.
+- Statute history for the whole U.S. Code (Dec 22): earlier versions 1994 to 2025 with a compare view, and each amending
+  law's bill, reports and Congressional Record dates; rebuilt quarterly on GitHub Actions.
 - Dropped: a reader error-report form (owner, Dec 11); cross-device sync and email digests (the site has no server or accounts).
