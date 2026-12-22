@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1995-34"]=[{"id":"tourolr-o1897","t":"Free Speech: The Status Of The First Amendment","a":["Martin B Margulies"],"j":"tourolr","v":11,"i":2},{"id":"tourolr-o1901","t":"The Pale Impact Of Recent Case Law on the Ascendancy of the Voting Rights Act","a":["Frank N Schellace"],"j":"tourolr","v":11,"i":2}];

@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1961-11"]=[{"id":"ndaklr-o3045","t":"Court Interpretation When Defendent Is Charged for Two or More Offenses Arising from the Same Act","a":["Miklos L. Lonkai"],"j":"ndaklr","v":37,"i":4}];

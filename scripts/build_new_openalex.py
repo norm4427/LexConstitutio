@@ -65,6 +65,9 @@ NOT_A_PERSON = re.compile(r'\b(Law Review|Law Journal|Law School|School of Law|C
 def flip(n):
     """"Last, First" as "First Last", with what repositories put after or between the names: suffixes go last ("Fallon, Jr.,
     Richard H."), religious orders are kept, degrees and titles are dropped, and an organisation is no author ('')."""
+    if n.isupper() and len(re.sub(r'[^A-Z]', '', n)) > 7:           # "GARTNER, ALAN" -> "Gartner, Alan"
+        n = re.sub(r"[^\W\d_]+(?:[’'](?=S\b))?", lambda m: m.group() if len(m.group()) == 1 or re.fullmatch('II|III|IV', m.group()) else m.group().capitalize(), n)
+        n = re.sub(r'\bMc([a-z])', lambda m: 'Mc' + m.group(1).upper(), n)
     given = re.match(r'^([^,]+), (([A-Z]\.\s?)+)$', n.strip())     # "de la Cruz, J.D.": initials, not a degree
     if given:
         return f'{given.group(2)} {given.group(1)}'
