@@ -5,23 +5,23 @@
    "name": "case",
    "what": "Case pages: header and overview",
    "files": 256,
-   "records": 29116,
+   "records": 29392,
    "address": "data/case/",
-   "bytes": 7996307
+   "bytes": 8093007
   },
   {
    "name": "casex",
    "what": "Case pages: citation data",
    "files": 256,
    "address": "data/casex/",
-   "bytes": 11702524
+   "bytes": 11726746
   },
   {
    "name": "cited",
    "what": "Cases each Supreme Court opinion cites",
    "files": 256,
    "address": "data/cited/",
-   "bytes": 12289185
+   "bytes": 12332067
   },
   {
    "name": "art",
@@ -41,8 +41,8 @@
   {
    "name": "op-r2",
    "what": "Other Supreme Court opinions",
-   "files": 27524,
-   "records": 27524,
+   "files": 27718,
+   "records": 27718,
    "address": "https://opinions.lexconstitutio.com/scotus/op/"
   },
   {
@@ -50,7 +50,7 @@
    "what": "Later decisions citing each case",
    "files": 234,
    "address": "data/citator/",
-   "bytes": 19335018
+   "bytes": 19392364
   },
   {
    "name": "headnotes",
@@ -62,9 +62,9 @@
   {
    "name": "precedents",
    "what": "Precedents",
-   "files": 233,
+   "files": 234,
    "address": "data/precedents/",
-   "bytes": 7256958
+   "bytes": 7268001
   },
   {
    "name": "summaries",
@@ -111,10 +111,10 @@
   {
    "name": "site-search",
    "what": "Site search",
-   "files": 7972,
-   "records": 248050,
+   "files": 7977,
+   "records": 248326,
    "address": "data/sx/",
-   "bytes": 59953580
+   "bytes": 60001553
   },
   {
    "name": "article-words",
@@ -127,10 +127,10 @@
   {
    "name": "assistant",
    "what": "Research assistant passages",
-   "files": 2113,
-   "records": 118808,
+   "files": 2114,
+   "records": 118862,
    "address": "data/rs/",
-   "bytes": 52677096
+   "bytes": 52696902
   },
   {
    "name": "opinion-words",
