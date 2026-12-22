@@ -102,6 +102,11 @@ class Settings(unittest.TestCase):
             n, prov, _, _ = S.st_analyze(st, 'Congress acted under Art. I, § 8, cl. 3 of the United States Constitution.')
             self.assertEqual((n, dict(prov)), (0, {}), st)
 
+    def test_era(self):
+        t = 'The act violates article 4, section 28, of the Constitution of Missouri.'
+        self.assertEqual([list(S.st_analyze('mo', t, y)[1]) for y in ('1914', '1960', None)], [['1875 4.28'], ['4.28'], ['4.28']])
+        self.assertEqual([S.era(s, y) for s, y in (('al', '1950'), ('al', '1890'), ('ak', '1900'), ('fl', '1934'), ('il', '1900'))], ['', '1875', '', '1885', ''])
+
     def test_state_provision_after_federal(self):
         for t in ('the Fourth Amendment to the United States Constitution and Article I, § 6 of the Delaware Constitution',
                   'the Constitution of the United States, as well as Art. 1 § 6 of the Delaware Constitution'):

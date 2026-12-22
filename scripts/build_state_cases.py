@@ -513,7 +513,19 @@ def fix_numerals(text):
     return RX_OCR.sub(lambda m: re.sub('[l1]', 'I', m.group(0)), text)
 
 
-def st_analyze(st, t):
+def era(st, year):
+    """The state's constitution in force when the decision came down, if it was not the current one: '1875' for a Missouri
+    decision of 1914, '' for one decided after the current constitution's first year. An unnamed "Constitution, art. 4,
+    § 28" is that one."""
+    cfg = STATES[st]
+    cur = cfg.get('same') or cfg.get('current')
+    if not year or not cur or int(year) > int(cur):
+        return ''
+    old = [y for y in cfg['years'] if y < cur and int(y) < int(year)]
+    return max(old) if old else ''
+
+
+def st_analyze(st, t, year=None):
     """State-constitution tally: named references (and provisions cited to an unnamed "constitution"), the articles and
     sections they cite ('1970 1.2' = 1970 constitution, art. I, sec. 2; or a label such as 'pt. 1, art. 12' where the state's
     constitution is not numbered by article and section), extra weak signals, and the no-constitutional-question transfer
@@ -526,6 +538,7 @@ def st_analyze(st, t):
         t = fix_numerals(t)
     n = 0
     prov = collections.Counter()
+    old = era(st, year)
 
     def pre(lo, hi):
         y = ry.search(t, max(0, lo), hi)
@@ -575,13 +588,16 @@ def st_analyze(st, t):
                 continue
             a = pm.group(ia).upper()
             a = str(bc().roman(a)) if RX_ROM.match(a) else a
-            if not known_article(st, a) and not pre(h.start(), h.end() + 20):
+            if not old and not known_article(st, a) and not pre(h.start(), h.end() + 20):
                 continue
             prov[f"{pre(h.start(), h.end() + 20)}{a}.{pm.group(isec)}"] += 1
     for p in [p for p in prov if re.search(r'(?:^|\d{4} )§ ', p)]:      # "§ 14" is the "art. 3, § 14" named elsewhere in the opinion
         full = next((q for q in prov if q.endswith('.' + p.split('§ ')[1]) and q[:5].strip().isdigit() == p[:5].strip().isdigit()), None)
         if full:
             prov[full] += prov.pop(p)
+    if old:
+        for p in [p for p in prov if not re.match(r'\d{4} ', p)]:
+            prov[f'{old} {p}'] += prov.pop(p)
     if cfg.get('base', st) in state_court_settings.SERIES:
         for p in [p for p in prov if p.startswith('§ ') and series_article(st, p[2:])]:
             prov[f'{series_article(st, p[2:])}.{p[2:]}'] += prov.pop(p)
@@ -604,7 +620,7 @@ def flag_case(st, r):
     t = op_text(r)
     a = B.analyze(t)
     fed = B.finalize(a)
-    n_st, prov, w_st, neg = st_analyze(st, t)
+    n_st, prov, w_st, neg = st_analyze(st, t, (r.get('date') or '')[:4])
     weak = min(a['w'] + 0.5 * w_st, 2.5)
     st_score = round(n_st + weak, 1)
     yes = fed[0] or (n_st >= 1 and st_score >= B.THRESH) or weak >= 2.5
