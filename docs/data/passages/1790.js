@@ -1,0 +1,1 @@
+window.CASE_PASSAGES=Object.assign(window.CASE_PASSAGES||{},{"scdb/1795-006":{"j":[["The Decree of the Circuit Court affirmed.",0,73,"169"]],"q":[["The general question is, whether the decree of restitution was well awarded.",0,1,133]],"a":"/Paterson, JuJlice"}});
