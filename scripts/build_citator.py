@@ -143,6 +143,9 @@ def site_cites(cases):
     learned, out = us_cites.load(), {}
     for c in cases:
         own = c.get('cit') or ''
+        if c.get('sp'):      # later opinions mean the other case on that page
+            out[c['id']] = []
+            continue
         m = re.match(r'(\d+) U\.S\. (\d+)', own)
         out[c['id']] = [norm_cite(*m.groups())] if m else [x for x in (learned.get(c['id']),) if x]
         m = SCT.match(own)

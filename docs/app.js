@@ -1090,7 +1090,7 @@
       if (token !== routeToken) return;
       caseMap(S);
       const xl = (XA && XA[a.id]) || {};
-      const byCite = new Map(S.cases.filter(c => c.cit).map(c => [c.cit, c]));
+      const byCite = new Map(S.cases.filter(c => c.cit && !c.sp).map(c => [c.cit, c]));
       const cases = new Map();
       for (const m of text.matchAll(/\b(\d{1,3}) U\.\s?S\. (\d{1,4})\b/g)) { const c = byCite.get(`${m[1]} U.S. ${m[2]}`); if (c) cases.set(c.id, c); }
       citedCases(S, text, null).forEach(c => cases.set(c.id, c));
@@ -1341,8 +1341,8 @@
       const m = c.cit.match(/^(\d+) U\.S\. (\d+)$/);
       if (!m) continue;
       const v = +m[1], p = +m[2], k = `usrep${String(v).padStart(3, '0')}${String(p).padStart(3, '0')}`;
-      if (v <= 576) c.pdf = `https://tile.loc.gov/storage-services/service/ll/usrep/usrep${String(v).padStart(3, '0')}/${k}/${k}.pdf`;
-      c.ju = `https://supreme.justia.com/cases/federal/us/${v}/${p}/`;
+      if (v <= 576 && !c.pdf) c.pdf = `https://tile.loc.gov/storage-services/service/ll/usrep/usrep${String(v).padStart(3, '0')}/${k}/${k}.pdf`;
+      if (v < 584 && !c.sp) c.ju = `https://supreme.justia.com/cases/federal/us/${v}/${p}/`;   // Justia files newer cases by docket number; sp: the page is another case's there
     }
     return S;
   }
@@ -1471,6 +1471,19 @@
     if (!caseById || caseByIdOf !== S.cases) { caseById = new Map(S.cases.map(c => [c.id, c])); caseByIdOf = S.cases; }
     return caseById;
   }
+  /* Several decisions can begin on one page of the U.S. Reports (sp: 1 marks the ones a bare citation does not mean).
+     mainCites sends an opinion's citation links to the decision the citation means. */
+  let byPage = null, byPageOf = null;
+  function casesAt(cases, c) {
+    if (byPageOf !== cases) { byPage = new Map(); byPageOf = cases; for (const x of cases) { const k = usCit(x); if (k && !k.includes('_')) byPage.has(k) ? byPage.get(k).push(x) : byPage.set(k, [x]); } }
+    return byPage.get(usCit(c)) || [];
+  }
+  window.lcMainCites = (d, cases, byId) => {
+    for (const o of d.ops) for (const p of o.p) for (const x of p[4] || []) {
+      const k = x[2] === 'c' && byId(x[3]);
+      if (k && k.sp) x[3] = (casesAt(cases, k).find(y => !y.sp) || k).id;
+    }
+  };
   function viewScotus(params) {
     const full = () => withData([['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (S, I) => loadData('case-tags', 'CASE_TAGS').catch(() => ({})).then(CT => renderScotus(S, params, I, CT)));
     // the plain list opens from its first page (data/scotus-first.js, scripts/build_browse.py); the whole list follows for filters and paging
@@ -2100,7 +2113,7 @@
         if (!alive()) return;
         const artById = new Map((articles || []).map(a => [a.id, a]));
         LexTOA.render(el, {
-          d, selfId: c.id, cases: S.cases, caseById: id => caseById.get(id), hashFor, statutes: (window.STATUTES && window.STATUTES.statutes) || [],
+          d: (lcMainCites(d, S.cases, id => caseById.get(id)), d), selfId: c.id, cases: S.cases, caseById: id => caseById.get(id), hashFor, statutes: (window.STATUTES && window.STATUTES.statutes) || [],
           articleById: id => artById.get(id), loadScript: src => loadScriptOnce(src),
           atHref: (oi, at) => { const m = /^op\d+-([pn])(\d+)$/.exec(at); return `#/case/${c.id}?tab=opinion${oi ? '&op=' + oi : ''}${m ? `&${m[1] === 'p' ? 'para' : 'fn'}=${m[2]}` : ''}`; },
           usc: () => loadScriptOnce('app-code.js').then(() => window.LexCode.caseRefs('sc-' + c.id.split('/')[0], c.id))
@@ -2500,6 +2513,7 @@
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a>${pend ? '<span>/</span><a href="#/docket">Current docket</a>' : c.y ? `<span>/</span><a href="${hashFor('scotus', { era: (ERAS.find(e => c.y >= e.from && c.y < e.to) || {}).id })}">${c.y}</a>` : ''}</div>
         <h1>${esc(c.n)}</h1>
         <div class="publine">${bothCits(c) ? esc(bothCits(c)) + ' · ' : ''}${c.dec ? 'Decided ' + esc(fmtDate(c.dec)) : 'October Term ' + esc(c.t)}${c.d && c.d !== 'None' ? ' · No. ' + esc(c.d) : ''}${pend && pend.lower ? ' · from the ' + esc(pend.lower) : ''}</div>
+        ${(X => X.length ? `<p class="case-samepage">Also at ${esc(usCit(c))}: ${X.map(x => `<a href="#/case/${esc(x.id)}">${esc(x.n)}</a>${x.dec && x.dec !== c.dec ? ` (${esc(fmtDate(x.dec))})` : ''}`).join('; ')}</p>` : '')(casesAt(S.cases, c).filter(x => x.id !== c.id))}
         <div class="case-acts"><div id="case-cb" class="cb-case-row"></div><div id="case-cite"></div></div>
         <div id="case-overruled"></div>
         <div id="case-override"></div>
@@ -2775,7 +2789,7 @@
           panel.innerHTML = '<p class="muted-line">Loading the opinion…</p>';
           // A failed bibliography request should not prevent reading the opinion.
           loadScriptOnce('data/op-articles.js').catch(() => {}).then(() => {   // the articles opinions cite (build_article_shortrefs.py)
-            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, caseById: id => caseById.get(id), articles: window.ARTICLE_SUB?.op || [], loadScriptOnce, loadData, citeFor, toaHref: tabHref('authorities') });
+            if (token === routeToken) window.LC_OPINION.show(panel, c, { hashFor, cases: S.cases, caseById: id => caseById.get(id), articles: window.ARTICLE_SUB?.op || [], loadScriptOnce, loadData, citeFor, toaHref: tabHref('authorities') });
           });
         }
       } else if (k === 'authorities') {
@@ -2824,8 +2838,10 @@
       el.innerHTML = `<h2>Merits briefs</h2>${briefTiles(A.briefs)}<p class="attrib">From ${briefSource(A)}. What the briefs cite, and the cases and statutes that matter most: <a href="${esc(tabHref('authorities'))}" data-goto-tab="authorities" style="color:var(--accent)">Authorities →</a></p>`;
       el.querySelector('[data-goto-tab]').addEventListener('click', e => { e.preventDefault(); app.querySelector('.case-tabs [data-tab="authorities"]').click(); window.scrollTo({ top: 0 }); });
     }).catch(() => {});
-    if (c.s === 1) {   // listed from the Supreme Court Database only; Oyez has no record of it
-      document.getElementById('case-live').innerHTML = `<p class="muted-line">This case is listed from the <a href="http://scdb.wustl.edu/" target="_blank" rel="noopener">Supreme Court Database</a> (Spaeth et al.), which records its name, citation, date and votes. No summary is available; read the opinion ${c.pdf ? 'in the <i>United States Reports</i> (Library of Congress) or ' : ''}on Justia.</p>`;
+    if (c.s === 1) {   // not in Oyez: listed from the Supreme Court Database or, for the newest Terms, the Court's own list of opinions
+      const scdb = '<a href="http://scdb.wustl.edu/" target="_blank" rel="noopener">Supreme Court Database</a> (Spaeth et al.)';
+      const where = [c.pdf && `<a href="${esc(c.pdf)}" target="_blank" rel="noopener">in the ${/supremecourt\.gov/.test(c.pdf) ? 'Court’s PDF' : '<i>United States Reports</i>'}</a>`, c.ju && `<a href="${esc(c.ju)}" target="_blank" rel="noopener">on Justia</a>`].filter(Boolean).join(' or ');
+      document.getElementById('case-live').innerHTML = `<p class="muted-line">${c.eq ? 'The judgment below was affirmed by an equally divided Court, which sets no precedent. ' : ''}This case is listed from ${/^scdb\//.test(c.id) ? 'the ' + scdb + ', which records its name, citation, date and votes' : 'the <a href="https://www.supremecourt.gov/opinions/opinions.aspx" target="_blank" rel="noopener">Supreme Court’s own list of opinions</a>'}. ${c.h ? '' : 'No summary is available. '}${where ? `Read the opinion ${where}.` : ''}</p>`;
       headnotes(document.getElementById('case-live'), c);
       courtWords(document.getElementById('case-live'), c);
       aiBrief(document.getElementById('case-live'), c);

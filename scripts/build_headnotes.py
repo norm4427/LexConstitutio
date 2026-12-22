@@ -108,7 +108,7 @@ def main():
     by_scdb = {c['id'][5:]: c for c in S if c['id'].startswith('scdb/')}
     by_cit = {}
     for c in S:
-        if c.get('cit'):
+        if c.get('cit') and not c.get('sp'):
             by_cit.setdefault(c['cit'], c)
     summ = {}
     for f in glob.glob('data/raw/oyez/cases/*.json'):

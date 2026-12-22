@@ -99,6 +99,7 @@
   }
 
   function Reader(panel, c, d, ctx) {
+    if (ctx.cases && window.lcMainCites) lcMainCites(d, ctx.cases, ctx.caseById);
     const caseOf = id => ctx.caseById(id);
     const artById = (() => { let m = null; return id => { if (!m) m = new Map((ctx.articles || []).map(a => [a.id, a])); return m.get(id); }; })();
     const hashFor = ctx.hashFor;

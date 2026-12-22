@@ -77,7 +77,7 @@ K = load_js('docs/data/docket.js')
 CASES = [c for c in S['cases']]
 by_us, by_sct, by_vol = {}, {}, collections.defaultdict(list)
 for c in CASES:
-    for cit in (c.get('cit'), c.get('citUS')):
+    for cit in () if c.get('sp') else (c.get('cit'), c.get('citUS')):
         m = re.match(r'^(\d+) (U\.S\.|S\. Ct\.) (\d+|_+)$', cit or '')
         if not m:
             continue

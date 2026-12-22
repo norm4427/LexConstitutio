@@ -189,7 +189,7 @@ def fetch_cites():
         if (c['id'] in imp and len(imp[c['id']]) == 3) or (c.get('dec') or '') < SINCE:
             continue
         x = by_scdb.get(c['id'][5:]) if c['id'].startswith('scdb/') else None
-        x = x or by_us.get(c.get('cit') or '')
+        x = x or (None if c.get('sp') else by_us.get(c.get('cit') or ''))
         if not x:
             hits = [y for y in by_dk.get((c.get('d') or '').strip().lower(), []) if y.get('date') == c.get('dec')]
             x = hits[0] if len(hits) == 1 else None

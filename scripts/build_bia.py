@@ -367,7 +367,7 @@ def supreme():
     d = json.loads(s[s.index('=') + 1:].strip().rstrip(';'))
     cases = {}
     for c in (d['cases'] if isinstance(d, dict) else d):
-        if c.get('cit'):
+        if c.get('cit') and not c.get('sp'):
             cases.setdefault(c['cit'], c['id'])
     return cases
 

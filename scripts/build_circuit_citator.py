@@ -451,7 +451,7 @@ def build(args):
     S, _ = json.JSONDecoder().raw_decode(s[s.index('=') + 1:])
     for c in S['cases']:
         sc[c['id']] = c
-        if c.get('cit'):
+        if c.get('cit') and not c.get('sp'):
             usc[re.sub(r'\s+', ' ', c['cit']).strip()] = c['id']
     by_vol = vol_index(cites)
     appeal = appeal_of(ents)

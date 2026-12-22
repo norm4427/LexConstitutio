@@ -275,6 +275,8 @@ mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: in
 .article .byline a:hover { color: var(--accent); border-color: var(--accent); }
 .article .publine { color: var(--ink-3); font-size: 14.5px; margin-bottom: 28px; }
 .article .publine a { color: var(--accent); font-weight: 600; }
+.article .case-samepage { color: var(--ink-3); font-size: 13.5px; margin: 6px 0 20px; }
+.article .case-samepage a { color: var(--accent); }
 .article h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); margin: 34px 0 12px; font-weight: 700; }
 .abstract { font: 400 19px/1.65 var(--serif); color: var(--ink); }
 .abstract::first-letter { font-size: 3.1em; float: left; line-height: .9; padding: 6px 8px 0 0; color: var(--accent); }

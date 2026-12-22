@@ -201,7 +201,7 @@ def main():
     S = load_js(os.path.join(DATA, 'scotus.js'))['cases']
     by_cit = {}
     for c in S:
-        if c.get('cit'):
+        if c.get('cit') and not c.get('sp'):
             by_cit.setdefault(c['cit'], []).append(c)
     groups, bad = [], 0
     for g, question, cases in Q:

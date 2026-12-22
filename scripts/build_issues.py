@@ -17,6 +17,9 @@ def main():
     ids = L.site_ids(d)
     first = d.drop_duplicates('caseId')
     iss, area = L.codebook('issue'), L.codebook('issueArea')
+    if not iss:   # the codebook isn't cached here (cloud): the labels already published
+        old = L.load_js('issues')
+        iss, area = old['i'], old['a']
     out, used, usedA = {}, set(), set()
     for r in first.itertuples():
         sid = ids.get(r.caseId)

@@ -9,8 +9,10 @@ Cases the database misses (chiefly terms decided after the release) are filled f
 opinion PDF ("ROBERTS, C. J., delivered the opinion of the Court, in which ... joined. KAGAN, J., filed a dissenting opinion ..."),
 using the term's membership from the database; PDFs and their text are cached in data/raw/slip/.
 Run from the repo root:  python scripts/build_votes.py
+With --splice only the database's records are replaced and the others stay as they are in votes.js (for a machine without the
+PDF and Oyez caches; run it after add_scdb_cases.py adds cases).
 """
-import csv, json, os, re, subprocess, time, unicodedata, urllib.request
+import csv, json, os, re, subprocess, sys, time, unicodedata, urllib.request
 
 fold = lambda s: "".join(ch for ch in unicodedata.normalize("NFD", s) if not unicodedata.combining(ch))
 
@@ -122,13 +124,55 @@ def dk_norm(d):
     return f'{m.group(1)}-orig' if m else re.sub(r'^no\.\s*', '', d)
 
 
+def justice_map():
+    """SCDB justice code -> [full name, justice page id], from docs/data/justices.js."""
+    if not os.path.exists('docs/data/justices.js'):
+        return {}
+    js = open('docs/data/justices.js', encoding='utf-8').read(); J = json.loads(js[js.index('=') + 1:].rstrip().rstrip(';'))
+    full = {j['id']: j['name'] for j in J['justices']}
+    return {code: [full[jid], jid] for code, jid in J['byCode'].items()}
+
+
+def splice(new, codes, own):
+    """Put the database's records into the published votes.js. A record there with a fifth element came from elsewhere and stays
+    unless the database has the case; one without, which the database no longer gives that case, was another case's and goes."""
+    p = 'docs/data/votes.js'
+    s = open(p, encoding='utf-8').read()
+    V = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
+    jmap, at = justice_map(), {}
+    for i, j in enumerate(V['j']):       # a Justice listed twice (White as Associate and as Chief Justice) counts as one
+        at.setdefault(tuple(j), i)
+    first = [at[tuple(j)] for j in V['j']]
+    to = {}
+    for i, code in enumerate(codes):
+        j = jmap.get(code, [display(code), ''])
+        if tuple(j) not in at:
+            at[tuple(j)] = len(V['j']); V['j'].append(j)
+        to[i] = at[tuple(j)]
+    n = {'added': 0, 'changed': 0, 'dropped': 0}
+    for cid, r in new.items():
+        r = r[:2] + [[[to[i], f] for i, f in side] for side in r[2:4]] + ([0, sorted(to[i] for i in r[5])] if len(r) > 5 else [])
+        old = V['c'].get(cid)
+        one = lambda i: first[i] if i < len(first) else i
+        key = lambda x: [x[0], x[1]] + [sorted([one(i), f] for i, f in side) for side in x[2:4]] + [sorted(map(one, y)) if isinstance(y, list) else y for y in x[4:]]
+        if cid in HAND or old and (cid not in own or key(old) == key(r)):
+            continue
+        n['changed' if old else 'added'] += 1
+        if old:
+            print('  changed', cid, old[:2], '->', r[:2])
+        V['c'][cid] = r
+    for cid in [c for c, r in V['c'].items() if len(r) == 4 and c not in new and c in own]:
+        print('  dropped', cid)
+        del V['c'][cid]; n['dropped'] += 1
+    open(p, 'w', encoding='utf-8').write('window.VOTES=' + json.dumps(V, separators=(',', ':'), ensure_ascii=False) + ';')
+    print(n, len(V['c']), 'cases with votes')
+
+
 def main():
     s = open('docs/data/scotus.js', encoding='utf-8').read()
     cases = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['cases']
-    by_cite, by_docket = {}, {}
+    by_docket = {}
     for c in cases:
-        if c.get('cit') and '___' not in c['cit']:
-            by_cite.setdefault(c['cit'], []).append(c['id'])
         if c.get('d') and c.get('t'):
             by_docket[(str(c['t']), dk_norm(c['d']))] = c['id']
 
@@ -166,15 +210,14 @@ def main():
             return None
         return [int(r0['majVotes']), int(r0['minVotes'] or 0), maj, mino]
 
+    # each row to its own case (scdb_lib.match: two decisions can share a page or a docket number)
+    import scdb_lib
+    mine = scdb_lib.site_ids(scdb_lib.load_votes())
     for cid, rs in rows.items():
-        r0 = rs[0]
-        targets = by_cite.get(r0['usCite'].strip()) or []
-        if not targets:
-            t = by_docket.get((r0['term'], dk_norm(r0['docket'])))
-            targets = [t] if t else []
-        rec = record(rs) if targets else None
-        for t in targets if rec else []:
-            out.setdefault(t, rec)
+        rec = record(rs) if cid in mine else None
+        if rec:
+            out[mine[cid]] = rec
+    taken = set(mine.values())
     # the docket-organized files list every docket of a consolidated case, so cases filed under a non-lead docket match too
     by_docket_rows = {}
     for f in DOCKET_FILES:
@@ -184,14 +227,25 @@ def main():
     from_docket = 0
     for did, rs in by_docket_rows.items():
         t = by_docket.get((rs[0]['term'], dk_norm(rs[0]['docket'])))
-        if t and t not in out:
+        if t and t not in out and t not in taken:
             rec = record(rs)
             if rec:
                 out[t] = rec; from_docket += 1
     print(f'matched by docket: {from_docket}')
+    # a companion case the site lists apart (Alberts v. California, decided with Roth v. United States) has its lead case's record
+    lead = {}
+    for cid, rs in rows.items():
+        for cit in {rs[0]['usCite'].strip(), rs[0]['sctCite'].strip()} - {''}:
+            lead.setdefault(cit, []).append(cid)
+    for c in cases:
+        L = lead.get(c.get('cit') or '', [])
+        if c['id'] not in taken and c['id'] not in out and len(L) == 1 and mine.get(L[0]) in out:
+            out[c['id']] = out[mine[L[0]]]
     for cid, rs in by_docket_rows.items():
         for r in rs:
             rows.setdefault('d:' + cid, []).append(r)   # so later-term rosters include every justice
+    if '--splice' in sys.argv:
+        return splice(out, names, taken)
     # ---- fill gaps from opinion PDFs
     terms, term_codes = roster_by_term(rows, idx)
     latest = max(terms, key=int)
@@ -269,11 +323,7 @@ def main():
                     [[idx[k], writers.get(k, 0)] for k in min_codes], 1]   # 5th element 1: from the Court's opinion or order
     print(f'{len(HAND)} lineups hand-checked')
     # justices as [full name, justice page id] (from build_justices.py), falling back to the surname
-    jmap = {}
-    if os.path.exists('docs/data/justices.js'):
-        js = open('docs/data/justices.js', encoding='utf-8').read(); J = json.loads(js[js.index('=') + 1:].rstrip().rstrip(';'))
-        full = {j['id']: j['name'] for j in J['justices']}
-        jmap = {code: [full[jid], jid] for code, jid in J['byCode'].items()}
+    jmap = justice_map()
     names = [jmap.get(code, [display(code), '']) for code in names]
     data = {'src': 'Supreme Court Database, Version 2026 Release 01 and Legacy 07 (Spaeth et al.); lineups from the Court opinions for later cases', 'j': names, 'c': out}
     open('docs/data/votes.js', 'w', encoding='utf-8').write('window.VOTES=' + json.dumps(data, separators=(',', ':'), ensure_ascii=False) + ';')

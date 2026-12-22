@@ -41,7 +41,7 @@
     for (const e of ix.n) {
       const [id, name] = e;
       byId.set(id, e);
-      for (const cit of [e[2], e[7]]) if (cit) {   // 142 S. Ct. 2228 and 597 U.S. 215
+      for (const cit of e[8] ? [] : [e[2], e[7]]) if (cit) {   // 142 S. Ct. 2228 and 597 U.S. 215; e[8]: its citation alone means another case on the page
         byCite.set(cit.replace(/\s+/g, ' '), e);
         const m = /^(\d+) U\.S\. (\d+)$/.exec(cit);
         if (m) { const v = +m[1]; if (!vol.has(v)) vol.set(v, []); vol.get(v).push([+m[2], e]); }

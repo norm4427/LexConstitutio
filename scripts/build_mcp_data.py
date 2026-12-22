@@ -80,10 +80,11 @@ def main():
     ci = load_js(f'{SRC}/caseindex.js')
     rows = sorted(ci['n'], key=lambda r: (-(r[5] or 0), -(r[3] or 0), r[0]))   # by impact, highest first
     terms = collections.defaultdict(lambda: collections.defaultdict(list))
-    for i, (cid, name, cit, year, vote, impact, _) in enumerate(rows):
+    for i, r in enumerate(rows):
+        cid, name = r[:2]
         keys = set(words(name))
-        ck = cite_key(cit)
-        if ck:
+        ck = cite_key(r[7] if len(r) > 7 and r[7] else r[2])   # the U.S. cite when the case is listed by its S. Ct. one
+        if ck and not (len(r) > 8 and r[8]):   # r[8]: another case on the page, which the cite alone does not mean
             keys.add(ck)
         dk = docket(cid)
         if dk:

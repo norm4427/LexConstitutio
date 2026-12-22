@@ -106,7 +106,7 @@ def load_sc():
     cases = b.load_js('docs/data/scotus.js', 'cases')
     cit = collections.defaultdict(list)
     for c in cases:
-        if c.get('cit'):
+        if c.get('cit') and not c.get('sp'):
             cit[b.norm_cite(c['cit'])].append(c['id'])
     _SC['by_cit'] = {k: v[0] for k, v in cit.items() if len(v) == 1 and not k.startswith('___') and re.match(r'^\d{1,3} (?:U\.S\.|S\. Ct\.) \d{1,4}$', k)}
     _SC['con'] = {c['id'] for c in cases if c.get('con')}

@@ -498,6 +498,33 @@ def fill_links(cases, siblings):
     print(f'from the case decided with them (same decision date, docket listed under the same SCDB caseId): {sib}')
 
 
+def known_fixes(cases):
+    """Apply data/cite_fixes.json (citations and decision dates recorded wrongly at the source), with the links that followed from them."""
+    F = json.load(open('data/cite_fixes.json', encoding='utf-8'))
+    fixes, n = F['cit'], 0
+    for c in cases:
+        if c['id'] in F['dec']:
+            c['dec'] = F['dec'][c['id']]
+            c['y'] = int(c['dec'][:4])
+        for k, v in F.get('set', {}).get(c['id'], {}).items():      # a record corrected by hand; null takes the field away
+            if v is None:
+                c.pop(k, None)
+            else:
+                c[k] = v
+        was, now = fixes.get(c['id'], (None, None))
+        if not now or c.get('cit') == now or (c.get('cit') or '') != was:
+            continue
+        v, pg = map(int, re.match(r'(\d+) U\.S\. (\d+)', now).groups())
+        k = f'usrep{v:03d}{pg:03d}'
+        c['cit'] = now
+        if 'tile.loc.gov' in (c.get('pdf') or ''):
+            c['pdf'] = f'https://tile.loc.gov/storage-services/service/ll/usrep/usrep{v:03d}/{k}/{k}.pdf'
+        if c.get('ju'):
+            c['ju'] = f'https://supreme.justia.com/cases/federal/us/{v}/{pg}/'
+        n += 1
+    return n
+
+
 def main():
     found, groups = {}, {}
     for f in FILES:
@@ -511,6 +538,7 @@ def main():
     path = 'docs/data/scotus.js'
     s = open(path, encoding='utf-8').read()
     data = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
+    print(f"known wrong citations corrected: {known_fixes(data['cases'])}")
     us_n = sct_n = left = 0
     for c in data['cases']:
         cit = c.get('cit') or ''

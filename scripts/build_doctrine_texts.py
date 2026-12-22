@@ -108,7 +108,7 @@ S = load('scotus')['cases']
 byId = {c['id']: c for c in S}
 byCit = {}
 for c in S:
-    if c.get('cit'): byCit.setdefault(c['cit'], c['id'])
+    if c.get('cit') and not c.get('sp'): byCit.setdefault(c['cit'], c['id'])
 OPIX = load('op-index')
 LOCAL_OPS = set(OPIX['ids'])
 

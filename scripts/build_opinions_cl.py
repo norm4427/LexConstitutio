@@ -119,8 +119,9 @@ def first_page(xml):
     return int(m.group(1)) if m else 10 ** 6
 
 
-def pick(c, cands, ops):
-    """The record that is this case, or (None, reason)."""
+def pick(c, cands, ops, rivals=()):
+    """The record that is this case, or (None, reason). rivals: the site's other cases that begin on the same page, whose own
+    record this one must not be (Christy v. Young and Christy v. Findley, 55 U.S. 296)."""
     have = [x for x in cands if ops.get(x['id'])]
     if not cands:
         return None, 'no record with this cite'
@@ -129,6 +130,8 @@ def pick(c, cands, ops):
     w, year = words(c['n']), int(str(c.get('dec') or c.get('y') or '0')[:4] or 0)
     size = lambda x: sum(len(next(iter(o['tx'].values()), '')) for o in ops[x['id']])  # noqa: E731
     good = [x for x in have if w & words(x['name'] + ' ' + x['full']) and abs(int(x['date'][:4] or 0) - year) <= 1]
+    shared = lambda n, x: len(words(n) & words(x['name'] + ' ' + x['full']))  # noqa: E731
+    good = [x for x in good if all(shared(o['n'], x) < shared(c['n'], x) for o in rivals)]
     if not good:
         return None, 'names or years differ'
     good.sort(key=lambda x: (len(w & words(x['name'] + ' ' + x['full'])), size(x)), reverse=True)
@@ -146,6 +149,10 @@ def do_build():
     have = set(ix['ids']) | set(ix['r2'])
     want = [c for c in b.load_js('docs/data/scotus.js', 'cases') if c['id'] not in have and US.match(c.get('cit') or '')]
     cites = {c['cit'] for c in want}
+    page = collections.defaultdict(list)
+    for c in b.load_js('docs/data/scotus.js', 'cases'):
+        if c.get('cit') in cites:
+            page[c['cit']].append(c)
     with open(RAW + '/clusters.json', encoding='utf-8') as f:
         cl = {x['id']: x for x in json.load(f) if cites & set(x['cites'])}
     by, ops = collections.defaultdict(list), collections.defaultdict(list)
@@ -166,7 +173,7 @@ def do_build():
     lk, out, why, built, chars = b.Linker(), 'data/raw/op_r2', collections.Counter(), [], 0
     os.makedirs(out, exist_ok=True)
     for c in want:
-        x, reason = pick(c, by[c['cit']], ops)
+        x, reason = pick(c, by[c['cit']], ops, [o for o in page[c['cit']] if o['id'] != c['id']])
         if not x:
             why[reason] += 1
             continue
@@ -204,6 +211,10 @@ def do_build():
     log('built', len(built), 'of', len(want), f'({chars / 1e6:.0f} MB);', 'left:', dict(why.most_common()))
 
 
+# Georgia v. Brailsford (1792 and 1793): the scan misreads a word in most lines, too many for the check above
+POOR_SCAN = {'scdb/1792-003', 'scdb/1793-003'}
+
+
 def hold_unreadable(out, built):
     """Read the long s of the 1790s (long_s.py), then leave out an opinion in which the scan of a page can't be read."""
     import subprocess
@@ -215,6 +226,9 @@ def hold_unreadable(out, built):
         if any('.p[' in loc and r['garbled'] and r['marks'].get('scan marks', 0) >= 5 for _, _, loc, r, _ in tc._file(path)[2]):
             os.remove(path)
             held.append(i)
+    for i in set(built) & POOR_SCAN:
+        os.remove(f"{out}/{i.replace('/', '_')}.js")
+        held.append(i)
     log('left out,', len(held), 'with unreadable pages:', ', '.join(held))
     return [i for i in built if i not in held]
 
