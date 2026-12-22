@@ -731,6 +731,7 @@
           ${chips.length ? '<div id="review-bar"></div>' : ''}
           ${slice.length ? `<div class="cards">${slice.map(a => card(a, hasQ ? pq : null)).join('')}</div>` : `<div class="empty"><h3>No articles found</h3><p>Try fewer keywords or remove a filter.</p></div>`}
           ${pager(results.length, page, 'search')}
+          ${hasQ ? `<p class="muted-line" style="font-size:14px;margin-top:14px">Looking for a phrase inside an article? <a href="${hashFor('search', { q: st.q, type: 'arttext' })}">Search the full texts whose license allows it</a>.</p>` : ''}
         </div>
       </div></div>`;
 
@@ -1632,7 +1633,7 @@
   function mountOpinionAssignments(el, K, today) {
     if (!el || !K || !K.sittings || !K.sittings.length) return;
     el.innerHTML = `<div class="section-head"><div><h2 style="font-size:26px">Who may be writing each opinion</h2><p>Per-sitting tally of decided majority authors and justices with no majority opinion from that sitting yet.</p></div></div><div class="loading" role="status"><span class="spinner"></span> Checking decided cases and votes…</div>`;
-    Promise.all([loadData('scotus', 'SCOTUS'), loadData('votes', 'VOTES'), loadData('justices', 'JUSTICES')]).then(([S, V, J]) => {
+    Promise.all([caseNames(), loadData('votes', 'VOTES'), loadData('justices', 'JUSTICES')]).then(([S, V, J]) => {
       if (!el.isConnected) return;
       const byDkPending = new Map((K.cases || []).map(e => [e.d, e]));
       const byDkDecided = new Map((S.cases || []).filter(c => String(c.t) === String(K.term) && c.d).map(c => [c.d, c]));
@@ -1759,7 +1760,7 @@
   function viewCase(id, params, fullList) {
     if (!window.SCOTUS && !fullList) return viewCaseLite(id, params);
     const full = window.SCOTUS && window.DOCKET && window.CASE_IMPACT;
-    withData([['scotus', 'SCOTUS'], ['docket', 'DOCKET'], ['case_impact', 'CASE_IMPACT']], (S, K, I) => {
+    withData([window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['docket', 'DOCKET'], ['case_impact', 'CASE_IMPACT']], (S, K, I) => {
       // the Authorities index is optional: the case page renders without it
       const tk = routeToken;
       Promise.all([loadData('auth-index', 'AUTH_INDEX').catch(() => null), loadData('parties-index', 'PARTIES_INDEX').catch(() => null), loadData('op-index', 'OPINION_INDEX').catch(() => null)])
@@ -2204,7 +2205,7 @@
   const OV_DOT = { r: ['Overruled', 'Overruled by a later Supreme Court decision'], p: ['Overruled in part', 'Overruled in part by a later Supreme Court decision'], d: ['Repudiated, not expressly overruled', 'Later decisions repudiated or abandoned it without expressly overruling it'] };
   const ovDot = k => `<span class="lcf lcf-${k}" role="img" tabindex="0" aria-label="${esc(OV_DOT[k][0])}" title="${esc(OV_DOT[k][1])}"></span>`;
   function viewIssue(key, params) {   // lists of cases by Supreme Court Database issue (chips on case pages; app-citator.js)
-    withData([['issues', 'ISSUES'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (ISS, S, I) => {
+    withData([['issues', 'ISSUES'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (ISS, S, I) => {
       caseMap(S);
       if (window.LexCitator) LexCitator.renderIssue(app, key, params, S, I, ISS, caseById); else viewNotFound();
     });
@@ -2284,7 +2285,7 @@
       <p class="attrib" style="margin-top:28px">Portraits from Wikimedia Commons (credited on each justice's page). Names and dates from Wikipedia's list of justices.</p>
     </div></div>`;
   }
-  function viewJustice(id) { withData([['justices', 'JUSTICES'], ['votes', 'VOTES'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (J, V, S, I) => renderJustice(J, V, S, I, id)); }
+  function viewJustice(id) { withData([['justices', 'JUSTICES'], ['votes', 'VOTES'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (J, V, S, I) => renderJustice(J, V, S, I, id)); }
   /* appointment, education and career facts (scripts/justices_facts.py: Federal Judicial Center and senate.gov) */
   function apptLine(r) {
     const bits = [r.recess ? `recess appointment ${fmtDate(r.recess)}` : '', r.nom ? `nominated ${fmtDate(r.nom)}` : '',
@@ -3646,7 +3647,7 @@
     education: 'Education', health: 'Health', tech: 'Technology & Communications', ip: 'Intellectual Property' };
   const statTagName = t => STAT_TAGS[t] || topicById[t]?.name || t;
   function viewStatutes(id, params) {
-    withData([['statutes', 'STATUTES'], ['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT']], (ST, S, I) => {
+    withData([['statutes', 'STATUTES'], id || window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (ST, S, I) => {
       caseMap(S);
       if (id) return renderStatutePage(ST, decodeURIComponent(id), I, params);
       renderStatuteIndex(ST, params);
@@ -5594,7 +5595,7 @@
     const seg = path.split('/');
     if (seg[0] === 'article' && MOVED_ARTICLES[seg[1]]) { location.replace('#/article/' + MOVED_ARTICLES[seg[1]]); return; }
     routeToken++;
-    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', 'research-guides': 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
+    const navKey = { docket: 'scotus', emergency: 'scotus', arguments: 'scotus', petitions: 'scotus', forecasts: 'scotus', justices: 'scotus', justice: 'scotus', stats: 'scotus', overruled: 'scotus', advocates: 'scotus', advocate: 'scotus', amici: 'scotus', amicus: 'scotus', network: 'scotus', analytics: 'scotus', scholarship: 'search', check: 'tools', finder: 'tools', ask: 'tools', pages: 'tools', 'state-courts': 'scotus', 'state-court': 'scotus', 'federal-claims': 'scotus', 'state-constitution': 'code', following: 'saved', circuits: 'scotus', circuit: 'scotus', splits: 'scotus', split: 'scotus', statutes: 'code', act: 'code', acts: 'code', 'state-law': 'code', 'state-laws': 'code', historic: 'corner', executive: 'corner', states: 'code', incorporation: 'corner', words: 'corner', analogues: 'corner', rights: 'quiz', data: 'tools', impact: 'search', library: 'corner', doctrine: 'quiz', doctrines: 'quiz', guide: 'quiz', 'research-guides': 'quiz', syllabi: 'quiz', 'class-syllabi': 'quiz', learn: 'quiz', case: 'scotus', article: 'search', author: 'search', topics: 'search', journals: 'search', book: 'search', books: 'search', 'working-papers': 'search', notes: 'saved', casebooks: 'saved', write: 'tools' }[seg[0] === 'library' && (seg[1] === 'court' || COURT_ORDER.includes(seg[2])) ? 'docket' : seg[0] === 'search' && params.get('type') === 'mention' ? 'finder' : seg[0]] || seg[0] || 'home';
     document.querySelectorAll('.topbar a[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
     syncNavCurrent(location.hash || '#/', navKey);
     document.querySelectorAll('audio').forEach(a => a.pause());
@@ -5683,6 +5684,7 @@
         return;
       }
       case 'state-courts': case 'state-court': { const tk = routeToken; loadScriptOnce('app-state-courts.js').then(() => { if (tk === routeToken) window.LexStateCourts.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'federal-claims': { const tk = routeToken; loadScriptOnce('app-agency-text.js').then(() => { if (tk === routeToken) window.LexFederalClaims(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'docket': viewDocket(params); break;
       case 'petitions': { const tk = routeToken; loadScriptOnce('app-petitions.js').then(() => { if (tk === routeToken) window.LexPetitions.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'arguments': { const tk = routeToken; loadScriptOnce('app-argument.js').then(() => { if (tk === routeToken) window.LexArgument.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }

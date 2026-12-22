@@ -23,7 +23,7 @@ Project's documented bulk-data host). Only the opinions are used: CourtListener'
 not read, so no reporter's or West editorial material reaches the site. Ids are CourtListener cluster ids. Run from the
 repo root.
 """
-import argparse, collections, glob, gzip, json, os, random, re, sys, time
+import argparse, collections, glob, gzip, html, json, os, random, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -721,16 +721,20 @@ def do_shards(st, force=False):
     """Reader shards with build_circuits' CourtListener opinion parser; the lead opinion's author goes to meta.json for the index."""
     B = bc()
     lk = B.get_linker()
-    flags = load_flags(st)
+    cases, flags, _ = merge_twins(load_cases(st), load_flags(st))        # one file per decision the index lists, under its id there
+    want = {str(r.get('text_from') or r['id']): r for r in cases if (flags.get(str(r['id'])) or [0])[0]}
+    del cases
     meta_p = os.path.join(ROOT, st, 'meta.json')
     meta = json.load(open(meta_p, encoding='utf-8')) if os.path.exists(meta_p) else {}
     n = nbytes = skipped = 0
     for path in case_files(st):
         for r in read_cases(path):
-            cid = str(r['id'])
-            if not (flags.get(cid) or [0])[0]:
+            kept = want.get(str(r['id']))
+            if not kept:
                 continue
-            year = (r.get('date') or '0000')[:4]
+            cid = str(kept['id'])
+            r['cite'] = kept.get('cite') or ''
+            year = (kept.get('date') or '0000')[:4]
             out = shard_path(st, year, cid)
             if os.path.exists(out) and cid in meta and not force:
                 continue
@@ -838,7 +842,8 @@ def merge_twins(cases, flags):
     ("90263" and "90263 Rel"), or the same reporter page in two scans. Two records are one decision when they share the
     date and the full case name and also a reporter citation or a docket number, or when one has no citation and no
     docket number disagrees. The record
-    with a citation (then more opinion text) is kept; the other's citation links and constitutional flag move to it."""
+    with a citation (then more opinion text) is kept; the other's citation links and constitutional flag move to it, and
+    then its opinions too (`text_from`)."""
     groups = collections.defaultdict(list)
     for r in cases:
         groups[(r.get('date') or '', _name_key(r.get('name')))].append(r)
@@ -871,6 +876,8 @@ def merge_twins(cases, flags):
         ft, fk = flags.get(t), flags.get(k)
         if ft and ft[0] and not (fk and fk[0]):
             flags[k] = ft
+            byid[k]['text_from'] = t          # its record is the one with the constitutional text (often the dissent too)
+            byid[k]['ops'] = byid[t]['ops']
     out = []
     for r in cases:
         if str(r['id']) in twin:
@@ -884,6 +891,25 @@ def merge_twins(cases, flags):
             r['to'] = to
         out.append(r)
     return out, flags, len(twin)
+
+
+def docket_label(d):
+    """A docket number short enough for a card: repeats dropped, cut between numbers, and no text that isn't a number
+    (a few old records hold a headnote there)."""
+    d = html.unescape(d or '').replace('No. ', '').replace('Nos. ', '')
+    if '|' in d:
+        ps = []
+        for p in (x.strip() for x in d.split('|')):
+            if p and not re.match(r'Case \d', p) and not any(q.endswith(p) for q in ps):
+                ps.append(p)
+        d = ', '.join(ps)
+    d = d.strip()
+    if re.search(r'\b(?:of|the|to|in|a|is|was) [a-z]{3,}\b.*\b[a-z]{3,}\b|SUPREME COURT OF|&?emdash', d) or not re.search(r'\d', d):
+        return ''
+    if len(d) <= 40:
+        return d
+    cut = max(d.rfind(s, 0, 38) for s in (', ', '; ', ' & '))
+    return (d[:cut] if cut > 4 else d[:38].rsplit(' ', 1)[0]).rstrip(' ,;') + ' …'
 
 
 def do_index(st):
@@ -921,7 +947,7 @@ def do_index(st):
         if 'majority' in ops and any(str(o.get('per_curiam')).lower() in ('t', 'true', '1') for o in r['ops']):
             ops[ops.index('majority')] = 'percuriam'
         cb = cited_by.get(cid) or collections.Counter()
-        e = {'i': cid, 'n': short_name(r['name']), 'c': r.get('cite') or '', 'd': r.get('date') or '', 'no': (r.get('docket') or '').replace('No. ', '').replace('Nos. ', '')[:40],
+        e = {'i': cid, 'n': short_name(r['name']), 'c': r.get('cite') or '', 'd': r.get('date') or '', 'no': docket_label(r.get('docket')),
              'a': (smeta.get(cid) or {}).get('a') or author_of(r, '', cfg), 'op': ops}
         if r.get('crt'):
             e['x'] = cfg['sub'][r['crt']]

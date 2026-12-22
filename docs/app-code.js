@@ -463,27 +463,27 @@
         if (!S[st] || !S[st].cx) continue;
         const pre = '^(?:' + CX[st] + ')\\s*const(?:itution|\\.)?,?\\s*', ss = '\\s*,?\\s*(?:§+|sec(?:tion|\\.)?)\\s*';
         const A = '([ivxl]+|\\d{1,2})', SEC = '(\\d{1,3}(?:\\.\\d{1,2})?[a-z]?)';
-        if (st === 'ky') { d = new RegExp(pre + '(?:§+|sec(?:tion|\\.)?)\\s*(\\d{1,3}[a-z]?)' + sb, 'i').exec(v); if (d) return secHref('kycons', d[1].toUpperCase(), (d[2].match(/\\w+/g) || []).join('/')); continue; }
+        if (st === 'ky') { d = new RegExp(pre + '(?:§+|sec(?:tion|\\.)?)\\s*(\\d{1,3}[a-z]?)' + sb, 'i').exec(v); if (d) return secHref('kycons', d[1].toUpperCase(), (d[2].match(/\w+/g) || []).join('/')); continue; }
         if (st === 'ma') {
           d = new RegExp(pre + 'pt\\.?\\s*(?:1|i|first)\\s*,?\\s*art(?:icle|\\.)?\\s*' + A + sb, 'i').exec(v);
-          if (d) return secHref('macons', 'P1-' + I(d[1]), (d[2].match(/\\w+/g) || []).join('/'));
+          if (d) return secHref('macons', 'P1-' + I(d[1]), (d[2].match(/\w+/g) || []).join('/'));
           d = new RegExp(pre + 'amend(?:ment|s|\\.)?,?\\s*art(?:icle|\\.)?\\s*' + A + sb, 'i').exec(v);
-          if (d) return secHref('macons', 'AM-' + I(d[1]), (d[2].match(/\\w+/g) || []).join('/'));
+          if (d) return secHref('macons', 'AM-' + I(d[1]), (d[2].match(/\w+/g) || []).join('/'));
           d = new RegExp(pre + 'pt\\.?\\s*(?:2|ii|second)\\s*,?\\s*c(?:h(?:apter|\\.)?|\\.)\\s*' + A + '(?:' + ss + A + ')?\\s*,?\\s*art(?:icle|\\.)?\\s*' + A + sb, 'i').exec(v);
-          if (d) return secHref('macons', `P2C${I(d[1])}${d[2] ? 'S' + I(d[2]) : ''}-${I(d[3])}`, (d[4].match(/\\w+/g) || []).join('/'));
+          if (d) return secHref('macons', `P2C${I(d[1])}${d[2] ? 'S' + I(d[2]) : ''}-${I(d[3])}`, (d[4].match(/\w+/g) || []).join('/'));
           continue;
         }
         if (st === 'ga') {
           d = new RegExp(pre + 'art(?:icle|\\.)?\\s*' + A + ss + A + '\\s*,?\\s*(?:¶|para(?:graph|\\.)?|par\\.)\\s*' + A + sb, 'i').exec(v);
-          if (d) return secHref('gacons', `${R(d[1])}-${I(d[2])}.${I(d[3])}`, (d[4].match(/\\w+/g) || []).join('/'));
+          if (d) return secHref('gacons', `${R(d[1])}-${I(d[2])}.${I(d[3])}`, (d[4].match(/\w+/g) || []).join('/'));
           continue;
         }
         d = new RegExp(pre + 'amend(?:ment|\\.)?\\s*(\\d{1,3})(?:' + ss + SEC + ')?' + sb, 'i').exec(v);
-        if (d) return secHref(st + 'cons', 'AM' + d[1] + (d[2] ? '-' + d[2].toLowerCase() : ''), (d[3].match(/\\w+/g) || []).join('/'));
+        if (d) return secHref(st + 'cons', 'AM' + d[1] + (d[2] ? '-' + d[2].toLowerCase() : ''), (d[3].match(/\w+/g) || []).join('/'));
         d = new RegExp(pre + 'art(?:icle|\\.)?\\s*' + A + '\\s*,?\\s*(?:pt\\.?|part)\\s*(\\d)' + ss + SEC + sb, 'i').exec(v);
-        if (d) return secHref(st + 'cons', `${R(d[1])}P${d[2]}-${d[3].toLowerCase()}`, (d[4].match(/\\w+/g) || []).join('/'));
+        if (d) return secHref(st + 'cons', `${R(d[1])}P${d[2]}-${d[3].toLowerCase()}`, (d[4].match(/\w+/g) || []).join('/'));
         d = new RegExp(pre + 'art(?:icle|\\.)?\\s*' + A + ss + SEC + sb, 'i').exec(v);
-        if (d) return secHref(st + 'cons', `${R(d[1])}-${d[2].toLowerCase()}`, (d[3].match(/\\w+/g) || []).join('/'));
+        if (d) return secHref(st + 'cons', `${R(d[1])}-${d[2].toLowerCase()}`, (d[3].match(/\w+/g) || []).join('/'));
         d = new RegExp(pre + 'art(?:icle|\\.)?\\s*' + A + '\\s*$', 'i').exec(v);
         if (d) return secHref(st + 'cons', R(d[1]));
       }
@@ -973,7 +973,9 @@
     });
     const hit = pane.querySelector('.usc-b.hit');
     if (hit) setTimeout(() => hit.scrollIntoView({ block: 'center' }), 50);
-    if (!jur(t)) acts().then(A => { A.relinkLaws(pane); A.markTerms(pane, `${t}/${k}`, s.src); }).catch(() => {});
+    // links to the section's own parts (app-code-refs.js), before the terms are marked
+    const inner = jur(t) ? Promise.resolve() : C.loadScriptOnce('app-code-refs.js').then(() => { if (pane.isConnected) window.LexCodeRefs.link(pane.querySelector('.usc-text') || pane, a => secHref(t, k, a)); }).catch(() => {});
+    if (!jur(t)) Promise.all([acts(), inner]).then(([A]) => { A.relinkLaws(pane); A.markTerms(pane, `${t}/${k}`, s.src); }).catch(() => {});
     if (s._st) consCites(t, k).then(R => {
       const host = document.getElementById('code-st-preview'); if (!host) return;
       host.innerHTML = `<h2>${esc(s._st.court)} decisions citing ${esc(label(t, k))}</h2>${stateList(t, R.slice(0, 5))}<p><a class="btn btn-ghost" href="${secHref(t, k, '', 'state-decisions')}">${R.length > 5 ? `All ${fmt(R.length)} state court decisions` : 'State court decisions'}</a></p>`;
@@ -1240,6 +1242,12 @@
       return script(window.lcUrl('app-agency.js'), () => window.LexAgency)
         .then(viewAG => location.hash === hash && viewAG(seg, head))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Agency decisions couldn\'t be loaded. <a href="https://www.gao.gov/legal">Open GAO\'s legal decisions ↗</a></p>'; });
+    }
+    if (t === 'local-rules' || t === 'jury') {
+      const hash = location.hash;
+      return script(window.lcUrl('app-fed-rules.js'), () => window.LexFedRules)
+        .then(viewFR => location.hash === hash && viewFR(seg, params, head))
+        .catch(e => { if (location.hash === hash) fail(e); });
     }
     if (t === 'guidance') {
       const hash = location.hash;

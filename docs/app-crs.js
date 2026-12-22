@@ -20,7 +20,14 @@
         <a class="btn btn-ghost" href="https://www.congress.gov/crs-product/${r.id}" target="_blank" rel="noopener">Congress.gov ↗</a></p>
         ${r.summary.length ? '<h2>CRS summary</h2><div class="reader-body">' + r.summary.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>' : ''}
         <p class="attrib">Source: Congressional Research Service via EveryCRSReport. Check the full report for notes and subsequent developments.</p>
-        <h2>Related materials</h2><p class="muted-line">Automatic matches from the title and summary for doctrines, and from the report text for constitutional provisions and code sections. References may be historical.</p>${tags}</div>`;
+        <h2>Related materials</h2><p class="muted-line">Automatic matches from the title and summary for doctrines, and from the report text for constitutional provisions and code sections. References may be historical.</p>${tags}<div id="crs-cases"></div></div>`;
+      Promise.all([window.LexCore.loadData('crs-cases', 'CRS_CASES'), window.LexCore.caseNames()]).then(([R, S]) => {
+        const el = document.getElementById('crs-cases'), by = new Map(S.cases.map(c => [c.id, c]));
+        const rows = (R[id] || []).map(([k, n]) => [by.get(k), n]).filter(x => x[0]);
+        if (!el || !rows.length) return;
+        const li = ([c, n]) => `<li><a class="t" href="#/case/${esc(c.id)}">${esc(c.n)}</a><div class="m">${esc([c.cit, c.y].filter(Boolean).join(' · '))}${n > 1 ? ` · cited ${n} times` : ''}</div></li>`;
+        el.innerHTML = `<h3>Supreme Court cases it cites <small>${rows.length}</small></h3><ul class="mini-list">${rows.slice(0, 12).map(li).join('')}</ul>${rows.length > 12 ? `<details><summary>${rows.length - 12} more</summary><ul class="mini-list">${rows.slice(12).map(li).join('')}</ul></details>` : ''}`;
+      }).catch(() => {});
       return;
     }
     const filters = Object.keys(kinds).map(k => `<label>${kinds[k]} <select class="select" name="${k}" style="max-width:100%"><option value="">All</option>${Object.entries(names[k]).map(([v,title]) =>

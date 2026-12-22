@@ -46,4 +46,4 @@ Florida cite the district ("Tex. App.—Dallas"). Trial courts are left out.
 ## Status
 
 - Dec 22: all 53 high courts built (run 51048765257): 221,215 constitutional decisions.
-- The 45 intermediate courts: runs 51087749471 and 51087767626.
+- Florida and Louisiana appeals courts live; the other 43 are being built from extracts 50976450793 and 50976453354.
