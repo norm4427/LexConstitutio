@@ -1,4 +1,4 @@
-"""Build the immigration precedent decisions reader (#/code/agency/bia, docs/app-agency-bia.js) from what fetch_bia.py saved.
+"""Build the immigration precedent decisions reader (#/code/agency/bia, docs/app-agency-text.js) from what fetch_bia.py saved.
 
     python scripts/build_bia.py [--check]      # build; --check: report only
     python scripts/build_bia.py --upload       # send the built files to r2:opinions/agency/bia/ (needs boto3 and the R2_* keys)
@@ -231,7 +231,11 @@ def ident(v, p, second=False):
 
 
 class Links:
-    def __init__(self, rows, cases):
+    """Marks the citations in a decision. cite: the pattern for this agency's own decisions (volume, page); cfr: the first year whose
+    C.F.R. citations are linked."""
+    def __init__(self, rows, cases, cite=CITE, cfr=2004):
+        self.RX = re.compile(cite + self.REST)
+        self.cfr = cfr
         self.start = collections.defaultdict(list)
         for r in rows:
             if not r['id'].endswith('b'):
@@ -250,7 +254,10 @@ class Links:
         if best and (best[0] == p or not exact and p - best[0] < 90):
             return best[1]
 
-    RX = re.compile(CITE + r'|(\d{1,3}) U\.\s?S\.\s(\d{1,4})(?!\d)|(\d{1,2}) U\.\s?S\.\s?C\.\s?(?:§§?|[Ss]ec(?:tion|\.))\s?(\d+[a-z]{0,3}(?:-\d+)?)|(\d{1,2}) C\.\s?F\.\s?R\.\s?§§?\s?(\d+)\.(\d+[a-z]?)')
+    def place(self, v, p):
+        return self.dec(int(v), int(p))
+
+    REST = (r'|(\d{1,3}) U\.\s?S\.\s(\d{1,4})(?!\d)|(\d{1,2}) U\.\s?S\.\s?C\.\s?(?:§§?|[Ss]ec(?:tion|\.))\s?(\d+[a-z]{0,3}(?:-\d+)?)|(\d{1,2}) C\.\s?F\.\s?R\.\s?§§?\s?(\d+)\.(\d+[a-z]?)')
 
     def mark(self, runs, year, here, cited):
         text = ''.join(t for t, _ in runs)
@@ -273,7 +280,7 @@ class Links:
         for m in self.RX.finditer(text):
             to = None
             if m.group(1):
-                d = self.dec(int(m.group(1)), int(m.group(2)))
+                d = self.place(m.group(1), m.group(2))
                 if d and d != here:
                     to = 'n:' + d
                     cited.append(d)
@@ -282,7 +289,7 @@ class Links:
                 to = 'u:' + c if c else None
             elif m.group(5):
                 to = f'c:{m.group(5)}/{m.group(6)}' if int(m.group(5)) <= 54 else None
-            elif m.group(7) and year >= 2004:   # older decisions use section numbers that have since moved
+            elif m.group(7) and year >= self.cfr:   # older decisions use section numbers that have since moved
                 to = f'r:{m.group(7)}/{m.group(8)}/{m.group(8)}.{m.group(9)}'
             if to:
                 spans.append((m.start(), m.end(), to))
@@ -350,10 +357,8 @@ def headnotes(items):
     return out if on and 0 < sum(map(len, out)) < 6000 else []
 
 
-def main():
-    check = '--check' in sys.argv
-    with open(os.path.join(RAW, 'list.json'), encoding='utf-8') as f:
-        listed = json.load(f)
+def supreme():
+    """{'385 U.S. 276': the site's case id}"""
     with open(os.path.join(ROOT, 'docs', 'data', 'scotus.js'), encoding='utf-8') as f:
         s = f.read()
     d = json.loads(s[s.index('=') + 1:].strip().rstrip(';'))
@@ -361,6 +366,14 @@ def main():
     for c in (d['cases'] if isinstance(d, dict) else d):
         if c.get('cit'):
             cases.setdefault(c['cit'], c['id'])
+    return cases
+
+
+def main():
+    check = '--check' in sys.argv
+    with open(os.path.join(RAW, 'list.json'), encoding='utf-8') as f:
+        listed = json.load(f)
+    cases = supreme()
     rows, seen = [], set()
     for v, p, name, by, year, no, url, notes in sorted(listed, key=lambda r: (r[0], r[1])):
         k = ident(v, p)
