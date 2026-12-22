@@ -14,7 +14,7 @@
     const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => { delete scripts[src]; rej(new Error('load ' + src)); };
     document.body.appendChild(s);
   }));
-  const data = (name, glob) => window[glob] ? Promise.resolve(window[glob]) : loadScript(`data/${name}.js?v=${window.LC_VER || ''}`).then(() => window[glob]);
+  const data = (name, glob) => window[glob] ? Promise.resolve(window[glob]) : loadScript(window.lcUrl(`data/${name}.js`)).then(() => window[glob]);
   const LABELS = { o: 'Overruling language', l: 'Limited or superseded', q: 'Questioned', d: 'Distinguished', f: 'Followed or reaffirmed', c: 'Cited' };
   const STATUS = { r: ['red', 'Overruled'], o: ['orange', 'Limited'], y: ['yellow', 'Questioned'], g: ['green', 'Cited positively'] };
   const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
@@ -22,12 +22,12 @@
   const link = (byId, id) => { const k = byId.get(id); return k ? `<a href="#/case/${esc(id)}">${esc(k.n)}</a>` : esc(id); };
 
   function loadCitator(year) {
-    return data('citator-index', 'CITATOR_INDEX').catch(() => []).then(ix => (ix || []).includes(String(year)) ? loadScript(`data/citator/${year}.js?v=${window.LC_VER || ''}`).catch(() => {}) : null)
+    return data('citator-index', 'CITATOR_INDEX').catch(() => []).then(ix => (ix || []).includes(String(year)) ? loadScript(window.lcUrl(`data/citator/${year}.js`)).catch(() => {}) : null)
       .then(() => (window.CITATOR || {}));
   }
 
   function loadCsc(year) {
-    return data('csc-index', 'CSC_INDEX').catch(() => null).then(ix => ix && (ix.years || []).includes(String(year)) ? loadScript(`data/csc/${year}.js?v=${window.LC_VER || ''}`).catch(() => {}) : null)
+    return data('csc-index', 'CSC_INDEX').catch(() => null).then(ix => ix && (ix.years || []).includes(String(year)) ? loadScript(window.lcUrl(`data/csc/${year}.js`)).catch(() => {}) : null)
       .then(() => (window.CSC || {}));
   }
 

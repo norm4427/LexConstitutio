@@ -6,11 +6,11 @@ From site-data/articles/articles.js (11 MB gzipped):
   docs/data/art-authors.js   window.ART_AUTHORS: each article's authors (numbers into a table of names) and the author
                              aliases, for author pages and the most-cited-authors list.
   docs/data/art-cards/<year>-<n>.js   window.ART_CARDS["<year>-<n>"]: what a card shows (title, authors, volume, start of
-                             the abstract), 20 articles a file, by year and then list order, so a page of results loads
+                             the abstract) and what My list exports (link, pages, DOI), 20 articles a file, by year and then list order, so a page of results loads
                              only the cards on screen. A new article changes only the files of its own year.
 From docs/data/scotus.js, case_impact.js and case-tags.js:
   docs/data/scotus-first.js  window.SCOTUS_FIRST: the first page of the Cases list with its totals.
-app.js (browseArticles, viewScotus) reads them; a text search in the Articles tab still loads articles.js.
+app.js (ensureBrowse, viewScotus) reads them; a word search in the Articles tab also reads scripts/build_article_search.py's files.
 
 Values are copied unchanged, except that an abstract is cut at a word near AB characters (a card shows three lines).
 Writes only files whose content changed. scripts/stamp.sh runs it; build_case_shards.py also writes scotus-first.js:
@@ -60,7 +60,7 @@ def articles():
         if a.get('rv') or a.get('cx'):
             flags.append(i)      # left out of an author's citation total
         by_author.append([num(names, n) for n in a.get('a') or []])
-        rec = {k: a[k] for k in ('id', 't', 'a', 'j', 'v', 'i', 'rv') if a.get(k)}
+        rec = {k: a[k] for k in ('id', 't', 'a', 'j', 'v', 'i', 'rv', 'u', 'fp', 'lp', 'doi') if a.get(k)}
         if a.get('ab'):
             rec['ab'] = cut(a['ab'])
         cards[f'{y}-{seen[y] // PER}'].append(rec)

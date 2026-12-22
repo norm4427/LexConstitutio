@@ -127,12 +127,12 @@
   const citeChunk = (t, k, i) => i === 0 ? cites(t, k).then(x => x.sn) : script(`${R2}cites/${t}/${citeFile(k)}.${i}.js?cv=${CV()}`, () => (window.USC_CS || {})[`${t}/${k}/${i}`]);
   const regs = t => local('r' + t, () => (window.USC_R || {})[t]).catch(() => ({}));
   // law review articles that cite each section (scripts/article_statutes.py; data/stat-art/ on the site itself)
-  const artIndex = () => script(`data/stat-art/index.js?v=${window.LC_VER || ''}`, () => window.STAT_ART_INDEX).catch(() => ({ t: {} }));
-  const artCites = t => artIndex().then(I => I.t && I.t[t] ? script(`data/stat-art/t-${encodeURIComponent(t)}.js?v=${window.LC_VER || ''}`, () => (window.STAT_ART || {})[t]) : {}).catch(() => ({}));
+  const artIndex = () => script(window.lcUrl(`data/stat-art/index.js`), () => window.STAT_ART_INDEX).catch(() => ({ t: {} }));
+  const artCites = t => artIndex().then(I => I.t && I.t[t] ? script(window.lcUrl(`data/stat-art/t-${encodeURIComponent(t)}.js`), () => (window.STAT_ART || {})[t]) : {}).catch(() => ({}));
   // state constitutions: the decisions of the state's high court citing each section (scripts/build_state_const_cites.py; data/state-const/)
   const isCons = t => /^[a-z]{2}cons$/.test(t);
-  const consIndex = t => isCons(t) ? script(`data/state-const/index.js?v=${window.LC_VER || ''}`, () => window.STATE_CONST_IX).then(I => I[t.slice(0, 2)] || null).catch(() => null) : Promise.resolve(null);
-  const consCites = (t, k) => script(`data/state-const/${t.slice(0, 2)}/${encodeURIComponent(k)}.js?v=${window.LC_VER || ''}`, () => (window.STATE_CONST_CITES || {})[`${t.slice(0, 2)}/${k}`]);
+  const consIndex = t => isCons(t) ? script(window.lcUrl(`data/state-const/index.js`), () => window.STATE_CONST_IX).then(I => I[t.slice(0, 2)] || null).catch(() => null) : Promise.resolve(null);
+  const consCites = (t, k) => script(window.lcUrl(`data/state-const/${t.slice(0, 2)}/${encodeURIComponent(k)}.js`), () => (window.STATE_CONST_CITES || {})[`${t.slice(0, 2)}/${k}`]);
   const byCase = g => script(`${R2}bycase/${encodeURIComponent(g)}.js?cv=${CV()}`, () => (window.USC_BC || {})[g]);
   // acts of Congress: names, act pages and the act each section belongs to (app-acts.js)
   const acts = () => window.LEX_ACTS_OFF ? Promise.reject(new Error('Acts of Congress data is not published yet')) : C.loadScriptOnce('app-acts.js').then(() => window.LexActs);
@@ -563,12 +563,12 @@
     });
   }
 
-  const materialsIndex = () => script('data/state-materials/index.js?v=' + window.LC_VER, () => window.STATE_MATERIALS);
-  const materialsReader = () => script('app-state-materials.js?v=' + window.LC_VER, () => window.LexStateMaterials);
+  const materialsIndex = () => script(window.lcUrl('data/state-materials/index.js'), () => window.STATE_MATERIALS);
+  const materialsReader = () => script(window.lcUrl('app-state-materials.js'), () => window.LexStateMaterials);
 
   // state administrative codes (app-state-regs.js, #/code/regs)
-  const stateRegs = () => script('app-state-regs.js?v=' + (window.LC_VER || ''), () => window.LexStateRegs);
-  const regsIndex = () => fetch('data/state-regs.json?v=' + (window.LC_VER || '')).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const stateRegs = () => script(window.lcUrl('app-state-regs.js'), () => window.LexStateRegs);
+  const regsIndex = () => fetch(window.lcUrl('data/state-regs.json')).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 
   function viewJur(j, params) {
     Promise.all([titles(), states(), counts()]).then(([T, ST]) => {
@@ -1185,7 +1185,7 @@
   /* ------------------------------------------------------------ on article pages: the code sections an article cites */
   function mountArticle(el, a) {
     if (!el) return Promise.resolve();
-    return artIndex().then(I => (I.j || []).includes(a.j) ? script(`data/stat-art/a-${encodeURIComponent(a.j)}.js?v=${window.LC_VER || ''}`, () => (window.STAT_ART_A || {})[a.j]).then(J => J[a.id] || []) : [])
+    return artIndex().then(I => (I.j || []).includes(a.j) ? script(window.lcUrl(`data/stat-art/a-${encodeURIComponent(a.j)}.js`), () => (window.STAT_ART_A || {})[a.j]).then(J => J[a.id] || []) : [])
       .then(rows => (rows && rows.length ? Promise.all([titles(), states()]).then(() => rows) : []))
       .then(rows => {
         if (!rows.length) return;
@@ -1202,7 +1202,7 @@
     const t = (seg[1] || '').toLowerCase();
     if (t === 'cfr') {
       const hash = location.hash;
-      return script('app-cfr.js?v=' + (window.LC_VER || ''), () => window.LexCFR)
+      return script(window.lcUrl('app-cfr.js'), () => window.LexCFR)
         .then(viewCFR => location.hash === hash && viewCFR(seg, CFR, head, name =>
           fetch(cfrData(name) + '?v=' + window.LC_VER).then(r => r.json())))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Reader unavailable. <a href="https://www.ecfr.gov/current">Browse the eCFR ↗</a></p>'; });
@@ -1213,13 +1213,13 @@
     }
     if (t === 'fedreg') {
       const hash = location.hash;
-      return script('app-fedreg.js?v=' + (window.LC_VER || ''), () => window.LexFedReg)
+      return script(window.lcUrl('app-fedreg.js'), () => window.LexFedReg)
         .then(viewFR => location.hash === hash && viewFR(seg, head))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">The Federal Register section couldn\'t be loaded. <a href="https://www.federalregister.gov/">Open federalregister.gov ↗</a></p>'; });
     }
     if (t === 'agency') {
       const hash = location.hash;
-      return script('app-agency.js?v=' + (window.LC_VER || ''), () => window.LexAgency)
+      return script(window.lcUrl('app-agency.js'), () => window.LexAgency)
         .then(viewAG => location.hash === hash && viewAG(seg, head))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Agency decisions couldn\'t be loaded. <a href="https://www.gao.gov/legal">Open GAO\'s legal decisions ↗</a></p>'; });
     }

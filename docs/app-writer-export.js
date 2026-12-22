@@ -445,7 +445,7 @@
   let libP = null;
   const pdfLib = () => libP || (libP = window.LexCore.loadScriptOnce('vendor/pdf-lib/pdf-lib.min.js').then(() => window.PDFLib).catch(e => { libP = null; throw e; }));
   let pdfjsP = null;
-  const pdfjs = () => pdfjsP || (pdfjsP = import(`./vendor/pdfjs/pdf.min.js?v=${V()}`).then(m => { m.GlobalWorkerOptions.workerSrc = `vendor/pdfjs/pdf.worker.min.js?v=${V()}`; return m; }).catch(e => { pdfjsP = null; throw e; }));
+  const pdfjs = () => pdfjsP || (pdfjsP = import(window.lcUrl(`./vendor/pdfjs/pdf.min.js`)).then(m => { m.GlobalWorkerOptions.workerSrc = window.lcUrl(`vendor/pdfjs/pdf.worker.min.js`); return m; }).catch(e => { pdfjsP = null; throw e; }));
   const fileName = (t, ext) => (String(t || 'draft').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'draft') + '.' + ext;
   function download(bytes, name, type) {
     const a = document.createElement('a'), u = URL.createObjectURL(new Blob([bytes], { type }));

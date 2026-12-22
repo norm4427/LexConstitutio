@@ -172,7 +172,7 @@
       const key = 'd:' + id;
       if (window.TIMELINES_D[key]) return resolve(window.TIMELINES_D[key]);
       const s = document.createElement('script');
-      s.src = `data/timelines/d/${encodeURIComponent(id)}.js?v=${window.LC_VER || ''}`;
+      s.src = window.lcUrl(`data/timelines/d/${encodeURIComponent(id)}.js`);
       s.onload = () => resolve(window.TIMELINES_D[key] || null);
       s.onerror = () => reject(new Error('no shard'));
       document.head.appendChild(s);
@@ -767,7 +767,7 @@
       window.DOC_APPEALS_D = window.DOC_APPEALS_D || {};
       if (window.DOC_APPEALS_D[id]) return resolve(window.DOC_APPEALS_D[id]);
       const s = document.createElement('script');
-      s.src = `data/doc-appeals/${encodeURIComponent(id)}.js?v=${window.LC_VER || ''}`;
+      s.src = window.lcUrl(`data/doc-appeals/${encodeURIComponent(id)}.js`);
       s.onload = () => resolve(window.DOC_APPEALS_D[id] || null);
       s.onerror = () => reject(new Error('no shard'));
       document.head.appendChild(s);

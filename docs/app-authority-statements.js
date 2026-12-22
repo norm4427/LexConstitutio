@@ -35,7 +35,7 @@
       window.AUTH_STMT_C = window.AUTH_STMT_C || {};
       if (window.AUTH_STMT_C[id]) return resolve(window.AUTH_STMT_C[id]);
       const s = document.createElement('script');
-      s.src = `data/auth-stmt/${encodeURIComponent(id)}.js?v=${window.LC_VER || ''}`;
+      s.src = window.lcUrl(`data/auth-stmt/${encodeURIComponent(id)}.js`);
       s.onload = () => resolve(window.AUTH_STMT_C[id] || null);
       s.onerror = () => reject(new Error('no shard'));
       document.head.appendChild(s);

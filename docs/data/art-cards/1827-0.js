@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1827-0"]=[{"id":"ct-b056766e","t":"v. Henderson","a":["Farnandis"],"j":"x-carolinalj","v":1}];
+(window.ART_CARDS=window.ART_CARDS||{})["1827-0"]=[{"id":"ct-b056766e","t":"v. Henderson","a":["Farnandis"],"j":"x-carolinalj","v":1,"u":"https://scholar.google.com/scholar?q=%22v.%20Henderson%22%20Farnandis","fp":202}];

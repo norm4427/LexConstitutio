@@ -182,7 +182,7 @@
   function viewCase(st, y, id, params) {
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
     const dec = decOf(y);
-    Promise.all([loadCourts(), loadDecade(st, dec), loadCite(st, dec), loadData('scotus', 'SCOTUS').catch(() => ({ cases: [] })), loadCons()]).then(([, L, CT, S]) => {
+    Promise.all([loadCourts(), loadDecade(st, dec), loadCite(st, dec), C.caseNames().catch(() => ({ cases: [] })), loadCons()]).then(([, L, CT, S]) => {
       const o = court(st), e = L.find(x => String(x.i) === String(id));
       if (!o || !e) return viewNF();
       const rec = CT[String(id)] || {}, G = CT._g || {};
