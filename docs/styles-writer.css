@@ -139,3 +139,18 @@
 .wr-sheets { flex: 999 1 560px; background: var(--bg-sunk); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; min-height: 300px; }
 .wr-sheet { background: #fff; box-shadow: var(--shadow); max-width: 100%; height: auto; }
 @media (max-width: 700px) { .wr-opts { position: static; max-width: none; } .wr-sheets { padding: 12px; } }
+
+/* a source typed in by hand (app-writer-sources.js) */
+.wr-add { margin-top: 8px; font-size: 13px; }
+.wr-add > summary { cursor: pointer; color: var(--accent, var(--ink-2)); font-weight: 500; min-height: 28px; display: flex; align-items: center; }
+.wr-add > summary::before { content: '+'; margin-right: 6px; }
+.wr-add[open] > summary::before { content: '–'; }
+.wr-addform { display: flex; flex-direction: column; gap: 10px; padding: 10px 0; align-items: flex-start; }
+.wr-flds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; }
+.wr-flds label, .wr-pop label { min-width: 0; }
+.wr-flds label { grid-column: span 6; display: flex; flex-direction: column; gap: 3px; font-weight: 600; font-size: 12px; color: var(--ink-3); }
+.wr-flds label.sm { grid-column: span 2; }
+.wr-flds small { font-weight: 400; }
+.wr-flds input, .wr-flds textarea, .wr-pop textarea { font: 14px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px; min-height: 34px; padding: 0 8px; width: 100%; box-sizing: border-box; }
+.wr-flds textarea, .wr-pop textarea { padding: 6px 8px; }
+@media (max-width: 960px) { .wr-ck { padding-inline: 14px; } }

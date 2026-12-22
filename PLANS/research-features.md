@@ -49,8 +49,8 @@ Case research
 22. Issue spotter: paste facts or a paragraph, get the doctrines and leading cases it raises (in the browser, nothing sent).
 
 Article writer
-23. Statute, regulation, constitution, book and web citations in Bluebook form (cases and articles only today).
-24. Check the draft: quotations against the opinions, pin cites, overruled cases, missing footnotes.
+23. SHIPPED Dec 22: statute, regulation, constitution, circuit decision, book, web and typed-in citations in Bluebook form.
+24. SHIPPED Dec 22: Check flags overruled cases, quotations with no footnote, and quotations from the Constitution and circuit opinions that don't match.
 25. Find support: select a sentence, get passages that back it or cut against it.
 26. Preemption check: articles on the site closest to the draft's title and abstract.
 27. Outline view, version history, find and replace, and comments to yourself.

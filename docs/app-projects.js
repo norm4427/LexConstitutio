@@ -124,7 +124,8 @@
     if (!p.draftTitle || p.name === p.draftTitle) p.name = d.title;
     p.draftTitle = d.title;
     p.draft = d.id;
-    p.cites = (d.cites || []).filter(c => link(c.h)).map(c => ({ c: String(c.c), h: c.h, k: c.k === 'c' ? 'c' : 'a', n: (c.n || []).filter(Number.isFinite) }));
+    // a book or other source with no page here is listed without a link; a web page links out
+    p.cites = (d.cites || []).filter(c => c.c).map(c => ({ c: String(c.c), h: link(c.h) || (/^https?:\/\//i.test(c.h || '') ? c.h : ''), k: /^[casrubwo]$/.test(c.k) ? c.k : 'a', n: (c.n || []).filter(Number.isFinite) }));
     const old = new Map((p.quotes || []).filter(q => q.d === d.id).map(q => [q.t + '|' + q.h, q.at]));
     const mine = (d.quotes || []).filter(q => q.t && link(q.h)).map(q => ({ t: String(q.t).slice(0, 4000), c: String(q.c || ''), h: q.h, d: d.id, at: old.get(q.t + '|' + q.h) || Date.now() }));
     p.quotes = [...mine, ...(p.quotes || []).filter(q => q.d !== d.id)].slice(0, 300);
@@ -234,7 +235,7 @@
           Array.isArray(p.quotes ?? []) && (p.quotes ?? []).every(q => str(q?.t) && str(q.c ?? '') &&
             (q.h == null || q.h === '' || (str(q.h) && q.h.startsWith('#/'))) && (q.at == null || Number.isFinite(q.at))) &&
           (p.draft == null || validId(p.draft)) && (p.draftTitle == null || str(p.draftTitle)) &&
-          (p.cites == null || (Array.isArray(p.cites) && p.cites.every(c => str(c?.c) && str(c.h) && c.h.startsWith('#/'))))) ||
+          (p.cites == null || (Array.isArray(p.cites) && p.cites.every(c => str(c?.c) && str(c.h) && (!c.h || c.h.startsWith('#/') || /^https?:\/\//i.test(c.h)))))) ||
         !Array.isArray(d.searches) || !d.searches.every(s => str(s?.h) && /^#\/search(?:\?|$)/.test(s.h) &&
           str(s.t) && str(s.d) && (s.n == null || Number.isFinite(s.n))) ||
         !Array.isArray(d.books) || !d.books.every(b => validId(b?.id) && str(b.name) && str(b.desc ?? '') &&
@@ -465,7 +466,7 @@
         ${project ? `<h2>${esc(project.name)}</h2>${project.memo ? `<p class="rp-memo">${esc(project.memo)}</p>` : ''}
           ${project.outline ? `<section class="rp-group rp-outline"><h3>Outline</h3><p class="rp-memo">${esc(project.outline)}</p></section>` : ''}
           ${project.draft ? `<p class="rp-draft"><a class="btn btn-ghost btn-sm" href="#/write/${esc(encodeURIComponent(project.draft))}">Open the draft in the article writer</a></p>` : ''}
-          ${!cur && (project.cites || []).length ? `<section class="rp-group rp-cites"><h3>Cited in the draft <small>${project.cites.length}</small></h3><ul>${project.cites.map(c => `<li><a href="${esc(c.h)}"><span>${esc(c.c)}<small>${(c.n || []).length > 1 ? 'Footnotes' : 'Footnote'} ${esc((c.n || []).join(', '))}</small></span></a></li>`).join('')}</ul></section>` : ''}
+          ${!cur && (project.cites || []).length ? `<section class="rp-group rp-cites"><h3>Cited in the draft <small>${project.cites.length}</small></h3><ul>${project.cites.map(c => `<li><a${c.h ? ` href="${esc(c.h)}"` : ''}><span>${esc(c.c)}<small>${(c.n || []).length > 1 ? 'Footnotes' : 'Footnote'} ${esc((c.n || []).join(', '))}</small></span></a></li>`).join('')}</ul></section>` : ''}
           ${all.length ? filterBar(all, cur, tagUrl, 0) : ''}
           ${shownQuotes.length ? `<section class="rp-group rp-quotes"><h3>Quotations <small>${shownQuotes.length}</small></h3><ul>${shownQuotes.map(({ q, i, tags }) =>
             item('quotes', { id: quoteId(project, q) }, tags, `<blockquote>“${esc(q.t)}”</blockquote><small>${esc(q.c)}${q.h ? ` · <a href="${esc(q.h)}">Open the passage</a>` : ''} · <button type="button" class="linklike" data-rmq="${i}">Remove</button></small>`)).join('')}</ul></section>` : ''}

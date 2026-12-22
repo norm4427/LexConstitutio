@@ -87,7 +87,7 @@ jobs:
     timeout-minutes: 340
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 8   # 20 jobs run at once in all: leave room for the publish and the daily jobs
       matrix:
         court: ${{ fromJSON(needs.plan.outputs.courts) }}
     env:

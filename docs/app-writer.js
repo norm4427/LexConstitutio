@@ -12,6 +12,7 @@
      - Tab indents (Shift+Tab outdents), lists nest, Ctrl+Alt+F inserts a footnote, Ctrl+Z right after an insertion takes it
        out again, the Google Docs shortcuts set styles, lists, alignment and indents;
      - pasted text comes in as plain text.
+   Statutes, regulations, the Constitution, court of appeals decisions, books and web pages come from app-writer-sources.js.
    Research pane: the research assistant's index ranks cases and articles for the words typed (LexAsk._search, app-assistant.js),
    case names and U.S. Reports cites are matched in data/caseindex.js, article records come from data/art/<xx>.js, and a case's
    passages, with their U.S. Reports page, come from its opinion text (data/op/ or the opinions host, data/op-index.js).
@@ -22,6 +23,7 @@
   if (window.LexWriter) return;
   const C = () => window.LexCore;
   const CITE = () => window.LexWriterCite;
+  const SRC = () => window.LexWriterSources;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Number(n).toLocaleString('en-US');
   const V = () => window.LC_VER || '';
@@ -174,8 +176,9 @@
     return x;
   }
   const firstPages = () => window.FIRST_PAGES ? Promise.resolve(window.FIRST_PAGES) : loadData('first-pages', 'FIRST_PAGES').catch(() => null);
-  const srcKey = x => (x.k === 'c' ? 'c:' : 'a:') + x.id;
-  const srcHref = x => x.k === 'c' ? '#/case/' + x.id : '#/article/' + encodeURIComponent(x.id);
+  const srcKey = x => x.k + ':' + x.id;
+  const srcHref = x => SRC().href(x);
+  const OPENS = { c: 'case', a: 'article', s: 'section', r: 'regulation', u: 'clause', b: 'book', w: 'page' };
 
   /* the opinion text with U.S. Reports pages (the shape app-briefcheck.js reads): ops[].p[] = [text, [[pos, page]], ...] */
   function opinion(id) {
@@ -289,8 +292,9 @@
             <div class="wr-tabs" role="tablist"><button type="button" class="wr-tab" role="tab" id="wr-tS" aria-selected="true">Research</button><button type="button" class="wr-tab" role="tab" id="wr-tP" aria-selected="false">Project</button></div>
             <div class="wr-where" id="wr-where"></div>
             <div id="wr-pS" class="wr-ps">
-              <form class="wr-srch" role="search" id="wr-sf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="wr-q" type="search" aria-label="Search cases and articles" placeholder="Search cases and articles" autocomplete="off"></form>
-              <div class="wr-filters"><button type="button" class="wr-chip" data-f="all" aria-pressed="true">All</button><button type="button" class="wr-chip" data-f="c" aria-pressed="false">Cases</button><button type="button" class="wr-chip" data-f="a" aria-pressed="false">Articles</button><span id="wr-rc" aria-live="polite"></span></div>
+              <form class="wr-srch" role="search" id="wr-sf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="wr-q" type="search" aria-label="Search cases, articles and laws" placeholder="Cases, articles, 42 U.S.C. § 1983" autocomplete="off"></form>
+              <div class="wr-filters"><button type="button" class="wr-chip" data-f="all" aria-pressed="true">All</button><button type="button" class="wr-chip" data-f="c" aria-pressed="false">Cases</button><button type="button" class="wr-chip" data-f="a" aria-pressed="false">Articles</button><button type="button" class="wr-chip" data-f="l" aria-pressed="false">Laws and books</button><span id="wr-rc" aria-live="polite"></span></div>
+              <details class="wr-add" id="wr-add"><summary>Add a source that isn’t on this site</summary><div id="wr-addf"></div></details>
             </div>
             <div class="wr-list" id="wr-res"></div>
             <div class="wr-list" id="wr-proj" hidden></div>
@@ -358,6 +362,7 @@
       const before = r.toString().replace(/\u200B/g, '').trim();
       return !before || /[.?!:][”’)]*$/.test(before);
     }
+    const stopsAfter = ch => { let n = ch.nextSibling; while (n && n.nodeType === 3 && !n.data.replace(/\u200B/g, '')) n = n.nextSibling; return !!n && n.nodeType === 3 && /^\u200B*\.(?!\.)/.test(n.data); };
     function drawCites() {
       citeOrder = [];
       order.forEach((id, k) => {
@@ -366,7 +371,7 @@
         box.querySelectorAll('span.wc').forEach(ch => {
           const c = st.cites[ch.dataset.c];
           if (!c || !st.src[c.s]) { ch.remove(); return; }
-          citeOrder.push(Object.assign({ id: ch.dataset.c, fn: k + 1, cap: opensSentence(ch), el: ch }, c));
+          citeOrder.push(Object.assign({ id: ch.dataset.c, fn: k + 1, cap: opensSentence(ch), dot: stopsAfter(ch), el: ch }, c));
         });
       });
       const out = CITE().render(citeOrder, st.src);
@@ -591,14 +596,15 @@
     function citePop(ch) {
       const c = st.cites[ch.dataset.c], x = c && st.src[c.s];
       if (!x) return;
+      const pinName = SRC().KINDS[x.k] ? SRC().KINDS[x.k].pin : 'Pin page';
       pop.innerHTML = `<form>
-        <div class="wr-pop-h">${esc(x.k === 'c' ? x.name : x.t)}</div>
+        <div class="wr-pop-h">${esc(x.k === 'c' ? x.name : SRC().title(x))}</div>
         <label>Signal<select name="sig">${CITE().SIGNALS.map(v => `<option value="${esc(v)}"${(c.sig || '') === v ? ' selected' : ''}>${esc(v || 'No signal')}</option>`).join('')}</select></label>
-        <label>Pin page<input name="pin" value="${esc(c.pin || '')}" placeholder="${x.k === 'c' ? 'e.g. 518 or 560-61' : 'e.g. 1902'}" autocomplete="off"></label>
+        ${pinName ? `<label>${pinName}<input name="pin" value="${esc(c.pin || '')}" placeholder="${{ c: 'e.g. 518 or 560-61', a: 'e.g. 1902', s: 'e.g. (a)(1)', r: 'e.g. (b)(2)' }[x.k] || 'e.g. 112'}" autocomplete="off"></label>` : ''}
         <label>Parenthetical<input name="paren" value="${esc(c.paren || '')}" placeholder="(Roberts, C.J., dissenting)" autocomplete="off"></label>
-        ${x.k === 'c' ? `<label>Short name<input name="short" value="${esc(x.short || '')}" autocomplete="off"><small>Used in later citations: “${esc(x.short || '')}, ${esc(x.cite ? x.cite.replace(/ \d+$/, '') + ' at …' : 'slip op. at …')}”</small></label>` : ''}
+        ${SRC().KINDS[x.k] ? SRC().fields(x.k, x) : ''}${x.k === 'c' ? `<label>Case name<input name="nm" value="${esc(x.name || '')}" autocomplete="off"></label><label>Short name<input name="short" value="${esc(x.short || '')}" autocomplete="off"><small>Used in later citations: “${esc(x.short || '')}, ${esc(x.cite ? x.cite.replace(/ \d+$/, '') + ' at …' : 'slip op. at …')}”</small></label>` : ''}
         ${x.k === 'a' ? `<label>First page<input name="fp" value="${esc(x.fp || '')}" inputmode="numeric" autocomplete="off"><small>${x.fp ? 'From the site’s record.' : 'The site’s record has none. Add it from the article’s first page.'}</small></label>` : ''}
-        <div class="wr-pop-b"><button class="btn btn-primary btn-sm">Done</button><a class="btn btn-ghost btn-sm" href="${esc(srcHref(x))}" target="_blank" rel="noopener">Open ${x.k === 'c' ? 'case' : 'article'}</a><button type="button" class="btn btn-ghost btn-sm" data-rm>Remove</button></div></form>`;
+        <div class="wr-pop-b"><button class="btn btn-primary btn-sm">Done</button>${srcHref(x) ? `<a class="btn btn-ghost btn-sm" href="${esc(srcHref(x))}" target="_blank" rel="noopener">Open ${OPENS[x.k]}</a>` : ''}<button type="button" class="btn btn-ghost btn-sm" data-rm>Remove</button></div></form>`;
       pop.hidden = false;
       const rr = ch.getBoundingClientRect(), w = Math.min(340, innerWidth - 16);
       pop.style.width = w + 'px';
@@ -607,9 +613,14 @@
       const f = pop.querySelector('form');
       const apply = () => {
         const v = Object.fromEntries(new FormData(f).entries());
-        c.sig = v.sig || ''; c.pin = String(v.pin || '').trim(); c.paren = String(v.paren || '').trim();
+        c.sig = v.sig || ''; if (v.pin != null) c.pin = String(v.pin).trim(); c.paren = String(v.paren || '').trim();
         if (c.paren && !/^\(.*\)$/.test(c.paren)) c.paren = '(' + c.paren.replace(/^\(|\)$/g, '') + ')';
         if (x.k === 'c' && v.short != null && v.short.trim()) x.short = v.short.trim();
+        if (x.k === 'c' && v.nm != null && v.nm.trim()) x.name = v.nm.trim();
+        if (SRC().KINDS[x.k]) {   // the record itself; its id stays, so every footnote that cites it follows
+          const r = SRC().read(x.k, v);
+          if (!r.err) { const id = x.id, seen = x.seen; if (x.k !== 's' || !('nm' in r.x)) delete x.nm; Object.assign(x, r.x, { id }, seen ? { seen } : {}); }
+        }
         if (x.k === 'a' && v.fp != null) x.fp = /^\d{1,5}$/.test(v.fp.trim()) ? +v.fp.trim() : x.fp;
         drawCites(); schedule();
       };
@@ -645,20 +656,27 @@
       if (q.length < 2) { results = []; drawResults(q); return; }
       $('wr-rc').textContent = 'Searching…';
       const out = [], seen = new Set();
-      const add = x => { const k = x.row ? 'c:' + x.row[0] : 'a:' + x.art.id; if (!seen.has(k)) { seen.add(k); out.push(x); } };
+      const add = x => { const k = x.row ? 'c:' + x.row[0] : x.src ? srcKey(x.src.x) : 'a:' + x.art.id; if (!seen.has(k)) { seen.add(k); out.push(x); } };
       try {
+        const more = SRC().find(q).catch(() => []);   // statutes, regulations, clauses, circuit decisions, library books
+        const typed = SRC().typed(q);
+        if (typed) (await more).forEach(m => add({ src: m }));
         const CI = await caseIndex();
+        if (tok !== searchTok) return;
         // a U.S. Reports cite, or a case name
         const cm = /^(\d{1,3})\s*U\.?\s?S\.?\s*(\d{1,4})$/i.exec(q);
         const ws = qWords(q).filter(w => w !== 'v');
         const rows = CI.n || [];
         if (cm) rows.filter(r => r[2] === `${cm[1]} U.S. ${cm[2]}`).forEach(r => add({ row: r }));
-        else if (ws.length) {
+        else if (ws.length && !typed) {
           const named = rows.filter(r => { const n = r[1].toLowerCase(); return ws.every(w => n.includes(w)); }).sort((a, b) => (b[5] || 0) - (a[5] || 0)).slice(0, 5);
           named.forEach(r => add({ row: r, named: true }));
         }
         if (tok !== searchTok) return;
-        if (window.LexAsk && LexAsk._search) {
+        const extra = typed ? [] : await more;
+        extra.filter(m => m.top).forEach(m => add({ src: m }));
+        if (tok !== searchTok) return;
+        if (!typed && window.LexAsk && LexAsk._search) {
           const R = await LexAsk._search(q);
           if (tok !== searchTok) return;
           const hits = (R.res || []).filter(r => r.d.k === 'c' || r.d.k === 'a').slice(0, 24);
@@ -671,41 +689,44 @@
             else if (arts[i]) add({ art: arts[i] });
           });
         }
+        extra.forEach(m => add({ src: m }));
       } catch (e) {
         if (tok === searchTok) { $('wr-rc').textContent = ''; res.innerHTML = `<p class="wr-muted">The search could not load (${esc(e.message)}). Check the connection and try again.</p>`; }
         return;
       }
       results = out.map(r => r.row ? { x: { k: 'c', id: r.row[0], name: window.LexCite ? LexCite.caseName(r.row[1]) : r.row[1], full: r.row[1], cite: r.row[2] || '', year: r.row[3] || '' }, row: r.row, sum: r.sum, lab: r.lab }
-        : { x: articleSource(r.art), art: r.art });
-      results.forEach(r => { if (r.x.k === 'c') r.x.short = CITE().caseShort(r.x.name); });
+        : r.src ? r.src : { x: articleSource(r.art), art: r.art });
+      results.forEach(r => { if (r.x.k === 'c' && !r.x.short) r.x.short = CITE().caseShort(r.x.name); });
       if (tok === searchTok) drawResults(q);
     }
-    const shown = () => results.filter(r => filter === 'all' || r.x.k === filter);
+    const shown = () => results.filter(r => filter === 'all' || (filter === 'l' ? !/^[ac]$/.test(r.x.k) : r.x.k === filter));
     function drawResults(q) {
       const list = shown(), cited = citedNums();
       $('wr-rc').textContent = q && q.length > 1 ? `${list.length} result${list.length === 1 ? '' : 's'}` : '';
       if (!q || q.length < 2) {
-        res.innerHTML = `<p class="wr-muted">Search the Supreme Court’s decisions and the law review articles on this site: a topic (“state standing”), a case name or a U.S. Reports cite.</p>`;
+        res.innerHTML = `<p class="wr-muted">Search by topic (“state standing”), by case name, or by citation: 549 U.S. 497, 804 F.3d 277, 42 U.S.C. § 1983, 29 C.F.R. § 1910.1, art. I, § 8, or the Fourth Amendment.</p>`;
         return;
       }
       res.innerHTML = list.length ? list.map((r, i) => {
         const x = r.x, k = srcKey(x), isO = open === k, nums = cited[k] ? [...cited[k]] : null;
-        const meta = x.k === 'c' ? [x.cite || 'No U.S. Reports cite yet', x.year].filter(Boolean).join(' · ')
-          : [CITE().authorList(x.au), [x.v, x.jn, x.fp].filter(Boolean).join(' '), x.y].filter(Boolean).join(' · ');
+        const meta = x.k === 'c' ? [x.cite || (x.ct ? x.docket : 'No U.S. Reports cite yet'), x.year].filter(Boolean).join(' · ')
+          : x.k !== 'a' ? (x.k === 'b' ? [CITE().authorList(x.au), x.y].filter(Boolean).join(' · ') : r.meta || '') : [CITE().authorList(x.au), [x.v, x.jn, x.fp].filter(Boolean).join(' '), x.y].filter(Boolean).join(' · ');
         let body = '';
         if (isO) {
-          if (x.k === 'c') body = (r.sum ? `<p class="wr-info"><b>${esc(r.lab || 'Summary')}</b>${esc(r.sum.length > 700 ? r.sum.slice(0, 699) + '…' : r.sum)}</p>` : '')
+          if (x.ct || !/^[ac]$/.test(x.k)) body = r.text && r.text.length ? `<div class="wr-pas-box" data-text="${esc(k)}">${r.text.map((t, j) => `<div class="wr-pas" data-j="${j}"><p>${esc(t)}</p><div class="wr-pasm"><span>${esc(SRC().title(x))}</span><button type="button" class="btn btn-ghost btn-sm" data-qx="${j}" title="Select part of the text first to quote only that part">Insert quote</button></div></div>`).join('')}</div>`
+            : x.ct ? '<p class="wr-muted">To quote the opinion, open the case: the page breaks shown there give the pin page.</p>' : x.k === 'b' ? '<p class="wr-muted">The citation leaves out the edition. Click it in the footnote to add the edition you used and its page.</p>' : '<p class="wr-muted">Click the citation in the footnote to add a subsection.</p>';
+          else if (x.k === 'c') body = (r.sum ? `<p class="wr-info"><b>${esc(r.lab || 'Summary')}</b>${esc(r.sum.length > 700 ? r.sum.slice(0, 699) + '…' : r.sum)}</p>` : '')
             + `<div class="wr-pas-box" data-pas="${esc(x.id)}"><p class="wr-muted">Looking for passages in the opinion…</p></div>`;
           else body = (r.art.ab ? `<p class="wr-info"><b>${r.art.abx ? 'Summary' : 'Abstract'}</b>${esc(r.art.ab.length > 900 ? r.art.ab.slice(0, 899) + '…' : r.art.ab)}</p>` : '')
             + (!x.fp ? '<p class="wr-wbox">The site’s record has no first page for this article, so its footnote leaves a blank to fill in before you export.</p>'
               : x.fpFrom ? '<p class="wr-muted">The first page comes from OpenAlex, not the journal: the Check view lists it so you can confirm it against the article.</p>' : '')
             + (r.art.pdf ? `<p class="wr-muted">To quote the article itself, <a href="#/pdf?u=${encodeURIComponent(r.art.pdf)}&t=${encodeURIComponent(x.t)}" target="_blank" rel="noopener">open its PDF</a>: select a passage there and choose Copy quote, which keeps the page.</p>` : '');
         }
-        return `<article class="wr-card" data-i="${i}"><div class="wr-kind"><span>${x.k === 'c' ? 'Supreme Court' : 'Article'}${x.year || x.y ? ' · ' + esc(x.year || x.y) : ''}</span>${nums ? `<span class="wr-badge">Cited · ${nums.length > 1 ? 'nn.' : 'n.'} ${nums.join(', ')}</span>` : ''}</div>
-          <button type="button" class="wr-rt" data-open="${esc(k)}" aria-expanded="${isO}">${esc(x.k === 'c' ? r.row[1] : x.t)}</button>
-          <div class="wr-meta">${esc(meta)}</div>${body}
-          <div class="wr-acts"><button type="button" class="btn btn-primary btn-sm" data-c="${i}">Insert citation</button><a class="btn btn-ghost btn-sm" href="${esc(srcHref(x))}" target="_blank" rel="noopener">Open ${x.k === 'c' ? 'case' : 'article'}</a></div></article>`;
-      }).join('') : `<p class="wr-muted">Nothing matches “${esc(q)}”${filter !== 'all' ? ' in ' + (filter === 'c' ? 'cases' : 'articles') : ''}. Try fewer words, a case name or a cite.</p>`;
+        return `<article class="wr-card" data-i="${i}"><div class="wr-kind"><span>${esc(SRC().kindName(x))}${(x.k === 'c' || x.k === 'a' || x.k === 'b') && (x.year || x.y) ? ' · ' + esc(x.year || x.y) : ''}</span>${nums ? `<span class="wr-badge">Cited · ${nums.length > 1 ? 'nn.' : 'n.'} ${nums.join(', ')}</span>` : ''}</div>
+          <button type="button" class="wr-rt" data-open="${esc(k)}" aria-expanded="${isO}">${esc(x.k === 'c' && r.row ? r.row[1] : SRC().title(x))}</button>
+          ${meta ? `<div class="wr-meta">${esc(meta)}</div>` : ''}${r.note ? `<p class="wr-wbox">${esc(r.note)}</p>` : ''}${body}
+          <div class="wr-acts"><button type="button" class="btn btn-primary btn-sm" data-c="${i}">Insert citation</button><a class="btn btn-ghost btn-sm" href="${esc(srcHref(x))}" target="_blank" rel="noopener">Open ${OPENS[x.k]}</a></div></article>`;
+      }).join('') : `<p class="wr-muted">Nothing matches “${esc(q)}”${filter !== 'all' ? ' in ' + { c: 'cases', a: 'articles', l: 'laws and books' }[filter] : ''}. Try fewer words, a case name or a cite.</p>`;
       const box = res.querySelector('[data-pas]');
       if (box) drawPassages(box, box.dataset.pas, $('wr-q').value);
     }
@@ -721,16 +742,32 @@
       box.querySelector('form').onsubmit = e => { e.preventDefault(); box.dataset.q = e.target.querySelector('input').value; drawPassages(box, id, box.dataset.q || q); };
     }
     const whoOf = s => { const a = String(s.a || '').replace(/^(?:Mr|Me|Mb|MR|Mu)\.\s*/, '').replace(/^(?:Chief )?Justice\s+/i, ''); return (a ? a + ' ' : '') + ({ majority: 'majority', dissent: 'dissent', concurrence: 'concurrence', part: 'separate opinion' }[s.k] || s.k || ''); };
-    res.addEventListener('mousedown', e => { if (e.target.closest('[data-c],[data-qt]')) e.preventDefault(); });
+    // the source record joins the draft; what the author changed in it (its short name, an act's name) stays
+    function keep(x) { const key = srcKey(x), old = st.src[key]; st.src[key] = Object.assign({}, old || {}, x, old && old.short ? { short: old.short } : {}, old && x.k === 'b' ? old : {}); return key; }
+    // the words picked inside a passage, or all of it: {t, from, to}
+    function picked(pEl, text) {
+      const sel = getSelection();
+      if (sel.rangeCount && !sel.isCollapsed && pEl.contains(sel.anchorNode) && pEl.contains(sel.focusNode)) {
+        const p = sel.toString().trim(), at = text.indexOf(p);
+        if (p.length > 3 && at >= 0) return { t: p, from: at, to: at + p.length };
+      }
+      return { t: text, from: 0, to: text.length };
+    }
+    res.addEventListener('mousedown', e => { if (e.target.closest('[data-c],[data-qt],[data-qx]')) e.preventDefault(); });
     res.addEventListener('click', async e => {
       const o = e.target.closest('[data-open]');
       if (o) { open = open === o.dataset.open ? null : o.dataset.open; drawResults($('wr-q').value.trim()); return; }
       const c = e.target.closest('[data-c]');
       if (c) {
         const r = shown()[+c.dataset.c]; if (!r) return;
-        const x = r.x.k === 'c' && !r.x.cite ? await caseSource(r.row) : r.x;
-        const key = srcKey(x); st.src[key] = Object.assign({}, st.src[key] || {}, x, st.src[key] && st.src[key].short ? { short: st.src[key].short } : {});
-        insert({ cite: { s: key, sig: 'See', pin: '', paren: '' } });
+        const x = r.row && !r.x.cite ? await caseSource(r.row) : r.x;
+        insert({ cite: { s: keep(x), sig: 'See', pin: r.pin || '', paren: '' } });
+        return;
+      }
+      const qx = e.target.closest('[data-qx]');
+      if (qx) {
+        const r = results.find(r => srcKey(r.x) === qx.closest('[data-text]').dataset.text), t = r && r.text[+qx.dataset.qx]; if (!t) return;
+        insert({ quote: picked(qx.closest('.wr-pas').querySelector('p'), t).t, cite: { s: keep(r.x), pin: '', sig: '', paren: '' } });
         return;
       }
       const qb = e.target.closest('[data-qt]');
@@ -738,23 +775,33 @@
         const box = qb.closest('[data-pas]'), s = box && box._list && box._list[+qb.dataset.qt]; if (!s) return;
         const pEl = qb.closest('.wr-pas').querySelector('p');
         // a selection inside the passage quotes only that part
-        let t = s.t, from = 0, to = s.t.length;
-        const sel = getSelection();
-        if (sel.rangeCount && !sel.isCollapsed && pEl.contains(sel.anchorNode) && pEl.contains(sel.focusNode)) {
-          const pick = sel.toString().trim();
-          const at = s.t.indexOf(pick);
-          if (pick.length > 3 && at >= 0) { t = pick; from = at; to = at + pick.length; }
-        }
+        const { t, from, to } = picked(pEl, s.t);
         const row = (results.find(r => r.x.k === 'c' && r.x.id === box.dataset.pas) || {}).row || await caseRow(box.dataset.pas);
         if (!row) return;
-        const x = await caseSource(row), key = srcKey(x);
-        st.src[key] = Object.assign({}, st.src[key] || {}, x, st.src[key] && st.src[key].short ? { short: st.src[key].short } : {});
+        const key = keep(await caseSource(row));
         insert({ quote: t.replace(/^[“"]|[”"]$/g, ''), cite: { s: key, pin: pinFor(s, from, to), sig: '', paren: CITE().opinionParen(s.a, s.k) } });
       }
     });
     $('wr-sf').addEventListener('submit', e => { e.preventDefault(); clearTimeout(search.t); open = null; search($('wr-q').value); });
     $('wr-q').addEventListener('input', () => { clearTimeout(search.t); search.t = setTimeout(() => { open = null; search($('wr-q').value); }, 450); });
     app.querySelectorAll('.wr-chip[data-f]').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; app.querySelectorAll('.wr-chip[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawResults($('wr-q').value.trim()); }));
+
+    /* ---- a source typed in by hand */
+    let addKind = 'b';
+    function drawAdd() {
+      const K = SRC().KINDS;
+      $('wr-addf').innerHTML = `<form class="wr-addform"><div class="wr-filters">${Object.keys(K).map(k => `<button type="button" class="wr-chip" data-k="${k}" aria-pressed="${k === addKind}">${esc(K[k].name)}</button>`).join('')}</div>
+        <div class="wr-flds">${SRC().fields(addKind)}</div><p class="wr-wbox" hidden></p><button class="btn btn-primary btn-sm">Insert citation</button></form>`;
+      $('wr-addf').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { addKind = b.dataset.k; drawAdd(); });
+      $('wr-addf').querySelector('form').onsubmit = e => {
+        e.preventDefault();
+        const r = SRC().read(addKind, Object.fromEntries(new FormData(e.target).entries())), w = e.target.querySelector('.wr-wbox');
+        if (r.err) { w.textContent = r.err; w.hidden = false; return; }
+        insert({ cite: { s: keep(r.x), sig: '', pin: r.pin || '', paren: '' } });
+        $('wr-add').open = false; drawAdd();
+      };
+    }
+    $('wr-add').addEventListener('toggle', () => { if ($('wr-add').open) drawAdd(); });
 
     /* ---- the research project for this draft */
     function projectData() {
@@ -766,7 +813,7 @@
         const first = citeOrder.find(c => c.fn === order.indexOf(sup.dataset.id) + 1);
         if (!m || !first) return;
         const x = st.src[first.s];
-        quotes.push({ t: m[1], c: CITE().plain(x, first.pin), h: x.k === 'c' ? srcHref(x) + '?tab=opinion' : srcHref(x) });
+        quotes.push({ t: m[1], c: CITE().plain(x, first.pin), h: x.k === 'c' && !x.ct ? srcHref(x) + '?tab=opinion' : srcHref(x) });
       });
       const cites = Object.keys(nums).map(k => { const x = st.src[k]; return x && { c: CITE().plain(x), h: srcHref(x), k: x.k, n: [...nums[k]].sort((a, b) => a - b) }; }).filter(Boolean);
       return { id: st.id, title: titleEl.value.trim() || 'Untitled draft', proj: st.proj, cites, quotes };
@@ -783,7 +830,7 @@
       const p = projectData();
       $('wr-tP').textContent = 'Project · ' + p.cites.length;
       $('wr-proj').innerHTML = `<div><div class="wr-ptitle">${esc(p.title)}</div><p class="wr-muted">Made from this draft. Every source you cite or quote lands here, and the project is in <a href="#/saved?tab=projects${st.proj ? '&id=' + encodeURIComponent(st.proj) : ''}" target="_blank" rel="noopener">My list › Projects</a> with its tags and exports.</p></div>`
-        + (p.cites.length ? p.cites.map(c => `<div class="wr-card"><div class="wr-kind"><span>${c.k === 'c' ? 'Case' : 'Article'}</span><span class="wr-badge">${c.n.length > 1 ? 'Footnotes' : 'Footnote'} ${c.n.join(', ')}</span></div><div class="wr-pc">${esc(c.c)}</div>${p.quotes.filter(q => q.h.split('?')[0] === c.h).map(q => `<div class="wr-pas"><p><i>“${esc(q.t)}”</i></p></div>`).join('')}</div>`).join('') : '<p class="wr-muted">Nothing cited yet.</p>');
+        + (p.cites.length ? p.cites.map(c => `<div class="wr-card"><div class="wr-kind"><span>${{ c: 'Case', a: 'Article', s: 'Statute', r: 'Regulation', u: 'Constitution', b: 'Book', w: 'Web page' }[c.k] || 'Other source'}</span><span class="wr-badge">${c.n.length > 1 ? 'Footnotes' : 'Footnote'} ${c.n.join(', ')}</span></div><div class="wr-pc">${esc(c.c)}</div>${p.quotes.filter(q => c.h && (q.h === c.h || q.h.split('?')[0] === c.h)).map(q => `<div class="wr-pas"><p><i>“${esc(q.t)}”</i></p></div>`).join('')}</div>`).join('') : '<p class="wr-muted">Nothing cited yet.</p>');
     }
     const tab = t => { $('wr-tS').setAttribute('aria-selected', t === 's'); $('wr-tP').setAttribute('aria-selected', t === 'p'); $('wr-pS').hidden = res.hidden = t !== 's'; $('wr-proj').hidden = t !== 'p'; if (t === 'p') drawProject(); };
     $('wr-tS').addEventListener('click', () => tab('s')); $('wr-tP').addEventListener('click', () => tab('p'));
@@ -819,12 +866,12 @@
     function goNote(fid) { show('write'); const n = noteEl(fid); if (!n) return; n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1400); const f = n.querySelector('.wr-ntext'); if (f) f.focus({ preventScroll: true }); }
     function goMarker(fid) { show('write'); backTo(fid); }
     return { st, ed, notesEl, sync, save, insert, undoIns, search, drawCites, addView, show, onShow, citeOrder: () => citeOrder, order: () => order, projectData, app,
-      goNote, goMarker, noteText, caseIndex, opinion, srcHref, toast, schedule };
+      goNote, goMarker, noteText, caseIndex, opinion: (id, ct) => ct ? script(`https://opinions.lexconstitutio.com/circuit/op/${id}.js`).then(() => (window.OPINIONS || {})['c/' + id.split('/').pop()] || null).catch(() => null) : opinion(id), srcHref, toast, schedule };
   }
 
-  const EXTRAS = ['app-writer-check.js', 'app-writer-export.js'];   // the cite and quote check and the export; each adds a view through LexWriter.extend
+  const EXTRAS = ['app-writer-sources.js', 'app-writer-check.js', 'app-writer-export.js'];   // laws and books; the cite and quote check and the export; each adds a view through LexWriter.extend
   function view(app, seg) {
-    if (!window.LexWriterCite || !view.extras) {
+    if (!window.LexWriterCite || !window.LexWriterSources || !view.extras) {
       return Promise.all([C().loadScriptOnce('app-writer-cite.js'), ...EXTRAS.map(f => C().loadScriptOnce(f).catch(() => null))])
         .then(() => { view.extras = true; return view(app, seg); });
     }
