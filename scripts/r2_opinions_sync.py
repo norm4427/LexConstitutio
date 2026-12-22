@@ -69,6 +69,8 @@ def main(parts=None):
         if gz:
             dst = os.path.join(STAGE, p)
             print(f'{p}: {stage(src, dst)} files gzipped', flush=True)
+            if not os.path.isdir(dst):   # nothing built (a small new court has no citing lists yet)
+                continue
             # opinion shards are also repaired or built on GitHub Actions (opinion-text.yml, circuit-refresh.yml, state-courts.yml):
             # never put an older copy back over a newer one. For the two big sets the upload time in the bucket listing is the
             # copy's age, so rclone needs no request per file (and does not rewrite an
