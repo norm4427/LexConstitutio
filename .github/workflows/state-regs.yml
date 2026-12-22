@@ -49,6 +49,8 @@ jobs:
       - uses: actions/checkout@v4
         with: {sparse-checkout: "scripts\n/docs/data/state-regs.json", sparse-checkout-cone-mode: false, filter: 'blob:none'}
       - run: pip install -q boto3 lxml pymupdf
+      - if: matrix.st == 'wv'   # turns old Word files into the newer format
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends libreoffice-writer
       - uses: actions/cache/restore@v4
         with:
           path: data/raw/regs/${{ matrix.st }}

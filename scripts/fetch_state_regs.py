@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi [--refresh]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in mi wv [--refresh]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -28,8 +28,10 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
       article. robots.txt names three search engines and asks them for one request in five seconds; the same pace is kept here.
   mi  ars.apps.lara.state.mi.us/AdminCode, the list for each department, then the PDF of each rule set. The host has no
       robots.txt.
+  wv  apps.sos.wv.gov/adlaw/csr/: one search for the rules marked active, each rule's page of filings, then the Word file (or, without
+      one, the PDF) of its latest final text. robots.txt closes other folders.
 
-One request a second to each site (Missouri: one in eight seconds; Indiana: one in five). Pages are cached as served; --refresh downloads the lists again and any chapter whose
+One request a second to each site (Missouri: one in eight seconds; West Virginia: one in two; Indiana: one in five). Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
 """
 import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -42,7 +44,7 @@ _last = [0.0]
 PACE = [1.0]   # seconds between requests
 
 
-def get(url, path, force=False):
+def get(url, path, force=False, form=None, opener=None):
     """The page at url, cached at path; None for a real 404. Timeouts are retried, never recorded as gaps."""
     if not force and os.path.exists(path):
         with open(path, 'rb') as f:
@@ -54,7 +56,7 @@ def get(url, path, force=False):
         time.sleep(max(0, PACE[0] - (time.time() - _last[0])))
         _last[0] = time.time()
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+            with (opener.open if opener else urllib.request.urlopen)(urllib.request.Request(url, form, UA), timeout=120) as r:
                 data = r.read()
             with open(path + '.part', 'wb') as f:
                 f.write(data)
@@ -392,7 +394,80 @@ def mi():
     save('mi', rows)
 
 
+WV_KIND = r'Final File|Technical Amendment|Emergency[^<]*|Withdrawn[^<]*|Repeal[^<]*'
+
+
+def wv():
+    PACE[0] = 2.0   # faster than this, the site drops connections
+    host = 'https://apps.sos.wv.gov/adlaw/csr/'
+    again = REFRESH or not os.path.exists(os.path.join(RAW, 'wv', 'list.html'))   # the form and its answer belong to one visit
+    visit = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
+    form = get(host, os.path.join(RAW, 'wv', 'form.html'), again, None, visit).decode('utf-8', 'replace')
+    ask = {html.unescape(n): html.unescape(v) for n, v in re.findall(r'<input[^>]*type="hidden"[^>]*name="([^"]*)"[^>]*value="([^"]*)"', form)}
+    ask.update({n: '' for n in re.findall(r'<(?:select|input)[^>]*name="(ctl00[^"]*)"', form) if not n.endswith('btnReset')})
+    at = 'ctl00$MainContent$'
+    ask.update({at + 'ddlActive': 'Active Only', at + 'ddlFullTextType': 'Any Of The Words', at + 'btnSearch': 'Search'})
+    t = get(host, os.path.join(RAW, 'wv', 'list.html'), again, urllib.parse.urlencode(ask).encode(), visit).decode('utf-8', 'replace')
+    found = []
+    for tr in re.findall(r'<tr><td>.*?</tr>', t, re.S):
+        m = re.search(r'rule\.aspx\?rule=(\d+)-(\d+\w*)"', tr)
+        d = re.search(r'ruleview\.aspx\?document=(\d+)[^>]*>(.*?)</a>', tr, re.S)
+        if m and d and '>Active<' in tr:
+            found.append([(m.group(1).lstrip('0'), m.group(2).lstrip('0') or '0'), d.group(1), text(d.group(2)), text(re.search(r'<td>.*?</td>', tr, re.S).group(0))])
+    found = list({r[0]: r for r in sorted(found, key=lambda r: int(r[1]))}.values())   # 61-6B is listed twice, "6B" and "06B": the later document
+    num = lambda x: [int(k) if k.isdigit() else k for k in re.findall(r'\d+|\D+', x)]
+    found.sort(key=lambda r: (num(r[0][0]), num(r[0][1])))
+    who = {}
+    for r in found:
+        who.setdefault(r[0][0], []).append(r[3])
+    rows, gone, none, kinds = [], [], [], {}
+    for (ti, se), d, name, _ in found:
+        c = f'{ti}-{se}'
+        p = get(f'{host}ruleview.aspx?document={d}&KeyWord=', os.path.join(RAW, 'wv', 'ls', d + '.html'), REFRESH).decode('utf-8', 'replace')
+        for tr in re.findall(r'<tr[^>]*>(?:(?!</tr>).)*?readfile.*?</tr>', p, re.S):   # the newest filing first
+            kind = re.search(r'<td>(?:<strong>)?\s*(%s)' % WV_KIND, tr)
+            if not kind:
+                continue
+            kind = kind.group(1).strip()
+            if re.match('Withdrawn|Repeal', kind):
+                gone.append(c)
+                break
+            if kind.startswith('Emergency'):   # in force for a time only; the permanent text stands under it
+                continue
+            f = {k: i for i, k in re.findall(r'DocId=(\d+)&(?:amp;)?Format=(\w+)', tr)}
+            ext = 'WORD' if 'WORD' in f else 'PDF'
+            x = get(f'{host}readfile.aspx?DocId={f[ext]}&Format={ext}' + ('&KeyWord=' if ext == 'WORD' else ''), os.path.join(RAW, 'wv', 'ch', c + ('.doc' if ext == 'WORD' else '.pdf')), REFRESH) if ext in f else None
+            if x and (x[:4] in (b'%PDF', b'PK\x03\x04', b'\xd0\xcf\x11\xe0', b'\xffWPC') or x[:5] == b'{\\rtf'):
+                rows.append([c, name, '', f'Title {ti}: {max(who[ti], key=who[ti].count)}'])
+                kinds[ext] = kinds.get(ext, 0) + 1
+            else:
+                none.append([c, f, (x or b'')[:12].decode('latin-1')])
+            break
+        else:
+            none.append([c, 'no final text'])
+        if len(rows) % 50 == 0:
+            print('wv', c, len(rows), flush=True)
+    print('wv', len(found), 'active rules;', len(rows), 'files', kinds, '; repealed', gone, '; no text', none, flush=True)
+    # LibreOffice turns the older Word files into the newer format, in batches
+    import shutil, subprocess
+    ch, old = os.path.join(RAW, 'wv', 'ch'), []
+    for r in rows:
+        a = os.path.join(ch, r[0] + '.doc')
+        if not os.path.exists(a) or os.path.exists(a + 'x') and os.path.getmtime(a + 'x') >= os.path.getmtime(a):
+            continue
+        with open(a, 'rb') as f:
+            new = f.read(2) == b'PK'
+        if new:
+            shutil.copyfile(a, a + 'x')
+        else:
+            old.append(a)
+    for i in range(0, len(old), 40):
+        subprocess.run(['soffice', '--headless', '--convert-to', 'docx', '--outdir', ch] + old[i:i + 40], stdout=subprocess.DEVNULL, timeout=900)
+    print('wv', 'converted', len(old), '; failed', [os.path.basename(a) for a in old if not os.path.exists(a + 'x')], flush=True)
+    save('wv', rows)
+
+
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana, 'mi': mi, 'wv': wv}[st]()
