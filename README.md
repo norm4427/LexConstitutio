@@ -571,7 +571,7 @@ Run `node tests/research-projects.cjs` after changing docs/app-projects.js: it c
 
 `python scripts/build_citing_parts.py` finds which opinion of a later Supreme Court decision (the Court's, a concurrence, a dissent) cites a case, for the filter on citing lists (docs/data/citator-parts/; run it after build_citator.py or when more opinion text is added). `python scripts/build_opinions_cl.py --extract --stream` (workflow "Older Supreme Court opinions") reads CourtListener's public bulk files for the Supreme Court opinions the site has no text for.
 
-`python scripts/build_coverage.py` counts what each collection holds by court and decade (docs/data/coverage.js, the page at `#/coverage`); stamp.sh runs it.
+`python scripts/check_shards.py [--live [N]] [--write]` works out from each collection's index which files it should have and fails when one is missing or cut short, here or (--live) on R2; `--write` keeps docs/data/manifest.json, the same list as data. `python scripts/build_coverage.py` counts what each collection holds by court and decade (docs/data/coverage.js, the page at `#/coverage`); stamp.sh runs it.
 
 Site search: build_search_v2.py gives each Supreme Court case up to 40 subject words from its questions, holdings, syllabus, headnotes and the titles of articles that discuss it, so a search for a subject finds the case. `node scripts/search_eval.js --subjects` scores 40 such searches (Dec 22: the leading case is in the top five for 92%, was 38%).
 

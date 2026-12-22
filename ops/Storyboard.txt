@@ -91,10 +91,7 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - everything else the owner asked for on Dec 21 (search, assistant, article writer, connections, speed, look): 41 ranked
   items in PLANS/research-features.md, built top to bottom and published as each one passes its checks.
 - additions from ChatGPT's Dec 21 audit of main, folded into that list (#n = item n there; add each when you reach it):
-  #7 coverage page: a machine-readable manifest and a check that fails on missing or failed shards.
   #16 cited together: also cases that cite the same authorities; test on held-out research questions.
-  #30 check a brief, next: which part of an opinion a quote comes from (majority, concurrence, dissent), and "text not
-  on the site" shown apart from "check failed".
   #11, #39, #40 and #41 already cover the audit's notes of decisions, elements directory, passage citator and as-of date:
   pilot one act for #11; #39 reuses argument maps and the subject crosswalk once the owner approves it; #40 starts from a
   reviewed benchmark; #41 keeps enactment, effective, publication and decision dates apart.
