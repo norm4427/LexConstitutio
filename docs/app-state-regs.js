@@ -21,18 +21,19 @@
   const href = (st, c, s) => `${ROOT}/${st}/${encodeURIComponent(c)}${s ? '?s=' + encodeURIComponent(s) : ''}`;
   const cite = (I, s) => `${I.cite} ${I.sec}${s}`;
   // {c} the chapter, {c3} the chapter with its number padded to three digits (Nevada's file names)
-  const official = (I, c) => I.url.replace('{c}', encodeURIComponent(c).replace(/%3A/g, ':')).replace('{c3}', c.replace(/^\d+/, n => n.padStart(3, '0'))).replace('{ky}', c.split(' KAR ').map(n => n.padStart(3, '0')).join('/'));
+  const official = (I, c) => I.url.replace('{c}', encodeURIComponent(c).replace(/%3A/g, ':')).replace('{c3}', c.replace(/^\d+/, n => n.padStart(3, '0'))).replace('{ky}', c.split(' KAR ').map(n => n.padStart(3, '0')).join('/')).replace('{iac}', c.replace(' IAC ', '/'));
   const credit = I => `<p class="attrib">Text: <a href="${esc(I.home)}" target="_blank" rel="noopener">${esc(I.by)} ↗</a>, as published on ${esc(day(I.got))}. This is not the official edition: check the official source before relying on a rule. Pictures and some forms appear only there.</p>`;
   const fail = e => { app.innerHTML = `<div class="prose"><h1>Couldn't load the regulations</h1><p>${esc(e.message === 'missing' ? 'That chapter is not here.' : e.message)}</p><p><a href="${ROOT}">All states</a></p></div>`; };
   const crumbs = (...x) => ['<a href="#/code">Statutes</a>', ...x].join('<span>/</span>');
 
   // which chapter a section number belongs to, for "go to a citation"
   const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sc: s => s.split('-')[0], sd: s => s.split(':').slice(0, 3).join(':'),
-    ia: s => s.replace(/\.[^.]*$/, ''), ky: s => s.split(':')[0], nd: s => s.replace(/-[^-]*$/, '') };
+    ia: s => s.replace(/\.[^.]*$/, ''), ky: s => s.split(':')[0], nd: s => s.replace(/-[^-]*$/, ''), in: s => s.split('-')[0] };
   const own = (st, [s, c]) => href(st, c || CHAPTER[st](s), s);
   function sectionOf(st, q) {
     if (st === 'ky') { const m = /^\D*(\d{1,3})\s*(?:KAR|Ky\.?\s*Admin\.?\s*Regs?\.?)\s*(\d{1,3}):(\d{1,3})(E?)/i.exec(q); return m ? `${+m[1]} KAR ${+m[2]}:${m[3].padStart(3, '0')}${m[4].toUpperCase()}` : null; }
     if (st === 'nc') { const m = /^\D*(\d{1,2}[A-Z]?)\s*(?:NCAC|N\.?\s*C\.?\s*Admin\.?\s*Code)\s*(\d{1,2})([A-Z]?)\s*\.(\d{4})/i.exec(q); return m ? `${m[1].toUpperCase()} NCAC ${m[2].padStart(2, '0')}${m[3].toUpperCase()} .${m[4]}` : null; }
+    if (st === 'in') { const m = /^\D*([\d.]+)\s*(?:I\.?A\.?C\.?|Ind\.?\s*Admin\.?\s*Code)\s*([\d.]+)[-\u2013]([\d.]+)[-\u2013]([\d.]*\d)/i.exec(q); return m ? `${m[1]} IAC ${m[2]}-${m[3]}-${m[4]}` : null; }
     if (st === 'mo') { const m = /^\D*(\d{1,2})\s*(?:C\.?S\.?R\.?|,?\s*§)\s*(\d+)[-\u2013](\d+[A-Z]?\.\d+)/i.exec(q); return m ? `${m[1]} CSR ${m[2]}-${m[3].toUpperCase()}` : null; }
     if (st === 'la') { const m = /^\D*(\d{1,2})\s*[:,]\s*(?:pt\.\s*)?([IVXLC]+)[.,]\s*(?:§\s*)?(\d+[A-Z]?)/i.exec(q); return m ? `${m[1]}:${m[2].toUpperCase()}.${m[3].toUpperCase()}` : null; }
     const s = q.replace(/^[^0-9]*(?:§+\s*)?/, '').replace(/\(.*$/, '').trim().toUpperCase();
