@@ -30,7 +30,7 @@ Run after open_copies.py and the other copy scripts. Matches are kept in data/ra
 import glob, hashlib, html, json, os, random, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 RAW = 'data/raw/modern_copies'
 REPO = 'data/raw/repo_copies'
 _last = {}

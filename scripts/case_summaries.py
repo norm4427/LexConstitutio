@@ -161,7 +161,7 @@ def important(D):
     G['statutes'] = raw_ids('docs/data/statutes.js')
     corner = load_js('docs/data/corner.js')
     G['corner'] = set().union(*[mentioned(p.get('t') or '', by_cit, idx) for p in corner['passages'].values()])
-    arts = load_js('docs/data/articles.js')['articles']
+    arts = load_js('site-data/articles/articles.js')['articles']
     G['articles'] = set().union(*[mentioned(' . '.join([a.get('t') or '', a.get('ab') or '', '; '.join(a.get('kw') or [])]), by_cit, idx) for a in arts])
     for k in G:
         G[k] &= ids

@@ -13,7 +13,7 @@ Rules (strict, so a real title is never cut):
     Further short segments (up to 8 words, no verdict words like Held/Holds/Unconstitutional) are sub-headings while a longer
     segment still follows.
   - Exactly one headline must remain; titles that hold several notes, or nothing but headings and a case, are left alone.
-fix_titles.py applies this to docs/data/articles.js (keeping the original in `tf`); merge_new.py and merge_recent.py apply it to new records.
+fix_titles.py applies this to site-data/articles/articles.js (keeping the original in `tf`); merge_new.py and merge_recent.py apply it to new records.
 """
 import re
 

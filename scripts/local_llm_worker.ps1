@@ -67,10 +67,10 @@ Start-Job2 'core_repo_urls\.py' 'scripts/core_repo_urls.py' 'data/raw/core/repo_
 #   b2. 50-state survey issues (17b below)
 #   c. AI case briefs (review store data/raw/aibriefs/local_briefs.json ONLY: nothing reaches the site until the briefs are
 #      reviewed). No per-run cap that matters (100000); the job stops for good only when a pass writes 0 briefs.
-# A finished article job runs again when docs/data/articles.js is newer than its log (new journals or articles were added), so
+# A finished article job runs again when site-data/articles/articles.js is newer than its log (new journals or articles were added), so
 # new articles get abstracts and tags before more briefs are written; a rerun skips everything already in its store.
 # Flags that stop a step: data/raw/abstracts/PAUSED, data/raw/enrich/TAGS_PAUSED, data/raw/aibriefs/PAUSED.
-$artJs = "$repo\docs\data\articles.js"
+$artJs = "$repo\site-data\articles\articles.js"
 function Get-DonePat($log, $pat) {
   if ((Test-Path "$repo\$log") -and (Test-Path $artJs) -and ((Get-Item $artJs).LastWriteTime -gt (Get-Item "$repo\$log").LastWriteTime)) { '' } else { $pat }
 }

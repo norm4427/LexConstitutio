@@ -1,6 +1,6 @@
 """Third pass for free copies of articles that still have no free route (no `oa`, `pdf` or `pub`, not a book review), from
 sources the earlier scripts (free_copies, open_copies, s2_copies, modern_copies, repo_copies, archive_copies, pd_copies)
-did not cover in this checkout. It writes a match file only; it never edits docs/data/articles.js.
+did not cover in this checkout. It writes a match file only; it never edits site-data/articles/articles.js.
 
 Sources (cached under data/raw/more_copies/, about one request a second per host, generic User-Agent and contact address):
   unpaywall  api.unpaywall.org record for each DOI: its open-access locations.
@@ -25,7 +25,7 @@ from collections import Counter
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
 EMAIL = 'lexconstitutio-build@example.org'     # generic contact address; nothing personal is sent
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 CACHE = 'data/raw/more_copies'
 OUT = os.environ.get('MORE_COPIES_OUT', os.path.join(CACHE, 'matches.json'))
 _last = {}

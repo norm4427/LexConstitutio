@@ -3,7 +3,7 @@
 is NOT set: CORE does not say). Run --dry-run first. Run stamp.sh then fix_text.py afterwards."""
 import json, glob, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ART = os.path.join(ROOT, 'docs/data/articles.js')
+ART = os.path.join(ROOT, 'site-data/articles/articles.js')
 dry = '--dry-run' in sys.argv
 ratio = {}
 for f in glob.glob(os.path.join(ROOT, 'data/raw/core/meta*.jsonl')):

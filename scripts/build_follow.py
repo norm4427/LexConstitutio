@@ -79,7 +79,7 @@ def main():
     today = datetime.date.today().isoformat()
     S = load_js('scotus.js')
     cases = {c['id']: c for c in S['cases']}
-    D = load_js('articles.js')
+    D = load_js('../../site-data/articles/articles.js')
     arts = D['articles']
     art_pos = {a['id']: i for i, a in enumerate(arts)}
     art_by = {a['id']: a for a in arts}

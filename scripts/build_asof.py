@@ -79,6 +79,8 @@ def main():
     out = {}
     for key, what in FILES.items():
         path = os.path.join(DATA, key + '.js')
+        if key == 'articles':      # served from R2 (scripts/r2_site_data.py)
+            path = os.path.join(ROOT, 'site-data', 'articles', 'articles.js')
         if not os.path.exists(path):
             continue
         rel = os.path.relpath(path, ROOT).replace(os.sep, '/')

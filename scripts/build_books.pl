@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # Builds docs/data/books.js from scripts/books.json + Open Library + Goodreads (scripts/books.sh), with law-journal reviews
-# matched from docs/data/articles.js. Split out of build_extras.pl so the books can be rebuilt on their own.
+# matched from site-data/articles/articles.js. Split out of build_extras.pl so the books can be rebuilt on their own.
 # Books that Open Library cannot match (title + first author) are dropped unless marked essential; see the printed list.
 # Usage: perl scripts/build_books.pl   (then perl scripts/books_impact_merge.pl)
 use strict; use warnings; use utf8;
@@ -15,7 +15,7 @@ sub write_js { my ($file, $var, $data) = @_; open my $o, '>:raw', $file or die "
 
 # ------------------------------------------------------------------ Beginner's guide
 my $guide = decode_json(slurp('scripts/guide.json'));
-my $artJs = slurp('docs/data/articles.js'); $artJs =~ s/^window\.CL_DATA=//; $artJs =~ s/;\s*$//;
+my $artJs = slurp('site-data/articles/articles.js'); $artJs =~ s/^window\.CL_DATA=//; $artJs =~ s/;\s*$//;
 my $arts = decode_json($artJs)->{articles};
 # ------------------------------------------------------------------ Books
 # Metadata: scripts/books.json (curated) + Open Library + Goodreads (scripts/books.sh).

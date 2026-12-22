@@ -210,7 +210,7 @@ def main():
     by_id = {c['id']: c for c in cases}
     imp = load_js('docs/data/case_impact.js', 'c')
     ess = set(load_js('docs/data/essential.js'))
-    D = load_js('docs/data/articles.js')
+    D = load_js('site-data/articles/articles.js')
     arts = D['articles']
     art_by_id = {a['id']: a for a in arts}
     by_cit = {c['cit']: c for c in cases if c.get('cit')}

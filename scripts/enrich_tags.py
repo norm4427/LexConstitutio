@@ -29,7 +29,7 @@ def main():
     done = json.load(open(P, encoding='utf-8')) if os.path.exists(P) else {}
     # most-cited articles first (articles.js `c`), so the most-visited pages get tags soonest; input kept short (abstract + the
     # article's opening, ~3,500 characters) because the shared GPU, not the text, is the bottleneck (owner, Nov 30)
-    s = open('docs/data/articles.js', encoding='utf-8').read()
+    s = open('site-data/articles/articles.js', encoding='utf-8').read()
     A = {a['id']: a for a in json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['articles']}
     files = sorted(glob.glob('data/raw/core/txt/*.txt'), key=lambda f: -int(A.get(os.path.basename(f)[:-4], {}).get('c') or 0)); n = 0
     for f in files:

@@ -90,7 +90,7 @@ def slim(w):
 
 
 def articles():
-    s = open('docs/data/articles.js', encoding='utf-8').read()
+    s = open('site-data/articles/articles.js', encoding='utf-8').read()
     return json.loads(s[s.index('{'):s.rindex('}') + 1])['articles']
 
 
