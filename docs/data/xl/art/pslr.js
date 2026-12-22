@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"pslr-o1487":{"c":[["2005/04-1360",3]]}});

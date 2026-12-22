@@ -1,0 +1,1 @@
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"uclawlj-11331":{"c":[["2014/14-556",5]]}});

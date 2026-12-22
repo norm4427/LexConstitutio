@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1960-11"]=[{"id":"ct-23a13eee","t":"Principles of Patentability","a":["Principles of Patentability"],"j":"x-geowashlrev","v":28,"u":"https://scholar.google.com/scholar?q=%22Principles%20of%20Patentability%22%20Principles%20of%20Patentability","fp":393}];

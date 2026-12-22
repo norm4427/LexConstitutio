@@ -1,1 +1,1 @@
-window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"idaholr-o1294":{"c":[["scdb/1934-055",2]]},"idaholr-o1268":{"c":[["2022/22-138",6]]},"idaholr-o1173":{"c":[["2018/18-422",2]]},"idaholr-o1090":{"c":[["2012/11-1327",3]]}});
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"idaholr-o1294":{"c":[["scdb/1934-055",2]]},"idaholr-o1268":{"c":[["2022/22-138",6]]},"idaholr-o1273":{"c":[["2007/07-343",3]]},"idaholr-o1173":{"c":[["2018/18-422",2]]},"idaholr-o1090":{"c":[["2012/11-1327",3]]}});

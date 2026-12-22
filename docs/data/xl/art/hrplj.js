@@ -1,1 +1,1 @@
-window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"hrplj-o1112":{"c":[["2011/10-9646",2]]}});
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"hrplj-o1224":{"c":[["2025/24-109",5]]},"hrplj-o1002":{"c":[["2014/14-556",3]]},"hrplj-o1004":{"c":[["2012/12-96",5]]},"hrplj-o1112":{"c":[["2011/10-9646",2]]},"hrplj-o1115":{"c":[["1850-1900/60us393",2]]},"hrplj-o1056":{"c":[["1974/73-2024",5]]},"hrplj-o1027":{"c":[["1940-1955/347us483",3]]}});

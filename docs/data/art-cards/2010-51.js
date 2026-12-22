@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["2010-51"]=[{"id":"ct-cdce5a5f","t":"Substantive Canons and Faithful Agency","a":["Barrett"],"j":"x-bulrev","v":90,"u":"https://scholar.google.com/scholar?q=%22Substantive%20Canons%20and%20Faithful%20Agency%22%20Barrett","fp":109}];
