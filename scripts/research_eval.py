@@ -107,7 +107,7 @@ TOPIC_W, TOPIC_FLOOR, TOPIC_LIFT = 0.3, 0.6, 1.6
 _tp = None
 def topic(q):
     global _tp
-    if '--no-topics' in sys.argv:
+    if '--no-topics' in sys.argv or B.tok(q) in (['ar15'], ['ak47'], ['m16'], ['b52'], ['k12']):   # a model name on its own
         return None
     if _tp is None:
         _tp = PT.load('plain-topics.js')
