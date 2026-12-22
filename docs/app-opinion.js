@@ -29,6 +29,8 @@
     return a.length > 70 ? a.slice(0, 67) + '…' : a;
   }
 
+  const byline = o => o.who || shortAuthor(o.a);   // who: the justice's name put right (data/op-who, build_opinion_authors.py)
+
   async function opinionData(id, ctx) {
     const ix = window.OPINION_INDEX || {};
     // Circuit opinions pass their own R2 path. Reuse the same loader for verification and reading.
@@ -198,13 +200,13 @@
     panel.innerHTML = `<div class="op-reader" style="--op-size:${SIZES[sz]}px">
       ${problem ? `<p class="muted-line" role="status">${esc(problem)} No passage highlighted.</p>` : ''}
       <div class="op-bar">
-        <div class="op-toc" role="navigation" aria-label="Opinions">${d.ops.map((o, i) => `<a href="${opHref(i)}" data-scroll-top class="${i === cur ? 'on' : ''}"${i === cur ? ' aria-current="page"' : ''}>${esc(KIND[o.k] || 'Opinion')}${i || o.k !== 'majority' ? ` <span>${esc(shortAuthor(o.a))}</span>` : ''}</a>`).join('')}</div>
+        <div class="op-toc" role="navigation" aria-label="Opinions">${d.ops.map((o, i) => `<a href="${opHref(i)}" data-scroll-top class="${i === cur ? 'on' : ''}"${i === cur ? ' aria-current="page"' : ''}>${esc(KIND[o.k] || 'Opinion')}${i || o.k !== 'majority' ? ` <span>${esc(byline(o))}</span>` : ''}</a>`).join('')}</div>
         <div class="op-tools">${ctx.toaHref ? `<a class="op-toa-link" href="${esc(ctx.toaHref)}">Table of authorities</a>` : `<button type="button" data-act="toa" aria-expanded="false">Table of authorities (${count})</button>`}
           <span class="op-size"><button type="button" data-act="dn" aria-label="Smaller text">A−</button><button type="button" data-act="up" aria-label="Larger text">A+</button></span>${window.LexFocus ? LexFocus.button() : ''}</div>
       </div>
       <div class="op-toa" hidden>${toaHtml() || '<p class="muted-line">No linked authorities.</p>'}</div>
       <div class="op-text">${d.ops.map((o, oi) => `<section class="op-sec" id="op${oi}"${oi === cur ? '' : ' hidden'}>
-        <h3>${o.p.slice(0, 2).flatMap((p, i) => lead(o, i) ? p[1].map(star) : []).join('')}${esc(KIND[o.k] || 'Opinion')}${o.a ? `<span>${esc(shortAuthor(o.a))}</span>` : ''}</h3>
+        <h3>${o.p.slice(0, 2).flatMap((p, i) => lead(o, i) ? p[1].map(star) : []).join('')}${esc(KIND[o.k] || 'Opinion')}${o.a ? `<span>${esc(byline(o))}</span>` : ''}</h3>
         ${o.p.map((p, pi) => lead(o, pi) ? '' : `<p id="op${oi}-p${pi}"${p[5] ? ' class="op-bq"' : ''}>${paraHtml(p, oi, true)}</p>`).join('')}
         ${o.fn.length ? `<details class="op-notes"><summary>Footnotes (${o.fn.length})</summary>${o.fn.map((f, fi) => `<div class="op-note" id="op${oi}-n${fi}"><b>${esc(f[0])}</b> ${f[1].map(q => `<span>${paraHtml(q, oi, false)}</span>`).join(' ')}</div>`).join('')}</details>` : ''}
       </section>`).join('')}</div>
@@ -227,7 +229,7 @@
     if (window.LexFocus) {
       const op = d.ops[cur] || {}, back = window.lcRoute();
       LexFocus.attach(root.querySelector('.lf-btn'), { target: root, doc: 'case:' + c.id, chLabel: c.n || d.cite, title: c.n || d.cite,
-        cite: [c.n, d.cite].filter(Boolean).join(', ') + (op.a ? ` (${shortAuthor(op.a)})` : ''), href: () => back });
+        cite: [c.n, d.cite].filter(Boolean).join(', ') + (op.a ? ` (${byline(op)})` : ''), href: () => back });
     }
 
     // ------------- page links (?pg=N in the hash) and quoting with a citation
@@ -493,7 +495,7 @@
   function pageCites(root, c) {
     const C = window.LexCore, n = pageShard(c.id || '');
     if (!C || !C.bulkUrl) return;
-    C.loadScriptOnce(window.lcUrl(C.bulkUrl(`page-cites/${n}.js`))).then(() => {
+    C.loadScriptOnce(C.bulkUrl(`page-cites/${n}.js`)).then(() => {
       const P = ((window.PAGE_CITES || {})[n] || {})[c.id];
       if (!P || !root.isConnected) return;
       root.querySelectorAll('.op-text .op-pg').forEach(el => {
@@ -649,7 +651,7 @@
       const o = d.ops[hit.oi], path = '#/case/' + id;
       const page = hit.page;
       return {
-        href: passageHref(path, hit), label: KIND[o.k] || 'Opinion', author: shortAuthor(o.a),
+        href: passageHref(path, hit), label: KIND[o.k] || 'Opinion', author: byline(o),
         src: d.src, cite: d.cite, pg: page && page.pg,
         pageHref: page && path + '?' + new URLSearchParams({ tab: 'opinion', op: page.oi, pg: page.pg })
       };
@@ -661,7 +663,13 @@
     has(id) { const ix = window.OPINION_INDEX || {}; return (ix.ids || []).includes(id) || (ix.r2 || []).includes(id); },
     show(panel, c, ctx) {
       panel.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
-      const need = [opinionData(c.id, ctx)];
+      const dec = Math.floor((parseInt(String(c.y || '').slice(0, 4), 10) || 0) / 10) * 10;
+      const names = ctx.file || !dec ? null : ctx.loadScriptOnce(`data/op-who/${dec}.js`).catch(() => {});
+      const need = [Promise.all([opinionData(c.id, ctx), names]).then(([d]) => {
+        const W = (window.OP_WHO || {})[c.id];
+        if (W && W.length === d.ops.length) d.ops.forEach((o, i) => { if (W[i][1]) o.who = W[i][1]; });
+        return d;
+      })];
       need.push(ctx.loadData('statutes', 'STATUTES').catch(() => null));
       return Promise.all(need).then(([d]) => {
         Reader(panel, c, d, ctx);

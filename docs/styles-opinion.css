@@ -107,3 +107,16 @@ a.toa-at:hover { text-decoration: underline; }
 .op-projs { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .op-projs button { text-align: left; font: inherit; font-size: 13.5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-elev); color: var(--ink); cursor: pointer; }
 .op-projs button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* How later courts describe a decision (app-described.js) */
+.described ul { list-style: none; margin: 0; padding: 0; }
+.described li { padding: 11px 0; border-top: 1px solid var(--line); }
+.described li:first-child { border-top: 0; padding-top: 2px; }
+.described li p { margin: 0; font: 16px/1.5 var(--serif); color: var(--ink); overflow-wrap: anywhere; }
+.described .m { margin-top: 4px; font-size: 13px; line-height: 1.55; color: var(--ink-3); }
+.described .m a { color: var(--ink-2); }
+.described .m a:hover { color: var(--accent); }
+.described details { display: inline; }
+.described details[open] { display: block; }
+.described summary { display: inline; cursor: pointer; color: var(--accent); padding: 4px 0; }
+.described > .muted-line { font-size: 12.5px; margin: 10px 0 0; }
