@@ -88,7 +88,8 @@ Bigger, after the above
 39. Elements and standards directory (section 1983, standing, qualified immunity, preliminary injunctions), each element
     tied to the passage that states it.
 40. Passage-level citator pilot: which holding of a case later cases affected, on a small reviewed set.
-41. "As of" date: a statute, regulation and the case law as they stood on one day.
+41. SHIPPED Dec 22 (#/asof, "The law on a date"): a statute's text, the decisions citing it by then, a case's status and a regulation's
+    official text on one day, with approval, edition, decision and revision dates named apart.
 
 Added Dec 22: U.S. Reports cites for 437 recent decisions the site had only by S. Ct. cite or none (us_cites.py), so "597 U.S. 215" opens Dobbs in
 search, Check a brief and the writer. 92 stay without one: later opinions give no page yet.
