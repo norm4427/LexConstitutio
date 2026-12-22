@@ -134,6 +134,7 @@ Texas Wesleyan and Texas A&M; Antioch and UDC). Repositories that date old issue
 OpenAlex coverage are left out; `ops/journal-gap.csv` gives the reason for each.
 
 - Wave 3 (Dec 22): 20 journals, 3,650 articles added, 1,320 waiting for the relevance check.
+- Waves 4 and 5 (Dec 22): 39 journals, 7,485 articles added, 2,599 waiting. Touro's unsigned yearly case digests are left out.
 
 Waves 3 to 8 (156 journals) are in `ops/journal-gap.csv`. To run a later wave: check its routes and add them to `ROUTES` in
 the script, then `python scripts/journal_gap.py --openalex --apply N` and the chain in README "Additional journals".

@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1952-10"]=[{"id":"ndaklr-o3445","t":"Released Time Program for Religious Instruction of School Children","a":["Michael R. McIntee"],"j":"ndaklr","v":28,"i":3},{"id":"ndaklr-o3455","t":"Constitution and By-laws of the State Bar Association of North Dakota as Amended","j":"ndaklr","v":28,"i":3}];

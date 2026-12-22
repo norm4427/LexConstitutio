@@ -332,5 +332,46 @@
     "rows": null
    }
   }
+ },
+ {
+  "v": "2026.12.22.2",
+  "date": "2026-12-22",
+  "notes": [
+   "articles.csv: 7,485 rows added (54,477 in all)"
+  ],
+  "fv": {
+   "articles.csv": "2026.12.22.2",
+   "cases.csv": "2026.12.21",
+   "overruled.csv": "2026.12.21",
+   "overruled.json": "2026.12.21",
+   "trends.csv": "2026.12.12",
+   "trends.json": "2026.12.12"
+  },
+  "files": {
+   "articles.csv": {
+    "sha": "864f00d3e02f7373",
+    "rows": 54477
+   },
+   "cases.csv": {
+    "sha": "a2472fd1314b0600",
+    "rows": 29116
+   },
+   "overruled.csv": {
+    "sha": "ad26e40c2a3cd276",
+    "rows": 313
+   },
+   "overruled.json": {
+    "sha": "b64f0b8f83d63be1",
+    "rows": null
+   },
+   "trends.csv": {
+    "sha": "cc308e0034a1a73c",
+    "rows": 232
+   },
+   "trends.json": {
+    "sha": "5ee1f22eab67a9b8",
+    "rows": null
+   }
+  }
  }
 ]
