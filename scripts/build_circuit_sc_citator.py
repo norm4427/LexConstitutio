@@ -53,6 +53,10 @@ US = re.compile(r"\b(\d{1,3}) U\. ?S\. (\d{1,4})\b(?! ?\(\d)")
 SCT = re.compile(r"\b(\d{2,3}) S\. ?Ct\. (\d{1,5})\b")
 US_AT = re.compile(r"\b(\d{1,3}) U\. ?S\.,? at (\d{1,4})\b")
 SCT_AT = re.compile(r"\b(\d{2,3}) S\. ?Ct\.,? at (\d{1,5})\b")
+# a sentence that is mostly a citation: an optional signal, a short name, then a Supreme Court cite. The pattern the first full read used was
+# never committed (every later read failed on the missing name); this one was fitted to that read's saved output, Dec 21, 2026.
+CITE_SENT = re.compile(r"\s*(?:(?:See|Cf\.|But|Accord|Compare|E\.g\.|see|cf\.)(?:,? (?:also|generally|see|cf\.))?,? ?(?:e\.g\.,? )?)?"
+                       r"[^.;]{0,150}(?: v\. [^;]{0,200}?)?\d{1,3} (?:U\. ?S\.|S\. ?Ct\.)", re.S)
 # sentences worth keeping for treatment (and for a later model pass): the classifier's words plus a court of appeals'
 # usual ways of applying a Supreme Court holding
 KEEP = re.compile(bcc.BROAD.pattern + r"|inapposite|unlike|differ|control|govern|bound|binding|foreclos|compel|dictat|instruct|"
@@ -201,6 +205,8 @@ def fetch_one(job):
                 return i, None
             d = json.loads(s[s.index('={') + 1:].rstrip().rstrip(';'))
             return i, read_opinion(d, W['cites'], W['by_vol'])
+        except (NameError, AttributeError, TypeError):   # a bug in this script, not the network: stop at once
+            raise
         except Exception as ex:   # retry network errors; a timeout is never recorded as "no text"
             if attempt == 5:
                 print('fail', i, ex, flush=True)

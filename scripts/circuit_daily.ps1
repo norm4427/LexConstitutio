@@ -56,8 +56,15 @@ if ($LASTEXITCODE -ne 0) {
   # commit only these paths (other sessions share the checkout and may have their own staged files)
   git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- docs/index.html docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges.js docs/data/circuit-judges-info.js docs/data/circuit-judge $sx $cc
   git push -q origin main
-  if ($LASTEXITCODE -ne 0) { git pull -q --rebase --autostash origin main; git push -q origin main }
-  'committed and pushed'
+  if ($LASTEXITCODE -ne 0) {
+    git pull -q --rebase --autostash origin main
+    if ($LASTEXITCODE -ne 0) {   # nearly always the version stamps in index.html: take the pulled copy; anything else is undone, never left half-merged
+      git checkout --ours docs/index.html; git add docs/index.html; git -c core.editor=true rebase --continue
+      if ($LASTEXITCODE -ne 0) { git rebase --abort; 'pull failed: the commit stays local until the next run' }
+    }
+    git push -q origin main
+  }
+  if ($LASTEXITCODE -eq 0) { 'committed and pushed' } else { 'committed, not pushed' }
 } else { 'no index changes' }
 Get-Date -Format yyyy-MM-dd | Set-Content $stamp
 "$(Get-Date -Format s) finished circuit_daily"
