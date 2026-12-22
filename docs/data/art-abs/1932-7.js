@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1932-7"]={"6":" of the Indiana and Nebraska bars, respectively. Colonel Robbins is Chairman of the National Defense Committee, former Assistant Secretary of War, and a member of the Iowa bar."};

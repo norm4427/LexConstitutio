@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1986-17"]={"6":" religious belief. The court held that neither the state law against polygamy nor his termination as a police officer violated plaintiff's first amendment rights in light of the state's compelling interest in maintaining monogamy. In a brief opinion, the Tenth Circuit affirmed the district court…"};

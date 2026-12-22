@@ -8,6 +8,8 @@ From site-data/articles/articles.js (11 MB gzipped):
   docs/data/art-cards/<year>-<n>.js   window.ART_CARDS["<year>-<n>"]: what a card shows (title, authors, volume, start of
                              the abstract) and what My list exports (link, pages, DOI), 20 articles a file, by year and then list order, so a page of results loads
                              only the cards on screen. A new article changes only the files of its own year.
+  docs/data/art-abs/<year>-<n>.js     window.ART_ABS["<year>-<n>"]: {place in the card file: the next part of the abstract, up to
+                             LONG characters in all}, which the research assistant quotes from. Only files with a long abstract.
 From docs/data/scotus.js, case_impact.js and case-tags.js:
   docs/data/scotus-first.js  window.SCOTUS_FIRST: the first page of the Cases list with its totals.
 app.js (ensureBrowse, viewScotus) reads them; a word search in the Articles tab also reads scripts/build_article_search.py's files.
@@ -18,7 +20,7 @@ Writes only files whose content changed. scripts/stamp.sh runs it; build_case_sh
 """
 import collections, json, os
 
-DATA, PER, AB = 'docs/data', 20, 560
+DATA, PER, AB, LONG = 'docs/data', 20, 560, 1400     # LONG: as build_research_index.py
 
 
 def load_js(name):
@@ -50,7 +52,7 @@ def articles():
     js, tps, names = {}, {}, {}
     num = lambda table, k: table.setdefault(k, len(table))
     rows = {'j': [], 'y': [], 'tp': [], 'c': []}
-    flags, by_author, seen, cards = [], [], collections.Counter(), collections.defaultdict(list)
+    flags, by_author, seen, cards, more = [], [], collections.Counter(), collections.defaultdict(list), collections.defaultdict(dict)
     for i, a in enumerate(A):
         y = a.get('y') or 0
         rows['j'].append(num(js, a['j']))
@@ -63,19 +65,22 @@ def articles():
         rec = {k: a[k] for k in ('id', 't', 'a', 'j', 'v', 'i', 'rv', 'u', 'fp', 'lp', 'doi') if a.get(k)}
         if a.get('ab'):
             rec['ab'] = cut(a['ab'])
+            if len(a['ab']) > AB:
+                more[f'{y}-{seen[y] // PER}'][seen[y] % PER] = a['ab'][len(rec['ab']) - 1:LONG]
         cards[f'{y}-{seen[y] // PER}'].append(rec)
         seen[y] += 1
-    browse = {'n': len(A), 'per': PER, 'js': list(js), 'tps': [list(t) for t in tps], **rows, 'x': flags}
+    browse = {'n': len(A), 'per': PER, 'js': list(js), 'tps': [list(t) for t in tps], **rows, 'x': flags, 'long': list(more)}
     changed = write(f'{DATA}/art-browse.js', f'window.ART_BROWSE={dumps(browse)};\n')
     changed += write(f'{DATA}/art-authors.js',
                      f'window.ART_AUTHORS={dumps({"names": list(names), "a": by_author, "aliases": D.get("authorAliases") or {}})};\n')
-    out = f'{DATA}/art-cards'
-    os.makedirs(out, exist_ok=True)
-    for k, recs in cards.items():
-        changed += write(f'{out}/{k}.js', f'(window.ART_CARDS=window.ART_CARDS||{{}})["{k}"]={dumps(recs)};\n')
-    for f in os.listdir(out):
-        if f.endswith('.js') and f[:-3] not in cards:
-            os.remove(f'{out}/{f}')
+    for folder, name, files in (('art-cards', 'ART_CARDS', cards), ('art-abs', 'ART_ABS', more)):
+        out = f'{DATA}/{folder}'
+        os.makedirs(out, exist_ok=True)
+        for k, recs in files.items():
+            changed += write(f'{out}/{k}.js', f'(window.{name}=window.{name}||{{}})["{k}"]={dumps(recs)};\n')
+        for f in os.listdir(out):
+            if f.endswith('.js') and f[:-3] not in files:
+                os.remove(f'{out}/{f}')
     print(f'article browse files: {len(A)} articles, {len(cards)} card files; {changed} files changed')
 
 

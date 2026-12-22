@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1977-17"]={"15":" exemption since its inception. The author examines both Parker and Cantor and resolves questions concerning the current status of the state action exemption and its future development."};

@@ -65,7 +65,7 @@ Check a brief
 30. SHIPPED Dec 22. State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.
 
 Speed
-31. Research assistant, projects and research alerts without the full article list.
+31. SHIPPED Dec 22 (alerts on still load the full list; case pages also load 1.2 MB less). Research assistant, projects and research alerts without the full article list.
 32. Justice pages, network and games without the full case list.
 33. A size budget test, so a page that grows past its limit fails a check.
 

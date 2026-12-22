@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1982-2"]={"15":" exclusive reliance on statutory powers.'Moreover, when constitutional issues are intermixed with statutory ones, courts ordinarily examine the statutory issues first, in hopes of avoiding a decision based on the Constitution.'Although litigation involving the President's implementation of his…"};

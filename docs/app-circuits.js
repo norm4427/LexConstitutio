@@ -732,7 +732,7 @@
   /* Supreme Court case page, Details panel: the court of appeals decision the Court reviewed (data/sc-lower.js, scripts/scotus_lower.py) */
   function mountBelow(el, scId) {
     if (!el) return;
-    loadData('sc-lower', 'SC_LOWER').then(M => {
+    LexCore.casePart('sc-lower', scId).then(M => {
       const r = M && M.c[scId];
       if (!el.isConnected) return;
       if (!r) return loadData('sc-below', 'SC_BELOW').then(rows => {

@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1997-33"]={"18":" Brydonjack v. State Bar of California. Finally, this Comment concludes that SB 1413 is constitutional under the Inherent Powers Doctrine.","19":" Finally, this Comment proposes that the Fifth Circuit was hasty in rendering its conclusion."};

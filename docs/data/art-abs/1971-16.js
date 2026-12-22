@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1971-16"]={"19":" Pennsylvania, it is 18. Regardless of this detail however, the philosophy is the same, and due to the flexibility and judicial discretion intentionally built into the system, the potential for abuse is also the same. This problem will be more fully developed in other articles in this symposium."};

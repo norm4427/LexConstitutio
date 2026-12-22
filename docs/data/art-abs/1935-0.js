@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1935-0"]={"8":" aspects, it is equally noteworthy because of its administrative provisions. The striking feature of the procedural technique prescribed by the act is the plan for the utilization of state administrative machinery in effectuating federal regulatory power. This plan merits detailed study."};

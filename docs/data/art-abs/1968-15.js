@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1968-15"]={"0":" sustain his writ did not fall within any of the enumerated exceptions recognized by Ohio Supreme Court decisions, the court held that petitioner should be allowed to seek relief in the federal court without appealing the ruling on his writ to the Supreme Court of Ohio."};

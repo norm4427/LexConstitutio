@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1932-3"]={"15":", despite the concurrent bringing of an appeal and its dismissal. Bradford Elec. Light Co. v. Clapper, 284 U. S. 221, 52 Sup. Ct. II8, 76 L. ed. 161 (1931)."};

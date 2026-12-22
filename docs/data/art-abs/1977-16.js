@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1977-16"]={"1":" with the availability of subsequent civil and/or criminal remedies,' was sufficient to meet the requirements of due process. I.James Ingraham and Roosevelt Andrews, 6 two junior high school students, charged various school administrators 7 with violations of 1 97 S. Ct. 1401 (1977).2 U.S. CONST."};

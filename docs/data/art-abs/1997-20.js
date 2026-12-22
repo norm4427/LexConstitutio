@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1997-20"]={"15":" ideological makeup of the Supreme Court, this Article asserts that the Courts would likely uphold a program aimed at promoting diversity. The Article concludes by describing the ideal diversity program and why Asian Americans, in particular, should support these programs…"};

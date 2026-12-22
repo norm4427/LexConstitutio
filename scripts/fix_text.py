@@ -126,7 +126,7 @@ def walk(x, fn, key=None):
 SHY = r'(?:\u00ad|\\u00ad)+'
 SOFT = re.compile(r"(?<![A-Za-z])[A-Za-z]++(?:" + SHY + r"(?:\s+(?=[a-z]))?[A-Za-z]+)+")
 PREFIX = {'re', 'dis', 'un', 'in', 'be', 'im', 'en', 'de', 'ex', 'con', 'pro', 'is'}
-SOFT_DIRS = ('docs/data', 'docs/data/art', 'docs/data/art-cards', 'docs/data/syllabi', 'docs/data/headnotes', 'docs/data/summaries', 'docs/data/casesum',
+SOFT_DIRS = ('docs/data', 'docs/data/art', 'docs/data/art-cards', 'data/syllabi', 'docs/data/casex', 'docs/data/headnotes', 'docs/data/summaries', 'docs/data/casesum',
              'docs/data/state-materials', 'site-data/articles', 'site-data/auth', 'site-data/executive', 'site-data/lib', 'docs/data/circuit-index')
 SYMBOL = {'\uf0b7': '•', '\uf02a': '', '\uf0be': '—', '\uf02d': '—'}   # characters of a PDF's symbol font, which show as empty boxes
 
@@ -166,8 +166,38 @@ def soft_hyphens():
     print(f'{n} line-end hyphens closed')
 
 
+LIG = {'ﬀ': 'ff', 'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬃ': 'ffi', 'ﬄ': 'ffl'}
+LIG_WORD = re.compile(r'(?:([A-Za-z]+) )?([A-Za-z]*[ﬀﬁﬂﬃﬄ][A-Za-zﬀﬁﬂﬃﬄ]*)')
+
+
+def ligature_word(m):
+    """a PDF's joined letters as plain ones, so a search finds the word ("ﬁve"); with the space such a letter often leaves
+    behind closed ("Dissatis ﬁed", "af ﬁrmed") when the pieces are no words and the whole is one"""
+    before, w = m.group(1), ''.join(LIG.get(c, c) for c in m.group(2))
+    if before is None:
+        return w
+    if known((before + w).lower()) and not (known(before.lower()) and known(w.lower())):
+        return before + w
+    return before + ' ' + w
+
+
+def ligatures():
+    n = 0
+    for d in SOFT_DIRS:
+        for path in glob.glob(d + '/*.js'):
+            with open(path, encoding='utf-8', newline='') as f:
+                raw = f.read()
+            if any(c in raw for c in LIG):
+                new, k = LIG_WORD.subn(ligature_word, raw)
+                with open(path, 'w', encoding='utf-8', newline='') as f:
+                    f.write(new)
+                n += k
+    print(f'{n} words with joined letters written plainly')
+
+
 def main():
     soft_hyphens()
+    ligatures()
     total = 0
     for path in sorted(glob.glob('docs/data/*.js')) + ['site-data/articles/articles.js']:
         raw = open(path, encoding='utf-8').read()

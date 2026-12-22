@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1930-1"]={"19":" and did not contravene the equal protection clause; and that the statute did not violate the right of a corporation under sec. 2, art. 12, of the Michigan constitution, to sue and be sued like a natural person. Thomas v. Union Trust Co. (Mich. 1930) 231 N.W. 6x9."};
