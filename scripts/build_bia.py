@@ -434,19 +434,20 @@ def main():
     return rows, texts, treat
 
 
-def upload():
+def upload(out=OUT, prefix='agency/bia/'):
+    """Send the changed files of a folder to R2, its index last."""
     import boto3
     from botocore.config import Config
     s3 = boto3.client('s3', endpoint_url=os.environ['R2_ENDPOINT'], aws_access_key_id=os.environ['R2_ACCESS_KEY_ID'],
                       aws_secret_access_key=os.environ['R2_SECRET_ACCESS_KEY'], region_name='auto',
                       config=Config(max_pool_connections=32, retries={'max_attempts': 5, 'mode': 'standard'}))
-    prefix, have = 'agency/bia/', {}
+    have = {}
     for page in s3.get_paginator('list_objects_v2').paginate(Bucket='opinions', Prefix=prefix):
         have.update((o['Key'], o['ETag'].strip('"')) for o in page.get('Contents', []))
-    files = [os.path.join(d, f) for d, _, fs in os.walk(OUT) for f in fs]
+    files = [os.path.join(d, f) for d, _, fs in os.walk(out) for f in fs]
 
     def put(path):
-        key = prefix + os.path.relpath(path, OUT).replace(os.sep, '/')
+        key = prefix + os.path.relpath(path, out).replace(os.sep, '/')
         with open(path, 'rb') as f:
             data = gzip.compress(f.read(), 9, mtime=0)
         if have.get(key) == hashlib.md5(data).hexdigest():
