@@ -1,1 +1,1 @@
-window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"ct-d9b85d92":{"cb":[["2013/12-1168","opinion"],["2021/20-1029","opinion"]]},"ct-8bc9d8f3":{"cb":[["2001/01-521","dissent"]]},"ct-8b50b713":{"cb":[["2008/08-368","opinion"]]}});
+window.XL_ART=window.XL_ART||{};Object.assign(window.XL_ART,{"ct-8bc9d8f3":{"cb":[["2001/01-521","dissent"]]},"ct-8b50b713":{"cb":[["2008/08-368","opinion"]]},"ct-d9b85d92":{"cb":[["2013/12-1168","opinion"],["2021/20-1029","opinion"]]}});

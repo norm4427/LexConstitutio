@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["2022-35"]=[{"id":"luclj-o2810","t":"It Was Never About a Cake: Masterpiece Cakeshop and the Crusade to Weaponize Religious Freedom","a":["Andrew L. Seidel"],"j":"luclj","v":54,"i":2}];
