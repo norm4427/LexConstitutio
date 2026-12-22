@@ -435,6 +435,17 @@ a.act-ref { text-decoration-style: dotted; }
   .rc-states, .rc-states tbody, .rc-states tr, .rc-states th, .rc-states td { display: block; width: auto; }
   .rc-states th { padding-bottom: 2px; } .rc-states td { border: 0; padding-top: 0; }
 }
+/* what changed in a state's regulations (app-regs-changes.js) */
+.rc-when { flex-wrap: wrap; margin-bottom: 12px; }
+.rc-log button { border: 0; background: none; padding: 0; margin-left: 6px; font: inherit; font-size: 13px; color: var(--accent); cursor: pointer; }
+.code-leaves.rc-log li { flex-wrap: wrap; justify-content: flex-start; gap: 2px 8px; }
+.code-leaves.rc-log li > a[data-to] { flex: none; color: var(--accent); }
+.rc-old { flex: 0 0 100%; margin: 6px 0 12px; padding: 4px 16px; }
+.rc-was { margin: 4px 0 16px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-elev); }
+.rc-was ins { background: color-mix(in srgb, #2e9d5b 22%, transparent); text-decoration: none; border-radius: 2px; }
+.rc-was del { background: color-mix(in srgb, #d04040 20%, transparent); text-decoration-thickness: 1px; border-radius: 2px; }
+.rc-was summary { cursor: pointer; font-size: 13.5px; color: var(--accent); }
+
 
 /* Search administrative law (#/code/admin, app-admin-search.js) */
 .adm-form .input { flex: 1 1 260px; }
