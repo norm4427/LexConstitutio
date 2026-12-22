@@ -69,6 +69,13 @@
 ~ asylum
 > Plyler v. Doe @ 1982; Zadvydas v. Davis @ 2001; Trump v. Hawaii @ 2018; Department of Homeland Security v. Thuraissigiam @ 2020
 
+= Spending what Congress appropriated | separation-of-powers, spending-taxing | impoundment appropriated funds allotment Appropriations Clause
+~ impound*
+~ president*/trump/executive/agenc* withhold*/refus*/freez*/cancel*/spend money/fund*/spending/appropriat* congress/appropriat*/grant*
+~ appropriations clause
+~ president*/trump/executive freez*/withhold*/cancel*/pause* grant*/fund*/spending
+> Train v. City of New York @ 1975
+
 = Tariffs and taxes set by the President | major-questions, spending-taxing | IEEPA tariff taxing power
 ~ tariff*
 ~ president*/congress/trump/impose*/refund* tariff*
@@ -95,9 +102,13 @@
 ~ congress/federal regulat*/ban*/control*/power* commerce/business*/economy/crime*/marijuana/weed/guns/insurance/growing/wheat
 ~ interstate commerce
 ~ commerce clause
-~ obamacare/aca mandate/constitution*/upheld
-~ individual mandate
 > United States v. Lopez @ 1995; Gonzales v. Raich @ 2005; National Federation of Independent Business v. Sebelius @ 2012; Wickard v. Filburn @ 1942; Gibbons v. Ogden @ 1824
+
+= The health insurance mandate | commerce-clause, spending-taxing | individual mandate Affordable Care Act minimum essential coverage penalty
+~ obamacare/aca mandate/constitution*/upheld/legal
+~ individual mandate
+~ buy*/purchase/force*/require*/mandate* health insurance/coverage
+> National Federation of Independent Business v. Sebelius @ 2012; California v. Texas @ 2021
 
 = Federal money with strings attached | spending-taxing, unconstitutional-conditions | Spending Clause conditions on grants
 ~ federal/government money/funding/funds/grant*/fund* strings/condition*/withhold*/cut/cutting/coerc*
