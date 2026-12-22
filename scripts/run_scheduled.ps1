@@ -73,7 +73,13 @@ if ($job -eq 'scotus') {
       git -c core.editor=true rebase --continue 2>&1 | Out-Null
     }
     if (Test-Path .git/rebase-merge) { git rebase --abort 2>&1 | Out-Null; Add-Content -Encoding utf8 $log 'uscode: pull failed, push left for the next run' } else {
-    git push -q origin main 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log }
+      git push -q origin main 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
+      if ($LASTEXITCODE -ne 0) {   # someone pushed in between: once more
+        git pull -q --rebase --autostash origin main 2>&1 | Out-Null
+        if (Test-Path .git/rebase-merge) { git rebase --abort 2>&1 | Out-Null; Add-Content -Encoding utf8 $log 'uscode: second pull failed, push left for the next run' }
+        else { git push -q origin main 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log }
+      }
+    }
   }
   Add-Content -Encoding utf8 $log 'end'
 } else {
