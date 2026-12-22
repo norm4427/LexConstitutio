@@ -28,7 +28,7 @@ rules without being reminded. When a rule here conflicts with a newer instructio
 - PowerShell 5.1 pitfalls: `Set-Content -Encoding utf8` adds a BOM (it broke a scheduled task's SKILL.md), so write files that
   other tools parse with `[IO.File]::WriteAllText($p, $s, (New-Object Text.UTF8Encoding $false))`; `*>>` writes UTF-16 logs
   (read them with `Select-String`, not a UTF-8 reader).
-- Local preview: `.claude/launch.json` config `lexconstitutio`, port 8090. Verify every visible change there (desktop and,
+- Local preview: `.claude/launch.json` config `docs`, port 8090. Verify every visible change there (desktop and,
   for layout, phone width) before reporting it done; use `read_page`/`javascript_tool` checks, screenshots when visual.
 - Pitfall that has bitten repeatedly: bash heredocs turn `\b`, `\1` and similar escapes inside Python strings into control
   characters. Write patch scripts with the Write tool, or check the result for `chr(8)` / `chr(1)` before running.

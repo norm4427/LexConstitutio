@@ -13,7 +13,7 @@ Run: python scripts/build_citing_parts.py [cache folder]      (run it after buil
 """
 import collections, concurrent.futures, gzip, json, os, re, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
-from build_citator import cite_hits, norm_cite, party_key, HEAD, SEPARATE
+from build_citator import cite_hits, site_cites, party_key, HEAD, SEPARATE
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 DATA = os.path.join(ROOT, 'docs', 'data')
@@ -76,6 +76,7 @@ def main():
     cases = js(os.path.join(DATA, 'scotus.js'))
     cases = cases if isinstance(cases, list) else cases.get('cases')
     byid = {c['id']: c for c in cases}
+    names = site_cites(cases)
     lists, by_citing = {}, collections.defaultdict(list)
     for fn in sorted(os.listdir(os.path.join(DATA, 'citator'))):
         s = read(os.path.join(DATA, 'citator', fn))
@@ -98,9 +99,8 @@ def main():
         ps = parts(p)
         cites = {}
         for tid in targets:
-            m = re.match(r'(\d+) U\.S\. (\d+)', (byid.get(tid) or {}).get('cit') or '')
-            if m:
-                cites[norm_cite(*m.groups())] = tid
+            for x in names.get(tid, []):
+                cites[x] = tid
         keys = {tid: party_key(byid[tid]['n']) for tid in targets if tid in byid}
         shared = collections.Counter(k for k in keys.values() if k)
         got = collections.defaultdict(set)

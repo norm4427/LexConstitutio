@@ -54,9 +54,9 @@ USC = {
 
 FOUNDING_FALLBACK = {   # clause id -> the pattern a passage must match (stricter than the clause's own, since it is applied to every passage)
     'speech-debate': r"speech(?:es)? (?:or|and) debates?|freedom of speech and debates?|privileged from arrest|privilege from arrest",
-    'rules-expulsion': r"expel|disorderly behaviou?r|rules of (?:its|their) proceedings",
+    'rules-expulsion': r"\bexpel|disorderly behaviou?r|rules of (?:its|their) proceedings",
     'emoluments': r"present, emolument|office of profit or trust.{0,260}(?:Congress|foreign)|emoluments whereof|\btitles? of nobility.{0,80}\bUnited States",
     'full-faith-credit': r"full faith and credit|public acts, records|records and judicial proceedings|credit shall be given",
-    'extradition-clause': r"extradit|demand of the executive authority|fugitive from justice",
+    'extradition-clause': r"\bextradit|demand of the executive authority|fugitive from justice",
     'journal-clause': r"keep a journal|conceal their journals|yeas and nays",
 }

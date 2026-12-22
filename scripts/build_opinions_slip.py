@@ -166,6 +166,7 @@ def vocab():
             for f in glob.glob('docs/data/op/*.js') + glob.glob('data/raw/op_r2/*.js'):
                 cnt.update(re.findall(r"[A-Za-z]{2,}", open(f, encoding='utf-8').read()))
             _vocab = {w: n for w, n in cnt.items() if n >= 3}
+            os.makedirs(os.path.dirname(p), exist_ok=True)
             json.dump(_vocab, open(p, 'w'))
     return _vocab
 
