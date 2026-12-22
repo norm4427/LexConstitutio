@@ -345,7 +345,16 @@
   const agRow = r => `<li class="fr-row"><div class="fr-h"><b class="fr-num">${esc(r[4])}</b><a href="#/code/agency/${r[0]}/${enc(r[1])}">${esc(r[0] === 'bia' ? 'Matter of ' + r[3] : r[3])}</a></div>
     <div class="fr-meta">${[AG[r[0]], day(r[2]), r[5] > 1 ? `cites it ${fmt(r[5])} times` : '', r[6] && r[6].length ? '§ ' + r[6].slice(0, 4).join(', ') : ''].filter(Boolean).map(esc).join(' · ')}</div></li>`;
   const regRow = r => `<li class="fr-row"><div class="fr-h"><b class="fr-num">${esc(stateName(r[0]))} ${esc(r[2])}</b><a href="#/code/regs/${r[0]}/${enc(r[1])}?s=${enc(r[2])}">${esc(r[3])}</a></div></li>`;
-  const GROUPS = [['c', 'Court decisions', courtRow], ['a', 'Agency decisions', agRow], ['s', 'State regulations', regRow]];
+  const artRow = r => `<li class="fr-row"><div class="fr-h"><a href="#/article/${enc(r[0])}">${esc(r[3])}</a></div><div class="fr-meta">${esc([r[4], [r[5], r[2]].filter(Boolean).join(' ')].filter(Boolean).join(' · '))} · cited ${nth(r[1], 'time', 'times')}</div></li>`;
+  /* the law review articles that cite a CFR part, added to its lists (scripts/article_statutes.py cfr) */
+  const withArticles = (key, R) => {
+    const [set, t, p] = key.split('/');
+    return set !== 'cfr' ? Promise.resolve(R) : fetch(window.lcUrl(`data/stat-art/c-${enc(t)}.json`)).then(r => r.ok ? r.json() : null).then(X => {
+      const rows = X && Object.hasOwn(X.p, p) && X.p[p].map(([id, n]) => { const a = X.a[id] || ['', '', '', '']; return [id, n, a[3], a[0], a[1], a[2]]; });
+      return rows ? { ...(R || {}), j: { n: rows.length, rows } } : R;
+    }).catch(() => R);
+  };
+  const GROUPS = [['c', 'Court decisions', courtRow], ['a', 'Agency decisions', agRow], ['s', 'State regulations', regRow], ['j', 'Law review articles', artRow]];
 
   /* what the key names: {name, sub, href, out} */
   async function about(key, R) {
@@ -363,7 +372,7 @@
     const hash = location.hash;
     app.innerHTML = `<div class="fade-in">${head(crumbs(`<a href="${ROOT}">Administrative law</a><span>/</span><span>Cited by</span>`), 'Cited by', '')}<section class="section fr-wrap" id="adm-c"><p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p></section></div>`;
     const el = document.getElementById('adm-c');
-    Promise.all([cited(key), latest()]).then(async ([R, L]) => {
+    Promise.all([cited(key).then(R => withArticles(key, R)), latest()]).then(async ([R, L]) => {
       const A = await about(key, R);
       if (location.hash !== hash || !el.isConnected) return;
       const gs = GROUPS.filter(([k]) => R && R[k]), on = gs.find(g => g[0] === params.get('g')) || gs[0];
@@ -374,7 +383,7 @@
         ${G.by ? `<p class="muted-line"><span>${G.by.map(([st, n]) => `${esc(stateName(st))} ${fmt(n)}`).join(' · ')}</span></p>` : ''}
         ${G.rows.length > 8 ? `<div class="code-tools fr-tools"><input type="search" class="input" id="adm-w" placeholder="Words in a name or passage" aria-label="Filter the list">${k === 'c' ? `<select class="input" id="adm-o" aria-label="Order"><option value="">Supreme Court, then most citing</option><option value="new">Newest</option></select>` : ''}</div>` : ''}
         <p class="muted-line" id="adm-cn" role="status"></p><ul class="fr-list" id="adm-cl"></ul>
-        <p class="attrib">From citations printed in ${fmt(L.c.opinions)} court opinions, the agency decisions and the state regulations on this site, matched by volume, page or number on ${esc(day(L.c.built))}. A citation is not an approval: read how each one uses it.</p>`;
+        <p class="attrib">From citations printed in ${fmt(L.c.opinions)} court opinions, the agency decisions and the state regulations on this site, matched by volume, page or number on ${esc(day(L.c.built))}${R.j ? ', and in the free full texts of law review articles (CORE)' : ''}. A citation is not an approval: read how each one uses it.</p>`;
       let shown = 40;
       const go = () => {
         const w = ((document.getElementById('adm-w') || {}).value || '').toLowerCase().split(/\s+/).filter(Boolean), o = (document.getElementById('adm-o') || {}).value;

@@ -1202,11 +1202,28 @@
   }
 
   /* ------------------------------------------------------------ on article pages: the code sections an article cites */
+  /* the federal regulations an article cites, in a block after its statutes (scripts/article_statutes.py cfr) */
+  function regChips(el, rows) {
+    if (!el.isConnected || el.parentNode.querySelector('.code-art-cfr')) return;
+    const chips = rows.flatMap(([k, m, secs]) => { const [t, p] = k.split('/'), to = `#/code/cfr/${esc(t)}/${encodeURIComponent(p)}`; return secs.length
+      ? secs.map(s => `<a class="tag" href="${to}?s=${encodeURIComponent(s)}">${esc(t)} CFR § ${esc(s)}</a>`)
+      : [`<a class="tag" href="${to}" title="Cited ${m} time${m === 1 ? '' : 's'} in the article">${esc(t)} CFR Part ${esc(p)}</a>`]; });
+    const box = document.createElement(el.tagName);
+    box.className = `${el.className} code-art-cfr`;
+    box.innerHTML = `<h2>Federal regulations cited</h2><div class="code-case">${chips.slice(0, 20).join(' ')}${chips.length > 20 ? ` <button class="linkish" data-more>and ${chips.length - 20} more</button>` : ''}</div><p class="attrib">From the article's free full text (CORE). Each opens today's version of the regulation, which may have changed since the article was written.</p>`;
+    el.insertAdjacentElement('afterend', box);
+    const b = box.querySelector('[data-more]');
+    if (b) b.addEventListener('click', () => { box.querySelector('.code-case').innerHTML = chips.join(' '); });
+  }
   function mountArticle(el, a) {
     if (!el) return Promise.resolve();
+    const regs = fetch(window.lcUrl('data/stat-art/c-articles.json')).then(r => r.ok ? r.json() : {}).then(M => M[a.id] || []).catch(() => []);
     return artIndex().then(I => (I.j || []).includes(a.j) ? script(window.lcUrl(`data/stat-art/a-${encodeURIComponent(a.j)}.js`), () => (window.STAT_ART_A || {})[a.j]).then(J => J[a.id] || []) : [])
+      .catch(() => [])
       .then(rows => (rows && rows.length ? Promise.all([titles(), states()]).then(() => rows) : []))
-      .then(rows => {
+      .then(rows => regs.then(R => [rows, R]))
+      .then(([rows, R]) => {
+        if (R.length) regChips(el, R);
         if (!rows.length) return;
         const chip = ([r, m]) => `<a class="tag" href="${refHref(r)}" title="Cited ${m} time${m === 1 ? '' : 's'} in the article">${esc(refCite(r))}${m > 1 ? ` <span class="n">×${m}</span>` : ''}</a>`;
         el.hidden = false;
