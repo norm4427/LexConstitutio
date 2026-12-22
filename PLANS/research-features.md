@@ -11,6 +11,8 @@ Out of scope: anything marked Codex, Antigravity or Duet in ops/Storyboard.txt, 
 - Everyday words: a "Start here" card on search (96 topics, `data/plain_topics.txt`) and the same topics in the assistant,
   which now opens with the controlling decision and marks passages that rest on an overruled case. Assistant test set:
   58 of 60 questions get a good source in the top five (was 50); a few of the patterns were added after seeing misses: Dec 22.
+- Connected statutes: act names beside the Code sections a decision cites, defined terms marked in section text with
+  their definitions, and 60 more names in act search (FOIA, Clean Water Act, Hobbs Act): Dec 22.
 
 ## To build, ranked
 Search and assistant accuracy
@@ -24,8 +26,6 @@ Search and assistant accuracy
 7. Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
-8. Act names beside U.S. Code cites in a case's statutes ("Title VII" beside 42 U.S.C. § 2000e-2).
-9. Defined terms marked in the text of a section, with the definition on tap.
 10. Agency guidance, each document labelled binding or not.
 11. Notes of decisions by subsection for the most-cited sections.
 12. Court decisions that set aside a rule, on the rule's history.

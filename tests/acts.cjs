@@ -44,6 +44,11 @@ const F = { v: '1', rp: '119-149', nb: 256, rows: [
   ['Section 1983', 'code:42/1983', '', 'x', 81, '42/1983', 1],
   ['Section 1988', 'code:42/1988', '', 'x', 70, '42/1988', 1]] };
 const FX = A._test.prepFind(F);
+// names from the hand-kept list join the mirror's, once each
+{ const X = A._test.prepFind(F, [['FOIA', 'code:5/552', '', 'x', 75, '5/552', 1, ''], F.rows[0].slice()]); assert.equal(X.rows.length, F.rows.length + 1); assert(X.exact.has('foia')); }
+// defined terms marked in a section's text: whole words, once each, singular or plural, a capitalised term only with its capital
+{ const T = A._test.termSpans, t = 'An employer may not limit his employees, employee or State; the state of an employment agency’s non-employee rolls.';
+  assert.deepEqual(T(t, [['employee', 0], ['employer', 1], ['State', 2], ['employment agency', 3], ['agency', 4]]).map(x => [t.slice(x[0], x[1]), x[2]]), [['employer', 1], ['employees', 0], ['State', 2], ['employment agency', 3]]); }
 const names = (q, n) => A.match(FX, q, n || 3).map(h => `${h.row[0]}|${h.row[1]}`);
 assert.deepEqual(names('title ix', 1), ['Title IX|pl-92-318']);
 assert.equal(names('obamacare')[0], 'Obamacare|pl-111-148');
