@@ -246,11 +246,11 @@ def entry(s):
     m = ACTION.search(s)                                   # only what the court did; the rest is the clerk's bookkeeping
     if not m:
         return rep, judge, ''
-    s = re.split(r'\.\s*(?=[^a-z\s]|$)(?<!v\.)(?<!No\.)(?<!Nos\.)(?<!Inc\.)(?<!U\.)(?<!S\.)(?<!C\.)|\[|\*|;?\s*(?:U\.S\. )?Certified|\b(?:Joint )?Status Report\b|(?i:\bno costs\b|\bthe clerk\b)', s[m.start():])[0]
+    s = re.split(r'(?<!\b[A-Z])(?<!\bv)(?<!\bNo)(?<!\bNos)(?<!\bInc)(?<!\bMr)(?<!\bMs)(?<!\bMrs)(?<!\bDr)(?<!\bJr)(?<!\bCorp)(?<!\bCo)\.\s*(?=[^a-z\s]|$)|\[|\*|;?\s*(?:U\.S\. )?Certified|\b(?:Joint )?Status Report\b|(?i:\bno costs\b|\bthe clerk\b)', s[m.start():])[0]
     s = re.sub(r'(?<=[a-z,] )\[?\d{1,3}\]?(?:, (?:and )?\d{1,3})* (?=[A-Z][a-z]|[a-z]+[\'’]s? |the |MOTION|motion|cross-motion|initial)', '', s)   # "granting 41 Motion": the motion's docket number
     out = []
     for x in re.split(r'\s*;\s*(?:and\s+)?', s):
-        x = squash(x).strip(' ;,.*-')
+        x = re.sub(r'(?: (?:and|of|to|for|the|by|as))+$', '', squash(x).strip(' ;,.*-'))
         if x and x.lower() not in [y.lower() for y in out]:
             out.append(x)
     s = '; '.join(out)
