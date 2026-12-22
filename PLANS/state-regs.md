@@ -32,3 +32,7 @@ Missouri (Dec 22): one PDF a chapter, typeset in two columns (three in older cha
 Indiana (Dec 22): the JSON the state's own page loads, one article at a time, with a class for each depth. The reader's chapter is the article (410 IAC 1), and the rule is the subheading. Articles repealed as a whole are left out.
 
 Michigan (Dec 22): one PDF for each rule set, listed by department. The statutes in the opening "By authority" note stand as the authority of every rule in the set, leaving out those after an executive reorganization order. R 285.641.1 to 285.641.18 is listed but its file is missing on the state's site.
+
+West Virginia (Dec 22): one search lists the active rules; each rule's page lists its filings, newest first. The reader takes the Word file of the latest final filing or technical amendment. LibreOffice converts the older files. Section signs and quotation marks set in WordPerfect's symbol fonts are put back, and Word's automatic numbers are worked out. Rules that exist only as scans are listed with a link to the official copy. The statutes in the "Authority" paragraph stand for every section of the rule. Pace: one request in two seconds.
+
+Connecticut (Dec 22): not used. Its site runs a bot-protection script on every page.

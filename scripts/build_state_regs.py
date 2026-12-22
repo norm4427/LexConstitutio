@@ -65,6 +65,9 @@ INFO = {
     'mi': {'state': 'Michigan', 'name': 'Michigan Administrative Code', 'cite': 'Mich. Admin. Code', 'sec': '', 'ch': '',
            'by': 'Michigan Office of Administrative Hearings and Rules', 'home': 'https://ars.apps.lara.state.mi.us/AdminCode/AdminCode',
            'url': 'https://ars.apps.lara.state.mi.us/AdminCode/AdminCode', 'short': 'Mich. Admin. Code', 'min': [900, 12000]},
+    'wv': {'state': 'West Virginia', 'name': 'West Virginia Code of State Rules', 'cite': 'W. Va. Code R.', 'sec': '§ ', 'ch': 'Series',
+           'by': 'West Virginia Secretary of State', 'home': 'https://apps.sos.wv.gov/adlaw/csr/',
+           'url': 'https://apps.sos.wv.gov/adlaw/csr/rule.aspx?rule={wv}', 'short': 'CSR', 'min': [1300, 9000]},
     'mo': {'state': 'Missouri', 'name': 'Missouri Code of State Regulations', 'cite': 'Mo. Code Regs. Ann.', 'sec': '', 'ch': '',
            'by': 'Missouri Secretary of State', 'home': 'https://www.sos.mo.gov/adrules/csr/csr',
            'url': 'https://www.sos.mo.gov/adrules/csr/csr', 'short': 'CSR', 'min': [600, 5000]},
@@ -1746,8 +1749,175 @@ def lakes(codes, listed, problems):
     return done
 
 
+# ---------------------------------------------------------------- West Virginia: one Word file a series, paragraphs numbered "3.1.a.1."
+WPS = {'A': '“', '@': '”', '=': '’', '>': '‘', 'B': '–', 'C': '—', "'": '§', '"': '°', '1': '°'}   # WordPerfect's own symbol fonts
+WPM = {'#': '≤', 'E': '°'}
+
+
+class Numbers:
+    """The numbers Word writes by itself in front of a paragraph."""
+
+    def __init__(self, z):
+        from lxml import etree
+        self.at, self.abs, self.of, self.styles = {}, {}, {}, {}
+        names, V = z.namelist(), W + 'val'
+        if 'word/numbering.xml' in names:
+            r = etree.fromstring(z.read('word/numbering.xml'))
+            for a in r.iter(W + 'abstractNum'):
+                self.abs[a.get(W + 'abstractNumId')] = {int(l.get(W + 'ilvl')): [
+                    int(l.find(W + 'start').get(V)) if l.find(W + 'start') is not None else 1,
+                    l.find(W + 'numFmt').get(V) if l.find(W + 'numFmt') is not None else 'decimal',
+                    (l.find(W + 'lvlText').get(V) or '') if l.find(W + 'lvlText') is not None else ''] for l in a.iter(W + 'lvl')}
+            for n in r.iter(W + 'num'):
+                over = {int(o.get(W + 'ilvl')): int(o.find(W + 'startOverride').get(V)) for o in n.iter(W + 'lvlOverride') if o.find(W + 'startOverride') is not None}
+                self.of[n.get(W + 'numId')] = (n.find(W + 'abstractNumId').get(V), over)
+        if 'word/styles.xml' in names:
+            for y in etree.fromstring(z.read('word/styles.xml')).iter(W + 'style'):
+                q = y.find(W + 'pPr/' + W + 'numPr')
+                if q is not None:
+                    self.styles[y.get(W + 'styleId')] = q
+
+    def label(self, p):
+        V = W + 'val'
+        q, y = p.find(W + 'pPr/' + W + 'numPr'), p.find(W + 'pPr/' + W + 'pStyle')
+        if q is None and y is not None:
+            q = self.styles.get(y.get(V))
+        if q is None or q.find(W + 'numId') is None:
+            return ''
+        i, l = q.find(W + 'numId').get(V), int(q.find(W + 'ilvl').get(V)) if q.find(W + 'ilvl') is not None else 0
+        if i not in self.of or l not in self.abs.get(self.of[i][0], {}):
+            return ''
+        a, over = self.of[i]
+        L, now = self.abs[a], self.at.setdefault(a, {})
+        if over and (i, l) not in self.at:   # a list that starts its count again
+            self.at[(i, l)] = True
+            if l in over:
+                now[l] = over[l] - 1
+        now[l] = now.get(l, L[l][0] - 1) + 1
+        for k in [k for k in now if k > l]:
+            del now[k]
+
+        def show(k):
+            n, f = now.get(k, L[k][0]), L[k][1]
+            if f in ('lowerLetter', 'upperLetter'):
+                t = chr(97 + (n - 1) % 26) * ((n - 1) // 26 + 1)
+            elif f in ('lowerRoman', 'upperRoman'):
+                t = roman(n).lower()
+            else:
+                return '•' if f == 'bullet' else str(n)
+            return t.upper() if f[0] == 'u' else t
+        if L[l][1] in ('none', 'bullet'):
+            return '• ' if L[l][1] == 'bullet' else ''
+        return re.sub(r'%(\d)', lambda m: show(int(m.group(1)) - 1) if int(m.group(1)) - 1 in L else '', L[l][2]) + ' '
+
+
+def wv_text(p):
+    """wtext, with the characters of WordPerfect's symbol fonts put right first."""
+    for r in p.iter(W + 'r'):
+        f = r.find(W + 'rPr/' + W + 'rFonts')
+        f = (f.get(W + 'ascii') or '') if f is not None else ''
+        for e in list(r):
+            if e.tag == W + 'sym':
+                f2, k = e.get(W + 'font') or '', chr(int(e.get(W + 'char'), 16) & 0xff)
+                e.tag, e.text = W + 't', (WPS if 'Typographic' in f2 else WPM if 'MathA' in f2 else {}).get(k, '[symbol]')
+            elif e.tag == W + 't' and 'WP TypographicSymbols' in f:
+                e.text = ''.join(WPS.get(k, k) for k in e.text or '')
+            elif e.tag == W + 't' and 'WP MathA' in f:
+                e.text = ''.join(WPM.get(k, '' if k in ' ' else '[symbol]') for k in re.sub(r'\{WP MathA[^}]*?(?:F0)?(\w\w)\}', lambda m: chr(int(m.group(1), 16)), e.text or ''))
+    return wtext(p)
+
+
+WV_LINK = re.compile(r'(\bCode\b)|(C\.? ?S\.? ?R\b|\b[Rr]ules?\b|C\. ?F\. ?R\b|U\. ?S\. ?C\b)|(?<![\w.-])(\d{1,3}[A-Z]{0,2}-\d{1,3}[A-Z]{0,2}-\d{1,3}[a-z]{0,2})(?![\w-])')
+
+
+def wv_links(t, c, codes):
+    """"§22-1-1" is a statute after "W. Va. Code", and a rule where it starts with this series' own number or no Code was named."""
+    res, at, code = [], 0, False
+    for m in WV_LINK.finditer(t):
+        if not m.group(3):
+            code = bool(m.group(1))
+            continue
+        n = m.group(3)
+        own = n.startswith(c + '-') and not code
+        to = '@' + n if own or not code and t[max(0, m.start() - 2):m.start()].strip().endswith('§') else codes.key(n) if code else None
+        if to:
+            res += [t[at:m.start()], [to, n]]
+            at = m.end()
+    return tidy([x for x in res + [t[at:]] if x])
+
+
+def mountain(c, codes):
+    import zipfile
+    from lxml import etree
+    path = os.path.join(RAW, 'wv', 'ch', c + '.docx')
+    if not os.path.exists(path):   # an old rule, there only as a scan
+        return '', [['p', ['The state publishes this rule only as a scanned copy. Open the official text to read it.'], 0]], []
+    z = zipfile.ZipFile(path)
+    root = etree.fromstring(z.read('word/document.xml'), etree.XMLParser(resolve_entities=False, huge_tree=True))
+    num, secs, cur, law, deep, seen, after = Numbers(z), [], None, [], 0, [], False
+    ti, se = c.split('-')
+    head = re.compile(r"\W{0,3}(?:%s ?[-–.] ?%s|(\d{1,3} ?[-–] ?\d{1,3}[A-Z]?)) ?[-–.] ?(\d+[a-zA-Z]?)(?:[.:]|\s)\s*(?=\S)(.*)$" % (re.escape(ti), re.escape(se)), re.S)
+    body = [e for e in root.find(W + 'body').iter(W + 'p', W + 'tbl') if not any(a.tag in (W + 'tbl', W + 'txbxContent') for a in e.iterancestors())]
+    for el in body:
+        if el.tag == W + 'tbl':
+            for p in el.iter(W + 'p'):
+                wv_text(p)
+            if cur:
+                cur['b'].extend(docrows(el))
+            continue
+        if cur and (el.find('.//' + W + 'drawing') is not None or el.find('.//' + W + 'pict') is not None or el.find('.//' + W + 'object') is not None):
+            cur['b'].append(['fig'])
+        for x in list(el.iter(W + 'txbxContent')):   # page numbers and running heads kept in boxes
+            x.getparent().remove(x)
+        t = squash(num.label(el) + wv_text(el)).replace('\u2011', '-')
+        t = re.sub(r"(?<!\w)['’](?=['’]?\d+[A-Z]*-\d+[A-Z]*-\d)", '§', t)   # the section sign, typed in a font that is gone
+        if not t or re.fullmatch(r'\d{1,3}|\d{1,3} ?CSR ?\d+[A-Z]?', t):
+            continue
+        m = head.match(t)
+        if m and '§' not in t[:3] and not re.match(r'\W{0,3}\S+ ?[-–] ?\S+ ?[-–] ?\S', t):   # "7.1.2." is a paragraph
+            m = None
+        k = m and int(re.match(r'\d+', m.group(2)).group(0))
+        was = int(re.match(r'\d+', secs[-1]['n'].split('-')[-1]).group(0)) if secs else 0
+        if m and not m.group(1) and k == 1 and secs and sum(1 for x in secs if x['b']) <= len(secs) // 10 + 1 < len(secs):   # what came before was a table of contents
+            secs, was = [], 0
+        # the number of another series is this series' own next heading only where the count goes on (a slip in the file)
+        if m and (not m.group(1) and ('§' in t[:3] or k in (was, was + 1)) and was <= k <= was + 15 or m.group(1) and '§' in t[:3] and k == was + 1 and len(t) < 160) and not re.match('[a-z(,;]', m.group(3)):
+            h, rest = m.group(3), ''
+            q = re.match(r'(.{3,160}?[a-z)]\.)\s+(?:--?\s+|–\s+)?(?=[A-Z(“\d])(.+)$', h)
+            if q and (len(h) > 160 or len(q.group(2)) > 60):
+                h, rest = q.group(1), q.group(2)
+            cur, deep, seen, after = section(f'{c}-{m.group(2)}', h.rstrip('. ')), 0, [], False
+            if re.match(r'[\[(]?(Repealed|Reserved|Deleted|Rescinded)\b', cur['h'], re.I):
+                cur['st'] = 'gone'
+            secs.append(cur)
+            if rest:
+                cur['b'].append(['p', wv_links(rest, c, codes), 0])
+            continue
+        if not cur:
+            continue
+        n = re.match(r'(\d+[A-Za-z]?(?:\.\w{1,4})+)\.?(?=\s|$)', t)
+        if re.match(r'(APPENDIX|Appendix|TABLE|Table|EXHIBIT|Exhibit|ATTACHMENT|Attachment)\s+\S{1,12}', t) and len(t) < 160 and not re.search(r'[a-z]\.$', t) or t.isupper() and len(t) < 160 and not n and not re.match(r'\(|\w{1,3}\.', t):
+            cur['b'].append(['h', t])
+            after = after or t[:3].upper() in ('APP', 'EXH', 'ATT')
+            deep, seen = 0, []
+            continue
+        if n:
+            deep, seen, d = min(n.group(1).count('.') - 1, 6), [], None
+            d = deep
+        else:
+            d = mi_depth(t, seen)
+            d = min(deep + 1 + d, 6) if d is not None else deep
+        ps = wv_links(t, c, codes)
+        if not law and len(secs) == 1 and re.match(r'(?:\d\.\d\.?\s*)?(?:Statutory )?Authority\b', t):
+            law = [p for i, p in enumerate(ps) if not isinstance(p, str) and p[0][0] != '@' and p not in ps[:i]]
+        cur['b'].append(['p', ps, d])
+    for s in secs:
+        s['a'] = tidy([q for i, p in enumerate(law) for q in ([', '] if i else ['W. Va. Code §' + ('§' if len(law) > 1 else '')]) + [p]]) if law else []
+    return '', [], secs
+
+
 WHOLE = {'nc': north, 'la': bayou, 'mo': ozark, 'mi': lakes}   # these read files that hold several of the reader's chapters
-PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier}
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier, 'wv': mountain}
 
 
 # ---------------------------------------------------------------- shared output
@@ -1794,6 +1964,7 @@ def build(st):
             c = c.lstrip('0')
         if not secs:
             problems.append(f'{c}: no sections ({h or title})')
+            d = 'scan' if st == 'wv' and pre else d
         secs = once(secs)
         for s in secs:   # a heading left inside brackets, or a section with no words at all
             if not s['b'] and not s['h']:
