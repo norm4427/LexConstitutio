@@ -5,8 +5,10 @@ are one (scripts/text_words.txt.gz). Text without such gaps is returned as it is
 
     from word_spacing import close_gaps
     python scripts/word_spacing.py FILE.js ... [--write]     the site's data files; without --write it reports and shows samples
+    python scripts/word_spacing.py --abstracts [--write]     the other way round: spaces lost at line ends in article abstracts
 """
 import collections
+import html
 import json
 import os
 import random
@@ -20,6 +22,7 @@ TOKEN = re.compile(r"^([(\[“\"‘']*)([A-Za-z]+(?:[’'][a-z]{1,2})?)([)\]”\
 LABEL = set('''part title class type section subsection subpart exhibit appendix schedule group clause paragraph subparagraph article chapter count
 category item plan vitamin tab form table step phase option model grade level version hepatitis'''.split())
 SHORT = set('am an as at be by do go he if in is it me my no of on or so to up us we id re vs dr mr ms jr st et al la de no'.split())
+PHRASE = re.compile(r'(?:per|pro|inter) se|en (?:banc|masse|route|suite)|(?:or|quod|quo) ad|ad (?:hoc|litem|valorem|idem)|ex (?:post|parte|rel|officio)', re.I)
 SMALL = set('the for of to by in it if no on or as at an is be we he his her not any all its was our one two may are had has who and'.split())
 ONES = {'a', 'A', 'I', 'O'}
 
@@ -86,6 +89,10 @@ def join_run(ps):
                     continue                                    # "Part B and", "John F or"
             if len(frag) == 2 and len(a[1]) == 1 and costs[i + 1] == 1.0 and len(s) < 4 and s.lower() not in SMALL or s.lower() not in COMMON and len(s) < 4:
                 continue                                        # "Part C at"
+            if len(frag) == 2 and len(a[1]) == 1 and a[1].isupper() and frag[1][1] in SMALL | {'are', 'as', 'ad'} and (1e6 if rank(s) is None else rank(s)) >= 2500:
+                continue                                        # "Exhibits A, B and C", "C as a"
+            if i and PHRASE.fullmatch(ps[i - 1][1] + ' ' + a[1]) or any(PHRASE.fullmatch(frag[q][1] + ' ' + frag[q + 1][1]) for q in range(len(frag) - 1)):
+                continue                                        # "per se"
             if len(s) == 2 and s.isupper():
                 continue                                        # "U S"
             # a whole word at either end, with the rest a word too: "m ay be", "fo r a"
@@ -125,7 +132,95 @@ def close_gaps(text, always=False):
     return ' '.join(out)
 
 
+ENTITY = re.compile(r'&(?:amp|[lr][sd]quo|sect|nbsp|[mn]dash|hellip|#8\d{3}|[a-zA-Z](?:acute|grave|uml|circ|tilde|cedil));')
+_RANK = {}
+
+
+def rank(w):
+    """how common a word is (0 = most common); 1e6 for a word that is only in the big list, None for no word"""
+    if not _RANK:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'text_common.txt'), encoding='utf-8') as f:
+            _RANK.update({v.strip(): i for i, v in enumerate(f)})
+        _RANK.update({'a': 5})
+    w = re.sub(r"[’']s$|[’']$", '', w).lower()
+    return _RANK.get(w, 1e6 if len(w) > 4 and known(w) else None)
+
+
+RUN = re.compile(r"[A-Za-z]{5,}(?:[’'][a-z]{1,2})?")
+
+
+def open_runs(text, least=4):
+    """put back the space that a PDF's line ends lost ("theground that", "supportsome"). Only in a text with at least `least` such places,
+    and only where two common words make up a string that is no word. A repeated one is taken for a name or a coinage ("Fishkin",
+    "gunmaking") unless one of its halves is a small word."""
+    done, seen = set(), collections.Counter(RUN.findall(text or ''))
+
+    def split(m):
+        w = m.group(0)
+        if known(re.sub(r"[’'].*$", '', w).lower()):
+            return w
+        best = None
+        for i in range(1, len(w) - 1):
+            a, b = w[:i], w[i:]
+            if i == 1 and a not in 'aA':
+                continue
+            if any(c.isupper() for c in b[1:]) or (b[0].isupper() and a[-1].isupper()):
+                continue
+            x, y = rank(a), rank(b)
+            if x is None or y is None or x + y >= 2e6:
+                continue
+            if not (b[0].isupper() and (a.islower() or min(len(a), len(b)) > 3 and max(x, y) < 3000)):
+                if w[0].isupper() and not (min(x, y) < 40 and max(x, y) < 9000 and (len(b) > 3 or b in ('the', 'and', 'of', 'to', 'that')) and len(a) > 1):
+                    continue
+                if seen[w] > 1 and min(x, y) >= 40:
+                    continue
+            if i == 1 and y >= 9000 or re.fullmatch(r"\w{1,3}[’']s", b):
+                continue
+            k = (not b[0].isupper(), x + y)
+            if best is None or k < best[0]:
+                best = (k, a + ' ' + b)
+        if best:
+            done.add(best[1])
+        return best[1] if best else w
+    new = RUN.sub(split, text or '')
+    small = sum(any(rank(p) is not None and rank(p) < 150 for p in d.split()) for d in done)
+    return new if len(done) >= least and small * 3 >= len(done) else text
+
+
+def abstracts(write):
+    """open_runs over the article abstracts (site-data/articles/articles.js, field ab; build_article_shards.py copies them on), and
+    character codes such as &rsquo; in any field turned into the character"""
+    path, n, k, e = 'site-data/articles/articles.js', 0, 0, 0
+    with open(path, encoding='utf-8', newline='') as f:
+        s = f.read()
+    i = s.index('=') + 1
+    data, end = json.JSONDecoder().raw_decode(s, i)
+
+    def plain(x):
+        if isinstance(x, str):
+            return ENTITY.sub(lambda m: html.unescape(m.group(0)), x)
+        return [plain(v) for v in x] if isinstance(x, list) else x
+    for r in data['articles']:
+        for key, v in r.items():
+            new = plain(v)
+            if new != v:
+                r[key] = new
+                e += 1
+        if isinstance(r.get('ab'), str):
+            new = open_runs(r['ab'])
+            if new != r['ab']:
+                k += new.count(' ') - r['ab'].count(' ')
+                r['ab'] = new
+                n += 1
+    if write and (n or e):
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write(s[:i] + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + s[end:])
+    print(n, 'abstracts,', k, 'lost spaces put back;', e, 'fields with character codes')
+
+
 def main():
+    if '--abstracts' in sys.argv:
+        return abstracts('--write' in sys.argv)
     write, st, ex = '--write' in sys.argv, collections.Counter(), []
     for path in (a for a in sys.argv[1:] if not a.startswith('--')):
         s = open(path, encoding='utf-8').read()

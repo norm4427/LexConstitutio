@@ -78,14 +78,34 @@ def check(text):
     return {'words': n, 'odd': len(odd), 'rate': round(rate, 1), 'marks': dict(marks), 'verdict': v, 'samples': list(dict.fromkeys(odd))[:8]}
 
 
-FOREIGN = re.compile(r'\b(?:que|del|los|las|una|por|para|qui|quod|cum|vel|sive|aut|nec|sunt|esse|dans|les|des|une|est|und|der|die|von|leur|dont)\b')
+FOREIGN = re.compile(r'\b(?:que|del|los|las|una|por|para|qui|quod|cum|vel|sive|aut|nec|sunt|esse|dans|les|des|une|est|und|der|die|von|leur|dont|et|ad|per|pro|non|sed|si|ut|ex|ab|ac|inter|sine|et|ea|eo|hoc)\b')
+LATIN_END = re.compile(r'(?:[aeiou]m|[aiou]s|ibus|arum|orum|[aeiu]t|[aeiu]nt|[aeiu]tur|ntur|ari|eri|iri|are|ere|ire|ae|oe|io|isse|ente|ando|endo|que|nis|bis|tis|ii|[aeiou]ri|mini|atis|ione|ina|ata|uta|ita|ulla|unc|uid|iae|ie|iis|iam|issi|uo|ii|dem|imo|issimo|itate|ari|abit|erit)$')
+OLD = ((r'(?<=[^aeiou])e$', ''), (r'([a-z])\1e$', r'\1'), (r'([a-z])\1', r'\1'), (r'ie$', 'y'), (r'^v', 'u'), (r'u', 'v'), (r'v', 'u'), (r'y', 'i'), (r'i', 'y'),
+       (r'^i', 'j'), (r'ck$', 'c'), (r'our', 'or'), (r'eth$', ''), (r'eth$', 'e'), (r'est$', ''), (r'es$', 's'), (r'ow', 'o'), (r'ea', 'e'), (r'ee', 'e'),
+       (r'oo', 'o'), (r'xion', 'ction'), (r'inge?$', 'ing'), (r'ed$', ''), (r'nesse$', 'ness'), (r'full$', 'ful'), (r'all$', 'al'), (r'an', 'en'))
+
+
+def old_spelling(w):
+    """an early printing's spelling of a known word ("uncleane", "severall", "beene", "publique"): up to two of the usual changes"""
+    first = {re.sub(a, b, w) for a, b in OLD} | {w.replace('que', 'c'), w}
+    return any(known(x) for x in first) or any(known(re.sub(a, b, x)) for x in first for a, b in OLD)
 
 
 def is_garbled(text):
+    """garbled, and not merely Latin, French or the spelling of an early printing"""
+    text = re.sub(r'_{3,}', ' ', text or '')
     r = check(text)
     if r['verdict'] != 'garbled':
         return False
-    return not (len(FOREIGN.findall(text)) >= max(3, r['words'] / 12) and not r['marks'])     # a passage in Latin, French or Spanish
+    if r['marks'].get('encoding') or r['marks'].get('scan marks', 0) >= 3 or not r['odd']:
+        return True
+    t = ''.join(c for c in unicodedata.normalize('NFD', TAG.sub(' ', text)) if not unicodedata.combining(c))
+    odd = [w for w in TOK.findall(t) if not known(w)]
+    foreign = len(FOREIGN.findall(t.lower())) >= max(3, r['words'] / 12)
+    if not r['marks'] and sum(bool(LATIN_END.search(w)) for w in odd) >= 0.55 * len(odd) and FOREIGN.search(t.lower()):
+        return False                                 # mostly Latin
+    left = [w for w in odd if not (foreign and LATIN_END.search(w)) and not old_spelling(w)]
+    return len(set(left)) >= 3 and 100 * len(left) / max(1, r['words']) >= (12 if foreign else 8)
 
 
 def drop_garbled(passages, get=lambda x: x):

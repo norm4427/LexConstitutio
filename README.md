@@ -177,8 +177,10 @@ python scripts/ocr_repair.py --compare       # older Supreme Court opinions: mis
 python scripts/ocr_repair.py --apply         # put those repairs into the local opinion files (Actions does R2: "Opinion text repair")
 python scripts/ocr_repair.py --compare-notes   # the same for case headnotes, syllabi and summaries (--apply-notes puts the repairs in)
 python scripts/word_spacing.py FILE.js [--write]   # close gaps inside words ("o f th e") left by some PDFs
+python scripts/word_spacing.py --abstracts [--write]   # the other way round for article abstracts: "ofthe" -> "of the"; run after merging new articles
 python scripts/opinion_text_job.py --slip --repair   # what that workflow runs; add --upload to publish
 python scripts/text_check.py PATH ...        # find garbled text in any data file (run it on new text before publishing)
+python scripts/mark_unclear.py               # mark library passages whose scan can't be read (greyed in the reader, left out of the word search)
 python tests/test_opinion_text.py            # rules of both readers and the check
 python scripts/opinion_cleanup.py --audit [--sample N] | --preview N | --rebuild-preview N   # counts of formatting artifacts; sample fixes; old vs rebuilt PDF-text circuit opinions (data/raw/opclean/)
 python scripts/opinion_cleanup.py --apply scotus|circuit [--write]   # clean every shard (dry run without --write; originals to data/raw/opclean/backup/, changed list in changed_<kind>.txt); circuit PDF-text opinions are re-read with pdftext.py. See PLANS/opinion-text-cleanup.md
