@@ -55,6 +55,7 @@
         ['splits', '#/splits', 'Circuit splits', 'Questions the circuits answer differently'],
         ['compare', '#/circuits/compare', 'Compare circuits', 'Two circuits on the same question'],
         ['watchlist', '#/circuits/watchlist', 'Decision watchlist', 'Circuit decisions likely to reach the Supreme Court']] },
+      { label: 'Specialty courts', pages: [['claims', '#/federal-claims', 'Court of Federal Claims', 'Takings and other money claims against the United States', { words: 'cofc tucker act bid protest inverse condemnation' }]] },
       { label: 'State courts', pages: [
         ['states', '#/state-courts', 'State court decisions', 'State appellate decisions by court']] }] },
 

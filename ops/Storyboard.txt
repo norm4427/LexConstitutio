@@ -164,7 +164,9 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
 1. federal specialty courts (M-L): Duet lists which Tax Court, Court of Federal Claims, Court of International Trade
    and bankruptcy opinions are reusable (CourtListener), with citation forms and appeal paths; Claude Code then pilots
    the one court the owner picks. Keep apart from agency decisions. Status: source list merged Dec 22
-   (PLANS/duet-specialty-courts.md). Owner picked the Court of Federal Claims (takings cases first); Claude Code pilots it.
+   (PLANS/duet-specialty-courts.md). Owner picked the Court of Federal Claims. Pilot live at
+   #/federal-claims (Dec 22): every civil opinion since 2014 from GovInfo, takings cases marked, linked to Federal
+   Circuit appeals, rebuilt weekly. Next: 1982-2013 and the Court of Claims from CourtListener.
 2. precedent survival (M-L, Duet): survival curves by court and doctrine from the citator's treatment events, with
    censoring and coverage notes. Describes patterns only; says nothing about whether one case is still good law.
    Status: live at #/survival (Duet, Dec 22, PR #227). Supreme Court only; courts of appeals
