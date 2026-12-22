@@ -18,3 +18,9 @@ South Carolina (Dec 22, 2026): one Word file per chapter; chapter 61 is 18 files
 Iowa (Dec 22): one Word file a chapter, named .rtf. A rule starts "11—1.4(8A) Title."; the code writes it 11-1.4. The closing line "These rules are intended to implement Iowa Code ..." becomes the authority of the rules above it; without one, the statute in the rule's parentheses does. The filing history at the end of each chapter is left out.
 
 Kentucky (Dec 22): one page a regulation, so a chapter ("16 KAR 1") is assembled from its regulations. Only those marked current or emergency are read; repealed, expired and recodified ones are listed without text; proposed and withdrawn ones are left out.
+
+North Carolina (Dec 22): one page a chapter with Word's paragraph styles as class names. The reader's chapter is the subchapter where there are any (15A NCAC 02B). Rules printed one under another share the history note that follows. A rule with no text of its own (repealed, expired, moved) is listed as not in force.
+
+Louisiana (Dec 22): 153 Word files, one for each title or range of parts, with a named style for every kind of paragraph. The reader's chapter is title, part and chapter (33:III.5). Where a file repeats its title page without naming the part, the table of contents does. Checked: every part in the tables of contents was found.
+
+These two read files that hold several chapters (WHOLE in build_state_regs.py), and their links carry the chapter, since it can't be told from the number.

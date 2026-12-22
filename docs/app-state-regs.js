@@ -29,8 +29,11 @@
   // which chapter a section number belongs to, for "go to a citation"
   const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sc: s => s.split('-')[0], sd: s => s.split(':').slice(0, 3).join(':'),
     ia: s => s.replace(/\.[^.]*$/, ''), ky: s => s.split(':')[0] };
+  const own = (st, [s, c]) => href(st, c || CHAPTER[st](s), s);
   function sectionOf(st, q) {
     if (st === 'ky') { const m = /^\D*(\d{1,3})\s*(?:KAR|Ky\.?\s*Admin\.?\s*Regs?\.?)\s*(\d{1,3}):(\d{1,3})(E?)/i.exec(q); return m ? `${+m[1]} KAR ${+m[2]}:${m[3].padStart(3, '0')}${m[4].toUpperCase()}` : null; }
+    if (st === 'nc') { const m = /^\D*(\d{1,2}[A-Z]?)\s*(?:NCAC|N\.?\s*C\.?\s*Admin\.?\s*Code)\s*(\d{1,2})([A-Z]?)\s*\.(\d{4})/i.exec(q); return m ? `${m[1].toUpperCase()} NCAC ${m[2].padStart(2, '0')}${m[3].toUpperCase()} .${m[4]}` : null; }
+    if (st === 'la') { const m = /^\D*(\d{1,2})\s*[:,]\s*(?:pt\.\s*)?([IVXLC]+)[.,]\s*(?:§\s*)?(\d+[A-Z]?)/i.exec(q); return m ? `${m[1]}:${m[2].toUpperCase()}.${m[3].toUpperCase()}` : null; }
     const s = q.replace(/^[^0-9]*(?:§+\s*)?/, '').replace(/\(.*$/, '').trim().toUpperCase();
     if (st === 'sd') return /^\d+:\d+:\d+:\d+(\.\d+)*$/.test(s) ? s.replace(/^(\d):/, '0$1:') : null;
     if (st === 'ia') { const t = s.replace(/[\u2013\u2014]/, '-'); return /^\d+-\d+[A-Z]?\.\d+[A-Z]*$/.test(t) ? t : null; }
@@ -69,7 +72,8 @@
         data(st, I, 'find').then(F => {
           if (q.value.trim() !== v) return;
           if (sec) {
-            if (F.some(x => x[0] === sec)) { location.hash = href(st, CHAPTER[st](sec), sec); return; }
+            const f = F.find(x => x[0] === sec);
+            if (f) { location.hash = href(st, f[2], sec); return; }
           }
           const words = v.toLowerCase().split(/[^a-z0-9.:]+/).filter(Boolean);
           const has = s => { const l = s.toLowerCase(); return words.every(w => l.includes(w)); };
@@ -88,7 +92,7 @@
 
   /* ------------------------------------------------------------ #/code/regs/<st>/<chapter> */
   const say = (st, ps) => ps.map(p => typeof p === 'string' ? esc(p).replace(/\n/g, '<br>')
-    : `<a href="${p[0][0] === '@' ? href(st, CHAPTER[st](p[0].slice(1)), p[0].slice(1)) : '#/code/' + esc(p[0].split('/').map(encodeURIComponent).join('/'))}">${esc(p[1])}</a>`).join('');
+    : `<a href="${p[0][0] === '@' ? own(st, p[0].slice(1).split('@')) : '#/code/' + esc(p[0].split('/').map(encodeURIComponent).join('/'))}">${esc(p[1])}</a>`).join('');
   function items(st, I, c, list) {
     const out = []; let rows = [];
     const flush = () => { if (rows.length) out.push(`<div class="usc-table-wrap" tabindex="0"><table class="usc-statute-table"><tbody>${rows.map(r => `<tr>${r.map(x => Array.isArray(x) ? `<td${x[1] > 1 ? ` colspan="${x[1]}"` : ''}${x[2] > 1 ? ` rowspan="${x[2]}"` : ''}>${esc(x[0])}</td>` : `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); rows = []; };
