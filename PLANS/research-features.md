@@ -48,7 +48,8 @@ Connections
 Case research
 18. SHIPPED Dec 22 (depth, treatment and years were there; added court, and majority, concurrence or dissent). Filters on citing lists: majority or dissent, court, years, depth of discussion.
 19. SHIPPED Dec 22 (#/compare). Compare two cases side by side: votes, holdings, tests, cases cited by both.
-20. Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
+20. SHIPPED Dec 22 (app-review.js: keep or rule out, New since the last recorded run, compare two searches; project files with a manifest
+    that open in another browser). Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
 21. SHIPPED Dec 22 as the "Reading order" tab on doctrine pages. Reading list from any page: the shortest path through a doctrine, in order, with why each case matters.
 22. SHIPPED Dec 22 (#/spotter): paste facts, get the doctrines they may raise, the words that raise them, and cases. 34 of 40 fresh
     test problems have the main issue in the first five with meaning on. Next: more patterns, a link from the article writer.
