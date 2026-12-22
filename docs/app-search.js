@@ -337,8 +337,8 @@
   const COV_F = [1, 1, 0.85, 0.7, 0.6, 0.45, 0.6, 1];      // how fully a word found in that field counts as found
   const B_F = [0.75, 0.75, 0.6, 0.3, 0.3, 0.5, 0.4, 0];
   const K1 = 1.2, DELTA = 0.25;
-  const T = { cov: 2, prior: 0.6, prox: 0.45, near: 0.2, exact: 0.7, whole: 0.6, people: 0.35, side: 0.3, swap: 0.15, pref: 1.15, phrase: 0.45, surname: 1, prefPerson: 1.3, initials: 0.9, caseW: 1, typoN: 16, typoEx: 0.6, swapEx: 0.5, optW: 0.5 };
-  const TOPK = 220;
+  const T = { cov: 2, prior: 0.6, prox: 0.45, near: 0.2, exact: 0.7, whole: 0.6, people: 0.35, side: 0.3, swap: 0.15, pref: 1.15, phrase: 0.45, surname: 1, prefPerson: 1.3, initials: 0.9, caseW: 1, typoN: 16, typoEx: 0.6, swapEx: 0.5, optW: 0.5, subjW: 0.5, subjC: 0.85 };
+  const TOPK = 220, T_CASE = TYPE_LIST.indexOf('case');
   // how much each kind of record is wanted when the words fit equally well: on this site a surname most often means the
   // justice, and a one-word byline ("Scalia") is usually that person writing
   const TYPEW = { justice: 1.08, judge: 1, author: 0.9, case: 1 };
@@ -391,6 +391,7 @@
             const code = codes[p++], f = code >> 9;
             if (f === 7) { tf += 1; fm = 1; }
             else if (!(code & 15)) { tf += W_F[f] * T.initials; if (COV_F[f] * T.initials > fm) fm = COV_F[f] * T.initials; }   // initials ("FEC")
+            else if (f === 5 && M.typeOf[d] === T_CASE) { const v = 0.4 + 0.04 * (code & 15); tf += T.subjW * v; if (T.subjC * v > fm) fm = T.subjC * v; }   // a case's subject words, by strength
             else { tf += W_F[f] / (1 - B_F[f] + B_F[f] * (code & 15) / M.avg[f]); if (COV_F[f] > fm) fm = COV_F[f]; }
           }
           const sc = a.w * id * ((tf * (K1 + 1)) / (tf + K1) + DELTA), mm = a.w * fm;
@@ -421,6 +422,9 @@
     return { C, hits, counts, Wsum };
   }
 
+  // where a word was found, in the reader's words; '' for the title itself, which shows the match (fields: build_search_v2.py)
+  const PLACE = (tp, f) => f <= 1 ? '' : f === 3 ? (tp === 'article' || tp === 'book' || tp === 'work' ? '' : tp === 'circuit' ? 'judges or lawyers' : 'lawyers') : f === 4 ? 'keywords'
+    : f === 5 ? (tp === 'case' ? 'summary or topics' : 'abstract') : f === 6 ? 'summary or topics' : '';
   function rerank(P, C, d, Wsum, Wavg) {
     const nC = C.length, O = C.map(c => occ(c, d));
     let cov = 0, sc = 0, typo = false, keyKind = '';
@@ -510,7 +514,15 @@
     const score = Math.max(1, Math.min(100, 100 * s / ideal));
     let all = true;
     for (let i = 0; i < nC; i++) if (!C[i].opt && !(M.cM[i][d] > 0)) all = false;
-    return { d, s, score, cov: cv, all, typo, whole, keyKind, tp, ex, prox };
+    // why it is here, for the results page: the words found only outside the title, by place, and the words not found at all
+    const why = {}, miss = [];
+    if (!P.typeahead) for (let i = 0; i < nC; i++) {
+      if (C[i].kind !== 'word' || C[i].opt) continue;
+      if (!O[i].length) { miss.push(C[i].q); continue; }
+      const f = Math.min(...O[i].map(o => o.f)), pl = PLACE(tp, f);
+      if (pl) (why[pl] || (why[pl] = [])).push(C[i].q);
+    }
+    return { d, s, score, cov: cv, all, typo, whole, keyKind, tp, ex, prox, why, miss };
   }
 
   /* ------------------------------------------------------------ the clause shortcuts of the old search, kept */
@@ -593,7 +605,7 @@
             const v = show(h.d); if (!v) continue;
             v.score = h.score; v.s = h.s; v.d = h.d;
             v.note = h.keyKind === 'cite' ? 'citation' : h.keyKind === 'docket' ? 'docket ' + (P.info.docket || '') : h.typo ? 'closest spelling' : '';
-            v.whole = !!h.whole; v.exact = h.ex > 0; v.key = !!h.keyKind && h.keyKind !== 'clause'; v.cov = h.cov || 0; v.all = !!h.all; v.typo = !!h.typo;
+            v.whole = !!h.whole; v.exact = h.ex > 0; v.key = !!h.keyKind && h.keyKind !== 'clause'; v.cov = h.cov || 0; v.all = !!h.all; v.typo = !!h.typo; v.why = h.why; v.miss = h.miss;
             (R.groups[v.type] || (R.groups[v.type] = [])).push(v);
           }
           for (const t in R.groups) R.groups[t].sort(byRank);
@@ -838,7 +850,12 @@
   /* ------------------------------------------------------------ results page */
   // every article match, with the Articles page's filters and sorting, is on that page (app.js)
   const href = (q, type) => type === 'article' ? core().hashFor('search', { q, type: 'articles' }) : '#/search?q=' + encodeURIComponent(q) + (type ? '&type=' + type : '');
-  const row = (c, ws) => `<li><a class="sx-row" href="${esc(c.href)}"><span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span><span class="sx-tx"><b>${hl(c.title, ws)}</b><small>${esc(c.meta || '')}${c.note && c.note !== 'closest spelling' && !TEXT.has(c.type) ? ' · ' + esc(c.note) : ''}</small>${c.snip ? `<span class="sx-snip">${c.snip}</span>` : ''}</span></a></li>`;
+  const whyLine = c => {
+    const w = Object.entries(c.why || {}).map(([pl, l]) => `<i>${esc(l.join(', '))}</i> in the ${pl}`), m = c.miss || [];
+    if (!w.length && !m.length) return '';
+    return `<span class="sx-why">${w.length ? 'Found ' + w.join('; ') : ''}${m.length ? `${w.length ? ' · ' : ''}Missing: ${m.map(x => `<s>${esc(x)}</s>`).join(' ')}` : ''}</span>`;
+  };
+  const row = (c, ws) => `<li><a class="sx-row" href="${esc(c.href)}"><span class="sx-ic sx-${c.type}">${TYPES[c.type].icon}</span><span class="sx-tx"><b>${hl(c.title, ws)}</b><small>${esc(c.meta || '')}${c.note && c.note !== 'closest spelling' && !TEXT.has(c.type) ? ' · ' + esc(c.note) : ''}</small>${c.snip ? `<span class="sx-snip">${c.snip}</span>` : whyLine(c)}</span></a></li>`;
   function related(R) {
     const b = R.best, out = [], g = R.groups;
     const L = (label, c) => out.push(`<a class="chip" href="${esc(c.href)}">${esc(label)}: ${esc(c.title)}</a>`);
