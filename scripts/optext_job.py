@@ -47,24 +47,21 @@ def each(f, paths):
             pass
 
 
-def put(src, dst):
-    """send every file in src. The runner's rclone reports "501 Not Implemented" for files that R2 has in fact stored, so what counts
-    is the listing afterwards (as in opinion_text_job.py)"""
-    want = {}
-    for p in files(src):
-        with open(p, 'rb') as f:
-            want[os.path.relpath(p, src).replace(os.sep, '/')] = hashlib.md5(f.read()).hexdigest()
-    todo = os.path.join(RAW, 'optext-files.txt')
+def put(d, remote):
+    """upload d. The runner's rclone reports "501 Not Implemented" for files that R2 has in fact stored, so what counts is the listing
+    afterwards; files that are missing or differ are sent again"""
+    want = {os.path.relpath(p, d).replace(os.sep, '/'): hashlib.md5(open(p, 'rb').read()).hexdigest() for p in files(d)}
+    todo = os.path.join(RAW, 'optext-todo.txt')
     for attempt in range(4):
-        with open(todo, 'w') as f:
-            f.write('\n'.join(want) + '\n')
-        subprocess.run(['rclone', 'copy', src, dst, '--ignore-times', '--files-from', todo, '--retries', '1', '--low-level-retries', '3', '-q', *HEAD, *FLAGS],
+        with open(todo, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(sorted(want)) + '\n')
+        subprocess.run(['rclone', 'copy', d, remote, '--ignore-times', '--files-from', todo, '--retries', '1', '--low-level-retries', '3', '-q', *HEAD, *FLAGS],
                        stderr=subprocess.DEVNULL)
-        out = subprocess.run(['rclone', 'lsf', '-R', '--files-only', dst, '--format', 'hp', '--hash', 'MD5', '--separator', ' ', '--checkers', '48'],
+        out = subprocess.run(['rclone', 'lsf', '-R', '--files-only', remote, '--format', 'hp', '--hash', 'MD5', '--separator', ' ', '--checkers', '48'],
                              capture_output=True, text=True, check=True).stdout
         have = dict(reversed(line.split(' ', 1)) for line in out.splitlines() if ' ' in line)
         want = {k: v for k, v in want.items() if have.get(k) != v}
-        print('attempt', attempt + 1, '-', len(want), 'files not there yet', flush=True)
+        print('upload', attempt + 1, '-', len(want), 'files not there yet', flush=True)
         if not want:
             return
     sys.exit(f'{len(want)} files were not stored: {sorted(want)[:10]}')

@@ -435,8 +435,8 @@ def wv():
             if kind.startswith('Emergency'):   # in force for a time only; the permanent text stands under it
                 continue
             f = {k: i for i, k in re.findall(r'DocId=(\d+)&(?:amp;)?Format=(\w+)', tr)}
-            ext = 'WORD' if 'WORD' in f else 'PDF'
-            x = get(f'{host}readfile.aspx?DocId={f[ext]}&Format={ext}' + ('&KeyWord=' if ext == 'WORD' else ''), os.path.join(RAW, 'wv', 'ch', c + ('.doc' if ext == 'WORD' else '.pdf')), REFRESH) if ext in f else None
+            ext = next((k for k in ('WORD', 'WP') if k in f), 'PDF')   # LibreOffice reads WordPerfect files too
+            x = get(f'{host}readfile.aspx?DocId={f[ext]}&Format={ext}' + ('&KeyWord=' if ext == 'WORD' else ''), os.path.join(RAW, 'wv', 'ch', c + ('.pdf' if ext == 'PDF' else '.doc')), REFRESH) if ext in f else None
             if x and (x[:4] in (b'%PDF', b'PK\x03\x04', b'\xd0\xcf\x11\xe0', b'\xffWPC') or x[:5] == b'{\\rtf'):
                 rows.append([c, name, '', f'Title {ti}: {max(who[ti], key=who[ti].count)}'])
                 kinds[ext] = kinds.get(ext, 0) + 1

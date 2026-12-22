@@ -1,8 +1,11 @@
 /* The site's menu, in one list. It draws the header menus, the phone menu, the tab rows at the top of each section's
    pages, the list at the foot of every page, and the All pages page (#/pages). To add a page to the site, add one line to a group below; nothing in
    index.html needs to change.
+   A new page appears as a tab beside the others in its group, on All pages, at the foot of the page and in the header
+   search. The dropdowns stay short on purpose: `menu` lists what they show, by page id, with a shorter name if needed
+   and '-' for a line. Add a page there only if readers will go straight to it; at most seven items.
 
-   Section: { key (index.html data-nav), label, href, about, groups }
+   Section: { key (index.html data-nav), label, href, about, menu, groups }
    Group:   { label, short (its tab, when the label is long), pages }
    Page:    [id, address, label, what it is for, options]
      options.count   id of the element app.js and others fill with a number
@@ -14,7 +17,9 @@
 (function () {
   'use strict';
   const SECTIONS = [
-    { key: 'search', label: 'Scholarship', href: '#/search', about: 'Law review articles and books on constitutional law', groups: [
+    { key: 'search', label: 'Scholarship', href: '#/search', about: 'Law review articles and books on constitutional law',
+      menu: ['all', 'impact', 'topics', 'journals', 'books'],
+      groups: [
       { label: 'Articles', pages: [
         ['all', '#/search', 'All articles', 'Search and filter law review articles', { words: 'law review journal scholarship' }],
         ['impact', '#/impact', 'Most influential', 'Articles ranked by citations', { words: 'most cited' }],
@@ -26,7 +31,9 @@
       { label: 'Books', pages: [
         ['books', '#/books', 'Books', 'Books on constitutional law, history and the Court', { on: /^#\/books?(\/|\?|$)/ }]] }] },
 
-    { key: 'scotus', label: 'Cases', href: '#/scotus', about: 'The Supreme Court, the federal courts of appeals and state courts', groups: [
+    { key: 'scotus', label: 'Cases', href: '#/scotus', about: 'The Supreme Court, the federal courts of appeals and state courts',
+      menu: [['decided', 'Supreme Court decisions'], ['docket', 'Docket & petitions'], ['justices', 'Justices & statistics'], '-', ['circuits', 'Circuit courts'], 'splits', ['states', 'State courts']],
+      groups: [
       { label: 'Supreme Court', short: 'Decisions', pages: [
         ['decided', '#/scotus', 'Decided cases', 'Every Supreme Court decision, with summaries and opinions', { words: 'supreme court scotus opinions' }],
         ['overruled', '#/overruled', 'Overruled precedents', 'Decisions the Court has overruled', { tab: 'Overruled' }],
@@ -51,7 +58,9 @@
       { label: 'State courts', pages: [
         ['states', '#/state-courts', 'State court decisions', 'State appellate decisions by court']] }] },
 
-    { key: 'code', label: 'Statutes', href: '#/code', about: 'Federal and state statutes, regulations and court rules', groups: [
+    { key: 'code', label: 'Statutes', href: '#/code', about: 'Federal and state statutes, regulations and court rules',
+      menu: ['usc', ['rules', 'Federal court rules'], ['cfr', 'Federal regulations'], ['fedreg', 'Federal Register'], '-', ['state', 'State codes'], 'regs', 'surveys'],
+      groups: [
       { label: 'Federal statutes', pages: [
         ['usc', '#/code', 'U.S. Code', 'Every title and section, with the decisions that cite it', { on: /^#\/code(\?|$|\/\d+(\/|\?|$))/, words: 'usc united states code' }],
         ['acts', '#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', { on: /^#\/acts?(\/|\?|$)/ }],
@@ -68,7 +77,9 @@
         ['materials', '#/code/materials', 'State rules & AG opinions', 'State court rules and attorney general opinions', { tab: 'Rules & AG opinions', on: /^#\/code\/materials/ }],
         ['surveys', '#/states', '50-state surveys', 'One issue compared across every state', { on: /^#\/states/ }]] }] },
 
-    { key: 'corner', label: 'Originalist’s Corner', href: '#/corner', about: 'Founding-era sources, the annotated Constitution and the library', groups: [
+    { key: 'corner', label: 'Originalist’s Corner', href: '#/corner', about: 'Founding-era sources, the annotated Constitution and the library',
+      menu: ['corner', 'constitution', 'library', ['words', 'Word search & dictionaries'], ['historic', 'History & practice']],
+      groups: [
       { label: 'Sources', pages: [
         ['corner', '#/corner', 'Topics & sources', 'Founding-era sources on each part of the Constitution', { words: 'originalism founding' }],
         ['constitution', '#/corner/constitution', 'Annotated Constitution', 'The text clause by clause, with sources and cases'],
@@ -82,7 +93,9 @@
         ['analogues', '#/analogues', 'Historical analogues', 'Early laws by subject, for history-and-tradition tests', { words: 'bruen' }],
         ['incorp', '#/incorporation', 'Incorporation chart', 'Which rights apply to the states, and since when']] }] },
 
-    { key: 'quiz', label: 'Learning', href: '#/learn', about: 'Guides, doctrines, courses and practice', groups: [
+    { key: 'quiz', label: 'Learning', href: '#/learn', about: 'Guides, doctrines, courses and practice',
+      menu: ['home', 'guide', 'doctrines', 'rights', '-', 'syllabi', 'class', ['flashcards', 'Flashcards & games']],
+      groups: [
       { label: 'Read', pages: [
         ['home', '#/learn', 'Learning home', 'Where to start, and where you left off'],
         ['guide', '#/guide', 'Guide', 'Constitutional law in plain English'],
@@ -95,7 +108,9 @@
         ['flashcards', '#/quiz', 'Flashcards', 'Cases and terms, repeated when you need them'],
         ['games', '#/quiz/games', 'Games', 'Quick games on cases and doctrine']] }] },
 
-    { key: 'tools', label: 'Tools', href: '#/ask', about: 'Research and writing tools that work across the site', groups: [
+    { key: 'tools', label: 'Tools', href: '#/ask', about: 'Research and writing tools that work across the site',
+      menu: ['ask', 'opinion-search', 'finder', '-', 'write', 'check', '-', 'pages'],
+      groups: [
       { label: 'Find', pages: [
         ['ask', '#/ask', 'Research assistant', 'Ask a question and get passages that answer it', { words: 'ai question' }],
         ['spotter', '#/spotter', 'Issue spotter', 'Paste facts and see the doctrines they may raise', { words: 'fact pattern exam problem hypothetical issues' }],
@@ -109,7 +124,9 @@
         ['data', '#/data', 'Data & feeds', 'Downloads and feeds of new cases and articles', { words: 'rss download' }],
         ['pages', '#/pages', 'All pages', 'Everything on the site, in one list', { words: 'site map index' }]] }] },
 
-    { key: 'saved', label: 'My list', href: '#/saved', about: 'What you save and follow, kept in this browser', groups: [
+    { key: 'saved', label: 'My list', href: '#/saved', about: 'What you save and follow, kept in this browser',
+      menu: ['saved', 'projects', 'casebooks', 'notes', '-', 'recent', 'following', 'alerts'],
+      groups: [
       { label: 'Items', pages: [
         ['saved', '#/saved', 'Saved', 'Articles, cases and other items you saved', { count: 'saved-count-dd' }],
         ['read', '#/saved?tab=read', 'Read', 'Items you marked as read', { count: 'read-count' }],
@@ -136,9 +153,18 @@
   }
 
   const link = (p, attrs, counts) => `<a${attrs} href="${esc(p[1])}">${esc(p[2])}${counts && p[4]?.count ? ` <span id="${p[4].count}"></span>` : ''}</a>`;
-  const rows = (s, attrs, counts) => s.groups.map(g => `<div class="menu-row" role="group" aria-label="${esc(g.label)}">
-      <div class="menu-label" aria-hidden="true">${esc(g.label)}</div>
-      <div class="menu-links">${g.pages.filter(shown).map(p => link(p, attrs, counts)).join('')}</div></div>`).join('');
+  // The dropdown: one short column. A page that is not in it is a tab beside one that is.
+  const menu = (s, attrs, counts) => s.menu.map(m => {
+    if (m === '-') return '<div class="menu-sep" role="separator"></div>';
+    const [id, label] = [].concat(m), p = s.groups.flatMap(g => g.pages).find(x => x[0] === id);
+    return link(label ? [id, p[1], label, p[3], p[4]] : p, attrs, counts);
+  }).join('');
+  // The dropdown item to mark for an address: its page, or the first one from the same group.
+  function menuAt(key, hash) {
+    const s = section(key), p = s && pageAt(key, hash), ids = s ? s.menu.map(m => [].concat(m)[0]) : [];
+    if (!p || ids.includes(p[0])) return p;
+    return s.groups.find(g => g.pages.includes(p)).pages.find(x => ids.includes(x[0])) || null;
+  }
 
   /* The tab rows at the top of a section's pages. Up to eight pages make one row. A larger section shows its groups,
      then the pages of the group you are in. `hrefs` replaces a page's address, to keep the reader's filter. */
@@ -187,14 +213,14 @@
     draw();
   }
 
-  window.LexMenu = { SECTIONS, all, find, pageAt, tabs, viewAll, rows };
+  window.LexMenu = { SECTIONS, all, find, pageAt, tabs, viewAll, menu, menuAt };
 
   if (typeof document === 'undefined' || !document.querySelectorAll) return;
-  document.querySelectorAll('.nav-dd-menu[data-menu]').forEach(el => { el.innerHTML = rows(section(el.dataset.menu), '', true); });
+  document.querySelectorAll('.nav-dd-menu[data-menu]').forEach(el => { el.innerHTML = menu(section(el.dataset.menu), '', true); });
   const map = document.getElementById('sitemap');
   if (map) map.innerHTML = SECTIONS.map(s => `<div class="sm-col"><h2>${esc(s.label)}</h2><ul>${s.groups.flatMap(g => g.pages).filter(shown).map(p => `<li>${link(p, '')}</li>`).join('')}</ul></div>`).join('');
   const mobile = document.getElementById('mobile-nav-list');
-  if (mobile) mobile.innerHTML = SECTIONS.map(s => `<details data-mnav="${s.key}"><summary>${esc(s.label)}</summary><div class="mnav-links">${rows(s, '')}</div></details>`).join('')
+  if (mobile) mobile.innerHTML = SECTIONS.map(s => `<details data-mnav="${s.key}"><summary>${esc(s.label)}</summary><div class="mnav-links">${menu(s, '')}</div></details>`).join('')
     + '<a href="#/pages">All pages</a>';
 
   // On a narrow screen a tab row scrolls sideways: bring the current tab into view when a page is drawn.
