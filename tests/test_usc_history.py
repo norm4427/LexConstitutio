@@ -69,6 +69,10 @@ class TestHistory(unittest.TestCase):
         self.assertEqual(r['20']['p'][1], ['t', 'Not over $5 | 15%'])
         self.assertEqual(r['21']['st'], 'transferred')
 
+    def test_untypeset(self):
+        self.assertEqual(H.untypeset('air attache\ufffdAE1s and Solidarnos\ufffdAE1c\ufffdAE1'), 'air attachés and Solidarność')
+        self.assertEqual(H.untypeset('necessary\ufffd7E to \x07G6\ufffd35 W'), 'necessary to 35 W')
+
     def test_old_tables(self):
         old = ('<div class="analysis-style-table"><div><div class="three-column-analysis-style-content-left">&#160;</div><div class="wide_left_side-two-column-analysis-style-content-right"><strong>The nonforfeitable</strong></div></div>'
                '<div><div class="three-column-analysis-style-content-left"><strong>Years of service</strong></div><div class="wide_left_side-two-column-analysis-style-content-right"><strong>percentage is:</strong></div></div></div>'
