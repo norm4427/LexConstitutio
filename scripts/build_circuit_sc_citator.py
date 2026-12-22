@@ -30,6 +30,10 @@ import build_circuit_citator as bcc   # noqa: E402  (load_index, paras, get, R2,
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 RAW = os.path.join(ROOT, 'data', 'raw', 'citator_csc')
 CACHE = os.path.join(RAW, 'mentions.jsonl.gz')
+# The local model's yes is not enough for a questioned/limited label: read by hand on Dec 21, 2026, 42 of its 43 yeses were wrong, mostly
+# sentences where the cited case casts doubt on something else. Only the keys listed here (read and agreed) are shown; the build prints
+# how many yeses are not on the list.
+REVIEWED = {'1967/63|810123|84fe99d8'}   # Sibron v. New York, D.C. Cir.
 CANDS = os.path.join(RAW, 'candidates.jsonl')
 VERDICTS = os.path.join(RAW, 'llm_verdicts.json')
 OUT = os.path.join(ROOT, 'docs', 'data', 'csc')
@@ -289,7 +293,7 @@ def label_pair(cid, gid, items, verdicts, cands, case, ccase):
             if v is None:
                 cands.append({'vk': k, 'case': case.get('n', ''), 'cite': case.get('cit', ''), 'court': ccase, 'rule': lab, 'sent': sent})
                 lab = 'c'
-            elif v.get('ok') and v.get('t') in ('q', 'l'):
+            elif v.get('ok') and v.get('t') in ('q', 'l') and k in REVIEWED:
                 lab = v['t']
             else:
                 lab = 'c'
@@ -383,7 +387,8 @@ def build(args):
         for x in cands:
             f.write(json.dumps(x, ensure_ascii=False) + '\n')
     print(f'{nrows} citing opinions read; {sum(len(v) for v in out.values())} Supreme Court cases cited; labels {dict(tot)}; '
-          f'{len(cands)} q/l sentences for the model ({sum(1 for v in verdicts.values() if v.get("ok"))} confirmed); {size / 1e6:.1f} MB in {len(out)} files')
+          f'{len(cands)} q/l sentences for the model ({sum(1 for v in verdicts.values() if v.get("ok"))} confirmed by the model, '
+          f'{sum(1 for k, v in verdicts.items() if v.get("ok") and k not in REVIEWED)} of them not shown: read by hand and rejected, or unread); {size / 1e6:.1f} MB in {len(out)} files')
     if args.sample:
         random.seed(args.sample)
         for name, r in random.sample(samples, min(args.sample, len(samples))):
