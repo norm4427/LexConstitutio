@@ -388,6 +388,7 @@ python scripts/oa_title_copies.py 900        # OpenAlex title search for article
 python scripts/court_copies.py lookup   # phase 4: OpenAlex DOI + batched title searches, Supreme-Court-cited articles first (stops at a $0.15 reserve of the daily allowance; rerun after 00:00 UTC), then `match` and `apply`
 python scripts/fix_text.py              # LAST: repairs mojibake, adds ellipses to cut-off abstracts, drops non-abstracts, tidies text
 sh scripts/stamp.sh                     # version stamps so browsers load the new files; first runs build_asof.py
+sh scripts/wait_publish.sh              # right before merging or pushing to main: waits while GitHub Pages is publishing, since a new push cancels it
 python scripts/file_versions.py       # run by stamp.sh: gives each script, stylesheet, large data file and data folder its own version in docs/index.html, so browsers keep the ones that did not change; load files through window.lcUrl(path). After a merge conflict in docs/index.html, keep either side's versions and run stamp.sh again
 python scripts/build_asof.py            # writes data/asof.js: the date each main data file was last refreshed (its own generated/updated date, else its last commit, else today if uncommitted), shown as "Data as of" under the heading of every data page; run by stamp.sh
 ```
@@ -423,6 +424,8 @@ After rebuilding the data, commit the changed files in `docs/data/` and push, an
 - Opinion PDFs are missing for 30 decided Oyez cases (mostly summary orders with no opinion of their own); those cases link to Justia. `fix_citations.py` fills the rest by citation or docket number, never by name: the Library of Congress U.S. Reports scans (through vol. 577), GovInfo's per-case U.S. Reports PDFs (the docket read from each PDF's caption, for volumes where the Court's citation is not in SCDB yet) and the Court's slip-opinion / preliminary-print listings; every new link is checked to return a PDF; a case filed under a non-lead docket shares the PDF of the case it was decided with (SCDB lists both dockets under one decision), and Library of Congress links found broken (memorandum orders have no file of their own) point to GovInfo or into the volume's orders file at the case's page. Argument transcripts are linked for all but 10 argued cases since 2005 (from the Court's per-Term transcript lists, by docket; a companion case gets its sibling's transcript only if the transcript's cover lists its docket).
 
 ## Before each commit
+
+Before merging or pushing to main, run `sh scripts/wait_publish.sh`: a push during a publish cancels it, and pushes closer together than a publish (3 to 5 minutes) leave the site on its old version. `.github/workflows/publish.yml` removes the problem once Settings > Pages > Source is set to "GitHub Actions"; until then it does nothing.
 
 Run `sh scripts/stamp.sh` so visitors get the new files right away (GitHub Pages lets browsers cache files for 10 minutes).
 
@@ -529,7 +532,7 @@ Run `node tests/analogues.cjs` after `build_analogues.py` or a change to docs/ap
 
 Run `node tests/research-projects.cjs` after changing docs/app-projects.js: it checks the tag rules (the same as highlight tags), where tags are stored (cl-tags, and on highlights in cl-hl:<doc>) and that the research backup check refuses links outside the site and malformed tags.
 
-Run `node tests/article-writer.cjs` after changing docs/app-writer.js or docs/app-writer-cite.js (the article writer, #/write): it checks the Bluebook forms in footnotes (full, Id., short case form within five footnotes, supra for articles, slip opinions, signals), the parentheticals and pin pages taken from opinion text, the draft store, Bluebook journal names (T13) and the Check view's pin and quotation helpers. Run `node tests/article-writer-export.cjs` after changing docs/app-writer-export.js: it makes a PDF with the vendored pdf-lib and checks that every footnote starts on the page that cites it, long notes run on, headings stay with the next line, and that the Word file's parts and zip are sound.
+The writer's statutes, regulations, constitutional provisions, circuit decisions, books, web pages and typed-in sources are in docs/app-writer-sources.js. Run `node tests/article-writer.cjs` after changing docs/app-writer.js or docs/app-writer-cite.js, docs/app-writer-sources.js or docs/app-writer-check.js (the article writer, #/write): it checks the Bluebook forms in footnotes (full, Id., short case form within five footnotes, supra for articles, slip opinions, signals), the parentheticals and pin pages taken from opinion text, the draft store, Bluebook journal names (T13) and the Check view's pin and quotation helpers. Run `node tests/article-writer-export.cjs` after changing docs/app-writer-export.js: it makes a PDF with the vendored pdf-lib and checks that every footnote starts on the page that cites it, long notes run on, headings stay with the next line, and that the Word file's parts and zip are sound.
 
 ### Scholarly citation trends
 

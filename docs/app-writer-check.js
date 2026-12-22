@@ -5,6 +5,8 @@
    - Quotations in the text: each one is looked for in the opinion of the case its footnote cites (the brief checker's
      matcher, app-briefcheck.js: punctuation and case ignored, ellipses and bracketed changes skipped) and the page it sits
      on is compared with the pin cite. Quotations from articles can't be checked here.
+     Quotations from the Constitution are compared with its text; court of appeals opinions work like the Supreme Court's.
+   - Cases the Court has overruled or repudiated since (data/overruled.js), and quotations with no footnote after them.
    - Footnotes with nothing in them.
    Every row goes to its footnote or its place in the text. Pure helpers are exported as LexWriterCheck._test. */
 (function () {
@@ -49,6 +51,24 @@
     return m ? m[1] : '';
   }
 
+  // quotations of eight words or more in a paragraph with no footnote anywhere after them; parts: [{t} or {fn: 1}] in order
+  function unfooted(parts) {
+    let text = '', last = -1;
+    for (const p of parts) { if (p.fn) last = text.length; else text += p.t.replace(/\u200B/g, ''); }
+    return [...text.matchAll(/“([^“”]{30,2000})”/g)].filter(m => m.index > last || last < 0).filter(m => m[1].trim().split(/\s+/).length >= 8).map(m => m[1]);
+  }
+  // case id -> {k: what the site's overruled list says, by: [[later case, year]]}
+  function badLaw(O) {
+    const m = new Map();
+    for (const p of (O && O.pairs) || []) {
+      const v = m.get(p.o[0]) || { k: p.p ? 'Overruled in part' : 'Overruled', by: [] };
+      if (!p.p) v.k = 'Overruled';
+      v.by.push([p.g[1], p.g[3]]); m.set(p.o[0], v);
+    }
+    for (const r of (O && O.rep) || []) if (!m.has(r.c[0])) m.set(r.c[0], { k: r.k || 'Repudiated', by: (r.by || []).map(b => [b[1], b[3]]) });
+    return m;
+  }
+
   function mount(L) {
     const el = document.createElement('div');
     el.className = 'wr-check';
@@ -59,9 +79,10 @@
     el.innerHTML = '<div class="wr-ck"><p class="wr-muted">Checking the citations and quotations…</p></div>';
     L.drawCites();
     const st = L.st, cites = L.citeOrder(), order = L.order();
-    const [CI] = await Promise.all([L.caseIndex().catch(() => null), window.LexBriefCheck ? null : window.LexCore.loadScriptOnce('app-briefcheck.js').catch(() => null)]);
+    const [CI, , OV] = await Promise.all([L.caseIndex().catch(() => null), window.LexBriefCheck ? null : window.LexCore.loadScriptOnce('app-briefcheck.js').catch(() => null), window.LexCore.loadData('overruled', 'OVERRULED').catch(() => null)]);
+    const bad0 = badLaw(OV), S = window.LexWriterSources, seenLaw = new Set();
     const V = volumes(CI);
-    const rows = { cite: [], quote: [], note: [] };
+    const rows = { cite: [], quote: [], bare: [], note: [] };
     const fnOf = n => order[n - 1];
     // citations
     const seenFp = new Set();
@@ -71,7 +92,15 @@
       if (x.k === 'a' && !x.fp && !seenFp.has(c.s)) { seenFp.add(c.s); rows.cite.push(Object.assign({ bad: true, fpIn: c.s, t: `No first page for ${x.t}.`, m: 'Bluebook cites need it. Add it from the article’s first page (the PDF, or the journal’s table of contents).' }, at)); }
       if (x.k === 'a' && x.fpFrom && !seenFp.has(c.s)) { seenFp.add(c.s); rows.cite.push(Object.assign({ fpIn: c.s, t: `First page ${x.fp} for ${x.t} comes from OpenAlex.`, m: 'The journal’s own record had none. Confirm it against the article, or change it here.' }, at)); }
       if (x.k === 'a' && x.jwarn) rows.cite.push(Object.assign({ bad: true, t: `The journal name for ${x.t} looks wrong: “${x.jn}”.`, m: 'The site’s record names a repository or another publication. Check the article and type the journal into the footnote instead.' }, at));
-      if (x.k === 'c' && !x.cite && !x.docket) rows.cite.push(Object.assign({ bad: true, t: `${x.name} has no U.S. Reports cite or docket number here.`, m: 'Open the case page to find one.' }, at));
+      if (x.k === 'c' && !x.cite && !x.docket) rows.cite.push(Object.assign({ bad: true, t: `${x.name} has no reporter cite or docket number here.`, m: 'Open the case page to find one.' }, at));
+      const law = x.k === 'c' && !x.ct && bad0.get(x.id);
+      if (law && !seenLaw.has(c.s)) {   // fine when the draft says so in one of the footnotes that cite it
+        seenLaw.add(c.s);
+        const said = cites.some(d => d.s === c.s && /overrul|abrogat|supersed|repudiat/i.test((d.paren || '') + ' ' + ((L.noteText(fnOf(d.fn)) || {}).textContent || '')));
+        if (!said) rows.cite.push(Object.assign({ bad: true, t: `${x.name}, ${x.cite || x.year}: ${law.k[0].toLowerCase() + law.k.slice(1)}${law.by.length ? ' by ' + law.by.map(b => `${b[0]} (${b[1]})`).join(' and ') : ''}.`, m: 'If you cite it for what it once held, say so in the footnote with a parenthetical or an “overruled by” cite.' }, at));
+      }
+      if (x.k === 'b' && !x.y) rows.cite.push(Object.assign({ bad: true, t: `${x.t} has no year.`, m: 'Click the citation in its footnote and add the edition and year.' }, at));
+      if (x.k === 'b' && x.lib && !x.ed) rows.cite.push(Object.assign({ t: `${x.t} is cited by the year it first appeared (${x.y}).`, m: 'If you used a later edition, add its editor and year to the citation.' }, at));
       if (x.k === 'c' && x.cite) { const why = pinOutside(x.cite, c.pin, V); if (why) rows.cite.push(Object.assign({ bad: true, t: `${x.name}, ${x.cite}, at ${c.pin}`, m: why }, at)); }
     }
     // quotations
@@ -83,12 +112,22 @@
       const n = order.indexOf(sup.dataset.id) + 1, c = cites.find(x => x.fn === n), x = c && st.src[c.s];
       work.push({ q, n, fid: sup.dataset.id, c, x });
     });
-    await Promise.all([...new Set(work.filter(w => w.x && w.x.k === 'c').map(w => w.x.id))].map(id => L.opinion(id)));
+    await Promise.all([...new Set(work.filter(w => w.x && w.x.k === 'c').map(w => w.x))].map(x => L.opinion(x.id, x.ct)));
+    const provisions = new Map();
+    for (const w of work) if (w.x && w.x.k === 'u' && !provisions.has(w.x.id)) provisions.set(w.x.id, await S.constText(w.x));
     for (const w of work) {
       const at = { fn: w.n, fid: w.fid, marker: true }, short = w.q.length > 140 ? w.q.slice(0, 137) + '…' : w.q;
       if (!w.c) { rows.quote.push(Object.assign({ bad: true, t: `“${short}”`, m: 'Its footnote cites no source yet.' }, at)); continue; }
+      if (w.x.k === 'u' && window.LexBriefCheck) {
+        const r = LexBriefCheck._test.matchQuote({ ops: [{ p: (provisions.get(w.x.id) || []).map(t => [t]) }] }, w.q);
+        const name = `U.S. Const. ${w.x.loc}`;
+        rows.quote.push(Object.assign(r.status === 'found' ? { t: `“${short}”`, m: `Matches the text of ${name}.` }
+          : r.status === 'skip' ? { t: `“${short}”`, m: `Too short to check against ${name}.` } : { bad: true, t: `“${short}”`, m: `These words aren’t all in ${name}. Check the wording and the clause.` }, at));
+        continue;
+      }
+      if (/^[srbwo]$/.test(w.x.k)) { rows.quote.push(Object.assign({ t: `“${short}”`, m: `From ${S.title(w.x)}: check this one by hand.` }, at)); continue; }
       if (w.x.k !== 'c') { rows.quote.push(Object.assign({ t: `“${short}”`, m: `From ${w.x.t}: articles can’t be checked here. Compare it with the PDF.` }, at)); continue; }
-      const d = (window.OPINIONS || {})[w.x.id];
+      const d = (window.OPINIONS || {})[w.x.ct ? 'c/' + w.x.id.split('/').pop() : w.x.id];
       if (!d || !window.LexBriefCheck) { rows.quote.push(Object.assign({ t: `“${short}”`, m: `The opinion text for ${w.x.name} isn’t on this site, so check it by hand.` }, at)); continue; }
       const r = LexBriefCheck._test.matchQuote(d, w.q), pin = pinPages(w.c.pin);
       const who = r.k && r.k !== 'majority' ? ` (in ${r.a ? r.a.replace(/[,.]+$/, '') + '’s ' : 'a '}${r.k === 'dissent' ? 'dissent' : r.k === 'concurrence' ? 'concurrence' : 'separate opinion'})` : '';
@@ -99,18 +138,28 @@
       } else if (r.status === 'partial') rows.quote.push(Object.assign({ bad: true, t: `“${short}”`, m: `Only ${r.found} of ${r.of} parts match the opinion text. Check the words between the ellipses or brackets.${r.page ? ` The first match is on page ${r.page}.` : ''}` }, at));
       else if (r.status === 'missing') rows.quote.push(Object.assign({ bad: true, t: `“${short}”`, m: `Not found in the opinion text of ${w.x.name}. The wording may differ, or it may come from another source.` }, at));
     }
+    // quotations nothing is cited for
+    L.ed.querySelectorAll('p,li,blockquote').forEach(b => {
+      if (b.querySelector('p,li')) return;
+      const parts = [];
+      (function walk(n) { for (const c of n.childNodes) { if (c.nodeType === 3) parts.push({ t: c.data }); else if (c.nodeType === 1) { if (c.matches('sup.fn')) parts.push({ fn: 1 }); else walk(c); } } })(b);
+      for (const q of unfooted(parts)) rows.bare.push({ bad: true, el: b, t: `“${q.length > 140 ? q.slice(0, 137) + '…' : q}”`, m: 'No footnote follows this quotation in its paragraph.' });
+    });
     // empty footnotes
     order.forEach((fid, k) => { const b = L.noteText(fid); if (b && !b.textContent.replace(/[\s\u200B]/g, '')) rows.note.push({ bad: true, fn: k + 1, fid, t: `Footnote ${k + 1} is empty.`, m: 'Type it, or delete its marker in the text.' }); });
-    const bad = [...rows.cite, ...rows.quote, ...rows.note].filter(r => r.bad).length;
+    const bad = [...rows.cite, ...rows.quote, ...rows.bare, ...rows.note].filter(r => r.bad).length;
+    for (const l of Object.values(rows)) for (const r of l) r.m = r.m.replace(/([^.])\.\.(?=\s|$)/g, '$1.');   // a name that ends in "Inc." at the end of a sentence
     const list = (h, xs, none) => `<section><h2>${h}</h2>${xs.length ? `<ul class="wr-ck-list">${xs.map((r, i) => `<li class="${r.bad ? 'bad' : ''}"><div class="t">${esc(r.t)}</div><div class="m">${esc(r.m)}</div>
-        <div class="a">${r.fpIn ? `<label>First page <input inputmode="numeric" data-fp="${esc(r.fpIn)}" value="${esc(st.src[r.fpIn].fp || '')}" aria-label="First page"></label>` : ''}<button type="button" class="btn btn-ghost btn-sm" data-go="${esc(r.fid)}" data-mk="${r.marker ? 1 : ''}">${r.marker ? 'Go to the quotation' : 'Go to footnote ' + r.fn}</button></div></li>`).join('')}</ul>` : `<p class="wr-muted">${none}</p>`}</section>`;
+        <div class="a">${r.fpIn ? `<label>First page <input inputmode="numeric" data-fp="${esc(r.fpIn)}" value="${esc(st.src[r.fpIn].fp || '')}" aria-label="First page"></label>` : ''}${r.el ? `<button type="button" class="btn btn-ghost btn-sm" data-bare="${rows.bare.indexOf(r)}">Go to the quotation</button>` : `<button type="button" class="btn btn-ghost btn-sm" data-go="${esc(r.fid)}" data-mk="${r.marker ? 1 : ''}">${r.marker ? 'Go to the quotation' : 'Go to footnote ' + r.fn}</button>`}</div></li>`).join('')}</ul>` : `<p class="wr-muted">${none}</p>`}</section>`;
     el.innerHTML = `<div class="wr-ck">
       <p class="wr-ck-sum ${bad ? 'bad' : 'ok'}">${bad ? `${bad} thing${bad === 1 ? '' : 's'} to fix before the draft goes out.` : 'Nothing to fix: every citation is complete and every quotation that could be checked matches.'}</p>
       ${list('Citations', rows.cite, `All ${cites.length} citation${cites.length === 1 ? ' is' : 's are'} complete, and every case pin falls within its case.`)}
       ${list('Quotations', rows.quote, 'No quotations in the text are followed by a footnote.')}
+      ${rows.bare.length ? list('Quotations with no footnote', rows.bare, '') : ''}
       ${rows.note.length ? list('Footnotes', rows.note, '') : ''}
-      <p class="wr-muted">The forms themselves (Id., supra, short case names, signals) are set as you write and follow Bluebook rules 4.1, 10.9 and 16.9. Quotations are matched to the site’s opinion text with punctuation and capital letters ignored.</p></div>`;
+      <p class="wr-muted">The forms themselves (Id., supra, short case names, signals) are set as you write and follow Bluebook rules 4.1, 10.9, 12.10, 15.10 and 16.9. Quotations are matched to the site’s opinion text with punctuation and capital letters ignored.</p></div>`;
     el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => b.dataset.mk ? L.goMarker(b.dataset.go) : L.goNote(b.dataset.go));
+    el.querySelectorAll('[data-bare]').forEach(b => b.onclick = () => { const t = rows.bare[+b.dataset.bare].el; L.show('write'); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     el.querySelectorAll('[data-fp]').forEach(i => i.onchange = () => {
       const x = st.src[i.dataset.fp], v = i.value.trim();
       if (!/^\d{1,5}$/.test(v)) { i.value = x.fp || ''; return; }
@@ -118,6 +167,6 @@
       run(L, el);
     });
   }
-  window.LexWriterCheck = { _test: { pinPages, volumes, pinOutside, quotesBefore } };
+  window.LexWriterCheck = { _test: { pinPages, volumes, pinOutside, quotesBefore, unfooted, badLaw } };
   if (window.LexWriter) window.LexWriter.extend(mount);
 })();
