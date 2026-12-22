@@ -86,7 +86,7 @@ def article_views(data, books, guide):
 
 def main():
     st = {}
-    A = load('docs/data/articles.js')
+    A = load('site-data/articles/articles.js')
     st['articles'] = len(A['articles'])
     st['journals'] = sum(1 for j in A['journals'] if j.get('count'))
     S = load('docs/data/scotus.js')['cases']

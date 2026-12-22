@@ -4,7 +4,7 @@
   python scripts/abstracts_fetch.py apply [--dry-run]
   python scripts/abstracts_fetch.py stats
 
-Targets (read from docs/data/articles.js; `lookup` never writes it): articles with no abstract or one that ends in a cut-off
+Targets (read from site-data/articles/articles.js; `lookup` never writes it): articles with no abstract or one that ends in a cut-off
 ellipsis, and articles with no citation count (`c`). Book reviews (`rv`/`cx`) are skipped for counts, as in refresh_cites.py.
 
 Stages, each cached under data/raw/abstracts/ (resumable; re-run to continue):
@@ -28,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(__file__))
 from refresh_cites import norm, main_title, surnames   # same title-matching rules as the citation refresh
 
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 OUT = 'data/raw/abstracts'
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build; mailto:lexconstitutio@users.noreply.github.com)'}
 MAILTO = 'lexconstitutio@users.noreply.github.com'

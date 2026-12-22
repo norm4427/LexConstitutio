@@ -187,7 +187,7 @@ def main():
     parser.add_argument('--check', action='store_true', help='validate without writing files')
     args = parser.parse_args()
     manifest = read_manifest()
-    index = read_js(DATA / 'articles.js')
+    index = read_js(ROOT / 'site-data' / 'articles' / 'articles.js')
     doctrines = read_js(DATA / 'doctrines.js')
     doctrine_index = read_js(DATA / 'doctrines-index.js')
     ft_index = read_js(DATA / 'ft-index.js')
@@ -206,7 +206,7 @@ def main():
         row[5] = totals[row[0]]
     files = list(citation_files(ft_index, articles, cases, reviewed))
     files += [(DATA / name, js(var, value)) for name, var, value in (
-        ('articles.js', 'CL_DATA', index), ('doctrines.js', 'DOCTRINES', doctrines),
+        ('../../site-data/articles/articles.js', 'CL_DATA', index), ('doctrines.js', 'DOCTRINES', doctrines),
         ('doctrines-index.js', 'DOCTRINES_INDEX', doctrine_index), ('ft-index.js', 'FT_INDEX', ft_index))]
     if not args.check:
         for path, data in files:

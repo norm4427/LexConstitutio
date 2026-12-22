@@ -1,7 +1,7 @@
 """Nearest neighbours and "articles its neighbours cite" for the scholarship map (docs/data/snb/, docs/data/snb-index.js).
 
 Reads only data already on the site, so it needs no network:
-  docs/data/articles.js       the index (years; book reviews `rv` and Court-cited stubs `cx` are left out)
+  site-data/articles/articles.js       the index (years; book reviews `rv` and Court-cited stubs `cx` are left out)
   docs/data/ft/art-*.js       works cited in each article's footnotes (scripts/fulltext_cites.py): articles `a`, cases `c`
   docs/data/oa-refs.js        articles cited in OpenAlex reference lists (scripts/oa_article_refs.py)
 
@@ -49,7 +49,7 @@ def load_js(path):
 
 def main():
     sample = int(sys.argv[sys.argv.index('--sample') + 1]) if '--sample' in sys.argv else 0
-    arts = {a['id']: a for a in load_js('docs/data/articles.js')['articles']}
+    arts = {a['id']: a for a in load_js('site-data/articles/articles.js')['articles']}
     ok = lambda i: i in arts and not arts[i].get('rv') and not arts[i].get('cx')
     ft = {}
     for p in sorted(glob.glob('docs/data/ft/art-*.js')):

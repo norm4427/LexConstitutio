@@ -3,7 +3,7 @@
 #   - converts the light markup to HTML (paragraphs, lists, **bold**, *italic*, !test boxes)
 #   - links !cases to Supreme Court case pages (docs/data/scotus.js)
 #   - pulls !excerpt passages from the official opinion PDFs (pdftotext), falling back to Wikisource
-#   - attaches the most-cited matching articles from docs/data/articles.js for !articles
+#   - attaches the most-cited matching articles from site-data/articles/articles.js for !articles
 # Usage: perl scripts/build_advanced.pl   (from the project root; needs pdftotext and curl)
 use strict; use warnings; use utf8;
 use JSON::PP;
@@ -28,7 +28,7 @@ sub find_case {
   my ($best) = sort { abs(($a->{y} // 0) - $year) <=> abs(($b->{y} // 0) - $year) } @$c;
   return $best && abs(($best->{y} // $year) - $year) <= 2 ? $best : undef;
 }
-my $ar = slurp('docs/data/articles.js'); $ar =~ s/^window\.CL_DATA=//; $ar =~ s/;\s*$//;
+my $ar = slurp('site-data/articles/articles.js'); $ar =~ s/^window\.CL_DATA=//; $ar =~ s/;\s*$//;
 my @arts = grep { !$_->{rv} } @{ decode_json($ar)->{articles} };
 
 # ------------------------------------------------------------------ opinion text

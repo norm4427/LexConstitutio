@@ -1,4 +1,4 @@
-"""Classify article abstracts (docs/data/articles.js `ab`) as real or not: none, too short, citation-only, review-header, boilerplate or
+"""Classify article abstracts (site-data/articles/articles.js `ab`) as real or not: none, too short, citation-only, review-header, boilerplate or
 a scrape (contents list, first-page front matter). Used by local_llm_abstracts.py. `python scripts/abstract_quality.py` prints counts and samples."""
 import re, json, os, collections, random
 BOILER = re.compile(r'JSTOR helps people|discover, use, and build upon|Electronic copy available|Downloaded from|HeinOnline|All rights reserved|This (?:is a )?(?:book )?review of|^Part of Symposium|^Symposium:|^Book Review Symposium|Each year, the Harvard Law Review publishes|hosts the Melville B. Nimmer|Presented at the \d{4} |^Reviewed by|Pp\. [ivxlc\d]+|^Book Review of|^A Review of|^By [A-Z][^.]{3,60}\. [A-Z][^.]+(?:Press|University)|Table of Contents|^Contents\b|^Preface\b|^Foreword\b$|Editor.s Note|^Introduction\.?$', re.I)
@@ -13,7 +13,7 @@ def kind(ab):
     if ab.count('. ') < 1 and len(ab) < 300: return 'short'
     return 'real'
 def load():
-    s = open('docs/data/articles.js', encoding='utf-8').read()
+    s = open('site-data/articles/articles.js', encoding='utf-8').read()
     return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['articles']
 if __name__ == '__main__':
     A = load(); txt = {f[:-4] for f in os.listdir('data/raw/core/txt')}

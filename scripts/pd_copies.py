@@ -23,7 +23,7 @@ Caches are in data/raw/pd_copies/. Run from the repo root (after open_copies.py,
 import gzip, html, json, os, random, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 CACHE = 'data/raw/pd_copies'
 CUTOFF = 1930                    # last year of publication in the US public domain in 2026
 SIM = {'hlr': 'sim_harvard-law-review', 'ylj': 'sim_yale-law-journal', 'colr': 'sim_columbia-law-review',

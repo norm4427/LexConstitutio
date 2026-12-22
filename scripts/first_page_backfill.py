@@ -1,6 +1,6 @@
 """First pages for articles that have none (the article writer needs them for Bluebook citations), from OpenAlex.
 
-About 28,000 of the 43,000 articles in docs/data/articles.js have no first page (`fp`): most come from the schools'
+About 28,000 of the 43,000 articles in site-data/articles/articles.js have no first page (`fp`): most come from the schools'
 repositories, which give volume and issue but not pages. OpenAlex knows many of them (it merged Microsoft Academic's
 records), with `biblio.first_page`.
 
@@ -23,7 +23,7 @@ Uses only api.openalex.org list calls with page numbers (about $0.0001 of the fr
 """
 import glob, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
 
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 OUT = 'data/first_pages.json'
 JS = 'docs/data/first-pages.js'
 RAW = 'data/raw/first_pages'

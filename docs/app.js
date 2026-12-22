@@ -1,6 +1,6 @@
 /* Lex Constitutio: client-side index of constitutional law review articles.
    scripts/site_stats.py builds the home cards and linked readings. Searches and article pages
-   load data/articles.js (window.CL_DATA), built by scripts/build.ps1. */
+   load the full article index (window.CL_DATA; site-data/articles/articles.js, built by scripts/build.ps1, served from R2). */
 (function () {
   'use strict';
 
@@ -1203,7 +1203,7 @@
   function loadData(name, globalName) {
     if (window[globalName]) return Promise.resolve(window[globalName]);
     if (!loading[name]) loading[name] = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = `data/${name}.js?v=${window.LC_VER || ""}`;
+      const s = document.createElement('script'); s.src = `${name === 'articles' ? bulkUrl('articles/articles') : 'data/' + name}.js?v=${window.LC_VER || ""}`;
       s.onload = () => res(globalName === 'SCOTUS' ? scdbLinks(window[globalName]) : window[globalName]); s.onerror = () => { delete loading[name]; rej(new Error(`Couldn't load data/${name}.js`)); };
       document.body.appendChild(s);
     });

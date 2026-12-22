@@ -56,7 +56,7 @@ def main():
     for f in os.listdir(OUT):
         if f.endswith('.xml'):
             os.remove(os.path.join(OUT, f))
-    D = load_js('articles.js')
+    D = load_js('../../site-data/articles/articles.js')
     arts, topics, journals = D['articles'], D['topics'], {j['id']: j['name'] for j in D['journals']}
     gen = D.get('generated') or datetime.date.today().isoformat()
     today = datetime.date.today().isoformat()

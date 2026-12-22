@@ -74,7 +74,7 @@ def slug_ok(url, title):
 
 def main():
     cache = json.load(open(CACHE, encoding='utf-8')) if os.path.exists(CACHE) else {}
-    raw = open('docs/data/articles.js', encoding='utf-8').read()
+    raw = open('site-data/articles/articles.js', encoding='utf-8').read()
     data = json.loads(raw.split('=', 1)[1].rstrip().rstrip(';'))
     arts = data['articles']
     retitled = 0
@@ -135,7 +135,7 @@ def main():
     json.dump(cache, open(CACHE, 'w', encoding='utf-8'))
     drop_ids = {a['id'] for a in dropped}
     data['articles'] = [a for a in arts if a['id'] not in drop_ids]
-    open('docs/data/articles.js', 'w', encoding='utf-8').write(raw.split('=', 1)[0] + '=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';')
+    open('site-data/articles/articles.js', 'w', encoding='utf-8').write(raw.split('=', 1)[0] + '=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';')
     print(f"book-review titles cleaned: {retitled}; aggregator links: {len(bad)}; replaced with direct links: {len(fixed)}; articles removed: {len(dropped)}; not checked (lookup failed, left as is): {len(unchecked)}")
     for a in fixed:
         print('  fixed  ', a['id'], a['t'][:60], '->', a['u'])

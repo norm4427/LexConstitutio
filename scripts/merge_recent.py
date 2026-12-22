@@ -23,7 +23,7 @@ def load(p):
 
 
 def main():
-    head, d = load('docs/data/articles.js')
+    head, d = load('site-data/articles/articles.js')
     _, n = load('data/raw/recent_articles.js')
     have = {(a['j'], norm(x)) for a in d['articles'] for x in (a['t'], a.get('tf')) if x}   # tf: title as published
     ids = {a['id'] for a in d['articles']}
@@ -45,7 +45,7 @@ def main():
         added[a['j']] = added.get(a['j'], 0) + 1
     for j in d['journals']:
         j['count'] = sum(1 for a in d['articles'] if a['j'] == j['id'])
-    open('docs/data/articles.js', 'w', encoding='utf-8').write(head + '=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
+    open('site-data/articles/articles.js', 'w', encoding='utf-8').write(head + '=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
     print(f'{sum(added.values())} new pieces added:', ', '.join(f'{j} {c}' for j, c in sorted(added.items(), key=lambda x: -x[1])))
 
 

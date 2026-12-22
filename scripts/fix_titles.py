@@ -1,4 +1,4 @@
-"""Post-build title fixes for docs/data/articles.js. Run after build.ps1 (and after merge_new.py / merge_recent.py).
+"""Post-build title fixes for site-data/articles/articles.js. Run after build.ps1 (and after merge_new.py / merge_recent.py).
 
 1. ALL-CAPS titles -> title case (see titlecase.py).
 2. Student-note titles carrying digest subject headings and case citations
@@ -15,7 +15,7 @@ sys.path.insert(0, 'scripts')
 from titlecase import titlecase, is_shouting
 from title_clean import clean_title
 
-path = 'docs/data/articles.js'
+path = 'site-data/articles/articles.js'
 dry = '--dry' in sys.argv
 s = open(path, encoding='utf-8').read()
 head = s[:s.index('=') + 1]

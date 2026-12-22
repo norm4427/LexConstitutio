@@ -1,7 +1,7 @@
 # Parses the raw harvest in data/raw/, keeps constitutional-law articles,
-# tags them with the topic taxonomy, and writes docs/data/articles.js.
-# Usage: powershell -ExecutionPolicy Bypass -File scripts/build.ps1 [-SourcesFile scripts/sources.tsv] [-OutFile docs/data/articles.js]
-param([string]$SourcesFile = 'scripts/sources.tsv', [string]$OutFile = 'docs/data/articles.js')
+# tags them with the topic taxonomy, and writes site-data/articles/articles.js.
+# Usage: powershell -ExecutionPolicy Bypass -File scripts/build.ps1 [-SourcesFile scripts/sources.tsv] [-OutFile site-data/articles/articles.js]
+param([string]$SourcesFile = 'scripts/sources.tsv', [string]$OutFile = 'site-data/articles/articles.js')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root

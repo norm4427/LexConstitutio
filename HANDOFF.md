@@ -86,7 +86,7 @@ Wayne, NYU JLPP and Kansas JLPP gave 0 pages, Federal Courts L. Rev. 0 articles.
 - **The PC stays on and runs by itself** (Windows Task Scheduler, no Claude usage, no permission prompts):
   - Local job watchdog, every 30 min and at sign-in: `scripts/local_llm_worker.ps1`. Local-model chain: article abstracts
     (about 8,400 in the queue on Dec 15), then article subject tags, then AI case briefs (about 19,800 cases left; the old
-    5,000-per-run cap is gone). Finished article jobs rerun when `docs/data/articles.js` changes, so new journals get
+    5,000-per-run cap is gone). Finished article jobs rerun when `site-data/articles/articles.js` changes, so new journals get
     abstracts and tags before more briefs. Briefs go to the review store only: nothing is published unreviewed.
   - Daily media 7:00 AM and the Supreme Court refresh weekdays 10:20 AM / 4:20 PM: `scripts/run_scheduled.ps1`. The Claude
     app tasks `lex-daily-media` and `lex-scotus-refresh` were switched off (they stalled on permission prompts).

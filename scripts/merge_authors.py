@@ -1,4 +1,4 @@
-"""Merge variant spellings of the same author in docs/data/articles.js (e.g. "Cass R. Sunstein" and "Cass Robert Sunstein").
+"""Merge variant spellings of the same author in site-data/articles/articles.js (e.g. "Cass R. Sunstein" and "Cass Robert Sunstein").
 
 Usage:
   python scripts/merge_authors.py            # report only: prints counts and writes data/raw/authors/merge_report.json
@@ -26,7 +26,7 @@ data/raw/authors/ holds the report; the map is recomputed from the data each run
 """
 import json, os, re, sys, unicodedata, collections, itertools
 
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 OUT = 'data/raw/authors'
 SUFFIXES = {'jr', 'sr', 'ii', 'iii', 'iv', 'v'}
 PARTICLES = {'van', 'von', 'de', 'del', 'della', 'der', 'den', 'di', 'da', 'du', 'la', 'le', 'ter', 'ten', 'bin', 'al', 'el', 'dos', 'das', 'st'}

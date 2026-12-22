@@ -291,7 +291,7 @@ class Linker:
                     self.usc.setdefault((t, sec), s['id'])
             elif not s['n'].startswith('Title '):   # "Title VII" etc. is ambiguous between Acts
                 self.named.append((re.compile(r'\b' + re.escape(s['n']) + r'\b'), s['id']))
-        D = load_js('docs/data/articles.js')
+        D = load_js('site-data/articles/articles.js')
         self.am = bc.ArticleMatcher(D['articles'])
         self.art = {a['id']: a for a in D['articles']}
 

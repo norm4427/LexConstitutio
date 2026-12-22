@@ -1,4 +1,4 @@
-"""Refine topics in docs/data/articles.js (mirrors the rules in build.ps1; run after build.ps1).
+"""Refine topics in site-data/articles/articles.js (mirrors the rules in build.ps1; run after build.ps1).
 
 - Adds the subtopics "Jurisprudence & Legal Philosophy" and "Constitutionalism & Democratic Theory" (Theory &
   Interpretation) and "Taxation & Economic Regulation" (Structure & Powers), scored like build.ps1: title hits x3,
@@ -19,7 +19,7 @@ NEW = [
 
 
 def main():
-    path = 'docs/data/articles.js'
+    path = 'site-data/articles/articles.js'
     s = open(path, encoding='utf-8').read()
     head = s[:s.index('=') + 1]
     d = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))

@@ -217,7 +217,7 @@ def fix_dates(arts, jid):
 
 def known_titles():
     """Titles already on the site by journal, and the titles of the books on its shelf."""
-    s = open('docs/data/articles.js', encoding='utf-8').read()
+    s = open('site-data/articles/articles.js', encoding='utf-8').read()
     arts = {}
     for a in json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['articles']:
         arts.setdefault(norm_title(a.get('tf') or a['t']), set()).add(a['j'])

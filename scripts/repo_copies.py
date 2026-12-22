@@ -31,7 +31,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 CACHE = 'data/raw/repo_copies'
 
 # key -> (kind, OAI base URL, sets: None = whole repository, 'law' = its sets that mention law, or a list of set specs)

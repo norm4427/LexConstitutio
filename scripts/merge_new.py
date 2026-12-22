@@ -1,4 +1,4 @@
-"""Merge the additional journals' constitutional-law articles (scripts/sources_new.tsv) into docs/data/articles.js.
+"""Merge the additional journals' constitutional-law articles (scripts/sources_new.tsv) into site-data/articles/articles.js.
 
 Input: data/raw/new_articles.js (build.ps1 -SourcesFile scripts/sources_new.tsv -OutFile data/raw/new_articles.js)
        data/raw/lrc/cites.json      (cite_lookup.py: OpenAlex citation counts by title)
@@ -83,7 +83,7 @@ def unlink_questia(arts):
 
 
 def main():
-    head, d = load('docs/data/articles.js')
+    head, d = load('site-data/articles/articles.js')
     _, n = load('data/raw/new_articles.js')
     cites = json.load(open('data/raw/lrc/cites.json', encoding='utf-8')) if os.path.exists('data/raw/lrc/cites.json') else {}
     rel = load_store()
@@ -161,7 +161,7 @@ def main():
     if 'generated' in d:
         d['generated'] = datetime.date.today().isoformat()   # the "Data as of" date on the article pages
     print(f'all {len(before)} earlier articles keep their id; {len(after) - len(before)} added')
-    open('docs/data/articles.js', 'w', encoding='utf-8').write(head + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
+    open('site-data/articles/articles.js', 'w', encoding='utf-8').write(head + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
     print(f'{len(kept)} articles from {len(counts)} additional journals ({nocount} without a citation count yet); '
           f'{waiting} wait for the relevance check; {dropped} judged not constitutional law; {badex} mismatched excerpts dropped')
     print('  ' + '; '.join(f'{j["name"]} {counts[j["id"]]}' for j in n['journals'] if counts[j['id']]))
