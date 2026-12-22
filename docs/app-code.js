@@ -48,7 +48,11 @@
   const states = () => local('states', () => window.USC_STATES).catch(() => ({}));
   const unconst = () => local('unconst', () => window.USC_UNCONST).catch(() => ({}));
   // sections with earlier editions and legislative history on file (scripts/build_usc_history.py, app-usc-history.js, app-leghist.js)
-  const histIndex = () => local('hist-index', () => window.USC_HIST_INDEX).then(I => { if (!I._s) I._s = new Set(Object.entries(I.t || {}).flatMap(([t, ks]) => ks.map(k => `${t}/${k}`))); return I; }).catch(() => ({ _s: new Set() }));
+  // one list per title (h<title>.js)
+  const histIndex = t => jur(t) || !/^\d+$/.test(t) ? Promise.resolve({ _s: new Set() })
+    : local('h' + t, () => (window.USC_H || {})[t])
+      .catch(() => local('hist-index', () => window.USC_HIST_INDEX).then(I => (I.t || {})[t] || []))      // until the per-title lists are uploaded
+      .then(ks => ({ _s: new Set(ks.map(k => `${t}/${k}`)) })).catch(() => ({ _s: new Set() }));
   // constitution key "I-7" -> [, article label, section]; Oregon keys carry suffixes: XIF1-3 is Art. XI-F(1), § 3
   function CK(t, k) {
     const c = /^([IVXL]+[A-Z]?\d?)-(.+)$/.exec(k);
@@ -652,7 +656,7 @@
       return;
     }
     const tab = params.get('tab') || 'text';
-    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings(), artCites(t), histIndex(), consIndex(t), states().then(() => jur(t) && !/cons$/.test(t) ? stateRegs().then(X => X.under(t, k)) : null).catch(() => null)])).then(([T, O, cc, RG, , , AC, HI, SI, SR]) => {
+    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings(), artCites(t), histIndex(t), consIndex(t), states().then(() => jur(t) && !/cons$/.test(t) ? stateRegs().then(X => X.under(t, k)) : null).catch(() => null)])).then(([T, O, cc, RG, , , AC, HI, SI, SR]) => {
       const f = flat(O);
       if ((t.startsWith('ks') || /^vt\d+appendix$/.test(t)) && Object.hasOwn(O.aliases || {}, k)) {
         location.replace(secHref(t, O.aliases[k], sub, params.get('tab')));

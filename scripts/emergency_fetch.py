@@ -40,7 +40,9 @@ URL = 'https://www.supremecourt.gov/docket/docketfiles/html/public/{}.html'
 MISSES = 15          # stop after this many numbers in a row with no docket page
 REFETCH_DAYS = 1     # refetch an open application's page at most this often
 
-JUSTICES = ['Roberts', 'Thomas', 'Alito', 'Sotomayor', 'Kagan', 'Gorsuch', 'Kavanaugh', 'Barrett', 'Jackson']
+JUSTICES = ['Roberts', 'Thomas', 'Alito', 'Sotomayor', 'Kagan', 'Gorsuch', 'Kavanaugh', 'Barrett', 'Jackson',
+            'Breyer', 'Ginsburg', 'Kennedy']   # the last three for the Terms since 2017 they sat in
+DISSENT = r'dissent|would (?:have )?(?:deny|denied|grant)'
 MONTHS = {m: i for i, m in enumerate(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], 1)}
 
 
@@ -62,8 +64,20 @@ def justice_in(text):
     """'Justice Kagan' / 'The Chief Justice' -> 'Kagan' / 'Roberts'."""
     if re.search(r'Chief Justice', text or '', re.I):
         return 'Roberts'
-    m = re.search(r'Justice\s+([A-Z][a-z]+)', text or '')
-    return m.group(1) if m and m.group(1) in JUSTICES else None
+    return next((n for n in re.findall(r'(?i:Justice)\s+([A-Z][A-Za-z]+)', text or '') if n.title() in JUSTICES), '').title() or None
+
+
+def dissenters(text):
+    """Justices an order says dissent or would have ruled the other way. Some orders print names in capitals; the justice an
+    application was presented or submitted to is not one of them."""
+    out = []
+    for seg in re.split(r'(?<=\.)\s+', re.sub(r'(?i)\b(?:presented|submitted) to (?:the chief )?justice(?: [a-z]+)?', '', text)):
+        if re.search(DISSENT, seg, re.I):
+            names = [n.title() for n in re.findall(r'(?i:Justice)\s+([A-Z][A-Za-z]+)', seg)]
+            if re.search(r'Chief Justice', seg, re.I):
+                names.append('Roberts')
+            out += [n for n in names if n in JUSTICES and n not in out]
+    return out
 
 
 def info(h, label):
@@ -128,7 +142,7 @@ def parse(h, docket):
                             title.split(' v. ')[0] if ' v. ' in title else title, re.I))
     outcome, by, decided, order, dissent, admin = 'pending', None, None, None, [], None
     for d, t, links in rows:
-        tl = t.lower()
+        tl = re.sub(r'\bno\. ?(?=\d)', 'no ', t.lower())   # "(No. 21A477)": its period is not the end of the sentence
         if re.search(r'referred to the court', tl):
             a['referred'] = d
         # entered by the Court or a justice, not a filing about one ("Opposition to Request for Administrative Stay filed")
@@ -137,7 +151,7 @@ def parse(h, docket):
         if re.search(r'\bresponse to application\b.*\brequested\b|\bresponse requested\b', tl):
             a.setdefault('response', d)
         m = re.search(r'application[^.]*?\b(granted in part and denied in part|denied as moot|granted|denied|withdrawn|dismissed(?: as moot)?)\b(?: by (the court|justice \w+|the chief justice))?', tl)
-        if m and not re.search(r'\b(response|motion|reply|letter)\b[^.]*\bapplication\b', tl[:m.start()]):
+        if m and 'is deferred' not in tl[:m.end()] and not re.search(r'\b(response|motion|reply|letter)\b[^.]*\bapplication\b', tl[:m.start()]):
             word = m.group(1)
             outcome = {'granted in part and denied in part': 'partial', 'granted': 'granted', 'denied': 'denied', 'withdrawn': 'withdrawn', 'denied as moot': 'moot'}.get(word, 'dismissed')
             who = m.group(2) or ('the court' if re.search(r'referred to the court (?:is|are) (?:granted|denied)', tl) or a.get('referred') else '')
@@ -146,21 +160,19 @@ def parse(h, docket):
             pdf = next((u for lab, u in links if re.search(r'order|opinion|main document', lab, re.I)), links[0][1] if links else None)
             if pdf:
                 order = pdf if pdf.startswith('http') else 'https://www.supremecourt.gov/' + re.sub(r'^(\.\./)+|^/', '', pdf)
+        elif outcome == 'pending' and re.search(r'\bletter\b.*\bwithdrawing\b.*\bapplication', tl):
+            outcome, decided = 'withdrawn', d
+        elif outcome == 'pending' and re.match(r'application (?:\(\w+\) )?(?:closed|completed)\b', tl):
+            outcome = 'closed'
         # dissents noted with the order: "Justice Sotomayor, with whom Justice Kagan and Justice Jackson join, dissenting",
         # "Justice Gorsuch would deny the application", "Justice Alito dissents"
-        if re.search(r'dissent|would (?:deny|grant)', tl) and (outcome != 'pending' and d == decided):
-            for seg in re.split(r'(?<=\.)\s+', t):
-                if re.search(r'dissent|would (?:deny|grant)', seg, re.I):
-                    for name in re.findall(r'Justice\s+([A-Z][a-z]+)', seg):
-                        if name in JUSTICES and name not in dissent:
-                            dissent.append(name)
-                    if re.search(r'Chief Justice', seg) and 'Roberts' not in dissent:
-                        dissent.append('Roberts')
+        if re.search(DISSENT, tl) and (outcome != 'pending' and d == decided):
+            dissent += [n for n in dissenters(t) if n not in dissent]
     if outcome == 'moot':
         dissent = []   # dissents printed with a joint order belong to the application decided on the merits
     joint = sorted({x.upper() for d, t, _ in rows if d == decided for x in re.findall(r'\bNo\. (\d+A\d+)', t)} - {docket.upper()}) if decided else []
     a.update(outcome=outcome, by=by, decided=decided, order=order, dissent=dissent, adminStay=admin, joint=joint,
-             jointDissent=[n for n in JUSTICES if decided and re.search(r'Justice ' + n + r'\b[^.]*\b(?:dissent|would (?:deny|grant))', ' '.join(t for d, t, _ in rows if d == decided))])
+             jointDissent=dissenters(' '.join(t for d, t, _ in rows if d == decided)) if decided else [])
     if decided and a['filed']:
         a['days'] = (datetime.date.fromisoformat(decided) - datetime.date.fromisoformat(a['filed'])).days
     return {k: v for k, v in a.items() if v not in (None, '', [])} | {'us': a['us']}
@@ -306,12 +318,14 @@ def build(term):
             ext += 1
             continue
         a['n'] = short_name(a.get('title', dk))
+        if a['outcome'] == 'pending' and term < current_term() and (datetime.date.today() - datetime.date.fromisoformat(a['filed'])).days > 180:
+            a['outcome'] = 'closed'   # an old application whose docket page never lists a ruling is not pending
         apps.append(a)
     by_no = {a['d'].upper(): a for a in apps}
     for a in apps:
         for other in a.pop('joint', []):
             b = by_no.get(other)
-            if b and b.get('outcome') not in ('moot', 'dismissed', 'pending') and b.get('decided') == a.get('decided') and not b.get('dissent') and a.get('jointDissent'):
+            if b and b.get('outcome') not in ('moot', 'dismissed', 'pending', 'closed') and b.get('decided') == a.get('decided') and not b.get('dissent') and a.get('jointDissent'):
                 b['dissent'] = list(a['jointDissent'])
     for a in apps:
         a.pop('jointDissent', None)
@@ -320,7 +334,7 @@ def build(term):
     summary = {
         'total': len(apps), 'extensions': ext, 'pending': count(outcome='pending'),
         'granted': count(outcome='granted') + count(outcome='partial'), 'denied': count(outcome='denied'),
-        'other': count(outcome='withdrawn') + count(outcome='dismissed') + count(outcome='moot'),
+        'other': count(outcome='withdrawn') + count(outcome='dismissed') + count(outcome='moot') + count(outcome='closed'),
         'byCourt': count(by='court'), 'us': count(us=True),
         'usGranted': sum(a['us'] and a['outcome'] in ('granted', 'partial') for a in apps),
         'usDecided': sum(a['us'] and a['outcome'] in ('granted', 'partial', 'denied') for a in apps),
