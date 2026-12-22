@@ -33,7 +33,8 @@ if ($job -eq 'scotus') {
   if ($LASTEXITCODE -ne 0) { Add-Content -Encoding utf8 $log "ecfr_refresh.py failed ($LASTEXITCODE)" }
   & $py -u scripts/build_fedreg.py 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
   if ($LASTEXITCODE -ne 0) { Add-Content -Encoding utf8 $log "build_fedreg.py failed ($LASTEXITCODE)" }
-  if (git status --porcelain -- docs/data/cfr/status.json) {
+  if ((git symbolic-ref -q --short HEAD) -ne 'main') { Add-Content -Encoding utf8 $log 'cfr: another session is mid-rebase or on another branch, commit left for the next run' }
+  elseif (git status --porcelain -- docs/data/cfr/status.json) {
     $files = @('docs/data/cfr/status.json')
     if (-not (git status --porcelain -- docs/index.html docs/data/asof.js)) {
       sh scripts/stamp.sh 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
