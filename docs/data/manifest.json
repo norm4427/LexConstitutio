@@ -41,8 +41,8 @@
   {
    "name": "op-r2",
    "what": "Other Supreme Court opinions",
-   "files": 27718,
-   "records": 27718,
+   "files": 27746,
+   "records": 27746,
    "address": "https://opinions.lexconstitutio.com/scotus/op/"
   },
   {
@@ -112,9 +112,9 @@
    "name": "site-search",
    "what": "Site search",
    "files": 7977,
-   "records": 248326,
+   "records": 248332,
    "address": "data/sx/",
-   "bytes": 60000531
+   "bytes": 60001728
   },
   {
    "name": "article-words",
@@ -214,6 +214,18 @@
    "what": "Files served from storage: page-cites",
    "files": 512,
    "address": "https://opinions.lexconstitutio.com/site/page-cites/"
+  },
+  {
+   "name": "site/points",
+   "what": "Files served from storage: points",
+   "files": 453,
+   "address": "https://opinions.lexconstitutio.com/site/points/"
+  },
+  {
+   "name": "site/state-const",
+   "what": "Files served from storage: state-const",
+   "files": 7850,
+   "address": "https://opinions.lexconstitutio.com/site/state-const/"
   },
   {
    "name": "site/state-court-index",

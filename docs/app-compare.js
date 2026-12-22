@@ -99,11 +99,11 @@
 
   // ---- one case's facts
   function gather(c) {
-    const k = C.caseShard(c.id), dec = String(Math.floor((+c.y || 0) / 10) * 10), quiet = p => p.catch(() => null);
+    const k = C.caseShard(c.id), quiet = p => p.catch(() => null);
     return Promise.all([
       quiet(loadData('case/' + k, 'CASE_S_' + k)), quiet(C.casePart('votes', c.id)), quiet(C.casePart('issues', c.id)),
       quiet(loadData('case-doctrines/' + k[0], 'CASE_DOC_' + k[0])), quiet(cited(c.id)),
-      quiet(loadScriptOnce(`data/passages/${dec}.js`)), quiet(C.casePart('sc-lower', c.id))
+      quiet(loadScriptOnce(`data/passages/${C.caseShard(c.id)}.js`)), quiet(C.casePart('sc-lower', c.id))
     ]).then(([S, V, I, D, X, , L]) => ({ c: { ...c, ...((S && S[c.id]) || {}), id: c.id }, V, v: V && V.c[c.id], I, i: I && I.c[c.id], d: (D && D[c.id]) || [], x: X || {}, p: (window.CASE_PASSAGES || {})[c.id] || {}, L, l: L && L.c[c.id] }));
   }
   const words = (r, id) => `“${esc(r[0])}”${r[3] ? ` <a class="cw-pg" href="#/case/${esc(id)}?tab=opinion&pg=${esc(r[3])}">p. ${esc(r[3])}</a>` : ''}`;
