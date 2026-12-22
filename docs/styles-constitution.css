@@ -169,9 +169,20 @@ body.has-dock { padding-bottom: 76px; }
 .ach-tl-main .m { font: 400 12.5px/1.45 var(--sans); color: var(--ink-3); margin-top: 2px; }
 .ach-tl-main .m a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
 .ach-tl-more { margin-top: 2px; }
-.ach-tl .dc-ai { display: inline-block; font: 600 10px/1 var(--sans); letter-spacing: .05em; padding: 3px 5px; border-radius: 5px; border: 1px solid var(--line-2); color: var(--ink-3); vertical-align: 1px; cursor: help; }
+.ach-tl .dc-ai, .ach-states .dc-ai { display: inline-block; font: 600 10px/1 var(--sans); letter-spacing: .05em; padding: 3px 5px; border-radius: 5px; border: 1px solid var(--line-2); color: var(--ink-3); vertical-align: 1px; cursor: help; }
 .tl-bars { margin: 8px 0 12px; padding: 10px 12px 6px; border: 1px solid var(--line); border-radius: var(--radius-sm, 8px); background: var(--bg-elev); max-width: 520px; }
 .tl-bars figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font: 600 12px/1.3 var(--sans); color: var(--ink-2); margin-bottom: 4px; }
 .tl-bars figcaption small { font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .tl-bars svg { width: 100%; height: auto; display: block; }
 @media (max-width: 640px) { .ach-tl-ev { padding-left: 10px; } }
+/* clause panel > How the states word this (docs/app-clause-hub.js, docs/data/state-federal-clauses.js) */
+.ach-states { scroll-margin-top: 168px; }
+.ach-states h4 small { display: inline-block; }
+.ach-st-list { display: grid; gap: 12px; }
+.ach-st-card { padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--radius-sm, 8px); background: var(--bg-elev); min-width: 0; overflow-wrap: anywhere; }
+.ach-st-card header .t { font: 600 13.5px/1.3 var(--sans); color: var(--ink); }
+.ach-st-card header .t:hover { color: var(--accent); text-decoration: underline; }
+.ach-st-card header .m { font: 400 12.5px/1.35 var(--sans); color: var(--ink-3); margin-top: 2px; }
+.ach-st-m { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line-2); font: 500 11px/1.35 var(--sans); color: var(--ink-2); vertical-align: 1px; }
+.ach-st-card .ac-q { margin: 8px 0 6px; }
+.ach-st-note { font: 400 13px/1.45 var(--sans); color: var(--ink-2); margin: 0 0 6px; }
