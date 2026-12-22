@@ -1,6 +1,7 @@
 /* Statutes > the Code of Federal Regulations, in the U.S. Code reader's format. Called by app-code.js for #/code/cfr.
    Routes: #/code/cfr (titles, go to a citation), #/code/cfr/<title> (chapters and parts),
-   #/code/cfr/<title>/<part>[?s=<section>&c=<page>], #/code/cfr/<title>/<part>/history (app-cfr-history.js)
+   #/code/cfr/<title>/<part>[?s=<section>&c=<page>], #/code/cfr/<title>/<part>/history (app-cfr-history.js),
+   #/code/cfr/<title>/<part>/rules (app-rulemaking.js)
    Text: scripts/build_cfr.py (GovInfo eCFR bulk XML) -> scripts/package_cfr.py -> branch codex/cfr-data -> scripts/publish_cfr_r2.py,
    which adds eCFR part headings and section lists and uploads to the R2 mirror (bucket "statutes", gzip-encoded):
    cfr/data/titles.js, cfr/data/t<title>.js (outline), cfr/part/<title>/<part>.js (sections, page count),
@@ -36,6 +37,8 @@
   const frByPart = t => script(`${FR()}cfr/${t}.js?${V()}`, () => (window.FR_CFR || {})[t]);
   // history, versions, statutes and decisions for a part (app-cfr-history.js, loaded on demand)
   const more = () => script(`app-cfr-history.js?${V()}`, () => window.LexCFRMore);
+  // the rulemakings behind a part or section (app-rulemaking.js, loaded on demand)
+  const rulemaking = () => script(window.lcUrl('app-rulemaking.js'), () => window.LexRulemaking);
   const fail = e => { app.innerHTML = `<div class="prose"><h1>Couldn't load the regulations</h1><p>${esc(e.message)}</p><p><a href="${ROOT}">All titles</a></p></div>`; };
   const edition = t => local ? Promise.resolve().then(() => local('cfr/t' + t)).then(x => ((x && x.date) || '').replace(/\s*\([^)]*\)\s*$/, '')).catch(() => '') : Promise.resolve('');
   const credit = (T, date, S) => `<p class="attrib">Text: the Electronic Code of Federal Regulations (eCFR), from GovInfo's bulk XML (Office of the Federal Register and Government Publishing Office; public domain)${date ? ` (this title's file is dated ${esc(date)})` : ''}, downloaded December 18, 2026; headings from the eCFR as of ${esc(C.fmtDate ? C.fmtDate(T.ed) : T.ed)}.${S && S.checked ? ` Checked against the eCFR's change log on ${esc(C.fmtDate ? C.fmtDate(S.checked) : S.checked)}.` : ''} The eCFR is an editorial compilation, not the official legal edition. Figures and some formulas appear only on ecfr.gov.</p>`;
@@ -104,19 +107,22 @@
     .replace(CFRX, (m, t, p, sec) => +t === 35 ? m : `<a href="${partHref(t, p, sec ? p + sec : '')}">${m}</a>`)
     .replace(FRX, (m, v, pg) => `<a href="https://www.govinfo.gov/link/fr/${v}/${pg}" target="_blank" rel="noopener" title="This page of the Federal Register on GovInfo">${m}</a>`);
   const SECRE = p => new RegExp(`^(§§?\\s*([0-9A-Za-z.\\-]+?)[.,]?|(${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.[0-9][0-9A-Za-z.\\-]*?)[.,]?)(\\s|$)`);
-  function render(items, p) {
+  function render(items, p, t) {
     const out = [], re = SECRE(p);
-    let rows = [];
+    let rows = [], sec = '';
     const flush = () => { if (rows.length) { out.push(`<div class="usc-table-wrap" tabindex="0"><table class="usc-statute-table"><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`); rows = []; } };
     for (const [k, v] of items) {
       if (k === 'row') { rows.push(Array.isArray(v) ? v : [v]); continue; }
       flush();
       if (k === 'h') {
         const m = re.exec(v);
+        if (m) sec = m[2] || m[3];
         if (m) out.push(`<h3 class="cfr-sec" id="s-${esc(m[2] || m[3])}"><a href="#" data-s="${esc(m[2] || m[3])}" class="cfr-anchor" title="Link to this section">${esc(m[1].replace(/[.,]$/, ''))}</a> ${esc(v.slice(m[0].length).trim())}</h3>`);
         else if (/^(Subpart|Subparts|Appendix|Supplement)\b/.test(v)) out.push(`<h2 class="cfr-sub">${esc(v)}</h2>`);
         else if (v) out.push(`<p class="usc-b cfr-h"><b>${esc(v)}</b></p>`);
       } else if (k === 'note') out.push(`<p class="usc-b muted-line">${esc(v)}</p>`);
+      // a section's amendment note cites the rules that made it: link the whole history of those rules
+      else if (t && sec && /^\[.*\bFR \d/.test(v)) out.push(`<p class="usc-b cfr-src">${linkify(v)} <a class="cfr-rules" href="${ROOT}/${t}/${encodeURIComponent(p)}/rules?s=${encodeURIComponent(sec)}">Rules behind § ${esc(sec)} →</a></p>`);
       else out.push(`<p class="usc-b">${linkify(v)}</p>`);
     }
     flush();
@@ -143,6 +149,7 @@
       const SHOW = 8;
       el.innerHTML = `<h2>Rulemaking in the Federal Register</h2>
         ${rows.length ? `<p class="muted-line">Significant rules that name ${esc(t)} CFR Part ${esc(p)}, newest first. A proposed rule is not law; a final rule may since have been changed.</p><ul class="fr-mini">${rows.slice(0, SHOW).map(li).join('')}</ul>${rows.length > SHOW ? `<button class="linkish" id="cfr-fr-all">Show all ${fmt(rows.length)}</button>` : ''}` : ''}
+        <p><a class="link-arrow" href="${ROOT}/${esc(t)}/${encodeURIComponent(p)}/rules">Every rulemaking on this part →</a></p>
         <p class="muted-line"><button class="linkish" id="cfr-fr-live">Show the latest Federal Register documents for this part</button> · <a href="https://www.federalregister.gov/documents/search?${FRQ(t, p)}" target="_blank" rel="noopener">All of them on federalregister.gov ↗</a></p>
         <ul class="fr-mini" id="cfr-fr-latest" hidden></ul>`;
       const all = document.getElementById('cfr-fr-all');
@@ -202,7 +209,7 @@
       more().then(X => location.hash.split('?')[0] === `${ROOT}/${t}/${encodeURIComponent(p)}` && X.part(t, p, local)).catch(() => {});
       chunk(t, p, ci).then(X => {
         const el = document.getElementById('cfr-text'); if (!el) return;
-        el.innerHTML = render(X, p);
+        el.innerHTML = render(X, p, t);
         el.addEventListener('click', e => {
           const a = e.target.closest('.cfr-anchor'); if (!a) return;
           e.preventDefault();
@@ -227,9 +234,11 @@
     if (!t) viewHome(params);
     else if (!p) viewTitle(t, params);
     else if (seg[4] === 'history') more().then(X => X.history(t, p, params, head, local)).catch(fail);
+    else if (seg[4] === 'rules') rulemaking().then(X => X.part(t, p, params, head)).catch(fail);
     else viewPart(t, p, params);
   }
   window.LexCFR = view;
   window.LexCFR.parseCite = parseCite;
   window.LexCFR.partHref = partHref;
+  Object.assign(window.LexCFR, { partMeta, chunk, secRe: SECRE });
 })();
