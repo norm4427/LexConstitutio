@@ -107,6 +107,12 @@ class Settings(unittest.TestCase):
         self.assertEqual([list(S.st_analyze('mo', t, y)[1]) for y in ('1914', '1960', None)], [['1875 4.28'], ['4.28'], ['4.28']])
         self.assertEqual([S.era(s, y) for s, y in (('al', '1950'), ('al', '1890'), ('ak', '1900'), ('fl', '1934'), ('il', '1900'))], ['', '1875', '', '1885', ''])
 
+    def test_texas_miranda(self):
+        B = S.bc()
+        t = "Tex. Dep't of Parks & Wildlife v. Miranda, 133 S.W.3d 217, 226 (Tex. 2004). We review de novo. Miranda, 133 S.W.3d at 228."
+        self.assertEqual(B.analyze(t)['w'], 0)
+        self.assertGreater(B.analyze('He was read his Miranda rights.')['w'], 0)
+
     def test_state_provision_after_federal(self):
         for t in ('the Fourth Amendment to the United States Constitution and Article I, § 6 of the Delaware Constitution',
                   'the Constitution of the United States, as well as Art. 1 § 6 of the Delaware Constitution'):

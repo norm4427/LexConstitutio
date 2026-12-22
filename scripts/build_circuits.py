@@ -160,7 +160,8 @@ NAMED = [
     ('selfinc', r"\bSelf-Incrimination Clause", 1.0, 'S', ('am5',)),
     ('standing', r"\bArticle III\b[^.;]{0,80}\bstanding\b|\bstanding\b[^.;]{0,60}\bArticle III\b", 1.0, 'S', ('a3s2c1',)),
     ('search', r"\bunreasonable (?:searches|search|seizures|seizure)\b|\bsearch(?:es)? and seizures?\b|\bwarrantless (?:search|arrest)", 0.5, 'W', ('am4',)),
-    ('miranda', r"\bMiranda\b|\bself-incrimination\b", 0.5, 'W', ('am5',)),
+    # not Tex. Dep't of Parks & Wildlife v. Miranda, 133 S.W.3d 217, the pleading rule Texas courts cite in immunity cases
+    ('miranda', r"(?<!Wildlife v\. )\bMiranda\b(?!\s*,?\s*133 S)|\bself-incrimination\b", 0.5, 'W', ('am5',)),
     ('ineff', r"\bineffective assistance of counsel\b|\bright to counsel\b", 0.5, 'W', ('am6',)),
     ('speech', r"\bfreedom of speech\b|\bfree speech\b|\bfreedom of religion\b|\bfree exercise of religion\b", 0.5, 'W', ('am1',)),
     ('coc', r"\b[Cc]ases? or [Cc]ontroversies\b", 0.5, 'W', ('a3s2c1',)),
