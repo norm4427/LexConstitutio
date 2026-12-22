@@ -126,8 +126,7 @@ Features track
    uploads run from GitHub). docs/ is about 0.87 GB of GitHub Pages' 1 GB. Next if space runs short: the article word index.
 2. oral argument: move the vote models to the new transcript extraction (S to M, PC).
 3. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
-4. full-text search over article texts, only where reuse is licensed (M).
-5. opinion text for the 14,948 older cases without it (building Dec 22): about 14,290 come from CourtListener's public bulk files.
+4. opinion text for the 14,948 older cases without it (building Dec 22): about 14,290 come from CourtListener's public bulk files.
    About 650 stay without text (very short orders, no page-numbered text, or a scan that can't be read).
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)

@@ -24,6 +24,9 @@
    The U.S. Code ("In the U.S. Code", LexText.code): the same ranking over every section of the Code, from a second index
    in the same format (scripts/build_usc_search.py; meta data/usctext-meta.js USCTEXT_META, files LU_P and LU_D). Snippets
    come from the section text the Code pages show (app-code.js's files on the statutes mirror) and link to the subsection.
+
+   Articles ("In article text", LexText.art): the same again over the articles whose licence allows copying
+   (scripts/article_texts.py, scripts/build_article_text_search.py; meta data/arttext-meta.js, files LA_P and LA_D).
 */
 (function () {
   'use strict';
@@ -621,31 +624,66 @@
 
   /* ------------------------------------------------------------ the U.S. Code */
   // The index (scripts/build_usc_search.py): sections numbered in title order, UC.titles = {title: [first, end)}.
-  let UC = null, ucP = null;
-  const ulists = new Map();
-  const ubase = () => (UC && UC.base) || 'data/usctext/';
-  const uld = f => core().loadScriptOnce(ubase() + f);
-  function codeEnsure() {
-    if (UC) return Promise.resolve(UC);
-    return ucP || (ucP = core().loadData('usctext-meta', 'USCTEXT_META').then(m => { UC = m; return m; }).catch(e => { ucP = null; throw e; }));
+  // A small index of its own: meta file, and its word lists (P) and rows (D) under dir(meta).
+  function smallIndex({ meta, global, P, D, dir }) {
+    let M = null, metaP = null;
+    const lists = new Map();
+    const ld = f => core().loadScriptOnce(dir(M) + f+ '.js');
+    const need = (ns, G) => [...new Set(ns)].filter(n => !(window[G] && window[G][n]));
+    const X = {
+      get FT() { return M; },
+      ensure() {
+        if (M) return Promise.resolve(M);
+        return metaP || (metaP = core().loadData(meta, global).then(m => { M = m; return m; }).catch(e => { metaP = null; throw e; }));
+      },
+      list(t) {
+        if (lists.has(t)) return lists.get(t);
+        const sh = window[P] && window[P][fnv(t) % M.shards], e = sh && Object.hasOwn(sh, t) && sh[t];
+        const L = e ? decode(e) : null;
+        lists.set(t, L);
+        return L;
+      },
+      idf(w) { const L = X.list(w); return L ? Math.log(1 + (M.N - L.df + 0.5) / (L.df + 0.5)) : 1; },
+      shards: terms => Promise.all(need(terms.map(t => fnv(t) % M.shards), P).map(n => ld('p-' + n))),
+      docs: ds => Promise.all(need(ds.map(d => Math.floor(d / M.block)), D).map(b => ld('d-' + b))),
+      row(d) { const b = window[D] && window[D][Math.floor(d / M.block)]; return b ? b[d % M.block] : null; },
+      /* The ranked rows for a query, a batch at a time. range: [first, end) limits the rows; item(c) shapes a result. */
+      async search(q, range, limit, item) {
+        const Q = parse(q);
+        if (!Q.words.length) return { list: [], total: 0 };
+        await X.shards(Q.words.concat(Q.bis));
+        const R = rank(Q, X);
+        if (!R.list.length || R.W.every(x => x.none)) return { list: [], total: 0 };
+        const all = range ? R.list.filter(c => c.d >= range[0] && c.d < range[1]) : R.list;
+        let cursor = 0, queue = [];
+        async function next() {
+          if (queue.length) return queue.splice(0, limit);
+          const top = all.slice(cursor, cursor + Math.max(limit, T.rerank));
+          await X.docs(top.map(c => c.d));
+          cursor += top.length;
+          for (const c of top) {
+            c.row = X.row(c.d);
+            c.score *= c.row ? 1 + T.prior * (c.row[4] || 0) : 0;
+          }
+          top.sort((a, b) => b.score - a.score || a.d - b.d);
+          queue = top.filter(c => c.row).map(c => ({ ...item(c), title: c.row[0], meta: c.row[1],
+            score: Math.min(100, 100 * c.score / R.ideal), raw: c.score, d: c.d, all: c.all }));
+          return queue.splice(0, limit);
+        }
+        return { list: await next(), next, more: () => !!queue.length || cursor < all.length, total: range ? all.length : R.total, words: Q.words, phrases: Q.phrases };
+      }
+    };
+    return X;
   }
-  function ulist(t) {
-    if (ulists.has(t)) return ulists.get(t);
-    const sh = window.LU_P && window.LU_P[fnv(t) % UC.shards], e = sh && Object.hasOwn(sh, t) && sh[t];
-    const L = e ? decode(e) : null;
-    ulists.set(t, L);
-    return L;
+  // keep the checked results, best first; count the ones whose text failed to load
+  function settle(items, checked) {
+    const hits = checked.filter(it => it && !it.failed).sort((a, b) => b.raw - a.raw);
+    items.failed = checked.filter(it => it?.failed).length;
+    items.splice(0, items.length, ...hits);
+    return items;
   }
-  const UIX = { get FT() { return UC; }, list: ulist };
-  function codeShards(terms) {
-    const need = [...new Set(terms.map(t => fnv(t) % UC.shards))].filter(n => !(window.LU_P && window.LU_P[n]));
-    return Promise.all(need.map(n => uld('p-' + n + '.js')));
-  }
-  function codeDocs(ds) {
-    const need = [...new Set(ds.map(d => Math.floor(d / UC.block)))].filter(b => !(window.LU_D && window.LU_D[b]));
-    return Promise.all(need.map(b => uld('d-' + b + '.js')));
-  }
-  const codeRow = d => { const b = window.LU_D && window.LU_D[Math.floor(d / UC.block)]; return b ? b[d % UC.block] : null; };
+
+  const UX = smallIndex({ meta: 'usctext-meta', global: 'USCTEXT_META', P: 'LU_P', D: 'LU_D', dir: m => m.base || 'data/usctext/' });
   // "42/1983" and a subsection path "a/1" -> #/code/42/1983/a/1 (app-code.js secHref)
   function codeHref(loc, anchor) {
     const i = loc.indexOf('/');
@@ -655,33 +693,10 @@
   async function codeSearch(q, opt) {
     opt = opt || {};
     const limit = opt.limit || 10, title = String((opt.filters || {}).title || '').trim().toLowerCase().replace(/\s*app(\.|endix)?$/, 'a');
-    const P = parse(q);
-    if (!P.words.length) return { list: [], total: 0 };
-    await codeEnsure();
+    const UC = await UX.ensure();
     if (title && !(UC.titles || {})[title]) throw Error('Title ' + title + ' isn’t in the U.S. Code index. Enter a title number from 1 to 54.');
-    await codeShards(P.words.concat(P.bis));
-    const R = rank(P, UIX);
-    if (!R.list.length || R.W.every(x => x.none)) return { list: [], total: 0 };
-    const r = title && UC.titles[title];
-    const all = r ? R.list.filter(c => c.d >= r[0] && c.d < r[1]) : R.list;
-    let cursor = 0, queue = [];
-    async function next() {
-      if (queue.length) return queue.splice(0, limit);
-      const top = all.slice(cursor, cursor + Math.max(limit, T.rerank));
-      await codeDocs(top.map(c => c.d));
-      cursor += top.length;
-      for (const c of top) {
-        const row = codeRow(c.d);
-        if (!row) { c.score = 0; continue; }
-        c.row = row;
-        c.score *= 1 + T.prior * (row[4] || 0);
-      }
-      top.sort((a, b) => b.score - a.score || a.d - b.d);
-      queue = top.filter(c => c.row).map(c => ({ type: 'code', id: c.row[3], title: c.row[0], meta: c.row[1], href: codeHref(c.row[3], ''),
-        score: Math.min(100, 100 * c.score / R.ideal), raw: c.score, d: c.d, loc: c.row[3], shard: c.row[5], all: c.all }));
-      return queue.splice(0, limit);
-    }
-    return { list: await next(), next, more: () => !!queue.length || cursor < all.length, total: r ? all.length : R.total, words: P.words, phrases: P.phrases };
+    return UX.search(q, title ? UC.titles[title] : null, limit,
+      c => ({ type: 'code', id: c.row[3], href: codeHref(c.row[3], ''), loc: c.row[3], shard: c.row[5] }));
   }
 
   /* Snippets from the text the Code pages show: titles.js and the title's outline (which text file holds the section),
@@ -700,7 +715,7 @@
     });
     return upend[url];
   }
-  const udata = name => (UC.dbase || (local() ? 'data/usc/' : R2U + 'data/')) + name + '.js?v=' + (window.LC_VER || '');
+  const udata = name => (UX.FT.dbase || (local() ? 'data/usc/' : R2U + 'data/')) + name + '.js?v=' + (window.LC_VER || '');
   let RP = '';
   const uTitles = () => uscript(udata('titles'), () => window.USC_TITLES).then(X => { RP = (X.rp || '') + '&b=' + (X.built || ''); return X; });
   const shardOf = {};
@@ -713,15 +728,14 @@
     }).catch(e => { delete shardOf[t]; throw e; });
     return shardOf[t].then(m => m.get(key));
   }
-  const uText = (t, n) => uscript((UC.tbase || R2U + 'text/') + t + '/' + n + '.js?rp=' + RP, () => (window.USC_S || {})[t + '/' + n]);
+  const uText = (t, n) => uscript((UX.FT.tbase || R2U + 'text/') + t + '/' + n + '.js?rp=' + RP, () => (window.USC_S || {})[t + '/' + n]);
   const strip = h => new DOMParser().parseFromString(String(h), 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
 
   // Show only matches found in the section's text. A section the Code pages no longer hold is left out;
   // one whose text failed to load is counted in items.failed.
   async function codeSnippets(items, q, opt = {}) {
-    if (!items.length || !UC) return items;
+    if (!items.length || !UX.FT) return items;
     const P = parse(q);
-    const idf = w => { const L = ulist(w); return L ? Math.log(1 + (UC.N - L.df + 0.5) / (L.df + 0.5)) : 1; };
     const batch = items.slice(0, opt.n || 8);
     try { await uTitles(); } catch { /* titles.js only adds the release point to the text files' addresses */ }
     const checked = await Promise.all(batch.map(async it => {
@@ -738,7 +752,7 @@
       } catch { return { failed: true }; }
       if (!sec) return null;
       // the text first; the heading only when the words are in it alone (the row already shows the heading)
-      const best = pickUnit((sec.b || []).map(x => ({ anchor: x[1] || '', t: strip(x[2] || '') })), P, idf) || pickUnit([{ anchor: '', t: sec.h || '' }], P, idf);
+      const best = pickUnit((sec.b || []).map(x => ({ anchor: x[1] || '', t: strip(x[2] || '') })), P, UX.idf) || pickUnit([{ anchor: '', t: sec.h || '' }], P, UX.idf);
       if (!best) return null;
       const { u, marks, exact } = best;
       const sub = u.anchor ? '(' + u.anchor.split('/').join(')(') + ')' : '';
@@ -747,12 +761,43 @@
       return { ...it, exact, href: codeHref(it.loc, u.anchor), meta: [it.meta, at].filter(Boolean).join(' · '),
         snip: snippetHtml(u.t, marks, P.tests.length), raw: it.raw * mult, score: Math.min(100, it.score * mult) };
     }));
-    const hits = checked.filter(it => it && !it.failed).sort((a, b) => b.raw - a.raw);
-    items.failed = checked.filter(it => it?.failed).length;
-    items.splice(0, items.length, ...hits);
-    return items;
+    return settle(items, checked);
   }
 
-  window.LexText = { types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list, get UC() { return UC; }, ulist },
-    code: { search: codeSearch, snippets: codeSnippets, ensure: codeEnsure } };
+  /* ------------------------------------------------------------ articles */
+  const AX = smallIndex({ meta: 'arttext-meta', global: 'ARTTEXT_META', P: 'LA_P', D: 'LA_D', dir: m => abase(m) + 'ix/' });
+  const abase = m => m.base || core().bulkUrl('article-text/');
+  // the articles are numbered by year, so a span of years is a span of numbers
+  function yearSpan(M, from, to) {
+    for (const y of [from, to]) if (y && !/^\d{4}$/.test(y)) throw Error('Enter a year, such as 1995.');
+    if (from && to && from > to) throw Error('The first year must be on or before the last year.');
+    if (!from && !to) return null;
+    const ys = Object.keys(M.years).filter(y => (!from || y >= from) && (!to || y <= to)).map(y => M.years[y]);
+    return ys.length ? [Math.min(...ys.map(y => y[0])), Math.max(...ys.map(y => y[1]))] : [0, 0];
+  }
+  async function artSearch(q, opt = {}) {
+    const f = opt.filters || {}, M = await AX.ensure();
+    return AX.search(q, yearSpan(M, (f.from || '').trim(), (f.to || '').trim()), opt.limit || 10,
+      c => ({ type: 'arttext', id: c.row[3], href: '#/article/' + encodeURIComponent(c.row[3]), loc: c.row[3], lic: c.row[5] }));
+  }
+  async function artSnippets(items, q, opt = {}) {
+    if (!items.length || !AX.FT) return items;
+    const P = parse(q);
+    return settle(items, await Promise.all(items.slice(0, opt.n || 8).map(async it => {
+      let ps;
+      try {
+        await core().loadScriptOnce(abase(AX.FT) + 't/' + encodeURIComponent(it.loc) + '.js');
+        ps = window.ART_TEXT[it.loc];
+      } catch { return { failed: true }; }
+      const best = ps && pickUnit(ps.map(t => ({ t })), P, AX.idf);
+      if (!best) return null;
+      const mult = best.exact ? 1 + T.exact : 1;
+      return { ...it, exact: best.exact, meta: it.meta + ' · ' + it.lic,
+        snip: snippetHtml(best.u.t, best.marks, P.tests.length), raw: it.raw * mult, score: Math.min(100, it.score * mult) };
+    })));
+  }
+
+  window.LexText = { types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list, get UC() { return UX.FT; }, ulist: UX.list },
+    code: { search: codeSearch, snippets: codeSnippets, ensure: UX.ensure },
+    art: { search: artSearch, snippets: artSnippets, ensure: AX.ensure } };
 })();
