@@ -91,9 +91,9 @@ def cl_courts(st):
 
 
 def takes(st, crt, date):
-    """Is a decision CourtListener files under court crt on this date one of st's? (cl_court's year limits and `since`.)"""
+    """Is a decision CourtListener files under court crt on this date one of st's? (cl_court's year limits, `since` and `until`.)"""
     cfg = STATES[st]
-    if date < cfg.get('since', ''):
+    if not cfg.get('since', '') <= date < cfg.get('until', '9999'):
         return False
     for x in cfg['cl_court'] if isinstance(cfg['cl_court'], list) else [cfg['cl_court']]:
         if x == crt or not isinstance(x, str) and x[0] == crt and x[1] <= date and (not x[2] or date < x[2]):
@@ -279,7 +279,7 @@ def read_cases(path):
     with gzip.open(path, 'rt', encoding='utf-8') as f:
         for line in f:
             r = json.loads(line)
-            if (r.get('date') or '9') < cfg.get('since', ''):
+            if not cfg.get('since', '') <= (r.get('date') or '9') < cfg.get('until', '9999'):
                 continue
             if 'ct' in r:                 # extracts made before Dec 22, 2026 hold the chosen citation only
                 if wrong_court(cfg, r['cites']):
@@ -747,7 +747,7 @@ def do_shards(st, force=False):
                     continue
                 if x and x['p']:
                     parsed.append(x)
-            if not parsed or sum(len(x['p']) for x in parsed) < 2:
+            if sum(len(q[0]) for x in parsed for q in x['p']) < 150:        # New York's memorandum decisions run to one paragraph
                 skipped += 1
                 continue
             parsed[0] = dict(parsed[0], p=B.compact_caption(parsed[0]['p']))

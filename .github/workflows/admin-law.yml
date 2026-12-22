@@ -68,6 +68,8 @@ jobs:
           P
       - name: Citations
         run: python -u scripts/build_admin_cites.py --show 60
+      - name: Passages on whether a regulation is valid, for reading by hand
+        run: python -u scripts/reg_treatment.py find
       - name: Indexes
         run: python -u scripts/build_admin_search.py
       - name: Upload
@@ -75,5 +77,7 @@ jobs:
       - uses: actions/upload-artifact@v4     # for hand checks: the counts and the list of citing passages
         with:
           name: admin-cites
-          path: data/raw/admin/out/cites
+          path: |
+            data/raw/admin/out/cites
+            data/raw/admin/out/treatment.json
           retention-days: 14

@@ -1,0 +1,254 @@
+{
+ "42/1983": {
+  "short": "1983|1979",
+  "misread": "§ ?1988 (?:claim|action|suit|liab)",
+  "since": 1939,
+  "topics": [
+   [
+    "Under color of state law; private parties",
+    "under color of|state action\\b|state actor|private (?:party|parties|person|persons|actor|conduct|entity)[^.]{0,80}(?:state|color)|joint(?:ly)? (?:participa|engaged|action)",
+    "color of"
+   ],
+   [
+    "Who is a “person”: States and state officials",
+    "\\bperson[s”\"’]*,? (?:within the meaning|under|subject to|for purposes)|not a? ?[“\"']?persons?\\b|official[- ]capacit(?:y|ies)|State(?:s)? (?:is|are|was|were) (?:not )?[“\"']?persons?",
+    "official capacit|person"
+   ],
+   [
+    "Cities and counties: policy or custom",
+    "municipal(?:ity|ities|ities’)?,? (?:liab|polic|custom)|(?:policy|policies|custom|practice) (?:or|and) (?:custom|policy|practice)|official (?:municipal )?policy|municipal liability|final (?:policymaking|decisionmaking|policy-making) authority|policymaker|Monell",
+    "municipal|policy"
+   ],
+   [
+    "Supervisors and failure to train",
+    "failure to (?:adequately )?(?:train|supervise|screen)|inadequate(?:ly)? (?:train|screen|supervis)|failed to (?:train|supervise|screen)|supervisory liability|train(?:ing)? (?:its|of|program)",
+    "train|supervis"
+   ],
+   [
+    "Rights that can be enforced: federal statutes",
+    "[“\"'‘]and laws\\b|(?:Constitution|rights)[^.]{0,20} and laws\\b|enforceable (?:right|under|through)|private(?:ly)? (?:right|enforce|cause)|unambiguously (?:confer|create)|rights-creating|spending (?:clause|power|legislation)|(?:rights|right) secured by (?:the )?(?:federal )?(?:laws|statut)|remedial scheme|comprehensive (?:enforcement|remedial)|foreclose[ds]? (?:resort|reliance|a §|§|enforcement)",
+    "enforceable|confer|remedial scheme|laws"
+   ],
+   [
+    "Absolute immunity: judges, prosecutors, legislators",
+    "absolute(?:ly)? immun|judicial immunity|legislative immunity|prosecutorial immunity|absolute (?:prosecutorial|judicial|legislative|witness) immunity|immune from (?:suit|damages|liability)[^.]{0,60}(?:judge|prosecut|legislat|witness)",
+    "absolute"
+   ],
+   [
+    "Qualified immunity",
+    "qualified immunity|clearly established|good[- ]faith (?:immunity|defense)|qualified (?:good-faith|privilege)",
+    "qualified|clearly established"
+   ],
+   [
+    "Suits that question a conviction or sentence",
+    "habeas corpus|\\bHeck\\b|\\bPreiser\\b|invalidity of (?:his|the|a|her) (?:conviction|sentence|confinement)|(?:conviction|sentence)[^.]{0,60}(?:invalid|overturn|called into question)",
+    "habeas|invalid"
+   ],
+   [
+    "Exhausting other remedies first",
+    "exhaust(?:ion|ed|ing)?\\b[^.]{0,100}(?:remed|requir|prison|administrative|section|§)|exhaustion|administrative remedies",
+    "exhaust"
+   ],
+   [
+    "Time limits and when a claim accrues",
+    "statutes? of limitations?|limitations? (?:period|statute)|\\baccru(?:e|es|ed|al)|tolling|time[- ]barred",
+    "limitations|accru"
+   ],
+   [
+    "Damages and other relief",
+    "(?:punitive|compensatory|nominal|presumed) damages|damages (?:award|for|are)|measure of damages|actual injury",
+    "punitive|compensatory|nominal"
+   ],
+   [
+    "When state remedies are enough due process",
+    "postdeprivation|post-deprivation|predeprivation|\\bParratt\\b|random and unauthorized|adequate (?:state|tort|postdeprivation)[^.]{0,20}remed",
+    "deprivation|adequate"
+   ],
+   [
+    "State of mind: negligence and deliberate indifference",
+    "deliberate(?:ly)? indifferen|\\bnegligen(?:t|ce|tly)\\b|state of mind|subjective(?:ly)? (?:reckless|aware|standard)|shocks the conscience|\\bmalicious(?:ly)? and sadistic",
+    "indifferen|negligen|state of mind|conscience"
+   ],
+   [
+    "Force, arrest and prosecution by police",
+    "excessive force|use of force|deadly force|false arrest|unlawful arrest|probable cause|malicious prosecution|retaliatory (?:arrest|prosecution)",
+    "force|arrest|prosecution"
+   ],
+   [
+    "Prison and jail conditions",
+    "conditions of confinement|prison (?:conditions|officials|regulation)|Eighth Amendment|medical (?:care|needs)|\\binmates?\\b",
+    "prison|inmate|confinement|medical"
+   ],
+   [
+    "Federal courts holding back: abstention and comity",
+    "\\babst(?:ain|ention|aining)|\\bYounger\\b|Anti-?[Ii]njunction Act|\\bcomity\\b|pending state (?:criminal |judicial |court )?(?:prosecution|proceeding)|\\bPullman\\b",
+    "abst|comity|injunction act"
+   ],
+   [
+    "Effect of earlier state judgments",
+    "res judicata|collateral estoppel|preclusi(?:on|ve)|full faith and credit|relitigat",
+    "judicata|estoppel|preclus"
+   ],
+   [
+    "Attorney’s fees",
+    "attorney(?:’s|'s|s’|s'|s)? fees?|prevailing (?:party|parties|plaintiff|defendant)|lodestar",
+    "fees|prevailing"
+   ],
+   [
+    "Suits against States and the Eleventh Amendment",
+    "Eleventh Amendment|sovereign immunity|Ex parte Young|prospective (?:injunctive )?relief",
+    "eleventh|sovereign"
+   ]
+  ]
+ },
+ "42/2000e-2": {
+  "cite": "Title VII\\b",
+  "since": 1964,
+  "topics": [
+   [
+    "Treating people differently: proof of intent",
+    "disparate[- ]treatment|intentional(?:ly)? discriminat|discriminatory (?:motive|intent|animus)|prima facie case|\\bpretext|McDonnell Douglas",
+    "treatment|motive|intent|prima facie|pretext"
+   ],
+   [
+    "Mixed motives and causation",
+    "mixed[- ]motives?|motivating factor|but[- ]for caus|same decision|substantial factor",
+    "motiv|but[- ]for|same decision"
+   ],
+   [
+    "Practices with a disparate impact",
+    "disparate[- ]impact|business necessity|adverse impact|facially neutral|job[- ]related|\\bGriggs\\b",
+    "impact|necessity|neutral|job"
+   ],
+   [
+    "Harassment and hostile work environments",
+    "harass(?:ment|ing|ed)|hostile (?:work )?environment|abusive (?:work|environment)|quid pro quo|sexual advances",
+    "harass|hostile|abusive"
+   ],
+   [
+    "The employer’s liability for supervisors",
+    "vicarious(?:ly)? liab|respondeat superior|agency (?:principles|relation)|\\bsupervisors?’? |affirmative defense|tangible employment action",
+    "supervisor|vicarious|employer"
+   ],
+   [
+    "Retaliation",
+    "retaliat(?:ion|ory|ed|e)|antiretaliation|participation clause|opposition clause",
+    "retaliat"
+   ],
+   [
+    "Sex, pregnancy and sexual orientation",
+    "because of (?:such individual’s |his |her )?sex|pregnan(?:cy|t)|sexual orientation|homosexual|transgender|sex stereotyp|bona fide occupational|\\bBFOQ",
+    "sex|pregnan|orientation|occupational"
+   ],
+   [
+    "Religion and accommodation",
+    "religious (?:practice|accommodation|observance|belief|organization)s?|undue hardship|reasonabl[ey] accommodat|\\bSabbath",
+    "religio|hardship|accommodat"
+   ],
+   [
+    "Affirmative action and race-conscious plans",
+    "affirmative[- ]action|race-conscious|reverse discrimination|racial (?:preference|balance|quota)s?|strong basis in evidence",
+    "affirmative|race|racial|preference"
+   ],
+   [
+    "Seniority and pensions",
+    "seniority|pension (?:plan|benefit|contribution)s?|retroactive seniority",
+    "seniority|pension"
+   ],
+   [
+    "Charges, deadlines and going to court",
+    "EEOC charge|charge (?:with|of|filing)|(?:180|300)[- ]days?|timely (?:fil|charge)|right-to-sue|conciliat|limitations period",
+    "charge|days|timely|sue|conciliat|limitations"
+   ],
+   [
+    "Pay and compensation",
+    "(?:discriminatory|equal|unequal) pay|compensation|wage discrimination|Bennett Amendment|Equal Pay Act",
+    "pay|compensation|wage"
+   ],
+   [
+    "Remedies: back pay, reinstatement, damages",
+    "back ?pay|reinstate(?:ment|d)|front pay|make[- ]whole|injunctive relief|punitive damages|compensatory damages",
+    "pay|relief|reinstat|damages|whole"
+   ],
+   [
+    "Who is covered",
+    "fifteen or more employees|15 or more employees|“employer”|“employee”|extraterritorial|partners?hip|ministerial exception",
+    "employe|partner|minister"
+   ]
+  ],
+  "min": 3,
+  "misread": "ERISA|ADEA|Age Discrimination"
+ },
+ "28/2254": {
+  "short": "2254",
+  "since": 1948,
+  "topics": [
+   [
+    "When a state decision is unreasonable",
+    "unreasonable application|contrary to[,”\"]? (?:or|clearly|our|federal)|clearly established (?:Federal|federal) law|2254\\(d\\)|AEDPA deference|fairminded",
+    "unreasonabl|contrary|clearly established|fairminded"
+   ],
+   [
+    "Exhausting state remedies",
+    "exhaust(?:ion|ed|ing)?\\b|fairly present(?:ed)?",
+    "exhaust|present"
+   ],
+   [
+    "Procedural default, cause and prejudice",
+    "procedural(?:ly)? default|cause and prejudice|cause for (?:the|his) (?:procedural )?default|adequate and independent|independent and adequate|procedural bar",
+    "default|cause|independent"
+   ],
+   [
+    "Actual innocence",
+    "actual(?:ly)? innocen(?:t|ce)|miscarriage of justice",
+    "innocen|miscarriage"
+   ],
+   [
+    "State findings of fact and new evidence",
+    "presum(?:ed|ption) (?:to be )?(?:of )?correct|evidentiary hearing|2254\\(e\\)|factual (?:determination|finding)s?|failed to develop",
+    "factual|evidentiary|correct|develop"
+   ],
+   [
+    "Second or successive petitions",
+    "second or successive|successive petitions?|abuse of the writ",
+    "successive|abuse"
+   ],
+   [
+    "The one-year deadline and tolling",
+    "one-year|1-year|limitations period|statute of limitations|equitable tolling|tolled",
+    "limitation|tolling|tolled|year"
+   ],
+   [
+    "New rules and retroactivity",
+    "\\bTeague\\b|retroactiv(?:e|ity|ely)|new rule",
+    "new rule|retroactiv|teague"
+   ],
+   [
+    "Effective assistance of counsel",
+    "ineffective[- ]assistance|\\bStrickland\\b|deficient performance|effective assistance",
+    "assistance|strickland|deficient"
+   ],
+   [
+    "Harmless error",
+    "harmless(?:-| )error|\\bBrecht\\b|substantial and injurious",
+    "harmless|injurious"
+   ],
+   [
+    "“In custody” and what the writ reaches",
+    "in custody|cognizable|\\bcustody\\b",
+    "custody|cognizable"
+   ],
+   [
+    "Death sentences",
+    "death (?:sentence|penalty|row)|capital (?:sentenc|case|murder)|aggravating (?:circumstance|factor)|mitigating",
+    "death|capital|aggravat|mitigat"
+   ],
+   [
+    "Appeals and certificates of appealability",
+    "certificate of (?:appealability|probable cause)|substantial showing",
+    "certificate|showing"
+   ]
+  ],
+  "misread": "§ ?2255|ERISA"
+ }
+}

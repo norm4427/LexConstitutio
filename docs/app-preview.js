@@ -25,12 +25,12 @@
     const S = window.SCOTUS;
     if (S && S.cases) {
       const c = S.cases.find(x => x.id === id);
-      if (c) return Promise.resolve({ n: c.n, cit: c.cit || '', y: +String(c.y || c.t || '').slice(0, 4) || 0 });
+      if (c) return Promise.resolve({ n: c.n, cit: window.LexCore.usCit(c), y: +String(c.y || c.t || '').slice(0, 4) || 0 });
     }
     const fromIndex = () => {
       if (!rowMap) rowMap = new Map((window.CASE_INDEX.n || []).map(r => [r[0], r]));
       const r = rowMap.get(id);
-      return r ? { n: r[1], cit: r[2] || '', y: r[3] || 0, decs: window.CASE_INDEX.decs } : null;
+      return r ? { n: r[1], cit: r[7] || r[2] || '', y: r[3] || 0, decs: window.CASE_INDEX.decs } : null;
     };
     return (window.CASE_INDEX ? Promise.resolve() : loadScript('data/caseindex.js')).then(fromIndex);
   }
@@ -82,6 +82,12 @@
       const part = String(sub || '').replace(/[()]/g, ' ').trim().split(/[\s-]+/)[0], text = part && r[3] && r[3][part];
       return card(r[0], `${t} U.S.C. § ${k}${text ? `(${part})` : ''}${r[1] ? ' · ' + r[1] : ''}`, text || r[2]);
     }), 'Open the section'],
+    [/^#\/code\/cfr\/(\d+)\/([\w-]+)(?:\?(?:[^#]*&)?s=([^&#]+))?/, (t, part, s) => loadScript(`https://statutes.lexconstitutio.com/cfr/part/${t}/${part}.js`).then(() => {
+      const P = (window.CFR_P || {})[`${t}/${part}`], of = P && P.h ? `Part ${part}: ${P.h}` : '';
+      if (!P) return '';
+      const e = s && (P.s || []).find(x => x[0] === s);
+      return e ? card(String(e[1]).replace(/\.$/, ''), `${t} C.F.R. § ${s}`, of) : card(P.h || `Part ${part}`, `${t} C.F.R. part ${part}`, `${(P.s || []).length} sections`);
+    }), 'Open the regulation'],
     [/^#\/corner\/constitution\?c=([\w-]+)$/, id => once('prev/clause', () => window.PREV_clause).then(D => D[id] ? card(...D[id]) : ''), 'Open the clause'],
     [/^#\/doctrines\/([\w-]+)$/, id => once('doctrines-index', () => window.DOCTRINES_INDEX).then(X => { const d = X.d.find(x => x[0] === id); return d ? card(d[1], 'Doctrine', d[3]) : ''; }), 'Open the doctrine page']
   ];

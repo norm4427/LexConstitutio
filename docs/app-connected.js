@@ -16,6 +16,8 @@
     ['states', '50-state surveys', 'What each state’s law says on the question it decided'],
     ['rights', 'Your rights', 'Everyday questions it answers'],
     ['crs', 'Reports to Congress', 'Congressional Research Service reports that cite it'],
+    ['agency', 'Agency decisions', 'Decisions of federal agencies that cite it'],
+    ['sregs', 'State regulations', 'State agency rules that cite it'],
     ['doj', 'Justice Department opinions', 'Office of Legal Counsel and Attorney General opinions that cite it']];
   // the file a case's rows are in: the first hex digit of the FNV-1a hash of its id, as in app.js caseShard
   const shard = id => { let h = 0x811c9dc5; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h % 256).toString(16).padStart(2, '0')[0]; };
@@ -27,7 +29,8 @@
     const cols = KINDS.filter(([k]) => R[k] && R[k].length && !(skip || []).includes(k)).map(([k, h, tip]) => {
       const rows = R[k], n = R['n_' + k] || rows.length, more = rows.length - SHOW;
       return `<div class="cx-k"><h3 title="${esc(tip)}">${esc(h)} <small>${fmt(n)}</small></h3><ul class="mini-list">${rows.slice(0, SHOW).map(li).join('')}</ul>
-        ${more > 0 ? `<details class="cx-more"><summary>${more} more${n > rows.length ? ` of the ${fmt(n)}` : ''}</summary><ul class="mini-list">${rows.slice(SHOW).map(li).join('')}</ul></details>` : ''}</div>`;
+        ${more > 0 && R.all && (k === 'agency' || k === 'sregs') ? `<p class="cx-all"><a class="link-arrow" href="${esc(R.all)}?g=${k === 'agency' ? 'a' : 's'}">All ${fmt(n)} →</a></p>`
+        : more > 0 ? `<details class="cx-more"><summary>${more} more${n > rows.length ? ` of the ${fmt(n)}` : ''}</summary><ul class="mini-list">${rows.slice(SHOW).map(li).join('')}</ul></details>` : ''}</div>`;
     });
     return cols.length ? `<h2>Connected</h2><div class="cx-grid">${cols.join('')}</div>` : '';
   }
@@ -39,7 +42,12 @@
     el.hidden = false;
     return true;
   }
-  const mount = (el, kind, id, opt) => el ? load(fileFor(kind, id)).then(D => draw(el, D && D[id], opt)) : Promise.resolve(false);
+  // agency decisions and state regulations come from the weekly citation lists (app-admin-search.js), after the rest
+  const admin = key => C.loadScriptOnce(window.lcUrl('app-admin-search.js')).then(() => window.LexAdmin.connected(key)).catch(() => null);
+  const mount = (el, kind, id, opt) => el ? load(fileFor(kind, id)).then(D => {
+    const R = D && D[id], drawn = draw(el, R, opt);
+    return admin(`${kind}/${id}`).then(A => A && (A.agency || A.sregs) ? draw(el, { ...R, ...A }, opt) : drawn);
+  }) : Promise.resolve(false);
 
   // an act: the links of its sections together, those that reach the most of its sections first
   function merge(list) {

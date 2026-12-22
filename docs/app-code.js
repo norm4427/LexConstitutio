@@ -996,7 +996,26 @@
     }).join('')}</ul>`;
   }
 
+  // notes of decisions by issue (scripts/build_issue_notes.py), for sections whose subsections do not separate the cases
+  const BY_ISSUE = ['28/2254', '42/1983', '42/2000e-2'];
+  const issueSeg = (t, k, on) => `<div class="seg usc-ndseg"><a class="${on ? 'on' : ''}" href="${hashFor(`code/${t}/${k}`, { tab: 'notes-of-decisions' })}">By issue</a><a class="${on ? '' : 'on'}" href="${hashFor(`code/${t}/${k}`, { tab: 'notes-of-decisions', nd: 'sub' })}">All courts, by subsection</a></div>`;
+  function paneIssues(pane, t, k, params) {
+    const f = `${t}_${k}`;
+    pane.innerHTML = '<p class="muted-line">Loading notes of decisions…</p>';
+    return script(window.lcUrl(`data/usc-issues/${f}.js`), () => (window.USC_ISS || {})[`${t}/${k}`]).then(D => {
+      const row = r => `<li><a href="#/case/${esc(r[0])}"><b>${esc(r[1])}</b></a> <span class="m">${[esc(r[3]), esc(r[2])].filter(Boolean).join(' · ')}</span>${r[4] ? `<blockquote class="usc-snip">${esc(r[4])}${r[5] ? ` <a class="usc-pg" href="#/case/${esc(r[0])}?tab=opinion&pg=${esc(r[5])}">${r[6] ? `${esc(r[6])} at` : 'page'} ${esc(r[5])}</a>` : ''}</blockquote>` : ''}</li>`;
+      pane.innerHTML = `${issueSeg(t, k, true)}
+        <p class="muted-line">${fmt(new Set(D.t.flatMap(x => x[1].map(r => r[0]))).size)} Supreme Court decisions under ${esc(cite(t, k))}, by the issues they spend the most time on. Each quotation is from the Court’s own opinion.</p>
+        <nav class="usc-iss" aria-label="Issues">${D.t.map((x, i) => `<button type="button" class="chip" data-iss="${i}">${esc(x[0])} <small>${fmt(x[1].length)}</small></button>`).join('')}</nav>
+        ${D.t.map((x, i) => `<section class="usc-nod" id="iss-${i}"><h3 tabindex="-1">${esc(x[0])} <small>${fmt(x[1].length)}</small></h3><ul class="usc-ilist">${x[1].slice(0, 5).map(row).join('')}</ul>${x[1].length > 5 ? `<details><summary>${fmt(x[1].length - 5)} more</summary><ul class="usc-ilist" data-more="${i}"></ul></details>` : ''}</section>`).join('')}
+        <p class="attrib">Sorted by a word search of the opinions, so a case can be missing or under an issue it treats only in part. Opinions: Caselaw Access Project (Harvard Law School Library), CourtListener (Free Law Project) and supremecourt.gov. Public domain.</p>`;
+      pane.querySelectorAll('[data-iss]').forEach(b => { b.onclick = () => { const h = pane.querySelector(`#iss-${b.dataset.iss} h3`); h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }; });
+      pane.querySelectorAll('.usc-nod details').forEach(d => d.addEventListener('toggle', () => { const u = d.querySelector('[data-more]'); if (d.open && !u.firstChild) u.innerHTML = D.t[+u.dataset.more][1].slice(5).map(row).join(''); }));
+    });
+  }
+
   function paneCites(pane, t, k, s, cnt, tab, params) {
+    if (tab === 'notes-of-decisions' && BY_ISSUE.includes(`${t}/${k}`) && params.get('nd') !== 'sub') { paneIssues(pane, t, k, params).catch(() => { params.set('nd', 'sub'); paneCites(pane, t, k, s, cnt, tab, params); }); return; }
     if (!(cnt[0] + cnt[1])) { pane.innerHTML = '<p class="muted-line" style="margin-top:18px">No Supreme Court or circuit decision on this site cites this section.</p>'; return; }
     pane.innerHTML = '<p class="muted-line">Loading citing decisions…</p>';
     cites(t, k).then(D => {
@@ -1006,7 +1025,7 @@
       const courts = {}; all.forEach(([r]) => { courts[r[0]] = (courts[r[0]] || 0) + 1; });
       const tops = {}; all.forEach(([r]) => new Set(r[6].map(p => p.split('/')[0])).forEach(x => { tops[x] = (tops[x] || 0) + 1; }));
       let rows = all.filter(([r]) => (!court || r[0] === court) && (!cn || r[8]) && (!subq || r[6].some(p => p === subq || p.startsWith(subq + '/'))) && (!q || (r[3] || '').toLowerCase().includes(q)));
-      const H = (o) => hashFor(`code/${t}/${k}`, Object.assign({ tab, court: court || undefined, cn: cn ? 1 : undefined, sub: subq || undefined, sort: sort === 'depth' ? undefined : sort, q: q || undefined }, o));
+      const H = (o) => hashFor(`code/${t}/${k}`, Object.assign({ tab, court: court || undefined, cn: cn ? 1 : undefined, nd: params.get('nd') || undefined, sub: subq || undefined, sort: sort === 'depth' ? undefined : sort, q: q || undefined }, o));
       const filters = `<div class="code-filters" data-keep-scroll>
         <div class="suggest"><a class="chip ${!court ? 'on' : ''}" href="${H({ court: undefined, p: undefined })}">All courts · ${fmt(all.length)}</a>${Object.keys(COURTS).filter(c => courts[c]).map(c => `<a class="chip ${court === c ? 'on' : ''}" href="${H({ court: c, p: undefined })}">${esc(COURTS[c])} · ${fmt(courts[c])}</a>`).join('')}</div>
         ${Object.keys(tops).length > 1 ? `<div class="suggest"><a class="chip ${!subq ? 'on' : ''}" href="${H({ sub: undefined, p: undefined })}">Any subsection</a>${Object.keys(tops).sort((a, b) => tops[b] - tops[a]).slice(0, 16).map(x => `<a class="chip ${subq === x ? 'on' : ''}" href="${H({ sub: x, p: undefined })}">(${esc(x)}) · ${fmt(tops[x])}</a>`).join('')}</div>` : ''}
@@ -1025,7 +1044,7 @@
         const need = new Set(); order.forEach(g => shownBy(g).forEach(([, i]) => need.add(Math.floor(i / CHUNK))));
         pane.innerHTML = '<p class="muted-line">Loading quotations…</p>';
         return loadChunks(need).then(ch => {
-          pane.innerHTML = `${filters}<p class="muted-line">Decisions on this site that discuss ${esc(cite(t, k))} at some length (they cite it three or more times), grouped by the subsection they cite, Supreme Court first, then by how often the opinion cites it. Each note quotes the sentence where the opinion first cites the section; nothing is paraphrased. ${fmt(disc.length)} of ${fmt(rows.length)} citing decisions.</p>`
+          pane.innerHTML = `${BY_ISSUE.includes(`${t}/${k}`) ? issueSeg(t, k, false) : ''}${filters}<p class="muted-line">Decisions on this site that discuss ${esc(cite(t, k))} at some length (they cite it three or more times), grouped by the subsection they cite, Supreme Court first, then by how often the opinion cites it. Each note quotes the sentence where the opinion first cites the section; nothing is paraphrased. ${fmt(disc.length)} of ${fmt(rows.length)} citing decisions.</p>`
             + (order.length ? order.map(g => `<section class="usc-nod"><h3>${g ? `${esc(label(t, k))}(${esc(g)})` : 'The section as a whole'} <small>${fmt(groups[g].length)}</small></h3>${citeList(shownBy(g), null, t, k, ch)}${groups[g].length > 6 && open !== g ? `<a class="link-arrow" href="${H({ g })}">All ${fmt(groups[g].length)} →</a>` : ''}</section>`).join('') : '<p class="muted-line">No decision here cites this section three or more times. See all citing references.</p>');
           wire(pane, H);
         });
@@ -1202,11 +1221,28 @@
   }
 
   /* ------------------------------------------------------------ on article pages: the code sections an article cites */
+  /* the federal regulations an article cites, in a block after its statutes (scripts/article_statutes.py cfr) */
+  function regChips(el, rows) {
+    if (!el.isConnected || el.parentNode.querySelector('.code-art-cfr')) return;
+    const chips = rows.flatMap(([k, m, secs]) => { const [t, p] = k.split('/'), to = `#/code/cfr/${esc(t)}/${encodeURIComponent(p)}`; return secs.length
+      ? secs.map(s => `<a class="tag" href="${to}?s=${encodeURIComponent(s)}">${esc(t)} CFR § ${esc(s)}</a>`)
+      : [`<a class="tag" href="${to}" title="Cited ${m} time${m === 1 ? '' : 's'} in the article">${esc(t)} CFR Part ${esc(p)}</a>`]; });
+    const box = document.createElement(el.tagName);
+    box.className = `${el.className} code-art-cfr`;
+    box.innerHTML = `<h2>Federal regulations cited</h2><div class="code-case">${chips.slice(0, 20).join(' ')}${chips.length > 20 ? ` <button class="linkish" data-more>and ${chips.length - 20} more</button>` : ''}</div><p class="attrib">From the article's free full text (CORE). Each opens today's version of the regulation, which may have changed since the article was written.</p>`;
+    el.insertAdjacentElement('afterend', box);
+    const b = box.querySelector('[data-more]');
+    if (b) b.addEventListener('click', () => { box.querySelector('.code-case').innerHTML = chips.join(' '); });
+  }
   function mountArticle(el, a) {
     if (!el) return Promise.resolve();
+    const regs = fetch(window.lcUrl('data/stat-art/c-articles.json')).then(r => r.ok ? r.json() : {}).then(M => M[a.id] || []).catch(() => []);
     return artIndex().then(I => (I.j || []).includes(a.j) ? script(window.lcUrl(`data/stat-art/a-${encodeURIComponent(a.j)}.js`), () => (window.STAT_ART_A || {})[a.j]).then(J => J[a.id] || []) : [])
+      .catch(() => [])
       .then(rows => (rows && rows.length ? Promise.all([titles(), states()]).then(() => rows) : []))
-      .then(rows => {
+      .then(rows => regs.then(R => [rows, R]))
+      .then(([rows, R]) => {
+        if (R.length) regChips(el, R);
         if (!rows.length) return;
         const chip = ([r, m]) => `<a class="tag" href="${refHref(r)}" title="Cited ${m} time${m === 1 ? '' : 's'} in the article">${esc(refCite(r))}${m > 1 ? ` <span class="n">×${m}</span>` : ''}</a>`;
         el.hidden = false;
@@ -1259,6 +1295,11 @@
       const hash = location.hash;
       return guidance().then(G => location.hash === hash && G.view(seg, head))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Agency guidance couldn\'t be loaded. <a href="https://www.federalregister.gov/">Open federalregister.gov ↗</a></p>'; });
+    }
+    if (t === 'admin') {
+      const hash = location.hash;
+      return script(window.lcUrl('app-admin-search.js'), () => window.LexAdmin)
+        .then(X => location.hash === hash && X.view(seg, params, head)).catch(e => { if (location.hash === hash) fail(e); });
     }
     if (!t) return viewHome(params);
     if (t === 'states' && !seg[2]) return viewStates();

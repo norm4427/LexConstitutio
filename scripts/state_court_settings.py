@@ -13,6 +13,7 @@ COURTS holds one entry per court, with the fields STATES in build_state_cases.py
   share      reporters that print the court's decisions beside a higher court's, so the cite must still name the court
   since      decisions before this date are left out (the court didn't exist: CourtListener has filed a higher court's there)
   sub        CourtListener court -> its name in citations, for courts that sit in districts
+  since, until  decisions before `since`, or from `until` on, are misdated and left out
   bbold      [date, abbreviation] the court was cited by until that date
 A cl_court may be written (court, from, before) to take only the decisions of those years.
 Constitution years are the years each was adopted by its convention or voters, as courts name them.
@@ -160,8 +161,8 @@ PROV = {
 # Provisions that give the state's appellate courts their power to hear cases. Opinions cite them in passing ("Art. V, § 3(b)(3), Fla.
 # Const.", nothing more), so they count only when an opinion comes back to them (three or more references).
 JURIS = {k: set(v.split()) for k, v in {
-    'ak': '4.2', 'az': '6.5 6.9', 'ca': '6.4 6.10 6.11 6.12 6.13', 'co': '6.2 6.3', 'fl': '5.3 5.4 5.12', 'de': '4.11', 'id': '5.9', 'in': '7.4 7.6', 'ia': '5.4',
-    'ks': '3.3', 'la': '5.5 5.10', 'mi': '6.4 6.28', 'mn': '6.2', 'mo': '5.3 5.10', 'mt': '7.2', 'ne': '5.2', 'nv': '6.4', 'nm': '6.2 6.3',
+    'ak': '4.2', 'az': '6.3 6.5 6.9', 'ca': '6.4 6.10 6.11 6.12 6.13', 'co': '6.2 6.3', 'fl': '5.3 5.4 5.12', 'de': '4.11', 'id': '5.9', 'in': '7.4 7.6', 'ia': '5.4',
+    'ks': '3.3', 'la': '5.5 5.10', 'mi': '6.4 6.28', 'mn': '6.2', 'mo': '5.2 5.3 5.10 5.18', 'mt': '7.2', 'ne': '5.2', 'nv': '6.4', 'nm': '6.2 6.3',
     'ny': '6.3 6.5', 'nc': '4.12', 'nd': '6.2 6.6', 'oh': '4.2 4.3', 'ok': '7.4', 'ri': '10.2', 'sd': '5.5', 'tn': '6.2', 'tx': '5.3 5.5 5.6',
     'ut': '8.3 8.5', 'va': '6.1', 'wa': '4.2 4.4', 'wv': '8.3', 'wi': '7.3', 'wy': '5.2 5.3'}.items()}
 # articles, but one run of section numbers through all of them: "§ 14" alone is art. I, § 14
@@ -171,7 +172,7 @@ JURIS['ky'] = {'§ 110', '§ 111', '§ 115'}
 JURIS['la'].add('1921 7.10')
 JURIS['fl'] |= {'1885 5.4', '1885 5.5'}
 JURIS['mo'].add('1875 6.12')
-JURIS['ga'] = {f'art. VI, § {s}' for s in ('V, ¶ III', 'VI, ¶ I', 'VI, ¶ II', 'VI, ¶ III', 'VI, ¶ V')}
+JURIS['ga'] = {f'art. VI, § {s}' for s in ('I, ¶ IV', 'V, ¶ III', 'VI, ¶ I', 'VI, ¶ II', 'VI, ¶ III', 'VI, ¶ V', 'VI, ¶ VI', 'IX, ¶ II')}
 JURIS['nj'] = {'art. VI, § 2, ¶ 2', 'art. VI, § 5, ¶ 1'}
 
 
@@ -195,7 +196,7 @@ J = {'bench': 'Judge'}
 APPEALS = {
     'alcv': ('al', 'Alabama Court of Civil Appeals', 'Ala. Civ. App.', 'alacivapp', ['Ala. App.'], {'share': ['Ala. App.'], **J}),
     'alcr': ('al', 'Alabama Court of Criminal Appeals', 'Ala. Crim. App.', 'alacrimapp', ['Ala. App.'], {'share': ['Ala. App.'], **J}),
-    'alapp': ('al', 'Alabama Court of Appeals (1911–1969)', 'Ala. Ct. App.', 'alactapp', ['Ala. App.'], J),
+    'alapp': ('al', 'Alabama Court of Appeals (1911–1969)', 'Ala. Ct. App.', 'alactapp', ['Ala. App.'], {'until': '1970-01-01', **J}),
     'akapp': ('ak', 'Alaska Court of Appeals', 'Alaska Ct. App.', 'alaskactapp', [], J),
     'azapp': ('az', 'Arizona Court of Appeals', 'Ariz. Ct. App.', 'arizctapp', ['Ariz. App.', 'Ariz.'], {'share': ['Ariz.'], **J}),
     'arapp': ('ar', 'Arkansas Court of Appeals', 'Ark. Ct. App.', 'arkctapp', ['Ark. App.'], {'pd': 'Ark. App.', **J}),

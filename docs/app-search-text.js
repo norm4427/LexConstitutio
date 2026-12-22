@@ -797,7 +797,8 @@
     })));
   }
 
-  window.LexText = { types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, units, get FT() { return FT; }, list, get UC() { return UX.FT; }, ulist: UX.list },
+  // engine: for other indexes in the same format (app-admin-search.js)
+  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, units, get FT() { return FT; }, list, get UC() { return UX.FT; }, ulist: UX.list },
     code: { search: codeSearch, snippets: codeSnippets, ensure: UX.ensure },
     art: { search: artSearch, snippets: artSnippets, ensure: AX.ensure } };
 })();

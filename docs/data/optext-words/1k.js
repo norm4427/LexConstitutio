@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["1k"]="01k 7,2ansas,2b,2g 3";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["1k"]="01k 8,2ansas,2b,2g 3,2k";

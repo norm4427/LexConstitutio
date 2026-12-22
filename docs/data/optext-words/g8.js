@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["g8"]="0g8 6,246 2,3h23y9y687776y69y39473yy84947,4y,25,26a,27,28,2cp,2fv,2g,2jk,2m2,2sisc,2t6";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["g8"]="0g8 6,22,24,36 2,3h23y9y687776y69y39473yy84947,4y,25,26a,27,28,2cp,2fv,2g,2jk,2m2,2sisc,2t6";

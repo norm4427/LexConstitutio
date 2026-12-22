@@ -263,7 +263,32 @@
     // --- find support for the sentence at the cursor
     const sup = document.createElement('button'); sup.type = 'button'; sup.className = 'btn btn-ghost btn-sm wr-supb'; sup.textContent = 'Find support for this sentence';
     sup.title = 'Sentences from Supreme Court opinions closest to the one at your cursor, or to the words you selected';
-    app.querySelector('#wr-where').after(sup);
+    // --- doctrines the paragraph at the cursor may raise (the issue spotter, app-issues.js)
+    const iss = document.createElement('button'); iss.type = 'button'; iss.className = 'btn btn-ghost btn-sm wr-supb'; iss.textContent = 'Issues this paragraph raises';
+    iss.title = 'Constitutional doctrines the paragraph at your cursor, or the words you selected, may raise, with cases to start from';
+    const helps = document.createElement('div'); helps.className = 'wr-helps'; helps.append(sup, iss);
+    app.querySelector('#wr-where').after(helps);
+    iss.addEventListener('mousedown', e => e.preventDefault());
+    iss.onclick = async () => {
+      const s = getSelection(), my = ++tok, at = s.rangeCount && ed.contains(s.anchorNode) ? s.anchorNode : null;
+      const own = at ? String(s).trim() : '', b = at && (at.nodeType === 1 ? at : at.parentNode).closest('p,li,blockquote');
+      const q = (words(own) >= 6 ? own : b ? textMap(b).text : '').replace(/\u200B|\[\[[^\]]*\]\]/g, '').trim().slice(0, 4000);
+      L.tab('s');
+      if (words(q) < 6) { res.innerHTML = '<p class="wr-muted">Click in a paragraph that states facts or a problem first, or select one.</p>'; return; }
+      L.quiet();
+      const head = `<div class="wr-suph"><b>Issues raised by</b> <q>${esc(q.length > 180 ? q.slice(0, 179) + '…' : q)}</q></div>`;
+      res.innerHTML = head + '<p class="wr-muted">Reading the paragraph…</p>';
+      let list = null;
+      try { await window.LexCore.loadScriptOnce('app-issues.js'); list = await window.LexIssues.spot(q); } catch (e) { /* said below */ }
+      if (my !== tok) return;
+      if (!list) { res.innerHTML = head + '<p class="wr-muted">This could not load. Check the connection and try again.</p>'; return; }
+      found = [];
+      const rows = await Promise.all(list.map(x => Promise.all(x.cases.map(c => L.caseRow(c[0]))))); if (my !== tok) return;
+      const card = (x, i) => `<article class="wr-card"><div class="wr-kind"><span>${x.why ? 'Raised by your words' : 'Raised in similar cases'}</span></div><a class="wr-rt" href="#/doctrines/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.name)}</a>
+        <p class="wr-info">${esc(x.blurb)}</p>${x.why ? `<div class="wr-pas"><p>${x.why}</p></div>` : ''}<ul class="wr-icases">${rows[i].filter(Boolean).map(r => `<li><a href="#/case/${esc(r[0])}" target="_blank" rel="noopener">${esc(r[1])}</a> <button type="button" class="btn btn-ghost btn-sm" data-sr="${found.push({ row: r }) - 1}">Cite</button></li>`).join('')}</ul></article>`;
+      res.innerHTML = head + (list.length ? '<p class="wr-muted">A starting list, not an answer: it can miss an issue or name a wrong one.</p>' + list.map(card).join('') : '<p class="wr-muted">No doctrine on the site matches this paragraph closely.</p>');
+      res.scrollTop = 0;
+    };
     sup.addEventListener('mousedown', e => e.preventDefault());
     const res = app.querySelector('#wr-res');
     let tok = 0, found = [];
@@ -298,8 +323,10 @@
         : '<p class="wr-muted">No opinion on the site has a sentence close to this one. Try a sentence with more of the legal terms, or search above.</p>');
       res.scrollTop = 0;
     };
-    res.addEventListener('mousedown', e => { if (e.target.closest('[data-sc],[data-sq]')) e.preventDefault(); });
+    res.addEventListener('mousedown', e => { if (e.target.closest('[data-sc],[data-sq],[data-sr]')) e.preventDefault(); });
     res.addEventListener('click', async e => {
+      const r = e.target.closest('[data-sr]');
+      if (r) { L.insert({ cite: { s: L.keep(await L.caseSource(found[+r.dataset.sr].row)), sig: 'See' } }); return; }
       const b = e.target.closest('[data-sc],[data-sq]'); if (!b) return;
       const s = found[+(b.dataset.sc || b.dataset.sq)], key = L.keep(await L.caseSource(s.row));
       const cite = { s: key, pin: L.pinFor(s, 0, s.t.length), paren: window.LexWriterCite.opinionParen(s.a, s.k) };

@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["5x"]="05x 7,20,21,23,24q,252mm,28 2,294,2a,2b3,2hx,2oh 4,4lvrqzkhwkhudfodlplvzkroo,2s 2,2tu,2w7,2x,3s,3x 2";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["5x"]="05x 8,20,21,31x20,34x25,67,23,24q,251,32mm,27,28 2,294,2a,2b3,2hx,2oh 4,4lvrqzkhwkhudfodlplvzkroo,2s 2,2tu,2w7,2x,3s,3x 2";
