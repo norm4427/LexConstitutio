@@ -10,6 +10,11 @@ COURTS holds one entry per court, with the fields STATES in build_state_cases.py
   named      further named references to the state's constitution (regular expressions)
   nocon      no state constitution of its own (District of Columbia)
   anycourt   the court's own reporters look like a lower court's ("Tex. Crim. App."), so the misfiled-record check is off
+  share      reporters that print the court's decisions beside a higher court's, so the cite must still name the court
+  since      decisions before this date are left out (the court didn't exist: CourtListener has filed a higher court's there)
+  sub        CourtListener court -> its name in citations, for courts that sit in districts
+  bbold      [date, abbreviation] the court was cited by until that date
+A cl_court may be written (court, from, before) to take only the decisions of those years.
 Constitution years are the years each was adopted by its convention or voters, as courts name them.
 PROV: provision forms for constitutions that aren't cited by article and section.
 """
@@ -36,8 +41,8 @@ COURTS = {
     'ia': dict(name='Iowa', court='Supreme Court of Iowa', bb='Iowa', cl_court='iowa', rep=['Iowa'], years=['1846', '1857'], current='1857'),
     'ks': dict(name='Kansas', court='Kansas Supreme Court', bb='Kan.', cl_court='kan', rep=['Kan.'], years=['1859'], current='1859',
                named=[r"\bKansas Bill of Rights\b"]),
-    'ky': dict(name='Kentucky', court='Supreme Court of Kentucky', bb='Ky.', cl_court=['ky', 'kyctapphigh'], rep=['Ky.'],
-               years=['1792', '1799', '1850', '1891'], current='1891', polity='Commonwealth', bench=('Judge', '1976-01-01')),
+    'ky': dict(name='Kentucky', court='Supreme Court of Kentucky', bb='Ky.', cl_court=['ky', 'kyctapphigh', ('kyctapp', '', '1976-01-01')], rep=['Ky.'],
+               years=['1792', '1799', '1850', '1891'], current='1891', polity='Commonwealth', anycourt=True, bench=('Judge', '1976-01-01')),
     'la': dict(name='Louisiana', court='Supreme Court of Louisiana', bb='La.', cl_court='la', rep=['La.', 'La. Ann.'],
                years=['1812', '1845', '1852', '1861', '1864', '1868', '1879', '1898', '1913', '1921', '1974'], current='1974'),
     'me': dict(name='Maine', court='Supreme Judicial Court of Maine', bb='Me.', cl_court='me', rep=['Me.'], pd='ME', years=['1819', '1820'], current='1819'),
@@ -149,7 +154,6 @@ PROV = {
         (re.compile(rf"(?<![\w§]){SEC} ?(\d{{1,2}}),? (?:of )?(?:the |our )?(?:Florida )?Declaration of Rights"), lambda m: f"Decl. of Rts. § {m.group(1)}"),
     ],
 }
-PROV['okcr'] = PROV['txcr'] = []
 
 
 def _rom(n):
@@ -158,3 +162,74 @@ def _rom(n):
         while n >= v:
             r, n = r + s, n - v
     return r
+
+
+# ---------------------------------------------------------------- intermediate appeals courts
+# key: (state, court, bb, CourtListener courts, official reporters, options). Everything about the constitution comes from the state.
+# Left out: trial courts, and North Dakota's Court of Appeals (81 decisions).
+J = {'bench': 'Judge'}
+APPEALS = {
+    'alcv': ('al', 'Alabama Court of Civil Appeals', 'Ala. Civ. App.', 'alacivapp', ['Ala. App.'], {'share': ['Ala. App.'], **J}),
+    'alcr': ('al', 'Alabama Court of Criminal Appeals', 'Ala. Crim. App.', 'alacrimapp', ['Ala. App.'], {'share': ['Ala. App.'], **J}),
+    'alapp': ('al', 'Alabama Court of Appeals (1911–1969)', 'Ala. Ct. App.', 'alactapp', ['Ala. App.'], J),
+    'akapp': ('ak', 'Alaska Court of Appeals', 'Alaska Ct. App.', 'alaskactapp', [], J),
+    'azapp': ('az', 'Arizona Court of Appeals', 'Ariz. Ct. App.', 'arizctapp', ['Ariz. App.', 'Ariz.'], {'share': ['Ariz.'], **J}),
+    'arapp': ('ar', 'Arkansas Court of Appeals', 'Ark. Ct. App.', 'arkctapp', ['Ark. App.'], {'pd': 'Ark. App.', **J}),
+    'caapp': ('ca', 'California Court of Appeal', 'Cal. Ct. App.', ['calctapp'] + [f'calctapp{n}d' for n in range(1, 7)],
+              ['Cal. App.', 'Cal. App. 2d', 'Cal. App. 3d', 'Cal. App. 4th', 'Cal. App. 5th'], {}),
+    'coapp': ('co', 'Colorado Court of Appeals', 'Colo. App.', 'coloctapp', ['Colo. App.'], {'pd': 'COA', **J}),
+    'ctapp': ('ct', 'Connecticut Appellate Court', 'Conn. App. Ct.', 'connappct', ['Conn. App.'], {'since': '1983-07-01', **J}),
+    'flapp': ('fl', 'Florida District Courts of Appeal', 'Fla. Dist. Ct. App.', ['fladistctapp'] + [f'fladistctapp{n}' for n in range(1, 7)], [],
+              {'sub': {f'fladistctapp{n}': f'Fla. {o} Dist. Ct. App.' for n, o in enumerate(('1st', '2d', '3d', '4th', '5th', '6th'), 1)}, **J}),
+    'gaapp': ('ga', 'Court of Appeals of Georgia', 'Ga. Ct. App.', 'gactapp', ['Ga. App.'], J),
+    'hiapp': ('hi', "Hawai‘i Intermediate Court of Appeals", 'Haw. Ct. App.', 'hawapp', ['Haw. App.', 'Haw.'], {'share': ['Haw.'], **J}),
+    'idapp': ('id', 'Idaho Court of Appeals', 'Idaho Ct. App.', 'idahoctapp', ['Idaho'], {'share': ['Idaho'], **J}),
+    'ilapp': ('il', 'Illinois Appellate Court', 'Ill. App. Ct.', 'illappct', ['Ill. App.', 'Ill. App. 2d', 'Ill. App. 3d'], {'pdrx': r'IL App \(\d\w+\)'}),
+    'inapp': ('in', 'Indiana Court of Appeals', 'Ind. Ct. App.', 'indctapp', ['Ind. App.'], J),
+    'iaapp': ('ia', 'Iowa Court of Appeals', 'Iowa Ct. App.', 'iowactapp', [], J),
+    'ksapp': ('ks', 'Kansas Court of Appeals', 'Kan. Ct. App.', 'kanctapp', ['Kan. App.', 'Kan. App. 2d'], J),
+    'kyapp': ('ky', 'Kentucky Court of Appeals', 'Ky. Ct. App.', 'kyctapp', [], {'since': '1976-01-01', **J}),
+    'laapp': ('la', 'Louisiana Courts of Appeal', 'La. Ct. App.', 'lactapp', ['La. App.'], J),
+    'maapp': ('ma', 'Massachusetts Appeals Court', 'Mass. App. Ct.', 'massappct', ['Mass. App. Ct.'], {}),
+    'mdapp': ('md', 'Appellate Court of Maryland', 'Md. App. Ct.', 'mdctspecapp', ['Md. App.'], {'bbold': ['2022-12-14', 'Md. Ct. Spec. App.'], **J}),
+    'miapp': ('mi', 'Michigan Court of Appeals', 'Mich. Ct. App.', 'michctapp', ['Mich. App.'], J),
+    'mnapp': ('mn', 'Minnesota Court of Appeals', 'Minn. Ct. App.', 'minnctapp', [], J),
+    'msapp': ('ms', 'Mississippi Court of Appeals', 'Miss. Ct. App.', 'missctapp', [], {'since': '1995-01-01', **J}),
+    'moapp': ('mo', 'Missouri Court of Appeals', 'Mo. Ct. App.', 'moctapp', ['Mo. App.'], J),
+    'neapp': ('ne', 'Nebraska Court of Appeals', 'Neb. Ct. App.', 'nebctapp', ['Neb. Ct. App.'], J),
+    'nvapp': ('nv', 'Nevada Court of Appeals', 'Nev. Ct. App.', 'nevapp', [], J),
+    'njapp': ('nj', 'New Jersey Superior Court, Appellate Division', 'N.J. Super. Ct. App. Div.', 'njsuperctappdiv', ['N.J. Super.'],
+              {'share': ['N.J. Super.'], **J}),
+    'nmapp': ('nm', 'New Mexico Court of Appeals', 'N.M. Ct. App.', 'nmctapp', ['N.M.'], {'share': ['N.M.'], 'hyphen': 'NMCA', **J}),
+    'nyapp': ('ny', 'New York Appellate Division', 'N.Y. App. Div.', 'nyappdiv', ['A.D.', 'A.D.2d', 'A.D.3d'], {'share': ['A.D.', 'A.D.2d', 'A.D.3d']}),
+    'ncapp': ('nc', 'North Carolina Court of Appeals', 'N.C. Ct. App.', 'ncctapp', ['N.C. App.'], {'since': '1967-01-01', **J}),
+    'ohapp': ('oh', 'Ohio Courts of Appeals', 'Ohio Ct. App.', 'ohioctapp', ['Ohio App.', 'Ohio App. 2d', 'Ohio App. 3d'], {'hyphen': 'Ohio', **J}),
+    'okcv': ('ok', 'Oklahoma Court of Civil Appeals', 'Okla. Civ. App.', 'oklacivapp', [], {'pd': 'OK CIV APP', **J}),
+    'orapp': ('or', 'Oregon Court of Appeals', 'Or. Ct. App.', 'orctapp', ['Or. App.'], J),
+    'pasup': ('pa', 'Superior Court of Pennsylvania', 'Pa. Super. Ct.', 'pasuperct', ['Pa. Super.'], {'pd': 'PA Super', 'pdalias': 'Pa. Super.', **J}),
+    'pacw': ('pa', 'Commonwealth Court of Pennsylvania', 'Pa. Commw. Ct.', 'pacommwct', ['Pa. Commw.'], J),
+    'scapp': ('sc', 'South Carolina Court of Appeals', 'S.C. Ct. App.', 'scctapp', ['S.C.'], {'share': ['S.C.'], 'since': '1983-01-01', **J}),
+    'tnapp': ('tn', 'Tennessee Court of Appeals', 'Tenn. Ct. App.', 'tennctapp', ['Tenn. App.'], J),
+    'tncr': ('tn', 'Tennessee Court of Criminal Appeals', 'Tenn. Crim. App.', 'tenncrimapp', ['Tenn. Crim. App.'], J),
+    'txapp': ('tx', 'Texas Courts of Appeals', 'Tex. App.', ['texapp'] + [f'txctapp{n}' for n in range(1, 16)], ['Tex. Civ. App.'],
+              {'bbold': ['1981-09-01', 'Tex. Civ. App.'],
+               'sub': {f'txctapp{n}': 'Tex. App.—' + c for n, c in enumerate(
+                   ('Houston [1st Dist.]', 'Fort Worth', 'Austin', 'San Antonio', 'Dallas', 'Texarkana', 'Amarillo', 'El Paso', 'Beaumont', 'Waco',
+                    'Eastland', 'Tyler', 'Corpus Christi–Edinburg', 'Houston [14th Dist.]', '15th Dist.'), 1)}}),
+    'utapp': ('ut', 'Utah Court of Appeals', 'Utah Ct. App.', 'utahctapp', [], {'pd': 'UT App', **J}),
+    'vaapp': ('va', 'Court of Appeals of Virginia', 'Va. Ct. App.', 'vactapp', ['Va. App.'], {'since': '1985-01-01', **J}),
+    'waapp': ('wa', 'Washington Court of Appeals', 'Wash. Ct. App.', 'washctapp', ['Wash. App.', 'Wash. App. 2d'], J),
+    'wiapp': ('wi', 'Wisconsin Court of Appeals', 'Wis. Ct. App.', 'wisctapp', ['Wis. 2d'], {'pd': 'WI App', 'share': ['Wis. 2d'], **J}),
+    'wvapp': ('wv', 'Intermediate Court of Appeals of West Virginia', 'W. Va. Ct. App.', 'wvactapp', [], J),
+}
+
+
+def appeals(states):
+    """STATES entries for APPEALS, each with its state's constitution settings."""
+    out = {}
+    for k, (st, court, bb, cl, rep, more) in APPEALS.items():
+        b = states[st]
+        out[k] = {'name': b['name'], 'court': court, 'short': court, 'bb': bb, 'cbb': b.get('cbb') or b['bb'], 'base': st, 'level': 'app',
+                  'cl_court': cl, 'rep': rep, 'anycourt': True,
+                  **{f: b[f] for f in ('years', 'current', 'polity', 'named') if f in b}, **more}
+    return out

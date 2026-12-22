@@ -52,7 +52,7 @@ STATES = {
            'rep': ['Vt.'], 'pd': 'VT', 'years': ['1777', '1786', '1793'], 'current': '1793'},
     'nj': {'name': 'New Jersey', 'court': 'Supreme Court of New Jersey', 'short': 'New Jersey Supreme Court', 'bb': 'N.J.', 'cl_court': 'nj',
            'rep': ['N.J.'], 'years': ['1776', '1844', '1947'], 'current': '1947'},
-    'va': {'name': 'Virginia', 'court': 'Supreme Court of Virginia', 'short': 'Virginia Supreme Court', 'bb': 'Va.', 'cl_court': 'va',
+    'va': {'name': 'Virginia', 'court': 'Supreme Court of Virginia', 'short': 'Virginia Supreme Court', 'bb': 'Va.', 'cl_court': ['va', ('vactapp', '', '1985-01-01')],
            'rep': ['Va.'], 'years': ['1776', '1830', '1851', '1864', '1870', '1902', '1971'], 'current': '1971', 'polity': 'Commonwealth'},
     'ga': {'name': 'Georgia', 'court': 'Supreme Court of Georgia', 'short': 'Georgia Supreme Court', 'bb': 'Ga.', 'cl_court': 'ga',
            'rep': ['Ga.'], 'years': ['1777', '1789', '1798', '1861', '1865', '1868', '1877', '1945', '1976', '1983'], 'current': '1983'},
@@ -80,7 +80,18 @@ def atomic_write(path, s):
 def cl_courts(st):
     """The CourtListener courts that make up a state's high court (Kentucky's has two: before and since 1976)."""
     c = STATES[st]['cl_court']
-    return [c] if isinstance(c, str) else list(c)
+    return [x if isinstance(x, str) else x[0] for x in ([c] if isinstance(c, str) else c)]
+
+
+def takes(st, crt, date):
+    """Is a decision CourtListener files under court crt on this date one of st's? (cl_court's year limits and `since`.)"""
+    cfg = STATES[st]
+    if date < cfg.get('since', ''):
+        return False
+    for x in cfg['cl_court'] if isinstance(cfg['cl_court'], list) else [cfg['cl_court']]:
+        if x == crt or not isinstance(x, str) and x[0] == crt and x[1] <= date and (not x[2] or date < x[2]):
+            return True
+    return False
 
 
 def cl_dir(st):
@@ -102,11 +113,11 @@ RX_SIDE = re.compile(r"Rptr|Adv\.|Weekly|O\.B\.A\.J|Law\. Abs|Slip Op|N\.Y\.S|St
 _flat = lambda x: re.sub(r'[ .]', '', x)  # noqa: E731
 
 
-def best_cite(cs, rep=(), pd='', hyphen='', alias=None):
+def best_cite(cs, rep=(), pd='', hyphen='', alias=None, pdrx='', pdalias=''):
     """The Bluebook-preferred citation: the public-domain one ("2011 IL 110000"), else the official state reporter (of several
     of the same type, one named in the state's `rep`: "21 Mass. 1" before the nominative "4 Pick. 1"), else the regional one.
     A LEXIS or WL number is never shown (they are the vendors' own), and side reporters only when there is nothing else.
-    pd: the public-domain code; hyphen: such a code written "2013-NMSC-009"; alias: CourtListener's spelling -> the usual one."""
+    pd: the public-domain code (pdalias: CourtListener's spelling of it; pdrx: a pattern, "IL App (1st)"); hyphen: such a code written "2013-NMSC-009"; alias: CourtListener's spelling -> the usual one."""
     out = []
     for c, typ in cs:
         m = RX_REPORTER.match(c)
@@ -118,7 +129,10 @@ def best_cite(cs, rep=(), pd='', hyphen='', alias=None):
             if hyphen and _flat(r) == _flat(hyphen):
                 out.append(((-1, 0), f'{v}-{hyphen}-{p}'))
                 continue
-            if pd and _flat(r) == _flat(pd):
+            if pdrx and re.fullmatch(pdrx, r):
+                out.append(((-1, 0), f'{v} {r} {p}'))
+                continue
+            if pd and _flat(r) in (_flat(pd), _flat(pdalias)):
                 out.append(((-1, 0), f'{v} {pd} {p}'))
                 continue
         out.append(((8 if RX_SIDE.search(r) and r not in rep else CITE_ORDER.get(typ, 9), 0 if r in rep else 1), f'{v} {r} {p}'))
@@ -157,7 +171,10 @@ def do_extract(sts, dumps=None, stream=False):
         cb.RAW = dumps
     if isinstance(sts, str):
         sts = [sts]
-    court_st = {c: st for st in sts for c in cl_courts(st)}
+    court_st = collections.defaultdict(list)     # a court can belong to two keys, split by date (Kentucky before and since 1976)
+    for st in sts:
+        for c in cl_courts(st):
+            court_st[c].append(st)
     missing = [] if stream else [cb.fname(t) for t in ('dockets', 'opinion-clusters', 'citations', 'opinions') if not os.path.exists(os.path.join(cb.RAW, cb.fname(t)))]
     if missing:
         sys.exit('missing in ' + cb.RAW + ': ' + ', '.join(missing) + '\n  python scripts/circuit_bulk.py download   (citations: the clusters stage of circuit_bulk.py fetches it)')
@@ -165,19 +182,25 @@ def do_extract(sts, dumps=None, stream=False):
     for r in cb.records('dockets', ('id', 'court_id', 'docket_number'), stream):
         st = court_st.get(r.get('court_id'))
         if st:
-            dk[r['id']] = (st, r.get('docket_number') or '')
+            dk[r['id']] = (r['court_id'], r.get('docket_number') or '')
     log('extract: dockets', dict(collections.Counter(v[0] for v in dk.values())))
     cl, cl_st, skipped = {}, {}, collections.Counter()
     for r in cb.records('opinion-clusters', ('id', 'docket_id', 'precedential_status', 'date_filed', 'case_name', 'case_name_short', 'case_name_full', 'judges'), stream):
         d = dk.get(r.get('docket_id'))
         if d is None:
             continue
+        st = next((x for x in court_st[d[0]] if takes(x, d[0], r.get('date_filed') or '')), None)
+        if st is None:
+            skipped[d[0] + ':other years'] += 1
+            continue
         if r.get('precedential_status') != 'Published':
             skipped[d[0] + ':' + (r.get('precedential_status') or '?')] += 1
             continue
         cl[r['id']] = {'id': r['id'], 'date': r.get('date_filed') or '', 'name': r.get('case_name') or r.get('case_name_short') or '',
                        'full': r.get('case_name_full') or '', 'docket': d[1], 'judges': r.get('judges') or '', 'cites': [], 'ops': [], 'to': {}}
-        cl_st[r['id']] = d[0]
+        if d[0] in STATES[st].get('sub', {}):
+            cl[r['id']]['crt'] = d[0]
+        cl_st[r['id']] = st
     log('extract: published clusters', dict(collections.Counter(cl_st.values())), 'left out', dict(skipped))
     for r in cb.records('citations', ('cluster_id', 'volume', 'reporter', 'page', 'type'), stream):
         c = cl.get(r.get('cluster_id'))
@@ -250,7 +273,8 @@ def read_cases(path):
             if 'ct' in r:                 # extracts made before Dec 22, 2026 hold the chosen citation only
                 if wrong_court(cfg, r['cites']):
                     continue
-                r['cite'] = best_cite(list(zip(r['cites'], r['ct'])), cfg.get('rep', ()), cfg.get('pd', ''), cfg.get('hyphen', ''), cfg.get('alias'))
+                r['cite'] = best_cite(list(zip(r['cites'], r['ct'])), cfg.get('rep', ()), cfg.get('pd', ''), cfg.get('hyphen', ''), cfg.get('alias'),
+                                      cfg.get('pdrx', ''), cfg.get('pdalias', ''))
             yield r
 
 
@@ -324,9 +348,10 @@ STATES['ma']['named'] = [r"\bDeclaration of Rights\b", r"\b[Aa]mendments to the 
 STATES['nh']['named'] = [r"\bNew Hampshire Bill of Rights\b"]
 STATES['va']['named'] = [r"\bVirginia (?:Bill|Declaration) of Rights\b"]
 STATES['de']['named'] = [r"\bDelaware Declaration of Rights\b"]
+STATES.update(state_court_settings.appeals(STATES))       # after the states' own `named` lists
 STPROV_MORE = state_court_settings.PROV
 for _st in STATES:
-    RX_STCONST.setdefault(_st, const_rx(_st))
+    RX_STCONST.setdefault(_st, RX_STCONST.get(STATES[_st].get('base')) or const_rx(_st))
 
 
 def to_roman(n):
@@ -380,6 +405,9 @@ STPROV = {
     ],
 }
 STPROV.update(STPROV_MORE)
+for _st, _cfg in STATES.items():
+    if _cfg.get('base') in STPROV:
+        STPROV[_st] = STPROV[_cfg['base']]
 RX_ROM = re.compile(r"^[IVXL]+$")
 # a section number with its suffix: 8.1, 3-b, 22a (Texas, California, Missouri)
 _SFX = r"(\d{1,3}(?:\.\d{1,2}(?!\d))?(?:-[A-Za-z](?![A-Za-z])|[A-Ea-e](?![A-Za-z]))?)(?!\d)"
@@ -451,7 +479,7 @@ def st_analyze(st, t):
     cfg = STATES[st]
     cur = cfg.get('current')
     ry = rx_year(st)
-    if st == 'ga':
+    if cfg.get('base', st) == 'ga':
         t = fix_numerals(t)
     n = 0
     prov = collections.Counter()
@@ -811,6 +839,8 @@ def do_index(st):
         cb = cited_by.get(cid) or collections.Counter()
         e = {'i': cid, 'n': short_name(r['name']), 'c': r.get('cite') or '', 'd': r.get('date') or '', 'no': (r.get('docket') or '').replace('No. ', '').replace('Nos. ', '')[:40],
              'a': (smeta.get(cid) or {}).get('a') or author_of(r, '', cfg), 'op': ops}
+        if r.get('crt'):
+            e['x'] = cfg['sub'][r['crt']]
         if f[2]:
             e['k'] = f[2][:6]
         if f[4]:
@@ -874,8 +904,8 @@ def do_index(st):
     last = max((y for y, v in years.items() if v[0]), default='')
     entry = {'name': cfg['court'], 'state': cfg['name'], 'bb': cfg['bb'], 'n': allc, 'nc': con, 'nf': fed,
                                         'from': first, 'to': last, 'dec': {k: v for k, v in sorted(dec.items())},
-                                        'src': SRC, 'cl': cl_courts(st)[0], 'rep': cfg.get('rep', []), 'pd': cfg.get('pd', '')}
-    for k in ('cbb', 'base', 'hyphen', 'nocon'):
+                                        'src': SRC, 'cl': cl_courts(st)[0], 'rep': [x for x in cfg.get('rep', []) if x not in cfg.get('share', ())], 'pd': cfg.get('pd', '')}
+    for k in ('cbb', 'base', 'hyphen', 'nocon', 'level', 'bbold', 'pdrx'):
         if cfg.get(k):
             entry[k] = cfg[k]
     cur.setdefault('courts', {})[st] = entry
