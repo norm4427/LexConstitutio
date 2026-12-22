@@ -24,8 +24,8 @@
 [data-theme="dark"] .sx-case { --sx: #f08a5d; } [data-theme="dark"] .sx-justice { --sx: #6cc4e0; } [data-theme="dark"] .sx-author { --sx: #b79ae0; } [data-theme="dark"] .sx-book { --sx: #6fcf97; }
 [data-theme="dark"] .sx-statute { --sx: #f2c14e; } [data-theme="dark"] .sx-clause { --sx: #ef8fb0; } [data-theme="dark"] .sx-guide { --sx: #86a2f2; } [data-theme="dark"] .sx-corner { --sx: #d9b77a; }
 [data-theme="dark"] .sx-work { --sx: #a9b4be; } [data-theme="dark"] .sx-article { --sx: #aeb6c2; }
-.sx-circuit { --sx: #7b3f00; } .sx-judge { --sx: #2c6e63; } .sx-mention { --sx: #5a5f8a; } .sx-code { --sx: #8a5a00; }
-[data-theme="dark"] .sx-circuit { --sx: #e3a46b; } [data-theme="dark"] .sx-judge { --sx: #7fd1c2; } [data-theme="dark"] .sx-mention { --sx: #a9aee0; } [data-theme="dark"] .sx-code { --sx: #e9c46a; }
+.sx-circuit { --sx: #7b3f00; } .sx-judge { --sx: #2c6e63; } .sx-mention { --sx: #5a5f8a; } .sx-code { --sx: #8a5a00; } .sx-arttext { --sx: #5b6b2f; }
+[data-theme="dark"] .sx-circuit { --sx: #e3a46b; } [data-theme="dark"] .sx-judge { --sx: #7fd1c2; } [data-theme="dark"] .sx-mention { --sx: #a9aee0; } [data-theme="dark"] .sx-code { --sx: #e9c46a; } [data-theme="dark"] .sx-arttext { --sx: #c0d088; }
 .sx-doctrine { --sx: #2d5a8a; } .sx-issue { --sx: #7b4b94; } .sx-split { --sx: #b54708; } .sx-stateconst { --sx: #6b4e3d; }
 .sx-cfr { --sx: #1f6f5c; } .sx-fedreg { --sx: #3c5d78; } .sx-analogue { --sx: #7a5a2e; } .sx-journal { --sx: #5b6770; }
 [data-theme="dark"] .sx-doctrine { --sx: #85b7ee; } [data-theme="dark"] .sx-issue { --sx: #c4a7ff; } [data-theme="dark"] .sx-split { --sx: #f5a27c; } [data-theme="dark"] .sx-stateconst { --sx: #d9b79a; }

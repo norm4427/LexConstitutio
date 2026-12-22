@@ -29,7 +29,9 @@ A PhilPapers-style hub for constitutional law. It is a static site (`docs/`) bui
 - `scripts/oshrc_decisions.py` builds the workplace safety reader (`#/code/agency/oshrc`, `docs/app-agency-text.js`) from the open data interface of the Occupational Safety and Health Review Commission's site: it restores the spaces and marks the Commission's web copies lost, merges decisions posted twice and leaves out entries without text or a year. Output on `r2:opinions/agency/oshrc/`. `.github/workflows/oshrc-decisions.yml` runs it weekly.
 - `scripts/eab_decisions.py` builds the environmental appeals reader (`#/code/agency/eab`, `docs/app-agency-text.js`) from the EPA Environmental Appeals Board's list of published decisions at yosemite.epa.gov: about 440 (E.A.D. volumes 4 on), with syllabus, printed page numbers, statute, result and the federal courts that reviewed each one, on `r2:opinions/agency/eab/`. `.github/workflows/eab-decisions.yml` runs it weekly.
 - `scripts/wv_grievances.py` builds the state agency reader (`#/code/state-agency/wvgb`, `docs/app-agency-text.js`) from the West Virginia Public Employees Grievance Board's own database file (about 9,100 decisions, 1985 to June 2023), its search page for later ones and the decision PDFs, with the Board's outcome, topics, summary and court review. `--fetch [--minutes N]`, then no option to build (`--check` only reads), then `--upload` (R2 `agency/wvgb/`). Runs weekly on GitHub (`.github/workflows/wv-grievances.yml`); needs mdbtools, poppler and Tesseract.
+- `scripts/ny_tax_appeals.py` builds the New York tax appeals reader (`#/code/state-agency/nytax`) from the Tax Appeals Tribunal's own lists of decisions and orders (244 since 2013, nearly all since May 2018): text, the tax and years from the caption, the issue, links between decisions and to the Tax Law. `--fetch`, then no option to build (`--check` only reads), then `--upload` (R2 `agency/nytax/`). Weekly on GitHub (`.github/workflows/ny-tax-appeals.yml`). Judges' determinations are left out: they may not be cited.
 - `scripts/federal_claims.py` builds the Court of Federal Claims page (`#/federal-claims`, `docs/app-agency-text.js`) from GovInfo: every opinion in a civil case since 2014 (no vaccine cases), with subject, judge, the clerk's description, the case's other opinions and the Federal Circuit decisions on this site that review it, on `r2:opinions/claims/`. `.github/workflows/federal-claims.yml` runs it weekly; `tests/test_federal_claims.py` covers the reading of names and docket entries.
+- `scripts/claims_older.py` adds the opinions of 1863-2013 (Court of Claims, Claims Court, Court of Federal Claims) from CourtListener's bulk data, and the Fed. Cl. citations of later ones. To rebuild them: run "State courts build" for `uscfc,cc` with extract only, then "Federal Claims opinions" with that run's number as `older_run`. The result stays on `r2:opinions/claims-src/`.
 - `scripts/fetch_flra.py` and `scripts/build_flra.py` make the federal employee labor decisions reader (`#/code/agency/flra`, `docs/app-agency-text.js`, shared with the immigration decisions): the list and decision pages from www.flra.gov, a request a second, then the reader files on `r2:opinions/agency/flra/`. On hold since Dec 22, 2026: www.flra.gov refuses GitHub's machines (403), so the page has no tab yet.
 - `scripts/track_state_regs.py` runs in the State regulations workflow between building and uploading: it records which sections were added, amended, repealed or renumbered since the copy on R2 and keeps their earlier words (`#/code/regs/<st>/changes`). Test: `python3 -m unittest discover -s tests -p test_track_state_regs.py`.
 - `scripts/build_state_regs_topics.py` makes the subjects behind [Compare states](docs/app-regs-compare.js) (`#/code/regs/compare`) from the hand-picked list in `scripts/state_regs_topics.txt`; run it after a state is added or renumbers, and it stops on any rule that no longer exists.
@@ -140,7 +142,7 @@ For an offline browser smoke test, serve the repository on an isolated loopback 
 `scripts/sources.tsv` lists the journals. `scripts/guide.json` defines the guide topics and their landmark cases. `scripts/yt_queries.tsv` defines the lecture searches.
 
 ## Rebuilding
-Run these from the project root. The shell and Perl steps need Git Bash, and `build.ps1` needs Windows PowerShell.
+Run these from the project root with Python 3.12 (some scripts do not run on older versions). The shell and Perl steps need Git Bash, and `build.ps1` needs Windows PowerShell.
 
 ```bash
 bash scripts/harvest.sh                 # repository and WordPress journals (about 15 min)
@@ -243,7 +245,8 @@ python scripts/build_article_doctrines.py   # article pages' "Doctrines" section
 python scripts/fetch_mq_scores.py        # downloads the official WashU Martin-Quinn 1937-2024 release (justices.csv, court.csv) into data/raw/mq/ (--check verifies without saving); then rerun python scripts/build_ratings.py
 python scripts/build_overruled.py         # writes overruled.js: every overruled/overruling pair (Constitution Annotated table from GovInfo's 2022 edition + Wikipedia's list), matched to cases, checked against opinion text, plus the few overrulings and repudiations a later opinion states that neither table lists (scripts/overruled_opinion.json, quotes checked against docs/data/op); needs pdftotext and cap_text_fetch.py's cache; run after build_stats.py
 python scripts/build_issues.py             # writes issues.js: SCDB issue/issueArea codes for the "Legal issues" chips on case pages and the #/issue/<code> lists (needs pandas: use Python310)
-python scripts/build_citator.py [--no-cache]  # writes docs/data/citator/<year>.js + citator-index.js: later-citation depth, treatment labels and flags from the cached CAP opinion text (data/raw/cap/text); caches mentions in data/raw/citator/
+python scripts/us_cites.py [folder]          # U.S. cites for decisions the site has only under "S. Ct." (data/us-cites.json), learned from how later opinions cite them; run before build_citator.py
+python scripts/build_citator.py [--no-cache | --add FOLDER]  # writes docs/data/citator/<year>.js + citator-index.js: later-citation depth, treatment labels and flags from the cached CAP opinion text (data/raw/cap/text); caches mentions in data/raw/citator/
 python scripts/local_llm_citator.py        # local model confirms each orange/yellow candidate sentence (resumable, data/raw/citator/llm_verdicts.json); rerun build_citator.py afterwards
 python scripts/build_citator_extras.py     # writes citator-flags.js (negative-treatment flags beside cited cases: red overruled, striped red in part, gray repudiated but never expressly overruled, orange limited, yellow questioned) and at-risk.js (cases that discussed, in 3+ sentences, a same-issue-area precedent later overruled in full); run after build_citator.py and build_overruled.py
 python scripts/build_survival.py           # writes survival.js for #/survival (precedent survival): Kaplan-Meier curves of how long decisions stand before being overruled, repudiated or limited (citator, AI-checked), by Court, Supreme Court Database issue area and doctrine, with censoring; run after build_citator_extras.py and build_doctrines.py
@@ -350,6 +353,8 @@ python scripts/uscode_weekly.py [--check|--force]   # weekly on the PC (run_sche
 python scripts/build_state_acts.py [--check|--upload]   # state acts by name (#/acts/states), from the short-title sections of the state codes on the site
 python scripts/state_session_laws.py [--check|--upload|--states il,tx]   # session laws named in the state codes' history lines (#/state-laws); patterns in data/state_laws/rules.json; run after build_state_acts.py
 python scripts/build_usc_search.py [--source govinfo|--fetch-site|--upload]   # search inside the U.S. Code ("In the U.S. Code" on the search page, docs/app-search-text.js LexText.code): the same impact-ordered word lists over every section's heading and text, built from the Code pages' own text in data/raw/uscode/shards -> data/raw/usctext/ + docs/data/usctext-meta.js, uploaded with --upload to r2:opinions/search/usctext/; run after build_uscode.py and build_usc_cites.py
+python scripts/article_texts.py licences|fetch|build|check   # full texts of the articles whose licence clearly allows copying (Constitutional Commentary, JSTOR Early Journal Content, single Creative Commons articles): data/article_licences.tsv, then site-data/article-text/t/ (served from R2); everything else stays listed and linked. tests/test_article_texts.py
+python scripts/build_article_text_search.py   # "In article text" on the search page (docs/app-search-text.js LexText.art): the word index over those texts -> site-data/article-text/ix/ + docs/data/arttext-meta.js; run after article_texts.py build, and commit both. tests/article-text-search.cjs
 node scripts/test_opinion_search.mjs    # offline Search v2 tests for quoted phrases, NEAR/n, court, date, author, opinion type, snippets and reader links
 node scripts/search_eval.js [--set F | -q Q | --ft Q | --check | --ftcheck | --tune | --selftest N]   # measures the search with the real page code: graded query sets (search_eval_queries.json, search_eval_test.json, search_eval_fulltext.json), old vs new (--old FILE), tokenizer checks
 python scripts/key_passage_sentences.py <folder of opinion files>   # whole sentences around the passages later cases quote most (data/key_sentences.json), read from local copies of the R2 opinion files; before build_research_index.py
@@ -358,7 +363,7 @@ python scripts/build_research_index.py   # the research assistant (docs/app-assi
 python scripts/build_research_vectors.py --embed --pack   # meaning vectors for the research assistant (docs/data/rs/v-*.bin, vec.js) with the vendored bge-small model on the CPU (about 8 minutes; cache in data/raw/research/); run after build_research_index.py; needs pip install onnxruntime tokenizers numpy
 python scripts/research_eval.py --test [--sem]   # offline ranking check for the research assistant (mirrors app-assistant.js scoring; --sem blends in meaning)
 python scripts/media_fetch.py && python scripts/build_media.py   # In the media tab (YT_API_KEY=... for full show catalogs; LOC_N=600 for more newspaper searches, ~30 s each)
-python scripts/build_models.py           # writes models.js: per-justice vote models + pending-case predictions (needs scikit-learn, scipy; imports unanimity_model.py; ~35 min; Python 3.10, which has pandas; re-run after docket.sh)
+python scripts/build_models.py           # writes models.js: per-justice vote models + pending-case predictions (needs scikit-learn, scipy; imports unanimity_model.py; ~35 min; any Python with pandas; re-run after docket.sh)
 python scripts/models_dump.py [--val-from 2010]   # development build that does NOT write models.js: saves the split-step arrays and case table to data/raw/models_dev/
 python scripts/unanimity_model.py        # case-level P(unanimous) (question presented, argument questioning, US, amicus, issue), rolling origin; feeds the split step's unanimity share
 python scripts/unanimity_eval.py [npz]   # adoption test of the unanimity model in the split step (forward chaining, 2022-2025 test, paired bootstrap)
@@ -430,7 +435,7 @@ Then open http://localhost:8080. The site is fully static, so `docs/` can be dep
 
 ### Browser smoke tests
 
-Run these commands from the repository root. The suite requires Python 3.10 or later and an installed Firefox.
+Run these commands from the repository root. The browser tests need Python 3.12 and an installed Firefox.
 
 ```powershell
 python -m pip install selenium==4.52.0
@@ -439,9 +444,13 @@ python scripts/browser_smoke.py
 
 The suite starts a temporary loopback preview of `docs/` and opens fresh headless Firefox profiles at desktop (1440 × 900) and phone (390 × 844) viewport sizes. It checks article search, saved articles and searches after reload, direct case and Authorities links, the library reader, and navigation. Test profiles are discarded at the end, and the checks use local site data. Use `--base-url http://localhost:8090/` to check a running preview. Selenium can locate geckodriver automatically, or you can supply an installed driver with `--geckodriver PATH`.
 
+### Tests
+
+`sh scripts/run_tests.sh` runs everything in `tests/` (Python 3.12 and Node 22, after `python -m pip install -r requirements.txt`). `.github/workflows/tests.yml` runs the same on every pull request and push to main. It reports failures and does not hold up publishing.
+
 ## Hosting on GitHub Pages
-The site is served from the `docs/` folder of the `main` branch (Settings → Pages → Deploy from a branch → `main` / `/docs`).
-After rebuilding the data, commit the changed files in `docs/data/` and push, and Pages redeploys automatically.
+`.github/workflows/publish.yml` publishes the `docs/` folder of the `main` branch on every push (Settings > Pages > Source is "GitHub Actions"; see "Before each commit").
+After rebuilding the data, commit the changed files in `docs/data/` and push.
 `data/raw/` is git-ignored because it can be regenerated.
 
 ## Known limitations

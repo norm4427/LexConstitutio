@@ -6,7 +6,8 @@ to main runs this script (.github/workflows/site-data.yml), which puts each file
 https://opinions.lexconstitutio.com/site/<folder>/... (bucket "opinions"). The app builds those addresses with bulkUrl().
 
 Public-domain material, freely licensed files and the article index (titles, authors, citations, abstracts) belong here;
-never the full text of in-copyright articles.
+never the full text of in-copyright articles. The one folder of article texts (article-text) holds only the articles whose
+licence allows copying, listed one by one in data/article_licences.tsv (scripts/article_texts.py).
 
 A file is uploaded when its bytes differ from the stored copy (by MD5, which R2 keeps as the ETag). .js and .json files
 are gzipped, with Content-Encoding set, so browsers unpack them. Files that are gone from site-data/ are listed, not
@@ -18,7 +19,7 @@ import concurrent.futures, gzip, hashlib, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUCKET, PREFIX = 'opinions', 'site/'
-FOLDERS = {name: 'site-data/' + name for name in ('articles', 'auth', 'lib', 'executive', 'models', 'state-court-index', 'csc', 'ccit')}
+FOLDERS = {name: 'site-data/' + name for name in ('articles', 'auth', 'lib', 'executive', 'models', 'state-court-index', 'csc', 'ccit', 'article-text')}
 TYPES = {'.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8'}
 
 

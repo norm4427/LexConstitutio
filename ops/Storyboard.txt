@@ -122,8 +122,7 @@ Features track
 1. site size: articles.js, the library, the briefs' authorities, OLC opinions and the search model are served from R2 (Dec 21-22;
    uploads run from GitHub). docs/ is about 0.87 GB of GitHub Pages' 1 GB. Next if space runs short: the article word index.
 2. local-model work, after the current jobs: structured article summaries (M), then interpretive-method tags (L).
-3. full-text search over article texts, only where reuse is licensed (M).
-4. opinion text for the 14,948 older cases without it (building Dec 22): about 14,290 come from CourtListener's public bulk files.
+3. opinion text for the 14,948 older cases without it (building Dec 22): about 14,290 come from CourtListener's public bulk files.
    About 650 stay without text (very short orders, no page-numbered text, or a scan that can't be read).
 
 Content track: free sources that Westlaw sells (per-title list in ops/westlaw-free-sources.csv)
@@ -152,9 +151,10 @@ NEW FEATURE IDEAS (ranked; not yet scheduled; from ChatGPT's Dec 21 audit, the r
 1. federal specialty courts (M-L): Duet lists which Tax Court, Court of Federal Claims, Court of International Trade
    and bankruptcy opinions are reusable (CourtListener), with citation forms and appeal paths; Claude Code then pilots
    the one court the owner picks. Keep apart from agency decisions. Status: source list merged Dec 22
-   (PLANS/duet-specialty-courts.md). Owner picked the Court of Federal Claims. Pilot live at
-   #/federal-claims (Dec 22): every civil opinion since 2014 from GovInfo, takings cases marked, linked to Federal
-   Circuit appeals, rebuilt weekly. Next: 1982-2013 and the Court of Claims from CourtListener.
+   (PLANS/duet-specialty-courts.md). Owner picked the Court of Federal Claims. Live at
+   #/federal-claims (Dec 22): every civil opinion since 2014 from GovInfo, rebuilt weekly, and the published opinions
+   of 1863-2013 from CourtListener, takings cases marked, linked to each other and to Federal Circuit appeals.
+   Next, if the owner wants it: the next court on Duet's list.
 2. precedent survival (M-L, Duet): survival curves by court and doctrine from the citator's treatment events, with
    censoring and coverage notes. Describes patterns only; says nothing about whether one case is still good law.
    Status: live at #/survival (Duet, Dec 22, PR #227). Supreme Court only; courts of appeals

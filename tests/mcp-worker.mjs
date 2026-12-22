@@ -120,6 +120,17 @@ test('check_citator_flags', async () => {
   const { data } = await call('check_citator_flags', { case_ids: [lochner, '1940-1955/347us483'] });
   assert.match(data.cases[0].flag, /Repudiated/);
   assert.equal(data.cases[1].flag, null);
+  assert.ok(data.cases.every(c => c.found) && !data.not_checked);
+});
+
+test('check_citator_flags: a mistyped id is not a clean bill, and a cut list says so', async () => {
+  const { data } = await call('check_citator_flags', { case_ids: ['1850-1900/163us538', '1850-1900/163us537'] });
+  assert.equal(data.cases[0].found, false);
+  assert.ok(!('flag' in data.cases[0]) && data.cases[0].error);
+  assert.match(data.cases[1].flag, /^Overruled/);
+  const many = (await call('check_citator_flags', { case_ids: Array.from({ length: 43 }, (_, i) => `1999/none-${i}`) })).data;
+  assert.equal(many.cases.length, 40);
+  assert.deepEqual(many.not_checked, ['1999/none-40', '1999/none-41', '1999/none-42']);
 });
 
 test('doctrines: list, filter, get', async () => {

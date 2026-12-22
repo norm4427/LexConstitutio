@@ -99,6 +99,9 @@ def fetch():
     while since <= today:
         till = min(since + datetime.timedelta(days=60), today)
         s = get(FORM, urllib.parse.urlencode({'DocketNum': '', 'FirstName': '', 'LastName': '', 'StartDateRange': since.isoformat(), 'EndDateRange': till.isoformat()}).encode()).decode('utf-8', 'replace')
+        if 'No results found' in s:
+            since = till + datetime.timedelta(days=1)
+            continue
         if 'Decision Date' not in s:
             raise SystemExit('the search form answered with something else; stopping')
         found = {}
@@ -215,7 +218,7 @@ def shape(items):
             continue
         if how == 'h' and len(re.findall(r'\b[a-z]{2,}', t)) >= 6:
             how = 'p'
-        if out and t[0].islower() and text(out[-1][1])[-1:] not in '.:;?!”"':
+        if out and (t[0].islower() or re.match(r'\([A-Za-z]{2}', t)) and text(out[-1][1])[-1:] not in '.:;?!”"':
             out[-1] = ['p' if out[-1][0] == 'h' else out[-1][0], list(out[-1][1]) + [(' ', False)] + list(runs), out[-1][2]]
             continue
         out.append([how, list(runs), page])

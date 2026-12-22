@@ -731,6 +731,7 @@
           ${chips.length ? '<div id="review-bar"></div>' : ''}
           ${slice.length ? `<div class="cards">${slice.map(a => card(a, hasQ ? pq : null)).join('')}</div>` : `<div class="empty"><h3>No articles found</h3><p>Try fewer keywords or remove a filter.</p></div>`}
           ${pager(results.length, page, 'search')}
+          ${hasQ ? `<p class="muted-line" style="font-size:14px;margin-top:14px">Looking for a phrase inside an article? <a href="${hashFor('search', { q: st.q, type: 'arttext' })}">Search the full texts whose license allows it</a>.</p>` : ''}
         </div>
       </div></div>`;
 
@@ -5568,7 +5569,9 @@
     // record without fetching a document, including via Back and Forward.
     const current = window.lcRoute();
     const raw = current.replace(/^#\/?/, '');
-    const [path, qs] = raw.split('?');
+    let [path, qs] = raw.split('?');
+    // a stray "%" in the address (#/author/50%) would make every decodeURIComponent below, and in the app-*.js views, throw
+    try { decodeURIComponent(path); } catch (e) { path = path.replace(/%/g, '%25'); }
     // Legacy links sometimes encode the separator inside a case ID.
     const cleanPath = path.replace(/^(case\/[\w.-]+)%2f/i, '$1/');
     const record = /^(?:case\/[\w.-]+\/[\w.-]+|(?:article|statutes|doctrines)\/[\w.-]+)$/.test(cleanPath);
