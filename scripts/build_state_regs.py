@@ -59,6 +59,9 @@ INFO = {
     'nd': {'state': 'North Dakota', 'name': 'North Dakota Administrative Code', 'cite': 'N.D. Admin. Code', 'sec': '§ ', 'ch': 'Chapter',
            'by': 'North Dakota Legislative Council', 'home': 'https://ndlegis.gov/agency-rules/north-dakota-administrative-code',
            'url': 'https://ndlegis.gov/information/acdata/pdf/{c}.pdf', 'short': 'NDAC', 'min': [1700, 10000]},
+    'in': {'state': 'Indiana', 'name': 'Indiana Administrative Code', 'cite': 'Ind. Admin. Code', 'sec': '', 'ch': '',
+           'by': 'Indiana Legislative Services Agency', 'home': 'https://iar.iga.in.gov/code/current',
+           'url': 'https://iar.iga.in.gov/code/current/{iac}', 'short': 'IAC', 'min': [700, 12000]},
     'mo': {'state': 'Missouri', 'name': 'Missouri Code of State Regulations', 'cite': 'Mo. Code Regs. Ann.', 'sec': '', 'ch': '',
            'by': 'Missouri Secretary of State', 'home': 'https://www.sos.mo.gov/adrules/csr/csr',
            'url': 'https://www.sos.mo.gov/adrules/csr/csr', 'short': 'CSR', 'min': [600, 5000]},
@@ -1336,6 +1339,102 @@ def peace(c, codes):
     return '', [], secs
 
 
+# ---------------------------------------------------------------- Indiana: the site's own HTML for each article, a class for each depth
+IN_DEPTH = {'indent1': 1, 'indent2': 2, 'indent3': 3, 'subitem1': 4, 'subitem2': 5, 'subitem3': 6, 'subitem4': 6}
+
+
+def hoosier(c, codes):
+    with open(os.path.join(RAW, 'in', 'ch', c + '.json'), encoding='utf-8') as f:
+        doc = json.load(f)['iar_iac_article_doc']
+    root = lxml.html.fromstring('<div>' + doc['doc_html'] + '</div>')
+    raise_sup(root)
+
+    def link(href):
+        m = re.search(r'/ic/titles/[^#]*#([\d.]+(?:-[\d.]+){3})$', href)
+        if m:
+            return codes.key(m.group(1))
+        m = re.match(r'#([\d.]+)-([\d.]+-[\d.]+-[\d.]+)$', href)
+        return f'@{m.group(1)} IAC {m.group(2)}' if m else None
+
+    def blocks(el):
+        """The element as items: its own words up to each inner block, then that block, one level deeper."""
+        res, run = [], []
+
+        def flush(d):
+            ps = tidy(run[:])
+            run.clear()
+            if squash(plain(ps)):
+                res.append(['p', ps, d])
+
+        def walk(e, d):
+            if e.text:
+                run.append(re.sub(r'\s+', ' ', e.text))
+            for k in e:
+                if not isinstance(k.tag, str):
+                    pass
+                elif k.tag == 'a':
+                    t, to = re.sub(r'\s+', ' ', k.text_content()), link(k.get('href') or '')
+                    run.append([to, t] if to else t)
+                elif k.tag == 'table':
+                    flush(d)
+                    res.extend(rows(k))
+                elif k.tag == 'img':
+                    flush(d)
+                    res.append(['fig'])
+                elif k.tag == 'br':
+                    flush(d)
+                elif k.tag in ('div', 'p', 'ol', 'ul', 'li', 'center', 'h2', 'h3', 'h4'):
+                    flush(d)
+                    deeper = IN_DEPTH.get(k.get('class') or '', d)
+                    walk(k, deeper)
+                    flush(deeper)
+                else:
+                    walk(k, d)
+                if k.tail:
+                    run.append(re.sub(r'\s+', ' ', k.tail))
+            return res
+
+        walk(el, IN_DEPTH.get(el.get('class') or '', 0))
+        flush(0)
+        return res
+
+    secs, cur, rule = [], None, ''
+    for h in root.iter('h1'):
+        n = (h.get('id') or '').split('-')
+        if len(n) == 3:
+            rule = squash(h.text_content())
+        if len(n) != 4 or not n[3]:
+            continue
+        cur = section(f'{n[0]} IAC {n[1]}-{n[2]}-{n[3]}', re.sub(r'^\s*[\d.]+ IAC [\d.-]+\s*', '', h.text_content()))
+        cur['g'] = rule
+        secs.append(cur)
+        if re.search(r'\((?:Repealed|Expired|Transferred|Voided|Reserved)\b[^)]*\)?$', cur['h'], re.I):
+            cur['st'] = 'gone'
+        if h.tail and h.tail.strip():
+            cur['b'].append(['p', [squash(h.tail)], 0])
+        for e in h.itersiblings():
+            if e.tag == 'h1':
+                break
+            if not isinstance(e.tag, str):
+                continue
+            t = squash(e.text_content())
+            if e.tag == 'div' and e.get('class') == 'emphasize' and re.match(r'(Authority|Affected)\s*:', t):
+                ps = [p for b in blocks(e) for p in b[1]]
+                if t[1] == 'u':
+                    cur['a'] = cut(ps, plain(ps).index(':') + 1)
+                elif t.split(':', 1)[1].strip():
+                    cur['x'].append(tidy(ps))
+            elif e.tag == 'em' and t[:1] == '(' and len(t) > 25:
+                cur['x'].append(tidy([p for b in blocks(e) for p in b[1]]))
+            elif e.tag == 'table':
+                cur['b'] += rows(e)
+            elif e.tag != 'br' and t:
+                cur['b'] += blocks(e)
+            if e.tail and e.tail.strip():
+                cur['b'].append(['p', [squash(e.tail)], 0])
+    return doc['article_name'], [], secs
+
+
 # ---------------------------------------------------------------- Missouri: typeset PDFs, two columns, words broken at line ends
 MO_SEC = r'\d{1,3}\.\d{3}(?:\(\w+\))*'
 MO_LINK = re.compile(r'\b(\d{1,2} CSR \d+-\d+[A-Z]?\.\d+)(?!\d)|((?:[Ss]ections?|SECTIONS?|§+)\s+)(%s(?:(?:,? (?:and|or|to|through) |, ?|[–-])%s)*)' % (MO_SEC, MO_SEC))
@@ -1518,7 +1617,7 @@ def ozark(codes, listed, problems):
 
 
 WHOLE = {'nc': north, 'la': bayou, 'mo': ozark}   # these read files that hold several of the reader's chapters
-PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace}
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace, 'in': hoosier}
 
 
 # ---------------------------------------------------------------- shared output
@@ -1557,7 +1656,7 @@ def build(st):
         listed = []
     for c, h, d, g in listed:
         p = os.path.join(RAW, st, 'ch', c.replace(':', '-'))
-        if st != 'ky' and not any(os.path.exists(p + x) and os.path.getsize(p + x) > 200 for x in ('.html', '.docx', '.00.docx', '.pdf')):
+        if st != 'ky' and not any(os.path.exists(p + x) and os.path.getsize(p + x) > 200 for x in ('.html', '.docx', '.00.docx', '.pdf', '.json')):
             problems.append(f'{c}: no page')
             continue
         title, pre, secs = PARSE[st](c, codes)

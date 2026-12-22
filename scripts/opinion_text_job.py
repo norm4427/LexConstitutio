@@ -1,15 +1,15 @@
 """Rebuild or repair the Supreme Court opinion files on R2, from GitHub Actions (.github/workflows/opinion-text.yml), which holds the
 upload keys. Only files whose text changed are uploaded.
 
-    python scripts/opinion_text_job.py [--slip] [--repair] [--circuit] [--index] [--upload]
+    python scripts/opinion_text_job.py [--slip] [--repair] [--circuit] [--upload]
 
   --slip     read the 2014-on opinions again from the Court's PDFs (build_opinions_slip.py, pdf_layout.py)
   --repair   apply the checked scan repairs in data/ocr/ (ocr_repair.py) to the older opinions, read the long s of the 1790s (long_s.py), and take
              the Supreme Court Reporter's page numbers out of U.S. Reports paging (page_marks.py)
   --circuit  repair bracketed letters and cut words in the courts of appeals opinions (circuit_text_fix.py)
-  --index    rebuild the search inside opinions (build_fulltext_index.py) from what R2 holds afterwards, into a new folder on R2; the site
-             uses it once the docs/data/optext-meta.js it leaves in data/raw/changed is committed
   --upload   copy the files it replaces to backup/scotus-op/<time>/ on R2, then put the changed files up; without it the run only reports and leaves samples in data/raw/changed
+
+The search inside opinions follows with the "Opinion-text index" workflow (optext_job.py).
 """
 import glob
 import gzip
@@ -103,22 +103,11 @@ def publish(d, remote, before, name):
     print('uploaded', len(changed), flush=True)
 
 
-def index():
-    out, day = 'data/raw/optext', time.strftime('%Y%m%d')
-    run(sys.executable, '-u', 'scripts/build_fulltext_index.py', '--workers', str(os.cpu_count() or 2), '--base', f'https://opinions.lexconstitutio.com/search/optext-{day}/')
-    shutil.copy('docs/data/optext-meta.js', CHANGED + '/optext-meta.js')
-    if '--upload' in sys.argv:
-        names = sorted(os.path.basename(f) for f in glob.glob(out + '/*.js'))
-        stage(out, names)
-        put(f'r2:opinions/search/optext-{day}/', names)
-        print('index uploaded:', len(names), 'files', flush=True)
-
-
 def main():
     os.chdir(ROOT)
     shutil.rmtree(CHANGED, ignore_errors=True)
     os.makedirs(CHANGED)
-    if {'--slip', '--repair', '--index'} & set(sys.argv):
+    if {'--slip', '--repair'} & set(sys.argv):
         before = pull(REMOTE, OPS, 13000)
         if '--slip' in sys.argv:
             run(sys.executable, '-u', 'scripts/build_opinions_slip.py', '--fetch')
@@ -127,15 +116,11 @@ def main():
             run(sys.executable, '-u', 'scripts/ocr_repair.py', '--apply', OPS)
             run(sys.executable, '-u', 'scripts/long_s.py', OPS, '--write')
             run(sys.executable, '-u', 'scripts/page_marks.py', OPS, '--write')
-        if '--slip' in sys.argv or '--repair' in sys.argv:
-            publish(OPS, REMOTE, before, 'scotus-op')
-    if {'--circuit', '--index'} & set(sys.argv):
+        publish(OPS, REMOTE, before, 'scotus-op')
+    if '--circuit' in sys.argv:
         before = pull(CIRCUIT_REMOTE, CIRCUIT, 100000)
-        if '--circuit' in sys.argv:
-            run(sys.executable, '-u', 'scripts/circuit_text_fix.py', CIRCUIT, '--write', '--show', '40')
-            publish(CIRCUIT, CIRCUIT_REMOTE, before, 'circuit-op')
-    if '--index' in sys.argv:
-        index()
+        run(sys.executable, '-u', 'scripts/circuit_text_fix.py', CIRCUIT, '--write', '--show', '40')
+        publish(CIRCUIT, CIRCUIT_REMOTE, before, 'circuit-op')
 
 
 if __name__ == '__main__':

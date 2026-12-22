@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo [--refresh]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo in [--refresh]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -24,7 +24,10 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
   mo  www.sos.mo.gov/adrules/csr/csr (titles), each title's page, then the PDF of each chapter. robots.txt closes three other
       folders.
 
-One request a second to each site (Missouri: one in eight seconds). Pages are cached as served; --refresh downloads the lists again and any chapter whose
+  in  the JSON that iar.iga.in.gov/code/current itself loads (drxya2s1hkmtl.cloudfront.net/api/): the tree of articles, then each
+      article. robots.txt names three search engines and asks them for one request in five seconds; the same pace is kept here.
+
+One request a second to each site (Missouri: one in eight seconds; Indiana: one in five). Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
 """
 import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -337,7 +340,31 @@ def mo():
     save('mo', rows)
 
 
+def indiana():
+    PACE[0] = 5.0
+    api = 'https://drxya2s1hkmtl.cloudfront.net/api/'
+    eds = json.loads(get(api + 'adminCodeEditions', os.path.join(RAW, 'in', 'editions.json'), REFRESH))['iar_iac_edition_list']
+    rows, year = [], 0
+    for y in sorted({e['edition_year'] for e in eds} | {max(e['edition_year'] for e in eds) + 1}, reverse=True)[:3]:   # the current one may not be listed yet
+        t = json.loads(get(f'{api}adminCodeTree?edition_year={y}&doc_stage=public', os.path.join(RAW, 'in', f'tree-{y}.json'), REFRESH) or '{}')
+        if t.get('iar_iac_title_article_list'):
+            year = y
+            break
+    for x in t['iar_iac_title_article_list']:
+        for a in x['article']:
+            if re.search(r'\((REPEALED|EXPIRED|TRANSFERRED|VOIDED|RESERVED)\b', a['article_name'], re.I):
+                continue
+            c = f"{x['title_num']} IAC {a['article_num']}"
+            get(f"{api}adminCodeArticle?doc_stage=public&edition_year={year}&title_num={x['title_num']}&article_num={a['article_num']}",
+                os.path.join(RAW, 'in', 'ch', c + '.json'), REFRESH)
+            rows.append([c, re.sub(r'^ARTICLE\s+[\d.]+\s*', '', text(a['article_name'])), '', f"Title {x['title_num']}: {x['title_name']}"])
+            if len(rows) % 50 == 0:
+                print('in', year, len(rows), flush=True)
+    print('in', year, len(rows), 'articles', flush=True)
+    save('in', rows)
+
+
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo, 'in': indiana}[st]()
