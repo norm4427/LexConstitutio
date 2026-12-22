@@ -539,7 +539,7 @@ Run `node tests/research-projects.cjs` after changing docs/app-projects.js: it c
 
 `python scripts/build_coverage.py` counts what each collection holds by court and decade (docs/data/coverage.js, the page at `#/coverage`); stamp.sh runs it.
 
-Site search: build_search_v2.py gives each Supreme Court case up to 40 subject words from its questions, holdings, syllabus, headnotes and the titles of articles that discuss it, so a search for a subject finds the case. `node scripts/search_eval.js --subjects` scores 40 such searches (Dec 22: the leading case is in the top five for 95%, was 35%).
+Site search: build_search_v2.py gives each Supreme Court case up to 40 subject words from its questions, holdings, syllabus, headnotes and the titles of articles that discuss it, so a search for a subject finds the case. `node scripts/search_eval.js --subjects` scores 40 such searches (Dec 22: the leading case is in the top five for 92%, was 38%).
 
 Check a brief (`#/check`) runs in three passes: cases and overrulings in docs/app-research.js; pin cites, Supreme Court quotations and court of appeals cites in docs/app-briefcheck.js; quotations from circuit opinions, the Constitution and "Id.", section lookups and state court cites in docs/app-briefcheck-more.js (test: `node tests/briefcheck-more.cjs`).
 

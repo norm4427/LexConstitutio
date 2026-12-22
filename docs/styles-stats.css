@@ -72,7 +72,8 @@
 .st-matrix th { font-weight: 600; padding: 4px 6px; color: var(--ink-2); white-space: nowrap; }
 .st-matrix thead th { font-size: 11px; writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; height: 84px; }
 .st-matrix tbody th { text-align: right; }
-.st-matrix td { width: 38px; height: 30px; text-align: center; border: 2px solid var(--bg); background: color-mix(in srgb, var(--accent) calc(var(--a, 0) * 100%), var(--bg-elev)); color: var(--ink); }
+[data-theme="dark"] .st-matrix td { --k: 52%; }
+.st-matrix td { width: 38px; height: 30px; text-align: center; border: 2px solid var(--bg); background: color-mix(in srgb, var(--accent) calc(var(--a, 0) * var(--k, 100%)), var(--bg-elev)); color: var(--ink); }
 .st-matrix td.self { background: var(--bg-sunk); color: var(--ink-3); }
 .st-dir { font-size: 12px; font-weight: 600; }
 .st-dir.d-L { color: #2f5d9a; }

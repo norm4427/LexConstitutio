@@ -286,7 +286,7 @@ def subject_words(data):
     df = collections.Counter(w for c in tf.values() for w in c)
     N, out = len(tf), {}
     for cid, c in tf.items():
-        top = sorted(((v * math.log(1 + N / df[w]), w) for w, v in c.items() if df[w] > 1), reverse=True)[:40]
+        top = sorted(((v * math.log(1 + N / df[w]), w) for w, v in c.items() if df[w] > 1 or v >= 2), reverse=True)[:40]   # a word of one case only: not from headnotes, where it is often a scanning slip
         if not top:
             continue
         out[cid] = [(w, max(1, min(15, round(15 * v / top[0][0])))) for v, w in top]

@@ -1029,7 +1029,7 @@
     for (const t of ORDER) counts[t] = Math.max(R.counts[t] || 0, (R.groups[t] || []).length);
     const total = ORDER.reduce((n, t) => n + counts[t], 0);
     const tabs = !q ? [] : ORDER.filter(t => counts[t] > 0 || t === type || TEXT.has(t));
-    const chips = !q ? '' : `<div class="sx-types" role="tablist" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All${TEXT.has(type) ? '' : ` <span>${fmt(total)}</span>`}</a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural}${TEXT.has(t) ? '' : ` <span>${fmt(counts[t])}</span>`}</a>`).join('')}</div>`;
+    const chips = !q ? '' : `<div class="sx-types" role="group" aria-label="Result type"><a class="chip${!type ? ' on' : ''}" href="${href(q)}">All${TEXT.has(type) ? '' : ` <span>${fmt(total)}</span>`}</a>${tabs.map(t => `<a class="chip${type === t ? ' on' : ''}" href="${t === 'article' ? C.hashFor('search', { q, type: 'articles' }) : href(q, t)}">${TYPES[t].plural}${TEXT.has(t) ? '' : ` <span>${fmt(counts[t])}</span>`}</a>`).join('')}</div>`;
     let body = '';
     if (!type) {
       // an everyday question opens with its doctrine and leading cases, unless the search names one record outright

@@ -49,7 +49,10 @@
 .article h2 small { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .prose-sm p { font: 400 17px/1.65 var(--serif); margin: 0 0 12px; color: var(--ink); }
 .muted-line { color: var(--ink-3); font-size: 14px; display: flex; align-items: center; gap: 10px; }
-.muted-line a { color: var(--accent); }
+p.muted-line { display: block; }   /* running text: as a flex row, each link and bold word would become a column */
+.muted-line a, .attrib a { color: var(--accent); }
+/* links inside sentences are underlined, not told apart by color alone */
+p.muted-line a:not(.btn):not(.chip):not(.tag), .attrib a, .prose p a:not(.btn):not(.chip), .page-head p a:not(.btn):not(.chip) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 .attrib { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
 .spinner.sm { width: 16px; height: 16px; border-width: 2px; flex-shrink: 0; }
 .vote { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -253,3 +256,4 @@ div.embed { /* div: html.embed marks a side-by-side frame (app-split.js) */  asp
 .author-card .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 .kv dd.kv-long { font-size: 13px; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
 .author-card .link-arrow { white-space: normal; }
+.nav-dd-toggle { min-width: 24px; }

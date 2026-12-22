@@ -72,7 +72,7 @@
 
 /* Citing list filters, depth bands, grid (app-citator.js) */
 .cit-filters { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 2px; margin: 0 0 10px; background: var(--bg-elev); }
-.cit-sort button small { color: inherit; opacity: .7; margin-left: 2px; }
+.cit-sort button small { color: inherit; opacity: .92; margin-left: 2px; }
 .cit-sort button:disabled { opacity: .45; cursor: default; }
 .cit-range .input { width: 86px; padding: 3px 8px; font-size: 12.5px; height: auto; }
 .cit-range .cit-q { width: auto; flex: 1 1 200px; min-width: 160px; }
@@ -104,7 +104,7 @@
 .lcf-keyp-who.sep { color: #a85509; }
 [data-theme="dark"] .lcf-keyp-who.sep { color: #f0a35e; }
 .cit-scope { margin: 0 0 8px; }
-.cit-scope button small { opacity: .7; margin-left: 3px; }
+.cit-scope button small { opacity: .92; margin-left: 3px; }
 /* case previews on case links (app-preview.js) */
 .cpv .cpv-n { display: block; font-family: var(--serif); font-size: 15.5px; line-height: 1.3; color: var(--ink); }
 .cpv .cpv-m { color: var(--ink-3); font-size: 12px; margin: 2px 0 6px; }
