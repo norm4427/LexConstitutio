@@ -1,1 +1,0 @@
-window.STATE_IX=window.STATE_IX||{};window.STATE_IX["de-1850"]=[{"i":"7925389","n":"Union Church of Africans v. Sanders","c":"1 Del. 100","d":"1855-06-15","no":"","a":"","op":["majority","concurrence","dissent"]}];

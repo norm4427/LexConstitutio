@@ -1,1 +1,0 @@
-window.STATE_IX=window.STATE_IX||{};window.STATE_IX["vt-1810"]=[{"i":"6690890","n":"State v. Parker","c":"1 D. Chip. 298","d":"1814-09-15","no":"","a":"","op":["majority"],"cb":1},{"i":"6690868","n":"Dupy v. Wickwire","c":"1 D. Chip. 237","d":"1814-02-15","no":"","a":"","op":["majority"],"cb":3}];
