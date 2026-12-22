@@ -137,7 +137,7 @@ For an offline browser smoke test, serve the repository on an isolated loopback 
 `scripts/sources.tsv` lists the journals. `scripts/guide.json` defines the guide topics and their landmark cases. `scripts/yt_queries.tsv` defines the lecture searches.
 
 ## Rebuilding
-Run these from the project root. The shell and Perl steps need Git Bash, and `build.ps1` needs Windows PowerShell.
+Run these from the project root with Python 3.12 (some scripts do not run on older versions). The shell and Perl steps need Git Bash, and `build.ps1` needs Windows PowerShell.
 
 ```bash
 bash scripts/harvest.sh                 # repository and WordPress journals (about 15 min)
@@ -240,7 +240,8 @@ python scripts/build_article_doctrines.py   # article pages' "Doctrines" section
 python scripts/fetch_mq_scores.py        # downloads the official WashU Martin-Quinn 1937-2024 release (justices.csv, court.csv) into data/raw/mq/ (--check verifies without saving); then rerun python scripts/build_ratings.py
 python scripts/build_overruled.py         # writes overruled.js: every overruled/overruling pair (Constitution Annotated table from GovInfo's 2022 edition + Wikipedia's list), matched to cases, checked against opinion text, plus the few overrulings and repudiations a later opinion states that neither table lists (scripts/overruled_opinion.json, quotes checked against docs/data/op); needs pdftotext and cap_text_fetch.py's cache; run after build_stats.py
 python scripts/build_issues.py             # writes issues.js: SCDB issue/issueArea codes for the "Legal issues" chips on case pages and the #/issue/<code> lists (needs pandas: use Python310)
-python scripts/build_citator.py [--no-cache]  # writes docs/data/citator/<year>.js + citator-index.js: later-citation depth, treatment labels and flags from the cached CAP opinion text (data/raw/cap/text); caches mentions in data/raw/citator/
+python scripts/us_cites.py [folder]          # U.S. cites for decisions the site has only under "S. Ct." (data/us-cites.json), learned from how later opinions cite them; run before build_citator.py
+python scripts/build_citator.py [--no-cache | --add FOLDER]  # writes docs/data/citator/<year>.js + citator-index.js: later-citation depth, treatment labels and flags from the cached CAP opinion text (data/raw/cap/text); caches mentions in data/raw/citator/
 python scripts/local_llm_citator.py        # local model confirms each orange/yellow candidate sentence (resumable, data/raw/citator/llm_verdicts.json); rerun build_citator.py afterwards
 python scripts/build_citator_extras.py     # writes citator-flags.js (negative-treatment flags beside cited cases: red overruled, striped red in part, gray repudiated but never expressly overruled, orange limited, yellow questioned) and at-risk.js (cases that discussed, in 3+ sentences, a same-issue-area precedent later overruled in full); run after build_citator.py and build_overruled.py
 python scripts/build_survival.py           # writes survival.js for #/survival (precedent survival): Kaplan-Meier curves of how long decisions stand before being overruled, repudiated or limited (citator, AI-checked), by Court, Supreme Court Database issue area and doctrine, with censoring; run after build_citator_extras.py and build_doctrines.py
@@ -355,7 +356,7 @@ python scripts/build_research_index.py   # the research assistant (docs/app-assi
 python scripts/build_research_vectors.py --embed --pack   # meaning vectors for the research assistant (docs/data/rs/v-*.bin, vec.js) with the vendored bge-small model on the CPU (about 8 minutes; cache in data/raw/research/); run after build_research_index.py; needs pip install onnxruntime tokenizers numpy
 python scripts/research_eval.py --test [--sem]   # offline ranking check for the research assistant (mirrors app-assistant.js scoring; --sem blends in meaning)
 python scripts/media_fetch.py && python scripts/build_media.py   # In the media tab (YT_API_KEY=... for full show catalogs; LOC_N=600 for more newspaper searches, ~30 s each)
-python scripts/build_models.py           # writes models.js: per-justice vote models + pending-case predictions (needs scikit-learn, scipy; imports unanimity_model.py; ~35 min; Python 3.10, which has pandas; re-run after docket.sh)
+python scripts/build_models.py           # writes models.js: per-justice vote models + pending-case predictions (needs scikit-learn, scipy; imports unanimity_model.py; ~35 min; any Python with pandas; re-run after docket.sh)
 python scripts/models_dump.py [--val-from 2010]   # development build that does NOT write models.js: saves the split-step arrays and case table to data/raw/models_dev/
 python scripts/unanimity_model.py        # case-level P(unanimous) (question presented, argument questioning, US, amicus, issue), rolling origin; feeds the split step's unanimity share
 python scripts/unanimity_eval.py [npz]   # adoption test of the unanimity model in the split step (forward chaining, 2022-2025 test, paired bootstrap)
@@ -427,7 +428,7 @@ Then open http://localhost:8080. The site is fully static, so `docs/` can be dep
 
 ### Browser smoke tests
 
-Run these commands from the repository root. The suite requires Python 3.10 or later and an installed Firefox.
+Run these commands from the repository root. The browser tests need Python 3.12 and an installed Firefox.
 
 ```powershell
 python -m pip install selenium==4.52.0
@@ -436,9 +437,13 @@ python scripts/browser_smoke.py
 
 The suite starts a temporary loopback preview of `docs/` and opens fresh headless Firefox profiles at desktop (1440 × 900) and phone (390 × 844) viewport sizes. It checks article search, saved articles and searches after reload, direct case and Authorities links, the library reader, and navigation. Test profiles are discarded at the end, and the checks use local site data. Use `--base-url http://localhost:8090/` to check a running preview. Selenium can locate geckodriver automatically, or you can supply an installed driver with `--geckodriver PATH`.
 
+### Tests
+
+`sh scripts/run_tests.sh` runs everything in `tests/` (Python 3.12 and Node 22, after `python -m pip install -r requirements.txt`). `.github/workflows/tests.yml` runs the same on every pull request and push to main. It reports failures and does not hold up publishing.
+
 ## Hosting on GitHub Pages
-The site is served from the `docs/` folder of the `main` branch (Settings → Pages → Deploy from a branch → `main` / `/docs`).
-After rebuilding the data, commit the changed files in `docs/data/` and push, and Pages redeploys automatically.
+`.github/workflows/publish.yml` publishes the `docs/` folder of the `main` branch on every push (Settings > Pages > Source is "GitHub Actions"; see "Before each commit").
+After rebuilding the data, commit the changed files in `docs/data/` and push.
 `data/raw/` is git-ignored because it can be regenerated.
 
 ## Known limitations

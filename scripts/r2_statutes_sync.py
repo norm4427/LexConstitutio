@@ -35,8 +35,9 @@ def stage(part):
             os.makedirs(os.path.dirname(b), exist_ok=True)
             with open(a, 'rb') as f:
                 data = gzip.compress(f.read(), 9, mtime=0)
-            with open(b, 'wb') as f:
+            with open(b + '.part', 'wb') as f:   # a run cut off here must not leave half a file for the next one to upload
                 f.write(data)
+            os.replace(b + '.part', b)
             n += 1
     return n
 

@@ -46,8 +46,8 @@ EXTRA = {   # a third query per topic, aimed at the doctrine's core cases and te
 
 
 KW = {   # extra title terms per topic, beyond scripts/guide.json's articleRx
-    'takings': r'kelo|eminent domain|takings|regulatory taking', 'voting': r'election|voting|vote|gerrymander|redistricting|ballot',
-    'war-powers': r'war|national security|terror|military', 'standing': r'standing|justiciab|political question|article iii|ripeness|mootness',
+    'takings': r'kelo|eminent domain|takings|regulatory taking', 'voting': r'election|voting|vote\b|gerrymander|redistricting|ballot',
+    'war-powers': r'\bwar\b|national security|terror|military', 'standing': r'standing|justiciab|political question|article iii|ripeness|mootness',
     'punishment': r'eighth amendment|death penalty|punishment|execution|sentenc', 'trial-rights': r'miranda|gideon|counsel|jury|sixth amendment|self-incrimination|fifth amendment',
     'commerce-clause': r'commerce|wickard|lopez|spending power|necessary and proper', 'second-amendment': r'second amendment|gun|heller|bruen|bear arms',
 }

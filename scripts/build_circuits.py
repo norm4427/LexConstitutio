@@ -11,7 +11,7 @@ reader shards, site index files. Input is what scripts/circuit_bulk.py writes (d
 Options: --root DIR (default data/raw/circuits), --docs-data DIR (default docs/data), --workers N (default 4), --limit N (first N court-year
 files, for tests), --seed N. Run from the repo root. Opinion text is public domain (Free Law Project CourtListener data).
 """
-import argparse, collections, glob, html, json, os, random, re, subprocess, sys, time, shutil
+import argparse, collections, datetime, glob, html, json, os, random, re, subprocess, sys, time, shutil
 from html.parser import HTMLParser
 from multiprocessing import Pool
 
@@ -1031,7 +1031,7 @@ def do_index(root, docs, limit=None):
     meta_all = {}
     for mp in glob.glob(os.path.join(root, 'meta', '*.json')):
         meta_all[os.path.basename(mp)[:-5]] = json.load(open(mp, encoding='utf-8'))
-    # same-week opinions from the courts' RSS feeds (circuit_daily.py); dropped once the bulk dump has the same docket
+    # same-week opinions from the courts' RSS feeds (circuit_daily.py); dropped once the bulk dump has the same opinion
     daily = load_json_opt(os.path.join(root, 'daily', 'entries.json'))
     # feed opinions another machine added (the GitHub Actions refresh, --merge-daily) are only in the published index: keep them
     for f in glob.glob(os.path.join(out_dir, '*.js')):
@@ -1086,9 +1086,9 @@ def do_index(root, docs, limit=None):
                 best[k2] = (rank, e)
         ndup += len(ent) - len(best)
         ent = [v[1] for v in best.values()]
-        have = {re.sub(r'\D', '', e['no']) for e in ent}
+        have = docket_dates(ent)
         for e in daily.get(key, []):
-            if re.sub(r'\D', '', e.get('no') or '') in have:
+            if same_opinion(e.get('no'), e.get('d'), have):
                 continue
             e = dict(e, sc=[i for i in e.get('sc', []) if i in valid_sc][:12])
             e['_sc'] = e['sc']
@@ -1140,6 +1140,21 @@ def read_js(path):
     return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
 
 
+def same_opinion(no, date, have):
+    """Is a feed opinion already in the index under its CourtListener id? The same docket within a week is the same opinion; the
+    same docket at another time is an amended or en banc decision, which is a new one. have: {docket digits: [dates]}"""
+    day = datetime.date.fromisoformat
+    k = re.sub(r'\D', '', no or '')
+    return bool(k) and any(d == date or d and date and abs((day(d) - day(date)).days) <= 7 for d in have.get(k, []))
+
+
+def docket_dates(ent):
+    out = collections.defaultdict(list)
+    for e in ent:
+        out[re.sub(r'\D', '', e.get('no') or '')].append(e.get('d') or '')
+    return out
+
+
 def do_merge_daily(root, docs):
     """Add the same-week opinions circuit_daily.py found (data/raw/circuits/daily/entries.json) to the published index files as
     they stand, without the CourtListener bulk files --index needs: docs/data/circuit-index/<court>-<year>.js, the counts in
@@ -1154,11 +1169,11 @@ def do_merge_daily(root, docs):
     for key in sorted(daily):
         path = os.path.join(out_dir, key + '.js')
         ent = read_index(path) if os.path.exists(path) else []
-        have = {re.sub(r'\D', '', e.get('no') or '') for e in ent} - {''}
+        have = docket_dates(ent)
         ids = {str(e['i']) for e in ent}
         new = []
         for e in daily[key]:
-            if str(e['i']) in ids or re.sub(r'\D', '', e.get('no') or '') in have:
+            if str(e['i']) in ids or same_opinion(e.get('no'), e.get('d'), have):
                 continue
             new.append(dict(e, sc=[i for i in e.get('sc', []) if i in valid_sc][:12]))
         if not new:

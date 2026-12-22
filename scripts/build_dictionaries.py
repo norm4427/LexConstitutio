@@ -265,7 +265,7 @@ def clean_ocr(t, V):
     out = re.sub(r'\s+[^A-Za-z\s]*\d+\.?$', '', out)
     if out and not re.search(r'[.;:)]$', out):
         out = out[:out.rfind('.') + 1] if '.' in out else out
-    if not re.match(r'(?:1\. )?[A-Z(][a-z A-Z]', out) or re.match(r'[A-Z]{2,}', out) or re.match(r'(?:See|Vide|Hence|Fr|Lat|Sax|L|Gr)\b', out):
+    if not re.match(r'(?:1\. )?[A-Z(][a-z A-Z]', out) or re.match(r'[A-Z]{2,}\b', out) or re.match(r'(?:See|Vide|Hence|Fr|Lat|Sax|L|Gr)\b', out):
         return ''
     body = re.sub(r'^(?:(?:L\. )?(?:Lat|Fr|Sax|Eng|Sc|Gr)\.\s*|In [^.]{0,40}\.\s*)+', '', out)   # more than a language or field label
     if len(body) < 25 or len(re.findall(r'\b[a-z]{3,}\b', body)) < 4:

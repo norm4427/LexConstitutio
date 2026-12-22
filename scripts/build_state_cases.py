@@ -1018,6 +1018,8 @@ def do_collect(folder):
         log(f"collect {st}: {len(files)} index files, {cur['courts'][st]['nc']} of {cur['courts'][st]['n']} decisions")
     cur['updated'] = time.strftime('%Y-%m-%d')
     atomic_write(p, 'window.STATE_COURTS=' + json.dumps(cur, ensure_ascii=False, separators=(',', ':')) + ';')
+    from decision_below import refresh_routes
+    refresh_routes()   # Supreme Court case pages link to the decision below when its court is here
 
 
 def main():

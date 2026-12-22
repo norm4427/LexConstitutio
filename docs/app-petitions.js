@@ -11,6 +11,9 @@
   const STAGE = { resp: 'Waiting for a response', dist: 'Set for conference', conf: 'Considered at conference, no action yet' };
   const COURT = { ca1: 'First Circuit', ca2: 'Second Circuit', ca3: 'Third Circuit', ca4: 'Fourth Circuit', ca5: 'Fifth Circuit', ca6: 'Sixth Circuit',
     ca7: 'Seventh Circuit', ca8: 'Eighth Circuit', ca9: 'Ninth Circuit', ca10: 'Tenth Circuit', ca11: 'Eleventh Circuit', cadc: 'D.C. Circuit', cafc: 'Federal Circuit' };
+  const OUTCOMES = [['', 'Any outcome'], ['P', 'Pending'], ['G', 'Granted'], ['D', 'Denied'], ['V', 'Sent back'], ['X', 'Dismissed']];
+  // a value from the address is used only when it is one the page offers: it goes into links on the page
+  const oneOf = (v, allowed, other) => allowed.includes(v) ? v : other;
   const VIEWS = [['', 'Watch list'], ['granted', 'Granted'], ['orders', 'Order days'], ['all', 'All petitions']];
   const pct = p => p >= 0.995 ? '>99%' : p < 0.005 ? '<1%' : Math.round(p * 100) + '%';
   const TIP = {
@@ -81,7 +84,7 @@
   }
 
   function render(W, params, still) {
-    const v = params.get('v') || '', terms = Object.keys(W.terms).sort(), cur = terms[terms.length - 1];
+    const v = oneOf(params.get('v'), VIEWS.map(([k]) => k), ''), terms = Object.keys(W.terms).sort(), cur = terms[terms.length - 1];
     const T = W.terms[cur] || {};
     const seg = VIEWS.map(([k, lab]) => `<a href="#/petitions${k ? '?v=' + k : ''}" class="${v === k ? 'on' : ''}">${esc(lab)}</a>`).join('');
     const top = `<div class="em-tiles">
@@ -94,7 +97,7 @@
       </div><div class="seg em-filter" data-keep-scroll>${seg}</div>`;
     const shell = body => `<div class="fade-in">${head(W)}<section class="section em-wrap">${top}${body}${method(W)}</section></div>`;
     if (v === 'all' || v === 'orders') {
-      const t = params.get('t') || cur;
+      const t = oneOf(params.get('t'), terms, cur);
       app.innerHTML = shell('<div class="loading" role="status"><div class="spinner"></div></div>');
       loadData('certwatch-' + t, 'CERTWATCH_' + t).then(L => { if (still()) app.innerHTML = shell(v === 'all' ? allView(W, L, params, t, terms) : ordersView(W, L, params, t, terms)); bindSearch(params); })
         .catch(() => { if (still()) app.innerHTML = shell('<p class="muted-line">This list isn’t available right now.</p>'); });
@@ -119,11 +122,11 @@
   }
 
   function allView(W, L, params, t, terms) {
-    const q = (params.get('q') || '').toLowerCase().trim(), st = params.get('st') || '', words = q.split(/\s+/).filter(Boolean);
+    const q = (params.get('q') || '').toLowerCase().trim(), st = oneOf(params.get('st'), OUTCOMES.map(([k]) => k), ''), words = q.split(/\s+/).filter(Boolean);
     const list = L.filter(x => (!st || x.st === st || (st === 'G' && x.st === 'R')) && words.every(w => [x.n, x.d, COURT[x.cc], x.lc].join(' ').toLowerCase().includes(w)))
       .sort((a, b) => (b.sd || b.kd || '').localeCompare(a.sd || a.kd || ''));
     const n = +(params.get('n') || 200);
-    const stSeg = [['', 'Any outcome'], ['P', 'Pending'], ['G', 'Granted'], ['D', 'Denied'], ['V', 'Sent back'], ['X', 'Dismissed']]
+    const stSeg = OUTCOMES
       .map(([k, lab]) => `<a href="#/petitions?v=all&t=${t}${k ? '&st=' + k : ''}${q ? '&q=' + encodeURIComponent(q) : ''}" class="${st === k ? 'on' : ''}">${lab}</a>`).join('');
     return `${termPicker('#/petitions?v=all', t, terms)}
       <form class="pt-search" data-base="#/petitions?v=all&t=${t}${st ? '&st=' + st : ''}"><input type="search" name="q" value="${esc(q)}" placeholder="Search by party, docket number or lower court" aria-label="Search petitions"></form>

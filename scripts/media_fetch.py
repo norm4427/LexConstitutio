@@ -678,7 +678,7 @@ def nyt_archive():
             if ym not in seen:
                 seen.add(ym)
                 months.append(ym)
-    keep = re.compile(r'supreme court|justices?|high court', re.I)
+    keep = re.compile(r'supreme court|justices?\b|high court', re.I)
     n = 0
     todo = [ym for ym in months if not os.path.exists(f'{RAW}/nyt-archive/{ym[0]}-{ym[1]:02d}.json')]
     for y, m in todo:

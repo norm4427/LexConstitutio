@@ -39,7 +39,7 @@ jobs:
       - name: Tools
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
-          pip install -q pypdf
+          pip install -q pypdf numpy   # numpy: stamp.sh works out related articles with it
           git config user.name 'Lex Constitutio refresh'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - name: Restore feed state
@@ -57,28 +57,28 @@ jobs:
           python -u scripts/circuit_daily.py
       - name: Index, upload, search
         run: |
-          python -u scripts/build_circuits.py --merge-daily
           if [ "$COMMIT" = yes ]; then python -u scripts/r2_opinions_sync.py circuit; else echo "Test mode: no R2 upload"; fi
-          if [ -n "$(git status --porcelain -- docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js)" ]; then
-            python -u scripts/build_search_v2.py | tail -1
-            sh scripts/stamp.sh && python scripts/fix_text.py
-          fi
-          echo "---- changed:"; git status --porcelain | head -40
-      - name: Supreme Court review score
-        run: |   # rescore #/circuits/watchlist with the model in docs/data/cert-score.js (scripts/build_cert_score.py; the fit runs on the PC)
-          python -u scripts/build_cert_score.py --score || echo "cert score skipped"
+          sh scripts/circuit_refresh_build.sh
+          echo "---- changed:"; git status --porcelain > /tmp/changed.txt; head -40 /tmp/changed.txt
       - name: Commit and push
         if: env.COMMIT == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          P="docs/index.html docs/data/asof.js docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/sx docs/data/cert-score.js"
-          git add -- $P
-          if git diff --cached --quiet; then echo "no index changes"; exit 0; fi
-          git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds" -- $P
-          sh scripts/wait_publish.sh
-          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 20; done
-          git log --oneline -1
+          P="docs/index.html docs/data/asof.js docs/data/coverage.js docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/sx docs/data/cert-score.js"
+          for try in 1 2 3; do
+            git add -- $P
+            if git diff --cached --quiet; then echo "no index changes"; exit 0; fi
+            git commit -q -m "Circuit courts: daily refresh from the courts' opinion feeds"
+            sh scripts/wait_publish.sh
+            if git push -q origin HEAD:main; then git log --oneline -1; exit 0; fi
+            echo "main has moved: building again from it"
+            sleep 20
+            git fetch -q --depth 1 origin main && git reset -q --hard origin/main
+            sh scripts/circuit_refresh_build.sh
+          done
+          echo "::error::The new opinions were not pushed. They stay in the saved feed state, so the next run adds them."
+          exit 1
       - name: Save feed state
         if: always() && env.COMMIT == 'yes'   # a test run's "seen" list must not hide opinions whose text was never uploaded
         uses: actions/cache/save@v4
