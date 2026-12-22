@@ -40,7 +40,7 @@ def find_case(name):
         cs = [c for c in cs if toks(c['n'].split(' v. ')[0])[:2] == p1[:2]] or cs
     if not cs: return None
     return max(cs, key=lambda c: (c['id'] in ess, (imp.get(c['id']) or [0, 0, 0])[2]))['id']
-D = bc.load_js('docs/data/articles.js'); arts = D['articles']
+D = bc.load_js('site-data/articles/articles.js'); arts = D['articles']
 G = {t['id']: t for t in bc.load_js('docs/data/guide.js', 'topics')}
 B = json.loads((lambda s: s[s.index('{'):s.rindex('}') + 1])(open('docs/data/books.js', encoding='utf-8').read()))['books']
 def find_book(t):

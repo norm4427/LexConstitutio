@@ -26,7 +26,7 @@ data/raw/archive_copies/found.json. Run after open_copies.py (which clears `oa`)
 import glob, hashlib, html, json, os, random, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 RAW = 'data/raw/archive_copies'
 _last = [0.0]
 

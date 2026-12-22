@@ -116,7 +116,7 @@ def main():
             print(f'  {k}/{len(urls)} pages read', flush=True)
     json.dump(pieces, open('data/raw/hlr_site.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
-    path = 'docs/data/articles.js'
+    path = 'site-data/articles/articles.js'
     raw = open(path, encoding='utf-8').read()
     d = json.loads(raw.split('=', 1)[1].rstrip().rstrip(';'))
     arts = [a for a in d['articles'] if not a['id'].startswith('hlrs-')]     # earlier runs' additions are rebuilt

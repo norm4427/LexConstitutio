@@ -65,7 +65,7 @@ def build(articles, records, info, end):
 
 
 if __name__ == "__main__":
-    result = build(read("articles.js")["articles"], shards(), read("author-info.js"), date.today().year - 1)
+    result = build(read("../../site-data/articles/articles.js")["articles"], shards(), read("author-info.js"), date.today().year - 1)
     (DATA / "scholar-trends.js").write_text(
         "window.SCHOLAR_TRENDS=" + json.dumps(result, ensure_ascii=False, separators=(",", ":")) + ";\n",
         encoding="utf8")

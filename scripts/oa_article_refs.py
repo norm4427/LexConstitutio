@@ -279,7 +279,7 @@ def cmd_citers():
 
 
 def library():
-    d = load_js('docs/data/articles.js')
+    d = load_js('site-data/articles/articles.js')
     arts = [a for a in d['articles'] if not a.get('rv') and not a.get('cx')]
     by_key = {}
     for a in arts:
@@ -446,7 +446,7 @@ def cmd_build():
 
 
 def cmd_sources():
-    d = load_js('docs/data/articles.js')
+    d = load_js('site-data/articles/articles.js')
     have = {j for j, _, _ in sources()}
     cites = {}
     for a in d['articles']:

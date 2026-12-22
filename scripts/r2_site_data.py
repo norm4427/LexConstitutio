@@ -5,7 +5,8 @@ site-data/ instead: still in git and still what the scripts read and write, but 
 that changes them runs this script (.github/workflows/site-data.yml), which puts each file at
 https://opinions.lexconstitutio.com/site/<folder>/... (bucket "opinions"). The app builds those addresses with bulkUrl().
 
-Only public-domain material and freely licensed files belong here (never articles).
+Public-domain material, freely licensed files and the article index (titles, authors, citations, abstracts) belong here;
+never the full text of in-copyright articles.
 
 A file is uploaded when its bytes differ from the stored copy (by MD5, which R2 keeps as the ETag). .js and .json files
 are gzipped, with Content-Encoding set, so browsers unpack them. Files that are gone from site-data/ are listed, not
@@ -17,7 +18,7 @@ import concurrent.futures, gzip, hashlib, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUCKET, PREFIX = 'opinions', 'site/'
-FOLDERS = {name: 'site-data/' + name for name in ('auth', 'lib', 'executive', 'models', 'state-court-index')}
+FOLDERS = {name: 'site-data/' + name for name in ('articles', 'auth', 'lib', 'executive', 'models', 'state-court-index')}
 TYPES = {'.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8'}
 
 

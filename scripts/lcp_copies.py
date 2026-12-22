@@ -31,7 +31,7 @@ def norm(s):
 
 
 def main():
-    path = 'docs/data/articles.js'
+    path = 'site-data/articles/articles.js'
     raw = open(path, encoding='utf-8').read()
     d = json.loads(raw.split('=', 1)[1].rstrip().rstrip(';'))
     found = missed = 0

@@ -1,5 +1,5 @@
 """Add the law review articles the Supreme Court cites but the index lacks (case_cites_resolve.py + case_cites_parse.py)
-to docs/data/articles.js, and write data/raw/casecites/court_articles.json for build_crosslinks.py (which turns it into
+to site-data/articles/articles.js, and write data/raw/casecites/court_articles.json for build_crosslinks.py (which turns it into
 the Court-cited links on case pages and article pages).
 
 New entries: id ct-<hash>, journal x-<key> (count 0 and ext:1, so journal lists and the "law reviews" count skip it),
@@ -12,7 +12,7 @@ sys.path.insert(0, 'scripts')
 from build_crosslinks import ABBR
 
 DIR = 'data/raw/casecites'
-ART = 'docs/data/articles.js'
+ART = 'site-data/articles/articles.js'
 
 
 def clean(s):

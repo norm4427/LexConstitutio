@@ -1,7 +1,7 @@
 """Journal gap list for the more-journals Major Project (PLANS/more-journals.md, appendix "Gap list").
 
 Compares the journals in Westlaw's title list (ops/westlaw-free-sources.csv) with every journal already on the site
-(docs/data/articles.js, scripts/sources.tsv, scripts/sources_new.tsv) and writes ops/journal-gap.csv: one row per missing
+(site-data/articles/articles.js, scripts/sources.tsv, scripts/sources_new.tsv) and writes ops/journal-gap.csv: one row per missing
 American law review or constitutional-law journal, with its harvest route, licence, a citation-impact measure and a wave.
 
 Kept: general law reviews of American law schools, and specialist journals on constitutional law, public law and policy,
@@ -127,7 +127,7 @@ def bluebook_keys(name):
 
 
 def load_site():
-    s = open('docs/data/articles.js', encoding='utf-8').read()
+    s = open('site-data/articles/articles.js', encoding='utf-8').read()
     d = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
     names = {j['name'] for j in d['journals'] if not j.get('ext')}
     for f in ('scripts/sources.tsv', 'scripts/sources_new.tsv'):

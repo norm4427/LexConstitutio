@@ -1,6 +1,6 @@
 """Small files that let the Articles, author, Most influential and Cases pages open without the full lists.
 
-From docs/data/articles.js (11 MB gzipped):
+From site-data/articles/articles.js (11 MB gzipped):
   docs/data/art-browse.js    window.ART_BROWSE: one number per article for journal, year, topics and citations, in the
                              list's own order. Enough to filter, count and sort every article.
   docs/data/art-authors.js   window.ART_AUTHORS: each article's authors (numbers into a table of names) and the author
@@ -45,7 +45,7 @@ def cut(s):
 
 
 def articles():
-    D = load_js('articles')
+    D = load_js('../../site-data/articles/articles')
     A = D['articles']
     js, tps, names = {}, {}, {}
     num = lambda table, k: table.setdefault(k, len(table))
