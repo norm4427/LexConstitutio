@@ -1,0 +1,803 @@
+{
+ "checked": "2026-12-22",
+ "note": "Court rules pages found from each court's home page. 0 = the page could not be opened or read by script (robots.txt, a script-only site or no answer), so the link goes to the home page.",
+ "courts": [
+  [
+   "ca1",
+   "First Circuit",
+   "https://www.ca1.uscourts.gov/rules-procedures",
+   1,
+   [
+    [
+     "med",
+     "Maine",
+     "https://www.med.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "mad",
+     "Massachusetts",
+     "https://www.mad.uscourts.gov/general/rules-home.htm",
+     1
+    ],
+    [
+     "nhd",
+     "New Hampshire",
+     "https://www.nhd.uscourts.gov/Local-Rules-0",
+     1
+    ],
+    [
+     "prd",
+     "Puerto Rico",
+     "https://www.prd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "rid",
+     "Rhode Island",
+     "https://www.rid.uscourts.gov/local-rules",
+     1
+    ]
+   ]
+  ],
+  [
+   "ca2",
+   "Second Circuit",
+   "https://www.ca2.uscourts.gov/clerk/case_filing/rules/rules_home.html",
+   1,
+   [
+    [
+     "ctd",
+     "Connecticut",
+     "https://www.ctd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "nyed",
+     "Eastern District of New York",
+     "https://www.nyed.uscourts.gov/federal-court-rules",
+     1
+    ],
+    [
+     "nynd",
+     "Northern District of New York",
+     "https://www.nynd.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "nysd",
+     "Southern District of New York",
+     "https://www.nysd.uscourts.gov/rules",
+     1
+    ],
+    [
+     "nywd",
+     "Western District of New York",
+     "https://www.nywd.uscourts.gov/rules-individual-local-federal",
+     1
+    ],
+    [
+     "vtd",
+     "Vermont",
+     "https://www.vtd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ]
+   ]
+  ],
+  [
+   "ca3",
+   "Third Circuit",
+   "https://www.ca3.uscourts.gov/rules-procedures-0",
+   1,
+   [
+    [
+     "ded",
+     "Delaware",
+     "https://www.ded.uscourts.gov/rules-policies-standing-orders",
+     1
+    ],
+    [
+     "njd",
+     "New Jersey",
+     "https://www.njd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "paed",
+     "Eastern District of Pennsylvania",
+     "https://www.paed.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "pamd",
+     "Middle District of Pennsylvania",
+     "https://www.pamd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "pawd",
+     "Western District of Pennsylvania",
+     "https://www.pawd.uscourts.gov/court-info/local-rules-and-orders/local-rules",
+     1
+    ],
+    [
+     "vid",
+     "Virgin Islands",
+     "https://www.vid.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ]
+   ]
+  ],
+  [
+   "ca4",
+   "Fourth Circuit",
+   "https://www.ca4.uscourts.gov/",
+   0,
+   [
+    [
+     "mdd",
+     "Maryland",
+     "https://www.mdd.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "nced",
+     "Eastern District of North Carolina",
+     "https://www.nced.uscourts.gov/rules/Default.aspx",
+     1
+    ],
+    [
+     "ncmd",
+     "Middle District of North Carolina",
+     "https://www.ncmd.uscourts.gov/local-rules-and-orders",
+     1
+    ],
+    [
+     "ncwd",
+     "Western District of North Carolina",
+     "https://www.ncwd.uscourts.gov/about-district/local-rules",
+     1
+    ],
+    [
+     "scd",
+     "South Carolina",
+     "https://www.scd.uscourts.gov/navtop/rules.asp",
+     1
+    ],
+    [
+     "vaed",
+     "Eastern District of Virginia",
+     "https://www.vaed.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "vawd",
+     "Western District of Virginia",
+     "https://www.vawd.uscourts.gov/",
+     0
+    ],
+    [
+     "wvnd",
+     "Northern District of West Virginia",
+     "https://www.wvnd.uscourts.gov/",
+     0
+    ],
+    [
+     "wvsd",
+     "Southern District of West Virginia",
+     "https://www.wvsd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ]
+   ]
+  ],
+  [
+   "ca5",
+   "Fifth Circuit",
+   "https://www.ca5.uscourts.gov/",
+   0,
+   [
+    [
+     "laed",
+     "Eastern District of Louisiana",
+     "https://www.laed.uscourts.gov/localrules/localrules.htm",
+     1
+    ],
+    [
+     "lamd",
+     "Middle District of Louisiana",
+     "https://www.lamd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "lawd",
+     "Western District of Louisiana",
+     "https://www.lawd.uscourts.gov/court-rules",
+     1
+    ],
+    [
+     "msnd",
+     "Northern District of Mississippi",
+     "https://www.msnd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "mssd",
+     "Southern District of Mississippi",
+     "https://www.mssd.uscourts.gov/court-info/local-rules-and-orders/local-rules",
+     1
+    ],
+    [
+     "txed",
+     "Eastern District of Texas",
+     "https://www.txed.uscourts.gov/?q=rules-and-orders",
+     1
+    ],
+    [
+     "txnd",
+     "Northern District of Texas",
+     "https://www.txnd.uscourts.gov/",
+     0
+    ],
+    [
+     "txsd",
+     "Southern District of Texas",
+     "https://www.txsd.uscourts.gov/",
+     0
+    ],
+    [
+     "txwd",
+     "Western District of Texas",
+     "https://www.txwd.uscourts.gov/court-information/lcr-introduction/",
+     1
+    ]
+   ]
+  ],
+  [
+   "ca6",
+   "Sixth Circuit",
+   "https://www.ca6.uscourts.gov/rules-and-procedures",
+   1,
+   [
+    [
+     "kyed",
+     "Eastern District of Kentucky",
+     "https://www.kyed.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "kywd",
+     "Western District of Kentucky",
+     "https://www.kywd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "mied",
+     "Eastern District of Michigan",
+     "https://www.mied.uscourts.gov/attorneys/localrules",
+     1
+    ],
+    [
+     "miwd",
+     "Western District of Michigan",
+     "https://www.miwd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "ohnd",
+     "Northern District of Ohio",
+     "https://www.ohnd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "ohsd",
+     "Southern District of Ohio",
+     "https://www.ohsd.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "tned",
+     "Eastern District of Tennessee",
+     "https://www.tned.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "tnmd",
+     "Middle District of Tennessee",
+     "https://www.tnmd.uscourts.gov/court-info/local-rules-and-orders/local-rules",
+     1
+    ],
+    [
+     "tnwd",
+     "Western District of Tennessee",
+     "https://www.tnwd.uscourts.gov/local-rules",
+     1
+    ]
+   ]
+  ],
+  [
+   "ca7",
+   "Seventh Circuit",
+   "https://www.ca7.uscourts.gov/pages/LandingPage.php?page=rules-procedures",
+   1,
+   [
+    [
+     "ilcd",
+     "Central District of Illinois",
+     "https://www.ilcd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "ilnd",
+     "Northern District of Illinois",
+     "https://www.ilnd.uscourts.gov/LandingPage.php?page=local_rules",
+     1
+    ],
+    [
+     "ilsd",
+     "Southern District of Illinois",
+     "https://www.ilsd.uscourts.gov/local-court-rules",
+     1
+    ],
+    [
+     "innd",
+     "Northern District of Indiana",
+     "https://www.innd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "insd",
+     "Southern District of Indiana",
+     "https://www.insd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "wied",
+     "Eastern District of Wisconsin",
+     "https://www.wied.uscourts.gov/local-rules-and-guidance",
+     1
+    ],
+    [
+     "wiwd",
+     "Western District of Wisconsin",
+     "https://www.wiwd.uscourts.gov/local-rules.html",
+     1
+    ]
+   ]
+  ],
+  [
+   "ca8",
+   "Eighth Circuit",
+   "https://www.ca8.uscourts.gov/rules-procedures",
+   1,
+   [
+    [
+     "ared",
+     "Eastern District of Arkansas",
+     "https://www.ared.uscourts.gov/",
+     0
+    ],
+    [
+     "arwd",
+     "Western District of Arkansas",
+     "https://www.arwd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "iand",
+     "Northern District of Iowa",
+     "https://www.iand.uscourts.gov/local-rules-federal-rules-administrative-orders",
+     1
+    ],
+    [
+     "iasd",
+     "Southern District of Iowa",
+     "https://www.iasd.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "mnd",
+     "Minnesota",
+     "https://www.mnd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "moed",
+     "Eastern District of Missouri",
+     "https://www.moed.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "mowd",
+     "Western District of Missouri",
+     "https://www.mowd.uscourts.gov/",
+     0
+    ],
+    [
+     "ned",
+     "Nebraska",
+     "https://www.ned.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "ndd",
+     "North Dakota",
+     "https://www.ndd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "sdd",
+     "South Dakota",
+     "https://www.sdd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ]
+   ]
+  ],
+  [
+   "ca9",
+   "Ninth Circuit",
+   "https://www.ca9.uscourts.gov/rules/",
+   1,
+   [
+    [
+     "akd",
+     "Alaska",
+     "https://www.akd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "azd",
+     "Arizona",
+     "https://www.azd.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "cacd",
+     "Central District of California",
+     "https://www.cacd.uscourts.gov/",
+     0
+    ],
+    [
+     "caed",
+     "Eastern District of California",
+     "https://www.caed.uscourts.gov/caednew/index.cfm/rules/local-rules/",
+     1
+    ],
+    [
+     "cand",
+     "Northern District of California",
+     "https://cand.uscourts.gov/rules-forms-fees/local-rules",
+     1
+    ],
+    [
+     "casd",
+     "Southern District of California",
+     "https://www.casd.uscourts.gov/rules/local-rules.aspx",
+     1
+    ],
+    [
+     "gud",
+     "Guam",
+     "https://www.gud.uscourts.gov/Local_Rules_of_Practice",
+     1
+    ],
+    [
+     "hid",
+     "Hawaii",
+     "https://www.hid.uscourts.gov/",
+     0
+    ],
+    [
+     "idd",
+     "Idaho",
+     "https://idd.uscourts.gov/district/forms_fees_rules/Civil_Rules.cfm",
+     1
+    ],
+    [
+     "mtd",
+     "Montana",
+     "https://www.mtd.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "nvd",
+     "Nevada",
+     "https://www.nvd.uscourts.gov/",
+     0
+    ],
+    [
+     "ord",
+     "Oregon",
+     "https://www.ord.uscourts.gov/index.php/rules-orders-and-notices/local-rules",
+     1
+    ],
+    [
+     "waed",
+     "Eastern District of Washington",
+     "https://www.waed.uscourts.gov/rules-policies/local-rules",
+     1
+    ],
+    [
+     "wawd",
+     "Western District of Washington",
+     "https://www.wawd.uscourts.gov/local-rules-and-orders",
+     1
+    ],
+    [
+     "nmid",
+     "Northern Mariana Islands",
+     "https://www.nmid.uscourts.gov/local-and-federal-rules",
+     1
+    ]
+   ]
+  ],
+  [
+   "ca10",
+   "Tenth Circuit",
+   "https://www.ca10.uscourts.gov/clerk/rules",
+   1,
+   [
+    [
+     "cod",
+     "Colorado",
+     "http://www.cod.uscourts.gov/CourtOperations/RulesProcedures/LocalRules.aspx",
+     1
+    ],
+    [
+     "ksd",
+     "Kansas",
+     "https://www.ksd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "nmd",
+     "New Mexico",
+     "https://www.nmd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "oked",
+     "Eastern District of Oklahoma",
+     "https://www.oked.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "oknd",
+     "Northern District of Oklahoma",
+     "https://www.oknd.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "okwd",
+     "Western District of Oklahoma",
+     "https://www.okwd.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "utd",
+     "Utah",
+     "https://www.utd.uscourts.gov/rules-practice",
+     1
+    ],
+    [
+     "wyd",
+     "Wyoming",
+     "https://www.wyd.uscourts.gov/court-info/local-rules-and-orders/local-rules",
+     1
+    ]
+   ]
+  ],
+  [
+   "ca11",
+   "Eleventh Circuit",
+   "https://www.ca11.uscourts.gov/rules-procedures",
+   1,
+   [
+    [
+     "almd",
+     "Middle District of Alabama",
+     "https://www.almd.uscourts.gov/about/rules-orders-procedures",
+     1
+    ],
+    [
+     "alnd",
+     "Northern District of Alabama",
+     "https://www.alnd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "alsd",
+     "Southern District of Alabama",
+     "https://www.alsd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ],
+    [
+     "flmd",
+     "Middle District of Florida",
+     "https://www.flmd.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "flnd",
+     "Northern District of Florida",
+     "https://www.flnd.uscourts.gov/local-rules-1",
+     1
+    ],
+    [
+     "flsd",
+     "Southern District of Florida",
+     "https://www.flsd.uscourts.gov/local-rules-and-procedures",
+     1
+    ],
+    [
+     "gamd",
+     "Middle District of Georgia",
+     "https://www.gamd.uscourts.gov/local-rules",
+     1
+    ],
+    [
+     "gand",
+     "Northern District of Georgia",
+     "https://www.gand.uscourts.gov/court-info/local-rules-and-orders/local-rules",
+     1
+    ],
+    [
+     "gasd",
+     "Southern District of Georgia",
+     "https://www.gasd.uscourts.gov/court-info/local-rules-and-orders",
+     1
+    ]
+   ]
+  ],
+  [
+   "cadc",
+   "D.C. Circuit",
+   "https://www.cadc.uscourts.gov/rules-procedures",
+   1,
+   [
+    [
+     "dcd",
+     "District of Columbia",
+     "https://www.dcd.uscourts.gov/court-info/local-rules-and-orders/local-rules",
+     1
+    ]
+   ]
+  ],
+  [
+   "cafc",
+   "Federal Circuit",
+   "https://www.cafc.uscourts.gov/home/rules-procedures-forms/federal-local-rules-of-appellate-procedure/",
+   1,
+   []
+  ]
+ ],
+ "jury": [
+  [
+   "ca1",
+   "Criminal",
+   [
+    [
+     "District of Maine’s page of pattern instructions",
+     "https://www.med.uscourts.gov/pattern-jury-instructions"
+    ]
+   ],
+   "The First Circuit’s site posts no set of its own. The District of Maine keeps a widely used one."
+  ],
+  [
+   "ca2",
+   "",
+   [],
+   "No circuit-wide set found on the court’s site."
+  ],
+  [
+   "ca3",
+   "Civil and criminal",
+   [
+    [
+     "Model jury instructions",
+     "https://www.ca3.uscourts.gov/model-jury-instructions"
+    ]
+   ],
+   "Civil: 2026 edition."
+  ],
+  [
+   "ca4",
+   "Criminal",
+   [
+    [
+     "District of South Carolina, Pattern Jury Instructions (Ruschky)",
+     "https://www.scd.uscourts.gov/pji/"
+    ]
+   ],
+   "No circuit-wide set found. A South Carolina book for federal criminal cases follows Fourth Circuit law (2024 online edition)."
+  ],
+  [
+   "ca5",
+   "Civil and criminal",
+   [
+    [
+     "Pattern jury instructions",
+     "https://www.lb5.uscourts.gov/juryinstructions/"
+    ]
+   ],
+   "Civil: 2020 edition, with a 2024 trademark chapter. Criminal: 2024 edition."
+  ],
+  [
+   "ca6",
+   "Criminal",
+   [
+    [
+     "Pattern criminal jury instructions",
+     "https://www.ca6.uscourts.gov/pattern-jury-instructions"
+    ]
+   ],
+   "Current through May 29, 2026."
+  ],
+  [
+   "ca7",
+   "Civil and criminal",
+   [
+    [
+     "Pattern jury instructions",
+     "https://juryinstruction.ca7.uscourts.gov/jury-instructions/index.php"
+    ]
+   ],
+   "Criminal: 2023 edition."
+  ],
+  [
+   "ca8",
+   "Civil and criminal",
+   [
+    [
+     "Model jury instructions",
+     "https://juryinstructions.ca8.uscourts.gov/"
+    ]
+   ],
+   "Civil: changes through November 19, 2026. Criminal: 2025 edition, changes through July 30, 2025."
+  ],
+  [
+   "ca9",
+   "Civil and criminal",
+   [
+    [
+     "Model jury instructions",
+     "https://www.ce9.uscourts.gov/jury-instructions/"
+    ]
+   ],
+   "Both manuals: August 2026."
+  ],
+  [
+   "ca10",
+   "Criminal",
+   [
+    [
+     "Criminal pattern jury instructions",
+     "https://www.ca10.uscourts.gov/criminal-pattern-jury-instructions"
+    ]
+   ],
+   "Third edition, revised August 18, 2026."
+  ],
+  [
+   "ca11",
+   "Civil and criminal",
+   [
+    [
+     "Pattern jury instructions",
+     "https://www.ca11.uscourts.gov/pattern-jury-instructions"
+    ]
+   ],
+   "Both revised October 2026."
+  ],
+  [
+   "cadc",
+   "",
+   [],
+   "No free set found on the court’s site."
+  ],
+  [
+   "cafc",
+   "",
+   [],
+   "The court hears patent and claims appeals and posts no set of its own."
+  ]
+ ]
+}

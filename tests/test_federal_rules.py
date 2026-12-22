@@ -1,0 +1,79 @@
+"""Federal local rules and jury instructions (docs/data/fed-rules/, scripts/build_federal_rules.py)."""
+import json, os, re, sys, unittest
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import build_federal_rules as B
+
+
+def load(name):
+    with open(os.path.join(ROOT, 'docs', 'data', 'fed-rules', name + '.js'), encoding='utf-8') as f:
+        s = f.read()
+    return json.loads(re.sub(r'^.*?=(?=\{"(?!.*\]=\{))|^window\.FED_RULES_TEXT=.*?\]=', '', s, count=1).rstrip().rstrip(';'))
+
+
+class Data(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.X = load('index')
+        with open(os.path.join(ROOT, 'data', 'federal-rules', 'ca11.json'), encoding='utf-8') as f:
+            cls.C = json.load(f)
+
+    def test_every_court_is_listed_once(self):
+        courts = [c[0] for c in self.X['courts']] + [d[0] for c in self.X['courts'] for d in c[4]]
+        self.assertEqual((len(self.X['courts']), len(courts)), (13, 13 + 94))
+        self.assertEqual(len(set(courts)), len(courts))
+        self.assertEqual([j[0] for j in self.X['jury']], [c[0] for c in self.X['courts']])
+        urls = [r[2] for c in self.X['courts'] for r in [c] + c[4]] + [l[1] for j in self.X['jury'] for l in j[2]]
+        for u in urls:
+            self.assertRegex(u, r'^https?://[\w.-]+\.(uscourts\.gov|gov)(/|$)')
+
+    def test_instructions_have_text_only_where_it_may_be_shown(self):
+        for kind in ('civil', 'criminal'):
+            closed = self.C['link_only'].get(kind, [])
+            rows = [r for s in self.X['ca11'][kind]['secs'] for r in s[1]]
+            self.assertEqual(len({r[0] for r in rows}), len(rows))
+            for k, title, page, hist, full in rows:
+                linked = any(k == c or k.startswith(c + '.') for c in closed)
+                self.assertEqual(full, 0 if linked else 1, k)
+                self.assertFalse(re.search(r'§$|\bin,|,,', title), title)
+                self.assertEqual([h[0] for h in hist], sorted((h[0] for h in hist), reverse=True), k)
+                T = load('ca11-' + B.part_of(kind, k))
+                self.assertEqual(k in T, not linked, k)
+                if not linked:
+                    self.assertGreater(len(' '.join(T[k]['x'] + T[k]['a'])), 60, k)
+
+    def test_every_link_is_in_its_text_and_every_rule_exists(self):
+        d = os.path.join(ROOT, 'docs', 'data', 'fed-rules')
+        rules = load('ca11-rules')
+        self.assertEqual([r[0] for r in self.X['ca11']['rules']['rows']], list(rules))
+        for f in os.listdir(d):
+            if not f.startswith('ca11-'):
+                continue
+            for k, t in load(f[:-3]).items():
+                text = '\n'.join(t['x'] + t.get('a', []))
+                for cite, href in t['l'].items():
+                    self.assertIn(cite, text, k)
+                    self.assertTrue(href.startswith('#/'), href)
+
+    def test_circuit_rules_open_with_their_headings(self):
+        heads = [b for t in load('ca11-rules').values() for b in t['x'] if b.startswith('# 11th')]
+        self.assertEqual(len(heads), sum(r[4] for r in self.X['ca11']['rules']['rows']))
+        self.assertIn('# 11th Cir. R. 28-2 Appellee’s Brief', heads)
+        self.assertIn('# 11th Cir. R. 40-2 Time', heads)
+
+
+class Reading(unittest.TestCase):
+    def test_titles(self):
+        self.assertEqual(B.title('Alibi 18 U.S.C. § 2'), 'Alibi, 18 U.S.C. § 2')
+        self.assertEqual(B.title('Minor as Defined in 18 U.S.C. § 2256(8)'), 'Minor as Defined in 18 U.S.C. § 2256(8)')
+        self.assertEqual(B.section('BASIC INSTRUCTIONS'), 'Basic instructions')
+
+    def test_a_citation_does_not_end_a_paragraph(self):
+        L = lambda x1, y, t: B.Line(72, y, x1, y + 14, t)
+        out = B.paragraphs([L(500, 100, 'A motion is decided by one judge. See 11th Cir.'), L(200, 114, 'R. 27-1(d).')])
+        self.assertEqual([t for _, t in out], ['A motion is decided by one judge. See 11th Cir. R. 27-1(d).'])
+
+
+if __name__ == '__main__':
+    unittest.main()
