@@ -1,9 +1,11 @@
 # Runs one of the site's scheduled jobs from Windows Task Scheduler with the same tools a Git Bash shell has (perl, sh, git, pdftotext,
 # Python 3.12), so no Claude session (and no permission prompt) is needed. Used by the Windows tasks
-# "Lex Constitutio Supreme Court refresh" and "Lex Constitutio daily media" (set up Dec 15, 2026).
+# "Lex Constitutio Supreme Court refresh" and "Lex Constitutio daily media" (set up Dec 15, 2026),
+# and "Lex Constitutio weekly CFR refresh" (Dec 21, 2026).
 #   powershell -File scripts/run_scheduled.ps1 scotus   # scripts/scotus_daily.py, log data/raw/scotus_daily_task.log
+#   powershell -File scripts/run_scheduled.ps1 cfr      # weekly: ecfr_refresh.py --update --publish and build_fedreg.py, log data/raw/cfr_weekly.log
 #   powershell -File scripts/run_scheduled.ps1 media    # scripts/media_daily.ps1 (logs to data/raw/media/daily.log itself)
-param([Parameter(Mandatory = $true)][ValidateSet('scotus', 'media')][string]$job)
+param([Parameter(Mandatory = $true)][ValidateSet('scotus', 'media', 'cfr')][string]$job)
 $repo = Split-Path $PSScriptRoot -Parent
 Set-Location $repo
 $env:PYTHONIOENCODING = 'utf-8'
@@ -21,6 +23,31 @@ if ($job -eq 'scotus') {
     if ($LASTEXITCODE -ne 0) { git rebase --abort 2>&1 | Out-Null; Add-Content -Encoding utf8 $log 'revisions: pull failed, push left for the next run' } else {
     git push -q origin main 2>&1 | Add-Content -Encoding utf8 $log }
   }
+} elseif ($job -eq 'cfr') {
+  # Weekly: the CFR parts changed since the last run, and the Federal Register section. The text goes to R2; only status.json (and the
+  # version stamp, when nobody else has index.html open) is committed.
+  $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
+  $log = Join-Path $repo 'data\raw\cfr_weekly.log'
+  Add-Content -Encoding utf8 $log ('=== ' + (Get-Date -Format s))
+  & $py -u scripts/ecfr_refresh.py --update --publish 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
+  if ($LASTEXITCODE -ne 0) { Add-Content -Encoding utf8 $log "ecfr_refresh.py failed ($LASTEXITCODE)" }
+  & $py -u scripts/build_fedreg.py 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
+  if ($LASTEXITCODE -ne 0) { Add-Content -Encoding utf8 $log "build_fedreg.py failed ($LASTEXITCODE)" }
+  if ((git symbolic-ref -q --short HEAD) -ne 'main') { Add-Content -Encoding utf8 $log 'cfr: another session is mid-rebase or on another branch, commit left for the next run' }
+  elseif (git status --porcelain -- docs/data/cfr/status.json) {
+    $files = @('docs/data/cfr/status.json')
+    if (-not (git status --porcelain -- docs/index.html docs/data/asof.js)) {
+      sh scripts/stamp.sh 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
+      & $py scripts/fix_text.py 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
+      $files += 'docs/index.html', 'docs/data/asof.js'
+    }
+    git add -- $files 2>&1 | Out-Null
+    git commit -q -m 'CFR: weekly update' -- $files 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
+    git pull -q --rebase --autostash origin main 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log
+    if ($LASTEXITCODE -ne 0) { git rebase --abort 2>&1 | Out-Null; Add-Content -Encoding utf8 $log 'cfr: pull failed, push left for the next run' } else {
+    git push -q origin main 2>&1 | ForEach-Object { "$_" } | Add-Content -Encoding utf8 $log }
+  }
+  Add-Content -Encoding utf8 $log 'done'
 } else {
   $running = (Get-CimInstance Win32_Process -Filter "name='powershell.exe'").CommandLine -join "`n"
   if (($running -split "`n" | Where-Object { $_ -match 'media_daily\.ps1' }).Count -gt 0) { exit 0 }

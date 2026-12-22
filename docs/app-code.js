@@ -213,7 +213,7 @@
 
   /* ------------------------------------------------------------ #/code */
   function head(crumbs, h1, intro, extra) {
-    const tabs = C.codeTabs ? C.codeTabs() : `<div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|(?!cfr|fedreg|agency|materials)[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal rules</a><a href="#/code/cfr" class="${/^#\/code\/cfr/.test(location.hash) ? 'on' : ''}">Regulations (CFR)</a><a href="#/code/fedreg" class="${/^#\/code\/fedreg/.test(location.hash) ? 'on' : ''}">Federal Register</a><a href="#/code/agency" class="${/^#\/code\/agency/.test(location.hash) ? 'on' : ''}">Agency decisions</a><a href="#/code/materials" class="${/^#\/code\/materials/.test(location.hash) ? 'on' : ''}">State rules &amp; AG</a><a href="#/states" class="${/^#\/states/.test(location.hash) ? 'on' : ''}">50-state surveys</a><a href="#/acts" class="${/^#\/acts?(\/|\?|$)/.test(location.hash) ? 'on' : ''}">Acts of Congress</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major statutes</a></div>`;
+    const tabs = C.codeTabs ? C.codeTabs() : `<div class="subtabs code-subtabs"><a href="#/code" class="${/^#\/code(\?|$|\/\d+(\/|\?|$))/.test(location.hash) ? 'on' : ''}">U.S. Code</a><a href="#/code/states" class="${/^#\/code\/(states|(?!cfr|fedreg|agency|materials|regs)[a-z]{2})/.test(location.hash) ? 'on' : ''}">State codes</a><a href="#/code/28a" class="${/^#\/code\/(28a|18a)/.test(location.hash) ? 'on' : ''}">Federal rules</a><a href="#/code/cfr" class="${/^#\/code\/cfr/.test(location.hash) ? 'on' : ''}">Regulations (CFR)</a><a href="#/code/fedreg" class="${/^#\/code\/fedreg/.test(location.hash) ? 'on' : ''}">Federal Register</a><a href="#/code/agency" class="${/^#\/code\/agency/.test(location.hash) ? 'on' : ''}">Agency decisions</a><a href="#/code/materials" class="${/^#\/code\/materials/.test(location.hash) ? 'on' : ''}">State rules &amp; AG</a><a href="#/states" class="${/^#\/states/.test(location.hash) ? 'on' : ''}">50-state surveys</a><a href="#/acts" class="${/^#\/acts?(\/|\?|$)/.test(location.hash) ? 'on' : ''}">Acts of Congress</a><a href="#/statutes" class="${/^#\/statutes/.test(location.hash) ? 'on' : ''}">Major statutes</a></div>`;
     return `<div class="page-head">
       <div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       <h1>${h1}</h1>${intro ? `<p>${intro}</p>` : ''}${extra || ''}
@@ -566,6 +566,10 @@
   const materialsIndex = () => script('data/state-materials/index.js?v=' + window.LC_VER, () => window.STATE_MATERIALS);
   const materialsReader = () => script('app-state-materials.js?v=' + window.LC_VER, () => window.LexStateMaterials);
 
+  // state administrative codes (app-state-regs.js, #/code/regs)
+  const stateRegs = () => script('app-state-regs.js?v=' + (window.LC_VER || ''), () => window.LexStateRegs);
+  const regsIndex = () => fetch('data/state-regs.json?v=' + (window.LC_VER || '')).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+
   function viewJur(j, params) {
     Promise.all([titles(), states(), counts()]).then(([T, ST]) => {
       const J = ST[j];
@@ -578,6 +582,11 @@
       materialsIndex().then(index => {
         if (index[j]) return materialsReader().then(reader => reader.mount(f, j, index[j]));
       }).catch(() => {});
+      regsIndex().then(X => {
+        const I = X[j];
+        const grid = f.parentElement && f.parentElement.querySelector('.code-titles[style]');
+        if (I && grid) grid.insertAdjacentHTML('beforebegin', `<div class="code-titles" style="margin-top:18px"><a class="code-title" href="#/code/regs/${j}"><b>${j.toUpperCase()}</b><span>${esc(I.name)}</span><em>${fmt(I.live)} sections</em></a></div>`);
+      });
       f.addEventListener('submit', e => { e.preventDefault(); const v = f.q.value.trim(); location.hash = parseCite(v) || hashFor('code', { q: v || undefined }); });
     }).catch(fail);
   }
@@ -643,7 +652,7 @@
       return;
     }
     const tab = params.get('tab') || 'text';
-    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings(), artCites(t), histIndex(), consIndex(t)])).then(([T, O, cc, RG, , , AC, HI, SI]) => {
+    titles().then(T => Promise.all([T, outline(t), counts(), states().then(() => jur(t) ? {} : regs(t)), unconst(), holdings(), artCites(t), histIndex(), consIndex(t), states().then(() => jur(t) && !/cons$/.test(t) ? stateRegs().then(X => X.under(t, k)) : null).catch(() => null)])).then(([T, O, cc, RG, , , AC, HI, SI, SR]) => {
       const f = flat(O);
       if ((t.startsWith('ks') || /^vt\d+appendix$/.test(t)) && Object.hasOwn(O.aliases || {}, k)) {
         location.replace(secHref(t, O.aliases[k], sub, params.get('tab')));
@@ -669,6 +678,7 @@
         const s = S[k];
         if (!s) return notFound(t, k, T);
         s._regs = (RG || {})[k] || '';
+        s._sregs = SR;
         s._arts = (AC || {})[k] || [];
         s._st = SI && SI.k[k] ? { n: SI.k[k], court: SI.court, cut: SI.cut[k] || SI.cut[k.split('-')[0]] || '', und: SI.from > '1850' ? SI.und : '', year: SI.year } : null;
         s._hist = !jur(t) && !rule(k) && HI._s.has(`${t}/${k}`);
@@ -693,7 +703,7 @@
     const enacted = hist.length && !HL ? hist[0] : null, lastAm = HL ? (hist[hist.length - 1] || null) : hist.length > 1 ? hist[hist.length - 1] : null;
     const ncite = cnt[0] + cnt[1];
     const notesN = (s.notes || []).length, xN = (s.xo || []).length + (s.xn || []).length + (s.xi || []).length;
-    const tabs = [['text', 'Text'], ['notes-of-decisions', 'Notes of decisions'], ['citing', `Citing references${ncite ? ` <small>${fmt(ncite)}</small>` : ''}`], ...(s._st ? [['state-decisions', `State court decisions <small>${fmt(s._st.n)}</small>`]] : []), ['history', `History & notes${notesN ? ` <small>${notesN}</small>` : ''}`], ['xref', `Cross references${xN ? ` <small>${xN}</small>` : ''}`], ...(s._arts.length ? [['articles', `Law review articles <small>${fmt(s._arts.length)}</small>`]] : []), ...(s._regs ? [['regs', `Regulations <small>${s._regs.split(/[,;]/).length}</small>`]] : []), ...(s._hist ? [['versions', 'Earlier versions'], ['leghist', 'Legislative history']] : [])];
+    const tabs = [['text', 'Text'], ['notes-of-decisions', 'Notes of decisions'], ['citing', `Citing references${ncite ? ` <small>${fmt(ncite)}</small>` : ''}`], ...(s._st ? [['state-decisions', `State court decisions <small>${fmt(s._st.n)}</small>`]] : []), ['history', `History & notes${notesN ? ` <small>${notesN}</small>` : ''}`], ['xref', `Cross references${xN ? ` <small>${xN}</small>` : ''}`], ...(s._arts.length ? [['articles', `Law review articles <small>${fmt(s._arts.length)}</small>`]] : []), ...(s._regs ? [['regs', `Regulations <small>${s._regs.split(/[,;]/).length}</small>`]] : []), ...(s._sregs ? [['regs', `Regulations <small>${fmt(s._sregs[1].length)}</small>`]] : []), ...(s._hist ? [['versions', 'Earlier versions'], ['leghist', 'Legislative history']] : [])];
     const lii = J ? '' : cr ? `https://www.law.cornell.edu/rules/${RULES[cr[1]][2]}/rule_${cr[2]}` : `https://www.law.cornell.edu/uscode/text/${t}/${k}`;
     const gov = cr || J ? '' : `https://www.govinfo.gov/link/uscode/${t}/${k}`;
     const statPage = (window.STATUTES ? window.STATUTES.statutes : []).find(x => x.link && x.link.url === gov);
@@ -779,7 +789,7 @@
       return paneHistory(pane, t, k, s);
     }
     if (tab === 'xref') return paneXref(pane, t, k, s);
-    if (tab === 'regs') return paneRegs(pane, t, k, s);
+    if (tab === 'regs') return s._sregs ? window.LexStateRegs.pane(pane, cite(t, k), s._sregs) : paneRegs(pane, t, k, s);
     if (tab === 'state-decisions') return paneState(pane, t, k, s, params);
     if (tab === 'articles') return paneArticles(pane, t, k, s, params);
     if ((tab === 'versions' || tab === 'leghist') && s._hist) {
@@ -922,7 +932,7 @@
     document.getElementById('code-toc-shade').addEventListener('click', () => set(false));
     box.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('code-toc-open')) { set(false); const b = document.getElementById('code-toc-btn'); if (b) b.focus(); } });
     // leaving the section pages closes the panel's page shift (including CFR, Federal Register, materials and states)
-    const off = () => { if (!/^#\/code\/(?!cfr(?:\/|$)|fedreg(?:\/|$)|materials(?:\/|$)|states(?:\/|$))[^/]+\/./.test(location.hash)) { document.body.classList.remove('code-toc-open'); document.querySelectorAll('body > .code-toc, body > .code-toc-shade').forEach(x => x.remove()); } };
+    const off = () => { if (!/^#\/code\/(?!cfr(?:\/|$)|fedreg(?:\/|$)|materials(?:\/|$)|regs(?:\/|$)|states(?:\/|$))[^/]+\/./.test(location.hash)) { document.body.classList.remove('code-toc-open'); document.querySelectorAll('body > .code-toc, body > .code-toc-shade').forEach(x => x.remove()); } };
     if (!window._lcTocOff) { window._lcTocOff = 1; window.addEventListener('hashchange', off); }
   }
   function pathIdx(O, chain) {
@@ -1196,6 +1206,10 @@
         .then(viewCFR => location.hash === hash && viewCFR(seg, CFR, head, name =>
           fetch(cfrData(name) + '?v=' + window.LC_VER).then(r => r.json())))
         .catch(() => { if (location.hash === hash) app.innerHTML = '<p class="prose">Reader unavailable. <a href="https://www.ecfr.gov/current">Browse the eCFR ↗</a></p>'; });
+    }
+    if (t === 'regs') {
+      const hash = location.hash;
+      return stateRegs().then(X => location.hash === hash && X.view(seg, params, head)).catch(e => { if (location.hash === hash) fail(e); });
     }
     if (t === 'fedreg') {
       const hash = location.hash;

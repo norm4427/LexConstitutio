@@ -180,6 +180,27 @@ def cut(ps, n):
     return tidy(res)
 
 
+SMALL = {'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'into', 'nor', 'of', 'on', 'or', 'the', 'to', 'under', 'with', 'per', 'via'}
+
+ACRONYMS = {'APA', 'DNA', 'HIV', 'AIDS', 'PCB', 'EMS', 'DUI', 'DWI', 'LP', 'USDA', 'EPA', 'HMO', 'GED', 'UCC', 'OSHA'}
+
+def uncap(h, used=frozenset()):
+    """An all-capitals heading in title case. used: the words of the chapter's text. A word the text only ever writes in capitals ("PCB", "HIV") keeps them."""
+    if not h or h != h.upper() or not re.search('[A-Z]{3}', h):
+        return h
+    first = [True]
+
+    def word(m):
+        w, low = m.group(0), m.group(0).lower()
+        start, first[0] = first[0], False
+        if re.search(r'\d', w) or re.fullmatch(r'[IVX]{2,}', w):
+            return w
+        if w in ACRONYMS or len(w) > 1 and low not in SMALL and w in used and low not in used and low.capitalize() not in used:
+            return w
+        return low if low in SMALL and not start else low[0].upper() + low[1:]
+    return re.sub(r"[A-Z0-9][A-Z0-9'’]*", word, h)
+
+
 def rows(table):
     """The table's own rows as ["row", [cells]]; rows with nothing in them are left out."""
     res = []
@@ -211,6 +232,9 @@ def page(st, c, enc):
         enc = 'utf-8' if data[1:2] != b'\0' else 'utf-16-le'
     s = data.decode(enc, 'replace').lstrip('\ufeff')
     s = re.sub(r'<\?xml[^>]*\?>', '', s)
+    if st == 'sd':   # the chapter and each of its sections are whole HTML documents, one after another
+        s = re.sub(r'<head\b.*?</head>|<style\b.*?</style>|<!--.*?-->', '', s, flags=re.S | re.I)
+        s = '<html><body>' + re.sub(r'</?(?:html|body)\b[^>]*>|<!DOCTYPE[^>]*>', '', s, flags=re.I) + '</body></html>'
     doc = lxml.html.document_fromstring(s)
     raise_sup(doc)
     return doc
@@ -396,11 +420,11 @@ def dakota(c, codes):
     def link(href, words):
         m = re.search(r'Rule=(\d+:\d+:\d+:\d+(?:\.\d+)*)', href)
         if m:
-            return '@' + m.group(1)
+            return '@' + ('0' if m.group(1)[1] == ':' else '') + m.group(1)
         m = re.search(r'Statute=([0-9A-Z]+-[0-9A-Z]+-[0-9.]+)', href)
         return codes.key(m.group(1).rstrip('.')) if m else None
 
-    want = re.compile(r'0?(\d+:\d+:\d+:\d+(?:\.\d+)*)\.\s*(.*)', re.S)
+    want = re.compile(r'0?(\d+:\d+:\d+:\d+(?:\.\d+)*)\s*\.(?!\d)\s*(.*)', re.S)
     art = c.lstrip('0')
     title, secs, cur, note = '', [], None, False
     for el in doc.body.iter('p', 'table', 'img'):
@@ -423,15 +447,17 @@ def dakota(c, codes):
             n = m.group(1)
             rest = m.group(2)
             # the heading runs to the first full stop that ends a sentence ("Felons to be rejected -- Misdemeanants to be reviewed.")
-            e = re.search(r'(?<!\bU\.S)(?<!\b[A-Z])(?<!\bNo)(?<!\bSt)\.(?=\s|$)', rest)
-            h = rest[:e.start()] if e else rest
-            cur, note = section('%s:%s' % (c, n[len(art) + 1:]), h), False
-            words = plain(ps)
-            at = words.find(h, words.find(n[-3:])) + len(h) + 1 if e else len(words)
+            e = re.search(r'(?<!\bU\.S)(?<!\b[A-Z])(?<!\bNo)(?<!\bSt)\.["”]?(?=\s|$|[A-Z][a-z])', rest)
+            h = rest[:e.end()] if e else rest
+            cur, note = section('%s:%s' % (c, n[len(art) + 1:]), h.rstrip('.')), False
+            h, words = h.rstrip(), squash(plain(ps))
+            if h and words != plain(ps):   # a line break inside the heading
+                ps = tidy([re.sub(r'\s+', ' ', p) if isinstance(p, str) else p for p in ps])
+            at = plain(ps).find(h) + len(h) if h else len(words)
             b = cut(ps, at)
             if b:
                 cur['b'].append(['p', b, 0])
-            if re.match(r'(Repealed|Transferred|Reserved|Superseded)\b', h) or re.search(r'\b(Repealed|Transferred|Superseded)$', h):
+            if re.match(r'(Repealed|Transferred|Reserved|Superseded)\b', h) or re.search(r'\b(Repealed|Transferred|Superseded)\.?$', h):
                 cur['st'] = 'gone'
             secs.append(cur)
             continue
@@ -451,7 +477,38 @@ def dakota(c, codes):
         else:
             m = re.match(r'\((\w{1,4})\)', t)
             cur['b'].append(['p', ps, 0 if not m else 1 if m.group(1).isdigit() else 2])
+    for s in secs:
+        if [plain(b[1]) for b in s['b'] if b[0] == 'p'] in (['Repealed.'], ['Transferred.'], ['Reserved.']) and len(s['b']) == 1:
+            s['h'], s['b'], s['st'] = f"{s['h']}. {plain(s['b'][0][1]).rstrip('.')}", [], 'gone'
+        # older sections print their citations without links
+        s['a'] = cited(s['a'], codes)
+        s['b'] = [[b[0], cited(b[1], codes), b[2]] if b[0] == 'p' else b for b in s['b']]
+        s['x'] = [cited(x, codes) for x in s['x']]
     return title, [], secs
+
+
+def cited(ps, codes):
+    """South Dakota: "2:01:02:02" links to the rule; "SDCL 23-3-42" and the numbers listed after it to the statute."""
+    res, sdcl = [], False
+    for p in ps:
+        if not isinstance(p, str):
+            res.append(p)
+            sdcl = p[0][0] != '@'
+            continue
+        p = re.sub(r'^(Source|Law Implemented):(?=\S)', r'\1: ', p)
+        at = 0
+        for m in re.finditer(r'(SDCL\s+(?:§+\s*)?)|(?<![\d:.-])(\d+:\d+:\d+:\d+(?:\.\d+)*)(?![\d:])|(?<![\d:.-])(\d+[A-Z]?-\d+[A-Z]?-\d+(?:\.\d+)?)(?![\d-])|(;|\bchapters?\b)', p):
+            if m.group(1):
+                sdcl = True
+            elif m.group(4):
+                sdcl = False
+            else:
+                to = '@' + '0' * (m.group(2).index(':') == 1) + m.group(2) if m.group(2) else codes.key(m.group(3)) if sdcl else None
+                if to:
+                    res += [p[at:m.start()], [to, m.group(0)]]
+                    at = m.end()
+        res.append(p[at:])
+    return tidy([x for x in res if x])
 
 
 PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota}
@@ -484,10 +541,25 @@ def build(st):
             c = c.lstrip('0')
         if not secs:
             problems.append(f'{c}: no sections ({h or title})')
+        # a number used again after a repeal is printed twice (Minnesota's "3300.3100 MR 1985 [Repealed]"): keep the rule in force
+        there = {s['n'] for s in secs if not s['st']}
+        seen, kept = set(), []
+        for s in secs:
+            if s['st'] and (s['n'] in there or s['n'] in seen):
+                continue
+            seen.add(s['n'])
+            kept.append(s)
+        secs = kept
         for s in secs:   # a heading left inside brackets, or a section with no words at all
             if not s['b'] and not s['h']:
                 problems.append(f"{s['n']}: empty")
         chapters.append([c, h or title, monthly(d) if st == 'nv' else d, g, pre, secs])
+    for c in chapters:
+        words = {w for s in c[5] for b in s['b'] if b[0] == 'p' for w in re.findall(r"[A-Za-z0-9'’]+", plain(b[1]))}
+        c[1], c[3] = uncap(c[1], words), uncap(c[3], words)
+        for s in c[5]:
+            s['h'] = uncap(s['h'], words)
+            s['g'] = ' · '.join(uncap(x, words) for x in s['g'].split(' · '))
     known = {s['n']: c[0] for c in chapters for s in c[5]}
     dup = [n for n, k in Counter(s['n'] for c in chapters for s in c[5]).items() if k > 1]
     lost, good = Counter(), 0

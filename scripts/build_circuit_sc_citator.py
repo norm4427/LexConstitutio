@@ -310,6 +310,10 @@ def build(args):
         nrows += 1
         for cid, v in (r['m'] or {}).items():
             cited[cid][r['i']] = v
+    # a missing or cut-off cache must never replace the published lists with fewer (circuit_daily.ps1 commits what is written here)
+    old = re.search(r'"opinions":(\d+)', open(INDEX, encoding='utf-8').read()) if os.path.exists(INDEX) else None
+    if old and nrows < 0.95 * int(old.group(1)):
+        sys.exit(f'only {nrows} opinions in {CACHE}, the published lists used {old.group(1)}: nothing written; run --fetch to the end first')
     out, cands, tot = collections.defaultdict(dict), [], collections.Counter()
     samples = []
     for cid, citers in cited.items():
