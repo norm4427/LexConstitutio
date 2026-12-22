@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read   # scripts/wait_publish.sh
 concurrency:
   group: guidance
   cancel-in-progress: false
@@ -37,10 +38,13 @@ jobs:
           path: data/raw/guidance
           key: guidance-raw-${{ github.run_id }}
       - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'Lex Constitutio refresh'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           cp -r docs/data/guidance /tmp/guidance
+          sh scripts/wait_publish.sh
           for try in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
             rm -rf docs/data/guidance && cp -r /tmp/guidance docs/data/guidance
