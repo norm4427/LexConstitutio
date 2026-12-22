@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd sc ia ky [--refresh]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la [--refresh]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -15,6 +15,10 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
       (named .rtf). robots.txt closes only /chambers/. The disclaimer page limits photographs, not the rules.
   ky  apps.legislature.ky.gov/law/kar/titles, each title, each chapter, then a page for every regulation in force (the lists
       mark repealed ones). The host has no robots.txt.
+  nc  reports.oah.state.nc.us/ncac.asp (titles, then chapters), then "chapter <n> rules.html", the whole chapter with its
+      subchapters. The host has no robots.txt.
+  la  www.doa.la.gov/doa/osr/louisiana-administrative-code/, then the Word files listed there, one for each title or range
+      of parts. The host has no robots.txt.
 
 One request a second to each site. Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
@@ -231,7 +235,57 @@ def ky():
     save('ky', rows)
 
 
+def nc():
+    host = 'http://reports.oah.state.nc.us'
+    def folder(name, file):
+        t = get(host + '/ncac.asp?folderName=' + urllib.parse.quote(name), os.path.join(RAW, 'nc', 'ls', file), REFRESH)
+        return html.unescape(t.decode('cp1252', 'replace'))
+    top = folder('\\', 'titles.html')
+    rows, bad = [], []
+    for title in dict.fromkeys(re.findall(r'folderName=\\(Title [^"\\]+)"', top)):
+        tn = re.match(r'Title (\w+) - (.*)', title)
+        if not tn or re.search('Transferred|Repealed', title):
+            continue
+        n = 0
+        for ch in dict.fromkeys(re.findall(r'folderName=\\Title ' + tn.group(1) + r' - [^"\\]*\\(Chapter [^"\\]+)"', folder('\\' + title, tn.group(1) + '.html'))):
+            m = re.match(r'Chapter (\w+) - (.*)', ch)
+            if not m:
+                bad.append(title + ' / ' + ch)
+                continue
+            key = f'{tn.group(1)}-{m.group(1)}'
+            lst = folder(f'\\{title}\\{ch}', key + '.html')
+            f = re.search(r'href="(/ncac/[^"]*/chapter [^"/]* rules\.html)"', lst, re.I)
+            if not f or not get(host + urllib.parse.quote(f.group(1)), os.path.join(RAW, 'nc', 'ch', key + '.html'), REFRESH):
+                if 'Repealed' not in ch:
+                    bad.append(key)
+                continue
+            rows.append([key, m.group(2), '', f'Title {tn.group(1)}: {tn.group(2)}'])
+            n += 1
+        print('nc', title, n, flush=True)
+    print('nc', len(rows), 'chapters; no page for', bad, flush=True)
+    save('nc', rows)
+
+
+def la():
+    host = 'https://www.doa.la.gov'
+    t = get(host + '/doa/osr/louisiana-administrative-code/', os.path.join(RAW, 'la', 'index.html'), REFRESH).decode('utf-8', 'replace')
+    names = {}
+    for u, n in re.findall(r'<a[^>]*href="(/media/[^"]+\.docx)"[^>]*>(.*?)</a>', t, re.S):
+        names[u] = names.get(u) or text(n)
+    rows, bad = [], []
+    for u, n in names.items():
+        f = u.rsplit('/', 1)[1][:-5]
+        d = get(host + u, os.path.join(RAW, 'la', 'ch', f + '.docx'), REFRESH)
+        if not d or d[:2] != b'PK':
+            bad.append(u)
+            continue
+        rows.append([f, n, '', ''])
+        print('la', f, n, len(d), flush=True)
+    print('la', len(rows), 'files; not Word files:', bad, flush=True)
+    save('la', rows)
+
+
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la}[st]()
