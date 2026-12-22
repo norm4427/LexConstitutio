@@ -985,17 +985,20 @@
       } catch (e) { status.textContent = e.message; return; }
     }
     const error = e => { status.textContent = /https?:\/\/|Failed to fetch|NetworkError|load/i.test(e.message) ? 'The opinion text couldn’t load. Try searching again.' : e.message; };
+    // whether the number of matches is every one there is
+    const label = (exact, why) => `<span class="sx-lab${exact ? ' on' : ''}" title="${esc(why)}">${exact ? 'Exact' : 'Approximate'}</span> `;
     function say() {
       const lost = failed ? ` ${fmt(failed)} could not be loaded.` : '';
       if (!all) {
-        status.textContent = (ast ? 'Terms and connectors: ' + LexBool.explain(ast) + '. ' : '') + (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
-          ` in ${s1(checked - failed, 'ranked opinion')} checked.` + lost + weak + (hits.fixed ? ' Searched for ' + Object.values(hits.fixed).join(', ') + '.' : '');
+        status.innerHTML = label(false, 'The opinions most likely to match were checked. Others may match too.') + esc((ast ? 'Terms and connectors: ' + LexBool.explain(ast) + '. ' : '') + (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
+          ` in ${s1(checked - failed, 'ranked opinion')} checked.` + lost + weak + (hits.fixed ? ' Searched for ' + Object.values(hits.fixed).join(', ') + '.' : ''));
         return;
       }
       const left = hits.left();
       const found = hits.exact ? `${s1(hits.n, 'opinion')} match${hits.n === 1 ? 'es' : ''}.` : !left ? `${matched ? s1(matched, 'opinion') + ' match' + (matched === 1 ? 'es' : '') : 'No opinion matches'}. Every one of the ${fmt(hits.n)} that could match was read.`
         : `${fmt(matched)} match${matched === 1 ? '' : 'es'} in the first ${fmt(checked)} opinions read, of ${fmt(hits.n)} that could match.`;
-      status.innerHTML = `<b>${found}</b> <span class="sx-tc">${esc(LexBool.explain(ast))}</span>${esc(lost)}${hits.note ? ' ' + esc(hits.note) : ''}`;
+      const why = failed ? 'Some opinions couldn’t be loaded.' : hits.note ? hits.note : !hits.exact && left ? 'More opinions could match and haven’t been read yet.' : '';
+      status.innerHTML = label(!why, why || (hits.exact ? 'The word index lists every opinion that matches.' : 'Every opinion that could match was read.')) + `<b>${found}</b> <span class="sx-tc">${esc(LexBool.explain(ast))}</span>${esc(lost)}${hits.note ? ' ' + esc(hits.note) : ''}`;
     }
     const seenAll = root.querySelector('[data-all]');
     async function show(batch) {

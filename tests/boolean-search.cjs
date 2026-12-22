@@ -21,7 +21,7 @@ const index = cutWords => n => n.w.map((w, i) => {
 });
 const truth = ast => texts.flatMap((t, d) => B.locate(ast, t) ? [d] : []);
 const CASES = { 'qualified /s immunity': [0], 'qualified AND immunity': [0, 1], 'qualified /p immunity': [0, 1], 'negligen!': [2, 7], 'wom*n': [3], 'wom*n /p combat': [3],
-  'immunity +2 protects': [0], 'protects +2 immunity': [], 'chevron NOT loper': [6], 'chevron OR women': [3, 5, 6], '"due process of law"': [9], 'speech /4 government': [4],
+  'immunity +2 protects': [0], 'protects +2 immunity': [], 'chevron NOT loper': [6], 'chevron AND NOT loper': [6], 'chevron BUT NOT loper': [6], 'chevron OR women': [3, 5, 6], '"due process of law"': [9], 'speech /4 government': [4],
   '(chevron OR immunity) AND (overruled OR denied)': [1, 5], 'negligen! AND NOT_A_WORD': [] };
 for (const [q, want] of Object.entries(CASES)) {
   const ast = B.parse(q);
