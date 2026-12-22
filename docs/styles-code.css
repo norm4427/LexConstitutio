@@ -473,7 +473,7 @@ a.act-ref { text-decoration-style: dotted; }
 .adm-cards .code-title b { grid-row: auto; }
 .rm-dockets { margin: 0 0 0 20px; }
 .rm-dk { margin: 4px 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; overflow-wrap: anywhere; }
-.rm-dk > b a { color: var(--accent); }
+.rm-dk > a, .rm-dk > b a { color: var(--accent); }
 .rm-sup { margin-top: 6px; }
 .rm-sup summary { cursor: pointer; font-size: 13px; color: var(--accent); }
 [data-cites] a, .fr-meta [data-cites] a { color: var(--accent); }

@@ -185,8 +185,9 @@
   }
   const GOV = 'https://www.regulations.gov/', out = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
   function docketHtml(list) {
-    return list.slice(0, 6).map(k => {
-      if (k.fcc) return `<div class="rm-dk"><b>FCC docket <a href="${docketHref(k.id)}">${esc(k.id)}</a></b><div class="fr-meta">${out('https://www.fcc.gov/ecfs/search/docket-detail/' + enc(k.id), 'Comments and filings at the FCC')}</div></div>`;
+    const fcc = list.filter(k => k.fcc && !k.docs.length);
+    list = list.filter(k => !fcc.includes(k));
+    return (fcc.length ? `<div class="rm-dk"><b>FCC docket${fcc.length === 1 ? '' : 's'}</b> ${fcc.slice(0, 8).map(k => `<a href="${docketHref(k.id)}">${esc(k.id)}</a> (${out('https://www.fcc.gov/ecfs/search/docket-detail/' + enc(k.id), 'comments and filings')})`).join(', ')}</div>` : '') + list.slice(0, 6).map(k => {
       const line = k.docs.filter(d => d.n || d.open).map(d => `${d.n ? out(`${GOV}document/${enc(d.id)}/comment`, `${fmt(d.n)} comment${d.n === 1 ? '' : 's'}`) + ` on the ${d.type === 'Proposed Rule' ? 'proposal' : d.type === 'Rule' ? 'rule' : 'notice'}` : ''}${d.open && !(d.close && d.close < today()) && d.url ? `${d.n ? ', ' : ''}${out(d.url, 'Send a comment')}${d.close ? ` by ${fd(d.close)}` : ''}` : ''}`).filter(Boolean);
       const sup = k.nsup ? `<details class="rm-sup"><summary>${fmt(k.nsup)} supporting document${k.nsup === 1 ? '' : 's'}</summary><ul class="fr-mini">${k.sup.slice(0, 12).map(([id, t]) => `<li>${out(`${GOV}document/${enc(id)}`, t || id)}</li>`).join('')}${k.nsup > Math.min(12, k.sup.length) ? `<li>${out(`${GOV}docket/${enc(k.id)}/document`, 'The rest of the docket')}</li>` : ''}</ul></details>` : '';
       return `<div class="rm-dk"><b>Docket <a href="${docketHref(k.id)}">${esc(k.id)}</a></b>${k.title ? ` ${esc(k.title)}` : ''}
