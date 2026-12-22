@@ -87,7 +87,9 @@ Look and ease
 Bigger, after the above
 39. Elements and standards directory (section 1983, standing, qualified immunity, preliminary injunctions), each element
     tied to the passage that states it.
-40. Passage-level citator pilot: which holding of a case later cases affected, on a small reviewed set.
+40. SHIPPED Dec 22 as a page-by-page citator for every decision (scripts/build_page_citator.py: 226,075 page cites of 17,519 decisions; where the
+    citing sentence quotes the case, the quotation is on the cited page 92% of the time). Not shipped: labels such as "limited" or "overruled" per
+    passage; a word search for them was right about one time in six on 45 read by hand.
 41. SHIPPED Dec 22 (#/asof, "The law on a date"): a statute's text, the decisions citing it by then, a case's status and a regulation's
     official text on one day, with approval, edition, decision and revision dates named apart.
 

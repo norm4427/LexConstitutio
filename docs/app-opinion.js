@@ -211,21 +211,15 @@
     </div>`;
     const root = panel.querySelector('.op-reader');
     linkMoreAuthorities(root, ctx);
-    // "cited at this page": the pages later Supreme Court decisions pin-cite most (data/key-passages, build_key_passages.py)
+    // the pages and passages later decisions cite most (data/key-passages, build_key_passages.py)
     const dec = Math.floor((parseInt(String(c.y || '').slice(0, 4), 10) || 0) / 10) * 10;
     if (dec && ctx.loadScriptOnce && /^(\d{4}(-\d{4})?|scdb)\//.test(c.id || '')) ctx.loadScriptOnce(`data/key-passages/${dec}.js`).catch(() => {}).then(() => {
       const k = (window.KEY_PASSAGES || {})[c.id];
       if (!k || !root.isConnected) return;
       // the most-cited pages and passages box (app-flags.js) sits just above the text, closed so the opinion starts near the top
       if (window.LexFlags && LexFlags.keyPassagesEl && !document.getElementById('case-keyp')) root.insertBefore(LexFlags.keyPassagesEl(c, k), root.querySelector('.rev-wrap') || root.querySelector('.op-text'));
-      if (!k.g || !k.g.length) return;
-      const by = new Map(k.g.map(([p, n]) => [String(p), n]));
-      root.querySelectorAll('.op-text .op-pg').forEach(el => {
-        const n = by.get(el.dataset.pg);
-        if (!n || el.closest('.op-notes') || el.nextElementSibling?.classList.contains('op-pgcit')) return;
-        el.insertAdjacentHTML('afterend', `<span class="op-pgcit" title="${n} later Supreme Court decision${n === 1 ? '' : 's'} pin-cite page ${esc(el.dataset.pg)}">cited ${n}×</span>`);
-      });
     });
+    pageCites(root, c);
     // Keep the opinion and author visible below the site's sticky header after a passage jump.
     const headerHeight = document.querySelector('.topbar')?.offsetHeight || 0;
     root.style.setProperty('--op-header', headerHeight + 'px');
@@ -490,6 +484,41 @@
     /\b(?:The\s+)?Federalist\s+(?:No\.\s*)?(\d{1,2})\b/.source,
     /\b(\d{1,4})\s*F\.\s*(2d|3d|4th)?\s*(\d{1,5})\b/.source
   ].join('|'), 'g');
+
+  /* "cited 4×" beside a page number: the later Supreme Court opinions that cite that page, each with the sentence it cites the page
+     for (site-data/page-cites, scripts/build_page_citator.py). Opens under the paragraph. */
+  const PC_WHO = { m: 'Opinion of the Court', c: 'Concurrence', d: 'Dissent', x: 'Concurring or dissenting in part' };
+  function pageShard(id) { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 65521; return h % 512; }   // same sum as shard() there
+  function pageCites(root, c) {
+    const C = window.LexCore, n = pageShard(c.id || '');
+    if (!C || !C.bulkUrl) return;
+    C.loadScriptOnce(window.lcUrl(C.bulkUrl(`page-cites/${n}.js`))).then(() => {
+      const P = ((window.PAGE_CITES || {})[n] || {})[c.id];
+      if (!P || !root.isConnected) return;
+      root.querySelectorAll('.op-text .op-pg').forEach(el => {
+        const pg = el.dataset.pg, r = P[pg];
+        if (!r || el.closest('.op-notes') || el.nextElementSibling?.classList.contains('op-pgcit')) return;
+        el.insertAdjacentHTML('afterend', `<button type="button" class="op-pgcit" data-pc="${esc(pg)}" aria-expanded="false" title="${r[0]} later Supreme Court decision${r[0] === 1 ? ' cites' : 's cite'} page ${esc(pg)}">cited ${r[0]}×</button>`);
+      });
+      root.addEventListener('click', e => {
+        const b = e.target.closest('[data-pc]');
+        if (!b) return;
+        const at = b.closest('p, h3'), old = root.querySelector('.op-pgbox'), mine = old && old.dataset.for === b.dataset.pc;
+        if (old) { old.remove(); root.querySelectorAll('[data-pc][aria-expanded="true"]').forEach(x => x.setAttribute('aria-expanded', 'false')); }
+        if (mine) return;
+        const r = P[b.dataset.pc], box = document.createElement('aside');
+        box.className = 'op-pgbox'; box.dataset.for = b.dataset.pc; b.setAttribute('aria-expanded', 'true');
+        box.innerHTML = '<p class="m">Loading…</p>'; at.after(box);
+        C.caseNames().then(S => {
+          const by = new Map(S.cases.map(x => [x.id, x]));
+          box.innerHTML = `<div class="op-pgh"><b>Later decisions citing page ${esc(b.dataset.pc)}</b> <span class="m">${r[0]}</span><button type="button" class="linkish" data-pcx>Close</button></div>
+            <ul>${r[1].map(([id, k, s, p]) => { const x = by.get(id); return x ? `<li><a href="#/case/${esc(id)}${p ? `?tab=opinion&pg=${esc(p)}` : ''}"><b>${esc(x.n)}</b></a> <span class="m">${[esc(C.usCit(x) || ''), esc(String(x.y || '')), esc(PC_WHO[k] || '')].filter(Boolean).join(' · ')}</span>${s ? `<blockquote>${esc(s)}</blockquote>` : ''}</li>` : ''; }).join('')}</ul>
+            <p class="m">${r[1].length < r[0] ? `Showing ${r[1].length} of ${r[0]}, the Court’s own opinions and most-cited decisions first. ` : ''}Each sentence is the one that cites the page; read it in context.</p>`;
+          box.querySelector('[data-pcx]').onclick = () => { box.remove(); b.setAttribute('aria-expanded', 'false'); b.focus(); };
+        }).catch(() => { box.innerHTML = '<p class="m">This could not load. Try again.</p>'; });
+      });
+    }).catch(() => {});
+  }
 
   function linkMoreAuthorities(root, ctx) {
     const body = root && root.querySelector('.op-text');
