@@ -78,11 +78,17 @@ files. Claude Code also has the state administrative code builds queued, so item
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
 start these)
-- connected statutes (owner's Dec 21 request; PLANS/duet-statutory-research.md, roadmap B12): acts of Congress as records
-  with every name they go by, act and part pages, a "Part of" panel on Code sections, act search, related acts, defined
-  terms and state act names. Live Dec 21, with state session laws.
-  Next: act names in citing lists, defined terms highlighted in the
-  text, then the ranked list in the PLANS file.
+- none open.
+
+
+CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigravity and Codex: don't start these)
+- connected statutes, next round (PLANS/duet-statutory-research.md, roadmap B12). Live Dec 21: acts of Congress, state
+  acts by name and state session laws. Next: act names in citing lists, defined terms highlighted in the text, then the
+  ranked list in the PLANS file.
+- rulemaking chain on Code pages (Dec 20 brainstorm idea 19, M): link CFR sections to their proposed and final rules.
+  Overlaps connected statutes and administrative law item 3.
+- a shared "Connected" panel on every record page (Dec 20 brainstorm idea 10, L).
+- agency guidance, each document labelled binding or not (administrative law item 4 below).
 
 
 PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
@@ -90,8 +96,6 @@ PC STEPS (Claude Code on the owner's PC; each finishes something already merged)
 - article writer: first_page_backfill.py apply, then rebuild and stamp the article shards (PLANS/duet-article-writer-cites.md).
 - Illinois code rebuild for the Transition Schedule relabel (PR #86).
 - 50-state surveys: quote check and publish marijuana; then each issue Codex finishes.
-- eCFR: ecfr_refresh.py --update --publish (11 parts in 7 titles are behind) and a weekly schedule for it and
-  build_fedreg.py.
 - after articles or splits change: build_timelines.py and build_article_doctrines.py (if articles.js moves to R2, point
   build_timelines.py at the new list).
 - left by Antigravity items: emergency_fetch.py --terms 2017-2025 is running on the PC (started Dec 21).
@@ -140,14 +144,15 @@ MAJOR PROJECTS (each waits for the owner's go-ahead)
 
 
 NEW FEATURE IDEAS (ranked; not yet scheduled)
-- from the Dec 20 data brainstorm, not yet assigned: a shared "Connected" panel on every record page (idea 10, L); the
-  rulemaking chain on Code pages (idea 19, M, overlaps the statutes stream). Idea 13 is live; ideas 11 and 14 are Antigravity
-  items 31-32.
+- none unassigned. From the Dec 20 data brainstorm: ideas 10 and 19 are in the Claude Code queue, idea 13 is live, and
+  ideas 11 and 14 are Antigravity items 31-32.
 
 
 BACKGROUND JOBS (Windows tasks on the PC; a task restarts any dead job every 30 minutes)
-- local model, in this order: AI abstracts for articles without one, then article subject tags, then AI case briefs
-  (review store only, not published).
+- local model, in this order: AI abstracts for articles without one, then article subject tags, then structured summaries of
+  the 5,000 most-cited articles, then interpretive-method tags on 1,500 cases, then AI case briefs (they wait for the
+  first two and restart by themselves). All of these stay in review stores until spot-checked; nothing is published.
+- weekly CFR and Federal Register refresh (Sundays, 5 AM).
 - doctrine camp sorting (local model): PAUSED for low precision.
 - daily media and the Supreme Court refresh.
 - CourtListener summaries: about 1,000 cases left at 50-60 a day.
@@ -168,7 +173,7 @@ tab, GAO decisions with a directory of adjudicating agencies, and a 50-state adm
 Extend these rather than rebuilding. No proprietary Westlaw annotations.
 
 Lower effort / higher value first
-1. Keep eCFR current: the PC steps above (refresh and a weekly schedule). Keep dated snapshots, source links and status.
+1. Keep eCFR current (weekly task on the PC, set up Dec 21). Keep dated snapshots, source links and status.
 
 Higher effort / higher value first
 1. State administrative codes and registers (PLANS/duet-state-admin-codes.md): check each source in the PR #72
@@ -181,7 +186,7 @@ Higher effort / higher value first
 3. Federal rulemaking histories and dockets: connect CFR sections to proposed and final rules and Regulations.gov
    dockets (the cloud can't reach regulations.gov); link to private comments unless reuse is clear.
 4. Agency guidance and interpretive materials (CMS, IRS, SEC no-action letters, FDA, DOL/OSHA, EPA, USCIS, CFPB, EEOC),
-   labelled binding or not.
+   labelled binding or not. In the Claude Code queue.
 5. Unified administrative search and citation network across statutes, regulations, rulemaking, agency decisions,
    guidance, opinions and scholarship; citator treatment for regulations with verified evidence only.
 6. State agency decisions, enforcement orders and guidance; historical state regulations; local materials as justified.

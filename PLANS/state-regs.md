@@ -12,3 +12,5 @@ Reuse basis: regulations have the force of law, and the sources are the states' 
 To add a state: check robots.txt and terms, record both in `ops/state-admin-codes.csv`, add a fetch function, an INFO entry and a parser, a CHAPTER rule and citation shape in the app, then run `--check` and compare the parsed sections with the source's own contents list before publishing.
 
 Checks for Nevada (Dec 22, 2026): every section in each chapter's own contents list was parsed (all 412 chapters compared); 412 chapters, 30,786 sections; chapters 377 and 437 have no sections.
+
+South Carolina (Dec 22, 2026): one Word file per chapter; chapter 61 is 18 files. The site says the unannotated regulations "may be copied from this website ... without need for permission". Chapter 111 is listed but its file is missing on the state's site.

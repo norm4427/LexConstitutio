@@ -14,7 +14,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: state-regs
+  group: state-regs-${{ inputs.states || 'all' }}   # one run at a time for the same states
   cancel-in-progress: false
 jobs:
   list:
