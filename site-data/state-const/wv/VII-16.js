@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/VII-16"]=[["2508566","2011-01-18","STATE EX REL. WEST VIRGINIA CITIZEN ACTION GROUP v. Tomblin","715 S.E.2d 36",1,1,1,"It is the position of the petitioners that the new election mandated by art. VII, § 16 of the Constitution must occur as soon as is practicable in 2011."]];

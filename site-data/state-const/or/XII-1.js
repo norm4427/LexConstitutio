@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/XII-1"]=[["4079612","1927-10-21","Corporation of the Sisters of Mercy v. Lane County","123 Or. 144",1,1,20,"All taxes shall be levied and collected under general laws operating uniformly throughout the state.” Section 1, Art. 12, Or. Const., as amended June 4, 1917."]];

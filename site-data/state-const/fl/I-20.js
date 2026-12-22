@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["fl/I-20"]=[["4372440","2017-03-02","Dale Lee Norman v. State of Florida","215 So. 3d 18",2,1,1,"486 (Fla. 1912), that article I, section 20, the precursor to today’s constitutional right, which was 15."]];

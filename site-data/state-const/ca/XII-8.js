@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/XII-8"]=[["4607016","2019-04-04","T-Mobile West LLC v. City and County of S.F.","6 Cal. 5th 1107",1,1,5,"*1124 The state Constitution vests principal regulatory authority over utilities with the PUC, but carves out an ongoing area of municipal control. ( Cal. Const., art. XII, § 8.)"]];

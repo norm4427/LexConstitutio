@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/V-11"]=[["1879486","1988-07-15","Drennen v. Drennen","229 Neb. 204",1,1,12,"In Neb. Const, art. V, § 11, the Constitution specifically provides that the Legislature “may change the number of judges of the district courts ....”"]];

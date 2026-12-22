@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/I-36.01"]=[["1640383","2008-03-07","Cole v. Riley","989 So. 2d 1001",3,1,3,"Art. I, § 36.01, and (b) if so, whether the Alabama Constitution is overridden by federal law.\""]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/XII-10"]=[["7878650","1991-05-20","Citicorp Industrial Credit, Inc. v. Wal-Mart Stores, Inc.","305 Ark. 530",1,1,3,"Wal-Mart relies heavily on Art. 12, Sec. 10, of the Constitution of Arkansas which reads as follows:"]];

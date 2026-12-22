@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/I-30"]=[["9400176","2023-05-18","Utah Stream v. VR Acquisitions","2023 UT 9",2,1,0,"_____________________________________________________________ 95 UTAH CONST. art. I, § 30(1)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/IX-3"]=[["3380906","1927-11-17","Sohland v. Baker","15 Del. Ch. 431",2,1,11,"One of the questions before us is what consideration is necessary for the issuance of stock in a Delaware corporation under the Constitution of 1897. Article IX, § 3, of that Constitution, provides:"]];

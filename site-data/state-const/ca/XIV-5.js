@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/XIV-5"]=[["9502427","2024-04-22","Ruelas v. County of Alameda","",3,1,0,"(Ballot Pamp., supra, text of Prop. 139, §§ 3, 4, p. 136, strikethrough omitted; see Cal. Const., art. XIV, § 5.)"]];

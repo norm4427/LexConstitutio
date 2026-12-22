@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/VI-14"]=[["1290381","1978-07-27","Jensen v. Matheson","583 P.2d 77",2,5,1,"In addition, our constitution requires \"Each house shall keep a journal of its proceedings, ...\" (Article VI, Sec. 14, Utah Constitution.)"]];

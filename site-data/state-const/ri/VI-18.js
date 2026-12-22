@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ri/VI-18"]=[["1925642","2006-02-23","Rhode Island Economic Development Corp. v. Parking Co. L.P.","892 A.2d 87",1,1,4,"Article 6, section 18, of the Rhode Island Constitution, formerly article 33, provides:"]];

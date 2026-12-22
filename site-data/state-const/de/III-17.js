@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/III-17"]=[["2552688","2011-05-24","Anderson v. State","21 A.3d 52",2,1,3,"Article III, Section 17 of the Delaware Constitution provides that it is the role of the executive to “take care that the laws be faithfully executed.”"]];

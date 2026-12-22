@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["me/VP2-4"]=[["5148062","2014-06-24","Laprel v. Going","2014 ME 84",1,1,4,"See Me. Const, art. V, pt. 2, § 4 (“The Secretary of State shall carefully keep and preserve the records of all the official acts and proceedings of the Governor, Senate and House of Representatives .... ”)."]];

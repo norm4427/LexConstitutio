@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/II-34"]=[["5312279","2021-09-16","ROTH v. STATE","2021 OK CR 27",1,1,2,"Ms. Sequichie-Chuculate's victim impact statement, however, was authorized by the Oklahoma Constitution. See Okla. Const. art. 2, § 34(A),(C).","okcr"]];

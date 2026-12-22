@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/XXXV-1"]=[["844233","2011-12-29","California Redevelopment Ass'n v. Matosantos","53 Cal. 4th 231",2,1,11,"Proposition 22 contains no express language constitutionalizing redevelopment agencies. (Cf. Cal. Const., art. XXXV, § 1, added by initiative, Gen. Elec."]];

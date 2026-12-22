@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/III-10"]=[["898866","2010-12-21","In the Interest of Voisine","2010 ND 241",7,1,6,"The Attorney General relied on N.D. Const. art. III, § 10, which he believes restricts the recall process to state government officials and other public offices created under the laws of North Dakota."]];

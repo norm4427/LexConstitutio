@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/I-19"]=[["1991728","1985-12-04","Amadio v. Levin","509 Pa. 199",2,3,9,"See also, Pa. Const. of 1790, Art. 9, § 19 (\"[n]o attainder shall work . . . except during the life of the offender, forfeiture of estate to the Commonwealth.\"), presently, Pa. Const. Art. 1, § 19."]];

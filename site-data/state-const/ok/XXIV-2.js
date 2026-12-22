@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/XXIV-2"]=[["4075591","1914-05-05","Ramsey v. Persinger","1914 OK 205",1,1,4,"A third method is provided by article 24, sec. 2, of the Constitution, which provides for a convention to revise the Constitution, a referendum every twenty years."]];

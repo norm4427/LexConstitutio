@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/XII-4"]=[["8074321","1923-10-20","Bodie v. Pollock","110 Neb. 844",1,1,12,"“We conclude that the portion of the banking act under which the order complained of was made is in conflict with section 4 of article XII of the Constitution relating, to miscellaneous corporations, and is void."]];

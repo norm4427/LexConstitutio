@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/III-14"]=[["2081079","1984-03-28","Independent Community Bankers Ass'n of South Dakota v. State Ex Rel. Meierhenry","346 N.W.2d 737",1,1,23,"(2) The results of all voice votes must be entered in the journals, S.D. Const. art. III, § 14."]];

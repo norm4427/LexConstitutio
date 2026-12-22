@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/I-4"]=[["1403753","1970-04-24","Wilson v. State","86 Nev. 320",2,1,18,"Fundamentally we are precluded by the Nevada Constitution, Art. 1, Sec. 4, from adopting any rule that would impinge upon the liberty of conscience and this applies equally to the dead as well as to the living."]];

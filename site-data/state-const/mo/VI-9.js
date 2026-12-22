@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/VI-9"]=[["2435566","1962-09-10","Chaffin v. County of Christian","359 S.W.2d 730",1,1,7,"Counties of any particular class may likewise be provided with a choice of alternative forms of government. Art. VI, § 9, 1945 Constitution."]];

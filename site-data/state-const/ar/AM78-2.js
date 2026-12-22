@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/AM78-2"]=[["3008922","2015-10-08","Town of Lead Hill v. Ozark Mountain Regional Public Water Authority","2015 Ark. 360",2,1,2,"Ark. Const. Amend. 78, § 2(a)."]];

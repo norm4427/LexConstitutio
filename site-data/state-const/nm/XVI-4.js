@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XVI-4"]=[["2619289","1964-08-24","Albuquerque Metropolitan Arroyo Flood Control Authority v. Swinburne","74 N.M. 487",1,1,8,"Appellant groups points 6, 7 and 8 under the single contention that Sec. 4, Art. XVI of the New Mexico Constitution, reading:"]];

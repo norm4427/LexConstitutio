@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/IV-12"]=[["2385217","1996-08-30","State Ex Rel. Angelini v. Hardberger","932 S.W.2d 489",6,5,3,"TEX. CONST. art. IV, § 12(a, b) (emphasis added)."]];

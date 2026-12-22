@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/VIII-17"]=[["1654745","1958-06-18","Phillips Chemical Co. v. Dumas Ind. School District","159 Tex. 116",2,1,1,"Article 8, Section 17, Constitution of the State of Texas, Vernon's Annotated, provides:"]];

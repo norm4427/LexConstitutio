@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/IV-6"]=[["5326131","1980-11-12","State v. Bowen","620 P.2d 72",1,1,0,"Constitution of Utah, Article IV, Section 6."]];

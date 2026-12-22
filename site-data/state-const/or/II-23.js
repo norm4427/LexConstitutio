@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/II-23"]=[["836442","1999-07-09","Novick v. Myers","329 Or. 11",1,1,4,"In 1998, the voters approved Ballot Measure 63. Or Const, Art II, § 23 (adopted by the people November 3, 1998)."]];

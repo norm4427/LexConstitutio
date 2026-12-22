@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/VIIIP1-6"]=[["6602611","1989-09-29","Mecham v. Arizona House of Representatives","162 Ariz. 267",1,1,2,"The recall expense provisions of art. 8, pt. 1, § 6 of the Arizona Constitution are not self-executing but dependent on statutory authorization."]];

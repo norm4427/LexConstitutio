@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/XII-7"]=[["4426071","2017-09-13","State v. Wayfair Inc.","2017 S.D. 56",1,1,3,"See. S.D. Const. art. XII, § 7."]];

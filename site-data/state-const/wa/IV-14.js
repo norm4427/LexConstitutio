@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/IV-14"]=[["1451444","1973-09-13","Seamans v. Walgren","82 Wash. 2d 771",1,1,10,"Article 4, section 14 of the California State Constitution provides: “A member of the Legislature is not subject to civil process during the session of the Legislature or for 5 days before and after a session.”"]];

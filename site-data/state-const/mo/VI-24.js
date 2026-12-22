@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/VI-24"]=[["1635130","1955-09-29","State v. Kemp","365 Mo. 368",1,1,22,"Section 24, Art. 6 of the 1945 Constitution contains the additional requirement that all local governmental units have an annual budget."]];

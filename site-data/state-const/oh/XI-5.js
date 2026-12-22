@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["oh/XI-5"]=[["2690611","2012-11-27","Wilson v. Kasich","2012-Ohio-5367",2,1,10,"Each house district is entitled to a single representative, and each senate district is entitled to a single senator. Ohio Constitution, Article XI, Section 5."]];

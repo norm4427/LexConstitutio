@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/XXI-16"]=[["1255016","1984-03-29","City of Pocatello v. Anderton","106 Idaho 370",2,7,3,"[2] Art. 21, § 16 of the Idaho Constitution reads:"]];

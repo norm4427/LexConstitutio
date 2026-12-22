@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/X-206"]=[["1103721","1985-11-01","Cater v. Coxwell","479 So. 2d 1181",1,1,2,"The circuit court found that the value of Mrs. Knight's constitutional right of homestead (Art. X, § 206, Const. of 1901) was $500 and reduced the homestead allowance to $5500."]];

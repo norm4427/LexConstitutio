@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/XII-5"]=[["2075707","1967-12-07","State Ex Rel. v. Morgan Superior Court, Littell, Judge","249 Ind. 220",1,1,2,"“The militia may be divided into classes of sedentary and active militia, in such manner as shall be prescribed by law.” Art. 12, § 5, Ind. Const."]];

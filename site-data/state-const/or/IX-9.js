@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/IX-9"]=[["7014891","1992-08-06","Anderson v. State","314 Or. 73",4,1,0,"Petitioners next argue that Oregon Laws 1991, chapter 823, violates Article IX, section 9, of the Oregon Constitution."]];

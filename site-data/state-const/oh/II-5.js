@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["oh/II-5"]=[["6866141","1978-07-19","State v. Morris","55 Ohio St. 2d 101",1,1,12,"The original version, contained in Section 5, Article II, Constitution of Ohio, 1802, read:"]];

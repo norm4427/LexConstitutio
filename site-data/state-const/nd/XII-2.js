@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/XII-2"]=[["1894957","1987-03-02","State v. JP Lamb Land Company","401 N.W.2d 713",2,1,6,"Our analysis of this issue begins with Art. XII, § 2, N.D. Const., which, as relevant to this appeal, has been the same since first adopted as Art. VII, § 131, in the Const, of 1889."]];

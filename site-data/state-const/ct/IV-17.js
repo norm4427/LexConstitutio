@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ct/IV-17"]=[["1899470","1981-01-20","Bratsenis v. Rice","183 Conn. 7",1,1,0,"Similar provisions were contained in the 1818 constitution in article XXXIV of the amendments (adopted 1911-12), and in the 1955 constitution in article fourth, § 17."]];

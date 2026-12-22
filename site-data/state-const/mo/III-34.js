@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/III-34"]=[["5286442","2013-12-24","State v. Wade","421 S.W.3d 429",1,2,4,"Article III, section 34 of the Missouri Constitution provides: “In the year 1949 and at least every ten years thereafter all general statute laws shall be revised, digested and promulgated as provided by law.”"]];

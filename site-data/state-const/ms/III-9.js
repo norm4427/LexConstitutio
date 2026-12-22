@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/III-9"]=[["3542320","1938-04-18","State v. McPhail","182 Miss. 360",2,1,7,"But section 9 of the Constitution declares that “The military shall be in strict subordination to the civil power.”"]];

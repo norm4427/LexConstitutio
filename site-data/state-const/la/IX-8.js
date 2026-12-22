@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/IX-8"]=[["1856543","1997-10-21","Palmer v. LOUISIANA FORESTRY COM'N","701 So. 2d 1300",1,1,1,"The Louisiana Forestry Commission was established in La.R.S. 3:4271 pursuant to La. Const. art. IX, § 8.[3]"]];

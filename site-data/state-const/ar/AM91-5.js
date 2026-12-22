@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/AM91-5"]=[["10608317","2020-10-29","Shelly Buonauito, Mary Weeks, Verlon Abrams, and Sarah B. Thompson v. Keith Gibson, Tom Schueck, Robert S. Moore, Jr., Alec Farmer, and P…","2020 Ark. 352",1,1,7,"[9] Ark. Const. amend. 91, § 5(2)."]];

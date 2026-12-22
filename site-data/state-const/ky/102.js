@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/102"]=[["7228168","1913-03-20","McCreary v. Williams","153 Ky. 49",1,1,14,"Section 102 of the constitution provides:"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/III-19"]=[["4924816","1912-10-15","Sorenson v. Kittitas Reclamation District","70 Wash. 528",1,1,4,"The body of the amendatory act treats of the subj ect of revenue and taxation, and the court, in holding that the title was sufficient under art. 3, § 19, of the constitution, used this language:"]];

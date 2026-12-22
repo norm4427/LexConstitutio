@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/I-24"]=[["1598954","1991-03-19","Leadbetter v. Rose","467 N.W.2d 431",2,5,10,"See also N.D. Const. art. I, § 24 (\"The provisions of this constitution are mandatory and prohibitory unless, by express words, they are declared to be otherwise\")."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/I-15"]=[["1663963","1976-11-16","Lehndorff Geneva, Inc. v. Warren","74 Wis. 2d 369",1,1,1,"The Wisconsin constitution of 1848, Article I, section 15 gave resident aliens the same right to possess property as citizens."]];

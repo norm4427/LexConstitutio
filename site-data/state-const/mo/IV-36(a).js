@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/IV-36(a)"]=[["2427046","1997-05-27","Carmack v. Director, Missouri Department of Agriculture","945 S.W.2d 956",1,1,18,"The constitution contains a section entitled “economic development.” Mo. Const. art. IV, sec. 36(a); 1994 Mo.Rev.Stat. 8286."]];

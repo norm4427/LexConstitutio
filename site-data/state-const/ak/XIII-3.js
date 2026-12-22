@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/XIII-3"]=[["1121114","1972-03-21","Boucher v. Bomhoff","495 P.2d 77",18,1,15,"In this regard, article XIII, section 3, of the Constitution of Alaska, provides in part that:"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/XI-5"]=[["10791134","2026-02-12","Haskell v. Grand Forks Public Schools","2026 ND 40",1,1,0,"“Unless otherwise provided by law, all meetings of public or governmental bodies . . . shall be open to the public.” N.D. Const. art. XI, § 5."]];

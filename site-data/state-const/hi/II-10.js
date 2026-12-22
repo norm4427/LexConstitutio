@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/II-10"]=[["9378869","2023-02-22","Cordery v. Ige","",2,1,0,"And Cordery has maintained throughout his filings that this court has jurisdiction to consider this action as a contested election under article II, section 10 of the Hawaiʻi Constitution, 3 HRS § 11-171 (2009), 4 and HRS § 11-172."]];

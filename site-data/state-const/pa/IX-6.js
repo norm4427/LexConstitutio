@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/IX-6"]=[["2753360","2014-11-19","Zauflik, A., Aplt. v. Pennsbury School District","629 Pa. 1",2,1,12,"This particular language first appeared in the Constitution of 1790, and has remained unchanged, although it originally appeared at Article 9, Section 6."]];

@@ -46,7 +46,7 @@ Local preview only: acts records load from `docs/data/usc/acts/` when `window.US
 
 The nine constitutions with state court data (IL MA NH VT NJ VA GA SC DE) list the state high court's decisions on each
 section: a "State court decisions" tab and a short list under the text, with the citing sentence
-(`build_state_const_cites.py`, `docs/data/state-const/`, 11,237 decisions, 16,463 section citations). State case pages link
+(`build_state_const_cites.py`, `site-data/state-const/`, 11,237 decisions, 16,463 section citations). State case pages link
 the provisions they name to those sections. Section numbers change meaning over time, so citations of older constitutions
 and of articles renumbered since are left out (`FROM`, `CUTS`, `GRACE` in the script).
 
@@ -65,8 +65,11 @@ Open, needs the PC:
   then ("1875 art. 4, § 28"); a state provision cited right after the U.S. Constitution is kept.
 - The 45 intermediate appeals courts are built the same way: about 480,000 constitutional decisions in all, of 5.4 million read.
   Not in CourtListener's bulk files or left out on purpose: trial courts and North Dakota's Court of Appeals.
-- Next: the constitution pages' "State court decisions" tab for the new states (each needs its dates in
-  `build_state_const_cites.py`).
+- The constitution pages of all 50 states list the high court's decisions on each section: 79,932 decisions, 126,943 section
+  citations, 7,854 sections (`build_state_const_cites.py`; lists in `site-data/state-const/`, on R2). Texas and Oklahoma count
+  both high courts. Sections renumbered or rewritten since are cut at that year (`CUTS`, `KEY_CUTS`, `key-since.json`).
+- Kansas's Bill of Rights and Maryland's Declaration of Rights were missing from the reader; `cons_rights.py` adds them. Run its
+  workflow again whenever the PC rebuilds Kansas's or Maryland's constitution.
 
 ## Dec 21, 2026 · Duet PC steps run (Claude, on the PC)
 

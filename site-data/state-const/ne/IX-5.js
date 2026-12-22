@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/IX-5"]=[["1910318","2007-10-05","Citizens of Decatur for Equal Education v. Lyons-Decatur School District","274 Neb. 278",1,1,13,"See Neb. Const, art. IX, § 5."]];

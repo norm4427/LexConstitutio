@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/IV-11"]=[["3166988","2016-01-04","Howard Jarvis Taxpayers Assn. v. Padilla","62 Cal. 4th 486",6,5,8,"Howard Jarvis argues that the power to investigate is limited by California Constitution, article IV, section 11, which authorizes investigations by committee."]];

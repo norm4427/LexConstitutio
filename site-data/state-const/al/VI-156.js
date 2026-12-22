@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/VI-156"]=[["5040786","2017-04-19","Moore v. Alabama Judicial Inquiry Commission","234 So. 3d 458",1,1,0,"Citing the requirements that all proceedings before the JIC are to be confidential, see, e.g., § 156, Ala. Const. 1901 (Off."]];

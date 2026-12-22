@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/II-2.5"]=[["4680694","2019-11-21","Patterson v. Padilla","8 Cal. 5th 220",1,1,2,"Article II, section 2.5 of the California Constitution was repealed upon the approval of Proposition 7 by the electorate at the November 1972 general election."]];

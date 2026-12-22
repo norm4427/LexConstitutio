@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/VI-5"]=[["1441479","2006-05-17","Clement v. Daniels","366 Ark. 352",6,1,6,"Clement alleged that Halter failed to meet the seven-year residency requirement under article 6, § 5 of the Arkansas Constitution, as amended by Amendment 6."]];

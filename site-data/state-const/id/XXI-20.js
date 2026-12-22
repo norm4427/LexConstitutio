@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/XXI-20"]=[["5336650","1894-02-05","Rankin v. Jauman","4 Idaho 53",1,1,11,"The suggestion of counsel that section 20, article 21, of the constitution of Idaho, imposes upon this state all the provisions of the federal constitution, we cannot entertain."]];

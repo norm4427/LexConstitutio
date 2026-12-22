@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/III-28"]=[["2652842","2014-02-10","In the Matter of Adoption","156 Idaho 345",1,1,16,"See Art. III, § 28, Idaho Const. Appellant neither disputes that, nor does she seek recognition of their marriage in this appeal."]];

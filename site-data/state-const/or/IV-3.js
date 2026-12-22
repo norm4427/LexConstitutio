@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/IV-3"]=[["835120","2009-11-13","McCormick v. Kroger/Devlin","347 Or. 293",1,1,3,"Article IV, section 3(a), of the Oregon Constitution, provides:"]];

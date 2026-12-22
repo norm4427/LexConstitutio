@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/IV-21"]=[["1448805","2008-03-18","City of Arnold v. Tourkakis","249 S.W.3d 202",2,1,14,"For these reasons, the trial court erred in finding chapter 99 unconstitutional in that it is not inconsistent with article IV, section 21 of the Missouri constitution."]];

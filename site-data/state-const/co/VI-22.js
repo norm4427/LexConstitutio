@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/VI-22"]=[["1205685","1987-03-23","People v. Ham","734 P.2d 623",1,1,6,"The Colorado Constitution requires that criminal prosecutions be carried on “in the name and by the authority of ‘The People of the State of Colorado.’ ” Colo. Const. art. VI, § 22."]];

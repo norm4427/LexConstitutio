@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/IV-15"]=[["9471190","2024-02-01","Knopp v. Griffin-Valade","372 Or. 1",5,1,1,"In 2022, voters approved Ballot Measure 113, which amended Article IV, section 15, of the Oregon Constitution."]];

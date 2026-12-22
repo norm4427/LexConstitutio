@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/X-3"]=[["1828536","2008-01-07","City of New Orleans v. ASSESSORS'RETIREMENT AND RELIEF FUND","986 So. 2d 1",1,1,33,"... the legislative power of the state is vested in the legislature. La. Const. art. 10, § 3."]];

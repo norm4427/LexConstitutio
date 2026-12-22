@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/VII-21"]=[["853267","2001-12-21","Sholes v. Sholes","760 N.E.2d 156",4,1,4,"See In re Todd, 208 Ind. 168, 193 N.E. 865 (1935) (holding Article VII, Section 21 was stricken from the Indiana Constitution in the 1932 general election).[4]"]];

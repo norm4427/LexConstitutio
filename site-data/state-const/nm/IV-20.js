@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/IV-20"]=[["1356937","1979-12-31","State Ex Rel. Wood v. King","93 N.M. 715",1,1,1,"The significance of the enrolled and engrossed bill attaches to its enactment and approval as a law, not to its veto. See N.M.Const., Art. IV, § 20."]];

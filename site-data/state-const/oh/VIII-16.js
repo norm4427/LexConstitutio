@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["oh/VIII-16"]=[["2691657","2010-04-12","NBC-USA Hous., Inc. — Five v. Levin","2010-Ohio-1553",2,1,9,"{¶ 21} Nor does NBC’s citation of Section 16, Article VIII of the Ohio Constitution fare any better."]];

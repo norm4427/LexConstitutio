@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ks/XI-4"]=[["1392901","1959-03-07","Missouri Pacific Railroad Co. v. Deering","184 Kan. 283",1,1,6,"Lastly, it is contended that the mortgage registration fee statute is unconstitutional under article 11, section 4, of the state constitution as having no object to which the tax is to be applied."]];

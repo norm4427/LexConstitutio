@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/X-9"]=[["6603707","2001-11-21","Guardians v. Wells","201 Ariz. 255",1,1,7,"Grazing leases are limited to ten years, while commercial leases may run for as long as ninety-nine years. See A.R.S. §§ 37-281, 37-281.02; see also Ariz. Const, art. X, § 9."]];

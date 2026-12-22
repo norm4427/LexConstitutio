@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/III-9"]=[["7872503","1967-06-05","Gill v. State ex rel. Mobley","242 Ark. 797",2,6,3,"There is no way these witnesses could incriminate themselves in this investigation of alleged election, law violations because of Art. 3, § 9 of the Arkansas Constitution:"]];

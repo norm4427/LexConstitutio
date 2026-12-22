@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/VI-23"]=[["7866549","1920-10-25","Means v. Terral","145 Ark. 443",1,4,3,"The majority do not undertake to say to what character of cases section 23 of article 6 of the Constitution would apply."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["fl/VI-3"]=[["1129118","1973-06-20","Fields v. Askew","279 So. 2d 822",1,1,0,"Fla. Const., Article VI, Section 3, provides explicitly for the questioned oath to be administered to prospective voters:"]];

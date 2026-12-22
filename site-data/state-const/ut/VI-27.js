@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/VI-27"]=[["1181236","1979-09-11","Albertson's, Inc. v. Hansen","600 P.2d 982",12,5,0,"The issue before the Court is whether or not the promotional scheme described above constitutes an illegal lottery within the meaning of Section 76-27-9 and Article VI, Section 27,[1] Constitution of Utah."]];

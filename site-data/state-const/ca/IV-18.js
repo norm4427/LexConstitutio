@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/IV-18"]=[["2616348","1977-05-02","McComb v. COMM. ON JUD. PERFORMANCE","564 P.2d 1",1,1,4,"Although judges of state courts are subject to impeachment for misconduct in office (Cal. Const., art. IV, § 18, subd. (b); Gov."]];

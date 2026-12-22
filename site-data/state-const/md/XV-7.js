@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/XV-7"]=[["2343334","2006-12-11","Lamone v. Capozzi","396 Md. 53",6,1,8,"The Maryland Constitution designates when elections in Maryland will occur. Article XV, § 7 of the Maryland Constitution provides:"]];

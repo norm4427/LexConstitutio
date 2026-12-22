@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/XVI-2"]=[["2375354","2010-12-30","Personhood Nevada v. Bristol","126 Nev. 599",1,1,67,"See Nev. Const, art. 16, § 2 (providing that when “a revision of [Nevada’s] entire Constitution” is necessary, the Legislature and the people must vote to call a convention to do so)."]];

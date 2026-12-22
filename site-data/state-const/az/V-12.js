@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/V-12"]=[["1253411","1999-12-17","Randolph v. Groscost","195 Ariz. 423",2,1,10,"¶ 2 In 1970, Arizona voters amended the constitution to create the Commission on Salaries for Elective State Officers. See Ariz. Const, art. V, § 12 (West Supp.1999)."]];

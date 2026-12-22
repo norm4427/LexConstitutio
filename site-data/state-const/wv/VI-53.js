@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/VI-53"]=[["4601199","2019-03-19","Penn Virginia Operating Co., LLC v. the Honorable Phyllis K. Yokum","829 S.E.2d 747",1,1,0,"The Managed Timberland Program finds its source in Article VI § 53 of the Constitution of West Virginia."]];

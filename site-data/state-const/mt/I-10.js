@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mt/I-10"]=[["878880","1985-05-03","State v. Long","216 Mont. 65",2,5,32,"In California, in November 1972, the voters amended Art. I, § 1 of their State Constitution to include among the various \"inalienable\" rights of all people the right of \"privacy.\""]];

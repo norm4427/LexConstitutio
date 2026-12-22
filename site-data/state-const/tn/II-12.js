@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tn/II-12"]=[["1044043","2011-02-25","In Re Hooker","340 S.W.3d 389",1,1,4,"Article II, Section 12 of the Tennessee Constitution gives the Senate and the House of Representatives exclusive authority to punish their members for disorderly conduct."]];

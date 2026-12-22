@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XIII-4"]=[["6599096","1917-11-08","Nogales Electric Light, Ice & Water Co. v. International Gas Co.","19 Ariz. 219",1,1,0,"Consequently, the grant of said franchise was made within the constitutional authority of the said town of Nogales. Section 4, art. 13, State Constitution."]];

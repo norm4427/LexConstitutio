@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/VI-11"]=[["2364665","1992-12-04","Bryant v. English","311 Ark. 187",4,7,11,"Article 6, Section 11 of the Arkansas Constitution provides that no \"person holding office under the authority of this State, or of the United States, shall exercise the office of Governor, except as herein provided.\""]];

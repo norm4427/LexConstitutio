@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ia/II-3"]=[["7185197","1873-12-15","Winspear v. District Township of Holman","37 Iowa 542",1,1,6,"They are, therefore, political corporations, and are within the inhibition of article II, section 3 of the constitution."]];

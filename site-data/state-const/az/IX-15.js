@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/IX-15"]=[["4500927","2018-05-24","Bsi Holdings, LLC v. Ariz. Dep't of Transp.","417 P.3d 782",2,1,3,"¶ 10 Article 9, section 15 of the Arizona Constitution establishes a license tax on aircraft registered for operation in this state in lieu of ad valorem property taxes."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/AM100-3"]=[["10608712","2021-10-21","Cherokee Nation Businesses, LLC; And Arkansas Racing Commission v. Gulfside Casino Partnership","2021 Ark. 183",1,1,3,"[1] Ark. Const. amend. 100, § 3(c) (emphasis added)."]];

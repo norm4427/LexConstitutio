@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/XIII-11"]=[["1979181","1972-06-30","Dane County v. McManus","55 Wis. 2d 413",2,1,21,"The first one is a contention that art. XIII, sec. 11 of the Wisconsin Constitution forbids the Dane county board from reserving parking spaces to Dane county employees."]];

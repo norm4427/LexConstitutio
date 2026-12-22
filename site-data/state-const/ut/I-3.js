@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/I-3"]=[["1305084","1975-09-15","State v. Phillips","540 P.2d 936",2,5,5,"The Constitution of the State of Utah, Article I, Section 3, says:"],["10027419","2024-08-01","Planned Parenthood Association v. State","2024 UT 28",1,1,2,"WYO. CONST. art. I, § 3."]];

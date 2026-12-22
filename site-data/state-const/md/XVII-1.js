@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/XVII-1"]=[["2343334","2006-12-11","Lamone v. Capozzi","396 Md. 53",1,1,8,"Article XVII, § 1 of the Maryland Constitution provides:"]];

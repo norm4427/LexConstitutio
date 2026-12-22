@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/V-30"]=[["2411725","1976-03-10","Fashing v. El Paso County Democratic Executive Committee","534 S.W.2d 886",1,1,1,"Relators contend that Article 5 § 30 of the Texas Constitution, and not Article 16 § 65, is the controlling constitutional provision."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["me/X-6"]=[["1906362","1974-05-07","White v. Edgar","320 A.2d 668",1,1,7,"Article II, Section 1 of the Constitution of Maine, as amended, was, pursuant to Article X, Section 6 of said Constitution, arranged in 1973 by the Chief Justice of the Supreme Judicial Court."]];

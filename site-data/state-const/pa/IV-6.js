@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/IV-6"]=[["2348596","2002-09-25","Lawless v. Jubelirer","571 Pa. 79",3,5,0,"PA. CONST. art. IV, § 6."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/IV-14"]=[["1122588","1983-10-28","Acevedo v. City of North Pole","672 P.2d 130",2,1,4,"Alaska Const. art. IV, § 14 provides in part:"]];

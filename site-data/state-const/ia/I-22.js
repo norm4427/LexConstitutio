@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ia/I-22"]=[["1294450","2005-02-18","Sanchez v. State","692 N.W.2d 812",2,1,46,"As a part of its claim that the denial of driver’s licenses to undocumented aliens violates due-process principles, the classes further argue that it violates article 1, section 22 of the Iowa Constitution."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/IV-5"]=[["3320498","1925-06-15","People Ex Rel. Boatright v. Newlon","77 Colo. 516",2,1,5,"“The governor shall be commander-in-chief of the military forces of the state, * * *.\" Sec. 5 art. IV, Colorado Constitution."]];

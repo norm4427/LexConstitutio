@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/I-3.02"]=[["9493091","2024-04-12","Ex parte The Alabama-West Florida Conference of the United Methodist Church, Inc., and the General Council on Finance and Administration…","",1,1,0,"Art. I, § 3.02, Ala. Const. 2022."]];

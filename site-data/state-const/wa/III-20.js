@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/III-20"]=[["1351893","1976-04-01","Graham v. Bar Association","86 Wash. 2d 624",3,5,20,"He is the \"auditor of public accounts, and shall have such powers and perform such duties in connection therewith as may be prescribed by law.\" Const. art. 3, § 20."]];

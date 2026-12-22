@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wy/III-22"]=[["2632131","2000-08-14","Geringer v. Bebout","10 P.3d 514",2,1,11,"In 1941, Governor Nels H. Smith disapproved Enrolled Joint Resolution No. 3 proposing to amend Art. III, § 22 of the Wyoming Constitution attached as Exhibit 127."]];

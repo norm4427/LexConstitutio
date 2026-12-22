@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/VIII-12"]=[["1644892","1961-03-28","Landers v. Linn","79 S.D. 97",1,1,1,"S.D. Const. Art. VIII, § 12."]];

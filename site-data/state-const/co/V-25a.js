@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/V-25a"]=[["2630552","2003-02-03","Leonard v. McMorris","63 P.3d 323",2,1,16,"In 1902, Coloradans countered with a constitutional amendment permitting adoption of an eight-hour work law. Colo. Const. Art. V, § 25a; Carl Abbott, Colorado, A History of the Centennial State 126-29 (1976)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/I-21"]=[["2515085","2009-03-16","Sierra Club v. Department of Transportation of the State","120 Haw. 181",1,1,39,"Haw. Const, art. I, § 21."]];

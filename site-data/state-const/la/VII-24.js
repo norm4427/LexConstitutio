@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/VII-24"]=[["7763252","1996-10-15","Triangle Marine, Inc. v. Savoie","681 So. 2d 937",1,1,2,"Tax assessors are constitutional officers, and their power and authority is statutorily defined. La. Const, art. 7, § 24; LSA-R.S. 47:1903."]];

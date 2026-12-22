@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ny/IV-6"]=[["5640169","2009-09-22","Skelos v. Paterson","13 N.Y.3d 141",1,1,0,"Until today, the interplay between Public Officers Law § 43 and article IV § 6 of the Constitution presented an open legal question."]];

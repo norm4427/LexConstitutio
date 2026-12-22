@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/VI-146"]=[["1597772","2008-03-14","Alabama State Bar v. Dubose","3 So. 3d 178",1,1,2,"[2] Section 146, Ala. Const. of 1901 (Off.Recomp.), provides that \"[j]udges of the supreme court, courts of appeals, circuit court, and district court shall be licensed to practice law in this state....\""]];

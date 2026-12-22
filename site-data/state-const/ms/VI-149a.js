@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/VI-149a"]=[["1849100","1975-03-31","Russell v. State","312 So. 2d 422",6,1,0,"The recent order of this Court permitting the Court to sit in three divisions composed of three judges each is based upon a mistaken interpretation of Section 149A of the Mississippi Constitution."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/XXVI-8"]=[["899955","1996-12-31","McIntyre v. Wick","1996 S.D. 147",2,1,7,"In 1889, when South Dakota Constitution Article III, § 9 was enacted, Article XXVI, § 8 required judges of the constitutional election to certify and \"return the result\" of the election."]];

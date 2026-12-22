@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/AM51-20"]=[["6242734","2018-10-11","Martin v. Haas","556 S.W.3d 509",1,1,23,"Its short title is \"Arkansas Amendment for Voter Registration without Poll Tax Payment.\" Ark. Const. amend. 51, § 20."]];

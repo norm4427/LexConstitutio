@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/II-5"]=[["1120905","1991-04-18","Yetman v. English","168 Ariz. 71",2,5,5,"Ariz. Const. art. 2, § 5."]];

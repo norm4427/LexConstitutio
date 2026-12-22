@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/VIII-6"]=[["3591510","1936-02-08","Varney v. City of Albuquerque","40 N.M. 90",1,1,11,"Stat. § 5646-1 is not out of harmony with,, nor repugnant to, article 8, § 6 of the Constitution, and must therefore be held to be. valid and effective.”"]];

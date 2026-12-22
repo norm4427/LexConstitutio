@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/III-17"]=[["1956057","1978-07-19","Shapp v. Sloan","480 Pa. 449",1,1,9,"The signatories to this letter are elected pursuant to the Pennsylvania Constitution and constitutionally exercise only those duties the Assembly delegates to them. Pa.Const. art. II, § 9; art. III, § 17."]];

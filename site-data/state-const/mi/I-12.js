@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/I-12"]=[["848659","2005-04-07","People v. Davis","472 Mich. 156",1,1,11,"In 1835, Michigan's Constitution, art. 1, § 12, contained language similar to that of the federal constitution: \"No person, for the same offense, shall be twice put in jeopardy of punishment.\""]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/IV-33"]=[["1178666","1967-12-18","State v. Tipton","78 N.M. 600",1,1,6,"We further consider the following section -of the New Mexico Constitution to be applicable, Article IV, Section 33:"]];

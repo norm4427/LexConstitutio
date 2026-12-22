@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/V-14"]=[["1259513","1983-10-31","Cole v. State","673 P.2d 345",2,1,3,"Colo. Const, art. V, § 14 provides: “The sessions of each house, and of the committees of the whole, shall be open, unless when the business is such as ought to be kept secret ” (emphasis added)."]];

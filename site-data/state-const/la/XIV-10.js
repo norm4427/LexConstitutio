@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/XIV-10"]=[["1716385","1976-05-05","Edwards v. Parker","332 So. 2d 175",4,1,2,"(As used in this opinion \"prepayment\" means \"purchase, retire or pay in advance of maturity\" as used in Art. 14, § 10 of the Constitution of 1974)."]];

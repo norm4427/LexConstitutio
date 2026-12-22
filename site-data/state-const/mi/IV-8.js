@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/IV-8"]=[["8285291","2018-07-26","People v. Smith","502 Mich. 624",1,1,3,"However, Const 1963, art 4, § 8 sets forth an additional qualification to serve in the state Legislature:"]];

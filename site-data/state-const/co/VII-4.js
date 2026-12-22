@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/VII-4"]=[["6689496","1923-04-02","Merrill v. Shearston","73 Colo. 230",1,1,8,"Defendant in error relies upon article VII, section 4 of the Constitution, which reads as follows:"]];

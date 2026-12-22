@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/VII-14"]=[["2224098","1975-09-19","Matter of Public Law No. 305 and Public Law No. 309","263 Ind. 506",1,1,11,"Article 7, § 14 of the Indiana Constitution of 1851 provided for the election of justices of the peace by the voters in each township of the several counties."]];

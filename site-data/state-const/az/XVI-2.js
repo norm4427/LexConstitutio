@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XVI-2"]=[["1142005","1972-02-17","Williams v. SUPERIOR COURT, IN & FOR CTY. OF PIMA, ETC.","108 Ariz. 154",2,3,0,"As pointed out in the principal opinion, the National Guard is the state militia, the military force of the state, Article V, § 3, and Article XVI, § 2, of the Arizona Constitution."]];

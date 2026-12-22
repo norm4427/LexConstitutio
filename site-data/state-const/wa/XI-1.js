@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/XI-1"]=[["4530657","2018-08-28","Eyman v. Wyman","191 Wash. 2d 581",1,1,3,"WASH. Const, art. 11, § 1(a)."]];

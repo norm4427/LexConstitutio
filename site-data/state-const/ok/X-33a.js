@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/X-33a"]=[["2611463","1998-04-03","First American Bank & Trust Co. v. Oklahoma Industrial Finance Authority","1997 OK 155",2,1,4,"CONST. art. 10, § 33A and is vitalized through the Oklahoma Industrial Finance Authority Act, 74 O.S.1991, § 851 et seq., as amended."]];

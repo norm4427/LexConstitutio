@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/XI-6"]=[["2599957","2006-07-28","Kelly v. 1250 Oceanside Partners","111 Haw. 205",1,1,21,"Const. Art. XI, sec. 1), and that “the [S]tate has been given the power to ‘manage and control the marine, seabed, and other resources within state boundaries[,]’ ” Haw. Const. Art. XI, sec. 6."]];

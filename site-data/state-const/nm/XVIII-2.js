@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XVIII-2"]=[["6594411","1959-03-23","State ex rel. Sage v. Montoya","65 N.M. 416",2,1,1,"To hold that Section 2, Article 18, did so authorize would cause it to be in conflict with Section 14, Article II of the New Mexico Constitution, or would at least render the latter Section superfluous."]];

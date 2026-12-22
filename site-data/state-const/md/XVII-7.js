@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/XVII-7"]=[["7968871","2013-09-27","State Board of Elections v. Snyder ex rel. Snyder","435 Md. 30",1,1,5,"Pursuant to Md. Const, art. XVII, § 7, \"Sections 1, 2, 3, and 5 of this Article do not apply or refer to ... members of any elective local board of education.”"]];

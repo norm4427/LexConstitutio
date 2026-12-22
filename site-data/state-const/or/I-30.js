@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/I-30"]=[["1204447","1986-10-21","Oregon Education Ass'n v. Phillips","302 Or. 87",2,1,6,"[7] \"No law shall be passed prohibiting emigration from the state.\" Or. Const., Art. I, § 30."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/III-3"]=[["10627504","2024-02-14","Clara Faatz v. John Ashcroft, Missouri Secretary of State","",13,1,0,"Id. Missouri redraws its state legislative districts every 10 years, following each United States census. Mo. Const. art. III, sec. 3(c)."]];

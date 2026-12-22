@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/XI-1"]=[["4656891","2019-08-27","Downs v. Thompson","2019 UT 53",1,1,3,"Additionally, article XI section 1 of the Utah Constitution recognizes counties of the State of Utah “as legal subdivisions of this State.”"]];

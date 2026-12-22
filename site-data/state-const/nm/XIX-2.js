@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XIX-2"]=[["6595127","1969-10-20","State ex rel. Constitutional Convention v. Evans","80 N.M. 720",2,1,0,"This was all done in accord with the provisions of art. XIX, § 2, of our present constitution, and appears as ch. 134, N.M.S.L.1969."]];

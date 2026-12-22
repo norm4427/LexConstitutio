@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/V-4"]=[["1955973","1993-09-02","House Speaker v. Governor","443 Mich. 560",1,1,16,"• Temporary commissions or agencies for special purposes with a life of no more than two years may be established by law and need not be allocated within a principal department. [Const 1963, art 5, § 4."]];

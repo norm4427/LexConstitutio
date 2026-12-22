@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/III-58"]=[["4161628","1917-01-21","Aransas County v. Coleman-Fulton Pasture Co.","108 Tex. 216",1,1,8,"Concretely, therefore, the question for decision is the sense in which the term “roads” is used in section 58 of article 3 of the Constitution."]];

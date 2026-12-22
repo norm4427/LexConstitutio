@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/VI-7"]=[["2604170","1987-10-02","Kenai Peninsula Borough v. State","743 P.2d 1352",2,1,11,"[20] Alaska Const. art. VI, § 7 provides in relevant part:"]];

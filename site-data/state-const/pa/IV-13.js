@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/IV-13"]=[["2348596","2002-09-25","Lawless v. Jubelirer","571 Pa. 79",4,5,0,"On that day, Lieutenant Governor Mark Schweiker became Governor pursuant to Article IV, Section 13 of the Pennsylvania Constitution.[1]"]];

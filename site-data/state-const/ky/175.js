@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/175"]=[["5197791","1956-06-22","Hardin County Board of Supervisors v. Kentucky Limousines","293 S.W.2d 239",1,1,0,"It is insisted Section 175 of the Constitution of Kentucky prohibits the Legislature from abandoning this particular power."]];

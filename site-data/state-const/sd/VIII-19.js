@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/VIII-19"]=[["10925480","2026-07-09","Morse v. State","2026 S.D. 45",1,1,0,"S.D. Const. art. 8, § 19. #30899 deposition that he knew multiple companies had mined the property, but he did not know the location or extent of the mining that had occurred."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/XIII-2"]=[["8213095","1905-03-21","State v. Harman","57 W. Va. 447",1,1,42,"The Constitution of 1872, section 2, Art. 13, also prohibited future entry or grant; but in section 4 provided that all state lands, not redeemed, released or transferred should by court proceedings be sold."]];

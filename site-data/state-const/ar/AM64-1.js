@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/AM64-1"]=[["7879655","1995-10-16","Bonnell v. Smith","322 Ark. 141",1,4,4,"Neither the constitution nor the applicable statutes give municipal court jurisdiction over a replevin claim in the amount of $3,900.00. Ark. Const. art. 7, § 40; Ark. Const. amendment 64 § 1; Ark. Code Ann. § 16-17-704."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["fl/XII-26"]=[["5045579","2010-08-31","Roberts v. Doyle","43 So. 3d 654",1,1,1,"358, Reg. Sess. (Fla.2006) (Art. XII, § 26, Fla. Const.); S.J. Res."]];

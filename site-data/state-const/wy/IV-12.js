@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wy/IV-12"]=[["5344311","2014-01-28","Powers v. State","2014 WY 15",1,1,12,"The constitutional provision at issue in Langer was similar to Article 4, Section 12 of the Wyoming Constitution."]];

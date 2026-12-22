@@ -42,7 +42,15 @@
   const arab = r => /^\d+$/.test(r) ? +r : [...r].reduce((n, c, i, a) => { const V = { I: 1, V: 5, X: 10, L: 50 }; return n + (V[c] < (V[a[i + 1]] || 0) ? -V[c] : V[c]); }, 0);
   function provKey(st, p) {
     let m;
-    if ((m = /^(\d+)\.(\d+(?:\.\d+)?(?:-?[A-Za-z])?)$/.exec(p))) return `${roman(m[1])}-${m[2]}`;
+    if ((m = /^(\d+)\.(\d+(?:\.\d+)?(?:-?[A-Za-z])?)$/.exec(p))) {
+      if (st === 'or' && m[1] === '7') return '';      // Article VII (Amended) or (Original): the citation doesn't say
+      return `${roman(m[1])}-${st === 'mt' && /^\d+$/.test(m[2]) ? m[2] * 10 : m[2]}`;      // Montana's sections are filed as 170 for § 17
+    }
+    if ((m = /^§ (\d+[A-Z]?)$/.exec(p))) return st === 'ky' ? m[1] : st === 'al' || st === 'ms' ? '*-' + m[1] : '';      // one run of numbers through the articles
+    if ((m = /^Decl\. of Rts\. art\. (\d+)$/.exec(p))) return st === 'md' ? `DR-${m[1]}` : '';
+    if ((m = /^Bill of Rts\. § (\d+)$/.exec(p))) return st === 'ks' ? `BR-${m[1]}` : '';
+    if ((m = /^art\. (\w+), pt\. (\d), § ([\w-]+)$/.exec(p))) return `${m[1]}P${m[2]}-${m[3]}`;
+    if ((m = /^amend\. (\d+)(?:, § (\w+))?$/.exec(p))) return `AM${m[1]}${m[2] ? '-' + m[2] : ''}`;
     if ((m = /^pt\. (\w+), art\. (\d+(?:-[a-z])?)$/.exec(p))) return st === 'ma' ? `P1-${m[2]}` : `${m[1]}-${m[2]}`;
     if ((m = /^pt\. 2, c\. (\d+), § (\d+), art\. (\d+)$/.exec(p))) return `P2C${m[1]}S${m[2]}-${m[3]}`;
     if ((m = /^amend\. art\. (\d+)$/.exec(p))) return `AM-${m[1]}`;
@@ -53,11 +61,21 @@
     }
     return '';
   }
+  // the key as the reader spells it: "5.10c" is V-10-c in one state and V-10C in another
+  function provFind(K, k) {
+    if (!k || K.k[k]) return k;
+    if (!K.norm) {
+      const n = {};
+      for (const x of Object.keys(K.k)) { n[x.toLowerCase().replace(/-/g, '')] = x; n['*' + x.split('-').slice(1).join('').toLowerCase()] = x; }
+      Object.defineProperty(K, 'norm', { value: n });
+    }
+    return K.norm[k.toLowerCase().replace(/-/g, '')] || '';
+  }
   function provHref(st, p, d) {
     st = baseOf(st);
     const m = /^(?:(\d{4}) )?(.+)$/.exec(p), K = CIX[st];
-    if (!m || !K || (m[1] && m[1] !== K.year)) return '';
-    const k = provKey(st, m[2]);
+    if (!m || !K || (m[1] && m[1] !== K.year && !(K.same || []).includes(m[1]))) return '';
+    const k = provFind(K, provKey(st, m[2]));
     if (!k || !K.k[k]) return '';
     if ((d || '') < (K.cut[k] || K.cut[k.split('-')[0]] || (m[1] ? K.from : K.und))) return '';
     return `#/code/${st}cons/${k}`;

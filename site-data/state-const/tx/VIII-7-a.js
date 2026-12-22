@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/VIII-7-a"]=[["5226335","1979-05-02","Norris v. Bullock","580 S.W.2d 812",1,1,0,".Article VIII, section 7-a of the Texas Constitution and Articles 6674 and 6674e, Texas Revised Civil Statutes Annotated."]];

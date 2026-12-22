@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/IV-28"]=[["1383152","1971-06-22","Cannon v. Taylor","87 Nev. 285",4,5,10,"First, changes in compensation during terms of office are not favored. Cf. Nevada Constitution Art. 4 § 28 and Art. 15 § 9; and NRS 266.450."]];

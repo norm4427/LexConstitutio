@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nc/XIII-3"]=[["9352572","2022-08-19","N.C. State Conf. of NAACP v. Moore","",1,1,0,"[5] In addition to legislative initiation, constitutional amendments may be proposed by a “Convention of the People.” N.C. Const. art. XIII, § 3."]];

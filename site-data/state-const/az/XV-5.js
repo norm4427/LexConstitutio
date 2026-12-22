@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XV-5"]=[["6598979","1916-01-13","Arizona Corp. Commission v. Heralds of Liberty","17 Ariz. 462",1,1,8,"The appellant relies in part on section 5 of article 15 of the state Constitution as justifying its refusal to issue a license."]];

@@ -78,6 +78,8 @@
     let m;
     // Illinois's Transition Schedule (J.sch, tocqueville_adapter.py): "SCH-6" is Transition Schedule, § 6
     if (J && J.sch && (m = /^SCH-(.+)$/.exec(k))) return [`${J.sch}, § ${m[1]}`, `${J.sch.toLowerCase().replace(/schedule$/, 'sched.')} § ${m[1]}`];
+    // Kansas's Bill of Rights and Maryland's Declaration of Rights (scripts/cons_rights.py)
+    if (J && (m = /^(BR|DR)-(\d+)$/.exec(k))) return m[1] === 'BR' ? [`Bill of Rts. § ${m[2]}`, `Bill of Rts. § ${m[2]}`] : [`Decl. of Rts. Art. ${m[2]}`, `Decl. of Rts. art. ${m[2]}`];
     if (!J || !J.cx) return null;
     if (J.cmode === 'sec') return /^\d+[A-Z]?$/i.test(k) ? [`§ ${k}`, `§ ${k}`] : (m = /^SCH-(.+)$/.exec(k)) ? [`Schedule, § ${m[1]}`, `sched. § ${m[1]}`] : null;
     if (J.cmode === 'ma') {
@@ -132,10 +134,10 @@
   // law review articles that cite each section (scripts/article_statutes.py; data/stat-art/ on the site itself)
   const artIndex = () => script(window.lcUrl(`data/stat-art/index.js`), () => window.STAT_ART_INDEX).catch(() => ({ t: {} }));
   const artCites = t => artIndex().then(I => I.t && I.t[t] ? script(window.lcUrl(`data/stat-art/t-${encodeURIComponent(t)}.js`), () => (window.STAT_ART || {})[t]) : {}).catch(() => ({}));
-  // state constitutions: the decisions of the state's high court citing each section (scripts/build_state_const_cites.py; data/state-const/)
+  // state constitutions: the decisions of the state's high court citing each section (scripts/build_state_const_cites.py; site-data/state-const/, served from R2)
   const isCons = t => /^[a-z]{2}cons$/.test(t);
   const consIndex = t => isCons(t) ? script(window.lcUrl(`data/state-const/index.js`), () => window.STATE_CONST_IX).then(I => I[t.slice(0, 2)] || null).catch(() => null) : Promise.resolve(null);
-  const consCites = (t, k) => script(window.lcUrl(`data/state-const/${t.slice(0, 2)}/${encodeURIComponent(k)}.js`), () => (window.STATE_CONST_CITES || {})[`${t.slice(0, 2)}/${k}`]);
+  const consCites = (t, k) => script(`${C.bulkUrl(`state-const/${t.slice(0, 2)}/${encodeURIComponent(k)}.js`)}?v=${window.LC_VER || ''}`, () => (window.STATE_CONST_CITES || {})[`${t.slice(0, 2)}/${k}`]);
   const byCase = g => script(`${R2}bycase/${encodeURIComponent(g)}.js?cv=${CV()}`, () => (window.USC_BC || {})[g]);
   // acts of Congress: names, act pages and the act each section belongs to (app-acts.js)
   const acts = () => window.LEX_ACTS_OFF ? Promise.reject(new Error('Acts of Congress data is not published yet')) : C.loadScriptOnce('app-acts.js').then(() => window.LexActs);
@@ -683,7 +685,7 @@
         s._regs = (RG || {})[k] || '';
         s._sregs = SR;
         s._arts = (AC || {})[k] || [];
-        s._st = SI && SI.k[k] ? { n: SI.k[k], court: SI.court, cut: SI.cut[k] || SI.cut[k.split('-')[0]] || '', und: SI.from > '1850' ? SI.und : '', year: SI.year } : null;
+        s._st = SI && SI.k[k] ? { n: SI.k[k], court: [SI.court, ...(SI.more || [])].join(' and the '), one: !SI.more, cut: SI.cut[k] || SI.cut[k.split('-')[0]] || '', und: SI.from > '1850' ? SI.und : '', year: SI.year } : null;
         s._hist = !jur(t) && !rule(k) && HI._s.has(`${t}/${k}`);
         renderSection(T, meta, O, f, i, s, cc[`${t}/${k}`] || [0, 0], sub, tab, params);
       });
@@ -1065,10 +1067,10 @@
     }).catch(e => { pane.innerHTML = `<p class="muted-line">${esc(e.message)}</p>`; });
   }
   // the state high court's decisions citing a section of its constitution: [id, date, name, citation, times cited, opinions (1 court's,
-  // 2 concurrence, 4 dissent), times the decision is cited, the citing passage]
+  // 2 concurrence, 4 dissent), times the decision is cited, the citing passage, the court's key when it is the state's other high court]
   function stateList(t, rows) {
     const st = t.slice(0, 2);
-    return `<ul class="usc-cites">${rows.map(r => `<li>${bars(r[4])}<div><a href="#/state-court/${st}/${esc(r[1].slice(0, 4))}/${esc(r[0])}"><b>${esc(r[2])}</b></a> <span class="m">${[esc(fmtDate(r[1])), esc(r[3]), r[5] & 1 ? '' : `in a ${r[5] & 4 ? 'dissent' : 'concurrence'}`].filter(Boolean).join(' · ')}</span>
+    return `<ul class="usc-cites">${rows.map(r => `<li>${bars(r[4])}<div><a href="#/state-court/${esc(r[8] || st)}/${esc(r[1].slice(0, 4))}/${esc(r[0])}"><b>${esc(r[2])}</b></a> <span class="m">${[esc(fmtDate(r[1])), esc(r[3]), r[5] & 1 ? '' : `in a ${r[5] & 4 ? 'dissent' : 'concurrence'}`].filter(Boolean).join(' · ')}</span>
         <div class="m2">Cites it ${r[4]} time${r[4] === 1 ? '' : 's'}${r[6] ? ` · later cited by ${fmt(r[6])} of the court's constitutional decisions` : ''}</div>
         ${r[7] ? `<blockquote class="usc-snip">${esc(r[7])}</blockquote>` : ''}</div></li>`).join('')}</ul>`;
   }
@@ -1086,7 +1088,7 @@
       pane.innerHTML = `<div class="code-filters" data-keep-scroll><div class="code-frow">
           <div class="seg">${[['depth', 'Most discussed'], ['cited', 'Most cited'], ['new', 'Newest'], ['old', 'Oldest']].map(([v, l]) => `<a class="${sort === v ? 'on' : ''}" href="${H({ sort: v === 'depth' ? undefined : v, p: undefined })}">${l}</a>`).join('')}</div>
           <form data-cq><input type="search" class="input" name="q" value="${esc(q)}" placeholder="Filter by case name" aria-label="Filter by case name"></form></div></div>
-        <p class="muted-line">${fmt(rows.length)} decision${rows.length === 1 ? '' : 's'}${rows.length !== all.length ? ` of ${fmt(all.length)}` : ''} of the ${esc(s._st.court)}. The bars show how often the opinion cites the section.${s._st.cut ? ` Decisions before ${esc(s._st.cut.slice(0, 4))} are left out, because this article's sections were numbered differently in earlier years.` : s._st.und ? ` Decisions before ${esc(s._st.und.slice(0, 4))} are listed only if they name the ${esc(s._st.year)} constitution.` : ''}</p>
+        <p class="muted-line">${fmt(rows.length)} decision${rows.length === 1 ? '' : 's'}${rows.length !== all.length ? ` of ${fmt(all.length)}` : ''} of the ${esc(s._st.court)}. The bars show how often the opinion cites the section.${s._st.cut ? ` Decisions before ${esc(s._st.cut.slice(0, 4))} are left out, because this section had another number or wording until shortly before then.` : s._st.und ? ` Decisions before ${esc(s._st.und.slice(0, 4))} are listed only if they name the ${esc(s._st.year)} constitution.` : ''}</p>
         ${rows.length ? stateList(t, rows.slice(pg * PER, pg * PER + PER)) : '<p class="muted-line">No case name matches.</p>'}
         ${pages > 1 ? `<div class="code-pager" data-keep-scroll>${pg > 0 ? `<a class="btn btn-ghost" href="${H({ p: pg - 1 || undefined })}">← Previous</a>` : ''}<span>Page ${pg + 1} of ${fmt(pages)}</span>${pg < pages - 1 ? `<a class="btn btn-ghost" href="${H({ p: pg + 1 })}">Next →</a>` : ''}</div>` : ''}
         <p class="attrib">Found by a word search of the court's constitutional decisions, so some citations may be missed. Opinions: CourtListener (Free Law Project), public domain.</p>`;

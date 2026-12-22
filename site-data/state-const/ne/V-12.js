@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/V-12"]=[["8081945","1986-09-05","State v. Rader","223 Neb. 741",1,1,0,"Article V, § 12, of the Constitution of the State of Nebraska provides: “The judges of the district court may hold court for each other . . . .”"]];

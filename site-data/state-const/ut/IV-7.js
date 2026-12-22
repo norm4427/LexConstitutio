@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/IV-7"]=[["1137807","1950-12-28","Tygesen v. MAGNA WATER CO.","119 Utah 274",2,1,8,"Sec. 7 of Art. IV of the State Constitution provides that there shall be no property qualifications for any person to vote or hold office except in elections levying a special tax or creating indebtedness."]];

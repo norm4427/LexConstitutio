@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mt/VI-10"]=[["878700","1985-11-27","Montana Power Co. v. Montana Department of Public Service Regulation","218 Mont. 471",2,1,10,"The Attorney General is a constitutional officer. Art. VI, § 1, 1972 Montana Constitution."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wy/VII-20"]=[["6707601","1909-01-09","State v. Kelley","17 Wyo. 335",1,1,16,"Is it within the police power of the legislature as conferred by Section 20 of Article VII of the Constitution of Wyoming?"]];

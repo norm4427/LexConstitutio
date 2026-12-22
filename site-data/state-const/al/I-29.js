@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/I-29"]=[["7443987","1909-02-18","State ex rel. Tubbs v. White","160 Ala. 168",1,1,9,"Nor do I think the act of 1897, authorizing the holding of office by the trustees so long as they reside in the district, violative of section 29 of the Constitution of 1901."]];

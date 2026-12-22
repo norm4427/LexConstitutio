@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/XV-5"]=[["4548625","2018-10-30","In re Contested Case Hearing re Conservation District Use Application","431 P.3d 752",1,1,10,"Haw. Const. art. XV, § 5; Hawaii Revised Statutes (HRS) § 5-9 (2009)."]];

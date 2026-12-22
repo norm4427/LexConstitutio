@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/VIII-9"]=[["1344776","1989-02-16","Carter v. Taylor","180 W. Va. 570",1,1,6,"Both the State Constitution and West Virginia Statutes address the circuit court’s power to fill a circuit clerk vacancy. Article VIII, § 9 of the West Virginia Constitution provides:"]];

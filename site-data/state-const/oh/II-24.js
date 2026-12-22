@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["oh/II-24"]=[["9436755","2023-11-02","State ex rel. Repp v. Best","2023-Ohio-3924",2,1,0,"Impeachments shall be tried by the Senate, Ohio Constitution, Article II, Section 23, and a judge “shall be liable to indictment, trial, and judgment,” Ohio Constitution, Article II, Section 24."]];

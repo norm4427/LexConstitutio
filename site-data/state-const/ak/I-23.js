@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/I-23"]=[["2628033","2007-03-09","Public Employees Retirement System v. Gallant","153 P.3d 346",1,1,10,"Because we conclude that the COLA does not violate equal protection under the Alaska Constitution, it is unnecessary for us to determine whether article I, section 23 applies."]];

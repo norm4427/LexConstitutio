@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/III-59"]=[["3488496","1933-03-20","Mayor of Baltimore v. Fuget","164 Md. 335",2,1,10,"(3) Do the acts of 1929 and 1931 violate article 3, section 59, of the Constitution prohibiting the establishment of any general pension system ?"]];

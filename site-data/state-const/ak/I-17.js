@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/I-17"]=[["2600681","2008-06-20","Griswold v. City of Homer","186 P.3d 558",1,4,11,"Alaska Const. art. I, § 17."],["1123097","1969-10-21","Speidel v. State","460 P.2d 77",1,1,27,".Article I, section 17 of the Alaska constitution provides:"]];

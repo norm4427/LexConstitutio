@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/VI-29"]=[["7999642","1968-05-20","In re Governor","381 Mich. 1",4,1,0,"8. Judges of the Court of Appeals are “conservators of the peace” (Const 1963, art 6, § 29), and, as such, have authority to investigate crime."]];

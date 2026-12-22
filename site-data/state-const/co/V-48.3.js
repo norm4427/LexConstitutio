@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/V-48.3"]=[["10019031","2021-11-15","IN RE: COLORADO INDEPENDENT LEGISLATIVE REDISTRICTING COMMISSION","513 P.3d 352",1,1,0,"¶1 This is an original proceeding filed pursuant to article V, section 48.3 of the Colorado Constitution."]];

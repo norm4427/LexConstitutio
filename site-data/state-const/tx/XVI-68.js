@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/XVI-68"]=[["2408490","1997-10-09","Texas Boll Weevil Eradication Foundation, Inc. v. Lewellen","952 S.W.2d 454",12,7,27,"In an apparent attempt to preempt any constitutional problems, the Legislature included several references to Article XVI, Section 68 of the Texas Constitution."]];

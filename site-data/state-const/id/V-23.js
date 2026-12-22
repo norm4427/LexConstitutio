@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/V-23"]=[["1313307","1950-02-23","Boughton v. Price","70 Idaho 243",3,1,29,"“That defendant believes and holds petitioner disqualified for said office under' and pursuant to Section 1-2007, I.C., notwithstanding Section 23 of Article 5 of the Idaho Constitution."]];

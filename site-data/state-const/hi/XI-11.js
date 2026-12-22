@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/XI-11"]=[["7856525","2022-08-11","Chun v. Board of Land and Natural Resources","151 Haw. 374",2,1,0,"The BLNR also clarified that article XI, section 11 of the Hawai‘i Constitution does not determine, claim, or amend Hawai‘i’s boundaries."]];

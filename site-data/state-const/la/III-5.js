@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/III-5"]=[["1709735","2007-10-01","Deculus v. Welborn","964 So. 2d 930",3,1,1,"Once the results of the election are promulgated as the constitution requires, a candidate is elected to serve. La. Const. art. III, § 5(B)."]];

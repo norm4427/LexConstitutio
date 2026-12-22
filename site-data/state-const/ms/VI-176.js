@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/VI-176"]=[["865194","2007-06-11","Young v. Stevens","968 So. 2d 1260",1,1,11,"Article 6, Section 176 of the Mississippi Constitution of 1890 sets out the residency requirements for a member of a county board of supervisors."]];

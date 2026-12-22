@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wy/VII-13"]=[["4235824","1936-06-09","State Ex Rel. Cross v. Board of Land Commissioners","50 Wyo. 181",1,1,18,"Section 13 of Article VII of the Wyoming Constitution provides:"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/VI-147"]=[["4995257","2012-06-15","Slagle v. Ross","125 So. 3d 117",3,7,2,"[1] Before the official recompilation of the Alabama Constitution, § 147 was found at § 6.08 of Amendment No. 328, Ala. Const. 1901."]];

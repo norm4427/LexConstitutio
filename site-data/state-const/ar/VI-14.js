@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/VI-14"]=[["7879913","1996-10-29","Stratton v. Priest","326 Ark. 469",2,1,2,"The appellant contends that § 7-7-105 offends the “orderly succession in the executive branch” provided for in Ark. Const., art. 6, § 14, and Ark. Const., amend. 6, § 5."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["fl/XII-23"]=[["1102147","2003-01-16","CARIBBEAN CONSERV. CORP., INC. v. Fla. Fish & Wildlife Conservation Comm'n","838 So. 2d 492",3,1,23,"The revision, known as revision 5, is presently article IV, section 9, and article XII, section 23 of the Florida Constitution."]];

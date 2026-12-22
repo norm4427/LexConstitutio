@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["me/IVP3-12"]=[["2824205","2015-08-06","Opinion of the Justices","2015 ME 107",1,1,4,"Me. Const, art. IV, pt. 3, § 12."]];

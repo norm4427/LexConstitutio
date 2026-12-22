@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nc/XIII-2"]=[["9352572","2022-08-19","N.C. State Conf. of NAACP v. Moore","",1,1,0,"See N.C. Const. art. XIII, § 2 (“The people of this State reserve the power to amend this Constitution and to adopt a new or revised Constitution.”)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/XIV-1"]=[["4748556","2020-04-24","George P. Bush, as the Land Commissioner of the Texas General Land Office v. Lone Oak Club, Llc","",1,1,0,"TEX. CONST. art. XIV, § 1."]];

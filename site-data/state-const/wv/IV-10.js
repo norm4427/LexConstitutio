@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/IV-10"]=[["1230380","1999-12-07","State Ex Rel. Rist v. Underwood","206 W. Va. 258",2,1,6,"The requirement that any legislative pay raise be preceded by a popular election was carried over into Article IV, § 10 of the Constitution of 1851.[22]"]];

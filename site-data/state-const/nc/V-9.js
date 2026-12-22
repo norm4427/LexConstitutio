@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nc/V-9"]=[["1204633","1996-03-08","Maready v. City of Winston-Salem","342 N.C. 708",6,5,6,"In 1973 the North Carolina Constitution was amended to add Article V, Section 9, which allows counties to create authorities to issue revenue bonds for industrial and pollution control facilities."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/AM6-3"]=[["2440260","1982-10-26","Becker v. Riviere","277 Ark. 252",2,5,13,"The deception in the ballot title before us is not of the same magnitude of that we recently found in the ballot title for proposed amendment 63."]];

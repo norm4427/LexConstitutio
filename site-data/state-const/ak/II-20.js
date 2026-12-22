@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/II-20"]=[["5324618","2007-02-23","Alaskans for Efficient Government, Inc. v. State","153 P.3d 296",1,1,12,"Alaska Const. art. II, § 20 states \"(alll civil officers of the State are subject to impeachment by the legislature."]];

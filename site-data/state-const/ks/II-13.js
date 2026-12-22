@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ks/II-13"]=[["1199868","1993-12-10","Kenyon v. Kansas Power & Light Co.","254 Kan. 287",1,1,7,"According to Article 2, § 13 of the Kansas Constitution, a bill is “passed” when a majority of the members of each house vote in the affirmative in support of the bill."]];
