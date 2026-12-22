@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1883-0"]=[{"id":"ct-0e41209e","t":"Trial by Jury","a":["Deady"],"j":"x-amlrev","v":17}];
+(window.ART_CARDS=window.ART_CARDS||{})["1883-0"]=[{"id":"ct-0e41209e","t":"Trial by Jury","a":["Deady"],"j":"x-amlrev","v":17,"u":"https://scholar.google.com/scholar?q=%22Trial%20by%20Jury%22%20Deady","fp":398}];

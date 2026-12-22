@@ -1,1 +1,1 @@
-(window.ART_CARDS=window.ART_CARDS||{})["1876-0"]=[{"id":"ct-71c07de7","t":"A Reexamination of the Development of the Reasonable Doubt Rule","a":["Orano"],"j":"x-amlrev","v":10}];
+(window.ART_CARDS=window.ART_CARDS||{})["1876-0"]=[{"id":"ct-71c07de7","t":"A Reexamination of the Development of the Reasonable Doubt Rule","a":["Orano"],"j":"x-amlrev","v":10,"u":"https://scholar.google.com/scholar?q=%22A%20Reexamination%20of%20the%20Development%20of%20the%20Reasonable%20Doubt%20Rule%22%20Orano","fp":642}];

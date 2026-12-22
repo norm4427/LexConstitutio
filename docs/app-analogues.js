@@ -16,7 +16,7 @@
   function css() {
     if (document.getElementById('an-css')) return;
     const l = document.createElement('link');
-    l.id = 'an-css'; l.rel = 'stylesheet'; l.href = `styles-analogues.css?v=${window.LC_VER || ''}`;
+    l.id = 'an-css'; l.rel = 'stylesheet'; l.href = window.lcUrl(`styles-analogues.css`);
     document.head.appendChild(l);
   }
 

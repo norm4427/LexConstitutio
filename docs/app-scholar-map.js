@@ -50,7 +50,7 @@
   // the stylesheet is loaded by the module itself so index.html needs no new line
   (function css() {
     if (document.getElementById('sm-css')) return;
-    const l = document.createElement('link'); l.id = 'sm-css'; l.rel = 'stylesheet'; l.href = `styles-scholar-map.css?v=${window.LC_VER || ''}`;
+    const l = document.createElement('link'); l.id = 'sm-css'; l.rel = 'stylesheet'; l.href = window.lcUrl(`styles-scholar-map.css`);
     document.head.appendChild(l);
   })();
 

@@ -12,7 +12,7 @@
     const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => { delete scripts[src]; rej(new Error('load ' + src)); };
     document.body.appendChild(s);
   }));
-  const data = (name, glob) => window[glob] ? Promise.resolve(window[glob]) : loadScript(`data/${name}.js?v=${window.LC_VER || ''}`).then(() => window[glob]);
+  const data = (name, glob) => window[glob] ? Promise.resolve(window[glob]) : loadScript(window.lcUrl(`data/${name}.js`)).then(() => window[glob]);
   const yearOf = c => parseInt(String(c.y || '').slice(0, 4), 10) || 0;
   const COL = { r: '#b3261e', o: '#d9730d', y: '#c9a400', g: '#2e7d32', '': '#8a8f99' };
   const LAB = { r: 'Overruled', o: 'Limited', y: 'Questioned', g: 'Cited positively', '': 'No treatment flag' };
@@ -22,7 +22,7 @@
     const k = kind + y;
     if (files[k]) return files[k];
     const [ix, glob, dir] = kind === 'c' ? ['citator-index', 'CITATOR_INDEX', 'citator'] : ['precedents-index', 'PRECEDENTS_INDEX', 'precedents'];
-    return files[k] = data(ix, glob).catch(() => []).then(list => (list || []).includes(String(y)) ? loadScript(`data/${dir}/${y}.js?v=${window.LC_VER || ''}`).catch(() => {}) : null);
+    return files[k] = data(ix, glob).catch(() => []).then(list => (list || []).includes(String(y)) ? loadScript(window.lcUrl(`data/${dir}/${y}.js`)).catch(() => {}) : null);
   }
   const ctxP = () => Promise.all([data('scotus', 'SCOTUS'), data('case_impact', 'CASE_IMPACT').catch(() => null), data('overruled', 'OVERRULED').catch(() => null)])
     .then(([S, I, O]) => ({ byId: new Map(S.cases.map(c => [c.id, c])), I, O }));
