@@ -33,6 +33,9 @@ is sorted and written. A full run reads several GB of text; expect tens of minut
 import argparse, collections, glob, gzip, json, math, os, re, shutil, sys, time, unicodedata
 from multiprocessing import Pool
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from text_check import is_garbled  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'docs', 'data')
 RAW = os.path.join(ROOT, 'data', 'raw')
@@ -142,11 +145,13 @@ def find_docs(local, limit):
 
 
 def doc_units(path):
-    """(text, ref) for every paragraph and footnote of every part of the opinion; ref is (part, para or ~footnote)."""
+    """(text, ref) for every paragraph and footnote of every part of the opinion; ref is (part, para or ~footnote). A paragraph of an old
+    scan that cannot be read (text_check.is_garbled) is left out, so searches do not land on it."""
     d = read_opinion(path)
+    old = 'Caselaw Access' in str(d.get('src')) and 'Project' in str(d.get('src')) and re.match(r'\d+ U\.S\. ', str(d.get('cite')))
     for oi, o in enumerate(d.get('ops') or []):
         for pi, p in enumerate(o.get('p') or []):
-            if p and p[0]:
+            if p and p[0] and not (old and is_garbled(p[0])):
                 yield p[0], (oi, pi)
         for fi, fn in enumerate(o.get('fn') or []):
             for q in fn[1] if len(fn) > 1 else []:
