@@ -1,8 +1,8 @@
 """Copy the folders of site-data/ to Cloudflare R2, where the site reads them.
 
 GitHub Pages publishes everything in docs/ and allows about 1 GB, so big folders of public-domain material live in
-site-data/ instead: still in git and still what the scripts read and write, but not published by Pages. A push to main
-that changes them runs this script (.github/workflows/site-data.yml), which puts each file at
+site-data/ instead: still in git and still what the scripts read and write, but not published by Pages. Every push
+to main runs this script (.github/workflows/site-data.yml), which puts each file at
 https://opinions.lexconstitutio.com/site/<folder>/... (bucket "opinions"). The app builds those addresses with bulkUrl().
 
 Public-domain material, freely licensed files and the article index (titles, authors, citations, abstracts) belong here;
