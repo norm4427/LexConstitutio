@@ -2511,6 +2511,8 @@
         </div>
         <div id="case-ftcites"></div>
         <div id="case-circuit"></div>
+        <div id="case-together"></div>
+        <a class="btn btn-ghost btn-sm cc-compare-link" href="${esc(hashFor('compare', { a: c.id }))}">Compare with another case</a>
         <a class="btn btn-ghost btn-sm cc-compare-link" href="${esc(hashFor('circuits/compare', { case: c.id }))}">Compare circuits citing this case</a>
         <a class="btn btn-ghost btn-sm cc-compare-link" href="#/scholarship?f=${encodeURIComponent('c:' + c.id)}">Scholarship map: articles and scholars on this case</a>
         <div id="case-articles"></div>
@@ -2752,6 +2754,7 @@
       loaded[k] = true;
       if (k === 'citations') {
         showScholarship();
+        loadScriptOnce('app-compare.js').then(() => { if (token === routeToken) window.LexCompare.mount(document.getElementById('case-together'), c.id); }).catch(() => {});
         loadScriptOnce('app-circuits.js').then(() => { if (token === routeToken) window.LexCircuits.mountCited(document.getElementById('case-circuit'), c.id); }).catch(() => {});
       }
       if (k === 'network') {
@@ -5513,9 +5516,29 @@
     mountTips(app);
   }
 
+  /* An address that leads nowhere: the case its citation names, pages with a similar name, and a search for its words. */
   function viewNotFound() {
-    app.innerHTML = `<div class="prose fade-in"><h1>Not found</h1><p>That page doesn't exist in the index. <a href="#/">Return home</a>.</p></div>`;
+    const tk = routeToken, tidy = x => x.replace(/[^\p{L}\p{N}.§&' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    let path = window.lcRoute().replace(/^#\/?/, '').split('?')[0];
+    try { path = decodeURIComponent(path); } catch (e) { /* keep it as typed */ }
+    const seg = path.split('/').map(tidy).filter(Boolean), q = seg.slice(seg.length > 1 ? 1 : 0).join(' ');
+    const words = seg.join(' ').toLowerCase().split(' ').filter(w => w.length > 2), near = [];
+    for (const w of words) for (const x of window.LexMenu ? LexMenu.find(w.replace(/s$/, '')) : []) { const r = near.find(n => n[0] === x.page); if (r) r[1]++; else near.push([x.page, 1]); }
+    near.sort((a, b) => b[1] - a[1]);
+    app.innerHTML = `<div class="prose fade-in"><h1>Not found</h1><p>Nothing here has the address <b>${esc(path.slice(0, 80))}</b>.</p>
+      <div id="nf-case"></div>
+      ${q ? `<p><a class="btn btn-primary" href="${esc(hashFor('search', { q }))}">Search for “${esc(q.slice(0, 60))}”</a></p>` : ''}
+      ${near.length ? `<h2>Similar pages</h2><ul>${near.slice(0, 5).map(([p]) => `<li><a href="${esc(p[1])}">${esc(p[2])}</a>: ${esc(p[3])}</li>`).join('')}</ul>` : ''}
+      <p><a href="#/pages">All pages</a> · <a href="#/">Home</a></p></div>`;
+    const m = /(\d{1,3})[^\d]{0,3}u\.?[^\d]?s\.?[^\d]{0,3}(\d{1,4})\b/i.exec(path);
+    if (m) caseNames().then(S => {
+      const cit = `${+m[1]} U.S. ${+m[2]}`, hits = S.cases.filter(c => c.cit === cit).slice(0, 3), el = document.getElementById('nf-case');
+      if (tk === routeToken && el && hits.length) el.innerHTML = `<p>${cit} is ${hits.map(c => `<a href="#/case/${esc(c.id)}">${esc(c.n)}</a>${c.y ? ` (${c.y})` : ''}`).join(' or ')}.</p>`;
+    }).catch(() => {});
   }
+
+  // the line under a printed page (styles-print.css): the name of the site, the address and the day
+  addEventListener('beforeprint', () => { app.dataset.print = `Lex Constitutio · ${location.origin}/${window.lcRoute()} · printed ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`; });
 
   function bindPager(fn) {
     app.querySelectorAll('.pager button[data-page]').forEach(b => b.addEventListener('click', () => { if (!b.disabled) fn(+b.dataset.page); }));
@@ -5659,6 +5682,7 @@
       case 'amici': case 'amicus': { const tk = routeToken; loadScriptOnce('app-amici.js').then(() => { if (tk === routeToken) window.LexAmici.view(seg, params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'emergency': { const tk = routeToken; loadScriptOnce('app-emergency.js').then(() => { if (tk === routeToken) window.LexEmergency.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'survival': { const tk = routeToken; loadScriptOnce('app-survival.js').then(() => { if (tk === routeToken) window.LexSurvival.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'compare': { const tk = routeToken; loadScriptOnce('app-compare.js').then(() => { if (tk === routeToken) window.LexCompare.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'forecasts': { const tk = routeToken; loadScriptOnce('app-forecasts.js').then(() => { if (tk === routeToken) window.LexForecasts.view(params); }).catch(e => { app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'justices': viewJustices(); break;
       case 'spotter': { const tk = routeToken; loadScriptOnce('app-issues.js').then(() => { if (tk === routeToken) window.LexIssues.view(); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
@@ -6038,7 +6062,7 @@
      was last refreshed; once a page has drawn its heading, a line naming that date goes under it, unless the heading already
      says when its data is from (the docket's "Updated", the overruled list's "Built" and the like). */
   {
-    const ASOF_ROUTE = { scotus: 'scotus', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled', survival: 'overruled',
+    const ASOF_ROUTE = { scotus: 'scotus', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled', survival: 'overruled', compare: 'scotus',
       circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', 'state-courts': 'state-courts', 'state-court': 'state-courts', doctrines: 'doctrines', doctrine: 'doctrines',
       search: 'articles', topics: 'articles', journals: 'articles', author: 'articles', impact: 'case_impact', statutes: 'statutes',
       issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch', spotter: 'doctrines' };
@@ -6066,7 +6090,7 @@
     new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(addAsof); } }).observe(app, { childList: true, subtree: true });
   }
   // helpers for the smart search (app-search.js)
-  window.LexCore = { articlesFor, casePart, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
+  window.LexCore = { articlesFor, casePart, caseShard, mountConnected, bulkUrl, caseNames, CORNER_NAMES, journalName: id => (journalById[id] || {}).name, journalAbbr: id => ABBR[id] || '', app, esc, fmt, hashFor, authorIndex, authorHref, articleHref, get articles() { return articles; }, articleSource, ensureArticles, topicById, runSearch, parseQuery, card, loadData, loadScriptOnce, courtSwitch, fmtDate, withData, scotusTabs, codeTabs, cornerTabs, learnTabs, articleTabs, toolTabs: active => menuTabs('tools', active), articleList: () => articles, follow: mountFollow };
   function syncNavCurrent(rawHash, navKey) {
     const h = (rawHash || '#/').replace(/&amp;/g, '&');
     const here = window.LexMenu?.SECTIONS.some(x => x.key === navKey) && LexMenu.menuAt(navKey, h)?.[1] || h;
