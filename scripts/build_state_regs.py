@@ -59,6 +59,9 @@ INFO = {
     'nd': {'state': 'North Dakota', 'name': 'North Dakota Administrative Code', 'cite': 'N.D. Admin. Code', 'sec': '§ ', 'ch': 'Chapter',
            'by': 'North Dakota Legislative Council', 'home': 'https://ndlegis.gov/agency-rules/north-dakota-administrative-code',
            'url': 'https://ndlegis.gov/information/acdata/pdf/{c}.pdf', 'short': 'NDAC', 'min': [1700, 10000]},
+    'mo': {'state': 'Missouri', 'name': 'Missouri Code of State Regulations', 'cite': 'Mo. Code Regs. Ann.', 'sec': '', 'ch': '',
+           'by': 'Missouri Secretary of State', 'home': 'https://www.sos.mo.gov/adrules/csr/csr',
+           'url': 'https://www.sos.mo.gov/adrules/csr/csr', 'short': 'CSR', 'min': [600, 5000]},
 }
 
 
@@ -1333,7 +1336,188 @@ def peace(c, codes):
     return '', [], secs
 
 
-WHOLE = {'nc': north, 'la': bayou}   # these read files that hold several of the reader's chapters
+# ---------------------------------------------------------------- Missouri: typeset PDFs, two columns, words broken at line ends
+MO_SEC = r'\d{1,3}\.\d{3}(?:\(\w+\))*'
+MO_LINK = re.compile(r'\b(\d{1,2} CSR \d+-\d+[A-Z]?\.\d+)(?!\d)|((?:[Ss]ections?|SECTIONS?|§+)\s+)(%s(?:(?:,? (?:and|or|to|through) |, ?|[–-])%s)*)' % (MO_SEC, MO_SEC))
+MO_MARK = (r'\(\d{1,3}\)', r'\([A-Z]{1,2}\)', r'\d{1,3}\.', r'[A-Z]{1,2}\.', r'\([IVX]+\)', r'\([a-z]{1,3}\)')
+
+
+def mo_links(t, codes):
+    res, at = [], 0
+    for m in MO_LINK.finditer(t):
+        if m.group(1):
+            res += [t[at:m.start()], ['@' + m.group(1), m.group(1)]]
+            at = m.end()
+            continue
+        for k in re.finditer(r'\d{1,3}\.\d{3}', m.group(3)):
+            to = codes.key(k.group(0))
+            if to:
+                b = m.start(3) + k.start()
+                res += [t[at:b], [to, k.group(0)]]
+                at = b + len(k.group(0))
+    return tidy([x for x in res + [t[at:]] if x])
+
+
+def mo_lines(path):
+    """The body's lines in reading order, column by column: [page, column, top, left, right, text, bold start, size, left margin];
+    tables and forms are [page, column, top, rows or 'fig']."""
+    import pymupdf
+    pymupdf.TOOLS.mupdf_display_errors(False)
+    res = []
+    for n, pg in enumerate(pymupdf.open(path)):
+        if n == 0 or n < 6 and len(re.findall(r'\.{4,}|(?:\. ){4,}', pg.get_text())) > 2:   # the title page and contents
+            continue
+        tables = []
+        if len(pg.get_drawings()) > 14:
+            tables = [t for t in pg.find_tables().tables if t.col_count > 1 and t.row_count > 1 and t.bbox[1] > 70]
+        out = [[n, 0, t.bbox[1], [r for r in ([squash(x or '') for x in row] for row in t.extract()) if any(r)], t.bbox[0]] for t in tables]
+        parts = []
+        for b in pg.get_text('dict')['blocks']:
+            if b['type'] == 1 and b['bbox'][2] - b['bbox'][0] > 100 and b['bbox'][3] - b['bbox'][1] > 60:
+                out.append([n, 0, b['bbox'][1], 'fig', b['bbox'][0]])
+            for l in b.get('lines', []):
+                x0, y0, x1, y1 = l['bbox']
+                if y0 < 72 or y1 > 752 or not ''.join(q['text'] for q in l['spans']).strip():
+                    continue
+                if any(t.bbox[0] - 2 < (x0 + x1) / 2 < t.bbox[2] + 2 and t.bbox[1] - 2 < (y0 + y1) / 2 < t.bbox[3] + 2 for t in tables):
+                    continue
+                parts.append([0, y1, x0, x1, l['spans']])
+        # two columns or, in older chapters, three: a column starts where many lines do
+        starts = Counter(round(p[2]) for p in parts)
+        edges = []
+        for x in sorted(starts):
+            if sum(starts[x + i] for i in range(4)) >= max(6, len(parts) * .09) and (not edges or x - edges[-1] > 120):
+                edges.append(x)
+        col = lambda x: max([i for i, e in enumerate(edges) if x >= e - 6], default=0)
+        for p in parts:
+            p[0] = col(p[2])
+        for o in out:
+            o[1] = col(o[4])
+            del o[4]
+        parts.sort(key=lambda p: (p[0], round(p[1]), p[2]))
+        rows = []
+        for k, y, x, x1, spans in parts:
+            if rows and rows[-1][0] == k and abs(rows[-1][1] - y) < 4:
+                rows[-1][4] += [None] + spans
+                rows[-1][3] = max(rows[-1][3], x1)
+            else:
+                rows.append([k, y, x, x1, list(spans)])
+        base = {}
+        for k in {q[0] for q in rows}:
+            xs = Counter(round(q[2]) for q in rows if q[0] == k)
+            base[k] = min((x for x, m in xs.items() if m >= 3), default=min(xs, default=0))
+        for k, y, x, x1, spans in rows:
+            t, bold, on, odd = '', 0, True, 0
+            for q in spans:
+                w = ' ' if q is None else q['text']
+                if q is not None and w.strip():
+                    if not (q['flags'] & 16 or 'Bold' in q['font']):
+                        on = False
+                    if not re.match('Demos|CG|Cg|Symbol|Times', q['font']):
+                        odd += len(w)
+                    if q['flags'] & 1 and t and re.fullmatch(r'\s*\w{1,3}\s*', w):
+                        w = ''.join(SUP.get(c, c) for c in w)
+                t += w
+                bold = len(t) if on else bold
+            if odd > len(t) / 2:   # a form or drawing the state set in other type
+                out.append([n, k, y, 'fig'])
+            else:
+                out.append([n, k, y, x, x1, re.sub(r'\xad$', '-', t.replace('\t', ' ').strip()).replace('\xad', ''), bold, next(q['size'] for q in spans if q and q['text'].strip()), base[k]])
+        res += sorted(out, key=lambda q: (q[1], q[2]))
+    return res
+
+
+def ozark(codes, listed, problems):
+    files, words = [], Counter()
+    for c, h, d, g in listed:
+        L = mo_lines(os.path.join(RAW, 'mo', 'ch', c + '.pdf'))
+        files.append((c, h, g, L))
+        for l in L:
+            if len(l) > 4:
+                words.update(re.findall(r'[A-Za-z]+(?:-[A-Za-z]+)*', re.sub(r'\S+-$', '', l[5])))
+
+    def join(a, b):
+        m, k = re.search(r'([A-Za-z]+(?:-[A-Za-z]+)*)-$', a), re.match(r'[A-Za-z]+', b)
+        if not m or not k or not k.group(0)[0].islower():
+            return a + ('' if re.search(r'[\w)][-–—/]$', a) else ' ') + b
+        one, two = m.group(1) + k.group(0), m.group(1) + '-' + k.group(0)
+        return (a if words[two] > words[one] else a[:-1]) + b
+
+    done = {}
+    for c, h, g, L in files:
+        secs, cur, into, last = [], None, None, None
+        for l in L:
+            if len(l) == 4:
+                if cur:
+                    if l[3] != 'fig':
+                        cur['b'] += [['row', r] for r in l[3]]
+                    elif not cur['b'] or cur['b'][-1] != ['fig']:
+                        cur['b'].append(['fig'])
+                    into = last = None
+                continue
+            n, k, y, x, x1, t, bold, size, base = l
+            m = re.match(r'(\d{1,2})\s*CSR\s*(\d+-\d+[A-Z]?\.\d+)[.:]?\s*(.*)', t) if bold > 8 else None
+            near = last and last[:2] == (n, k) and 0 <= y - last[2] < 1.75 * size
+            if m:
+                cur = section(f'{m.group(1)} CSR {m.group(2)}', '')
+                cur['h'], into, last = m.group(3), 'h', (n, k, y)
+                secs.append(cur)
+                continue
+            if not cur:
+                continue
+            old = isinstance(into, list)
+            turned = last and last[:2] != (n, k)
+            k2 = re.match(r'(AUTHORITY|\*? ?Original [Aa]uthority)\s*:\s*', t)
+            if into == 'h' and bold >= len(t) and near:
+                cur['h'] = join(cur['h'], t)
+            elif k2:
+                into = ['a' if t[0] == 'A' else 'x', t[k2.end():] if t[0] == 'A' else t.lstrip('* ')]
+                cur.setdefault('raw', []).append(into)
+            elif old and into[0] in 'ax' and (near or turned and not bold):
+                into[1] = join(into[1], t)
+            else:
+                at = next((i for i, q in enumerate(MO_MARK) if re.match(q + r'\s', t)), None)
+                full = old and re.search(r'[.:;?!—]["”)]?$|; (?:and|or)$', into[1])
+                if old and into[0] == 'p' and (near and x < base + 5 and not (at == 0 and full) or turned and x < base + 5 and not full):
+                    into[1] = join(into[1], t)
+                elif bold >= len(t) and at is None:
+                    if near and old and into[0] == 'h':
+                        into[1] = join(into[1], t)
+                    else:
+                        into = ['h', t]
+                        cur['b'].append(into)
+                else:
+                    into = ['p', t, at or 0]
+                    cur['b'].append(into)
+            last = (n, k, y)
+        for s in secs:
+            s['h'] = squash(s['h']).rstrip('.')
+            for k, t in s.pop('raw', []):
+                t = squash(t)
+                if k == 'a':
+                    e = re.search(r'\.\*?\s+(?=(?:This|Original|Emergency|Amended|Rescinded|Previously|Moved|Transferred|Formerly)\b)|$', t)
+                    s['a'] = mo_links(t[:e.start()].rstrip('*.'), codes)
+                    t = t[e.end():]
+                if t:
+                    s['x'].append(mo_links(t, codes))
+            s['b'] = [['p', mo_links(squash(b[1]), codes), b[2]] if b[0] == 'p' else ['h', squash(b[1])] if b[0] == 'h' else b for b in s['b']]
+            note = r'\((?:Rescinded|Moved|Transferred|Expired|Changed)\b[^)]*\)?$'
+            if re.search(note, s['h']) or len(s['b']) == 1 and s['b'][0][0] == 'p' and re.match(note, plain(s['b'][0][1])):
+                s['st'] = 'gone'
+        if not secs:
+            problems.append(f'{c}: no rules ({h})')
+            continue
+        key = secs[0]['n'].split('.')[0]
+        if any(s['n'].split('.')[0] != key for s in secs):
+            problems.append(f'{c}: more than one chapter')
+        if key in done:   # a long chapter in two files
+            done[key][5].extend(secs)
+        else:
+            done[key] = [key, h, '', g, [], secs]
+    return done.values()
+
+
+WHOLE = {'nc': north, 'la': bayou, 'mo': ozark}   # these read files that hold several of the reader's chapters
 PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace}
 
 

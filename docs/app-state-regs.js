@@ -33,6 +33,7 @@
   function sectionOf(st, q) {
     if (st === 'ky') { const m = /^\D*(\d{1,3})\s*(?:KAR|Ky\.?\s*Admin\.?\s*Regs?\.?)\s*(\d{1,3}):(\d{1,3})(E?)/i.exec(q); return m ? `${+m[1]} KAR ${+m[2]}:${m[3].padStart(3, '0')}${m[4].toUpperCase()}` : null; }
     if (st === 'nc') { const m = /^\D*(\d{1,2}[A-Z]?)\s*(?:NCAC|N\.?\s*C\.?\s*Admin\.?\s*Code)\s*(\d{1,2})([A-Z]?)\s*\.(\d{4})/i.exec(q); return m ? `${m[1].toUpperCase()} NCAC ${m[2].padStart(2, '0')}${m[3].toUpperCase()} .${m[4]}` : null; }
+    if (st === 'mo') { const m = /^\D*(\d{1,2})\s*(?:C\.?S\.?R\.?|,?\s*§)\s*(\d+)[-\u2013](\d+[A-Z]?\.\d+)/i.exec(q); return m ? `${m[1]} CSR ${m[2]}-${m[3].toUpperCase()}` : null; }
     if (st === 'la') { const m = /^\D*(\d{1,2})\s*[:,]\s*(?:pt\.\s*)?([IVXLC]+)[.,]\s*(?:§\s*)?(\d+[A-Z]?)/i.exec(q); return m ? `${m[1]}:${m[2].toUpperCase()}.${m[3].toUpperCase()}` : null; }
     const s = q.replace(/^[^0-9]*(?:§+\s*)?/, '').replace(/\(.*$/, '').trim().toUpperCase();
     if (st === 'sd') return /^\d+:\d+:\d+:\d+(\.\d+)*$/.test(s) ? s.replace(/^(\d):/, '0$1:') : null;
