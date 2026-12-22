@@ -49,6 +49,6 @@ assert.match(cgLink('16 Comp. Gen. 5', I.gao.volumes), /target="_blank"/);
 // directory: link-only agencies vs the GAO collection
 assert.match(dirRow(['ftc', 'Federal Trade Commission', 'Adjudicative opinions', 'https://www.ftc.gov/x', 'www.ftc.gov', 'link']), /Link only/);
 // agencies with a reader of their own lead to it
-for (const [id, at] of [['eoir', 'bia'], ['nlrb', 'nlrb'], ['mspb', 'mspb'], ['ptab', 'ptab'], ['oshrc', 'oshrc']]) assert.match(dirRow([id, 'Name', 'Cases', 'https://www.example.gov/x', 'www.example.gov', 'link']), new RegExp(`href="#/code/agency/${at}"`));
+for (const [id, at] of [['eoir', 'bia'], ['nlrb', 'nlrb'], ['mspb', 'mspb'], ['ptab', 'ptab'], ['oshrc', 'oshrc'], ['eab', 'eab']]) assert.match(dirRow([id, 'Name', 'Cases', 'https://www.example.gov/x', 'www.example.gov', 'link']), new RegExp(`href="#/code/agency/${at}"`));
 assert.match(dirRow(['gao', 'GAO', 'protests', 'https://www.gao.gov/legal', '', 'partial']), /href="#\/code\/agency">Decisions 1995 to 2008 here/);
 console.log('agency: all checks passed');

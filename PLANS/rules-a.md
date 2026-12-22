@@ -1,5 +1,11 @@
 # State court rules from Alabama through Missouri
 
+## Dec 22, 2026 · Illinois evidence
+
+The [Illinois Supreme Court index](https://www.illinoiscourts.gov/courts-supreme-court-illinois-rules-of-evidence/) links 61 adopted evidence rules. Rule 407 is reserved. Each record links to the court resource that redirects to the signed PDF on the court’s Azure storage. The court’s robots file permits the index and resource paths. The separate storage root returned HTTP 401 for robots.txt. The court-linked PDFs were publicly accessible without credentials. No restriction on reuse of judicial rules appeared on the index. Only promulgated rule text is included under the [government edicts doctrine](https://www.copyright.gov/comp3/chap300/ch300-copyrightable-authorship.pdf#page=37). Commentary, adoption histories, page labels and signatures are excluded.
+
+Run `python scripts/fetch_rules_a_il.py` before the common build with complete inputs. The adapter caches the court index and PDFs in data/raw/rules-a/il. A combined SHA-256 digest pins the sequence, links, titles and PDF hashes. Check the source and terms again before refreshing. All 61 headings matched after normalizing capitalization and quotation marks. The date marks the review snapshot. See the court PDFs for formatting and effective dates.
+
 ## Dec 18, 2026 · Minnesota import
 
 Minnesota’s 235 rules are built into the state reader. The four official Revisor PDFs passed checksum and count checks. The reader now includes 2,001 rule entries across seven states. Minnesota adds 87 civil, 37 criminal, 47 civil appellate and 64 evidence entries. Each links to the source PDF page. The four Python tests passed. Reviewed in the browser at desktop and phone width on Dec 18 (Claude).
@@ -34,5 +40,5 @@ The directory in data/rules-a-links.json records verified official publication o
 
 - [California](https://courts.ca.gov/about/terms-use), [Delaware](https://courts.delaware.gov/terms.aspx) and [Hawaii](https://portal.ehawaii.gov/page/terms-of-use/) are link-only because of restrictive or uncertain reuse terms.
 - Alaska rejected the request. Idaho, Louisiana, Michigan, Mississippi and Missouri returned 403. Automated collection stopped there. Connecticut had a TLS handshake failure. Arkansas and Indiana had certificate errors, so links are from public search results only. No certificate checks were disabled.
-- Alabama, Arizona, Florida, Georgia, Illinois, Maryland and Massachusetts have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Alabama, Arizona, Florida, Georgia, Maryland and Massachusetts have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
 - Colorado, Kansas and Kentucky still need a verified public rules index or alternative official source. The reviewed results included amendment notices, explanatory resources and third-party references.
