@@ -31,8 +31,8 @@ Search and assistant accuracy
    overruled law labelled, a plain "nothing on the site answers this").
 5. Assistant sources, second round: act and U.S. Code sections, agency guidance, and key passages completed to whole
    sentences from the opinion (only 340 are whole now; a clause cut from a sentence can say the opposite of the holding).
-6. "Why this result": which words matched and where, on tap.
-7. Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
+6. SHIPPED Dec 22, with subject words for cases (search by subject: 35% to 95% in the top five). "Why this result": which words matched and where, on tap.
+7. SHIPPED Dec 22 (`#/coverage`). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
 11. Notes of decisions by subsection for the most-cited sections.

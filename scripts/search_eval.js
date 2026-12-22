@@ -3,6 +3,7 @@
 
      node scripts/search_eval.js                 score the graded queries in scripts/search_eval_queries.json
      node scripts/search_eval.js -v              ... and print each query's top results
+     node scripts/search_eval.js --subjects      the place of the leading case for queries that name a subject (-v lists them)
      node scripts/search_eval.js --old FILE      ... and score another version of app-search.js the same way
      node scripts/search_eval.js --tune          look for better ranking weights (coordinate ascent; prints, changes nothing)
      node scripts/search_eval.js --check         check that the page and the builder split text into the same words
@@ -163,6 +164,17 @@ print(json.dumps([b.words(s) for s in json.load(sys.stdin)]))`], { input: JSON.s
     return;
   }
   if (val('--selftest')) return selftest(ctx, +val('--selftest'));
+  if (has('--subjects')) {   // the place of a leading case among the Supreme Court results, for queries that name a subject and no case
+    const qs = JSON.parse(fs.readFileSync(path.join(__dirname, 'search_eval_subjects.json'), 'utf8')).queries;
+    let rr = 0, s1 = 0, s5 = 0;
+    for (const Q of qs) {
+      const g = (await L.search(Q.q, {})).groups.case || [], at = g.findIndex(c => new RegExp(Q.want, 'i').test(c.title));
+      if (at >= 0) { rr += 1 / (at + 1); s1 += at === 0; s5 += at < 5; }
+      if (has('-v')) console.log(at < 0 ? 'MISS' : '#' + (at + 1) + '  ', Q.q, at === 0 ? '' : '-> ' + g.slice(0, 3).map(c => c.title.slice(0, 40)).join(' | '));
+    }
+    console.log(`subjects: ${qs.length} queries  MRR ${(rr / qs.length).toFixed(3)}  first ${(s1 / qs.length).toFixed(3)}  in the top five ${(s5 / qs.length).toFixed(3)}`);
+    return;
+  }
   const setFile = val('--set') || path.join(__dirname, 'search_eval_queries.json');
   const spec = JSON.parse(fs.readFileSync(path.resolve(setFile), 'utf8')).queries;
   const recs = allRecords(ctx), byType = {};
