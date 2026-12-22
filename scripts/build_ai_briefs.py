@@ -283,6 +283,13 @@ def publish():
         rv = b.get('review') or {}
         if rv.get('verdict') in ('ok', 'fix'):         # checked by a second model (scripts/review_ai_briefs.py)
             by_dec[str(y // 10 * 10)][cid].update(rv=rv['date'], rvby=rv['by'])
+    # The published files were corrected in place on Dec 22, 2026 (scripts/clean_ai_briefs.py) and the store is missing on the PC:
+    # publishing from a store that lacks live briefs would delete them, so stop instead.
+    live = {k for f in glob.glob(f'{OUT}/*.js') for k in re.findall(r'"([^"\s]+/[^"\s]+)":\{"', open(f, encoding='utf-8').read())}
+    gone = live - {k for r in by_dec.values() for k in r}
+    if gone and '--force' not in sys.argv:
+        print('NOT published: the store lacks', len(gone), 'of', len(live), 'live briefs (use --force to drop them)')
+        return
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(f'{OUT}/*.js'):
         os.remove(f)

@@ -40,6 +40,7 @@ import argparse, collections, copy, gzip, zlib, json, os, random, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_citator as bc  # noqa: E402  (sentence_at, classify, trim, clean)
+from treatment_aim import aimed  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 IX = os.path.join(ROOT, 'docs', 'data', 'circuit-index')
@@ -465,6 +466,7 @@ def build(args):
                 twin[i] = j
     vpath = os.path.join(RAW, 'llm_verdicts.json')
     verdicts = json.load(open(vpath, encoding='utf-8')) if os.path.exists(vpath) else {}
+    checked = json.load(open(os.path.join(ROOT, 'data', 'treatment_checked.json'), encoding='utf-8'))['pairs']   # signals read by hand
     cited = collections.defaultdict(dict)   # cited id -> citing id -> [depth, items]
     for r in read_cache():
         for cid, v in (r['m'] or {}).items():
@@ -514,7 +516,8 @@ def build(args):
                             and not bc.HYPO.search(sent[max(0, dm.start() - 100):dm.start()]):
                         cands.append({'vk': vk, 'case': e.get('n'), 'cite': e.get('c'), 'label': 'x', 'sent': sent, 'pos': pos})
                 v = verdicts.get(vk)
-                if v and v.get('ok'):          # confirmed by the local model (local_llm_ccit.py): a "possible" signal, never red
+                pair = checked.get(f'{cid}|{gid}')
+                if v and v.get('ok') and (aimed(e.get('n'), e.get('c'), sent, 'o' if v.get('t') in ('overruled', 'limited') else 'y') if pair is None else pair):          # confirmed by the local model (local_llm_ccit.py): a "possible" signal, never red
                     t = v.get('t')
                     st_a, lab_a = {'overruled': ('o', 'Possible overruling language'), 'limited': ('o', 'Possibly limited'),
                                    'questioned': ('y', 'Questioned'), 'declined': ('y', 'Declined to follow')}.get(t, (None, None))

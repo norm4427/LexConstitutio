@@ -37,7 +37,7 @@ def join(items):
     for how, runs, page in items:
         if how != 'row':
             runs = [(re.sub(r'_{4,}|\S+@\S+\.\w+', '', t.translate(CP1252)), i) for t, i in runs]   # rules, and counsel's e-mail addresses
-        if text([how, runs]) and not (len(its) < 4 and re.search(r'^571[-.]272|^Paper \d+$', text([how, runs])) and len(text([how, runs])) < 160):
+        if text([how, runs]) and not (len(its) < 4 and re.search(r'571[-.]272|^Paper \d+$', text([how, runs])) and len(text([how, runs])) < 160):
             its.append([how, runs, page])
     judges = next((i for i, x in enumerate(its[:22]) if re.match(r'Before:? ', text(x))), None)
     start = 0
@@ -90,7 +90,7 @@ def entries():
         head = li.xpath('preceding::*[self::h2 or self::h3 or self::h4 or self::h5][1]')
         kind = squash(head[0].text_content()) if head else ''
         t = squash(li.text_content().replace('\xa0', ' '))
-        url = urllib.parse.urljoin(SITE, li.xpath('.//a[contains(@href, ".pdf")]/@href')[0].strip())
+        url = urllib.parse.urljoin(SITE, li.xpath('.//a[contains(@href, ".pdf")]/@href')[0].strip()).split('?')[0]
         front = t.split('[')[0]
         no = re.search(r'(' + AIA + r')|Int\. ?(\d{3},(?:\d{3}|[A-Z]{3}))|(?<![\d-])((?:19|20)?\d\d-\d{4,6})', front)
         paper = re.search(r'Papers? (?:No\. )?(\d+)', front)
