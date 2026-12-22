@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la [--refresh]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd [--refresh]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -19,6 +19,8 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
       subchapters. The host has no robots.txt.
   la  www.doa.la.gov/doa/osr/louisiana-administrative-code/, then the Word files listed there, one for each title or range
       of parts. The host has no robots.txt.
+  nd  ndlegis.gov/agency-rules/north-dakota-administrative-code (one page lists every chapter), then the PDF of each chapter.
+      robots.txt closes site administration and search only.
 
 One request a second to each site. Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
@@ -285,7 +287,29 @@ def la():
     save('la', rows)
 
 
+def nd():
+    host = 'https://ndlegis.gov'
+    t = get(host + '/prod/agency-rules/north-dakota-administrative-code/', os.path.join(RAW, 'nd', 'index.html'), REFRESH).decode('utf-8', 'replace')
+    rows, bad, title, art = [], [], '', ''
+    for m in re.finditer(r'<h2>(Title .*?)</h2>|<h3>(Article .*?)</h3>|<a href="/information/acdata/pdf/([\d.]+-[\d.]+-[\d.]+)\.pdf">[^<]*</a></td>\s*<td>(.*?)</td>', t, re.S):
+        if m.group(1):
+            title, art = re.sub(r'^Title (\S+) - ', r'Title \1: ', text(m.group(1))), ''
+        elif m.group(2):
+            art = text(m.group(2)).split(' - ', 1)[-1]
+        else:
+            c = m.group(3)
+            d = get(f'{host}/information/acdata/pdf/{c}.pdf', os.path.join(RAW, 'nd', 'ch', c + '.pdf'), REFRESH)
+            if not d or d[:4] != b'%PDF':
+                bad.append(c)
+                continue
+            rows.append([c, text(m.group(4)), '', title + (': ' + art if art else '')])
+            if len(rows) % 100 == 0:
+                print('nd', len(rows), flush=True)
+    print('nd', len(rows), 'chapters; no PDF for', bad, flush=True)
+    save('nd', rows)
+
+
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd}[st]()

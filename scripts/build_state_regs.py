@@ -56,6 +56,9 @@ INFO = {
     'la': {'state': 'Louisiana', 'name': 'Louisiana Administrative Code', 'cite': 'La. Admin. Code', 'sec': '', 'ch': 'Chapter',
            'by': 'Louisiana Office of the State Register', 'home': 'https://www.doa.la.gov/doa/osr/louisiana-administrative-code/',
            'url': 'https://www.doa.la.gov/doa/osr/louisiana-administrative-code/', 'short': 'LAC', 'min': [3000, 22000]},
+    'nd': {'state': 'North Dakota', 'name': 'North Dakota Administrative Code', 'cite': 'N.D. Admin. Code', 'sec': '§ ', 'ch': 'Chapter',
+           'by': 'North Dakota Legislative Council', 'home': 'https://ndlegis.gov/agency-rules/north-dakota-administrative-code',
+           'url': 'https://ndlegis.gov/information/acdata/pdf/{c}.pdf', 'short': 'NDAC', 'min': [1700, 10000]},
 }
 
 
@@ -1191,8 +1194,147 @@ def bayou(codes, listed, problems):
             yield c
 
 
+# ---------------------------------------------------------------- North Dakota: one PDF a chapter, bold section headings, ruled tables
+_N = r'\d+(?:\.\d+)?'
+ND_LINK = re.compile(r'(?<![\d.-])(%s(?:-%s){3})(?![\d-])|(?<![\d.-])(%s(?:-%s){2})(?![\d-])|\b(NDCC|N\.D\.C\.C\.|Century\s+Code)|\b(Administrative\s+Code|U\.S\.C|CFR|Session\s+Laws)' % ((_N,) * 4))
+ND_MARK = (r'\d{1,3}\.', r'[a-z]{1,2}\.', r'\(\d{1,3}\)', r'\([a-z]{1,4}\)', r'\[\d{1,3}\]', r'\[[a-z]{1,4}\]')
+
+
+def nd_links(t, codes):
+    """"75-02-01-05" is a rule; "43-01-10" is a statute where the Century Code was named before it."""
+    res, at, code = [], 0, False
+    for m in ND_LINK.finditer(t):
+        if m.group(3) or m.group(4):
+            code = bool(m.group(3))
+            continue
+        to = '@' + m.group(1) if m.group(1) else codes.key(m.group(2)) if code and not re.search(r'(?:chapters?|articles?)\s+$', t[:m.start()]) else None
+        if to:
+            res += [t[at:m.start()], [to, m.group(0)]]
+            at = m.end()
+    return tidy([x for x in res + [t[at:]] if x])
+
+
+def nd_lines(path):
+    """The PDF's lines in reading order: [page, top, left, text, length of the bold start], and tables as [page, top, rows]."""
+    import pymupdf
+    pymupdf.TOOLS.mupdf_display_errors(False)
+    res = []
+    for n, pg in enumerate(pymupdf.open(path)):
+        tables = [t for t in pg.find_tables().tables if t.col_count > 1] if len(pg.get_drawings()) > 3 else []
+        out = [[n, t.bbox[1], [r for r in ([squash(x or '') for x in row] for row in t.extract()) if any(r)]] for t in tables]
+        parts = []
+        for b in pg.get_text('dict')['blocks']:
+            if b['type'] == 1 and b['bbox'][2] - b['bbox'][0] > 60:
+                out.append([n, b['bbox'][1], 'fig'])
+            for l in b.get('lines', []):
+                x0, y0, x1, y1 = l['bbox']
+                if any(t.bbox[0] - 2 < (x0 + x1) / 2 < t.bbox[2] + 2 and t.bbox[1] - 2 < (y0 + y1) / 2 < t.bbox[3] + 2 for t in tables):
+                    continue
+                parts.append([y1, x0, l['spans'], x1])
+        parts.sort(key=lambda p: (round(p[0]), p[1]))
+        rows = []
+        for y, x, spans, x1 in parts:
+            if not ''.join(q['text'] for q in spans).strip():
+                continue
+            if rows and abs(rows[-1][0] - y) < 4:
+                rows[-1][2] += [None] + spans
+            else:
+                rows.append([y, x, list(spans)])
+        for y, x, spans in rows:
+            t, bold, on = '', 0, True
+            for q in spans:
+                w = ' ' if q is None else q['text']
+                if q is not None and w.strip() and not (q['flags'] & 16 or 'Bold' in q['font']):
+                    on = False
+                if q is not None and q['flags'] & 1 and re.fullmatch(r'\s*\w{1,3}\s*', w) and t:
+                    w = ''.join(SUP.get(k, k) for k in w)
+                t += w
+                bold = len(t) if on else bold
+            if y > 735 and re.fullmatch(r'\s*\d{1,3}\s*', t):
+                continue
+            out.append([n, y, x, t.rstrip(), bold])
+        res += sorted(out, key=lambda r: r[1])
+    return res
+
+
+def peace(c, codes):
+    head = re.compile(r'(%s(?:\.\d+)?)\.\s*' % (re.escape(c) + '-' + _N))
+    secs, cur, last, left, deep, into = [], None, None, 0, [], None
+    for l in nd_lines(os.path.join(RAW, 'nd', 'ch', c + '.pdf')):
+        if len(l) == 3:
+            if cur:
+                cur['b'] += [['fig']] if l[2] == 'fig' else [['row', r] for r in l[2]]
+                last = into = None
+            continue
+        n, y, x, t, bold = l
+        m = head.match(t) if bold > 8 else None
+        if m:
+            cur = section(m.group(1), '')
+            secs.append(cur)
+            cur['h'], rest, last, deep = t[m.end():bold], t[bold:].strip(), (n, y), []
+            into = 'h' if bold >= len(t) else None
+            if rest:
+                cur['b'].append(['p', rest, 0])
+                into = cur['b'][-1]
+            continue
+        if not cur:
+            continue
+        near = last and (n == last[0] and y - last[1] < 16.5)
+        turned = last and n == last[0] + 1
+        k = re.match(r'(History|General\s+Authority|Law\s+Implemented)\s*:\s*', t) if bold else None
+        if k:
+            into = ['a', ''] if k.group(1)[0] == 'G' else ['x', '']
+            into[1] = t[k.end():] if into[0] == 'a' else t
+            cur.setdefault('raw', []).append(into)
+        elif into == 'h' and near and bold >= len(t):
+            cur['h'] += ' ' + t
+        elif isinstance(into, list) and into[0] in 'ax' and (near or turned and not bold):
+            into[1] += ' ' + t
+        else:
+            t = t.strip()
+            at = next((i for i, r in enumerate(ND_MARK) if re.match(r + r'\s', t)), None)
+            if at == 1 and re.match(r'[ivx]{2}\.', t):
+                at = 3
+            old = isinstance(into, list) and into[0] == 'p'
+            full = old and re.search(r'[.:;?!]["”)]?$|; (?:and|or)$', into[1])
+            if old and (near and (at is None or x < left - 3 or not full) or turned and not full and at is None):
+                into[1] += ('' if re.search(r'\w-$', into[1]) and t[:1].islower() else ' ') + t
+            elif bold >= len(t) and x > 90 and at is None:
+                into = ['h', t] if not (near and isinstance(into, list) and into[0] == 'h') else into
+                if cur['b'] and cur['b'][-1] is into:
+                    into[1] += ' ' + t
+                else:
+                    cur['b'].append(into)
+            else:
+                if at is not None:
+                    deep = [d for d in deep if d[0] < x - 3] + [(x, at + 1)]
+                    d = at + 1
+                else:
+                    d = max([q[1] for q in deep if q[0] < x - 3], default=0) if x > 78 else 0
+                into = ['p', t, d]
+                cur['b'].append(into)
+                left = x
+        last = (n, y)
+    for s in secs:
+        s['h'] = squash(s['h']).rstrip('.')
+        for k, t in s.pop('raw', []):
+            if k == 'a':
+                s['a'] = tidy(s['a'] + (['; '] if s['a'] else []) + nd_links('NDCC ' + squash(t) if not t.startswith('NDCC') else squash(t), codes))
+            elif squash(t).split(':', 1)[-1].strip():
+                s['x'].append(nd_links(squash(t), codes))
+        words = ' '.join(b[1] for b in s['b'] if b[0] == 'p')
+        s['b'] = [['p', nd_links(squash(b[1]), codes), b[2]] if b[0] == 'p' else ['h', squash(b[1])] if b[0] == 'h' else b for b in s['b']]
+        if len(words) < 200 and re.match(r'\[?(Repealed|Reserved|Transferred|Superseded|Expired)\b', words or s['h'].split('. ')[-1]):
+            s['st'] = 'gone'
+    if not secs:   # a chapter repealed as a whole keeps the note that says so
+        t = squash(' '.join(l[3] for l in nd_lines(os.path.join(RAW, 'nd', 'ch', c + '.pdf')) if len(l) == 5))
+        m = re.search(r'\[(?:Repealed|Reserved|Transferred|Superseded|Expired)\b[^\[\]]{8,}\].*', t)
+        return '', [['p', nd_links(m.group(0), codes), 0]] if m else [], []
+    return '', [], secs
+
+
 WHOLE = {'nc': north, 'la': bayou}   # these read files that hold several of the reader's chapters
-PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky}
+PARSE = {'nv': nevada, 'mn': minnesota, 'sd': dakota, 'sc': carolina, 'ia': iowa, 'ky': kentucky, 'nd': peace}
 
 
 # ---------------------------------------------------------------- shared output
@@ -1231,7 +1373,7 @@ def build(st):
         listed = []
     for c, h, d, g in listed:
         p = os.path.join(RAW, st, 'ch', c.replace(':', '-'))
-        if st != 'ky' and not any(os.path.exists(p + x) and os.path.getsize(p + x) > 200 for x in ('.html', '.docx', '.00.docx')):
+        if st != 'ky' and not any(os.path.exists(p + x) and os.path.getsize(p + x) > 200 for x in ('.html', '.docx', '.00.docx', '.pdf')):
             problems.append(f'{c}: no page')
             continue
         title, pre, secs = PARSE[st](c, codes)

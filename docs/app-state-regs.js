@@ -28,7 +28,7 @@
 
   // which chapter a section number belongs to, for "go to a citation"
   const CHAPTER = { nv: s => s.split('.')[0], mn: s => s.split('.')[0], sc: s => s.split('-')[0], sd: s => s.split(':').slice(0, 3).join(':'),
-    ia: s => s.replace(/\.[^.]*$/, ''), ky: s => s.split(':')[0] };
+    ia: s => s.replace(/\.[^.]*$/, ''), ky: s => s.split(':')[0], nd: s => s.replace(/-[^-]*$/, '') };
   const own = (st, [s, c]) => href(st, c || CHAPTER[st](s), s);
   function sectionOf(st, q) {
     if (st === 'ky') { const m = /^\D*(\d{1,3})\s*(?:KAR|Ky\.?\s*Admin\.?\s*Regs?\.?)\s*(\d{1,3}):(\d{1,3})(E?)/i.exec(q); return m ? `${+m[1]} KAR ${+m[2]}:${m[3].padStart(3, '0')}${m[4].toUpperCase()}` : null; }
@@ -37,6 +37,7 @@
     const s = q.replace(/^[^0-9]*(?:§+\s*)?/, '').replace(/\(.*$/, '').trim().toUpperCase();
     if (st === 'sd') return /^\d+:\d+:\d+:\d+(\.\d+)*$/.test(s) ? s.replace(/^(\d):/, '0$1:') : null;
     if (st === 'ia') { const t = s.replace(/[\u2013\u2014]/, '-'); return /^\d+-\d+[A-Z]?\.\d+[A-Z]*$/.test(t) ? t : null; }
+    if (st === 'nd') { const t = s.replace(/[\u2013\u2014]/g, '-').replace(/\.$/, ''); return /^\d+(\.\d+)?(-\d+(\.\d+)?){3}$/.test(t) ? t : null; }
     if (st === 'sc') return /^\d+-\d+[0-9A-Z.-]*$/.test(s) ? s : null;
     return /^\d+[A-Z]*\.\d+[A-Z]?$/.test(s) ? s : null;
   }

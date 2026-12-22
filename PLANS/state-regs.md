@@ -24,3 +24,5 @@ North Carolina (Dec 22): one page a chapter with Word's paragraph styles as clas
 Louisiana (Dec 22): 153 Word files, one for each title or range of parts, with a named style for every kind of paragraph. The reader's chapter is title, part and chapter (33:III.5). Where a file repeats its title page without naming the part, the table of contents does. Checked: every part in the tables of contents was found.
 
 These two read files that hold several chapters (WHOLE in build_state_regs.py), and their links carry the chapter, since it can't be told from the number.
+
+North Dakota (Dec 22): one PDF a chapter, read with PyMuPDF: bold lines that start with the chapter's number are the sections, ruled tables become rows. Checked against each chapter's own contents list. A chapter repealed as a whole keeps only its note.
