@@ -1,0 +1,42 @@
+# Decisions of the New York State Tax Appeals Tribunal (#/code/state-agency/nytax): the Tribunal's lists and PDFs from
+# www.dta.ny.gov, then the reader files to R2 (bucket "opinions", agency/nytax/). Weekly, or by hand.
+name: New York tax appeals
+on:
+  schedule:
+    - cron: '10 12 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ny-tax-appeals
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\n/docs/data/scotus.js", sparse-checkout-cone-mode: false, filter: 'blob:none'}
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/raw/agency/nytax
+          key: nytax-${{ github.run_id }}
+          restore-keys: nytax-
+      - name: Download
+        run: |
+          sudo apt-get update -q && sudo apt-get install -q -y poppler-utils
+          pip install -q lxml boto3
+          python -u scripts/ny_tax_appeals.py --fetch
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data/raw/agency/nytax
+          key: nytax-${{ github.run_id }}
+      - name: Build
+        run: python -u scripts/ny_tax_appeals.py
+      - name: Upload
+        run: python -u scripts/ny_tax_appeals.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
