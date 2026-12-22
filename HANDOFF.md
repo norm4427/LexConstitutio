@@ -65,8 +65,8 @@ Open, needs the PC:
   then ("1875 art. 4, § 28"); a state provision cited right after the U.S. Constitution is kept.
 - The 45 intermediate appeals courts are built the same way: about 480,000 constitutional decisions in all, of 5.4 million read.
   Not in CourtListener's bulk files or left out on purpose: trial courts and North Dakota's Court of Appeals.
-- The constitution pages of all 50 states list the high court's decisions on each section: 79,932 decisions, 126,943 section
-  citations, 7,854 sections (`build_state_const_cites.py`; lists in `site-data/state-const/`, on R2). Texas and Oklahoma count
+- The constitution pages of all 50 states list the high court's decisions on each section: 79,652 decisions, 122,944 section
+  citations, 7,850 sections (`build_state_const_cites.py`; lists in `site-data/state-const/`, on R2). Texas and Oklahoma count
   both high courts. Sections renumbered or rewritten since are cut at that year (`CUTS`, `KEY_CUTS`, `key-since.json`).
 - Kansas's Bill of Rights and Maryland's Declaration of Rights were missing from the reader; `cons_rights.py` adds them. Run its
   workflow again whenever the PC rebuilds Kansas's or Maryland's constitution.

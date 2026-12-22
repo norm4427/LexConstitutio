@@ -101,14 +101,17 @@ def foreign_rx(st):
     if st not in _FOR:
         c = sc.STATES[st]
         nm = '|'.join(re.escape(n) for n in sorted(NAMES, key=len, reverse=True) if n != c['name'])
-        ab = alt([a for a in ABBR if a != c['bb']])
+        ab = alt([a for a in ABBR if a != c['bb'].replace(' ', '') and a not in {'ca': ('Calif.',), 'or': ('Ore.',)}.get(st, ())])
         _FOR[st] = re.compile(rf"\b(?:{nm}|{ab}|{FED})(?:'s|’s)? ?(?:[Cc]onst(?:itution(?:al)?)?\b|CONST(?:ITUTION)?\b|Bill of Rights|Declaration of Rights)"
                                rf"|\b[Cc]onstitution of (?:the )?(?:State of |Commonwealth of )?(?:{nm}|\w{{1,3}}nited S\w+|U\. ?S\.)")
     return _FOR[st]
 
 
 def own_rx(st):
-    return sc.RX_STCONST[st]
+    return RX_CALIF if st == 'ca' else sc.RX_STCONST[st]
+
+
+RX_CALIF = re.compile(sc.RX_STCONST['ca'].pattern + r'|\bCalif\. ?Const\b\.?', sc.RX_STCONST['ca'].flags)
 
 
 ROM = {sc.to_roman(i): i for i in range(1, 60)}
@@ -430,8 +433,9 @@ def scan_case(st, ops, date, keys):
                     continue
                 if date < start_date(st, k, bool(y)):
                     continue
-                g = got.setdefault(k, [0, 0, None])
+                g = got.setdefault(k, [0, 0, None, False])
                 g[0] += 1
+                g[3] = g[3] or not sc.recital(t, a, b)
                 g[1] |= bit
                 # the lead opinion's first full sentence on it, else the first passage there is
                 if g[2] is None or bit == 1 and g[2][0] != 1 or len(g[2][1]) < 90 and (bit == g[2][0]):
@@ -441,7 +445,8 @@ def scan_case(st, ops, date, keys):
         for i, t in enumerate(paras):
             for k, n in short_count(st, t, [k for k in got if got[k][1] & bit], spans[i]).items():
                 got[k][0] += n
-    return {k: [v[0], v[1], v[2][1]] for k, v in got.items()}
+    # "We have jurisdiction under art. V, § 3", "assigned by the Chief Justice pursuant to art. VI, § 6": a formula, not a decision on it
+    return {k: [v[0], v[1], v[2][1]] for k, v in got.items() if v[3] or v[0] > 2}
 
 
 # ---------------------------------------------------------------- files

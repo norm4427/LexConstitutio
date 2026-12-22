@@ -1,1 +1,0 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/VI-11"]=[["2176266","1995-08-29","Security National Bank, Edgeley v. Wald","536 N.W.2d 924",2,3,20,"A retired justice may be designated as a surrogate judge and may sit on the supreme Court only as provided by the Constitution. N.D. Const. Art. 6, § 11:"]];

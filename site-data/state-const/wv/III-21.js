@@ -1,1 +1,0 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/III-21"]=[["9514088","2024-06-07","State of West Virginia v. Bradley Rohrbaugh","",1,1,0,"2 Article III, section 21 of the West Virginia Constitution provides that women are eligible for criminal jury service."]];

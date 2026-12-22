@@ -1,1 +1,0 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/IV-8"]=[["2046575","2000-09-21","State Ex Rel. Heitkamp v. Family Life Services, Inc.","2000 ND 166",1,1,16,"[¶ 4] The trial court had jurisdiction under N.D. Const. art. IV, § 8, and N.D.C.C. §§ 27-05-06, 10-26-07, 10-26-10, and 13-07-07."]];

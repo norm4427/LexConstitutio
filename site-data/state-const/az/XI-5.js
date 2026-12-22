@@ -1,1 +1,0 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XI-5"]=[["1201338","1987-03-19","State v. Dixon","153 Ariz. 151",2,1,8,"A.R.S. §§ 13-604(G), -604.02(A), -708. We have jurisdiction pursuant to Ariz. Const. art. XI, § 5(3) and A.R.S. §§ 13-4031, -4033, -4035."]];
