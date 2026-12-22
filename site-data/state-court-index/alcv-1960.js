@@ -1,0 +1,1 @@
+window.STATE_IX=window.STATE_IX||{};window.STATE_IX["alcv-1960"]=[{"i":"3221185","n":"Lloyd v. State","c":"45 Ala. App. 178","d":"1969-11-04","no":"6 Div. 64.","a":"","op":["majority"],"k":["am5"],"sc":["1965/759","1963/62","scdb/1937-168","1966/251","1959/50"]}];

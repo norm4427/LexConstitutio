@@ -7,7 +7,7 @@
    "files": 256,
    "records": 29392,
    "address": "data/case/",
-   "bytes": 8093007
+   "bytes": 8093110
   },
   {
    "name": "casex",
@@ -114,7 +114,7 @@
    "files": 7977,
    "records": 248326,
    "address": "data/sx/",
-   "bytes": 60001553
+   "bytes": 60000531
   },
   {
    "name": "article-words",
@@ -212,7 +212,7 @@
   {
    "name": "site/state-court-index",
    "what": "Files served from storage: state-court-index",
-   "files": 1012,
+   "files": 1343,
    "address": "https://opinions.lexconstitutio.com/site/state-court-index/"
   }
  ]
