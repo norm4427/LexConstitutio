@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["kp"]="0kp 2j,21,22,239,29,2a,3c,3de,5h 2,3ngbala,3q 2,3rt,2b 4,3e,2c,3c,3d,2d 6,3es,2e 2,32005 2,66,513,399,3re,4s 6,3w,2f r,3f 4,2g,3m,2h 3,2i 3,3c,3s 2,3x 4,4tv,2j 9,2ka,2l,3a 4,4s,3i,3u,2m 6,30000170,3g 87,3o,4defendants,2n e,3ds,3v,4s,3w,3x,2obari 5,3di a,3n,3p,3rlor p,3tun,3w,4n,2pb 3,3wn,2rl 3,2s h,3c,2u,2vb 4,2x 2,3s";

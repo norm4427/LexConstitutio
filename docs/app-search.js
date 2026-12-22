@@ -940,41 +940,70 @@
       if (asof && meta.built) asof.textContent = 'Opinion index updated ' + core().fmtDate(meta.built);
     }).catch(() => {});
     let checked = 0, matched = 0, failed = 0, hits;
-    // Terms and connectors (app-boolean.js): rank on the words the expression needs, then check each opinion against all of it.
-    let tc = null, sq = q;
+    const s1 = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
+    // Terms and connectors (app-boolean.js): the index says which opinions can match, then each one is read against all of it.
+    let ast = null, sq = q, all = false, weak = '';
     if (q && window.LexBool && LexBool.detect(q)) {
       try {
-        const ast = LexBool.parse(q);
+        ast = LexBool.parse(q);
         sq = LexBool.retrieval(ast);
         if (!sq) throw Error('Include at least one word to look for outside NOT.');
-        tc = { ast, keep: d => LexBool.match(ast, d, filters), note: 'Terms and connectors: ' + LexBool.explain(ast) + '. ' };
       } catch (e) { status.textContent = e.message; return; }
     }
     const error = e => { status.textContent = /https?:\/\/|Failed to fetch|NetworkError|load/i.test(e.message) ? 'The opinion text couldn’t load. Try searching again.' : e.message; };
+    function say() {
+      const lost = failed ? ` ${fmt(failed)} could not be loaded.` : '';
+      if (!all) {
+        status.textContent = (ast ? 'Terms and connectors: ' + LexBool.explain(ast) + '. ' : '') + (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
+          ` in ${s1(checked - failed, 'ranked opinion')} checked.` + lost + weak + (hits.fixed ? ' Searched for ' + Object.values(hits.fixed).join(', ') + '.' : '');
+        return;
+      }
+      const left = hits.left();
+      const found = hits.exact ? `${s1(hits.n, 'opinion')} match${hits.n === 1 ? 'es' : ''}.` : !left ? `${matched ? s1(matched, 'opinion') + ' match' + (matched === 1 ? 'es' : '') : 'No opinion matches'}. Every one of the ${fmt(hits.n)} that could match was read.`
+        : `${fmt(matched)} match${matched === 1 ? '' : 'es'} in the first ${fmt(checked)} opinions read, of ${fmt(hits.n)} that could match.`;
+      status.innerHTML = `<b>${found}</b> <span class="sx-tc">${esc(LexBool.explain(ast))}</span>${esc(lost)}${hits.note ? ' ' + esc(hits.note) : ''}`;
+    }
+    const seenAll = root.querySelector('[data-all]');
     async function show(batch) {
       if (!root.isConnected) return;
       checked += batch.length;
-      await text.snippets(batch, sq, { n: batch.length, fixed: hits.fixed, filters, keep: tc && tc.keep });
+      await text.snippets(batch, sq, { n: batch.length, fixed: hits.fixed, filters, bool: ast });
       if (!root.isConnected) return;
       failed += batch.failed || 0;
       matched += batch.length;
       root.querySelector('ul').insertAdjacentHTML('beforeend', batch.map(c => row(c, R.ws)).join(''));
-      const hasMore = !!hits.more?.();
-      status.textContent = (tc ? tc.note : '') + (matched ? `${fmt(matched)} match${matched === 1 ? '' : 'es'}` : 'No verified matches') +
-        ` in ${fmt(checked - failed)} ranked opinion${checked - failed === 1 ? '' : 's'} checked.` + (failed ? ` ${fmt(failed)} could not be loaded.` : '') +
-        (hits.fixed ? ' Searched for ' + Object.values(hits.fixed).join(', ') + '.' : '');
+      const hasMore = !!hits.more?.(), left = all && hasMore ? hits.left() : 0;
+      say();
       more.hidden = !hasMore;
       more.disabled = false;
+      if (all) more.textContent = hits.exact ? 'Show more' : 'Read more opinions';
+      seenAll.hidden = !(left > 24 && left <= 600 && !hits.exact);
+      seenAll.textContent = `Read all ${fmt(left)} left`;
+      seenAll.disabled = false;
     }
-    more.onclick = async () => {
-      more.disabled = true;
-      status.textContent = 'Checking more opinions…';
-      try { await show(await hits.next()); } catch (e) { error(e); }
-    };
+    // reading goes on until a screenful of matches turns up, or a hundred more opinions have been read
+    async function some(upTo) {
+      more.disabled = seenAll.disabled = true;
+      const m0 = matched, c0 = checked;
+      do {
+        status.textContent = all ? `Reading opinions: ${fmt(checked)} of ${fmt(hits.n)}, ${fmt(matched)} match${matched === 1 ? '' : 'es'} so far…` : 'Checking more opinions…';
+        await show(await hits.next());
+        more.disabled = seenAll.disabled = true;
+      } while (root.isConnected && all && hits.more() && (upTo || matched - m0 < 10 && checked - c0 < 96));
+      more.disabled = seenAll.disabled = false;
+    }
+    more.onclick = () => some(false).catch(error);
+    seenAll.onclick = () => some(true).catch(error);
     if (!q) { status.textContent = 'Enter words or a phrase to search opinion text and footnotes.'; return; }
     try {
-      hits = await text.search(sq, { limit: tc ? 24 : 12, alts: tc ? [] : R.ws, filters });
+      if (ast) {
+        hits = await text.bool(ast, { limit: 24, filters });
+        if (hits.list) all = true;
+        else weak = ` ${hits.common.length === 1 ? `“${hits.common[0].replace(/"/g, '')}” is` : hits.common.map(w => `“${w.replace(/"/g, '')}”`).join(' and ') + ' are'} in too many opinions to list them all, so a match can be missed. Add a less common word to search every opinion.`;
+      }
+      if (!all) hits = await text.search(sq, { limit: ast ? 24 : 12, alts: ast ? [] : R.ws, filters });
       await show(hits.list);
+      if (all && hits.more() && matched < 10) await some(false);
     } catch (e) { error(e); }
   }
   function renderView(q, type, R, params) {
@@ -989,10 +1018,20 @@
       // an everyday question opens with its doctrine and leading cases, unless the search names one record outright
       const start = R.plain && !(R.best && (R.best.key || R.best.whole) && !START_OVER.has(R.best.type)) ? R.plain : null;
       if (start && R.best && START_OVER.has(R.best.type)) R.best = null;
-      if (R.best) body += bestCard(R);
-      if (start) body += window.LexPlain.card(start);
+      // a search written with connectors is a search of the opinions' text: say how it was read, and put those results first
+      let tc = null, tcBad = '';
+      if (window.LexBool && LexBool.strong(q)) try { tc = LexBool.parse(q); } catch (e) { tcBad = e.message; }
+      if (tc || tcBad) {
+        body += `<section class="sx-best sx-tcard" aria-label="Terms and connectors"><span class="sx-ic sx-big sx-mention">${TYPES.mention.icon}</span>
+          <div class="sx-bt"><div class="sx-bk">Terms and connectors</div><h2>${tc ? esc(LexBool.explain(tc)) : esc(tcBad)}</h2>
+          <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${href(q, 'mention')}">Search the opinions →</a></div></div></section>`;
+        if ((R.groups.mention || []).length) body += group('mention', R, q, R.groups.mention, counts.mention);
+      } else {
+        if (R.best) body += bestCard(R);
+        if (start) body += window.LexPlain.card(start);
+      }
       for (const t of ORDER) {
-        if (!counts[t]) continue;
+        if (!counts[t] || (tc || tcBad) && t === 'mention') continue;
         // under a "Start here" card, leave out records that only share a stray word with the question
         const list = (R.groups[t] || []).filter(c => c !== R.best && !(start && !TEXT.has(t) && c.score < 6));
         if (!list.length) continue;
@@ -1002,8 +1041,8 @@
     } else if (type === 'mention') {
       body = `<section aria-label="Opinion results" class="sx-group" data-sx-group="mention">
         <p role="status">Checking opinion text…</p>
-        <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button>
-        <p class="sx-op-source">Ranked results may omit cases for common terms. Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.</p>
+        <ul class="sx-list sx-full"></ul><button class="btn btn-ghost btn-sm" type="button" hidden>Check more opinions</button> <button class="btn btn-ghost btn-sm" type="button" data-all hidden></button>
+        <p class="sx-op-source">${q && window.LexBool && LexBool.detect(q) ? '' : 'Ranked results may omit cases for common terms. '}Text from Harvard’s Caselaw Access Project, the Supreme Court and CourtListener. Case and authorship data from the Supreme Court Database and Oyez.</p>
         </section>`;
     } else if (type === 'code') {
       body = `<section aria-label="U.S. Code results" class="sx-group" data-sx-group="code">
@@ -1078,9 +1117,10 @@
       try {
         const ast = window.LexBool && LexBool.detect(q) ? LexBool.parse(q) : null, sq = ast ? LexBool.retrieval(ast) : q;
         if (!sq) return;
-        const hits = await LexText.search(sq, { limit: ast ? SHOW.mention * 2 : SHOW.mention, alts: ast ? [] : R.ws });
+        let hits = ast ? await LexText.bool(ast, { limit: SHOW.mention * 3 }) : null;
+        if (!hits || !hits.list) hits = await LexText.search(sq, { limit: ast ? SHOW.mention * 2 : SHOW.mention, alts: ast ? [] : R.ws });
         if (!active() || !hits.list.length) return;
-        await LexText.snippets(hits.list, sq, { n: ast ? SHOW.mention * 2 : SHOW.mention, fixed: hits.fixed, keep: ast ? d => LexBool.match(ast, d, {}) : null });
+        await LexText.snippets(hits.list, sq, { n: ast ? SHOW.mention * 3 : SHOW.mention, fixed: hits.fixed, bool: ast });
         hits.list.splice(SHOW.mention);
         if (!active() || !hits.list.length || document.getElementById('sx-refine-q')?.value !== q) return;
         R.groups.mention = hits.list;

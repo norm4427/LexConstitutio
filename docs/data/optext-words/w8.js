@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["w8"]="0w8 4,22,32,24 2,35,27p,28q,2h2,2r3,3g,2z9,3x";

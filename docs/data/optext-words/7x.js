@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["7x"]="07x 4,206,21,228mm,3s,23,24h,3m8q,2gs,2k2,2sv 4,2t3,2uq,2wu,2x,2yw";

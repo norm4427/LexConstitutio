@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["qy"]="0qy 2,29yy6699y96,2au,2burnian,2e,2f2,2horsh,73rvwpdunhg,7qrw,a3rvwpdunhg,asrvwpdun,ihg,klqvwlwxwlrqpdlourrp,7srvwpdun,fhg,hloohjleoh,iqvwlwxwlrqpdlourrp,2iet,3nn,2k 3,2lf,2nn,2pcsymy,3k,2r,3s,2t,3b,2y1rys,32";

@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["r7"]="0r7 b,21,3pi1,23,39,24 3,31,35,25,288,39,293,36,2ff,2kw,2n7,2o,2pa,2u5";

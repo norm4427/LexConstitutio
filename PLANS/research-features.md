@@ -17,12 +17,12 @@ Out of scope: anything marked Codex, Antigravity or Duet in ops/Storyboard.txt, 
   (`#/code/guidance`, PLANS/agency-guidance.md): Dec 22.
 - Assistant sources: 868 circuit splits (labelled AI-generated), 176 CRS reports with dates (older than five years: listed,
   not quoted) and whole sentences that later opinions quote. Headnotes with scanning slips are no longer quoted: Dec 22.
+- Terms and connectors: every opinion that can match is found from the index, not only the top-ranked ones; the page says
+  how many were read of how many; `word!` and `wo*d` look up every word; connectors work in the main search box: Dec 22.
 
 ## To build, ranked
 Search and assistant accuracy
-2. Terms and connectors that miss nothing. Boolean search now checks only the top-ranked opinions. Intersect the word
-   lists instead, check every candidate, and say whether the count is complete.
-3. Terms and connectors typed in the main search box go to opinion search with their meaning explained.
+2. Full lists for the very common words (over 2,500 opinions), so an expression made only of them is complete too.
 4. Assistant test set. Fifty graded questions, a score per change, and fixes for the misses (recent decisions first,
    overruled law labelled, a plain "nothing on the site answers this").
 5. Assistant sources, second round: act and U.S. Code sections, agency guidance, and key passages completed to whole

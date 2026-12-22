@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["1f"]="01f 18,20c2cd24f37b,dd0e3794c284cd2f,21f,4k15557la59223 2,22,304,3f4,235ff7e,25c5fee,26,287,2f,319,3i,3l e,42526,49,2h,3a140001,2iamcocothprcear,3rst,2l 2,35,39,3at,2mmbfm,2ollowing,3r 2,2p6lki,2rancis,2t 2,3c,3dx15g7ckas1957,2ue,3ydxyb0tp822291,2vacwdu2adan8141,2ww140001";

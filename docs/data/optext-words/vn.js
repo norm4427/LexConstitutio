@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["vn"]="0vn o,224,267 2,27y,2a 9,3ll,5y,2cc,3i,3l,2d,3idated,2e 2,3f,3sheconomban,ek,5prombank,2f5jg,3a,3nt,3utwro,2g a,2i 3,3c,4s,3d,3ley,3on,3tten,2j9,3wria,2lh,3l,2m 2,3tum,3v,2n,2o,3se,2p 2,3g,3q,3s,2q6,2r,2s a,3e,3tsrue,2teresse,4vesse,3h 6,3ness,2uk 2,3s 2,2v,3w 2,2whlicreae,2xt,3x";

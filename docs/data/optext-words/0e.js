@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["0e"]="00e,20a,2376fba55f2,2888170b723,2bbge,2d2,2l6874,2s";

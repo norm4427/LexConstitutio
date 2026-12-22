@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["zn"]="0zn 5,22,23,3u 2,27f,28n,2ade,3gel,2bi,2d,3e,2ep,3thamphetamine,2fl15g 2,2hca,2ight,3rasovereign,2lime,2q 3,34,2s 9,2v4,2xu,2y2,2z2 2,3u";
