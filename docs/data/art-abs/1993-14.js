@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1993-14"]={"8":" architectural, and communication barriers that are structural in nature, in existing facilities ... where such removal is readily achievable.\" The final deadline for barrier removal compliance for all businesses was January 26, 1993."};

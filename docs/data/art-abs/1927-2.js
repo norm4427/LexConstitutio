@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1927-2"]={"4":" admission to places of entertainment to fifty cents in advance of the amount printed on their face.","17":" Constitution or laws of the United States\"."};

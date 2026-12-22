@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1963-7"]={"1":" specialty instrument, if any, was kept, as well as at the owner-creditor's domicile.The theory is that any state whose law affords substantial benefit or protection to the property may tax it."};

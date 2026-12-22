@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1988-17"]={"5":" procedure to effectively insure that liberties are not again abandoned to ill-founded claims of defense necessity.","12":" Supreme Court say, in a speech delivered in 1984 at the University of San Diego, that \"[t]he Constitution of the United States is a mysterious document\"? What's the mystery about?"};

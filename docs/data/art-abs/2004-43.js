@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["2004-43"]={"4":" programs should be rejected. Even if public opinion could be accurately gauged, it should not influence the application of strict scrutiny to such programs, or play any part in equal protection review.","5":" under conditions of subordination."};

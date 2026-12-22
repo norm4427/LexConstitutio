@@ -202,7 +202,7 @@
   function mountCase(c, byId, alive, topicById) {
     const year = parseInt(String(c.y || '').slice(0, 4), 10);
     const get = id => document.getElementById(id);
-    data('issues', 'ISSUES').then(ISS => { const el = get('case-issues'); if (el && alive()) el.innerHTML = issuesHtml(c, ISS, topicById); }).catch(() => {
+    window.LexCore.casePart('issues', c.id).then(ISS => { const el = get('case-issues'); if (el && alive()) el.innerHTML = issuesHtml(c, ISS, topicById); }).catch(() => {
       const el = get('case-issues'); if (el && alive()) el.innerHTML = issuesHtml(c, null, topicById);
     });
     if (!year) return;

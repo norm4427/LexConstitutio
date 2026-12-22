@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1973-16"]={"19":" effects of consumerism along with a discussion of modern rate and regulatory developments is offered to show the present relationships and interactions of the groups involved."};

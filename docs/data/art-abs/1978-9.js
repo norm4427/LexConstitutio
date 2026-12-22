@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1978-9"]={"9":" or affirmation, and particularly describing the place to be searched, and the persons or things to be seized.498 S. Ct. at 1981-82.The first such recorded search did not occur until 1971, and there had been only a total of six (in California…"};

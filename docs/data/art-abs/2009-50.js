@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["2009-50"]={"1":" undermining abortion rights established by Roe v. Wade.","2":" article suggests that girls can achieve greater opportunities in baseball, following the success of female athletes in other sports.","19":" comparable to New Hampshire‘s.\""};

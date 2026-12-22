@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1990-17"]={"8":" law.And though we know no motives for Supreme Court cases other than those announced in the decisions, one can speculate that the Court was simply frustrated with the inadequacy of the execution rate of America's death row inmates.I."};

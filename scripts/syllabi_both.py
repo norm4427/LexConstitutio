@@ -5,12 +5,12 @@ Source: the Library of Congress U.S. Reports PDFs (public domain), read the same
 into data/raw/loc_syl_both/<case id>.txt, parsed with case_summaries.py's three syllabus readers; a reading that is
 scanning noise is dropped (the case then simply shows the Oyez summary alone).
 
-Output, loaded lazily by decade (like the AI briefs): docs/data/syllabi/<decade>.js
-  window.SYLLABI = {<case id>: {h, cite, src:'loc'}}   and   docs/data/syllabi-index.js = window.SYLLABI_INDEX (decades)
+Output, by decade: data/syllabi/<decade>.js
+  window.SYL_HEADNOTES = {<case id>: {h, cite, src:'loc'}}; build_case_extras.py writes the files the case page reads
 
 Run from the repo root:
   python scripts/syllabi_both.py fetch [limit]   # resumable; about 3,100 PDFs, three at a time
-  python scripts/syllabi_both.py build           # parse the cache and write docs/data/syllabi/
+  python scripts/syllabi_both.py build           # parse the cache and write data/syllabi/ (then build_case_extras.py puts them on the site)
 """
 import collections, glob, json, os, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -20,7 +20,7 @@ import case_summaries as cs
 import loc_syllabus as ls
 
 CACHE = 'data/raw/loc_syl_both'
-OUT = 'docs/data/syllabi'
+OUT = 'data/syllabi'
 
 
 def cases():
@@ -115,7 +115,6 @@ def build():
     for d, rr in by.items():
         open(f'{OUT}/{d}.js', 'w', encoding='utf-8').write('window.SYL_HEADNOTES=window.SYL_HEADNOTES||{};Object.assign(window.SYL_HEADNOTES,' +
                                                             json.dumps(rr, ensure_ascii=False, separators=(',', ':')) + ');')
-    open('docs/data/syllabi-index.js', 'w', encoding='utf-8').write('window.SYLLABI_INDEX=' + json.dumps(sorted(by)) + ';')
     print(len(out), 'cases with both an Oyez summary and a syllabus;', {d: len(r) for d, r in sorted(by.items())})
 
 

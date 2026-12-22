@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1996-15"]={"3":" \"gerrymandering.\" In particular, they consider all race-based government classifications to be inherently injurious, and they appear to view the racial gerrymandering cases as a vehicle for moving the Court's interpretation of the Fourteenth Amendment closer to the ideal of \"colorblindness.”"};

@@ -1,0 +1,1 @@
+(window.ART_ABS=window.ART_ABS||{})["1967-2"]={"1":" principles should govern judicial construction of the 1962 Act, and they conclude with a review of the first five years' decisions under the Act."};

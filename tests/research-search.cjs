@@ -19,6 +19,7 @@ function load(name) {
   vm.runInContext(fs.readFileSync(path.join(docs, name), 'utf8'), ctx, { filename: name });
 }
 load('../site-data/articles/articles.js');
+ctx.LexCore = { articlesFor: async ids => new Map(ctx.CL_DATA.articles.filter(a => ids.includes(a.id)).map(a => [a.id, a])), journalName: id => id };
 load('app-assistant.js');
 
 (async () => {

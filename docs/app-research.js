@@ -417,8 +417,8 @@
   function viewProjects(params) {
     app().innerHTML = '<div id="rc-projects" class="fade-in">Loading projects...</div>';
     const root = $('rc-projects');
-    loadScript('app-projects.js').then(() => {
-      if (root.isConnected) window.LexProjects.view(root, params, { esc, download, trailTabs, arts, toast });
+    Promise.all([window.LexCore.articlesFor(store.get('cl-saved', [])), loadScript('app-projects.js')]).then(([found]) => {
+      if (root.isConnected) window.LexProjects.view(root, params, { esc, download, trailTabs, arts: () => found, toast });
     }).catch(() => {
       root.textContent = 'Could not open projects. Check your connection and browser storage, then reload.';
     });
