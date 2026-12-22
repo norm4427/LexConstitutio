@@ -32,7 +32,9 @@ def main():
     data = json.loads(s[s.index('{'):].rstrip().rstrip(';'))
     arts = [a for a in data['articles'] if not a['id'].startswith('ct-')]
     jr = [j for j in data['journals'] if not j['id'].startswith('x-')]
-    have = {re.sub(r'[^a-z0-9]', '', a['t'].lower()) for a in arts}
+    have = collections.defaultdict(set)         # title -> years; "Trial by Jury" (1883) is not a 2008 piece of the same name
+    for a in arts:
+        have[re.sub(r'[^a-z0-9]', '', a['t'].lower())].add(a.get('y') or 0)
     by_jv = collections.defaultdict(list)       # an indexed journal's article cited by the Court: no stub (build_crosslinks links it)
     for a in arts:
         if a.get('v') is not None:
@@ -56,7 +58,8 @@ def main():
         except (TypeError, ValueError):
             year = 0
         norm = re.sub(r'[^a-z0-9]', '', title.lower())
-        if len(title) < 8 or not year or norm in have or norm in seen:
+        if len(title) < 8 or not year or norm in seen or norm in ('bookreview', 'bookreviews', 'booknotes', 'keynoteaddress') or (
+                norm in have and (len(norm) >= 40 or any(not y or abs(y - year) <= 3 for y in have[norm]))):
             continue
         main = re.sub(r'[^a-z0-9]', '', title.split(':')[0].lower())
         if len(main) >= 15 and any(main in t or (len(t) >= 15 and t in norm) for t in by_jv.get((ABBR.get(jkey), str(vol)), [])):

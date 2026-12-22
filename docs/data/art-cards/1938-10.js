@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1938-10"]=[{"id":"ct-c36d0d81","t":"Absentee Voting in the United States","a":["Paul G. Steinbicker"],"j":"x-ampolscirev","v":32,"u":"https://doi.org/10.2307/1948225","fp":898}];

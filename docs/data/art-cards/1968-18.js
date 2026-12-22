@@ -1,0 +1,1 @@
+(window.ART_CARDS=window.ART_CARDS||{})["1968-18"]=[{"id":"ct-7c80b6e8","t":"Fair Use and the Revision of the Copyright Act","a":["Schulman"],"j":"x-iowalrev","v":53,"u":"https://scholar.google.com/scholar?q=%22Fair%20Use%20and%20the%20Revision%20of%20the%20Copyright%20Act%22%20Schulman","fp":832}];
