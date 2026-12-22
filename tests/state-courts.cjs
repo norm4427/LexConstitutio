@@ -81,4 +81,9 @@ assert.deepEqual(citeParts('ak', '951 P.2d 851'), { pd: false, court: 'Alaska' }
 assert.deepEqual(citeParts('txcr', '101 S.W.2d 247'), { pd: false, court: 'Tex. Crim. App.' });
 assert.equal(prov('txcr', '5.3-b'), 'Tex. Const. art. V, § 3-b');
 assert.equal(prov('ky', '§ 171'), 'Ky. Const. § 171');
+setCourts({ courts: { txapp: { bb: 'Tex. App.', cbb: 'Tex.', base: 'tx', level: 'app', rep: ['Tex. Civ. App.'], bbold: ['1981-09-01', 'Tex. Civ. App.'] },
+  ilapp: { bb: 'Ill. App. Ct.', cbb: 'Ill.', base: 'il', level: 'app', rep: ['Ill. App. 3d'], pdrx: 'IL App \\(\\d\\w+\\)' } } });
+assert.deepEqual(citeParts('txapp', '700 S.W.2d 1', { d: '1985-01-01', x: 'Tex. App.—Dallas' }), { pd: false, court: 'Tex. App.—Dallas' });
+assert.deepEqual(citeParts('txapp', '300 S.W.2d 1', { d: '1955-01-01' }), { pd: false, court: 'Tex. Civ. App.' });
+assert.deepEqual(citeParts('ilapp', '2025 IL App (1st) 240088'), { pd: true, court: '' });
 console.log('state-courts: ok');
