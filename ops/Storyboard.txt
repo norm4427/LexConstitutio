@@ -148,6 +148,85 @@ NEW FEATURE IDEAS (ranked; not yet scheduled)
   ideas 11 and 14 are Antigravity items 31-32.
 
 
+NEW FEATURE IDEAS — SECOND REPOSITORY AUDIT (Dec 21/22, 2026; ranked, unassigned)
+ChatGPT review of main: Storyboard, HANDOFF, ROADMAP, Research Features Roadmap, statutory research plan,
+README, docs/ and scripts/ inventories, and selected implementations. These are incremental gaps, not a request
+to rebuild existing tools. Owner approval before major projects; do not touch assigned Codex/Antigravity/Claude
+Code streams. Cloud work should use fixtures and existing published data; PC-only bulk builds remain separate.
+
+Lower effort / high value
+1. Exact Boolean retrieval (M): app-boolean.js currently verifies only ranked candidates and explicitly can miss
+   matches. Add exhaustive postings intersection/union and positional verification for supported connectors,
+   with corpus coverage, truncation and exact/approximate mode labels. Extend search_eval.js with recall tests.
+2. Research result comparison and review state (S-M): extend existing saved searches, research trail and
+   circuit compare with two-query result differences, per-project reviewed/excluded results and reasons, and
+   reproducible search snapshots (query, filters, corpus date, IDs). No accounts or sync.
+3. Authority checker next pass (M): app-briefcheck.js already checks SCOTUS pin cites/quotes, circuit citation
+   metadata and USC links. Extend to circuit quotation/pin verification where page markers exist, state and CFR
+   citations, short-form/Id. resolution and opinion-part attribution; distinguish missing text from failed checks.
+   Local browser processing only; use fixtures for confidential-document handling.
+4. Citation context filters (S-M): extend existing citing lists and citator with majority/concurrence/dissent,
+   court hierarchy, publication status, date, treatment and depth filters where evidence supports them. Expose
+   denominators and unknowns; no automatic good-law guarantee.
+5. Search coverage and freshness diagnostics (S-M): extend build_asof.py and existing coverage notes into a
+   corpus-by-jurisdiction/year matrix showing metadata vs full text vs searchable text vs citator coverage,
+   failed shards and source dates. Include machine-readable manifest and regression checks; not another date badge.
+6. Statutory reference navigation audit (S-M): test internal references to subsections, ranges, exceptions,
+   definitions and repealed/renumbered provisions across representative codes; resolve ambiguous references only
+   with evidence. Coordinate with connected-statutes queue; do not duplicate defined-term highlighting.
+7. Research reproducibility export (S): add a manifest to existing project/folder exports with stable IDs,
+   source URLs, edition dates, query filters and selected passage anchors; test import and missing-version handling.
+
+Higher effort / high value
+8. Proposition-level citator pilot (L): build on build_citator.py, build_citator_extras.py and existing partial
+   overruling flags. Identify a small reviewed set of individual holdings, affected passages and later treatment,
+   separating majority holdings, dicta and separate opinions. Show exact evidence and uncertainty; no inference
+   that unaffected propositions are good law. Use a reviewed benchmark before expanding; local model for bulk.
+9. Legal elements and standards directory (M-L): extend doctrine evolution/argument maps rather than create a
+   competing taxonomy. Structured elements, burdens, exceptions, remedies and procedural posture for selected
+   claims/defenses (e.g. section 1983, standing, qualified immunity); each element tied to controlling passages,
+   jurisdiction and dates. Reuse subject crosswalk once approved; do not edit its assigned draft.
+10. Granular statutory notes of decisions (M-L): build_statute_notes.py currently uses mention counts for major
+    statutes; existing USC holdings and citation files should be reused. Group verified interpretations by
+    subsection, legal issue and outcome, with quoted reasoning and applicable historical version when known.
+    Pilot one act; coordinate with connected-statutes work and avoid duplicating its existing links.
+11. Co-citation and authority discovery audit (M): inspect existing app-network.js, build_precedents.py and
+    related-case builders first; only add missing joint-citation ranking, bibliographic coupling or evidence-based
+    related authorities. Normalize for ubiquitous citations and court/date; test on held-out research queries.
+12. Federal district opinion pilot (L, PC): distinct from parked trial filings/dockets. Assess CourtListener bulk
+    opinion coverage and storage cost; pilot constitutional opinions from one district, with appellate links,
+    procedural posture and precedential-weight labels. Reuse state/circuit adapters; no PACER scraping.
+13. Federal specialty courts (M-L): inventory reusable opinions of Tax Court, Court of Federal Claims,
+    Court of International Trade and bankruptcy courts; pilot one only after source/access review. Include
+    jurisdiction, citation formats and appeal paths; do not conflate with agency adjudications.
+14. Local federal rules and model jury instructions (M-L): inventory official reusable sources, then pilot a
+    district/circuit with effective dates, rule crosswalks and source links. Keep distinct from assigned state
+    court rules; link-only if licensing unclear.
+15. Historical legal research workspace (L): after full Code history run, allow a date cutoff across existing
+    historical statute/CFR versions and judicial decisions, showing unknown coverage and later history separately.
+    Distinguish enactment, effective, publication and decision dates; do not claim a complete historical snapshot.
+16. Legislative research beyond enacted acts (M-L): after existing full-Code legislative history, assess
+    standalone discovery of unenacted bills, competing bill versions and amendment lineage, committee reports
+    and hearings by legal topic. Reuse GovInfo data and act IDs; distinguish proposals from law.
+17. Lower-court litigation analytics pilot (L): use available opinion metadata, not a claim of complete docket
+    coverage. Extract motion type, disposition, standard of review and remedy with source evidence; publish
+    denominators, missingness and selection bias. No judge win-rate estimates from incomplete samples.
+18. Precedent survival research (M-L): extend existing at-risk signals and analytics with descriptive survival
+    curves by court/doctrine and competing treatment events, censoring and coverage caveats. Validate temporal
+    leakage; not a prediction of whether a particular precedent remains valid.
+19. Scholarly disagreement and research frontier (M-L): build on existing scholar map, trends, working papers,
+    doctrine camps and structured summary queue. Pilot evidence-backed unresolved questions and competing
+    scholarly positions; no automatic stance publication while camp sorting is paused for low precision.
+20. Practical research guides (M-L): original, cited checklists for federal constitutional litigation, appellate
+    jurisdiction, exhaustion and preservation; link rules, statutes, controlling cases and official forms.
+    Distinguish general educational guidance from advice; no proprietary treatise or form copying.
+
+Do not re-add: Boolean syntax itself, basic brief checker, citation risk flags, statute/act hubs, state surveys,
+CRS, OLC expansion, follow/alerts/RSS, scholar maps, research projects, SEO landing pages, shared Connected panel,
+rulemaking chain, existing agency guidance queue, or already assigned content expansion. Parked items remain parked.
+All additions need source/reuse review, coverage labels, small sharded data, tests and desktop/mobile checks.
+
+
 BACKGROUND JOBS (Windows tasks on the PC; a task restarts any dead job every 30 minutes)
 - local model, in this order: AI abstracts for articles without one, then article subject tags, then structured summaries of
   the 5,000 most-cited articles, then interpretive-method tags on 1,500 cases, then AI case briefs (they wait for the
