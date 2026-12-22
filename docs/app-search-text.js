@@ -318,6 +318,13 @@
       const R = rank(P);
       if (!R.list.length || R.W.every(x => x.none)) return { list: [], total: 0 };
       const { all, eligible } = await candidates(R.list, opt.filters || {});
+      const page = pager(all, eligible, c => bestRef(c, R.W), R.ideal, limit);
+      return { list: await page.next(), next: page.next, more: page.more,
+        total: R.total, words: P.words, phrases: P.phrases, fixed: P.fixed || null };
+    });
+  }
+  // the candidates in batches: each batch is re-ranked with the opinions' prominence once their rows have loaded
+  function pager(all, eligible, refOf, ideal, limit) {
       let cursor = 0, queue = [];
       async function next() {
         if (queue.length) return queue.splice(0, limit);
@@ -332,15 +339,101 @@
         }
         top.sort((a, b) => (b.writer || 0) - (a.writer || 0) || b.score - a.score || a.d - b.d);
         queue = top.filter(c => c.row && eligible(c)).map(c => {
-          const ref = bestRef(c, R.W);
-          return { type: 'mention', id: c.row[3], title: c.row[0], meta: c.row[1], href: href(c.row, ref), score: Math.min(100, 100 * c.score / R.ideal), raw: c.score,
+          const ref = refOf(c);
+          return { type: 'mention', id: c.row[3], title: c.row[0], meta: c.row[1], href: href(c.row, ref), score: Math.min(100, 100 * c.score / ideal), raw: c.score,
             d: c.d, kind: c.row[2], loc: c.row[3], ref, all: c.all, note: c.all ? '' : 'some of the words' };
         });
         return queue.splice(0, limit);
       }
-      return { list: await next(), next, more: () => !!queue.length || cursor < all.length,
-        total: R.total, words: P.words, phrases: P.phrases, fixed: P.fixed || null };
+      return { next, more: () => !!queue.length || cursor < all.length, left: () => queue.length + all.length - cursor };
+  }
+
+  /* ------------------------------------------------------------ terms and connectors */
+  const WORDS_MAX = 120;      // words a ! or * is looked up as, commonest first
+  let wordFiles = null;
+  function wordRows(k) {      // [[word, opinions]] of the index that start with these two characters
+    wordFiles = wordFiles || core().loadScriptOnce(window.lcUrl('data/optext-words/index.js')).then(() => new Set(window.OPTEXT_WORDS_INDEX.files));
+    return wordFiles.then(F => !F.has(k) ? [] : core().loadScriptOnce(window.lcUrl('data/optext-words/' + k + '.js')).then(() => {
+      let prev = '';
+      return window.OPTEXT_WORDS[k].split(',').map(e => {
+        const sp = e.indexOf(' ');
+        prev = prev.slice(0, b36(e[0])) + (sp < 0 ? e.slice(1) : e.slice(1, sp));
+        return [prev, sp < 0 ? 1 : b36(e.slice(sp + 1))];
+      });
+    }));
+  }
+  /* Every opinion that can match a parsed expression (app-boolean.js), best first, in the same shape as search(), plus
+     n: how many there are; exact: each of them does match. {whole: false, common: [words]} without a list when only very
+     common words limit the search, so no complete set exists. */
+  async function bool(ast, opt) {
+    opt = opt || {};
+    await ensure();
+    const terms = [], seen = new Map(), cut = [];
+    (function walk(n) { if (n.t === 'term') terms.push(n); else { walk(n.a); walk(n.b); } })(ast);
+    // the index words of each term: [[words standing for its 1st word], [its 2nd], ...], null for a word the index leaves out
+    for (const n of terms) {
+      const W = [];
+      for (let i = 0; i < n.w.length; i++) {
+        const w = n.w[i], open = n.wild || n.root && i === n.w.length - 1;
+        if (!open) { W.push(tokenize(w)[0] === w ? [w] : null); continue; }
+        if (!/^[a-z0-9]{2}/.test(w)) { W.push(null); continue; }
+        let rows = window.LexBool.expand(n, await wordRows(w.slice(0, 2)));
+        if (rows.length > WORDS_MAX) {
+          cut.push(`${n.raw} stands for ${rows.length.toLocaleString('en-US')} words; the ${WORDS_MAX} most common were searched.`);
+          rows = rows.sort((a, b) => b[1] - a[1]).slice(0, WORDS_MAX);
+        }
+        W.push(rows.map(r => r[0]));
+      }
+      // neighbours in a phrase may have a list of their own ("due_process"), which is shorter than either word's
+      const content = n.w.map((w, i) => W[i] && (W[i].length === 1 && W[i][0] === w ? w : '')).filter(w => w !== null);
+      n.pairs = content.slice(1).map((w, i) => content[i] && w ? content[i] + '_' + w : '').filter(Boolean);
+      seen.set(n, W);
+    }
+    await loadShards([...seen.values()].flat(2).filter(Boolean).concat(terms.flatMap(n => n.pairs)));
+    const join = ws => {        // one set for all the words a place in a term can stand for
+      const docs = new Set();
+      let whole = true;
+      for (const w of ws) { const L = list(w); if (!L) continue; if (L.n < L.df) whole = false; for (const d of L.doc) docs.add(d); }
+      return { docs, whole };
+    };
+    const S = new Map(terms.map(n => [n, seen.get(n).map(ws => ws && join(ws))]));
+    for (const n of terms) for (const p of n.pairs) if (list(p)) S.get(n).push(join([p]));
+    const plan = window.LexBool.plan(ast, n => S.get(n)), pos = window.LexBool.positive(ast);
+    if (!plan.docs) return { whole: false, common: [...new Set(pos.filter(n => !S.get(n).some(x => x && x.whole)).map(n => n.raw || n.w[0]))] };
+    // rank: each term's best weight in the opinion; terms first found in the same paragraph count extra
+    const idf = L => Math.log(1 + (FT.N - L.df + 0.5) / (L.df + 0.5));
+    const C = new Map([...plan.docs].map(d => [d, { d, score: 0, places: new Map(), refs: {} }]));
+    let ideal = 0;
+    pos.forEach((n, ti) => {
+      const best = new Map();
+      let top = 0;
+      for (const w of new Set(seen.get(n).flat().filter(Boolean).concat(n.pairs))) {
+        const L = list(w);
+        if (!L) continue;
+        const v = idf(L);
+        top = Math.max(top, v);
+        for (let i = 0; i < L.n; i++) {
+          const c = C.get(L.doc[i]);
+          if (!c) continue;
+          const x = v * L.q[i] / (FT.levels || 31);
+          if (x > (best.get(c.d) || 0)) best.set(c.d, x);
+          for (const r of L.refs[i].split('/')) if (r) { const s = c.places.get(r) || new Set(); s.add(ti); c.places.set(r, s); }
+        }
+      }
+      ideal += top;
+      for (const [d, x] of best) C.get(d).score += x;
     });
+    for (const c of C.values()) {
+      let k = 0;
+      for (const [r, s] of c.places) if (s.size > k) { k = s.size; c.at = r; }
+      if (k > 1) c.score *= 1 + 0.5 * (k - 1) / Math.max(1, pos.length - 1);
+      c.all = true;
+    }
+    const rows = [...C.values()].sort((a, b) => b.score - a.score || a.d - b.d), f = opt.filters || {};
+    const { all, eligible } = await candidates(rows, f);
+    const page = pager(all, eligible, c => c.at || '', ideal * 1.5 || 1, opt.limit || 24);
+    return { whole: !cut.length, note: cut.join(' '), n: all.length, exact: plan.exact && !f.optype && !f.author && !f.after && !f.before,
+      list: await page.next(), next: page.next, more: page.more, left: page.left };
   }
 
   /* ------------------------------------------------------------ snippets */
@@ -457,9 +550,10 @@
 
   // Verify every displayed match. Candidates outside the requested batch and
   // files that failed to load must never appear as confirmed phrase matches.
+  // opt.bool: a parsed expression with connectors, which then decides what matches and what is marked.
   async function snippets(items, q, opt = {}) {
     if (!items.length || !FT) return items;
-    const fx = opt.fixed || {}, src = parse(q);
+    const fx = opt.fixed || {}, src = parse(opt.bool ? '' : q);
     const P = !src.tests.length && Object.keys(fx).length ? parse(src.seq.map(w => fx[w] || w).join(' ')) : src;
     const idf = w => { const L = list(w); return L ? Math.log(1 + (FT.N - L.df + 0.5) / (L.df + 0.5)) : 1; };
     const batch = items.slice(0, opt.n || 8);
@@ -471,8 +565,9 @@
       }
       const d = window.OPINIONS?.[f.id];
       if (!d) return { failed: true };
-      if (opt.keep && !opt.keep(d, it)) return null;   // terms and connectors (app-boolean.js) check the whole opinion
-      const best = pickUnit(units(d, opt.filters || {}), P, idf);
+      const us = units(d, opt.filters || {});
+      const at = opt.bool && window.LexBool.locate(opt.bool, us.map(u => u.t));
+      const best = opt.bool ? at && { u: us[at.at], marks: at.marks, exact: true } : pickUnit(us, P, idf);
       if (!best) return null;
       const { u, marks, exact } = best;
       const ref = (u.fn === undefined ? u.para.toString(36) : '~' + u.fn.toString(36)) + (u.op ? '_' + u.op.toString(36) : '');
@@ -481,7 +576,7 @@
       // the opinion's identity on a later rebuild. Keep the paragraph link
       // for ambiguous passages, and the source footnote index for notes.
       if (it.kind === 0 && u.fn === undefined && window.LC_OPINION?.verify) {
-        const a = marks[0][0], b = P.tests.length ? marks.at(-1)[1] : marks[0][1];
+        const a = marks[0][0], b = P.tests.length || opt.bool ? marks.at(-1)[1] : marks[0][1];
         const quote = u.t.slice(a, b - a > 400 ? marks[0][1] : b);
         const before = u.t.lastIndexOf(' ', Math.max(0, a - 30)) + 1;
         const after = u.t.indexOf(' ', a + quote.length + 30);
@@ -492,7 +587,7 @@
       }
       const mult = exact ? 1 + T.exact : 1;
       return { ...it, ref, exact, href: url, meta: [it.meta, u.label].filter(Boolean).join(' · '),
-        snip: snippetHtml(u.t, marks, P.tests.length), raw: it.raw * mult, score: Math.min(100, it.score * mult) };
+        snip: snippetHtml(u.t, marks, P.tests.length || opt.bool), raw: it.raw * mult, score: Math.min(100, it.score * mult) };
     }));
     const hits = checked.filter(it => it && !it.failed).sort((a, b) => b.raw - a.raw);
     items.failed = checked.filter(it => it?.failed).length;
@@ -634,6 +729,6 @@
     return items;
   }
 
-  window.LexText = { types, search, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list, get UC() { return UC; }, ulist },
+  window.LexText = { types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, get FT() { return FT; }, list, get UC() { return UC; }, ulist },
     code: { search: codeSearch, snippets: codeSnippets, ensure: codeEnsure } };
 })();

@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["0l"]="00l 7,208,2dpldgh,2etter,2g,2ifer";

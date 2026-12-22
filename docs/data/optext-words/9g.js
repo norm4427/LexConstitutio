@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["9g"]="09g 8,22,23q,3z,27s,2g,2ju,2nkt,2qufw,2zm,3t";

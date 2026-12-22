@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["d9"]="0d9 8,20 2,3392059dac,36,230,32,25,37,26,32,3t042,4157,275,4s,39,3h,283,2a7,2d7,2gd,2jc,2lk,2n5,2rjgtoa2na,2s930,2tp9fi2zbe,2ua,2vt,2ww";

@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["w4"]="0w4 5,226 2,2bn,2m 8,38,2qu,2sa,2wq";

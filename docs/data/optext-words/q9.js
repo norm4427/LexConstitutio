@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["q9"]="0q9,249,27d 2,2fg,2jc,2non 2,2pfks,2ts,2zn";

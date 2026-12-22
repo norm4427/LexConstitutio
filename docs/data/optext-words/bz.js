@@ -1,0 +1,1 @@
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["bz"]="0bz d,2a 9,3p,4s 4,2del,3ok 4,2k 2,36,2oad,2p 8,38,3tfmpp,2rrow,2x";
