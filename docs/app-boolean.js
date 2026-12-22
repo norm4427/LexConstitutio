@@ -3,7 +3,7 @@
    Syntax, as on the large research services:
      space or AND or &     both terms, anywhere in the opinion          "due process" AND liberty
      OR                    either term                                   search OR seizure
-     NOT, BUT NOT, %       leave out opinions with the term              chevron NOT loper
+     NOT, AND NOT, %       leave out opinions with the term              chevron NOT loper
      /s  +s                same sentence (+s: first term comes first)    qualified /s immunity
      /p  +p                same paragraph (+p: first term comes first)   strict /p scrutiny
      /n  +n  NEAR/n        within n words (+n: first term comes first)   speech /3 government
@@ -36,12 +36,12 @@
     const out = [];
     const s = String(q || '').replace(/[“”]/g, '"');
     if ((s.match(/"/g) || []).length % 2) throw Error('Close the quotation marks around the phrase.');
-    const rx = /"([^"]*)"|\(|\)|BUT\s+NOT\b|[^\s()"]+/g;
+    const rx = /"([^"]*)"|\(|\)|(?:BUT|AND|&)\s+NOT\b|[^\s()"]+/g;
     for (const m of s.matchAll(rx)) {
       const t = m[0];
       if (m[1] != null) { const w = words(m[1]); if (w.length) out.push({ k: 'term', w, phrase: true, raw: t }); continue; }
       if (t === '(' || t === ')') { out.push({ k: t }); continue; }
-      if (/^BUT\s+NOT$/.test(t) || t === 'NOT' || t === '%') { out.push({ k: 'op', op: 'not' }); continue; }
+      if (/^(?:BUT|AND|&)\s+NOT$/.test(t) || t === 'NOT' || t === '%') { out.push({ k: 'op', op: 'not' }); continue; }
       if (t === 'AND' || t === '&') { out.push({ k: 'op', op: 'and' }); continue; }
       if (t === 'OR') { out.push({ k: 'op', op: 'or' }); continue; }
       if (OP_RX.test(t)) {

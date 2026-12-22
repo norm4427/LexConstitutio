@@ -91,8 +91,6 @@ CLAUDE CODE QUEUE (owner, Dec 21: after Claude Code's current work; Duet, Antigr
 - everything else the owner asked for on Dec 21 (search, assistant, article writer, connections, speed, look): 41 ranked
   items in PLANS/research-features.md, built top to bottom and published as each one passes its checks.
 - additions from ChatGPT's Dec 21 audit of main, folded into that list (#n = item n there; add each when you reach it):
-  #2 common words: exact terms-and-connectors results, labelled exact or approximate, with recall tests in search_eval.js
-  (the index with every common word was uploaded Dec 22; labels and tests are left).
   #7 coverage page: a machine-readable manifest and a check that fails on missing or failed shards.
   #16 cited together: also cases that cite the same authorities; test on held-out research questions.
   #30 check a brief, next: which part of an opinion a quote comes from (majority, concurrence, dissent), and "text not
