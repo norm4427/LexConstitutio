@@ -8,7 +8,7 @@ Read-only across existing site data (no network, no changes to docs/):
   4. Guide topics        docs/data/guide.js          (20 topics, with case/article lists)
   5. Corner topics       docs/data/corner.js         (37 Originalist's Corner topics)
   6. Case tags           docs/data/case-tags.js      (72 local-model case tags, with case IDs)
-  7. Article topics      docs/data/articles.js       (37 topics, article `tp` arrays, read-only)
+  7. Article topics      site-data/articles/articles.js (37 topics, article `tp` arrays, read-only)
   8. State issues        docs/data/state-issues.js   (7 50-state legal issues)
   9. Rights questions    docs/data/rights.js         (21 plain-language questions, with case IDs)
 
@@ -41,6 +41,9 @@ STOP = {
     'supreme', 'that', 'the', 'their', 'them', 'they', 'this', 'to', 'under', 'vs',
     'what', 'when', 'where', 'whether', 'who', 'with', 'without', 'you', 'your',
 }
+# words that name different things in different systems: never enough on their own for a name match
+WEAK_SINGLE = {'personal', 'removal', 'remov', 'basi', 'basis', 'jurisdict', 'jurisdiction', 'review', 'judicial', 'judici',
+               'merit', 'merits', 'process', 'standard', 'government', 'govern'}
 GENERIC_ONLY = {'amendment', 'act', 'case', 'doctrine', 'issue', 'order', 'party', 'public', 'section', 'statute'}
 
 # Transparent keyword hints for state issues (which have no Supreme Court case lists on the site)
@@ -119,7 +122,7 @@ def main():
     guide_raw = load_js('guide.js')
     corner_raw = load_js('corner.js')
     ctags_raw = load_js('case-tags.js')
-    arts_raw = load_js('articles.js')
+    arts_raw = load_js('../../site-data/articles/articles.js')
     sissues_raw = load_js('state-issues.js')
     rights_raw = load_js('rights.js')
 
@@ -269,6 +272,10 @@ def main():
 
     # Unlinked guide topics / corner topics -> doctrine via case/article overlap + token similarity
     def match_by_tokens(sys_a, id_a, name_a, text_a, max_hits=2):
+        # SCDB issue names carry cross-references ("Note: ... may also locate in ...", "(cf. loyalty oath)") that name
+        # other issues: match on the issue's own words only
+        text_a = re.sub(r'\s*Note:.*$', '', text_a or '', flags=re.S)
+        text_a = re.sub(r'\(cf\.[^)]*\)', '', text_a)
         ta = tokens(text_a)
         if not ta:
             return 0
@@ -290,7 +297,15 @@ def main():
         for score, ov_n, ov_a, did, shared in cands[:max_hits]:
             if score < 0.28 and ov_n < 1:
                 continue
-            conf = 'high' if (score >= 0.65 and ov_n >= 2) else ('medium' if (score >= 0.45 and ov_n >= 2) else 'low')
+            if sys_a == 'scdb_issue' and did == 'judicial-review' and re.search(r'administrative|non-final', text_a):
+                continue   # review of agency action or of non-final orders, not judicial review of legislation
+            if sys_a == 'scdb_issue' and len(shared) < 2:
+                continue   # SCDB's long issue labels share one word with almost anything ("except", "procedure", "person")
+            if len(shared) == 1 and shared[0] in WEAK_SINGLE:
+                continue   # one ambiguous word ("personal" tax deductions are not Personal jurisdiction)
+            # shared words alone are weak evidence ("judicial review" of an agency action is not Judicial review &
+            # supremacy): every name match goes on the review list
+            conf = 'low'
             add_pair(sys_a, id_a, name_a, 'doctrine', did, doctrines[did],
                      conf, min(0.95, score), 'name_match',
                      f'Shared terms: {", ".join(shared[:5])}')
@@ -539,7 +554,7 @@ def main():
         '',
         '1. **Explicit links (`high`, score `1.00`):** curated mappings already present in `docs/data/doctrines.js` (`guide`, `adv`, `corner`) and `docs/data/doctrine-learn.js`.',
         '2. **Case overlap (`scdb_issue`, `case_tag`, `rights_question` → `doctrine`):** compares shared Supreme Court case IDs using precision against the source item and Jaccard overlap against the doctrine\'s full case list (`docs/data/doctrine-lists/*.js`).',
-        '3. **Article overlap (`article_topic` → `doctrine`):** compares shared article IDs from `docs/data/articles.js` (`tp` tags, read-only) against each doctrine\'s full article list.',
+        '3. **Article overlap (`article_topic` → `doctrine`):** compares shared article IDs from `site-data/articles/articles.js` (`tp` tags, read-only) against each doctrine\'s full article list.',
         '4. **Token / name matching:** fallback for unlinked items or items without case/article overlap; uses stemmed content words from names/descriptions.',
         '5. **Rule hints (`state_issue` → `doctrine`):** transparent keyword mappings for the seven 50-state legal issues (none carry a Supreme Court Database case list).',
         '6. **Transitive `guide_topic` → `corner_topic`:** added when both already have a high-confidence link to the same doctrine.',

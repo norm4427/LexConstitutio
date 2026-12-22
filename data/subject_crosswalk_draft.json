@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "built": "2026-12-21",
+  "built": "2026-12-22",
   "note": "First-draft machine-suggested crosswalk across the site's subject systems. Owner review required before showing links on the site.",
   "systems": {
     "doctrine": {
       "count": 125,
-      "matched": 98
+      "matched": 86
     },
     "scdb_issue": {
       "count": 278,
-      "matched": 220
+      "matched": 101
     },
     "learning_adv": {
       "count": 49,
@@ -29,7 +29,7 @@
     },
     "article_topic": {
       "count": 37,
-      "matched": 34
+      "matched": 35
     },
     "state_issue": {
       "count": 7,
@@ -41,16 +41,16 @@
     }
   },
   "summary": {
-    "total_pairs": 706,
+    "total_pairs": 592,
     "by_confidence": {
-      "high": 323,
-      "low": 236,
-      "medium": 147
+      "high": 324,
+      "low": 126,
+      "medium": 142
     },
     "by_system_pair": {
-      "scdb_issue -> doctrine": 251,
       "case_tag -> doctrine": 135,
-      "article_topic -> doctrine": 89,
+      "scdb_issue -> doctrine": 132,
+      "article_topic -> doctrine": 94,
       "learning_adv -> doctrine": 57,
       "rights_question -> doctrine": 55,
       "corner_topic -> doctrine": 50,
@@ -2127,22 +2127,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "100020",
-        "name": "federal pre-emption of state court jurisdiction Note: almost always found in the context of labor union activity. Does not involve constitutional interpretation. Rests rather on a primary jurisdiction rationale"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "interpretation",
-        "name": "Constitutional interpretation"
-      },
-      "confidence": "low",
-      "score": 0.171,
-      "kind": "name_match",
-      "reason": "Shared terms: interprete"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "100030",
         "name": "federal pre-emption of state legislation or regulation. cf. state regulation of business. rarely involves union activity. Does not involve constitutional interpretation unless the Court says it does."
       },
@@ -2159,22 +2143,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "100050",
-        "name": "national supremacy: commodities Note: in the context of federal-state conflicts involving the general welfare, supremacy, or interstate commerce clauses, the 11th or 21st Amendments, or the enforcement clause of the 14th Amendment. Distinguishable from federal pre-emption because of a constitutional basis for decision."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "preemption",
-        "name": "Preemption & the Supremacy Clause"
-      },
-      "confidence": "low",
-      "score": 0.19,
-      "kind": "name_match",
-      "reason": "Shared terms: supremacy"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "100060",
         "name": "national supremacy: intergovernmental tax immunity Note: in the context of federal-state conflicts involving the general welfare, supremacy, or interstate commerce clauses, the 11th or 21st Amendments, or the enforcement clause of the 14th Amendment. Distinguishable from federal pre-emption because of a constitutional basis for decision."
       },
@@ -2184,41 +2152,9 @@
         "name": "Intergovernmental tax immunity"
       },
       "confidence": "low",
-      "score": 0.383,
+      "score": 0.95,
       "kind": "name_match",
       "reason": "Shared terms: immunity, intergovernmental, tax"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "100070",
-        "name": "national supremacy: marital and family relationships and property, including obligation of child support Note: in the context of federal-state conflicts involving the general welfare, supremacy, or interstate commerce clauses, the 11th or 21st Amendments, or the enforcement clause of the 14th Amendment. Distinguishable from federal pre-emption because of a constitutional basis for decision."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "preemption",
-        "name": "Preemption & the Supremacy Clause"
-      },
-      "confidence": "low",
-      "score": 0.143,
-      "kind": "name_match",
-      "reason": "Shared terms: supremacy"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "100080",
-        "name": "national supremacy: natural resources (cf. natural resources - environmental protection) Note: in the context of federal-state conflicts involving the general welfare, supremacy, or interstate commerce clauses, the 11th or 21st Amendments, or the enforcement clause of the 14th Amendment. Distinguishable from federal pre-emption because of a constitutional basis for decision."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "preemption",
-        "name": "Preemption & the Supremacy Clause"
-      },
-      "confidence": "low",
-      "score": 0.16,
-      "kind": "name_match",
-      "reason": "Shared terms: supremacy"
     },
     {
       "a": {
@@ -2303,22 +2239,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "100110",
-        "name": "national supremacy: state tax (cf. state tax) Note: in the context of federal-state conflicts involving the general welfare, supremacy, or interstate commerce clauses, the 11th or 21st Amendments, or the enforcement clause of the 14th Amendment. Distinguishable from federal pre-emption because of a constitutional basis for decision."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "spending-taxing",
-        "name": "Taxing & spending powers"
-      },
-      "confidence": "low",
-      "score": 0.182,
-      "kind": "name_match",
-      "reason": "Shared terms: tax"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "100120",
         "name": "national supremacy: miscellaneous Note: in the context of federal-state conflicts involving the general welfare, supremacy, or interstate commerce clauses, the 11th or 21st Amendments, or the enforcement clause of the 14th Amendment. Distinguishable from federal pre-emption because of a constitutional basis for decision."
       },
@@ -2331,22 +2251,6 @@
       "score": 0.326,
       "kind": "case_overlap",
       "reason": "16/84 SCDB cases overlap (19%; Jaccard 0.07)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "100130",
-        "name": "miscellaneous federalism Note: cf. Indians, state jurisdiction over; comity; adequate non-federal grounds for decision; remand to determine basis of state court decision; judicial administration: Supreme Court jurisdiction or authority on appeal from highest state court, change in state law, or ancillary or pendent jurisdiction"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "adequate-state-grounds",
-        "name": "Adequate and independent state grounds"
-      },
-      "confidence": "low",
-      "score": 0.267,
-      "kind": "name_match",
-      "reason": "Shared terms: adequate, ground"
     },
     {
       "a": {
@@ -2379,22 +2283,6 @@
       "score": 0.218,
       "kind": "case_overlap",
       "reason": "9/34 SCDB cases overlap (26%; Jaccard 0.02)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10040",
-        "name": "retroactivity (of newly announced or newly enacted constitutional or statutory rights)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "habeas-procedural-default",
-        "name": "Habeas corpus: default, retroactivity and AEDPA"
-      },
-      "confidence": "low",
-      "score": 0.333,
-      "kind": "name_match",
-      "reason": "Shared terms: retroactivity"
     },
     {
       "a": {
@@ -2475,22 +2363,6 @@
       "score": 0.296,
       "kind": "case_overlap",
       "reason": "3/10 SCDB cases overlap (30%; Jaccard 0.09)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10080",
-        "name": "contempt of court or congress"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "separation-of-powers",
-        "name": "Separation of powers"
-      },
-      "confidence": "low",
-      "score": 0.286,
-      "kind": "name_match",
-      "reason": "Shared terms: congress"
     },
     {
       "a": {
@@ -2751,54 +2623,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "10220",
-        "name": "extra-legal jury influences: jury instructions (not necessarily in criminal cases)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "batson",
-        "name": "Jury selection and Batson"
-      },
-      "confidence": "low",
-      "score": 0.286,
-      "kind": "name_match",
-      "reason": "Shared terms: jury"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10230",
-        "name": "extra-legal jury influences: voir dire (not necessarily a criminal case)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "batson",
-        "name": "Jury selection and Batson"
-      },
-      "confidence": "low",
-      "score": 0.261,
-      "kind": "name_match",
-      "reason": "Shared terms: jury"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10240",
-        "name": "extra-legal jury influences: prison garb or appearance"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "batson",
-        "name": "Jury selection and Batson"
-      },
-      "confidence": "low",
-      "score": 0.316,
-      "kind": "name_match",
-      "reason": "Shared terms: jury"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "10250",
         "name": "extra-legal jury influences: jurors and death penalty (cf. cruel and unusual punishment)"
       },
@@ -2879,70 +2703,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "10280",
-        "name": "subconstitutional fair procedure: confession of error Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.105,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10290",
-        "name": "subconstitutional fair procedure: conspiracy (cf. Federal Rules of Criminal Procedure: conspiracy) Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.105,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10300",
-        "name": "subconstitutional fair procedure: entrapment Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.109,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10310",
-        "name": "subconstitutional fair procedure: exhaustion of remedies Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.105,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "10320",
         "name": "subconstitutional fair procedure: fugitive from justice Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
       },
@@ -2955,134 +2715,6 @@
       "score": 0.16,
       "kind": "case_overlap",
       "reason": "8/45 SCDB cases overlap (18%; Jaccard 0.01)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10330",
-        "name": "subconstitutional fair procedure: presentation, admissibility, or sufficiency of evidence (not necessarily a criminal case) Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.098,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10340",
-        "name": "subconstitutional fair procedure: stay of execution Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.105,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10350",
-        "name": "subconstitutional fair procedure: timeliness Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.109,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10360",
-        "name": "subconstitutional fair procedure: miscellaneous Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.113,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10370",
-        "name": "Federal Rules of Criminal Procedure Note: including application of the Federal Rules of Evidence in criminal proceedings and criminal rules of a court of appeals or state supreme court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.316,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10400",
-        "name": "statutory construction of criminal laws: conspiracy (cf. subconstitutional fair procedure: conspiracy) Note: these codes, by definition exclude the constitutionality of these laws"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.194,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10420",
-        "name": "statutory construction of criminal laws: false statements (cf. statutory construction of criminal laws: perjury) Note: these codes, by definition exclude the constitutionality of these laws"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "clear-statement",
-        "name": "Clear statement rules"
-      },
-      "confidence": "low",
-      "score": 0.214,
-      "kind": "name_match",
-      "reason": "Shared terms: statement"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10470",
-        "name": "statutory construction of criminal laws: Hobbs Act; i.e., 18 USC 1951 Note: these codes, by definition exclude the constitutionality of these laws; not 28 USC 2341, the Administrative Orders Review Act"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "administrative-state",
-        "name": "Nondelegation & the administrative state"
-      },
-      "confidence": "low",
-      "score": 0.15,
-      "kind": "name_match",
-      "reason": "Shared terms: administrative"
     },
     {
       "a": {
@@ -3103,22 +2735,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "10510",
-        "name": "statutory construction of criminal laws: narcotics includes regulation and prohibition of alcohol Note: these codes, by definition exclude the constitutionality of these laws"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.194,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "10530",
         "name": "statutory construction of criminal laws: perjury (other than as pertains to statutory construction of criminal laws: false statements) Note: these codes, by definition exclude the constitutionality of these laws"
       },
@@ -3131,38 +2747,6 @@
       "score": 0.116,
       "kind": "case_overlap",
       "reason": "3/18 SCDB cases overlap (17%; Jaccard 0.01)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10540",
-        "name": "statutory construction of criminal laws: Travel Act, 18 USC 1952 Note: these codes, by definition exclude the constitutionality of these laws"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "right-to-travel",
-        "name": "Right to travel"
-      },
-      "confidence": "low",
-      "score": 0.207,
-      "kind": "name_match",
-      "reason": "Shared terms: travel"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "10550",
-        "name": "statutory construction of criminal laws: war crimes Note: these codes, by definition exclude the constitutionality of these laws"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "war-foreign-affairs",
-        "name": "War powers & foreign affairs"
-      },
-      "confidence": "low",
-      "score": 0.24,
-      "kind": "name_match",
-      "reason": "Shared terms: war"
     },
     {
       "a": {
@@ -3231,22 +2815,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "110020",
-        "name": "non-real property dispute between states"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "article-iii-courts",
-        "name": "Article III and non-Article III courts"
-      },
-      "confidence": "low",
-      "score": 0.4,
-      "kind": "name_match",
-      "reason": "Shared terms: non"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "110033",
         "name": "incorporation of foreign territories Note: prior to 2014 Release 01, id = 10595"
       },
@@ -3259,54 +2827,6 @@
       "score": 0.202,
       "kind": "case_overlap",
       "reason": "2/6 SCDB cases overlap (33%; Jaccard 0.01)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "120010",
-        "name": "federal taxation, typically under provisions of the Internal Revenue Code Note: except as pertains to federal taxation of gifts or priority of federal fiscal claims"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "ministerial-exception",
-        "name": "Church autonomy and the ministerial exception"
-      },
-      "confidence": "low",
-      "score": 0.267,
-      "kind": "name_match",
-      "reason": "Shared terms: except"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "120020",
-        "name": "federal taxation of gifts, personal, business, or professional expenses"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.375,
-      "kind": "name_match",
-      "reason": "Shared terms: personal"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "120040",
-        "name": "miscellaneous federal taxation (cf. national supremacy: state tax)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "spending-taxing",
-        "name": "Taxing & spending powers"
-      },
-      "confidence": "low",
-      "score": 0.5,
-      "kind": "name_match",
-      "reason": "Shared terms: tax"
     },
     {
       "a": {
@@ -3371,102 +2891,6 @@
       "score": 0.195,
       "kind": "case_overlap",
       "reason": "6/23 SCDB cases overlap (26%; Jaccard 0.02)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "140010",
-        "name": "real property"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "takings",
-        "name": "Takings"
-      },
-      "confidence": "low",
-      "score": 0.286,
-      "kind": "name_match",
-      "reason": "Shared terms: property"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "140020",
-        "name": "personal property"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.75,
-      "kind": "name_match",
-      "reason": "Shared terms: personal"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "140030",
-        "name": "contracts"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "economic-liberty",
-        "name": "Economic liberty & the Contracts Clause"
-      },
-      "confidence": "low",
-      "score": 0.857,
-      "kind": "name_match",
-      "reason": "Shared terms: contract"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "140040",
-        "name": "evidence"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "exclusionary-exceptions",
-        "name": "Exclusionary rule and its exceptions"
-      },
-      "confidence": "low",
-      "score": 0.333,
-      "kind": "name_match",
-      "reason": "Shared terms: evidence"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "140050",
-        "name": "civil procedure"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.667,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "140080",
-        "name": "commercial transactions"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "commercial-speech",
-        "name": "Commercial speech"
-      },
-      "confidence": "low",
-      "score": 0.75,
-      "kind": "name_match",
-      "reason": "Shared terms: commercial"
     },
     {
       "a": {
@@ -3743,38 +3167,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "20150",
-        "name": "Indians (other than pertains to state jurisdiction over)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "federal-jurisdiction",
-        "name": "Federal jurisdiction & habeas corpus"
-      },
-      "confidence": "low",
-      "score": 0.533,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "20160",
-        "name": "Indians, state jurisdiction over"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "federal-jurisdiction",
-        "name": "Federal jurisdiction & habeas corpus"
-      },
-      "confidence": "low",
-      "score": 0.727,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "20180",
         "name": "poverty law, constitutional Note: typically equal protection challenges over welfare benefits, including pension and medical benefits"
       },
@@ -3803,38 +3195,6 @@
       "score": 0.179,
       "kind": "case_overlap",
       "reason": "7/31 SCDB cases overlap (23%; Jaccard 0.01)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "20220",
-        "name": "residency requirements: durational, plus discrimination against nonresidents"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "sex-discrimination",
-        "name": "Sex discrimination and intermediate scrutiny"
-      },
-      "confidence": "low",
-      "score": 0.3,
-      "kind": "name_match",
-      "reason": "Shared terms: discrimine"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "20230",
-        "name": "military: draftee, or person subject to induction Note: cf. conscientious objectors and comity: military"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "one-person-one-vote",
-        "name": "One person, one vote"
-      },
-      "confidence": "low",
-      "score": 0.261,
-      "kind": "name_match",
-      "reason": "Shared terms: person"
     },
     {
       "a": {
@@ -3935,22 +3295,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "20340",
-        "name": "indigents: payment of fine Note: procedural protections for indigents because of their indigency. Typically in matters pertaining to criminal justice. cf. poverty law, constitutional and poverty law, statutory."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "procedural-due-process",
-        "name": "Procedural due process"
-      },
-      "confidence": "low",
-      "score": 0.171,
-      "kind": "name_match",
-      "reason": "Shared terms: procedural"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "20350",
         "name": "indigents: costs or filing fees Note: procedural protections for indigents because of their indigency. Typically in matters pertaining to criminal justice. cf. poverty law, constitutional and poverty law, statutory."
       },
@@ -3967,22 +3311,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "20360",
-        "name": "indigents: U.S. Supreme Court docketing fee Note: procedural protections for indigents because of their indigency. Typically in matters pertaining to criminal justice. cf. poverty law, constitutional and poverty law, statutory."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "procedural-due-process",
-        "name": "Procedural due process"
-      },
-      "confidence": "low",
-      "score": 0.171,
-      "kind": "name_match",
-      "reason": "Shared terms: procedural"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "20370",
         "name": "indigents: transcript Note: procedural protections for indigents because of their indigency. Typically in matters pertaining to criminal justice. cf. poverty law, constitutional and poverty law, statutory."
       },
@@ -3995,54 +3323,6 @@
       "score": 0.121,
       "kind": "case_overlap",
       "reason": "3/17 SCDB cases overlap (18%; Jaccard 0.01)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "20380",
-        "name": "indigents: assistance of psychiatrist Note: procedural protections for indigents because of their indigency. Typically in matters pertaining to criminal justice. cf. poverty law, constitutional and poverty law, statutory."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "procedural-due-process",
-        "name": "Procedural due process"
-      },
-      "confidence": "low",
-      "score": 0.171,
-      "kind": "name_match",
-      "reason": "Shared terms: procedural"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "20390",
-        "name": "indigents: miscellaneous Note: procedural protections for indigents because of their indigency. Typically in matters pertaining to criminal justice. cf. poverty law, constitutional and poverty law, statutory."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "procedural-due-process",
-        "name": "Procedural due process"
-      },
-      "confidence": "low",
-      "score": 0.194,
-      "kind": "name_match",
-      "reason": "Shared terms: procedural"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "20400",
-        "name": "liability, civil rights acts (cf. liability, governmental and liability, nongovernmental; cruel and unusual punishment, non-death penalty) Note: tort actions involving liability that are based on a civil rights act"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "punishment",
-        "name": "Cruel & unusual punishment"
-      },
-      "confidence": "medium",
-      "score": 0.595,
-      "kind": "name_match",
-      "reason": "Shared terms: cruel, punishment, unusual"
     },
     {
       "a": {
@@ -4171,54 +3451,6 @@
       "score": 0.206,
       "kind": "case_overlap",
       "reason": "11/51 SCDB cases overlap (22%; Jaccard 0.02)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "30070",
-        "name": "loyalty oath or non-Communist affidavit (other than bar applicants, government employees, political party, or teacher)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "political-question",
-        "name": "Political question doctrine"
-      },
-      "confidence": "low",
-      "score": 0.2,
-      "kind": "name_match",
-      "reason": "Shared terms: political"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "30090",
-        "name": "loyalty oath: government employees"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "government-speech",
-        "name": "Government speech"
-      },
-      "confidence": "low",
-      "score": 0.5,
-      "kind": "name_match",
-      "reason": "Shared terms: government"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "30100",
-        "name": "loyalty oath: political party"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "political-question",
-        "name": "Political question doctrine"
-      },
-      "confidence": "low",
-      "score": 0.5,
-      "kind": "name_match",
-      "reason": "Shared terms: political"
     },
     {
       "a": {
@@ -4423,8 +3655,8 @@
         "id": "procedural-due-process",
         "name": "Procedural due process"
       },
-      "confidence": "medium",
-      "score": 0.632,
+      "confidence": "low",
+      "score": 0.923,
       "kind": "name_match",
       "reason": "Shared terms: due, process"
     },
@@ -4519,7 +3751,7 @@
         "id": "procedural-due-process",
         "name": "Procedural due process"
       },
-      "confidence": "medium",
+      "confidence": "low",
       "score": 0.632,
       "kind": "name_match",
       "reason": "Shared terms: due, process"
@@ -4623,22 +3855,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "50040",
-        "name": "Freedom of Information Act and related federal or state statutes or regulations"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "press-freedom",
-        "name": "Freedom of the press"
-      },
-      "confidence": "low",
-      "score": 0.375,
-      "kind": "name_match",
-      "reason": "Shared terms: freedom"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "60020",
         "name": "commercial speech, attorneys (cf. commercial speech)"
       },
@@ -4655,182 +3871,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "70010",
-        "name": "arbitration (in the context of labor-management or employer-employee relations) (cf. arbitration)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "public-employee-speech",
-        "name": "Public employee speech"
-      },
-      "confidence": "low",
-      "score": 0.381,
-      "kind": "name_match",
-      "reason": "Shared terms: employee"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "70060",
-        "name": "union-union member dispute (except as pertains to union or closed shop)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "market-participant",
-        "name": "Market participant exception"
-      },
-      "confidence": "low",
-      "score": 0.316,
-      "kind": "name_match",
-      "reason": "Shared terms: except"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "70080",
-        "name": "labor-management disputes: employee discharge"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "public-employee-speech",
-        "name": "Public employee speech"
-      },
-      "confidence": "low",
-      "score": 0.4,
-      "kind": "name_match",
-      "reason": "Shared terms: employee"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "70160",
-        "name": "labor-management disputes: no-strike clause"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "advisory-opinions",
-        "name": "No advisory opinions"
-      },
-      "confidence": "low",
-      "score": 0.4,
-      "kind": "name_match",
-      "reason": "Shared terms: no"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "70180",
-        "name": "labor-management disputes: union trust funds (cf. ERISA)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "religious-funding",
-        "name": "Religious schools and public funding"
-      },
-      "confidence": "low",
-      "score": 0.273,
-      "kind": "name_match",
-      "reason": "Shared terms: fund"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "70190",
-        "name": "labor-management disputes: working conditions"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "unconstitutional-conditions",
-        "name": "Unconstitutional conditions"
-      },
-      "confidence": "low",
-      "score": 0.429,
-      "kind": "name_match",
-      "reason": "Shared terms: condition"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80010",
-        "name": "antitrust (except in the context of mergers and union antitrust)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "market-participant",
-        "name": "Market participant exception"
-      },
-      "confidence": "low",
-      "score": 0.4,
-      "kind": "name_match",
-      "reason": "Shared terms: except"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80030",
-        "name": "bankruptcy (except in the context of priority of federal fiscal claims)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "market-participant",
-        "name": "Market participant exception"
-      },
-      "confidence": "low",
-      "score": 0.353,
-      "kind": "name_match",
-      "reason": "Shared terms: except"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80040",
-        "name": "sufficiency of evidence: typically in the context of a jury's determination of compensation for injury or death"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.261,
-      "kind": "name_match",
-      "reason": "Shared terms: death"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80050",
-        "name": "election of remedies: legal remedies available to injured persons or things"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "one-person-one-vote",
-        "name": "One person, one vote"
-      },
-      "confidence": "low",
-      "score": 0.316,
-      "kind": "name_match",
-      "reason": "Shared terms: person"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80060",
-        "name": "liability, governmental: tort or contract actions by or against government or governmental officials other than defense of criminal actions brought under a civil rights action."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "section-1983",
-        "name": "Section 1983 and Monell liability"
-      },
-      "confidence": "low",
-      "score": 0.294,
-      "kind": "name_match",
-      "reason": "Shared terms: liability"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "80070",
         "name": "liability, other than as in sufficiency of evidence, election of remedies, punitive damages"
       },
@@ -4839,7 +3879,7 @@
         "id": "punitive-damages",
         "name": "Punitive damages and due process"
       },
-      "confidence": "medium",
+      "confidence": "low",
       "score": 0.545,
       "kind": "name_match",
       "reason": "Shared terms: damag, punitive"
@@ -4859,118 +3899,6 @@
       "score": 0.328,
       "kind": "case_overlap",
       "reason": "4/24 SCDB cases overlap (17%; Jaccard 0.15)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80090",
-        "name": "Employee Retirement Income Security Act (cf. union trust funds)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "public-employee-speech",
-        "name": "Public employee speech"
-      },
-      "confidence": "low",
-      "score": 0.261,
-      "kind": "name_match",
-      "reason": "Shared terms: employee"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80100",
-        "name": "state or local government tax Note: those challenged on the basis of the supremacy clause and the 21st Amendment may also locate in national supremacy: intergovernmental tax immunity or national supremacy: state tax"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "intergovernmental-immunity",
-        "name": "Intergovernmental tax immunity"
-      },
-      "confidence": "high",
-      "score": 0.71,
-      "kind": "name_match",
-      "reason": "Shared terms: immunity, intergovernmental, tax"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80105",
-        "name": "state and territorial land claims Note: those challenged on the basis of the supremacy clause and the 21st Amendment may also locate in national supremacy: intergovernmental tax immunity or national supremacy: state tax"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "intergovernmental-immunity",
-        "name": "Intergovernmental tax immunity"
-      },
-      "confidence": "medium",
-      "score": 0.606,
-      "kind": "name_match",
-      "reason": "Shared terms: immunity, intergovernmental, tax"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80110",
-        "name": "state or local government regulation, especially of business (cf. federal pre-emption of state court jurisdiction, federal pre-emption of state legislation or regulation)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.25,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80120",
-        "name": "federal or state regulation of securities"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.667,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80130",
-        "name": "natural resources - environmental protection (cf. national supremacy: natural resources, national supremacy: pollution)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "preemption",
-        "name": "Preemption & the Supremacy Clause"
-      },
-      "confidence": "low",
-      "score": 0.333,
-      "kind": "name_match",
-      "reason": "Shared terms: supremacy"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80140",
-        "name": "corruption, governmental or governmental regulation of other than as in campaign spending"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "campaign-finance",
-        "name": "Campaign finance"
-      },
-      "confidence": "low",
-      "score": 0.5,
-      "kind": "name_match",
-      "reason": "Shared terms: campaign"
     },
     {
       "a": {
@@ -5007,86 +3935,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "80160",
-        "name": "arbitration (other than as pertains to labor-management or employer-employee relations (cf. union arbitration)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "public-employee-speech",
-        "name": "Public employee speech"
-      },
-      "confidence": "low",
-      "score": 0.32,
-      "kind": "name_match",
-      "reason": "Shared terms: employee"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80170",
-        "name": "federal or state consumer protection: typically under the Truth in Lending; Food, Drug and Cosmetic; and Consumer Protection Credit Acts"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "equal-protection",
-        "name": "Equal protection"
-      },
-      "confidence": "low",
-      "score": 0.273,
-      "kind": "name_match",
-      "reason": "Shared terms: protect"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80210",
-        "name": "patents and copyrights: patentability of computer processes"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "procedural-due-process",
-        "name": "Procedural due process"
-      },
-      "confidence": "low",
-      "score": 0.4,
-      "kind": "name_match",
-      "reason": "Shared terms: process"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80220",
-        "name": "federal or state regulation of transportation regulation: railroad"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.545,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80230",
-        "name": "federal and some few state regulations of transportation regulation: boat"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.353,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "80240",
         "name": "federal and some few state regulation of transportation regulation:truck, or motor carrier"
       },
@@ -5099,198 +3947,6 @@
       "score": 0.154,
       "kind": "case_overlap",
       "reason": "8/51 SCDB cases overlap (16%; Jaccard 0.03)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80250",
-        "name": "federal and some few state regulation of transportation regulation: pipeline (cf. federal public utilities regulation: gas pipeline)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.261,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80260",
-        "name": "federal and some few state regulation of transportation regulation: airline"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.4,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80270",
-        "name": "federal and some few state regulation of public utilities regulation: electric power"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.353,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80280",
-        "name": "federal and some few state regulation of public utilities regulation: nuclear power"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.353,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80290",
-        "name": "federal and some few state regulation of public utilities regulation: oil producer"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.316,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80300",
-        "name": "federal and some few state regulation of public utilities regulation: gas producer"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.316,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80310",
-        "name": "federal and some few state regulation of public utilities regulation: gas pipeline (cf. federal transportation regulation: pipeline)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.261,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80320",
-        "name": "federal and some few state regulation of public utilities regulation: radio and television (cf. cable television)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.261,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80330",
-        "name": "federal and some few state regulation of public utilities regulation: cable television (cf. radio and television)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.261,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80340",
-        "name": "federal and some few state regulations of public utilities regulation: telephone or telegraph company"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.261,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "80350",
-        "name": "miscellaneous economic regulation"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "extraterritoriality",
-        "name": "Extraterritorial state regulation"
-      },
-      "confidence": "low",
-      "score": 0.667,
-      "kind": "name_match",
-      "reason": "Shared terms: regule"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90010",
-        "name": "comity: civil rights Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "younger-abstention",
-        "name": "Younger abstention"
-      },
-      "confidence": "low",
-      "score": 0.267,
-      "kind": "name_match",
-      "reason": "Shared terms: abstent"
     },
     {
       "a": {
@@ -5332,141 +3988,13 @@
       },
       "b": {
         "system": "doctrine",
-        "id": "habeas-procedural-default",
-        "name": "Habeas corpus: default, retroactivity and AEDPA"
+        "id": "federal-jurisdiction",
+        "name": "Federal jurisdiction & habeas corpus"
       },
       "confidence": "low",
-      "score": 0.389,
+      "score": 0.95,
       "kind": "name_match",
       "reason": "Shared terms: corpu, habea"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90050",
-        "name": "comity: military Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "younger-abstention",
-        "name": "Younger abstention"
-      },
-      "confidence": "low",
-      "score": 0.267,
-      "kind": "name_match",
-      "reason": "Shared terms: abstent"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90060",
-        "name": "comity: obscenity Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "younger-abstention",
-        "name": "Younger abstention"
-      },
-      "confidence": "low",
-      "score": 0.267,
-      "kind": "name_match",
-      "reason": "Shared terms: abstent"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90070",
-        "name": "comity: privacy Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "digital-privacy",
-        "name": "Digital searches and the third-party doctrine"
-      },
-      "confidence": "low",
-      "score": 0.353,
-      "kind": "name_match",
-      "reason": "Shared terms: doctrine, privacy"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90080",
-        "name": "comity: miscellaneous Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "younger-abstention",
-        "name": "Younger abstention"
-      },
-      "confidence": "low",
-      "score": 0.286,
-      "kind": "name_match",
-      "reason": "Shared terms: abstent"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90090",
-        "name": "comity primarily removal cases, civil procedure (cf. comity, criminal and First Amendment); deference to foreign judicial tribunals Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "younger-abstention",
-        "name": "Younger abstention"
-      },
-      "confidence": "low",
-      "score": 0.2,
-      "kind": "name_match",
-      "reason": "Shared terms: abstent"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90100",
-        "name": "assessment of costs or damages: as part of a court order"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "punitive-damages",
-        "name": "Punitive damages and due process"
-      },
-      "confidence": "low",
-      "score": 0.375,
-      "kind": "name_match",
-      "reason": "Shared terms: damag"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90110",
-        "name": "Federal Rules of Civil Procedure including Supreme Court Rules, application of the Federal Rules of Evidence, Federal Rules of Appellate Procedure in civil litigation, Circuit Court Rules, and state rules and admiralty rules"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "death-penalty-procedure",
-        "name": "Death penalty procedure"
-      },
-      "confidence": "low",
-      "score": 0.261,
-      "kind": "name_match",
-      "reason": "Shared terms: procedure"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90120",
-        "name": "judicial review of administrative agency's or administrative official's actions and procedures"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "judicial-review",
-        "name": "Judicial review & supremacy"
-      },
-      "confidence": "medium",
-      "score": 0.632,
-      "kind": "name_match",
-      "reason": "Shared terms: judicial, review"
     },
     {
       "a": {
@@ -5487,54 +4015,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "90150",
-        "name": "no merits: writ improvidently granted Note: use only if the syllabus or the summary holding specifies one of the following bases."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "advisory-opinions",
-        "name": "No advisory opinions"
-      },
-      "confidence": "low",
-      "score": 0.242,
-      "kind": "name_match",
-      "reason": "Shared terms: no"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90160",
-        "name": "no merits: dismissed or affirmed for want of a substantial or properly presented federal question, or a nonsuit Note: use only if the syllabus or the summary holding specifies one of the following bases."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "advisory-opinions",
-        "name": "No advisory opinions"
-      },
-      "confidence": "low",
-      "score": 0.195,
-      "kind": "name_match",
-      "reason": "Shared terms: no"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90170",
-        "name": "no merits: dismissed or affirmed for want of jurisdiction (cf. judicial administration: Supreme Court jurisdiction or authority on appeal from federal district courts or courts of appeals) Note: use only if the syllabus or the summary holding specifies one of the following bases."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "one-person-one-vote",
-        "name": "One person, one vote"
-      },
-      "confidence": "low",
-      "score": 0.17,
-      "kind": "name_match",
-      "reason": "Shared terms: one"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "90180",
         "name": "no merits: adequate non-federal grounds for decision Note: use only if the syllabus or the summary holding specifies one of the following bases."
       },
@@ -5544,41 +4024,9 @@
         "name": "Adequate and independent state grounds"
       },
       "confidence": "low",
-      "score": 0.343,
+      "score": 0.706,
       "kind": "name_match",
       "reason": "Shared terms: adequate, ground"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90190",
-        "name": "no merits: remand to determine basis of state or federal court decision (cf. judicial administration: state law) Note: use only if the syllabus or the summary holding specifies one of the following bases."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "advisory-opinions",
-        "name": "No advisory opinions"
-      },
-      "confidence": "low",
-      "score": 0.195,
-      "kind": "name_match",
-      "reason": "Shared terms: no"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90200",
-        "name": "no merits: miscellaneous Note: use only if the syllabus or the summary holding specifies one of the following bases."
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "advisory-opinions",
-        "name": "No advisory opinions"
-      },
-      "confidence": "low",
-      "score": 0.296,
-      "kind": "name_match",
-      "reason": "Shared terms: no"
     },
     {
       "a": {
@@ -5727,38 +4175,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "90280",
-        "name": "standing to sue: statutory standing"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "standing",
-        "name": "Standing & justiciability"
-      },
-      "confidence": "low",
-      "score": 0.8,
-      "kind": "name_match",
-      "reason": "Shared terms: stand"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90290",
-        "name": "standing to sue: private or implied cause of action"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "standing",
-        "name": "Standing & justiciability"
-      },
-      "confidence": "low",
-      "score": 0.5,
-      "kind": "name_match",
-      "reason": "Shared terms: stand"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "90300",
         "name": "standing to sue: taxpayer's suit"
       },
@@ -5807,134 +4223,6 @@
     {
       "a": {
         "system": "scdb_issue",
-        "id": "90320",
-        "name": "judicial administration: jurisdiction or authority of federal district courts or territorial courts Note: jurisdiction of the federal courts or of the Supreme Court (cf. no merits: dismissed for want of jurisdiction)"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.231,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90330",
-        "name": "judicial administration: jurisdiction or authority of federal courts of appeals Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.429,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90340",
-        "name": "judicial administration: Supreme Court jurisdiction or authority on appeal or writ of error, from federal district courts or courts of appeals (cf. 753) Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "federal-jurisdiction",
-        "name": "Federal jurisdiction & habeas corpus"
-      },
-      "confidence": "low",
-      "score": 0.32,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90350",
-        "name": "judicial administration: Supreme Court jurisdiction or authority on appeal or writ of error, from highest state court Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "federal-jurisdiction",
-        "name": "Federal jurisdiction & habeas corpus"
-      },
-      "confidence": "low",
-      "score": 0.381,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90360",
-        "name": "judicial administration: jurisdiction or authority of the Court of Claims Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.429,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90370",
-        "name": "judicial administration: Supreme Court's original jurisdiction Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.5,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90380",
-        "name": "judicial administration: review of non-final order Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "judicial-review",
-        "name": "Judicial review & supremacy"
-      },
-      "confidence": "medium",
-      "score": 0.632,
-      "kind": "name_match",
-      "reason": "Shared terms: judicial, review"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90390",
-        "name": "judicial administration: change in state law (cf. no merits: remand to determine basis of state court decision) Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.25,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
         "id": "90400",
         "name": "judicial administration: federal question (cf. no merits: dismissed for want of a substantial or properly presented federal question) Note: jurisdiction of the federal courts or of the Supreme Court"
       },
@@ -5947,198 +4235,6 @@
       "score": 0.206,
       "kind": "case_overlap",
       "reason": "3/16 SCDB cases overlap (19%; Jaccard 0.00)"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90410",
-        "name": "judicial administration: ancillary or pendent jurisdiction Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.429,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90420",
-        "name": "judicial administration: extraordinary relief (e.g., mandamus, injunction) Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.333,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90430",
-        "name": "judicial administration: certification (cf. objection to reason for denial of certiorari or appeal) Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.25,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90440",
-        "name": "judicial administration: resolution of circuit conflict, or conflict between or among other courts Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "judicial-review",
-        "name": "Judicial review & supremacy"
-      },
-      "confidence": "low",
-      "score": 0.381,
-      "kind": "name_match",
-      "reason": "Shared terms: judicial"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90450",
-        "name": "judicial administration: objection to reason for denial of certiorari or appeal Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.3,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90460",
-        "name": "judicial administration: collateral estoppel or res judicata Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.333,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90470",
-        "name": "judicial administration: interpleader Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.5,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90480",
-        "name": "judicial administration: untimely filing Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.429,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90490",
-        "name": "judicial administration: Act of State doctrine Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.429,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90500",
-        "name": "judicial administration: miscellaneous Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.6,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90510",
-        "name": "Supreme Court's certiorari, writ of error, or appeals jurisdiction Note: jurisdiction of the federal courts or of the Supreme Court"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "federal-jurisdiction",
-        "name": "Federal jurisdiction & habeas corpus"
-      },
-      "confidence": "low",
-      "score": 0.533,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
-    },
-    {
-      "a": {
-        "system": "scdb_issue",
-        "id": "90520",
-        "name": "miscellaneous judicial power, especially diversity jurisdiction"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "personal-jurisdiction",
-        "name": "Personal jurisdiction"
-      },
-      "confidence": "low",
-      "score": 0.5,
-      "kind": "name_match",
-      "reason": "Shared terms: jurisdict"
     },
     {
       "a": {
@@ -8312,9 +6408,9 @@
         "name": "Nondelegation & the administrative state"
       },
       "confidence": "high",
-      "score": 0.668,
+      "score": 0.661,
       "kind": "article_overlap",
-      "reason": "334 shared articles (22% of topic, 95% of doctrine; Jaccard 0.22)"
+      "reason": "381 shared articles (20% of topic, 95% of doctrine; Jaccard 0.20)"
     },
     {
       "a": {
@@ -8328,9 +6424,9 @@
         "name": "Chevron deference and its end"
       },
       "confidence": "high",
-      "score": 0.456,
+      "score": 0.455,
       "kind": "article_overlap",
-      "reason": "109 shared articles (7% of topic, 92% of doctrine; Jaccard 0.07)"
+      "reason": "127 shared articles (7% of topic, 93% of doctrine; Jaccard 0.07)"
     },
     {
       "a": {
@@ -8344,9 +6440,9 @@
         "name": "Major questions doctrine"
       },
       "confidence": "high",
-      "score": 0.434,
+      "score": 0.442,
       "kind": "article_overlap",
-      "reason": "31 shared articles (2% of topic, 94% of doctrine; Jaccard 0.02)"
+      "reason": "42 shared articles (2% of topic, 95% of doctrine; Jaccard 0.02)"
     },
     {
       "a": {
@@ -8360,9 +6456,9 @@
         "name": "Judicial review & supremacy"
       },
       "confidence": "low",
-      "score": 0.03,
+      "score": 0.033,
       "kind": "article_overlap",
-      "reason": "21 shared articles (6% of topic, 2% of doctrine; Jaccard 0.01)"
+      "reason": "31 shared articles (7% of topic, 2% of doctrine; Jaccard 0.02)"
     },
     {
       "a": {
@@ -8376,9 +6472,9 @@
         "name": "Constitutional interpretation"
       },
       "confidence": "low",
-      "score": 0.029,
+      "score": 0.025,
       "kind": "article_overlap",
-      "reason": "20 shared articles (6% of topic, 2% of doctrine; Jaccard 0.01)"
+      "reason": "23 shared articles (5% of topic, 2% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -8392,9 +6488,9 @@
         "name": "Standing & justiciability"
       },
       "confidence": "high",
-      "score": 0.754,
+      "score": 0.765,
       "kind": "article_overlap",
-      "reason": "693 shared articles (37% of topic, 96% of doctrine; Jaccard 0.36)"
+      "reason": "864 shared articles (38% of topic, 97% of doctrine; Jaccard 0.38)"
     },
     {
       "a": {
@@ -8408,9 +6504,9 @@
         "name": "Political question doctrine"
       },
       "confidence": "high",
-      "score": 0.486,
+      "score": 0.487,
       "kind": "article_overlap",
-      "reason": "125 shared articles (7% of topic, 100% of doctrine; Jaccard 0.07)"
+      "reason": "151 shared articles (7% of topic, 100% of doctrine; Jaccard 0.07)"
     },
     {
       "a": {
@@ -8423,10 +6519,10 @@
         "id": "taxpayer-standing",
         "name": "Taxpayer standing"
       },
-      "confidence": "low",
-      "score": 0.454,
+      "confidence": "medium",
+      "score": 0.455,
       "kind": "article_overlap",
-      "reason": "14 shared articles (1% of topic, 100% of doctrine; Jaccard 0.01)"
+      "reason": "19 shared articles (1% of topic, 100% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -8442,7 +6538,7 @@
       "confidence": "high",
       "score": 0.99,
       "kind": "article_overlap",
-      "reason": "206 shared articles (71% of topic, 92% of doctrine; Jaccard 0.67)"
+      "reason": "268 shared articles (69% of topic, 93% of doctrine; Jaccard 0.66)"
     },
     {
       "a": {
@@ -8456,9 +6552,9 @@
         "name": "Freedom of speech"
       },
       "confidence": "medium",
-      "score": 0.093,
+      "score": 0.095,
       "kind": "article_overlap",
-      "reason": "77 shared articles (27% of topic, 2% of doctrine; Jaccard 0.02)"
+      "reason": "105 shared articles (27% of topic, 2% of doctrine; Jaccard 0.02)"
     },
     {
       "a": {
@@ -8472,9 +6568,9 @@
         "name": "Voting rights & redistricting"
       },
       "confidence": "low",
-      "score": 0.023,
+      "score": 0.024,
       "kind": "article_overlap",
-      "reason": "13 shared articles (4% of topic, 1% of doctrine; Jaccard 0.01)"
+      "reason": "18 shared articles (5% of topic, 2% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -8488,9 +6584,25 @@
         "name": "Alienage classifications"
       },
       "confidence": "medium",
-      "score": 0.333,
+      "score": 0.336,
       "kind": "article_overlap",
-      "reason": "18 shared articles (2% of topic, 72% of doctrine; Jaccard 0.02)"
+      "reason": "24 shared articles (2% of topic, 73% of doctrine; Jaccard 0.02)"
+    },
+    {
+      "a": {
+        "system": "article_topic",
+        "id": "citizenship",
+        "name": "Citizenship & Immigration"
+      },
+      "b": {
+        "system": "doctrine",
+        "id": "incorporation",
+        "name": "Incorporation of the Bill of Rights"
+      },
+      "confidence": "low",
+      "score": 0.062,
+      "kind": "article_overlap",
+      "reason": "12 shared articles (1% of topic, 13% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -8504,9 +6616,9 @@
         "name": "The treaty power"
       },
       "confidence": "low",
-      "score": 0.133,
+      "score": 0.131,
       "kind": "article_overlap",
-      "reason": "39 shared articles (3% of topic, 26% of doctrine; Jaccard 0.03)"
+      "reason": "46 shared articles (2% of topic, 26% of doctrine; Jaccard 0.02)"
     },
     {
       "a": {
@@ -8520,9 +6632,9 @@
         "name": "Extraterritorial state regulation"
       },
       "confidence": "low",
-      "score": 0.064,
+      "score": 0.06,
       "kind": "article_overlap",
-      "reason": "10 shared articles (1% of topic, 13% of doctrine; Jaccard 0.01)"
+      "reason": "12 shared articles (1% of topic, 13% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -8532,13 +6644,13 @@
       },
       "b": {
         "system": "doctrine",
-        "id": "political-question",
-        "name": "Political question doctrine"
+        "id": "sovereign-immunity",
+        "name": "State sovereign immunity"
       },
       "confidence": "low",
-      "score": 0.048,
+      "score": 0.054,
       "kind": "article_overlap",
-      "reason": "12 shared articles (1% of topic, 10% of doctrine; Jaccard 0.01)"
+      "reason": "54 shared articles (3% of topic, 9% of doctrine; Jaccard 0.02)"
     },
     {
       "a": {
@@ -8552,9 +6664,9 @@
         "name": "Commerce Clause"
       },
       "confidence": "high",
-      "score": 0.453,
+      "score": 0.474,
       "kind": "article_overlap",
-      "reason": "671 shared articles (23% of topic, 73% of doctrine; Jaccard 0.21)"
+      "reason": "881 shared articles (24% of topic, 77% of doctrine; Jaccard 0.23)"
     },
     {
       "a": {
@@ -8568,9 +6680,9 @@
         "name": "Dormant Commerce Clause"
       },
       "confidence": "high",
-      "score": 0.441,
+      "score": 0.455,
       "kind": "article_overlap",
-      "reason": "176 shared articles (6% of topic, 91% of doctrine; Jaccard 0.06)"
+      "reason": "250 shared articles (7% of topic, 93% of doctrine; Jaccard 0.07)"
     },
     {
       "a": {
@@ -8584,9 +6696,9 @@
         "name": "Reconstruction enforcement power"
       },
       "confidence": "high",
-      "score": 0.355,
+      "score": 0.371,
       "kind": "article_overlap",
-      "reason": "132 shared articles (5% of topic, 73% of doctrine; Jaccard 0.04)"
+      "reason": "178 shared articles (5% of topic, 76% of doctrine; Jaccard 0.05)"
     },
     {
       "a": {
@@ -8600,9 +6712,9 @@
         "name": "Judicial review & supremacy"
       },
       "confidence": "high",
-      "score": 0.745,
+      "score": 0.746,
       "kind": "article_overlap",
-      "reason": "1186 shared articles (12% of topic, 97% of doctrine; Jaccard 0.12)"
+      "reason": "1491 shared articles (12% of topic, 98% of doctrine; Jaccard 0.12)"
     },
     {
       "a": {
@@ -8616,9 +6728,9 @@
         "name": "Chevron deference and its end"
       },
       "confidence": "high",
-      "score": 0.255,
+      "score": 0.246,
       "kind": "article_overlap",
-      "reason": "66 shared articles (1% of topic, 56% of doctrine; Jaccard 0.01)"
+      "reason": "74 shared articles (1% of topic, 54% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -8632,9 +6744,9 @@
         "name": "Search & seizure"
       },
       "confidence": "high",
-      "score": 0.62,
+      "score": 0.629,
       "kind": "article_overlap",
-      "reason": "1487 shared articles (35% of topic, 96% of doctrine; Jaccard 0.34)"
+      "reason": "2225 shared articles (35% of topic, 97% of doctrine; Jaccard 0.35)"
     },
     {
       "a": {
@@ -8648,9 +6760,9 @@
         "name": "Cruel & unusual punishment"
       },
       "confidence": "high",
-      "score": 0.608,
+      "score": 0.618,
       "kind": "article_overlap",
-      "reason": "582 shared articles (14% of topic, 92% of doctrine; Jaccard 0.13)"
+      "reason": "868 shared articles (14% of topic, 94% of doctrine; Jaccard 0.14)"
     },
     {
       "a": {
@@ -8664,9 +6776,9 @@
         "name": "Death penalty procedure"
       },
       "confidence": "high",
-      "score": 0.571,
+      "score": 0.579,
       "kind": "article_overlap",
-      "reason": "305 shared articles (7% of topic, 92% of doctrine; Jaccard 0.07)"
+      "reason": "448 shared articles (7% of topic, 93% of doctrine; Jaccard 0.07)"
     },
     {
       "a": {
@@ -8712,25 +6824,9 @@
         "name": "Constitutional interpretation"
       },
       "confidence": "low",
-      "score": 0.067,
+      "score": 0.064,
       "kind": "article_overlap",
-      "reason": "95 shared articles (7% of topic, 8% of doctrine; Jaccard 0.04)"
-    },
-    {
-      "a": {
-        "system": "article_topic",
-        "id": "democratic",
-        "name": "Constitutionalism & Democratic Theory"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "voting",
-        "name": "Voting rights & redistricting"
-      },
-      "confidence": "low",
-      "score": 0.059,
-      "kind": "article_overlap",
-      "reason": "72 shared articles (5% of topic, 8% of doctrine; Jaccard 0.03)"
+      "reason": "117 shared articles (6% of topic, 8% of doctrine; Jaccard 0.04)"
     },
     {
       "a": {
@@ -8744,9 +6840,25 @@
         "name": "Judicial review & supremacy"
       },
       "confidence": "low",
-      "score": 0.058,
+      "score": 0.057,
       "kind": "article_overlap",
-      "reason": "86 shared articles (6% of topic, 7% of doctrine; Jaccard 0.03)"
+      "reason": "107 shared articles (6% of topic, 7% of doctrine; Jaccard 0.03)"
+    },
+    {
+      "a": {
+        "system": "article_topic",
+        "id": "democratic",
+        "name": "Constitutionalism & Democratic Theory"
+      },
+      "b": {
+        "system": "doctrine",
+        "id": "voting",
+        "name": "Voting rights & redistricting"
+      },
+      "confidence": "low",
+      "score": 0.054,
+      "kind": "article_overlap",
+      "reason": "85 shared articles (5% of topic, 7% of doctrine; Jaccard 0.03)"
     },
     {
       "a": {
@@ -8760,9 +6872,9 @@
         "name": "Voting rights & redistricting"
       },
       "confidence": "high",
-      "score": 0.594,
+      "score": 0.589,
       "kind": "article_overlap",
-      "reason": "395 shared articles (63% of topic, 44% of doctrine; Jaccard 0.35)"
+      "reason": "503 shared articles (63% of topic, 43% of doctrine; Jaccard 0.34)"
     },
     {
       "a": {
@@ -8776,9 +6888,9 @@
         "name": "One person, one vote"
       },
       "confidence": "high",
-      "score": 0.42,
+      "score": 0.426,
       "kind": "article_overlap",
-      "reason": "37 shared articles (6% of topic, 86% of doctrine; Jaccard 0.06)"
+      "reason": "44 shared articles (6% of topic, 88% of doctrine; Jaccard 0.05)"
     },
     {
       "a": {
@@ -8791,10 +6903,10 @@
         "id": "racial-gerrymandering",
         "name": "Racial gerrymandering"
       },
-      "confidence": "medium",
-      "score": 0.236,
+      "confidence": "high",
+      "score": 0.27,
       "kind": "article_overlap",
-      "reason": "40 shared articles (6% of topic, 45% of doctrine; Jaccard 0.06)"
+      "reason": "59 shared articles (7% of topic, 51% of doctrine; Jaccard 0.07)"
     },
     {
       "a": {
@@ -8810,7 +6922,7 @@
       "confidence": "high",
       "score": 0.82,
       "kind": "article_overlap",
-      "reason": "1068 shared articles (25% of topic, 98% of doctrine; Jaccard 0.25)"
+      "reason": "1527 shared articles (25% of topic, 99% of doctrine; Jaccard 0.25)"
     },
     {
       "a": {
@@ -8824,9 +6936,9 @@
         "name": "Procedural due process"
       },
       "confidence": "high",
-      "score": 0.711,
+      "score": 0.709,
       "kind": "article_overlap",
-      "reason": "209 shared articles (5% of topic, 99% of doctrine; Jaccard 0.05)"
+      "reason": "295 shared articles (5% of topic, 98% of doctrine; Jaccard 0.05)"
     },
     {
       "a": {
@@ -8840,9 +6952,9 @@
         "name": "Abortion"
       },
       "confidence": "high",
-      "score": 0.508,
+      "score": 0.509,
       "kind": "article_overlap",
-      "reason": "482 shared articles (11% of topic, 99% of doctrine; Jaccard 0.11)"
+      "reason": "695 shared articles (11% of topic, 99% of doctrine; Jaccard 0.11)"
     },
     {
       "a": {
@@ -8855,10 +6967,10 @@
         "id": "taxpayer-standing",
         "name": "Taxpayer standing"
       },
-      "confidence": "low",
-      "score": 0.388,
+      "confidence": "medium",
+      "score": 0.381,
       "kind": "article_overlap",
-      "reason": "12 shared articles (0% of topic, 86% of doctrine; Jaccard 0.00)"
+      "reason": "16 shared articles (0% of topic, 84% of doctrine; Jaccard 0.00)"
     },
     {
       "a": {
@@ -8872,9 +6984,9 @@
         "name": "Economic liberty & the Contracts Clause"
       },
       "confidence": "low",
-      "score": 0.21,
+      "score": 0.213,
       "kind": "article_overlap",
-      "reason": "37 shared articles (1% of topic, 19% of doctrine; Jaccard 0.01)"
+      "reason": "44 shared articles (1% of topic, 19% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -8888,9 +7000,9 @@
         "name": "Equal protection"
       },
       "confidence": "high",
-      "score": 0.839,
+      "score": 0.824,
       "kind": "article_overlap",
-      "reason": "1649 shared articles (31% of topic, 96% of doctrine; Jaccard 0.30)"
+      "reason": "2371 shared articles (27% of topic, 96% of doctrine; Jaccard 0.27)"
     },
     {
       "a": {
@@ -8904,9 +7016,9 @@
         "name": "Affirmative action"
       },
       "confidence": "high",
-      "score": 0.482,
+      "score": 0.476,
       "kind": "article_overlap",
-      "reason": "339 shared articles (6% of topic, 99% of doctrine; Jaccard 0.06)"
+      "reason": "447 shared articles (5% of topic, 100% of doctrine; Jaccard 0.05)"
     },
     {
       "a": {
@@ -8920,9 +7032,9 @@
         "name": "Discriminatory purpose and disparate impact"
       },
       "confidence": "high",
-      "score": 0.458,
+      "score": 0.457,
       "kind": "article_overlap",
-      "reason": "117 shared articles (2% of topic, 99% of doctrine; Jaccard 0.02)"
+      "reason": "155 shared articles (2% of topic, 99% of doctrine; Jaccard 0.02)"
     },
     {
       "a": {
@@ -8936,9 +7048,9 @@
         "name": "Presidential immunity & privilege"
       },
       "confidence": "high",
-      "score": 0.493,
+      "score": 0.496,
       "kind": "article_overlap",
-      "reason": "157 shared articles (10% of topic, 98% of doctrine; Jaccard 0.10)"
+      "reason": "194 shared articles (10% of topic, 98% of doctrine; Jaccard 0.10)"
     },
     {
       "a": {
@@ -8952,9 +7064,9 @@
         "name": "Impeachment"
       },
       "confidence": "high",
-      "score": 0.471,
+      "score": 0.472,
       "kind": "article_overlap",
-      "reason": "114 shared articles (7% of topic, 96% of doctrine; Jaccard 0.07)"
+      "reason": "140 shared articles (7% of topic, 96% of doctrine; Jaccard 0.07)"
     },
     {
       "a": {
@@ -8968,9 +7080,9 @@
         "name": "Appointments & removal"
       },
       "confidence": "high",
-      "score": 0.296,
+      "score": 0.288,
       "kind": "article_overlap",
-      "reason": "111 shared articles (7% of topic, 58% of doctrine; Jaccard 0.07)"
+      "reason": "121 shared articles (6% of topic, 57% of doctrine; Jaccard 0.06)"
     },
     {
       "a": {
@@ -8984,9 +7096,9 @@
         "name": "State sovereign immunity"
       },
       "confidence": "high",
-      "score": 0.512,
+      "score": 0.522,
       "kind": "article_overlap",
-      "reason": "407 shared articles (15% of topic, 96% of doctrine; Jaccard 0.15)"
+      "reason": "582 shared articles (16% of topic, 96% of doctrine; Jaccard 0.16)"
     },
     {
       "a": {
@@ -9000,9 +7112,9 @@
         "name": "Tenth Amendment & anticommandeering"
       },
       "confidence": "high",
-      "score": 0.481,
+      "score": 0.478,
       "kind": "article_overlap",
-      "reason": "254 shared articles (9% of topic, 95% of doctrine; Jaccard 0.09)"
+      "reason": "330 shared articles (9% of topic, 95% of doctrine; Jaccard 0.09)"
     },
     {
       "a": {
@@ -9012,13 +7124,13 @@
       },
       "b": {
         "system": "doctrine",
-        "id": "abrogation",
-        "name": "Abrogation of state immunity"
+        "id": "dormant-commerce",
+        "name": "Dormant Commerce Clause"
       },
       "confidence": "high",
-      "score": 0.441,
+      "score": 0.439,
       "kind": "article_overlap",
-      "reason": "47 shared articles (2% of topic, 96% of doctrine; Jaccard 0.02)"
+      "reason": "241 shared articles (7% of topic, 89% of doctrine; Jaccard 0.07)"
     },
     {
       "a": {
@@ -9032,9 +7144,9 @@
         "name": "Unconstitutional conditions"
       },
       "confidence": "medium",
-      "score": 0.189,
+      "score": 0.177,
       "kind": "article_overlap",
-      "reason": "20 shared articles (0% of topic, 42% of doctrine; Jaccard 0.00)"
+      "reason": "28 shared articles (0% of topic, 39% of doctrine; Jaccard 0.00)"
     },
     {
       "a": {
@@ -9044,13 +7156,13 @@
       },
       "b": {
         "system": "doctrine",
-        "id": "ex-post-facto",
-        "name": "Ex post facto laws and bills of attainder"
+        "id": "right-to-die",
+        "name": "Right to die"
       },
-      "confidence": "low",
-      "score": 0.142,
+      "confidence": "medium",
+      "score": 0.138,
       "kind": "article_overlap",
-      "reason": "11 shared articles (0% of topic, 31% of doctrine; Jaccard 0.00)"
+      "reason": "18 shared articles (0% of topic, 31% of doctrine; Jaccard 0.00)"
     },
     {
       "a": {
@@ -9066,7 +7178,7 @@
       "confidence": "high",
       "score": 0.99,
       "kind": "article_overlap",
-      "reason": "402 shared articles (77% of topic, 96% of doctrine; Jaccard 0.74)"
+      "reason": "583 shared articles (77% of topic, 97% of doctrine; Jaccard 0.75)"
     },
     {
       "a": {
@@ -9080,9 +7192,25 @@
         "name": "Gun regulation after Bruen"
       },
       "confidence": "high",
-      "score": 0.454,
+      "score": 0.446,
       "kind": "article_overlap",
-      "reason": "76 shared articles (14% of topic, 84% of doctrine; Jaccard 0.14)"
+      "reason": "100 shared articles (13% of topic, 83% of doctrine; Jaccard 0.13)"
+    },
+    {
+      "a": {
+        "system": "article_topic",
+        "id": "guns",
+        "name": "Second Amendment"
+      },
+      "b": {
+        "system": "doctrine",
+        "id": "anticommandeering",
+        "name": "Tenth Amendment & anticommandeering"
+      },
+      "confidence": "low",
+      "score": 0.139,
+      "kind": "article_overlap",
+      "reason": "10 shared articles (1% of topic, 3% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -9096,9 +7224,9 @@
         "name": "Incorporation of the Bill of Rights"
       },
       "confidence": "low",
-      "score": 0.123,
+      "score": 0.111,
       "kind": "article_overlap",
-      "reason": "19 shared articles (1% of topic, 26% of doctrine; Jaccard 0.01)"
+      "reason": "22 shared articles (1% of topic, 23% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -9112,9 +7240,9 @@
         "name": "Constitutional interpretation"
       },
       "confidence": "low",
-      "score": 0.094,
+      "score": 0.093,
       "kind": "article_overlap",
-      "reason": "132 shared articles (10% of topic, 11% of doctrine; Jaccard 0.05)"
+      "reason": "176 shared articles (9% of topic, 12% of doctrine; Jaccard 0.05)"
     },
     {
       "a": {
@@ -9128,9 +7256,9 @@
         "name": "Gun regulation after Bruen"
       },
       "confidence": "low",
-      "score": 0.069,
+      "score": 0.072,
       "kind": "article_overlap",
-      "reason": "13 shared articles (1% of topic, 14% of doctrine; Jaccard 0.01)"
+      "reason": "18 shared articles (1% of topic, 15% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -9144,9 +7272,9 @@
         "name": "Constitutional interpretation"
       },
       "confidence": "low",
-      "score": 0.069,
+      "score": 0.066,
       "kind": "article_overlap",
-      "reason": "76 shared articles (10% of topic, 7% of doctrine; Jaccard 0.04)"
+      "reason": "95 shared articles (9% of topic, 6% of doctrine; Jaccard 0.04)"
     },
     {
       "a": {
@@ -9160,9 +7288,9 @@
         "name": "Substantive due process & privacy"
       },
       "confidence": "low",
-      "score": 0.039,
+      "score": 0.038,
       "kind": "article_overlap",
-      "reason": "42 shared articles (5% of topic, 4% of doctrine; Jaccard 0.02)"
+      "reason": "56 shared articles (5% of topic, 4% of doctrine; Jaccard 0.02)"
     },
     {
       "a": {
@@ -9176,9 +7304,9 @@
         "name": "Constitutional interpretation"
       },
       "confidence": "medium",
-      "score": 0.221,
+      "score": 0.211,
       "kind": "article_overlap",
-      "reason": "68 shared articles (60% of topic, 6% of doctrine; Jaccard 0.06)"
+      "reason": "78 shared articles (58% of topic, 5% of doctrine; Jaccard 0.05)"
     },
     {
       "a": {
@@ -9192,9 +7320,25 @@
         "name": "Cruel & unusual punishment"
       },
       "confidence": "low",
-      "score": 0.059,
+      "score": 0.065,
       "kind": "article_overlap",
-      "reason": "16 shared articles (14% of topic, 3% of doctrine; Jaccard 0.02)"
+      "reason": "22 shared articles (16% of topic, 2% of doctrine; Jaccard 0.02)"
+    },
+    {
+      "a": {
+        "system": "article_topic",
+        "id": "living",
+        "name": "Living & Common-Good Constitutionalism"
+      },
+      "b": {
+        "system": "doctrine",
+        "id": "death-penalty-procedure",
+        "name": "Death penalty procedure"
+      },
+      "confidence": "low",
+      "score": 0.047,
+      "kind": "article_overlap",
+      "reason": "13 shared articles (10% of topic, 3% of doctrine; Jaccard 0.02)"
     },
     {
       "a": {
@@ -9208,9 +7352,9 @@
         "name": "Constitutional interpretation"
       },
       "confidence": "high",
-      "score": 0.41,
+      "score": 0.415,
       "kind": "article_overlap",
-      "reason": "620 shared articles (34% of topic, 53% of doctrine; Jaccard 0.26)"
+      "reason": "802 shared articles (35% of topic, 54% of doctrine; Jaccard 0.27)"
     },
     {
       "a": {
@@ -9222,65 +7366,17 @@
         "system": "doctrine",
         "id": "sensitive-places",
         "name": "Gun regulation after Bruen"
-      },
-      "confidence": "medium",
-      "score": 0.226,
-      "kind": "article_overlap",
-      "reason": "43 shared articles (2% of topic, 47% of doctrine; Jaccard 0.02)"
-    },
-    {
-      "a": {
-        "system": "article_topic",
-        "id": "method",
-        "name": "Interpretive Method & Precedent"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "religious-displays",
-        "name": "School prayer and religious displays"
-      },
-      "confidence": "low",
-      "score": 0.073,
-      "kind": "article_overlap",
-      "reason": "10 shared articles (1% of topic, 16% of doctrine; Jaccard 0.01)"
-    },
-    {
-      "a": {
-        "system": "article_topic",
-        "id": "originalism",
-        "name": "Originalism"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "interpretation",
-        "name": "Constitutional interpretation"
       },
       "confidence": "high",
-      "score": 0.656,
+      "score": 0.251,
       "kind": "article_overlap",
-      "reason": "654 shared articles (90% of topic, 56% of doctrine; Jaccard 0.53)"
+      "reason": "63 shared articles (3% of topic, 52% of doctrine; Jaccard 0.03)"
     },
     {
       "a": {
         "system": "article_topic",
-        "id": "originalism",
-        "name": "Originalism"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "sensitive-places",
-        "name": "Gun regulation after Bruen"
-      },
-      "confidence": "low",
-      "score": 0.102,
-      "kind": "article_overlap",
-      "reason": "18 shared articles (2% of topic, 20% of doctrine; Jaccard 0.02)"
-    },
-    {
-      "a": {
-        "system": "article_topic",
-        "id": "originalism",
-        "name": "Originalism"
+        "id": "method",
+        "name": "Interpretive Method & Precedent"
       },
       "b": {
         "system": "doctrine",
@@ -9288,9 +7384,57 @@
         "name": "Second Amendment"
       },
       "confidence": "low",
-      "score": 0.051,
+      "score": 0.066,
       "kind": "article_overlap",
-      "reason": "30 shared articles (4% of topic, 7% of doctrine; Jaccard 0.03)"
+      "reason": "68 shared articles (3% of topic, 11% of doctrine; Jaccard 0.02)"
+    },
+    {
+      "a": {
+        "system": "article_topic",
+        "id": "originalism",
+        "name": "Originalism"
+      },
+      "b": {
+        "system": "doctrine",
+        "id": "interpretation",
+        "name": "Constitutional interpretation"
+      },
+      "confidence": "high",
+      "score": 0.661,
+      "kind": "article_overlap",
+      "reason": "846 shared articles (90% of topic, 57% of doctrine; Jaccard 0.54)"
+    },
+    {
+      "a": {
+        "system": "article_topic",
+        "id": "originalism",
+        "name": "Originalism"
+      },
+      "b": {
+        "system": "doctrine",
+        "id": "sensitive-places",
+        "name": "Gun regulation after Bruen"
+      },
+      "confidence": "low",
+      "score": 0.095,
+      "kind": "article_overlap",
+      "reason": "22 shared articles (2% of topic, 18% of doctrine; Jaccard 0.02)"
+    },
+    {
+      "a": {
+        "system": "article_topic",
+        "id": "originalism",
+        "name": "Originalism"
+      },
+      "b": {
+        "system": "doctrine",
+        "id": "incorporation",
+        "name": "Incorporation of the Bill of Rights"
+      },
+      "confidence": "low",
+      "score": 0.054,
+      "kind": "article_overlap",
+      "reason": "10 shared articles (1% of topic, 11% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -9304,9 +7448,9 @@
         "name": "Free exercise of religion"
       },
       "confidence": "high",
-      "score": 0.817,
+      "score": 0.813,
       "kind": "article_overlap",
-      "reason": "741 shared articles (47% of topic, 97% of doctrine; Jaccard 0.47)"
+      "reason": "971 shared articles (46% of topic, 98% of doctrine; Jaccard 0.46)"
     },
     {
       "a": {
@@ -9320,9 +7464,9 @@
         "name": "Establishment Clause"
       },
       "confidence": "high",
-      "score": 0.614,
+      "score": 0.631,
       "kind": "article_overlap",
-      "reason": "540 shared articles (35% of topic, 95% of doctrine; Jaccard 0.34)"
+      "reason": "783 shared articles (37% of topic, 95% of doctrine; Jaccard 0.36)"
     },
     {
       "a": {
@@ -9332,13 +7476,13 @@
       },
       "b": {
         "system": "doctrine",
-        "id": "ministerial-exception",
-        "name": "Church autonomy and the ministerial exception"
+        "id": "rfra",
+        "name": "RFRA and RLUIPA"
       },
       "confidence": "high",
-      "score": 0.434,
+      "score": 0.44,
       "kind": "article_overlap",
-      "reason": "41 shared articles (3% of topic, 93% of doctrine; Jaccard 0.03)"
+      "reason": "135 shared articles (6% of topic, 90% of doctrine; Jaccard 0.06)"
     },
     {
       "a": {
@@ -9352,9 +7496,9 @@
         "name": "State action"
       },
       "confidence": "high",
-      "score": 0.578,
+      "score": 0.576,
       "kind": "article_overlap",
-      "reason": "313 shared articles (9% of topic, 91% of doctrine; Jaccard 0.08)"
+      "reason": "435 shared articles (7% of topic, 93% of doctrine; Jaccard 0.07)"
     },
     {
       "a": {
@@ -9368,9 +7512,9 @@
         "name": "Section 1983 and Monell liability"
       },
       "confidence": "high",
-      "score": 0.487,
+      "score": 0.486,
       "kind": "article_overlap",
-      "reason": "341 shared articles (9% of topic, 97% of doctrine; Jaccard 0.09)"
+      "reason": "514 shared articles (9% of topic, 98% of doctrine; Jaccard 0.08)"
     },
     {
       "a": {
@@ -9384,9 +7528,9 @@
         "name": "Qualified immunity"
       },
       "confidence": "high",
-      "score": 0.477,
+      "score": 0.473,
       "kind": "article_overlap",
-      "reason": "178 shared articles (5% of topic, 100% of doctrine; Jaccard 0.05)"
+      "reason": "255 shared articles (4% of topic, 100% of doctrine; Jaccard 0.04)"
     },
     {
       "a": {
@@ -9432,9 +7576,9 @@
         "name": "War powers & foreign affairs"
       },
       "confidence": "high",
-      "score": 0.649,
+      "score": 0.64,
       "kind": "article_overlap",
-      "reason": "445 shared articles (22% of topic, 91% of doctrine; Jaccard 0.22)"
+      "reason": "532 shared articles (20% of topic, 91% of doctrine; Jaccard 0.20)"
     },
     {
       "a": {
@@ -9448,9 +7592,9 @@
         "name": "Federal jurisdiction & habeas corpus"
       },
       "confidence": "high",
-      "score": 0.506,
+      "score": 0.524,
       "kind": "article_overlap",
-      "reason": "484 shared articles (24% of topic, 84% of doctrine; Jaccard 0.23)"
+      "reason": "655 shared articles (25% of topic, 87% of doctrine; Jaccard 0.24)"
     },
     {
       "a": {
@@ -9464,9 +7608,9 @@
         "name": "The treaty power"
       },
       "confidence": "high",
-      "score": 0.464,
+      "score": 0.459,
       "kind": "article_overlap",
-      "reason": "141 shared articles (7% of topic, 95% of doctrine; Jaccard 0.07)"
+      "reason": "166 shared articles (6% of topic, 94% of doctrine; Jaccard 0.06)"
     },
     {
       "a": {
@@ -9480,9 +7624,9 @@
         "name": "Separation of powers"
       },
       "confidence": "high",
-      "score": 0.794,
+      "score": 0.816,
       "kind": "article_overlap",
-      "reason": "506 shared articles (52% of topic, 88% of doctrine; Jaccard 0.49)"
+      "reason": "646 shared articles (56% of topic, 89% of doctrine; Jaccard 0.52)"
     },
     {
       "a": {
@@ -9496,9 +7640,9 @@
         "name": "Major questions doctrine"
       },
       "confidence": "high",
-      "score": 0.426,
+      "score": 0.439,
       "kind": "article_overlap",
-      "reason": "30 shared articles (3% of topic, 91% of doctrine; Jaccard 0.03)"
+      "reason": "41 shared articles (4% of topic, 93% of doctrine; Jaccard 0.04)"
     },
     {
       "a": {
@@ -9512,9 +7656,9 @@
         "name": "Appointments & removal"
       },
       "confidence": "high",
-      "score": 0.41,
+      "score": 0.408,
       "kind": "article_overlap",
-      "reason": "142 shared articles (15% of topic, 74% of doctrine; Jaccard 0.14)"
+      "reason": "159 shared articles (14% of topic, 74% of doctrine; Jaccard 0.13)"
     },
     {
       "a": {
@@ -9530,7 +7674,7 @@
       "confidence": "high",
       "score": 0.99,
       "kind": "article_overlap",
-      "reason": "3896 shared articles (71% of topic, 99% of doctrine; Jaccard 0.70)"
+      "reason": "5449 shared articles (70% of topic, 99% of doctrine; Jaccard 0.69)"
     },
     {
       "a": {
@@ -9544,9 +7688,9 @@
         "name": "Freedom of the press"
       },
       "confidence": "high",
-      "score": 0.679,
+      "score": 0.683,
       "kind": "article_overlap",
-      "reason": "159 shared articles (3% of topic, 94% of doctrine; Jaccard 0.03)"
+      "reason": "216 shared articles (3% of topic, 95% of doctrine; Jaccard 0.03)"
     },
     {
       "a": {
@@ -9560,9 +7704,41 @@
         "name": "Compelled speech"
       },
       "confidence": "high",
-      "score": 0.579,
+      "score": 0.577,
       "kind": "article_overlap",
-      "reason": "87 shared articles (2% of topic, 100% of doctrine; Jaccard 0.02)"
+      "reason": "102 shared articles (1% of topic, 100% of doctrine; Jaccard 0.01)"
+    },
+    {
+      "a": {
+        "system": "article_topic",
+        "id": "statecon",
+        "name": "State Constitutional Law"
+      },
+      "b": {
+        "system": "doctrine",
+        "id": "religious-funding",
+        "name": "Religious schools and public funding"
+      },
+      "confidence": "low",
+      "score": 0.039,
+      "kind": "article_overlap",
+      "reason": "12 shared articles (1% of topic, 8% of doctrine; Jaccard 0.01)"
+    },
+    {
+      "a": {
+        "system": "article_topic",
+        "id": "statecon",
+        "name": "State Constitutional Law"
+      },
+      "b": {
+        "system": "doctrine",
+        "id": "exclusionary-exceptions",
+        "name": "Exclusionary rule and its exceptions"
+      },
+      "confidence": "low",
+      "score": 0.037,
+      "kind": "article_overlap",
+      "reason": "13 shared articles (1% of topic, 7% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -9576,25 +7752,9 @@
         "name": "Takings"
       },
       "confidence": "high",
-      "score": 0.761,
+      "score": 0.762,
       "kind": "article_overlap",
-      "reason": "355 shared articles (36% of topic, 98% of doctrine; Jaccard 0.36)"
-    },
-    {
-      "a": {
-        "system": "article_topic",
-        "id": "takings",
-        "name": "Property, Takings & Contracts"
-      },
-      "b": {
-        "system": "doctrine",
-        "id": "public-use",
-        "name": "Public use"
-      },
-      "confidence": "high",
-      "score": 0.518,
-      "kind": "article_overlap",
-      "reason": "147 shared articles (15% of topic, 97% of doctrine; Jaccard 0.15)"
+      "reason": "443 shared articles (37% of topic, 98% of doctrine; Jaccard 0.36)"
     },
     {
       "a": {
@@ -9608,9 +7768,25 @@
         "name": "Economic liberty & the Contracts Clause"
       },
       "confidence": "high",
-      "score": 0.516,
+      "score": 0.518,
       "kind": "article_overlap",
-      "reason": "141 shared articles (14% of topic, 71% of doctrine; Jaccard 0.14)"
+      "reason": "165 shared articles (14% of topic, 72% of doctrine; Jaccard 0.13)"
+    },
+    {
+      "a": {
+        "system": "article_topic",
+        "id": "takings",
+        "name": "Property, Takings & Contracts"
+      },
+      "b": {
+        "system": "doctrine",
+        "id": "public-use",
+        "name": "Public use"
+      },
+      "confidence": "high",
+      "score": 0.513,
+      "kind": "article_overlap",
+      "reason": "176 shared articles (15% of topic, 96% of doctrine; Jaccard 0.14)"
     },
     {
       "a": {
@@ -9624,9 +7800,9 @@
         "name": "Digital searches and the third-party doctrine"
       },
       "confidence": "high",
-      "score": 0.4,
+      "score": 0.377,
       "kind": "article_overlap",
-      "reason": "224 shared articles (21% of topic, 64% of doctrine; Jaccard 0.19)"
+      "reason": "281 shared articles (19% of topic, 62% of doctrine; Jaccard 0.17)"
     },
     {
       "a": {
@@ -9640,9 +7816,9 @@
         "name": "Freedom of speech"
       },
       "confidence": "medium",
-      "score": 0.16,
+      "score": 0.167,
       "kind": "article_overlap",
-      "reason": "353 shared articles (34% of topic, 9% of doctrine; Jaccard 0.08)"
+      "reason": "523 shared articles (35% of topic, 10% of doctrine; Jaccard 0.08)"
     },
     {
       "a": {
@@ -9655,10 +7831,10 @@
         "id": "school-speech",
         "name": "Student speech"
       },
-      "confidence": "low",
-      "score": 0.14,
+      "confidence": "medium",
+      "score": 0.154,
       "kind": "article_overlap",
-      "reason": "31 shared articles (3% of topic, 28% of doctrine; Jaccard 0.03)"
+      "reason": "47 shared articles (3% of topic, 31% of doctrine; Jaccard 0.03)"
     },
     {
       "a": {
@@ -9688,9 +7864,9 @@
         "name": "Voting rights & redistricting"
       },
       "confidence": "high",
-      "score": 0.669,
+      "score": 0.67,
       "kind": "article_overlap",
-      "reason": "704 shared articles (38% of topic, 78% of doctrine; Jaccard 0.34)"
+      "reason": "925 shared articles (37% of topic, 79% of doctrine; Jaccard 0.34)"
     },
     {
       "a": {
@@ -9704,9 +7880,9 @@
         "name": "Racial gerrymandering"
       },
       "confidence": "high",
-      "score": 0.385,
+      "score": 0.372,
       "kind": "article_overlap",
-      "reason": "72 shared articles (4% of topic, 81% of doctrine; Jaccard 0.04)"
+      "reason": "90 shared articles (4% of topic, 78% of doctrine; Jaccard 0.04)"
     },
     {
       "a": {
@@ -9720,9 +7896,9 @@
         "name": "One person, one vote"
       },
       "confidence": "high",
-      "score": 0.323,
+      "score": 0.313,
       "kind": "article_overlap",
-      "reason": "30 shared articles (2% of topic, 70% of doctrine; Jaccard 0.02)"
+      "reason": "34 shared articles (1% of topic, 68% of doctrine; Jaccard 0.01)"
     },
     {
       "a": {
@@ -11360,8 +9536,24 @@
   "unmatched": {
     "doctrine": [
       {
+        "id": "abrogation",
+        "name": "Abrogation of state immunity"
+      },
+      {
+        "id": "advisory-opinions",
+        "name": "No advisory opinions"
+      },
+      {
+        "id": "article-iii-courts",
+        "name": "Article III and non-Article III courts"
+      },
+      {
         "id": "article-iv-privileges",
         "name": "Article IV Privileges and Immunities"
+      },
+      {
+        "id": "batson",
+        "name": "Jury selection and Batson"
       },
       {
         "id": "bivens",
@@ -11370,6 +9562,10 @@
       {
         "id": "capable-of-repetition",
         "name": "Capable of repetition, yet evading review"
+      },
+      {
+        "id": "clear-statement",
+        "name": "Clear statement rules"
       },
       {
         "id": "ex-parte-young",
@@ -11388,12 +9584,28 @@
         "name": "Full Faith and Credit Clause"
       },
       {
+        "id": "government-speech",
+        "name": "Government speech"
+      },
+      {
         "id": "guarantee-clause",
         "name": "Guarantee Clause"
       },
       {
+        "id": "habeas-procedural-default",
+        "name": "Habeas corpus: default, retroactivity and AEDPA"
+      },
+      {
         "id": "legislative-veto",
         "name": "Legislative veto and presentment"
+      },
+      {
+        "id": "market-participant",
+        "name": "Market participant exception"
+      },
+      {
+        "id": "ministerial-exception",
+        "name": "Church autonomy and the ministerial exception"
       },
       {
         "id": "munsingwear-vacatur",
@@ -11416,8 +9628,16 @@
         "name": "Parents' rights"
       },
       {
+        "id": "personal-jurisdiction",
+        "name": "Personal jurisdiction"
+      },
+      {
         "id": "prior-restraint",
         "name": "Prior restraints"
+      },
+      {
+        "id": "public-employee-speech",
+        "name": "Public employee speech"
       },
       {
         "id": "pullman-abstention",
@@ -11434,6 +9654,10 @@
       {
         "id": "regulatory-takings",
         "name": "Regulatory takings"
+      },
+      {
+        "id": "right-to-travel",
+        "name": "Right to travel"
       },
       {
         "id": "rooker-feldman",
@@ -11474,8 +9698,88 @@
         "name": "federal-state ownership dispute (cf. Submerged Lands Act)"
       },
       {
+        "id": "100020",
+        "name": "federal pre-emption of state court jurisdiction Note: almost always found in the context of labor union activity. Does not involve constitutional interpretation. Rests rather on a primary jurisdiction rationale"
+      },
+      {
         "id": "100040",
         "name": "Submerged Lands Act (cf. federal-state ownership dispute)"
+      },
+      {
+        "id": "100050",
+        "name": "national supremacy: commodities Note: in the context of federal-state conflicts involving the general welfare, supremacy, or interstate commerce clauses, the 11th or 21st Amendments, or the enforcement clause of the 14th Amendment. Distinguishable from federal pre-emption because of a constitutional basis for decision."
+      },
+      {
+        "id": "100070",
+        "name": "national supremacy: marital and family relationships and property, including obligation of child support Note: in the context of federal-state conflicts involving the general welfare, supremacy, or interstate commerce clauses, the 11th or 21st Amendments, or the enforcement clause of the 14th Amendment. Distinguishable from federal pre-emption because of a constitutional basis for decision."
+      },
+      {
+        "id": "100080",
+        "name": "national supremacy: natural resources (cf. natural resources - environmental protection) Note: in the context of federal-state conflicts involving the general welfare, supremacy, or interstate commerce clauses, the 11th or 21st Amendments, or the enforcement clause of the 14th Amendment. Distinguishable from federal pre-emption because of a constitutional basis for decision."
+      },
+      {
+        "id": "100110",
+        "name": "national supremacy: state tax (cf. state tax) Note: in the context of federal-state conflicts involving the general welfare, supremacy, or interstate commerce clauses, the 11th or 21st Amendments, or the enforcement clause of the 14th Amendment. Distinguishable from federal pre-emption because of a constitutional basis for decision."
+      },
+      {
+        "id": "100130",
+        "name": "miscellaneous federalism Note: cf. Indians, state jurisdiction over; comity; adequate non-federal grounds for decision; remand to determine basis of state court decision; judicial administration: Supreme Court jurisdiction or authority on appeal from highest state court, change in state law, or ancillary or pendent jurisdiction"
+      },
+      {
+        "id": "10040",
+        "name": "retroactivity (of newly announced or newly enacted constitutional or statutory rights)"
+      },
+      {
+        "id": "10080",
+        "name": "contempt of court or congress"
+      },
+      {
+        "id": "10220",
+        "name": "extra-legal jury influences: jury instructions (not necessarily in criminal cases)"
+      },
+      {
+        "id": "10230",
+        "name": "extra-legal jury influences: voir dire (not necessarily a criminal case)"
+      },
+      {
+        "id": "10240",
+        "name": "extra-legal jury influences: prison garb or appearance"
+      },
+      {
+        "id": "10280",
+        "name": "subconstitutional fair procedure: confession of error Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
+      },
+      {
+        "id": "10290",
+        "name": "subconstitutional fair procedure: conspiracy (cf. Federal Rules of Criminal Procedure: conspiracy) Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
+      },
+      {
+        "id": "10300",
+        "name": "subconstitutional fair procedure: entrapment Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
+      },
+      {
+        "id": "10310",
+        "name": "subconstitutional fair procedure: exhaustion of remedies Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
+      },
+      {
+        "id": "10330",
+        "name": "subconstitutional fair procedure: presentation, admissibility, or sufficiency of evidence (not necessarily a criminal case) Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
+      },
+      {
+        "id": "10340",
+        "name": "subconstitutional fair procedure: stay of execution Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
+      },
+      {
+        "id": "10350",
+        "name": "subconstitutional fair procedure: timeliness Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
+      },
+      {
+        "id": "10360",
+        "name": "subconstitutional fair procedure: miscellaneous Note: nonsubstantive rules and procedures pertaining to the administration of justice that do not rise to the level of a constitutional matter. This is the residual category insofar as criminal procedure is concerned. Note that this issue need not necessarily pertain to a criminal action. If the case involves an indigent, consider indigent categories."
+      },
+      {
+        "id": "10370",
+        "name": "Federal Rules of Criminal Procedure Note: including application of the Federal Rules of Evidence in criminal proceedings and criminal rules of a court of appeals or state supreme court"
       },
       {
         "id": "10380",
@@ -11486,8 +9790,16 @@
         "name": "statutory construction of criminal laws: bank robbery Note: these codes, by definition exclude the constitutionality of these laws"
       },
       {
+        "id": "10400",
+        "name": "statutory construction of criminal laws: conspiracy (cf. subconstitutional fair procedure: conspiracy) Note: these codes, by definition exclude the constitutionality of these laws"
+      },
+      {
         "id": "10410",
         "name": "statutory construction of criminal laws: escape from custody Note: these codes, by definition exclude the constitutionality of these laws"
+      },
+      {
+        "id": "10420",
+        "name": "statutory construction of criminal laws: false statements (cf. statutory construction of criminal laws: perjury) Note: these codes, by definition exclude the constitutionality of these laws"
       },
       {
         "id": "10430",
@@ -11506,6 +9818,10 @@
         "name": "statutory construction of criminal laws: gambling Note: these codes, by definition exclude the constitutionality of these laws"
       },
       {
+        "id": "10470",
+        "name": "statutory construction of criminal laws: Hobbs Act; i.e., 18 USC 1951 Note: these codes, by definition exclude the constitutionality of these laws; not 28 USC 2341, the Administrative Orders Review Act"
+      },
+      {
         "id": "10480",
         "name": "statutory construction of criminal laws: immigration (cf. immigration and naturalization) Note: these codes, by definition exclude the constitutionality of these laws"
       },
@@ -11514,8 +9830,20 @@
         "name": "statutory construction of criminal laws: internal revenue (cf. Federal Taxation) Note: these codes, by definition exclude the constitutionality of these laws"
       },
       {
+        "id": "10510",
+        "name": "statutory construction of criminal laws: narcotics includes regulation and prohibition of alcohol Note: these codes, by definition exclude the constitutionality of these laws"
+      },
+      {
         "id": "10520",
         "name": "statutory construction of criminal laws: obstruction of justice Note: these codes, by definition exclude the constitutionality of these laws"
+      },
+      {
+        "id": "10540",
+        "name": "statutory construction of criminal laws: Travel Act, 18 USC 1952 Note: these codes, by definition exclude the constitutionality of these laws"
+      },
+      {
+        "id": "10550",
+        "name": "statutory construction of criminal laws: war crimes Note: these codes, by definition exclude the constitutionality of these laws"
       },
       {
         "id": "10570",
@@ -11526,12 +9854,48 @@
         "name": "boundary dispute between states"
       },
       {
+        "id": "110020",
+        "name": "non-real property dispute between states"
+      },
+      {
         "id": "110030",
         "name": "miscellaneous interstate relations conflict"
       },
       {
+        "id": "120010",
+        "name": "federal taxation, typically under provisions of the Internal Revenue Code Note: except as pertains to federal taxation of gifts or priority of federal fiscal claims"
+      },
+      {
+        "id": "120020",
+        "name": "federal taxation of gifts, personal, business, or professional expenses"
+      },
+      {
         "id": "120030",
         "name": "priority of federal fiscal claims: over those of the states or private entities"
+      },
+      {
+        "id": "120040",
+        "name": "miscellaneous federal taxation (cf. national supremacy: state tax)"
+      },
+      {
+        "id": "140010",
+        "name": "real property"
+      },
+      {
+        "id": "140020",
+        "name": "personal property"
+      },
+      {
+        "id": "140030",
+        "name": "contracts"
+      },
+      {
+        "id": "140040",
+        "name": "evidence"
+      },
+      {
+        "id": "140050",
+        "name": "civil procedure"
       },
       {
         "id": "140060",
@@ -11540,6 +9904,10 @@
       {
         "id": "140070",
         "name": "wills and trusts"
+      },
+      {
+        "id": "140080",
+        "name": "commercial transactions"
       },
       {
         "id": "20075",
@@ -11554,6 +9922,14 @@
         "name": "deportation (cf. immigration and naturalization)"
       },
       {
+        "id": "20150",
+        "name": "Indians (other than pertains to state jurisdiction over)"
+      },
+      {
+        "id": "20160",
+        "name": "Indians, state jurisdiction over"
+      },
+      {
         "id": "20170",
         "name": "juveniles (cf. rights of illegitimates)"
       },
@@ -11564,6 +9940,14 @@
       {
         "id": "20210",
         "name": "handicapped, rights of: under Rehabilitation, Americans with Disabilities Act, and related statutes"
+      },
+      {
+        "id": "20220",
+        "name": "residency requirements: durational, plus discrimination against nonresidents"
+      },
+      {
+        "id": "20230",
+        "name": "military: draftee, or person subject to induction Note: cf. conscientious objectors and comity: military"
       },
       {
         "id": "20240",
@@ -11590,12 +9974,44 @@
         "name": "immigration and naturalization: access to public education Note: cf. statutory construction of criminal laws: immigration, deportation, and employability of aliens"
       },
       {
+        "id": "20340",
+        "name": "indigents: payment of fine Note: procedural protections for indigents because of their indigency. Typically in matters pertaining to criminal justice. cf. poverty law, constitutional and poverty law, statutory."
+      },
+      {
+        "id": "20360",
+        "name": "indigents: U.S. Supreme Court docketing fee Note: procedural protections for indigents because of their indigency. Typically in matters pertaining to criminal justice. cf. poverty law, constitutional and poverty law, statutory."
+      },
+      {
+        "id": "20380",
+        "name": "indigents: assistance of psychiatrist Note: procedural protections for indigents because of their indigency. Typically in matters pertaining to criminal justice. cf. poverty law, constitutional and poverty law, statutory."
+      },
+      {
+        "id": "20390",
+        "name": "indigents: miscellaneous Note: procedural protections for indigents because of their indigency. Typically in matters pertaining to criminal justice. cf. poverty law, constitutional and poverty law, statutory."
+      },
+      {
+        "id": "20400",
+        "name": "liability, civil rights acts (cf. liability, governmental and liability, nongovernmental; cruel and unusual punishment, non-death penalty) Note: tort actions involving liability that are based on a civil rights act"
+      },
+      {
         "id": "20410",
         "name": "miscellaneous civil rights (cf. comity: civil rights)"
       },
       {
+        "id": "30070",
+        "name": "loyalty oath or non-Communist affidavit (other than bar applicants, government employees, political party, or teacher)"
+      },
+      {
         "id": "30080",
         "name": "loyalty oath: bar applicants (cf. admission to bar, state or federal or U.S. Supreme Court)"
+      },
+      {
+        "id": "30090",
+        "name": "loyalty oath: government employees"
+      },
+      {
+        "id": "30100",
+        "name": "loyalty oath: political party"
       },
       {
         "id": "30110",
@@ -11610,6 +10026,10 @@
         "name": "conscientious objectors (cf. military draftee or military active duty) to military service"
       },
       {
+        "id": "50040",
+        "name": "Freedom of Information Act and related federal or state statutes or regulations"
+      },
+      {
         "id": "60010",
         "name": "attorneys' and governmental employees' or officials' fees or compensation or licenses"
       },
@@ -11620,6 +10040,10 @@
       {
         "id": "60040",
         "name": "admission to, or disbarment from, Bar of the U.S. Supreme Court"
+      },
+      {
+        "id": "70010",
+        "name": "arbitration (in the context of labor-management or employer-employee relations) (cf. arbitration)"
       },
       {
         "id": "70020",
@@ -11638,8 +10062,16 @@
         "name": "Occupational Safety and Health Act"
       },
       {
+        "id": "70060",
+        "name": "union-union member dispute (except as pertains to union or closed shop)"
+      },
+      {
         "id": "70070",
         "name": "labor-management disputes: bargaining"
+      },
+      {
+        "id": "70080",
+        "name": "labor-management disputes: employee discharge"
       },
       {
         "id": "70090",
@@ -11670,8 +10102,20 @@
         "name": "labor-management disputes: secondary activity"
       },
       {
+        "id": "70160",
+        "name": "labor-management disputes: no-strike clause"
+      },
+      {
         "id": "70170",
         "name": "labor-management disputes: union representatives"
+      },
+      {
+        "id": "70180",
+        "name": "labor-management disputes: union trust funds (cf. ERISA)"
+      },
+      {
+        "id": "70190",
+        "name": "labor-management disputes: working conditions"
       },
       {
         "id": "70200",
@@ -11682,8 +10126,64 @@
         "name": "miscellaneous union"
       },
       {
+        "id": "80010",
+        "name": "antitrust (except in the context of mergers and union antitrust)"
+      },
+      {
         "id": "80020",
         "name": "mergers"
+      },
+      {
+        "id": "80030",
+        "name": "bankruptcy (except in the context of priority of federal fiscal claims)"
+      },
+      {
+        "id": "80040",
+        "name": "sufficiency of evidence: typically in the context of a jury's determination of compensation for injury or death"
+      },
+      {
+        "id": "80050",
+        "name": "election of remedies: legal remedies available to injured persons or things"
+      },
+      {
+        "id": "80060",
+        "name": "liability, governmental: tort or contract actions by or against government or governmental officials other than defense of criminal actions brought under a civil rights action."
+      },
+      {
+        "id": "80090",
+        "name": "Employee Retirement Income Security Act (cf. union trust funds)"
+      },
+      {
+        "id": "80100",
+        "name": "state or local government tax Note: those challenged on the basis of the supremacy clause and the 21st Amendment may also locate in national supremacy: intergovernmental tax immunity or national supremacy: state tax"
+      },
+      {
+        "id": "80105",
+        "name": "state and territorial land claims Note: those challenged on the basis of the supremacy clause and the 21st Amendment may also locate in national supremacy: intergovernmental tax immunity or national supremacy: state tax"
+      },
+      {
+        "id": "80110",
+        "name": "state or local government regulation, especially of business (cf. federal pre-emption of state court jurisdiction, federal pre-emption of state legislation or regulation)"
+      },
+      {
+        "id": "80120",
+        "name": "federal or state regulation of securities"
+      },
+      {
+        "id": "80130",
+        "name": "natural resources - environmental protection (cf. national supremacy: natural resources, national supremacy: pollution)"
+      },
+      {
+        "id": "80140",
+        "name": "corruption, governmental or governmental regulation of other than as in campaign spending"
+      },
+      {
+        "id": "80160",
+        "name": "arbitration (other than as pertains to labor-management or employer-employee relations (cf. union arbitration)"
+      },
+      {
+        "id": "80170",
+        "name": "federal or state consumer protection: typically under the Truth in Lending; Food, Drug and Cosmetic; and Consumer Protection Credit Acts"
       },
       {
         "id": "80180",
@@ -11698,8 +10198,208 @@
         "name": "patents and copyrights: trademark"
       },
       {
+        "id": "80210",
+        "name": "patents and copyrights: patentability of computer processes"
+      },
+      {
+        "id": "80220",
+        "name": "federal or state regulation of transportation regulation: railroad"
+      },
+      {
+        "id": "80230",
+        "name": "federal and some few state regulations of transportation regulation: boat"
+      },
+      {
+        "id": "80250",
+        "name": "federal and some few state regulation of transportation regulation: pipeline (cf. federal public utilities regulation: gas pipeline)"
+      },
+      {
+        "id": "80260",
+        "name": "federal and some few state regulation of transportation regulation: airline"
+      },
+      {
+        "id": "80270",
+        "name": "federal and some few state regulation of public utilities regulation: electric power"
+      },
+      {
+        "id": "80280",
+        "name": "federal and some few state regulation of public utilities regulation: nuclear power"
+      },
+      {
+        "id": "80290",
+        "name": "federal and some few state regulation of public utilities regulation: oil producer"
+      },
+      {
+        "id": "80300",
+        "name": "federal and some few state regulation of public utilities regulation: gas producer"
+      },
+      {
+        "id": "80310",
+        "name": "federal and some few state regulation of public utilities regulation: gas pipeline (cf. federal transportation regulation: pipeline)"
+      },
+      {
+        "id": "80320",
+        "name": "federal and some few state regulation of public utilities regulation: radio and television (cf. cable television)"
+      },
+      {
+        "id": "80330",
+        "name": "federal and some few state regulation of public utilities regulation: cable television (cf. radio and television)"
+      },
+      {
+        "id": "80340",
+        "name": "federal and some few state regulations of public utilities regulation: telephone or telegraph company"
+      },
+      {
+        "id": "80350",
+        "name": "miscellaneous economic regulation"
+      },
+      {
+        "id": "90010",
+        "name": "comity: civil rights Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
+      },
+      {
+        "id": "90050",
+        "name": "comity: military Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
+      },
+      {
+        "id": "90060",
+        "name": "comity: obscenity Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
+      },
+      {
+        "id": "90070",
+        "name": "comity: privacy Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
+      },
+      {
+        "id": "90080",
+        "name": "comity: miscellaneous Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
+      },
+      {
+        "id": "90090",
+        "name": "comity primarily removal cases, civil procedure (cf. comity, criminal and First Amendment); deference to foreign judicial tribunals Note: propriety of federal court deference to ongoing state judicial or state or federal quasi-judicial proceedings, the abstention doctrine, exhaustion of state provided remedies"
+      },
+      {
+        "id": "90100",
+        "name": "assessment of costs or damages: as part of a court order"
+      },
+      {
+        "id": "90110",
+        "name": "Federal Rules of Civil Procedure including Supreme Court Rules, application of the Federal Rules of Evidence, Federal Rules of Appellate Procedure in civil litigation, Circuit Court Rules, and state rules and admiralty rules"
+      },
+      {
+        "id": "90120",
+        "name": "judicial review of administrative agency's or administrative official's actions and procedures"
+      },
+      {
         "id": "90140",
         "name": "venue"
+      },
+      {
+        "id": "90150",
+        "name": "no merits: writ improvidently granted Note: use only if the syllabus or the summary holding specifies one of the following bases."
+      },
+      {
+        "id": "90160",
+        "name": "no merits: dismissed or affirmed for want of a substantial or properly presented federal question, or a nonsuit Note: use only if the syllabus or the summary holding specifies one of the following bases."
+      },
+      {
+        "id": "90170",
+        "name": "no merits: dismissed or affirmed for want of jurisdiction (cf. judicial administration: Supreme Court jurisdiction or authority on appeal from federal district courts or courts of appeals) Note: use only if the syllabus or the summary holding specifies one of the following bases."
+      },
+      {
+        "id": "90190",
+        "name": "no merits: remand to determine basis of state or federal court decision (cf. judicial administration: state law) Note: use only if the syllabus or the summary holding specifies one of the following bases."
+      },
+      {
+        "id": "90200",
+        "name": "no merits: miscellaneous Note: use only if the syllabus or the summary holding specifies one of the following bases."
+      },
+      {
+        "id": "90280",
+        "name": "standing to sue: statutory standing"
+      },
+      {
+        "id": "90290",
+        "name": "standing to sue: private or implied cause of action"
+      },
+      {
+        "id": "90320",
+        "name": "judicial administration: jurisdiction or authority of federal district courts or territorial courts Note: jurisdiction of the federal courts or of the Supreme Court (cf. no merits: dismissed for want of jurisdiction)"
+      },
+      {
+        "id": "90330",
+        "name": "judicial administration: jurisdiction or authority of federal courts of appeals Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90340",
+        "name": "judicial administration: Supreme Court jurisdiction or authority on appeal or writ of error, from federal district courts or courts of appeals (cf. 753) Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90350",
+        "name": "judicial administration: Supreme Court jurisdiction or authority on appeal or writ of error, from highest state court Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90360",
+        "name": "judicial administration: jurisdiction or authority of the Court of Claims Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90370",
+        "name": "judicial administration: Supreme Court's original jurisdiction Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90380",
+        "name": "judicial administration: review of non-final order Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90390",
+        "name": "judicial administration: change in state law (cf. no merits: remand to determine basis of state court decision) Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90410",
+        "name": "judicial administration: ancillary or pendent jurisdiction Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90420",
+        "name": "judicial administration: extraordinary relief (e.g., mandamus, injunction) Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90430",
+        "name": "judicial administration: certification (cf. objection to reason for denial of certiorari or appeal) Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90440",
+        "name": "judicial administration: resolution of circuit conflict, or conflict between or among other courts Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90450",
+        "name": "judicial administration: objection to reason for denial of certiorari or appeal Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90460",
+        "name": "judicial administration: collateral estoppel or res judicata Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90470",
+        "name": "judicial administration: interpleader Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90480",
+        "name": "judicial administration: untimely filing Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90490",
+        "name": "judicial administration: Act of State doctrine Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90500",
+        "name": "judicial administration: miscellaneous Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90510",
+        "name": "Supreme Court's certiorari, writ of error, or appeals jurisdiction Note: jurisdiction of the federal courts or of the Supreme Court"
+      },
+      {
+        "id": "90520",
+        "name": "miscellaneous judicial power, especially diversity jurisdiction"
       }
     ],
     "corner_topic": [
@@ -11728,10 +10428,6 @@
       {
         "id": "frontiers",
         "name": "Frontiers & Comparative"
-      },
-      {
-        "id": "statecon",
-        "name": "State Constitutional Law"
       },
       {
         "id": "structure",
