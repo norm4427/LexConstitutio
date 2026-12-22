@@ -27,6 +27,10 @@ class Text(unittest.TestCase):
         got = B.cited(['Law Implemented:SDCL 23-3-42, 99-9-9; section 23-3-42; § 2:01:02:02.01.'], Codes())
         self.assertEqual(got, ['Law Implemented: SDCL ', ['sd23/23-3-42', '23-3-42'], ', 99-9-9; section 23-3-42; § ', ['@02:01:02:02.01', '2:01:02:02.01'], '.'])
 
+    def test_nd_links(self):
+        got = B.nd_links('See chapter 23-3-42, section 2-02-01-01.1 and North Dakota Century Code section 23-3-42 or chapter 23-3-42.', Codes())
+        self.assertEqual(got, ['See chapter 23-3-42, section ', ['@2-02-01-01.1', '2-02-01-01.1'], ' and North Dakota Century Code section ', ['sd23/23-3-42', '23-3-42'], ' or chapter 23-3-42.'])
+
     def test_table_spans(self):
         t = lxml.html.fromstring('<table><tr><td colspan="2">A<br>B</td><td>C</td></tr><tr><td></td></tr></table>')
         self.assertEqual(B.rows(t), [['row', [['A B', 2, 1], 'C']]])
