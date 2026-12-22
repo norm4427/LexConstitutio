@@ -8,7 +8,7 @@
   const EX = [['1965/759', '1999/99-5525', 'Miranda and Dickerson'], ['1970/1873', '1962/39', 'Pentagon Papers and Sullivan'], ['1967/67', '1995/95-5841', 'Terry and Whren']];
   const TREAT = { o: 'overruling language', l: 'limited or superseded', q: 'questioned', d: 'distinguished', f: 'followed or reaffirmed', c: 'cited' };
   const norm = s => String(s).toLowerCase().replace(/[.’'‘]/g, '').replace(/[^a-z0-9]+/g, ' ').replace(/\bu s\b/g, 'us').trim();
-  const cite = c => [c.cit, c.y].filter(Boolean).join(' · ');
+  const cite = c => [window.LexCore.usCit(c), c.y].filter(Boolean).join(' · ');
   const href = (a, b) => hashFor('compare', { a: a || '', b: b || '' });
   const spin = t => `<p class="muted-line" role="status"><span class="spinner sm"></span> ${t}</p>`;
   let names = null, list = null;
@@ -26,7 +26,7 @@
 
   // ---- later decisions: the paragraphs that take up both cases
   function mentions(c) {
-    const m = /^(\d+) U\.S\. (\d+)$/.exec(c.cit || '');
+    const m = /^(\d+) U\.S\. (\d+)$/.exec(window.LexCore.usCit(c));
     const re = m && new RegExp('\\b' + m[1] + ' U\\. ?S\\.,? (?:(?:supra,? )?at (\\d{1,4})|(\\d{1,4}))\\b', 'g'), first = m && +m[2];
     const word = shortName(c).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const nm = word.length > 3 && new RegExp('\\b' + word + '\\b');
@@ -208,12 +208,14 @@
   function mount(el, id, live) {
     if (!el) return;
     Promise.all([ready(), cited(id)]).then(([, x]) => {
-      const rows = (x.t || []).filter(([i]) => names.has(i));
-      if (!rows.length || !el.isConnected || (live && !live())) return;
-      const li = ([i, n], k) => { const c = names.get(i); return `<li${k >= 8 ? ' hidden' : ''}><a class="t" href="#/case/${esc(i)}">${esc(c.n)}</a><div class="m">${esc(cite(c))} · together in ${fmt(n)} later decision${n === 1 ? '' : 's'} · <a href="${esc(href(id, i))}" aria-label="Compare with ${esc(c.n)}">Compare</a></div></li>`; };
-      el.innerHTML = `<div class="panel"><h4 title="Cases that later Supreme Court opinions cite in the same paragraph as this one. Cases cited everywhere are ranked lower.">Often cited together</h4><ul class="mini-list cmp2-both">${rows.map(li).join('')}</ul>${rows.length > 8 ? '<button type="button" class="btn btn-ghost btn-sm">Show all</button>' : ''}</div>`;
-      const b = el.querySelector('button');
-      if (b) b.onclick = () => { el.querySelectorAll('li[hidden]').forEach(l => { l.hidden = false; }); b.remove(); };
+      const panels = [
+        [x.t, 'Often cited together', 'Cases that later Supreme Court opinions cite in the same paragraph as this one. Cases cited everywhere are ranked lower.', n => `together in ${fmt(n)} later decision${n === 1 ? '' : 's'}`],
+        [x.s, 'Cites the same cases', 'Supreme Court opinions that rely on many of the same decisions as this one. Decisions cited everywhere count for less.', n => `${fmt(n)} cases in common`],
+      ].map(([list, name, title, say]) => [(list || []).filter(([i]) => names.has(i)), name, title, say]).filter(p => p[0].length);
+      if (!panels.length || !el.isConnected || (live && !live())) return;
+      const li = say => ([i, n], k) => { const c = names.get(i); return `<li${k >= 8 ? ' hidden' : ''}><a class="t" href="#/case/${esc(i)}">${esc(c.n)}</a><div class="m">${esc(cite(c))} · ${say(n)} · <a href="${esc(href(id, i))}" aria-label="Compare with ${esc(c.n)}">Compare</a></div></li>`; };
+      el.innerHTML = panels.map(([rows, name, title, say]) => `<div class="panel"><h4 title="${esc(title)}">${name}</h4><ul class="mini-list cmp2-both">${rows.map(li(say)).join('')}</ul>${rows.length > 8 ? '<button type="button" class="btn btn-ghost btn-sm">Show all</button>' : ''}</div>`).join('');
+      el.querySelectorAll('button').forEach(b => { b.onclick = () => { b.parentElement.querySelectorAll('li[hidden]').forEach(l => { l.hidden = false; }); b.remove(); }; });
     }).catch(() => {});
   }
   window.LexCompare = { view, mount, shortName, together };

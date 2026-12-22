@@ -125,10 +125,8 @@ def dk_norm(d):
 def main():
     s = open('docs/data/scotus.js', encoding='utf-8').read()
     cases = json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['cases']
-    by_cite, by_docket = {}, {}
+    by_docket = {}
     for c in cases:
-        if c.get('cit') and '___' not in c['cit']:
-            by_cite.setdefault(c['cit'], []).append(c['id'])
         if c.get('d') and c.get('t'):
             by_docket[(str(c['t']), dk_norm(c['d']))] = c['id']
 
@@ -166,15 +164,14 @@ def main():
             return None
         return [int(r0['majVotes']), int(r0['minVotes'] or 0), maj, mino]
 
+    # each row to its own case (scdb_lib.match: two decisions can share a page or a docket number)
+    import scdb_lib
+    mine = scdb_lib.site_ids(scdb_lib.load_votes())
     for cid, rs in rows.items():
-        r0 = rs[0]
-        targets = by_cite.get(r0['usCite'].strip()) or []
-        if not targets:
-            t = by_docket.get((r0['term'], dk_norm(r0['docket'])))
-            targets = [t] if t else []
-        rec = record(rs) if targets else None
-        for t in targets if rec else []:
-            out.setdefault(t, rec)
+        rec = record(rs) if cid in mine else None
+        if rec:
+            out[mine[cid]] = rec
+    taken = set(mine.values())
     # the docket-organized files list every docket of a consolidated case, so cases filed under a non-lead docket match too
     by_docket_rows = {}
     for f in DOCKET_FILES:
@@ -184,7 +181,7 @@ def main():
     from_docket = 0
     for did, rs in by_docket_rows.items():
         t = by_docket.get((rs[0]['term'], dk_norm(rs[0]['docket'])))
-        if t and t not in out:
+        if t and t not in out and t not in taken:
             rec = record(rs)
             if rec:
                 out[t] = rec; from_docket += 1

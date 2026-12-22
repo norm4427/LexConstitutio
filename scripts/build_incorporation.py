@@ -52,7 +52,7 @@ def main():
     ix = json.loads(src[src.index('=') + 1:].rstrip().rstrip(';'))
     by_cite = {}
     for e in ix['n']:
-        if e[2] and len(e) < 8:
+        if e[2] and len(e) < 9:
             by_cite.setdefault(e[2], []).append(e)
     rows, bad = [], []
     for amd, g, st, name, cite, year, note in ROWS:

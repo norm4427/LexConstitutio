@@ -192,6 +192,7 @@
           <p class="muted-line">Title ${esc(t)}: ${esc(tl.h)}${g && g[1] ? ' · ' + esc(g[1]) : ''}</p><p class="muted-line"><a href="https://www.ecfr.gov/current/title-${esc(t)}/part-${esc(p)}" target="_blank" rel="noopener">Current text on ecfr.gov ↗</a></p>
           <div id="cfr-more"></div>
           <p class="code-hold" id="cfr-stale" hidden></p>
+          <div id="cfr-court" hidden></div>
           ${secList}${pager}
           <div class="usc-text" id="cfr-text"><p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p></div>
           ${pager}
@@ -211,9 +212,13 @@
       if (C.mountConnected) C.mountConnected(document.getElementById('cfr-connected'), 'cfr', `${t}/${p}`);
       script(window.lcUrl('app-guidance.js'), () => window.LexGuidance).then(G => G.mountRef(document.getElementById('cfr-guidance'), `c:${t}:${p}`)).catch(() => {});
       more().then(X => location.hash.split('?')[0] === `${ROOT}/${t}/${encodeURIComponent(p)}` && X.part(t, p, local)).catch(() => {});
+      let drawn = null;
+      const text = new Promise(r => { drawn = r; });
+      script(window.lcUrl('app-reg-treatment.js'), () => window.LexRegTreatment).then(R => R.part(t, p, document.getElementById('cfr-court'), text)).catch(() => {});
       chunk(t, p, ci).then(X => {
         const el = document.getElementById('cfr-text'); if (!el) return;
         el.innerHTML = render(X, p, t);
+        drawn(el);
         el.addEventListener('click', e => {
           const a = e.target.closest('.cfr-anchor'); if (!a) return;
           e.preventDefault();

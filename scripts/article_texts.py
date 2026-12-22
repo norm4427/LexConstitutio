@@ -1,14 +1,15 @@
 """Full texts of the articles whose licence clearly lets the site copy them, for "In article text" on the search page.
 
 Only these are used; everything else in the index stays "listed and linked" (never copied):
-  concomm  Constitutional Commentary: its repository marks every article CC BY-NC 4.0 (checked per article in the
-           repository's OAI records, dc:rights.license). Text: the University of Minnesota's Digital Conservancy copy.
+  concomm  Constitutional Commentary: its repository marks every article CC BY-NC 4.0 (read on each
+           article's own page there). Text: the University of Minnesota's Digital Conservancy copy.
   ejc      articles published in the United States before 1923 that JSTOR released as "Early Journal Content" (public
            domain; JSTOR's cover page allows posting and sharing for non-commercial purposes). Matched by the JSTOR
            article number in the article's own DOI, never by title. Text: the Internet Archive's copy.
   ojs      articles whose own page on the journal's site carries a Creative Commons licence that allows copies to be
-           adapted (BY, BY-SA, BY-NC, BY-NC-SA; not the ND licences): Columbia's journals, Boston College Law Review.
-A licence that is missing, unclear or "no derivatives" leaves the article out.
+           adapted (BY, BY-SA, BY-NC, BY-NC-SA; not the ND licences): Columbia's journals. Boston College Law
+           Review (CC BY-NC) is left out: its robots.txt bars automated readers.
+A licence that is missing, unclear or "no derivatives" leaves the article out. A page that its site's robots.txt bars is never read.
 
     python scripts/article_texts.py licences     # read the licences -> data/article_licences.tsv (id, licence, page, source)
     python scripts/article_texts.py fetch        # texts -> data/raw/arttext/<source>/ (resumable; 403 means stop)
@@ -25,6 +26,7 @@ import subprocess, tempfile, urllib.error, urllib.parse, urllib.request
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import robots_ok  # noqa: E402
 import text_check  # noqa: E402
 
 ART = 'site-data/articles/articles.js'
@@ -36,7 +38,7 @@ EJC = ['harvardlawreview', 'yalelawj', 'colulawrevi', 'virglawrevi', 'michlawrev
        'amerlawregirevi', 'amerlawregi1898', 'amerlawregi1852']
 CONS = 'https://conservancy.umn.edu/server/api'
 CONCOMM = '5af03c90-2d6e-432d-818a-aa3936852677'          # the journal's community in the Digital Conservancy
-OJS = ('cjgl', 'cjrl', 'bclr')
+OJS = ('cjgl', 'cjrl')
 OPEN = re.compile(r'^(CC BY(-NC)?(-SA)? \d\.\d|CC0 1\.0|Public domain)$')
 
 
@@ -48,8 +50,10 @@ def load_js(p):
 def get(url, tries=4):
     for n in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+            with robots_ok.open_url(url, UA['User-Agent'], 90) as r:
                 return r.read()
+        except PermissionError:
+            raise
         except urllib.error.HTTPError as e:
             if e.code in (401, 403, 404):       # refused or gone: never work around it
                 raise
@@ -95,19 +99,6 @@ def licences():
     with cf.ThreadPoolExecutor(3) as ex:
         for r in ex.map(have, [ids[i:i + 80] for i in range(0, len(ids), 80)]):
             rows += [(want[i], 'Public domain', 'https://archive.org/details/jstor-' + i, 'ejc') for i in r]
-    # Constitutional Commentary: the licence of each record in the repository's OAI feed
-    lic, url = {}, 'https://scholarship.law.umn.edu/do/oai/?verb=ListRecords&metadataPrefix=dcq&set=publication:concomm'
-    while url:
-        x = get(url).decode('utf-8', 'replace')
-        for r in re.findall(r'<record>.*?</record>', x, re.S):
-            u = re.search(r'<dc:identifier[^>]*>(https://scholarship\.law\.umn\.edu/concomm/\d+)<', r)
-            c = re.findall(r'<dc:rights[^>]*>\s*(.*?)\s*</dc:rights', r, re.S)
-            if u and len(c) == 1:
-                lic[u[1]] = cc_name(c[0])
-        m = re.search(r'<resumptionToken[^>]*>([^<]+)<', x)
-        url = 'https://scholarship.law.umn.edu/do/oai/?verb=ListRecords&resumptionToken=' + m[1] if m else None
-        time.sleep(1)
-    rows += [(a['id'], lic[a['u']], a['u'], 'concomm') for a in A if a['j'] == 'concomm' and lic.get(a['u'])]
     # journals that state the licence on each article's page
     cache = f'{RAW}/pages.json'
     pages = json.load(open(cache)) if os.path.exists(cache) else {}
@@ -122,15 +113,17 @@ def licences():
                 continue
             pages[a['id']] = [sorted({cc_name(u) for u in re.findall(r'creativecommons\.org/[a-z]+/[a-z-]+/[\d.]+', x)} - {''}),
                               (re.findall(r'citation_pdf_url" content="([^"]+)', x) or [''])[0]]
+            if len(pages) % 50 == 0:
+                json.dump(pages, open(cache, 'w'))
             time.sleep(1)
-    with cf.ThreadPoolExecutor(3) as ex:
-        list(ex.map(journal, OJS))
     os.makedirs(RAW, exist_ok=True)
+    with cf.ThreadPoolExecutor(3) as ex:
+        list(ex.map(journal, OJS + ('concomm',)))
     json.dump(pages, open(cache, 'w'))
     for a in A:
         p = pages.get(a['id'])
-        if p and len(p[0]) == 1 and p[1]:                  # exactly one licence on the page
-            rows.append((a['id'], p[0][0], a['u'], 'ojs'))
+        if p and len(p[0]) == 1 and (p[1] or a['j'] == 'concomm') and a['j'] in OJS + ('concomm',):   # exactly one licence on the page
+            rows.append((a['id'], p[0][0], a['u'], 'concomm' if a['j'] == 'concomm' else 'ojs'))
     rows = sorted(r for r in rows if OPEN.match(r[1]))
     with open(TSV, 'w', encoding='utf-8', newline='\n') as f:
         f.write('id\tlicence\tpage\tsource\n' + ''.join('\t'.join(r) + '\n' for r in rows))

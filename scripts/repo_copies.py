@@ -29,6 +29,7 @@ Run from the repo root (never before open_copies.py, which clears and rebuilds `
 import html, json, os, random, re, sys, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
+import robots_ok
 
 UA = {'User-Agent': 'LexConstitutio/1.0 (static site build)'}
 ART = 'site-data/articles/articles.js'
@@ -143,7 +144,9 @@ def fetch(url, host):
         if wait > 0:
             time.sleep(wait)
         try:
-            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read().decode('utf-8', 'replace')
+            return robots_ok.open_url(url, UA['User-Agent'], 120).read().decode('utf-8', 'replace')
+        except PermissionError:                     # robots.txt bars it
+            raise
         except urllib.error.HTTPError as e:
             if e.code in (429, 503):
                 ra = e.headers.get('Retry-After') or ''
@@ -257,6 +260,11 @@ def parse_penn(key):
 
 def harvest_one(key):
     kind, base, sets = REPOS[key]
+    if not os.path.exists(os.path.join(CACHE, key, '.done')):
+        try:
+            robots_ok.allowed(base + ('/sitemap.xml' if kind == 'quartex' else '?verb=ListRecords'), UA['User-Agent'])
+        except Exception as e:
+            return key, f'skipped: {e}'
     if kind == 'quartex':
         return harvest_penn(key)
     host = urllib.parse.urlparse(base).netloc

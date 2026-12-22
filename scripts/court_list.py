@@ -57,20 +57,22 @@ def missing(page, yy, cases):
 
 def fill(page, yy, cases):
     """Decision dates and U.S. Reports citations the site lacks or has wrong, from the same list (same Term and docket number).
-    An S. Ct. citation stays: articles and later opinions cite these cases by it. Returns the ids changed."""
+    An S. Ct. citation stays, with the U.S. one beside it (citUS). Returns the ids changed."""
     by = {(dk_norm(c.get('d')), str(c.get('t'))): c for c in cases}
     done = []
     for r in rows(page, yy):
         c = by.get((dk_norm(r['d']), str(2000 + yy)))
         if not c:
             continue
-        old = (c.get('dec'), c.get('cit'))
+        old = (c.get('dec'), c.get('cit'), c.get('citUS'))
         days = abs((datetime.date.fromisoformat(c['dec']) - datetime.date.fromisoformat(r['dec'])).days) if c.get('dec') else 0
         if days <= 31:      # a later date is another decision under the same number
             c['dec'], c['y'] = r['dec'], int(r['dec'][:4])
             if r['cit'] and (not c.get('cit') or '___' in c['cit']):
                 c['cit'] = r['cit']
-        if old != (c.get('dec'), c.get('cit')):
+            elif r['cit'] and ' S. Ct. ' in c['cit']:
+                c['citUS'] = r['cit']
+        if old != (c.get('dec'), c.get('cit'), c.get('citUS')):
             done.append(c['id'])
     return done
 

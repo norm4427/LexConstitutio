@@ -79,8 +79,8 @@
   function prepCases(CIx) {
     const byCite = new Map(), vols = new Map();
     for (const r of CIx.n) {
-      const m = /^(\d+) U\.S\. (\d+)$/.exec(r[2] || '');
-      if (!m || r[7]) continue;   // r[7]: another case begins on that page, and the citation means that one
+      const m = /^(\d+) U\.S\. (\d+)$/.exec(r[7] || r[2] || '');
+      if (!m || r[8]) continue;   // r[8]: another case begins on that page, and the citation means that one
       const o = { r, vol: +m[1], pg: +m[2] };
       byCite.set(o.vol + ' ' + o.pg, o);
       if (!vols.has(o.vol)) vols.set(o.vol, []);
@@ -656,7 +656,7 @@
   function usFallback(P, R) {
     const add = (o, score, note) => {
       const r = o.r;
-      (R.groups.case || (R.groups.case = [])).push({ type: 'case', id: r[0], title: r[1], meta: [r[2], r[3], r[4] && 'vote ' + r[4]].filter(Boolean).join(' · '), href: '#/case/' + r[0], score, note, flag: r[6] ? 1 : 0, key: true });
+      (R.groups.case || (R.groups.case = [])).push({ type: 'case', id: r[0], title: r[1], meta: [[r[7], r[2]].filter(Boolean).join(', '), r[3], r[4] && 'vote ' + r[4]].filter(Boolean).join(' · '), href: '#/case/' + r[0], score, note, flag: r[6] ? 1 : 0, key: true });
     };
     if (P.usCite) {
       const [vol, pg] = P.usCite, list = CP.vols.get(vol) || [];
@@ -1076,6 +1076,7 @@
         if (!list.length) continue;
         body += group(t, R, q, list, counts[t]);
       }
+      if (body && (counts.cfr || counts.fedreg || counts.code || counts.statute)) body += `<p><a class="link-arrow" href="#/code/admin?q=${encodeURIComponent(q)}">Search regulations, rulemaking and agency decisions →</a></p>`;
       if (!body) body = `<div class="empty"><h3>Nothing found</h3><p>Try fewer words, a citation such as 410 U.S. 113 or 133 F.4th 114, a case name such as Roe v. Wade, or the name of a justice, judge, author or clause.</p></div>`;
     } else if (type === 'mention') {
       body = `<section aria-label="Opinion results" class="sx-group" data-sx-group="mention">
