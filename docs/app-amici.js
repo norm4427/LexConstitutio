@@ -82,7 +82,7 @@
 
       app.innerHTML = `<div class="prose">
         <h1>Amicus curiae filers</h1>
-        <p class="lead">Organizations, state coalitions, and government offices listed as amicus curiae on two or more Supreme Court dockets since October Term 2004.</p>
+        <p class="lead">Organizations, state coalitions, and government offices listed as amicus curiae on two or more Supreme Court dockets since October Term 2004.</p>${C.scotusTabs ? C.scotusTabs('amici') : ''}
         <div class="em-tiles" style="margin:1rem 0 1.2rem">
           ${tile(fmt(all.length), 'organizations indexed', '2+ Supreme Court cases')}
           ${tile(fmt(totalBriefs), 'amicus appearances', 'deduplicated per case')}

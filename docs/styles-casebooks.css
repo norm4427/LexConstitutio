@@ -107,7 +107,3 @@
   .cb-note { background: none; }
 }
 
-/* header ★ menu: one item per line (Saved, Read, Casebooks, Notes, Research trail) */
-.topactions .nav-dd-menu { min-width: 190px; }
-.topactions .nav-dd-menu a { display: flex; align-items: center; gap: 12px; padding: 7px 12px; font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
-.topactions .nav-dd-menu a:hover { background: var(--bg-sunk); color: var(--ink); }

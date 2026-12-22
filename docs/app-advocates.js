@@ -41,7 +41,7 @@
     loadData('advocates-index', 'ADVOCATES_INDEX').then(I => {
       if (!still()) return;
       if (!I || !I.list || !I.list.length) {
-        app.innerHTML = `<div class="fade-in"><div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Advocates</span></div><h1>Advocates</h1>${scotusTabs ? scotusTabs('arguments') : ''}</div><section class="section"><div class="empty"><h3>Not published yet</h3><p>No oral argument advocate index is available yet.</p></div></section></div>`;
+        app.innerHTML = `<div class="fade-in"><div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><span>Advocates</span></div><h1>Advocates</h1>${scotusTabs ? scotusTabs('advocates') : ''}</div><section class="section"><div class="empty"><h3>Not published yet</h3><p>No oral argument advocate index is available yet.</p></div></section></div>`;
         return;
       }
       const q0 = (params.get('q') || '').trim();
@@ -63,7 +63,7 @@
           <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/scotus">Supreme Court</a><span>/</span><a href="#/arguments">Oral argument</a><span>/</span><span>Advocates</span></div>
           <h1>Supreme Court advocates</h1>
           <p>${fmt(I.n)} lawyers named in the Court’s official oral argument transcripts since October Term 2004, limited to the public court record. Select an advocate to see every argument, the side argued, recorded disposition/vote split, and estimated time at the lectern.</p>
-          ${scotusTabs ? scotusTabs('arguments') : ''}
+          ${scotusTabs ? scotusTabs('advocates') : ''}
         </div>
         <section class="section" style="padding-top:20px;padding-bottom:48px">
           <div class="cc-tools" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px">

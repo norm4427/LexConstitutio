@@ -17,7 +17,7 @@
       if (!seg[1]) {
         document.title = 'Executive opinions · Lex Constitutio';
         app.innerHTML = `<div class="page-head">${crumb}<h1>Executive opinions</h1>
-          <p>Explore the Office of Legal Counsel and historical opinions of the Attorneys General. Constitutional topics appear first. This selective index includes OCR excerpts and links to the volumes. Check the scans for errors and later developments.</p>
+          <p>Explore the Office of Legal Counsel and historical opinions of the Attorneys General. Constitutional topics appear first. This selective index includes OCR excerpts and links to the volumes. Check the scans for errors and later developments.</p>${window.LexCore.cornerTabs?.('executive') || ''}
           <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:12px"><label>Source <select class="select" id="ex-book"><option value="">All sources</option>
           <option value="ag">Attorneys General</option><option value="olc">Office of Legal Counsel</option>
           ${Object.keys(books).map(k => `<option value="${k}">${label(k)}</option>`).join('')}</select></label>

@@ -34,7 +34,7 @@ Outputs
   data/raw/usc-history/pl-map.json        {"laws": {"104-186": {"date", "stat": [...], "secs": ["2/2a", ...]}},
                                            "secs": {"2/2a": ["104-186", ...]}}  (older chapter laws keyed "1929-06-18 ch. 28")
 """
-import concurrent.futures, gzip, html, http.client, json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures, gzip, html, http.client, json, os, re, subprocess, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'data', 'raw', 'usc-history')
@@ -165,10 +165,24 @@ def clean(s):
     return re.sub(r'\s+', ' ', s).strip()
 
 
+ACCENTS = {'1': '\u0301', '2': '\u0300', '3': '\u0302', '4': '\u0308', '6': '\u0303', '8': '\u0304'}
+
+
+def untypeset(s):
+    """Editions before 2013 or so carry some of the printer's typesetting codes: an accent after its letter ("attache",
+    a stray byte, "AE1" for "attaché"), highlight marks ("7E") and table rules. Applied when parsed files are loaded."""
+    if '\ufffd' not in s and '\x07' not in s:
+        return s
+    s = re.sub('\ufffdAE([123468])', lambda m: ACCENTS[m.group(1)], s)
+    s = re.sub('\x07G\\d\ufffd?|\ufffd(?:7E|0A|AE)?|\x07', '', s)
+    return re.sub(r'\s+', ' ', unicodedata.normalize('NFC', s)).strip()
+
+
 def norm(s):
     """Comparison key: editions differ in quote marks, dashes and spacing that are not changes in the law, and from the
     2013 edition the Law Revision Counsel stopped printing "of this section" after a subsection reference (editorial)."""
     s = re.sub(r' of this (?:section|subsection|paragraph)\b', '', s)
+    s = s.replace('½', '1/2').replace('¼', '1/4').replace('¾', '3/4')
     s = s.replace('“', '"').replace('”', '"').replace('‘', "'").replace('’', "'").replace('—', '-').replace('–', '-')
     return re.sub(r'\s+', ' ', re.sub(r'\s*([,;:.)])', r'\1', s)).strip().lower()
 
@@ -393,7 +407,11 @@ def load_title(files, only=None):
     for a run of sections ("§§ 5010 to 5026. Repealed") also counts for the sections inside the run that other editions
     print and this one does not."""
     data, runs, same = {}, [], {}
-    one = lambda x: same.setdefault(x, x)
+
+    def one(x):
+        if x not in same:
+            same[x] = untypeset(x)
+        return same[x]
     for y, path in files:
         whole = {}
         with gzip.open(path, 'rt', encoding='utf-8') as f:
