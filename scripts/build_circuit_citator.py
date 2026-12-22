@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Good-law status for court of appeals decisions: docs/data/ccit/<court>.js and docs/data/ccit-flags.js.
+"""Good-law status for court of appeals decisions: site-data/ccit/<court>.js and docs/data/ccit-flags.js.
 
 For each decision of the federal courts of appeals on the site (docs/data/circuit-index), the later decisions of the courts of
 appeals on the site that cite it, how deeply they discuss it, and how they treat it, read from their own words. Nothing is
@@ -33,7 +33,7 @@ Phases
       reads every opinion again into mentions.rescan.jsonl.gz (resumable) and, once all are read without failures, puts it
       in place of mentions.jsonl.gz. Needed once after a change to which cites resolve (Dec 2026: cites shared by one
       decision listed twice); the build keeps using the old cache until the rescan is complete.
-  python scripts/build_circuit_citator.py            builds docs/data/ccit/ and docs/data/ccit-flags.js from the cache.
+  python scripts/build_circuit_citator.py            builds site-data/ccit/ and docs/data/ccit-flags.js from the cache.
   python scripts/build_circuit_citator.py --sample K prints K random flagged cases with their reasons, for spot checks.
 """
 import argparse, collections, copy, gzip, zlib, json, os, random, re, sys, time
@@ -47,7 +47,7 @@ IX = os.path.join(ROOT, 'docs', 'data', 'circuit-index')
 RAW = os.path.join(ROOT, 'data', 'raw', 'citator_circuit')
 CACHE = os.path.join(RAW, 'mentions.jsonl.gz')
 RESCAN = os.path.join(RAW, 'mentions.rescan.jsonl.gz')
-OUT = os.path.join(ROOT, 'docs', 'data', 'ccit')
+OUT = os.path.join(ROOT, 'site-data', 'ccit')
 FLAGS = os.path.join(ROOT, 'docs', 'data', 'ccit-flags.js')
 R2 = 'https://opinions.lexconstitutio.com/circuit/op/'
 MAXROWS = 15

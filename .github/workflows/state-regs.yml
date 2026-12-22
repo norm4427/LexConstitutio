@@ -48,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {sparse-checkout: "scripts\n/docs/data/state-regs.json", sparse-checkout-cone-mode: false, filter: 'blob:none'}
-      - run: pip install -q boto3 lxml
+      - run: pip install -q boto3 lxml pymupdf
       - uses: actions/cache/restore@v4
         with:
           path: data/raw/regs/${{ matrix.st }}

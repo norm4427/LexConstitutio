@@ -4,7 +4,8 @@ upload keys. Only files whose text changed are uploaded.
     python scripts/opinion_text_job.py [--slip] [--repair] [--circuit] [--upload]
 
   --slip     read the 2014-on opinions again from the Court's PDFs (build_opinions_slip.py, pdf_layout.py)
-  --repair   apply the checked scan repairs in data/ocr/ (ocr_repair.py) to the older opinions, and read the long s of the 1790s (long_s.py)
+  --repair   apply the checked scan repairs in data/ocr/ (ocr_repair.py) to the older opinions, read the long s of the 1790s (long_s.py), and take
+             the Supreme Court Reporter's page numbers out of U.S. Reports paging (page_marks.py)
   --circuit  repair bracketed letters and cut words in the courts of appeals opinions (circuit_text_fix.py)
   --upload   copy the files it replaces to backup/scotus-op/<time>/ on R2, then put the changed files up; without it the run only reports and leaves samples in data/raw/changed
 
@@ -114,6 +115,7 @@ def main():
         if '--repair' in sys.argv:
             run(sys.executable, '-u', 'scripts/ocr_repair.py', '--apply', OPS)
             run(sys.executable, '-u', 'scripts/long_s.py', OPS, '--write')
+            run(sys.executable, '-u', 'scripts/page_marks.py', OPS, '--write')
         publish(OPS, REMOTE, before, 'scotus-op')
     if '--circuit' in sys.argv:
         before = pull(CIRCUIT_REMOTE, CIRCUIT, 100000)

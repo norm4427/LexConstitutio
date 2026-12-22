@@ -1,6 +1,6 @@
 """Fetch state administrative codes from the official sites that serve a whole chapter per page (PLANS/state-regs.md).
 
-    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la [--refresh]     # -> data/raw/regs/<st>/
+    python scripts/fetch_state_regs.py nv mn sd sc ia ky nc la nd mo [--refresh]     # -> data/raw/regs/<st>/
 
 Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops the run):
   nv  www.leg.state.nv.us/NAC/CHAPTERS.html, then NAC-<ch>.html. robots.txt closes only *.axd, Reports, ExhibitDocument,
@@ -19,8 +19,12 @@ Sources and their robots rules (all read Dec 21, 2026; a 401, 403 or 429 stops t
       subchapters. The host has no robots.txt.
   la  www.doa.la.gov/doa/osr/louisiana-administrative-code/, then the Word files listed there, one for each title or range
       of parts. The host has no robots.txt.
+  nd  ndlegis.gov/agency-rules/north-dakota-administrative-code (one page lists every chapter), then the PDF of each chapter.
+      robots.txt closes site administration and search only.
+  mo  www.sos.mo.gov/adrules/csr/csr (titles), each title's page, then the PDF of each chapter. robots.txt closes three other
+      folders.
 
-One request a second to each site. Pages are cached as served; --refresh downloads the lists again and any chapter whose
+One request a second to each site (Missouri: one in eight seconds). Pages are cached as served; --refresh downloads the lists again and any chapter whose
 date in the list changed (Nevada) or every chapter (the others, which give no dates).
 """
 import html, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -30,6 +34,7 @@ RAW = os.path.join(ROOT, 'data', 'raw', 'regs')
 UA = {'User-Agent': 'legal-research-index/1.0 (non-commercial legal-text index; 1 request/second)'}
 REFRESH = '--refresh' in sys.argv
 _last = [0.0]
+PACE = [1.0]   # seconds between requests
 
 
 def get(url, path, force=False):
@@ -41,7 +46,7 @@ def get(url, path, force=False):
         return None
     os.makedirs(os.path.dirname(path), exist_ok=True)
     for attempt in range(7):
-        time.sleep(max(0, 1.0 - (time.time() - _last[0])))
+        time.sleep(max(0, PACE[0] - (time.time() - _last[0])))
         _last[0] = time.time()
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
@@ -285,7 +290,54 @@ def la():
     save('la', rows)
 
 
+def nd():
+    host = 'https://ndlegis.gov'
+    t = get(host + '/prod/agency-rules/north-dakota-administrative-code/', os.path.join(RAW, 'nd', 'index.html'), REFRESH).decode('utf-8', 'replace')
+    rows, bad, title, art = [], [], '', ''
+    for m in re.finditer(r'<h2>(Title .*?)</h2>|<h3>(Article .*?)</h3>|<a href="/information/acdata/pdf/([\d.]+-[\d.]+-[\d.]+)\.pdf">[^<]*</a></td>\s*<td>(.*?)</td>', t, re.S):
+        if m.group(1):
+            title, art = re.sub(r'^Title (\S+) - ', r'Title \1: ', text(m.group(1))), ''
+        elif m.group(2):
+            art = text(m.group(2)).split(' - ', 1)[-1]
+        else:
+            c = m.group(3)
+            d = get(f'{host}/information/acdata/pdf/{c}.pdf', os.path.join(RAW, 'nd', 'ch', c + '.pdf'), REFRESH)
+            if not d or d[:4] != b'%PDF':
+                bad.append(c)
+                continue
+            rows.append([c, text(m.group(4)), '', title + (': ' + art if art else '')])
+            if len(rows) % 100 == 0:
+                print('nd', len(rows), flush=True)
+    print('nd', len(rows), 'chapters; no PDF for', bad, flush=True)
+    save('nd', rows)
+
+
+def mo():
+    PACE[0] = 8.0   # at one a second the site asked for fewer requests (429) after about 80 files
+    host = 'https://www.sos.mo.gov'
+    top = get(host + '/adrules/csr/csr', os.path.join(RAW, 'mo', 'index.html'), REFRESH).decode('utf-8', 'replace')
+    rows, bad, seen = [], [], set()
+    for u, n, name in re.findall(r'<a[^>]*href="(?:https://www\.sos\.mo\.gov)?(/adrules/csr/current/(\d+)csr/\d+csr)"[^>]*>(.*?)</a>', top, re.S):
+        if n in seen:
+            continue
+        seen.add(n)
+        t = get(host + u, os.path.join(RAW, 'mo', 'ls', n + '.html'), REFRESH).decode('utf-8', 'replace')
+        for f, label in dict((html.unescape(a), text(b)) for a, b in re.findall(
+                r'href="(?:https?://www\.sos\.mo\.gov)?(/[^"]*/current/[^"]*\.pdf)"(?:\s+aria-label="([^"]*)")?', t, re.I)).items():
+            c = f.rsplit('/', 1)[1][:-4].lower()
+            d = get(host + urllib.parse.quote(f), os.path.join(RAW, 'mo', 'ch', c + '.pdf'), REFRESH)
+            if not d or d[:4] != b'%PDF':
+                bad.append(f)
+                continue
+            div, _, ch = label.partition(' | ')
+            name = re.sub(r'^Title\s+\d+\s*-\s*', '', text(name))
+            rows.append([c, re.sub(r'^Chapter\s+\S+\s*-\s*', '', ch), '', f"Title {n}: {name}: {re.sub('^division', 'Division', div)}"])
+        print('mo', n, name, len(rows), flush=True)
+    print('mo', len(rows), 'files; no PDF for', bad, flush=True)
+    save('mo', rows)
+
+
 if __name__ == '__main__':
     for st in [a for a in sys.argv[1:] if not a.startswith('-')]:
         os.makedirs(os.path.join(RAW, st), exist_ok=True)
-        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la}[st]()
+        {'nv': nv, 'mn': mn, 'sd': sd, 'sc': sc, 'ia': ia, 'ky': ky, 'nc': nc, 'la': la, 'nd': nd, 'mo': mo}[st]()
