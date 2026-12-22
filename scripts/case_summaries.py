@@ -931,7 +931,9 @@ def build():
     for k, v in cl.items():   # the opening of the opinion only where nothing else was found
         recs.setdefault(k, v)
     by_year = collections.defaultdict(dict)
+    from ocr_repair import fix_note                 # misread words, checked against the Library of Congress's scans
     for cid, r in recs.items():
+        r['h'] = fix_note(cid, r['h'])
         by_year[str(year(D.by_id[cid]))][cid] = r
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(f'{OUT}/*.js'):

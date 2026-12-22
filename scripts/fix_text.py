@@ -9,9 +9,13 @@
      page navigation glued to their ends, and one that stops mid-sentence is marked with an ellipsis
   5. a book "description" that only repeats the title is dropped; one cut mid-word ends at a sentence or whole word
   6. dictionary entries and flashcard backs shortened mid-sentence end at their last full sentence when one is near
+  7. words broken by a PDF's line-end (soft) hyphen are put back together, in the data folders too (SOFT_DIRS)
 Run from the repo root:  python scripts/fix_text.py
 """
-import glob, json, os, re
+import glob, json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from text_check import known  # noqa: E402
 
 # a run of characters that cp1252-encodes to valid multi-byte UTF-8
 CP = 'ÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ'
@@ -118,7 +122,45 @@ def walk(x, fn, key=None):
     return x
 
 
+SHY = r'(?:\u00ad|\\u00ad)+'
+SOFT = re.compile(r"(?<![A-Za-z])[A-Za-z]++(?:" + SHY + r"(?:\s+(?=[a-z]))?[A-Za-z]+)+")
+PREFIX = {'re', 'dis', 'un', 'in', 'be', 'im', 'en', 'de', 'ex', 'con', 'pro', 'is'}
+SOFT_DIRS = ('docs/data', 'docs/data/art', 'docs/data/art-cards', 'docs/data/syllabi', 'docs/data/headnotes', 'docs/data/summaries', 'docs/data/casesum',
+             'docs/data/state-materials', 'site-data/articles', 'site-data/auth', 'site-data/executive', 'site-data/lib')
+
+
+def soft_join(m):
+    """the pieces as one word, or with a plain hyphen where the line broke at a compound's own hyphen ("state-" "imposed")"""
+    ps = [p.strip() for p in re.split(SHY, m.group(0))]
+    whole = ''.join(ps)
+    if known(whole.lower()):
+        return whole
+    for i in range(1, len(ps)):
+        a, b = ''.join(ps[:i]), ''.join(ps[i:])
+        if a.islower() and b.islower() and (len(b) > 2 or b in ('to', 'of', 'in', 'or', 'by', 'on')) and a not in PREFIX and known(a) and known(b):
+            return a + '-' + b
+    return whole
+
+
+def soft_hyphens():
+    """a PDF's line-end hyphen left inside a word ("Wis\u00ad consin", "infer\u00ad ence"): the word is put back together"""
+    n = 0
+    for d in SOFT_DIRS:
+        for path in glob.glob(d + '/*.js'):
+            with open(path, encoding='utf-8', newline='') as f:
+                raw = f.read()
+            if '\u00ad' in raw or '\\u00ad' in raw:
+                new, k = SOFT.subn(soft_join, raw)
+                new, j = re.subn(SHY, '', new)
+                k += j
+                with open(path, 'w', encoding='utf-8', newline='') as f:
+                    f.write(new)
+                n += k
+    print(f'{n} line-end hyphens closed')
+
+
 def main():
+    soft_hyphens()
     total = 0
     for path in sorted(glob.glob('docs/data/*.js')) + ['site-data/articles/articles.js']:
         raw = open(path, encoding='utf-8').read()
