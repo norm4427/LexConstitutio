@@ -29,7 +29,7 @@ def get(url, path, force=False):
         time.sleep(max(0, 10 - (time.time() - _last[0])))
         _last[0] = time.time()
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+            with urllib.request.urlopen(urllib.request.Request(urllib.parse.quote(url, safe="%/:?=&#+,;@!~*'()"), headers=UA), timeout=120) as r:
                 data = r.read()
             with open(path + '.part', 'wb') as f:
                 f.write(data)
