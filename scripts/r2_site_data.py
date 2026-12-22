@@ -18,7 +18,7 @@ import concurrent.futures, gzip, hashlib, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUCKET, PREFIX = 'opinions', 'site/'
-FOLDERS = {name: 'site-data/' + name for name in ('articles', 'auth', 'lib', 'executive', 'models', 'state-court-index')}
+FOLDERS = {name: 'site-data/' + name for name in ('articles', 'auth', 'lib', 'executive', 'models', 'state-court-index', 'csc', 'ccit')}
 TYPES = {'.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8'}
 
 

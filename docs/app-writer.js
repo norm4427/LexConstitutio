@@ -60,6 +60,7 @@
   function removeDraft(id) {
     try {
       localStorage.removeItem(DK + id);
+      if (window.LexWriterTools) window.LexWriterTools.dropVersions(id);
       localStorage.setItem(IDX, JSON.stringify({ v: 1, d: listDrafts().filter(x => x.id !== id) }));
     } catch (e) { /* storage blocked: nothing to remove */ }
   }
@@ -123,7 +124,7 @@
       <div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/saved">My list</a></div>
         <h1>Article writer</h1>
         <p>Write a law review article or Note with a research pane beside the page. Click anywhere in the text to add a footnote, and pull quotations and Bluebook citations from Supreme Court opinions and law review articles. Every source you cite joins a research project for the draft. Drafts are kept in this browser and in the research backup.</p></div>
-      <div class="wr-list-bar"><button class="btn btn-primary" id="wr-new">+ New draft</button></div>
+      <div class="wr-list-bar"><button class="btn btn-primary" id="wr-new">+ New draft</button><label class="btn btn-ghost wr-imp">Open a Word file<input type="file" id="wr-imp" accept=".docx" hidden></label><span class="wr-muted" id="wr-impn">Headings, lists, block quotes, italics and footnotes come along. The file stays on your device.</span></div>
       ${ds.length ? `<ul class="wr-drafts">${ds.map(d => `<li><a href="#/write/${esc(d.id)}"><b>${esc(d.t || 'Untitled draft')}</b>
           <small>${fmt(d.w || 0)} words · ${fmt(d.f || 0)} footnote${d.f === 1 ? '' : 's'} · edited ${esc(when(d.up))}</small></a>
           <button class="btn btn-ghost btn-sm" data-del="${esc(d.id)}" aria-label="Delete ${esc(d.t || 'Untitled draft')}">Delete</button></li>`).join('')}</ul>`
@@ -133,6 +134,17 @@
       const d = newDraft();
       if (!d) { alert('Could not start a draft: this browser’s storage is full or blocked.'); return; }
       location.hash = '#/write/' + d.id;
+    };
+    app.querySelector('#wr-imp').onchange = async e => {
+      const f = e.target.files[0], note = app.querySelector('#wr-impn'); if (!f) return;
+      note.textContent = 'Reading the file…';
+      try {
+        const r = await LexWriterTools.importFile(f), d = newDraft(r.title);
+        if (!d) throw new Error('This browser’s storage is full or blocked.');
+        Object.assign(d, { html: clean(r.html, false), fns: Object.fromEntries(Object.entries(r.fns).map(([k, v]) => [k, { h: clean(v.h, true) }])), n: r.n });
+        if (!storeDraft(d)) { removeDraft(d.id); throw new Error('This browser’s storage is full or blocked.'); }
+        location.hash = '#/write/' + d.id;
+      } catch (err) { note.textContent = 'The file could not be opened. ' + err.message; e.target.value = ''; }
     };
     app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
       const d = ds.find(x => x.id === b.dataset.del);
@@ -189,6 +201,20 @@
       if ((window.OPINIONS || {})[id]) return window.OPINIONS[id];
       return script((has ? 'data/op/' : ix.base) + id.replace('/', '_') + '.js').then(() => (window.OPINIONS || {})[id] || null).catch(() => null);
     });
+  }
+  /* The opinion with only the pages that go with the case's cite: the text may be paged by another reporter than the one cited
+     (136 S. Ct. for 578 U.S.), or carry another reporter's numbers among its own. A copy: the reader's data stays as it is. */
+  const cited = new Map();
+  function fitPages(d, cite) {
+    const m = /^\d+ (.+?) (\d+)$/.exec(cite || ''), own = /^\d+ (.+?) \d+$/.exec(d.cite || ''), other = !!(m && own && m[1] !== own[1]), a = m ? +m[2] : 0;
+    const fits = x => !m || !/^\d+$/.test(x[1]) || (!other && +x[1] >= a && +x[1] <= a + 400);
+    return Object.assign({}, d, { first: other ? null : d.first, ops: (d.ops || []).map(o => Object.assign({}, o, { p: (o.p || []).map(p => [p[0], (p[1] || []).filter(fits), ...p.slice(2)]) })) });
+  }
+  async function pagedOpinion(id) {
+    if (cited.has(id)) return cited.get(id);
+    const [d, r] = await Promise.all([opinion(id), caseRow(id).catch(() => null)]), x = d && fitPages(d, (r && r[2]) || d.cite);
+    if (x) cited.set(id, x);
+    return x || null;
   }
   // sentences with the page each starts on, and where the page turns inside it: {t, pg, turns: [[offset, page]], oi, a, k}
   const NOSPLIT = /(?:^|\s)(?:[A-Z]|U\.S|v|Inc|Co|Corp|No|Nos|e\.g|i\.e|Mr|Mrs|Ms|Dr|Ct|Cir|Cl|Art|Amdt|Stat|Supp|Ed|Ry|R\.R|Ass'n|Dept|Gov't|Jr|Sr|St|Id|id|ch|cl|pp|p|ff|App|Rev|Rep|Cong|Sess|Doc|Bd|Comm'n|Cf|cf|L|Ann|Ins|Nat'l|Int'l|U|N\.Y|D\.C|S\.Ct|F|Cranch|Wheat|Pet|How|Wall|Dall)\.$/;
@@ -316,6 +342,7 @@
     let order = [], citeOrder = [], saved = null, lastIns = null, filter = 'all', open = null, results = [], projTimer = 0, saveTimer = 0;
     const toast = m => { const t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3600); };
     const inner = s => s.replace(/“([^”]*)”/g, '‘$1’').replace(/"([^"]*)"/g, '‘$1’');
+    const onSave = [];
     const newId = p => p + (st.n++).toString(36);
 
     /* ---- footnotes and citations kept in step with the markers in the text */
@@ -394,6 +421,7 @@
     function save() {
       st.html = ed.innerHTML; st.title = titleEl.value.trim() || 'Untitled draft';
       order.forEach(id => { const b = noteText(id); if (b) st.fns[id] = Object.assign(st.fns[id] || {}, { h: b.innerHTML }); });
+      onSave.forEach(f => f());
       if (!storeDraft(st)) toast('Could not save: this browser’s storage is full or blocked. Download a copy before you close the page.');
     }
     function schedule() {
@@ -731,7 +759,7 @@
       if (box) drawPassages(box, box.dataset.pas, $('wr-q').value);
     }
     async function drawPassages(box, id, q) {
-      const d = await opinion(id);
+      const d = await pagedOpinion(id);
       if (!box.isConnected) return;
       if (!d) { box.innerHTML = '<p class="wr-muted">The opinion text isn’t on this site for this case yet, so quote it from the case page or the PDF and add the pin page by hand.</p>'; return; }
       const list = passages(d, q, 6);
@@ -741,7 +769,7 @@
       box._list = list;
       box.querySelector('form').onsubmit = e => { e.preventDefault(); box.dataset.q = e.target.querySelector('input').value; drawPassages(box, id, box.dataset.q || q); };
     }
-    const whoOf = s => { const a = String(s.a || '').replace(/^(?:Mr|Me|Mb|MR|Mu)\.\s*/, '').replace(/^(?:Chief )?Justice\s+/i, ''); return (a ? a + ' ' : '') + ({ majority: 'majority', dissent: 'dissent', concurrence: 'concurrence', part: 'separate opinion' }[s.k] || s.k || ''); };
+    const whoOf = s => { const a = CITE().authorName(s.a).replace(/^(?:Chief )?Justice\s+/i, ''); return (a ? a + ' ' : '') + ({ majority: 'majority', dissent: 'dissent', concurrence: 'concurrence', part: 'separate opinion' }[s.k] || s.k || ''); };
     // the source record joins the draft; what the author changed in it (its short name, an act's name) stays
     function keep(x) { const key = srcKey(x), old = st.src[key]; st.src[key] = Object.assign({}, old || {}, x, old && old.short ? { short: old.short } : {}, old && x.k === 'b' ? old : {}); return key; }
     // the words picked inside a passage, or all of it: {t, from, to}
@@ -832,7 +860,16 @@
       $('wr-proj').innerHTML = `<div><div class="wr-ptitle">${esc(p.title)}</div><p class="wr-muted">Made from this draft. Every source you cite or quote lands here, and the project is in <a href="#/saved?tab=projects${st.proj ? '&id=' + encodeURIComponent(st.proj) : ''}" target="_blank" rel="noopener">My list › Projects</a> with its tags and exports.</p></div>`
         + (p.cites.length ? p.cites.map(c => `<div class="wr-card"><div class="wr-kind"><span>${{ c: 'Case', a: 'Article', s: 'Statute', r: 'Regulation', u: 'Constitution', b: 'Book', w: 'Web page' }[c.k] || 'Other source'}</span><span class="wr-badge">${c.n.length > 1 ? 'Footnotes' : 'Footnote'} ${c.n.join(', ')}</span></div><div class="wr-pc">${esc(c.c)}</div>${p.quotes.filter(q => c.h && (q.h === c.h || q.h.split('?')[0] === c.h)).map(q => `<div class="wr-pas"><p><i>“${esc(q.t)}”</i></p></div>`).join('')}</div>`).join('') : '<p class="wr-muted">Nothing cited yet.</p>');
     }
-    const tab = t => { $('wr-tS').setAttribute('aria-selected', t === 's'); $('wr-tP').setAttribute('aria-selected', t === 'p'); $('wr-pS').hidden = res.hidden = t !== 's'; $('wr-proj').hidden = t !== 'p'; if (t === 'p') drawProject(); };
+    const panes = [];
+    const tab = t => {
+      $('wr-tS').setAttribute('aria-selected', t === 's'); $('wr-tP').setAttribute('aria-selected', t === 'p'); $('wr-pS').hidden = res.hidden = t !== 's'; $('wr-proj').hidden = t !== 'p';
+      for (const p of panes) { p.b.setAttribute('aria-selected', t === p.key); p.el.hidden = t !== p.key; if (t === p.key) p.draw(); }
+      if (t === 'p') drawProject();
+    };
+    function addPane(key, label, el, draw) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'wr-tab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false'); b.textContent = label;
+      $('wr-tP').after(b); $('wr-proj').after(el); el.hidden = true; panes.push({ key, b, el, draw }); b.addEventListener('click', () => tab(key));
+    }
     $('wr-tS').addEventListener('click', () => tab('s')); $('wr-tP').addEventListener('click', () => tab('p'));
 
     /* ---- views (Write here; the cite check and the export add theirs) */
@@ -842,7 +879,7 @@
       app.querySelector('#wr').appendChild(el);
       const b = document.createElement('button'); b.type = 'button'; b.dataset.v = key; b.textContent = label; b.setAttribute('aria-pressed', 'false');
       // the tabs keep a fixed order (Write, Check, Export) whichever module loaded first
-      const rank = k => ['write', 'check', 'export'].indexOf(k) + 1 || 99;
+      const rank = k => ['write', 'check', 'authorities', 'export'].indexOf(k) + 1 || 99;
       const next = [...$('wr-views').querySelectorAll('[data-v]')].find(x => rank(x.dataset.v) > rank(key));
       $('wr-views').insertBefore(b, next || null);
     }
@@ -863,13 +900,21 @@
     drawResults('');
     addEventListener('beforeunload', save);
     addEventListener('hashchange', function leave() { removeEventListener('beforeunload', save); clearTimeout(saveTimer); save(); }, { once: true });
+    // puts another copy of the draft (a kept version) in the editor
+    function load(v) {
+      Object.assign(st, JSON.parse(JSON.stringify({ html: v.html, fns: v.fns, cites: v.cites, src: v.src, n: Math.max(st.n, v.n || 1) })));
+      if (v.title) titleEl.value = v.title;
+      notesEl.innerHTML = ''; ed.innerHTML = clean(st.html, false) || '<p><br></p>'; saved = null; lastIns = null; sync(); save();
+    }
+    const keepNotes = () => order.forEach(id => { const b = noteText(id); if (b) st.fns[id] = Object.assign(st.fns[id] || {}, { h: b.innerHTML }); });
     function goNote(fid) { show('write'); const n = noteEl(fid); if (!n) return; n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1400); const f = n.querySelector('.wr-ntext'); if (f) f.focus({ preventScroll: true }); }
     function goMarker(fid) { show('write'); backTo(fid); }
     return { st, ed, notesEl, sync, save, insert, undoIns, search, drawCites, addView, show, onShow, citeOrder: () => citeOrder, order: () => order, projectData, app,
-      goNote, goMarker, noteText, caseIndex, opinion: (id, ct) => ct ? script(`https://opinions.lexconstitutio.com/circuit/op/${id}.js`).then(() => (window.OPINIONS || {})['c/' + id.split('/').pop()] || null).catch(() => null) : opinion(id), srcHref, toast, schedule };
+      goNote, goMarker, noteText, caseIndex, opinion: (id, ct) => !ct ? pagedOpinion(id) : script(`https://opinions.lexconstitutio.com/circuit/op/${id}.js`).then(() => (window.OPINIONS || {})['c/' + id.split('/').pop()] || null).catch(() => null), srcHref, toast, schedule,
+      addPane, tab, onSave, load, keepNotes, keep, quiet: () => { searchTok++; clearTimeout(search.t); $('wr-rc').textContent = ''; }, sentences, pinFor, whoOf, caseRow, caseSource, articleRecord, articleSource };
   }
 
-  const EXTRAS = ['app-writer-sources.js', 'app-writer-check.js', 'app-writer-export.js'];   // laws and books; the cite and quote check and the export; each adds a view through LexWriter.extend
+  const EXTRAS = ['app-writer-sources.js', 'app-writer-tools.js', 'app-writer-check.js', 'app-writer-export.js'];   // laws and books; outline, find, versions and Word import; the cite and quote check and the export; each adds a view through LexWriter.extend
   function view(app, seg) {
     if (!window.LexWriterCite || !window.LexWriterSources || !view.extras) {
       return Promise.all([C().loadScriptOnce('app-writer-cite.js'), ...EXTRAS.map(f => C().loadScriptOnce(f).catch(() => null))])
@@ -879,5 +924,5 @@
     if (seg && seg[1]) viewDraft(app, decodeURIComponent(seg[1])); else viewList(app);
   }
   window.LexWriter = { view, extend: f => { hooks.push(f); if (live && live.ed.isConnected) f(live); }, get live() { return live; },
-    _test: { clean, sentences, passages, pinFor, listDrafts, loadDraft, storeDraft, newDraft, removeDraft } };
+    _test: { clean, fitPages, sentences, passages, pinFor, listDrafts, loadDraft, storeDraft, newDraft, removeDraft } };
 })();

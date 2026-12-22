@@ -51,11 +51,11 @@ Case research
 Article writer
 23. SHIPPED Dec 22: statute, regulation, constitution, circuit decision, book, web and typed-in citations in Bluebook form.
 24. SHIPPED Dec 22: Check flags overruled cases, quotations with no footnote, and quotations from the Constitution and circuit opinions that don't match.
-25. Find support: select a sentence, get passages that back it or cut against it.
-26. Preemption check: articles on the site closest to the draft's title and abstract.
-27. Outline view, version history, find and replace, and comments to yourself.
-28. Import a Word file with its footnotes.
-29. Table of authorities for the draft.
+25. SHIPPED Dec 22 (closest opinion sentences; it does not say which way they cut). Find support: select a sentence, get passages that back it or cut against it.
+26. SHIPPED Dec 22 (Authorities view). Preemption check: articles on the site closest to the draft's title and abstract.
+27. SHIPPED Dec 22. Outline view, version history, find and replace, and comments to yourself.
+28. SHIPPED Dec 22. Import a Word file with its footnotes.
+29. SHIPPED Dec 22. Table of authorities for the draft.
 
 Check a brief
 30. State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.

@@ -184,6 +184,7 @@
     });
     return out;
   }
+  const runsOf = x => tidy(fullForm(x, { pin: '' }));
   // the plain citation used in the research project and the cite check
   function plain(x, pin) {
     if (!x) return '';
@@ -191,9 +192,14 @@
   }
   /* "(Roberts, C.J., dissenting)" from an opinion record's author and kind (data/op: "Chief Justice Roberts", "dissent").
      The majority gets none. Older records say "Mr. Justice Holmes"; scanning errors ("Me.", "Mb.") are dropped with the title. */
+  // "Mr. Chief Justice ROBERTS, dissenting", "Justice ALITOdelivered the opinion of the Court" -> "Chief Justice Roberts", "Justice Alito"
+  function authorName(a) {
+    return String(a || '').replace(/^(?:Mr|Me|Mb|MR|Mu)\.\s*/, '').replace(/\s*(?:delivered|announced|filed|took no part|,?\s*with whom)\b.*$/i, '').replace(/([A-Z]{3})(?:delivered|announced|filed)\b.*$/, '$1')
+      .replace(/,?\s*(?:concurring|dissenting|joined)\b.*$/i, '').replace(/[,.\s]+$/, '').replace(/\b(O['’]|Mc)?([A-Z])([A-Z]{2,})\b/g, (m, p, x, y) => (p || '') + x + y.toLowerCase()).replace(/\b(chief )?justice\b/gi, m => m.replace(/\b[a-z]/g, c => c.toUpperCase())).trim();
+  }
   function opinionParen(a, k) {
     if (!k || k === 'majority') return '';
-    const nm = String(a || '').replace(/^(?:Mr|Me|Mb|MR|Mu)\.\s*/, '').trim();
+    const nm = authorName(a);
     const last = surname(nm.replace(/^(?:Chief )?Justice\s+/i, ''));
     if (!last || /^per$/i.test(last)) return '';
     const title = /Chief Justice/i.test(nm) ? 'C.J.' : 'J.';
@@ -284,5 +290,5 @@
     const words = n.split(' ').map((w, i) => { const c = w[0] ? w[0].toUpperCase() + w.slice(1) : w; if (i === 0 && c === 'Law') return c; return WORDS[c] || (/^(of|on|and|for|the)$/i.test(w) ? (/^and$/i.test(w) ? '&' : '') : w); }).filter(Boolean);
     return { jn: spaceAbbr(words.join(' ')), warn: odd ? 'journal' : '' };
   }
-  window.LexWriterCite = { SIGNALS, render, plain, html, text, tidy, caseShort, articleShort, authorList, opinionParen, repOf, journal, spaceAbbr };
+  window.LexWriterCite = { SIGNALS, render, plain, runs: runsOf, html, text, tidy, caseShort, articleShort, authorList, opinionParen, authorName, repOf, journal, spaceAbbr };
 })();

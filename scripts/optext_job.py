@@ -1,7 +1,7 @@
 """Rebuild the opinion-text index on GitHub Actions (.github/workflows/opinion-index.yml), so new decisions become searchable.
 
   1. Copies every opinion the site shows from R2 (circuit/op, scotus/op) and unpacks it where build_fulltext_index.py looks.
-  2. Builds the index with its address set to a folder of its own, search/optext-<date>/, and the word list
+  2. Builds the index with its address set to a folder of its own, search/optext-<date>-<time>/, and the word list
      (build_optext_vocab.py), so pages open on the old index keep working until they reload.
   3. Uploads the folder and reads a few files back from the public address.
   4. Deletes index folders older than the two newest. The first index, search/optext/, is left alone.
@@ -54,7 +54,7 @@ def main():
         run('rclone', 'copy', 'r2:opinions/' + src, dst, '--include', '*.js', '--size-only', *FLAGS)
         each(unpack, files(dst))
         print(src, len(files(dst)), 'opinions', flush=True)
-    name = 'optext-' + datetime.date.today().strftime('%Y%m%d')
+    name = 'optext-' + datetime.datetime.utcnow().strftime('%Y%m%d-%H%M')
     base = f'{PUBLIC}search/{name}/'
     run(sys.executable, '-u', os.path.join(ROOT, 'scripts', 'build_fulltext_index.py'), '--base', base, '--workers', str(os.cpu_count() or 2))
     new = json.loads(open(os.path.join(ROOT, 'docs', 'data', 'optext-meta.js'), encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
@@ -71,7 +71,7 @@ def main():
             assert r.headers.get('Content-Encoding') == 'gzip' or not b.startswith(b'\x1f\x8b'), f
         print('read back', f, len(b), flush=True)
     dirs = subprocess.run(['rclone', 'lsf', '--dirs-only', 'r2:opinions/search/'], check=True, capture_output=True, text=True).stdout.split()
-    for d in sorted(x.strip('/') for x in dirs if re.fullmatch(r'optext-\d{8}/', x))[:-2]:
+    for d in sorted(x.strip('/') for x in dirs if re.fullmatch(r'optext-\d{8}(?:-\d{4})?/', x))[:-2]:
         run('rclone', 'purge', f'r2:opinions/search/{d}')
 
 

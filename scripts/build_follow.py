@@ -8,7 +8,7 @@ seen), and says what changed. This script writes that digest and the feeds.
   docs/data/follow/<0-31>.js   window.FOLLOW: key -> signature, split into 32 shards by an FNV-1a hash of the key (the same
                                hash as shardOf() in app-alerts.js), so a visit loads a few KB instead of the whole digest.
     c:<case id>     [Supreme Court decisions citing it, courts of appeals decisions citing it, citator flag]
-                    (data/citator/*.js, data/csc/*.js, data/citator-flags.js; flag letters as in app-flags.js; 'a' added
+                    (data/citator/*.js, site-data/csc/*.js, data/citator-flags.js; flag letters as in app-flags.js; 'a' added
                     when it relies on an overruled precedent). Cases nothing cites and nothing flags are left out.
     d:<doctrine>    [cases, articles, newest case [id, name, year], newest article [id, title, year], text hash]
                     (data/doctrines.js with its full lists in data/doctrine-lists/; newest article = first in articles.js, which lists newest first;
@@ -88,7 +88,7 @@ def main():
 
     # ---- cases
     CT = load_parts('citator', 'CITATOR')
-    CC = load_parts('csc', 'CSC')
+    CC = load_parts('../../site-data/csc', 'CSC')
     F = load_js('citator-flags.js')
     flag = {}
     for k in ('y', 'o', 'p', 'r'):          # the strongest flag wins (same order as app-flags.js)
