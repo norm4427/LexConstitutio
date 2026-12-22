@@ -58,4 +58,6 @@ def cfix(t):
 
 
 assert cfix('“[tjhe court exam ined” the pro se claim, makfing] it plain [Plaintiff] and [Elmore] en suite') == '“[t]he court examined” the pro se claim, mak[ing] it plain [Plaintiff] and [Elmore] en suite'
+import long_s as Q  # noqa: E402
+assert [Q.read(w) for w in ('fubjedt', 'ihall', 'Conjlitution', 'neceflary', 'found', 'Mr', 'of', 'Jefferson')] == ['subject', 'shall', 'Constitution', 'necessary', None, None, None, None]
 print('ok')
