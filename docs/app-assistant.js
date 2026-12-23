@@ -796,13 +796,15 @@
     // the same question, one decision for each court (app-state-survey.js)
     const every = lone(S.q) ? '' : `<p class="ra-every">Compare how the courts answer it: <a href="${esc(window.LexCore.hashFor('search', { type: 'mention', by: 'circuit', q: S.q }))}">circuit by circuit</a> · <a href="${esc(window.LexCore.hashFor('search', { type: 'stateop', by: 'state', q: S.q }))}">state by state</a></p>`;
     const more = list.length > limit ? `<button class="btn btn-ghost btn-sm ra-more" id="ra-more">Show more (${fmt(list.length - limit)} left)</button>` : '';
-    app.innerHTML = head(S.q) + `<div class="ra-wrap">${semNote}${bestHtml}${ansHtml}<div id="ra-points" hidden></div><div id="ra-states" hidden></div>
+    app.innerHTML = head(S.q) + `<div class="ra-wrap">${semNote}${bestHtml}<div id="ra-law" hidden></div>${ansHtml}<div id="ra-points" hidden></div><div id="ra-states" hidden></div>
       ${every}<div class="ra-lh"><h2>Sources</h2>${seg}</div>
       ${list.length ? `<ol class="ra-list">${items}</ol>${more}` : `<div class="empty"><h3>Nothing found</h3><p>No passage in the site's sources matches these words. Try fewer or different words, or the <a href="#/search?q=${qs}">site search</a> for names, authors and citations.</p></div>`}
       ${how(S)}</div>`;
     bind();
     if (!g && ans.length) checkPassages(app, ans, S);
     // the cases later courts cite for the point, when the question states one (app-authority.js); one look-up a question
+    // the federal law a question asks about: first when it asks for a law or no topic answers it, after the answer otherwise
+    if (!g && !lone(S.q) && window.LexPlain) window.LexPlain.law(S.q).then(t => { const el = $('ra-law'); if (!t || !el || st !== last) return; if (topic(S.q) && !window.LexPlain.asksLaw(S.q)) $('ra-points').before(el); el.innerHTML = window.LexPlain.lawCard(t); el.hidden = false; });
     if (!g) citedFor(S.q).then(h => { const el = $('ra-points'); if (h && el && st === last) { el.innerHTML = h; el.hidden = false; } });
     if (!g) statesFor(S.q).then(h => { const el = $('ra-states'); if (h && el && st === last) { el.innerHTML = h; el.hidden = false; } });
     const mb = $('ra-more');
