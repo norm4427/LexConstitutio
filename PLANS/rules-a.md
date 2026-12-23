@@ -1,5 +1,18 @@
 # State court rules from Alabama through Missouri
 
+## Dec 23, 2026 · Maryland (blocked, link only)
+
+Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Maryland stays link-only, with the directory entry already in `data/rules-a-links.json` (the Judiciary's rules page).
+
+The Maryland Rules are adopted by the Supreme Court of Maryland. The Judiciary's rules page is on mdcourts.gov. A request to [its robots.txt](https://www.mdcourts.gov/robots.txt) returned HTTP 403. Under the project's rules a 403 means stop for that host, so no other mdcourts.gov page or subdomain was requested.
+
+Other official hosts checked:
+
+- The Division of State Documents at [dsd.maryland.gov](https://dsd.maryland.gov/) publishes COMAR (agency regulations) and the Maryland Register. Its [robots.txt](https://dsd.maryland.gov/robots.txt) allows generic agents outside SharePoint paths, but the site hosts only COMAR and the Register; court rules are not in COMAR, and the DSD pages carry a reuse disclaimer (§7-206.2, no downloading for resale). The Register prints individual Rules Orders as amendments pass, not the consolidated adopted rule text.
+- The General Assembly's site (mgaleg.maryland.gov) was not opened.
+
+I did not find an official source that permits automated access and carries the consolidated rule text. Revisit if the Judiciary posts a court-hosted rules PDF reachable to generic agents, or if mdcourts.gov changes its robots policy.
+
 ## Dec 23, 2026 · Massachusetts (blocked, link only)
 
 Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Massachusetts stays link-only.
@@ -68,7 +81,8 @@ The directory in data/rules-a-links.json records verified official publication o
 
 - [California](https://courts.ca.gov/about/terms-use), [Delaware](https://courts.delaware.gov/terms.aspx) and [Hawaii](https://portal.ehawaii.gov/page/terms-of-use/) are link-only because of restrictive or uncertain reuse terms.
 - Alaska rejected the request. Idaho, Louisiana, Michigan, Mississippi and Missouri returned 403. Automated collection stopped there. Connecticut had a TLS handshake failure. Arkansas and Indiana had certificate errors, so links are from public search results only. No certificate checks were disabled.
-- Alabama, Georgia, Maryland have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Alabama, Georgia have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Maryland stays link-only (Dec 23, 2026 section above).
 - Massachusetts stays link-only (Dec 23, 2026 section above).
 - Arizona stays link-only (Dec 23, 2026 section above).
 - Florida stays link-only (Dec 23, 2026 section above).
