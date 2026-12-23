@@ -4,6 +4,9 @@ cite it (scripts/build_parentheticals.py), so a legal point finds the cases cour
     python scripts/build_points_index.py                 # data/raw/paren/points.json -> site-data/points and docs/data/points-meta.js
     python scripts/build_points_index.py --circuits      # points-circuits.json -> site-data/points-cir and docs/data/points-cir-meta.js (PC_P, PC_D)
 
+    python scripts/build_points_index.py --older         # the appeals index again, from its own rows and the decisions the site only
+                                                          # describes (site-data/older, build_older_appeals.py); run it after --circuits
+
 The words are split, weighted and stored as in the search inside opinions (scripts/build_fulltext_index.py explains the format):
   p-<n>.js  PT_P[n] = {"word": [descriptions with it, "postings"]}
   r-<n>.js  PT_D[n] = [[description, "Case, 475 U.S. 469 (1986)", decisions saying so, case id, prior, [the first of them], bad history when it has any (appeals)], ...]
@@ -68,29 +71,56 @@ def fates(ids):
     return out
 
 
+def older():
+    """The rows of the appeals index as they stand, corrections and all, then those of the decisions the site has no opinion for ("o/<cite>")."""
+    D = []
+    read = lambda p: open(p, encoding='utf-8').read()  # noqa: E731
+    for n in range(len([f for f in os.listdir('site-data/points-cir') if f[:2] == 'r-'])):
+        s = read(f'site-data/points-cir/r-{n}.js')
+        D += [r for r in json.loads(s[s.index(']=') + 2:].rstrip().rstrip(';')) if not r[3].startswith('o/')]
+    for n in range(512):
+        s = read(f'site-data/older/r/{n}.js')
+        for k, L in json.loads(s[s.index(']=') + 2:].rstrip().rstrip(';')).items():
+            for i, (name, court, date, _, _, rows) in enumerate(L):
+                total = sum(r[1] for r in rows)
+                for text, count, src in rows:
+                    D.append([text, f'{name}, {k.replace("-", " ")} ({court} {date[:4]})', count, f'o/{k}{f":{i + 1}" if i else ""}',
+                              round(min(1, math.log10(1 + total) / 5 + math.log10(1 + count) / 4), 2), src[0]])
+    return D
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--circuits', action='store_true')
-    cir = ap.parse_args().circuits
+    ap.add_argument('--older', action='store_true')
+    a = ap.parse_args()
+    cir = a.circuits or a.older
     name, v = ('points-cir', 'PC') if cir else ('points', 'PT')
     OUT, META = f'site-data/{name}', f'docs/data/{name}-meta.js'
-    with open(f'data/raw/paren/points{"-circuits" if cir else ""}.json', encoding='utf-8') as f:
-        points = json.load(f)
+    points, ready = {}, older() if a.older else []
+    if not a.older:
+        with open(f'data/raw/paren/points{"-circuits" if cir else ""}.json', encoding='utf-8') as f:
+            points = json.load(f)
     case = appeals(points) if cir else supreme()
     fate = fates(points) if cir else {}
     P, D, sizes = collections.defaultdict(list), [], []
+
+    def add(row):
+        ws = [stem(w) for w in words(row[0])]
+        for w, c in collections.Counter(ws).items():
+            P[w].append((len(D), c, [0]))
+        sizes.append(len(ws))
+        D.append(row)
+    for row in ready:
+        add(row)
     for cid, (_, rows) in sorted(points.items()):
         if cid not in case:
             continue
         total = sum(r[1] for r in rows)
         for text, count, src in rows:
-            ws = [stem(w) for w in words(text)]
-            for w, c in collections.Counter(ws).items():
-                P[w].append((len(D), c, [0]))
-            sizes.append(len(ws))
             # how often courts cite the case, and how often for this
             prior = round(min(1, math.log10(1 + total) / 5 + math.log10(1 + count) / 4), 2)
-            D.append([text, case[cid], count, cid, prior, src[0] if src else None] + ([fate[cid]] if cid in fate else []))
+            add([text, case[cid], count, cid, prior, src[0] if src else None] + ([fate[cid]] if cid in fate else []))
     avg = sum(sizes) / len(sizes)
     norm = [K1 * (1 - B + B * x / avg) for x in sizes]
     files, shards = {}, collections.defaultdict(dict)

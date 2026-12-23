@@ -15,9 +15,11 @@
     return text.split(/([\p{L}\p{N}’'-]+)/u).map((x, i) => i % 2 && T.tokenize(x).some(t => W.has(T.points.stem(t))) ? `<mark>${esc(x)}</mark>` : esc(x)).join('');
   }
 
+  // a decision's page: the Supreme Court's, an appeals court's, or one the site has no opinion for (o/270-F.3d-203, app-older.js)
+  const page = id => id.startsWith('o/') ? '#/appeals/' + id.slice(2).replace(':', '/') : `#/${id.split('/').length === 3 ? 'circuit' : 'case'}/${id}`;
   function source(f) {
     const [court, year, name, cite, to] = f, parts = String(to).split('/'), own = parts.length > 1;
-    const href = !own ? `https://www.courtlistener.com/opinion/${encodeURIComponent(to)}/x/` : parts.length === 3 ? `#/circuit/${to}` : `#/case/${to}`;
+    const href = !own ? `https://www.courtlistener.com/opinion/${encodeURIComponent(to)}/x/` : parts.length === 3 ? `#/circuit/${to}` : page(to);
     const when = [court === 'U.S.' || /U\.S\./.test(cite) ? '' : court, year || ''].filter(Boolean).join(' ');
     return `<a href="${esc(href)}"${own ? '' : ' target="_blank" rel="noopener"'}><i>${esc(name || 'A decision')}</i>${cite ? `, ${esc(cite)}` : ''}${when ? ` (${esc(when)})` : ''}${own ? '' : ' ↗'}</a>`;
   }
@@ -32,7 +34,7 @@
   function row(g, words, fate) {
     const [first, ...rest] = g.points, bad = fate[g.id] || g.fate;
     const point = x => `<p class="fap-pt">${mark(x.title, words)}</p><div class="m">${x.from ? `${source(x.from)}${x.n > 1 ? ` and ${fmt(x.n - 1)} more` : ''}` : `Said in ${fmt(x.n)} decision${x.n === 1 ? '' : 's'}`}</div>`;
-    return `<li><a class="t" href="#/${g.id.split('/').length === 3 ? 'circuit' : 'case'}/${esc(g.id)}">${esc(g.name)}</a>${bad ? ` <span class="fap-bad">${esc(bad)}</span>` : ''}
+    return `<li><a class="t" href="${esc(page(g.id))}">${esc(g.name)}</a>${g.id.startsWith('o/') ? ' <span class="muted-line">opinion not on this site</span>' : ''}${bad ? ` <span class="fap-bad">${esc(bad)}</span>` : ''}
       ${point(first)}${rest.length ? `<details><summary>${rest.length} more matching description${rest.length === 1 ? '' : 's'}</summary>${rest.map(point).join('')}</details>` : ''}</li>`;
   }
 
