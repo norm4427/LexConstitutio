@@ -1,1 +1,1 @@
-window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2631"]=[["cadc",1507518,"Joint Anti-Fascist Refugee Committee v. Clark","1949-08-11","177 F.2d 79",1,1,["am14s1","am1"]]];
+window.CIRCUIT_JUDGE_OPS=window.CIRCUIT_JUDGE_OPS||{};window.CIRCUIT_JUDGE_OPS["2631"]=[["cadc",232486,"Summerfield, Postmaster General v. Civil Aeronautics Board","1953-10-12","207 F.2d 207",0,1,[]],["cadc",1507518,"Joint Anti-Fascist Refugee Committee v. Clark","1949-08-11","177 F.2d 79",1,1,["am14s1","am1"]]];

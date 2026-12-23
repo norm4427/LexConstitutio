@@ -213,6 +213,20 @@
     });
   }
 
+  /* The panel as links to the judges' pages. A judge sitting by designation has no page here: when the opinion names three judges
+     and some have none, those stay as plain names, so the panel is never shown short. */
+  const foldName = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/’/g, "'");
+  function panelNames(e, JD, judge) {
+    const pi = (e.pi || []).filter(i => JD[i]);
+    const seen = new Set(), said = (e.j || '').replace(/\*|,? ?\b(?:Senior |Chief |Associate |Circuit |District )*Judges?\b\.?|,? (?:Jr|Sr|II|III|IV)\b\.?/g, ',').split(/,|;|\band\b/)
+      .map(x => x.trim()).filter(x => x && !/^per ?curiam/i.test(x) && !seen.has(foldName(x)) && seen.add(foldName(x)));
+    if (!pi.length) return e.j ? esc(e.j) : '';
+    const last = i => foldName(JD[i][0]).replace(/ (?:jr\.?|sr\.?|ii|iii|iv)$/, '').split(' ').pop();
+    const left = new Set(pi), out = said.map(x => { const i = [...left].find(k => foldName(x).split(' ').pop() === last(k)); if (i !== undefined) left.delete(i); return i === undefined ? [0, esc(x)] : [1, judge(i)]; });
+    if (said.length !== 3 || pi.length >= 3 || left.size || /^[A-Z]{2,4}$/.test(said[0])) return pi.map(judge).join(', ');
+    return out.map(x => x[1]).join(', ');
+  }
+
   function viewCase(court, y, id, params) {
     if (!COURTS[court]) return viewNF();
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
@@ -248,7 +262,7 @@
         <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
           <dl class="kv cc-meta">
-            ${(e.pi || []).some(i => JD[i]) ? `<dt>Panel</dt><dd>${e.pi.map(judge).filter(Boolean).join(', ')}</dd>` : e.j ? `<dt>${e.trial ? 'Judge' : 'Panel'}</dt><dd>${esc(e.j)}</dd>` : ''}
+            ${panelNames(e, JD, judge) ? `<dt>${e.trial ? 'Judge' : 'Panel'}</dt><dd>${panelNames(e, JD, judge)}</dd>` : ''}
             ${e.ai && JD[e.ai] ? `<dt>Opinion by</dt><dd>${judge(e.ai)}</dd>` : e.a ? `<dt>Opinion by</dt><dd>${esc(e.a)}</dd>` : ''}
             <dt>Authority</dt><dd>${e.trial ? 'A trial court decision: persuasive only, and not binding on other judges, even in the same district.' : up ? `Unpublished decision (reported in the Federal Appendix): not binding precedent, even in the ${esc(courtName(court))}. It can be cited (Federal Rule of Appellate Procedure 32.1), and the court's own rules say what weight it carries.` : `${eb ? `Decided by the full court sitting en banc: binding precedent in the ${esc(courtName(court))}` : `Published opinion: binding precedent in the ${esc(courtName(court))}`}${(COURTS[court] || [])[1] && court !== 'cafc' && court !== 'cadc' ? ` (${esc(COURTS[court][1])})` : ''} until ${eb ? 'the Supreme Court or a later en banc court overrules it' : 'the court sitting en banc or the Supreme Court overrules it'}; persuasive in other circuits.`}${ebf && ebf[0] === 'd' ? ' This is an order denying rehearing en banc; the dissent from that denial is not the court\'s holding.' : ''}${rec && rec.s === 'r' ? ' <b>Check its negative history above before relying on it.</b>' : ''}</dd>
             ${e.op && e.op.length ? `<dt>Opinions</dt><dd>${e.op.map(o => esc({ majority: 'Opinion of the court', percuriam: 'Per curiam', plurality: 'Plurality', concurrence: 'Concurrence', part: 'Concurring in part, dissenting in part', dissent: 'Dissent' }[o] || 'Other')).join(', ')}</dd>` : ''}

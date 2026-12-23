@@ -4,6 +4,8 @@
 # again from a fresh copy of main when a push is refused, so it must only write files git tracks.
 set -e
 python -u scripts/build_circuits.py --merge-daily
+python -u scripts/link_panels.py                    # the new opinions' judges, then the judge pages
+python -u scripts/build_circuit_judges.py --counts
 if [ -n "$(git status --porcelain -- docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js)" ]; then
   python -u scripts/build_search_v2.py
 fi
