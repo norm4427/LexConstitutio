@@ -185,7 +185,7 @@
       if (!yr) return null;
       paren = `(${o.court ? o.court + ' ' : ''}${yr})`;
     } else {
-      const dk = String(o.docket || '').replace(/^No\.\s*/i, '').trim();
+      const dk = String(o.docket || '').replace(/^(?:(?:Docket|Case|Civil Action|Criminal Action)\s+)*(?:Nos?[.:]?\s*(?=\S))?/i, '').trim();
       const dt = fullDate(o.date);
       if (!dk || !dt) return null;
       body = `No. ${dk}${pin ? ', slip op. at ' + pin : ''}`;

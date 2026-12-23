@@ -127,7 +127,7 @@
   function card(st, e, showCourt) {
     const sc = (e.sc || []).length;
     return `<article class="card case-card cc-card">
-      <div class="card-meta">${showCourt ? `<span class="jn">${esc((court(st) || {}).name || st)}</span>` : ''}${e.c ? `<span${showCourt ? '' : ' class="jn"'}>${esc(e.c)}</span>` : ''}<span>Decided ${esc(fmtDate(e.d))}</span>${e.no ? `<span>No. ${esc(e.no)}</span>` : ''}${e.cb ? `<span title="Later constitutional decisions of the same court that cite it">Cited ${fmt(e.cb)}×</span>` : ''}</div>
+      <div class="card-meta">${showCourt ? `<span class="jn">${esc((court(st) || {}).name || st)}</span>` : ''}${e.c ? `<span${showCourt ? '' : ' class="jn"'}>${esc(e.c)}</span>` : ''}<span>Decided ${esc(fmtDate(e.d))}</span>${e.no ? `<span>${/^(?:Nos?\b|Docket|Case|Cause|Civ|Crim|Appeal)/i.test(e.no) ? '' : 'No. '}${esc(e.no)}</span>` : ''}${e.cb ? `<span title="Later constitutional decisions of the same court that cite it">Cited ${fmt(e.cb)}×</span>` : ''}</div>
       <h3><a href="${caseHref(st, e)}">${esc(e.n)}</a></h3>
       ${e.a ? `<p class="abs">${e.a === 'Per curiam' ? 'Per curiam opinion' : 'Opinion by ' + esc(e.a)}.</p>` : ''}
       <div class="tags">${(e.k || []).slice(0, 3).map(k => `<span class="tag">U.S. ${esc(clause(k))}</span>`).join('')}${(e.ik || []).slice(0, 3).map(p => `<span class="tag">${esc(prov(st, p))}</span>`).join('')}${(e.op || []).includes('dissent') ? '<span class="tag">Dissent</span>' : ''}${sc ? `<span class="tag" title="U.S. Supreme Court decisions this opinion cites">Cites ${sc} U.S. Supreme Court case${sc === 1 ? '' : 's'}</span>` : ''}</div>
@@ -219,7 +219,7 @@
         <div>
         <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/state-courts">State courts</a><span>/</span><a href="#/${courtBase(st)}">${esc(o.state)}</a><span>/</span><a href="${hashFor(courtBase(st), { d: dec })}">${esc(dec)}s</a></div>
         <h1>${esc(e.n)}</h1>
-        <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(o.name)} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · No. ' + esc(e.no) : ''}</div>
+        <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(o.name)} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · ' + (/^(?:Nos?\b|Docket|Case|Cause|Civ|Crim|Appeal)/i.test(e.no) ? '' : 'No. ') + esc(e.no) : ''}</div>
         <div class="case-acts" id="sc-cite"></div>
         <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>

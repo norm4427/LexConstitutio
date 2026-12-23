@@ -981,7 +981,7 @@
   function citeList(rows, sn, t, k, chunks) {
     return `<ul class="usc-cites">${rows.map(([r, i]) => {
       const snip = (chunks ? (chunks[Math.floor(i / CHUNK)] || [])[i % CHUNK] : sn[i]) || '';
-      return `<li>${bars(r[5])}<div><a href="${caseHref(r)}"><b>${esc(r[3] || 'Untitled')}</b></a> <span class="m">${esc(COURTS[r[0]] || r[0])}${r[2] ? ' · ' + esc(fmtDate(r[2])) : ''}${r[4] ? ' · ' + esc(r[4]) : ''}${r[8] ? ' · <span class="usc-cn" title="Flagged as a constitutional case">constitutional</span>' : ''}${r[7] && !(r[7] & 1) ? ` · in a ${r[7] & 4 ? 'dissent' : 'concurrence'}` : ''}</span>
+      return `<li>${bars(r[5])}<div><a href="${caseHref(r)}"><b>${esc(r[3] || 'Untitled')}</b></a> <span class="m">${esc(r[0] === 'cadc' && /F\. Supp|F\.R\.D/.test(r[4] || '') ? 'D.D.C.' : COURTS[r[0]] || r[0])}${r[2] ? ' · ' + esc(fmtDate(r[2])) : ''}${r[4] ? ' · ' + esc(r[4]) : ''}${r[8] ? ' · <span class="usc-cn" title="Flagged as a constitutional case">constitutional</span>' : ''}${r[7] && !(r[7] & 1) ? ` · in a ${r[7] & 4 ? 'dissent' : 'concurrence'}` : ''}</span>
         <div class="m2">Cited ${r[5]} time${r[5] === 1 ? '' : 's'}${r[6].length ? ' · ' + r[6].map(p => `<a href="${secHref(t, k, p)}">${esc(subLabel(p))}</a>`).join(', ') : ''}</div>
         ${snip ? `<blockquote class="usc-snip">${esc(snip)}</blockquote>` : ''}</div></li>`;
     }).join('')}</ul>`;

@@ -23,10 +23,15 @@
     cafc: ['Federal Circuit', 'Nationwide: patents, claims against the United States, veterans, trade']
   };
   const ORDER = Object.keys(COURTS);
-  const courtName = k => (COURTS[k] || [k])[0];
+  // trial court decisions that CourtListener files as D.C. Circuit (scripts/fix_circuit_courts.py -> data/ddc/<year>.js) keep their
+  // address here and carry their own court's name; none is in the lists or counts of the courts of appeals
+  const DDC = 'U.S. District Court for the District of Columbia', fileCourt = k => k === 'dcd' ? 'cadc' : k;
+  const courtName = k => k === 'dcd' ? DDC : (COURTS[k] || [k])[0];
   // Bluebook court abbreviation for citations: 1st Cir., 2d Cir., D.C. Cir., Fed. Cir.
   const BB = { ca1: '1st', ca2: '2d', ca3: '3d', ca4: '4th', ca5: '5th', ca6: '6th', ca7: '7th', ca8: '8th', ca9: '9th', ca10: '10th', ca11: '11th', cadc: 'D.C.', cafc: 'Fed.' };
-  const bbCourt = k => BB[k] ? BB[k] + ' Cir.' : courtName(k);
+  const bbCourt = k => k === 'dcd' ? 'D.D.C.' : BB[k] ? BB[k] + ' Cir.' : courtName(k);
+  // "No. 14-2126"; about a quarter of the docket numbers come with their own "No.", "Docket" or "Case"
+  const noOf = no => (/^[A-Za-z]/.test(no) ? '' : 'No. ') + no;
   const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth',
     'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third',
     'Twenty-fourth', 'Twenty-fifth', 'Twenty-sixth', 'Twenty-seventh'];
@@ -77,7 +82,7 @@
   const caseHref = (court, e) => `#/circuit/${court}/${(e.d || '').slice(0, 4)}/${e.i}`;
   function card(court, e, showCourt) {
     return `<article class="card case-card cc-card">
-      <div class="card-meta">${showCourt ? `<span class="jn">${esc(courtName(court))}</span>` : ''}${e.c ? `<span${showCourt ? '' : ' class="jn"'}>${esc(e.c)}</span>` : ''}<span>Decided ${esc(fmtDate(e.d))}</span>${e.no ? `<span>No. ${esc(e.no)}</span>` : ''}</div>
+      <div class="card-meta">${showCourt ? `<span class="jn">${esc(courtName(court))}</span>` : ''}${e.c ? `<span${showCourt ? '' : ' class="jn"'}>${esc(e.c)}</span>` : ''}<span>Decided ${esc(fmtDate(e.d))}</span>${e.no ? `<span>${esc(noOf(e.no))}</span>` : ''}</div>
       <h3><a href="${caseHref(court, e)}">${esc(e.n)}</a></h3>
       ${e.a || e.x ? `<p class="abs">${e.a ? 'Opinion by ' + esc(e.a) + '. ' : ''}${e.x ? esc(e.x) : ''}</p>` : ''}
       <div class="tags">${unpub(e.c) ? `<span class="tag tag-unpub" title="${UNPUB_T}">Unpublished</span>` : ''}${e.rv ? '<span class="tag tag-rv" title="The Supreme Court reviewed this decision">Reviewed by the Supreme Court</span>' : ''}${e.au && e.au.length ? '<span class="tag tag-audio">▶ Argument audio</span>' : ''}${(e.k || []).slice(0, 4).map(k => `<span class="tag">${esc(clause(k))}</span>`).join('')}${(e.op || []).includes('dissent') ? '<span class="tag">Dissent</span>' : ''}${e.sc && e.sc.length ? `<span class="tag" title="Supreme Court decisions this opinion cites">Cites ${e.sc.length} Supreme Court case${e.sc.length === 1 ? '' : 's'}</span>` : ''}</div>
@@ -194,6 +199,20 @@
       <p class="muted-line" style="font-size:13px"><a href="https://www.courtlistener.com/?q=${encodeURIComponent('cites:(' + id + ')')}" target="_blank" rel="noopener">Every citing opinion, state and federal, on CourtListener ↗</a></p>`;
   }
 
+  /* an id that is not in the court's list for the year: a decision moved to its right court, or a trial court's */
+  function elsewhere(court, y, id, params) {
+    loadData('circuit-moved', 'CIRCUIT_MOVED').catch(() => ({})).then(M => {
+      if (M[id] && M[id] !== `${court}/${y}/${id}`) { location.replace(`#/circuit/${M[id]}${params.get('tab') ? '?tab=' + params.get('tab') : ''}`); return; }
+      if (court !== 'cadc') return viewNF();
+      return loadScriptOnce(`data/ddc/${y}.js`).catch(() => {}).then(() => {
+        const e = ((window.DDC_IX || {})[y] || []).find(x => String(x.i) === String(id));
+        if (!e) return viewNF();
+        window.CIRCUIT_IX[`${court}-${y}`] = [...window.CIRCUIT_IX[`${court}-${y}`], { ...e, trial: 1 }];
+        viewCase(court, y, id, params);
+      });
+    });
+  }
+
   function viewCase(court, y, id, params) {
     if (!COURTS[court]) return viewNF();
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
@@ -205,7 +224,8 @@
     Promise.all([loadYear(court, y), Promise.all([loadYear(court, y), ccit]).then(([L]) => C.casesOf(ofPage(L))).catch(() => ({ cases: [] })), loadData('circuit-judges', 'CIRCUIT_JUDGES').catch(() => ({})),
       ccit, loadFlags()]).then(([L, S, JD]) => {
       const e = L.find(x => String(x.i) === String(id));
-      if (!e) return viewNF();
+      if (!e) return elsewhere(court, y, id, params);
+      const of = e.trial ? 'dcd' : court;
       const ebf = ebOf(id), up = unpub(e.c), eb = ebf && ebf[0] !== 'd';
       const rec = (window.CCIT || {})[String(id)];
       const byId = new Map(S.cases.map(c => [c.id, c]));
@@ -219,18 +239,18 @@
       const cl = `https://www.courtlistener.com/opinion/${encodeURIComponent(id)}/x/`;
       app.innerHTML = `<div class="fade-in"><div class="article${tab ? ' article-wide' : ''}">
         <div>
-        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span><a href="#/circuit/${court}">${esc(courtName(court))}</a><span>/</span><a href="${hashFor('circuit/' + court, { y })}">${esc(y)}</a></div>
+        <div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/circuits">Circuit courts</a><span>/</span>${e.trial ? esc(DDC) : `<a href="#/circuit/${court}">${esc(courtName(court))}</a><span>/</span><a href="${hashFor('circuit/' + court, { y })}">${esc(y)}</a>`}</div>
         <h1>${esc(e.n)}</h1>
-        <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(courtName(court))} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · No. ' + esc(e.no) : ''}</div>
+        <div class="publine">${e.c ? esc(e.c) + ' · ' : ''}${esc(courtName(of))} · Decided ${esc(fmtDate(e.d))}${e.no ? ' · ' + esc(noOf(e.no)) : ''}</div>
         ${up || ebf ? `<div class="tags cc-flags">${flagTags(e, ebf)}</div>` : ''}
         <div class="case-acts" id="cc-cite"></div>
         ${ccitFlag(rec, byId, href('later'))}
         <div class="subtabs case-tabs cc-tabs" role="tablist">${TABS.map(([k, l]) => `<a href="${esc(href(k))}" data-tab="${k}" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>
         <div class="case-panel" data-panel=""${tab ? ' hidden' : ''}>
           <dl class="kv cc-meta">
-            ${(e.pi || []).some(i => JD[i]) ? `<dt>Panel</dt><dd>${e.pi.map(judge).filter(Boolean).join(', ')}</dd>` : e.j ? `<dt>Panel</dt><dd>${esc(e.j)}</dd>` : ''}
+            ${(e.pi || []).some(i => JD[i]) ? `<dt>Panel</dt><dd>${e.pi.map(judge).filter(Boolean).join(', ')}</dd>` : e.j ? `<dt>${e.trial ? 'Judge' : 'Panel'}</dt><dd>${esc(e.j)}</dd>` : ''}
             ${e.ai && JD[e.ai] ? `<dt>Opinion by</dt><dd>${judge(e.ai)}</dd>` : e.a ? `<dt>Opinion by</dt><dd>${esc(e.a)}</dd>` : ''}
-            <dt>Authority</dt><dd>${up ? `Unpublished decision (reported in the Federal Appendix): not binding precedent, even in the ${esc(courtName(court))}. It can be cited (Federal Rule of Appellate Procedure 32.1), and the court's own rules say what weight it carries.` : `${eb ? `Decided by the full court sitting en banc: binding precedent in the ${esc(courtName(court))}` : `Published opinion: binding precedent in the ${esc(courtName(court))}`}${(COURTS[court] || [])[1] && court !== 'cafc' && court !== 'cadc' ? ` (${esc(COURTS[court][1])})` : ''} until ${eb ? 'the Supreme Court or a later en banc court overrules it' : 'the court sitting en banc or the Supreme Court overrules it'}; persuasive in other circuits.`}${ebf && ebf[0] === 'd' ? ' This is an order denying rehearing en banc; the dissent from that denial is not the court\'s holding.' : ''}${rec && rec.s === 'r' ? ' <b>Check its negative history above before relying on it.</b>' : ''}</dd>
+            <dt>Authority</dt><dd>${e.trial ? 'A trial court decision: persuasive only, and not binding on other judges, even in the same district.' : up ? `Unpublished decision (reported in the Federal Appendix): not binding precedent, even in the ${esc(courtName(court))}. It can be cited (Federal Rule of Appellate Procedure 32.1), and the court's own rules say what weight it carries.` : `${eb ? `Decided by the full court sitting en banc: binding precedent in the ${esc(courtName(court))}` : `Published opinion: binding precedent in the ${esc(courtName(court))}`}${(COURTS[court] || [])[1] && court !== 'cafc' && court !== 'cadc' ? ` (${esc(COURTS[court][1])})` : ''} until ${eb ? 'the Supreme Court or a later en banc court overrules it' : 'the court sitting en banc or the Supreme Court overrules it'}; persuasive in other circuits.`}${ebf && ebf[0] === 'd' ? ' This is an order denying rehearing en banc; the dissent from that denial is not the court\'s holding.' : ''}${rec && rec.s === 'r' ? ' <b>Check its negative history above before relying on it.</b>' : ''}</dd>
             ${e.op && e.op.length ? `<dt>Opinions</dt><dd>${e.op.map(o => esc({ majority: 'Opinion of the court', percuriam: 'Per curiam', plurality: 'Plurality', concurrence: 'Concurrence', part: 'Concurring in part, dissenting in part', dissent: 'Dissent' }[o] || 'Other')).join(', ')}</dd>` : ''}
             ${e.x ? `<dt>Disposition</dt><dd>${esc(e.x)}</dd>` : ''}
             ${e.f ? `<dt>Appeal from</dt><dd>${esc(e.f)}</dd>` : ''}
@@ -260,12 +280,12 @@
       const fb = app.querySelector('.cc-status .cit-flag');
       if (fb) fb.addEventListener('click', () => { const pop = app.querySelector('.cc-status .cit-pop'); pop.hidden = !pop.hidden; fb.setAttribute('aria-expanded', String(!pop.hidden)); });
       // "Copy citation" in Bluebook form (app-bluebook.js); a selection in the Opinion tab adds a pin cite
-      const citeFor = pin => window.LexCite && LexCite.build({ name: e.n, cite: e.c, docket: e.no, date: e.d, court: bbCourt(court), pin });
+      const citeFor = pin => window.LexCite && LexCite.build({ name: e.n, cite: e.c, docket: e.no, date: e.d, court: bbCourt(of), pin });
       if (window.LexCite) { LexCite.pinSource = null; LexCite.button(document.getElementById('cc-cite'), citeFor); }
       loadScriptOnce('app-described.js').then(() => window.LexDescribed.mount(document.getElementById('cc-described'), `${court}/${y}/${id}`, 'described-cir')).catch(() => {});
       mountSplit(document.getElementById('cc-split'), id);
       mountCert(document.getElementById('cc-cert'), id);
-      mountScore(document.getElementById('cc-score'), court, id);
+      if (!e.trial) mountScore(document.getElementById('cc-score'), court, id);
       mountDoctrines(document.getElementById('cc-doctrines'), e.sc || []);
       mountArticles(document.getElementById('cc-articles'), e);
       if (/^\d+$/.test(String(id))) loadScriptOnce('app-code.js').then(() => window.LexCode.mountCase(document.getElementById('cc-usc'), `${court}-${(e.d || '').slice(0, 4)}`, String(id))).catch(() => {});
@@ -295,7 +315,7 @@
           const panel = app.querySelector('[data-panel="opinion"]');
           panel.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
           allCases().then(() => panel.isConnected && window.LC_OPINION.show(panel, { id: 'c/' + id, n: e.n }, {
-            file: `${R2}${court}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: `(${bbCourt(court)} ${(e.d || '').slice(0, 4)})`, citeFor, hashFor, cases: S.cases, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData,
+            file: `${R2}${court}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: `(${bbCourt(of)} ${(e.d || '').slice(0, 4)})`, citeFor, hashFor, cases: S.cases, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData,
             fallback: 'The court\'s copy and CourtListener are linked on the Overview tab.'
           }));
         }
@@ -304,7 +324,7 @@
       const lt = app.querySelector('.cc-later');
       if (lt) lt.addEventListener('click', ev => { ev.preventDefault(); history.replaceState(null, '', lt.getAttribute('href')); showTab('later'); });
       if (tab) showTab(tab);
-      document.title = `${e.n} (${courtName(court)} ${y}) · Lex Constitutio`;
+      document.title = `${e.n} (${e.trial ? 'D.D.C.' : courtName(court)} ${y}) · Lex Constitutio`;
     }).catch(() => viewNF());
   }
 
@@ -356,7 +376,7 @@
     const shown = new Set((x.pd || []).map(p => String(p[0]).split('/').pop()));
     const rows = pendOf(x).filter(r => !shown.has(r[0]));
     if (!rows.length) return '';
-    const from = r => { const d = x.ds.find(v => String(v[0]) === String(r[4])); return d ? `from <a href="#/circuit/${d[1]}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}">the ${esc(short(d[1]))} Circuit's decision</a>` : ''; };
+    const from = r => { const d = x.ds.find(v => String(v[0]) === String(r[4])); return d ? `from <a href="#/circuit/${fileCourt(d[1])}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}">the ${d[1] === 'dcd' ? 'District Court' : esc(short(d[1])) + ' Circuit'}'s decision</a>` : ''; };
     const what = r => r[2] === 'argued' ? `Argued ${esc(fmtDate(r[3]))}, awaiting decision` : r[2] === 'granted' ? `Review granted ${esc(fmtDate(r[3]))}`
       : r[2] === 'denied' ? `Review denied ${esc(fmtDate(r[3]))}` : `Petition filed ${esc(fmtDate(r[3]))}${PSTAGE[r[6]] ? ', ' + PSTAGE[r[6]] : ''}`;
     return `<ul class="cc-sclist sp-pend">${rows.map(r => `<li${r[2] === 'denied' ? ' class="muted-row"' : ''}>${pendLink(r, `<i>${esc(r[1])}</i>`)} <span class="muted">No. ${esc(r[0])} · ${what(r)}${from(r) ? ' · ' + from(r) : ''}</span></li>`).join('')}</ul>
@@ -413,7 +433,7 @@
     }).catch(() => { app.innerHTML = `<div class="fade-in">${splitsHead('Circuit splits', 'Circuit split data could not be loaded right now. Please try again later.')}</div>`; });
   }
 
-  const decRef = (x, id) => { const d = x.ds.find(v => String(v[0]) === String(id)); return d ? `<a href="#/circuit/${d[1]}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}"><i>${esc(d[3])}</i></a> <span class="muted">(${esc(bbCourt(d[1]))} ${esc(String(d[2]).slice(0, 4))})</span>` : ''; };
+  const decRef = (x, id) => { const d = x.ds.find(v => String(v[0]) === String(id)); return d ? `<a href="#/circuit/${fileCourt(d[1])}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}"><i>${esc(d[3])}</i></a> <span class="muted">(${esc(bbCourt(d[1]))} ${esc(String(d[2]).slice(0, 4))})</span>` : ''; };
   /* each side's test, one sentence in a court's own words (checked verbatim against the opinion by the builder) */
   function sideTest(x, i) {
     const t = ((sigOf(x) || {}).t || []).find(r => r[0] === i);
@@ -430,7 +450,7 @@
     }).then(([D, S, x]) => {
       if (!x) return viewNF();
       const byId = new Map(S.cases.map(c => [c.id, c]));
-      const dec = d => `<li><a href="#/circuit/${d[1]}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}"><i>${esc(d[3])}</i></a> <span class="muted">${esc([courtName(d[1]), d[4], String(d[2]).slice(0, 4)].filter(Boolean).join(' · '))}</span>${flagTags({ c: d[4] }, ebOf(d[0])) ? ` <span class="tags sp-dflags">${flagTags({ c: d[4] }, ebOf(d[0]))}</span>` : ''}${d[6] ? `<blockquote class="sp-quote">“${esc(d[6])}”</blockquote>` : ''}</li>`;
+      const dec = d => `<li><a href="#/circuit/${fileCourt(d[1])}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}"><i>${esc(d[3])}</i></a> <span class="muted">${esc([courtName(d[1]), d[4], String(d[2]).slice(0, 4)].filter(Boolean).join(' · '))}</span>${flagTags({ c: d[4] }, ebOf(d[0])) ? ` <span class="tags sp-dflags">${flagTags({ c: d[4] }, ebOf(d[0]))}</span>` : ''}${d[6] ? `<blockquote class="sp-quote">“${esc(d[6])}”</blockquote>` : ''}</li>`;
       const other = x.ds.filter(d => d[5] < 0 || !x.sides[d[5]]);
       const res = x.sc.map(i => byId.get(i)).filter(Boolean), pend = x.pd || [];
       const yrs = x.ds.map(d => String(d[2]).slice(0, 4)).filter(Boolean).sort();

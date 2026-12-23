@@ -1041,6 +1041,14 @@ def do_index(root, docs, limit=None):
         extra = [e for e in read_index(f) if e.get('src') == 'court' and e['i'] not in have_i]
         if extra:
             daily[key] = daily.get(key, []) + extra
+    # decisions CourtListener files under the wrong court (data/circuit_fixes.json, scripts/fix_circuit_courts.py)
+    for i, (frm, dest) in MOVE.items():
+        r, m = data['files'].get(frm, {'c': {}})['c'].pop(i, None), meta_all.get(frm, {}).get(i)
+        if r and m:
+            data['files'].setdefault(dest, {'c': {}})['c'][i] = r
+            meta_all.setdefault(dest, {})[i] = m
+    better = {m[2]: cl[i]['cites'] for i, m in SAME.items() if i in cl and cl[i].get('cites')}
+    ntrial = 0
     for key in sorted(set(data['files']) | set(daily)):
         meta = meta_all.get(key, {})
         ent = []
@@ -1048,7 +1056,15 @@ def do_index(root, docs, limit=None):
             if not (r[0] or WIDE) or cid not in meta or cid not in cl:
                 continue
             c, m = cl[cid], meta[cid]
-            cites = c.get('cites') or []
+            cites = c.get('cites') or better.get(cid) or []
+            cites = [x.replace('602 F. Supp. 3d', '602 F.3d') for x in cites]     # volume 602 of F.3d, April 2010
+            if cid in CITE:
+                cites = [CITE[cid]] if CITE[cid] else []
+            if cid in DROP or cid in SAME:
+                continue
+            if district(key.split('-')[0], cites[0] if cites else '', c.get('docket_number')):
+                ntrial += 1
+                continue
             sc = [i for i in r[3] if i in valid_sc]
             ent.append({'i': int(cid), 'n': short_name(c.get('case_name')), 'd': (c.get('date_filed') or '')[:10],
                         'c': cites[0] if cites else '', 'no': (c.get('docket_number') or '')[:40],
@@ -1124,6 +1140,7 @@ def do_index(root, docs, limit=None):
     with open(os.path.join(docs, 'circuit-judges.js'), 'w', encoding='utf-8', newline='') as f:
         f.write('window.CIRCUIT_JUDGES=' + json.dumps(jj, ensure_ascii=False, separators=(',', ':')) + ';')
     log(f'index: {sum(1 for _ in jj)} judges, {sum(1 for _ in audio)} audio clusters available')
+    log(f'index: {ntrial} trial court decisions filed as D.C. Circuit left out')
     log(f'index: {ndup} duplicate CourtListener copies dropped; {nguard} judge links dropped for a first-name mismatch')
     log(f'index: {total} clusters in {sum(len(y) for y in counts.values())} court-year files, circuit-index {size / 1e6:.1f} MB, '
         f'circuit-sc-cites {len(s) / 1e6:.2f} MB ({len(rm)} SC cases)')

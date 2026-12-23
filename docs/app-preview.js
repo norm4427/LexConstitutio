@@ -102,10 +102,11 @@
       return e ? card(String(e[1]).replace(/\.$/, ''), `${t} C.F.R. § ${s}`, of) : card(P.h || `Part ${part}`, `${t} C.F.R. part ${part}`, `${(P.s || []).length} sections`);
     }), 'Open the regulation'],
     [/^#\/circuit\/(ca\w+)\/(\d{4})\/(\w+)$/, (court, y, id) => Promise.all([describedTop(`${court}/${y}/${id}`, 'described-cir'),
-      loadScript(window.LexCore.bulkUrl(`ccit/${court}-${y}.js`)).catch(() => {})]).then(([d]) => {
+      loadScript(window.LexCore.bulkUrl(`ccit/${court}-${y}.js`)).catch(() => {}),
+      court === 'cadc' ? once('ddc/ids', () => window.DDC_IDS).catch(() => []) : []]).then(([d, , trial]) => {
       const c = (window.CCIT || {})[id], f = c && c.s && c.f && c.f[0], k = f && { r: c.p ? 'p' : 'r', o: 'o', y: 'y' }[c.s];
       if (!d && !k) return '';
-      const w = court === 'cadc' ? 'D.C. Circuit' : court === 'cafc' ? 'Federal Circuit' : ORD[court.slice(2)] ? ORD[court.slice(2)] + ' Circuit' : 'Court of appeals';
+      const w = trial.includes(+id) ? 'U.S. District Court, District of Columbia' : court === 'cadc' ? 'D.C. Circuit' : court === 'cafc' ? 'Federal Circuit' : ORD[court.slice(2)] ? ORD[court.slice(2)] + ' Circuit' : 'Court of appeals';
       return `<b class="cpv-n">${w}, ${y}</b>${k ? `<p class="cpv-flag"><span class="lcf lcf-${k}" aria-hidden="true"></span><b>${esc(f[2])}.</b></p>` : ''}
         ${d ? `<p class="cpv-s"><span class="cpv-src">Described by later courts · ${esc(d[2])}</span>${esc(short(d[0], 260))}</p>` : ''}
         ${k ? '' : '<p class="cpv-note">No flag does not mean the case is still good law.</p>'}`;
