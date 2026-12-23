@@ -41,6 +41,21 @@ class Picks(unittest.TestCase):
         self.assertEqual({(got['d'][n][0], c) for c, ns in got['c'].items() for n in ns}, want)
         self.assertEqual(set(load_js('split-ids')), {str(d[0]) for x in load_js('splits')['s'] for d in x['ds']})
 
+    def test_justices(self):
+        V, who = load_js('votes'), [j['id'] for j in load_js('justices')['justices']]
+        name = [x[1] for x in V['j']]
+        want = {j: [0, 0] for j in who}
+        for r in V['c'].values():
+            for side in (2, 3):
+                for n, _ in r[side]:
+                    if name[n] in want:
+                        want[name[n]][0] += 1
+                        want[name[n]][1] += side == 3
+        for j in who:
+            X = load_js(f'justice-cases/{j}')
+            self.assertEqual(X['V']['n'], want[j], j)
+            self.assertLessEqual({i for i in X['V']['c']} & {i for i in X['I']['c']}, {c['id'] for c in X['S']['cases']}, j)
+
     def test_overruled(self):
         O, names = load_js('overruled'), {c['id'] for c in load_js('overruled-cases')['cases']}
         self.assertEqual({p[k][0] for p in O['pairs'] for k in 'og' if p[k][0]} - names, set())
