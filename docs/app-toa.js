@@ -97,7 +97,7 @@
       const paren = pm ? pm[1].trim() : '';
       const ym = /(\d{4})\s*$/.exec(paren);
       const rep = canonRep(prim.rep);
-      out.push({ s: g.s, e: g.e, name, vol: prim.vol, rep, page: prim.page, kind: prim.kind, key: `${prim.vol} ${rep} ${prim.page}`, paren, year: ym ? +ym[1] : null });
+      out.push({ s: g.s, e: g.e, name, vol: prim.vol, rep, page: prim.page, kind: prim.kind, key: `${prim.vol} ${rep} ${prim.page}`, paren, year: ym ? +ym[1] : null, all: g.cites.map(c => `${c.vol} ${c.rep} ${c.page}`) });
     }
     return out;
   }
@@ -124,7 +124,7 @@
           if (x[2] === 'x') put('x|' + x[3], { t: 'x', g: x[3] }, oi, at);
           else put(x[2] + '|' + x[3], { t: x[2], g: x[3] }, oi, at);
         }
-        for (const c of lowerCites(t)) if (c.key !== self) put('l|' + c.key, { t: 'l', g: c.key, name: c.name, vol: c.vol, rep: c.rep, page: c.page, kind: c.kind, paren: c.paren, year: c.year }, oi, at);
+        for (const c of lowerCites(t)) if (c.key !== self) put('l|' + c.key, { t: 'l', g: c.key, name: c.name, vol: c.vol, rep: c.rep, page: c.page, kind: c.kind, paren: c.paren, year: c.year, all: c.all }, oi, at);
       }
     });
     return [...m.values()];
@@ -164,6 +164,22 @@
     });
   }
 
+  /* state decisions on this site (app-state-cites.js), with the good-law marks of site/state-treat/ */
+  function resolveState(items, loadScript) {
+    const C = window.LexCore, L = items.filter(x => x.t === 'l' && x.kind !== 'fed' && x.all);
+    if (!L.length || !C || !C.bulkUrl) return Promise.resolve();
+    return loadScript('app-state-cites.js').then(() => window.LexStateCites.lookup(L.flatMap(x => x.all).join('; '), 2000)).then(R => {
+      const to = new Map(R.filter(r => r[1]).map(([c, d]) => [c.text, d])), T = window.STATE_TREAT = window.STATE_TREAT || {}, files = new Set();
+      for (const x of L) {
+        const d = x.all.map(c => to.get(c)).find(Boolean);
+        if (d) { x.st = d; files.add(d.replace(/^(\w+)\/(\d{3}).*$/, '$1-$20')); }
+      }
+      return Promise.all([...files].slice(0, 80).map(f => T[f] ? null : loadScript(`${C.bulkUrl(`state-treat/${f}.js`)}?v=${window.LC_VER || ''}`).catch(() => {}))).then(() => {
+        for (const x of L) if (x.st) { const [st, y, id] = x.st.split('/'), t = (T[`${st}-${y.slice(0, 3)}0`] || {})[id]; if (t && t[0] !== 'g') x.treat = [t[0], t[1], 'According to a later decision, quoted on the decision’s page']; }
+      });
+    });
+  }
+
   /* ------------------------------------------------------------ labels */
   const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth',
     'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third',
@@ -195,7 +211,7 @@
              loadScript(src), statutes: [{id, n}], articleById(id), uscGroup, uscId, onReady() } */
   function render(el, opts) {
     const d = opts.d;
-    const items = collect(d).filter(x => !(x.t === 'c' && x.g === opts.selfId));
+    const items = collect(d).filter(x => !(x.t === 'c' && x.g === opts.selfId) && !(opts.selfCites && x.all && x.all.some(c => opts.selfCites.has(c.replace(/[^A-Za-z0-9]/g, '')))));
     const byCite = new Map();
     for (const c of opts.cases || []) if (c.cit && !c.sp) byCite.set(c.cit.replace(/\s+/g, ' ').replace(/U\. S\./, 'U.S.'), c);
     // U.S. Reports cites build_opinions.py could not link: try the site's cases again by citation
@@ -224,7 +240,7 @@
           const cite = `${x.vol} ${x.rep} ${x.page}`;
           const fl = x.cc && F && F.ccFlagOf ? F.ccFlagOf(x.cc.id) : '';
           const r = { x, name: x.cc ? x.cc.n : x.name || cite, meta: [x.name || x.cc ? cite : '', x.paren].filter(Boolean).join(' · '), sortName: (x.cc ? x.cc.n : x.name) || '~' + cite,
-            href: x.cc ? `#/circuit/${x.cc.court}/${x.cc.year}/${x.cc.id}` : '', ext: x.cc ? '' : clUrl(x.vol, x.rep, x.page), flag: fl && F.CC_FLAG[fl] ? [fl, F.CC_FLAG[fl][0], F.CC_FLAG[fl][1]] : null };
+            href: x.cc ? `#/circuit/${x.cc.court}/${x.cc.year}/${x.cc.id}` : x.st ? '#/state-court/' + x.st : '', ext: x.cc || x.st ? '' : clUrl(x.vol, x.rep, x.page), flag: x.treat || (fl && F.CC_FLAG[fl] ? [fl, F.CC_FLAG[fl][0], F.CC_FLAG[fl][1]] : null) };
           (x.cc || (x.kind === 'fed' && /^F\.(?:2d|3d|4th)?$|App/.test(x.rep)) ? cc : other).push(r);
         } else if (x.t === 'k') cons.push({ x, name: unitLabel(x.g), href: opts.hashFor('corner/constitution', { c: x.g }), sortName: String(unitOrder(x.g)).padStart(9, '0') });
         else if (x.t === 's') { const s = (opts.statutes || []).find(y => y.id === x.g); stat.push({ x, name: s ? s.n : x.g, href: '#/statutes/' + x.g, sortName: s ? s.n : x.g, meta: 'Act' }); }
@@ -269,7 +285,7 @@
           ${flagged ? `<label class="toa-only"><input type="checkbox" data-flagged${state.flagged ? ' checked' : ''}> Flagged only</label>` : ''}
         </div>` : ''}
         ${groups.map(([id, label, rows]) => rows.length ? `<div class="toa-group" data-g="${id}"><h3 class="toa-gh">${label} <span>${fmt(rows.length)}</span></h3><ul class="toa-list">${rows.slice().sort(id === 'cons' && state.sort === 'az' ? (a, b) => a.sortName.localeCompare(b.sortName) : sorter).map(rowHtml).join('')}</ul></div>` : '').join('')}
-        <p class="attrib">Read from the opinion text on this site. Supreme Court cases, constitutional provisions and Acts are matched by citation; other courts' decisions by their reporter citation and the case name before it, linked to this site's court of appeals pages when the decision is here and otherwise to CourtListener; U.S. Code sections and federal rules as on the Overview tab. Short forms ("<i>id.</i>", "<i>supra</i>") are not counted. Flags: Supreme Court cases overruled, limited or questioned by later decisions (the site's citator); court of appeals decisions reversed, vacated, overruled or abrogated; statutes in the Constitution Annotated's table of laws held unconstitutional. Computed from public data; check a commercial citator before relying on a case.</p>
+        <p class="attrib">Read from the opinion text on this site. Supreme Court cases, constitutional provisions and Acts are matched by citation; other courts' decisions by their reporter citation and the case name before it, linked to its page here when this site has the decision and otherwise to CourtListener; U.S. Code sections and federal rules as on the Overview tab. Short forms ("<i>id.</i>", "<i>supra</i>") are not counted. Flags: Supreme Court cases overruled, limited or questioned by later decisions (the site's citator); court of appeals and state decisions reversed, vacated, overruled or abrogated; statutes in the Constitution Annotated's table of laws held unconstitutional. Computed from public data; check a commercial citator before relying on a case.</p>
       </section>`;
       apply();
     }
@@ -293,7 +309,7 @@
     const waits = [];
     if (F && F.flags) waits.push(F.flags().catch(() => {}));
     if (F && F.ccFlags) waits.push(F.ccFlags().catch(() => {}));
-    waits.push(resolveCircuit(all, opts.loadScript).catch(() => {}));
+    waits.push(resolveCircuit(all, opts.loadScript).catch(() => {}), resolveState(all, opts.loadScript).catch(() => {}));
     if (opts.usc) waits.push(opts.usc().then(u => { usc = u; }).catch(() => {}));
     return Promise.all(waits).then(() => { if (el.isConnected) draw(); });
   }
