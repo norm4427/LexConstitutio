@@ -525,6 +525,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -SourcesFile scripts/
 python scripts/cite_lookup.py          # title lookups, ~20 per request; re-run daily until done (or set OPENALEX_KEY)
 python scripts/local_llm_relevance.py  # local-model relevance check of the weak matches (--stats, --sample N)
 python scripts/merge_new.py            # re-runnable; keeps earlier records' added fields; fixes upload-year dates from the volume
+python scripts/pdf_links.py            # articles whose PDF link opened a different article (data/pdf_fixes.tsv): the right copy, or no link; merge_new.py runs it too
 python scripts/bc_links.py             # old Boston College links (lawdigitalcommons.bc.edu, now the repository's home page) -> the article's current page from data/bc_links.tsv, or a title search; merge_new.py and build_media.py apply it too. Never fetch bclawreview.bc.edu or lira.bc.edu from a script (robots.txt)
 python scripts/build_court_articles.py # drops Court-cited stubs that are now indexed articles
 python scripts/build_crosslinks.py && python scripts/fulltext_cites.py build && python scripts/site_stats.py
