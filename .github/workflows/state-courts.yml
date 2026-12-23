@@ -132,6 +132,7 @@ jobs:
           mkdir -p out/index
           cp site-data/state-court-index/"$ST"-*.js out/index/
           cp data/raw/statecourts/"$ST"/court.json "out/court-$ST.json"
+          cp data/raw/statecourts/"$ST"/moved-"$ST".js out/
           cp data/raw/statecourts/"$ST"/flag_sample.md "out/sample-$ST.md"
           du -sh data/raw/statecourts/shards out
       - uses: actions/upload-artifact@v4

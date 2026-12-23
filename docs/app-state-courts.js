@@ -203,7 +203,13 @@
     const few = loadDecade(st, dec).then(L => C.casesOf((L.find(x => String(x.i) === String(id)) || {}).sc || [])).catch(() => ({ cases: [] }));
     Promise.all([loadCourts(), loadDecade(st, dec), loadCite(st, dec), few, loadCons()]).then(([, L, CT, S]) => {
       const o = court(st), e = L.find(x => String(x.i) === String(id));
-      if (!o || !e) return viewNF();
+      if (!o) return viewNF();
+      if (!e) {         // a second copy joined to another record of the same decision
+        return loadScriptOnce(`${C.bulkUrl(`state-court-moved/${st}.js`)}?v=${window.LC_VER || ''}`).catch(() => {}).then(() => {
+          const to = ((window.STATE_MOVED || {})[st] || {})[id];
+          if (to && to !== `${y}/${id}`) location.replace(`#/state-court/${st}/${to}${params.get('tab') ? '?tab=' + params.get('tab') : ''}`); else viewNF();
+        });
+      }
       const rec = CT[String(id)] || {}, G = CT._g || {};
       const byId = new Map(S.cases.map(c => [c.id, c]));
       const sc = (e.sc || []).map(i => byId.get(i)).filter(Boolean);
