@@ -6,6 +6,7 @@ Storyboard: Administrative law expansion, higher effort items 3 (rulemaking hist
 - Workflow "Administrative law search" (admin-law.yml), Wednesdays or by hand. Nothing is committed: pages read `adminlaw/latest.json` on R2,
   which names the newest build's folder. The two newest builds are kept.
 - `admin_corpus.py` only reads what other builds publish. The Federal Register list (every final and proposed rule since 1994) is its own.
+- State boards are in `STATE_SETS`: a set with no index.json on R2 is left out. A new one also needs its name in `AG` and `STATE` in app-admin-search.js.
 - `build_admin_cites.py` links a citation only when it names one record. The rules are in its first lines; tests in tests/test_admin_law.py.
 - `build_admin_search.py`: six indexes in the format of the opinion search, so the browser ranks them with the same code.
 - Rulemaking pages (`app-rulemaking.js`) read dockets, comment counts and supporting documents from the Federal Register API's `dockets`
