@@ -9,9 +9,9 @@ const w = { }; w.window = w; vm.createContext(w);
 vm.runInContext(read('docs/data/points-meta.js'), w);
 const M = w.POINTS_META;
 ok(M.N > 50000 && M.cases > 8000, 'the index is too small');
-if (fs.existsSync(path.join(root, 'site-data/points/d-0.js'))) {
+if (fs.existsSync(path.join(root, 'site-data/points/r-0.js'))) {
   const last = Math.floor((M.N - 1) / M.block);
-  vm.runInContext(read('site-data/points/d-0.js') + read(`site-data/points/d-${last}.js`), w);
+  vm.runInContext(read('site-data/points/r-0.js') + read(`site-data/points/r-${last}.js`), w);
   ok(w.PT_D[last].length === M.N - last * M.block, 'the last block is short');
   for (const d of w.PT_D[0]) ok(/^[A-Z][^]*[.”]$/.test(d[0]) && (d[0].match(/“/g) || []).length === (d[0].match(/”/g) || []).length && d[2] > 0 && d[3].includes('/'), 'a bad description: ' + d[0]);
 }
