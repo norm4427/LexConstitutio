@@ -137,7 +137,7 @@ def docs_part(kind):
 
 def jobs(ix):
     if ix == 'dec':
-        return [(agency_part, (s, v)) for s in A.SETS for v in A.volumes(s)] + [(gao_part, y) for y in A.read('agency/gao/index.js')['gao']['years']]
+        return [(agency_part, (s, v)) for s in A.sets() for v in A.volumes(s)] + [(gao_part, y) for y in A.read('agency/gao/index.js')['gao']['years']]
     if ix == 'nlrb':
         v = sorted(A.read('agency/nlrb/find.json'), key=int)
         return [(nlrb_part, v[i:i + 50]) for i in range(0, len(v), 50)]

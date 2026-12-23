@@ -4,6 +4,7 @@ publish and changes none of it.
 
   agency   decisions with text: Immigration, federal employment, workplace safety, environment, patents
            (R2 opinions/agency/<set>/, fetch_bia.py, mspb_decisions.py, oshrc_decisions.py, eab_decisions.py, ptab_decisions.py)
+           and of state boards (wv_grievances.py, ny_tax_appeals.py, ca_perb.py, nc_oah.py)
   gao      Comptroller General decisions, with GovInfo's digest (R2 statutes/agency/gao/)
   nlrb     labor board decisions, names and case numbers only (R2 opinions/agency/nlrb/)
   cfr      every section of the Code of Federal Regulations (R2 statutes/cfr/)
@@ -24,6 +25,7 @@ OPS, STAT = 'https://opinions.lexconstitutio.com/', 'https://statutes.lexconstit
 API = 'https://www.federalregister.gov/api/v1/documents.json'
 UA = {'User-Agent': 'LexConstitutio-build/1.0', 'Accept-Encoding': 'gzip'}
 SETS = ['bia', 'mspb', 'oshrc', 'eab', 'ptab']
+STATE_SETS = ['wvgb', 'nytax', 'caperb', 'ncoah']       # state boards, in the same files; one not on R2 yet is left out
 FIRST = 1994
 FR_FIELDS = ['document_number', 'type', 'title', 'abstract', 'action', 'publication_date', 'effective_on', 'citation', 'start_page',
              'end_page', 'agencies', 'cfr_references', 'regulation_id_numbers', 'docket_ids', 'significant']
@@ -106,9 +108,18 @@ def fresh(rel, stamp):
 
 # ---------------------------------------------------------------- downloads
 def fetch_agency():
-    for s in SETS:
-        I = json.loads(get(f'{OPS}agency/{s}/index.json'))
-        fresh('agency/' + s, I['got'])
+    import shutil
+    for s in SETS + STATE_SETS:
+        try:
+            I = json.loads(get(f'{OPS}agency/{s}/index.json'))
+        except urllib.error.HTTPError as e:
+            if s in SETS or e.code != 404:
+                raise
+            shutil.rmtree(path('agency/' + s), ignore_errors=True)
+            print(s, 'is not published yet')
+            continue
+        # a set still filling in keeps its date and gains texts
+        fresh('agency/' + s, f'{I["got"]} {I["total"]} {I["texts"]}' if s in STATE_SETS else I['got'])
         save(f'agency/{s}/index.json', json.dumps(I).encode())
         vols = volumes(s)
         pull([(f'{OPS}agency/{s}/v/{v}.json?d={I["got"]}', f'agency/{s}/v/{v}.json') for v in vols] +
@@ -203,6 +214,11 @@ def fetch_pres():
 def flat(ps):
     """a paragraph stored as strings and links -> its plain text"""
     return ''.join(p if isinstance(p, str) else p[1] for p in ps)
+
+
+def sets():
+    """the sets with text that are here"""
+    return SETS + [s for s in STATE_SETS if os.path.exists(path(f'agency/{s}/index.json'))]
 
 
 def volumes(s):
