@@ -783,7 +783,14 @@
     LexCore.casePart('sc-lower', scId).then(M => {
       const r = M && M.c[scId];
       if (!el.isConnected) return;
-      if (!r) return loadData('sc-below', 'SC_BELOW').then(rows => {
+      // a state court's decision: read from the syllabus's closing line (data/sc-state.js, scripts/build_state_citator.py), else the reviewed list
+      if (!r) return loadData('sc-state', 'SC_STATE').catch(() => ({})).then(ST => ST[scId] ? { st: ST[scId] } : loadData('sc-below', 'SC_BELOW')).then(rows => {
+        if (rows.st) {
+          if (!el.isConnected) return;
+          el.innerHTML = `<dl class="kv"><dt>Decision below</dt>${rows.st.map(([st, y, id, name, cite, disp]) => `<dd><a href="#/state-court/${esc(st)}/${esc(y)}/${esc(id)}"><i>${esc(name)}</i></a>, ${esc(cite)} (${esc(y)})<span class="muted-line" style="font-size:12px;display:block">${esc(disp.charAt(0).toUpperCase() + disp.slice(1))}</span></dd>`).join('')}</dl>`;
+          el.hidden = false;
+          return;
+        }
         if (!el.isConnected || !rows[scId]) return;
         const [court, citation, cluster, local] = rows[scId];
         const url = local || (cluster ? 'https://www.courtlistener.com/opinion/' + cluster + '/'

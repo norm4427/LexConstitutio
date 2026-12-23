@@ -124,7 +124,7 @@
     return `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span>${crumbs}</div>
       ${courtSwitch('states')}<h1>${title}</h1>${blurb ? `<p>${blurb}</p>` : ''}</div>`;
   }
-  const listFlag = (st, e) => { const t = ((window.STATE_TREAT || {})[`${st}-${decOf((e.d || '').slice(0, 4))}`] || {})[e.i]; return t ? ` <span class="lcf ${TREAT[t[0]][1]}" role="img" aria-label="${esc(t[1])}" title="${esc(t[1])}: open the decision for the later decisions that say so"></span>` : ''; };
+  const listFlag = (st, e) => { const t = ((window.STATE_TREAT || {})[`${st}-${decOf((e.d || '').slice(0, 4))}`] || {})[e.i]; return t && t[0] !== 'g' ? ` <span class="lcf ${TREAT[t[0]][1]}" role="img" aria-label="${esc(t[1])}" title="${esc(t[1])}: open the decision for the later decisions that say so"></span>` : ''; };
   function card(st, e, showCourt) {
     const sc = (e.sc || []).length;
     return `<article class="card case-card cc-card">
@@ -206,17 +206,18 @@
     if (window.STATE_TREAT[key]) return Promise.resolve(window.STATE_TREAT[key]);
     return loadScriptOnce(`${C.bulkUrl(`state-treat/${key}.js`)}?v=${window.LC_VER || ''}`).then(() => window.STATE_TREAT[key] || {}).catch(() => null);
   }
-  const TREAT = { r: ['cit-red', 'lcf-r'], p: ['cit-red cit-part', 'lcf-p'], o: ['cit-orange', 'lcf-o'] };
+  const TREAT = { g: ['cit-green', 'lcf-g'], r: ['cit-red', 'lcf-r'], p: ['cit-red cit-part', 'lcf-p'], o: ['cit-orange', 'lcf-o'] };
   function treatFlag(t) {
     if (!t) return '';
     const [flag, label, rows, n] = t, top = rows[0], bb = k => (court(k) || {}).bb || '';
+    const usc = r => `<a href="#/case/${esc(r[3])}"><i>${esc(r[4])}</i></a>${r[5] ? ', ' + esc(r[5]) : ''} (${esc(r[6].slice(0, 4))})`;
     const who = r => { const y = r[6].slice(0, 4), w = `${r[5] ? ', ' + esc(r[5]) : ''} (${esc(r[7] ? [bb(r[7]), y].filter(Boolean).join(' ') : y)})`;
       return `${r[7] ? `<a href="#/state-court/${esc(r[7])}/${esc(y)}/${esc(r[3])}">` : `<a href="https://www.courtlistener.com/opinion/${encodeURIComponent(r[3])}/x/" target="_blank" rel="noopener">`}<i>${esc(r[4])}</i></a>${w}`; };
     const by = r => { const b = r[10]; return b ? ` by <a href="${b[2] ? `#/state-court/${esc(b[2])}/${esc(b[3])}/${esc(b[0])}` : `https://www.courtlistener.com/opinion/${encodeURIComponent(b[0])}/x/" target="_blank" rel="noopener`}"><i>${esc(b[1])}</i></a> (${esc([b[4], b[3]].filter(Boolean).join(' '))})` : ''; };
-    const head = `${esc(label)}${top[0] === 'w' ? ` in ${esc(top[4])} (${esc(top[6].slice(0, 4))})` : top[10] ? ` by ${esc(top[10][1])} (${esc(top[10][3])})` : ''}`;
-    const why = rows.map(r => `<p class="cit-why-h"><span class="lcf ${TREAT[r[1]][1]}"></span> ${esc(r[2])}${r[0] === 'w' ? `: ${who(r)} says:` : `${by(r)}. As noted in ${who(r)}:`}</p><blockquote class="cit-quote">“${esc(r[9])}”</blockquote>`).join('');
+    const head = `${esc(label)}${top[0] === 's' ? ` by the U.S. Supreme Court in ${esc(top[4])} (${esc(top[6].slice(0, 4))})` : top[0] === 'w' ? ` in ${esc(top[4])} (${esc(top[6].slice(0, 4))})` : top[10] ? ` by ${esc(top[10][1])} (${esc(top[10][3])})` : ''}`;
+    const why = rows.map(r => `<p class="cit-why-h"><span class="lcf ${TREAT[r[1]][1]}"></span> ${esc(r[2])}${r[0] === 's' ? ` by the U.S. Supreme Court in ${usc(r)}. The U.S. Reports:` : r[0] === 'w' ? `: ${who(r)} says:` : `${by(r)}. As noted in ${who(r)}:`}</p><blockquote class="cit-quote">“${esc(r[9])}”</blockquote>`).join('');
     return `<div class="cit-flagwrap cc-status"><button type="button" class="cit-flag ${TREAT[flag][0]}" aria-expanded="false" title="Is it still good law? Tap for the decisions behind this status."><i></i>${head}<span class="cit-i" aria-hidden="true">?</span></button>
-      <div class="cit-pop" hidden>${why}${n > rows.length ? `<p class="muted-line">Showing ${fmt(rows.length)} of ${fmt(n)} later decisions that say so.</p>` : ''}<p class="cit-note"><b>How this status is found.</b> Later state court decisions often record what became of a case when they cite it. Red means one of them says this decision was overruled, abrogated, reversed or vacated (striped: in part, or on other grounds). Orange means it was disapproved, superseded, limited or questioned. Found by a word search, not by an editor. Read the decisions before relying on it.</p></div></div>`;
+      <div class="cit-pop" hidden>${why}${n > rows.length ? `<p class="muted-line">Showing ${fmt(rows.length)} of ${fmt(n)} later decisions that say so.</p>` : ''}<p class="cit-note"><b>How this status is found.</b> Later state court decisions often record what became of a case when they cite it. Red means the U.S. Supreme Court reversed or vacated it, or a later decision says it was overruled, abrogated, reversed or vacated (striped: in part, or on other grounds). Orange means it was disapproved, superseded, limited or questioned. Green means the U.S. Supreme Court affirmed it. Found by a word search, not by an editor. Read the decisions before relying on it.</p></div></div>`;
   }
 
   /* #/state-court/<st>/<year>/<id>?tab=opinion|cited|authorities */
@@ -236,7 +237,7 @@
       const rec = CT[String(id)] || {}, G = CT._g || {};
       const byId = new Map(S.cases.map(c => [c.id, c]));
       const sc = (e.sc || []).map(i => byId.get(i)).filter(Boolean);
-      const unchecked = w => !TR ? ` This site has not checked whether later decisions ${w} it.` : TR[String(id)] ? '' : ` No later state decision on this site's record says it was ${w}; that is no guarantee, so check before relying on it.`;
+      const unchecked = w => !TR ? ` This site has not checked whether later decisions ${w} it.` : TR[String(id)] && TR[String(id)][0] !== 'g' ? '' : ` No later state decision on this site's record says it was ${w}; that is no guarantee, so check before relying on it.`;
       const later = (rec.l || []).filter(r => G[r[0]]), cited = (rec.o || []).filter(i => G[i]);
       let tab = params.get('tab') || '';
       const TABS = [['', 'Overview'], ['opinion', 'Opinion'], ...(later.length ? [['cited', `Cited by <span class="muted">${fmt(rec.n || later.length)}</span>`]] : []), ['authorities', 'Authorities']];

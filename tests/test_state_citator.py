@@ -48,5 +48,22 @@ class Own(unittest.TestCase):
             self.assertEqual(B.read_own(t), [], t)
 
 
+class Reviewed(unittest.TestCase):
+    def test_the_decision_the_supreme_court_reviewed(self):
+        import collections
+        held = collections.defaultdict(dict, {'170|ohiost|427': {'1': ('State v. Mapp', '1960-03-23', 'oh', '')}, '166|ne2d|387': {'1': ('State v. Mapp', '1960-03-23', 'oh', '')},
+                                              '98|ariz|18': {'2': ('State v. Miranda', '1965-04-22', 'az', ''), '3': ('Brown v. Jones', '1965-04-22', 'az', '')}})
+        dist = lambda s: set(s.lower().split()) - {'v.', 'state', 'ohio', 'arizona'}  # noqa: E731
+        f = lambda ks, n, y: B.review_of(ks, {'n': n, 'y': y}, held, dist)  # noqa: E731
+        self.assertEqual(f(['170|ohiost|427', '166|ne2d|387'], 'Someone v. Ohio', 1961), '1')      # two citations agree
+        self.assertEqual(f(['98|ariz|18'], 'Miranda v. Arizona', 1966), '2')                       # one citation and the name
+        self.assertIsNone(f(['98|ariz|18'], 'Smith v. Arizona', 1966))
+        self.assertIsNone(f(['98|ariz|18'], 'Miranda v. Arizona', 1990))
+
+    def test_closing_line(self):
+        m = B.BELOW.search('no error was shown. Pp. 3-5. 170 Ohio St. 427, 166 N. E. 2d 387, reversed.')
+        self.assertEqual(([B.key(x) for x in B.CITE.finditer(m[1])], m[2]), (['170|ohiost|427', '166|ne2d|387'], 'reversed'))
+
+
 if __name__ == '__main__':
     unittest.main()
