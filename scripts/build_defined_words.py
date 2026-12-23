@@ -12,6 +12,14 @@ conditions ("if 'X' means ..."), sentences the scan garbled, and phrases of more
 docs/data/defined/index.js     window.DEFINED = {n: sentences, c: cases, t: [[word, cases], ...]}, words in alphabetical order
 docs/data/defined/<letter>.js  window.DEFINED_<letter> = {word: [[case id, name, year, cite, sentence, page or 0, opinion, volume the page is in when it is not the cite's], ...]}
 data/defined_cases.json        {case id: [word, ...]}, copied into each case's own file by build_case_extras.py
+
+The courts of appeals:
+    python scripts/build_defined_words.py --circuits DIR     reads DIR/<court>/<year>/<id>.js (.github/workflows/appeals-defined.yml)
+                                                             -> data/raw/defined-circuits.json
+    python scripts/build_defined_words.py --circuits-write   from that file (the artifact):
+docs/data/defined/cir.js           window.DEFINED_CIR_IX = {n, c, t: [[word, decisions], ...]}
+site-data/defined-cir/<ab>.js      window.DEFINED_CIR["ab"] = {word: [["<court>/<year>/<id>", name, year, cite, sentence, page or 0, opinion], ...]},
+                                   by the word's first two letters; the most-cited decisions first, at most 40 a word
 Opinion letters: m the Court's, c a concurrence, d a dissent, x partly each. The Court's opinions and the most-cited decisions come
 first. Reads docs/data/op and data/raw/op_cache (public domain).
 """
@@ -102,6 +110,82 @@ def sound(s):
     c = re.sub(r'‘([^‘’]{2,80})’', r'\1', c)
     c = P.clean(re.sub(r"(?<![a-z])[`'] ?([^'`]{2,80})'", r'\1', c))
     return P.usable(c if re.search(r'[.?!][”"’\')\]]*$', c) else c + ('.' if s.endswith(('.', '.”', '."')) else ''), 6, 110)
+
+
+# in a court of appeals: what a lawyer, witness or colleague says, and a sentence that is only a citation of another opinion
+CIR_OFF = re.compile(r'\b(?:lawyer|counsel|colleague|witness|expert|testif|argu(?:es|ed|ing)|contend|assert)|^\W*(?:Id\.|See |Cf\.|Accord |Compare |But see |(?!In |Under |As |But |Since |After |The |Thus|For |And )[A-Z][^“”"]{2,90} v\. )')
+
+
+def read_circuit(path):
+    out = []
+    for r in read(path):
+        if not CIR_OFF.search(r[4]):
+            out.append(['/'.join(path.replace(os.sep, '/')[:-3].split('/')[-3:])] + r[1:])
+    return out
+
+
+def do_circuits(where):
+    files = sorted(glob.glob(where + '/*/*/*.js'))
+    with Pool() as pool:
+        rows = [r for x in pool.imap(read_circuit, files, 100) for r in x]
+        P._V = collections.Counter()
+        for c in pool.imap_unordered(count, files, 100):
+            P._V.update(c)
+    good, seen = [], set()
+    for r in rows:
+        if all(P._V[w] >= 8 for w in re.findall(r'[a-z]{4,}', r[2])) and sound(r[4]) and (r[0], r[4]) not in seen:
+            seen.add((r[0], r[4]))
+            good.append(r)
+    os.makedirs('data/raw', exist_ok=True)
+    json.dump(good, open('data/raw/defined-circuits.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    print(f'{len(files)} opinions, {len(rows)} sentences, {len(good)} kept')
+
+
+def write_circuits():
+    """Leaves out decisions later reversed, overruled or superseded (site-data/ccit)."""
+    from build_points_index import fates
+    good = json.load(open('data/raw/defined-circuits.json', encoding='utf-8'))
+    gone, info, cited = fates({r[0] for r in good}), {}, collections.Counter()
+    for f in glob.glob('docs/data/circuit-index/*.js'):
+        t = open(f, encoding='utf-8').read()
+        key = os.path.basename(f)[:-3].replace('-', '/')
+        for r in json.loads(t[t.index(']=[') + 2:].rstrip().rstrip(';')):
+            info[f'{key}/{r["i"]}'] = r
+    for f in glob.glob('site-data/ccit/*.js'):
+        t = open(f, encoding='utf-8').read()
+        for i, r in json.loads(t[t.index('})(') + 3:].rstrip().rstrip(';').rstrip(')')).items():
+            if i != '_':
+                cited[f'{os.path.basename(f)[:-3].replace("-", "/")}/{i}'] = r.get('n') or 0
+    good = [r for r in good if r[0] in info and r[0] not in gone]
+    to, by = one_name([r[2] for r in good]), collections.defaultdict(lambda: collections.defaultdict(list))
+    known = {r[0] for r in P.load_js('docs/data/defined/index.js')['t']}
+    for r in good:
+        w = to.get(r[2], r[2])
+        if w not in known:      # filed as the Supreme Court's list files it
+            w = next((x for x in (w + 's', w[:-1] if w.endswith('s') else '') if x in known), w)
+        by[w][r[0]].append(r)
+    shards, total, cases, terms = collections.defaultdict(dict), 0, set(), []
+    for w in sorted(by):
+        L = []
+        for cid, rs in by[w].items():
+            r, n = min(rs, key=lambda r: ('mxcd'.index(r[1]), r[3] == 1)), info[cid]
+            page = int(r[5]) if str(r[5]).isdigit() else 0
+            L.append(((r[1] != 'm'), -math.log10(3 + cited[cid]) - (.3 if r[3] in (0, 2, 3) else 0), cid,
+                      [cid, n['n'], int(cid.split('/')[1]), n.get('c') or n.get('no') or '', r[4], page, r[1]]))
+        L = [x[-1] for x in sorted(L, key=lambda x: x[:3])]
+        terms.append([w, len(L)])
+        shards[(re.sub('[^a-z]', '_', w) + '_')[:2]][w] = L[:40]
+        total += len(L)
+        cases.update(x[0] for x in L)
+    dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))  # noqa: E731
+    out = 'site-data/defined-cir'
+    os.makedirs(out, exist_ok=True)
+    for f in glob.glob(out + '/*.js'):
+        os.remove(f)
+    for k, D in shards.items():
+        open(f'{out}/{k}.js', 'w', encoding='utf-8', newline='\n').write(f'window.DEFINED_CIR=window.DEFINED_CIR||{{}};window.DEFINED_CIR["{k}"]={dump(D)};\n')
+    open(OUT + '/cir.js', 'w', encoding='utf-8', newline='\n').write('window.DEFINED_CIR_IX=' + dump({'n': total, 'c': len(cases), 't': terms}) + ';\n')
+    print(f'{total} definitions of {len(terms)} words in {len(cases)} decisions ({len(gone)} set aside or reversed left out); largest file {max(os.path.getsize(f) for f in glob.glob(out + "/*.js")) // 1024} KB')
 
 
 def read(path):
@@ -211,7 +295,7 @@ def main():
     shards = collections.defaultdict(dict)
     for w in sorted(out):
         shards[w[0]][w] = out[w]
-    for f in glob.glob(OUT + '/*.js'):
+    for f in glob.glob(OUT + '/?.js'):
         os.remove(f)
     for c, D in shards.items():
         open(f'{OUT}/{c}.js', 'w', encoding='utf-8', newline='\n').write(f'window.DEFINED_{c}={dump(D)};\n')
@@ -221,4 +305,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if '--circuits' in sys.argv:
+        do_circuits(sys.argv[sys.argv.index('--circuits') + 1])
+    elif '--circuits-write' in sys.argv:
+        write_circuits()
+    else:
+        main()

@@ -8,7 +8,7 @@
      node scripts/search_eval.js --tune          look for better ranking weights (coordinate ascent; prints, changes nothing)
      node scripts/search_eval.js --check         check that the page and the builder split text into the same words
      node scripts/search_eval.js -q "some query" print the results for one query
-     node scripts/search_eval.js --recall        connector searches of opinion text against reading the opinions themselves:
+     node scripts/search_eval.js --recall [regex]  connector searches of opinion text against reading the opinions themselves:
                                                  none that matches may be missing (reads the published word index; needs the network)
 
    Metrics: MRR and success at 1 and 5 for the record each query means, nDCG at 10 with the other good answers, how
@@ -190,6 +190,8 @@ async function recall() {
   console.log(`${texts.size} opinions read; index of ${ctx.OPTEXT_META.built}`);
   let bad = 0;
   for (const q of JSON.parse(fs.readFileSync(path.join(__dirname, 'search_recall_queries.json'), 'utf8')).queries) {
+    const only = process.argv[process.argv.indexOf('--recall') + 1];
+    if (only && !new RegExp(only, 'i').test(q)) continue;
     const ast = B.parse(q), want = [...texts].filter(([, us]) => B.locate(ast, us)).map(([id]) => id), t0 = Date.now();
     const H = await X.bool(ast, { limit: 500, filters: { court: 'scotus' } }), got = new Set((H.list || []).map(c => c.id));
     while (H.more && H.more()) for (const c of await H.next()) got.add(c.id);
