@@ -56,7 +56,7 @@
     if ((m = /^(\d+) ILCS (.+)$/.exec(cite))) return { vol: m[1], cl: 'Ill. Comp. Stat.', at: '', s: m[2] };
     if ((m = /^KRS (.+)$/.exec(cite))) return { cl: 'Ky. Rev. Stat. Ann.', at: '§', s: m[1] };
     if ((m = /^N\.Y\. C\.P\.L\.R\. (?:§ )?(.+)$/.exec(cite))) return { cl: 'N.Y. C.P.L.R.', at: '', s: m[1] };
-    m = /^(.+?),? ((?:(?:tit|ch)\. [^,]+, )?§|art\.) (.+)$/.exec(cite) || /^(Fed\. R\. .+?)()\s(\d.*)$/.exec(cite);
+    m = /^(.+?),? ((?:(?:tit|ch)\. [^,]+, )?§|art\.) (.+)$/.exec(cite) || /^(Fed\. R\. Civ\. P\. Supp\. (?:Soc\. Sec\. )?R\.)() (.+)$/.exec(cite) || /^(Fed\. R\. .+?)()\s(\d.*)$/.exec(cite);
     return m ? { cl: m[1], at: m[2], s: m[3] } : null;
   }
   // the year of the code a state's copy is: its edition, or the date it is current to
@@ -67,7 +67,7 @@
   function otherLaw(q) {
     const L = window.LexCode;
     for (const [re, to] of ALIAS) q = q.replace(re, to);
-    if (!L || !L.cite || !/\d/.test(q) || !/[a-z]{2}|R\.|C\./i.test(q)) return null;
+    if (!L || !L.cite || !/\d|supp.*r(?:ule|\.) ?[a-g]\b/i.test(q) || !/[a-z]{2}|R\.|C\./i.test(q)) return null;
     const m = /^#\/code\/([^/?]+)\/([^/?]+)(?:\/([^?]+))?/.exec(L.parseCite(q) || '');
     if (!m || /cons$/.test(m[1])) return null;
     const t = decodeURIComponent(m[1]), k = decodeURIComponent(m[2]), rl = /^(?:App|Civil|Evid|Crim)-/.test(k), p = lawParts(L.cite(t, k)), J = !rl && (window.USC_STATES || {})[t.slice(0, 2)];
@@ -123,7 +123,7 @@
     const part = x.s.split('.')[0];
     const P = await script(`${HOST}cfr/part/${x.tt}/${part}.js`, () => (window.CFR_P || {})[`${x.tt}/${part}`]);
     if (!P) return null;
-    if (x.pt) return { h: `Part ${part}: ${P.n || (P.s || []).length} sections` };
+    if (x.pt) return { h: `Part ${part}: ${(P.s || []).length} section${(P.s || []).length === 1 ? '' : 's'}` };
     const r = (P.s || []).find(e => e[0] === x.s);
     return r ? { h: String(r[1]).replace(/\.$/, '') } : null;
   }

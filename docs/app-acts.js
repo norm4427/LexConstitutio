@@ -612,7 +612,11 @@
         return { name: r[0], href: code ? tkHref(r[5]) : actHref(r[1], r[2]), law: r[1], part: r[2], kind: r[3], score: h.score, exact: h.how === 'exact',
           meta: code ? tkCite(r[5]) : [r[7] && (r[3] === 'a' ? 'initials of ' : '') + r[7], !r[7] && KINDS[r[3]], r[6] ? `${fmt(r[6])} Code section${r[6] === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') };
       });
-      if (go) out.unshift({ name: q.trim(), href: go, law: go.split('/')[2], part: '', kind: 'pl', score: 200, exact: true, meta: 'Public law' });
+      if (go) {
+        // the law's own name, the most used of those the Code gives it: "Pub. L. 88-352 · Civil Rights Act of 1964"
+        const id = go.split('/')[2], own = FX.rows.filter(r => r[1] === id && !r[2] && r[3] === 's').sort((a, b) => b[4] - a[4])[0];
+        out.unshift({ name: own ? own[0] : `Pub. L. ${id.slice(3)}`, href: go, law: id, part: '', kind: 'pl', score: 200, exact: true, meta: own ? `Pub. L. ${id.slice(3)}` : 'Public law' });
+      }
       return out;
     }).catch(() => (go ? [{ name: q.trim(), href: go, kind: 'pl', score: 200, exact: true, meta: 'Public law' }] : []));
   }
