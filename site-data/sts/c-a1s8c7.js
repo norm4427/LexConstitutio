@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s8c7":[2,{"Vermont":[1,{"1970":1},[["vt",1975,"1549178","Baker v. Hazen","133 Vt. 433",1,0]]],"Illinois":[1,{"1990":1},[["il",1997,"2230017","People v. Shapiro","177 Ill. 2d 519",3,0]]]}]});

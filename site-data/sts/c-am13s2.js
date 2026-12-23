@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"am13s2":[3,{"Indiana":[1,{"1990":1},[["in",1991,"2068139","Bayh v. Sonnenburg","573 N.E.2d 398",33,0]]],"Connecticut":[1,{"2010":1},[["ct",2016,"4244499","State v. Dickson","322 Conn. 410",23,0]]],"Washington":[1,{"2010":1},[["waapp",2014,"4955959","Sambasivan v. Kadlec Medical Center","184 Wash. App. 567",1,0]]]}]});

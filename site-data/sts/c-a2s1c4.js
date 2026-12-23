@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a2s1c4":[2,{"Texas":[2,{"1990":1,"2010":1},[["tx",1992,"1679081","LaRouche v. Hannah","822 S.W.2d 632",10,0],["txapp",2015,"3148928","in Re Keith Judd","",0,0]]]}]});

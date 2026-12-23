@@ -126,32 +126,55 @@
     const words = fold(st.q).split(/\s+/).filter(Boolean);
     return (st.court ? (X[1][st.court] || [0, 0, []])[2] : Object.values(X[1]).flatMap(v => v[2]))
       .filter(r => (!st.from || r[1] >= st.from) && (!st.to || r[1] <= st.to) && words.every(w => fold(r[3]).includes(w)))
-      .sort(st.sort === 'date' ? (a, b) => b[1] - a[1] || b[5] - a[5] : st.sort === 'old' ? (a, b) => a[1] - b[1] || b[5] - a[5] : (a, b) => b[5] - a[5] || b[1] - a[1]);
+      .sort(st.sort === 'date' ? (a, b) => b[1] - a[1] || b[5] - a[5] : st.sort === 'old' ? (a, b) => a[1] - b[1] || b[5] - a[5] : (a, b) => (b[6] || 0) - (a[6] || 0) || b[5] - a[5] || b[1] - a[1]);   // r[6]: how leading it is under a clause
   }
   const where = L => { const n = L.filter(x => x !== 'District of Columbia').length, dc = n < L.length;
     return L.length === 1 ? `${L[0] === 'District of Columbia' ? 'the ' : ''}${esc(L[0])} courts` : `the courts of ${n === 1 ? 'one state' : `${n} states`}${dc ? ' and D.C.' : ''}`; };
   function stateHtml(rec, cr, byId, st) {
-    const seg = scopeSeg('st', rec ? rec.n : 0, scRows(rec, byId).length, cr ? cr.n : 0, st.nSt), X = st.X;
-    const top = `<h4>Later decisions citing this case</h4>${seg}`;
-    if (!X) return top + `<p class="muted-line" role="status">${X === null ? 'The state decisions could not be loaded.' : '<span class="spinner sm"></span> Loading the state decisions…'}</p>`;
-    const states = Object.entries(X[1]), rows = stateRows(X, st), max = st.all ? rows.length : 40, shown = rows.slice(0, max);
+    return `<h4>Later decisions citing this case</h4>${scopeSeg('st', rec ? rec.n : 0, scRows(rec, byId).length, cr ? cr.n : 0, st.nSt)}${stateBody(st, n => `cite${n === 1 ? 's' : ''} this case`, 'A citation does not tell whether the state court followed or distinguished the case.')}`;
+  }
+  // the list itself, with its filters: also on the clause pages (app-clause-hub.js). st: { X, sort, court (a state), from, to, q, view, all }
+  function stateBody(st, verb, note) {
+    const X = st.X;
+    if (!X) return `<p class="muted-line" role="status">${X === null ? 'The state decisions could not be loaded.' : '<span class="spinner sm"></span> Loading the state decisions…'}</p>`;
+    const states = Object.entries(X[1]), rows = stateRows(X, st), max = st.all ? rows.length : st.few || 40, shown = rows.slice(0, max);
     const n = st.court ? X[1][st.court][0] : X[0], held = (st.court ? X[1][st.court][2] : states.flatMap(([, v]) => v[2])).length;
     const btn = (k, l) => `<button type="button" data-sort="${k}" class="${st.sort === k || k === 'depth' && !['date', 'old'].includes(st.sort) ? 'on' : ''}">${l}</button>`;
     const SC = window.STATE_COURTS && window.STATE_COURTS.courts || {};
-    return `${top}
-      <p class="muted-line" style="font-size:12.5px;margin:0 0 8px">${fmt(n)} constitutional decision${n === 1 ? '' : 's'} of ${st.court ? `${esc(st.court)} courts` : where(states.map(x => x[0]))} cite${n === 1 ? 's' : ''} this case${held < n ? `; the ${st.court ? `${fmt(held)} most cited are` : `most cited of each state are`} listed` : ''}.</p>
+    return `<p class="muted-line" style="font-size:12.5px;margin:0 0 8px">${fmt(n)} constitutional decision${n === 1 ? '' : 's'} of ${st.court ? `${esc(st.court)} courts` : where(states.map(x => x[0]))} ${verb(n)}${held < n ? `; the ${st.court ? `${fmt(held)} ${st.few ? 'leading ones' : 'most cited'} are` : `${st.few ? 'leading ones' : 'most cited'} of each state are`} listed` : ''}.</p>
       <div class="cit-filters" role="group" aria-label="Filter the citing decisions">
         ${states.length > 1 ? `<div class="cit-sort"><span>State</span><select class="select cit-court" data-court aria-label="State"><option value="">All states</option>${states.map(([k, v]) => `<option${st.court === k ? ' selected' : ''} value="${esc(k)}">${esc(k)} (${fmt(v[0])})</option>`).join('')}</select></div>` : ''}
         <div class="cit-sort cit-range"><span>Years</span><input type="number" inputmode="numeric" class="input" data-yr="from" value="${st.from || ''}" aria-label="From year"><span>to</span><input type="number" inputmode="numeric" class="input" data-yr="to" value="${st.to || ''}" aria-label="To year">
           <input type="search" class="input cit-q" data-q placeholder="Words in the case name" value="${esc(st.q || '')}" aria-label="Words in the case name"></div>
       </div>
-      <div class="cit-sort"><span>Sort by</span>${btn('depth', 'Most cited')}${btn('date', 'Newest')}${btn('old', 'Oldest')}
+      <div class="cit-sort"><span>Sort by</span>${btn('depth', st.few ? 'Leading' : 'Most cited')}${btn('date', 'Newest')}${btn('old', 'Oldest')}
         <span class="cit-tools"><button type="button" class="btn btn-ghost btn-sm" data-view="grid" aria-expanded="${st.view === 'grid'}">${st.view === 'grid' ? 'Hide grid' : 'Grid by state and decade'}</button></span></div>
       <div class="cit-grid-box"${st.view === 'grid' ? '' : ' hidden'}>${st.view === 'grid' ? stateGrid(X) : ''}</div>
       <p class="cit-count" role="status">${st.court || st.from || st.to || st.q ? `${fmt(rows.length)} listed decision${rows.length === 1 ? '' : 's'} match${rows.length === 1 ? 'es' : ''}. <button type="button" class="linklike" data-clear>Clear filters</button>` : ''}</p>
       <ul class="cit-list">${shown.map(r => `<li class="cit-row"><div class="cit-row-h"><a class="t" href="#/state-court/${esc(r[0])}/${r[1]}/${esc(r[2])}">${esc(r[3])}</a> <span class="cit-cite">${esc([r[4], `(${[(SC[r[0]] || {}).bb, r[1]].filter(Boolean).join(' ')})`].filter(Boolean).join(' '))}</span>${r[5] ? `<span class="cit-dp">cited by ${fmt(r[5])} of its court</span>` : ''}</div></li>`).join('')}</ul>
       ${rows.length > max ? `<button type="button" class="btn btn-ghost btn-sm" data-all>Show all ${fmt(rows.length)}</button>` : ''}
-      <p class="cit-cover">Decisions on constitutional questions by each state’s highest court and its appeals courts. A citation does not tell whether the state court followed or distinguished the case.</p>`;
+      <p class="cit-cover muted-line" style="font-size:12.5px;margin-top:10px">Decisions on constitutional questions by each state’s highest court and its appeals courts. ${note}</p>`;
+  }
+  function bindState(el, st, draw) {
+    const on = (q, ev, f) => el.querySelectorAll(q).forEach(x => x.addEventListener(ev, () => f(x)));
+    on('[data-sort]', 'click', x => { st.sort = x.dataset.sort; draw(); });
+    on('[data-court]', 'change', x => { st.court = x.value; draw(); });
+    on('[data-yr]', 'change', x => { st[x.dataset.yr] = parseInt(x.value, 10) || 0; draw(); });
+    on('[data-q]', 'change', x => { st.q = x.value; draw(); });
+    on('[data-clear]', 'click', () => { st.court = st.q = ''; st.from = st.to = 0; draw(); });
+    on('[data-view]', 'click', () => { st.view = st.view ? '' : 'grid'; draw(); });
+    on('[data-all]', 'click', () => { st.all = true; draw(); });
+  }
+  // the state decisions filed under a unit of the Constitution ("am4"), drawn into el; false when there are none
+  function mountClauseStates(el, unit) {
+    const st = { sort: 'depth', court: '', from: 0, to: 0, q: '', view: '', all: false, few: 10 };
+    return Promise.all([sts('c-' + unit), data('state-courts', 'STATE_COURTS').catch(() => {})]).then(() => {
+      st.X = (window.STS_C || {})[unit];
+      if (!st.X) return false;
+      const draw = () => { el.innerHTML = stateBody(st, n => n === 1 ? 'turns on or discusses it' : 'turn on or discuss it', 'A decision counts where its opinion names or applies the provision. The leading ones are those later decisions of the same court cite most and that rest on U.S. Supreme Court cases about the provision.'); bindState(el, st, draw); };
+      draw();
+      return true;
+    }).catch(() => false);
   }
   function stateGrid(X) {
     const G = { courts: Object.keys(X[1]), rowsOf: new Map(Object.entries(X[1]).map(([k, v]) => [k, new Map(Object.entries(v[1]).map(([d, n]) => [+d, n]))])) };
@@ -337,5 +360,5 @@
     </div></div></div>`;
   }
 
-  window.LexCitator = { mountCase, renderIssue, _test: { filterRows, citingCsv, gridData, scRows, caRows, stateRows, BANDS, TGROUPS } };
+  window.LexCitator = { mountCase, mountClauseStates, renderIssue, _test: { filterRows, citingCsv, gridData, scRows, caRows, stateRows, BANDS, TGROUPS } };
 })();

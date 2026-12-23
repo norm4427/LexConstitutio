@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s8c16":[1,{"Vermont":[1,{"2010":1},[["vt",2015,"2784494","In re Request for Jurisdictional Opinion re: Changes in Physical Structure and Use at Burlington International Airport for F-35A","2015 VT 41",8,0]]]}]});

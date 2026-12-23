@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s8c12":[2,{"Pennsylvania":[1,{"2000":1},[["pa",2003,"1518445","Kise v. Department of Military","574 Pa. 528",1,0]]],"Connecticut":[1,{"1990":1},[["ct",1991,"7894296","State v. Floyd","217 Conn. 73",46,0]]]}]});

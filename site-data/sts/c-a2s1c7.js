@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a2s1c7":[2,{"New Jersey":[1,{"1990":1},[["njapp",1995,"2383544","Gough v. State","285 N.J. Super. 516",0,0]]],"Utah":[1,{"2010":1},[["ut",2014,"2674673","State v. Gutierrez-Perez","2014 UT 11",1,0]]]}]});

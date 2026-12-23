@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s8c11":[2,{"Texas":[1,{"2010":1},[["tx",2018,"4513186","American K-9 Detection Services, LLC and Hill Country Dog Center, Llc v. Latasha Freeman","556 S.W.3d 246",2,0]]],"California":[1,{"1940":1},[["caapp",1947,"1113633","Estate of Thramm","80 Cal. App. 2d 756",9,0]]]}]});

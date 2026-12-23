@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s3c6":[3,{"Mississippi":[1,{"2010":1},[["ms",2012,"5104967","In re Hooker","87 So. 3d 401",5,0]]],"New Jersey":[1,{"1990":1},[["nj",1993,"2308893","De Vesa v. Dorsey","134 N.J. 420",3,0]]],"Connecticut":[1,{"2000":1},[["ct",2004,"2397396","Office of the Governor v. Select Committee of Inquiry","271 Conn. 540",16,0]]]}]});

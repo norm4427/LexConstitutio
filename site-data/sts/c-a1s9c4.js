@@ -1,0 +1,1 @@
+window.STS_C=Object.assign(window.STS_C||{},{"a1s9c4":[1,{"Washington":[1,{"2010":1},[["wa",2012,"4909297","Clemency v. Department of Revenue","175 Wash. 2d 549",4,0]]]}]});
