@@ -850,37 +850,19 @@
     const host = document.getElementById('code-curated');
     if (!host) return;
     const here = location.hash;
-    C.loadData('statutes', 'STATUTES').then(ST => {
-      if (location.hash !== here || !host.isConnected) return;
-      const list = (ST && ST.statutes) || [];
-      const sp = list.find(x => x.link && x.link.url === gov);
-      if (!sp) return;
-      const cids = sp.cases || [];
-      const draw = cmap => {
+    C.loadData('statute-refs', 'STATUTE_REFS').then(ST => {
+      const sp = ST.statutes.find(x => x.u === gov);
+      return sp && C.loadData('statute-cases/' + sp.id, 'STATUTE_CASES_' + sp.id).catch(() => ({ c: [] })).then(({ c: rows }) => {
         if (location.hash !== here || !host.isConnected) return;
-        const top = cids.slice(0, 8).map(cid => {
-          const r = cmap.get(cid);
-          return `<li><a href="#/case/${esc(cid)}">${esc(r ? r[1] : cid)}</a>${r && r[2] ? ` <span class="muted-line">${esc(r[2])}${r[3] ? ` (${esc(r[3])})` : ''}</span>` : ''}</li>`;
-        }).join('');
-        const src = sp.wiki && sp.wiki.url
-          ? `Summary from Wikipedia (<a href="${esc(sp.wiki.url)}" target="_blank" rel="noopener">${esc(sp.wiki.title || sp.n)}</a>, CC BY-SA 4.0). `
-          : '';
+        const top = rows.slice(0, 8).map(r => `<li><a href="#/case/${esc(r[0])}">${esc(r[1])}</a>${r[2] ? ` <span class="muted-line">${esc(r[2])}${r[3] ? ` (${esc(r[3])})` : ''}</span>` : ''}</li>`).join('');
+        const src = sp.w[0] ? `Summary from Wikipedia (<a href="${esc(sp.w[0])}" target="_blank" rel="noopener">${esc(sp.w[1] || sp.n)}</a>, CC BY-SA 4.0). ` : '';
         host.innerHTML = `<section class="code-curated panel" aria-label="Curated statute overview">
           <h2>${esc(sp.n)} · Overview &amp; landmark cases</h2>
           ${sp.blurb ? `<p class="code-curated-blurb">${esc(sp.blurb)}</p>` : ''}
-          ${cids.length ? `<details class="code-curated-cases"><summary>Landmark Supreme Court cases (${fmt(cids.length)})</summary><ul>${top}</ul>${cids.length > 8 ? `<p class="muted-line" style="margin:6px 0 0"><a href="#/statutes/${esc(sp.id)}">See all ${fmt(cids.length)} cases →</a></p>` : ''}</details>` : ''}
+          ${rows.length ? `<details class="code-curated-cases"><summary>Landmark Supreme Court cases (${fmt(rows.length)})</summary><ul>${top}</ul>${rows.length > 8 ? `<p class="muted-line" style="margin:6px 0 0"><a href="#/statutes/${esc(sp.id)}">See all ${fmt(rows.length)} cases →</a></p>` : ''}</details>` : ''}
           <p class="attrib" style="margin:8px 0 0">${src}<a href="#/statutes/${esc(sp.id)}">Full curated statute page →</a></p>
         </section>`;
-      };
-      if (!cids.length) return draw(new Map());
-      const fromLite = window.SCOTUS_LITE || window.SCOTUS;
-      if (fromLite && fromLite.cases) {
-        const m = new Map(fromLite.cases.map(c => [c.id, [c.id, c.n, c.cit || '', c.y || '']]));
-        return draw(m);
-      }
-      C.loadData('caseindex', 'CASE_INDEX').then(CI => {
-        draw(new Map(((CI && CI.n) || []).map(r => [r[0], r])));
-      }).catch(() => draw(new Map()));
+      });
     }).catch(() => {});
   }
   /* Contents side panel on section pages: the title's outline, opened at the current section. Open/closed is remembered;

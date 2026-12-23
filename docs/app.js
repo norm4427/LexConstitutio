@@ -1835,7 +1835,7 @@
   /* One case's row of a site-wide file (votes, case-tags, sc-lower, issues, syllabi) in the shape of that file, from the
      case's own small file data/casex/<xx>.js (scripts/build_case_extras.py). The whole file is used when it is already
      loaded or when the small one can't be. */
-  const CASE_PARTS = { votes: ['VOTES', 'v'], 'case-tags': ['CASE_TAGS', 't'], 'sc-lower': ['SC_LOWER', 'w'], issues: ['ISSUES', 'i'], syllabi: ['', 's'] };
+  const CASE_PARTS = { votes: ['VOTES', 'v'], 'case-tags': ['CASE_TAGS', 't'], 'sc-lower': ['SC_LOWER', 'w'], issues: ['ISSUES', 'i'], syllabi: ['', 's'], notes: ['', 'n'] };
   function casePart(name, id) {
     const [global, key] = CASE_PARTS[name], k = caseShard(id);
     if (global && window[global]) return loadData(name, global);
@@ -2127,7 +2127,7 @@
         if (!alive()) return;
         const artById = new Map((articles || []).map(a => [a.id, a]));
         LexTOA.render(el, {
-          d: (lcMainCites(d, S.cases, id => caseById.get(id)), d), selfId: c.id, cases: S.cases, caseById: id => caseById.get(id), hashFor, statutes: (window.STATUTES && window.STATUTES.statutes) || [],
+          d: (lcMainCites(d, S.cases, id => caseById.get(id)), d), selfId: c.id, cases: S.cases, caseById: id => caseById.get(id), hashFor, statutes: (window.STATUTE_REFS && window.STATUTE_REFS.statutes) || [],
           articleById: id => artById.get(id), loadScript: src => loadScriptOnce(src),
           atHref: (oi, at) => { const m = /^op\d+-([pn])(\d+)$/.exec(at); return `#/case/${c.id}?tab=opinion${oi ? '&op=' + oi : ''}${m ? `&${m[1] === 'p' ? 'para' : 'fn'}=${m[2]}` : ''}`; },
           usc: () => loadScriptOnce('app-code.js').then(() => window.LexCode.caseRefs('sc-' + c.id.split('/')[0], c.id))
@@ -3825,7 +3825,7 @@
   function statutify(nodes) {
     nodes = [...nodes].filter(Boolean);
     if (!nodes.length) return;
-    loadData('statutes', 'STATUTES').then(ST => {
+    loadData('statute-refs', 'STATUTE_REFS').then(ST => {
       if (!statRx) statRx = ST.statutes.map(s => { try { return [s, new RegExp(s.rx.replace(/\(\?i\)/g, ''), 'g')]; } catch (e) { return null; } }).filter(Boolean);
       const done = new Set();
       nodes.forEach(node => {
@@ -3865,7 +3865,7 @@
         const s = ST.statutes.find(x => x.id === el.dataset.s);
         if (!s) return;
         clearTimeout(hideT);
-        tip.innerHTML = `<b style="text-transform:none">${esc(s.n)}</b><p>${esc(s.blurb)}</p><a href="#/statutes/${esc(s.id)}">Read more and see ${fmt(s.cases.length)} cases →</a><small>Summary from Wikipedia (CC BY-SA 4.0)</small>`;
+        tip.innerHTML = `<b style="text-transform:none">${esc(s.n)}</b><p>${esc(s.blurb)}</p><a href="#/statutes/${esc(s.id)}">Read more and see ${fmt(s.nc)} cases →</a><small>Summary from Wikipedia (CC BY-SA 4.0)</small>`;
         tip.hidden = false;
         const r = el.getBoundingClientRect();
         tip.style.left = Math.min(Math.max(10, r.left + scrollX), document.documentElement.clientWidth - tip.offsetWidth - 10) + 'px';
