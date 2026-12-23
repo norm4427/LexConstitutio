@@ -6,7 +6,7 @@
       shown in the opinion's own words (the words later opinions quote are highlighted), with a link to the passage.
    3. Later treatment: the justice's opinions for the Court that carry a citator flag (overruled, limited, questioned...).
    Data: data/justice-profiles/<id>.js (scripts/build_justice_profiles.py, which checks every passage against the opinion
-   text), data/votes.js, data/scotus.js and data/case_impact.js already loaded by the page, and LexFlags (app-flags.js).
+   text), the justice's part of votes.js, scotus-lite.js and case_impact.js (data/justice-cases/<id>.js) loaded by the page, and LexFlags (app-flags.js).
    Not yet: interpretive method over time, which waits on the local model's method tags (Roadmap item 11).
    Hook: renderJustice in app.js calls LexJusticeProfile.mount(el, justice, { V, S, I }). */
 (function () {
@@ -17,7 +17,7 @@
   const HUE = ['var(--ck0)', 'var(--ck1)'];
   const KIND = { majority: 'opinion of the Court', concurrence: 'concurring', dissent: 'dissenting', part: 'concurring in part and dissenting in part' };
   const SHOW = 10;   // doctrine rows before "Show all"
-  let caseMap = null, caseSrc = null;
+  let caseMap = null, caseSrc = null, src = '';
 
   function cases(S) {
     if (!caseMap || caseSrc !== S) { caseMap = new Map(((S && S.cases) || []).map(c => [c.id, c])); caseSrc = S; }
@@ -44,6 +44,8 @@
       for (const [i, f] of r[2]) if (mine.has(i)) { votes++; if (f === 1) wroteMaj.push(cid); }
       for (const [i] of r[3]) if (mine.has(i)) { votes++; dis++; }
     }
+    if (V.n) [votes, dis] = V.n;   // V holds only the cases the justice wrote in
+    src = V.src;
     const caseLink = id => { const c = CM.get(id); return c ? `<a class="t" href="#/case/${esc(id)}">${esc(c.n)}</a>` : ''; };
     const caseLi = (id, note) => { const c = CM.get(id); if (!c) return '';
       const m = I && I.c && I.c[id];
@@ -89,7 +91,7 @@
       <div class="dj-table" role="table" aria-label="Votes by doctrine">${head}${main.map((r, k) => row(r, k >= SHOW)).join('')}</div>
       ${main.length > SHOW ? `<p><button type="button" class="btn-link jp-more" data-jp-more>Show all ${fmt(main.length)} doctrines</button></p>` : ''}
       ${minor.length ? `<details class="jp-minor"><summary>Narrower doctrines (${fmt(minor.length)})</summary><div class="dj-table" role="table" aria-label="Votes by narrower doctrine">${head}${minor.map(r => row(r, false)).join('')}</div></details>` : ''}
-      <p class="attrib">Votes and opinion authorship: ${esc(window.VOTES && window.VOTES.src || 'Supreme Court Database (Spaeth et al.) and the Court’s opinions')}. Which cases belong to a doctrine: the doctrine pages (Guide and Advanced lists, case topic tags, Supreme Court Database issue codes). Doctrine pages with many cases count their 400 highest-ranked.</p>
+      <p class="attrib">Votes and opinion authorship: ${esc(src || 'Supreme Court Database (Spaeth et al.) and the Court’s opinions')}. Which cases belong to a doctrine: the doctrine pages (Guide and Advanced lists, case topic tags, Supreme Court Database issue codes). Doctrine pages with many cases count their 400 highest-ranked.</p>
     </div>`;
   }
 

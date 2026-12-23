@@ -2327,7 +2327,12 @@
       <p class="attrib" style="margin-top:28px">Portraits from Wikimedia Commons (credited on each justice's page). Names and dates from Wikipedia's list of justices.</p>
     </div></div>`;
   }
-  function viewJustice(id) { withData([['justices', 'JUSTICES'], ['votes', 'VOTES'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT']], (J, V, S, I) => renderJustice(J, V, S, I, id)); }
+  function viewJustice(id) {
+    withData([['justices', 'JUSTICES']], J => {
+      if (!J.justices.some(j => j.id === id)) return viewNotFound();
+      withData([['justice-cases/' + id, 'JUSTICE_CASES_' + id]], X => renderJustice(J, X.V, X.S, X.I, id));
+    });
+  }
   /* appointment, education and career facts (scripts/justices_facts.py: Federal Judicial Center and senate.gov) */
   function apptLine(r) {
     const bits = [r.recess ? `recess appointment ${fmtDate(r.recess)}` : '', r.nom ? `nominated ${fmtDate(r.nom)}` : '',
@@ -2394,15 +2399,10 @@
     if (wrote.maj.length || wrote.dis.length) {
       const del = document.getElementById('justice-doctrines');
       const majSet = new Set(wrote.maj), disSet = new Set(wrote.dis);
-      loadData('doctrines', 'DOCTRINES').then(D => {
-        if (tk !== routeToken || !del || !del.isConnected || !D || !D.d) return;
-        const majHits = [], disHits = [];
-        for (const d of D.d) {
-          let nm = 0, nd = 0;
-          for (const [cid] of (d.cases || [])) { if (majSet.has(cid)) nm++; if (disSet.has(cid)) nd++; }
-          if (nm) majHits.push([d.id, d.name, nm]);
-          if (nd) disHits.push([d.id, d.name, nd]);
-        }
+      loadData('doctrine-cases', 'DOCTRINE_CASES').then(D => {
+        if (tk !== routeToken || !del || !del.isConnected) return;
+        const count = ids => { const m = new Map(); for (const cid of ids) for (const i of D.c[cid] || []) m.set(i, (m.get(i) || 0) + 1); return [...m].map(([i, n]) => [...D.d[i], n]); };
+        const majHits = count(majSet), disHits = count(disSet);
         majHits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
         disHits.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1]));
         if (!majHits.length && !disHits.length) return;

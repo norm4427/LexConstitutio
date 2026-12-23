@@ -17,6 +17,8 @@
   docs/data/statute-refs.js    window.STATUTE_REFS = {statutes: [{id, n, rx, blurb, nc: number of cases, u: U.S. Code link, w: Wikipedia article}]}: what a page needs to
                                name and link the major statutes, a tenth of statutes.js
 
+  docs/data/justice-cases/<id>.js   window["JUSTICE_CASES_<id>"] = {V, S, I}: votes.js, scotus-lite.js and case_impact.js cut to the cases one justice
+                               wrote in or the justice's profile names; V.n = [votes, in dissent] counts all the votes
   docs/data/doctrine-cases.js  window.DOCTRINE_CASES = {d: [[doctrine id, name], ...], c: {case id: [places in d, ...]}}
   docs/data/split-ids.js       window.SPLIT_IDS: the appeals decisions that are part of a circuit split in splits.js
 
@@ -186,6 +188,36 @@ def main():
     for f in os.listdir(out):
         if f.endswith('.js') and f[:-3] not in ids:
             os.remove(f'{out}/{f}')
+    # for a justice's page: votes.js, scotus-lite.js and case_impact.js cut to the cases the justice wrote in or the profile names
+    V, I = load_js('votes'), load_js('case_impact')
+    who = [j['id'] for j in load_js('justices')['justices']]
+    folder('justice-cases', {j + '.js' for j in who})
+    seat = {}
+    for n, x in enumerate(V['j']):
+        seat.setdefault(x[1], set()).add(n)
+    mine = {j: ({}, [0, 0]) for j in who}
+    owner = {n: j for j in who for n in seat.get(j, ())}
+    for cid, r in V['c'].items():
+        for side in (2, 3):
+            for n, f in r[side]:
+                if n not in owner:
+                    continue
+                c, votes = mine[owner[n]]
+                votes[0] += 1
+                votes[1] += side == 3
+                if f:
+                    c.setdefault(cid, [r[0], r[1], [], []])[side].append([0, f])
+    for j, (c, votes) in mine.items():
+        named = set(c)
+        try:
+            t = open(f'{DATA}/justice-profiles/{j}.js', encoding='utf-8').read()
+            named |= {x for x in re.findall(r'"([^"]+)"', t) if x in cases}
+        except FileNotFoundError:
+            pass
+        o = {'V': {'src': V['src'], 'j': [['', j]], 'c': c, 'n': votes},
+             'S': {'cases': [{k: cases[i][k] for k in ('id', 'n', 'cit', 'dec', 'y', 'citUS') if cases[i].get(k)} for i in sorted(named) if i in cases]},
+             'I': {'c': {i: I['c'][i] for i in sorted(named) if i in I['c']}}}
+        changed += write(f'{DATA}/justice-cases/{j}.js', f'window["JUSTICE_CASES_{j}"]={dumps(o)};\n')
     # for an appeals decision's page: the doctrines each Supreme Court case it cites is filed under, and the decisions in a circuit split
     D, of = load_js('doctrines')['d'], {}
     for n, d in enumerate(D):

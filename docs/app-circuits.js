@@ -424,8 +424,10 @@
   /* #/split/<id> */
   function viewSplit(id) {
     app.innerHTML = '<div class="loading" role="status"><div class="spinner"></div><p>Loading…</p></div>';
-    Promise.all([loadSplits(), C.caseNames().catch(() => ({ cases: [] }))]).then(([D, S]) => {
+    loadSplits().then(D => {
       const x = D.s.find(v => v.id === id);
+      return C.casesOf(x ? [...x.sc, ...Object.values(citedDoctrines(x)).flat()] : []).catch(() => ({ cases: [] })).then(S => [D, S, x]);
+    }).then(([D, S, x]) => {
       if (!x) return viewNF();
       const byId = new Map(S.cases.map(c => [c.id, c]));
       const dec = d => `<li><a href="#/circuit/${d[1]}/${esc(String(d[2]).slice(0, 4))}/${esc(String(d[0]))}"><i>${esc(d[3])}</i></a> <span class="muted">${esc([courtName(d[1]), d[4], String(d[2]).slice(0, 4)].filter(Boolean).join(' · '))}</span>${flagTags({ c: d[4] }, ebOf(d[0])) ? ` <span class="tags sp-dflags">${flagTags({ c: d[4] }, ebOf(d[0]))}</span>` : ''}${d[6] ? `<blockquote class="sp-quote">“${esc(d[6])}”</blockquote>` : ''}</li>`;
