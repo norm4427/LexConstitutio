@@ -1,6 +1,7 @@
 # The courts of appeals citing lists, rebuilt from the opinions themselves: which later decisions cite each decision and what became of
 # it (scripts/build_circuit_citator.py -> site-data/ccit, docs/data/ccit-flags.js), and the appeals decisions citing each Supreme Court
-# case (scripts/build_circuit_sc_citator.py -> site-data/csc, docs/data/csc-index.js). Reads every opinion from the public mirror each
+# case (scripts/build_circuit_sc_citator.py -> site-data/csc, docs/data/csc-index.js), then the courts of appeals precedent survival page
+# (scripts/build_survival_circuits.py -> docs/data/survival-circuits.js). Reads every opinion from the public mirror each
 # time, so a decision that was corrected, moved or joined to its second copy is counted once and in the right place. Both builds write
 # nothing when they read far fewer opinions than the published lists. Mondays 08:20 UTC, after the weekend's new opinions; by hand with
 # commit off it only builds and keeps the result as an artifact. Site data to R2 runs after it.
@@ -49,8 +50,9 @@ jobs:
         run: |
           python -u scripts/build_circuit_citator.py
           python -u scripts/build_circuit_sc_citator.py
+          python -u scripts/build_survival_circuits.py
           git diff --stat -- site-data docs/data | tail -n1
-          tar -czf /tmp/citators.tgz site-data/ccit site-data/csc docs/data/ccit-flags.js docs/data/csc-index.js
+          tar -czf /tmp/citators.tgz site-data/ccit site-data/csc docs/data/ccit-flags.js docs/data/csc-index.js docs/data/survival-circuits.js
       - uses: actions/upload-artifact@v4
         with:
           name: citators
@@ -67,7 +69,7 @@ jobs:
           for try in 1 2 3; do
             git fetch -q --depth 1 origin main && git reset -q --hard origin/main
             rm -rf site-data/ccit site-data/csc && tar -xzf /tmp/citators.tgz
-            git add site-data/ccit site-data/csc docs/data/ccit-flags.js docs/data/csc-index.js
+            git add site-data/ccit site-data/csc docs/data/ccit-flags.js docs/data/csc-index.js docs/data/survival-circuits.js
             if git diff --cached --quiet; then echo "no changes"; exit 0; fi
             sh scripts/stamp.sh code
             git add docs/index.html
