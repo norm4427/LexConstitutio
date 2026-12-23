@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       minutes: {description: 'Minutes to spend downloading (at most 240)', default: '240'}
+      publish: {description: 'Upload to the site (only after the scan of a build has been reviewed)', type: boolean, default: false}
 permissions:
   contents: read
 concurrency:
@@ -41,7 +42,10 @@ jobs:
         with:
           path: data/raw/agency/ncoah
           key: ncoah-${{ github.run_id }}
-      - name: Upload
+      - name: Scan for private addresses
+        run: python -u scripts/nc_oah.py --scan
+      - name: Upload   # never by itself: some texts name private people's homes, so a person looks at the scan first
+        if: ${{ inputs.publish }}
         run: |
           pip install -q boto3
           python -u scripts/nc_oah.py --upload

@@ -303,7 +303,7 @@ def parse(path, fix, join=None, log=None, cite=None, pages=None, auth=None):
                     continue
             lab = None
             if lead.match(t) and (L.x > base + 4 or cur is None):
-                for take in range(1, 7):
+                for take in range(1, 10):
                     q = Para()
                     for x in body[i:i + take]:
                         q.add(x)
@@ -311,7 +311,7 @@ def parse(path, fix, join=None, log=None, cite=None, pages=None, auth=None):
                     if auth.match(lab) or re.match(r'^per curiam\.$', lab, re.I):
                         break
                     lab = None
-                if not lab and L.size >= big - 0.8 and len(body) - i < 7 and START_ANY.match(t) and body[-1].text()[-1:] not in '.':
+                if not lab and L.size >= big - 0.8 and len(body) - i < 10 and START_ANY.match(t) and body[-1].text()[-1:] not in '.':
                     carry = body[i:]                             # the author line runs onto the next page
                     break
             if cur is None and not lab:

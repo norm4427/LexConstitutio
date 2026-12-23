@@ -66,4 +66,33 @@ rows = [['x', '0', 0, 4, 'tha', 'that', ''], ['x', '0', 0, 8, 'tbe', 'the', '']]
 doc = {'ops': [{'p': [['and tha tbe court', [], [], [], []]]}]}
 if [ocr_repair.apply_fixes(doc, rows) for _ in range(2)] != [2, 0] or doc['ops'][0]['p'][0][0] != 'and that the court':
     sys.exit('repairs applied twice: ' + doc['ops'][0]['p'][0][0])
+# a dissent that runs on inside the opinion before it gets its own place; notes of the vote and sentences about a Justice stay
+import split_opinions as X  # noqa: E402
+
+
+class Bench:
+    code = {'x/1': {'mcreynolds': 3, 'holmes': 1, 'day': 3}}
+
+    def who(self, line, cid):
+        n = next((n for n in ('mcreynolds', 'holmes', 'day', 'scalia', 'thomas') if n in line.lower()), '')
+        return n.title(), n
+
+
+def ops(*texts, notes=()):
+    d = {'ops': [{'k': 'majority', 'a': 'Mr. Justice Holmes', 'p': [[t, [], [], [], [], 0] for t in texts], 'fn': [[str(i + 1), []] for i in range(len(notes))]}]}
+    for i, p in enumerate(notes):
+        d['ops'][0]['p'][p][2].append([1, i])
+    X.split('x/1', d, Bench())
+    X.split('x/1', d, Bench())
+    return [(o['k'], len(o['p']), len(o['fn'])) for o in d['ops']]
+
+
+LONG = 'The act was within the power of Congress, and the judgment must be affirmed for the reasons given below.'
+assert ops('Mr. Justice Holmes.', LONG, 'Affirmed.', 'Mr. Justice McReynolds.', LONG, notes=(1, 4)) == [('majority', 3, 1), ('dissent', 2, 1)]
+assert ops(LONG, 'Affirmed.', 'Justice Scalia,', 'with whom Justice Thomas joins,', 'concurring in part and dissenting in part.', LONG) == [('majority', 2, 0), ('part', 4, 0)]
+assert ops(LONG, 'Mr. Justice Day dissented.', LONG) == [('majority', 3, 0)]
+assert ops(LONG, 'Mr. Justice Day, dissenting.') == [('majority', 2, 0)]
+assert ops(LONG, 'Mr. Justice McReynolds', 'is of opinion that the judgment should be reversed.', LONG) == [('majority', 4, 0)]
+assert ops(LONG, 'Mr. Justice Holmes', 'delivered the opinion of the court.', LONG) == [('majority', 4, 0)]
+assert ops(LONG, 'Mr. Justice Day, dissenting in the Jewel case, wrote: “It is not so.”', LONG) == [('majority', 3, 0)]
 print('ok')
