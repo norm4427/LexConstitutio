@@ -1,5 +1,15 @@
 # State court rules from Alabama through Missouri
 
+## Dec 23, 2026 · Arizona (blocked, link only)
+
+Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Arizona stays link-only.
+
+The Arizona Judicial Branch site [azcourts.gov](https://www.azcourts.gov/) ([robots.txt](https://www.azcourts.gov/robots.txt), read Dec 23, 2026, allows the rules paths) hosts rule-change material directly: its [Rules](https://www.azcourts.gov/rules) and [Recent Amendments](https://www.azcourts.gov/rules/Recent-Amendments) pages link each rule set's individual amendment orders (Civil, Criminal, Evidence, Appellate and others), its Pending Rules list and the Code of Judicial Administration. It does not host the consolidated current adopted text of any rule set. Both the "Court Rules" and "Current Arizona Rules" links point off site to Westlaw (`government.westlaw.com/linkedslice/default.asp?SP=AZR-1000` and `azrules.westgroup.com`), a commercial publisher. Every azcourts.gov page carries "© 2026 Arizona Supreme Court. All Rights Reserved."
+
+The Arizona Legislature site [azleg.gov](https://www.azleg.gov/arstitle/) ([robots.txt](https://www.azleg.gov/robots.txt), 120-second crawl delay, rules paths allowed) publishes the Arizona Revised Statutes and Constitution, not the rules of court; its Judicial link returns to azcourts.gov.
+
+I did not find a full set of the current rules on an official site that permits reuse: the court's own links lead to Westlaw, which the project's rules put off limits. Arizona remains the directory link already in `data/rules-a-links.json`. No adapter, test or state-materials file is added for AZ in this run. Revisit if the Supreme Court later posts a court-hosted consolidated rules PDF.
+
 ## Dec 23, 2026 · Florida (blocked, link only)
 
 Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Florida stays link-only.
@@ -48,6 +58,7 @@ The directory in data/rules-a-links.json records verified official publication o
 
 - [California](https://courts.ca.gov/about/terms-use), [Delaware](https://courts.delaware.gov/terms.aspx) and [Hawaii](https://portal.ehawaii.gov/page/terms-of-use/) are link-only because of restrictive or uncertain reuse terms.
 - Alaska rejected the request. Idaho, Louisiana, Michigan, Mississippi and Missouri returned 403. Automated collection stopped there. Connecticut had a TLS handshake failure. Arkansas and Indiana had certificate errors, so links are from public search results only. No certificate checks were disabled.
-- Alabama, Arizona, Georgia, Maryland and Massachusetts have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Alabama, Georgia, Maryland and Massachusetts have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Arizona stays link-only (Dec 23, 2026 section above).
 - Florida stays link-only (Dec 23, 2026 section above).
 - Colorado, Kansas and Kentucky still need a verified public rules index or alternative official source. The reviewed results included amendment notices, explanatory resources and third-party references.
