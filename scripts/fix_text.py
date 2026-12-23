@@ -11,6 +11,7 @@
   6. dictionary entries and flashcard backs shortened mid-sentence end at their last full sentence when one is near
   7. words broken by a PDF's line-end (soft) hyphen are put back together, in the data folders too (SOFT_DIRS), and symbol-font characters that show as empty boxes are
      replaced by the plain character
+  8. "United States Ex Rel. Smith" is "United States ex rel. Smith" (EX_REL_DIRS; case names set in title capitals upstream)
 Run from the repo root:  python scripts/fix_text.py
 """
 import glob, json, os, re, sys
@@ -195,9 +196,29 @@ def ligatures():
     print(f'{n} words with joined letters written plainly')
 
 
+EX_REL_DIRS = ('docs/data', *(f'docs/data/{d}' for d in ('case', 'clause', 'defined', 'doc-appeals', 'doctrine-lists', 'follow', 'justice-cases', 'state-court-cite',
+               'statute-cases', 'sx', 'timelines/c', 'timelines/d', 'usc-issues')), *(f'site-data/{d}' for d in ('points', 'points-cir', 'rulings', 'state-const', 'state-court-index', 'state-treat', 'sts')))
+
+
+def ex_rel():
+    n = 0
+    for d in EX_REL_DIRS:
+        for path in glob.glob(d + '/*.js'):
+            raw = open(path, 'rb').read()
+            if b' Ex Rel' not in raw:
+                continue
+            new = re.sub(rb'(?<=[A-Za-z.,)]) Ex Rel\b', b' ex rel', raw)   # same length, so stored positions stay right
+            if new != raw:
+                open(path, 'wb').write(new)
+                n += 1
+    if n:
+        print(f'"ex rel." put in small letters in {n} files')
+
+
 def main():
     soft_hyphens()
     ligatures()
+    ex_rel()
     total = 0
     for path in sorted(glob.glob('docs/data/*.js')) + ['site-data/articles/articles.js']:
         raw = open(path, encoding='utf-8').read()

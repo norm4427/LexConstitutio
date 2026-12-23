@@ -2337,7 +2337,10 @@
   }
   function viewJustice(id) {
     withData([['justices', 'JUSTICES']], J => {
-      if (!J.justices.some(j => j.id === id)) return viewNotFound();
+      if (!J.justices.some(j => j.id === id)) {   // a surname alone, as in #/justice/scalia; one that several justices had goes to the list
+        const key = x => x.toLowerCase().replace(/ (jr\.?|ii)$/, '').replace(/[^a-z]/g, ''), by = J.justices.filter(j => key(j.last) === key(id));
+        return by.length ? location.replace(by.length > 1 ? '#/justices' : '#/justice/' + by[0].id) : viewNotFound();
+      }
       withData([['justice-cases/' + id, 'JUSTICE_CASES_' + id]], X => renderJustice(J, X.V, X.S, X.I, id));
     });
   }
