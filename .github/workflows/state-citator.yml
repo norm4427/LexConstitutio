@@ -1,6 +1,6 @@
 # Good-law records of state decisions (scripts/build_state_citator.py): what later state decisions say became of a case they cite.
 #   read   per court: every decision of an extract made by "State courts build" (artifacts cl-<key>) -> artifact ct-<key>
-#   build  joins them with the state courts on the site -> artifact state-treat; commit = true publishes site-data/state-treat
+#   build  joins them with the state courts on the site -> artifact state-treat; commit = true publishes site-data/state-treat and docs/data/sc-state.js
 name: State good-law records
 on:
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 5
       matrix:
         c: ${{ fromJSON(needs.plan.outputs.courts) }}
     steps:
@@ -54,7 +54,7 @@ jobs:
           name: cl-${{ matrix.c.st }}
           path: data/raw/statecourts/cl/${{ matrix.c.st }}
           run-id: ${{ matrix.c.run }}
-          github-token: ${{ github.token }}
+         .github-token: ${{ github.token }}
       - run: python -u scripts/build_state_citator.py --read "${{ matrix.c.st }}"
       - uses: actions/upload-artifact@v4
         with:
@@ -67,7 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      GH_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{.github.token }}
       RUNS: ${{ inputs.read_run }}
     steps:
       - uses: actions/checkout@v4
@@ -85,8 +85,8 @@ jobs:
         run: |
           python -u scripts/build_state_citator.py --build
           python -u scripts/build_state_citator.py --sample 150 > sample.txt
-          du -sh site-data/state-treat
-          tar -czf /tmp/state-treat.tgz site-data/state-treat
+          du -sh site-data/state-treat docs/data/sc-state.js
+          tar -czf /tmp/state-treat.tgz site-data/state-treat docs/data/sc-state.js
       - uses: actions/upload-artifact@v4
         with:
           name: state-treat
@@ -98,12 +98,12 @@ jobs:
         if: inputs.commit
         run: |
           git config user.name 'Lex Constitutio refresh'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.email '41898282.github-actions[bot]@users.noreply.github.com'
           sh scripts/wait_publish.sh
           for try in 1 2 3; do
             git fetch -q --depth 1 origin main && git reset -q --hard origin/main
             rm -rf site-data/state-treat && tar -xzf /tmp/state-treat.tgz
-            git add site-data/state-treat
+            git add site-data/state-treat docs/data/sc-state.js
             if git diff --cached --quiet; then echo "no changes"; exit 0; fi
             sh scripts/stamp.sh code
             git add docs/index.html

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Good-law status for state court decisions, read from what later state decisions say when they cite them.
 
-Two signals, each quoting the later decision:
+Signals, each quoting its source:
+  s  the U.S. Supreme Court's review of the decision itself: the line that closes the syllabus in the U.S. Reports ("170 Ohio St. 427,
+     166 N. E. 2d 387, reversed."), kept when the names share a word or two parallel citations agree. Also written the other way
+     round, from the Supreme Court case to the state decision it reviewed: docs/data/sc-state.js.
   h  the subsequent history a later opinion writes into its citation: "Smith v. Jones, 12 S.W.2d 34 (Tex. 1960), overruled on
      other grounds by ..."; "People v. Doe (1980) 26 Cal.3d 1 [160 Cal.Rptr. 1], disapproved on another point in ...";
      "123 Ga. App. 4, rev'd, 226 Ga. 5".
@@ -238,6 +241,42 @@ def level(h, kind):
     return ('p' if grounds or part else 'r'), w
 
 
+BELOW = re.compile(r"((?:\d{1,3} [A-Z][A-Za-z. ’'0-9]{0,24}? \d{1,4}[,;]? (?:and )?)+)(?:judgments? )?((?:reversed|affirmed|vacated)[a-z ,]{0,50})\.", re.I)
+
+
+# the U.S. Reports' own abbreviations, and two misreadings of the scan
+PRINTED = {'past': 'pa', 'socar': 'sc', 'nocar': 'nc', 'sodak': 'sd', 'nodak': 'nd', 'nmex': 'nm', 'ati': 'a', 'ati2d': 'a2d', 'okla': 'okla', 'wvirginia': 'wva'}
+
+
+def reviews():
+    """[(Supreme Court case, [cite keys], cites as printed, disposition)] from the closing line of each syllabus"""
+    s = open('docs/data/scotus.js', encoding='utf-8').read()
+    cases = {c['id']: c for c in json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['cases']}
+    out = []
+    for f in sorted(glob.glob('docs/data/headnotes/*.js')):
+        s = open(f, encoding='utf-8').read()
+        if 'HEADNOTES,' not in s:
+            continue
+        for i, v in json.loads(s[s.index('HEADNOTES,') + 10:s.rindex('}') + 1]).items():
+            for m in BELOW.finditer((v.get('h') or '')[-700:]) if i in cases else ():
+                ks = [re.sub(r'\|(\w+)\|', lambda k: f'|{PRINTED.get(k[1], k[1])}|', key(x)) for x in CITE.finditer(m[1])]
+                if ks and not re.search(r'\bF(?:ed)?\.|\bCt\. Cl|\bU\. ?S\.', m[1]):
+                    out.append((cases[i], ks, m[1].strip(' ,;'), m[2].strip().lower()))
+    return out
+
+
+def review_of(ks, case, held, dist):
+    """The state decision printed at these cites that the Supreme Court case reviewed, or None"""
+    y = int(str(case.get('dec') or case.get('y'))[:4] or 0)
+    hit = collections.defaultdict(set)
+    for k in ks:
+        for i, (n, d, st, c) in held.get(k, {}).items():
+            if d and 0 <= y - int(d[:4]) <= 8:
+                hit[i].add(k)
+    good = [i for i, x in hit.items() if len(x) > 1 or dist(case['n']) & dist(next(iter(held[k][i][0] for k in x)))]
+    return good[0] if len(good) == 1 else None
+
+
 def do_build():
     """Every signal about a decision on the site -> site-data/state-treat/<st>-<decade>.js: {id: [flag, label, [rows]]}, the strongest first;
     row [kind, flag, label, later decision's id, name, cite, date, court key or '', history, sentence, [overruling decision: id, name, court] or 0]"""
@@ -258,6 +297,8 @@ def do_build():
                 sig.append((st, i, n, c, d, x))
                 want.update(x[1])
                 want.update(key(m) for m in CITE.finditer(x[3]))
+    rev = reviews()
+    want.update(k for x in rev for k in x[1])
     held = collections.defaultdict(dict)            # cite -> the decisions printed there, on the site or not
     for st in sts:
         for i, n, c, d, ks, rows in rows_of(st):
@@ -303,12 +344,26 @@ def do_build():
             break                          # the first citation names the later decision; further ones are its own history
         e = site.get(me)
         out[site[t][0], t][st, me, kind, label] = [kind, flag, label, me if e else i, e[1]['n'] if e else name, (e[1].get('c') if e else c) or '', d, st if e else '', h[:200], sent, by]
+    below = {}
+    for c, ks, cites, disp in rev:
+        t = review_of(ks, c, held, dist)
+        n['state decisions the Supreme Court reviewed'] += bool(t)
+        if not t or t not in site:
+            continue
+        st, e = site[t]
+        w = 'Reversed' if disp.startswith('rev') else 'Vacated' if disp.startswith('vac') else 'Affirmed'
+        part = 'in part' in disp
+        flag = 'g' if w == 'Affirmed' and 'revers' not in disp and 'vacat' not in disp else 'p' if part or w == 'Affirmed' else 'r'
+        out[st, t]['s', c['id']] = ['s', flag, w + (' in part' if part else ''), c['id'], c['n'], c.get('citUS') or c.get('cit') or '', str(c.get('dec') or c.get('y')), '', '', f'{cites}, {disp}.', 0]
+        below.setdefault(c['id'], []).append([st, e['d'][:4], t, e['n'], e.get('c') or cites, disp])
+    with open('docs/data/sc-state.js', 'w', encoding='utf-8') as f:
+        f.write('window.SC_STATE=' + json.dumps(below, ensure_ascii=False, separators=(',', ':')) + ';')
     files = collections.defaultdict(dict)
     for (st, t), rs in out.items():
         rs = list(rs.values())
         c = collections.Counter(x[1] for x in rs)
-        order = 'pro' if c['p'] > c['r'] else 'rpo'       # most later courts say "on other grounds": one that leaves it out doesn't make it red
-        rs = sorted(rs, key=lambda x: (order.index(x[1]), x[0] != 'w', not x[10], x[6]))
+        order = 'prog' if c['p'] > c['r'] and not any(x[0] == 's' and x[1] == 'r' for x in rs) else 'rpog'       # most later courts say "on other grounds": one that leaves it out doesn't make it red
+        rs = sorted(rs, key=lambda x: (order.index(x[1]), 'swh'.index(x[0]), not x[10], x[6]))
         few, seen = [], collections.Counter()           # three later decisions are enough for one and the same event
         for x in rs:
             e = (x[2], x[10][0] if x[10] else '')
