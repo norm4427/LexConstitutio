@@ -341,7 +341,7 @@ def main():
     trial = {f'cadc/{os.path.basename(f)[:-3]}/{e["i"]}' for f in glob.glob('docs/data/ddc/[0-9]*.js')
              for e in json.loads(open(f, encoding='utf-8').read().split(']=', 1)[1].rstrip().rstrip(';'))}
     n = 0
-    for f in glob.glob('site-data/described/*.js') + glob.glob('site-data/described-cir/*.js') + glob.glob('site-data/points/d-*.js') + glob.glob('site-data/points-cir/d-*.js'):
+    for f in glob.glob('site-data/described/*.js') + glob.glob('site-data/described-cir/*.js') + glob.glob('site-data/points/r-*.js') + glob.glob('site-data/points-cir/r-*.js'):
         s = open(f, encoding='utf-8', newline='').read()
         t = re.sub(r'"((?:ca\d+|cadc|cafc)/\d{4}/\d+)"', lambda m: '"' + old.get(m[1], m[1]) + '"', s)
         if t != s:
@@ -356,7 +356,7 @@ def main():
             if want and not r[1].endswith(want):
                 r[1], ch = re.sub(r'\((?:[^()]*Cir\.|D\.D\.C\.) \d{4}\)$', lambda m: want, r[1]), True
         return ch
-    print('description files', n, '+', edit('site-data/points-cir/d-*.js', label, ']='))
+    print('description files', n, '+', edit('site-data/points-cir/r-*.js', label, ']='))
     from build_parentheticals import shard      # a decision's descriptions sit in the file its id hashes to
     stray = {}
 
