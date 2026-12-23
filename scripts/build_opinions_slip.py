@@ -677,6 +677,7 @@ def do_build(force):
             continue
         d = {'v': 1, 'cite': f'{vol} U.S. {first}' if first else f'{vol} U.S.', 'first': first or 0, 'src': src_of(fetch_url(u)), 'ops': ops}
         __import__('opinion_cleanup').clean_doc(d, 'scotus')   # formatting fixes (PLANS/opinion-text-cleanup.md)
+        __import__('line_hyphens').fix(d)                      # words cut at a line end
         s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(c['id']) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
         with open(dest, 'w', encoding='utf-8', newline='') as f:
             f.write(s)

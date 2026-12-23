@@ -7,7 +7,7 @@ upload keys. Only files whose text changed are uploaded.
   --repair   apply the checked scan repairs in data/ocr/ (ocr_repair.py) to the older opinions, read the long s of the 1790s (long_s.py), and take
              the Supreme Court Reporter's page numbers out of U.S. Reports paging (page_marks.py)
   --split    put in the cases read again from print (data/opinions_from_print) and give each dissent and concurrence that runs on inside
-             another opinion its own place (split_opinions.py)
+             another opinion its own place (split_opinions.py); join words cut at a line end in the recent opinions (line_hyphens.py)
   --circuit  repair bracketed letters and cut words in the courts of appeals opinions (circuit_text_fix.py)
   --upload   copy the files it replaces to backup/scotus-op/<time>/ on R2, then put the changed files up; without it the run only reports and leaves samples in data/raw/changed
   --restore  first put back the files of one backup, e.g. scotus-op/20261222-110512
@@ -130,6 +130,7 @@ def main():
             for f in glob.glob('data/opinions_from_print/*.js'):
                 shutil.copy(f, OPS)
             run(sys.executable, '-u', 'scripts/split_opinions.py', OPS, '--write')
+            run(sys.executable, '-u', 'scripts/line_hyphens.py', OPS, '--write')
         publish(OPS, REMOTE, before, 'scotus-op')
     if '--circuit' in sys.argv:
         before = pull(CIRCUIT_REMOTE, CIRCUIT, 100000)
