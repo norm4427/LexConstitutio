@@ -33,6 +33,8 @@ The [Washington State Court Rules index](https://www.courts.wa.gov/court_rules/)
 
 robots.txt (read Dec 23, 2026) sets only a few `Disallow` paths (`/_mm/`, `/content/Briefs/`, `/publicftp/`, etc.); `/court_rules/` is allowed. The site's [Privacy & Disclaimer Notice](https://www.courts.wa.gov/?fa=home.notice) covers accuracy, liability and privacy and claims no copyright over the rule text; the footer is "© Washington State Administrative Office of the Courts." Only the promulgated rule text and heading are imported under the government edicts doctrine; the trailing `[Adopted…/Amended…]` history and any Comment or References block are dropped. Requests used a generic user agent, one every two seconds.
 
+In review, every import was compared with its court PDF. Sixteen cross-references that wrap in the PDF, such as "subsections (b)(4) and (5)", had been split into a new paragraph; the fetcher now joins them.
+
 Run `python scripts/fetch_rules_z_wa.py` (needs PyMuPDF) before the common build, then `python -m unittest tests.test_rules_wa`. A combined SHA-256 pins the four list pages and every rule PDF; recheck the index and PDFs before changing the pin.
 
 ## Dec 23, 2026 · Virginia (blocked, link only)
