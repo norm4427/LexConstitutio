@@ -163,6 +163,7 @@
 .dc-pend { margin: 0 0 34px; padding: 18px 20px 14px; border: 1px solid var(--line); border-left: 3px solid var(--hue, var(--accent)); border-radius: 10px; }
 .dc-pend h2 { font: 400 24px/1.2 var(--serif); margin: 0 0 4px; }
 .dc-pend-intro { font-size: 14px; color: var(--ink-2); margin: 0 0 4px; }
+.dc-rule { margin: 0 0 3px; font: 16px/1.5 var(--serif); color: var(--ink); overflow-wrap: anywhere; }
 .dc-pend .attrib { margin: 12px 0 0; }
 @media (max-width: 640px) { .dc-pend { padding: 14px 14px 10px; } }
 /* The text: constitutional clauses, U.S. Code sections and key opinion passages (app-doctrines.js renderTexts) */
