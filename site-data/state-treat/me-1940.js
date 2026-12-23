@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["me-1940"]={"5122424":["g","Affirmed",[["s","g","Affirmed","scdb/1942-076","Higgins v. Carr Brothers Co.","317 U.S. 572","1943-01-18","","","25 A. 2d 214, affirmed.",0]],1]};

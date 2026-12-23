@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["sd-1910"]={"6802740":["r","Reversed",[["s","r","Reversed","scdb/1913-199","Chicago, Milwaukee & St. Paul Railway Company v. Kennedy","232 U.S. 626","1914-03-16","","","28 So. Dak. 94, reversed.",0]],1]};

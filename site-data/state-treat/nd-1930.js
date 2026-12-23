@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["nd-1930"]={"3933171":["g","Affirmed",[["s","g","Affirmed","scdb/1932-010","Advance-Rumely Thresher Co., Inc., v. Jackson","287 U.S. 283","1932-12-05","","","62 N. D. 143; 241 N. W. 722, affirmed.",0]],1]};

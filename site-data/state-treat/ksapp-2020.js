@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["ksapp-2020"]={"4794705":["r","Reversed",[["h","r","Reversed","6448063","State v. Gulley","315 Kan. 86","2022-03-04","ks","rev'd 314 Kan. 466 , 500 P.3d 1182 (2021)","Williams v. State, 58 Kan. App. 2d 947 , 983-84, 476 P.3d 805 (2020), rev'd 314 Kan. 466 , 500 P.3d 1182 (2021)",0]],1]};

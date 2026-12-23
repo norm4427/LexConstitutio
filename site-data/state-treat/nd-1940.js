@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["nd-1940"]={"3934930":["g","Affirmed in part",[["s","g","Affirmed in part","scdb/1945-006","Asbury Hospital v. Cass County et al.","326 U.S. 207","1945-11-05","","","73 N. D. 469, 16 N. W. 2d 523, affirmed in part.",0]],1]};

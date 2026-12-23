@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/IX-9"]=[["1244359","1994-10-27","State Ex Rel. Sprynczynatyk v. Mills","523 N.W.2d 537",2,1,21,"Art. IX, § 9, N.D. Const., precludes claims of adverse possession against the State."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/IX-9"]=[["1244359","1994-10-27","State Ex Rel. Sprynczynatyk v. Mills","523 N.W.2d 537",2,1,19,"Art. IX, § 9, N.D. Const., precludes claims of adverse possession against the State."]];

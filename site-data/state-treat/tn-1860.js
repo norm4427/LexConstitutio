@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["tn-1860"]={"7716565":["p","Reversed on other grounds",[["h","p","Reversed on other grounds","1072513","De Lage Financial v. Earthlab Productions","","2001-02-23","","rev’d on other grounds","Green & Co. v. Nichol, 43 Tenn. 432, 445 (1866) (rev’d on other grounds",0]],1]};

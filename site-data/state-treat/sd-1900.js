@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["sd-1900"]={"6802219":["g","Affirmed",[["s","g","Affirmed","scdb/1912-015","Central Lumber Company v. State of South Dakota","226 U.S. 157","1912-12-02","","","24 So. Dak. 136, affirmed.",0]],1]};

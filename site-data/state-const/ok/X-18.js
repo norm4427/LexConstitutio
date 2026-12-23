@@ -1,1 +1,0 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/X-18"]=[["5322899","2004-07-06","Fent v. State ex rel. Oklahoma Tax Commission","2004 OK 59",1,1,1,"Art. 10 § 18, Okla. Const. provides: \"The State may select its subjects of taxation, and levy and collect its revenues independent of the counties, cities or other municipal subdivisions.\""]];

@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/IX-16"]=[["1359416","1995-03-08","Nesbitt v. Apple","891 P.2d 1235",6,5,4,"In another part, Art. 9, § 16, the State Constitution prohibits a corporation commissioner from holding any federal office."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/IX-16"]=[["1359416","1995-03-08","Nesbitt v. Apple","891 P.2d 1235",6,5,3,"In another part, Art. 9, § 16, the State Constitution prohibits a corporation commissioner from holding any federal office."]];

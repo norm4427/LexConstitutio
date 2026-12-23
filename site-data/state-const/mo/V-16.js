@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/V-16"]=[["1768452","2002-08-05","Lewis v. Gibbons","80 S.W.3d 461",2,1,12,"[7] Mo. Const. art. V, sec. 16 provides that each county shall have at least one resident associate circuit judge."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/V-16"]=[["1768452","2002-08-05","Lewis v. Gibbons","80 S.W.3d 461",2,1,10,"[7] Mo. Const. art. V, sec. 16 provides that each county shall have at least one resident associate circuit judge."]];

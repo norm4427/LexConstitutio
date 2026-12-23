@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["ks-1940"]={"7964000":["g","Affirmed",[["s","g","Affirmed","scdb/1944-023","Sage Stores Co. et al. v. Kansas Ex Rel. Mitchell (Substituted as Attorney General","323 U.S. 32","1944-11-06","","","143 P. 2d 652, affirmed.",0]],1]};
