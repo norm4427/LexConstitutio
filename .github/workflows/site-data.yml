@@ -6,6 +6,9 @@ name: Site data to R2
 on:
   push:
     branches: [main]
+  workflow_run:                          # its commits start no push workflow (new opinions on orders, site-data/rulings)
+    workflows: [Supreme Court refresh]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read

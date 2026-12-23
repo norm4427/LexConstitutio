@@ -733,3 +733,15 @@ body.lf-on .op-bar { top: 48px; }
 [data-theme="dark"] .inc-yes { color: #7ed3a0; } [data-theme="dark"] .inc-no { color: #f19a8f; } [data-theme="dark"] .inc-as { color: #e8c35a; }
 .inc-body .attrib { margin-top: 22px; }
 @media (max-width: 700px) { .inc-table td:nth-child(n+3) { font-size: 13.5px; color: var(--ink); } .inc-table td::before { flex-basis: 84px; } }
+
+/* shorter Supreme Court rulings (app-rulings.js) */
+.ru-tools { display: grid; gap: 12px; margin: 14px 0 6px; }
+.ru-tools .seg { flex-wrap: wrap; justify-self: start; }
+.ru-tools .seg .n { opacity: .7; font-weight: 400; }
+.ru-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 190px) minmax(0, 170px); gap: 10px; }
+.ru-src { margin-top: 26px; font-size: 13px; }
+.ru-kind { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+.ru-kind p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
+.ru-order { font-size: 14px; color: var(--ink-2); }
+.ru-short .op-bar, .ru-short .op-toa { display: none; }
+@media (max-width: 640px) { .ru-row { grid-template-columns: 1fr 1fr; } .ru-row form { grid-column: 1 / -1; } }
