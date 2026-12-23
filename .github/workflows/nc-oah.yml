@@ -44,8 +44,8 @@ jobs:
           key: ncoah-${{ github.run_id }}
       - name: Scan for private addresses
         run: python -u scripts/nc_oah.py --scan
-      - name: Upload   # never by itself: some texts name private people's homes, so a person looks at the scan first
-        if: ${{ inputs.publish }}
+      - name: Upload   # only after the scan passed: it stops the job when a decision nobody has read may name a private home
+        if: ${{ inputs.publish || github.event_name == 'schedule' }}
         run: |
           pip install -q boto3
           python -u scripts/nc_oah.py --upload

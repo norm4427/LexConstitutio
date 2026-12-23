@@ -331,11 +331,58 @@ OFFICE = re.compile(r'Mail Service|New Hope Church|27447|Department|General Coun
 LONE = re.compile(r'(?:' + FULL + r'|' + STREET + UNIT + r'|' + CITY + ZIP + r'|(?:Suite|Apt|Unit|Floor)\b.{0,20})[ .,]*$')
 BUSINESS = re.compile(r'permit|establishment|business known|facilit|corporation|company|principal place|registered agent', re.I)
 
+# words that make an address somebody's home, whatever else the sentence says
+DWELLS = re.compile(r"((?:\b(?:resid(?:e[ds]?|ing|ence|ences)|liv(?:es|ed|ing)|homes?|house|apartment|trailer|mailing address|(?:his|her|their|[a-z]’s) (?:home )?address|dwelling)\b)[^.;]{0,90}?)(" + FULL + '|' + STREET + UNIT + r'(?:,? ' + CITY + r'(?:N\. ?C\.|NC|North Carolina))?)')
+# sentences about a business, an office or a public building keep their address
+PUBLIC = re.compile(r"\b(?:Inc|LLC|L\.L\.C|Corp|Corporation|Company|business|establishment|store|restaurant|[Cc]lub|nightclub|bar|principal place|registered agent|nursing|hospital|Hospital|clinic|[Cc]ourtroom|[Cc]ourthouse|[Hh]earing [Rr]oom|Building|Lee House|licensed|care facility|plant|landfill|school|School)\b")
+HOUSE = re.compile(r"(?<![\w.,$§-])(?<!\d\d/)(\d{1,5}(?:-?[A-Z])?|P\.? ?O\.? ?(?:Box|Drawer) ?\d+)(?= (?:(?:[A-Z][\w’'-]*|[NSEW]\.|Jr\.|\d{1,3}(?:st|nd|rd|th)|(?<=NC )\d+|(?<=US )\d+|St\.|Dr\.|Mt\.|Old|of|the)\,? ){1,5}?(?:St|Street|Rd|Road|Dr|Drive|Ln|Lane|Ave|Avenue|Ct|Court|Cir|Circle|Blvd|Boulevard|Way|Pl|Place|Hwy|Highway|Trail|Trl|Pkwy|Parkway|Terrace|Loop|Run)\b(?!\. [A-Z][a-z]+[’']s))|\bP\.? ?O\.? ?(?:Box|Drawer) ?\d+")
+NOT_HOUSE = re.compile(r"^\S+ (?:January|February|March|April|May|June|July|August|September|October|November|December|Supreme|United|U\.S|L\.|F\.|N\.C|S\. ?(?:Ct|E)|Superior|District|General|Business|Day)\b|\b(?:Supreme|Superior|District|Appeals|Circuit|Justice|U\.S\.|S\.) (?:Court|Ct)\b")
+
+
+def quiet(s, homes):
+    """One passage of the decision itself: homes' addresses go, and other house numbers unless the sentence is about a business or office."""
+    def home(m):
+        homes.update(x.group() for x in re.finditer(STREET, m.group(2)))
+        return m.group(1) + '[address left out]'
+
+    def house(m):
+        near = s_[max(0, m.start() - 12):m.start()]
+        if NOT_HOUSE.search(s_[m.start():m.end() + 70].split(',')[0]) or re.fullmatch(r'(?:19|20)\d\d', m.group()) and re.search(r'(?:\d,|\b[Ii]n|[Ss]ince|[Dd]uring) $', near):
+            return m.group()
+        return '[number left out]' if m.group()[0].isdigit() else '[address left out]'
+    def phone(m):
+        near = s[max(0, m.start() - 110):m.end() + 40]
+        return m.group() if re.search(r'Office|Clerk|[Pp]lease|[Cc]ontact|Services|Division|Department|more information', near) and not re.search(r'\b(?:cell|mobile|home)\b', near) else '[telephone number left out]'
+    s = re.sub(PHONE, phone, s)
+    s = re.sub(r'\b\d{3}-\d\d-\d{4}\b', '[number left out]', s)
+    s = re.sub(r'(\b(?:DOB|D\.O\.B\.|[Dd]ate of [Bb]irth|[Bb]irth ?date|born on)[^.;\d]{0,25}?)(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+ \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]+ \d{4})', r'\1[date left out]', s)
+
+    def known(m, x):     # an office or business named beside the address ("Scenic Club Drive" itself is not a club)
+        a = re.search(STREET, x[m.start():])
+        a, b = (m.start() + a.start(), m.start() + a.end()) if a else m.span()
+        beside = re.sub(STREET, ' ', x[max(0, a - 130):a] + ' | ' + x[b:b + 60])
+        return bool(re.search('Mail Service|New Hope Church', x[a:b]) or OFFICE.search(beside) or PUBLIC.search(beside))
+    out = []
+    for x in re.split(r'(?<=[a-z0-9)\]]\.)(?<!\b(?:Jr|Sr|St|Dr|Mt|Mr|Ms|Rd|Ln|Ct|No)\.)(?<!\b(?:Mrs|Ave|Apt|Ste|Inc|Hwy)\.)(?<!Blvd\.) (?=[A-Z])', s):
+        for _ in range(4):     # several homes in one sentence
+            y = DWELLS.sub(lambda m: m.group() if re.search(NOT_HOUSE, m.group(2)) else home(m), x)
+            y = re.sub(r'(\[address left out\](?:[;,]| and| or|, and|; and) )(?:' + FULL + '|' + STREET + UNIT + ')', r'\1[address left out]', y)
+            if y == x:
+                break
+            x = y
+        x = HOME.sub(lambda m: m.group() if known(m, x) or NOT_HOUSE.search(m.group()[len(m.group(1)):]) else m.group(1) + '[address left out]', x)
+        x = re.sub(FULL, lambda m: m.group() if known(m, x) or NOT_HOUSE.search(m.group()) else '[address left out]', x)
+        x = re.sub(r'\b(?:Route|Rt\.?|R\.?R\.?) ?#?\d+,? ?Box ?\d+[A-Z-]*', '[address left out]', x)
+        s_ = x
+        x = HOUSE.sub(lambda m: m.group() if known(m, s_) else house(m), x)
+        out.append(x)
+    return ' '.join(out)
+
 
 def discreet(items):
     """Leaves out the addresses, telephone numbers and e-mail addresses of the parties and lawyers in the list of appearances and after
     the judge's signature, and the certificate of service."""
-    out, on = [], False
+    out, on, homes = [], False, set()
     for n, (how, runs, page) in enumerate(items):
         t = text(runs)
         if n > 3 and re.match(r'(?:CERTIFICATE OF (?:SERVICE|MAILING)\b|A copy of the foregoing\b|On this (?:date|day) mailed)', t, re.I):
@@ -344,7 +391,8 @@ def discreet(items):
             on = True
         elif on and (len(t) > 260 and not ADDRESS.search(t) or t.isupper() and re.match(r'ISSUE|FINDING|WITNESS|EXHIBIT|STATUTE|PROCEDUR|PRELIM|BACKGROUND|DECISION|ORDER|NOTICE|STATEMENT|APPLICABLE|BURDEN', t)):
             on = False
-        if on or ADDRESS.search(t) and re.search(r'\bPETITIONER\b|\b[Pp]ro [Ss]e\b|PRO SE', t):
+        block = (n < 14 or n > len(items) - 9) and len(t) < 260 and re.search(ZIP + '|' + PHONE, t) and not re.search(r'\b(?:is|was|were|are|has|had|be|that|which|at)\b', t)
+        if on or block or ADDRESS.search(t) and re.search(r'\bPETITIONER\b|\b[Pp]ro [Ss]e\b|PRO SE', t):
             s = re.sub(r'(?:\s*,)+(?=\s*(?:[,.]|$))', '', squash(ADDRESS.sub(' ', t))).strip(' ,;')
             s = re.sub(r'\s+(?=[,.](?:\s|$))', '', s)
             if LONE.match(s) or not s:
@@ -355,12 +403,17 @@ def discreet(items):
             s = re.sub(r'[\w.+-]+@[\w.-]+\w', '[e-mail address left out]', t)
             if LONE.match(s):   # the end of a sentence like "mailed to the petitioner at", set on its own line
                 continue
-            s = ' '.join(x if BUSINESS.search(x) else HOME.sub(lambda m: m.group() if OFFICE.search(m.group()) else m.group(1) + '[address left out]', x) for x in re.split(r'(?<=[a-z0-9)]\.) (?=[A-Z])', s))
+            s = quiet(s, homes)
             runs = [(s, False)] if s != t else runs
         if t.endswith('Administrative Law Judge') and len(t) < 90:   # the initials an electronic signature prints before the judge's name
             m = re.match(r'[A-Z]{1,3} (?=(?:The Honorable )?[A-Z][a-z]+ )', t)
             runs = cut(runs, m.end()) if m and not re.match('IT|SO|THE|NO|IN|A |DS ?$', t) else runs
         out.append([how, runs, page])
+    for x in out if homes else []:      # a home named once is left out everywhere
+        t = text(x[1])
+        s = re.sub('|'.join(re.escape(h) for h in sorted(homes, key=len, reverse=True)), '[address left out]', t)
+        if s != t:
+            x[1] = [(s, False)]
     return out
 
 
@@ -443,6 +496,10 @@ def one(r):
     except Exception as e:
         print('cannot read', r['id'], type(e).__name__, str(e)[:100], flush=True)
         return r['id'], None
+    for n, x in enumerate(notes):
+        t = text(x)
+        s = quiet(re.sub(PHONE + r'|[\w.+-]+@[\w.-]+\w', '[left out]', t), set())
+        notes[n] = x if s == t else [(s, False)]
     return r['id'], (items, notes, issue, old or bool(scanned)) if sum(len(text(i[1])) for i in items) > 400 else None
 
 
@@ -496,18 +553,27 @@ def main():
 
 
 def scan():
-    """Lists decisions whose built text may still hold a private address: numbers and places only, never the words, since the job's log is public."""
-    street, near_home = re.compile(STREET), re.compile(r'\b(?:mail|resid|sent|serv|addressed|home|lives?\b|living)', re.I)
+    """Lists decisions whose built text may still hold a private address: numbers and places only, never the words, since the job's log is public.
+    Stops the job when a decision not yet read by a person is among them."""
+    street = re.compile(STREET)
     found, folder = [], os.path.join(OUT, 'tx')
     for f in sorted(os.listdir(folder)):
         with open(os.path.join(folder, f), encoding='utf-8') as h:
             paras = [''.join(x if isinstance(x, str) else str(x[-1]) for x in p[1]) for p in json.load(h)['p']]
         for i, x in enumerate(paras):
             for m in street.finditer(x):
-                if i < 14 or i > len(paras) - 7 or near_home.search(x[max(0, m.start() - 120):m.start()]):
-                    found.append(f'{f[:-5]}:{i}{"" if OFFICE.search(x) or BUSINESS.search(x) else "*"}')
-    print(len(found), 'places to look at in', len({x.split(':')[0] for x in found}), 'decisions; * means no office or business is named there')
+                around = re.sub(STREET, ' ', x[max(0, m.start() - 130):m.start()] + ' | ' + x[m.end():m.end() + 60])
+                if re.search('Mail Service|New Hope Church', m.group()) or NOT_HOUSE.search(m.group()) or re.search(r'L\. Ed|St\. Mary', m.group()) or OFFICE.search(around):
+                    continue
+                if not PUBLIC.search(around):
+                    found.append(f'{f[:-5]}:{i}')
+    print(len(found), 'places to look at in', len({x.split(':')[0] for x in found}), 'decisions: an address with no office or business named beside it')
     print(' '.join(found))
+    with open(os.path.join(ROOT, 'scripts', 'nc_oah_checked.txt'), encoding='utf-8') as h:
+        fine = {x.strip() for x in h if x.strip() and x[0] != '#'}
+    new = sorted({x.split(':')[0] for x in found} - fine)
+    if new:
+        raise SystemExit('not uploading: read these decisions, mend quiet() or add them to scripts/nc_oah_checked.txt: ' + ' '.join(new))
 
 
 if __name__ == '__main__':
