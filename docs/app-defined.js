@@ -33,11 +33,35 @@
     const rx = new RegExp(`([“"‘]\\s?)(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+')}\\w{0,2})(?![\\w])`, 'i'), m = rx.exec(s);
     return m ? `${esc(s.slice(0, m.index) + m[1])}<b>${esc(m[2])}</b>${esc(s.slice(m.index + m[0].length))}` : esc(s);
   }
-  function row(r, w) {
+  /* Opinions often repeat one definition. alike(rows, w) -> [[row, others that say the same], ...]: the words of the definition itself, without
+     "is defined as", section numbers and the word being defined, are nearly the same, and both or neither are negative ("does not mean"). */
+  const PLAIN = new Set('a an the of or and to in is as that by for with on be it its are was which this also have has we our court courts supreme congress statute statutes statutory act section sections title usc id see eg quoting citing internal quotation marks omitted alteration term terms word words phrase define defined defines defining definition mean means meant meaning include includes including refer refers ie under relevant part context used'.split(' '));
+  function gist(text, w) {
+    const own = new Set(w.split(/\W+/)), all = text.toLowerCase().replace(/[’']s\b/g, '').replace(/[[\]’'‘]/g, '').replace(/\b\d+ (?:u\.s\.c\.|u\.s\.|f\.\S*).*?(?=[“”"]|$)/g, ' ').match(/[a-z]+/g) || [];
+    return { no: all.some(x => x === 'not' || x === 'neither' || x === 'cannot'), set: new Set(all.filter(x => x.length > 1 && !PLAIN.has(x) && !own.has(x))) };
+  }
+  function alike(R, w) {
+    const out = [];
+    for (const r of R) {
+      const g = gist(r[4], w);
+      const at = g.set.size < 3 ? null : out.find(([, , h]) => {
+        if (h.no !== g.no || h.set.size < 3) return false;
+        let n = 0; for (const x of g.set) if (h.set.has(x)) n++;
+        const small = Math.min(g.set.size, h.set.size), all = g.set.size + h.set.size - n;
+        return n / all >= 0.7 || small >= 6 && n / small >= 0.9 && n / all >= 0.5;
+      });
+      if (at) at[1].push(r); else out.push([r, [], g]);
+    }
+    return out.sort((a, b) => b[1].length - a[1].length);       // the most repeated first, else in the order given
+  }
+  const same = L => L.length ? `<details class="dw-same"><summary>The same definition in ${L.length === 1 ? 'another decision' : fmt(L.length) + ' other decisions'}</summary><ul>${L.map(([id, name, year, cite, , page]) => {
+    const court = courtOf(id), link = `#/${court ? 'circuit' : 'case'}/${id}`;
+    return `<li><a href="${esc(link)}${page ? `?tab=opinion&pg=${page}` : ''}">${esc(name)}</a> <span class="m">${[cite, court, year].filter(Boolean).map(x => esc(x)).join(' · ')}</span></li>`; }).join('')}</ul></details>` : '';
+  function row(r, w, others) {
     const [id, name, year, cite, text, page, op, vol] = r, court = courtOf(id), link = `#/${court ? 'circuit' : 'case'}/${id}`;
     return `<li><a class="t" href="${esc(link)}">${esc(name)}</a>
       <div class="m">${[cite, court, year].filter(Boolean).map(x => esc(x)).join(' · ')}${FROM[op] ? ` · <b>${FROM[op]}</b>` : ''}</div>
-      <p class="fap-pt">${mark(text, w)}${page ? ` <a class="usc-pg" href="${esc(link)}?tab=opinion&pg=${page}">${vol ? esc(vol) + ' at' : 'page'} ${page}</a>` : ''}</p></li>`;
+      <p class="fap-pt">${mark(text, w)}${page ? ` <a class="usc-pg" href="${esc(link)}?tab=opinion&pg=${page}">${vol ? esc(vol) + ' at' : 'page'} ${page}</a>` : ''}</p>${others ? same(others) : ''}</li>`;
   }
 
   function view(params) {
@@ -74,7 +98,11 @@
         <a class="chip" href="${esc(hashFor('search', { type: 'mention', q: `"${w || asked}"` }))}">“${esc(w || asked)}” in opinions</a><a class="chip" href="${esc(hashFor('words', { q: w || asked }))}">Founding-era uses</a><a class="chip" href="${esc(hashFor('code', { q: w || asked }))}">U.S. Code</a></div></div>`;
       if (!w) { out.innerHTML = `<p>No opinion here defines “${esc(asked)}” in so many words.</p>${also}`; return; }
       const nSc = D.sc.at.get(w) || 0, nCir = D.cir.at.get(w) || 0, sections = [];
-      const part = (head, R, n, unit) => R.length && sections.push([R, `<section><h2 class="dw-w">${head} <small>${fmt(n)} ${unit}${n === 1 ? '' : 's'}</small></h2><ol class="fap-list">${R.slice(0, PAGE).map(r => row(r, w)).join('')}</ol>${R.length > PAGE ? `<button type="button" class="btn btn-ghost">Show ${R.length < n && unit === 'decision' ? 'the' : 'all'} ${fmt(R.length)}${R.length < n && unit === 'decision' ? ' most cited' : ''}</button>` : ''}</section>`]);
+      const part = (head, R, n, unit) => {
+        if (!R.length) return;
+        const L = alike(R, w), some = R.length < n && unit === 'decision';
+        sections.push([L, `<section><h2 class="dw-w">${head} <small>${fmt(n)} ${unit}${n === 1 ? '' : 's'}</small></h2><ol class="fap-list">${L.slice(0, PAGE).map(x => row(x[0], w, x[1])).join('')}</ol>${L.length > PAGE ? `<button type="button" class="btn btn-ghost">Show ${some ? 'the' : 'all'} ${fmt(L.length)}${some ? ' most cited' : ''}</button>` : ''}</section>`]);
+      };
       return Promise.all([nSc ? rowsOf(w) : [], nCir ? appealsOf(w).catch(() => null) : []]).then(([S, A]) => {
         if (!out.isConnected) return;
         part('Supreme Court', S, nSc, 'case');
@@ -82,7 +110,7 @@
         out.innerHTML = `<h2 class="dw-word">“${esc(w)}”</h2>${sections.map(x => x[1]).join('')}${A ? '' : '<p>The appeals courts’ definitions could not load. Try again in a moment.</p>'}${also}`;
         out.querySelectorAll('section').forEach((el, i) => {
           const b = el.querySelector('button');
-          if (b) b.onclick = () => { el.querySelector('ol').innerHTML = sections[i][0].map(r => row(r, w)).join(''); b.remove(); };
+          if (b) b.onclick = () => { el.querySelector('ol').innerHTML = sections[i][0].map(x => row(x[0], w, x[1])).join(''); b.remove(); };
         });
       });
     }).catch(() => { if (out.isConnected) out.innerHTML = '<p>The word list could not load. Try again in a moment.</p>'; });
@@ -137,5 +165,5 @@
       el.hidden = false;
     }).catch(() => {});
   }
-  window.LexDefined = { mount, view, box, quotes, _ask: ASK };
+  window.LexDefined = { mount, view, box, quotes, _ask: ASK, _alike: alike };
 })();

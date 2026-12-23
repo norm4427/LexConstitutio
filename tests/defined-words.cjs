@@ -41,5 +41,10 @@ for (let k = 0; k < 128; k++) {
   }
 }
 if (own !== window.DEFINED_CIR_IX.n) { bad++; console.log(`  ${own} definitions by decision, the index says ${window.DEFINED_CIR_IX.n}`); }
+// one definition repeated is one entry; its negative and another definition stay apart
+const say = t => ['x', 'A v. B', 2000, '', t, 0, 'm'];
+const G = window.LexDefined._alike([say('“Alien” means any person who is not a citizen or national of the United States.'), say('“Seizure” is meaningful interference with property.'),
+  say('Congress defined “alien” as “any person not a citizen or national of the United States.” § 1101(a)(3).'), say('“Alien” means any person who is a citizen or national of the United States.')], 'alien');
+if (G.length !== 3 || G[0][1].length !== 1 || !/^“Alien” means any person who is not/.test(G[0][0][4])) { bad++; console.log('  repeated definitions are not grouped'); }
 console.log(`defined words: ${window.DEFINED.t.length} words, ${n} definitions; ${window.DEFINED_CIR_IX.t.length} words in the courts of appeals${bad ? `; ${bad} problems` : ''}`);
 process.exit(bad ? 1 : 0);
