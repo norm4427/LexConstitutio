@@ -153,4 +153,4 @@ appeals, hearings for the bills section)
 67. SHIPPED Dec 23: justice pages 2.0 MB to 0.75 MB (docs/data/justice-cases/) and split pages 1.4 to 0.85 MB.
 68. SHIPPED Dec 23: the article writer's search shows how courts define the word searched for, and inserts a definition as a quotation with its footnote.
 70. SHIPPED Dec 23: 1,458 decisions that are not appeals decisions (almost all from the federal district court in Washington, 2012 to 2019) left the courts of appeals lists, counts, citing lists and search, and 84 filed under the wrong circuit or twice were put right (scripts/fix_circuit_courts.py, data/circuit_fixes.json; the same rules now run in build_circuits.py --index). Left over: the Code's citing lists on R2 (build_usc_cites.py, PC only) still hold them; the page labels them D.D.C.
-69. NEXT: the words each appeals decision defines, on its own page.
+69. SHIPPED Dec 23: an appeals decision's page lists the words it defines, with the sentence and page (site-data/defined-by).

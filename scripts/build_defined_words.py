@@ -19,6 +19,7 @@ The courts of appeals:
     python scripts/build_defined_words.py --circuits-write   from that file (the artifact):
 docs/data/defined/cir.js           window.DEFINED_CIR_IX = {n, c, t: [[word, decisions], ...]}
 docs/data/defined/usc.js           window.DEFINED_USC = {"18/924": [[word, decisions], ...]}: the Code sections the definitions of either court cite
+site-data/defined-by/<0-127>.js    window.DEFINED_BY[n] = {"<court>/<year>/<id>": [[word, sentence, page or 0, opinion], ...]}, for the decision's own page (shard() % 128)
 site-data/defined-cir/<ab>.js      window.DEFINED_CIR["ab"] = {word: [["<court>/<year>/<id>", name, year, cite, sentence, page or 0, opinion], ...]},
                                    by the word's first two letters; the most-cited decisions first, at most 40 a word
 Opinion letters: m the Court's, c a concurrence, d a dissent, x partly each. The Court's opinions and the most-cited decisions come
@@ -122,9 +123,15 @@ OWN = re.compile(r'(?:co-)?(?:plaintiffs?|defendants?|appell(?:ants?|ees?)|petit
 USC = re.compile(r'\b(\d{1,2}) U\. ?S\. ?C\.(?:A\.)? ?(?:§+|[Ss]ections?|[Ss]ec\.)? ?(\d+[a-z]{0,4}(?:[-–]\d+[a-z]{0,2})?)')
 
 
+# a sentence that begins with the tail of a citation ("Op. 27, but the Court ...") or names a part of the record ("“App. Dkt.” refers to")
+TAIL = re.compile(r'\W*(?:Op|P|T|L\.J|Trans|App|STAT|J\.A|Br|Tr|Dkt|S\. ?C|S\.C\.Code|Reg|Rev|Supp)\.? ?(?:at |§+ ?|Dkt|-|"|”)? ?(?:\d|”|"|-|\.)')
+
+
 def fit(r):
     """an appeals court's sentence worth keeping: not a name for a party or the record, an abbreviation, or a slip opinion with its line numbers in the text"""
     w, s = r[2], r[4]
+    if TAIL.match(s):
+        return False
     if OWN.fullmatch(w) or re.search(r'(?:^| )\d+ ', w) or CIR_OFF.search(s) or len(re.findall(r'(?<!section)(?<!Section)(?<!Rule)(?<!Title)(?<!§)\b[a-z]+ \d{1,2} [a-z]+', s)) > 1:
         return False
     m = re.search(re.escape(w), s, re.I)
@@ -213,6 +220,15 @@ def write_circuits():
         os.remove(f)
     for k, D in shards.items():
         open(f'{out}/{k}.js', 'w', encoding='utf-8', newline='\n').write(f'window.DEFINED_CIR=window.DEFINED_CIR||{{}};window.DEFINED_CIR["{k}"]={dump(D)};\n')
+    from build_parentheticals import shard
+    own = collections.defaultdict(dict)     # the same by decision, for its own page
+    for w in sorted(by):
+        for cid, rs in by[w].items():
+            r = min(rs, key=lambda r: ('mxcd'.index(r[1]), r[3] == 1))
+            own[shard(cid) % 128].setdefault(cid, []).append([w, r[4], int(r[5]) if str(r[5]).isdigit() else 0, r[1]])
+    os.makedirs('site-data/defined-by', exist_ok=True)
+    for k in range(128):
+        open(f'site-data/defined-by/{k}.js', 'w', encoding='utf-8', newline='\n').write(f'window.DEFINED_BY=window.DEFINED_BY||{{}};window.DEFINED_BY[{k}]={dump(own[k])};\n')
     open(OUT + '/cir.js', 'w', encoding='utf-8', newline='\n').write('window.DEFINED_CIR_IX=' + dump({'n': total, 'c': len(cases), 't': terms}) + ';\n')
     open(OUT + '/usc.js', 'w', encoding='utf-8', newline='\n').write('window.DEFINED_USC=' + dump(SEC) + ';\n')
     print(f'{len(SEC)} Code sections named in a definition')
