@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/IV-14"]=[["1424945","1998-11-23","In Re Request of the Governor for an Advisory Opinion","722 A.2d 307",1,1,4,"In that opinion, the Justices expressly did not express a view on Del. Const, art. IV, § 14."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/IV-14"]=[["1424945","1998-11-23","In re Request of the Governor for an Advisory Opinion","722 A.2d 307",1,1,4,"In that opinion, the Justices expressly did not express a view on Del. Const, art. IV, § 14."]];

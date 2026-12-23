@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/I-24"]=[["4181974","1918-05-22","Ex Parte Hollingsworth","83 Tex. Crim. 400",1,4,5,"This would be violative of article 1, section 24, of the State Constitution known as the Bill of Eights.","txcr"]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/I-24"]=[["4181974","1918-05-22","Ex parte Hollingsworth","83 Tex. Crim. 400",1,4,5,"This would be violative of article 1, section 24, of the State Constitution known as the Bill of Eights.","txcr"]];

@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/III-9"]=[["2188935","1991-07-26","State Ex Rel. Spire v. Conway","238 Neb. 766",2,1,17,"The first is article II set out above. The other two are Neb. Const. art. III, § 9, and art. IV, § 2."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/III-9"]=[["2188935","1991-07-26","State ex rel. Spire v. Conway","238 Neb. 766",2,1,17,"The first is article II set out above. The other two are Neb. Const. art. III, § 9, and art. IV, § 2."]];

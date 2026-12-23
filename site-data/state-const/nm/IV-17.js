@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/IV-17"]=[["1161041","1998-05-29","State Ex Rel. Taylor v. Johnson","1998-NMSC-015",1,1,22,"Only a simple majority is required to pass a bill through both legislative chambers. NM Const, art. IV, § 17."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/IV-17"]=[["1161041","1998-05-29","State ex rel. Taylor v. Johnson","1998-NMSC-015",1,1,22,"Only a simple majority is required to pass a bill through both legislative chambers. NM Const, art. IV, § 17."]];

@@ -957,9 +957,11 @@ def do_shards(root, workers, force, limit=None):
 # ---------------------------------------------------------------- index
 
 def short_name(n):
+    from case_names import tidy
     n = re.sub(r'\s+', ' ', n or '').strip()
     n = n.replace('United States of America', 'United States')
     n = re.sub(r',? et al\.?', '', n)
+    n = tidy(n)
     if len(n) > 80:
         n = n[:80].rsplit(' ', 1)[0].rstrip(' ,;') + '…'
     return n

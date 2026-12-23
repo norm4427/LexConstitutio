@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/III-13"]=[["2385217","1996-08-30","State Ex Rel. Angelini v. Hardberger","932 S.W.2d 489",1,1,3,"CONST. art. III, § 13; art. IV, § 12(a), and as our neighboring state has indeed done for judges."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/III-13"]=[["2385217","1996-08-30","State ex rel. Angelini v. Hardberger","932 S.W.2d 489",1,1,3,"CONST. art. III, § 13; art. IV, § 12(a), and as our neighboring state has indeed done for judges."]];

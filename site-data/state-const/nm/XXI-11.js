@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XXI-11"]=[["891708","2011-01-24","State Ex Rel. King v. Lyons","2011-NMSC-004",2,1,7,"New Mexico voters twice rejected the amendment before they approved it in 1932. See N.M. Const. art. XXI, § 11."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XXI-11"]=[["891708","2011-01-24","State ex rel. King v. Lyons","2011-NMSC-004",2,1,7,"New Mexico voters twice rejected the amendment before they approved it in 1932. See N.M. Const. art. XXI, § 11."]];

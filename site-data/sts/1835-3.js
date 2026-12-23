@@ -1,1 +1,1 @@
-window.STS=Object.assign(window.STS||{},{"scdb/1835-028":[1,{"Nebraska":[1,{"1950":1},[["ne",1956,"2180315","State Ex Rel. Beck v. Associates Discount Corp.","162 Neb. 683",26]]]}]});
+window.STS=Object.assign(window.STS||{},{"scdb/1835-028":[1,{"Nebraska":[1,{"1950":1},[["ne",1956,"2180315","State ex rel. Beck v. Associates Discount Corp.","162 Neb. 683",26]]]}]});

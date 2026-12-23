@@ -1,1 +1,1 @@
-window.STS=Object.assign(window.STS||{},{"scdb/1861-028":[2,{"West Virginia":[1,{"1900":1},[["wv",1907,"8213461","State v. Harden","62 W. Va. 313",96]]],"Florida":[1,{"1940":1},[["fl",1940,"3394109","In Re: Petition of Fla. State Bar Ass'n.","145 Fla. 223",6]]]}]});
+window.STS=Object.assign(window.STS||{},{"scdb/1861-028":[2,{"West Virginia":[1,{"1900":1},[["wv",1907,"8213461","State v. Harden","62 W. Va. 313",96]]],"Florida":[1,{"1940":1},[["fl",1940,"3394109","In re: Petition of Fla. State Bar Ass'n.","145 Fla. 223",6]]]}]});

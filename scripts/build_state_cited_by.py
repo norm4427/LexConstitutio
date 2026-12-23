@@ -16,7 +16,7 @@ import argparse, collections, glob, gzip, json, multiprocessing, os, re, shutil,
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_state_cases as S  # noqa: E402
-from state_names import Names  # noqa: E402
+from case_names import Names  # noqa: E402
 from build_state_cite_index import OUT as CITES, bucket, table  # noqa: E402
 
 XC = os.path.join(S.ROOT, 'xc')

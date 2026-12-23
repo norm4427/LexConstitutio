@@ -166,7 +166,7 @@ appeals, hearings for the bills section)
 79. SHIPPED Dec 23: "Cited by" on state decisions from every other court (scripts/build_state_cited_by.py, workflow state-cited.yml, lists on R2 under state/cited/).
 80. SHIPPED Dec 23: Supreme Court case pages list the state decisions citing them (1.16 million citations of 18,231 cases), by state and decade (scripts/build_state_sc_cites.py).
 81. SHIPPED Dec 23: clause pages of the Annotated Constitution list the state decisions filed under the clause, leading ones first, by state and decade.
-82. SHIPPED Dec 23: 11,870 state case names out of capitals (scripts/state_names.py); clause pages keep one section order (LexCore.clauseSection); Words defined
+82. SHIPPED Dec 23: 11,870 state case names out of capitals (scripts/case_names.py); clause pages keep one section order (LexCore.clauseSection); Words defined
    groups decisions that repeat a definition; nothing on the site is printed smaller than 11px.
 83. NEXT: a question that names a state also gets that state's decisions in the research assistant (statesFor in docs/app-assistant.js, ready in
    /mnt/project-files/work/stateui.patch; ships with #76).
