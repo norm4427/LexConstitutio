@@ -74,7 +74,7 @@
       const e = window.CIRCUIT_IX[key].find(x => String(x.i) === id);
       if (!e) throw new Error('Missing decision');
       el.innerHTML = `<div class="cmp-case">
-        <p>${esc([fmtDate(e.d), e.c || (e.no && 'No. ' + e.no)].filter(Boolean).join(' · '))}</p>
+        <p>${esc([fmtDate(e.d), e.c || (e.no && (/^[A-Za-z]/.test(e.no) ? '' : 'No. ') + e.no)].filter(Boolean).join(' · '))}</p>
         <h3><a href="#/${path}">${esc(e.n)}</a></h3>
         <a href="#/${path}?tab=opinion">Full opinion</a> · <a href="#/${path}">Case details</a>
         ${e.u && /^https?:\/\//.test(e.u) ? ` · <a href="${esc(e.u)}" target="_blank" rel="noopener">Court’s copy ↗</a>` : ''}

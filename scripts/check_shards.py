@@ -57,6 +57,7 @@ def collections():
         ('citator', 'Later decisions citing each case', 'citator', years('citator-index.js'), None),
         ('headnotes', 'Headnotes', 'headnotes', years('headnotes-index.js'), None),
         ('circuit-index', 'Courts of appeals decisions, by court and year', 'circuit-index', sorted(os.listdir(os.path.join(DATA, 'circuit-index'))), n['circuit']),
+        ('ddc', 'Federal district court decisions, District of Columbia', 'ddc', sorted(os.listdir(os.path.join(DATA, 'ddc'))), None),
         ('precedents', 'Precedents', 'precedents', years('precedents-index.js'), None),
         ('summaries', 'Case summaries', 'summaries', years('summaries-index.js'), None),
         ('aibriefs', 'AI-generated briefs', 'aibriefs', years('aibriefs-index.js'), None),
