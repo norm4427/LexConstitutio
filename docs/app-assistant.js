@@ -641,12 +641,13 @@
     if (q === statesQ) return statesP;
     statesQ = q;
     const words = stateWords(q, st);
-    return statesP = !words ? Promise.resolve('') : window.LexCore.loadScriptOnce('app-state-survey.js').then(() => window.LexSurvey.inState(st, words)).then(({ list, typed }) => {
+    const cons = !words ? '' : window.LexCore.loadScriptOnce('app-const-search.js').then(() => window.LexConst.inState(st, words)).catch(() => '');
+    return statesP = Promise.all([cons, !words ? Promise.resolve('') : window.LexCore.loadScriptOnce('app-state-survey.js').then(() => window.LexSurvey.inState(st, words)).then(({ list, typed }) => {
       if (!list.length) return '';
       return `<section class="ra-states" aria-label="State court decisions"><h2>${esc(st)} decisions</h2><ol class="ra-list">${list.map(x => `<li class="ra-item"><div class="ra-body">
         <h3><a href="${esc(x.href)}">${esc(x.title)}</a></h3><div class="ra-k"><span>${esc(x.meta)}</span></div><p class="ra-snip">${x.snip}</p></div></li>`).join('')}</ol>
         <p><a class="link-arrow" href="${esc(window.LexCore.hashFor('search', { type: 'stateop', q: typed, st }))}">Search the text of ${esc(st)} decisions →</a> <a class="link-arrow" href="${esc(window.LexCore.hashFor('search', { type: 'stateop', by: 'state', q: words }))}">Compare every state →</a></p></section>`;
-    }).catch(() => '');
+    }).catch(() => '')]).then(x => x.join(''));
   }
   const citedFor = q => {
     if (q !== pointsQ) { pointsQ = q; pointsP = Promise.all([lone(q) || !window.LexPlain ? '' : window.LexPlain.issueBox(q), window.LexCore.loadScriptOnce('app-defined.js').then(() => window.LexDefined.box(q)).catch(() => ''), window.LexCore.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q, { loose: !lone(q) && !topic(q) })).catch(() => '')]).then(x => x.filter(Boolean).join('')); }

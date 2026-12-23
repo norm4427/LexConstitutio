@@ -806,14 +806,16 @@
       shards: terms => Promise.all(need(terms.map(t => fnv(t) % M.shards), P).map(n => ld('p-' + n))),
       docs: ds => Promise.all(need(ds.map(d => Math.floor(d / M.block)), D).map(b => ld('d-' + b))),
       row(d) { const b = window[D] && window[D][Math.floor(d / M.block)]; return b ? b[d % M.block] : null; },
-      /* The ranked rows for a query, a batch at a time. range: [first, end) limits the rows; item(c) shapes a result. */
-      async search(q, range, limit, item) {
+      /* The ranked rows for a query, a batch at a time. range: [first, end) limits the rows; item(c) shapes a result;
+         pick(rows) keeps some of them before any is loaded. */
+      async search(q, range, limit, item, pick) {
         const Q = parse(q);
         if (!Q.words.length) return { list: [], total: 0 };
         await X.shards(Q.words.concat(Q.bis));
         const R = rank(Q, X);
         if (!R.list.length || R.W.every(x => x.none)) return { list: [], total: 0 };
-        const all = range ? R.list.filter(c => c.d >= range[0] && c.d < range[1]) : R.list;
+        let all = range ? R.list.filter(c => c.d >= range[0] && c.d < range[1]) : R.list;
+        if (pick) all = pick(all);
         let cursor = 0, queue = [];
         async function next() {
           if (queue.length) return queue.splice(0, limit);
@@ -982,10 +984,23 @@
     return { list, words: R.words || [], total: R.total };
   }
 
+  /* ------------------------------------------------------------ state constitutions */
+  // Pieces of the sections of the 50 constitutions (scripts/build_const_search.py), stemmed as above. opt.st: one state's; otherwise
+  // the best opt.each pieces of every state, chosen before their text is loaded.
+  const CX = smallIndex({ meta: 'const-search-meta', global: 'CONST_SEARCH_META', P: 'SC_P', D: 'SC_D', dir: () => core().bulkUrl('const-search/') });
+  async function constSearch(q, opt = {}) {
+    const M = await CX.ensure(), spans = Object.values(M.states), n = new Map();
+    const pick = L => L.filter(c => { const s = spans.findIndex(x => c.d < x[1]), k = n.get(s) || 0; n.set(s, k + 1); return k < (opt.each || 2); });
+    const R = await CX.search(tokenize(q).map(stem).join(' '), opt.st ? M.states[opt.st] : null, opt.st ? 60 : 200,
+      c => ({ text: c.row[0], label: c.row[1], st: c.row[2], key: c.row[3], head: c.row[5], n: c.row[6], cov: c.cov }), opt.st ? null : pick);
+    return { list: R.list, words: R.words || [] };
+  }
+
   // engine: for other indexes in the same format (app-admin-search.js)
   window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, parse, list: MAIN.list, load: MAIN.load, recent: MAIN.recent, get FT() { return MAIN.FT; }, _debug: { T, units: MAIN.units, get FT() { return MAIN.FT; }, list: MAIN.list, get UC() { return UX.FT; }, ulist: UX.list },
     state: { types, search: STATE.search, bool: STATE.bool, phrases: STATE.phrases, snippets: STATE.snippets, ensure: STATE.ensure, parse: STATE.parse, list: STATE.list, load: STATE.load, recent: STATE.recent, get FT() { return STATE.FT; } },
     points: { search: pointSearch, stem, ensure: PX.ensure },
+    consts: { search: constSearch, ensure: CX.ensure },
     code: { search: codeSearch, snippets: codeSnippets, ensure: UX.ensure },
     art: { search: artSearch, snippets: artSnippets, ensure: AX.ensure } };
 })();
