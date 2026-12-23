@@ -1,18 +1,13 @@
-# Copies the folders of site-data/, and those of docs/data/ that LC_STORED in docs/index.html names, to Cloudflare R2 after every push to main (scripts/r2_site_data.py uploads only what
-# changed, so most runs upload nothing and take under a minute). No path filter: GitHub checks only the first 3,000
+# Copies the folders of site-data/, and those of docs/data/ that LC_STORED in docs/index.html names, to Cloudflare R2
+# after every push to main (scripts/r2_site_data.py uploads only what changed, so most runs upload nothing and take under a minute). No path filter: GitHub checks only the first 3,000
 # changed files against one, and an article rebuild changes more than 7,000, so the upload was skipped.
 # Uses the repository secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT. Can also be run by hand.
 name: Site data to R2
 on:
   push:
     branches: [main]
-<<<<<<< HEAD
   workflow_run:   # a commit made by another workflow does not start a push workflow
     workflows: [Circuit courts refresh, Supreme Court refresh, Agency guidance, State regulations, Opinion-text index]
-=======
-  workflow_run:                          # its commits start no push workflow (new opinions on orders, site-data/rulings)
-    workflows: [Supreme Court refresh]
->>>>>>> 54a8e0cbe5c3c6ea2b6588b40cf9ba5726b142c1
     types: [completed]
   workflow_dispatch:
 permissions:
