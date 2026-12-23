@@ -1,5 +1,15 @@
 # State court rules from Alabama through Missouri
 
+## Dec 23, 2026 · Massachusetts (blocked, link only)
+
+Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Massachusetts stays link-only.
+
+The adopting body is the Supreme Judicial Court. The official pages I found through search for the Massachusetts Rules of Civil, Criminal and Appellate Procedure, the evidence rules and the Rules of the Supreme Judicial Court are on the state host `mass.gov`: the Trial Court Law Libraries' rule pages (e.g. `www.mass.gov/law-library/massachusetts-supreme-judicial-court-rules`), the SJC rules PDFs (`www.mass.gov/files/...`) and the SJC amendment orders (`www.mass.gov/doc/...`). My first request to that host, `https://www.mass.gov/robots.txt`, returned HTTP 403 Forbidden. One 403 means stop for the state and send that host no further requests; the block was not worked around, and no `mass.gov` page was fetched.
+
+I checked for an official source off `mass.gov`. The Trial Court Law Libraries archive at `archives.lib.state.ma.us` states on its rules pages that it "is not an official source for the rules." `malegislature.gov` publishes the General Laws (statutes), not the SJC's court rules, which are adopted by court order. The other copies found are a commercial publisher (`thomsonreuters.scene7.com`) and law-library research guides, neither official.
+
+Massachusetts remains the directory link already in `data/rules-a-links.json`. No adapter, test or state-materials file is added for MA. Revisit if the Commonwealth posts the adopted rules on an official host that permits automated access.
+
 ## Dec 23, 2026 · Arizona (blocked, link only)
 
 Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Arizona stays link-only.
@@ -58,7 +68,8 @@ The directory in data/rules-a-links.json records verified official publication o
 
 - [California](https://courts.ca.gov/about/terms-use), [Delaware](https://courts.delaware.gov/terms.aspx) and [Hawaii](https://portal.ehawaii.gov/page/terms-of-use/) are link-only because of restrictive or uncertain reuse terms.
 - Alaska rejected the request. Idaho, Louisiana, Michigan, Mississippi and Missouri returned 403. Automated collection stopped there. Connecticut had a TLS handshake failure. Arkansas and Indiana had certificate errors, so links are from public search results only. No certificate checks were disabled.
-- Alabama, Georgia, Maryland and Massachusetts have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Alabama, Georgia, Maryland have directory entries pending further permission and extraction review. Some court pages direct readers to external publishers.
+- Massachusetts stays link-only (Dec 23, 2026 section above).
 - Arizona stays link-only (Dec 23, 2026 section above).
 - Florida stays link-only (Dec 23, 2026 section above).
 - Colorado, Kansas and Kentucky still need a verified public rules index or alternative official source. The reviewed results included amendment notices, explanatory resources and third-party references.
