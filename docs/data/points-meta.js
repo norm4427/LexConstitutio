@@ -1,0 +1,1 @@
+window.POINTS_META={"v":"44d46e5a4a","N":76335,"cases":10250,"avgdl":12.6,"cap":76335,"shards":256,"block":256,"levels":31,"k1":1.2,"b":0.75,"generated":"2026-12-23"};

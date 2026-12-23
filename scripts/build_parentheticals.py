@@ -107,7 +107,7 @@ def tidy(t):
     if '"' in t:                             # straight quotation marks: opening and closing in turn
         n = iter(range(999))
         t = re.sub('"', lambda m: '“”'[next(n) % 2], t)
-    t = re.sub(r"(?<=\w)'(?=\w)|(?<=s)'(?= )", '’', t).replace(' ”', '”').replace('“ ', '“')
+    t = re.sub(r"(?<=\w)'(?=\w)|(?<=s)'(?= )", '’', t).replace(' ”', '”').replace('“ ', '“').replace('`', '‘')
     t = re.sub(r'^(\w+) (?:also|further|instead|likewise|similarly|additionally),? ', r'\1 ', t)
     if not (45 <= len(t) <= LONG) or not OPENS.match(t) or t.count('“') != t.count('”') or t.count('(') != t.count(')') or t.count('[') != t.count(']'):
         return ''
@@ -193,11 +193,17 @@ def one(job):
             good.append((t, by, rank(c[0]) if c else 0, score))
     out = []
     for mem, best in group(good) if good else []:
-        srcs = {r[1]: r for r in sorted(mem, key=lambda r: r[2])}
+        srcs = {}
+        for r in sorted(mem, key=lambda r: (r[2], bool(_G['cites'].get(r[1])))):         # a decision entered twice counts once
+            c = _G['clusters'].get(r[1])
+            srcs[(c[0], c[1][:4], norm(c[3])) if c and c[3] else r[1]] = r
+        srcs = {r[1]: r for r in srcs.values()}
+        named = lambda k: bool((_G['clusters'].get(k) or [''] * 4)[3])  # noqa: E731
+        by = best[1] if best[1] in srcs and named(best[1]) else max(srcs, key=lambda k: (named(k), srcs[k][2]))
         if len(srcs) == 1 and len(rows) > 30 and best[2] < 2:
             continue
-        rest = sorted((k for k in srcs if k != best[1]), key=lambda k: (-srcs[k][2], -int((_G['clusters'].get(k) or ('', '0'))[1][:4] or 0)))
-        out.append([best[0], len(srcs), [source(k) for k in [best[1]] + rest[:3]]])
+        rest = sorted((k for k in srcs if k != by and named(k)), key=lambda k: (-srcs[k][2], -int((_G['clusters'].get(k) or ('', '0'))[1][:4] or 0)))
+        out.append([best[0], len(srcs), [source(k) for k in [by] + rest[:3]]])
         if len(out) == MOST:
             break
     return cid, len(good), out
@@ -210,7 +216,43 @@ def fn_text(o):
 
 def source(k):
     c = _G['clusters'].get(k)
-    return [_G['courts'].get(c[0], c[0]), int(c[1][:4] or 0), c[3], _G['cites'].get(k, ''), _G['link'].get(k, k)] if c else ['', 0, '', '', k]
+    return neat([_G['courts'].get(c[0], c[0]), int(c[1][:4] or 0), c[3], _G['cites'].get(k, ''), _G['link'].get(k, k)]) if c else ['', 0, '', '', k]
+
+
+COURT = {'3rd Cir.': '3d Cir.', 'E.D.N.Y': 'E.D.N.Y.', 'D. Maryland': 'D. Md.', 'D. Minnesota': 'D. Minn.', 'M.D. Penn.': 'M.D. Pa.', 'NY': 'N.Y.', 'S.D.W. Va': 'S.D.W. Va.',
+         'Bankr. S.D. Florida': 'Bankr. S.D. Fla.', 'Bankr.D. Colo.': 'Bankr. D. Colo.', 'Bankr. M.D. Penn.': 'Bankr. M.D. Pa.', 'Ct. Intl. Trade': 'Ct. Int’l Trade',
+         'Board of Vet. App.': 'Bd. Vet. App.', 'Sup. Ct. R.I.': 'R.I. Super. Ct.', 'Me. Super. Ct': 'Me. Super. Ct.'}
+SMALL = {'of', 'the', 'and', 'for', 'in', 'on', 'ex', 'rel.', 'v.', 'et', 'al.', 'a', 'an', 'to', 'by'}
+
+
+INITIALS = set('NLRB SEC FTC EEOC INS IRS FBI FCC FERC EPA ACLU NAACP AFSCME AFL CIO AFL-CIO UAW IBM CSX FDIC OSHA BNSF CBS NBC ABC USA HUD FDA FAA NCAA LLC LLP PLLC FMC GMAC CVS UPS AT&T USPS PETA'.split())
+
+
+def quiet(side):
+    """A party's name written all in capitals, in ordinary ones."""
+    ws = side.split()
+    loud = [w for w in ws if w.isupper() and len(re.sub('[^A-Z]', '', w)) > 3 and w.strip('.,') not in INITIALS]
+    if not loud:
+        return side
+    out = [w if w.strip('.,') in INITIALS or not w.isupper() or len(w.strip('.,')) < 3 and w.lower() not in SMALL else w.lower() if i and w.lower() in SMALL
+           else re.sub(r'[A-Z]+', lambda m: m.group(0).capitalize(), re.sub(r"(?<=[A-Z]{2})['’]S\b", '’s', w)) for i, w in enumerate(ws)]
+    return re.sub(r'\bMc([a-z])', lambda m: 'Mc' + m.group(1).upper(), ' '.join(out))
+
+
+def neat(row):
+    """[court, year, name, cite, link] with the court as the Bluebook has it and the name short and in ordinary capitals."""
+    court, year, name, cite, to = row
+    court = COURT.get(court, court).strip()
+    if 'F. Supp.' in cite and court.endswith('Cir.'):               # a trial court's decision, filed under its circuit there
+        court = 'D.D.C.' if court == 'D.C. Cir.' else ''
+    sides = name.split(' v. ') if ' v. ' in name else re.split(r' V\. | vs\. | VS\. ', name)
+    name = ' v. '.join(map(quiet, sides))
+    name = re.sub(r'\bEx Rel\b\.?', 'ex rel.', re.sub(r',? et al\.?(?=,| v\.|$)', '', name)).replace(' vs. ', ' v. ').replace(' V. ', ' v. ')
+    name = re.sub(r"(?<=[a-z]['’])N\b", 'n', re.sub(r'(?<=\w )(Of|The|And|For|In|On)(?= )', lambda m: m.group(0).lower(), re.sub(r'^In (?:Re|RE)\b:?', 'In re', name)))
+    name = re.sub(r'(?<= v\. )the(?= )', 'The', name)
+    if len(name) > 60 and ' v. ' in name:                           # the first party on each side, without titles
+        name = ' v. '.join(re.match(r'[^,;]+(?:, (?:Inc|LLC|L\.L\.C|Ltd|Co|Corp|L\.P)\b\.?)?', x.strip() or '?').group(0).strip() for x in name.split(' v. ', 1))
+    return [court, year, name if re.search('[A-Za-z]{2}', name) else '', cite, to]
 
 
 def table(name):
@@ -228,7 +270,7 @@ def load():
     name['scotus'] = 'U.S.'
     _G['courts'] = name
     _G['rank'] = {k: 3 if k == 'scotus' else 2 if j == 'F' else 1 if j == 'S' else 0 for k, j in jur.items()}
-    _G['clusters'] = {r[0]: r[1:] for r in table('clusters')}
+    _G['clusters'] = {r[0]: r[1:4] + ['' if re.match(r'(?:Nos?\. |\d+-)\d', r[4]) else r[4]] for r in table('clusters')}
     cites = collections.defaultdict(list)
     for c, v, rep, pg in table('cites'):
         cites[c].append(f'{v} {rep} {pg}')

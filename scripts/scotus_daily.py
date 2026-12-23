@@ -362,6 +362,20 @@ def run_opinions():
     return digest(OPINDEX) != old
 
 
+RULINGS = 'site-data/rulings'
+
+
+def run_rulings():
+    """New opinions on orders (dissents from denials and the like), from the Court's own list, added to the Shorter rulings page."""
+    if not os.path.exists(RULINGS + '/index.js'):
+        return False
+    r = step('short_rulings_pdf.py', [], '--new')
+    if not r.returncode:
+        r = step('build_short_rulings.py', [RULINGS], '--daily')
+    say('  shorter rulings:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[-1])
+    return bool(run(['git', 'status', '--porcelain', '--', RULINGS]).stdout.strip())
+
+
 # ------------------------------------------------------------------ 5. stamp, fix, commit, push
 changed = [p for p in (DOCKET, SCOTUS) if digest(p) != before[p]]
 fc_changed = run_forecasts()
@@ -373,7 +387,8 @@ if _cg2:
     if DOCKET not in changed:
         changed.append(DOCKET)
 op_changed = run_opinions()
-if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed:
+ru_changed = run_rulings()
+if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed and not ru_changed:
     say('RESULT: no changes; nothing committed')
     finish()
 derived = []
@@ -446,15 +461,15 @@ if st.returncode:   # a list for another page could not be rebuilt: say so, but 
 run([sys.executable, 'scripts/fix_text.py'])
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
 cw_changed = cw_changed and bool(run(['git', 'status', '--porcelain', '--'] + certwatch_files()).stdout.strip())
-if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed:
+if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed and not ru_changed:
     say('RESULT: no changes after fix_text; nothing committed')
     finish()
 if '--no-commit' in sys.argv:
     say('RESULT: built (not committed):', ', '.join(changed))
     finish()
-files = changed + derived + (FORECASTS if fc_changed else []) + ([OPINDEX] if op_changed else []) + ([f for f in emergency_files() if os.path.exists(f)] if em_changed else []) + (certwatch_files() if cw_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
+files = changed + derived + ([RULINGS] if ru_changed else []) + (FORECASTS if fc_changed else []) + ([OPINDEX] if op_changed else []) + ([f for f in emergency_files() if os.path.exists(f)] if em_changed else []) + (certwatch_files() if cw_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
 parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
-        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else []) + (['petitions' ] if cw_changed else []) + (['opinion text'] if op_changed else [])
+        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else []) + (['petitions' ] if cw_changed else []) + (['opinion text'] if op_changed else []) + (['opinions on orders'] if ru_changed else [])
 msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 run(['git', 'add', '--'] + files)
 run(['git', 'commit', '-m', msg, '--'] + files)
