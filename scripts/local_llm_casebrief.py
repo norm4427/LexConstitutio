@@ -17,6 +17,9 @@ Parts: facts, below, question, holding, reason. A sentence whose problem is not 
   python scripts/local_llm_casebrief.py --ids-file ids.json --part 1/4 --model qwen3:8b     every fourth case
   python scripts/local_llm_casebrief.py --check qwen3:8b --model gemma4:26b    second model checks the first one's sentences
   python scripts/local_llm_casebrief.py --show qwen3:8b [--ids a,b]            print the stored briefs
+Tested Dec 22-23, 2026 (data/lab, "Local model lab" on GitHub). Gemma 4 26B was the best of four models. Its briefs were read against the
+opinions: 1 of 16, 3 of 16 and 4 of 16 cases had a clear error as each cause was found and fixed, then 0 of 16 with this version (two loose
+sentences). It guessed who sued whom, so that is never asked. Qwen3.5 9B as second checker caught 2 of 6 real errors: a help, not a guarantee.
 Resumable. data/raw/brief2/PAUSED stops it at the next case. A connection error leaves the case for the next run.
 """
 import csv, difflib, glob, gzip, json, os, re, sys, time, urllib.request
@@ -237,6 +240,8 @@ def rule_problem(part, s, text, rec):
         return 'not a ' + part
     if part == 'below' and re.search(r'(?:brought|appealed|took|carried) .{0,40}to (?:the|this) (?:Supreme )?Court', s):
         return 'who appealed comes from the database'
+    if part == 'below' and re.search(r'(?:reversed|affirmed|vacated) by the Supreme Court|the Supreme Court (?:ultimately|subsequently|later|then)', s):
+        return 'says nothing about the court below'
     if part == 'facts' and re.search(r'\bsued\b|\bsuits?\b|\blawsuit|\b(?:filed|brought|commenced|instituted) (?:an?|the|this|his|her|their|its) ', s):
         return 'who sued whom'        # an appeal opinion often leaves this unsaid, and the model then guesses (4 of 16 test cases)
     if part == 'holding' and n < 10 and re.search(r'(?:affirmed|reversed|vacated|dismissed)\.$', s):

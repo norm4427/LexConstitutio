@@ -2,6 +2,18 @@
 
 Where the work stands. Older entries are in this file's git history; what is left to do is in `ops/Storyboard.txt`.
 
+## Dec 23, 2026 · New method for local-model case briefs and method tags (Claude)
+
+Ready, tested on GitHub's machines, not yet run on the PC (offline to Jack since Dec 22, no date). Nothing is live from it.
+- Model: Gemma 4 26B (`gemma4:26b` in Ollama; most of it sits in system memory, so expect it to be slow: time it first).
+- Briefs: `scripts/local_llm_casebrief.py`. The last version had no clear error in 16 fresh cases (the old briefs: about 12 of 16).
+- Method tags: `scripts/local_llm_methods.py --generate2`. 48 of 51 tags right on hand-labelled passages, 48 of 56 found.
+- When the PC is back and the article summaries are finished: pull the model, time 10 cases, read about 40 briefs and 60 tags against
+  the opinions, then add both jobs to `local_llm_worker.ps1` step 17c in place of the old methods job. Publish only after that check.
+- Test bench: `data/lab/` and `.github/workflows/local-model-lab.yml` (runs when `data/lab/run.json` changes on a claude/ branch).
+- Found on the way: 62 of 763 opinion files in `docs/data/op` have a separate opinion run on inside the one before it;
+  `resplit()` in `local_llm_casebrief.py` finds them.
+
 ## Dec 22, 2026 · Garbled text (Claude)
 
 Opinions, headnotes, summaries, Justice Department opinions, library books and abstracts checked and repaired:
