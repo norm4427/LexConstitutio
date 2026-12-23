@@ -29,7 +29,8 @@ ASIDE = re.compile(r'^(?:On (?:that|the same|[A-Z][a-z]+ \d)|The same day|The ne
 # words of a dissent the source did not split off
 MAJORITY = re.compile(r'\b[Tt]oday,? the Court|\bthe Court(?:’s)? (?:today|now (?:holds|adopts|concludes))|\b[Tt]he majority(?:’s)?\b(?! of)|\bI (?:dissent|disagree|would)\b')
 ANAPHOR = re.compile(r'^(?:This|That|These|Those|It|He|She|They|But|And|Thus|Such|Nor|Indeed|Accordingly|Moreover|However|Rather|Yet|So|Here|In that|In this|Similarly|Again|Second|Third|Finally|Otherwise|The latter|The former)\b')
-DISSENT = re.compile(r'^\W*(?:Mr\. |Chief )?(?:Justice|JUSTICE) [A-Z][\w’]+,? .{0,90}\b(?:dissenting|concurring)', re.S)
+# the heading of a separate opinion ("Justice Kagan, with whom Justice Breyer joins, dissenting."), not a sentence about one
+DISSENT = re.compile(r'^\W*(?:Mr\. |Chief )?(?:Justice|JUSTICE) [A-Z][\w’]+,? (?:with whom .{0,150}?)?(?:concurring|dissenting|dissents)\b(?:[^.,]|, (?:and|concurring|dissenting)\b){0,80}(?:\.|$)', re.S)
 # an opinion that names the section once must return to the issue twice as often
 MIN, SHARE, PER_CASE = 4, 0.45, 3
 
@@ -63,7 +64,7 @@ def sentence_rows(op):
             continue
         for p in o['p']:
             t = p[0]
-            if DISSENT.search(t[:160]):   # a separate opinion the source did not split off
+            if DISSENT.search(t[:300]):   # a separate opinion the source did not split off
                 return out
             for a, b in P.sentences(t):
                 out.append((t[a:b].strip(), P.page_at(p, a, pg)))
@@ -82,10 +83,10 @@ def note(hits, must, bad):
     """The sentence that says most about the issue on its own: a rule, short enough to read, cleanly scanned."""
     best = None
     for s, pg in hits:
-        if not 60 <= len(s) <= 420 or not s[0].isupper() or not must.search(s) or re.search(r'\bI\b(?! ?[,.]? ?[,§])', s) or MAJORITY.search(s) or P.garbled(s) or split_word(s) or bad and bad.search(s):
+        if not 60 <= len(s) <= 420 or not s[0].isupper() or not re.search(r'[.?!][”’"\')\]]*(?: ?\d{1,2})?$', s.strip()) or not must.search(s) or re.search(r'\bI\b(?! ?[,.]? ?[,§])', s) or MAJORITY.search(s) or P.garbled(s) or split_word(s) or bad and bad.search(s):
             continue
         v = 3 * bool(RULE.search(s)) + 2 * bool(re.search(r'§ ?\d', s)) + 3 * bool(re.search(r'\bwe hold\b|\bwe conclude\b', s, re.I)) \
-            - 4 * bool(ASIDE.search(s)) - 3 * bool(ANAPHOR.search(s)) - 5 * bool(P.NOTOWN.search(s)) - s.count('U.S.') - s.count('U. S. ') - len(s) / 250
+            - 4 * bool(ASIDE.search(s)) - 4 * s.rstrip('”’"\')').endswith('?') - 3 * bool(ANAPHOR.search(s)) - 5 * bool(P.NOTOWN.search(s)) - s.count('U.S.') - s.count('U. S. ') - len(s) / 250
         if best is None or v > best[0]:
             best = (v, s, pg)
     return best if best and best[0] > -2 else None

@@ -443,3 +443,181 @@
 ~ flsa collective/retaliat*/willful*/damages/waiv*/settle*
 ~ collective action* wage*/overtime/flsa
 ~ liquidated damages wage*/flsa/overtime
+
+= 28/1331 | The well-pleaded
+~ well-pleaded complaint
+~ well pleaded complaint
+~ arising under jurisdiction
+~ federal question jurisdiction
+= 28/1331 | State-law claims
+~ embedded federal/issue*
+~ state law claim* federal issue*
+~ grable
+= 28/1331 | Complete preemption
+~ complete preempt*
+= 28/1331 | Supplemental
+~ supplemental jurisdiction
+~ pendent jurisdiction/claim*/party
+= 28/1331 | Exclusive
+~ exclusive/concurrent jurisdiction federal/state
+
+= 28/1332 | Complete diversity
+~ complete diversity
+~ diversity jurisdiction
+~ diversity citizenship
+= 28/1332 | Corporations
+~ corporat* citizenship
+~ principal place business
+~ nerve center
+= 28/1332 | Partnerships
+~ citizenship partnership*/llc/union*/trust*
+= 28/1332 | The amount
+~ amount controversy
+= 28/1332 | Class actions
+~ cafa
+~ class action fairness
+= 28/1332 | Family
+~ domestic relations exception
+~ probate exception
+= 28/1332 | State law
+~ erie doctrine
+~ erie railroad doctrine
+~ state law diversity
+~ federal common law erie
+= 28/1332 | Citizenship
+~ diversity domicile
+
+= 28/1257 | Adequate
+~ adequate independent state
+~ independent state ground*
+= 28/1257 | Procedural
+~ state procedural rule* adequa*/bar*
+= 28/1257 | Final
+~ final judgment* state court*
+= 28/1257 | Issues
+~ not raised below
+~ pressed passed upon
+= 28/1257 | Lower
+~ rooker feldman
+~ rooker-feldman
+= 28/1257 | Federal review
+~ supreme court review state court*
+
+= 28/1291 | What is a
+~ final decision* appeal*
+~ final judgment rule
+~ appealable order*
+= 28/1291 | Collateral
+~ collateral order*
+= 28/1291 | Immunity
+~ immunity interlocutory/appeal*
+= 28/1291 | Several
+~ rule/54(b) partial judgment
+= 28/1291 | Injunctions
+~ interlocutory appeal*
+~ writ mandamus appeal*
+
+= 5/552 | Which records
+~ foia agency/records/definition
+~ freedom information act
+~ agency records
+= 5/552 | National security
+~ foia classified/security/intelligence
+~ foia exemption 1
+= 5/552 | Records other
+~ foia exemption 3
+= 5/552 | Business
+~ foia exemption 4
+~ foia trade/confidential/business/commercial
+= 5/552 | Internal
+~ foia exemption 5
+~ deliberative process
+~ foia privilege*/predecisional/memo*
+= 5/552 | Personnel
+~ foia exemption 6
+~ foia privacy/personnel
+= 5/552 | Law enforcement
+~ foia exemption 7
+~ foia law enforcement/police/fbi/informant*
+= 5/552 | Requests
+~ foia request*/fees/burden/lawsuit/sue
+
+= 42/12112 | What counts
+~ ada disability definition/defined
+~ major life activit*
+= 42/12112 | Reasonable
+~ reasonable accommodation* disab*/ada/work*/employ*
+~ undue hardship disab*/ada
+= 42/12112 | Safety
+~ direct threat
+= 42/12112 | Proving
+~ disability discriminat*
+~ fired disab*/illness
+= 42/12112 | Public services
+~ disab* prison*/institution*/city/government/courthouse
+~ olmstead
+= 42/12112 | Businesses
+~ public accommodation* ada/disab*
+= 42/12112 | Schools
+~ disab* student*/school*
+~ special education
+= 42/12112 | States
+~ ada states/state immunity/eleventh
+= 42/12112 | Remedies
+~ ada damages/remed*
+
+= 35/101 | What can
+~ patent* eligib*
+~ abstract idea*
+~ patent* software/gene/genes/dna/algorithm*/nature
+= 35/101 | Obviousness
+~ patent obvious*
+~ nonobvious*
+~ obviousness
+= 35/101 | Novelty
+~ patent novelty/prior/anticipat*
+~ on-sale bar
+~ on sale bar
+~ public use patent
+= 35/101 | Describing
+~ patent definite*/indefinite*/enablement
+= 35/101 | Reading
+~ claim construction
+= 35/101 | Equivalents
+~ doctrine equivalents
+~ prosecution history estoppel
+= 35/101 | Sales
+~ patent exhaustion/licens*/misuse/royalt*
+~ first sale patent
+= 35/101 | Helping
+~ induced infringement
+~ contributory infringement
+= 35/101 | Challenging
+~ inter partes
+~ patent valid*/invalid*
+= 35/101 | Reissued
+~ reissue* patent*
+= 35/101 | Remedies
+~ patent damages/injunction*/profits/willful
+
+= 28a/Civil-23 | Common
+~ class certification
+~ commonality
+~ predominance class/common/rule
+= 28a/Civil-23 | Notice
+~ class action* notice/opt/absent/bound
+= 28a/Civil-23 | Settlement
+~ class settle*
+~ class action* settle*
+= 28a/Civil-23 | Injunctions
+~ class-wide injunct*/relief
+~ class action* injunct*
+= 28a/Civil-23 | Mootness
+~ class action* moot*/standing
+= 28a/Civil-23 | Time
+~ class action* toll*/limitations/deadline
+~ american pipe
+= 28a/Civil-23 | Appeals
+~ class certification appeal*
+= 28a/Civil-23 | State
+~ class action* state/removal

@@ -61,7 +61,7 @@
      data/issue-index.js (scripts/build_issue_index.py): the same matching rule. */
   const issues = () => window.LexCore.loadData('issue-index', 'ISSUE_INDEX');
   const issue = q => issues().then(X => { const b = find(X.t, q); return b && b.t; }).catch(() => null);
-  const secName = k => k.replace('/', ' U.S.C. § ');
+  const secName = k => k.startsWith('28a/Civil-') ? 'Fed. R. Civ. P. ' + k.slice(10) : k.replace('/', ' U.S.C. § ');
   const issueHref = t => `#/code/${t.k}?tab=notes-of-decisions&iss=${t.i}`;
   function issueCard(t) {
     const esc = window.LexCore.esc;
