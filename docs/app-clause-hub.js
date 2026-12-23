@@ -219,7 +219,7 @@
   function mount(id) {
     const opt = (n, g) => loadData(n, g).catch(() => null);
     return Promise.all([loadData('clause-xwalk', 'CLAUSE_XWALK'), opt('doctrines-index', 'DOCTRINES_INDEX'), opt('split-links', 'SPLIT_LINKS'),
-      opt('pending', 'PENDING'), opt('analogues', 'ANALOGUES'), opt('state-federal-clauses', 'STATE_FED_CLAUSES'), loadTimelineShard(id).catch(() => null)]).then(([X, DI, L, P, A, SFC, TL]) => {
+      opt('pending', 'PENDING'), opt('analogues', 'ANALOGUES'), C.loadScriptOnce(`data/clause-parts/${encodeURIComponent(id)}.js`).then(() => window.CLAUSE_PARTS[id].s).catch(() => null), loadTimelineShard(id).catch(() => null)]).then(([X, DI, L, P, A, SFC, TL]) => {
       const panel = document.getElementById('ac-panel');
       if (!panel || open() !== id) return;
       if (!panel.querySelector('#acs-connected')) {

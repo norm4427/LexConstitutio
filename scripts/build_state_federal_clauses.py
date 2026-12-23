@@ -819,6 +819,8 @@ def main():
     if not check:
         with open(OUT_JS, 'w', encoding='utf-8', newline='\n') as f:
             f.write(js + '\n')
+        import split_clause_data   # the file each clause page reads
+        split_clause_data.split()
 
     action = 'Checked' if check else 'Wrote'
     print(f'{action} {len(out_clauses)} federal clauses in {checked_count + rule_count} matches with {len({(st, k) for _, st, k in used_pairs})} state provisions '

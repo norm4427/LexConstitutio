@@ -9,7 +9,8 @@
   /* The ways to read what was typed: a list of citations the parser knows. A bare "rule 12" can be in any of the federal sets.
      {fed: 78} is a Federalist essay. */
   function readings(q) {
-    q = String(q || '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').replace(/[\s.,;?]+$/, '').trim();
+    q = String(q || '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').replace(/[\s.,;?]+$/, '').trim()
+      .replace(/^(?:what (?:does|do|is|are)|explain|define|(?:the )?text of)\s+(?:the (?=u\.?s|fed|\w+ amend))?/i, '').replace(/\s+(?:says?|means?|requires?|do|provides?|prohibits?|protects?|covers?|about)$/i, '');
     let m = /^(?:the )?fed(?:eralist|\.)(?: papers?)?,? ?(?:no\.?|number|#)? ?(\d{1,2})$/i.exec(q);
     if (m) return +m[1] >= 1 && +m[1] <= 85 ? [{ fed: +m[1] }] : [];
     m = /^title (\d{1,2}),? (?:(?:of the )?(?:u\.? ?s\.? ?c\.?|u(?:nited states|\.s\.) code),? )?(?:§+|sec(?:tion|\.)?) ?(\d+[a-z]{0,3}(?:-\d+[a-z]*)*)((?: ?\(\w{1,6}\))*)$/i.exec(q);
