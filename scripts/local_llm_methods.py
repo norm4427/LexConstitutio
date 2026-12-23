@@ -15,7 +15,12 @@ Resumable per case. data/raw/methods/PAUSED stops the job at the next request. S
 a case with a model error is left for the next run.
 
   python scripts/local_llm_methods.py --generate 100000 [--ids id1,id2]
+  python scripts/local_llm_methods.py --generate2 100000 --model gemma4:26b [--ids id1,id2]
   python scripts/local_llm_methods.py --stats | --sample 20
+
+--generate2 is the replacement (Dec 2026): one passage at a time, asked two different ways (scripts/lab_methods.py), and a tag is kept only
+when both answers say yes. On 115 hand-labelled passages Gemma 4 26B tested that way was right on 48 of the 51 tags it gave and found
+48 of 56; the first method with qwen3:8b had about 3 in 10 wrong. Own review store: data/raw/methods/two_checks.jsonl (same shape; quote may be empty).
 """
 import glob, json, os, random, re, sys, time
 from datetime import date
@@ -173,8 +178,50 @@ def generate(n, ids=None):
     print(f'stopped with {errors} model errors, {done} cases' if errors else f'finished {done} cases this run', flush=True)
 
 
+def generate2(n, model, ids=None):
+    """One passage and one method per request, two prompts, both must agree."""
+    import lab_methods as L
+    store, done, errors = f'{OUT}/two_checks.jsonl', 0, 0
+    os.makedirs(OUT, exist_ok=True)
+    have = {json.loads(x)['id'] for x in open(store, encoding='utf-8') if x.endswith('}\n')} if os.path.exists(store) else set()
+    for path in queue():
+        if done >= n:
+            break
+        cid, d = parse(path)
+        if not cid or cid in have or (ids and cid not in ids):
+            continue
+        t0, ops, calls = time.time(), [], 0
+        try:
+            for k, a, ps in L.C.resplit([(o.get('k') or '', flat(o.get('a')), [flat(p[0]) for p in o.get('p') or [] if p and isinstance(p[0], str)]) for o in d.get('ops') or []]):
+                tags = []
+                for i, p, ms in candidates(ps):
+                    for m in ms:
+                        if os.path.exists(PAUSE):
+                            print('paused', flush=True); return
+                        g = {'m': m, 'k': k or 'opinion', 't': p[:4000], 'prev': ps[i - 2] if i > 1 else ''}
+                        calls += 1
+                        if not L.new(model, g)[0]:
+                            continue
+                        calls += 1
+                        yes, r = L.old(model, g)
+                        if yes:
+                            q = vet([{**c, 'p': i} for c in r.get('checks') or []], [(i, p, [m])])
+                            tags.append([i, m, q[0][2] if q else ''])
+                ops.append({'k': k, 'a': a, 'n': len(ps), 't': tags})
+        except OSError as e:        # the model server is away or timed out: leave the case for the next run
+            print('  model error', cid, e, flush=True); errors += 1; time.sleep(30); continue
+        with open(store, 'a', encoding='utf-8', newline='\n') as f:
+            f.write(json.dumps({'id': cid, 'ops': ops, 'm': model, 'd': date.today().isoformat()}, ensure_ascii=False, separators=(',', ':')) + '\n')
+        done += 1
+        print(f"ok {cid} {sum(len(o['t']) for o in ops)} tags, {calls} requests ({time.time() - t0:.0f}s)", flush=True)
+    print(f'stopped with {errors} model errors, {done} cases' if errors else f'finished {done} cases this run', flush=True)
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
+    if '--generate2' in a:
+        generate2(int(a[a.index('--generate2') + 1]), a[a.index('--model') + 1], set(a[a.index('--ids') + 1].split(',')) if '--ids' in a else None)
+        sys.exit()
     if '--generate' in a:
         generate(int(a[a.index('--generate') + 1]), set(a[a.index('--ids') + 1].split(',')) if '--ids' in a else None)
     elif '--stats' in a or '--sample' in a:

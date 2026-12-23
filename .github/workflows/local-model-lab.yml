@@ -1,0 +1,70 @@
+# Tries local models and prompts on a small graded set (data/lab/) before any long job on the PC. Nothing goes live from here: each job
+# leaves its answers in an artifact, which a person or a Claude session grades. Runs by hand, or when the lab files change on a claude/ branch.
+name: Local model lab
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['data/lab/run.json']
+permissions:
+  contents: read
+concurrency:
+  group: local-model-lab-${{ github.ref }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: data/lab
+      - id: m
+        run: echo "matrix=$(python3 -c "import json;print(json.dumps(json.load(open('data/lab/run.json'))))")" >> "$GITHUB_OUTPUT"
+  try:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: '1'
+      LAB_OUT: data/raw/lab
+      LLAMA_SERVER_URL: http://127.0.0.1:8099
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            data/lab
+            docs/data/op
+            docs/data/casesum
+      - name: Model server
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/llama && cd /tmp/llama
+          curl -sfL --retry 5 https://ollama.com/download/ollama-linux-amd64.tar.zst | tar -x --zstd --exclude='*cuda*' --exclude='*vulkan*' --exclude='*rocm*' --exclude='*mlx*'
+          curl -sfL --retry 5 -o model.gguf "https://huggingface.co/${{ matrix.model.file }}"
+          cd lib/ollama
+          nohup ./llama-server --model ../../model.gguf --port 8099 --ctx-size 16384 --parallel 1 --no-repack --threads 4 \
+            --jinja --cache-ram 0 ${{ matrix.model.args }} > ../../server.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8099/health && exit 0; sleep 5; done
+          echo 'the model server did not start'; exit 1
+      - name: Supreme Court Database
+        run: |
+          mkdir -p data/raw/scdb/csv && cd data/raw/scdb/csv
+          for f in Legacy_07/SCDB_Legacy_07 2026_01/SCDB_2026_01; do curl -sfO --retry 5 "http://scdb.wustl.edu/_brickFiles/${f}_justiceCentered_Citation.csv.zip"; done
+          for z in *.zip; do unzip -qo "$z"; done
+      - name: Run
+        run: ${{ matrix.model.cmd }} --model ${{ matrix.model.name }} --part ${{ matrix.part }}
+      - if: always()
+        run: tail -c 3000 /tmp/llama/server.log; free -m
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-${{ matrix.model.name }}-${{ matrix.model.tag }}-${{ strategy.job-index }}
+          path: data/raw/lab/
+          retention-days: 14
