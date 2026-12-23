@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["okcivapp-1982"]={"1982|16":"okcv/1982/5328516","1982|30":"okcv/1982/5328518"};

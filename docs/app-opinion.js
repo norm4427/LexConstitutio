@@ -215,6 +215,8 @@
     </div>`;
     const root = panel.querySelector('.op-reader');
     linkMoreAuthorities(root, ctx);
+    // state court citations -> the state decisions on this site
+    if (ctx.loadScriptOnce && window.LexCore && LexCore.bulkUrl) ctx.loadScriptOnce('app-state-cites.js').then(() => LexStateCites.link(root.querySelector('.op-text'), String(c.id || '').startsWith('s/') && ctx.file ? ctx.file.split('/state/op/')[1] : '')).catch(() => {});
     // the pages and passages later decisions cite most (data/key-passages, build_key_passages.py)
     const dec = Math.floor((parseInt(String(c.y || '').slice(0, 4), 10) || 0) / 10) * 10;
     if (dec && ctx.loadScriptOnce && /^(\d{4}(-\d{4})?|scdb)\//.test(c.id || '')) ctx.loadScriptOnce(`data/key-passages/${dec}.js`).catch(() => {}).then(() => {

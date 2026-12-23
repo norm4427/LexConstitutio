@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["educlrep-13"]={"135|242":"mi/1999/2114300","130|330":"gaapp/1998/1333392","131|1119":"waapp/1999/1344771"};

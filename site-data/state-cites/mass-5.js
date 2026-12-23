@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["mass-5"]={"52|55":"ma/1846/6534881","54|68":"ma/1847/6535106","56|577":"ma/1849/6535387"};

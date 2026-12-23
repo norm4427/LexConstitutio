@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["tennapp-2"]={"20|43":"tnapp/1936/4128171","21|1":"tnapp/1936/4128291","20|290":"tnapp/1936/4131909","22|197":"tnapp/1938/4130292","29|531":"tnapp/1946/4130262"};

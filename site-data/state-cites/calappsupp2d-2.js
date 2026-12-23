@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["calappsupp2d-2"]={"20|749":"caapp/1936/1195054","22|735":"caapp/1937/2617975","23|761":"caapp/1937/1166907","28|769":"caapp/1937/1308851","29|751":"caapp/1938/1122808"};

@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["pa-1976"]={"1976|240":"mi/1977/1967802","1976|297":"mi/1977/1243350"};

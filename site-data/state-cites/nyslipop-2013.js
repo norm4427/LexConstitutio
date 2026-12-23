@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["nyslipop-2013"]={"2013|2102":"ny/2013/5641950"};

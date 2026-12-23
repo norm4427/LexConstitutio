@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["ny2d-84"]={"847|654":"nyapp/2007/5889007","848|286":"nyapp/2007/5889048","849|262":"nyapp/2008/5889066"};

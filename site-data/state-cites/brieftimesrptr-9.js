@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["brieftimesrptr-9"]={"92|1297":"co/1992/2607480"};

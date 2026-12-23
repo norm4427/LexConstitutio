@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["educlrep-5"]={"53|738":"kyapp/1988/5247908","53|238":"in/1989/2077203","50|241":"txapp/1988/1563030","56|672":"txapp/1989/1749029"};

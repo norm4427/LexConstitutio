@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["educlrep-20"]={"201|736":"mt/2005/887219","205|909":"gaapp/2005/1279080","209|528":"ncapp/2006/1390008","206|462":"flapp/2005/1788238"};

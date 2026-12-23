@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["njtax-0"]={"4|599":"njapp/1982/9314003","7|364":"njapp/1984/9314041","6|613":"njapp/1984/9314038","8|327":"njapp/1986/9314061","9|636":"njapp/1987/9314074","9|651":"njapp/1988/9314076"};

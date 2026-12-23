@@ -1,0 +1,1 @@
+window.STATE_CITES=window.STATE_CITES||{};window.STATE_CITES["flalweekly-2"]={"23|2318":"flapp/1998/7778802","28|919":"flapp/2003/7816674"};
