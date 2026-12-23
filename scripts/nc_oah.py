@@ -417,6 +417,7 @@ def quiet(s, homes):
         x = re.sub(r'(\b(?:resid(?:es|ed|ing)|liv(?:es|ed|ing)|home|address)\b[^.;,]{0,50}? )Lot \d+\b', r'\1[address left out]', x)
         x = ROUTE.sub(lambda m: m.group() if known(m, x, m.start(), m.end()) else '[number left out]', x)
         x = PARK.sub('', RURAL.sub(lambda m: m.group() if STATE.search('P.O. ' + m.group()) else '[address left out]', x)) if not re.search(r'\bExh?s?\b|\bVol', x) else x
+        x = re.sub(r'\b([Ll]ot \d+,? )\(\d{2,5}\)', r'\1([number left out])', x)
         x = ZIPPED.sub(lambda m: m.group() if known(m, x, m.start(), m.end()) else '[address left out]' if m.start('state') > m.start() else m.group('state'), x)
         x = re.sub(r',? \b(?:Apartment|Apt\.?) ?#?(?:[A-Z]?-?\d+[A-Z]?|[A-Z])\b(?! (?:unit|building|complex))', '', x)
         x = BARE.sub(lambda m: m.group() if known(m, x) else m.group(1) + '[number left out] ', x)
