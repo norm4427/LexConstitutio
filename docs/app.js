@@ -1508,6 +1508,8 @@
     loadData('scotus-first', 'SCOTUS_FIRST').then(F => {
       if (token !== routeToken) return;
       renderScotus({ cases: F.cases }, params, { c: F.imp }, {}, F);
+      const net = navigator.connection || {};      // on a slow or metered line the whole list waits until a filter or page needs it
+      if (net.saveData || /2g|3g/.test(net.effectiveType || '')) return;
       for (const [n, g] of [['scotus', 'SCOTUS'], ['case_impact', 'CASE_IMPACT'], ['case-tags', 'CASE_TAGS']]) loadData(n, g).catch(() => {});
     }).catch(() => { if (token === routeToken) full(); });
   }
@@ -1667,7 +1669,7 @@
   function mountOpinionAssignments(el, K, today) {
     if (!el || !K || !K.sittings || !K.sittings.length) return;
     el.innerHTML = `<div class="section-head"><div><h2 style="font-size:26px">Who may be writing each opinion</h2><p>Per-sitting tally of decided majority authors and justices with no majority opinion from that sitting yet.</p></div></div><div class="loading" role="status"><span class="spinner"></span> Checking decided cases and votes…</div>`;
-    Promise.all([caseNames(), loadData('votes', 'VOTES'), loadData('justices', 'JUSTICES')]).then(([S, V, J]) => {
+    loadData('term-opinions', 'TERM_OPINIONS').then(({ S, V, J }) => {   // scripts/build_page_picks.py
       if (!el.isConnected) return;
       const byDkPending = new Map((K.cases || []).map(e => [e.d, e]));
       const byDkDecided = new Map((S.cases || []).filter(c => String(c.t) === String(K.term) && c.d).map(c => [c.d, c]));
