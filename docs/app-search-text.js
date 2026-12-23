@@ -378,6 +378,30 @@
       });
     }));
   }
+  /* A search with a quoted phrase or NEAR/n but no other connectors, as an expression bool() can answer in full:
+     {q: the phrases and distances, joined by AND, extra: the other words, which only move an opinion up}, or null. */
+  function phrases(q) {
+    const P = parse(q);
+    if (!P.tests.length) return null;
+    const w = a => '"' + a.join(' ') + '"', used = new Set(P.phrases.flat());
+    return { q: P.tests.map(x => w(x.left) + (x.right ? ` NEAR/${x.near} ` + w(x.right) : '')).join(' AND '), extra: P.words.filter(x => !used.has(x)) };
+  }
+  // reading order of places in one opinion: its parts, and in each part the paragraphs, then the footnotes
+  const placeKey = r => { const x = parseRef(r); return x.op * 1e6 + (x.fn === undefined ? x.para : 5e5 + x.fn); };
+  /* Whether words that must share a paragraph can do so in an opinion, from the first places the index keeps for each:
+     0 no, 1 perhaps, 2 yes, with the place. A word with fewer than PLACES places has no others in the opinion. */
+  const PLACES = 3;
+  function together(refs) {
+    const G = refs.map(r => r ? r.split('/').filter(Boolean) : []);
+    const known = G.filter(g => g.length), whole = known.filter(g => g.length < PLACES);
+    if (known.length === G.length) {
+      const at = G[0].find(r => G.every(g => g.includes(r)));
+      if (at) return [2, at];
+    }
+    if (!whole.length) return [1];
+    const last = new Map(known.filter(g => g.length >= PLACES).map(g => [g, placeKey(g.at(-1))]));
+    return [whole[0].some(r => known.every(g => g.includes(r) || last.has(g) && placeKey(r) > last.get(g))) ? 1 : 0];
+  }
   /* Every opinion that can match a parsed expression (app-boolean.js), best first, in the same shape as search(), plus
      n: how many there are; exact: each of them does match. {whole: false, common: [words]} without a list when only very
      common words limit the search, so no complete set exists. */
@@ -405,7 +429,8 @@
       n.pairs = content.slice(1).map((w, i) => content[i] && w ? content[i] + '_' + w : '').filter(Boolean);
       seen.set(n, W);
     }
-    await loadShards([...seen.values()].flat(2).filter(Boolean).concat(terms.flatMap(n => n.pairs)));
+    const extra = opt.extra || [];
+    await loadShards([...seen.values()].flat(2).filter(Boolean).concat(terms.flatMap(n => n.pairs), extra));
     const every = new Map();
     await Promise.all([...new Set([...seen.values()].flat(2).filter(Boolean).concat(terms.flatMap(n => n.pairs)))].map(async w => {
       const L = list(w);
@@ -427,6 +452,28 @@
     for (const n of terms) for (const p of n.pairs) if (list(p)) S.get(n).push(join([p]));
     const plan = window.LexBool.plan(ast, n => S.get(n)), pos = window.LexBool.positive(ast);
     if (!plan.docs) return { whole: false, common: [...new Set(pos.filter(n => !S.get(n).some(x => x && x.whole)).map(n => n.raw || n.w[0]))] };
+    // words that have to share a paragraph: those of each phrase, and of the terms a distance connector joins
+    const groups = n => n.t === 'term' ? seen.get(n).filter(ws => ws && ws.length === 1).map(ws => ws[0]).concat(n.pairs)
+      : n.t === 'n' || n.t === 's' || n.t === 'p' ? groups(n.a).concat(groups(n.b)) : [];
+    const placed = new Map();   // word -> its places by opinion
+    const placesOf = w => {
+      if (!placed.has(w)) { const L = list(w), m = new Map(); for (let i = 0; i < L.n; i++) if (plan.docs.has(L.doc[i])) m.set(L.doc[i], L.refs[i]); placed.set(w, m); }
+      return placed.get(w);
+    };
+    const near = [];            // nodes every match has to satisfy
+    (function walk(n) {
+      if (n.t === 'and') { walk(n.a); walk(n.b); }
+      else if (n.t === 'not') walk(n.a);
+      else { const g = [...new Set(groups(n))].filter(list); if (g.length > 1) near.push(g.map(placesOf)); }
+    })(ast);
+    const sure = new Map();     // opinion -> a place that holds all the words of a node
+    if (near.length) for (const d of [...plan.docs]) {
+      for (const g of near) {
+        const [can, at] = together(g.map(m => m.get(d)));
+        if (!can) { plan.docs.delete(d); break; }
+        if (can === 2) (sure.get(d) || sure.set(d, []).get(d)).push(at);
+      }
+    }
     // rank: each term's best weight in the opinion; terms first found in the same paragraph count extra
     const idf = L => Math.log(1 + (FT.N - L.df + 0.5) / (L.df + 0.5));
     const C = new Map([...plan.docs].map(d => [d, { d, score: 0, places: new Map(), refs: {} }]));
@@ -450,10 +497,16 @@
       ideal += top;
       for (const [d, x] of best) C.get(d).score += x;
     });
+    for (const w of extra) {
+      const L = list(w);
+      if (L) for (let i = 0; i < L.n; i++) { const c = C.get(L.doc[i]); if (c) c.score += idf(L) * L.q[i] / (FT.levels || 31); }
+    }
     for (const c of C.values()) {
       let k = 0;
       for (const [r, s] of c.places) if (s.size > k) { k = s.size; c.at = r; }
       if (k > 1) c.score *= 1 + 0.5 * (k - 1) / Math.max(1, pos.length - 1);
+      const s = sure.get(c.d);
+      if (s) { c.score *= 1 + s.length / near.length; if (k < 2) c.at = s[0]; }
       c.all = true;
     }
     const rows = [...C.values()].sort((a, b) => b.score - a.score || a.d - b.d), f = opt.filters || {};
@@ -824,7 +877,7 @@
   }
 
   // engine: for other indexes in the same format (app-admin-search.js)
-  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, units, get FT() { return FT; }, list, get UC() { return UX.FT; }, ulist: UX.list },
+  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, _debug: { T, units, get FT() { return FT; }, list, get UC() { return UX.FT; }, ulist: UX.list },
     points: { search: pointSearch, stem, ensure: PX.ensure },
     code: { search: codeSearch, snippets: codeSnippets, ensure: UX.ensure },
     art: { search: artSearch, snippets: artSnippets, ensure: AX.ensure } };

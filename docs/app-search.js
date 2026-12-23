@@ -977,12 +977,18 @@
     const found = [];
     const s1 = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
     // Terms and connectors (app-boolean.js): the index says which opinions can match, then each one is read against all of it.
-    let ast = null, sq = q, all = false, weak = '';
+    let ast = null, sq = q, all = false, weak = '', extra = [];
     if (q && window.LexBool && LexBool.detect(q)) {
       try {
         ast = LexBool.parse(q);
         sq = LexBool.retrieval(ast);
         if (!sq) throw Error('Include at least one word to look for outside NOT.');
+      } catch (e) { status.textContent = e.message; return; }
+    } else if (q && window.LexBool) {
+      // a quoted phrase or NEAR/n on its own is answered in full too; other words only move an opinion up
+      try {
+        const ph = text.phrases(q);
+        if (ph) { ast = LexBool.parse(ph.q); sq = q; extra = ph.extra; }
       } catch (e) { status.textContent = e.message; return; }
     }
     const error = e => { status.textContent = /https?:\/\/|Failed to fetch|NetworkError|load/i.test(e.message) ? 'The opinion text couldn’t load. Try searching again.' : e.message; };
@@ -1021,7 +1027,8 @@
       seenAll.textContent = `Read all ${fmt(left)} left`;
       seenAll.disabled = false;
     }
-    // reading goes on until a screenful of matches turns up (for a ranked search, the first one), or a hundred more opinions have been read
+    // reading goes on until a screenful of matches turns up (for a ranked search, the first one), or a hundred more opinions have
+    // been read (three hundred while a complete list has shown no match)
     async function some(upTo) {
       more.disabled = seenAll.disabled = true;
       const m0 = matched, c0 = checked;
@@ -1029,7 +1036,7 @@
         status.textContent = all ? `Reading opinions: ${fmt(checked)} of ${fmt(hits.n)}, ${fmt(matched)} match${matched === 1 ? '' : 'es'} so far…` : 'Checking more opinions…';
         await show(await hits.next());
         more.disabled = seenAll.disabled = true;
-      } while (root.isConnected && hits.more() && (all && upTo || matched - m0 < (all ? 10 : 1) && checked - c0 < 96));
+      } while (root.isConnected && hits.more() && (all && upTo || matched - m0 < (all ? 10 : 1) && checked - c0 < (all && matched === m0 ? 312 : 96)));
       more.disabled = seenAll.disabled = false;
     }
     more.onclick = () => some(false).catch(error);
@@ -1037,7 +1044,7 @@
     if (!q) { status.textContent = 'Enter words or a phrase to search opinion text and footnotes.'; return; }
     try {
       if (ast) {
-        hits = await text.bool(ast, { limit: 24, filters });
+        hits = await text.bool(ast, { limit: 24, filters, extra });
         if (hits.list) all = true;
         else weak = ` ${hits.common.length === 1 ? `“${hits.common[0].replace(/"/g, '')}” is` : hits.common.map(w => `“${w.replace(/"/g, '')}”`).join(' and ') + ' are'} in too many opinions to list them all, so a match can be missed. Add a less common word to search every opinion.`;
       }
@@ -1176,9 +1183,10 @@
       // Only put verified snippets in the mixed results. Never count the
       // index's estimated candidates as confirmed phrase or NEAR matches.
       try {
-        const ast = window.LexBool && LexBool.detect(q) ? LexBool.parse(q) : null, sq = ast ? LexBool.retrieval(ast) : q;
+        const conn = window.LexBool && LexBool.detect(q), ph = !conn && window.LexBool ? LexText.phrases(q) : null;
+        const ast = conn ? LexBool.parse(q) : ph ? LexBool.parse(ph.q) : null, sq = ast ? LexBool.retrieval(ast) : q;
         if (!sq) return;
-        let hits = ast ? await LexText.bool(ast, { limit: SHOW.mention * 3 }) : null;
+        let hits = ast ? await LexText.bool(ast, { limit: SHOW.mention * 3, extra: ph ? ph.extra : [] }) : null;
         if (!hits || !hits.list) hits = await LexText.search(sq, { limit: ast ? SHOW.mention * 2 : SHOW.mention, alts: ast ? [] : R.ws });
         if (!active() || !hits.list.length) return;
         await LexText.snippets(hits.list, sq, { n: ast ? SHOW.mention * 3 : SHOW.mention, fixed: hits.fixed, bool: ast });
