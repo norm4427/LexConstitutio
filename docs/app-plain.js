@@ -25,7 +25,8 @@
     if (!tk.length || new Set(tk.map(x => Math.floor(x[1]))).size > 22 || /\sv\.?\s|\d\s+u\.?\s?s\.?\s/i.test(q)) return null;
     const content = new Set(tk.filter(x => !STOP.has(x[0])).map(x => Math.floor(x[1])));
     let best = null;
-    for (const t of topics) for (const pat of t.p) {
+    for (const t of topics) for (const P of t.p) {
+      const sure = P[0] === '!', pat = sure ? P.slice(1) : P;      // distinctive words decide however long the search is
       const used = new Set();
       let ok = true;
       for (const g of pat) {
@@ -35,8 +36,8 @@
       }
       if (!ok) continue;
       const places = new Set([...used].map(Math.floor)), cov = places.size / Math.max(1, new Set([...content, ...places]).size);
-      if (cov < (pat.length > 1 ? 0.34 : 0.5)) continue;   // one word alone ("tariffs") must be at least half of the search
-      const s = cov + 0.12 * pat.length;
+      if (!sure && cov < (pat.length > 1 ? 0.34 : 0.5)) continue;   // one word alone ("tariffs") must be at least half of the search
+      const s = cov + 0.12 * pat.length + (t.x ? 0.1 : 0) + (sure ? 0.3 : 0);      // a narrow topic goes before a broad one
       if (!best || s > best.s + 1e-9) best = { s, cov, t };
     }
     return best;

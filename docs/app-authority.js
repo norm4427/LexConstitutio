@@ -4,7 +4,7 @@
    c=cir searches the courts of appeals. */
 (function () {
   'use strict';
-  const C = window.LexCore, { app, esc, fmt, hashFor } = C, PAGE = 15;
+  const C = window.LexCore, { app, esc, fmt, hashFor } = C, PAGE = 15, FIT = 8;   // FIT: below it a case mostly shares a stray word with the question
   const EXAMPLES = ['a city is not liable for its employees under respondeat superior', 'police may search a car without a warrant', 'student speech outside school',
     'agency must explain a change in policy', 'injury must be concrete for standing'];
   let tok = 0;
@@ -65,21 +65,32 @@
   }
 
   // cases for a point, best first; those that hold too little of it are left out
-  function find(q, cir) {
-    return (window.LexText ? Promise.resolve() : C.loadScriptOnce('app-search-text.js')).then(() => window.LexText.points.search(q.replace(/["“”]/g, ' '), { cir }))
-      .then(R => ({ ...R, list: R.list.filter(g => g.cov >= (R.words.length > 3 ? .45 : .6)) }));
+  function find(q, cir, all) {
+    return (window.LexText ? Promise.resolve() : C.loadScriptOnce('app-search-text.js')).then(() => window.LexText.points.search(q.replace(/["“”]/g, ' '), { cir, rows: all ? 300 : 0 }))
+      .then(R => all ? R : ({ ...R, list: R.list.filter(g => g.cov >= (R.words.length > 3 ? .45 : .6)) }));
   }
-  // the three best cases for a point, for the results of the site search and the research assistant: '' unless the words of the query
-  // are nearly all in one description (everyday questions and case names rarely are, and those have better answers there)
-  function box(q) {
+  // {case id: times cited by later opinions}, from the case list the search and the assistant already hold
+  const cited = () => C.loadData('caseindex', 'CASE_INDEX').then(X => new Map(X.n.map(r => [r[0], r[5] || 0]))).catch(() => new Map());
+  // An everyday question shares few words with the descriptions, so the fit alone picks stray cases: weigh in how often each
+  // case is cited and how many of its descriptions match. Weights chosen on 100 questions, checked on 80 others.
+  function leading(list, n) {
+    const top = Math.max(...list.map(g => g.raw)), w = g => g.raw / top;
+    return list.map(g => [w(g) * (.5 + .5 * Math.min(1, g.cov)) + .3 * w(g) * Math.min(1, Math.log1p(g.points.length) / 3) + .5 * Math.min(1, Math.log1p(n.get(g.id) || 0) / Math.log(20000)), g])
+      .sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  }
+  // the best cases for a point, for the results of the site search and the research assistant. '' unless the words of the query
+  // are nearly all in one description; with loose, a question that nothing else on the page answers gets its leading cases
+  function box(q, { loose } = {}) {
     if (/\sv\.?\s|\d\s+(?:U\.? ?S|F\.)|^\W*$/i.test(q)) return Promise.resolve('');
-    return Promise.all([find(q), C.loadData('overruled', 'OVERRULED').catch(() => null)]).then(([R, O]) => {
-      const top = R.list[0];
-      if (!top || R.words.length < 3 || top.cov < .75 || top.raw < 25) return '';
-      const fate = fates(O), L = R.list.slice(0, 3).filter(g => g.cov >= .6 && g.raw >= .45 * top.raw).map(g => ({ ...g, points: g.points.slice(0, 1) }));
-      return `<section class="fap-box" aria-label="Cases courts cite for this point"><h2>Cases courts cite for this point</h2><ol class="fap-list">${L.map(g => row(g, R.words, fate)).join('')}</ol>
+    return Promise.all([find(q, false, loose), C.loadData('overruled', 'OVERRULED').catch(() => null)]).then(async ([R, O]) => {
+      const top = R.list[0], exact = top && R.words.length >= 3 && top.cov >= .75 && top.raw >= 25;
+      if (!top || !exact && (!loose || R.words.length < 2)) return '';
+      const fate = fates(O), L = (exact ? R.list.slice(0, 3).filter(g => g.cov >= .6 && g.raw >= .45 * top.raw) : leading(R.list.slice(0, 150), await cited()).slice(0, 5).filter(g => g.raw >= FIT && g.raw >= .3 * top.raw)).map(g => ({ ...g, points: g.points.slice(0, 1) }));
+      if (!L.length) return '';
+      const h = exact ? 'Cases courts cite for this point' : 'Cases courts cite on this subject';
+      return `<section class="fap-box" aria-label="${h}"><h2>${h}</h2><ol class="fap-list">${L.map(g => row(g, R.words, fate)).join('')}</ol>
         <p><a class="link-arrow" href="${esc(hashFor('authority', { q }))}">More cases, and what courts say of them →</a></p></section>`;
     }).catch(() => '');
   }
-  window.LexAuthority = { view, find, box, source, fates };
+  window.LexAuthority = { view, find, box, source, _leading: leading, _cited: cited, fates };
 })();
