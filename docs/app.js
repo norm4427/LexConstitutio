@@ -2745,7 +2745,7 @@
     };
     // Precedents panel (scripts/build_precedents.py, one file per year): what the opinion cites, the later decisions
     // citing it, related decisions (shared citations), overruled by / overrules; Oyez's "discussed" cases are merged in.
-    let precRec = null, precLoaded = false, oyezCited = [];
+    let precRec = null, precLoaded = false, precFull = false, oyezCited = [];
     const precLine = x => { const k = x && caseById.get(x[0]); return k ? precedentItem(k) : `<li><span class="t">${esc(x[1])}</span>${x[2] ? `<div class="m">${esc(x[2])}</div>` : ''}</li>`; };
     let OVX = null;   // data/overruled.js (scripts/build_overruled.py)
     const ovPairs = () => { const ix = OVX ? ovIndex(OVX) : null; return { ob: (ix && ix.ob.get(c.id)) || [], ov: (ix && ix.ov.get(c.id)) || [] }; };
@@ -2778,8 +2778,14 @@
       const group = (h, items, more) => items.length ? `<div class="prec-group"><div class="prec-h">${h}</div><ul class="mini-list">${items.join('')}</ul>${more ? `<p class="muted-line" style="font-size:12px;margin:4px 0 0">${more}</p>` : ''}</div>` : '';
       const ovp = ovPairs(), relied = ids(r.c), seen = new Set([...relied.map(x => x.id), ...ovp.ob.map(p => p.g[0]), ...ovp.ov.map(p => p.o[0])].filter(Boolean));
       const discussed = oyezCited.filter(x => !seen.has(x.id));
-      // ranking related decisions by their words needs the full list; on the lite list it is fetched first
-      if (!r.r && S.lite && !window.SCOTUS) { loadData('scotus', 'SCOTUS').then(() => drawPrecedents()).catch(() => {}); }
+      // ranking related decisions by their words needs the full list; on the lite list it is fetched once the reader comes
+      // to this part of the page
+      const wait = !r.r && S.lite && !window.SCOTUS;
+      if (wait && !el.dataset.wait) {
+        el.dataset.wait = 1;
+        const go = () => loadData('scotus', 'SCOTUS').catch(() => { precFull = true; }).then(() => drawPrecedents());
+        if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '300px' }); io.observe(el); } else go();
+      }
       const related = r.r ? ids(r.r) : S.lite && !window.SCOTUS ? [] : similarCases(window.SCOTUS || S, c).filter(x => !seen.has(x.id)).map(x => caseById.get(x.id) || x);
       el.innerHTML = [
         group('Overruled by', ovp.ob.map(p => precLine(p.g))),
@@ -2788,7 +2794,7 @@
         group(relied.length ? 'Also discussed (Oyez)' : 'Discussed in this case', discussed.slice(0, 8).map(precedentItem)),
         group('Later decisions citing it', ids(r.b).map(precedentItem), r.bn > (r.b || []).length ? `${fmt(r.bn)} later Supreme Court decisions in all; those most closely related to this case shown.` : ''),
         group('Related decisions', related.slice(0, 6).map(precedentItem))
-      ].join('') || '<p class="muted-line" style="font-size:13px">No related decisions found.</p>';
+      ].join('') + (wait && !precFull ? '<p class="muted-line" style="font-size:13px"><span class="spinner sm"></span> Finding related decisions…</p>' : '') || '<p class="muted-line" style="font-size:13px">No related decisions found.</p>';
       if (r.c || r.b || r.r) el.insertAdjacentHTML('beforeend', '<p class="attrib" style="font-size:11.5px">From the citation graph of the Caselaw Access Project (Harvard Law School Library); related decisions share cited precedents or are cited together. Overrulings: see <a href="#/overruled">Overruled precedents</a>.</p>');
     }
     {

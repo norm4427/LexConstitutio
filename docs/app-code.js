@@ -1162,11 +1162,18 @@
   }
   function mountCase(el, group, id) {
     if (!el) return;
-    cfrCited(el, id);
-    Promise.all([titles(), counts(), states()]).then(([, cc]) => Promise.all([byCase(group), group.startsWith('sc-') ? unconst() : {}, group.startsWith('sc-') ? holdings() : {}, cc, C.loadData('act-names', 'ACT_NAMES').catch(() => null)])).then(([M, UN, HO, cc, AN]) => {
+    const sc = group.startsWith('sc-');
+    cfrCited(el, sc ? id : `${group.slice(0, group.lastIndexOf('-'))}/${id}`);
+    titles().then(() => Promise.all([byCase(group), sc ? unconst() : {}, sc ? holdings() : {}])).then(([M, UN, HO]) => {
       const rows = M[id] || [];
       const issue = atIssue(rows, id, UN, HO);
       if (!rows.length && !issue.length) return;
+      // the list of state codes only for a decision that cites one; the citing counts only where a section shows them
+      const state = [...rows, ...issue].some(x => !/^\d+a?\//.test(x[0]));
+      return Promise.all([rows, issue, issue.length ? counts() : {}, C.loadData('act-names', 'ACT_NAMES').catch(() => null), state ? states() : null]);
+    }).then(x => {
+      if (!x) return;
+      const [rows, issue, cc, AN] = x;
       el.hidden = false;
       const chip = ([r, m]) => `<a class="tag" href="${refHref(r)}" title="Cited ${m} time${m === 1 ? '' : 's'}">${esc(refCite(r))}${m > 1 ? ` <span class="n">×${m}</span>` : ''}</a>`;
       const shown = rows.slice(0, 12);
@@ -1197,11 +1204,11 @@
   // CFR citing lists (scripts/build_cfr_links.py, about 10 MB with the circuits) are served from the R2 mirror
   // (build_cfr_links.py --upload -> opinions/cfr/cites/, the bucket with a CORS rule); the other CFR data files stay in docs/data/cfr/.
   const cfrData = name => /^cfr\/cites\//.test(name) ? `https://opinions.lexconstitutio.com/${name}.json` : `data/${name}.json`;
-  /* the CFR parts a Supreme Court decision cites (scripts/build_cfr_links.py -> R2 cfr/cites/bycase.json), in a
-     block of its own after the statutes */
-  let cfrByCase = null;
+  /* the CFR parts a decision cites (scripts/build_cfr_links.py -> docs/data/cfr/bycase/<xx>.json, one small file for each
+     group of cases, picked like data/case/<xx>.js), in a block of its own after the statutes. id: a Supreme Court case's id,
+     or <court>/<id> for a court of appeals decision */
   function cfrCited(el, id) {
-    (cfrByCase || (cfrByCase = fetch(`${cfrData('cfr/cites/bycase')}?v=${window.LC_VER || ''}`).then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(B => {
+    fetch(window.lcUrl(`data/cfr/bycase/${C.caseShard(id)}.json`)).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(B => {
       const rows = B[id];
       if (!rows || !rows.length || !el.isConnected || el.parentNode.querySelector('.code-case-cfr')) return;
       const chip = ([t, p, m, secs]) => secs && secs.length

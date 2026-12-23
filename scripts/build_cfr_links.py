@@ -19,6 +19,7 @@ law, item 3). Two link sets, each written both ways.
      docs/data/cfr/cites/<cfr title>.json  {"p": {part: [[court, case id, date, name, cite, mentions, [sections],
                                            opinion bits (1 majority, 2 concurrence, 4 dissent), sentence]]}}
      docs/data/cfr/cites/bycase.json       {case id: [[title, part, mentions, [sections]], ...]}  (the other way)
+     docs/data/cfr/bycase/<xx>.json        the same in 256 small files, read by the decision's own page
 
     python scripts/build_cfr_links.py --statutes --cases
     python scripts/build_cfr_links.py --cases --circuits     # on the PC, with data/raw/circuits/op
@@ -325,10 +326,27 @@ def cases(with_circuits):
                       f, ensure_ascii=False, separators=(',', ':'))
     with open(os.path.join(d, 'bycase.json'), 'w', encoding='utf-8') as f:
         json.dump({c: sorted(v, key=lambda x: -x[2]) for c, v in sorted(bycase.items())}, f, ensure_ascii=False, separators=(',', ':'))
+    write_bycase(bycase)
     with open(os.path.join(d, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump({'t': {t: len(ps) for t, ps in sorted(per.items(), key=lambda x: int(x[0]))},
                    'courts': sorted({r[0] for _, r in rows}), 'from': FIRST_YEAR}, f, separators=(',', ':'))
     print(f'cases: {len(rows)} decision-part links, {sum(len(p) for p in per.values())} parts, {len(bycase)} decisions')
+
+
+def write_bycase(bycase):
+    """docs/data/cfr/bycase/<xx>.json, what a decision's page reads: the same rows in 256 files, picked by the FNV-1a hash of
+    the case id as in app.js caseShard."""
+    d = os.path.join(OUT, 'bycase')
+    os.makedirs(d, exist_ok=True)
+    shards = {f'{n:02x}': {} for n in range(256)}
+    for c, v in sorted(bycase.items()):
+        h = 0x811c9dc5
+        for ch in c:
+            h = ((h ^ ord(ch)) * 0x01000193) & 0xffffffff
+        shards[f'{h % 256:02x}'][c] = sorted(v, key=lambda x: -x[2])
+    for k, m in shards.items():
+        with open(os.path.join(d, k + '.json'), 'w', encoding='utf-8') as f:
+            json.dump(m, f, ensure_ascii=False, separators=(',', ':'))
 
 
 def upload_cites():
