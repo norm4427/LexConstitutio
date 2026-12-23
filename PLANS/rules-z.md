@@ -1,5 +1,43 @@
 # State court rules from Montana through Wyoming
 
+## Dec 23, 2026 · New York (blocked; no usable source from this environment)
+
+New York court rules stay link-only. `data/rules-z-links.json` keeps the directory entry
+`https://www.nycourts.gov/rules/trialcourts`. Nothing was downloaded or extracted. Checked by Kiro (item 1).
+
+New York court rules of statewide application (the Uniform Rules for the Trial Courts, the Rules of the
+Chief Judge and Chief Administrator of the Courts, the Rules of the Appellate Divisions and the Court of
+Appeals, and the courts' Guide to New York Evidence) are promulgated and published by the Unified Court
+System. There is no conventional "Rules of Civil/Criminal Procedure" collection: civil practice is the
+CPLR and criminal practice the CPL, both statutes already in the New York code reader (`#/code/ny`), not
+court rules.
+
+Hosts checked, each with a generic user agent and requests spaced several seconds apart:
+
+- Unified Court System, `https://www.nycourts.gov/` (the official promulgator and publisher of all New York
+  court rules). Site-wide bot protection returns **HTTP 403** on every request, including the homepage,
+  `https://www.nycourts.gov/robots.txt` (so the robots policy itself cannot be read),
+  `https://www.nycourts.gov/rules/`, `https://www.nycourts.gov/rules/trialcourts/202.shtml`,
+  `https://www.nycourts.gov/rules/chiefadmin/index.shtml` and
+  `https://www.nycourts.gov/rules/evidence/index.shtml`. Confirmed 403 on repeated, spaced checks. Stopped;
+  not worked around. (The `https://www.nycourts.gov/reporter/` Law Reporting Bureau subsystem does answer
+  `robots.txt` with 200, but that section is the case-law reporter, not court rules, and its rules paths are
+  outside it; the 403 on the rules paths stands.)
+- New York Department of State, NYCRR (Title 22 holds the court rules). `https://dos.ny.gov/robots.txt`
+  answers 200 and is permissive, but `https://dos.ny.gov/new-york-codes-rules-and-regulations-nycrr` and
+  `https://dos.ny.gov/nycrr` return 404: the official online NYCRR is delivered through a Thomson Reuters /
+  Westlaw platform (`govt.westlaw.com`) with proprietary terms, so it is not a free-to-reuse official source.
+- New York State Senate Open Legislation API, `https://legislation.nysenate.gov/` (robots.txt is
+  `User-agent: * / Allow: /`; reusable New York legislative data). Its catalog includes a `RULES` law type and
+  `COURT_ACTS`, reachable through `scripts/fetch_newyork_code.py --all`. The `laws` and `laws/<id>` endpoints
+  require `NYSENATE_API_KEY`, which is absent from this checkout, so they return **HTTP 401**. This is the one
+  plausible reusable route, but it needs the owner's key and a check of exactly which court rules the `RULES`
+  law type contains (it is unlikely to hold the Uniform Trial Court Rules, which are regulatory, not statutory).
+
+Outcome: no reusable, robots-permitted official source for the New York court rules could be reached from this
+environment. The owner can revisit this with the `NYSENATE_API_KEY` to see whether Open Legislation's `RULES`
+law type carries any adopted court rules; the Unified Court System site remains off limits while it returns 403.
+
 ## Dec 21, 2026 · Wyoming civil and criminal procedure
 
 The [civil rules index](https://www.wyocourts.gov/court-rules/wyoming-rules-of-civil-procedure/) and [court PDF](https://www.wyocourts.gov/app/uploads/2025/01/WY-Rules-of-Civ.-Procedure-Eff.-9-21-26.pdf?v=1786719300) yield 97 rules, excluding repealed Rule 3.1. The reader uses the September 21, 2026 versions of Rules 4 and 41. For Rule 3.2 the index lists March 20, but the [signed order](https://www.wyocourts.gov/app/uploads/2026/01/Order-Amending-Rule-3.2-of-the-Wyoming-Rules-of-Civil-Procedure-effective-March-30-2026.pdf) and compilation give March 30, 2026.
@@ -62,4 +100,4 @@ Checked counts, duplicated identifiers, section boundaries, multiline titles, PD
 
 `data/rules-z-links.json` lists 22 judiciary resources. Some are narrower than a full rule collection, including the New York trial rules, Pennsylvania rules committees, South Dakota hearings and Vermont promulgation pages. Tennessee may require browser validation. New Hampshire, New Jersey and New Mexico need verified directory links. No local text was taken from blocked sites.
 
-North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Montana, Nebraska, Nevada, New York, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.
+North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. New York's Unified Court System site (nycourts.gov) returns 403 site-wide to automated requests (reviewed Dec 23, 2026; see the New York note above), so it stays link-only. Montana, Nebraska, Nevada, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.
