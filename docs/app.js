@@ -1850,13 +1850,14 @@
     }).catch(e => { if (!global) throw e; return loadData(name, global); });
   }
   /* The names, cites and dates of a few cases, {cases: [...]} like caseNames(), from their own small files: a page that names a
-     handful of cases doesn't need the 600 KB list. The whole list serves when it is loaded already or the cases are many. */
-  function casesOf(ids) {
+     handful of cases doesn't need the 600 KB list. The whole list serves when it is loaded already or the cases are many. With full, also each case's holding, summary and opinion link, which
+     only the full case list has besides these files. */
+  function casesOf(ids, full) {
     ids = [...new Set(ids)].filter(Boolean);
-    const S = window.SCOTUS || window.SCOTUS_LITE, ks = [...new Set(ids.map(caseShard))];
-    if (S || ks.length > 40) return caseNames();
+    const S = window.SCOTUS || !full && window.SCOTUS_LITE, ks = [...new Set(ids.map(caseShard))], whole = full ? () => loadData('scotus', 'SCOTUS') : caseNames;
+    if (S || ks.length > (full ? 90 : 40)) return whole();
     return Promise.all(ks.map(k => loadData('case/' + k, 'CASE_S_' + k))).then(() => ({
-      cases: ids.map(id => { const c = window['CASE_S_' + caseShard(id)][id]; return c && { id, ...c }; }).filter(Boolean) })).catch(caseNames);
+      cases: ids.map(id => { const c = window['CASE_S_' + caseShard(id)][id]; return c && { id, ...c }; }).filter(Boolean) })).catch(whole);
   }
   /* Courts of appeals decisions citing a Supreme Court case, newest first: [["ca6-2026", id], ...] (scripts/build_circuit_sc.py) */
   function circuitCites(id) {

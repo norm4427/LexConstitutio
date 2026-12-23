@@ -342,10 +342,15 @@
     });
   }
 
+  // the timeline's own cases, with what each held, and its optional parts
+  const timelineParts = (d, ST) => Promise.all([
+    C.casesOf([...(timelines.get(d.id) || []).map(e => e.cid), ...d.cases.filter(([, s]) => s & 1).map(([id]) => id), ...((ST && ST.d && ST.d[d.id]) || []).flatMap(r => r[3])], true),
+    loadData('pending', 'PENDING').catch(() => null), loadTimelineShard(d.id).catch(() => null)]);
+
   function view(id, params) {
     const specs = [['doctrines', 'DOCTRINES'], ['doctrine-paths/index', 'DOCTRINE_PATHS_INDEX']];
-    if (params.get('by') === 'timeline') specs.push(['scotus', 'SCOTUS'], ['overruled', 'OVERRULED'], ['doctrine-statutes', 'DOCTRINE_STATUTES']);
-    withData(specs, (D, PATHS, S, O, ST) => {
+    if (params.get('by') === 'timeline') specs.push(['overruled', 'OVERRULED'], ['doctrine-statutes', 'DOCTRINE_STATUTES']);
+    withData(specs, (D, PATHS, O, ST) => {
       const d = D.d.find(x => x.id === id);
       if (!d) { app.innerHTML = '<div class="prose"><h1>Doctrine not found</h1><p><a href="#/doctrines">All doctrines →</a></p></div>'; return; }
       document.title = `${d.name} · Lex Constitutio`;
@@ -389,8 +394,8 @@
       if (by === 'timeline') {
         // pending cases and the merged sharded timeline are optional: renders without them if missing or offline
         const tk = location.hash;
-        Promise.all([loadData('pending', 'PENDING').catch(() => null), loadTimelineShard(d.id).catch(() => null)])
-          .then(([P, TL]) => { if (location.hash === tk) renderTimeline(body, d, S, O, artById, ST, P, TL); });
+        timelineParts(d, ST)
+          .then(([S, P, TL]) => { if (location.hash === tk) renderTimeline(body, d, S, O, artById, ST, P, TL); });
       }
       else if (by === 'path') renderPath(body, d);
       else if (by === 'evolution') renderEvolution(body, d, params);
@@ -407,8 +412,8 @@
           if (location.hash !== tk || !list || !list.length) return;
           const map = new Map(list.map(a => [a.id, a]));
           if (whole) C.articleById = map;
-          if (by === 'timeline') Promise.all([loadData('pending', 'PENDING').catch(() => null), loadTimelineShard(d.id).catch(() => null)])
-            .then(([P, TL]) => { if (location.hash === tk) renderTimeline(body, d, S, O, map, ST, P, TL); });
+          if (by === 'timeline') timelineParts(d, ST)
+            .then(([S, P, TL]) => { if (location.hash === tk) renderTimeline(body, d, S, O, map, ST, P, TL); });
           else if (by === 'camps') renderCamps(body, D, d, map);
           else if (by === 'method') renderMethod(body, D, d, map);
           else if (!by) renderMaterial(body, D, d, map, params);

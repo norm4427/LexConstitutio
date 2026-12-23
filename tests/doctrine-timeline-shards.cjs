@@ -20,7 +20,7 @@ global.document = { getElementById: () => body, head, createElement: () => ({}) 
 global.LexCore = {
   app: {}, articleList: () => CL_DATA.articles, fmt: String,
   esc: s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
-  hashFor: String, loadData: async () => null,
+  hashFor: String, loadData: async () => null, casesOf: async ids => ({ cases: ids.map(i => SCOTUS.cases.find(c => c.id === i)).filter(Boolean) }),
   withData: (specs, fn) => fn(...specs.map(([, name]) => global[name])),
 };
 require('../docs/app-doctrines.js');
