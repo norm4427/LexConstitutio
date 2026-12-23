@@ -83,7 +83,7 @@ each, left unmerged for Claude Code. Don't edit anything else in this file or HA
 your own items below. Don't touch the Codex, Antigravity, Duet or Claude Code items or their files. A 403, captcha or robots
 ban means note it and move on.
 1. State court rules, more states (kiro/rules-<st>; moved from Codex Dec 23): PLANS/rules-a.md and rules-z.md, one state per
-   PR, starting with PA, NY, FL, GA, AZ, MA, VA, WA, MD, WI. Status: open. All ten states above checked Dec 23; more states still open. Link-only, notes in PLANS/rules-z.md:
+   PR, starting with PA, NY, FL, GA, AZ, MA, VA, WA, MD, WI. Status: open. All ten states above checked Dec 23; the other states are items 4 and 5. Link-only, notes in PLANS/rules-z.md:
    PA (Dec 23: adopted rule text is only in the Pennsylvania Code, whose robots.txt bans generic agents) and
    NY (Dec 23: nycourts.gov returns 403; Open Legislation's RULES type is only the legislature's house rules).
    FL (Dec 23, note in PLANS/rules-a.md: both court hosts' robots.txt ban generic agents).
@@ -101,6 +101,12 @@ ban means note it and move on.
    TX, FL and NY need the owner. Status: terms checked Dec 23 for 42 states and DC
    (PLANS/kiro-ag-terms.md): 0 clear reuse, 14 restricted, 6 blocked, 23 unclear. A seven-opinion DC import is on hold, not
    published: dc.gov's license and the opinions site's own footer conflict. The owner decides.
+4. State court rules, source check for the states not yet settled (kiro/rules-survey): AL, AR, CO, CT, DC, IN, KS, KY, MT, NE,
+   NH, NJ, NM, NV, OR, SC, SD, UT, VT, and the Illinois Supreme Court Rules beyond evidence. For each, the official rules page,
+   format, robots.txt, terms and footer wording, and a rank for building, in PLANS/kiro-court-rules-survey.md. Check only.
+   Status: started Dec 23
+5. State court rules, builds from item 4 (kiro/rules-<st>): the best-ranked states whose access and terms are both clear, one
+   state per PR, each started after the one before it is merged. Status: waiting on item 4
 
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
