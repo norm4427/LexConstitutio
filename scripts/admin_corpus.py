@@ -27,6 +27,7 @@ UA = {'User-Agent': 'LexConstitutio-build/1.0', 'Accept-Encoding': 'gzip'}
 SETS = ['bia', 'mspb', 'oshrc', 'eab', 'ptab']
 # ncoah (North Carolina) joins once its rebuild without home addresses has been checked
 STATE_SETS = ['wvgb', 'nytax', 'caperb']       # state boards, in the same files; one not on R2 yet is left out
+# 'ncoah' (North Carolina) waits: its files still need a clean re-scan for private people's home addresses (Dec 23, 2026)
 FIRST = 1994
 FR_FIELDS = ['document_number', 'type', 'title', 'abstract', 'action', 'publication_date', 'effective_on', 'citation', 'start_page',
              'end_page', 'agencies', 'cfr_references', 'regulation_id_numbers', 'docket_ids', 'significant']
