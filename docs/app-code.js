@@ -1000,8 +1000,8 @@
   }
 
   // notes of decisions by issue (scripts/build_issue_notes.py), for sections whose subsections do not separate the cases
-  const ISSUE_WIDE = { '5/706': 'the Administrative Procedure Act’s review provisions', '15/1': 'the Sherman Act and related antitrust law', '52/10301': 'the Voting Rights Act' };
-  const BY_ISSUE = ['5/706', '15/1', '28/2254', '42/1983', '42/2000e-2', '52/10301'];
+  const ISSUE_WIDE = { '18/1341': 'mail and wire fraud', '29/158': 'unfair labor practices and the National Labor Relations Act', '29/1132': 'ERISA', '5/706': 'the Administrative Procedure Act’s review provisions', '15/1': 'the Sherman Act and related antitrust law', '52/10301': 'the Voting Rights Act' };
+  const BY_ISSUE = ['5/706', '15/1', '18/1341', '29/158', '29/1132', '28/2254', '42/1983', '42/2000e-2', '52/10301'];
   const issueSeg = (t, k, on) => `<div class="seg usc-ndseg"><a class="${on ? 'on' : ''}" href="${hashFor(`code/${t}/${k}`, { tab: 'notes-of-decisions' })}">By issue</a><a class="${on ? '' : 'on'}" href="${hashFor(`code/${t}/${k}`, { tab: 'notes-of-decisions', nd: 'sub' })}">All courts, by subsection</a></div>`;
   function paneIssues(pane, t, k, params) {
     const f = `${t}_${k}`;

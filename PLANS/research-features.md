@@ -107,7 +107,8 @@ appeals, hearings for the bills section)
     writer's Find support (scripts/build_points_index.py).
 45. SHIPPED Dec 22: every opinion of a case with its author and first page (scripts/build_opinion_authors.py).
 46. SHIPPED Dec 23: the same two for 36,341 appeals decisions, with a note when one was reversed or overruled (the "circuits" half of parentheticals.yml).
-47. SHIPPED Dec 23 for Voting Rights Act section 2 (17 of 19 known cases under the expected issue), 5 U.S.C. section 706 (21 of 25) and Sherman Act section 1 (26 of 32): notes of decisions by issue. Next candidates: NLRA section 8 (88 decisions), ERISA (87), mail and wire fraud (67).
+47. SHIPPED Dec 23 for Voting Rights Act section 2 (17 of 19 known cases under the expected issue), 5 U.S.C. section 706 (21 of 25) and Sherman Act section 1 (26 of 32): notes of decisions by issue. Then labor (29 U.S.C. section 158, 34 of 36), ERISA (29 U.S.C.
+    section 1132, 40 of 44) and mail and wire fraud (18 U.S.C. section 1341, 16 of 19). Next candidates: FTCA (56), 18 U.S.C. section 924 (59).
 48. SHIPPED Dec 23: main search and the research assistant show the cases courts cite for a point, only when the match is strong (on the 60 test
     questions everyday wording and case names matched poorly, so those keep their present answers).
 49. SHIPPED Dec 23 for 73 of 125 doctrines: how courts state each rule, from the same descriptions (scripts/build_doctrine_rules.py). The others have
