@@ -47,6 +47,15 @@
       <ul class="sx-list">${L.map(r => `<li><a href="${esc(r.href)}"><b>${esc(r.name)}</b></a><div class="m">${esc(r.court)} · ${esc(r.cite)} · ${r.year} · described in ${C.fmt(r.n)} later decisions</div></li>`).join('')}</ul></section>`;
   }
 
+  /* the card on a citation inside an opinion (app-opinion.js): what the cited decision is, and what later courts say it held */
+  async function card(k, out) {
+    const L = await at(k).catch(() => []), short = t => t.length > 230 ? t.slice(0, 229).replace(/\s+\S*$/, '') + '…' : t;
+    const read = `<a href="${esc(out)}" target="_blank" rel="noopener">Read it on CourtListener ↗</a>`;
+    if (!L.length) return { found: false, html: `<b>${esc(citeOf(k))}</b><div class="m">This decision isn’t on the site.</div>${read}` };
+    return { found: true, html: L.slice(0, 2).map((r, i) => `<b>${esc(r[0])}</b><div class="m">${esc(r[1])} · ${esc(citeOf(k))} · ${r[2].slice(0, 4)}</div>
+      ${r[5][0] ? `<p>${esc(short(r[5][0][0]))} <span class="m">(${esc([r[5][0][2][0][0], r[5][0][2][0][1]].filter(Boolean).join(' '))})</span></p>` : ''}<a href="${esc(href(k, i))}">${r[5][0] ? 'How later courts describe it' : 'About this decision'} →</a>`).join('<hr>') + `<br>${read}` };
+  }
+
   const day = d => C.fmtDate ? C.fmtDate(d) : d;
   async function view(seg) {
     const app = document.getElementById('app'), k = decodeURIComponent(seg[1] || '').replace(/^(\d+)-F(\d)/, '$1-F.$2'), i = Math.max(0, (+seg[2] || 1) - 1);
@@ -75,5 +84,5 @@
     });
     C.loadScriptOnce('app-citing-search.js').then(() => { if (cs.isConnected) window.LexCitingSearch.mount(cs, { name, cites: [cite] }); });
   }
-  window.LexOlder = { find, group, view, key, words, at, href };
+  window.LexOlder = { find, group, view, key, words, at, href, card };
 })();
