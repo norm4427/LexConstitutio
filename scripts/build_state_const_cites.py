@@ -284,7 +284,7 @@ def mentions(st, text, keys):
             return
         key = find_key(keys, k) if not re.match(r' ?\[\d', text[m.end():m.end() + 3]) else None   # "art. 75 [76]": an old number
         taken.append((m.start(), m.end()))
-        if not key or RX_FORMER.search(text[max(0, m.start() - 45):m.start()]):
+        if not key or re.match(r'-\d{3}', text[m.end():m.end() + 4]) or RX_FORMER.search(text[max(0, m.start() - 45):m.start()]):
             return
         y = year_of(st, text, m.start(), m.end())
         old = re.match(r'(?:\([a-z0-9]{1,3}\))*,? ?\((1[6-9]\d\d)\b', text[m.end():m.end() + 30])      # "Pa. Const. art. 5, § 16 (1874)"

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/I-1"]=[["3254164","1927-10-17","McBride v. Kerby","32 Ariz. 515",1,1,11,"The constitutional provisions in regard to the referendum are found in article I, section 1, of the Constitution."]];
