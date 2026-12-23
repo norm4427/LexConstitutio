@@ -125,3 +125,9 @@ appeals, hearings for the bills section)
     they name (scripts/build_page_picks.py), not the 3 MB article list: a Guide topic went from 6.2 MB to 0.8 MB, a game from 2.6 to 1.3.
 54. SHIPPED Dec 23: the 161 issues under fifteen statutes can be found by name. A search for "class arbitration" or "hostile work environment"
     opens with the statute, the issue and its cases; case pages list the statute issues a case is filed under (scripts/build_issue_index.py).
+55. SHIPPED Dec 23: eight more by issue: federal question jurisdiction (28 U.S.C. section 1331, 21 of 25 known cases under the expected issue), diversity
+    (1332, 24 of 27), review of state courts (1257, 20 of 28), appealable orders (1291, 29 of 36), FOIA (5 U.S.C. section 552, 25 of 26), the ADA
+    (42 U.S.C. section 12112, 24 of 26), patents (35 U.S.C. section 101, 37 of 45) and class actions (Rule 23, 29 of 34). The misses are mostly not
+    listed at all, because the opinion names the section too few times. Search finds these issues by name too.
+56. NEXT: opinions of well-known cases still without text (eBay, Mims, FCC v. AT&T, Lauro Lines).
+57. NEXT: the research assistant uses the issue lists.

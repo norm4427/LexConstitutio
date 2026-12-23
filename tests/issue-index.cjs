@@ -16,10 +16,14 @@ const WANT = [
   ['armed career criminal act', '18/924 Violent'], ['categorical approach', '18/924 Burglary'], ['honest services fraud', '18/1341 Honest'], ['wire fraud', '18/1341 A scheme'],
   ['price fixing', '15/1 Price'], ['tying arrangements', '15/1 Tying'], ['rule of reason', '15/1 The rule'], ['arbitrary and capricious', '5/706 Arbitrary'], ['notice and comment rulemaking', '5/706 Notice'],
   ['vote dilution', '52/10301 Vote'], ['procedural default', '28/2254 Procedural'], ['actual innocence', '28/2254 Actual'], ['duty to bargain in good faith', '29/158 The duty'], ['secondary boycott', '29/158 Secondary'],
-  ['ERISA preemption', '29/1132 Preemption'], ['withdrawal liability', '29/1132 Terminating']];
+  ['ERISA preemption', '29/1132 Preemption'], ['withdrawal liability', '29/1132 Terminating'],
+  ['Rooker-Feldman doctrine', '28/1257 Lower'], ['adequate and independent state grounds', '28/1257 Adequate'], ['collateral order doctrine', '28/1291 Collateral'], ['final judgment rule', '28/1291 What'],
+  ['well-pleaded complaint rule', '28/1331 The well'], ['supplemental jurisdiction', '28/1331 Supplemental'], ['complete diversity', '28/1332 Complete'], ['amount in controversy', '28/1332 The amount'], ['Erie doctrine', '28/1332 State law'],
+  ['FOIA exemption 5', '5/552 Internal'], ['deliberative process privilege', '5/552 Internal'], ['reasonable accommodation for a disabled employee', '42/12112 Reasonable'], ['patent eligibility abstract ideas', '35/101 What'],
+  ['doctrine of equivalents', '35/101 Equivalents'], ['patent claim construction', '35/101 Reading'], ['class certification', '28a/Civil-23 Common'], ['class action settlement', '28a/Civil-23 Settlement']];
 // searches that name something else: no card
 const NOT = ['Roe v. Wade', '410 U.S. 113', 'Antonin Scalia', 'Marbury', 'abortion', 'free speech', 'commerce clause', 'property', 'equal protection race', 'original meaning', 'Federalist 78', 'second amendment history',
-  'bankruptcy', 'patent claim construction', 'standing', 'due process', 'jury trial', 'separation of powers', 'privacy', 'Harvard Law Review', 'nondelegation', 'takings clause', 'religious freedom', 'death penalty'];
+  'bankruptcy', 'standing', 'due process', 'jury trial', 'separation of powers', 'privacy', 'Harvard Law Review', 'nondelegation', 'takings clause', 'religious freedom', 'death penalty'];
 let bad = 0;
 for (const [q, w] of WANT) { const g = find(q); if (!g.startsWith(w)) { bad++; console.log(`  "${q}": ${g || '(none)'}, wanted ${w}`); } }
 for (const q of NOT) { const g = find(q); if (g) { bad++; console.log(`  "${q}": ${g}, wanted none`); } }

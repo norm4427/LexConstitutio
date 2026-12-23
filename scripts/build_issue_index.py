@@ -17,7 +17,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from build_plain_topics import DATA, fold, load   # noqa: E402
 
-NAMES = {'5/706': 'Administrative Procedure Act', '9/2': 'Federal Arbitration Act', '15/1': 'Sherman Act', '15/78j': 'Section 10(b) and Rule 10b-5',
+NAMES = {'5/552': 'Freedom of Information Act', '28/1257': 'Review of state court judgments', '28/1291': 'Appeals from final decisions', '28/1331': 'Federal question jurisdiction',
+         '28/1332': 'Diversity jurisdiction', '28a/Civil-23': 'Class actions', '35/101': 'Patent law', '42/12112': 'Americans with Disabilities Act', '5/706': 'Administrative Procedure Act', '9/2': 'Federal Arbitration Act', '15/1': 'Sherman Act', '15/78j': 'Section 10(b) and Rule 10b-5',
          '18/924': 'Firearms penalties and the Armed Career Criminal Act', '18/1341': 'Mail and wire fraud', '28/2254': 'Federal habeas corpus',
          '28/2680': 'Federal Tort Claims Act', '29/158': 'National Labor Relations Act', '29/207': 'Fair Labor Standards Act', '29/1132': 'ERISA',
          '42/1983': 'Section 1983', '42/1988': 'Attorney’s fees in civil rights cases', '42/2000e-2': 'Title VII', '52/10301': 'Voting Rights Act'}

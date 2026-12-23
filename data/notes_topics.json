@@ -987,5 +987,599 @@
     "damages|collective|willful|waive|release|injunction|suit|complaint"
    ]
   ]
+ },
+ "28/1331": {
+  "cite": "§ ?1331\\b|§ ?1338\\b|federal[- ]question jurisdiction|arising under|arises? under|well-pleaded complaint|(?:supplemental|pendent) jurisdiction",
+  "since": 1875,
+  "min": 4,
+  "topics": [
+   [
+    "The well-pleaded complaint rule",
+    "well-?pleaded|face of the (?:plaintiff[’']s )?complaint|(?:anticipat|federal) defenses?|defense (?:of|based)|master of the c",
+    "complaint|defense|arise"
+   ],
+   [
+    "State-law claims that raise federal issues",
+    "embedded|substantial federal (?:question|issue)|(?:disputed|contested) and substantial|actually disputed|federal issue|state-law claim|federal[- ]state (?:balance|division)|necessarily (?:raise|depend|turn)|federal ingredient",
+    "federal"
+   ],
+   [
+    "Complete preemption",
+    "complete(?:ly)? pre-?empt|§ ?301\\b|completely displac|pre-?emptive force|entirely displace",
+    "pre-?empt|remov"
+   ],
+   [
+    "Substantial claims and jurisdictional limits",
+    "wholly insubstantial|insubstantial|frivolous|immaterial|failure to state a c|jurisdictional (?:rule|requirement|limitation|prerequisite)",
+    "jurisdiction|insubstantial|frivolous|merits"
+   ],
+   [
+    "Declaratory judgments",
+    "declaratory|Declaratory Judgment",
+    "declarat"
+   ],
+   [
+    "Supplemental jurisdiction",
+    "pendent(?:[- ]party)? (?:jurisdiction|claim|state|part)|supplemental jurisdiction|ancillary jurisdiction|§ ?1367|common nucleus",
+    "pendent|supplemental|ancillary|nucleus|§ ?1367"
+   ],
+   [
+    "Exclusive and concurrent jurisdiction; Article III",
+    "exclusive(?:ly)? (?:federal |original )?jurisdiction|concurrent (?:state[- ]court )?jurisdiction|\\bOsborn\\b|jurisdiction (?:is|was|be) exclusive|Article III[^.]{0,40}aris|“?[Aa]rising [Uu]nder”? (?:[Cc]lause|jurisdiction)",
+    "jurisdiction|Article III|Art\\. III"
+   ]
+  ],
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "skip": {
+   "State-law": [
+    "Carlsbad",
+    "Pennhurst"
+   ],
+   "Declaratory": [
+    "Biden",
+    "Idaho"
+   ],
+   "Exclusive": [
+    "Ex parte Young",
+    "Louisiana v. Jumel",
+    "Territory of Guam",
+    "Seminole",
+    "Pennsylvania v. Union"
+   ]
+  }
+ },
+ "28/1332": {
+  "cite": "§ ?1332\\b|diversity (?:of citizenship|jurisdiction|cases?|suits?|actions?|statute)|citizens of different [Ss]tates",
+  "since": 1789,
+  "min": 3,
+  "topics": [
+   [
+    "Complete diversity and when it is tested",
+    "complete diversity|same [Ss]tate as|time (?:of|the) (?:filing|suit|action|complaint)|time-of-filing|non-?diverse|dispensable|indispensable|minimal diversity",
+    "divers|citizen"
+   ],
+   [
+    "Corporations",
+    "principal place|nerve center|incorporated (?:by|in|under)|corporation[’']?s? (?:is|was|shall|a citizen|citizenship|headquarters)|citizenship of (?:a |the )?corporation|national bank",
+    "corporat|principal place|bank"
+   ],
+   [
+    "Partnerships, unions, trusts and other groups",
+    "partnership|unincorporated|limited partners?|trustees?[^.]{0,60}citizen|citizen[^.]{0,60}trust|joint[- ]stock|members[’']? citizenship|citizenship of (?:its|their|the|all) (?:members|partners|shareholders)",
+    "partner|unincorporated|trust|member|association|part(?:y|ies)"
+   ],
+   [
+    "The amount in controversy",
+    "amount in controversy|jurisdictional amount|matter in controversy|aggregat|amount-in-controversy",
+    "amount|controversy|aggregat"
+   ],
+   [
+    "Class actions and the Class Action Fairness Act",
+    "CAFA|Class Action Fairness|mass action|class actions?",
+    "class|CAFA|mass action"
+   ],
+   [
+    "Family and probate cases",
+    "domestic[- ]relations|divorce|alimony|probate|child custody|decedent",
+    "domestic|divorce|probate|alimony|custody|estate"
+   ],
+   [
+    "State law in federal court",
+    "\\bErie\\b|Rules of Decision|rules of decision|outcome[- ]determin|general common law|conflict[- ]of[- ]laws|forum shopping|Rules Enabling Act|state (?:substantive )?law (?:govern|control|appl)|§ ?34 of the",
+    "state|State|Erie|rule|law"
+   ],
+   [
+    "Citizenship of people",
+    "domicil|national origin|aliens?\\b|foreign (?:citizen|state|subject)|collusive|residence|District of Columbia|assign(?:ment|ee|ed)",
+    "citizen|domicil|alien|collusi|assign|residen"
+   ]
+  ],
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "skip": {
+   "Complete": [
+    "Green v. Biddle"
+   ],
+   "Corporations": [
+    "Green v. Biddle"
+   ],
+   "Citizenship": [
+    "Banco Nacional",
+    "Henry v. A.B."
+   ],
+   "State law": [
+    "Banco Nacional"
+   ]
+  }
+ },
+ "28/1257": {
+  "cite": "§ ?1257\\b|§ ?237\\b|§ ?25\\b|adequate (?:and independent )?state (?:law )?ground|adequate and independent|independent and adequate|Rooker|highest court of (?:a|the) [Ss]tate",
+  "since": 1789,
+  "min": 2,
+  "hits": 3,
+  "topics": [
+   [
+    "Adequate and independent state grounds",
+    "adequate (?:and independent )?(?:state|nonfederal|non-federal)|independent (?:and adequate )?(?:state|of (?:the )?federal)|adequate and independent|independent and adequate|plain statement|advisory opinion|state (?:law )?grounds?|local law",
+    "ground|independent|state law|adequate|local"
+   ],
+   [
+    "Procedural rulings that do not block review",
+    "firmly established|regularly followed|consistently applied|novel|procedural (?:rule|ruling|default|ground|requirement)|contemporaneous[- ]objection|exorbitant|state procedural",
+    "procedur|rule|default|followed"
+   ],
+   [
+    "Final judgments",
+    "final(?:ity)? (?:judgment|decree|within|for purposes|requirement)s?|\\bfinal\\b|finality|further proceedings|\\bCox\\b",
+    "final"
+   ],
+   [
+    "Issues not raised or decided below",
+    "(?:not|never) (?:been )?(?:raised|presented|pressed|passed upon|properly)|pressed or passed|not pressed|raised (?:below|in the state)|presented to the state|properly (?:raised|presented)",
+    "raised|presented|pressed|passed"
+   ],
+   [
+    "Lower federal courts: the Rooker-Feldman rule",
+    "Rooker|Feldman|state-court losers?|appellate jurisdiction over state|inextricably intertwined",
+    "state|Rooker|Feldman"
+   ],
+   [
+    "Federal review of state courts",
+    "appellate (?:power|jurisdiction)|writ of error|25th section|twenty-fifth section|validity of (?:a|the) (?:statute|treaty)|drawn in question|mandatory (?:appeal|jurisdiction)|repugnan",
+    "appellate|writ|jurisdiction|validity|question|power"
+   ]
+  ],
+  "share": 0.45,
+  "misread": "",
+  "skip": {
+   "Adequate": [
+    "Workman",
+    "Jewett",
+    "THE GLIDE"
+   ],
+   "Procedural": [
+    "Trest",
+    "Edwards",
+    "Martinez",
+    "Dretke",
+    "Trevino",
+    "Davila",
+    "Maples",
+    "Pennzoil",
+    "Pernell",
+    "Sheldon",
+    "Brown v. Allen"
+   ],
+   "Final": [
+    "Abney",
+    "Heikkila",
+    "Dretke",
+    "Pearson"
+   ],
+   "Issues": [
+    "Tilt"
+   ]
+  }
+ },
+ "28/1291": {
+  "cite": "§ ?1291\\b|§ ?1292\\b|final (?:decision|order|judgment) rule|collateral[- ]order|final decisions?",
+  "need": "129[12]\\b|collateral[- ]order|Judicial Code|appealab",
+  "since": 1891,
+  "min": 3,
+  "topics": [
+   [
+    "What is a final decision",
+    "ends the litigation|nothing (?:more )?for the court|execute the judgment|final decisions?|finality|death knell|appealab|practical (?:rather|construction)",
+    "final|merits|litigation"
+   ],
+   [
+    "Collateral orders",
+    "collateral[- ]order|Cohen|effectively unreviewable|conclusively determine|completely separate|small class",
+    "collateral|unreviewable|conclusive|separate|Cohen|class"
+   ],
+   [
+    "Immunity rulings",
+    "qualified immunity|immunity from suit|absolute immunity|Eleventh Amendment|sovereign immunity|immunit(?:y|ies)|pendent appellate",
+    "immun|pendent"
+   ],
+   [
+    "Criminal cases",
+    "criminal (?:case|prosecution|proceeding|defendant|trial)s?|double jeopardy|speedy trial|dismiss(?:al of|ing)? (?:the |an )?indictment|\\bbail\\b|before trial",
+    "criminal|jeopardy|speedy|indict|bail|trial|sentence"
+   ],
+   [
+    "Discovery, subpoenas and contempt",
+    "subpoena|contempt|discovery (?:order|ruling)|production of|return of (?:seized )?property|suppress|Perlman",
+    "subpoena|contempt|discover|property|suppress|produc"
+   ],
+   [
+    "Lawyers: disqualification, sanctions and fees",
+    "disqualif|sanctions?|attorney[’']?s?[’']? fees|Rule 11",
+    "disqualif|sanction|fee|counsel"
+   ],
+   [
+    "Class certification",
+    "class (?:certification|status|action|allegation)s?|certif(?:y|ied|ication)|decertif|Rule 23",
+    "class|certif"
+   ],
+   [
+    "Several claims or parties: Rule 54(b)",
+    "Rule 54\\(b\\)|54\\(b\\)|multiple (?:claims|parties)|consolidat|no just reason",
+    "54|claims|consolidat|parties"
+   ],
+   [
+    "Injunctions, certified questions and mandamus",
+    "§ ?1292|interlocutory (?:order|decree|appeal)s?|mandamus|injuncti(?:on|ve)s?|§ ?129 of the",
+    "injunct|interlocutory|mandamus|1292"
+   ],
+   [
+    "Bankruptcy",
+    "bankruptcy|§ ?158\\b|adversary proceeding|chapter 1[13]",
+    "bankrupt|158|proceeding|estate"
+   ]
+  ],
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "skip": {
+   "What is": [
+    "Thryv",
+    "Cuozzo",
+    "United States v. Arthrex",
+    "Freytag",
+    "Kloeckner",
+    "Arthur Andersen",
+    "Henderson",
+    "United States v. Hohri"
+   ],
+   "Criminal": [
+    "Sparf",
+    "Class v."
+   ],
+   "Lawyers": [
+    "Class v."
+   ],
+   "Class": [
+    "Gratz",
+    "Osborn",
+    "Yamaha",
+    "BP P.L.C."
+   ],
+   "Discovery": [
+    "Craig",
+    "Bray"
+   ]
+  }
+ },
+ "5/552": {
+  "cite": "Freedom of Information Act|FOIA|§ ?552\\b(?!a)",
+  "since": 1966,
+  "min": 4,
+  "hits": 3,
+  "share": 0.4,
+  "topics": [
+   [
+    "Which records and agencies are covered",
+    "agency records?|improperly withheld|withh(?:o|e)ld|obtain(?:ed)?|control (?:of|over)|possession",
+    "agency record|withh|control|obtain|possess"
+   ],
+   [
+    "National security and intelligence",
+    "classified|national (?:security|defense)|intelligence|foreign (?:policy|relations)|Executive [Oo]rder|Exemption 1",
+    "classif|security|intelligence|defense"
+   ],
+   [
+    "Records other statutes keep secret",
+    "Exemption 3|specifically exempted|exempt(?:ed)? (?:from disclosure )?by statute|confidentiality provision|withholding statute|other statute",
+    "statut|Exemption 3|confidential"
+   ],
+   [
+    "Business information",
+    "trade secrets?|commercial (?:or|and) financial|Exemption 4|confidential (?:commercial|business)|competitive",
+    "commercial|trade secret|Exemption 4|confidential|competit"
+   ],
+   [
+    "Internal memos and privileges",
+    "Exemption 5|deliberative|pre-?decisional|work[- ]product|intra-?agency|inter-?agency|attorney-client|executive privilege|final opinions?",
+    "Exemption 5|deliberat|privilege|work[- ]product|agency memo|decision|intra-agency|inter-agency"
+   ],
+   [
+    "Personnel files and personal privacy",
+    "Exemption 6|Exemption 2|personnel (?:and medical|rules|files?|practices)|clearly unwarranted|medical files|similar files",
+    "privacy|personnel|Exemption|files"
+   ],
+   [
+    "Law enforcement records",
+    "Exemption 7|law enforcement|confidential sources?|investigatory|7\\([A-F]\\)|unwarranted invasion",
+    "law enforcement|Exemption 7|investigat|source|privacy"
+   ],
+   [
+    "Requests, courts and fees",
+    "de novo|burden (?:is )?on the agency|in camera|segregab|attorney[’']?s?[’']? fees|preclu|requester|enjoin",
+    "de novo|burden|camera|court|request|fees|preclu|enjoin"
+   ]
+  ],
+  "misread": "",
+  "skip": {
+   "Which": [
+    "Maracich",
+    "McBurney"
+   ],
+   "National": [
+    "Trump",
+    "United States v. Zubaydah"
+   ]
+  }
+ },
+ "42/12112": {
+  "cite": "Americans with Disabilities Act|\\bADA\\b|Rehabilitation Act|§ ?1210[0-9]\\b|§ ?1211[0-9]\\b|§ ?1213[0-9]\\b",
+  "need": "Disabilit|Rehabilitation Act|[Hh]andicap",
+  "since": 1973,
+  "min": 3,
+  "hits": 3,
+  "share": 0.4,
+  "topics": [
+   [
+    "What counts as a disability",
+    "major life activit|substantially limit|regarded as|physical or mental impairment|corrective|mitigating",
+    "life activit|substantially|impair|regarded"
+   ],
+   [
+    "Reasonable accommodation",
+    "reasonabl[ey] accommodat|undue hardship|accommodations?|interactive|reasonable modification",
+    "accommodat|hardship|modification"
+   ],
+   [
+    "Safety: direct threats",
+    "direct threat|contagious|risk (?:to|of)|threat to",
+    "threat|risk|safety|health"
+   ],
+   [
+    "Proving discrimination",
+    "disparate[- ](?:treatment|impact)|prima facie|pretext|nondiscriminatory|solely by reason|by reason of",
+    "treatment|impact|prima|reason|discriminat"
+   ],
+   [
+    "Who is covered as an employee or employer",
+    "qualified individual|\\bemployees?\\b (?:for purposes|within|who)|common-law (?:touchstone|element|definition)|essential functions|retiree|definition of employee",
+    "employee|qualified|essential"
+   ],
+   [
+    "Public services: cities, prisons and institutions",
+    "public entit(?:y|ies)|Title II\\b|public services?|institutionaliz|prison(?:s|ers)?|meaningful access|community placement",
+    "public|Title II|institution|prison|access|communit"
+   ],
+   [
+    "Businesses open to the public",
+    "public accommodation|Title III\\b|fundamentally alter|readily achievable|barrier",
+    "accommodation|Title III|alter|barrier"
+   ],
+   [
+    "Schools and students",
+    "IDEA\\b|Individuals with Disabilities Education|exhaust|FAPE|free appropriate|school(?:s|children)?\\b",
+    "school|IDEA|educat|exhaust"
+   ],
+   [
+    "States and sovereign immunity",
+    "Eleventh Amendment|sovereign immunity|abrogat|§ ?5 (?:of|power|legislation)|congruen",
+    "immun|Eleventh|abrogat|§ ?5|congru"
+   ],
+   [
+    "Remedies",
+    "punitive damages|compensatory damages|back-?pay|injunctive|remed(?:y|ies)|emotional distress|§ ?203",
+    "damages|remed|injunct|relief"
+   ]
+  ],
+  "misread": "",
+  "skip": {
+   "Proving": [
+    "Alexander v. Sandoval"
+   ],
+   "Reasonable": [
+    "Groff"
+   ],
+   "States": [
+    "Pennhurst",
+    "Sossamon",
+    "Nevada Dep"
+   ],
+   "Remedies": [
+    "Kolstad",
+    "Nevada Dep",
+    "Sossamon",
+    "University of Texas",
+    "Alexander v. Sandoval",
+    "Franklin"
+   ],
+   "Schools": [
+    "Our Lady",
+    "Hosanna"
+   ],
+   "Public": [
+    "Pennhurst"
+   ]
+  }
+ },
+ "35/101": {
+  "cite": "\\bpatent(?:s|ed|ee|ees|able|ability)?\\b",
+  "need": "\\binvent(?:ion|or)s?\\b",
+  "since": 1829,
+  "min": 25,
+  "topics": [
+   [
+    "What can be patented",
+    "abstract ideas?|laws? of nature|natural phenomen|patent[- ]eligib|patentable subject|subject matter|mathematical|algorithm|§ ?101\\b|new and useful process",
+    "abstract|nature|natural|eligib|subject|process|principle|algorithm"
+   ],
+   [
+    "Obviousness and invention",
+    "obvious(?:ness)?|nonobvious|§ ?103\\b|mechanical skill|skill of the (?:calling|art)|ordinary skill|exercise of (?:the )?invent|inventive|aggregation|combination of old|person having ordinary|old elements",
+    "obvious|skill|invent|combination|aggregat"
+   ],
+   [
+    "Novelty, public use and sale",
+    "prior (?:use|invention)|anticipat|public use|on[- ]sale|on sale|novelty|§ ?102\\b|two years|first inventor|priority of invention|reduc(?:ed|tion) to practice",
+    "anticipat|public use|sale|novel|prior|abandon|practice|inventor"
+   ],
+   [
+    "Describing the invention: definiteness and enablement",
+    "§ ?112\\b|enablement|enabl(?:e|es|ed|ing) (?:any|a|one|others|those|persons?)|indefinite|definiteness|particularly point|full(?:, | and )clear|undue experiment|written description",
+    "enabl|definite|specif|descri|clear"
+   ],
+   [
+    "Reading patent claims",
+    "construction of (?:the |a )?(?:claim|patent)|claim construction|constru(?:e|ed|ing) (?:the |a )?(?:claim|patent)|scope of the (?:claim|patent)|terms of the claim|language of the claim",
+    "claim|constru|scope"
+   ],
+   [
+    "Equivalents and narrowed claims",
+    "equivalen(?:t|ts|ce|cy)|prosecution history|file[- ]wrapper|disclaimer",
+    "equivalen|estop|history|disclaim|function"
+   ],
+   [
+    "Sales, licenses and patent exhaustion",
+    "exhaust(?:ion|ed|s)?|licens(?:e|es|ee|ees|or|ing)|first sale|royalt(?:y|ies)|resale|purchaser|unpatented|tying|misuse|monopoly",
+    "exhaust|licens|sale|royalt|purchase|monopol|unpatented|misuse"
+   ],
+   [
+    "Helping others infringe; use abroad",
+    "contributory|induce(?:d|s|ment)? (?:infring|of)|inducing infring|§ ?271|staple article|outside the United States|foreign (?:patent|countr)|extraterritorial",
+    "contribut|induc|component|271|infring"
+   ],
+   [
+    "Challenging a patent",
+    "presum(?:ed|ption) (?:of|to be|that)|clear and convincing|inter partes|declaratory|cancel|Patent Trial|Seventh Amendment|estopp(?:ed|el)|contest(?:ing)? (?:the )?validity",
+    "valid|presum|review|cancel|estop|jury"
+   ],
+   [
+    "Reissued patents",
+    "reissue[sd]?\\b|re-issued?\\b|surrender",
+    "reissue|re-issue|surrender|original"
+   ],
+   [
+    "Remedies",
+    "\\bprofits\\b|damages|injunction|treble|enhanced|willful|reasonable royalty|apportion",
+    "profit|damage|injunct|royalt|willful"
+   ]
+  ],
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "skip": {
+   "Obviousness": [
+    "United States v. San Jacinto"
+   ],
+   "Challenging": [
+    "United States v. San Jacinto",
+    "Creede"
+   ]
+  }
+ },
+ "28a/Civil-23": {
+  "cite": "(?:Rules?|Proc\\.|P\\.) 23\\b(?!\\.\\d)|class[- ](?:actions?|suits?)|class certification",
+  "need": "Rules?(?: of Civil Procedure)? 23\\b|Proc\\. 23\\b|class actions?",
+  "since": 1938,
+  "min": 5,
+  "topics": [
+   [
+    "Common questions and proof",
+    "commonality|predominat|predominance|common (?:question|answer|issue|proof)s?|typicality|numerosity|rigorous analysis|classwide|individual(?:ized)? (?:question|issue|inquir)",
+    "common|predomin|typical|class"
+   ],
+   [
+    "Notice, opting out and who is bound",
+    "\\bnotice\\b|opt(?:ing)?[- ]out|absent (?:class )?(?:member|plaintiff)s?|bound by|res judicata|adequa(?:te|cy) (?:of )?represent|communicat",
+    "notice|opt|absent|bound|represent|member"
+   ],
+   [
+    "Settlement",
+    "settle(?:ment|d|s)?\\b|limited fund|23\\(e\\)|objector|cy pres",
+    "settle|fund|object|cy pres"
+   ],
+   [
+    "Injunctions and class-wide relief",
+    "23\\(b\\)\\(2\\)|injunctive (?:or|and) (?:corresponding )?declarat|injunctive relief|class-?wide (?:injunct|relief)|nationwide class|1252\\(f\\)",
+    "injunct|relief|23\\(b\\)\\(2\\)|nationwide"
+   ],
+   [
+    "Mootness and standing of the class",
+    "moot(?:ness|ed)?\\b|named plaintiff|live controversy|capable of repetition|relat(?:es?|ion) back|standing",
+    "moot|standing|named|controversy|relat"
+   ],
+   [
+    "Time limits while a class action is pending",
+    "toll(?:s|ed|ing)?\\b|statute of limitations|limitations period|timely|American Pipe",
+    "toll|limitation|timel"
+   ],
+   [
+    "Appeals from certification rulings",
+    "23\\(f\\)|death knell|interlocutory|§ ?1291|appeal(?:s|able|ability)? (?:from|of) (?:the |a |an )?(?:order|denial|class)|voluntar(?:y|ily) dismiss",
+    "appeal|interlocutory|1291|final"
+   ],
+   [
+    "State class actions and removal",
+    "CAFA|Class Action Fairness|state (?:court|law|class)|remov(?:al|ed|e|able) (?:to|of|from) (?:the |a )?(?:federal|state|district|action|case|class)|Rules Enabling|relitigat|jurisdictional amount",
+    "state|State|CAFA|remov|Rules Enabling|amount"
+   ]
+  ],
+  "hits": 4,
+  "share": 0.45,
+  "misread": "",
+  "skip": {
+   "Common": [
+    "AT&T",
+    "Epic"
+   ],
+   "Settlement": [
+    "AT&T"
+   ],
+   "Mootness": [
+    "Lexecon",
+    "Viking",
+    "Merrill",
+    "Exxon"
+   ],
+   "State": [
+    "Berk",
+    "Chadbourne",
+    "Epic",
+    "DIRECTV",
+    "Southland"
+   ],
+   "Injunctions": [
+    "Carson",
+    "Gardner",
+    "Hawaii"
+   ],
+   "Appeals": [
+    "Carson"
+   ],
+   "Time": [
+    "Menominee"
+   ]
+  }
  }
 }
