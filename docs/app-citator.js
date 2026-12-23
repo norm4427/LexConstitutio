@@ -328,6 +328,10 @@
           }
         };
         draw();
+        if (!document.getElementById('case-csearch')) {
+          el.insertAdjacentHTML('beforebegin', '<div id="case-csearch"></div>');
+          window.LexCore.loadScriptOnce('app-citing-search.js').then(() => { const box = get('case-csearch'); if (alive() && box) window.LexCitingSearch.mount(box, { name: c.n, cites: [window.LexCore.usCit(c), c.cit] }); if (box && !box.firstChild) box.remove(); }).catch(() => get('case-csearch')?.remove());
+        }
         el.hidden = !(hasSc || nSt || (cr && cr.l && cr.l.length));
       }
     });

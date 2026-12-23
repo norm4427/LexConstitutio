@@ -173,3 +173,10 @@
   .cmp2-both { columns: 1; }
 }
 .cmp2-both .t { display: inline; }
+/* searching inside the citing decisions (app-citing-search.js) */
+.cs-form label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.cs-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cs-row .input { flex: 1 1 240px; min-width: 0; }
+.cs-row .select { flex: 0 1 auto; width: auto; }
+.cs-form [role=status] { margin: 6px 0 0; font-size: 13px; }
+.cs-form [role=status]:empty { display: none; }

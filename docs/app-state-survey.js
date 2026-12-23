@@ -95,6 +95,12 @@
     const R = await reader(words, X), ask = words.length > 4 ? R.fewer(words) : words;
     return { ast: R.ast(ask), words: ask };
   }
+  // plain words as a reader would write them with connectors, every one in the same paragraph: "student! /p speech!"
+  async function typed(text, X) {
+    const words = wordsOf(text, X);
+    if (!words.length) throw Error('Enter a word that says what to look for.');
+    return (await reader(words, X)).typed(words);
+  }
   const inState = (st, text) => leaders('state', { st }, text);
 
   /* Every state or circuit: { say, typed, ast, hits, words, map: court's name -> its candidates, best first } */
@@ -222,5 +228,5 @@
     <p><button class="btn btn-ghost btn-sm" type="button" data-csv hidden>Download as a spreadsheet (CSV)</button></p>
     <p class="sx-op-source">${MODES[by].note}</p>`;
 
-  window.LexSurvey = { mount, html, inState, leaders, every, _forms: forms };
+  window.LexSurvey = { mount, html, inState, leaders, every, typed, _forms: forms };
 })();

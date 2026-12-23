@@ -290,7 +290,7 @@
           <p class="muted-line cc-src">${e.src === 'court' ? 'From the court\'s own opinion feed (public-domain PDF).' : SRC}</p>
         </div>
         <div class="case-panel" data-panel="opinion"${tab === 'opinion' ? '' : ' hidden'}></div>
-        ${rec && rec.l && rec.l.length ? `<div class="case-panel" data-panel="later"${tab === 'later' ? '' : ' hidden'}>${ccitList(rec, id, court, up)}</div>` : ''}
+        ${rec && rec.l && rec.l.length ? `<div class="case-panel" data-panel="later"${tab === 'later' ? '' : ' hidden'}><div data-csearch></div>${ccitList(rec, id, court, up)}</div>` : ''}
         <div class="case-panel" data-panel="authorities"${tab === 'authorities' ? '' : ' hidden'}><p class="muted-line"><span class="spinner sm"></span> Reading the opinion’s citations…</p></div>
         </div></div></div>`;
       const fb = app.querySelector('.cc-status .cit-flag');
@@ -338,6 +338,8 @@
         }
       };
       app.querySelectorAll('.case-tabs [data-tab]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); showTab(a.dataset.tab); }));
+      const cs = app.querySelector('[data-csearch]');
+      if (cs) loadScriptOnce('app-citing-search.js').then(() => window.LexCitingSearch.mount(cs, { name: e.n, cites: [e.c] })).catch(() => {});
       const lt = app.querySelector('.cc-later');
       if (lt) lt.addEventListener('click', ev => { ev.preventDefault(); history.replaceState(null, '', lt.getAttribute('href')); showTab('later'); });
       if (tab) showTab(tab);
