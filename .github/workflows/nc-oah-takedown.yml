@@ -1,0 +1,20 @@
+# Takes the first upload of the North Carolina administrative decisions off R2 (scripts/nc_oah_takedown.py). By hand only.
+name: Take down first North Carolina upload
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  takedown:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: scripts, filter: 'blob:none'}
+      - run: |
+          pip install -q boto3
+          python -u scripts/nc_oah_takedown.py --delete
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
