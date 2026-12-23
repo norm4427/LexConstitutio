@@ -350,6 +350,13 @@ def quiet(s, homes):
         if NOT_HOUSE.search(s_[m.start():m.end() + 70].split(',')[0]) or re.fullmatch(r'(?:19|20)\d\d', m.group()) and re.search(r'(?:\d,|\b[Ii]n|[Ss]ince|[Dd]uring) $', near):
             return m.group()
         return '[number left out]' if m.group()[0].isdigit() else '[address left out]'
+    def phone(m):
+        near = s[max(0, m.start() - 110):m.end() + 40]
+        return m.group() if re.search(r'Office|Clerk|[Pp]lease|[Cc]ontact|Services|Division|Department|more information', near) and not re.search(r'\b(?:cell|mobile|home)\b', near) else '[telephone number left out]'
+    s = re.sub(PHONE, phone, s)
+    s = re.sub(r'\b\d{3}-\d\d-\d{4}\b', '[number left out]', s)
+    s = re.sub(r'(\b(?:DOB|D\.O\.B\.|[Dd]ate of [Bb]irth|[Bb]irth ?date|born on)[^.;\d]{0,25}?)(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|[A-Z][a-z]+ \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]+ \d{4})', r'\1[date left out]', s)
+
     def known(m, x):     # an office or business named beside the address ("Scenic Club Drive" itself is not a club)
         a = re.search(STREET, x[m.start():])
         a, b = (m.start() + a.start(), m.start() + a.end()) if a else m.span()
@@ -546,7 +553,8 @@ def main():
 
 
 def scan():
-    """Lists decisions whose built text may still hold a private address: numbers and places only, never the words, since the job's log is public."""
+    """Lists decisions whose built text may still hold a private address: numbers and places only, never the words, since the job's log is public.
+    Stops the job when a decision not yet read by a person is among them."""
     street = re.compile(STREET)
     found, folder = [], os.path.join(OUT, 'tx')
     for f in sorted(os.listdir(folder)):
@@ -561,6 +569,11 @@ def scan():
                     found.append(f'{f[:-5]}:{i}')
     print(len(found), 'places to look at in', len({x.split(':')[0] for x in found}), 'decisions: an address with no office or business named beside it')
     print(' '.join(found))
+    with open(os.path.join(ROOT, 'scripts', 'nc_oah_checked.txt'), encoding='utf-8') as h:
+        fine = {x.strip() for x in h if x.strip() and x[0] != '#'}
+    new = sorted({x.split(':')[0] for x in found} - fine)
+    if new:
+        raise SystemExit('not uploading: read these decisions, mend quiet() or add them to scripts/nc_oah_checked.txt: ' + ' '.join(new))
 
 
 if __name__ == '__main__':
