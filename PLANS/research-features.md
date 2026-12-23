@@ -123,3 +123,5 @@ appeals, hearings for the bills section)
     underlined links in statute source notes; names on the unlabelled table columns.
 53. SHIPPED Dec 23: Guide topics, statute pages, book pages, course outline weeks, Advanced doctrine parts and clause pages load only the records
     they name (scripts/build_page_picks.py), not the 3 MB article list: a Guide topic went from 6.2 MB to 0.8 MB, a game from 2.6 to 1.3.
+54. SHIPPED Dec 23: the 161 issues under fifteen statutes can be found by name. A search for "class arbitration" or "hostile work environment"
+    opens with the statute, the issue and its cases; case pages list the statute issues a case is filed under (scripts/build_issue_index.py).
