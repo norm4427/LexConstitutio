@@ -29,6 +29,9 @@ D = os.path.join(ROOT, 'docs', 'data')
 OUT = os.path.join(D, 'cx')
 CRS = os.path.join(ROOT, 'data', 'raw', 'crs', 'legal')
 EXEC = os.path.join(ROOT, 'site-data', 'executive')
+# cases decided together in one opinion share a citation: the one the opinion is known by takes the links
+LEAD = {'1956/582', '1971/70-85', '1977/76-5761', '1980/80-289', '1984/82-2157', '1989/89-453', '2005/05-5224', '2006/05-380',
+        '2006/05-908', '2022/20-1199', '2022/21-86', '2022/21-1484', '2025/24-38'}
 CAP = 40                    # rows kept per group on one record; the panel says how many there are
 
 US = re.compile(r'\b(\d{1,3}) U\. ?S\. (\d{1,4})\b')
@@ -122,7 +125,7 @@ class Graph:
 def build():
     G = Graph()
     by_cite, names = {}, {}
-    clash = set()
+    clash, lead = set(), {}
     for f in glob.glob(os.path.join(D, 'case', '*.js')):
         s = open(f, encoding='utf-8').read()
         for cid, c in json.JSONDecoder().raw_decode(s, s.index('={') + 1)[0].items():
@@ -133,8 +136,13 @@ def build():
                 if k in by_cite:
                     clash.add(k)
                 by_cite[k] = cid
+                if cid in LEAD:
+                    lead[k] = cid
     for k in clash:              # orders printed on one page: a citation can't say which is meant
-        del by_cite[k]
+        if k in lead:
+            by_cite[k] = lead[k]
+        else:
+            del by_cite[k]
 
     # clauses: the Annotated Constitution's own case and statute lists
     X, CON, ST = load('clause-xwalk')['c'], load('constitution'), load('statutes')['statutes']
