@@ -5,7 +5,8 @@ Two records are one decision when they share the court and a docket number, are 
 different reporter cites (an opinion and its amended version are both kept), and their texts match: runs of five words, the
 share of each text found in the other. On the same day it is enough that one text sits inside the other (a slip copy without the
 dissent) or that both largely agree (scan differences); on different days, or
-under names that share no party (consolidated appeals), both must agree closely.
+under names that share no party (consolidated appeals), both must agree closely; so must decisions of one day and name under
+different docket numbers, and those must be of some length (short orders in related cases read alike).
 
 Writes data/circuit_doubles.json {id: [from, to, kept id]} (court-year), read by fix_circuit_courts.py and build_circuits.py --index
 like the "same" list of data/circuit_fixes.json. Earlier findings stay. The copy with the reporter cite is kept, unless the other
@@ -28,7 +29,7 @@ PLAIN = {'united', 'states', 'america', 'city', 'county', 'state', 'department',
 
 
 def dockets(s):
-    return {d.lstrip('0') for d in re.findall(r'\d{2,4}-\d{2,6}', s or '')}
+    return {re.sub(r'^20(?=\d\d-)', '', d).lstrip('0') for d in re.findall(r'\d{2,4}-\d{2,6}', s or '')}      # 2013-3177 is 13-3177
 
 
 def words(s):
@@ -66,6 +67,8 @@ def candidates(I):
     for i, (k, e) in I.items():
         for d in dockets(e.get('no')):
             by[k.split('-')[0], d].add(i)
+        if day(e['d']):          # appeals decided together, each filed under its own number
+            by[k.split('-')[0], ' '.join(words(e['n'])), e['d']].add(i)
     out = set()
     for ids in by.values():
         ids = sorted(ids, key=lambda i: I[i][1]['d'])
@@ -118,8 +121,10 @@ def compare(job):
     return a, b, n / len(X), n / len(Y), len(x), len(y)
 
 
-def one_decision(same_day, named, p, q, m, n):
+def one_decision(same_day, named, p, q, m, n, docket=True):
     lo, hi = sorted((p, q))
+    if not docket:
+        return lo >= .9 and min(m, n) >= 300
     if same_day and named:
         return hi >= .85 or hi >= .7 and lo >= .5
     return named and lo >= .93 or lo >= .8 and min(m, n) >= 300
@@ -145,7 +150,8 @@ def main():
     n = 0
     for a, b, p, q, x, y in R:
         size[a], size[b] = x, y
-        if one_decision(I[a][1]['d'] == I[b][1]['d'], same_name(I[a][1]['n'], I[b][1]['n']), p, q, x, y):
+        if one_decision(I[a][1]['d'] == I[b][1]['d'], same_name(I[a][1]['n'], I[b][1]['n']), p, q, x, y,
+                        bool(dockets(I[a][1].get('no')) & dockets(I[b][1].get('no')))):
             n += 1
             group.setdefault(a, a), group.setdefault(b, b)
             group[root(a)] = root(b)
