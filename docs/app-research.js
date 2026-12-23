@@ -519,8 +519,8 @@
     let tries = 0;
     const attempt = () => {
       if (window.lcRoute() !== h || store.get(TOFF, false)) return;
-      const t = document.querySelector('#app .bk-home b')?.textContent || document.querySelector('#app h1')?.textContent;
-      if (!t || /^loading/i.test(t.trim())) { if (++tries < 8) trailTimer = setTimeout(attempt, 400); return; }
+      const t = pageName();
+      if (!t) { if (++tries < 8) trailTimer = setTimeout(attempt, 400); return; }
       if (seg === 'search' && !/[?&](q|topic|j)=/.test(h)) return;   // an unfiltered article list is not worth remembering
       const list = store.get(TK, []).filter(x => x.h !== h);
       list.unshift({ h, t: t.trim().replace(/\s+/g, ' ').slice(0, 140), k: seg, ts: Date.now() });
@@ -530,47 +530,66 @@
     trailTimer = setTimeout(attempt, 500);
   }
   /* Zotero and other reference managers: Highwire `citation_*` meta tags plus a COinS span, set for article, case and book pages and removed on other routes */
-  const BASE_TITLE = document.title;
-  function zoteroMeta() {
-    document.querySelectorAll('[data-zt]').forEach(n => n.remove());
-    const h = window.lcRoute(), m = /^#\/(article|case|book)\/([^?]+)/.exec(h);
-    if (!m) { if (!/^#\/(doctrines|statutes)\/[^?]/.test(h)) document.title = BASE_TITLE; return; }   // doctrine and statute pages set their own
+  const HOME_TITLE = 'Lex Constitutio · An index of constitutional law scholarship';
+  // what the page on screen is called: "17 U.S.C. § 106: Exclusive rights in copyrighted works"
+  function pageName() {
+    const el = document.querySelector('#app .bk-home b') || document.querySelector('#app h1');
+    const t = el ? el.innerText.trim().replace(/\s*\n\s*/g, ': ').replace(/\s+/g, ' ') : '';
+    return /^loading/i.test(t) ? '' : t;
+  }
+  /* the browser tab: a page that sets no title of its own is called by its heading. route() in app.js puts HOME_TITLE back first. */
+  let lastH1 = null, lastPath = '', titleTimer = 0;
+  function pageTitle() {
+    clearTimeout(titleTimer);
+    const h = window.lcRoute(), path = h.split('?')[0], same = path === lastPath, old = lastH1;
+    lastPath = path;
     let tries = 0;
     const attempt = () => {
       if (window.lcRoute() !== h) return;
-      let id = m[2];
-      try { id = decodeURIComponent(id); } catch (e) { return; }   // a stray "%": no such record
-      const D = window.CL_DATA;
-      const rec = m[1] === 'article' ? D && D.articles.find(x => x.id === id) : m[1] === 'book' ? window.BOOKS && window.BOOKS.books.find(x => x.id === id) : window.SCOTUS && window.SCOTUS.cases.find(x => x.id === id);
-      if (!rec) { if (++tries < 12) setTimeout(attempt, 400); return; }
-      document.querySelectorAll('[data-zt]').forEach(n => n.remove());
-      const meta = [], ctx = ['ctx_ver=Z39.88-2004'];
-      const add = (n, v) => { if (v !== undefined && v !== null && v !== '') meta.push([n, String(v)]); };
-      const kev = (k, v) => { if (v !== undefined && v !== null && v !== '') ctx.push('rft.' + k + '=' + encodeURIComponent(v)); };
-      const url = location.href;
-      if (m[1] === 'article') {
-        const j = D.journals.find(x => x.id === rec.j), doi = ((rec.u || '').match(/doi\.org\/(10\.[^\s?#]+)/) || [])[1];
-        add('citation_title', rec.t); (rec.a || []).forEach(n => add('citation_author', n)); add('citation_journal_title', j && j.name); add('citation_publication_date', rec.y);
-        add('citation_volume', rec.v); add('citation_issue', rec.i); add('citation_firstpage', rec.fp); add('citation_doi', doi ? decodeURIComponent(doi) : ''); add('citation_pdf_url', rec.pdf || rec.oa); add('citation_language', 'en');
-        ctx.push('rft_val_fmt=info:ofi/fmt:kev:mtx:journal', 'rft.genre=article'); kev('atitle', rec.t); kev('jtitle', j && j.name); kev('date', rec.y); kev('volume', rec.v); kev('issue', rec.i); kev('spage', rec.fp); (rec.a || []).forEach(n => kev('au', n)); if (doi) ctx.push('rft_id=' + encodeURIComponent('info:doi/' + decodeURIComponent(doi)));
-        document.title = rec.t + ' · Lex Constitutio';
-      } else if (m[1] === 'book') {
-        add('citation_title', rec.title); (rec.authors || []).forEach(n => add('citation_author', n)); add('citation_publication_date', rec.year); add('citation_publisher', rec.publisher); add('citation_isbn', rec.isbn); add('citation_language', 'en');
-        ctx.push('rft_val_fmt=info:ofi/fmt:kev:mtx:book', 'rft.genre=book'); kev('btitle', rec.title); kev('date', rec.year); kev('pub', rec.publisher); kev('isbn', rec.isbn); (rec.authors || []).forEach(n => kev('au', n));
-        document.title = rec.title + ' · Lex Constitutio';
-      } else {
-        const c = /^(\d+) U\.S\. (\d+)$/.exec(rec.cit || '');   // Zotero has no case type in embedded metadata: a United States Reports citation imports as a reporter article
-        add('citation_title', rec.n); add('citation_journal_title', c ? 'United States Reports' : ''); add('citation_volume', c && c[1]); add('citation_firstpage', c && c[2]); add('citation_publication_date', rec.dec || rec.y);
-        add('citation_publisher', 'Supreme Court of the United States'); add('DC.type', 'Legal Case'); add('DC.identifier', rec.d ? 'No. ' + rec.d : ''); add('citation_pdf_url', rec.pdf); add('citation_language', 'en');
-        ctx.push('rft_val_fmt=info:ofi/fmt:kev:mtx:journal', 'rft.genre=article'); kev('atitle', rec.n); kev('jtitle', c ? 'United States Reports' : ''); kev('date', rec.dec || rec.y); kev('volume', c && c[1]); kev('spage', c && c[2]);
-        document.title = rec.n + ' · Lex Constitutio';
+      const el = document.querySelector('#app h1'), t = pageName();
+      if (!/^#?\/?$/.test(path) && document.title === HOME_TITLE) {
+        if (!t || el === old && !same) { if (++tries < 30) titleTimer = setTimeout(attempt, 300); return; }   // still loading, or the last page's heading
+        document.title = (t.length > 110 ? t.slice(0, 110).replace(/\s+\S*$/, '') + '…' : t) + ' · Lex Constitutio';
       }
-      add('citation_abstract_html_url', url);
-      for (const [n, v] of meta) { const el = document.createElement('meta'); el.setAttribute(n.startsWith('DC.') ? 'name' : 'name', n); el.content = v; el.setAttribute('data-zt', ''); document.head.appendChild(el); }
-      const sp = document.createElement('span'); sp.className = 'Z3988'; sp.setAttribute('data-zt', ''); sp.title = ctx.join('&'); sp.hidden = true; document.body.appendChild(sp);
+      lastH1 = el;
     };
-    setTimeout(attempt, 150);
+    titleTimer = setTimeout(attempt, 120);
   }
+  // app.js tells which record an article, case or book page shows (LexCore.shown)
+  function zoteroMeta() {
+    document.querySelectorAll('[data-zt]').forEach(n => n.remove());
+    const h = window.lcRoute(), m = /^#\/(article|case|book)\/([^?]+)/.exec(h), X = window.LexCore && window.LexCore.shown;
+    if (!m || !X || X.k !== m[1]) return;
+    let id = m[2];
+    try { id = decodeURIComponent(id); } catch (e) { return; }   // a stray "%": no such record
+    const rec = X.rec;
+    if (rec.id !== id) return;
+    const meta = [], ctx = ['ctx_ver=Z39.88-2004'];
+    const add = (n, v) => { if (v !== undefined && v !== null && v !== '') meta.push([n, String(v)]); };
+    const kev = (k, v) => { if (v !== undefined && v !== null && v !== '') ctx.push('rft.' + k + '=' + encodeURIComponent(v)); };
+    const url = location.href;
+    if (m[1] === 'article') {
+      const j = { name: window.LexCore.journalName(rec.j) }, doi = ((rec.u || '').match(/doi\.org\/(10\.[^\s?#]+)/) || [])[1];
+      add('citation_title', rec.t); (rec.a || []).forEach(n => add('citation_author', n)); add('citation_journal_title', j && j.name); add('citation_publication_date', rec.y);
+      add('citation_volume', rec.v); add('citation_issue', rec.i); add('citation_firstpage', rec.fp); add('citation_doi', doi ? decodeURIComponent(doi) : ''); add('citation_pdf_url', rec.pdf || rec.oa); add('citation_language', 'en');
+      ctx.push('rft_val_fmt=info:ofi/fmt:kev:mtx:journal', 'rft.genre=article'); kev('atitle', rec.t); kev('jtitle', j && j.name); kev('date', rec.y); kev('volume', rec.v); kev('issue', rec.i); kev('spage', rec.fp); (rec.a || []).forEach(n => kev('au', n)); if (doi) ctx.push('rft_id=' + encodeURIComponent('info:doi/' + decodeURIComponent(doi)));
+      document.title = rec.t + ' · Lex Constitutio';
+    } else if (m[1] === 'book') {
+      add('citation_title', rec.title); (rec.authors || []).forEach(n => add('citation_author', n)); add('citation_publication_date', rec.year); add('citation_publisher', rec.publisher); add('citation_isbn', rec.isbn); add('citation_language', 'en');
+      ctx.push('rft_val_fmt=info:ofi/fmt:kev:mtx:book', 'rft.genre=book'); kev('btitle', rec.title); kev('date', rec.year); kev('pub', rec.publisher); kev('isbn', rec.isbn); (rec.authors || []).forEach(n => kev('au', n));
+      document.title = rec.title + ' · Lex Constitutio';
+    } else {
+      const c = /^(\d+) U\.S\. (\d+)$/.exec(window.LexCore.usCit(rec));   // Zotero has no case type in embedded metadata: a United States Reports citation imports as a reporter article
+      add('citation_title', rec.n); add('citation_journal_title', c ? 'United States Reports' : ''); add('citation_volume', c && c[1]); add('citation_firstpage', c && c[2]); add('citation_publication_date', rec.dec || rec.y);
+      add('citation_publisher', 'Supreme Court of the United States'); add('DC.type', 'Legal Case'); add('DC.identifier', rec.d ? 'No. ' + rec.d : ''); add('citation_pdf_url', rec.pdf); add('citation_language', 'en');
+      ctx.push('rft_val_fmt=info:ofi/fmt:kev:mtx:journal', 'rft.genre=article'); kev('atitle', rec.n); kev('jtitle', c ? 'United States Reports' : ''); kev('date', rec.dec || rec.y); kev('volume', c && c[1]); kev('spage', c && c[2]);
+      document.title = rec.n + ' · Lex Constitutio';
+    }
+    add('citation_abstract_html_url', url);
+    for (const [n, v] of meta) { const el = document.createElement('meta'); el.setAttribute(n.startsWith('DC.') ? 'name' : 'name', n); el.content = v; el.setAttribute('data-zt', ''); document.head.appendChild(el); }
+    const sp = document.createElement('span'); sp.className = 'Z3988'; sp.setAttribute('data-zt', ''); sp.title = ctx.join('&'); sp.hidden = true; document.body.appendChild(sp);
+  }
+  window.addEventListener('lc:shown', zoteroMeta);
   function viewTrail(recent = false) {
     const list = recent ? recentItems() : store.get(TK, []), off = store.get(TOFF, false);
     const day = ts => { const d = new Date(ts), t = new Date(); const s = x => x.toDateString(); return s(d) === s(t) ? 'Today' : s(d) === s(new Date(t - 864e5)) ? 'Yesterday' : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); };
@@ -634,8 +653,8 @@
       if (head.tagName === 'H1') head.insertAdjacentElement('afterend', p); else head.appendChild(p);
     }).catch(() => {});
   }
-  window.addEventListener('hashchange', () => { recordTrail(); zoteroMeta(); setTimeout(decorateFeeds, 700); });
-  window.addEventListener('load', () => { recordTrail(); zoteroMeta(); setTimeout(decorateFeeds, 900); const el = $('trail-count'); if (el) el.textContent = store.get(TK, []).length; });
+  window.addEventListener('hashchange', () => { recordTrail(); zoteroMeta(); pageTitle(); setTimeout(decorateFeeds, 700); });
+  window.addEventListener('load', () => { recordTrail(); zoteroMeta(); pageTitle(); setTimeout(decorateFeeds, 900); const el = $('trail-count'); if (el) el.textContent = store.get(TK, []).length; });
 
   /* ---------------------------------------------------------------- related articles */
   // Scores every other article by: Supreme Court cases both cite (rarer cases count more), shared topics, shared keywords,

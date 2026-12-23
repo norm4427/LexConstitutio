@@ -852,9 +852,12 @@
   }
   // records replaced under a new id (Dec 21 2026), so old links still open
   const MOVED_ARTICLES = {'ct-93b7bf89': 'conlj-o1064', 'ct-01d2e265': 'mercerlr-o1093', 'ct-12d2e8b7': 'denvlr-o1451', 'ct-bde7627b': 'luclj-o2816', 'ct-bf322b54': 'stjohnlr-o6793', 'ct-2a071f6b': 'clevlr-o3912', 'ct-4db33817': 'clevlr-o1001', 'ct-0e89bb54': 'urichlr-o2876', 'ct-8992270b': 'sclaralr-o1038', 'ct-9c49d529': 'mcgeorgelr-o1205', 'ct-4482d9e0': 'oklr-o1168', 'ct-2bc365e0': 'sdlr-o2759', 'ct-d1330eda': 'mcgeorgelr-o1204', 'ct-ffa4da82': 'stjohnlr-o1206', 'ct-bfa8052c': 'urichlr-o2555', 'ct-f870f0ad': 'valpolr-o1375', 'ct-c16b8600': 'akronlr-o1349', 'ct-b26261f7': 'duqlr-o3330', 'ct-cab555d0': 'sclr-o3500', 'ct-28fa43fa': 'sclaralr-o1300', 'ct-9f976d8a': 'duqlr-o3283', 'ct-2951a775': 'seattlelr-o1640', 'ct-91de5a9f': 'sdlr-o3261', 'ct-294c6fda': 'jmarlr-o1553', 'ct-574de115': 'conlj-o1158', 'ct-dfa35067': 'conlj-o1114', 'ct-5bdd2824': 'seattlelr-o1444', 'ct-06d0a999': 'jmarlr-o1855', 'ct-9760a1a8': 'denvlr-o2371', 'ct-0dd0306c': 'wnelr-o1336', 'ct-da76f439': 'camplr-o1169', 'ct-1e0f3abb': 'camplr-o1112', 'ct-9a044b1d': 'clevlr-o1973', 'ct-8d8cc68a': 'duqlr-o2509', 'ct-4af83792': 'seattlelr-o1197', 'ct-5e244521': 'stmarylj-o1842', 'ct-99607505': 'duqlr-o2230', 'ct-c2a37ff5': 'clevlr-o2206', 'ct-dea661ac': 'urichlr-o1351', 'ct-5e83c4bc': 'clevlr-o2595', 'ct-f613a780': 'nblj-15491', 'ct-0f4e3949': 'duqlr-o1364', 'ct-1543f41f': 'dicklr-o2241', 'ct-91346d17': 'dicklr-o2192', 'ct-6eafff25': 'wvlr-1924', 'ct-fd2c9e7b': 'bclr-1222', 'ct-4cb132c9': 'gwlr-14045', 'ct-f13a7b88': 'gwlr-14058', 'ct-084a3c13': 'gwlr-14085', 'ct-a2f5edcf': 'bclr-1218', 'ct-3fa1e6e1': 'gwlr-14102', 'ct-1255729b': 'bclr-1217', 'ct-2fd7ef31': 'gwlr-14111', 'ct-676ed4be': 'buflr-515', 'ct-bb7b76a4': 'villlr-1585', 'ct-65caab33': 'arklr-2162', 'ct-e24f30c8': 'bulr-0', 'ct-e89b76f7': 'hastlj-190', 'ct-7f9277dc': 'depaullr-692', 'ct-a12ec05b': 'depaullr-709', 'ct-94e8f018': 'neblr-902', 'ct-a4ccc1b7': 'hastlj-38', 'ct-3545764e': 'neblr-957', 'ct-318c9c81': 'hastlj-184', 'ct-9fb24ec5': 'depaullr-589'};
+  // the record a page shows, for its title and for reference managers (zoteroMeta in app-research.js)
+  function show(k, rec) { window.LexCore.shown = { k, rec }; window.dispatchEvent(new Event('lc:shown')); }
   function viewArticle(id, pre) {
     const a = pre || byId.get(id);
     if (!a) return viewNotFound();
+    show('article', a);
     const j = journalById[a.j];
     const rel = pre || a._rel ? [] : related(a);
     const moreBy = pre ? (a._mb || []).map(([bid, t, bj, y]) => ({ id: bid, t, j: bj, y }))
@@ -2509,6 +2512,7 @@
     let c = caseById.get(id);
     if (!c && dk) c = { id: dk.id, n: dk.n, t: dk.t, d: dk.d, q: dk.q, ds: dk.ds, pending: true };
     if (!c) return viewNotFound();
+    show('case', c);
     const pend = dk && !c.dec ? dk : null;
     // tabs: the overview (summary, opinions, briefs, audio); the authorities the briefs rely on, ranked by discussion; and,
     // for pending cases, the predicted outcome. Switching tabs does not re-render the page, so argument audio keeps playing.
@@ -3316,8 +3320,8 @@
       <details class="fc-peeks"><summary>Preview the cards</summary>${gs.length ? `<h3>Guide cards</h3>${gs.map(cardHtml).join('')}` : ''}${cs.length ? `<h3>Case cards</h3>${cs.map(cardHtml).join('')}` : ''}</details>`;
   }
   function viewSyllabi(cid, wk) {
-    withData([['syllabi', 'SYLLABI'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['guide', 'GUIDE'], ['books', 'BOOKS'], ...(parseInt(wk, 10) > 0 ? [['picks/outlines', 'PICKS_outlines']] : [])], (Y, S, G, B) => {
-      caseMap(S);
+    withData([['syllabi', 'SYLLABI'], ...(cid ? [['picks/outlines', 'PICKS_outlines'], ['guide', 'GUIDE']] : [])], (Y, P, G) => {
+      const B = { books: P ? P.b : [] }, caseById = new Map(P ? P.c.map(c => [c.id, c]) : []);   // only what the outlines name
       const course = cid && Y.courses.find(c => c.id === cid);
       const done = lsJson(SYL_DONE) || {};
       const top = `<div class="learn-top">${learnTabs('syllabi')}</div>`;
@@ -3433,7 +3437,10 @@
   const doctrineLearn = () => Promise.all([loadData('doctrine-learn', 'DOCTRINE_LEARN'), loadData('doctrines-index', 'DOCTRINES_INDEX')]).catch(() => [null, null]);
   const researchLinks = (ids, X) => (ids || []).map(id => X.d.find(d => d[0] === id)).filter(Boolean)
     .map(d => `<a href="#/doctrines/${esc(d[0])}">${esc(d[1])}</a> <span class="muted">${fmt(d[4])} cases · ${fmt(d[5])} articles</span>`).join(' · ');
-  function viewDoctrine(partId, secId) { withData([['advanced', 'ADVANCED'], ['quizzes', 'QUIZZES'], ['commentary', 'COMMENTARY'], ['picks/doctrine', 'PICKS_doctrine']], (A, Q, C) => renderDoctrine(A, partId, secId, Q, C)); }
+  function viewDoctrine(partId, secId) {
+    withData([['advanced', 'ADVANCED'], ['quizzes', 'QUIZZES'], ['picks/doctrine', 'PICKS_doctrine']], (A, Q) => A.parts.some(p => p.id === partId)
+      ? withData([[`commentary/${partId}`, `COMMENTARY_${partId}`]], C => renderDoctrine(A, partId, secId, Q, C)) : renderDoctrine(A, partId, secId, Q, null));
+  }
   // In-depth commentary from the Constitution Annotated (CRS, Library of Congress; public domain)
   function commentaryHtml(C, secId) {
     const essays = (C && C.sections[secId]) || [];
@@ -4042,11 +4049,11 @@
       ${bookCover(b)}
       <span class="bt">${esc(b.title.split(':')[0])}</span>
       <span class="ba">${esc(b.authors.join(', '))} · ${b.year}</span>
-      <span class="bm">${b.gr ? `${stars(b.gr.rating)} <b>${b.gr.rating.toFixed(2)}</b>` : ''}${b.reviews.length ? `<span class="brev">${b.reviews.length} review${b.reviews.length === 1 ? '' : 's'}</span>` : ''}</span>
+      <span class="bm">${b.gr ? `${stars(b.gr.rating)} <b>${b.gr.rating.toFixed(2)}</b>` : ''}${b.nr ? `<span class="brev">${b.nr} review${b.nr === 1 ? '' : 's'}</span>` : ''}</span>
       ${b.cites ? `<span class="bcite" title="Scholarly citations (${esc(b.cites.src)})">${citeIcon}${fmt(b.cites.n)} citations</span>` : ''}
     </a>`;
   }
-  function viewBooks(params) { withData([['books', 'BOOKS']], B => renderBooks(B, params)); }
+  function viewBooks(params) { withData([['books-list', 'BOOKS_LIST']], B => renderBooks(B, params)); }
   function renderBooks(B, params) {
     const st = { cat: params.get('cat') || '', sort: params.get('sort') || '', q: params.get('q') || '', set: params.get('set') === 'all' ? 'all' : '' };
     const go = patch => { location.hash = hashFor('books', Object.assign({}, st, patch)); };
@@ -4094,13 +4101,14 @@
     app.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => go({ sort: b.dataset.sort })));
     app.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => go({ cat: b.dataset.cat })));
   }
-  function viewBook(id) { withData([['books', 'BOOKS'], ['picks/books', 'PICKS_books']], (B, P) => renderBook(B, P, id)); }
-  function renderBook(B, P, id) {
-    const b = B.books.find(x => x.id === id);
-    if (!b) return viewNotFound();
+  const bookShard = id => { let h = 0; for (const ch of id) h = (h * 31 + ch.codePointAt(0)) & 0xffff; return h % 64; };   // scripts/build_page_picks.py
+  function viewBook(id) { const n = bookShard(id || ''); withData([[`book/${n}`, `BOOK_${n}`], ['book/more', 'BOOK_MORE']], (S, M) => S[id] ? renderBook(addPicks(S[id]), M) : viewNotFound()); }
+  function renderBook(P, M) {
+    const b = P.b;
+    show('book', b);
     const revs = b.reviews.map(artRec).filter(Boolean);
     const citing = (b.sc || []).map(artRec).filter(Boolean);
-    const related = B.books.filter(x => x.cat === b.cat && x.id !== b.id).slice(0, 6);
+    const related = (M.c[b.cat] || []).filter(x => x.id !== b.id).slice(0, 6);
     const authorLinks = b.authors.map(n => P.by[normName(n)] ? `<a href="${authorHref(n)}">${esc(n)}</a>` : esc(n)).join(', ');
     const inIndex = b.authors.filter(n => P.by[normName(n)]);
     app.innerHTML = `<div class="fade-in"><div class="article book-page">
@@ -4113,7 +4121,7 @@
             <div class="byline">${authorLinks}</div>
             <div class="publine">${esc(b.publisher)} · ${b.year}${b.pages ? ` · ${b.pages} pages` : ''}${b.isbn ? ` · ISBN ${esc(b.isbn)}` : ''}</div>
             ${b.gr ? `<a class="gr-box" href="${esc(b.gr.url)}" target="_blank" rel="noopener">${stars(b.gr.rating)}<b>${b.gr.rating.toFixed(2)}</b><span>${fmt(b.gr.count)} Goodreads ratings · read reviews ↗</span></a>` : ''}
-            ${b.cites ? `<a class="gr-box cite-box-b" href="${esc(b.cites.url)}" target="_blank" rel="noopener"><span class="cites">${citeIcon}</span><b>${fmt(b.cites.n)}</b><span>scholarly citations · #${b.cites.rank} of ${B.citedBooks} books here · ${esc(b.cites.src)} ↗</span></a>` : ''}
+            ${b.cites ? `<a class="gr-box cite-box-b" href="${esc(b.cites.url)}" target="_blank" rel="noopener"><span class="cites">${citeIcon}</span><b>${fmt(b.cites.n)}</b><span>scholarly citations · #${b.cites.rank} of ${M.n} books here · ${esc(b.cites.src)} ↗</span></a>` : ''}
             <div class="actions" style="margin-top:18px">
               <a class="btn btn-primary" href="${esc(b.amazon)}" target="_blank" rel="noopener">Amazon ↗</a>
               ${b.pubUrl ? `<a class="btn btn-ghost" href="${esc(b.pubUrl)}" target="_blank" rel="noopener">${b.id === 'federalist' ? 'Free full text (Library of Congress)' : esc(b.publisher)} ↗</a>` : ''}
@@ -4159,24 +4167,30 @@
     madison: "Madison's Notes of Debates", kent: "Kent's Commentaries", cooley: "Cooley's General Principles", antifederalist: 'The Anti-Federalists', blackstone: "Blackstone's Commentaries",
     documents: 'Founding documents', vattel: "Vattel's Law of Nations", locke: 'Locke, Two Treatises' };
   function viewConstitution(params) {
-    withData([['constitution', 'CONSTITUTION'], window.SCOTUS ? ['scotus', 'SCOTUS'] : ['scotus-lite', 'SCOTUS_LITE'], ['case_impact', 'CASE_IMPACT'], ...(params.get('c') ? [['picks/clauses', 'PICKS_clauses']] : [])], (K, S, I) => renderConstitution(K, S, I, params));
+    withData([['clause-text', 'CLAUSE_TEXT']], K => {
+      const id = clauseAt(K, params.get('c') || '').clause;
+      if (id) withData([[`clause/${id}`, `CLAUSE_${id}`]], c => renderConstitution(K, addPicks(c), params));   // everything on the clause is in its own file
+      else renderConstitution(K, null, params);
+    });
   }
-  function renderConstitution(K, S, I, params) {
-    caseMap(S);
+  // ?c= also takes a constitution key (a1s8c3, am4, am14s1, or an alias such as a1s1 or am14), as the circuit decision
+  // and split pages link (data/clause-xwalk.js): a key with one clause opens that clause; a key with several (Amendment I)
+  // scrolls to the text and marks it, so the reader picks the clause
+  function clauseAt(K, sel) {
+    if (!sel) return {};
+    if (K.clauses.some(c => c.id === sel)) return { clause: sel };
+    const of = u => K.clauses.filter(c => c.unit === u), al = K.units.find(u => u.alias === sel);
+    const key = of(sel).length ? sel : al ? al.id : of(sel + 's1').length ? sel + 's1' : '';
+    if (!key) return {};
+    return of(key).length === 1 ? { clause: of(key)[0].id } : { unit: key };
+  }
+  function renderConstitution(K, clause, params) {
     const sel = params.get('c') || '';
     const mode = params.get('mode') === 'dict' ? 'dict' : 'clauses';
     const byUnit = {};
     for (const c of K.clauses) (byUnit[c.unit] = byUnit[c.unit] || []).push(c);
-    // ?c= also takes a constitution key (a1s8c3, am4, am14s1, or an alias such as a1s1 or am14), as the circuit decision
-    // and split pages link (data/clause-xwalk.js): a key with one clause opens that clause; a key with several (Amendment I)
-    // scrolls to the text and marks it, so the reader picks the clause
-    let clause = K.clauses.find(c => c.id === sel), hitUnit = '';
-    if (!clause && sel) {
-      const al = K.units.find(u => u.alias === sel);
-      const key = byUnit[sel] ? sel : al ? al.id : byUnit[sel + 's1'] ? sel + 's1' : '';
-      if (key && byUnit[key].length === 1) clause = byUnit[key][0];
-      else if (key) hitUnit = key;
-    }
+    const hitUnit = clause ? '' : clauseAt(K, sel).unit || '';
+    if (clause) document.title = `${clause.name} · The Annotated Constitution · Lex Constitutio`;
     const go = patch => { const p = { c: sel, mode: mode === 'dict' ? 'dict' : '' }; Object.assign(p, patch); location.hash = hashFor('corner/constitution', p); };
     // a unit's text with its clauses marked (or, in dictionary mode, every word clickable)
     const unitHtml = u => {
@@ -4224,7 +4238,7 @@
         ${cornerTabs(mode === 'dict' ? 'dict' : 'constitution')}</div>
       <div class="ac-layout ${clause ? 'open' : ''}">
         <div class="ac-text ${mode === 'dict' ? 'dict' : ''}">${textHtml}<p class="attrib">Text: National Archives transcription, with original spelling and punctuation, checked word for word against Cornell LII and Wikisource's transcription of the 1787 printing. Passages in [brackets] were changed by later amendments. Signatures appear as written on the parchment, with full names from the National Archives' Founding Fathers pages.</p></div>
-        ${clause ? `<aside class="ac-panel" id="ac-panel">${clausePanel(clause, I)}</aside>` : ''}
+        ${clause ? `<aside class="ac-panel" id="ac-panel">${clausePanel(clause)}</aside>` : ''}
       </div>
       <div class="ac-pop" id="ac-pop" hidden></div>
     </div>`;
@@ -4249,7 +4263,7 @@
     }
     if (mode === 'dict') mountWordInspector(K);
   }
-  function clausePanel(c, I) {
+  function clausePanel(c) {
     const jname = id => journalById[id]?.name || '';
     const secs = [];
     if (c.wiki) secs.push(['overview', 'Overview', `${c.wiki.paras.map(p => `<p>${esc(p)}</p>`).join('')}<p class="attrib">From Wikipedia, <a href="${esc(c.wiki.url)}" target="_blank" rel="noopener">${esc(c.wiki.title)}</a> (CC BY-SA 4.0).</p>`]);
@@ -4257,7 +4271,7 @@
       ${c.conan.dev.length ? `<h5 style="margin-top:18px">How interpretation has developed</h5><div class="ac-dev">${c.conan.dev.map(d => `<details><summary>${esc(d.title)}</summary><p>${d.p}</p></details>`).join('')}</div>` : ''}
       <p class="attrib">From the <i>Constitution Annotated</i> (Congressional Research Service, 2022 ed.), essays ${esc(c.conan.overview.id)}${c.conan.dev.length ? ' and following' : ''}; public domain. <a href="#/library/book/conan/e/${encodeURIComponent(c.conan.overview.id)}">Read these essays in full in the library →</a></p>`]);
     if (c.cases.length) secs.push(['cases', `Leading cases <small>${c.nCases > c.cases.length ? `top ${c.cases.length} of ${fmt(c.nCases)}` : ''}</small>`, `<p class="ac-intro">Cases the Supreme Court Database classifies under this provision, ranked by how often later Supreme Court opinions cite them.</p>
-      <ol class="mini-list ranked">${c.cases.map(id => { const k = caseById.get(id); if (!k) return ''; const m = I.c[id]; return `<li><a class="t" href="#/case/${esc(id)}">${esc(k.n)}</a><div class="m">${esc(k.cit || '')}${k.y ? ' · ' + k.y : ''}${m ? ` · ${fmt(m[2])} later Supreme Court citations` : ''}</div></li>`; }).join('')}</ol>`]);
+      <ol class="mini-list ranked">${c.cr.map(([id, n, cit, y, later]) => { return `<li><a class="t" href="#/case/${esc(id)}">${esc(n)}</a><div class="m">${[cit && esc(cit), y, later && `${fmt(later)} later Supreme Court citations`].filter(Boolean).join(' · ')}</div></li>`; }).join('')}</ol>`]);
     if (c.articles.length) secs.push(['scholarship', `Scholarship <small>${c.nArticles > c.articles.length ? `most cited ${c.articles.length} of ${fmt(c.nArticles)}` : ''}</small>`, `<ol class="mini-list ranked">${c.articles.map(id => { const a = artRec(id); if (!a) return ''; return `<li><a class="t" href="${articleHref(a)}">${esc(a.t)}</a><div class="m">${esc((a.a || []).slice(0, 2).join(', '))}${a.a && a.a.length > 2 ? ' et al.' : ''} · ${esc(jname(a.j))}${a.y ? ' ' + a.y : ''}${a.c != null ? ` · ${fmt(a.c)} citations` : ''}</div></li>`; }).join('')}</ol>
       ${c.nArticles > c.articles.length ? `<a class="btn btn-ghost btn-sm ac-all" href="${hashFor('search', { clause: c.id, sort: 'cited' })}">See all ${fmt(c.nArticles)} articles →</a>` : ''}
       <a class="btn btn-ghost btn-sm ac-all" href="#/scholarship?f=${encodeURIComponent('k:' + c.id)}">Scholarship map →</a>`]);
@@ -4314,7 +4328,7 @@
     });
   }
 
-  function viewCorner() { withData([['corner', 'CORNER']], C => renderCorner(C)); }
+  function viewCorner() { withData([['corner-index', 'CORNER_INDEX']], C => renderCorner(C)); }
   function renderCorner(C) {
     if (!window.LIB_INDEX) { loadScriptOnce('data/lib-index.js').then(() => { if (lastRoute.path === 'corner') renderCorner(C); }).catch(() => { window.LIB_INDEX = []; }); }
     const srcs = SOURCE_ORDER.map(id => C.sources.find(s => s.id === id)).filter(Boolean);
@@ -4323,7 +4337,7 @@
         <div class="crumbs"><a href="#/">Home</a><span>/</span><span>Originalist's Corner</span></div>
         <span class="eyebrow">Originalist's Corner</span>
         <h1 style="max-width:16ch">What the founding generation <em>actually said.</em></h1>
-        <p class="lede">Choose a topic and read what Blackstone, the Convention debates, <i>The Federalist</i> and the Anti-Federalists, the acts of the first Congresses, Tucker, Story, Rawle, Kent, Cooley, Vattel and Locke said about it, side by side. The ${fmt(Object.keys(C.passages).length)} passages are drawn from the full texts of ${fmt(C.sources.length)} sources.</p>
+        <p class="lede">Choose a topic and read what Blackstone, the Convention debates, <i>The Federalist</i> and the Anti-Federalists, the acts of the first Congresses, Tucker, Story, Rawle, Kent, Cooley, Vattel and Locke said about it, side by side. The ${fmt(C.n)} passages are drawn from the full texts of ${fmt(C.sources.length)} sources.</p>
         <div class="suggest" style="margin-top:22px"><a class="chip on" href="#/corner/constitution">The Annotated Constitution →</a><a class="chip" href="#/corner/constitution?mode=dict">Read with period dictionaries →</a><a class="chip" href="#/library">Browse the library →</a><a class="chip" href="#/words">Search founding-era words →</a></div>
         ${cornerTabs('corner')}
       </div></section>
@@ -4627,7 +4641,7 @@
     localStorage.setItem(libPosKey(B.id), JSON.stringify({ n, f: pos && pos.n === n ? pos.f : 0 }));
     onScroll();
   }
-  function viewCornerTopic(id, params) { withData([['corner', 'CORNER']], C => renderCornerTopic(C, id, params)); }
+  function viewCornerTopic(id, params) { withData([['corner-index', 'CORNER_INDEX']], C => C.index[id] ? withData([[`corner/${id}`, `CORNER_${id}`]], ps => renderCornerTopic({ ...C, passages: ps }, id, params)) : viewNotFound()); }
   function renderCornerTopic(C, id, params) {
     const t = C.topics.find(x => x.id === id);
     if (!t) return viewNotFound();
@@ -5629,6 +5643,7 @@
       }
       canonical.href = 'https://lexconstitutio.com' + target;
     }
+    document.title = 'Lex Constitutio · An index of constitutional law scholarship';   // until the page sets its own, or app-research.js takes its heading
     const params = new URLSearchParams(qs || '');
     const keepScroll = !forceTopOnce && (keepScrollOnce || sameViewToggle(path, params));
     forceTopOnce = false;
