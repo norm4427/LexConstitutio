@@ -655,7 +655,7 @@
         <label>Parenthetical<input name="paren" value="${esc(c.paren || '')}" placeholder="(Roberts, C.J., dissenting)" autocomplete="off"></label>
         ${SRC().KINDS[x.k] ? SRC().fields(x.k, x) : ''}${x.k === 'c' ? `<label>Case name<input name="nm" value="${esc(x.name || '')}" autocomplete="off"></label><label>Short name<input name="short" value="${esc(x.short || '')}" autocomplete="off"><small>Used in later citations: “${esc(x.short || '')}, ${esc(x.cite ? x.cite.replace(/ \d+$/, '') + ' at …' : 'slip op. at …')}”</small></label>` : ''}
         ${x.k === 'a' ? `<label>First page<input name="fp" value="${esc(x.fp || '')}" inputmode="numeric" autocomplete="off"><small>${x.fp ? 'From the site’s record.' : 'The site’s record has none. Add it from the article’s first page.'}</small></label>` : ''}
-        <div class="wr-pop-b"><button class="btn btn-primary btn-sm">Done</button>${srcHref(x) ? `<a class="btn btn-ghost btn-sm" href="${esc(srcHref(x))}" target="_blank" rel="noopener">Open ${OPENS[x.k]}</a>` : ''}<button type="button" class="btn btn-ghost btn-sm" data-rm>Remove</button></div></form>`;
+        <div class="wr-pop-b"><button class="btn btn-primary btn-sm">Done</button>${srcHref(x) ? `<a class="btn btn-ghost btn-sm" href="${esc(srcHref(x))}" target="_blank" rel="noopener">Open ${x.st ? 'section' : OPENS[x.k]}</a>` : ''}<button type="button" class="btn btn-ghost btn-sm" data-rm>Remove</button></div></form>`;
       pop.hidden = false;
       const rr = ch.getBoundingClientRect(), w = Math.min(340, innerWidth - 16);
       pop.style.width = w + 'px';
@@ -762,7 +762,7 @@
       $('wr-rc').textContent = q && q.length > 1 ? `${list.length} result${list.length === 1 ? '' : 's'}` : '';
       if (!q || q.length < 2) {
         deep = null;
-        res.innerHTML = `<p class="wr-muted">Search by topic (“state standing”), by case name, or by citation: 549 U.S. 497, 804 F.3d 277, 661 S.W.2d 497, 42 U.S.C. § 1983, 29 C.F.R. § 1910.1, art. I, § 8, or the Fourth Amendment.</p>`;
+        res.innerHTML = `<p class="wr-muted">Search by topic (“state standing”), by case name, or by citation: 549 U.S. 497, 804 F.3d 277, 661 S.W.2d 497, 42 U.S.C. § 1983, 29 C.F.R. § 1910.1, art. I, § 8, the Fourth Amendment, or Tex. Const. art. I, § 23. Name a state to search its constitution: “Texas constitution bear arms”.</p>`;
         return;
       }
       const D = defs && filter !== 'a' && filter !== 'l' ? `<article class="wr-card"><div class="wr-kind"><span>How courts define “${esc(defs.w)}”</span></div>
@@ -786,7 +786,7 @@
         return `<article class="wr-card" data-i="${i}"><div class="wr-kind"><span>${esc(SRC().kindName(x))}${(x.k === 'c' || x.k === 'a' || x.k === 'b') && (x.year || x.y) ? ' · ' + esc(x.year || x.y) : ''}</span>${nums ? `<span class="wr-badge">Cited · ${nums.length > 1 ? 'nn.' : 'n.'} ${nums.join(', ')}</span>` : ''}</div>
           <button type="button" class="wr-rt" data-open="${esc(k)}" aria-expanded="${isO}">${esc(x.k === 'c' && r.row ? r.row[1] : SRC().title(x))}</button>
           ${meta ? `<div class="wr-meta">${esc(meta)}</div>` : ''}${r.note ? `<p class="wr-wbox">${esc(r.note)}</p>` : ''}${r.snip && !isO ? `<p class="wr-snip">${r.snip}</p>` : ''}${body}
-          <div class="wr-acts"><button type="button" class="btn btn-primary btn-sm" data-c="${i}">Insert citation</button><a class="btn btn-ghost btn-sm" href="${esc(srcHref(x))}" target="_blank" rel="noopener">Open ${OPENS[x.k]}</a></div></article>`;
+          <div class="wr-acts"><button type="button" class="btn btn-primary btn-sm" data-c="${i}">Insert citation</button><a class="btn btn-ghost btn-sm" href="${esc(srcHref(x))}" target="_blank" rel="noopener">Open ${x.st ? 'section' : OPENS[x.k]}</a></div></article>`;
       }), n0 = list.filter(r => !r.deep).length;
       res.innerHTML = D + (n0 ? cards.slice(0, n0).join('') : list.length ? '' : `<p class="wr-muted">Nothing matches “${esc(q)}”${filter !== 'all' ? ' in ' + { c: 'cases', a: 'articles', l: 'laws and books' }[filter] : ''}. Try fewer words, a case name or a cite.</p>`)
         + (filter === 'a' || filter === 'l' || exact || SRC().typed(q) ? '' : deepBox(cards.slice(n0)));
@@ -979,7 +979,7 @@
       addPane, tab, unwrap, onSave, load, keepNotes, keep, quiet: () => { searchTok++; clearTimeout(search.t); $('wr-rc').textContent = ''; }, sentences, pinFor, whoOf, caseRow, caseSource, articleRecord, articleSource };
   }
 
-  const EXTRAS = ['app-writer-sources.js', 'app-writer-tools.js', 'app-writer-check.js', 'app-writer-export.js'];   // laws and books; outline, find, versions and Word import; the cite and quote check and the export; each adds a view through LexWriter.extend
+  const EXTRAS = ['app-const-search.js', 'app-writer-sources.js', 'app-writer-tools.js', 'app-writer-check.js', 'app-writer-export.js'];   // laws and books; outline, find, versions and Word import; the cite and quote check and the export; each adds a view through LexWriter.extend
   function view(app, seg) {
     if (!window.LexWriterCite || !window.LexWriterSources || !view.extras) {
       return Promise.all([C().loadScriptOnce('app-writer-cite.js'), ...EXTRAS.map(f => C().loadScriptOnce(f).catch(() => null))])

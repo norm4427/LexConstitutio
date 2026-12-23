@@ -127,7 +127,7 @@
       if (!w.c) { rows.quote.push(Object.assign({ bad: true, t: `“${short}”`, m: 'Its footnote cites no source yet.' }, at)); continue; }
       if (w.x.k === 'u' && window.LexBriefCheck) {
         const r = LexBriefCheck._test.matchQuote({ ops: [{ p: (provisions.get(w.x.id) || []).map(t => [t]) }] }, w.q);
-        const name = `U.S. Const. ${w.x.loc}`;
+        const name = S.title(w.x);
         rows.quote.push(Object.assign(r.status === 'found' ? { t: `“${short}”`, m: `Matches the text of ${name}.` }
           : r.status === 'skip' ? { t: `“${short}”`, m: `Too short to check against ${name}.` } : { bad: true, t: `“${short}”`, m: `These words aren’t all in ${name}. Check the wording and the clause.` }, at));
         continue;

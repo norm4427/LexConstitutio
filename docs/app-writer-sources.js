@@ -24,6 +24,28 @@
     const m = /^(am|a)(\d+)(?:s(\d+))?(?:c(\d+))?$/.exec(id || '');
     return m && ROMAN[+m[2]] ? constant(m[1], +m[2], m[3], m[4]) : null;
   }
+  /* A state's constitution: "Tex. Const. art. I, § 23", "Kentucky Constitution § 26A" -> {k:'u', st, bb, id: 'tx/I-23', loc}.
+     Section keys are those of the Code pages; Arkansas, Mississippi and Wyoming number their articles in figures. */
+  const SC = () => window.LexConst || { STATES: {}, BB: {} };
+  const FIGURES = /^(?:ar|ms|wy)$/;
+  let stateRe = null;
+  const stateName = q => {
+    const { STATES, BB } = SC();
+    if (!stateRe && STATES.tx) stateRe = Object.keys(STATES).map(st => [st, new RegExp(`^(?:the )?(?:${STATES[st]}|${(BB[st] || STATES[st]).replace(/\./g, '\\.?').replace(/ /g, '\\s?')})\\s*`, 'i')]).sort((a, b) => STATES[b[0]].length - STATES[a[0]].length);
+    for (const [st, re] of stateRe || []) { const m = re.exec(q); if (m && /^(?:state )?const(?:itution|\.)?\b/i.test(q.slice(m[0].length))) return { st, rest: q.slice(m[0].length).replace(/^(?:state )?const(?:itution|\.)?[,.]?\s*/i, '') }; }
+    return null;
+  };
+  const stateLaw = (st, key, loc) => ({ k: 'u', id: `${st}/${key}`, st, bb: SC().BB[st] || SC().STATES[st], loc });
+  function stateTyped(q) {
+    const s = stateName(q); if (!s) return null;
+    let m = /^art(?:icle|\.)?\s*([ivxlc]+|\d{1,2})\b,?\s*(?:§+|s\.|sec(?:tion|\.)?)\s*([\d.]+(?:-?[a-z]\d*)?)$/i.exec(s.rest);
+    if (m) {
+      const n = /^\d/.test(m[1]) ? +m[1] : ROMAN.indexOf(m[1].toUpperCase()), r = ROMAN[n] || m[1].toUpperCase();
+      return n === 0 ? null : { x: stateLaw(s.st, `${r}-${m[2].toLowerCase()}`, `art. ${FIGURES.test(s.st) && n > 0 ? n : r}, § ${m[2]}`), pin: '' };
+    }
+    m = s.st === 'ky' && /^(?:§+|sec(?:tion|\.)?)\s*(\d+[a-z]?)$/i.exec(s.rest);
+    return m ? { x: stateLaw('ky', m[1].toUpperCase(), `§ ${m[1].toUpperCase()}`), pin: '' } : null;
+  }
   function typed(q) {
     q = String(q || '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').trim();
     let m = /^(\d{1,2}a?)\s*U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?\s*(?:§+|sec(?:tion|\.)?)?\s*(\d+[a-z]{0,3}(?:-\d+[a-z]*)*)((?:\s?\(\w{1,6}\))*)$/i.exec(q);
@@ -33,6 +55,7 @@
       const part = !m[4], s = m[3] + (m[4] ? '.' + m[4] : '');
       return { x: Object.assign({ k: 'r', id: m[1] + '/' + s, tt: m[1], s }, part ? { pt: 1 } : {}), pin: part ? '' : m[5].replace(/\s/g, '') };
     }
+    if (stateName(q)) return stateTyped(q);
     const c = q.replace(/^(?:the )?(?:U\.?\s?S\.?|United States|federal)?\s*Const(?:itution|\.)?,?\s*/i, '');
     if (/^(?:pmbl\.?|preamble)$/i.test(c)) return { x: fromUnit('pre'), pin: '' };
     const tail = '(?:,?\\s*(?:§+|s\\.?|sec(?:tion|\\.)?)\\s*(\\d{1,2}))?(?:,?\\s*(?:cl(?:ause|\\.)?)\\s*(\\d{1,2}))?$';
@@ -74,7 +97,18 @@
   }
   const units = () => C().loadData('clause-text', 'CLAUSE_TEXT').then(D => D.units || []).catch(() => []);
   // the words of a provision: one unit, or every unit it covers (a section with clauses)
+  // a section of a state's constitution, from the text the Code pages show: {h: heading, t: [paragraphs]}; null when there is none
+  async function stateSection(x) {
+    const t = x.st + 'cons', key = x.id.split('/')[1].toLowerCase(), T = await script(`${HOST}usc/data/t${t}.js`, () => (window.USC_T || {})[t]);
+    if (!T) return undefined;
+    let hit = null;
+    (function walk(l) { for (const e of l || []) { if (hit) return; if (Array.isArray(e[3])) walk(e[3]); else if (String(e[0]).toLowerCase() === key) hit = e; } })(T.tree);
+    if (!hit) return null;
+    const S = await script(`${HOST}usc/text/${t}/${hit[3]}.js`, () => (window.USC_S || {})[`${t}/${hit[3]}`]);
+    return { h: hit[1], st: hit[2] || '', t: (((S || {})[hit[0]] || {}).b || []).map(b => new DOMParser().parseFromString(String(b[2]), 'text/html').body.textContent.replace(/[†‡]/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean) };
+  }
   async function constText(x) {
+    if (x.st) return ((await stateSection(x)) || { t: [] }).t;
     const U = await units();
     return U.filter(u => u.id === x.id || u.alias === x.id || new RegExp('^' + x.id + '[sc]\\d').test(u.id)).map(u => u.text);
   }
@@ -82,7 +116,7 @@
   const isState = x => x.k === 'c' && !!x.ct && !/^ca(?:\d+|dc|fc)\//.test(x.id);
   const href = x => x.k === 'c' ? (x.ct ? isState(x) ? '#/state-court/' : '#/circuit/' : '#/case/') + x.id : x.k === 'a' ? '#/article/' + encodeURIComponent(x.id)
     : x.k === 's' ? '#/code/' + x.id : x.k === 'r' ? `#/code/cfr/${x.tt}/${x.s.split('.')[0]}${x.pt ? '' : '?s=' + encodeURIComponent(x.s)}`
-      : x.k === 'u' ? '#/corner/constitution?c=' + x.id : x.k === 'b' && x.id && x.lib ? '#/library/book/' + x.id : x.k === 'w' && /^https?:\/\//i.test(x.url || '') ? x.url : '';
+      : x.k === 'u' ? x.st ? `#/code/${x.st}cons/${encodeURIComponent(x.id.split('/')[1])}` : '#/corner/constitution?c=' + x.id : x.k === 'b' && x.id && x.lib ? '#/library/book/' + x.id : x.k === 'w' && /^https?:\/\//i.test(x.url || '') ? x.url : '';
   const thisYear = () => new Date().getFullYear();
 
   // a circuit result of the site search -> a case source
@@ -140,12 +174,23 @@
         x.y = thisYear();
         const h = await cfrHead(x);
         if (h) r.meta = h.h; else r.note = 'This regulation isn’t on the site. Check the number.';
+      } else if (x.st) {
+        const h = await stateSection(x);
+        if (h === null) r.note = 'This section isn’t in the state’s constitution on this site. Check the number.';
+        else if (h) { r.meta = h.h; r.text = h.t; if (h.st) r.note = `The constitution lists this section as ${h.st}.`; }
       } else {
         const ps = await constText(x);
         if (ps.length) r.text = ps; else if (x.id !== 'pre') return out;
       }
       out.push(r);
       return out;
+    }
+    // "Texas constitution right to bear arms": the closest sections of that state's constitution; "state constitutions privacy": the closest of any
+    const sc = stateName(q), many = /\bstate const(?:itutions?|\.)\s*/i;
+    if ((sc && sc.rest.length > 2) || many.test(q)) {
+      const R = await window.LexConst.find(sc ? sc.rest : q.replace(many, ''), sc ? sc.st : '').catch(() => ({ rows: [] }));
+      for (const r of R.rows.filter(r => r.label).slice(0, sc ? 5 : 8)) out.push({ x: stateLaw(r.st, r.key, window.LexConst.part(r.label)), meta: r.head, top: true, text: [r.text.replace(/[†‡]/g, "")] });
+      if (out.length) return out;
     }
     // a state decision's cite: "661 S.W.2d 497"
     if (/^\d{1,4}[ -][A-Za-z].*[ -]\d{1,6}$/.test(q.trim()) && !/^\d+\s*(?:U\.?\s?S\.?|F\.?)\s*(?:\d|\w*Supp)/i.test(q.trim())) {
@@ -173,7 +218,7 @@
     u: { name: 'Constitution', f: [F('cite', 'Provision', { req: 1, ph: 'art. I, § 8, cl. 3' })], pin: '' },
     o: { name: 'Other', f: [F('full', 'Citation as it should read', { req: 1, area: 1, hint: 'Put *stars* around words to set them in italics.' }), F('short', 'Short form for later footnotes', { ph: 'H.R. Rep. No. 88-914', hint: 'Later footnotes read “short form, supra note 4”. Leave blank to repeat the citation in full.' })], pin: 'Page' }
   };
-  const valueOf = (x, f) => f.n === 'au' ? (x.au || []).join('; ') : f.n === 'cite' ? (x.k === 's' ? `${x.tt} U.S.C. § ${x.s}` : x.k === 'r' ? `${x.tt} C.F.R. ${x.pt ? 'pt.' : '§'} ${x.s}` : x.loc || '') : x[f.n] || '';
+  const valueOf = (x, f) => f.n === 'au' ? (x.au || []).join('; ') : f.n === 'cite' ? (x.k === 's' ? `${x.tt} U.S.C. § ${x.s}` : x.k === 'r' ? `${x.tt} C.F.R. ${x.pt ? 'pt.' : '§'} ${x.s}` : x.st ? inFull(x) : x.loc || '') : x[f.n] || '';
   function fields(k, x) {
     return KINDS[k].f.map(f => `<label class="${f.sm ? 'sm' : ''}">${esc(f.label)}${f.area ? `<textarea name="s_${f.n}" rows="3"${f.req ? ' required' : ''}>${esc(x ? valueOf(x, f) : '')}</textarea>` : `<input name="s_${f.n}" value="${esc(x ? valueOf(x, f) : '')}" placeholder="${esc(f.ph || '')}"${f.req ? ' required' : ''} autocomplete="off">`}${f.hint ? `<small>${esc(f.hint)}</small>` : ''}</label>`).join('');
   }
@@ -183,7 +228,7 @@
     const g = n => String(v['s_' + n] || '').trim();
     if (k === 's' || k === 'r' || k === 'u') {
       const t = typed(g('cite'));
-      if (!t || t.x.k !== k) return { err: { s: 'Write the section as 42 U.S.C. § 1983.', r: 'Write the regulation as 29 C.F.R. § 1910.1.', u: 'Write the provision as art. I, § 8, cl. 3, or amend. XIV, § 1.' }[k] };
+      if (!t || t.x.k !== k) return { err: { s: 'Write the section as 42 U.S.C. § 1983.', r: 'Write the regulation as 29 C.F.R. § 1910.1.', u: 'Write the provision as art. I, § 8, cl. 3, or amend. XIV, § 1. For a state: Tex. Const. art. I, § 23.' }[k] };
       if (g('nm')) t.x.nm = g('nm');
       if (k === 'r') t.x.y = g('y') || thisYear();
       return t;
@@ -198,8 +243,9 @@
     }
     return { x, pin: '' };
   }
+  const inFull = x => x.k === 'u' ? `${x.bb || 'U.S.'} Const. ${x.loc}` : '';
   const LABEL = { c: 'Supreme Court', a: 'Article', s: 'U.S. Code', r: 'Regulation', u: 'Constitution', b: 'Book', w: 'Web page', o: 'Other source' };
-  const kindName = x => x.k === 'c' && x.ct ? x.ct : LABEL[x.k] || 'Source';
-  const title = x => x.k === 'c' ? x.full || x.name : x.k === 's' ? `${x.tt} U.S.C. § ${x.s}` : x.k === 'r' ? `${x.tt} C.F.R. ${x.pt ? 'pt.' : '§'} ${x.s}` : x.k === 'u' ? `U.S. Const. ${x.loc}` : x.k === 'o' ? x.short || x.full.replace(/\*/g, '') : x.t;
+  const kindName = x => x.k === 'u' && x.st ? 'State constitution' : x.k === 'c' && x.ct ? x.ct : LABEL[x.k] || 'Source';
+  const title = x => x.k === 'c' ? x.full || x.name : x.k === 's' ? `${x.tt} U.S.C. § ${x.s}` : x.k === 'r' ? `${x.tt} C.F.R. ${x.pt ? 'pt.' : '§'} ${x.s}` : x.k === 'u' ? inFull(x) : x.k === 'o' ? x.short || x.full.replace(/\*/g, '') : x.t;
   window.LexWriterSources = { typed, fromUnit, fromLabel, find, constText, uscHead, cfrHead, href, KINDS, fields, read, kindName, title, circuitSource, stateSource, isState, treatment, inside };
 })();
