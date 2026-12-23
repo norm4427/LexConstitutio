@@ -145,7 +145,7 @@
    "what": "Opinion text search",
    "files": 8720,
    "records": 134971,
-   "address": "https://opinions.lexconstitutio.com/search/optext-20261222-2226/"
+   "address": "https://opinions.lexconstitutio.com/search/optext-20261222-2256/"
   },
   {
    "name": "code-search",
@@ -214,12 +214,6 @@
    "what": "Files served from storage: page-cites",
    "files": 512,
    "address": "https://opinions.lexconstitutio.com/site/page-cites/"
-  },
-  {
-   "name": "site/points",
-   "what": "Files served from storage: points",
-   "files": 453,
-   "address": "https://opinions.lexconstitutio.com/site/points/"
   },
   {
    "name": "site/state-const",
