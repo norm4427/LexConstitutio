@@ -201,10 +201,17 @@ JUNK = {'ms': r'^(?:ART\. \d+[A-Z]?, SEC\. [\d.A-Z]+|\d+|MISSISSIPPI CONSTITUTIO
         'ne': r'^(?:Art\. [IVXL]+|CONSTITUTION OF NEBRASKA|\d+)$',
         'me': r'^(?:CONSTITUTION OF MAINE|Constitution of Maine|\d+)$',
         'ia': r'^(?:ART\. [IVXL]+, §\s?\d+[A-Z]?, CONSTITUTION OF THE STATE OF IOWA \(CODIFIED\)|CONSTITUTION OF THE STATE OF IOWA \(CODIFIED\)(?:, ART\. [IVXL]+, §\s?\d+[A-Z]?)?|[ivxlc]+)$',
+        'ga': r'^\d{1,2}$',
         'wy': r'^(?:\d+|-- \d+ --|ARTICLE \d+|CONSTITUTION OF THE STATE OF WYOMING)$'}
 
 
+# Arkansas prints the page number, the section and the article's name between the lines of a section that runs over a page
+AR_PAGE = re.compile(r'(?:^|\n)(?:5[89]\d|6\d\d|7[0-7]\d)(?:\n(?:Art|Amend|Sched)\. [^\n]*)?\n[A-Z\[][A-Z ,.’\'/;&\]-]+(?=\n|$)')
+
+
 def dejunk(st, text):
+    if st == 'ar':
+        return AR_PAGE.sub('', text)
     if st not in JUNK:
         return text
     j = re.compile(JUNK[st])
@@ -234,6 +241,22 @@ def strip_notes(st, text):
         t = re.sub(r'\n[^\n]*CONSTITUTION OF THE STATE OF IOWA \(CODIFIED\)\n[ivxlc]+\n', '\n', t)
         t = re.split(r'\n\*This provision appears', t)[0]
     return t
+
+
+def wy_split(text):
+    """(the section's own text, [(number, heading, text)] of the sections printed after it as "Sec. 14. Heading. Text")"""
+    p = re.split(r'\nSec\.?\s(\d+)\.\s+(?=[A-Z])', text)
+    out = []
+    for n, t in zip(p[1::2], p[2::2]):
+        head, _, body = t.partition('. ') if '. ' in t.split('\n')[0] else re.split(r'(\.)\s', t, maxsplit=1)
+        out.append((n, ' '.join(head.split()), body.strip()))
+    return p[0].strip(), out
+
+
+def wy_first(text):
+    """Article 6, section 1, which the dataset lacks, from the official copy"""
+    m = re.search(r'Sec(?:tion|\.)?\s+1\.\s+(Male and female citizens[^.]*)\.\s+(.*?)\n\s*Sec\.?\s+2\.\s', text, re.S)
+    return ' '.join(m[1].split()), m[2].strip()
 
 
 NEWLINE_HEADS = {'ne', 'ms', 'ia', 'va', 'ar', 'ky', 'co', 'mo'}
@@ -437,6 +460,11 @@ def recs_tq(st):
             text = '\n\n'.join(strip_notes(st, x[0]['text'] or '').strip() for x in items if (x[0]['text'] or '').strip())
             if len(items) > 1:
                 problems.append(('versions', key, len(items)))
+            more = []
+            if st == 'wy':      # sections the dataset runs into the one before them
+                text, more = wy_split(text)
+            if st == 'ar' and key == 'V-36':      # the next section's heading; the dataset lacks its text
+                text = re.sub(r'\n\[§ 37\.\][^\n]*$', '', text)
             heading, text = fix_heading(st, heading, text)
             if st == 'ia' and re.fullmatch(r'[IVXL]+-1', key) and re.match(r'^\d+[A-Z]?\.\n', text):
                 text = ''              # the dataset kept only the article's list of sections here
@@ -448,7 +476,17 @@ def recs_tq(st):
             if not text.strip() and not st_:
                 problems.append(('empty', key, heading))
                 continue
+            if st == 'wy' and key == 'VI-2' and 'VI-1' not in seen:
+                seen.add('VI-1')
+                recs.append(Rec(spath, 'VI-1', 'Art. 6, § 1.', *wy_first(official_text('wy'))))
+                problems.append(('filled from the official copy', 'VI-1'))
             recs.append(Rec(spath, key, lab, heading, text, st_))
+            for n, h2, t2 in more:
+                k2 = f'{A}-{n}'
+                if k2 in seen:
+                    raise ValueError(f'wy: {k2} twice')
+                seen.add(k2)
+                recs.append(Rec(spath, k2, f'Art. {disp}, § {n}.', h2, t2))
     for c in sched:
         n = re.sub(r'\D', '', c['number'] or '') or re.sub(r'.*§\s*', '', c['cite'] or '')
         k = f'SCH-{n}'
@@ -501,9 +539,13 @@ def recs_az():
             arts[-1][2].append([part, m.group(2), []])
             i += 1
             continue
-        m = re.match(r'^(\d+(?:\.\d+)?)\.\s+(.*)$', l)
+        m = re.match(r'^(\d+(?:\.\d+)?)\.(?:\s+|(?=[A-Z]))(.*)$', l)
         if m and arts:
             n = m.group(1)
+            if m.group(2) == 'Repeal' and arts[-1][2]:      # art. VI, § 29 and art. XV, § 18: the heading is all there is
+                arts[-1][2][-1][2].append([n, 'Repealed', []])
+                i += 1
+                continue
             # a section heading is followed (after any wrapped heading lines) by "Section n."
             j = i + 1
             head = m.group(2)
@@ -548,6 +590,11 @@ def recs_az():
                 continue
             recs.append(Rec([('article', a, head)], a, f'Art. {a}.', h, text))
             continue
+        first = re.match(r'^(1)\.\s+(.*)$', loose[0]) if loose else None      # art. I, § 1 is printed without "Section 1."
+        if first and all(x[0] != '1' for x in parts[0][2]):
+            parts[0][2].insert(0, ['1', first[2], loose[1:]])
+        elif any(loose):
+            problems.append(('left out', a, loose[:2]))
         for pn, ptitle, secs in parts:
             path = [('article', 'VI.I' if a == 'VI1' else a, head)] + ([('part', str(pn), ptitle.title() if ptitle.isupper() else ptitle)] if pn else [])
             for n, h, body in secs:
