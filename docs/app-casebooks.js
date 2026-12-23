@@ -46,7 +46,7 @@
   function scotus() {
     const C = core();
     if (!C.loadData) return Promise.reject(new Error('The site is still loading.'));
-    return Promise.all([C.loadData('scotus', 'SCOTUS'), C.loadData('case_impact', 'CASE_IMPACT').catch(() => null)]);
+    return Promise.all([C.caseNames(), C.loadData('case_impact', 'CASE_IMPACT').catch(() => null)]);
   }
   let IDX = null;
   function caseIndex(S) {
@@ -178,10 +178,10 @@
           <div class="cb-search"><input class="input" id="cb-q" type="search" autocomplete="off" placeholder="Add a case: type a name or a citation (e.g. 5 U.S. 137)" aria-label="Add a case by name or citation" aria-controls="cb-res"><ul class="cb-res" id="cb-res" role="listbox" hidden></ul></div>
           <button class="btn btn-ghost btn-sm" id="cb-addch">+ Chapter</button>
         </div>
-        <div class="toolbar cb-tools"><label class="cb-toggle" title="Show each case's holding as supremecourt.gov states it, where the Court's site gives one"><input type="checkbox" id="cb-hold"${showHold ? ' checked' : ''}> Show holdings</label>
+        <div class="toolbar cb-tools"><label class="cb-toggle" title="Show what each case held, as supremecourt.gov states it, or Oyez’s summary"><input type="checkbox" id="cb-hold"${showHold ? ' checked' : ''}> Show holdings</label>
           <div class="cb-btns"><button class="btn btn-ghost btn-sm" id="cb-print"${nc ? '' : ' disabled'}>Print or save as PDF</button><button class="btn btn-ghost btn-sm" id="cb-copy"${nc ? '' : ' disabled'}>Copy case list</button><button class="btn btn-ghost btn-sm" id="cb-csv"${nc ? '' : ' disabled'}>Download CSV</button><button class="btn btn-ghost btn-sm" id="cb-csl"${nc ? '' : ' disabled'}>CSL-JSON</button><button class="btn btn-ghost btn-sm" id="cb-ris"${nc ? '' : ' disabled'}>RIS</button><button class="btn btn-ghost btn-sm" id="cb-bib"${nc ? '' : ' disabled'}>BibTeX</button><button class="btn btn-ghost btn-sm" id="cb-share"${nc ? '' : ' disabled'} title="A link that carries this casebook; whoever opens it can save their own copy">Copy share link</button>${window.LexFlags ? `<button class="btn btn-ghost btn-sm" id="cb-report"${nc ? '' : ' disabled'} title="Each case with its citator flag, reliance on overruled precedent and citing counts, and the cases often cited with them">Research report</button>` : ''}</div></div>
         ${b.items.length ? `<ol class="cb-list" id="cb-list">${rows}</ol>` : `<div class="empty"><h3>This casebook is empty</h3><p>Search above to add cases, or use “Add to casebook” on any case page. Add chapters to group them.</p></div>`}
-        ${showHold ? '<p class="attrib cb-hold-src">Holdings as stated by supremecourt.gov, where the Court’s site gives one.</p>' : ''}
+        ${showHold ? '<p class="attrib cb-hold-src">Holdings as stated by supremecourt.gov. Summaries from <a href="https://www.oyez.org/" target="_blank" rel="noopener">Oyez</a>, CC BY-NC.</p>' : ''}
       </div></div></div>`;
     const rerender = () => viewBook(id);
     $('cb-ren').onclick = () => { const n = (prompt('Rename casebook', b.name) || '').trim(); if (n && n !== b.name) { b.name = n; persist(); rerender(); } };
@@ -244,9 +244,9 @@
       });
     }
     // holdings (supremecourt.gov text in the case file), off by default
-    if (showHold && nc) scotus().then(([S]) => {
-      const X = caseIndex(S);
-      document.querySelectorAll('.cb-hold[data-hold]').forEach(el => { const c = X.byId.get(el.dataset.hold); if (c && c.h) el.innerHTML = `<p><span class="cb-hl">Holding</span> ${esc(c.h)}</p>`; });
+    if (showHold && nc) core().casesOf(casesIn(b).map(x => x.c), true).then(S => {
+      const H = new Map(S.cases.map(c => [c.id, c]));
+      document.querySelectorAll('.cb-hold[data-hold]').forEach(el => { const c = H.get(el.dataset.hold); if (c && (c.h || c.ds)) el.innerHTML = c.h ? `<p><span class="cb-hl">Holding</span> ${esc(c.h)}</p>` : `<p><span class="cb-hl">Summary</span> ${esc(c.ds)} <small>Oyez</small></p>`; });
     }).catch(() => {});
     // add-a-case search
     const q = $('cb-q'), res = $('cb-res');

@@ -19,7 +19,7 @@ global.document = { getElementById: () => body };
 global.LexCore = {
   app: {}, articleList: () => CL_DATA.articles, fmt: String, esc: String, hashFor: String,
   // Exercise the supported offline path without optional pending events.
-  loadData: async () => null,
+  loadData: async () => null, casesOf: async ids => ({ cases: ids.map(i => SCOTUS.cases.find(c => c.id === i)).filter(Boolean) }),
   withData: (specs, fn) => fn(...specs.map(([, name]) => global[name])),
 };
 require('../docs/app-doctrines.js');
