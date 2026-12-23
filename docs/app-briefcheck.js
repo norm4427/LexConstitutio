@@ -95,6 +95,7 @@
     if (before && p.page - before[0] < 40) return { fy: R.f[before[1]], ei: before[2], exact: false, start: before[0] };
     return null;
   }
+  const courtId = c => /^D\.C\./.test(c) ? 'cadc' : /^Fed/.test(c) ? 'cafc' : 'ca' + parseInt(c, 10);
   const party = s => (String(s || '').toLowerCase().replace(/’/g, "'").split(/\s+v\.?\s+/)[0].match(/[a-z0-9]{3,}/g) || []).filter(w => !['the', 'united', 'states', 'inc', 'corp', 'company', 'america', 'and', 'county', 'city', 'state', 'people', 'matter'].includes(w));
   function compareLower(p, hit, e) {
     const court = hit.fy.split('-')[0], year = (e.d || '').slice(0, 4), notes = [];
@@ -288,20 +289,28 @@
         const CC = window.CIRCUIT_CITES || {};
         const hits = L.map(p => ({ p, h: lookupLower(p, CC) }));
         const files = [...new Set(hits.filter(x => x.h).map(x => x.h.fy))].slice(0, 30);
-        return Promise.all(files.map(fy => (window.CIRCUIT_IX || {})[fy] ? null : ctx.loadScript('data/circuit-index/' + fy + '.js').catch(() => {}))).then(() => hits);
+        // a decision the site has no opinion for may still be one later courts describe (app-older.js), which gives its name, court and date
+        const older = hits.filter(x => /^f(?:2d|3d|4th)$/.test(x.p.key || '') && !(x.h && x.h.exact)).slice(0, 80);
+        return Promise.all([...files.map(fy => (window.CIRCUIT_IX || {})[fy] ? null : ctx.loadScript('data/circuit-index/' + fy + '.js').catch(() => {})),
+          older.length ? window.LexCore.loadScriptOnce('app-older.js').then(() => Promise.all(older.map(async x => {
+            const L = await window.LexOlder.at(`${x.p.vol}-F.${x.p.key.slice(1)}-${x.p.page}`).catch(() => []);
+            const all = L.map((r, i) => ({ h: { fy: courtId(r[1]) + '-' + r[2].slice(0, 4), exact: true }, e: { n: r[0], d: r[2], href: window.LexOlder.href(`${x.p.vol}-F.${x.p.key.slice(1)}-${x.p.page}`, i) } }));
+            const best = all.find(o => !compareLower(x.p, o.h, o.e).notes.length) || all[0];
+            if (best) { x.h = best.h; x.e = best.e; }
+          }))).catch(() => {}) : null]).then(() => hits);
       }).then(hits => {
         if (!ctx.alive() || !hits) return;
         const IX = window.CIRCUIT_IX || {};
-        const rows = hits.map(({ p, h }) => {
-          const e = h && (IX[h.fy] || [])[h.ei];
+        const rows = hits.map(({ p, h, e: found }) => {
+          const e = found || h && (IX[h.fy] || [])[h.ei];
           return { p, h, e, c: e ? compareLower(p, h, e) : null };
         });
         const ok = rows.filter(r => r.e && !r.c.notes.length).length, warn = rows.filter(r => r.e && r.c.notes.length).length, out = rows.length - ok - warn;
         const old = document.getElementById('rc-lower'); if (old) old.remove();
         q('#bc-lower').innerHTML = `<h2 class="rc-h">Federal court of appeals cases</h2>
-          <p class="muted-line">${ok} verified against the courts of appeals decisions on this site${warn ? `, <b>${warn}</b> with something to check` : ''}${out ? `, ${out} not on this site (district courts, older or unpublished decisions): check those yourself` : ''}.</p>
+          <p class="muted-line">${ok} verified against court of appeals records${warn ? `, <b>${warn}</b> with something to check` : ''}${out ? `, ${out} not on this site (district courts, older or unpublished decisions): check those yourself` : ''}.</p>
           <ul class="mini-list rc-un bc-list">${rows.map(({ p, h, e, c }) => `<li class="${c && c.notes.length ? 'bc-bad' : ''}"><span class="t">${p.shown ? esc(p.shown) + ', ' : ''}${esc(p.cite)}</span>
-            <div class="m">${e ? `<a href="#/circuit/${esc(c.court)}/${esc(c.year)}/${esc(e.i)}">${esc(e.n)}</a> · ${esc(COURT[c.court] || c.court)} · ${esc(e.d || c.year)}${c.notes.length ? '<br>' + c.notes.map(n => `<b class="bc-warn">${esc(n)}</b>`).join('<br>') : ' <span class="bc-ok">✓ citation matches</span>'}` : p.key ? 'Not among the court of appeals decisions on this site.' : 'Reporter not indexed here.'}</div></li>`).join('')}</ul>`;
+            <div class="m">${e ? `<a href="${esc(e.href || `#/circuit/${c.court}/${c.year}/${e.i}`)}">${esc(e.n)}</a> · ${esc(COURT[c.court] || c.court)} · ${esc(e.d || c.year)}${c.notes.length ? '<br>' + c.notes.map(n => `<b class="bc-warn">${esc(n)}</b>`).join('<br>') : ' <span class="bc-ok">✓ citation matches</span>'}` : p.key ? 'Not among the court of appeals decisions on this site.' : 'Reporter not indexed here.'}</div></li>`).join('')}</ul>`;
       });
     }
   }

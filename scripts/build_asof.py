@@ -21,6 +21,7 @@ OUT = os.path.join(DATA, 'asof.js')
 FILES = {
     'scotus': 'Supreme Court cases and decisions',
     'rulings': 'shorter Supreme Court rulings',
+    'older-meta': 'descriptions of older appeals decisions',
     'docket': 'the current docket',
     'votes': 'justices’ votes',
     'justices': 'the justices',

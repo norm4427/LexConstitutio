@@ -1150,6 +1150,7 @@
         if (R.best) body += bestCard(R);
         if (!start && R.issue && !R.best) body += window.LexPlain.issueCard(R.issue);
         if (law && !lawFirst) body += law;
+        if (R.older) body += R.older;
       }
       for (const t of ORDER) {
         if (t === (R.best || R.cited || start || tc ? 'mention' : ORDER[0]) && R.points) body += R.points;   // first when nothing else answers outright
@@ -1185,7 +1186,8 @@
         </section>`;
     } else {
       const list = (R.groups[type] || []);
-      body += `<section class="sx-group" data-sx-group="${type}"><div class="sx-gh"><h3><span class="sx-ic sx-${type}">${TYPES[type].icon}</span>${TYPES[type].plural} <small>${fmt(counts[type])}</small></h3></div>${list.length ? `<ul class="sx-list sx-full">${list.slice(0, FULL).map(c => row(c, R.ws)).join('')}</ul>` : `<div class="empty"><h3>No ${TYPES[type].plural.toLowerCase()} match</h3><p>Try fewer words, or <a href="${href(q)}">see every kind of result</a>.</p></div>`}${counts[type] > list.length ? `<p class="muted-line" style="font-size:13px;margin-top:10px">Showing the closest ${list.length} of ${fmt(counts[type])}. Add another word to narrow it.</p>` : ''}</section>`;
+      if (R.older) body += R.older;
+      if (type !== 'circuit' || list.length || !R.older) body += `<section class="sx-group" data-sx-group="${type}"><div class="sx-gh"><h3><span class="sx-ic sx-${type}">${TYPES[type].icon}</span>${TYPES[type].plural} <small>${fmt(counts[type])}</small></h3></div>${list.length ? `<ul class="sx-list sx-full">${list.slice(0, FULL).map(c => row(c, R.ws)).join('')}</ul>` : `<div class="empty"><h3>No ${TYPES[type].plural.toLowerCase()} match</h3>${type === 'circuit' ? `<p>The site has the opinions of the federal courts of appeals since 2010, and earlier ones the Supreme Court reviewed. <a href="https://www.courtlistener.com/?type=o&q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Look for an older one on CourtListener ↗</a></p>` : ''}<p>Try fewer words, or <a href="${href(q)}">see every kind of result</a>.</p></div>`}${counts[type] > list.length ? `<p class="muted-line" style="font-size:13px;margin-top:10px">Showing the closest ${list.length} of ${fmt(counts[type])}. Add another word to narrow it.</p>` : ''}</section>`;
     }
     const interp = interpretation(R);
     app.innerHTML = `<div class="page-head sx-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><span>Search</span></div>
@@ -1274,6 +1276,16 @@
       if (!active()) return;
       renderView(q, type, R, params);
       window.scrollTo(0, 0);
+      // an appeals decision the site has no opinion for ("Hopwood v. Texas", "578 F.2d 1197"), unless the search names a record outright
+      if (type === 'circuit' || !type && !R.cited && !(R.best && (R.best.key || R.best.type === 'case' && R.best.whole)) && /\sv(?:s?\.|s)?\s|^in re |\d F\.? ?(?:2d|3d)\b/i.test(q)) {
+        C.loadScriptOnce('app-older.js').then(() => window.LexOlder.find(q)).then(L => {
+          if (!L.length || !active()) return;
+          R.older = window.LexOlder.group(L);
+          const y = window.scrollY;
+          renderView(q, type, R, params);
+          window.scrollTo(0, y);
+        }).catch(() => {});
+      }
       if (type || !window.LexText) return;
       if (!(window.LexBool && LexBool.detect(q))) for (const t of Object.keys(SMALL)) if (SMALL[t].index()) smallMixed(t, q, R, active, () => {
         const y = window.scrollY;
