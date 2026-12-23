@@ -174,8 +174,18 @@
       <p class="attrib">Doctrines: the clauses each doctrine page names under "The text". Circuit splits: found in the courts of appeals' published opinions (CourtListener) and listed when their question or a side names this clause; questions summarized by AI. Pending cases: supremecourt.gov dockets matched to the doctrines by AI. Early laws: the historical analogue finder's subjects for this clause.</p></section>`;
   }
 
+  // the words that find a clause's counterparts in the state constitutions (#/code/constitutions), for clauses the states have too
+  const STATE_Q = { establishment: 'preference by law to any religious establishment', 'free-exercise': 'religious freedom', 'free-speech': 'freedom of speech', 'free-press': 'liberty of the press', 'assembly-petition': 'assemble and petition the government',
+    'second-amendment': 'right to bear arms', 'third-amendment': 'soldiers quartered in any house', 'fourth-amendment': 'unreasonable searches and seizures', 'grand-jury': 'grand jury indictment', 'double-jeopardy': 'twice put in jeopardy',
+    'self-incrimination': 'compelled to be a witness against himself', 'due-process-5': 'due process of law', 'due-process-14': 'due process of law', takings: 'private property taken for public use just compensation', 'sixth-trial': 'speedy public trial impartial jury',
+    confrontation: 'confront the witnesses against him', counsel: 'right to appear and defend by counsel', 'seventh-amendment': 'trial by jury in civil cases', 'eighth-amendment': 'excessive bail cruel punishment', 'ninth-amendment': 'enumeration of rights shall not deny others retained by the people',
+    'equal-protection': 'equal protection of the laws', 'contract-clause': 'law impairing the obligation of contracts', 'attainder-ex-post-facto': 'ex post facto law bill of attainder', habeas: 'habeas corpus suspended', pardon: 'governor pardons reprieves', impeachment: 'impeachment tried by the senate',
+    militia: 'militia', presentment: 'governor veto bill returned', 'speech-debate': 'legislators privileged from arrest speech or debate' };
+  const statesLink = id => STATE_Q[id] ? `<a class="link-arrow" href="${hashFor('code/constitutions', { q: STATE_Q[id] })}">Every state’s wording, side by side →</a>` : '';
+
   function statesTodayBody(id, SFC) {
-    if (!SFC || !SFC.clauses || !SFC.clauses[id] || !SFC.clauses[id].length) return '';
+    if (!SFC || !SFC.clauses || !SFC.clauses[id] || !SFC.clauses[id].length)
+      return statesLink(id) && `<section class="ac-sec ach ach-states" id="acs-states-today"><h4>How the states word this</h4><p>${statesLink(id)}</p></section>`;
     const rows = SFC.clauses[id];
     const stMeta = SFC.states || {};
     const cards = rows.map(r => {
@@ -198,6 +208,7 @@
       <h4>How the states word this <small>${esc(stateNames)} · today’s text</small></h4>
       <p class="ac-intro">Today’s state constitution provisions matched to this federal clause. The matches and the one-line notes are the site’s own, made by an AI model and checked against the official text. The 1791 and 1868 counterparts are a separate section.</p>
       <div class="ach-st-list">${cards}</div>
+      ${statesLink(id) ? `<p>${statesLink(id)}</p>` : ''}
       <p class="attrib">Official current text: ${esc(credits || 'state legislature')}. Matches are Lex Constitutio’s own (AI-made and checked, plus keyword rules), not an official table of counterparts. More states will be added once their constitutions are built. Updated ${esc(SFC.built || '')}.</p>
     </section>`;
   }

@@ -125,7 +125,8 @@
   const jt = (J, t) => (J.titles || []).find(x => x.t === t) || {};
   const tlab = (J, t) => J.codes || /cons$/.test(t) ? (jt(J, t).h || J.num) : `${J.tl || 'Title'} ${J.num}`;
   const tname = t => { const J = jur(t); return J ? (J.codes ? (jt(J, t).cite || J.short + ' ' + J.num) : `${J.short} ${J.tl || 'Title'} ${J.num}`) : `Title ${t.replace(/a$/, ' App.')}`; };
-  const shard = (t, n) => script(`${R2}text/${t}/${n}.js?rp=${RP}${jur(t) ? '&s=' + (window.LC_VER || '') : ''}`, () => (window.USC_S || {})[`${t}/${n}`]);
+  const shard = (t, n) => script(`${R2}text/${t}/${n}.js?rp=${RP}${jur(t) ? '&s=' + (window.LC_VER || '') : ''}`, () => (window.USC_S || {})[`${t}/${n}`])
+    .then(S => jur(t) || !S ? S : C.loadScriptOnce('app-code-notes.js').then(() => { Object.values(S).forEach(x => { if (x) { window.LexCodeNotes.lift(x); (x.versions || []).forEach(window.LexCodeNotes.lift); } }); return S; }, () => S));
   const CV = () => window.USC_CV || '';
   // Mirror build_usc_cites.cite_path. Public citations and section URLs stay unchanged.
   const citeFile = k => String(k).split('/').map(x => encodeURIComponent(x.replace(/~/g, '~~').replace(/:/g, '~3A'))).join('/');
@@ -950,6 +951,7 @@
     const statusNote = (s.notes || []).find(n => /removalDescription|codification|transfer/i.test(n[0]));
     pane.innerHTML = (b.length ? `<div class="usc-text">${b.map(x => statuteBlock(x, sub || '')).join('')}</div>` : '')
       + (!b.length && statusNote ? `<div class="usc-text"><p>${statusNote[2].replace(/^<p>|<\/p>$/g, '')}</p></div>` : '')
+      + (s.fn && s.fn.length ? window.LexCodeNotes.listHtml(s) : '')
       + (s.src ? `<p class="usc-src"><b>Source:</b> ${s.src}</p>` : '')
       + versions + `<div id="code-terms"></div><div id="code-st-preview"></div><div id="code-nod-preview"></div>`
       + `<p class="attrib">${jur(t) ? esc(jur(t).src) : `Text: United States Code (Office of the Law Revision Counsel), release point ${esc(RP.split('&')[0])}; public domain.`} Click a subsection's number for a link to it.</p>`;
@@ -957,6 +959,7 @@
       n.title = 'Link to this subsection'; n.style.cursor = 'pointer';
       n.addEventListener('click', () => { const a = n.closest('.usc-b').dataset.a; location.hash = secHref(t, k, a); });
     });
+    if (s.fn && s.fn.length) window.LexCodeNotes.wire(pane);
     const hit = pane.querySelector('.usc-b.hit');
     if (hit) setTimeout(() => hit.scrollIntoView({ block: 'center' }), 50);
     // links to the section's own parts (app-code-refs.js), before the terms are marked

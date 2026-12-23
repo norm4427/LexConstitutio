@@ -79,6 +79,9 @@
     document.getElementById('si-state').onchange = e => { if (e.target.value) location.hash = '#/states?st=' + e.target.value; };
   }
 
+  // issues some state constitutions speak to: the words that find those sections (#/code/constitutions)
+  const CONST_Q = { 'assault-weapons': 'right to bear arms', 'red-flag': 'right to bear arms', 'permitless-carry': 'right to bear arms', 'death-penalty': 'death penalty', rfra: 'religious freedom', 'anti-slapp': 'freedom of speech', marijuana: 'marijuana' };
+
   /* ------------------------------------------------------------ #/states/<issue> */
   function viewIssue(D, id, params) {
     const I = D.issues[id], sel = (params.get('st') || '').toUpperCase(), tab = params.get('view') === 'table' ? 'table' : 'map';
@@ -95,6 +98,7 @@
         <div id="si-panel" class="si-panel">${sel && D.states[sel] ? statePanel(D, I, sel) : '<p class="muted-line si-hint">Choose a state on the map to see its statutes and the appeals decisions on this issue.</p>'}</div>`
         : tableView(D, I)}
     </section>
+    ${CONST_Q[id] ? `<p><a class="link-arrow" href="${esc(LexCore.hashFor('code/constitutions', { q: CONST_Q[id] }))}">What the state constitutions say →</a></p>` : ''}
     ${I.sc && I.sc.length ? `<section class="section"><h2>Supreme Court decisions</h2><ul class="si-sc">${I.sc.map(c => `<li><a href="#/case/${esc(c[0])}"><i>${esc(c[1])}</i></a> <span class="si-yr">(${esc(String(c[2]))})</span>${c[3] ? `<p>${esc(c[3])}</p>` : ''}</li>`).join('')}</ul>
       ${I.doc ? `<p><a class="btn btn-ghost" href="#/doctrines/${esc(I.doc[0])}">${esc(I.doc[1])} doctrine page →</a></p>` : ''}</section>` : ''}
     ${relatedHtml(D, id)}
