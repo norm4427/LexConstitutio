@@ -246,7 +246,18 @@ def listed():
     return sorted(out.values(), key=lambda r: (r['day'], r['id']))
 
 
+def nameonly(s):
+    """A party's name without the address or account number some petitioners typed after (or before) it."""
+    place = r'(?:[\s,]+(?:[A-Z][\w.]*[\s,]+){0,3}(?:NC|N\.C\.|North Carolina|FL|SC|VA|GA|TN|NY)(?:,? \d{5}(?:-\d{4})?)?)?'
+    s = re.sub(r'(?:Principal Address: ?)?(?<![#\w-])' + STREET + r'(?: [NSEW]\b)?(?:,? (?:Suite|Ste|Apt|Unit|Lot|#) ?[\w-]+)*' + place, ' ', s)
+    s = re.sub(r',? \d{2,5} [A-Z][a-z]+ [A-Z][a-z]+$', '', s)     # "5401 Orchard Pond"
+    s = re.sub(r'(?:[A-Z][a-z]+,? )(?:NC|North Carolina),? \d{5}(?:-\d{4})?', ' ', s)
+    s = re.sub(r'(?:' + PHONE + r'|\bSubscriber ID:? ?\w+|\b(?:SSN|DOB):? ?[\d/-]+|[\w.+-]+@[\w.-]+\w)', ' ', s)
+    return re.sub(r'(?:\s*[,.](?=\s*,)|\s+[.,]*$)', '', re.sub(r'\s+', ' ', s)).strip(' ,;')
+
+
 def party(s):
+    s = nameonly(s) or 'Petitioner'
     s = re.sub(r'\bN\. ?C\.? (?=[A-Z])', 'N.C. ', re.sub(r'\bNc\b', 'NC', tidy(s)) if len(s) > 12 else squash(s)).strip(' ,;')
     return re.sub(r'\b(?:T/A|t/a|D/B/A|d/b/a|T/a|D/b/a)\b', lambda m: m.group().lower(), s)
 
@@ -610,6 +621,8 @@ def scan():
             paras = [''.join(x if isinstance(x, str) else str(x[-1]) for x in p[1]) for p in json.load(h)['p']]
         for i, x in enumerate(paras):
             found += [f'{f[:-5]}:{i}'] * len(places(x))
+    with open(os.path.join(OUT, 'names.json'), encoding='utf-8') as h:
+        found += [f'{k}:name' for k, v in json.load(h).items() if re.search(STREET + '|' + PHONE + r'|(?:NC|Carolina),? \d{5}|Subscriber', v[0])]
     print(len(found), 'places to look at in', len({x.split(':')[0] for x in found}), 'decisions: an address with no office or business named beside it')
     print(' '.join(found))
     with open(os.path.join(ROOT, 'scripts', 'nc_oah_checked.txt'), encoding='utf-8') as h:
