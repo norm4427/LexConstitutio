@@ -93,7 +93,28 @@ def opinions(cid):
         os.makedirs('data/raw/op_r2', exist_ok=True)
         open('data/raw/op_r2/' + key, 'w', encoding='utf-8').write(s)
     d = json.loads(s[re.search(r'window\.OPINIONS\["[^"]+"\]\s*=', s).end():].rstrip().rstrip(';'))
-    return [(o.get('k') or '', flat(o.get('a')), [flat(p[0]) for p in o.get('p') or [] if p and isinstance(p[0], str) and flat(p[0])]) for o in d['ops']]
+    return resplit([(o.get('k') or '', flat(o.get('a')), [flat(p[0]) for p in o.get('p') or [] if p and isinstance(p[0], str) and flat(p[0])]) for o in d['ops']])
+
+
+JUSTICE = r"M(?:r|e)s?\.? ?(?:Chief )?Justice [A-Z][\w.' ]{2,24}?|(?:Chief )?Justice [A-Z][A-Za-z.' ]{2,24}?"
+NEWOP = re.compile(rf"^(?:Separate opinion of (?:{JUSTICE})\b.{{0,120}}|(?:{JUSTICE}),? ?(?:\(?with whom .{{0,140}}?,? ?)?\(?(?:concurring|dissenting)\b.{{0,110}})$", re.I)
+
+
+def resplit(ops):
+    """Some opinion files run a separate opinion on into the one before it: cut at a line that is only 'Mr. Justice X, dissenting.'"""
+    out = []
+    for k, a, ps in ops:
+        cuts = [(0, k, a)]
+        for i, p in enumerate(ps):
+            if i < 3:
+                continue
+            two = p + ' ' + ps[i + 1] if i + 1 < len(ps) and len(p) < 60 and len(ps[i + 1]) < 120 else ''
+            head = next((h for h in (p, two) if h and len(h) < 260 and NEWOP.match(h)), '')
+            if head and i > cuts[-1][0] + 1:
+                low = head.lower()
+                cuts.append((i, 'part' if 'concurring' in low and 'dissent' in low else 'dissent' if 'dissent' in low else 'concurrence', head))
+        out += [(kk, aa, ps[i:j]) for (i, kk, aa), j in zip(cuts, [c[0] for c in cuts[1:]] + [len(ps)])]
+    return out
 
 
 _sum = None
@@ -183,7 +204,7 @@ CHECK = {'type': 'object', 'properties': {'evidence': {'type': 'string'}, 'verdi
 ONE = 'Write plain, complete sentences of 12 to 40 words in the past tense, without quotation marks. For each, first list the numbers of the paragraphs it rests on.'
 ASK = {
     'facts': 'In two or three sentences: what happened between the parties before the lawsuit, and who sued whom for what? Say nothing about the Supreme Court\'s decision. ',
-    'below': 'In one sentence: what did the court whose judgment is under review decide, and which side brought the case to the Supreme Court? Only if the text says so; otherwise return an empty list. ',
+    'below': 'In one sentence: what did the court whose judgment is under review decide, and in whose favor? Say nothing about who brought the case to the Supreme Court. Only if the text says so; otherwise return an empty list. ',
     'question': 'In one sentence beginning with "Whether": what is the main legal question the Supreme Court decides here? ',
     'holding': 'In one or two sentences beginning with "The Court held that": how did the Supreme Court itself answer the main question? State the rule no more broadly than the opinion does. Do not give an argument the Court rejected. ',
     'reason': 'In two or three sentences: what were the Supreme Court\'s own main reasons for that answer? Leave out the losing side\'s arguments unless you say the Court rejected them. ',
@@ -194,7 +215,7 @@ def lead(cid, rec, note, ps, cut):
     head = f"{rec['name']} ({rec['year']})."
     a, v, b = rec['name'].partition(' v. ')
     if v and rec['jur'] in ('certiorari', 'appeal', 'writ of error'):       # the database lists the party that came to the Supreme Court first
-        head += f" {a} lost below and brought the case to the Supreme Court ({rec['jur']}); {b} is the other side here."
+        head += f" {a} brought the case to the Supreme Court ({rec['jur']}); {b} is the other side here."
     if rec['disp']:
         head += f" The Supreme Court {rec['disp']}."
     if rec['maj']:
@@ -212,6 +233,10 @@ OKNAMES = set('the court supreme justice chief united states constitution congre
 def rule_problem(part, s, text, rec):
     low = text.lower()
     n = len(s.split())
+    if part == 'question' and not s.startswith('Whether') or part == 'holding' and not s.startswith('The Court held'):
+        return 'not a ' + part
+    if part == 'below' and re.search(r'(?:brought|appealed|took|carried) .{0,40}to (?:the|this) (?:Supreme )?Court', s):
+        return 'who appealed comes from the database'
     if n < 6 or n > 70:
         return 'length'
     for y in re.findall(r'\b\d[\d,.]*\d\b|\b\d\b', s):
@@ -264,7 +289,7 @@ def brief(model, cid):
     out, prior = [], ''
     for part, q in ASK.items():
         r = ask(model, prefix, (f'Already established: {prior}\n\n' if prior and part == 'reason' else '') + q + ONE, SENTS)
-        for x in (r.get('sentences') or [])[:3]:
+        for x in (r.get('sentences') or [])[:1 if part == 'question' else 3]:
             s = flat(x.get('sentence'))
             if not s:
                 continue
