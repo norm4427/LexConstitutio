@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"2025/24-781":[2,{"Texas":[1,{"2020":1},[["txapp",2026,"10951791","Makayla Montoya-Frazier and Buckle Bunnies Fund v. Zach Maxwell","",0]]],"Arizona":[1,{"2020":1},[["az",2026,"10881755","CENTER FOR AZ v. AZ SECRETARY OF STATE","",0]]]}]});

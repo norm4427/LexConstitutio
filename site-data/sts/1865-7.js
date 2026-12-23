@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1864-004":[2,{"California":[1,{"2020":1},[["caapp",2026,"10839422","Gonzalez v. Community Mortuary","",0]]],"South Carolina":[1,{"2010":1},[["scapp",2018,"7478891","Morin v. Innegrity, LLC","424 S.C. 559",4]]]}]});

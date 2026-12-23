@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1851-086":[1,{"Texas":[1,{"2000":1},[["tx",2005,"2833420","Dallas County Community College District v. William H. Bolton II","185 S.W.3d 868",15]]]}]});

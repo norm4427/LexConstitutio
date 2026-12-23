@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1828-018":[2,{"Georgia":[1,{"1940":1},[["ga",1941,"3407712","Florida State Hospital v. Durham Iron Co.","192 Ga. 459",5]]],"Virginia":[1,{"2020":1},[["vaapp",2025,"10633248","Monica Drasovean v. Steven Walts","",0]]]}]});

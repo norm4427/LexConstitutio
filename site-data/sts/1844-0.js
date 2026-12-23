@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1844-034":[1,{"Washington":[1,{"2010":1},[["waapp",2018,"6658369","State v. Brelvis Consulting LLC","436 P.3d 818",3]]]}]});

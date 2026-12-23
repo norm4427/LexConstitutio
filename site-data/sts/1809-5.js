@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1809-030":[1,{"Florida":[1,{"2020":1},[["flapp",2024,"10128656","Curtis Leroy Sherrod, II v. State of Florida","",0]]]}]});

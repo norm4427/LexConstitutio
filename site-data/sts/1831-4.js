@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1831-025":[1,{"Minnesota":[1,{"2010":1},[["mnapp",2018,"8285178","Minn. Sands, LLC v. Cnty. of Winona","917 N.W.2d 775",0]]]}]});

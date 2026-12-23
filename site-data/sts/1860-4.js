@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1859-049":[1,{"California":[1,{"2010":1},[["caapp",2016,"6238752","Friends of Martin's Beach v. Martin's Beach 1 LLC","246 Cal. App. 4th 1312",0]]]}]});

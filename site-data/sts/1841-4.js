@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1841-015":[1,{"Georgia":[1,{"2000":1},[["ga",2003,"1408937","Phillips v. Sea Tow/Sea Spill of Savannah","276 Ga. 352",0]]]}]});

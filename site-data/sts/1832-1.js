@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1832-056":[2,{"Wyoming":[1,{"1950":1},[["wy",1959,"1203732","Buckman v. United Mine Workers of America","80 Wyo. 199",9]]],"Connecticut":[1,{"1990":1},[["ctapp",1997,"7908660","Second Injury Fund v. Lupachino","45 Conn. App. 324",14]]]}]});

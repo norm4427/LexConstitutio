@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1861-002":[1,{"Alaska":[1,{"2010":1},[["ak",2010,"2518074","State, Department of Natural Resources v. Alaska Riverways, Inc.","232 P.3d 1203",11]]]}],"scdb/1860-047":[1,{"Minnesota":[1,{"2000":1},[["mnapp",2003,"1639315","Chanhassen Chiropractic Center, P.A. v. City of Chanhassen","663 N.W.2d 559",4]]]}]});

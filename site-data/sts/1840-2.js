@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1840-032":[1,{"Colorado":[1,{"2000":1},[["co",2007,"5325184","Wheat Ridge Urban Renewal Authority v. Cornerstone Group XXII, L.L.C.","176 P.3d 737",4]]]}]});

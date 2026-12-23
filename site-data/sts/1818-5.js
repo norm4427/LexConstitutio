@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1818-038":[1,{"Rhode Island":[1,{"2020":1},[["ri",2024,"9988141","Joao Neves v. State of Rhode Island Keith Nunes v. State of Rhode Island Pablo Ortega v. State of Rhode Island Mario Monteiro v. State of…","",0]]]}]});

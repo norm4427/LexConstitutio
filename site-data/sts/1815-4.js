@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1815-032":[2,{"Virginia":[1,{"2020":1},[["vaapp",2025,"10353935","Atlantic Korean American Presbytery v. Shalom Presbyterian Church of Washington, Inc.","",0]]],"South Carolina":[1,{"2000":1},[["scapp",2004,"1266277","All Saints Parish v. Protestant Episcopal Church in Diocese","358 S.C. 209",5]]]}]});

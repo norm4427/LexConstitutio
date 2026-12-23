@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"2025/24-624":[2,{"Rhode Island":[1,{"2020":1},[["ri",2026,"10928507","State v. Noel Ignacio Moronta","",0]]],"Ohio":[1,{"2020":1},[["ohapp",2026,"10936140","State v. Sawyer","2026-Ohio-2913",1]]]}],"2025/24-758":[1,{"Maryland":[1,{"2020":1},[["md",2026,"10879023","Bd. of Education v. Sturm","",0]]]}]});

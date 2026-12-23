@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1799-004":[1,{"Wisconsin":[1,{"2020":1},[["wi",2023,"9399309","Wisconsin Justice Initiative, Inc. v. Wisconsin Elections Commission","2023 WI 38",11]]]}]});

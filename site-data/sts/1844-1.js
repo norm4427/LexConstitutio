@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1844-017":[2,{"South Carolina":[1,{"2020":1},[["sc",2022,"8241089","Jimmy A. Richardson, II, Solicitor for the 15th Judicial Circuit v. Twenty Thousand Seven Hundred Seventy-One, U.S. Currency and Travis G…","",0]]],"Ohio":[1,{"2020":1},[["ohapp",2025,"10764860","Craig v. Cromes","2025-Ohio-5759",1]]]}]});

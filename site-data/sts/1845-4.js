@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1845-046":[1,{"Ohio":[1,{"2010":1},[["oh",2016,"3200494","Toledo City School Dist. Bd. of Edn. v. State Bd. of Edn. (Slip Opinion)","2016-Ohio-2806",10]]]}]});

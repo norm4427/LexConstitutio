@@ -1,0 +1,1 @@
+window.STS=Object.assign(window.STS||{},{"scdb/1828-025":[1,{"Texas":[1,{"2020":1},[["tx",2026,"10861439","Braxton Minerals III, LLC v. Robert Scott Bauer and Braxton Minerals II, LLC","",0]]]}]});
