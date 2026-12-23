@@ -807,12 +807,13 @@
       docs: ds => Promise.all(need(ds.map(d => Math.floor(d / M.block)), D).map(b => ld((M.rows || 'd') + '-' + b))),
       row(d) { const b = window[D] && window[D][Math.floor(d / M.block)]; return b ? b[d % M.block] : null; },
       /* The ranked rows for a query, a batch at a time. range: [first, end) limits the rows; item(c) shapes a result;
-         pick(rows) keeps some of them before any is loaded. */
-      async search(q, range, limit, item, pick) {
+         pick(rows) keeps some of them before any is loaded; boost(row, words) lifts a loaded row (1 = no change);
+         wide: { more(Q), list(word) } reads a word's other endings too. */
+      async search(q, range, limit, item, pick, boost, wide) {
         const Q = parse(q);
         if (!Q.words.length) return { list: [], total: 0 };
-        await X.shards(Q.words.concat(Q.bis));
-        const R = rank(Q, X);
+        await X.shards(Q.words.concat(Q.bis, wide ? wide.more(Q) : []));
+        const R = rank(Q, wide ? { FT: M, list: w => w.includes('_') ? X.list(w) : wide.list(w) } : X);
         if (!R.list.length || R.W.every(x => x.none)) return { list: [], total: 0 };
         let all = range ? R.list.filter(c => c.d >= range[0] && c.d < range[1]) : R.list;
         if (pick) all = pick(all);
@@ -824,7 +825,7 @@
           cursor += top.length;
           for (const c of top) {
             c.row = X.row(c.d);
-            c.score *= c.row ? 1 + T.prior * (c.row[4] || 0) : 0;
+            c.score *= c.row ? (1 + T.prior * (c.row[4] || 0)) * (boost ? boost(c.row, Q.words) : 1) : 0;
           }
           top.sort((a, b) => b.score - a.score || a.d - b.d);
           queue = top.filter(c => c.row).map(c => ({ ...item(c), title: c.row[0], meta: c.row[1],
@@ -851,13 +852,59 @@
     return '#/code/' + loc.slice(0, i) + '/' + loc.slice(i + 1).replace(/\//g, '%2F') + (anchor ? '/' + anchor : '');
   }
 
+  /* What a section is called counts beside the words of its text: its heading, how often courts cite it, and, for the sections
+     cited most, the everyday names in app-usc-heads.js. A section the search plainly names comes first. */
+  const CODE = { head: 2, cited: 3, lead: 0.62, leads: 3 };
+  function codeBoost(row, W) {
+    if (!row[4]) return 1;   // repealed
+    const cited = 1 + CODE.cited * row[4], head = new Set(tokenize(row[1]).map(stem)), by = new Map(W.map(w => [stem(w), UX.idf(w)]));
+    let hit = 0, all = 0, n = 0;
+    for (const [w, v] of by) { all += v; if (head.has(w)) { hit += v; n++; } }
+    return n ? cited * (1 + CODE.head * Math.pow(hit / all, 2) * (0.4 + 0.6 * n / head.size)) : cited;
+  }
+  const codeCite = loc => { const [t, n] = [loc.slice(0, loc.indexOf('/')), loc.slice(loc.indexOf('/') + 1)]; return `${t} U.S.C. § ${n}`; };
+  // the other endings of a word that the Code uses: {word: [forms]} (data/usc-forms.js, scripts/build_usc_heads.py --forms)
+  let FORMS = null;
+  const forms = () => FORMS ? Promise.resolve(FORMS) : core().loadData('usc-forms', 'USC_FORMS').then(F => {
+    FORMS = new Map();
+    for (const g of F.split('|')) { const ws = g.split(' '); for (const w of ws) FORMS.set(w, ws.filter(x => x !== w)); }
+    return FORMS;
+  });
+  const formsOf = P => !FORMS || P.phrases.length ? [] : P.words.flatMap(w => FORMS.get(w) || []).filter(w => !P.words.includes(w));
+  // one word's list joined with its other endings', which count a little less; at most the best CAP entries, as in the index
+  const joined = new Map();
+  function joinedList(w) {
+    if (joined.has(w)) return joined.get(w);
+    const own = UX.list(w), more = (FORMS && FORMS.get(w) || []).map(UX.list).filter(Boolean);
+    if (!more.length) { joined.set(w, own); return own; }
+    const by = new Map();
+    for (const L of own ? [own, ...more] : more) for (let i = 0; i < L.n; i++) {
+      const q = L.q[i] * (L === own ? 1 : 0.85), x = by.get(L.doc[i]);
+      if (!x) by.set(L.doc[i], { q, r: L.refs[i] }); else { x.q = Math.max(x.q, q) + 0.15 * Math.min(x.q, q); x.r = [x.r, L.refs[i]].filter(Boolean).join('/'); }
+    }
+    const e = [...by].sort((a, b) => b[1].q - a[1].q || a[0] - b[0]), all = own ? [own, ...more] : more;
+    const L = { n: e.length, df: Math.max(e.length, ...all.map(x => x.df)), doc: e.map(x => x[0]), q: e.map(x => x[1].q), refs: e.map(x => x[1].r) };
+    joined.set(w, L);
+    return L;
+  }
   async function codeSearch(q, opt) {
     opt = opt || {};
     const limit = opt.limit || 10, title = String((opt.filters || {}).title || '').trim().toLowerCase().replace(/\s*app(\.|endix)?$/, 'a');
     const UC = await UX.ensure();
     if (title && !(UC.titles || {})[title]) throw Error('Title ' + title + ' isn’t in the U.S. Code index. Enter a title number from 1 to 54.');
-    return UX.search(q, title ? UC.titles[title] : null, limit,
-      c => ({ type: 'code', id: c.row[3], href: codeHref(c.row[3], ''), loc: c.row[3], shard: c.row[5] }));
+    const plain = !parse(q).phrases.length && !/["“”]|\bnear\/\d/i.test(q);
+    if (plain && opt.wide) await forms().catch(() => {});
+    const [R, named] = await Promise.all([
+      UX.search(q, title ? UC.titles[title] : null, limit, c => ({ type: 'code', id: c.row[3], href: codeHref(c.row[3], ''), loc: c.row[3], shard: c.row[5] }), null, codeBoost,
+        plain && opt.wide && FORMS ? { more: formsOf, list: joinedList } : null),
+      !plain ? [] : Promise.race([core().loadScriptOnce('app-usc-heads.js').then(() => window.LexUscHeads.find(q)), new Promise(f => setTimeout(f, 4000, []))]).catch(() => [])]);
+    const lead = named.filter(x => x.score >= CODE.lead && x.score >= named[0].score * 0.8 && !/a\//.test(x.loc) && (!title || x.loc.startsWith(title + '/'))).slice(0, CODE.leads);
+    if (!lead.length) return R;
+    const at = new Set(lead.map(x => x.loc)), top = R.list.length ? R.list[0].raw : 1, next = R.next;
+    const first = lead.map(x => ({ ...(R.list.find(i => i.loc === x.loc) || { type: 'code', id: x.loc, href: codeHref(x.loc, ''), loc: x.loc, title: codeCite(x.loc), meta: x.head }), lead: true, raw: top * (2 + x.score), score: 100 }));
+    const rest = L => L.filter(i => !at.has(i.loc));
+    return { ...R, list: first.concat(rest(R.list)), total: Math.max(R.total, first.length), words: R.words || [], phrases: R.phrases || [],
+      next: next ? async () => rest(await next()) : async () => [], more: R.more || (() => false) };
   }
 
   /* Snippets from the text the Code pages show: titles.js and the title's outline (which text file holds the section),
@@ -897,6 +944,7 @@
   async function codeSnippets(items, q, opt = {}) {
     if (!items.length || !UX.FT) return items;
     const P = parse(q);
+    if (!P.tests.length) P.words = P.words.concat(formsOf(P));
     const batch = items.slice(0, opt.n || 8);
     try { await uTitles(); } catch { /* titles.js only adds the release point to the text files' addresses */ }
     const checked = await Promise.all(batch.map(async it => {
@@ -914,7 +962,12 @@
       if (!sec) return null;
       await core().loadScriptOnce('app-code-notes.js').then(() => window.LexCodeNotes.lift(sec), () => {});   // the editors' footnotes are not the law
       // the text first; the heading only when the words are in it alone (the row already shows the heading)
-      const best = pickUnit((sec.b || []).map(x => ({ anchor: x[1] || '', t: strip(x[2] || '') })), P, UX.idf) || pickUnit([{ anchor: '', t: sec.h || '' }], P, UX.idf);
+      const words = pickUnit((sec.b || []).map(x => ({ anchor: x[1] || '', t: strip(x[2] || '') })), P, UX.idf);
+      const best = words || pickUnit([{ anchor: '', t: sec.h || '' }], P, UX.idf);
+      // the words are in the heading alone, which the row already shows, or the search names the section another way ("mail fraud"):
+      // its opening words
+      const first = !words && !P.tests.length && (best || it.lead) && (sec.b || [])[0], open = first ? strip(first[2] || '') : '';
+      if (open) return { ...it, exact: false, snip: core().esc(open.length > 260 ? open.slice(0, 260).replace(/\s+\S*$/, '') + ' …' : open) };
       if (!best) return null;
       const { u, marks, exact } = best;
       const sub = u.anchor ? '(' + u.anchor.split('/').join(')(') + ')' : '';
@@ -998,7 +1051,7 @@
   }
 
   // engine: for other indexes in the same format (app-admin-search.js)
-  window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, parse, list: MAIN.list, load: MAIN.load, recent: MAIN.recent, get FT() { return MAIN.FT; }, _debug: { T, units: MAIN.units, get FT() { return MAIN.FT; }, list: MAIN.list, get UC() { return UX.FT; }, ulist: UX.list },
+  window.LexText = { _code: CODE, engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, phrases, snippets, ensure, tokenize, _parse: parse, parse, list: MAIN.list, load: MAIN.load, recent: MAIN.recent, get FT() { return MAIN.FT; }, _debug: { T, units: MAIN.units, get FT() { return MAIN.FT; }, list: MAIN.list, get UC() { return UX.FT; }, ulist: UX.list },
     state: { types, search: STATE.search, bool: STATE.bool, phrases: STATE.phrases, snippets: STATE.snippets, ensure: STATE.ensure, parse: STATE.parse, list: STATE.list, load: STATE.load, recent: STATE.recent, get FT() { return STATE.FT; } },
     points: { search: pointSearch, stem, ensure: PX.ensure },
     consts: { search: constSearch, ensure: CX.ensure },

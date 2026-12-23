@@ -1012,7 +1012,7 @@
       try { await show(await hits.next()); } catch (e) { error(e); }
     };
     try {
-      hits = await text.search(q, { limit: 12, filters });
+      hits = await text.search(q, { limit: 12, filters, wide: true });
       await show(hits.list);
       // a phrase may first turn up below the first dozen
       while (root.isConnected && !matched && hits.more?.() && checked < 96) await show(await hits.next());
