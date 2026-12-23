@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["k3"]="0k3 8,24y,256,291,330a,45 2,2aa,2by,2d,2l6,2nr,2soundz,3z 2,2um 2";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["k3"]="0k3 7,24y,256,291,330a,45 2,2aa,2by,2d,2l6,2nr,2soundz,3z,2um 2";

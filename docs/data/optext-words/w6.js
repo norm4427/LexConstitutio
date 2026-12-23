@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["w6"]="0w6 6,21968,24 2,287,294,2bj,2ls 2,2uld,3t,2y9";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["w6"]="0w6 6,21968,24 2,287,294,2bj,2ls 2,2uld,3t";

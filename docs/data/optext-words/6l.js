@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["6l"]="06l 6,28r,2awsuit,2bs,2dm,2h 4,36,2ikewise,2jqhge,6hfhpehu,2k,2l,2my,2ooking,2ploduo 2,2q,3fhwklvfrxuwkdvfrqfoxghg,2t4,2xp";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["6l"]="06l 6,28r,2bs,2dm,2h 4,36,2ikewise,2jqhge,6hfhpehu,2k,2l,2my,2ploduo 2,2q,3fhwklvfrxuwkdvfrqfoxghg,2t4,2xp";

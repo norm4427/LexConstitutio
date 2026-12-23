@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["4x"]="04x 5,210,42,350g,220,40,24 a,3x36,25,3m,26 4,28x16,29x16,59,2a8,3vy76axzbb075066,2ch,2ii,2l 2,37,2w6";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["4x"]="04x 5,210,42,350g,220,40,24 a,3x36,25,3m,26 4,28x16,29x16,59,2a8,3vy76axzbb075066,2ch,2ii,2l,37,2w6";

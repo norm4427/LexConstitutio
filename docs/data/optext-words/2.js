@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["2"]="02 2ada";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["2"]="02 2632";
