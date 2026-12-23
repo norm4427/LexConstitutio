@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/V-20"]=[["2581090","2004-07-14","Secretary of State v. STATE LEGISLATURE","120 Nev. 456",1,1,27,"Nev. Const. art. 5, § 20."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/V-20"]=[["2581090","2004-07-14","Secretary of State v. State Legislature","120 Nev. 456",1,1,27,"Nev. Const. art. 5, § 20."]];

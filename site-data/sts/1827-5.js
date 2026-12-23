@@ -1,1 +1,1 @@
-window.STS=Object.assign(window.STS||{},{"scdb/1827-003":[2,{"Georgia":[1,{"2010":1},[["ga",2017,"5749869","Undisclosed LLC v. State","302 Ga. 418",17]]],"Texas":[1,{"2020":1},[["txcr",2026,"10860481","YOUNG, MARTIN v. the State of Texas","",0]]]}]});
+window.STS=Object.assign(window.STS||{},{"scdb/1827-003":[2,{"Georgia":[1,{"2010":1},[["ga",2017,"5749869","Undisclosed LLC v. State","302 Ga. 418",17]]],"Texas":[1,{"2020":1},[["txcr",2026,"10860481","Young, Martin v. the State of Texas","",0]]]}]});
