@@ -26,7 +26,7 @@
 
   function shortAuthor(a) {
     a = (a || '').replace(/\s+/g, ' ').trim();
-    a = a.split(/,? with whom|,? joined by| delivered |, dissenting|, concurring/i)[0].replace(/[,.:;\s]+$/, '');
+    a = a.split(/,? with whom|,? joined by| (?:delivered|announced) |, dissenting|, concurring/i)[0].replace(/[,.:;\s]+$/, '');
     return a.length > 70 ? a.slice(0, 67) + '…' : a;
   }
 

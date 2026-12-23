@@ -153,7 +153,7 @@
     const paras = [];
     for (const o of d.ops || []) {
       if (filters.optype && filters.optype !== o.k) continue;
-      if (by.length) { const name = words((o.a || '').split(/,? with whom|,? joined by| delivered |, dissenting|, concurring/i)[0]); if (by.some(w => !name.includes(w))) continue; }
+      if (by.length) { const name = words((o.a || '').split(/,? with whom|,? joined by| (?:delivered|announced) |, dissenting|, concurring/i)[0]); if (by.some(w => !name.includes(w))) continue; }
       for (const p of o.p || []) if (p && p[0]) paras.push(paragraph(p[0]));
       for (const f of o.fn || []) for (const p of f[1] || []) if (p && p[0]) paras.push(paragraph(p[0]));
     }
