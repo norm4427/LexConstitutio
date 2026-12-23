@@ -1000,7 +1000,8 @@
   }
 
   // notes of decisions by issue (scripts/build_issue_notes.py), for sections whose subsections do not separate the cases
-  const BY_ISSUE = ['28/2254', '42/1983', '42/2000e-2'];
+  const ISSUE_WIDE = { '5/706': 'the Administrative Procedure Act’s review provisions', '15/1': 'the Sherman Act and related antitrust law', '52/10301': 'the Voting Rights Act' };
+  const BY_ISSUE = ['5/706', '15/1', '28/2254', '42/1983', '42/2000e-2', '52/10301'];
   const issueSeg = (t, k, on) => `<div class="seg usc-ndseg"><a class="${on ? 'on' : ''}" href="${hashFor(`code/${t}/${k}`, { tab: 'notes-of-decisions' })}">By issue</a><a class="${on ? '' : 'on'}" href="${hashFor(`code/${t}/${k}`, { tab: 'notes-of-decisions', nd: 'sub' })}">All courts, by subsection</a></div>`;
   function paneIssues(pane, t, k, params) {
     const f = `${t}_${k}`;
@@ -1008,7 +1009,7 @@
     return script(window.lcUrl(`data/usc-issues/${f}.js`), () => (window.USC_ISS || {})[`${t}/${k}`]).then(D => {
       const row = r => `<li><a href="#/case/${esc(r[0])}"><b>${esc(r[1])}</b></a> <span class="m">${[esc(r[3]), esc(r[2])].filter(Boolean).join(' · ')}</span>${r[4] ? `<blockquote class="usc-snip">${esc(r[4])}${r[5] ? ` <a class="usc-pg" href="#/case/${esc(r[0])}?tab=opinion&pg=${esc(r[5])}">${r[6] ? `${esc(r[6])} at` : 'page'} ${esc(r[5])}</a>` : ''}</blockquote>` : ''}</li>`;
       pane.innerHTML = `${issueSeg(t, k, true)}
-        <p class="muted-line">${fmt(new Set(D.t.flatMap(x => x[1].map(r => r[0]))).size)} Supreme Court decisions under ${esc(cite(t, k))}, by the issues they spend the most time on. Each quotation is from the Court’s own opinion.</p>
+        <p class="muted-line">${fmt(new Set(D.t.flatMap(x => x[1].map(r => r[0]))).size)} Supreme Court decisions ${ISSUE_WIDE[`${t}/${k}`] ? 'on ' + ISSUE_WIDE[`${t}/${k}`] : 'under ' + esc(cite(t, k))}, by the issues they spend the most time on. Each quotation is from the Court’s own opinion.</p>
         <nav class="usc-iss" aria-label="Issues">${D.t.map((x, i) => `<button type="button" class="chip" data-iss="${i}">${esc(x[0])} <small>${fmt(x[1].length)}</small></button>`).join('')}</nav>
         ${D.t.map((x, i) => `<section class="usc-nod" id="iss-${i}"><h3 tabindex="-1">${esc(x[0])} <small>${fmt(x[1].length)}</small></h3><ul class="usc-ilist">${x[1].slice(0, 5).map(row).join('')}</ul>${x[1].length > 5 ? `<details><summary>${fmt(x[1].length - 5)} more</summary><ul class="usc-ilist" data-more="${i}"></ul></details>` : ''}</section>`).join('')}
         <p class="attrib">Sorted by a word search of the opinions, so a case can be missing or under an issue it treats only in part. Opinions: Caselaw Access Project (Harvard Law School Library), CourtListener (Free Law Project) and supremecourt.gov. Public domain.</p>`;
