@@ -95,13 +95,8 @@
     const typeOf = new Uint8Array(N), prior = new Float32Array(N), two = new Uint8Array(N);
     for (const [t, [a, b]] of Object.entries(m.types)) typeOf.fill(TYPE_LIST.indexOf(t), a, b);
     for (let i = 0; i < N; i++) { const v = B64I[m.prior.charCodeAt(i)]; prior[i] = (v >> 1) / 31; two[i] = v & 1; }
-    // vocabulary: front-coded "<prefix length><rest>,<df base 36>;..."
     const words = [], df = new Map();
-    let prev = '';
-    for (const p of window.SX_VOCAB.split(';')) {
-      const c = p.lastIndexOf(','), w = prev.slice(0, B36.indexOf(p[0])) + p.slice(1, c);
-      words.push(w); df.set(w, parseInt(p.slice(c + 1), 36)); prev = w;
-    }
+    addWords(window.SX_VOCAB, words, df);
     M = { N, Ntot: N, shards: m.shards, block: m.block, types: Object.assign({}, m.types),
       avg: [0, 1, 2, 3, 4, 5, 6, 7].map(f => +(m.avg[f] || 1)), typeOf, prior, two, words, df, byLen: [], post: new Map(), authors: [], apost: new Map() };
     // authors, from the articles in memory (an index built before authors were in it): records N .. N + number of authors - 1
@@ -125,12 +120,35 @@
       });
       M.typeOf = tO; M.prior = pr; M.two = tw; M.Ntot = Nt;
       M.types.author = [N, Nt];
-      words.sort();
     }
-    M.mask = new Int32Array(words.length);
+    wordLists();
+    M.cS = []; M.cM = []; M.mark = new Uint8Array(M.Ntot); M.pre = new Float32Array(M.Ntot);
+  }
+  // vocabulary: front-coded "<prefix length><rest>,<df base 36>;..."
+  function addWords(str, words, df) {
+    let prev = '';
+    for (const p of str.split(';')) {
+      const c = p.lastIndexOf(','), w = prev.slice(0, B36.indexOf(p[0])) + p.slice(1, c);
+      if (!df.has(w)) words.push(w);
+      df.set(w, (df.get(w) || 0) + parseInt(p.slice(c + 1), 36)); prev = w;
+    }
+  }
+  function wordLists() {
+    const words = M.words.sort();
+    M.byLen = []; M.mask = new Int32Array(words.length);
     for (let i = 0; i < words.length; i++) { const L = words[i].length; (M.byLen[L] || (M.byLen[L] = [])).push(i); M.mask[i] = lmask(words[i]); }
     M.exp = new Map();
-    M.cS = []; M.cM = []; M.mark = new Uint8Array(M.Ntot); M.pre = new Float32Array(M.Ntot);
+  }
+  // the first word at or after t in the sorted list
+  function wordAt(t) { const W = M.words; let lo = 0, hi = W.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (W[mid] < t) lo = mid + 1; else hi = mid; } return lo; }
+  // words in only one or two records have their own file (vocab-rare.js), read when a query word is not among the others
+  let rareP = null;
+  function rareFor(P) {
+    const n = P.words.length - 1;
+    if (!P.words.some((w, i) => !dfOf(w.t) && !(P.typeahead && i === n && (M.words[wordAt(w.t)] || '').startsWith(w.t)))) return Promise.resolve();
+    return rareP || (rareP = ld('vocab-rare.js').then(() => {
+      if (window.SX_RARE) { addWords(window.SX_RARE, M.words, M.df); wordLists(); window.SX_RARE = null; }
+    }).catch(() => { rareP = null; }));
   }
   const dfOf = t => (M.df.get(t) || 0);
   const idf = n => Math.log(1 + (M.Ntot - n + 0.5) / (n + 0.5));
@@ -309,10 +327,8 @@
     // the start of a longer word: the last word while typing, or any word the index lacks
     if (!isNum && t.length >= 2 && ((last && typeahead) || (!df0 && t.length >= 3))) {
       const W = M.words;
-      let lo = 0, hi = W.length;
-      while (lo < hi) { const mid = (lo + hi) >> 1; if (W[mid] < t) lo = mid + 1; else hi = mid; }
       const c = [];
-      for (let i = lo; i < W.length && W[i].startsWith(t) && c.length < 4000; i++) if (W[i] !== t) c.push(W[i]);
+      for (let i = wordAt(t); i < W.length && W[i].startsWith(t) && c.length < 4000; i++) if (W[i] !== t) c.push(W[i]);
       c.sort((a, b) => dfOf(b) - dfOf(a));
       for (const v of c.slice(0, t.length <= 2 ? 6 : 12)) add(v, 0.6 + 0.3 * t.length / v.length, 2);
     }
@@ -563,8 +579,8 @@
     const raw = String(q0 || '').replace(/[“”]/g, '"').trim();
     const R = { q: raw, ws: [], groups: {}, info: {}, best: null, counts: {} };
     if (!raw) return Promise.resolve(R);
-    return ensureIndex().then(() => {
-      const P = parse(raw, !!opts.typeahead);
+    const P = parse(raw, !!opts.typeahead);
+    return ensureIndex().then(() => rareFor(P)).then(() => {
       R.info = P.info; R.ws = P.ws.slice();
       const C = concepts(P), hints = clauseHints(raw), terms = [];
       for (const c of C) for (const a of c.alts) terms.push(a.term);
