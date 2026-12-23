@@ -29,6 +29,11 @@ const row = k => draw({ id: 'rules', row: ['Title', k, '2024-1', '2024-05-14', '
 assert.ok(row('P').includes('Proposed rule: not law') && !row('P').includes('>Final rule<'));
 assert.ok(row('R').includes('Cited in 3 court decisions') && row('R').includes('#/code/admin/cited/fr/2024-1'));
 
+// state boards' decisions open at their own address
+const dec = k => draw({ id: 'decisions', row: ['Name', k, '2024-1', '2024-05-14', 'No. 1', 0, 0, ''] });
+assert.ok(dec('wvgb').includes('#/code/state-agency/wvgb/2024-1') && dec('wvgb').includes('West Virginia'));
+assert.ok(dec('bia').includes('#/code/agency/bia/2024-1'));
+
 // the published rulings: a known outcome, a quotation, and a case the site can open
 const f = path.join(__dirname, '../docs/data/reg-treatment.js');
 eval(fs.readFileSync(f, 'utf8'));
