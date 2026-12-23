@@ -45,7 +45,7 @@ Dates are the date each page was read.
 | RI | https://rules.sos.ri.gov/ | same site | login gate at the code root (RICR Login); no terms page found | "RICR Login / Please sign in" | no robots.txt (404) | blocked | 2026-12-23 |
 | CT | https://eregulations.ct.gov/eRegsPortal/ | same site | not opened (earlier record: F5 bot-protection script on every page) | not opened (bot protection; no further requests) | not read (bot protection) | blocked | 2026-12-22 (earlier record) |
 | SC | https://www.scstatehouse.gov/coderegs/statmast.php | https://www.scstatehouse.gov/state_register.php | https://www.scstatehouse.gov/coderegs/statmast.php (DISCLAIMER) | "may be copied from this website ... without need for permission" | allows (code path /coderegs/ not disallowed) | clear reuse | 2026-12-23 |
-| IA | https://www.legis.iowa.gov/law/administrativeRules | https://www.legis.iowa.gov/law/administrativeRules/bulletinSupplementListings | Disclaimer link on the admin-rules page (page not opened here; earlier review read it) | earlier review: disclaimer limits photographs only (rule text official) | allows (disallows only /chambers/) | clear reuse | 2026-12-23 (robots/landing); earlier record for the disclaimer |
+| IA | https://www.legis.iowa.gov/law/administrativeRules | https://www.legis.iowa.gov/law/administrativeRules/bulletinSupplementListings | https://www.legis.iowa.gov/law/disclaimer | "The image may not be copied, reproduced, distributed, or otherwise used" (images only) | allows (disallows only /chambers/) | unclear | 2026-12-23 |
 | AL | https://admincode.legislature.state.al.us/ | same site | not opened (JS app; no readable text; no terms page found) | I did not find | no robots.txt readable (JS app returned) | unclear | 2026-12-23 |
 | AR | https://sos.arkansas.gov/rules-regulations/ | https://sos.arkansas.gov/rules-regulations/arkansas-register/ | none found on the code page (deep nav menu; no terms/reuse statement surfaced) | I did not find | allows ("Crawling welcome"; `*` Crawl-delay 5; only /wp-login.php disallowed) | unclear | 2026-12-23 |
 | HI | https://ltgov.hawaii.gov/the-office/administrative-rules/ | none (notices in newspapers) | directory page only (external-links disclaimer; no reuse terms; rules on department sites) | "our office is not responsible for the content ... of external sites" | allows (disallows only /wp-admin/) | unclear | 2026-12-23 |
@@ -74,7 +74,7 @@ Dates are the date each page was read.
 | VT | https://sos.vermont.gov/.../administrative-rules/ | https://secure.vermont.gov/SOS/rules/ | not opened (official compilation through a commercial publisher; earlier record) | not opened (vendor-hosted) | official compilation through a commercial publisher | vendor-hosted | 2026-12-22 (earlier record) |
 | IL | https://www.ilga.gov/commission/jcar/admincode/titles.html | https://www.ilsos.gov/departments/index/register/home.html | not opened (earlier record: ilga.gov SSL cert error; register ilsos.gov HTTP 403) | not opened (SSL error / 403) | not read (SSL cert error on code host) | unclear | 2026-12-21 (earlier record) |
 | TX | https://texreg.sos.state.tx.us/public/readtac$ext.viewtac | https://www.sos.state.tx.us/texreg/index.shtml | not opened (earlier record: code host DNS lookup failed) | not opened (DNS failure on code host) | not read (DNS failure on code host) | unclear | 2026-12-22 (earlier record) |
-| WI | https://docs.legis.wisconsin.gov/code | https://docs.legis.wisconsin.gov/code/register | not opened (earlier record: SSL cert error) | not opened (SSL error) | not read (SSL cert error) | unclear | 2026-12-21 (earlier record) |
+| WI | https://docs.legis.wisconsin.gov/code | https://docs.legis.wisconsin.gov/code/register | not opened | not opened | allows (/code not disallowed; /search, /feed/, /scroll/ and similar are) | unclear | 2026-12-23 (robots only) |
 | WY | https://rules.wyo.gov/ | none (notices on the same site) | not opened (earlier record: connection closed) | not opened (connection closed) | not read (connection closed) | unclear | 2026-12-22 (earlier record) |
 | UT | https://adminrules.utah.gov/public/home | https://adminrules.utah.gov/public/bulletins | not opened (earlier record: HTTP 404 at this address) | not opened (HTTP 404) | not read (HTTP 404 at the recorded URL) | unclear | 2026-12-22 (earlier record) |
 
@@ -91,9 +91,8 @@ Dates are the date each page was read.
   page; the Privacy page URL was not guessed (a guessed URL returned HTTP 500 and was not pursued).
 - **SC:** the code page's DISCLAIMER grants reuse of the unannotated text; only the printed annotated Code is the
   official version. Code path robots-allowed. Best clear-reuse candidate seen so far.
-- **IA:** robots.txt and the admin-rules landing were read firsthand (code path open, only `/chambers/` closed).
-  The Disclaimer page itself was not re-opened here (a guessed URL 404'd); the earlier direct-review record
-  (`ops/state-admin-codes.csv`) read it as limiting photographs only, with the rule text official — clear reuse.
+- **IA:** the site's disclaimer page (opened by Claude in review) limits photographs and other images and says nothing
+  about the rule text, so there is no stated grant: unclear. The site already carries Iowa's rules as government edicts.
 - **MD:** the official online home of COMAR moved to `regs.maryland.gov` (March 2026), which the earlier file
   recorded as carrying `content-signal` lines (`ai-input`, `ai-train`) in `robots.txt` — an owner policy call
   before any automated download. The printed COMAR is the official, enforceable text and is sold. Verdict unclear.
@@ -108,24 +107,22 @@ Dates are the date each page was read.
   ClaudeBot) as not allowed, WA's `robots.txt` answers 403, and OH/PA use `User-agent: * Disallow: /`. All are
   do-not-fetch; no request of any kind was sent to them here.
 - **AZ, ME, MS, OK, TN:** not fetched. The earlier direct records show HTTP 403 on these hosts; no request sent.
-- **IL, TX, WI, WY, UT:** not fetched. The earlier direct records show SSL-certificate errors (IL code, WI),
+- **WI:** robots.txt opened normally in review on Dec 23, although the Dec 21 check could not connect. Its terms are still
+  unread, so this is the easiest open state to finish.
+- **IL, TX, WY, UT:** not fetched. The earlier direct records show an SSL-certificate error (IL code),
   a DNS failure (TX code host), a closed connection (WY) and an HTTP 404 at the recorded Utah address. These are
   technical failures, not terms readings, so the reuse verdict stays unclear until the page can be opened.
 - **Vendor-hosted (CA, MA, NJ, NY, VT):** the official code text is on a commercial vendor's site or sold in
   print, so it stays link-only. Each state's own register may be a separate, state-published document; that was
   not examined here beyond what the earlier files recorded.
 
-## Clear-reuse states (best candidates first)
+## Clear-reuse states
 
-Only two states gave an explicit, firsthand-readable reuse grant for the code text:
+One state gives an explicit grant for the code text:
 
-1. **SC — South Carolina.** The Code of State Regulations DISCLAIMER states the unannotated text "may be copied
-   from this website at the reader's expense and effort without need for permission." Code path robots-allowed;
-   already built. Strongest candidate: an unambiguous copy grant in the state's own words.
-2. **IA — Iowa.** The admin-rules disclaimer (read in the earlier direct review) limits only photographs, leaving
-   the rule text free; robots allows the code path (only `/chambers/` closed). Already built. Strong, but the
-   disclaimer page was not re-opened firsthand in this pass (a guessed URL 404'd), so rank it just behind SC.
+1. **SC, South Carolina.** The Code of State Regulations disclaimer says the unannotated text "may be copied from this
+   website at the reader's expense and effort without need for permission." The code path is open in robots.txt. Already built.
 
-Every other state is `unclear` (no terms page, or a terms page silent on reuse), `restricted` (an "All rights
-reserved" or similar line: VA, ID, NM, NV), `blocked` (403, login gate, or a `robots.txt` ban reaching the code
-path), or `vendor-hosted` (link-only). None of those is a clear-reuse candidate on the terms as written.
+The other 49: 27 unclear, 4 restricted as worded (ID, NM, NV, VA), 13 blocked and 5 vendor-hosted. "Unclear" and
+"restricted" record what the pages say. They do not decide whether the government edicts doctrine lets the site carry a
+state's rules, which is the basis for the states already built.
