@@ -55,6 +55,28 @@ Dates are the date each page was read.
 | KY | https://apps.legislature.ky.gov/law/kar/titles.htm | https://apps.legislature.ky.gov/law/kar/registertoc.htm | earlier direct read (CSV): no reuse limit found on the site | earlier record: "no reuse limit found on the site" | no robots.txt (404) | unclear | 2026-12-22 (earlier record) |
 | LA | https://www.doa.la.gov/doa/osr/louisiana-administrative-code/ | https://www.doa.la.gov/doa/osr/louisiana-register/ | earlier direct read (CSV): site disclaimer covers only outside links | earlier record: "disclaimer covers only outside links" | no robots.txt | unclear | 2026-12-22 (earlier record) |
 | NC | https://www.oah.nc.gov/rules-division/north-carolina-administrative-code | https://www.oah.nc.gov/rules-division/north-carolina-register | earlier direct read (CSV): no reuse limit found on the site | earlier record: "no reuse limit found on the site" | no robots.txt (reports.oah.state.nc.us host) | unclear | 2026-12-22 (earlier record) |
+| NH | https://gc.nh.gov/rules/ | https://gc.nh.gov/rules/ | none found (rules page footer + informational note only) | "© Copyright 2026 State Of New Hampshire" | allows (`*` Crawl-delay 11; no Disallow) | unclear | 2026-12-23 |
+| AK | https://www.akleg.gov/basis/aac.asp | https://aws.state.ak.us/OnlinePublicNotices/ | not opened (earlier record: robots.txt names Claude and other AI crawlers) | not opened (AI crawlers named not allowed) | AI crawlers named not allowed (do not fetch) | blocked | 2026-12-22 (earlier record) |
+| CO | https://www.sos.state.co.us/CCR/Welcome.do | https://www.sos.state.co.us/CCR/RegisterHome.do | not opened (earlier record: robots.txt names Claude and other AI crawlers) | not opened (AI crawlers named not allowed) | AI crawlers named not allowed (do not fetch) | blocked | 2026-12-22 (earlier record) |
+| GA | https://rules.sos.ga.gov/ | none (agencies give notice) | not opened (earlier record: robots.txt closes the site to a long crawler list) | not opened (crawler list closed) | long crawler list disallowed (do not fetch) | blocked | 2026-12-22 (earlier record) |
+| WA | https://app.leg.wa.gov/wac/ | https://lawfilesext.leg.wa.gov/law/wsr/ | not opened (earlier record: app.leg.wa.gov robots.txt answers HTTP 403) | not opened (robots.txt 403) | robots.txt returns HTTP 403 (do not fetch) | blocked | 2026-12-22 (earlier record) |
+| OH | https://codes.ohio.gov/ohio-administrative-code | https://www.registerofohio.state.oh.us/ | not opened (earlier record: robots.txt `Disallow: /`) | not opened (`User-agent: * Disallow: /`) | `Disallow: /` (do not fetch) | blocked | 2026-12-21 (earlier record) |
+| PA | https://www.pacodeandbulletin.gov/ | https://www.pacodeandbulletin.gov/ | not opened (earlier record: robots.txt `Disallow: /`) | not opened (`User-agent: * Disallow: /`) | `Disallow: /` (do not fetch) | blocked | 2026-12-21 (earlier record) |
+| AZ | https://azsos.gov/rules/arizona-administrative-code | https://azsos.gov/rules/arizona-administrative-register | not opened (earlier record: HTTP 403) | not opened (HTTP 403) | not read (host returned 403) | blocked | 2026-12-22 (earlier record) |
+| ME | https://www.maine.gov/sos/cec/rules/rules.html | https://www.maine.gov/sos/cec/rules/notices.html | not opened (earlier record: HTTP 403) | not opened (HTTP 403) | not read (host returned 403) | blocked | 2026-12-22 (earlier record) |
+| MS | https://www.sos.ms.gov/regulation-enforcement/administrative-procedures | same site | not opened (earlier record: HTTP 403) | not opened (HTTP 403) | not read (host returned 403) | blocked | 2026-12-22 (earlier record) |
+| OK | https://rules.ok.gov/code | https://rules.ok.gov/registers | not opened (earlier record: HTTP 403; robots carries content-signal) | not opened (HTTP 403) | not read (host returned 403) | blocked | 2026-12-21 (earlier record) |
+| TN | https://sos.tn.gov/publications/services/rules-and-regulations | https://sos.tn.gov/publications/services/tennessee-administrative-register | not opened (earlier record: HTTP 403) | not opened (HTTP 403) | not read (host returned 403) | blocked | 2026-12-22 (earlier record) |
+| CA | https://oal.ca.gov/publications/ccr/ | https://oal.ca.gov/publications/notice_register/ | not opened (code is on a commercial vendor's site; earlier record) | not opened (vendor-hosted) | code on a commercial vendor's site | vendor-hosted | 2026-12-22 (earlier record) |
+| MA | https://www.sec.state.ma.us/divisions/regulations/ | same site | not opened (official CMR text is sold; earlier record) | not opened (official text sold) | official text sold; agency copies unofficial | vendor-hosted | 2026-12-22 (earlier record) |
+| NJ | https://www.nj.gov/oal/rules/accessp/ | same site | not opened (free access through a commercial publisher; earlier record) | not opened (vendor-hosted) | free public access through a commercial publisher | vendor-hosted | 2026-12-22 (earlier record) |
+| NY | https://govt.westlaw.com/nycrr/ | https://dos.ny.gov/state-register | not opened (code on Westlaw; earlier record: HTTP 403) | not opened (vendor-hosted; HTTP 403) | code on a commercial vendor's site (Westlaw) | vendor-hosted | 2026-12-22 (earlier record) |
+| VT | https://sos.vermont.gov/.../administrative-rules/ | https://secure.vermont.gov/SOS/rules/ | not opened (official compilation through a commercial publisher; earlier record) | not opened (vendor-hosted) | official compilation through a commercial publisher | vendor-hosted | 2026-12-22 (earlier record) |
+| IL | https://www.ilga.gov/commission/jcar/admincode/titles.html | https://www.ilsos.gov/departments/index/register/home.html | not opened (earlier record: ilga.gov SSL cert error; register ilsos.gov HTTP 403) | not opened (SSL error / 403) | not read (SSL cert error on code host) | unclear | 2026-12-21 (earlier record) |
+| TX | https://texreg.sos.state.tx.us/public/readtac$ext.viewtac | https://www.sos.state.tx.us/texreg/index.shtml | not opened (earlier record: code host DNS lookup failed) | not opened (DNS failure on code host) | not read (DNS failure on code host) | unclear | 2026-12-22 (earlier record) |
+| WI | https://docs.legis.wisconsin.gov/code | https://docs.legis.wisconsin.gov/code/register | not opened (earlier record: SSL cert error) | not opened (SSL error) | not read (SSL cert error) | unclear | 2026-12-21 (earlier record) |
+| WY | https://rules.wyo.gov/ | none (notices on the same site) | not opened (earlier record: connection closed) | not opened (connection closed) | not read (connection closed) | unclear | 2026-12-22 (earlier record) |
+| UT | https://adminrules.utah.gov/public/home | https://adminrules.utah.gov/public/bulletins | not opened (earlier record: HTTP 404 at this address) | not opened (HTTP 404) | not read (HTTP 404 at the recorded URL) | unclear | 2026-12-22 (earlier record) |
 
 ## Notes
 
@@ -79,3 +101,31 @@ Dates are the date each page was read.
   requests sent to that host. A public RICR reader may exist at another path, but it was not reached.
 - **CT:** not fetched here. The earlier direct record (`ops/state-admin-codes.csv`, Dec 22) found an F5
   bot-protection script on every page of `eregulations.ct.gov`; treated as a block, no requests sent.
+- **NV:** regulations are Nevada law, but the NAC cover page carries a "Copyright © by State of Nevada / All
+  rights reserved." line, so the terms as written are a restriction. The owner's build (Dec 22) treated the
+  regulations as law despite the line; this row records the words on the page, not a re-decision of that build.
+- **AK, CO, GA, WA, OH, PA:** not fetched. The earlier direct records show AK/CO/GA name AI crawlers (incl.
+  ClaudeBot) as not allowed, WA's `robots.txt` answers 403, and OH/PA use `User-agent: * Disallow: /`. All are
+  do-not-fetch; no request of any kind was sent to them here.
+- **AZ, ME, MS, OK, TN:** not fetched. The earlier direct records show HTTP 403 on these hosts; no request sent.
+- **IL, TX, WI, WY, UT:** not fetched. The earlier direct records show SSL-certificate errors (IL code, WI),
+  a DNS failure (TX code host), a closed connection (WY) and an HTTP 404 at the recorded Utah address. These are
+  technical failures, not terms readings, so the reuse verdict stays unclear until the page can be opened.
+- **Vendor-hosted (CA, MA, NJ, NY, VT):** the official code text is on a commercial vendor's site or sold in
+  print, so it stays link-only. Each state's own register may be a separate, state-published document; that was
+  not examined here beyond what the earlier files recorded.
+
+## Clear-reuse states (best candidates first)
+
+Only two states gave an explicit, firsthand-readable reuse grant for the code text:
+
+1. **SC — South Carolina.** The Code of State Regulations DISCLAIMER states the unannotated text "may be copied
+   from this website at the reader's expense and effort without need for permission." Code path robots-allowed;
+   already built. Strongest candidate: an unambiguous copy grant in the state's own words.
+2. **IA — Iowa.** The admin-rules disclaimer (read in the earlier direct review) limits only photographs, leaving
+   the rule text free; robots allows the code path (only `/chambers/` closed). Already built. Strong, but the
+   disclaimer page was not re-opened firsthand in this pass (a guessed URL 404'd), so rank it just behind SC.
+
+Every other state is `unclear` (no terms page, or a terms page silent on reuse), `restricted` (an "All rights
+reserved" or similar line: VA, ID, NM, NV), `blocked` (403, login gate, or a `robots.txt` ban reaching the code
+path), or `vendor-hosted` (link-only). None of those is a clear-reuse candidate on the terms as written.
