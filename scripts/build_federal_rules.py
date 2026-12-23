@@ -315,6 +315,169 @@ def rule_blocks(lines, names):
     return out
 
 
+# ------------------------------------------------------------------ Tenth Circuit rules (ca10.json)
+# The court's file prints each federal rule (a serif face, lines 18.9-22.1 points high) and then "10th Cir. R. n" (22.9)
+# with the circuit's own parts n.1, n.2 ... in a smaller sans-serif face (16.4-17.2). Only the circuit's text is kept.
+CA10_FRAP = re.compile(r'^Fed\. R\. App\. P\. (?:Rule )?(\d+(?:\.\d+)?)\.\s*(.*?)\s*(?:\.{3,}\s*\d+)?$')
+CA10_GROUP = re.compile(r'^10th Cir\. R\. (\d+(?:\.\d+)?)(?:\s+[-–]\s+(.*?))?\s*(?:\.{3,}\s*\d+)?$')
+CA10_PART = re.compile(r'^(\d+\.\d+)\s+(.*?)\s*(?:\.{3,}\s*(\d+))?$')
+
+
+def ca10_contents(pages):
+    """The file's table of contents: ({FRAP number: title}, {FRAP number: [(part, title), ...]}, {FRAP number: note})."""
+    frap, parts, notes, cur, last = {}, {}, {}, None, None
+    for p in pages[1:10]:
+        for l in p:
+            t = tidy(l.t)
+            if re.fullmatch(r'[ivx]+', t) or t.startswith('TITLE ') or re.sub(r'\s*\.{3,}\s*\d*$', '', t).isupper():
+                last = None   # the titles of the federal rules' parts, which run to two lines
+                continue
+            if t.startswith(('APPENDIX', 'LOCAL APPENDIX', 'ADDENDUM')):
+                return frap, parts, notes
+            m, g, q = CA10_FRAP.match(t), CA10_GROUP.match(t), CA10_PART.match(t)
+            if m:
+                cur, last = m[1], ('frap', m[1])
+                frap[cur] = re.sub(r'\s*\.{3,}\s*\d*$|(?<=[a-z]) \d{1,3}$', '', m[2]).rstrip('.')
+            elif g:
+                parts.setdefault(g[1], [])
+                if g[2]:
+                    notes[g[1]] = g[2]
+                last = None
+            elif q and cur and q[1].split('.')[0] == cur.split('.')[0]:
+                parts.setdefault(cur, []).append([q[1], q[2].rstrip('. ').strip()])
+                last = ('part', cur)
+            elif last:   # a title that runs on to the next line
+                more = re.sub(r'\s*\.{3,}\s*\d*$', '', t).strip()
+                if last[0] == 'frap':
+                    frap[last[1]] = (frap[last[1]] + ' ' + more).strip()
+                else:
+                    parts[last[1]][-1][1] = (parts[last[1]][-1][1] + ' ' + more).rstrip('. ').strip()
+                last = None if t.rstrip()[-1:].isdigit() else last
+    return frap, parts, notes
+
+
+def ca10_texts(pages, parts):
+    """{FRAP number: {'page', 'x'}}: the circuit's text printed after each federal rule, as paragraphs."""
+    groups, cur, frap, started = collections.OrderedDict(), None, None, False
+    for i, p in enumerate(pages):
+        if i < 10 or not p:
+            continue
+        if p[0].t.strip() == 'APPENDIX':
+            break
+        for l in p:
+            t = tidy(l.t)
+            if l.y0 > 700 and re.fullmatch(r'\d{1,3}', t):
+                continue
+            m, g = CA10_FRAP.match(t), CA10_GROUP.match(t)
+            if m and l.y1 - l.y0 > 21:
+                frap, cur = m[1], None
+            elif g and l.y1 - l.y0 > 21:
+                cur = groups.setdefault(g[1], {'page': i + 1, 'lines': [], 'frap': frap})
+            elif cur is not None and l.y1 - l.y0 < 18:
+                cur['lines'].append(l)
+    out = collections.OrderedDict()
+    for k, g in groups.items():
+        if g['frap'] != k:
+            raise SystemExit(f'10th Cir. R. {k} is printed under Fed. R. App. P. {g["frap"]}')
+        out[k] = {'page': g['page'], 'x': ca10_blocks(g['lines'], parts.get(k, []))}
+    return out
+
+
+def ca10_blocks(lines, names):
+    """The paragraphs of one rule, each part opening with its heading ('# 10th Cir. R. 3.3 Fees')."""
+    names = dict(names)
+    runs, out = [[]], []
+    for l in lines:
+        m = CA10_PART.match(tidy(l.t))
+        if m and m[1] in names and words(m[2])[:2] == words(names[m[1]])[:len(words(m[2])[:2])]:
+            runs.append([])
+        runs[-1].append(l)
+    for run in runs:
+        for kind, t in paragraphs(run):
+            m = CA10_PART.match(t)
+            if m and m[1] in names:
+                n, pat = m[1], r'\W+'.join(map(re.escape, re.findall(r'\w+', names[m[1]])))
+                s = re.match(r'(\W*' + pat + r'\W*?)(?:\.(?=\s|$)|$)\s*(.*)', m[2], re.I)
+                if not s:
+                    raise SystemExit(f'10th Cir. R. {n}: its heading is not the one in the table of contents: {m[2][:90]}')
+                out.append(f'# 10th Cir. R. {n} {s[1].strip()}')
+                if s[2]:
+                    out.append(s[2])
+            else:
+                out.append(('> ' if kind == 'l' else '') + t)
+    return out
+
+
+def ca10_changed(memo_pages):
+    """The rules the clerk's memo lists as changing, by group: {'6', '25', '30', ...}."""
+    found = set()
+    for p in memo_pages:
+        for l in p:
+            m = re.match(r'10th Cir\. R\. (\d+)(?:\.\d+)?', tidy(l.t))
+            if m:
+                found.add(m[1])
+    return found
+
+
+def build_ca10(L, argv):
+    T = json.load(open(os.path.join(SRC, 'ca10.json'), encoding='utf-8'))
+    if '--fetch' in argv:
+        os.makedirs(RAW, exist_ok=True)
+        for k in ('rules', 'memo'):
+            dest = os.path.join(RAW, f'ca10-{k}.pdf')
+            subprocess.run(['curl', '-sSfL', '-A', UA, '-m', '180', '-o', dest + '.part', T['sources'][k]], check=True)
+            if open(dest + '.part', 'rb').read(5) != b'%PDF-':
+                raise SystemExit(f'ca10 {k}: the court sent something other than a PDF')
+            os.replace(dest + '.part', dest)
+            time.sleep(10)   # robots.txt asks for 10 seconds between requests
+    pages = pdf_pages(os.path.join(RAW, 'ca10-rules.pdf'))
+    frap, parts, notes = ca10_contents(pages)
+    R = ca10_texts(pages, parts)
+    want = {k for k in parts if k not in notes}
+    if set(R) - set(parts) or want - set(R):
+        raise SystemExit(f'ca10: rules in the text but not the contents {sorted(set(R) - set(parts))}, in the contents but not the text {sorted(want - set(R))}')
+    found = {m[1] for r in R.values() for b in r['x'] for m in [re.match(r'# 10th Cir\. R\. (\S+)', b)] if m}
+    listed = {n for k in R for n, _ in parts[k]}
+    if found != listed:
+        raise SystemExit(f'ca10: parts in the contents but not the text {sorted(listed - found)}, in the text but not the contents {sorted(found - listed)}')
+    changed = ca10_changed(pdf_pages(os.path.join(RAW, 'ca10-memo.pdf')))
+    own = {n: k for k in R for n, _ in parts[k]}
+    rows = []
+    for k, r in R.items():
+        rows.append([k, frap[k], 1 if k.split('.')[0] in changed else 0, r['page'], len(parts[k])])
+    for k, r in R.items():
+        text = '\n'.join(b for b in r['x'] if not b.startswith('# '))
+        r['l'] = L.links(text)
+        for m in re.finditer(r'\b10th Cir\. R\. (\d+(?:\.\d+)?)', text):
+            g = own.get(m[1]) or (m[1] if m[1] in R else None)
+            if g:
+                r['l'][m[0]] = f'#/code/local-rules/ca10/{g}'
+        for m in re.finditer(r'(?<!Federal )(?<!Appellate )\bRules? (\d+\.\d+)(?![\d.]*\d)', text):
+            if m[1] in own:
+                r['l'][m[0]] = f'#/code/local-rules/ca10/{own[m[1]]}'
+        del r['page']
+    if '--check' in argv:
+        ca10_check(pages, R)
+    write('ca10-rules', 'FED_RULES_TEXT', dict(R), 'ca10-rules')
+    print('ca10:', len(R), 'rules,', sum(r[4] for r in rows), 'parts,', sum(r[2] for r in rows), 'listed in the memo')
+    return {'effective': T['rules_effective'], 'frap_effective': T['frap_effective'], 'url': T['sources']['rules'],
+            'home': T['sources']['rules_home'], 'memo': T['sources']['memo'], 'memo_date': T['memo_date'],
+            'transferred': notes, 'rows': rows}
+
+
+def ca10_check(pages, R):
+    """Every word of the circuit's text in the file is in the output, in number."""
+    want = collections.Counter()
+    for i, p in enumerate(pages[10:], 10):
+        if p and p[0].t.strip() == 'APPENDIX':
+            break
+        want.update(words(' '.join(tidy(l.t) for l in p if l.y1 - l.y0 < 18 and not (l.y0 > 700 and l.t.strip().isdigit()))))
+    got = collections.Counter(words(' '.join(b for r in R.values() for b in r['x'])))
+    lost = {w: n - got[w] for w, n in want.items() if n > got[w] and not w.isdigit()}
+    extra = {w: n - want[w] for w, n in got.items() if n > want[w] and not w.isdigit()}
+    print('  check ca10: words lost', sum(lost.values()), dict(list(lost.items())[:15]), '| words added', sum(extra.values()), dict(list(extra.items())[:15]))
+
+
 # ------------------------------------------------------------------ links to the site's own pages
 def js(path, key):
     s = open(os.path.join(DATA, path), encoding='utf-8').read()
@@ -437,10 +600,14 @@ def part_of(kind, k):
     return 'criminal-o%d' % (n // 25) if k[0] == 'O' else 'criminal-general'
 
 
+def read_index():
+    s = open(os.path.join(OUT, 'index.js'), encoding='utf-8').read()
+    return json.JSONDecoder().raw_decode(s[len('window.FED_RULES='):])[0]
+
+
 def index_only(D):
     """Puts the list of courts and the jury notes from courts.json into the built index.js, keeping the pilot as it is."""
-    s = open(os.path.join(OUT, 'index.js'), encoding='utf-8').read()
-    X = json.JSONDecoder().raw_decode(s[len('window.FED_RULES='):])[0]
+    X = read_index()
     X.update(checked=D['checked'], courts=D['courts'], jury=D['jury'])
     write('index', 'FED_RULES', X)
 
@@ -450,6 +617,11 @@ def main(argv):
     D = json.load(open(os.path.join(SRC, 'courts.json'), encoding='utf-8'))
     if '--index-only' in argv:
         return index_only(D)
+    if '--court' in argv and argv[argv.index('--court') + 1] == 'ca10':
+        X = read_index()
+        X['ca10'] = build_ca10(Linker(), argv)
+        X.update(checked=D['checked'], courts=D['courts'], jury=D['jury'])
+        return write('index', 'FED_RULES', X)
     if '--fetch' in argv:
         fetch(C)
     L, pilot, texts = Linker(), {}, collections.defaultdict(dict)
@@ -499,7 +671,10 @@ def main(argv):
     for p, t in sorted(texts.items()):
         write('ca11-' + p, 'FED_RULES_TEXT', t, p)
     pilot['home'] = C['sources']['home']
-    write('index', 'FED_RULES', {'checked': C['checked'], 'courts': D['courts'], 'jury': D['jury'], 'ca11': pilot})
+    X = {'checked': C['checked'], 'courts': D['courts'], 'jury': D['jury'], 'ca11': pilot}
+    if os.path.exists(os.path.join(OUT, 'index.js')) and 'ca10' in read_index():
+        X['ca10'] = read_index()['ca10']   # built on its own: --court ca10
+    write('index', 'FED_RULES', X)
     print('links:', dict(L.n))
 
 

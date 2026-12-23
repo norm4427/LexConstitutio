@@ -5,6 +5,7 @@ Pages: `#/code/local-rules` and `#/code/jury` (`docs/app-fed-rules.js`). Storybo
 ## What is here
 - **Every court's rules page**: 13 courts of appeals and 94 district courts, each linked to its own site (`data/federal-rules/courts.json`).
 - **Jury instructions by circuit**: the set each circuit uses, with its edition, linked.
+- **Tenth Circuit rules** (December 23, 2026): the rules in effect January 1, 2027, with the groups the clerk's memo lists as changing (`data/federal-rules/ca10.json`; `--court ca10`).
 - **Pilot, Eleventh Circuit**: its circuit rules and internal operating procedures in effect December 1, 2026, and its civil and criminal pattern jury instructions as revised through October 2, 2026, with each instruction's change dates (`data/federal-rules/ca11.json`).
 
 ## Reuse terms
@@ -36,6 +37,6 @@ Do not fetch these: `ca4` (disallows Claude agents), `cacd` and `nvd` (disallow 
 ## Next
 More circuits' rules one at a time, each after reading its terms and robots file; then the busiest districts. Each needs its own reader, since the PDFs are laid out differently.
 
-Next circuit: the Tenth (`data/federal-rules/ca10.json`): its 2027 rules take effect January 1, 2027, in one PDF with a memo of changes. Sources, terms and the file's layout are recorded there; the reader is still to be written (PLANS/duet-federal-rules-next.md). Claude Code's cloud can fetch www.ca10.uscourts.gov; Duet's cannot. Until January 1, 2027 the 2026 rules still apply, so a page put up before then must say when the new ones take effect.
+Next circuit: the Tenth (`data/federal-rules/ca10.json`): its 2027 rules take effect January 1, 2027, in one PDF with a memo of changes. Sources, terms and the file's layout are recorded there; the reader was written December 23 (PLANS/duet-federal-rules-next.md), and the pages say the rules take effect January 1, 2027 until that day. Claude Code's cloud can fetch www.ca10.uscourts.gov; Duet's cannot. Until January 1, 2027 the 2026 rules still apply, so a page put up before then must say when the new ones take effect.
 
 Jury instructions: the Fifth, Sixth and Tenth Circuits were checked on December 22, 2026 and stay as links, by the same rule as the Third, Seventh and Eighth (a professor reporter, private lawyers, or a commercial publisher). No other circuit has a set written by judges and court staff alone, so the Eleventh stays the only one with text.
