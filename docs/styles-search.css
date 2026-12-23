@@ -125,3 +125,8 @@
 .fap-note { margin-top: 18px; font-size: 13px; }
 @media (max-width: 560px) { .fap-form { flex-direction: column; align-items: stretch; } }
 .fap-page { padding-top: 4px; }
+.fap-box { margin: 0 0 28px; }
+.fap-box h2 { font-size: 18px; margin: 0 0 2px; font-family: var(--serif); }
+.fap-box .fap-list { margin: 4px 0 6px; }
+.fap-box .fap-list > li { padding: 10px 0; }
+.fap-box > p { margin: 0; }

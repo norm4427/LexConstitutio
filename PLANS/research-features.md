@@ -106,8 +106,9 @@ appeals, hearings for the bills section)
 44. SHIPPED Dec 23: Find authority for a point (#/authority): a legal point in, the cases courts cite for it out; the same in the article
     writer's Find support (scripts/build_points_index.py).
 45. SHIPPED Dec 22: every opinion of a case with its author and first page (scripts/build_opinion_authors.py).
-46. IN PROGRESS: the same two for appeals decisions (the "circuits" half of parentheticals.yml).
+46. SHIPPED Dec 23: the same two for 36,341 appeals decisions, with a note when one was reversed or overruled (the "circuits" half of parentheticals.yml).
 47. SHIPPED Dec 23 for Voting Rights Act section 2 (17 of 19 known cases under the expected issue), 5 U.S.C. section 706 (21 of 25) and Sherman Act section 1 (26 of 32): notes of decisions by issue. Next candidates: NLRA section 8 (88 decisions), ERISA (87), mail and wire fraud (67).
-48. The research assistant and the main search answer a stated point with these descriptions; measure with research_eval.py first.
+48. SHIPPED Dec 23: main search and the research assistant show the cases courts cite for a point, only when the match is strong (on the 60 test
+    questions everyday wording and case names matched poorly, so those keep their present answers).
 49. Doctrine pages: how courts state each rule, from the same descriptions.
 50. Points on which later courts describe a case in opposite ways, found while grouping and now dropped; perhaps a sign of a contested case.

@@ -801,6 +801,7 @@
   // What later courts say a decision stands for (scripts/build_points_index.py), one row per description; results are cases,
   // each with the descriptions that matched, for #/authority and the article writer (app-authority.js).
   const PX = smallIndex({ meta: 'points-meta', global: 'POINTS_META', P: 'PT_P', D: 'PT_D', dir: () => core().bulkUrl('points/') });
+  const PC = smallIndex({ meta: 'points-cir-meta', global: 'POINTS_CIR_META', P: 'PC_P', D: 'PC_D', dir: () => core().bulkUrl('points-cir/') });
   // must match stem() in scripts/build_points_index.py
   const SUFFIX = /^(.{3,}?)(?:izations?|ations?|atory|ating|ated|ates?|itions?|ements?|ments?|ities|ity|ingly|edly|ings?|ives?|ions?|ies|ied|ees?|ers?|ors?|ally|ly|ed|es|s|al|e|y)$/;
   function stem(w) {
@@ -810,11 +811,12 @@
     return m ? m[1] : w;
   }
   async function pointSearch(q, opt = {}) {
-    await PX.ensure();
-    const R = await PX.search(tokenize(q).map(stem).join(' '), null, opt.rows || 120, c => ({ type: 'point', id: c.row[3], n: c.row[2], from: c.row[5], cov: c.cov })), by = new Map();
+    const X = opt.cir ? PC : PX;   // the courts of appeals have an index of their own
+    await X.ensure();
+    const R = await X.search(tokenize(q).map(stem).join(' '), null, opt.rows || 120, c => ({ type: 'point', id: c.row[3], n: c.row[2], from: c.row[5], fate: c.row[6], cov: c.cov })), by = new Map();
     for (const x of R.list) {
       const g = by.get(x.id);
-      if (g) g.points.push(x); else by.set(x.id, { id: x.id, name: x.meta, raw: x.raw, score: x.score, cov: x.cov, points: [x] });
+      if (g) g.points.push(x); else by.set(x.id, { id: x.id, name: x.meta, raw: x.raw, score: x.score, cov: x.cov, fate: x.fate, points: [x] });
     }
     // a case that several matching descriptions name counts for a little more than one named once
     const list = [...by.values()].map(g => ({ ...g, raw: g.raw * (1 + 0.12 * Math.min(4, g.points.length - 1)) })).sort((a, b) => b.raw - a.raw);

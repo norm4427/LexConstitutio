@@ -157,6 +157,7 @@ svg text, svg tspan { stroke: none; fill: currentColor; }
 .section-head p { margin: 6px 0 0; color: var(--ink-3); }
 .link-arrow { color: var(--accent); font-weight: 600; font-size: 14px; white-space: nowrap; }
 .link-arrow:hover { text-decoration: underline; text-underline-offset: 3px; }
+p > .link-arrow { white-space: normal; }
 
 .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
 .topic-card {
