@@ -308,8 +308,8 @@
       // year: "People v. X, 2015 IL 117000, ¶ 12", "State v. X, 2011 VT 12, ¶ 5"
       const cp = citeParts(st, e.c, e);
       const citeFor = pin => {
-        if (!cp.pd) return window.LexCite && LexCite.build({ name: e.n, cite: e.c, date: e.d, court: cp.court, pin });
-        const b = window.LexCite && LexCite.build({ name: e.n, cite: '1 Ill. 1', date: e.d, court: '' });
+        if (!cp.pd) return window.LexCite && LexCite.build({ name: e.n, own: o.state, cite: e.c, date: e.d, court: cp.court, pin });
+        const b = window.LexCite && LexCite.build({ name: e.n, own: o.state, cite: '1 Ill. 1', date: e.d, court: '' });
         if (!b) return null;
         const tail = `, ${e.c}${pin ? ', ¶ ' + pin : ''}`;
         return { name: b.name, text: b.name + tail, html: `<i>${esc(b.name)}</i>${esc(tail)}`, hasReporter: true };

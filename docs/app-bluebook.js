@@ -70,9 +70,61 @@
     + 'Harry Helen Henry Herbert Hiram Horace Horatio Howard Hugh Ira Isaac Isaiah Jacob James Jane Jesse John Jonathan Joseph Joshua Josiah Julia Kenneth Lawrence Levi '
     + 'Lewis Louis Lucy Luther Margaret Maria Martha Mary Matthew Michael Moses Nancy Nathan Nathaniel Noah Oliver Patrick Paul Peter Philip Ralph Raymond Reuben Richard '
     + 'Robert Roger Rufus Samuel Sarah Seth Silas Simon Solomon Stephen Susan Thaddeus Theodore Thomas Timothy Walter Warren William Willis Zachariah').split(' '));
+  const OLDER = new Set(GIVEN);      // names that mark a person even alone; the rest are also names of firms ("Curtis, Collins & Holbrook Co.")
+  ('Abdul Abel Adan Adel Adetokunbo Adolfo Adrian Agustin Ahmad Ahmed Akeem Alan Alberto Aldo Alejandro Alex Alexis Alfonso Alfonzo Alfredo Alicia Allan Allison Alma '
+    + 'Alphonso Alton Alvaro Alvin Amador Amanda Amber Amy Ana Andre Andrea Andres Andy Angela Angelica Angelo Annette Antoine Antonio Antwain Antwan Antwon Armando Arnold '
+    + 'Arturo Ashlee Ashley Aubrey Augustine Aurelio Avery Beleal Ben Benito Bennie Benny Bert Beth Beverly Billie Billy Blaine Bob Bobbie Bobby Bonnie Booker Brad Bradley '
+    + 'Brandi Brandon Brandy Brenda Brent Bret Brett Brian Bridget Brittany Broderick Brooke Bruce Bryan Bryce Bryon Byron Calvin Cameron Candace Carey Carla Carlos Carlton '
+    + 'Carmen Carol Carole Carolina Carolyn Carrie Casey Cassandra Cathy Cecil Cecilio Cedric Cedrick Cesar Chad Chadrick Chadwick Chaka Charlie Chelsea Cheryl Chris '
+    + 'Christi Christina Christy Claude Claudia Claudio Clifford Clifton Clyde Cody Colin Colleen Collin Colton Connie Constance Cordell Cordero Corey Cornelius Cortez Cory '
+    + 'Courtney Craig Crispin Cristian Cristobal Curtis Cynthia Damian Damien Damion Damon Dan Dana Dane Danielle Danny Dante Daren Darin Darius Darnell Darrell Darren '
+    + 'Darrian Darrick Darrin Darron Darryl Daryl Davon Dawn Deandre Deangelo Deborah Debra Delbert Delfino Demarcus Demario Demetrius Denise Deon Deonte Derek Derrick '
+    + 'Deshawn Desiree Desmond Devin Devon Dewayne Dewey Dexter Diana Dion Domingo Dominic Dominick Dominique Don Donavan Donna Donnell Donnie Donny Donovan Donte Dorian '
+    + 'Doris Douglas Doyle Drew Duane Dustin Dwayne Dwight Dylan Earl Earnest Eddie Eddy Edith Eduardo Efrain Efren Eileen Elbert Ellie Elliot Elliott Elmer Eloy Emanuel '
+    + 'Emilio Emmanuel Emmett Enrique Erasmo Eric Erica Erick Erik Erin Ervin Esteban Ethan Eugenio Evan Evelyn Everett Ezekiel Fabian Farhad Faustino Felicia Felipe Felix '
+    + 'Fernando Florencio Frances Francisco Frankie Fred Freddie Freddy Fredrick Gail Gary Genaro Gene Geoffrey Gerald Geraldine Gerard Gerardo Germaine Ghassan Gilberto '
+    + 'Gladys Glen Glenda Glenn Gloria Gonzalo Gordon Grady Greg Gregg Gregorio Gregory Gretchen Guillermo Gustavo Gwendolyn Hassan Heath Heather Hector Heriberto Herman '
+    + 'Hernando Homer Hubert Hugo Humberto Ian Ibrahim Ignacio Irene Irma Irvin Ismael Jack Jackie Jacqueline Jacquelyn Jacques Jaime Jake Jamaal Jamal Jamar Jamel Jamie '
+    + 'Janet Janice Jared Jaron Jarrod Jarvis Jason Jasper Javier Jay Jeanne Jeannette Jeff Jeffery Jeffrey Jennifer Jerald Jeremiah Jeremy Jermaine Jermel Jerod Jerome '
+    + 'Jerrell Jerrod Jerry Jessica Jessie Jesus Jill Jim Jimmie Jimmy Joan Joann Joanne Joaquin Jocelyn Jody Joe Joel Joey Johnathan Johnathon Johnnie Johnny Jon Jonas '
+    + 'Jonathon Jorge Jose Josue Joyce Juan Judith Judy Julian Julie Julio Julius Justin Kareem Karen Karl Katherine Kathleen Kathryn Kathy Katrina Kayla Keenan Keith '
+    + 'Kelvin Kendrick Kenny Kenyon Kerry Kevin Khaled Khalid Khalil Kimberley Kimberly Kirk Kody Kristen Kristin Kristine Kristopher Kurt Kwame Kyle Lacey Lajuan Lamont '
+    + 'Larry Lashawn Latroy Laura Lauren Lauro Lavelle Lazaro Leland Leo Leon Leonard Leonardo Leonel Leonor Leopoldo Leroy Leslie Leticia Lillian Linda Lindsey Lionel Lisa '
+    + 'Lloyd Lois Lonnie Lonzell Loren Lorenzo Lori Louise Lovell Lucas Luis Luke Lynn Malcolm Malik Manuel Marc Marcel Marcelino Marcos Marcus Margarito Mariano Marie '
+    + 'Marilyn Mario Marjorie Mark Markus Marlo Marlon Marquis Marquise Marsha Martin Marty Marvin Maureen Maurice Mauricio Max Megan Melissa Melvin Micah Michelle Mickey '
+    + 'Miguel Mike Milton Miranda Misty Mitchell Mohamed Mohammad Mohammed Moises Monica Monique Montez Monty Muhammad Nadia Napoleon Natalie Natasha Neal Neil Nestor '
+    + 'Nicholas Nickolas Nicolas Nicole Nigel Noe Noel Nolan Nora Norma Norman Obed Odell Olivia Ollie Omar Orlando Oscar Oswaldo Otis Owen Pablo Paige Pamela Patricia '
+    + 'Patricio Paula Pedro Peggy Percy Phillip Phyllis Pierre Quentin Quincy Quinn Quintin Quinton Rachel Rafael Raheem Ramiro Ramiz Ramon Randal Randall Randolph Randy '
+    + 'Raphael Rashad Rashawn Raul Raylin Raymundo Rebecca Reggie Regina Reginald Rene Renee Reynaldo Rhonda Ricardo Ricco Rickey Rickie Ricky Rico Rita Robbie Robby '
+    + 'Roberta Roberto Robin Rod Roderick Rodney Rodolfo Rodrick Rodrigo Rogelio Roland Rolando Ron Ronald Ronnie Roosevelt Rory Rosa Rosalie Rosemary Roxanne Roy Ruben '
+    + 'Rudolph Rudy Russell Ruth Ryan Sally Salvatore Sam Samantha Sammie Sammy Sandra Sara Saul Scott Sean Sebastian Sedrick Sergio Shane Shannon Sharon Shaun Shawn Sheila '
+    + 'Shelton Sheryl Shirley Sonny Stacey Stacy Stanley Stephanie Stephon Steve Steven Stevie Stuart Sue Suzanne Syed Sylvester Sylvia Tamara Tammy Tanner Tanya Tara Ted '
+    + 'Teddy Telly Terence Teresa Terrance Terrell Terrence Terri Terry Theodora Theresa Tiffany Tim Timmy Tina Toby Todd Tom Tomas Tommie Tommy Toni Tony Tonya Torrance '
+    + 'Tracey Tracie Tracy Travis Tremaine Tremayne Trevon Trevor Tristan Troy Tyler Tyree Tyrell Tyrone Valentino Vanessa Veronica Vicente Vicki Vickie Victor Victoria '
+    + 'Vincent Vincente Virgil Vivian Wendell Wendy Wesley Whitney Wilbert Willie Wilma Woodrow Xavier Yolanda Yvette Yvonne Zachary Zackery '
+    + 'Norberto Ciro Raymon Narciso Maximino Alonso Arnulfo Baltazar Bernardo Camilo Edgardo Eleazar Eliseo Evaristo Everardo Federico Florentino Fausto Flavio Hilario Homero Isidro '
+    + 'Leobardo Librado Lino Luciano Macario Marcelo Modesto Octavio Osvaldo Pascual Porfirio Refugio Rigoberto Rosendo Silvestre Severo Teodoro Ubaldo Ulises Uriel Valentin Victoriano Wilfredo Alejandra Adriana Blanca').split(' ').forEach(x => GIVEN.add(x));
+  // where a second surname is usual: "Francisco Perez Arcos" -> "Perez Arcos"
+  const TWO = new Set('Adan Agustin Alberto Alejandro Alfonso Alfredo Alvaro Andres Armando Arturo Aurelio Benito Carlos Cesar Cristobal Diego Domingo Eduardo Efrain Efren Emilio Enrique Ernesto Esteban Felipe Fernando Francisco Gerardo Gilberto Gonzalo Gregorio Guillermo Gustavo Hector Heriberto Humberto Ignacio Ismael Jaime Javier Jesus Joaquin Jorge Jose Josue Juan Julio Leonel Lorenzo Luis Manuel Marcos Mauricio Miguel Pablo Pedro Rafael Ramiro Ramon Raul Reynaldo Ricardo Roberto Rodolfo Rodrigo Rogelio Rolando Ruben Saul Sergio Tomas Vicente'.split(' '));
+  const PARTICLE = /^(?:De|Del|De[Ll]a|La|Las|Los|Le|Van|Von|Vander|Der|Den|Di|Du|El|San|St\.|Ter|[A-Z]\w+-De)$/;
+  // last words of a business that begins with someone's name: "Sara Lee Bakery Group", "Jimmy Swaggart Ministries"
+  const TRADE = /^(?:Bookstores?|Books|Stores?|Airlines?|Materials|Properties|Excavating|Lines|Foods?|Logging|Realty|Farms?|Homes?|Group|Printing|Trucking|Candies|Partners|Partnership|Companies|Trading|Trust|USA|Sons|Ministries|Autoplex|Towing|Apartments|Hotels?|Builders|Theatre|Energy|Works|Club|Publishers|Publications|Preschool|Clinic|Project|Hyundai|Chevrolet|Toyota|Motors|Products|Systems|Services|Enterprises|Estates?|Industries|Records|Entertainment|Productions|Studios?|Stations?|Center|Restaurant|Construction|Contractors?|Electric|Oil|Family|Children|Heirs|Museum|Academy|Institute|Library|Hijos|Trustees|Executors|Administrators|Parkway|Borough|Boro|County|City|Township|Village|Associates|Realtors|Winery|Vineyards|Ranch|Dairy|Marina|Market|Markets|Pharmacy|Jewelers|Furniture|Shipping|Transport|Transportation|Leasing|Investments?|Holdings|Development|Developers|Fund|Clothing|Fashions?)$/;
+  /* the surname of someone named in full, '' when the words may not be a person's name */
+  function surname(toks) {
+    toks = toks.filter((t, i) => !(i && /^(?:Jr\.?|Sr\.?|Junior|Senior|II|III|IV),?$/.test(t)));
+    if (toks.length > 1) toks[toks.length - 1] = toks[toks.length - 1].replace(/,$/, '');
+    if (toks.some((t, i) => i < toks.length - 1 && /,$/.test(t))) return '';
+    const n = toks.length, end = toks[n - 1];
+    if (n < 2 || n > 5 || !(GIVEN.has(toks[0]) || /^[A-Z][a-z]+$/.test(toks[0]) && /^[A-Z]\.$/.test(toks[1]) && n > 2) || !toks.every(t => /^[A-Z]/.test(t)) || TRADE.test(end) || n === 2 && end === 'Canning' || !/^[A-Z][\w'’-]*[A-Za-z]$/.test(end) || /^[A-Z]{1,3}$/.test(end)) return '';
+    const at = toks.findIndex((t, i) => i && i < n - 1 && PARTICLE.test(t));
+    if (at > 0 && !(toks[at] === 'St.' && at < n - 2)) return toks.slice(at).join(' ');
+    let i = 1;
+    while (i < n - 1 && (GIVEN.has(toks[i]) || toks[i] === 'Angel' || /^[A-Z]\.?$/.test(toks[i]))) i++;
+    return i === n - 2 && TWO.has(toks[0]) && !end.includes('-') ? toks.slice(i).join(' ') : end;
+  }
   const BIZ = /\b(Co\.|Cos\.|Corp\.|Inc\.|Ltd\.|R\.R\.|Ry\.|Bros\.|Ass'n|Bank|Ins\.|Mfg\.|LLC|L\.L\.C\.|L\.P\.|PLC|N\.A\.)/;
   const KEEP_AFTER_COMMA = /^(Inc\.?|Ltd\.?|LLC|L\.L\.C\.|L\.P\.|LLP|L\.L\.P\.|N\.A\.|P\.C\.|PLC|S\.A\.|A\.G\.|Co\.|Corp\.)$/;
-  const ROLE = /\s*,?\s*(?:et al\.?|et ux\.?|(?:and|&) (?:others|another)|etc\.?)\s*$/i;
+  const ROLE = /\s*,?\s*(?:et\.? al\.?|et ux\.?|(?:and|&) (?:others|another)|etc\.?)\s*$/i;
   // a comma chunk that describes the party rather than naming it: "Williams, as Receiver ...", "Adams v. Russell, Warden"
   const DESCR = /^(?:[a-z]|et al|etc\b|Jr\.?$|Sr\.?$|No\.?\s*\d)|\b(?:Appell(?:ant|ee)s?|Petitioners?|Respondents?|Plaintiffs?|Defendants?|Claimants?|Intervenors?|Sheriff|Collector|Warden|Treasur\w+|Auditor|Attorney|Secretary|Governor|Judge|Marshal|Commissioners?|Executors?|Executrix|Administrat(?:ors?|rix)|Assignees?|Trustees?|Receivers?|Guardian|Next Friend|Mayor|Superintendent|Director|Comptroller|Postmaster|Clerk|Prosecutor|Solicitor|Officer|Agent|Survivors?|Heirs?|Widow|Minor|Infant|Partners?|Doing Business|Bankrupt|Others|Another)\b/;
 
@@ -84,15 +136,15 @@
   const titleCase = s => /[a-z]/.test(s) ? s : s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
 
   function party(p, inVersus) {
-    p = p.trim();
+    p = p.trim().replace(/,?\s+(?:[afn]\.?[\/ ]?k\.?[\/ ]?a\.?|d\.?[\/ ]?b\.?[\/ ]?a\.?|also known as|doing business as)\s.*$/i, '');
     // keep only the first chunk; corporate suffixes after a comma stay ("Servotronics, Inc."), and "Local 167, Int'l Bhd. ..."
     const parts = p.split(/\s*,\s*/);
     let out = parts[0];
-    const person = s => GIVEN.has(s.split(/\s+/)[0]);
+    const person = s => { const w = s.split(/\s+/); return OLDER.has(w[0]) || w.length > 1 && w.length < 5 && GIVEN.has(w[0]) && !/&|\band\b|\b(?:Co|Corp|Company|Railroad|Railway)\b/.test(s); };
     for (let i = 1; i < parts.length; i++) {
       if (KEEP_AFTER_COMMA.test(parts[i])) { out += ', ' + parts[i]; continue; }
       // a name with commas in it ("Atchison, Topeka & Santa Fe Railway Co.") goes on; descriptions and further people stop it
-      if (!parts[i] || DESCR.test(parts[i]) || person(parts[0]) || person(parts[i])) break;
+      if (!parts[i] || /^(?:II|III|IV|Individually|Appts?\.?|Plffs?\. .*|M\.? ?D\.?|D\.? ?O\.?|D\.D\.S\.?|Ph\.? ?D\.?|R\.N\.?|Esq\.?)$/.test(parts[i]) || DESCR.test(parts[i]) || person(parts[0]) || person(parts[i])) break;
       out += ', ' + parts[i];
     }
     p = out;
@@ -105,9 +157,7 @@
     if (lessee) p = lessee[1];
     // individuals: surname only
     const toks = p.split(/\s+/);
-    if (toks.length >= 2 && toks.length <= 4 && GIVEN.has(toks[0]) && toks.slice(1).every(t => /^[A-Z]/.test(t)) && !BIZ.test(p) && !toks.some(t => T6[t] || T10[t])) {
-      p = toks[toks.length - 1].replace(/,$/, '');
-    }
+    if (!BIZ.test(p) && !toks.some(t => T6[t] || T10[t])) p = surname(toks) || p;
     if (lessee) p = p + "'s Lessee";
     // several people on one side: the first ("Royal Gladding and Isaac T. Proud" -> "Gladding")
     { const ppl = p.split(/\s+(?:and|&)\s+/); if (ppl.length > 1 && ppl.slice(1).every(x => person(x) || /^[A-Z][a-z]+ (?:[A-Z]\. )*[A-Z][\w'-]+$/.test(x)) && !BIZ.test(p) && !ppl.some(x => x.split(/\s+/).some(w => T6[w] || T10[w]))) p = ppl[0].split(/\s+/).length > 1 ? ppl[0].split(/\s+/).pop() : ppl[0]; }
@@ -120,6 +170,7 @@
       const m = / of ((?:the )?[A-Z][\w.'-]*(?: [A-Z][\w.'-]*)?)$/.exec(p);
       if (m && !/(City|Town|Village|County|Township|Borough|Parish|State|Commonwealth|Territory|University|College|School)$/.test(p.slice(0, m.index)) && !m[1].split(' ').some(w => T6[w] || T6[w.replace(/s$/, '')])) p = p.slice(0, m.index);
     }
+    if (/^[A-Z][a-z]+-[A-Z][a-z]+$/.test(p)) return p;      // "Bell-Washington"
     p = p.replace(/\band\b/g, '&');
     // geographic words (before T6, so "North Carolina" is N.C., not N. Carolina), unless the place is the whole party
     if (T10[p]) return p;   // the place is the party: "District of Columbia", "New York"
@@ -138,8 +189,10 @@
     return p.trim();
   }
 
-  function caseName(raw) {
-    let n = titleCase(String(raw || '').replace(/\s*\(\d+\)$/, '').trim());
+  /* own: the state whose court decided the case; its own state, people or commonwealth is then only "State" (rule 10.2.1(f)) */
+  // full: courts of appeals decisions since 2010, listed with defendants' full names, however rare the first name ("Hamza Kolsuz")
+  function caseName(raw, own, full) {
+    let n = titleCase(String(raw || '').replace(/\s*\((?:\d+|mem\. ?dec\.|mem\.|NFP|per curiam|(?:not |un)?(?:for )?publi[^)]*)\)$/i, '').trim());
     const colon = /^(?:The )?([^:]+? Cases?)\s*:\s*/.exec(n);
     if (colon) return colon[1];
     n = n.split(/\s*;\s*/)[0];
@@ -152,15 +205,25 @@
       if (pre) return `${pre[1]} ${party(pre[2], true)}`;
       return n.replace(/,.*$/, '').trim();
     }
+    const gov = x => { const g = own && /^(?:the )?(State|People|Commonwealth) of (?:the )?(?:State of )?(.+?)(?:,.*)?$/i.exec(x); return g && g[2].toLowerCase() === own.toLowerCase() ? g[1][0].toUpperCase() + g[1].slice(1).toLowerCase() : ''; };
     // "United States ex rel. Smith" keeps its relator
-    const side = x => { const rel = /^(.*?),? ex rel\. (.*)$/.exec(x); return rel ? `${party(rel[1], true)} ex rel. ${party(rel[2], true)}` : party(x, true); };
-    return `${side(m[1])} v. ${side(m[2])}`;
+    const side = x => { const rel = /^(.*?),? ex rel\. (.*)$/.exec(x); return rel ? `${gov(rel[1]) || party(rel[1], true)} ex rel. ${party(rel[2], true)}` : gov(x) || party(x, true); };
+    const a = side(m[1]);
+    let b = side(m[2]);
+    if (full && a === 'United States') {
+      const w = /^([A-Z][a-z]+) ([A-Z][\w'’-]*[a-z])$/.exec(b);
+      if (w && !PARTICLE.test(w[1]) && !TWO.has(w[1]) && !/(?:ez|^(?:White|Red|Black|Sun|Gas|Sealed|Al|Real|Under))$/.test(w[1]) && !TRADE.test(w[2]) && ![w[1], w[2]].some(t => T6[t]) && !T10[b]) b = w[2];
+    }
+    return `${a} v. ${b}`;
   }
 
   // nominative reporters for 1-90 U.S.
   const NOMINATIVE = [[4, 0, 'Dall.'], [13, 4, 'Cranch'], [25, 13, 'Wheat.'], [41, 25, 'Pet.'], [65, 41, 'How.'], [67, 65, 'Black'], [90, 67, 'Wall.']];
-  function reporter(cite) {
+  // state: any reporter of a state decision ("475 S.W.3d 784", "12 Cal. 4th 5"); otherwise only the reporters known here
+  function reporter(cite, state) {
     const m = /^(\d+) (U\.S\.|S\. ?Ct\.|L\. ?Ed\. ?2d|F\.(?: ?\dd| ?4th)?|F\. App'x|F\. Supp\.(?: ?\dd)?|U\.S\. App\. D\.C\.|Ill\.(?: 2d)?|Mass\.|N\.H\.|Vt\.|N\.J\.|Va\.|Ga\.|S\.C\.|Del\.|N\.E\.(?: ?[23]d)?|A\.(?: ?[23]d)?|S\.E\.(?: ?2d)?) (\d+)$/.exec(String(cite || '').trim());
+    const own = !m && state && /^(\d{1,4}) ([A-Z][A-Za-z.' ]*?(?: ?\d(?:d|th))?) (\d+)$/.exec(String(cite || '').trim());
+    if (own) return { lead: `${own[1]} ${own[2]}`, page: own[3], rep: own[2] };
     if (!m) return null;
     const rep = m[2].replace(/^S\. ?Ct\.$/, 'S. Ct.').replace(/^F\. (\dd|4th)$/, 'F.$1');
     let vol = m[1];
@@ -172,11 +235,12 @@
   const pinRange = pin => String(pin || '').replace(/^(\d+)-(\d+)$/, (x, a, b) => a.length === b.length && a.length > 2 && a.slice(0, -2) === b.slice(0, -2) ? `${a}-${b.slice(-2)}` : x);
 
   /* build({ name, cite, docket, date, year, court, pin }) -> { text, html, name } or null when no citation can be formed.
-     court: '' for the Supreme Court, else the Bluebook court ("9th Cir."). docket is the bare number ("23-719"). */
+     own: the state, for a state court's decision. court: '' for the Supreme Court, else the Bluebook court ("9th Cir."). docket is the bare number ("23-719"). */
+  const yearOf = o => +(o.year || String(o.date || '').slice(0, 4)) || 0;
   function build(o) {
-    const name = caseName(o.name);
+    const name = caseName(o.name, o.own, / Cir\.$/.test(o.court || '') && yearOf(o) >= 2010);
     if (!name) return null;
-    const r = reporter(o.cite);
+    const r = reporter(o.cite, o.own);
     const yr = String(o.year || (o.date || '').slice(0, 4) || '');
     const pin = pinRange(o.pin);
     let body, paren;
