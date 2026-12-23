@@ -1,0 +1,22 @@
+# State constitutions: puts back the text the reader had lost ("(c)" paragraphs, sections hidden inside others), from data/state-const/repair.json.gz, on R2
+# (bucket "statutes"). Safe to run again: it only replaces sections still in their old form (scripts/cons_repair.py).
+name: State constitutions repair
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: "scripts\ndata/state-const", filter: 'blob:none'}
+      - run: pip install -q boto3
+      - run: python -u scripts/cons_repair.py --upload
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}

@@ -1,5 +1,18 @@
 # State court rules from Montana through Wyoming
 
+## Dec 23, 2026 · New York (blocked, link only)
+
+Reviewed by Kiro for KIRO TASKS item 1, corrected in Claude Code's review. No rule text was collected. New York stays link-only, with the directory entry already in `data/rules-z-links.json`.
+
+The Unified Court System publishes the statewide court rules at nycourts.gov, which returns HTTP 403 to automated requests, robots.txt included. Under the project's rules a 403 means stop: don't request other pages there. Civil and criminal procedure are statutes in New York (the CPLR and the Criminal Procedure Law), not court rules.
+
+Other routes checked:
+
+- Title 22 of the NYCRR also holds court rules, but the Department of State's official online edition is on Thomson Reuters' site (govt.westlaw.com/nycrr), already marked link-only in `ops/state-admin-codes.csv` because of the vendor's terms.
+- The State Senate's Open Legislation API has a `RULES` law type, but it holds only the [Assembly Rules and Senate Rules](https://www.nysenate.gov/legislation/laws/RULES), the legislature's own house rules. It is not a source for court rules, so the API key would not help. Its `COURT_ACTS` type holds statutes such as the Family Court Act.
+
+Revisit if nycourts.gov starts allowing automated requests.
+
 ## Dec 23, 2026 · Pennsylvania (blocked, link only)
 
 Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Pennsylvania stays link-only.
@@ -72,4 +85,4 @@ Checked counts, duplicated identifiers, section boundaries, multiline titles, PD
 
 `data/rules-z-links.json` lists 22 judiciary resources. Some are narrower than a full rule collection, including the New York trial rules, Pennsylvania rules committees, South Dakota hearings and Vermont promulgation pages. Tennessee may require browser validation. New Hampshire, New Jersey and New Mexico need verified directory links. No local text was taken from blocked sites.
 
-North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Pennsylvania's official rule text lives only in the Pennsylvania Code (pacodeandbulletin.gov), which bans generic automated agents in robots.txt, so it stays link-only (Dec 23, 2026 note above). Montana, Nebraska, Nevada, New York, Oregon, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.
+North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Pennsylvania's official rule text lives only in the Pennsylvania Code (pacodeandbulletin.gov), which bans generic automated agents in robots.txt, so it stays link-only (Dec 23, 2026 note above). New York's court site (nycourts.gov) returns 403 to automated requests, so it stays link-only (Dec 23, 2026 note above). Montana, Nebraska, Nevada, Oregon, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.

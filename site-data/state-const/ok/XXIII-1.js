@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/XXIII-1"]=[["5316826","1949-07-12","Stephens v. Borgman","1949 OK 166",1,1,2,"The action was predicated upon an alleged violation of section 1 of article 23 of the Constitution of the State of Oklahoma, as follows:"]];

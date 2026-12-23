@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/IX-18"]=[["10010429","2024-07-22","Pima County v. State of Arizona","",14,1,0,"Subsection (1) of section 18 (the “1% Limit”) caps the amount of ad valorem taxes on residential property in any tax year at one percent of the property’s full cash value. Ariz. Const. art. 9, § 18(1)."]];
