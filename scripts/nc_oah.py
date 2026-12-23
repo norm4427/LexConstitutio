@@ -350,7 +350,6 @@ MONTH = r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b'
 # government offices, whose addresses stay; any other house number goes, a business's too, since a person's home is often named beside one
 STATE = re.compile(r"(?i)Mail Service|New Hope Church|27447|Blair Dr|N(?:orth|\.)? ?Blount St|Salisbury St|W(?:est|\.)? Edenton|S(?:outh|\.)? Wilmington St|Umstead Dr|P\.? ?O\.? ?(?:Box|Drawer) (?:629|29622|25000|871|27687|17209|149|2508)\b|27626-0622")
 BARE = re.compile(r"(\b(?:resid(?:e[ds]?|ing|ence)|liv(?:es|ed|ing)|homes?|house|apartment|dwelling)\b[^.;\d]{0,45}?\bat )(?!(?:19|20)\d\d\b|\d{1,2} " + MONTH + r")\d{2,5}[A-Z]?,? (?=(?:[NSEW]\. ?)?[A-Z][a-z]+)")
-SPLIT = re.compile(r"\b(?:\d{1,5}(?:-?[A-Z])?|P\.? ?O\.? ?Box)$")
 RURAL = re.compile(r"\b(?:(?:Rural )?(?:Route|Rt\.?|RR|RFD) ?#?\d+,? )?Box \d+[A-Z]?(?=[ ,.]*(?:\(|[A-Z][a-z]+|$))|\b(?:Rural )?(?:Route|Rt\.?|RR|RFD) ?#?\d+,? Box \d+\w*")
 PARK = re.compile(r"\b[Ll]ot (?:#|[Nn]o\.? )?\w{0,2}\d+\w?,? (?=[^.;,]{0,40}(?:Mobile Home|Trailer|MHP))|\b(?:[Aa]partment|[Aa]pt\.?) #?[A-Z]?-?\d+-?[A-Z]?\b,? ?")
 # sentences about a business, an office or a public building keep their address
@@ -364,6 +363,16 @@ ODD = r"(?!(?:19|20)\d\d )\d{2,5}[A-Za-z]?(?:-[A-Z])?,? (?:#\w+ )?(?!" + MONTH +
 SENT = re.compile(r"((?:\b[Aa]d+ress(?:es|ed)?\b|\b[Mm]ail(?:ed|ing)?\b|\b[Ss]erved\b|\bsent\b|\bdelivered\b|\bPostal Service\b)[^;]{0,90}?(?:\b(?:at|to|was|is|as|of|on file)\b|: |[“\"]) ?[:“\"]?)(?<![-/\d])(" + ODD + ")")
 ZIPPED = re.compile(r"(?:(?<![\w$§.,#-])(?<!SR )(?:\d{1,5}[A-Za-z]?|P\.? ?O\.? ?Box)\b(?!%)(?:(?!\bv\.|\d{5}|; |\b\d{1,5}[A-Za-z]? [A-Z][a-z]).){3,75}?)?(?P<state>\bN\.? ?C\.?|\bNorth Carolina|\bCarolina),?(?P<zip> ?2[78]\d{3}(?:-\d{4})?)\b")
 ROUTE = re.compile(r"(?<![\w$§.,-])\d{2,5}(?= (?:(?:N\.? ?C\.?|U\.? ?S\.?|Old|State) )?(?:(?:Highway|Hwy\.?|Rural Road|State Road|SR) ?#?\d{1,4}\b|(?:N\.?C\.?|U\.?S\.?) \d{1,4} (?:North|South|East|West|[NSEW]\b)))")
+
+
+def broken(t, u):
+    """The house numbers near the end of one paragraph whose street runs on into the next."""
+    x, out = t + ' ' + u[:90], []
+    for m in HOUSE.finditer(x, max(0, len(t) - 70)):
+        f = re.match(STREET, x[m.start():])
+        if m.end() <= len(t) and (not f or m.start() + f.end() > len(t)) and not NOT_HOUSE.search(x[m.start():m.end() + 70].split(',')[0]) and not STATE.search(x[m.start():m.end() + 90]):
+            out.append(m)
+    return out
 
 
 def alone(s):
@@ -461,11 +470,12 @@ def discreet(items):
             m = re.match(r'[A-Z]{1,3} (?=(?:The Honorable )?[A-Z][a-z]+ )', t)
             runs = cut(runs, m.end()) if m and not re.match('IT|SO|THE|NO|IN|A |DS ?$', t) else runs
         out.append([how, runs, page])
-    for a, b in zip(out, out[1:]):      # an address broken over two paragraphs: "lived at 12" and then "Oak Road in Durham"
-        t, u = text(a[1]), text(b[1])
-        m = SPLIT.search(t)
-        if m and HOUSE.match(m.group() + ' ' + u[:80]) and not NOT_HOUSE.search((m.group() + ' ' + u[:80]).split(',')[0]) and not STATE.search(u[:80]):
-            a[1] = [(t[:m.start()] + '[number left out]', False)]
+    for a, b in zip(out, out[1:]):      # an address broken over two paragraphs: "lived at 12 Oak" and then "Road in Durham"
+        t = text(a[1])
+        for m in reversed(broken(t, text(b[1]))):
+            t = t[:m.start()] + '[number left out]' + t[m.end():]
+        if t != text(a[1]):
+            a[1] = [(t, False)]
     for x in out if homes else []:      # a home named once is left out everywhere
         t = text(x[1])
         s = re.sub('|'.join(re.escape(h) for h in sorted(homes, key=len, reverse=True)), '[address left out]', t)
@@ -633,6 +643,7 @@ def scan():
             paras = [''.join(x if isinstance(x, str) else str(x[-1]) for x in p[1]) for p in json.load(h)['p']]
         for i, x in enumerate(paras):
             found += [f'{f[:-5]}:{i}'] * len(places(x))
+            found += [f'{f[:-5]}:{i}'] * len(broken(x, paras[i + 1]) if i + 1 < len(paras) else [])
     with open(os.path.join(OUT, 'names.json'), encoding='utf-8') as h:
         found += [f'{k}:name' for k, v in json.load(h).items() if re.search(STREET + '|' + PHONE + r'|(?:NC|Carolina),? \d{5}|Subscriber', v[0])]
     print(len(found), 'places to look at in', len({x.split(':')[0] for x in found}), 'decisions: an address other than a government office')
