@@ -48,7 +48,7 @@ class Data(unittest.TestCase):
         rules = load('ca11-rules')
         self.assertEqual([r[0] for r in self.X['ca11']['rules']['rows']], list(rules))
         for f in os.listdir(d):
-            if not f.startswith('ca11-'):
+            if not f.startswith(('ca11-', 'ca10-')):
                 continue
             for k, t in load(f[:-3]).items():
                 text = '\n'.join(t['x'] + t.get('a', []))
@@ -60,7 +60,23 @@ class Data(unittest.TestCase):
         notes = {j[0]: j[3] for j in self.X['jury']}
         for c in ('ca5', 'ca6', 'ca10'):
             self.assertRegex(notes[c], r'Written by .*judges.*law professor', c)
-            self.assertNotIn(c, self.X, c)   # no text of these sets on the site: PLANS/federal-local-rules.md
+            self.assertFalse({'civil', 'criminal'} & set(self.X.get(c, {})), c)   # no text of these sets on the site: PLANS/federal-local-rules.md
+
+    def test_tenth_circuit_rules(self):
+        R, T = self.X['ca10'], load('ca10-rules')
+        self.assertEqual([r[0] for r in R['rows']], list(T))
+        heads = [b for t in T.values() for b in t['x'] if b.startswith('# ')]
+        self.assertTrue(all(h.startswith('# 10th Cir. R. ') for h in heads))
+        self.assertEqual(len(heads), sum(r[4] for r in R['rows']))
+        self.assertIn('# 10th Cir. R. 46.5 Signing briefs, motions, and other papers; representations to court; sanctions', heads)
+        self.assertEqual({r[0]: r[2] for r in R['rows'] if r[2]}, {'6': '6.1, 6.2 (removed)', '15': '15.3', '25': '25.3, 25.4', '30': '30.1',
+                                                                    '42': '42.4 (new)', '46': '46.4, 46.5'})   # compared with the 2026 rules
+        self.assertFalse([b[:60] for t in T.values() for b in t['x'] if re.match(r'(> )?(§|and |or )', b)])   # paragraphs broken mid-sentence
+        for k, t in T.items():
+            self.assertEqual(bool(t['x']), k not in R['transferred'], k)
+            for cite, href in t['l'].items():
+                self.assertNotRegex(href, r'^#/code/local-rules/ca10/(?!(' + '|'.join(map(re.escape, T)) + r')$)', cite)
+        self.assertEqual(R['effective'], '2027-01-01')
 
     def test_next_circuit_sources_are_the_courts_own(self):
         with open(os.path.join(ROOT, 'data', 'federal-rules', 'ca10.json'), encoding='utf-8') as f:
