@@ -313,6 +313,13 @@ def add_hearings(rec, hear):
     h = hear.get(rec['id'])
     if not h:
         return
+    # GPO's cover reading slips most on the printed appropriations volumes, which name the year's spending bills on the
+    # cover: a number read wrong there lands on an unrelated bill (S. 2836, a heritage area, for the D.C. bill S. 2826).
+    # Such a cover counts only for a bill that is itself an appropriations bill; otherwise it is kept as a mention.
+    own = ' '.join(rec.get(k) or '' for k in ('title', 'short', 'official')).lower()
+    on = [x for x in h['on'] if 'appropriation' not in x[1].lower() or 'appropriation' in own]
+    mention = sorted(h['in'] + [x for x in h['on'] if x not in on], key=lambda r: (r[2], r[0]))
+    h = {'on': on, 'in': mention}
     rec['hear'] = {'on': h['on'], 'in': h['in'][:IN_MAX], 'nin': len(h['in'])}
     if h['on']:
         rec['flags'].append('heard')

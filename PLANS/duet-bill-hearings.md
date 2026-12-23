@@ -41,7 +41,35 @@ exactly as it is now.
    record: `on` (cover), `in` (text only, first 30), `nin` (how many in the text). Flags: `heard` (index letter `h`)
    and `stage-from-hearing` (`s`). The summary gains `hsrc` and, per Congress, `heard` and `hstage`.
 
-FILL-COUNTS
+## Counts (build of Dec 23, 2026)
+
+| Congress | hearings printed | with a bill on the cover | bills not enacted with a hearing on them | moved to committee action |
+|---|---|---|---|---|
+| 108th | 2,371 | 395 | 459 | 16 |
+| 109th | 2,886 | 305 | 340 | 7 |
+| 110th | 3,630 | 336 | 675 | 42 |
+| 111th | 3,240 | 265 | 532 | 17 |
+| 112th | 3,127 | 276 | 544 | 11 |
+| 113th | 2,778 | 232 | 496 | 33 |
+| 114th | 2,726 | 271 | 425 | 11 |
+| 115th | 2,443 | 189 | 466 | 4 |
+| 116th | 2,102 | 116 | 315 | 7 |
+| 117th | 2,226 | 87 | 331 | 7 |
+| 118th | 2,268 | 146 | 618 | 8 |
+| 119th | 1,187 | 57 | 235 | 1 |
+
+All twelve Congresses: 30,984 printed hearings read; 5,436 of the 142,570 bills that did not become law have a
+hearing or markup on them, and 164 of those move from "Introduced" to "Committee action" (the bill status actions
+showed no committee step). Counting every kind of bill, enacted ones too, the hearings name 26,621 bill numbers in all. The bill status data was fetched again
+the same day, so a few of the 119th Congress's counts moved too (it is still sitting).
+
+**Checks (Dec 23).** 30 random bills with a hearing on them, across all twelve Congresses: all 30 hearings were on the
+bill (the cover title names it, or the cover lists it among the bills a "Pending legislation" or "Legislative hearing"
+session took up; two such covers read in GovInfo's HTML to confirm). The one kind of error found: GPO misreading a
+number on the cover of an appropriations volume (S. 2836, a heritage area, for the D.C. bill S. 2826; H.R. 2804 for
+H.R. 4568). A cover of an appropriations hearing now counts only for a bill that is itself an appropriations bill;
+otherwise the hearing is listed as a mention. The Library of Congress action lines the build keeps had no "Hearings
+held" step for any 108th Congress bill, so the hearings add what the pages had nothing on.
 
 ## Limits
 
@@ -59,8 +87,9 @@ FILL-COUNTS
    `git fetch origin duet/bill-hearings-data` then
    `git archive origin/duet/bill-hearings-data bills-data | tar -x` and
    `rm -rf data/raw/uscode/bills && for f in bills-data/*.tar.gz; do tar -xzf "$f" -C data/raw/uscode; done`
-   (recreates `data/raw/uscode/bills/`), and `git show origin/duet/bill-hearings-data:bills-data/failed-bills.js > docs/data/failed-bills.js`,
-   then delete `bills-data/`. Or rebuild it: `python scripts/build_bill_hearings.py --fetch` (a few hours the first
+   (recreates `data/raw/uscode/bills/`), `cp bills-data/failed-bills.js docs/data/failed-bills.js`, and
+   `mkdir -p data/raw/chrg && gunzip -c bills-data/hearings.jsonl.gz > data/raw/chrg/hearings.jsonl` (so later
+   refreshes fetch only new hearings), then delete `bills-data/`. Or rebuild it: `python scripts/build_bill_hearings.py --fetch` (a few hours the first
    time) and `python scripts/build_failed_bills.py --fetch --build`.
 2. `python scripts/build_failed_bills.py --upload` (gzips and copies to `r2:statutes/usc/bills/`; the summary is
    already `live: true`).

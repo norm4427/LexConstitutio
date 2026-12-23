@@ -180,9 +180,27 @@ def committee_label(h):
     return '; '.join(out)
 
 
-def row(h):
+BREAK = re.compile(r'\b([A-Za-z]+)- ([A-Za-z]+)\b')
+
+
+def mend(title, words=None):
+    """Join words the printed cover broke at a line end ("REHABILI- TATION" -> "REHABILITATION"). The joined word is
+    used when it appears whole in some hearing title (words); otherwise the hyphen stays ("AFRICAN- AMERICAN" ->
+    "AFRICAN-AMERICAN")."""
+    def join(m):
+        w = m.group(1) + m.group(2)
+        return w if words is not None and w.upper() in words else f'{m.group(1)}-{m.group(2)}'
+    return BREAK.sub(join, title)
+
+
+def vocabulary(recs):
+    return {w for h in recs for w in re.findall(r'[A-Z]+', h['t'].upper())}
+
+
+def row(h, words=None):
     """A hearing as the bill page shows it: [package, title, first day held, committees, pages]."""
-    t = h['t'] if len(h['t']) <= 400 else h['t'][:399].rsplit(' ', 1)[0] + '\u2026'
+    t = mend(h['t'], words)
+    t = t if len(t) <= 400 else t[:399].rsplit(' ', 1)[0] + '\u2026'
     return [h['id'], t, (h['d'] or [''])[0], committee_label(h), h.get('pg') or 0]
 
 
@@ -193,15 +211,17 @@ def by_bill(path=CACHE):
     out = collections.defaultdict(lambda: {'on': [], 'in': []})
     if not os.path.exists(path):
         return {}
-    for h in load_cache().values():
+    recs = list(load_cache().values())
+    words = vocabulary(recs)
+    for h in recs:
         cover = {(c, t, n) for c, t, n, x in h['b'] if x == 'C'}
         for c, t, n, x in h['b']:
             key = f'{c}-{t}-{n}'
             if (c, t, n) in cover:
                 if x == 'C':
-                    out[key]['on'].append(row(h))
+                    out[key]['on'].append(row(h, words))
             elif not h.get('nom'):
-                out[key]['in'].append(row(h))
+                out[key]['in'].append(row(h, words))
     for v in out.values():
         for k in ('on', 'in'):
             v[k].sort(key=lambda r: (r[2], r[0]))

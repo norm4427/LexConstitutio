@@ -40,6 +40,12 @@ class Parse(unittest.TestCase):
         self.assertIn('MARK-UP OF H.R. 140', r['t'])
         self.assertEqual({(c, t, n) for c, t, n, x in r['b'] if x == 'C'}, {(118, 'hr', 140), (118, 'hr', 1162)})
 
+    def test_mend_line_breaks(self):
+        words = {'REHABILITATION', 'SERVICES', 'AFRICAN', 'AMERICAN'}
+        self.assertEqual(H.mend('VA BLIND REHABILI- TATION SERVICES', words), 'VA BLIND REHABILITATION SERVICES')
+        self.assertEqual(H.mend('AFRICAN- AMERICAN HISTORY', words), 'AFRICAN-AMERICAN HISTORY')
+        self.assertEqual(H.mend('VA-DOD COLLABORATION', words), 'VA-DOD COLLABORATION')
+
     def test_committee_label(self):
         self.assertEqual(H.committee_label(rec('CHRG-118hhrg51692')),
                          'House Committee on Natural Resources, Subcommittee on Indian and Insular Affairs')
@@ -91,6 +97,16 @@ class ByBill(unittest.TestCase):
         r = {'id': '118-hr-9999', 'stage': 0, 'flags': []}
         B.add_hearings(r, b)
         self.assertNotIn('hear', r)
+
+    def test_appropriations_cover(self):
+        row = ['CHRG-108shrg39104111', 'DISTRICT OF COLUMBIA APPROPRIATIONS FOR FISCAL YEAR 2005', '2004-05-19', 'Senate Committee on Appropriations', 90]
+        hear = {'108-s-2836': {'on': [row], 'in': []}, '108-s-2826': {'on': [row], 'in': []}}
+        r = {'id': '108-s-2836', 'title': 'Crossroads of the American Revolution National Heritage Area Act of 2004', 'stage': 0, 'flags': []}
+        B.add_hearings(r, hear)
+        self.assertEqual((r['hear']['on'], r['hear']['nin'], r['stage'], r['flags']), ([], 1, 0, []))
+        r = {'id': '108-s-2826', 'title': 'District of Columbia Appropriations Act, 2005', 'stage': 0, 'flags': []}
+        B.add_hearings(r, hear)
+        self.assertEqual((len(r['hear']['on']), r['stage']), (1, 1))
 
     def test_index_letters(self):
         # the page reads the first letter of each flag (docs/app-failed-bills.js: h and s)
