@@ -912,6 +912,7 @@
         }
       } catch { return { failed: true }; }
       if (!sec) return null;
+      await core().loadScriptOnce('app-code-notes.js').then(() => window.LexCodeNotes.lift(sec), () => {});   // the editors' footnotes are not the law
       // the text first; the heading only when the words are in it alone (the row already shows the heading)
       const best = pickUnit((sec.b || []).map(x => ({ anchor: x[1] || '', t: strip(x[2] || '') })), P, UX.idf) || pickUnit([{ anchor: '', t: sec.h || '' }], P, UX.idf);
       if (!best) return null;

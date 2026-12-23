@@ -59,6 +59,14 @@ a.code-title:hover { border-color: var(--accent); }
 .usc-b.d1 { margin-left: 0; } .usc-b.d2 { margin-left: 1.4em; } .usc-b.d3 { margin-left: 2.8em; } .usc-b.d4 { margin-left: 4.2em; } .usc-b.d5 { margin-left: 5.6em; } .usc-b.d6 { margin-left: 7em; }
 .usc-b .usc-num { font-family: var(--sans); font-size: 14px; color: var(--accent); }
 .usc-b .usc-sh { font-style: italic; }
+.usc-fn { cursor: pointer; color: var(--accent); font-family: var(--sans); font-size: 11px; line-height: 0; padding: 0 2px; user-select: none; }
+.usc-fn::before { content: attr(data-n); }
+.usc-fn:hover, .usc-fn:focus-visible { text-decoration: underline; }
+.usc-fns { margin: 12px 0; font-size: 13.5px; color: var(--ink-2); }
+.usc-fns summary { cursor: pointer; }
+.usc-fns ol { margin: 6px 0; padding-left: 26px; }
+.usc-fns li.on { background: var(--accent-soft); }
+.usc-fns a { color: var(--accent); }
 .usc-b.hit { background: var(--accent-soft); box-shadow: -8px 0 0 var(--accent-soft), 8px 0 0 var(--accent-soft); border-radius: 2px; }
 .usc-text a, .usc-src a, .usc-note a { color: var(--accent); }
 .usc-src a, .usc-note a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
