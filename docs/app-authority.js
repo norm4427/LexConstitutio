@@ -44,7 +44,7 @@
       <div class="section fap-page"><form class="fap-form" role="search">
         <textarea id="fap-q" rows="2" maxlength="400" aria-label="Legal point" placeholder="For example: ${esc(EXAMPLES[0])}">${esc(q)}</textarea><button class="btn btn-primary">Find cases</button></form>
       <div class="seg" role="group" aria-label="Court"><a href="${esc(H(q, 0))}" class="${cir ? '' : 'on'}"${cir ? '' : ' aria-current="true"'}>Supreme Court</a><a href="${esc(H(q, 1))}" class="${cir ? 'on' : ''}"${cir ? ' aria-current="true"' : ''}>Courts of appeals</a></div>
-      <div id="fap-out" aria-live="polite">${q ? '<p class="muted-line"><span class="spinner sm"></span> Searching…</p>' : `<div class="chip-row">${EXAMPLES.map(x => `<a class="chip" href="${esc(H(x, cir))}">${esc(x)}</a>`).join('')}</div>`}</div>
+      <div id="fap-out" aria-live="polite">${q ? '<p class="muted-line"><span class="spinner sm"></span> Searching…</p>' : `<div class="suggest fap-eg">${EXAMPLES.map(x => `<a class="chip" href="${esc(H(x, cir))}">${esc(x)}</a>`).join('')}</div>`}</div>
       <p class="muted-line fap-note">Courts describe a case for their own purposes, and sometimes too broadly. Read the opinion and check that it is still good law before citing it. Opinions collected by <a href="https://www.courtlistener.com/" target="_blank" rel="noopener">CourtListener</a>.</p></div>`;
     const form = app.querySelector('.fap-form'), box = app.querySelector('#fap-q');
     const go = () => { const v = box.value.replace(/\s+/g, ' ').trim(); if (v) location.hash = H(v, cir); };

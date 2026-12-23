@@ -8,8 +8,8 @@
 /* citations */
 .cites { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
 .cites svg { width: 13px; height: 13px; fill: currentColor; stroke: none; opacity: .55; }
-.cites b { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; margin-left: 4px; }
-.rv { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 5px; padding: 0 6px; }
+.cites b { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; margin-left: 4px; }
+.rv { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 5px; padding: 0 6px; }
 .impact-meter { height: 6px; background: var(--bg-sunk); border-radius: 6px; margin: 6px 0 4px; overflow: hidden; }
 .impact-meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); border-radius: 6px; }
 .kv small { color: var(--ink-3); font-size: 12px; }
@@ -62,7 +62,7 @@ p.muted-line a:not(.btn):not(.chip):not(.tag), .attrib a, .prose p a:not(.btn):n
 .player { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
 .player-tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--bg-sunk); }
 .player-tabs button { border: 0; background: none; padding: 12px 16px; text-align: left; cursor: pointer; color: var(--ink-2); font-size: 13.5px; border-bottom: 2px solid transparent; white-space: nowrap; }
-.player-tabs button small { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); font-weight: 700; }
+.player-tabs button small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); font-weight: 700; }
 .player-tabs button.on { color: var(--ink); border-bottom-color: var(--accent); background: var(--bg-elev); }
 .player-controls { padding: 16px 18px 12px; background: var(--bg-elev); border-bottom: 1px solid var(--line); }
 .player-controls audio { width: 100%; height: 40px; }
@@ -155,10 +155,10 @@ div.embed { /* div: html.embed marks a side-by-side frame (app-split.js) */  asp
 .vg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .vg-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: rgb(240 138 93 / .16); color: #f5a27c; border: 1px solid rgb(240 138 93 / .28); }
 .vg-icon svg { width: 18px; height: 18px; stroke-width: 1.7; }
-.vg-brand { font: 500 10.5px var(--serif); letter-spacing: .02em; color: rgb(244 239 230 / .5); }
+.vg-brand { font: 500 11px var(--serif); letter-spacing: .02em; color: rgb(244 239 230 / .5); }
 .vg-brand em { color: rgb(245 162 124 / .7); }
 .vg-title { margin-top: auto; font: 500 16px/1.22 var(--serif); letter-spacing: -.005em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding-right: 8px; }
-.vg-ch { margin-top: 6px; font: 600 10.5px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: #f5a27c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
+.vg-ch { margin-top: 6px; font: 600 11px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: #f5a27c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
 .vthumb-gen .vlen { background: rgb(255 255 255 / .12); backdrop-filter: blur(4px); }
 .vthumb-gen .vplay { background: rgb(240 138 93 / .9); color: #1a0f0a; }
 .vtile:hover .vthumb-gen { border-color: rgb(240 138 93 / .45); }
@@ -206,7 +206,7 @@ div.embed { /* div: html.embed marks a side-by-side frame (app-split.js) */  asp
 .vote-pop { display: none; position: absolute; z-index: 40; right: 0; top: calc(100% + 6px); width: 320px; max-width: 80vw; grid-template-columns: 1fr 1fr; gap: 14px;
   padding: 14px 16px; background: var(--bg-elev); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: var(--shadow-lg); }
 .vote.has-pop:hover .vote-pop, .vote.has-pop:focus .vote-pop, .vote.has-pop:focus-within .vote-pop { display: grid; }
-.vote-pop h5 { margin: 0 0 6px; font: 700 10.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.vote-pop h5 { margin: 0 0 6px; font: 700 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .vote-pop ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .vote-pop li { font-size: 13.5px; color: var(--ink); line-height: 1.3; }
 .vote-pop li em { display: block; font-style: normal; font-size: 11.5px; color: var(--accent); }

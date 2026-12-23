@@ -38,14 +38,14 @@
 .ra-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--bg-sunk); border: 1px solid var(--line); color: var(--ink-2); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
 .ra-body { min-width: 0; flex: 1; }
 .ra-k { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); }
-.ra-kind { font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; color: var(--accent); padding-top: 1px; }
+.ra-kind { font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; color: var(--accent); padding-top: 1px; }
 .ra-item h3 { font-size: 16px; margin: 2px 0 4px; line-height: 1.35; overflow-wrap: anywhere; }
 .ra-item h3 a { color: var(--ink); }
 .ra-item h3 a:hover { color: var(--accent); }
 .ra-snip { margin: 0 0 4px; font-size: 14px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
 .ra-snip mark, .ra-quotes mark { background: color-mix(in srgb, var(--accent) 16%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
 .ra-src { font-size: 12px; color: var(--ink-3); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.ra-ai { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; padding: 1px 6px; border-radius: 5px; background: #b8760a; color: #fff; font-weight: 600; }
+.ra-ai { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 1px 6px; border-radius: 5px; background: #b8760a; color: #fff; font-weight: 600; }
 .ra-more { margin: 12px 0; }
 .ra-how { margin: 22px 0 10px; font-size: 13.5px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; }
 .ra-how summary { cursor: pointer; font-weight: 600; color: var(--ink); }
