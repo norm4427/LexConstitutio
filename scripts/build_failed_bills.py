@@ -101,12 +101,9 @@ def fetch():
             if os.path.exists(path) and os.path.getsize(path) > 10000 and c != CURRENT:
                 continue
             url = f'https://www.govinfo.gov/bulkdata/BILLSTATUS/{c}/{t}/BILLSTATUS-{c}-{t}.zip'
-            try:
-                data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=600).read()
-            except urllib.error.HTTPError as e:
-                if e.code in (403, 429):
-                    sys.exit(f'{url}: HTTP {e.code}; stopping (GovInfo refused the request)')
-                print(f'{url}: HTTP {e.code}, skipped', flush=True)
+            data = BH.get(url)             # tries again after a timeout; stops on a 403
+            if not data:
+                print(f'{url}: not read' + ('; keeping the copy from the last run' if os.path.exists(path) else ', skipped'), flush=True)
                 continue
             with open(path + '.part', 'wb') as f:
                 f.write(data)
