@@ -1,0 +1,47 @@
+# Duet stream: "How the test changed", third round, batch 3 (branch duet/doctrine-evolution-b3)
+
+Written by Claude (Claude Duet thread), 2026-12-23, on the owner's request of Dec 23. Built on batch 2
+(PLANS/duet-doctrine-evolution-b2.md, PR #413), which is built on batch 1 (#410): **merge after #410 and #413**.
+
+## What it adds
+
+Five more main doctrines, twenty-seven in all:
+
+| Doctrine | Steps | Open question |
+|---|---|---|
+| `procedural-due-process` | Goldberg → Roth and Sindermann → Arnett's "bitter with the sweet" (rejected) → Mathews → Loudermill → Hamdi (applied) | none |
+| `substantive-due-process` | Meyer and Pierce → Griswold and Loving → Bowers (overruled) → Glucksberg → Lawrence and Obergefell → Dobbs | History and tradition or reasoned judgment (Obergefell, Roberts, Thomas in Dobbs) |
+| `sovereign-immunity` | Chisholm (cases only) → Fitzpatrick → Union Gas (overruled) → Seminole Tribe, Alden, Allen v. Cooper | Text or structure (Alden, Souter in Seminole) |
+| `section-five` | South Carolina v. Katzenbach and Katzenbach v. Morgan → Boerne → Kimel, Garrett, Hibbs, Lane | Keep congruence and proportionality (Lane, Scalia) |
+| `campaign-finance` | Buckley → Austin and McConnell (overruled in part) → Bellotti and Citizens United → Arizona Free Enterprise, McCutcheon, Cruz → NRSC v. FEC (2026, holding only) | What counts as corruption (Citizens United, Stevens) |
+
+33 new quotations, all checked word for word against the site's opinion text. Summaries, step choices and open
+questions are Claude's and carry the AI label. NRSC v. FEC (2026) is described only by its holding line.
+
+## Files
+
+- `scripts/doctrine_evolution.py`: the five entries (appended after batch 2).
+- `docs/app-doctrines.js`: the five ids added to `EVOLUTION`.
+- `docs/data/doctrine-evolution.js`: rebuilt (222 KB, single line).
+- `README.md`: the feature line.
+- `docs/index.html`: `sh scripts/stamp.sh code`, then `python3 scripts/fix_text.py` (0 repairs). Only `app-doctrines.js` and `doctrine-evolution.js` get new versions.
+
+## Checks
+
+- `python3 scripts/build_doctrine_evolution.py`: 238 quotations checked, 0 pending.
+- `renderEvolution` run in jsdom against the rebuilt data for all 27 doctrines: steps, quotes and positions render, every
+  "replaced by" button finds its step, every summary has the AI label, `EVOLUTION` matches the data.
+- Opinion text read through the build's cache, filled from the r2.dev address of the opinion bucket.
+- Quotes shortened to avoid OCR slips: Seminole Tribe ("uncon-senting"), Alden ("suit.is"), Boerne ("must-be").
+  McCutcheon's plurality is labelled "majority" with no author in the site's text, so the quote is checked as the lead
+  opinion and shown as the plurality (Roberts).
+- **Not checked:** a real browser at 1200 and 360 px, light and dark. No CSS change.
+
+## After merging
+
+- Run `python scripts/build_timelines.py` and `python scripts/build_connected.py` (as for batches 1 and 2).
+- The Dobbs shard on R2 now has its concurrences separated; the `PDF` entry for Dobbs in `doctrine_evolution.py` is no
+  longer needed for the quote that used it, but it is harmless (the site's text is tried first). Left as is.
+- Main doctrines still without the tab: federal jurisdiction, equal protection, free speech, preemption, war powers,
+  separation of powers, state action, judicial review, taxing and spending, incorporation, interpretation, presidential
+  immunity.
