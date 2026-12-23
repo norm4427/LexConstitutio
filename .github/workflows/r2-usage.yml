@@ -1,0 +1,22 @@
+# Lists what is stored on Cloudflare R2, by bucket and folder, against the free 10 GB (scripts/r2_usage.py). Read-only.
+name: R2 storage report
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-xw0upf]
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+          filter: blob:none
+      - run: pip install -q boto3
+      - run: python -u scripts/r2_usage.py
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
