@@ -477,7 +477,7 @@
     const trim = s => (s || '').replace(/[,.:;\s]+$/, '');
     (d.ops || []).forEach((o, op) => {
       if (filters.optype && filters.optype !== o.k) return;
-      const author = trim((o.a || '').split(/,? with whom|,? joined by| delivered |, dissenting|, concurring/i)[0]);
+      const author = trim((o.a || '').split(/,? with whom|,? joined by| (?:delivered|announced) |, dissenting|, concurring/i)[0]);
       const name = fold(author).match(/[a-z0-9]+/g) || [];
       if (by.some(w => !name.includes(w))) return;
       const label = [types[o.k], author].filter(Boolean).join(' · ');
