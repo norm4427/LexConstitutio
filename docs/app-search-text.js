@@ -966,8 +966,8 @@
       const best = words || pickUnit([{ anchor: '', t: sec.h || '' }], P, UX.idf);
       // the words are in the heading alone, which the row already shows, or the search names the section another way ("mail fraud"):
       // its opening words
-      const first = !words && !P.tests.length && (best || it.lead) && (sec.b || [])[0], t = first ? strip(first[2] || '') : '';
-      if (t) return { ...it, exact: false, snip: core().esc(t.length > 260 ? t.slice(0, 260).replace(/\s+\S*$/, '') + ' …' : t) };
+      const first = !words && !P.tests.length && (best || it.lead) && (sec.b || [])[0], open = first ? strip(first[2] || '') : '';
+      if (open) return { ...it, exact: false, snip: core().esc(open.length > 260 ? open.slice(0, 260).replace(/\s+\S*$/, '') + ' …' : open) };
       if (!best) return null;
       const { u, marks, exact } = best;
       const sub = u.anchor ? '(' + u.anchor.split('/').join(')(') + ')' : '';
