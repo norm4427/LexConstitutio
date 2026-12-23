@@ -46,7 +46,7 @@
     return core;
   }
   let casesP = null;
-  const cases = () => casesP || (casesP = data('scotus', 'SCOTUS').then(S => new Map(S.cases.map(c => [c.id, c]))).catch(e => { casesP = null; throw e; }));
+  const cases = () => casesP || (casesP = window.LexCore.caseNames().then(S => new Map(S.cases.map(c => [c.id, c]))).catch(e => { casesP = null; throw e; }));
   // the stylesheet is loaded by the module itself so index.html needs no new line
   (function css() {
     if (document.getElementById('sm-css')) return;

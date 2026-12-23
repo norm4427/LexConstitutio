@@ -181,7 +181,7 @@
       </div></div>`;
     const root = app.querySelector('.cmp'), target = root.querySelector('.cmp-view');
     try {
-      const [sc, index] = await Promise.all([loadData('scotus', 'SCOTUS'), loadData('circuit-sc-cites', 'CIRCUIT_SC')]);
+      const [sc, index] = await Promise.all([window.LexCore.caseNames(), loadData('circuit-sc-cites', 'CIRCUIT_SC')]);
       if (!root.isConnected) return;
       search(root, sc.cases, index);
       root.querySelector('input').disabled = false;

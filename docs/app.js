@@ -1026,7 +1026,7 @@
   }
   function articleWorksCited(a) {
     const token = routeToken;
-    return Promise.all([loadFT('art', Math.floor((a.y || 0) / 10) * 10), loadData('scotus', 'SCOTUS')]).then(async ([F, S]) => {
+    return Promise.all([loadFT('art', Math.floor((a.y || 0) / 10) * 10), caseNames()]).then(async ([F, S]) => {
       const r = F && F[a.id], el = document.getElementById('art-ftcites');
       if (!r || !el || token !== routeToken) return;
       caseMap(S);
@@ -1089,7 +1089,7 @@
   function articleMentions(a) {
     const token = routeToken;
     const text = [a.t, a.ab || '', (a.kw || []).join('; ')].join(' . ');
-    return Promise.all([loadData('scotus', 'SCOTUS'), loadData('case_impact', 'CASE_IMPACT'), loadData('essential', 'ESSENTIAL'), loadXL('art', a.j)]).then(([S, I, E, XA]) => {
+    return Promise.all([caseNames(), loadData('case_impact', 'CASE_IMPACT'), loadData('essential', 'ESSENTIAL'), loadXL('art', a.j)]).then(([S, I, E, XA]) => {
       if (token !== routeToken) return;
       caseMap(S);
       const xl = (XA && XA[a.id]) || {};
