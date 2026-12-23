@@ -89,7 +89,7 @@
   function circuitSource(h) {
     const [ct, cite, d] = String(h.meta || '').split(' · ');
     if (!/Cir\./.test(ct || '')) return null;
-    const doc = /^Nos?\. /.test(cite || ''), x = { k: 'c', id: h.id, ct, name: window.LexCite ? LexCite.caseName(h.title) : h.title, full: h.title, cite: doc ? '' : cite || '', docket: doc ? cite : '', date: d || '', year: (d || '').slice(0, 4) };
+    const doc = /^Nos?\. /.test(cite || ''), x = { k: 'c', id: h.id, ct, name: window.LexCite ? LexCite.caseName(h.title, '', (d || '').slice(0, 4) >= '2010') : h.title, full: h.title, cite: doc ? '' : cite || '', docket: doc ? cite : '', date: d || '', year: (d || '').slice(0, 4) };
     return x;
   }
   /* A state decision ("tx/1998/2453144") as a source. */
@@ -97,7 +97,7 @@
     await C().loadScriptOnce('app-state-courts.js');
     const s = await window.LexStateCourts.cited(to).catch(() => null);
     if (!s) return null;
-    const e = s.e, d = e.d || '', x = { k: 'c', id: to, ct: s.bb, name: window.LexCite ? LexCite.caseName(e.n) : e.n, full: e.n, cite: e.c || '', docket: e.no ? `No. ${e.no}` : '', date: d, year: d.slice(0, 4), short: '' };
+    const e = s.e, d = e.d || '', x = { k: 'c', id: to, ct: s.bb, name: window.LexCite ? LexCite.caseName(e.n, s.state) : e.n, full: e.n, cite: e.c || '', docket: e.no ? `No. ${e.no}` : '', date: d, year: d.slice(0, 4), short: '' };
     x.short = window.LexWriterCite.caseShort(x.name);
     if (s.pd || /^(?:19|20)\d\d[ -]\D/.test(e.c || '')) x.pd = 1; else if (e.c && !s.court) x.nc = 1;
     return x;
