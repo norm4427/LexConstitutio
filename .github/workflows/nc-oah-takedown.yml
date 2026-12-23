@@ -1,5 +1,5 @@
-# Takes the first upload of the North Carolina administrative decisions off R2 (scripts/nc_oah_takedown.py). By hand only.
-name: Take down first North Carolina upload
+# Takes the North Carolina administrative decisions off R2 (scripts/nc_oah_takedown.py). By hand only.
+name: Take down North Carolina decisions
 on:
   workflow_dispatch:
 permissions:
