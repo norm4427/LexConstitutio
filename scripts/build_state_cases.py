@@ -23,7 +23,7 @@ Project's documented bulk-data host). Only the opinions are used: CourtListener'
 not read, so no reporter's or West editorial material reaches the site. Ids are CourtListener cluster ids. Run from the
 repo root.
 """
-import argparse, collections, glob, gzip, html, json, os, random, re, sys, time
+import argparse, array, collections, functools, glob, gzip, html, json, os, random, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -32,6 +32,7 @@ import state_court_settings  # noqa: E402  (every state after the first nine)
 ROOT = 'data/raw/statecourts'
 DOCS = 'docs/data'
 INDEX = 'site-data/state-court-index'          # served from R2 (scripts/r2_site_data.py), not from GitHub Pages
+MOVED = 'site-data/state-court-moved'
 SRC = 'CourtListener (Free Law Project); opinions public domain'
 RULES = 4                     # bump when the filter changes (3: CourtListener text; 4: jurisdiction recitals don't count)
 
@@ -286,7 +287,55 @@ def read_cases(path):
                     continue
                 r['cite'] = best_cite(list(zip(r['cites'], r['ct'])), cfg.get('rep', ()), cfg.get('pd', ''), cfg.get('hyphen', ''), cfg.get('alias'),
                                       cfg.get('pdrx', ''), cfg.get('pdalias', ''))
+            if not (r.get('name') or '').strip():
+                r['name'] = caption_name(' '.join(' '.join((o.get('text') or '')[:6000] for o in r['ops']).split())) or \
+                    (f"No. {r['docket']}" if r.get('docket') else '')
             yield r
+
+
+ROLE = r'(?:,?\s*(?:§\s*)?\b(?:Appell(?:ant|ee)|Petitioner|Respondent|Relator|Plaintiff|Defendant)s?\b[^A-Za-z]*)'
+
+
+def caption_name(t):
+    """'Fox v. Brown' from the opinion's own caption, for the 1,200 records CourtListener has no name for (long captions, mostly Texas)"""
+    t = re.sub(r'<[^>]+>|_{3,}|4{8,}|\bPANEL [A-F]\b', ' ', html.unescape(t or ''))
+    t = re.sub(r'\s+', ' ', t.replace('·', ' '))
+    m = re.match(r'([A-Z][\w.,&\' -]{2,50} v\. [A-Z][\w.,&\' -]{2,50}?) (?:TEXAS )?(?:IN THE )?COURT OF APPEALS\b', t)      # a short title above the heading
+    if m:
+        return m[1]
+    m = re.search(r'\bIN RE:? ([A-Z][^§]{2,90}?)(?=,? (?:Relator|Appellant|§|From |Original |ORIGINAL |MEMORANDUM|O P I N))', t[:1500], re.I)
+    v = re.search(r'\b[Vv](?:\.|[Ss]\.)\s', t[:2500])
+    if m and not (v and v.start() < m.start()):
+        return 'In re ' + party(m[1])
+    if not v or re.search(r'\battorneys? for\b', t[:600], re.I):          # Indiana's opinions open with the lawyers: "John V. Sebring"
+        return ''
+    a, b = t[:v.start()], t[v.end():v.end() + 400]
+    # the first side starts after the docket number (Texas), or after the last court heading
+    k = [x.end() for x in re.finditer(r'\b\d{1,2}-\d{2}-\d{3,5}-C[RV]\b(?:\s*(?:,|and|&)?\s*\d{1,2}-\d{2}-\d{3,5}-C[RV]\b)*|\bCOURT OF APPEALS OF INDIANA\b|(?:AUSTIN|AMARILLO|TYLER, TEXAS)\b|\bIN THE SUPREME COURT OF TEXAS\W*(?:N[Oo] ?\. ?\d\d-\d{4}\W*)?|\bN[Oo] ?\. ?\d\d-\d{4}\b[\W4═]*|\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}', a, re.I)]
+    a = a[k[-1]:] if k else ''
+    e = re.search(ROLE + r'|§|\bFROM (?:THE|COUNTY)\b|\bOn Appeal\b|\bAppeal from\b', b, re.I)
+    a, b = party(a), party(b[:e.start()] if e else b)
+    return f'{a} v. {b}' if a and b else ''
+
+
+def party(s):
+    """One side of a caption: the first party named, without roles, capacities or the rest of the list"""
+    s = re.sub(ROLE + '.*$', '', s.strip(' .,;:-–—/·§()'), flags=re.I)
+    s = re.split(r';|/|§|, (?:in (?:his|her|its|their)|individually|as (?:next|representative|guardian)|and (?:his|her)|et al|by and through|acting by|f/k/a|d/b/a|n/k/a)\b| (?:d/b/a|f/k/a|n/k/a|Acting by) ', s, flags=re.I)[0].strip(' .,')
+    ps = re.split(r', (?!Inc|LLC|L\.|LP|Ltd|P\.|N\.A|Jr|Sr|II)', s)
+    s = ps[0].strip(' .,')
+    if len(ps) == 1 and len(s) > 60:
+        s = re.split(r' and ', s)[0]
+    s = re.sub(r'(?:,? (?:and|et\.? al)\b\.?| &)+$', '', s, flags=re.I).strip(' .,')
+    if re.search(r'\b(?:No\.|\d{4}$)|\d-\d|[)(\]\[]|\b(?:am|pm)\b', s):
+        return ''
+    if not 2 < len(s) <= 90 or not re.match(r'[A-Z]', s) or re.search(r'\b(?:court|district|appeals|opinion|judge|honorable|attorney for|attorneys for)\b', s, re.I) and not re.search(r'School|Appraisal|Water|Hospital|District Attorney', s):
+        return ''
+    s = re.sub(r'\b(Inc|Ltd|Co|Corp|Jr|Sr|L\.P|N\.A|L\.L\.P|L\.L\.C|P\.C)$', r'\1.', s)
+    if sum(c.isupper() for c in s) > 0.6 * sum(c.isalpha() for c in s):
+        small = {'of', 'the', 'and', 'for', 'in', 'to', 'a', 'by', 'on'}
+        s = ' '.join(w if re.fullmatch(r'(?:[A-Z]\.)+|LLC|LP|II|III|IV|N\.A\.', w) else w.lower() if i and w.lower() in small else re.sub(r"[A-Z]+", lambda m: m[0].capitalize(), w).replace("'S", "'s").replace('’S', '’s') for i, w in enumerate(s.split()))
+    return s
 
 
 def load_cases(st, text=False):
@@ -657,6 +706,8 @@ def do_flag(st, workers=4):
             flags.update(d)
     out = os.path.join(ROOT, st, 'flags.json')
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    if os.path.exists(os.path.join(ROOT, st, 'twins.json')):        # which records are compared depends on the flags
+        os.remove(os.path.join(ROOT, st, 'twins.json'))
     json.dump({'rules': RULES, 'c': flags}, open(out, 'w', encoding='utf-8'), separators=(',', ':'))
     n = len(flags)
     nc = sum(1 for v in flags.values() if v[0])
@@ -721,7 +772,7 @@ def do_shards(st, force=False):
     """Reader shards with build_circuits' CourtListener opinion parser; the lead opinion's author goes to meta.json for the index."""
     B = bc()
     lk = B.get_linker()
-    cases, flags, _ = merge_twins(load_cases(st), load_flags(st))        # one file per decision the index lists, under its id there
+    cases, flags, _ = merge_twins(load_cases(st), load_flags(st), st)        # one file per decision the index lists, under its id there
     want = {str(r.get('text_from') or r['id']): r for r in cases if (flags.get(str(r['id'])) or [0])[0]}
     del cases
     meta_p = os.path.join(ROOT, st, 'meta.json')
@@ -837,7 +888,69 @@ def _name_key(n):
     return re.sub(r'[^a-z0-9]', '', (n or '').lower())
 
 
-def merge_twins(cases, flags):
+def same_texts(st, cases, flags):
+    """{id: kept id} for records the names and numbers alone don't settle: a slip copy and the reporter's under other names ("Orian Lee
+    Scott v. State", "Scott v. State"), and appeals decided together, each filed under its own number. They share the day and also the
+    docket number, a citation or the name, one of them is on the site, and their texts match (find_circuit_doubles.one_decision)."""
+    from find_circuit_doubles import one_decision, same_name, words
+    p = os.path.join(ROOT, st, 'twins.json')
+    if os.path.exists(p):
+        return json.load(open(p, encoding='utf-8'))
+    by, meta = collections.defaultdict(list), {str(r['id']): r for r in cases}
+    num = lambda r: {x for x in (re.sub(r'\D', '', d) for d in re.split(r'[,|;&]| and ', r.get('docket') or '')) if len(x) >= 5}  # noqa: E731
+    for i, r in meta.items():
+        d = r.get('date') or ''
+        if len(d) == 10:
+            for k in {('n', _name_key(r.get('name')))} | {('d', x) for x in num(r)} | {('c', c) for c in r.get('cites') or []}:
+                if k[1]:
+                    by[d, k].append(i)
+    on = lambda i: bool((flags.get(i) or [0])[0])  # noqa: E731
+    pairs = set()
+    for L in by.values():
+        if len(L) < 40:
+            pairs |= {tuple(sorted((a, b))) for n, a in enumerate(L) for b in L[n + 1:] if a != b and (on(a) or on(b))}
+    need, text = {i for q in pairs for i in q}, {}
+    for path in case_files(st) if need else ():
+        for r in read_cases(path):
+            if str(r['id']) in need:
+                w = words(op_text(r))
+                text[str(r['id'])] = (len(w), array.array('q', {hash(tuple(w[k:k + 5])) for k in range(len(w) - 4)}))
+    root = {}
+
+    @functools.lru_cache(200)
+    def runs(i):
+        return set(text[i][1])
+
+    def top(i):
+        while root.get(i, i) != i:
+            i = root[i]
+        return i
+    for a, b in sorted(pairs):
+        m, n = (text.get(i, (0,))[0] for i in (a, b))
+        if min(m, n) < 5:
+            continue
+        x, y = runs(a), runs(b)
+        s = len(x & y)
+        ra, rb = meta[a], meta[b]
+        tied = bool(num(ra) & num(rb) or set(ra.get('cites') or []) & set(rb.get('cites') or []))
+        named = same_name(ra.get('name'), rb.get('name'))
+        if one_decision(True, named, s / len(x), s / len(y), m, n, tied) and (named or min(m, n) >= 100):
+            root.setdefault(a, a), root.setdefault(b, b)
+            root[top(a)] = top(b)
+    sets = collections.defaultdict(list)
+    for i in root:
+        sets[top(i)].append(i)
+    twin, own = {}, STATES[st].get('rep') or ()
+    for L in sets.values():
+        L.sort(key=lambda i: (not meta[i].get('cite'), not any(q in meta[i].get('cite', '') for q in own), -len(meta[i].get('ops') or []), -text[i][0], i))
+        twin.update({i: L[0] for i in L[1:]})
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    atomic_write(p, json.dumps(twin))
+    log(f'{st}: {len(pairs)} pairs compared by text, {len(twin)} second copies')
+    return twin
+
+
+def merge_twins(cases, flags, st=''):
     """CourtListener sometimes holds one decision twice: a Harvard (CAP) record and one from the court's own site
     ("90263" and "90263 Rel"), or the same reporter page in two scans. Two records are one decision when they share the
     date and the full case name and also a reporter citation or a docket number, or when one has no citation and no
@@ -866,11 +979,33 @@ def merge_twins(cases, flags):
                     break
             else:
                 kept.append(r)
+    if st:
+        for i, k in same_texts(st, cases, flags).items():
+            if twin.setdefault(i, k) != k:        # i already joined to another record: k is that decision too
+                twin.setdefault(k, twin[i])
+        for i in list(twin):                  # chains and loops of the two passes: everything points to one kept record
+            k, seen = twin[i], {i}
+            while k in twin and k not in seen:
+                seen.add(k)
+                k = twin[k]
+            if k in seen:
+                k = min(seen, key=lambda x: (not next((r.get('cite') for r in cases if str(r['id']) == x), ''), x))
+            twin[i] = k
+        twin = {i: k for i, k in twin.items() if i != k}
     if not twin:
-        return cases, flags, 0
+        return cases, flags, {}
     byid = {str(r['id']): r for r in cases}
     for t, k in twin.items():
-        to = byid[k].setdefault('to', {})
+        a, b = byid[k], byid[t]
+        if not (a.get('name') or '').strip():
+            a['name'] = b.get('name') or ''
+        elif re.fullmatch(r'In Re [A-Z][A-Za-z]{1,4}', a['name']) and re.search(r'[A-Z]\. [A-Z]\.', b.get('name') or ''):     # "In Re Zk" is Z. K.
+            a['name'] = b['name']
+        if not a.get('docket') or re.sub(r'\D', '', b.get('docket') or '') not in re.sub(r'[^\d,|;]', '', a['docket']) and a.get('name') and b.get('docket') and len(a['docket']) < 30:
+            a['docket'] = ' | '.join(x for x in (a.get('docket'), b.get('docket')) if x)
+        if not a.get('cite') and b.get('cite'):
+            a['cite'] = b['cite']
+        to = a.setdefault('to', {})
         for x, c in (byid[t].get('to') or {}).items():
             to[x] = to.get(x, 0) + c
         ft, fk = flags.get(t), flags.get(k)
@@ -890,7 +1025,7 @@ def merge_twins(cases, flags):
                     to[x] = to.get(x, 0) + c
             r['to'] = to
         out.append(r)
-    return out, flags, len(twin)
+    return out, flags, twin
 
 
 def docket_label(d):
@@ -919,10 +1054,14 @@ def do_index(st):
     cases = load_cases(st)
     meta_p = os.path.join(ROOT, st, 'meta.json')
     smeta = json.load(open(meta_p, encoding='utf-8')) if os.path.exists(meta_p) else {}
-    cases, flags, ntw = merge_twins(cases, flags)
-    if ntw:
-        log(f'index: {ntw} duplicate records of the same decision merged')
+    was = {str(r['id']): (r.get('date') or '')[:4] for r in cases if (flags.get(str(r['id'])) or [0])[0]}
+    cases, flags, twins = merge_twins(cases, flags, st)
+    if twins:
+        log(f'index: {len(twins)} duplicate records of the same decision merged')
     meta = {str(r['id']): r for r in cases}
+    # old addresses of joined records: {id: "year/kept id"}, read when a decision is not in its decade's list
+    moved = {i: f"{(meta[k].get('date') or '')[:4]}/{k}" for i, k in twins.items() if i in was and k in meta}
+    atomic_write(os.path.join(ROOT, st, f'moved-{st}.js'), 'window.STATE_MOVED=window.STATE_MOVED||{};window.STATE_MOVED["' + st + '"]=' + json.dumps(moved, separators=(',', ':')) + ';')
     # citation network among the court's own decisions (CourtListener's citation links in the opinion text)
     cited_by = collections.defaultdict(collections.Counter)
     outs = {}
@@ -1041,6 +1180,8 @@ def do_collect(folder):
         for f in files:
             atomic_write(os.path.join(INDEX, os.path.basename(f)), open(f, encoding='utf-8').read())
         cur['courts'][st] = json.load(open(c, encoding='utf-8'))
+        for f in glob.glob(os.path.join(os.path.dirname(c), f'moved-{st}.js')):
+            atomic_write(os.path.join(MOVED, f'{st}.js'), open(f, encoding='utf-8').read())
         log(f"collect {st}: {len(files)} index files, {cur['courts'][st]['nc']} of {cur['courts'][st]['n']} decisions")
     cur['updated'] = time.strftime('%Y-%m-%d')
     atomic_write(p, 'window.STATE_COURTS=' + json.dumps(cur, ensure_ascii=False, separators=(',', ':')) + ';')

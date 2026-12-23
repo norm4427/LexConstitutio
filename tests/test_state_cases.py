@@ -261,8 +261,39 @@ class Pipeline(unittest.TestCase):
     def test_twins_keep_constitutional_text(self):
         a = {'id': '1', 'name': 'State v. Doe', 'date': '1999-07-13', 'cite': '1999 ND 1', 'cites': ['1999 ND 1'], 'ops': [{'type': 'majority'}, {'type': 'x'}]}
         b = {'id': '2', 'name': 'State v. Doe', 'date': '1999-07-13', 'cite': '1999 ND 1', 'cites': ['1999 ND 1'], 'ops': [{'type': 'dissent'}]}
-        cases, flags, n = S.merge_twins([a, b], {'1': [0, 0.5], '2': [1, 9]})
-        self.assertEqual((n, [r['id'] for r in cases], flags['1'][0], cases[0]['text_from'], cases[0]['ops'][0]['type']), (1, ['1'], 1, '2', 'dissent'))
+        cases, flags, tw = S.merge_twins([a, b], {'1': [0, 0.5], '2': [1, 9]})
+        self.assertEqual((len(tw), [r['id'] for r in cases], flags['1'][0], cases[0]['text_from'], cases[0]['ops'][0]['type']), (1, ['1'], 1, '2', 'dissent'))
+
+    def test_second_copies_by_text(self):
+        """A slip copy under another name joins the reporter's; a separate opinion of that day and docket does not."""
+        import gzip
+        import random
+        W = random.Random(3).sample([a + b + c for a in 'bdfglmnprst' for b in 'aeiou' for c in ('ran', 'tel', 'mos', 'vik', 'dun')], 275)
+        rnd = random.Random(4)
+        lead, dissent = (' '.join(rnd.choice(W) for _ in range(500)) for _ in range(2))
+        rec = lambda i, n, c, t: {'id': i, 'name': n, 'date': '2001-05-01', 'docket': 'No. SJC-22222', 'cites': [c] if c else [], 'cite': c, 'ops': [{'type': 'lead', 'text': t}]}  # noqa: E731
+        R = [rec('1', 'Orian Lee Scott v. Commonwealth', '', lead), rec('2', 'Scott v. Commonwealth', '430 Mass. 7', 'syllabus ' + lead), rec('3', 'Scott, Orian Lee', '', dissent)]
+        old, S.ROOT = S.ROOT, tempfile.mkdtemp()
+        try:
+            os.makedirs(S.cl_dir('ma'))
+            with gzip.open(os.path.join(S.cl_dir('ma'), 'cases-2000.jsonl.gz'), 'wt', encoding='utf-8') as f:
+                f.write('\n'.join(json.dumps(r) for r in R) + '\n')
+            flags = {'1': [1, 5], '2': [1, 5], '3': [1, 5]}
+            self.assertEqual(S.same_texts('ma', R, flags), {'1': '2'})
+            cases, _, tw = S.merge_twins(R, flags, 'ma')
+            self.assertEqual((sorted(r['id'] for r in cases), tw), (['2', '3'], {'1': '2'}))
+        finally:
+            shutil.rmtree(S.ROOT, ignore_errors=True)
+            S.ROOT = old
+
+    def test_names_from_captions(self):
+        f = S.caption_name
+        self.assertEqual(f('TEXAS COURT OF APPEALS, THIRD DISTRICT, AT AUSTIN NO. 03-02-00066-CV Carole Keeton Strayhorn, in her Official Capacity as Comptroller, '
+                           'Appellant v. Ethical Society of Austin, f/k/a Ethical Culture Fellowship, Appellee FROM THE DISTRICT COURT'),
+                         'Carole Keeton Strayhorn v. Ethical Society of Austin')
+        self.assertEqual(f('AT AMARILLO PANEL D OCTOBER 28, 2008 ______ SOUTHWESTERN BELL TELEPHONE COMPANY, APPELLANT V. SUSAN COMBS, SUCCESSOR, APPELLEES'),
+                         'Southwestern Bell Telephone Company v. Susan Combs')
+        self.assertEqual(f('Mar 25 2015 ATTORNEYS FOR APPELLANTS JOHN V. SEBRING Bloomington, Indiana'), '')
 
     def test_every_listed_decision_has_its_file(self):
         for f in os.listdir(S.INDEX):

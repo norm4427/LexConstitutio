@@ -1,0 +1,113 @@
+# Good-law records of state decisions (scripts/build_state_citator.py): what later state decisions say became of a case they cite.
+#   read   per court: every decision of an extract made by "State courts build" (artifacts cl-<key>) -> artifact ct-<key>
+#   build  joins them with the state courts on the site -> artifact state-treat; commit = true publishes site-data/state-treat and docs/data/sc-state.js
+name: State good-law records
+on:
+  workflow_dispatch:
+    inputs:
+      courts:
+        description: Court keys with the run that holds their extract, "run:key,key;run:key" (empty = only build, from the ct-* artifacts of read_run)
+        default: ''
+      read_run:
+        description: Run ids whose ct-* artifacts to add, separated by commas
+        default: ''
+      commit:
+        description: Publish the result
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      courts: ${{ steps.l.outputs.courts }}
+    steps:
+      - id: l
+        env:
+          COURTS: ${{ inputs.courts }}
+        run: |
+          echo "courts=$(jq -cn --arg c "$COURTS" '[$c | gsub(" "; "") | split(";")[] | select(. != "") | split(":") as $p | $p[1] | split(",")[] | {st: ., run: $p[0]}]')" >> "$GITHUB_OUTPUT"
+  read:
+    needs: plan
+    if: needs.plan.outputs.courts != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        c: ${{ fromJSON(needs.plan.outputs.courts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            docs/data
+          filter: blob:none
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cl-${{ matrix.c.st }}
+          path: data/raw/statecourts/cl/${{ matrix.c.st }}
+          run-id: ${{ matrix.c.run }}
+          github-token: ${{ github.token }}
+      - run: python -u scripts/build_state_citator.py --read "${{ matrix.c.st }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct-${{ matrix.c.st }}
+          path: data/raw/statecourts/ct
+          retention-days: 90
+  build:
+    needs: [plan, read]
+    if: always() && needs.plan.result == 'success' && (needs.read.result == 'success' || needs.read.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUNS: ${{ inputs.read_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: The courts' files
+        run: |
+          mkdir -p data/raw/statecourts/ct /tmp/ct
+          for r in ${RUNS//,/ } $GITHUB_RUN_ID; do gh run download "$r" -R "$GITHUB_REPOSITORY" -p 'ct-*' -D "/tmp/ct/$r" || echo "run $r: none"; done
+          find /tmp/ct -name '*.jsonl.gz' -exec cp {} data/raw/statecourts/ct/ \;
+          ls data/raw/statecourts/ct | wc -l
+          [ "$(ls data/raw/statecourts/ct | wc -l)" -ge 98 ]
+      - name: Join
+        run: |
+          python -u scripts/build_state_citator.py --build
+          python -u scripts/build_state_citator.py --sample 150 > sample.txt
+          du -sh site-data/state-treat docs/data/sc-state.js
+          tar -czf /tmp/state-treat.tgz site-data/state-treat docs/data/sc-state.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: state-treat
+          path: |
+            /tmp/state-treat.tgz
+            sample.txt
+          retention-days: 14
+      - name: Commit
+        if: inputs.commit
+        run: |
+          git config user.name 'Lex Constitutio refresh'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          sh scripts/wait_publish.sh
+          for try in 1 2 3; do
+            git fetch -q --depth 1 origin main && git reset -q --hard origin/main
+            rm -rf site-data/state-treat && tar -xzf /tmp/state-treat.tgz
+            git add site-data/state-treat docs/data/sc-state.js
+            if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+            sh scripts/stamp.sh code
+            git add docs/index.html
+            git commit -qm "State good-law records: rebuild" && git push -q origin HEAD:main && exit 0
+            sleep 20
+          done
+          exit 1

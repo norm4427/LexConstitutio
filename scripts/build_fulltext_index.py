@@ -29,11 +29,15 @@ Run from the repo root:
   python scripts/build_fulltext_index.py              all opinions found on this machine
   python scripts/build_fulltext_index.py --local      only docs/data/op, written into docs/data/optext (base ''), for a local test
   python scripts/build_fulltext_index.py --limit 2000 the first N documents (a quick check of the whole run)
+  python scripts/build_fulltext_index.py --state      the state courts' opinions instead (site-data/state-court-index, data/raw/state_op/<court>/<year>/):
+      the same files with LX_ for LT_, numbered court by court and by date so a search can be limited to one state;
+      meta docs/data/statetext-meta.js (STATETEXT_META, with courts = {court: [first, end), state, level}); kind 2, loc = "<court>/<year>/<id>".
+      The name and citation are indexed as part of the first paragraph, so a case is also found by its name.
   options: --workers N (default: CPU count - 1), --cap N, --out DIR, --base URL
 Memory stays bounded: tokenizing runs in worker processes and postings go to bucket files on disk (TMP) before each bucket
 is sorted and written. A full run reads several GB of text; expect tens of minutes.
 """
-import argparse, base64, collections, glob, gzip, json, math, os, re, shutil, sys, time, unicodedata
+import argparse, base64, collections, glob, gzip, itertools, json, math, os, re, shutil, sys, time, unicodedata
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -100,7 +104,8 @@ def load(path, after='='):
 
 def read_opinion(path):
     """The OPINIONS object inside a reader shard: window.OPINIONS["id"]={...};"""
-    s = open(path, encoding='utf-8').read()
+    b = open(path, 'rb').read()
+    s = (gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b).decode('utf-8')
     i = s.index('"]=') + 3
     return json.loads(s[i:].rstrip().rstrip(';'))
 
@@ -147,6 +152,27 @@ def find_docs(local, limit):
     return docs
 
 
+def find_state_docs(limit):
+    """The same for the state courts, court by court and by date, and {court: [first, end), state's name, level}"""
+    D0 = load(os.path.join(D, 'state-courts.js'))['courts']
+    by = collections.defaultdict(list)
+    for f in glob.glob(os.path.join(ROOT, 'site-data', 'state-court-index', '*.js')):
+        s = open(f, encoding='utf-8').read()
+        by[os.path.basename(f).split('-')[0]] += json.loads(s[s.index(']=') + 2:].rstrip().rstrip(';'))
+    docs, courts = [], {}
+    for st in sorted(by):
+        c, first = D0[st], len(docs)
+        for e in sorted(by[st], key=lambda e: (e.get('d') or '', str(e['i']))):
+            loc = '%s/%s/%s' % (st, (e.get('d') or '0000')[:4], e['i'])
+            f = os.path.join(RAW, 'state_op', *loc.split('/')) + '.js'
+            if not os.path.exists(f):
+                continue
+            meta = ' · '.join(x for x in [c['bb'], e.get('c') or ('No. ' + re.sub(r'^Nos?\.? ', '', e['no']) if e.get('no') else ''), e.get('d') or ''] if x)
+            docs.append((f, e.get('n') or 'Untitled opinion', meta, 2, loc, min(1.0, math.log10((e.get('cb') or 0) + 1) / 2.5)))
+        courts[st] = [first, len(docs), c['state'], 'app' if c.get('level') == 'app' else 'high']
+    return (docs[:limit] if limit else docs), courts
+
+
 def doc_units(path):
     """(text, ref) for every paragraph and footnote of every part of the opinion; ref is (part, para or ~footnote). A paragraph of an old
     scan that cannot be read (text_check.is_garbled) is left out, so searches do not land on it."""
@@ -174,12 +200,12 @@ def _init(bi):
 
 def tokenize_doc(arg):
     """One opinion: its length and, per term, (tf, first places). Biwords only from the chosen set."""
-    n, path = arg
+    n, path, title = arg
     tf = collections.Counter()
     refs = {}
     dl = 0
     try:
-        for text, ref in doc_units(path):
+        for text, ref in itertools.chain([(title, (0, 0))] if title else [], doc_units(path)):
             ws = words(text)
             dl += len(ws)
             prev = None
@@ -272,8 +298,8 @@ def choose_phrases(docs, workers, cap, log):
 _FIN = {}
 
 
-def _init_fin(dls, avgdl, cap, tmp, out):
-    _FIN.update(norm=[K1 * (1 - B + B * dl / avgdl) for dl in dls], cap=cap, tmp=tmp, out=out)
+def _init_fin(dls, avgdl, cap, tmp, out, pre):
+    _FIN.update(norm=[K1 * (1 - B + B * dl / avgdl) for dl in dls], cap=cap, tmp=tmp, out=out, pre=pre)
 
 
 def enc_docs(ns, N):
@@ -317,7 +343,7 @@ def finalize_bucket(k):
         npairs += df
         if df > cap:
             with open(os.path.join(_FIN['out'], 'f', t + '.js'), 'w', encoding='utf-8', newline='') as f:
-                f.write('window.LT_F=window.LT_F||{};LT_F[%s]=%s;' % (json.dumps(t), json.dumps(enc_docs(sorted(x[1] for x in L), len(norm)))))
+                f.write('window.@_F=window.@_F||{};@_F[%s]=%s;'.replace('@', _FIN['pre']) % (json.dumps(t), json.dumps(enc_docs(sorted(x[1] for x in L), len(norm)))))
         L.sort(key=lambda x: (-x[0], x[1]))
         L = L[:cap]
         kept += len(L)
@@ -335,7 +361,7 @@ def finalize_bucket(k):
             groups.append(b36(q) + ':' + ','.join(ents))
             i = j
         obj[t] = [df, ';'.join(groups)]
-    s = 'window.LT_P=window.LT_P||{};LT_P[%d]=%s;' % (k, json.dumps(obj, ensure_ascii=False, separators=(',', ':')))
+    s = 'window.@_P=window.@_P||{};@_P[%d]=%s;'.replace('@', _FIN['pre']) % (k, json.dumps(obj, ensure_ascii=False, separators=(',', ':')))
     with open(os.path.join(_FIN['out'], 'p-%d.js' % k), 'w', encoding='utf-8', newline='') as f:
         f.write(s)
     return nterms, npairs, kept, len(s.encode('utf-8'))
@@ -346,6 +372,7 @@ def clear_out(out):
     os.makedirs(out, exist_ok=True)
     mine = re.compile(r'^[pd]-\d+\.js$')
     full = os.path.join(out, 'f')
+    shutil.rmtree(os.path.join(out, 'w'), ignore_errors=True)      # the word list of build_optext_vocab.py --state
     other = [f for f in os.listdir(out) if f != 'f' and not mine.match(f)] + [f for f in (os.listdir(full) if os.path.isdir(full) else []) if not f.endswith('.js')]
     if other:
         sys.exit('%s holds other files (%s ...); choose another --out' % (out, other[0]))
@@ -358,21 +385,23 @@ def clear_out(out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--local', action='store_true')
+    ap.add_argument('--state', action='store_true')
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--workers', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument('--cap', type=int, default=0, help='opinions kept per word (default: 2500, or N/8 for small corpora)')
     ap.add_argument('--out', default='')
     ap.add_argument('--base', default=None)
     a = ap.parse_args()
+    pre = 'LX' if a.state else 'LT'
     t0 = time.time()
 
     def log(*x):
         print('[%5.0fs]' % (time.time() - t0), *x, flush=True)
 
-    out = a.out or (os.path.join(D, 'optext') if a.local else os.path.join(RAW, 'optext'))
+    out = a.out or (os.path.join(D, 'optext') if a.local else os.path.join(RAW, 'statetext' if a.state else 'optext'))
     base = a.base if a.base is not None else ('' if a.local else BASE)
     clear_out(out)                      # checked first, so a wrong --out stops before any work
-    docs = find_docs(a.local, a.limit)
+    docs, courts = find_state_docs(a.limit) if a.state else (find_docs(a.local, a.limit), None)
     N = len(docs)
     if not N:
         sys.exit('no opinion files found (run from the repo root)')
@@ -385,7 +414,7 @@ def main():
 
     bi = choose_phrases(docs, a.workers, cap, log)
 
-    tmp = os.path.join(RAW, 'optext_tmp')
+    tmp = os.path.join(RAW, 'statetext_tmp' if a.state else 'optext_tmp')
     shutil.rmtree(tmp, ignore_errors=True)
     os.makedirs(tmp)
     buf = collections.defaultdict(list)
@@ -402,7 +431,7 @@ def main():
         nbuf = 0
 
     with Pool(a.workers, initializer=_init, initargs=(bi,)) as pool:
-        for i, (n, dl, terms, err) in enumerate(pool.imap_unordered(tokenize_doc, [(n, d[0]) for n, d in enumerate(docs)], chunksize=8)):
+        for i, (n, dl, terms, err) in enumerate(pool.imap_unordered(tokenize_doc, [(n, d[0], d[1] + ', ' + d[2] if a.state else '') for n, d in enumerate(docs)], chunksize=8)):
             if err:
                 errors += 1
                 if errors <= 10:
@@ -422,7 +451,7 @@ def main():
 
     clear_out(out)
     nterms = npairs = kept = nbytes = big = 0
-    with Pool(a.workers, initializer=_init_fin, initargs=(dls, avgdl, cap, tmp, out)) as pool:
+    with Pool(a.workers, initializer=_init_fin, initargs=(dls, avgdl, cap, tmp, out, pre)) as pool:
         for r in pool.imap_unordered(finalize_bucket, range(nb), chunksize=4):
             nterms += r[0]; npairs += r[1]; kept += r[2]; nbytes += r[3]; big = max(big, r[3])
     shutil.rmtree(tmp, ignore_errors=True)
@@ -432,16 +461,19 @@ def main():
     dbytes = 0
     for blk in range(0, N, DOCBLOCK):
         rows = [[d[1], d[2], d[3], d[4], round(d[5], 3)] for d in docs[blk:blk + DOCBLOCK]]
-        s = 'window.LT_D=window.LT_D||{};LT_D[%d]=%s;' % (blk // DOCBLOCK, json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
+        s = 'window.@_D=window.@_D||{};@_D[%d]=%s;'.replace('@', pre) % (blk // DOCBLOCK, json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
         with open(os.path.join(out, 'd-%d.js' % (blk // DOCBLOCK)), 'w', encoding='utf-8', newline='') as f:
             f.write(s)
         dbytes += len(s)
     meta = {'v': 1, 'N': N, 'avgdl': round(avgdl, 1), 'cap': cap, 'shards': nb, 'block': DOCBLOCK, 'levels': LEVELS,
             'k1': K1, 'b': B, 'base': base, 'cbase': 'https://opinions.lexconstitutio.com/circuit/op/', 'built': time.strftime('%Y-%m-%d'), 'full': 1,
             'counts': {'scotus': sum(1 for d in docs if d[3] == 0), 'circuit': sum(1 for d in docs if d[3] == 1), 'phrases': len(bi)}}
-    with open(os.path.join(D, 'optext-meta.js'), 'w', encoding='utf-8', newline='') as f:
-        f.write('window.OPTEXT_META=' + json.dumps(meta, separators=(',', ':')) + ';')
-    log('documents table %.1f MB; wrote docs/data/optext-meta.js; done' % (dbytes / 1e6))
+    if a.state:
+        meta['cbase'], meta['courts'], meta['counts'] = 'https://opinions.lexconstitutio.com/state/op/', courts, {'state': N, 'phrases': len(bi)}
+    name, var = ('statetext-meta.js', 'STATETEXT_META') if a.state else ('optext-meta.js', 'OPTEXT_META')
+    with open(os.path.join(D, name), 'w', encoding='utf-8', newline='') as f:
+        f.write('window.' + var + '=' + json.dumps(meta, separators=(',', ':')) + ';')
+    log('documents table %.1f MB; wrote docs/data/%s; done' % (dbytes / 1e6, name))
 
 
 if __name__ == '__main__':

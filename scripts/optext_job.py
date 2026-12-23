@@ -4,10 +4,12 @@
   2. Builds the index with its address set to a folder of its own, search/optext-<date>-<time>/, and the word list
      (build_optext_vocab.py), so pages open on the old index keep working until they reload.
   3. Uploads the folder and reads a few files back from the public address.
-  4. Deletes index folders older than the two newest. The first index, search/optext/, is left alone.
+Nothing is deleted from R2: older index folders stay (Jack, Dec 22).
 The workflow then commits docs/data/optext-meta.js and docs/data/optext-words/.
 
     python scripts/optext_job.py [--no-upload]
+    python scripts/optext_job.py --state [--no-upload]     the state courts' opinions (state/op) -> search/statetext-<date>-<time>/ and
+                                                           docs/data/statetext-meta.js; run after the state courts are rebuilt
 Needs rclone with a remote "r2" (RCLONE_CONFIG_R2_* variables). About 15 GB of disk.
 """
 import concurrent.futures, datetime, gzip, hashlib, json, os, re, shutil, subprocess, sys, urllib.request
@@ -67,8 +69,39 @@ def put(d, remote):
     sys.exit(f'{len(want)} files were not stored: {sorted(want)[:10]}')
 
 
+def read_back(base, names):
+    for f in names:
+        with urllib.request.urlopen(urllib.request.Request(base + f, headers={'User-Agent': 'LexConstitutio-build/1.0'}), timeout=60) as r:
+            b = r.read()
+            assert r.headers.get('Content-Encoding') == 'gzip' or not b.startswith(b'\x1f\x8b'), f
+        print('read back', f, len(b), flush=True)
+
+
+def state(up):
+    """The state courts' index. The opinions stay packed on disk: there are 470,000 of them."""
+    src, out, meta = os.path.join(RAW, 'state_op'), os.path.join(RAW, 'statetext'), os.path.join(ROOT, 'docs', 'data', 'statetext-meta.js')
+    run('rclone', 'copy', 'r2:opinions/state/op', src, '--include', '*.js', '--size-only', *FLAGS)
+    print(len(files(src)), 'opinion files', flush=True)
+    subprocess.run(['df', '-h', ROOT])
+    name = 'statetext-' + datetime.datetime.utcnow().strftime('%Y%m%d-%H%M')
+    base = f'{PUBLIC}search/{name}/'
+    run(sys.executable, '-u', os.path.join(ROOT, 'scripts', 'build_fulltext_index.py'), '--state', '--base', base, '--workers', str(os.cpu_count() or 2))
+    new = json.loads(open(meta, encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
+    due = sum(c['nc'] for c in json.loads(open(os.path.join(ROOT, 'docs', 'data', 'state-courts.js'), encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))['courts'].values())
+    if new['N'] < due * 0.985:
+        sys.exit(f"only {new['N']} opinions; the site lists {due}: stopping")
+    run(sys.executable, os.path.join(ROOT, 'scripts', 'build_optext_vocab.py'), '--state')
+    if not up:
+        return
+    each(pack, files(out))
+    put(out, f'r2:opinions/search/{name}')
+    read_back(base, ('p-0.js', f"p-{new['shards'] - 1}.js", 'd-0.js', 'f/liberty.js', 'w/index.js'))
+
+
 def main():
     up = '--no-upload' not in sys.argv
+    if '--state' in sys.argv:
+        return state(up)
     old = json.loads(open(os.path.join(ROOT, 'docs', 'data', 'optext-meta.js'), encoding='utf-8').read().split('=', 1)[1].rstrip().rstrip(';'))
     for src, dst in (('circuit/op', os.path.join(RAW, 'circuits', 'shards')), ('scotus/op', os.path.join(RAW, 'op_r2'))):
         run('rclone', 'copy', 'r2:opinions/' + src, dst, '--include', '*.js', '--size-only', *FLAGS)
@@ -87,14 +120,7 @@ def main():
         return
     each(pack, files(OUT))
     put(OUT, f'r2:opinions/search/{name}')
-    for f in ('p-0.js', f"p-{new['shards'] - 1}.js", 'd-0.js', 'f/liberty.js'):
-        with urllib.request.urlopen(urllib.request.Request(base + f, headers={'User-Agent': 'LexConstitutio-build/1.0'}), timeout=60) as r:
-            b = r.read()
-            assert r.headers.get('Content-Encoding') == 'gzip' or not b.startswith(b'\x1f\x8b'), f
-        print('read back', f, len(b), flush=True)
-    dirs = subprocess.run(['rclone', 'lsf', '--dirs-only', 'r2:opinions/search/'], check=True, capture_output=True, text=True).stdout.split()
-    for d in sorted(x.strip('/') for x in dirs if re.fullmatch(r'optext-\d{8}(?:-\d{4})?/', x))[:-2]:
-        run('rclone', 'purge', f'r2:opinions/search/{d}')
+    read_back(base, ('p-0.js', f"p-{new['shards'] - 1}.js", 'd-0.js', 'f/liberty.js'))
 
 
 if __name__ == '__main__':

@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["7j"]="07j d,222,25,26q,27a,29n,2dh,2ennifer,2l4,2p5,2qb,2sr 2,2udge,5ment,4icial,2vc";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["7j"]="07j d,222,25,26q,27a,29n,2dh,2ennifer,2l4,2p5,2qb,2sr 2,2vc";
