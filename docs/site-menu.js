@@ -36,7 +36,7 @@
       groups: [
       { label: 'Supreme Court', short: 'Decisions', pages: [
         ['decided', '#/scotus', 'Decided cases', 'Every Supreme Court decision, with summaries and opinions', { words: 'supreme court scotus opinions' }],
-        ['rulings', '#/rulings', 'Shorter rulings', 'Summary rulings, opinions in chambers and dissents from denials', { on: /^#\/rulings?(\/|\?|$)/, words: 'summary affirmance in chambers certiorari denied statement respecting orders' }],
+        ['rulings', '#/rulings', 'Shorter rulings', 'Summary rulings, opinions in chambers and dissents from denials', { on: /^#\/rulings?(\/|\?|$)/, words: 'summary affirmance in chambers denied statement respecting orders' }],
         ['overruled', '#/overruled', 'Overruled precedents', 'Decisions the Court has overruled', { tab: 'Overruled' }],
         ['survival', '#/survival', 'Precedent survival', 'How long decisions stand before being overruled', { tab: 'Survival', words: 'lifespan overruled limited' }],
         ['pair', '#/compare', 'Compare two cases', 'Two decisions side by side, and the later ones that cite both', { tab: 'Compare', words: 'side by side versus' }]] },
