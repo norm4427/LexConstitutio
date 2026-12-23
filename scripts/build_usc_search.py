@@ -268,7 +268,9 @@ RULES = {'App': 'Fed. R. App. P.', 'Civil': 'Fed. R. Civ. P.', 'Evid': 'Fed. R. 
 def cite(t, key):
     m = re.match(r'^(App|Civil|Evid|Crim|Bkr)-(.+)$', key)
     if m:                                                         # court rules in 18a and 28a: "Civil-12"
-        return '%s %s' % (RULES[m.group(1)], m.group(2))
+        r = m.group(2)
+        supp = 'Supp. Soc. Sec. R. ' if r.startswith('SS') else 'Supp. R. ' if m.group(1) == 'Civil' and r in 'ABCDEFG' else ''
+        return '%s %s%s' % (RULES[m.group(1)], supp, r.replace('SS', '') if supp else r)
     if key.startswith('plan-'):
         return 'Reorg. Plan %s (%s U.S.C. App.)' % (key[5:], t.rstrip('a'))
     if t.endswith('a') and t[:-1].isdigit():

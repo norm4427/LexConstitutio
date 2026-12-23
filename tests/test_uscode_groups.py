@@ -52,5 +52,51 @@ class Groups(unittest.TestCase):
         self.assertEqual(keys, ['701', '702', '720'])   # a section quoted in a note is not a section of the title
 
 
+class SameNumber(unittest.TestCase):
+    def build(self, xml):
+        with tempfile.TemporaryDirectory() as d:
+            old, b.SHARDS = b.SHARDS, d
+            try:
+                path = os.path.join(d, 'usc.xml')
+                with open(path, 'w', encoding='utf-8') as f:
+                    f.write(xml)
+                titles, outline, finds, shards, refs = [], {}, [], [], {}
+                b.parse_title(path, titles, outline, finds, shards, refs)
+            finally:
+                b.SHARDS = old
+        return outline, finds, {k: v for _, _, sh in shards for k, v in sh.items()}
+
+    def test_two_sections_with_one_number_are_both_kept(self):
+        sec = '<section identifier="/us/usc/t28/s1932"><num value="1932">§ 1932.<ref class="footnoteRef" idref="f">1</ref>' \
+              '<note type="footnote" id="f"><num>1</num> Another section 1932 is set out.</note></num><heading>%s</heading>' \
+              '<subsection identifier="/us/usc/t28/s1932/a"><num value="a">(a)</num><content>%s</content></subsection></section>'
+        o, finds, S = self.build('<uscDoc xmlns="http://xml.house.gov/schemas/uslm/1.0"><meta/><main><title identifier="/us/usc/t28">'
+                                 '<num value="28">Title 28</num><heading>JUDICIARY</heading>' + sec % ('Judicial Panel', 'Fees.') + sec % ('Earned release credit', 'Revocation.')
+                                 + '</title></main></uscDoc>')
+        self.assertEqual(o['28']['tree'], [['1932', 'Judicial Panel; Earned release credit', '', 0]])
+        s = S['1932']
+        self.assertEqual(s['n'], '§ 1932.')
+        self.assertEqual([x[1] for x in s['b']], ['a', '', ''])         # "(a)" links to the first section only
+        self.assertIn('Fees.', s['b'][0][2])
+        self.assertIn('The second is: Earned release credit.', s['b'][1][2])
+        self.assertIn('Revocation.', s['b'][2][2])
+
+    def rules(self, head):
+        r = '<courtRule identifier="/us/usc/t28a/courtRules/Civil/rule8"><num value="8">Rule 8.</num><heading>%s</heading><content>%s</content></courtRule>'
+        return self.build('<uscDoc xmlns="http://xml.house.gov/schemas/uslm/1.0"><meta/><appendix identifier="/us/usc/t28a"><courtRules identifier="/us/usc/t28a/courtRules/Civil">'
+                          '<heading>FEDERAL RULES OF CIVIL PROCEDURE</heading>' + r % ('General Rules of Pleading', 'A short and plain statement.')
+                          + '<courtRules identifier="/us/usc/t28a/courtRules/Civil"><heading>%s</heading>' % head + r % ('Reply Brief', 'A reply.') + '</courtRules></courtRules></appendix></uscDoc>')
+
+    def test_social_security_rules_have_their_own_keys(self):
+        _, finds, S = self.rules('SUPPLEMENTAL RULES FOR SOCIAL SECURITY ACTIONS')
+        self.assertEqual(S['Civil-8']['h'], 'General Rules of Pleading')
+        self.assertEqual(S['Civil-SS8']['h'], 'Reply Brief')
+        self.assertIn(['Reply Brief', '28a', 'Civil-SS8', 0], finds)
+
+    def test_any_other_clash_of_rules_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            self.rules('SOME NEW RULES')
+
+
 if __name__ == '__main__':
     unittest.main()
