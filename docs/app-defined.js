@@ -17,6 +17,7 @@
     sc: S, cir: A, at: new Map([...S.at, ...A.t.filter(r => !S.at.has(r[0]))]),
     t: S.t.map(([w, n]) => [w, n, A.at.get(w) || 0]).concat(A.t.filter(r => !S.at.has(r[0])).map(([w, n]) => [w, 0, n])).sort((a, b) => a[0] < b[0] ? -1 : 1) });
   const CIR = { cadc: 'D.C. Cir.', cafc: 'Fed. Cir.', ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.' };
+  const courtOf = id => { const c = id.split('/'); return c.length === 3 && /^ca/.test(c[0]) ? CIR[c[0]] || c[0].slice(2) + 'th Cir.' : ''; };
   const rowsOf = w => loadData('defined/' + w[0], 'DEFINED_' + w[0]).then(S => S[w] || []);
   const H = w => hashFor('defined', w ? { w } : {});
 
@@ -33,9 +34,9 @@
     return m ? `${esc(s.slice(0, m.index) + m[1])}<b>${esc(m[2])}</b>${esc(s.slice(m.index + m[0].length))}` : esc(s);
   }
   function row(r, w) {
-    const [id, name, year, cite, text, page, op, vol] = r, court = id.split('/').length === 3 && id.slice(0, 2) === 'ca' ? id.split('/')[0] : '', link = `#/${court ? 'circuit' : 'case'}/${id}`;
+    const [id, name, year, cite, text, page, op, vol] = r, court = courtOf(id), link = `#/${court ? 'circuit' : 'case'}/${id}`;
     return `<li><a class="t" href="${esc(link)}">${esc(name)}</a>
-      <div class="m">${[cite, court && (CIR[court] || court.slice(2) + 'th Cir.'), year].filter(Boolean).map(x => esc(x)).join(' · ')}${FROM[op] ? ` · <b>${FROM[op]}</b>` : ''}</div>
+      <div class="m">${[cite, court, year].filter(Boolean).map(x => esc(x)).join(' · ')}${FROM[op] ? ` · <b>${FROM[op]}</b>` : ''}</div>
       <p class="fap-pt">${mark(text, w)}${page ? ` <a class="usc-pg" href="${esc(link)}?tab=opinion&pg=${page}">${vol ? esc(vol) + ' at' : 'page'} ${page}</a>` : ''}</p></li>`;
   }
 
@@ -104,5 +105,21 @@
       return rowsOf(w).then(R => boxed(w, R.slice(0, m ? 3 : 2), n, 'case'));
     }).catch(() => '');
   }
-  window.LexDefined = { view, box, _ask: ASK };
+  /* for the article writer: {w, rows} of the definitions in opinions of the court that can be cited to a reporter, the Supreme Court's
+     first, when q is a defined word or asks what one means; else null. A row's court is '' for the Supreme Court. */
+  function quotes(q, max) {
+    const s = q.replace(/’/g, "'").trim(), m = ASK.exec(s), w0 = m ? m[1] : s;
+    if (w0.split(/\s+/).length > 7 || /\d|\sv\.?\s/.test(w0)) return Promise.resolve(null);
+    return both().then(D => {
+      const w = filed(D, w0);
+      if (!w) return null;
+      return Promise.all([D.sc.at.has(w) ? rowsOf(w) : [], D.cir.at.has(w) ? appealsOf(w).catch(() => []) : []]).then(([S, A]) => {
+        const seen = new Set(), same = t => t.toLowerCase().replace(/[^a-z]/g, '');
+        const rows = S.concat(A).filter(r => r[6] === 'm' && /^\d+ /.test(r[3]) && !seen.has(same(r[4])) && seen.add(same(r[4]))).slice(0, max || 4)
+          .map(([id, name, year, cite, text, page, , vol]) => ({ id, name, year: String(year || ''), cite, text, page: vol ? '' : page || '', court: courtOf(id) }));
+        return rows.length ? { w, rows } : null;
+      });
+    }).catch(() => null);
+  }
+  window.LexDefined = { view, box, quotes, _ask: ASK };
 })();

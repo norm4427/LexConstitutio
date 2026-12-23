@@ -677,11 +677,13 @@
     /* ---- research pane */
     const res = $('wr-res');
     const citedNums = () => { const m = {}; citeOrder.forEach(c => { (m[c.s] = m[c.s] || new Set()).add(c.fn); }); return m; };
-    let searchTok = 0;
+    let searchTok = 0, defs = null;   // defs: definitions of the word searched for (app-defined.js)
     async function search(q) {
       q = q.trim();
       const tok = ++searchTok;
+      defs = null;
       if (q.length < 2) { results = []; drawResults(q); return; }
+      const defP = script('app-defined.js').then(() => window.LexDefined.quotes(q, 4)).catch(() => null);
       $('wr-rc').textContent = 'Searching…';
       const out = [], seen = new Set();
       const add = x => { const k = x.row ? 'c:' + x.row[0] : x.src ? srcKey(x.src.x) : 'a:' + x.art.id; if (!seen.has(k)) { seen.add(k); out.push(x); } };
@@ -725,7 +727,8 @@
       results = out.map(r => r.row ? { x: { k: 'c', id: r.row[0], name: window.LexCite ? LexCite.caseName(r.row[1]) : r.row[1], full: r.row[1], cite: r.row[2] || '', year: r.row[3] || '' }, row: r.row, sum: r.sum, lab: r.lab }
         : r.src ? r.src : { x: articleSource(r.art), art: r.art });
       results.forEach(r => { if (r.x.k === 'c' && !r.x.short) r.x.short = CITE().caseShort(r.x.name); });
-      if (tok === searchTok) drawResults(q);
+      const df = await defP;
+      if (tok === searchTok) { defs = df; drawResults(q); }
     }
     const shown = () => results.filter(r => filter === 'all' || (filter === 'l' ? !/^[ac]$/.test(r.x.k) : r.x.k === filter));
     function drawResults(q) {
@@ -735,7 +738,10 @@
         res.innerHTML = `<p class="wr-muted">Search by topic (“state standing”), by case name, or by citation: 549 U.S. 497, 804 F.3d 277, 42 U.S.C. § 1983, 29 C.F.R. § 1910.1, art. I, § 8, or the Fourth Amendment.</p>`;
         return;
       }
-      res.innerHTML = list.length ? list.map((r, i) => {
+      const D = defs && filter !== 'a' && filter !== 'l' ? `<article class="wr-card"><div class="wr-kind"><span>How courts define “${esc(defs.w)}”</span></div>
+        ${defs.rows.map((d, i) => `<div class="wr-pas"><p>${esc(d.text)}</p><div class="wr-pasm"><span><a href="#/${d.court ? 'circuit' : 'case'}/${esc(d.id)}?tab=opinion${d.page ? '&pg=' + d.page : ''}" target="_blank" rel="noopener"><i>${esc(d.name)}</i></a>, ${esc(d.cite)}${d.page ? ', ' + d.page : ''} (${esc([d.court, d.year].filter(Boolean).join(' '))})</span><button type="button" class="btn btn-ghost btn-sm" data-df="${i}" title="Select part of the passage first to quote only that part">Insert quote</button></div></div>`).join('')}
+        <div class="wr-acts"><a class="btn btn-ghost btn-sm" href="${esc(C().hashFor('defined', { w: defs.w }))}" target="_blank" rel="noopener">All its definitions</a></div></article>` : '';
+      res.innerHTML = D + (list.length ? list.map((r, i) => {
         const x = r.x, k = srcKey(x), isO = open === k, nums = cited[k] ? [...cited[k]] : null;
         const meta = x.k === 'c' ? [x.cite || (x.ct ? x.docket : 'No U.S. Reports cite yet'), x.year].filter(Boolean).join(' · ')
           : x.k !== 'a' ? (x.k === 'b' ? [CITE().authorList(x.au), x.y].filter(Boolean).join(' · ') : r.meta || '') : [CITE().authorList(x.au), [x.v, x.jn, x.fp].filter(Boolean).join(' '), x.y].filter(Boolean).join(' · ');
@@ -754,7 +760,7 @@
           <button type="button" class="wr-rt" data-open="${esc(k)}" aria-expanded="${isO}">${esc(x.k === 'c' && r.row ? r.row[1] : SRC().title(x))}</button>
           ${meta ? `<div class="wr-meta">${esc(meta)}</div>` : ''}${r.note ? `<p class="wr-wbox">${esc(r.note)}</p>` : ''}${body}
           <div class="wr-acts"><button type="button" class="btn btn-primary btn-sm" data-c="${i}">Insert citation</button><a class="btn btn-ghost btn-sm" href="${esc(srcHref(x))}" target="_blank" rel="noopener">Open ${OPENS[x.k]}</a></div></article>`;
-      }).join('') : `<p class="wr-muted">Nothing matches “${esc(q)}”${filter !== 'all' ? ' in ' + { c: 'cases', a: 'articles', l: 'laws and books' }[filter] : ''}. Try fewer words, a case name or a cite.</p>`;
+      }).join('') : `<p class="wr-muted">Nothing matches “${esc(q)}”${filter !== 'all' ? ' in ' + { c: 'cases', a: 'articles', l: 'laws and books' }[filter] : ''}. Try fewer words, a case name or a cite.</p>`);
       const box = res.querySelector('[data-pas]');
       if (box) drawPassages(box, box.dataset.pas, $('wr-q').value);
     }
@@ -781,7 +787,7 @@
       }
       return { t: text, from: 0, to: text.length };
     }
-    res.addEventListener('mousedown', e => { if (e.target.closest('[data-c],[data-qt],[data-qx]')) e.preventDefault(); });
+    res.addEventListener('mousedown', e => { if (e.target.closest('[data-c],[data-qt],[data-qx],[data-df]')) e.preventDefault(); });
     res.addEventListener('click', async e => {
       const o = e.target.closest('[data-open]');
       if (o) { open = open === o.dataset.open ? null : o.dataset.open; drawResults($('wr-q').value.trim()); return; }
@@ -790,6 +796,17 @@
         const r = shown()[+c.dataset.c]; if (!r) return;
         const x = r.row && !r.x.cite ? await caseSource(r.row) : r.x;
         insert({ cite: { s: keep(x), sig: 'See', pin: r.pin || '', paren: '' } });
+        return;
+      }
+      const df = e.target.closest('[data-df]');
+      if (df) {
+        const d = defs && defs.rows[+df.dataset.df]; if (!d) return;
+        const t = picked(df.closest('.wr-pas').querySelector('p'), d.text).t;   // before the case loads, while the selection stands
+        const row = d.court ? null : await caseRow(d.id);
+        const x = row ? await caseSource(row) : d.court ? SRC().circuitSource({ id: d.id, title: d.name, meta: [d.court, d.cite, d.year].join(' · ') }) : null;
+        if (!x) return;
+        if (!x.short) x.short = CITE().caseShort(x.name);
+        insert({ quote: t.replace(/^[“"](?=[^“”"]*$)|(?<=^[^“”"]*)[”"]$/g, ''), cite: { s: keep(x), pin: d.page ? String(d.page) : '', sig: '', paren: '' } });
         return;
       }
       const qx = e.target.closest('[data-qx]');
