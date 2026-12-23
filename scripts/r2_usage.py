@@ -4,16 +4,43 @@ Run by the workflow "R2 storage report" (.github/workflows/r2-usage.yml). Needs 
 R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT:
     python scripts/r2_usage.py
 """
-import collections, os
+import collections, concurrent.futures, os
 
 FREE = 10e9
 KNOWN = ['opinions', 'statutes', 'lex-audio']
 
 
+def folders(s3, bucket, prefix=''):
+    """The folders directly under a prefix, and the files that sit beside them."""
+    subs, files = [], []
+    for page in s3.get_paginator('list_objects_v2').paginate(Bucket=bucket, Prefix=prefix, Delimiter='/'):
+        subs += [p['Prefix'] for p in page.get('CommonPrefixes', [])]
+        files += page.get('Contents', [])
+    return subs, files
+
+
+def everything(s3, bucket):
+    """Every file of a bucket. One listing gives 1,000 names at a time, so the folders three levels down are read side by side."""
+    with concurrent.futures.ThreadPoolExecutor(32) as ex:
+        level = ['']
+        for _ in range(3):
+            found = list(ex.map(lambda p: folders(s3, bucket, p), level))
+            level = [p for subs, _ in found for p in subs]
+            for _, files in found:
+                yield from files
+
+        def whole(prefix):
+            return [o for page in s3.get_paginator('list_objects_v2').paginate(Bucket=bucket, Prefix=prefix) for o in page.get('Contents', [])]
+        for files in ex.map(whole, level):
+            yield from files
+
+
 def main():
     import boto3
+    from botocore.config import Config
     s3 = boto3.client('s3', endpoint_url=os.environ['R2_ENDPOINT'], aws_access_key_id=os.environ['R2_ACCESS_KEY_ID'],
-                      aws_secret_access_key=os.environ['R2_SECRET_ACCESS_KEY'], region_name='auto')
+                      aws_secret_access_key=os.environ['R2_SECRET_ACCESS_KEY'], region_name='auto',
+                      config=Config(max_pool_connections=32, retries={'max_attempts': 5, 'mode': 'standard'}))
     try:
         names = [b['Name'] for b in s3.list_buckets()['Buckets']]
         print('every bucket in the account:', ', '.join(names))
@@ -24,15 +51,14 @@ def main():
     for b in names:
         size, count, last, days = collections.Counter(), collections.Counter(), {}, collections.Counter()
         try:
-            for page in s3.get_paginator('list_objects_v2').paginate(Bucket=b):
-                for o in page.get('Contents', []):
-                    parts, day = o['Key'].split('/')[:-1], o['LastModified'].strftime('%Y-%m-%d')
-                    days[day] += o['Size']
-                    for n in range(min(len(parts), 3) + 1):
-                        k = '/'.join(parts[:n])
-                        size[k] += o['Size']
-                        count[k] += 1
-                        last[k] = max(last.get(k, ''), day)
+            for o in everything(s3, b):
+                parts, day = o['Key'].split('/')[:-1], o['LastModified'].strftime('%Y-%m-%d')
+                days[day] += o['Size']
+                for n in range(min(len(parts), 3) + 1):
+                    k = '/'.join(parts[:n])
+                    size[k] += o['Size']
+                    count[k] += 1
+                    last[k] = max(last.get(k, ''), day)
         except Exception as e:
             missed.append(b)
             print(f'\n== {b}: not readable ({type(e).__name__})')
