@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/X-7"]=[["4166966","1892-03-01","Mayor of Houston v. Houston City Street Railway Co.","83 Tex. 548",1,1,3,"While section 7 of article 10 of the."]];

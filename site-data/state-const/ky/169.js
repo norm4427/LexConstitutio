@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/169"]=[["3450989","1926-03-12","Ross, Sheriff v. First Nat. Bank of Somerset","213 Ky. 453",1,1,2,"The fiscal year for counties is the calendar year. Section 169 of the Constitution, and chapter 51, Acts of 1922, page 174."]];

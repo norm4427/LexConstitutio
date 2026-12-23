@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/IX-5"]=[["4057331","1930-04-29","Oklahoma-Arkansas Telephone Co. v. Southwestern Bell Telephone Co.","1930 OK 203",1,1,4,"Section 5, art. 9, of the Constitution of Oklahoma reads;"]];

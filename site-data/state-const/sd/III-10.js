@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/III-10"]=[["1710755","1971-10-27","Burke v. Schmidt","86 S.D. 71",1,1,3,"Illustrative of these are vacancies in offices of the District County, Circuit and Supreme Courts, SDCL 3-4-3 and Art. V, § 37, S.D.Const.; and in the Legislature, Art. III, § 10."]];

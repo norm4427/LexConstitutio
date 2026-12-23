@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/III-16"]=[["2412007","1992-09-16","Wentworth v. Meyer","839 S.W.2d 766",2,3,3,"Tex. Const. Art. III, § 16 (emphasis added)."]];

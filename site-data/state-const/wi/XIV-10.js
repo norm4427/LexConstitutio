@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/XIV-10"]=[["1925530","1964-02-28","State Ex Rel. Reynolds v. Zimmerman","22 Wis. 2d 544",1,1,26,"Sec. 10, art. XIV, Wis. Const., relating to apportionment of federal congressional districts, provides:"]];

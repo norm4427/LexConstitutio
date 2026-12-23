@@ -1,0 +1,1 @@
+window["STATUTE_CASES_cra1875"]={"c":[["1850-1900/109us3","The Civil Rights Cases","109 U.S. 3",1883,"Cases in which the Court found that the Civil Rights Act of 1875 did not apply to the private act of discrimination.",76]],"o":[["1990/89-5011","Powers v. Ohio","499 U.S. 400",1991,2]],"n":1};

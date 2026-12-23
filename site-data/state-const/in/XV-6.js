@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/XV-6"]=[["7147873","1912-07-05","Ellingham v. Dye","178 Ind. 336",1,1,27,"It may be noted that article 15, §6, of the Constitution provides that “all commissions shall issue in the name of the state, shall be signed by the Governor”, etc."]];

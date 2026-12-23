@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/XVII-3"]=[["4516259","2018-07-12","Donlon v. Montgomery Co. Public Schools","460 Md. 62",1,1,10,"Atty. Gen. 183 (1968) ( Article XVII, § 3 of the Maryland Constitution ); 47 Md. Op."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/IV-10"]=[["848681","2004-07-30","National Wildlife Federation v. Cleveland Cliffs Iron Co.","471 Mich. 608",2,1,50," The Legislature \"shall further implement\" rules against conflicts-of-interests by legislators. Const. 1963, art. 4, § 10."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/VI-17"]=[["2590549","2005-09-07","People v. Ward","36 Cal. 4th 186",1,1,56,"Under the California Constitution, “[a] judge of a court of record may not practice law ...” (Cal. Const., art. VI, § 17; see In re Craig (1938) 12 Cal.2d 93, 96 [82 P.2d 442].)"]];

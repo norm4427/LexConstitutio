@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/II-16"]=[["1199134","1992-02-19","Miller v. State","1992 OK CR 8",2,1,19,"In Fletcher we held the due process clause of the Oklahoma Constitution Article II, § 16 requires notice of all the elements of the specific offense charged.","okcr"]];

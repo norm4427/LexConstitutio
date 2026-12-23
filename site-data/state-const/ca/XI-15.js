@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/XI-15"]=[["844233","2011-12-29","California Redevelopment Ass'n v. Matosantos","53 Cal. 4th 231",2,1,11,"Analyst‘s analysis of Prop. 1A, p. 5; see Cal. Const., art. XI, § 15.)"]];

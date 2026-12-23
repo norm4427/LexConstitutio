@@ -25,7 +25,7 @@ def extract(text, case, kind, out):
 
 def run_cap():
     cases = bc.load_js('docs/data/scotus.js', 'cases')
-    by_cit = {c['cit']: c for c in cases if c.get('cit')}
+    by_cit = {c['cit']: c for c in cases if c.get('cit') and not c.get('sp')}
     capm = bci.match(cases, bci.load_cap())
     site_of = {}
     for cid, r in capm.items():

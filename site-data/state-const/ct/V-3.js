@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ct/V-3"]=[["2306179","2009-10-13","Honulik v. Town of Greenwich","293 Conn. 641",1,1,28,"At the 3818 constitutional convention, there was no debate on article fifth, § 3, the predecessor to the current article filth, § 6, of the state constitution."]];

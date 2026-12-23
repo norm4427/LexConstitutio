@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/252"]=[["1684481","2005-05-19","Fletcher v. Commonwealth","163 S.W.3d 852",2,7,6,"[18] KY. CONST. § 252."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/IV-12"]=[["1665340","2006-09-06","Board of Directors v. All Taxpayers","938 So. 2d 11",1,1,4,"[3] Article IV, Section 12 was re-designated in the 1974 constitution to Article VII, Section 14(A)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/V-125"]=[["8038107","1922-09-15","Henry v. State ex rel. Coody","130 Miss. 855",9,3,0,"In this case we are called upon to say whether or not the state insurance commissioner is a tax collector within the meaning of section 125 of the Constitution."]];

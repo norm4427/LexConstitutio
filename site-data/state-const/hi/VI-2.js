@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/VI-2"]=[["6614728","2006-02-27","Estate of Kam","110 Haw. 8",1,1,2,"Haw. Const, art. VI, § 2."],["1141177","1994-02-11","Tanaka v. Nagata","76 Haw. 32",1,1,3,"By order of the Chief Justice dated August 27, 1993. See Article VI, § 2 of the Hawaii Constitution (1978)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/V-7"]=[["1257044","1967-06-26","Jordan v. Pearce","91 Idaho 687",1,1,11,"Appellant further contends that even if Jensen could resign, he would be ineligible to assume his new position as long as his unexpired term lasted, citing Idaho Const. Art. 5, § 7:"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mt/V-50"]=[["883783","1995-02-06","Gehring v. All Members of 1993 Legislature","269 Mont. 373",3,1,0,"First, he claims that the 1993 Montana Legislature violated Article V, section 5 of the 1972 Montana Constitution by fixing its own compensation."]];

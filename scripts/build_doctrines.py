@@ -43,7 +43,7 @@ S = load('scotus')['cases']
 byId = {c['id']: c for c in S}
 byCit = {}
 for c in S:
-    if c.get('cit'): byCit.setdefault(c['cit'], c['id'])
+    if c.get('cit') and not c.get('sp'): byCit.setdefault(c['cit'], c['id'])
 TAGS = load('case-tags')
 ISS = load('issues')['c']
 IMP = load('case_impact')['c']

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/XI-15"]=[["10160719","2020-04-23","Linn County v. Brown","366 Or. 334",10,1,0,"The trial court granted plaintiff counties declaratory relief, excusing them from compliance with the paid sick leave law based on Article XI, section 15, of the Oregon Constitution."]];

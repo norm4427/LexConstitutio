@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/I-19"]=[["2191729","1992-07-14","Howe v. Detroit Free Press, Inc","440 Mich. 203",2,1,3,"A constitutional right is implicated here. Art 1, § 19 of the Michigan Constitution provides:"]];

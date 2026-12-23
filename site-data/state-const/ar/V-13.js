@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/V-13"]=[["7871905","1965-02-22","Smalley v. City of Fort Smith","239 Ark. 39",1,4,3,"In the said Scaramuzza case we quoted Article 5, Section 13 of the Constitution of Arkansas, and of that constitutional provision we said:"]];

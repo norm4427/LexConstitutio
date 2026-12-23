@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/IX-3"]=[["2249388","1954-01-07","City of Indianapolis v. Buckner","233 Ind. 32",1,1,10,"Question No. 5. Article 9, Section 3, of the Constitution of the State of Indiana, provides:"]];

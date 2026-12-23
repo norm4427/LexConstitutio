@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/X-36"]=[["1146953","1966-04-05","Application of State Building Bonds Commission","1966 OK 70",6,1,0,"The proposed constitutional amendment submitted to the vote of the people by such State Question became Section 36, Article X of the Constitution of Oklahoma."]];

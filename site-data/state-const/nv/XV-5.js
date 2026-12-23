@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/XV-5"]=[["8085457","1992-12-04","Cook v. Maher","108 Nev. 1024",1,1,1,"Our constitution expressly provides that “[t]he general election shall be held on the Tuesday next after the first Monday of November.” Nev. Const. art. 15, § 5."]];

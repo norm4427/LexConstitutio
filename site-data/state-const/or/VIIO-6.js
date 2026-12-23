@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/VIIO-6"]=[["1245350","1977-10-04","Andrysek v. Andrysek","280 Or. 61",1,1,9,"Oregon Constitution, Article VII (original), Section 6, provides: \"The Supreme Court shall have jurisdiction only to revise the final decisions of the circuit courts, if: :f: jf: >?4"]];

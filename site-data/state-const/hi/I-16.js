@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/I-16"]=[["1288500","1995-05-16","State v. Pattioay","78 Haw. 455",6,1,29,"Furthermore, article I, section 16 of the Hawai`i State Constitution (State Constitution) provides that \"[t]he military shall be held in strict subordination to the civil power.\""]];

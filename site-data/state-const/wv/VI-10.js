@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/VI-10"]=[["8218202","1992-01-29","Martin v. Jones","186 W. Va. 684",1,1,0,"When the West Virginia Legislature reapportioned the delegate districts pursuant to W.Va. Const., Art. VI, § 10, Mr. Martin’s and Mr. Burk’s districts were substantially rearranged."]];

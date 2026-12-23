@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/VII-17"]=[["1711365","1996-07-16","Airlines Parking, Inc v. Wayne County","452 Mich. 527",2,1,4,"Counties were approved for home rule by the Michigan Constitution, art. 7, § 1-16, as well as townships, art. 7, § 17, and cities and villages art. 7, § 22."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/VIII-5"]=[["1359004","1985-07-16","Utah Power & Light Co. v. Campbell","108 Idaho 950",2,1,13,"[2] Idaho Const. Art. VIII, Sec. 5."]];

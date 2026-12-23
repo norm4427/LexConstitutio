@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/XXI-2"]=[["6805015","1921-10-27","State ex rel. Payne v. Reeves","44 S.D. 568",3,5,16,"The annual salary of each of the judges of the Supreme ■ Court is fixed at $3,000, and under article 21, § 2, of the State Constitution, it is provided that—"]];

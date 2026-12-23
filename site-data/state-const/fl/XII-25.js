@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["fl/XII-25"]=[["1824200","2002-09-12","Sheppard & White, PA v. City of Jacksonville","827 So. 2d 925",1,1,3,"By constitutional amendment, the State will probably soon assume the full responsibility of funding for conflict counsel no later than 2004. See art. V, § 14, art. XII, § 25, Fla. Const."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/III-8"]=[["4217486","1925-04-23","State Ex Rel. State Capitol Committee v. Clausen","134 Wash. 196",1,1,12,"(1) Will these bonds if issued create a debt in violation of the provisions of article 3, § 8, of the state constitution? ' ’ -"]];

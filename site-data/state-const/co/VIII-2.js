@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/VIII-2"]=[["2616707","1994-09-12","Reale v. Board of Real Estate Appraisers","880 P.2d 1205",2,5,12,"[6] Colo. Const. art. VIII, § 2; Colo. Const. art. XIV, § 2; Colo. Const. art. XVIII, § 2; Colo. Const. art. XIX, § 2."]];

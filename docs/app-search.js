@@ -58,11 +58,11 @@
   for (let i = 0; i < 64; i++) B64I[B64.charCodeAt(i)] = i;
   const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
   const TYPE_LIST = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article',
-                     'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal'];
+                     'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal', 'ruling'];
   const HREF = { case: '#/case/', circuit: '#/circuit/', justice: '#/justice/', judge: '#/circuits/judge/', statute: '#/statutes/',
                  clause: '#/corner/constitution?c=', guide: '#/guide/', corner: '#/corner/', book: '#/book/', work: '#/library/book/',
                  doctrine: '#/doctrines/', issue: '#/issue/', split: '#/split/', stateconst: '#/state-constitution/',
-                 cfr: '#/code/cfr/', fedreg: '#/code/fedreg', analogue: '#/analogues?s=', journal: '#/search?j=', author: '#/author/', article: '#/article/' };
+                 cfr: '#/code/cfr/', fedreg: '#/code/fedreg', analogue: '#/analogues?s=', journal: '#/search?j=', ruling: '#/ruling/', author: '#/author/', article: '#/article/' };
   let M = null, metaP = null, CP = null, ciP = null;
   const base = () => window.SX_BASE || 'data/sx/';
   const ld = f => core().loadScriptOnce(base() + f);
@@ -79,8 +79,8 @@
   function prepCases(CIx) {
     const byCite = new Map(), vols = new Map();
     for (const r of CIx.n) {
-      const m = /^(\d+) U\.S\. (\d+)$/.exec(r[2] || '');
-      if (!m) continue;
+      const m = /^(\d+) U\.S\. (\d+)$/.exec(r[7] || r[2] || '');
+      if (!m || r[8]) continue;   // r[8]: another case begins on that page, and the citation means that one
       const o = { r, vol: +m[1], pg: +m[2] };
       byCite.set(o.vol + ' ' + o.pg, o);
       if (!vols.has(o.vol)) vols.set(o.vol, []);
@@ -552,8 +552,8 @@
   }
 
   /* ------------------------------------------------------------ one query -> every kind of hit */
-  const ORDER = ['case', 'circuit', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'arttext', 'article'];
-  const SHOW = { case: 6, circuit: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, arttext: 3, article: 6 };
+  const ORDER = ['case', 'ruling', 'circuit', 'doctrine', 'issue', 'split', 'statute', 'act', 'stateact', 'cfr', 'fedreg', 'clause', 'stateconst', 'analogue', 'justice', 'judge', 'author', 'journal', 'book', 'guide', 'corner', 'work', 'mention', 'code', 'arttext', 'article'];
+  const SHOW = { case: 6, ruling: 4, circuit: 6, doctrine: 5, issue: 4, split: 4, statute: 5, act: 5, stateact: 4, cfr: 5, fedreg: 4, clause: 5, stateconst: 4, analogue: 4, justice: 4, judge: 4, author: 5, journal: 4, book: 5, guide: 4, corner: 5, work: 4, mention: 6, code: 4, arttext: 3, article: 6 };
   // text searches: their own page with filters, no count in the tab, never the best guess
   const TEXT = new Set(['mention', 'code', 'arttext']);
   const FULL = 100;
@@ -656,7 +656,7 @@
   function usFallback(P, R) {
     const add = (o, score, note) => {
       const r = o.r;
-      (R.groups.case || (R.groups.case = [])).push({ type: 'case', id: r[0], title: r[1], meta: [r[2], r[3], r[4] && 'vote ' + r[4]].filter(Boolean).join(' · '), href: '#/case/' + r[0], score, note, flag: r[6] ? 1 : 0, key: true });
+      (R.groups.case || (R.groups.case = [])).push({ type: 'case', id: r[0], title: r[1], meta: [[r[7], r[2]].filter(Boolean).join(', '), r[3], r[4] && 'vote ' + r[4]].filter(Boolean).join(' · '), href: '#/case/' + r[0], score, note, flag: r[6] ? 1 : 0, key: true });
     };
     if (P.usCite) {
       const [vol, pg] = P.usCite, list = CP.vols.get(vol) || [];
@@ -725,6 +725,7 @@
   const PERSON = SVG('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>');
   const TYPES = {
     case: { label: 'Supreme Court', plural: 'Supreme Court cases', icon: SCALES },
+    ruling: { label: 'Shorter ruling', plural: 'Shorter Supreme Court rulings', icon: SCALES },
     circuit: { label: 'Court of appeals', plural: 'Courts of appeals', icon: SCALES },
     justice: { label: 'Justice', plural: 'Justices', icon: PERSON },
     judge: { label: 'Appeals judge', plural: 'Appeals judges', icon: PERSON },
@@ -754,7 +755,7 @@
   const KIND = {
     case: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note && /citation|page/.test(c.note) ? 'a case citation' : 'a Supreme Court case',
     circuit: c => c.note && /^docket/.test(c.note) ? 'a docket number' : c.note === 'citation' ? 'a case citation' : 'a federal court of appeals decision',
-    justice: () => 'a justice', judge: () => 'a federal appeals judge', author: () => 'an author', book: () => 'a book',
+    ruling: () => 'a shorter Supreme Court ruling', justice: () => 'a justice', judge: () => 'a federal appeals judge', author: () => 'an author', book: () => 'a book',
     statute: () => 'a statute', act: c => /U\.S\.C\./.test(c.title) ? 'a section of the U.S. Code' : 'an act of Congress', stateact: () => 'a state act', clause: () => 'a constitutional clause', guide: () => 'a Guide topic', corner: () => 'an Originalist’s Corner topic', work: () => 'a library text',
     doctrine: () => 'a constitutional doctrine', issue: () => 'a legal issue', split: () => 'a circuit split',
     stateconst: () => 'a state constitution section', cfr: () => 'a federal regulation (CFR)', fedreg: () => 'a Federal Register document',
@@ -1067,9 +1068,11 @@
         if ((R.groups.mention || []).length) body += group('mention', R, q, R.groups.mention, counts.mention);
       } else {
         if (R.best) body += bestCard(R);
-        if (start) body += window.LexPlain.card(start);
+        if (start) body += window.LexPlain.card(start, R.issue);
+        else if (R.issue && !R.best) body += window.LexPlain.issueCard(R.issue);
       }
       for (const t of ORDER) {
+        if (t === (R.best || start || tc ? 'mention' : ORDER[0]) && R.points) body += R.points;   // first when nothing else answers outright
         if (!counts[t] || (tc || tcBad) && t === 'mention') continue;
         // under a "Start here" card, leave out records that only share a stray word with the question
         const list = (R.groups[t] || []).filter(c => c !== R.best && !(start && !TEXT.has(t) && c.score < 6));
@@ -1149,9 +1152,9 @@
     const tok = ++viewTok;
     C.app.innerHTML = `<div class="page-head sx-head"><h1>Results for “${esc(q)}”</h1><p class="sx-interp">Searching…</p></div>`;
     const hash = location.hash, active = () => tok === viewTok && hash === location.hash;
-    const plain = type || !q ? Promise.resolve(null) : C.loadScriptOnce('app-plain.js').then(() => window.LexPlain.match(q)).catch(() => null);
+    const plain = type || !q ? Promise.resolve(null) : C.loadScriptOnce('app-plain.js').then(() => Promise.all([window.LexPlain.match(q), window.LexPlain.issue(q)])).catch(() => null);
     search(q, { type: TEXT.has(type) ? '' : type }).then(async R => {
-      R.plain = await plain;
+      [R.plain, R.issue] = await plain || [];
       if (!active()) return;
       renderView(q, type, R, params);
       window.scrollTo(0, 0);
@@ -1161,6 +1164,14 @@
         renderView(q, type, R, params);
         window.scrollTo(0, y);
       });
+      // the cases later courts cite for the point the words state
+      if (!(window.LexBool && LexBool.detect(q))) C.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q)).then(h => {
+        if (!h || !active() || document.getElementById('sx-refine-q')?.value !== q) return;
+        R.points = h;
+        const y = window.scrollY;
+        renderView(q, type, R, params);
+        window.scrollTo(0, y);
+      }).catch(() => {});
       // Only put verified snippets in the mixed results. Never count the
       // index's estimated candidates as confirmed phrase or NEAR matches.
       try {

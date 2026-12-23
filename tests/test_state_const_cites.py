@@ -24,6 +24,27 @@ class Cites(unittest.TestCase):
         self.assertEqual(found('nj', 'N.J. Const. art. VI, § 2, ¶ 3; N.J. Const. art. I, par. 7.'), {'VI-2.3': 1, 'I-7': 1})
         self.assertEqual(found('va', 'Va. Const. art. I, § 11.'), {'I-11': 1})
 
+    def test_other_numberings(self):
+        self.assertEqual(found('ky', 'Section 2 of the Kentucky Constitution forbids it.'), {'2': 1})
+        self.assertEqual(found('al', 'Section 45, Ala. Const. 1901, limits a bill to one subject.'), {'IV-45': 1})
+        self.assertEqual(found('mt', 'Article II, Section 10 of the Montana Constitution.'), {'II-100': 1})
+        self.assertEqual(found('md', 'Article 24 of the Maryland Declaration of Rights.'), {'DR-24': 1})
+        self.assertEqual(found('ks', 'Section 10 of the Kansas Constitution Bill of Rights.'), {'BR-10': 1})
+        self.assertEqual(found('wv', 'W. Va. Const. art. III, § 10.'), {'III-10': 1})
+        self.assertEqual(found('ca', 'Calif. Const., art. I, § 13.'), {'I-13': 1})
+        self.assertEqual(found('or', 'Ore. Const. art. I, § 9.'), {'I-9': 1})
+        self.assertEqual(found('va', 'W. Va. Const. art. III, § 1.'), {})
+
+    def test_recitals(self):
+        self.assertEqual(found('ca', 'Retired judge, assigned by the Chief Justice pursuant to article VI, section 6 of the California Constitution.'), {})
+        self.assertEqual(found('fl', 'We have jurisdiction. Art. V, § 3(b)(3), Fla. Const. The search violated article I, section 12, Florida Constitution.'), {'I-12': 1})
+
+    def test_renumbered(self):
+        t = 'Article VII, section 1, Constitution of Nebraska.'
+        self.assertEqual(found('ne', t, '1968-01-01'), {})
+        self.assertEqual(found('ne', t, '1990-01-01'), {'VII-1': 1})
+        self.assertEqual(found('pa', 'as in Pa. Const. art. 5, § 16 (1874).', '1979-01-01'), {})
+
     def test_suffixes(self):
         self.assertEqual(found('il', "Ill. Const. 1970, art. I, § 8.1 (crime victims' rights)."), {'I-8.1': 1})
         self.assertNotIn('I-8', found('va', 'Va. Const. art. I, § 8-A.'))

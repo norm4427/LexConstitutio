@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/IV-2"]=[["1297845","1991-02-27","Lee v. Delano","466 N.W.2d 842",2,5,1,"Article IV, section 2 of the South Dakota Constitution and the Fifth and Fourteenth Amendments of the United States Constitution provide that no person shall be deprived of liberty without due process of law."]];

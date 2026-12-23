@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ny/VI-15"]=[["2560681","2009-06-11","People v. Davis","13 N.Y.3d 17",2,1,3,"He contends that it violates New York Constitution, article VI, § 15 (a) which provides for the establishment of the New York City Criminal Court and sets certain qualifications for that court’s judges."]];

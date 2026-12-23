@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/II-22"]=[["1169752","1997-02-06","Vannatta v. Keisling","324 Or. 514",1,1,29,"Unlike the recently created Article II, section 22, Article II, section 8, has been in the Oregon Constitution since statehood."]];

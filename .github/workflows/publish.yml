@@ -15,6 +15,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 concurrency:
   group: publish-site
   cancel-in-progress: false
@@ -43,9 +44,26 @@ jobs:
         with:
           ref: main
           sparse-checkout: docs
+      - name: Leave out the folders the site reads from storage   # LC_STORED in docs/index.html (scripts/r2_site_data.py)
+        run: |
+          for d in $(sed -n "s/.*window\.LC_STORED = \[\(.*\)\].*/\1/p" docs/index.html | tr -d "'" | tr ',' ' '); do
+            case "$d" in *[!a-z-]*) echo "not a folder name: $d"; exit 1;; esac
+            [ -d "docs/data/$d" ] && rm -r "docs/data/$d" && echo "left out data/$d"
+          done
+          echo "published size: $(du -sb docs | cut -f1) bytes"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+      - name: Let the copies in storage go first   # pages read some folders from R2 (site-data.yml): new pages must not meet old copies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(date -u +%FT%TZ)   # a push made while this waits has its own publish
+          for i in $(seq 24); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-data.yml/runs?branch=main&per_page=10" --jq "[.workflow_runs[] | select(.status != \"completed\" and .created_at <= \"$t\")] | length" || echo 0)
+            [ "$n" = 0 ] && break
+            sleep 15
+          done
       - id: d
         uses: actions/deploy-pages@v4
         continue-on-error: true

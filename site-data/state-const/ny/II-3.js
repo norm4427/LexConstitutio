@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ny/II-3"]=[["10713865","2025-03-20","Fossella v. Adams","2025 NY Slip Op 01668",6,1,0,"The only disenfranchisement provision in the State Constitution is Article II, section 3, which excludes \"persons\" convicted of certain crimes from the right of suffrage."]];

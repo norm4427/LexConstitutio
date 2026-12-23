@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/XII-6"]=[["1215601","1988-07-05","People v. Becker","759 P.2d 26",1,1,16,"Colo. Const, art. XII, § 6 (bribery of officers) and § 7 (bribery and corrupt solicitation)."]];

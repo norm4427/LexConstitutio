@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/V-14"]=[["2538127","2010-11-16","State v. Cooper","50 So. 3d 115",2,1,4,"The state constitution mandates the state be divided into judicial districts, each composed of at least one parish and served by at least one district judge. La. Const, art. 5, § 14."]];

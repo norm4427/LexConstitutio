@@ -10,6 +10,7 @@ Two parts:
     python scripts/build_federal_rules.py --fetch    # download the court's PDFs again, then build
     python scripts/build_federal_rules.py            # build from data/raw/fed-rules/
     python scripts/build_federal_rules.py --check    # also compare every word of the output with the PDFs
+    python scripts/build_federal_rules.py --index-only   # only put courts.json's list and notes into index.js (no PDFs needed)
 
 When the court publishes a revision: put the new addresses, dates and the instructions it lists in ca11.json, then --fetch.
 Needs pdftotext (poppler). Output in docs/data/fed-rules/: index.js (FED_RULES), ca11-rules.js and ca11-<part>.js (FED_RULES_TEXT).
@@ -436,9 +437,19 @@ def part_of(kind, k):
     return 'criminal-o%d' % (n // 25) if k[0] == 'O' else 'criminal-general'
 
 
+def index_only(D):
+    """Puts the list of courts and the jury notes from courts.json into the built index.js, keeping the pilot as it is."""
+    s = open(os.path.join(OUT, 'index.js'), encoding='utf-8').read()
+    X = json.JSONDecoder().raw_decode(s[len('window.FED_RULES='):])[0]
+    X.update(checked=D['checked'], courts=D['courts'], jury=D['jury'])
+    write('index', 'FED_RULES', X)
+
+
 def main(argv):
     C = json.load(open(os.path.join(SRC, 'ca11.json'), encoding='utf-8'))
     D = json.load(open(os.path.join(SRC, 'courts.json'), encoding='utf-8'))
+    if '--index-only' in argv:
+        return index_only(D)
     if '--fetch' in argv:
         fetch(C)
     L, pilot, texts = Linker(), {}, collections.defaultdict(dict)

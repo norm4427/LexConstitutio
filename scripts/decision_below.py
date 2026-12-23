@@ -89,7 +89,7 @@ def state_routes():
 def publish(hits):
     by_cite = {}
     for case in js(DATA / 'scotus.js')['cases']:
-        if case.get('cit'):
+        if case.get('cit') and not case.get('sp'):
             by_cite.setdefault(canon(case['cit']), []).append(case)
     circuit = js(DATA / 'sc-lower.js')['c']
     internal = state_routes()

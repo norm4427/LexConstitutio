@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/VII-7"]=[["835631","2006-04-13","Mabon v. Wilson","340 Or. 385",1,1,1,"The oath that each Supreme Court judge must take is provided for by Article VII (Amended), section 7, of the Oregon Constitution, which states:"]];

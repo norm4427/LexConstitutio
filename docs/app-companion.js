@@ -294,8 +294,13 @@
       const parts = blocks.map(([label, src, text]) => `<section class="oc-def"><h5>${esc(label)} <small>· ${esc(src)}</small></h5>
         ${src.startsWith('AI') ? '<p class="oc-ai"><b>AI-generated</b> from the opinion, not by an editor; may contain errors. Rely on the opinion itself.</p>' : ''}<p>${esc(text)}</p></section>`).join('');
       const none = `<p class="oc-empty">No summary is available for this case (no Oyez summary, official holding, syllabus, or AI brief). Open the case page to read the opinion.</p>`;
-      body.innerHTML = head + (parts || none) + `<p class="oc-case-link"><a href="#/case/${esc(id)}">Open the full case page →</a></p>
+      body.innerHTML = head + (parts || `<div id="oc-later">${none}</div>`) + `<p class="oc-case-link"><a href="#/case/${esc(id)}">Open the full case page →</a></p>
         <p class="oc-src">Each text is quoted from the source named beside it (Oyez under CC BY-NC; the U.S. Reports and supremecourt.gov are public domain), cut at a sentence end. Not legal advice.</p>`;
+      // no summary: say what later courts most often say about it
+      if (!parts) window.LexCore.loadScriptOnce('app-described.js').then(() => window.LexDescribed.top(id, 'described')).then(d => {
+        const el = document.getElementById('oc-later');
+        if (d && el && current === id) el.innerHTML = `<section class="oc-def"><h5>Described by later courts <small>· ${esc(d[2])}</small></h5><p>${esc(d[0])}</p></section>`;
+      }).catch(() => {});
     });
   }
   function showEntry(e, D, G) {

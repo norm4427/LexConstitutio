@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/VI-6"]=[["1210639","1998-10-22","Chapple v. Madison County Officials","132 Idaho 76",5,1,9,"The district court posed to the parties the question of whether I.C. § 19-4115 was impliedly repealed by Article VI, Section 6, of the Idaho Constitution and Title 34, Chapter 17, of the Idaho Code."]];

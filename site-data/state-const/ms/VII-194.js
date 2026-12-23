@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/VII-194"]=[["7503751","1968-04-01","Dixie Electric Power Ass'n v. Hosey","208 So. 2d 751",2,1,3,"The chancellor found that such right was guaranteed to them by Mississippi Constitution section 194 (1890)."]];

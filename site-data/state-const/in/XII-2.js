@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/XII-2"]=[["2075707","1967-12-07","State Ex Rel. v. Morgan Superior Court, Littell, Judge","249 Ind. 220",1,1,2,"“The Governor shall appoint the Adjutant, Quartermaster and Commissary Generals.” Art. 12, § 2, Ind. Const."]];

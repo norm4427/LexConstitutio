@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/VII-20"]=[["9439375","2023-10-31","State of Indiana v. $2,435 in United States Currency and Alucious Q. Kizer","",1,1,0,"Act of June 18, 1852, 2 Ind. Rev. Stat. ch. 1; see Ind. Const. art. 7, § 20 (mandating this legislative revision) (repealed 1984)."]];

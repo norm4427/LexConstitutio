@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/VII-17"]=[["1204890","1997-03-28","West Virginia Trust Fund, Inc. v. Bailey","199 W. Va. 463",2,1,9,"[13] For example, West Virginia Constitution, Article VII, section 17, mandates that the treasurer and other officers:"]];

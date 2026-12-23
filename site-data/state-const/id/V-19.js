@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/V-19"]=[["5340106","1952-08-04","Moon v. Masters","73 Idaho 146",1,1,1,"The Constitu • tion itself does not provide the- manner of filling such vacancy, but only provides that it shall be filled as provided by law. Article 5, Section 19, Idaho Constitution."]];

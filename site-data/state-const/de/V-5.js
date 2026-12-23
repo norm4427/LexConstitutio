@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/V-5"]=[["9329778","2022-12-13","The Honorable Anthony J. Albence v. Higgin","",2,1,0,"DEL. CONST. art. V, § 5."]];

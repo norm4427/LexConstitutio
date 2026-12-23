@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/XIII-8"]=[["2173187","1981-03-03","McNally v. Tollander","100 Wis. 2d 490",1,1,0,"In addition, the right to vote on the removal of a county seat is specified in Article XIII, Section 8 of the Wisconsin Constitution."]];

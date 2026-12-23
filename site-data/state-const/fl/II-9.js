@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["fl/II-9"]=[["1573056","2009-01-29","Advisory Opinion to the Attorney General Re Standards for Establishing Legislative District Boundaries","2 So. 3d 175",1,1,21,"See art. II, § 9, Fla. Const. Use of this term does not render the summaries misleading."]];

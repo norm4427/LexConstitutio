@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ks/II-8"]=[["9509342","2024-05-31","League of Women Voters of Kansas v. Schwab","",1,1,0,"See Kan. Const. art. 2, § 8 (\"Each house shall elect its presiding officer.\")."]];

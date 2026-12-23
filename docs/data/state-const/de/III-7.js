@@ -1,1 +1,0 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/III-7"]=[["2345481","2009-11-04","Heath v. State","2009 Del. LEXIS 580",1,1,4,"Article 3, § 7 of the Delaware Constitution requires that a representative of the Attorney General’s office attend all Board of Pardons sessions and provide the Board with information relating to the crime."]];

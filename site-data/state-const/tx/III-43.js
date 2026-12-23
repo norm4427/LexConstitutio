@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/III-43"]=[["2949023","2014-11-19","Chase, Ryan Francis","448 S.W.3d 6",2,1,22,"LEGISLATIVE INTENT OF NO SUBSTANTIVE CHANGE. This act is enacted under Article III, Section 43, of the Texas Constitution.","txcr"]];

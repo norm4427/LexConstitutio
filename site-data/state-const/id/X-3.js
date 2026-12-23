@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/X-3"]=[["1184905","1967-02-02","Idaho Telephone Company v. Baird","91 Idaho 425",1,1,22,"Respondents \"observe that the uniformity clausé' of 'Art. VII, § ’ 5 'of the Idaho Constitution, is worded identically with Art. X, § 3, of Colorado’s 1876 Constitution."]];

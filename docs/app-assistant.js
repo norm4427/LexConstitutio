@@ -622,6 +622,11 @@
       bind();
     });
   }
+  let pointsQ = null, pointsP = null;
+  const citedFor = q => {
+    if (q !== pointsQ) { pointsQ = q; pointsP = Promise.all([lone(q) || !window.LexPlain ? '' : window.LexPlain.issueBox(q), window.LexCore.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q)).catch(() => '')]).then(x => x.filter(Boolean).join('')); }
+    return pointsP;
+  };
   /* second stage: blend in meaning, then redraw (the words-only results stay up meanwhile) */
   function refine(q, best, T, g, tok0) {
     const t1 = performance.now();
@@ -763,12 +768,14 @@
       </div></li>`;
     }).join('');
     const more = list.length > limit ? `<button class="btn btn-ghost btn-sm ra-more" id="ra-more">Show more (${fmt(list.length - limit)} left)</button>` : '';
-    app.innerHTML = head(S.q) + `<div class="ra-wrap">${semNote}${bestHtml}${ansHtml}
+    app.innerHTML = head(S.q) + `<div class="ra-wrap">${semNote}${bestHtml}${ansHtml}<div id="ra-points" hidden></div>
       <div class="ra-lh"><h2>Sources</h2>${seg}</div>
       ${list.length ? `<ol class="ra-list">${items}</ol>${more}` : `<div class="empty"><h3>Nothing found</h3><p>No passage in the site's sources matches these words. Try fewer or different words, or the <a href="#/search?q=${qs}">site search</a> for names, authors and citations.</p></div>`}
       ${how(S)}</div>`;
     bind();
     if (!g && ans.length) checkPassages(app, ans, S);
+    // the cases later courts cite for the point, when the question states one (app-authority.js); one look-up a question
+    if (!g) citedFor(S.q).then(h => { const el = $('ra-points'); if (h && el && st === last) { el.innerHTML = h; el.hidden = false; } });
     const mb = $('ra-more');
     if (mb) mb.addEventListener('click', () => {
       const nl = limit + 20, need = list.slice(limit, nl).map(r => r.pid).filter(p => T[p] == null);

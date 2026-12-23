@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/VII-33"]=[["1955973","1993-09-02","House Speaker v. Governor","443 Mich. 560",1,1,16,"• Any elected officer of a political subdivision may be removed from office in the manner and for the causes provided by law. [Const 1963, art 7, § 33."]];

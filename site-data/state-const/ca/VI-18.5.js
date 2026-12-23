@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/VI-18.5"]=[["1199571","1999-05-13","Oberholzer v. Commission on Judicial Performance","20 Cal. 4th 371",16,1,1,"\"Article VI, section 18.5 of the California Constitution and Commission Rule 102 set forth the provisions concerning confidentiality of advisory letters."]];

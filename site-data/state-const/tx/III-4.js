@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/III-4"]=[["1776550","1964-04-08","Lee v. Daniels","377 S.W.2d 618",2,1,3,"Article III, Section 4, Constitution of Texas, provides:"],["2434440","1964-03-04","Kirk v. Gordon","376 S.W.2d 560",1,1,5,"Article III, Section 4, Constitution of Texas:"]];

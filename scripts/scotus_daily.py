@@ -23,6 +23,7 @@ The case page reads opinions, dissents and opinion-announcement audio live from 
 Run from anywhere:  python scripts/scotus_daily.py   (--no-commit to build only)
 """
 import datetime, hashlib, html, json, os, re, subprocess, sys, urllib.request
+import court_list   # the Court's own list of decisions
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -215,6 +216,7 @@ def area_tags(text):
 
 shead, S = load_js(SCOTUS)
 by_id = {c['id']: c for c in S['cases']}
+from_court = {((c.get('d') or '').lower(), c.get('dec')) for c in S['cases'] if c.get('s') == 1 and c['id'][:5] != 'scdb/'}   # added below, on an earlier run
 added, filled = [], []
 for t in TERMS:
     p = f'{D}/oyez-{t}.json'
@@ -230,10 +232,13 @@ for t in TERMS:
         cid, dkt = m.group(1), (c.get('docket_number') or '').lower()
         ev = {e['event']: e['dates'][-1] for e in c.get('timeline') or [] if e and e.get('dates')}
         s = slip.get(dkt)
-        dec = datetime.datetime.fromtimestamp(ev['Decided'], datetime.timezone.utc).date().isoformat() if ev.get('Decided') else (s or {}).get('dec')
+        dec = datetime.datetime.fromtimestamp(ev['Decided'], datetime.timezone.utc).date().isoformat() if ev.get('Decided') else None
+        dec = (s or {}).get('dec') or dec   # the Court's own date first: Oyez had Trump v. Slaughter a month late
         old = by_id.get(cid)
-        if old:   # fill what a later run can now supply; never overwrite
+        if old:   # fill what a later run can now supply; never overwrite, except a date the Court's own list contradicts
             ch = [k for k, v in (('dec', dec), ('pdf', s and s['pdf']), ('h', s and s['h']), ('tr', tr.get(dkt))) if v and not old.get(k)]
+            if s and s['dec'] and old.get('dec') and old['dec'] != s['dec']:
+                ch.append('dec')
             for k in ch:
                 old[k] = {'dec': dec, 'pdf': s and s['pdf'], 'h': s and s['h'], 'tr': tr.get(dkt)}[k]
             if 'dec' in ch:
@@ -246,6 +251,8 @@ for t in TERMS:
             continue
         if not dec:
             continue   # still pending: it is on the docket page
+        if (dkt, dec) in from_court:
+            continue   # listed already, under the other Term
         o = {'id': cid, 'n': strip(c.get('name')), 't': c.get('term'), 'd': c.get('docket_number'), 'dec': dec, 'y': int(dec[:4])}
         if c.get('question'):
             o['q'] = strip(c['question'])
@@ -272,7 +279,18 @@ for t in TERMS:
         S['cases'].insert(0, o)
         by_id[cid] = o
         added.append(f"{o['n']} ({dec})")
+for t in TERMS:     # unsigned decisions Oyez leaves out, from the Court's own list
+    p = f'data/raw/scotus/slip-{t % 100:02d}.html'
+    page = open(p, encoding='utf-8', errors='replace').read() if os.path.exists(p) else ''
+    hold = (today - datetime.timedelta(days=14)).isoformat()   # give Oyez two weeks: its record has the question and the argument
+    for o in court_list.missing(page, t % 100, S['cases']):
+        if o['dec'] <= hold:
+            S['cases'].insert(0, o)
+            by_id[o['id']] = o
+            added.append(f"{o['n']} ({o['dec']})")
+    filled += [by_id[i]['n'] for i in court_list.fill(page, t % 100, S['cases']) if i in by_id]
 if added or filled:
+    S['cases'].sort(key=lambda c: c.get('dec') or '', reverse=True)
     save_js(SCOTUS, shead, S)
 say('  new decisions added:', '; '.join(added) or 'none')
 say('  cases updated:', '; '.join(filled) or 'none')
@@ -344,6 +362,20 @@ def run_opinions():
     return digest(OPINDEX) != old
 
 
+RULINGS = 'site-data/rulings'
+
+
+def run_rulings():
+    """New opinions on orders (dissents from denials and the like), from the Court's own list, added to the Shorter rulings page."""
+    if not os.path.exists(RULINGS + '/index.js'):
+        return False
+    r = step('short_rulings_pdf.py', [], '--new')
+    if not r.returncode:
+        r = step('build_short_rulings.py', [RULINGS], '--daily')
+    say('  shorter rulings:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[-1])
+    return bool(run(['git', 'status', '--porcelain', '--', RULINGS]).stdout.strip())
+
+
 # ------------------------------------------------------------------ 5. stamp, fix, commit, push
 changed = [p for p in (DOCKET, SCOTUS) if digest(p) != before[p]]
 fc_changed = run_forecasts()
@@ -355,7 +387,8 @@ if _cg2:
     if DOCKET not in changed:
         changed.append(DOCKET)
 op_changed = run_opinions()
-if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed:
+ru_changed = run_rulings()
+if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed and not ru_changed:
     say('RESULT: no changes; nothing committed')
     finish()
 derived = []
@@ -409,6 +442,11 @@ if SCOTUS in changed:
     say('  build_case_shards.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else (r.stdout.strip().splitlines() or [''])[0])
     if not r.returncode:
         derived += ['docs/data/case', 'docs/data/scotus-lite.js', 'docs/data/scotus-first.js']
+if op_changed or SCOTUS in changed:      # the Opinions box on case pages
+    r = step('build_opinion_authors.py', ['docs/data/op-who'])
+    say('  build_opinion_authors.py:', 'FAILED ' + (r.stderr or r.stdout).strip()[-300:] if r.returncode else r.stdout.strip())
+    if not r.returncode:
+        derived.append('docs/data/op-who')
 # pending cases by doctrine and circuit split (scripts/build_pending.py): from docket.js, scotus.js and the petitions
 PENDING = 'docs/data/pending.js'
 if changed or cw_changed:
@@ -421,17 +459,19 @@ if st.returncode:   # a list for another page could not be rebuilt: say so, but 
     failed.append('stamp.sh')
     say('  stamp.sh:', (st.stderr or st.stdout).strip()[-300:])
 run([sys.executable, 'scripts/fix_text.py'])
+if SCOTUS in changed:      # stamp.sh rebuilt the cases that Guide, statute and game pages name (scripts/build_page_picks.py)
+    derived += ['docs/data/picks', 'docs/data/statute-cases']
 changed = [p for p in (DOCKET, SCOTUS) if run(['git', 'status', '--porcelain', '--', p]).stdout.strip()]
 cw_changed = cw_changed and bool(run(['git', 'status', '--porcelain', '--'] + certwatch_files()).stdout.strip())
-if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed:
+if not changed and not fc_changed and not em_changed and not op_changed and not cw_changed and not ru_changed:
     say('RESULT: no changes after fix_text; nothing committed')
     finish()
 if '--no-commit' in sys.argv:
     say('RESULT: built (not committed):', ', '.join(changed))
     finish()
-files = changed + derived + (FORECASTS if fc_changed else []) + ([OPINDEX] if op_changed else []) + ([f for f in emergency_files() if os.path.exists(f)] if em_changed else []) + (certwatch_files() if cw_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
+files = changed + derived + ([RULINGS] if ru_changed else []) + (FORECASTS if fc_changed else []) + ([OPINDEX] if op_changed else []) + ([f for f in emergency_files() if os.path.exists(f)] if em_changed else []) + (certwatch_files() if cw_changed else []) + ([] if index_dirty else [INDEX]) + ([] if asof_dirty or not os.path.exists(ASOF) else [ASOF])
 parts = (['audio for ' + ', '.join(c['d'] for c in argued_week)] if DOCKET in changed and argued_week else []) + \
-        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else []) + (['petitions' ] if cw_changed else []) + (['opinion text'] if op_changed else [])
+        ([f'{len(added)} new decision(s)'] if added else []) + ([f'{len(filled)} case(s) updated'] if filled else []) + (['frozen forecasts'] if fc_changed else []) + (['emergency docket'] if em_changed else []) + (['petitions' ] if cw_changed else []) + (['opinion text'] if op_changed else []) + (['opinions on orders'] if ru_changed else [])
 msg = f"Supreme Court daily refresh: {'; '.join(parts) or 'docket updates'}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 run(['git', 'add', '--'] + files)
 run(['git', 'commit', '-m', msg, '--'] + files)

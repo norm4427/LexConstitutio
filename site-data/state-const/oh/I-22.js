@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["oh/I-22"]=[["9403642","2023-06-01","State ex rel. DeBlase v. Ohio Ballot Bd.","2023-Ohio-1823",1,1,2,"It would create a wholly new provision in the Ohio Constitution: Article I, Section 22."]];

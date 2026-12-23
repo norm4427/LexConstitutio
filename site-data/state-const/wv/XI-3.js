@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/XI-3"]=[["6714026","1892-10-06","State v. Peel Splint Coal Co.","36 W. Va. 802",1,1,18,"In the first place, the constitution of this State describes charters as “grants of special or exclusive privileges.” Const. Art. XI, § 3; Code, c. 53, § 4."]];

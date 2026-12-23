@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/I-4"]=[["4542964","2018-10-11","SER Margaret L. Workman v. Mitch Carmichael, as President of the Senate","819 S.E.2d 251",1,1,2,"Under the 1863 Constitution of West Virginia the separation of powers doctrine was found in Article I, § 4."]];

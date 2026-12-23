@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/V-26"]=[["6684603","1906-01-15","Adams v. Clark","36 Colo. 65",1,1,5,"Section 26, article V of the constitution of Colorado, invoked by counsel in support of their position that the act in question was not passed according to the requirements of the constitution, is:"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/III-49-c"]=[["5307789","2021-12-15","Stephens, Zena Collins","",1,1,0,"• to assign the secretary of state and the Texas Water Development Board “other duties,” Tex. Const. art. III § 49-c & id. art. IV § 21;","txcr"]];

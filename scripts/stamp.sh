@@ -5,6 +5,7 @@
 # Refresh the "Data as of" dates first (docs/data/asof.js), with whichever Python is installed.
 # and the per-article files (scripts/build_article_shards.py), so article pages follow every change to articles.js,
 # and the small lists the Articles, author, Most influential and Cases pages open with (scripts/build_browse.py),
+# and the records that Guide, statute, book, outline and clause pages name (scripts/build_page_picks.py),
 # and the Articles word search (scripts/build_article_search.py).
 # "sh scripts/stamp.sh code" skips those rebuilds (two minutes): for a change to scripts and stylesheets only.
 # A step that fails is named at the end and the exit code is 1; the page versions are still stamped.
@@ -12,9 +13,10 @@ FAILED=
 PY=
 for p in python3 python py; do if $p -c 'import sys' >/dev/null 2>&1; then PY=$p; break; fi; done
 [ -n "$PY" ] || { echo "stamp.sh: no Python found" >&2; exit 1; }
-[ "$1" = code ] || for s in build_asof build_article_shards build_browse build_article_search build_coverage build_case_extras build_article_shortrefs; do
+[ "$1" = code ] || for s in build_asof build_article_shards build_browse build_page_picks build_article_search build_coverage build_case_extras build_article_shortrefs; do
   $PY scripts/$s.py || FAILED="$FAILED $s.py"
 done
+[ "$1" = code ] || $PY scripts/check_shards.py --write || FAILED="$FAILED check_shards.py"
 V=$(date +%Y%m%d%H%M)
 sed -i -E "s#(href|src)=\"([^\"?]+\.(css|js))(\?v=[0-9a-z]+)?\"#\1=\"\2?v=$V\"#g; s#window\.LC_VER='[^']*'#window.LC_VER='$V'#" docs/index.html
 grep -q "window.LC_VER" docs/index.html || sed -i "s#<script src=\"data/articles.js#<script>window.LC_VER='$V'</script>\n  &#" docs/index.html

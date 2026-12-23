@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/V-3"]=[["1818375","2002-06-13","State v. Gonzales","2002 WI 59",2,1,2,"One candidate asserted his right based on having received the \"highest number of votes\" in the general election as provided in Article V, Section 3 of the Wisconsin Constitution."]];

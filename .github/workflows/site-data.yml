@@ -1,11 +1,14 @@
-# Copies the folders of site-data/ to Cloudflare R2 after every push to main (scripts/r2_site_data.py uploads only what
-# changed, so most runs upload nothing and take under a minute). No path filter: GitHub checks only the first 3,000
+# Copies the folders of site-data/, and those of docs/data/ that LC_STORED in docs/index.html names, to Cloudflare R2
+# after every push to main (scripts/r2_site_data.py uploads only what changed, so most runs upload nothing and take under a minute). No path filter: GitHub checks only the first 3,000
 # changed files against one, and an article rebuild changes more than 7,000, so the upload was skipped.
 # Uses the repository secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_ENDPOINT. Can also be run by hand.
 name: Site data to R2
 on:
   push:
     branches: [main]
+  workflow_run:   # a commit made by another workflow does not start a push workflow
+    workflows: [Circuit courts refresh, Supreme Court refresh, Agency guidance, State regulations, Opinion-text index]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,13 +21,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'main' }}
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /site-data/
             /scripts/
+            /docs/index.html
+            /docs/data/as/
+            /docs/data/circuit-index/
+            /docs/data/headnotes/
+            /docs/data/op/
+            /docs/data/rs/
             /docs/data/lib-index.js
             /docs/data/fws-meta.js
             /docs/data/library-*.js
+            /docs/data/*-index.js
+            /docs/data/*-meta.js
+            /docs/data/*/index.js
+            /docs/data/*/meta.js
+            /docs/data/coverage.js
           filter: blob:none
       - run: pip install -q boto3
       - run: python scripts/r2_site_data.py
@@ -32,3 +47,5 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      - name: The published files answer
+        run: python scripts/check_shards.py --live

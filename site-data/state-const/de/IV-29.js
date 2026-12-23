@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/IV-29"]=[["5129167","1988-11-15","Barron v. Kleinman","550 A.2d 324",1,1,2,"A justice of the peace is a public judicial officer whose office finds creation in the Delaware Constitution, which fixes the term of office at four years. Del. Const. art. IV, § 29."]];

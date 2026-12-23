@@ -233,6 +233,7 @@
             ${e.rv && byId.get(e.rv[0]) ? (() => { const r = byId.get(e.rv[0]); return `<dt>Supreme Court review</dt><dd>${esc(DISP[e.rv[1]] ? DISP[e.rv[1]].charAt(0).toUpperCase() + DISP[e.rv[1]].slice(1) : 'Reviewed')} in <a href="#/case/${esc(r.id)}"><i>${esc(r.n)}</i></a>${r.cit ? ', ' + esc(r.cit) : ''}${r.dec ? ' (' + esc(r.dec.slice(0, 4)) + ')' : ''}<span class="muted-line" style="font-size:12px;display:block">Disposition from the Supreme Court Database</span></dd>`; })() : ''}
             ${sc.length ? `<dt>Supreme Court</dt><dd>Cites ${sc.length} Supreme Court decision${sc.length === 1 ? '' : 's'}, among them ${sc.slice(0, 3).map(c => `<a href="#/case/${esc(c.id)}"><i>${esc(c.n)}</i></a>`).join(', ')}</dd>` : ''}
           </dl>
+          <div id="cc-described" hidden></div>
           <div id="cc-split" hidden></div>
           <div id="cc-cert" hidden></div>
           <div id="cc-score" hidden></div>
@@ -256,6 +257,7 @@
       // "Copy citation" in Bluebook form (app-bluebook.js); a selection in the Opinion tab adds a pin cite
       const citeFor = pin => window.LexCite && LexCite.build({ name: e.n, cite: e.c, docket: e.no, date: e.d, court: bbCourt(court), pin });
       if (window.LexCite) { LexCite.pinSource = null; LexCite.button(document.getElementById('cc-cite'), citeFor); }
+      loadScriptOnce('app-described.js').then(() => window.LexDescribed.mount(document.getElementById('cc-described'), `${court}/${y}/${id}`, 'described-cir')).catch(() => {});
       mountSplit(document.getElementById('cc-split'), id);
       mountCert(document.getElementById('cc-cert'), id);
       mountScore(document.getElementById('cc-score'), court, id);
@@ -274,7 +276,7 @@
           const el = app.querySelector('[data-panel="authorities"]');
           if (!window.LexTOA || !window.LC_OPINION) { el.innerHTML = scList(); return; }
           window.LC_OPINION.data('c/' + id, opCtx).then(d => window.LexTOA.render(el, {
-            d, selfId: 'c/' + id, mainLabel: 'Majority opinion', cases: S.cases, caseById: i => byId.get(i), hashFor, statutes: (window.STATUTES && window.STATUTES.statutes) || [],
+            d, selfId: 'c/' + id, mainLabel: 'Majority opinion', cases: S.cases, caseById: i => byId.get(i), hashFor, statutes: (window.STATUTE_REFS && window.STATUTE_REFS.statutes) || [],
             articleById: aid => (C.articleList ? C.articleList() : []).find(a => a.id === aid), loadScript: src => loadScriptOnce(src),
             atHref: (oi, at) => { const m = /^op\d+-([pn])(\d+)$/.exec(at); return `${href('opinion')}${oi ? '&op=' + oi : ''}${m ? `&${m[1] === 'p' ? 'para' : 'fn'}=${m[2]}` : ''}`; },
             usc: /^\d+$/.test(String(id)) ? () => loadScriptOnce('app-code.js').then(() => window.LexCode.caseRefs(`${court}-${(e.d || '').slice(0, 4)}`, String(id))) : null
@@ -283,7 +285,7 @@
         if (k === 'opinion' && !opShown && window.LC_OPINION) {
           opShown = true;
           window.LC_OPINION.show(app.querySelector('[data-panel="opinion"]'), { id: 'c/' + id, n: e.n }, {
-            file: `${R2}${court}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: `(${bbCourt(court)} ${(e.d || '').slice(0, 4)})`, citeFor, hashFor, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData,
+            file: `${R2}${court}/${y}/${id}`, toaHref: href('authorities'), cite: e.c || '', paren: `(${bbCourt(court)} ${(e.d || '').slice(0, 4)})`, citeFor, hashFor, cases: S.cases, caseById: i => byId.get(i), articles: C.articleList ? C.articleList() : [], loadScriptOnce, loadData,
             fallback: 'The court\'s copy and CourtListener are linked on the Overview tab.'
           });
         }

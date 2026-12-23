@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/XII-2(a)"]=[["1592095","2004-06-03","State Ex Rel. Nixon v. Blunt","135 S.W.3d 416",2,1,4,"Article XII, section 2(a) of the Missouri Constitution provides,"]];

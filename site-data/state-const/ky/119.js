@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/119"]=[["2166855","2000-08-25","Kentucky Judicial Conduct Commission v. Woods","25 S.W.3d 470",2,1,2,"[11] KY. CONST. § 119."]];

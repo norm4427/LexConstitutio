@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/XXVII-9"]=[["2331766","2012-02-21","Colorado Ethics Watch v. Senate Majority Fund, LLC","2012 CO 12",2,1,13,"In Colorado, the enforcement of campaign finance laws is left primarily to private parties. See Colo. Const. art. XXVII, § 9(2)(a)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/XVI-3.5"]=[["4575864","2018-12-20","City and County of Honolulu v. State. Petition for Extraordinary Writ Seeking Pre-Election Relief, filed 09/26/2018.","143 Haw. 455",1,1,5,"Const. art. XVI, § 3.5 (calling for \"a commission on salaries as provided by law\")."]];

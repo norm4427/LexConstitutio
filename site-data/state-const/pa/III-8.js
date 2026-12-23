@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/III-8"]=[["4445871","2017-11-22","Scarnati, J.,et al, Aplts. v. Wolf, T.","173 A.3d 1110",1,1,7,"CONST. art III, § 8 (requiring the signing of bills to be entered on the journal); PA."]];

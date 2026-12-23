@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["in/II-8"]=[["852104","2011-12-15","Snyder v. King","958 N.E.2d 764",5,1,9,"Article II, § 8, of the Indiana Constitution authorizes the General Assembly to disenfranchise “any person convicted of an infamous crime.”"]];

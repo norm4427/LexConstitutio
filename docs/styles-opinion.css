@@ -1,7 +1,7 @@
 /* Opinion tab on case pages (app-opinion.js) */
 .op-reader { --op-size: 18px; max-width: 760px; margin: 0 auto; }
 .op-bar { position: sticky; top: var(--op-header, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px 0; display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-.op-toc { display: flex; gap: 6px; flex-wrap: wrap; }
+.op-toc { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .op-toc a { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 500 13px/1.2 var(--sans, system-ui); color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 11px; text-decoration: none; white-space: nowrap; }
 .op-toc a:hover { border-color: var(--accent); color: var(--accent); }
 .op-toc a.on { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -47,7 +47,7 @@ a.op-cite:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .op-fnpop { font-family: var(--serif); font-size: 14px; line-height: 1.5; }
 @media (max-width: 640px) {
   .op-bar { position: static; }
-  .op-toc a { font-size: 12px; padding: 4px 9px; }
+  .op-toc a { font-size: 12px; padding: 4px 9px; white-space: normal; border-radius: 14px; }
   .op-sec h3 { font-size: 18px; }
   .op-text p.op-bq { margin-left: 1em; }
   .op-toa { columns: 1; }
@@ -93,7 +93,30 @@ a.toa-at:hover { text-decoration: underline; }
 .toa-flag.lcf-y { color: #2b2300; }
 .toa-flag.lcf-d { color: #fff; }
 [data-theme="dark"] .toa-flag.lcf-p { background: #4a1d1a; color: #f6c9c4; }
-.op-pgcit { font: 600 11px/1 var(--sans, system-ui); color: var(--accent); margin: 0 4px 0 0; cursor: help; white-space: nowrap; }
+.op-pgcit { font: 600 11px/1 var(--sans, system-ui); color: var(--accent); margin: 0 4px 0 0; padding: 2px 3px; background: none; border: 0; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.op-pgcit:hover, .op-pgcit[aria-expanded="true"] { background: var(--accent-soft); }
+.op-pgbox { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--bg-elev, var(--bg)); padding: 12px 14px; margin: 4px 0 18px; font-family: var(--sans, system-ui); font-size: 14px; }
+.op-pgh { display: flex; align-items: baseline; gap: 8px; }
+.op-pgh button { margin-left: auto; }
+.op-pgbox .m { color: var(--ink-3); font-size: 13px; }
+.op-pgbox p.m { margin: 8px 0 0; }
+.op-pgbox ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.op-pgbox li { padding: 9px 0; border-top: 1px solid var(--line); }
+.op-pgbox li b { color: var(--ink); font-weight: 600; }
+.op-pgbox blockquote { margin: 4px 0 0; padding: 0; border: 0; font: 15px/1.5 var(--serif); color: var(--ink-2); }
 .op-projs { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .op-projs button { text-align: left; font: inherit; font-size: 13.5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-elev); color: var(--ink); cursor: pointer; }
 .op-projs button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* How later courts describe a decision (app-described.js) */
+.described ul { list-style: none; margin: 0; padding: 0; }
+.described li { padding: 11px 0; border-top: 1px solid var(--line); }
+.described li:first-child { border-top: 0; padding-top: 2px; }
+.described li p { margin: 0; font: 16px/1.5 var(--serif); color: var(--ink); overflow-wrap: anywhere; }
+.described .m { margin-top: 4px; font-size: 13px; line-height: 1.55; color: var(--ink-3); }
+.described .m a { color: var(--ink-2); }
+.described .m a:hover { color: var(--accent); }
+.described details { display: inline; }
+.described details[open] { display: block; }
+.described summary { display: inline; cursor: pointer; color: var(--accent); padding: 4px 0; }
+.described > .muted-line { font-size: 12.5px; margin: 10px 0 0; }

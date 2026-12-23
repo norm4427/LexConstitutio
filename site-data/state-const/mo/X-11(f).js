@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/X-11(f)"]=[["5221374","1976-04-14","Enright v. Kansas City","536 S.W.2d 17",1,1,4,"See Mo.Const., Art. X, § 11(f), which reads as follows:"]];

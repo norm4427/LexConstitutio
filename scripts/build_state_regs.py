@@ -1463,7 +1463,7 @@ def mo_links(t, codes):
     return tidy([x for x in res + [t[at:]] if x])
 
 
-def mo_lines(path):
+def mo_lines(path, find=True):
     """The body's lines in reading order, column by column: [page, column, top, left, right, text, bold start, size, left margin];
     tables and forms are [page, column, top, rows or 'fig']."""
     import pymupdf
@@ -1473,7 +1473,7 @@ def mo_lines(path):
         if n == 0 or n < 6 and len(re.findall(r'\.{4,}|(?:\. ){4,}', pg.get_text())) > 2:   # the title page and contents
             continue
         tables = []
-        if len(pg.get_drawings()) > 14:
+        if find and len(pg.get_drawings()) > 14:
             tables = [t for t in pg.find_tables().tables if t.col_count > 1 and t.row_count > 1 and t.bbox[1] > 70]
         out = [[n, 0, t.bbox[1], [r for r in ([squash(x or '') for x in row] for row in t.extract()) if any(r)], t.bbox[0]] for t in tables]
         parts = []
@@ -1532,10 +1532,55 @@ def mo_lines(path):
     return res
 
 
+def mo_name(path):
+    """The chapter's name from its title page, for the titles whose list page leaves it out."""
+    import pymupdf
+    pymupdf.TOOLS.mupdf_display_errors(False)
+    lines = []
+    for l in pymupdf.open(path)[0].get_text().split('\n'):
+        l = squash(l)
+        if re.match(r'Title\b|Page$|\d+ CSR\b', l) and lines:
+            break
+        if (lines or re.match(r'Chapter\s+\w+\s*[—–-]', l)) and l not in lines:   # some title pages print every line twice
+            lines.append(l)
+    return squash(re.sub(r'^Chapter\s+\w+\s*[—–-]\s*', '', ' '.join(lines)))
+
+
+def mo_read(names, problems):
+    """{name: lines}. The PDF library can crash on a page and take Python with it, so the files are read in processes of their own;
+    after a crash the files still missing are read one at a time, and the one that crashes again is read without its tables."""
+    from concurrent.futures import ProcessPoolExecutor
+    from concurrent.futures.process import BrokenProcessPool
+    at, res = lambda c: os.path.join(RAW, 'mo', 'ch', c + '.pdf'), {}
+
+    def go(todo, workers, *more):
+        with ProcessPoolExecutor(workers) as pool:
+            jobs = {c: pool.submit(mo_lines, at(c), *more) for c in todo}
+            for c, j in jobs.items():
+                try:
+                    res[c] = j.result()
+                except BrokenProcessPool:
+                    pass
+    for k in range(0, len(names), 100):
+        part = names[k:k + 100]
+        go(part, os.cpu_count())
+        for c in part:
+            if c not in res:
+                go([c], 1)
+            if c not in res:
+                print('mo: the PDF library crashes on', c, '- reading it without tables', flush=True)
+                go([c], 1, False)
+            if c not in res:
+                problems.append(f'{c}: the PDF cannot be read')
+                res[c] = []
+    return res
+
+
 def ozark(codes, listed, problems):
     files, words = [], Counter()
+    lines = mo_read([x[0] for x in listed], problems)
     for c, h, d, g in listed:
-        L = mo_lines(os.path.join(RAW, 'mo', 'ch', c + '.pdf'))
+        L = lines[c]
         files.append((c, h, g, L))
         for l in L:
             if len(l) > 4:
@@ -1563,6 +1608,9 @@ def ozark(codes, listed, problems):
             n, k, y, x, x1, t, bold, size, base = l
             m = re.match(r'(\d{1,2})\s*CSR\s*(\d+-\d+[A-Z]?\.\d+)[.:]?\s*(.*)', t) if bold > 8 else None
             near = last and last[:2] == (n, k) and 0 <= y - last[2] < 1.75 * size
+            if m and re.search(r'\.{4,}\s*\d*$', t):   # a line of the contents that ran over to the next page
+                cur = None
+                continue
             if m:
                 cur = section(f'{m.group(1)} CSR {m.group(2)}', '')
                 cur['h'], into, last = m.group(3), 'h', (n, k, y)
@@ -1612,6 +1660,11 @@ def ozark(codes, listed, problems):
         if not secs:
             problems.append(f'{c}: no rules ({h})')
             continue
+        g = re.sub(r'\s+Chapter\s+\w+(?:\s+-\s.*)?$', '', g).rstrip(' :-')
+        g = re.sub(r"(?<![\w'’])(?!(?:of|and|the|for|to|in|on|by|with|a|an|or)\b)[a-z](?=[a-z])", lambda m: m.group(0).upper(), g)
+        g = re.sub(r'(?<= - )[a-z]', lambda m: m.group(0).upper(), g).replace('Mo Healthnet', 'MO HealthNet')
+        if not h or re.fullmatch(r'Chapter \w+', h):
+            h = mo_name(os.path.join(RAW, 'mo', 'ch', c + '.pdf')) or h
         key = secs[0]['n'].split('.')[0]
         if any(s['n'].split('.')[0] != key for s in secs):
             problems.append(f'{c}: more than one chapter')

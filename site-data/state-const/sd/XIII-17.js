@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/XIII-17"]=[["6805229","1922-11-28","Chapman v. South Dakota Rural Credits Board","46 S.D. 72",2,1,5,"This law was enacted pursuant to the provisions of section 17 of article 13 of the Constitution, adopted1 by a vote of the people of the state at the general election of 1920."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tn/IX-2"]=[["8333204","1915-04-15","Laue v. Grand Fraternity","132 Tenn. 235",1,1,5,"You will find this restriction under article 9, section 2 of the constitution."]];

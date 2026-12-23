@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/II-17a"]=[["5125526","1978-03-27","Opinion of the Justices","385 A.2d 695",1,1,4,"See Del.Const., Art. II, § 17A limiting bingo gambling to “Volunteer Fire Companies, Veterans’ Organizations, Religious or Charitable Organizations, or by Fraternal Societies”."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ky/118"]=[["2538489","2011-03-24","Harris v. Commonwealth","338 S.W.3d 222",2,1,2,"Section 118(1) of the Kentucky Constitution represents the contemplation of this inevitability and provides that:"]];

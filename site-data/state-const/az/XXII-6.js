@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XXII-6"]=[["3254082","1948-05-24","Barrows v. Garvey","67 Ariz. 202",1,1,8,"(1) That by virtue of Art. 22, Sec. 6, Constitution of Arizona, territorial justices of the peace in office at the date of the admission of Arizona into the Union held their offices until their successors qualified;"]];

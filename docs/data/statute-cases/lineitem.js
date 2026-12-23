@@ -1,0 +1,1 @@
+window["STATUTE_CASES_lineitem"]={"c":[["1996/96-1671","Raines v. Byrd","521 U.S. 811",1997,"",19],["1997/97-1374","Clinton v. City of New York","524 U.S. 417",1998,"A case in which the Court declared that pieces of legislation passed by both houses of Congress must be either passed or vetoed as a whole, not in separate parts.",18]],"o":[],"n":0};

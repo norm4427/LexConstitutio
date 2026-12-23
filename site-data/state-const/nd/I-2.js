@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/I-2"]=[["10740552","2025-11-21","d/b/a Red River Women’s Clinic, et al. v. Wrigley","2025 ND 199",2,1,0,"N.D. Const. art. I, § 2 (“All political power is inherent in the people.”); McCarney v. Meier, 286 N.W.2d 780, 784 (N.D. 1979)."]];

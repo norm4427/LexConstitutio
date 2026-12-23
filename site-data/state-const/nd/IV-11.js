@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/IV-11"]=[["4831914","2020-11-24","Burgum v. Jaeger","2020 ND 251",1,1,3,"Under the power vested in the Legislative Assembly by N.D. Const. art. IV, § 11, it has passed N.D.C.C. § 16.1-13-10."]];

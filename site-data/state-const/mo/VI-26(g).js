@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/VI-26(g)"]=[["5199607","1958-04-14","Eberle v. Plato Consolidated School District No. C-5","313 S.W.2d 1",2,1,6,"The sole question presented pertaining to count one is whether Art. VI, § 26(g), Mo.Const.1945, V.A.M.S., is self-executing."]];

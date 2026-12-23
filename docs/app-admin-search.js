@@ -28,7 +28,10 @@
   const engine = () => (window.LexText && window.LexText.engine ? Promise.resolve() : C.loadScriptOnce(window.lcUrl('app-search-text.js'))).then(() => window.LexText.engine);
 
   /* ------------------------------------------------------------ the collections */
-  const AG = { bia: 'Immigration', mspb: 'Federal jobs', oshrc: 'Workplace safety', eab: 'Environment', ptab: 'Patents', gao: 'Comptroller General (GAO)', nlrb: 'Labor board (NLRB)' };
+  const AG = { bia: 'Immigration', mspb: 'Federal jobs', oshrc: 'Workplace safety', eab: 'Environment', ptab: 'Patents', gao: 'Comptroller General (GAO)', nlrb: 'Labor board (NLRB)',
+    wvgb: 'West Virginia public employees', nytax: 'New York tax appeals', caperb: 'California public employment', ncoah: 'North Carolina administrative judges' };
+  const STATE = ['wvgb', 'nytax', 'caperb', 'ncoah'];
+  const agHref = (set, id) => `#/code/${STATE.includes(set) ? 'state-agency' : 'agency'}/${set}/${enc(id)}`;
   const FORCE = { n: 'Not binding', p: 'Partly binding', s: 'Binds agency staff', t: 'Not binding by type', u: 'Force not stated', x: 'Withdrawal notice' };
   let STATES = {};      // from data/state-regs.json, loaded with latest.json
   const stateName = st => (STATES[st] || {}).state || st.toUpperCase();
@@ -119,7 +122,8 @@
   async function paragraphs(id, row) {
     const [, kind, rid, , , , , more] = row;
     if (id === 'decisions' && kind !== 'gao') {
-      const T = await json(`${OPS}agency/${kind}/tx/${rid}.json`);
+      let T;
+      try { T = await json(`${OPS}agency/${kind}/tx/${enc(rid)}.json`); } catch (e) { if (more) return [{ t: more }]; throw e; }   // listed without its text: the agency's summary
       let page = 0;
       return T.p.map((x, i) => { if (x[2]) page = x[2]; return { t: x[0] === 'row' ? x[1].join(' ') : flat(x[1]), page, i }; }).concat((T.f || []).map(x => ({ t: Array.isArray(x) ? flat(x) : String(x) })));
     }
@@ -165,7 +169,7 @@
     let href = '', key = '', out = false, chips = '', meta = [], num = cite;
     if (r.id === 'decisions') {
       key = `ag/${kind}/${rid}`;
-      href = kind === 'gao' ? `#/code/agency?b=${enc(cite.split(', ')[0])}` : `#/code/agency/${kind}/${enc(rid)}${r.page ? '?p=' + r.page : ''}`;
+      href = kind === 'gao' ? `#/code/agency?b=${enc(cite.split(', ')[0])}` : `${agHref(kind, rid)}${r.page ? '?p=' + r.page : ''}`;
       meta = [AG[kind], day(date)];
     } else if (r.id === 'nlrb') {
       key = 'ag/nlrb/' + rid; out = true;
@@ -255,7 +259,7 @@
       latest().then(L => {
         const c = document.getElementById('adm-cards'), n = (i, k) => { const F = L.x[i]; return k ? F.ranges[k][1] - F.ranges[k][0] : F.N; };
         if (!c || !still()) return;
-        c.innerHTML = [['#/code/cfr', 'Federal regulations', n('cfr'), 'sections'], ['#/code/fedreg/rules', 'Rules and proposed rules', n('rules'), 'since 1994'], ['#/code/agency', 'Agency decisions', n('dec') + n('nlrb'), 'from seven agencies'],
+        c.innerHTML = [['#/code/cfr', 'Federal regulations', n('cfr'), 'sections'], ['#/code/fedreg/rules', 'Rules and proposed rules', n('rules'), 'since 1994'], ['#/code/agency', 'Agency decisions', n('dec') + n('nlrb'), `federal and state, ${Object.keys(L.x.dec.ranges).length + 1} agencies`],
           ['#/code/guidance', 'Agency guidance', n('docs', 'g'), 'documents'], ['#/code/fedreg', 'Presidential documents', n('docs', 'p'), 'since 1994'], ['#/code/regs', 'State regulations', n('regs'), `sections, ${Object.keys(L.x.regs.ranges).length} states`]]
           .map(([h, t, k, w]) => `<a class="code-title" href="${h}"><b>${fmt(k)}</b><span>${esc(t)}</span><em>${esc(w)}</em></a>`).join('');
         el.insertAdjacentHTML('beforeend', `<p><a class="link-arrow" href="${ROOT}/validity">Regulations that courts struck down or upheld →</a></p>${credit(L)}`);
@@ -342,10 +346,19 @@
   const BITS = b => b & 1 ? '' : b & 4 ? 'in dissent' : b & 2 ? 'in a concurrence' : '';
   const courtRow = r => `<li class="fr-row"><div class="fr-h"><a href="${esc(caseHref(r))}">${esc(r[3])}</a></div>
     <div class="fr-meta">${[court(r[0]), r[4], day(r[2]), r[5] > 1 ? `cites it ${fmt(r[5])} times` : '', BITS(r[6])].filter(Boolean).map(esc).join(' · ')}</div>${r[7] ? `<p class="ag-dig adm-snip">“${esc(r[7])}”</p>` : ''}</li>`;
-  const agRow = r => `<li class="fr-row"><div class="fr-h"><b class="fr-num">${esc(r[4])}</b><a href="#/code/agency/${r[0]}/${enc(r[1])}">${esc(r[0] === 'bia' ? 'Matter of ' + r[3] : r[3])}</a></div>
+  const agRow = r => `<li class="fr-row"><div class="fr-h"><b class="fr-num">${esc(r[4])}</b><a href="${agHref(r[0], r[1])}">${esc(r[0] === 'bia' ? 'Matter of ' + r[3] : r[3])}</a></div>
     <div class="fr-meta">${[AG[r[0]], day(r[2]), r[5] > 1 ? `cites it ${fmt(r[5])} times` : '', r[6] && r[6].length ? '§ ' + r[6].slice(0, 4).join(', ') : ''].filter(Boolean).map(esc).join(' · ')}</div></li>`;
   const regRow = r => `<li class="fr-row"><div class="fr-h"><b class="fr-num">${esc(stateName(r[0]))} ${esc(r[2])}</b><a href="#/code/regs/${r[0]}/${enc(r[1])}?s=${enc(r[2])}">${esc(r[3])}</a></div></li>`;
-  const GROUPS = [['c', 'Court decisions', courtRow], ['a', 'Agency decisions', agRow], ['s', 'State regulations', regRow]];
+  const artRow = r => `<li class="fr-row"><div class="fr-h"><a href="#/article/${enc(r[0])}">${esc(r[3])}</a></div><div class="fr-meta">${esc([r[4], [r[5], r[2]].filter(Boolean).join(' ')].filter(Boolean).join(' · '))} · cited ${nth(r[1], 'time', 'times')}</div></li>`;
+  /* the law review articles that cite a CFR part, added to its lists (scripts/article_statutes.py cfr) */
+  const withArticles = (key, R) => {
+    const [set, t, p] = key.split('/');
+    return set !== 'cfr' ? Promise.resolve(R) : fetch(window.lcUrl(`data/stat-art/c-${enc(t)}.json`)).then(r => r.ok ? r.json() : null).then(X => {
+      const rows = X && Object.hasOwn(X.p, p) && X.p[p].map(([id, n]) => { const a = X.a[id] || ['', '', '', '']; return [id, n, a[3], a[0], a[1], a[2]]; });
+      return rows ? { ...(R || {}), j: { n: rows.length, rows } } : R;
+    }).catch(() => R);
+  };
+  const GROUPS = [['c', 'Court decisions', courtRow], ['a', 'Agency decisions', agRow], ['s', 'State regulations', regRow], ['j', 'Law review articles', artRow]];
 
   /* what the key names: {name, sub, href, out} */
   async function about(key, R) {
@@ -355,7 +368,7 @@
     if (t === 'case') { const cid = [a, ...b].join('/'); let n = ''; try { const X = await C.loadData('caseindex', 'CASE_INDEX'); n = (X.n.find(x => x[0] === cid) || [])[1] || ''; } catch { /* the link still works */ } return { name: n || 'This case', sub: 'Supreme Court', href: `#/case/${cid}` }; }
     if (!i) return { name: key, sub: '', href: '' };
     const [name, date, cite, kind, more] = i, sub = [cite, day(date)].filter(Boolean).join(' · ');
-    if (t === 'ag') return { name: kind === 'bia' ? 'Matter of ' + name : name, sub: `${AG[a]} · ${sub}`, href: a === 'nlrb' ? (more ? `https://apps.nlrb.gov/link/document.aspx/${enc(more)}` : '') : a === 'gao' ? `#/code/agency?b=${enc(more)}` : `#/code/agency/${a}/${enc(id)}`, out: a === 'nlrb' };
+    if (t === 'ag') return { name: kind === 'bia' ? 'Matter of ' + name : name, sub: `${AG[a]} · ${sub}`, href: a === 'nlrb' ? (more ? `https://apps.nlrb.gov/link/document.aspx/${enc(more)}` : '') : a === 'gao' ? `#/code/agency?b=${enc(more)}` : agHref(a, id), out: a === 'nlrb' };
     const label = { R: 'Final rule', P: 'Proposed rule: not law', g: 'Agency guidance', p: 'Presidential document' }[kind] || '';
     return { name, sub: `${label} · ${sub}`, href: frLink(a), out: true, extra: more && /^\d/.test(more) ? `<a href="#/code/fedreg/rin/${enc(more)}">Rulemaking history</a>` : /^EO /.test(more) ? `<a href="#/code/fedreg?eo=${more.slice(3)}">Later orders that change it</a>` : kind === 'g' ? `<a href="#/code/guidance?d=${enc(a)}">What it says about its own force</a>` : '' };
   }
@@ -363,7 +376,7 @@
     const hash = location.hash;
     app.innerHTML = `<div class="fade-in">${head(crumbs(`<a href="${ROOT}">Administrative law</a><span>/</span><span>Cited by</span>`), 'Cited by', '')}<section class="section fr-wrap" id="adm-c"><p class="muted-line" role="status"><span class="spinner sm"></span> Loading…</p></section></div>`;
     const el = document.getElementById('adm-c');
-    Promise.all([cited(key), latest()]).then(async ([R, L]) => {
+    Promise.all([cited(key).then(R => withArticles(key, R)), latest()]).then(async ([R, L]) => {
       const A = await about(key, R);
       if (location.hash !== hash || !el.isConnected) return;
       const gs = GROUPS.filter(([k]) => R && R[k]), on = gs.find(g => g[0] === params.get('g')) || gs[0];
@@ -374,7 +387,7 @@
         ${G.by ? `<p class="muted-line"><span>${G.by.map(([st, n]) => `${esc(stateName(st))} ${fmt(n)}`).join(' · ')}</span></p>` : ''}
         ${G.rows.length > 8 ? `<div class="code-tools fr-tools"><input type="search" class="input" id="adm-w" placeholder="Words in a name or passage" aria-label="Filter the list">${k === 'c' ? `<select class="input" id="adm-o" aria-label="Order"><option value="">Supreme Court, then most citing</option><option value="new">Newest</option></select>` : ''}</div>` : ''}
         <p class="muted-line" id="adm-cn" role="status"></p><ul class="fr-list" id="adm-cl"></ul>
-        <p class="attrib">From citations printed in ${fmt(L.c.opinions)} court opinions, the agency decisions and the state regulations on this site, matched by volume, page or number on ${esc(day(L.c.built))}. A citation is not an approval: read how each one uses it.</p>`;
+        <p class="attrib">From citations printed in ${fmt(L.c.opinions)} court opinions, the agency decisions and the state regulations on this site, matched by volume, page or number on ${esc(day(L.c.built))}${R.j ? ', and in the free full texts of law review articles (CORE)' : ''}. A citation is not an approval: read how each one uses it.</p>`;
       let shown = 40;
       const go = () => {
         const w = ((document.getElementById('adm-w') || {}).value || '').toLowerCase().split(/\s+/).filter(Boolean), o = (document.getElementById('adm-o') || {}).value;
@@ -401,7 +414,7 @@
   }
   /* rows for the Connected panel (app-connected.js): [address, label, note] */
   const connected = key => cited(key).then(R => R && {
-    agency: R.a && R.a.rows.map(r => [`#/code/agency/${r[0]}/${enc(r[1])}`, `${r[0] === 'bia' ? 'Matter of ' + r[3] : r[3]}, ${r[4]}`, [AG[r[0]], day(r[2]), r[5] > 1 ? `cites it ${r[5]} times` : ''].filter(Boolean).join(' · ')]), n_agency: R.a && R.a.n,
+    agency: R.a && R.a.rows.map(r => [agHref(r[0], r[1]), `${r[0] === 'bia' ? 'Matter of ' + r[3] : r[3]}, ${r[4]}`, [AG[r[0]], day(r[2]), r[5] > 1 ? `cites it ${r[5]} times` : ''].filter(Boolean).join(' · ')]), n_agency: R.a && R.a.n,
     sregs: R.s && R.s.rows.map(r => [`#/code/regs/${r[0]}/${enc(r[1])}?s=${enc(r[2])}`, `${stateName(r[0])} ${r[2]}`, r[3]]), n_sregs: R.s && R.s.n, all: citedHref(key) }).catch(() => null);
 
   function view(seg, params, head) {

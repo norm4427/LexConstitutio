@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/IX-6"]=[["1387744","1989-11-03","State Ex Rel. Lambert v. Cortellessi","182 W. Va. 142",1,1,17,"Under W.Va. Const, art. IX, § 6, the legislature may provide by general laws for the appointment of county officers’ deputies and assistants."]];

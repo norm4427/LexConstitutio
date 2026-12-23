@@ -13,6 +13,7 @@
     ['clause', 'Clauses of the Constitution', 'The Annotated Constitution lists it under these clauses'],
     ['split', 'Circuit splits', 'Questions on which the courts of appeals disagree; the questions are summarized by AI'],
     ['map', 'Doctrine maps', 'Doctrine pages that take the decision apart'],
+    ['issue', 'Statutes, by issue', 'Notes of decisions that file it under these issues'],
     ['states', '50-state surveys', 'What each state’s law says on the question it decided'],
     ['rights', 'Your rights', 'Everyday questions it answers'],
     ['crs', 'Reports to Congress', 'Congressional Research Service reports that cite it'],
@@ -44,8 +45,11 @@
   }
   // agency decisions and state regulations come from the weekly citation lists (app-admin-search.js), after the rest
   const admin = key => C.loadScriptOnce(window.lcUrl('app-admin-search.js')).then(() => window.LexAdmin.connected(key)).catch(() => null);
-  const mount = (el, kind, id, opt) => el ? load(fileFor(kind, id)).then(D => {
-    const R = D && D[id], drawn = draw(el, R, opt);
+  // the issues under a statute that a case is filed under (data/issue-index.js, scripts/build_issue_index.py)
+  const issues = id => C.casePart('notes', id).then(X => X[id] ? C.loadScriptOnce('app-plain.js').then(() => X[id].map(([k, i, t, law]) =>
+    [window.LexPlain.issueHref({ k, i }), t, `${law}, ${window.LexPlain.secName(k)}`])) : []).catch(() => []);
+  const mount = (el, kind, id, opt) => el ? Promise.all([load(fileFor(kind, id)), kind === 'case' ? issues(id) : []]).then(([D, iss]) => {
+    const R = iss.length ? { ...(D && D[id]), issue: iss } : D && D[id], drawn = draw(el, R, opt);
     return admin(`${kind}/${id}`).then(A => A && (A.agency || A.sregs) ? draw(el, { ...R, ...A }, opt) : drawn);
   }) : Promise.resolve(false);
 

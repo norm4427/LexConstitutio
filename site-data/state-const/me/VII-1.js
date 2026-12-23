@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["me/VII-1"]=[["5148062","2014-06-24","Laprel v. Going","2014 ME 84",1,1,4,"See Me. Const. art. IX, § 3; see, e.g., Me. Const. art. VII, § 1 (requiring that “[a]ll commissioned officers of the militia ... be appointed and commissioned by the Governor” (emphasis added))."]];

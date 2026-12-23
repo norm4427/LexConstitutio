@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XII-3"]=[["10637775","2025-07-21","Sanchez v. Maricopa County","",1,1,0,"This includes county sheriffs. Ariz. Const. art. 12, § 3."]];

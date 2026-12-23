@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/IV-18"]=[["1969363","1994-08-02","Dedes v. Asch","446 Mich. 99",2,1,17,"[19] While Senator Pollack, using her constitutional right to protest, Const 1963, art 4, § 18, mentioned the gross negligence standard, she did not mention or attach any significance to the proximate cause requirement."]];

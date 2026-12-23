@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/X-41"]=[["1837818","1999-05-18","Lott v. Department of Public Safety","734 So. 2d 617",1,1,3,"Article 10, Section 41 of the Louisiana Constitution establishes and implements the State Police Service."]];

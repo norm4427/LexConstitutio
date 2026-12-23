@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wy/V-11"]=[["1119108","1996-03-15","Tilley v. State","912 P.2d 1140",2,1,6,"The legislature has the authority to determine when a judge must be recused from a case. Art. 5, § 11; see Keiter and Newcomb, The Wyoming Constitution: A Reference Guide 139 (1993)."]];

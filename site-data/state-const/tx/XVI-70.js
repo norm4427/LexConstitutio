@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/XVI-70"]=[["4476321","2018-03-08","Doyal, Craig","",1,1,0,"(c) In this section, \"Texas growth fund\" means the fund created by Section 70, Article XVI, Texas Constitution.","txcr"]];

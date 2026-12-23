@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["me/IX-3"]=[["5148062","2014-06-24","Laprel v. Going","2014 ME 84",4,1,4,"Among other arguments, Going challenges the jurisdiction of the Superior Court justices who entered these judgments, arguing that the justices lacked “commissions.” Me. Const, art. IX, § 3."]];

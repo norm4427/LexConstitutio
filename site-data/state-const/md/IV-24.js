@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["md/IV-24"]=[["3487033","1939-05-29","Gordy v. Dennis","176 Md. 106",1,1,7,"There was no change in this wording until the Constitution of 1867, when the prohibition of an increase in salary was omitted, and only the diminution of salary denied. Const. 1867, art. 4, secs. 24-31."]];

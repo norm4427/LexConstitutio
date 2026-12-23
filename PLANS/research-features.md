@@ -33,10 +33,11 @@ Search and assistant accuracy
 5. SHIPPED Dec 22: agency guidance, 2,437 most-cited U.S. Code sections (a section named in the question is quoted first), and 2,607 key
    passages as whole sentences from the opinion.
 6. SHIPPED Dec 22, with subject words for cases (search by subject: 38% to 92% in the top five). "Why this result": which words matched and where, on tap.
-7. SHIPPED Dec 22 (`#/coverage`). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
+7. SHIPPED Dec 22 (`#/coverage`; data/manifest.json lists every collection, and scripts/check_shards.py fails when a file is missing here or on R2). Coverage page: what each collection holds by court and year, what has full text, how fresh it is.
 
 Statutes and agencies
-11. ALREADY THERE: the Code pages' "Notes of decisions" tab groups decisions by subsection.
+11. SHIPPED Dec 22 for 42 U.S.C. § 1983, Title VII and 28 U.S.C. § 2254: notes of decisions by issue (scripts/build_issue_notes.py; 165 of 182
+    known cases land under the expected issue). Other sections group by subsection. Next sections: Voting Rights Act § 2, 5 U.S.C. § 706.
 12. WITH the administrative law thread since Dec 22. Court decisions that set aside a rule, on the rule's history.
 13. SHIPPED Dec 22 (app-code-refs.js: a section's references to its own parts, ranges, "of subsection (a)", and "Limited by" notes; linked
     only when the part exists). Subsection links and ranges ("subsections (b) through (d)") checked and fixed across the Code.
@@ -44,7 +45,8 @@ Statutes and agencies
 Connections
 14. DONE (Dec 22): split, circuit and doctrine pages list their cases, statutes and doctrines themselves; each CRS report page lists the Supreme Court cases it cites (docs/data/crs-cases.js, from build_connected.py).
 15. WITH the administrative law thread since Dec 22. Agency decisions (GAO, immigration, labor) as sources in the panel and on Code sections.
-16. SHIPPED Dec 22 (Citations tab). "Cases cited together with this one", ranked so that famous cases don't drown the rest.
+16. SHIPPED Dec 22 (Citations tab), with "Cites the same cases" beside it: of 13,642 suggested pairs 74% share a hand-made doctrine page
+    (cited together: 76%), and it covers 212 of the 232 decisions since 2023, against 34. "Cases cited together with this one", ranked so that famous cases don't drown the rest.
 17. SHIPPED Dec 22 for the 2,437 most-cited Code sections, clauses and doctrines (left: regulations). Hover previews for statutes, regulations, clauses and splits, as cases have now.
 
 Case research
@@ -53,7 +55,7 @@ Case research
 20. SHIPPED Dec 22 (app-review.js: keep or rule out, New since the last recorded run, compare two searches; project files with a manifest
     that open in another browser). Results you have reviewed or ruled out in a project, and what is new since you last ran a search.
 21. SHIPPED Dec 22 as the "Reading order" tab on doctrine pages. Reading list from any page: the shortest path through a doctrine, in order, with why each case matters.
-22. SHIPPED Dec 22 (#/spotter): paste facts, get the doctrines they may raise, the words that raise them, and cases. 34 of 40 fresh
+22. SHIPPED Dec 22 (#/spotter, and a button in the article writer's Research tab): paste facts, get the doctrines they may raise, the words that raise them, and cases. 34 of 40 fresh
     test problems have the main issue in the first five with meaning on. Next: more patterns, a link from the article writer.
 
 Article writer
@@ -66,7 +68,8 @@ Article writer
 29. SHIPPED Dec 22. Table of authorities for the draft.
 
 Check a brief
-30. SHIPPED Dec 22. State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.
+30. SHIPPED Dec 22 (and says which opinion a quotation comes from, warns when a dissent isn't labelled, and keeps "text not on the site"
+    apart from "the opinion didn't load"). State, circuit and regulation cites, short forms and Id., quotations from circuit opinions.
 
 Speed
 31. SHIPPED Dec 22 (alerts on still load the full list; case pages also load 1.2 MB less). Research assistant, projects and research alerts without the full article list.
@@ -77,12 +80,55 @@ Look and ease
 34. FIRST PASS SHIPPED Dec 22 (axe-core on 30 pages: about 290 findings to about 20; left: some heading levels). Accessibility and phone pass against public checklists (WCAG 2.2; Vercel's web interface guidelines, read for reference):
     focus order, labels, contrast, tap targets, motion.
 35. SHIPPED Dec 22 (styles-print.css, all pages; 31 pages of Miranda became 21). Print and PDF styles for case, statute, doctrine and split pages.
-36. One results row style across search, lists and panels.
+36. LOOKED AT Dec 22: search, opinion search, code search, finder and citing lists already share one pattern (name, then a small line of facts, then
+    a quotation); no rewrite needed.
 37. **Done Dec 22:** Ctrl+K opens the header search from anywhere; it finds pages, cases and sections.
 38. SHIPPED Dec 22 (not-found page). Better empty and "not found" pages that suggest the nearest record.
 
 Bigger, after the above
 39. Elements and standards directory (section 1983, standing, qualified immunity, preliminary injunctions), each element
     tied to the passage that states it.
-40. Passage-level citator pilot: which holding of a case later cases affected, on a small reviewed set.
-41. "As of" date: a statute, regulation and the case law as they stood on one day.
+40. SHIPPED Dec 22 as a page-by-page citator for every decision (scripts/build_page_citator.py: 226,075 page cites of 17,519 decisions; where the
+    citing sentence quotes the case, the quotation is on the cited page 92% of the time). Not shipped: labels such as "limited" or "overruled" per
+    passage; a word search for them was right about one time in six on 45 read by hand.
+41. SHIPPED Dec 22 (#/asof, "The law on a date"): a statute's text, the decisions citing it by then, a case's status and a regulation's
+    official text on one day, with approval, edition, decision and revision dates named apart.
+
+Added Dec 22: U.S. Reports cites for 437 recent decisions the site had only by S. Ct. cite or none (us_cites.py), so "597 U.S. 215" opens Dobbs in
+search, Check a brief and the writer. 92 stay without one: later opinions give no page yet.
+42. SHIPPED Dec 22: 152 misspelled or cut-off case names corrected (scripts/fix_case_names.py; found by comparing each name with how later
+    opinions cite the case).
+
+Added Dec 22, evening (left for Duet, do not start: local rules and jury instructions for more circuits, precedent survival for the courts of
+appeals, hearings for the bills section)
+43. SHIPPED Dec 23 (10,250 cases): "How later courts describe it" on case pages, from the parentheticals of later opinions ("holding that ..."). Kept only when
+    its quotations, numbers and 7 in 10 of its words are in the decision itself (scripts/build_parentheticals.py).
+44. SHIPPED Dec 23: Find authority for a point (#/authority): a legal point in, the cases courts cite for it out; the same in the article
+    writer's Find support (scripts/build_points_index.py).
+45. SHIPPED Dec 22: every opinion of a case with its author and first page (scripts/build_opinion_authors.py).
+46. SHIPPED Dec 23: the same two for 36,341 appeals decisions, with a note when one was reversed or overruled (the "circuits" half of parentheticals.yml).
+47. SHIPPED Dec 23 for Voting Rights Act section 2 (17 of 19 known cases under the expected issue), 5 U.S.C. section 706 (21 of 25) and Sherman Act section 1 (26 of 32): notes of decisions by issue. Then labor (29 U.S.C. section 158, 34 of 36), ERISA (29 U.S.C.
+    section 1132, 40 of 44) and mail and wire fraud (18 U.S.C. section 1341, 16 of 19). Then arbitration (9 U.S.C.
+    section 2, 40 of 43), securities fraud (15 U.S.C. section 78j, 27 of 30), 18 U.S.C. section 924 (36 of 38), tort claims (28 U.S.C. section 2680, 33 of 34),
+    wages and hours (29 U.S.C. section 207, 32 of 37) and attorney's fees (42 U.S.C. section 1988, 28 of 31).
+48. SHIPPED Dec 23: main search and the research assistant show the cases courts cite for a point, only when the match is strong (on the 60 test
+    questions everyday wording and case names matched poorly, so those keep their present answers).
+49. SHIPPED Dec 23 for 73 of 125 doctrines: how courts state each rule, from the same descriptions (scripts/build_doctrine_rules.py). The others have
+    too few descriptions that three or more decisions share, or are too wide to have one rule.
+50. DROPPED Dec 23: points on which later courts describe a case in opposite ways. Of 30 sampled pairs about one was a real contradiction; the
+    rest said the same thing with and without a "not".
+51. SHIPPED Dec 23: a case with no summary (or only a question) shows how later courts describe it on its link card and in the Companion, and links
+    to appeals decisions get a card with that description and any reversal.
+52. SHIPPED Dec 23: accessibility round two: headings in order on browse, flashcards, doctrines, Code sections and the Annotated Constitution;
+    underlined links in statute source notes; names on the unlabelled table columns.
+53. SHIPPED Dec 23: Guide topics, statute pages, book pages, course outline weeks, Advanced doctrine parts and clause pages load only the records
+    they name (scripts/build_page_picks.py), not the 3 MB article list: a Guide topic went from 6.2 MB to 0.8 MB, a game from 2.6 to 1.3.
+54. SHIPPED Dec 23: the 161 issues under fifteen statutes can be found by name. A search for "class arbitration" or "hostile work environment"
+    opens with the statute, the issue and its cases; case pages list the statute issues a case is filed under (scripts/build_issue_index.py).
+55. SHIPPED Dec 23: eight more by issue: federal question jurisdiction (28 U.S.C. section 1331, 21 of 25 known cases under the expected issue), diversity
+    (1332, 24 of 27), review of state courts (1257, 20 of 28), appealable orders (1291, 29 of 36), FOIA (5 U.S.C. section 552, 25 of 26), the ADA
+    (42 U.S.C. section 12112, 24 of 26), patents (35 U.S.C. section 101, 37 of 45) and class actions (Rule 23, 29 of 34). The misses are mostly not
+    listed at all, because the opinion names the section too few times. Search finds these issues by name too.
+56. SHIPPED Dec 23: text for 216 more opinions, among them Buckley v. Valeo, Herrera v. Collins, Vacco v. Quill, eBay and Ex parte Quirin. The build had picked
+    a second CourtListener record without page numbers. Still without: Taylor v. Riojas, McKesson v. Doe and some other per curiams since 2020.
+57. SHIPPED Dec 23: a question to the research assistant that names an issue in the lists shows the Court's sentences on it, with a link to all the decisions.

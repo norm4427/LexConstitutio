@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/II-2"]=[["4218605","1944-04-07","Public Utility District No. 1 v. Washington Water Power Co.","20 Wash. 2d 384",1,4,6,"“The present constitution of the State (sec. 2, art. 2,) provides that no person shall be deprived of property without due process of law."]];

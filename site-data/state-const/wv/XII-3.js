@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/XII-3"]=[["1343097","1977-03-22","State Ex Rel. Anderson v. Bd. of Ed. of Mingo Cty.","160 W. Va. 208",2,1,10,"The county superintendent is an officer, not an employee of the school board. West Virginia Constitution, Article XII, § 3."]];

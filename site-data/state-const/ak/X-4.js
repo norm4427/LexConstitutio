@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/X-4"]=[["2631894","2001-10-26","Municipality of Anchorage v. Repasky","34 P.3d 302",2,1,11,"[16] Alaska Const. art. X, § 4; Charter art. IV, § 4.01."]];

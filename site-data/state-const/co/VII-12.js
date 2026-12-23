@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/VII-12"]=[["1367549","1993-02-22","Meyer v. Lamm","846 P.2d 862",4,1,21,"[8] Article VII, section 12, of the Colorado Constitution is not to the contrary."]];

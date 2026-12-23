@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/AM89-11"]=[["10753372","2025-12-11","State of Arkansas; Arkansas Department of Finance and Administration; And Arkansas Department of Finance and Administration, Alcoholic Be…","2025 Ark. 207",1,1,3,"Ark. Const. amend. 89, § 11(a) (emphasis added)."]];

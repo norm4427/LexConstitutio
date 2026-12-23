@@ -1,1 +1,0 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nj/VI-6.5"]=[["7409389","2012-07-24","Depascale v. State","211 N.J. 40",1,4,3,"The final provision authorizes the Governor’s retirement of incapacitated justices and judges “on pension as may be provided by law.” N.J. Const, art. VI, § 6, ¶ 5."]];

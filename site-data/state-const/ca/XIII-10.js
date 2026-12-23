@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/XIII-10"]=[["2581269","2008-05-15","In Re Marriage Cases","43 Cal. 4th 757",1,6,17,"But this effectively means the Legislature has, by indirection, undermined section 308.5, though the Constitution expressly denies that body express power to do so. (Cal. Const., art. 13, § 10, subd. (c).)"]];

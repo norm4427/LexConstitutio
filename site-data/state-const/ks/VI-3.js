@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ks/VI-3"]=[["1454393","1991-03-01","State Ex Rel. Stephan v. Johnson","248 Kan. 286",2,1,8,"These members represent 10 geographic districts as provided for by the legislature. Kan. Const. art. 6, § 3(a)."]];

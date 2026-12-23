@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XXII-17"]=[["3592298","1925-10-20","Herd v. State Tax Commission of N.M.","31 N.M. 44",1,1,1,"Counsel also refers to section 17 of article 22 of the Constitution, but it has no relevancy here."]];

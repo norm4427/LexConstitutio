@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/VII-19"]=[["824881","2012-05-17","Department of Environmental Quality v. Worth Township","491 Mich. 227",2,1,1,"See Const 1963, art 7, § 19."]];

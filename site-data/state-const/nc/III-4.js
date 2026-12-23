@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nc/III-4"]=[["10018517","2020-12-18","Cooper v. Berger","",1,1,0,"As to the substance of the Governor’s duty, it extends to upholding both state and federal law. See, e.g., N.C. Const. art. III, § 4"]];

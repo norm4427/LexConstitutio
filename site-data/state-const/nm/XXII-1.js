@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XXII-1"]=[["4872602","2021-03-15","Siebert v. Okun","485 P.3d 1265",1,1,1,"See N.M. Const. art. XXII, § 1 (“This constitution shall take effect and be in full force immediately upon the admission of New Mexico into the union as a state.”); Proclamation of President Taft, 37 Stat. 1723 (1912)."]];

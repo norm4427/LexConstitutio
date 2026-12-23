@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/IV-78"]=[["7613606","1985-09-04","Opinion of the Justices","476 So. 2d 611",1,1,0,"The seat of the government has remained in Montgomery since that time. Section 78 of the Constitution provides that:"]];

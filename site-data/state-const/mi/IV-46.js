@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/IV-46"]=[["10936025","2026-07-28","People v Langston","",1,1,0,"[15] The death penalty has long been abolished in Michigan, see Parks, 510 Mich at 257 n 10, and its prohibition remains enshrined in our Constitution, Const 1963, art 4, § 46."]];

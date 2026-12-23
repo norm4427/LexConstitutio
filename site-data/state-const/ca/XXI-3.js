@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/XXI-3"]=[["844224","2012-01-27","Vandermost v. Bowen","53 Cal. 4th 421",17,3,4,"(See Cal. Const., art. XXI, § 3, subd. (b)(2) (hereafter article XXI, § 3(b)(2)) [authorizing such suits].)"]];

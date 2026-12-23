@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/IV-7a"]=[["5144902","2012-02-08","Brown v. State","36 A.3d 321",2,1,4,"The Delaware Family Court is a Constitutional Court, pursuant to Article IV, Section 7A of the Delaware Constitution."]];

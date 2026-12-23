@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/IV-19"]=[["6593494","1917-11-09","State ex rel. Clancy v. Hall","23 N.M. 422",1,1,19,"This contention is based upon the provisions of section 19 of article 4 of the Constitution, which provides:"]];

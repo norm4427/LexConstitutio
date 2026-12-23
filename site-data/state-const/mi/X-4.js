@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/X-4"]=[["1955973","1993-09-02","House Speaker v. Governor","443 Mich. 560",1,1,16,"• Procedures relating to escheats and to the custody and disposition of escheated property shall be prescribed by law. [Const 1963, art 10, § 4."]];

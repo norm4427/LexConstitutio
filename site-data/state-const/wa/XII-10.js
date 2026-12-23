@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wa/XII-10"]=[["4909533","2015-01-29","Public Utility District No. 1 v. State","182 Wash. 2d 519",2,1,5,"Article XII, section 10 makes clear that the State’s right to condemn property extends to that of incorporated companies."]];

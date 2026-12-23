@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mn/VI-10"]=[["1613415","1992-08-20","Page v. Carlson","488 N.W.2d 274",1,1,4,"Minn. Const, art. VI § 10 (adopted Nov."]];

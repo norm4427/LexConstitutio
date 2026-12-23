@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nc/III-2"]=[["1405641","2010-03-12","Baxter v. DANNY NICHOLSON, INC.","363 N.C. 829",1,1,0,"See, e.g., N.C. Const. art. III, § 2 (listing qualifications for election to the office of Governor or Lieutenant Governor); id. art. IV, § 22 (listing qualifications for elected justices and judges)."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/IV-2"]=[["6597109","2004-01-15","State ex rel. New Mexico Voices for Children, Inc. v. Denko","2004-NMSC-011",1,1,1,"See N.M. Const, art. IV, § 2 (“In addition to the powers herein enumerated, the legislature shall have all powers necessary to the legislature of a free state .... ”)."]];

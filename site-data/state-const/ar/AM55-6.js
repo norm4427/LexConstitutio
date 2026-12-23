@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/AM55-6"]=[["2465630","1989-10-30","Dilday v. State","300 Ark. 249",2,5,6,"Since \"all county officers shall be bonded as required by law\" these persons do not qualify as officers of the county pursuant to Amendment 55, Section 6, of the Constitution of Arkansas."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/I-6"]=[["898465","2009-04-09","Ellis v. North Dakota State University","2009 ND 59",1,1,5,"In addition to the powers and duties specified in section 6 of arti-ele VIII of the Constitution of North Dakota, the board may:"]];

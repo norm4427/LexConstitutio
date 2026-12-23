@@ -5,10 +5,11 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const ROOT = path.join(__dirname, '..', 'docs');
 // address: limit in KB, files the page asks for within six seconds of opening
 const LIMITS = {
-  '#/': 610, '#/scotus': 2590, '#/case/1965/759': 1890, '#/case/1965/759?tab=opinion': 2070, '#/compare?a=1965%2F759&b=1999%2F99-5525': 1500, '#/search': 810,
+  '#/': 610, '#/scotus': 2590, '#/case/1965/759': 1770, '#/case/1965/759?tab=opinion': 2070, '#/compare?a=1965%2F759&b=1999%2F99-5525': 1500, '#/search': 810,
   '#/search?q=qualified+immunity': 1250, '#/article/hlr-14622': 770, '#/doctrines': 960, '#/doctrines/standing': 1100, '#/doctrines/standing?by=path': 1030,
-  '#/code': 610, '#/splits': 930, '#/justices': 620, '#/justice/antonin-scalia': 2340, '#/ask': 570, '#/spotter': 570, '#/write': 650, '#/saved': 1010, '#/corner': 1420,
-  '#/corner/constitution': 2180, '#/learn': 620, '#/stats': 770, '#/docket': 2480, '#/circuits': 1020, '#/state-courts': 590
+  '#/code': 610, '#/code/42/1983': 800, '#/code/cfr/21/10': 790, '#/splits': 930, '#/justices': 620, '#/justice/antonin-scalia': 2340, '#/ask': 570, '#/spotter': 570, '#/write': 650, '#/saved': 1010, '#/corner': 1420,
+  '#/corner/constitution': 2180, '#/learn': 620, '#/stats': 770, '#/docket': 2480, '#/circuits': 1020, '#/state-courts': 590,
+  '#/guide/standing': 930, '#/statutes/ina': 800, '#/statutes': 760, '#/book/federalist': 1500, '#/doctrine/gateway': 1500, '#/syllabi/conlaw1/2': 2600, '#/corner/constitution?c=recess-appointments': 2250
 };
 const TYPE = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const size = new Map();

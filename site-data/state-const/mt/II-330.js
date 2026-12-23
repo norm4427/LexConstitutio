@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mt/II-330"]=[["8068663","1979-04-06","State ex rel. Zander v. District Court of the Fourth Judicial District","181 Mont. 454",1,6,5,"“Protection of a person’s property is an inalienable right guaranteed by our Constitution. Art. II, Sec. 33, 1972 Montana Constitution."]];

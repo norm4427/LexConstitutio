@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/III-7"]=[["1125659","1977-03-02","McCrory v. State","342 So. 2d 897",1,1,10,"That language was retained in section 10 of the Constitution of 1832, and was reaffirmed by the Conventions of 1861 and 1865. The language appeared as section 7 of the Constitution of 1868."]];

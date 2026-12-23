@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/XV-278"]=[["2827192","2015-08-13","Legislature of the State of Mississippi v. Adrian Shipman","170 So. 3d 1211",1,4,8,"Amendments to the Constitution may be proposed either by the Legislature or by an initiative of the people. Miss. Const, art. 15, § 278(1)."]];

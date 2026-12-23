@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/XII-1"]=[["2437078","1984-10-24","Union Electric Co. v. Kirkpatrick","678 S.W.2d 402",4,5,2,"Mo. Const. Art. XII, § 1 provides that the constitution may be revised and amended only as therein provided."]];

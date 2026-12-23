@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/IV-26"]=[["4210435","1930-10-15","Ex Parte Wolf","116 Tex. Crim. 127",1,1,1,"Art. 4, Sec. 26, of the Constitution of Texas, provides:","txcr"]];

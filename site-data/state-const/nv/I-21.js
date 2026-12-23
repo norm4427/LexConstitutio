@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/I-21"]=[["9456810","2023-09-14","Candelaria v. Kelly","",4,1,0,"In 2002, Nevada voters amended the state constitution to provide \"[o]nly a marriage between a male and a female person shall be recognized and given effect in this state.\" Nev. Const. art. 1, § 21 (repealed 2020)."]];

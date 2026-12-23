@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/IV-99"]=[["1136414","1997-04-17","Esco v. Blackmon","692 So. 2d 74",2,1,9,"Esco argues that § 23-15-955 overrides Section 99 of the Mississippi Constitution, which provides, \"The Legislature shall not elect any other than its own officers and State Librarian.\""]];

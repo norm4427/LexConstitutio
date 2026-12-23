@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/IV-31"]=[["8082797","1916-01-15","Porch v. Patterson","39 Nev. 251",1,4,3,"It is contended that, pursuant to section 31 of article 4 of the constitution, the legislature had the right to amend section 5 of the act of 1873, as was done by the legislature of 1897, as quoted in the Meyers case."]];

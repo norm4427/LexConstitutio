@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mn/V-4"]=[["8283554","2018-04-18","Otto v. Wright Cnty.","910 N.W.2d 446",3,1,0,"Minn. Const. art. V, § 4 (\"The duties ... of the executive officers shall be prescribed by law.\")."]];

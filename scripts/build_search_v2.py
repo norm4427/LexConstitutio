@@ -124,9 +124,9 @@ F_NAME, F_PARTY2, F_ALT, F_PEOPLE, F_KEY = 0, 1, 2, 3, 7
 HREF = {'case': '#/case/', 'circuit': '#/circuit/', 'justice': '#/justice/', 'judge': '#/circuits/judge/', 'statute': '#/statutes/',
         'clause': '#/corner/constitution?c=', 'guide': '#/guide/', 'corner': '#/corner/', 'book': '#/book/', 'work': '#/library/book/',
         'doctrine': '#/doctrines/', 'issue': '#/issue/', 'split': '#/split/', 'stateconst': '#/state-constitution/',
-        'cfr': '#/code/cfr/', 'fedreg': '#/code/fedreg', 'analogue': '#/analogues?s=', 'journal': '#/search?j=', 'author': '#/author/', 'article': '#/article/'}
+        'cfr': '#/code/cfr/', 'fedreg': '#/code/fedreg', 'analogue': '#/analogues?s=', 'journal': '#/search?j=', 'ruling': '#/ruling/', 'author': '#/author/', 'article': '#/article/'}
 TYPES = ['case', 'circuit', 'justice', 'judge', 'statute', 'clause', 'guide', 'corner', 'book', 'work', 'author', 'article',
-         'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal']
+         'doctrine', 'issue', 'split', 'stateconst', 'cfr', 'fedreg', 'analogue', 'journal', 'ruling']
 F_KW, F_AB, F_ABOUT = 4, 5, 6   # articles: keywords, abstract; Supreme Court cases: subject words (5) and low-weight about (tags, doctrines, question/summary)
 
 # Hand-checked landmark case nicknames. A case is found by its citation when one is given (the index writes party names in
@@ -373,9 +373,10 @@ def main():
         keys = set()
         if yr:
             keys.add('#y%d' % yr)
-        ck = citekey(cite)
-        if ck:
-            keys.add(ck)
+        for one in (cite, r[7] if len(r) > 7 else ''):
+            ck = citekey(one) if one else ''
+            if ck:
+                keys.add(ck)
         keys |= docketkeys(cid.split('/')[-1])
         p = parties.get(cid)
         if p:
@@ -386,7 +387,7 @@ def main():
                     people.append(c['name'])
             if people:
                 f[F_PEOPLE] = people
-        meta = ' · '.join(x for x in [cite, str(yr or ''), ('vote ' + vote) if vote else ''] if x)
+        meta = ' · '.join(x for x in [', '.join(x for x in (r[7] if len(r) > 7 else '', cite) if x), str(yr or ''), ('vote ' + vote) if vote else ''] if x)
         recs.append({'t': 'case', 'prior': prior, 'f': f, 'k': keys, 'show': [name, meta, '#/case/' + cid, 1 if flag else 0],
                      'subj': subjects.get(cid) or [], 'sort': -imp})
 
@@ -451,6 +452,22 @@ def main():
         meta = ' · '.join(v for v in [STW.get(x['st'], ''), 'No. ' + x['d'], x.get('lc') or ''] if v)
         recs.append({'t': 'case', 'prior': 0.35 if x['st'] in 'GRP' else 0.25, 'f': f, 'k': keys,
                      'show': [x['n'], meta, '#/petitions?v=all&t=' + term + '&q=' + x['d'], 0], 'sort': -100})
+
+    # ---- the Court's shorter rulings (build_short_rulings.py), opened on their own pages
+    KR = {'s': 'Summary ruling', 'd': 'Opinion on an order', 'c': 'Opinion in chambers'}
+    for i, kind, name, cite, date, dkt, js, res in load(os.path.join(ROOT, 'site-data', 'rulings', 'index.js'))['rows']:
+        ps = split_parties(name)
+        f = {F_NAME: [ps[0]]}
+        if len(ps) > 1:
+            f[F_PARTY2] = [ps[1]]
+        if js:
+            f[F_PEOPLE] = js
+        keys = docketkeys(dkt) | {'#y' + date[:4]}
+        ck = citekey(cite) if cite else ''
+        if ck:
+            keys.add(ck)
+        meta = ' \u00b7 '.join(x for x in [cite or 'No. ' + dkt, date[:4], KR[kind] + (' by ' + ', '.join(js) if js else '')] if x)
+        recs.append({'t': 'ruling', 'prior': 0.12 if kind == 's' else 0.2, 'f': f, 'k': keys, 'show': [name, meta, '#/ruling/' + i, 0], 'sort': -int(date[:4])})
 
     # ---- circuit judges (needed for panel names)
     CJ = load(os.path.join(D, 'circuit-judges.js'))

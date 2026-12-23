@@ -797,8 +797,35 @@
     })));
   }
 
+  /* ------------------------------------------------------------ points of law */
+  // What later courts say a decision stands for (scripts/build_points_index.py), one row per description; results are cases,
+  // each with the descriptions that matched, for #/authority and the article writer (app-authority.js).
+  const PX = smallIndex({ meta: 'points-meta', global: 'POINTS_META', P: 'PT_P', D: 'PT_D', dir: () => core().bulkUrl('points/') });
+  const PC = smallIndex({ meta: 'points-cir-meta', global: 'POINTS_CIR_META', P: 'PC_P', D: 'PC_D', dir: () => core().bulkUrl('points-cir/') });
+  // must match stem() in scripts/build_points_index.py
+  const SUFFIX = /^(.{3,}?)(?:izations?|ations?|atory|ating|ated|ates?|itions?|ements?|ments?|ities|ity|ingly|edly|ings?|ives?|ions?|ies|ied|ees?|ers?|ors?|ally|ly|ed|es|s|al|e|y)$/;
+  function stem(w) {
+    if (w.length < 5 || w === 'police') return /^..[^s]s$/.test(w) ? w.slice(0, -1) : w;
+    w = w.replace(/bilit(?:y|ies)$/, 'bl');
+    const m = SUFFIX.exec(w);
+    return m ? m[1] : w;
+  }
+  async function pointSearch(q, opt = {}) {
+    const X = opt.cir ? PC : PX;   // the courts of appeals have an index of their own
+    await X.ensure();
+    const R = await X.search(tokenize(q).map(stem).join(' '), null, opt.rows || 120, c => ({ type: 'point', id: c.row[3], n: c.row[2], from: c.row[5], fate: c.row[6], cov: c.cov })), by = new Map();
+    for (const x of R.list) {
+      const g = by.get(x.id);
+      if (g) g.points.push(x); else by.set(x.id, { id: x.id, name: x.meta, raw: x.raw, score: x.score, cov: x.cov, fate: x.fate, points: [x] });
+    }
+    // a case that several matching descriptions name counts for a little more than one named once
+    const list = [...by.values()].map(g => ({ ...g, raw: g.raw * (1 + 0.12 * Math.min(4, g.points.length - 1)) })).sort((a, b) => b.raw - a.raw);
+    return { list, words: R.words || [], total: R.total };
+  }
+
   // engine: for other indexes in the same format (app-admin-search.js)
   window.LexText = { engine: { parse, rank, decode, fnv, pickUnit, snippetHtml }, types, search, bool, snippets, ensure, tokenize, _parse: parse, _debug: { T, units, get FT() { return FT; }, list, get UC() { return UX.FT; }, ulist: UX.list },
+    points: { search: pointSearch, stem, ensure: PX.ensure },
     code: { search: codeSearch, snippets: codeSnippets, ensure: UX.ensure },
     art: { search: artSearch, snippets: artSnippets, ensure: AX.ensure } };
 })();

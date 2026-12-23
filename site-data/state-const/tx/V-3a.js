@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/V-3a"]=[["2431259","1992-12-16","Lee v. Downey","842 S.W.2d 646",2,5,4,"Our term is coterminous with the calendar year. Tex. Const, art. V, § 3a."]];

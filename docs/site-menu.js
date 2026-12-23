@@ -36,6 +36,7 @@
       groups: [
       { label: 'Supreme Court', short: 'Decisions', pages: [
         ['decided', '#/scotus', 'Decided cases', 'Every Supreme Court decision, with summaries and opinions', { words: 'supreme court scotus opinions' }],
+        ['rulings', '#/rulings', 'Shorter rulings', 'Summary rulings, opinions in chambers and dissents from denials', { on: /^#\/rulings?(\/|\?|$)/, words: 'summary affirmance in chambers denied statement respecting orders' }],
         ['overruled', '#/overruled', 'Overruled precedents', 'Decisions the Court has overruled', { tab: 'Overruled' }],
         ['survival', '#/survival', 'Precedent survival', 'How long decisions stand before being overruled', { tab: 'Survival', words: 'lifespan overruled limited' }],
         ['pair', '#/compare', 'Compare two cases', 'Two decisions side by side, and the later ones that cite both', { tab: 'Compare', words: 'side by side versus' }]] },
@@ -67,7 +68,8 @@
         ['usc', '#/code', 'U.S. Code', 'Every title and section, with the decisions that cite it', { on: /^#\/code(\?|$|\/\d+(\/|\?|$))/, words: 'usc united states code' }],
         ['acts', '#/acts', 'Acts of Congress', 'Federal laws by name, with where they are in the Code', { on: /^#\/acts?(\/|\?|$)/ }],
         ['bills', '#/bills', 'Bills that did not pass', 'Proposals that never became law, since 2003', { on: /^#\/bills?(\/|\?|$)/, words: 'failed bills proposals legislation congress' }],
-        ['major', '#/statutes', 'Major statutes', 'Key federal statutes and the cases on them', { on: /^#\/statutes/ }]] },
+        ['major', '#/statutes', 'Major statutes', 'Key federal statutes and the cases on them', { on: /^#\/statutes/ }],
+        ['asof', '#/asof', 'The law on a date', 'What a statute said, and which cases were good law, on any day', { on: /^#\/asof/, words: 'as of effective in force then point in time' }]] },
       { label: 'Court rules', pages: [
         ['rules', '#/code/28a', 'Federal court rules', 'Civil, criminal and appellate procedure, and evidence', { on: /^#\/code\/(28a|18a)/, words: 'frcp frcrp evidence' }],
         ['localrules', '#/code/local-rules', 'Federal local rules', 'Local rules of every federal circuit and district', { tab: 'Local rules', on: /^#\/code\/local-rules/, words: 'district court circuit rules eleventh' }],
@@ -81,7 +83,7 @@
       { label: 'State law', pages: [
         ['state', '#/code/states', 'State codes & constitutions', 'Statutes and constitutions by state', { tab: 'Codes & constitutions', on: /^#\/(code\/(states|(?!cfr|fedreg|admin|agency|guidance|materials|regs|local-rules|jury|state-agency)[a-z]{2})|state-(laws?|constitution))/ }],
         ['regs', '#/code/regs', 'State regulations', 'State administrative codes', { tab: 'Regulations', on: /^#\/code\/regs/ }],
-        ['stateagency', '#/code/state-agency', 'State agency decisions', 'Decisions of state boards and agencies', { tab: 'Agency decisions', on: /^#\/code\/state-agency/, words: 'west virginia grievance board public employees new york tax appeals tribunal' }],
+        ['stateagency', '#/code/state-agency', 'State agency decisions', 'Decisions of state boards and agencies', { tab: 'Agency decisions', on: /^#\/code\/state-agency/, words: 'west virginia grievance board public employees new york tax appeals tribunal california perb public employment relations labor' }],
         ['materials', '#/code/materials', 'State rules & AG opinions', 'State court rules and attorney general opinions', { tab: 'Rules & AG opinions', on: /^#\/code\/materials/ }],
         ['surveys', '#/states', '50-state surveys', 'One issue compared across every state', { on: /^#\/states/ }]] }] },
 
@@ -124,6 +126,7 @@
         ['ask', '#/ask', 'Research assistant', 'Ask a question and get passages that answer it', { words: 'ai question' }],
         ['spotter', '#/spotter', 'Issue spotter', 'Paste facts and see the doctrines they may raise', { words: 'fact pattern exam problem hypothetical issues' }],
         ['opinion-search', '#/search?type=mention&court=scotus', 'Opinion search', 'Search the full text of opinions', { words: 'full text' }],
+        ['authority', '#/authority', 'Find authority', 'State a legal point and get the cases courts cite for it', { words: 'proposition support parenthetical holding that cases for' }],
         ['finder', '#/finder', 'Case finder', 'Find cases by vote, issue, author or outcome', { words: 'advanced search' }]] },
       { label: 'Write', pages: [
         ['write', '#/write', 'Article writer', 'Draft with citations from the site', { words: 'editor paper footnotes' }],

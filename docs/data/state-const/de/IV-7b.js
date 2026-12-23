@@ -1,1 +1,0 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["de/IV-7b"]=[["5144902","2012-02-08","Brown v. State","2012 Del. LEXIS 80",1,1,4,"Del. Const. art. IV, § 7B (2005); Cf. Maddrey v. Justice of Peace Court 13, 956 A.2d 1204, 1210 (Del.2008) (discussing article 4, section 7(B) of Delaware Constitution and Court of Common Pleas jurisdiction)."]];

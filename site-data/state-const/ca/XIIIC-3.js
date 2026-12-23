@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ca/XIIIC-3"]=[["2631763","2006-07-24","Bighorn-Desert View Water Agency v. Verjil","39 Cal. 4th 205",3,1,5,"Kelley appealed the judgment to the Court of Appeal, arguing that his initiative was authorized by article XIII C, section 3 of the California Constitution."]];

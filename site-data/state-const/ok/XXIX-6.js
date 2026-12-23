@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/XXIX-6"]=[["1130785","1993-03-30","Ethics Commission v. Cullison","1993 OK 37",6,3,41,"The Legislature has authority to enact, modify, or repeal ethical conduct laws providing for criminal penalties. Okla. Const. Art. 29 § 6.[9]"]];

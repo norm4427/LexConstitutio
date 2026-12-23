@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nd/XI-23"]=[["1852434","2002-06-04","Peters-Riemers v. Riemers","2002 ND 72",4,1,25,"[¶ 21] Roland asserts the trial court erred by not dividing the parties’ property as required by N.D. Const, art. XI, § 23."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ar/VII-30"]=[["3271692","1949-05-16","Jeffery, County Judge v. Trevathan","215 Ark. 311",1,1,12,"Art. VII, § 30 of the Arkansas Constitution."]];

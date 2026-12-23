@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/IV-7"]=[["6485578","2018-08-21","Markham v. Wolf","190 A.3d 1175",1,1,1,"Pa. Const. art. IV, § 7."]];

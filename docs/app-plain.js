@@ -44,11 +44,12 @@
   const ready = () => window.PLAIN_TOPICS ? Promise.resolve(window.PLAIN_TOPICS) : window.LexCore.loadData('plain-topics', 'PLAIN_TOPICS');
   const match = q => ready().then(T => { const b = find(T, q); return b && b.t; }).catch(() => null);
 
-  function card(t) {
+  function card(t, iss) {
     const esc = window.LexCore.esc, d = t.d[0];
     const cases = t.c.map(c => `<li><a href="#/case/${esc(c[0])}">${esc(c[1])}</a> <small>${[c[2], c[3]].filter(Boolean).map(esc).join(' · ')}${c[4] ? ` · <span class="sx-over">overruled by <a href="#/case/${esc(c[4][2])}">${esc(c[4][0])}</a> (${c[4][1]})</span>` : ''}</small></li>`).join('');
     const more = t.d.slice(1).map(x => `<a class="chip" href="#/doctrines/${esc(x[0])}">Doctrine: ${esc(x[1])}</a>`)
       .concat(t.g ? [`<a class="chip" href="#/guide/${esc(t.g[0])}">Guide: ${esc(t.g[1])}</a>`] : [])
+      .concat(iss ? [`<a class="chip" href="${esc(issueHref(iss))}">${esc(window.ISSUE_INDEX.s[iss.k])}: ${esc(iss.t)}</a>`] : [])
       .concat((t.r || []).slice(0, 1).map(r => `<a class="chip" href="#/rights?q=${esc(r[1])}">${esc(r[0])}</a>`));
     return `<section class="sx-best sx-start" aria-label="Start here"><div class="sx-bt"><div class="sx-bk">Start here</div>
       <h2><a href="#/doctrines/${esc(d[0])}">${esc(t.t)}</a></h2>
@@ -56,5 +57,28 @@
       <h3 class="sx-lead">Leading cases</h3><ul class="sx-leadl">${cases}</ul>
       <div class="sx-rel"><a class="btn btn-primary btn-sm" href="#/doctrines/${esc(d[0])}">Open ${esc(d[1])} →</a>${more.join('')}</div></div></section>`;
   }
-  window.LexPlain = { match, card, ready, _find: find, _tokens: tokens };
+  /* An issue under a statute with notes of decisions by issue ("class arbitration", "hostile work environment"), from
+     data/issue-index.js (scripts/build_issue_index.py): the same matching rule. */
+  const issues = () => window.LexCore.loadData('issue-index', 'ISSUE_INDEX');
+  const issue = q => issues().then(X => { const b = find(X.t, q); return b && b.t; }).catch(() => null);
+  const secName = k => k.startsWith('28a/Civil-') ? 'Fed. R. Civ. P. ' + k.slice(10) : k.replace('/', ' U.S.C. § ');
+  const issueHref = t => `#/code/${t.k}?tab=notes-of-decisions&iss=${t.i}`;
+  function issueCard(t) {
+    const esc = window.LexCore.esc;
+    return `<section class="sx-best sx-start" aria-label="Statute and issue"><div class="sx-bt"><div class="sx-bk">${esc(window.ISSUE_INDEX.s[t.k])}, ${esc(secName(t.k))}</div>
+      <h2><a href="${esc(issueHref(t))}">${esc(t.t)}</a></h2>
+      <h3 class="sx-lead">Supreme Court decisions on this issue</h3>
+      <ul class="sx-leadl">${t.c.map(c => `<li><a href="#/case/${esc(c[0])}">${esc(c[1])}</a> <small>${[c[2], c[3]].filter(Boolean).map(esc).join(' · ')}</small></li>`).join('')}</ul>
+      <div class="sx-rel"><a class="btn btn-primary btn-sm" href="${esc(issueHref(t))}">${t.n > t.c.length ? `All ${t.n} decisions, quoted` : 'Read the notes'} →</a><a class="chip" href="#/code/${esc(t.k)}">Text of ${esc(secName(t.k))}</a></div></div></section>`;
+  }
+  /* for the research assistant: the issue a question means, with the Court's sentences on it from the notes of decisions */
+  const issueBox = q => issue(q).then(t => t && window.LexCore.loadScriptOnce(`data/usc-issues/${t.k.replace('/', '_')}.js`).then(() => {
+    const esc = window.LexCore.esc, D = (window.USC_ISS || {})[t.k], rows = D && D.t[t.i] ? D.t[t.i][1].filter(r => r[4]).slice(0, 3) : [];
+    if (!rows.length) return '';
+    return `<section class="fap-box" aria-label="Notes of decisions"><h2>${esc(window.ISSUE_INDEX.s[t.k])}: ${esc(t.t)}</h2>
+      <ul class="usc-ilist">${rows.map(r => `<li><a href="#/case/${esc(r[0])}"><b>${esc(r[1])}</b></a> <span class="m">${[r[3], r[2]].filter(Boolean).map(esc).join(' · ')}</span>
+        <blockquote class="usc-snip">${esc(r[4])}${r[5] ? ` <a class="usc-pg" href="#/case/${esc(r[0])}?tab=opinion&pg=${esc(r[5])}">${r[6] ? `${esc(r[6])} at` : 'page'} ${esc(r[5])}</a>` : ''}</blockquote></li>`).join('')}</ul>
+      <p><a class="link-arrow" href="${esc(issueHref(t))}">${t.n > 3 ? `All ${t.n} decisions on this issue` : 'Notes of decisions'} under ${esc(secName(t.k))} →</a></p></section>`;
+  })).then(h => h || '').catch(() => '');
+  window.LexPlain = { issueBox, match, card, ready, issues, issue, issueCard, issueHref, secName, _find: find, _tokens: tokens };
 })();

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/VIII-7"]=[["2223055","1973-03-27","West Shore Community College v. Manistee County Board of Commissioners","389 Mich. 287",1,1,1,"Defendants point to Const 1963, art 8, § 7, which provides in part:"]];

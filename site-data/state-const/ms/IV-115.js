@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/IV-115"]=[["1958566","1981-11-04","Cassibry v. State","404 So. 2d 1360",1,1,39,"[3] Mississippi Constitution § 115."]];

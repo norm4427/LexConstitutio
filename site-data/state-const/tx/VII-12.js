@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/VII-12"]=[["4146518","1928-06-25","Theisen v. Robison","117 Tex. 489",1,1,9,"The principal question in the case is whether the Acts of 1917 and 1925 violate section 12 of article 7 of the Constitution which reads as follows:"]];

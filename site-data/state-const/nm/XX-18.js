@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nm/XX-18"]=[["1286553","1996-07-11","Benavidez v. Sierra Blanca Motors","122 N.M. 209",1,1,9,"The New Mexico Constitution, Article XX, Section 18, prohibits the State from leasing convict labor for its own remuneration."]];

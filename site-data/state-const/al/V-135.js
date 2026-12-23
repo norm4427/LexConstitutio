@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/V-135"]=[["7450205","1954-06-07","Opinion of the Justices","261 Ala. 114",4,1,0,"Some question has arisen as to the constitutionality of Act No. 825 in view of the provisions contained in Section 135, Article 5, 1901 Constitution of Alabama."]];

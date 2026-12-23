@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/XIX-1"]=[["6687014","1916-09-15","People v. Ramer","62 Colo. 128",1,1,1,"The General Assembly, in making the recommendation, was exercising the power invested in it by section 1 of article XIX of the Constitution.'"]];

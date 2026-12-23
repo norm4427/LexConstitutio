@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/I-26"]=[["7453784","2022-07-26","Grant Bauserman v. Unemployment Insurance Agency","",1,1,0,"Const 1963, art 1, § 24 indicates the Legislature may enact its provisions. Const 1963, art 1, § 26 also addresses remedies."]];

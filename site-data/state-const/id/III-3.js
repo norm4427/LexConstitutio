@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/III-3"]=[["1257044","1967-06-26","Jordan v. Pearce","91 Idaho 687",1,1,11,"Appellant, however, points out that Jensen’s term as state representative began December 1, 1966, (Idaho Const. Art. 3, § 3), while his term of office as probate judge did not expire until January, 1967."]];

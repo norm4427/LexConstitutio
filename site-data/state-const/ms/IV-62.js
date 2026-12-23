@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ms/IV-62"]=[["8037555","1921-03-15","Fraternal Aid Union v. Whitehead","125 Miss. 153",1,1,9,"Section 62 of the constitution and'laws of the appellant reads as follows:"]];

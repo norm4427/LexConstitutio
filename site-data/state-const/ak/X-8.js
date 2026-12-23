@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/X-8"]=[["3168226","2016-01-08","State v. Ketchikan Gateway Borough","366 P.3d 86",1,1,14,"In 1961 the legislature enacted incorporation standards for boroughs, as required under article X, section 8 of the Alaska Constitution, and delegated significant responsibility to them."]];

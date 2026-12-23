@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/VI-25"]=[["1232636","1966-07-08","Ong Hing v. Thurston","101 Ariz. 92",1,1,5,"In 1948, a constitutional provision was added making the superior courts of this state a single court. Ariz.Const. Art. 6, § 25, (now Ariz. Const. Art. 6, § 13, A.R.S.)."]];

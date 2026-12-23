@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/IV-15"]=[["8085251","1988-12-16","Sarkes Tarzian, Inc. v. Legislature of Nevada","104 Nev. 672",3,1,0,"Similarly, the Nevada Constitution states only that “the doors of each House shall be kept open during its session.” Nev. Const., art. 4, sec. 15."]];

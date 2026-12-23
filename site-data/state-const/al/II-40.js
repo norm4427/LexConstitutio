@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/II-40"]=[["7441706","1905-11-29","State ex rel. Brown v. Porter","145 Ala. 541",1,1,15,"Section 40 of the constitution relates to the changing of county lines or the, creation of new counties, and does not apply to the location of. courthouses."]];

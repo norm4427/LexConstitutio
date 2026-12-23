@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/III-12"]=[["2630750","2006-03-20","Idaho Press Club, Inc. v. State Legislature","142 Idaho 640",6,1,8,"This is an appeal from a decision holding that Article III, § 12, of the Idaho Constitution does not apply to legislative committee meetings."]];

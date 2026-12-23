@@ -323,7 +323,7 @@ def mo():
     PACE[0] = 20.0   # the site asked for fewer requests (429) at one a second, and again after some 285 files at one in eight
     host = 'https://www.sos.mo.gov'
     top = get(host + '/adrules/csr/csr', os.path.join(RAW, 'mo', 'index.html'), REFRESH).decode('utf-8', 'replace')
-    rows, bad, seen = [], [], set()
+    rows, bad, seen, again = [], [], set(), 0
     for u, n, name in re.findall(r'<a[^>]*href="(?:https://www\.sos\.mo\.gov)?(/adrules/csr/current/(\d+)csr/\d+csr)"[^>]*>(.*?)</a>', top, re.S):
         if n in seen:
             continue
@@ -332,7 +332,11 @@ def mo():
         for f, label in dict((html.unescape(a), text(b)) for a, b in re.findall(
                 r'href="(?:(?:https?:)?//www\.sos\.mo\.gov)?(/[^"]*/current/[^"]*\.pdf)"(?:\s+aria-label="([^"]*)")?', t, re.I)).items():
             c = f.rsplit('/', 1)[1][:-4].lower()
-            d = get(host + urllib.parse.quote(f), os.path.join(RAW, 'mo', 'ch', c + '.pdf'), REFRESH)
+            q = os.path.join(RAW, 'mo', 'ch', c + '.pdf')
+            # all 1,650 files take nine hours at this pace, so a refresh asks again for those older than 25 days, at most 800 a run
+            old = REFRESH and again < 800 and os.path.exists(q) and time.time() - os.path.getmtime(q) > 25 * 86400
+            again += old
+            d = get(host + urllib.parse.quote(f), q, old)
             if not d or d[:4] != b'%PDF':
                 bad.append(f)
                 continue

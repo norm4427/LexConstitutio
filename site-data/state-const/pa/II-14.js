@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/II-14"]=[["4445871","2017-11-22","Scarnati, J.,et al, Aplts. v. Wolf, T.","173 A.3d 1110",6,7,7,"CONST. art. II, § 14 (providing that neither “House” shall adjourn for more than three days without the consent of the other)."]];

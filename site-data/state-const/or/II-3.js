@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/II-3"]=[["835750","2005-06-23","State v. Hirsch/Friend","338 Or. 622",2,1,10,"As noted earlier, Article II, section 3, of the Oregon Constitution of 1859 later disqualified felons from voting."]];

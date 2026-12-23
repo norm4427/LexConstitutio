@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["nz"]="0nz f,22a,3c,3j,3v,2a,3mubereka,2b3,2ca,2egwu,3l,3se,3ve b,2flr 2,2ibum,3h,2o,3ne 2,3rd 2,2p3,2rx,2ums,2w8,2yte";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["nz"]="0nz f,22a,3c,3j,3v,2a,3mubereka,2b3,2ca,2egwu,3l,3se,3ve b,2flr 3,2ibum,3h,2lr,2o,3ne 2,3rd 2,2p3,2rx,2s,2ums,2w8,2yte";

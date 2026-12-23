@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["al/I-19"]=[["3237431","1927-05-19","Holmes v. King","216 Ala. 412",1,1,6,"-Defining corruption of blood and forfeiture of estate, inhibited by section 19 of the Constitution, the court pointed out that this statute does not work a forfeiture of estate."]];

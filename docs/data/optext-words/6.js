@@ -1,1 +1,1 @@
-(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["6"]="06 1cx5";
+(window.OPTEXT_WORDS=window.OPTEXT_WORDS||{})["6"]="06 1hys";

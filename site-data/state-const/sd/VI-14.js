@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/VI-14"]=[["900429","1999-08-11","Cid v. South Dakota Department of Social Services","1999 S.D. 108",4,1,3,"1.Whether the termination and denial of certain welfare benefits by DSS to Medarda Cid due to her status as a resident alien violate Article VI, § 14 of the South Dakota Constitution."]];

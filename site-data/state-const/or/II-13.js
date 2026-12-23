@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/II-13"]=[["1170463","1953-04-29","Foeller v. Housing Authority of Portland","198 Or. 205",1,1,11,"“Upon the authority of the Cremer, Zurn, and White cases, we hold that the Amendatory Act does not violate section 13 of article II of the constitution."]];

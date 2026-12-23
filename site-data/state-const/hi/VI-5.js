@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/VI-5"]=[["871557","2012-05-11","Alohacare v. Department of Human Services, State of Hawaii.","127 Haw. 76",2,1,6,"Haw. Const. art. VI, § 5 provides: Section 5."]];

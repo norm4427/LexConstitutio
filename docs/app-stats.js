@@ -273,7 +273,7 @@
         <p class="st-note">Agreement here means voting on the same side of the disposition (both in the majority or both in dissent). The <i>Harvard Law Review</i> counts agreement as joining the same opinion, so its percentages run lower. Darker cells mean more agreement within this Term.</p>
 
         <div class="st-two">
-          <div><h2 class="section-h">I(C) Unanimity</h2><div class="st-scroll"><table class="st-table st-num"><thead><tr><th></th><th>Cases</th></tr></thead><tbody>
+          <div><h2 class="section-h">I(C) Unanimity</h2><div class="st-scroll"><table class="st-table st-num"><thead><tr><th>Decisions</th><th>Cases</th></tr></thead><tbody>
             <tr><td>Unanimous</td><td>${cnt(T.C[0], T.n)}</td></tr><tr><td>Unanimous, with a concurrence in the judgment</td><td>${cnt(T.C[1], T.n)}</td></tr><tr><td>With a dissent</td><td>${dr('dis', T.C[2], cnt(T.C[2], T.n))}</td></tr>
             <tr class="tot"><td>Without a dissent (first two rows together)</td><td>${dr('nodis', T.C[0] + T.C[1], cnt(T.C[0] + T.C[1], T.n))}</td></tr></tbody></table></div>
             <h2 class="section-h">Vote splits</h2><div class="st-scroll"><table class="st-table st-num"><thead><tr><th>Split</th><th>Cases</th></tr></thead><tbody>${splitOrder.map(([k, n]) => `<tr><td>${esc(k.replace('-', '–'))}</td><td>${dr('s:' + k, n, cnt(n, T.n))}</td></tr>`).join('')}</tbody></table></div></div>
@@ -293,7 +293,7 @@
         <h2 class="section-h">Institutionalism of the Term's decisions</h2>
         <div class="st-two"><div>
           <div class="st-scroll"><table class="st-table st-num"><thead><tr><th>Index (0–3)</th><th>Cases</th></tr></thead><tbody>${[3, 2, 1, 0].map(v => `<tr><td>${v}${v === 3 ? ' (no overruling, no law struck down, no dissent)' : v === 0 ? ' (overruled, struck down and divided)' : ''}</td><td>${dr('i:' + v, I.idx[v], cnt(I.idx[v], T.n))}</td></tr>`).join('')}</tbody></table></div></div>
-          <div><div class="st-scroll"><table class="st-table st-num"><thead><tr><th></th><th>Cases</th></tr></thead><tbody>
+          <div><div class="st-scroll"><table class="st-table st-num"><thead><tr><th>Decisions</th><th>Cases</th></tr></thead><tbody>
             <tr><td>Formally altered precedent</td><td>${dr('alt', I.overr)}</td></tr><tr><td>Declared an act of Congress unconstitutional</td><td>${dr('fed', I.fed)}</td></tr><tr><td>Declared a state law unconstitutional</td><td>${dr('state', I.state)}</td></tr><tr><td>Declared a local ordinance unconstitutional</td><td>${dr('local', I.local)}</td></tr></tbody></table></div></div></div>
         <p class="st-note">One point each for not altering precedent (SCDB <code>precedentAlteration</code>), not declaring a law unconstitutional (<code>declarationUncon</code>) and deciding without a dissent.</p>
 

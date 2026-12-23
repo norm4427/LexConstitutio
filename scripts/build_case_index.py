@@ -1,6 +1,6 @@
 """Builds the lookup behind the companion's "Cases" tab (the Supreme Court dictionary, docs/app-companion.js):
 
-  docs/data/caseindex.js         window.CASE_INDEX = {v, n: [[id, name, cit, year, vote, impact, has_summary], ...]}
+  docs/data/caseindex.js         window.CASE_INDEX = {v, n: [[id, name, cit, year, vote, impact, has_summary, U.S. cite when cit is an S. Ct. one], ...]}
                                  one light row for every decision on the site (no text), loaded when the tab opens
   docs/data/casesum/<decade>.js  window.CASESUM[id] = [[label, source, text], ...]  (loaded for the decade of a chosen case)
 
@@ -14,6 +14,7 @@ sentence end (about 550 characters) and labelled with that source:
                                   headnotes or summary), the 'Held:' part where there is one; only if long enough to say something
   Holding (AI-generated brief)    data/aibriefs, labelled as AI-generated, only as a last resort for the ruling
   Holding / Judgment              data/passages, the opinion's own sentences, ahead of an AI brief when nothing above has the ruling
+--splice keeps every summary already on the site and adds only the missing ones (for a run without the local caches).
 --patch refreshes only those last two from the files on the site.
 Wikipedia leads, CourtListener "opening of the opinion" and bare order texts are not used. The vote comes from the Supreme
 Court Database rows in data/stcases-*.js, or for newer cases from the opinion's lineup in data/votes.js. A case with none of these is listed with its citation and vote and says so.
@@ -125,7 +126,22 @@ def patch():
     print(dict(n))
 
 
+def us_cites(rows):
+    """an eighth value, the U.S. cite, for cases listed by their S. Ct. cite; and a cite for those listed with none"""
+    s = open('docs/data/scotus.js', encoding='utf-8').read()
+    C = {c['id']: c for c in json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))['cases']}
+    for r in rows:
+        c = C.get(r[0]) or {}
+        del r[7:]
+        r[2] = c.get('cit') or r[2]
+        if re.match(r'\d+ U\.S\. \d+$', c.get('citUS') or ''):
+            r.append(c['citUS'])
+        if c.get('sp'):      # another case on the same page, which its citation alone does not mean
+            r += [''] * (8 - len(r)) + [1]
+
+
 def write(by_dec, rows):
+    us_cites(rows)
     os.makedirs(OUT, exist_ok=True)
     for dec, d in sorted(by_dec.items()):
         if d:
@@ -223,6 +239,16 @@ def main():
             by_dec[y // 10 * 10][cid] = blocks
         cov['ruling' if ruled else ('partial' if blocks else 'none')] += 1
 
+    if '--splice' in sys.argv:      # without the local caches: the summaries already published stay; only cases with none get one
+        old = {}
+        for p in glob.glob(OUT + '/*.js'):
+            old.update(load_assign(p))
+        by_dec = collections.defaultdict(dict, {d: {i: b for i, b in v.items() if i not in old} for d, v in by_dec.items()})
+        print(sum(map(len, by_dec.values())), 'summaries added')
+        for r in rows:
+            if r[0] in old:
+                by_dec[r[3] // 10 * 10][r[0]] = old[r[0]]
+                r[6] = 1
     os.makedirs(OUT, exist_ok=True)
     for p in glob.glob(OUT + '/*.js'):
         os.remove(p)
@@ -234,4 +260,10 @@ def main():
 
 
 if __name__ == '__main__':
-    patch() if '--patch' in sys.argv else main()
+    if '--us' in sys.argv:            # only the cites (after us_cites.py)
+        t = open('docs/data/caseindex.js', encoding='utf-8').read()
+        ix = json.loads(t[t.index('=') + 1:].rstrip().rstrip(';'))
+        us_cites(ix['n'])
+        open('docs/data/caseindex.js', 'w', encoding='utf-8').write('window.CASE_INDEX=' + json.dumps(ix, ensure_ascii=False, separators=(',', ':')) + ';')
+    else:
+        patch() if '--patch' in sys.argv else main()

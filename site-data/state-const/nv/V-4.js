@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["nv/V-4"]=[["1299550","1959-01-05","Ingersoll v. Lamb","75 Nev. 1",1,1,0,"With reference to federal, state and district offices, section 4 of article V of the constitution provides: “The persons having the highest number of votes for the respective offices shall be declared elected.”"]];

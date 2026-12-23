@@ -112,7 +112,7 @@ a.stat-ref:hover { color: var(--accent); }
 /* the attestation and signatures after Article VII */
 .ac-closing .ac-note { font: 400 15px/1.7 var(--serif); color: var(--ink-2); margin: 0 0 12px; }
 .ac-signers { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px 24px; margin-top: 18px; }
-.ac-signer h4 { font: 600 11px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 6px; }
+.ac-signer h3 { font: 600 11px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 6px; }
 .ac-signer span { display: block; font: italic 400 15px/1.6 var(--serif); color: var(--ink); }
 .ac-signer em { display: block; font: 400 13px/1.5 var(--sans); font-style: normal; color: var(--ink-3); }
 .ac-signer.pres { grid-column: 1 / -1; }

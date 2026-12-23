@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/IV-11"]=[["1725531","1976-01-27","Bishop v. Wayne Circuit Judge","395 Mich. 672",2,1,0,"In quashing the subpoena, the Court of Appeals cited Const 1963, art 4, § 11, and Auditor General v Wayne Circuit Judge, 234 Mich 540; 208 NW 696 (1926)."]];

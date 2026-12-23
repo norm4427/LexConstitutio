@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tn/II-7"]=[["8334055","1921-09-15","Willis v. Mann Const. Co.","145 Tenn. 318",1,1,7,"A mere reference to a former act proposed to be repealed or amended by chapter number and year of passage is not a sufficient compliance Avith section 7 of article 2 of the Constitution."]];

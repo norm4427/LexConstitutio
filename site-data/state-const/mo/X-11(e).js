@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/X-11(e)"]=[["5240405","1986-02-18","Tannenbaum v. City of Richmond Heights","704 S.W.2d 225",1,1,0,"This limitation however, does not “apply to taxes levied for the purpose of paying any bonded debt.” Mo. Const, art. X, § 11(e)."]];

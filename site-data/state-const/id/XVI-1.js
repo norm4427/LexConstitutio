@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/XVI-1"]=[["5337554","1906-04-16","Noble v. Bragaw","12 Idaho 265",1,1,20,"(Sess. Laws 1905, p. 39.) Said act was evidently passed pursuant to the provisions of section 1 of article 16 of our state constitution."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/IV-14"]=[["8000032","1978-12-22","Advisory Opinion on Constitutionality of 1978 PA 426","403 Mich. 631",1,1,6,"These two words were added to clarify the method of computing a majority as provided in Const 1963, art 4, § 14."]];

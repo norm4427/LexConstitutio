@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/IV-6"]=[["1841302","2004-05-13","Panzer v. Doyle","2004 WI 52",3,1,17,"Wis. Const. art IV, § 6(b-c)."]];

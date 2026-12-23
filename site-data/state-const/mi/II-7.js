@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mi/II-7"]=[["1955973","1993-09-02","House Speaker v. Governor","443 Mich. 560",1,1,16,"• A board of state canvassers of four members shall be established by law. [Const 1963, art 2, § 7."]];

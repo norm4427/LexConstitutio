@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/I-31"]=[["10116074","2024-09-13","State ex rel. Brooks v. Evnen","317 Neb. 581",1,1,3,"The relators in these actions challenge the ballot initiative entitled “Protect the Right to Abortion” (the Initiative) that would add a new article I, § 31, to the Nebraska Constitution."]];

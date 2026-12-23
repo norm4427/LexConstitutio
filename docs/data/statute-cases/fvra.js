@@ -1,0 +1,1 @@
+window["STATUTE_CASES_fvra"]={"c":[["2016/15-1251","National Labor Relations Board v. SW General, Inc.","137 S. Ct. 929",2017,"A case in which the Court determined that the limitations on nominees to vacant positions serving in an acting capacity under the Federal Vacancies Reform Act apply equally to first assistants who take on the position…",10]],"o":[],"n":0};

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/VI-2"]=[["1801410","1983-02-23","Kel-Kan Inv. Corp. v. Village of Greenwood","428 So. 2d 401",1,1,1,"Municipalities are creatures of the Legislature and possess those powers granted to them by the state. La.Const. art. 6 § 2 and Bradford v. City of Shreveport, 305 So.2d 487 (La.1974).[3]"]];

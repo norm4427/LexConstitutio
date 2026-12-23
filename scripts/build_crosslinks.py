@@ -243,7 +243,7 @@ def main():
     D = load_js('site-data/articles/articles.js')
     arts = D['articles']
     art_by_id = {a['id']: a for a in arts}
-    by_cit = {c['cit']: c for c in cases if c.get('cit')}
+    by_cit = {c['cit']: c for c in cases if c.get('cit') and not c.get('sp')}
     by_dk = collections.defaultdict(list)
     for c in cases:
         if c.get('d'):

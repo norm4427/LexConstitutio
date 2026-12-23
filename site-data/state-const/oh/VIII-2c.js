@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["oh/VIII-2c"]=[["8385705","1960-03-30","State ex rel. Preston v. Ferguson","170 Ohio St. 450",2,1,0,"Respondent also contends that the expenditure of funds for prior acquisition of highway rights of way violates Section 2c of Article VIII of the Ohio Constitution, which provides in part as follows:"]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ks/XIII-8"]=[["7934249","1878-07-15","Pape v. Capitol Bank","20 Kan. 440",1,1,15,"It is claimed that this has no validity because of section 8 of article 13 of the constitution, which provides that—"]];

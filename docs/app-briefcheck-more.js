@@ -42,7 +42,7 @@
       const c = C.find(x => x.at >= end && x.at < stop); if (!c || !T().fragments(m[1]).length) return;
       const src = c.k === 'id' || c.of ? c.of : c;
       if (!src || c.k === 'us') return;   // U.S. Reports cites are checked in app-briefcheck.js
-      out.push({ q: norm(m[1]), c, src, pin: c.pin });
+      out.push({ q: norm(m[1]), c, src, pin: c.pin, sig: T().signal(text, m.index, c.end) });
     });
     return out;
   }
@@ -73,7 +73,8 @@
     const e = ((window.CIRCUIT_IX || {})[h.fy] || [])[h.ei]; if (!e) return null;
     const id = `${h.fy.split('-')[0]}/${(e.d || '').slice(0, 4)}/${e.i}`;
     await load('https://opinions.lexconstitutio.com/circuit/op/' + id + '.js');
-    return { name: e.n, href: '#/circuit/' + id + '?tab=opinion', d: (window.OPINIONS || {})['c/' + e.i] || null };
+    const d = (window.OPINIONS || {})['c/' + e.i] || null;
+    return { name: e.n, href: '#/circuit/' + id + '?tab=opinion', d, failed: !d };
   }
   async function usCase(src, I) {
     let e = src.page != null ? I.byCite.get(`${src.vol} U.S. ${src.page}`) : null;
@@ -81,7 +82,8 @@
     const ix = await window.LexCore.loadData('op-index', 'OPINION_INDEX').catch(() => null) || {}, id = e[0], file = id.replace('/', '_') + '.js';
     const f = (ix.ids || []).includes(id) ? 'data/op/' + file : (ix.r2 || []).includes(id) ? ix.base + file : '';
     if (f) await window.LexCore.loadScriptOnce(f).catch(() => null);
-    return { name: e[1], href: '#/case/' + id + '?tab=opinion', d: (window.OPINIONS || {})[id] || null };
+    const d = (window.OPINIONS || {})[id] || null;
+    return { name: e[1], href: '#/case/' + id + '?tab=opinion', d, failed: !!f && !d };
   }
   async function quoteRows(Q, I) {
     const rows = [];
@@ -93,7 +95,8 @@
       }
       const c = await (x.src.k === 'fed' ? fedCase(x.src) : usCase(x.src, I)).catch(() => null);
       if (!c) { rows.push({ x, r: { status: 'none' }, name: x.src.cite, href: '' }); continue; }
-      const r = c.d && c.d.ops && c.d.ops.length ? T().matchQuote(c.d, x.q) : { status: 'none' };
+      const r = c.d && c.d.ops && c.d.ops.length ? T().matchQuote(c.d, x.q, x.sig) : { status: c.failed ? 'failed' : 'none' };
+      r.label = T().mislabeled(r, x.sig);
       // the page is compared only when the opinion is paged like the cite
       const paged = r.page && x.src.page != null && +r.page >= x.src.page && +r.page < x.src.page + 400;
       if (!paged) r.page = null;
@@ -102,9 +105,9 @@
     }
     return rows;
   }
-  const say = ({ x, r }) => r.status === 'found' ? (r.off ? `<b class="bc-warn">Found on page ${esc(r.page)}, but cited at ${x.pin}.</b>` : `Found${r.note ? ' in footnote ' + esc(r.note) : r.page ? ' on page ' + esc(r.page) : ''}.${r.k && r.k !== 'majority' ? ` (in a ${esc(r.k)})` : ''}`)
+  const say = ({ x, r }) => r.status === 'found' ? (r.off ? `<b class="bc-warn">Found on page ${esc(r.page)}, but cited at ${x.pin}.</b>` : `Found${r.note ? ' in footnote ' + esc(r.note) : r.page ? ' on page ' + esc(r.page) : ''}${r.k && !r.label && T().partOf(r) ? `, in ${esc(T().partOf(r))}` : ''}.${r.label ? ` <b class="bc-warn">${esc(r.label)}</b>` : ''}`)
     : r.status === 'partial' ? `<b class="bc-warn">Only ${r.found} of ${r.of} parts match.</b> Check the wording between the ellipses or brackets.`
-      : r.status === 'missing' ? '<b class="bc-bad-t">Not found there.</b> The wording may differ, or it may come from another source.' : 'The text isn’t on this site, so check this one yourself.';
+      : r.status === 'missing' ? '<b class="bc-bad-t">Not found there.</b> The wording may differ, or it may come from another source.' : r.status === 'failed' ? '<b class="bc-warn">Not checked: the opinion didn’t load.</b> Check the brief again.' : 'The text isn’t on this site, so check this one yourself.';
 
   async function mount(el, text, I, ctx) {
     const C = cites(text), Q = quotes(text, C), U = T().uscCites(text), R = regs(text);
@@ -114,7 +117,7 @@
       q('#bm-q').innerHTML = `<h2 class="rc-h">Quotations from other sources</h2><p class="muted-line">Checking ${Q.length}…</p>`;
       quoteRows(Q, I).then(rows => {
         if (!ctx.alive()) return;
-        const bad = r => r.status === 'missing' || r.status === 'partial' || r.off, n = rows.filter(x => bad(x.r)).length;
+        const bad = r => r.status === 'missing' || r.status === 'partial' || r.off || r.label, n = rows.filter(x => bad(x.r)).length;
         q('#bm-q').innerHTML = `<h2 class="rc-h">Quotations from other sources</h2><p class="muted-line">Quotations followed by a court of appeals cite, the Constitution or “Id.” ${n ? `<b>${n}</b> need a look.` : 'No problems found.'}</p>
           <ul class="mini-list rc-un bc-list">${rows.map(w => `<li class="${bad(w.r) ? 'bc-bad' : ''}"><span class="t">“${cut(w.x.q)}”</span><div class="m">${w.href ? `<a href="${esc(w.href)}">${esc(w.name)}</a>` : esc(w.name)}${w.name === w.x.c.cite ? '' : ', ' + esc(w.x.c.k === 'id' ? 'cited as “' + w.x.c.cite + (/\.$/.test(w.x.c.cite) ? '”' : '.”') : w.x.c.cite + (/\.$/.test(w.x.c.cite) ? '' : '.'))}${w.name === w.x.c.cite ? '.' : ''} ${say(w)}</div></li>`).join('')}</ul>`;
       });

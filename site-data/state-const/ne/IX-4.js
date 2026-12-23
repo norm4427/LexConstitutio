@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ne/IX-4"]=[["5296874","2021-08-20","State ex rel. Peterson v. Shively","310 Neb. 1",4,1,8,"The Attorney General argues that election commissioners and their chief deputies are county officers and that article IX, § 4, of the Nebraska Constitution requires county officers to be elected."]];

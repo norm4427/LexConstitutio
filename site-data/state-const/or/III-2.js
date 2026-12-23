@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["or/III-2"]=[["1135539","1993-04-15","Gilliam County v. Department of Environmental Quality","316 Or. 99",1,1,5,"Article III, section 2, of the Oregon Constitution, provides:"]];

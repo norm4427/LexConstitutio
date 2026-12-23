@@ -1,4 +1,4 @@
-"""The parts of a case brief that can be copied from the opinion itself: docs/data/passages/<decade>.js, window.CASE_PASSAGES[<case id>].
+"""The parts of a case brief that can be copied from the opinion itself: docs/data/passages/<shard>.js (256, by the case id's hash), window.CASE_PASSAGES[<case id>].
 
 Why: a review of 269 briefs written by the local model (qwen3:8b) found an error in 182 (wrong outcome, invented dissent, reversed
 holding), and in a trial it also chose badly when it only had to pick sentences by number. So no model is used here. Every
@@ -304,22 +304,48 @@ def run(a):
     return ok, cs
 
 
+def name_authors(recs, S):
+    """The opinions' authors as plain names: 'Mr. Justice JuJlice' in a scan becomes the justice sitting that day."""
+    import build_opinion_authors as B
+    bench = B.seats()
+    for k, r in recs.items():
+        c = S.get(k) or {}
+        day = c.get('dec') or f"{c.get('y') or 0}-06-30"
+        for o in r.get('s', []):
+            o[0] = B.who(o[0], day, bench)[0] or o[0]
+        r['a'] = B.who(r.get('a') or '', day, bench)[0] or r.get('a') or ''
+
+
+def write(recs):
+    from build_case_shards import bucket       # the same 256 groups as the case pages' other small files
+    out = collections.defaultdict(dict)
+    for k in sorted(recs):
+        out[bucket(k)][k] = recs[k]
+    os.makedirs(OUT, exist_ok=True)
+    for f in glob.glob(f'{OUT}/*.js'):
+        os.remove(f)
+    for n, r in out.items():
+        with open(f'{OUT}/{n}.js', 'w', encoding='utf-8', newline='\n') as f:
+            f.write('window.CASE_PASSAGES=Object.assign(window.CASE_PASSAGES||{},' + json.dumps(r, ensure_ascii=False, separators=(',', ':')) + ');')
+    print(len(recs), 'cases ->', OUT)
+
+
 def main():
     a = sys.argv[1:]
+    if '--names' in a:                       # only the names, in the files already built
+        S = {c['id']: c for c in load_js('docs/data/scotus.js')['cases']}
+        recs = {}
+        for f in glob.glob(f'{OUT}/*.js'):
+            t = open(f, encoding='utf-8').read()
+            recs.update(json.loads(t[t.index('},') + 2:t.rindex(')')]))
+        name_authors(recs, S)
+        write(recs)
+        return
     ok, _ = run(a)
     if '--sample' not in a and '--ids' not in a:
         S = {c['id']: c for c in load_js('docs/data/scotus.js')['cases']}
-        dec = collections.defaultdict(dict)
-        for k, r in ok.items():
-            if k in S:
-                dec[str(int(S[k].get('y') or 0) // 10 * 10)][k] = r
-        os.makedirs(OUT, exist_ok=True)
-        for f in glob.glob(f'{OUT}/*.js'):
-            os.remove(f)
-        for d, recs in dec.items():
-            with open(f'{OUT}/{d}.js', 'w', encoding='utf-8', newline='\n') as f:
-                f.write('window.CASE_PASSAGES=Object.assign(window.CASE_PASSAGES||{},' + json.dumps(dict(sorted(recs.items())), ensure_ascii=False, separators=(',', ':')) + ');')
-        print(sum(map(len, dec.values())), 'cases ->', OUT)
+        name_authors(ok, S)
+        write({k: r for k, r in ok.items() if k in S})
     if '--sample' in a or '--ids' in a:
         for k, r in ok.items():
             print('\n##', k)

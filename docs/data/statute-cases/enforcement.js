@@ -1,0 +1,1 @@
+window["STATUTE_CASES_enforcement"]={"c":[["1850-1900/110us651","Ex parte Yarbrough","110 U.S. 651",1884,"",103],["1850-1900/106us629","United States v. Harris","106 U.S. 629",1883,"",51],["1850-1900/92us214","United States v. Reese","92 U.S. 214",1876,"",0]],"o":[],"n":0};

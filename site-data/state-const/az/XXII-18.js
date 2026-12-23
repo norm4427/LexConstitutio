@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XXII-18"]=[["1427128","1984-06-25","Laos v. Arnold","141 Ariz. 46",2,1,1,"In December, 1983, the State of Arizona, upon the relation of the attorney general, brought a petition in quo warranto alleging that Laos had violated Ariz. Const, art. 22, § 18."]];

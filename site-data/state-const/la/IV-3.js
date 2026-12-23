@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/IV-3"]=[["1709735","2007-10-01","Deculus v. Welborn","964 So. 2d 930",1,1,1,"[7] The term limitation for the office of governor is made by reference to time actually served, rather than the date of the election. La. Const. art. IV, § 3(A) provides, in pertinent part:"]];

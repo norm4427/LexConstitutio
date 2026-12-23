@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/VIII-1-g"]=[["2443519","1986-07-16","City of El Paso v. El Paso Community College District","729 S.W.2d 296",4,1,4,"Tex. Const.Ann. art. VIII, § 1-g. This amendment was adopted by the people of Texas in 1981."]];

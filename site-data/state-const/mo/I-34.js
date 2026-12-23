@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/I-34"]=[["5281132","2011-01-25","S.M. v. E.M.B.R.","332 S.W.3d 793",1,6,10,"When she did receive court documents, they were in English, the official language of Missouri. See Mo. Const, art. I, sec. 34."]];

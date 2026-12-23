@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["hi/II-2"]=[["870093","2013-05-21","State v. Pali.","129 Haw. 363",4,1,8,"Const. art. 2, § 2 (noting that a convicted felon cannot vote except upon the person’s final discharge); HRS § 378-2.5"]];

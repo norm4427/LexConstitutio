@@ -161,7 +161,7 @@
     const open = D && D.cases ? D.cases.filter(c => !done.has(c.id)).sort((a, b) => (a.argued || a.sched || '9').localeCompare(b.argued || b.sched || '9') || a.n.localeCompare(b.n)) : pending;
     return `<h2 id="pk">Your picks</h2>
       <p class="st-lead">Pick the winner and the vote in each pending case, then see how you do against the Court and against this site’s model. Your picks stay in this browser only: nothing is sent anywhere, and there is no account. You can change a pick until the Court decides.</p>
-      ${scored.length ? `<div class="st-scroll"><table class="st-table st-num pk-board"><thead><tr><th></th><th>Winner right</th><th>Exact vote right</th></tr></thead><tbody>
+      ${scored.length ? `<div class="st-scroll"><table class="st-table st-num pk-board"><thead><tr><th>Who</th><th>Winner right</th><th>Exact vote right</th></tr></thead><tbody>
         <tr class="tot"><td>You <div class="m">${fmt(scored.length)} decided ${scored.length === 1 ? 'case' : 'cases'}</div></td><td>${tot(x => x.r.mine[0])} of ${scored.length}</td><td>${tot(x => x.r.mine[1])} of ${scored.length}</td></tr>
         ${withModel.length ? `<tr><td>The model <div class="m">its forecast when you picked</div></td><td>${tot(x => x.r.model && x.r.model[0])} of ${withModel.length}</td><td>${tot(x => x.r.model && x.r.model[1])} of ${withModel.length}</td></tr>` : ''}
       </tbody></table></div>

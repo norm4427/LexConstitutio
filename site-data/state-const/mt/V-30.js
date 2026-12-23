@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mt/V-30"]=[["887019","2004-02-18","Wheat v. Brown","2004 MT 33",1,1,1,"BE IT FURTHER RESOLVED, that the Montana Districting and Apportionment Commission establish election dates for the Senate Districts consistent with Montana Constitution Article V, section 3; and"]];

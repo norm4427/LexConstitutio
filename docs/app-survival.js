@@ -67,7 +67,7 @@
         ${chart(S, end, sel)}
         <h2 class="st-sub">${esc(BYS.find(b => b[0] === by)[1])}: share ${esc(endLab)} within</h2>
         <p class="st-lead">Tick up to ${MAXSEL} rows to draw them. “Middle half” is the spread of how long the ${esc(endLab)} decisions had stood: a quarter fell sooner, a quarter later. A dash means no decision in the group has yet been followed that long.${by === 'doc' ? ' A case counts in a doctrine when a curated reading list, its Supreme Court Database issue code or a reviewed citation puts it there; AI topic tags alone don’t count.' : ''}</p>
-        <div class="st-scroll"><table class="st-table st-num sv-table"><thead><tr><th></th><th>${by === 'court' ? 'Court that decided it' : by === 'area' ? 'Subject area' : 'Doctrine'}</th><th>Decisions</th><th>${esc(ENDS.find(e => e[0] === end)[1])}</th>${A.m.map(x => `<th>${x[0]} years</th>`).join('')}<th>Middle half</th></tr></thead><tbody>
+        <div class="st-scroll"><table class="st-table st-num sv-table"><thead><tr><th><span class="vh">Draw on the chart</span></th><th>${by === 'court' ? 'Court that decided it' : by === 'area' ? 'Subject area' : 'Doctrine'}</th><th>Decisions</th><th>${esc(ENDS.find(e => e[0] === end)[1])}</th>${A.m.map(x => `<th>${x[0]} years</th>`).join('')}<th>Middle half</th></tr></thead><tbody>
           ${row(S, 'all', end, -1, '')}
           ${keys.map(k => row(S, k, end, sel.indexOf(k), toggle(k))).join('')}
         </tbody></table></div>

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["co/V-8"]=[["1396362","1971-11-15","Campbell v. State, Dept. of Rev., Div. of Motor Veh.","176 Colo. 202",1,1,10,"In considering whether chief field deputies were officers within the meaning of Colo. Const. art V, § 8, the court stated:"]];

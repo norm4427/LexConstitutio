@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/VI-31"]=[["1129404","1989-02-09","State v. White","160 Ariz. 24",1,1,13,"Ariz. Const, art. 6, § 31."]];

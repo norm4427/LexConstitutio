@@ -1,0 +1,623 @@
+# Searches that name an issue under a statute with notes of decisions by issue (data/notes_topics.json). Read by scripts/build_issue_index.py.
+# Issue line:  = section | start of the heading
+# Pattern:     ~ word groups, as in data/plain_topics.txt: every group must appear, in any order; / separates choices; * is any ending
+
+= 42/1983 | Under color
+~ color law
+~ under color
+~ state action* private*
+~ section/1983 private party/parties/person/actor*
+= 42/1983 | Who is
+~ 1983 person state/states
+~ state officials person*/persons 1983
+= 42/1983 | Cities
+~ municipal* liabil*
+~ monell
+~ sue city/cities/county/counties/municipality 1983
+~ city/county policy custom*
+= 42/1983 | Supervisors
+~ failure train*
+~ supervis* liabil* 1983
+= 42/1983 | Rights that
+~ enforc* 1983 statut*/spending/medicaid
+~ private right* 1983
+= 42/1983 | Absolute
+~ absolute immunity
+~ judicial immunity
+~ prosecut* immun*
+~ legislative immunity
+= 42/1983 | Suits that question
+~ heck humphrey
+~ heck bar*
+~ 1983 conviction*
+= 42/1983 | Exhausting
+~ exhaust* 1983
+= 42/1983 | Time limits
+~ 1983 limitations/accru*/deadline
+= 42/1983 | Damages
+~ 1983 damages/injunct*/remed*
+~ punitive damages 1983
+= 42/1983 | Federal courts
+~ younger abstention
+~ pullman abstention
+~ abstention
+= 42/1983 | Suits against States
+~ 1983 eleventh
+
+= 42/2000e-2 | Treating
+~ disparate treatment
+~ mcdonnell douglas
+~ employment/hiring discriminat* intent*
+= 42/2000e-2 | Mixed
+~ mixed motive*
+~ but-for employment/discriminat*
+= 42/2000e-2 | Practices
+~ disparate impact
+= 42/2000e-2 | Harassment
+~ hostile work* environment*
+~ sexual* harass*
+~ workplace harass*
+= 42/2000e-2 | The employer
+~ vicarious* employer*/supervisor*
+~ employer* liab* harass*/supervisor*
+= 42/2000e-2 | Retaliation
+~ retaliat* title/employ*/worker*/boss
+= 42/2000e-2 | Sex, pregnancy
+~ pregnan* discriminat*
+~ title/employment/workplace sexual orientation
+~ transgender/gay/lesbian employ*/worker*/fired
+= 42/2000e-2 | Religion
+~ religious accommodat* work*/employ*/title
+~ sabbath work*/employ*
+= 42/2000e-2 | Affirmative
+~ affirmative action employ*/hiring/workplace
+= 42/2000e-2 | Seniority
+~ seniority system*
+= 42/2000e-2 | Charges
+~ eeoc charge*/deadline*/filing
+~ title vii exhaust*/deadline*/timely/timeliness
+= 42/2000e-2 | Pay
+~ pay discriminat*
+~ unequal pay
+= 42/2000e-2 | Remedies
+~ back pay title/discriminat*
+~ backpay title/discriminat*
+= 42/2000e-2 | Who is covered
+~ title vii employer*/employee* cover*/definition
+
+= 28/2254 | When a state
+~ aedpa deference
+~ unreasonable application
+~ clearly established federal
+= 28/2254 | Exhausting
+~ habeas exhaust*
+~ exhaust* state remed*
+= 28/2254 | Procedural
+~ procedural* default*
+~ cause prejudice
+= 28/2254 | Actual
+~ actual innocence
+= 28/2254 | State findings
+~ habeas evidentiary/evidence hearing*/new
+= 28/2254 | Second
+~ successive petition*/habeas
+= 28/2254 | The one-year
+~ aedpa/habeas deadline/limitations/toll*
+= 28/2254 | New rules
+~ teague
+~ retroactiv* habeas/criminal/collateral
+= 28/2254 | Harmless
+~ habeas harmless
+~ brecht
+= 28/2254 | “In custody
+~ habeas custody
+= 28/2254 | Appeals
+~ certificate* appealab*
+
+= 52/10301 | Vote dilution
+~ vote* dilut*
+~ gingles
+~ racially polarized
+= 52/10301 | The totality
+~ voting totality
+~ section voting results test
+= 52/10301 | Racial
+~ racial gerrymander*
+= 52/10301 | Multimember
+~ multimember district*
+~ at-large election*/district*
+= 52/10301 | Preclearance
+~ preclearance
+
+= 5/706 | Arbitrary
+~ arbitrary capricious
+~ hard look
+= 5/706 | Changes
+~ agency chang* policy/position*
+~ change-in-position
+= 5/706 | Questions
+~ chevron/deference agenc*
+~ deference agenc*
+~ auer deference
+~ skidmore
+= 5/706 | Substantial
+~ substantial evidence
+= 5/706 | Who may sue
+~ zone interest*
+~ apa standing
+= 5/706 | Final agency
+~ final agency action
+~ ripeness agenc*/regulation*
+= 5/706 | Action committed
+~ committed agency discretion
+= 5/706 | Agency action withheld
+~ agency unreasonabl* delay*
+~ agency action withheld
+~ agency failure act
+= 5/706 | Notice
+~ notice comment*
+~ interpretive/legislative rule*
+= 5/706 | Vacating
+~ vacatur
+~ remand without vacat*
+~ vacat* agency/rule/regulation
+
+= 15/1 | Agreement
+~ antitrust conspirac*/agreement*
+~ conscious parallel*
+= 15/1 | The rule of reason
+~ rule reason
+~ per se antitrust/illegal*/rule
+= 15/1 | Price
+~ price fixing
+~ pricefixing
+= 15/1 | Resale
+~ resale price*
+~ vertical restraint*
+= 15/1 | Tying
+~ tying arrangement*/antitrust/product*
+= 15/1 | Boycotts
+~ group boycott*
+~ refus* deal antitrust
+~ refusal* deal
+= 15/1 | Dividing
+~ market* division/allocat*/divid*
+~ joint venture* antitrust
+= 15/1 | Monopoly
+~ monopol*
+= 15/1 | State action
+~ antitrust state action/immunity
+~ parker brown immunity
+= 15/1 | Petitioning
+~ noerr pennington/immunity
+~ noerr-pennington
+= 15/1 | Labor
+~ antitrust labor/union*
+= 15/1 | Insurance
+~ antitrust insurance/sports/baseball/ncaa/football
+= 15/1 | Who may sue
+~ antitrust injury/standing
+~ indirect purchaser*
+~ treble damages antitrust
+
+= 29/158 | Interference
+~ interfer* union*/organiz*/nlra
+~ concerted activit*
+= 29/158 | Discrimination
+~ union* discriminat*/fired/retaliat* membership/member*/organiz*
+= 29/158 | Lockouts
+~ lockout*
+~ striker* replace*/replacement*
+~ right strike
+= 29/158 | The duty
+~ duty bargain
+~ good-faith bargain*
+~ bargain* good faith
+~ refus* bargain*
+= 29/158 | Mandatory
+~ mandatory subject*
+~ subject* bargaining
+= 29/158 | Majority
+~ bargaining order*
+~ authorization card*
+= 29/158 | Union restraint
+~ union fine*/discipline
+= 29/158 | Secondary
+~ secondary boycott*/picket*
+~ picketing labor/union*
+= 29/158 | Union security
+~ union security
+~ agency fee* union*
+~ union dues
+~ agency shop
+= 29/158 | Jurisdictional
+~ featherbedding
+~ jurisdictional dispute* union*/work
+= 29/158 | Preemption
+~ nlra/labor preempt*
+~ garmon
+= 29/158 | The Board
+~ nlrb/board remed*/reinstatement/backpay
+
+= 29/1132 | Preemption
+~ erisa preempt*
+= 29/1132 | Claims for
+~ erisa benefit*/claim* denial*/denied/review
+~ denial benefits erisa/plan
+= 29/1132 | Equitable
+~ erisa equitable
+~ appropriate equitable relief
+= 29/1132 | Fiduciary
+~ erisa fiduciar*
+~ 401k/retirement/pension fee*/imprudent/fiduciar*
+= 29/1132 | Prohibited
+~ prohibited transaction*
+= 29/1132 | Who may sue
+~ erisa standing/participant*/beneficiar*
+= 29/1132 | Retaliation
+~ erisa retaliat*/interfer*
+= 29/1132 | Vesting
+~ pension/benefit*/erisa vest*
+= 29/1132 | Spouses
+~ erisa spous*/divorce/alienation/creditor*
+~ qualified domestic relations
+= 29/1132 | Which plans
+~ church plan*
+~ erisa plan* cover*/definition
+= 29/1132 | Terminating
+~ multiemployer withdrawal/plan*
+~ withdrawal liability
+
+= 18/1341 | A scheme
+~ scheme defraud
+~ mail/wire fraud intent/materiality
+~ mail fraud
+~ wire fraud
+= 18/1341 | Money
+~ fraud property right*/interest*
+~ money property fraud
+~ fraudulent inducement criminal/wire/mail
+= 18/1341 | Honest
+~ honest* services
+= 18/1341 | RICO
+~ rico mail/wire/fraud/relian*/caus*
+~ civil rico
+
+= 28/2680 | Discretionary
+~ discretionary function*
+= 28/2680 | Service
+~ feres
+~ military/soldier*/servicemember*/veteran* sue/tort*/malpractice government/army/military/navy
+= 28/2680 | Property
+~ customs detention/seized property
+~ postal service sue/lost/mail tort*/claim*/negligen*
+= 28/2680 | Intentional
+~ ftca/tort intentional/assault/battery government/federal/ftca
+~ law enforcement proviso
+= 28/2680 | Employees
+~ ftca/government independent contractor*
+~ ftca scope employment
+= 28/2680 | State law
+~ ftca state/punitive/private
+~ sue federal government negligen*/tort*
+~ federal tort claims
+= 28/2680 | Claims, deadlines
+~ ftca exhaust*/deadline*/administrative/limitations/toll*
+= 28/2680 | The judgment
+~ judgment bar
+~ westfall act
+= 28/2680 | Claims arising
+~ ftca foreign/abroad
+
+= 18/924 | Using
+~ use*/using/carry*/brandish* firearm/gun crime/drug/offense/trafficking
+~ 924c use*/using/carry*
+~ furtherance drug firearm*/gun*
+= 18/924 | Stacked
+~ consecutive sentence* gun*/firearm*/924c
+~ 924c stack*/consecutive
+= 18/924 | Crimes of violence
+~ crime violence
+~ crimes violence
+= 18/924 | Violent
+~ violent felon*
+~ armed career criminal
+~ residual clause
+~ acca
+= 18/924 | Burglary
+~ categorical approach
+~ generic burglary
+~ modified categorical
+= 18/924 | Serious
+~ serious drug offense*
+= 18/924 | Different
+~ occasions different
+~ different occasions
+= 18/924 | What the jury
+~ mandatory minimum* jury/apprendi/element*
+~ sentencing factor*
+
+= 9/2 | State law
+~ arbitration preempt*
+~ faa preempt*
+~ arbitration unconscionab*
+~ arbitration state law/laws
+= 9/2 | Class
+~ class arbitration*
+~ class action waiver*
+~ arbitration class
+~ collective action waiver*
+= 9/2 | Who decides
+~ arbitrab*
+~ delegation arbitrat*
+= 9/2 | Claims under
+~ arbitrat* statutory/antitrust/securities/discrimination claim*
+= 9/2 | Workers
+~ arbitration employ*/worker*/drivers/transportation
+= 9/2 | Review
+~ vacat* arbitrat*
+~ arbitrat* award*
+~ manifest disregard
+= 9/2 | Stays
+~ compel* arbitrat*
+~ stay* arbitrat*
+~ waiv* arbitrat*
+~ arbitration agreement*/clause*
+
+= 15/78j | Scienter
+~ scienter
+~ strong inference
+= 15/78j | Material
+~ material* omission*/misstatement*/misrepresentation*
+~ securities material*
+~ total mix
+= 15/78j | Reliance
+~ fraud on market
+~ fraud-on-the-market
+~ securities relian*
+~ price impact
+= 15/78j | Loss
+~ loss causation
+= 15/78j | Who can
+~ aiding abetting securities
+~ scheme liability
+~ secondary liability securities
+= 15/78j | Insider
+~ insider trad*
+~ tippee*
+~ misappropriation theory
+= 15/78j | In connection
+~ purchase sale securit*
+~ connection purchase sale
+= 15/78j | Foreign
+~ securities extraterritorial*/foreign
+= 15/78j | Time
+~ securities limitations/repose
+
+= 42/1988 | Prevailing parties
+~ prevailing party/parties/plaintiff*
+~ catalyst theory
+= 42/1988 | Calculating
+~ lodestar
+~ reasonable attorney* fee*
+~ contingen* attorney* fee*
+~ attorney* fee* calculat*/enhance*/rate*/hourly
+= 42/1988 | Prevailing defendants
+~ prevailing defendant*
+~ frivolous suit*/lawsuit*/claim* fee*
+= 42/1988 | Settlements
+~ offer* judgment
+~ attorney* fee* settle*
+= 42/1988 | Costs
+~ expert fee*
+~ expert witness fee*
+= 42/1988 | States
+~ attorney* fee* state/states/judge*
+
+= 29/207 | Hours
+~ hours worked
+~ donning doffing
+~ portal portal
+~ portal-to-portal
+~ waiting/travel time pay/compensable/overtime/wage*
+~ compensable time/work
+= 29/207 | The regular
+~ regular rate
+~ overtime
+= 29/207 | White-collar
+~ overtime exempt*/salary/salaried/executive*/administrative/professional
+~ outside sales*
+~ white-collar exempt*
+= 29/207 | Other
+~ flsa exempt*
+~ overtime agricultur*/farm*/retail/seamen/dealership*
+= 29/207 | Who is
+~ flsa employee*/employer*/contractor*/intern*/trainee*
+~ economic realit*
+~ joint employer*
+~ unpaid intern*
+= 29/207 | State
+~ compensatory time
+~ overtime/flsa/wage* state/states/city/public
+= 29/207 | Suits
+~ flsa collective/retaliat*/willful*/damages/waiv*/settle*
+~ collective action* wage*/overtime/flsa
+~ liquidated damages wage*/flsa/overtime
+
+= 28/1331 | The well-pleaded
+~ well-pleaded complaint
+~ well pleaded complaint
+~ arising under jurisdiction
+~ federal question jurisdiction
+= 28/1331 | State-law claims
+~ embedded federal/issue*
+~ state law claim* federal issue*
+~ grable
+= 28/1331 | Complete preemption
+~ complete preempt*
+= 28/1331 | Supplemental
+~ supplemental jurisdiction
+~ pendent jurisdiction/claim*/party
+= 28/1331 | Exclusive
+~ exclusive/concurrent jurisdiction federal/state
+
+= 28/1332 | Complete diversity
+~ complete diversity
+~ diversity jurisdiction
+~ diversity citizenship
+= 28/1332 | Corporations
+~ corporat* citizenship
+~ principal place business
+~ nerve center
+= 28/1332 | Partnerships
+~ citizenship partnership*/llc/union*/trust*
+= 28/1332 | The amount
+~ amount controversy
+= 28/1332 | Class actions
+~ cafa
+~ class action fairness
+= 28/1332 | Family
+~ domestic relations exception
+~ probate exception
+= 28/1332 | State law
+~ erie doctrine
+~ erie railroad doctrine
+~ state law diversity
+~ federal common law erie
+= 28/1332 | Citizenship
+~ diversity domicile
+
+= 28/1257 | Adequate
+~ adequate independent state
+~ independent state ground*
+= 28/1257 | Procedural
+~ state procedural rule* adequa*/bar*
+= 28/1257 | Final
+~ final judgment* state court*
+= 28/1257 | Issues
+~ not raised below
+~ pressed passed upon
+= 28/1257 | Lower
+~ rooker feldman
+~ rooker-feldman
+= 28/1257 | Federal review
+~ supreme court review state court*
+
+= 28/1291 | What is a
+~ final decision* appeal*
+~ final judgment rule
+~ appealable order*
+= 28/1291 | Collateral
+~ collateral order*
+= 28/1291 | Immunity
+~ immunity interlocutory/appeal*
+= 28/1291 | Several
+~ rule/54(b) partial judgment
+= 28/1291 | Injunctions
+~ interlocutory appeal*
+~ writ mandamus appeal*
+
+= 5/552 | Which records
+~ foia agency/records/definition
+~ freedom information act
+~ agency records
+= 5/552 | National security
+~ foia classified/security/intelligence
+~ foia exemption 1
+= 5/552 | Records other
+~ foia exemption 3
+= 5/552 | Business
+~ foia exemption 4
+~ foia trade/confidential/business/commercial
+= 5/552 | Internal
+~ foia exemption 5
+~ deliberative process
+~ foia privilege*/predecisional/memo*
+= 5/552 | Personnel
+~ foia exemption 6
+~ foia privacy/personnel
+= 5/552 | Law enforcement
+~ foia exemption 7
+~ foia law enforcement/police/fbi/informant*
+= 5/552 | Requests
+~ foia request*/fees/burden/lawsuit/sue
+
+= 42/12112 | What counts
+~ ada disability definition/defined
+~ major life activit*
+= 42/12112 | Reasonable
+~ reasonable accommodation* disab*/ada/work*/employ*
+~ undue hardship disab*/ada
+= 42/12112 | Safety
+~ direct threat
+= 42/12112 | Proving
+~ disability discriminat*
+~ fired disab*/illness
+= 42/12112 | Public services
+~ disab* prison*/institution*/city/government/courthouse
+~ olmstead
+= 42/12112 | Businesses
+~ public accommodation* ada/disab*
+= 42/12112 | Schools
+~ disab* student*/school*
+~ special education
+= 42/12112 | States
+~ ada states/state immunity/eleventh
+= 42/12112 | Remedies
+~ ada damages/remed*
+
+= 35/101 | What can
+~ patent* eligib*
+~ abstract idea*
+~ patent* software/gene/genes/dna/algorithm*/nature
+= 35/101 | Obviousness
+~ patent obvious*
+~ nonobvious*
+~ obviousness
+= 35/101 | Novelty
+~ patent novelty/prior/anticipat*
+~ on-sale bar
+~ on sale bar
+~ public use patent
+= 35/101 | Describing
+~ patent definite*/indefinite*/enablement
+= 35/101 | Reading
+~ claim construction
+= 35/101 | Equivalents
+~ doctrine equivalents
+~ prosecution history estoppel
+= 35/101 | Sales
+~ patent exhaustion/licens*/misuse/royalt*
+~ first sale patent
+= 35/101 | Helping
+~ induced infringement
+~ contributory infringement
+= 35/101 | Challenging
+~ inter partes
+~ patent valid*/invalid*
+= 35/101 | Reissued
+~ reissue* patent*
+= 35/101 | Remedies
+~ patent damages/injunction*/profits/willful
+
+= 28a/Civil-23 | Common
+~ class certification
+~ commonality
+~ predominance class/common/rule
+= 28a/Civil-23 | Notice
+~ class action* notice/opt/absent/bound
+= 28a/Civil-23 | Settlement
+~ class settle*
+~ class action* settle*
+= 28a/Civil-23 | Injunctions
+~ class-wide injunct*/relief
+~ class action* injunct*
+= 28a/Civil-23 | Mootness
+~ class action* moot*/standing
+= 28a/Civil-23 | Time
+~ class action* toll*/limitations/deadline
+~ american pipe
+= 28a/Civil-23 | Appeals
+~ class certification appeal*
+= 28a/Civil-23 | State
+~ class action* state/removal

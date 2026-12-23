@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ok/V-20"]=[["2331477","2011-10-25","Thompson v. STATE EX REL. BD. OF TRUSTEES OF OKL. PUB. EMP. RETIR. SYS.","2011 OK 89",1,1,3,"A vacancy created by the suspension of a member of the State Legislature shall be filled as provided in Section 20 of Article V of the Oklahoma Constitution."]];

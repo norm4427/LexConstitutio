@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/III-51-f"]=[["1736670","1951-01-31","City of Fort Worth v. Howerton","149 Tex. 614",1,1,3,"This suit involves Section 51-e and Section 51-f of Article 3 of the Constitution of Texas, adopted in 1944, and Article 6243-i passed by the Legislature in 1949."]];

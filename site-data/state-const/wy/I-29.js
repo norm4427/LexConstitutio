@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wy/I-29"]=[["1195422","1977-08-12","Arp v. State Highway Commission","567 P.2d 736",2,5,3,"Section 29, Article I, Wyoming Constitution: \"No distinction shall ever be made by law between resident aliens and citizens as to the possession, taxation, enjoyment and descent of property.\""]];

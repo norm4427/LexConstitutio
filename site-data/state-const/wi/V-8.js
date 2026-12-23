@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wi/V-8"]=[["4233996","1942-12-21","State Ex Rel. Martin v. Heil","242 Wis. 41",1,1,6,"The provisions of sec. 8 of art. V of the constitution bear importantly upon the construction of sec. 7."]];

@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["az/XVIII-4"]=[["9433055","2023-10-16","Torres v. Jai Dining Services","",1,1,0,"Id. at 608; see also Ariz. Const. art. 18, § 4 (forever abrogating the “common law doctrine of fellow"],["2619141","1961-10-11","Feffer v. Bowman","90 Ariz. 48",1,1,4,"Ariz.Const. art. 18, § 4."]];

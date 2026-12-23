@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ks/V-7"]=[["7955733","1924-07-10","Jamison v. Flanner","116 Kan. 624",1,1,3,"It was said (p. 23), after quoting article 5, § 7, of the constitution of 1851: “The new constitution differs from the old in few points more widely than upon this of the pardoning power."]];

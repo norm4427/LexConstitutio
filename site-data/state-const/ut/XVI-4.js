@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ut/XVI-4"]=[["4441606","2017-11-07","Ryan Harvey, Rocks Off, Inc. v. Ute Indian Tribe of the Uintah","2017 UT 75",2,1,5,"¶74 Finally, we address Harvey’s claim for blacklisting under Utah Constitution article XII, section 19 and article XVI, section 4."]];

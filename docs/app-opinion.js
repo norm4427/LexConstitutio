@@ -5,7 +5,8 @@
    app.js calls LC_OPINION.show(panel, case, ctx) when the tab opens. */
 (function () {
   const KIND = { majority: 'Opinion of the Court', plurality: 'Plurality opinion', concurrence: 'Concurring opinion', dissent: 'Dissenting opinion',
-    part: 'Concurring in part, dissenting in part', percuriam: 'Per curiam', other: 'Opinion' };
+    part: 'Concurring in part, dissenting in part', percuriam: 'Per curiam', other: 'Opinion',
+    ruling: 'Order of the Court', statement: 'Statement', chambers: 'Opinion in chambers' };   // the last three: app-rulings.js
   const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth',
     'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third',
     'Twenty-fourth', 'Twenty-fifth', 'Twenty-sixth', 'Twenty-seventh'];
@@ -28,6 +29,8 @@
     a = a.split(/,? with whom|,? joined by| delivered |, dissenting|, concurring/i)[0].replace(/[,.:;\s]+$/, '');
     return a.length > 70 ? a.slice(0, 67) + '…' : a;
   }
+
+  const byline = o => o.who || shortAuthor(o.a);   // who: the justice's name put right (data/op-who, build_opinion_authors.py)
 
   async function opinionData(id, ctx) {
     const ix = window.OPINION_INDEX || {};
@@ -99,11 +102,12 @@
   }
 
   function Reader(panel, c, d, ctx) {
+    if (ctx.cases && window.lcMainCites) lcMainCites(d, ctx.cases, ctx.caseById);
     const caseOf = id => ctx.caseById(id);
     const artById = (() => { let m = null; return id => { if (!m) m = new Map((ctx.articles || []).map(a => [a.id, a])); return m.get(id); }; })();
     const hashFor = ctx.hashFor;
     const year = x => (x && ((x.dec || '').slice(0, 4) || x.y || x.t)) || '';
-    const statutes = () => (window.STATUTES && window.STATUTES.statutes) || [];
+    const statutes = () => (window.STATUTE_REFS && window.STATUTE_REFS.statutes) || [];
     const statName = id => { const s = statutes().find(x => x.id === id); return s ? s.n : 'Statute'; };
 
     function href(t, g) {
@@ -191,19 +195,19 @@
     let sz = size;
     const count = authorities().length;
     // each opinion (majority, concurrences, dissents) is its own view, chosen by ?op=N in the hash so Back works
-    const opHref = i => `#/case/${c.id}?tab=opinion${i ? '&op=' + i : ''}`;
+    const opHref = i => ctx.base ? ctx.base + (i ? '?op=' + i : '') : `#/case/${c.id}?tab=opinion${i ? '&op=' + i : ''}`;
     let cur = match ? match.oi : Number(hp.get('op'));
     if (!Number.isInteger(cur) || cur < 0 || cur >= d.ops.length) cur = 0;
     panel.innerHTML = `<div class="op-reader" style="--op-size:${SIZES[sz]}px">
       ${problem ? `<p class="muted-line" role="status">${esc(problem)} No passage highlighted.</p>` : ''}
       <div class="op-bar">
-        <div class="op-toc" role="navigation" aria-label="Opinions">${d.ops.map((o, i) => `<a href="${opHref(i)}" data-scroll-top class="${i === cur ? 'on' : ''}"${i === cur ? ' aria-current="page"' : ''}>${esc(KIND[o.k] || 'Opinion')}${i || o.k !== 'majority' ? ` <span>${esc(shortAuthor(o.a))}</span>` : ''}</a>`).join('')}</div>
+        <div class="op-toc" role="navigation" aria-label="Opinions">${d.ops.map((o, i) => `<a href="${opHref(i)}" data-scroll-top class="${i === cur ? 'on' : ''}"${i === cur ? ' aria-current="page"' : ''}>${esc(KIND[o.k] || 'Opinion')}${i || o.k !== 'majority' ? ` <span>${esc(byline(o))}</span>` : ''}</a>`).join('')}</div>
         <div class="op-tools">${ctx.toaHref ? `<a class="op-toa-link" href="${esc(ctx.toaHref)}">Table of authorities</a>` : `<button type="button" data-act="toa" aria-expanded="false">Table of authorities (${count})</button>`}
           <span class="op-size"><button type="button" data-act="dn" aria-label="Smaller text">A−</button><button type="button" data-act="up" aria-label="Larger text">A+</button></span>${window.LexFocus ? LexFocus.button() : ''}</div>
       </div>
       <div class="op-toa" hidden>${toaHtml() || '<p class="muted-line">No linked authorities.</p>'}</div>
       <div class="op-text">${d.ops.map((o, oi) => `<section class="op-sec" id="op${oi}"${oi === cur ? '' : ' hidden'}>
-        <h3>${o.p.slice(0, 2).flatMap((p, i) => lead(o, i) ? p[1].map(star) : []).join('')}${esc(KIND[o.k] || 'Opinion')}${o.a ? `<span>${esc(shortAuthor(o.a))}</span>` : ''}</h3>
+        <h3>${o.p.slice(0, 2).flatMap((p, i) => lead(o, i) ? p[1].map(star) : []).join('')}${esc(KIND[o.k] || 'Opinion')}${o.a ? `<span>${esc(byline(o))}</span>` : ''}</h3>
         ${o.p.map((p, pi) => lead(o, pi) ? '' : `<p id="op${oi}-p${pi}"${p[5] ? ' class="op-bq"' : ''}>${paraHtml(p, oi, true)}</p>`).join('')}
         ${o.fn.length ? `<details class="op-notes"><summary>Footnotes (${o.fn.length})</summary>${o.fn.map((f, fi) => `<div class="op-note" id="op${oi}-n${fi}"><b>${esc(f[0])}</b> ${f[1].map(q => `<span>${paraHtml(q, oi, false)}</span>`).join(' ')}</div>`).join('')}</details>` : ''}
       </section>`).join('')}</div>
@@ -211,28 +215,22 @@
     </div>`;
     const root = panel.querySelector('.op-reader');
     linkMoreAuthorities(root, ctx);
-    // "cited at this page": the pages later Supreme Court decisions pin-cite most (data/key-passages, build_key_passages.py)
+    // the pages and passages later decisions cite most (data/key-passages, build_key_passages.py)
     const dec = Math.floor((parseInt(String(c.y || '').slice(0, 4), 10) || 0) / 10) * 10;
     if (dec && ctx.loadScriptOnce && /^(\d{4}(-\d{4})?|scdb)\//.test(c.id || '')) ctx.loadScriptOnce(`data/key-passages/${dec}.js`).catch(() => {}).then(() => {
       const k = (window.KEY_PASSAGES || {})[c.id];
       if (!k || !root.isConnected) return;
       // the most-cited pages and passages box (app-flags.js) sits just above the text, closed so the opinion starts near the top
       if (window.LexFlags && LexFlags.keyPassagesEl && !document.getElementById('case-keyp')) root.insertBefore(LexFlags.keyPassagesEl(c, k), root.querySelector('.rev-wrap') || root.querySelector('.op-text'));
-      if (!k.g || !k.g.length) return;
-      const by = new Map(k.g.map(([p, n]) => [String(p), n]));
-      root.querySelectorAll('.op-text .op-pg').forEach(el => {
-        const n = by.get(el.dataset.pg);
-        if (!n || el.closest('.op-notes') || el.nextElementSibling?.classList.contains('op-pgcit')) return;
-        el.insertAdjacentHTML('afterend', `<span class="op-pgcit" title="${n} later Supreme Court decision${n === 1 ? '' : 's'} pin-cite page ${esc(el.dataset.pg)}">cited ${n}×</span>`);
-      });
     });
+    pageCites(root, c);
     // Keep the opinion and author visible below the site's sticky header after a passage jump.
     const headerHeight = document.querySelector('.topbar')?.offsetHeight || 0;
     root.style.setProperty('--op-header', headerHeight + 'px');
     if (window.LexFocus) {
       const op = d.ops[cur] || {}, back = window.lcRoute();
       LexFocus.attach(root.querySelector('.lf-btn'), { target: root, doc: 'case:' + c.id, chLabel: c.n || d.cite, title: c.n || d.cite,
-        cite: [c.n, d.cite].filter(Boolean).join(', ') + (op.a ? ` (${shortAuthor(op.a)})` : ''), href: () => back });
+        cite: [c.n, d.cite].filter(Boolean).join(', ') + (op.a ? ` (${byline(op)})` : ''), href: () => back });
     }
 
     // ------------- page links (?pg=N in the hash) and quoting with a citation
@@ -491,6 +489,41 @@
     /\b(\d{1,4})\s*F\.\s*(2d|3d|4th)?\s*(\d{1,5})\b/.source
   ].join('|'), 'g');
 
+  /* "cited 4×" beside a page number: the later Supreme Court opinions that cite that page, each with the sentence it cites the page
+     for (site-data/page-cites, scripts/build_page_citator.py). Opens under the paragraph. */
+  const PC_WHO = { m: 'Opinion of the Court', c: 'Concurrence', d: 'Dissent', x: 'Concurring or dissenting in part' };
+  function pageShard(id) { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 65521; return h % 512; }   // same sum as shard() there
+  function pageCites(root, c) {
+    const C = window.LexCore, n = pageShard(c.id || '');
+    if (!C || !C.bulkUrl) return;
+    C.loadScriptOnce(C.bulkUrl(`page-cites/${n}.js`)).then(() => {
+      const P = ((window.PAGE_CITES || {})[n] || {})[c.id];
+      if (!P || !root.isConnected) return;
+      root.querySelectorAll('.op-text .op-pg').forEach(el => {
+        const pg = el.dataset.pg, r = P[pg];
+        if (!r || el.closest('.op-notes') || el.nextElementSibling?.classList.contains('op-pgcit')) return;
+        el.insertAdjacentHTML('afterend', `<button type="button" class="op-pgcit" data-pc="${esc(pg)}" aria-expanded="false" title="${r[0]} later Supreme Court decision${r[0] === 1 ? ' cites' : 's cite'} page ${esc(pg)}">cited ${r[0]}×</button>`);
+      });
+      root.addEventListener('click', e => {
+        const b = e.target.closest('[data-pc]');
+        if (!b) return;
+        const at = b.closest('p, h3'), old = root.querySelector('.op-pgbox'), mine = old && old.dataset.for === b.dataset.pc;
+        if (old) { old.remove(); root.querySelectorAll('[data-pc][aria-expanded="true"]').forEach(x => x.setAttribute('aria-expanded', 'false')); }
+        if (mine) return;
+        const r = P[b.dataset.pc], box = document.createElement('aside');
+        box.className = 'op-pgbox'; box.dataset.for = b.dataset.pc; b.setAttribute('aria-expanded', 'true');
+        box.innerHTML = '<p class="m">Loading…</p>'; at.after(box);
+        C.caseNames().then(S => {
+          const by = new Map(S.cases.map(x => [x.id, x]));
+          box.innerHTML = `<div class="op-pgh"><b>Later decisions citing page ${esc(b.dataset.pc)}</b> <span class="m">${r[0]}</span><button type="button" class="linkish" data-pcx>Close</button></div>
+            <ul>${r[1].map(([id, k, s, p]) => { const x = by.get(id); return x ? `<li><a href="#/case/${esc(id)}${p ? `?tab=opinion&pg=${esc(p)}` : ''}"><b>${esc(x.n)}</b></a> <span class="m">${[esc(C.usCit(x) || ''), esc(String(x.y || '')), esc(PC_WHO[k] || '')].filter(Boolean).join(' · ')}</span>${s ? `<blockquote>${esc(s)}</blockquote>` : ''}</li>` : ''; }).join('')}</ul>
+            <p class="m">${r[1].length < r[0] ? `Showing ${r[1].length} of ${r[0]}, the Court’s own opinions and most-cited decisions first. ` : ''}Each sentence is the one that cites the page; read it in context.</p>`;
+          box.querySelector('[data-pcx]').onclick = () => { box.remove(); b.setAttribute('aria-expanded', 'false'); b.focus(); };
+        }).catch(() => { box.innerHTML = '<p class="m">This could not load. Try again.</p>'; });
+      });
+    }).catch(() => {});
+  }
+
   function linkMoreAuthorities(root, ctx) {
     const body = root && root.querySelector('.op-text');
     if (!body) return;
@@ -619,7 +652,7 @@
       const o = d.ops[hit.oi], path = '#/case/' + id;
       const page = hit.page;
       return {
-        href: passageHref(path, hit), label: KIND[o.k] || 'Opinion', author: shortAuthor(o.a),
+        href: passageHref(path, hit), label: KIND[o.k] || 'Opinion', author: byline(o),
         src: d.src, cite: d.cite, pg: page && page.pg,
         pageHref: page && path + '?' + new URLSearchParams({ tab: 'opinion', op: page.oi, pg: page.pg })
       };
@@ -627,12 +660,18 @@
     // the reporter cite in the opinion file ("609 U.S. 958"), which can be newer than the case list
     async cite(id, ctx) { const d = await opinionData(id, ctx); return d.cite || ''; },
     // the opinion record, for the table of authorities (app-toa.js)
-    data(id, ctx) { return Promise.all([opinionData(id, ctx), ctx.loadData('statutes', 'STATUTES').catch(() => null)]).then(([d]) => d); },
+    data(id, ctx) { return Promise.all([opinionData(id, ctx), ctx.loadData('statute-refs', 'STATUTE_REFS').catch(() => null)]).then(([d]) => d); },
     has(id) { const ix = window.OPINION_INDEX || {}; return (ix.ids || []).includes(id) || (ix.r2 || []).includes(id); },
     show(panel, c, ctx) {
       panel.innerHTML = '<p class="muted-line"><span class="spinner sm"></span> Loading the opinion…</p>';
-      const need = [opinionData(c.id, ctx)];
-      need.push(ctx.loadData('statutes', 'STATUTES').catch(() => null));
+      const dec = Math.floor((parseInt(String(c.y || '').slice(0, 4), 10) || 0) / 10) * 10;
+      const names = ctx.file || !dec ? null : ctx.loadScriptOnce(`data/op-who/${dec}.js`).catch(() => {});
+      const need = [Promise.all([opinionData(c.id, ctx), names]).then(([d]) => {
+        const W = (window.OP_WHO || {})[c.id];
+        if (W && W.length === d.ops.length) d.ops.forEach((o, i) => { if (W[i][1]) o.who = W[i][1]; });
+        return d;
+      })];
+      need.push(ctx.loadData('statute-refs', 'STATUTE_REFS').catch(() => null));
       return Promise.all(need).then(([d]) => {
         Reader(panel, c, d, ctx);
         // "Changed since the slip opinion" note (app-revisions.js), for cases with a slip-to-print comparison

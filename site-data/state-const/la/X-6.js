@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["la/X-6"]=[["1728896","2001-06-29","Afscme, Council 17 v. State, Dept. of Health & Hospital","789 So. 2d 1263",1,1,5,"CONST. art. X, § 6(A), the Department of State Civil Service is established in the executive branch of the state government."]];

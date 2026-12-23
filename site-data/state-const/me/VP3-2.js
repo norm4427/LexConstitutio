@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["me/VP3-2"]=[["2270166","1967-03-29","Ross v. Hanson","227 A.2d 606",2,1,5,"Second — Does the 1965 statute permit the extension of plaintiff’s tenure without violating Article V, Part Third, Section 2 of the State Constitution?"]];

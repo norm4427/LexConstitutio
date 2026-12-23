@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["tx/IX-9"]=[["2463186","1968-04-03","Smith v. Davis","426 S.W.2d 827",1,1,38,"Article 9, Section 9 of the Texas Constitution, which relates to hospital districts, does not require that such assessment changes be approved by the voters."]];

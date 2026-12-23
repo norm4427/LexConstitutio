@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wy/VI-21"]=[["1176206","1970-02-27","Denver Buick, Inc. v. Pearson","465 P.2d 512",2,1,5,"The office of a county clerk in each county was contemplated in the adoption of our state constitution. See Art. 14, § 3, and Art. 6, § 21, Wyoming Constitution."]];

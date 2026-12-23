@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ak/XII-4"]=[["2591080","2010-01-15","Kohlhaas v. State, Office of the Lieutenant Governor","223 P.3d 105",1,1,0,"Alaska Const. art. XII, § 4."]];

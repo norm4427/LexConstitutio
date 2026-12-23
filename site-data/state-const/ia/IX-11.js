@@ -1,0 +1,1 @@
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ia/IX-11"]=[["7186725","1877-07-13","State v. Sherman","46 Iowa 415",1,1,11,"The University was established by express provisions of the Constitution of the State. Art. 9, Sec. 11; Art. 11, Sec. 8."]];
