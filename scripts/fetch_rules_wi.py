@@ -104,7 +104,10 @@ def join(lines):
                   r"\1-\2", text, flags=re.I)
     text = re.sub(r"([a-z])-\n([a-z])|([A-Z])-\n([A-Z])", r"\1\2\3\4", text)  # word split at a line end
     text = re.sub(r"(\d)-\n([a-z])", r"\1-\2", text)  # "3-judge" keeps its hyphen
-    return re.sub(r"\s+", " ", text.replace("\n", " ")).strip()
+    # A subsection label that opens a line after a finished clause starts a paragraph.
+    text = re.sub(r"([.:;]|; and|; or)[ \t]*\n[ \t]*(?=\([0-9a-z]{1,4}\)|\d{1,2}\. )", r"\1\0", text)
+    text = re.sub(r"\s+", " ", text)
+    return re.sub(r" ?\0 ?", "\n", text).strip()
 
 
 def extract(path):

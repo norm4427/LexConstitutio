@@ -32,6 +32,7 @@ class WisconsinAppellate(unittest.TestCase):
     def test_text(self):
         rules = read("wi-appellate")
         self.assertTrue(rules["19"]["text"].startswith("(1) BRIEF OF APPELLANT."))
+        self.assertRegex(rules["19"]["text"], r"(?m)^\(b\) A statement of the issues")
         self.assertIn("3-judge panel", rules["41"]["text"])
         for row in rules.values():
             self.assertNotRegex(row["text"], r"(?i)\b(?:nomerit|crossapp|crossresp|crossreview|wellsettled)")
