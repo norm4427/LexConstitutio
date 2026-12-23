@@ -83,11 +83,20 @@ each, left unmerged for Claude Code. Don't edit anything else in this file or HA
 your own items below. Don't touch the Codex, Antigravity, Duet or Claude Code items or their files. A 403, captcha or robots
 ban means note it and move on.
 1. State court rules, more states (kiro/rules-<st>; moved from Codex Dec 23): PLANS/rules-a.md and rules-z.md, one state per
-   PR, starting with PA, NY, FL, GA, AZ, MA, VA, WA, MD, WI. Status: open. FL next. Link-only, notes in PLANS/rules-z.md:
+   PR, starting with PA, NY, FL, GA, AZ, MA, VA, WA, MD, WI. Status: open. All ten states above checked Dec 23; more states still open. Link-only, notes in PLANS/rules-z.md:
    PA (Dec 23: adopted rule text is only in the Pennsylvania Code, whose robots.txt bans generic agents) and
    NY (Dec 23: nycourts.gov returns 403; Open Legislation's RULES type is only the legislature's house rules).
+   FL (Dec 23, note in PLANS/rules-a.md: both court hosts' robots.txt ban generic agents).
+   AZ (Dec 23, rules-a.md: azcourts.gov links to Westlaw for the full current rules).
+   MA (Dec 23, rules-a.md: mass.gov returned 403).
+   VA (Dec 23: vacourts.gov returned 403 to Kiro's Python request; its robots.txt allows the rules paths).
+   MD (Dec 23, rules-a.md: mdcourts.gov returned 403).
+   Built Dec 23: GA Court of Appeals rules (49).
+   Built Dec 23: WA civil, criminal, evidence and appellate rules (378).
+   Built Dec 23: WI appellate rules (43).
 2. State administrative code terms (kiro/state-admin-terms): read each state's terms page for its code and register and
-   record it in PLANS/kiro-state-admin-terms.md. Check only. Status: open
+   record it in PLANS/kiro-state-admin-terms.md. Check only. Status: checked Dec 23, all 50 states have a row: 1 clear reuse
+   (SC, already built), 22 unclear, 9 restricted as worded, 13 blocked, 5 vendor-hosted. The owner decides on the 22 and 9.
 3. State AG opinions, more states (kiro/ag-<st>; moved from Codex Dec 23): PLANS/ag.md; only states with clear reuse terms;
    TX, FL and NY need the owner. Status: terms checked Dec 23 for 42 states and DC
    (PLANS/kiro-ag-terms.md): 0 clear reuse, 2 restricted, 5 blocked, 36 unclear. A seven-opinion DC import is on hold, not
