@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/XII-7"]=[["1304740","1979-02-20","Pauley v. Kelly","162 W. Va. 672",2,1,90,"[34] Further acknowledgment of local levies on property is found in Article XII, Section 7 of the West Virginia Constitution:"]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["wv/XII-7"]=[["1304740","1979-02-20","Pauley v. Kelly","162 W. Va. 672",2,1,88,"[34] Further acknowledgment of local levies on property is found in Article XII, Section 7 of the West Virginia Constitution:"]];

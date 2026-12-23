@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/IX-2(a)"]=[["1512744","1976-12-30","Mallory v. Barrera","544 S.W.2d 556",2,1,4,"[8] Mo.Const. Art. IX, § 2(a); § 161.092(2), RSMo 1969."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mo/IX-2(a)"]=[["1512744","1976-12-30","Mallory v. Barrera","544 S.W.2d 556",2,1,3,"[8] Mo.Const. Art. IX, § 2(a); § 161.092(2), RSMo 1969."]];

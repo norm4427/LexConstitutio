@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["ar-1930"]={"3265104":["p","Reversed on other grounds",[["h","p","Reversed on other grounds","7878445","Walker v. Walker","303 Ark. 34","1990-07-09","ar","reversed on other grounds","W. B. Worthen Co. v. Thomas, 188 Ark. 249, 65 S.W.2d 917 (1933), reversed on other grounds",0]],1]};

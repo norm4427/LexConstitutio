@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/III-15"]=[["2168535","1977-07-08","Sweeney v. Tucker","473 Pa. 493",1,1,41,"Pa.Const. art. III, § 15, provides:"]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/III-15"]=[["2168535","1977-07-08","Sweeney v. Tucker","473 Pa. 493",1,1,37,"Pa.Const. art. III, § 15, provides:"]];

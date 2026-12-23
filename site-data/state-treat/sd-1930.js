@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["sd-1930"]={"6806990":["o","Superseded",[["h","o","Superseded","901177","State v. Schwartz","2004 S.D. 123","2004-11-10","sd","superseded by statute","Federal Constitution. State v. Gooder, 57 S.D. 619, 234 N.W. 610 (1930) (superseded by statute",0]],1]};

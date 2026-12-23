@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/V-3"]=[["2174689","1993-01-28","Cummings v. Mickelson","495 N.W.2d 493",2,5,38,"The position of circuit court judge is a state office established by the constitution. S.D. Const. art. V, § 3."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["sd/V-3"]=[["2174689","1993-01-28","Cummings v. Mickelson","495 N.W.2d 493",2,5,37,"The position of circuit court judge is a state office established by the constitution. S.D. Const. art. V, § 3."]];

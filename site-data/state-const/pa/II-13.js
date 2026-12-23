@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/II-13"]=[["1533656","2003-12-24","Uniontown Newspapers, Inc. v. Roberts","576 Pa. 231",2,1,10,"Pa. Const. art. II, § 13."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["pa/II-13"]=[["1533656","2003-12-24","Uniontown Newspapers, Inc. v. Roberts","576 Pa. 231",2,1,8,"Pa. Const. art. II, § 13."]];

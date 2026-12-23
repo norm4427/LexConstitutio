@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["ms-1930"]={"3546880":["g","Affirmed",[["s","g","Affirmed","scdb/1933-131","Nickey et al. v. Mississippi","292 U.S. 393","1934-05-21","","","167 Miss. 650; 145 So. 630, affirmed.",0]],1]};

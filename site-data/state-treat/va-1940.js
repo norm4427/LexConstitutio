@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["va-1940"]={"6925291":["r","Reversed",[["s","r","Reversed","scdb/1945-094","Morgan v. Virginia","328 U.S. 373","1946-06-03","","","164 Va. 24. 34 S. E. 2d 491, reversed.",0]],1]};

@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mt/VIII-170"]=[["885138","1999-02-24","Marshall v. State Ex Rel. Cooney","1999 MT 33",2,1,6,"As enacted, CI-75 amended Article VIII of the Montana Constitution by adding a new Section 17 that began:"]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["mt/VIII-170"]=[["885138","1999-02-24","Marshall v. State Ex Rel. Cooney","1999 MT 33",2,1,4,"As enacted, CI-75 amended Article VIII of the Montana Constitution by adding a new Section 17 that began:"]];

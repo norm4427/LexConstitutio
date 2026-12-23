@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/X-4"]=[["3414531","1932-03-11","Diefendorf v. Gallet","51 Idaho 619",1,1,41,"Taxation of incomes, therefore, does not offend section 4 of article 10 of the constitution of 1875.”"]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["id/X-4"]=[["3414531","1932-03-11","Diefendorf v. Gallet","51 Idaho 619",1,1,40,"Taxation of incomes, therefore, does not offend section 4 of article 10 of the constitution of 1875.”"]];

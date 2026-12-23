@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["moapp-1920"]={"3549719":["r","Reversed",[["s","r","Reversed","scdb/1923-006","Davis, Director General of Railroads, Etc. v. Wechsler","263 U.S. 22","1923-10-22","","","209 Mo. App. 570, reversed.",0]],1]};

@@ -1,0 +1,1 @@
+window.STATE_TREAT=window.STATE_TREAT||{};window.STATE_TREAT["il-1880"]={"7058061":["r","Reversed",[["h","r","Reversed","4053958","Chicago, R. I. & P. Ry. Co. v. Harrington","1914 OK 428","1914-09-22","","reversed 118 U. S. 577, 7 Sup. Ct. 4, 30 L. Ed. 244","St. L. & P. Ry. Co. v. People, 105 Ill. 236, reversed 118 U. S. 577, 7 Sup. Ct. 4, 30 L. Ed. 244",0]],1]};

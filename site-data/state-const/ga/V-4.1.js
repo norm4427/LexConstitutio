@@ -1,1 +1,1 @@
-window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/V-4.1"]=[["1330356","2003-09-04","Perdue v. Baker","277 Ga. 1",2,1,8,"II; Ga. Const. art. V, sec. III, para. I; Ga. Const. art. V, sec. IV, para. I."]];
+window.STATE_CONST_CITES=window.STATE_CONST_CITES||{};window.STATE_CONST_CITES["ga/V-4.1"]=[["1330356","2003-09-04","Perdue v. Baker","277 Ga. 1",2,1,7,"II; Ga. Const. art. V, sec. III, para. I; Ga. Const. art. V, sec. IV, para. I."]];
