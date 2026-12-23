@@ -83,7 +83,7 @@
       { label: 'State law', pages: [
         ['state', '#/code/states', 'State codes & constitutions', 'Statutes and constitutions by state', { tab: 'Codes & constitutions', on: /^#\/(code\/(states|(?!cfr|fedreg|admin|agency|guidance|materials|regs|local-rules|jury|state-agency)[a-z]{2})|state-(laws?|constitution))/ }],
         ['regs', '#/code/regs', 'State regulations', 'State administrative codes', { tab: 'Regulations', on: /^#\/code\/regs/ }],
-        ['stateagency', '#/code/state-agency', 'State agency decisions', 'Decisions of state boards and agencies', { tab: 'Agency decisions', on: /^#\/code\/state-agency/, words: 'west virginia grievance board public employees new york tax appeals tribunal california perb public employment relations labor' }],
+        ['stateagency', '#/code/state-agency', 'State agency decisions', 'Decisions of state boards and agencies', { tab: 'Agency decisions', on: /^#\/code\/state-agency/, words: 'west virginia grievance board public employees new york tax appeals tribunal north carolina administrative law judges hearings oah contested case california perb public employment relations labor' }],
         ['materials', '#/code/materials', 'State rules & AG opinions', 'State court rules and attorney general opinions', { tab: 'Rules & AG opinions', on: /^#\/code\/materials/ }],
         ['surveys', '#/states', '50-state surveys', 'One issue compared across every state', { on: /^#\/states/ }]] }] },
 
