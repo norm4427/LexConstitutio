@@ -83,6 +83,11 @@ def state_routes():
             year = (entry.get('d') or '')[:4]
             if re.fullmatch(r'\d{4}', year):
                 routes[str(entry['i'])] = f"#/state-court/{st}/{year}/{entry['i']}"
+    # a second copy joined to another record of the same decision opens there (build_state_cases.py)
+    for file in (DATA.parent.parent / 'site-data' / 'state-court-moved').glob('*.js'):
+        for old, new in json.loads(re.search(r'\]=(\{.*\})', file.read_text(encoding='utf8'), re.S)[1]).items():
+            if new.split('/')[-1] in routes:
+                routes.setdefault(old, f'#/state-court/{file.stem}/{new}')
     return routes
 
 
