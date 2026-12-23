@@ -561,6 +561,7 @@
         <section class="section code-home">
           <form class="code-search" data-code-search><input type="search" name="q" class="input" placeholder="A citation (Tex. Penal Code 19.02, N.Y. Const. art. I, § 12, NRS 200.010)" aria-label="Find a state statute by citation"><button class="btn btn-primary">Go</button></form>
           <p class="code-miss muted-line" hidden></p>
+          <p><a class="link-arrow" href="#/code/constitutions">Search all 50 state constitutions →</a></p>
           ${stateMap(ST)}
           <div class="code-states"><h2>All state codes, A to Z</h2><div class="code-titles">${E.slice().sort((a, b) => (STATE_NAME[a[0]] || a[1].name).localeCompare(STATE_NAME[b[0]] || b[1].name)).map(([j, J]) => `<a class="code-title" href="#/code/${esc(j)}"><b>${esc(j.toUpperCase())}</b><span>${esc(J.name)}</span><em>${fmt(J.titles.reduce((a, x) => a + x.live, 0))} sections · ${J.titles.length} ${J.tl === 'Chapter' ? 'chapters' : 'titles'}</em></a>`).join('')}</div><p class="muted-line">Historical editions are dated. Check the state publication for later changes.</p></div>
         </section></div>`;
@@ -1301,6 +1302,10 @@
       const hash = location.hash;
       return script(window.lcUrl('app-admin-search.js'), () => window.LexAdmin)
         .then(X => location.hash === hash && X.view(seg, params, head)).catch(e => { if (location.hash === hash) fail(e); });
+    }
+    if (t === 'constitutions') {
+      const hash = location.hash;
+      return C.loadScriptOnce('app-const-search.js').then(() => location.hash === hash && window.LexConst.view(params, head)).catch(e => { if (location.hash === hash) fail(e); });
     }
     if (!t) return viewHome(params);
     if (t === 'states' && !seg[2]) return viewStates();

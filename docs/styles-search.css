@@ -167,3 +167,7 @@
   .sbs-st { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 }
 .sbs [role=status] .chip { margin: 3px 2px; }
+.cs-form { align-items: stretch; }
+.cs-form #cs-q { flex: 1; min-width: 0; }
+.cs-form #cs-st { flex: none; width: 190px; }
+@media (max-width: 560px) { .cs-form #cs-st { width: 100%; } }
