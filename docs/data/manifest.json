@@ -14,21 +14,21 @@
    "what": "Case pages: citation data",
    "files": 256,
    "address": "data/casex/",
-   "bytes": 12055267
+   "bytes": 12051278
   },
   {
    "name": "cited",
    "what": "Cases each Supreme Court opinion cites",
    "files": 256,
    "address": "data/cited/",
-   "bytes": 12404914
+   "bytes": 12409263
   },
   {
    "name": "art",
    "what": "Article pages",
    "files": 256,
    "address": "data/art/",
-   "bytes": 112870298
+   "bytes": 112870329
   },
   {
    "name": "op",
@@ -36,7 +36,7 @@
    "files": 763,
    "records": 763,
    "address": "https://opinions.lexconstitutio.com/site/data/op/",
-   "bytes": 55044656
+   "bytes": 55103566
   },
   {
    "name": "op-r2",
@@ -114,7 +114,7 @@
    "what": "Doctrine reading orders",
    "files": 72,
    "address": "data/doctrine-paths/",
-   "bytes": 164752
+   "bytes": 164749
   },
   {
    "name": "site-search",
@@ -135,10 +135,10 @@
   {
    "name": "assistant",
    "what": "Research assistant passages",
-   "files": 2114,
-   "records": 118862,
+   "files": 2116,
+   "records": 118983,
    "address": "https://opinions.lexconstitutio.com/site/data/rs/",
-   "bytes": 52696902
+   "bytes": 52751775
   },
   {
    "name": "opinion-words",

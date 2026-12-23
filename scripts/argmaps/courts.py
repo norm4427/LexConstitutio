@@ -149,7 +149,7 @@ M['standing'] = [MAP(
                    answers=['own-rights', 'modesty']),
                  A('sayso', 'structure', 'Congress can\'t make an injury real by saying so.',
                    [Q(K, 'As Judge Katsas has rightly stated, “we cannot treat an injury as `concrete\' for Article III purposes based only on '
-                         'Congress\'s sayso.”')],
+                         'Congress\'s say-so.”')],
                    answers=['never', 'better']),
                  A('letter', 'facts', 'A false note that stays in a file harms no one.',
                    [Q(K, 'A letter that is not sent does not harm anyone, no matter how insulting the letter is.')],

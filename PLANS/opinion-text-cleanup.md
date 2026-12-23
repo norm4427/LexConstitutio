@@ -111,3 +111,17 @@ guessing words. Ambiguous "x- y" cases with no evidence either way are left as t
   samples showed that the second scan's line ends and capitals had also made about 1,100 of the earlier repairs worse
   ("common-law" into "com-mon-law", "Stenberg" into "Sten berg", "Brandeis" into capitals). `settle()` now stops those, the lists
   were cleaned, and the opinions, headnotes and summaries put right.
+
+## Fourth pass (Dec 23): separate opinions that ran on inside another
+
+- 1,103 dissents and concurrences in 889 cases began in the middle of another opinion's paragraphs, so the reader showed them as the
+  Court's. `split_opinions.py` gives each its own place (rules in its docstring; tests in tests/test_opinion_text.py). About 120 results were
+  read and all were right. The Supreme Court Database's list of who wrote separately was the check for ones missed: what is left inside
+  another opinion are one- or two-sentence notes of a vote ("Mr. Justice Butler is of opinion that ...").
+- Where two opinions of such a case both had a note 1, the files kept only the later opinion's note, and the earlier opinion showed it
+  as its own. The note now goes with the later opinion only; about 70 cases lack the earlier opinion's notes.
+- Seven cases lacked their main opinion, so a concurrence stood as the opinion of the Court: Ramos, American Legion, Gundy, Jesner, Currier
+  (`data/opinions_from_print/`, read from the Court's print with `build_opinions_slip.py --one`), Schuette, and Griffin v. Illinois (set by
+  hand from the Library of Congress scan). Haymond's text was whole but credited to the wrong Justice.
+- Publishing: the "Opinion text repair" Action with `split`. New opinions from a scan should go through `split_opinions.py` too.
+- Not fixed: separate opinions that are not in the files at all (Justice McLean's dissent in Prigg v. Pennsylvania, for one).
