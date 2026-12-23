@@ -2080,7 +2080,7 @@ E['section-five'] = dict(
                       'judicial arbitrariness and policy-driven decisionmaking.', 'dissent:Scalia')])]),
     ])
 
-BELLOTTI, AUSTIN, MCCONNELL, CITIZENS, AZ_FREE, MCCUTCHEON, CRUZ, NRSC, COLORADO_2 = '1977/76-1172', '1989/88-1569', '2003/02-1674', '2008/08-205', '2010/10-238', '2013/12-536', '2021/21-12', '2025/24-621', '2000/00-191'
+BELLOTTI, AUSTIN, MCCONNELL, CITIZENS, AZ_FREE, MCCUTCHEON, CRUZ, NRSC, COLORADO_1, COLORADO_2 = '1977/76-1172', '1989/88-1569', '2003/02-1674', '2008/08-205', '2010/10-238', '2013/12-536', '2021/21-12', '2025/24-621', '1995/95-489', '2000/00-191'
 
 E['campaign-finance'] = dict(
     arc='Buckley v. Valeo (1976) held that spending money on political speech is protected and drew the line the Court still '
@@ -2114,8 +2114,9 @@ E['campaign-finance'] = dict(
         S('coordinated', '2001 to 2026', 'Party spending with candidates may be limited (Colorado II)', 'replaced',
           'FEC v. Colorado Republican Federal Campaign Committee (2001), known as Colorado II, upheld limits on what a '
           'party may spend in coordination with its candidates, so that donors could not use the party to get around the '
-          'limits on gifts to candidates. NRSC v. FEC overruled whatever was left of it.',
-          cases=[COLORADO_2],
+          'limits on gifts to candidates. Colorado I (1996) had already protected what a party spends independently. NRSC v. '
+          'FEC overruled whatever was left of Colorado II.',
+          cases=[COLORADO_1, COLORADO_2],
           quotes=[Q(NRSC, 'To the extent that Colorado II has retained any vitality, it is now overruled.')],
           by='nrsc'),
         S('citizens', '2010 to today', 'No limits on independent expenditures (Bellotti, Citizens United)', 'current',
@@ -2139,8 +2140,10 @@ E['campaign-finance'] = dict(
           'Justice Kagan, dissenting, argued that a party can now pay a candidate\'s bills with large gifts the candidate '
           'could not accept directly.',
           cases=[NRSC],
-          quotes=[Q(NRSC, 'The Court concludes, as noted above, that the combination of the statutory base limits, earmarking '
-                          'rules, and disclosure requirements are sufficient to prevent circumvention of the base limits.')]),
+          quotes=[Q(NRSC, 'we conclude that the political-party coordinated-expenditure limits are “disproportionate” and are '
+                          'not “necessary” and “narrowly tailored” for the circumvention interest it seeks to protect.'),
+                  Q(NRSC, 'But today, the Court rewrites the rules, to allow circumvention of the contribution limits.',
+                    'dissent:Kagan')]),
     ],
     open=[
         O('What counts as corruption?',
