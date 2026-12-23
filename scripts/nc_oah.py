@@ -253,7 +253,7 @@ def nameonly(s):
     s = re.sub(r',? \d{2,5} [A-Z][a-z]+ [A-Z][a-z]+$', '', s)     # "5401 Orchard Pond"
     s = re.sub(r'(?:[A-Z][a-z]+,? )(?:NC|North Carolina),? \d{5}(?:-\d{4})?', ' ', s)
     s = re.sub(r'(?:' + PHONE + r'|\bSubscriber ID:? ?\w+|\b(?:SSN|DOB):? ?[\d/-]+|[\w.+-]+@[\w.-]+\w)', ' ', s)
-    return re.sub(r'(?:\s*[,.](?=\s*,)|\s+[.,]*$)', '', re.sub(r'\s+', ' ', s)).strip(' ,;')
+    return re.sub(r'(?:\s*,(?=\s*,)|\s+[.,]*$)', '', re.sub(r'\s+', ' ', s)).strip(' ,;')
 
 
 def party(s):
