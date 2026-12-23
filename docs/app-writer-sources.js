@@ -61,8 +61,12 @@
   }
   // the year of the code a state's copy is: its edition, or the date it is current to
   const lawYear = law => { const m = /\b(20\d\d(?:-\d\d)?),? edition/i.exec(law) || /revised to \w+ \d+, (20\d\d)/.exec(law) || /^(20\d\d)-/.exec(law); return m ? m[1] : (law.match(/\b20\d\d\b/g) || []).sort().pop() || String(thisYear()); };
+  // other names courts use for a code, as the Code pages' parser writes them
+  const ALIAS = [[/^Me\. Stat\. (?=tit)/, 'Me. Rev. Stat. Ann. '], [/^(?:Mass\. ?)?G\. ?L\. ?(?:Ann\. ?)?c(?:h)?\. ?/, 'Mass. Gen. Laws ch. '], [/^La\. Stat\. Ann\. /, 'La. Rev. Stat. Ann. '], [/^Kan\. Stat\. (?!Ann)/, 'Kan. Stat. Ann. '],
+    [/^N\.J\. ?(?:Rev\. Stat\.|S\. ?A\.) (?:§ )?/, 'N.J. Stat. Ann. § '], [/^N\.M\. Stat\. (?!Ann)/, 'N.M. Stat. Ann. '], [/^Mo\. Ann\. Stat\. /, 'Mo. Rev. Stat. ']];
   function otherLaw(q) {
     const L = window.LexCode;
+    for (const [re, to] of ALIAS) q = q.replace(re, to);
     if (!L || !L.cite || !/\d/.test(q) || !/[a-z]{2}|R\.|C\./i.test(q)) return null;
     const m = /^#\/code\/([^/?]+)\/([^/?]+)(?:\/([^?]+))?/.exec(L.parseCite(q) || '');
     if (!m || /cons$/.test(m[1])) return null;
