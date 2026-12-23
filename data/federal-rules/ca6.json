@@ -1,0 +1,20 @@
+{
+ "court": "ca6",
+ "checked": "2026-12-23",
+ "status": "Sources and terms checked from the cloud; the PDF is not read yet (the cloud cannot reach uscourts.gov). See PLANS/duet-federal-rules-next.md.",
+ "robots": "www.ca6.uscourts.gov/robots.txt allows /sites/ for every agent, with Crawl-delay: 10.",
+ "terms": "Rules and internal operating procedures adopted by the court: government works (17 U.S.C. § 105) and edicts of government. No copyright notice on the rules page.",
+ "sources": {
+  "rules_home": "https://www.ca6.uscourts.gov/rules-and-procedures",
+  "rules": "https://www.ca6.uscourts.gov/sites/ca6/files/documents/rules_procedures/Full%20Rules%20w%20FRAP_0.pdf"
+ },
+ "rules_amended": "2026-07-13",
+ "iop_amended": "2025-10-01",
+ "layout": [
+  "147 pages. The cover lists four parts with the date each was last amended: the federal rules (December 1, 2025), the Sixth Circuit Rules (July 13, 2026), the internal operating procedures (October 1, 2025) and the guide to electronic filing (December 1, 2024). The cover is dated July 13, 2026.",
+  "Laid out like the Eleventh Circuit's file: under each federal rule (\"FRAP 5\") come the circuit's rule (\"6 Cir. R. 5\") and its internal operating procedure (\"6 Cir. I.O.P. 5\"), each with its own title. Many are \"[Reserved]\".",
+  "The table of contents (roman-numbered pages) lists every FRAP rule, 6 Cir. R. and 6 Cir. I.O.P. with its page, and titles that run to two or three lines, so --check can confirm each one was found.",
+  "The guide to electronic filing at the end is not a rule; the page links to the PDF for it, as for the Eleventh Circuit's addenda."
+ ],
+ "scope": "Rules and internal operating procedures only (Jack, December 23, 2026: rules only, no jury instructions)."
+}
