@@ -37,3 +37,11 @@ regulation is in the current CFR.
 ## Left for next time
 - About 100 of the 177 passages are unread or were skipped quickly; the full `treatment.json` from the workflow should
   have many more (opinions below 8 mentions, Supreme Court opinions).
+
+## Review before merging (Claude, Dec 23, 2026)
+- All 20 read in their opinions. Every struck-down or upheld reading was right.
+- Corrected: Daimler Trucks concerns the 2012 final rule, not the interim one (vacated in Mack Trucks v. EPA), and only one
+  rule in part 86, so it is "in part"; reporter citations for Daimler, Council for Urological Interests and SEIA v. FERC;
+  notes for Morgovsky (paragraph (a)(4) is still current), Petit, SEIA and Council for Urological Interests; the later
+  Supreme Court ruling for Metropolitan Hospital.
+- "v" on a whole part means the entire part was struck down. One rule within a part is "p".
