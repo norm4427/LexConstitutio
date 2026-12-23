@@ -11,9 +11,10 @@ Project; opinions public domain). The site's other older opinions come from the 
   python scripts/build_opinions_cl.py --index                 add the built ids to docs/data/op-index.js (after they are on R2)
 
 A case is matched by its U.S. Reports cite; when several records share the page, or the names differ, the parties' names and the year
-decide, and a case that stays in doubt is left out. Only the opinions are used: CourtListener's syllabus, headnote and summary fields are not read.
+decide, and a case that stays in doubt is left out. The scans with the reports' page numbers (xml_harvard) are used first; a decision with no
+readable scan is read from CourtListener's other copy with page numbers (html_lawbox), cut into its opinions at the lines that name an author. Only the opinions are used: CourtListener's syllabus, headnote and summary fields are not read.
 """
-import collections, gzip, json, os, re, sys, time
+import collections, gzip, html, json, os, re, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import circuit_bulk as cb  # noqa: E402
@@ -22,6 +23,7 @@ RAW = 'data/raw/scotus_cl'
 US = re.compile(r'^\d{1,3} U\.S\. \d{1,4}$')
 TEXTS = ('xml_harvard', 'html_lawbox', 'html', 'html_columbia', 'html_anon_2020')   # each kept: one often has pages, another cleaner words
 SRC = 'CourtListener (Free Law Project), from the Harvard Law School Library scans; public domain'
+SRC_BOX = 'CourtListener (Free Law Project); public domain'
 LAST = ('html_with_citations', 'plain_text')                                       # only when there is none of the others
 
 
@@ -114,9 +116,100 @@ def as_cap(xml, kind):
     return f'<article class="opinion" data-type="{kind}">{x}</article>'
 
 
+# html_lawbox: the whole decision on one page, with the reports' page numbers. An opinion starts at a line that names its author.
+NAME = r"(?:(?:the )?(?:mrs?\.? )?(?:chief )?justice(?: (?!delivered|announced|also)[a-z][\w’'-]+)?|[a-z][\w’']{2,}, ?(?:chief justice|ch\.? ?j\b\.?|c\. ?j\.|justice|j\.))"
+LEAD = re.compile(r"(?-i:[A-Z’']{4,}, (?:Ch\. ?)?J\.) |per curiam\b|by the court\b|" + NAME + r"(?:\W*$|:|[^.]{0,90}?\b(?:delivered the|announced the|made the following)\b)", re.I)
+APART = re.compile(NAME + r",?\s*(?:(?:with whom|joined by)\b.{0,260}?)?,?\s*(?:also )?(concurring|dissenting|concurs|dissents|dissented|concurred)\b(.{0,160})$", re.S | re.I)
+
+
+OWN = re.compile(r"((?:mrs?\. )?(?:chief )?justice [a-z’']+),? delivered (?:the|an|a) ", re.I)
+
+
+def plain(h):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', re.sub(r'<span class="star-pagination">.*?</span>', '', h, flags=re.S)))).strip()
+
+
+def lawbox_title(x):
+    m = re.search(r'<h1\b[^>]*>(.*?)</h1>', x, re.S)
+    return plain(re.sub(r'<br\s*/?>', ' ', m.group(1))) if m else ''
+
+
+def characters(x):
+    """Characters saved in the wrong code page: a Thai letter for "§", a control character for a dash; and `quoted' words."""
+    x = html.unescape(x.replace('&lt;', '&amp;lt;').replace('&gt;', '&amp;gt;').replace('&amp;', '&amp;amp;'))
+    x = ''.join(chr(ord(k) - 0xE00 + 0xA0) if 0xE01 <= ord(k) <= 0xE5B else k for k in x)
+    x = re.sub(r'[\xc2-\xef][\x80-\xbf]+', lambda k: k.group(0).encode('latin-1').decode('utf-8', 'replace') if '\ufffd' not in k.group(0).encode('latin-1').decode('utf-8', 'replace') else k.group(0), x)
+    x = re.sub(r'[\x80-\x9f]', lambda k: k.group(0).encode('latin-1').decode('cp1252', 'ignore'), x)
+    return re.sub(r"`([^`'’<>]{1,400})'", r'‘\1’', x)
+
+
+def from_lawbox(x):
+    """The opinions of one html_lawbox page as the articles as_cap writes, without the reporter's lineup and the lawyers' names, or ''."""
+    x = re.sub(r'<h2>\s*NOTES\s*</h2>', '<NOTES>', x)
+    x = characters(x)
+    x = re.sub(r"`(?=s\b)", '’', re.sub(r"(?<=\w)'(?=\w)", '’', x))
+    body, _, notes = x.partition('<NOTES>')
+    body = re.sub(r'<h[1-6]\b[^>]*>(.*?)</h[1-6]>', r'<p>\1</p>', re.sub(r'</?(?:div|center)\b[^>]*>', '', body), flags=re.S)
+    parts = [q for q in re.split(r'(?=<p\b|<blockquote\b)', body) if plain(q)]
+    lead = [i for i, q in enumerate(parts) if LEAD.match(plain(q))]
+    if not lead:
+        return ''
+    # "Rehnquist, C. J., delivered the opinion of the Court, in which ..." is the lineup; the opinion's own line has "Justice" and no votes
+    first = next((i for i in lead if not re.search(r'\bJJ?\., (?:joined|filed)|, post, p', plain(parts[i]))), None)
+    if first is None:
+        return ''
+    ops = [['majority', []]]
+    if 'announced' in plain(parts[first])[:90] and not re.search(r'opinion of the Court', plain(parts[first])):
+        ops[0][0] = 'plurality'
+    for i, q in enumerate(parts[first:]):
+        s = plain(q)
+        m = APART.match(s) if i and len(s) < 420 else None
+        if m and not re.search(r'\bante\b|\bpost\b|\bsupra\b', m.group(2)):
+            both = m.group(1).startswith('concur') and 'dissent' in m.group(2)
+            ops.append(['concurring-in-part-and-dissenting-in-part' if both else 'dissent' if m.group(1).startswith('dissent') else 'concurrence', []])
+        elif i and (re.match(NAME + r"\W*$", s, re.I) and s[:4].isupper() or OWN.match(s) and OWN.match(s).group(1).lower() not in plain(parts[first]).lower()[:60]):
+            ops.append(['dissent' if re.search(r'\bdissent', s) else 'other', []])   # one justice's own opinion, not said to agree or not
+        ops[-1][1].append(q)
+    used, seen = collections.Counter(), collections.Counter()
+
+    def mark(k):
+        lab = k.group(1)
+        used[lab] += 1
+        return f'<a class="footnotemark" href="#fn_{lab}_{used[lab]}">{lab}</a>'
+    out = []
+    for kind, qs in ops:
+        h = re.sub(r'<span class="star-pagination">\s*\*?(\d+)\s*</span>', r'<a class="page-label" data-label="\1">*</a>', ''.join(qs))
+        h = re.sub(r'<sup>\[([^\]]{1,4})\]</sup>', mark, h)
+        h = re.sub(r'<blockquote\b[^>]*>(?!\s*<p)', '<blockquote><p>', h)
+        # the author's name on its own line, then "delivered the opinion of the Court."
+        h = re.sub(r'</?(?:b|strong|i|em)>', '', h[:260]) + h[260:]
+        head = re.match(r'(\s*)<p\b[^>]*>((?:\s|<a class="page-label".*?</a>)*)(' + NAME + r'|per curiam)[\s,.:]*', re.sub(r'</?(?:b|strong)>', '', h), re.I | re.S)
+        if head:
+            h = head.group(1) + f'<p class="author">{head.group(2)}{head.group(3)}</p><p>' + re.sub(r'</?(?:b|strong)>', '', h)[head.end():]
+        out.append([kind, h])
+    asides, cur = [], None
+    for q in re.split(r'(?=<p\b|<blockquote\b)', re.sub(r'</?(?:div|center|h[1-6])\b[^>]*>', '', notes)):
+        m = re.match(r'<p\b[^>]*>\s*(?:<sup>)?\[([^\]]{1,4})\](?:</sup>)?\s*', q)
+        if m:
+            seen[m.group(1)] += 1
+            cur = [m.group(1), seen[m.group(1)], '<p>' + q[m.end():]]
+            asides.append(cur)
+        elif cur and plain(q):
+            cur[2] += q
+    tail = ''.join(f'<aside class="footnote" data-label="{a}" id="fn_{a}_{n}">{h}</aside>' for a, n, h in asides)
+    return ''.join(f'<article class="opinion" data-type="{k}">{h}{tail if i == len(out) - 1 else ""}</article>' for i, (k, h) in enumerate(out))
+
+
 def first_page(xml):
     m = re.search(r'<(?:page-number|span)\b[^>]*\blabel="(\d+)"', xml)
     return int(m.group(1)) if m else 10 ** 6
+
+
+ALIAS = {'2010/09-1279': 'Federal Communications Commission v. AT&T Inc.'}
+
+
+SCAN_ONLY = {'1995/95-129'}   # the other copy of Exxon v. Sofec runs on into the next decisions
+TABLES = {'1999/84_orig'}     # United States v. Alaska: a decree of 5,000 map coordinates
 
 
 def pick(c, cands, ops, rivals=()):
@@ -128,31 +221,71 @@ def pick(c, cands, ops, rivals=()):
     if not have:
         return None, 'record without text'
     w, year = words(c['n']), int(str(c.get('dec') or c.get('y') or '0')[:4] or 0)
-    size = lambda x: sum(len(next(iter(o['tx'].values()), '')) for o in ops[x['id']])  # noqa: E731
-    good = [x for x in have if w & words(x['name'] + ' ' + x['full']) and abs(int(x['date'][:4] or 0) - year) <= 1]
+    of = lambda x, k: sum(len(o['tx'].get(k, '')) for o in ops[x['id']])  # noqa: E731
+    flat = lambda s: re.sub(r'\bet al\b|[^a-z0-9]', '', s.lower())  # noqa: E731
+    name = ALIAS.get(c['id'], c['n'])
+    w = words(name)
+    good = [x for x in have if w & words(x['name'] + ' ' + x['full']) and abs(int(x['date'][:4] or 0) - year) <= 1 or flat(name) == flat(x['name'])]
     shared = lambda n, x: len(words(n) & words(x['name'] + ' ' + x['full']))  # noqa: E731
-    good = [x for x in good if all(shared(o['n'], x) < shared(c['n'], x) for o in rivals)]
+    good = [x for x in good if all(shared(o['n'], x) < shared(name, x) for o in rivals)]
     if not good:
         return None, 'names or years differ'
-    good.sort(key=lambda x: (len(w & words(x['name'] + ' ' + x['full'])), size(x)), reverse=True)
+    # CourtListener can hold a decision twice, once with the reports' page numbers and once without: the numbered copy comes first,
+    # unless it is only a piece of the opinion
+    if c['id'] in SCAN_ONLY:
+        good = [x for x in good if of(x, 'xml_harvard')] or good
+    top = max(max(of(x, 'html_lawbox'), of(x, 'html')) for x in good)
+    good.sort(key=lambda x: (len(w & words(x['name'] + ' ' + x['full'])), of(x, 'xml_harvard') > max(800, top / 4), of(x, 'html_lawbox'), of(x, 'xml_harvard')), reverse=True)
     return good[0], ''
+
+
+def write(c, doc, src, out):
+    """Save one parsed decision in the reader's format, or say why not."""
+    if not any(o['k'] in ('majority', 'plurality', 'percuriam') for o in doc):
+        return 'separate opinions only'
+    if not doc[0]['a'] and sum(len(p[0]) for o in doc for p in o['p']) < 500:
+        return 'a few lines with no author'
+    if not doc or sum(len(o['p']) for o in doc) < 2 or sum(len(p[0]) for o in doc for p in o['p']) < 200:
+        return 'a line or two only'
+    d = {'v': 1, 'cite': us(c), 'first': int(us(c).rsplit(' ', 1)[1]), 'src': src, 'ops': doc}
+    __import__('opinion_cleanup').clean_doc(d, 'scotus')
+    __import__('page_marks').fix(d)
+    __import__('justice_names').fix(d, int(str(c.get('dec') or c.get('y') or '0')[:4] or 0))
+    s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(c['id']) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
+    with open(f"{out}/{c['id'].replace('/', '_')}.js", 'w', encoding='utf-8', newline='') as f:
+        f.write(s)
+
+
+def again(cases, by, ops, page, lk, out):
+    """Decisions whose scan could not be read, from the copy that is not a scan (html_lawbox)."""
+    import build_opinions as b
+    ok = []
+    for c in cases:
+        x, _ = pick(c, by[us(c)], ops, [o for o in page[us(c)] if o['id'] != c['id']])
+        box = max((o['tx'].get('html_lawbox', '') for o in ops[x['id']]), key=len, default='')
+        h = from_lawbox(box) if box and words(c['n']) & words(lawbox_title(box)) else ''
+        if h and not write(c, b.parse_case(h, c, lk), SRC_BOX, out):
+            ok.append(c['id'])
+    log(len(ok), 'of these read from another copy:', ', '.join(ok))
+    return ok
+
+
+def us(c):
+    return c.get('citUS') or c.get('cit') or ''
 
 
 def do_build():
     global KINDS
     import build_opinions as b
-    import justice_names
-    import opinion_cleanup
-    import page_marks
     KINDS = set(b.OPTYPE)
     ix = b.load_js('docs/data/op-index.js')
     have = set(ix['ids']) | set(ix['r2'])
-    want = [c for c in b.load_js('docs/data/scotus.js', 'cases') if c['id'] not in have and US.match(c.get('cit') or '')]
-    cites = {c['cit'] for c in want}
+    want = [c for c in b.load_js('docs/data/scotus.js', 'cases') if c['id'] not in have and c['id'] not in TABLES and US.match(us(c))]
+    cites = {us(c) for c in want}
     page = collections.defaultdict(list)
     for c in b.load_js('docs/data/scotus.js', 'cases'):
-        if c.get('cit') in cites:
-            page[c['cit']].append(c)
+        if us(c) in cites:
+            page[us(c)].append(c)
     with open(RAW + '/clusters.json', encoding='utf-8') as f:
         cl = {x['id']: x for x in json.load(f) if cites & set(x['cites'])}
     by, ops = collections.defaultdict(list), collections.defaultdict(list)
@@ -173,39 +306,43 @@ def do_build():
     lk, out, why, built, chars = b.Linker(), 'data/raw/op_r2', collections.Counter(), [], 0
     os.makedirs(out, exist_ok=True)
     for c in want:
-        x, reason = pick(c, by[c['cit']], ops, [o for o in page[c['cit']] if o['id'] != c['id']])
+        x, reason = pick(c, by[us(c)], ops, [o for o in page[us(c)] if o['id'] != c['id']])
         if not x:
             why[reason] += 1
             continue
         xs = [o for o in ops[x['id']] if 'xml_harvard' in o['tx']]
-        if not xs:
+        box = '' if c['id'] in SCAN_ONLY else max((o['tx']['html_lawbox'] for o in ops[x['id']] if 'html_lawbox' in o['tx']), key=len, default='')
+        if sum(len(o['tx']['xml_harvard']) for o in xs) < max(800, len(box) / 4) and box:
+            if not words(ALIAS.get(c['id'], c['n'])) & words(lawbox_title(box)):   # two decisions on one page, and this is the other's text
+                why['the page holds another decision'] += 1
+                continue
+            page_html = from_lawbox(box)
+            src = SRC_BOX
+        else:
+            page_html, src = None, SRC
+        if page_html == '' or page_html is None and not xs:
             why['no page-numbered text: ' + ', '.join(sorted({k for o in ops[x['id']] for k in o['tx']}))] += 1
             continue
         xs.sort(key=lambda o: (KIND.get(o['type']) not in ('majority', 'plurality'), first_page(o['tx']['xml_harvard']), int(o['id'])))
         try:
-            doc = b.parse_case(''.join(as_cap(o['tx']['xml_harvard'], KIND.get(o['type'], 'other')) for o in xs), c, lk)
+            doc = b.parse_case(page_html or ''.join(as_cap(o['tx']['xml_harvard'], KIND.get(o['type'], 'other')) for o in xs), c, lk)
         except Exception as e:
             why['parse error'] += 1
             print('parse error', c['id'], e, flush=True)
             continue
-        if not any(o['k'] in ('majority', 'plurality', 'percuriam') for o in doc):
-            why['separate opinions only'] += 1
+        if page_html is None and doc and not doc[0]['a'] and box and from_lawbox(box):   # the scan starts with the reporter's headnotes
+            doc, src = b.parse_case(from_lawbox(box), c, lk), SRC_BOX
+        reason = write(c, doc, src, out)
+        if reason:
+            why[reason] += 1
             continue
-        if not doc or sum(len(o['p']) for o in doc) < 2 or sum(len(p[0]) for o in doc for p in o['p']) < 200:
-            why['a line or two only'] += 1
-            continue
-        d = {'v': 1, 'cite': c['cit'], 'first': int(c['cit'].rsplit(' ', 1)[1]), 'src': SRC, 'ops': doc}
-        opinion_cleanup.clean_doc(d, 'scotus')
-        page_marks.fix(d)
-        justice_names.fix(d, int(str(c.get('dec') or c.get('y') or '0')[:4] or 0))
-        s = 'window.OPINIONS=window.OPINIONS||{};window.OPINIONS[' + json.dumps(c['id']) + ']=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';'
-        with open(f"{out}/{c['id'].replace('/', '_')}.js", 'w', encoding='utf-8', newline='') as f:
-            f.write(s)
         built.append(c['id'])
-        chars += len(s)
+        chars += os.path.getsize(f"{out}/{c['id'].replace('/', '_')}.js")
         if len(built) % 1000 == 0:
             log(len(built), 'built')
-    built = hold_unreadable(out, built)
+    kept = hold_unreadable(out, built)
+    lost = set(built) - set(kept)
+    built = kept + again([c for c in want if c['id'] in lost], by, ops, page, lk, out)
     with open(RAW + '/built.json', 'w', encoding='utf-8') as f:
         json.dump(built, f)
     log('built', len(built), 'of', len(want), f'({chars / 1e6:.0f} MB);', 'left:', dict(why.most_common()))

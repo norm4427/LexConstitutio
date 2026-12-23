@@ -21,7 +21,7 @@
    "what": "Cases each Supreme Court opinion cites",
    "files": 256,
    "address": "data/cited/",
-   "bytes": 12346181
+   "bytes": 12404914
   },
   {
    "name": "art",
@@ -41,8 +41,8 @@
   {
    "name": "op-r2",
    "what": "Other Supreme Court opinions",
-   "files": 27746,
-   "records": 27746,
+   "files": 27962,
+   "records": 27962,
    "address": "https://opinions.lexconstitutio.com/scotus/op/"
   },
   {
@@ -63,9 +63,9 @@
    "name": "circuit-index",
    "what": "Courts of appeals decisions, by court and year",
    "files": 1045,
-   "records": 106456,
+   "records": 106457,
    "address": "https://opinions.lexconstitutio.com/site/data/circuit-index/",
-   "bytes": 39919035
+   "bytes": 39919414
   },
   {
    "name": "precedents",
@@ -114,15 +114,15 @@
    "what": "Doctrine reading orders",
    "files": 72,
    "address": "data/doctrine-paths/",
-   "bytes": 164733
+   "bytes": 164752
   },
   {
    "name": "site-search",
    "what": "Site search",
    "files": 8123,
-   "records": 257690,
+   "records": 257691,
    "address": "data/sx/",
-   "bytes": 61292847
+   "bytes": 61293018
   },
   {
    "name": "article-words",
