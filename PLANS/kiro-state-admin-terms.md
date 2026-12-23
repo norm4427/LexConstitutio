@@ -1,0 +1,51 @@
+# State administrative code and register terms (reuse check only)
+
+KIRO TASKS item 2 (`kiro/state-admin-terms`). **Check only:** no adapters, no code-text downloads, no data
+files, no site changes. This file records what the terms, copyright or disclaimer page and `robots.txt` of each
+state's official administrative-code and register sites actually say about reuse.
+
+How this was done (Kiro rules and the skill's sourcing/robots/licensing rules bind it):
+
+- One generic user agent, no name or email; requests spaced out; one page at a time.
+- A 403, captcha, login or robots ban: noted, that host sent no more requests of any kind, and moved on. No
+  block was worked around.
+- Only what was seen on a page actually opened is recorded. "not opened" or "I did not find" otherwise.
+- No guessing at terms. Silence is not permission: with no terms page, the verdict is **unclear** and says so.
+- Hosts the two earlier files (`PLANS/duet-state-admin-codes.md`, `ops/state-admin-codes.csv`) already recorded
+  as blocked or do-not-fetch (AI-crawler bans, `Disallow: /`, HTTP 403, vendor-hosted) were **not re-fetched**;
+  their rows carry that earlier record and no new request was made to them. This file adds the reuse-terms reading
+  that those files left as "Not reviewed" for the states still open.
+
+**Verdicts:** `clear reuse` (a terms/disclaimer page grants reuse, e.g. "may be copied"); `unclear` (no terms page,
+or the terms page is silent on reuse); `restricted` ("All rights reserved" or a reuse limit); `blocked` (403,
+captcha, login, or a `robots.txt` ban reaching the code path for a generic agent); `vendor-hosted` (the official
+text is on a commercial vendor's site or sold, so link-only).
+
+Dates are the date each page was read.
+
+## Table
+
+| ST | Code address | Register address | Terms page address | Deciding words (exact, <15 words) | robots.txt on the code path (generic agent) | Verdict | Date read |
+|---|---|---|---|---|---|---|---|
+| FL | https://www.flrules.org/ | https://www.flrules.org/ | none found (landing-page footer only) | "Copyright @ 2010 State of Florida Department of State" | allows (only a few specific notice files disallowed) | unclear | 2026-12-23 |
+| IN | https://iar.iga.in.gov/code/current | https://iar.iga.in.gov/ | not opened (code page is a JS app; no terms page found) | I did not find | allows (request-rate for named search engines only; no Disallow) | unclear | 2026-12-23 |
+| VA | https://law.lis.virginia.gov/admincode/ | https://register.dls.virginia.gov/ | https://law.lis.virginia.gov/admincode/ (page footer) | "Copyright Commonwealth of Virginia,. All rights reserved." | allows; Crawl-delay 10 for `*`; only GPTBot disallowed | restricted | 2026-12-23 |
+| DE | https://regulations.delaware.gov/AdminCode/ | https://regulations.delaware.gov/register/ | not opened (pages returned no readable text; no terms page found) | I did not find | allows (empty robots.txt) | unclear | 2026-12-23 |
+| OR | https://secure.sos.state.or.us/oard/ruleSearch.action | https://sos.oregon.gov/archives/Pages/oregon_bulletin.aspx | https://sos.oregon.gov/Pages/terms-and-conditions.aspx | "provided \"as is\" and without warranties of any kind" | code host robots unknown (earlier file: HTTP 426) | unclear | 2026-12-23 |
+| ID | https://adminrules.idaho.gov/rules/current/ | https://adminrules.idaho.gov/bulletin/ | https://adminrules.idaho.gov/rules/current/ (page footer) | "2026 Division of Financial Management. All rights reserved." | no robots.txt (404) | restricted | 2026-12-23 |
+| MO | https://www.sos.mo.gov/adrules/csr/csr | https://www.sos.mo.gov/adrules/moreg/moreg | none found (Internet Privacy Policy only; no terms/reuse page) | I did not find | allows (disallows only /BusinessEntity/, /utility/Tiff2PDFKit/, death certs) | unclear | 2026-12-23 |
+| KS | https://rules.ks.gov/ | https://sos.ks.gov/publications/kansas-register.html | not opened (rules.ks.gov is a JS app; no terms page found) | allows (rules.ks.gov: `Disallow:` empty) | unclear | 2026-12-23 |
+| NM | https://www.srca.nm.gov/nmac-home/ | https://www.srca.nm.gov/new-mexico-register/ | https://www.srca.nm.gov/nmac-home/ (page footer) | "Copyright 2025. All Rights Reserved." | allows (`Disallow:` empty) | restricted | 2026-12-23 |
+| ND | https://www.ndlegis.gov/agency-rules/north-dakota-administrative-code | https://www.ndlegis.gov/agency-rules/administrative-code-supplements | none found (no terms/copyright statement on the code page) | I did not find | allows (standard Drupal robots; code path not disallowed) | unclear | 2026-12-23 |
+
+## Notes
+
+- **KS:** the KAR code text is on a separate host, `rules.ks.gov` (linked from the SOS page); its `robots.txt` is
+  `User-agent: * Disallow:` (allows all). On the SOS host (`sos.ks.gov`) the Kansas Register volume paths
+  (`/publications/register/Volume-40/`..`45/`) and `/api/` are `Disallow`ed for a generic agent, so the register
+  volumes there are robots-closed even though the code host is open.
+- **OR:** the code itself is on `secure.sos.state.or.us/oard/`; its `robots.txt` could not be read as rules (the
+  earlier file recorded HTTP 426), so robots on the code path is treated as unknown. The SOS Terms and Conditions
+  page governs the SOS sites but says nothing about reuse of the rules text in the part read.
+- **FL:** the landing page links "Privacy Policies" and an "Accessibility Statement" but no terms-of-use/reuse
+  page; the Privacy page URL was not guessed (a guessed URL returned HTTP 500 and was not pursued).
