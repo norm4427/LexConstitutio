@@ -19,6 +19,7 @@ Run from the repo root:  python scripts/build_media.py
 """
 import collections, glob, json, os, re, urllib.parse
 from datetime import date, timedelta
+import bc_links, pdf_links
 
 RAW = 'data/raw/media'
 OUT = 'docs/data/media'
@@ -835,6 +836,7 @@ def main():
                     m[k] = o[k]
     print('entries kept from the previous build:', dict(n_old))
     print('old Boston College links replaced:', bc_links.fix_web(media.values()))
+    print('old University of Pennsylvania links replaced:', pdf_links.fix_web(media.values()))
     # --- write by term
     tmap = {c['id']: str(c.get('t')) for c in S}          # every case, Supreme Court Database-only ones included
     tmap.update({c['id']: str(c.get('t')) for c in pend})

@@ -153,7 +153,7 @@ def main():
     print(f'years corrected from the volume: {fix_years(kept)}')
     print(f'dead Questia links replaced: {unlink_questia(base + kept)}')
     print(f'old Boston College links now to the article, to a title search: {bc_links.fix_articles(base + kept)}')
-    print(f'links that opened a different article fixed: {pdf_links.fix_articles(base + kept)}')
+    print(f'wrong or dead links fixed: {pdf_links.fix_articles(base + kept)}')
     counts = collections.Counter(a['j'] for a in kept)
     journals = [j for j in d['journals'] if j['id'] not in new_ids]
     for j in n['journals']:
