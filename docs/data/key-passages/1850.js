@@ -1,1 +1,0 @@
-window.KEY_PASSAGES=Object.assign(window.KEY_PASSAGES||{},{"scdb/1850-053":{"g":[],"q":[["the creations, exclusively, of [Congress], and subject to its supervision and control.",1,242,["2019/18-1334"],["majority",""]]]}});

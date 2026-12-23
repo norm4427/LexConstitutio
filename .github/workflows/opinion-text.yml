@@ -12,6 +12,10 @@ on:
         description: Apply the scan repairs in data/ocr
         type: boolean
         default: false
+      split:
+        description: Give dissents and concurrences that run on inside another opinion their own place
+        type: boolean
+        default: false
       circuit:
         description: Repair bracketed letters and cut words in the courts of appeals opinions
         type: boolean
@@ -51,7 +55,7 @@ jobs:
           sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils rclone >/dev/null
           pip install -q pymupdf
       - name: Rebuild and repair
-        run: python -u scripts/opinion_text_job.py ${{ inputs.slip && '--slip' || '' }} ${{ inputs.repair && '--repair' || '' }} ${{ inputs.circuit && '--circuit' || '' }} ${{ inputs.upload && '--upload' || '' }} ${RESTORE:+--restore "$RESTORE"}
+        run: python -u scripts/opinion_text_job.py ${{ inputs.slip && '--slip' || '' }} ${{ inputs.repair && '--repair' || '' }} ${{ inputs.split && '--split' || '' }} ${{ inputs.circuit && '--circuit' || '' }} ${{ inputs.upload && '--upload' || '' }} ${RESTORE:+--restore "$RESTORE"}
       - uses: actions/upload-artifact@v4
         with:
           name: changed-samples
