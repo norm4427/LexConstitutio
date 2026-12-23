@@ -147,7 +147,7 @@ def main():
         print("SHA-256 of pages:", combined)
     batch = dict(state="ga", kind="appellate", official=True, site=SITE, terms=TERMS,
                  reuse="approved",
-                 credit="Court of Appeals of Georgia \u00b7 website snapshot \u00b7 verify against the official rules",
+                 credit="Court of Appeals of Georgia \u00b7 verify against the official rules",
                  reviewed=DATE, documents=docs)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "ga-rules-a-appellate.json").write_text(json.dumps(batch, ensure_ascii=False), encoding="utf8")
