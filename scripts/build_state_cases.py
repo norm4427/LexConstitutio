@@ -1054,13 +1054,13 @@ def do_index(st):
     cases = load_cases(st)
     meta_p = os.path.join(ROOT, st, 'meta.json')
     smeta = json.load(open(meta_p, encoding='utf-8')) if os.path.exists(meta_p) else {}
-    was = {str(r['id']): (r.get('date') or '')[:4] for r in cases if (flags.get(str(r['id'])) or [0])[0]}
     cases, flags, twins = merge_twins(cases, flags, st)
     if twins:
         log(f'index: {len(twins)} duplicate records of the same decision merged')
     meta = {str(r['id']): r for r in cases}
-    # old addresses of joined records: {id: "year/kept id"}, read when a decision is not in its decade's list
-    moved = {i: f"{(meta[k].get('date') or '')[:4]}/{k}" for i, k in twins.items() if i in was and k in meta}
+    # old addresses of joined records: {id: "year/kept id"}, read when a decision is not in its decade's list. Every record joined
+    # to a listed one is here, also one with no flag of its own: an earlier build may have kept that one.
+    moved = {i: f"{(meta[k].get('date') or '')[:4]}/{k}" for i, k in twins.items() if k in meta and (flags.get(k) or [0])[0]}
     atomic_write(os.path.join(ROOT, st, f'moved-{st}.js'), 'window.STATE_MOVED=window.STATE_MOVED||{};window.STATE_MOVED["' + st + '"]=' + json.dumps(moved, separators=(',', ':')) + ';')
     # citation network among the court's own decisions (CourtListener's citation links in the opinion text)
     cited_by = collections.defaultdict(collections.Counter)
