@@ -5,7 +5,8 @@
    app.js calls LC_OPINION.show(panel, case, ctx) when the tab opens. */
 (function () {
   const KIND = { majority: 'Opinion of the Court', plurality: 'Plurality opinion', concurrence: 'Concurring opinion', dissent: 'Dissenting opinion',
-    part: 'Concurring in part, dissenting in part', percuriam: 'Per curiam', other: 'Opinion' };
+    part: 'Concurring in part, dissenting in part', percuriam: 'Per curiam', other: 'Opinion',
+    ruling: 'Order of the Court', statement: 'Statement', chambers: 'Opinion in chambers' };   // the last three: app-rulings.js
   const ORD = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth',
     'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first', 'Twenty-second', 'Twenty-third',
     'Twenty-fourth', 'Twenty-fifth', 'Twenty-sixth', 'Twenty-seventh'];
@@ -194,7 +195,7 @@
     let sz = size;
     const count = authorities().length;
     // each opinion (majority, concurrences, dissents) is its own view, chosen by ?op=N in the hash so Back works
-    const opHref = i => `#/case/${c.id}?tab=opinion${i ? '&op=' + i : ''}`;
+    const opHref = i => ctx.base ? ctx.base + (i ? '?op=' + i : '') : `#/case/${c.id}?tab=opinion${i ? '&op=' + i : ''}`;
     let cur = match ? match.oi : Number(hp.get('op'));
     if (!Number.isInteger(cur) || cur < 0 || cur >= d.ops.length) cur = 0;
     panel.innerHTML = `<div class="op-reader" style="--op-size:${SIZES[sz]}px">
