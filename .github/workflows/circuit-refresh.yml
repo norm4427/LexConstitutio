@@ -65,7 +65,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          P="docs/index.html docs/data/asof.js docs/data/coverage.js docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/sx docs/data/cert-score.js"
+          P="docs/index.html docs/data/asof.js docs/data/coverage.js docs/data/circuit-index docs/data/circuits.js docs/data/circuit-sc-cites.js docs/data/circuit-judges-info.js docs/data/circuit-judge docs/data/sx docs/data/cert-score.js"
           for try in 1 2 3; do
             git add -- $P
             if git diff --cached --quiet; then echo "no index changes"; exit 0; fi
