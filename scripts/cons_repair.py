@@ -3,10 +3,14 @@
 The first builds took every line that opens with "(c)" for a copyright notice, and wrapped lines that open with "maintained by"
 for a website's footer (tocqueville_adapter.CONS_JUNK, since corrected). Some whole sections stood unseen inside the one before
 them (Louisiana, Oklahoma, Wyoming, Arizona, Maryland), and most of Louisiana's longer headings stood at the end of the section
-before. Georgia also showed page numbers, Arkansas and Louisiana page headings, South Dakota its index.
-data/state-const/repair.json.gz holds what the corrected scripts build differently from the same source copies:
+before. Georgia also showed page numbers, Arkansas and Louisiana page headings, South Dakota its index. That repair (771 sections)
+is done. The present one takes the ends of long headings out of the text (Oklahoma, New Mexico, South Dakota and a few others),
+rebuilds Kansas's article XV, which had been mixed up with the Ordinance and the Bill of Rights, completes six other Kansas
+sections cut off at a page's end, and adds two Missouri sections.
+data/state-const/repair.json.gz holds what the corrected scripts build differently:
 {state: {"text": {section: [before, after]}, "add": {new section: [the section it follows, heading, status, text]},
-"heads": {section: [old outline heading, new]}}}.
+"heads": {section: [old outline heading, new]}, "states": {section: [old status, new]}, "drop": {section that isn't one: its text},
+"after": {section: the section it follows}, "src": [words in the state's source line, new words]}}. Only "text" is always there.
 
     python scripts/cons_repair.py --check     # compare with R2: how many sections are still as before, repaired, or different
     python scripts/cons_repair.py --upload    # replace those still as before (needs the R2 keys; GitHub: workflow "State constitutions repair")
@@ -49,6 +53,21 @@ def outline(tree, fix):
     for k, (old, new) in fix.get('heads', {}).items():
         if k in at and at[k][1][1] == old:
             at[k][1][1] = new
+            n += 1
+    for k, (old, new) in fix.get('states', {}).items():
+        if k in at and at[k][1][2] == old:
+            at[k][1][2] = new
+            n += 1
+    for k in fix.get('drop', {}):
+        if k in at:
+            home, r = at.pop(k)
+            home.remove(r)
+            n += 1
+    for k, after in fix.get('after', {}).items():
+        home, r = at[k]
+        if home[home.index(r) - 1][0] != after:
+            home.remove(r)
+            home.insert(home.index(at[after][1]) + 1, r)
             n += 1
     for k, (after, head, st, _) in fix.get('add', {}).items():
         if k not in at:
@@ -98,6 +117,7 @@ def main():
         t = st + 'cons'
         head = get(f'{R2}data/t{t}.js{now}')
         O = read_js(head)
+        held = {r[0]: str(r[3]) for _, r in rows(O['tree'])}
         moved = outline(O['tree'], fix)
         where = {r[0]: str(r[3]) for _, r in rows(O['tree'])}
         todo = {**fix['text'], **{k: [None, v[3]] for k, v in fix.get('add', {}).items()}}
@@ -111,7 +131,11 @@ def main():
             done, was, other = apply(text, part)
             n = [n[0] + len(done), n[1] + len(was)]
             odd += other
-            if done:
+            drop = [k for k, old in fix.get('drop', {}).items() if held.get(k) == shard and text.get(k) == old]
+            for k in drop:
+                del text[k]
+            n[0] += len(drop)
+            if done or drop:
                 put(f'text/{t}/{shard}.js', body[:body.index(']=') + 2] + dumps(text))
         if moved:
             put(f'data/t{t}.js', head[:head.index(']=') + 2] + dumps(O))
@@ -126,7 +150,11 @@ def main():
     for e, c in wrong:
         print(f'{e["t"]}: {e["n"]} sections, {e["live"]} in force -> {c[0]}, {c[1]}')
         e['n'], e['live'] = c
-    if wrong:
+    lines = [(st, *f['src']) for st, f in load().items() if f.get('src') and f['src'][0] in S[st]['src']]
+    for st, old, new in lines:
+        print(f'{st}: source line {verb}')
+        S[st]['src'] = S[st]['src'].replace(old, new)
+    if wrong or lines:
         put('data/states.js', s[:i] + dumps(S))
     print(f'all: {total[0]} {verb}, {total[1]} already right, {total[2]} different')
 
