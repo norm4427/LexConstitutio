@@ -1,7 +1,7 @@
 # Bills that did not become law (#/bills): downloads GovInfo's bill status data and hearing records, builds the bill files
 # and uploads what changed to R2 (bucket "statutes", usc/bills). Nothing is committed: the counts file comes out as the
 # artifact "failed-bills-summary"; put it at docs/data/failed-bills.js, run sh scripts/stamp.sh code, commit and push.
-# Run by hand, first without the upload to read the counts. What was fetched is cached, so later runs read only what is new.
+# Run by hand: first without the upload to read the counts. What was fetched is cached, so later runs read only what is new.
 name: Bills that did not become law
 on:
   push:
