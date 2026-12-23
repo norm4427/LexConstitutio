@@ -1,42 +1,27 @@
 # State court rules from Montana through Wyoming
 
-## Dec 23, 2026 · New York (blocked; no usable source from this environment)
+## Dec 23, 2026 · New York (blocked, link only)
 
-New York court rules stay link-only. `data/rules-z-links.json` keeps the directory entry
-`https://www.nycourts.gov/rules/trialcourts`. Nothing was downloaded or extracted. Checked by Kiro (item 1).
+Reviewed by Kiro for KIRO TASKS item 1, corrected in Claude Code's review. No rule text was collected. New York stays link-only, with the directory entry already in `data/rules-z-links.json`.
 
-New York court rules of statewide application (the Uniform Rules for the Trial Courts, the Rules of the
-Chief Judge and Chief Administrator of the Courts, the Rules of the Appellate Divisions and the Court of
-Appeals, and the courts' Guide to New York Evidence) are promulgated and published by the Unified Court
-System. There is no conventional "Rules of Civil/Criminal Procedure" collection: civil practice is the
-CPLR and criminal practice the CPL, both statutes already in the New York code reader (`#/code/ny`), not
-court rules.
+The Unified Court System publishes the statewide court rules at nycourts.gov, which returns HTTP 403 to automated requests, robots.txt included. Under the project's rules a 403 means stop: don't request other pages there. Civil and criminal procedure are statutes in New York (the CPLR and the Criminal Procedure Law), not court rules.
 
-Hosts checked, each with a generic user agent and requests spaced several seconds apart:
+Other routes checked:
 
-- Unified Court System, `https://www.nycourts.gov/` (the official promulgator and publisher of all New York
-  court rules). Site-wide bot protection returns **HTTP 403** on every request, including the homepage,
-  `https://www.nycourts.gov/robots.txt` (so the robots policy itself cannot be read),
-  `https://www.nycourts.gov/rules/`, `https://www.nycourts.gov/rules/trialcourts/202.shtml`,
-  `https://www.nycourts.gov/rules/chiefadmin/index.shtml` and
-  `https://www.nycourts.gov/rules/evidence/index.shtml`. Confirmed 403 on repeated, spaced checks. Stopped;
-  not worked around. (The `https://www.nycourts.gov/reporter/` Law Reporting Bureau subsystem does answer
-  `robots.txt` with 200, but that section is the case-law reporter, not court rules, and its rules paths are
-  outside it; the 403 on the rules paths stands.)
-- New York Department of State, NYCRR (Title 22 holds the court rules). `https://dos.ny.gov/robots.txt`
-  answers 200 and is permissive, but `https://dos.ny.gov/new-york-codes-rules-and-regulations-nycrr` and
-  `https://dos.ny.gov/nycrr` return 404: the official online NYCRR is delivered through a Thomson Reuters /
-  Westlaw platform (`govt.westlaw.com`) with proprietary terms, so it is not a free-to-reuse official source.
-- New York State Senate Open Legislation API, `https://legislation.nysenate.gov/` (robots.txt is
-  `User-agent: * / Allow: /`; reusable New York legislative data). Its catalog includes a `RULES` law type and
-  `COURT_ACTS`, reachable through `scripts/fetch_newyork_code.py --all`. The `laws` and `laws/<id>` endpoints
-  require `NYSENATE_API_KEY`, which is absent from this checkout, so they return **HTTP 401**. This is the one
-  plausible reusable route, but it needs the owner's key and a check of exactly which court rules the `RULES`
-  law type contains (it is unlikely to hold the Uniform Trial Court Rules, which are regulatory, not statutory).
+- Title 22 of the NYCRR also holds court rules, but the Department of State's official online edition is on Thomson Reuters' site (govt.westlaw.com/nycrr), already marked link-only in `ops/state-admin-codes.csv` because of the vendor's terms.
+- The State Senate's Open Legislation API has a `RULES` law type, but it holds only the [Assembly Rules and Senate Rules](https://www.nysenate.gov/legislation/laws/RULES), the legislature's own house rules. It is not a source for court rules, so the API key would not help. Its `COURT_ACTS` type holds statutes such as the Family Court Act.
 
-Outcome: no reusable, robots-permitted official source for the New York court rules could be reached from this
-environment. The owner can revisit this with the `NYSENATE_API_KEY` to see whether Open Legislation's `RULES`
-law type carries any adopted court rules; the Unified Court System site remains off limits while it returns 403.
+Revisit if nycourts.gov starts allowing automated requests.
+
+## Dec 23, 2026 · Pennsylvania (blocked, link only)
+
+Reviewed by Kiro for KIRO TASKS item 1. No rule text was collected. Pennsylvania stays link-only.
+
+The Unified Judicial System site [pacourts.us](https://www.pacourts.us/) has no robots.txt (HTTP 404), but its [rules-committees pages](https://www.pacourts.us/courts/supreme-court/committees/rules-committees) do not host the consolidated adopted rule text. The committee pages (Civil, Criminal, Appellate, Evidence) describe each committee and post proposals plus the orders and rule text for individual amendments, not the full current rules. The court's ["Researching the Rules"](https://www.pacourts.us/Storage/media/pdfs/20210219/153616-researchingtherules-003480.pdf) document says the rules are compiled in the Pennsylvania Code.
+
+The official, complete adopted text of the Pennsylvania Rules of Civil Procedure (Title 231 Pa. Code), Criminal Procedure (Title 234), Appellate Procedure (Title 210) and Evidence (Title 225) is published only in the Pennsylvania Code at [pacodeandbulletin.gov](https://www.pacodeandbulletin.gov/). Its [robots.txt](https://www.pacodeandbulletin.gov/robots.txt) (read Dec 23, 2026) sets `User-agent: *` to `Disallow: /`: a full ban on generic automated agents (it also names and blocks GPTBot, ChatGPT-User, Amazonbot and others). Under the project's rules a robots ban means stop for the state; the block was not worked around.
+
+No rule text could be collected from an official source that permits automated access. Pennsylvania remains the directory link already in `data/rules-z-links.json` (the rules-committees page). No adapter, test or state-materials file is added for PA in this run. Revisit if the Supreme Court of Pennsylvania later posts a court-hosted consolidated rules PDF, or if an official source's robots policy changes.
 
 ## Dec 21, 2026 · Wyoming civil and criminal procedure
 
@@ -100,4 +85,4 @@ Checked counts, duplicated identifiers, section boundaries, multiline titles, PD
 
 `data/rules-z-links.json` lists 22 judiciary resources. Some are narrower than a full rule collection, including the New York trial rules, Pennsylvania rules committees, South Dakota hearings and Vermont promulgation pages. Tennessee may require browser validation. New Hampshire, New Jersey and New Mexico need verified directory links. No local text was taken from blocked sites.
 
-North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. New York's Unified Court System site (nycourts.gov) returns 403 site-wide to automated requests (reviewed Dec 23, 2026; see the New York note above), so it stays link-only. Montana, Nebraska, Nevada, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.
+North Dakota and North Carolina blocked direct automated access in this check. Oklahoma excludes automated collection via robots. Pennsylvania's official rule text lives only in the Pennsylvania Code (pacodeandbulletin.gov), which bans generic automated agents in robots.txt, so it stays link-only (Dec 23, 2026 note above). New York's court site (nycourts.gov) returns 403 to automated requests, so it stays link-only (Dec 23, 2026 note above). Montana, Nebraska, Nevada, Oregon, South Carolina, South Dakota, Tennessee, Utah, Vermont, Virginia, Washington and Wisconsin still need separate permission and extraction reviews.
