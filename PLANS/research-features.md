@@ -132,3 +132,7 @@ appeals, hearings for the bills section)
 56. SHIPPED Dec 23: text for 216 more opinions, among them Buckley v. Valeo, Herrera v. Collins, Vacco v. Quill, eBay and Ex parte Quirin. The build had picked
     a second CourtListener record without page numbers. Still without: Taylor v. Riojas, McKesson v. Doe and some other per curiams since 2020.
 57. SHIPPED Dec 23: a question to the research assistant that names an issue in the lists shows the Court's sentences on it, with a link to all the decisions.
+58. SHIPPED Dec 23: lighter pages again: Code sections with an overview 2.0 MB to 0.7 MB, regulation pages with guidance 0.4 MB less, case pages 0.2 MB less.
+59. SHIPPED Dec 23: words the Court has defined (#/defined): 1,832 sentences that say what one of 1,373 words or phrases means, with the page and
+    whether the Court or a separate opinion said it. In main search and the research assistant for questions about a word, and on case pages.
+60. NEXT: opinion text for per curiams since 2020 that only have a slip opinion (Taylor v. Riojas, McKesson v. Doe).

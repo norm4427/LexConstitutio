@@ -127,6 +127,7 @@
         ['spotter', '#/spotter', 'Issue spotter', 'Paste facts and see the doctrines they may raise', { words: 'fact pattern exam problem hypothetical issues' }],
         ['opinion-search', '#/search?type=mention&court=scotus', 'Opinion search', 'Search the full text of opinions', { words: 'full text' }],
         ['authority', '#/authority', 'Find authority', 'State a legal point and get the cases courts cite for it', { words: 'proposition support parenthetical holding that cases for' }],
+        ['defined', '#/defined', 'Words defined', 'How Supreme Court opinions have defined a word or phrase', { words: 'definition meaning words and phrases dictionary term interpret' }],
         ['finder', '#/finder', 'Case finder', 'Find cases by vote, issue, author or outcome', { words: 'advanced search' }]] },
       { label: 'Write', pages: [
         ['write', '#/write', 'Article writer', 'Draft with citations from the site', { words: 'editor paper footnotes' }],

@@ -1585,7 +1585,7 @@
     app.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => go({ sort: b.dataset.sort })));
     bindPager(n => go({ page: n }));
   }
-  const topPct = m => { const v = (1 - m[1]) * 100; return v < 0.1 ? v.toFixed(2) : v.toFixed(1); };
+  const topPct = m => { const v = Math.max(.01, (1 - m[1]) * 100); return v < 0.1 ? v.toFixed(2) : v.toFixed(1); };
   const impactTitle = m => m[3] ? `Cited in ${fmt(m[2])} later Supreme Court opinion${m[2] === 1 ? '' : 's'} (CourtListener citation data; decided after the Caselaw Access Project's data ends, so no PageRank)` : `Cited in ${fmt(m[2])} later Supreme Court opinion${m[2] === 1 ? '' : 's'}; citation PageRank in the top ${topPct(m)}% of American cases (Caselaw Access Project)`;
   function caseCard(c, m) {
     if (c.ru) return window.LexRulings.card(c.ru);
@@ -1835,7 +1835,7 @@
   /* One case's row of a site-wide file (votes, case-tags, sc-lower, issues, syllabi) in the shape of that file, from the
      case's own small file data/casex/<xx>.js (scripts/build_case_extras.py). The whole file is used when it is already
      loaded or when the small one can't be. */
-  const CASE_PARTS = { votes: ['VOTES', 'v'], 'case-tags': ['CASE_TAGS', 't'], 'sc-lower': ['SC_LOWER', 'w'], issues: ['ISSUES', 'i'], syllabi: ['', 's'], notes: ['', 'n'] };
+  const CASE_PARTS = { votes: ['VOTES', 'v'], 'case-tags': ['CASE_TAGS', 't'], 'sc-lower': ['SC_LOWER', 'w'], issues: ['ISSUES', 'i'], syllabi: ['', 's'], notes: ['', 'n'], defined: ['', 'd'] };
   function casePart(name, id) {
     const [global, key] = CASE_PARTS[name], k = caseShard(id);
     if (global && window[global]) return loadData(name, global);
@@ -5737,6 +5737,7 @@
       case 'spotter': { const tk = routeToken; loadScriptOnce('app-issues.js').then(() => { if (tk === routeToken) window.LexIssues.view(); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'asof': { const tk = routeToken; loadScriptOnce('app-asof.js').then(() => { if (tk === routeToken) window.LexAsOf.view(params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'authority': { const tk = routeToken; loadScriptOnce('app-authority.js').then(() => { if (tk === routeToken) window.LexAuthority.view(params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
+      case 'defined': { const tk = routeToken; loadScriptOnce('app-defined.js').then(() => { if (tk === routeToken) window.LexDefined.view(params); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'coverage': { const tk = routeToken; loadScriptOnce('app-coverage.js').then(() => { if (tk === routeToken) window.LexCoverage.view(); }).catch(e => { if (tk === routeToken) app.innerHTML = `<div class="prose"><h1>Couldn't load this section</h1><p>${esc(e.message)}</p></div>`; }); break; }
       case 'overruled': viewOverruled(params); break;
       case 'incorporation': window.LexResearch ? LexResearch.viewIncorp(params) : viewNotFound(); break;
@@ -6116,7 +6117,7 @@
     const ASOF_ROUTE = { scotus: 'scotus', rulings: 'rulings', ruling: 'rulings', case: 'scotus', justices: 'votes', justice: 'votes', stats: 'stats', overruled: 'overruled', survival: 'overruled', compare: 'scotus',
       circuits: 'circuits', circuit: 'circuits', splits: 'splits', split: 'splits', 'state-courts': 'state-courts', 'state-court': 'state-courts', doctrines: 'doctrines', doctrine: 'doctrines',
       search: 'articles', topics: 'articles', journals: 'articles', author: 'articles', impact: 'case_impact', statutes: 'statutes',
-      issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch', spotter: 'doctrines', asof: 'overruled', authority: 'points-meta' };
+      issue: 'issues', states: 'state-issues', data: 'downloads', docket: 'docket', forecasts: 'forecasts', emergency: 'emergency', petitions: 'certwatch', spotter: 'doctrines', asof: 'overruled', authority: 'points-meta', defined: 'scotus' };
     const asofKey = () => {
       const seg = location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[0];
       if (seg === 'case' && app.querySelector('.crumbs a[href="#/docket"]')) return 'docket';

@@ -1164,8 +1164,9 @@
         renderView(q, type, R, params);
         window.scrollTo(0, y);
       });
-      // the cases later courts cite for the point the words state
-      if (!(window.LexBool && LexBool.detect(q))) C.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q)).then(h => {
+      // how opinions define the word, and the cases later courts cite for the point the words state
+      if (!(window.LexBool && LexBool.detect(q))) Promise.all([C.loadScriptOnce('app-defined.js').then(() => window.LexDefined.box(q)).catch(() => ''), C.loadScriptOnce('app-authority.js').then(() => window.LexAuthority.box(q)).catch(() => '')]).then(([d, p]) => {
+        const h = d + p;
         if (!h || !active() || document.getElementById('sx-refine-q')?.value !== q) return;
         R.points = h;
         const y = window.scrollY;
