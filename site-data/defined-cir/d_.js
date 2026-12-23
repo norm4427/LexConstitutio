@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["d_"]={"d. ct. d.i":[["ca3/2019/4645869","Bergamatto v. Bd. of Trs. of the Nysa Ila Pension Fund",2019,"933 F.3d 257","\"D. Ct. D.I.\" refers to items listed on the District Court's docket.",0,"m"]]};

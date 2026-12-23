@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["ep"]={"episode-in-suit":[["ca9/2020/4729524","Ronald Ross v. Williams",2020,"950 F.3d 1160","“Episode-in-suit” refers to the incident that gave rise to a lawsuit.",0,"m"]]};

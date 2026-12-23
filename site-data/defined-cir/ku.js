@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["ku"]={"kush":[["ca11/2021/4854180","United States v. Jose Antonio Morales",2021,"987 F.3d 966","He explained that based on his training and experience, “the word ‘Kush’ is commonly used as a slang word to describe marijuana/cannabis.”",0,"m"]]};

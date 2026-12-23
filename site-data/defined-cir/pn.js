@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["pn"]={"pneumoconiosis":[["ca6/2023/9436361","Wilgar Land Co. v. OWCP",2023,"85 F.4th 828","It provides: “The term ‘pneumoconiosis’ means a chronic dust disease of the lung and its sequelae, including respiratory and pulmonary impairments, arising out of coal mine employment.” 30 U.S.C. § 902(b).",0,"m"]]};

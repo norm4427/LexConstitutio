@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["ni"]={"nice amount":[["ca2/2019/4622548","United States v. Pauling",2019,"924 F.3d 649","On the present record, the conclusion that \"a nice amount\" means 11 grams or more may be reasonable speculation, but it is still speculation and therefore is an insufficient basis on which to rest a guilty verdict.",660,"m"]]};

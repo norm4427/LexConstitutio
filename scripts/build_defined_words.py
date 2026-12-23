@@ -18,6 +18,7 @@ The courts of appeals:
                                                              -> data/raw/defined-circuits.json
     python scripts/build_defined_words.py --circuits-write   from that file (the artifact):
 docs/data/defined/cir.js           window.DEFINED_CIR_IX = {n, c, t: [[word, decisions], ...]}
+docs/data/defined/usc.js           window.DEFINED_USC = {"18/924": [[word, decisions], ...]}: the Code sections the definitions of either court cite
 site-data/defined-cir/<ab>.js      window.DEFINED_CIR["ab"] = {word: [["<court>/<year>/<id>", name, year, cite, sentence, page or 0, opinion], ...]},
                                    by the word's first two letters; the most-cited decisions first, at most 40 a word
 Opinion letters: m the Court's, c a concurrence, d a dissent, x partly each. The Court's opinions and the most-cited decisions come
@@ -113,7 +114,31 @@ def sound(s):
 
 
 # in a court of appeals: what a lawyer, witness or colleague says, and a sentence that is only a citation of another opinion
-CIR_OFF = re.compile(r'\b(?:lawyer|counsel|colleague|witness|expert|testif|argu(?:es|ed|ing)|contend|assert)|^\W*(?:Id\.|See |Cf\.|Accord |Compare |But see |(?!In |Under |As |But |Since |After |The |Thus|For |And )[A-Z][^“”"]{2,90} v\. )')
+CIR_OFF = re.compile(r'\b(?:lawyer|counsel|colleague|witness|expert|testif|argu(?:es?|ed|ing)|contends?|contended|asserts?|without explaining|first impression|term of art|limiting factor)|^\W*(?:Id\.|See |Cf\.|Accord |Compare |But see |(?!In |Under |As |But |Since |After |The |Thus|For |And )[A-Z][^“”"]{2,90} v\. )')
+
+
+# a decision's own names for the parties and the record, not words of law
+OWN = re.compile(r'(?:co-)?(?:plaintiffs?|defendants?|appell(?:ants?|ees?)|petitioners?|respondents?|transcripts?|records?|dkt|doc|docs|ecf|secretary|tr|app|r|id|j\.?a|a\.?r|we|us|our|you|your|i|it|its|he|she|they|this|that|the)\.?')
+USC = re.compile(r'\b(\d{1,2}) U\. ?S\. ?C\.(?:A\.)? ?(?:§+|[Ss]ections?|[Ss]ec\.)? ?(\d+[a-z]{0,4}(?:[-–]\d+[a-z]{0,2})?)')
+
+
+def fit(r):
+    """an appeals court's sentence worth keeping: not a name for a party or the record, an abbreviation, or a slip opinion with its line numbers in the text"""
+    w, s = r[2], r[4]
+    if OWN.fullmatch(w) or re.search(r'(?:^| )\d+ ', w) or CIR_OFF.search(s) or len(re.findall(r'(?<!section)(?<!Section)(?<!Rule)(?<!Title)(?<!§)\b[a-z]+ \d{1,2} [a-z]+', s)) > 1:
+        return False
+    m = re.search(re.escape(w), s, re.I)
+    return not (m and re.fullmatch(r'[A-Z][A-Z&.-]+s?', m.group(0)) and re.search(r'refers? to|stands? for', s))
+
+
+def sections(rows):
+    """{'18/924': {word: decisions}}: the Code sections a definition cites after the word it defines"""
+    out = collections.defaultdict(lambda: collections.defaultdict(set))
+    for cid, w, s in rows:
+        at = s.lower().find(w)
+        for m in USC.finditer(s, max(0, at)):
+            out[f'{m[1]}/{m[2].replace("–", "-")}'][w].add(cid)
+    return out
 
 
 def read_circuit(path):
@@ -156,7 +181,7 @@ def write_circuits():
         for i, r in json.loads(t[t.index('})(') + 3:].rstrip().rstrip(';').rstrip(')')).items():
             if i != '_':
                 cited[f'{os.path.basename(f)[:-3].replace("-", "/")}/{i}'] = r.get('n') or 0
-    good = [r for r in good if r[0] in info and r[0] not in gone]
+    good = [r for r in good if r[0] in info and r[0] not in gone and fit(r)]
     to, by = one_name([r[2] for r in good]), collections.defaultdict(lambda: collections.defaultdict(list))
     known = {r[0] for r in P.load_js('docs/data/defined/index.js')['t']}
     for r in good:
@@ -164,6 +189,10 @@ def write_circuits():
         if w not in known:      # filed as the Supreme Court's list files it
             w = next((x for x in (w + 's', w[:-1] if w.endswith('s') else '') if x in known), w)
         by[w][r[0]].append(r)
+    held = [(r[0], w, r[4]) for w, C in by.items() for rs in C.values() for r in rs]
+    for f in glob.glob(OUT + '/?.js'):
+        held += [(r[0], w, r[4]) for w, L in P.load_js(f).items() for r in L]
+    SEC = {k: sorted(([w, len(c)] for w, c in W.items()), key=lambda x: (-x[1], x[0])) for k, W in sorted(sections(held).items())}
     shards, total, cases, terms = collections.defaultdict(dict), 0, set(), []
     for w in sorted(by):
         L = []
@@ -185,6 +214,8 @@ def write_circuits():
     for k, D in shards.items():
         open(f'{out}/{k}.js', 'w', encoding='utf-8', newline='\n').write(f'window.DEFINED_CIR=window.DEFINED_CIR||{{}};window.DEFINED_CIR["{k}"]={dump(D)};\n')
     open(OUT + '/cir.js', 'w', encoding='utf-8', newline='\n').write('window.DEFINED_CIR_IX=' + dump({'n': total, 'c': len(cases), 't': terms}) + ';\n')
+    open(OUT + '/usc.js', 'w', encoding='utf-8', newline='\n').write('window.DEFINED_USC=' + dump(SEC) + ';\n')
+    print(f'{len(SEC)} Code sections named in a definition')
     print(f'{total} definitions of {len(terms)} words in {len(cases)} decisions ({len(gone)} set aside or reversed left out); largest file {max(os.path.getsize(f) for f in glob.glob(out + "/*.js")) // 1024} KB')
 
 

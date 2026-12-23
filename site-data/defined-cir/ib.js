@@ -1,0 +1,1 @@
+window.DEFINED_CIR=window.DEFINED_CIR||{};window.DEFINED_CIR["ib"]={"ibc":[["ca5/2026/10786698","Parrott v. International Bank",2026,"25-50367","For the purposes of this Section, the term “IBC” means the Plan Sponsor, International Bancshares Corporation.",0,"m"]]};

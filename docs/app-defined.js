@@ -1,11 +1,22 @@
-/* Words the Court has defined (#/defined, #/defined?w=<word>): the sentences of opinions that say what a word or phrase means.
-   Data: data/defined/ (scripts/build_defined_words.py). box(q) serves main search and the research assistant: a question about a
+/* Words the courts have defined (#/defined, #/defined?w=<word>): the sentences of Supreme Court and courts of appeals opinions
+   that say what a word or phrase means. Data: data/defined/ and site-data/defined-cir/ (scripts/build_defined_words.py). box(q) serves main search and the research assistant: a question about a
    word's meaning, or a search for exactly that word, gets its leading definitions. Loaded by app.js on first use. */
 (function () {
   'use strict';
   const C = window.LexCore, { app, esc, fmt, hashFor, loadData } = C, PAGE = 12;
   const FROM = { m: '', c: 'Concurring opinion', d: 'Dissenting opinion', x: 'Concurring in part, dissenting in part' };
   const index = () => loadData('defined/index', 'DEFINED').then(D => { D.at ||= new Map(D.t.map(r => [r[0], r[1]])); return D; });
+  // the same for the courts of appeals, whose sentences are in storage by the word's first two letters
+  const appeals = () => loadData('defined/cir', 'DEFINED_CIR_IX').then(D => { D.at ||= new Map(D.t.map(r => [r[0], r[1]])); return D; });
+  const appealsOf = w => {
+    const k = (w.replace(/[^a-z]/g, '_') + '_').slice(0, 2);
+    return C.loadScriptOnce(C.bulkUrl(`defined-cir/${k}.js`)).then(() => window.DEFINED_CIR[k][w] || []);
+  };
+  // every word: [word, Supreme Court cases, appeals decisions]
+  const both = () => Promise.all([index(), appeals().catch(() => ({ t: [], at: new Map(), c: 0 }))]).then(([S, A]) => S.all ||= {
+    sc: S, cir: A, at: new Map([...S.at, ...A.t.filter(r => !S.at.has(r[0]))]),
+    t: S.t.map(([w, n]) => [w, n, A.at.get(w) || 0]).concat(A.t.filter(r => !S.at.has(r[0])).map(([w, n]) => [w, 0, n])).sort((a, b) => a[0] < b[0] ? -1 : 1) });
+  const CIR = { cadc: 'D.C. Cir.', cafc: 'Fed. Cir.', ca1: '1st Cir.', ca2: '2d Cir.', ca3: '3d Cir.' };
   const rowsOf = w => loadData('defined/' + w[0], 'DEFINED_' + w[0]).then(S => S[w] || []);
   const H = w => hashFor('defined', w ? { w } : {});
 
@@ -22,61 +33,75 @@
     return m ? `${esc(s.slice(0, m.index) + m[1])}<b>${esc(m[2])}</b>${esc(s.slice(m.index + m[0].length))}` : esc(s);
   }
   function row(r, w) {
-    const [id, name, year, cite, text, page, op, vol] = r, link = `#/case/${id}`;
+    const [id, name, year, cite, text, page, op, vol] = r, court = id.split('/').length === 3 && id.slice(0, 2) === 'ca' ? id.split('/')[0] : '', link = `#/${court ? 'circuit' : 'case'}/${id}`;
     return `<li><a class="t" href="${esc(link)}">${esc(name)}</a>
-      <div class="m">${[cite, year].filter(Boolean).map(x => esc(x)).join(' · ')}${FROM[op] ? ` · <b>${FROM[op]}</b>` : ''}</div>
+      <div class="m">${[cite, court && (CIR[court] || court.slice(2) + 'th Cir.'), year].filter(Boolean).map(x => esc(x)).join(' · ')}${FROM[op] ? ` · <b>${FROM[op]}</b>` : ''}</div>
       <p class="fap-pt">${mark(text, w)}${page ? ` <a class="usc-pg" href="${esc(link)}?tab=opinion&pg=${page}">${vol ? esc(vol) + ' at' : 'page'} ${page}</a>` : ''}</p></li>`;
   }
 
   function view(params) {
     const asked = (params.get('w') || '').trim(), letter = /^[a-z]$/.test(params.get('l') || '') ? params.get('l') : '';
-    document.title = `${asked ? `“${asked}”: ` : ''}Words the Court has defined · Lex Constitutio`;
+    document.title = `${asked ? `“${asked}”: ` : ''}Words the courts have defined · Lex Constitutio`;
     app.innerHTML = `<div class="page-head"><div class="crumbs"><a href="#/">Home</a><span>/</span><a href="#/ask">Tools</a><span>/</span>${asked ? '<a href="#/defined">Words defined</a>' : '<span>Words defined</span>'}</div>
-      <h1>Words the Court has defined</h1><p>Look up a word or phrase and read how Supreme Court opinions have defined it.</p></div>
+      <h1>Words the courts have defined</h1><p>Look up a word or phrase and read how the Supreme Court and the courts of appeals have defined it.</p></div>
       <div class="section fap-page"><form class="fap-form dw-form" role="search"><input type="search" id="dw-q" list="dw-l" maxlength="80" autocomplete="off" aria-label="Word or phrase" placeholder="For example: navigable waters" value="${esc(asked)}"><datalist id="dw-l"></datalist><button class="btn btn-primary">Look up</button></form>
       <div id="dw-out" aria-live="polite"><p class="muted-line"><span class="spinner sm"></span> Loading…</p></div>
       <p class="muted-line fap-note">A definition is written for one statute or question, and the same word can mean something else in another. Definitions are found by the wording of the sentence, so some are missing.</p></div>`;
     const form = app.querySelector('.dw-form'), box = app.querySelector('#dw-q'), out = app.querySelector('#dw-out');
-    index().then(D => {
+    both().then(D => {
       if (!out.isConnected) return;
       box.oninput = () => {
         const v = box.value.toLowerCase().trim();
         app.querySelector('#dw-l').innerHTML = v ? D.t.filter(r => r[0].startsWith(v)).concat(D.t.filter(r => r[0].includes(' ' + v))).slice(0, 12).map(r => `<option value="${esc(r[0])}">`).join('') : '';
       };
       form.onsubmit = e => { e.preventDefault(); const v = box.value.trim(); if (v) location.hash = H(filed(D, v) || v); };
-      const chips = L => L.map(r => `<a class="chip" href="${esc(H(r[0]))}">${esc(r[0])}${r[1] > 1 ? ` <small>${r[1]}</small>` : ''}</a>`).join('');
+      const chips = L => L.map(r => `<a class="chip" href="${esc(H(r[0]))}">${esc(r[0])}${r[1] + r[2] > 1 ? ` <small>${fmt(r[1] + r[2])}</small>` : ''}</a>`).join('');
       if (!asked) {
-        const letters = [...new Set(D.t.map(r => r[0][0]))], top = D.t.filter(r => r[0].length > 3).sort((a, b) => b[1] - a[1]).slice(0, 40).sort((a, b) => a[0] < b[0] ? -1 : 1);
+        const letters = [...new Set(D.t.map(r => r[0][0]))], top = D.t.filter(r => r[0].length > 3).sort((a, b) => b[1] + b[2] - a[1] - a[2]).slice(0, 40).sort((a, b) => a[0] < b[0] ? -1 : 1);
+        const mine = letter ? D.t.filter(r => r[0][0] === letter) : [], few = mine.filter(r => r[1] || r[2] > 1);
         out.innerHTML = `<div class="suggest dw-az" data-keep-scroll>${letters.map(l => `<a class="chip${l === letter ? ' on' : ''}"${l === letter ? ' aria-current="true"' : ''} href="${esc(hashFor('defined', { l }))}">${l.toUpperCase()}</a>`).join('')}</div>
-          <h2>${letter ? letter.toUpperCase() : 'Defined most often'}</h2><div class="suggest dw-words">${chips(letter ? D.t.filter(r => r[0][0] === letter) : top)}</div>
-          <p class="muted-line">${fmt(D.t.length)} words and phrases, from ${fmt(D.c)} cases. The number is how many cases define the word.</p>`;
+          <h2>${letter ? letter.toUpperCase() : 'Defined most often'}</h2><div class="suggest dw-words">${chips(letter ? few : top)}</div>
+          ${letter && few.length < mine.length ? `<button type="button" class="btn btn-ghost" id="dw-every">Show all ${fmt(mine.length)}, with those one appeals decision defines</button>` : ''}
+          <p class="muted-line">${fmt(D.t.length)} words and phrases, from ${fmt(D.sc.c)} Supreme Court cases and ${fmt(D.cir.c)} appeals decisions. The number is how many define the word.</p>`;
+        const b = out.querySelector('#dw-every');
+        if (b) b.onclick = () => { out.querySelector('.dw-words').innerHTML = chips(mine); b.remove(); };
         return;
       }
       const w = filed(D, asked), stem = (w || asked.toLowerCase()).split(' ')[0];
       const near = D.t.filter(r => r[0] !== w && (` ${r[0]} `.includes(` ${w || asked.toLowerCase()} `) || r[0].startsWith(stem.slice(0, Math.max(5, stem.length - 2))))).slice(0, 14);
       const also = `<div class="dw-more">${near.length ? `<h2>Related words</h2><div class="suggest">${chips(near)}</div>` : ''}<h2>Look further</h2><div class="suggest">
-        <a class="chip" href="${esc(hashFor('search', { type: 'mention', court: 'scotus', q: `"${w || asked}"` }))}">“${esc(w || asked)}” in opinions</a><a class="chip" href="${esc(hashFor('words', { q: w || asked }))}">Founding-era uses</a><a class="chip" href="${esc(hashFor('code', { q: w || asked }))}">U.S. Code</a></div></div>`;
+        <a class="chip" href="${esc(hashFor('search', { type: 'mention', q: `"${w || asked}"` }))}">“${esc(w || asked)}” in opinions</a><a class="chip" href="${esc(hashFor('words', { q: w || asked }))}">Founding-era uses</a><a class="chip" href="${esc(hashFor('code', { q: w || asked }))}">U.S. Code</a></div></div>`;
       if (!w) { out.innerHTML = `<p>No opinion here defines “${esc(asked)}” in so many words.</p>${also}`; return; }
-      rowsOf(w).then(R => {
+      const nSc = D.sc.at.get(w) || 0, nCir = D.cir.at.get(w) || 0, sections = [];
+      const part = (head, R, n, unit) => R.length && sections.push([R, `<section><h2 class="dw-w">${head} <small>${fmt(n)} ${unit}${n === 1 ? '' : 's'}</small></h2><ol class="fap-list">${R.slice(0, PAGE).map(r => row(r, w)).join('')}</ol>${R.length > PAGE ? `<button type="button" class="btn btn-ghost">Show ${R.length < n && unit === 'decision' ? 'the' : 'all'} ${fmt(R.length)}${R.length < n && unit === 'decision' ? ' most cited' : ''}</button>` : ''}</section>`]);
+      return Promise.all([nSc ? rowsOf(w) : [], nCir ? appealsOf(w).catch(() => null) : []]).then(([S, A]) => {
         if (!out.isConnected) return;
-        const cases = new Set(R.map(r => r[0])).size;
-        out.innerHTML = `<h2 class="dw-w">“${esc(w)}” <small>${fmt(cases)} case${cases === 1 ? '' : 's'}</small></h2><ol class="fap-list">${R.slice(0, PAGE).map(r => row(r, w)).join('')}</ol>${R.length > PAGE ? `<button type="button" class="btn btn-ghost" id="dw-all">Show all ${fmt(R.length)}</button>` : ''}${also}`;
-        const b = out.querySelector('#dw-all');
-        if (b) b.onclick = () => { out.querySelector('.fap-list').innerHTML = R.map(r => row(r, w)).join(''); b.remove(); };
+        part('Supreme Court', S, nSc, 'case');
+        part('Courts of appeals', A || [], nCir, 'decision');
+        out.innerHTML = `<h2 class="dw-word">“${esc(w)}”</h2>${sections.map(x => x[1]).join('')}${A ? '' : '<p>The appeals courts’ definitions could not load. Try again in a moment.</p>'}${also}`;
+        out.querySelectorAll('section').forEach((el, i) => {
+          const b = el.querySelector('button');
+          if (b) b.onclick = () => { el.querySelector('ol').innerHTML = sections[i][0].map(r => row(r, w)).join(''); b.remove(); };
+        });
       });
     }).catch(() => { if (out.isConnected) out.innerHTML = '<p>The word list could not load. Try again in a moment.</p>'; });
   }
 
   /* the word a question asks the meaning of ("what does 'seaman' mean", "definition of burglary"), else the whole search when it is short */
   const ASK = /^(?:(?:what(?:'s| is| are)? )?(?:the )?(?:legal |statutory |ordinary |plain )?(?:definitions?|meanings?) of|define|what (?:does|do|did)|how (?:does|do|did|has|have) (?:the )?(?:supreme )?(?:court|courts) (?:define[ds]?|interpret(?:ed)?))\s+(.+?)(?:\s+(?:mean|means|refer to))?(?:\s+(?:in|under|for) .+)?\s*\??$/i;
+  const boxed = (w, R, n, unit) => `<section class="fap-box" aria-label="Definitions"><h2>How opinions define “${esc(w)}”</h2><ol class="fap-list">${R.map(r => row(r, w)).join('')}</ol>
+        <p><a class="link-arrow" href="${esc(H(w))}">${n > 1 ? `Definitions from ${fmt(n)} ${unit}s` : 'More on this word'} →</a></p></section>`;
   function box(q) {
     const s = q.replace(/’/g, "'").trim(), m = ASK.exec(s), w0 = m ? m[1] : s;
     if (w0.split(/\s+/).length > 7 || /\d|\sv\.?\s/.test(w0)) return Promise.resolve('');
     return index().then(D => {
       const w = filed(D, w0), n = D.at.get(w) || 0;
+      if (!w && m) return appeals().then(A => {       // only the appeals courts have defined it
+        const v = filed(A, w0);
+        return v ? appealsOf(v).then(R => boxed(v, R.slice(0, 3), A.at.get(v), 'decision')) : '';
+      });
       if (!w || !m && n < 2) return '';
-      return rowsOf(w).then(R => `<section class="fap-box" aria-label="Definitions"><h2>How opinions define “${esc(w)}”</h2><ol class="fap-list">${R.slice(0, m ? 3 : 2).map(r => row(r, w)).join('')}</ol>
-        <p><a class="link-arrow" href="${esc(H(w))}">${n > 1 ? `Definitions from ${fmt(n)} cases` : 'More on this word'} →</a></p></section>`);
+      return rowsOf(w).then(R => boxed(w, R.slice(0, m ? 3 : 2), n, 'case'));
     }).catch(() => '');
   }
   window.LexDefined = { view, box, _ask: ASK };

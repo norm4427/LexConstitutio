@@ -13,12 +13,21 @@ let bad = 0;
 for (const [q, w] of WANT) if (asked(q) !== w) { bad++; console.log(`  "${q}": ${asked(q) || '(none)'}, wanted ${w}`); }
 for (const q of NOT) if (asked(q) && window.DEFINED.t.some(r => r[0] === asked(q))) { bad++; console.log(`  "${q}": ${asked(q)}, wanted none`); }
 let n = 0;
-for (const f of fs.readdirSync(path.join(ROOT, 'data/defined'))) if (f !== 'index.js') (0, eval)(fs.readFileSync(path.join(ROOT, 'data/defined', f), 'utf8'));
+for (const f of fs.readdirSync(path.join(ROOT, 'data/defined'))) if (/^[a-z]\.js$/.test(f)) (0, eval)(fs.readFileSync(path.join(ROOT, 'data/defined', f), 'utf8'));
 for (const [w, k] of window.DEFINED.t) {
   const R = (window['DEFINED_' + w[0]] || {})[w] || [];
   n += R.length;
   if (new Set(R.map(r => r[0])).size !== k) { bad++; console.log(`  ${w}: ${k} cases in the index, not in its file`); }
 }
 if (n !== window.DEFINED.n) { bad++; console.log(`  ${n} definitions, the index says ${window.DEFINED.n}`); }
-console.log(`defined words: ${window.DEFINED.t.length} words, ${n} definitions${bad ? `; ${bad} problems` : ''}`);
+// the courts of appeals: every word's file holds it, up to forty decisions, each a decision the site has a page for
+const CIR = path.join(ROOT, '..', 'site-data', 'defined-cir');
+(0, eval)(fs.readFileSync(path.join(ROOT, 'data/defined/cir.js'), 'utf8'));
+for (const f of fs.readdirSync(CIR)) (0, eval)(fs.readFileSync(path.join(CIR, f), 'utf8'));
+for (const [w, k] of window.DEFINED_CIR_IX.t) {
+  const R = (window.DEFINED_CIR[(w.replace(/[^a-z]/g, '_') + '_').slice(0, 2)] || {})[w] || [];
+  if (R.length !== Math.min(40, k)) { bad++; console.log(`  ${w}: ${k} appeals decisions in the index, ${R.length} in its file`); }
+  for (const r of R) if (!/^ca(\d+|dc|fc)\/\d{4}\/\w+$/.test(r[0]) || !r[1] || !r[4]) { bad++; console.log(`  ${w}: bad row ${JSON.stringify(r).slice(0, 120)}`); }
+}
+console.log(`defined words: ${window.DEFINED.t.length} words, ${n} definitions; ${window.DEFINED_CIR_IX.t.length} words in the courts of appeals${bad ? `; ${bad} problems` : ''}`);
 process.exit(bad ? 1 : 0);

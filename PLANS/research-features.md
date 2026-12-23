@@ -144,4 +144,8 @@ appeals, hearings for the bills section)
 62. SHIPPED Dec 23: course outlines 1.9 MB to 0.5-1.0 MB, the Annotated Constitution 1.9 to 0.5 MB, clause pages 2.1 to 0.7 MB, book pages and the Originalist's Corner
     1.2 to 0.5 MB, the Advanced doctrine parts 1.3 to 0.6 MB, the Books list 1.2 to 0.7 MB. Text compared with the live pages.
 63. SHIPPED Dec 23: every page names itself in the browser tab, and article and case pages give Zotero and other reference managers their citation again.
-64. NEXT: definitions from the courts of appeals.
+64. SHIPPED Dec 23: definitions from the courts of appeals: 10,777 sentences defining 5,149 words, on the Words defined page, in main search and the research
+    assistant when no Supreme Court opinion defines the word, and as "How courts define its terms" on 370 U.S. Code sections.
+65. SHIPPED Dec 23: a quoted phrase or NEAR/n search of opinion text works from every opinion that can hold it, not only the top-ranked ones. Checked against
+    6,357 opinions read in full: no match missed.
+66. NEXT: names without summaries for the pages that still load the 600 KB case list only for case names (overruled precedents, justice pages, network).
