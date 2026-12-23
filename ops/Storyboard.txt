@@ -11,10 +11,9 @@ Live so far: the CFR reader, find in page, recently viewed, shortcuts, exports; 
 MN, OH, RI, WV, WY; three Texas sets); 41 California, 2 Ohio and 2 Montana AG opinions; doctrine matches (PR #129);
 historical state constitutions, CRS reports, crawlable record links and the first OLC, AG and decision-below records
 (PRs #87, #89). Still open:
-- [Codex] state court rules, more states. Illinois evidence (61 rules) is ready in duet/codex-b691982eaf; review it for publication.
-  Next: Texas criminal procedure (a separate code) and the states in PLANS/rules-a.md and PLANS/rules-z.md whose terms allow reuse.
-- [Codex] state attorney general opinions, more states. Continue with large states after confirming reuse terms (PLANS/ag.md). Texas, Florida
-  and New York need clearance.
+- state court rules, more states: moved to Kiro Dec 23 (KIRO TASKS item 1). Illinois evidence (61 rules) is live (PR #225).
+  Texas criminal procedure (a separate code, not court rules) stays open and unassigned.
+- state attorney general opinions, more states: moved to Kiro Dec 23 (KIRO TASKS item 3).
 - [Codex] Office of Legal Counsel opinions (justice.gov/olc). Live: 46 DOJ volume PDFs and 44 postings from 2021–2026;
   1,360 volume records, volumes 1–6 with reviewed indexes (PLANS/codex-coverage.md). Left: check outstanding openings
   in volumes 7–35 and fill gaps after volume 44.
@@ -76,6 +75,19 @@ files. Claude Code also has the state administrative code builds queued, so item
    allow reuse and automated download, how current it is, and a rank for building. Check only: no adapters, downloads
    or site changes (Claude Code builds them next). A 403 or a ban on automated access means note it and move on.
    Status: merged Dec 22 (reviewed: AK, CO, GA and WA stay off for automated download; terms pages still to read)
+
+
+KIRO TASKS (the owner runs these in Kiro on a computer without the PC's data; other sessions: don't start these items)
+Rules for Kiro: before each item, git checkout main and git pull; read ops/skill/SKILL.md first. One kiro/<item> branch and PR
+each, left unmerged for Claude Code. Don't edit anything else in this file or HANDOFF.md; you may only change the Status of
+your own items below. Don't touch the Codex, Antigravity, Duet or Claude Code items or their files. A 403, captcha or robots
+ban means note it and move on.
+1. State court rules, more states (kiro/rules-<st>; moved from Codex Dec 23): PLANS/rules-a.md and rules-z.md, one state per
+   PR, starting with PA, NY, FL, GA, AZ, MA, VA, WA, MD, WI. Status: open
+2. State administrative code terms (kiro/state-admin-terms): read each state's terms page for its code and register and
+   record it in PLANS/kiro-state-admin-terms.md. Check only. Status: open
+3. State AG opinions, more states (kiro/ag-<st>; moved from Codex Dec 23): PLANS/ag.md; only states with clear reuse terms;
+   TX, FL and NY need the owner. Status: open
 
 
 DUET STREAMS (Claude Duet runs these in the cloud, one duet/<stream> branch and PR each; Antigravity and Codex: don't
