@@ -343,7 +343,8 @@ def check(did, q):
     want_k, want_a, show = (who.split(':') + ['', ''])[:3] if who else ('', '', '')
     if cid not in S: problems.append(f'{did}: no case {cid}'); return None
     c = S[cid]
-    out = lambda txt, oi, od, pg, chk: [cid, want_k or 'court', show or want_a, spaces(txt), oi, od, pg, chk]
+    fixed = next((p for (i, w), p in DE.PAGE.items() if i == cid and text.startswith(w)), None)
+    out = lambda txt, oi, od, pg, chk: [cid, want_k or 'court', show or want_a, spaces(txt), oi, od, fixed or pg, chk]
     if cid in getattr(DE, 'PDF', {}):
         # the site's text first (it gives a passage link); the Court's PDF for what that text lacks or misattributes
         n_p, n_w = len(problems), len(pending)
