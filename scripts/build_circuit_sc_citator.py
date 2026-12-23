@@ -33,7 +33,7 @@ CACHE = os.path.join(RAW, 'mentions.jsonl.gz')
 # The local model's yes is not enough for a questioned/limited label: read by hand on Dec 21, 2026, 42 of its 43 yeses were wrong, mostly
 # sentences where the cited case casts doubt on something else. Only the keys listed here (read and agreed) are shown; the build prints
 # how many yeses are not on the list.
-REVIEWED = {'1967/63|810123|84fe99d8'}   # Sibron v. New York, D.C. Cir.
+REVIEWED = {'1967/63|810123|84fe99d8': 'q'}   # Sibron v. New York, D.C. Cir.
 CANDS = os.path.join(RAW, 'candidates.jsonl')
 VERDICTS = os.path.join(RAW, 'llm_verdicts.json')
 OUT = os.path.join(ROOT, 'site-data', 'csc')
@@ -296,7 +296,9 @@ def label_pair(cid, gid, items, verdicts, cands, case, ccase):
         if lab in 'lq':
             k = vkey(cid, gid, sent)
             v = verdicts.get(k)
-            if v is None:
+            if v is None and k in REVIEWED:      # read by hand; the model's own file is only on the PC
+                lab = REVIEWED[k]
+            elif v is None:
                 cands.append({'vk': k, 'case': case.get('n', ''), 'cite': case.get('cit', ''), 'court': ccase, 'rule': lab, 'sent': sent})
                 lab = 'c'
             elif v.get('ok') and v.get('t') in ('q', 'l') and k in REVIEWED:
@@ -322,7 +324,7 @@ def build(args):
             cited[cid][r['i']] = v
     # a missing or cut-off cache must never replace the published lists with fewer (circuit_daily.ps1 commits what is written here)
     old = re.search(r'"opinions":(\d+)', open(INDEX, encoding='utf-8').read()) if os.path.exists(INDEX) else None
-    if old and nrows < 0.95 * int(old.group(1)):
+    if old and nrows < 0.95 * min(int(old.group(1)), len(ents)):      # the index itself can shrink when doubles are joined
         sys.exit(f'only {nrows} opinions in {CACHE}, the published lists used {old.group(1)}: nothing written; run --fetch to the end first')
     out, cands, tot = collections.defaultdict(dict), [], collections.Counter()
     samples = []

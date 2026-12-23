@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
   workflow_run:   # a commit made by another workflow does not start a push workflow
-    workflows: [Circuit courts refresh, Supreme Court refresh, Agency guidance, State regulations, Opinion-text index]
+    workflows: [Circuit courts refresh, Supreme Court refresh, Agency guidance, State regulations, Opinion-text index, Citing lists]
     types: [completed]
   workflow_dispatch:
 permissions:
