@@ -121,15 +121,15 @@
     const ops = new Map();
     await Promise.all([...new Set(work.filter(w => w.x && w.x.k === 'c').map(w => w.x))].map(async x => ops.set(x.id, await L.opinion(x.id, x))));
     const provisions = new Map();
-    for (const w of work) if (w.x && w.x.k === 'u' && !provisions.has(w.x.id)) provisions.set(w.x.id, await S.constText(w.x));
+    for (const w of work) if (w.x && /^[us]$/.test(w.x.k) && !provisions.has(w.x.id)) provisions.set(w.x.id, await S.textOf(w.x).then(t => t.length > 1 ? [...t, t.join(' ')] : t).catch(() => []));      // whole as well, for a quotation that runs over two subsections
     for (const w of work) {
       const at = { fn: w.n, fid: w.fid, marker: true }, short = w.q.length > 140 ? w.q.slice(0, 137) + '…' : w.q;
       if (!w.c) { rows.quote.push(Object.assign({ bad: true, t: `“${short}”`, m: 'Its footnote cites no source yet.' }, at)); continue; }
-      if (w.x.k === 'u' && window.LexBriefCheck) {
+      if (/^[us]$/.test(w.x.k) && window.LexBriefCheck && provisions.get(w.x.id).length) {
         const r = LexBriefCheck._test.matchQuote({ ops: [{ p: (provisions.get(w.x.id) || []).map(t => [t]) }] }, w.q);
         const name = S.title(w.x);
         rows.quote.push(Object.assign(r.status === 'found' ? { t: `“${short}”`, m: `Matches the text of ${name}.` }
-          : r.status === 'skip' ? { t: `“${short}”`, m: `Too short to check against ${name}.` } : { bad: true, t: `“${short}”`, m: `These words aren’t all in ${name}. Check the wording and the clause.` }, at));
+          : r.status === 'skip' ? { t: `“${short}”`, m: `Too short to check against ${name}.` } : { bad: true, t: `“${short}”`, m: `These words aren’t all in ${name}. Check the wording and the ${w.x.k === 's' ? 'section' : 'clause'}.` }, at));
         continue;
       }
       if (/^[srbwo]$/.test(w.x.k)) { rows.quote.push(Object.assign({ t: `“${short}”`, m: `From ${S.title(w.x)}: check this one by hand.` }, at)); continue; }

@@ -85,7 +85,7 @@
 
   /* ------------------------------------------------------------ authorities */
   const GROUPS = [['Cases', x => x.k === 'c'], ['Constitutional provisions', x => x.k === 'u'], ['Statutes', x => x.k === 's'], ['Regulations', x => x.k === 'r'], ['Articles', x => x.k === 'a'], ['Books', x => x.k === 'b'], ['Web pages', x => x.k === 'w'], ['Other sources', x => x.k === 'o']];
-  const sortKey = (x, t) => x.k === 's' || x.k === 'r' ? `${String(parseInt(x.tt, 10)).padStart(3, '0')} ${x.s.replace(/\d+/g, d => d.padStart(7, '0'))}` : x.k === 'u' ? x.st ? '3' + x.bb + x.id.replace(/\d+/g, d => d.padStart(4, '0')) : (/^art/.test(x.loc) ? '1' : /^am/.test(x.loc) ? '2' : '0') + x.id.replace(/\d+/g, d => d.padStart(2, '0'))
+  const sortKey = (x, t) => x.k === 's' && x.cl ? `${x.rl ? 'r' : 's'} ${x.cl} ${String(x.vol || '').padStart(4, '0')} ${(x.at + x.s).replace(/\d+/g, d => d.padStart(7, '0'))}` : x.k === 's' || x.k === 'r' ? `${String(parseInt(x.tt, 10)).padStart(3, '0')} ${x.s.replace(/\d+/g, d => d.padStart(7, '0'))}` : x.k === 'u' ? x.st ? '3' + x.bb + x.id.replace(/\d+/g, d => d.padStart(4, '0')) : (/^art/.test(x.loc) ? '1' : /^am/.test(x.loc) ? '2' : '0') + x.id.replace(/\d+/g, d => d.padStart(2, '0'))
     : x.k === 'a' || x.k === 'b' || x.k === 'w' ? ((x.au || [])[0] || '').replace(/,?\s+(Jr\.|Sr\.|II|III|IV)$/, '').split(' ').pop().toLowerCase() + ' ' + t.toLowerCase() : t.toLowerCase().replace(/^(?:in re|ex parte|the) /, '');
   // cites in footnote order [{s, fn}] and the source records -> [[heading, [{x, runs, t, n: [footnotes]}]]]
   function authorities(cites, src) {

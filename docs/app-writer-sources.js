@@ -46,6 +46,33 @@
     m = s.st === 'ky' && /^(?:§+|sec(?:tion|\.)?)\s*(\d+[a-z]?)$/i.exec(s.rest);
     return m ? { x: stateLaw('ky', m[1].toUpperCase(), `§ ${m[1].toUpperCase()}`), pin: '' } : null;
   }
+  /* A state statute or a federal rule, read by the Code pages' own parser (app-code.js, once ready() has loaded it): "Cal. Penal Code
+     § 187(a)" -> {k:'s', id: 'capen/187', st: 'ca', cl: 'Cal. Penal Code', at: '§', s: '187', y}, "Fed. R. Civ. P. 12(b)(6)" -> {.., rl: 1}.
+     vol is a number before the code's name (18 Pa. Cons. Stat.), at the words between the name and the section. */
+  function lawParts(cite) {
+    let m = /^(\S+) M\.R\.S\. § (.+)$/.exec(cite);
+    if (m) return { cl: 'Me. Stat.', at: `tit. ${m[1]}, §`, s: m[2] };
+    if ((m = /^(\d+) Pa\.C\.S\. § (.+)$/.exec(cite))) return { vol: m[1], cl: 'Pa. Cons. Stat.', at: '§', s: m[2] };
+    if ((m = /^(\d+) ILCS (.+)$/.exec(cite))) return { vol: m[1], cl: 'Ill. Comp. Stat.', at: '', s: m[2] };
+    if ((m = /^KRS (.+)$/.exec(cite))) return { cl: 'Ky. Rev. Stat. Ann.', at: '§', s: m[1] };
+    if ((m = /^N\.Y\. C\.P\.L\.R\. (?:§ )?(.+)$/.exec(cite))) return { cl: 'N.Y. C.P.L.R.', at: '', s: m[1] };
+    m = /^(.+?),? ((?:(?:tit|ch)\. [^,]+, )?§|art\.) (.+)$/.exec(cite) || /^(Fed\. R\. .+?)()\s(\d.*)$/.exec(cite);
+    return m ? { cl: m[1], at: m[2], s: m[3] } : null;
+  }
+  // the year of the code a state's copy is: its edition, or the date it is current to
+  const lawYear = law => { const m = /\b(20\d\d(?:-\d\d)?),? edition/i.exec(law) || /revised to \w+ \d+, (20\d\d)/.exec(law) || /^(20\d\d)-/.exec(law); return m ? m[1] : (law.match(/\b20\d\d\b/g) || []).sort().pop() || String(thisYear()); };
+  function otherLaw(q) {
+    const L = window.LexCode;
+    if (!L || !L.cite || !/\d/.test(q) || !/[a-z]{2}|R\.|C\./i.test(q)) return null;
+    const m = /^#\/code\/([^/?]+)\/([^/?]+)(?:\/([^?]+))?/.exec(L.parseCite(q) || '');
+    if (!m || /cons$/.test(m[1])) return null;
+    const t = decodeURIComponent(m[1]), k = decodeURIComponent(m[2]), rl = /^(?:App|Civil|Evid|Crim)-/.test(k), p = lawParts(L.cite(t, k)), J = !rl && (window.USC_STATES || {})[t.slice(0, 2)];
+    if (!p || (!rl && !J)) return null;
+    return { x: Object.assign({ k: 's', id: `${t}/${k}` }, p, rl ? { rl: 1 } : { st: t.slice(0, 2), y: lawYear([J.through, J.law].filter(Boolean).join(' ')) }), pin: m[3] ? pinOf(decodeURIComponent(m[3])) : '' };
+  }
+  // a subsection's path as a pin: "a/1" -> "(a)(1)"; Minnesota's "s1/a" -> ", subd. 1(a)"
+  const pinOf = p => { const m = /^s(\d+[a-z]?)(?:\/(.+))?$/.exec(p || ''); return m ? `, subd. ${m[1]}${pinOf(m[2])}` : p ? '(' + p.split('/').join(')(') + ')' : ''; };
+  const ready = () => window.LexCore.loadScriptOnce('app-code.js').then(() => window.LexCode.ready()).catch(() => null);
   function typed(q) {
     q = String(q || '').replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ').trim();
     let m = /^(\d{1,2}a?)\s*U\.?\s?S\.?\s?C\.?(?:\s?A\.?)?\s*(?:§+|sec(?:tion|\.)?)?\s*(\d+[a-z]{0,3}(?:-\d+[a-z]*)*)((?:\s?\(\w{1,6}\))*)$/i.exec(q);
@@ -56,6 +83,7 @@
       return { x: Object.assign({ k: 'r', id: m[1] + '/' + s, tt: m[1], s }, part ? { pt: 1 } : {}), pin: part ? '' : m[5].replace(/\s/g, '') };
     }
     if (stateName(q)) return stateTyped(q);
+    const law = otherLaw(q); if (law) return law;
     const c = q.replace(/^(?:the )?(?:U\.?\s?S\.?|United States|federal)?\s*Const(?:itution|\.)?,?\s*/i, '');
     if (/^(?:pmbl\.?|preamble)$/i.test(c)) return { x: fromUnit('pre'), pin: '' };
     const tail = '(?:,?\\s*(?:§+|s\\.?|sec(?:tion|\\.)?)\\s*(\\d{1,2}))?(?:,?\\s*(?:cl(?:ause|\\.)?)\\s*(\\d{1,2}))?$';
@@ -107,6 +135,42 @@
     const S = await script(`${HOST}usc/text/${t}/${hit[3]}.js`, () => (window.USC_S || {})[`${t}/${hit[3]}`]);
     return { h: hit[1], st: hit[2] || '', t: (((S || {})[hit[0]] || {}).b || []).map(b => new DOMParser().parseFromString(String(b[2]), 'text/html').body.textContent.replace(/[†‡]/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean) };
   }
+  /* The text of a statute or rule: {h, st, more, t: [paragraphs], pins: [the subsection of each]}. Subsection numbers, the headings run
+     into the text and the editors' marks are left out of the paragraphs, so that they can be quoted. null: no such section */
+  const words = html => {
+    const d = new DOMParser().parseFromString(String(html), 'text/html').body;
+    d.querySelectorAll('.usc-num,.usc-sh,.usc-fn').forEach(e => e.remove());
+    return d.textContent.replace(/\s+/g, ' ').replace(/\s*\[(?:PL|RR|IB|P&SL) \d{4}[^\]]*\]\.?/g, '').trim();
+  };
+  /* Which blocks' subsection paths can be a pin: a number printed twice in the section (closing words
+     that go with a subsection have its path and no number), one whose last part isn't the number printed at
+     the block (and all beneath either), or one after a number the code's reader missed ("(b–1) (1) ...") may be another subsection's. */
+  function surePaths(bs) {
+    const n = {}, bad = new Set(), out = [];
+    for (const b of bs) if (b[1] && /usc-num/.test(b[2])) n[b[1]] = (n[b[1]] || 0) + 1;
+    let lost = false;
+    for (const b of bs) {
+      const p = b[1] || '', nums = [...String(b[2]).matchAll(/class="usc-num">([^<]*)</g)].map(m => m[1].replace(/subd(?:ivision)?\.?|[^\w-]/gi, '').toLowerCase());
+      if (!p) { if (/^\((?:\w{1,4}|\w{1,3}[-–]\w{1,3})\)/.test(b[2])) lost = true; out.push(true); continue; }
+      if (!p.includes('/')) lost = false;
+      const last = p.split('/').pop().toLowerCase().replace(/^s(?=\d)/, '');
+      if (n[p] > 1 || (nums.length && nums[nums.length - 1] !== last)) bad.add(p);
+      out.push(!lost && !p.split('/').some((x, i, a) => bad.has(a.slice(0, i + 1).join('/'))));
+    }
+    return out;
+  }
+  async function lawText(x) {
+    await ready();
+    const i = x.id.indexOf('/'), s = await window.LexCode.section(x.id.slice(0, i), x.id.slice(i + 1));
+    if (!s) return null;
+    // some codes print a subsection's letter as words of the text: "A. A person commits ..." (New Jersey's are small letters)
+    const label = s.state === 'nj' ? /^([a-z])\.\s+(?=[A-Z“])/ : /^([A-HJ-UWYZ])\.\s+(?=[A-Z“])/;
+    const sure = s.state ? surePaths(s.b) : s.b.map(() => true);      // the U.S. Code's come from its official XML
+    const ps = s.b.map((b, i) => { const t = words(b[2]), m = !b[1] && s.state && label.exec(t); return m ? [t.slice(m[0].length), `(${m[1]})`] : [t.replace(/^\d{1,2}\.\s+(?=[A-Za-z“])/, ''), sure[i] ? pinOf(b[1]) : null]; }).filter(p => /[a-z]{2}/i.test(p[0]));
+    return { h: s.h, st: s.st, more: s.more, old: /^Historical edition/.test(s.law) ? (/\b20\d\d\b/.exec(s.law) || [''])[0] : '', t: ps.map(p => p[0]), pins: ps.map(p => p[1]) };
+  }
+  // the words of any law the site has, for the quote check
+  const textOf = x => x.k === 's' ? lawText(x).then(s => s ? s.t : []) : constText(x);
   async function constText(x) {
     if (x.st) return ((await stateSection(x)) || { t: [] }).t;
     const U = await units();
@@ -115,7 +179,7 @@
   // a lower court's decision is a court of appeals one ("ca9/2013/872635") or a state one ("tx/1998/2453144")
   const isState = x => x.k === 'c' && !!x.ct && !/^ca(?:\d+|dc|fc)\//.test(x.id);
   const href = x => x.k === 'c' ? (x.ct ? isState(x) ? '#/state-court/' : '#/circuit/' : '#/case/') + x.id : x.k === 'a' ? '#/article/' + encodeURIComponent(x.id)
-    : x.k === 's' ? '#/code/' + x.id : x.k === 'r' ? `#/code/cfr/${x.tt}/${x.s.split('.')[0]}${x.pt ? '' : '?s=' + encodeURIComponent(x.s)}`
+    : x.k === 's' ? '#/code/' + x.id.replace(/\/(.*)$/, (m, k) => '/' + k.replace(/\//g, '%2F')) : x.k === 'r' ? `#/code/cfr/${x.tt}/${x.s.split('.')[0]}${x.pt ? '' : '?s=' + encodeURIComponent(x.s)}`
       : x.k === 'u' ? x.st ? `#/code/${x.st}cons/${encodeURIComponent(x.id.split('/')[1])}` : '#/corner/constitution?c=' + x.id : x.k === 'b' && x.id && x.lib ? '#/library/book/' + x.id : x.k === 'w' && /^https?:\/\//i.test(x.url || '') ? x.url : '';
   const thisYear = () => new Date().getFullYear();
 
@@ -163,13 +227,20 @@
   }
   /* find(q) -> [{x, meta, note, text, pin, top}]: top rows (a cite the reader typed) go first, the rest after the pane's own */
   async function find(q) {
-    const out = [], t = typed(q);
+    const out = [];
+    if (/\d/.test(q)) await ready();
+    const t = typed(q);
     if (t) {
       const x = t.x, r = { x, pin: t.pin, top: true };
       if (x.k === 's') {
-        const h = await uscHead(x);
-        if (h === null) r.note = `Title ${x.tt} has no § ${x.s} on this site. Check the number.`;
-        else if (h) { r.meta = h.h; if (h.st) r.note = `The Code lists this section as ${h.st}.`; }
+        const h = await lawText(x).catch(() => undefined);
+        if (h === null) r.note = x.tt ? `Title ${x.tt} has no § ${x.s} on this site. Check the number.` : `${title(x)} isn’t on this site. Check the number.`;
+        else if (h) {
+          r.meta = h.h; r.text = h.t; r.pins = h.pins;
+          if (h.old) r.note = `This site’s copy of the code is from ${h.old}. Check the current code before you cite or quote it.`;
+          else if (h.st) r.note = `The ${x.rl ? 'rules list this rule' : 'Code lists this section'} as ${h.st}.`;
+          else if (h.more) r.note = 'The code prints more than one version of this section. This is the first; open the section to see the others.';
+        }
       } else if (x.k === 'r') {
         x.y = thisYear();
         const h = await cfrHead(x);
@@ -213,14 +284,14 @@
   const KINDS = {
     b: { name: 'Book', f: [F('au', 'Author', { ph: 'Akhil Reed Amar', hint: 'Separate several with semicolons.' }), F('t', 'Title', { req: 1, ph: 'America’s Constitution: A Biography' }), F('vol', 'Volume', { sm: 1 }), F('ed', 'Edition or editor', { ph: '2d ed.', sm: 1 }), F('y', 'Year', { ph: '2005', sm: 1 })], pin: 'Page' },
     w: { name: 'Web page', f: [F('au', 'Author', { hint: 'Separate several with semicolons.' }), F('t', 'Page title', { req: 1 }), F('site', 'Site or newspaper', { ph: 'SCOTUSblog' }), F('d', 'Date on the page', { ph: 'Dec. 5, 2026', hint: 'Leave blank if it has none; the footnote then says when you read it.' }), F('url', 'Address', { req: 1, ph: 'https://' })], pin: '' },
-    s: { name: 'Statute', f: [F('cite', 'Citation', { req: 1, ph: '42 U.S.C. § 1983' }), F('nm', 'Name of the act', { ph: 'Civil Rights Act of 1964', hint: 'Shown in the first citation only.' })], pin: 'Subsection' },
+    s: { name: 'Statute', f: [F('cite', 'Citation', { req: 1, ph: '42 U.S.C. § 1983' }), F('nm', 'Name of the act', { ph: 'Civil Rights Act of 1964', hint: 'Shown in the first citation only.' }), F('y', 'Year of the code', { st: 1, sm: 1, hint: 'Add the publisher if your journal wants it: West 2026.' })], pin: 'Subsection' },
     r: { name: 'Regulation', f: [F('cite', 'Citation', { req: 1, ph: '29 C.F.R. § 1910.1' }), F('y', 'Edition year', { sm: 1 })], pin: 'Subsection' },
     u: { name: 'Constitution', f: [F('cite', 'Provision', { req: 1, ph: 'art. I, § 8, cl. 3' })], pin: '' },
     o: { name: 'Other', f: [F('full', 'Citation as it should read', { req: 1, area: 1, hint: 'Put *stars* around words to set them in italics.' }), F('short', 'Short form for later footnotes', { ph: 'H.R. Rep. No. 88-914', hint: 'Later footnotes read “short form, supra note 4”. Leave blank to repeat the citation in full.' })], pin: 'Page' }
   };
-  const valueOf = (x, f) => f.n === 'au' ? (x.au || []).join('; ') : f.n === 'cite' ? (x.k === 's' ? `${x.tt} U.S.C. § ${x.s}` : x.k === 'r' ? `${x.tt} C.F.R. ${x.pt ? 'pt.' : '§'} ${x.s}` : x.st ? inFull(x) : x.loc || '') : x[f.n] || '';
+  const valueOf = (x, f) => f.n === 'au' ? (x.au || []).join('; ') : f.n === 'cite' ? (x.k === 's' ? title(x) : x.k === 'r' ? `${x.tt} C.F.R. ${x.pt ? 'pt.' : '§'} ${x.s}` : x.st ? inFull(x) : x.loc || '') : x[f.n] || '';
   function fields(k, x) {
-    return KINDS[k].f.map(f => `<label class="${f.sm ? 'sm' : ''}">${esc(f.label)}${f.area ? `<textarea name="s_${f.n}" rows="3"${f.req ? ' required' : ''}>${esc(x ? valueOf(x, f) : '')}</textarea>` : `<input name="s_${f.n}" value="${esc(x ? valueOf(x, f) : '')}" placeholder="${esc(f.ph || '')}"${f.req ? ' required' : ''} autocomplete="off">`}${f.hint ? `<small>${esc(f.hint)}</small>` : ''}</label>`).join('');
+    return KINDS[k].f.filter(f => !f.st || (x && x.st)).map(f => `<label class="${f.sm ? 'sm' : ''}">${esc(f.label)}${f.area ? `<textarea name="s_${f.n}" rows="3"${f.req ? ' required' : ''}>${esc(x ? valueOf(x, f) : '')}</textarea>` : `<input name="s_${f.n}" value="${esc(x ? valueOf(x, f) : '')}" placeholder="${esc(f.ph || '')}"${f.req ? ' required' : ''} autocomplete="off">`}${f.hint ? `<small>${esc(f.hint)}</small>` : ''}</label>`).join('');
   }
   let seq = 0;
   // the record the form describes: {x, pin} or {err}
@@ -228,9 +299,10 @@
     const g = n => String(v['s_' + n] || '').trim();
     if (k === 's' || k === 'r' || k === 'u') {
       const t = typed(g('cite'));
-      if (!t || t.x.k !== k) return { err: { s: 'Write the section as 42 U.S.C. § 1983.', r: 'Write the regulation as 29 C.F.R. § 1910.1.', u: 'Write the provision as art. I, § 8, cl. 3, or amend. XIV, § 1. For a state: Tex. Const. art. I, § 23.' }[k] };
+      if (!t || t.x.k !== k) return { err: { s: 'Write the section as 42 U.S.C. § 1983, Cal. Penal Code § 187 or Fed. R. Civ. P. 12.', r: 'Write the regulation as 29 C.F.R. § 1910.1.', u: 'Write the provision as art. I, § 8, cl. 3, or amend. XIV, § 1. For a state: Tex. Const. art. I, § 23.' }[k] };
       if (g('nm')) t.x.nm = g('nm');
       if (k === 'r') t.x.y = g('y') || thisYear();
+      if (k === 's' && t.x.st && g('y')) t.x.y = g('y');
       return t;
     }
     if (k === 'o') return g('full') ? { x: { k, id: 'o' + Date.now().toString(36) + seq++, full: g('full'), short: g('short') }, pin: '' } : { err: 'Type the citation.' };
@@ -245,7 +317,7 @@
   }
   const inFull = x => x.k === 'u' ? `${x.bb || 'U.S.'} Const. ${x.loc}` : '';
   const LABEL = { c: 'Supreme Court', a: 'Article', s: 'U.S. Code', r: 'Regulation', u: 'Constitution', b: 'Book', w: 'Web page', o: 'Other source' };
-  const kindName = x => x.k === 'u' && x.st ? 'State constitution' : x.k === 'c' && x.ct ? x.ct : LABEL[x.k] || 'Source';
-  const title = x => x.k === 'c' ? x.full || x.name : x.k === 's' ? `${x.tt} U.S.C. § ${x.s}` : x.k === 'r' ? `${x.tt} C.F.R. ${x.pt ? 'pt.' : '§'} ${x.s}` : x.k === 'u' ? inFull(x) : x.k === 'o' ? x.short || x.full.replace(/\*/g, '') : x.t;
-  window.LexWriterSources = { typed, fromUnit, fromLabel, find, constText, uscHead, cfrHead, href, KINDS, fields, read, kindName, title, circuitSource, stateSource, isState, treatment, inside };
+  const kindName = x => x.k === 'u' && x.st ? 'State constitution' : x.k === 's' && x.st ? 'State statute' : x.k === 's' && x.rl ? 'Federal rule' : x.k === 'c' && x.ct ? x.ct : LABEL[x.k] || 'Source';
+  const title = x => x.k === 'c' ? x.full || x.name : x.k === 's' ? (x.cl ? [x.vol, x.cl, x.at, x.s].filter(Boolean).join(' ') : `${x.tt} U.S.C. § ${x.s}`) : x.k === 'r' ? `${x.tt} C.F.R. ${x.pt ? 'pt.' : '§'} ${x.s}` : x.k === 'u' ? inFull(x) : x.k === 'o' ? x.short || x.full.replace(/\*/g, '') : x.t;
+  window.LexWriterSources = { typed, fromUnit, fromLabel, find, constText, lawText, textOf, lawParts, surePaths, ready, uscHead, cfrHead, href, KINDS, fields, read, kindName, title, circuitSource, stateSource, isState, treatment, inside };
 })();
