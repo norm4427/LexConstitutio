@@ -1,0 +1,71 @@
+# U.S. Code rebuild without the PC: downloads the current release from uscode.house.gov, builds the Code pages' text and outlines
+# (scripts/build_uscode.py --cloud), replaces on R2 only the files that differ, then builds the Code's word index into a new
+# folder and commits its small meta file. Deletes nothing. Run by hand, after a new release point or a change to the builder.
+# "upload" off only reports what would change.
+name: U.S. Code rebuild
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Put the files on R2 and commit
+        type: boolean
+        default: true
+permissions:
+  contents: write
+  actions: read   # scripts/wait_publish.sh
+concurrency:
+  group: usc-rebuild
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYTHONIOENCODING: utf-8
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3 && sudo apt-get -qq update && sudo apt-get -qq install -y rclone >/dev/null
+      - name: Text and outlines
+        run: |
+          python -u scripts/build_uscode.py --download
+          python -u scripts/build_uscode.py --cloud
+          python -u scripts/build_uscode.py ${{ inputs.upload && '--publish' || '--compare' }}
+      - name: Word index
+        run: |
+          curl -sf --compressed -o docs/data/usc/cc.js https://statutes.lexconstitutio.com/usc/data/cc.js
+          DIR=usctext-$(date -u +%Y%m%d%H%M); echo "DIR=$DIR" >> "$GITHUB_ENV"
+          python -u scripts/build_usc_search.py --out /tmp/usctext --base "https://opinions.lexconstitutio.com/search/$DIR/"
+          ls /tmp/usctext | wc -l
+      - name: Upload the index and commit
+        if: inputs.upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gzip -9n /tmp/usctext/*.js && for f in /tmp/usctext/*.gz; do mv "$f" "${f%.gz}"; done
+          rclone copy /tmp/usctext "r2:opinions/search/$DIR/" --s3-no-check-bucket --transfers 16 --retries 5 \
+            --header-upload 'Content-Encoding: gzip' --header-upload 'Content-Type: application/javascript; charset=utf-8'
+          curl -sf --compressed "https://opinions.lexconstitutio.com/search/$DIR/p-0.js" | head -c 60
+          git config user.name 'Lex Constitutio refresh'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cp docs/data/usctext-meta.js /tmp/meta.js
+          sh scripts/wait_publish.sh
+          for try in 1 2 3; do
+            git fetch -q --depth 1 origin main && git reset -q --hard origin/main
+            cp /tmp/meta.js docs/data/usctext-meta.js
+            sh scripts/stamp.sh code
+            git add docs/data/usctext-meta.js docs/index.html
+            git commit -qm "U.S. Code: text and word index rebuilt" && git push -q origin HEAD:main && exit 0
+            sleep 20
+          done
+          exit 1
