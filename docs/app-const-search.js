@@ -58,6 +58,15 @@
   const cites = r => r.n ? ` · <a href="${esc(href(r))}?tab=decisions">${fmt(r.n)} decision${r.n === 1 ? '' : 's'} of its high court</a>` : '';
   const section = r => `<a class="sbs-t" href="${esc(href(r))}">${esc(r.label)}${r.head ? `. ${esc(r.head)}` : ''}</a><p class="sbs-p">${excerpt(r)}</p>`;
 
+  // Bluebook rule 11: "Tex. Const. art. I, § 23", with the states' T10 abbreviations; states not listed here are written out
+  const BB = { al: 'Ala.', az: 'Ariz.', ar: 'Ark.', ca: 'Cal.', co: 'Colo.', ct: 'Conn.', de: 'Del.', fl: 'Fla.', ga: 'Ga.', hi: 'Haw.', il: 'Ill.', in: 'Ind.', ks: 'Kan.', ky: 'Ky.', la: 'La.', me: 'Me.', md: 'Md.', ma: 'Mass.', mi: 'Mich.', mn: 'Minn.',
+    ms: 'Miss.', mo: 'Mo.', mt: 'Mont.', ne: 'Neb.', nv: 'Nev.', nh: 'N.H.', nj: 'N.J.', nm: 'N.M.', ny: 'N.Y.', nc: 'N.C.', nd: 'N.D.', ok: 'Okla.', or: 'Or.', pa: 'Pa.', ri: 'R.I.', sc: 'S.C.', sd: 'S.D.', tn: 'Tenn.', tx: 'Tex.', vt: 'Vt.', va: 'Va.',
+    wa: 'Wash.', wv: 'W. Va.', wi: 'Wis.', wy: 'Wyo.' };
+  const part = label => label.replace(/\b(?:Art|Pt|Ch|Amend)\./g, x => x.toLowerCase()).replace(/^Preamble$/, 'pmbl.').replace(/^(Transition )?Schedule\b/, (x, a) => (a ? 'transition ' : '') + 'sched.');
+  const cite = (st, label) => [`${BB[st] || STATES[st]} Const.`, part(label)];
+  const string = L => { const c = L.map(r => cite(r.st, r.label));
+    return { text: c.map(x => x.join(' ')).join('; ') + '.', html: c.map(x => `<span style="font-variant:small-caps">${esc(x[0])}</span> ${esc(x[1])}`).join('; ') + '.' }; };
+
   let tok = 0;
   function view(params, head) {
     const q = (params.get('q') || '').trim().slice(0, 300), st = STATES[params.get('st')] ? params.get('st') : '', my = ++tok, live = () => my === tok && app.querySelector('#cs-out');
@@ -87,11 +96,16 @@
       }
       const none = Object.keys(STATES).filter(k => !rows.some(r => r.st === k)).map(k => STATES[k]).sort(), az = [...rows].sort((a, b) => STATES[a.st].localeCompare(STATES[b.st]));
       out.innerHTML = `<p role="status"><b>${rows.length === 50 ? 'Every state constitution has' : `${rows.length} state constitution${rows.length === 1 ? ' has' : 's have'}`} a section that matches.</b>${note}</p>
-        <div class="seg" role="group" aria-label="Order"><button type="button" class="on" aria-pressed="true">Closest first</button><button type="button" aria-pressed="false">By state</button></div>
+        <div class="seg" role="group" aria-label="Order"><button type="button" class="on" aria-pressed="true">Closest first</button><button type="button" aria-pressed="false">By state</button></div> <button type="button" class="btn btn-ghost btn-sm" data-cite></button>
         <ol class="sbs-list lcf-auto"></ol>${none.length ? `<p class="sx-op-source sbs-none"><b>These words aren’t in</b> ${none.map(esc).join(', ')}.</p>` : ''}
         <p><button type="button" class="btn btn-ghost btn-sm" data-csv>Download as a spreadsheet (CSV)</button> <a class="link-arrow" href="${esc(hashFor('search', { type: 'stateop', by: 'state', q }))}">The leading decision of each state →</a></p>`;
-      const draw = L => { out.querySelector('.sbs-list').innerHTML = L.map(r => `<li><div class="sbs-st"><h3>${esc(STATES[r.st])}</h3><a href="${esc(H({ st: r.st }))}">More in ${esc(STATES[r.st])}</a></div><div class="sbs-b">${section(r)}<div class="sbs-m">${cites(r).slice(3)}</div></div></li>`).join(''); };
-      draw(rows);
+      const draw = L => { out.querySelector('.sbs-list').innerHTML = L.map(r => `<li><div class="sbs-st"><h3>${esc(STATES[r.st])}</h3><a href="${esc(H({ st: r.st }))}">More in ${esc(STATES[r.st])}</a></div><div class="sbs-b">${section(r)}<div class="sbs-m">${cites(r).slice(3)}${r.label ? `<label class="cs-in"><input type="checkbox" value="${r.st}"${skip.has(r.st) ? '' : ' checked'}> In the citation</label>` : ''}</div></div></li>`).join(''); };
+      // every section listed as one citation sentence for a footnote, less the ones the reader unticks
+      const skip = new Set(), cb = out.querySelector('[data-cite]'), listed = () => az.filter(r => r.label && !skip.has(r.st));
+      const say = () => { const n = listed().length; cb.textContent = `Copy as a string citation (${n})`; cb.disabled = !n; };
+      out.querySelector('.sbs-list').onchange = e => { if (e.target.checked) skip.delete(e.target.value); else skip.add(e.target.value); say(); };
+      cb.onclick = () => C.loadScriptOnce('app-bluebook.js').then(() => window.LexCite.copy(string(listed()))).then(ok => { cb.textContent = ok === false ? 'Copying was blocked' : 'Copied'; setTimeout(say, 1600); });
+      say(); draw(rows);
       const B = out.querySelectorAll('.seg button');
       B.forEach((b, i) => { b.onclick = () => { B.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); draw(i ? az : rows); }; });
       out.querySelector('[data-csv]').onclick = () => {
@@ -115,5 +129,5 @@
         <p><a class="link-arrow" href="${esc(hashFor('code/constitutions', { q: topic(q), st }))}">More of the ${esc(name)} constitution →</a> <a class="link-arrow" href="${esc(hashFor('code/constitutions', { q: topic(q) }))}">Every state’s constitution on this →</a></p></section>`;
     }).catch(() => '');
   }
-  window.LexConst = { view, find, inState, _topic: topic };
+  window.LexConst = { view, find, inState, STATES, BB, part, cite, string, _topic: topic };
 })();

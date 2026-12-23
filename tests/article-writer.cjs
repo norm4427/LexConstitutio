@@ -147,6 +147,12 @@ assert.deepEqual(ty('U.S. Const. art. I, § 8, cl. 3'), ['U.S. Const. art. I, §
 assert.deepEqual(ty('Fourteenth Amendment, section 1'), ['U.S. Const. amend. XIV, § 1', 'am14s1']);
 assert.deepEqual(ty('4th amendment'), ['U.S. Const. amend. IV', 'am4']);
 assert.deepEqual(ty('amend. V'), ['U.S. Const. amend. V', 'am5']);
+// state constitutions, with the names and abbreviations of docs/app-const-search.js
+window.LexConst = (() => { const src = require('fs').readFileSync(require('path').join(__dirname, '../docs/app-const-search.js'), 'utf8'), get = n => new Function('return ' + src.match(new RegExp(`const ${n} = (\\{[\\s\\S]*?\\});`))[1])(); return { STATES: get('STATES'), BB: get('BB') }; })();
+for (const [q, want, id] of [['Tex. Const. art. I, § 23', 'Tex. Const. art. I, § 23', 'tx/I-23'], ['texas constitution article 1 section 3a', 'Tex. Const. art. I, § 3a', 'tx/I-3a'], ['Miss. Const. art. 4, § 94', 'Miss. Const. art. 4, § 94', 'ms/IV-94'],
+  ['W. Va. Const. art. III, § 5', 'W. Va. Const. art. III, § 5', 'wv/III-5'], ['Kentucky Constitution § 26A', 'Ky. Const. § 26A', 'ky/26A'], ['Ohio Const. art. I, § 4', 'Ohio Const. art. I, § 4', 'oh/I-4'], ['N.Y. Const. art. VIII, § 7-a', 'N.Y. Const. art. VIII, § 7-a', 'ny/VIII-7-a']])
+  assert.deepEqual(ty(q), [want, id], q);
+assert.equal(Q.typed('Texas constitution bear arms'), null); assert.equal(Q.typed('art. I, § 8').x.id, 'a1s8');
 for (const q of ['state standing', 'first amendment retaliation', 'amendment process', 'article writer', '549 U.S. 497', 'thirty amendment']) assert.equal(Q.typed(q), null, q);
 Object.assign(src, {
   's:1983': { k: 's', tt: '42', s: '1983', nm: 'Civil Rights Act of 1871' }, 'r:x': { k: 'r', tt: '29', s: '1910.1', y: 2026 }, 'u:c': { k: 'u', loc: 'art. I, § 8, cl. 3' },
